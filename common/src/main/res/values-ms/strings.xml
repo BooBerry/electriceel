@@ -1036,6 +1036,10 @@
     <string name="queue_respects_playback_mode">Baris gilir mematuhi mod main semula</string>
     <string name="ignore_short_segments">Abaikan segmen pendek</string>
     <string name="install_bridge">Pasang jambatan ATV/Amazon</string>
+    <string name="bridge_built_in_title">YouTube terbina dalam peranti ini</string>
+    <string name="bridge_built_in_desc">Android tidak membenarkan apl lain mengambil tempat YouTube pada peranti ini, jadi jambatan tidak dapat dipasang. Untuk menghantar video dari telefon, pasangkannya di Alat kawalan jauh. Untuk membolehkan butang YouTube pada alat kawalan jauh membuka apl ini, gunakan apl pemetaan semula butang seperti tvQuickActions atau Button Mapper.</string>
+    <string name="bridge_cannot_uninstall">Pakej %s tidak dapat dinyahpasang</string>
+    <string name="bridge_download_failed">Jambatan tidak dapat dimuat turun</string>
     <string name="fix_empty_subs_and_channels">Betulkan Langganan dan Saluran yang kosong</string>
     <string name="local_backup_not_supported">Sandaran auto pada Android TV 11+ tidak disokong kerana sekatan sistem. Guna GDrive sebaliknya.</string>
     <string name="rounded_card_corners">Sudut kad bulat</string>

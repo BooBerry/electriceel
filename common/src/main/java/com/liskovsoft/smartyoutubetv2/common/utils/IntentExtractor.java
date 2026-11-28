@@ -1,7 +1,9 @@
 package com.liskovsoft.smartyoutubetv2.common.utils;
 
+import android.app.SearchManager;
 import android.content.Intent;
 import android.net.Uri;
+import android.provider.MediaStore;
 
 import androidx.annotation.Nullable;
 
@@ -23,6 +25,10 @@ public class IntentExtractor {
      * Amazon: youtube://search?query=linkin+park&isVoice=true
      */
     private static final String[] SEARCH_KEYS = {"search_query", "query", "q"};
+    /**
+     * The Google app's search action. Like MEDIA_PLAY_FROM_SEARCH and SEARCH, it carries its text in SearchManager.QUERY, no link.
+     */
+    private static final String GMS_SEARCH_ACTION = "com.google.android.gms.actions.SEARCH_ACTION";
     private static final String VIDEO_ID_KEY = "v";
     private static final String VIDEO_TIME_KEY = "t";
     private static final String VIDEO_ID_LIST_KEY = "video_ids";
@@ -66,7 +72,9 @@ public class IntentExtractor {
                 // temp solution: use one video from the list
                 videoId = idList.split(",")[0];
             } else if (VND_SCHEME.equals(uri.getScheme())) {
-                videoId = uri.getHost();
+                // vnd.youtube://8kKDjRmHp0g has it as the host. vnd.youtube:8kKDjRmHp0g, the form most apps send, has no host: it's all
+                // the part after the scheme, up to a query of its own (which an opaque Uri doesn't parse).
+                videoId = uri.getHost() != null ? uri.getHost() : uri.getSchemeSpecificPart().split("[?&]", 2)[0];
             } else {
                 // Suppose that link type is https://youtu.be/lBeMDqcWTG8
                 videoId = uri.getLastPathSegment();
@@ -82,9 +90,16 @@ public class IntentExtractor {
 
     /**
      * Browser: https://www.youtube.com/results?search_query=twice<br/>
-     * Amazon: youtube://search?query=linkin+park&isVoice=true
+     * Amazon: youtube://search?query=linkin+park&isVoice=true<br/>
+     * Text, no link: MEDIA_PLAY_FROM_SEARCH or SEARCH with a query (Assistant, or forwarded by the bridge)
      */
     public static String extractSearchText(Intent intent) {
+        String textQuery = extractTextQuery(intent);
+
+        if (textQuery != null) {
+            return textQuery;
+        }
+
         if (isEmptyIntent(intent)) {
             return null;
         }
@@ -114,6 +129,28 @@ public class IntentExtractor {
         }
 
         return null;
+    }
+
+    /**
+     * A search sent as text, with no link: MEDIA_PLAY_FROM_SEARCH (play something matching it), SEARCH, or the Google app's search
+     * action. Null for any other intent, and for an empty query: MEDIA_PLAY_FROM_SEARCH's "play anything", which just opens the app.
+     */
+    @Nullable
+    private static String extractTextQuery(Intent intent) {
+        if (intent == null) {
+            return null;
+        }
+
+        String action = intent.getAction();
+
+        if (!MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH.equals(action) && !Intent.ACTION_SEARCH.equals(action)
+                && !GMS_SEARCH_ACTION.equals(action)) {
+            return null;
+        }
+
+        String query = intent.getStringExtra(SearchManager.QUERY);
+
+        return query != null && !query.trim().isEmpty() ? query.trim() : null;
     }
 
     /**
@@ -250,9 +287,13 @@ public class IntentExtractor {
     }
 
     /**
-     * Detect Amazon Alexa play command
+     * Detect Amazon Alexa play command, and MEDIA_PLAY_FROM_SEARCH with a query: Android's "play something matching this"
      */
     public static boolean isInstantPlayCommand(Intent intent) {
+        if (intent != null && MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH.equals(intent.getAction()) && extractTextQuery(intent) != null) {
+            return true;
+        }
+
         return intent != null && extractUri(intent) != null && extractUri(intent).toString().contains("method=play");
     }
 

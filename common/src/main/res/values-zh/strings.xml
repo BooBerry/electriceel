@@ -1021,6 +1021,10 @@
   <string name="queue_respects_playback_mode">队列遵循播放模式</string>
   <string name="ignore_short_segments">忽略短暂片段</string>
   <string name="install_bridge">安装ATV/Amazon桥接器</string>
+  <string name="bridge_built_in_title">此设备内置了 YouTube</string>
+  <string name="bridge_built_in_desc">Android 不允许其他应用在此设备上取代 YouTube，因此无法安装桥接器。要从手机发送视频，请在“遥控”中配对手机。要让遥控器上的 YouTube 按钮打开此应用，请使用 tvQuickActions 或 Button Mapper 等按键重映射应用。</string>
+  <string name="bridge_cannot_uninstall">无法卸载软件包 %s</string>
+  <string name="bridge_download_failed">无法下载桥接器</string>
   <string name="fix_empty_subs_and_channels">修复空白订阅和频道</string>
   <string name="local_backup_not_supported">由于系统限制，Android TV 11及以上版本不支持自动备份。请改用Google云端硬盘。</string>
   <string name="sidebar_notification">在侧边栏显示通知</string>

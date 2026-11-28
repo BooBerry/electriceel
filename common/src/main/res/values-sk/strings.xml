@@ -1035,6 +1035,10 @@
     <string name="queue_respects_playback_mode">Fronta rešpektuje režim prehrávania</string>
     <string name="ignore_short_segments">Ignorovať krátke segmenty</string>
     <string name="install_bridge">Nainštalovať most ATV/Amazon</string>
+    <string name="bridge_built_in_title">YouTube je súčasťou tohto zariadenia</string>
+    <string name="bridge_built_in_desc">Android na tomto zariadení nedovolí inej aplikácii zaujať miesto YouTube, takže most nie je možné nainštalovať. Ak chcete posielať videá z telefónu, spárujte ho v časti Dialkové ovládanie. Aby tlačidlo YouTube na diaľkovom ovládači otváralo túto aplikáciu, použite aplikáciu na premapovanie tlačidiel, napríklad tvQuickActions alebo Button Mapper.</string>
+    <string name="bridge_cannot_uninstall">Balík %s sa nepodarilo odinštalovať</string>
+    <string name="bridge_download_failed">Most sa nepodarilo stiahnuť</string>
     <string name="fix_empty_subs_and_channels">Opraviť prázdne Odbery a Kanály</string>
     <string name="local_backup_not_supported">Automatické zálohovanie na Android TV 11+ nie je podporované z dôvodu systémových obmedzení. Použite namiesto toho GDrive.</string>
     <string name="rounded_card_corners">Zaoblené rohy kariet</string>

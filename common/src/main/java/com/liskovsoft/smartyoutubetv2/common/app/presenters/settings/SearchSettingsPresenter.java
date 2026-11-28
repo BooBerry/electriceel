@@ -2,7 +2,6 @@ package com.liskovsoft.smartyoutubetv2.common.app.presenters.settings;
 
 import android.content.Context;
 
-import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem;
@@ -83,8 +82,7 @@ public class SearchSettingsPresenter extends BasePresenter<Void> {
     }
 
     private void startBridgePresenter() {
-        MessageHelpers.showLongMessage(getContext(), R.string.enable_voice_search_desc);
-
+        // Each presenter says what it's doing (BridgePresenter#runBridgeInstaller): installing, or why it can't
         ATVBridgePresenter atvPresenter = ATVBridgePresenter.instance(getContext());
         atvPresenter.runBridgeInstaller(true);
         atvPresenter.unhold();

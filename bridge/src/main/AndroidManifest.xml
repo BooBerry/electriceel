@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-feature
+        android:name="android.software.leanback"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.touchscreen"
+        android:required="false" />
+
+    <!-- Android 11+: see which Electric Eel is installed (BridgeActivity#findTarget) -->
+    <queries>
+        <package android:name="org.cygnusx1.electriceel.stable" />
+        <package android:name="org.cygnusx1.electriceel.beta" />
+    </queries>
+
+    <!-- No permissions: it only receives intents and starts Electric Eel -->
+    <application
+        android:allowBackup="false"
+        android:banner="@mipmap/app_banner"
+        android:icon="@mipmap/app_icon"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/BridgeTheme">
+
+        <!-- Finishes as soon as it has started Electric Eel, so it never shows or stays in recents -->
+        <activity
+            android:name=".BridgeActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:noHistory="true"
+            android:taskAffinity="">
+
+            <!-- The launcher tile and the remote's YouTube button -->
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+
+            <!-- YouTube links: the hosts Electric Eel itself accepts -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data android:scheme="http" />
+                <data android:scheme="https" />
+                <data android:host="youtube.com" />
+                <data android:host="www.youtube.com" />
+                <data android:host="m.youtube.com" />
+                <data android:host="youtu.be" />
+                <data android:pathPattern=".*" />
+            </intent-filter>
+
+            <!-- YouTube's own schemes, any host (e.g. Alexa's youtube://search?query=...) -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data android:scheme="youtube" />
+                <data android:scheme="vnd.youtube" />
+                <data android:scheme="vnd.youtube.launch" />
+            </intent-filter>
+
+            <!-- A search sent as text, with no link. Apart from the filters above: one with a scheme matches only intents that have one. -->
+            <intent-filter>
+                <action android:name="android.media.action.MEDIA_PLAY_FROM_SEARCH" />
+                <action android:name="android.intent.action.SEARCH" />
+                <action android:name="com.google.android.gms.actions.SEARCH_ACTION" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <!-- Android TV's YouTube activity name, for whatever starts YouTube by its full component name rather than by package.
+             Needs no filters: such a start names the component. Must come after its target. Unused in the Fire TV flavor. -->
+        <activity-alias
+            android:name="com.google.android.apps.youtube.tv.activity.ShellActivity"
+            android:exported="true"
+            android:targetActivity=".BridgeActivity" />
+    </application>
+</manifest>

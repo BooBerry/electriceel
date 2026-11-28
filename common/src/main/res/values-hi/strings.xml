@@ -1031,6 +1031,10 @@
   <string name="queue_respects_playback_mode">कतार प्लेबैक मोड का पालन करती है</string>
   <string name="ignore_short_segments">छोटे खंडों को अनदेखा करें</string>
   <string name="install_bridge">ATV/Amazon ब्रिज इंस्टॉल करें</string>
+  <string name="bridge_built_in_title">YouTube इस डिवाइस में पहले से बना हुआ है</string>
+  <string name="bridge_built_in_desc">Android इस डिवाइस पर किसी दूसरे ऐप को YouTube की जगह लेने नहीं देता, इसलिए ब्रिज इंस्टॉल नहीं किया जा सकता। फ़ोन से वीडियो भेजने के लिए उसे रिमोट कंट्रोल में पेयर करें। रिमोट के YouTube बटन से यह ऐप खोलने के लिए tvQuickActions या Button Mapper जैसे बटन रीमैप करने वाले ऐप का इस्तेमाल करें।</string>
+  <string name="bridge_cannot_uninstall">पैकेज %s अनइंस्टॉल नहीं हो सका</string>
+  <string name="bridge_download_failed">ब्रिज डाउनलोड नहीं हो सका</string>
   <string name="fix_empty_subs_and_channels">खाली सदस्यताएं और चैनल ठीक करें</string>
   <string name="local_backup_not_supported">सिस्टम प्रतिबंधों के कारण Android TV 11+ पर स्वचालित बैकअप समर्थित नहीं है। इसके बजाय GDrive का उपयोग करें।</string>
   <string name="rounded_card_corners">गोल कार्ड कोने</string>

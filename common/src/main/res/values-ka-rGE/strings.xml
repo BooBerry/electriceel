@@ -1035,6 +1035,10 @@
   <string name="network_settings">ქსელის პარამეტრები</string>
   <string name="comments_disabled">კომენტარები გამორთულია ამ ვიდეოსთვის</string>
   <string name="install_bridge">დააინსტალირე ATV/Amazon bridge</string>
+  <string name="bridge_built_in_title">YouTube ჩაშენებულია ამ მოწყობილობაში</string>
+  <string name="bridge_built_in_desc">Android არ აძლევს სხვა აპს ამ მოწყობილობაზე YouTube-ის ადგილის დაკავების უფლებას, ამიტომ bridge-ის დაინსტალირება შეუძლებელია. ტელეფონიდან ვიდეოების გასაგზავნად დააწყვილეთ ის „დისტანციური მართვის“ განყოფილებაში. იმისათვის, რომ პულტის YouTube ღილაკმა ეს აპი გახსნას, გამოიყენეთ ღილაკების გადამისამართების აპი, მაგალითად tvQuickActions ან Button Mapper.</string>
+  <string name="bridge_cannot_uninstall">პაკეტი %s ვერ წაიშალა</string>
+  <string name="bridge_download_failed">bridge-ის ჩამოტვირთვა ვერ მოხერხდა</string>
   <string name="fix_empty_subs_and_channels">ცარიელი გამოწერებისა და არხების გამოსწორება</string>
   <string name="premium_users_only">მხოლოდ პრემიუმის მფლობელებს. გამოასწორა არათავსებადი ვიდეო ფორმატების ცხრილი</string>
   <string name="lb_playback_controls_closed_captioning_disable">გამორთე დახურული გადაღება</string>

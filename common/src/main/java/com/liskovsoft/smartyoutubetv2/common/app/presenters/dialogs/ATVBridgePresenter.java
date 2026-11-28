@@ -4,9 +4,9 @@ import android.content.Context;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 
 public class ATVBridgePresenter extends BridgePresenter {
-    private static final Integer[] ATV_YOUTUBE_PKG_HASH = {-1}; // always reinstall
     private static final String ATV_YOUTUBE_PKG_NAME = "com.google.android.youtube.tv";
-    private static final String ATV_BRIDGE_PKG_URL = "https://github.com/yuliskov/SmartTubeNext/releases/download/latest/ATV_SYTV_Bridge.apk";
+    // Our own bridge (bridge/, flavor androidtv), put there by scripts/release-bridge.sh
+    private static final String ATV_BRIDGE_PKG_URL = "https://github.com/cygnusx-1-org/electriceel/releases/download/latest/ElectricEel_ATV_Bridge.apk";
     private static ATVBridgePresenter sInstance;
 
     public ATVBridgePresenter(Context context) {
@@ -37,13 +37,12 @@ public class ATVBridgePresenter extends BridgePresenter {
         return ATV_BRIDGE_PKG_URL;
     }
 
-    @Override
-    protected Integer[] getPackageSignatureHash() {
-        return ATV_YOUTUBE_PKG_HASH;
-    }
-
+    /**
+     * Not on a Fire TV, even one with an Android TV launcher installed (e.g. Projectivy): Fire OS sends YouTube to Amazon's package,
+     * which AmazonBridgePresenter's bridge takes
+     */
     @Override
     protected boolean checkLauncher() {
-        return Helpers.isAndroidTVLauncher(getContext());
+        return Helpers.isAndroidTVLauncher(getContext()) && !Helpers.isAmazonFireTVDevice();
     }
 }

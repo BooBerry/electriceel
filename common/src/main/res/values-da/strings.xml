@@ -1031,6 +1031,10 @@
   <string name="queue_respects_playback_mode">Køen respekterer afspilningstilstanden</string>
   <string name="ignore_short_segments">Ignorer korte segmenter</string>
   <string name="install_bridge">Installer ATV/Amazon-bro</string>
+  <string name="bridge_built_in_title">YouTube er indbygget i denne enhed</string>
+  <string name="bridge_built_in_desc">Android lader ikke en anden app tage YouTubes plads på denne enhed, så broen kan ikke installeres. Par en telefon under Fjernbetjening for at sende videoer fra den. Brug en app til omkobling af knapper som tvQuickActions eller Button Mapper for at få fjernbetjeningens YouTube-knap til at åbne denne app.</string>
+  <string name="bridge_cannot_uninstall">Pakken %s kunne ikke afinstalleres</string>
+  <string name="bridge_download_failed">Broen kunne ikke downloades</string>
   <string name="fix_empty_subs_and_channels">Ret tomme Abonnementer og Kanaler</string>
   <string name="local_backup_not_supported">Automatisk sikkerhedskopiering på Android TV 11+ understøttes ikke på grund af systembegrænsninger. Brug GDrive i stedet.</string>
   <string name="rounded_card_corners">Afrundede korthjørner</string>
