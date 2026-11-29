@@ -16,6 +16,31 @@
 ![The app collage 7](./images/collage20.png)
 ![The app collage 8](./images/collage21.png)
 
+
+### Video comparisons between SmartTube, SmartTube Beta, and Electric Eel
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <b>Regular video</b><br>
+      <a href="https://youtu.be/IjErYIyzDeU"><img src="images/regular-5s.png" width="100%" alt="Regular video"></a>
+    </td>
+    <td width="50%" align="center">
+      <b>Livestream</b><br>
+      <a href="https://youtu.be/c7PjOPakeDM"><img src="images/live-5s.png" width="100%" alt="Livestream"></a>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <b>Low latency livestream</b><br>
+      <a href="https://youtu.be/AEc5TQJRbWw"><img src="images/lowlatency-5s.png" width="100%" alt="Low latency livestream"></a>
+    </td>
+    <td width="50%" align="center">
+      <b>Ultra low latency livestream</b><br>
+      <a href="https://youtu.be/XJ779vOEkIA"><img src="images/ultralowlatency-5s.png" width="100%" alt="Ultra low latency livestream"></a>
+    </td>
+  </tr>
+</table>
+
 Electric Eel is a fork of [SmartTube](https://github.com/yuliskov/SmartTube), and a free and open-source media client for Android TVs and TV boxes.
 
 ### Features
