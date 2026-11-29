@@ -5,8 +5,7 @@
 
 <hr style="display: inline-block; width: 100%; border: 1px dotted #ff00cc;">
   
-<!-- <img width="100" src="https://github.com/cygnusx-1-org/electriceel/blob/master/smarttubetv/src/ststable/res/mipmap-nodpi/app_icon.png" alt="logo"/> -->
-
+### Screenshots
 ![The app collage 1](./images/collage14.png)
 ![The app collage 2](./images/collage15.png)
 ![The app collage 3](./images/collage16.png)
