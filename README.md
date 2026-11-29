@@ -45,6 +45,7 @@ Electric Eel is a fork of [SmartTube](https://github.com/yuliskov/SmartTube), an
 
 ## Features
 - Hybrid, Modern, and Classic skins
+- Ability to bi-directionally sync `Electric Eel` settings between devices using [electriceel-storage](https://github.com/cygnusx-1-org/electriceel-storage)
 - Ability to control Home rows and their order
 - Ability to add Subscriptions and individual subscribed channels as Home rows
 - Ability to create non-local YouTube playlists again, but requires you to create a YouTube channel in each YouTube account
