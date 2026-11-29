@@ -5,7 +5,7 @@
 
 <hr style="display: inline-block; width: 100%; border: 1px dotted #ff00cc;">
   
-### Screenshots
+## Screenshots
 ![The app collage 1](./images/collage14.png)
 ![The app collage 2](./images/collage15.png)
 ![The app collage 3](./images/collage16.png)
@@ -16,7 +16,7 @@
 ![The app collage 8](./images/collage21.png)
 
 
-### Video comparisons between SmartTube, SmartTube Beta, and Electric Eel
+## Video comparisons between SmartTube, SmartTube Beta, and Electric Eel
 <table>
   <tr>
     <td width="50%" align="center">
@@ -40,10 +40,10 @@
   </tr>
 </table>
 
-### Description
+## Description
 Electric Eel is a fork of [SmartTube](https://github.com/yuliskov/SmartTube), and a free and open-source media client for Android TVs and TV boxes.
 
-### Features
+## Features
 - Hybrid, Modern, and Classic skins
 - Ability to control Home rows and their order
 - Ability to add Subscriptions and individual subscribed channels as Home rows
@@ -92,11 +92,15 @@ Electric Eel is a fork of [SmartTube](https://github.com/yuliskov/SmartTube), an
 - Comment functionality is unstable  
 - Voice search and casting performance may be inferior to official apps, depending on your device  
 
+## Donations
+[<img src="./assets/badges/buymeacoffee_badge.png"
+    alt="Buy me a coffee"
+    height="80">](https://buymeacoffee.com/edgan)
+
 ## Test hardware
 - [Nvidia Shield Pro 2019](https://www.bestbuy.com/product/nvidia-shield-android-tv-pro-16gb-4k-hdr-streaming-device-with-google-assistant-and-geforce-now-black/J3L2TZ9S46/sku/6370425) (3gb RAM, 16gb storage, WiFi 802.11ac, Gigabit Ethernet)
 - [FireTV Stick 4K MAX Gen2](https://www.bestbuy.com/product/amazon-fire-tv-stick-2nd-gen-4k-max-streaming-device-wi-fi-6e-ambient-experience-16-gb-free-live-tv-black/J39HW6PCWK) (2gb RAM, 16gb storage, WiFi 6E)
 - [Onn 4k Pro](https://www.walmart.com/ip/4K-PRO-STREAMING/18382213962) (3gb RAM, 32gb storage, WiFi 6, 10/100 Ethernet)
-- Interested in your device make and model being explicitly tested? Please [donate](https://buymeacoffee.com/edgan).
 
 ## Device support
 > [!IMPORTANT]  
@@ -108,8 +112,13 @@ Electric Eel is a fork of [SmartTube](https://github.com/yuliskov/SmartTube), an
 
 ## Installation
 
+### Discoverium
+You can install [Discoverium](https://github.com/cygnusx-1-org/Discoverium/), and then install `Electric Eel` via it.
+
+[Discoverium](https://github.com/cygnusx-1-org/Discoverium/) now has `Android TV` support.
+
 ### LocalSend
-The recommend method of installation the first time is to use [LocalSend](https://localsend.org/).
+A method of installation the first time is to use [LocalSend](https://localsend.org/).
 
 ### Downloader codes
 <a href="https://play.google.com/store/apps/details?id=com.esaba.downloader&hl=en_US"><picture><source height="72px" media="(prefers-color-scheme: dark)" srcset="/assets/icons/Downloader.png" /><img height="72px" src="/assets/icons/Downloader.png" /></picture></a>
@@ -118,14 +127,6 @@ The recommend method of installation the first time is to use [LocalSend](https:
 
 **5531853** `ElectricEel_stable_armeabi-v7a.apk`
 
-### Discoverium
-You can install [Discoverium](https://github.com/cygnusx-1-org/Discoverium/), and then install `Electric Eel` via it.
-
-[Discoverium](https://github.com/cygnusx-1-org/Discoverium/) now has `Android TV` support.
-
-## Screenshots
-[Screenshots](/images/screenshots)
-
 ### YouTube Data API key creation / YDAKC
 
 Certain content filtering features require the YouTube Data API, and using it requires a personal key. The
@@ -133,12 +134,11 @@ ydakc command line tool allows you to create one after logging into your `Google
 
 See [YDAKC](https://github.com/cygnusx-1-org/YoutubeDataAPIKeyCreation/).
 
-### Updating
+## Updating
 
 The app has a built-in updater. You only need to follow the installation procedure **once**. A few seconds after launching Electric Eel, it will notify you if there is any update and also show a changelog. You can disable automatic update checks or manually update in the settings under `Settings | Updates`.
 
 If the installation fails, either your **disk space is full** or the update didn't download correctly; clear up space and try updating again (_Settings > Updates > Check for updates_).
-
 
 ## Compatibility
 
@@ -153,8 +153,7 @@ It has been successfully tested on TVs, TV boxes and TV sticks that are based on
 - TV boxes running Android (many cheap chinese no-name boxes)
 - Xiaomi Mi Box
 
-
-### SponsorBlock
+## SponsorBlock
 
 Electric Eel includes optional SponsorBlock integration. From the [SponsorBlock website](https://sponsor.ajay.app/):
 
@@ -162,12 +161,6 @@ Electric Eel includes optional SponsorBlock integration. From the [SponsorBlock 
 
 You can select which categories you want to skip in the settings. Unlike the browser addon, in Electric Eel you cannot submit new segments (TVs and TV remotes aren't great devices for such precise operations). Note that SponsorBlock is a free and voluntary project based on user submissions, so don't expect it to 100% work every time. Sometimes, sponsor segments are not yet submitted to the database, sometimes the SponsorBlock servers are offline/overloaded.
 
-
 ## Support
 
 You can report in our Discord group, using `Settings > Debugging > Submit data` in `Electric Eel`, or via [issue tracker on Github](https://github.com/cygnusx-1-org/electriceel/issues) (account required).
-
-## Donations
-[<img src="./assets/badges/buymeacoffee_badge.png"
-    alt="Buy me a coffee"
-    height="80">](https://buymeacoffee.com/edgan)
