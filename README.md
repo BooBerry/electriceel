@@ -92,6 +92,29 @@ Electric Eel is a fork of [SmartTube](https://github.com/yuliskov/SmartTube), an
 - Comment functionality is unstable  
 - Voice search and casting performance may be inferior to official apps, depending on your device  
 
+## Installation
+
+### Discoverium
+You can install [Discoverium](https://github.com/cygnusx-1-org/Discoverium/), and then install `Electric Eel` via it.
+
+[Discoverium](https://github.com/cygnusx-1-org/Discoverium/) now has `Android TV` support.
+
+### LocalSend
+A method of installation the first time is to use [LocalSend](https://localsend.org/).
+
+### Downloader codes
+<a href="https://play.google.com/store/apps/details?id=com.esaba.downloader&hl=en_US"><picture><source height="72px" media="(prefers-color-scheme: dark)" srcset="/assets/icons/Downloader.png" /><img height="72px" src="/assets/icons/Downloader.png" /></picture></a>
+
+**8248268** `ElectricEel_stable_arm64-v8a.apk`
+
+**5531853** `ElectricEel_stable_armeabi-v7a.apk`
+
+## Updating
+
+The app has a built-in updater. You only need to follow the installation procedure **once**. A few seconds after launching Electric Eel, it will notify you if there is any update and also show a changelog. You can disable automatic update checks or manually update in the settings under `Settings | Updates`.
+
+If the installation fails, either your **disk space is full** or the update didn't download correctly; clear up space and try updating again (_Settings > Updates > Check for updates_).
+
 ## Donations
 [<img src="./assets/badges/buymeacoffee_badge.png"
     alt="Buy me a coffee"
@@ -110,35 +133,12 @@ Electric Eel is a fork of [SmartTube](https://github.com/yuliskov/SmartTube), an
 * **Supported:** all Android TVs and TV boxes (incl. All FireTV devices released before Oct. 2025, NVIDIA Shield & Chromecast with Google TV), even older ones with Android 7.0 (Nougat).
 * **Not supported:** Smartphones, non-Android platforms like Samsung Tizen, LG webOS, Apple TV, etc.
 
-## Installation
-
-### Discoverium
-You can install [Discoverium](https://github.com/cygnusx-1-org/Discoverium/), and then install `Electric Eel` via it.
-
-[Discoverium](https://github.com/cygnusx-1-org/Discoverium/) now has `Android TV` support.
-
-### LocalSend
-A method of installation the first time is to use [LocalSend](https://localsend.org/).
-
-### Downloader codes
-<a href="https://play.google.com/store/apps/details?id=com.esaba.downloader&hl=en_US"><picture><source height="72px" media="(prefers-color-scheme: dark)" srcset="/assets/icons/Downloader.png" /><img height="72px" src="/assets/icons/Downloader.png" /></picture></a>
-
-**8248268** `ElectricEel_stable_arm64-v8a.apk`
-
-**5531853** `ElectricEel_stable_armeabi-v7a.apk`
-
 ### YouTube Data API key creation / YDAKC
 
 Certain content filtering features require the YouTube Data API, and using it requires a personal key. The
 ydakc command line tool allows you to create one after logging into your `Google` account.
 
 See [YDAKC](https://github.com/cygnusx-1-org/YoutubeDataAPIKeyCreation/).
-
-## Updating
-
-The app has a built-in updater. You only need to follow the installation procedure **once**. A few seconds after launching Electric Eel, it will notify you if there is any update and also show a changelog. You can disable automatic update checks or manually update in the settings under `Settings | Updates`.
-
-If the installation fails, either your **disk space is full** or the update didn't download correctly; clear up space and try updating again (_Settings > Updates > Check for updates_).
 
 ## Compatibility
 
