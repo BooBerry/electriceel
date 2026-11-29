@@ -1163,6 +1163,7 @@
   <string name="storage_status_connecting">უკავშირდება…</string>
   <string name="storage_status_synced">სინქრონიზებულია %1$s-თან, %2$s</string>
   <string name="storage_status_offline">სერვერი მიუწვდომელია, აპი ჩვეულებრივ მუშაობს (%s)</string>
+  <string name="storage_status_unreachable">სერვერი მიუწვდომელია, აპი ჩვეულებრივ მუშაობს</string>
   <string name="storage_server">სერვერი</string>
   <string name="storage_server_none">არ არის არჩეული</string>
   <string name="storage_server_searching">სერვერების ძიება…</string>
@@ -1180,7 +1181,8 @@
   <string name="storage_forget">სერვერის დავიწყება</string>
   <string name="storage_forget_desc">ეს მოწყობილობა წყვეტს სინქრონიზაციას და ინარჩუნებს თავის პარამეტრებს</string>
   <string name="storage_accounts">სინქრონიზებადი ანგარიშები</string>
-  <string name="storage_accounts_none">ჯერ არცერთი ანგარიში არ არის სინქრონიზებული. მონიშნული ანგარიში იღებს ჯგუფის პარამეტრებს, შემდეგ კი საკუთარს აზიარებს.</string>
+  <string name="storage_status_no_accounts">ჯერ არცერთი ანგარიში არ არის სინქრონიზებული</string>
+  <string name="storage_accounts_hint">მონიშნული ანგარიში იღებს ჯგუფის პარამეტრებს, შემდეგ კი საკუთარს აზიარებს.</string>
   <string name="storage_all_accounts">ყველა ანგარიში</string>
   <string name="storage_signed_out">გასულია</string>
   <string name="storage_sync_global">გლობალური პარამეტრების სინქრონიზაცია</string>

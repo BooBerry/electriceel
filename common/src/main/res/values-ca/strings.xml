@@ -1108,6 +1108,7 @@
   <string name="storage_status_connecting">S\'està connectant…</string>
   <string name="storage_status_synced">Sincronitzat amb %1$s a les %2$s</string>
   <string name="storage_status_offline">Servidor inaccessible, l\'aplicació funciona com sempre (%s)</string>
+  <string name="storage_status_unreachable">Servidor inaccessible, l\'aplicació funciona com sempre</string>
   <string name="storage_server">Servidor</string>
   <string name="storage_server_none">No triat</string>
   <string name="storage_server_searching">S\'estan cercant servidors…</string>
@@ -1125,7 +1126,8 @@
   <string name="storage_forget">Oblida el servidor</string>
   <string name="storage_forget_desc">Aquest dispositiu deixa de sincronitzar i conserva la seva configuració</string>
   <string name="storage_accounts">Comptes per sincronitzar</string>
-  <string name="storage_accounts_none">Encara no se sincronitza cap compte. Un compte marcat agafa la configuració del grup i després comparteix la seva.</string>
+  <string name="storage_status_no_accounts">Encara no se sincronitza cap compte</string>
+  <string name="storage_accounts_hint">Un compte marcat agafa la configuració del grup i després comparteix la seva.</string>
   <string name="storage_all_accounts">Tots els comptes</string>
   <string name="storage_signed_out">Sessió tancada</string>
   <string name="storage_sync_global">Sincronitza la configuració global</string>

@@ -13,6 +13,7 @@ import com.liskovsoft.mediaserviceinterfaces.oauth.Account;
 import com.liskovsoft.sharedutils.helpers.AppInfoHelpers;
 import com.liskovsoft.sharedutils.helpers.FileHelpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs.ProfileChangeListener;
@@ -322,6 +323,8 @@ public final class StorageSync {
 
     private void loop() {
         long backoffMs = 0;
+        // The last wait was cut short by wake (a change made here, Sync now...): its retry isn't one more wait run out
+        boolean isRetriedEarly = false;
 
         while (mLoop == Thread.currentThread() && mConfig.isEnabled()) {
             mIsWoken = false;
@@ -401,8 +404,9 @@ public final class StorageSync {
                 Log.w(TAG, "Sync failed: %s", e.getMessage());
                 mNeedsReport = true;
                 setStatus(State.OFFLINE, e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName());
-                backoffMs = backoffMs == 0 ? 2_000 : Math.min(MAX_BACKOFF_MS, backoffMs * 2);
-                waitForWake(backoffMs);
+                // Longer only after a wait run out: retries that wakes start early would take it to minutes within seconds
+                backoffMs = backoffMs == 0 ? 2_000 : isRetriedEarly ? backoffMs : Math.min(MAX_BACKOFF_MS, backoffMs * 2);
+                isRetriedEarly = waitForWake(backoffMs);
             } catch (RuntimeException e) {
                 // A bug must not take the app down: the sync stops trying for a while
                 Log.e(TAG, "Sync error: %s", e);
@@ -414,10 +418,13 @@ public final class StorageSync {
         }
     }
 
-    private void waitForWake(long ms) {
+    /**
+     * Returns true when woken (see wake), false when the wait ran out
+     */
+    private boolean waitForWake(long ms) {
         synchronized (mLoopLock) {
             if (mIsWoken) {
-                return;
+                return true;
             }
 
             try {
@@ -429,6 +436,8 @@ public final class StorageSync {
             } catch (InterruptedException e) {
                 // stop()
             }
+
+            return mIsWoken;
         }
     }
 
@@ -471,9 +480,25 @@ public final class StorageSync {
     }
 
     void cancelAuthorization() {
+        String url = mConfig.getServerUrl();
+        String id = mConfig.getPairingId();
+        String secret = mConfig.getPairingSecret();
         mConfig.clearPairing();
         setStatus(State.NOT_AUTHORIZED, null);
         wake();
+
+        // The server drops the request too: otherwise it waits there until it expires, and approved, puts a device that will never
+        // connect in the group
+        if (url != null && id != null && secret != null) {
+            mWorker.execute(() -> {
+                try {
+                    new StorageClient(url, null).withdrawPairing(id, secret);
+                } catch (IOException e) {
+                    // Gone already, a server without it, or unreachable: it expires there by itself
+                    Log.w(TAG, "Withdrawing the authorization request: %s", e.getMessage());
+                }
+            });
+        }
     }
 
     private void pairStep(StorageClient client) throws IOException {
@@ -567,7 +592,28 @@ public final class StorageSync {
         });
     }
 
+    /**
+     * Turned on again (before start): the settings changed here while it was off weren't seen then (no FileObserver), so they'd be
+     * sent as changed now, and win over the other devices' later changes. Every scope joins again instead: the group's values are
+     * taken, and only what the group hasn't got is sent, as when an account is ticked.
+     */
+    void onTurnedOn() {
+        mWorker.execute(() -> {
+            mState.resetAll();
+            mState.save();
+        });
+    }
+
     void onOptionsChanged() {
+        mNeedsReport = true;
+        wake();
+    }
+
+    /**
+     * The names given in the web interface (the device's, the group's) are learned from the device report: sent now, as when the
+     * Storage sync panel opens, rather than at the next start
+     */
+    public void refreshDeviceInfo() {
         mNeedsReport = true;
         wake();
     }
@@ -676,6 +722,7 @@ public final class StorageSync {
      */
     private Map<String, Long> prepare(StorageClient client) throws IOException {
         mTargets = targets();
+        settlePending();
         Map<String, Long> cursors = new LinkedHashMap<>();
 
         for (Target target : mTargets.values()) {
@@ -700,6 +747,60 @@ public final class StorageSync {
 
         pushLocal(client);
         return cursors;
+    }
+
+    /**
+     * On the worker: the server's values a kill (or a main thread that didn't answer in time) left noted but not known written
+     * (see applyWrites). Written: the sync state follows. Not written: written now. Changed here since: a change made here,
+     * sent as such. Without this, a written value the sync state hadn't followed yet would look changed here, and be sent
+     * back with the time of the next start: newer than any change made meanwhile on another device, it would win.
+     */
+    private void settlePending() throws IOException {
+        boolean isChanged = false;
+
+        for (Target target : mTargets.values()) {
+            SyncState.Scope scope = mState.scope(target.scope);
+            Map<String, String> cache = new HashMap<>();
+            List<Write> rewrite = new ArrayList<>();
+
+            for (Map.Entry<String, SyncState.Key> e : scope.keys.entrySet()) {
+                SyncState.Key key = e.getValue();
+
+                if (key.pendingValue == null) {
+                    continue;
+                }
+
+                isChanged = true;
+                Field field = SyncedSettings.get(e.getKey());
+
+                // Not joined: the join takes the server's values anyway
+                if (field == null || !target.has(field) || !scope.joined || scope.paused) {
+                    key.clearPending();
+                    continue;
+                }
+
+                String current = SyncValues.read(field, readData(target, field, cache));
+
+                if (SyncValues.same(current, key.pendingValue)) {
+                    key.base = key.pendingRevision;
+                    key.value = key.pendingValue;
+                    key.dirtyAt = 0;
+                } else if (SyncValues.same(current, key.pendingExpected)) {
+                    rewrite.add(new Write(target, field, key.pendingValue, key.pendingRevision, key.pendingExpected));
+                }
+
+                key.clearPending();
+            }
+
+            if (!rewrite.isEmpty()) {
+                Log.i(TAG, "%s: %d settings from the server weren't saved, saving them", target.scope, rewrite.size());
+                applyWrites(rewrite, scope);
+            }
+        }
+
+        if (isChanged) {
+            mState.save();
+        }
     }
 
     /**
@@ -783,12 +884,13 @@ public final class StorageSync {
     }
 
     /**
-     * On the worker: sends the settings changed here since they were last synced
+     * On the worker: sends the settings changed here since they were last synced. Returns true when the server answered (there
+     * was something to send).
      */
-    private void pushLocal(StorageClient client) throws IOException {
+    private boolean pushLocal(StorageClient client) throws IOException {
         // A backup is being restored over the settings: they're not changes made here (the app is killed next, see start)
         if (new File(mDir, RESTORED_MARKER).exists()) {
-            return;
+            return false;
         }
 
         List<PushChange> changes = new ArrayList<>();
@@ -841,7 +943,7 @@ public final class StorageSync {
         }
 
         if (changes.isEmpty()) {
-            return;
+            return false;
         }
 
         Map<String, PushChange> sent = new HashMap<>();
@@ -886,14 +988,17 @@ public final class StorageSync {
                     case "superseded":
                         // Another device changed it later: its value is taken here
                         String json = SyncValues.canonical(field, result.json);
-                        key.base = result.revision;
                         key.dirtyAt = 0;
+                        // What the data holds until the write is done: not a change made here
+                        key.value = change.json;
 
                         if (json != null) {
-                            key.value = json;
+                            // Noted with the batch: saved before the write, so a kill can't send the own value back (see
+                            // settlePending)
+                            key.setPending(result.revision, json, change.json);
                             superseded.add(new Write(target, field, json, result.revision, change.json));
                         } else {
-                            key.value = change.json;
+                            key.base = result.revision;
                         }
                         break;
                     default:
@@ -910,8 +1015,13 @@ public final class StorageSync {
             applyWrites(java.util.Collections.singletonList(write), mState.scope(write.target.scope));
         }
 
+        if (!superseded.isEmpty()) {
+            mState.save();
+        }
+
         mLastSyncAt = System.currentTimeMillis();
         Log.d(TAG, "Sent %d settings", changes.size());
+        return true;
     }
 
     /**
@@ -1008,7 +1118,7 @@ public final class StorageSync {
                 continue;
             }
 
-            if (json.equals(current)) {
+            if (SyncValues.same(current, json)) {
                 key.base = change.revision;
                 key.value = json;
                 key.dirtyAt = 0;
@@ -1066,6 +1176,13 @@ public final class StorageSync {
             return;
         }
 
+        // Noted before the data is written: a kill before the sync state follows would leave values that look changed here
+        // (see settlePending)
+        for (Write write : writes) {
+            scope.key(write.field.key).setPending(write.revision, write.json, write.expected);
+        }
+
+        mState.save();
         CountDownLatch done = new CountDownLatch(1);
 
         Utils.post(() -> {
@@ -1149,6 +1266,11 @@ public final class StorageSync {
                 if (isLauncherChanged) {
                     Utils.updateChannels(mContext);
                 }
+
+                // A settings panel shown has the states of before: it takes the new ones (see AppDialogPresenter.onSettingsSynced)
+                if (!selectedKeys.isEmpty() || isRemoteControlChanged) {
+                    AppDialogPresenter.onSettingsSynced();
+                }
             } catch (RuntimeException e) {
                 Log.e(TAG, "Applying the server's settings: %s", e);
             } finally {
@@ -1166,8 +1288,10 @@ public final class StorageSync {
         }
 
         for (Write write : writes) {
+            SyncState.Key key = scope.key(write.field.key);
+            key.clearPending();
+
             if (write.isDone) {
-                SyncState.Key key = scope.key(write.field.key);
                 key.base = write.revision;
                 key.value = write.json;
                 key.dirtyAt = 0;
@@ -1357,7 +1481,14 @@ public final class StorageSync {
 
         try {
             mTargets = targets();
-            pushLocal(new StorageClient(url, mConfig.getToken()));
+            // Before the loop's first round at a start, maybe: a write a kill cut short isn't sent back as a change made here
+            settlePending();
+            boolean isAnswered = pushLocal(new StorageClient(url, mConfig.getToken()));
+
+            // The server answers again while the loop waits out its backoff: it syncs now, the other devices' changes too
+            if (isAnswered && mStatus.state == State.OFFLINE) {
+                wake();
+            }
 
             // Child mode just ended (it's seen here, once per burst of saves): the loop joins the account again now
             for (Target target : mTargets.values()) {
@@ -1370,7 +1501,11 @@ public final class StorageSync {
             wake(); // the loop deals with it
         } catch (IOException e) {
             Log.w(TAG, "Sending failed, retried by the loop: %s", e.getMessage());
-            wake();
+
+            // The loop learns of it now. Offline already, it retries on its own schedule: woken, it would only fail again at once.
+            if (mStatus.state != State.OFFLINE) {
+                wake();
+            }
         } catch (RuntimeException e) {
             Log.e(TAG, "Sending: %s", e);
         }
@@ -1395,5 +1530,12 @@ public final class StorageSync {
      */
     void awaitWorker() throws InterruptedException, ExecutionException, TimeoutException {
         mWorker.submit(() -> null).get(10, TimeUnit.SECONDS);
+    }
+
+    /**
+     * Sends the changes made here as a save would (see onFileChanged), and waits: the FileObserver doesn't run in the tests
+     */
+    void pushForTesting() throws InterruptedException, ExecutionException, TimeoutException {
+        mWorker.submit(this::pushNow).get(30, TimeUnit.SECONDS);
     }
 }

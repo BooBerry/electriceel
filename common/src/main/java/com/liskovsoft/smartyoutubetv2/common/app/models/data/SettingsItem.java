@@ -10,6 +10,7 @@ public class SettingsItem {
     public int imageResId;
     private String mDescription;
     private final List<Link> mLinks = new ArrayList<>();
+    private boolean mIsRebuildable;
 
     /**
      * An address of a card, shown as a QR code on a long press of the card (see SettingsLinksPresenter)
@@ -62,5 +63,18 @@ public class SettingsItem {
      */
     public List<Link> getLinks() {
         return Collections.unmodifiableList(mLinks);
+    }
+
+    /**
+     * The card's action only builds its dialog (no loading, no listener, no check started): it can be run again while the dialog
+     * is shown, unseen, to show the settings changed under it, e.g. by the storage sync (see AppDialogPresenter.onSettingsSynced)
+     */
+    public SettingsItem setRebuildable() {
+        mIsRebuildable = true;
+        return this;
+    }
+
+    public boolean isRebuildable() {
+        return mIsRebuildable;
     }
 }

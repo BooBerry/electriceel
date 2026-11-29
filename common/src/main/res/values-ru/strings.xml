@@ -1142,6 +1142,7 @@
     <string name="storage_status_connecting">Подключение…</string>
     <string name="storage_status_synced">Синхронизировано с %1$s в %2$s</string>
     <string name="storage_status_offline">Сервер недоступен, приложение работает как обычно (%s)</string>
+    <string name="storage_status_unreachable">Сервер недоступен, приложение работает как обычно</string>
     <string name="storage_server">Сервер</string>
     <string name="storage_server_none">Не выбран</string>
     <string name="storage_server_searching">Поиск серверов…</string>
@@ -1159,7 +1160,8 @@
     <string name="storage_forget">Забыть сервер</string>
     <string name="storage_forget_desc">Это устройство перестаёт синхронизироваться и сохраняет свои настройки</string>
     <string name="storage_accounts">Аккаунты для синхронизации</string>
-    <string name="storage_accounts_none">Пока ни один аккаунт не синхронизирован. Отмеченный аккаунт получает настройки группы, затем делится своими.</string>
+    <string name="storage_status_no_accounts">Пока ни один аккаунт не синхронизирован</string>
+    <string name="storage_accounts_hint">Отмеченный аккаунт получает настройки группы, затем делится своими.</string>
     <string name="storage_all_accounts">Все аккаунты</string>
     <string name="storage_signed_out">Без входа</string>
     <string name="storage_sync_global">Синхронизировать общие настройки</string>

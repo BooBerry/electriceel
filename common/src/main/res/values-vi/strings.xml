@@ -1094,6 +1094,7 @@
   <string name="storage_status_connecting">Đang kết nối…</string>
   <string name="storage_status_synced">Đã đồng bộ với %1$s lúc %2$s</string>
   <string name="storage_status_offline">Không kết nối được máy chủ, ứng dụng vẫn hoạt động bình thường (%s)</string>
+  <string name="storage_status_unreachable">Không kết nối được máy chủ, ứng dụng vẫn hoạt động bình thường</string>
   <string name="storage_server">Máy chủ</string>
   <string name="storage_server_none">Chưa chọn</string>
   <string name="storage_server_searching">Đang tìm máy chủ…</string>
@@ -1111,7 +1112,8 @@
   <string name="storage_forget">Quên máy chủ</string>
   <string name="storage_forget_desc">Thiết bị này ngừng đồng bộ và giữ lại cài đặt của nó</string>
   <string name="storage_accounts">Tài khoản cần đồng bộ</string>
-  <string name="storage_accounts_none">Chưa có tài khoản nào được đồng bộ. Tài khoản được chọn sẽ nhận cài đặt của nhóm, rồi chia sẻ cài đặt của chính nó.</string>
+  <string name="storage_status_no_accounts">Chưa có tài khoản nào được đồng bộ</string>
+  <string name="storage_accounts_hint">Tài khoản được chọn sẽ nhận cài đặt của nhóm, rồi chia sẻ cài đặt của chính nó.</string>
   <string name="storage_all_accounts">Tất cả tài khoản</string>
   <string name="storage_signed_out">Đã đăng xuất</string>
   <string name="storage_sync_global">Đồng bộ cài đặt chung</string>

@@ -17,7 +17,8 @@ import java.util.Map;
  * What the sync knows of each scope ("global", "account:<key>"): the revision it pulled to (the cursor), and of each setting
  * the revision it last had from the server (the base of its next change) and the value then (the synced value: a value
  * that differs from it was changed here). Saved after each batch, so a crash or a kill costs at most a batch done again,
- * which the server recognizes (the same value is "unchanged"). A broken file starts the sync over (see SyncState()).
+ * which the server recognizes (the same value is "unchanged"), and before the server's values are written here, so a write a
+ * kill cut short is finished, not sent back (see Key.pendingValue). A broken file starts the sync over (see SyncState()).
  * Used by the sync's worker thread only.
  */
 final class SyncState {
@@ -40,6 +41,28 @@ final class SyncState {
          * When the value was first seen changed here and not sent yet: the change's time, kept until it's accepted
          */
         long dirtyAt;
+        /**
+         * A server value being written here (see StorageSync.applyWrites): its revision, the value, and the value it replaces.
+         * Saved before the data is written and cleared once it's known done, so a kill in between isn't taken for a change made
+         * here on the next start (see StorageSync.settlePending). Null value: nothing pending.
+         */
+        long pendingRevision;
+        @Nullable
+        String pendingValue;
+        @Nullable
+        String pendingExpected;
+
+        void setPending(long revision, String value, @Nullable String expected) {
+            pendingRevision = revision;
+            pendingValue = value;
+            pendingExpected = expected;
+        }
+
+        void clearPending() {
+            pendingRevision = 0;
+            pendingValue = null;
+            pendingExpected = null;
+        }
     }
 
     static final class Scope {
@@ -104,6 +127,12 @@ final class SyncState {
                     entry.base = k.optLong("base");
                     entry.value = k.isNull("value") ? null : k.optString("value", null);
                     entry.dirtyAt = k.optLong("dirtyAt");
+
+                    if (k.has("pendingValue") && !k.isNull("pendingValue")) {
+                        entry.setPending(k.optLong("pendingRevision"), k.getString("pendingValue"),
+                                k.isNull("pendingExpected") ? null : k.optString("pendingExpected", null));
+                    }
+
                     scope.keys.put(key, entry);
                 }
 
@@ -131,6 +160,12 @@ final class SyncState {
 
                     if (k.getValue().dirtyAt != 0) {
                         entry.put("dirtyAt", k.getValue().dirtyAt);
+                    }
+
+                    if (k.getValue().pendingValue != null) {
+                        entry.put("pendingRevision", k.getValue().pendingRevision);
+                        entry.put("pendingValue", k.getValue().pendingValue);
+                        entry.put("pendingExpected", k.getValue().pendingExpected != null ? k.getValue().pendingExpected : JSONObject.NULL);
                     }
 
                     keys.put(k.getKey(), entry);

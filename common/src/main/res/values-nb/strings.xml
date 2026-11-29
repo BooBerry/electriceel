@@ -1109,6 +1109,7 @@
     <string name="storage_status_connecting">Kobler til…</string>
     <string name="storage_status_synced">Synkronisert med %1$s kl. %2$s</string>
     <string name="storage_status_offline">Serveren kan ikke nås, appen fungerer som vanlig (%s)</string>
+    <string name="storage_status_unreachable">Serveren kan ikke nås, appen fungerer som vanlig</string>
     <string name="storage_server">Server</string>
     <string name="storage_server_none">Ikke valgt</string>
     <string name="storage_server_searching">Søker etter servere…</string>
@@ -1126,7 +1127,8 @@
     <string name="storage_forget">Glem serveren</string>
     <string name="storage_forget_desc">Denne enheten slutter å synkronisere og beholder innstillingene sine</string>
     <string name="storage_accounts">Kontoer som skal synkroniseres</string>
-    <string name="storage_accounts_none">Ingen konto synkroniseres ennå. En avkrysset konto får gruppens innstillinger og deler deretter sine egne.</string>
+    <string name="storage_status_no_accounts">Ingen konto synkroniseres ennå</string>
+    <string name="storage_accounts_hint">En avkrysset konto får gruppens innstillinger og deler deretter sine egne.</string>
     <string name="storage_all_accounts">Alle kontoer</string>
     <string name="storage_signed_out">Logget av</string>
     <string name="storage_sync_global">Synkroniser globale innstillinger</string>

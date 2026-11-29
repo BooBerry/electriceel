@@ -248,6 +248,23 @@ public class LeanbackListPreferenceDialogFragment extends LeanbackPreferenceDial
         }
     }
 
+    /**
+     * MOD: the preference's values changed under the list shown (see AppPreferenceManager#refreshStates): its checks take them,
+     * in place, the focus where it is
+     */
+    public void refreshSelections() {
+        View view = getView();
+        VerticalGridView list = view != null ? (VerticalGridView) view.findViewById(android.R.id.list) : null;
+        RecyclerView.Adapter<?> adapter = list != null ? list.getAdapter() : null;
+        DialogPreference preference = getPreference();
+
+        if (adapter instanceof AdapterMulti && preference instanceof MultiSelectListPreference) {
+            ((AdapterMulti) adapter).setSelections(((MultiSelectListPreference) preference).getValues());
+        } else if (adapter instanceof AdapterSingle && preference instanceof ListPreference) {
+            ((AdapterSingle) adapter).setSelectedValue(((ListPreference) preference).getValue());
+        }
+    }
+
     public class AdapterSingle extends RecyclerView.Adapter<ViewHolder>
             implements ViewHolder.OnItemClickListener {
 
@@ -260,6 +277,14 @@ public class LeanbackListPreferenceDialogFragment extends LeanbackPreferenceDial
             mEntries = entries;
             mEntryValues = entryValues;
             mSelectedValue = selectedValue;
+        }
+
+        /**
+         * MOD: see refreshSelections
+         */
+        void setSelectedValue(CharSequence value) {
+            mSelectedValue = value;
+            notifyItemRangeChanged(0, getItemCount());
         }
 
         @NonNull
@@ -340,6 +365,15 @@ public class LeanbackListPreferenceDialogFragment extends LeanbackPreferenceDial
             mEntries = entries;
             mEntryValues = entryValues;
             mSelections = new HashSet<>(initialSelections);
+        }
+
+        /**
+         * MOD: see refreshSelections
+         */
+        void setSelections(Set<String> selections) {
+            mSelections.clear();
+            mSelections.addAll(selections);
+            notifyItemRangeChanged(0, getItemCount());
         }
 
         @NonNull

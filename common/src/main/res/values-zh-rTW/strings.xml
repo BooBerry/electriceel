@@ -1094,6 +1094,7 @@
   <string name="storage_status_connecting">連線中…</string>
   <string name="storage_status_synced">已於 %2$s 與 %1$s 同步</string>
   <string name="storage_status_offline">無法連線至伺服器，應用程式照常運作（%s）</string>
+  <string name="storage_status_unreachable">無法連線至伺服器，應用程式照常運作</string>
   <string name="storage_server">伺服器</string>
   <string name="storage_server_none">未選擇</string>
   <string name="storage_server_searching">正在搜尋伺服器…</string>
@@ -1111,7 +1112,8 @@
   <string name="storage_forget">忘記伺服器</string>
   <string name="storage_forget_desc">這部裝置停止同步，並保留其設定</string>
   <string name="storage_accounts">要同步的帳戶</string>
-  <string name="storage_accounts_none">尚未同步任何帳戶。勾選的帳戶會先採用群組的設定，再分享自己的設定。</string>
+  <string name="storage_status_no_accounts">尚未同步任何帳戶</string>
+  <string name="storage_accounts_hint">勾選的帳戶會先採用群組的設定，再分享自己的設定。</string>
   <string name="storage_all_accounts">所有帳戶</string>
   <string name="storage_signed_out">已登出</string>
   <string name="storage_sync_global">同步全域設定</string>

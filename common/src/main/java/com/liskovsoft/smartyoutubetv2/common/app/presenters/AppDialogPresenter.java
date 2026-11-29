@@ -47,6 +47,16 @@ public class AppDialogPresenter extends BasePresenter<AppDialogView> {
     private boolean mBackupIsNestedTitlesEnabled;
     private OptionItem mBackupFocusedItem;
     private boolean mBackupIsReplace;
+    /**
+     * Builds the next dialog again (see setRebuild), and the shown one's
+     */
+    private Runnable mRebuild;
+    private Runnable mBackupRebuild;
+    /**
+     * While a rebuild runs unseen: the dialog it builds is kept here instead of shown (see onSettingsSynced)
+     */
+    private boolean mIsCapturing;
+    private List<OptionCategory> mCaptured;
 
     public AppDialogPresenter(Context context) {
         super(context);
@@ -80,6 +90,7 @@ public class AppDialogPresenter extends BasePresenter<AppDialogView> {
         resetData();
         mBackupCategories = null; // Mem leak fix (UiOption callback holds PlaybackActivity)
         mBackupFocusedItem = null; // Same
+        mBackupRebuild = null; // Same
         mOnStart.clear();
         mOnFinish.clear();
     }
@@ -98,6 +109,7 @@ public class AppDialogPresenter extends BasePresenter<AppDialogView> {
         mBackupIsNestedTitlesEnabled = mIsNestedTitlesEnabled;
         mBackupFocusedItem = mFocusedItem;
         mBackupIsReplace = mIsReplace;
+        mBackupRebuild = mRebuild;
     }
 
     private void resetData() {
@@ -109,6 +121,7 @@ public class AppDialogPresenter extends BasePresenter<AppDialogView> {
         mTitle = null;
         mFocusedItem = null;
         mIsReplace = false;
+        mRebuild = null;
     }
 
     @Override
@@ -139,6 +152,13 @@ public class AppDialogPresenter extends BasePresenter<AppDialogView> {
     }
 
     public void showDialog(CharSequence dialogTitle, Runnable onFinish) {
+        if (mIsCapturing) {
+            // Built again unseen: its rows only (see onSettingsSynced). Neither shown nor its onFinish kept.
+            mCaptured = mCategories;
+            resetData();
+            return;
+        }
+
         mTitle = dialogTitle;
         mOnFinish.add(onFinish);
         
@@ -183,6 +203,105 @@ public class AppDialogPresenter extends BasePresenter<AppDialogView> {
      */
     public OptionItem getFocusedItem() {
         return mBackupFocusedItem;
+    }
+
+    /**
+     * What builds the next dialog (a settings card's action that does nothing else, see SettingsItem.setRebuildable): while the
+     * dialog is shown, settings changed under it are shown in it (see onSettingsSynced). Null for a dialog that can't be built
+     * again unseen.
+     */
+    public void setRebuild(Runnable rebuild) {
+        mRebuild = rebuild;
+    }
+
+    /**
+     * The storage sync changed saved settings (see StorageSync.applyWrites). A dialog built from a settings card shows the states
+     * they had when it opened: the card's dialog is built again, unseen, and the shown rows take the states of the new rows of the
+     * same category and title, in place (the focus and the scroll don't move). Other dialogs are left as they are.
+     */
+    public static void onSettingsSynced() {
+        if (sInstance != null) {
+            sInstance.refreshFromSettings();
+        }
+    }
+
+    private void refreshFromSettings() {
+        Runnable rebuild = mBackupRebuild;
+
+        if (rebuild == null || mBackupCategories == null || mIsCapturing || !isDialogShown()) {
+            return;
+        }
+
+        List<OptionCategory> fresh = buildUnseen(rebuild);
+
+        if (fresh != null && copyStates(fresh, mBackupCategories) && getView() != null) {
+            getView().refreshStates();
+        }
+    }
+
+    /**
+     * The rows the rebuild makes, nothing shown: the dialog shown stays as it is, with its callbacks
+     */
+    @VisibleForTesting
+    List<OptionCategory> buildUnseen(Runnable rebuild) {
+        mIsCapturing = true;
+
+        try {
+            rebuild.run();
+            return mCaptured;
+        } finally {
+            mIsCapturing = false;
+
+            // It threw, or returned without a dialog: its rows aren't left for the next dialog
+            if (mCaptured == null) {
+                resetData();
+            }
+
+            mCaptured = null;
+        }
+    }
+
+    /**
+     * Of the dialog shown (see setRebuild)
+     */
+    @VisibleForTesting
+    Runnable getRebuild() {
+        return mBackupRebuild;
+    }
+
+    /**
+     * Each shown item takes the state of the new one in the same place: the same category title and item title (both lists are
+     * built by the same code, so in the same order). Returns true when a state changed.
+     */
+    @VisibleForTesting
+    static boolean copyStates(List<OptionCategory> from, List<OptionCategory> to) {
+        boolean isChanged = false;
+
+        for (int i = 0; i < to.size() && i < from.size(); i++) {
+            OptionCategory shown = to.get(i);
+            OptionCategory built = from.get(i);
+
+            if (shown.options == null || built.options == null || shown.options.size() != built.options.size()
+                    || !sameText(shown.title, built.title)) {
+                continue;
+            }
+
+            for (int j = 0; j < shown.options.size(); j++) {
+                OptionItem shownItem = shown.options.get(j);
+                OptionItem builtItem = built.options.get(j);
+
+                if (sameText(shownItem.getTitle(), builtItem.getTitle()) && shownItem.isSelected() != builtItem.isSelected()) {
+                    shownItem.setSelected(builtItem.isSelected());
+                    isChanged = true;
+                }
+            }
+        }
+
+        return isChanged;
+    }
+
+    private static boolean sameText(CharSequence a, CharSequence b) {
+        return a == null ? b == null : b != null && a.toString().equals(b.toString());
     }
 
     /**

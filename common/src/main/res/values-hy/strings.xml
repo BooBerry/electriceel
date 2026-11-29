@@ -1158,6 +1158,7 @@
     <string name="storage_status_connecting">Միանում է…</string>
     <string name="storage_status_synced">Համաժամեցված է %1$s-ի հետ՝ %2$s</string>
     <string name="storage_status_offline">Սերվերը հասանելի չէ, հավելվածն աշխատում է սովորականի պես (%s)</string>
+    <string name="storage_status_unreachable">Սերվերը հասանելի չէ, հավելվածն աշխատում է սովորականի պես</string>
     <string name="storage_server">Սերվեր</string>
     <string name="storage_server_none">Ընտրված չէ</string>
     <string name="storage_server_searching">Սերվերների որոնում…</string>
@@ -1175,7 +1176,8 @@
     <string name="storage_forget">Մոռանալ սերվերը</string>
     <string name="storage_forget_desc">Այս սարքը դադարեցնում է համաժամեցումը և պահում իր կարգավորումները</string>
     <string name="storage_accounts">Համաժամեցվող հաշիվներ</string>
-    <string name="storage_accounts_none">Դեռ ոչ մի հաշիվ չի համաժամեցվում։ Նշված հաշիվը ստանում է խմբի կարգավորումները, ապա կիսվում իրենով։</string>
+    <string name="storage_status_no_accounts">Դեռ ոչ մի հաշիվ չի համաժամեցվում</string>
+    <string name="storage_accounts_hint">Նշված հաշիվը ստանում է խմբի կարգավորումները, ապա կիսվում իրենով։</string>
     <string name="storage_all_accounts">Բոլոր հաշիվները</string>
     <string name="storage_signed_out">Դուրս եկած</string>
     <string name="storage_sync_global">Համաժամեցնել ընդհանուր կարգավորումները</string>

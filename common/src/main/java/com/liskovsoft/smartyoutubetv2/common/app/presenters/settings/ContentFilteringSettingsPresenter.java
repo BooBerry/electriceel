@@ -50,6 +50,11 @@ public class ContentFilteringSettingsPresenter extends BasePresenter<Void> imple
                 .setDescription(context.getString(R.string.card_desc_aislist))
                 .addLink(context.getString(R.string.aislist_about), context.getString(R.string.aislist_provider_url)));
 
+        // Each card only builds its panel: shown again unseen when settings change under it (see SettingsItem.setRebuildable)
+        for (SettingsItem item : items) {
+            item.setRebuildable();
+        }
+
         return items;
     }
 }

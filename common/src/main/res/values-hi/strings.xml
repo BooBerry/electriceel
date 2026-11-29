@@ -1109,6 +1109,7 @@
   <string name="storage_status_connecting">कनेक्ट हो रहा है…</string>
   <string name="storage_status_synced">%1$s के साथ %2$s पर सिंक किया गया</string>
   <string name="storage_status_offline">सर्वर तक नहीं पहुँचा जा सकता, ऐप हमेशा की तरह काम करता है (%s)</string>
+  <string name="storage_status_unreachable">सर्वर तक नहीं पहुँचा जा सकता, ऐप हमेशा की तरह काम करता है</string>
   <string name="storage_server">सर्वर</string>
   <string name="storage_server_none">नहीं चुना गया</string>
   <string name="storage_server_searching">सर्वर खोजे जा रहे हैं…</string>
@@ -1126,7 +1127,8 @@
   <string name="storage_forget">सर्वर भूल जाएँ</string>
   <string name="storage_forget_desc">यह डिवाइस सिंक करना बंद कर देता है और अपनी सेटिंग रखता है</string>
   <string name="storage_accounts">सिंक करने के लिए खाते</string>
-  <string name="storage_accounts_none">अभी कोई खाता सिंक नहीं है। चुना गया खाता समूह की सेटिंग लेता है, फिर अपनी सेटिंग साझा करता है।</string>
+  <string name="storage_status_no_accounts">अभी कोई खाता सिंक नहीं है</string>
+  <string name="storage_accounts_hint">चुना गया खाता समूह की सेटिंग लेता है, फिर अपनी सेटिंग साझा करता है।</string>
   <string name="storage_all_accounts">सभी खाते</string>
   <string name="storage_signed_out">साइन आउट</string>
   <string name="storage_sync_global">वैश्विक सेटिंग सिंक करें</string>

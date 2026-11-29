@@ -7,6 +7,7 @@ import com.liskovsoft.sharedutils.prefs.GlobalPreferences;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.SyncedSettings;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.youtubeapi.service.ServiceProfileData;
 
@@ -60,6 +61,18 @@ public class StorageSyncTest {
         final Map<String, Map<String, Object[]>> scopes = new HashMap<>(); // scope -> key -> {json, revision}
         long revision;
         volatile boolean revoked;
+        /**
+         * The network gone: each connection closed before an answer
+         */
+        volatile boolean down;
+        /**
+         * Authorization requests stay waiting rather than approved at once
+         */
+        volatile boolean undecided;
+        /**
+         * The requests withdrawn: "<id> <authorization>"
+         */
+        final java.util.List<String> withdrawn = new java.util.concurrent.CopyOnWriteArrayList<>();
         volatile int pushes;
         /**
          * The last push of each key had ifAbsent
@@ -111,13 +124,20 @@ public class StorageSyncTest {
          */
         private void serve(Socket client) {
             try (Socket c = client) {
+                if (down) {
+                    return;
+                }
+
                 InputStream in = c.getInputStream();
                 String requestLine = line(in);
                 int length = 0;
+                String authorization = "";
 
                 for (String header = line(in); !header.isEmpty(); header = line(in)) {
                     if (header.toLowerCase().startsWith("content-length:")) {
                         length = Integer.parseInt(header.substring(15).trim());
+                    } else if (header.toLowerCase().startsWith("authorization:")) {
+                        authorization = header.substring(14).trim();
                     }
                 }
 
@@ -134,7 +154,10 @@ public class StorageSyncTest {
 
                 String target = requestLine.split(" ")[1];
                 String path = target.contains("?") ? target.substring(0, target.indexOf('?')) : target;
-                Object[] response = handle(path.substring("/api/v1".length()), new String(body, StandardCharsets.UTF_8));
+                String method = requestLine.split(" ")[0];
+                Object[] response = method.equals("DELETE") && path.startsWith("/api/v1/pairings/")
+                        ? withdraw(path.substring("/api/v1/pairings/".length()), authorization)
+                        : handle(path.substring("/api/v1".length()), new String(body, StandardCharsets.UTF_8));
                 byte[] bytes = ((String) response[1]).getBytes(StandardCharsets.UTF_8);
                 OutputStream out = c.getOutputStream();
                 out.write(("HTTP/1.1 " + response[0] + " X\r\nContent-Type: application/json\r\nContent-Length: " + bytes.length
@@ -232,6 +255,8 @@ public class StorageSyncTest {
                 } else if (path.equals("/pairings")) {
                     status = 201;
                     out = "{\"pairingId\":\"p1\",\"pairingSecret\":\"s\",\"code\":\"123 456\",\"expiresAt\":" + (System.currentTimeMillis() + 600_000) + "}";
+                } else if (path.startsWith("/pairings/") && undecided) {
+                    out = "{\"status\":\"pending\",\"code\":\"123 456\"}";
                 } else if (path.startsWith("/pairings/")) {
                     out = "{\"status\":\"approved\",\"deviceId\":\"d1\",\"token\":\"eesd_t\",\"group\":{\"id\":\"g1\",\"name\":\"Test group\"}}";
                 } else if (revoked) {
@@ -255,6 +280,11 @@ public class StorageSyncTest {
             }
 
             return new Object[] {status, out};
+        }
+
+        private Object[] withdraw(String id, String authorization) {
+            withdrawn.add(id + " " + authorization);
+            return new Object[] {204, ""};
         }
 
         private String pull(JSONObject req) throws JSONException {
@@ -350,7 +380,11 @@ public class StorageSyncTest {
     }
 
     private static void await(String what, BooleanSupplier condition) {
-        long end = System.currentTimeMillis() + 20_000;
+        await(what, 20_000, condition);
+    }
+
+    private static void await(String what, long timeoutMs, BooleanSupplier condition) {
+        long end = System.currentTimeMillis() + timeoutMs;
 
         while (System.currentTimeMillis() < end) {
             ShadowLooper.idleMainLooper();
@@ -542,6 +576,227 @@ public class StorageSyncTest {
         FileHelpers.stringToFileAtomic("cats%AR%dogs%AR%eels", searchTags);
         StorageSync.instance(mContext).wake();
         await("the search history sent", () -> JSONObject.quote("cats%AR%dogs%AR%eels").equals(mServer.get(SCOPE, "content.searchHistory")));
+    }
+
+    @Test
+    public void aCancelledCodeIsWithdrawnFromTheServer() throws IOException {
+        mServer.undecided = true;
+        StorageSync sync = StorageSync.instance(mContext);
+        StorageSettings.setEnabled(mContext, true);
+        StorageSettings.setServer(mContext, mServer.url());
+        StorageSettings.requestAuthorization(mContext);
+        await("waiting for the authorization", () -> sync.getStatus().state == StorageSync.State.PAIRING);
+        assertEquals("123 456", sync.getConfig().getPairingCode());
+
+        // Cancelled here: the server is told, with the request's secret, so the request can't be approved any more
+        StorageSettings.cancelAuthorization(mContext);
+        await("withdrawn", () -> mServer.withdrawn.contains("p1 Pairing s"));
+        assertNull(sync.getConfig().getPairingCode());
+        assertFalse(sync.getConfig().isAuthorized());
+        assertEquals(StorageSync.State.NOT_AUTHORIZED, sync.getStatus().state);
+    }
+
+    @Test
+    public void aChangeMadeWhileOffDoesntBeatTheGroup() throws IOException {
+        PlayerData player = PlayerData.instance(mContext);
+        player.setSubtitleScale(1.5f);
+        ShadowLooper.idleMainLooper();
+        connect();
+        await("the size sent", () -> "1.5".equals(mServer.get(SCOPE, "player.subtitleScale")));
+        long head = mServer.revision();
+        await("pulled past the pushes", () -> mServer.pulledTo(SCOPE) >= head);
+
+        // Off: a change here, then a later one from another device
+        StorageSettings.setEnabled(mContext, false);
+        player.setSubtitleScale(1.2f);
+        ShadowLooper.idleMainLooper();
+        mServer.set(SCOPE, "player.subtitleScale", "2.5");
+
+        // On again: it joins as a new account would, so the group's later value stays and is taken here (it used to be overwritten:
+        // the change made while off was sent as made now)
+        StorageSettings.setEnabled(mContext, true);
+        await("the group's size taken", () -> Math.abs(player.getSubtitleScale() - 2.5f) < 0.001);
+        sleepPumping(1_000);
+        assertEquals("2.5", mServer.get(SCOPE, "player.subtitleScale"));
+    }
+
+    @Test
+    public void failedPushesDontPostponeTheRecovery() throws Exception {
+        PlayerData player = PlayerData.instance(mContext);
+        GeneralData general = GeneralData.instance(mContext);
+        player.setSubtitleScale(1.5f);
+        ShadowLooper.idleMainLooper();
+        connect();
+        await("the size sent", () -> "1.5".equals(mServer.get(SCOPE, "player.subtitleScale")));
+        StorageSync sync = StorageSync.instance(mContext);
+
+        // The network goes: the loop learns it and waits
+        mServer.down = true;
+        sync.wake();
+        await("offline", () -> sync.getStatus().state == StorageSync.State.OFFLINE);
+
+        // Settings changed meanwhile: each save's push fails, and none of them may lengthen the loop's wait (each used to double
+        // it: 2 minutes after six changes)
+        for (float scale : new float[] {1.6f, 1.7f, 1.8f, 1.9f, 2.0f, 2.1f}) {
+            player.setSubtitleScale(scale);
+            ShadowLooper.idleMainLooper();
+            sync.pushForTesting();
+            // A change now and then, as a user makes them: the loop's retry is over before the next one
+            sleepPumping(300);
+        }
+
+        // Back within seconds: the loop's next try syncs both ways
+        mServer.down = false;
+        mServer.set(SCOPE, "general.screensaverTimeoutMs", "45000");
+        await("the other device's change taken", 12_000, () -> general.getScreensaverTimeoutMs() == 45_000);
+        await("the change made offline sent", () -> "2.1".equals(mServer.get(SCOPE, "player.subtitleScale")));
+    }
+
+    @Test
+    public void syncNowDuringAnOutageDoesntPostponeTheRecovery() throws Exception {
+        GeneralData general = GeneralData.instance(mContext);
+        connect();
+        StorageSync sync = StorageSync.instance(mContext);
+        await("synced", () -> sync.getStatus().state == StorageSync.State.SYNCED);
+
+        mServer.down = true;
+        sync.wake();
+        await("offline", () -> sync.getStatus().state == StorageSync.State.OFFLINE);
+
+        // Sync now, pressed again and again: each press tries at once, and none may lengthen the wait after it
+        for (int i = 0; i < 6; i++) {
+            sync.wake();
+            sleepPumping(300);
+        }
+
+        mServer.down = false;
+        mServer.set(SCOPE, "general.screensaverTimeoutMs", "45000");
+        await("the other device's change taken", 12_000, () -> general.getScreensaverTimeoutMs() == 45_000);
+    }
+
+    @Test
+    public void aSuccessfulPushEndsTheBackoff() throws Exception {
+        PlayerData player = PlayerData.instance(mContext);
+        GeneralData general = GeneralData.instance(mContext);
+        player.setSubtitleScale(1.5f);
+        ShadowLooper.idleMainLooper();
+        connect();
+        await("the size sent", () -> "1.5".equals(mServer.get(SCOPE, "player.subtitleScale")));
+        StorageSync sync = StorageSync.instance(mContext);
+
+        mServer.down = true;
+        sync.wake();
+        await("offline", () -> sync.getStatus().state == StorageSync.State.OFFLINE);
+        // The loop's tries: at once, after 2 s, after 4 s more; the next one 8 s later
+        sleepPumping(7_000);
+
+        // Back, and a setting changed here: its push gets through, so the loop syncs now rather than at the end of its wait
+        mServer.down = false;
+        mServer.set(SCOPE, "general.screensaverTimeoutMs", "45000");
+        player.setSubtitleScale(1.8f);
+        ShadowLooper.idleMainLooper();
+        sync.pushForTesting();
+        assertEquals("1.8", mServer.get(SCOPE, "player.subtitleScale"));
+        await("the other device's change taken", 4_000, () -> general.getScreensaverTimeoutMs() == 45_000);
+        await("synced", () -> sync.getStatus().state == StorageSync.State.SYNCED);
+    }
+
+    /**
+     * Killed while taking another device's value: written to the data, the sync state not past it yet. It used to look changed
+     * here at the next start, and be sent back as made then, beating a later change from a third device.
+     */
+    @Test
+    public void aValueWrittenBeforeAKillIsntSentBack() throws Exception {
+        PlayerData player = PlayerData.instance(mContext);
+        player.setSubtitleScale(1.5f);
+        ShadowLooper.idleMainLooper();
+        connect();
+        await("the size sent", () -> "1.5".equals(mServer.get(SCOPE, "player.subtitleScale")));
+        long head = mServer.revision();
+        await("pulled past the pushes", () -> mServer.pulledTo(SCOPE) >= head);
+
+        StorageSync.resetForTesting();
+        mServer.set(SCOPE, "player.subtitleScale", "2");
+        long taken = mServer.revision();
+        player.setSubtitleScale(2.0f);
+        ShadowLooper.idleMainLooper();
+        editState(SCOPE, "player.subtitleScale", key -> key.put("pendingRevision", taken).put("pendingValue", "2").put("pendingExpected", "1.5"));
+        // Then a third device
+        mServer.set(SCOPE, "player.subtitleScale", "3");
+
+        StorageSync.instance(mContext).start();
+        await("the later value taken", () -> Math.abs(player.getSubtitleScale() - 3.0f) < 0.001);
+        sleepPumping(1_000);
+        assertEquals("3", mServer.get(SCOPE, "player.subtitleScale"));
+    }
+
+    /**
+     * Killed before the value noted was written, after the pull: the cursor is past it, so only the note brings it
+     */
+    @Test
+    public void aValueNotWrittenBeforeAKillIsWrittenAtTheNextStart() throws Exception {
+        PlayerData player = PlayerData.instance(mContext);
+        player.setSubtitleScale(1.5f);
+        ShadowLooper.idleMainLooper();
+        connect();
+        await("the size sent", () -> "1.5".equals(mServer.get(SCOPE, "player.subtitleScale")));
+        long head = mServer.revision();
+        await("pulled past the pushes", () -> mServer.pulledTo(SCOPE) >= head);
+
+        StorageSync.resetForTesting();
+        mServer.set(SCOPE, "player.subtitleScale", "2");
+        long taken = mServer.revision();
+        editState(SCOPE, "player.subtitleScale", key -> key.put("pendingRevision", taken).put("pendingValue", "2").put("pendingExpected", "1.5"));
+        editScope(SCOPE, scope -> scope.put("cursor", taken));
+
+        StorageSync.instance(mContext).start();
+        await("the value noted written", () -> Math.abs(player.getSubtitleScale() - 2.0f) < 0.001);
+        sleepPumping(1_000);
+        assertEquals("2", mServer.get(SCOPE, "player.subtitleScale"));
+    }
+
+    /**
+     * Set to null in the web interface: the app's default here (it used to be refused as a value that doesn't fit, the device
+     * keeping its own for good), and nothing sent back
+     */
+    @Test
+    public void aNullFromTheGroupIsTheDefault() throws IOException {
+        PlayerData player = PlayerData.instance(mContext);
+        AppPrefs prefs = AppPrefs.instance(mContext);
+        File playerData = prefs.getDataFile(prefs.getAccountDataKey(null, "video_player_data"));
+        player.setSubtitleScale(1.5f);
+        ShadowLooper.idleMainLooper();
+        connect();
+        await("the size sent", () -> "1.5".equals(mServer.get(SCOPE, "player.subtitleScale")));
+
+        // A whole data key's null (no data) is SyncValuesTest's
+        mServer.set(SCOPE, "player.subtitleScale", "null");
+        SyncedSettings.Field scale = SyncedSettings.get("player.subtitleScale");
+        await("the size back to the default", () -> SyncValues.read(scale, FileHelpers.getFileContents(playerData)) == null);
+        await("the size read again", () -> Math.abs(player.getSubtitleScale() - 1.0f) < 0.001);
+        sleepPumping(1_000);
+        assertEquals("null", mServer.get(SCOPE, "player.subtitleScale"));
+    }
+
+    private interface JsonEdit {
+        void edit(JSONObject json) throws JSONException;
+    }
+
+    private File stateFile() {
+        return new File(new File(FileHelpers.getFilesDir(mContext), StorageConfig.DIR), "state.json");
+    }
+
+    /**
+     * The sync state as a kill leaves it, with the sync stopped
+     */
+    private void editScope(String scope, JsonEdit edit) throws JSONException {
+        JSONObject state = new JSONObject(FileHelpers.getFileContents(stateFile()));
+        edit.edit(state.getJSONObject("scopes").getJSONObject(scope));
+        FileHelpers.stringToFileAtomic(state.toString(), stateFile());
+    }
+
+    private void editState(String scope, String key, JsonEdit edit) throws JSONException {
+        editScope(scope, s -> edit.edit(s.getJSONObject("keys").getJSONObject(key)));
     }
 
     private static void sleepPumping(long ms) {

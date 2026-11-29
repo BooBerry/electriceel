@@ -1178,6 +1178,7 @@
     <string name="storage_status_connecting">Povezivanje…</string>
     <string name="storage_status_synced">Sinkronizirano s %1$s u %2$s</string>
     <string name="storage_status_offline">Poslužitelj nedostupan, aplikacija radi kao i obično (%s)</string>
+    <string name="storage_status_unreachable">Poslužitelj nedostupan, aplikacija radi kao i obično</string>
     <string name="storage_server">Poslužitelj</string>
     <string name="storage_server_none">Nije odabran</string>
     <string name="storage_server_searching">Traženje poslužitelja…</string>
@@ -1195,7 +1196,8 @@
     <string name="storage_forget">Zaboravi poslužitelj</string>
     <string name="storage_forget_desc">Ovaj uređaj prestaje sinkronizirati i zadržava svoje postavke</string>
     <string name="storage_accounts">Računi za sinkronizaciju</string>
-    <string name="storage_accounts_none">Još nijedan račun nije sinkroniziran. Označeni račun preuzima postavke grupe, a zatim dijeli svoje.</string>
+    <string name="storage_status_no_accounts">Još nijedan račun nije sinkroniziran</string>
+    <string name="storage_accounts_hint">Označeni račun preuzima postavke grupe, a zatim dijeli svoje.</string>
     <string name="storage_all_accounts">Svi računi</string>
     <string name="storage_signed_out">Odjavljen</string>
     <string name="storage_sync_global">Sinkroniziraj globalne postavke</string>

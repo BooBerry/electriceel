@@ -1109,6 +1109,7 @@
   <string name="storage_status_connecting">در حال اتصال…</string>
   <string name="storage_status_synced">در %2$s با %1$s همگام شد</string>
   <string name="storage_status_offline">سرور در دسترس نیست، برنامه مثل همیشه کار می‌کند (%s)</string>
+  <string name="storage_status_unreachable">سرور در دسترس نیست، برنامه مثل همیشه کار می‌کند</string>
   <string name="storage_server">سرور</string>
   <string name="storage_server_none">انتخاب نشده</string>
   <string name="storage_server_searching">در حال جستجوی سرورها…</string>
@@ -1126,7 +1127,8 @@
   <string name="storage_forget">فراموش کردن سرور</string>
   <string name="storage_forget_desc">این دستگاه همگام‌سازی را متوقف می‌کند و تنظیماتش را نگه می‌دارد</string>
   <string name="storage_accounts">حساب‌هایی که همگام شوند</string>
-  <string name="storage_accounts_none">هنوز هیچ حسابی همگام نشده است. حساب تیک‌خورده تنظیمات گروه را می‌گیرد و سپس تنظیمات خودش را هم‌رسانی می‌کند.</string>
+  <string name="storage_status_no_accounts">هنوز هیچ حسابی همگام نشده است</string>
+  <string name="storage_accounts_hint">حساب تیک‌خورده تنظیمات گروه را می‌گیرد و سپس تنظیمات خودش را هم‌رسانی می‌کند.</string>
   <string name="storage_all_accounts">همه حساب‌ها</string>
   <string name="storage_signed_out">خارج‌شده</string>
   <string name="storage_sync_global">همگام‌سازی تنظیمات سراسری</string>

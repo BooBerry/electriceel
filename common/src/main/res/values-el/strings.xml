@@ -1109,6 +1109,7 @@
   <string name="storage_status_connecting">Σύνδεση…</string>
   <string name="storage_status_synced">Συγχρονίστηκε με %1$s στις %2$s</string>
   <string name="storage_status_offline">Ο διακομιστής δεν είναι προσβάσιμος, η εφαρμογή λειτουργεί κανονικά (%s)</string>
+  <string name="storage_status_unreachable">Ο διακομιστής δεν είναι προσβάσιμος, η εφαρμογή λειτουργεί κανονικά</string>
   <string name="storage_server">Διακομιστής</string>
   <string name="storage_server_none">Δεν επιλέχθηκε</string>
   <string name="storage_server_searching">Αναζήτηση διακομιστών…</string>
@@ -1126,7 +1127,8 @@
   <string name="storage_forget">Αφαίρεση του διακομιστή</string>
   <string name="storage_forget_desc">Αυτή η συσκευή σταματά τον συγχρονισμό και κρατά τις ρυθμίσεις της</string>
   <string name="storage_accounts">Λογαριασμοί για συγχρονισμό</string>
-  <string name="storage_accounts_none">Κανένας λογαριασμός δεν συγχρονίζεται ακόμη. Ένας επιλεγμένος λογαριασμός παίρνει τις ρυθμίσεις της ομάδας και μετά μοιράζεται τις δικές του.</string>
+  <string name="storage_status_no_accounts">Κανένας λογαριασμός δεν συγχρονίζεται ακόμη</string>
+  <string name="storage_accounts_hint">Ένας επιλεγμένος λογαριασμός παίρνει τις ρυθμίσεις της ομάδας και μετά μοιράζεται τις δικές του.</string>
   <string name="storage_all_accounts">Όλοι οι λογαριασμοί</string>
   <string name="storage_signed_out">Αποσυνδεδεμένος</string>
   <string name="storage_sync_global">Συγχρονισμός καθολικών ρυθμίσεων</string>

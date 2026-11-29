@@ -375,6 +375,13 @@ public class SidebarService implements ProfileChangeListener {
     }
 
     private void restoreState() {
+        restoreState(false);
+    }
+
+    /**
+     * @param isSynced the data was changed by another device (see onProfileDataSynced)
+     */
+    private void restoreState(boolean isSynced) {
         String data = mPrefs.getSidebarData();
 
         String[] split = Helpers.splitData(data);
@@ -396,8 +403,24 @@ public class SidebarService implements ProfileChangeListener {
             initPinnedItems();
         }
 
-        // Backward compatibility
+        // Backward compatibility: Settings is among the sections. Turns the Settings section on too (prevent Settings lock).
+        boolean isSettingsSectionEnabled = mIsSettingsSectionEnabled;
+        int count = mPinnedItems.size();
         enableSection(MediaGroup.TYPE_SETTINGS, true);
+        boolean isPinned = mPinnedItems.size() != count; // saved already
+
+        if (isSynced) {
+            // Another device's choice, taken as it is: its open settings show it, and a change back here is sent. Shown again
+            // at the next start, as on that device.
+            mIsSettingsSectionEnabled = isSettingsSectionEnabled;
+
+            if (isPinned) {
+                persistState();
+            }
+        } else if (!isSettingsSectionEnabled && !isPinned) {
+            // Shown again at each start: saved so, or the data would say hidden while it's shown (and a sync couldn't tell)
+            persistState();
+        }
 
         cleanupPinnedItems();
 
@@ -486,7 +509,7 @@ public class SidebarService implements ProfileChangeListener {
     @Override
     public void onProfileDataSynced(Set<String> keys) {
         if (keys.contains(AppPrefs.SIDEBAR_DATA)) {
-            restoreState();
+            restoreState(true);
         }
     }
 

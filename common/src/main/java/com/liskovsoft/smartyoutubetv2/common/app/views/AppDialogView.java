@@ -15,4 +15,8 @@ public interface AppDialogView {
     boolean isOverlay();
     boolean isPaused();
     int getViewId();
+    /**
+     * The shown items' states changed (see OptionItem.setSelected): the rows shown take them, in place, the focus where it is
+     */
+    void refreshStates();
 }

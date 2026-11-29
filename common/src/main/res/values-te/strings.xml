@@ -1162,6 +1162,7 @@
     <string name="storage_status_connecting">కనెక్ట్ అవుతోంది…</string>
     <string name="storage_status_synced">%2$sకు %1$sతో సింక్ అయింది</string>
     <string name="storage_status_offline">సర్వర్‌ను చేరుకోలేము, యాప్ ఎప్పటిలాగే పనిచేస్తుంది (%s)</string>
+    <string name="storage_status_unreachable">సర్వర్‌ను చేరుకోలేము, యాప్ ఎప్పటిలాగే పనిచేస్తుంది</string>
     <string name="storage_server">సర్వర్</string>
     <string name="storage_server_none">ఎంచుకోలేదు</string>
     <string name="storage_server_searching">సర్వర్‌ల కోసం వెతుకుతోంది…</string>
@@ -1179,7 +1180,8 @@
     <string name="storage_forget">సర్వర్‌ను మర్చిపోండి</string>
     <string name="storage_forget_desc">ఈ పరికరం సింక్ చేయడం ఆపివేసి దాని సెట్టింగ్‌లను ఉంచుకుంటుంది</string>
     <string name="storage_accounts">సింక్ చేయాల్సిన ఖాతాలు</string>
-    <string name="storage_accounts_none">ఇంకా ఏ ఖాతా సింక్ కాలేదు. ఎంచుకున్న ఖాతా సమూహం సెట్టింగ్‌లను తీసుకుంటుంది, తర్వాత తన సొంత సెట్టింగ్‌లను పంచుకుంటుంది.</string>
+    <string name="storage_status_no_accounts">ఇంకా ఏ ఖాతా సింక్ కాలేదు</string>
+    <string name="storage_accounts_hint">ఎంచుకున్న ఖాతా సమూహం సెట్టింగ్‌లను తీసుకుంటుంది, తర్వాత తన సొంత సెట్టింగ్‌లను పంచుకుంటుంది.</string>
     <string name="storage_all_accounts">అన్ని ఖాతాలు</string>
     <string name="storage_signed_out">సైన్ అవుట్ అయింది</string>
     <string name="storage_sync_global">గ్లోబల్ సెట్టింగ్‌లను సింక్ చేయండి</string>

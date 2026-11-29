@@ -1109,6 +1109,7 @@
     <string name="storage_status_connecting">Bağlanıyor…</string>
     <string name="storage_status_synced">Eşitlendi: %1$s, saat %2$s</string>
     <string name="storage_status_offline">Sunucuya ulaşılamıyor, uygulama her zamanki gibi çalışıyor (%s)</string>
+    <string name="storage_status_unreachable">Sunucuya ulaşılamıyor, uygulama her zamanki gibi çalışıyor</string>
     <string name="storage_server">Sunucu</string>
     <string name="storage_server_none">Seçilmedi</string>
     <string name="storage_server_searching">Sunucular aranıyor…</string>
@@ -1126,7 +1127,8 @@
     <string name="storage_forget">Sunucuyu unut</string>
     <string name="storage_forget_desc">Bu cihaz eşitlemeyi durdurur ve ayarlarını korur</string>
     <string name="storage_accounts">Eşitlenecek hesaplar</string>
-    <string name="storage_accounts_none">Henüz eşitlenen hesap yok. İşaretli bir hesap grubun ayarlarını alır, ardından kendi ayarlarını paylaşır.</string>
+    <string name="storage_status_no_accounts">Henüz eşitlenen hesap yok</string>
+    <string name="storage_accounts_hint">İşaretli bir hesap grubun ayarlarını alır, ardından kendi ayarlarını paylaşır.</string>
     <string name="storage_all_accounts">Tüm hesaplar</string>
     <string name="storage_signed_out">Oturum kapalı</string>
     <string name="storage_sync_global">Genel ayarları eşitle</string>

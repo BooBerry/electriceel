@@ -1175,6 +1175,7 @@
     <string name="storage_status_connecting">جارٍ الاتصال…</string>
     <string name="storage_status_synced">تمت المزامنة مع %1$s في %2$s</string>
     <string name="storage_status_offline">تعذّر الوصول إلى الخادم، والتطبيق يعمل كالمعتاد (%s)</string>
+    <string name="storage_status_unreachable">تعذّر الوصول إلى الخادم، والتطبيق يعمل كالمعتاد</string>
     <string name="storage_server">الخادم</string>
     <string name="storage_server_none">لم يُختر</string>
     <string name="storage_server_searching">جارٍ البحث عن خوادم…</string>
@@ -1192,7 +1193,8 @@
     <string name="storage_forget">نسيان الخادم</string>
     <string name="storage_forget_desc">يتوقف هذا الجهاز عن المزامنة ويحتفظ بإعداداته</string>
     <string name="storage_accounts">الحسابات المراد مزامنتها</string>
-    <string name="storage_accounts_none">لا يُزامَن أي حساب بعد. يأخذ الحساب المحدد إعدادات المجموعة، ثم يشارك إعداداته.</string>
+    <string name="storage_status_no_accounts">لا يُزامَن أي حساب بعد</string>
+    <string name="storage_accounts_hint">يأخذ الحساب المحدد إعدادات المجموعة، ثم يشارك إعداداته.</string>
     <string name="storage_all_accounts">كل الحسابات</string>
     <string name="storage_signed_out">تم تسجيل الخروج</string>
     <string name="storage_sync_global">مزامنة الإعدادات العامة</string>

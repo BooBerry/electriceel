@@ -1144,6 +1144,7 @@
     <string name="storage_status_connecting">กำลังเชื่อมต่อ…</string>
     <string name="storage_status_synced">ซิงค์กับ %1$s เมื่อ %2$s</string>
     <string name="storage_status_offline">เข้าถึงเซิร์ฟเวอร์ไม่ได้ แอปทำงานตามปกติ (%s)</string>
+    <string name="storage_status_unreachable">เข้าถึงเซิร์ฟเวอร์ไม่ได้ แอปทำงานตามปกติ</string>
     <string name="storage_server">เซิร์ฟเวอร์</string>
     <string name="storage_server_none">ไม่ได้เลือก</string>
     <string name="storage_server_searching">กำลังค้นหาเซิร์ฟเวอร์…</string>
@@ -1161,7 +1162,8 @@
     <string name="storage_forget">ลืมเซิร์ฟเวอร์</string>
     <string name="storage_forget_desc">อุปกรณ์นี้หยุดซิงค์และเก็บการตั้งค่าของตนไว้</string>
     <string name="storage_accounts">บัญชีที่จะซิงค์</string>
-    <string name="storage_accounts_none">ยังไม่มีบัญชีที่ซิงค์ บัญชีที่เลือกจะรับการตั้งค่าของกลุ่ม แล้วจึงแชร์การตั้งค่าของตนเอง</string>
+    <string name="storage_status_no_accounts">ยังไม่มีบัญชีที่ซิงค์</string>
+    <string name="storage_accounts_hint">บัญชีที่เลือกจะรับการตั้งค่าของกลุ่ม แล้วจึงแชร์การตั้งค่าของตนเอง</string>
     <string name="storage_all_accounts">ทุกบัญชี</string>
     <string name="storage_signed_out">ออกจากระบบแล้ว</string>
     <string name="storage_sync_global">ซิงค์การตั้งค่าทั่วไป</string>

@@ -15,6 +15,11 @@ public interface OptionItem {
     void setOnDescriptionChange(Runnable onChange);
     boolean isSelected();
     void onSelect(boolean isSelected);
+    /**
+     * The state shown, without calling the callback: e.g. the state of a newer build of the same dialog, for a setting changed
+     * elsewhere (see AppDialogPresenter.onSettingsSynced)
+     */
+    void setSelected(boolean isSelected);
     Object getData();
     void setRequired(OptionItem... items);
     OptionItem[] getRequired();
@@ -36,6 +41,12 @@ public interface OptionItem {
      */
     void setNote(boolean isNote);
     boolean isNote();
+    /**
+     * A single switch's description in exactly this many lines, cut with "…" past them: its row keeps its height whatever the
+     * text, so the rows below never move when it changes (e.g. a status). 0: as many as the layout takes.
+     */
+    void setSummaryLines(int lines);
+    int getSummaryLines();
     /**
      * Show this item of a checked list as a line between the items above and below it: no title or checkbox, can't be focused or selected
      */

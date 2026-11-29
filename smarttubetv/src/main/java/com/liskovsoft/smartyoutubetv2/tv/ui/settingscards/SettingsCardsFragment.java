@@ -61,7 +61,7 @@ public class SettingsCardsFragment extends GridFragment implements SettingsCards
             @Override
             public void onItemClicked(Presenter.ViewHolder itemViewHolder, Object item, RowPresenter.ViewHolder rowViewHolder, Row row) {
                 if (item instanceof SettingsItem) {
-                    openWithTitles(((SettingsItem) item).onClick);
+                    openWithTitles(((SettingsItem) item).onClick, ((SettingsItem) item).isRebuildable());
                 }
             }
         });
@@ -80,15 +80,26 @@ public class SettingsCardsFragment extends GridFragment implements SettingsCards
      * @return true, for the long press: it was used
      */
     private boolean openWithTitles(Runnable open) {
+        return openWithTitles(open, false);
+    }
+
+    /**
+     * @param isRebuildable the card's action only builds its panel: it's run again, unseen, to show settings changed under it
+     *                      (see SettingsItem.setRebuildable)
+     */
+    private boolean openWithTitles(Runnable open, boolean isRebuildable) {
         AppDialogPresenter dialogPresenter = AppDialogPresenter.instance(getContext());
         dialogPresenter.setTitlePrefix(mTitle);
         dialogPresenter.enableNestedTitles(true);
+        dialogPresenter.setRebuild(isRebuildable ? open : null);
         try {
             open.run();
         } finally {
             // Only the panel opened right away
             dialogPresenter.setTitlePrefix(null);
             dialogPresenter.enableNestedTitles(false);
+            // Kept by the panel shown (see AppDialogPresenter.showDialog): never another dialog's
+            dialogPresenter.setRebuild(null);
         }
 
         return true;

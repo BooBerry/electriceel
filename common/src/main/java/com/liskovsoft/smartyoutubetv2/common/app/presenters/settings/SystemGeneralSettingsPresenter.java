@@ -39,27 +39,27 @@ public class SystemGeneralSettingsPresenter extends BasePresenter<Void> implemen
                 () -> GeneralSettingsPresenter.instance(context).showApiKeys(), R.drawable.settings_api_keys)
                 .setDescription(context.getString(R.string.card_desc_api_keys)));
         items.add(new SettingsItem(context.getString(R.string.category_background_playback),
-                () -> GeneralSettingsPresenter.instance(context).showBackgroundPlayback(), R.drawable.settings_background_playback));
+                () -> GeneralSettingsPresenter.instance(context).showBackgroundPlayback(), R.drawable.settings_background_playback).setRebuildable());
         items.add(new SettingsItem(context.getString(R.string.child_mode),
-                () -> GeneralSettingsPresenter.instance(context).showChildMode(), R.drawable.settings_child_mode));
+                () -> GeneralSettingsPresenter.instance(context).showChildMode(), R.drawable.settings_child_mode).setRebuildable());
         items.add(new SettingsItem(context.getString(R.string.settings_disable_options),
-                () -> GeneralSettingsPresenter.instance(context).showDisable(), R.drawable.settings_disable));
+                () -> GeneralSettingsPresenter.instance(context).showDisable(), R.drawable.settings_disable).setRebuildable());
         items.add(new SettingsItem(context.getString(R.string.settings_exit_options),
-                () -> GeneralSettingsPresenter.instance(context).showExit(), R.drawable.settings_exit));
+                () -> GeneralSettingsPresenter.instance(context).showExit(), R.drawable.settings_exit).setRebuildable());
         items.add(new SettingsItem(context.getString(R.string.header_history),
-                () -> GeneralSettingsPresenter.instance(context).showHistory(), R.drawable.settings_history));
+                () -> GeneralSettingsPresenter.instance(context).showHistory(), R.drawable.settings_history).setRebuildable());
         items.add(new SettingsItem(context.getString(R.string.key_remapping),
-                () -> GeneralSettingsPresenter.instance(context).showKeyRemapping(), R.drawable.settings_key_remapping));
+                () -> GeneralSettingsPresenter.instance(context).showKeyRemapping(), R.drawable.settings_key_remapping).setRebuildable());
         items.add(new SettingsItem(context.getString(R.string.settings_misc_options),
-                () -> GeneralSettingsPresenter.instance(context).showMisc(), R.drawable.settings_misc));
+                () -> GeneralSettingsPresenter.instance(context).showMisc(), R.drawable.settings_misc).setRebuildable());
         items.add(new SettingsItem(context.getString(R.string.network_settings),
                 () -> GeneralSettingsPresenter.instance(context).showNetwork(), R.drawable.settings_network));
         items.add(new SettingsItem(context.getString(R.string.settings_password_options),
                 () -> GeneralSettingsPresenter.instance(context).showPasswords(), R.drawable.settings_password));
         items.add(new SettingsItem(context.getString(R.string.settings_remember_options),
-                () -> GeneralSettingsPresenter.instance(context).showRemember(), R.drawable.settings_remember));
+                () -> GeneralSettingsPresenter.instance(context).showRemember(), R.drawable.settings_remember).setRebuildable());
         items.add(new SettingsItem(context.getString(R.string.screen_dimming),
-                () -> GeneralSettingsPresenter.instance(context).showScreenDimming(), R.drawable.settings_screen_dimming));
+                () -> GeneralSettingsPresenter.instance(context).showScreenDimming(), R.drawable.settings_screen_dimming).setRebuildable());
 
         return items;
     }

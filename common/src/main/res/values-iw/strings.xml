@@ -1128,6 +1128,7 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="storage_status_connecting">מתחבר…</string>
     <string name="storage_status_synced">סונכרן עם %1$s ב-%2$s</string>
     <string name="storage_status_offline">אין גישה לשרת, האפליקציה פועלת כרגיל (%s)</string>
+    <string name="storage_status_unreachable">אין גישה לשרת, האפליקציה פועלת כרגיל</string>
     <string name="storage_server">שרת</string>
     <string name="storage_server_none">לא נבחר</string>
     <string name="storage_server_searching">מחפש שרתים…</string>
@@ -1145,7 +1146,8 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="storage_forget">שכחת השרת</string>
     <string name="storage_forget_desc">המכשיר הזה מפסיק לסנכרן ושומר על ההגדרות שלו</string>
     <string name="storage_accounts">חשבונות לסנכרון</string>
-    <string name="storage_accounts_none">עדיין אין חשבון מסונכרן. חשבון מסומן מקבל את הגדרות הקבוצה, ואז משתף את ההגדרות שלו.</string>
+    <string name="storage_status_no_accounts">עדיין אין חשבון מסונכרן</string>
+    <string name="storage_accounts_hint">חשבון מסומן מקבל את הגדרות הקבוצה, ואז משתף את ההגדרות שלו.</string>
     <string name="storage_all_accounts">כל החשבונות</string>
     <string name="storage_signed_out">מנותק</string>
     <string name="storage_sync_global">סנכרון הגדרות כלליות</string>

@@ -42,7 +42,7 @@ public class SystemSectionSettingsPresenter extends BasePresenter<Void> implemen
                 .setDescription(context.getString(R.string.card_desc_dns)));
         items.add(new SettingsItem(context.getString(R.string.settings_remote_control),
                 () -> RemoteControlSettingsPresenter.instance(context).show(), R.drawable.settings_cast)
-                .setDescription(context.getString(R.string.card_desc_remote_control)));
+                .setDescription(context.getString(R.string.card_desc_remote_control)).setRebuildable());
         items.add(new SettingsItem(context.getString(R.string.app_backup_restore),
                 () -> BackupSettingsPresenter.instance(context).show(), R.drawable.settings_backup));
         items.add(new SettingsItem(context.getString(R.string.storage_sync),

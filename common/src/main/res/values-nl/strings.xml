@@ -1109,6 +1109,7 @@
   <string name="storage_status_connecting">Verbinden…</string>
   <string name="storage_status_synced">Gesynchroniseerd met %1$s om %2$s</string>
   <string name="storage_status_offline">Server onbereikbaar, de app werkt zoals gewoonlijk (%s)</string>
+  <string name="storage_status_unreachable">Server onbereikbaar, de app werkt zoals gewoonlijk</string>
   <string name="storage_server">Server</string>
   <string name="storage_server_none">Niet gekozen</string>
   <string name="storage_server_searching">Servers zoeken…</string>
@@ -1126,7 +1127,8 @@
   <string name="storage_forget">Server vergeten</string>
   <string name="storage_forget_desc">Dit apparaat stopt met synchroniseren en houdt zijn instellingen</string>
   <string name="storage_accounts">Te synchroniseren accounts</string>
-  <string name="storage_accounts_none">Nog geen account gesynchroniseerd. Een aangevinkt account neemt de instellingen van de groep over en deelt daarna zijn eigen.</string>
+  <string name="storage_status_no_accounts">Nog geen account gesynchroniseerd</string>
+  <string name="storage_accounts_hint">Een aangevinkt account neemt de instellingen van de groep over en deelt daarna zijn eigen.</string>
   <string name="storage_all_accounts">Alle accounts</string>
   <string name="storage_signed_out">Uitgelogd</string>
   <string name="storage_sync_global">Algemene instellingen synchroniseren</string>

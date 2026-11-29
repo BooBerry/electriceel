@@ -1094,6 +1094,7 @@
   <string name="storage_status_connecting">Menghubungkan…</string>
   <string name="storage_status_synced">Disinkronkan dengan %1$s pukul %2$s</string>
   <string name="storage_status_offline">Server tidak terjangkau, aplikasi berfungsi seperti biasa (%s)</string>
+  <string name="storage_status_unreachable">Server tidak terjangkau, aplikasi berfungsi seperti biasa</string>
   <string name="storage_server">Server</string>
   <string name="storage_server_none">Belum dipilih</string>
   <string name="storage_server_searching">Mencari server…</string>
@@ -1111,7 +1112,8 @@
   <string name="storage_forget">Lupakan server</string>
   <string name="storage_forget_desc">Perangkat ini berhenti menyinkronkan dan tetap menyimpan setelannya</string>
   <string name="storage_accounts">Akun yang disinkronkan</string>
-  <string name="storage_accounts_none">Belum ada akun yang disinkronkan. Akun yang dicentang mengambil setelan grup, lalu membagikan setelannya sendiri.</string>
+  <string name="storage_status_no_accounts">Belum ada akun yang disinkronkan</string>
+  <string name="storage_accounts_hint">Akun yang dicentang mengambil setelan grup, lalu membagikan setelannya sendiri.</string>
   <string name="storage_all_accounts">Semua akun</string>
   <string name="storage_signed_out">Sudah logout</string>
   <string name="storage_sync_global">Sinkronkan setelan global</string>

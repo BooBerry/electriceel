@@ -18,6 +18,7 @@ public class UiOptionItem implements OptionItem {
     private OptionItem mDisabledBy;
     private boolean mIsEnabled = true;
     private boolean mIsNote;
+    private int mSummaryLines;
     private boolean mIsSeparator;
     private boolean mIsLabel;
     private boolean mIsMenu;
@@ -169,6 +170,11 @@ public class UiOptionItem implements OptionItem {
     }
 
     @Override
+    public void setSelected(boolean isSelected) {
+        mIsSelected = isSelected;
+    }
+
+    @Override
     public Object getData() {
         return mData;
     }
@@ -229,6 +235,16 @@ public class UiOptionItem implements OptionItem {
     @Override
     public boolean isNote() {
         return mIsNote;
+    }
+
+    @Override
+    public void setSummaryLines(int lines) {
+        mSummaryLines = lines;
+    }
+
+    @Override
+    public int getSummaryLines() {
+        return mSummaryLines;
     }
 
     @Override

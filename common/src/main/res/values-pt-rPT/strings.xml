@@ -1109,6 +1109,7 @@
     <string name="storage_status_connecting">A ligar…</string>
     <string name="storage_status_synced">Sincronizado com %1$s às %2$s</string>
     <string name="storage_status_offline">Servidor inacessível, a aplicação funciona normalmente (%s)</string>
+    <string name="storage_status_unreachable">Servidor inacessível, a aplicação funciona normalmente</string>
     <string name="storage_server">Servidor</string>
     <string name="storage_server_none">Não escolhido</string>
     <string name="storage_server_searching">A procurar servidores…</string>
@@ -1126,7 +1127,8 @@
     <string name="storage_forget">Esquecer o servidor</string>
     <string name="storage_forget_desc">Este dispositivo deixa de sincronizar e mantém as suas definições</string>
     <string name="storage_accounts">Contas a sincronizar</string>
-    <string name="storage_accounts_none">Ainda nenhuma conta sincronizada. Uma conta marcada recebe as definições do grupo e depois partilha as suas.</string>
+    <string name="storage_status_no_accounts">Ainda nenhuma conta sincronizada</string>
+    <string name="storage_accounts_hint">Uma conta marcada recebe as definições do grupo e depois partilha as suas.</string>
     <string name="storage_all_accounts">Todas as contas</string>
     <string name="storage_signed_out">Sessão terminada</string>
     <string name="storage_sync_global">Sincronizar definições globais</string>

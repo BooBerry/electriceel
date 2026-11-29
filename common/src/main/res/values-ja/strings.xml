@@ -1094,6 +1094,7 @@
     <string name="storage_status_connecting">接続中…</string>
     <string name="storage_status_synced">%2$s に %1$s と同期しました</string>
     <string name="storage_status_offline">サーバーに接続できません。アプリは通常どおり動作します (%s)</string>
+    <string name="storage_status_unreachable">サーバーに接続できません。アプリは通常どおり動作します</string>
     <string name="storage_server">サーバー</string>
     <string name="storage_server_none">未選択</string>
     <string name="storage_server_searching">サーバーを検索中…</string>
@@ -1111,7 +1112,8 @@
     <string name="storage_forget">サーバーを削除</string>
     <string name="storage_forget_desc">このデバイスは同期を停止し、設定はそのまま残ります</string>
     <string name="storage_accounts">同期するアカウント</string>
-    <string name="storage_accounts_none">まだ同期しているアカウントはありません。チェックしたアカウントはグループの設定を受け取り、その後自分の設定を共有します。</string>
+    <string name="storage_status_no_accounts">まだ同期しているアカウントはありません</string>
+    <string name="storage_accounts_hint">チェックしたアカウントはグループの設定を受け取り、その後自分の設定を共有します。</string>
     <string name="storage_all_accounts">すべてのアカウント</string>
     <string name="storage_signed_out">ログアウト中</string>
     <string name="storage_sync_global">全体の設定を同期</string>

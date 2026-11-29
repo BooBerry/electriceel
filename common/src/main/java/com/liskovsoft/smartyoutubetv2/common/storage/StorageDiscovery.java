@@ -152,7 +152,10 @@ final class StorageDiscovery {
                     done.countDown();
                 }
             });
-            done.await(RESOLVE_MS, TimeUnit.MILLISECONDS);
+            if (!done.await(RESOLVE_MS, TimeUnit.MILLISECONDS)) {
+                // No answer: e.g. a server host whose answers go out of another interface than the one the question came in on
+                Log.w(TAG, "Resolve of %s: no answer in %s ms", info.getServiceName(), RESOLVE_MS);
+            }
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         } catch (RuntimeException e) {

@@ -1109,6 +1109,7 @@
   <string name="storage_status_connecting">Ühendamine…</string>
   <string name="storage_status_synced">Sünkroonitud: %1$s kell %2$s</string>
   <string name="storage_status_offline">Server pole kättesaadav, rakendus töötab tavapäraselt (%s)</string>
+  <string name="storage_status_unreachable">Server pole kättesaadav, rakendus töötab tavapäraselt</string>
   <string name="storage_server">Server</string>
   <string name="storage_server_none">Pole valitud</string>
   <string name="storage_server_searching">Serverite otsimine…</string>
@@ -1126,7 +1127,8 @@
   <string name="storage_forget">Unusta server</string>
   <string name="storage_forget_desc">See seade lõpetab sünkroonimise ja säilitab oma seaded</string>
   <string name="storage_accounts">Sünkroonitavad kontod</string>
-  <string name="storage_accounts_none">Ühtegi kontot pole veel sünkroonitud. Märgitud konto võtab üle rühma seaded ja jagab siis enda omi.</string>
+  <string name="storage_status_no_accounts">Ühtegi kontot pole veel sünkroonitud</string>
+  <string name="storage_accounts_hint">Märgitud konto võtab üle rühma seaded ja jagab siis enda omi.</string>
   <string name="storage_all_accounts">Kõik kontod</string>
   <string name="storage_signed_out">Välja logitud</string>
   <string name="storage_sync_global">Sünkrooni üldseaded</string>

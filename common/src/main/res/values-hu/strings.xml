@@ -1109,6 +1109,7 @@
   <string name="storage_status_connecting">Csatlakozás…</string>
   <string name="storage_status_synced">Szinkronizálva: %1$s, %2$s</string>
   <string name="storage_status_offline">A szerver nem érhető el, az alkalmazás a szokásos módon működik (%s)</string>
+  <string name="storage_status_unreachable">A szerver nem érhető el, az alkalmazás a szokásos módon működik</string>
   <string name="storage_server">Szerver</string>
   <string name="storage_server_none">Nincs kiválasztva</string>
   <string name="storage_server_searching">Szerverek keresése…</string>
@@ -1126,7 +1127,8 @@
   <string name="storage_forget">Szerver elfelejtése</string>
   <string name="storage_forget_desc">Ez az eszköz leállítja a szinkronizálást, és megtartja a beállításait</string>
   <string name="storage_accounts">Szinkronizálandó fiókok</string>
-  <string name="storage_accounts_none">Még nincs szinkronizált fiók. A bejelölt fiók átveszi a csoport beállításait, majd megosztja a sajátjait.</string>
+  <string name="storage_status_no_accounts">Még nincs szinkronizált fiók</string>
+  <string name="storage_accounts_hint">A bejelölt fiók átveszi a csoport beállításait, majd megosztja a sajátjait.</string>
   <string name="storage_all_accounts">Minden fiók</string>
   <string name="storage_signed_out">Kijelentkezve</string>
   <string name="storage_sync_global">Globális beállítások szinkronizálása</string>

@@ -1,6 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.common.app.presenters.settings;
 
 import android.content.Context;
+import android.text.TextUtils;
 
 import androidx.annotation.Nullable;
 
@@ -24,7 +25,9 @@ import com.liskovsoft.smartyoutubetv2.common.utils.SimpleEditDialog;
 import java.text.DateFormat;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import io.reactivex.disposables.Disposable;
 
@@ -37,10 +40,25 @@ public class StorageSettingsPresenter extends BasePresenter<Void> {
      * Of the panel and of the dialogs opened over it
      */
     private static final int STORAGE_ID = 152;
+    /**
+     * The status's lines: each status fits them in every language (the longest, e.g. "No longer authorized: authorize it
+     * again", takes two in some)
+     */
+    private static final int STATUS_LINES = 2;
     private static Disposable sAction;
     private final StorageSync mSync;
     private StorageSync.State mShownState;
     private String mShownDetail;
+    /**
+     * The group named in the panel shown: renamed in the web interface, the panel is built again
+     */
+    @Nullable
+    private String mShownGroupName;
+    /**
+     * The rows whose texts follow the sync while the panel is shown (see onStatusChanged): the status, and the last sync's time
+     */
+    private OptionItem mStatusItem;
+    private OptionItem mSyncNowItem;
     private final StorageSync.Listener mListener = this::onStatusChanged;
 
     private StorageSettingsPresenter(Context context) {
@@ -69,13 +87,18 @@ public class StorageSettingsPresenter extends BasePresenter<Void> {
         mShownDetail = status.detail;
         AppDialogPresenter dialog = AppDialogPresenter.instance(context);
 
-        dialog.appendSingleSwitch(UiOptionItem.from(context.getString(R.string.storage_sync),
+        mStatusItem = UiOptionItem.from(context.getString(R.string.storage_sync),
                 config.isEnabled() ? statusText(context, status) : context.getString(R.string.storage_sync_desc),
                 option -> {
                     StorageSettings.setEnabled(context, option.isSelected());
                     show(true);
                 },
-                config.isEnabled()));
+                config.isEnabled());
+        // On, the status follows the sync with rows below it: always two lines, so they never move (the reasons and hints that
+        // would take more are shown in Sync now and Accounts to sync)
+        mStatusItem.setSummaryLines(config.isEnabled() ? STATUS_LINES : 0);
+        mSyncNowItem = null;
+        dialog.appendSingleSwitch(mStatusItem);
 
         if (config.isEnabled()) {
             String server = config.getServerUrl() == null ? context.getString(R.string.storage_server_none)
@@ -94,9 +117,21 @@ public class StorageSettingsPresenter extends BasePresenter<Void> {
                     config.isGlobalSynced()));
 
             if (config.isAuthorized()) {
-                dialog.appendSingleButton(UiOptionItem.from(context.getString(R.string.storage_sync_now), lastSync(context, status),
-                        option -> mSync.wake()));
+                mSyncNowItem = UiOptionItem.from(context.getString(R.string.storage_sync_now), lastSync(context, status),
+                        option -> {
+                            // Seen at once: the time follows when the sync is done (see onStatusChanged)
+                            option.setDescription(context.getString(R.string.storage_status_connecting));
+                            mSync.refreshDeviceInfo();
+                        });
+                dialog.appendSingleButton(mSyncNowItem);
             }
+        }
+
+        mShownGroupName = config.isAuthorized() ? config.getGroupName() : null;
+
+        // Opened: the names the web interface gave are checked (see onStatusChanged)
+        if (!replace && config.isAuthorized()) {
+            mSync.refreshDeviceInfo();
         }
 
         mSync.addListener(mListener);
@@ -143,6 +178,10 @@ public class StorageSettingsPresenter extends BasePresenter<Void> {
     private List<OptionItem> accountItems(Context context, StorageConfig config) {
         List<OptionItem> items = new ArrayList<>();
         GeneralData general = GeneralData.instance(context);
+        // What ticking does, where it's done
+        OptionItem hint = UiOptionItem.from(context.getString(R.string.storage_accounts_hint));
+        hint.setNote(true);
+        items.add(hint);
 
         items.add(UiOptionItem.from(context.getString(R.string.storage_all_accounts),
                 option -> {
@@ -155,6 +194,15 @@ public class StorageSettingsPresenter extends BasePresenter<Void> {
 
         if (accounts != null) {
             Account selected = MediaServiceManager.instance().getSelectedAccount();
+            Map<String, Integer> names = new HashMap<>();
+
+            for (Account account : accounts) {
+                if (AccountKeys.isAccount(account)) {
+                    String name = accountName(account);
+                    Integer count = names.get(name);
+                    names.put(name, count != null ? count + 1 : 1);
+                }
+            }
 
             for (Account account : accounts) {
                 if (!AccountKeys.isAccount(account)) {
@@ -162,9 +210,14 @@ public class StorageSettingsPresenter extends BasePresenter<Void> {
                 }
 
                 String key = AccountKeys.of(account);
-                String name = account.getName() != null ? account.getName() : key;
+                String name = accountName(account);
                 boolean isChildMode = account.equals(selected) && general.isChildModeEnabled();
-                items.add(UiOptionItem.from(name, isChildMode ? context.getString(R.string.storage_child_mode) : null,
+                // Two accounts of one name (e.g. two channels of one person): told apart by the address, as in Accounts
+                Integer count = names.get(name);
+                String which = count != null && count > 1 ? (account.getEmail() != null ? account.getEmail() : account.getProfileName()) : null;
+                String childMode = isChildMode ? context.getString(R.string.storage_child_mode) : null;
+                String description = which == null ? childMode : childMode == null ? which : which + "\n" + childMode;
+                items.add(UiOptionItem.from(name, description,
                         option -> StorageSettings.setAccountSynced(context, key, option.isSelected()),
                         config.isAccountSynced(key)));
             }
@@ -175,6 +228,10 @@ public class StorageSettingsPresenter extends BasePresenter<Void> {
                 config.isAccountSynced(AccountKeys.SIGNED_OUT)));
 
         return items;
+    }
+
+    private static String accountName(Account account) {
+        return account.getName() != null ? account.getName() : AccountKeys.of(account);
     }
 
     private static String statusText(Context context, StorageSync.Status status) {
@@ -196,19 +253,25 @@ public class StorageSettingsPresenter extends BasePresenter<Void> {
                 return context.getString(R.string.storage_status_pairing);
             case SYNCED:
                 if (config.getAccounts().isEmpty() && !config.isAllAccounts() && !config.isGlobalSynced()) {
-                    return context.getString(R.string.storage_accounts_none);
+                    return context.getString(R.string.storage_status_no_accounts);
                 }
                 return context.getString(R.string.storage_status_synced, config.getGroupName(), time(status.lastSyncAt));
             case OFFLINE:
-                return context.getString(R.string.storage_status_offline, status.detail != null ? status.detail : "");
+                // The reason, which changes with each retry, is in Sync now (see lastSync)
+                return context.getString(R.string.storage_status_unreachable);
             case CONNECTING:
             default:
                 return context.getString(R.string.storage_status_connecting);
         }
     }
 
+    /**
+     * Sync now's description: when the last sync was, or why the server can't be reached (the last row: its height can change)
+     */
     private static String lastSync(Context context, StorageSync.Status status) {
-        return status.state == StorageSync.State.OFFLINE ? statusText(context, status) : time(status.lastSyncAt);
+        return status.state == StorageSync.State.OFFLINE
+                ? context.getString(R.string.storage_status_offline, status.detail != null ? status.detail : "")
+                : time(status.lastSyncAt);
     }
 
     private static String time(long ms) {
@@ -216,7 +279,8 @@ public class StorageSettingsPresenter extends BasePresenter<Void> {
     }
 
     /**
-     * A change of state while the panel is shown: built again (not for each sync: the focus would jump every few seconds)
+     * A change of state while the panel is shown: built again. Within a state (each sync, an account ticked, the offline
+     * reason), only the texts of the status and Sync now rows, in place: built again, the focus would jump every few seconds.
      */
     private void onStatusChanged(StorageSync.Status status) {
         Context context = getContext();
@@ -234,13 +298,37 @@ public class StorageSettingsPresenter extends BasePresenter<Void> {
 
         AppDialogPresenter dialog = AppDialogPresenter.instance(context);
 
-        if (status.state != mShownState || !equalsDetail(status.detail)) {
-            if (dialog.isDialogShown() && dialog.getId() == STORAGE_ID) {
-                show(true);
-            } else {
-                mSync.removeListener(mListener);
-            }
+        if (!dialog.isDialogShown() || dialog.getId() != STORAGE_ID) {
+            mSync.removeListener(mListener);
+        } else if (status.state != mShownState || !equalsDetail(status.detail) || isGroupRenamed()) {
+            show(true);
+        } else {
+            updateTexts(context, status);
         }
+    }
+
+    private void updateTexts(Context context, StorageSync.Status status) {
+        if (mStatusItem != null && mSync.getConfig().isEnabled()) {
+            setDescription(mStatusItem, statusText(context, status));
+        }
+
+        if (mSyncNowItem != null) {
+            setDescription(mSyncNowItem, lastSync(context, status));
+        }
+    }
+
+    private static void setDescription(OptionItem item, CharSequence description) {
+        if (!TextUtils.equals(description, item.getDescription())) {
+            item.setDescription(description);
+        }
+    }
+
+    /**
+     * Renamed in the web interface: learned from the device report (see StorageSync.refreshDeviceInfo)
+     */
+    private boolean isGroupRenamed() {
+        StorageConfig config = mSync.getConfig();
+        return config.isAuthorized() && mShownGroupName != null && !mShownGroupName.equals(config.getGroupName());
     }
 
     private boolean equalsDetail(@Nullable String detail) {
@@ -295,27 +383,43 @@ public class StorageSettingsPresenter extends BasePresenter<Void> {
     }
 
     private void enterServer() {
+        String current = mSync.getConfig().getServerUrl();
+        enterServer(current != null ? current : "");
+    }
+
+    /**
+     * @param text in the field: the address saved, or one the server check refused, to correct
+     */
+    private void enterServer(String text) {
         Context context = getContext();
 
         if (context == null) {
             return;
         }
 
-        // The text field is behind the panel otherwise, and the panel keeps the keys. Opened again once the address is checked.
+        // The text field is behind the panel otherwise, and the panel keeps the keys. Opened again once the address is checked,
+        // or at once when the field is left without one.
         AppDialogPresenter.instance(context).closeDialog();
-        String current = mSync.getConfig().getServerUrl();
+        boolean[] isEntered = {false};
         SimpleEditDialog.showUrl(context, context.getString(R.string.storage_server_enter), context.getString(R.string.storage_server_enter_desc),
-                current != null ? current : "", newValue -> {
-                    pickServer(newValue);
+                text, newValue -> {
+                    isEntered[0] = pickServer(newValue);
                     return true;
-                });
+                }, () -> {
+                    if (!isEntered[0]) {
+                        show(true);
+                    }
+                }, false);
     }
 
-    private void pickServer(String input) {
+    /**
+     * @return true when the address is being checked: the panel or the field opens again once it's done
+     */
+    private boolean pickServer(String input) {
         Context context = getContext();
 
         if (context == null || RxHelper.isAnyActionRunning(sAction)) {
-            return;
+            return false;
         }
 
         sAction = RxHelper.execute(RxHelper.fromCallable(() -> StorageSettings.setServer(context, input)),
@@ -328,7 +432,13 @@ public class StorageSettingsPresenter extends BasePresenter<Void> {
 
                     show(true);
                 },
-                error -> MessageHelpers.showLongMessage(context, context.getString(R.string.storage_server_invalid, message(error))));
+                error -> {
+                    MessageHelpers.showLongMessage(context, context.getString(R.string.storage_server_invalid, message(error)));
+                    // Not left on the settings behind: the address again, to correct
+                    enterServer(input);
+                });
+
+        return true;
     }
 
     private void runAsync(StorageSettings.Action action) {

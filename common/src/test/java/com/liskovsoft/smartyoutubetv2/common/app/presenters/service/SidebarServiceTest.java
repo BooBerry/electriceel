@@ -226,6 +226,31 @@ public class SidebarServiceTest {
         getService().onProfileChanged();
     }
 
+    /**
+     * Settings hidden on another device: taken as it is (it used to be shown again at once in memory while the data said hidden,
+     * so the open settings showed it shown and a change back here wasn't sent). Shown again at the next start, and saved so.
+     */
+    @Test
+    public void syncedHiddenSettingsKeptUntilTheNextStart() {
+        SidebarService service = getService();
+        assertTrue(service.isSettingsSectionEnabled());
+        service.persistState();
+        AppPrefs prefs = AppPrefs.instance(RuntimeEnvironment.getApplication());
+        String hidden = prefs.getSidebarData().replaceFirst("%OB%true$", "%OB%false");
+        assertTrue(hidden.endsWith("%OB%false"));
+
+        prefs.setSidebarData(hidden);
+        service.onProfileDataSynced(Collections.singleton(AppPrefs.SIDEBAR_DATA));
+        assertFalse(service.isSettingsSectionEnabled());
+        assertTrue(prefs.getSidebarData().endsWith("%OB%false"));
+        assertTrue(getSectionIds().contains(MediaGroup.TYPE_SETTINGS));
+
+        // The next start: shown again (prevent Settings lock), the data saying so
+        SidebarService.resetInstanceForTesting();
+        assertTrue(getService().isSettingsSectionEnabled());
+        assertTrue(prefs.getSidebarData().endsWith("%OB%true"));
+    }
+
     private static SidebarService getService() {
         return SidebarService.instance(RuntimeEnvironment.getApplication());
     }

@@ -37,16 +37,16 @@ public class PlayerSectionSettingsPresenter extends BasePresenter<Void> implemen
         items.add(new SettingsItem(context.getString(R.string.settings_general),
                 () -> PlayerGeneralSettingsPresenter.instance(context).show(), R.drawable.settings_general));
         items.add(new SettingsItem(context.getString(R.string.settings_video),
-                () -> PlayerSettingsPresenter.instance(context).showVideo(), R.drawable.settings_video));
+                () -> PlayerSettingsPresenter.instance(context).showVideo(), R.drawable.settings_video).setRebuildable());
         items.add(new SettingsItem(context.getString(R.string.settings_audio),
-                () -> PlayerSettingsPresenter.instance(context).showAudio(), R.drawable.settings_audio));
+                () -> PlayerSettingsPresenter.instance(context).showAudio(), R.drawable.settings_audio).setRebuildable());
         // Don't add afr support check here.
         // Users want even fake afr settings.
         items.add(new SettingsItem(context.getString(R.string.auto_frame_rate),
                 () -> AutoFrameRateSettingsPresenter.instance(context).show(), R.drawable.settings_afr)
-                .setDescription(context.getString(R.string.card_desc_auto_frame_rate)));
+                .setDescription(context.getString(R.string.card_desc_auto_frame_rate)).setRebuildable());
         items.add(new SettingsItem(context.getString(R.string.subtitle_category_title),
-                () -> SubtitleSettingsPresenter.instance(context).show(), R.drawable.settings_subtitles));
+                () -> SubtitleSettingsPresenter.instance(context).show(), R.drawable.settings_subtitles).setRebuildable());
 
         return items;
     }

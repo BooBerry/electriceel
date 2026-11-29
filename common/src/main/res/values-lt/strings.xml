@@ -1188,6 +1188,7 @@
     <string name="storage_status_connecting">Jungiamasi…</string>
     <string name="storage_status_synced">Sinchronizuota su %1$s %2$s</string>
     <string name="storage_status_offline">Serveris nepasiekiamas, programa veikia kaip įprasta (%s)</string>
+    <string name="storage_status_unreachable">Serveris nepasiekiamas, programa veikia kaip įprasta</string>
     <string name="storage_server">Serveris</string>
     <string name="storage_server_none">Nepasirinktas</string>
     <string name="storage_server_searching">Ieškoma serverių…</string>
@@ -1205,7 +1206,8 @@
     <string name="storage_forget">Pamiršti serverį</string>
     <string name="storage_forget_desc">Šis įrenginys nustoja sinchronizuoti ir išlaiko savo nustatymus</string>
     <string name="storage_accounts">Sinchronizuojamos paskyros</string>
-    <string name="storage_accounts_none">Dar nesinchronizuojama jokia paskyra. Pažymėta paskyra perima grupės nustatymus, tada bendrina savo.</string>
+    <string name="storage_status_no_accounts">Dar nesinchronizuojama jokia paskyra</string>
+    <string name="storage_accounts_hint">Pažymėta paskyra perima grupės nustatymus, tada bendrina savo.</string>
     <string name="storage_all_accounts">Visos paskyros</string>
     <string name="storage_signed_out">Atsijungta</string>
     <string name="storage_sync_global">Sinchronizuoti bendruosius nustatymus</string>

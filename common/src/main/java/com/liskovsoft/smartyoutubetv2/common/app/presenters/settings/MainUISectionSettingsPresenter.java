@@ -48,11 +48,11 @@ public class MainUISectionSettingsPresenter extends BasePresenter<Void> implemen
                 () -> DeArrowSettingsPresenter.instance(context).show(), R.drawable.settings_dearrow)
                 .setDescription(context.getString(R.string.card_desc_dearrow))
                 .addLink(context.getString(R.string.about_dearrow), context.getString(R.string.dearrow_provider_url))
-                .addLink(context.getString(R.string.dearrow_status), context.getString(R.string.dearrow_status_url)));
+                .addLink(context.getString(R.string.dearrow_status), context.getString(R.string.dearrow_status_url)).setRebuildable());
         items.add(new SettingsItem(context.getString(R.string.header_home),
-                () -> MainUISettingsPresenter.instance(context).showHome(), R.drawable.settings_home_rows));
+                () -> MainUISettingsPresenter.instance(context).showHome(), R.drawable.settings_home_rows).setRebuildable());
         items.add(new SettingsItem(context.getString(R.string.sidebar),
-                () -> MainUISettingsPresenter.instance(context).showSidebar(), R.drawable.settings_sections));
+                () -> MainUISettingsPresenter.instance(context).showSidebar(), R.drawable.settings_sections).setRebuildable());
         // Nothing to pick from with one skin
         if (Skins.getSkinIds().size() > 1) {
             items.add(new SettingsItem(context.getString(R.string.settings_skins),

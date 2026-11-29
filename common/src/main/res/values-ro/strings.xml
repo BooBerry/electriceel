@@ -1124,6 +1124,7 @@
   <string name="storage_status_connecting">Se conectează…</string>
   <string name="storage_status_synced">Sincronizat cu %1$s la %2$s</string>
   <string name="storage_status_offline">Server inaccesibil, aplicația funcționează ca de obicei (%s)</string>
+  <string name="storage_status_unreachable">Server inaccesibil, aplicația funcționează ca de obicei</string>
   <string name="storage_server">Server</string>
   <string name="storage_server_none">Neales</string>
   <string name="storage_server_searching">Se caută servere…</string>
@@ -1141,7 +1142,8 @@
   <string name="storage_forget">Uită serverul</string>
   <string name="storage_forget_desc">Acest dispozitiv oprește sincronizarea și își păstrează setările</string>
   <string name="storage_accounts">Conturi de sincronizat</string>
-  <string name="storage_accounts_none">Încă niciun cont sincronizat. Un cont bifat preia setările grupului, apoi le partajează pe ale sale.</string>
+  <string name="storage_status_no_accounts">Încă niciun cont sincronizat</string>
+  <string name="storage_accounts_hint">Un cont bifat preia setările grupului, apoi le partajează pe ale sale.</string>
   <string name="storage_all_accounts">Toate conturile</string>
   <string name="storage_signed_out">Deconectat</string>
   <string name="storage_sync_global">Sincronizează setările globale</string>

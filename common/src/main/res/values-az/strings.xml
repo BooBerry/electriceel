@@ -1163,6 +1163,7 @@
     <string name="storage_status_connecting">Qoşulur…</string>
     <string name="storage_status_synced">Sinxronlaşdırıldı: %1$s, saat %2$s</string>
     <string name="storage_status_offline">Server əlçatan deyil, tətbiq adi qaydada işləyir (%s)</string>
+    <string name="storage_status_unreachable">Server əlçatan deyil, tətbiq adi qaydada işləyir</string>
     <string name="storage_server">Server</string>
     <string name="storage_server_none">Seçilməyib</string>
     <string name="storage_server_searching">Serverlər axtarılır…</string>
@@ -1180,7 +1181,8 @@
     <string name="storage_forget">Serveri unut</string>
     <string name="storage_forget_desc">Bu cihaz sinxronizasiyanı dayandırır və tənzimləmələrini saxlayır</string>
     <string name="storage_accounts">Sinxronlaşdırılacaq hesablar</string>
-    <string name="storage_accounts_none">Hələ heç bir hesab sinxronlaşdırılmır. İşarələnmiş hesab qrupun tənzimləmələrini alır, sonra özününkünü paylaşır.</string>
+    <string name="storage_status_no_accounts">Hələ heç bir hesab sinxronlaşdırılmır</string>
+    <string name="storage_accounts_hint">İşarələnmiş hesab qrupun tənzimləmələrini alır, sonra özününkünü paylaşır.</string>
     <string name="storage_all_accounts">Bütün hesablar</string>
     <string name="storage_signed_out">Hesabdan çıxılıb</string>
     <string name="storage_sync_global">Ümumi tənzimləmələri sinxronlaşdır</string>

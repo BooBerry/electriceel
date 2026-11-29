@@ -1189,6 +1189,7 @@
     <string name="storage_status_connecting">Povezovanje…</string>
     <string name="storage_status_synced">Sinhronizirano s %1$s ob %2$s</string>
     <string name="storage_status_offline">Strežnik ni dosegljiv, aplikacija deluje kot običajno (%s)</string>
+    <string name="storage_status_unreachable">Strežnik ni dosegljiv, aplikacija deluje kot običajno</string>
     <string name="storage_server">Strežnik</string>
     <string name="storage_server_none">Ni izbran</string>
     <string name="storage_server_searching">Iskanje strežnikov…</string>
@@ -1206,7 +1207,8 @@
     <string name="storage_forget">Pozabi strežnik</string>
     <string name="storage_forget_desc">Ta naprava preneha sinhronizirati in obdrži svoje nastavitve</string>
     <string name="storage_accounts">Računi za sinhronizacijo</string>
-    <string name="storage_accounts_none">Noben račun še ni sinhroniziran. Označen račun prevzame nastavitve skupine, nato deli svoje.</string>
+    <string name="storage_status_no_accounts">Noben račun še ni sinhroniziran</string>
+    <string name="storage_accounts_hint">Označen račun prevzame nastavitve skupine, nato deli svoje.</string>
     <string name="storage_all_accounts">Vsi računi</string>
     <string name="storage_signed_out">Odjavljen</string>
     <string name="storage_sync_global">Sinhroniziraj globalne nastavitve</string>

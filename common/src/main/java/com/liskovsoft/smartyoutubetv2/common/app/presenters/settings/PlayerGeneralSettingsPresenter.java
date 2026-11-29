@@ -77,6 +77,11 @@ public class PlayerGeneralSettingsPresenter extends BasePresenter<Void> implemen
                 () -> PlayerSettingsPresenter.instance(context).showFixes(), R.drawable.settings_fix)
                 .setDescription(context.getString(R.string.card_desc_fix)));
 
+        // Each card only builds its panel: shown again unseen when settings change under it (see SettingsItem.setRebuildable)
+        for (SettingsItem item : items) {
+            item.setRebuildable();
+        }
+
         return items;
     }
 }

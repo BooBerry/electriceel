@@ -1124,6 +1124,7 @@
     <string name="storage_status_connecting">Повезивање…</string>
     <string name="storage_status_synced">Синхронизовано са %1$s у %2$s</string>
     <string name="storage_status_offline">Сервер недоступан, апликација ради као и обично (%s)</string>
+    <string name="storage_status_unreachable">Сервер недоступан, апликација ради као и обично</string>
     <string name="storage_server">Сервер</string>
     <string name="storage_server_none">Није изабран</string>
     <string name="storage_server_searching">Тражење сервера…</string>
@@ -1141,7 +1142,8 @@
     <string name="storage_forget">Заборави сервер</string>
     <string name="storage_forget_desc">Овај уређај престаје да синхронизује и задржава своја подешавања</string>
     <string name="storage_accounts">Налози за синхронизацију</string>
-    <string name="storage_accounts_none">Још ниједан налог није синхронизован. Означени налог преузима подешавања групе, а затим дели своја.</string>
+    <string name="storage_status_no_accounts">Још ниједан налог није синхронизован</string>
+    <string name="storage_accounts_hint">Означени налог преузима подешавања групе, а затим дели своја.</string>
     <string name="storage_all_accounts">Сви налози</string>
     <string name="storage_signed_out">Одјављен</string>
     <string name="storage_sync_global">Синхронизуј глобална подешавања</string>

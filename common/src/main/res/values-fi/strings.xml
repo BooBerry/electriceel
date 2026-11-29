@@ -1163,6 +1163,7 @@
   <string name="storage_status_connecting">Yhdistetään…</string>
   <string name="storage_status_synced">Synkronoitu: %1$s klo %2$s</string>
   <string name="storage_status_offline">Palvelimeen ei saada yhteyttä, sovellus toimii tavalliseen tapaan (%s)</string>
+  <string name="storage_status_unreachable">Palvelimeen ei saada yhteyttä, sovellus toimii tavalliseen tapaan</string>
   <string name="storage_server">Palvelin</string>
   <string name="storage_server_none">Ei valittu</string>
   <string name="storage_server_searching">Etsitään palvelimia…</string>
@@ -1180,7 +1181,8 @@
   <string name="storage_forget">Unohda palvelin</string>
   <string name="storage_forget_desc">Tämä laite lopettaa synkronoinnin ja säilyttää asetuksensa</string>
   <string name="storage_accounts">Synkronoitavat tilit</string>
-  <string name="storage_accounts_none">Yhtään tiliä ei vielä synkronoida. Valittu tili ottaa ryhmän asetukset ja jakaa sitten omansa.</string>
+  <string name="storage_status_no_accounts">Yhtään tiliä ei vielä synkronoida</string>
+  <string name="storage_accounts_hint">Valittu tili ottaa ryhmän asetukset ja jakaa sitten omansa.</string>
   <string name="storage_all_accounts">Kaikki tilit</string>
   <string name="storage_signed_out">Kirjautunut ulos</string>
   <string name="storage_sync_global">Synkronoi yleiset asetukset</string>

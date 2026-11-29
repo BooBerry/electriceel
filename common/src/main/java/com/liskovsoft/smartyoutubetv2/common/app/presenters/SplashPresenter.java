@@ -110,6 +110,18 @@ public class SplashPresenter extends BasePresenter<SplashView> {
             initVideoStateService();
             initStreamReminderService();
             initAiSList();
+            startStorageSync();
+        }
+    }
+
+    /**
+     * Settings → System → Storage sync: from the start, so the first screens already have the settings changed on the other
+     * devices meanwhile. In the background: the app never waits for the server. After initGlobalPrefs: the accounts it syncs are
+     * read from there.
+     */
+    private void startStorageSync() {
+        if (getContext() != null) {
+            StorageSync.instance(getContext()).start();
         }
     }
 
@@ -136,11 +148,6 @@ public class SplashPresenter extends BasePresenter<SplashView> {
         Utils.updateChannels(getContext());
         GDriveBackupWorker.schedule(getContext());
         LocalDriveBackupWorker.schedule(getContext());
-        // Settings → System → Storage sync: in the background, the app never waits for the server
-        if (getContext() != null) {
-            StorageSync.instance(getContext()).start();
-        }
-
         if (getContext() != null) {
             Context context = getContext().getApplicationContext();
             // The ANRs and native crashes since the last start, before the data is submitted

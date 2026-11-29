@@ -1139,6 +1139,7 @@
     <string name="storage_status_connecting">Připojování…</string>
     <string name="storage_status_synced">Synchronizováno s %1$s v %2$s</string>
     <string name="storage_status_offline">Server nedostupný, aplikace funguje jako obvykle (%s)</string>
+    <string name="storage_status_unreachable">Server nedostupný, aplikace funguje jako obvykle</string>
     <string name="storage_server">Server</string>
     <string name="storage_server_none">Nevybráno</string>
     <string name="storage_server_searching">Hledání serverů…</string>
@@ -1156,7 +1157,8 @@
     <string name="storage_forget">Zapomenout server</string>
     <string name="storage_forget_desc">Toto zařízení přestane synchronizovat a ponechá si své nastavení</string>
     <string name="storage_accounts">Účty k synchronizaci</string>
-    <string name="storage_accounts_none">Zatím není synchronizován žádný účet. Zaškrtnutý účet převezme nastavení skupiny a pak sdílí své.</string>
+    <string name="storage_status_no_accounts">Zatím není synchronizován žádný účet</string>
+    <string name="storage_accounts_hint">Zaškrtnutý účet převezme nastavení skupiny a pak sdílí své.</string>
     <string name="storage_all_accounts">Všechny účty</string>
     <string name="storage_signed_out">Odhlášeno</string>
     <string name="storage_sync_global">Synchronizovat globální nastavení</string>

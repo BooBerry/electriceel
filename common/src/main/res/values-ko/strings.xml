@@ -1094,6 +1094,7 @@
   <string name="storage_status_connecting">연결 중…</string>
   <string name="storage_status_synced">%2$s에 %1$s와(과) 동기화됨</string>
   <string name="storage_status_offline">서버에 연결할 수 없습니다. 앱은 평소대로 작동합니다 (%s)</string>
+  <string name="storage_status_unreachable">서버에 연결할 수 없습니다. 앱은 평소대로 작동합니다</string>
   <string name="storage_server">서버</string>
   <string name="storage_server_none">선택 안 됨</string>
   <string name="storage_server_searching">서버 검색 중…</string>
@@ -1111,7 +1112,8 @@
   <string name="storage_forget">서버 삭제</string>
   <string name="storage_forget_desc">이 기기는 동기화를 중지하고 설정을 유지합니다</string>
   <string name="storage_accounts">동기화할 계정</string>
-  <string name="storage_accounts_none">아직 동기화된 계정이 없습니다. 선택한 계정은 그룹의 설정을 받은 다음 자신의 설정을 공유합니다.</string>
+  <string name="storage_status_no_accounts">아직 동기화된 계정이 없습니다</string>
+  <string name="storage_accounts_hint">선택한 계정은 그룹의 설정을 받은 다음 자신의 설정을 공유합니다.</string>
   <string name="storage_all_accounts">모든 계정</string>
   <string name="storage_signed_out">로그아웃됨</string>
   <string name="storage_sync_global">전체 설정 동기화</string>

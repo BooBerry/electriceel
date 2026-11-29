@@ -1109,6 +1109,7 @@
   <string name="storage_status_connecting">Po lidhet…</string>
   <string name="storage_status_synced">U sinkronizua me %1$s në %2$s</string>
   <string name="storage_status_offline">Serveri nuk arrihet, aplikacioni punon si zakonisht (%s)</string>
+  <string name="storage_status_unreachable">Serveri nuk arrihet, aplikacioni punon si zakonisht</string>
   <string name="storage_server">Serveri</string>
   <string name="storage_server_none">I pazgjedhur</string>
   <string name="storage_server_searching">Po kërkohen serverë…</string>
@@ -1126,7 +1127,8 @@
   <string name="storage_forget">Harro serverin</string>
   <string name="storage_forget_desc">Kjo pajisje ndalon sinkronizimin dhe mban cilësimet e saj</string>
   <string name="storage_accounts">Llogaritë për sinkronizim</string>
-  <string name="storage_accounts_none">Ende asnjë llogari e sinkronizuar. Një llogari e zgjedhur merr cilësimet e grupit, pastaj ndan të vetat.</string>
+  <string name="storage_status_no_accounts">Ende asnjë llogari e sinkronizuar</string>
+  <string name="storage_accounts_hint">Një llogari e zgjedhur merr cilësimet e grupit, pastaj ndan të vetat.</string>
   <string name="storage_all_accounts">Të gjitha llogaritë</string>
   <string name="storage_signed_out">Ka dalë</string>
   <string name="storage_sync_global">Sinkronizo cilësimet globale</string>

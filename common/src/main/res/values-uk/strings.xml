@@ -1142,6 +1142,7 @@
     <string name="storage_status_connecting">Підключення…</string>
     <string name="storage_status_synced">Синхронізовано з %1$s о %2$s</string>
     <string name="storage_status_offline">Сервер недоступний, застосунок працює як зазвичай (%s)</string>
+    <string name="storage_status_unreachable">Сервер недоступний, застосунок працює як зазвичай</string>
     <string name="storage_server">Сервер</string>
     <string name="storage_server_none">Не вибрано</string>
     <string name="storage_server_searching">Пошук серверів…</string>
@@ -1159,7 +1160,8 @@
     <string name="storage_forget">Забути сервер</string>
     <string name="storage_forget_desc">Цей пристрій припиняє синхронізацію і зберігає свої налаштування</string>
     <string name="storage_accounts">Облікові записи для синхронізації</string>
-    <string name="storage_accounts_none">Поки жоден обліковий запис не синхронізовано. Відмічений обліковий запис отримує налаштування групи, потім ділиться своїми.</string>
+    <string name="storage_status_no_accounts">Поки жоден обліковий запис не синхронізовано</string>
+    <string name="storage_accounts_hint">Відмічений обліковий запис отримує налаштування групи, потім ділиться своїми.</string>
     <string name="storage_all_accounts">Усі облікові записи</string>
     <string name="storage_signed_out">Без входу</string>
     <string name="storage_sync_global">Синхронізувати загальні налаштування</string>

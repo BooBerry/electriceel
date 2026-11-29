@@ -54,6 +54,11 @@ public class MainUIGeneralSettingsPresenter extends BasePresenter<Void> implemen
         items.add(new SettingsItem(context.getString(R.string.settings_scale_options),
                 () -> MainUISettingsPresenter.instance(context).showScale(), R.drawable.settings_ui_scale));
 
+        // Each card only builds its panel: shown again unseen when settings change under it (see SettingsItem.setRebuildable)
+        for (SettingsItem item : items) {
+            item.setRebuildable();
+        }
+
         return items;
     }
 }

@@ -1148,6 +1148,7 @@
     <string name="storage_status_connecting">Menyambung…</string>
     <string name="storage_status_synced">Disegerakkan dengan %1$s pada %2$s</string>
     <string name="storage_status_offline">Pelayan tidak dapat dicapai, apl berfungsi seperti biasa (%s)</string>
+    <string name="storage_status_unreachable">Pelayan tidak dapat dicapai, apl berfungsi seperti biasa</string>
     <string name="storage_server">Pelayan</string>
     <string name="storage_server_none">Tidak dipilih</string>
     <string name="storage_server_searching">Mencari pelayan…</string>
@@ -1165,7 +1166,8 @@
     <string name="storage_forget">Lupakan pelayan</string>
     <string name="storage_forget_desc">Peranti ini berhenti menyegerak dan menyimpan tetapannya</string>
     <string name="storage_accounts">Akaun untuk disegerakkan</string>
-    <string name="storage_accounts_none">Belum ada akaun yang disegerakkan. Akaun yang ditandakan mengambil tetapan kumpulan, kemudian berkongsi tetapannya sendiri.</string>
+    <string name="storage_status_no_accounts">Belum ada akaun yang disegerakkan</string>
+    <string name="storage_accounts_hint">Akaun yang ditandakan mengambil tetapan kumpulan, kemudian berkongsi tetapannya sendiri.</string>
     <string name="storage_all_accounts">Semua akaun</string>
     <string name="storage_signed_out">Log keluar</string>
     <string name="storage_sync_global">Segerakkan tetapan global</string>

@@ -706,6 +706,9 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
         AppDialogPresenter dialog = AppDialogPresenter.instance(getContext());
         // Whose channels these are, named as in the launcher: it shows every account's
         dialog.appendCheckedCategory(accountName != null ? String.format("%s - %s", title, accountName) : title, options);
+        // Shown after the playlists came, so the card can't hand its action over as the rebuild (see SettingsItem.setRebuildable):
+        // built again from the same playlists, the checks follow the channels changed by the storage sync
+        dialog.setRebuild(() -> showHomeScreenChannels(myPlaylists));
         dialog.showDialog(title, () -> {
             // Once for all the changes
             if (isChanged[0]) {

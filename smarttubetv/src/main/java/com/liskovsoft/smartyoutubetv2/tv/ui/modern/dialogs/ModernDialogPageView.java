@@ -209,6 +209,17 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
         return mId;
     }
 
+    /**
+     * The items' states changed under the rows (see AppDialogPresenter.onSettingsSynced): the rows of the page shown take them,
+     * in place. The pages under it take them when they're shown again.
+     */
+    @Override
+    public void refreshStates() {
+        // The radio choices made here: the items have the newer states now (see radioSelected)
+        mRadioSelection.clear();
+        onCategoryOptionsChanged();
+    }
+
     public void setPaused(boolean paused) {
         mIsPaused = paused;
     }

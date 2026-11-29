@@ -1226,6 +1226,7 @@
     <string name="storage_status_connecting">Connecting…</string>
     <string name="storage_status_synced">Synced with %1$s at %2$s</string>
     <string name="storage_status_offline">Server unreachable, the app works as usual (%s)</string>
+    <string name="storage_status_unreachable">Server unreachable, the app works as usual</string>
     <string name="storage_server">Server</string>
     <string name="storage_server_none">Not picked</string>
     <string name="storage_server_searching">Searching for servers…</string>
@@ -1243,7 +1244,8 @@
     <string name="storage_forget">Forget the server</string>
     <string name="storage_forget_desc">This device stops syncing and keeps its settings</string>
     <string name="storage_accounts">Accounts to sync</string>
-    <string name="storage_accounts_none">No account synced yet. A ticked account takes the group\'s settings, then shares its own.</string>
+    <string name="storage_status_no_accounts">No account synced yet</string>
+    <string name="storage_accounts_hint">A ticked account takes the group\'s settings, then shares its own.</string>
     <string name="storage_all_accounts">All accounts</string>
     <string name="storage_signed_out">Signed out</string>
     <string name="storage_sync_global">Sync global settings</string>

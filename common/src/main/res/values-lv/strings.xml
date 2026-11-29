@@ -1173,6 +1173,7 @@
     <string name="storage_status_connecting">Savienojas…</string>
     <string name="storage_status_synced">Sinhronizēts ar %1$s plkst. %2$s</string>
     <string name="storage_status_offline">Serveris nav sasniedzams, lietotne darbojas kā parasti (%s)</string>
+    <string name="storage_status_unreachable">Serveris nav sasniedzams, lietotne darbojas kā parasti</string>
     <string name="storage_server">Serveris</string>
     <string name="storage_server_none">Nav izvēlēts</string>
     <string name="storage_server_searching">Meklē serverus…</string>
@@ -1190,7 +1191,8 @@
     <string name="storage_forget">Aizmirst serveri</string>
     <string name="storage_forget_desc">Šī ierīce pārtrauc sinhronizēšanu un patur savus iestatījumus</string>
     <string name="storage_accounts">Sinhronizējamie konti</string>
-    <string name="storage_accounts_none">Vēl neviens konts netiek sinhronizēts. Atzīmēts konts pārņem grupas iestatījumus un pēc tam kopīgo savus.</string>
+    <string name="storage_status_no_accounts">Vēl neviens konts netiek sinhronizēts</string>
+    <string name="storage_accounts_hint">Atzīmēts konts pārņem grupas iestatījumus un pēc tam kopīgo savus.</string>
     <string name="storage_all_accounts">Visi konti</string>
     <string name="storage_signed_out">Izrakstījies</string>
     <string name="storage_sync_global">Sinhronizēt globālos iestatījumus</string>

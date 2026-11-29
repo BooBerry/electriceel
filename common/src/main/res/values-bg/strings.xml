@@ -1109,6 +1109,7 @@
   <string name="storage_status_connecting">Свързване…</string>
   <string name="storage_status_synced">Синхронизирано с %1$s в %2$s</string>
   <string name="storage_status_offline">Сървърът е недостъпен, приложението работи както обикновено (%s)</string>
+  <string name="storage_status_unreachable">Сървърът е недостъпен, приложението работи както обикновено</string>
   <string name="storage_server">Сървър</string>
   <string name="storage_server_none">Не е избран</string>
   <string name="storage_server_searching">Търсене на сървъри…</string>
@@ -1126,7 +1127,8 @@
   <string name="storage_forget">Забравяне на сървъра</string>
   <string name="storage_forget_desc">Това устройство спира синхронизирането и запазва настройките си</string>
   <string name="storage_accounts">Профили за синхронизиране</string>
-  <string name="storage_accounts_none">Все още не се синхронизира нито един профил. Отметнат профил приема настройките на групата, след това споделя своите.</string>
+  <string name="storage_status_no_accounts">Все още не се синхронизира нито един профил</string>
+  <string name="storage_accounts_hint">Отметнат профил приема настройките на групата, след това споделя своите.</string>
   <string name="storage_all_accounts">Всички профили</string>
   <string name="storage_signed_out">Отписан</string>
   <string name="storage_sync_global">Синхронизиране на глобалните настройки</string>

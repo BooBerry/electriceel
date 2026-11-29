@@ -151,7 +151,7 @@ public class ModernSettingsCardsFragment extends Fragment implements SettingsCar
             return;
         }
 
-        openWithTitles(item.onClick);
+        openWithTitles(item.onClick, item.isRebuildable());
     }
 
     /**
@@ -160,15 +160,26 @@ public class ModernSettingsCardsFragment extends Fragment implements SettingsCar
      * @return true, for the long press: it was used
      */
     private boolean openWithTitles(Runnable open) {
+        return openWithTitles(open, false);
+    }
+
+    /**
+     * @param isRebuildable the card's action only builds its panel: it's run again, unseen, to show settings changed under it
+     *                      (see SettingsItem.setRebuildable)
+     */
+    private boolean openWithTitles(Runnable open, boolean isRebuildable) {
         AppDialogPresenter dialogPresenter = AppDialogPresenter.instance(getContext());
         dialogPresenter.setTitlePrefix(mCardsTitle);
         dialogPresenter.enableNestedTitles(true);
+        dialogPresenter.setRebuild(isRebuildable ? open : null);
         try {
             open.run();
         } finally {
             // Only the panel opened right away
             dialogPresenter.setTitlePrefix(null);
             dialogPresenter.enableNestedTitles(false);
+            // Kept by the panel shown (see AppDialogPresenter.showDialog): never another dialog's
+            dialogPresenter.setRebuild(null);
         }
 
         return true;

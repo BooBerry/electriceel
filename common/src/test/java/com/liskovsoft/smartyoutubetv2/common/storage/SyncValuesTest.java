@@ -10,6 +10,8 @@ import org.robolectric.annotation.Config;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 28)
@@ -50,6 +52,35 @@ public class SyncValuesTest {
         assertNull(SyncValues.decode(string, "\"de%OB%x\""));
         assertNull(SyncValues.decode(string, "{"));
         assertEquals("null", SyncValues.decode(string, "null"));
+    }
+
+    /**
+     * JSON null (the web interface's "null") is none for every type: the app's default, not a value that doesn't fit
+     */
+    @Test
+    public void nullIsNoneForEveryType() {
+        Field bool = field("player.seekConfirmPause");
+        Field integer = field("player.seekPreviewMode");
+        Field scale = field("player.subtitleScale");
+        Field whole = field("launcher.channels");
+        assertEquals("null", SyncValues.decode(bool, "null"));
+        assertEquals("", SyncValues.decode(whole, "null"));
+        for (Field f : new Field[] {bool, integer, scale, whole, field("player.audioLanguage")}) {
+            assertEquals(f.key, "null", SyncValues.canonical(f, "null"));
+        }
+
+        String data = SyncValues.write(scale, "1%OB%2", "1.5");
+        String cleared = SyncValues.write(scale, data, "null");
+        assertNull(SyncValues.read(scale, cleared));
+        assertEquals("2", cleared.split("%OB%", -1)[1]);
+        assertEquals("", SyncValues.write(whole, "3%PR%true", "null"));
+        assertNull(SyncValues.read(whole, ""));
+
+        assertTrue(SyncValues.same(null, "null"));
+        assertTrue(SyncValues.same(null, null));
+        assertTrue(SyncValues.same("1.5", "1.5"));
+        assertFalse(SyncValues.same("1.5", "null"));
+        assertFalse(SyncValues.same(null, "1.5"));
     }
 
     @Test

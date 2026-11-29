@@ -7,6 +7,7 @@ import androidx.preference.ListPreference;
 import androidx.preference.MultiSelectListPreference;
 import androidx.preference.Preference;
 import androidx.preference.SwitchPreference;
+import androidx.preference.TwoStatePreference;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionCategory;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
@@ -17,6 +18,7 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.other.ButtonPreference;
 import com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.other.ChatPreference;
 import com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.other.CommentsPreference;
 import com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.other.DependentListPreference;
+import com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.other.FixedLinesSwitchPreference;
 import com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.other.QrCodePreference;
 import com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.other.RadioListPreference;
 import com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.other.ReorderListPreference;
@@ -26,6 +28,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -41,6 +44,10 @@ public class AppPreferenceManager {
     private final boolean mShowValues;
     // The preferences whose summary is their value, not a summary of their own
     private final Set<Preference> mValueSummaries = new HashSet<>();
+    /**
+     * The preference built for each category, to show its items' states again (see refreshStates)
+     */
+    private final Map<OptionCategory, Preference> mBuilt = new LinkedHashMap<>();
 
     public static class ListPreferenceData {
         public final CharSequence[] entries;
@@ -69,7 +76,53 @@ public class AppPreferenceManager {
     public Preference createPreference(OptionCategory category) {
         Preference pref = createPreferenceInt(category);
         bindRequiredSwitch(category, pref);
+
+        if (pref != null) {
+            mBuilt.put(category, pref);
+        }
+
         return pref;
+    }
+
+    /**
+     * The items' states changed under the preferences built (see AppDialogPresenter.onSettingsSynced): each takes its items'
+     * states again, in place, and so do the ones greyed out by them. A list shown over its preference reads them from it next
+     * (see LeanbackListPreferenceDialogFragment#refreshSelections).
+     */
+    public void refreshStates() {
+        for (Map.Entry<OptionCategory, Preference> entry : mBuilt.entrySet()) {
+            OptionCategory category = entry.getKey();
+            Preference pref = entry.getValue();
+
+            if (category.options == null || category.options.isEmpty()
+                    || pref instanceof StringListPreference || pref instanceof ReorderListPreference) {
+                continue; // no states: texts and orders
+            }
+
+            if (pref instanceof TwoStatePreference) {
+                ((TwoStatePreference) pref).setChecked(category.options.get(0).isSelected());
+            } else if (pref instanceof MultiSelectListPreference) {
+                ((MultiSelectListPreference) pref).setValues(createListPreferenceData(category.options).defaultValues);
+
+                if (category.type == OptionCategory.TYPE_CHECKBOX_LIST && mValueSummaries.contains(pref)) {
+                    pref.setSummary(selectedTitles(category.options));
+                }
+            } else if (pref instanceof ListPreference) {
+                String value = createListPreferenceData(category.options).defaultValue;
+
+                if (value != null) {
+                    ((ListPreference) pref).setValue(value);
+
+                    if (mValueSummaries.contains(pref)) {
+                        pref.setSummary(titleOf(category.options, value));
+                    }
+                }
+            }
+        }
+
+        for (Map.Entry<Preference, OptionItem[]> requirement : mRequirements.entrySet()) {
+            requirement.getKey().setEnabled(isAnySelected(requirement.getValue(), null, null));
+        }
     }
 
     /**
@@ -288,11 +341,15 @@ public class AppPreferenceManager {
 
         if (category.options.size() == 1) {
             OptionItem item = category.options.get(0);
-            Preference preference = new SwitchPreference(mContext);
+            // A description in a fixed number of lines: the rows below don't move when it changes
+            Preference preference = item.getSummaryLines() > 0 ? new FixedLinesSwitchPreference(mContext, item.getSummaryLines())
+                    : new SwitchPreference(mContext);
             preference.setPersistent(false);
             preference.setTitle(item.getTitle());
             // A second line in a smaller font, as on a button
             preference.setSummary(item.getDescription());
+            // Changed while it's shown (e.g. a status): the row's bound again, in place, as a button's
+            item.setOnDescriptionChange(() -> preference.setSummary(item.getDescription()));
             preference.setDefaultValue(item.isSelected());
             preference.setOnPreferenceChangeListener((pref, newValue) -> {
                 item.onSelect((boolean) newValue);
