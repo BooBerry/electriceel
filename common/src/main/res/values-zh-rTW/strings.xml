@@ -894,7 +894,7 @@
   <string name="hide_watched_from_notifications">從通知隱藏已觀看的影片</string>
   <string name="hide_watched_from_subscription_groups">在訂閱群組中隱藏已觀看的影片</string>
   <string name="hide_opened_videos">隱藏你開啟過的影片</string>
-  <string name="hide_opened_videos_desc">動態、搜尋和頻道頁面中任何有觀看進度的影片，即使只有一點點。不包括觀看紀錄、稍後觀看、播放清單和我的影片。</string>
+  <string name="hide_opened_videos_desc">動態中任何有觀看進度的影片，即使只有一點點。不包括搜尋、頻道、觀看紀錄、稍後觀看、播放清單和我的影片。</string>
   <string name="about_sponsorblock">關於 SponsorBlock</string>
   <string name="about_dearrow">關於 DeArrow</string>
   <string name="pinned_channel_rows">將釘選頻道顯示為列</string>

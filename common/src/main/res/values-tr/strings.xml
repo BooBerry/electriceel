@@ -937,7 +937,7 @@
     <string name="hide_watched_from_notifications">İzlenen videoları Bildirimler\'de gizle</string>
     <string name="hide_watched_from_subscription_groups">İzlenen videoları abonelik gruplarından gizle</string>
     <string name="hide_opened_videos">Açtığınız videoları gizle</string>
-    <string name="hide_opened_videos_desc">Akışlarda, aramada ve kanal sayfalarında, ne kadar az olursa olsun ilerlemesi olan her video. Geçmiş, Daha sonra izle, Oynatma Listeleri veya Videolarım\'da değil.</string>
+    <string name="hide_opened_videos_desc">Akışlarda, ne kadar az olursa olsun ilerlemesi olan her video. Aramada, kanallarda, Geçmiş, Daha sonra izle, Oynatma Listeleri veya Videolarım\'da değil.</string>
     <string name="hide_unwanted_content">İstenmeyen içerik gizleme</string>
     <string name="hide_watched_from_home">İzlenen videoları Ana Sayfa\'da gizle</string>
     <string name="remote_control_permission">Arka plan Uzaktan kontrol, Yer Paylaşımı izni gerektirir</string>

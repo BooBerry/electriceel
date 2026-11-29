@@ -991,7 +991,7 @@
     <string name="hide_watched_from_notifications">Skrij ogledane videe iz Obvestil</string>
     <string name="hide_watched_from_subscription_groups">Skrij ogledane videoposnetke iz skupin naročnin</string>
     <string name="hide_opened_videos">Skrij videoposnetke, ki si jih odprl</string>
-    <string name="hide_opened_videos_desc">Vsak videoposnetek z napredkom, še tako majhnim, v virih, iskanju in na straneh kanalov. Ne v Zgodovini, Za poznejši ogled, Seznamih predvajanja ali Mojih videih.</string>
+    <string name="hide_opened_videos_desc">Vsak videoposnetek z napredkom, še tako majhnim, v virih. Ne v iskanju, kanalih, Zgodovini, Za poznejši ogled, Seznamih predvajanja ali Mojih videih.</string>
     <string name="hide_unwanted_content">Skrij vsebino</string>
     <string name="hide_watched_from_home">Skrij ogledane videe z domače strani</string>
     <string name="remote_control_permission">Daljinsko upravljanje v ozadju zahteva dovoljenje za prekrivanje</string>

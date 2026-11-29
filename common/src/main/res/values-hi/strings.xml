@@ -937,7 +937,7 @@
   <string name="hide_watched_from_notifications">सूचनाओं से देखे गए वीडियो छिपाएं</string>
   <string name="hide_watched_from_subscription_groups">सदस्यता समूहों से देखे गए वीडियो छिपाएँ</string>
   <string name="hide_opened_videos">आपके खोले गए वीडियो छिपाएँ</string>
-  <string name="hide_opened_videos_desc">फ़ीड, खोज और चैनल पेजों में कोई भी वीडियो जिसमें प्रगति हो, चाहे कितनी भी कम। इतिहास, बाद में देखें, प्लेलिस्ट या मेरे वीडियो में नहीं।</string>
+  <string name="hide_opened_videos_desc">फ़ीड में कोई भी वीडियो जिसमें प्रगति हो, चाहे कितनी भी कम। खोज, चैनल, इतिहास, बाद में देखें, प्लेलिस्ट या मेरे वीडियो में नहीं।</string>
   <string name="hide_unwanted_content">सामग्री छिपाएं</string>
   <string name="hide_watched_from_home">होम से देखे गए वीडियो छिपाएं</string>
   <string name="remote_control_permission">बैकग्राउंड रिमोट कंट्रोल के लिए ओवरले अनुमति आवश्यक है</string>

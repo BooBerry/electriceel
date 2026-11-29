@@ -863,17 +863,14 @@ public class VideoGroup {
     }
 
     /**
-     * The feeds: Home and the sections like it, Subscriptions, Channels, the subscription groups and Notifications, then search
-     * and the channel pages. Not History, Watch later, the playlists, My videos or the player's suggestions.
+     * The feeds: Home and the sections like it, Subscriptions, the subscription groups and Notifications. Not search, Channels,
+     * the channel pages, History, Watch later, the playlists, My videos or the player's suggestions.
      */
     private boolean isOpenedVideoSection() {
         switch (getAiSListSection()) {
             case AiSListFilterData.SECTION_HOME:
-            case AiSListFilterData.SECTION_SEARCH:
             case AiSListFilterData.SECTION_SUBSCRIPTIONS:
-            case AiSListFilterData.SECTION_CHANNELS:
             case AiSListFilterData.SECTION_CHANNEL_GROUPS:
-            case AiSListManager.SECTION_CHANNEL_PAGE:
                 return true;
             default:
                 return getType() == MediaGroup.TYPE_NOTIFICATIONS;

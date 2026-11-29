@@ -919,7 +919,7 @@
   <string name="hide_watched_from_notifications">Verberg bekeken video\'s van Meldingen</string>
   <string name="hide_watched_from_subscription_groups">Bekeken video\'s in abonnementsgroepen verbergen</string>
   <string name="hide_opened_videos">Video\'s verbergen die je hebt geopend</string>
-  <string name="hide_opened_videos_desc">Elke video met voortgang, hoe weinig ook, in de feeds, zoekresultaten en kanaalpagina\'s. Niet in Geschiedenis, Later bekijken, Afspeellijsten of Mijn video\'s.</string>
+  <string name="hide_opened_videos_desc">Elke video met voortgang, hoe weinig ook, in de feeds. Niet in zoekresultaten, kanalen, Geschiedenis, Later bekijken, Afspeellijsten of Mijn video\'s.</string>
   <string name="hide_unwanted_content">Ongewenste inhoud verbergen</string>
   <string name="hide_watched_from_home">Verberg bekeken video\'s van Home</string>
   <string name="remote_control_permission">Achtergrond Afstandsbediening vereist Overlay-machtiging</string>

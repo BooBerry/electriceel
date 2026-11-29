@@ -914,7 +914,7 @@
   <string name="hide_watched_from_notifications">پنهان کردن ویدیوهای تماشا شده از اعلان‌ها</string>
   <string name="hide_watched_from_subscription_groups">پنهان کردن ویدیوهای تماشاشده از گروه‌های اشتراک</string>
   <string name="hide_opened_videos">پنهان کردن ویدیوهایی که باز کرده‌اید</string>
-  <string name="hide_opened_videos_desc">هر ویدیویی که پیشرفت تماشا دارد، هرچند اندک، در فیدها، جستجو و صفحه‌های کانال. نه در تاریخچه، تماشا در آینده، فهرست‌های پخش یا ویدیوهای من.</string>
+  <string name="hide_opened_videos_desc">هر ویدیویی که پیشرفت تماشا دارد، هرچند اندک، در فیدها. نه در جستجو، کانال‌ها، تاریخچه، تماشا در آینده، فهرست‌های پخش یا ویدیوهای من.</string>
   <string name="hide_unwanted_content">پنهان کردن محتوای ناخواسته</string>
   <string name="hide_watched_from_home">پنهان کردن ویدیوهای تماشا شده از صفحه اصلی</string>
   <string name="remote_control_permission">کنترل از راه دور در پس‌زمینه نیاز به مجوز Overlay دارد</string>

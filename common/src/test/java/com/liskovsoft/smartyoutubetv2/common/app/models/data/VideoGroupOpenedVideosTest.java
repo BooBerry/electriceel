@@ -24,7 +24,7 @@ import java.util.List;
 import static org.junit.Assert.assertEquals;
 
 /**
- * Hide videos you've opened (see OpenedVideosData): every video with progress on it, in the feeds
+ * Hide videos you've opened (see OpenedVideosData): every video with progress on it, in the feeds. Not search or channels.
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 28)
@@ -114,9 +114,6 @@ public class VideoGroupOpenedVideosTest {
             assertEquals("section " + sectionId, 0, createSection(sectionId, createVideo(50)).getSize());
         }
 
-        assertEquals(0, createPage(MediaGroup.TYPE_SEARCH, createVideo(50)).getSize());
-        assertEquals(0, createPage(MediaGroup.TYPE_CHANNEL, createVideo(50)).getSize());
-
         Video pinned = new Video();
         pinned.channelGroupId = "Climbing";
         VideoGroup group = VideoGroup.from(new BrowseSection("Climbing".hashCode(), "Climbing", BrowseSection.TYPE_GRID, 0, false, pinned));
@@ -139,6 +136,19 @@ public class VideoGroupOpenedVideosTest {
         }
 
         assertEquals(1, createPage(MediaGroup.TYPE_SUGGESTIONS, createVideo(50)).getSize());
+    }
+
+    /**
+     * Search, the Channels section and the channel pages, as YouTube's card has it or as the app played it
+     */
+    @Test
+    public void searchAndChannelsAreLeftAlone() {
+        mData.setHidden(true);
+
+        assertEquals(2, createPage(MediaGroup.TYPE_SEARCH, createVideo(50), createPlayed()).getSize());
+        assertEquals(2, createSection(MediaGroup.TYPE_CHANNEL_UPLOADS, createVideo(50), createPlayed()).getSize());
+        assertEquals(2, createPage(MediaGroup.TYPE_CHANNEL_UPLOADS, createVideo(50), createPlayed()).getSize());
+        assertEquals(2, createPage(MediaGroup.TYPE_CHANNEL, createVideo(50), createPlayed()).getSize());
     }
 
     private static VideoGroup createSection(int sectionId, Video... videos) {
@@ -168,6 +178,15 @@ public class VideoGroupOpenedVideosTest {
     private void savePlayed(Video video, long positionMs) {
         mStateService.save(new State(video, positionMs, DURATION_MS));
         mPlayedIds.add(video.videoId);
+    }
+
+    /**
+     * Played in the app, the card doesn't say
+     */
+    private Video createPlayed() {
+        Video video = createVideo(-1);
+        savePlayed(video, 5_000);
+        return video;
     }
 
     private Video createVideo(float percentWatched) {

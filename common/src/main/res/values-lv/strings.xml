@@ -988,7 +988,7 @@
     <string name="hide_watched_from_notifications">Paslēpt skatītos video no Paziņojumiem</string>
     <string name="hide_watched_from_subscription_groups">Paslēpt skatītos video abonementu grupās</string>
     <string name="hide_opened_videos">Paslēpt atvērtos video</string>
-    <string name="hide_opened_videos_desc">Jebkurš video ar progresu, lai cik mazu, plūsmās, meklēšanā un kanālu lapās. Ne sadaļās Vēsture, Skatīties vēlāk, Atskaņošanas saraksti vai Mani video.</string>
+    <string name="hide_opened_videos_desc">Jebkurš video ar progresu, lai cik mazu, plūsmās. Ne meklēšanā, kanālos, sadaļās Vēsture, Skatīties vēlāk, Atskaņošanas saraksti vai Mani video.</string>
     <string name="hide_unwanted_content">Paslēpt saturu</string>
     <string name="hide_watched_from_home">Paslēpt skatītos video no sākuma</string>
     <string name="remote_control_permission">Tālvadībai fonā nepieciešama pārklājuma atļauja</string>

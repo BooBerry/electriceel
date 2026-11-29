@@ -908,7 +908,7 @@
   <string name="hide_watched_from_notifications">Ocultar os vídeos vistos das notificacións</string>
   <string name="hide_watched_from_subscription_groups">Ocultar os vídeos vistos dos grupos de subscricións</string>
   <string name="hide_opened_videos">Ocultar os vídeos que abriches</string>
-  <string name="hide_opened_videos_desc">Calquera vídeo con progreso, por pouco que sexa, nos feeds, a busca e as páxinas de canle. Non en Historial, Ver máis tarde, Listas de reprodución nin Os meus vídeos.</string>
+  <string name="hide_opened_videos_desc">Calquera vídeo con progreso, por pouco que sexa, nos feeds. Non na busca, nas canles, Historial, Ver máis tarde, Listas de reprodución nin Os meus vídeos.</string>
   <string name="hide_unwanted_content">Ocultar contido non desexado</string>
   <string name="hide_watched_from_home">Ocultar os vídeos vistos de Inicio</string>
   <string name="remote_control_permission">O control remoto en segundo plano require permiso de superposición</string>

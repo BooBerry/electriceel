@@ -921,7 +921,7 @@
   <string name="hide_watched_from_notifications">Απόκρυψη βίντεο από τις Ειδοποιήσεις</string>
   <string name="hide_watched_from_subscription_groups">Απόκρυψη βίντεο που παρακολουθήσατε από τις ομάδες εγγραφών</string>
   <string name="hide_opened_videos">Απόκρυψη βίντεο που ανοίξατε</string>
-  <string name="hide_opened_videos_desc">Κάθε βίντεο με έστω και λίγη πρόοδο, στις ροές, την αναζήτηση και τις σελίδες καναλιών. Όχι στο Ιστορικό, Παρακολούθηση αργότερα, Λίστες ή Τα βίντεό μου.</string>
+  <string name="hide_opened_videos_desc">Κάθε βίντεο με έστω και λίγη πρόοδο, στις ροές. Όχι στην αναζήτηση, στα κανάλια, στο Ιστορικό, Παρακολούθηση αργότερα, Λίστες ή Τα βίντεό μου.</string>
   <string name="player_quick_skip_videos">Παράλειψη κανονικών βίντεο με αριστερό/δεξί κουμπί</string>
   <string name="header_sports">Αθλητικά</string>
   <string name="keep_finished_activities">Διατηρήστε τις ολοκληρωμένες δραστηριότητες</string>

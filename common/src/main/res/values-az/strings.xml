@@ -937,7 +937,7 @@
     <string name="hide_watched_from_notifications">Bildirişlərdən izlənilmiş videoları gizlət</string>
     <string name="hide_watched_from_subscription_groups">Baxılmış videoları abunəlik qruplarından gizlət</string>
     <string name="hide_opened_videos">Açdığınız videoları gizlət</string>
-    <string name="hide_opened_videos_desc">Lentlərdə, axtarışda və kanal səhifələrində nə qədər az olsa da irəliləyişi olan istənilən video. Tarixçə, Sonra izlə, Pleylistlər və Mənim videolarım bölmələrində yox.</string>
+    <string name="hide_opened_videos_desc">Lentlərdə nə qədər az olsa da irəliləyişi olan istənilən video. Axtarış, kanallar, Tarixçə, Sonra izlə, Pleylistlər və Mənim videolarım bölmələrində yox.</string>
     <string name="hide_unwanted_content">Məzmunu gizlət</string>
     <string name="hide_watched_from_home">Əsas səhifədən izlənilmiş videoları gizlət</string>
     <string name="remote_control_permission">Arxa fonda uzaqdan idarəetmə, Üzərində Göstərmə icazəsi tələb edir</string>

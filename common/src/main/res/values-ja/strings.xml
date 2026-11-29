@@ -935,7 +935,7 @@
     <string name="hide_watched_from_notifications">通知から視聴済みの動画を非表示</string>
     <string name="hide_watched_from_subscription_groups">登録チャンネルグループから視聴済みの動画を非表示</string>
     <string name="hide_opened_videos">開いたことのある動画を非表示</string>
-    <string name="hide_opened_videos_desc">フィード、検索、チャンネルページで、少しでも視聴の進捗がある動画。履歴、後で見る、再生リスト、作成した動画は対象外です。</string>
+    <string name="hide_opened_videos_desc">フィードで、少しでも視聴の進捗がある動画。検索、チャンネル、履歴、後で見る、再生リスト、作成した動画は対象外です。</string>
     <string name="hide_unwanted_content">非表示にする動画</string>
     <string name="hide_watched_from_home">ホームから視聴済みの動画を非表示</string>
     <string name="remote_control_permission">バックグラウンドリモコンはオーバーレイ権限の許可が必要です</string>

@@ -925,7 +925,7 @@
     <string name="hide_watched_from_notifications">Skjul sette videoer fra Varsler</string>
     <string name="hide_watched_from_subscription_groups">Skjul sette videoer i abonnementsgrupper</string>
     <string name="hide_opened_videos">Skjul videoer du har åpnet</string>
-    <string name="hide_opened_videos_desc">Enhver video med fremdrift, uansett hvor lite, i feedene, søket og på kanalsidene. Ikke i Historikk, Se senere, Spillelister eller Mine videoer.</string>
+    <string name="hide_opened_videos_desc">Enhver video med fremdrift, uansett hvor lite, i feedene. Ikke i søket, kanaler, Historikk, Se senere, Spillelister eller Mine videoer.</string>
     <string name="hide_unwanted_content">Skjul videoer</string>
     <string name="hide_watched_from_home">Skjul sette videoer fra Hjem</string>
     <string name="remote_control_permission">Fjernkontroll i bakgrunnen krever tillatelse til å vises over andre apper</string>

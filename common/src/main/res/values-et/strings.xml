@@ -944,7 +944,7 @@
   <string name="hide_watched_from_notifications">Peida vaadatud videod teavitustest</string>
   <string name="hide_watched_from_subscription_groups">Peida vaadatud videod tellimuste rühmadest</string>
   <string name="hide_opened_videos">Peida videod, mille oled avanud</string>
-  <string name="hide_opened_videos_desc">Iga video, millel on edenemist, kui väikestki, voogudes, otsingus ja kanalilehtedel. Mitte jaotistes Ajalugu, Vaata hiljem, Esitusloendid ega Minu videod.</string>
+  <string name="hide_opened_videos_desc">Iga video, millel on edenemist, kui väikestki, voogudes. Mitte otsingus, kanalitel ega jaotistes Ajalugu, Vaata hiljem, Esitusloendid, Minu videod.</string>
   <string name="auto_frame_rate_desc">See valik eemaldab hüplemise kiire kaameraliikumisega stseenides, nt spordiülekannetes</string>
   <string name="channel_filter_hint">Filtreeri kanaleid</string>
   <string name="player_loop_shorts">Korda Shortse</string>

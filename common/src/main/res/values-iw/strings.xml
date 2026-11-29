@@ -936,7 +936,7 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="hide_watched_from_notifications">הסתרת סרטונים שנצפו מההתראות</string>
     <string name="hide_watched_from_subscription_groups">הסתרת סרטונים שנצפו מקבוצות המינויים</string>
     <string name="hide_opened_videos">הסתרת סרטונים שנפתחו</string>
-    <string name="hide_opened_videos_desc">כל סרטון עם התקדמות צפייה, קטנה ככל שתהיה, בפידים, בחיפוש ובדפי הערוצים. לא בהיסטוריה, בלצפייה בהמשך, בפלייליסטים או בסרטונים שלי.</string>
+    <string name="hide_opened_videos_desc">כל סרטון עם התקדמות צפייה, קטנה ככל שתהיה, בפידים. לא בחיפוש, בערוצים, בהיסטוריה, בלצפייה בהמשך, בפלייליסטים או בסרטונים שלי.</string>
     <string name="hide_unwanted_content">הסתרת תוכן</string>
     <string name="hide_watched_from_home">הסתרת סרטונים שנצפו מהבית</string>
     <string name="remote_control_permission">שליטה מרחוק ברקע דורשת הרשאת שכבת-על</string>
