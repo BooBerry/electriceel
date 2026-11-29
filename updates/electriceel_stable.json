@@ -1,13 +1,21 @@
 {
   "package": {
     "downloadUrlList_arm64-v8a": [
-      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.80.4/ElectricEel_stable_32.80.4_arm64-v8a.apk"
+      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.80.5/ElectricEel_stable_32.80.5_arm64-v8a.apk"
     ],
     "downloadUrlList_armeabi-v7a": [
-      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.80.4/ElectricEel_stable_32.80.4_armeabi-v7a.apk"
+      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.80.5/ElectricEel_stable_32.80.5_armeabi-v7a.apk"
     ],
     "downloadUrlList": [
-      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.80.4/ElectricEel_stable_32.80.4_armeabi-v7a.apk"
+      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.80.5/ElectricEel_stable_32.80.5_armeabi-v7a.apk"
+    ]
+  },
+  "32.80.5": {
+    "versionCode": 2461,
+    "changelog": [
+      "Implemented Create a way to sync settings across devices #65",
+      "Implemented Don't hide watched videos in channels #118",
+      "Implemented Add a hide watched videos quick toggle option #119"
     ]
   },
   "32.80.4": {
