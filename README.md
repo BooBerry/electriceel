@@ -63,7 +63,7 @@ Electric Eel is a fork of [SmartTube](https://github.com/yuliskov/SmartTube), an
 - Ability to hide or mark various video types like Collabs, Watch later, Streamed, Live, etc 
 - Ability to import and export playlists
 - Filtering of channels via [AiSList](https://github.com/Override92/AiSList)'s lists
-- Hide shorts checkboxes for Sports, Live, "My videos", Gaming, News and Music
+- Ability to hide shorts in the Sports, Live, My videos, Gaming, News and Music sidebar sections
 - Hide videos older than setting with period, sections and quick toggle
 - Videos once marked as "Not interested" disappear in every row
 - "Don't recommend channel" and "Not interested" are available in Gaming, Music, Sports, etc now
