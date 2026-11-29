@@ -41,7 +41,7 @@
 </table>
 
 ## Description
-Electric Eel is a fork of [SmartTube](https://github.com/yuliskov/SmartTube), and a free and open-source media client for Android TVs and TV boxes.
+Electric Eel is a fork of [SmartTube](https://github.com/yuliskov/SmartTube), and is a free and open-source media client for Android TVs and TV boxes.
 
 ## Features
 - Hybrid, Modern, and Classic skins
