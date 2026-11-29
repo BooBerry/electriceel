@@ -32,11 +32,13 @@ import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager.AccountChangeListener;
 import com.liskovsoft.smartyoutubetv2.common.prefs.common.DataChangeBase.OnDataChange;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AiSListFilterData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.ChannelGroupFilterData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.CollaborationsData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.HideContentData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.OldVideosData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.OpenedVideosData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.StreamedData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.WatchLaterData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
@@ -207,6 +209,9 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
         AiSListFilterData.instance(getContext()).setOnChange(mOnQuickToggleChange);
         StreamedData.instance(getContext()).setOnChange(mOnQuickToggleChange);
         CollaborationsData.instance(getContext()).setOnChange(mOnQuickToggleChange);
+        // The watched quick toggle waits for a watched option, some of them are here
+        ChannelGroupFilterData.instance(getContext()).setOnChange(mOnQuickToggleChange);
+        OpenedVideosData.instance(getContext()).setOnChange(mOnQuickToggleChange);
 
         mInitDone = true;
     }
@@ -393,6 +398,8 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
                 return isHiding ? R.drawable.browse_title_old_videos_on : R.drawable.browse_title_old_videos_off;
             case QuickTogglePresenter.TOGGLE_SHORTS:
                 return isHiding ? R.drawable.browse_title_shorts_on : R.drawable.browse_title_shorts_off;
+            case QuickTogglePresenter.TOGGLE_WATCHED:
+                return isHiding ? R.drawable.browse_title_watched_on : R.drawable.browse_title_watched_off;
             case QuickTogglePresenter.TOGGLE_WATCH_LATER:
                 return isHiding ? R.drawable.browse_title_watch_later_on : R.drawable.browse_title_watch_later_off;
             case QuickTogglePresenter.TOGGLE_AI:

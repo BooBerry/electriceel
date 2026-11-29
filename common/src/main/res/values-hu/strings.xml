@@ -913,7 +913,7 @@
   <string name="hide_watched_from_notifications">Megnézett videók elrejtése az Értesítésekből</string>
   <string name="hide_watched_from_subscription_groups">Megtekintett videók elrejtése a feliratkozási csoportokból</string>
   <string name="hide_opened_videos">Megnyitott videók elrejtése</string>
-  <string name="hide_opened_videos_desc">Minden videó, amelyben van akár kevés haladás is, a hírfolyamokban, a keresésben és a csatornaoldalakon. Nem az Előzményekben, Megnézendőben, Videólistákban, Saját videókban.</string>
+  <string name="hide_opened_videos_desc">Minden videó, amelyben van akár kevés haladás is, a hírfolyamokban. Nem a keresésben, csatornákban, Előzményekben, Megnézendőben, Videólistákban, Saját videókban.</string>
   <string name="header_sports">Sport</string>
   <string name="keep_finished_activities">Befejezett tevékenységek megőrzése</string>
   <string name="disable_channels_service">Csatornák szolgáltatás letiltása</string>

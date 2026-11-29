@@ -990,7 +990,7 @@
     <string name="hide_watched_from_notifications">నోటిఫికేషన్‌ల నుండి చూసిన వీడియోలను దాచండి</string>
     <string name="hide_watched_from_subscription_groups">చందా సమూహాల నుండి చూసిన వీడియోలను దాచండి</string>
     <string name="hide_opened_videos">మీరు తెరిచిన వీడియోలను దాచండి</string>
-    <string name="hide_opened_videos_desc">ఫీడ్‌లు, శోధన మరియు ఛానెల్ పేజీలలో ఎంత కొంచెమైనా పురోగతి ఉన్న ఏ వీడియో అయినా. చరిత్ర, తర్వాత చూడండి, ప్లేజాబితాలు లేదా నా వీడియోలలో కాదు.</string>
+    <string name="hide_opened_videos_desc">ఫీడ్‌లలో ఎంత కొంచెమైనా పురోగతి ఉన్న ఏ వీడియో అయినా. శోధన, ఛానెల్‌లు, చరిత్ర, తర్వాత చూడండి, ప్లేజాబితాలు లేదా నా వీడియోలలో కాదు.</string>
     <string name="hide_unwanted_content">కంటెంట్‌ను దాచండి</string>
     <string name="hide_watched_from_home">హోమ్ నుండి చూసిన వీడియోలను దాచండి</string>
     <string name="remote_control_permission">బ్యాక్‌గ్రౌండ్ రిమోట్ కంట్రోల్‌కు ఓవర్‌లే అనుమతి అవసరం</string>

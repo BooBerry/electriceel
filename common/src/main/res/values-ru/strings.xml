@@ -936,7 +936,7 @@
     <string name="hide_watched_from_notifications">Скрывать просмотренные видео из Уведомлений</string>
     <string name="hide_watched_from_subscription_groups">Скрывать просмотренные видео из групп подписок</string>
     <string name="hide_opened_videos">Скрывать открытые вами видео</string>
-    <string name="hide_opened_videos_desc">Любое видео с прогрессом просмотра, даже самым малым, в лентах, поиске и на страницах каналов. Не в Истории, «Смотреть позже», Плейлистах и Ваших видео.</string>
+    <string name="hide_opened_videos_desc">Любое видео с прогрессом просмотра, даже самым малым, в лентах. Не в поиске, каналах, Истории, «Смотреть позже», Плейлистах и Ваших видео.</string>
     <string name="hide_unwanted_content">Скрывать содержимое</string>
     <string name="hide_watched_from_home">Скрывать просмотренные видео из Домашнего раздела</string>
     <string name="remote_control_permission">Фоновое Дистанционное управление требует разрешения Перекрывать другие окна</string>

@@ -941,7 +941,7 @@
     <string name="hide_watched_from_notifications">Skrýt zhlédnutá videa v Oznámení</string>
     <string name="hide_watched_from_subscription_groups">Skrýt zhlédnutá videa ze skupin odběrů</string>
     <string name="hide_opened_videos">Skrýt videa, která jste otevřeli</string>
-    <string name="hide_opened_videos_desc">Jakékoli video s postupem, i sebemenším, v kanálech, vyhledávání a na stránkách kanálů. Ne v Historii, Přehrát později, Playlistech ani Mých videích.</string>
+    <string name="hide_opened_videos_desc">Jakékoli video s postupem, i sebemenším, ve feedech. Ne ve vyhledávání, na kanálech, v Historii, Přehrát později, Playlistech ani Mých videích.</string>
     <string name="hide_unwanted_content">Skrýt obsah</string>
     <string name="hide_watched_from_home">Skrýt zhlédnutá videa ze sekce Domů</string>
     <string name="remote_control_permission">Dálkové ovládání na pozadí vyžaduje oprávnění pro překrytí přes okna</string>

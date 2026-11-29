@@ -985,7 +985,7 @@
     <string name="hide_watched_from_notifications">ซ่อนวิดีโอที่ดูแล้วจากการแจ้งเตือน</string>
     <string name="hide_watched_from_subscription_groups">ซ่อนวิดีโอที่ดูแล้วจากกลุ่มการติดตาม</string>
     <string name="hide_opened_videos">ซ่อนวิดีโอที่คุณเปิดแล้ว</string>
-    <string name="hide_opened_videos_desc">วิดีโอใดก็ตามที่มีความคืบหน้า แม้เพียงเล็กน้อย ในฟีด การค้นหา และหน้าช่อง ไม่รวมประวัติการเข้าชม ดูภายหลัง เพลย์ลิสต์ หรือวิดีโอของฉัน</string>
+    <string name="hide_opened_videos_desc">วิดีโอใดก็ตามที่มีความคืบหน้า แม้เพียงเล็กน้อย ในฟีด ไม่รวมการค้นหา ช่อง ประวัติการเข้าชม ดูภายหลัง เพลย์ลิสต์ หรือวิดีโอของฉัน</string>
     <string name="hide_unwanted_content">ซ่อนเนื้อหา</string>
     <string name="hide_watched_from_home">ซ่อนวิดีโอที่ดูแล้วจากหน้าหลัก</string>
     <string name="remote_control_permission">การควบคุมระยะไกลในเบื้องหลังต้องใช้สิทธิ์การแสดงทับ</string>

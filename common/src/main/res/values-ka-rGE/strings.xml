@@ -936,7 +936,7 @@
   <string name="hide_watched_from_notifications">ნანახი ვიდეოების დამალვა შეტყობინებებიდან</string>
   <string name="hide_watched_from_subscription_groups">ნანახი ვიდეოების დამალვა გამოწერების ჯგუფებიდან</string>
   <string name="hide_opened_videos">თქვენ მიერ გახსნილი ვიდეოების დამალვა</string>
-  <string name="hide_opened_videos_desc">ნებისმიერი ვიდეო ყურების პროგრესით, რაც არ უნდა მცირე იყოს, არხებში, ძიებაში და არხების გვერდებზე. არა ისტორიაში, მოგვიანებით ნახვაში, ფლეილისტებში ან ჩემს ვიდეოებში.</string>
+  <string name="hide_opened_videos_desc">ნებისმიერი ვიდეო ყურების პროგრესით, რაც არ უნდა მცირე იყოს, ლენტებში. არა ძიებაში, არხებში, ისტორიაში, მოგვიანებით ნახვაში, ფლეილისტებში ან ჩემს ვიდეოებში.</string>
   <string name="hide_unwanted_content">კონტენტის დამალვა</string>
   <string name="hide_watched_from_home">ნანახი ვიდეოების დამალვა მთავარი გვერდიდან</string>
   <string name="remote_control_permission">ფონური დისტანციური მართვისთვის საჭიროა გადაფარვის ნებართვა.</string>

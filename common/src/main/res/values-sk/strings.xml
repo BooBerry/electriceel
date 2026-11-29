@@ -933,7 +933,7 @@
     <string name="hide_watched_from_notifications">Skryť videné videá v Notifikáciách</string>
     <string name="hide_watched_from_subscription_groups">Skryť pozreté videá zo skupín odberov</string>
     <string name="hide_opened_videos">Skryť videá, ktoré ste otvorili</string>
-    <string name="hide_opened_videos_desc">Akékoľvek video s postupom, aj tým najmenším, v kanáloch, vyhľadávaní a na stránkach kanálov. Nie v Histórii, Pozrieť neskôr, Playlistoch ani Mojich videách.</string>
+    <string name="hide_opened_videos_desc">Akékoľvek video s postupom, aj tým najmenším, vo feedoch. Nie vo vyhľadávaní, na kanáloch, v Histórii, Pozrieť neskôr, Playlistoch ani Mojich videách.</string>
     <string name="hide_unwanted_content">Skryť videá</string>
     <string name="hide_watched_from_home">Skryť videné videá v Domov</string>
     <string name="remote_control_permission">Diaľkové ovládanie na pozadí vyžaduje povolenie na prekrytie cez okná</string>

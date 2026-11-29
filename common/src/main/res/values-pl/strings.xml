@@ -909,7 +909,7 @@
   <string name="hide_watched_from_notifications">Ukryj obejrzane wideo w sekcji Powiadomienia</string>
   <string name="hide_watched_from_subscription_groups">Ukryj obejrzane filmy w grupach subskrypcji</string>
   <string name="hide_opened_videos">Ukryj otwarte filmy</string>
-  <string name="hide_opened_videos_desc">Każdy film z postępem, choćby najmniejszym, w kanałach, wyszukiwaniu i na stronach kanałów. Nie w Historii, Do obejrzenia, Playlistach ani Moich filmach.</string>
+  <string name="hide_opened_videos_desc">Każdy film z postępem, choćby najmniejszym, w feedach. Nie w wyszukiwaniu, kanałach, Historii, Do obejrzenia, Playlistach ani Moich filmach.</string>
   <string name="hide_unwanted_content">Ukryj niechciane treści</string>
   <string name="hide_watched_from_home">Ukryj obejrzane wideo w sekcji Główna</string>
   <string name="remote_control_permission">Zdalne sterowanie w tle wymaga uprawnienia Wyświetlanie nad innymi aplikacjami</string>

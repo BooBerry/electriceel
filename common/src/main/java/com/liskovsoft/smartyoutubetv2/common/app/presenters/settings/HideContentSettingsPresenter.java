@@ -119,8 +119,25 @@ public class HideContentSettingsPresenter extends BasePresenter<Void> {
         showSubmenu(R.string.hide_content_mixes, options);
     }
 
+    /**
+     * With the quick toggle enabled, its button on the main screen turns the other options off and on, as they're set. But for
+     * Notifications: it removes the notification on YouTube once the video is played, which the toggle couldn't bring back.
+     */
     private void showWatchedMenu() {
         List<OptionItem> options = new ArrayList<>();
+
+        OptionItem quickToggle = UiOptionItem.from(getContext().getString(R.string.quick_toggle),
+                option -> {
+                    if (option.isSelected()) {
+                        // Starts on: the options apply as before
+                        mHideContentData.setWatchedQuickToggleHiding(true);
+                    }
+
+                    mHideContentData.setWatchedQuickToggleEnabled(option.isSelected());
+                },
+                mMediaServiceData.isWatchedQuickToggleEnabled());
+        quickToggle.setToggle(true);
+        options.add(quickToggle);
 
         options.add(createContentItem(R.string.hide_watched_from_home, MediaServiceData.CONTENT_WATCHED_HOME));
         options.add(createContentItem(R.string.hide_watched_from_subscriptions, MediaServiceData.CONTENT_WATCHED_SUBSCRIPTIONS));

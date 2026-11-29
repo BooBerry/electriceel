@@ -903,7 +903,7 @@
   <string name="hide_watched_from_notifications">알림에서 시청한 동영상 숨기기</string>
   <string name="hide_watched_from_subscription_groups">구독 그룹에서 시청한 동영상 숨기기</string>
   <string name="hide_opened_videos">연 적이 있는 동영상 숨기기</string>
-  <string name="hide_opened_videos_desc">피드, 검색, 채널 페이지에서 조금이라도 시청 진행률이 있는 모든 동영상. 시청 기록, 나중에 볼 동영상, 재생목록, 내 동영상은 제외됩니다.</string>
+  <string name="hide_opened_videos_desc">피드에서 조금이라도 시청 진행률이 있는 모든 동영상. 검색, 채널, 시청 기록, 나중에 볼 동영상, 재생목록, 내 동영상은 제외됩니다.</string>
   <string name="hide_unwanted_content">원치 않는 콘텐츠 숨기기</string>
   <string name="hide_watched_from_home">홈에서 시청한 동영상 숨기기</string>
   <string name="remote_control_permission">백그라운드 원격 제어에는 오버레이 권한이 필요</string>

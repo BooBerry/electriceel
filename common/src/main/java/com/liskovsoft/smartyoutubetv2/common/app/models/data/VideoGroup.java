@@ -805,13 +805,15 @@ public class VideoGroup {
     }
 
     /**
-     * Watched, in the section of a subscription group or its row of Home, while the watched videos are hidden from the groups.
-     * Watched as YouTube's card has it or as the app played it (see VideoStateService). A live stream is left alone.
+     * Watched, in the section of a subscription group or its row of Home, while the watched videos are hidden from the groups
+     * (and the watched quick toggle isn't off). Watched as YouTube's card has it or as the app played it (see VideoStateService).
+     * A live stream is left alone.
      */
     private boolean isWatchedInChannelGroup(Video video) {
         // No context before the app is initialized (GlobalPreferences)
         if (video.isChapter || video.videoId == null || video.isLive || !isChannelGroup() || GlobalPreferences.context() == null
-                || !ChannelGroupFilterData.instance(GlobalPreferences.context()).isWatchedHidden()) {
+                || !ChannelGroupFilterData.instance(GlobalPreferences.context()).isWatchedHidden()
+                || MediaServiceData.instance().isWatchedQuickToggleShowing()) {
             return false;
         }
 
@@ -833,7 +835,8 @@ public class VideoGroup {
 
     /**
      * Hide watched from Home or Subscriptions is on for the group, as MediaServiceCore applies it (see MediaGroupOptions): by the
-     * group's type, so the Subscriptions row added to Home goes by Subscriptions'
+     * group's type, so the Subscriptions row added to Home goes by Subscriptions'. Not while the watched quick toggle is off
+     * (see MediaServiceData.isContentHidden).
      */
     private boolean isWatchedHidden() {
         switch (getType()) {
@@ -848,12 +851,14 @@ public class VideoGroup {
 
     /**
      * Has progress on it, however little, as YouTube's card has it or as the app played it (see VideoStateService), while the
-     * opened videos are hidden (see OpenedVideosData). Only in the feeds (see isOpenedVideoSection). A live stream is left alone.
+     * opened videos are hidden (see OpenedVideosData) and the watched quick toggle isn't off. Only in the feeds
+     * (see isOpenedVideoSection). A live stream is left alone.
      */
     private boolean isHiddenOpened(Video video) {
         // No context before the app is initialized (GlobalPreferences)
         if (video.isChapter || video.videoId == null || video.isLive || GlobalPreferences.context() == null
-                || !OpenedVideosData.instance(GlobalPreferences.context()).isHidden() || !isOpenedVideoSection()) {
+                || !OpenedVideosData.instance(GlobalPreferences.context()).isHidden() || !isOpenedVideoSection()
+                || MediaServiceData.instance().isWatchedQuickToggleShowing()) {
             return false;
         }
 
@@ -862,21 +867,23 @@ public class VideoGroup {
         return video.percentWatched > 0 || (state != null && state.positionMs > 0);
     }
 
-    /**
-     * The feeds: Home and the sections like it, Subscriptions, Channels, the subscription groups and Notifications, then search
-     * and the channel pages. Not History, Watch later, the playlists, My videos or the player's suggestions.
-     */
     private boolean isOpenedVideoSection() {
-        switch (getAiSListSection()) {
+        return isOpenedVideoSection(getAiSListSection(), getType());
+    }
+
+    /**
+     * The feeds: Home and the sections like it, Subscriptions, the subscription groups and Notifications. Not search, Channels,
+     * the channel pages, History, Watch later, the playlists, My videos or the player's suggestions.
+     * @param aiSListSection the section AiSListManager knows the group by (see getAiSListSection)
+     */
+    public static boolean isOpenedVideoSection(int aiSListSection, int groupType) {
+        switch (aiSListSection) {
             case AiSListFilterData.SECTION_HOME:
-            case AiSListFilterData.SECTION_SEARCH:
             case AiSListFilterData.SECTION_SUBSCRIPTIONS:
-            case AiSListFilterData.SECTION_CHANNELS:
             case AiSListFilterData.SECTION_CHANNEL_GROUPS:
-            case AiSListManager.SECTION_CHANNEL_PAGE:
                 return true;
             default:
-                return getType() == MediaGroup.TYPE_NOTIFICATIONS;
+                return groupType == MediaGroup.TYPE_NOTIFICATIONS;
         }
     }
 

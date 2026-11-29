@@ -942,7 +942,7 @@
     <string name="hide_watched_from_notifications">Sembunyikan video yang ditonton daripada Pemberitahuan</string>
     <string name="hide_watched_from_subscription_groups">Sembunyikan video yang telah ditonton daripada kumpulan langganan</string>
     <string name="hide_opened_videos">Sembunyikan video yang pernah anda buka</string>
-    <string name="hide_opened_videos_desc">Sebarang video yang ada kemajuan, walau sedikit, dalam suapan, carian dan halaman saluran. Bukan dalam Sejarah, Tonton kemudian, Senarai main atau Video saya.</string>
+    <string name="hide_opened_videos_desc">Sebarang video yang ada kemajuan, walau sedikit, dalam suapan. Bukan dalam carian, saluran, Sejarah, Tonton kemudian, Senarai main atau Video saya.</string>
     <string name="hide_unwanted_content">Sembunyikan kandungan</string>
     <string name="hide_watched_from_home">Sembunyikan video yang ditonton daripada Laman Utama</string>
     <string name="remote_control_permission">Kawalan jauh latar belakang memerlukan kebenaran Overlay</string>

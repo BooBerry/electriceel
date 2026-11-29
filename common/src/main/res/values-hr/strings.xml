@@ -993,7 +993,7 @@
     <string name="hide_watched_from_notifications">Sakrij pogledane videe iz Obavijesti</string>
     <string name="hide_watched_from_subscription_groups">Sakrij pogledane videe iz grupa pretplata</string>
     <string name="hide_opened_videos">Sakrij videe koje ste otvorili</string>
-    <string name="hide_opened_videos_desc">Svaki video s napretkom, koliko god malim, u feedovima, pretraživanju i na stranicama kanala. Ne u Povijesti, Pogledaj kasnije, popisima izvođenja ni Mojim videima.</string>
+    <string name="hide_opened_videos_desc">Svaki video s napretkom, koliko god malim, u feedovima. Ne u pretraživanju, kanalima, Povijesti, Pogledaj kasnije, popisima izvođenja ni Mojim videima.</string>
     <string name="hide_unwanted_content">Sakrij sadržaj</string>
     <string name="hide_watched_from_home">Sakrij pogledane videe s početne</string>
     <string name="remote_control_permission">Daljinsko upravljanje u pozadini zahtijeva dopuštenje za prekrivanje</string>

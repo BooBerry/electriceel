@@ -929,7 +929,7 @@
     <string name="hide_watched_from_notifications">Gesehene Videos in Benachrichtigungen ausblenden</string>
     <string name="hide_watched_from_subscription_groups">Angesehene Videos in Abo-Gruppen ausblenden</string>
     <string name="hide_opened_videos">Geöffnete Videos ausblenden</string>
-    <string name="hide_opened_videos_desc">Jedes Video mit Fortschritt, sei er noch so klein, in den Feeds, der Suche und auf Kanalseiten. Nicht in Verlauf, Später ansehen, Wiedergabelisten oder Meine Videos.</string>
+    <string name="hide_opened_videos_desc">Jedes Video mit Fortschritt, sei er noch so klein, in den Feeds. Nicht in Suche, Kanälen, Verlauf, Später ansehen, Wiedergabelisten oder Meine Videos.</string>
     <string name="hide_unwanted_content">Inhalte ausblenden</string>
     <string name="hide_watched_from_home">Gesehene Videos in Start ausblenden</string>
     <string name="remote_control_permission">Hintergrund-Fernsteuerung benötigt Overlay-Berechtigung</string>

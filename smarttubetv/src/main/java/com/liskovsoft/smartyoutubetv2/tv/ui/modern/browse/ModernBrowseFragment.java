@@ -47,10 +47,12 @@ import com.liskovsoft.smartyoutubetv2.common.misc.CrashRestorer;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager.AccountChangeListener;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AiSListFilterData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.ChannelGroupFilterData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.CollaborationsData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.HideContentData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.OldVideosData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.OpenedVideosData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.StreamedData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.WatchLaterData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.common.DataChangeBase.OnDataChange;
@@ -166,6 +168,9 @@ public class ModernBrowseFragment extends Fragment implements BrowseView, Modern
         AiSListFilterData.instance(getContext()).setOnChange(mOnQuickToggleChange);
         StreamedData.instance(getContext()).setOnChange(mOnQuickToggleChange);
         CollaborationsData.instance(getContext()).setOnChange(mOnQuickToggleChange);
+        // The watched quick toggle waits for a watched option, some of them are here
+        ChannelGroupFilterData.instance(getContext()).setOnChange(mOnQuickToggleChange);
+        OpenedVideosData.instance(getContext()).setOnChange(mOnQuickToggleChange);
         TextView backgroundVideo = mTopBar.findViewById(R.id.modern_top_bar_background_video);
         TextViewCompat.setCompoundDrawableTintList(backgroundVideo, ContextCompat.getColorStateList(requireContext(), R.color.modern_search_text));
         backgroundVideo.setOnClickListener(v -> ViewManager.instance(getContext()).startView(PlaybackView.class));

@@ -937,7 +937,7 @@
   <string name="hide_watched_from_notifications">Скриване на гледаните видеа от Известия</string>
   <string name="hide_watched_from_subscription_groups">Скриване на гледаните видеоклипове от групите абонаменти</string>
   <string name="hide_opened_videos">Скриване на отваряни видеоклипове</string>
-  <string name="hide_opened_videos_desc">Всеки видеоклип с напредък, колкото и малък, в емисиите, търсенето и страниците на канали. Не в История, Гледай по-късно, Плейлисти или Моите видеа.</string>
+  <string name="hide_opened_videos_desc">Всеки видеоклип с напредък, колкото и малък, в емисиите. Не в търсенето, каналите, История, Гледай по-късно, Плейлисти или Моите видеа.</string>
   <string name="hide_unwanted_content">Скриване на съдържание</string>
   <string name="hide_watched_from_home">Скриване на гледаните видеа от Начало</string>
   <string name="remote_control_permission">Дистанционното управление във фонов режим изисква разрешение за показване върху други приложения</string>

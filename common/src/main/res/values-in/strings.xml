@@ -902,7 +902,7 @@
   <string name="hide_watched_from_notifications">Sembunyikan video yang ditonton dari Notifikasi</string>
   <string name="hide_watched_from_subscription_groups">Sembunyikan video yang sudah ditonton dari grup subscription</string>
   <string name="hide_opened_videos">Sembunyikan video yang pernah Anda buka</string>
-  <string name="hide_opened_videos_desc">Setiap video yang ada progresnya, sekecil apa pun, di feed, pencarian, dan halaman channel. Tidak di Histori, Tonton nanti, Playlist, atau Video saya.</string>
+  <string name="hide_opened_videos_desc">Setiap video yang ada progresnya, sekecil apa pun, di feed. Tidak di pencarian, channel, Histori, Tonton nanti, Playlist, atau Video saya.</string>
   <string name="hide_unwanted_content">Sembunyikan konten yang tidak diinginkan</string>
   <string name="hide_watched_from_home">Sembunyikan video yang ditonton dari Beranda</string>
   <string name="remote_control_permission">Remot kontrol latar belakang memerlukan izin muncul di atas aplikasi</string>
