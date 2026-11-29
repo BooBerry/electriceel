@@ -514,6 +514,9 @@
     <string name="quick_toggle_collaborations">Hide collaborations</string>
     <string name="quick_toggle_collaborations_on">Hiding collaborations</string>
     <string name="quick_toggle_collaborations_off">Marking collaborations</string>
+    <string name="quick_toggle_watched">Hide watched videos</string>
+    <string name="quick_toggle_watched_on">Hiding watched videos</string>
+    <string name="quick_toggle_watched_off">Showing watched videos</string>
     <string name="keyword_filtering">Keyword filtering</string>
     <string name="collaborations">Collaborations</string>
     <string name="collaborations_show">Show</string>

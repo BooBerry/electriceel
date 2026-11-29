@@ -14,9 +14,11 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.base.BasePresenter;
 import com.liskovsoft.smartyoutubetv2.common.misc.AiSListManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.OldVideoFilter;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AiSListFilterData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.ChannelGroupFilterData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.CollaborationsData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.HideContentData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.OldVideosData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.OpenedVideosData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.SectionFilterData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.StreamedData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.WatchLaterData;
@@ -27,8 +29,9 @@ import java.util.List;
 
 /**
  * The quick toggle button on the main screen, next to the account button. It toggles the filters that have their quick toggle enabled:
- * Hide videos older than (Content Filtering | Hide content), the Shorts options (Content Filtering | Hide content | Shorts),
- * and the hiding of Watch later, AiSList, Streamed or Live and Collaborations (Content Filtering | Hide or mark content, AiSList).
+ * Hide videos older than (Content Filtering | Hide content), the Shorts and the watched options (Content Filtering | Hide content |
+ * Shorts, Watched), and the hiding of Watch later, AiSList, Streamed or Live and Collaborations (Content Filtering | Hide or mark
+ * content, AiSList).
  * With one enabled, the button toggles it. With more, it opens a panel with a switch for each.
  */
 public class QuickTogglePresenter extends BasePresenter<Void> {
@@ -38,8 +41,10 @@ public class QuickTogglePresenter extends BasePresenter<Void> {
     public static final int TOGGLE_AI = 3;
     public static final int TOGGLE_STREAMED = 4;
     public static final int TOGGLE_COLLABORATIONS = 5;
+    public static final int TOGGLE_WATCHED = 6;
     // In the order of the panel
-    private static final int[] TOGGLES = {TOGGLE_OLD_VIDEOS, TOGGLE_SHORTS, TOGGLE_WATCH_LATER, TOGGLE_AI, TOGGLE_STREAMED, TOGGLE_COLLABORATIONS};
+    private static final int[] TOGGLES = {TOGGLE_OLD_VIDEOS, TOGGLE_SHORTS, TOGGLE_WATCHED, TOGGLE_WATCH_LATER, TOGGLE_AI, TOGGLE_STREAMED,
+            TOGGLE_COLLABORATIONS};
 
     private QuickTogglePresenter(Context context) {
         super(context);
@@ -50,8 +55,8 @@ public class QuickTogglePresenter extends BasePresenter<Void> {
     }
 
     /**
-     * The quick toggle of the filter is enabled. The hiding of Hide or mark content and AiSList also has to be set to hide:
-     * the toggle would change nothing otherwise.
+     * The quick toggle of the filter is enabled. The hiding of Hide or mark content and AiSList also has to be set to hide, and
+     * a watched option has to be on: the toggle would change nothing otherwise.
      */
     public boolean isToggleEnabled(int toggle) {
         switch (toggle) {
@@ -59,6 +64,8 @@ public class QuickTogglePresenter extends BasePresenter<Void> {
                 return OldVideosData.instance(getContext()).isQuickToggleEnabled();
             case TOGGLE_SHORTS:
                 return MediaServiceData.instance().isShortsQuickToggleEnabled();
+            case TOGGLE_WATCHED:
+                return MediaServiceData.instance().isWatchedQuickToggleEnabled() && isWatchedHidden();
             case TOGGLE_AI:
                 AiSListFilterData aiData = AiSListFilterData.instance(getContext());
                 return aiData.isQuickToggleEnabled() && aiData.isSetToHide();
@@ -93,6 +100,8 @@ public class QuickTogglePresenter extends BasePresenter<Void> {
                 return OldVideosData.instance(getContext()).isEnabled();
             case TOGGLE_SHORTS:
                 return MediaServiceData.instance().isShortsQuickToggleHiding();
+            case TOGGLE_WATCHED:
+                return MediaServiceData.instance().isWatchedQuickToggleHiding();
             case TOGGLE_AI:
                 return AiSListFilterData.instance(getContext()).isQuickToggleHiding();
             default:
@@ -107,6 +116,9 @@ public class QuickTogglePresenter extends BasePresenter<Void> {
                 break;
             case TOGGLE_SHORTS:
                 HideContentData.instance(getContext()).setShortsQuickToggleHiding(hide);
+                break;
+            case TOGGLE_WATCHED:
+                HideContentData.instance(getContext()).setWatchedQuickToggleHiding(hide);
                 break;
             case TOGGLE_AI:
                 AiSListFilterData.instance(getContext()).setQuickToggleHiding(hide);
@@ -148,6 +160,8 @@ public class QuickTogglePresenter extends BasePresenter<Void> {
                         getContext().getString(R.string.hide_old_videos_off);
             case TOGGLE_SHORTS:
                 return getContext().getString(isHiding ? R.string.hide_shorts_on : R.string.hide_shorts_off);
+            case TOGGLE_WATCHED:
+                return getContext().getString(isHiding ? R.string.quick_toggle_watched_on : R.string.quick_toggle_watched_off);
             case TOGGLE_WATCH_LATER:
                 return getContext().getString(isHiding ? R.string.quick_toggle_watch_later_on : R.string.quick_toggle_watch_later_off);
             case TOGGLE_AI:
@@ -166,6 +180,8 @@ public class QuickTogglePresenter extends BasePresenter<Void> {
                         OldVideoFilter.getPeriodTitle(getContext(), OldVideosData.instance(getContext()).getPeriodMonths()));
             case TOGGLE_SHORTS:
                 return getContext().getString(R.string.enable_hide_shorts_options);
+            case TOGGLE_WATCHED:
+                return getContext().getString(R.string.quick_toggle_watched);
             case TOGGLE_WATCH_LATER:
                 return getContext().getString(R.string.quick_toggle_watch_later);
             case TOGGLE_AI:
@@ -248,12 +264,27 @@ public class QuickTogglePresenter extends BasePresenter<Void> {
                 return OldVideosData.instance(getContext()).isSectionEnabled(sectionId);
             case TOGGLE_SHORTS:
                 return isShortsSection(sectionId);
+            case TOGGLE_WATCHED:
+                return VideoGroup.isOpenedVideoSection(VideoGroup.getAiSListSection(sectionId, section, null), sectionId);
             case TOGGLE_AI:
                 return AiSListManager.instance(getContext()).isSetToHide(AiSListManager.getSection(sectionId, true));
             default:
                 // The sections of the subscription groups are one (see SectionFilterData.SECTION_CHANNEL_GROUPS)
                 return getFilterData(toggle).isSetToHide(VideoGroup.getFilterSectionId(section, -1));
         }
+    }
+
+    /**
+     * A watched option the quick toggle turns off and on is on: Home, Subscriptions, the subscription groups or the opened videos.
+     * Not Notifications: the notifications it removes on YouTube can't be brought back.
+     */
+    private boolean isWatchedHidden() {
+        MediaServiceData data = MediaServiceData.instance();
+
+        return data.isContentHiddenInSettings(MediaServiceData.CONTENT_WATCHED_HOME)
+                || data.isContentHiddenInSettings(MediaServiceData.CONTENT_WATCHED_SUBSCRIPTIONS)
+                || ChannelGroupFilterData.instance(getContext()).isWatchedHidden()
+                || OpenedVideosData.instance(getContext()).isHidden();
     }
 
     /**
