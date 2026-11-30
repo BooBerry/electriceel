@@ -1101,7 +1101,12 @@ public class DefaultSabrChunkSource implements SabrChunkSource {
         // not the media's 0, which is far before the timeline's start (a negative buffered duration)
         if (presentationTimeOffsetUs != 0 && !sabrStream.hasSegmentStartTime(iTag)) {
             long requestedTimeUs = seekTimeUs != C.TIME_UNSET ? seekTimeUs : pendingSeekTimeUs;
-            startTimeUs = requestedTimeUs != C.TIME_UNSET ? requestedTimeUs : 0;
+            // FIX: just before it, not at it. A seek's first chunk that starts at the reset position is taken by ChunkSampleStream for a
+            // reset to a chunk boundary, and the samples before the position aren't marked decode-only (see
+            // ChunkSampleStream#continueLoading). The segment that comes holds the position, it starts before it: its video from the
+            // keyframe was rendered late and dropped, the picture behind the audio till it caught up (SGR8A33E #4: a 4K60 live start's
+            // first 10.5 s showed 481 frames and dropped 275, 2 s more video than it played).
+            startTimeUs = requestedTimeUs != C.TIME_UNSET && requestedTimeUs > 0 ? requestedTimeUs - 1 : 0;
         }
 
         long endTimeUs = isSabrTimeSet ? startTimeUs + (durationMs * 1_000L) : C.TIME_UNSET;

@@ -311,7 +311,8 @@ public class PlaybackHealthTest {
     }
 
     /**
-     * The renderer dropping on and on past what it's late for is frame drops too
+     * The renderer dropping on and on past what it's late for is frame drops too, once the catch-up has had its most (see
+     * PlaybackHealth#CATCH_UP_MAX_MS: still dropping, it goes on past CATCH_UP_MS)
      */
     @Test
     public void dropsThatGoOnPastTheCatchUpAreReported() {
@@ -326,14 +327,17 @@ public class PlaybackHealthTest {
         mFound.clear();
 
         // The catch up, all of it dropping
-        for (long playedMs = 500; playedMs <= PlaybackHealth.CATCH_UP_MS; playedMs += 500) {
+        long playedMs = 500;
+
+        for (; playedMs <= PlaybackHealth.CATCH_UP_MAX_MS; playedMs += 500) {
             tick(500, 500, 2 + playedMs / 500, 20 + playedMs / 500 * 20);
         }
 
         assertTrue(mFound.isEmpty());
 
-        tick(500, 500, 7, 120);
-        tick(500, 500, 8, 140);
+        tick(500, 500, 2 + playedMs / 500, 20 + playedMs / 500 * 20);
+        playedMs += 500;
+        tick(500, 500, 2 + playedMs / 500, 20 + playedMs / 500 * 20);
         assertEquals(Collections.singletonList(PlaybackHealth.KIND_FRAME_DROPS), mFound);
     }
 
@@ -353,6 +357,85 @@ public class PlaybackHealthTest {
         }
 
         assertEquals(Collections.singletonList(PlaybackHealth.KIND_FRAME_DROPS), mFound);
+    }
+
+    /**
+     * JN3YTH6J #1: a live seek's catch-up still dropped 40-50 frames a sample at 2.3 s, the timer ended it, and its next jump to a
+     * keyframe was reported as frame drops. Still dropping, it goes on till a sample drops none.
+     */
+    @Test
+    public void aCatchUpStillDroppingGoesOnPastItsTime() {
+        seekAndResume();
+        long rendered = 480;
+        long dropped = 12;
+
+        for (int i = 0; i < 6; i++) {
+            rendered += 5;
+            dropped += 45;
+            tick(500, 500, rendered, dropped);
+        }
+
+        // One skip to a keyframe, then none dropped
+        tick(500, 500, rendered + 5, dropped + 109);
+        tick(500, 500, rendered + 35, dropped + 109);
+
+        for (int i = 1; i <= 10; i++) {
+            tick(500, 500, rendered + 35 + i * 30, dropped + 109);
+        }
+
+        assertTrue(mFound.toString(), mFound.isEmpty());
+    }
+
+    /**
+     * Dropping on and on: past CATCH_UP_MAX_MS they're counted, the decoder isn't catching up
+     */
+    @Test
+    public void aCatchUpThatNeverEndsIsFrameDropsPastItsMost() {
+        seekAndResume();
+        long rendered = 480;
+        long dropped = 12;
+
+        for (int i = 0; i < 30; i++) {
+            rendered += 5;
+            dropped += 25;
+            tick(500, 500, rendered, dropped);
+        }
+
+        assertEquals(Collections.singletonList(PlaybackHealth.KIND_FRAME_DROPS), mFound);
+    }
+
+    /**
+     * 671PQG5E #2: the decoder's counters started over mid-play (a new decoder), and it dropped 125 of 154 frames in the 2 s after,
+     * reported as frame drops. Its catch-up, as a seek's.
+     */
+    @Test
+    public void aDecoderResetMidPlayIsCaughtUp() {
+        mSample.isVideoRendered = true;
+        playPastTheStart();
+        tick(2_000, 2_000, 0, 0);
+        tick(2_011, 2_000, 29, 125);
+
+        for (int i = 1; i <= 6; i++) {
+            tick(2_000, 2_000, 29 + i * 50, 125);
+        }
+
+        assertTrue(mFound.toString(), mFound.isEmpty());
+    }
+
+    /**
+     * Played past the start, paused, sent elsewhere, played again: its resume's catch-up begins
+     */
+    private void seekAndResume() {
+        mSample.isVideoRendered = true;
+        playPastTheStart();
+        tick(2_000, 2_000, 480, 12);
+        mHealth.onInterrupted(PlaybackHealth.RESUMED_BY_PAUSE);
+        mSample.isPlaying = false;
+        tick(1_000, 0, 480, 12);
+        mHealth.onSeek(mSample.nowMs, mSample.positionMs, mSample.positionMs + 60_000);
+        tick(500, 0, 480, 12);
+        mSample.isPlaying = true;
+        mHealth.onResumed(mSample.nowMs);
     }
 
     /**
@@ -1035,6 +1118,46 @@ public class PlaybackHealthTest {
         for (int i = 1; i <= 6; i++) {
             tick(2_000, 2_000, i * 60, 0);
         }
+    }
+
+    /**
+     * KR3PR5X5 #2: sent to 23:56.5, it played from there, then the position was 23:50.4 half a second later with no seek, and the
+     * picture stood still till the clock got back. Told as the farthest it went back.
+     */
+    @Test
+    public void aPositionThatGoesBackWithNoSeekIsTold() {
+        mSample.positionMs = 1_436_520;
+        tick(500, 0, 1, 0);
+        tick(500, -6_114, 1, 0);
+        tick(500, 500, 1, 0);
+
+        assertEquals(6_114, mHealth.getClockBackMs());
+    }
+
+    /**
+     * A seek between the samples sent it back: not the clock's
+     */
+    @Test
+    public void aPositionSentBackByASeekIsntTold() {
+        mSample.positionMs = 1_436_520;
+        tick(500, 0, 1, 0);
+        mHealth.onSeek(mSample.nowMs + 100, 1_436_520, 1_430_406);
+        tick(500, -6_114, 1, 0);
+
+        assertEquals(0, mHealth.getClockBackMs());
+    }
+
+    /**
+     * A live stream's window moves on, and the position in it goes back with it
+     */
+    @Test
+    public void aLivePositionThatGoesBackIsntTold() {
+        mSample.isLive = true;
+        mSample.positionMs = 86_400_000;
+        tick(500, 0, 1, 0);
+        tick(500, -5_000, 1, 0);
+
+        assertEquals(0, mHealth.getClockBackMs());
     }
 
     private void tick(long elapsedMs, long movedMs, long rendered, long dropped) {

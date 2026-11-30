@@ -91,6 +91,31 @@ public class FormatAttemptsTest {
     }
 
     /**
+     * The attempt switched from, as the user left it: its drops and time played, and why the next began (see
+     * ErrorFixerController#recordLeftCodecDrops)
+     */
+    @Test
+    public void theAttemptLeftTellsItsDropsAndWhyItWasLeft() throws Exception {
+        long[] now = {1_000_000};
+        FormatAttempts.sClock = () -> now[0];
+        FormatAttempts.onNewVideo(getContext(), "yVs-o0sfXp4");
+        FormatAttempts.onTracks(VP9_4K, FormatItem.AUDIO_HQ_MP4A);
+        FormatAttempts.onPlaying(true);
+        now[0] += 13_000;
+        FormatAttempts.onDroppedFrames(168);
+
+        assertEquals(null, FormatAttempts.getLeft());
+
+        FormatAttempts.onSelected(FormatAttempts.REASON_USER_SELECTED);
+        FormatAttempts.onTracks(AVC_FHD, FormatItem.AUDIO_HQ_MP4A);
+
+        FormatAttempts.Left left = FormatAttempts.getLeft();
+        assertEquals(168, left.droppedFrames);
+        assertEquals(13_000, left.playedMs);
+        assertEquals(FormatAttempts.REASON_USER_SELECTED, left.nextReason);
+    }
+
+    /**
      * The tracks didn't tell the video (C4JB8CZX: a VISIONOS DASH play recorded "video -" next to its VP9 decoder): the decoder's input
      * format is the one reported, and a track change that still tells none isn't another attempt
      */

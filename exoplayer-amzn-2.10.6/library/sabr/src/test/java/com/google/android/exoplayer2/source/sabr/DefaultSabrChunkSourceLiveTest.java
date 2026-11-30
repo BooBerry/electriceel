@@ -66,8 +66,10 @@ public class DefaultSabrChunkSourceLiveTest {
         assertTrue(out.chunk instanceof ContainerMediaChunk);
         VideoPlaybackAbrRequest request = VideoPlaybackAbrRequest.parseFrom(out.chunk.dataSpec.httpBody);
         assertEquals((LIVE_POSITION_US + START_SEGMENT_TIME_US) / 1_000, request.getClientAbrState().getPlayerTimeMs());
-        // On the timeline, not the media's: the player's buffered duration is computed from it
-        assertEquals(LIVE_POSITION_US, ((MediaChunk) out.chunk).startTimeUs);
+        // On the timeline, not the media's: the player's buffered duration is computed from it. Just before the position: one at it is
+        // taken by ChunkSampleStream for a reset to a chunk boundary, and the samples before the position aren't decode-only
+        // (SGR8A33E #4: a live start's video from its keyframe rendered late, 275 frames dropped)
+        assertEquals(LIVE_POSITION_US - 1, ((MediaChunk) out.chunk).startTimeUs);
     }
 
     @Test

@@ -608,6 +608,7 @@ public final class VideoStart {
             case VideoStarts.STAGE_FIRST_FRAME:
             case VideoStarts.STAGE_PROTECTION:
             case VideoStarts.STAGE_SEEK:
+            case VideoStarts.STAGE_POSITION_MOVED:
             case VideoStarts.STAGE_REUSED:
             case VideoStarts.STAGE_RECOVERY:
             case "cached":
