@@ -34,20 +34,22 @@ public class TypingCorrectionTest {
     }
 
     /**
-     * What the keyboard is told when it opens: a password shown as typed, which no keyboard corrects
+     * What the keyboard is told when it opens, on every device: text that filters a list, without suggestions. Not a
+     * password, so the keyboard keeps its mic.
      */
     @Test
-    public void theKeyboardIsToldAVisiblePassword() {
+    public void theKeyboardIsToldAFilterWithoutSuggestions() {
         TypingCorrection.turnOff(mField);
 
         EditorInfo editorInfo = new EditorInfo();
         mField.onCreateInputConnection(editorInfo);
 
-        assertEquals(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD, editorInfo.inputType);
+        assertEquals(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_FILTER | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS,
+                editorInfo.inputType);
     }
 
     /**
-     * setInputType would switch a visible password's field to a plain monospace
+     * Only what the keyboard is told changes, not the field's font
      */
     @Test
     public void theFieldKeepsItsFont() {

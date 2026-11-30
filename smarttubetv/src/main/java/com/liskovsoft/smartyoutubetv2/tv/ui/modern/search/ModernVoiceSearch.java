@@ -12,6 +12,7 @@ import androidx.annotation.Nullable;
 import com.liskovsoft.sharedutils.helpers.PermissionHelpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.smartyoutubetv2.common.prefs.SearchData;
+import com.liskovsoft.smartyoutubetv2.common.utils.MicPermission;
 
 import net.gotev.speech.GoogleVoiceTypingDisabledException;
 import net.gotev.speech.Speech;
@@ -21,8 +22,11 @@ import net.gotev.speech.SpeechRecognitionNotAvailable;
 import java.util.List;
 
 /**
- * Voice search with the recognizer chosen in the search settings, like the classic search:<br/>
- * system (in-app, no extra screen), intent (the system voice screen) or Gotev library.
+ * Voice search with the recognizer chosen in the search settings, like the classic search: system (in-app, no extra screen) or
+ * Gotev library.<br/>
+ * Never the system voice screen (the "External 1" engine): the search is a single instance activity, so Android cancels the
+ * result of an activity it starts for one at once, and Google's screen on Android TV refuses the mic of an app behind it. Where
+ * neither can listen, the keyboard takes over, with its own voice input where it has one (Gboard's mic, a Fire TV's dictation).
  */
 final class ModernVoiceSearch {
     private static final String TAG = ModernVoiceSearch.class.getSimpleName();
@@ -36,9 +40,9 @@ final class ModernVoiceSearch {
         void onPartialResult(String text);
         void onResult(String text);
         /**
-         * The chosen recognizer isn't available: use the system voice screen.
+         * Nothing can listen in the app: the keyboard takes over.
          */
-        void onStartIntent(Intent intent);
+        void onUnavailable();
     }
 
     ModernVoiceSearch(Context context, Callback callback) {
@@ -46,7 +50,7 @@ final class ModernVoiceSearch {
         mCallback = callback;
     }
 
-    static Intent createIntent() {
+    private static Intent createIntent() {
         Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
         intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
         return intent;
@@ -63,7 +67,8 @@ final class ModernVoiceSearch {
                 startGotev();
                 break;
             default:
-                mCallback.onStartIntent(createIntent());
+                // The system voice screen can't hand a result back here (see the class)
+                mCallback.onUnavailable();
         }
     }
 
@@ -88,14 +93,13 @@ final class ModernVoiceSearch {
     private void startSystem() {
         // Same requirement as the classic search bar
         if (!SpeechRecognizer.isRecognitionAvailable(mContext)) {
-            mCallback.onStartIntent(createIntent());
+            mCallback.onUnavailable();
             return;
         }
 
         if (!PermissionHelpers.hasMicPermissions(mContext)) {
-            // Asks for the permission, the screen is used meanwhile
-            PermissionHelpers.verifyMicPermissions(mContext);
-            mCallback.onStartIntent(createIntent());
+            // Asked each time it's missing ("Ask every time" gives it for one visit), listening once it's given
+            MicPermission.run(mContext, this::startSystem);
             return;
         }
 
@@ -128,7 +132,7 @@ final class ModernVoiceSearch {
                 stop();
 
                 if (error == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS) {
-                    mCallback.onStartIntent(createIntent());
+                    mCallback.onUnavailable();
                 }
             }
 
@@ -163,9 +167,13 @@ final class ModernVoiceSearch {
 
     @SuppressWarnings("deprecation")
     private void startGotev() {
+        if (!PermissionHelpers.hasMicPermissions(mContext)) {
+            MicPermission.run(mContext, this::startGotev);
+            return;
+        }
+
         try {
             Speech.init(mContext);
-            PermissionHelpers.verifyMicPermissions(mContext);
             mIsGotevActive = true;
             Speech.getInstance().startListening(new SpeechDelegate() {
                 @Override
@@ -196,7 +204,7 @@ final class ModernVoiceSearch {
         } catch (SpeechRecognitionNotAvailable | GoogleVoiceTypingDisabledException | IllegalArgumentException e) {
             Log.e(TAG, "Gotev recognizer not available: %s", e.getMessage());
             mIsGotevActive = false;
-            mCallback.onStartIntent(createIntent());
+            mCallback.onUnavailable();
         }
     }
 

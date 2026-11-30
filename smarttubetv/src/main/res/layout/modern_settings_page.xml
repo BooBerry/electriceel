@@ -17,7 +17,7 @@
         android:layout_width="@dimen/modern_settings_list_width"
         android:layout_height="match_parent"
         android:layout_marginStart="@dimen/modern_settings_title_x"
-        android:layout_marginTop="@dimen/modern_settings_list_top"
+        android:layout_marginTop="@dimen/modern_settings_list_top_under_search"
         android:fadingEdgeLength="@dimen/modern_settings_row_height"
         android:requiresFadingEdge="vertical"
         android:scrollbars="none">
@@ -34,7 +34,7 @@
         android:layout_width="@dimen/modern_rail_divider"
         android:layout_height="match_parent"
         android:layout_marginStart="@dimen/modern_settings_divider_x"
-        android:layout_marginTop="@dimen/modern_settings_list_top"
+        android:layout_marginTop="@dimen/modern_settings_list_top_under_search"
         android:background="@color/modern_white_10" />
 
     <LinearLayout
@@ -86,4 +86,13 @@
             android:textColor="@color/modern_text_secondary"
             android:textSize="@dimen/modern_dialog_page_preview_summary_size" />
     </LinearLayout>
+
+    <!-- The search bar of the settings screens, under the title, where its text starts (see SettingsSearchBar): the list and
+         the divider start under it (modern_settings_list_top_under_search). Last, the settings found drawn over the list and the
+         preview. -->
+    <include
+        layout="@layout/settings_search_bar"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|start" />
 </merge>

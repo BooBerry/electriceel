@@ -153,9 +153,10 @@ public class ModernBrowseFragment extends Fragment implements BrowseView, Modern
         mRail.setListener(this);
         root.addView(mRail);
 
-        View.OnClickListener search = v -> SearchPresenter.instance(getContext()).startSearch(null);
-        mTopBar.findViewById(R.id.modern_top_bar_mic).setOnClickListener(search);
-        mTopBar.findViewById(R.id.modern_top_bar_search).setOnClickListener(search);
+        // The mic searches by voice, as the remote's voice button does. A device without speech recognition opens the search with
+        // the keyboard instead (see ModernSearchFragment), e.g. a Fire TV, whose keyboard takes the remote's mic.
+        mTopBar.findViewById(R.id.modern_top_bar_mic).setOnClickListener(v -> SearchPresenter.instance(getContext()).startVoice());
+        mTopBar.findViewById(R.id.modern_top_bar_search).setOnClickListener(v -> SearchPresenter.instance(getContext()).startSearch(null));
         mTopBar.findViewById(R.id.modern_top_bar_language).setOnClickListener(v -> LanguageSettingsPresenter.instance(getContext()).show());
         mTopBar.findViewById(R.id.modern_top_bar_quick_toggle).setOnClickListener(v -> {
             QuickTogglePresenter.instance(getContext()).onClick();

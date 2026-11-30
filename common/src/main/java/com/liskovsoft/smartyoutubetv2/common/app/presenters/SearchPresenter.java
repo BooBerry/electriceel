@@ -25,6 +25,7 @@ import com.liskovsoft.smartyoutubetv2.common.misc.HiddenVideoResolver;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AccountsData;
 import com.liskovsoft.smartyoutubetv2.common.utils.AppDialogUtil;
+import com.liskovsoft.smartyoutubetv2.common.utils.SimpleEditDialog;
 import io.reactivex.disposables.Disposable;
 
 import java.util.ArrayList;
@@ -134,10 +135,28 @@ public class SearchPresenter extends BasePresenter<SearchView> implements VideoG
 
         AppDialogPresenter settingsPresenter = AppDialogPresenter.instance(getContext());
 
+        appendEditSearchTagButton(settingsPresenter, item);
         appendRemoveSearchTagButton(settingsPresenter, item);
         appendClearSearchHistoryButton(settingsPresenter);
 
         settingsPresenter.showDialog(getContext().getString(R.string.settings_search));
+    }
+
+    /**
+     * The entry stays as it is: the edited text is searched as a tap on an entry searches, so it's added to the history as a new
+     * search
+     */
+    private void appendEditSearchTagButton(AppDialogPresenter settingsPresenter, Tag item) {
+        settingsPresenter.appendSingleButton(UiOptionItem.from(getContext().getString(R.string.edit_search), option -> {
+            settingsPresenter.closeDialog();
+            SimpleEditDialog.showSearch(getContext(), getContext().getString(R.string.edit_search), item.tag, searchText -> {
+                if (getView() != null) {
+                    getView().startSearch(searchText);
+                }
+
+                return true;
+            });
+        }));
     }
 
     private void appendRemoveSearchTagButton(AppDialogPresenter settingsPresenter, Tag item) {

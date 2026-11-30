@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The search bar of the settings screens (see SettingsSearchBar), the settings found under it as it's typed in. Under the
+     title, where its text starts (see SettingsSearchBar.alignWithTitle), on the classic cards (settings_cards) and the modern
+     settings page. The button of the search history at the end of the field: the field and the list keep their width. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/settings_search"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:visibility="gone">
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <EditText
+            android:id="@+id/settings_search_field"
+            android:layout_width="@dimen/settings_search_width"
+            android:layout_height="wrap_content"
+            android:autofillHints=""
+            android:background="@drawable/settings_search_field"
+            android:drawableStart="@drawable/settings_search_icon"
+            android:drawablePadding="10dp"
+            android:hint="@string/find_setting"
+            android:imeOptions="actionSearch|flagNoExtractUi"
+            android:inputType="text"
+            android:maxLines="1"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:paddingTop="5dp"
+            android:paddingBottom="5dp"
+            android:textColor="@color/white"
+            android:textColorHint="@color/white_50"
+            android:textCursorDrawable="@null"
+            android:textSize="16sp" />
+
+        <!-- As high as the field (the row's height), round on its background -->
+        <ImageView
+            android:id="@+id/settings_search_history_button"
+            android:layout_width="@dimen/settings_search_history_button_size"
+            android:layout_height="match_parent"
+            android:layout_marginStart="@dimen/settings_search_history_button_gap"
+            android:background="@drawable/settings_search_field"
+            android:contentDescription="@string/settings_search_history"
+            android:focusable="true"
+            android:padding="5dp"
+            android:src="@drawable/settings_search_history_icon" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/settings_search_empty"
+        android:layout_width="@dimen/settings_search_width"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:background="@drawable/settings_search_results"
+        android:paddingStart="18dp"
+        android:paddingEnd="18dp"
+        android:paddingTop="14dp"
+        android:paddingBottom="14dp"
+        android:textColor="@color/white_50"
+        android:textSize="17sp"
+        android:visibility="gone" />
+
+    <ListView
+        android:id="@+id/settings_search_results"
+        android:layout_width="@dimen/settings_search_width"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:background="@drawable/settings_search_results"
+        android:divider="@null"
+        android:listSelector="@drawable/settings_search_row_focused"
+        android:drawSelectorOnTop="false"
+        android:padding="6dp"
+        android:visibility="gone" />
+</LinearLayout>

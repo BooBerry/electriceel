@@ -145,6 +145,14 @@
     <dimen name="keyword_words_padding_vertical">27dp</dimen>
     <dimen name="keyword_words_section_spacing">16dp</dimen>
     <dimen name="keyword_words_title_text_size">28sp</dimen>
+    <!-- The search bar of the settings screens, and the list of the settings it finds: the same in both skins, the gap under
+         the title's text, where the text starts. Its field is 32dp high (see modern_settings_list_top_under_search). -->
+    <dimen name="settings_search_width">404dp</dimen>
+    <dimen name="settings_search_title_gap">12dp</dimen>
+    <!-- The button of the settings search history, at the end of the field: as high as the field (32dp), round -->
+    <dimen name="settings_search_history_button_size">32dp</dimen>
+    <dimen name="settings_search_history_button_gap">8dp</dimen>
+    <dimen name="settings_search_results_height">330dp</dimen>
     <dimen name="keyword_words_description_text_size">16sp</dimen>
     <dimen name="keyword_letter_tab_width">56dp</dimen>
     <dimen name="keyword_letter_tab_height">48dp</dimen>

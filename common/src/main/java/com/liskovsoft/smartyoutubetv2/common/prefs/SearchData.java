@@ -188,6 +188,11 @@ public class SearchData implements ProfileChangeListener {
         mIsTempBackgroundModeEnabled = Helpers.parseBoolean(split, 4, false);
         //mIsAltSpeechRecognizerEnabled
         mSpeechRecognizerType = Helpers.parseInt(split, 6, SPEECH_RECOGNIZER_SYSTEM);
+        // None of the engines (e.g. kept by another version): the default one, which the settings then show as chosen.
+        // Otherwise no engine is chosen there and the search falls back to the keyboard.
+        if (mSpeechRecognizerType < SPEECH_RECOGNIZER_SYSTEM || mSpeechRecognizerType > SPEECH_RECOGNIZER_GOTEV) {
+            mSpeechRecognizerType = SPEECH_RECOGNIZER_SYSTEM;
+        }
         mIsTrendingSearchesEnabled = Helpers.parseBoolean(split, 7, true);
         mIsSearchHistoryDisabled = Helpers.parseBoolean(split, 8, false);
         mIsPopularSearchesDisabled = Helpers.parseBoolean(split, 9, false);

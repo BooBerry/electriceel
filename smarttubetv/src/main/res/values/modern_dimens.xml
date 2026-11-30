@@ -96,6 +96,9 @@
     <dimen name="modern_settings_title_size">24sp</dimen>
     <dimen name="modern_settings_title_top">33dp</dimen>
     <dimen name="modern_settings_list_top">96dp</dimen>
+    <!-- The settings page's list under the search bar under its title: modern_settings_list_top, plus the gap above the bar
+         (settings_search_title_gap, 12dp) and its field (32dp) -->
+    <dimen name="modern_settings_list_top_under_search">140dp</dimen>
     <dimen name="modern_settings_list_width">210dp</dimen>
     <dimen name="modern_settings_row_height">40.5dp</dimen>
     <dimen name="modern_settings_row_gap">-1.5dp</dimen>

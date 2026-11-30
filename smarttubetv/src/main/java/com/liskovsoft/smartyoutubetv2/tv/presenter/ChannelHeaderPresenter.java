@@ -29,6 +29,7 @@ import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.sharedutils.helpers.PermissionHelpers;
 import com.liskovsoft.smartyoutubetv2.common.misc.MotherActivity;
 import com.liskovsoft.smartyoutubetv2.common.prefs.SearchData;
+import com.liskovsoft.smartyoutubetv2.common.utils.MicPermission;
 import com.liskovsoft.smartyoutubetv2.common.utils.TypingCorrection;
 import com.liskovsoft.smartyoutubetv2.tv.BuildConfig;
 import com.liskovsoft.smartyoutubetv2.tv.R;
@@ -110,7 +111,8 @@ public class ChannelHeaderPresenter extends RowPresenter {
         searchBar.setOnFocusChangeListener((v, focused) -> {
             Log.d(TAG, "search bar focused");
         });
-        searchBar.setPermissionListener(() -> PermissionHelpers.verifyMicPermissions(context));
+        // Asked each time it's missing ("Ask every time" gives it for one visit), listening once it's given
+        searchBar.setPermissionListener(() -> MicPermission.run(context, searchBar::startRecognition));
         searchTextEditor.setSelectAllOnFocus(true); // Select all on focus (easy clear previous search)
         searchTextEditor.setOnFocusChangeListener((v, focused) -> {
             Log.d(TAG, "on search field focused");
@@ -291,9 +293,17 @@ public class ChannelHeaderPresenter extends RowPresenter {
 
         @Override
         public void recognizeSpeech() {
+            if (!PermissionHelpers.hasMicPermissions(mContext)) {
+                // Asked each time it's missing ("Ask every time" gives it for one visit), listening once it's given. The bar
+                // counts as recognizing since this call: it starts over.
+                MicPermission.run(mContext, () -> {
+                    mSearchBar.stopRecognition();
+                    mSearchBar.startRecognition();
+                });
+                return;
+            }
+
             try {
-                // you must have android.permission.RECORD_AUDIO granted at this point
-                PermissionHelpers.verifyMicPermissions(mContext);
                 Speech.getInstance().startListening(new SpeechDelegate() {
                     @Override
                     public void onStartOfSpeech() {

@@ -23,16 +23,20 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernIcons;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernText;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernTheme;
 import com.liskovsoft.smartyoutubetv2.tv.ui.settingscards.SettingsCardLongPress;
+import com.liskovsoft.smartyoutubetv2.tv.ui.settingscards.SettingsPassword;
+import com.liskovsoft.smartyoutubetv2.tv.ui.settingscards.SettingsSearchBar;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
  * A settings section on its own screen, like the Settings page of the modern skin: the cards as a list on the start side, the
- * focused one on the end side. A card opens its panel, as in the classic skin (see SettingsCardsFragment).
+ * focused one on the end side. A card opens its panel, as in the classic skin (see SettingsCardsFragment). The search bar of
+ * the Settings page under the title (see SettingsSearchBar): Up from the first card.
  */
 public class ModernSettingsCardsFragment extends Fragment implements SettingsCardsView {
     private SettingsCardsPresenter mPresenter;
+    private SettingsSearchBar mSearchBar;
     private final List<SettingsItem> mItems = new ArrayList<>();
     private TextView mTitle;
     private LinearLayout mList;
@@ -69,7 +73,19 @@ public class ModernSettingsCardsFragment extends Fragment implements SettingsCar
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
+        // The cards here open without the password (it was asked on the way in), a setting the search finds can be anywhere
+        mSearchBar = SettingsSearchBar.attach(view, mTitle, open -> SettingsPassword.run(getContext(), open));
         mPresenter.onViewInitialized();
+    }
+
+    @Override
+    public void onDestroyView() {
+        if (mSearchBar != null) {
+            mSearchBar.detach();
+            mSearchBar = null;
+        }
+
+        super.onDestroyView();
     }
 
     @Override
@@ -98,6 +114,8 @@ public class ModernSettingsCardsFragment extends Fragment implements SettingsCar
         mSelectedPosition = Math.max(0, Math.min(selectedPosition, mItems.size() - 1));
 
         if (mList.getChildCount() > 0) {
+            // Up from the first card: the search bar
+            mList.getChildAt(0).setNextFocusUpId(R.id.settings_search_field);
             mList.getChildAt(mSelectedPosition).requestFocus();
             showPreview(mItems.get(mSelectedPosition));
         }
