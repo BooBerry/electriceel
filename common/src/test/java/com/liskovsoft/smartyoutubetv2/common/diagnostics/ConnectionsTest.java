@@ -264,6 +264,43 @@ public class ConnectionsTest {
     }
 
     /**
+     * R705SP2G lqzm0iXmk14: a SABR init's headers came at once, then its 1 KB took 6.8 s, and no row said where its 6.9 s went. Its
+     * row says the body was held.
+     */
+    @Test
+    public void anOpeningAnsweredAtOnceWhoseSmallBodyCameLateSaysSo() throws IOException {
+        DataSource source = Connections.timeOpenings(new FakeBodyDataSource(35, 1_000));
+        mNow.set(1_000);
+        source.open(new DataSpec(Uri.parse("https://example.com/videoplayback")));
+        source.read(new byte[4_096], 0, 4_096);
+        mNow.set(7_835);
+        source.close();
+
+        List<VideoStart.Stage> stages = Connections.take(500, 10_000);
+
+        assertEquals(1, stages.size());
+        assertEquals(VideoStarts.STAGE_OPENING, stages.get(0).name);
+        assertEquals("then 6.8 s for 1 KB", stages.get(0).detail);
+        assertEquals(1_000, stages.get(0).startMs);
+        assertEquals(7_835, stages.get(0).endMs);
+    }
+
+    /**
+     * A big body as slow as its connection isn't held: no row for an opening answered at once
+     */
+    @Test
+    public void anOpeningWithABigBodyHasNoHeldRow() throws IOException {
+        DataSource source = Connections.timeOpenings(new FakeBodyDataSource(35, 2_000_000));
+        mNow.set(1_000);
+        source.open(new DataSpec(Uri.parse("https://example.com/videoplayback")));
+        source.read(new byte[4_096], 0, 4_096);
+        mNow.set(7_835);
+        source.close();
+
+        assertEquals(0, Connections.take(500, 10_000).size());
+    }
+
+    /**
      * One that fails to open (e.g. a connect timeout) ends then, not still going
      */
     @Test
@@ -467,6 +504,30 @@ public class ConnectionsTest {
         assertEquals("DNS 2 ms, IPv4 68 ms, http/1.1", stages.get(0).detail);
         assertEquals(1_000, stages.get(0).startMs);
         assertEquals(1_070, stages.get(0).endMs);
+    }
+
+    /**
+     * 671PQG5E: opens' lookups took 0.7-2.75 s, and nothing told whether the name had been looked up before. A slow lookup says so,
+     * a quick one doesn't.
+     */
+    @Test
+    public void aSlowLookupSaysWhenItsNameWasLookedUpBefore() throws IOException {
+        HostRecency.init(org.robolectric.RuntimeEnvironment.getApplication());
+
+        try {
+            EventListener listener = Connections.LISTENER.create(mCall);
+            mNow.set(1_000);
+            listener.dnsStart(mCall, HOST);
+            mNow.set(2_356);
+            listener.dnsEnd(mCall, HOST, Collections.singletonList(IPV4));
+            listener.connectStart(mCall, new InetSocketAddress(IPV4, 443), Proxy.NO_PROXY);
+            mNow.set(2_400);
+            listener.connectEnd(mCall, new InetSocketAddress(IPV4, 443), Proxy.NO_PROXY, Protocol.HTTP_1_1);
+
+            assertEquals("DNS 1356 ms, host new, IPv4 44 ms, http/1.1", Connections.take(500, 3_000).get(0).detail);
+        } finally {
+            HostRecency.resetForTesting();
+        }
     }
 
     /**
@@ -1309,6 +1370,51 @@ public class ConnectionsTest {
     /**
      * Its open takes that long on the test's clock, then throws the error if any
      */
+    /**
+     * Opened in the time given, its body of the bytes given told by one read
+     */
+    private final class FakeBodyDataSource implements DataSource {
+        private final long mOpenMs;
+        private long mLeft;
+
+        FakeBodyDataSource(long openMs, long bodyBytes) {
+            mOpenMs = openMs;
+            mLeft = bodyBytes;
+        }
+
+        @Override
+        public void addTransferListener(TransferListener transferListener) {
+        }
+
+        @Override
+        public long open(DataSpec dataSpec) {
+            mNow.addAndGet(mOpenMs);
+            return C.LENGTH_UNSET;
+        }
+
+        @Override
+        public int read(byte[] buffer, int offset, int readLength) {
+            if (mLeft <= 0) {
+                return C.RESULT_END_OF_INPUT;
+            }
+
+            // All of it at once: the test tells the time it took
+            int read = (int) Math.min(mLeft, Integer.MAX_VALUE);
+            mLeft = 0;
+
+            return read;
+        }
+
+        @Override
+        public Uri getUri() {
+            return null;
+        }
+
+        @Override
+        public void close() {
+        }
+    }
+
     private final class FakeDataSource implements DataSource {
         private final long mOpenMs;
         @Nullable

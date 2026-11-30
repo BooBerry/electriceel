@@ -127,14 +127,12 @@ public class ExoPlayerInitializer {
                 maxBufferMs = 100_000;
                 // Infinite buffer works awfully on live streams. Constant stuttering.
                 //maxBufferMs = 36_000_000; // technical infinity, recommended here a very high number, the max will be based on setTargetBufferBytes() value
-                baseBuilder
-                        .setTargetBufferBytes(mMaxBufferBytes);
-                baseBuilder.setBackBuffer(minBufferMs, true);
+                applyByteLimit(baseBuilder);
                 break;
             case PlayerData.BUFFER_HIGH:
                 minBufferMs = 50_000;
                 maxBufferMs = 50_000;
-                baseBuilder.setBackBuffer(minBufferMs, true);
+                applyByteLimit(baseBuilder);
                 break;
             case PlayerData.BUFFER_MEDIUM:
                 //minBufferMs = 30_000;
@@ -155,6 +153,19 @@ public class ExoPlayerInitializer {
         //baseBuilder.setAllocator(new DefaultAllocator(true, 16 * 1024));
 
         return baseBuilder.createDefaultLoadControl();
+    }
+
+    /**
+     * The high buffers' durations, held to the bytes the heap has room for (see mMaxBufferBytes). The durations alone let a 4K60 video
+     * at 44 Mbps buffer 275 MB ahead, and as much again behind with the 50 s back buffer these kept, on a 384 MB heap: HD8DF2S4 #2 ran
+     * out of memory at 383 MB (on the main thread, its subtitles' menu the victim). The byte target is the limit below the minimum
+     * duration too: ExoPlayer's default puts the time first and loads to the minimum whatever the bytes (the target only applied past
+     * 50 s, as HIGHEST's did). The back buffer is only the keyframe before the position, as the others': the bytes behind count toward
+     * the same target, and 50 s of them at such a bitrate would fill it alone, leaving nothing to load ahead.
+     */
+    private void applyByteLimit(DefaultLoadControl.Builder builder) {
+        builder.setTargetBufferBytes(mMaxBufferBytes);
+        builder.setPrioritizeTimeOverSizeThresholds(false);
     }
 
     private void setupVolumeBoost(SimpleExoPlayer player) {

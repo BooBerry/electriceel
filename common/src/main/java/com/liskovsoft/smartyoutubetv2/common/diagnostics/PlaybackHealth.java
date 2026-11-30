@@ -74,6 +74,18 @@ public final class PlaybackHealth {
     @VisibleForTesting
     static final long CATCH_UP_MS = 2_000;
     /**
+     * Past CATCH_UP_MS, a catch-up still dropping goes on till a sample drops none, at most this long: JN3YTH6J #1, a live seek's
+     * catch-up still dropping 40-50 frames a sample at 2.3 s, was ended by the timer and its next jump to a keyframe reported as frame
+     * drops
+     */
+    @VisibleForTesting
+    static final long CATCH_UP_MAX_MS = 5_000;
+    /**
+     * The position went back this far or more between two samples while it played, with no seek between them: the audio clock started
+     * over from earlier media (see #getClockBackMs)
+     */
+    static final long CLOCK_BACK_MIN_MS = 1_000;
+    /**
      * Played again this soon after a seek, it's the seek's resume (see #onResumed): the buffering after it can come between, and a
      * moment of playing before that
      */
@@ -129,12 +141,20 @@ public final class PlaybackHealth {
      * The position and the frames stood still this long, while it's playing (the audio clock, see AudioClockInfo)
      */
     private long mClockStillMs;
+    /**
+     * The farthest the position went back while it played, with no seek, since the format was tried (see #getClockBackMs)
+     */
+    private long mClockBackMs;
     private boolean mIsStartClockStill;
     /**
      * The freeze reported as KIND_VIDEO_FROZEN had the position stand still too, and it still did (see #isClockStuck)
      */
     private boolean mIsClockStuck;
     private long mCatchUpEndMs = -1;
+    /**
+     * The latest the catch-up goes on, still dropping (see CATCH_UP_MAX_MS)
+     */
+    private long mCatchUpMaxMs = -1;
     private long mCatchUpDropped = -1;
     private long mCatchUpRendered = -1;
     /**
@@ -221,6 +241,10 @@ public final class PlaybackHealth {
          */
         public boolean isPaused;
         public long positionMs;
+        /**
+         * A live stream: its window moves, and the position in it with it
+         */
+        public boolean isLive;
         public boolean hasVideo;
         public boolean hasAudio;
         /**
@@ -469,6 +493,14 @@ public final class PlaybackHealth {
 
         if (wasPlaying) {
             mPlayedMs += elapsedMs;
+
+            // Back with no seek since the last sample: the audio sink took samples from before the position as a discontinuity, and the
+            // picture waits there for the clock (KR3PR5X5 #2: sent to 23:56.5, it played from there, then 23:50.4 half a second later)
+            long backMs = mLastPositionMs - sample.positionMs;
+
+            if (backMs >= CLOCK_BACK_MIN_MS && mSeekMs < mLastTickMs && !sample.isLive) {
+                mClockBackMs = Math.max(mClockBackMs, backMs);
+            }
         }
 
         if (!mIsStartMeasured && sample.hasVideo && sample.renderedFrames >= 0 && sample.droppedFrames >= 0) {
@@ -557,7 +589,9 @@ public final class PlaybackHealth {
             // 571 ms, then dropped 75 of 83 by 1.6 s, counted as frame drops.
             boolean isCaughtUp = mCatchUpDropped >= 0 && sample.droppedFrames <= mCatchUpDropped
                     && sample.renderedFrames > mCatchUpRendered;
-            boolean isCatchingUp = !isCaughtUp && sample.nowMs < mCatchUpEndMs;
+            // Past its time, still dropping: still catching up, for a while (see CATCH_UP_MAX_MS)
+            boolean isStillDropping = mCatchUpDropped >= 0 && sample.droppedFrames > mCatchUpDropped && sample.nowMs < mCatchUpMaxMs;
+            boolean isCatchingUp = !isCaughtUp && (sample.nowMs < mCatchUpEndMs || isStillDropping);
             mCatchUpDropped = sample.droppedFrames;
             mCatchUpRendered = sample.renderedFrames;
             mCatchUpEndMs = isCatchingUp ? mCatchUpEndMs : -1;
@@ -570,9 +604,14 @@ public final class PlaybackHealth {
 
         long[] last = mFrames.peekLast();
 
-        // The decoder was reset (e.g. the engine restarted): counting starts over
+        // The decoder was reset (e.g. the engine restarted, a codec changed): counting starts over, from its catch-up's end. Its new
+        // decoder catches up to the position as a seek's does: 671PQG5E #2 dropped 125 of 154 frames in the 2 s after a reset mid-play,
+        // reported as frame drops.
         if (last != null && (sample.renderedFrames < last[1] || sample.droppedFrames < last[2])) {
             mFrames.clear();
+            startCatchUp(sample.nowMs);
+            checkDrops(sample, result);
+            return;
         }
 
         mFrames.addLast(toFramesRow(sample));
@@ -754,6 +793,7 @@ public final class PlaybackHealth {
 
     private void startCatchUp(long nowMs) {
         mCatchUpEndMs = nowMs + CATCH_UP_MS;
+        mCatchUpMaxMs = nowMs + CATCH_UP_MAX_MS;
         mCatchUpDropped = -1;
         mCatchUpRendered = -1;
     }
@@ -863,6 +903,14 @@ public final class PlaybackHealth {
     }
 
     /**
+     * The farthest the position went back between two samples while it played, with no seek between them, since the format was tried:
+     * its audio clock started over from earlier media. 0 for none.
+     */
+    public long getClockBackMs() {
+        return mClockBackMs;
+    }
+
+    /**
      * Of the freeze just reported as KIND_START_FROZEN or KIND_VIDEO_FROZEN: how long the picture had stood still when a pause ended it,
      * -1 when it wasn't a pause
      */
@@ -941,6 +989,7 @@ public final class PlaybackHealth {
         mNoFrameMs = 0;
         mFrozenMs = 0;
         mClockStillMs = 0;
+        mClockBackMs = 0;
         mIsStartClockStill = false;
         mIsClockStuck = false;
         mFrames.clear();

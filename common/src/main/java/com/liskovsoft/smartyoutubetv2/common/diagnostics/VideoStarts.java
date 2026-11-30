@@ -238,6 +238,17 @@ public final class VideoStarts {
      */
     static final int MAX_SEEKS = 10;
     /**
+     * A moment: the start played from elsewhere than its last seek sent it, its detail where from (see #onPlaying). KR3PR5X5 #1: sent to
+     * 22:18, it played from 22:10.4, its audio from before the position, and the picture stood at 22:17.5 for 7.6 s till the clock got
+     * there; only the commands' "ready at 22:10.0" told.
+     */
+    static final String STAGE_POSITION_MOVED = "position moved";
+    /**
+     * Played this far or more from where its seek sent it, a start says so (see STAGE_POSITION_MOVED): a keyframe re-seek is a seek of
+     * its own, a resume's catch-up starts at its position
+     */
+    static final long POSITION_MOVED_MIN_MS = 1_000;
+    /**
      * How a mode switch the playback waited for ended (see onModeSwitchEnd)
      */
     public static final String MODE_SWITCH_REPORTED = "reported";
@@ -547,6 +558,10 @@ public final class VideoStarts {
          * Of its first frame (see FirstFrame)
          */
         long positionMs = -1;
+        /**
+         * Where its last seek sent it, -1 for none (see #onPlaying)
+         */
+        long seekToMs = -1;
         @Nullable
         String video;
         int videoBitrateKbps = -1;
@@ -1362,6 +1377,7 @@ public final class VideoStarts {
 
         // Sent elsewhere, its decoder's way to the position is another's
         timer.keyframeResume = null;
+        timer.seekToMs = positionMs;
 
         if (timer.seeks >= MAX_SEEKS) {
             return;
@@ -1534,6 +1550,13 @@ public final class VideoStarts {
      * @param hasSurface the video is shown: with none, no frame is
      */
     public static void onPlaying(boolean hasSurface) {
+        onPlaying(hasSurface, -1);
+    }
+
+    /**
+     * @param positionMs where it plays from, -1 for not known
+     */
+    public static void onPlaying(boolean hasSurface, long positionMs) {
         Timer timer = getTimer();
 
         if (timer == null || timer.prepareMs < 0) {
@@ -1541,10 +1564,33 @@ public final class VideoStarts {
         }
 
         if (timer.playingMs < 0) {
-            timer.playingMs = sClock.now();
+            long now = sClock.now();
+            timer.playingMs = now;
+
+            // Not where its seek sent it: a track's samples from before the position were played, or a live one's moved (KR3PR5X5 #1)
+            if (positionMs >= 0 && timer.seekToMs >= 0 && Math.abs(positionMs - timer.seekToMs) >= POSITION_MOVED_MIN_MS) {
+                addToBuffering(timer, STAGE_POSITION_MOVED, describePositionMoved(positionMs, timer.seekToMs), now, now);
+            }
         }
 
         maybeFinish(timer, hasSurface);
+    }
+
+    /**
+     * E.g. "played from 22:10.4, 7.6 s before the seek's 22:18.0"
+     */
+    static String describePositionMoved(long positionMs, long seekToMs) {
+        long movedMs = positionMs - seekToMs;
+
+        return String.format(Locale.US, "played from %s, %.1f s %s the seek's %s", formatPositionTenths(positionMs),
+                Math.abs(movedMs) / 1_000f, movedMs < 0 ? "before" : "after", formatPositionTenths(seekToMs));
+    }
+
+    /**
+     * E.g. "22:10.4", "1:02:03.5"
+     */
+    private static String formatPositionTenths(long positionMs) {
+        return VideoStart.formatPosition(positionMs) + "." + positionMs % 1_000 / 100;
     }
 
     /**

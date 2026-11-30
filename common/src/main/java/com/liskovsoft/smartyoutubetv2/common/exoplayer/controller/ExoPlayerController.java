@@ -37,6 +37,7 @@ import com.liskovsoft.smartyoutubetv2.common.diagnostics.Connections;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.FormatAttempts;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.LastState;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.LoadErrors;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.MainThreadHolds;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlaybackHealth;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlaybackSpeed;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlayerCommands;
@@ -385,6 +386,8 @@ public class ExoPlayerController implements Player.EventListener {
             // Not buffering: a freeze it ends is the user's doing, or the app's (see PlaybackHealth#onSample)
             sample.isPaused = !mPlayer.getPlayWhenReady() && mPlayer.getPlaybackState() == Player.STATE_READY;
             sample.positionMs = mPlayer.getCurrentPosition();
+            Video video = getVideo();
+            sample.isLive = video != null && video.isLive || mPlayer.isCurrentWindowDynamic();
             // Not shown, the video isn't checked
             sample.hasVideo = mPlayer.getVideoFormat() != null && mHasSurface;
             sample.hasAudio = mPlayer.getAudioFormat() != null;
@@ -505,6 +508,19 @@ public class ExoPlayerController implements Player.EventListener {
         if (PlaybackHealth.KIND_START_FROZEN.equals(kind)) {
             failure.detail("frozenMs", mHealth.getStartFrozenMs());
             failure.detail("clockStill", mHealth.isStartClockStill());
+        }
+
+        // What held the main thread longest since the source was prepared: a health sample 1.6 s late, its frames dropped after, didn't
+        // tell what ran (GBA6VF5G #1, 8NVP9A7A #1)
+        MainThreadHolds.addDetails(failure);
+
+        // The position went back with no seek: the audio clock started over from earlier media, and the picture waits for it (KR3PR5X5
+        // #2: 23:56.5, then 23:50.4, the picture still for 5.5 s; told only by its trail)
+        long clockBackMs = mHealth.getClockBackMs();
+
+        if (clockBackMs > 0 && (PlaybackHealth.KIND_START_FROZEN.equals(kind) || PlaybackHealth.KIND_VIDEO_FROZEN.equals(kind)
+                || PlaybackHealth.KIND_FRAME_DROPS.equals(kind))) {
+            failure.detail("clockBackMs", clockBackMs);
         }
 
         // The position stands still with the picture: the clock's, as a start freeze whose clock stood still (see above)
@@ -721,6 +737,8 @@ public class ExoPlayerController implements Player.EventListener {
         RendererWaits.onPrepare();
         Connections.onPrepare();
         mHealth.onPrepare();
+        // What holds the main thread while it starts (see MainThreadHolds#addDetails)
+        MainThreadHolds.onPrepare();
         mHasPlayedSource = false;
         mSabrManifest = mediaSource instanceof SabrMediaSource ? ((SabrMediaSource) mediaSource).getManifest() : null;
         mPlayer.prepare(mediaSource);
@@ -1174,7 +1192,7 @@ public class ExoPlayerController implements Player.EventListener {
         }
 
         if (isPlayPressed) {
-            VideoStarts.onPlaying(mHasSurface);
+            VideoStarts.onPlaying(mHasSurface, getPositionMs());
             onHealthPlaying();
             mEventListener.onPlay();
         } else if (isPausePressed) {

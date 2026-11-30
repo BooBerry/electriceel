@@ -271,6 +271,51 @@ public class VideoStartsTest {
     }
 
     /**
+     * KR3PR5X5 #1: sent to 22:18, it played from 22:10.4, its audio from before the position. Its start says so.
+     */
+    @Test
+    public void aStartThatPlaysFromElsewhereThanItsSeekSaysSo() {
+        mFixture.at(0);
+        VideoStarts.start(VIDEO_ID, VideoStart.TRIGGER_OPEN);
+        VideoStarts.onFetch(VIDEO_ID);
+        mFixture.at(280);
+        VideoStarts.onFormats(VIDEO_ID, "TV");
+        VideoStarts.onPrepare();
+        mFixture.at(296);
+        VideoStarts.onSeek(1_338_000);
+        mFixture.at(825);
+        VideoStarts.onFirstFrame(new VideoStarts.FirstFrame(1_337_500, null, -1, 0, -1));
+        mFixture.at(2_323);
+        VideoStarts.onPlaying(true, 1_330_400);
+
+        VideoStart.Stage moved = last().stages.stream()
+                .filter(stage -> VideoStarts.STAGE_POSITION_MOVED.equals(stage.name)).findFirst().orElse(null);
+
+        assertStage(moved, VideoStarts.STAGE_POSITION_MOVED, "played from 22:10.4, 7.6 s before the seek's 22:18.0", 1, 2_323, 2_323);
+        assertEquals(VideoStart.Category.MARK, moved.getCategory());
+    }
+
+    /**
+     * Played where its seek sent it, or near: no row
+     */
+    @Test
+    public void aStartThatPlaysWhereItsSeekSentItHasNoMovedRow() {
+        mFixture.at(0);
+        VideoStarts.start(VIDEO_ID, VideoStart.TRIGGER_OPEN);
+        VideoStarts.onFetch(VIDEO_ID);
+        mFixture.at(280);
+        VideoStarts.onFormats(VIDEO_ID, "TV");
+        VideoStarts.onPrepare();
+        mFixture.at(296);
+        VideoStarts.onSeek(1_338_000);
+        mFixture.at(825);
+        VideoStarts.onFirstFrame(new VideoStarts.FirstFrame(1_337_500, null, -1, 0, -1));
+        VideoStarts.onPlaying(true, 1_337_600);
+
+        assertEquals(0, last().stages.stream().filter(stage -> VideoStarts.STAGE_POSITION_MOVED.equals(stage.name)).count());
+    }
+
+    /**
      * A user scrubbing while it starts: the first seeks only
      */
     @Test

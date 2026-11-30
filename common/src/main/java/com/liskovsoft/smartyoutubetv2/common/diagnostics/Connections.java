@@ -35,6 +35,7 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import javax.net.ssl.SSLException;
@@ -68,6 +69,15 @@ public final class Connections {
      * segments' rows went past what the graph shows (see StartGraphView#MAX_ROWS).
      */
     static final long MIN_RESPONSE_MS = 200;
+    /**
+     * An opening's body this slow after its headers, and this small, was held back by its server (see describeHeldBody)
+     */
+    static final long HELD_BODY_MS = 1_000;
+    /**
+     * A lookup this slow or slower says when its name was looked up before (see HostRecency): a cached one is quick whatever it was
+     */
+    static final long HOST_RECENCY_DNS_MS = 100;
+    static final long HELD_BODY_MAX_BYTES = 64 * 1024;
     /**
      * Of an address given up on: another connected first, or the call was cancelled
      */
@@ -173,6 +183,12 @@ public final class Connections {
         @Nullable
         String host;
         /**
+         * Of a slow lookup (see HOST_RECENCY_DNS_MS): when the name was looked up before, e.g. "host seen 2 h ago" (see HostRecency).
+         * Null for a fast one, or when not known.
+         */
+        @Nullable
+        String hostRecency;
+        /**
          * What it agreed on with the server, once connected: e.g. HTTP/1.1, where a response closed before its end loses the connection
          */
         @Nullable
@@ -217,6 +233,10 @@ public final class Connections {
 
             if (dnsEndMs >= 0) {
                 parts.add("DNS " + (dnsEndMs - startMs) + " ms");
+
+                if (hostRecency != null) {
+                    parts.add(hostRecency);
+                }
             } else if (isDnsStarted) {
                 // Ended in its lookup: the name didn't resolve (OkHttp tells no end of a lookup that fails)
                 parts.add(isGoing ? "DNS" : "DNS failed after " + (endMs - startMs) + " ms");
@@ -278,6 +298,14 @@ public final class Connections {
          */
         @Nullable
         String timings;
+        /**
+         * Of an opening: when its body was done with (the load closed it), -1 till then, and the bytes read of it
+         */
+        long bodyEndMs = -1;
+        /**
+         * Counted on the load's thread alone, for each read: no lock
+         */
+        volatile long bodyBytes;
 
         TimedRequest(long startMs, long endMs, @Nullable String load) {
             this(startMs, endMs, load, null);
@@ -402,7 +430,8 @@ public final class Connections {
             Connection connection = mConnection;
 
             if (connection != null) {
-                endDns(connection);
+                // Out of the lock: the first one reads the names kept (see HostRecency)
+                endDns(connection, HostRecency.onLookup(domainName));
             }
         }
 
@@ -651,6 +680,11 @@ public final class Connections {
 
     private static final class OpeningTimer implements DataSource {
         private final DataSource mDataSource;
+        /**
+         * Of the request open, null for none (e.g. not a network one)
+         */
+        @Nullable
+        private TimedRequest mOpening;
 
         OpeningTimer(DataSource dataSource) {
             mDataSource = dataSource;
@@ -666,6 +700,7 @@ public final class Connections {
             // Made on the thread of the load it's of
             TimedRequest opening = isNetwork(dataSpec)
                     ? addOpening(sClock.now(), -1, describeLoad(Loader.getCurrentLoadable()), dataSpec.uri.toString()) : null;
+            mOpening = opening;
             IOException failure = null;
 
             try {
@@ -683,7 +718,14 @@ public final class Connections {
 
         @Override
         public int read(byte[] buffer, int offset, int readLength) throws IOException {
-            return mDataSource.read(buffer, offset, readLength);
+            int read = mDataSource.read(buffer, offset, readLength);
+            TimedRequest opening = mOpening;
+
+            if (opening != null && read > 0) {
+                opening.bodyBytes += read;
+            }
+
+            return read;
         }
 
         @Nullable
@@ -699,7 +741,16 @@ public final class Connections {
 
         @Override
         public void close() throws IOException {
-            mDataSource.close();
+            TimedRequest opening = mOpening;
+            mOpening = null;
+
+            try {
+                mDataSource.close();
+            } finally {
+                if (opening != null) {
+                    endBody(opening);
+                }
+            }
         }
 
         /**
@@ -742,7 +793,11 @@ public final class Connections {
         }
 
         UrlResponseInfo response = info.getResponseInfo();
-        String timings = describeTimings(metrics, response != null ? response.getNegotiatedProtocol() : null);
+        // A lookup made keeps its name's recency (see HostRecency), told when it was slow
+        long dnsMs = metrics.getSocketReused() ? -1 : between(metrics.getDnsStart(), metrics.getDnsEnd());
+        String recency = dnsMs >= 0 ? HostRecency.onLookup(Uri.parse(url).getHost()) : null;
+        String timings = describeTimings(metrics, response != null ? response.getNegotiatedProtocol() : null,
+                dnsMs >= HOST_RECENCY_DNS_MS ? recency : null);
         Date madeAt = metrics.getRequestStart();
 
         if (timings != null) {
@@ -761,6 +816,15 @@ public final class Connections {
     @VisibleForTesting
     @Nullable
     static String describeTimings(RequestFinishedInfo.Metrics metrics, @Nullable String protocol) {
+        return describeTimings(metrics, protocol, null);
+    }
+
+    /**
+     * @param hostRecency of its lookup, e.g. "host seen 2 h ago" (see HostRecency), null for none told
+     */
+    @VisibleForTesting
+    @Nullable
+    static String describeTimings(RequestFinishedInfo.Metrics metrics, @Nullable String protocol, @Nullable String hostRecency) {
         List<String> parts = new ArrayList<>(4);
 
         if (metrics.getSocketReused()) {
@@ -770,6 +834,10 @@ public final class Connections {
 
             if (dnsMs >= 0) {
                 parts.add("DNS " + dnsMs + " ms");
+
+                if (hostRecency != null) {
+                    parts.add(hostRecency);
+                }
             }
 
             if (metrics.getConnectStart() != null) {
@@ -840,6 +908,12 @@ public final class Connections {
         request.failure = failure != null ? describeFailure(failure) : null;
     }
 
+    private static synchronized void endBody(TimedRequest request) {
+        if (request.bodyEndMs < 0) {
+            request.bodyEndMs = sClock.now();
+        }
+    }
+
     private static synchronized void end(Connection connection) {
         connection.endMs = sClock.now();
     }
@@ -860,8 +934,12 @@ public final class Connections {
         connection.isDnsStarted = true;
     }
 
-    private static synchronized void endDns(Connection connection) {
+    /**
+     * @param recency when its name was looked up before (see HostRecency), told on a slow lookup's row; null for not known
+     */
+    private static synchronized void endDns(Connection connection, @Nullable String recency) {
         connection.dnsEndMs = sClock.now();
+        connection.hostRecency = connection.dnsEndMs - connection.startMs >= HOST_RECENCY_DNS_MS ? recency : null;
     }
 
     private static synchronized void startAttempt(Connection connection, InetSocketAddress address) {
@@ -1029,12 +1107,34 @@ public final class Connections {
             boolean isGoing = request.endMs < 0;
             long endMs = isGoing ? toMs : Math.min(request.endMs, toMs);
             boolean isFailed = !isGoing && request.failure != null && !FAILURE_CANCELLED.equals(request.failure);
+            String held = describeHeldBody(request, toMs);
 
-            if (endMs - request.startMs >= MIN_RESPONSE_MS || isFailed && endMs >= request.startMs) {
-                result.add(new VideoStart.Stage(name, describeRequest(request.load, request.timings, isGoing,
-                        isGoing ? null : request.failure), 1, request.startMs, endMs));
+            if (endMs - request.startMs >= MIN_RESPONSE_MS || isFailed && endMs >= request.startMs || held != null) {
+                String detail = describeRequest(request.load, request.timings, isGoing, isGoing ? null : request.failure);
+                result.add(new VideoStart.Stage(name, held == null ? detail : detail != null ? detail + ", " + held : held, 1,
+                        request.startMs, held != null ? Math.min(request.bodyEndMs, toMs) : endMs));
             }
         }
+    }
+
+    /**
+     * Of an opening answered at once whose body came slowly and small: the server held its answer back after its headers. E.g. "then
+     * 6.8 s for 1 KB". R705SP2G lqzm0iXmk14: a SABR video init took 6.9 s for 1 KB, twice, and no row said where, its headers being under
+     * MIN_RESPONSE_MS. Null for one that isn't (a media chunk's body is big, and as slow as the connection).
+     */
+    @Nullable
+    private static String describeHeldBody(TimedRequest request, long toMs) {
+        if (request.endMs < 0 || request.bodyEndMs < 0 || request.bodyEndMs > toMs || request.bodyBytes > HELD_BODY_MAX_BYTES) {
+            return null;
+        }
+
+        long bodyMs = request.bodyEndMs - request.endMs;
+
+        if (bodyMs < HELD_BODY_MS) {
+            return null;
+        }
+
+        return String.format(Locale.US, "then %.1f s for %s", bodyMs / 1_000f, VideoStarts.formatBytes(request.bodyBytes));
     }
 
     /**

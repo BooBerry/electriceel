@@ -70,6 +70,11 @@ public final class FormatAttempts {
      */
     public static final String REASON_SPEED_CODEC = "speed_codec";
     /**
+     * A smaller size the app picked for the playback speed: every codec of the size playing had dropped frames at its rate on other
+     * videos (see ErrorFixerController#applySpeedCodec)
+     */
+    public static final String REASON_SPEED_QUALITY = "speed_quality";
+    /**
      * A reason told before the tracks change (see #onSelected) is theirs this long: a pick of the formats playing changes nothing
      */
     private static final long SELECTED_REASON_MS = 10_000;
@@ -172,6 +177,11 @@ public final class FormatAttempts {
      */
     @Nullable
     private static String sSelectedReason;
+    /**
+     * The attempt switched from by the last one's tracks (see #onTracks), null for none: what the formats left had done (see #getLeft)
+     */
+    @Nullable
+    private static Attempt sLeftAttempt;
     private static long sSelectedAt;
 
     interface Clock {
@@ -312,6 +322,7 @@ public final class FormatAttempts {
         if (last != null && last.isSameFormats(attempt) && !sIsLastFailed) {
             // Goes on, in this source too (e.g. the engine restarted)
             useSource(last);
+            sLeftAttempt = null;
             return;
         }
 
@@ -320,6 +331,8 @@ public final class FormatAttempts {
         if (last != null) {
             attempt.reason = last.isSameFormats(attempt) ? REASON_AFTER_FAILURE : takeSelectedReason(REASON_FORMATS_CHANGED);
         }
+
+        sLeftAttempt = last;
 
         // Switched while playing (e.g. another quality): this one plays from now
         boolean isPlaying = last != null && last.playingSince >= 0;
@@ -348,6 +361,43 @@ public final class FormatAttempts {
 
         sIsLastFailed = false;
         sIsChangedSinceFailure = true;
+    }
+
+    /**
+     * The attempt just switched from, as the last tracks told (see #onTracks), and why the one after it began: null when none was left
+     * (the video's first formats, or the same ones going on)
+     */
+    @Nullable
+    public static Left getLeft() {
+        Attempt left = sLeftAttempt;
+        Attempt last = getLast();
+
+        if (left == null || last == null || left == last) {
+            return null;
+        }
+
+        return new Left(left.droppedFrames, left.playedMs, last.reason);
+    }
+
+    /**
+     * Of the attempt just switched from (see #getLeft)
+     */
+    public static final class Left {
+        public final int droppedFrames;
+        /**
+         * In real time, whatever the speed
+         */
+        public final long playedMs;
+        /**
+         * Of the attempt that followed it, e.g. REASON_USER_SELECTED
+         */
+        public final String nextReason;
+
+        Left(int droppedFrames, long playedMs, String nextReason) {
+            this.droppedFrames = droppedFrames;
+            this.playedMs = playedMs;
+            this.nextReason = nextReason;
+        }
     }
 
     /**
@@ -620,6 +670,9 @@ public final class FormatAttempts {
      * bitrate of its segments loaded lately when that's higher, the part being played needing more than the video does on average.
      * H6ZWKZTQ #1: a 4K60 format of 45.3 Mbps on average (198.8 Mbps the stream's, a high-bitrate one) stalled 4 times in 2 minutes
      * at 55.5 Mbps, with no fix: faster than its average, not than what it played then. -1 when none is known.
+     * <p>
+     * Times the playback's speed: the video is played that much faster than its bitrates are of. N52TDY3Z #4: VP9 1080p50 at ~1.6x stalled
+     * on 4.8 Mbps against a 2.8 Mbps average, taken as fast enough, and reloaded twice instead of lowered (2 more stalls of 21.6 s).
      */
     private static int getNeededKbps(@Nullable Attempt attempt) {
         if (attempt == null) {
@@ -628,8 +681,9 @@ public final class FormatAttempts {
 
         int neededKbps = attempt.videoAverageKbps > 0 ? attempt.videoAverageKbps : attempt.videoBitrateKbps;
         long recentKbps = getRecentVideoKbps(attempt, sClock.now());
+        long mediaKbps = recentKbps > neededKbps ? recentKbps : neededKbps;
 
-        return recentKbps > neededKbps ? (int) recentKbps : neededKbps;
+        return mediaKbps > 0 ? Math.round(mediaKbps * PlaybackSpeed.get()) : (int) mediaKbps;
     }
 
     /**
@@ -972,6 +1026,7 @@ public final class FormatAttempts {
         sClient = null;
         sProtocol = null;
         sAttempts.clear();
+        sLeftAttempt = null;
         sHosts.clear();
         sSourceHosts = new ArrayList<>();
         sHasFailed = false;
