@@ -8,156 +8,215 @@
     the classic theme they share (Dark Grey), for the screens without the gradient.
 -->
 <resources>
+    <!-- The parent of the gradient schemes (their names make it theirs): the default modern scheme's values -->
+    <style name="ThemeOverlay.Modern.Scheme.Gradient" />
+
     <!-- Sunset -->
+    <color name="scheme_gradient_sunset_background">#0E0A16</color>
+    <color name="scheme_gradient_sunset_brand">#4B2D26</color>
+    <color name="scheme_gradient_sunset_accent">#DB7F4B</color>
+    <color name="scheme_gradient_sunset_card_background">#0D0916</color>
     <style name="ThemeOverlay.Modern.Scheme.Gradient.Sunset">
-        <item name="modernBackground">#0E0A16</item>
-        <item name="modernBrand">#4B2D26</item>
-        <item name="modernAccent">#DB7F4B</item>
+        <item name="modernBackground">@color/scheme_gradient_sunset_background</item>
+        <item name="modernBrand">@color/scheme_gradient_sunset_brand</item>
+        <item name="modernAccent">@color/scheme_gradient_sunset_accent</item>
         <item name="modernLogo">@mipmap/app_logo</item>
-        <item name="cardDefaultBackground">#0D0916</item>
+        <item name="cardDefaultBackground">@color/scheme_gradient_sunset_card_background</item>
         <item name="cardSelectedBackground">@color/card_selected_background_white</item>
         <item name="modernShelfBackground">@color/scheme_grey_shelf_background_dark</item>
     </style>
 
     <!-- Chroma Glow -->
+    <color name="scheme_gradient_chroma_glow_background">#0A1116</color>
+    <color name="scheme_gradient_chroma_glow_brand">#0B4249</color>
+    <color name="scheme_gradient_chroma_glow_accent">#10CBD6</color>
+    <color name="scheme_gradient_chroma_glow_card_background">#091016</color>
     <style name="ThemeOverlay.Modern.Scheme.Gradient.ChromaGlow">
-        <item name="modernBackground">#0A1116</item>
-        <item name="modernBrand">#0B4249</item>
-        <item name="modernAccent">#10CBD6</item>
+        <item name="modernBackground">@color/scheme_gradient_chroma_glow_background</item>
+        <item name="modernBrand">@color/scheme_gradient_chroma_glow_brand</item>
+        <item name="modernAccent">@color/scheme_gradient_chroma_glow_accent</item>
         <item name="modernLogo">@mipmap/app_logo</item>
-        <item name="cardDefaultBackground">#091016</item>
+        <item name="cardDefaultBackground">@color/scheme_gradient_chroma_glow_card_background</item>
         <item name="cardSelectedBackground">@color/card_selected_background_white</item>
         <item name="modernShelfBackground">@color/scheme_grey_shelf_background_dark</item>
     </style>
 
     <!-- Forest -->
+    <color name="scheme_gradient_forest_background">#0A160A</color>
+    <color name="scheme_gradient_forest_brand">#393A1E</color>
+    <color name="scheme_gradient_forest_accent">#C39931</color>
+    <color name="scheme_gradient_forest_card_background">#09160A</color>
     <style name="ThemeOverlay.Modern.Scheme.Gradient.Forest">
-        <item name="modernBackground">#0A160A</item>
-        <item name="modernBrand">#393A1E</item>
-        <item name="modernAccent">#C39931</item>
+        <item name="modernBackground">@color/scheme_gradient_forest_background</item>
+        <item name="modernBrand">@color/scheme_gradient_forest_brand</item>
+        <item name="modernAccent">@color/scheme_gradient_forest_accent</item>
         <item name="modernLogo">@mipmap/app_logo</item>
-        <item name="cardDefaultBackground">#09160A</item>
+        <item name="cardDefaultBackground">@color/scheme_gradient_forest_card_background</item>
         <item name="cardSelectedBackground">@color/card_selected_background_white</item>
         <item name="modernShelfBackground">@color/scheme_grey_shelf_background_dark</item>
     </style>
 
     <!-- Crimson Moon -->
+    <color name="scheme_gradient_crimson_moon_background">#160A0A</color>
+    <color name="scheme_gradient_crimson_moon_brand">#3C0909</color>
+    <color name="scheme_gradient_crimson_moon_accent">#D80D0D</color>
+    <color name="scheme_gradient_crimson_moon_card_background">#160909</color>
     <style name="ThemeOverlay.Modern.Scheme.Gradient.CrimsonMoon">
-        <item name="modernBackground">#160A0A</item>
-        <item name="modernBrand">#3C0909</item>
-        <item name="modernAccent">#D80D0D</item>
+        <item name="modernBackground">@color/scheme_gradient_crimson_moon_background</item>
+        <item name="modernBrand">@color/scheme_gradient_crimson_moon_brand</item>
+        <item name="modernAccent">@color/scheme_gradient_crimson_moon_accent</item>
         <item name="modernLogo">@mipmap/app_logo</item>
-        <item name="cardDefaultBackground">#160909</item>
+        <item name="cardDefaultBackground">@color/scheme_gradient_crimson_moon_card_background</item>
         <item name="cardSelectedBackground">@color/card_selected_background_white</item>
         <item name="modernShelfBackground">@color/scheme_grey_shelf_background_dark</item>
     </style>
 
     <!-- Midnight Blurple -->
+    <color name="scheme_gradient_midnight_blurple_background">#0E0A16</color>
+    <color name="scheme_gradient_midnight_blurple_brand">#221C4C</color>
+    <color name="scheme_gradient_midnight_blurple_accent">#4E42D0</color>
+    <color name="scheme_gradient_midnight_blurple_card_background">#0D0916</color>
     <style name="ThemeOverlay.Modern.Scheme.Gradient.MidnightBlurple">
-        <item name="modernBackground">#0E0A16</item>
-        <item name="modernBrand">#221C4C</item>
-        <item name="modernAccent">#4E42D0</item>
+        <item name="modernBackground">@color/scheme_gradient_midnight_blurple_background</item>
+        <item name="modernBrand">@color/scheme_gradient_midnight_blurple_brand</item>
+        <item name="modernAccent">@color/scheme_gradient_midnight_blurple_accent</item>
         <item name="modernLogo">@mipmap/app_logo</item>
-        <item name="cardDefaultBackground">#0D0916</item>
+        <item name="cardDefaultBackground">@color/scheme_gradient_midnight_blurple_card_background</item>
         <item name="cardSelectedBackground">@color/card_selected_background_white</item>
         <item name="modernShelfBackground">@color/scheme_grey_shelf_background_dark</item>
     </style>
 
     <!-- Mars -->
+    <color name="scheme_gradient_mars_background">#160A0A</color>
+    <color name="scheme_gradient_mars_brand">#391F1A</color>
+    <color name="scheme_gradient_mars_accent">#B8502E</color>
+    <color name="scheme_gradient_mars_card_background">#160909</color>
     <style name="ThemeOverlay.Modern.Scheme.Gradient.Mars">
-        <item name="modernBackground">#160A0A</item>
-        <item name="modernBrand">#391F1A</item>
-        <item name="modernAccent">#B8502E</item>
+        <item name="modernBackground">@color/scheme_gradient_mars_background</item>
+        <item name="modernBrand">@color/scheme_gradient_mars_brand</item>
+        <item name="modernAccent">@color/scheme_gradient_mars_accent</item>
         <item name="modernLogo">@mipmap/app_logo</item>
-        <item name="cardDefaultBackground">#160909</item>
+        <item name="cardDefaultBackground">@color/scheme_gradient_mars_card_background</item>
         <item name="cardSelectedBackground">@color/card_selected_background_white</item>
         <item name="modernShelfBackground">@color/scheme_grey_shelf_background_dark</item>
     </style>
 
     <!-- Dusk -->
+    <color name="scheme_gradient_dusk_background">#150A16</color>
+    <color name="scheme_gradient_dusk_brand">#3A384E</color>
+    <color name="scheme_gradient_dusk_accent">#5C7ED6</color>
+    <color name="scheme_gradient_dusk_card_background">#140916</color>
     <style name="ThemeOverlay.Modern.Scheme.Gradient.Dusk">
-        <item name="modernBackground">#150A16</item>
-        <item name="modernBrand">#3A384E</item>
-        <item name="modernAccent">#5C7ED6</item>
+        <item name="modernBackground">@color/scheme_gradient_dusk_background</item>
+        <item name="modernBrand">@color/scheme_gradient_dusk_brand</item>
+        <item name="modernAccent">@color/scheme_gradient_dusk_accent</item>
         <item name="modernLogo">@mipmap/app_logo</item>
-        <item name="cardDefaultBackground">#140916</item>
+        <item name="cardDefaultBackground">@color/scheme_gradient_dusk_card_background</item>
         <item name="cardSelectedBackground">@color/card_selected_background_white</item>
         <item name="modernShelfBackground">@color/scheme_grey_shelf_background_dark</item>
     </style>
 
     <!-- Under the Sea -->
+    <color name="scheme_gradient_under_the_sea_background">#0B160A</color>
+    <color name="scheme_gradient_under_the_sea_brand">#27372E</color>
+    <color name="scheme_gradient_under_the_sea_accent">#30BEB3</color>
+    <color name="scheme_gradient_under_the_sea_card_background">#0A1609</color>
     <style name="ThemeOverlay.Modern.Scheme.Gradient.UnderTheSea">
-        <item name="modernBackground">#0B160A</item>
-        <item name="modernBrand">#27372E</item>
-        <item name="modernAccent">#30BEB3</item>
+        <item name="modernBackground">@color/scheme_gradient_under_the_sea_background</item>
+        <item name="modernBrand">@color/scheme_gradient_under_the_sea_brand</item>
+        <item name="modernAccent">@color/scheme_gradient_under_the_sea_accent</item>
         <item name="modernLogo">@mipmap/app_logo</item>
-        <item name="cardDefaultBackground">#0A1609</item>
+        <item name="cardDefaultBackground">@color/scheme_gradient_under_the_sea_card_background</item>
         <item name="cardSelectedBackground">@color/card_selected_background_white</item>
         <item name="modernShelfBackground">@color/scheme_grey_shelf_background_dark</item>
     </style>
 
     <!-- Retro Storm -->
+    <color name="scheme_gradient_retro_storm_background">#0A1216</color>
+    <color name="scheme_gradient_retro_storm_brand">#183240</color>
+    <color name="scheme_gradient_retro_storm_accent">#2E86B8</color>
+    <color name="scheme_gradient_retro_storm_card_background">#091116</color>
     <style name="ThemeOverlay.Modern.Scheme.Gradient.RetroStorm">
-        <item name="modernBackground">#0A1216</item>
-        <item name="modernBrand">#183240</item>
-        <item name="modernAccent">#2E86B8</item>
+        <item name="modernBackground">@color/scheme_gradient_retro_storm_background</item>
+        <item name="modernBrand">@color/scheme_gradient_retro_storm_brand</item>
+        <item name="modernAccent">@color/scheme_gradient_retro_storm_accent</item>
         <item name="modernLogo">@mipmap/app_logo</item>
-        <item name="cardDefaultBackground">#091116</item>
+        <item name="cardDefaultBackground">@color/scheme_gradient_retro_storm_card_background</item>
         <item name="cardSelectedBackground">@color/card_selected_background_white</item>
         <item name="modernShelfBackground">@color/scheme_grey_shelf_background_dark</item>
     </style>
 
     <!-- Neon Nights -->
+    <color name="scheme_gradient_neon_nights_background">#160A13</color>
+    <color name="scheme_gradient_neon_nights_brand">#10393D</color>
+    <color name="scheme_gradient_neon_nights_accent">#01E4D7</color>
+    <color name="scheme_gradient_neon_nights_card_background">#160913</color>
     <style name="ThemeOverlay.Modern.Scheme.Gradient.NeonNights">
-        <item name="modernBackground">#160A13</item>
-        <item name="modernBrand">#10393D</item>
-        <item name="modernAccent">#01E4D7</item>
+        <item name="modernBackground">@color/scheme_gradient_neon_nights_background</item>
+        <item name="modernBrand">@color/scheme_gradient_neon_nights_brand</item>
+        <item name="modernAccent">@color/scheme_gradient_neon_nights_accent</item>
         <item name="modernLogo">@mipmap/app_logo</item>
-        <item name="cardDefaultBackground">#160913</item>
+        <item name="cardDefaultBackground">@color/scheme_gradient_neon_nights_card_background</item>
         <item name="cardSelectedBackground">@color/card_selected_background_white</item>
         <item name="modernShelfBackground">@color/scheme_grey_shelf_background_dark</item>
     </style>
 
     <!-- Strawberry Lemonade -->
+    <color name="scheme_gradient_strawberry_lemonade_background">#160A11</color>
+    <color name="scheme_gradient_strawberry_lemonade_brand">#553817</color>
+    <color name="scheme_gradient_strawberry_lemonade_accent">#E7A525</color>
+    <color name="scheme_gradient_strawberry_lemonade_card_background">#160910</color>
     <style name="ThemeOverlay.Modern.Scheme.Gradient.StrawberryLemonade">
-        <item name="modernBackground">#160A11</item>
-        <item name="modernBrand">#553817</item>
-        <item name="modernAccent">#E7A525</item>
+        <item name="modernBackground">@color/scheme_gradient_strawberry_lemonade_background</item>
+        <item name="modernBrand">@color/scheme_gradient_strawberry_lemonade_brand</item>
+        <item name="modernAccent">@color/scheme_gradient_strawberry_lemonade_accent</item>
         <item name="modernLogo">@mipmap/app_logo</item>
-        <item name="cardDefaultBackground">#160910</item>
+        <item name="cardDefaultBackground">@color/scheme_gradient_strawberry_lemonade_card_background</item>
         <item name="cardSelectedBackground">@color/card_selected_background_white</item>
         <item name="modernShelfBackground">@color/scheme_grey_shelf_background_dark</item>
     </style>
 
     <!-- Aurora -->
+    <color name="scheme_gradient_aurora_background">#0A0E16</color>
+    <color name="scheme_gradient_aurora_brand">#081136</color>
+    <color name="scheme_gradient_aurora_accent">#092DDD</color>
+    <color name="scheme_gradient_aurora_card_background">#090D16</color>
     <style name="ThemeOverlay.Modern.Scheme.Gradient.Aurora">
-        <item name="modernBackground">#0A0E16</item>
-        <item name="modernBrand">#081136</item>
-        <item name="modernAccent">#092DDD</item>
+        <item name="modernBackground">@color/scheme_gradient_aurora_background</item>
+        <item name="modernBrand">@color/scheme_gradient_aurora_brand</item>
+        <item name="modernAccent">@color/scheme_gradient_aurora_accent</item>
         <item name="modernLogo">@mipmap/app_logo</item>
-        <item name="cardDefaultBackground">#090D16</item>
+        <item name="cardDefaultBackground">@color/scheme_gradient_aurora_card_background</item>
         <item name="cardSelectedBackground">@color/card_selected_background_white</item>
         <item name="modernShelfBackground">@color/scheme_grey_shelf_background_dark</item>
     </style>
 
     <!-- Sepia -->
+    <color name="scheme_gradient_sepia_background">#16110A</color>
+    <color name="scheme_gradient_sepia_brand">#372F25</color>
+    <color name="scheme_gradient_sepia_accent">#BA7B2F</color>
+    <color name="scheme_gradient_sepia_card_background">#161109</color>
     <style name="ThemeOverlay.Modern.Scheme.Gradient.Sepia">
-        <item name="modernBackground">#16110A</item>
-        <item name="modernBrand">#372F25</item>
-        <item name="modernAccent">#BA7B2F</item>
+        <item name="modernBackground">@color/scheme_gradient_sepia_background</item>
+        <item name="modernBrand">@color/scheme_gradient_sepia_brand</item>
+        <item name="modernAccent">@color/scheme_gradient_sepia_accent</item>
         <item name="modernLogo">@mipmap/app_logo</item>
-        <item name="cardDefaultBackground">#161109</item>
+        <item name="cardDefaultBackground">@color/scheme_gradient_sepia_card_background</item>
         <item name="cardSelectedBackground">@color/card_selected_background_white</item>
         <item name="modernShelfBackground">@color/scheme_grey_shelf_background_dark</item>
     </style>
 
     <!-- Blurple Twilight -->
+    <color name="scheme_gradient_blurple_twilight_background">#0B0A16</color>
+    <color name="scheme_gradient_blurple_twilight_brand">#151A55</color>
+    <color name="scheme_gradient_blurple_twilight_accent">#2C3FE7</color>
+    <color name="scheme_gradient_blurple_twilight_card_background">#0A0916</color>
     <style name="ThemeOverlay.Modern.Scheme.Gradient.BlurpleTwilight">
-        <item name="modernBackground">#0B0A16</item>
-        <item name="modernBrand">#151A55</item>
-        <item name="modernAccent">#2C3FE7</item>
+        <item name="modernBackground">@color/scheme_gradient_blurple_twilight_background</item>
+        <item name="modernBrand">@color/scheme_gradient_blurple_twilight_brand</item>
+        <item name="modernAccent">@color/scheme_gradient_blurple_twilight_accent</item>
         <item name="modernLogo">@mipmap/app_logo</item>
-        <item name="cardDefaultBackground">#0A0916</item>
+        <item name="cardDefaultBackground">@color/scheme_gradient_blurple_twilight_card_background</item>
         <item name="cardSelectedBackground">@color/card_selected_background_white</item>
         <item name="modernShelfBackground">@color/scheme_grey_shelf_background_dark</item>
     </style>

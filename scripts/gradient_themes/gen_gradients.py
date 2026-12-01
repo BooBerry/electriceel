@@ -164,19 +164,28 @@ xml = ["""<?xml version="1.0" encoding="utf-8"?>
     The gradient itself is drawn behind the screens in code (ModernColorScheme.gradient). The shelf background stays the one of
     the classic theme they share (Dark Grey), for the screens without the gradient.
 -->
-<resources>"""]
+<resources>
+    <!-- The parent of the gradient schemes (their names make it theirs): the default modern scheme's values -->
+    <style name="ThemeOverlay.Modern.Scheme.Gradient" />
+"""]
 for r in rows:
+    key = r["key"].lower()
+    # Colors as resources: some attributes take only a reference (e.g. cardDefaultBackground)
     xml.append("""    <!-- %s -->
+    <color name="scheme_gradient_%s_background">%s</color>
+    <color name="scheme_gradient_%s_brand">%s</color>
+    <color name="scheme_gradient_%s_accent">%s</color>
+    <color name="scheme_gradient_%s_card_background">%s</color>
     <style name="ThemeOverlay.Modern.Scheme.Gradient.%s">
-        <item name="modernBackground">%s</item>
-        <item name="modernBrand">%s</item>
-        <item name="modernAccent">%s</item>
+        <item name="modernBackground">@color/scheme_gradient_%s_background</item>
+        <item name="modernBrand">@color/scheme_gradient_%s_brand</item>
+        <item name="modernAccent">@color/scheme_gradient_%s_accent</item>
         <item name="modernLogo">@mipmap/app_logo</item>
-        <item name="cardDefaultBackground">%s</item>
+        <item name="cardDefaultBackground">@color/scheme_gradient_%s_card_background</item>
         <item name="cardSelectedBackground">@color/card_selected_background_white</item>
         <item name="modernShelfBackground">@color/scheme_grey_shelf_background_dark</item>
     </style>
-""" % (r["name"], r["camel"], r["background"], r["brand"], r["accent"], r["card"]))
+""" % (r["name"], key, r["background"], key, r["brand"], key, r["accent"], key, r["card"], r["camel"], key, key, key, key))
 xml.append("</resources>\n")
 open(REPO + "/smarttubetv/src/main/res/values/modern_schemes_gradient.xml", "w").write("\n".join(xml))
 
