@@ -964,6 +964,7 @@
     <string name="color_scheme_aurora">Aurora</string>
     <string name="color_scheme_sepia">Sepia</string>
     <string name="color_scheme_blurple_twilight">Blurple Twilight</string>
+    <string name="color_scheme_vice_city">Vice City</string>
     <string name="player_speed_per_channel">Per each channel</string>
     <string name="disable_popular_searches">Disable popular search queries</string>
     <string name="copy_settings_from_account">Copy settings from another account</string>

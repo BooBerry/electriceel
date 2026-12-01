@@ -150,6 +150,8 @@ public final class ModernColorScheme {
                 return R.style.ThemeOverlay_Modern_Scheme_Gradient_Sepia;
             case 33:
                 return R.style.ThemeOverlay_Modern_Scheme_Gradient_BlurpleTwilight;
+            case 34:
+                return R.style.ThemeOverlay_Modern_Scheme_Gradient_ViceCity;
             default:
                 return 0;
         }
@@ -176,7 +178,7 @@ public final class ModernColorScheme {
      */
     public static Drawable backgroundDrawable(Context context) {
         GradientTheme gradient = gradient(context);
-        return gradient != null ? new ModernGradientDrawable(gradient, scrim(background(context)), 0) : null;
+        return gradient != null ? new ModernGradientDrawable(gradient, scrim(background(context), gradient), 0) : null;
     }
 
     /**
@@ -187,7 +189,7 @@ public final class ModernColorScheme {
         Context scheme = themed(context, colorSchemeId);
         GradientTheme gradient = GradientThemes.find(colorSchemeId);
         int background = background(scheme);
-        return gradient != null ? new ModernGradientDrawable(gradient, scrim(background), 0) : new ColorDrawable(background);
+        return gradient != null ? new ModernGradientDrawable(gradient, scrim(background, gradient), 0) : new ColorDrawable(background);
     }
 
     /**
@@ -220,8 +222,12 @@ public final class ModernColorScheme {
         return themed;
     }
 
-    private static int scrim(int background) {
-        return Color.argb(Math.round(255 * GRADIENT_SCRIM_ALPHA), Color.red(background), Color.green(background), Color.blue(background));
+    /**
+     * The scheme's background over its gradient, as opaque as the gradient's overlay takes (e.g. lighter for Vice City)
+     */
+    private static int scrim(int background, GradientTheme gradient) {
+        int alpha = Math.round(255 * GRADIENT_SCRIM_ALPHA * gradient.overlayOpacity);
+        return Color.argb(alpha, Color.red(background), Color.green(background), Color.blue(background));
     }
 
     /**

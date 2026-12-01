@@ -71,7 +71,7 @@ for i, t in enumerate(themes):
     camel = "".join(w.capitalize() for w in key.split("_"))
     res = "color_scheme_" + key.lower()
     rows.append(dict(id=FIRST_ID + i, key=key, name=name, camel=camel, res=res, angle=t["angle"],
-                     stops=t["stops"], **derive(t["stops"])))
+                     stops=t["stops"], overlay=t.get("overlay", 1.0), **derive(t["stops"])))
 
 # GradientThemes.java
 java = []
@@ -89,7 +89,8 @@ import java.util.List;
  * The gradient color schemes (User interface > Color scheme): a linear gradient behind the screens of the modern and hybrid
  * skins, with the panels, rail, accent and cards tinted from it (see modern_schemes_gradient.xml). The classic skin shows them
  * as Dark Grey.<br/>
- * The colors, stops and angles are the dark themes of Discord's client themes. Generated, see gen_gradients.py.
+ * The colors, stops and angles are the dark themes of Discord's client themes, and its limited-time Vice City theme.
+ * Generated, see gen_gradients.py.
  */
 public final class GradientThemes {
     public static final class GradientTheme {
@@ -104,13 +105,22 @@ public final class GradientThemes {
          * Of each color, from 0 to 1 along the gradient line
          */
         public final float[] positions;
+        /**
+         * Of the scrim over the gradient behind the screens, 1 for most (e.g. 0.8: Vice City shows brighter, as in Discord)
+         */
+        public final float overlayOpacity;
 
         public GradientTheme(int id, int nameResId, float angle, int[] colors, float[] positions) {
+            this(id, nameResId, angle, colors, positions, 1);
+        }
+
+        public GradientTheme(int id, int nameResId, float angle, int[] colors, float[] positions, float overlayOpacity) {
             this.id = id;
             this.nameResId = nameResId;
             this.angle = angle;
             this.colors = colors;
             this.positions = positions;
+            this.overlayOpacity = overlayOpacity;
         }
     }
 
@@ -120,15 +130,15 @@ public final class GradientThemes {
 for r in rows:
     colors = ", ".join('Color.parseColor("%s")' % c.upper() for c, _ in r["stops"])
     positions = ", ".join("%sf" % round(p / 100, 4) for _, p in r["stops"])
-    java.append('        // %s\n        add(%d, R.string.%s, %sf,\n                new int[] {%s},\n                new float[] {%s});'
-                % (r["name"], r["id"], r["res"], r["angle"], colors, positions))
+    java.append('        // %s\n        add(%d, R.string.%s, %sf,\n                new int[] {%s},\n                new float[] {%s}, %sf);'
+                % (r["name"], r["id"], r["res"], r["angle"], colors, positions, r["overlay"]))
 java.append("""    }
 
     private GradientThemes() {
     }
 
-    private static void add(int id, int nameResId, float angle, int[] colors, float[] positions) {
-        sThemes.add(new GradientTheme(id, nameResId, angle, colors, positions));
+    private static void add(int id, int nameResId, float angle, int[] colors, float[] positions, float overlayOpacity) {
+        sThemes.add(new GradientTheme(id, nameResId, angle, colors, positions, overlayOpacity));
     }
 
     /**

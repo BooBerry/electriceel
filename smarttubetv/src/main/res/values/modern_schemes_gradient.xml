@@ -221,4 +221,19 @@
         <item name="modernShelfBackground">@color/scheme_grey_shelf_background_dark</item>
     </style>
 
+    <!-- Vice City -->
+    <color name="scheme_gradient_vice_city_background">#0A0A16</color>
+    <color name="scheme_gradient_vice_city_brand">#513510</color>
+    <color name="scheme_gradient_vice_city_accent">#F89A03</color>
+    <color name="scheme_gradient_vice_city_card_background">#090916</color>
+    <style name="ThemeOverlay.Modern.Scheme.Gradient.ViceCity">
+        <item name="modernBackground">@color/scheme_gradient_vice_city_background</item>
+        <item name="modernBrand">@color/scheme_gradient_vice_city_brand</item>
+        <item name="modernAccent">@color/scheme_gradient_vice_city_accent</item>
+        <item name="modernLogo">@mipmap/app_logo</item>
+        <item name="cardDefaultBackground">@color/scheme_gradient_vice_city_card_background</item>
+        <item name="cardSelectedBackground">@color/card_selected_background_white</item>
+        <item name="modernShelfBackground">@color/scheme_grey_shelf_background_dark</item>
+    </style>
+
 </resources>
