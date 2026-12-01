@@ -78,10 +78,10 @@ public class VideoGroupShowsTest {
     }
 
     /**
-     * Search and channel pages have no sidebar section: they're picked in the setting as their own sections
+     * Search, channel pages and the player's suggestions have no sidebar section: they're picked in the setting as their own sections
      */
     @Test
-    public void showIsMarkedInSearchAndOnChannelPages() {
+    public void showIsMarkedInSearchOnChannelPagesAndInSuggestions() {
         mData.setMode(ShowsData.MODE_MARK);
 
         VideoGroup search = VideoGroup.from(new ArrayList<>());
@@ -90,25 +90,46 @@ public class VideoGroupShowsTest {
         VideoGroup channel = VideoGroup.from(new ArrayList<>());
         channel.setType(MediaGroup.TYPE_CHANNEL);
         channel.add(createShow());
-        // The player's suggestions aren't a section of the setting
-        VideoGroup suggestions = VideoGroup.from(new ArrayList<>());
-        suggestions.setType(MediaGroup.TYPE_SUGGESTIONS);
+        VideoGroup suggestions = createSuggestions();
         suggestions.add(createShow());
 
         assertTrue(search.get(0).isShowMarked);
         assertTrue(channel.get(0).isShowMarked);
-        assertFalse(suggestions.get(0).isShowMarked);
+        assertTrue(suggestions.get(0).isShowMarked);
 
         mData.setSectionEnabled(MediaGroup.TYPE_SEARCH, false);
+        mData.setSectionEnabled(MediaGroup.TYPE_SUGGESTIONS, false);
 
         try {
             VideoGroup search2 = VideoGroup.from(new ArrayList<>());
             search2.setType(MediaGroup.TYPE_SEARCH);
             search2.add(createShow());
             assertFalse(search2.get(0).isShowMarked);
+            VideoGroup suggestions2 = createSuggestions();
+            suggestions2.add(createShow());
+            assertFalse(suggestions2.get(0).isShowMarked);
         } finally {
             mData.setSectionEnabled(MediaGroup.TYPE_SEARCH, true);
+            mData.setSectionEnabled(MediaGroup.TYPE_SUGGESTIONS, true);
         }
+    }
+
+    /**
+     * A show card says nothing of the playlist playing, unlike a video of it (see VideoGroup.getFilterSectionId(Video)):
+     * it's hidden from the player's suggestions as elsewhere
+     */
+    @Test
+    public void showIsHiddenFromSuggestions() {
+        mData.setMode(ShowsData.MODE_HIDE);
+
+        Video show = createShow();
+        show.playlistId = "PLshow";
+        VideoGroup suggestions = createSuggestions();
+        suggestions.add(show);
+        suggestions.add(createVideo());
+
+        assertEquals(1, suggestions.getSize());
+        assertEquals("video1", suggestions.get(0).videoId);
     }
 
     @Test
@@ -152,6 +173,12 @@ public class VideoGroupShowsTest {
 
     private static VideoGroup createGroup(int type) {
         return VideoGroup.from(new BrowseSection(type, "Section", BrowseSection.TYPE_GRID, 0));
+    }
+
+    private static VideoGroup createSuggestions() {
+        VideoGroup suggestions = VideoGroup.from(new ArrayList<>());
+        suggestions.setType(MediaGroup.TYPE_SUGGESTIONS);
+        return suggestions;
     }
 
     private static int sShowCount;

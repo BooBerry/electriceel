@@ -481,23 +481,100 @@ public class HiddenVideoResolverTest {
     }
 
     /**
-     * A playlist page opens like a channel page, and the player's suggestions have no section either: neither is a section of the setting
+     * A playlist page opens like a channel page: it's not a section of the setting
      */
     @Test
-    public void playlistPagesAndSuggestionsAreNotChannelPages() {
+    public void playlistPagesAreNotChannelPages() {
         mCollaborationsData.setMode(CollaborationsData.MODE_HIDE);
         mWatchLaterData.setMode(WatchLaterData.MODE_HIDE);
         List<MediaGroup> shown = new ArrayList<>();
 
         HiddenVideoResolver.resolveGroup(mContext, Observable.just(createGroup(MediaGroup.TYPE_CHANNEL_UPLOADS, "VLPLxxxx",
                 createVideo("collab", COLLABORATION), createVideo("later", HUMAN_CHANNEL))), null).subscribe(shown::add);
-        HiddenVideoResolver.resolveGroup(mContext, Observable.just(createGroup(MediaGroup.TYPE_SUGGESTIONS, null,
-                createVideo("collab", COLLABORATION), createVideo("later", HUMAN_CHANNEL))), null).subscribe(shown::add);
 
         assertTrue(mSearches.isEmpty());
         assertEquals(0, mWatchLaterLoads);
         assertEquals(2, VideoGroup.from(shown.get(0)).getSize());
-        assertEquals(2, VideoGroup.from(shown.get(1)).getSize());
+    }
+
+    /**
+     * The player's suggestions are a section of the settings of their own: looked up and hidden there. Not the videos of the playlist
+     * playing (e.g. its playlist, its mix), left alone as on a playlist page.
+     */
+    @Test
+    public void suggestionsAreLookedUpAndHidden() {
+        mCollaborationsData.setMode(CollaborationsData.MODE_HIDE);
+        mWatchLaterData.setMode(WatchLaterData.MODE_HIDE);
+        Video collabInPlaylist = createVideo("collab2", COLLABORATION);
+        collabInPlaylist.playlistId = "PLplaying";
+        Video laterInPlaylist = createVideo("later", HUMAN_CHANNEL);
+        laterInPlaylist.playlistId = "PLplaying";
+        List<MediaGroup> shown = new ArrayList<>();
+
+        HiddenVideoResolver.resolveGroup(mContext, Observable.just(createGroup(MediaGroup.TYPE_SUGGESTIONS, null,
+                createVideo("collab", COLLABORATION), createVideo("later", HUMAN_CHANNEL), createVideo("fresh", HUMAN_CHANNEL))), null)
+                .subscribe(shown::add);
+        HiddenVideoResolver.resolveGroup(mContext, Observable.just(createGroup(MediaGroup.TYPE_SUGGESTIONS, null,
+                collabInPlaylist, laterInPlaylist)), null).subscribe(shown::add);
+
+        assertTrue(mSearches.contains(COLLABORATION));
+        assertEquals(1, mWatchLaterLoads);
+        VideoGroup suggestions = VideoGroup.from(shown.get(0));
+        assertEquals(1, suggestions.getSize());
+        assertEquals("fresh", suggestions.get(0).videoId);
+        VideoGroup playlist = VideoGroup.from(shown.get(1));
+        assertEquals(2, playlist.getSize());
+        assertFalse(playlist.get(0).isCollaboration);
+        assertFalse(playlist.get(1).isInWatchLater);
+    }
+
+    /**
+     * Watch later edited while the player's suggestions are shown: their cards follow it (see VideoGroupObjectAdapter.syncWatchLater),
+     * not the videos of the playlist playing
+     */
+    @Test
+    public void suggestionsFollowWatchLaterEdits() {
+        mWatchLaterData.setMode(WatchLaterData.MODE_MARK);
+        Video inPlaylist = createVideo("fresh2", HUMAN_CHANNEL);
+        inPlaylist.playlistId = "PLplaying";
+        VideoGroup suggestions = VideoGroup.from(createGroup(MediaGroup.TYPE_SUGGESTIONS, null, createVideo("fresh", HUMAN_CHANNEL),
+                inPlaylist));
+
+        assertEquals(VideoGroup.WATCH_LATER_MARK_CHANGED, suggestions.syncWatchLater(suggestions.get(0), true));
+        assertTrue(suggestions.get(0).isInWatchLater);
+        assertEquals(VideoGroup.WATCH_LATER_UNCHANGED, suggestions.syncWatchLater(suggestions.get(1), true));
+        assertFalse(suggestions.get(1).isInWatchLater);
+
+        mWatchLaterData.setMode(WatchLaterData.MODE_HIDE);
+
+        assertEquals(VideoGroup.WATCH_LATER_HIDDEN, suggestions.syncWatchLater(suggestions.get(0), true));
+        assertEquals(VideoGroup.WATCH_LATER_UNCHANGED, suggestions.syncWatchLater(suggestions.get(1), true));
+    }
+
+    /**
+     * Issue #123: a video in Watch later has its label in the player's suggestions too, unless they're left out of the setting
+     */
+    @Test
+    public void watchLaterVideoIsMarkedInSuggestions() {
+        mWatchLaterData.setMode(WatchLaterData.MODE_MARK);
+        List<MediaGroup> shown = new ArrayList<>();
+
+        HiddenVideoResolver.resolveGroup(mContext, Observable.just(createGroup(MediaGroup.TYPE_SUGGESTIONS, null,
+                createVideo("later", HUMAN_CHANNEL), createVideo("fresh", HUMAN_CHANNEL))), null).subscribe(shown::add);
+
+        VideoGroup group = VideoGroup.from(shown.get(0));
+        assertTrue(group.get(0).isInWatchLater);
+        assertFalse(group.get(1).isInWatchLater);
+
+        mWatchLaterData.setSectionEnabled(MediaGroup.TYPE_SUGGESTIONS, false);
+
+        try {
+            VideoGroup leftOut = VideoGroup.from(shown.get(0));
+            assertEquals(2, leftOut.getSize());
+            assertFalse(leftOut.get(0).isInWatchLater);
+        } finally {
+            mWatchLaterData.setSectionEnabled(MediaGroup.TYPE_SUGGESTIONS, true);
+        }
     }
 
     @Test

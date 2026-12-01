@@ -677,11 +677,7 @@ public class VideoGroup {
             return getSection().getId();
         }
 
-        if (getType() == MediaGroup.TYPE_SUGGESTIONS) {
-            return MediaGroup.TYPE_SUGGESTIONS;
-        }
-
-        // Search, a channel page, otherwise none
+        // Search, a channel page or the player's suggestions, otherwise none
         return getFilterSectionId();
     }
 
@@ -950,7 +946,7 @@ public class VideoGroup {
      * Also marks the video when the setting marks instead of hiding, or a channel of it is excluded from the hiding. The names are looked up before the group is created (see HiddenVideoResolver).
      */
     private boolean isHiddenCollaboration(Video video) {
-        int sectionId = getFilterSectionId();
+        int sectionId = getFilterSectionId(video);
 
         // No context before the app is initialized (GlobalPreferences)
         if (video.isChapter || video.videoId == null || sectionId == -1 || GlobalPreferences.context() == null) {
@@ -1024,13 +1020,14 @@ public class VideoGroup {
     }
 
     /**
-     * Watch later marks or hides the card: a video, in a section picked in the Watch later setting, not in the playlist itself
+     * Watch later marks or hides the card: a video, in a section picked in the Watch later setting, not in the playlist itself.
+     * Not a playlist card (e.g. a mix), whose video id is its first video's (see isHideableCard).
      */
     private boolean isWatchLaterCard(Video video) {
-        int sectionId = getFilterSectionId();
+        int sectionId = getFilterSectionId(video);
 
         // No context before the app is initialized (GlobalPreferences)
-        if (video.isChapter || video.videoId == null || sectionId == -1 || GlobalPreferences.context() == null) {
+        if (!isHideableCard(video) || sectionId == -1 || GlobalPreferences.context() == null) {
             return false;
         }
 
@@ -1045,7 +1042,7 @@ public class VideoGroup {
      * Hidden rather than marked, when it's in Watch later
      */
     private boolean isHiddenInWatchLater(Video video) {
-        return WatchLaterManager.instance(GlobalPreferences.context()).isHidden(getFilterSectionId())
+        return WatchLaterManager.instance(GlobalPreferences.context()).isHidden(getFilterSectionId(video))
                 && !isExcludedChannel(FilterExclusionData.FILTER_WATCH_LATER, video);
     }
 
@@ -1053,7 +1050,7 @@ public class VideoGroup {
      * A show (podcast), only in the sections picked in the Shows setting. Also marks the show when the setting marks instead of hiding.
      */
     private boolean isHiddenShow(Video video) {
-        int sectionId = getFilterSectionId();
+        int sectionId = getFilterSectionId(video);
 
         // No context before the app is initialized (GlobalPreferences)
         if (!video.isShow || sectionId == -1 || GlobalPreferences.context() == null) {
@@ -1077,7 +1074,8 @@ public class VideoGroup {
 
     /**
      * A video only the channel's members watch (see Video.membersLabel), hidden by default. Unlike the other filters, also where no
-     * section is (-1, e.g. the player's suggestions): a hidden one is never played next (see MembersData.isHidingEnabledIn).
+     * section is (-1, e.g. a playlist page) and in all of the player's suggestions, whatever the sections picked: a hidden one is never
+     * played next (see MembersData.isHidingEnabledIn).
      * Also marks the video when the setting marks instead of hiding. Each one is remembered, hidden or not, for the next video of
      * autoplay, whose card doesn't say it (see MembersVideos).
      */
@@ -1107,7 +1105,7 @@ public class VideoGroup {
      * is created (see StreamedManager). A stream to come is left alone.
      */
     private boolean isHiddenStreamed(Video video) {
-        int sectionId = getFilterSectionId();
+        int sectionId = getFilterSectionId(video);
 
         // No context before the app is initialized (GlobalPreferences)
         if (video.isChapter || video.videoId == null || video.isUpcoming || sectionId == -1 || GlobalPreferences.context() == null) {
@@ -1270,16 +1268,29 @@ public class VideoGroup {
     }
 
     /**
-     * The section id the Collaborations, Watch later and Shows settings know the group by (see getFilterSectionId(BrowseSection, int))
+     * The section id the Collaborations, Watch later, Shows, Members and Streamed settings know the group by
+     * (see getFilterSectionId(BrowseSection, int))
      */
     public int getFilterSectionId() {
         return getFilterSectionId(getSection(), getAiSListSection());
     }
 
     /**
-     * The section id the Collaborations, Watch later and Shows settings know a group by (see SectionFilterData):
+     * The section id of the card for the Collaborations, Watch later, Shows and Streamed settings: the group's
+     * (see getFilterSectionId()), but none (-1) for a video of the playlist playing in the player's suggestions (e.g. its playlist,
+     * its mix), left alone as on a playlist page and as Not interested leaves it (see isNotInterested)
+     */
+    private int getFilterSectionId(Video video) {
+        int sectionId = getFilterSectionId();
+
+        return sectionId == MediaGroup.TYPE_SUGGESTIONS && video.playlistId != null && isHideableCard(video) ? -1 : sectionId;
+    }
+
+    /**
+     * The section id the Collaborations, Watch later, Shows, Members and Streamed settings know a group by (see SectionFilterData):
      * its sidebar section (SectionFilterData.SECTION_CHANNEL_GROUPS for the one of a subscription group), MediaGroup.TYPE_SEARCH
-     * in search or MediaGroup.TYPE_CHANNEL on a channel page, otherwise -1 (e.g. a playlist page or the player's suggestions)
+     * in search, MediaGroup.TYPE_CHANNEL on a channel page or MediaGroup.TYPE_SUGGESTIONS in the player's suggestions, otherwise -1
+     * (e.g. a playlist page)
      * @param aiSListSection the section AiSListManager finds for the group, only needed without a sidebar section
      */
     public static int getFilterSectionId(BrowseSection section, int aiSListSection) {
@@ -1287,11 +1298,16 @@ public class VideoGroup {
             return section.isChannelGroup() ? SectionFilterData.SECTION_CHANNEL_GROUPS : section.getId();
         }
 
-        if (aiSListSection == AiSListFilterData.SECTION_SEARCH) {
-            return MediaGroup.TYPE_SEARCH;
+        switch (aiSListSection) {
+            case AiSListFilterData.SECTION_SEARCH:
+                return MediaGroup.TYPE_SEARCH;
+            case AiSListManager.SECTION_CHANNEL_PAGE:
+                return MediaGroup.TYPE_CHANNEL;
+            case AiSListFilterData.SECTION_SUGGESTIONS:
+                return MediaGroup.TYPE_SUGGESTIONS;
+            default:
+                return -1;
         }
-
-        return aiSListSection == AiSListManager.SECTION_CHANNEL_PAGE ? MediaGroup.TYPE_CHANNEL : -1;
     }
 
     /**

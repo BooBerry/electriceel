@@ -4,6 +4,7 @@ import android.content.Context;
 
 import androidx.annotation.VisibleForTesting;
 
+import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 
 import java.util.Arrays;
@@ -17,8 +18,8 @@ import java.util.Set;
  * the style of their badge, which isn't translated (see MediaItem.getMembersLabel). Hidden by default: a video the account can't watch
  * shows the reason on a black screen.<br/>
  * Shown once the account is found to be a member of a channel, any channel (see onMembershipsRead).<br/>
- * Unlike the other filters, it also applies where no section is (the player's suggestions, a playlist page): a hidden one is never
- * played, not even next (see isHidingEverywhere).
+ * Unlike the other filters, it also applies where no section is (a playlist page) and in all of the player's suggestions: a hidden
+ * one is never played, not even next (see isHidingEverywhere).
  */
 public class MembersData extends SectionFilterData {
     // The channels the account was found to be a member of, ever (see onMembershipsRead)
@@ -53,20 +54,35 @@ public class MembersData extends SectionFilterData {
     }
 
     /**
-     * Hidden from the group: in a section, as its setting says; where no section is (-1, e.g. the player's suggestions), whenever the
-     * mode is Hide and the quick toggle isn't off
+     * Not the player's suggestions, which go with autoplay rather than with a section picked (see isHidingEnabledIn)
+     */
+    @Override
+    public boolean isFilteredSection(int sectionId) {
+        return sectionId != MediaGroup.TYPE_SUGGESTIONS && super.isFilteredSection(sectionId);
+    }
+
+    /**
+     * Hidden from the group: in a section, as its setting says; where no section is (-1, e.g. a playlist page) and in the player's
+     * suggestions, whenever the mode is Hide and the quick toggle isn't off
      *
      * @param sectionId the section of the group (see VideoGroup.getFilterSectionId), -1 for none
      */
     public boolean isHidingEnabledIn(int sectionId) {
-        return sectionId == -1 ? isHidingEverywhere() : isHidingEnabled(sectionId);
+        return isEverywhereSection(sectionId) ? isHidingEverywhere() : isHidingEnabled(sectionId);
     }
 
     /**
      * Marked in the group, when it's not hidden (see isHidingEnabledIn)
      */
     public boolean isMarkingEnabledIn(int sectionId) {
-        return sectionId == -1 ? getMode() != MODE_SHOW && !isHidingEverywhere() : isMarkingEnabled(sectionId);
+        return isEverywhereSection(sectionId) ? getMode() != MODE_SHOW && !isHidingEverywhere() : isMarkingEnabled(sectionId);
+    }
+
+    /**
+     * Goes by the mode alone, as autoplay does (see isHidingEverywhere)
+     */
+    private static boolean isEverywhereSection(int sectionId) {
+        return sectionId == -1 || sectionId == MediaGroup.TYPE_SUGGESTIONS;
     }
 
     /**

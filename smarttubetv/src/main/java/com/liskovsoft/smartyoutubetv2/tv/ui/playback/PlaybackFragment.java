@@ -1811,6 +1811,20 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
             VideoGroupObjectAdapter videoGroupAdapter = new VideoGroupObjectAdapter(group, presenter);
 
             mVideoGroupAdapters.put(videoGroupId, videoGroupAdapter);
+            // Its last card hidden as in Watch later: no empty row is left, as after a removal (see removeSuggestions).
+            // Not another row with its id.
+            videoGroupAdapter.setOnEmptied(() -> {
+                if (mRowsAdapter == null || mVideoGroupAdapters.get(videoGroupId) != videoGroupAdapter) {
+                    return;
+                }
+
+                int index = getRowAdapterIndex(videoGroupAdapter);
+
+                if (index != -1) {
+                    mVideoGroupAdapters.remove(videoGroupId);
+                    mRowsAdapter.removeItems(index, 1);
+                }
+            });
 
             ListRow row = new ListRow(rowHeader, videoGroupAdapter);
 

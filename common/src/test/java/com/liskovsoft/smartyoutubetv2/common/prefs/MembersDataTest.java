@@ -27,7 +27,7 @@ import static org.junit.Assert.assertTrue;
 @Config(sdk = 28)
 public class MembersDataTest {
     /**
-     * No section: e.g. the player's suggestions (see VideoGroup.getFilterSectionId)
+     * No section: e.g. a playlist page (see VideoGroup.getFilterSectionId)
      */
     private static final int NO_SECTION = -1;
     private static final String CHANNEL = "UCFLwN7vRu8M057qJF8TsBaA";
@@ -56,6 +56,7 @@ public class MembersDataTest {
         assertTrue(data.isHidingEnabledIn(MediaGroup.TYPE_SUBSCRIPTIONS));
         assertTrue(data.isHidingEnabledIn(MediaGroup.TYPE_CHANNEL));
         assertTrue(data.isHidingEnabledIn(NO_SECTION));
+        assertTrue(data.isHidingEnabledIn(MediaGroup.TYPE_SUGGESTIONS));
         assertTrue(data.isHidingEverywhere());
     }
 
@@ -80,6 +81,7 @@ public class MembersDataTest {
         assertFalse(data.isHidingEverywhere());
         assertTrue(data.isMarkingEnabledIn(MediaGroup.TYPE_HOME));
         assertTrue(data.isMarkingEnabledIn(NO_SECTION));
+        assertTrue(data.isMarkingEnabledIn(MediaGroup.TYPE_SUGGESTIONS));
     }
 
     @Test
@@ -103,6 +105,19 @@ public class MembersDataTest {
         assertFalse(data.isHidingEnabledIn(MediaGroup.TYPE_HOME));
         assertFalse(data.isMarkingEnabledIn(MediaGroup.TYPE_HOME));
         assertTrue(data.isHidingEnabledIn(NO_SECTION));
+    }
+
+    /**
+     * The player's suggestions aren't a section of the setting, unlike for the other filters: they go by the mode, as autoplay does
+     */
+    @Test
+    public void suggestionsGoByTheModeAlone() {
+        MembersData data = getData();
+        data.setSectionEnabled(MediaGroup.TYPE_SUGGESTIONS, false);
+
+        assertFalse(data.isFilteredSection(MediaGroup.TYPE_SUGGESTIONS));
+        assertTrue(data.isHidingEnabledIn(MediaGroup.TYPE_SUGGESTIONS));
+        assertFalse(data.isMarkingEnabledIn(MediaGroup.TYPE_SUGGESTIONS));
     }
 
     /**

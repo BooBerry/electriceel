@@ -94,24 +94,43 @@ public class VideoGroupStreamedTest {
     }
 
     /**
-     * Search and channel pages have no sidebar section: they're picked in the setting as their own sections
+     * Search, channel pages and the player's suggestions have no sidebar section: they're picked in the setting as their own sections
      */
     @Test
-    public void streamedIsMarkedInSearchAndOnChannelPages() {
+    public void streamedIsMarkedInSearchOnChannelPagesAndInSuggestions() {
         VideoGroup search = VideoGroup.from(new ArrayList<>());
         search.setType(MediaGroup.TYPE_SEARCH);
         search.add(createStreamed("Channel • Streamed 2 weeks ago"));
         VideoGroup channel = VideoGroup.from(new ArrayList<>());
         channel.setType(MediaGroup.TYPE_CHANNEL);
         channel.add(createStreamed("Channel • Streamed 2 weeks ago"));
-        // The player's suggestions aren't a section of the setting
-        VideoGroup suggestions = VideoGroup.from(new ArrayList<>());
-        suggestions.setType(MediaGroup.TYPE_SUGGESTIONS);
+        VideoGroup suggestions = createSuggestions();
         suggestions.add(createStreamed("Channel • Streamed 2 weeks ago"));
 
         assertTrue(search.get(0).isStreamedMarked);
         assertTrue(channel.get(0).isStreamedMarked);
+        assertTrue(suggestions.get(0).isStreamedMarked);
+    }
+
+    /**
+     * In the player's suggestions, the videos of the playlist playing (e.g. its playlist, its mix) are left alone, as on a playlist
+     * page: the others are hidden
+     */
+    @Test
+    public void playlistPlayingIsLeftAloneInSuggestions() {
+        mData.setMode(StreamedData.MODE_HIDE);
+
+        Video inPlaylist = createStreamed("Channel • Streamed 2 weeks ago");
+        inPlaylist.playlistId = "PLplaying";
+        VideoGroup suggestions = createSuggestions();
+        suggestions.add(inPlaylist);
+        suggestions.add(createStreamed("Channel • Streamed 3 weeks ago"));
+        suggestions.add(createVideo());
+
+        assertEquals(2, suggestions.getSize());
+        assertEquals(inPlaylist.videoId, suggestions.get(0).videoId);
         assertFalse(suggestions.get(0).isStreamedMarked);
+        assertEquals("video1", suggestions.get(1).videoId);
     }
 
     @Test
@@ -239,6 +258,12 @@ public class VideoGroupStreamedTest {
 
     private static VideoGroup createGroup(int type) {
         return VideoGroup.from(new BrowseSection(type, "Section", BrowseSection.TYPE_GRID, 0));
+    }
+
+    private static VideoGroup createSuggestions() {
+        VideoGroup suggestions = VideoGroup.from(new ArrayList<>());
+        suggestions.setType(MediaGroup.TYPE_SUGGESTIONS);
+        return suggestions;
     }
 
     private static int sStreamedCount;

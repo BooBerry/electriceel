@@ -23,7 +23,6 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.TopChannelsData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.WatchLaterData;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Map.Entry;
 
@@ -36,7 +35,8 @@ public class SectionFilterSettingsPresenter extends BasePresenter<Void> {
     // Outside the sidebar: the title, the section id the filter knows it by (see VideoGroup.getFilterSectionId)
     private static final int[][] PAGE_SECTIONS = {
             {R.string.title_search, MediaGroup.TYPE_SEARCH},
-            {R.string.channel_pages, MediaGroup.TYPE_CHANNEL}
+            {R.string.channel_pages, MediaGroup.TYPE_CHANNEL},
+            {R.string.suggestions, MediaGroup.TYPE_SUGGESTIONS}
     };
     private final SectionFilterData mData;
     private final SidebarService mSidebarService;
@@ -44,7 +44,7 @@ public class SectionFilterSettingsPresenter extends BasePresenter<Void> {
     private final int[][] mModes; // the title of each mode, the mode
     private final int mMarkDescResId;
     private final int mSectionsResId; // the title of the sections, or 0 for a filter of a single section: there's nothing to pick
-    private final boolean mHasPageSections; // also in search and on channel pages
+    private final boolean mHasPageSections; // also in search, on channel pages and in the player's suggestions
     private final int mExclusionFilter; // the FilterExclusionData.FILTER_* channels are excluded from, or 0
     private final boolean mHasQuickToggle; // the button on the main screen turns the hiding off and on (see QuickTogglePresenter)
 
@@ -179,7 +179,8 @@ public class SectionFilterSettingsPresenter extends BasePresenter<Void> {
     }
 
     /**
-     * The same sections as Hide videos older than, then Search and Channel pages for a filter of videos found there too.
+     * The same sections as Hide videos older than, then Search, Channel pages and the player's Suggestions for a filter of videos found
+     * there too, as far as it applies there (see SectionFilterData.isFilteredSection).
      * Such a filter has the sections of the subscription groups too, after Subscriptions.
      * All is first: it checks or unchecks the others, and it's checked while they all are.
      * None for a filter of a single section.
@@ -202,7 +203,11 @@ public class SectionFilterSettingsPresenter extends BasePresenter<Void> {
         }
 
         if (mHasPageSections) {
-            titledSections.addAll(Arrays.asList(PAGE_SECTIONS));
+            for (int[] section : PAGE_SECTIONS) {
+                if (mData.isFilteredSection(section[1])) {
+                    titledSections.add(section);
+                }
+            }
         }
 
         List<OptionItem> sections = new ArrayList<>();
