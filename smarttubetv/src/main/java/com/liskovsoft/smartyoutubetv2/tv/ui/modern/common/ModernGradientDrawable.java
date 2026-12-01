@@ -27,22 +27,47 @@ public class ModernGradientDrawable extends Drawable {
     private final Paint mPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint mScrimPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF mRect = new RectF();
+    private final Paint mFrostPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final int mFrostColor;
+    /**
+     * Where the gradient lies, in the drawable's coordinates: e.g. the whole window, for a panel that shows the part of the
+     * screen's gradient behind it. Null: the bounds.
+     */
+    private Rect mFrame;
 
     /**
      * @param scrimColor over the gradient, with its alpha. 0: none.
      */
     public ModernGradientDrawable(GradientTheme theme, int scrimColor, float cornerRadius) {
+        this(theme, scrimColor, 0, cornerRadius);
+    }
+
+    /**
+     * @param frostColor over the scrim, with its alpha (e.g. a light tint: frosted glass). 0: none.
+     */
+    public ModernGradientDrawable(GradientTheme theme, int scrimColor, int frostColor, float cornerRadius) {
         mTheme = theme;
         mScrimColor = scrimColor;
+        mFrostColor = frostColor;
         mCornerRadius = cornerRadius;
         mScrimPaint.setColor(scrimColor);
+        mFrostPaint.setColor(frostColor);
+    }
+
+    /**
+     * The gradient spans this rectangle (e.g. the window, in the drawable's coordinates) rather than the bounds
+     */
+    public void setFrame(Rect frame) {
+        mFrame = frame != null ? new Rect(frame) : null;
+        mPaint.setShader(createShader(mFrame != null ? mFrame : getBounds()));
+        invalidateSelf();
     }
 
     @Override
     protected void onBoundsChange(Rect bounds) {
         super.onBoundsChange(bounds);
         mRect.set(bounds);
-        mPaint.setShader(createShader(bounds));
+        mPaint.setShader(createShader(mFrame != null ? mFrame : bounds));
     }
 
     private Shader createShader(Rect bounds) {
@@ -68,12 +93,19 @@ public class ModernGradientDrawable extends Drawable {
             canvas.drawRect(mRect, mPaint);
         }
 
-        if (mScrimColor != 0) {
-            if (mCornerRadius > 0) {
-                canvas.drawRoundRect(mRect, mCornerRadius, mCornerRadius, mScrimPaint);
-            } else {
-                canvas.drawRect(mRect, mScrimPaint);
-            }
+        drawOverlay(canvas, mScrimColor, mScrimPaint);
+        drawOverlay(canvas, mFrostColor, mFrostPaint);
+    }
+
+    private void drawOverlay(Canvas canvas, int color, Paint paint) {
+        if (color == 0) {
+            return;
+        }
+
+        if (mCornerRadius > 0) {
+            canvas.drawRoundRect(mRect, mCornerRadius, mCornerRadius, paint);
+        } else {
+            canvas.drawRect(mRect, paint);
         }
     }
 
@@ -98,7 +130,9 @@ public class ModernGradientDrawable extends Drawable {
             @NonNull
             @Override
             public Drawable newDrawable() {
-                return new ModernGradientDrawable(mTheme, mScrimColor, mCornerRadius);
+                ModernGradientDrawable drawable = new ModernGradientDrawable(mTheme, mScrimColor, mFrostColor, mCornerRadius);
+                drawable.setFrame(mFrame);
+                return drawable;
             }
 
             @Override

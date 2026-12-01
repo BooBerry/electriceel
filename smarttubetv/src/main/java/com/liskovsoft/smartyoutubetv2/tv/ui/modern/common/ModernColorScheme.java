@@ -29,6 +29,11 @@ public final class ModernColorScheme {
      * Of the scheme's background over its gradient, behind the screens: the gradient shows, white text stays readable
      */
     private static final float GRADIENT_SCRIM_ALPHA = 0.65f;
+    /**
+     * The open side menu over a gradient: less of the scrim than the screen (lifted), and a white frost
+     */
+    private static final float RAIL_SCRIM_FRACTION = 0.55f;
+    private static final int RAIL_FROST_ALPHA = 0x1A;
 
     private ModernColorScheme() {
     }
@@ -179,6 +184,23 @@ public final class ModernColorScheme {
     public static Drawable backgroundDrawable(Context context) {
         GradientTheme gradient = gradient(context);
         return gradient != null ? new ModernGradientDrawable(gradient, scrim(background(context), gradient), 0) : null;
+    }
+
+    /**
+     * The open side menu of a gradient scheme (see ModernNavRail): frosted glass over the screen's gradient, which stays where
+     * it is (the drawable's frame is set to the window). Null for the other schemes: their brand color.
+     */
+    public static ModernGradientDrawable railDrawable(Context context) {
+        GradientTheme gradient = gradient(context);
+
+        if (gradient == null) {
+            return null;
+        }
+
+        int background = background(context);
+        int scrimAlpha = Math.round(255 * GRADIENT_SCRIM_ALPHA * gradient.overlayOpacity * RAIL_SCRIM_FRACTION);
+        int scrim = Color.argb(scrimAlpha, Color.red(background), Color.green(background), Color.blue(background));
+        return new ModernGradientDrawable(gradient, scrim, Color.argb(RAIL_FROST_ALPHA, 255, 255, 255), 0);
     }
 
     /**
