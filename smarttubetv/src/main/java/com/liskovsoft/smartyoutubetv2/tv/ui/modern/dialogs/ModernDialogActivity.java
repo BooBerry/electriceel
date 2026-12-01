@@ -12,6 +12,7 @@ import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.AppDialogActivity;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernColorScheme;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernEdgeFade;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernStyle;
 
 /**
  * Dialogs of the modern interface.<br/>
@@ -51,6 +52,11 @@ public class ModernDialogActivity extends AppDialogActivity {
     protected void initTheme() {
         setTheme(R.style.Theme_Modern_Preferences);
         ModernColorScheme.applyKeepingWindow(this);
+
+        // The hybrid skin: the checkboxes of the panels in the accent of the scheme (the pages draw their own rows)
+        if (ModernStyle.isHybrid()) {
+            getTheme().applyStyle(R.style.ThemeOverlay_Modern_HybridPanels, true);
+        }
     }
 
     @Override

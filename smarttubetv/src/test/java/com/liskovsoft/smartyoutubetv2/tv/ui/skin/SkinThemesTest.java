@@ -3,11 +3,16 @@ package com.liskovsoft.smartyoutubetv2.tv.ui.skin;
 import android.app.Application;
 import android.content.Context;
 import android.content.res.Resources;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.drawable.Drawable;
 import android.util.TypedValue;
 import android.view.ContextThemeWrapper;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.CompoundButton;
 import android.widget.ImageView;
 
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
@@ -21,8 +26,10 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.ConscryptMode;
+import org.robolectric.annotation.GraphicsMode;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import static org.junit.Assert.assertEquals;
@@ -39,6 +46,8 @@ import static org.junit.Assert.assertTrue;
 @Config(sdk = 33, application = Application.class)
 // The app's Conscrypt has no native library here, and no TLS is used
 @ConscryptMode(ConscryptMode.Mode.OFF)
+// The checkboxes are drawn to read their colors
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class SkinThemesTest {
     /**
      * A new color scheme can't ship without its look in the modern skin
@@ -156,6 +165,85 @@ public class SkinThemesTest {
 
         assertNotNull(getMenuArrow(R.style.Theme_Modern_Preferences).getImageTintList());
         assertNotNull(getReorderHandle(R.style.Theme_Modern_Preferences).getImageTintList());
+    }
+
+    /**
+     * The checkboxes of the side panels (context menus) in the hybrid skin: checked in the accent of every scheme, focused or
+     * not (but Monochrome's on the focused row), unchecked as in the modern skin, and the size of the modern ones in every
+     * state so the titles don't move. The modern skin keeps its white ones.
+     */
+    @Test
+    public void hybridPanelCheckBoxesAreCheckedInTheAccent() {
+        int[][] states = {
+                {android.R.attr.state_checked},
+                {android.R.attr.state_checked, android.R.attr.state_focused},
+                {},
+                {android.R.attr.state_focused},
+        };
+
+        for (ColorScheme scheme : MainUIData.instance(getContext()).getColorSchemes()) {
+            Context modern = newPanelContext(scheme, false);
+            Context hybrid = newPanelContext(scheme, true);
+            int accent = ModernColorScheme.accent(hybrid);
+            boolean monochrome = ModernColorScheme.getOverlayResId(scheme.id) == R.style.ThemeOverlay_Modern_Scheme_Monochrome;
+
+            for (int[] state : states) {
+                String name = "Scheme " + scheme.id + ", state " + Arrays.toString(state);
+                Drawable modernBox = getPanelCheckBox(modern, state);
+                Drawable hybridBox = getPanelCheckBox(hybrid, state);
+                boolean checked = state.length > 0 && state[0] == android.R.attr.state_checked;
+                boolean focused = state.length > 0 && state[state.length - 1] == android.R.attr.state_focused;
+
+                assertEquals(name, modernBox.getIntrinsicWidth(), hybridBox.getIntrinsicWidth());
+                assertEquals(name, modernBox.getIntrinsicHeight(), hybridBox.getIntrinsicHeight());
+
+                if (checked) {
+                    // The modern skin: white, dark on the white pill of the focused row
+                    int modernColor = focused ? getContext().getColor(R.color.modern_on_light) : Color.WHITE;
+                    assertEquals(name, modernColor, getBoxEdgeColor(modernBox));
+                    // Monochrome's light grey vanishes on the pill: the focused row has the dark box there
+                    int hybridColor = focused && monochrome ? getContext().getColor(R.color.modern_on_light) : accent;
+                    assertEquals(name, hybridColor, getBoxEdgeColor(hybridBox));
+                } else {
+                    assertEquals(name, getBoxEdgeColor(modernBox), getBoxEdgeColor(hybridBox));
+                }
+            }
+        }
+    }
+
+    /**
+     * The theme of a side panel as ModernDialogActivity sets it
+     */
+    private static Context newPanelContext(ColorScheme scheme, boolean hybrid) {
+        ContextThemeWrapper context = new ContextThemeWrapper(getContext(), R.style.Theme_Modern_Preferences);
+        context.getTheme().applyStyle(ModernColorScheme.getOverlayResId(scheme.id), true);
+
+        if (hybrid) {
+            context.getTheme().applyStyle(R.style.ThemeOverlay_Modern_HybridPanels, true);
+        }
+
+        return context;
+    }
+
+    /**
+     * The checkbox of a row of a checkbox list in a side panel, in the given state
+     */
+    private static Drawable getPanelCheckBox(Context context, int[] state) {
+        View row = LayoutInflater.from(context).inflate(R.layout.leanback_list_preference_item_multi, null, false);
+        Drawable box = ((CompoundButton) row.findViewById(R.id.button)).getButtonDrawable();
+        assertNotNull(box);
+        box.setState(state);
+        return box.getCurrent();
+    }
+
+    /**
+     * The color in the middle of the start edge of the box (x 160 of the 960 viewport, the edge is 120 to 200)
+     */
+    private static int getBoxEdgeColor(Drawable box) {
+        Bitmap bitmap = Bitmap.createBitmap(96, 96, Bitmap.Config.ARGB_8888);
+        box.setBounds(0, 0, 96, 96);
+        box.draw(new Canvas(bitmap));
+        return bitmap.getPixel(17, 48);
     }
 
     private static ImageView getMenuArrow(int themeResId) {

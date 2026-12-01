@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The checkboxes of the panels in the hybrid skin (ThemeOverlay.Modern.HybridPanels): modern_pref_checkbox, checked in the
+     accent of the color scheme, as the classic panels draw them in theirs and the switches of the panels are on
+     (modern_switch_thumb). On the white pill of the focused row in modernAccentOnPill: the accent, dark in Monochrome.
+     Same size in every state: the title never moves. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_checked="true" android:state_focused="true" android:drawable="@drawable/modern_ic_check_box_accent_on_pill" />
+    <item android:state_checked="true" android:drawable="@drawable/modern_ic_check_box_accent" />
+    <item android:state_focused="true" android:drawable="@drawable/modern_ic_check_box_outline_blank_on_light" />
+    <item android:drawable="@drawable/modern_ic_check_box_outline_blank" />
+</selector>

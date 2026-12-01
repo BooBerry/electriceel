@@ -25,6 +25,9 @@
     <attr name="modernShelfBackground" format="reference|color" />
     <attr name="modernBrand" format="reference|color" />
     <attr name="modernAccent" format="reference|color" />
+    <!-- The accent on the white pill of a focused row (the checked checkboxes of the hybrid panels): the accent, dark where it
+         doesn't show on the pill (Monochrome) -->
+    <attr name="modernAccentOnPill" format="reference|color" />
     <attr name="modernLogo" format="reference" />
     <attr name="modernPlayerScrimControls" format="reference" />
     <attr name="modernPlayerScrimSuggestions" format="reference" />

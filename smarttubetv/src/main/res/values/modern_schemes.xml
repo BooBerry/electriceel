@@ -37,6 +37,13 @@
         <item name="shelfBackground">?attr/modernShelfBackground</item>
     </style>
 
+    <!-- The side panels of the hybrid skin (context menus, the player's panels, see ModernDialogActivity): the checkboxes
+         checked in the accent of the scheme, as the classic panels draw them in theirs -->
+    <style name="ThemeOverlay.Modern.HybridPanels" parent="">
+        <item name="modernPrefCheckBox">@drawable/modern_pref_checkbox_accent</item>
+        <item name="modernPrefCheckBoxStyle">@style/Modern.Pref.CheckBox.Accent</item>
+    </style>
+
     <!-- The modern skin: the background of the scheme behind the cards. Applied over the theme again when the screen
          takes a picked skin before it's recreated (re-setting the same theme keeps the hybrid overlay's values) -->
     <style name="ThemeOverlay.Modern.Window" parent="">
@@ -98,6 +105,8 @@
         <item name="cardSelectedBackground">@color/card_selected_background_white_grey</item>
         <item name="modernShelfBackground">@color/scheme_red_shelf_background_dark</item>
         <item name="modernAccent">@color/light_grey</item>
+        <!-- The light grey vanishes on the white pill of a focused row -->
+        <item name="modernAccentOnPill">@color/modern_on_light</item>
         <item name="modernLogo">@mipmap/app_logo_semi_grey</item>
     </style>
 

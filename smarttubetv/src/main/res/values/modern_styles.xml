@@ -53,6 +53,11 @@
         <item name="android:background">@null</item>
     </style>
 
+    <!-- Hybrid skin (ThemeOverlay.Modern.HybridPanels): checked in the accent of the color scheme -->
+    <style name="Modern.Pref.CheckBox.Accent">
+        <item name="android:button">@drawable/modern_pref_checkbox_accent</item>
+    </style>
+
     <!-- The switches of the panels (SwitchPreference rows and the toggles of the lists, see
          dialog_list_preference_item_switch): on in the accent of the scheme, as the framework draws them in the
          colorAccent, which is white in the panels and vanishes on the white pill of the focused row -->
@@ -106,6 +111,7 @@
         <item name="android:selectableItemBackground">@drawable/modern_pref_item_bg</item>
         <item name="modernBackground">@color/modern_bg</item>
         <item name="modernAccent">@color/modern_progress</item>
+        <item name="modernAccentOnPill">?attr/modernAccent</item>
         <item name="modernPrefPanelBackground">?attr/modernBackground</item>
         <item name="modernPrefTitleBackground">?attr/modernBackground</item>
         <item name="modernPrefItemTextColor">@color/modern_pill_text</item>
