@@ -2,9 +2,9 @@ package com.liskovsoft.smartyoutubetv2.tv.presenter;
 
 import android.app.Activity;
 import android.content.Context;
+import android.content.ContextWrapper;
 import android.graphics.Bitmap;
 import android.graphics.Typeface;
-import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
 import android.os.Build.VERSION;
 import android.text.SpannableString;
@@ -48,6 +48,7 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.WatchLaterData;
 import com.liskovsoft.smartyoutubetv2.common.utils.CardImageUrls;
 import com.liskovsoft.smartyoutubetv2.common.utils.ClickbaitRemover;
 import com.liskovsoft.smartyoutubetv2.common.utils.CompactInfo;
+import com.liskovsoft.smartyoutubetv2.common.utils.ImageRefresh;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.base.LongClickPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.ui.browse.video.GridFragmentHelper;
@@ -197,6 +198,39 @@ public class VideoCardPresenter extends LongClickPresenter {
             return;
         }
 
+        loadImage(cardView, video, imageUrl);
+    }
+
+    /**
+     * Its image changed at its url (see ImageRefresh): the new one, in place of the one it shows, which stays till it's in
+     */
+    private void refreshImage(ComplexImageCardView cardView, Video video, String imageUrl) {
+        // Not a card recycled for another video, nor one of a closed screen (later than its bind: Glide can't load for it)
+        if (!isImageShown(cardView, imageUrl) || isActivityDestroyed(cardView.getContext())) {
+            return;
+        }
+
+        loadImage(cardView, video, imageUrl);
+    }
+
+    /**
+     * Also through the wrappers of the context (e.g. a theme's), as Glide finds it
+     */
+    private static boolean isActivityDestroyed(Context context) {
+        Context current = context;
+
+        while (current instanceof ContextWrapper) {
+            if (current instanceof Activity) {
+                return ((Activity) current).isDestroyed();
+            }
+            current = ((ContextWrapper) current).getBaseContext();
+        }
+
+        return false;
+    }
+
+    private void loadImage(ComplexImageCardView cardView, Video video, String imageUrl) {
+        Context context = cardView.getContext();
         mShownImages.remove(cardView);
 
         // A new or recycled card has no image (see onUnbindViewHolder). One bound again in place (e.g. synced) has it, so it isn't hidden.
@@ -207,7 +241,7 @@ public class VideoCardPresenter extends LongClickPresenter {
         }
 
         // A new image of a card bound again in place (e.g. DeArrow's): the one it shows stays till the new one is in
-        Drawable shownImage = isHeld ? null : copyOfShownImage(cardView);
+        Drawable shownImage = isHeld ? null : ViewUtil.copyOfImage(cardView.getMainImageView());
 
         // Each failed url falls back to the next one, the last to the placeholder
         List<String> urls = sImageUrls.get(imageUrl, video.cardImageUrl, video.videoId);
@@ -215,6 +249,8 @@ public class VideoCardPresenter extends LongClickPresenter {
 
         for (int i = urls.size() - 1; i >= 0; i--) {
             String url = urls.get(i);
+            // Its version: one that changed at its url is downloaded again (see ImageRefresh)
+            long version = ImageRefresh.getVersion(context, url);
             RequestBuilder<Drawable> fallback = request;
 
             request = Glide.with(context)
@@ -230,8 +266,9 @@ public class VideoCardPresenter extends LongClickPresenter {
                     // com.liskovsoft.smartyoutubetv2.tv.util.CacheGlideModule
                     // Cache makes app crashing on old android versions
                     .diskCacheStrategy(VERSION.SDK_INT > 21 ? getDiskCacheStrategy(url) : DiskCacheStrategy.NONE)
+                    .signature(ImageRefresh.getSignature(version))
                     .listener(mErrorListener)
-                    .addListener(new ImageListener(cardView, imageUrl, isHeld, fallback == null));
+                    .addListener(new ImageListener(cardView, video, imageUrl, version, isHeld, fallback == null));
 
             request = fallback != null ? request.error(fallback) : request.error(R.drawable.card_placeholder); // R.color.lb_grey
         }
@@ -551,32 +588,6 @@ public class VideoCardPresenter extends LongClickPresenter {
         return false;
     }
 
-    /**
-     * A copy of the image the card shows, or null when it shows none. Not the image itself: its bitmap goes back to Glide's pool
-     * when the new load starts.
-     */
-    @Nullable
-    private static Drawable copyOfShownImage(ComplexImageCardView cardView) {
-        Drawable shown = cardView.getMainImageView().getDrawable();
-
-        if (shown instanceof BitmapDrawable) {
-            Bitmap bitmap = ((BitmapDrawable) shown).getBitmap();
-
-            if (bitmap == null || bitmap.isRecycled()) {
-                return null;
-            }
-
-            Bitmap.Config config = bitmap.getConfig() != null ? bitmap.getConfig() : Bitmap.Config.ARGB_8888;
-            Bitmap copy = bitmap.copy(config, false);
-
-            return copy != null ? new BitmapDrawable(cardView.getResources(), copy) : null;
-        }
-
-        Drawable.ConstantState state = shown != null ? shown.getConstantState() : null;
-
-        return state != null ? state.newDrawable(cardView.getResources()) : null;
-    }
-
     private boolean isImageShown(ComplexImageCardView cardView, String imageUrl) {
         Pair<String, String> shown = mShownImages.get(cardView);
 
@@ -586,17 +597,21 @@ public class VideoCardPresenter extends LongClickPresenter {
 
     /**
      * Notes the image the card shows, and shows the held card when it's in. Each url falls back to the next one
-     * (see onBindViewHolder), so only the failure of the last counts.
+     * (see onBindViewHolder), so only the failure of the last counts. The image shown is checked (see ImageRefresh).
      */
     private final class ImageListener implements RequestListener<Drawable> {
         private final ComplexImageCardView mCard;
+        private final Video mVideo;
         private final String mImageUrl;
+        private final long mVersion;
         private final boolean mIsHeld;
         private final boolean mIsLast;
 
-        ImageListener(ComplexImageCardView card, String imageUrl, boolean isHeld, boolean isLast) {
+        ImageListener(ComplexImageCardView card, Video video, String imageUrl, long version, boolean isHeld, boolean isLast) {
             mCard = card;
+            mVideo = video;
             mImageUrl = imageUrl;
+            mVersion = version;
             mIsHeld = isHeld;
             mIsLast = isLast;
         }
@@ -617,6 +632,8 @@ public class VideoCardPresenter extends LongClickPresenter {
             if (mIsHeld) {
                 mHold.ready(mCard);
             }
+
+            ImageRefresh.onShown(mCard.getContext(), model, mVersion, dataSource, () -> refreshImage(mCard, mVideo, mImageUrl));
 
             return false;
         }
