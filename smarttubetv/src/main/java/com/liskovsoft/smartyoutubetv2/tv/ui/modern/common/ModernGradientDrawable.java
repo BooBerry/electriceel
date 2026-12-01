@@ -81,11 +81,13 @@ public class ModernGradientDrawable extends Drawable {
     }
 
     private static void updateFrame(View view) {
-        if (!(view.getBackground() instanceof ModernGradientDrawable) || !view.isLaidOut()) {
+        View root = view.getRootView();
+
+        // Not by isLaidOut(): the view is laid out only after its layout listeners (View#layout), the first frame would be missed
+        if (!(view.getBackground() instanceof ModernGradientDrawable) || view.getWidth() == 0 || root.getWidth() == 0) {
             return;
         }
 
-        View root = view.getRootView();
         int[] location = new int[2];
         view.getLocationInWindow(location);
         ((ModernGradientDrawable) view.getBackground()).setFrame(
