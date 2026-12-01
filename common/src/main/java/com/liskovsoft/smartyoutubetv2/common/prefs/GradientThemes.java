@@ -29,7 +29,8 @@ public final class GradientThemes {
          */
         public final float[] positions;
         /**
-         * Of the scrim over the gradient behind the screens, 1 for most (e.g. 0.8: Vice City shows brighter, as in Discord)
+         * Discord's overlay opacity multiplier, 1 for most (Vice City: 0.8). Its client themes ignore it (their layers take the
+         * opacity mix instead), and so do we (see ModernColorScheme.Layer): kept for the themes that would use it.
          */
         public final float overlayOpacity;
 

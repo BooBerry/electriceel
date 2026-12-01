@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <merge xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- The panel of the categories, up to the divider: a layer of a gradient color scheme, nothing for the others -->
+    <View
+        android:id="@+id/modern_dialog_page_sidebar"
+        android:layout_width="@dimen/modern_dialog_page_divider_x"
+        android:layout_height="match_parent" />
+
     <TextView
         android:id="@+id/modern_dialog_page_title"
         android:layout_width="wrap_content"

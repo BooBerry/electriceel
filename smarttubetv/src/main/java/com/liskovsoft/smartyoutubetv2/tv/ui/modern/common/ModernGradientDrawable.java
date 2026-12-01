@@ -9,16 +9,21 @@ import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.Shader;
 import android.graphics.drawable.Drawable;
+import android.view.View;
 
 import androidx.annotation.NonNull;
+
+import com.liskovsoft.smartyoutubetv2.tv.R;
 
 import com.liskovsoft.smartyoutubetv2.common.prefs.GradientThemes.GradientTheme;
 
 /**
  * The gradient of a color scheme (GradientThemes), drawn as CSS's linear-gradient: the angle points from where the first color
  * starts (0 up, 90 to the right), the gradient line long enough for the corners to take the first and last colors.<br/>
- * Behind the screens a scrim of the scheme's background lies over it, so white text stays readable. The tiles of the settings
- * show it bare, with round corners.
+ * Behind the screens and on their panels black lies over it, the higher the panel the less (see ModernColorScheme.Layer), so
+ * white text stays readable. The tiles of the settings show it bare, with round corners.<br/>
+ * A panel's gradient spans the window, not the panel (see #anchorToWindow): the gradient stays still under the panels, one
+ * across the screen, as CSS's fixed backgrounds of Discord's themes.
  */
 public class ModernGradientDrawable extends Drawable {
     private final GradientTheme mTheme;
@@ -27,11 +32,8 @@ public class ModernGradientDrawable extends Drawable {
     private final Paint mPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint mScrimPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF mRect = new RectF();
-    private final Paint mFrostPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final int mFrostColor;
     /**
-     * Where the gradient lies, in the drawable's coordinates: e.g. the whole window, for a panel that shows the part of the
-     * screen's gradient behind it. Null: the bounds.
+     * Where the gradient spans, in the bounds' coordinates. Null: the bounds.
      */
     private Rect mFrame;
 
@@ -39,28 +41,10 @@ public class ModernGradientDrawable extends Drawable {
      * @param scrimColor over the gradient, with its alpha. 0: none.
      */
     public ModernGradientDrawable(GradientTheme theme, int scrimColor, float cornerRadius) {
-        this(theme, scrimColor, 0, cornerRadius);
-    }
-
-    /**
-     * @param frostColor over the scrim, with its alpha (e.g. a light tint: frosted glass). 0: none.
-     */
-    public ModernGradientDrawable(GradientTheme theme, int scrimColor, int frostColor, float cornerRadius) {
         mTheme = theme;
         mScrimColor = scrimColor;
-        mFrostColor = frostColor;
         mCornerRadius = cornerRadius;
         mScrimPaint.setColor(scrimColor);
-        mFrostPaint.setColor(frostColor);
-    }
-
-    /**
-     * The gradient spans this rectangle (e.g. the window, in the drawable's coordinates) rather than the bounds
-     */
-    public void setFrame(Rect frame) {
-        mFrame = frame != null ? new Rect(frame) : null;
-        mPaint.setShader(createShader(mFrame != null ? mFrame : getBounds()));
-        invalidateSelf();
     }
 
     @Override
@@ -68,6 +52,44 @@ public class ModernGradientDrawable extends Drawable {
         super.onBoundsChange(bounds);
         mRect.set(bounds);
         mPaint.setShader(createShader(mFrame != null ? mFrame : bounds));
+    }
+
+    /**
+     * @param frame where the gradient spans, in the bounds' coordinates (e.g. the window around a panel), null for the bounds
+     */
+    public void setFrame(Rect frame) {
+        if (frame == null ? mFrame == null : frame.equals(mFrame)) {
+            return;
+        }
+
+        mFrame = frame != null ? new Rect(frame) : null;
+        mPaint.setShader(createShader(mFrame != null ? mFrame : getBounds()));
+        invalidateSelf();
+    }
+
+    /**
+     * The gradient of the view's background (this drawable) spans the window, kept as the view moves or resizes.
+     */
+    public static void anchorToWindow(View view) {
+        updateFrame(view);
+
+        // Once per view: the listener finds whichever gradient the view has then
+        if (view.getTag(R.id.modern_window_gradient) == null) {
+            view.setTag(R.id.modern_window_gradient, Boolean.TRUE);
+            view.addOnLayoutChangeListener((v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> updateFrame(v));
+        }
+    }
+
+    private static void updateFrame(View view) {
+        if (!(view.getBackground() instanceof ModernGradientDrawable) || !view.isLaidOut()) {
+            return;
+        }
+
+        View root = view.getRootView();
+        int[] location = new int[2];
+        view.getLocationInWindow(location);
+        ((ModernGradientDrawable) view.getBackground()).setFrame(
+                new Rect(-location[0], -location[1], root.getWidth() - location[0], root.getHeight() - location[1]));
     }
 
     private Shader createShader(Rect bounds) {
@@ -93,19 +115,12 @@ public class ModernGradientDrawable extends Drawable {
             canvas.drawRect(mRect, mPaint);
         }
 
-        drawOverlay(canvas, mScrimColor, mScrimPaint);
-        drawOverlay(canvas, mFrostColor, mFrostPaint);
-    }
-
-    private void drawOverlay(Canvas canvas, int color, Paint paint) {
-        if (color == 0) {
-            return;
-        }
-
-        if (mCornerRadius > 0) {
-            canvas.drawRoundRect(mRect, mCornerRadius, mCornerRadius, paint);
-        } else {
-            canvas.drawRect(mRect, paint);
+        if (mScrimColor != 0) {
+            if (mCornerRadius > 0) {
+                canvas.drawRoundRect(mRect, mCornerRadius, mCornerRadius, mScrimPaint);
+            } else {
+                canvas.drawRect(mRect, mScrimPaint);
+            }
         }
     }
 
@@ -130,8 +145,8 @@ public class ModernGradientDrawable extends Drawable {
             @NonNull
             @Override
             public Drawable newDrawable() {
-                ModernGradientDrawable drawable = new ModernGradientDrawable(mTheme, mScrimColor, mFrostColor, mCornerRadius);
-                drawable.setFrame(mFrame);
+                ModernGradientDrawable drawable = new ModernGradientDrawable(mTheme, mScrimColor, mCornerRadius);
+                drawable.mFrame = mFrame != null ? new Rect(mFrame) : null;
                 return drawable;
             }
 

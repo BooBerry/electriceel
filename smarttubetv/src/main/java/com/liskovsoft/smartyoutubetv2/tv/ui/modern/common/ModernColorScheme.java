@@ -10,6 +10,7 @@ import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.StateListDrawable;
 import android.util.TypedValue;
 import android.view.ContextThemeWrapper;
+import android.view.View;
 
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.drawable.DrawableCompat;
@@ -26,14 +27,61 @@ import com.liskovsoft.smartyoutubetv2.tv.R;
  */
 public final class ModernColorScheme {
     /**
-     * Of the scheme's background over its gradient, behind the screens: the gradient shows, white text stays readable
+     * Discord's opacity mix of its client themes: the gradient's color mix of Appearance, 0.5 the one of its screenshot we took
+     * the layers from (from 0.3: the brightest, to 1)
      */
-    private static final float GRADIENT_SCRIM_ALPHA = 0.65f;
+    private static final float LAYER_MIX = 0.5f;
     /**
-     * The open side menu over a gradient: less of the scrim than the screen (lifted), and a white frost
+     * Discord's subtle border (border-subtle, app-frame-border): its light grey at 12%, the edge of a panel over another
      */
-    private static final float RAIL_SCRIM_FRACTION = 0.55f;
-    private static final int RAIL_FROST_ALPHA = 0x1A;
+    private static final int BORDER_SUBTLE = 0x1F97979F;
+
+    /**
+     * The surfaces of a gradient scheme, as Discord stacks the panels of its client themes: each shows the gradient of the whole
+     * window under black, less the higher the surface (the lowest is the darkest). Only the black differs, the gradient
+     * stays one across the screen. Discord's dark client themes: base + mix * 0.4 * factor.<br/>
+     * What scrolls (the cards and rows) keeps its colors over them, as Discord's items over its panels.
+     */
+    public enum Layer {
+        /**
+         * Discord: the bars over the message box (reply, thread)
+         */
+        LOWEST(0.54f, 0.9f),
+        /**
+         * Discord: the header of a channel
+         */
+        LOWER(0.51f, 0.85f),
+        LOW(0.48f, 0.8f),
+        /**
+         * Behind the screens. Discord: the messages.
+         */
+        CHAT(0.48f, 0.8f),
+        /**
+         * The list of the settings' categories. Discord: the list of channels and conversations.
+         */
+        HIGH(0.45f, 0.75f),
+        /**
+         * The open side menu. Discord: the server rail, the top bar (app frame).
+         */
+        HIGHER(0.42f, 0.7f),
+        /**
+         * Discord: the message box, the user panel, the floating panels
+         */
+        HIGHEST(0.39f, 0.65f);
+
+        private final float mOpacity;
+
+        Layer(float base, float factor) {
+            mOpacity = base + LAYER_MIX * 0.4f * factor;
+        }
+
+        /**
+         * Of the black over the gradient
+         */
+        public float getOpacity() {
+            return mOpacity;
+        }
+    }
 
     private ModernColorScheme() {
     }
@@ -178,40 +226,69 @@ public final class ModernColorScheme {
     }
 
     /**
-     * Behind the screens of a gradient scheme: its gradient under a scrim of its background. Null for the other schemes.
-     * The context has the scheme's theme (see #apply).
+     * Behind the screens of a gradient scheme: its gradient as Discord's messages (Layer#CHAT). Null for the other schemes.
      */
     public static Drawable backgroundDrawable(Context context) {
-        GradientTheme gradient = gradient(context);
-        return gradient != null ? new ModernGradientDrawable(gradient, scrim(background(context), gradient), 0) : null;
-    }
-
-    /**
-     * The open side menu of a gradient scheme (see ModernNavRail): frosted glass over the screen's gradient, which stays where
-     * it is (the drawable's frame is set to the window). Null for the other schemes: their brand color.
-     */
-    public static ModernGradientDrawable railDrawable(Context context) {
-        GradientTheme gradient = gradient(context);
-
-        if (gradient == null) {
-            return null;
-        }
-
-        int background = background(context);
-        int scrimAlpha = Math.round(255 * GRADIENT_SCRIM_ALPHA * gradient.overlayOpacity * RAIL_SCRIM_FRACTION);
-        int scrim = Color.argb(scrimAlpha, Color.red(background), Color.green(background), Color.blue(background));
-        return new ModernGradientDrawable(gradient, scrim, Color.argb(RAIL_FROST_ALPHA, 255, 255, 255), 0);
+        return layerDrawable(gradient(context), Layer.CHAT);
     }
 
     /**
      * Behind the screens of any scheme (e.g. the one focused in the settings, see ModernDialogPageView): its gradient
-     * under a scrim of its background, or its background.
+     * (Layer#CHAT), or its background.
      */
     public static Drawable backgroundDrawable(Context context, int colorSchemeId) {
-        Context scheme = themed(context, colorSchemeId);
-        GradientTheme gradient = GradientThemes.find(colorSchemeId);
-        int background = background(scheme);
-        return gradient != null ? new ModernGradientDrawable(gradient, scrim(background, gradient), 0) : new ColorDrawable(background);
+        Drawable layer = layerDrawable(GradientThemes.find(colorSchemeId), Layer.CHAT);
+        return layer != null ? layer : new ColorDrawable(background(themed(context, colorSchemeId)));
+    }
+
+    /**
+     * A surface of a gradient scheme over the screen (e.g. the open side menu): the layer as its background, the gradient
+     * spanning the window, so it stays still under the view (see Layer).
+     *
+     * @return false for the other schemes: the view is left as it is
+     */
+    public static boolean setLayerBackground(View view, Layer layer) {
+        return setLayerBackground(view, gradient(view.getContext()), layer);
+    }
+
+    /**
+     * As {@link #setLayerBackground(View, Layer)} for any scheme (e.g. the one focused in the settings): the other schemes
+     * clear the view's background
+     */
+    public static boolean setLayerBackground(View view, int colorSchemeId, Layer layer) {
+        if (!setLayerBackground(view, GradientThemes.find(colorSchemeId), layer)) {
+            view.setBackground(null);
+            return false;
+        }
+
+        return true;
+    }
+
+    private static boolean setLayerBackground(View view, GradientTheme gradient, Layer layer) {
+        Drawable drawable = layerDrawable(gradient, layer);
+
+        if (drawable == null) {
+            return false;
+        }
+
+        view.setBackground(drawable);
+        ModernGradientDrawable.anchorToWindow(view);
+        return true;
+    }
+
+    /**
+     * The edge of a panel over another of a gradient scheme, as Discord's
+     */
+    public static int borderSubtle() {
+        return BORDER_SUBTLE;
+    }
+
+    private static ModernGradientDrawable layerDrawable(GradientTheme gradient, Layer layer) {
+        if (gradient == null) {
+            return null;
+        }
+
+        return new ModernGradientDrawable(gradient, Color.argb(Math.round(255 * layer.getOpacity()), 0, 0, 0), 0);
     }
 
     /**
@@ -242,14 +319,6 @@ public final class ModernColorScheme {
         }
 
         return themed;
-    }
-
-    /**
-     * The scheme's background over its gradient, as opaque as the gradient's overlay takes (e.g. lighter for Vice City)
-     */
-    private static int scrim(int background, GradientTheme gradient) {
-        int alpha = Math.round(255 * GRADIENT_SCRIM_ALPHA * gradient.overlayOpacity);
-        return Color.argb(alpha, Color.red(background), Color.green(background), Color.blue(background));
     }
 
     /**

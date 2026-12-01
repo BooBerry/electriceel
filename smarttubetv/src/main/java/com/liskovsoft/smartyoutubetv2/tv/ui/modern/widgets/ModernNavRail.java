@@ -4,7 +4,6 @@ import android.animation.ValueAnimator;
 import android.content.Context;
 import android.content.res.ColorStateList;
 import android.content.res.Resources;
-import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
 import android.os.Handler;
 import android.os.Looper;
@@ -36,7 +35,6 @@ import com.liskovsoft.smartyoutubetv2.common.utils.ImageRefresh;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.browse.RailModel;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernColorScheme;
-import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernGradientDrawable;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernIcons;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernRtl;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernText;
@@ -63,9 +61,7 @@ public class ModernNavRail extends FrameLayout {
     /**
      * Of a gradient color scheme, null for the others
      */
-    private final ModernGradientDrawable mGlass;
-    private final View mGlassEdge;
-    private final int[] mLocation = new int[2];
+    private final View mEdge;
     private final LinearLayout mList;
     private final ScrollView mScroll;
     private final View mAccountItem;
@@ -120,13 +116,11 @@ public class ModernNavRail extends FrameLayout {
 
         // Collapsed the rail is transparent so tiles next to it are never covered
         mBackground = new View(context);
-        // A gradient scheme: frosted glass over the screen's gradient, which stays still (see #updateGlassFrame), with an edge
-        // where the rows begin. The others: their brand color.
-        mGlass = ModernColorScheme.railDrawable(context);
+        // A gradient scheme: a layer of it as Discord's server rail, lighter than the screen, the gradient staying still and one
+        // across both, with Discord's subtle edge where the rows begin. The others: their brand color.
+        boolean isLayer = ModernColorScheme.setLayerBackground(mBackground, ModernColorScheme.Layer.HIGHER);
 
-        if (mGlass != null) {
-            mBackground.setBackground(mGlass);
-        } else {
+        if (!isLayer) {
             mBackground.setBackgroundColor(ModernColorScheme.brand(context));
         }
 
@@ -134,13 +128,13 @@ public class ModernNavRail extends FrameLayout {
         mBackground.setAlpha(0);
         addView(mBackground, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
 
-        if (mGlass != null) {
-            mGlassEdge = new View(context);
-            mGlassEdge.setBackgroundColor(ContextCompat.getColor(context, R.color.modern_white_10));
-            mGlassEdge.setAlpha(0);
-            addView(mGlassEdge, new LayoutParams(res.getDimensionPixelSize(R.dimen.modern_rail_glass_edge), LayoutParams.MATCH_PARENT, Gravity.END));
+        if (isLayer) {
+            mEdge = new View(context);
+            mEdge.setBackgroundColor(ModernColorScheme.borderSubtle());
+            mEdge.setAlpha(0);
+            addView(mEdge, new LayoutParams(res.getDimensionPixelSize(R.dimen.modern_layer_edge), LayoutParams.MATCH_PARENT, Gravity.END));
         } else {
-            mGlassEdge = null;
+            mEdge = null;
         }
 
         mAccountItem = createItem(new Entry(TYPE_ACCOUNT, -1));
@@ -450,25 +444,6 @@ public class ModernNavRail extends FrameLayout {
         }
     }
 
-    @Override
-    protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
-        super.onLayout(changed, left, top, right, bottom);
-        updateGlassFrame();
-    }
-
-    /**
-     * The glass shows the part of the window's gradient behind the rail: the gradient spans the window, not the rail
-     */
-    private void updateGlassFrame() {
-        if (mGlass == null) {
-            return;
-        }
-
-        View root = getRootView();
-        getLocationInWindow(mLocation);
-        mGlass.setFrame(new Rect(-mLocation[0], -mLocation[1], root.getWidth() - mLocation[0], root.getHeight() - mLocation[1]));
-    }
-
     private void animateExpand(float target) {
         if (mAnimator != null) {
             mAnimator.cancel();
@@ -491,8 +466,8 @@ public class ModernNavRail extends FrameLayout {
         float collapse = 1 - mExpandFraction;
         mBackground.setAlpha(mExpandFraction);
 
-        if (mGlassEdge != null) {
-            mGlassEdge.setAlpha(mExpandFraction);
+        if (mEdge != null) {
+            mEdge.setAlpha(mExpandFraction);
         }
         mScroll.setTranslationY(mListShiftCollapsed * collapse);
 

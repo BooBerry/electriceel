@@ -59,6 +59,7 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
     private final View mPreview;
     private final TextView mPreviewTitle;
     private final TextView mPreviewSummary;
+    private final View mSidebar;
     private final RowAdapter mEntriesAdapter = new RowAdapter();
     private final RowAdapter mOptionsAdapter = new RowAdapter();
     // Radio lists keep their selection here: the items themselves are never unselected (no callbacks)
@@ -121,6 +122,9 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
         mTitle = findViewById(R.id.modern_dialog_page_title);
         mEntries = findViewById(R.id.modern_dialog_page_entries);
         mOptions = findViewById(R.id.modern_dialog_page_options);
+        mSidebar = findViewById(R.id.modern_dialog_page_sidebar);
+        // A gradient scheme: the categories as Discord's list of channels, over the page (see #pageBackground)
+        ModernColorScheme.setLayerBackground(mSidebar, ModernColorScheme.Layer.HIGH);
         mOptionsTitle = findViewById(R.id.modern_dialog_page_options_title);
         mPreview = findViewById(R.id.modern_dialog_page_preview);
         mPreviewTitle = findViewById(R.id.modern_dialog_page_preview_title);
@@ -582,6 +586,7 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
     private void previewSwatch(Row row) {
         mIsSwatchPreviewed = true;
         setBackground(ModernColorScheme.backgroundDrawable(mActivity, row.swatchId));
+        ModernColorScheme.setLayerBackground(mSidebar, row.swatchId, ModernColorScheme.Layer.HIGH);
         mOptionsTitle.setText(row.title);
     }
 
@@ -592,6 +597,10 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
 
         mIsSwatchPreviewed = false;
         setBackground(pageBackground());
+
+        if (!ModernColorScheme.setLayerBackground(mSidebar, ModernColorScheme.Layer.HIGH)) {
+            mSidebar.setBackground(null);
+        }
 
         if (mShownCategory != null) {
             mOptionsTitle.setText(categoryTitle(mShownCategory));

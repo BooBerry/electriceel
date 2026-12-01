@@ -9,4 +9,6 @@
     <item name="modern_play_pause" type="id" />
     <item name="modern_edge_fade" type="id" />
     <item name="modern_settings_cards_content" type="id" />
+    <!-- A view whose gradient background spans the window (ModernGradientDrawable.anchorToWindow) -->
+    <item name="modern_window_gradient" type="id" />
 </resources>
