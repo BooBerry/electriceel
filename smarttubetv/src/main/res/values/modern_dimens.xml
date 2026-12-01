@@ -261,6 +261,10 @@
     <dimen name="modern_dialog_page_options_top">132dp</dimen>
     <dimen name="modern_dialog_page_row_min_height">40.5dp</dimen>
     <dimen name="modern_dialog_page_row_gap">2dp</dimen>
+    <!-- The color scheme tiles of the settings page (ModernDialogPageView), five in a row of the options -->
+    <dimen name="modern_swatch_gap">10dp</dimen>
+    <dimen name="modern_swatch_radius">10dp</dimen>
+    <dimen name="modern_swatch_check_size">22dp</dimen>
     <dimen name="modern_dialog_page_row_padding_v">8dp</dimen>
     <dimen name="modern_dialog_page_indicator">20dp</dimen>
     <dimen name="modern_dialog_page_summary_size">12sp</dimen>

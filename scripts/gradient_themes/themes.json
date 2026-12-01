@@ -1,0 +1,464 @@
+[
+ {
+  "id": "MINT_APPLE",
+  "name": "Mint Apple",
+  "light": true,
+  "angle": 180.0,
+  "midpoint": 27.0,
+  "stops": [
+   [
+    "#56b69f",
+    6.15
+   ],
+   [
+    "#63bc61",
+    48.7
+   ],
+   [
+    "#9eca67",
+    93.07
+   ]
+  ]
+ },
+ {
+  "id": "CITRUS_SHERBERT",
+  "name": "Citrus Sherbert",
+  "light": true,
+  "angle": 180.0,
+  "midpoint": 27.0,
+  "stops": [
+   [
+    "#f3b336",
+    31.1
+   ],
+   [
+    "#ee8558",
+    67.09
+   ]
+  ]
+ },
+ {
+  "id": "RETRO_RAINCLOUD",
+  "name": "Retro Raincloud",
+  "light": true,
+  "angle": 148.71,
+  "midpoint": 50.0,
+  "stops": [
+   [
+    "#3a7ca1",
+    5.64
+   ],
+   [
+    "#7f7eb9",
+    26.38
+   ],
+   [
+    "#7f7eb9",
+    49.92
+   ],
+   [
+    "#3a7ca1",
+    73.12
+   ]
+  ]
+ },
+ {
+  "id": "HANAMI",
+  "name": "Hanami",
+  "light": true,
+  "angle": 38.08,
+  "midpoint": 50.0,
+  "stops": [
+   [
+    "#efaab3",
+    3.56
+   ],
+   [
+    "#efd696",
+    35.49
+   ],
+   [
+    "#a6daa2",
+    68.78
+   ]
+  ]
+ },
+ {
+  "id": "SUNRISE",
+  "name": "Sunrise",
+  "light": true,
+  "angle": 154.19,
+  "midpoint": 50.0,
+  "stops": [
+   [
+    "#9f4175",
+    8.62
+   ],
+   [
+    "#c49064",
+    48.07
+   ],
+   [
+    "#a6953d",
+    76.04
+   ]
+  ]
+ },
+ {
+  "id": "COTTON_CANDY",
+  "name": "Cotton Candy",
+  "light": true,
+  "angle": 180.14,
+  "midpoint": 50.0,
+  "stops": [
+   [
+    "#f4abb8",
+    8.5
+   ],
+   [
+    "#b1c2fc",
+    94.28
+   ]
+  ]
+ },
+ {
+  "id": "LOFI_VIBES",
+  "name": "Lofi Vibes",
+  "light": true,
+  "angle": 179.52,
+  "midpoint": 27.0,
+  "stops": [
+   [
+    "#a4c0f7",
+    7.08
+   ],
+   [
+    "#a9e4e8",
+    34.94
+   ],
+   [
+    "#b0e2b8",
+    65.12
+   ],
+   [
+    "#cfdfa2",
+    96.23
+   ]
+  ]
+ },
+ {
+  "id": "DESERT_KHAKI",
+  "name": "Desert Khaki",
+  "light": true,
+  "angle": 38.99,
+  "midpoint": 50.0,
+  "stops": [
+   [
+    "#e7dbd0",
+    12.92
+   ],
+   [
+    "#dfd0b2",
+    32.92
+   ],
+   [
+    "#e0d6a3",
+    52.11
+   ]
+  ]
+ },
+ {
+  "id": "SUNSET",
+  "name": "Sunset",
+  "light": false,
+  "angle": 141.68,
+  "midpoint": 35.0,
+  "stops": [
+   [
+    "#48288c",
+    27.57
+   ],
+   [
+    "#db7f4b",
+    71.25
+   ]
+  ]
+ },
+ {
+  "id": "CHROMA_GLOW",
+  "name": "Chroma Glow",
+  "light": false,
+  "angle": 128.92,
+  "midpoint": 15.0,
+  "stops": [
+   [
+    "#0eb5bf",
+    3.94
+   ],
+   [
+    "#4c0ce0",
+    26.1
+   ],
+   [
+    "#a308a7",
+    39.82
+   ],
+   [
+    "#9a53ff",
+    56.89
+   ],
+   [
+    "#218be0",
+    76.45
+   ]
+  ]
+ },
+ {
+  "id": "FOREST",
+  "name": "Forest",
+  "light": false,
+  "angle": 162.27,
+  "midpoint": 50.0,
+  "stops": [
+   [
+    "#142215",
+    11.2
+   ],
+   [
+    "#2d4d39",
+    29.93
+   ],
+   [
+    "#454c32",
+    48.64
+   ],
+   [
+    "#5a7c58",
+    67.85
+   ],
+   [
+    "#a98e4b",
+    83.54
+   ]
+  ]
+ },
+ {
+  "id": "CRIMSON_MOON",
+  "name": "Crimson Moon",
+  "light": false,
+  "angle": 64.92,
+  "midpoint": 30.0,
+  "stops": [
+   [
+    "#950909",
+    16.17
+   ],
+   [
+    "#000000",
+    72.0
+   ]
+  ]
+ },
+ {
+  "id": "MIDNIGHT_BLURPLE",
+  "name": "Midnight Blurple",
+  "light": false,
+  "angle": 48.17,
+  "midpoint": 24.0,
+  "stops": [
+   [
+    "#5348ca",
+    11.21
+   ],
+   [
+    "#140730",
+    61.92
+   ]
+  ]
+ },
+ {
+  "id": "MARS",
+  "name": "Mars",
+  "light": false,
+  "angle": 170.82,
+  "midpoint": 50.0,
+  "stops": [
+   [
+    "#895240",
+    14.61
+   ],
+   [
+    "#8f4343",
+    74.62
+   ]
+  ]
+ },
+ {
+  "id": "DUSK",
+  "name": "Dusk",
+  "light": false,
+  "angle": 180.0,
+  "midpoint": 50.0,
+  "stops": [
+   [
+    "#665069",
+    12.84
+   ],
+   [
+    "#91a3d1",
+    85.99
+   ]
+  ]
+ },
+ {
+  "id": "UNDER_THE_SEA",
+  "name": "Under The Sea",
+  "light": false,
+  "angle": 179.14,
+  "midpoint": 50.0,
+  "stops": [
+   [
+    "#647962",
+    1.91
+   ],
+   [
+    "#588575",
+    48.99
+   ],
+   [
+    "#6a8482",
+    96.35
+   ]
+  ]
+ },
+ {
+  "id": "RETRO_STORM",
+  "name": "Retro Storm",
+  "light": false,
+  "angle": 148.71,
+  "midpoint": 61.0,
+  "stops": [
+   [
+    "#3a7ca1",
+    5.64
+   ],
+   [
+    "#58579a",
+    26.38
+   ],
+   [
+    "#58579a",
+    49.92
+   ],
+   [
+    "#3a7ca1",
+    73.12
+   ]
+  ]
+ },
+ {
+  "id": "NEON_NIGHTS",
+  "name": "Neon Nights",
+  "light": false,
+  "angle": 180.0,
+  "midpoint": 50.0,
+  "stops": [
+   [
+    "#01a89e",
+    0.0
+   ],
+   [
+    "#7d60ba",
+    50.0
+   ],
+   [
+    "#b43898",
+    100.0
+   ]
+  ]
+ },
+ {
+  "id": "STRAWBERRY_LEMONADE",
+  "name": "Strawberry Lemonade",
+  "light": false,
+  "angle": 161.03,
+  "midpoint": 32.0,
+  "stops": [
+   [
+    "#af1a6c",
+    18.79
+   ],
+   [
+    "#c26b20",
+    49.76
+   ],
+   [
+    "#e7a525",
+    80.72
+   ]
+  ]
+ },
+ {
+  "id": "AURORA",
+  "name": "Aurora",
+  "light": false,
+  "angle": 239.16,
+  "midpoint": 34.0,
+  "stops": [
+   [
+    "#062053",
+    10.39
+   ],
+   [
+    "#191fbb",
+    26.87
+   ],
+   [
+    "#13929a",
+    48.31
+   ],
+   [
+    "#218573",
+    64.98
+   ],
+   [
+    "#051a81",
+    92.5
+   ]
+  ]
+ },
+ {
+  "id": "SEPIA",
+  "name": "Sepia",
+  "light": false,
+  "angle": 69.98,
+  "midpoint": 50.0,
+  "stops": [
+   [
+    "#857664",
+    14.14
+   ],
+   [
+    "#5b4421",
+    60.35
+   ]
+  ]
+ },
+ {
+  "id": "BLURPLE_TWILIGHT",
+  "name": "Blurple Twilight",
+  "light": false,
+  "angle": 47.61,
+  "midpoint": 50.0,
+  "stops": [
+   [
+    "#2c3fe7",
+    11.18
+   ],
+   [
+    "#261d83",
+    64.54
+   ]
+  ]
+ }
+]

@@ -380,14 +380,19 @@ public class MotherActivity extends FragmentActivity {
      */
     private void showNewThemeBackground() {
         // The new theme on this instance too (it's recreated next), for its window background
+        Drawable oldBackground = getWindow().getDecorView().getBackground();
         initTheme();
 
-        TypedArray window = obtainStyledAttributes(new int[] {android.R.attr.windowBackground});
-        Drawable background = window.getDrawable(0);
-        window.recycle();
+        // The modern screens set the window's background themselves (e.g. the gradient of a gradient color scheme, see
+        // ModernColorScheme.apply): kept. The others: the one of the new theme.
+        if (getWindow().getDecorView().getBackground() == oldBackground) {
+            TypedArray window = obtainStyledAttributes(new int[] {android.R.attr.windowBackground});
+            Drawable background = window.getDrawable(0);
+            window.recycle();
 
-        if (background != null) {
-            getWindow().setBackgroundDrawable(background);
+            if (background != null) {
+                getWindow().setBackgroundDrawable(background);
+            }
         }
 
         View content = findViewById(android.R.id.content);

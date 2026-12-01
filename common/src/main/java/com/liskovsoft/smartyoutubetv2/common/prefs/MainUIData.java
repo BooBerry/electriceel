@@ -617,6 +617,17 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
                 "App.Theme.Leanback.Blue.OLED.Browse",
                 "App.Theme.Leanback.Blue.Preferences",
                 mContext));
+
+        // The gradients of the modern and hybrid skins, Dark Grey in the classic one (see GradientThemes)
+        for (GradientThemes.GradientTheme theme : GradientThemes.getAll()) {
+            mColorSchemes.add(new ColorScheme(
+                    theme.id,
+                    theme.nameResId,
+                    "App.Theme.DarkGrey.Player",
+                    "App.Theme.DarkGrey.Browse",
+                    "App.Theme.DarkGrey.Preferences",
+                    mContext));
+        }
     }
 
     private void restoreState() {
@@ -899,6 +910,13 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
             this.playerThemeResId = Helpers.getResourceId(playerTheme, "style", context);
             this.browseThemeResId = Helpers.getResourceId(browseTheme, "style", context);
             this.settingsThemeResId = Helpers.getResourceId(settingsTheme, "style", context);
+        }
+
+        /**
+         * A gradient behind the screens of the modern and hybrid skins (see GradientThemes)
+         */
+        public boolean isGradient() {
+            return GradientThemes.find(id) != null;
         }
     }
 
