@@ -12,6 +12,7 @@ import com.liskovsoft.mediaserviceinterfaces.data.MediaFormat;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
+import com.liskovsoft.youtubeapi.videoinfo.V2.ClientAttempts;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -147,6 +148,17 @@ public final class FormatAttempts {
      */
     private static final List<String> sHosts = new ArrayList<>();
     /**
+     * The servers of the video left (see #reset), till the next one asks its first: a start that never played is written up once it's
+     * left, after its video ended here, and its connections were told with no server number (FE3H8Z7Z: two starts left after init
+     * chunks timed out 2-3 times, 7FK3424J's live ones), so whether their retries left the first server wasn't known
+     */
+    private static final List<String> sLeftHosts = new ArrayList<>();
+    /**
+     * Of the video's formats (see #onFormatsMade), 0 for not known
+     */
+    private static long sFormatsCreatedMs;
+    private static long sFormatsAskedMs;
+    /**
      * The numbers of the servers asked since the player was prepared with its source (see #onPrepare), and that source's: an attempt
      * is made when its tracks are known, after the first requests (see #onTracks)
      */
@@ -262,6 +274,10 @@ public final class FormatAttempts {
          */
         final SpeedTimes speeds = new SpeedTimes();
         long stallSince = -1;
+        /**
+         * Of its stalls that ended, the longest (see #endStall)
+         */
+        long longestStallMs;
         /**
          * The numbers of the servers its segments were asked of (see sHosts)
          */
@@ -456,6 +472,8 @@ public final class FormatAttempts {
         int index = sHosts.indexOf(host);
 
         if (index < 0) {
+            // The video asks its own now: the left one's are another video's
+            sLeftHosts.clear();
             sHosts.add(host);
             index = sHosts.size() - 1;
         }
@@ -473,7 +491,15 @@ public final class FormatAttempts {
      * On the player's thread, as the requests are.
      */
     public static int getHostNumber(@Nullable String host) {
-        int index = host != null ? sHosts.indexOf(host) : -1;
+        if (host == null) {
+            return -1;
+        }
+
+        int index = sHosts.indexOf(host);
+
+        if (index < 0 && sHosts.isEmpty()) {
+            index = sLeftHosts.indexOf(host);
+        }
 
         return index >= 0 ? index + 1 : -1;
     }
@@ -735,8 +761,7 @@ public final class FormatAttempts {
 
         if (isPlaying) {
             if (last.stallSince >= 0) {
-                last.stallMs += now - last.stallSince;
-                last.stallSince = -1;
+                endStall(last, now);
             }
 
             if (last.playingSince < 0) {
@@ -795,6 +820,19 @@ public final class FormatAttempts {
     }
 
     /**
+     * Paused: a stall going on ends here, the wait after it is the pause's. One paused while it buffered was a stall till it played
+     * again, a long one (see PlaybackHealth#LONG_STALL_MS) that the user made.
+     */
+    public static void onPaused() {
+        onPlaying(false);
+        Attempt last = getLast();
+
+        if (last != null && last.stallSince >= 0) {
+            endStall(last, sClock.now());
+        }
+    }
+
+    /**
      * Waiting for data: a stall once it has played, unless it's a seek's
      */
     public static void onBuffering() {
@@ -817,9 +855,18 @@ public final class FormatAttempts {
 
         // Its buffering, if any, isn't a stall
         if (last != null && last.stallSince >= 0) {
-            last.stallMs += sLastSeekMs - last.stallSince;
-            last.stallSince = -1;
+            endStall(last, sLastSeekMs);
         }
+    }
+
+    /**
+     * Its stall ended now (it played, the user seeked, or it was left)
+     */
+    private static void endStall(Attempt attempt, long now) {
+        long stallMs = now - attempt.stallSince;
+        attempt.stallMs += stallMs;
+        attempt.longestStallMs = Math.max(attempt.longestStallMs, stallMs);
+        attempt.stallSince = -1;
     }
 
     /**
@@ -855,6 +902,15 @@ public final class FormatAttempts {
         Attempt last = getLast();
 
         return last != null ? last.stalls : 0;
+    }
+
+    /**
+     * Of the format tried, its longest stall that ended: one that's still going isn't over yet (see BufferingDetector)
+     */
+    public static long getLongestStallMs() {
+        Attempt last = getLast();
+
+        return last != null ? last.longestStallMs : 0;
     }
 
     /**
@@ -894,6 +950,34 @@ public final class FormatAttempts {
                 // Bytes per ms * 8 is kbit/s
                 sAverageKbps.put(format.getITag(), (int) (bytes * 8 / durationMs));
             }
+        }
+    }
+
+    /**
+     * When the video's formats were made and when the load asked for them, on the wall clock, 0 for not known: made before they were asked
+     * for, they were cached or prefetched (see #addRefusedPreviewDetails)
+     */
+    public static void onFormatsMade(long createdMs, long askedMs) {
+        sFormatsCreatedMs = createdMs;
+        sFormatsAskedMs = askedMs;
+    }
+
+    /**
+     * A card's preview refused with HTTP 401 or 403: how old its formats were (formatsAgeMs), whether they were made before the load asked
+     * for them (formatsReused: cached or prefetched), and each client's answer of their fetch. 3FE9JHPQ: every preview on TV_SAMSUNG's
+     * DASH was refused, one video's formats then reused by the player were refused too (#8, #9), and nothing told why.
+     */
+    public static void addRefusedPreviewDetails(PlayerFailure failure, @Nullable String videoId) {
+        if (sFormatsCreatedMs > 0) {
+            failure.detail("formatsAgeMs", Math.max(0, System.currentTimeMillis() - sFormatsCreatedMs));
+
+            if (sFormatsAskedMs > 0) {
+                failure.detail("formatsReused", sFormatsCreatedMs < sFormatsAskedMs);
+            }
+        }
+
+        if (videoId != null) {
+            failure.clientAttempts(ClientAttempts.get(videoId));
         }
     }
 
@@ -1010,6 +1094,7 @@ public final class FormatAttempts {
     static void resetForTesting() {
         sContext = null; // nothing counted
         reset();
+        sLeftHosts.clear();
     }
 
     private static void reset() {
@@ -1024,9 +1109,17 @@ public final class FormatAttempts {
         sStretchEnd = -1;
         sStoppedBeforeMs = -1;
         sClient = null;
+        sFormatsCreatedMs = 0;
+        sFormatsAskedMs = 0;
         sProtocol = null;
         sAttempts.clear();
         sLeftAttempt = null;
+
+        if (!sHosts.isEmpty()) {
+            sLeftHosts.clear();
+            sLeftHosts.addAll(sHosts);
+        }
+
         sHosts.clear();
         sSourceHosts = new ArrayList<>();
         sHasFailed = false;
@@ -1176,8 +1269,7 @@ public final class FormatAttempts {
         }
 
         if (attempt.stallSince >= 0) {
-            attempt.stallMs += now - attempt.stallSince;
-            attempt.stallSince = -1;
+            endStall(attempt, now);
         }
     }
 

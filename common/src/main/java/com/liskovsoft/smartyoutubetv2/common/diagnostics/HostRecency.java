@@ -44,7 +44,9 @@ public final class HostRecency {
      */
     private static final LinkedHashMap<String, Long> sSeen = new LinkedHashMap<>();
 
-    @VisibleForTesting
+    /**
+     * Of MediaNetworks too
+     */
     interface Clock {
         long now();
     }
@@ -108,9 +110,8 @@ public final class HostRecency {
     }
 
     /**
-     * E.g. "40 s", "12 min", "2 h", "3 d"
+     * E.g. "40 s", "12 min", "2 h", "3 d" (see MediaNetworks too)
      */
-    @VisibleForTesting
     static String describeAgo(long ms) {
         if (ms < MINUTE_MS) {
             return ms / 1_000 + " s";

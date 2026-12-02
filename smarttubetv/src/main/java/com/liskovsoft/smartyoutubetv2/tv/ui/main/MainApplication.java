@@ -32,6 +32,7 @@ import com.liskovsoft.smartyoutubetv2.common.diagnostics.AudioOutputProbe;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.AudioTracksSinceBoot;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.HostRecency;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.LastState;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.MediaNetworks;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.ExoMediaSourceFactory;
 import com.liskovsoft.smartyoutubetv2.common.misc.WatchLaterManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.HomeScreenPlaylistsData;
@@ -116,6 +117,8 @@ public class MainApplication extends MultiDexApplication implements Configuratio
         AudioTracksSinceBoot.init(this);
         // When each server's name was looked up before, told on a slow lookup (see Connections)
         HostRecency.init(this);
+        // When each media network last failed or redirected, told on a start's rows; its failures skipped by a new process too
+        MediaNetworks.init(this);
         // The versions of the images that changed, read off the main thread before a card needs them (see ImageRefresh)
         ImageRefresh.init(this);
         setupViewManager();

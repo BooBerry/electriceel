@@ -72,6 +72,7 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.smartyoutubetv2.common.utils.NetworkEngineFallback;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
+import com.liskovsoft.youtubeapi.common.helpers.AppClient;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
 import com.liskovsoft.youtubeapi.service.YouTubeSignInService;
 import com.liskovsoft.youtubeapi.service.internal.MediaServiceData;
@@ -416,6 +417,11 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
 
         if (type == PlayerEventListener.ERROR_TYPE_SOURCE) {
             addSourceErrorDetails(failure, error);
+        }
+
+        // A card's preview refused: how old its formats were, whether cached, and its fetch's answers (3FE9JHPQ #7)
+        if (isEmbedPlayer() && isRefused(error)) {
+            FormatAttempts.addRefusedPreviewDetails(failure, getVideo() != null ? getVideo().videoId : FormatAttempts.getVideoId());
         }
 
         mBufferingDetector.reset();
@@ -1195,7 +1201,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
     public void onPause() {
         mBufferingDetector.onStopBuffering();
         Utils.removeCallbacks(mCheckAudioPlayed);
-        FormatAttempts.onPlaying(false);
+        FormatAttempts.onPaused();
         Plays.onPlaying(false, getPositionMs());
     }
 
@@ -2059,6 +2065,20 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
     }
 
     /**
+     * The server refused the stream's request: HTTP 401 or 403
+     */
+    private static boolean isRefused(@Nullable Throwable error) {
+        for (Throwable cause = error; cause != null; cause = cause.getCause()) {
+            if (cause instanceof InvalidResponseCodeException) {
+                int code = ((InvalidResponseCodeException) cause).responseCode;
+                return code == 401 || code == 403;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * The server answered the stream's request with an HTTP 5xx code
      */
     @VisibleForTesting
@@ -2480,19 +2500,44 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             return LASTING_SIGN_IN;
         }
 
+        // A client that doesn't send the account asking for a sign-in doesn't say otherwise when one that sends it said it's gone: a
+        // private video (YYPVQBK7 #1: TV, TV_SAMSUNG and TV_DOWNGRADED said "This video is private", VISIONOS and the web clients asked
+        // for a sign-in, and all 11 were asked again every 30 s). A bot check asks the ones that send it too.
         boolean isGone = false;
+        boolean isGoneWithAccount = false;
+        boolean isSignInAsked = false;
 
         for (ClientAttempts.Attempt attempt : attempts) {
-            if (ClientAttempts.RESULT_UNPLAYABLE.equals(attempt.result)) {
-                if (!STATUS_ERROR.equals(attempt.status)) {
-                    return null;
-                }
+            if (!ClientAttempts.RESULT_UNPLAYABLE.equals(attempt.result)) {
+                continue;
+            }
 
+            if (STATUS_ERROR.equals(attempt.status)) {
                 isGone = true;
+                isGoneWithAccount |= isAccountClient(attempt.client);
+            } else if (STATUS_LOGIN_REQUIRED.equals(attempt.status) && !isAccountClient(attempt.client)) {
+                isSignInAsked = true;
+            } else {
+                return null;
             }
         }
 
-        return isGone ? LASTING_GONE : null;
+        return isGone && (!isSignInAsked || isGoneWithAccount) ? LASTING_GONE : null;
+    }
+
+    /**
+     * The client sends the signed-in account with its requests (see AppClient#isAuthSupported): false for one not known
+     */
+    private static boolean isAccountClient(@Nullable String client) {
+        if (client == null) {
+            return false;
+        }
+
+        try {
+            return AppClient.valueOf(client).isAuthSupported();
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
     }
 
     /**

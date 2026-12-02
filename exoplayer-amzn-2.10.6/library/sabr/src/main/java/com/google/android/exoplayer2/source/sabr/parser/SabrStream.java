@@ -22,6 +22,7 @@ import com.google.android.exoplayer2.source.sabr.parser.parts.RefreshPlayerRespo
 import com.google.android.exoplayer2.source.sabr.parser.parts.SabrPart;
 import com.google.android.exoplayer2.source.sabr.parser.results.ProcessFormatInitializationMetadataResult;
 import com.google.android.exoplayer2.source.sabr.parser.results.ProcessMediaEndResult;
+import com.google.android.exoplayer2.source.sabr.parser.misc.Utils;
 import com.google.android.exoplayer2.source.sabr.parser.results.ProcessMediaHeaderResult;
 import com.google.android.exoplayer2.source.sabr.parser.results.ProcessMediaResult;
 import com.google.android.exoplayer2.source.sabr.parser.results.ProcessStreamProtectionStatusResult;
@@ -31,6 +32,7 @@ import com.google.android.exoplayer2.source.sabr.parser.ump.UMPPartId;
 import com.google.android.exoplayer2.source.sabr.protos.videostreaming.FormatInitializationMetadata;
 import com.google.android.exoplayer2.source.sabr.protos.videostreaming.LiveMetadata;
 import com.google.android.exoplayer2.source.sabr.protos.videostreaming.MediaHeader;
+import com.google.android.exoplayer2.source.sabr.protos.videostreaming.TimeRange;
 import com.google.android.exoplayer2.source.sabr.protos.videostreaming.NextRequestPolicy;
 import com.google.android.exoplayer2.source.sabr.protos.videostreaming.ReloadPlayerResponse;
 import com.google.android.exoplayer2.source.sabr.protos.videostreaming.SabrContextSendingPolicy;
@@ -416,6 +418,27 @@ public class SabrStream {
 
     public MediaHeader getInitializedFormat(int iTag) {
         return processor.getInitializedFormats().get(iTag);
+    }
+
+    /**
+     * Where the last media segment received of the format began, in the media's time (as SabrProcessor#processMediaHeader reads it), -1
+     * for none since the format was reset or one whose header said no start
+     */
+    public long getLastSegmentStartMs(int iTag) {
+        MediaHeader header = getInitializedFormat(iTag);
+
+        if (header == null) {
+            return -1;
+        }
+
+        if (header.hasStartMs()) {
+            return header.getStartMs();
+        }
+
+        TimeRange timeRange = header.hasTimeRange() ? header.getTimeRange() : null;
+
+        return timeRange != null && timeRange.hasStartTicks() && timeRange.hasTimescale()
+                ? Utils.ticksToMs(timeRange.getStartTicks(), timeRange.getTimescale()) : -1;
     }
 
     /**

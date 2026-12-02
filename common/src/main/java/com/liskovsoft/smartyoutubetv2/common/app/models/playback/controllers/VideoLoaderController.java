@@ -121,6 +121,12 @@ public class VideoLoaderController extends BasePlayerController {
     private Observable<MediaItemFormatInfo> mPrefetchedFormatInfo;
     private String mPrefetchVideoId;
     /**
+     * When the prefetch asked for its formats, and when the load asked for the ones it plays (the prefetch's when it took them), on the
+     * wall clock: formats made before were cached (see FormatAttempts#onFormatsMade)
+     */
+    private long mPrefetchAskedMs;
+    private long mFormatsAskedMs;
+    /**
      * The fetch of the formats of the video the end opens, ahead of it (see prefetchNext): one at a time, never disposed (that would
      * cancel its request, and its client would be thought to fail). Its video, once per load of the video playing.
      */
@@ -666,6 +672,9 @@ public class VideoLoaderController extends BasePlayerController {
 
         if (mPrefetchedFormatInfo == null || !Helpers.equals(video.videoId, mPrefetchVideoId)) {
             VideoStarts.onFetch(video.videoId); // a prefetch was timed when it started
+            mFormatsAskedMs = System.currentTimeMillis();
+        } else {
+            mFormatsAskedMs = mPrefetchAskedMs;
         }
 
         mFormatInfoAction = takeFormatInfoObserve(video)
@@ -696,6 +705,7 @@ public class VideoLoaderController extends BasePlayerController {
         }
 
         VideoStarts.onFetch(video.videoId);
+        mPrefetchAskedMs = System.currentTimeMillis();
         // Cached: its fetch isn't disposed with the load, which waits for it rather than fetching again
         mPrefetchedFormatInfo = getFormatInfoObserve(video.videoId).cache();
         mPrefetchVideoId = video.videoId;
@@ -853,6 +863,7 @@ public class VideoLoaderController extends BasePlayerController {
         // Their average bitrates, before the player's tracks are known (see FormatAttempts#onTracks)
         FormatAttempts.onFormats(mFormatProtocol != null ? formatInfo.getAdaptiveFormats() : null);
         FormatAttempts.onSource(mFormatClient, mFormatProtocol);
+        FormatAttempts.onFormatsMade(formatInfo.getCreatedTimeMs(), mFormatsAskedMs);
         player.showBackground(bgImageUrl); // remove bg (if video playing) or set another bg
     }
 

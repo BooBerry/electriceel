@@ -107,6 +107,48 @@ public class MainThreadHoldsTest {
         assertEquals(null, failure.getDetail("mainThreadHoldMs"));
     }
 
+    /**
+     * 35T6R91C: the player screen took 5.1 s and 7.7 s+ at a run's first video. The longest message while it opened is told, the one
+     * it's told from (going on) too, without the hash codes.
+     */
+    @Test
+    public void theScreensLongestMessageIsTold() {
+        MainThreadHolds.sClock = () -> mNow[0];
+        MainThreadHolds.onScreenOpening();
+
+        dispatch("Handler (android.view.Choreographer$FrameHandler) {1a2b3c} android.view.Choreographer$FrameDisplayEventReceiver@4d5e6f: 0",
+                1_079);
+        dispatch("Handler (android.os.Handler) {aabbcc} com.example.Ticker@1: 0", 40);
+
+        assertEquals("held 1.1 s by Handler (android.view.Choreographer$FrameHandler) android.view.Choreographer$FrameDisplayEventReceiver: 0",
+                MainThreadHolds.takeScreenHold());
+
+        MainThreadHolds.onScreenOpening();
+        MainThreadHolds.onLine(">>>>> Dispatching to Handler (android.app.ActivityThread$H) {7a8b9c} null: 159");
+        mNow[0] += 4_600;
+
+        assertEquals("held 4.6 s by Handler (android.app.ActivityThread$H) null: 159", MainThreadHolds.takeScreenHold());
+        // Taken: not watched till the next screen
+        assertEquals(null, MainThreadHolds.takeScreenHold());
+    }
+
+    /**
+     * The screen's watch and the source's are apart: one taken leaves the other's
+     */
+    @Test
+    public void theScreensWatchLeavesTheSourcesHold() {
+        MainThreadHolds.sClock = () -> mNow[0];
+        MainThreadHolds.onScreenOpening();
+        MainThreadHolds.onPrepare();
+        dispatch("Handler (android.app.ActivityThread$H) {7a8b9c} null: 159", 1_628);
+        MainThreadHolds.takeScreenHold();
+
+        PlayerFailure failure = PlayerFailure.create(RuntimeEnvironment.getApplication(), PlaybackHealth.KIND_FRAME_DROPS);
+        MainThreadHolds.addDetails(failure);
+
+        assertEquals(1_628L, failure.getDetail("mainThreadHoldMs"));
+    }
+
     private void dispatch(String message, long heldMs) {
         MainThreadHolds.onLine(">>>>> Dispatching to " + message);
         mNow[0] += heldMs;
