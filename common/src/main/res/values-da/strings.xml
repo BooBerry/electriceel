@@ -956,7 +956,8 @@
   <string name="ipv6_test_desc">Én gang pr. appstart. Hvis IPv6 fejler, bruges kun IPv4 indtil genstart, så indlæsningen ikke går i stå, og afspilleren bruger OkHttp.</string>
   <string name="long_press_for_settings">LANGT TRYK FOR INDSTILLINGER</string>
   <string name="device_specific_backup">Sikkerhedskopiering kun for denne enhed</string>
-  <string name="local_backup">Lokal sikkerhedskopiering</string>
+  <string name="local_backup">Lokal sikkerhedskopiering/gendannelse</string>
+  <string name="google_drive_backup_restore">Sikkerhedskopiering/gendannelse via Google Drive</string>
   <string name="auto_backup">Auto-sikkerhedskopiering (én gang dagligt)</string>
   <string name="repeat_mode_reverse_list">Afspil playliste eller kanalvideoer i omvendt rækkefølge</string>
   <string name="calm_msg">Vi er ved at løse problemet. Søg jævnligt efter opdateringer.</string>
@@ -1039,6 +1040,14 @@
   <string name="rounded_card_corners">Afrundede korthjørner</string>
   <string name="app_restore_desc">BEMÆRK: Sikkerhedskopi-zip-filen skal kopieres til denne mappe manuelt eller i filhåndteringen, brug \'Åbn med\'</string>
   <string name="app_backup_desc">BEMÆRK: Sikkerhedskopien oprettes i zip-format</string>
+  <string name="restore_smarttube_backup">Gendan sikkerhedskopi fra SmartTube</string>
+  <string name="restore_smarttube_backup_desc">SmartTubes indstillinger og konti, fra dens sikkerhedskopi-zip eller -mappe eller en zip, du vælger</string>
+  <string name="choose_backup_file">Vælg en sikkerhedskopi-zip</string>
+  <string name="smarttube_backup_access_hint">Uden adgang til alle filer kan appen ikke se SmartTubes sikkerhedskopier. Vælg zip-filen i en filhåndtering, eller åbn den derfra med \'Åbn med\'</string>
+  <string name="no_backup_in_file">Ingen sikkerhedskopi i %s</string>
+  <string name="backup_saved_on">Gemt %s</string>
+  <string name="restore_backup_of">Gendan %1$s, gemt %2$s?</string>
+  <string name="msg_restored_start_again">Gendannet. Appen lukker: åbn den igen</string>
   <string name="add_video_to_watch_later">Føj til Se senere</string>
   <string name="remove_video_to_watch_later">Fjern fra Se senere</string>
   <string name="enable_conscrypt">Aktivér Conscrypt</string>

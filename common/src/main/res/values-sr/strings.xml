@@ -965,7 +965,8 @@
     <string name="long_press_for_settings">ЗАДРЖИ ЗА ПОСТАВКЕ</string>
     <string name="long_press_for_options">ЗАДРЖИ ЗА ОПЦИЈЕ</string>
     <string name="device_specific_backup">Резервна копија само за овај уређај</string>
-    <string name="local_backup">Локална резервна копија</string>
+    <string name="local_backup">Локална резервна копија/враћање</string>
+    <string name="google_drive_backup_restore">Резервна копија/враћање на Google Drive</string>
     <string name="auto_backup">Аутоматска резервна копија (једном дневно)</string>
     <string name="repeat_mode_reverse_list">Пусти видее са листа или канала обрнутим редоследом</string>
     <string name="calm_msg">Сређујемо проблем. Проверавај ажурирања с времена на време</string>
@@ -1041,6 +1042,14 @@
     <string name="rounded_card_corners">Заобљени углови картица</string>
     <string name="app_restore_desc">НАПОМЕНА: ZIP резервне копије треба ручно копирати у ову фасциклу или преко менаџера датотека, користите \'Отвори помоћу\'</string>
     <string name="app_backup_desc">НАПОМЕНА: Резервна копија ће бити направљена у ZIP формату</string>
+    <string name="restore_smarttube_backup">Врати резервну копију SmartTube-а</string>
+    <string name="restore_smarttube_backup_desc">Подешавања и налози SmartTube-а, из његове ZIP резервне копије или фасцикле, или из ZIP-а који изаберете</string>
+    <string name="choose_backup_file">Изабери ZIP резервне копије</string>
+    <string name="smarttube_backup_access_hint">Без приступа свим датотекама апликација не види резервне копије SmartTube-а. Изаберите ZIP у менаџеру датотека или га отворите одатле помоћу \'Отвори помоћу\'</string>
+    <string name="no_backup_in_file">У %s нема резервне копије</string>
+    <string name="backup_saved_on">Сачувано %s</string>
+    <string name="restore_backup_of">Вратити %1$s, сачувано %2$s?</string>
+    <string name="msg_restored_start_again">Враћено. Апликација ће се затворити: отворите је поново</string>
     <string name="add_video_to_watch_later">Додај у Гледај касније</string>
     <string name="remove_video_to_watch_later">Уклони из Гледај касније</string>
     <string name="enable_conscrypt">Омогући Conscrypt</string>

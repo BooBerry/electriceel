@@ -978,7 +978,8 @@
   <string name="long_press_for_settings">SEADETE JAOKS VAJUTA PIKALT</string>
   <string name="long_press_for_options">VALIKUTE JAOKS VAJUTA PIKALT</string>
   <string name="device_specific_backup">Varundus ainult sellele seadmele</string>
-  <string name="local_backup">Kohalik varundus</string>
+  <string name="local_backup">Kohalik varundus/taastamine</string>
+  <string name="google_drive_backup_restore">Google Drive\'i varundus/taastamine</string>
   <string name="auto_backup">Automaatne varundus (kord päevas)</string>
   <string name="repeat_mode_reverse_list">Esita esitusloendi või kanali videod vastupidises järjekorras</string>
   <string name="calm_msg">Parandame probleemi. Kontrolli aeg-ajalt uuendusi</string>
@@ -1039,6 +1040,14 @@
   <string name="rounded_card_corners">Ümardatud kaardinurgad</string>
   <string name="app_restore_desc">MÄRKUS. Varunduse zip-fail tuleb sellesse kausta kopeerida käsitsi või failihalduris, kasuta valikut „Ava rakendusega“</string>
   <string name="app_backup_desc">MÄRKUS. Varundus luuakse zip-vormingus</string>
+  <string name="restore_smarttube_backup">Taasta SmartTube\'i varukoopia</string>
+  <string name="restore_smarttube_backup_desc">SmartTube\'i seaded ja kontod selle varunduse zip-failist või kaustast või sinu valitud zip-failist</string>
+  <string name="choose_backup_file">Vali varunduse zip-fail</string>
+  <string name="smarttube_backup_access_hint">Ilma juurdepääsuta kõigile failidele ei näe rakendus SmartTube\'i varukoopiaid. Vali zip-fail failihalduris või ava see sealt valikuga „Ava rakendusega“</string>
+  <string name="no_backup_in_file">Failis %s pole varukoopiat</string>
+  <string name="backup_saved_on">Salvestatud %s</string>
+  <string name="restore_backup_of">Kas taastada %1$s, salvestatud %2$s?</string>
+  <string name="msg_restored_start_again">Taastatud. Rakendus suletakse: ava see uuesti</string>
   <string name="add_video_to_watch_later">Lisa esitusloendisse Vaata hiljem</string>
   <string name="remove_video_to_watch_later">Eemalda esitusloendist Vaata hiljem</string>
   <string name="enable_conscrypt">Luba Conscrypt</string>

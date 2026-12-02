@@ -944,7 +944,8 @@
   <string name="long_press_for_settings">PRESION LONGA PARA AXUSTES</string>
   <string name="long_press_for_options">PRESION LONGA PARA OPCIÓNS</string>
   <string name="device_specific_backup">Copia de seguranza só para este dispositivo</string>
-  <string name="local_backup">Copia de seguridade local</string>
+  <string name="local_backup">Copia de seguranza/restauración local</string>
+  <string name="google_drive_backup_restore">Copia de seguranza/restauración en Google Drive</string>
   <string name="auto_backup">Copia de seguranza automática (unha vez ao día)</string>
   <string name="repeat_mode_reverse_list">Reproduce a lista de reprodución ou os vídeos da canle en orde inversa</string>
   <string name="calm_msg">Estamos solucionando o problema. Consulta actualizacións de cando en vez</string>
@@ -1039,6 +1040,14 @@
   <string name="rounded_card_corners">Cantos redondeados nas miniaturas</string>
   <string name="app_restore_desc">NOTA: O ficheiro zip da copia de seguranza debe copiarse manualmente a este cartafol ou mediante o xestor de ficheiros, usando \"Abrir con\"</string>
   <string name="app_backup_desc">NOTA: A copia de seguranza crearase en formato zip</string>
+  <string name="restore_smarttube_backup">Restaurar a copia de seguranza de SmartTube</string>
+  <string name="restore_smarttube_backup_desc">A configuración e as contas de SmartTube, desde o zip ou o cartafol da súa copia, ou desde un zip que escollas</string>
+  <string name="choose_backup_file">Escoller un zip de copia de seguranza</string>
+  <string name="smarttube_backup_access_hint">Sen \"Acceso a todos os ficheiros\" a aplicación non ve as copias de SmartTube. Escolle o zip nun xestor de ficheiros ou ábreo desde el con \"Abrir con\"</string>
+  <string name="no_backup_in_file">Non hai ningunha copia de seguranza en %s</string>
+  <string name="backup_saved_on">Gardada o %s</string>
+  <string name="restore_backup_of">Restaurar %1$s, gardada o %2$s?</string>
+  <string name="msg_restored_start_again">Restaurado. A aplicación pecharase: ábrea de novo</string>
   <string name="add_video_to_watch_later">Engadir a \"Ver máis tarde\"</string>
   <string name="enable_conscrypt">Activar Conscrypt</string>
   <string name="enable_conscrypt_desc">Mellora a compatibilidade con HTTPS, TLS e VPN nalgúns dispositivos, pero ás veces pode causar problemas de reprodución ou un rendemento de rede máis lento</string>

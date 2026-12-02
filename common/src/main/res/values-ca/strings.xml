@@ -977,7 +977,8 @@
   <string name="long_press_for_settings">PREMEU LLARGAMENT PER A LA CONFIGURACIÓ</string>
   <string name="long_press_for_options">PREMEU LLARGAMENT PER A LES OPCIONS</string>
   <string name="device_specific_backup">Còpia de seguretat només per a aquest dispositiu</string>
-  <string name="local_backup">Còpia de seguretat local</string>
+  <string name="local_backup">Còpia de seguretat/restauració local</string>
+  <string name="google_drive_backup_restore">Còpia de seguretat/restauració a Google Drive</string>
   <string name="auto_backup">Còpia de seguretat automàtica (un cop al dia)</string>
   <string name="repeat_mode_reverse_list">Reprodueix els vídeos de la llista o del canal en ordre invers</string>
   <string name="calm_msg">Estem solucionant el problema. Comproveu si hi ha actualitzacions de tant en tant</string>
@@ -1038,6 +1039,14 @@
   <string name="rounded_card_corners">Cantonades arrodonides de les targetes</string>
   <string name="app_restore_desc">NOTA: El zip de la còpia de seguretat s\'ha de copiar a aquesta carpeta manualment o amb l\'explorador de fitxers; feu servir «Obre amb»</string>
   <string name="app_backup_desc">NOTA: La còpia de seguretat es crearà en format zip</string>
+  <string name="restore_smarttube_backup">Restaura la còpia de seguretat de SmartTube</string>
+  <string name="restore_smarttube_backup_desc">La configuració i els comptes de SmartTube, del zip o la carpeta de la seva còpia, o d\'un zip que triïs</string>
+  <string name="choose_backup_file">Tria un zip de còpia de seguretat</string>
+  <string name="smarttube_backup_access_hint">Sense «Accés a tots els fitxers» l\'aplicació no veu les còpies de SmartTube. Tria el zip en un explorador de fitxers, o obre\'l des d\'allà amb «Obre amb»</string>
+  <string name="no_backup_in_file">No hi ha cap còpia de seguretat a %s</string>
+  <string name="backup_saved_on">Desada el %s</string>
+  <string name="restore_backup_of">Vols restaurar %1$s, desada el %2$s?</string>
+  <string name="msg_restored_start_again">Restaurat. L\'aplicació es tancarà: torna-la a obrir</string>
   <string name="add_video_to_watch_later">Afegeix a Mira-ho més tard</string>
   <string name="remove_video_to_watch_later">Elimina de Mira-ho més tard</string>
   <string name="enable_conscrypt">Activa Conscrypt</string>

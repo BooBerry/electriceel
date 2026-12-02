@@ -976,7 +976,8 @@
     <string name="long_press_for_settings">長押しで設定を開く</string>
     <string name="long_press_for_options">長押しで設定を開く</string>
     <string name="device_specific_backup">このデバイスのみでバックアップ</string>
-    <string name="local_backup">ローカルにバックアップ</string>
+    <string name="local_backup">ローカルのバックアップ/復元</string>
+    <string name="google_drive_backup_restore">Google ドライブのバックアップ/復元</string>
     <string name="auto_backup">自動バックアップ (1 日ごとに実行)</string>
     <string name="repeat_mode_reverse_list">再生リストまたはチャンネルの動画を逆順に再生する</string>
     <string name="calm_msg">問題を修正中です。時々更新を確認してください。</string>
@@ -1037,6 +1038,14 @@
     <string name="rounded_card_corners">カードを角丸にする</string>
     <string name="app_restore_desc">注意: バックアップの zip ファイルは、手動またはファイルマネージャーを使用してこのフォルダにコピーしてください (アプリから開くを使用してください)</string>
     <string name="app_backup_desc">注意: バックアップは zip 形式で生成されます</string>
+    <string name="restore_smarttube_backup">SmartTube のバックアップを復元</string>
+    <string name="restore_smarttube_backup_desc">SmartTube の設定とアカウントを、そのバックアップの zip またはフォルダ、または選択した zip から復元します</string>
+    <string name="choose_backup_file">バックアップの zip を選択</string>
+    <string name="smarttube_backup_access_hint">すべてのファイルへのアクセスがないと、アプリは SmartTube のバックアップを表示できません。ファイルマネージャーで zip を選択するか、そこから「アプリで開く」で開いてください</string>
+    <string name="no_backup_in_file">%s にバックアップがありません</string>
+    <string name="backup_saved_on">保存日時: %s</string>
+    <string name="restore_backup_of">%1$s (保存日時: %2$s) を復元しますか？</string>
+    <string name="msg_restored_start_again">復元しました。アプリが終了します。もう一度開いてください</string>
     <string name="add_video_to_watch_later">後で見るに追加</string>
     <string name="remove_video_to_watch_later">後で見るから削除</string>
     <string name="enable_conscrypt">Conscrypt を有効化する</string>

@@ -942,7 +942,8 @@
   <string name="player_quick_skip_videos">왼쪽/오른쪽 버튼으로 일반 동영상 건너뛰기</string>
   <string name="long_press_for_options">길게 눌러서 옵션 열기</string>
   <string name="device_specific_backup">이 기기에 대한 백업만</string>
-  <string name="local_backup">로컬 백업</string>
+  <string name="local_backup">로컬 백업/복원</string>
+  <string name="google_drive_backup_restore">Google 드라이브 백업/복원</string>
   <string name="auto_backup">자동 백업 (하루에 한 번)</string>
   <string name="repeat_mode_reverse_list">재생목록 또는 채널 비디오를 역순으로 재생</string>
   <string name="calm_msg">문제를 해결하고 있습니다. 수시로 업데이트 확인</string>
@@ -1037,6 +1038,14 @@
   <string name="rounded_card_corners">카드 모서리 둥글게</string>
   <string name="app_restore_desc">참고: 백업 zip 파일을 이 폴더에 직접 복사하거나 파일 관리자에서 복사한 후 \'다음으로 열기\'를 사용하세요</string>
   <string name="app_backup_desc">참고: 백업은 zip 형식으로 생성됩니다</string>
+  <string name="restore_smarttube_backup">SmartTube 백업 복원</string>
+  <string name="restore_smarttube_backup_desc">SmartTube의 설정과 계정을 백업 zip 파일이나 폴더, 또는 직접 선택한 zip 파일에서 복원합니다</string>
+  <string name="choose_backup_file">백업 zip 파일 선택</string>
+  <string name="smarttube_backup_access_hint">모든 파일에 대한 액세스 권한이 없으면 앱에서 SmartTube 백업을 볼 수 없습니다. 파일 관리자에서 zip 파일을 선택하거나 \'다음으로 열기\'로 여세요</string>
+  <string name="no_backup_in_file">%s에 백업이 없습니다</string>
+  <string name="backup_saved_on">%s에 저장됨</string>
+  <string name="restore_backup_of">%2$s에 저장된 %1$s을(를) 복원할까요?</string>
+  <string name="msg_restored_start_again">복원되었습니다. 앱이 종료됩니다. 다시 열어 주세요</string>
   <string name="add_video_to_watch_later">나중에 볼 동영상에 추가</string>
   <string name="remove_video_to_watch_later">나중에 볼 동영상에서 삭제</string>
   <string name="enable_conscrypt">Conscrypt 사용</string>

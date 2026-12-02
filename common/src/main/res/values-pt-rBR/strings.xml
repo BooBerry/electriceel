@@ -970,7 +970,8 @@
   <string name="long_press_for_settings">mantenha pressionado para configurações</string>
   <string name="long_press_for_options">mantenha pressionado para opções</string>
   <string name="device_specific_backup">Cópia de segurança somente para neste dispositivo </string>
-  <string name="local_backup">Cópia de segurança Local</string>
+  <string name="local_backup">Cópia de segurança/restauração local</string>
+  <string name="google_drive_backup_restore">Cópia de segurança/restauração no Google Drive</string>
   <string name="auto_backup">Cópia de segurança automática (diária)</string>
   <string name="repeat_mode_reverse_list">Reproduzir a playlist ou vídeos do canal em ordem reversa</string>
   <string name="calm_msg">Estamos corrigindo as mudanças. Verifique atualizações de tempos em tempos.</string>
@@ -1035,6 +1036,14 @@
   <string name="enable_conscrypt">Ativar Conscrypt (provedor de criptografia)</string>
   <string name="local_backup_not_supported">\"Backup automático no Android TV 11+ não é suportado devido a restrições do sistema. Use o GDrive em vez disso.\"</string>
   <string name="app_backup_desc">Observação: O backup será criado no formato ZIP</string>
+  <string name="restore_smarttube_backup">Restaurar cópia de segurança do SmartTube</string>
+  <string name="restore_smarttube_backup_desc">As configurações e contas do SmartTube, do ZIP ou da pasta da cópia dele, ou de um ZIP que você escolher</string>
+  <string name="choose_backup_file">Escolher um ZIP de cópia de segurança</string>
+  <string name="smarttube_backup_access_hint">Sem \"Acesso a todos os arquivos\" o app não vê as cópias do SmartTube. Escolha o ZIP em um gerenciador de arquivos ou abra-o por lá com \"Abrir com\"</string>
+  <string name="no_backup_in_file">Nenhuma cópia de segurança em %s</string>
+  <string name="backup_saved_on">Salva em %s</string>
+  <string name="restore_backup_of">Restaurar %1$s, salva em %2$s?</string>
+  <string name="msg_restored_start_again">Restaurado. O app será fechado: abra-o de novo</string>
   <string name="action_debug_info">Informações de depuração</string>
   <string name="player_unexpected_error">Erro inesperado durante a reprodução</string>
   <string name="remove_from_search_history">Remover do histórico de pesquisa</string>

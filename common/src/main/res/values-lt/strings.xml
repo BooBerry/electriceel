@@ -1031,7 +1031,8 @@
     <string name="long_press_for_settings">ILGAI SPAUSKITE NUSTATYMAMS</string>
     <string name="long_press_for_options">ILGAI SPAUSKITE PARINKTIMS</string>
     <string name="device_specific_backup">Atsarginė kopija tik šiam įrenginiui</string>
-    <string name="local_backup">Vietinė atsarginė kopija</string>
+    <string name="local_backup">Vietinė atsarginė kopija/atkūrimas</string>
+    <string name="google_drive_backup_restore">Google Drive atsarginė kopija/atkūrimas</string>
     <string name="auto_backup">Automatinė atsarginė kopija (kartą per dieną)</string>
     <string name="repeat_mode_reverse_list">Groti grojaraščio ar kanalo vaizdo įrašus atvirkštine tvarka</string>
     <string name="calm_msg">Taisome problemą. Retkarčiais patikrinkite, ar yra atnaujinimų</string>
@@ -1092,6 +1093,14 @@
     <string name="rounded_card_corners">Suapvalinti kortelių kampai</string>
     <string name="app_restore_desc">PASTABA: atsarginės kopijos zip failą reikia nukopijuoti į šį aplanką rankiniu būdu arba failų tvarkyklėje, naudokite „Atidaryti naudojant“</string>
     <string name="app_backup_desc">PASTABA: atsarginė kopija bus sukurta zip formatu</string>
+    <string name="restore_smarttube_backup">Atkurti SmartTube atsarginę kopiją</string>
+    <string name="restore_smarttube_backup_desc">SmartTube nustatymai ir paskyros iš jo atsarginės kopijos zip failo ar aplanko arba iš jūsų pasirinkto zip failo</string>
+    <string name="choose_backup_file">Pasirinkti atsarginės kopijos zip failą</string>
+    <string name="smarttube_backup_access_hint">Be prieigos prie visų failų programa nemato SmartTube atsarginių kopijų. Pasirinkite zip failą failų tvarkyklėje arba atidarykite jį iš ten naudodami „Atidaryti naudojant“</string>
+    <string name="no_backup_in_file">%s nėra atsarginės kopijos</string>
+    <string name="backup_saved_on">Išsaugota %s</string>
+    <string name="restore_backup_of">Atkurti %1$s, išsaugotą %2$s?</string>
+    <string name="msg_restored_start_again">Atkurta. Programa bus uždaryta: atidarykite ją iš naujo</string>
     <string name="add_video_to_watch_later">Pridėti prie Žiūrėti vėliau</string>
     <string name="remove_video_to_watch_later">Pašalinti iš Žiūrėti vėliau</string>
     <string name="enable_conscrypt">Įjungti Conscrypt</string>

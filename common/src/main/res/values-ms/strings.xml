@@ -983,7 +983,8 @@
     <string name="long_press_for_settings">TEKAN LAMA UNTUK TETAPAN</string>
     <string name="long_press_for_options">TEKAN LAMA UNTUK PILIHAN</string>
     <string name="device_specific_backup">Sandaran untuk peranti ini sahaja</string>
-    <string name="local_backup">Sandaran setempat</string>
+    <string name="local_backup">Sandaran/pemulihan setempat</string>
+    <string name="google_drive_backup_restore">Sandaran/pemulihan Google Drive</string>
     <string name="auto_backup">Sandaran auto (sekali sehari)</string>
     <string name="repeat_mode_reverse_list">Mainkan video senarai main atau saluran dalam susunan terbalik</string>
     <string name="calm_msg">Kami sedang membetulkan isu ini. Semak kemas kini dari semasa ke semasa</string>
@@ -1044,6 +1045,14 @@
     <string name="rounded_card_corners">Sudut kad bulat</string>
     <string name="app_restore_desc">NOTA: Zip sandaran hendaklah disalin ke folder ini secara manual atau dalam pengurus fail, guna \'Buka dengan\'</string>
     <string name="app_backup_desc">NOTA: Sandaran akan dicipta dalam format zip</string>
+    <string name="restore_smarttube_backup">Pulihkan sandaran SmartTube</string>
+    <string name="restore_smarttube_backup_desc">Tetapan dan akaun SmartTube, daripada zip atau folder sandarannya, atau zip yang anda pilih</string>
+    <string name="choose_backup_file">Pilih zip sandaran</string>
+    <string name="smarttube_backup_access_hint">Tanpa akses semua fail, aplikasi tidak dapat melihat sandaran SmartTube. Pilih zip dalam pengurus fail, atau bukanya dari situ dengan \'Buka dengan\'</string>
+    <string name="no_backup_in_file">Tiada sandaran dalam %s</string>
+    <string name="backup_saved_on">Disimpan %s</string>
+    <string name="restore_backup_of">Pulihkan %1$s, disimpan %2$s?</string>
+    <string name="msg_restored_start_again">Dipulihkan. Aplikasi akan ditutup: bukanya semula</string>
     <string name="add_video_to_watch_later">Tambah ke Tonton kemudian</string>
     <string name="remove_video_to_watch_later">Alih keluar daripada Tonton kemudian</string>
     <string name="enable_conscrypt">Dayakan Conscrypt</string>

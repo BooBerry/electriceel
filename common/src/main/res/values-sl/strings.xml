@@ -1032,7 +1032,8 @@
     <string name="long_press_for_settings">DOLGO PRITISNITE ZA NASTAVITVE</string>
     <string name="long_press_for_options">DOLGO PRITISNITE ZA MOŽNOSTI</string>
     <string name="device_specific_backup">Varnostna kopija samo za to napravo</string>
-    <string name="local_backup">Lokalna varnostna kopija</string>
+    <string name="local_backup">Lokalno varnostno kopiranje/obnovitev</string>
+    <string name="google_drive_backup_restore">Varnostno kopiranje/obnovitev v Google Drive</string>
     <string name="auto_backup">Samodejna varnostna kopija (enkrat na dan)</string>
     <string name="repeat_mode_reverse_list">Predvajaj videe seznama ali kanala v obratnem vrstnem redu</string>
     <string name="calm_msg">Težavo odpravljamo. Občasno preverite posodobitve</string>
@@ -1093,6 +1094,14 @@
     <string name="rounded_card_corners">Zaobljeni vogali kartic</string>
     <string name="app_restore_desc">OPOMBA: Zip varnostne kopije je treba v to mapo kopirati ročno ali v upravitelju datotek, uporabite »Odpri z«</string>
     <string name="app_backup_desc">OPOMBA: Varnostna kopija bo ustvarjena v obliki zip</string>
+    <string name="restore_smarttube_backup">Obnovi varnostno kopijo SmartTube</string>
+    <string name="restore_smarttube_backup_desc">Nastavitve in računi SmartTube iz njegove varnostne kopije zip ali mape ali iz zipa, ki ga izberete</string>
+    <string name="choose_backup_file">Izberi zip varnostne kopije</string>
+    <string name="smarttube_backup_access_hint">Brez dostopa do vseh datotek aplikacija ne vidi varnostnih kopij SmartTube. Izberite zip v upravitelju datotek ali ga od tam odprite z »Odpri z«</string>
+    <string name="no_backup_in_file">V %s ni varnostne kopije</string>
+    <string name="backup_saved_on">Shranjeno %s</string>
+    <string name="restore_backup_of">Obnovim %1$s, shranjeno %2$s?</string>
+    <string name="msg_restored_start_again">Obnovljeno. Aplikacija se bo zaprla: znova jo odprite</string>
     <string name="add_video_to_watch_later">Dodaj v Ogled pozneje</string>
     <string name="remove_video_to_watch_later">Odstrani iz Ogled pozneje</string>
     <string name="enable_conscrypt">Omogoči Conscrypt</string>

@@ -978,7 +978,8 @@
     <string name="long_press_for_settings">PREMI A LUNGO PER LE IMPOSTAZIONI</string>
     <string name="long_press_for_options">PREMI A LUNGO PER LE OPZIONI</string>
     <string name="device_specific_backup">Backup solo per questo dispositivo</string>
-    <string name="local_backup">Backup locale</string>
+    <string name="local_backup">Backup/ripristino locale</string>
+    <string name="google_drive_backup_restore">Backup/ripristino su Google Drive</string>
     <string name="auto_backup">Backup automatico (una volta al giorno)</string>
     <string name="repeat_mode_reverse_list">Riproduci la playlist o i video dei canali in ordine inverso</string>
     <string name="calm_msg">Stiamo lavorando per risolvere il problema. Controlla regolarmente gli aggiornamenti</string>
@@ -1039,6 +1040,14 @@
     <string name="rounded_card_corners">Angoli delle cartoline arrotondati</string>
     <string name="app_restore_desc">NOTA: Lo zip di backup dovrebbe essere copiato in questa cartella manualmente o tramite un gestore file, usa \'Apri con\'</string>
     <string name="app_backup_desc">NOTA: Il backup sarà creato in formato zip</string>
+    <string name="restore_smarttube_backup">Ripristina backup di SmartTube</string>
+    <string name="restore_smarttube_backup_desc">Le impostazioni e gli account di SmartTube, dallo zip o dalla cartella del suo backup, o da uno zip che scegli</string>
+    <string name="choose_backup_file">Scegli uno zip di backup</string>
+    <string name="smarttube_backup_access_hint">Senza l\'accesso a tutti i file l\'app non vede i backup di SmartTube. Scegli lo zip in un gestore file, o aprilo da lì con \'Apri con\'</string>
+    <string name="no_backup_in_file">Nessun backup in %s</string>
+    <string name="backup_saved_on">Salvato il %s</string>
+    <string name="restore_backup_of">Ripristinare %1$s, salvato il %2$s?</string>
+    <string name="msg_restored_start_again">Ripristinato. L\'app si chiuderà: riaprila</string>
     <string name="add_video_to_watch_later">Aggiungi a Guarda più tardi</string>
     <string name="remove_video_to_watch_later">Rimuovi da Guarda più tardi</string>
     <string name="enable_conscrypt">Abilita Conscrypt</string>

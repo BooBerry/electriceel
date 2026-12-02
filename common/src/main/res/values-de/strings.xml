@@ -970,7 +970,8 @@
     <string name="long_press_for_settings">LANGE DRÜCKEN FÜR EINSTELLUNGEN</string>
     <string name="long_press_for_options">LANGE DRÜCKEN FÜR OPTIONEN</string>
     <string name="device_specific_backup">Sicherung nur für dieses Gerät</string>
-    <string name="local_backup">Lokale Sicherung</string>
+    <string name="local_backup">Lokale Sicherung/Wiederherstellung</string>
+    <string name="google_drive_backup_restore">Google Drive-Sicherung/-Wiederherstellung</string>
     <string name="auto_backup">Automatische Sicherung (einmal pro Tag)</string>
     <string name="repeat_mode_reverse_list">Wiedergabeliste oder Kanalvideos in umgekehrter Reihenfolge abspielen</string>
     <string name="calm_msg">Wir arbeiten an der Lösung des Problems. Prüfen Sie gelegentlich, ob Updates verfügbar sind</string>
@@ -1031,6 +1032,14 @@
     <string name="rounded_card_corners">Abgerundete Kartenecken</string>
     <string name="app_restore_desc">HINWEIS: Die Zip-Sicherungsdatei sollte manuell oder über den Dateimanager in diesen Ordner kopiert werden; verwenden Sie dazu die Option \'Öffnen mit\'</string>
     <string name="app_backup_desc">HINWEIS: Die Sicherung wird im Zip-Format erstellt</string>
+    <string name="restore_smarttube_backup">SmartTube-Sicherung wiederherstellen</string>
+    <string name="restore_smarttube_backup_desc">Die Einstellungen und Konten von SmartTube, aus seiner Zip-Sicherung oder seinem Ordner, oder aus einer Zip-Datei Ihrer Wahl</string>
+    <string name="choose_backup_file">Zip-Sicherung auswählen</string>
+    <string name="smarttube_backup_access_hint">Ohne Zugriff auf alle Dateien sieht die App die Sicherungen von SmartTube nicht. Wählen Sie die Zip-Datei in einem Dateimanager aus oder öffnen Sie sie dort mit \'Öffnen mit\'</string>
+    <string name="no_backup_in_file">Keine Sicherung in %s</string>
+    <string name="backup_saved_on">Gespeichert am %s</string>
+    <string name="restore_backup_of">%1$s wiederherstellen, gespeichert am %2$s?</string>
+    <string name="msg_restored_start_again">Wiederhergestellt. Die App wird geschlossen: Öffnen Sie sie erneut</string>
     <string name="add_video_to_watch_later">Zu Später ansehen hinzufügen</string>
     <string name="remove_video_to_watch_later">Von Später ansehen entfernen</string>
     <string name="enable_conscrypt">Conscrypt verwenden</string>

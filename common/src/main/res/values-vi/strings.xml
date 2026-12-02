@@ -912,7 +912,8 @@
   <string name="long_press_for_settings">NHẤN GIỮ ĐỂ MỞ CÀI ĐẶT</string>
   <string name="long_press_for_options">NHẤN GIỮ ĐỂ MỞ CÁC TÙY CHỌN</string>
   <string name="device_specific_backup">Chỉ sao lưu cho thiết bị này</string>
-  <string name="local_backup">Sao lưu cục bộ</string>
+  <string name="local_backup">Sao lưu/phục hồi cục bộ</string>
+  <string name="google_drive_backup_restore">Sao lưu/phục hồi Google Drive</string>
   <string name="video_disabled">Video đã bị vô hiệu hoá</string>
   <string name="hide_mixes">Ẩn danh sách phát kết hợp</string>
   <string name="recommended">Đề xuất</string>
@@ -1026,6 +1027,14 @@
   <string name="enable_conscrypt_desc">Nâng cao khả năng tương thích với các giao thức HTTPS, TLS và VPN trên một số thiết bị, tuy nhiên đôi khi có thể gây ra các vấn đề về việc phát lại nội dung hoặc làm chậm hiệu suất mạng.</string>
   <string name="local_backup_not_supported">Tính năng sao lưu tự động trên Android TV phiên bản 11+ không được hỗ trợ do các hạn chế của hệ thống. Hãy sử dụng Google Drive thay thế.</string>
   <string name="app_backup_desc">LƯU Ý: Bản sao lưu sẽ được tạo dưới định dạng zip</string>
+  <string name="restore_smarttube_backup">Phục hồi bản sao lưu của SmartTube</string>
+  <string name="restore_smarttube_backup_desc">Cài đặt và tài khoản của SmartTube, từ tệp zip hoặc thư mục sao lưu của nó, hoặc từ tệp zip bạn chọn</string>
+  <string name="choose_backup_file">Chọn tệp zip sao lưu</string>
+  <string name="smarttube_backup_access_hint">Không có quyền truy cập mọi tệp, ứng dụng không thấy bản sao lưu của SmartTube. Chọn tệp zip trong trình quản lý tệp, hoặc mở từ đó bằng \'Mở bằng\'</string>
+  <string name="no_backup_in_file">Không có bản sao lưu trong %s</string>
+  <string name="backup_saved_on">Đã lưu lúc %s</string>
+  <string name="restore_backup_of">Phục hồi %1$s, đã lưu lúc %2$s?</string>
+  <string name="msg_restored_start_again">Đã phục hồi. Ứng dụng sẽ đóng: hãy mở lại</string>
   <string name="comments_disabled">Chức năng bình luận đã bị tắt cho video này</string>
   <string name="app_restore_desc">LƯU Ý: Tệp zip chứa dữ liệu sao lưu cần được sao chép vào thư mục này theo cách thủ công hoặc sử dụng trình quản lý tệp, chọn \'Mở bằng\'</string>
   <string name="ignore_short_segments">Bỏ qua các đoạn ngắn</string>

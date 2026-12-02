@@ -950,7 +950,8 @@
   <string name="long_press_for_settings">فشار طولانی برای تنظیمات</string>
   <string name="long_press_for_options">فشار طولانی برای گزینه‌ها</string>
   <string name="device_specific_backup">پشتیبان‌گیری فقط برای این دستگاه</string>
-  <string name="local_backup">پشتیبان‌گیری محلی</string>
+  <string name="local_backup">پشتیبان‌گیری/بازیابی محلی</string>
+  <string name="google_drive_backup_restore">پشتیبان‌گیری/بازیابی Google Drive</string>
   <string name="auto_backup">پشتیبان‌گیری خودکار (یک بار در روز)</string>
   <string name="repeat_mode_reverse_list">پخش ویدیوها در فهرست پخش یا کانال به ترتیب معکوس</string>
   <string name="calm_msg">ما در حال رفع مشکل هستیم. هر از گاهی بروزرسانی‌ها را بررسی کنید.</string>
@@ -1039,6 +1040,14 @@
   <string name="rounded_card_corners">گوشه‌های گرد کارت</string>
   <string name="app_restore_desc">توجه: فایل zip پشتیبان باید به‌صورت دستی یا در مدیر فایل به این پوشه کپی شود، سپس از \'باز کردن با\' استفاده کنید</string>
   <string name="app_backup_desc">توجه: پشتیبان با قالب zip ایجاد می‌شود</string>
+  <string name="restore_smarttube_backup">بازیابی پشتیبان SmartTube</string>
+  <string name="restore_smarttube_backup_desc">تنظیمات و حساب‌های SmartTube، از فایل zip یا پوشهٔ پشتیبان آن، یا از فایل zip که انتخاب می‌کنید</string>
+  <string name="choose_backup_file">انتخاب فایل zip پشتیبان</string>
+  <string name="smarttube_backup_access_hint">بدون دسترسی به همهٔ فایل‌ها، برنامه پشتیبان‌های SmartTube را نمی‌بیند. فایل zip را در مدیر فایل انتخاب کنید یا از آنجا با \'باز کردن با\' باز کنید</string>
+  <string name="no_backup_in_file">پشتیبانی در %s نیست</string>
+  <string name="backup_saved_on">ذخیره‌شده در %s</string>
+  <string name="restore_backup_of">بازیابی %1$s، ذخیره‌شده در %2$s؟</string>
+  <string name="msg_restored_start_again">بازیابی شد. برنامه بسته می‌شود: دوباره بازش کنید</string>
   <string name="add_video_to_watch_later">افزودن به «تماشای بعدی»</string>
   <string name="remove_video_to_watch_later">حذف از «تماشای بعدی»</string>
   <string name="enable_conscrypt">فعال کردن Conscrypt</string>

@@ -977,7 +977,8 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="long_press_for_settings">יש ללחוץ לחיצה ארוכה להגדרות</string>
     <string name="long_press_for_options">יש ללחוץ לחיצה ארוכה לאפשרויות</string>
     <string name="device_specific_backup">גיבוי עבור מכשיר זה בלבד</string>
-    <string name="local_backup">גיבוי מקומי</string>
+    <string name="local_backup">גיבוי/שחזור מקומי</string>
+    <string name="google_drive_backup_restore">גיבוי/שחזור ב-Google Drive</string>
     <string name="auto_backup">גיבוי אוטומטי (פעם ביום)</string>
     <string name="repeat_mode_reverse_list">ניגון הפלייליסט או סרטוני הערוץ בסדר הפוך</string>
     <string name="calm_msg">אנו מטפלים בבעיה. יש לבדוק אם קיימים עדכונים מעת לעת</string>
@@ -1045,6 +1046,14 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="color_scheme_electric_blue">כחול חשמלי</string>
     <string name="app_restore_desc">הערה: יש להעתיק את קובץ ה-zip של הגיבוי לתיקייה זו ידנית או דרך מנהל הקבצים, ולהשתמש ב\'פתיחה באמצעות\'</string>
     <string name="app_backup_desc">הערה: הגיבוי ייווצר בפורמט zip</string>
+    <string name="restore_smarttube_backup">שחזור גיבוי של SmartTube</string>
+    <string name="restore_smarttube_backup_desc">ההגדרות והחשבונות של SmartTube, מקובץ ה-zip או מתיקיית הגיבוי שלו, או מקובץ zip שבוחרים</string>
+    <string name="choose_backup_file">בחירת קובץ zip של גיבוי</string>
+    <string name="smarttube_backup_access_hint">ללא גישה לכל הקבצים היישום לא רואה את הגיבויים של SmartTube. יש לבחור את קובץ ה-zip במנהל קבצים, או לפתוח אותו משם ב\'פתיחה באמצעות\'</string>
+    <string name="no_backup_in_file">אין גיבוי ב-%s</string>
+    <string name="backup_saved_on">נשמר ב-%s</string>
+    <string name="restore_backup_of">לשחזר את %1$s, שנשמר ב-%2$s?</string>
+    <string name="msg_restored_start_again">השחזור הושלם. היישום ייסגר: יש לפתוח אותו שוב</string>
     <string name="add_video_to_watch_later">הוספה ל\'לצפייה בהמשך\'</string>
     <string name="remove_video_to_watch_later">הסרה מ\'לצפייה בהמשך\'</string>
     <string name="enable_conscrypt">הפעלת Conscrypt</string>

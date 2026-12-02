@@ -1031,7 +1031,8 @@
     <string name="long_press_for_settings">సెట్టింగ్‌ల కోసం ఎక్కువసేపు నొక్కండి</string>
     <string name="long_press_for_options">ఎంపికల కోసం ఎక్కువసేపు నొక్కండి</string>
     <string name="device_specific_backup">ఈ పరికరానికి మాత్రమే బ్యాకప్</string>
-    <string name="local_backup">స్థానిక బ్యాకప్</string>
+    <string name="local_backup">స్థానిక బ్యాకప్/పునరుద్ధరణ</string>
+    <string name="google_drive_backup_restore">Google Drive బ్యాకప్/పునరుద్ధరణ</string>
     <string name="auto_backup">ఆటో బ్యాకప్ (రోజుకు ఒకసారి)</string>
     <string name="repeat_mode_reverse_list">ప్లేలిస్ట్ లేదా ఛానెల్ వీడియోలను రివర్స్ క్రమంలో ప్లే చేయండి</string>
     <string name="calm_msg">మేము సమస్యను పరిష్కరిస్తున్నాము. అప్పుడప్పుడు నవీకరణల కోసం తనిఖీ చేయండి</string>
@@ -1092,6 +1093,14 @@
     <string name="rounded_card_corners">గుండ్రని కార్డ్ మూలలు</string>
     <string name="app_restore_desc">గమనిక: బ్యాకప్ జిప్‌ను ఈ ఫోల్డర్‌కు మాన్యువల్‌గా లేదా ఫైల్ మేనేజర్‌లో కాపీ చేయాలి, \'దీనితో తెరవండి\' ఉపయోగించండి</string>
     <string name="app_backup_desc">గమనిక: బ్యాకప్ జిప్ ఫార్మాట్‌లో సృష్టించబడుతుంది</string>
+    <string name="restore_smarttube_backup">SmartTube బ్యాకప్‌ను పునరుద్ధరించండి</string>
+    <string name="restore_smarttube_backup_desc">SmartTube సెట్టింగ్‌లు, ఖాతాలు: దాని బ్యాకప్ జిప్ లేదా ఫోల్డర్ నుండి, లేదా మీరు ఎంచుకున్న జిప్ నుండి</string>
+    <string name="choose_backup_file">బ్యాకప్ జిప్‌ను ఎంచుకోండి</string>
+    <string name="smarttube_backup_access_hint">అన్ని ఫైల్‌ల యాక్సెస్ లేకుండా యాప్ SmartTube బ్యాకప్‌లను చూడలేదు. ఫైల్ మేనేజర్‌లో జిప్‌ను ఎంచుకోండి, లేదా అక్కడి నుండి \'దీనితో తెరవండి\'తో తెరవండి</string>
+    <string name="no_backup_in_file">%sలో బ్యాకప్ లేదు</string>
+    <string name="backup_saved_on">%sన సేవ్ చేయబడింది</string>
+    <string name="restore_backup_of">%2$sన సేవ్ చేసిన %1$sను పునరుద్ధరించాలా?</string>
+    <string name="msg_restored_start_again">పునరుద్ధరించబడింది. యాప్ మూసివేయబడుతుంది: దాన్ని మళ్లీ తెరవండి</string>
     <string name="add_video_to_watch_later">తర్వాత చూడండికి జోడించండి</string>
     <string name="remove_video_to_watch_later">తర్వాత చూడండి నుండి తీసివేయండి</string>
     <string name="enable_conscrypt">Conscrypt ను ప్రారంభించండి</string>

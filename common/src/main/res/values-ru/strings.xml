@@ -975,7 +975,8 @@
     <string name="long_press_for_settings">ДЛИТЕЛЬНОЕ НАЖАТИЕ ДЛЯ НАСТРОЕК</string>
     <string name="long_press_for_options">ДЛИТЕЛЬНОЕ НАЖАТИЕ ДЛЯ ОПЦИЙ</string>
     <string name="device_specific_backup">Резервное копирование только для этого устройства</string>
-    <string name="local_backup">Локальное резервное копирование</string>
+    <string name="local_backup">Локальное резервное копирование/восстановление</string>
+    <string name="google_drive_backup_restore">Резервное копирование/восстановление в Google Drive</string>
     <string name="auto_backup">Автоматическое резервное копирование (раз в день)</string>
     <string name="repeat_mode_reverse_list">Воспроизвести плейлист или видео с канала в обратном порядке</string>
     <string name="calm_msg">Мы решаем проблему. Время от времени проверяйте обновления</string>
@@ -1031,6 +1032,14 @@
     <string name="rounded_card_corners">Скруглённые углы карточек</string>
     <string name="app_restore_desc">ВНИМАНИЕ: ZIP-бэкап нужно вручную скопировать в эту папку или через файловый менеджер, используя \'Открыть с помощью\'</string>
     <string name="app_backup_desc">ВНИМАНИЕ: Резервная копия будет создана в формате ZIP</string>
+    <string name="restore_smarttube_backup">Восстановить резервную копию SmartTube</string>
+    <string name="restore_smarttube_backup_desc">Настройки и аккаунты SmartTube из его ZIP-бэкапа или папки или из выбранного вами ZIP-файла</string>
+    <string name="choose_backup_file">Выбрать ZIP-бэкап</string>
+    <string name="smarttube_backup_access_hint">Без доступа ко всем файлам приложение не видит резервные копии SmartTube. Выберите ZIP-файл в файловом менеджере или откройте его оттуда через \'Открыть с помощью\'</string>
+    <string name="no_backup_in_file">В %s нет резервной копии</string>
+    <string name="backup_saved_on">Сохранено %s</string>
+    <string name="restore_backup_of">Восстановить %1$s, сохранённую %2$s?</string>
+    <string name="msg_restored_start_again">Восстановлено. Приложение закроется: откройте его снова</string>
     <string name="add_video_to_watch_later">Добавить в \'Смотреть позже\'</string>
     <string name="remove_video_to_watch_later">Удалить из \'Смотреть позже\'</string>
     <string name="enable_conscrypt">Включить Conscrypt</string>

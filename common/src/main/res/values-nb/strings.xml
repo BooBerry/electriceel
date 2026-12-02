@@ -961,7 +961,8 @@
     <string name="long_press_for_settings">HOLD INNE FOR INNSTILLINGER</string>
     <string name="long_press_for_options">HOLD INNE FOR ALTERNATIVER</string>
     <string name="device_specific_backup">Sikkerhetskopi kun for denne enheten</string>
-    <string name="local_backup">Lokal sikkerhetskopi</string>
+    <string name="local_backup">Lokal sikkerhetskopiering/gjenoppretting</string>
+    <string name="google_drive_backup_restore">Sikkerhetskopiering/gjenoppretting med Google Drive</string>
     <string name="auto_backup">Automatisk sikkerhetskopi (én gang om dagen)</string>
     <string name="repeat_mode_reverse_list">Spill av videoer i spillelisten eller kanalen i omvendt rekkefølge</string>
     <string name="calm_msg">Vi fikser problemet. Sjekk for oppdateringer fra tid til annen</string>
@@ -1039,6 +1040,14 @@
     <string name="rounded_card_corners">Avrundede korthjørner</string>
     <string name="app_restore_desc">MERK: Sikkerhetskopi-zip-filen må kopieres til denne mappen manuelt eller i filbehandleren, bruk \'Åpne med\'</string>
     <string name="app_backup_desc">MERK: Sikkerhetskopien opprettes i zip-format</string>
+    <string name="restore_smarttube_backup">Gjenopprett sikkerhetskopi fra SmartTube</string>
+    <string name="restore_smarttube_backup_desc">SmartTubes innstillinger og kontoer, fra sikkerhetskopi-zip-filen eller -mappen, eller en zip-fil du velger</string>
+    <string name="choose_backup_file">Velg en sikkerhetskopi-zip</string>
+    <string name="smarttube_backup_access_hint">Uten tilgang til alle filer ser ikke appen SmartTubes sikkerhetskopier. Velg zip-filen i en filbehandler, eller åpne den derfra med \'Åpne med\'</string>
+    <string name="no_backup_in_file">Ingen sikkerhetskopi i %s</string>
+    <string name="backup_saved_on">Lagret %s</string>
+    <string name="restore_backup_of">Gjenopprett %1$s, lagret %2$s?</string>
+    <string name="msg_restored_start_again">Gjenopprettet. Appen lukkes: åpne den igjen</string>
     <string name="add_video_to_watch_later">Legg til i Se senere</string>
     <string name="remove_video_to_watch_later">Fjern fra Se senere</string>
     <string name="enable_conscrypt">Aktiver Conscrypt</string>
