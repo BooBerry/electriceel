@@ -1059,6 +1059,7 @@
     <string name="msg_restored_start_again">Dipulihkan. Aplikasi akan ditutup: bukanya semula</string>
     <string name="add_video_to_watch_later">Tambah ke Tonton kemudian</string>
     <string name="remove_video_to_watch_later">Alih keluar daripada Tonton kemudian</string>
+    <string name="add_remove_from_watch_later">Tambah/Buang daripada Tonton kemudian</string>
     <string name="enable_conscrypt">Dayakan Conscrypt</string>
     <string name="enable_conscrypt_desc">Meningkatkan keserasian HTTPS, TLS dan VPN pada sesetengah peranti, tetapi kadangkala boleh menyebabkan isu main semula atau prestasi rangkaian yang lebih perlahan</string>
     <string name="network_settings">Tetapan rangkaian</string>

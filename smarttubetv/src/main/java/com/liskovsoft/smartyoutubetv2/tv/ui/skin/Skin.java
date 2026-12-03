@@ -17,6 +17,12 @@ public interface Skin extends SkinTraits {
     int getNameResId();
 
     /**
+     * The id of the look the skin shows (MainUIData.SKIN_*): skins that look the same share it, so switching between them
+     * doesn't recreate the screens. Usually its own id.
+     */
+    int getLookId();
+
+    /**
      * @param classic the activity of the classic look for the view
      * @return the activity that shows the view in this skin, the classic one when the skin has none of its own
      */

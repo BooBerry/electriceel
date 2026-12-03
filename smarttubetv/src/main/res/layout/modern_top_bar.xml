@@ -12,36 +12,8 @@
         android:layout_marginStart="@dimen/modern_content_left"
         android:orientation="horizontal">
 
-        <androidx.appcompat.widget.AppCompatImageView
-            android:id="@+id/modern_top_bar_mic"
-            android:layout_width="@dimen/modern_search_mic_size"
-            android:layout_height="@dimen/modern_search_mic_size"
-            android:background="@drawable/modern_mic_circle"
-            android:contentDescription="@string/settings_search"
-            android:duplicateParentState="false"
-            android:focusable="true"
-            android:focusableInTouchMode="true"
-            android:padding="9dp"
-            android:src="@drawable/modern_ic_mic"
-            app:tint="@color/modern_top_bar_content" />
-
-        <TextView
-            android:id="@+id/modern_top_bar_search"
-            android:layout_width="@dimen/modern_search_box_width"
-            android:layout_height="@dimen/modern_search_box_height"
-            android:layout_marginStart="@dimen/modern_search_box_gap"
-            android:background="@drawable/modern_search_pill"
-            android:focusable="true"
-            android:focusableInTouchMode="true"
-            android:gravity="center_vertical|start"
-            android:includeFontPadding="false"
-            android:paddingStart="16dp"
-            android:paddingEnd="16dp"
-            android:text="@string/settings_search"
-            android:textAlignment="viewStart"
-            android:textColor="@color/modern_search_text"
-            android:textSize="@dimen/modern_search_field_text"
-            android:textStyle="bold" />
+        <!-- Also on the channel screen, on the same pixels (see modern_channel) -->
+        <include layout="@layout/modern_search_box" />
 
         <!-- Optional (top buttons setting): language and country -->
         <androidx.appcompat.widget.AppCompatImageView

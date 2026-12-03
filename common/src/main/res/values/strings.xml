@@ -278,6 +278,7 @@
     <string name="skin_classic">Classic</string>
     <string name="skin_modern">Modern</string>
     <string name="skin_hybrid">Hybrid</string>
+    <string name="skin_hybrid_classic_player">Hybrid (Classic player)</string>
     <string name="hide_none_account">Hide \"%1$s\" from the account button (%2$s)</string>
     <string name="git_repository">Git repository</string>
     <string name="hide_content_mixes">Mixes</string>
@@ -456,6 +457,7 @@
     <string name="action_playlist_add">Add to playlist</string>
     <string name="action_video_stats">Video stats</string>
     <string name="action_subscribe">Subscribe</string>
+    <string name="action_unsubscribe">Unsubscribe</string>
     <string name="action_channel">Open channel</string>
     <string name="action_pip">PIP</string>
     <string name="action_video_info">Video description</string>
@@ -1118,6 +1120,7 @@
     <string name="msg_restored_start_again">Restored. The app will close: open it again</string>
     <string name="add_video_to_watch_later">Add to Watch later</string>
     <string name="remove_video_to_watch_later">Remove from Watch later</string>
+    <string name="add_remove_from_watch_later">Add/Remove from Watch later</string>
     <string name="enable_conscrypt">Enable Conscrypt</string>
     <string name="enable_conscrypt_desc">Improves HTTPS, TLS, and VPN compatibility on some devices, but may occasionally cause playback issues or slower network performance</string>
     <string name="network_settings">Network settings</string>

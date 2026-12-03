@@ -1046,6 +1046,7 @@
     <string name="msg_restored_start_again">Восстановлено. Приложение закроется: откройте его снова</string>
     <string name="add_video_to_watch_later">Добавить в \'Смотреть позже\'</string>
     <string name="remove_video_to_watch_later">Удалить из \'Смотреть позже\'</string>
+    <string name="add_remove_from_watch_later">Добавить/Удалить из \'Смотреть позже\'</string>
     <string name="enable_conscrypt">Включить Conscrypt</string>
     <string name="enable_conscrypt_desc">Улучшает совместимость HTTPS, TLS и VPN на некоторых устройствах, но иногда может вызывать проблемы с воспроизведением или замедление сети</string>
     <string name="network_settings">Настройки сети</string>

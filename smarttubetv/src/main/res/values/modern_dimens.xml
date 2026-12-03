@@ -81,6 +81,11 @@
     <dimen name="modern_duration_margin">6dp</dimen>
     <dimen name="modern_resume_bar_height">3dp</dimen>
     <dimen name="modern_channel_tile_size">148.5dp</dimen>
+    <!-- A tab of a channel's page (Videos, Shorts, Live...): YouTube's tile, its icon and its name in it, no text below -->
+    <dimen name="modern_tab_tile_width">150dp</dimen>
+    <dimen name="modern_tab_tile_height">84dp</dimen>
+    <dimen name="modern_tab_tile_padding">12dp</dimen>
+    <dimen name="modern_tab_tile_icon">20dp</dimen>
     <dimen name="modern_shorts_tile_width">148.5dp</dimen>
     <dimen name="modern_shorts_tile_height">264dp</dimen>
     <dimen name="modern_stack_inset">15dp</dimen>

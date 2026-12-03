@@ -1054,6 +1054,7 @@
   <string name="msg_restored_start_again">U rikthye. Aplikacioni do të mbyllet: hape përsëri</string>
   <string name="add_video_to_watch_later">Shto te Shiko më vonë</string>
   <string name="remove_video_to_watch_later">Hiq nga Shiko më vonë</string>
+  <string name="add_remove_from_watch_later">Shto/Hiq nga Shiko më vonë</string>
   <string name="enable_conscrypt">Aktivizo Conscrypt</string>
   <string name="enable_conscrypt_desc">Përmirëson përputhshmërinë me HTTPS, TLS dhe VPN në disa pajisje, por ndonjëherë mund të shkaktojë probleme në luajtje ose performancë më të ngadaltë të rrjetit</string>
   <string name="network_settings">Cilësimet e rrjetit</string>

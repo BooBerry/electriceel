@@ -29,6 +29,12 @@ public final class Skins {
          */
         int getAppliedSkinId();
 
+        /**
+         * The look of the applied skin: skins that look the same (e.g. Hybrid and Hybrid (Classic player)) share it, so
+         * switching between them doesn't redraw the screens
+         */
+        int getAppliedLookId();
+
         SkinTraits getTraits(int skinId);
 
         /**
@@ -71,6 +77,10 @@ public final class Skins {
 
     public static int getAppliedSkinId() {
         return sProvider != null ? sProvider.getAppliedSkinId() : MainUIData.SKIN_CLASSIC;
+    }
+
+    public static int getAppliedLookId() {
+        return sProvider != null ? sProvider.getAppliedLookId() : MainUIData.SKIN_CLASSIC;
     }
 
     /**

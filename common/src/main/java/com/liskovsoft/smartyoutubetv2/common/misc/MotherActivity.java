@@ -69,6 +69,7 @@ public class MotherActivity extends FragmentActivity {
     private boolean mIsBackPressed;
     private int mColorSchemeId;
     private int mSkinId;
+    private int mLookId;
     private Locale mLocale;
     private final Runnable mRecreateIfThemeOrLocaleChanged = () -> recreateIfThemeOrLocaleChanged(false);
     /**
@@ -106,6 +107,7 @@ public class MotherActivity extends FragmentActivity {
 
         initDpi();
         mSkinId = Skins.getAppliedSkinId();
+        mLookId = Skins.getAppliedLookId();
         initTheme();
         mColorSchemeId = MainUIData.instance(this).getColorScheme().id;
 
@@ -498,7 +500,8 @@ public class MotherActivity extends FragmentActivity {
      * The skin, the color scheme or the language is no longer the one this activity was created with
      */
     private boolean isThemeOrLocaleStale() {
-        boolean isSkinChanged = Skins.getAppliedSkinId() != mSkinId;
+        // The look, not the skin: skins that look the same (the activities that differ are replaced, see Skins.replace)
+        boolean isSkinChanged = Skins.getAppliedLookId() != mLookId;
         boolean isColorSchemeChanged = MainUIData.instance(this).getColorScheme().id != mColorSchemeId;
         boolean isLocaleChanged = mLocale != null && !mLocale.equals(getLocale(this));
 

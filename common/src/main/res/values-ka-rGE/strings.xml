@@ -1046,6 +1046,7 @@
   <string name="msg_restored_start_again">აღდგენილია. აპლიკაცია დაიხურება: გახსენით ხელახლა</string>
   <string name="add_video_to_watch_later">დაამატეთ „მოგვიანებით ნახვა“-ში</string>
   <string name="remove_video_to_watch_later">„მოგვიანებით ყურებიდან“ ამოღება</string>
+  <string name="add_remove_from_watch_later">დამატება/წაშლა „მოგვიანებით ნახვიდან“</string>
   <string name="enable_conscrypt">Conscrypt-ის ჩართვა</string>
   <string name="enable_conscrypt_desc">აუმჯობესებს HTTPS, TLS და VPN თავსებადობას ზოგიერთ მოწყობილობაზე, მაგრამ ზოგჯერ შეიძლება გამოიწვიოს დაკვრის პრობლემები ან ქსელის მუშაობის შენელება.</string>
   <string name="network_settings">ქსელის პარამეტრები</string>

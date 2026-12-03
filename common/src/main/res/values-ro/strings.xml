@@ -1056,6 +1056,7 @@
   <string name="msg_restored_start_again">Restabilit. Aplicația se va închide: deschideți-o din nou</string>
   <string name="add_video_to_watch_later">Adăugați la Vizionează mai târziu</string>
   <string name="remove_video_to_watch_later">Eliminați din Vizionează mai târziu</string>
+  <string name="add_remove_from_watch_later">Adaugă/Elimină din Vizionează mai târziu</string>
   <string name="enable_conscrypt">Activați Conscrypt</string>
   <string name="enable_conscrypt_desc">Îmbunătățește compatibilitatea HTTPS, TLS și VPN pe unele dispozitive, dar poate cauza ocazional probleme de redare sau performanță mai lentă a rețelei</string>
   <string name="network_settings">Setări de rețea</string>

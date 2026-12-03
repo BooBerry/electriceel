@@ -1046,6 +1046,7 @@
   <string name="msg_restored_start_again">Έγινε επαναφορά. Η εφαρμογή θα κλείσει: ανοίξτε την ξανά</string>
   <string name="add_video_to_watch_later">Προσθήκη στα «Παρακολούθηση αργότερα»</string>
   <string name="remove_video_to_watch_later">Αφαίρεση από τα «Παρακολούθηση αργότερα»</string>
+  <string name="add_remove_from_watch_later">Προσθήκη/Αφαίρεση από τα «Παρακολούθηση αργότερα»</string>
   <string name="enable_conscrypt">Ενεργοποίηση Conscrypt</string>
   <string name="enable_conscrypt_desc">Βελτιώνει τη συμβατότητα με HTTPS, TLS και VPN σε ορισμένες συσκευές, αλλά ενδέχεται περιστασιακά να προκαλέσει προβλήματα αναπαραγωγής ή χαμηλότερη απόδοση δικτύου.</string>
   <string name="network_settings">Ρυθμίσεις δικτύου</string>

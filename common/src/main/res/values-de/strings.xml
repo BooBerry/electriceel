@@ -1046,6 +1046,7 @@
     <string name="msg_restored_start_again">Wiederhergestellt. Die App wird geschlossen: Öffnen Sie sie erneut</string>
     <string name="add_video_to_watch_later">Zu Später ansehen hinzufügen</string>
     <string name="remove_video_to_watch_later">Von Später ansehen entfernen</string>
+    <string name="add_remove_from_watch_later">Hinzufügen/Entfernen aus Später ansehen</string>
     <string name="enable_conscrypt">Conscrypt verwenden</string>
     <string name="enable_conscrypt_desc">Verbessert die HTTPS-, TLS- und VPN-Kompatibilität auf einigen Geräten, kann jedoch gelegentlich zu Wiedergabeproblemen oder einer verlangsamten Netzwerkleistung führen</string>
     <string name="network_settings">Netzwerkeinstellungen</string>

@@ -1054,6 +1054,7 @@
   <string name="msg_restored_start_again">Återställd. Appen stängs: öppna den igen</string>
   <string name="add_video_to_watch_later">Lägg till i Titta senare</string>
   <string name="remove_video_to_watch_later">Ta bort från Titta senare</string>
+  <string name="add_remove_from_watch_later">Lägg till/ta bort från Titta senare</string>
   <string name="enable_conscrypt">Aktivera Conscrypt</string>
   <string name="enable_conscrypt_desc">Förbättrar kompatibiliteten för HTTPS, TLS och VPN på vissa enheter, men kan ibland orsaka uppspelningsproblem eller försämra nätverksprestandan</string>
   <string name="network_settings">Nätverksinställningar</string>

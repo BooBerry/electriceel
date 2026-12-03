@@ -1102,6 +1102,7 @@
     <string name="msg_restored_start_again">คืนค่าแล้ว แอปจะปิดลง: โปรดเปิดอีกครั้ง</string>
     <string name="add_video_to_watch_later">เพิ่มในดูภายหลัง</string>
     <string name="remove_video_to_watch_later">ลบออกจากดูภายหลัง</string>
+    <string name="add_remove_from_watch_later">เพิ่ม/ลบ จากดูภายหลัง</string>
     <string name="enable_conscrypt">เปิดใช้ Conscrypt</string>
     <string name="enable_conscrypt_desc">ปรับปรุงความเข้ากันได้ของ HTTPS, TLS และ VPN บนบางอุปกรณ์ แต่บางครั้งอาจทำให้เกิดปัญหาการเล่นหรือเครือข่ายช้าลง</string>
     <string name="network_settings">การตั้งค่าเครือข่าย</string>

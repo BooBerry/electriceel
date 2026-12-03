@@ -27,15 +27,16 @@ import java.util.List;
  * Never the system voice screen (the "External 1" engine): the search is a single instance activity, so Android cancels the
  * result of an activity it starts for one at once, and Google's screen on Android TV refuses the mic of an app behind it. Where
  * neither can listen, the keyboard takes over, with its own voice input where it has one (Gboard's mic, a Fire TV's dictation).
+ * Also the mic of the search inside a channel (see ModernChannelFragment).
  */
-final class ModernVoiceSearch {
+public final class ModernVoiceSearch {
     private static final String TAG = ModernVoiceSearch.class.getSimpleName();
     private final Context mContext;
     private final Callback mCallback;
     private SpeechRecognizer mRecognizer;
     private boolean mIsGotevActive;
 
-    interface Callback {
+    public interface Callback {
         void onListening(boolean listening);
         void onPartialResult(String text);
         void onResult(String text);
@@ -45,7 +46,7 @@ final class ModernVoiceSearch {
         void onUnavailable();
     }
 
-    ModernVoiceSearch(Context context, Callback callback) {
+    public ModernVoiceSearch(Context context, Callback callback) {
         mContext = context;
         mCallback = callback;
     }
@@ -56,7 +57,7 @@ final class ModernVoiceSearch {
         return intent;
     }
 
-    void start() {
+    public void start() {
         stop();
 
         switch (SearchData.instance(mContext).getSpeechRecognizerType()) {
@@ -72,7 +73,7 @@ final class ModernVoiceSearch {
         }
     }
 
-    void stop() {
+    public void stop() {
         if (mRecognizer != null) {
             mRecognizer.destroy();
             mRecognizer = null;

@@ -1054,6 +1054,7 @@
   <string name="msg_restored_start_again">بازیابی شد. برنامه بسته می‌شود: دوباره بازش کنید</string>
   <string name="add_video_to_watch_later">افزودن به «تماشای بعدی»</string>
   <string name="remove_video_to_watch_later">حذف از «تماشای بعدی»</string>
+  <string name="add_remove_from_watch_later">افزودن/حذف از «تماشای بعدی»</string>
   <string name="enable_conscrypt">فعال کردن Conscrypt</string>
   <string name="enable_conscrypt_desc">سازگاری HTTPS، TLS و VPN را در برخی دستگاه‌ها بهبود می‌بخشد، اما ممکن است گاهی باعث مشکل در پخش یا کندی شبکه شود</string>
   <string name="network_settings">تنظیمات شبکه</string>

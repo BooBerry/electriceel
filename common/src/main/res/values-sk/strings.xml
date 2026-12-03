@@ -1058,6 +1058,7 @@
     <string name="msg_restored_start_again">Obnovené. Aplikácia sa zatvorí: otvorte ju znova</string>
     <string name="add_video_to_watch_later">Pridať do Pozrieť neskôr</string>
     <string name="remove_video_to_watch_later">Odstrániť z Pozrieť neskôr</string>
+    <string name="add_remove_from_watch_later">Pridať/Odobrať z Pozrieť neskôr</string>
     <string name="enable_conscrypt">Povoliť Conscrypt</string>
     <string name="enable_conscrypt_desc">Zlepšuje kompatibilitu HTTPS, TLS a VPN na niektorých zariadeniach, ale môže občas spôsobiť problémy s prehrávaním alebo pomalší výkon siete</string>
     <string name="network_settings">Nastavenia siete</string>

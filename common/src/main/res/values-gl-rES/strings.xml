@@ -1057,6 +1057,7 @@
   <string name="enable_conscrypt_desc">Mellora a compatibilidade con HTTPS, TLS e VPN nalgúns dispositivos, pero ás veces pode causar problemas de reprodución ou un rendemento de rede máis lento</string>
   <string name="network_settings">Axustes de rede</string>
   <string name="remove_video_to_watch_later">Eliminar de Ver máis tarde</string>
+  <string name="add_remove_from_watch_later">Engadir/Eliminar de \"Ver máis tarde\"</string>
   <string name="comments_disabled">Os comentarios están desactivados para este vídeo</string>
   <plurals name="hours">
         <item quantity="one">%s hora</item>

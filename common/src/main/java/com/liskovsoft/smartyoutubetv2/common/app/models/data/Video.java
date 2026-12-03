@@ -100,6 +100,11 @@ public final class Video {
      * for any other video (see MediaItem.getMembersLabel)
      */
     public String membersLabel;
+    /**
+     * The tab of a channel's page it opens (e.g. "Videos" at the end of the page), one of MediaItem.CHANNEL_TAB_*
+     * (see MediaItem.getChannelTab)
+     */
+    public int channelTab;
     public boolean isSubscribed;
     public boolean isRemote;
     public int groupPosition = -1; // group position in multi-grid fragments
@@ -198,6 +203,7 @@ public final class Video {
         video.isMovie = item.isMovie();
         video.isShow = item.isShow();
         video.membersLabel = item.getMembersLabel();
+        video.channelTab = item.getChannelTab();
         video.clickTrackingParams = item.getClickTrackingParams();
         video.durationMs = item.getDurationMs();
         video.searchQuery = item.getSearchQuery();
@@ -243,6 +249,7 @@ public final class Video {
         video.isUpcoming = item.isUpcoming;
         video.isShow = item.isShow;
         video.membersLabel = item.membersLabel;
+        video.channelTab = item.channelTab;
         video.clickTrackingParams = item.clickTrackingParams;
         video.mediaItem = item.mediaItem;
         video.group = item.group;

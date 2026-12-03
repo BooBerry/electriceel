@@ -111,6 +111,17 @@ public class ModernCardPresenter extends LongClickPresenter {
         card.setRoundedCorners(mRoundedCorners);
         card.bind(video);
 
+        // A tab of a channel's page has its icon, no image (none comes with it): it shows at once, even bound again in place of a held card
+        if (card.getKind() == ModernVideoCard.KIND_TAB) {
+            if (mHold != null) {
+                mHold.drop(card);
+            }
+
+            mShownImages.remove(card);
+            Glide.with(context.getApplicationContext()).clear(card.getThumbView());
+            return;
+        }
+
         Activity activity = findActivity(context);
 
         if (activity != null && activity.isDestroyed()) {
@@ -162,6 +173,10 @@ public class ModernCardPresenter extends LongClickPresenter {
         // As the classic cards: each failed url falls back to the next one (a dead one is skipped from then on), the last to none
         List<String> urls = VideoCardPresenter.getImageUrls().get(imageUrl, video.cardImageUrl, video.videoId);
         Drawable shownImage = keepShown && !isHeld ? ViewUtil.copyOfImage(card.getThumbView()) : null;
+        // Network loads fade in, memory cache hits show at once. A held card shows complete, with the others (see CardHold): a fade
+        // would still be running when they show.
+        DrawableTransitionOptions transition = isHeld ? new DrawableTransitionOptions().dontTransition() :
+                DrawableTransitionOptions.withCrossFade(ModernTheme.ANIM_FAST_MS);
         RequestBuilder<Drawable> request = null;
 
         for (int i = urls.size() - 1; i >= 0; i--) {
@@ -174,8 +189,7 @@ public class ModernCardPresenter extends LongClickPresenter {
                     .load(url)
                     .placeholder(shownImage)
                     .transform(shape)
-                    // Network loads fade in, memory cache hits show at once
-                    .transition(DrawableTransitionOptions.withCrossFade(ModernTheme.ANIM_FAST_MS))
+                    .transition(transition)
                     .diskCacheStrategy(DiskCacheStrategy.ALL)
                     .signature(ImageRefresh.getSignature(version))
                     .listener(new ImageListener(card, video, imageUrl, version, isHeld, fallback == null));

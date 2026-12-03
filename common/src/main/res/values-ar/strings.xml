@@ -1062,6 +1062,7 @@
   <string name="msg_restored_start_again">تمت الاستعادة. سيُغلق التطبيق: افتحه من جديد</string>
   <string name="add_video_to_watch_later">إضافة إلى مشاهدة لاحقًا</string>
   <string name="remove_video_to_watch_later">إزالة من مشاهدة لاحقًا</string>
+  <string name="add_remove_from_watch_later">إضافة/إزالة من مشاهدة لاحقًا</string>
   <string name="enable_conscrypt">تمكين Conscrypt</string>
   <string name="enable_conscrypt_desc">يحسّن توافق HTTPS وTLS وVPN على بعض الأجهزة، ولكنه قد يتسبب أحيانًا في مشكلات في التشغيل أو بطء في أداء الشبكة</string>
   <string name="network_settings">إعدادات الشبكة</string>

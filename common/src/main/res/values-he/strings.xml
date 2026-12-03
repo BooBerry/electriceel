@@ -1060,6 +1060,7 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="msg_restored_start_again">השחזור הושלם. היישום ייסגר: יש לפתוח אותו שוב</string>
     <string name="add_video_to_watch_later">הוספה ל\'לצפייה בהמשך\'</string>
     <string name="remove_video_to_watch_later">הסרה מ\'לצפייה בהמשך\'</string>
+    <string name="add_remove_from_watch_later">הוספה/הסרה מ\'לצפייה בהמשך\'</string>
     <string name="enable_conscrypt">הפעלת Conscrypt</string>
     <string name="enable_conscrypt_desc">משפר את התאימות ל-HTTPS, ל-TLS ול-VPN בחלק מהמכשירים, אך עלול לגרום לעיתים לבעיות בהפעלה או להאטת הרשת</string>
     <string name="network_settings">הגדרות רשת</string>

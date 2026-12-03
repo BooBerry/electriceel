@@ -42,6 +42,10 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
     private Disposable mPreloadAction;
     private int mSortIdx;
     private Video mChannel;
+    // Whether the account is subscribed to the channel: as its page has it, or as it was changed here. Null until then.
+    private Boolean mIsSubscribed;
+    // Not disposed with the page: leaving it doesn't take the change back
+    private Disposable mSubscribeAction;
 
     private interface OnChannelId {
         void onChannelId(String channelId);
@@ -180,13 +184,18 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
         }
 
         // Child mode keeps to the subscribed channels
-        ChildModeManager.instance(getContext()).checkChannel(getContext(), channelId, () -> openChannelInt(channelId));
+        ChildModeManager.instance(getContext()).checkChannel(getContext(), channelId, () -> {
+            // By its id alone: not the item another channel was opened from before (its id, name and subscription, see getChannelId)
+            mChannel = null;
+            openChannelInt(channelId);
+        });
     }
 
     private void openChannelInt(String channelId) {
         disposeActions();
 
         mChannelId = channelId;
+        mIsSubscribed = null;
 
         if (getView() != null) {
             getView().clear();
@@ -214,6 +223,46 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
         mChannel = channel;
     }
 
+    /**
+     * Whether the account is subscribed to the channel: as its page has it (or as it was changed here), before that as the item it
+     * was opened from knows it (see VideoMenuPresenter.appendSubscribeButton)
+     */
+    public boolean isSubscribed() {
+        if (mIsSubscribed == null) {
+            return mChannel != null && (mChannel.isSubscribed || mChannel.belongsToSubscriptions() || mChannel.belongsToChannelUploads());
+        }
+
+        // The channel's menu changes it on the item (see VideoMenuPresenter.toggleSubscribe)
+        return mChannel != null ? mChannel.isSubscribed : mIsSubscribed;
+    }
+
+    /**
+     * Subscribes to the channel or unsubscribes from it (the subscribe button of the channel's page)
+     */
+    public void toggleSubscribe() {
+        String channelId = getChannelId();
+
+        if (channelId == null) {
+            return;
+        }
+
+        boolean subscribe = !isSubscribed();
+        setSubscribed(subscribe);
+
+        RxHelper.disposeActions(mSubscribeAction);
+        mSubscribeAction = RxHelper.execute(subscribe ?
+                getMediaItemService().subscribeObserve(channelId) : getMediaItemService().unsubscribeObserve(channelId));
+    }
+
+    private void setSubscribed(boolean subscribed) {
+        mIsSubscribed = subscribed;
+
+        // The channel's menu shows the same
+        if (mChannel != null) {
+            mChannel.isSubscribed = subscribed;
+        }
+    }
+
     private void disposeActions() {
         RxHelper.disposeActions(mUpdateAction, mScrollAction, mPreloadAction);
         getServiceManager().disposeActions();
@@ -234,6 +283,12 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
                         error -> {
                             Log.e(TAG, "updateRows error: %s", error.getMessage());
                             getView().showProgressBar(false);
+                        },
+                        // Also with no rows at all (e.g. its page couldn't be read): the page shows, without the spinner
+                        () -> {
+                            if (getView() != null) {
+                                getView().showProgressBar(false);
+                            }
                         }
                  );
     }
@@ -254,6 +309,11 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
         getViewManager().startView(ChannelView.class);
 
         for (MediaGroup mediaGroup : mediaGroups) {
+            // Once: not over a change made meanwhile
+            if (mIsSubscribed == null && mediaGroup.isChannelSubscribed() != null) {
+                setSubscribed(mediaGroup.isChannelSubscribed());
+            }
+
             if (mediaGroup.getMediaItems() == null) {
                 Log.e(TAG, "updateRowsHeader: MediaGroup is empty. Group Name: " + mediaGroup.getTitle());
                 continue;
@@ -349,6 +409,7 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
     }
 
     public void clear() {
+        mIsSubscribed = null;
         if (getView() != null) {
             getView().clear();
         }
