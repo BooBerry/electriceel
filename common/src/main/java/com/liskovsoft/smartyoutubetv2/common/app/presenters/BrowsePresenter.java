@@ -1387,6 +1387,26 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         return null;
     }
 
+    /**
+     * @return the first section of the sidebar, in the order refreshSections shows them
+     */
+    @Nullable
+    private BrowseSection findTopSection() {
+        for (BrowseSection section : mErrorSections) {
+            if (section.isEnabled()) {
+                return section;
+            }
+        }
+
+        for (BrowseSection section : mSections) {
+            if (section.isEnabled()) {
+                return section;
+            }
+        }
+
+        return null;
+    }
+
     private int findSectionIndex(int sectionId) {
         if (sectionId == -1) {
             return -1;
@@ -1547,6 +1567,25 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         if (sectionIndex != -1) {
             getView().selectSection(sectionIndex, true);
         }
+    }
+
+    /**
+     * Shows the section at the top of the sidebar after an account switch (the account button of the Modern skins): the one
+     * shown before was in the old account's sidebar.
+     */
+    public void selectTopSection() {
+        BrowseSection top = findTopSection();
+
+        if (getView() == null || top == null) {
+            return;
+        }
+
+        // Now, not once the view tells the section focused: an activity recreated or replaced meanwhile (another account's
+        // color scheme, language or skin) shows it too (see onViewInitialized)
+        mCurrentSection = top;
+        // The item of the section shown before, not to be remembered as the top section's (see saveSelectedItems)
+        mCurrentVideo = null;
+        getView().selectSection(findSectionIndex(top.getId()), true);
     }
 
     public boolean inForeground() {
