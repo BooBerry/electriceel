@@ -151,6 +151,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
     public static final int SKIN_CLASSIC = 0;
     public static final int SKIN_MODERN = 1;
     public static final int SKIN_HYBRID = 2;
+    public static final int SKIN_HYBRID_CLASSIC_PLAYER = 3;
     @SuppressLint("StaticFieldLeak")
     private static MainUIData sInstance;
     private final Context mContext;

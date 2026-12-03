@@ -79,6 +79,11 @@ public class SkinsTest {
         }
 
         @Override
+        public int getAppliedLookId() {
+            return mApplied;
+        }
+
+        @Override
         public int getSkinNameResId(int skinId) {
             return 0;
         }
