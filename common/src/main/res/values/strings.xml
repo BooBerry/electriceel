@@ -1119,6 +1119,7 @@
     <string name="msg_restored_start_again">Restored. The app will close: open it again</string>
     <string name="add_video_to_watch_later">Add to Watch later</string>
     <string name="remove_video_to_watch_later">Remove from Watch later</string>
+    <string name="add_remove_from_watch_later">Add/Remove from Watch later</string>
     <string name="enable_conscrypt">Enable Conscrypt</string>
     <string name="enable_conscrypt_desc">Improves HTTPS, TLS, and VPN compatibility on some devices, but may occasionally cause playback issues or slower network performance</string>
     <string name="network_settings">Network settings</string>

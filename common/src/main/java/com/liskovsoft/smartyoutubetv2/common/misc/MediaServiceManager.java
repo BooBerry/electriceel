@@ -495,7 +495,7 @@ public class MediaServiceManager implements OnAccountChange {
     }
 
     public void addToWatchLaterPlaylist(Video video) {
-        addRemoveFromWatchLaterPlaylist(video, true);
+        addRemoveFromWatchLaterPlaylist(video, true, error -> {});
     }
 
     /**
@@ -512,7 +512,10 @@ public class MediaServiceManager implements OnAccountChange {
         });
     }
 
-    public void addRemoveFromWatchLaterPlaylist(Video video, boolean isAdd) {
+    /**
+     * @param onError the playlists or the edit failed (also logged)
+     */
+    public void addRemoveFromWatchLaterPlaylist(Video video, boolean isAdd, OnError onError) {
         if (video == null || !mSignInService.isSigned()) {
             return;
         }
@@ -538,12 +541,15 @@ public class MediaServiceManager implements OnAccountChange {
                                    : mItemService.removeFromPlaylistObserve(watchLater.getPlaylistId(), video.videoId);
 
                             RxHelper.execute(editObserve,
-                                    error -> Log.e(TAG, "Edit Watch later error: %s", error.getMessage()),
+                                    error -> {
+                                        Log.e(TAG, "Edit Watch later error: %s", error.getMessage());
+                                        onError.onError(error);
+                                    },
                                     () -> WatchLaterManager.onPlaylistEdited(GlobalPreferences.context(), watchLater.getPlaylistId(), video, isAdd));
                         },
                         error -> {
-                            // Fallback to something on error
                             Log.e(TAG, "Get playlists error: %s", error.getMessage());
+                            onError.onError(error);
                         }
                 );
     }

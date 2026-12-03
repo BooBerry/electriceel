@@ -1108,6 +1108,7 @@
     <string name="msg_restored_start_again">Bərpa edildi. Tətbiq bağlanacaq: onu yenidən açın</string>
     <string name="add_video_to_watch_later">\"Daha sonra izlə\" siyahısına əlavə et</string>
     <string name="remove_video_to_watch_later">\"Daha sonra izlə\" siyahısından sil</string>
+    <string name="add_remove_from_watch_later">\"Daha sonra izlə\" siyahısına əlavə et / sil</string>
     <string name="enable_conscrypt">Conscrypt-i aktivləşdir</string>
     <string name="enable_conscrypt_desc">Bəzi cihazlarda HTTPS, TLS və VPN uyğunluğunu yaxşılaşdırır, lakin bəzən oynatma problemlərinə və ya daha zəif şəbəkə performansına səbəb ola bilər</string>
     <string name="network_settings">Şəbəkə tənzimləmələri</string>

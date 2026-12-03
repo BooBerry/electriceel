@@ -1105,6 +1105,7 @@
     <string name="msg_restored_start_again">Atjaunots. Lietotne tiks aizvērta: atveriet to vēlreiz</string>
     <string name="add_video_to_watch_later">Pievienot sarakstam Skatīties vēlāk</string>
     <string name="remove_video_to_watch_later">Noņemt no saraksta Skatīties vēlāk</string>
+    <string name="add_remove_from_watch_later">Pievienot sarakstam Skatīties vēlāk/noņemt no tā</string>
     <string name="enable_conscrypt">Iespējot Conscrypt</string>
     <string name="enable_conscrypt_desc">Uzlabo HTTPS, TLS un VPN saderību dažās ierīcēs, taču reizēm var izraisīt atskaņošanas problēmas vai lēnāku tīkla veiktspēju</string>
     <string name="network_settings">Tīkla iestatījumi</string>

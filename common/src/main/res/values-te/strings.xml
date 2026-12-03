@@ -1107,6 +1107,7 @@
     <string name="msg_restored_start_again">పునరుద్ధరించబడింది. యాప్ మూసివేయబడుతుంది: దాన్ని మళ్లీ తెరవండి</string>
     <string name="add_video_to_watch_later">తర్వాత చూడండికి జోడించండి</string>
     <string name="remove_video_to_watch_later">తర్వాత చూడండి నుండి తీసివేయండి</string>
+    <string name="add_remove_from_watch_later">తర్వాత చూడండికి జోడించండి/నుండి తీసివేయండి</string>
     <string name="enable_conscrypt">Conscrypt ను ప్రారంభించండి</string>
     <string name="enable_conscrypt_desc">కొన్ని పరికరాల్లో HTTPS, TLS మరియు VPN అనుకూలతను మెరుగుపరుస్తుంది, కానీ అప్పుడప్పుడు ప్లేబ్యాక్ సమస్యలు లేదా నెమ్మదైన నెట్‌వర్క్ పనితీరుకు కారణం కావచ్చు</string>
     <string name="network_settings">నెట్‌వర్క్ సెట్టింగ్‌లు</string>

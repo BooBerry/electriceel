@@ -1056,6 +1056,7 @@
   <string name="network_settings">网络设置</string>
   <string name="comments_disabled">此视频已关闭评论</string>
   <string name="remove_video_to_watch_later">从稍后观看移除</string>
+  <string name="add_remove_from_watch_later">添加至稍后观看或从中移除</string>
   <plurals name="hours">
         <item quantity="other">%s 小时</item>
     </plurals>

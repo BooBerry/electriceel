@@ -1054,6 +1054,7 @@
     <string name="msg_restored_start_again">Ripristinato. L\'app si chiuderà: riaprila</string>
     <string name="add_video_to_watch_later">Aggiungi a Guarda più tardi</string>
     <string name="remove_video_to_watch_later">Rimuovi da Guarda più tardi</string>
+    <string name="add_remove_from_watch_later">Aggiungi/Rimuovi da Guarda più tardi</string>
     <string name="enable_conscrypt">Abilita Conscrypt</string>
     <string name="enable_conscrypt_desc">Migliora la compatibilità con HTTPS, TLS e VPN su alcuni dispositivi, ma può causare occasionalmente problemi di riproduzione o prestazioni di rete inferiori</string>
     <string name="network_settings">Impostazioni di rete</string>
