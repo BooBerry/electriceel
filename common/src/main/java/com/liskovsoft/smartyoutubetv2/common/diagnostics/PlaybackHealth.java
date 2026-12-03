@@ -115,6 +115,11 @@ public final class PlaybackHealth {
      */
     @VisibleForTesting
     static final long SILENT_START_SLACK_MS = 3_000;
+    /**
+     * An audio track of fewer bits a second than this carries no sound (see #isSoundlessBitrate): the lowest an audio format offers is
+     * about 48 kbps
+     */
+    private static final int MIN_SOUND_BITRATE = 16_000;
     @VisibleForTesting
     static final int STALLS = 3;
     /**
@@ -153,7 +158,9 @@ public final class PlaybackHealth {
     private long mClockBackMs;
     private boolean mIsStartClockStill;
     /**
-     * The position stands still with the picture, and an AudioTrack position was seen while it did (see Sample#audioPlayheadMs)
+     * The position stands still with the picture, and an AudioTrack had played something while it did (see Sample#audioPlayheadMs). Not
+     * a playhead at 0: a track made that hasn't played yet. ZZ56RGVF #5 stood 2.66 s after a format pick, the playhead unknown for 2.1 s,
+     * then 0, then on: a wait for its audio to start, read as an audio clock that stopped.
      */
     private boolean mClockStillHadAudio;
     /**
@@ -173,6 +180,11 @@ public final class PlaybackHealth {
     private long mCatchUpMaxMs = -1;
     private long mCatchUpDropped = -1;
     private long mCatchUpRendered = -1;
+    /**
+     * Of the last sample that had it: the times the audio clock stopped waiting on a timestamp that didn't advance (see
+     * Sample#audioTotalHoldReleases), -1 for none yet
+     */
+    private long mLastHoldReleases = -1;
     /**
      * The drops' window row of the sample a catch-up ended at (see #isDropsAfterCatchUp), null for none
      */
@@ -450,6 +462,14 @@ public final class PlaybackHealth {
     }
 
     /**
+     * Of an audio track's bitrate, in bits a second (0 or less when unknown): too small to carry a sound, its silence is the video's.
+     * RF6HBNNH #5, #7, QNXREAK6 #1-#3: Opus at 3 and 4 kbps of videos with no sound.
+     */
+    public static boolean isSoundlessBitrate(int bitrate) {
+        return bitrate > 0 && bitrate < MIN_SOUND_BITRATE;
+    }
+
+    /**
      * Silent for all it played: the stream, not a quiet part of the video
      */
     public static boolean isSilentFromStart(Sample sample) {
@@ -476,6 +496,7 @@ public final class PlaybackHealth {
 
         mVideoId = sample.videoId;
         mPauseFrozenMs = -1;
+        boolean isHoldReleased = isHoldReleased(sample);
 
         List<String> result = new ArrayList<>();
         mIsPlaying = sample.isPlaying;
@@ -550,7 +571,7 @@ public final class PlaybackHealth {
             long clockStillMs = mClockStillMs;
             boolean clockStillHadAudio = mClockStillHadAudio;
             boolean isClockStill = !hasMoved && isStill;
-            mClockStillHadAudio = isClockStill && (clockStillMs > 0 && mClockStillHadAudio || sample.audioPlayheadMs >= 0);
+            mClockStillHadAudio = isClockStill && (clockStillMs > 0 && mClockStillHadAudio || sample.audioPlayheadMs > 0);
             mFrozenMs = hasMoved && isStill ? mFrozenMs + elapsedMs : 0;
             mClockStillMs = isClockStill ? mClockStillMs + elapsedMs : 0;
             mLongestFrozenMs = Math.max(mLongestFrozenMs, Math.max(mFrozenMs, mClockStillMs));
@@ -580,6 +601,10 @@ public final class PlaybackHealth {
         }
 
         if (sample.hasVideo && sample.renderedFrames >= 0 && sample.droppedFrames >= 0) {
+            if (isHoldReleased) {
+                startCatchUp(sample.nowMs);
+            }
+
             checkDrops(sample, result);
         }
 
@@ -816,6 +841,24 @@ public final class PlaybackHealth {
         }
     }
 
+    /**
+     * The audio clock stopped waiting on a timestamp that didn't advance since the sample before (see
+     * AudioTrackPositionTracker#MAX_TIMESTAMP_HOLD_US): the position jumped by the time it waited, and the picture drops what it's late
+     * for to catch up, as after a seek (see #startCatchUp). 5DATRWDH #1, #2: a SHIELD's 4K60 start and a resume each held 496 ms, then
+     * dropped 36 and 33 frames within the second, reported as frame drops; its 4K60 had played 67 times with none. The counts are of the
+     * player's AudioTracks: a new player's start over.
+     */
+    private boolean isHoldReleased(Sample sample) {
+        if (sample.audioTotalHoldReleases < 0) {
+            return false;
+        }
+
+        boolean isReleased = mLastHoldReleases >= 0 && sample.audioTotalHoldReleases > mLastHoldReleases;
+        mLastHoldReleases = sample.audioTotalHoldReleases;
+
+        return isReleased;
+    }
+
     private void startCatchUp(long nowMs) {
         mCatchUpEndMs = nowMs + CATCH_UP_MS;
         mCatchUpMaxMs = nowMs + CATCH_UP_MAX_MS;
@@ -868,8 +911,8 @@ public final class PlaybackHealth {
     }
 
     /**
-     * The clock's freeze just reported (see #isStartClockStill, #isClockStuck) had no AudioTrack position while it stood still: its audio
-     * hadn't started
+     * The clock's freeze just reported (see #isStartClockStill, #isClockStuck) had no AudioTrack position past 0 while it stood still: its
+     * audio hadn't started
      */
     public boolean isClockStillWithoutAudio() {
         return mIsClockStillWithoutAudio;

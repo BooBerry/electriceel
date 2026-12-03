@@ -42,9 +42,11 @@ public final class CancelableCalls implements Call.Factory {
     public Call newCall(@NonNull Request request) {
         Call call = mDelegate.newCall(request);
 
-        // A load's: made on its loader's thread. Not a prefetch's (see SabrLivePrefetcher), which no load waits for.
+        // A load's: made on its loader's thread, or on one of its own for it (see HedgedDataSource), found by the loader's thread.
+        // Not a prefetch's (see SabrLivePrefetcher), which no load waits for.
         if (Loader.getCurrentLoadable() != null) {
-            sCalls.put(Thread.currentThread(), call);
+            Thread loadThread = Loader.getCurrentLoadThread();
+            sCalls.put(loadThread != null ? loadThread : Thread.currentThread(), call);
         }
 
         return call;

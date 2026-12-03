@@ -345,7 +345,10 @@ public final class FormatAttempts {
         useSource(attempt);
 
         if (last != null) {
-            attempt.reason = last.isSameFormats(attempt) ? REASON_AFTER_FAILURE : takeSelectedReason(REASON_FORMATS_CHANGED);
+            // The user's pick in the quality menu, the formats that failed too: theirs, a play of its own, not a retry of the app's
+            // (ZZ56RGVF #4, #5: VP9 720p60 picked again after its drops read as after_failure)
+            String selected = takeSelectedReason();
+            attempt.reason = selected != null ? selected : last.isSameFormats(attempt) ? REASON_AFTER_FAILURE : REASON_FORMATS_CHANGED;
         }
 
         sLeftAttempt = last;
@@ -425,8 +428,12 @@ public final class FormatAttempts {
         sSelectedAt = sClock.now();
     }
 
-    private static String takeSelectedReason(String otherwise) {
-        String reason = sSelectedReason != null && sClock.now() - sSelectedAt <= SELECTED_REASON_MS ? sSelectedReason : otherwise;
+    /**
+     * The reason told for the next other formats (see #onSelected), null when none was within SELECTED_REASON_MS
+     */
+    @Nullable
+    private static String takeSelectedReason() {
+        String reason = sSelectedReason != null && sClock.now() - sSelectedAt <= SELECTED_REASON_MS ? sSelectedReason : null;
         sSelectedReason = null;
 
         return reason;
@@ -654,6 +661,8 @@ public final class FormatAttempts {
                 .detail("videoAverageBitrateKbps", last.videoAverageKbps > 0 ? last.videoAverageKbps : null);
         long recentVideoKbps = getRecentVideoKbps(last, now);
         failure.detail("recentVideoBitrateKbps", recentVideoKbps > 0 ? recentVideoKbps : null);
+        // The loads it waits for: trickling in, or stopped (see LoadsInFlight)
+        failure.detail("loadsInFlight", LoadsInFlight.describe());
     }
 
     /**

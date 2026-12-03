@@ -178,11 +178,6 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
      */
     private static final long SABR_PLAYED_MS = 5_000;
     /**
-     * An audio track of fewer bits a second than this carries no sound (see applySilentAudioFallback): the lowest an audio format
-     * offers is about 48 kbps
-     */
-    private static final int MIN_SOUND_BITRATE = 16_000;
-    /**
      * A live stream's metadata is read again at most this often for a video (see checkLiveEnd)
      */
     private static final long LIVE_END_CHECK_MS = 60_000;
@@ -906,7 +901,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         FormatItem audio = getPlayer().getAudioFormat();
         Format format = audio != null && audio.getTrack() != null ? audio.getTrack().format : null;
 
-        if (format != null && format.bitrate > 0 && format.bitrate < MIN_SOUND_BITRATE) {
+        if (format != null && PlaybackHealth.isSoundlessBitrate(format.bitrate)) {
             return;
         }
 

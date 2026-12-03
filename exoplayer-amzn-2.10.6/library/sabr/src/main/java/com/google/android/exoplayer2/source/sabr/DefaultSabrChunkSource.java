@@ -1057,7 +1057,8 @@ public class DefaultSabrChunkSource implements SabrChunkSource {
                 //requestUri.start,
                 //requestUri.length,
                 representationHolder.representation.getCacheKey(),
-                0,
+                // An init request (e.g. for the app's data source that sends one again when its first try doesn't answer)
+                DataSpec.FLAG_INITIALIZATION,
                 sabrHeaders);
         Log.e(TAG, "Load init chunk: track=" + trackType + ", rn=" + manifest.getSabrRequestNumber());
 

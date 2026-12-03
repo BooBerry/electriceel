@@ -1207,9 +1207,9 @@ public final class Connections {
     /**
      * Which of the player's loads a request is of, e.g. "video init chunk", "audio chunk", "subtitle chunk", "manifest": told by its
      * loader's thread, which it's made on (see Loader#getCurrentLoadable). Null for a request made elsewhere (e.g. on a prefetch's
-     * thread) or of another load (e.g. a progressive stream's, whose one request is all of it).
+     * thread) or of another load (e.g. a progressive stream's, whose one request is all of it). Of the requests in flight too (see
+     * LoadsInFlight).
      */
-    @VisibleForTesting
     @Nullable
     static String describeLoad(@Nullable Loader.Loadable loadable) {
         if (loadable instanceof Chunk) {
