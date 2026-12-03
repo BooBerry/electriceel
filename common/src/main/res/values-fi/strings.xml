@@ -1098,6 +1098,7 @@
     <string name="added_to_home_rows">Lisätty Kotiin</string>
     <string name="removed_from_home_rows">Poistettu Kodista</string>
   <string name="remove_video_to_watch_later">Poista ”Katso myöhemmin” listalta</string>
+  <string name="add_remove_from_watch_later">Lisää/poista ”Katso myöhemmin” listalta</string>
   <string name="player_toggle_speed">Nopeuden kytkeminen päälle/pois</string>
   <plurals name="hours">
         <item quantity="one">%s tunti</item>

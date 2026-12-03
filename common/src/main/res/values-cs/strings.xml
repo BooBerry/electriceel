@@ -1045,6 +1045,7 @@
     <string name="app_backup_desc">POZOR: Záloha bude vytvořena ve formátu ZIP</string>
     <string name="add_video_to_watch_later">Přidat do Přehrát později</string>
     <string name="remove_video_to_watch_later">Odstranit z Přehrát později</string>
+    <string name="add_remove_from_watch_later">Přidat/odebrat z Přehrát později</string>
     <string name="enable_conscrypt">Povolit Conscrypt</string>
     <string name="enable_conscrypt_desc">Vylepšuje HTTPS, TLS, and VPN kompatibilitu na některých zařízeních, ale občas může způsobit problémy s přehráváním nebo pomalejší výkon sítě</string>
     <string name="network_settings">Nastavení sítě</string>

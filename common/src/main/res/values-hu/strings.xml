@@ -1041,6 +1041,7 @@
   <string name="app_backup_desc">MEGJEGYZÉS: A biztonsági mentés zip formátumban készül</string>
   <string name="add_video_to_watch_later">Hozzáadás a Watchhoz később</string>
   <string name="remove_video_to_watch_later">Eltávolítás a Watchból később</string>
+  <string name="add_remove_from_watch_later">Hozzáadás/eltávolítás a Megtekintés később listáról</string>
   <string name="enable_conscrypt">Conscrypt engedélyezése</string>
   <string name="enable_conscrypt_desc">Javítja a HTTPS, TLS - és VPN-kompatibilitást egyes eszközökön, de esetenként lejátszási problémákat vagy lassabb hálózati teljesítményt okozhat</string>
   <string name="network_settings">Hálózati beállítások</string>

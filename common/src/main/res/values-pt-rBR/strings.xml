@@ -1099,6 +1099,7 @@
     <string name="added_to_home_rows">Adicionado ao Início</string>
     <string name="removed_from_home_rows">Removido do Início</string>
   <string name="remove_video_to_watch_later">Remover da playlist \"Assistir mais tarde\"</string>
+  <string name="add_remove_from_watch_later">Adicionar/Remover da playlist \"Assistir mais tarde\"</string>
   <plurals name="hours">
         <item quantity="one">%s hora</item>
         <item quantity="other">%s horas</item>

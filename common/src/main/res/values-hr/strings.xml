@@ -1097,6 +1097,7 @@
     <string name="app_backup_desc">NAPOMENA: Sigurnosna kopija bit će izrađena u zip formatu</string>
     <string name="add_video_to_watch_later">Dodaj u Gledaj kasnije</string>
     <string name="remove_video_to_watch_later">Ukloni iz Gledaj kasnije</string>
+    <string name="add_remove_from_watch_later">Dodaj/Ukloni iz Gledaj kasnije</string>
     <string name="enable_conscrypt">Omogući Conscrypt</string>
     <string name="enable_conscrypt_desc">Poboljšava kompatibilnost s HTTPS-om, TLS-om i VPN-om na nekim uređajima, ali povremeno može uzrokovati probleme s reprodukcijom ili sporiju mrežu</string>
     <string name="network_settings">Mrežne postavke</string>

@@ -1095,6 +1095,7 @@
     <string name="app_backup_desc">OPOMBA: Varnostna kopija bo ustvarjena v obliki zip</string>
     <string name="add_video_to_watch_later">Dodaj v Ogled pozneje</string>
     <string name="remove_video_to_watch_later">Odstrani iz Ogled pozneje</string>
+    <string name="add_remove_from_watch_later">Dodaj/odstrani iz Ogled pozneje</string>
     <string name="enable_conscrypt">Omogoči Conscrypt</string>
     <string name="enable_conscrypt_desc">Izboljša združljivost s HTTPS, TLS in VPN na nekaterih napravah, vendar lahko občasno povzroči težave pri predvajanju ali počasnejše omrežje</string>
     <string name="network_settings">Omrežne nastavitve</string>

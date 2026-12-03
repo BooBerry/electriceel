@@ -1041,6 +1041,7 @@
     <string name="app_backup_desc">NOTA: O backup será criado em formato zip</string>
     <string name="add_video_to_watch_later">Adicionar a Ver mais tarde</string>
     <string name="remove_video_to_watch_later">Remover de Ver mais tarde</string>
+    <string name="add_remove_from_watch_later">Adicionar/remover de Ver mais tarde</string>
     <string name="enable_conscrypt">Ativar Conscrypt</string>
     <string name="enable_conscrypt_desc">Melhora a compatibilidade com HTTPS, TLS e VPN em alguns dispositivos, mas pode ocasionalmente causar problemas de reprodução ou menor desempenho da rede</string>
     <string name="network_settings">Definições de rede</string>

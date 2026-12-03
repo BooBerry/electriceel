@@ -1041,6 +1041,7 @@
   <string name="app_backup_desc">ЗАБЕЛЕЖКА: Резервното копие ще бъде създадено във формат zip</string>
   <string name="add_video_to_watch_later">Добавяне към Гледай по-късно</string>
   <string name="remove_video_to_watch_later">Премахване от Гледай по-късно</string>
+  <string name="add_remove_from_watch_later">Добавяне/премахване от Гледай по-късно</string>
   <string name="enable_conscrypt">Включване на Conscrypt</string>
   <string name="enable_conscrypt_desc">Подобрява съвместимостта с HTTPS, TLS и VPN на някои устройства, но понякога може да причини проблеми с възпроизвеждането или по-бавна мрежа</string>
   <string name="network_settings">Мрежови настройки</string>

@@ -1094,6 +1094,7 @@
     <string name="app_backup_desc">PASTABA: atsarginė kopija bus sukurta zip formatu</string>
     <string name="add_video_to_watch_later">Pridėti prie Žiūrėti vėliau</string>
     <string name="remove_video_to_watch_later">Pašalinti iš Žiūrėti vėliau</string>
+    <string name="add_remove_from_watch_later">Pridėti/pašalinti iš Žiūrėti vėliau</string>
     <string name="enable_conscrypt">Įjungti Conscrypt</string>
     <string name="enable_conscrypt_desc">Pagerina HTTPS, TLS ir VPN suderinamumą kai kuriuose įrenginiuose, bet kartais gali sukelti atkūrimo problemų arba lėtesnį tinklo veikimą</string>
     <string name="network_settings">Tinklo nustatymai</string>

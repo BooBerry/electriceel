@@ -281,13 +281,21 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
             return;
         }
 
-        boolean isInWatchLater = WatchLaterManager.instance(getContext()).isInWatchLater(mVideo.videoId);
+        WatchLaterManager manager = WatchLaterManager.instance(getContext());
+        boolean isWatchLaterPlaylist = WatchLaterManager.isWatchLaterPlaylist(mVideo.getGroup(), mVideo);
+        // A card of the playlist itself is in it, unless the list the app keeps says it went (e.g. removed from the player)
+        boolean isInWatchLater = manager.isListKnown() ? manager.isInWatchLater(mVideo.videoId) : isWatchLaterPlaylist;
 
         mDialogPresenter.appendSingleButton(
                 UiOptionItem.from(
                         getContext().getString(isInWatchLater ? R.string.remove_video_to_watch_later : R.string.add_video_to_watch_later),
                         optionItem -> {
-                            MediaServiceManager.instance().addRemoveFromWatchLaterPlaylist(mVideo, !isInWatchLater);
+                            // The card leaves the playlist at once, as with the other playlists (see addRemoveFromPlaylist)
+                            if (isInWatchLater && isWatchLaterPlaylist && mCallback != null) {
+                                mCallback.onItemAction(mVideo, VideoMenuCallback.ACTION_REMOVE_FROM_PLAYLIST);
+                            }
+                            MediaServiceManager.instance().addRemoveFromWatchLaterPlaylist(mVideo, !isInWatchLater,
+                                    error -> MessageHelpers.showLongMessage(getContext(), error.getMessage()));
                             mDialogPresenter.closeDialog();
                         }
                 ));

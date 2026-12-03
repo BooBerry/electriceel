@@ -1039,6 +1039,7 @@
     <string name="app_backup_desc">注意: バックアップは zip 形式で生成されます</string>
     <string name="add_video_to_watch_later">後で見るに追加</string>
     <string name="remove_video_to_watch_later">後で見るから削除</string>
+    <string name="add_remove_from_watch_later">後で見るに追加または削除</string>
     <string name="enable_conscrypt">Conscrypt を有効化する</string>
     <string name="enable_conscrypt_desc">一部のデバイスで HTTPS、TLS、VPN の互換性が向上しますが、再生に問題が発生したりネットワーク速度が低下することがまれに発生する可能性があります。</string>
     <string name="network_settings">ネットワーク設定</string>

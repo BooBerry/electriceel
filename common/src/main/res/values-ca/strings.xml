@@ -1040,6 +1040,7 @@
   <string name="app_backup_desc">NOTA: La còpia de seguretat es crearà en format zip</string>
   <string name="add_video_to_watch_later">Afegeix a Mira-ho més tard</string>
   <string name="remove_video_to_watch_later">Elimina de Mira-ho més tard</string>
+  <string name="add_remove_from_watch_later">Afegeix/elimina de Mira-ho més tard</string>
   <string name="enable_conscrypt">Activa Conscrypt</string>
   <string name="enable_conscrypt_desc">Millora la compatibilitat amb HTTPS, TLS i VPN en alguns dispositius, però de vegades pot causar problemes de reproducció o un rendiment de xarxa més lent</string>
   <string name="network_settings">Configuració de xarxa</string>

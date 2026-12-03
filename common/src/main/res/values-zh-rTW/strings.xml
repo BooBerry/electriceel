@@ -1021,6 +1021,7 @@
   <string name="msg_no_blocked_channels">沒有封鎖的頻道</string>
   <string name="add_video_to_watch_later">新增到稍後觀看</string>
   <string name="remove_video_to_watch_later">從稍後觀看中移除</string>
+  <string name="add_remove_from_watch_later">從稍後觀看中新增/移除</string>
   <string name="network_settings">網路設定</string>
   <string name="player_time_stretching">音訊時間伸展</string>
   <string name="player_time_stretching_desc">變速時保持語音自然。可能會顯著降低某些裝置的效能。</string>

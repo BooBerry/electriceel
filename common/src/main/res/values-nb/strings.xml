@@ -1041,6 +1041,7 @@
     <string name="app_backup_desc">MERK: Sikkerhetskopien opprettes i zip-format</string>
     <string name="add_video_to_watch_later">Legg til i Se senere</string>
     <string name="remove_video_to_watch_later">Fjern fra Se senere</string>
+    <string name="add_remove_from_watch_later">Legg til/Fjern fra Se senere</string>
     <string name="enable_conscrypt">Aktiver Conscrypt</string>
     <string name="enable_conscrypt_desc">Forbedrer kompatibiliteten med HTTPS, TLS og VPN på enkelte enheter, men kan av og til føre til avspillingsproblemer eller tregere nettverksytelse</string>
     <string name="network_settings">Nettverksinnstillinger</string>

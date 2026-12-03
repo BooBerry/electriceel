@@ -1039,6 +1039,7 @@
     <string name="app_backup_desc">NOT: Yedekleme dosyası zip formatında oluşturulacaktır</string>
     <string name="add_video_to_watch_later">Daha Sonra İzle listesine ekle</string>
     <string name="remove_video_to_watch_later">Daha Sonra İzle\'den kaldır</string>
+    <string name="add_remove_from_watch_later">Daha Sonra İzle listesine Ekle/Kaldır</string>
     <string name="enable_conscrypt">Conscrypt\'i Etkinleştir</string>
     <string name="enable_conscrypt_desc">Bazı cihazlarda HTTPS, TLS ve VPN uyumluluğunu artırır, ancak bazen oynatma sorunlarına veya ağın yavaşlamasına neden olabilir</string>
     <string name="network_settings">Ağ ayarları</string>

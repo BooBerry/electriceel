@@ -1090,6 +1090,7 @@
     <string name="app_backup_desc">ՆՇՈՒՄ. պահուստային օրինակը կստեղծվի zip ձևաչափով</string>
     <string name="add_video_to_watch_later">Ավելացնել «Դիտել ավելի ուշ»-ում</string>
     <string name="remove_video_to_watch_later">Հեռացնել «Դիտել ավելի ուշ»-ից</string>
+    <string name="add_remove_from_watch_later">Ավելացնել «Դիտել ավելի ուշ»-ում/հեռացնել դրանից</string>
     <string name="enable_conscrypt">Միացնել Conscrypt</string>
     <string name="enable_conscrypt_desc">Բարելավում է HTTPS-ի, TLS-ի և VPN-ի համատեղելիությունը որոշ սարքերում, սակայն երբեմն կարող է առաջացնել նվագարկման խնդիրներ կամ ցանցի ավելի դանդաղ աշխատանք</string>
     <string name="network_settings">Ցանցի կարգավորումներ</string>

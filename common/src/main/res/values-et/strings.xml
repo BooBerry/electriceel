@@ -1041,6 +1041,7 @@
   <string name="app_backup_desc">MÄRKUS. Varundus luuakse zip-vormingus</string>
   <string name="add_video_to_watch_later">Lisa esitusloendisse Vaata hiljem</string>
   <string name="remove_video_to_watch_later">Eemalda esitusloendist Vaata hiljem</string>
+  <string name="add_remove_from_watch_later">Lisa/Eemalda esitusloendist Vaata hiljem</string>
   <string name="enable_conscrypt">Luba Conscrypt</string>
   <string name="enable_conscrypt_desc">Parandab HTTPS-i, TLS-i ja VPN-i ühilduvust mõnel seadmel, kuid võib aeg-ajalt põhjustada taasesitusprobleeme või aeglasemat võrgukiirust</string>
   <string name="network_settings">Võrguseaded</string>

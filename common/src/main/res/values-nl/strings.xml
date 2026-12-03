@@ -1041,6 +1041,7 @@
   <string name="app_backup_desc">OPMERKING: De back-up wordt in zipformaat gemaakt</string>
   <string name="add_video_to_watch_later">Toevoegen aan Later bekijken</string>
   <string name="remove_video_to_watch_later">Verwijderen uit Later bekijken</string>
+  <string name="add_remove_from_watch_later">Toevoegen/verwijderen uit Later bekijken</string>
   <string name="enable_conscrypt">Conscrypt inschakelen</string>
   <string name="enable_conscrypt_desc">Verbetert de compatibiliteit met HTTPS, TLS en VPN op sommige apparaten, maar kan af en toe afspeelproblemen of tragere netwerkprestaties veroorzaken</string>
   <string name="network_settings">Netwerkinstellingen</string>
