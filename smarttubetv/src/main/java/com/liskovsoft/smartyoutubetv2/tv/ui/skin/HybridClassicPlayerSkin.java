@@ -16,6 +16,11 @@ public class HybridClassicPlayerSkin extends HybridSkin {
     }
 
     @Override
+    public int getLookId() {
+        return MainUIData.SKIN_HYBRID; // the same screens, only the player differs
+    }
+
+    @Override
     public int getNameResId() {
         return R.string.skin_hybrid_classic_player;
     }

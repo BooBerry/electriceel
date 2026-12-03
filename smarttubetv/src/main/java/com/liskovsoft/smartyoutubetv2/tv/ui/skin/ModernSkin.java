@@ -58,6 +58,11 @@ public class ModernSkin implements Skin {
     }
 
     @Override
+    public int getLookId() {
+        return getId();
+    }
+
+    @Override
     public int getId() {
         return MainUIData.SKIN_MODERN;
     }

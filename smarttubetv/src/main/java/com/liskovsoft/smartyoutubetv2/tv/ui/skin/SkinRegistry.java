@@ -53,7 +53,8 @@ public final class SkinRegistry implements Skins.Provider {
 
     public static SkinRegistry instance() {
         if (sInstance == null) {
-            // In the order of the Skins settings: Hybrid, the default of new users, between the two it mixes
+            // In the order of the Skins settings: Hybrid, the default of new users, and Hybrid (Classic player), the
+            // modern screens with the classic player, between the classic skin and the modern one they mix
             sInstance = new SkinRegistry(Arrays.asList(new ClassicSkin(), new HybridSkin(), new HybridClassicPlayerSkin(), new ModernSkin()));
         }
 
@@ -142,6 +143,11 @@ public final class SkinRegistry implements Skins.Provider {
     @Override
     public int getAppliedSkinId() {
         return getAppliedSkin().getId();
+    }
+
+    @Override
+    public int getAppliedLookId() {
+        return getAppliedSkin().getLookId();
     }
 
     @Override
