@@ -1,6 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.modern.common;
 
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
+import com.liskovsoft.mediaserviceinterfaces.data.MediaItem;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 
 import java.util.HashMap;
@@ -63,6 +64,27 @@ public final class ModernIcons {
         }
 
         return selected ? icons[1] : icons[0];
+    }
+
+    /**
+     * The icon of a tab of a channel's page (one of MediaItem.CHANNEL_TAB_*), as YouTube draws it on the tab's tile. 0 when there
+     * is none.
+     */
+    public static int forChannelTab(int channelTab) {
+        switch (channelTab) {
+            case MediaItem.CHANNEL_TAB_VIDEOS:
+                return R.drawable.modern_ic_smart_display;
+            case MediaItem.CHANNEL_TAB_SHORTS:
+                return R.drawable.modern_ic_shorts;
+            case MediaItem.CHANNEL_TAB_LIVE:
+                return R.drawable.modern_ic_sensors;
+            case MediaItem.CHANNEL_TAB_PODCASTS:
+                return R.drawable.modern_ic_podcasts;
+            case MediaItem.CHANNEL_TAB_PLAYLISTS:
+                return R.drawable.modern_ic_playlist_play;
+            default:
+                return 0;
+        }
     }
 
     /**

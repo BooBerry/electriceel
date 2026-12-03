@@ -25,6 +25,9 @@ public final class CardHold {
     private final Map<View, Batch> mBatchByView = new HashMap<>();
     // The views bound in this pass (e.g. a layout) join it
     private Batch mOpenBatch;
+    // The batches not shown yet, the open one too (see runWhenShown)
+    private int mUnshownBatches;
+    private final List<Runnable> mOnShown = new ArrayList<>();
     private final Runnable mCloseBatch = () -> {
         Batch batch = mOpenBatch;
         mOpenBatch = null;
@@ -77,13 +80,39 @@ public final class CardHold {
         }
     }
 
+    /**
+     * Runs the action once every card bound so far shows, at once when none is held. The cards bound in this pass (e.g. the layout
+     * that just ran) count: their batch closes after it. E.g. a page that shows with its first cards.
+     */
+    public void runWhenShown(Runnable action) {
+        if (mUnshownBatches == 0) {
+            action.run();
+        } else {
+            mOnShown.add(action);
+        }
+    }
+
     private Batch getOpenBatch() {
         if (mOpenBatch == null) {
             mOpenBatch = new Batch();
+            mUnshownBatches++;
             mHandler.post(mCloseBatch);
         }
 
         return mOpenBatch;
+    }
+
+    private void onBatchShown() {
+        mUnshownBatches--;
+
+        if (mUnshownBatches == 0 && !mOnShown.isEmpty()) {
+            List<Runnable> actions = new ArrayList<>(mOnShown);
+            mOnShown.clear();
+
+            for (Runnable action : actions) {
+                action.run();
+            }
+        }
     }
 
     private static void hide(View view) {
@@ -108,6 +137,7 @@ public final class CardHold {
         private boolean mClosed;
         // A card is held: the views of the batch are hidden
         private boolean mIsHidden;
+        private boolean mIsShown;
 
         /**
          * @param isPending the batch shows when it's ready (a card), rather than with the others (the title of a row)
@@ -151,6 +181,12 @@ public final class CardHold {
         }
 
         private void reveal() {
+            if (mIsShown) {
+                return;
+            }
+
+            mIsShown = true;
+
             for (View view : mViews) {
                 if (mBatchByView.get(view) == this) {
                     mBatchByView.remove(view);
@@ -159,6 +195,7 @@ public final class CardHold {
             }
 
             mViews.clear();
+            onBatchShown();
         }
     }
 }

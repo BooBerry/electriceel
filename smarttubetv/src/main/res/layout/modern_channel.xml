@@ -4,6 +4,22 @@
     android:layout_height="match_parent"
     android:clipChildren="false">
 
+    <!-- The art of the channel (its banner, whole) and the scrim over it: shown only for a channel that has one -->
+    <ImageView
+        android:id="@+id/modern_channel_art"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="centerCrop"
+        android:visibility="invisible" />
+
+    <View
+        android:id="@+id/modern_channel_scrim"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="?attr/modernChannelScrim"
+        android:visibility="invisible" />
+
     <FrameLayout
         android:id="@+id/modern_channel_page"
         android:layout_width="match_parent"
@@ -72,6 +88,20 @@
             android:layout_height="@dimen/modern_channel_rows_height"
             android:layout_marginTop="@dimen/modern_channel_rows_top" />
     </FrameLayout>
+
+    <!-- Search inside the channel (UI setting, like the sort button): the mic and the search box of the main screen, on the
+         same pixels as in its top bar (modern_top_bar). Still while the page scrolls, as there: the rows stop below it.
+         After the page: the first action of the header keeps the first focus. -->
+    <LinearLayout
+        android:id="@+id/modern_channel_search_group"
+        android:layout_width="wrap_content"
+        android:layout_height="@dimen/modern_search_box_height"
+        android:layout_marginStart="@dimen/modern_content_left"
+        android:layout_marginTop="@dimen/modern_topbar_top"
+        android:orientation="horizontal">
+
+        <include layout="@layout/modern_search_box" />
+    </LinearLayout>
 
     <ProgressBar
         android:id="@+id/modern_channel_progress"
