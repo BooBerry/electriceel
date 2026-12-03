@@ -622,8 +622,8 @@
     <string name="seek_interval">Razdoblje premotavanja</string>
     <string name="seek_interval_sec">%s sek</string>
     <string name="action_next_frame">Sljedeća sličica</string>
-    <string name="action_hide_clocks">Sakrij satove</string>
-    <string name="action_show_clocks">Prikaži satove</string>
+    <string name="action_auto_hide_clocks">Automatski sakrij satove</string>
+    <string name="action_always_show_clocks">Uvijek prikaži satove</string>
     <string name="subtitle_system">Sustavski (Android postavke > Pristupačnost)</string>
     <string name="subtitle_scale">Veličina podnsalova</string>
     <string name="audio_sync_fix_desc">Alternativan način usklađivanja slike/zvuka. Smatra se zastarjelim, ali u određenim slučajevima može pomoći.</string>
@@ -790,10 +790,10 @@
     <string name="msg_player_error_subtitle_renderer">Odabrani format TITLOVA nije podržan.\nPokušajte odabrati drugi dugim pritiskom na tipku CC u playeru.\nAko ni to ne pomogne, pokušajte ponovno pokrenuti uređaj.</string>
     <string name="player_unexpected_error">Neočekivana greška reprodukcije</string>
     <string name="app_corner_clock">Početna: sat u gornjem desnom kutu</string>
-    <string name="player_corner_clock">Player: sat u gornjem desnom kutu</string>
-    <string name="player_corner_ending_time">Player: vrijeme završetka u gornjem desnom kutu</string>
-    <string name="player_corner_clocks_auto_hide">Automatski sakrij satove u gornjem desnom kutu</string>
-    <string name="player_corner_clocks_button">Player: gumb za satove u gornjem desnom kutu</string>
+    <string name="player_corner_clock">Sat u gornjem desnom kutu</string>
+    <string name="player_corner_ending_time">Vrijeme završetka u gornjem desnom kutu</string>
+    <string name="player_corner_clocks_auto_hide">Trajno automatski sakrij satove u gornjem desnom kutu</string>
+    <string name="player_corner_clocks_button">Gumb za satove u gornjem desnom kutu</string>
     <string name="pin_playlist">Dodaj popis za reprodukciju na bočnu traku</string>
     <string name="pin_channel">Dodaj kanal na bočnu traku</string>
     <string name="unpin_group_from_sidebar">Ukloni grupu pretplata</string>

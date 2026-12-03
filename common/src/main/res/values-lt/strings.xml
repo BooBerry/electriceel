@@ -620,8 +620,8 @@
     <string name="seek_interval">Vaizdo prasukimo intervalas</string>
     <string name="seek_interval_sec">%s sek.</string>
     <string name="action_next_frame">Kitas kadras</string>
-    <string name="action_hide_clocks">Slėpti laikrodžius</string>
-    <string name="action_show_clocks">Rodyti laikrodžius</string>
+    <string name="action_auto_hide_clocks">Automatiškai slėpti laikrodžius</string>
+    <string name="action_always_show_clocks">Visada rodyti laikrodžius</string>
     <string name="subtitle_system">Sistemos stilius (Android nustatymai > Pritaikymas neįgaliesiems)</string>
     <string name="subtitle_scale">Subtitrų mastelis</string>
     <string name="audio_sync_fix_desc">Alternatyvus būdas sinchronizuoti garsą su vaizdu. Jis laikytinas nebenaudojamu, bet kai kuriais atvejais gali padėti.</string>
@@ -709,10 +709,10 @@
     <string name="msg_player_error_subtitle_renderer">Pasirinktas SUBTITRŲ formatas nepalaikomas.\nPabandykite pasirinkti kitą grotuve ilgai paspausdami CC mygtuką.\nJei tai nepadės, pabandykite iš naujo paleisti įrenginį.</string>
     <string name="player_unexpected_error">Netikėta atkūrimo klaida</string>
     <string name="app_corner_clock">Pradžia: laikrodis viršutiniame dešiniajame kampe</string>
-    <string name="player_corner_clock">Grotuvas: laikrodis viršutiniame dešiniajame kampe</string>
-    <string name="player_corner_ending_time">Grotuvas: pabaigos laikas viršutiniame dešiniajame kampe</string>
-    <string name="player_corner_clocks_auto_hide">Automatiškai slėpti viršutinio dešiniojo kampo laikrodžius</string>
-    <string name="player_corner_clocks_button">Grotuvas: viršutinio dešiniojo kampo laikrodžių mygtukas</string>
+    <string name="player_corner_clock">Laikrodis viršutiniame dešiniajame kampe</string>
+    <string name="player_corner_ending_time">Pabaigos laikas viršutiniame dešiniajame kampe</string>
+    <string name="player_corner_clocks_auto_hide">Visada automatiškai slėpti viršutinio dešiniojo kampo laikrodžius</string>
+    <string name="player_corner_clocks_button">Viršutinio dešiniojo kampo laikrodžių mygtukas</string>
     <string name="pin_playlist">Pridėti grojaraštį prie šoninės juostos</string>
     <string name="pin_channel">Pridėti kanalą prie šoninės juostos</string>
     <string name="unpin_group_from_sidebar">Pašalinti prenumeratų grupę</string>

@@ -652,8 +652,8 @@
   <string name="lb_playback_controls_skip_next">Chuyển sang phần tiếp theo</string>
   <string name="seek_interval_sec">%s giây</string>
   <string name="action_next_frame">Khung hình tiếp theo</string>
-  <string name="action_hide_clocks">Ẩn đồng hồ</string>
-  <string name="action_show_clocks">Hiện đồng hồ</string>
+  <string name="action_auto_hide_clocks">Tự động ẩn đồng hồ</string>
+  <string name="action_always_show_clocks">Luôn hiện đồng hồ</string>
   <string name="subtitle_scale">Tỷ lệ phụ đề</string>
   <string name="alt_presets_behavior">Chức năng cài đặt thay thế (giới hạn băng thông)</string>
   <string name="alt_presets_behavior_desc">Ứng dụng sẽ cố gắng duy trì băng thông tương ứng với cài đặt có sẵn đã chọn thay vì so khớp giữa độ phân giải, tốc độ khung hình và trình giải mã.</string>
@@ -843,10 +843,10 @@
   <string name="video_buffer_size_highest">Cao nhất</string>
   <string name="player_exit_shortcut">Thoát khỏi trình phát</string>
   <string name="app_corner_clock">Trang chủ: đồng hồ ở góc trên bên phải</string>
-  <string name="player_corner_clock">Trình phát: đồng hồ ở góc trên bên phải</string>
-  <string name="player_corner_ending_time">Trình phát: thời gian kết thúc ở góc trên bên phải</string>
-  <string name="player_corner_clocks_auto_hide">Tự động ẩn đồng hồ ở góc trên bên phải</string>
-  <string name="player_corner_clocks_button">Trình phát: nút đồng hồ ở góc trên bên phải</string>
+  <string name="player_corner_clock">Đồng hồ ở góc trên bên phải</string>
+  <string name="player_corner_ending_time">Thời gian kết thúc ở góc trên bên phải</string>
+  <string name="player_corner_clocks_auto_hide">Luôn tự động ẩn đồng hồ ở góc trên bên phải</string>
+  <string name="player_corner_clocks_button">Nút đồng hồ ở góc trên bên phải</string>
   <string name="pin_playlist">Thêm danh sách phát vào thanh bên</string>
   <string name="pin_channel">Thêm kênh vào thanh bên</string>
   <string name="unpin_group_from_sidebar">Bỏ nhóm đăng ký khỏi thanh bên</string>

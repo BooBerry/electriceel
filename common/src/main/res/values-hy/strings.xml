@@ -331,10 +331,10 @@
     <string name="player_show_global_clock">Ցուցադրել միշտ էկրանին երևացող ժամացույցը</string>
     <string name="player_show_global_ending_time">Ցուցադրել միշտ էկրանին երևացող ավարտի ժամանակը</string>
     <string name="app_corner_clock">Գլխավոր. ժամացույց վերևի աջ անկյունում</string>
-    <string name="player_corner_clock">Նվագարկիչ. ժամացույց վերևի աջ անկյունում</string>
-    <string name="player_corner_ending_time">Նվագարկիչ. ավարտի ժամանակ վերևի աջ անկյունում</string>
-    <string name="player_corner_clocks_auto_hide">Ավտոմատ թաքցնել վերևի աջ անկյան ժամացույցները</string>
-    <string name="player_corner_clocks_button">Նվագարկիչ. վերևի աջ անկյան ժամացույցների կոճակ</string>
+    <string name="player_corner_clock">Ժամացույց վերևի աջ անկյունում</string>
+    <string name="player_corner_ending_time">Ավարտի ժամանակ վերևի աջ անկյունում</string>
+    <string name="player_corner_clocks_auto_hide">Մշտապես ավտոմատ թաքցնել վերևի աջ անկյան ժամացույցները</string>
+    <string name="player_corner_clocks_button">Վերևի աջ անկյան ժամացույցների կոճակ</string>
     <string name="uploads_old_look">Վերականգնել Վերբեռնումներ բաժնի հին տեսքը</string>
     <string name="background_playback_activation">Նվագարկում հետին պլանում (ակտիվացում)</string>
     <string name="channels_old_look">Ալիքներ բաժնի հին տեսքը</string>
@@ -658,8 +658,8 @@
     <string name="seek_interval">Սահեցման միջակայք</string>
     <string name="seek_interval_sec">%s վրկ</string>
     <string name="action_next_frame">Հաջորդ կադրը</string>
-    <string name="action_hide_clocks">Թաքցնել ժամացույցները</string>
-    <string name="action_show_clocks">Ցուցադրել ժամացույցները</string>
+    <string name="action_auto_hide_clocks">Ավտոմատ թաքցնել ժամացույցները</string>
+    <string name="action_always_show_clocks">Միշտ ցուցադրել ժամացույցները</string>
     <string name="subtitle_system">Համակարգի ոճ (Android-ի կարգավորումներ &gt; Հասանելիություն)</string>
     <string name="subtitle_scale">Ենթագրերի մասշտաբ</string>
     <string name="audio_sync_fix_desc">Ձայնը/տեսանյութը համաժամացնելու այլընտրանքային եղանակ։ Համարվում է հնացած, սակայն որոշ դեպքերում կարող է օգնել։</string>

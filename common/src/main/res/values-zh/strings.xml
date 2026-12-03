@@ -323,10 +323,10 @@
   <string name="player_show_global_clock">息屏显示时钟</string>
   <string name="player_show_global_ending_time">息屏显示结束时间</string>
   <string name="app_corner_clock">首页右上角时钟</string>
-  <string name="player_corner_clock">播放器右上角时钟</string>
-  <string name="player_corner_ending_time">播放器右上角结束时间</string>
-  <string name="player_corner_clocks_auto_hide">自动隐藏右上角时钟</string>
-  <string name="player_corner_clocks_button">播放器右上角时钟按钮</string>
+  <string name="player_corner_clock">右上角时钟</string>
+  <string name="player_corner_ending_time">右上角结束时间</string>
+  <string name="player_corner_clocks_auto_hide">永久自动隐藏右上角时钟</string>
+  <string name="player_corner_clocks_button">右上角时钟按钮</string>
   <string name="uploads_old_look">恢复旧版上传分区</string>
   <string name="background_playback_activation">后台播放（激活）</string>
   <string name="channels_old_look">恢复旧版频道分区</string>
@@ -641,8 +641,8 @@
   <string name="seek_interval">快进间隔</string>
   <string name="seek_interval_sec">%s 秒</string>
   <string name="action_next_frame">下一帧</string>
-  <string name="action_hide_clocks">隐藏时钟</string>
-  <string name="action_show_clocks">显示时钟</string>
+  <string name="action_auto_hide_clocks">自动隐藏时钟</string>
+  <string name="action_always_show_clocks">始终显示时钟</string>
   <string name="subtitle_system">系统样式（系统设置&gt;无障碍）</string>
   <string name="subtitle_scale">字幕缩放</string>
   <string name="audio_sync_fix_desc">另一种同步音频/视频的方法。虽然已被视为过时，但在某些情况下可能有所帮助。</string>

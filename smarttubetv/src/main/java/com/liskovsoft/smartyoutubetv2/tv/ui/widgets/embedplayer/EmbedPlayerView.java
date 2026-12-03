@@ -254,7 +254,7 @@ public class EmbedPlayerView extends PlayerView implements PlaybackView {
     }
 
     @Override
-    public void showCornerClocks(boolean show) {
+    public void setCornerClocksAutoHide(boolean autoHide) {
         // A card's preview: no corner clocks
     }
 

@@ -337,10 +337,10 @@
     <string name="player_show_global_clock">Show always-on-screen clock</string>
     <string name="player_show_global_ending_time">Show always-on-screen ending time</string>
     <string name="app_corner_clock">Home: top right corner clock</string>
-    <string name="player_corner_clock">Player: top right corner clock</string>
-    <string name="player_corner_ending_time">Player: top right corner ending time</string>
-    <string name="player_corner_clocks_auto_hide">Auto-hide for top right clocks</string>
-    <string name="player_corner_clocks_button">Player: top right corner clocks button</string>
+    <string name="player_corner_clock">Top right corner clock</string>
+    <string name="player_corner_ending_time">Top right corner ending time</string>
+    <string name="player_corner_clocks_auto_hide">Permanent auto-hide for top right clocks</string>
+    <string name="player_corner_clocks_button">Top right corner clocks button</string>
     <string name="uploads_old_look">Revert old look of Uploads section</string>
     <string name="background_playback_activation">Background playback (activation)</string>
     <string name="channels_old_look">Old look of Channels section</string>
@@ -680,8 +680,8 @@
     <string name="timestamps_not_found">No timestamps in the description</string>
     <string name="action_video_links">Video links</string>
     <string name="video_links_not_found">No video links in the description</string>
-    <string name="action_hide_clocks">Hide the clocks</string>
-    <string name="action_show_clocks">Show the clocks</string>
+    <string name="action_auto_hide_clocks">Auto-hide the clocks</string>
+    <string name="action_always_show_clocks">Always show the clocks</string>
     <string name="subtitle_system">System style (Android settings &gt; Accessibility)</string>
     <string name="subtitle_scale">Subtitle scale</string>
     <string name="audio_sync_fix_desc">An alternative way to synchronize audio/video. It\'s considered obsolete, but in some cases, may help.</string>

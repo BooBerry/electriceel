@@ -6,7 +6,8 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.common.DataSaverBase;
 
 /**
  * The top right corner clocks of the player (the clock and the ending time, see PlayerData.isGlobalClockEnabled): whether they show
- * and hide with the controls. Off by default: always on the screen.<br/>
+ * and hide with the controls. Off by default: always on the screen. Each video starts with it, the clocks button turns it on or off
+ * for that video (see PlayerUIController).<br/>
  * Each account has its own value. Kept apart from {@link PlayerData#VIDEO_PLAYER_DATA}: SmartTube adds its values at the end of that one.
  */
 public class PlayerClockData extends DataSaverBase {

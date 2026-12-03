@@ -332,10 +332,10 @@
   <string name="player_show_global_clock">Visa klockan hela tiden</string>
   <string name="player_show_global_ending_time">Visa sluttiden för videon hela tiden</string>
   <string name="app_corner_clock">Hem: klocka högst upp till höger</string>
-  <string name="player_corner_clock">Spelare: klocka högst upp till höger</string>
-  <string name="player_corner_ending_time">Spelare: sluttid högst upp till höger</string>
-  <string name="player_corner_clocks_auto_hide">Dölj klockorna högst upp till höger automatiskt</string>
-  <string name="player_corner_clocks_button">Spelare: knapp för klockorna högst upp till höger</string>
+  <string name="player_corner_clock">Klocka högst upp till höger</string>
+  <string name="player_corner_ending_time">Sluttid högst upp till höger</string>
+  <string name="player_corner_clocks_auto_hide">Dölj alltid klockorna högst upp till höger automatiskt</string>
+  <string name="player_corner_clocks_button">Knapp för klockorna högst upp till höger</string>
   <string name="uploads_old_look">Återställ det gamla utseendet för avsnittet Uppladdningar</string>
   <string name="background_playback_activation">Bakgrundsuppspelning (aktivering)</string>
   <string name="channels_old_look">Återställ det gamla utseendet för avsnittet Kanaler</string>
@@ -659,8 +659,8 @@
   <string name="seek_interval">Spolningsintervall</string>
   <string name="seek_interval_sec">%s sek.</string>
   <string name="action_next_frame">Nästa bildruta</string>
-  <string name="action_hide_clocks">Dölj klockorna</string>
-  <string name="action_show_clocks">Visa klockorna</string>
+  <string name="action_auto_hide_clocks">Dölj klockorna automatiskt</string>
+  <string name="action_always_show_clocks">Visa alltid klockorna</string>
   <string name="subtitle_system">Systemstil (Android-inställningar &gt; Tillgänglighet)</string>
   <string name="subtitle_scale">Undertextskala</string>
   <string name="audio_sync_fix_desc">Ett alternativt sätt att synkronisera ljud och video. Det anses vara föråldrat, men kan i vissa fall vara till hjälp.</string>

@@ -332,10 +332,10 @@
     <string name="player_show_global_clock">Ekran üzərində həmişə görünən saatı göstər</string>
     <string name="player_show_global_ending_time">Ekran üzərində həmişə görünən bitmə vaxtını göstər</string>
     <string name="app_corner_clock">Əsas səhifə: yuxarı sağ küncdə saat</string>
-    <string name="player_corner_clock">Oynadıcı: yuxarı sağ küncdə saat</string>
-    <string name="player_corner_ending_time">Oynadıcı: yuxarı sağ küncdə bitmə vaxtı</string>
-    <string name="player_corner_clocks_auto_hide">Yuxarı sağ küncdəki saatları avtomatik gizlət</string>
-    <string name="player_corner_clocks_button">Oynadıcı: yuxarı sağ küncdəki saatlar düyməsi</string>
+    <string name="player_corner_clock">Yuxarı sağ küncdə saat</string>
+    <string name="player_corner_ending_time">Yuxarı sağ küncdə bitmə vaxtı</string>
+    <string name="player_corner_clocks_auto_hide">Yuxarı sağ küncdəki saatların daimi avtomatik gizlədilməsi</string>
+    <string name="player_corner_clocks_button">Yuxarı sağ küncdəki saatlar düyməsi</string>
     <string name="uploads_old_look">Yükləmələr bölməsinin köhnə görünüşünü qaytar</string>
     <string name="background_playback_activation">Arxa fonda oynatma (aktivləşdirmə)</string>
     <string name="channels_old_look">Kanallar bölməsinin köhnə görünüşü</string>
@@ -659,8 +659,8 @@
     <string name="seek_interval">İrəli/geri çəkmə intervalı</string>
     <string name="seek_interval_sec">%s san</string>
     <string name="action_next_frame">Növbəti kadr</string>
-    <string name="action_hide_clocks">Saatları gizlət</string>
-    <string name="action_show_clocks">Saatları göstər</string>
+    <string name="action_auto_hide_clocks">Saatları avtomatik gizlət</string>
+    <string name="action_always_show_clocks">Saatları həmişə göstər</string>
     <string name="subtitle_system">Sistem üslubu (Android tənzimləmələri &gt; Xüsusi imkanlar)</string>
     <string name="subtitle_scale">Subtitr miqyası</string>
     <string name="audio_sync_fix_desc">Audio və videonu sinxronizasiya etməyin alternativ yolu. Köhnəlmiş hesab olunur, lakin bəzi hallarda kömək edə bilər.</string>

@@ -617,8 +617,8 @@
   <string name="seek_interval">فاصله جستجو</string>
   <string name="seek_interval_sec">%s ثانیه</string>
   <string name="action_next_frame">فریم بعدی</string>
-  <string name="action_hide_clocks">پنهان کردن ساعت‌ها</string>
-  <string name="action_show_clocks">نمایش ساعت‌ها</string>
+  <string name="action_auto_hide_clocks">پنهان کردن خودکار ساعت‌ها</string>
+  <string name="action_always_show_clocks">نمایش همیشگی ساعت‌ها</string>
   <string name="subtitle_system">سبک سیستم (تنظیمات اندروید &gt; دسترسی‌پذیری)</string>
   <string name="subtitle_scale">مقیاس زیرنویس</string>
   <string name="audio_sync_fix_desc">روش جایگزین برای همگام‌سازی صدا/ویدیو. قدیمی است، اما در برخی موارد ممکن است کمک کند.</string>
@@ -887,10 +887,10 @@
   <string name="video_buffer_size_highest">بالاترین</string>
   <string name="player_exit_shortcut">خروج از پخش کننده</string>
   <string name="app_corner_clock">صفحه اصلی: ساعت در گوشه بالا سمت راست</string>
-  <string name="player_corner_clock">پخش کننده: ساعت در گوشه بالا سمت راست</string>
-  <string name="player_corner_ending_time">پخش کننده: زمان پایان در گوشه بالا سمت راست</string>
-  <string name="player_corner_clocks_auto_hide">پنهان کردن خودکار ساعت‌های گوشه بالا سمت راست</string>
-  <string name="player_corner_clocks_button">پخش کننده: دکمه ساعت‌های گوشه بالا سمت راست</string>
+  <string name="player_corner_clock">ساعت در گوشه بالا سمت راست</string>
+  <string name="player_corner_ending_time">زمان پایان در گوشه بالا سمت راست</string>
+  <string name="player_corner_clocks_auto_hide">پنهان کردن خودکار دائمی ساعت‌های گوشه بالا سمت راست</string>
+  <string name="player_corner_clocks_button">دکمه ساعت‌های گوشه بالا سمت راست</string>
   <string name="pin_playlist">افزودن فهرست پخش به نوار کناری</string>
   <string name="pin_channel">افزودن کانال به نوار کناری</string>
   <string name="unpin_group_from_sidebar">حذف گروه اشتراک‌ها</string>

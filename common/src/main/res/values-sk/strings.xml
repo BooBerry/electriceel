@@ -335,10 +335,10 @@
     <string name="player_show_global_clock">Neustále zobrazovať hodiny na obrazovke</string>
     <string name="player_show_global_ending_time">Neustále zobrazovať čas ukončenia videa na obrazovke</string>
     <string name="app_corner_clock">Domov: hodiny v pravom hornom rohu</string>
-    <string name="player_corner_clock">Prehrávač: hodiny v pravom hornom rohu</string>
-    <string name="player_corner_ending_time">Prehrávač: čas ukončenia v pravom hornom rohu</string>
-    <string name="player_corner_clocks_auto_hide">Automaticky skrývať hodiny vpravo hore</string>
-    <string name="player_corner_clocks_button">Prehrávač: tlačidlo hodín v pravom hornom rohu</string>
+    <string name="player_corner_clock">Hodiny v pravom hornom rohu</string>
+    <string name="player_corner_ending_time">Čas ukončenia v pravom hornom rohu</string>
+    <string name="player_corner_clocks_auto_hide">Trvalo automaticky skrývať hodiny vpravo hore</string>
+    <string name="player_corner_clocks_button">Tlačidlo hodín v pravom hornom rohu</string>
     <string name="uploads_old_look">Vrátiť späť starý vzhľad sekcie Nahraté videá</string>
     <string name="background_playback_activation">Prehrávanie na pozadí (aktivácia)</string>
     <string name="channels_old_look">Starý vzhľad sekcie Kanály</string>
@@ -662,8 +662,8 @@
     <string name="seek_interval">Interval pratáčania</string>
     <string name="seek_interval_sec">%s sekúnd</string>
     <string name="action_next_frame">Ďalšia snímka</string>
-    <string name="action_hide_clocks">Skryť hodiny</string>
-    <string name="action_show_clocks">Zobraziť hodiny</string>
+    <string name="action_auto_hide_clocks">Automaticky skrývať hodiny</string>
+    <string name="action_always_show_clocks">Vždy zobrazovať hodiny</string>
     <string name="subtitle_system">Systémový štýl (Nastavenia Androidu &gt; Dostupnosť)</string>
     <string name="subtitle_scale">Veľkosť titulkov</string>
     <string name="audio_sync_fix_desc">Alternatívna Audio/Video synchronizácia. Považované za zastaralé, ale v niektorých prípadoch môže pomôcť.</string>

@@ -336,10 +336,10 @@
     <string name="player_show_global_clock">Постоянно отображать на экране часы</string>
     <string name="player_show_global_ending_time">Постоянно отображать на экране время окончания видео</string>
     <string name="app_corner_clock">Главная страница: часы в правом верхнем углу</string>
-    <string name="player_corner_clock">Плеер: часы в правом верхнем углу</string>
-    <string name="player_corner_ending_time">Плеер: время окончания в правом верхнем углу</string>
-    <string name="player_corner_clocks_auto_hide">Автоскрытие часов в правом верхнем углу</string>
-    <string name="player_corner_clocks_button">Плеер: кнопка часов в правом верхнем углу</string>
+    <string name="player_corner_clock">Часы в правом верхнем углу</string>
+    <string name="player_corner_ending_time">Время окончания в правом верхнем углу</string>
+    <string name="player_corner_clocks_auto_hide">Постоянное автоскрытие часов в правом верхнем углу</string>
+    <string name="player_corner_clocks_button">Кнопка часов в правом верхнем углу</string>
     <string name="uploads_old_look">Вернуть старый вид раздела Загрузки</string>
     <string name="background_playback_activation">Фоновое воспроизведение (активация)</string>
     <string name="channels_old_look">Вернуть старый вид раздела Каналы</string>
@@ -659,8 +659,8 @@
     <string name="seek_interval">Интервал перемотки</string>
     <string name="seek_interval_sec">%s сек</string>
     <string name="action_next_frame">Следующий кадр</string>
-    <string name="action_hide_clocks">Скрыть часы</string>
-    <string name="action_show_clocks">Показать часы</string>
+    <string name="action_auto_hide_clocks">Автоматически скрывать часы</string>
+    <string name="action_always_show_clocks">Всегда показывать часы</string>
     <string name="subtitle_system">Системный стиль (Настройки Андроид > Спец. возможности)</string>
     <string name="subtitle_scale">Масштаб субтитров</string>
     <string name="audio_sync_fix_desc">Альтернативный способ синхронизации аудио/видео. Считается устаревшим, но, в некоторых случаях, помогает.</string>

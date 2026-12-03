@@ -325,10 +325,10 @@
   <string name="player_show_global_clock">Tampilkan jam di layar terus-menerus</string>
   <string name="player_show_global_ending_time">Tampilkan waktu akhir video di layar terus-menerus</string>
   <string name="app_corner_clock">Beranda: jam pojok kanan atas</string>
-  <string name="player_corner_clock">Pemutar: jam sudut kanan atas</string>
-  <string name="player_corner_ending_time">Pemutar: sudut kanan atas waktu berakhir</string>
-  <string name="player_corner_clocks_auto_hide">Sembunyikan otomatis jam di sudut kanan atas</string>
-  <string name="player_corner_clocks_button">Pemutar: tombol jam sudut kanan atas</string>
+  <string name="player_corner_clock">Jam sudut kanan atas</string>
+  <string name="player_corner_ending_time">Sudut kanan atas waktu berakhir</string>
+  <string name="player_corner_clocks_auto_hide">Selalu sembunyikan otomatis jam di sudut kanan atas</string>
+  <string name="player_corner_clocks_button">Tombol jam sudut kanan atas</string>
   <string name="uploads_old_look">Kembalikan tampilan lama bagian Upload</string>
   <string name="background_playback_activation">Pemutaran latar belakang (aktivasi)</string>
   <string name="channels_old_look">Kembalikan tampilan lama bagian Channel</string>
@@ -645,8 +645,8 @@
   <string name="seek_interval">Interval pencarian</string>
   <string name="seek_interval_sec">%s detik</string>
   <string name="action_next_frame">Frame berikutnya</string>
-  <string name="action_hide_clocks">Sembunyikan jam</string>
-  <string name="action_show_clocks">Tampilkan jam</string>
+  <string name="action_auto_hide_clocks">Sembunyikan jam otomatis</string>
+  <string name="action_always_show_clocks">Selalu tampilkan jam</string>
   <string name="subtitle_system">Gaya sistem (Setelan Android &gt; Aksesibilitas)</string>
   <string name="subtitle_scale">Ukuran subtitle</string>
   <string name="audio_sync_fix_desc">Cara alternatif untuk menyinkronkan suara/video. Ini dianggap usang, tetapi dalam beberapa kasus, dapat membantu.</string>

@@ -619,8 +619,8 @@
   <string name="seek_interval">सीक अन्तराल </string>
   <string name="seek_interval_sec">%s सेकंड</string>
   <string name="action_next_frame">अगला फ़्रेम</string>
-  <string name="action_hide_clocks">घड़ियाँ छुपाएँ</string>
-  <string name="action_show_clocks">घड़ियाँ दिखाएँ</string>
+  <string name="action_auto_hide_clocks">घड़ियाँ स्वतः छुपाएँ</string>
+  <string name="action_always_show_clocks">घड़ियाँ हमेशा दिखाएँ</string>
   <string name="subtitle_system">सिस्टम शैली (एंड्राइड सेटिंग &gt; सुलभता)</string>
   <string name="subtitle_scale">उपशीर्षक आकर</string>
   <string name="audio_sync_fix_desc">ऑडियो/वीडियो को सिंक्रनाइज़ करने का एक अप्रचलित तरीका माना जाता है, लेकिन, कुछ मामलों में मदद कर सकता है</string>
@@ -861,10 +861,10 @@
   <string name="share_qr_link">लिंक साझा करें (QR कोड)</string>
   <string name="player_unexpected_error">अप्रत्याशित प्लेबैक त्रुटि</string>
   <string name="app_corner_clock">होम: ऊपरी दाएं कोने में घड़ी</string>
-  <string name="player_corner_clock">प्लेयर: ऊपरी दाएं कोने में घड़ी</string>
-  <string name="player_corner_ending_time">प्लेयर: ऊपरी दाएं कोने में समाप्ति समय</string>
-  <string name="player_corner_clocks_auto_hide">ऊपरी दाएं कोने की घड़ियाँ स्वतः छुपाएँ</string>
-  <string name="player_corner_clocks_button">प्लेयर: ऊपरी दाएं कोने की घड़ियों का बटन</string>
+  <string name="player_corner_clock">ऊपरी दाएं कोने में घड़ी</string>
+  <string name="player_corner_ending_time">ऊपरी दाएं कोने में समाप्ति समय</string>
+  <string name="player_corner_clocks_auto_hide">ऊपरी दाएं कोने की घड़ियाँ हमेशा स्वतः छुपाएँ</string>
+  <string name="player_corner_clocks_button">ऊपरी दाएं कोने की घड़ियों का बटन</string>
   <string name="pin_playlist">प्लेलिस्ट को साइडबार में जोड़ें</string>
   <string name="pin_channel">चैनल को साइडबार में जोड़ें</string>
   <string name="unpin_group_from_sidebar">सदस्यता समूह हटाएं</string>

@@ -598,10 +598,10 @@
     <string name="msg_player_error_subtitle_renderer">ไม่รองรับรูปแบบคำบรรยายที่เลือก\nลองเลือกรูปแบบอื่นโดยกดปุ่ม CC ในเครื่องเล่นค้างไว้\nหากไม่ช่วย ให้ลองรีบูตอุปกรณ์</string>
     <string name="player_unexpected_error">เกิดข้อผิดพลาดในการเล่นที่ไม่คาดคิด</string>
     <string name="app_corner_clock">หน้าหลัก: นาฬิกามุมขวาบน</string>
-    <string name="player_corner_clock">เครื่องเล่น: นาฬิกามุมขวาบน</string>
-    <string name="player_corner_ending_time">เครื่องเล่น: เวลาสิ้นสุดมุมขวาบน</string>
-    <string name="player_corner_clocks_auto_hide">ซ่อนนาฬิกามุมขวาบนอัตโนมัติ</string>
-    <string name="player_corner_clocks_button">เครื่องเล่น: ปุ่มนาฬิกามุมขวาบน</string>
+    <string name="player_corner_clock">นาฬิกามุมขวาบน</string>
+    <string name="player_corner_ending_time">เวลาสิ้นสุดมุมขวาบน</string>
+    <string name="player_corner_clocks_auto_hide">ซ่อนนาฬิกามุมขวาบนอัตโนมัติถาวร</string>
+    <string name="player_corner_clocks_button">ปุ่มนาฬิกามุมขวาบน</string>
     <string name="pin_playlist">เพิ่มเพลย์ลิสต์ไปที่แถบด้านข้าง</string>
     <string name="pin_channel">เพิ่มช่องไปที่แถบด้านข้าง</string>
     <string name="unpin_group_from_sidebar">ลบกลุ่มการสมัครสมาชิก</string>
@@ -657,8 +657,8 @@
     <string name="seek_interval">ช่วงเวลาการข้าม</string>
     <string name="seek_interval_sec">%s วินาที</string>
     <string name="action_next_frame">เฟรมถัดไป</string>
-    <string name="action_hide_clocks">ซ่อนนาฬิกา</string>
-    <string name="action_show_clocks">แสดงนาฬิกา</string>
+    <string name="action_auto_hide_clocks">ซ่อนนาฬิกาอัตโนมัติ</string>
+    <string name="action_always_show_clocks">แสดงนาฬิกาตลอดเวลา</string>
     <string name="subtitle_system">รูปแบบของระบบ (การตั้งค่า Android > การช่วยเหลือพิเศษ)</string>
     <string name="subtitle_scale">ขนาดคำบรรยาย</string>
     <string name="audio_sync_fix_desc">วิธีทางเลือกในการซิงโครไนซ์เสียง/วิดีโอ ถือว่าล้าสมัยแล้ว แต่ในบางกรณีอาจช่วยได้</string>

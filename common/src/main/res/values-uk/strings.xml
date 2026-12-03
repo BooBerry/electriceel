@@ -336,10 +336,10 @@
     <string name="player_show_global_clock">Постійно відображати на екрані годинник</string>
     <string name="player_show_global_ending_time">Постійно відображати на екрані час закінчення відео</string>
     <string name="app_corner_clock">Головна: годинник у верхньому правому куті</string>
-    <string name="player_corner_clock">Плеєр: годинник у верхньому правому куті</string>
-    <string name="player_corner_ending_time">Плеєр: час закінчення у верхньому правому куті</string>
-    <string name="player_corner_clocks_auto_hide">Автоприховування годинників у верхньому правому куті</string>
-    <string name="player_corner_clocks_button">Плеєр: кнопка годинників у верхньому правому куті</string>
+    <string name="player_corner_clock">Годинник у верхньому правому куті</string>
+    <string name="player_corner_ending_time">Час закінчення у верхньому правому куті</string>
+    <string name="player_corner_clocks_auto_hide">Постійне автоприховування годинників у верхньому правому куті</string>
+    <string name="player_corner_clocks_button">Кнопка годинників у верхньому правому куті</string>
     <string name="uploads_old_look">Повернути старий вигляд розділу Завантаження</string>
     <string name="background_playback_activation">Фонове відтворення (активація)</string>
     <string name="channels_old_look">Повернути старий вигляд розділу Канали</string>
@@ -659,8 +659,8 @@
     <string name="seek_interval">Інтервал перемотування</string>
     <string name="seek_interval_sec">%s сек</string>
     <string name="action_next_frame">Наступний кадр</string>
-    <string name="action_hide_clocks">Приховати годинники</string>
-    <string name="action_show_clocks">Показати годинники</string>
+    <string name="action_auto_hide_clocks">Автоматично приховувати годинники</string>
+    <string name="action_always_show_clocks">Завжди показувати годинники</string>
     <string name="subtitle_system">Системний стиль (Налаштування Андроід > Спец. можливості)</string>
     <string name="subtitle_scale">Масштаб субтитрів</string>
     <string name="audio_sync_fix_desc">Альтернативний спосіб синхронізації аудіо/відео. Вважається застарілим, але, в деяких випадках, допомагає.</string>

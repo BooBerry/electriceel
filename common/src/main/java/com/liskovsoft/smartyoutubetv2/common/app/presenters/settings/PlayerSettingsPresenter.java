@@ -166,7 +166,7 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
      */
     public void appendTimeRows(SettingsRows rows) {
         appendEndingTimeCategory(rows);
-        appendCornerClocksCategory(rows);
+        appendCornerClocksRows(rows);
     }
 
     /**
@@ -686,7 +686,7 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
                 {R.string.action_video_info, PlayerTweaksData.PLAYER_BUTTON_VIDEO_INFO},
                 {R.string.action_timestamps, PlayerTweaksData.PLAYER_BUTTON_TIMESTAMPS},
                 {R.string.action_video_links, PlayerTweaksData.PLAYER_BUTTON_VIDEO_LINKS},
-                {R.string.action_hide_clocks, PlayerTweaksData.PLAYER_BUTTON_CLOCKS},
+                {R.string.action_auto_hide_clocks, PlayerTweaksData.PLAYER_BUTTON_CLOCKS},
                 {R.string.action_debug_info, PlayerTweaksData.PLAYER_BUTTON_VIDEO_STATS},
                 {R.string.action_playback_queue, PlayerTweaksData.PLAYER_BUTTON_PLAYBACK_QUEUE},
                 {R.string.screen_dimming, PlayerTweaksData.PLAYER_BUTTON_SCREEN_DIMMING},
@@ -773,26 +773,26 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
     }
 
     /**
-     * The clock and the ending time in the top right corner of the player (see PlaybackFragment.updateCornerClocks)
+     * The clock and the ending time in the top right corner of the player (see PlaybackFragment.updateCornerClocks): switches of
+     * the panel itself, beside the time of the controls bar
      */
-    private void appendCornerClocksCategory(SettingsRows settingsPresenter) {
-        List<OptionItem> options = new ArrayList<>();
+    private void appendCornerClocksRows(SettingsRows settingsPresenter) {
         PlayerClockData clockData = PlayerClockData.instance(getContext());
 
-        options.add(UiOptionItem.from(getContext().getString(R.string.player_corner_clock),
+        settingsPresenter.appendSingleSwitch(UiOptionItem.from(getContext().getString(R.string.player_corner_clock),
                 option -> mPlayerData.setGlobalClockEnabled(option.isSelected()),
                 mPlayerData.isGlobalClockEnabled()));
 
-        options.add(UiOptionItem.from(getContext().getString(R.string.player_corner_ending_time),
+        settingsPresenter.appendSingleSwitch(UiOptionItem.from(getContext().getString(R.string.player_corner_ending_time),
                 option -> mPlayerData.setGlobalEndingTimeEnabled(option.isSelected()),
                 mPlayerData.isGlobalEndingTimeEnabled()));
 
-        options.add(UiOptionItem.from(getContext().getString(R.string.player_corner_clocks_auto_hide),
+        settingsPresenter.appendSingleSwitch(UiOptionItem.from(getContext().getString(R.string.player_corner_clocks_auto_hide),
                 option -> clockData.setAutoHideEnabled(option.isSelected()),
                 clockData.isAutoHideEnabled()));
 
-        // The button's switch of Button options: hides the clocks for the video playing
-        options.add(UiOptionItem.from(getContext().getString(R.string.player_corner_clocks_button),
+        // The button's switch of Button options: auto-hide on or off for the video playing
+        settingsPresenter.appendSingleSwitch(UiOptionItem.from(getContext().getString(R.string.player_corner_clocks_button),
                 option -> {
                     if (option.isSelected()) {
                         mPlayerTweaksData.setPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_CLOCKS);
@@ -801,8 +801,6 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
                     }
                 },
                 mPlayerTweaksData.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_CLOCKS)));
-
-        settingsPresenter.appendCheckedCategory(getContext().getString(R.string.settings_time_options), options);
     }
 
     private void appendPixelRatioCategory(SettingsRows settingsPresenter) {

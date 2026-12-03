@@ -609,8 +609,8 @@
   <string name="seek_interval">Hakuväli</string>
   <string name="seek_interval_sec">%s sec</string>
   <string name="action_next_frame">Seuraava ruutu</string>
-  <string name="action_hide_clocks">Piilota kellot</string>
-  <string name="action_show_clocks">Näytä kellot</string>
+  <string name="action_auto_hide_clocks">Piilota kellot automaattisesti</string>
+  <string name="action_always_show_clocks">Näytä kellot aina</string>
   <string name="subtitle_system">Järjestelmän tyyli (Android-asetukset -&gt; Esteettömyys)</string>
   <string name="subtitle_scale">Tekstityksen koko</string>
   <string name="audio_sync_fix_desc">Vaihtoehtoinen tapa synkronoida ääni/video. Jissain tapauksissa tämä voi auttaa.</string>
@@ -898,10 +898,10 @@
   <string name="pin_channel">Lisää kanava sivuvalikkoon</string>
   <string name="pin_playlist">Lisää soittolista sivuvalikkoon</string>
   <string name="app_corner_clock">Koti: kello oikeassa yläkulmassa</string>
-  <string name="player_corner_clock">Videosoitin: kello oikeassa yläkulmassa</string>
-  <string name="player_corner_ending_time">Videosoitin: oikeassa yläkulmassa päättymisaika</string>
-  <string name="player_corner_clocks_auto_hide">Piilota oikean yläkulman kellot automaattisesti</string>
-  <string name="player_corner_clocks_button">Videosoitin: oikean yläkulman kellojen painike</string>
+  <string name="player_corner_clock">Kello oikeassa yläkulmassa</string>
+  <string name="player_corner_ending_time">Oikeassa yläkulmassa päättymisaika</string>
+  <string name="player_corner_clocks_auto_hide">Piilota oikean yläkulman kellot aina automaattisesti</string>
+  <string name="player_corner_clocks_button">Oikean yläkulman kellojen painike</string>
   <string name="share_qr_link">Jaa linkki (QR-koodi)</string>
   <string name="hide_upcoming_channel">Piilota tulevat kanavalta</string>
   <string name="hide_upcoming_home">Piilota tulevat koti-näkymästä</string>

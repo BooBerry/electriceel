@@ -48,6 +48,7 @@ import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.MusicAutoplayManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.PlayerKeyTranslator;
 import com.liskovsoft.smartyoutubetv2.common.misc.ScreensaverManager;
+import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerClockData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.SearchData;
 import com.liskovsoft.smartyoutubetv2.common.utils.AppDialogUtil;
@@ -398,20 +399,21 @@ public class PlayerUIController extends BasePlayerController {
         getPlayer().setButtonState(R.id.action_video_speed, PlayerUI.BUTTON_OFF);
         getPlayer().setButtonState(R.id.action_chat, PlayerUI.BUTTON_OFF);
         getPlayer().setButtonState(R.id.action_subscribe, PlayerUI.BUTTON_OFF);
-        // The clocks hidden by the button are for that video only
-        applyClocksHidden(false);
+        // The clocks button is for that video only: the next one starts with the setting
+        applyClocksAutoHide(PlayerClockData.instance(getContext()).isAutoHideEnabled());
     }
 
     /**
-     * The top right corner clocks of the video playing, by the clocks button: on (hidden) till the next video
+     * Whether the top right corner clocks of the video playing show and hide with the controls, by the clocks button till the next
+     * video. On (highlighted): they auto-hide.
      */
-    private void applyClocksHidden(boolean hidden) {
+    private void applyClocksAutoHide(boolean autoHide) {
         if (getPlayer() == null) {
             return;
         }
 
-        getPlayer().showCornerClocks(!hidden);
-        getPlayer().setButtonState(R.id.action_clocks, hidden ? PlayerUI.BUTTON_ON : PlayerUI.BUTTON_OFF);
+        getPlayer().setCornerClocksAutoHide(autoHide);
+        getPlayer().setButtonState(R.id.action_clocks, autoHide ? PlayerUI.BUTTON_ON : PlayerUI.BUTTON_OFF);
     }
 
     @Override
@@ -805,7 +807,7 @@ public class PlayerUIController extends BasePlayerController {
         } else if (buttonId == R.id.action_sound_off) {
             applySoundOff(buttonState);
         } else if (buttonId == R.id.action_clocks) {
-            applyClocksHidden(buttonState == PlayerUI.BUTTON_OFF);
+            applyClocksAutoHide(buttonState == PlayerUI.BUTTON_OFF);
         } else if (buttonId == R.id.action_afr) {
             applyAfr(buttonState);
         } else if (buttonId == R.id.action_repeat) {

@@ -4,6 +4,7 @@ import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerUI;
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
+import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerClockData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
 import org.junit.After;
@@ -23,8 +24,8 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 /**
- * The clocks button of the player hides the top right corner clocks for the video playing: shown again for the next video, kept
- * hidden when the same one is reloaded.
+ * The clocks button of the player turns the auto-hide of the top right corner clocks on or off for the video playing: the next
+ * video starts with the setting again, the same one reloaded keeps the choice.
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 28)
@@ -32,48 +33,61 @@ public class CornerClocksButtonTest {
     @After
     public void tearDown() {
         Utils.sHandler.removeCallbacksAndMessages(null);
+        PlayerClockData.instance(RuntimeEnvironment.getApplication()).setAutoHideEnabled(false);
     }
 
     @Test
-    public void click_hidesTheClocks() {
+    public void click_turnsTheAutoHideOn() {
         TestController controller = new TestController(video("dQw4w9WgXcQ"));
 
         controller.onButtonClicked(R.id.action_clocks, PlayerUI.BUTTON_OFF);
 
-        assertFalse(controller.player.clocksShown);
+        assertTrue(controller.player.clocksAutoHide);
         assertEquals(PlayerUI.BUTTON_ON, (int) controller.player.buttonStates.get(R.id.action_clocks));
     }
 
     @Test
-    public void secondClick_showsThemAgain() {
+    public void secondClick_turnsItOffAgain() {
         TestController controller = new TestController(video("dQw4w9WgXcQ"));
 
         controller.onButtonClicked(R.id.action_clocks, PlayerUI.BUTTON_OFF);
         controller.onButtonClicked(R.id.action_clocks, PlayerUI.BUTTON_ON);
 
-        assertTrue(controller.player.clocksShown);
+        assertFalse(controller.player.clocksAutoHide);
         assertEquals(PlayerUI.BUTTON_OFF, (int) controller.player.buttonStates.get(R.id.action_clocks));
     }
 
     @Test
-    public void anotherVideo_showsThemAgain() {
+    public void anotherVideo_startsWithTheSettingOff() {
         TestController controller = new TestController(video("dQw4w9WgXcQ"));
         controller.onButtonClicked(R.id.action_clocks, PlayerUI.BUTTON_OFF);
 
         controller.onNewVideo(video("jNQXAC9IVRw"));
 
-        assertTrue(controller.player.clocksShown);
+        assertFalse(controller.player.clocksAutoHide);
         assertEquals(PlayerUI.BUTTON_OFF, (int) controller.player.buttonStates.get(R.id.action_clocks));
     }
 
     @Test
-    public void reload_keepsThemHidden() {
+    public void anotherVideo_startsWithTheSettingOn() {
+        PlayerClockData.instance(RuntimeEnvironment.getApplication()).setAutoHideEnabled(true);
+        TestController controller = new TestController(video("dQw4w9WgXcQ"));
+        controller.onButtonClicked(R.id.action_clocks, PlayerUI.BUTTON_ON);
+
+        controller.onNewVideo(video("jNQXAC9IVRw"));
+
+        assertTrue(controller.player.clocksAutoHide);
+        assertEquals(PlayerUI.BUTTON_ON, (int) controller.player.buttonStates.get(R.id.action_clocks));
+    }
+
+    @Test
+    public void reload_keepsTheChoice() {
         TestController controller = new TestController(video("dQw4w9WgXcQ"));
         controller.onButtonClicked(R.id.action_clocks, PlayerUI.BUTTON_OFF);
 
         controller.onNewVideo(video("dQw4w9WgXcQ"));
 
-        assertFalse(controller.player.clocksShown);
+        assertTrue(controller.player.clocksAutoHide);
         assertEquals(PlayerUI.BUTTON_ON, (int) controller.player.buttonStates.get(R.id.action_clocks));
     }
 
@@ -83,7 +97,7 @@ public class CornerClocksButtonTest {
 
         controller.onButtonClicked(R.id.action_next_frame, PlayerUI.BUTTON_OFF);
 
-        assertNull(controller.player.clocksShown);
+        assertNull(controller.player.clocksAutoHide);
     }
 
     private static Video video(String videoId) {
@@ -113,16 +127,16 @@ public class CornerClocksButtonTest {
     }
 
     /**
-     * Keeps whether the clocks were last shown (null: never set) and the button states set. Returns the defaults (false, 0, null)
+     * Keeps whether the clocks were last set to auto-hide (null: never set) and the button states set. Returns the defaults (false, 0, null)
      * for every other call.
      */
     private static class RecordingPlayer {
-        private Boolean clocksShown;
+        private Boolean clocksAutoHide;
         private final Map<Integer, Integer> buttonStates = new HashMap<>();
         private final PlaybackView view = (PlaybackView) Proxy.newProxyInstance(PlaybackView.class.getClassLoader(),
                 new Class<?>[]{PlaybackView.class}, (proxy, method, args) -> {
-                    if ("showCornerClocks".equals(method.getName())) {
-                        clocksShown = (Boolean) args[0];
+                    if ("setCornerClocksAutoHide".equals(method.getName())) {
+                        clocksAutoHide = (Boolean) args[0];
                     } else if ("setButtonState".equals(method.getName())) {
                         buttonStates.put((Integer) args[0], (Integer) args[1]);
                     }

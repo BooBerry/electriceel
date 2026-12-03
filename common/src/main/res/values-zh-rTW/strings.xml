@@ -617,8 +617,8 @@
   <string name="seek_interval">跳轉間隔</string>
   <string name="seek_interval_sec">%s 秒</string>
   <string name="action_next_frame">下一個影格</string>
-  <string name="action_hide_clocks">隱藏時鐘</string>
-  <string name="action_show_clocks">顯示時鐘</string>
+  <string name="action_auto_hide_clocks">自動隱藏時鐘</string>
+  <string name="action_always_show_clocks">一律顯示時鐘</string>
   <string name="subtitle_system">系統樣式（Android 設定 &gt; 輔助功能）</string>
   <string name="subtitle_scale">字幕比例</string>
   <string name="force_legacy_codecs_desc">大幅改善低階裝置上的效能，最高解析度僅支援 720p。</string>
@@ -865,10 +865,10 @@
   <string name="enter_account_password">請輸入你的帳號密碼</string>
   <string name="share_qr_link">分享連結（QR Code）</string>
   <string name="app_corner_clock">首頁：右上角時鐘</string>
-  <string name="player_corner_clock">播放器：右上角時鐘</string>
-  <string name="player_corner_ending_time">播放器：右上角結束時間</string>
-  <string name="player_corner_clocks_auto_hide">自動隱藏右上角時鐘</string>
-  <string name="player_corner_clocks_button">播放器：右上角時鐘按鈕</string>
+  <string name="player_corner_clock">右上角時鐘</string>
+  <string name="player_corner_ending_time">右上角結束時間</string>
+  <string name="player_corner_clocks_auto_hide">永久自動隱藏右上角時鐘</string>
+  <string name="player_corner_clocks_button">右上角時鐘按鈕</string>
   <string name="hide_shorts_channel">隱藏頻道中的 Shorts</string>
   <string name="news_row_name">新聞</string>
   <string name="hide_upcoming_channel">隱藏頻道中的即將播出內容</string>

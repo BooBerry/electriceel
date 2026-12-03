@@ -331,10 +331,10 @@
   <string name="player_show_global_clock">Sempre exibir o relógio na tela</string>
   <string name="player_show_global_ending_time">Sempre exibir o tempo de término na tela</string>
   <string name="app_corner_clock">Início: relógio no canto superior direito</string>
-  <string name="player_corner_clock">Reprodutor (player): relógio no canto superior direito</string>
-  <string name="player_corner_ending_time">Reprodutor (player): hora de término no canto superior direito</string>
-  <string name="player_corner_clocks_auto_hide">Ocultar automaticamente os relógios do canto superior direito</string>
-  <string name="player_corner_clocks_button">Reprodutor (player): botão dos relógios do canto superior direito</string>
+  <string name="player_corner_clock">Relógio no canto superior direito</string>
+  <string name="player_corner_ending_time">Hora de término no canto superior direito</string>
+  <string name="player_corner_clocks_auto_hide">Sempre ocultar automaticamente os relógios do canto superior direito</string>
+  <string name="player_corner_clocks_button">Botão dos relógios do canto superior direito</string>
   <string name="uploads_old_look">Voltar para a aparência antiga da seção \"Carregamentos (Uploads)\"</string>
   <string name="background_playback_activation">Reprodução em segundo plano (ativar/desativar)</string>
   <string name="channels_old_look">Voltar para a aparência antiga da seção \"Canais\"</string>
@@ -658,8 +658,8 @@
   <string name="seek_interval">Tempo do intervalo de avanço/retrocesso</string>
   <string name="seek_interval_sec">%s seg</string>
   <string name="action_next_frame">Próximo quadro</string>
-  <string name="action_hide_clocks">Ocultar os relógios</string>
-  <string name="action_show_clocks">Mostrar os relógios</string>
+  <string name="action_auto_hide_clocks">Ocultar automaticamente os relógios</string>
+  <string name="action_always_show_clocks">Sempre mostrar os relógios</string>
   <string name="subtitle_system">Estilo do sistema (configurações do Android &gt; Acessibilidade)</string>
   <string name="subtitle_scale">Escala das legendas</string>
   <string name="audio_sync_fix_desc">Uma maneira alternativa de sincronizar áudio/vídeo. Considerada obsoleta, mas, em alguns casos, pode ajudar.</string>

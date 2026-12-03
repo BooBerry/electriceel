@@ -51,8 +51,8 @@ public class PlayerTweaksData implements ProfileChangeListener {
     // the buttons after 1 << 29 are in the second field, from 1L << 32 (see PLAYER_BUTTONS2_DATA).
     public static final long PLAYER_BUTTON_VIDEO_LINKS = 1L << 32;
     /**
-     * Hides the top right corner clocks for the video playing (see PlayerUIController). Turned on and off in Time options too, not
-     * on by default. Shown only while one of the corner clocks is.
+     * Turns the auto-hide of the top right corner clocks on or off for the video playing (see PlayerUIController). Turned on and
+     * off in Time options too, not on by default. Shown only while one of the corner clocks is.
      */
     public static final long PLAYER_BUTTON_CLOCKS = 1L << 33;
     public static final long PLAYER_BUTTON_DEFAULT = PLAYER_BUTTON_SEARCH | PLAYER_BUTTON_PIP | PLAYER_BUTTON_SCREEN_DIMMING | PLAYER_BUTTON_VIDEO_SPEED |

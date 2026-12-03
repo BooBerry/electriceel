@@ -337,10 +337,10 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="player_show_global_clock">הצגת שעון תמיד על המסך</string>
     <string name="player_show_global_ending_time">הצגת זמן הסיום תמיד על המסך</string>
     <string name="app_corner_clock">בית: שעון בפינה הימנית העליונה</string>
-    <string name="player_corner_clock">נגן: שעון בפינה הימנית העליונה</string>
-    <string name="player_corner_ending_time">נגן: זמן סיום בפינה הימנית העליונה</string>
-    <string name="player_corner_clocks_auto_hide">הסתרה אוטומטית של השעונים בפינה הימנית העליונה</string>
-    <string name="player_corner_clocks_button">נגן: כפתור השעונים בפינה הימנית העליונה</string>
+    <string name="player_corner_clock">שעון בפינה הימנית העליונה</string>
+    <string name="player_corner_ending_time">זמן סיום בפינה הימנית העליונה</string>
+    <string name="player_corner_clocks_auto_hide">הסתרה אוטומטית קבועה של השעונים בפינה הימנית העליונה</string>
+    <string name="player_corner_clocks_button">כפתור השעונים בפינה הימנית העליונה</string>
     <string name="uploads_old_look">החזרת המראה הישן של מדור ההעלאות</string>
     <string name="background_playback_activation">הפעלה ברקע (שפעול)</string>
     <string name="channels_old_look">החזרת המראה הישן של מדור הערוצים</string>
@@ -664,8 +664,8 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="seek_interval">מרווח דילוג</string>
     <string name="seek_interval_sec">%s שניות</string>
     <string name="action_next_frame">הפריים הבא</string>
-    <string name="action_hide_clocks">הסתרת השעונים</string>
-    <string name="action_show_clocks">הצגת השעונים</string>
+    <string name="action_auto_hide_clocks">הסתרה אוטומטית של השעונים</string>
+    <string name="action_always_show_clocks">הצגה קבועה של השעונים</string>
     <string name="subtitle_system">סגנון מערכת (הגדרות אנדרואיד &gt; נגישות)</string>
     <string name="subtitle_scale">קנה מידה של כתוביות</string>
     <string name="audio_sync_fix_desc">דרך חלופית לסנכרן שמע/סרטון. זו נחשבת למיושנת, אבל במקרים מסוימים, עשויה לעזור.</string>

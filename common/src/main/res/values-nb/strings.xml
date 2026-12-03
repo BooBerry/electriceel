@@ -367,10 +367,10 @@
     <string name="player_show_global_clock">Vis klokke alltid på skjermen</string>
     <string name="player_show_global_ending_time">Vis sluttid alltid på skjermen</string>
     <string name="app_corner_clock">Hjem: klokke i øvre høyre hjørne</string>
-    <string name="player_corner_clock">Avspiller: klokke i øvre høyre hjørne</string>
-    <string name="player_corner_ending_time">Avspiller: sluttid i øvre høyre hjørne</string>
-    <string name="player_corner_clocks_auto_hide">Skjul klokkene øverst til høyre automatisk</string>
-    <string name="player_corner_clocks_button">Avspiller: knapp for klokkene i øvre høyre hjørne</string>
+    <string name="player_corner_clock">Klokke i øvre høyre hjørne</string>
+    <string name="player_corner_ending_time">Sluttid i øvre høyre hjørne</string>
+    <string name="player_corner_clocks_auto_hide">Skjul alltid klokkene øverst til høyre automatisk</string>
+    <string name="player_corner_clocks_button">Knapp for klokkene i øvre høyre hjørne</string>
     <string name="uploads_old_look">Tilbakestill gammelt utseende for Opplastinger</string>
     <string name="background_playback_activation">Bakgrunnsavspilling (aktivering)</string>
     <string name="channels_old_look">Gammelt utseende for Kanaler</string>
@@ -669,8 +669,8 @@
     <string name="seek_interval">Spolingsintervall</string>
     <string name="seek_interval_sec">%s sek</string>
     <string name="action_next_frame">Neste bilde</string>
-    <string name="action_hide_clocks">Skjul klokkene</string>
-    <string name="action_show_clocks">Vis klokkene</string>
+    <string name="action_auto_hide_clocks">Skjul klokkene automatisk</string>
+    <string name="action_always_show_clocks">Vis alltid klokkene</string>
     <string name="subtitle_system">Systemstil (Android-innstillinger > Tilgjengelighet)</string>
     <string name="subtitle_scale">Skalering av undertekst</string>
     <string name="audio_sync_fix_desc">En alternativ måte å synkronisere lyd/video på. Den anses som utdatert, men kan i noen tilfeller hjelpe.</string>

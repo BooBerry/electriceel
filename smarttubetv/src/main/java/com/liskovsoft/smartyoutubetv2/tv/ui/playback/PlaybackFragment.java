@@ -145,9 +145,10 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     private RowsSupportFragment mRowsSupportFragment;
     private boolean mIsUIAnimationsEnabled = false;
     /**
-     * The top right corner clocks are hidden for the video playing, by the clocks button (see PlayerUIController)
+     * Whether the top right corner clocks of the video playing show and hide with the controls, by the clocks button (see
+     * PlayerUIController). Null: as the setting (see PlayerClockData).
      */
-    private boolean mIsCornerClocksHidden;
+    private Boolean mIsCornerClocksAutoHide;
     /**
      * The alpha the corner clocks were last set to (see updateCornerClocks), -1 for none yet: set at once, not faded
      */
@@ -760,13 +761,23 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     private void initializeCornerClocks() {
         mCornerClocksAlpha = -1;
         updateCornerClocks();
+        // A new glue (e.g. an engine restart) starts with its button off: the video's state goes on
+        setButtonState(R.id.action_clocks, isCornerClocksAutoHide() ? PlayerUI.BUTTON_ON : PlayerUI.BUTTON_OFF);
+    }
+
+    private boolean isCornerClocksAutoHide() {
+        if (mIsCornerClocksAutoHide != null) {
+            return mIsCornerClocksAutoHide;
+        }
+
+        return getContext() != null && PlayerClockData.instance(getContext()).isAutoHideEnabled();
     }
 
     /**
      * The top right corner clocks (see initializeGlobalClock) show and hide with the controls when they auto-hide (see
-     * PlayerClockData), and not at all for a video their button hid them for. By the alpha of the corner, not its visibility: what
-     * goes below them, the quality info of the modern controls (see ModernPlaybackFragment.placeAdditionalInfo) and the info card
-     * (see InfoCardView), stays where it is.
+     * PlayerClockData, and the clocks button for the video playing). By the alpha of the corner, not its visibility: what goes
+     * below them, the quality info of the modern controls (see ModernPlaybackFragment.placeAdditionalInfo) and the info card (see
+     * InfoCardView), stays where it is.
      */
     private void updateCornerClocks() {
         View root = getView();
@@ -776,8 +787,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
             return;
         }
 
-        boolean shown = !mIsCornerClocksHidden
-                && (isControlsOverlayVisible() || !PlayerClockData.instance(getContext()).isAutoHideEnabled());
+        boolean shown = isControlsOverlayVisible() || !isCornerClocksAutoHide();
         float alpha = shown ? 1 : 0;
 
         // Called many times with the controls (see showControlsOverlay)
@@ -800,8 +810,8 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     }
 
     @Override
-    public void showCornerClocks(boolean show) {
-        mIsCornerClocksHidden = !show;
+    public void setCornerClocksAutoHide(boolean autoHide) {
+        mIsCornerClocksAutoHide = autoHide;
         updateCornerClocks();
     }
 

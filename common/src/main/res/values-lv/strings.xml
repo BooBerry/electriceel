@@ -333,10 +333,10 @@
     <string name="player_show_global_clock">Rādīt vienmēr ekrānā redzamu pulksteni</string>
     <string name="player_show_global_ending_time">Rādīt vienmēr ekrānā redzamu beigu laiku</string>
     <string name="app_corner_clock">Sākums: pulkstenis augšējā labajā stūrī</string>
-    <string name="player_corner_clock">Atskaņotājs: pulkstenis augšējā labajā stūrī</string>
-    <string name="player_corner_ending_time">Atskaņotājs: beigu laiks augšējā labajā stūrī</string>
-    <string name="player_corner_clocks_auto_hide">Automātiski paslēpt pulksteņus augšējā labajā stūrī</string>
-    <string name="player_corner_clocks_button">Atskaņotājs: pulksteņu poga augšējā labajā stūrī</string>
+    <string name="player_corner_clock">Pulkstenis augšējā labajā stūrī</string>
+    <string name="player_corner_ending_time">Beigu laiks augšējā labajā stūrī</string>
+    <string name="player_corner_clocks_auto_hide">Vienmēr automātiski paslēpt pulksteņus augšējā labajā stūrī</string>
+    <string name="player_corner_clocks_button">Pulksteņu poga augšējā labajā stūrī</string>
     <string name="uploads_old_look">Atjaunot veco augšupielāžu sadaļas izskatu</string>
     <string name="background_playback_activation">Atskaņošana fonā (aktivizēšana)</string>
     <string name="channels_old_look">Vecais kanālu sadaļas izskats</string>
@@ -660,8 +660,8 @@
     <string name="seek_interval">Pārtīšanas intervāls</string>
     <string name="seek_interval_sec">%s s</string>
     <string name="action_next_frame">Nākamais kadrs</string>
-    <string name="action_hide_clocks">Paslēpt pulksteņus</string>
-    <string name="action_show_clocks">Rādīt pulksteņus</string>
+    <string name="action_auto_hide_clocks">Automātiski paslēpt pulksteņus</string>
+    <string name="action_always_show_clocks">Vienmēr rādīt pulksteņus</string>
     <string name="subtitle_system">Sistēmas stils (Android iestatījumi &gt; Pieejamība)</string>
     <string name="subtitle_scale">Subtitru mērogs</string>
     <string name="audio_sync_fix_desc">Alternatīvs veids, kā sinhronizēt audio/video. Tiek uzskatīts par novecojušu, taču dažos gadījumos var palīdzēt.</string>

@@ -325,10 +325,10 @@
   <string name="player_show_global_clock">Amosa o reloxo sempre en pantalla</string>
   <string name="player_show_global_ending_time">Amosa a hora de finalización sempre en pantalla</string>
   <string name="app_corner_clock">Inicio: reloxo da esquina superior dereita</string>
-  <string name="player_corner_clock">Reprodutor: reloxo da esquina superior dereita</string>
-  <string name="player_corner_ending_time">Reprodutor: hora de finalización da esquina superior dereita</string>
-  <string name="player_corner_clocks_auto_hide">Ocultar automaticamente os reloxos da esquina superior dereita</string>
-  <string name="player_corner_clocks_button">Reprodutor: botón dos reloxos da esquina superior dereita</string>
+  <string name="player_corner_clock">Reloxo da esquina superior dereita</string>
+  <string name="player_corner_ending_time">Hora de finalización da esquina superior dereita</string>
+  <string name="player_corner_clocks_auto_hide">Ocultación automática permanente dos reloxos da esquina superior dereita</string>
+  <string name="player_corner_clocks_button">Botón dos reloxos da esquina superior dereita</string>
   <string name="uploads_old_look">Reverte o aspecto antigo da sección Cargas</string>
   <string name="background_playback_activation">Reprodución en segundo plano (activación)</string>
   <string name="channels_old_look">Reverte o aspecto antigo da sección Canles</string>
@@ -643,8 +643,8 @@
   <string name="seek_interval">Busca intervalo</string>
   <string name="seek_interval_sec">%s seg</string>
   <string name="action_next_frame">Seguinte fotograma</string>
-  <string name="action_hide_clocks">Ocultar os reloxos</string>
-  <string name="action_show_clocks">Mostrar os reloxos</string>
+  <string name="action_auto_hide_clocks">Ocultar automaticamente os reloxos</string>
+  <string name="action_always_show_clocks">Mostrar sempre os reloxos</string>
   <string name="subtitle_system">Estilo do sistema (Configuración de Android &gt; Accesibilidade)</string>
   <string name="subtitle_scale">Escala de subtítulos</string>
   <string name="audio_sync_fix_desc">Unha forma alternativa de sincronizar son/vídeo. Considérase obsoleto, pero nalgúns casos pode axudar.</string>

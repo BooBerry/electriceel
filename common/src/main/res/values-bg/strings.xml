@@ -632,8 +632,8 @@
   <string name="seek_interval">Интервал на търсене</string>
   <string name="seek_interval_sec">%s секунди</string>
   <string name="action_next_frame">Следващ кадър</string>
-  <string name="action_hide_clocks">Скриване на часовниците</string>
-  <string name="action_show_clocks">Показване на часовниците</string>
+  <string name="action_auto_hide_clocks">Автоматично скриване на часовниците</string>
+  <string name="action_always_show_clocks">Постоянно показване на часовниците</string>
   <string name="subtitle_system">Стил на системата (Настройки на Android &gt; Достъпност)</string>
   <string name="subtitle_scale">Мащаб на субтитрите</string>
   <string name="audio_sync_fix_desc">Алтернативен начин за синхронизиране на аудио/видео. Смята се за остарял, но в някои случаи може да помогне.</string>
@@ -884,10 +884,10 @@
   <string name="share_qr_link">Споделяне на връзка (QR код)</string>
   <string name="player_unexpected_error">Неочаквана грешка при възпроизвеждане</string>
   <string name="app_corner_clock">Начало: часовник в горния десен ъгъл</string>
-  <string name="player_corner_clock">Плейър: часовник в горния десен ъгъл</string>
-  <string name="player_corner_ending_time">Плейър: час на завършване в горния десен ъгъл</string>
-  <string name="player_corner_clocks_auto_hide">Автоматично скриване на часовниците горе вдясно</string>
-  <string name="player_corner_clocks_button">Плейър: бутон за часовниците в горния десен ъгъл</string>
+  <string name="player_corner_clock">Часовник в горния десен ъгъл</string>
+  <string name="player_corner_ending_time">Час на завършване в горния десен ъгъл</string>
+  <string name="player_corner_clocks_auto_hide">Постоянно автоматично скриване на часовниците горе вдясно</string>
+  <string name="player_corner_clocks_button">Бутон за часовниците в горния десен ъгъл</string>
   <string name="pin_playlist">Добавяне на плейлиста към страничната лента</string>
   <string name="pin_channel">Добавяне на канала към страничната лента</string>
   <string name="unpin_group_from_sidebar">Премахване на групата абонаменти</string>

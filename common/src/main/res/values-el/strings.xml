@@ -614,8 +614,8 @@
   <string name="seek_interval">Αναζήτηση μεσοδιαστήματος</string>
   <string name="seek_interval_sec">%s δλ</string>
   <string name="action_next_frame">Επόμενο καρέ</string>
-  <string name="action_hide_clocks">Απόκρυψη των ρολογιών</string>
-  <string name="action_show_clocks">Εμφάνιση των ρολογιών</string>
+  <string name="action_auto_hide_clocks">Αυτόματη απόκρυψη των ρολογιών</string>
+  <string name="action_always_show_clocks">Μόνιμη εμφάνιση των ρολογιών</string>
   <string name="subtitle_system">Στυλ συστήματος (ρυθμίσεις Android &gt; Προσβασιμότητα)</string>
   <string name="subtitle_scale">Κλίμακα υπότιτλου</string>
   <string name="audio_sync_fix_desc">Ένας εναλλακτικός τρόπος συγχρονισμού ήχου/εικόνας. Θεωρείται απαρχαιωμένος, μπορεί σε κάποιες περιπτώσεις να βοηθήσει.</string>
@@ -896,10 +896,10 @@
   <string name="hide_shorts_channel">Απόκρυψη shorts από το Κανάλι</string>
   <string name="pin_channel">Προσθήκη καναλιού στην πλαϊνή γραμμή</string>
   <string name="pin_playlist">Προσθήκη λίστας αναπαραγωγής στην πλαϊνή γραμμή</string>
-  <string name="player_corner_ending_time">Πρόγραμμα Αναπαραγωγής: πάνω δεξιά γωνία ώρα λήξης</string>
-  <string name="player_corner_clocks_auto_hide">Αυτόματη απόκρυψη των ρολογιών πάνω δεξιά</string>
-  <string name="player_corner_clocks_button">Πρόγραμμα Αναπαραγωγής: κουμπί ρολογιών πάνω δεξιά γωνία</string>
-  <string name="player_corner_clock">Πρόγραμμα Αναπαραγωγής: ρολόι πάνω δεξιά γωνία</string>
+  <string name="player_corner_ending_time">Πάνω δεξιά γωνία ώρα λήξης</string>
+  <string name="player_corner_clocks_auto_hide">Μόνιμη αυτόματη απόκρυψη των ρολογιών πάνω δεξιά</string>
+  <string name="player_corner_clocks_button">Κουμπί ρολογιών πάνω δεξιά γωνία</string>
+  <string name="player_corner_clock">Ρολόι πάνω δεξιά γωνία</string>
   <string name="app_corner_clock">Αρχική: πάνω δεξιά γωνία ώρα λήξης</string>
   <string name="msg_player_error_subtitle_renderer">Η επιλεγμένη μορφή ΥΠΟΤΙΤΛΟΥ δεν υποστηρίζεται.\nΔοκιμάστε να επιλέξετε άλλη πατώντας παρατεταμένα το κουμπί CC στη συσκευή αναπαραγωγής.\nΕάν αυτό δεν σας βοηθήσει, δοκιμάστε να επανεκκινήσετε τη συσκευή.</string>
   <string name="msg_player_error_audio_renderer">Η επιλεγμένη μορφή ΗΧΟΥ δεν υποστηρίζεται.\nΔοκιμάστε να επιλέξετε άλλη πατώντας το κουμπί HQ στη συσκευή αναπαραγωγής.\nΕάν αυτό δεν σας βοηθήσει, δοκιμάστε να επανεκκινήσετε τη συσκευή.</string>

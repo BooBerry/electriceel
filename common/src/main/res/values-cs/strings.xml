@@ -336,10 +336,10 @@
     <string name="player_show_global_clock">Vždy zobrazit hodiny v horní části videa</string>
     <string name="player_show_global_ending_time">Vždy zobrazit čas ukončení na obrazovce</string>
     <string name="app_corner_clock">Hlavní stránka: hodiny v pravém horním rohu</string>
-    <string name="player_corner_clock">Přehrávač: hodiny v pravém horním rohu</string>
-    <string name="player_corner_ending_time">Přehrávač: čas ukončení v pravém horním rohu</string>
-    <string name="player_corner_clocks_auto_hide">Automaticky skrývat hodiny vpravo nahoře</string>
-    <string name="player_corner_clocks_button">Přehrávač: tlačítko hodin v pravém horním rohu</string>
+    <string name="player_corner_clock">Hodiny v pravém horním rohu</string>
+    <string name="player_corner_ending_time">Čas ukončení v pravém horním rohu</string>
+    <string name="player_corner_clocks_auto_hide">Trvalé automatické skrývání hodin vpravo nahoře</string>
+    <string name="player_corner_clocks_button">Tlačítko hodin v pravém horním rohu</string>
     <string name="uploads_old_look">Vrátit zpět starý vzhled sekce Nahraná videa</string>
     <string name="background_playback_activation">Přehrávání na pozadí (aktivace)</string>
     <string name="channels_old_look">Starý vzhled sekce Kanály</string>
@@ -663,8 +663,8 @@
     <string name="seek_interval">Interval přeskakování</string>
     <string name="seek_interval_sec">%s sekund</string>
     <string name="action_next_frame">Další snímek</string>
-    <string name="action_hide_clocks">Skrýt hodiny</string>
-    <string name="action_show_clocks">Zobrazit hodiny</string>
+    <string name="action_auto_hide_clocks">Automaticky skrývat hodiny</string>
+    <string name="action_always_show_clocks">Vždy zobrazovat hodiny</string>
     <string name="subtitle_system">Systémový styl (nastavení Androidu &gt; Přístupnost)</string>
     <string name="subtitle_scale">Velikost titulků</string>
     <string name="audio_sync_fix_desc">Jiný způsob synchronizace audia/videa. Pozažuje se za zastaralý, ale v některých případech může pomoci.</string>

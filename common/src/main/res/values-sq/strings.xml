@@ -325,10 +325,10 @@
   <string name="player_show_global_clock">Shfaq gjithmonë orën në ekran</string>
   <string name="player_show_global_ending_time">Shfaq gjithmonë kohën e përfundimit në ekran</string>
   <string name="app_corner_clock">Kryefaqja: Ora në këndin e sipërm djathtas</string>
-  <string name="player_corner_clock">Luajtësi: Ora në këndin e sipërm djathtas</string>
-  <string name="player_corner_ending_time">Luajtësi: Koha e përfundimit në këndin e sipërm djathtas</string>
-  <string name="player_corner_clocks_auto_hide">Fshih automatikisht orët në këndin e sipërm djathtas</string>
-  <string name="player_corner_clocks_button">Luajtësi: Butoni i orëve në këndin e sipërm djathtas</string>
+  <string name="player_corner_clock">Ora në këndin e sipërm djathtas</string>
+  <string name="player_corner_ending_time">Koha e përfundimit në këndin e sipërm djathtas</string>
+  <string name="player_corner_clocks_auto_hide">Fshih gjithmonë automatikisht orët në këndin e sipërm djathtas</string>
+  <string name="player_corner_clocks_button">Butoni i orëve në këndin e sipërm djathtas</string>
   <string name="uploads_old_look">Rivendos pamjen e vjetër të seksionit Ngarkime</string>
   <string name="background_playback_activation">Luajtja në sfond (aktivizimi)</string>
   <string name="channels_old_look">Rivendos pamjen e vjetër të seksionit Kanale</string>
@@ -643,8 +643,8 @@
   <string name="seek_interval">Intervali i kërkimi</string>
   <string name="seek_interval_sec">%s sek</string>
   <string name="action_next_frame">Kuadri tjetër</string>
-  <string name="action_hide_clocks">Fshih orët</string>
-  <string name="action_show_clocks">Shfaq orët</string>
+  <string name="action_auto_hide_clocks">Fshih automatikisht orët</string>
+  <string name="action_always_show_clocks">Shfaq gjithmonë orët</string>
   <string name="subtitle_system">Stili i sistemit (Cilësimet e Android &gt; Aksesueshmëria)</string>
   <string name="subtitle_scale">Madhësia e titrave</string>
   <string name="audio_sync_fix_desc">Një mënyrë tjetër për të sinkronizuar tingullin/videon. Ka dalë nga përdorimi, por, në disa raste, mund të ndihmojë.</string>

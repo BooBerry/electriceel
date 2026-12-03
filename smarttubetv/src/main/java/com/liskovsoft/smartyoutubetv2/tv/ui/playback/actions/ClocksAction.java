@@ -5,7 +5,8 @@ import android.content.Context;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 
 /**
- * Hides the top right corner clocks (the clock and the ending time) for the video playing. On: hidden.
+ * Whether the top right corner clocks (the clock and the ending time) show and hide with the controls, for the video playing. On:
+ * they auto-hide.
  */
 public class ClocksAction extends TwoStateAction {
     public ClocksAction(Context context) {
@@ -14,8 +15,8 @@ public class ClocksAction extends TwoStateAction {
 
         String[] labels = new String[2];
         // Note, labels denote the action taken when clicked
-        labels[INDEX_OFF] = context.getString(R.string.action_hide_clocks);
-        labels[INDEX_ON] = context.getString(R.string.action_show_clocks);
+        labels[INDEX_OFF] = context.getString(R.string.action_auto_hide_clocks);
+        labels[INDEX_ON] = context.getString(R.string.action_always_show_clocks);
         setLabels(labels);
     }
 }

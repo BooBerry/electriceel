@@ -327,10 +327,10 @@
   <string name="player_show_global_clock">Klok op videobeeld weergeven</string>
   <string name="player_show_global_ending_time">Eindtijd altijd op het scherm weergeven</string>
   <string name="app_corner_clock">Home: klok rechtsboven</string>
-  <string name="player_corner_clock">Speler: klok rechtsboven</string>
-  <string name="player_corner_ending_time">Speler: eindtijd rechtsboven</string>
-  <string name="player_corner_clocks_auto_hide">Klokken rechtsboven automatisch verbergen</string>
-  <string name="player_corner_clocks_button">Speler: knop voor de klokken rechtsboven</string>
+  <string name="player_corner_clock">Klok rechtsboven</string>
+  <string name="player_corner_ending_time">Eindtijd rechtsboven</string>
+  <string name="player_corner_clocks_auto_hide">Klokken rechtsboven altijd automatisch verbergen</string>
+  <string name="player_corner_clocks_button">Knop voor de klokken rechtsboven</string>
   <string name="uploads_old_look">Oude kanaal-/uploadindeling</string>
   <string name="background_playback_activation">Afspelen op achtergrond (toets)</string>
   <string name="channels_old_look">Oude kanaalindeling</string>
@@ -646,8 +646,8 @@
   <string name="seek_interval">Interval zoeken</string>
   <string name="seek_interval_sec">%s sec</string>
   <string name="action_next_frame">Volgend beeld</string>
-  <string name="action_hide_clocks">Klokken verbergen</string>
-  <string name="action_show_clocks">Klokken tonen</string>
+  <string name="action_auto_hide_clocks">Klokken automatisch verbergen</string>
+  <string name="action_always_show_clocks">Klokken altijd tonen</string>
   <string name="subtitle_system">Systeem style (Android settings &gt; Toegankelijkheid)</string>
   <string name="subtitle_scale">Ondertitel schaal</string>
   <string name="audio_sync_fix_desc">Een alternatieve manier om audio/video te synchroniseren. Het wordt als achterhaald beschouwd, maar kan in sommige gevallen helpen.</string>

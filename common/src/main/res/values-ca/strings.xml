@@ -620,8 +620,8 @@
   <string name="seek_interval">Cerca interval</string>
   <string name="seek_interval_sec">%s segons</string>
   <string name="action_next_frame">Fotograma següent</string>
-  <string name="action_hide_clocks">Amaga els rellotges</string>
-  <string name="action_show_clocks">Mostra els rellotges</string>
+  <string name="action_auto_hide_clocks">Amaga automàticament els rellotges</string>
+  <string name="action_always_show_clocks">Mostra sempre els rellotges</string>
   <string name="subtitle_system">Estil del sistema (Configuració d\'Android &gt; Accessibilitat)</string>
   <string name="subtitle_scale">Escala de subtítols</string>
   <string name="audio_sync_fix_desc">Una forma alternativa de sincronitzar àudio/vídeo. Es considera obsolet, però, en alguns casos, pot ajudar.</string>
@@ -799,10 +799,10 @@
   <string name="msg_player_error_subtitle_renderer">El format de SUBTÍTOLS seleccionat no és compatible.\nProveu de seleccionar-ne un altre prement llargament el botó CC al reproductor.\nSi això no ajuda, proveu de reiniciar el dispositiu.</string>
   <string name="player_unexpected_error">Error de reproducció inesperat</string>
   <string name="app_corner_clock">Inici: rellotge a la cantonada superior dreta</string>
-  <string name="player_corner_clock">Reproductor: rellotge a la cantonada superior dreta</string>
-  <string name="player_corner_ending_time">Reproductor: hora de finalització a la cantonada superior dreta</string>
-  <string name="player_corner_clocks_auto_hide">Oculta automàticament els rellotges de dalt a la dreta</string>
-  <string name="player_corner_clocks_button">Reproductor: botó dels rellotges de la cantonada superior dreta</string>
+  <string name="player_corner_clock">Rellotge a la cantonada superior dreta</string>
+  <string name="player_corner_ending_time">Hora de finalització a la cantonada superior dreta</string>
+  <string name="player_corner_clocks_auto_hide">Ocultació automàtica permanent dels rellotges de dalt a la dreta</string>
+  <string name="player_corner_clocks_button">Botó dels rellotges de la cantonada superior dreta</string>
   <string name="pin_playlist">Afegeix la llista de reproducció a la barra lateral</string>
   <string name="pin_channel">Afegeix el canal a la barra lateral</string>
   <string name="unpin_group_from_sidebar">Elimina el grup de subscripcions</string>

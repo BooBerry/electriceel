@@ -224,7 +224,7 @@ public class SettingsCatalogTest {
         SettingEntry button = null;
 
         for (SettingEntry entry : catalog.getEntries()) {
-            if (entry.title.equals(app.getString(R.string.action_hide_clocks))) {
+            if (entry.title.equals(app.getString(R.string.action_auto_hide_clocks))) {
                 button = entry;
             }
         }

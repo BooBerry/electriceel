@@ -349,10 +349,10 @@
   <string name="msg_player_error_subtitle_renderer">Valitud subtiitrivormingut ei toetata.\nProovi valida mõni muu subtiitrivorming, hoides all juhtribal asuvat CC nuppu.\nVajadusel taaskäivita seade.</string>
   <string name="player_show_global_ending_time">Näita alati video lõppemise aega</string>
   <string name="app_corner_clock">Kell avalehe paremal ülanurgas</string>
-  <string name="player_corner_clock">Kell pleieri paremal ülanurgas</string>
-  <string name="player_corner_ending_time">Video lõppemise aeg pleieri paremal ülanurgas</string>
-  <string name="player_corner_clocks_auto_hide">Paremal ülanurgas olevate kellade automaatne peitmine</string>
-  <string name="player_corner_clocks_button">Pleieri paremal ülanurgas olevate kellade nupp</string>
+  <string name="player_corner_clock">Kell paremal ülanurgas</string>
+  <string name="player_corner_ending_time">Video lõppemise aeg paremal ülanurgas</string>
+  <string name="player_corner_clocks_auto_hide">Paremal ülanurgas olevate kellade püsiv automaatne peitmine</string>
+  <string name="player_corner_clocks_button">Paremal ülanurgas olevate kellade nupp</string>
   <string name="pin_unpin_from_sidebar">Lisa/Eemalda külgribalt</string>
   <string name="pin_unpin_playlist">Lisa/Eemalda esitusloend külgribalt</string>
   <string name="pin_unpin_channel">Lisa/Eemalda kanal külgribalt</string>
@@ -639,8 +639,8 @@
   <string name="seek_interval">Kerimise intervall</string>
   <string name="seek_interval_sec">%s sek</string>
   <string name="action_next_frame">Järgmine kaader</string>
-  <string name="action_hide_clocks">Peida kellad</string>
-  <string name="action_show_clocks">Näita kellasid</string>
+  <string name="action_auto_hide_clocks">Peida kellad automaatselt</string>
+  <string name="action_always_show_clocks">Näita kellasid alati</string>
   <string name="subtitle_system">Süsteem (Androidi seaded &gt; Juurdepääsetavus)</string>
   <string name="subtitle_scale">Subtiitrite skaala</string>
   <string name="audio_sync_fix_desc">Alternatiivne viis heli/video sünkroonimiseks.</string>

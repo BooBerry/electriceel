@@ -461,10 +461,10 @@
   <string name="player_show_global_clock">Pokaži uro, ki je vedno na zaslonu</string>
   <string name="player_show_global_ending_time">Pokaži čas konca, ki je vedno na zaslonu</string>
   <string name="app_corner_clock">Domov: ura v zgornjem desnem kotu</string>
-  <string name="player_corner_clock">Predvajalnik: ura v zgornjem desnem kotu</string>
-  <string name="player_corner_ending_time">Predvajalnik: čas konca v zgornjem desnem kotu</string>
-  <string name="player_corner_clocks_auto_hide">Samodejno skrij ure v zgornjem desnem kotu</string>
-  <string name="player_corner_clocks_button">Predvajalnik: gumb za ure v zgornjem desnem kotu</string>
+  <string name="player_corner_clock">Ura v zgornjem desnem kotu</string>
+  <string name="player_corner_ending_time">Čas konca v zgornjem desnem kotu</string>
+  <string name="player_corner_clocks_auto_hide">Trajno samodejno skrij ure v zgornjem desnem kotu</string>
+  <string name="player_corner_clocks_button">Gumb za ure v zgornjem desnem kotu</string>
   <string name="uploads_old_look">Povrni star videz razdelka Nalaganja</string>
   <string name="channels_old_look">Star videz razdelka Kanali</string>
   <string name="channels_auto_load">Samodejno naloži vsebino razdelka Kanali</string>
@@ -690,8 +690,8 @@
   <string name="seek_interval">Interval premikanja</string>
   <string name="seek_interval_sec">%s s</string>
   <string name="action_next_frame">Naslednja sličica</string>
-  <string name="action_hide_clocks">Skrij ure</string>
-  <string name="action_show_clocks">Prikaži ure</string>
+  <string name="action_auto_hide_clocks">Samodejno skrij ure</string>
+  <string name="action_always_show_clocks">Vedno prikaži ure</string>
   <string name="subtitle_system">Sistemski slog (nastavitve Androida &gt; Dostopnost)</string>
   <string name="subtitle_scale">Merilo podnapisov</string>
   <string name="audio_sync_fix_desc">Alternativni način sinhronizacije zvoka/videa. Velja za zastarelega, a v nekaterih primerih lahko pomaga.</string>
