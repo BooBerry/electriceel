@@ -7,6 +7,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.service.SidebarServi
 import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerClockData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.RemoteControlData;
@@ -82,6 +83,8 @@ public class SyncedSettingsTest {
         SidebarService.instance(mContext).persistState();
         RemoteControlData remote = RemoteControlData.instance(mContext);
         remote.setConnectedBefore(remote.isConnectedBefore());
+        PlayerClockData clocks = PlayerClockData.instance(mContext);
+        clocks.setAutoHideEnabled(clocks.isAutoHideEnabled());
         mPrefs.persistPendingData();
 
         Set<String> keys = new HashSet<>();
@@ -112,6 +115,8 @@ public class SyncedSettingsTest {
         SponsorBlockData.instance(mContext).setIgnoredDurationMs(1234);
         SearchData.instance(mContext).setSearchOptions(5);
         MainUIData.instance(mContext).setAddToPlaylistSorting(MainUIData.ADD_TO_PLAYLIST_SORTING_LAST_EDITED);
+        PlayerClockData clocks = PlayerClockData.instance(mContext);
+        clocks.setAutoHideEnabled(true);
         // Saved without the main thread running: persistPendingData saves what's waiting
         mPrefs.persistPendingData();
 
@@ -122,6 +127,9 @@ public class SyncedSettingsTest {
         assertEquals("1234", read("sponsorBlock.ignoredDurationMs"));
         assertEquals("5", read("search.options"));
         assertEquals(String.valueOf(MainUIData.ADD_TO_PLAYLIST_SORTING_LAST_EDITED), read("ui.addToPlaylistSorting"));
+        assertEquals("true", read("player.clocksAutoHide"));
+
+        clocks.setAutoHideEnabled(false);
     }
 
     @Test

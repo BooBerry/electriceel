@@ -334,6 +334,8 @@
     <string name="app_corner_clock">Ana Sayfa: Sağ üst köşede saat</string>
     <string name="player_corner_clock">Oynatıcı: Sağ üst köşede saat</string>
     <string name="player_corner_ending_time">Oynatıcı: Sağ üst köşede bitiş saati</string>
+    <string name="player_corner_clocks_auto_hide">Sağ üst köşedeki saatleri otomatik gizle</string>
+    <string name="player_corner_clocks_button">Oynatıcı: Sağ üst köşedeki saatler düğmesi</string>
     <string name="uploads_old_look">Yüklemeler bölümünün eski görünümününe geri dön</string>
     <string name="background_playback_activation">Arka planda oynatma (etkinleştirme)</string>
     <string name="channels_old_look">Kanallar bölümünün eski görünümününe geri dön</string>
@@ -657,6 +659,8 @@
     <string name="seek_interval">Arama aralığı</string>
     <string name="seek_interval_sec">%s sn.</string>
     <string name="action_next_frame">Sonraki kare</string>
+    <string name="action_hide_clocks">Saatleri gizle</string>
+    <string name="action_show_clocks">Saatleri göster</string>
     <string name="subtitle_system">Sistem stili (Android ayarları &gt; Erişilebilirlik)</string>
     <string name="subtitle_scale">Altyazı ölçeği</string>
     <string name="audio_sync_fix_desc">Ses/video senkronize etmenin alternatif bir yolu. Eskimiş bir yöntem sayılır ama bazı durumlarda işe yarayabilir.</string>

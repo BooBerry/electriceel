@@ -623,6 +623,8 @@
   <string name="seek_interval">Intervalo de búsqueda</string>
   <string name="seek_interval_sec">%s seg</string>
   <string name="action_next_frame">Siguiente fotograma</string>
+  <string name="action_hide_clocks">Ocultar los relojes</string>
+  <string name="action_show_clocks">Mostrar los relojes</string>
   <string name="subtitle_system">Estilo del sistema (Ajustes de Android &gt; Accesibilidad)</string>
   <string name="subtitle_scale">Escala de subtítulos</string>
   <string name="audio_sync_fix_desc">Una forma alternativa de sincronizar audio/vídeo. Se considera obsoleta, pero, en algunos casos, puede ayudar.</string>
@@ -899,6 +901,8 @@
   <string name="app_corner_clock">Inicio: reloj de la esquina superior derecha</string>
   <string name="player_corner_clock">Reproductor: reloj de la esquina superior derecha</string>
   <string name="player_corner_ending_time">Reproductor: reloj de la esquina superior derecha durante el tiempo final</string>
+  <string name="player_corner_clocks_auto_hide">Ocultar automáticamente los relojes de arriba a la derecha</string>
+  <string name="player_corner_clocks_button">Reproductor: botón de los relojes de la esquina superior derecha</string>
   <string name="pin_playlist">Añadir lista de reproducción a la barra lateral</string>
   <string name="pin_channel">Añadir canal a la barra lateral</string>
   <string name="news_row_name">Noticias</string>

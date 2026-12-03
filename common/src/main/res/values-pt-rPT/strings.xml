@@ -333,6 +333,8 @@
     <string name="app_corner_clock">Início: relógio no canto superior direito</string>
     <string name="player_corner_clock">Reprodutor: relógio no canto superior direito</string>
     <string name="player_corner_ending_time">Reprodutor: tempo restante no canto superior direito</string>
+    <string name="player_corner_clocks_auto_hide">Ocultar automaticamente os relógios do canto superior direito</string>
+    <string name="player_corner_clocks_button">Reprodutor: botão dos relógios do canto superior direito</string>
     <string name="uploads_old_look">Reverter para o anterior aspeto de Carregamentos</string>
     <string name="background_playback_activation">Reprodução em segundo plano (ativação)</string>
     <string name="channels_old_look">Reverter para o anterior aspeto de Canais</string>
@@ -656,6 +658,8 @@
     <string name="seek_interval">Intervalo para avançar/recuar</string>
     <string name="seek_interval_sec">%s seg.</string>
     <string name="action_next_frame">Fotograma seguinte</string>
+    <string name="action_hide_clocks">Ocultar os relógios</string>
+    <string name="action_show_clocks">Mostrar os relógios</string>
     <string name="subtitle_system">Estilo do sistema (Definições Android &gt; Acessibilidade)</string>
     <string name="subtitle_scale">Escala das legendas</string>
     <string name="audio_sync_fix_desc">Método alternativo para sincronizar áudio e vídeo. Considerado obsoleto por alguns mas, em certos casos, pode funcionar.</string>

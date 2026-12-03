@@ -332,6 +332,8 @@
     <string name="app_corner_clock">Laman utama: jam penjuru kanan atas</string>
     <string name="player_corner_clock">Pemain: jam penjuru kanan atas</string>
     <string name="player_corner_ending_time">Pemain: masa tamat penjuru kanan atas</string>
+    <string name="player_corner_clocks_auto_hide">Sembunyikan jam penjuru kanan atas secara auto</string>
+    <string name="player_corner_clocks_button">Pemain: butang jam penjuru kanan atas</string>
     <string name="uploads_old_look">Kembalikan penampilan lama bahagian Muat naik</string>
     <string name="background_playback_activation">Main balik latar (pengaktifan)</string>
     <string name="channels_old_look">Penampilan lama bahagian Saluran</string>
@@ -662,6 +664,8 @@
     <string name="seek_interval">Selang langkau</string>
     <string name="seek_interval_sec">%s saat</string>
     <string name="action_next_frame">Bingkai seterusnya</string>
+    <string name="action_hide_clocks">Sembunyikan jam</string>
+    <string name="action_show_clocks">Tunjukkan jam</string>
     <string name="subtitle_system">Gaya sistem (tetapan Android &gt; Kebolehcapaian)</string>
     <string name="subtitle_scale">Skala sari kata</string>
     <string name="audio_sync_fix_desc">Cara alternatif untuk menyegerakkan audio/video. Dianggap lapuk, tetapi dalam sesetengah kes, mungkin membantu.</string>

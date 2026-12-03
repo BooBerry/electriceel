@@ -62,5 +62,10 @@ public interface PlayerUI {
      */
     boolean isInfoCardShown();
     void updateEndingTime();
+    /**
+     * The top right corner clocks (the clock and the ending time, those turned on) of the video playing: false hides them till
+     * the next video, by the clocks button (see PlayerUIController)
+     */
+    void showCornerClocks(boolean show);
     void setChatReceiver(ChatReceiver chatReceiver);
 }

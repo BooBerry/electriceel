@@ -629,6 +629,8 @@
   <string name="seek_interval">Intervalle de navigation vidéo</string>
   <string name="seek_interval_sec">%s sec</string>
   <string name="action_next_frame">Image suivante</string>
+  <string name="action_hide_clocks">Masquer les horloges</string>
+  <string name="action_show_clocks">Afficher les horloges</string>
   <string name="subtitle_system">Style du système (Paramètres Android &gt; Accessibilité)</string>
   <string name="subtitle_scale">Échelle des sous-titres</string>
   <string name="audio_sync_fix_desc">Un moyen alternatif de synchroniser l\'audio/vidéo considéré comme obsolète mais pouvant aider dans certains cas.</string>
@@ -883,6 +885,8 @@
   <string name="app_corner_clock">Accueil: horloge en haut à droite</string>
   <string name="player_corner_clock">Lecteur: horloge en haut à droite</string>
   <string name="player_corner_ending_time">Lecteur: heure de fin dans le coin supérieur droit</string>
+  <string name="player_corner_clocks_auto_hide">Masquage automatique des horloges en haut à droite</string>
+  <string name="player_corner_clocks_button">Lecteur: bouton des horloges en haut à droite</string>
   <string name="hide_shorts_channel">Masquer les shorts de la chaîne</string>
   <string name="news_row_name">Nouvelles</string>
   <string name="hide_upcoming_channel">Masquer les nouvelles de la chaîne</string>

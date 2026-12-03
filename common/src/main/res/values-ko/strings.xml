@@ -325,6 +325,8 @@
   <string name="app_corner_clock">홈: 오른쪽 상단 모서리 시계</string>
   <string name="player_corner_clock">플레이어: 오른쪽 상단 모서리 시계</string>
   <string name="player_corner_ending_time">플레이어: 오른쪽 상단 모서리 종료 시간</string>
+  <string name="player_corner_clocks_auto_hide">오른쪽 상단 시계 자동 숨김</string>
+  <string name="player_corner_clocks_button">플레이어: 오른쪽 상단 모서리 시계 버튼</string>
   <string name="uploads_old_look">업로드 섹션 화면을 구버전으로 되돌리기</string>
   <string name="background_playback_activation">백그라운드 재생 (활성화)</string>
   <string name="channels_old_look">채널 섹션 화면을 구버전으로 되돌리기</string>
@@ -639,6 +641,8 @@
   <string name="seek_interval">탐색 간격</string>
   <string name="seek_interval_sec">%s 초</string>
   <string name="action_next_frame">다음 프레임</string>
+  <string name="action_hide_clocks">시계 숨기기</string>
+  <string name="action_show_clocks">시계 표시</string>
   <string name="subtitle_system">시스템 스타일 (안드로이드 설정 &gt; 접근성)</string>
   <string name="subtitle_scale">자막 스케일</string>
   <string name="audio_sync_fix_desc">오디오/동영상을 동기화하는 다른 방법입니다. 구식으로 간주되지만 경우에 따라 도움이 될 수 있습니다.</string>

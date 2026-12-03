@@ -621,6 +621,8 @@
   <string name="seek_interval">Gyorstekerési intervallum</string>
   <string name="seek_interval_sec">%s mp</string>
   <string name="action_next_frame">Következő képkocka</string>
+  <string name="action_hide_clocks">Órák elrejtése</string>
+  <string name="action_show_clocks">Órák megjelenítése</string>
   <string name="subtitle_system">Rendszerstílus (Android beállítások &gt; Kisegítő lehetőségek)</string>
   <string name="subtitle_scale">Felirat mérete</string>
   <string name="audio_sync_fix_desc">A hang/videó szinkronizálásának alternatív módja. Elavultnak tekinthető, de bizonyos esetekben segíthet.</string>
@@ -886,6 +888,8 @@
   <string name="app_corner_clock">Főoldal: aktuális idő a jobb felső sarokban</string>
   <string name="player_corner_clock">Lejátszó: aktuális idő a jobb felső sarokban</string>
   <string name="player_corner_ending_time">Lejátszó: befejezési idő a jobb felső sarokban</string>
+  <string name="player_corner_clocks_auto_hide">A jobb felső sarokban lévő órák automatikus elrejtése</string>
+  <string name="player_corner_clocks_button">Lejátszó: a jobb felső sarokban lévő órák gombja</string>
   <string name="hide_upcoming_channel">Közelgő premierek elrejtése a Csatornák menüből</string>
   <string name="hide_upcoming_home">Közelgő premierek elrejtése a Főoldalon</string>
   <string name="hide_watched_from_subscriptions">Megnézett videók elrejtése a Feliratkozások menüből</string>

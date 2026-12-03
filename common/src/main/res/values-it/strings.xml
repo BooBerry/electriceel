@@ -334,6 +334,8 @@
     <string name="app_corner_clock">Home: orologio nell\'angolo in alto a destra</string>
     <string name="player_corner_clock">Lettore: orologio nell\'angolo in alto a destra</string>
     <string name="player_corner_ending_time">Lettore: ora di fine nell\'angolo in alto a destra</string>
+    <string name="player_corner_clocks_auto_hide">Nascondi automaticamente gli orologi in alto a destra</string>
+    <string name="player_corner_clocks_button">Lettore: pulsante degli orologi nell\'angolo in alto a destra</string>
     <string name="uploads_old_look">Ripristina il vecchio aspetto della sezione Caricamenti</string>
     <string name="background_playback_activation">Riproduzione in background (attivazione)</string>
     <string name="channels_old_look">Vecchio aspetto della sezione Canali</string>
@@ -657,6 +659,8 @@
     <string name="seek_interval">Cerca intervallo</string>
     <string name="seek_interval_sec">%s sec</string>
     <string name="action_next_frame">Fotogramma successivo</string>
+    <string name="action_hide_clocks">Nascondi gli orologi</string>
+    <string name="action_show_clocks">Mostra gli orologi</string>
     <string name="subtitle_system">Stile del sistema (Impostazioni Android &gt; Accessibilità)</string>
     <string name="subtitle_scale">Scala dei sottotitoli</string>
     <string name="audio_sync_fix_desc">Un modo alternativo per sincronizzare audio/video. È considerato obsoleto, ma, in alcuni casi, può aiutare.</string>

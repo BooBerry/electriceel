@@ -66,6 +66,8 @@ public final class ModernActionStyle {
         icon(R.id.action_timestamps, R.drawable.modern_ic_timestamps, R.drawable.modern_ic_timestamps);
         // The links of the description to other videos (Electric Eel): a stack of videos
         icon(R.id.action_video_links, R.drawable.modern_ic_video_links, R.drawable.modern_ic_video_links);
+        // The top right corner clocks (Electric Eel): filled while hidden for the video, in the end pill
+        icon(R.id.action_clocks, R.drawable.modern_ic_schedule, R.drawable.modern_ic_schedule_filled);
 
         PLAYBACK_MODE_ICONS.put(PlayerConstants.PLAYBACK_MODE_CLOSE, R.drawable.modern_ic_repeat_off);
         PLAYBACK_MODE_ICONS.put(PlayerConstants.PLAYBACK_MODE_ONE, R.drawable.modern_ic_repeat_one);

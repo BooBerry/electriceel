@@ -667,6 +667,8 @@
   <string name="seek_interval">Spoleinterval</string>
   <string name="seek_interval_sec">%s sek.</string>
   <string name="action_next_frame">Næste billede</string>
+  <string name="action_hide_clocks">Skjul urene</string>
+  <string name="action_show_clocks">Vis urene</string>
   <string name="subtitle_system">Systemstil (Android-indstillinger &gt; Tilgængelighed)</string>
   <string name="subtitle_scale">Undertekstskala</string>
   <string name="audio_sync_fix_desc">Et alternativ til synkronisering af lyd/video. Dette anses som forældet, men kan i nogle tilfælde hjælpe.</string>
@@ -878,6 +880,8 @@
   <string name="app_corner_clock">Hjem: ur i øverste højre hjørne</string>
   <string name="player_corner_clock">Afspiller: ur i øverste højre hjørne</string>
   <string name="player_corner_ending_time">Afspiller: sluttid i øverste højre hjørne</string>
+  <string name="player_corner_clocks_auto_hide">Skjul automatisk urene øverst til højre</string>
+  <string name="player_corner_clocks_button">Afspiller: knap til urene i øverste højre hjørne</string>
   <string name="pin_playlist">Føj playliste til sidepanelet</string>
   <string name="pin_channel">Føj kanal til sidepanelet</string>
   <string name="unpin_group_from_sidebar">Fjern abonnementsgruppen</string>

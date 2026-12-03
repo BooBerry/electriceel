@@ -167,6 +167,24 @@ public class PlayerTweaksDataButtonsTest {
     }
 
     /**
+     * The clocks button isn't on by default (turned on in Time options or the player buttons), and is saved in the second field
+     */
+    @Test
+    public void clocksButtonOffByDefaultAndSavedInTheSecondField() {
+        assertFalse(getData().isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_CLOCKS));
+
+        getData().setPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_CLOCKS);
+        restart();
+
+        PlayerTweaksData data = getData();
+
+        assertTrue(data.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_CLOCKS));
+        assertTrue(data.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_VIDEO_LINKS));
+        assertEquals(String.valueOf((PlayerTweaksData.PLAYER_BUTTON_CLOCKS | PlayerTweaksData.PLAYER_BUTTON_VIDEO_LINKS) >>> 32),
+                getPrefs().getProfileData(PlayerTweaksData.PLAYER_BUTTONS2_DATA));
+    }
+
+    /**
      * A button of one field turned off keeps the buttons of the other
      */
     @Test

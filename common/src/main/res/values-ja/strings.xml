@@ -332,6 +332,8 @@
     <string name="app_corner_clock">ホーム右上の時計</string>
     <string name="player_corner_clock">プレーヤー右上の時計</string>
     <string name="player_corner_ending_time">プレーヤー右上の終了時刻</string>
+    <string name="player_corner_clocks_auto_hide">右上の時計を自動的に非表示</string>
+    <string name="player_corner_clocks_button">プレーヤー右上の時計のボタン</string>
     <string name="uploads_old_look">投稿動画のセクションを古い外観に戻す</string>
     <string name="background_playback_activation">バックグラウンド再生 (起動)</string>
     <string name="channels_old_look">古い外観のチャンネルセクション</string>
@@ -655,6 +657,8 @@
     <string name="seek_interval">シークの間隔</string>
     <string name="seek_interval_sec">%s 秒</string>
     <string name="action_next_frame">次のフレーム</string>
+    <string name="action_hide_clocks">時計を非表示</string>
+    <string name="action_show_clocks">時計を表示</string>
     <string name="subtitle_system">システムのスタイル (Android 設定→ユーザー補助)</string>
     <string name="subtitle_scale">字幕の大きさ</string>
     <string name="audio_sync_fix_desc">音声 / 動画を同期させるための代替手段です。古い方法ですが、状況によっては役に立つかもしれません。</string>

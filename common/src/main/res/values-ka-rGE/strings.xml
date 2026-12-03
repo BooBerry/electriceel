@@ -334,6 +334,8 @@
   <string name="app_corner_clock">მთავარი გვერდი: საათი მარჯვენა ზედა კუთხეში</string>
   <string name="player_corner_clock">ფლეიერი: საათი მარჯვენა ზედა კუთხეში</string>
   <string name="player_corner_ending_time">ფლეიერი: დასრულების დრო მარჯვენა ზედა კუთხეში</string>
+  <string name="player_corner_clocks_auto_hide">მარჯვენა ზედა კუთხის საათების ავტომატური დამალვა</string>
+  <string name="player_corner_clocks_button">ფლეიერი: მარჯვენა ზედა კუთხის საათების ღილაკი</string>
   <string name="uploads_old_look">ჩატვირთვების განყოფილების ძველი სახის დაბრუნება</string>
   <string name="background_playback_activation">ფონური დაკვრა (აქტივაცია)</string>
   <string name="channels_old_look">არხების განყოფილების ძველი სახის დაბრუნება</string>
@@ -660,6 +662,8 @@
   <string name="seek_interval">გადახვევის ინტერვალი</string>
   <string name="seek_interval_sec">%s წმ</string>
   <string name="action_next_frame">შემდეგი კადრი</string>
+  <string name="action_hide_clocks">საათების დამალვა</string>
+  <string name="action_show_clocks">საათების ჩვენება</string>
   <string name="subtitle_system">სისტემური სტილი (Android-ის პარამეტრები &gt; სპეც. შესაძლებლობები)</string>
   <string name="subtitle_scale">სუბტიტრების მასშტაბი</string>
   <string name="audio_sync_fix_desc">აუდიო/ვიდეოს სინქრონიზაციის ალტერნატიული ხერხი. მიიჩნევა მოძველებულად, მაგრამ ზოგიერთ შემთხვევაში ეხმარება.</string>

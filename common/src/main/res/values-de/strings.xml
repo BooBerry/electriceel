@@ -333,6 +333,8 @@
     <string name="app_corner_clock">Start: Uhr in der rechten oberen Ecke</string>
     <string name="player_corner_clock">Player: Uhr in der rechten oberen Ecke</string>
     <string name="player_corner_ending_time">Player: Endzeit in der rechten oberen Ecke</string>
+    <string name="player_corner_clocks_auto_hide">Uhren oben rechts automatisch ausblenden</string>
+    <string name="player_corner_clocks_button">Player: Schaltfläche für die Uhren in der rechten oberen Ecke</string>
     <string name="uploads_old_look">Altes Aussehen der Uploads-Kategorie</string>
     <string name="background_playback_activation">Hintergrund-Wiedergabe (Taste)</string>
     <string name="channels_old_look">Altes Aussehen der Kanäle-Kategorie</string>
@@ -656,6 +658,8 @@
     <string name="seek_interval">Spulintervall</string>
     <string name="seek_interval_sec">%s sek.</string>
     <string name="action_next_frame">Nächstes Bild</string>
+    <string name="action_hide_clocks">Uhren ausblenden</string>
+    <string name="action_show_clocks">Uhren einblenden</string>
     <string name="subtitle_system">System-Stil (Android-Einstellungen &gt; Barrierefreiheit)</string>
     <string name="subtitle_scale">Untertitel-Skalierung</string>
     <string name="audio_sync_fix_desc">Eine alternative Methode zur Synchronisierung von Audio/Video. Sie gilt als veraltet, kann aber in manchen Fällen hilfreich sein.</string>

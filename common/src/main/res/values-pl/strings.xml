@@ -331,6 +331,8 @@
   <string name="app_corner_clock">Strona główna: zegar w górnym prawym rogu</string>
   <string name="player_corner_clock">Odtwarzacz: zegar w górnym prawym rogu</string>
   <string name="player_corner_ending_time">Odtwarzacz: czas zakończenia w górnym prawym rogu</string>
+  <string name="player_corner_clocks_auto_hide">Automatyczne ukrywanie zegarów w górnym prawym rogu</string>
+  <string name="player_corner_clocks_button">Odtwarzacz: przycisk zegarów w górnym prawym rogu</string>
   <string name="uploads_old_look">Przywróć poprzedni wygląd sekcji przesyłania</string>
   <string name="background_playback_activation">Odtwarzanie w tle (aktywacja)</string>
   <string name="channels_old_look">Przywróć poprzedni wygląd sekcji Kanały</string>
@@ -645,6 +647,8 @@
   <string name="seek_interval">Interwał przewijania</string>
   <string name="seek_interval_sec">%s s</string>
   <string name="action_next_frame">Następna klatka</string>
+  <string name="action_hide_clocks">Ukryj zegary</string>
+  <string name="action_show_clocks">Pokaż zegary</string>
   <string name="subtitle_system">Styl systemu (Ustawienia Androida &gt; Ułatwienia dostępu)</string>
   <string name="subtitle_scale">Skalowanie napisów</string>
   <string name="audio_sync_fix_desc">Alternatywny sposób synchronizacji audio/wideo. Uważany za przestarzały, ale w niektórych przypadkach może pomóc</string>

@@ -398,6 +398,20 @@ public class PlayerUIController extends BasePlayerController {
         getPlayer().setButtonState(R.id.action_video_speed, PlayerUI.BUTTON_OFF);
         getPlayer().setButtonState(R.id.action_chat, PlayerUI.BUTTON_OFF);
         getPlayer().setButtonState(R.id.action_subscribe, PlayerUI.BUTTON_OFF);
+        // The clocks hidden by the button are for that video only
+        applyClocksHidden(false);
+    }
+
+    /**
+     * The top right corner clocks of the video playing, by the clocks button: on (hidden) till the next video
+     */
+    private void applyClocksHidden(boolean hidden) {
+        if (getPlayer() == null) {
+            return;
+        }
+
+        getPlayer().showCornerClocks(!hidden);
+        getPlayer().setButtonState(R.id.action_clocks, hidden ? PlayerUI.BUTTON_ON : PlayerUI.BUTTON_OFF);
     }
 
     @Override
@@ -790,6 +804,8 @@ public class PlayerUIController extends BasePlayerController {
             onSubscribe(buttonState);
         } else if (buttonId == R.id.action_sound_off) {
             applySoundOff(buttonState);
+        } else if (buttonId == R.id.action_clocks) {
+            applyClocksHidden(buttonState == PlayerUI.BUTTON_OFF);
         } else if (buttonId == R.id.action_afr) {
             applyAfr(buttonState);
         } else if (buttonId == R.id.action_repeat) {

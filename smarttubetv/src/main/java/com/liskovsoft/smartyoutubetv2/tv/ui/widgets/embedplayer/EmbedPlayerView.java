@@ -254,6 +254,11 @@ public class EmbedPlayerView extends PlayerView implements PlaybackView {
     }
 
     @Override
+    public void showCornerClocks(boolean show) {
+        // A card's preview: no corner clocks
+    }
+
+    @Override
     public void setChatReceiver(ChatReceiver chatReceiver) {
 
     }

@@ -327,6 +327,8 @@
     <string name="app_corner_clock">Почетна: сат у горњем десном углу</string>
     <string name="player_corner_clock">Плејер: сат у горњем десном углу</string>
     <string name="player_corner_ending_time">Плејер: време завршетка у горњем десном углу</string>
+    <string name="player_corner_clocks_auto_hide">Аутоматски сакриј сатове у горњем десном углу</string>
+    <string name="player_corner_clocks_button">Плејер: дугме за сатове у горњем десном углу</string>
     <string name="uploads_old_look">Врати стари изглед одељка Слања</string>
     <string name="background_playback_activation">Пуштање у позадини (активација)</string>
     <string name="dialog_select_country">Држава</string>
@@ -569,6 +571,8 @@
     <string name="seek_interval">Размак премотавања</string>
     <string name="seek_interval_sec">%s сек.</string>
     <string name="action_next_frame">Следећи кадар</string>
+    <string name="action_hide_clocks">Сакриј сатове</string>
+    <string name="action_show_clocks">Прикажи сатове</string>
     <string name="subtitle_scale">Размера титла</string>
     <string name="master_volume">Главна јачина</string>
     <string name="volume_limit">Ограничење јачине</string>
