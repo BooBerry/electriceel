@@ -86,7 +86,7 @@ public class BackupSettingsPresenter extends BasePresenter<Void> {
     }
 
     private void appendGDriveBackupCategory(SettingsRows settingsPresenter) {
-        settingsPresenter.appendSingleButton(UiOptionItem.from(getContext().getString(R.string.google_drive_backup_restore), optionItem -> {
+        settingsPresenter.appendSingleButton(UiOptionItem.menu(UiOptionItem.from(getContext().getString(R.string.google_drive_backup_restore), optionItem -> {
             AppDialogPresenter settingsPresenter2 = AppDialogPresenter.instance(getContext());
             appendGDriveBackupSettings(settingsPresenter2);
             appendGDriveRestoreSettings(settingsPresenter2);
@@ -94,7 +94,7 @@ public class BackupSettingsPresenter extends BasePresenter<Void> {
             appendGDriveAutoBackupButton(settingsPresenter2);
             appendGDriveMiscButtons(settingsPresenter2);
             settingsPresenter2.showDialog(getContext().getString(R.string.google_drive_backup_restore));
-        }));
+        })));
     }
 
     private void appendGDriveRestoreSettings(SettingsRows settingsPresenter) {
@@ -107,7 +107,7 @@ public class BackupSettingsPresenter extends BasePresenter<Void> {
 
     private void appendLocalAutoBackupOption(List<OptionItem> options) {
         options.add(
-                UiOptionItem.from(
+                UiOptionItem.menu(UiOptionItem.from(
                         getContext().getString(R.string.auto_backup_category), option -> {
                             AppDialogPresenter settingsPresenter2 = AppDialogPresenter.instance(getContext());
                             List<OptionItem> options2 = new ArrayList<>();
@@ -133,12 +133,12 @@ public class BackupSettingsPresenter extends BasePresenter<Void> {
 
                             settingsPresenter2.appendRadioCategory(getContext().getString(R.string.auto_backup_category), options2);
                             settingsPresenter2.showDialog();
-                        })
+                        }))
         );
     }
 
     private void appendGDriveAutoBackupButton(SettingsRows settingsPresenter) {
-        settingsPresenter.appendSingleButton(UiOptionItem.from(
+        settingsPresenter.appendSingleButton(UiOptionItem.menu(UiOptionItem.from(
                 getContext().getString(R.string.auto_backup_category), option -> {
                     AppDialogPresenter settingsPresenter2 = AppDialogPresenter.instance(getContext());
                     List<OptionItem> options = new ArrayList<>();
@@ -164,7 +164,7 @@ public class BackupSettingsPresenter extends BasePresenter<Void> {
 
                     settingsPresenter2.appendRadioCategory(getContext().getString(R.string.auto_backup_category), options);
                     settingsPresenter2.showDialog();
-                }));
+                })));
     }
 
     private void appendGDriveMiscButtons(SettingsRows settingsPresenter) {
@@ -234,9 +234,10 @@ public class BackupSettingsPresenter extends BasePresenter<Void> {
 
     private void appendPlaylistsBackupButtons(SettingsRows settingsPresenter) {
         // Where the files are written to, as for the backup
-        settingsPresenter.appendSingleButton(UiOptionItem.from(String.format("%s:\n%s", getContext().getString(R.string.export_playlists),
-                        PlaylistsBackupPresenter.getBackupDir().getAbsolutePath()),
-                optionItem -> PlaylistsBackupPresenter.instance(getContext()).exportPlaylists()));
+        settingsPresenter.appendSingleButton(UiOptionItem.menu(UiOptionItem.from(String.format("%s:\n%s",
+                        getContext().getString(R.string.export_playlists), PlaylistsBackupPresenter.getBackupDir().getAbsolutePath()),
+                optionItem -> PlaylistsBackupPresenter.instance(getContext()).exportPlaylists())));
+        // The system's file picker first, as Restore SmartTube backup: no menu of the settings
         settingsPresenter.appendSingleButton(UiOptionItem.from(getContext().getString(R.string.import_playlists),
                 optionItem -> PlaylistsBackupPresenter.instance(getContext()).importPlaylists()));
     }

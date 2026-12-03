@@ -99,11 +99,9 @@
     <!-- The settings page's list under the search bar under its title: modern_settings_list_top, plus the gap above the bar
          (settings_search_title_gap, 12dp) and its field (32dp) -->
     <dimen name="modern_settings_list_top_under_search">140dp</dimen>
-    <dimen name="modern_settings_list_width">210dp</dimen>
     <dimen name="modern_settings_row_height">40.5dp</dimen>
     <dimen name="modern_settings_row_gap">-1.5dp</dimen>
     <dimen name="modern_settings_row_padding">9dp</dimen>
-    <dimen name="modern_settings_divider_x">294dp</dimen>
     <dimen name="modern_settings_preview_icon">72dp</dimen>
     <dimen name="modern_settings_preview_circle">120dp</dimen>
     <dimen name="modern_settings_preview_title">30sp</dimen>
@@ -257,8 +255,6 @@
     <dimen name="modern_dialog_page_divider_x">345dp</dimen>
     <dimen name="modern_dialog_page_details_x">369dp</dimen>
     <dimen name="modern_dialog_page_options_width">420dp</dimen>
-    <dimen name="modern_dialog_page_options_title_size">18sp</dimen>
-    <dimen name="modern_dialog_page_options_top">132dp</dimen>
     <dimen name="modern_dialog_page_row_min_height">40.5dp</dimen>
     <dimen name="modern_dialog_page_row_gap">2dp</dimen>
     <dimen name="modern_dialog_page_row_padding_v">8dp</dimen>

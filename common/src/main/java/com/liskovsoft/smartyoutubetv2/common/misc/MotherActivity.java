@@ -58,6 +58,8 @@ public class MotherActivity extends FragmentActivity {
     // Make static in case Don't keep activities enabled in Developer settings
     // The activities alive, so the one behind the settings panel takes a picked theme at once (see onThemePicked)
     private static final Set<MotherActivity> sInstances = Collections.newSetFromMap(new WeakHashMap<>());
+    // See runAfterSkinReplaced
+    private static Runnable sAfterSkinReplaced;
     private static List<OnPermissions> mOnPermissions;
     private static List<OnResult> mOnResults;
     private long mLastKeyDownTime;
@@ -298,6 +300,14 @@ public class MotherActivity extends FragmentActivity {
         mScreensaverManager.resume();
 
         recreateIfThemeOrLocaleChanged(true);
+
+        // The first screen of the picked skin, not one replaced or recreated for it
+        if (sAfterSkinReplaced != null && !isFinishing() && !isThemeOrLocaleStale()) {
+            Runnable action = sAfterSkinReplaced;
+            sAfterSkinReplaced = null;
+            action.run();
+        }
+
         mWasHidden = false;
         // Switching the account (e.g. the account button on Home) changes the profile without pausing this activity
         AppPrefs.instance(this).addListener(mOnProfileChanged);
@@ -407,6 +417,12 @@ public class MotherActivity extends FragmentActivity {
      */
     public static void onThemePicked(Context context) {
         if (!Skins.isPickedSkinInPlace(context)) {
+            // Other screens: the one it was picked on goes, the others are replaced as they come back
+            for (MotherActivity activity : new ArrayList<>(sInstances)) {
+                if (activity.getLifecycle().getCurrentState() == Lifecycle.State.RESUMED && !activity.isFinishing()) {
+                    activity.onOtherScreensSkinPicked();
+                }
+            }
             return;
         }
 
@@ -419,8 +435,33 @@ public class MotherActivity extends FragmentActivity {
                     && activity.isThemeOrLocaleStale()) {
                 Log.d(TAG, "Theme picked. The new background behind the panel for %s", activity.getClass().getSimpleName());
                 activity.showNewThemeBackground();
+            } else if (activity.getLifecycle().getCurrentState() == Lifecycle.State.RESUMED && !activity.isFinishing()
+                    && activity.isThemeOrLocaleStale()) {
+                // The one it was picked on (e.g. a settings page)
+                activity.onThemePickedHere();
             }
         }
+    }
+
+    /**
+     * Override for an activity a skin or a color scheme can be picked on (e.g. a settings page) to take it at once, rather than
+     * when it's closed
+     */
+    protected void onThemePickedHere() {
+    }
+
+    /**
+     * Override for an activity a skin with other screens can be picked on (e.g. Classic, on a settings page that skin doesn't
+     * have) to give way to them at once (see runAfterSkinReplaced)
+     */
+    protected void onOtherScreensSkinPicked() {
+    }
+
+    /**
+     * Run once the first screen of the picked skin comes back (e.g. the panel the skin was picked on, opened again in it)
+     */
+    public static void runAfterSkinReplaced(Runnable action) {
+        sAfterSkinReplaced = action;
     }
 
     /**

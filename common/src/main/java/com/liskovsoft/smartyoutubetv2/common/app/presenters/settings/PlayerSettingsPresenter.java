@@ -265,7 +265,7 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
                 option -> infoCardData.setShowEnabled(option.isSelected()),
                 infoCardData.isShowEnabled()));
 
-        settingsPresenter.appendCheckedCategory(getContext().getString(R.string.settings_show_options), options);
+        settingsPresenter.appendToggleCategory(getContext().getString(R.string.settings_show_options), options);
     }
 
     /**
@@ -291,7 +291,7 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
                 mPlayerTweaksData.isCommentsPlacedLeft()));
 
         String title = getContext().getString(R.string.settings_places);
-        settingsPresenter.appendCheckedCategory(title, options);
+        settingsPresenter.appendToggleCategory(title, options);
     }
 
     /**
@@ -340,7 +340,7 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
                 },
                 !GlobalPreferences.instance(getContext()).isChannelsServiceEnabled()));
 
-        rows.appendCheckedCategory(getContext().getString(R.string.settings_disable_options), options);
+        rows.appendToggleCategory(getContext().getString(R.string.settings_disable_options), options);
     }
 
     /**
@@ -366,7 +366,7 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
                 option -> mPlayerTweaksData.setAllFormatsUnlocked(option.isSelected()),
                 mPlayerTweaksData.isAllFormatsUnlocked()));
 
-        rows.appendCheckedCategory(getContext().getString(R.string.settings_unlock_options), options);
+        rows.appendToggleCategory(getContext().getString(R.string.settings_unlock_options), options);
     }
 
     /**
@@ -398,7 +398,7 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
                 option -> mPlayerTweaksData.setAmazonFrameDropFixEnabled(option.isSelected()),
                 mPlayerTweaksData.isAmazonFrameDropFixEnabled()));
 
-        rows.appendCheckedCategory(getContext().getString(R.string.settings_frame_options), options);
+        rows.appendToggleCategory(getContext().getString(R.string.settings_frame_options), options);
     }
 
     /**
@@ -452,7 +452,7 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
                 option -> mMediaServiceData.setLegacyUIEnabled(option.isSelected()),
                 mMediaServiceData.isLegacyUIEnabled()));
 
-        rows.appendCheckedCategory(getContext().getString(R.string.settings_fix_options), options);
+        rows.appendToggleCategory(getContext().getString(R.string.settings_fix_options), options);
     }
 
     /**
@@ -548,7 +548,7 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
                 option -> mPlayerTweaksData.setUnsafeAudioFormatsEnabled(option.isSelected()),
                 mPlayerTweaksData.isUnsafeAudioFormatsEnabled()));
 
-        settingsPresenter.appendCheckedCategory(getContext().getString(R.string.settings_audio), options);
+        settingsPresenter.appendToggleCategory(getContext().getString(R.string.settings_audio), options);
     }
 
     private void appendOKButtonCategory(SettingsRows settingsPresenter) {
@@ -655,13 +655,13 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
     }
 
     private void appendVideoSpeedCategory(SettingsRows settingsPresenter) {
-        settingsPresenter.appendSingleButton(UiOptionItem.from(getContext().getString(R.string.video_speed), optionItem -> {
+        settingsPresenter.appendSingleButton(UiOptionItem.menu(UiOptionItem.from(getContext().getString(R.string.video_speed), optionItem -> {
             AppDialogPresenter settingsPresenter2 = AppDialogPresenter.instance(getContext());
             settingsPresenter2.appendCategory(AppDialogUtil.createSpeedListCategory(getContext(), null));
             settingsPresenter2.appendCategory(AppDialogUtil.createRememberSpeedCategory(getContext()));
             settingsPresenter2.appendCategory(AppDialogUtil.createSpeedMiscCategory(getContext()));
             settingsPresenter2.showDialog(getContext().getString(R.string.video_speed));
-        }));
+        })));
     }
 
     private void appendScreenOffTimeoutCategory(SettingsRows settingsPresenter) {
@@ -715,7 +715,7 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
             }, mPlayerTweaksData.isPlayerButtonEnabled(pair[1])));
         }
 
-        settingsPresenter.appendCheckedCategory(getContext().getString(R.string.player_buttons), options);
+        settingsPresenter.appendToggleCategory(getContext().getString(R.string.player_buttons), options);
     }
 
     private void appendSeekTypeCategory(SettingsRows settingsPresenter) {
@@ -850,7 +850,7 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
             options.add(note);
         }
 
-        settingsPresenter.appendCheckedCategory(getContext().getString(R.string.music_autoplay), options);
+        settingsPresenter.appendToggleCategory(getContext().getString(R.string.music_autoplay), options);
     }
 
     private void appendNetworkEngineCategory(SettingsRows settingsPresenter) {
@@ -977,7 +977,7 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
                 option -> mPlayerTweaksData.setQueueRespectsPlaybackMode(option.isSelected()),
                 mPlayerTweaksData.isQueueRespectsPlaybackMode()));
 
-        settingsPresenter.appendCheckedCategory(getContext().getString(R.string.settings_misc_options), options);
+        settingsPresenter.appendToggleCategory(getContext().getString(R.string.settings_misc_options), options);
     }
 
     private void appendDeveloperCategory(SettingsRows settingsPresenter) {
@@ -1050,6 +1050,6 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
         //        option -> mPlayerTweaksData.enableSetOutputSurfaceWorkaround(option.isSelected()),
         //        mPlayerTweaksData.isSetOutputSurfaceWorkaroundEnabled()));
 
-        settingsPresenter.appendCheckedCategory(getContext().getString(R.string.player_tweaks), options);
+        settingsPresenter.appendToggleCategory(getContext().getString(R.string.player_tweaks), options);
     }
 }

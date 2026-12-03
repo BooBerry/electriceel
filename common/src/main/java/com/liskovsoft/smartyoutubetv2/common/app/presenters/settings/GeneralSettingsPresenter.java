@@ -754,7 +754,7 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
                 option -> mGeneralData.setRememberPinnedPositionEnabled(option.isSelected()),
                 mGeneralData.isRememberPinnedPositionEnabled()));
 
-        rows.appendCheckedCategory(getContext().getString(R.string.settings_remember_options), options);
+        rows.appendToggleCategory(getContext().getString(R.string.settings_remember_options), options);
     }
 
     /**
@@ -781,7 +781,7 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
                 option -> mGeneralData.setOkButtonLongPressDisabled(option.isSelected()),
                 mGeneralData.isOkButtonLongPressDisabled()));
 
-        rows.appendCheckedCategory(getContext().getString(R.string.settings_disable_options), options);
+        rows.appendToggleCategory(getContext().getString(R.string.settings_disable_options), options);
     }
 
     /**
@@ -819,7 +819,7 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
                 mGeneralData.getMasterPassword() != null));
 
         String title = getContext().getString(R.string.settings_password_options);
-        settingsPresenter.appendCheckedCategory(title, options);
+        settingsPresenter.appendToggleCategory(title, options);
     }
 
     /**
@@ -851,7 +851,7 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
                 mGeneralData.getSearchExitShortcut() == GeneralData.EXIT_DOUBLE_BACK));
 
         String title = getContext().getString(R.string.settings_exit_options);
-        settingsPresenter.appendCheckedCategory(title, options);
+        settingsPresenter.appendToggleCategory(title, options);
     }
 
     private void showAppExitMenu() {
@@ -1024,7 +1024,7 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
                 option -> mGeneralData.setChannelUpDownAction(option.isSelected() ? GeneralData.ACTION_SEARCH : GeneralData.ACTION_UNDEFINED),
                 mGeneralData.getChannelUpDownAction() == GeneralData.ACTION_SEARCH));
 
-        settingsPresenter.appendCheckedCategory(getContext().getString(R.string.key_remapping), options);
+        settingsPresenter.appendToggleCategory(getContext().getString(R.string.key_remapping), options);
     }
 
     private void appendScreenDimmingAmountCategory(SettingsRows settingsPresenter) {
@@ -1135,7 +1135,7 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
                 },
                 mGeneralData.isChildModeEnabled()));
 
-        settingsPresenter.appendCheckedCategory(getContext().getString(R.string.child_mode), options);
+        settingsPresenter.appendToggleCategory(getContext().getString(R.string.child_mode), options);
     }
 
     private void appendMiscCategory(SettingsRows settingsPresenter) {
@@ -1149,7 +1149,7 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
                 option -> mGeneralData.setSelectChannelSectionEnabled(option.isSelected()),
                 mGeneralData.isSelectChannelSectionEnabled()));
 
-        settingsPresenter.appendCheckedCategory(getContext().getString(R.string.settings_misc_options), options);
+        settingsPresenter.appendToggleCategory(getContext().getString(R.string.settings_misc_options), options);
     }
 
     private void appendDataApiKeySwitch(SettingsRows settingsPresenter) {
@@ -1181,7 +1181,7 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
 
         appendIpv6Test(options);
 
-        settingsPresenter.appendCheckedCategory(getContext().getString(R.string.network_settings), options);
+        settingsPresenter.appendToggleCategory(getContext().getString(R.string.network_settings), options);
     }
 
     private void appendProxyManager(SettingsRows settingsPresenter, List<OptionItem> options) {

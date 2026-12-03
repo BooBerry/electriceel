@@ -69,6 +69,15 @@ public class UiOptionItem implements OptionItem {
         return uiOptionItem;
     }
 
+    /**
+     * A row that opens a menu of its own (a list, a QR code, a text): shown with a chevron on the pages, as the rows of the lists
+     * are (see OptionItem#setMenu)
+     */
+    public static OptionItem menu(OptionItem item) {
+        item.setMenu(true);
+        return item;
+    }
+
     public static OptionItem from(CharSequence title) {
         return from(title, (OptionCallback) null);
     }

@@ -108,11 +108,11 @@ public class PlaylistsBackupPresenter extends BasePresenter<Void> {
         }
 
         if (!onYouTube.isEmpty()) {
-            dialogPresenter.appendCheckedCategory(getContext().getString(R.string.playlists_on_youtube), onYouTube);
+            dialogPresenter.appendToggleCategory(getContext().getString(R.string.playlists_on_youtube), onYouTube);
         }
 
         if (!onDevice.isEmpty()) {
-            dialogPresenter.appendCheckedCategory(getContext().getString(R.string.playlists_on_this_device), onDevice);
+            dialogPresenter.appendToggleCategory(getContext().getString(R.string.playlists_on_this_device), onDevice);
         }
 
         dialogPresenter.appendSingleButton(UiOptionItem.from(getContext().getString(R.string.export_playlists), option -> {

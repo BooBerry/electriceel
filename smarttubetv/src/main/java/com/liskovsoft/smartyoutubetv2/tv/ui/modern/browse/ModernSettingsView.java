@@ -14,16 +14,20 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.data.SettingsItem;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.SettingsCardsPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.SettingsLinksPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernIcons;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernSearchColumns;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernText;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernTheme;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.dialogs.ModernDialogActivity;
 import com.liskovsoft.smartyoutubetv2.tv.ui.settingscards.SettingsCardLongPress;
 import com.liskovsoft.smartyoutubetv2.tv.ui.settingscards.SettingsPassword;
 import com.liskovsoft.smartyoutubetv2.tv.ui.settingscards.SettingsSearchBar;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -59,13 +63,19 @@ public class ModernSettingsView extends FrameLayout implements ModernSection {
         mPreviewIcon = findViewById(R.id.modern_settings_preview_icon);
         mPreviewTitle = findViewById(R.id.modern_settings_preview_title);
         mPreviewDescription = findViewById(R.id.modern_settings_preview_description);
+        // The columns and the search bar as on the pages (see ModernDialogPageView)
+        ModernSearchColumns.attach(this, mTitle, findViewById(R.id.modern_settings_divider), mPreview);
     }
 
     @Override
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
         // Its listeners are on the window's views
-        mSearchBar = SettingsSearchBar.attach(this, mTitle, open -> SettingsPassword.run(getContext(), open));
+        // A setting found opens as a page, as from its card
+        mSearchBar = SettingsSearchBar.attach(this, mTitle, open -> SettingsPassword.run(getContext(), () -> {
+            ModernDialogActivity.requestPage();
+            open.run();
+        }));
     }
 
     @Override
@@ -122,7 +132,14 @@ public class ModernSettingsView extends FrameLayout implements ModernSection {
             }
         });
         // The addresses of the category as QR codes, without the settings password: they're public (see SettingsLinksPresenter)
-        SettingsCardLongPress.attach(row, () -> SettingsLinksPresenter.instance(getContext()).show(item));
+        SettingsCardLongPress.attach(row, () -> {
+            if (item.getLinks().isEmpty()) {
+                return false;
+            }
+
+            open(item, () -> SettingsLinksPresenter.instance(getContext()).show(item));
+            return true;
+        });
         row.setOnFocusChangeListener((v, hasFocus) -> {
             if (hasFocus) {
                 mLastIndex = mList.indexOfChild(v);
@@ -133,15 +150,28 @@ public class ModernSettingsView extends FrameLayout implements ModernSection {
     }
 
     private void open(SettingsItem item) {
+        open(item, item.onClick);
+    }
+
+    /**
+     * @param open what the item opens: its category, its panel, or the panel of its addresses
+     */
+    private void open(SettingsItem item, Runnable open) {
         // A category opens its cards (SettingsCardsView), their panels as the classic ones: every kind of option works there.
         // The lists inside a panel are titled "<Parent> - <List>", e.g. "About - Changelog", as in the classic grid and from the
         // search (see SettingsGridFragment, SettingsCatalog.open)
         AppDialogPresenter dialogPresenter = AppDialogPresenter.instance(getContext());
         dialogPresenter.enableNestedTitles(true);
+        // Where it is, for a page: e.g. "Settings - About"
+        String path = SettingsCardsPresenter.getPath(getContext(), Collections.emptyList(), item.title);
+        dialogPresenter.setTitlePath(path);
         try {
-            item.onClick.run();
+            // As a page, when it opens a panel (see ModernDialogPageView), where it is even when shown later (e.g. Accounts)
+            ModernDialogActivity.requestPage(path);
+            open.run();
         } finally {
             dialogPresenter.enableNestedTitles(false);
+            dialogPresenter.setTitlePath(null);
         }
     }
 

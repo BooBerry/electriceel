@@ -141,13 +141,13 @@ public class StorageSettingsPresenter extends BasePresenter<Void> {
         if (config.isEnabled()) {
             String server = config.getServerUrl() == null ? context.getString(R.string.storage_server_none)
                     : (config.getServerName() != null ? config.getServerName() + "\n" : "") + config.getServerUrl();
-            dialog.appendSingleButton(UiOptionItem.from(context.getString(R.string.storage_server), server, option -> showServers()));
+            dialog.appendSingleButton(UiOptionItem.menu(UiOptionItem.from(context.getString(R.string.storage_server), server, option -> showServers())));
 
             if (config.getServerUrl() != null) {
                 appendAuthorization(context, dialog, config);
             }
 
-            dialog.appendCheckedCategory(context.getString(R.string.storage_accounts), accountItems(context, config));
+            dialog.appendToggleCategory(context.getString(R.string.storage_accounts), accountItems(context, config));
 
             dialog.appendSingleSwitch(UiOptionItem.from(context.getString(R.string.storage_sync_global),
                     context.getString(R.string.storage_sync_global_desc),

@@ -1,6 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.modern.settings;
 
 import android.os.Bundle;
+import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -20,8 +21,10 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.SettingsLin
 import com.liskovsoft.smartyoutubetv2.common.app.views.SettingsCardsView;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernIcons;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernSearchColumns;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernText;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernTheme;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.dialogs.ModernDialogActivity;
 import com.liskovsoft.smartyoutubetv2.tv.ui.settingscards.SettingsCardLongPress;
 import com.liskovsoft.smartyoutubetv2.tv.ui.settingscards.SettingsPassword;
 import com.liskovsoft.smartyoutubetv2.tv.ui.settingscards.SettingsSearchBar;
@@ -35,6 +38,10 @@ import java.util.List;
  * the Settings page under the title (see SettingsSearchBar): Up from the first card.
  */
 public class ModernSettingsCardsFragment extends Fragment implements SettingsCardsView {
+    /**
+     * Between the sections of the title, as SettingsCardsPresenter.getPath joins them
+     */
+    private static final String SECTION_SEPARATOR = " - ";
     private SettingsCardsPresenter mPresenter;
     private SettingsSearchBar mSearchBar;
     private final List<SettingsItem> mItems = new ArrayList<>();
@@ -66,6 +73,8 @@ public class ModernSettingsCardsFragment extends Fragment implements SettingsCar
         mPreviewIcon = root.findViewById(R.id.modern_settings_preview_icon);
         mPreviewTitle = root.findViewById(R.id.modern_settings_preview_title);
         mPreviewDescription = root.findViewById(R.id.modern_settings_preview_description);
+        // The columns and the search bar as on the pages (see ModernDialogPageView)
+        ModernSearchColumns.attach(root, mTitle, root.findViewById(R.id.modern_settings_divider), mPreview);
         return root;
     }
 
@@ -74,7 +83,11 @@ public class ModernSettingsCardsFragment extends Fragment implements SettingsCar
         super.onViewCreated(view, savedInstanceState);
 
         // The cards here open without the password (it was asked on the way in), a setting the search finds can be anywhere
-        mSearchBar = SettingsSearchBar.attach(view, mTitle, open -> SettingsPassword.run(getContext(), open));
+        // A setting found opens as a page, as from its card
+        mSearchBar = SettingsSearchBar.attach(view, mTitle, open -> SettingsPassword.run(getContext(), () -> {
+            ModernDialogActivity.requestPage();
+            open.run();
+        }));
         mPresenter.onViewInitialized();
     }
 
@@ -102,7 +115,8 @@ public class ModernSettingsCardsFragment extends Fragment implements SettingsCar
         }
 
         mCardsTitle = cardsTitle;
-        mTitle.setText(title);
+        String path = getContext() != null ? SettingsCardsPresenter.instance(getContext()).getPath() : null;
+        mTitle.setText(path != null ? sectionsTitle(path) : title);
         mItems.clear();
         mItems.addAll(items);
         mList.removeAllViews();
@@ -119,6 +133,20 @@ public class ModernSettingsCardsFragment extends Fragment implements SettingsCar
             mList.getChildAt(mSelectedPosition).requestFocus();
             showPreview(mItems.get(mSelectedPosition));
         }
+    }
+
+    /**
+     * The whole way to it, as the pages under it are titled (see ModernDialogPageView.titleSections): "Settings - System", not
+     * "System"
+     */
+    private static String sectionsTitle(String path) {
+        List<String> sections = new ArrayList<>();
+
+        for (String section : path.split(SECTION_SEPARATOR)) {
+            sections.add(ModernText.sentenceCase(section));
+        }
+
+        return TextUtils.join(SECTION_SEPARATOR, sections);
     }
 
     @Override
@@ -154,7 +182,7 @@ public class ModernSettingsCardsFragment extends Fragment implements SettingsCar
         row.setOnClickListener(v -> open(item));
         // The addresses of the card as QR codes (see SettingsLinksPresenter), in a panel titled as the one the click opens
         SettingsCardLongPress.attach(row, () -> !item.getLinks().isEmpty()
-                && openWithTitles(() -> SettingsLinksPresenter.instance(getContext()).show(item)));
+                && openWithTitles(() -> SettingsLinksPresenter.instance(getContext()).show(item), item.title));
         row.setOnFocusChangeListener((v, hasFocus) -> {
             if (hasFocus) {
                 mSelectedPosition = mList.indexOfChild(v);
@@ -169,7 +197,7 @@ public class ModernSettingsCardsFragment extends Fragment implements SettingsCar
             return;
         }
 
-        openWithTitles(item.onClick, item.isRebuildable());
+        openWithTitles(item.onClick, item.isRebuildable(), item.title);
     }
 
     /**
@@ -177,24 +205,30 @@ public class ModernSettingsCardsFragment extends Fragment implements SettingsCar
      *
      * @return true, for the long press: it was used
      */
-    private boolean openWithTitles(Runnable open) {
-        return openWithTitles(open, false);
+    private boolean openWithTitles(Runnable open, CharSequence card) {
+        return openWithTitles(open, false, card);
     }
 
     /**
      * @param isRebuildable the card's action only builds its panel: it's run again, unseen, to show settings changed under it
      *                      (see SettingsItem.setRebuildable)
      */
-    private boolean openWithTitles(Runnable open, boolean isRebuildable) {
+    private boolean openWithTitles(Runnable open, boolean isRebuildable, CharSequence card) {
         AppDialogPresenter dialogPresenter = AppDialogPresenter.instance(getContext());
         dialogPresenter.setTitlePrefix(mCardsTitle);
+        // Where it is, the card included, for a page (see ModernDialogPageView)
+        String path = SettingsCardsPresenter.instance(getContext()).getPath(card);
+        dialogPresenter.setTitlePath(path);
         dialogPresenter.enableNestedTitles(true);
         dialogPresenter.setRebuild(isRebuildable ? open : null);
         try {
+            // As a page (see ModernDialogPageView), where it is even when shown later (e.g. once its data is loaded)
+            ModernDialogActivity.requestPage(path);
             open.run();
         } finally {
             // Only the panel opened right away
             dialogPresenter.setTitlePrefix(null);
+            dialogPresenter.setTitlePath(null);
             dialogPresenter.enableNestedTitles(false);
             // Kept by the panel shown (see AppDialogPresenter.showDialog): never another dialog's
             dialogPresenter.setRebuild(null);

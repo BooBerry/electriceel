@@ -45,7 +45,7 @@ public class SettingsLinksPresenter extends BasePresenter<Void> {
             settingsPresenter.enableExpandable(false);
         } else {
             for (Link link : links) {
-                settingsPresenter.appendSingleButton(UiOptionItem.from(link.title, option -> showQrCode(link)));
+                settingsPresenter.appendSingleButton(UiOptionItem.menu(UiOptionItem.from(link.title, option -> showQrCode(link))));
             }
         }
 

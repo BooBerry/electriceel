@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<merge xmlns:android="http://schemas.android.com/apk/res/android">
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <TextView
         android:id="@+id/modern_dialog_page_title"
@@ -8,60 +9,50 @@
         android:layout_marginStart="@dimen/modern_settings_title_text_x"
         android:layout_marginTop="@dimen/modern_settings_title_top"
         android:layout_marginEnd="@dimen/modern_settings_title_x"
-        android:ellipsize="end"
         android:includeFontPadding="false"
-        android:singleLine="true"
         android:textColor="@color/modern_text_primary"
         android:textSize="@dimen/modern_settings_title_size"
         android:textStyle="bold" />
 
+    <!-- A page of menus only (see ModernDialogPageView.isMenus): in the start column, under the search bar, as the cards of a
+         section's screen (modern_settings_page) -->
     <androidx.leanback.widget.VerticalGridView
-        android:id="@+id/modern_dialog_page_entries"
+        android:id="@+id/modern_dialog_page_menus"
         android:layout_width="@dimen/modern_dialog_page_list_width"
         android:layout_height="match_parent"
         android:layout_marginStart="@dimen/modern_settings_title_x"
-        android:layout_marginTop="@dimen/modern_settings_list_top"
+        android:layout_marginTop="@dimen/modern_settings_list_top_under_search"
         android:clipToPadding="false"
         android:fadingEdgeLength="@dimen/modern_settings_row_height"
         android:paddingBottom="@dimen/modern_settings_list_top"
         android:requiresFadingEdge="vertical" />
 
     <View
+        android:id="@+id/modern_dialog_page_divider"
         android:layout_width="@dimen/modern_rail_divider"
         android:layout_height="match_parent"
         android:layout_marginStart="@dimen/modern_dialog_page_divider_x"
-        android:layout_marginTop="@dimen/modern_settings_list_top"
+        android:layout_marginTop="@dimen/modern_settings_list_top_under_search"
         android:background="@color/modern_white_10" />
-
-    <TextView
-        android:id="@+id/modern_dialog_page_options_title"
-        android:layout_width="@dimen/modern_dialog_page_options_width"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/modern_dialog_page_details_x"
-        android:layout_marginTop="@dimen/modern_settings_list_top"
-        android:ellipsize="end"
-        android:includeFontPadding="false"
-        android:maxLines="2"
-        android:paddingStart="@dimen/modern_settings_row_padding"
-        android:paddingEnd="@dimen/modern_settings_row_padding"
-        android:textAlignment="viewStart"
-        android:textColor="@color/modern_text_primary"
-        android:textSize="@dimen/modern_dialog_page_options_title_size"
-        android:textStyle="bold"
-        android:visibility="gone" />
 
     <androidx.leanback.widget.VerticalGridView
         android:id="@+id/modern_dialog_page_options"
         android:layout_width="@dimen/modern_dialog_page_options_width"
         android:layout_height="match_parent"
         android:layout_marginStart="@dimen/modern_dialog_page_details_x"
-        android:layout_marginTop="@dimen/modern_dialog_page_options_top"
+        android:layout_marginTop="@dimen/modern_settings_list_top_under_search"
         android:clipToPadding="false"
         android:fadingEdgeLength="@dimen/modern_settings_row_height"
         android:paddingBottom="@dimen/modern_settings_list_top"
-        android:requiresFadingEdge="vertical"
+        android:requiresFadingEdge="vertical" />
+
+    <!-- A page of menus only: the focused menu's title and value, as the focused card's on a settings screen -->
+    <include
+        layout="@layout/modern_settings_preview"
         android:visibility="gone" />
 
+    <!-- A QR code's page (see OptionCategory.qrCode): its code in place of the end column, made at run time on the device, shown
+         at once, offline too. Under it, its own title when the page isn't titled with it (e.g. the ID of a submission). -->
     <LinearLayout
         android:id="@+id/modern_dialog_page_preview"
         android:layout_width="match_parent"
@@ -70,25 +61,56 @@
         android:layout_marginEnd="@dimen/modern_settings_title_x"
         android:gravity="center"
         android:orientation="vertical"
+        android:visibility="gone"
+        tools:ignore="UseCompoundDrawables">
+
+        <ImageView
+            android:id="@+id/modern_dialog_page_preview_qr_code"
+            android:layout_width="@dimen/qr_code_size"
+            android:layout_height="@dimen/qr_code_size"
+            android:importantForAccessibility="no" />
+
+        <TextView
+            android:id="@+id/modern_dialog_page_preview_caption"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/modern_signin_list_top"
+            android:gravity="center"
+            android:textColor="@color/modern_text_secondary"
+            android:textSize="@dimen/modern_dialog_page_preview_summary_size"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <!-- A long text's page (see OptionCategory.longText, e.g. Preview data): in place of the end column's rows, where their text
+         starts, scrolled with Up and Down -->
+    <ScrollView
+        android:id="@+id/modern_dialog_page_text"
+        android:layout_width="@dimen/modern_dialog_page_options_width"
+        android:layout_height="match_parent"
+        android:layout_marginStart="@dimen/modern_dialog_page_details_x"
+        android:layout_marginTop="@dimen/modern_settings_list_top_under_search"
+        android:fadingEdgeLength="@dimen/modern_settings_row_height"
+        android:focusable="true"
+        android:requiresFadingEdge="vertical"
+        android:scrollbars="none"
         android:visibility="gone">
 
         <TextView
-            android:id="@+id/modern_dialog_page_preview_title"
-            android:layout_width="wrap_content"
+            android:id="@+id/modern_dialog_page_text_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center"
-            android:includeFontPadding="false"
+            android:paddingStart="@dimen/modern_settings_row_padding"
+            android:paddingEnd="@dimen/modern_settings_row_padding"
+            android:textAlignment="viewStart"
             android:textColor="@color/modern_text_primary"
-            android:textSize="@dimen/modern_settings_preview_title"
-            android:textStyle="bold" />
+            android:textSize="@dimen/modern_rail_label_size" />
+    </ScrollView>
 
-        <TextView
-            android:id="@+id/modern_dialog_page_preview_summary"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:gravity="center"
-            android:textColor="@color/modern_text_secondary"
-            android:textSize="@dimen/modern_dialog_page_preview_summary_size" />
-    </LinearLayout>
+    <!-- The search bar of the settings screens, under the title, where its text starts (see SettingsSearchBar), in the start
+         column: the rows and the divider beside it, a page's menus under it. Last, the settings found drawn over the rows. -->
+    <include
+        layout="@layout/settings_search_bar"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|start" />
 </merge>

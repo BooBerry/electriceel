@@ -435,7 +435,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         options.add(skip24RateOption);
         options.add(skipShortsOption);
 
-        return OptionCategory.from(AUTO_FRAME_RATE_ID, OptionCategory.TYPE_CHECKBOX_LIST, afrEnable, options);
+        return OptionCategory.toggleList(AUTO_FRAME_RATE_ID, afrEnable, options);
     }
 
     public static OptionCategory createAutoFrameRatePauseCategory(Context context, PlayerData playerData) {

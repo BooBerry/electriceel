@@ -193,7 +193,7 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
                 },
                 mGeneralData.isGlobalClockEnabled()));
 
-        settingsPresenter.appendCheckedCategory(getContext().getString(R.string.settings_time_options), options);
+        settingsPresenter.appendToggleCategory(getContext().getString(R.string.settings_time_options), options);
     }
 
     /**
@@ -251,7 +251,7 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
                 optionItem -> mMainUIData.setUploadsAutoLoadEnabled(optionItem.isSelected()),
                 mMainUIData.isUploadsAutoLoadEnabled()));
 
-        settingsPresenter.appendCheckedCategory(getContext().getString(R.string.settings_channels_options), options);
+        settingsPresenter.appendToggleCategory(getContext().getString(R.string.settings_channels_options), options);
     }
 
     /**
@@ -475,6 +475,7 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
         appendHomeRowsSection(options, R.string.subscription_groups, groupOptions);
         appendHomeRowsSection(options, R.string.header_channels, channelOptions);
 
+        // Picked from what can be in Home: checkboxes
         dialog.appendCheckedCategory(getContext().getString(R.string.home_rows), options);
     }
 
@@ -682,10 +683,12 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
     }
 
     private void appendContextMenuRows(SettingsRows dialog, int menu) {
-        dialog.appendSingleButton(UiOptionItem.from(getContext().getString(R.string.context_menu_items), option -> showContextMenuItemsList(menu)));
+        dialog.appendSingleButton(UiOptionItem.menu(UiOptionItem.from(getContext().getString(R.string.context_menu_items),
+                option -> showContextMenuItemsList(menu))));
         // In a menu itself: the settings search finds the row, not the items of its list (it looks one level down, see
         // SettingsCatalog)
-        dialog.appendSingleButton(UiOptionItem.from(getContext().getString(R.string.context_menu_order), option -> showContextMenuOrder(menu)));
+        dialog.appendSingleButton(UiOptionItem.menu(UiOptionItem.from(getContext().getString(R.string.context_menu_order),
+                option -> showContextMenuOrder(menu))));
     }
 
     private void showContextMenuItemsList(int menu) {
@@ -806,7 +809,7 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
 
         AppDialogPresenter dialog = AppDialogPresenter.instance(getContext());
         // Whose channels these are, named as in the launcher: it shows every account's
-        dialog.appendCheckedCategory(accountName != null ? String.format("%s - %s", title, accountName) : title, options);
+        dialog.appendToggleCategory(accountName != null ? String.format("%s - %s", title, accountName) : title, options);
         // Shown after the playlists came, so the card can't hand its action over as the rebuild (see SettingsItem.setRebuildable):
         // built again from the same playlists, the checks follow the channels changed by the storage sync
         dialog.setRebuild(() -> showHomeScreenChannels(myPlaylists));
@@ -870,7 +873,7 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
 
         appendHomeRowsSection(options, R.string.subscription_groups, groupOptions);
 
-        settingsPresenter.appendCheckedCategory(getContext().getString(R.string.side_panel_sections), options);
+        settingsPresenter.appendToggleCategory(getContext().getString(R.string.side_panel_sections), options);
     }
 
     /**
@@ -897,7 +900,7 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
             }, mMainUIData.isMenuItemEnabled(menu, menuItem)));
         }
 
-        settingsPresenter.appendCheckedCategory(getContext().getString(R.string.context_menu_items), options);
+        settingsPresenter.appendToggleCategory(getContext().getString(R.string.context_menu_items), options);
     }
 
     /**
@@ -1003,7 +1006,7 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
             }, mMainUIData.isTopButtonEnabled(pair[1])));
         }
 
-        settingsPresenter.appendCheckedCategory(getContext().getString(R.string.settings_buttons_options), options);
+        settingsPresenter.appendToggleCategory(getContext().getString(R.string.settings_buttons_options), options);
     }
 
     private void appendColorScheme(SettingsRows settingsPresenter) {
@@ -1113,7 +1116,7 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
         options.add(shortsDate);
         options.add(roundedCardCorners);
 
-        settingsPresenter.appendCheckedCategory(getContext().getString(R.string.cards_style), options);
+        settingsPresenter.appendToggleCategory(getContext().getString(R.string.cards_style), options);
     }
 
     private void appendCardTitleLines(SettingsRows settingsPresenter) {
@@ -1287,6 +1290,6 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
                 },
                 mMainUIData.getPlaylistsStyle() == MainUIData.PLAYLISTS_STYLE_ROWS));
 
-        settingsPresenter.appendCheckedCategory(getContext().getString(R.string.settings_misc_options), options);
+        settingsPresenter.appendToggleCategory(getContext().getString(R.string.settings_misc_options), options);
     }
 }

@@ -25,10 +25,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:duplicateParentState="true"
-            android:ellipsize="end"
             android:fontFamily="sans-serif-medium"
             android:includeFontPadding="false"
-            android:maxLines="2"
             android:textAlignment="viewStart"
             android:textColor="@color/modern_pill_text"
             android:textSize="@dimen/modern_rail_label_size" />
@@ -39,20 +37,64 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
             android:duplicateParentState="true"
-            android:ellipsize="end"
             android:includeFontPadding="false"
-            android:maxLines="2"
             android:textAlignment="viewStart"
             android:textColor="@color/modern_pref_summary"
             android:textSize="@dimen/modern_dialog_page_summary_size" />
+
+        <!-- A separator row's line (see OptionItem#isSeparator): its only content -->
+        <View
+            android:id="@+id/modern_dialog_page_row_separator"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/modern_rail_divider"
+            android:background="@color/modern_white_10"
+            android:visibility="gone" />
     </LinearLayout>
 
-    <ImageView
-        android:id="@+id/modern_dialog_page_row_indicator"
-        android:layout_width="@dimen/modern_dialog_page_indicator"
-        android:layout_height="@dimen/modern_dialog_page_indicator"
+    <!-- The mark of the row: the switch or the checkbox of the panels (Modern.Pref.Switch, modernPrefCheckBoxStyle: on in the
+         accent of the scheme, dark on the white pill of the focused row), or an icon. All three are measured in every row and
+         only one shows (invisible, never gone): the slot is as wide as the switch everywhere, so the titles wrap at the same
+         width and the marks share one center. The row tells accessibility its state (ModernOptionRow). -->
+    <FrameLayout
+        android:id="@+id/modern_dialog_page_row_mark"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/modern_settings_row_padding"
-        android:duplicateParentState="true"
-        android:importantForAccessibility="no"
-        android:scaleType="fitCenter" />
+        android:duplicateParentState="true">
+
+        <Switch
+            android:id="@+id/modern_dialog_page_row_switch"
+            style="@style/Modern.Pref.Switch"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:background="@null"
+            android:clickable="false"
+            android:duplicateParentState="true"
+            android:focusable="false"
+            android:importantForAccessibility="no"
+            android:visibility="invisible" />
+
+        <CheckBox
+            android:id="@+id/modern_dialog_page_row_checkbox"
+            style="?attr/modernPrefCheckBoxStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:clickable="false"
+            android:duplicateParentState="true"
+            android:focusable="false"
+            android:importantForAccessibility="no"
+            android:visibility="invisible" />
+
+        <ImageView
+            android:id="@+id/modern_dialog_page_row_indicator"
+            android:layout_width="@dimen/modern_dialog_page_indicator"
+            android:layout_height="@dimen/modern_dialog_page_indicator"
+            android:layout_gravity="center"
+            android:duplicateParentState="true"
+            android:importantForAccessibility="no"
+            android:scaleType="fitCenter"
+            android:visibility="invisible" />
+    </FrameLayout>
 </com.liskovsoft.smartyoutubetv2.tv.ui.modern.widgets.ModernOptionRow>

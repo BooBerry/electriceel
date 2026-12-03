@@ -85,12 +85,18 @@ public class AccountSettingsPresenter extends BasePresenter<Void> {
         }
 
         List<OptionItem> optionItems = new ArrayList<>();
+        // None is the choice only without an account selected: its list's value is the account's name otherwise
+        boolean isAccountSelected = false;
+
+        for (Account account : accounts) {
+            isAccountSelected |= account.isSelected();
+        }
 
         optionItems.add(UiOptionItem.from(
                 getContext().getString(R.string.dialog_account_none), optionItem -> {
                     AccountSelectionPresenter.instance(getContext()).selectAccount(null);
                     settingsPresenter.closeDialog();
-                }, true
+                }, !isAccountSelected
         ));
 
         CharSequence accountName = " (" + getContext().getString(R.string.dialog_account_none) + ")";

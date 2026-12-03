@@ -5,8 +5,11 @@ import android.os.SystemClock;
 import android.view.KeyEvent;
 import android.view.View;
 
+import androidx.annotation.NonNull;
+
 
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
+import com.liskovsoft.smartyoutubetv2.common.misc.MotherActivity;
 import com.liskovsoft.smartyoutubetv2.common.app.views.AppDialogView;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.AppDialogActivity;
@@ -22,30 +25,70 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernStyle;
 public class ModernDialogActivity extends AppDialogActivity {
     private static final long PAGE_REQUEST_TTL_MS = 3_000;
     private static long sPageRequestedAt;
+    private static CharSequence sRequestedPath;
+    /**
+     * A page made again in a skin or a color scheme picked on it (see onThemePickedHere): what it showed, for the new one
+     */
+    private static ModernDialogPageView.State sRecreatedState;
+    private static final String KEY_PAGE = "modern_dialog_page";
+    private static final String KEY_PAGE_PATH = "modern_dialog_page_path";
     private ModernDialogPageView mPage;
+    /**
+     * Made again as a page (see onSaveInstanceState), where it was opened from
+     */
+    private boolean mIsRecreatedPage;
+    private CharSequence mRecreatedPath;
 
     /**
      * The next dialog (shown within a short time) is rendered as a page.
      */
     public static void requestPage() {
-        sPageRequestedAt = SystemClock.uptimeMillis();
+        requestPage(null);
     }
 
-    private static boolean consumePageRequest() {
+    /**
+     * @param path where it's opened from, e.g. "Settings - Accounts": its title's start when the dialog is shown later than the
+     *             opener's own title path is set (see AppDialogPresenter.setTitlePath), e.g. Accounts once the accounts are loaded
+     */
+    public static void requestPage(CharSequence path) {
+        sPageRequestedAt = SystemClock.uptimeMillis();
+        sRequestedPath = path;
+    }
+
+    /**
+     * @return the page asked for, null for none
+     */
+    private static PageRequest consumePageRequest() {
         boolean requested = sPageRequestedAt != 0 && SystemClock.uptimeMillis() - sPageRequestedAt < PAGE_REQUEST_TTL_MS;
+        PageRequest request = requested ? new PageRequest(sRequestedPath) : null;
         sPageRequestedAt = 0;
-        return requested;
+        sRequestedPath = null;
+        return request;
+    }
+
+    private static final class PageRequest {
+        final CharSequence path;
+
+        PageRequest(CharSequence path) {
+            this.path = path;
+        }
     }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        // Before the dialog view is made (in super.onCreate)
+        mIsRecreatedPage = savedInstanceState != null && savedInstanceState.getBoolean(KEY_PAGE);
+        mRecreatedPath = savedInstanceState != null ? savedInstanceState.getCharSequence(KEY_PAGE_PATH) : null;
         super.onCreate(savedInstanceState);
 
         // Lists of the panels (added by fragments at any time) fade at the edges instead of cutting rows
         View decor = getWindow().getDecorView();
         int color = ModernColorScheme.background(this);
+        // A page's lists fade into the page's own background (the classic one of the scheme in the hybrid skin, see
+        // ModernDialogPageView), a panel's into the panel's
+        int pageColor = ModernColorScheme.shelfBackground(this);
         int length = getResources().getDimensionPixelSize(R.dimen.modern_panel_fading_edge);
-        decor.getViewTreeObserver().addOnGlobalLayoutListener(() -> ModernEdgeFade.attachAll(decor, color, length));
+        decor.getViewTreeObserver().addOnGlobalLayoutListener(() -> ModernEdgeFade.attachAll(decor, mPage != null ? pageColor : color, length));
     }
 
     @Override
@@ -61,19 +104,87 @@ public class ModernDialogActivity extends AppDialogActivity {
 
     @Override
     protected AppDialogView onCreateDialogView() {
-        if (!consumePageRequest()) {
+        PageRequest request = mIsRecreatedPage ? new PageRequest(mRecreatedPath) : consumePageRequest();
+
+        if (request == null) {
             return super.onCreateDialogView();
         }
 
         overridePendingTransition(android.R.anim.fade_in, 0);
-        mPage = new ModernDialogPageView(this);
+        mPage = new ModernDialogPageView(this, request.path);
         setContentView(mPage);
 
         AppDialogPresenter presenter = AppDialogPresenter.instance(this);
         presenter.setView(mPage);
-        presenter.onViewInitialized();
+        ModernDialogPageView.State state = mIsRecreatedPage ? sRecreatedState : null;
+        sRecreatedState = null;
+
+        if (state != null) {
+            // Made again in a picked skin or color scheme: its pages as they were (the dialog was kept, see onDestroy)
+            mPage.restoreState(state);
+        } else {
+            presenter.onViewInitialized();
+        }
 
         return mPage;
+    }
+
+    /**
+     * A skin or a color scheme picked on the page (e.g. Skins, Color scheme options): it's made again in it at once, its pages
+     * as they were, the list the pick was made in included. Not a panel's: its dialog's data goes with it (see
+     * AppDialogActivity.isRecreatedOnThemeOrLocaleChange).
+     */
+    @Override
+    protected void onThemePickedHere() {
+        if (mPage == null) {
+            return;
+        }
+
+        // After the pick's own callback, which runs on the page
+        getWindow().getDecorView().post(() -> {
+            if (isFinishing() || isDestroyed() || mPage == null) {
+                return;
+            }
+
+            sRecreatedState = mPage.saveState();
+            recreate();
+        });
+    }
+
+    /**
+     * A skin with other screens picked on the page (Classic, which has side panels): the page goes, and its dialog opens again in
+     * that skin's panel over its screens, once they're back (when it can be built again, see AppDialogPresenter.getRebuild)
+     */
+    @Override
+    protected void onOtherScreensSkinPicked() {
+        if (mPage == null) {
+            return;
+        }
+
+        Runnable reopen = AppDialogPresenter.instance(this).getRebuild();
+
+        // After the pick's own callback, which runs on the page
+        getWindow().getDecorView().post(() -> {
+            if (isFinishing() || isDestroyed()) {
+                return;
+            }
+
+            if (reopen != null) {
+                MotherActivity.runAfterSkinReplaced(reopen);
+            }
+
+            finish();
+        });
+    }
+
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+
+        if (mPage != null) {
+            outState.putBoolean(KEY_PAGE, true);
+            outState.putCharSequence(KEY_PAGE_PATH, mPage.getRequestedPath());
+        }
     }
 
     @Override
@@ -105,7 +216,8 @@ public class ModernDialogActivity extends AppDialogActivity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        if (mPage != null) {
+        // Made again (a picked theme, see onThemePickedHere): the dialog stays for the new one
+        if (mPage != null && !isChangingConfigurations()) {
             AppDialogPresenter presenter = AppDialogPresenter.instance(this);
             if (presenter.getView() == mPage) {
                 presenter.onViewDestroyed();
