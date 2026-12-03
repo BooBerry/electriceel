@@ -622,6 +622,8 @@
     <string name="seek_interval">Razdoblje premotavanja</string>
     <string name="seek_interval_sec">%s sek</string>
     <string name="action_next_frame">Sljedeća sličica</string>
+    <string name="action_auto_hide_clocks">Automatski sakrij satove</string>
+    <string name="action_always_show_clocks">Uvijek prikaži satove</string>
     <string name="subtitle_system">Sustavski (Android postavke > Pristupačnost)</string>
     <string name="subtitle_scale">Veličina podnsalova</string>
     <string name="audio_sync_fix_desc">Alternativan način usklađivanja slike/zvuka. Smatra se zastarjelim, ali u određenim slučajevima može pomoći.</string>
@@ -788,8 +790,10 @@
     <string name="msg_player_error_subtitle_renderer">Odabrani format TITLOVA nije podržan.\nPokušajte odabrati drugi dugim pritiskom na tipku CC u playeru.\nAko ni to ne pomogne, pokušajte ponovno pokrenuti uređaj.</string>
     <string name="player_unexpected_error">Neočekivana greška reprodukcije</string>
     <string name="app_corner_clock">Početna: sat u gornjem desnom kutu</string>
-    <string name="player_corner_clock">Player: sat u gornjem desnom kutu</string>
-    <string name="player_corner_ending_time">Player: vrijeme završetka u gornjem desnom kutu</string>
+    <string name="player_corner_clock">Sat u gornjem desnom kutu</string>
+    <string name="player_corner_ending_time">Vrijeme završetka u gornjem desnom kutu</string>
+    <string name="player_corner_clocks_auto_hide">Trajno automatski sakrij satove u gornjem desnom kutu</string>
+    <string name="player_corner_clocks_button">Gumb za satove u gornjem desnom kutu</string>
     <string name="pin_playlist">Dodaj popis za reprodukciju na bočnu traku</string>
     <string name="pin_channel">Dodaj kanal na bočnu traku</string>
     <string name="unpin_group_from_sidebar">Ukloni grupu pretplata</string>
@@ -1034,7 +1038,8 @@
     <string name="long_press_for_settings">DUGO PRITISNITE ZA POSTAVKE</string>
     <string name="long_press_for_options">DUGO PRITISNITE ZA OPCIJE</string>
     <string name="device_specific_backup">Sigurnosna kopija samo za ovaj uređaj</string>
-    <string name="local_backup">Lokalna sigurnosna kopija</string>
+    <string name="local_backup">Lokalno sigurnosno kopiranje/obnova</string>
+    <string name="google_drive_backup_restore">Sigurnosno kopiranje/obnova na Google Drive</string>
     <string name="auto_backup">Automatska sigurnosna kopija (jednom dnevno)</string>
     <string name="repeat_mode_reverse_list">Reproduciraj videe s popisa ili kanala obrnutim redoslijedom</string>
     <string name="calm_msg">Ispravljamo problem. Povremeno provjerite ima li ažuriranja</string>
@@ -1095,6 +1100,14 @@
     <string name="rounded_card_corners">Zaobljeni kutovi kartica</string>
     <string name="app_restore_desc">NAPOMENA: Zip sigurnosne kopije treba ručno kopirati u ovu mapu ili putem upravitelja datoteka, koristite „Otvori pomoću“</string>
     <string name="app_backup_desc">NAPOMENA: Sigurnosna kopija bit će izrađena u zip formatu</string>
+    <string name="restore_smarttube_backup">Obnovi sigurnosnu kopiju SmartTubea</string>
+    <string name="restore_smarttube_backup_desc">Postavke i računi SmartTubea, iz njegove zip sigurnosne kopije ili mape, ili iz zipa koji odaberete</string>
+    <string name="choose_backup_file">Odaberi zip sigurnosne kopije</string>
+    <string name="smarttube_backup_access_hint">Bez pristupa svim datotekama aplikacija ne vidi sigurnosne kopije SmartTubea. Odaberite zip u upravitelju datoteka ili ga otvorite iz njega pomoću „Otvori pomoću“</string>
+    <string name="no_backup_in_file">U %s nema sigurnosne kopije</string>
+    <string name="backup_saved_on">Spremljeno %s</string>
+    <string name="restore_backup_of">Obnoviti %1$s, spremljeno %2$s?</string>
+    <string name="msg_restored_start_again">Obnovljeno. Aplikacija će se zatvoriti: ponovno je otvorite</string>
     <string name="add_video_to_watch_later">Dodaj u Gledaj kasnije</string>
     <string name="remove_video_to_watch_later">Ukloni iz Gledaj kasnije</string>
     <string name="add_remove_from_watch_later">Dodaj/Ukloni iz Gledaj kasnije</string>

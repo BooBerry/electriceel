@@ -621,6 +621,8 @@
   <string name="seek_interval">Gyorstekerési intervallum</string>
   <string name="seek_interval_sec">%s mp</string>
   <string name="action_next_frame">Következő képkocka</string>
+  <string name="action_auto_hide_clocks">Órák automatikus elrejtése</string>
+  <string name="action_always_show_clocks">Órák állandó megjelenítése</string>
   <string name="subtitle_system">Rendszerstílus (Android beállítások &gt; Kisegítő lehetőségek)</string>
   <string name="subtitle_scale">Felirat mérete</string>
   <string name="audio_sync_fix_desc">A hang/videó szinkronizálásának alternatív módja. Elavultnak tekinthető, de bizonyos esetekben segíthet.</string>
@@ -884,8 +886,10 @@
   <string name="play_next">Következő lejátszása</string>
   <string name="nothing_found">Nincs találat</string>
   <string name="app_corner_clock">Főoldal: aktuális idő a jobb felső sarokban</string>
-  <string name="player_corner_clock">Lejátszó: aktuális idő a jobb felső sarokban</string>
-  <string name="player_corner_ending_time">Lejátszó: befejezési idő a jobb felső sarokban</string>
+  <string name="player_corner_clock">Aktuális idő a jobb felső sarokban</string>
+  <string name="player_corner_ending_time">Befejezési idő a jobb felső sarokban</string>
+  <string name="player_corner_clocks_auto_hide">A jobb felső sarokban lévő órák állandó automatikus elrejtése</string>
+  <string name="player_corner_clocks_button">A jobb felső sarokban lévő órák gombja</string>
   <string name="hide_upcoming_channel">Közelgő premierek elrejtése a Csatornák menüből</string>
   <string name="hide_upcoming_home">Közelgő premierek elrejtése a Főoldalon</string>
   <string name="hide_watched_from_subscriptions">Megnézett videók elrejtése a Feliratkozások menüből</string>
@@ -944,7 +948,8 @@
   <string name="long_press_for_settings">HOSSZAN MEGNYOMVA: Beállítások</string>
   <string name="long_press_for_options">HOSSZAN MEGNYOMVA: Opciók</string>
   <string name="device_specific_backup">Biztonsági mentés csak ehhez az eszközhöz</string>
-  <string name="local_backup">Helyi biztonsági mentés</string>
+  <string name="local_backup">Helyi biztonsági mentés/visszaállítás</string>
+  <string name="google_drive_backup_restore">Google Drive biztonsági mentés/visszaállítás</string>
   <string name="auto_backup">Automatikus biztonsági mentés (naponta egyszer)</string>
   <string name="repeat_mode_reverse_list">Játssza le a lejátszási listát vagy a csatornavideókat fordított sorrendben</string>
   <string name="unpin_group_from_sidebar">A csoport eltávolítása</string>
@@ -1039,6 +1044,14 @@
   <string name="unhide_channel_pages">Csatornaoldalak</string>
   <string name="app_restore_desc">MEGJEGYZÉS: A biztonsági mentési zip fájlt ebbe a mappába kell másolni manuálisan vagy a fájlkezelőben, használja a \'Megnyitás ezzel\'</string>
   <string name="app_backup_desc">MEGJEGYZÉS: A biztonsági mentés zip formátumban készül</string>
+  <string name="restore_smarttube_backup">SmartTube biztonsági mentés visszaállítása</string>
+  <string name="restore_smarttube_backup_desc">A SmartTube beállításai és fiókjai, a biztonsági mentés zip fájljából vagy mappájából, vagy egy választott zip fájlból</string>
+  <string name="choose_backup_file">Biztonsági mentés zip kiválasztása</string>
+  <string name="smarttube_backup_access_hint">Az összes fájlhoz való hozzáférés nélkül az alkalmazás nem látja a SmartTube mentéseit. Válassza ki a zip fájlt egy fájlkezelőben, vagy nyissa meg onnan a \'Megnyitás ezzel\' paranccsal</string>
+  <string name="no_backup_in_file">Nincs biztonsági mentés itt: %s</string>
+  <string name="backup_saved_on">Mentve: %s</string>
+  <string name="restore_backup_of">Visszaállítja ezt: %1$s (mentve: %2$s)?</string>
+  <string name="msg_restored_start_again">Visszaállítva. Az alkalmazás bezárul: nyissa meg újra</string>
   <string name="add_video_to_watch_later">Hozzáadás a Watchhoz később</string>
   <string name="remove_video_to_watch_later">Eltávolítás a Watchból később</string>
   <string name="add_remove_from_watch_later">Hozzáadás/eltávolítás a Megtekintés később listáról</string>

@@ -629,6 +629,8 @@
   <string name="seek_interval">Intervalle de navigation vidéo</string>
   <string name="seek_interval_sec">%s sec</string>
   <string name="action_next_frame">Image suivante</string>
+  <string name="action_auto_hide_clocks">Masquer automatiquement les horloges</string>
+  <string name="action_always_show_clocks">Toujours afficher les horloges</string>
   <string name="subtitle_system">Style du système (Paramètres Android &gt; Accessibilité)</string>
   <string name="subtitle_scale">Échelle des sous-titres</string>
   <string name="audio_sync_fix_desc">Un moyen alternatif de synchroniser l\'audio/vidéo considéré comme obsolète mais pouvant aider dans certains cas.</string>
@@ -881,8 +883,10 @@
   <string name="prefer_avc_over_vp9_desc">ATT: 1080p maximum</string>
   <string name="share_qr_link">Lien de partage (QR code)</string>
   <string name="app_corner_clock">Accueil: horloge en haut à droite</string>
-  <string name="player_corner_clock">Lecteur: horloge en haut à droite</string>
-  <string name="player_corner_ending_time">Lecteur: heure de fin dans le coin supérieur droit</string>
+  <string name="player_corner_clock">Horloge en haut à droite</string>
+  <string name="player_corner_ending_time">Heure de fin dans le coin supérieur droit</string>
+  <string name="player_corner_clocks_auto_hide">Masquage automatique permanent des horloges en haut à droite</string>
+  <string name="player_corner_clocks_button">Bouton des horloges en haut à droite</string>
   <string name="hide_shorts_channel">Masquer les shorts de la chaîne</string>
   <string name="news_row_name">Nouvelles</string>
   <string name="hide_upcoming_channel">Masquer les nouvelles de la chaîne</string>
@@ -939,7 +943,8 @@
   <string name="delete_playlist_fmt">Supprimer la playlist %s ?</string>
   <string name="player_exit_shortcut">Quitter le lecteur</string>
   <string name="device_specific_backup">Sauvegarde pour cet appareil uniquement</string>
-  <string name="local_backup">Sauvegarde locale</string>
+  <string name="local_backup">Sauvegarde/restauration locale</string>
+  <string name="google_drive_backup_restore">Sauvegarde/restauration Google Drive</string>
   <string name="long_press_for_options">APPUYEZ LONGUEMENT POUR OUVRIR LES OPTIONS</string>
   <string name="auto_backup">Sauvegarde automatique (une fois par jour)</string>
   <string name="repeat_mode_reverse_list">Lire la playlist ou les vidéos de la chaîne dans l\'ordre inverse</string>
@@ -1032,6 +1037,14 @@
   <string name="rounded_card_corners">Coins de carte arrondis</string>
   <string name="app_restore_desc">NOTE: Le fichier zip de sauvegarde doit être copié manuellement dans ce dossier ou via le gestionnaire de fichiers, en utilisant \'Ouvrir avec\'</string>
   <string name="app_backup_desc">NOTE: La sauvegarde sera créée au format zip</string>
+  <string name="restore_smarttube_backup">Restaurer une sauvegarde de SmartTube</string>
+  <string name="restore_smarttube_backup_desc">Les paramètres et les comptes de SmartTube, depuis le zip ou le dossier de sa sauvegarde, ou un zip de votre choix</string>
+  <string name="choose_backup_file">Choisir un zip de sauvegarde</string>
+  <string name="smarttube_backup_access_hint">Sans l\'accès à tous les fichiers, l\'application ne voit pas les sauvegardes de SmartTube. Choisissez le zip dans un gestionnaire de fichiers ou ouvrez-le avec \'Ouvrir avec\'</string>
+  <string name="no_backup_in_file">Aucune sauvegarde dans %s</string>
+  <string name="backup_saved_on">Enregistrée le %s</string>
+  <string name="restore_backup_of">Restaurer %1$s, enregistrée le %2$s ?</string>
+  <string name="msg_restored_start_again">Restauré. L\'application va se fermer : rouvrez-la</string>
   <string name="add_video_to_watch_later">Ajouter à Regarder plus tard</string>
   <string name="player_unexpected_error">Erreur de lecture inattendue</string>
   <string name="remove_from_search_history">Supprimer de l\'historique de recherche</string>

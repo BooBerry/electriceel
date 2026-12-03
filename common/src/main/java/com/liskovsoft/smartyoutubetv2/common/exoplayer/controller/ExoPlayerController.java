@@ -23,6 +23,7 @@ import com.google.android.exoplayer2.source.MediaSource;
 import com.google.android.exoplayer2.source.MergingMediaSource;
 import com.google.android.exoplayer2.source.TrackGroupArray;
 import com.google.android.exoplayer2.source.sabr.SabrMediaSource;
+import com.google.android.exoplayer2.source.sabr.SabrSegmentTimes;
 import com.google.android.exoplayer2.source.sabr.manifest.SabrManifest;
 import com.google.android.exoplayer2.source.sabr.manifest.SabrManifestParser;
 import com.google.android.exoplayer2.trackselection.DefaultTrackSelector;
@@ -202,7 +203,7 @@ public class ExoPlayerController implements Player.EventListener {
 
             if (isTimedLoad(mediaLoadData)) {
                 VideoStarts.onLoadStarted(mediaLoadData.dataType == C.DATA_TYPE_MEDIA_INITIALIZATION, isVideoLoad(mediaLoadData),
-                        mediaLoadData.trackType == C.TRACK_TYPE_AUDIO, loadEventInfo.elapsedRealtimeMs);
+                        mediaLoadData.trackType == C.TRACK_TYPE_AUDIO, loadEventInfo.elapsedRealtimeMs, getMediaStartMs(mediaLoadData));
             }
         }
 
@@ -230,9 +231,12 @@ public class ExoPlayerController implements Player.EventListener {
             }
 
             if (isTimedLoad(mediaLoadData)) {
+                // A SABR segment's start, as its media header said (the chunk's own was guessed when asked for)
+                long segmentStartMs = SabrSegmentTimes.take(loadEventInfo.dataSpec.uri.toString());
                 VideoStarts.onLoad(mediaLoadData.dataType == C.DATA_TYPE_MEDIA_INITIALIZATION, isVideoLoad(mediaLoadData),
                         mediaLoadData.trackType == C.TRACK_TYPE_AUDIO, loadEventInfo.elapsedRealtimeMs - loadEventInfo.loadDurationMs,
-                        loadEventInfo.elapsedRealtimeMs, loadEventInfo.bytesLoaded);
+                        loadEventInfo.elapsedRealtimeMs, loadEventInfo.bytesLoaded,
+                        segmentStartMs >= 0 ? segmentStartMs : getMediaStartMs(mediaLoadData), segmentStartMs >= 0);
             }
         }
 
@@ -264,6 +268,14 @@ public class ExoPlayerController implements Player.EventListener {
          */
         private boolean isTimedLoad(MediaLoadData mediaLoadData) {
             return mediaLoadData.dataType == C.DATA_TYPE_MEDIA || mediaLoadData.dataType == C.DATA_TYPE_MEDIA_INITIALIZATION;
+        }
+
+        /**
+         * Where in the media the load's segment begins, -1 for not known
+         */
+        private long getMediaStartMs(MediaLoadData mediaLoadData) {
+            return mediaLoadData.mediaStartTimeMs != C.TIME_UNSET && mediaLoadData.mediaStartTimeMs >= 0
+                    ? mediaLoadData.mediaStartTimeMs : -1;
         }
 
         /**
@@ -328,6 +340,12 @@ public class ExoPlayerController implements Player.EventListener {
         if (mPlayer != null) {
             failure.position(mPlayer.getCurrentPosition(), mPlayer.getDuration())
                     .formats(getVideoFormat(), getAudioFormat());
+        }
+
+        // A card's preview refused: how old its formats were, whether cached, and its fetch's answers (3FE9JHPQ, see FormatAttempts)
+        if (mIsEmbed && (responseCode == 401 || responseCode == 403)) {
+            Video video = getVideo();
+            FormatAttempts.addRefusedPreviewDetails(failure, video != null ? video.videoId : FormatAttempts.getVideoId());
         }
 
         if (switched) {
@@ -396,6 +414,7 @@ public class ExoPlayerController implements Player.EventListener {
             sample.soundBuffers = SilenceDetector.getSoundBuffers();
             sample.stalls = FormatAttempts.getStalls();
             sample.stallMs = FormatAttempts.getStallMs();
+            sample.longestStallMs = FormatAttempts.getLongestStallMs();
             sample.playedMs = FormatAttempts.getPlayedMs();
 
             if (mAudioClockInfo != null) {
@@ -503,11 +522,18 @@ public class ExoPlayerController implements Player.EventListener {
                 .detail("silentMs", sample.silentMs)
                 .detail("stalls", sample.stalls)
                 .detail("stallMs", sample.stallMs)
+                .detail("longestStallMs", sample.longestStallMs)
                 .detail("playedMs", sample.playedMs);
 
         if (PlaybackHealth.KIND_START_FROZEN.equals(kind)) {
             failure.detail("frozenMs", mHealth.getStartFrozenMs());
             failure.detail("clockStill", mHealth.isStartClockStill());
+        }
+
+        // The clock stood still with no AudioTrack position past 0: the player waited for its audio to start (9EABRFQF #1, D8W9FGTK #1)
+        if (PlaybackHealth.KIND_START_FROZEN.equals(kind) && mHealth.isStartClockStill()
+                || PlaybackHealth.KIND_VIDEO_FROZEN.equals(kind) && mHealth.isClockStuck()) {
+            failure.detail("noAudioPosition", mHealth.isClockStillWithoutAudio());
         }
 
         // What held the main thread longest since the source was prepared: a health sample 1.6 s late, its frames dropped after, didn't
@@ -580,16 +606,24 @@ public class ExoPlayerController implements Player.EventListener {
         // A tunneled decoder shows the frames itself: where it's at against the position (see TunneledFrames)
         VideoDecoderState.addTunnelingDetails(failure);
 
+        // A track too small to carry a sound (see PlaybackHealth#isSoundlessBitrate): the video has none, the stream worked
+        int soundlessKbps = PlaybackHealth.KIND_AUDIO_SILENT.equals(kind) ? getSoundlessAudioKbps() : -1;
+
         // Silent for all it played (the stream's), or for a long stretch of a sound that came (a quiet part: the video's): the fix is of the
         // first (see ErrorFixerController#applySilentAudioFallback)
         if (PlaybackHealth.KIND_AUDIO_SILENT.equals(kind)) {
             failure.detail("silentFromStart", PlaybackHealth.isSilentFromStart(sample));
+
+            if (soundlessKbps >= 0) {
+                failure.detail("soundlessAudioKbps", soundlessKbps);
+            }
         }
 
-        // The stream that didn't work: frame drops and stalls play, worse. A clock that stands still isn't the video stream's.
+        // The stream that didn't work: frame drops and stalls play, worse. A clock that stands still isn't the video stream's. Nor a
+        // soundless track's silence (QNXREAK6 #1-#3: a 35 s Short's Opus at 3 kbps, its audio counted failed each time it was played).
         if (PlaybackHealth.KIND_NO_VIDEO.equals(kind) || PlaybackHealth.KIND_VIDEO_FROZEN.equals(kind) && !isClockStuck) {
             FormatAttempts.onStreamFailed(true);
-        } else if (PlaybackHealth.KIND_AUDIO_SILENT.equals(kind) && PlaybackHealth.isSilentFromStart(sample)) {
+        } else if (PlaybackHealth.KIND_AUDIO_SILENT.equals(kind) && PlaybackHealth.isSilentFromStart(sample) && soundlessKbps < 0) {
             FormatAttempts.onStreamFailed(false);
         }
 
@@ -1098,6 +1132,17 @@ public class ExoPlayerController implements Player.EventListener {
 
     public FormatItem getAudioFormat() {
         return getSelectedFormat(TrackSelectorManager.RENDERER_INDEX_AUDIO);
+    }
+
+    /**
+     * Of the audio track playing, when it's too small to carry a sound (see PlaybackHealth#isSoundlessBitrate): its bitrate, in kbps as
+     * the attempts name it (see PlayerFailure#describeAudio: "opus 3k" was 4 rounded), -1 when it isn't or isn't known
+     */
+    private int getSoundlessAudioKbps() {
+        FormatItem audio = getAudioFormat();
+        Format format = audio != null && audio.getTrack() != null ? audio.getTrack().format : null;
+
+        return format != null && PlaybackHealth.isSoundlessBitrate(format.bitrate) ? format.bitrate / 1_000 : -1;
     }
 
     public FormatItem getSubtitleFormat() {

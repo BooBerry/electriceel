@@ -2,11 +2,13 @@ package com.liskovsoft.smartyoutubetv2.tv.ui.modern.browse;
 
 import android.content.Context;
 import android.graphics.Canvas;
+import android.graphics.drawable.Drawable;
 import android.util.AttributeSet;
 import android.view.FocusFinder;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewParent;
 import android.widget.FrameLayout;
 import android.widget.HorizontalScrollView;
 import android.widget.ImageView;
@@ -17,12 +19,23 @@ import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 
 import com.bumptech.glide.Glide;
+import com.bumptech.glide.RequestBuilder;
+import com.bumptech.glide.load.DataSource;
+import com.bumptech.glide.load.engine.GlideException;
 import com.bumptech.glide.load.resource.bitmap.CircleCrop;
+import com.bumptech.glide.request.RequestListener;
+import com.bumptech.glide.request.target.Target;
 import com.liskovsoft.mediaserviceinterfaces.oauth.Account;
+import com.liskovsoft.smartyoutubetv2.common.utils.ImageRefresh;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.widgets.ModernRingFrame;
+import com.liskovsoft.smartyoutubetv2.tv.util.NetworkReturn;
+import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Profile picker: one round tile per account, an "add account" tile and the guest button.
@@ -33,6 +46,9 @@ public class ModernAccountPickerView extends FrameLayout {
     private View mGuest;
     private float mRingExtent;
     private Listener mListener;
+    // The avatars that failed to load, with their urls
+    private final Map<ImageView, String> mFailedAvatars = new HashMap<>();
+    private final NetworkReturn.Listener mNetworkListener = this::onNetworkReturned;
 
     public interface Listener {
         void onAccountSelected(@Nullable Account account);
@@ -76,6 +92,8 @@ public class ModernAccountPickerView extends FrameLayout {
 
     public void setAccounts(List<Account> accounts) {
         mAccounts.removeAllViews();
+        mFailedAvatars.clear();
+        NetworkReturn.removeListener(mNetworkListener);
         int gap = getResources().getDimensionPixelSize(R.dimen.modern_picker_gap);
         View focus = null;
 
@@ -126,7 +144,7 @@ public class ModernAccountPickerView extends FrameLayout {
         name.setText(account.getName() != null ? account.getName() : account.getEmail());
         handle.setText(account.getName() != null ? account.getEmail() : null);
         handle.setVisibility(handle.getText().length() > 0 ? View.VISIBLE : View.GONE);
-        Glide.with(getContext()).load(account.getAvatarImageUrl()).transform(new CircleCrop()).into(avatar);
+        loadAvatar(avatar, account.getAvatarImageUrl(), false);
 
         frame.setOnClickListener(v -> mListener.onAccountSelected(account));
         settings.setOnClickListener(v -> mListener.onAccountSettings());
@@ -135,6 +153,84 @@ public class ModernAccountPickerView extends FrameLayout {
         frame.setExtraFocusListener(focusListener);
         settings.setOnFocusChangeListener(focusListener);
         updateTile(tile);
+    }
+
+    /**
+     * The account icon in the avatar's place while it loads, and if it fails or the account has none. A failed one is loaded again
+     * when the network comes back, while the picker is shown.
+     *
+     * @param keepShown the avatar shown stays till the new one is in (it changed at its url, see ImageRefresh)
+     */
+    private void loadAvatar(ImageView avatar, @Nullable String url, boolean keepShown) {
+        Drawable shown = keepShown ? ViewUtil.copyOfImage(avatar) : null;
+        long version = ImageRefresh.getVersion(getContext(), url);
+        RequestBuilder<Drawable> request = Glide.with(getContext())
+                .load(url)
+                .signature(ImageRefresh.getSignature(version))
+                .transform(new CircleCrop());
+        request = shown != null ? request.placeholder(shown) : request.placeholder(R.drawable.modern_ic_account_circle);
+        request.error(R.drawable.modern_ic_account_circle)
+                .listener(new RequestListener<Drawable>() {
+                    @Override
+                    public boolean onLoadFailed(@Nullable GlideException e, Object model, Target<Drawable> target, boolean isFirstResource) {
+                        // Not a tile of the accounts set before (see setAccounts)
+                        if (url != null && isCurrentTile(avatar)) {
+                            mFailedAvatars.put(avatar, url);
+                            if (isAttachedToWindow()) {
+                                NetworkReturn.addListener(getContext(), mNetworkListener);
+                            }
+                        }
+
+                        return false;
+                    }
+
+                    @Override
+                    public boolean onResourceReady(Drawable resource, Object model, Target<Drawable> target, DataSource dataSource, boolean isFirstResource) {
+                        // Kept through the retries, till each loads, so a return during one isn't missed
+                        if (mFailedAvatars.remove(avatar) != null && mFailedAvatars.isEmpty()) {
+                            NetworkReturn.removeListener(mNetworkListener);
+                        }
+
+                        ImageRefresh.onShown(getContext(), model, version, dataSource, () -> {
+                            if (isAttachedToWindow() && isCurrentTile(avatar)) {
+                                loadAvatar(avatar, url, true);
+                            }
+                        });
+
+                        return false;
+                    }
+                })
+                .into(avatar);
+    }
+
+    /**
+     * The avatar is in its ring frame, in its tile, in the row of accounts
+     */
+    private boolean isCurrentTile(ImageView avatar) {
+        ViewParent frame = avatar.getParent();
+        ViewParent tile = frame != null ? frame.getParent() : null;
+        return tile != null && tile.getParent() == mAccounts;
+    }
+
+    private void onNetworkReturned() {
+        for (Map.Entry<ImageView, String> failed : new ArrayList<>(mFailedAvatars.entrySet())) {
+            loadAvatar(failed.getKey(), failed.getValue(), false);
+        }
+    }
+
+    @Override
+    protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+
+        if (!mFailedAvatars.isEmpty()) {
+            NetworkReturn.addListener(getContext(), mNetworkListener);
+        }
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        super.onDetachedFromWindow();
+        NetworkReturn.removeListener(mNetworkListener);
     }
 
     private void bindAdd(View tile) {

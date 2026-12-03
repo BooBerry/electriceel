@@ -47,23 +47,31 @@ public final class Ipv6AwareUrlLoader implements ModelLoader<GlideUrl, InputStre
     }
 
     /**
-     * The app's client with Glide's timeouts. Not its interceptors (e.g. the profiler of the debug builds would hold every image).
+     * The app's client with Glide's timeouts
      */
     private static OkHttpClient getClient(int timeoutMs) {
         if (sClient == null) {
             synchronized (Ipv6AwareUrlLoader.class) {
                 if (sClient == null) {
-                    OkHttpClient.Builder builder = OkHttpManager.instance().getClient().newBuilder()
-                            .connectTimeout(timeoutMs, TimeUnit.MILLISECONDS)
-                            .readTimeout(timeoutMs, TimeUnit.MILLISECONDS);
-                    builder.interceptors().clear();
-                    builder.networkInterceptors().clear();
-                    sClient = builder.build();
+                    sClient = newClient(timeoutMs);
                 }
             }
         }
 
         return sClient;
+    }
+
+    /**
+     * The app's client for the images (also their checks, see ImageRefresh). Not its interceptors (e.g. the profiler of the debug
+     * builds would hold every image).
+     */
+    static OkHttpClient newClient(int timeoutMs) {
+        OkHttpClient.Builder builder = OkHttpManager.instance().getClient().newBuilder()
+                .connectTimeout(timeoutMs, TimeUnit.MILLISECONDS)
+                .readTimeout(timeoutMs, TimeUnit.MILLISECONDS);
+        builder.interceptors().clear();
+        builder.networkInterceptors().clear();
+        return builder.build();
     }
 
     public static final class Factory implements ModelLoaderFactory<GlideUrl, InputStream> {

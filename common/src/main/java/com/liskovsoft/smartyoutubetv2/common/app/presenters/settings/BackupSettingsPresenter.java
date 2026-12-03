@@ -86,14 +86,14 @@ public class BackupSettingsPresenter extends BasePresenter<Void> {
     }
 
     private void appendGDriveBackupCategory(SettingsRows settingsPresenter) {
-        settingsPresenter.appendSingleButton(UiOptionItem.from("Google Drive", optionItem -> {
+        settingsPresenter.appendSingleButton(UiOptionItem.from(getContext().getString(R.string.google_drive_backup_restore), optionItem -> {
             AppDialogPresenter settingsPresenter2 = AppDialogPresenter.instance(getContext());
             appendGDriveBackupSettings(settingsPresenter2);
             appendGDriveRestoreSettings(settingsPresenter2);
             // NOTE: google account doesn't have a name or email
             appendGDriveAutoBackupButton(settingsPresenter2);
             appendGDriveMiscButtons(settingsPresenter2);
-            settingsPresenter2.showDialog("Google Drive");
+            settingsPresenter2.showDialog(getContext().getString(R.string.google_drive_backup_restore));
         }));
     }
 
@@ -220,6 +220,12 @@ public class BackupSettingsPresenter extends BasePresenter<Void> {
                         }
                     });
                 }));
+
+        // SmartTube keeps its backups where, and under names, the restore above doesn't look for them
+        options.add(UiOptionItem.from(
+                getContext().getString(R.string.restore_smarttube_backup),
+                getContext().getString(R.string.restore_smarttube_backup_desc),
+                option -> SmartTubeRestorePresenter.instance(getContext()).start()));
     }
 
     private void appendSubscriptionsBackupButton(SettingsRows settingsPresenter) {

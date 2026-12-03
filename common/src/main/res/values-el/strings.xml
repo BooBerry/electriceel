@@ -614,6 +614,8 @@
   <string name="seek_interval">Αναζήτηση μεσοδιαστήματος</string>
   <string name="seek_interval_sec">%s δλ</string>
   <string name="action_next_frame">Επόμενο καρέ</string>
+  <string name="action_auto_hide_clocks">Αυτόματη απόκρυψη των ρολογιών</string>
+  <string name="action_always_show_clocks">Μόνιμη εμφάνιση των ρολογιών</string>
   <string name="subtitle_system">Στυλ συστήματος (ρυθμίσεις Android &gt; Προσβασιμότητα)</string>
   <string name="subtitle_scale">Κλίμακα υπότιτλου</string>
   <string name="audio_sync_fix_desc">Ένας εναλλακτικός τρόπος συγχρονισμού ήχου/εικόνας. Θεωρείται απαρχαιωμένος, μπορεί σε κάποιες περιπτώσεις να βοηθήσει.</string>
@@ -894,8 +896,10 @@
   <string name="hide_shorts_channel">Απόκρυψη shorts από το Κανάλι</string>
   <string name="pin_channel">Προσθήκη καναλιού στην πλαϊνή γραμμή</string>
   <string name="pin_playlist">Προσθήκη λίστας αναπαραγωγής στην πλαϊνή γραμμή</string>
-  <string name="player_corner_ending_time">Πρόγραμμα Αναπαραγωγής: πάνω δεξιά γωνία ώρα λήξης</string>
-  <string name="player_corner_clock">Πρόγραμμα Αναπαραγωγής: ρολόι πάνω δεξιά γωνία</string>
+  <string name="player_corner_ending_time">Πάνω δεξιά γωνία ώρα λήξης</string>
+  <string name="player_corner_clocks_auto_hide">Μόνιμη αυτόματη απόκρυψη των ρολογιών πάνω δεξιά</string>
+  <string name="player_corner_clocks_button">Κουμπί ρολογιών πάνω δεξιά γωνία</string>
+  <string name="player_corner_clock">Ρολόι πάνω δεξιά γωνία</string>
   <string name="app_corner_clock">Αρχική: πάνω δεξιά γωνία ώρα λήξης</string>
   <string name="msg_player_error_subtitle_renderer">Η επιλεγμένη μορφή ΥΠΟΤΙΤΛΟΥ δεν υποστηρίζεται.\nΔοκιμάστε να επιλέξετε άλλη πατώντας παρατεταμένα το κουμπί CC στη συσκευή αναπαραγωγής.\nΕάν αυτό δεν σας βοηθήσει, δοκιμάστε να επανεκκινήσετε τη συσκευή.</string>
   <string name="msg_player_error_audio_renderer">Η επιλεγμένη μορφή ΗΧΟΥ δεν υποστηρίζεται.\nΔοκιμάστε να επιλέξετε άλλη πατώντας το κουμπί HQ στη συσκευή αναπαραγωγής.\nΕάν αυτό δεν σας βοηθήσει, δοκιμάστε να επανεκκινήσετε τη συσκευή.</string>
@@ -944,7 +948,8 @@
   <string name="long_press_for_settings">ΠΑΤΗΣΤΕ ΠΑΡΑΤΕΤΑΜΕΝΑ ΓΙΑ ΡΥΘΜΙΣΕΙΣ</string>
   <string name="long_press_for_options">ΠΑΤΗΣΤΕ ΠΑΡΑΤΕΤΑΜΕΝΑ ΓΙΑ ΕΠΙΛΟΓΕΣ</string>
   <string name="device_specific_backup">Δημιουργία αντιγράφων ασφαλείας μόνο για αυτήν τη συσκευή</string>
-  <string name="local_backup">Τοπικό αντίγραφο ασφαλείας</string>
+  <string name="local_backup">Τοπικό αντίγραφο ασφαλείας/επαναφορά</string>
+  <string name="google_drive_backup_restore">Αντίγραφο ασφαλείας/επαναφορά στο Google Drive</string>
   <string name="auto_backup">Αυτόματη δημιουργία αντιγράφων ασφαλείας (μία φορά την ημέρα)</string>
   <string name="repeat_mode_reverse_list">Παίξτε τη λίστα αναπαραγωγής ή τα βίντεο του καναλιού με αντίστροφη σειρά</string>
   <string name="calm_msg">Διορθώνουμε το πρόβλημα. Ελέγχετε για ενημερώσεις ανά διαστήματα</string>
@@ -1031,6 +1036,14 @@
   <string name="rounded_card_corners">Στρογγυλεμένες γωνίες καρτών</string>
   <string name="app_restore_desc">ΣΗΜΕΙΩΣΗ: Το αρχείο zip του αντιγράφου ασφαλείας πρέπει να αντιγραφεί χειροκίνητα σε αυτόν τον φάκελο ή, μέσω του διαχειριστή αρχείων, να χρησιμοποιήσετε την επιλογή «Άνοιγμα με».</string>
   <string name="app_backup_desc">ΣΗΜΕΙΩΣΗ: Το αντίγραφο ασφαλείας θα δημιουργηθεί σε μορφή zip.</string>
+  <string name="restore_smarttube_backup">Επαναφορά αντιγράφου ασφαλείας του SmartTube</string>
+  <string name="restore_smarttube_backup_desc">Οι ρυθμίσεις και οι λογαριασμοί του SmartTube, από το zip ή τον φάκελο του αντιγράφου του, ή από ένα zip που επιλέγετε</string>
+  <string name="choose_backup_file">Επιλογή zip αντιγράφου ασφαλείας</string>
+  <string name="smarttube_backup_access_hint">Χωρίς πρόσβαση σε όλα τα αρχεία η εφαρμογή δεν βλέπει τα αντίγραφα του SmartTube. Επιλέξτε το zip σε διαχειριστή αρχείων ή ανοίξτε το από εκεί με «Άνοιγμα με»</string>
+  <string name="no_backup_in_file">Δεν υπάρχει αντίγραφο ασφαλείας στο %s</string>
+  <string name="backup_saved_on">Αποθηκεύτηκε %s</string>
+  <string name="restore_backup_of">Επαναφορά του %1$s, αποθηκευμένου %2$s;</string>
+  <string name="msg_restored_start_again">Έγινε επαναφορά. Η εφαρμογή θα κλείσει: ανοίξτε την ξανά</string>
   <string name="add_video_to_watch_later">Προσθήκη στα «Παρακολούθηση αργότερα»</string>
   <string name="remove_video_to_watch_later">Αφαίρεση από τα «Παρακολούθηση αργότερα»</string>
   <string name="add_remove_from_watch_later">Προσθήκη/Αφαίρεση από τα «Παρακολούθηση αργότερα»</string>

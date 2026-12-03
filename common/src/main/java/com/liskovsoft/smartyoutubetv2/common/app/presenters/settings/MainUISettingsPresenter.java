@@ -37,7 +37,6 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData.ColorScheme;
 import com.liskovsoft.smartyoutubetv2.common.misc.MotherActivity;
 import com.liskovsoft.smartyoutubetv2.common.misc.Skins;
-import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.utils.ClickbaitRemover;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
@@ -55,7 +54,6 @@ import java.util.Set;
 public class MainUISettingsPresenter extends BasePresenter<Void> {
     private final MainUIData mMainUIData;
     private final GeneralData mGeneralData;
-    private final PlayerData mPlayerData;
     private final DeArrowData mDeArrowData;
     private final SidebarService mSidebarService;
     private boolean mRestartApp;
@@ -70,7 +68,6 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
         super(context);
         mMainUIData = MainUIData.instance(context);
         mGeneralData = GeneralData.instance(context);
-        mPlayerData = PlayerData.instance(context);
         mDeArrowData = DeArrowData.instance(context);
         mSidebarService = SidebarService.instance(context);
     }
@@ -164,7 +161,8 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
     }
 
     /**
-     * The Time options card of the User interface settings, in General: the time format and the clocks (were in Misc)
+     * The Time options card of the User interface settings, in General: the time format and the clock of Home (were in Misc). The
+     * clocks of the player are in its own Time options (see PlayerSettingsPresenter.showTime).
      */
     public void showTime() {
         AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.settings_time_options),
@@ -194,14 +192,6 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
                     mRestartApp = true;
                 },
                 mGeneralData.isGlobalClockEnabled()));
-
-        options.add(UiOptionItem.from(getContext().getString(R.string.player_corner_clock),
-                option -> mPlayerData.setGlobalClockEnabled(option.isSelected()),
-                mPlayerData.isGlobalClockEnabled()));
-
-        options.add(UiOptionItem.from(getContext().getString(R.string.player_corner_ending_time),
-                option -> mPlayerData.setGlobalEndingTimeEnabled(option.isSelected()),
-                mPlayerData.isGlobalEndingTimeEnabled()));
 
         settingsPresenter.appendCheckedCategory(getContext().getString(R.string.settings_time_options), options);
     }

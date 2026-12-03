@@ -617,6 +617,8 @@
   <string name="seek_interval">跳轉間隔</string>
   <string name="seek_interval_sec">%s 秒</string>
   <string name="action_next_frame">下一個影格</string>
+  <string name="action_auto_hide_clocks">自動隱藏時鐘</string>
+  <string name="action_always_show_clocks">一律顯示時鐘</string>
   <string name="subtitle_system">系統樣式（Android 設定 &gt; 輔助功能）</string>
   <string name="subtitle_scale">字幕比例</string>
   <string name="force_legacy_codecs_desc">大幅改善低階裝置上的效能，最高解析度僅支援 720p。</string>
@@ -863,8 +865,10 @@
   <string name="enter_account_password">請輸入你的帳號密碼</string>
   <string name="share_qr_link">分享連結（QR Code）</string>
   <string name="app_corner_clock">首頁：右上角時鐘</string>
-  <string name="player_corner_clock">播放器：右上角時鐘</string>
-  <string name="player_corner_ending_time">播放器：右上角結束時間</string>
+  <string name="player_corner_clock">右上角時鐘</string>
+  <string name="player_corner_ending_time">右上角結束時間</string>
+  <string name="player_corner_clocks_auto_hide">永久自動隱藏右上角時鐘</string>
+  <string name="player_corner_clocks_button">右上角時鐘按鈕</string>
   <string name="hide_shorts_channel">隱藏頻道中的 Shorts</string>
   <string name="news_row_name">新聞</string>
   <string name="hide_upcoming_channel">隱藏頻道中的即將播出內容</string>
@@ -944,7 +948,8 @@
   <string name="keep_finished_activities">保留已完成的畫面</string>
   <string name="lb_playback_controls_closed_captioning_disable">停用隱藏式字幕</string>
   <string name="lb_playback_controls_closed_captioning_enable">啟用隱藏式字幕</string>
-  <string name="local_backup">本機備份</string>
+  <string name="local_backup">本機備份/還原</string>
+  <string name="google_drive_backup_restore">Google 雲端硬碟備份/還原</string>
   <string name="long_press_for_options">長按以進行設定</string>
   <string name="long_press_for_settings">長按以進行設定</string>
   <string name="more_info">更多資訊</string>
@@ -1034,6 +1039,14 @@
   <string name="rounded_card_corners">圓角卡片</string>
   <string name="player_unexpected_error">非預期的播放錯誤</string>
   <string name="app_backup_desc">注意：備份檔案將以 zip 格式建立。</string>
+  <string name="restore_smarttube_backup">還原 SmartTube 備份</string>
+  <string name="restore_smarttube_backup_desc">從 SmartTube 的備份 zip 或資料夾，或你選擇的 zip 還原它的設定和帳戶</string>
+  <string name="choose_backup_file">選擇備份 zip</string>
+  <string name="smarttube_backup_access_hint">沒有「所有檔案存取權」時，應用程式看不到 SmartTube 的備份。請在檔案管理器中選擇 zip，或在其中使用「開啟方式」開啟它</string>
+  <string name="no_backup_in_file">%s 中沒有備份</string>
+  <string name="backup_saved_on">儲存於 %s</string>
+  <string name="restore_backup_of">還原 %1$s（儲存於 %2$s）？</string>
+  <string name="msg_restored_start_again">已還原。應用程式將關閉：請重新開啟</string>
   <string name="app_restore_desc">注意：備份的 zip 壓縮檔需手動複製到此資料夾，或在檔案管理器中使用「開啟方式」選項。</string>
   <string name="remove_from_search_history">從搜尋紀錄中移除</string>
   <string name="hide_local">隱藏（本機）</string>

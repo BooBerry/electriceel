@@ -332,8 +332,10 @@
     <string name="player_show_global_clock">Saati ekranda sürekli göster</string>
     <string name="player_show_global_ending_time">Video bitiş saatini ekranda sürekli göster</string>
     <string name="app_corner_clock">Ana Sayfa: Sağ üst köşede saat</string>
-    <string name="player_corner_clock">Oynatıcı: Sağ üst köşede saat</string>
-    <string name="player_corner_ending_time">Oynatıcı: Sağ üst köşede bitiş saati</string>
+    <string name="player_corner_clock">Sağ üst köşede saat</string>
+    <string name="player_corner_ending_time">Sağ üst köşede bitiş saati</string>
+    <string name="player_corner_clocks_auto_hide">Sağ üst köşedeki saatleri kalıcı olarak otomatik gizle</string>
+    <string name="player_corner_clocks_button">Sağ üst köşedeki saatler düğmesi</string>
     <string name="uploads_old_look">Yüklemeler bölümünün eski görünümününe geri dön</string>
     <string name="background_playback_activation">Arka planda oynatma (etkinleştirme)</string>
     <string name="channels_old_look">Kanallar bölümünün eski görünümününe geri dön</string>
@@ -657,6 +659,8 @@
     <string name="seek_interval">Arama aralığı</string>
     <string name="seek_interval_sec">%s sn.</string>
     <string name="action_next_frame">Sonraki kare</string>
+    <string name="action_auto_hide_clocks">Saatleri otomatik gizle</string>
+    <string name="action_always_show_clocks">Saatleri her zaman göster</string>
     <string name="subtitle_system">Sistem stili (Android ayarları &gt; Erişilebilirlik)</string>
     <string name="subtitle_scale">Altyazı ölçeği</string>
     <string name="audio_sync_fix_desc">Ses/video senkronize etmenin alternatif bir yolu. Eskimiş bir yöntem sayılır ama bazı durumlarda işe yarayabilir.</string>
@@ -978,7 +982,8 @@
     <string name="long_press_for_settings">AYARLAR İÇİN UZUN BASIN</string>
     <string name="long_press_for_options">SEÇENEKLER IÇIN UZUN BASIN</string>
     <string name="device_specific_backup">Yalnızca bu cihaz için yedekleme</string>
-    <string name="local_backup">Yerel yedekleme</string>
+    <string name="local_backup">Yerel yedekleme/geri yükleme</string>
+    <string name="google_drive_backup_restore">Google Drive yedekleme/geri yükleme</string>
     <string name="auto_backup">Otomatik yedekleme (günde bir kez)</string>
     <string name="repeat_mode_reverse_list">Çalma listesini ters sırayla çal</string>
     <string name="calm_msg">Sorunu düzeltiyoruz. Zaman zaman güncellemeleri kontrol edin</string>
@@ -1037,6 +1042,14 @@
     <string name="rounded_card_corners">Yuvarlatılmış kart köşeleri</string>
     <string name="app_restore_desc">NOT: Yedek ZIP dosyası bu klasöre manuel olarak veya dosya yöneticisi üzerinden \'Birlikte aç\' kullanılarak kopyalanmalıdır</string>
     <string name="app_backup_desc">NOT: Yedekleme dosyası zip formatında oluşturulacaktır</string>
+    <string name="restore_smarttube_backup">SmartTube yedeğini geri yükle</string>
+    <string name="restore_smarttube_backup_desc">SmartTube\'un ayarları ve hesapları; yedek ZIP dosyasından veya klasöründen ya da seçtiğiniz bir ZIP dosyasından</string>
+    <string name="choose_backup_file">Yedek ZIP dosyası seçin</string>
+    <string name="smarttube_backup_access_hint">Tüm dosyalara erişim izni olmadan uygulama SmartTube yedeklerini göremez. ZIP dosyasını bir dosya yöneticisinde seçin veya oradan \'Birlikte aç\' ile açın</string>
+    <string name="no_backup_in_file">%s içinde yedek yok</string>
+    <string name="backup_saved_on">Kaydedilme: %s</string>
+    <string name="restore_backup_of">%1$s geri yüklensin mi (kaydedilme: %2$s)?</string>
+    <string name="msg_restored_start_again">Geri yüklendi. Uygulama kapanacak: yeniden açın</string>
     <string name="add_video_to_watch_later">Daha Sonra İzle listesine ekle</string>
     <string name="remove_video_to_watch_later">Daha Sonra İzle\'den kaldır</string>
     <string name="add_remove_from_watch_later">Daha Sonra İzle listesine Ekle/Kaldır</string>

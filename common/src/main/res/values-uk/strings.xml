@@ -336,8 +336,10 @@
     <string name="player_show_global_clock">Постійно відображати на екрані годинник</string>
     <string name="player_show_global_ending_time">Постійно відображати на екрані час закінчення відео</string>
     <string name="app_corner_clock">Головна: годинник у верхньому правому куті</string>
-    <string name="player_corner_clock">Плеєр: годинник у верхньому правому куті</string>
-    <string name="player_corner_ending_time">Плеєр: час закінчення у верхньому правому куті</string>
+    <string name="player_corner_clock">Годинник у верхньому правому куті</string>
+    <string name="player_corner_ending_time">Час закінчення у верхньому правому куті</string>
+    <string name="player_corner_clocks_auto_hide">Постійне автоприховування годинників у верхньому правому куті</string>
+    <string name="player_corner_clocks_button">Кнопка годинників у верхньому правому куті</string>
     <string name="uploads_old_look">Повернути старий вигляд розділу Завантаження</string>
     <string name="background_playback_activation">Фонове відтворення (активація)</string>
     <string name="channels_old_look">Повернути старий вигляд розділу Канали</string>
@@ -657,6 +659,8 @@
     <string name="seek_interval">Інтервал перемотування</string>
     <string name="seek_interval_sec">%s сек</string>
     <string name="action_next_frame">Наступний кадр</string>
+    <string name="action_auto_hide_clocks">Автоматично приховувати годинники</string>
+    <string name="action_always_show_clocks">Завжди показувати годинники</string>
     <string name="subtitle_system">Системний стиль (Налаштування Андроід > Спец. можливості)</string>
     <string name="subtitle_scale">Масштаб субтитрів</string>
     <string name="audio_sync_fix_desc">Альтернативний спосіб синхронізації аудіо/відео. Вважається застарілим, але, в деяких випадках, допомагає.</string>
@@ -975,7 +979,8 @@
     <string name="long_press_for_settings">ТРИВАЛЕ НАТИСКАННЯ ДЛЯ НАЛАШТУВАНЬ</string>
     <string name="long_press_for_options">ТРИВАЛЕ НАТИСКАННЯ ДЛЯ ОПЦІЙ</string>
     <string name="device_specific_backup">Резервне копіювання лише для цього пристрою</string>
-    <string name="local_backup">Локальне резервне копіювання</string>
+    <string name="local_backup">Локальне резервне копіювання/відновлення</string>
+    <string name="google_drive_backup_restore">Резервне копіювання/відновлення в Google Drive</string>
     <string name="auto_backup">Автоматичне резервне копіювання (один раз на день)</string>
     <string name="repeat_mode_reverse_list">Відтворювати плейлист або відео з каналу у зворотньому порядку</string>
     <string name="calm_msg">Ми вирішуємо проблему. Час від часу перевіряйте наявність оновлень</string>
@@ -1029,6 +1034,14 @@
     <string name="rounded_card_corners">Заокруглені кути карток</string>
     <string name="app_restore_desc">УВАГА: ZIP-бекап потрібно вручну скопіювати в цю папку або через файловий менеджер, використовуючи \'Відкрити за допомогою\'</string>
     <string name="app_backup_desc">УВАГА: Резервна копія буде створена у форматі zip</string>
+    <string name="restore_smarttube_backup">Відновити резервну копію SmartTube</string>
+    <string name="restore_smarttube_backup_desc">Налаштування й облікові записи SmartTube з його ZIP-бекапу чи папки або з вибраного вами ZIP-файлу</string>
+    <string name="choose_backup_file">Вибрати ZIP-бекап</string>
+    <string name="smarttube_backup_access_hint">Без доступу до всіх файлів застосунок не бачить резервних копій SmartTube. Виберіть ZIP-файл у файловому менеджері або відкрийте його звідти через \'Відкрити за допомогою\'</string>
+    <string name="no_backup_in_file">У %s немає резервної копії</string>
+    <string name="backup_saved_on">Збережено %s</string>
+    <string name="restore_backup_of">Відновити %1$s, збережену %2$s?</string>
+    <string name="msg_restored_start_again">Відновлено. Застосунок закриється: відкрийте його знову</string>
     <string name="add_video_to_watch_later">Додати до \'Переглянути пізніше\'</string>
     <string name="remove_video_to_watch_later">Видалити з \'Переглянути пізніше\'</string>
     <string name="add_remove_from_watch_later">Додати/Видалити з \'Переглянути пізніше\'</string>

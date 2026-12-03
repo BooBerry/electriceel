@@ -325,8 +325,10 @@
   <string name="player_show_global_clock">Tampilkan jam di layar terus-menerus</string>
   <string name="player_show_global_ending_time">Tampilkan waktu akhir video di layar terus-menerus</string>
   <string name="app_corner_clock">Beranda: jam pojok kanan atas</string>
-  <string name="player_corner_clock">Pemutar: jam sudut kanan atas</string>
-  <string name="player_corner_ending_time">Pemutar: sudut kanan atas waktu berakhir</string>
+  <string name="player_corner_clock">Jam sudut kanan atas</string>
+  <string name="player_corner_ending_time">Sudut kanan atas waktu berakhir</string>
+  <string name="player_corner_clocks_auto_hide">Selalu sembunyikan otomatis jam di sudut kanan atas</string>
+  <string name="player_corner_clocks_button">Tombol jam sudut kanan atas</string>
   <string name="uploads_old_look">Kembalikan tampilan lama bagian Upload</string>
   <string name="background_playback_activation">Pemutaran latar belakang (aktivasi)</string>
   <string name="channels_old_look">Kembalikan tampilan lama bagian Channel</string>
@@ -643,6 +645,8 @@
   <string name="seek_interval">Interval pencarian</string>
   <string name="seek_interval_sec">%s detik</string>
   <string name="action_next_frame">Frame berikutnya</string>
+  <string name="action_auto_hide_clocks">Sembunyikan jam otomatis</string>
+  <string name="action_always_show_clocks">Selalu tampilkan jam</string>
   <string name="subtitle_system">Gaya sistem (Setelan Android &gt; Aksesibilitas)</string>
   <string name="subtitle_scale">Ukuran subtitle</string>
   <string name="audio_sync_fix_desc">Cara alternatif untuk menyinkronkan suara/video. Ini dianggap usang, tetapi dalam beberapa kasus, dapat membantu.</string>
@@ -938,7 +942,8 @@
   <string name="long_press_for_settings">TEKAN LAMA UNTUK MEMBUKA SETELAN</string>
   <string name="long_press_for_options">TEKAN LAMA UNTUK MEMBUKA OPSI</string>
   <string name="device_specific_backup">Cadangkan hanya untuk perangkat ini</string>
-  <string name="local_backup">Cadangan lokal</string>
+  <string name="local_backup">Cadangan/pemulihan lokal</string>
+  <string name="google_drive_backup_restore">Cadangan/pemulihan Google Drive</string>
   <string name="auto_backup">Cadangkan otomatis (sekali sehari)</string>
   <string name="repeat_mode_reverse_list">Putar video playlist atau channel dalam urutan terbalik</string>
   <string name="calm_msg">Kami sedang memperbaiki masalah ini. Periksa update dari waktu ke waktu</string>
@@ -1037,6 +1042,14 @@
   <string name="rounded_card_corners">Kartu rounded corner</string>
   <string name="app_restore_desc">CATATAN: File cadangan zip harus disalin ke folder ini secara manual, atau pilih file tersebut lewat file manager dan pilih \'Buka dengan\'</string>
   <string name="app_backup_desc">CATATAN: File backup akan dibuat dalam format zip</string>
+  <string name="restore_smarttube_backup">Pulihkan cadangan SmartTube</string>
+  <string name="restore_smarttube_backup_desc">Setelan dan akun SmartTube, dari zip atau folder cadangannya, atau dari zip yang Anda pilih</string>
+  <string name="choose_backup_file">Pilih zip cadangan</string>
+  <string name="smarttube_backup_access_hint">Tanpa akses semua file, aplikasi tidak dapat melihat cadangan SmartTube. Pilih zip di file manager, atau buka dari sana dengan \'Buka dengan\'</string>
+  <string name="no_backup_in_file">Tidak ada cadangan di %s</string>
+  <string name="backup_saved_on">Disimpan %s</string>
+  <string name="restore_backup_of">Pulihkan %1$s, disimpan %2$s?</string>
+  <string name="msg_restored_start_again">Dipulihkan. Aplikasi akan ditutup: buka lagi</string>
   <string name="add_video_to_watch_later">Tambahkan ke Tonton nanti</string>
   <string name="enable_conscrypt">Aktifkan Conscrypt</string>
   <string name="enable_conscrypt_desc">Meningkatkan kompatibilitas HTTPS, TLS, dan VPN di beberapa perangkat, tapi juga dapat menyebabkan masalah pemutaran atau jaringan</string>

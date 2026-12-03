@@ -1687,6 +1687,44 @@ public class ErrorFixerControllerTest {
         assertEquals(Arrays.asList("reload_video_30s"), getActions(mLog.readAll().get(0)));
     }
 
+    /**
+     * YYPVQBK7 #1, a private video: the clients that send the account said it's gone, VISIONOS and the web ones (which don't) asked for a
+     * sign-in. It stays, not asked of all 11 clients every 30 s.
+     */
+    @Test
+    public void goneForTheAccountWithASignInAskedByTheOthersIsLasting() throws Exception {
+        ClientAttempts.clear("g9B88QJ6fn0");
+        ClientAttempts.record("g9B88QJ6fn0", ClientAttempts.Attempt.unplayable("TV", "ERROR", "This video is private"));
+        ClientAttempts.record("g9B88QJ6fn0", ClientAttempts.Attempt.unplayable("TV_SAMSUNG", "ERROR", "This video is private"));
+        ClientAttempts.record("g9B88QJ6fn0", ClientAttempts.Attempt.unplayable("VISIONOS", "LOGIN_REQUIRED", "Please sign in"));
+        ClientAttempts.record("g9B88QJ6fn0", ClientAttempts.Attempt.unplayable("TV_DOWNGRADED", "ERROR", "This video is private"));
+        ClientAttempts.record("g9B88QJ6fn0", ClientAttempts.Attempt.unplayable("WEB", "LOGIN_REQUIRED", "Private video"));
+        ClientAttempts.record("g9B88QJ6fn0", ClientAttempts.Attempt.unplayable("IOS", "LOGIN_REQUIRED", "This video is private"));
+        TestController controller = new TestController(video("g9B88QJ6fn0"));
+
+        controller.runFormatErrorAction(new IllegalStateException("fromNullable result is null"));
+
+        assertEquals(Arrays.asList("gone_stay"), getActions(mLog.readAll().get(0)));
+    }
+
+    /**
+     * A sign-in asked by a client that sends the account, or by the others with none that sends it saying it's gone (WEB_EMBED's ERROR
+     * of a video that can't be embedded): may be a bot check, tried again as before
+     */
+    @Test
+    public void aSignInAskedWithoutGoneForTheAccountIsntLasting() {
+        assertEquals(null, ErrorFixerController.getLastingCause(Arrays.asList(
+                ClientAttempts.Attempt.unplayable("TV", "ERROR", "This video is private"),
+                ClientAttempts.Attempt.unplayable("TV_SAMSUNG", "LOGIN_REQUIRED", "Sign in to confirm you're not a bot")), null));
+        assertEquals(null, ErrorFixerController.getLastingCause(Arrays.asList(
+                ClientAttempts.Attempt.unplayable("WEB_EMBED", "ERROR", "Video unavailable"),
+                ClientAttempts.Attempt.unplayable("WEB", "LOGIN_REQUIRED", "Sign in to confirm you're not a bot")), null));
+        // Every one said it's gone: as before
+        assertEquals("gone", ErrorFixerController.getLastingCause(Arrays.asList(
+                ClientAttempts.Attempt.unplayable("WEB_EMBED", "ERROR", "Video unavailable"),
+                ClientAttempts.Attempt.unplayable("WEB", "ERROR", "Video unavailable")), null));
+    }
+
     @Test
     public void aSignInIsTheVideosOnlyWhenTheClientThatPlayedAskedForIt() {
         List<ClientAttempts.Attempt> attempts = Arrays.asList(

@@ -337,8 +337,10 @@
     <string name="player_show_global_clock">Show always-on-screen clock</string>
     <string name="player_show_global_ending_time">Show always-on-screen ending time</string>
     <string name="app_corner_clock">Home: top right corner clock</string>
-    <string name="player_corner_clock">Player: top right corner clock</string>
-    <string name="player_corner_ending_time">Player: top right corner ending time</string>
+    <string name="player_corner_clock">Top right corner clock</string>
+    <string name="player_corner_ending_time">Top right corner ending time</string>
+    <string name="player_corner_clocks_auto_hide">Permanent auto-hide for top right clocks</string>
+    <string name="player_corner_clocks_button">Top right corner clocks button</string>
     <string name="uploads_old_look">Revert old look of Uploads section</string>
     <string name="background_playback_activation">Background playback (activation)</string>
     <string name="channels_old_look">Old look of Channels section</string>
@@ -678,6 +680,8 @@
     <string name="timestamps_not_found">No timestamps in the description</string>
     <string name="action_video_links">Video links</string>
     <string name="video_links_not_found">No video links in the description</string>
+    <string name="action_auto_hide_clocks">Auto-hide the clocks</string>
+    <string name="action_always_show_clocks">Always show the clocks</string>
     <string name="subtitle_system">System style (Android settings &gt; Accessibility)</string>
     <string name="subtitle_scale">Subtitle scale</string>
     <string name="audio_sync_fix_desc">An alternative way to synchronize audio/video. It\'s considered obsolete, but in some cases, may help.</string>
@@ -1042,7 +1046,8 @@
     <string name="long_press_for_settings">LONG PRESS FOR SETTINGS</string>
     <string name="long_press_for_options">LONG PRESS FOR OPTIONS</string>
     <string name="device_specific_backup">Backup for this device only</string>
-    <string name="local_backup">Local backup</string>
+    <string name="local_backup">Local backup/restore</string>
+    <string name="google_drive_backup_restore">Google Drive backup/restore</string>
     <string name="auto_backup">Auto backup (once a day)</string>
     <string name="repeat_mode_reverse_list">Play the playlist or channel videos in reverse order</string>
     <string name="calm_msg">We are fixing the issue. Check for updates from time to time</string>
@@ -1103,6 +1108,14 @@
     <string name="rounded_card_corners">Rounded card corners</string>
     <string name="app_restore_desc">NOTE: The backup zip should be copied to this folder manually or in file manager, use \'Open with\'</string>
     <string name="app_backup_desc">NOTE: The backup will be created in zip format</string>
+    <string name="restore_smarttube_backup">Restore SmartTube backup</string>
+    <string name="restore_smarttube_backup_desc">SmartTube\'s settings and accounts, from its backup zip or folder, or a zip you pick</string>
+    <string name="choose_backup_file">Choose a backup zip</string>
+    <string name="smarttube_backup_access_hint">Without All files access the app can\'t see SmartTube\'s backups. Pick the zip in a file manager, or open it from one with \'Open with\'</string>
+    <string name="no_backup_in_file">No backup in %s</string>
+    <string name="backup_saved_on">Saved %s</string>
+    <string name="restore_backup_of">Restore %1$s, saved %2$s?</string>
+    <string name="msg_restored_start_again">Restored. The app will close: open it again</string>
     <string name="add_video_to_watch_later">Add to Watch later</string>
     <string name="remove_video_to_watch_later">Remove from Watch later</string>
     <string name="add_remove_from_watch_later">Add/Remove from Watch later</string>

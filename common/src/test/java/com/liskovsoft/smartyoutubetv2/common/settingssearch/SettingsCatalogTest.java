@@ -173,6 +173,68 @@ public class SettingsCatalogTest {
     }
 
     /**
+     * The clocks of the player and the time of its controls bar are in the Time options of the player (were in the User interface's
+     * Time options and the player's Show options). Home's clock stays in the User interface.
+     */
+    @Test
+    public void build_timeOfThePlayerInItsTimeOptions() {
+        Application app = RuntimeEnvironment.getApplication();
+        SettingsCatalog catalog = SettingsCatalog.build(app);
+        String player = app.getString(R.string.settings_player);
+        String ui = app.getString(R.string.settings_main_ui);
+        String time = app.getString(R.string.settings_time_options);
+
+        for (int titleId : new int[] {R.string.player_corner_clock, R.string.player_corner_ending_time, R.string.player_corner_clocks_auto_hide,
+                R.string.player_corner_clocks_button, R.string.player_show_ending_time}) {
+            String title = app.getString(titleId);
+            int found = 0;
+
+            for (SettingEntry entry : catalog.getEntries()) {
+                if (entry.title.equals(title)) {
+                    found++;
+                    assertEquals(entry.toString(), player, entry.path.get(0));
+                    assertTrue(entry.toString(), entry.path.contains(time));
+                    assertFalse(entry.toString(), entry.path.contains(app.getString(R.string.settings_show_options)));
+                }
+            }
+
+            assertEquals(title, 1, found);
+        }
+
+        SettingEntry homeClock = null;
+
+        for (SettingEntry entry : catalog.getEntries()) {
+            if (entry.title.equals(app.getString(R.string.app_corner_clock))) {
+                homeClock = entry;
+            }
+        }
+
+        assertNotNull(homeClock);
+        assertEquals(homeClock.toString(), ui, homeClock.path.get(0));
+        assertTrue(homeClock.toString(), homeClock.path.contains(time));
+    }
+
+    /**
+     * The clocks button is in the player buttons too, as the other buttons
+     */
+    @Test
+    public void build_clocksButtonInThePlayerButtons() {
+        Application app = RuntimeEnvironment.getApplication();
+        SettingsCatalog catalog = SettingsCatalog.build(app);
+        SettingEntry button = null;
+
+        for (SettingEntry entry : catalog.getEntries()) {
+            if (entry.title.equals(app.getString(R.string.action_auto_hide_clocks))) {
+                button = entry;
+            }
+        }
+
+        assertNotNull(button);
+        assertEquals(SettingEntry.KIND_TOGGLE, button.kind);
+        assertTrue(button.toString(), button.path.contains(app.getString(R.string.player_buttons)));
+    }
+
+    /**
      * The rows of the list a button opens: Music, in Set-up sections of the Sidebar
      */
     @Test

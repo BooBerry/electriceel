@@ -10,6 +10,7 @@ import android.content.Intent;
 import androidx.annotation.NonNull;
 import androidx.lifecycle.Lifecycle;
 
+import com.bumptech.glide.load.engine.cache.DiskCache;
 import com.liskovsoft.sharedutils.helpers.FileHelpers;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
@@ -31,6 +32,7 @@ import com.liskovsoft.smartyoutubetv2.common.misc.MotherActivity;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
 
+import java.io.File;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -372,8 +374,27 @@ public class ViewManager {
         Utils.post(() -> MediaServiceManager.instance().onCachesCleared());
         // Note, also deletes cached flags (internal cache)
         // Note, deletes cached apks (external cache)
-        FileHelpers.deleteCache(mContext);
+        deleteCacheButImages();
         LocaleUpdater.clearCache();
+    }
+
+    /**
+     * The app's caches but Glide's (see GlideCachingModule, 100 MB at most): the next start shows the avatars and thumbnails from
+     * it, rather than nothing till the network is up to download them again
+     */
+    private void deleteCacheButImages() {
+        File cacheDir = FileHelpers.getCacheDir(mContext);
+        File[] files = cacheDir != null ? cacheDir.listFiles() : null;
+
+        if (files != null) {
+            for (File file : files) {
+                if (!DiskCache.Factory.DEFAULT_DISK_CACHE_DIR.equals(file.getName())) {
+                    FileHelpers.delete(file);
+                }
+            }
+        }
+
+        FileHelpers.deleteContent(FileHelpers.getExternalCacheDir(mContext));
     }
 
     /**

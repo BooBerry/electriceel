@@ -99,6 +99,24 @@ public class PlaybackHealthTest {
     }
 
     /**
+     * ZB3SENJ6: one stall of 12.8 s, under the long buffering's 20 s, and nothing but the attempt's totals told it. Reported once it
+     * ended; one under LONG_STALL_MS isn't.
+     */
+    @Test
+    public void oneLongStallIsReported() {
+        mSample.stalls = 1;
+        mSample.stallMs = 12_799;
+        mSample.longestStallMs = PlaybackHealth.LONG_STALL_MS - 1;
+        tick(2_000, 2_000, 0, 0);
+        assertTrue(mFound.isEmpty());
+
+        mSample.longestStallMs = 12_799;
+        tick(2_000, 2_000, 60, 0);
+
+        assertEquals(PlaybackHealth.KIND_STALLS, mFound.get(0));
+    }
+
+    /**
      * 3 stalls of 9 ms in all: nothing anyone could see
      */
     @Test
@@ -285,6 +303,22 @@ public class PlaybackHealthTest {
         tick(500, 500, 9, 132);
         tick(500, 500, 21, 132);
         assertEquals(1, mFound.size());
+    }
+
+    /**
+     * 9EABRFQF #1, D8W9FGTK #1: the clock stood still 2-4.6 s with no AudioTrack position, the player waiting for its audio to start. A
+     * clock held by an AudioTrack that plays (a SHIELD's timestamp) had one.
+     */
+    @Test
+    public void aClockStillWithNoAudioPositionSaysSo() {
+        aClockStillAtTheStartIsAFreezeNotFrameDrops();
+        assertTrue(mHealth.isClockStillWithoutAudio());
+
+        setUp();
+        mFound.clear();
+        mSample.audioPlayheadMs = 120;
+        aClockStillAtTheStartIsAFreezeNotFrameDrops();
+        assertFalse(mHealth.isClockStillWithoutAudio());
     }
 
     @Test

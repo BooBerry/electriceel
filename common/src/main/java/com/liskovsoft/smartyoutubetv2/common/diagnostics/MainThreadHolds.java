@@ -42,6 +42,26 @@ public final class MainThreadHolds {
     private static long sLongestMs;
     @Nullable
     private static String sLongest;
+    /**
+     * When the source was prepared (see #onPrepare): a message that began before isn't its hold, though the screen's watch saw it
+     * begin (e.g. the player screen's launch, which the prepare runs in)
+     */
+    private static long sPreparedMs = -1;
+    /**
+     * The player screen opening is watched too, from the click (see #onScreenOpening): 35T6R91C's took 5.1 s and 7.7 s+ at a run's
+     * first video, and nothing told what held it
+     */
+    @VisibleForTesting
+    static final long SCREEN_WATCH_MS = 60_000;
+    private static final Runnable sStopScreen = MainThreadHolds::stopScreen;
+    private static boolean sIsScreenWatching;
+    private static long sScreenLongestMs;
+    /**
+     * When the screen began to open (see #onScreenOpening): a message that began before isn't its hold
+     */
+    private static long sScreenFromMs = -1;
+    @Nullable
+    private static String sScreenLongest;
 
     @VisibleForTesting
     interface Clock {
@@ -57,8 +77,12 @@ public final class MainThreadHolds {
     public static void onPrepare() {
         sLongestMs = 0;
         sLongest = null;
-        sDispatchMs = -1;
-        sDispatching = null;
+        sPreparedMs = sClock.now();
+
+        if (!sIsWatching && !sIsScreenWatching) {
+            sDispatchMs = -1;
+            sDispatching = null;
+        }
 
         try {
             Looper looper = Looper.getMainLooper();
@@ -77,12 +101,101 @@ public final class MainThreadHolds {
         }
     }
 
+    /**
+     * The player screen opens for a video: watched till #takeScreenHold, or SCREEN_WATCH_MS at most
+     */
+    public static void onScreenOpening() {
+        sScreenLongestMs = 0;
+        sScreenLongest = null;
+        sScreenFromMs = sClock.now();
+
+        try {
+            Looper looper = Looper.getMainLooper();
+
+            if (sHandler == null) {
+                sHandler = new android.os.Handler(looper);
+            }
+
+            sHandler.removeCallbacks(sStopScreen);
+            sHandler.postDelayed(sStopScreen, SCREEN_WATCH_MS);
+
+            if (!sIsWatching && !sIsScreenWatching) {
+                // Its first line is of the message going on now: not timed
+                sDispatchMs = -1;
+                sDispatching = null;
+            }
+
+            looper.setMessageLogging(sPrinter);
+            sIsScreenWatching = true;
+        } catch (RuntimeException e) {
+            // Diagnostics only
+            sIsScreenWatching = false;
+        }
+    }
+
+    /**
+     * The player screen opened: the longest message while it did, e.g. "held 4.6 s by Handler (android.app.ActivityThread$H) null:
+     * 159". The one going on now counts (the screen is told from inside it). Null under MIN_HOLD_MS, or when not watched.
+     */
+    @Nullable
+    public static String takeScreenHold() {
+        if (!sIsScreenWatching) {
+            return null;
+        }
+
+        long goingMs = sDispatchMs >= 0 && sDispatchMs >= sScreenFromMs ? sClock.now() - sDispatchMs : 0;
+        long heldMs = Math.max(sScreenLongestMs, goingMs);
+        String heldBy = heldMs == sScreenLongestMs ? sScreenLongest : sDispatching;
+        stopScreen();
+
+        if (heldMs < MIN_HOLD_MS) {
+            return null;
+        }
+
+        return String.format(java.util.Locale.US, "held %.1f s by %s", heldMs / 1_000f, shorten(heldBy));
+    }
+
+    /**
+     * Without the objects' hash codes, e.g. "Handler (android.app.ActivityThread$H) null: 159"
+     */
+    @VisibleForTesting
+    static String shorten(@Nullable String message) {
+        return message != null ? message.replaceAll(" \\{[0-9a-f]+\\}", "").replaceAll("@[0-9a-f]+", "") : "a message not known";
+    }
+
     private static void stop() {
         if (!sIsWatching) {
             return;
         }
 
         sIsWatching = false;
+        stopLogging();
+    }
+
+    private static void stopScreen() {
+        if (!sIsScreenWatching) {
+            return;
+        }
+
+        sIsScreenWatching = false;
+        sScreenLongestMs = 0;
+        sScreenLongest = null;
+
+        if (sHandler != null) {
+            sHandler.removeCallbacks(sStopScreen);
+        }
+
+        stopLogging();
+    }
+
+    /**
+     * Neither watch goes on: the looper builds no line for its messages
+     */
+    private static void stopLogging() {
+        if (sIsWatching || sIsScreenWatching) {
+            return;
+        }
+
         sDispatchMs = -1;
         sDispatching = null;
 
@@ -108,9 +221,14 @@ public final class MainThreadHolds {
         } else if (line.startsWith(FINISHED) && sDispatchMs >= 0) {
             long heldMs = sClock.now() - sDispatchMs;
 
-            if (heldMs > sLongestMs) {
+            if (sIsWatching && sDispatchMs >= sPreparedMs && heldMs > sLongestMs) {
                 sLongestMs = heldMs;
                 sLongest = sDispatching;
+            }
+
+            if (sIsScreenWatching && sDispatchMs >= sScreenFromMs && heldMs > sScreenLongestMs) {
+                sScreenLongestMs = heldMs;
+                sScreenLongest = sDispatching;
             }
 
             sDispatchMs = -1;
@@ -123,8 +241,8 @@ public final class MainThreadHolds {
      * its handler, callback and what, as the looper tells it). None under MIN_HOLD_MS, or when not watched.
      */
     public static void addDetails(PlayerFailure failure) {
-        // One going on now (e.g. this failure's own check came late behind it) is as long as it's been
-        long goingMs = sDispatchMs >= 0 ? sClock.now() - sDispatchMs : 0;
+        // One going on now (e.g. this failure's own check came late behind it) is as long as it's been, if it began after the prepare
+        long goingMs = sDispatchMs >= 0 && sDispatchMs >= sPreparedMs ? sClock.now() - sDispatchMs : 0;
         long heldMs = Math.max(sLongestMs, goingMs);
 
         if (heldMs < MIN_HOLD_MS) {
@@ -141,8 +259,11 @@ public final class MainThreadHolds {
     @VisibleForTesting
     static void resetForTesting() {
         stop();
+        stopScreen();
         sLongestMs = 0;
         sLongest = null;
+        sPreparedMs = -1;
+        sScreenFromMs = -1;
         sClock = SystemClock::elapsedRealtime;
     }
 }

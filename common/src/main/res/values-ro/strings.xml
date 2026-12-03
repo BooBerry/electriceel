@@ -327,8 +327,10 @@
   <string name="player_show_global_clock">Afișarea ceasului mereu pe ecran</string>
   <string name="player_show_global_ending_time">Afișarea orei de terminare mereu pe ecran</string>
   <string name="app_corner_clock">Acasă: ceasul din colțul din dreapta sus</string>
-  <string name="player_corner_clock">Player: ceasul din colțul din dreapta sus</string>
-  <string name="player_corner_ending_time">ora de încheiere din colțul din dreapta sus</string>
+  <string name="player_corner_clock">Ceasul din colțul din dreapta sus</string>
+  <string name="player_corner_ending_time">Ora de încheiere din colțul din dreapta sus</string>
+  <string name="player_corner_clocks_auto_hide">Ascundere automată permanentă a ceasurilor din dreapta sus</string>
+  <string name="player_corner_clocks_button">Butonul ceasurilor din colțul din dreapta sus</string>
   <string name="uploads_old_look">Reveniți la aspectul vechi al secțiunii Încărcări</string>
   <string name="background_playback_activation">Redare în fundal (activare)</string>
   <string name="channels_old_look">Reveniți la aspectul vechi al secțiunii Canale</string>
@@ -643,6 +645,8 @@
   <string name="seek_interval">Căutați intervalul</string>
   <string name="seek_interval_sec">%s sec</string>
   <string name="action_next_frame">Cadrul următor</string>
+  <string name="action_auto_hide_clocks">Ascunde automat ceasurile</string>
+  <string name="action_always_show_clocks">Afișează mereu ceasurile</string>
   <string name="subtitle_system">Stilul sistemului (Setări Android &gt; Accesibilitate)</string>
   <string name="subtitle_scale">Scalare subtitrare</string>
   <string name="audio_sync_fix_desc">O modalitate alternativă de sincronizare audio / video. Este considerat învechit, dar, în unele cazuri, poate ajuta.</string>
@@ -946,7 +950,8 @@
   <string name="long_press_for_settings">APĂSAȚI LUNG PENTRU SETĂRI</string>
   <string name="long_press_for_options">APĂSAȚI LUNG PENTRU OPȚIUNI</string>
   <string name="device_specific_backup">Faceți copie de rezervă doar pentru acest dispozitiv</string>
-  <string name="local_backup">Copie de rezervă locală</string>
+  <string name="local_backup">Copie de rezervă/restaurare locală</string>
+  <string name="google_drive_backup_restore">Copie de rezervă/restaurare Google Drive</string>
   <string name="auto_backup">Copie de rezervă automată (o dată pe zi)</string>
   <string name="repeat_mode_reverse_list">Redă lista de redare sau videoclipurile canalului în ordine inversă</string>
   <string name="not_supported_by_device">Dispozitivul nu acceptă această funcție</string>
@@ -1041,6 +1046,14 @@
   <string name="rounded_card_corners">Colțuri rotunjite ale cardurilor</string>
   <string name="app_restore_desc">NOTĂ: Arhiva zip cu copia de rezervă trebuie copiată manual în acest folder sau din managerul de fișiere, folosiți \'Deschide cu\'</string>
   <string name="app_backup_desc">NOTĂ: Copia de rezervă va fi creată în format zip</string>
+  <string name="restore_smarttube_backup">Restabiliți copia de rezervă SmartTube</string>
+  <string name="restore_smarttube_backup_desc">Setările și conturile din SmartTube, din arhiva zip sau folderul copiei sale de rezervă, ori dintr-o arhivă zip aleasă de dvs.</string>
+  <string name="choose_backup_file">Alegeți o arhivă zip de rezervă</string>
+  <string name="smarttube_backup_access_hint">Fără acces la toate fișierele, aplicația nu vede copiile de rezervă SmartTube. Alegeți arhiva zip într-un manager de fișiere sau deschideți-o de acolo cu \'Deschide cu\'</string>
+  <string name="no_backup_in_file">Nicio copie de rezervă în %s</string>
+  <string name="backup_saved_on">Salvată pe %s</string>
+  <string name="restore_backup_of">Restabiliți %1$s, salvată pe %2$s?</string>
+  <string name="msg_restored_start_again">Restabilit. Aplicația se va închide: deschideți-o din nou</string>
   <string name="add_video_to_watch_later">Adăugați la Vizionează mai târziu</string>
   <string name="remove_video_to_watch_later">Eliminați din Vizionează mai târziu</string>
   <string name="add_remove_from_watch_later">Adaugă/Elimină din Vizionează mai târziu</string>

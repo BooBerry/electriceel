@@ -70,6 +70,12 @@
             android:name="com.liskovsoft.smartyoutubetv2.common.misc.BackgroundPlaybackService"
             android:enabled="true"/>
 
+        <!-- Standard launch mode: a result to the singleInstance settings is cancelled (see BackupPickerActivity) -->
+        <activity android:name=".misc.BackupPickerActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
         <activity android:name=".misc.BackupReceiverActivity"
             android:exported="true">
             <intent-filter>
@@ -79,11 +85,16 @@
                 <!-- Fixes lint AppLinkUrlError -->
                 <data android:scheme="content" android:mimeType="application/zip" />
                 <data android:scheme="file" android:mimeType="application/zip" />
+                <!-- The other types file managers give a zip -->
+                <data android:mimeType="application/x-zip-compressed" />
+                <data android:mimeType="application/x-zip" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="application/zip" />
+                <data android:mimeType="application/x-zip-compressed" />
+                <data android:mimeType="application/x-zip" />
             </intent-filter>
         </activity>
     </application>

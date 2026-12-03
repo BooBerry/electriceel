@@ -27,11 +27,13 @@ import com.bumptech.glide.request.target.Target;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.utils.ClickbaitRemover;
+import com.liskovsoft.smartyoutubetv2.common.utils.ImageRefresh;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernTheme;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.CardHold;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.VideoCardPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.base.LongClickPresenter;
+import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
 
 import java.util.List;
 import java.util.Map;
@@ -115,16 +117,38 @@ public class ModernCardPresenter extends LongClickPresenter {
             return;
         }
 
-        // The card clips the thumbnail with its outline (API 21+): no costly bitmap rounding per image
-        // Electric Eel's min SDK is 24: the outline is always there
-        Transformation<Bitmap> shape = new CenterCrop();
-
         String imageUrl = ClickbaitRemover.updateThumbnail(video, mThumbQuality);
 
         // Bound again in place (e.g. synced, DeArrow): the image it shows stays, rather than blinking while it's loaded again
         if (isImageShown(card, imageUrl)) {
             return;
         }
+
+        loadImage(card, video, imageUrl, false);
+    }
+
+    /**
+     * Its image changed at its url (see ImageRefresh): the new one, in place of the one it shows, which stays till it's in
+     */
+    private void refreshImage(ModernVideoCard card, Video video, String imageUrl) {
+        Activity activity = findActivity(card.getContext());
+
+        // Not a card recycled for another video, nor one of a closed screen
+        if (!isImageShown(card, imageUrl) || (activity != null && activity.isDestroyed())) {
+            return;
+        }
+
+        loadImage(card, video, imageUrl, true);
+    }
+
+    /**
+     * @param keepShown the image the card shows stays till the new one is in
+     */
+    private void loadImage(ModernVideoCard card, Video video, String imageUrl, boolean keepShown) {
+        Context context = card.getContext();
+        // The card clips the thumbnail with its outline (API 21+): no costly bitmap rounding per image
+        // Electric Eel's min SDK is 24: the outline is always there
+        Transformation<Bitmap> shape = new CenterCrop();
 
         mShownImages.remove(card);
 
@@ -137,18 +161,24 @@ public class ModernCardPresenter extends LongClickPresenter {
 
         // As the classic cards: each failed url falls back to the next one (a dead one is skipped from then on), the last to none
         List<String> urls = VideoCardPresenter.getImageUrls().get(imageUrl, video.cardImageUrl, video.videoId);
+        Drawable shownImage = keepShown && !isHeld ? ViewUtil.copyOfImage(card.getThumbView()) : null;
         RequestBuilder<Drawable> request = null;
 
         for (int i = urls.size() - 1; i >= 0; i--) {
+            String url = urls.get(i);
+            // Its version: one that changed at its url is downloaded again (see ImageRefresh)
+            long version = ImageRefresh.getVersion(context, url);
             RequestBuilder<Drawable> fallback = request;
 
             request = Glide.with(context)
-                    .load(urls.get(i))
+                    .load(url)
+                    .placeholder(shownImage)
                     .transform(shape)
                     // Network loads fade in, memory cache hits show at once
                     .transition(DrawableTransitionOptions.withCrossFade(ModernTheme.ANIM_FAST_MS))
                     .diskCacheStrategy(DiskCacheStrategy.ALL)
-                    .listener(new ImageListener(card, imageUrl, isHeld, fallback == null));
+                    .signature(ImageRefresh.getSignature(version))
+                    .listener(new ImageListener(card, video, imageUrl, version, isHeld, fallback == null));
 
             if (card.getKind() == ModernVideoCard.KIND_PLAYLIST) {
                 request = request.addListener(new StackColorListener(card));
@@ -186,17 +216,22 @@ public class ModernCardPresenter extends LongClickPresenter {
     }
 
     /**
-     * Notes the image the card shows, and shows the held card when it's in. Only the failure of the last url counts.
+     * Notes the image the card shows, and shows the held card when it's in. Only the failure of the last url counts. The image shown
+     * is checked (see ImageRefresh).
      */
     private final class ImageListener implements RequestListener<Drawable> {
         private final ModernVideoCard mCard;
+        private final Video mVideo;
         private final String mImageUrl;
+        private final long mVersion;
         private final boolean mIsHeld;
         private final boolean mIsLast;
 
-        ImageListener(ModernVideoCard card, String imageUrl, boolean isHeld, boolean isLast) {
+        ImageListener(ModernVideoCard card, Video video, String imageUrl, long version, boolean isHeld, boolean isLast) {
             mCard = card;
+            mVideo = video;
             mImageUrl = imageUrl;
+            mVersion = version;
             mIsHeld = isHeld;
             mIsLast = isLast;
         }
@@ -221,6 +256,8 @@ public class ModernCardPresenter extends LongClickPresenter {
             if (mIsHeld) {
                 mHold.ready(mCard);
             }
+
+            ImageRefresh.onShown(mCard.getContext(), model, mVersion, dataSource, () -> refreshImage(mCard, mVideo, mImageUrl));
 
             return false;
         }

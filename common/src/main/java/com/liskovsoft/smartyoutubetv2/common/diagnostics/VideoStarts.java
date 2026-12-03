@@ -572,6 +572,12 @@ public final class VideoStarts {
         final boolean[] isChunkLoaded = new boolean[CHUNK_STAGES.length];
         final long[] chunkLoadMs = new long[CHUNK_STAGES.length];
         /**
+         * Where in the media the first segment of each kind begins, -1 for not known (an init segment's, one not asked yet): 1K88X8R9 #1,
+         * a live seek's audio began 4.9 s past its target and the picture stood 4.6 s, and whether a video segment was skipped wasn't
+         * known
+         */
+        final long[] chunkMediaMs = new long[CHUNK_STAGES.length];
+        /**
          * Of the init segments' loads after the first one, by track (see INIT_AGAIN_STAGES): how many, their bytes, and from the start
          * of the first to the end of the last
          */
@@ -623,6 +629,7 @@ public final class VideoStarts {
 
         Timer(String videoId, String trigger, long t0, long ts, boolean isFirstOfRun, long sinceProcessStartMs) {
             Arrays.fill(chunkLoadMs, -1);
+            Arrays.fill(chunkMediaMs, -1);
             this.videoId = videoId;
             this.trigger = trigger;
             this.t0 = t0;
@@ -809,6 +816,8 @@ public final class VideoStarts {
 
         if (timer != null && timer.findOpen(STAGE_PLAYER_SCREEN) == null) {
             timer.open(STAGE_PLAYER_SCREEN, null, sClock.now());
+            // What holds the main thread while it opens, told on its row (see #onEngineInitialized)
+            MainThreadHolds.onScreenOpening();
         }
     }
 
@@ -831,6 +840,14 @@ public final class VideoStarts {
         }
 
         long now = sClock.now();
+        Group screen = timer.findOpen(STAGE_PLAYER_SCREEN);
+
+        if (screen != null) {
+            // E.g. "held 4.6 s by Handler (android.app.ActivityThread$H) null: 159": 35T6R91C's screen took 5.1 s and 7.7 s+ at a run's
+            // first video, and nothing told what held it
+            screen.detail = MainThreadHolds.takeScreenHold();
+        }
+
         timer.close(STAGE_PLAYER_SCREEN, now);
         timer.close(STAGE_ENGINE_RESTART, now);
     }
@@ -1113,6 +1130,7 @@ public final class VideoStarts {
         timer.videoBitrateKbps = -1;
         Arrays.fill(timer.isChunkLoaded, false);
         Arrays.fill(timer.chunkLoadMs, -1);
+        Arrays.fill(timer.chunkMediaMs, -1);
         Arrays.fill(timer.initAgainLoads, 0);
         Arrays.fill(timer.initAgainBytes, 0);
         Arrays.fill(timer.moreChunkLoads, 0);
@@ -1127,6 +1145,13 @@ public final class VideoStarts {
      * @param isInit its initialization (the format's header), not its media
      */
     public static void onLoadStarted(boolean isInit, boolean isVideo, boolean isAudio, long startMs) {
+        onLoadStarted(isInit, isVideo, isAudio, startMs, -1);
+    }
+
+    /**
+     * @param mediaStartMs where in the media the segment begins, -1 for not known
+     */
+    public static void onLoadStarted(boolean isInit, boolean isVideo, boolean isAudio, long startMs, long mediaStartMs) {
         Timer timer = getTimer();
         int chunk = chunkOf(isInit, isVideo, isAudio);
 
@@ -1140,6 +1165,7 @@ public final class VideoStarts {
 
         if (timer.chunkLoadMs[chunk] < 0) {
             timer.chunkLoadMs[chunk] = startMs;
+            timer.chunkMediaMs[chunk] = isInit || isSabr(timer) ? -1 : mediaStartMs;
         }
     }
 
@@ -1149,6 +1175,24 @@ public final class VideoStarts {
      * @param isInit its initialization (the format's header), not its media
      */
     public static void onLoad(boolean isInit, boolean isVideo, boolean isAudio, long startMs, long endMs, long bytes) {
+        onLoad(isInit, isVideo, isAudio, startMs, endMs, bytes, -1);
+    }
+
+    /**
+     * @param mediaStartMs where in the media the segment begins, -1 for not known: told on the first one's row, e.g. "162 KB, from
+     *                     9:07:05.0"
+     */
+    public static void onLoad(boolean isInit, boolean isVideo, boolean isAudio, long startMs, long endMs, long bytes,
+                              long mediaStartMs) {
+        onLoad(isInit, isVideo, isAudio, startMs, endMs, bytes, mediaStartMs, false);
+    }
+
+    /**
+     * @param isSegmentStart mediaStartMs is where its segment began as the server said (SABR's media header, see SabrSegmentTimes), not
+     *                       its chunk's start, which SABR guesses when it's asked for
+     */
+    public static void onLoad(boolean isInit, boolean isVideo, boolean isAudio, long startMs, long endMs, long bytes,
+                              long mediaStartMs, boolean isSegmentStart) {
         Timer timer = getTimer();
         int chunk = chunkOf(isInit, isVideo, isAudio);
 
@@ -1172,7 +1216,26 @@ public final class VideoStarts {
         }
 
         timer.isChunkLoaded[chunk] = true;
-        addToBuffering(timer, CHUNK_STAGES[chunk], formatBytes(bytes), startMs, endMs);
+        long mediaMs = !isInit && (isSegmentStart || !isSabr(timer)) && mediaStartMs >= 0 ? mediaStartMs : timer.chunkMediaMs[chunk];
+        addToBuffering(timer, CHUNK_STAGES[chunk], withMediaStart(formatBytes(bytes), mediaMs), startMs, endMs);
+    }
+
+    /**
+     * Its segments' times are guesses when asked for: SABR's server picks the segment, and a chunk's time is the end of the one before
+     * (a video's first is 0:00 whatever the position, a live stream's the time asked for, see DefaultSabrChunkSource). The emulator's
+     * resume at 10:52 had its first chunks "from 0:00.0". A loaded one's is its media header's (see SabrSegmentTimes).
+     */
+    private static boolean isSabr(Timer timer) {
+        return PlayerFailure.PROTOCOL_SABR.equals(timer.protocol);
+    }
+
+    /**
+     * E.g. "162 KB, from 9:07:05.0", "still loading, from 0:20.0": where in the media a first segment begins, when it's known
+     *
+     * @param mediaMs -1 for not known
+     */
+    private static String withMediaStart(String detail, long mediaMs) {
+        return mediaMs >= 0 ? detail + ", from " + formatPositionTenths(mediaMs) : detail;
     }
 
     /**
@@ -1193,6 +1256,7 @@ public final class VideoStarts {
         // Its kind's first not loaded yet: the next one's load is the one still loading (see getBufferingExtras)
         if (!timer.isChunkLoaded[chunk]) {
             timer.chunkLoadMs[chunk] = -1;
+            timer.chunkMediaMs[chunk] = -1;
         }
 
         if (timer.cancelledLoads++ < MAX_CANCELLED_LOADS) {
@@ -2007,7 +2071,8 @@ public final class VideoStarts {
         for (int chunk = 0; chunk < CHUNK_STAGES.length; chunk++) {
             // Still loading: it played from what had come, or it's what doesn't come
             if (!timer.isChunkLoaded[chunk] && timer.chunkLoadMs[chunk] >= 0) {
-                result.add(new VideoStart.Stage(CHUNK_STAGES[chunk], DETAIL_LOADING, 1, timer.chunkLoadMs[chunk], endMs));
+                result.add(new VideoStart.Stage(CHUNK_STAGES[chunk], withMediaStart(DETAIL_LOADING, timer.chunkMediaMs[chunk]), 1,
+                        timer.chunkLoadMs[chunk], endMs));
             }
         }
 

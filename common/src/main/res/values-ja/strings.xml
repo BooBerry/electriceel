@@ -330,8 +330,10 @@
     <string name="player_show_global_clock">常に時計を表示</string>
     <string name="player_show_global_ending_time">常に終了時刻を表示</string>
     <string name="app_corner_clock">ホーム右上の時計</string>
-    <string name="player_corner_clock">プレーヤー右上の時計</string>
-    <string name="player_corner_ending_time">プレーヤー右上の終了時刻</string>
+    <string name="player_corner_clock">右上の時計</string>
+    <string name="player_corner_ending_time">右上の終了時刻</string>
+    <string name="player_corner_clocks_auto_hide">右上の時計を常に自動的に非表示</string>
+    <string name="player_corner_clocks_button">右上の時計のボタン</string>
     <string name="uploads_old_look">投稿動画のセクションを古い外観に戻す</string>
     <string name="background_playback_activation">バックグラウンド再生 (起動)</string>
     <string name="channels_old_look">古い外観のチャンネルセクション</string>
@@ -655,6 +657,8 @@
     <string name="seek_interval">シークの間隔</string>
     <string name="seek_interval_sec">%s 秒</string>
     <string name="action_next_frame">次のフレーム</string>
+    <string name="action_auto_hide_clocks">時計を自動的に非表示</string>
+    <string name="action_always_show_clocks">時計を常に表示</string>
     <string name="subtitle_system">システムのスタイル (Android 設定→ユーザー補助)</string>
     <string name="subtitle_scale">字幕の大きさ</string>
     <string name="audio_sync_fix_desc">音声 / 動画を同期させるための代替手段です。古い方法ですが、状況によっては役に立つかもしれません。</string>
@@ -976,7 +980,8 @@
     <string name="long_press_for_settings">長押しで設定を開く</string>
     <string name="long_press_for_options">長押しで設定を開く</string>
     <string name="device_specific_backup">このデバイスのみでバックアップ</string>
-    <string name="local_backup">ローカルにバックアップ</string>
+    <string name="local_backup">ローカルのバックアップ/復元</string>
+    <string name="google_drive_backup_restore">Google ドライブのバックアップ/復元</string>
     <string name="auto_backup">自動バックアップ (1 日ごとに実行)</string>
     <string name="repeat_mode_reverse_list">再生リストまたはチャンネルの動画を逆順に再生する</string>
     <string name="calm_msg">問題を修正中です。時々更新を確認してください。</string>
@@ -1037,6 +1042,14 @@
     <string name="rounded_card_corners">カードを角丸にする</string>
     <string name="app_restore_desc">注意: バックアップの zip ファイルは、手動またはファイルマネージャーを使用してこのフォルダにコピーしてください (アプリから開くを使用してください)</string>
     <string name="app_backup_desc">注意: バックアップは zip 形式で生成されます</string>
+    <string name="restore_smarttube_backup">SmartTube のバックアップを復元</string>
+    <string name="restore_smarttube_backup_desc">SmartTube の設定とアカウントを、そのバックアップの zip またはフォルダ、または選択した zip から復元します</string>
+    <string name="choose_backup_file">バックアップの zip を選択</string>
+    <string name="smarttube_backup_access_hint">すべてのファイルへのアクセスがないと、アプリは SmartTube のバックアップを表示できません。ファイルマネージャーで zip を選択するか、そこから「アプリで開く」で開いてください</string>
+    <string name="no_backup_in_file">%s にバックアップがありません</string>
+    <string name="backup_saved_on">保存日時: %s</string>
+    <string name="restore_backup_of">%1$s (保存日時: %2$s) を復元しますか？</string>
+    <string name="msg_restored_start_again">復元しました。アプリが終了します。もう一度開いてください</string>
     <string name="add_video_to_watch_later">後で見るに追加</string>
     <string name="remove_video_to_watch_later">後で見るから削除</string>
     <string name="add_remove_from_watch_later">後で見るに追加または削除</string>

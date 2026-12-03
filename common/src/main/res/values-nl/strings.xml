@@ -327,8 +327,10 @@
   <string name="player_show_global_clock">Klok op videobeeld weergeven</string>
   <string name="player_show_global_ending_time">Eindtijd altijd op het scherm weergeven</string>
   <string name="app_corner_clock">Home: klok rechtsboven</string>
-  <string name="player_corner_clock">Speler: klok rechtsboven</string>
-  <string name="player_corner_ending_time">Speler: eindtijd rechtsboven</string>
+  <string name="player_corner_clock">Klok rechtsboven</string>
+  <string name="player_corner_ending_time">Eindtijd rechtsboven</string>
+  <string name="player_corner_clocks_auto_hide">Klokken rechtsboven altijd automatisch verbergen</string>
+  <string name="player_corner_clocks_button">Knop voor de klokken rechtsboven</string>
   <string name="uploads_old_look">Oude kanaal-/uploadindeling</string>
   <string name="background_playback_activation">Afspelen op achtergrond (toets)</string>
   <string name="channels_old_look">Oude kanaalindeling</string>
@@ -644,6 +646,8 @@
   <string name="seek_interval">Interval zoeken</string>
   <string name="seek_interval_sec">%s sec</string>
   <string name="action_next_frame">Volgend beeld</string>
+  <string name="action_auto_hide_clocks">Klokken automatisch verbergen</string>
+  <string name="action_always_show_clocks">Klokken altijd tonen</string>
   <string name="subtitle_system">Systeem style (Android settings &gt; Toegankelijkheid)</string>
   <string name="subtitle_scale">Ondertitel schaal</string>
   <string name="audio_sync_fix_desc">Een alternatieve manier om audio/video te synchroniseren. Het wordt als achterhaald beschouwd, maar kan in sommige gevallen helpen.</string>
@@ -952,7 +956,8 @@
   <string name="long_press_for_settings">LANG INDRUKKEN VOOR INSTELLINGEN</string>
   <string name="long_press_for_options">LANG DRUKKEN VOOR OPTIES</string>
   <string name="device_specific_backup">Alleen back-up voor dit apparaat</string>
-  <string name="local_backup">Lokale back-up</string>
+  <string name="local_backup">Lokale back-up/herstel</string>
+  <string name="google_drive_backup_restore">Google Drive-back-up/herstel</string>
   <string name="auto_backup">Automatische back-up (één keer per dag)</string>
   <string name="repeat_mode_reverse_list">Speel de afspeellijst of kanaalvideo\'s in omgekeerde volgorde af</string>
   <string name="calm_msg">We lossen het probleem op. Controleer van tijd tot tijd op updates</string>
@@ -1039,6 +1044,14 @@
   <string name="rounded_card_corners">Afgeronde kaarthoeken</string>
   <string name="app_restore_desc">OPMERKING: De back-up-zip moet handmatig of via bestandsbeheer naar deze map worden gekopieerd, gebruik \'Openen met\'</string>
   <string name="app_backup_desc">OPMERKING: De back-up wordt in zipformaat gemaakt</string>
+  <string name="restore_smarttube_backup">SmartTube-back-up herstellen</string>
+  <string name="restore_smarttube_backup_desc">De instellingen en accounts van SmartTube, uit de back-up-zip of -map ervan, of uit een zip die je kiest</string>
+  <string name="choose_backup_file">Back-up-zip kiezen</string>
+  <string name="smarttube_backup_access_hint">Zonder toegang tot alle bestanden ziet de app de back-ups van SmartTube niet. Kies de zip in een bestandsbeheerder, of open hem daar met \'Openen met\'</string>
+  <string name="no_backup_in_file">Geen back-up in %s</string>
+  <string name="backup_saved_on">Opgeslagen op %s</string>
+  <string name="restore_backup_of">%1$s herstellen, opgeslagen op %2$s?</string>
+  <string name="msg_restored_start_again">Hersteld. De app wordt gesloten: open hem opnieuw</string>
   <string name="add_video_to_watch_later">Toevoegen aan Later bekijken</string>
   <string name="remove_video_to_watch_later">Verwijderen uit Later bekijken</string>
   <string name="add_remove_from_watch_later">Toevoegen/verwijderen uit Later bekijken</string>

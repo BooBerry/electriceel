@@ -148,6 +148,10 @@ public class DefaultSabrChunkSource implements SabrChunkSource {
     private long liveEdgeTimeUs;
 
     @Nullable private final SabrStream sabrStream;
+    /**
+     * By format, the media header whose segment start was last recorded (see recordSegmentStart)
+     */
+    private final Map<Integer, MediaHeader> recordedSegmentHeaders = new HashMap<>();
     @Nullable private final SabrSampleDeduplicator sampleDeduplicator;
     private final Map<String, String> sabrHeaders;
     private int nexChunkIdx = -1;
@@ -566,6 +570,7 @@ public class DefaultSabrChunkSource implements SabrChunkSource {
         if (playerTrackEmsgHandler != null) {
             playerTrackEmsgHandler.onChunkLoadCompleted(chunk);
         }
+        recordSegmentStart(chunk);
         maybeWaitForLiveSegment(chunk);
         // FIX: the connection broke in the middle of the response, which ended the chunk early (see
         // SabrFragmentedMp4Adapter, SabrMatroskaAdapter). A media network that stalls is left as after a failed load.
@@ -574,6 +579,46 @@ public class DefaultSabrChunkSource implements SabrChunkSource {
                 && manifest.maybeUseNextCdn(chunk.dataSpec.uri.toString())) {
             Log.w(TAG, "Requesting the rest of the segment on an alternate media network");
         }
+    }
+
+    /**
+     * Where the media chunk's segment began, as its media header said, for the app (see SabrSegmentTimes): its own start was guessed when
+     * it was asked for. One segment a request (see MAX_SEGMENTS_PER_LOAD in the app): the format's last one is the chunk's. One that
+     * brought none (a live stream's head wait, an answer with no media) has the last header of the format still the one recorded before:
+     * it's no segment of its own.
+     */
+    private void recordSegmentStart(Chunk chunk) {
+        SabrStream sabrStream = this.sabrStream;
+
+        if (!(chunk instanceof MediaChunk) || chunk instanceof SingleSampleMediaChunk || sabrStream == null || chunk.trackFormat.id == null) {
+            return;
+        }
+
+        int trackIndex = trackSelection.indexOf(chunk.trackFormat);
+        int iTag;
+
+        try {
+            iTag = Integer.parseInt(chunk.trackFormat.id);
+        } catch (NumberFormatException e) {
+            return;
+        }
+
+        MediaHeader header = sabrStream.getInitializedFormat(iTag);
+
+        if (trackIndex < 0 || header == null || header == recordedSegmentHeaders.get(iTag)) {
+            return;
+        }
+
+        recordedSegmentHeaders.put(iTag, header);
+        long startMs = sabrStream.getLastSegmentStartMs(iTag);
+
+        if (startMs < 0) {
+            return;
+        }
+
+        // In the player's time: a live stream's timeline starts at its start segment's (see SabrManifestParser)
+        long offsetMs = representationHolders[trackIndex].representation.presentationTimeOffsetUs / 1_000;
+        SabrSegmentTimes.put(chunk.dataSpec.uri.toString(), startMs - offsetMs);
     }
 
     @Override
@@ -1012,7 +1057,8 @@ public class DefaultSabrChunkSource implements SabrChunkSource {
                 //requestUri.start,
                 //requestUri.length,
                 representationHolder.representation.getCacheKey(),
-                0,
+                // An init request (e.g. for the app's data source that sends one again when its first try doesn't answer)
+                DataSpec.FLAG_INITIALIZATION,
                 sabrHeaders);
         Log.e(TAG, "Load init chunk: track=" + trackType + ", rn=" + manifest.getSabrRequestNumber());
 

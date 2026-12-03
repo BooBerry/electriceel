@@ -507,6 +507,40 @@ public class ConnectionsTest {
     }
 
     /**
+     * 7FK3424J, FE3H8Z7Z: init chunks hung 4 s on a video's first server, and nothing told whether its network had before. A connection
+     * says what its network did before it began; an opening (Cronet's) too.
+     */
+    @Test
+    public void aConnectionSaysWhatItsNetworkDidBefore() throws IOException {
+        MediaNetworks.init(org.robolectric.RuntimeEnvironment.getApplication());
+        long[] wallNow = {1_800_000_000_000L};
+        MediaNetworks.sClock = () -> wallNow[0];
+
+        try {
+            MediaNetworks.onFailed("sn-example");
+            wallNow[0] += 6 * 60_000L;
+            Call call = new OkHttpClient().newCall(new Request.Builder().url(URL).build());
+            EventListener listener = Connections.LISTENER.create(call);
+            mNow.set(1_000);
+            listener.dnsStart(call, HOST);
+            mNow.set(1_002);
+            listener.dnsEnd(call, HOST, Collections.singletonList(IPV4));
+            listener.connectStart(call, new InetSocketAddress(IPV4, 443), Proxy.NO_PROXY);
+            mNow.set(1_070);
+            listener.connectEnd(call, new InetSocketAddress(IPV4, 443), Proxy.NO_PROXY, Protocol.HTTP_1_1);
+            Connections.addOpening(2_000, 3_000, "video init chunk", URL, MediaNetworks.describe(HOST));
+
+            List<VideoStart.Stage> stages = Connections.take(500, 4_000);
+
+            assertEquals("network failed 6 min ago, DNS 2 ms, IPv4 68 ms, http/1.1", stages.get(0).detail);
+            assertEquals("video init chunk, network failed 6 min ago", stages.get(1).detail);
+        } finally {
+            MediaNetworks.resetForTesting();
+            com.google.android.exoplayer2.source.sabr.GoogleVideoHosts.clearFailedNetworks();
+        }
+    }
+
+    /**
      * 671PQG5E: opens' lookups took 0.7-2.75 s, and nothing told whether the name had been looked up before. A slow lookup says so,
      * a quick one doesn't.
      */

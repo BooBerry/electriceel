@@ -21,6 +21,7 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.EndScreenData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.InfoCardData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MusicAutoplayData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerClockData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.SearchData;
@@ -152,6 +153,23 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
     }
 
     /**
+     * The Time options card of the Player settings, in General: the time of the controls bar (was in Show options) and the top
+     * right corner clocks (were in the Time options of the User interface)
+     */
+    public void showTime() {
+        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.settings_time_options),
+                this::appendTimeRows, mOnFinish);
+    }
+
+    /**
+     * The rows of the panel showTime shows (see SettingsPanel)
+     */
+    public void appendTimeRows(SettingsRows rows) {
+        appendEndingTimeCategory(rows);
+        appendCornerClocksRows(rows);
+    }
+
+    /**
      * The Sleep timer card of the Player settings, in General (was in the General panel)
      */
     public void showSleepTimer() {
@@ -215,8 +233,6 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
      * The rows of the panel showShows shows (see SettingsPanel)
      */
     public void appendShowsRows(SettingsRows settingsPresenter) {
-        appendEndingTimeCategory(settingsPresenter);
-
         List<OptionItem> options = new ArrayList<>();
 
         // No clock and quality info options: the controls show neither (see PlaybackTransportRowPresenter)
@@ -670,6 +686,7 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
                 {R.string.action_video_info, PlayerTweaksData.PLAYER_BUTTON_VIDEO_INFO},
                 {R.string.action_timestamps, PlayerTweaksData.PLAYER_BUTTON_TIMESTAMPS},
                 {R.string.action_video_links, PlayerTweaksData.PLAYER_BUTTON_VIDEO_LINKS},
+                {R.string.action_auto_hide_clocks, PlayerTweaksData.PLAYER_BUTTON_CLOCKS},
                 {R.string.action_debug_info, PlayerTweaksData.PLAYER_BUTTON_VIDEO_STATS},
                 {R.string.action_playback_queue, PlayerTweaksData.PLAYER_BUTTON_PLAYBACK_QUEUE},
                 {R.string.screen_dimming, PlayerTweaksData.PLAYER_BUTTON_SCREEN_DIMMING},
@@ -753,6 +770,37 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
                 mPlayerData.isEndingTimeEnabled()));
 
         settingsPresenter.appendRadioCategory(getContext().getString(R.string.player_show_ending_time), options);
+    }
+
+    /**
+     * The clock and the ending time in the top right corner of the player (see PlaybackFragment.updateCornerClocks): switches of
+     * the panel itself, beside the time of the controls bar
+     */
+    private void appendCornerClocksRows(SettingsRows settingsPresenter) {
+        PlayerClockData clockData = PlayerClockData.instance(getContext());
+
+        settingsPresenter.appendSingleSwitch(UiOptionItem.from(getContext().getString(R.string.player_corner_clock),
+                option -> mPlayerData.setGlobalClockEnabled(option.isSelected()),
+                mPlayerData.isGlobalClockEnabled()));
+
+        settingsPresenter.appendSingleSwitch(UiOptionItem.from(getContext().getString(R.string.player_corner_ending_time),
+                option -> mPlayerData.setGlobalEndingTimeEnabled(option.isSelected()),
+                mPlayerData.isGlobalEndingTimeEnabled()));
+
+        settingsPresenter.appendSingleSwitch(UiOptionItem.from(getContext().getString(R.string.player_corner_clocks_auto_hide),
+                option -> clockData.setAutoHideEnabled(option.isSelected()),
+                clockData.isAutoHideEnabled()));
+
+        // The button's switch of Button options: auto-hide on or off for the video playing
+        settingsPresenter.appendSingleSwitch(UiOptionItem.from(getContext().getString(R.string.player_corner_clocks_button),
+                option -> {
+                    if (option.isSelected()) {
+                        mPlayerTweaksData.setPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_CLOCKS);
+                    } else {
+                        mPlayerTweaksData.setPlayerButtonDisabled(PlayerTweaksData.PLAYER_BUTTON_CLOCKS);
+                    }
+                },
+                mPlayerTweaksData.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_CLOCKS)));
     }
 
     private void appendPixelRatioCategory(SettingsRows settingsPresenter) {

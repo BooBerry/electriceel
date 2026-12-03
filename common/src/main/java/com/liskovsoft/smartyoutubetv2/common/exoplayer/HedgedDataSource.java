@@ -7,6 +7,7 @@ import androidx.annotation.VisibleForTesting;
 
 import com.google.android.exoplayer2.upstream.DataSource;
 import com.google.android.exoplayer2.upstream.DataSpec;
+import com.google.android.exoplayer2.upstream.Loader;
 import com.google.android.exoplayer2.upstream.TransferListener;
 import com.liskovsoft.sharedutils.mylogger.Log;
 
@@ -208,34 +209,49 @@ final class HedgedDataSource implements DataSource {
     }
 
     /**
-     * A source's open on a thread of its own: told to the queue when it ends
+     * A source's open on a thread of its own, told as the load's (see Loader#getCurrentLoadable: the requests in flight a stall tells of,
+     * the connections and openings of a start, a canceled load's OkHttp call, are found by it): told to the queue when it ends
      */
     private static final class Attempt {
         final DataSource source;
+        @Nullable
+        private final Loader.Loadable mLoadable;
+        @Nullable
+        private final Thread mLoadThread;
         long length;
         @Nullable
         IOException error;
         private boolean mIsEnded;
         private boolean mIsAbandoned;
 
-        private Attempt(DataSource source) {
+        private Attempt(DataSource source, @Nullable Loader.Loadable loadable, @Nullable Thread loadThread) {
             this.source = source;
+            mLoadable = loadable;
+            mLoadThread = loadThread;
         }
 
+        /**
+         * On the load's thread
+         */
         static Attempt start(DataSource source, DataSpec dataSpec, BlockingQueue<Attempt> finished) {
-            Attempt attempt = new Attempt(source);
+            Attempt attempt = new Attempt(source, Loader.getCurrentLoadable(), Loader.getCurrentLoadThread());
             sExecutor.execute(() -> attempt.run(dataSpec, finished));
 
             return attempt;
         }
 
         private void run(DataSpec dataSpec, BlockingQueue<Attempt> finished) {
+            Loader.setCurrentLoad(mLoadable, mLoadThread);
+
             try {
                 length = source.open(dataSpec);
             } catch (IOException e) {
                 error = e;
             } catch (RuntimeException e) {
                 error = new IOException(e);
+            } finally {
+                // The pool's thread runs another's next
+                Loader.setCurrentLoad(null, null);
             }
 
             synchronized (this) {

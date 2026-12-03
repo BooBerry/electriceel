@@ -32,12 +32,14 @@ import com.liskovsoft.smartyoutubetv2.common.diagnostics.AudioOutputProbe;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.AudioTracksSinceBoot;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.HostRecency;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.LastState;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.MediaNetworks;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.ExoMediaSourceFactory;
 import com.liskovsoft.smartyoutubetv2.common.misc.WatchLaterManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.HomeScreenPlaylistsData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.NetworkData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
+import com.liskovsoft.smartyoutubetv2.common.utils.ImageRefresh;
 import com.liskovsoft.smartyoutubetv2.tv.adapter.VideoGroupObjectAdapter;
 import com.liskovsoft.smartyoutubetv2.tv.ui.adddevice.AddDeviceActivity;
 import com.liskovsoft.smartyoutubetv2.tv.ui.browse.BrowseActivity;
@@ -115,6 +117,10 @@ public class MainApplication extends MultiDexApplication implements Configuratio
         AudioTracksSinceBoot.init(this);
         // When each server's name was looked up before, told on a slow lookup (see Connections)
         HostRecency.init(this);
+        // When each media network last failed or redirected, told on a start's rows; its failures skipped by a new process too
+        MediaNetworks.init(this);
+        // The versions of the images that changed, read off the main thread before a card needs them (see ImageRefresh)
+        ImageRefresh.init(this);
         setupViewManager();
 
         // The channels can be updated with nothing else of the app running

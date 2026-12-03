@@ -69,4 +69,14 @@ public class ModernActionStyleTest {
         assertEquals(ModernActionStyle.startOrder(R.id.action_timestamps) + 1, ModernActionStyle.startOrder(R.id.action_video_links));
         assertEquals(ModernActionStyle.startOrder(R.id.action_video_links) + 1, ModernActionStyle.startOrder(R.id.action_subscribe));
     }
+
+    /**
+     * The button of the top right corner clocks: on the right, in the end pill, a clock filled while it hides them
+     */
+    @Test
+    public void clocks_onTheRight() {
+        assertEquals(ModernActionStyle.GROUP_OTHER, ModernActionStyle.groupOf(R.id.action_clocks, false));
+        assertEquals(R.drawable.modern_ic_schedule, ModernActionStyle.iconOf(R.id.action_clocks, false));
+        assertEquals(R.drawable.modern_ic_schedule_filled, ModernActionStyle.iconOf(R.id.action_clocks, true));
+    }
 }

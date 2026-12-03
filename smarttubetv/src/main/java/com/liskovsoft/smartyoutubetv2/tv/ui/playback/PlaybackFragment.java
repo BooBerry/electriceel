@@ -75,6 +75,7 @@ import com.liskovsoft.smartyoutubetv2.common.exoplayer.versions.renderer.CustomO
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.versions.selector.RestoreTrackSelector;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerClockData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.smartyoutubetv2.common.utils.CompactInfo;
@@ -143,6 +144,15 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     private UriBackgroundManager mBackgroundManager;
     private RowsSupportFragment mRowsSupportFragment;
     private boolean mIsUIAnimationsEnabled = false;
+    /**
+     * Whether the top right corner clocks of the video playing show and hide with the controls, by the clocks button (see
+     * PlayerUIController). Null: as the setting (see PlayerClockData).
+     */
+    private Boolean mIsCornerClocksAutoHide;
+    /**
+     * The alpha the corner clocks were last set to (see updateCornerClocks), -1 for none yet: set at once, not faded
+     */
+    private float mCornerClocksAlpha = -1;
     private boolean mIsEngineBlocked;
     private MediaSessionCompat mMediaSession;
     private MediaSessionConnector mMediaSessionConnector;
@@ -207,6 +217,8 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         View root = super.onCreateView(inflater, container, savedInstanceState);
+        // A new corner, at full alpha
+        mCornerClocksAlpha = -1;
 
         // We should use internal progress manager because it's used in many places like Exo engine etc.
         // ProgressBar.setRootView already called at this moment.
@@ -627,6 +639,8 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
         initializeGlobalEndingTime();
 
+        initializeCornerClocks();
+
         initializePixelRatio();
 
         initializeDoubleTapHandler();
@@ -742,6 +756,63 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
         EndingTimeView endingTime = getView().findViewById(R.id.global_ending_time);
         endingTime.setVisibility(getPlayerData().isGlobalEndingTimeEnabled() ? View.VISIBLE : View.GONE);
+    }
+
+    private void initializeCornerClocks() {
+        mCornerClocksAlpha = -1;
+        updateCornerClocks();
+        // A new glue (e.g. an engine restart) starts with its button off: the video's state goes on
+        setButtonState(R.id.action_clocks, isCornerClocksAutoHide() ? PlayerUI.BUTTON_ON : PlayerUI.BUTTON_OFF);
+    }
+
+    private boolean isCornerClocksAutoHide() {
+        if (mIsCornerClocksAutoHide != null) {
+            return mIsCornerClocksAutoHide;
+        }
+
+        return getContext() != null && PlayerClockData.instance(getContext()).isAutoHideEnabled();
+    }
+
+    /**
+     * The top right corner clocks (see initializeGlobalClock) show and hide with the controls when they auto-hide (see
+     * PlayerClockData, and the clocks button for the video playing). By the alpha of the corner, not its visibility: what goes
+     * below them, the quality info of the modern controls (see ModernPlaybackFragment.placeAdditionalInfo) and the info card (see
+     * InfoCardView), stays where it is.
+     */
+    private void updateCornerClocks() {
+        View root = getView();
+        View corner = root != null ? root.findViewById(R.id.player_overlay_wrapper) : null;
+
+        if (corner == null || getContext() == null) {
+            return;
+        }
+
+        boolean shown = isControlsOverlayVisible() || !isCornerClocksAutoHide();
+        float alpha = shown ? 1 : 0;
+
+        // Called many times with the controls (see showControlsOverlay)
+        if (alpha == mCornerClocksAlpha) {
+            return;
+        }
+
+        // As the controls: no fade when the fragment isn't resumed (see PlaybackSupportFragment.showControlsOverlay)
+        boolean fade = mCornerClocksAlpha != -1 && mIsUIAnimationsEnabled && isResumed();
+        mCornerClocksAlpha = alpha;
+        corner.animate().cancel();
+
+        if (fade) {
+            int durationMs = getResources().getInteger(shown
+                    ? R.integer.lb_playback_controls_fade_in_ms : R.integer.lb_playback_controls_fade_out_ms);
+            corner.animate().alpha(alpha).setDuration(durationMs).start();
+        } else {
+            corner.setAlpha(alpha);
+        }
+    }
+
+    @Override
+    public void setCornerClocksAutoHide(boolean autoHide) {
+        mIsCornerClocksAutoHide = autoHide;
+        updateCornerClocks();
     }
 
     private void initializePixelRatio() {
@@ -1622,6 +1693,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     public void showControlsOverlay(boolean runAnimation) {
         super.showControlsOverlay(mIsUIAnimationsEnabled);
         updateCards(true);
+        updateCornerClocks();
 
         // Do throttle. Called so many times. Rely on boxing because initial state is unknown.
         if (mIsControlsShownPreviously != null && mIsControlsShownPreviously) {
@@ -1645,6 +1717,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     public void hideControlsOverlay(boolean runAnimation) {
         super.hideControlsOverlay(mIsUIAnimationsEnabled);
         updateCards(false);
+        updateCornerClocks();
 
         // Do throttle. Called so many times. Rely on boxing because initial state is unknown.
         if (mIsControlsShownPreviously != null && !mIsControlsShownPreviously) {

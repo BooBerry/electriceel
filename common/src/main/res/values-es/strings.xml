@@ -623,6 +623,8 @@
   <string name="seek_interval">Intervalo de búsqueda</string>
   <string name="seek_interval_sec">%s seg</string>
   <string name="action_next_frame">Siguiente fotograma</string>
+  <string name="action_auto_hide_clocks">Ocultar automáticamente los relojes</string>
+  <string name="action_always_show_clocks">Mostrar siempre los relojes</string>
   <string name="subtitle_system">Estilo del sistema (Ajustes de Android &gt; Accesibilidad)</string>
   <string name="subtitle_scale">Escala de subtítulos</string>
   <string name="audio_sync_fix_desc">Una forma alternativa de sincronizar audio/vídeo. Se considera obsoleta, pero, en algunos casos, puede ayudar.</string>
@@ -897,8 +899,10 @@
   <string name="channels_filter">Filtrar la lista de canales dentro de la sección Canales</string>
   <string name="share_qr_link">Compartir enlace (código QR)</string>
   <string name="app_corner_clock">Inicio: reloj de la esquina superior derecha</string>
-  <string name="player_corner_clock">Reproductor: reloj de la esquina superior derecha</string>
-  <string name="player_corner_ending_time">Reproductor: reloj de la esquina superior derecha durante el tiempo final</string>
+  <string name="player_corner_clock">Reloj de la esquina superior derecha</string>
+  <string name="player_corner_ending_time">Reloj de la esquina superior derecha durante el tiempo final</string>
+  <string name="player_corner_clocks_auto_hide">Ocultación automática permanente de los relojes de arriba a la derecha</string>
+  <string name="player_corner_clocks_button">Botón de los relojes de la esquina superior derecha</string>
   <string name="pin_playlist">Añadir lista de reproducción a la barra lateral</string>
   <string name="pin_channel">Añadir canal a la barra lateral</string>
   <string name="news_row_name">Noticias</string>
@@ -941,7 +945,8 @@
   <string name="device_specific_backup">Copia de seguridad sólo para este dispositivo</string>
   <string name="speech_engine">Motor de búsqueda por voz</string>
   <string name="long_press_for_options">PULSACIÓN LARGA PARA OPCIONES</string>
-  <string name="local_backup">Copia de seguridad local</string>
+  <string name="local_backup">Copia de seguridad/restauración local</string>
+  <string name="google_drive_backup_restore">Copia de seguridad/restauración en Google Drive</string>
   <string name="auto_backup">Copia de seguridad automática (una vez al día)</string>
   <string name="repeat_mode_reverse_list">Reproducir la lista de reproducción o los vídeos del canal en orden inverso</string>
   <string name="unknown_source_error">Error de fuente desconocida</string>
@@ -1093,6 +1098,14 @@
   <string name="rounded_card_corners">Esquinas redondeadas de las tarjetas</string>
   <string name="app_restore_desc">NOTA: El zip de la copia de seguridad debe copiarse a esta carpeta manualmente o desde el administrador de archivos; usa «Abrir con»</string>
   <string name="app_backup_desc">NOTA: La copia de seguridad se creará en formato zip</string>
+  <string name="restore_smarttube_backup">Restaurar copia de seguridad de SmartTube</string>
+  <string name="restore_smarttube_backup_desc">Los ajustes y las cuentas de SmartTube, desde el zip o la carpeta de su copia, o desde un zip que elijas</string>
+  <string name="choose_backup_file">Elegir un zip de copia de seguridad</string>
+  <string name="smarttube_backup_access_hint">Sin «Acceso a todos los archivos» la aplicación no ve las copias de SmartTube. Elige el zip en un administrador de archivos o ábrelo desde él con «Abrir con»</string>
+  <string name="no_backup_in_file">No hay ninguna copia de seguridad en %s</string>
+  <string name="backup_saved_on">Guardada el %s</string>
+  <string name="restore_backup_of">¿Restaurar %1$s, guardada el %2$s?</string>
+  <string name="msg_restored_start_again">Restaurado. La aplicación se cerrará: vuelve a abrirla</string>
   <string name="add_video_to_watch_later">Añadir a Ver más tarde</string>
   <string name="remove_video_to_watch_later">Quitar de Ver más tarde</string>
   <string name="add_remove_from_watch_later">Añadir/Quitar de Ver más tarde</string>

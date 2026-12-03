@@ -620,6 +620,8 @@
     <string name="seek_interval">Vaizdo prasukimo intervalas</string>
     <string name="seek_interval_sec">%s sek.</string>
     <string name="action_next_frame">Kitas kadras</string>
+    <string name="action_auto_hide_clocks">Automatiškai slėpti laikrodžius</string>
+    <string name="action_always_show_clocks">Visada rodyti laikrodžius</string>
     <string name="subtitle_system">Sistemos stilius (Android nustatymai > Pritaikymas neįgaliesiems)</string>
     <string name="subtitle_scale">Subtitrų mastelis</string>
     <string name="audio_sync_fix_desc">Alternatyvus būdas sinchronizuoti garsą su vaizdu. Jis laikytinas nebenaudojamu, bet kai kuriais atvejais gali padėti.</string>
@@ -707,8 +709,10 @@
     <string name="msg_player_error_subtitle_renderer">Pasirinktas SUBTITRŲ formatas nepalaikomas.\nPabandykite pasirinkti kitą grotuve ilgai paspausdami CC mygtuką.\nJei tai nepadės, pabandykite iš naujo paleisti įrenginį.</string>
     <string name="player_unexpected_error">Netikėta atkūrimo klaida</string>
     <string name="app_corner_clock">Pradžia: laikrodis viršutiniame dešiniajame kampe</string>
-    <string name="player_corner_clock">Grotuvas: laikrodis viršutiniame dešiniajame kampe</string>
-    <string name="player_corner_ending_time">Grotuvas: pabaigos laikas viršutiniame dešiniajame kampe</string>
+    <string name="player_corner_clock">Laikrodis viršutiniame dešiniajame kampe</string>
+    <string name="player_corner_ending_time">Pabaigos laikas viršutiniame dešiniajame kampe</string>
+    <string name="player_corner_clocks_auto_hide">Visada automatiškai slėpti viršutinio dešiniojo kampo laikrodžius</string>
+    <string name="player_corner_clocks_button">Viršutinio dešiniojo kampo laikrodžių mygtukas</string>
     <string name="pin_playlist">Pridėti grojaraštį prie šoninės juostos</string>
     <string name="pin_channel">Pridėti kanalą prie šoninės juostos</string>
     <string name="unpin_group_from_sidebar">Pašalinti prenumeratų grupę</string>
@@ -1031,7 +1035,8 @@
     <string name="long_press_for_settings">ILGAI SPAUSKITE NUSTATYMAMS</string>
     <string name="long_press_for_options">ILGAI SPAUSKITE PARINKTIMS</string>
     <string name="device_specific_backup">Atsarginė kopija tik šiam įrenginiui</string>
-    <string name="local_backup">Vietinė atsarginė kopija</string>
+    <string name="local_backup">Vietinė atsarginė kopija/atkūrimas</string>
+    <string name="google_drive_backup_restore">Google Drive atsarginė kopija/atkūrimas</string>
     <string name="auto_backup">Automatinė atsarginė kopija (kartą per dieną)</string>
     <string name="repeat_mode_reverse_list">Groti grojaraščio ar kanalo vaizdo įrašus atvirkštine tvarka</string>
     <string name="calm_msg">Taisome problemą. Retkarčiais patikrinkite, ar yra atnaujinimų</string>
@@ -1092,6 +1097,14 @@
     <string name="rounded_card_corners">Suapvalinti kortelių kampai</string>
     <string name="app_restore_desc">PASTABA: atsarginės kopijos zip failą reikia nukopijuoti į šį aplanką rankiniu būdu arba failų tvarkyklėje, naudokite „Atidaryti naudojant“</string>
     <string name="app_backup_desc">PASTABA: atsarginė kopija bus sukurta zip formatu</string>
+    <string name="restore_smarttube_backup">Atkurti SmartTube atsarginę kopiją</string>
+    <string name="restore_smarttube_backup_desc">SmartTube nustatymai ir paskyros iš jo atsarginės kopijos zip failo ar aplanko arba iš jūsų pasirinkto zip failo</string>
+    <string name="choose_backup_file">Pasirinkti atsarginės kopijos zip failą</string>
+    <string name="smarttube_backup_access_hint">Be prieigos prie visų failų programa nemato SmartTube atsarginių kopijų. Pasirinkite zip failą failų tvarkyklėje arba atidarykite jį iš ten naudodami „Atidaryti naudojant“</string>
+    <string name="no_backup_in_file">%s nėra atsarginės kopijos</string>
+    <string name="backup_saved_on">Išsaugota %s</string>
+    <string name="restore_backup_of">Atkurti %1$s, išsaugotą %2$s?</string>
+    <string name="msg_restored_start_again">Atkurta. Programa bus uždaryta: atidarykite ją iš naujo</string>
     <string name="add_video_to_watch_later">Pridėti prie Žiūrėti vėliau</string>
     <string name="remove_video_to_watch_later">Pašalinti iš Žiūrėti vėliau</string>
     <string name="add_remove_from_watch_later">Pridėti/pašalinti iš Žiūrėti vėliau</string>
