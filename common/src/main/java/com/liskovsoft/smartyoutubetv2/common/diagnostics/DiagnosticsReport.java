@@ -506,6 +506,8 @@ public final class DiagnosticsReport {
                 return "modern";
             case MainUIData.SKIN_HYBRID:
                 return "hybrid";
+            case MainUIData.SKIN_HYBRID_CLASSIC_PLAYER:
+                return "hybrid-classic-player";
             default:
                 return "classic";
         }

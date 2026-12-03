@@ -54,7 +54,7 @@ public final class SkinRegistry implements Skins.Provider {
     public static SkinRegistry instance() {
         if (sInstance == null) {
             // In the order of the Skins settings: Hybrid, the default of new users, between the two it mixes
-            sInstance = new SkinRegistry(Arrays.asList(new ClassicSkin(), new HybridSkin(), new ModernSkin()));
+            sInstance = new SkinRegistry(Arrays.asList(new ClassicSkin(), new HybridSkin(), new HybridClassicPlayerSkin(), new ModernSkin()));
         }
 
         return sInstance;
