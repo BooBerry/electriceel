@@ -638,7 +638,7 @@ public class VideoGroup {
 
         HiddenVideosData data = HiddenVideosData.instance(GlobalPreferences.context());
 
-        return !data.isEmpty() && data.isHidden(getHiddenVideosSection(), video.videoId);
+        return !data.isEmpty() && data.isHidden(getHiddenVideosSection(video), video.videoId);
     }
 
     /**
@@ -661,8 +661,8 @@ public class VideoGroup {
     /**
      * The section a video is hidden in with the context menu, its row of the Unhide section (see HiddenVideosData): the sidebar
      * section, all the subscription groups as one (their sections and their rows of Home), Subscriptions for its row of Home too,
-     * then search, the channel pages or the player's suggestions. MediaGroup.TYPE_UNDEFINED elsewhere (e.g. a playlist page), where
-     * nothing is hidden.
+     * then search, the channel pages or the player's suggestions. MediaGroup.TYPE_UNDEFINED elsewhere (e.g. a playlist page, a
+     * pinned playlist), where nothing is hidden: the playlists keep the hidden videos, as SmartTube's Hide of Subscriptions left them.
      */
     public int getHiddenVideosSection() {
         if (isChannelGroup()) {
@@ -674,11 +674,22 @@ public class VideoGroup {
         }
 
         if (getSection() != null) {
-            return getSection().getId();
+            return getSection().isPlaylist() ? MediaGroup.TYPE_UNDEFINED : getSection().getId();
         }
 
         // Search, a channel page or the player's suggestions, otherwise none
         return getFilterSectionId();
+    }
+
+    /**
+     * The group's (see getHiddenVideosSection()), but none (MediaGroup.TYPE_UNDEFINED) for a video of the playlist playing in the
+     * player's suggestions (e.g. its playlist, its mix): left alone as on a playlist page, as the other filters leave it
+     * (see getFilterSectionId(Video))
+     */
+    public int getHiddenVideosSection(Video video) {
+        int sectionId = getHiddenVideosSection();
+
+        return sectionId == MediaGroup.TYPE_SUGGESTIONS && video != null && video.playlistId != null ? MediaGroup.TYPE_UNDEFINED : sectionId;
     }
 
     /**

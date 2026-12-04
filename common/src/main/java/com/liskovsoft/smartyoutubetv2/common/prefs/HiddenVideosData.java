@@ -22,7 +22,8 @@ import java.util.Set;
 
 /**
  * The videos hidden with the Hide (local) of the context menu: kept on the device, not on the account of YouTube. Hidden from every
- * section (see isSupportedSection), shown again from the Unhide section.<br/>
+ * section (see isSupportedSection), shown again from the Unhide section. Never from the playlists: the user's own lists keep them
+ * (see VideoGroup.getHiddenVideosSection).<br/>
  * Each is kept with the section it was hidden in (see VideoGroup.getHiddenVideosSection), its row of the Unhide section: a sidebar
  * section, all the subscription groups as one (SectionFilterData.SECTION_CHANNEL_GROUPS), search, the channel pages or the player's
  * suggestions.<br/>
@@ -101,11 +102,14 @@ public class HiddenVideosData implements ProfileChangeListener {
 
     /**
      * A video can be hidden from it, and the hidden ones are left out of it. Not the Unhide section, the local lists (e.g. the
-     * playback queue) or a place that's no section (e.g. a playlist page).
+     * playback queue), the playlists (Playlists, Watch later; a pinned one or a playlist page has no section, see
+     * VideoGroup.getHiddenVideosSection) or a place that's no section.
      */
     public static boolean isSupportedSection(int sectionId) {
         switch (sectionId) {
             case MediaGroup.TYPE_UNDEFINED:
+            case MediaGroup.TYPE_USER_PLAYLISTS:
+            case MediaGroup.TYPE_WATCH_LATER:
             case MediaGroup.TYPE_HIDDEN_VIDEOS:
             case MediaGroup.TYPE_SETTINGS:
             case MediaGroup.TYPE_PLAYBACK_QUEUE:
