@@ -26,6 +26,6 @@
         android:fontFamily="sans-serif-medium"
         android:includeFontPadding="false"
         android:singleLine="true"
-        android:textColor="@color/modern_text_primary"
+        android:textColor="?attr/modernTextPrimary"
         android:textSize="@dimen/modern_rail_label_size" />
 </FrameLayout>

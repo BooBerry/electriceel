@@ -16,6 +16,7 @@ import androidx.leanback.widget.PresenterSelector;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.interfaces.VideoGroupPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.R;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernColorScheme;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernRtl;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernSpinner;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernStatePage;
@@ -55,7 +56,7 @@ abstract class ModernSideListView extends FrameLayout implements ModernSection, 
 
         TextView titleView = new TextView(context);
         titleView.setText(ModernText.sentenceCase(title));
-        titleView.setTextColor(ContextCompat.getColor(context, R.color.modern_text_primary));
+        titleView.setTextColor(ModernColorScheme.textPrimary(context));
         titleView.setTextSize(TypedValue.COMPLEX_UNIT_PX, res.getDimension(R.dimen.modern_subs_title_size));
         titleView.setTypeface(titleView.getTypeface(), Typeface.BOLD);
         titleView.setIncludeFontPadding(false);
@@ -72,7 +73,7 @@ abstract class ModernSideListView extends FrameLayout implements ModernSection, 
         addView(mColumn, columnParams);
 
         mDivider = new View(context);
-        mDivider.setBackgroundColor(ContextCompat.getColor(context, R.color.modern_white_10));
+        mDivider.setBackgroundColor(ModernColorScheme.surface10(context));
         mDivider.setAlpha(0f);
         LayoutParams dividerParams = new LayoutParams(res.getDimensionPixelSize(R.dimen.modern_rail_divider), LayoutParams.MATCH_PARENT);
         dividerParams.setMarginStart(res.getDimensionPixelSize(R.dimen.modern_subs_divider_left));

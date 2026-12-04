@@ -6,6 +6,6 @@
     <item android:state_enabled="false" android:color="?android:attr/colorForeground"
         android:alpha="?android:attr/disabledAlpha" />
     <item android:state_checked="true" android:color="?attr/modernAccent" />
-    <item android:state_focused="true" android:color="@color/modern_on_light" />
+    <item android:state_focused="true" android:color="?attr/modernOnFocusedPill" />
     <item android:color="?android:attr/colorForeground" />
 </selector>

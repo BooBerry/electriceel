@@ -23,13 +23,14 @@
             android:importantForAccessibility="no"
             android:scaleType="centerCrop" />
 
-        <ImageView
+        <androidx.appcompat.widget.AppCompatImageView
             android:id="@+id/modern_account_add"
             android:layout_width="@dimen/modern_picker_add_icon"
             android:layout_height="@dimen/modern_picker_add_icon"
             android:layout_gravity="center"
             android:importantForAccessibility="no"
             android:src="@drawable/modern_ic_add"
+            app:tint="?attr/modernTextPrimary"
             android:visibility="gone" />
     </com.liskovsoft.smartyoutubetv2.tv.ui.modern.widgets.ModernRingFrame>
 
@@ -42,7 +43,7 @@
         android:includeFontPadding="false"
         android:maxWidth="@dimen/modern_tile_width_row"
         android:singleLine="true"
-        android:textColor="@color/modern_text_secondary"
+        android:textColor="?attr/modernTextSecondary"
         android:fontFamily="sans-serif-medium"
         android:textSize="@dimen/modern_picker_name_size" />
 
@@ -54,7 +55,7 @@
         android:ellipsize="end"
         android:includeFontPadding="false"
         android:singleLine="true"
-        android:textColor="@color/modern_text_secondary"
+        android:textColor="?attr/modernTextSecondary"
         android:textSize="@dimen/modern_picker_handle_size" />
 
     <androidx.appcompat.widget.AppCompatImageView

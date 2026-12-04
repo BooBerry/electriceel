@@ -82,7 +82,7 @@
         android:includeFontPadding="false"
         android:maxLines="2"
         android:paddingBottom="@dimen/modern_tile_title_bottom"
-        android:textColor="@color/modern_text_secondary"
+        android:textColor="?attr/modernTextSecondary"
         android:textSize="@dimen/modern_tile_title_size"
         android:textStyle="bold" />
 
@@ -95,7 +95,7 @@
         android:gravity="center_vertical"
         android:includeFontPadding="false"
         android:singleLine="true"
-        android:textColor="@color/modern_text_secondary"
+        android:textColor="?attr/modernTextSecondary"
         android:textSize="@dimen/modern_tile_meta_size" />
 
     <LinearLayout
@@ -117,7 +117,7 @@
             android:includeFontPadding="false"
             android:paddingStart="@dimen/modern_badge_padding_h"
             android:paddingEnd="@dimen/modern_badge_padding_h"
-            android:textColor="@color/modern_text_secondary"
+            android:textColor="?attr/modernTextSecondary"
             android:textSize="@dimen/modern_tile_meta_size" />
 
         <TextView
@@ -127,7 +127,7 @@
             android:ellipsize="end"
             android:includeFontPadding="false"
             android:singleLine="true"
-            android:textColor="@color/modern_text_secondary"
+            android:textColor="?attr/modernTextSecondary"
             android:textSize="@dimen/modern_tile_meta_size" />
     </LinearLayout>
 </com.liskovsoft.smartyoutubetv2.tv.ui.modern.widgets.ModernVideoCard>

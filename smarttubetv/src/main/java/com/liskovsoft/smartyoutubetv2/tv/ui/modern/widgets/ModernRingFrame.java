@@ -14,6 +14,7 @@ import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 
 import com.liskovsoft.smartyoutubetv2.tv.R;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernColorScheme;
 
 /**
  * Circular frame that draws the focus ring outside of its bounds (parent must not clip children).
@@ -28,7 +29,7 @@ public class ModernRingFrame extends FrameLayout {
 
         mRingPaint.setStyle(Paint.Style.STROKE);
         mRingPaint.setStrokeWidth(getResources().getDimension(R.dimen.modern_focus_ring_width));
-        mRingPaint.setColor(ContextCompat.getColor(context, R.color.modern_focus_ring));
+        mRingPaint.setColor(ModernColorScheme.focusRing(context));
         mRingInset = getResources().getDimension(R.dimen.modern_focus_ring_inset);
         setWillNotDraw(false);
 

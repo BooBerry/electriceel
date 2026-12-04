@@ -1,14 +1,20 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.modern.common;
 
+import android.content.res.Resources;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.BitmapShader;
 import android.graphics.Canvas;
 import android.graphics.ColorFilter;
 import android.graphics.LinearGradient;
+import android.graphics.Matrix;
 import android.graphics.Paint;
 import android.graphics.PixelFormat;
 import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.Shader;
 import android.graphics.drawable.Drawable;
+import android.util.SparseArray;
 import android.view.View;
 
 import androidx.annotation.NonNull;
@@ -17,16 +23,28 @@ import com.liskovsoft.smartyoutubetv2.tv.R;
 
 import com.liskovsoft.smartyoutubetv2.common.prefs.GradientThemes.GradientTheme;
 
+import java.lang.ref.WeakReference;
+
 /**
  * The gradient of a color scheme (GradientThemes), drawn as CSS's linear-gradient: the angle points from where the first color
  * starts (0 up, 90 to the right), the gradient line long enough for the corners to take the first and last colors.<br/>
  * Behind the screens and on their panels black lies over it, the higher the panel the less (see ModernColorScheme.Layer), so
  * white text stays readable. The tiles of the settings show it bare, with round corners.<br/>
  * A panel's gradient spans the window, not the panel (see #anchorToWindow): the gradient stays still under the panels, one
- * across the screen, as CSS's fixed backgrounds of Discord's themes.
+ * across the screen, as CSS's fixed backgrounds of Discord's themes.<br/>
+ * A scheme with a picture (GradientTheme#imageResId, e.g. Moon) draws it instead of the gradient, covering the same area (CSS's
+ * background-size: cover, centered).
  */
 public class ModernGradientDrawable extends Drawable {
+    /**
+     * The pictures of the schemes, decoded once: every panel draws the same one (their drawables keep it alive)
+     */
+    private static final SparseArray<WeakReference<Bitmap>> sImages = new SparseArray<>();
     private final GradientTheme mTheme;
+    /**
+     * The scheme's picture, null for a gradient
+     */
+    private final Bitmap mImage;
     private final int mScrimColor;
     private final float mCornerRadius;
     private final Paint mPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -40,8 +58,13 @@ public class ModernGradientDrawable extends Drawable {
     /**
      * @param scrimColor over the gradient, with its alpha. 0: none.
      */
-    public ModernGradientDrawable(GradientTheme theme, int scrimColor, float cornerRadius) {
+    public ModernGradientDrawable(Resources resources, GradientTheme theme, int scrimColor, float cornerRadius) {
+        this(theme, image(resources, theme), scrimColor, cornerRadius);
+    }
+
+    private ModernGradientDrawable(GradientTheme theme, Bitmap image, int scrimColor, float cornerRadius) {
         mTheme = theme;
+        mImage = image;
         mScrimColor = scrimColor;
         mCornerRadius = cornerRadius;
         mScrimPaint.setColor(scrimColor);
@@ -94,7 +117,27 @@ public class ModernGradientDrawable extends Drawable {
                 new Rect(-location[0], -location[1], root.getWidth() - location[0], root.getHeight() - location[1]));
     }
 
+    private static Bitmap image(Resources resources, GradientTheme theme) {
+        if (theme.imageResId == 0) {
+            return null;
+        }
+
+        WeakReference<Bitmap> cached = sImages.get(theme.imageResId);
+        Bitmap image = cached != null ? cached.get() : null;
+
+        if (image == null) {
+            image = BitmapFactory.decodeResource(resources, theme.imageResId);
+            sImages.put(theme.imageResId, new WeakReference<>(image));
+        }
+
+        return image;
+    }
+
     private Shader createShader(Rect bounds) {
+        if (mImage != null) {
+            return createImageShader(bounds);
+        }
+
         double angle = Math.toRadians(mTheme.angle);
         float dx = (float) Math.sin(angle);
         float dy = (float) -Math.cos(angle);
@@ -107,6 +150,19 @@ public class ModernGradientDrawable extends Drawable {
                 cx - dx * halfLength, cy - dy * halfLength,
                 cx + dx * halfLength, cy + dy * halfLength,
                 mTheme.colors, mTheme.positions, Shader.TileMode.CLAMP);
+    }
+
+    /**
+     * The picture covering the area, centered, as CSS's background-size: cover
+     */
+    private Shader createImageShader(Rect bounds) {
+        BitmapShader shader = new BitmapShader(mImage, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
+        float scale = Math.max((float) bounds.width() / mImage.getWidth(), (float) bounds.height() / mImage.getHeight());
+        Matrix matrix = new Matrix();
+        matrix.setScale(scale, scale);
+        matrix.postTranslate(bounds.exactCenterX() - mImage.getWidth() * scale / 2, bounds.exactCenterY() - mImage.getHeight() * scale / 2);
+        shader.setLocalMatrix(matrix);
+        return shader;
     }
 
     @Override
@@ -147,7 +203,7 @@ public class ModernGradientDrawable extends Drawable {
             @NonNull
             @Override
             public Drawable newDrawable() {
-                ModernGradientDrawable drawable = new ModernGradientDrawable(mTheme, mScrimColor, mCornerRadius);
+                ModernGradientDrawable drawable = new ModernGradientDrawable(mTheme, mImage, mScrimColor, mCornerRadius);
                 drawable.mFrame = mFrame != null ? new Rect(mFrame) : null;
                 return drawable;
             }

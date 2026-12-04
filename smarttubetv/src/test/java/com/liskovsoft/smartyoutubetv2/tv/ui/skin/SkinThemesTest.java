@@ -15,6 +15,7 @@ import android.view.ViewGroup;
 import android.widget.CompoundButton;
 import android.widget.ImageView;
 
+import com.liskovsoft.smartyoutubetv2.common.prefs.GradientThemes;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData.ColorScheme;
 import com.liskovsoft.smartyoutubetv2.tv.R;
@@ -198,8 +199,8 @@ public class SkinThemesTest {
                 assertEquals(name, modernBox.getIntrinsicHeight(), hybridBox.getIntrinsicHeight());
 
                 if (checked) {
-                    // The modern skin: white, dark on the white pill of the focused row
-                    int modernColor = focused ? getContext().getColor(R.color.modern_on_light) : Color.WHITE;
+                    // The modern skin: primary on the panel, inverted on the focused pill
+                    int modernColor = focused ? ModernColorScheme.onFocusedPill(modern) : ModernColorScheme.textPrimary(modern);
                     assertEquals(name, modernColor, getBoxEdgeColor(modernBox));
                     // Monochrome's light grey vanishes on the pill: the focused row has the dark box there
                     int hybridColor = focused && monochrome ? getContext().getColor(R.color.modern_on_light) : accent;
@@ -212,11 +213,45 @@ public class SkinThemesTest {
     }
 
     /**
+     * Light gradient schemes invert browse and panel text/pills to dark, while keeping the player dark.
+     */
+    @Test
+    public void lightSchemesInvertChromeButKeepPlayerDark() {
+        int lightPrimary = getContext().getColor(R.color.modern_on_light);
+        int darkPrimary = getContext().getColor(R.color.modern_text_primary);
+        int lightCount = 0;
+
+        for (GradientThemes.GradientTheme theme : GradientThemes.getAll()) {
+            Resources.Theme modern = newTheme(R.style.Theme_Modern);
+            modern.applyStyle(ModernColorScheme.getOverlayResId(theme.id), true);
+
+            if (theme.light) {
+                lightCount++;
+                modern.applyStyle(R.style.ThemeOverlay_Modern_Light, true);
+                assertEquals("Light scheme " + theme.id, lightPrimary, resolve(modern, R.attr.modernTextPrimary).data);
+            } else {
+                assertEquals("Dark scheme " + theme.id, darkPrimary, resolve(modern, R.attr.modernTextPrimary).data);
+            }
+
+            Resources.Theme player = newTheme(R.style.Theme_Modern_Player);
+            player.applyStyle(ModernColorScheme.getOverlayResId(theme.id), true);
+            assertEquals("Player " + theme.id, darkPrimary, resolve(player, R.attr.modernTextPrimary).data);
+        }
+
+        assertEquals(9, lightCount);
+    }
+
+    /**
      * The theme of a side panel as ModernDialogActivity sets it
      */
     private static Context newPanelContext(ColorScheme scheme, boolean hybrid) {
         ContextThemeWrapper context = new ContextThemeWrapper(getContext(), R.style.Theme_Modern_Preferences);
         context.getTheme().applyStyle(ModernColorScheme.getOverlayResId(scheme.id), true);
+
+        if (ModernColorScheme.isLight(scheme.id)) {
+            context.getTheme().applyStyle(R.style.ThemeOverlay_Modern_Light, true);
+            context.getTheme().applyStyle(R.style.ThemeOverlay_Modern_Light_Preferences, true);
+        }
 
         if (hybrid) {
             context.getTheme().applyStyle(R.style.ThemeOverlay_Modern_HybridPanels, true);

@@ -42,7 +42,7 @@
                         android:layout_height="wrap_content"
                         android:includeFontPadding="false"
                         android:singleLine="true"
-                        android:textColor="@color/modern_text_primary"
+                        android:textColor="?attr/modernTextPrimary"
                         android:textSize="@dimen/modern_channel_name_size"
                         android:textStyle="bold" />
 
@@ -53,7 +53,7 @@
                         android:layout_marginTop="@dimen/modern_tile_meta_line_gap"
                         android:includeFontPadding="false"
                         android:singleLine="true"
-                        android:textColor="@color/modern_text_primary"
+                        android:textColor="?attr/modernTextPrimary"
                         android:textSize="@dimen/modern_tile_meta_size" />
                 </LinearLayout>
             </LinearLayout>

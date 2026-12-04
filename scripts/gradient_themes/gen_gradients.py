@@ -12,9 +12,17 @@ import sys
 
 THEMES, REPO = sys.argv[1], sys.argv[2]
 FIRST_ID = 20
+FIRST_LIGHT_ID = 36
 NAMES = {"UNDER_THE_SEA": "Under the Sea"}
 MODERN_BG = "#131313"
+MODERN_BG_LIGHT = "#FFFFFF"
 CARD_BG = "#121212"
+CARD_BG_LIGHT = "#EDEDED"
+# Ours, after Discord's: a picture instead of the gradient (drawable in common, see gen_moon.py). Its gradient (cool greys) is
+# what the scheme falls back to; the colors are picked by hand, a grey has no hue to tint from.
+EXTRA = [dict(id=35, key="MOON", name="Moon", camel="Moon", res="color_scheme_moon", light=False, image="scheme_moon_surface", angle=135.0,
+              stops=[["#8C909C", 0], ["#2E3038", 100]], overlay=1.0,
+              background="#101216", brand="#3B3F48", accent="#AFC0E0", card="#0F1115")]
 
 
 def rgb(h):
@@ -46,32 +54,52 @@ def mix(a, b, t):
     return tuple(x + (y - x) * t for x, y in zip(a, b))
 
 
-def derive(stops):
-    # Discord: the first and last stops, the darker gives the tint of a dark theme (full saturation, 5% lightness), the
-    # lighter one if the darker has no hue (e.g. black)
+def derive(stops, is_light):
+    # Discord: the first and last stops; dark themes tint from the darker stop (5% lightness), light themes from the
+    # lighter stop (90% lightness). Fallback to the other stop if the chosen one has no hue (e.g. black/white).
     first, last = rgb(stops[0][0]), rgb(stops[-1][0])
     light, dark = (first, last) if lum(first) > lum(last) else (last, first)
-    if hsl(dark)[1] == 0:
-        dark = light
-    base = from_hsl(hsl(dark)[0], 1, 0.05)
-    background = mix(rgb(MODERN_BG), base, 0.5)
-    lh, ls, ll = hsl(light)
-    brand = mix(background, light, 0.3)
-    accent = from_hsl(lh, max(ls, 0.6), min(max(ll, 0.45), 0.6))
-    card = mix(rgb(CARD_BG), base, 0.5)
+    if is_light:
+        if hsl(light)[1] == 0:
+            light = dark
+        base = from_hsl(hsl(light)[0], 1, 0.9)
+        background = mix(rgb(MODERN_BG_LIGHT), base, 0.5)
+        dh, ds, dl = hsl(dark)
+        brand = mix(background, light, 0.3)
+        accent = from_hsl(dh, max(ds, 0.6), min(max(dl, 0.38), 0.45))
+        card = mix(rgb(CARD_BG_LIGHT), base, 0.5)
+    else:
+        if hsl(dark)[1] == 0:
+            dark = light
+        base = from_hsl(hsl(dark)[0], 1, 0.05)
+        background = mix(rgb(MODERN_BG), base, 0.5)
+        lh, ls, ll = hsl(light)
+        brand = mix(background, light, 0.3)
+        accent = from_hsl(lh, max(ls, 0.6), min(max(ll, 0.45), 0.6))
+        card = mix(rgb(CARD_BG), base, 0.5)
     return dict(background=hexc(background), brand=hexc(brand), accent=hexc(accent), card=hexc(card))
 
 
 
-themes = [t for t in json.load(open(THEMES)) if not t["light"]]
+all_themes = json.load(open(THEMES))
+dark_themes = [t for t in all_themes if not t["light"]]
+light_themes = [t for t in all_themes if t["light"]]
 rows = []
-for i, t in enumerate(themes):
+for i, t in enumerate(dark_themes):
     key = t["id"]
     name = NAMES.get(key, t["name"])
     camel = "".join(w.capitalize() for w in key.split("_"))
     res = "color_scheme_" + key.lower()
-    rows.append(dict(id=FIRST_ID + i, key=key, name=name, camel=camel, res=res, angle=t["angle"],
-                     stops=t["stops"], overlay=t.get("overlay", 1.0), **derive(t["stops"])))
+    rows.append(dict(id=FIRST_ID + i, key=key, name=name, camel=camel, res=res, light=False, angle=t["angle"],
+                     stops=t["stops"], overlay=t.get("overlay", 1.0), **derive(t["stops"], False)))
+rows += EXTRA
+for i, t in enumerate(light_themes):
+    key = "MEMORY_LANE" if t["id"] == "EASTER_EGG" else t["id"]
+    name = NAMES.get(key, t["name"])
+    camel = "".join(w.capitalize() for w in key.split("_"))
+    res = "color_scheme_" + key.lower()
+    rows.append(dict(id=FIRST_LIGHT_ID + i, key=key, name=name, camel=camel, res=res, light=True, angle=t["angle"],
+                     stops=t["stops"], overlay=t.get("overlay", 1.0), **derive(t["stops"], True)))
 
 # GradientThemes.java
 java = []
@@ -89,13 +117,15 @@ import java.util.List;
  * The gradient color schemes (User interface > Color scheme): a linear gradient behind the screens of the modern and hybrid
  * skins, with the panels, rail, accent and cards tinted from it (see modern_schemes_gradient.xml). The classic skin shows them
  * as Dark Grey.<br/>
- * The colors, stops and angles are the dark themes of Discord's client themes, and its limited-time Vice City theme.
+ * The colors, stops and angles are the dark and light themes of Discord's client themes (plus Vice City and Memory Lane). Ours
+ * follow: Moon, a picture of a lunar surface instead of a gradient (see GradientTheme#imageResId).
  * Generated, see gen_gradients.py.
  */
 public final class GradientThemes {
     public static final class GradientTheme {
         public final int id;
         public final int nameResId;
+        public final boolean light;
         /**
          * As CSS's linear-gradient: 0 points up, 90 to the right
          */
@@ -110,18 +140,25 @@ public final class GradientThemes {
          * opacity mix instead), and so do we (see ModernColorScheme.Layer): kept for the themes that would use it.
          */
         public final float overlayOpacity;
+        /**
+         * A picture drawn instead of the gradient (e.g. Moon's surface), covering the window as the gradient spans it, the
+         * layers' black over it all the same. 0: the gradient.
+         */
+        public final int imageResId;
 
         public GradientTheme(int id, int nameResId, float angle, int[] colors, float[] positions) {
-            this(id, nameResId, angle, colors, positions, 1);
+            this(id, nameResId, false, angle, colors, positions, 1, 0);
         }
 
-        public GradientTheme(int id, int nameResId, float angle, int[] colors, float[] positions, float overlayOpacity) {
+        public GradientTheme(int id, int nameResId, boolean light, float angle, int[] colors, float[] positions, float overlayOpacity, int imageResId) {
             this.id = id;
             this.nameResId = nameResId;
+            this.light = light;
             this.angle = angle;
             this.colors = colors;
             this.positions = positions;
             this.overlayOpacity = overlayOpacity;
+            this.imageResId = imageResId;
         }
     }
 
@@ -131,15 +168,16 @@ public final class GradientThemes {
 for r in rows:
     colors = ", ".join('Color.parseColor("%s")' % c.upper() for c, _ in r["stops"])
     positions = ", ".join("%sf" % round(p / 100, 4) for _, p in r["stops"])
-    java.append('        // %s\n        add(%d, R.string.%s, %sf,\n                new int[] {%s},\n                new float[] {%s}, %sf);'
-                % (r["name"], r["id"], r["res"], r["angle"], colors, positions, r["overlay"]))
+    image = "R.drawable." + r["image"] if "image" in r else "0"
+    java.append('        // %s\n        add(%d, R.string.%s, %s, %sf,\n                new int[] {%s},\n                new float[] {%s}, %sf, %s);'
+                % (r["name"], r["id"], r["res"], "true" if r["light"] else "false", r["angle"], colors, positions, r["overlay"], image))
 java.append("""    }
 
     private GradientThemes() {
     }
 
-    private static void add(int id, int nameResId, float angle, int[] colors, float[] positions, float overlayOpacity) {
-        sThemes.add(new GradientTheme(id, nameResId, angle, colors, positions, overlayOpacity));
+    private static void add(int id, int nameResId, boolean light, float angle, int[] colors, float[] positions, float overlayOpacity, int imageResId) {
+        sThemes.add(new GradientTheme(id, nameResId, light, angle, colors, positions, overlayOpacity, imageResId));
     }
 
     /**
@@ -150,7 +188,7 @@ java.append("""    }
     }
 
     /**
-     * @return null when the color scheme isn't a gradient one
+     * @return null when the color scheme isn't a gradient one (nor a picture)
      */
     public static GradientTheme find(int colorSchemeId) {
         for (GradientTheme theme : sThemes) {

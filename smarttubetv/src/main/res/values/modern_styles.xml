@@ -15,6 +15,18 @@
         <item name="modernLogo">@mipmap/app_logo_semi_red</item>
         <item name="modernPlayerScrimControls">@drawable/modern_player_scrim_controls</item>
         <item name="modernPlayerScrimSuggestions">@drawable/modern_player_scrim_suggestions</item>
+        <item name="modernTextPrimary">@color/modern_text_primary</item>
+        <item name="modernTextSecondary">@color/modern_text_secondary</item>
+        <item name="modernTextHeaderUnfocused">@color/modern_text_header_unfocused</item>
+        <item name="modernIconInactive">@color/modern_icon_inactive</item>
+        <item name="modernFocusedPill">@color/modern_rail_selected_pill</item>
+        <item name="modernOnFocusedPill">@color/modern_on_light</item>
+        <item name="modernOnFocusedPillSecondary">@color/modern_text_on_light_secondary</item>
+        <item name="modernOnFocusedPill50">@color/modern_on_light_50</item>
+        <item name="modernSurface10">@color/modern_white_10</item>
+        <item name="modernSurface20">@color/modern_white_20</item>
+        <item name="modernSurface30">@color/modern_white_30</item>
+        <item name="modernFocusRing">@color/modern_focus_ring</item>
         <item name="android:windowBackground">?attr/modernBackground</item>
         <item name="android:colorBackground">?attr/modernBackground</item>
         <!-- Drawn by the background manager over the window -->
@@ -32,6 +44,18 @@
         <item name="modernAccent">@color/modern_progress</item>
         <item name="modernPlayerScrimControls">@drawable/modern_player_scrim_controls</item>
         <item name="modernPlayerScrimSuggestions">@drawable/modern_player_scrim_suggestions</item>
+        <item name="modernTextPrimary">@color/modern_text_primary</item>
+        <item name="modernTextSecondary">@color/modern_text_secondary</item>
+        <item name="modernTextHeaderUnfocused">@color/modern_text_header_unfocused</item>
+        <item name="modernIconInactive">@color/modern_icon_inactive</item>
+        <item name="modernFocusedPill">@color/modern_rail_selected_pill</item>
+        <item name="modernOnFocusedPill">@color/modern_on_light</item>
+        <item name="modernOnFocusedPillSecondary">@color/modern_text_on_light_secondary</item>
+        <item name="modernOnFocusedPill50">@color/modern_on_light_50</item>
+        <item name="modernSurface10">@color/modern_white_10</item>
+        <item name="modernSurface20">@color/modern_white_20</item>
+        <item name="modernSurface30">@color/modern_white_30</item>
+        <item name="modernFocusRing">@color/modern_focus_ring</item>
         <item name="android:windowBackground">@android:color/black</item>
         <item name="shelfBackground">?attr/modernBackground</item>
         <item name="detailsDescriptionTitleStyle">@style/Modern.Player.Title</item>
@@ -112,6 +136,19 @@
         <item name="modernBackground">@color/modern_bg</item>
         <item name="modernAccent">@color/modern_progress</item>
         <item name="modernAccentOnPill">?attr/modernAccent</item>
+        <item name="modernTextPrimary">@color/modern_text_primary</item>
+        <item name="modernTextSecondary">@color/modern_text_secondary</item>
+        <item name="modernTextHeaderUnfocused">@color/modern_text_header_unfocused</item>
+        <item name="modernIconInactive">@color/modern_icon_inactive</item>
+        <item name="modernFocusedPill">@color/modern_rail_selected_pill</item>
+        <item name="modernOnFocusedPill">@color/modern_on_light</item>
+        <item name="modernOnFocusedPillSecondary">@color/modern_text_on_light_secondary</item>
+        <item name="modernOnFocusedPill50">@color/modern_on_light_50</item>
+        <item name="modernSurface10">@color/modern_white_10</item>
+        <item name="modernSurface20">@color/modern_white_20</item>
+        <item name="modernSurface30">@color/modern_white_30</item>
+        <item name="modernFocusRing">@color/modern_focus_ring</item>
+        <item name="modernPrefSecondaryTextColor">?attr/modernTextSecondary</item>
         <item name="modernPrefPanelBackground">?attr/modernBackground</item>
         <item name="modernPrefTitleBackground">?attr/modernBackground</item>
         <item name="modernPrefItemTextColor">@color/modern_pill_text</item>
@@ -163,5 +200,30 @@
 
     <style name="Modern.Preference.SwitchCompat" parent="LeanbackPreference.SwitchPreferenceCompat">
         <item name="android:layout">@layout/modern_preference</item>
+    </style>
+
+    <!-- Applied on top of Theme.Modern / Theme.Modern.Preferences when a light gradient scheme is active -->
+    <style name="ThemeOverlay.Modern.Light" parent="">
+        <item name="modernTextPrimary">@color/modern_on_light</item>
+        <item name="modernTextSecondary">@color/modern_text_secondary_light</item>
+        <item name="modernTextHeaderUnfocused">@color/modern_text_header_unfocused_light</item>
+        <item name="modernIconInactive">@color/modern_icon_inactive_light</item>
+        <item name="modernFocusedPill">@color/modern_on_light</item>
+        <item name="modernOnFocusedPill">@color/modern_text_primary</item>
+        <item name="modernOnFocusedPillSecondary">@color/modern_text_secondary_on_dark_pill</item>
+        <item name="modernOnFocusedPill50">@color/modern_on_dark_50</item>
+        <item name="modernSurface10">@color/modern_black_10</item>
+        <item name="modernSurface20">@color/modern_black_20</item>
+        <item name="modernSurface30">@color/modern_black_30</item>
+        <item name="modernFocusRing">@color/modern_on_light</item>
+    </style>
+
+    <style name="ThemeOverlay.Modern.Light.Preferences" parent="">
+        <item name="android:textColorPrimary">@color/modern_on_light</item>
+        <item name="android:textColorSecondary">@color/modern_text_secondary_light</item>
+        <item name="android:colorForeground">@color/modern_on_light</item>
+        <item name="android:colorAccent">@color/modern_on_light</item>
+        <item name="modernPrefChatBubble">@color/modern_black_10</item>
+        <item name="modernPrefChatBubbleFocused">@color/modern_black_20</item>
     </style>
 </resources>

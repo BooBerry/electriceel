@@ -236,4 +236,169 @@
         <item name="modernShelfBackground">@color/scheme_grey_shelf_background_dark</item>
     </style>
 
+    <!-- Moon -->
+    <color name="scheme_gradient_moon_background">#101216</color>
+    <color name="scheme_gradient_moon_brand">#3B3F48</color>
+    <color name="scheme_gradient_moon_accent">#AFC0E0</color>
+    <color name="scheme_gradient_moon_card_background">#0F1115</color>
+    <style name="ThemeOverlay.Modern.Scheme.Gradient.Moon">
+        <item name="modernBackground">@color/scheme_gradient_moon_background</item>
+        <item name="modernBrand">@color/scheme_gradient_moon_brand</item>
+        <item name="modernAccent">@color/scheme_gradient_moon_accent</item>
+        <item name="modernLogo">@mipmap/app_logo</item>
+        <item name="cardDefaultBackground">@color/scheme_gradient_moon_card_background</item>
+        <item name="cardSelectedBackground">@color/card_selected_background_white</item>
+        <item name="modernShelfBackground">@color/scheme_grey_shelf_background_dark</item>
+    </style>
+
+    <!-- Mint Apple -->
+    <color name="scheme_gradient_mint_apple_background">#F4FFE6</color>
+    <color name="scheme_gradient_mint_apple_brand">#DAEFC0</color>
+    <color name="scheme_gradient_mint_apple_accent">#2EB897</color>
+    <color name="scheme_gradient_mint_apple_card_background">#EBF6DC</color>
+    <style name="ThemeOverlay.Modern.Scheme.Gradient.MintApple">
+        <item name="modernBackground">@color/scheme_gradient_mint_apple_background</item>
+        <item name="modernBrand">@color/scheme_gradient_mint_apple_brand</item>
+        <item name="modernAccent">@color/scheme_gradient_mint_apple_accent</item>
+        <item name="modernLogo">@mipmap/app_logo</item>
+        <item name="cardDefaultBackground">@color/scheme_gradient_mint_apple_card_background</item>
+        <item name="cardSelectedBackground">@color/card_selected_background_white</item>
+        <item name="modernShelfBackground">@color/scheme_grey_shelf_background_dark</item>
+    </style>
+
+    <!-- Citrus Sherbert -->
+    <color name="scheme_gradient_citrus_sherbert_background">#FFF6E6</color>
+    <color name="scheme_gradient_citrus_sherbert_brand">#FBE2B1</color>
+    <color name="scheme_gradient_citrus_sherbert_accent">#D04D15</color>
+    <color name="scheme_gradient_citrus_sherbert_card_background">#F6EDDC</color>
+    <style name="ThemeOverlay.Modern.Scheme.Gradient.CitrusSherbert">
+        <item name="modernBackground">@color/scheme_gradient_citrus_sherbert_background</item>
+        <item name="modernBrand">@color/scheme_gradient_citrus_sherbert_brand</item>
+        <item name="modernAccent">@color/scheme_gradient_citrus_sherbert_accent</item>
+        <item name="modernLogo">@mipmap/app_logo</item>
+        <item name="cardDefaultBackground">@color/scheme_gradient_citrus_sherbert_card_background</item>
+        <item name="cardSelectedBackground">@color/card_selected_background_white</item>
+        <item name="modernShelfBackground">@color/scheme_grey_shelf_background_dark</item>
+    </style>
+
+    <!-- Retro Raincloud -->
+    <color name="scheme_gradient_retro_raincloud_background">#E6F6FF</color>
+    <color name="scheme_gradient_retro_raincloud_brand">#B2D1E3</color>
+    <color name="scheme_gradient_retro_raincloud_accent">#2C80AF</color>
+    <color name="scheme_gradient_retro_raincloud_card_background">#DCEDF6</color>
+    <style name="ThemeOverlay.Modern.Scheme.Gradient.RetroRaincloud">
+        <item name="modernBackground">@color/scheme_gradient_retro_raincloud_background</item>
+        <item name="modernBrand">@color/scheme_gradient_retro_raincloud_brand</item>
+        <item name="modernAccent">@color/scheme_gradient_retro_raincloud_accent</item>
+        <item name="modernLogo">@mipmap/app_logo</item>
+        <item name="cardDefaultBackground">@color/scheme_gradient_retro_raincloud_card_background</item>
+        <item name="cardSelectedBackground">@color/card_selected_background_white</item>
+        <item name="modernShelfBackground">@color/scheme_grey_shelf_background_dark</item>
+    </style>
+
+    <!-- Hanami -->
+    <color name="scheme_gradient_hanami_background">#E7FFE6</color>
+    <color name="scheme_gradient_hanami_brand">#D4F4D1</color>
+    <color name="scheme_gradient_hanami_accent">#C12439</color>
+    <color name="scheme_gradient_hanami_card_background">#DEF6DC</color>
+    <style name="ThemeOverlay.Modern.Scheme.Gradient.Hanami">
+        <item name="modernBackground">@color/scheme_gradient_hanami_background</item>
+        <item name="modernBrand">@color/scheme_gradient_hanami_brand</item>
+        <item name="modernAccent">@color/scheme_gradient_hanami_accent</item>
+        <item name="modernLogo">@mipmap/app_logo</item>
+        <item name="cardDefaultBackground">@color/scheme_gradient_hanami_card_background</item>
+        <item name="cardSelectedBackground">@color/card_selected_background_white</item>
+        <item name="modernShelfBackground">@color/scheme_grey_shelf_background_dark</item>
+    </style>
+
+    <!-- Sunrise -->
+    <color name="scheme_gradient_sunrise_background">#FFFBE6</color>
+    <color name="scheme_gradient_sunrise_brand">#E4DCB3</color>
+    <color name="scheme_gradient_sunrise_accent">#B32D77</color>
+    <color name="scheme_gradient_sunrise_card_background">#F6F2DC</color>
+    <style name="ThemeOverlay.Modern.Scheme.Gradient.Sunrise">
+        <item name="modernBackground">@color/scheme_gradient_sunrise_background</item>
+        <item name="modernBrand">@color/scheme_gradient_sunrise_brand</item>
+        <item name="modernAccent">@color/scheme_gradient_sunrise_accent</item>
+        <item name="modernLogo">@mipmap/app_logo</item>
+        <item name="cardDefaultBackground">@color/scheme_gradient_sunrise_card_background</item>
+        <item name="cardSelectedBackground">@color/card_selected_background_white</item>
+        <item name="modernShelfBackground">@color/scheme_grey_shelf_background_dark</item>
+    </style>
+
+    <!-- Cotton Candy -->
+    <color name="scheme_gradient_cotton_candy_background">#E6EBFF</color>
+    <color name="scheme_gradient_cotton_candy_brand">#D6DFFE</color>
+    <color name="scheme_gradient_cotton_candy_accent">#CB1B3A</color>
+    <color name="scheme_gradient_cotton_candy_card_background">#DCE2F6</color>
+    <style name="ThemeOverlay.Modern.Scheme.Gradient.CottonCandy">
+        <item name="modernBackground">@color/scheme_gradient_cotton_candy_background</item>
+        <item name="modernBrand">@color/scheme_gradient_cotton_candy_brand</item>
+        <item name="modernAccent">@color/scheme_gradient_cotton_candy_accent</item>
+        <item name="modernLogo">@mipmap/app_logo</item>
+        <item name="cardDefaultBackground">@color/scheme_gradient_cotton_candy_card_background</item>
+        <item name="cardSelectedBackground">@color/card_selected_background_white</item>
+        <item name="modernShelfBackground">@color/scheme_grey_shelf_background_dark</item>
+    </style>
+
+    <!-- Lofi Vibes -->
+    <color name="scheme_gradient_lofi_vibes_background">#F8FFE6</color>
+    <color name="scheme_gradient_lofi_vibes_brand">#ECF5D1</color>
+    <color name="scheme_gradient_lofi_vibes_accent">#1353D3</color>
+    <color name="scheme_gradient_lofi_vibes_card_background">#EFF6DC</color>
+    <style name="ThemeOverlay.Modern.Scheme.Gradient.LofiVibes">
+        <item name="modernBackground">@color/scheme_gradient_lofi_vibes_background</item>
+        <item name="modernBrand">@color/scheme_gradient_lofi_vibes_brand</item>
+        <item name="modernAccent">@color/scheme_gradient_lofi_vibes_accent</item>
+        <item name="modernLogo">@mipmap/app_logo</item>
+        <item name="cardDefaultBackground">@color/scheme_gradient_lofi_vibes_card_background</item>
+        <item name="cardSelectedBackground">@color/card_selected_background_white</item>
+        <item name="modernShelfBackground">@color/scheme_grey_shelf_background_dark</item>
+    </style>
+
+    <!-- Desert Khaki -->
+    <color name="scheme_gradient_desert_khaki_background">#FFF2E6</color>
+    <color name="scheme_gradient_desert_khaki_brand">#F8EBDF</color>
+    <color name="scheme_gradient_desert_khaki_accent">#B8A12E</color>
+    <color name="scheme_gradient_desert_khaki_card_background">#F6E9DC</color>
+    <style name="ThemeOverlay.Modern.Scheme.Gradient.DesertKhaki">
+        <item name="modernBackground">@color/scheme_gradient_desert_khaki_background</item>
+        <item name="modernBrand">@color/scheme_gradient_desert_khaki_brand</item>
+        <item name="modernAccent">@color/scheme_gradient_desert_khaki_accent</item>
+        <item name="modernLogo">@mipmap/app_logo</item>
+        <item name="cardDefaultBackground">@color/scheme_gradient_desert_khaki_card_background</item>
+        <item name="cardSelectedBackground">@color/card_selected_background_white</item>
+        <item name="modernShelfBackground">@color/scheme_grey_shelf_background_dark</item>
+    </style>
+
+    <!-- Memory Lane -->
+    <color name="scheme_gradient_memory_lane_background">#E6EBFF</color>
+    <color name="scheme_gradient_memory_lane_brand">#C3CEF4</color>
+    <color name="scheme_gradient_memory_lane_accent">#2D4AB5</color>
+    <color name="scheme_gradient_memory_lane_card_background">#DCE2F6</color>
+    <style name="ThemeOverlay.Modern.Scheme.Gradient.MemoryLane">
+        <item name="modernBackground">@color/scheme_gradient_memory_lane_background</item>
+        <item name="modernBrand">@color/scheme_gradient_memory_lane_brand</item>
+        <item name="modernAccent">@color/scheme_gradient_memory_lane_accent</item>
+        <item name="modernLogo">@mipmap/app_logo</item>
+        <item name="cardDefaultBackground">@color/scheme_gradient_memory_lane_card_background</item>
+        <item name="cardSelectedBackground">@color/card_selected_background_white</item>
+        <item name="modernShelfBackground">@color/scheme_grey_shelf_background_dark</item>
+    </style>
+
+    <!-- Custom (fallback XML colors matching default Blurple gradient; runtime palette overrides in ModernColorScheme) -->
+    <color name="scheme_gradient_custom_background">#0B0A16</color>
+    <color name="scheme_gradient_custom_brand">#212554</color>
+    <color name="scheme_gradient_custom_accent">#5865F2</color>
+    <color name="scheme_gradient_custom_card_background">#0A0916</color>
+    <style name="ThemeOverlay.Modern.Scheme.Gradient.Custom">
+        <item name="modernBackground">@color/scheme_gradient_custom_background</item>
+        <item name="modernBrand">@color/scheme_gradient_custom_brand</item>
+        <item name="modernAccent">@color/scheme_gradient_custom_accent</item>
+        <item name="modernLogo">@mipmap/app_logo</item>
+        <item name="cardDefaultBackground">@color/scheme_gradient_custom_card_background</item>
+        <item name="cardSelectedBackground">@color/card_selected_background_white</item>
+        <item name="modernShelfBackground">@color/scheme_grey_shelf_background_dark</item>
+    </style>
+
 </resources>

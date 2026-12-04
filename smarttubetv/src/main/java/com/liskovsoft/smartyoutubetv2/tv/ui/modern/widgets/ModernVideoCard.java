@@ -142,29 +142,34 @@ public class ModernVideoCard extends LinearLayout {
         mDuration = findViewById(R.id.modern_card_duration);
         mResume = findViewById(R.id.modern_card_resume);
         mResumeProgress = findViewById(R.id.modern_card_resume_progress);
+        mResumeProgress.setBackgroundColor(ModernColorScheme.accent(getContext()));
         mTitle = findViewById(R.id.modern_card_title);
         mLine1 = findViewById(R.id.modern_card_line1);
         mLine2Container = findViewById(R.id.modern_card_line2_container);
         mLabel = findViewById(R.id.modern_card_label);
         mLine2 = findViewById(R.id.modern_card_line2);
 
-        mPrimaryColor = ContextCompat.getColor(getContext(), R.color.modern_text_primary);
-        mSecondaryColor = ContextCompat.getColor(getContext(), R.color.modern_text_secondary);
+        mPrimaryColor = ModernColorScheme.textPrimary(getContext());
+        mSecondaryColor = ModernColorScheme.textSecondary(getContext());
         mBoxColor = ModernColorScheme.cardBackground(getContext(), false);
         mBoxFocusedColor = ModernColorScheme.cardBackground(getContext(), true);
-        mBoxTextColor = ContextCompat.getColor(getContext(), R.color.card_default_text);
-        mBoxFocusedTextColor = ContextCompat.getColor(getContext(), R.color.card_selected_text_grey);
+        mBoxTextColor = ColorUtils.calculateLuminance(mBoxColor) < 0.5
+                ? ContextCompat.getColor(getContext(), R.color.card_default_text)
+                : ContextCompat.getColor(getContext(), R.color.modern_on_light);
+        mBoxFocusedTextColor = ColorUtils.calculateLuminance(mBoxFocusedColor) < 0.5
+                ? ContextCompat.getColor(getContext(), R.color.card_default_text)
+                : ContextCompat.getColor(getContext(), R.color.card_selected_text_grey);
         mTextPadding = getResources().getDimensionPixelSize(R.dimen.modern_tile_text_padding_hybrid);
         mTitleBottom = getResources().getDimensionPixelSize(R.dimen.modern_tile_title_bottom);
 
         mRingPaint.setStyle(Paint.Style.STROKE);
         mRingPaint.setStrokeWidth(getResources().getDimension(R.dimen.modern_focus_ring_width));
-        mRingPaint.setColor(ContextCompat.getColor(getContext(), R.color.modern_focus_ring));
+        mRingPaint.setColor(ModernColorScheme.focusRing(getContext()));
         mRingInset = getResources().getDimension(R.dimen.modern_focus_ring_inset);
         mRingRadius = getResources().getDimension(R.dimen.modern_focus_ring_radius);
         mThumbRadius = getResources().getDimension(R.dimen.modern_tile_thumb_radius);
         mChannelSize = ModernTiles.size(getContext(), R.dimen.modern_channel_tile_size);
-        mStackPaint.setColor(ContextCompat.getColor(getContext(), R.color.modern_white_20));
+        mStackPaint.setColor(ModernColorScheme.surface20(getContext()));
 
         // The marquee view adds its own vertical padding: keep the measured title layout
         mTitle.setPadding(0, 0, 0, mTitleBottom);
@@ -269,7 +274,7 @@ public class ModernVideoCard extends LinearLayout {
         mLine1.setTextAlignment(alignment);
         setTitleScrolling(false);
 
-        mStackPaint.setColor(ContextCompat.getColor(getContext(), R.color.modern_white_20));
+        mStackPaint.setColor(ModernColorScheme.surface20(getContext()));
         invalidateThumbOutline();
         updateResumeProgress();
         invalidate();
@@ -501,16 +506,17 @@ public class ModernVideoCard extends LinearLayout {
      */
     private void applyTextState(boolean focused, boolean bound) {
         boolean box = hasTextBox();
+        boolean lightBox = box && ColorUtils.calculateLuminance(focused ? mBoxFocusedColor : mBoxColor) >= 0.5;
         int textColor = box ? (focused ? mBoxFocusedTextColor : mBoxTextColor) : mSecondaryColor;
         mTitle.setTextColor(box ? textColor : focused ? mPrimaryColor : mSecondaryColor);
         mLine1.setTextColor(textColor);
         mLine2.setTextColor(textColor);
         mLabel.setTextColor(textColor);
-        mLabel.setBackgroundResource(box && focused ? R.drawable.modern_badge_bg_on_light : R.drawable.modern_badge_bg);
+        mLabel.setBackgroundResource(lightBox ? R.drawable.modern_badge_bg_on_light : R.drawable.modern_badge_bg);
 
         // Without the box the markers have one shade: set once
         if (mVideo != null && mMeta != null && (box || bound)) {
-            CharSequence marks = VideoCardPresenter.getMarks(getContext(), mVideo, box && focused);
+            CharSequence marks = VideoCardPresenter.getMarks(getContext(), mVideo, lightBox);
             setTextOrHide(mLine1, withMarks(box ? readable(marks, focused ? mBoxFocusedColor : mBoxColor) : marks, mMeta.line1));
         }
     }

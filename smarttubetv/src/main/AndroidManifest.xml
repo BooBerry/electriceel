@@ -289,6 +289,13 @@
             android:theme="@style/Theme.Modern"/>
 
         <activity
+            android:name="com.liskovsoft.smartyoutubetv2.tv.ui.modern.settings.CustomThemeActivity"
+            android:launchMode="singleInstance"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|layoutDirection"
+            android:screenOrientation="unspecified"
+            android:theme="@style/Theme.Modern"/>
+
+        <activity
             android:name="com.liskovsoft.smartyoutubetv2.tv.ui.keywords.KeywordWordsActivity"
             android:launchMode="singleInstance"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|layoutDirection"

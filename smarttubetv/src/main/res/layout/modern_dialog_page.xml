@@ -17,7 +17,7 @@
         android:ellipsize="end"
         android:includeFontPadding="false"
         android:singleLine="true"
-        android:textColor="@color/modern_text_primary"
+        android:textColor="?attr/modernTextPrimary"
         android:textSize="@dimen/modern_settings_title_size"
         android:textStyle="bold" />
 
@@ -33,11 +33,12 @@
         android:requiresFadingEdge="vertical" />
 
     <View
+        android:id="@+id/modern_dialog_page_divider"
         android:layout_width="@dimen/modern_rail_divider"
         android:layout_height="match_parent"
         android:layout_marginStart="@dimen/modern_dialog_page_divider_x"
         android:layout_marginTop="@dimen/modern_settings_list_top"
-        android:background="@color/modern_white_10" />
+        android:background="?attr/modernSurface10" />
 
     <TextView
         android:id="@+id/modern_dialog_page_options_title"
@@ -51,7 +52,7 @@
         android:paddingStart="@dimen/modern_settings_row_padding"
         android:paddingEnd="@dimen/modern_settings_row_padding"
         android:textAlignment="viewStart"
-        android:textColor="@color/modern_text_primary"
+        android:textColor="?attr/modernTextPrimary"
         android:textSize="@dimen/modern_dialog_page_options_title_size"
         android:textStyle="bold"
         android:visibility="gone" />
@@ -84,7 +85,7 @@
             android:layout_height="wrap_content"
             android:gravity="center"
             android:includeFontPadding="false"
-            android:textColor="@color/modern_text_primary"
+            android:textColor="?attr/modernTextPrimary"
             android:textSize="@dimen/modern_settings_preview_title"
             android:textStyle="bold" />
 
@@ -94,7 +95,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
             android:gravity="center"
-            android:textColor="@color/modern_text_secondary"
+            android:textColor="?attr/modernTextSecondary"
             android:textSize="@dimen/modern_dialog_page_preview_summary_size" />
     </LinearLayout>
 </merge>

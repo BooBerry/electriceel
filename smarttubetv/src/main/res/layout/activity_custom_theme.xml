@@ -1,0 +1,565 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/custom_theme_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:baselineAligned="false"
+    android:orientation="horizontal"
+    android:padding="22dp">
+
+    <!-- Left side: Live TV preview over the full-window gradient -->
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="0.44"
+        android:layout_marginEnd="18dp"
+        android:gravity="center_vertical"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/custom_theme_preview_heading"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="4dp"
+            android:text="@string/custom_theme_preview_title"
+            android:textSize="19sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/custom_theme_preview_sub"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="14dp"
+            android:text="@string/custom_theme_preview_subtitle"
+            android:textSize="12sp" />
+
+        <!-- Mini app window preview showing nav rail + top pill + two cards -->
+        <LinearLayout
+            android:id="@+id/custom_theme_preview_frame"
+            android:layout_width="match_parent"
+            android:layout_height="220dp"
+            android:orientation="horizontal"
+            android:padding="12dp">
+
+            <!-- Mini nav rail -->
+            <LinearLayout
+                android:id="@+id/custom_theme_preview_rail"
+                android:layout_width="96dp"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:padding="8dp">
+
+                <TextView
+                    android:id="@+id/custom_theme_preview_rail_active"
+                    android:layout_width="match_parent"
+                    android:layout_height="26dp"
+                    android:gravity="center_vertical"
+                    android:paddingHorizontal="10dp"
+                    android:text="Home"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/custom_theme_preview_rail_item1"
+                    android:layout_width="match_parent"
+                    android:layout_height="24dp"
+                    android:layout_marginTop="4dp"
+                    android:gravity="center_vertical"
+                    android:paddingHorizontal="10dp"
+                    android:text="Subscriptions"
+                    android:textSize="10sp" />
+
+                <TextView
+                    android:id="@+id/custom_theme_preview_rail_item2"
+                    android:layout_width="match_parent"
+                    android:layout_height="24dp"
+                    android:layout_marginTop="4dp"
+                    android:gravity="center_vertical"
+                    android:paddingHorizontal="10dp"
+                    android:text="Settings"
+                    android:textSize="10sp" />
+            </LinearLayout>
+
+            <View
+                android:id="@+id/custom_theme_preview_divider"
+                android:layout_width="1dp"
+                android:layout_height="match_parent"
+                android:layout_marginHorizontal="8dp" />
+
+            <!-- Mini browse cards -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/custom_theme_preview_search"
+                    android:layout_width="130dp"
+                    android:layout_height="24dp"
+                    android:layout_marginBottom="10dp"
+                    android:gravity="center_vertical"
+                    android:paddingHorizontal="12dp"
+                    android:text="@string/lb_search_bar_hint"
+                    android:textSize="11sp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:orientation="horizontal">
+
+                    <!-- Focused card -->
+                    <LinearLayout
+                        android:id="@+id/custom_theme_preview_card1"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="8dp"
+                        android:orientation="vertical"
+                        android:padding="4dp">
+
+                        <View
+                            android:id="@+id/custom_theme_preview_thumb1"
+                            android:layout_width="match_parent"
+                            android:layout_height="0dp"
+                            android:layout_weight="1" />
+
+                        <View
+                            android:id="@+id/custom_theme_preview_progress"
+                            android:layout_width="96dp"
+                            android:layout_height="3dp"
+                            android:layout_marginTop="4dp" />
+
+                        <TextView
+                            android:id="@+id/custom_theme_preview_card1_title"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:text="Featured Video"
+                            android:textSize="11sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/custom_theme_preview_card1_sub"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:text="Channel • 1.2M views"
+                            android:textSize="10sp" />
+                    </LinearLayout>
+
+                    <!-- Unfocused card -->
+                    <LinearLayout
+                        android:id="@+id/custom_theme_preview_card2"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:orientation="vertical"
+                        android:padding="4dp">
+
+                        <View
+                            android:id="@+id/custom_theme_preview_thumb2"
+                            android:layout_width="match_parent"
+                            android:layout_height="0dp"
+                            android:layout_weight="1" />
+
+                        <TextView
+                            android:id="@+id/custom_theme_preview_card2_title"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="13dp"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:text="Watch Later"
+                            android:textSize="11sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/custom_theme_preview_card2_sub"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:text="Playlist • 48 videos"
+                            android:textSize="10sp" />
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Live shareable theme code display -->
+        <TextView
+            android:id="@+id/custom_theme_code_badge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:fontFamily="monospace"
+            android:paddingHorizontal="14dp"
+            android:paddingVertical="7dp"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- Right side: Equibop-style controls panel -->
+    <ScrollView
+        android:id="@+id/custom_theme_panel"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="0.56"
+        android:fillViewport="true"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="18dp">
+
+            <TextView
+                android:id="@+id/custom_theme_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="10dp"
+                android:text="@string/settings_custom_theme"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <!-- Appearance: Dark / Light -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="10dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/custom_theme_mode_dark"
+                    android:layout_width="0dp"
+                    android:layout_height="34dp"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="8dp"
+                    android:focusable="true"
+                    android:focusableInTouchMode="true"
+                    android:gravity="center"
+                    android:text="@string/custom_theme_dark"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/custom_theme_mode_light"
+                    android:layout_width="0dp"
+                    android:layout_height="34dp"
+                    android:layout_weight="1"
+                    android:focusable="true"
+                    android:focusableInTouchMode="true"
+                    android:gravity="center"
+                    android:text="@string/custom_theme_light"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <!-- Gradient stops + Add/Remove + Hex button -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/custom_theme_colours_label"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="10dp"
+                    android:text="@string/custom_theme_colours"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <LinearLayout
+                    android:id="@+id/custom_theme_stops_row"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal" />
+
+                <TextView
+                    android:id="@+id/custom_theme_add_stop"
+                    android:layout_width="32dp"
+                    android:layout_height="30dp"
+                    android:layout_marginEnd="6dp"
+                    android:contentDescription="@string/custom_theme_add_colour"
+                    android:focusable="true"
+                    android:focusableInTouchMode="true"
+                    android:gravity="center"
+                    android:text="+"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/custom_theme_remove_stop"
+                    android:layout_width="32dp"
+                    android:layout_height="30dp"
+                    android:layout_marginEnd="6dp"
+                    android:contentDescription="@string/custom_theme_remove_colour"
+                    android:focusable="true"
+                    android:focusableInTouchMode="true"
+                    android:gravity="center"
+                    android:text="-"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/custom_theme_hex_btn"
+                    android:layout_width="wrap_content"
+                    android:layout_height="30dp"
+                    android:focusable="true"
+                    android:focusableInTouchMode="true"
+                    android:fontFamily="monospace"
+                    android:gravity="center"
+                    android:paddingHorizontal="10dp"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <!-- 2D color box + D-pad Hue/Sat/Bright sliders -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="112dp"
+                android:layout_marginBottom="8dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <com.liskovsoft.smartyoutubetv2.tv.ui.modern.settings.ColorPickerBoxView
+                    android:id="@+id/custom_theme_color_box"
+                    android:layout_width="112dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginEnd="14dp" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:gravity="center_vertical"
+                    android:orientation="vertical">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/custom_theme_hue_label"
+                            android:layout_width="76dp"
+                            android:layout_height="wrap_content"
+                            android:text="@string/custom_theme_hue"
+                            android:textSize="11sp" />
+
+                        <com.liskovsoft.smartyoutubetv2.tv.ui.modern.settings.GradientSliderView
+                            android:id="@+id/custom_theme_hue_slider"
+                            android:layout_width="0dp"
+                            android:layout_height="30dp"
+                            android:layout_weight="1" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/custom_theme_sat_label"
+                            android:layout_width="76dp"
+                            android:layout_height="wrap_content"
+                            android:text="@string/custom_theme_saturation"
+                            android:textSize="11sp" />
+
+                        <com.liskovsoft.smartyoutubetv2.tv.ui.modern.settings.GradientSliderView
+                            android:id="@+id/custom_theme_sat_slider"
+                            android:layout_width="0dp"
+                            android:layout_height="30dp"
+                            android:layout_weight="1" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/custom_theme_val_label"
+                            android:layout_width="76dp"
+                            android:layout_height="wrap_content"
+                            android:text="@string/custom_theme_brightness"
+                            android:textSize="11sp" />
+
+                        <com.liskovsoft.smartyoutubetv2.tv.ui.modern.settings.GradientSliderView
+                            android:id="@+id/custom_theme_val_slider"
+                            android:layout_width="0dp"
+                            android:layout_height="30dp"
+                            android:layout_weight="1" />
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Quick preset color swatches -->
+            <LinearLayout
+                android:id="@+id/custom_theme_presets_row"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="10dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal" />
+
+            <!-- Gradient angle -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="6dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/custom_theme_angle_label"
+                    android:layout_width="118dp"
+                    android:layout_height="wrap_content"
+                    android:text="@string/custom_theme_angle"
+                    android:textSize="12sp" />
+
+                <com.liskovsoft.smartyoutubetv2.tv.ui.modern.settings.GradientSliderView
+                    android:id="@+id/custom_theme_angle_slider"
+                    android:layout_width="0dp"
+                    android:layout_height="30dp"
+                    android:layout_weight="1" />
+
+                <TextView
+                    android:id="@+id/custom_theme_angle_value"
+                    android:layout_width="46dp"
+                    android:layout_height="wrap_content"
+                    android:gravity="end"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <!-- Colour intensity -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="10dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/custom_theme_intensity_label"
+                    android:layout_width="118dp"
+                    android:layout_height="wrap_content"
+                    android:text="@string/custom_theme_intensity"
+                    android:textSize="12sp" />
+
+                <com.liskovsoft.smartyoutubetv2.tv.ui.modern.settings.GradientSliderView
+                    android:id="@+id/custom_theme_intensity_slider"
+                    android:layout_width="0dp"
+                    android:layout_height="30dp"
+                    android:layout_weight="1" />
+
+                <TextView
+                    android:id="@+id/custom_theme_intensity_value"
+                    android:layout_width="46dp"
+                    android:layout_height="wrap_content"
+                    android:gravity="end"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <!-- Action row 1: Surprise Me!, Enter code, Copy code -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="6dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/custom_theme_surprise_btn"
+                    android:layout_width="0dp"
+                    android:layout_height="34dp"
+                    android:layout_weight="1.15"
+                    android:layout_marginEnd="6dp"
+                    android:drawableStart="@drawable/modern_ic_dice"
+                    android:drawablePadding="6dp"
+                    android:focusable="true"
+                    android:focusableInTouchMode="true"
+                    android:gravity="center"
+                    android:paddingHorizontal="10dp"
+                    android:text="@string/custom_theme_surprise_me"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/custom_theme_enter_code_btn"
+                    android:layout_width="0dp"
+                    android:layout_height="34dp"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="6dp"
+                    android:focusable="true"
+                    android:focusableInTouchMode="true"
+                    android:gravity="center"
+                    android:text="@string/custom_theme_enter_code"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/custom_theme_copy_code_btn"
+                    android:layout_width="0dp"
+                    android:layout_height="34dp"
+                    android:layout_weight="1"
+                    android:focusable="true"
+                    android:focusableInTouchMode="true"
+                    android:gravity="center"
+                    android:text="@string/custom_theme_copy_code"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <!-- Action row 2: Reset, Apply -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/custom_theme_reset_btn"
+                    android:layout_width="0dp"
+                    android:layout_height="34dp"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="8dp"
+                    android:focusable="true"
+                    android:focusableInTouchMode="true"
+                    android:gravity="center"
+                    android:text="@string/custom_theme_reset"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/custom_theme_apply_btn"
+                    android:layout_width="0dp"
+                    android:layout_height="34dp"
+                    android:layout_weight="1.5"
+                    android:focusable="true"
+                    android:focusableInTouchMode="true"
+                    android:gravity="center"
+                    android:text="@string/custom_theme_apply"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

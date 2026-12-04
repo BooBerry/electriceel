@@ -8,6 +8,7 @@ import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.StateListDrawable;
 import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.KeyEvent;
@@ -60,6 +61,7 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
     private final TextView mPreviewTitle;
     private final TextView mPreviewSummary;
     private final View mSidebar;
+    private final View mDivider;
     private final RowAdapter mEntriesAdapter = new RowAdapter();
     private final RowAdapter mOptionsAdapter = new RowAdapter();
     // Radio lists keep their selection here: the items themselves are never unselected (no callbacks)
@@ -75,6 +77,7 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
     private boolean mIsOverlay;
     private boolean mIsPaused;
     private boolean mIsSwatchPreviewed;
+    private boolean mPreviewLight;
     private int mId;
 
     private static final class Page {
@@ -116,6 +119,7 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
         super(activity);
         mActivity = activity;
         mPresenter = AppDialogPresenter.instance(activity);
+        mPreviewLight = ModernColorScheme.isLight(activity);
         setBackground(pageBackground());
         LayoutInflater.from(activity).inflate(R.layout.modern_dialog_page, this, true);
 
@@ -123,6 +127,7 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
         mEntries = findViewById(R.id.modern_dialog_page_entries);
         mOptions = findViewById(R.id.modern_dialog_page_options);
         mSidebar = findViewById(R.id.modern_dialog_page_sidebar);
+        mDivider = findViewById(R.id.modern_dialog_page_divider);
         // A gradient scheme: the categories as Discord's list of channels, over the page (see #pageBackground)
         ModernColorScheme.setLayerBackground(mSidebar, ModernColorScheme.Layer.HIGH);
         mOptionsTitle = findViewById(R.id.modern_dialog_page_options_title);
@@ -588,6 +593,7 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
         setBackground(ModernColorScheme.backgroundDrawable(mActivity, row.swatchId));
         ModernColorScheme.setLayerBackground(mSidebar, row.swatchId, ModernColorScheme.Layer.HIGH);
         mOptionsTitle.setText(row.title);
+        applyTone(ModernColorScheme.isLight(mActivity, row.swatchId));
     }
 
     private void endSwatchPreview() {
@@ -602,8 +608,45 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
             mSidebar.setBackground(null);
         }
 
+        applyTone(ModernColorScheme.isLight(mActivity));
+
         if (mShownCategory != null) {
             mOptionsTitle.setText(categoryTitle(mShownCategory));
+        }
+    }
+
+    /**
+     * Switches page chrome and visible rows between dark and light palettes while previewing color-scheme swatches.
+     */
+    private void applyTone(boolean light) {
+        if (mPreviewLight == light) {
+            return;
+        }
+
+        mPreviewLight = light;
+        int primary = ContextCompat.getColor(mActivity, light ? R.color.modern_on_light : R.color.modern_text_primary);
+        int secondary = ContextCompat.getColor(mActivity, light ? R.color.modern_text_secondary_light : R.color.modern_text_secondary);
+        int surface10 = ContextCompat.getColor(mActivity, light ? R.color.modern_black_10 : R.color.modern_white_10);
+
+        mTitle.setTextColor(primary);
+        mOptionsTitle.setTextColor(primary);
+        mPreviewTitle.setTextColor(primary);
+        mPreviewSummary.setTextColor(secondary);
+        mDivider.setBackgroundColor(surface10);
+
+        applyToneToGrid(mEntries, light);
+        applyToneToGrid(mOptions, light);
+    }
+
+    private void applyToneToGrid(VerticalGridView grid, boolean light) {
+        for (int i = 0; i < grid.getChildCount(); i++) {
+            RecyclerView.ViewHolder holder = grid.getChildViewHolder(grid.getChildAt(i));
+            if (holder instanceof RowHolder) {
+                ((RowHolder) holder).applyTone(light);
+            } else if (holder instanceof SwatchHolder) {
+                SwatchHolder swatch = (SwatchHolder) holder;
+                swatch.updateRing(swatch.itemView.hasFocus(), swatch.mChecked);
+            }
         }
     }
 
@@ -791,6 +834,41 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
             mSummary.setVisibility(TextUtils.isEmpty(row.summary) ? View.GONE : View.VISIBLE);
             mIndicator.setImageResource(row.indicator);
             mIndicator.setVisibility(row.indicator != 0 ? View.VISIBLE : View.GONE);
+            applyTone(mPreviewLight);
+        }
+
+        void applyTone(boolean light) {
+            int primary = ContextCompat.getColor(mActivity, light ? R.color.modern_on_light : R.color.modern_text_primary);
+            int pill = ContextCompat.getColor(mActivity, light ? R.color.modern_on_light : R.color.modern_rail_selected_pill);
+            int onPill = ContextCompat.getColor(mActivity, light ? R.color.modern_text_primary : R.color.modern_on_light);
+            int summaryFocused = ContextCompat.getColor(mActivity, light ? R.color.modern_text_secondary_on_dark_pill : R.color.modern_text_on_light_secondary);
+            int summaryUnfocused = ContextCompat.getColor(mActivity, light ? R.color.modern_icon_inactive_light : R.color.modern_icon_inactive);
+            int surface10 = ContextCompat.getColor(mActivity, light ? R.color.modern_black_10 : R.color.modern_white_10);
+            float radius = getResources().getDimension(R.dimen.modern_rail_item_radius);
+
+            StateListDrawable bg = new StateListDrawable();
+            bg.addState(new int[] {android.R.attr.state_focused}, roundedRect(pill, radius));
+            bg.addState(new int[] {android.R.attr.state_activated}, roundedRect(surface10, radius));
+            bg.addState(new int[] {}, new ColorDrawable(Color.TRANSPARENT));
+            itemView.setBackground(bg);
+
+            ColorStateList pillText = new ColorStateList(
+                    new int[][] {new int[] {android.R.attr.state_focused}, new int[] {}},
+                    new int[] {onPill, primary});
+            mTitle.setTextColor(pillText);
+            ImageViewCompat.setImageTintList(mIndicator, pillText);
+
+            mSummary.setTextColor(new ColorStateList(
+                    new int[][] {new int[] {android.R.attr.state_focused}, new int[] {}},
+                    new int[] {summaryFocused, summaryUnfocused}));
+        }
+
+        private GradientDrawable roundedRect(int color, float radius) {
+            GradientDrawable d = new GradientDrawable();
+            d.setShape(GradientDrawable.RECTANGLE);
+            d.setColor(color);
+            d.setCornerRadius(radius);
+            return d;
         }
     }
 
@@ -894,7 +972,8 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
             ring.setCornerRadius(getResources().getDimension(R.dimen.modern_swatch_radius));
             ring.setColor(Color.TRANSPARENT);
             ring.setStroke(getResources().getDimensionPixelSize(R.dimen.modern_focus_ring_width),
-                    focused ? ContextCompat.getColor(mActivity, R.color.modern_rail_selected_pill) : ModernColorScheme.accent(mActivity));
+                    focused ? ContextCompat.getColor(mActivity, mPreviewLight ? R.color.modern_on_light : R.color.modern_rail_selected_pill)
+                            : ModernColorScheme.accent(mActivity));
             mRing.setBackground(ring);
         }
     }

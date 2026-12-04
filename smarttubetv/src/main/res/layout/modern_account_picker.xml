@@ -20,7 +20,7 @@
         android:textStyle="bold"
         android:includeFontPadding="false"
         android:text="@string/modern_who_is_watching"
-        android:textColor="@android:color/white"
+        android:textColor="?attr/modernTextPrimary"
         android:textSize="@dimen/modern_picker_title_size" />
 
     <!-- The accounts in a row that scrolls with the focus when they don't fit, centered when they do (fillViewport). The

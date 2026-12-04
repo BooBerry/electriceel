@@ -108,9 +108,9 @@ public class ModernNavRail extends FrameLayout {
         Resources res = getResources();
         mListShiftCollapsed = res.getDimensionPixelSize(R.dimen.modern_rail_first_item_y_collapsed)
                 - res.getDimensionPixelSize(R.dimen.modern_rail_first_item_y_expanded);
-        mPrimaryColor = ContextCompat.getColor(context, R.color.modern_text_primary);
-        mInactiveColor = ContextCompat.getColor(context, R.color.modern_icon_inactive);
-        mOnLightColor = ContextCompat.getColor(context, R.color.modern_on_light);
+        mPrimaryColor = ModernColorScheme.textPrimary(context);
+        mInactiveColor = ModernColorScheme.iconInactive(context);
+        mOnLightColor = ModernColorScheme.onFocusedPill(context);
         int itemX = res.getDimensionPixelSize(R.dimen.modern_rail_item_x);
         int itemHeight = res.getDimensionPixelSize(R.dimen.modern_rail_item_height);
 
@@ -130,7 +130,7 @@ public class ModernNavRail extends FrameLayout {
 
         if (isLayer) {
             mEdge = new View(context);
-            mEdge.setBackgroundColor(ModernColorScheme.borderSubtle());
+            mEdge.setBackgroundColor(ModernColorScheme.borderSubtle(context));
             mEdge.setAlpha(0);
             addView(mEdge, new LayoutParams(res.getDimensionPixelSize(R.dimen.modern_layer_edge), LayoutParams.MATCH_PARENT, Gravity.END));
         } else {

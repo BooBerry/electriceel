@@ -66,6 +66,7 @@ public class MotherActivity extends FragmentActivity {
     private boolean mIsFullscreenModeEnabled;
     private boolean mIsBackPressed;
     private int mColorSchemeId;
+    private String mCustomThemeCode;
     private int mSkinId;
     private Locale mLocale;
     private final Runnable mRecreateIfThemeOrLocaleChanged = () -> recreateIfThemeOrLocaleChanged(false);
@@ -105,7 +106,10 @@ public class MotherActivity extends FragmentActivity {
         initDpi();
         mSkinId = Skins.getAppliedSkinId();
         initTheme();
-        mColorSchemeId = MainUIData.instance(this).getColorScheme().id;
+        MainUIData mainUiData = MainUIData.instance(this);
+        mColorSchemeId = mainUiData.getColorScheme().id;
+        mCustomThemeCode = mColorSchemeId == com.liskovsoft.smartyoutubetv2.common.prefs.CustomTheme.CUSTOM_SCHEME_ID
+                ? mainUiData.getCustomTheme().encode() : null;
 
         // Search Fullscreen routine inside onPause() method
         if (!mIsFullscreenModeEnabled) {
@@ -463,7 +467,11 @@ public class MotherActivity extends FragmentActivity {
      */
     private boolean isThemeOrLocaleStale() {
         boolean isSkinChanged = Skins.getAppliedSkinId() != mSkinId;
-        boolean isColorSchemeChanged = MainUIData.instance(this).getColorScheme().id != mColorSchemeId;
+        MainUIData mainUiData = MainUIData.instance(this);
+        int schemeId = mainUiData.getColorScheme().id;
+        boolean isColorSchemeChanged = schemeId != mColorSchemeId
+                || (schemeId == com.liskovsoft.smartyoutubetv2.common.prefs.CustomTheme.CUSTOM_SCHEME_ID
+                && !mainUiData.getCustomTheme().encode().equals(mCustomThemeCode));
         boolean isLocaleChanged = mLocale != null && !mLocale.equals(getLocale(this));
 
         return isSkinChanged || isColorSchemeChanged || isLocaleChanged;

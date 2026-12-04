@@ -51,7 +51,7 @@ public class ModernDialogActivity extends AppDialogActivity {
     @Override
     protected void initTheme() {
         setTheme(R.style.Theme_Modern_Preferences);
-        ModernColorScheme.applyKeepingWindow(this);
+        ModernColorScheme.applyPreferences(this);
 
         // The hybrid skin: the checkboxes of the panels in the accent of the scheme (the pages draw their own rows)
         if (ModernStyle.isHybrid()) {

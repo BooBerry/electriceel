@@ -23,7 +23,10 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.provide
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.providers.ContextMenuProvider;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.providers.channelgroup.ChannelGroupServiceWrapper;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.service.SidebarService;
+import com.liskovsoft.smartyoutubetv2.common.app.views.CustomThemeView;
+import com.liskovsoft.smartyoutubetv2.common.app.views.ViewManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AccountsData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.CustomTheme;
 import com.liskovsoft.smartyoutubetv2.common.prefs.DeArrowData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.WatchLaterData;
@@ -106,7 +109,19 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
      * The rows of the panel showColors shows (see SettingsPanel)
      */
     public void appendColorsRows(SettingsRows rows) {
+        appendCustomThemeButton(rows);
         appendColorScheme(rows);
+    }
+
+    private void appendCustomThemeButton(SettingsRows rows) {
+        if (mMainUIData.getSkinId() == MainUIData.SKIN_CLASSIC) {
+            return;
+        }
+
+        OptionItem customise = UiOptionItem.from(
+                getContext().getString(R.string.settings_custom_theme),
+                option -> ViewManager.instance(getContext()).startView(CustomThemeView.class));
+        rows.appendSingleButton(customise);
     }
 
     /**
@@ -1037,6 +1052,10 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
                     getContext().getString(colorScheme.nameResId),
                     // The screen behind the panel takes the new colors at once, the others as they come back (see MotherActivity)
                     option -> {
+                        if (colorScheme.id == CustomTheme.CUSTOM_SCHEME_ID && !mMainUIData.hasCustomTheme()) {
+                            ViewManager.instance(getContext()).startView(CustomThemeView.class);
+                            return;
+                        }
                         mMainUIData.setColorScheme(colorScheme);
                         MotherActivity.onThemePicked(getContext());
                     },
