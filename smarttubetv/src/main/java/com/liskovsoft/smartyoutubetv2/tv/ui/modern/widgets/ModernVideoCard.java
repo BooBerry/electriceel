@@ -298,7 +298,6 @@ public class ModernVideoCard extends LinearLayout {
 
     /**
      * A tab of a channel's page: its icon and its name in the tile, no text below (a recycled card of another kind has it again).
-     * Without a known icon, the name alone, in the same place.
      */
     private void bindTab(Video video) {
         boolean isTab = mKind == KIND_TAB;
@@ -311,9 +310,7 @@ public class ModernVideoCard extends LinearLayout {
 
         mLine1.setVisibility(View.GONE);
         mLine2Container.setVisibility(View.GONE);
-        int iconResId = ModernIcons.forChannelTab(video.channelTab);
-        mTabIcon.setImageResource(iconResId);
-        mTabIcon.setVisibility(iconResId != 0 ? View.VISIBLE : View.INVISIBLE);
+        mTabIcon.setImageResource(ModernIcons.forChannelTab(video.channelTab));
         mTabTitle.setText(video.getTitle());
     }
 
