@@ -42,6 +42,7 @@ import com.github.vkay94.dtpv.youtube.YouTubeOverlay.PerformListener;
 import com.google.android.exoplayer2.ControlDispatcher;
 import com.google.android.exoplayer2.DefaultControlDispatcher;
 import com.google.android.exoplayer2.C;
+import com.google.android.exoplayer2.video.VideoFrameRateHint;
 import com.google.android.exoplayer2.Player;
 import com.google.android.exoplayer2.SimpleExoPlayer;
 import com.google.android.exoplayer2.ext.leanback.LeanbackPlayerAdapter;
@@ -1394,6 +1395,13 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     @Override
     public void openDash(MediaItemFormatInfo formatInfo) {
         mExoPlayerController.openDash(formatInfo);
+    }
+
+    @Override
+    public void setVideoFrameRateHint(@Nullable VideoFrameRateHint hint) {
+        if (mExoPlayerController != null) {
+            mExoPlayerController.setVideoFrameRateHint(hint);
+        }
     }
 
     @Override

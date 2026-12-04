@@ -263,6 +263,10 @@ public final class VideoFrameReleaseTimeHelper {
           // IllegalStateException: Unable to locate mode -1
           e.printStackTrace();
         }
+        // MOD: the vsync sampled before a refresh rate switch (up to 500 ms before) is of the old
+        // rate: frames were snapped to vsyncs the display didn't have until the next sample, and
+        // some shown a vsync early or late. Sampled again at once.
+        vsyncSampler.resample();
       }
     }
 
@@ -280,6 +284,7 @@ public final class VideoFrameReleaseTimeHelper {
     private static final int CREATE_CHOREOGRAPHER = 0;
     private static final int MSG_ADD_OBSERVER = 1;
     private static final int MSG_REMOVE_OBSERVER = 2;
+    private static final int MSG_RESAMPLE = 3;
 
     private static final VSyncSampler INSTANCE = new VSyncSampler();
 
@@ -316,6 +321,14 @@ public final class VideoFrameReleaseTimeHelper {
       handler.sendEmptyMessage(MSG_REMOVE_OBSERVER);
     }
 
+    /**
+     * MOD: drops the vsync sampled and samples the next one at once, e.g. when the display's
+     * refresh rate changed. The frames aren't snapped to vsyncs till then.
+     */
+    public void resample() {
+      handler.sendEmptyMessage(MSG_RESAMPLE);
+    }
+
     @Override
     public void doFrame(long vsyncTimeNs) {
       sampledVsyncTimeNs = vsyncTimeNs;
@@ -337,6 +350,10 @@ public final class VideoFrameReleaseTimeHelper {
           removeObserverInternal();
           return true;
         }
+        case MSG_RESAMPLE: {
+          resampleInternal();
+          return true;
+        }
         default: {
           return false;
         }
@@ -350,6 +367,14 @@ public final class VideoFrameReleaseTimeHelper {
     private void addObserverInternal() {
       observerCount++;
       if (observerCount == 1) {
+        choreographer.postFrameCallback(this);
+      }
+    }
+
+    private void resampleInternal() {
+      if (observerCount > 0) {
+        choreographer.removeFrameCallback(this);
+        sampledVsyncTimeNs = C.TIME_UNSET;
         choreographer.postFrameCallback(this);
       }
     }

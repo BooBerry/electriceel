@@ -828,6 +828,13 @@ public final class C {
   public static final int MSG_SET_CAMERA_MOTION_LISTENER = 7;
 
   /**
+   * MOD: the frame rate a video renderer tells the display its surface plays at, with {@link
+   * android.view.Surface#setFrameRate} (Android 11+). The message payload should be a {@link
+   * com.google.android.exoplayer2.video.VideoFrameRateHint}, or null for none.
+   */
+  public static final int MSG_SET_VIDEO_FRAME_RATE_HINT = 8;
+
+  /**
    * Applications or extensions may define custom {@code MSG_*} constants that can be passed to
    * {@link Renderer}s. These custom constants must be greater than or equal to this value.
    */

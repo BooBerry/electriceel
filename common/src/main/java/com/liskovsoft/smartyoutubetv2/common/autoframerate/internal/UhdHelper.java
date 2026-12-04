@@ -23,7 +23,6 @@ import com.liskovsoft.smartyoutubetv2.common.autoframerate.internal.DisplayHolde
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStarts;
 
 import java.lang.reflect.Field;
-import java.lang.reflect.Method;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 // Source: https://developer.amazon.com/docs/fire-tv/4k-apis-for-hdmi-mode-switch.html#amazonextension
@@ -38,14 +37,7 @@ public class UhdHelper {
     Context mContext;
     private UhdHelperListener mListener;
     final public static String version = "v1.1";
-    private String sDisplayClassName = "android.view.Display";
-    private String sSupportedModesMethodName = "getSupportedModes";
     private String sPreferredDisplayModeIdFieldName = "preferredDisplayModeId";
-    private String sGetModeMethodName = "getMode";
-    private String sGetModeIdMethodName = "getModeId";
-    private String sGetPhysicalHeightMethodName = "getPhysicalHeight";
-    private String sGetPhysicalWidthMethodName = "getPhysicalWidth";
-    private String sGetRefreshRateMethodName = "getRefreshRate";
     private AtomicBoolean mIsSetModeInProgress;
     private WorkHandler mWorkHandler;
     private OverlayStateChangeReceiver overlayStateChangeReceiver;
@@ -74,6 +66,10 @@ public class UhdHelper {
      * {@value} ms to wait for Interstitial broadcast before declaring timeout.
      */
     public static final int SHOW_INTERSTITIAL_TIMEOUT_DELAY_MS = 2 * 1000;
+    /**
+     * Refresh rates closer than this, in Hz, are the same (see {@link #isSameRate})
+     */
+    public static final float RATE_TOLERANCE = 0.01f;
 
     private static final String TAG = UhdHelper.class.getSimpleName();
 
@@ -255,62 +251,40 @@ public class UhdHelper {
             return null;
         }
         try {
-            Class<?> classToInvestigate = Class.forName(sDisplayClassName);
-            Method getModeMethod = classToInvestigate.getDeclaredMethod(sGetModeMethodName);
-            Object currentMode = getModeMethod.invoke(currentDisplay);
-            return convertReturnedModeToInternalMode(currentMode);
-        } catch (Exception e) {
+            // Display.Mode is API 23, below the app's lowest: no reflection needed
+            return toMode(currentDisplay.getMode());
+        } catch (RuntimeException e) { // e.g. IllegalStateException: Unable to locate mode
             Log.e(TAG, "error getting mode", e);
         }
-        Log.e(TAG, "Current Mode is not present in supported Modes");
         return null;
     }
 
-    /**
-     * Utility function to parse android.view.Display,Mode to
-     * {@link Mode mode}
-     *
-     * @param systemMode mode
-     * @return {@link Mode Mode} object
-     * or NULL if an error occurred.
-     */
-    private Mode convertReturnedModeToInternalMode(Object systemMode) {
-        Mode returnedInstance = null;
-        try {
-            Class<?> modeClass = systemMode.getClass();
-            int modeId = (int) modeClass.getDeclaredMethod(sGetModeIdMethodName).invoke(systemMode);
-            int width = (int) modeClass.getDeclaredMethod(sGetPhysicalWidthMethodName).invoke(systemMode);
-            int height = (int) modeClass.getDeclaredMethod(sGetPhysicalHeightMethodName).invoke(systemMode);
-            float refreshRate = (float) modeClass.getDeclaredMethod(sGetRefreshRateMethodName).invoke(systemMode);
-            returnedInstance = mInternalDisplay.getModeInstance(modeId, width, height, refreshRate);
-        } catch (Exception e) {
-            Log.e(TAG, "error converting", e);
-        }
-        return returnedInstance;
+    private Mode toMode(Display.Mode mode) {
+        return mInternalDisplay.getModeInstance(mode.getModeId(), mode.getPhysicalWidth(), mode.getPhysicalHeight(), mode.getRefreshRate());
     }
 
     /**
      * Returns all the supported modes.
      *
      * @return An array of
-     * {@link Mode Mode} objects
-     * or NULL if an error occurred.
+     * {@link Mode Mode} objects, empty if an error occurred.
      */
     public Mode[] getSupportedModes() {
-        Mode[] returnedSupportedModes = {};
+        Display currentDisplay = getCurrentDisplay();
+        if (currentDisplay == null) {
+            return new Mode[0];
+        }
         try {
-            Class<?> classToInvestigate = Class.forName(sDisplayClassName);
-            Method getSupportedMethod = classToInvestigate.getDeclaredMethod(sSupportedModesMethodName);
-            Object[] SupportedModes = (Object[]) getSupportedMethod.invoke(getCurrentDisplay());
-            returnedSupportedModes = new Mode[SupportedModes.length];
-            int i = 0;
-            for (Object mode : SupportedModes) {
-                returnedSupportedModes[i++] = convertReturnedModeToInternalMode(mode);
+            Display.Mode[] supportedModes = currentDisplay.getSupportedModes();
+            Mode[] returnedSupportedModes = new Mode[supportedModes.length];
+            for (int i = 0; i < supportedModes.length; i++) {
+                returnedSupportedModes[i] = toMode(supportedModes[i]);
             }
-        } catch (Exception e) {
+            return returnedSupportedModes;
+        } catch (RuntimeException e) {
             Log.e(TAG, "error getting modes", e);
         }
-        return returnedSupportedModes;
+        return new Mode[0];
     }
 
     /**
@@ -362,6 +336,20 @@ public class UhdHelper {
          */
         String deviceName = Build.MODEL;
 
+        if (mIsSetModeInProgress.get()) {
+            if (isSwitchPending(targetWindow, modeId)) {
+                // The same switch asked for again: the one in progress calls back once the display reports it
+                Log.i(TAG, "setPreferredDisplayModeId: mode id " + modeId + " is already being switched to");
+                return;
+            }
+
+            // FIX: a mode asked for while another was being switched to (e.g. the next video started before the display reported
+            // the last one's) was refused with an error, and the display stayed in the wrong mode for the new video. The window asks
+            // for the new one instead, and the display goes to whichever it was asked for last.
+            Log.i(TAG, "setPreferredDisplayModeId: switching to mode id " + modeId + " instead of " + mWorkHandler.mRequestedModeId);
+            cancelPendingSwitch();
+        }
+
         // Let the handler know what listener to use, we will
         // send null callback in case of an error.
         mWorkHandler.setCallbackListener(mListener);
@@ -378,15 +366,13 @@ public class UhdHelper {
             //We cannot not show interstitial for Non-Amazon Fire TV devices
             allowOverlayDisplay = false;
         }
-        if (mIsSetModeInProgress.get()) {
-            Log.e(TAG, "setPreferredDisplayModeId is already in progress! " + "Cannot set another while it is in progress");
-            //Send but don't cleanup as further processing is expected.
-            mWorkHandler.sendMessage(mWorkHandler.obtainMessage(SEND_CALLBACK_WITH_SUPPLIED_RESULT, null));
-            return;
-        }
         Mode currentMode = getCurrentMode();
         if (currentMode == null || currentMode.getModeId() == modeId) {
             Log.i(TAG, "Current mode id same as mode id requested or is Null. Aborting.");
+            if (currentMode != null) {
+                // The display is already in it: a mode left on the window from before mustn't take it elsewhere later
+                updatePreferredDisplayModeId(targetWindow, modeId);
+            }
             //send and cleanup receivers/callback listeners
             mWorkHandler.sendMessage(mWorkHandler.obtainMessage(SEND_CALLBACK_WITH_SUPPLIED_RESULT, 1, 1, currentMode));
             return;
@@ -462,6 +448,107 @@ public class UhdHelper {
         } else {
             initModeChange(modeId, attributeFlags);
         }
+    }
+
+    /**
+     * Whether the window is being switched to the mode: asked for, and the display hasn't reported it yet
+     */
+    public boolean isSwitchPending(Window window, int modeId) {
+        return mIsSetModeInProgress.get() && window != null && window == mTargetWindow && mWorkHandler.mRequestedModeId == modeId
+                && window.getAttributes().preferredDisplayModeId == modeId;
+    }
+
+    /**
+     * Stops waiting for the switch in progress, without a callback: nothing is told of it any more
+     */
+    public void cancelPendingSwitch() {
+        if (!mIsSetModeInProgress.get()) {
+            return;
+        }
+
+        // Messages of the old switch (its timeout, a display change or a result) aren't for the next one
+        mWorkHandler.removeCallbacksAndMessages(null);
+        mWorkHandler.doPostModeSetCleanup();
+    }
+
+    /**
+     * Whether the display goes from its current mode to the one without a blank screen: the same size, and a refresh rate Android
+     * says it switches to seamlessly (Android 12+, e.g. HDMI QMS). Not known before Android 12: false.
+     */
+    public boolean isSeamlessSwitch(Mode target) {
+        if (target == null || Build.VERSION.SDK_INT < 31) {
+            return false;
+        }
+
+        Display display = getCurrentDisplay();
+
+        if (display == null) {
+            return false;
+        }
+
+        try {
+            return isSeamlessSwitch(display.getMode(), target);
+        } catch (RuntimeException e) { // e.g. IllegalStateException: Unable to locate mode
+            Log.e(TAG, "isSeamlessSwitch: error", e);
+            return false;
+        }
+    }
+
+    @TargetApi(31)
+    private static boolean isSeamlessSwitch(Display.Mode current, Mode target) {
+        if (current == null) {
+            return false;
+        }
+
+        if (current.getModeId() == target.getModeId()) {
+            return true; // nothing to switch
+        }
+
+        // Another mode of the same size and rate (listed twice, e.g. in another group) isn't among the alternative rates: not known
+        if (current.getPhysicalWidth() != target.getPhysicalWidth() || current.getPhysicalHeight() != target.getPhysicalHeight()) {
+            return false;
+        }
+
+        float[] alternativeRates = current.getAlternativeRefreshRates();
+
+        if (alternativeRates == null) {
+            return false;
+        }
+
+        for (float rate : alternativeRates) {
+            if (isSameRate(rate, target.getRefreshRate())) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * The same refresh rate as Android reports them, which are calculated: e.g. 47.952 for 48000/1001. 23.976 and 24 are 0.024 apart.
+     */
+    public static boolean isSameRate(float rate, float other) {
+        return Math.abs(rate - other) < RATE_TOLERANCE;
+    }
+
+    /**
+     * The window asks for the mode instead of another it was asking for. Doesn't make the window ask for a mode it wasn't asking
+     * for one (0): the display stays the system's to choose.
+     */
+    public static void updatePreferredDisplayModeId(Window window, int modeId) {
+        if (window == null || modeId == 0) {
+            return;
+        }
+
+        WindowManager.LayoutParams params = window.getAttributes();
+
+        if (params.preferredDisplayModeId == 0 || params.preferredDisplayModeId == modeId) {
+            return;
+        }
+
+        Log.i(TAG, "Window asked for mode id " + params.preferredDisplayModeId + ", now " + modeId);
+        params.preferredDisplayModeId = modeId;
+        window.setAttributes(params);
     }
 
     /**
@@ -558,9 +645,9 @@ public class UhdHelper {
     /**
      * The same size and refresh rate, whatever the id the display gives it
      */
-    static boolean isSameMode(Mode mode, Mode other) {
+    public static boolean isSameMode(Mode mode, Mode other) {
         return mode != null && other != null && mode.getPhysicalWidth() == other.getPhysicalWidth()
-                && mode.getPhysicalHeight() == other.getPhysicalHeight() && Math.abs(mode.getRefreshRate() - other.getRefreshRate()) < 0.01f;
+                && mode.getPhysicalHeight() == other.getPhysicalHeight() && isSameRate(mode.getRefreshRate(), other.getRefreshRate());
     }
 
     public static String toResolution(Mode mode) {

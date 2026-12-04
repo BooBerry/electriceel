@@ -9,6 +9,7 @@ import android.view.Surface;
 import androidx.annotation.Nullable;
 
 import com.google.android.exoplayer2.C;
+import com.google.android.exoplayer2.video.VideoFrameRateHint;
 import com.google.android.exoplayer2.ExoPlaybackException;
 import com.google.android.exoplayer2.Format;
 import com.google.android.exoplayer2.PlaybackParameters;
@@ -129,6 +130,12 @@ public class ExoPlayerController implements Player.EventListener {
      */
     @Nullable
     private DebugInfoMediaCodecVideoRenderer mVideoRenderer;
+    /**
+     * What the video surface tells the display (see #setVideoFrameRateHint), till the player is released
+     */
+    private boolean mHasFrameRateHint;
+    @Nullable
+    private VideoFrameRateHint mFrameRateHint;
     /**
      * Of the resume going on (see #setResumePositionMs), till it goes back to its keyframe or another seek is made: -1 for none.
      * Main thread only.
@@ -1072,6 +1079,26 @@ public class ExoPlayerController implements Player.EventListener {
         if (renderer != null) {
             renderer.setKeyframeListener(this::onDecodedFromKeyframe);
         }
+
+        sendFrameRateHint();
+    }
+
+    /**
+     * The frame rate the video surface tells the display it plays at (see VideoFrameRateHint), null for none: given to the video renderer
+     * of the player set, and of one set after, till the player is released
+     */
+    public void setVideoFrameRateHint(@Nullable VideoFrameRateHint hint) {
+        mHasFrameRateHint = true;
+        mFrameRateHint = hint;
+        sendFrameRateHint();
+    }
+
+    private void sendFrameRateHint() {
+        if (!mHasFrameRateHint || mPlayer == null || mVideoRenderer == null) {
+            return;
+        }
+
+        mPlayer.createMessage(mVideoRenderer).setType(C.MSG_SET_VIDEO_FRAME_RATE_HINT).setPayload(mFrameRateHint).send();
     }
 
     /**
@@ -1466,6 +1493,9 @@ public class ExoPlayerController implements Player.EventListener {
         LastState.onPlayer(mContext, false, false);
         mFrameStepper.setPlayer(null, null);
         mVideoRenderer = null;
+        // The next video's is given once it's known: till then the surface keeps the one it has, not switched back and forth
+        mHasFrameRateHint = false;
+        mFrameRateHint = null;
         VideoDecoderState.reset();
         mRangeMuter.setPlayer(null);
 
