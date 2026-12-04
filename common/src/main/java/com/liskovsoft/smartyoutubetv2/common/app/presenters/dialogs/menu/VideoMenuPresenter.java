@@ -98,6 +98,7 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
     private boolean mIsRefreshSectionButtonEnabled;
     private boolean mIsPlayVideoIncognitoButtonEnabled;
     private boolean mIsPlayFromStartButtonEnabled;
+    private boolean mIsPlayAsRegularVideoButtonEnabled;
     private boolean mIsPlaylistOrderButtonEnabled;
     private boolean mIsStreamReminderButtonEnabled;
     private boolean mIsMarkAsWatchedButtonEnabled;
@@ -1046,6 +1047,36 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
                 ));
     }
 
+    /**
+     * A Short in the player of the other videos, not the one of the Shorts (issue #133). Only on a Short's card: any other is a regular
+     * video already.
+     */
+    private void appendPlayAsRegularVideoButton() {
+        if (!mIsPlayAsRegularVideoButtonEnabled || mVideo == null || mVideo.videoId == null || !mVideo.isShorts) {
+            return;
+        }
+
+        mDialogPresenter.appendSingleButton(
+                UiOptionItem.from(getContext().getString(R.string.play_as_regular_video),
+                        optionItem -> {
+                            PlaybackPresenter.instance(getContext()).openVideo(asRegularVideo(mVideo));
+                            mDialogPresenter.closeDialog();
+                        }
+                ));
+    }
+
+    /**
+     * The Short to play as a regular video: a copy without isShorts, which every Shorts behaviour of the player reads (the Shorts
+     * screen, Loop Shorts, its group's next Short, the halved volume...). Not the card's own: its isShorts is the card's too (its
+     * badge, the row of Shorts it makes, see VideoGroup.isShorts). Without the card's group (see Video.copy), it goes on as any video
+     * opened on its own, with YouTube's next video.
+     */
+    static Video asRegularVideo(Video video) {
+        Video result = video.copy();
+        result.isShorts = false; // copy() leaves it out, said all the same: it's what makes it regular
+        return result;
+    }
+
     private void showLongTextDialog(String description) {
         mDialogPresenter.appendLongTextCategory(mVideo.getTitle(), UiOptionItem.from(description));
         mDialogPresenter.showDialog(mVideo.getTitle());
@@ -1365,6 +1396,7 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
         mIsRefreshSectionButtonEnabled = mainUIData.isMenuItemEnabled(mMenu, MainUIData.MENU_ITEM_REFRESH_SECTION);
         mIsPlayVideoIncognitoButtonEnabled = mainUIData.isMenuItemEnabled(mMenu, MainUIData.MENU_ITEM_PLAY_VIDEO_INCOGNITO);
         mIsPlayFromStartButtonEnabled = mainUIData.isMenuItemEnabled(mMenu, MainUIData.MENU_ITEM_PLAY_FROM_START);
+        mIsPlayAsRegularVideoButtonEnabled = mainUIData.isMenuItemEnabled(mMenu, MainUIData.MENU_ITEM_PLAY_AS_REGULAR_VIDEO);
         mIsSubscribeButtonEnabled = mainUIData.isMenuItemEnabled(mMenu, MainUIData.MENU_ITEM_SUBSCRIBE);
         mIsStreamReminderButtonEnabled = mainUIData.isMenuItemEnabled(mMenu, MainUIData.MENU_ITEM_STREAM_REMINDER);
         mIsShowPlaybackQueueButtonEnabled = mainUIData.isMenuItemEnabled(mMenu, MainUIData.MENU_ITEM_SHOW_QUEUE);
@@ -1380,6 +1412,7 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
         mMenuMapping.put(MainUIData.MENU_ITEM_REFRESH_SECTION, new MenuAction(this::appendRefreshSectionButton, false));
         mMenuMapping.put(MainUIData.MENU_ITEM_PLAY_VIDEO_INCOGNITO, new MenuAction(this::appendPlayVideoIncognitoButton, false));
         mMenuMapping.put(MainUIData.MENU_ITEM_PLAY_FROM_START, new MenuAction(this::appendPlayFromStartButton, false));
+        mMenuMapping.put(MainUIData.MENU_ITEM_PLAY_AS_REGULAR_VIDEO, new MenuAction(this::appendPlayAsRegularVideoButton, false));
         mMenuMapping.put(MainUIData.MENU_ITEM_REMOVE_FROM_HISTORY, new MenuAction(this::appendRemoveFromHistoryButton, false));
         mMenuMapping.put(MainUIData.MENU_ITEM_STREAM_REMINDER, new MenuAction(this::appendStreamReminderButton, false));
         mMenuMapping.put(MainUIData.MENU_ITEM_RECENT_PLAYLIST, new MenuAction(this::appendAddToRecentPlaylistButton, false));

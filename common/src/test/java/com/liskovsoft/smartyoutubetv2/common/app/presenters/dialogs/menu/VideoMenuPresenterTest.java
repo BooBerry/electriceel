@@ -27,6 +27,7 @@ import java.util.List;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotSame;
 import static org.junit.Assert.assertTrue;
 
 @RunWith(RobolectricTestRunner.class)
@@ -149,6 +150,39 @@ public class VideoMenuPresenterTest {
             assertFalse(mHiddenVideosData.isHidden(MediaGroup.TYPE_SUBSCRIPTIONS, video.videoId));
             assertFalse(mHiddenVideosData.isHidden(MediaGroup.TYPE_HOME, video.videoId));
         }
+    }
+
+    /**
+     * Played as a regular video, a Short of the Shorts section or of Home's Shorts row is none: not a Short, not of its group
+     * (issue #133)
+     */
+    @Test
+    public void shortPlayedAsRegularVideoIsNoShort() {
+        for (int type : new int[] {MediaGroup.TYPE_SHORTS, MediaGroup.TYPE_HOME, MediaGroup.TYPE_SUBSCRIPTIONS}) {
+            Video card = createVideo(type);
+            card.isShorts = true;
+
+            Video regular = VideoMenuPresenter.asRegularVideo(card);
+
+            assertEquals("type " + type, card.videoId, regular.videoId);
+            assertFalse("type " + type, regular.isShorts);
+            assertFalse("type " + type, regular.belongsToShortsGroup());
+        }
+    }
+
+    /**
+     * The card stays a Short: its badge and the row of Shorts it's on read it (see VideoGroup.isShorts)
+     */
+    @Test
+    public void shortPlayedAsRegularVideoKeepsItsCardAShort() {
+        Video card = createVideo(MediaGroup.TYPE_SHORTS);
+        card.isShorts = true;
+
+        Video regular = VideoMenuPresenter.asRegularVideo(card);
+
+        assertNotSame(card, regular);
+        assertTrue(card.isShorts);
+        assertTrue(card.belongsToShortsGroup());
     }
 
     private Video createVideo(int type) {
