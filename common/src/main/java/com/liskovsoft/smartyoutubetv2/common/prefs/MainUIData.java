@@ -843,6 +843,8 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
             case MENU_PLAYLISTS:
                 menuItems |= MENU_ITEM_CREATE_PLAYLIST | MENU_ITEM_CREATE_LOCAL_PLAYLIST | MENU_ITEM_RENAME_PLAYLIST
                         | MENU_ITEM_COPY_PLAYLIST_TO_YOUTUBE | MENU_ITEM_PLAYLIST_ORDER;
+                // The playlists keep the hidden videos: nothing is hidden there (see HiddenVideosData.isSupportedSection)
+                menuItems &= ~MENU_ITEM_HIDE;
                 break;
             default:
                 menuItems |= MENU_ITEM_NOT_INTERESTED | MENU_ITEM_NOT_RECOMMEND_CHANNEL;

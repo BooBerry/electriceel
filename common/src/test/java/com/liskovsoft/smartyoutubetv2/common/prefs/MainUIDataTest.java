@@ -867,8 +867,7 @@ public class MainUIDataTest {
     public void menusHaveOnlyTheirItems() {
         assertMenus(MainUIData.MENU_ITEM_NOT_INTERESTED, MainUIData.MENU_VIDEOS, MainUIData.MENU_SUBSCRIPTIONS);
         assertMenus(MainUIData.MENU_ITEM_NOT_RECOMMEND_CHANNEL, MainUIData.MENU_VIDEOS);
-        assertMenus(MainUIData.MENU_ITEM_HIDE, MainUIData.MENU_VIDEOS, MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_HISTORY,
-                MainUIData.MENU_PLAYLISTS);
+        assertMenus(MainUIData.MENU_ITEM_HIDE, MainUIData.MENU_VIDEOS, MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_HISTORY);
         assertMenus(MainUIData.MENU_ITEM_REMOVE_FROM_HISTORY, MainUIData.MENU_HISTORY);
         assertMenus(MainUIData.MENU_ITEM_CLEAR_HISTORY, MainUIData.MENU_HISTORY, MainUIData.MENU_SIDEBAR);
         assertMenus(MainUIData.MENU_ITEM_RENAME_PLAYLIST, MainUIData.MENU_PLAYLISTS);
@@ -900,7 +899,7 @@ public class MainUIDataTest {
 
         MainUIData data = getData();
 
-        for (int menu : new int[] {MainUIData.MENU_VIDEOS, MainUIData.MENU_HISTORY, MainUIData.MENU_PLAYLISTS}) {
+        for (int menu : new int[] {MainUIData.MENU_VIDEOS, MainUIData.MENU_HISTORY}) {
             assertTrue("menu " + menu, data.isMenuItemEnabled(menu, MainUIData.MENU_ITEM_HIDE));
             // Where it is by default: right above Mark as watched
             assertEquals("menu " + menu, data.getMenuItemIndex(menu, MainUIData.MENU_ITEM_MARK_AS_WATCHED) - 1,
@@ -908,6 +907,26 @@ public class MainUIDataTest {
         }
 
         assertFalse(data.isMenuItemEnabled(MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_ITEM_HIDE));
+        // The playlists keep the hidden videos: not an item of their menu
+        assertFalse(data.isMenuItemEnabled(MainUIData.MENU_PLAYLISTS, MainUIData.MENU_ITEM_HIDE));
+    }
+
+    /**
+     * Saved while the playlists had Hide: it's gone from their menu, the other menus keep it as it was
+     */
+    @Test
+    public void hideIsDroppedFromThePlaylistsMenu() {
+        SavedMenus saved = SavedMenus.oldDefaults();
+        saved.orders.get(MainUIData.MENU_PLAYLISTS).add(MainUIData.MENU_ITEM_HIDE);
+        saved.items[MainUIData.MENU_PLAYLISTS] |= MainUIData.MENU_ITEM_HIDE;
+        saved.save();
+
+        MainUIData data = getData();
+
+        assertFalse(data.getMenuItemsOrdered(MainUIData.MENU_PLAYLISTS).contains(MainUIData.MENU_ITEM_HIDE));
+        assertFalse(data.isMenuItemEnabled(MainUIData.MENU_PLAYLISTS, MainUIData.MENU_ITEM_HIDE));
+        assertTrue(data.isMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_HIDE));
+        assertTrue(data.isMenuItemEnabled(MainUIData.MENU_HISTORY, MainUIData.MENU_ITEM_HIDE));
     }
 
     @Test

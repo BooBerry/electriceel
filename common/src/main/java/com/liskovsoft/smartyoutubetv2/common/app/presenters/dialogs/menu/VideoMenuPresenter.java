@@ -834,7 +834,8 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
 
     /**
      * The app's own, kept on the device (see HiddenVideosData): hidden from every section, shown again from the Unhide section.
-     * There it's Unhide, whatever the menu has: that's what the section is for.
+     * There it's Unhide, whatever the menu has: that's what the section is for. Not in a playlist, which keeps it
+     * (see VideoGroup.getHiddenVideosSection(Video)).
      */
     private void appendHideButton() {
         VideoGroup group = mVideo != null ? mVideo.getGroup() : null; // read once: a weak reference
@@ -857,7 +858,7 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
             return;
         }
 
-        int sectionId = group.getHiddenVideosSection();
+        int sectionId = group.getHiddenVideosSection(mVideo);
 
         if (!mIsHideButtonEnabled || !HiddenVideosData.isSupportedSection(sectionId)) {
             return;
