@@ -133,6 +133,7 @@
   <string name="sorting_alphabetically">Αλφαβητικά</string>
   <string name="sorting_last_viewed">Τελευταίες προβολές</string>
   <string name="add_to_playlist_sorting">Ταξινόμηση Προσθήκης/Αφαίρεσης από λίστα αναπαραγωγής</string>
+  <string name="playlists_section_sorting">Ταξινόμηση ενότητας λιστών αναπαραγωγής</string>
   <string name="sorting_last_edited">Τελευταία επεξεργασία (όπως στο YouTube)</string>
   <string name="player_pause_when_seek">Παύση κατά την αναζήτηση</string>
   <string name="playlists_style">Στυλ λίστας αναπαραγωγής</string>

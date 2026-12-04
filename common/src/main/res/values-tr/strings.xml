@@ -145,6 +145,7 @@
     <string name="sorting_alphabetically">Alfabetik</string>
     <string name="sorting_last_viewed">Son görüntülenen</string>
     <string name="add_to_playlist_sorting">Oynatma listesine Ekle/Kaldır sıralaması</string>
+    <string name="playlists_section_sorting">Oynatma Listeleri bölümü sıralaması</string>
     <string name="sorting_last_edited">Son düzenlenen (YouTube\'daki gibi)</string>
     <string name="player_pause_when_seek">Ararken duraklat</string>
     <string name="playlists_style">Oynatma Listeleri bölümü stili</string>

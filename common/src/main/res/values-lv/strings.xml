@@ -132,6 +132,7 @@
     <string name="sorting_alphabetically">Alfabētiski</string>
     <string name="sorting_last_viewed">Pēdējais skatītais</string>
     <string name="add_to_playlist_sorting">Pievienošanas atskaņošanas sarakstam šķirošana</string>
+    <string name="playlists_section_sorting">Atskaņošanas sarakstu sadaļas šķirošana</string>
     <string name="sorting_last_edited">Pēdējie rediģētie (kā YouTube)</string>
     <string name="playback_queue_category_title">Atskaņošanas rinda</string>
     <string name="not_supported_by_device">Ierīce neatbalsta šo funkciju</string>

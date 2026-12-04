@@ -138,6 +138,7 @@
   <string name="sorting_alphabetically">字母排序</string>
   <string name="sorting_last_viewed">上次觀看</string>
   <string name="add_to_playlist_sorting">新增/刪除播放清單排序</string>
+  <string name="playlists_section_sorting">播放清單區塊排序</string>
   <string name="sorting_last_edited">最近編輯（同 YouTube）</string>
   <string name="player_pause_when_seek">跳轉時暫停</string>
   <string name="playlists_style">播放清單區塊樣式</string>

@@ -115,6 +115,7 @@ public class SyncedSettingsTest {
         SponsorBlockData.instance(mContext).setIgnoredDurationMs(1234);
         SearchData.instance(mContext).setSearchOptions(5);
         MainUIData.instance(mContext).setAddToPlaylistSorting(MainUIData.ADD_TO_PLAYLIST_SORTING_LAST_EDITED);
+        MainUIData.instance(mContext).setPlaylistsSorting(MainUIData.PLAYLISTS_SORTING_LAST_EDITED);
         PlayerClockData clocks = PlayerClockData.instance(mContext);
         clocks.setAutoHideEnabled(true);
         // Saved without the main thread running: persistPendingData saves what's waiting
@@ -127,6 +128,7 @@ public class SyncedSettingsTest {
         assertEquals("1234", read("sponsorBlock.ignoredDurationMs"));
         assertEquals("5", read("search.options"));
         assertEquals(String.valueOf(MainUIData.ADD_TO_PLAYLIST_SORTING_LAST_EDITED), read("ui.addToPlaylistSorting"));
+        assertEquals(String.valueOf(MainUIData.PLAYLISTS_SORTING_LAST_EDITED), read("ui.playlistsSorting"));
         assertEquals("true", read("player.clocksAutoHide"));
 
         clocks.setAutoHideEnabled(false);

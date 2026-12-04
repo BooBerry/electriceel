@@ -138,6 +138,7 @@
     <string name="sorting_alphabetically">Abecedno</string>
     <string name="sorting_last_viewed">Posljednje gledano</string>
     <string name="add_to_playlist_sorting">Razvrstavanje za „Dodaj/Ukloni iz popisa izvođenja”</string>
+    <string name="playlists_section_sorting">Razvrstavanje odjeljka popisa izvođenja</string>
     <string name="sorting_last_edited">Posljednje uređeno (kao na YouTubeu)</string>
     <string name="player_pause_when_seek">Pauziraj pri premotavanju</string>
     <string name="playlists_style">Izgled odjeljka popisa izvođenja</string>

@@ -140,6 +140,7 @@
   <string name="sorting_alphabetically">알파벳순</string>
   <string name="sorting_last_viewed">마지막으로 본 항목순</string>
   <string name="add_to_playlist_sorting">재생 목록에서 추가/제거의 정렬</string>
+  <string name="playlists_section_sorting">재생 목록 섹션의 정렬</string>
   <string name="sorting_last_edited">최근 수정순 (YouTube와 동일)</string>
   <string name="player_pause_when_seek">탐색바 사용중 일시 정지</string>
   <string name="playlists_style">재생 목록 섹션 스타일</string>

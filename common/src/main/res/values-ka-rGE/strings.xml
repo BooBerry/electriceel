@@ -145,6 +145,7 @@
   <string name="sorting_alphabetically">ანბანის მიხედვით</string>
   <string name="sorting_last_viewed">ბოლო ნანახი</string>
   <string name="add_to_playlist_sorting">დასაკრავ სიაში დამატება/წაშლის დახარისხება</string>
+  <string name="playlists_section_sorting">ფლეილისტების განყოფილების დახარისხება</string>
   <string name="sorting_last_edited">ბოლოს რედაქტირებული (როგორც YouTube-ზე)</string>
   <string name="player_pause_when_seek">პაუზა გადახვევისას</string>
   <string name="playlists_style">ფლეილისტების განყოფილების სტილი</string>

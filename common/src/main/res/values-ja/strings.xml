@@ -145,6 +145,7 @@
     <string name="sorting_alphabetically">アルファベット順</string>
     <string name="sorting_last_viewed">視聴順</string>
     <string name="add_to_playlist_sorting">再生リストへの追加または削除の並べ替え</string>
+    <string name="playlists_section_sorting">再生リストセクションの並べ替え</string>
     <string name="sorting_last_edited">最終編集順（YouTube と同じ）</string>
     <string name="player_pause_when_seek">シーク中は一時停止</string>
     <string name="playlists_style">再生リストセクションのスタイル</string>

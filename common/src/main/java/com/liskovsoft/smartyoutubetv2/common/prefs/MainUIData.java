@@ -42,6 +42,14 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
      * The playlists of Add/Remove from playlist as YouTube gives them, the latest edited first
      */
     public static final int ADD_TO_PLAYLIST_SORTING_LAST_EDITED = 1;
+    /**
+     * The Playlists section by title, so that they don't move around
+     */
+    public static final int PLAYLISTS_SORTING_NAME = 0;
+    /**
+     * The Playlists section as YouTube gives it, the latest edited first
+     */
+    public static final int PLAYLISTS_SORTING_LAST_EDITED = 1;
     public static final int PLAYLISTS_STYLE_GRID = 0;
     public static final int PLAYLISTS_STYLE_ROWS = 1;
     public static final long MENU_ITEM_RECENT_PLAYLIST = 1;
@@ -169,6 +177,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
     private int mColorSchemeId;
     private int mChannelCategorySorting;
     private int mAddToPlaylistSorting;
+    private int mPlaylistsSorting;
     private int mPlaylistsStyle;
     private boolean mIsUploadsOldLookEnabled;
     private boolean mIsUploadsAutoLoadEnabled;
@@ -307,6 +316,15 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
 
     public void setAddToPlaylistSorting(int type) {
         mAddToPlaylistSorting = type;
+        persistState();
+    }
+
+    public int getPlaylistsSorting() {
+        return mPlaylistsSorting;
+    }
+
+    public void setPlaylistsSorting(int type) {
+        mPlaylistsSorting = type;
         persistState();
     }
 
@@ -661,6 +679,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
         mSkinId = Helpers.parseInt(split, 32, isNewUser ? SKIN_HYBRID : SKIN_CLASSIC);
         // 33: restoreMenus
         mAddToPlaylistSorting = Helpers.parseInt(split, 34, ADD_TO_PLAYLIST_SORTING_NAME);
+        mPlaylistsSorting = Helpers.parseInt(split, 35, PLAYLISTS_SORTING_NAME);
 
         int idx = -1;
         for (Long menuItem : MENU_ITEM_DEFAULT_ORDER) {
@@ -882,7 +901,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
                 true, // the subscription group item placed (see restoreMenus)
                 mSkinId,
                 true, // the Add to Playlists/Delete playlist item placed (see restoreMenus)
-                mAddToPlaylistSorting));
+                mAddToPlaylistSorting, mPlaylistsSorting));
     }
 
     public static class ColorScheme {

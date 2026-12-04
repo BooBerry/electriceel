@@ -316,6 +316,7 @@ public final class SyncedSettings {
         add("ui.menuOrderPlaylists", 29, Type.RAW, "Playlists menu order");
         add("ui.menuOrderSidebar", 30, Type.RAW, "Sidebar menu order");
         add("ui.addToPlaylistSorting", 34, Type.INT, "Add/Remove from playlist sorting");
+        add("ui.playlistsSorting", 35, Type.INT, "Playlists sorting");
 
         section("SponsorBlock", SponsorBlockData.SPONSOR_BLOCK_DATA, true);
         add("sponsorBlock.enabled", 0, Type.BOOL, "SponsorBlock");
@@ -426,6 +427,8 @@ public final class SyncedSettings {
                 "Alphabetically", MainUIData.CHANNEL_SORTING_LAST_VIEWED, "Last viewed", MainUIData.CHANNEL_SORTING_DEFAULT, "Default");
         choices("ui.addToPlaylistSorting", MainUIData.ADD_TO_PLAYLIST_SORTING_NAME, "Alphabetically",
                 MainUIData.ADD_TO_PLAYLIST_SORTING_LAST_EDITED, "Last edited");
+        choices("ui.playlistsSorting", MainUIData.PLAYLISTS_SORTING_NAME, "Alphabetically", MainUIData.PLAYLISTS_SORTING_LAST_EDITED,
+                "Last edited");
         choices("ui.playlistsStyle", MainUIData.PLAYLISTS_STYLE_GRID, "Grid", MainUIData.PLAYLISTS_STYLE_ROWS, "Rows");
         choices("ui.cardPreviewType", MainUIData.CARD_PREVIEW_DISABLED, "Off", MainUIData.CARD_PREVIEW_MUTED, "Video without sound",
                 MainUIData.CARD_PREVIEW_FULL, "Video with sound");

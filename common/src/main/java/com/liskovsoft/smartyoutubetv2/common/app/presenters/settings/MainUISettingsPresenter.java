@@ -213,8 +213,8 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
     }
 
     /**
-     * The Sort options card of the User interface settings, in General: the sorting of the Channels section (was in Channels options)
-     * and of the playlists of Add/Remove from playlist
+     * The Sort options card of the User interface settings, in General: the sorting of the Channels section (was in Channels options),
+     * of the Playlists section and of the playlists of Add/Remove from playlist
      */
     public void showSorting() {
         AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.settings_sort_options),
@@ -226,6 +226,7 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
      */
     public void appendSortingRows(SettingsRows rows) {
         appendChannelSortingCategory(rows);
+        appendPlaylistsSortingCategory(rows);
         appendAddToPlaylistSortingCategory(rows);
     }
 
@@ -1163,6 +1164,24 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
         }
 
         settingsPresenter.appendRadioCategory(getContext().getString(R.string.channels_section_sorting), options);
+    }
+
+    /**
+     * By title, so that they don't move around, or as YouTube gives them, the latest edited first (see BrowsePresenter.updatePlaylistsStyle)
+     */
+    private void appendPlaylistsSortingCategory(SettingsRows settingsPresenter) {
+        List<OptionItem> options = new ArrayList<>();
+
+        for (int[] pair : new int[][] {
+                {R.string.sorting_alphabetically, MainUIData.PLAYLISTS_SORTING_NAME},
+                {R.string.sorting_last_edited, MainUIData.PLAYLISTS_SORTING_LAST_EDITED}}) {
+            options.add(UiOptionItem.from(getContext().getString(pair[0]), optionItem -> {
+                mMainUIData.setPlaylistsSorting(pair[1]);
+                BrowsePresenter.instance(getContext()).updatePlaylistsStyle();
+            }, mMainUIData.getPlaylistsSorting() == pair[1]));
+        }
+
+        settingsPresenter.appendRadioCategory(getContext().getString(R.string.playlists_section_sorting), options);
     }
 
     /**

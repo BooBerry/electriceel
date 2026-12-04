@@ -140,6 +140,7 @@
   <string name="sorting_alphabetically">Alfabetycznie</string>
   <string name="sorting_last_viewed">Ostatnio oglądane</string>
   <string name="add_to_playlist_sorting">Sortowanie w „Dodaj/Usuń z listy odtwarzania”</string>
+  <string name="playlists_section_sorting">Sortowanie sekcji Playlisty</string>
   <string name="sorting_last_edited">Ostatnio edytowane (jak w YouTube)</string>
   <string name="player_pause_when_seek">Wstrzymaj podczas przewijania</string>
   <string name="playlists_style">Styl sekcji list odtwarzania</string>

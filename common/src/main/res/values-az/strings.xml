@@ -145,6 +145,7 @@
     <string name="sorting_alphabetically">Əlifba sırası ilə</string>
     <string name="sorting_last_viewed">Son baxılan</string>
     <string name="add_to_playlist_sorting">Pleylistə əlavə et / sil çeşidlənməsi</string>
+    <string name="playlists_section_sorting">Pleylistlər bölməsinin çeşidlənməsi</string>
     <string name="sorting_last_edited">Son redaktə edilən (YouTube-dakı kimi)</string>
     <string name="player_pause_when_seek">İrəli/geri çəkərkən dayandır</string>
     <string name="playlists_style">Pleylistlər bölməsinin üslubu</string>

@@ -133,6 +133,7 @@
     <string name="sorting_alphabetically">Alfabetic</string>
     <string name="sorting_last_viewed">Văzut ultima dată</string>
     <string name="add_to_playlist_sorting">Sortarea pentru „Adaugă în lista de redare”</string>
+    <string name="playlists_section_sorting">Sortarea secțiunii Liste de redare</string>
     <string name="sorting_last_edited">Editate ultima dată (ca pe YouTube)</string>
     <string name="player_pause_when_seek">Pauză când căutați</string>
     <string name="playlists_style">Playlists style</string>

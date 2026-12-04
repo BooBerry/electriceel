@@ -136,6 +136,7 @@
     <string name="sorting_alphabetically">ตามตัวอักษร</string>
     <string name="sorting_last_viewed">ดูล่าสุด</string>
     <string name="add_to_playlist_sorting">การเรียงลำดับใน บันทึกไปยังเพลย์ลิสต์</string>
+    <string name="playlists_section_sorting">การเรียงลำดับส่วนเพลย์ลิสต์</string>
     <string name="sorting_last_edited">แก้ไขล่าสุด (เหมือนใน YouTube)</string>
     <string name="player_pause_when_seek">หยุดชั่วคราวเมื่อกรอวิดีโอ</string>
     <string name="playlists_style">รูปแบบของส่วนเพลย์ลิสต์</string>

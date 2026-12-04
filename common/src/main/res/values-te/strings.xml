@@ -135,6 +135,7 @@
     <string name="sorting_alphabetically">అక్షరక్రమంలో</string>
     <string name="sorting_last_viewed">చివరిగా వీక్షించారు</string>
     <string name="add_to_playlist_sorting">ప్లేజాబితా నుండి జోడించండి/తీసివేయండి సార్టింగ్</string>
+    <string name="playlists_section_sorting">ప్లేజాబితాల విభాగం సార్టింగ్</string>
     <string name="sorting_last_edited">చివరిగా సవరించినవి (YouTubeలో లాగా)</string>
     <string name="player_pause_when_seek">కోరినప్పుడు పాజ్ చేయండి</string>
     <string name="playlists_style">ప్లేజాబితాల శైలి</string>

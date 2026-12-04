@@ -145,6 +145,7 @@
     <string name="sorting_alphabetically">In ordine alfabetico</string>
     <string name="sorting_last_viewed">Ultimo visto</string>
     <string name="add_to_playlist_sorting">Ordinamento di Aggiungi/Rimuovi dalla playlist</string>
+    <string name="playlists_section_sorting">Ordinamento sezione playlist</string>
     <string name="sorting_last_edited">Ultima modifica (come su YouTube)</string>
     <string name="player_pause_when_seek">Pausa durante la ricerca</string>
     <string name="playlists_style">Stile sezione playlist</string>

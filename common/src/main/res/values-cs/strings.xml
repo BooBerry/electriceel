@@ -145,6 +145,7 @@
     <string name="sorting_alphabetically">Abecedně</string>
     <string name="sorting_last_viewed">Poslední zhlédnuté</string>
     <string name="add_to_playlist_sorting">Řazení v „Přidat do playlistu“</string>
+    <string name="playlists_section_sorting">Řazení sekce playlistů</string>
     <string name="sorting_last_edited">Naposledy upravené (jako na YouTube)</string>
     <string name="player_pause_when_seek">Pozastav video při přeskakování</string>
     <string name="playlists_style">Styl playlistů</string>

@@ -135,6 +135,7 @@
   <string name="sorting_alphabetically">الفبایی</string>
   <string name="sorting_last_viewed">آخرین بازدید</string>
   <string name="add_to_playlist_sorting">مرتب‌سازی افزودن/حذف از فهرست پخش</string>
+  <string name="playlists_section_sorting">مرتب‌سازی بخش فهرست‌های پخش</string>
   <string name="sorting_last_edited">آخرین ویرایش (مانند YouTube)</string>
   <string name="player_pause_when_seek">توقف هنگام جستجوی ویدیو</string>
   <string name="playlists_style">سبک بخش فهرست‌های پخش</string>

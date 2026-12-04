@@ -145,6 +145,7 @@
     <string name="sorting_alphabetically">Abecedne</string>
     <string name="sorting_last_viewed">Posledné videné</string>
     <string name="add_to_playlist_sorting">Zoradenie v „Uložiť do zoznamu“</string>
+    <string name="playlists_section_sorting">Zoradenie sekcie Knižnica</string>
     <string name="sorting_last_edited">Naposledy upravené (ako na YouTube)</string>
     <string name="player_pause_when_seek">Pozastaviť video pri preskakovaní</string>
     <string name="playlists_style">Štýl sekcie Knižnica</string>

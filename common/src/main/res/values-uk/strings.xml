@@ -145,6 +145,7 @@
     <string name="sorting_alphabetically">За абеткою</string>
     <string name="sorting_last_viewed">Останні переглянуті</string>
     <string name="add_to_playlist_sorting">Сортування в «Додати/Видалити із плейлиста»</string>
+    <string name="playlists_section_sorting">Сортування розділу Плейлисти</string>
     <string name="sorting_last_edited">Останні змінені (як на YouTube)</string>
     <string name="player_pause_when_seek">Пауза при перемотуванні</string>
     <string name="playlists_style">Стиль розділу Плейлисти</string>

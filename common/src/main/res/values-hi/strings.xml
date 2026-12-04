@@ -133,6 +133,7 @@
   <string name="sorting_alphabetically">वर्णक्रमानुसार</string>
   <string name="sorting_last_viewed">अंतिम बार देखा गया</string>
   <string name="add_to_playlist_sorting">प्लेलिस्ट में जोड़ें/हटाएँ की छँटाई</string>
+  <string name="playlists_section_sorting">प्लेलिस्ट अनुभाग छँटाई</string>
   <string name="sorting_last_edited">अंतिम बार संपादित (YouTube की तरह)</string>
   <string name="player_pause_when_seek">आगे बढ़ाने पर रोकें</string>
   <string name="playlists_style">प्लेलिस्ट शैली</string>

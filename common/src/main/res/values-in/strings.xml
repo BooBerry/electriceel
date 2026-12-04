@@ -142,6 +142,7 @@
   <string name="sorting_alphabetically">Menurut abjad</string>
   <string name="sorting_last_viewed">Terakhir dilihat</string>
   <string name="add_to_playlist_sorting">Penyortiran Tambah/Hapus dari playlist</string>
+  <string name="playlists_section_sorting">Penyortiran playlist</string>
   <string name="sorting_last_edited">Terakhir diedit (seperti di YouTube)</string>
   <string name="player_pause_when_seek">Jeda saat mencari</string>
   <string name="playlists_style">Gaya playlist</string>

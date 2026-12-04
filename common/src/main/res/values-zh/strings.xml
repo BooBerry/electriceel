@@ -140,6 +140,7 @@
   <string name="sorting_alphabetically">字母顺序</string>
   <string name="sorting_last_viewed">最近观看</string>
   <string name="add_to_playlist_sorting">添加至播放列表或从中移除的排序</string>
+  <string name="playlists_section_sorting">播放列表分区排序</string>
   <string name="sorting_last_edited">最近编辑（与 YouTube 相同）</string>
   <string name="player_pause_when_seek">快进时暂停</string>
   <string name="playlists_style">播放列表分区样式</string>

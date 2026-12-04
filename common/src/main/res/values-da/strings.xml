@@ -132,6 +132,7 @@
   <string name="sorting_alphabetically">Alfabetisk</string>
   <string name="sorting_last_viewed">Sidst set</string>
   <string name="add_to_playlist_sorting">Sortering i Tilføj/fjern fra playliste</string>
+  <string name="playlists_section_sorting">Sortering i Playlister-sektionen</string>
   <string name="sorting_last_edited">Senest redigeret (som på YouTube)</string>
   <string name="playback_queue_category_title">Afspilningskø</string>
   <string name="open_playlist">Åbn playliste</string>

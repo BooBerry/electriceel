@@ -243,6 +243,31 @@ public class MainUIDataTest {
         assertEquals(MainUIData.SKIN_MODERN, getData().getSkinId());
     }
 
+    /**
+     * Settings saved before there was a choice keep the Playlists section by title, as it was
+     */
+    @Test
+    public void playlistsSortingIsByTitleInSettingsSavedBefore() {
+        getPrefs().setProfileData(DATA_KEY, sharedSettings(getData().getColorSchemes().get(0)));
+        MainUIData.resetInstanceForTesting();
+
+        assertEquals(MainUIData.PLAYLISTS_SORTING_NAME, getData().getPlaylistsSorting());
+    }
+
+    /**
+     * Saved after Add/Remove from playlist sorting (slot 34): it's kept along with it
+     */
+    @Test
+    public void playlistsSortingPickedIsKept() {
+        getData().setAddToPlaylistSorting(MainUIData.ADD_TO_PLAYLIST_SORTING_LAST_EDITED);
+        getData().setPlaylistsSorting(MainUIData.PLAYLISTS_SORTING_LAST_EDITED);
+        ShadowLooper.shadowMainLooper().idle();
+        MainUIData.resetInstanceForTesting();
+
+        assertEquals(MainUIData.PLAYLISTS_SORTING_LAST_EDITED, getData().getPlaylistsSorting());
+        assertEquals(MainUIData.ADD_TO_PLAYLIST_SORTING_LAST_EDITED, getData().getAddToPlaylistSorting());
+    }
+
     @Test
     public void eachAccountHasItsOwnSkin() {
         AppPrefs prefs = getPrefs();

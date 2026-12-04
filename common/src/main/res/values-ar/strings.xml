@@ -135,6 +135,7 @@
   <string name="sorting_alphabetically">أبجديًا</string>
   <string name="sorting_last_viewed">أخر ماتم مشاهدته</string>
   <string name="add_to_playlist_sorting">فرز إضافة/إزالة من قائمة التشغيل</string>
+  <string name="playlists_section_sorting">فرز قسم قوائم التشغيل</string>
   <string name="sorting_last_edited">آخر تعديل (كما في YouTube)</string>
   <string name="player_pause_when_seek">إيقاف أثناء التنقل في الفيديو</string>
   <string name="playlists_style">نمط قسم قوائم التشغيل</string>

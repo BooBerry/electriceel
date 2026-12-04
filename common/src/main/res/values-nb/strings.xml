@@ -132,6 +132,7 @@
     <string name="sorting_alphabetically">Alfabetisk</string>
     <string name="sorting_last_viewed">Sist sett</string>
     <string name="add_to_playlist_sorting">Sortering i «Legg til i spilleliste»</string>
+    <string name="playlists_section_sorting">Sortering av spillelister</string>
     <string name="sorting_last_edited">Sist redigert (som på YouTube)</string>
     <string name="settings_general">Generelt</string>
     <string name="settings_content_filtering">Innholdsfiltrering</string>

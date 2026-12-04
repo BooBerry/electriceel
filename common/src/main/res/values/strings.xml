@@ -146,6 +146,7 @@
     <string name="sorting_alphabetically">Alphabetically</string>
     <string name="sorting_last_viewed">Last viewed</string>
     <string name="add_to_playlist_sorting">Add/Remove from playlist sorting</string>
+    <string name="playlists_section_sorting">Playlists section sorting</string>
     <string name="sorting_last_edited">Last edited (as on YouTube)</string>
     <string name="player_pause_when_seek">Pause when seeking</string>
     <string name="playlists_style">Playlists section style</string>

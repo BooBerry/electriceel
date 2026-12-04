@@ -138,6 +138,7 @@
   <string name="sorting_alphabetically">Alfabèticament</string>
   <string name="sorting_last_viewed">Darrera visita</string>
   <string name="add_to_playlist_sorting">Ordenació d\'Afegeix/elimina de la llista de reproducció</string>
+  <string name="playlists_section_sorting">Ordenació de la secció de llistes de reproducció</string>
   <string name="sorting_last_edited">Darrera edició (com a YouTube)</string>
   <string name="player_pause_when_seek">	Pausa en cercar</string>
   <string name="playlists_style">Estil de la secció de llistes de reproducció</string>

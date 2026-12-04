@@ -142,6 +142,7 @@
   <string name="sorting_alphabetically">Alfabetisch</string>
   <string name="sorting_last_viewed">Laatst bekeken</string>
   <string name="add_to_playlist_sorting">Sortering van Voeg toe/Verwijder uit afspeellijst</string>
+  <string name="playlists_section_sorting">Afspeellijsten sorteren</string>
   <string name="sorting_last_edited">Laatst bewerkt (zoals op YouTube)</string>
   <string name="player_pause_when_seek">Pauzeren tijdens snelzoeken</string>
   <string name="playlists_style">Afspeellijstindeling</string>

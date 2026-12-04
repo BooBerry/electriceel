@@ -133,6 +133,7 @@
   <string name="sorting_alphabetically">Po abecedi</string>
   <string name="sorting_last_viewed">Nazadnje gledano</string>
   <string name="add_to_playlist_sorting">Razvrščanje v »Dodaj na seznam predvajanja«</string>
+  <string name="playlists_section_sorting">Sortiranje seznamov predvajanja</string>
   <string name="sorting_last_edited">Nazadnje urejeno (kot na YouTubu)</string>
   <string name="player_pause_when_seek">Pavziraj med previjanjem</string>
   <string name="playlists_style">Stil seznama predvajanja</string>

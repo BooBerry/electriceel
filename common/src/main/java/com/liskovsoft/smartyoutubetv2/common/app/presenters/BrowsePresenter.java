@@ -478,18 +478,24 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         }
     }
 
+    /**
+     * The Playlists section as a grid or as rows, by title or as YouTube gives it, the latest edited first (Sort options)
+     */
     public void updatePlaylistsStyle() {
         int playlistsStyle = getMainUIData().getPlaylistsStyle();
+        boolean byTitle = getMainUIData().getPlaylistsSorting() == MainUIData.PLAYLISTS_SORTING_NAME;
 
         switch (playlistsStyle) {
             case MainUIData.PLAYLISTS_STYLE_GRID:
                 mRowMapping.remove(MediaGroup.TYPE_USER_PLAYLISTS);
-                mGridMapping.put(MediaGroup.TYPE_USER_PLAYLISTS, getContentService().getPlaylistsObserve());
+                mGridMapping.put(MediaGroup.TYPE_USER_PLAYLISTS,
+                        byTitle ? getContentService().getPlaylistsObserve() : getContentService().getPlaylistsByLastEditedObserve());
                 updateCategoryType(MediaGroup.TYPE_USER_PLAYLISTS, BrowseSection.TYPE_GRID);
                 break;
             case MainUIData.PLAYLISTS_STYLE_ROWS:
                 mGridMapping.remove(MediaGroup.TYPE_USER_PLAYLISTS);
-                mRowMapping.put(MediaGroup.TYPE_USER_PLAYLISTS, getContentService().getPlaylistRowsObserve());
+                mRowMapping.put(MediaGroup.TYPE_USER_PLAYLISTS,
+                        byTitle ? getContentService().getPlaylistRowsObserve() : getContentService().getPlaylistRowsByLastEditedObserve());
                 updateCategoryType(MediaGroup.TYPE_USER_PLAYLISTS, BrowseSection.TYPE_ROW);
                 break;
         }

@@ -134,6 +134,7 @@
   <string name="sorting_alphabetically">Aakkosittain</string>
   <string name="sorting_last_viewed">Viimeksi katsotut</string>
   <string name="add_to_playlist_sorting">Lisää/poista soittolistasta -lajittelu</string>
+  <string name="playlists_section_sorting">Soittolistojen lajittelu</string>
   <string name="sorting_last_edited">Viimeksi muokatut (kuten YouTubessa)</string>
   <string name="player_pause_when_seek">Pysäytä selauksen ajaksi</string>
   <string name="playlists_style">Soittolistan tyyli</string>

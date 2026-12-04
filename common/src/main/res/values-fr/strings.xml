@@ -140,6 +140,7 @@
   <string name="sorting_alphabetically">Ordre alphabétique</string>
   <string name="sorting_last_viewed">Dernier visionnage</string>
   <string name="add_to_playlist_sorting">Tri dans Ajouter/Retirer d\'une playlist</string>
+  <string name="playlists_section_sorting">Tri de la section des playlists</string>
   <string name="sorting_last_edited">Dernière modification (comme sur YouTube)</string>
   <string name="player_pause_when_seek">Mettre en pause pendant la navigation vidéo</string>
   <string name="playlists_style">Style des playlists</string>
