@@ -55,6 +55,11 @@ public class PlayerTweaksData implements ProfileChangeListener {
      * off in Time options too, not on by default. Shown only while one of the corner clocks is.
      */
     public static final long PLAYER_BUTTON_CLOCKS = 1L << 33;
+    /**
+     * Turns the video track off and on (see PlayerUIController#applyAudioOnly): its formats aren't downloaded while it's off. Not on by
+     * default.
+     */
+    public static final long PLAYER_BUTTON_AUDIO_ONLY = 1L << 34;
     public static final long PLAYER_BUTTON_DEFAULT = PLAYER_BUTTON_SEARCH | PLAYER_BUTTON_PIP | PLAYER_BUTTON_SCREEN_DIMMING | PLAYER_BUTTON_VIDEO_SPEED |
             PLAYER_BUTTON_VIDEO_STATS | PLAYER_BUTTON_OPEN_CHANNEL | PLAYER_BUTTON_SUBTITLES | PLAYER_BUTTON_SUBSCRIBE |
             PLAYER_BUTTON_LIKE | PLAYER_BUTTON_DISLIKE | PLAYER_BUTTON_ADD_TO_PLAYLIST | PLAYER_BUTTON_PLAY_PAUSE |

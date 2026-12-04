@@ -374,6 +374,23 @@ public class DiagnosticsReportTest {
     }
 
     /**
+     * Audio only: the video asked for is off, as the audio with the sound off, not the format kept for when it's on again
+     */
+    @Test
+    public void theVideoAskedForIsOffWithAudioOnly() throws Exception {
+        PlayerData playerData = PlayerData.instance(getContext());
+
+        try {
+            playerData.setVideoOff(true);
+            JSONObject settings = build(null, 0, Collections.emptyList()).getJSONObject("app").getJSONObject("settings");
+
+            assertEquals("off", settings.getJSONObject("video").getString("requestedFormat"));
+        } finally {
+            playerData.setVideoOff(false);
+        }
+    }
+
+    /**
      * 2M1DY5CD and MD8RQZM2: a live start sent to the end of its window again and again was taken for one placed 15 s behind it, the
      * buffer on streams' off not known
      */

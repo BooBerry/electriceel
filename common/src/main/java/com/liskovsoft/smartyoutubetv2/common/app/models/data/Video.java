@@ -1053,8 +1053,10 @@ public final class Video {
         video.shuffleMediaItem = shuffleMediaItem;
         video.durationMs = durationMs;
 
-        if (getGroup() != null) {
-            video.setGroup(getGroup().copy()); // Needed for proper multi row fragments sync (row id == group id)
+        VideoGroup group = getGroup(); // read once: a weak reference
+
+        if (group != null) {
+            video.setGroup(group.copy()); // Needed for proper multi row fragments sync (row id == group id)
         }
 
         return video;

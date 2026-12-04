@@ -320,6 +320,7 @@ public class PlayerUIController extends BasePlayerController {
 
         getPlayer().updateEndingTime();
         applySoundOffButtonState();
+        applyAudioOnlyButtonState();
     }
 
     @Override
@@ -373,6 +374,7 @@ public class PlayerUIController extends BasePlayerController {
         // Maybe dialog just closed. Reset timeout just in case.
         enableUiAutoHideTimeout();
         applySoundOffButtonState();
+        applyAudioOnlyButtonState();
     }
 
     @Override
@@ -806,6 +808,8 @@ public class PlayerUIController extends BasePlayerController {
             onSubscribe(buttonState);
         } else if (buttonId == R.id.action_sound_off) {
             applySoundOff(buttonState);
+        } else if (buttonId == R.id.action_audio_only) {
+            applyAudioOnly(buttonState);
         } else if (buttonId == R.id.action_clocks) {
             applyClocksAutoHide(buttonState == PlayerUI.BUTTON_OFF);
         } else if (buttonId == R.id.action_afr) {
@@ -1314,6 +1318,44 @@ public class PlayerUIController extends BasePlayerController {
         if (getPlayer() != null && getPlayer().getAudioFormat() != null) {
             getPlayer().setButtonState(R.id.action_sound_off,
                     (getPlayer().getAudioFormat().isDefault() || getPlayerData().getPlayerVolume() == 0) ? PlayerUI.BUTTON_ON : PlayerUI.BUTTON_OFF);
+        }
+    }
+
+    /**
+     * Audio only: the video track off for every video, till it's on again (see PlayerData#setVideoOff). Its formats aren't downloaded
+     * while it's off. Turned on again, it's the format picked for this video, or the one of the settings.
+     */
+    private void applyAudioOnly(int buttonState) {
+        if (getPlayer() == null) {
+            return;
+        }
+
+        if (buttonState == PlayerUI.BUTTON_OFF) {
+            getPlayerData().setVideoOff(true);
+            getPlayer().setFormat(FormatItem.NO_VIDEO);
+        } else {
+            getPlayerData().setVideoOff(false);
+
+            FormatItem tempFormat = getPlayerData().getTempVideoFormat();
+            getPlayer().setFormat(tempFormat != null ? tempFormat : getPlayerData().getFormat(FormatItem.TYPE_VIDEO));
+            // The display wasn't matched to a video loaded with no video track (see AutoFrameRateController#skipAfr)
+            AutoFrameRateController afrController = getController(AutoFrameRateController.class);
+
+            if (afrController != null) {
+                afrController.applyAfr();
+            }
+        }
+
+        applyAudioOnlyButtonState();
+    }
+
+    /**
+     * On (highlighted) while the video is off. Read from the settings, not from the track playing: the player's video track is none too
+     * before its tracks are known.
+     */
+    private void applyAudioOnlyButtonState() {
+        if (getPlayer() != null) {
+            getPlayer().setButtonState(R.id.action_audio_only, getPlayerData().isVideoOff() ? PlayerUI.BUTTON_ON : PlayerUI.BUTTON_OFF);
         }
     }
 

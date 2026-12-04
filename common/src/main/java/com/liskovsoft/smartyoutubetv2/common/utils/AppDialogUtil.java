@@ -294,7 +294,8 @@ public class AppDialogUtil {
 
         PlayerData playerData = PlayerData.instance(context);
         PlayerTweaksData playerTweaksData = PlayerTweaksData.instance(context);
-        FormatItem selectedFormat = playerData.getFormat(FormatItem.TYPE_VIDEO);
+        // The one chosen, with the video off too (audio only, see PlayerData#setVideoOff): picked, it turns the video on again
+        FormatItem selectedFormat = playerData.getSavedVideoFormat();
         boolean isPresetSelection = selectedFormat != null && selectedFormat.isPreset();
         boolean isAllFormatsUnlocked = playerTweaksData.isAllFormatsUnlocked();
         boolean isHdrHidden = false;

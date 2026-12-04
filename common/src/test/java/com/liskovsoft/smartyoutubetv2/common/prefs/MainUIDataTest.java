@@ -401,6 +401,63 @@ public class MainUIDataTest {
     }
 
     /**
+     * In the menu of every card, off: it's turned on in the settings
+     */
+    @Test
+    public void playAsRegularVideoIsInEveryCardMenuOffByDefault() {
+        MainUIData data = getData();
+
+        for (int menu : CARD_MENUS) {
+            assertFalse("menu " + menu, data.isMenuItemEnabled(menu, MainUIData.MENU_ITEM_PLAY_AS_REGULAR_VIDEO));
+        }
+
+        assertMenus(MainUIData.MENU_ITEM_PLAY_AS_REGULAR_VIDEO, CARD_MENUS);
+    }
+
+    @Test
+    public void playAsRegularVideoComesAfterPlayFromStart() {
+        MainUIData data = getData();
+
+        for (int menu : CARD_MENUS) {
+            assertEquals("menu " + menu, data.getMenuItemIndex(menu, MainUIData.MENU_ITEM_PLAY_FROM_START) + 1,
+                    data.getMenuItemIndex(menu, MainUIData.MENU_ITEM_PLAY_AS_REGULAR_VIDEO));
+        }
+    }
+
+    /**
+     * Saved before there was one: it's new to the card menus, off, after Play from start
+     */
+    @Test
+    public void playAsRegularVideoIsAddedToTheSavedCardMenusOff() {
+        SavedMenus saved = SavedMenus.oldDefaults();
+
+        for (int menu : CARD_MENUS) {
+            saved.orders.get(menu).remove((Long) MainUIData.MENU_ITEM_PLAY_AS_REGULAR_VIDEO);
+            saved.items[menu] &= ~MainUIData.MENU_ITEM_PLAY_AS_REGULAR_VIDEO;
+        }
+
+        saved.save();
+
+        MainUIData data = getData();
+
+        for (int menu : CARD_MENUS) {
+            assertFalse("menu " + menu, data.isMenuItemEnabled(menu, MainUIData.MENU_ITEM_PLAY_AS_REGULAR_VIDEO));
+            assertEquals("menu " + menu, data.getMenuItemIndex(menu, MainUIData.MENU_ITEM_PLAY_FROM_START) + 1,
+                    data.getMenuItemIndex(menu, MainUIData.MENU_ITEM_PLAY_AS_REGULAR_VIDEO));
+        }
+    }
+
+    @Test
+    public void playAsRegularVideoTurnedOnStaysOn() {
+        getData().setMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_PLAY_AS_REGULAR_VIDEO);
+        ShadowLooper.shadowMainLooper().idle();
+        MainUIData.resetInstanceForTesting();
+
+        assertTrue(getData().isMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_PLAY_AS_REGULAR_VIDEO));
+        assertFalse(getData().isMenuItemEnabled(MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_ITEM_PLAY_AS_REGULAR_VIDEO));
+    }
+
+    /**
      * In the menu of every card: a channel's hidden videos have none, any other card of it does
      */
     @Test
