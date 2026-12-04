@@ -148,6 +148,6 @@ public class RemoteControlSettingsPresenter extends BasePresenter<Void> {
                 option -> mRemoteControlData.disableRemoteHistory(option.isSelected()),
                 mRemoteControlData.isRemoteHistoryDisabled()));
 
-        settingsPresenter.appendCheckedCategory(getContext().getString(R.string.player_other), options);
+        settingsPresenter.appendToggleCategory(getContext().getString(R.string.player_other), options);
     }
 }

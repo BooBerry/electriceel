@@ -50,6 +50,16 @@ public class PlayerTweaksData implements ProfileChangeListener {
     // NOTE: 1 << 30 marks the old format (see updateDefaultValues). 1 << 3 may still be on in the old values. 1 << 31 is the sign. So
     // the buttons after 1 << 29 are in the second field, from 1L << 32 (see PLAYER_BUTTONS2_DATA).
     public static final long PLAYER_BUTTON_VIDEO_LINKS = 1L << 32;
+    /**
+     * Turns the auto-hide of the top right corner clocks on or off for the video playing (see PlayerUIController). Turned on and
+     * off in Time options too, not on by default. Shown only while one of the corner clocks is.
+     */
+    public static final long PLAYER_BUTTON_CLOCKS = 1L << 33;
+    /**
+     * Turns the video track off and on (see PlayerUIController#applyAudioOnly): its formats aren't downloaded while it's off. Not on by
+     * default.
+     */
+    public static final long PLAYER_BUTTON_AUDIO_ONLY = 1L << 34;
     public static final long PLAYER_BUTTON_DEFAULT = PLAYER_BUTTON_SEARCH | PLAYER_BUTTON_PIP | PLAYER_BUTTON_SCREEN_DIMMING | PLAYER_BUTTON_VIDEO_SPEED |
             PLAYER_BUTTON_VIDEO_STATS | PLAYER_BUTTON_OPEN_CHANNEL | PLAYER_BUTTON_SUBTITLES | PLAYER_BUTTON_SUBSCRIBE |
             PLAYER_BUTTON_LIKE | PLAYER_BUTTON_DISLIKE | PLAYER_BUTTON_ADD_TO_PLAYLIST | PLAYER_BUTTON_PLAY_PAUSE |

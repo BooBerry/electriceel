@@ -22,6 +22,7 @@ import com.google.android.exoplayer2.source.sabr.parser.parts.RefreshPlayerRespo
 import com.google.android.exoplayer2.source.sabr.parser.parts.SabrPart;
 import com.google.android.exoplayer2.source.sabr.parser.results.ProcessFormatInitializationMetadataResult;
 import com.google.android.exoplayer2.source.sabr.parser.results.ProcessMediaEndResult;
+import com.google.android.exoplayer2.source.sabr.parser.misc.Utils;
 import com.google.android.exoplayer2.source.sabr.parser.results.ProcessMediaHeaderResult;
 import com.google.android.exoplayer2.source.sabr.parser.results.ProcessMediaResult;
 import com.google.android.exoplayer2.source.sabr.parser.results.ProcessStreamProtectionStatusResult;
@@ -31,6 +32,7 @@ import com.google.android.exoplayer2.source.sabr.parser.ump.UMPPartId;
 import com.google.android.exoplayer2.source.sabr.protos.videostreaming.FormatInitializationMetadata;
 import com.google.android.exoplayer2.source.sabr.protos.videostreaming.LiveMetadata;
 import com.google.android.exoplayer2.source.sabr.protos.videostreaming.MediaHeader;
+import com.google.android.exoplayer2.source.sabr.protos.videostreaming.TimeRange;
 import com.google.android.exoplayer2.source.sabr.protos.videostreaming.NextRequestPolicy;
 import com.google.android.exoplayer2.source.sabr.protos.videostreaming.ReloadPlayerResponse;
 import com.google.android.exoplayer2.source.sabr.protos.videostreaming.SabrContextSendingPolicy;
@@ -333,6 +335,14 @@ public class SabrStream {
     }
 
     /**
+     * A response is read from its start (see SabrExtractorInput#init): the first segments of each format are its own from now on
+     * (see getFirstSegmentStartMs)
+     */
+    public void onResponseStart() {
+        processor.onResponseStart();
+    }
+
+    /**
      * A live stream's media headers have no duration: it's estimated from the target duration (see SabrProcessor#processMediaHeader).
      * Known from the format info before the first response, whose live metadata says it too.
      */
@@ -416,6 +426,39 @@ public class SabrStream {
 
     public MediaHeader getInitializedFormat(int iTag) {
         return processor.getInitializedFormats().get(iTag);
+    }
+
+    /**
+     * See SabrProcessor#getResponseFirstHeader
+     */
+    @Nullable
+    public MediaHeader getResponseFirstHeader(int iTag) {
+        return processor.getResponseFirstHeader(iTag);
+    }
+
+    /**
+     * Where the first media segment of the format in the response read last began, in the media's time (as
+     * SabrProcessor#processMediaHeader reads it), -1 for a response that brought
+     * none (a live stream's head wait, an answer with no media) or one whose header said no start. A response can bring several segments:
+     * the last one's start isn't where the chunk began (see SabrProcessor#getResponseFirstHeader).
+     */
+    public long getFirstSegmentStartMs(int iTag) {
+        return getStartMs(processor.getResponseFirstHeader(iTag));
+    }
+
+    private static long getStartMs(@Nullable MediaHeader header) {
+        if (header == null) {
+            return -1;
+        }
+
+        if (header.hasStartMs()) {
+            return header.getStartMs();
+        }
+
+        TimeRange timeRange = header.hasTimeRange() ? header.getTimeRange() : null;
+
+        return timeRange != null && timeRange.hasStartTicks() && timeRange.hasTimescale()
+                ? Utils.ticksToMs(timeRange.getStartTicks(), timeRange.getTimescale()) : -1;
     }
 
     /**

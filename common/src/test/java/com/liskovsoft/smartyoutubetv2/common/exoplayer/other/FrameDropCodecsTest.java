@@ -85,6 +85,23 @@ public class FrameDropCodecsTest {
     }
 
     /**
+     * FBHSKBXY #1: VP9 720p dropped at 2.05x, then at 2.15x its kind had no history. A decoder that drops at a rate drops at higher ones,
+     * not at lower ones (27XPFNZC: none at 1x).
+     */
+    @Test
+    public void dropsAtARateCountAtHigherRates() {
+        FrameDropCodecs.add(getContext(), FrameDropCodecs.kindOf("vp9", 720, 30, 2.05f), "NBePim5sHNQ");
+
+        assertEquals(1, FrameDropCodecs.count(getContext(), FrameDropCodecs.kindOf("vp9", 720, 30, 2.15f)));
+        assertEquals(0, FrameDropCodecs.count(getContext(), FrameDropCodecs.kindOf("vp9", 720, 30, 1)));
+        assertEquals(0, FrameDropCodecs.count(getContext(), FrameDropCodecs.kindOf("avc", 720, 30, 2.15f)));
+        assertEquals(0, FrameDropCodecs.count(getContext(), FrameDropCodecs.kindOf("vp9", 1080, 30, 2.15f)));
+        // The same video at both counts once
+        assertEquals(1, FrameDropCodecs.add(getContext(), FrameDropCodecs.kindOf("vp9", 720, 30, 2.15f), "NBePim5sHNQ"));
+        assertEquals(2, FrameDropCodecs.add(getContext(), FrameDropCodecs.kindOf("vp9", 720, 30, 2.15f), "djYK6lMheNs"));
+    }
+
+    /**
      * The latest few of a kind are kept
      */
     @Test

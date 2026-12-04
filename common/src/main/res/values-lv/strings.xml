@@ -132,6 +132,7 @@
     <string name="sorting_alphabetically">Alfabētiski</string>
     <string name="sorting_last_viewed">Pēdējais skatītais</string>
     <string name="add_to_playlist_sorting">Pievienošanas atskaņošanas sarakstam šķirošana</string>
+    <string name="playlists_section_sorting">Atskaņošanas sarakstu sadaļas šķirošana</string>
     <string name="sorting_last_edited">Pēdējie rediģētie (kā YouTube)</string>
     <string name="playback_queue_category_title">Atskaņošanas rinda</string>
     <string name="not_supported_by_device">Ierīce neatbalsta šo funkciju</string>
@@ -333,8 +334,10 @@
     <string name="player_show_global_clock">Rādīt vienmēr ekrānā redzamu pulksteni</string>
     <string name="player_show_global_ending_time">Rādīt vienmēr ekrānā redzamu beigu laiku</string>
     <string name="app_corner_clock">Sākums: pulkstenis augšējā labajā stūrī</string>
-    <string name="player_corner_clock">Atskaņotājs: pulkstenis augšējā labajā stūrī</string>
-    <string name="player_corner_ending_time">Atskaņotājs: beigu laiks augšējā labajā stūrī</string>
+    <string name="player_corner_clock">Pulkstenis augšējā labajā stūrī</string>
+    <string name="player_corner_ending_time">Beigu laiks augšējā labajā stūrī</string>
+    <string name="player_corner_clocks_auto_hide">Vienmēr automātiski paslēpt pulksteņus augšējā labajā stūrī</string>
+    <string name="player_corner_clocks_button">Pulksteņu poga augšējā labajā stūrī</string>
     <string name="uploads_old_look">Atjaunot veco augšupielāžu sadaļas izskatu</string>
     <string name="background_playback_activation">Atskaņošana fonā (aktivizēšana)</string>
     <string name="channels_old_look">Vecais kanālu sadaļas izskats</string>
@@ -658,6 +661,8 @@
     <string name="seek_interval">Pārtīšanas intervāls</string>
     <string name="seek_interval_sec">%s s</string>
     <string name="action_next_frame">Nākamais kadrs</string>
+    <string name="action_auto_hide_clocks">Automātiski paslēpt pulksteņus</string>
+    <string name="action_always_show_clocks">Vienmēr rādīt pulksteņus</string>
     <string name="subtitle_system">Sistēmas stils (Android iestatījumi &gt; Pieejamība)</string>
     <string name="subtitle_scale">Subtitru mērogs</string>
     <string name="audio_sync_fix_desc">Alternatīvs veids, kā sinhronizēt audio/video. Tiek uzskatīts par novecojušu, taču dažos gadījumos var palīdzēt.</string>
@@ -1029,7 +1034,8 @@
     <string name="long_press_for_settings">ILGI NOSPIEDIET, LAI ATVĒRTU IESTATĪJUMUS</string>
     <string name="long_press_for_options">ILGI NOSPIEDIET, LAI ATVĒRTU OPCIJAS</string>
     <string name="device_specific_backup">Dublējums tikai šai ierīcei</string>
-    <string name="local_backup">Lokālais dublējums</string>
+    <string name="local_backup">Lokālā dublēšana/atjaunošana</string>
+    <string name="google_drive_backup_restore">Google Drive dublēšana/atjaunošana</string>
     <string name="auto_backup">Automātiskais dublējums (reizi dienā)</string>
     <string name="repeat_mode_reverse_list">Atskaņot atskaņošanas saraksta vai kanāla video apgrieztā secībā</string>
     <string name="calm_msg">Mēs labojam problēmu. Laiku pa laikam pārbaudiet atjauninājumus</string>
@@ -1090,8 +1096,17 @@
     <string name="rounded_card_corners">Noapaļoti kartīšu stūri</string>
     <string name="app_restore_desc">PIEZĪME: dublējuma zip fails jākopē uz šo mapi manuāli vai failu pārvaldniekā, izmantojiet „Atvērt ar“</string>
     <string name="app_backup_desc">PIEZĪME: dublējums tiks izveidots zip formātā</string>
+    <string name="restore_smarttube_backup">Atjaunot SmartTube dublējumu</string>
+    <string name="restore_smarttube_backup_desc">SmartTube iestatījumi un konti no tā dublējuma zip faila vai mapes, vai no jūsu izvēlēta zip faila</string>
+    <string name="choose_backup_file">Izvēlēties dublējuma zip failu</string>
+    <string name="smarttube_backup_access_hint">Bez piekļuves visiem failiem lietotne neredz SmartTube dublējumus. Izvēlieties zip failu failu pārvaldniekā vai atveriet to no tā ar „Atvērt ar“</string>
+    <string name="no_backup_in_file">%s nav dublējuma</string>
+    <string name="backup_saved_on">Saglabāts %s</string>
+    <string name="restore_backup_of">Atjaunot %1$s, saglabātu %2$s?</string>
+    <string name="msg_restored_start_again">Atjaunots. Lietotne tiks aizvērta: atveriet to vēlreiz</string>
     <string name="add_video_to_watch_later">Pievienot sarakstam Skatīties vēlāk</string>
     <string name="remove_video_to_watch_later">Noņemt no saraksta Skatīties vēlāk</string>
+    <string name="add_remove_from_watch_later">Pievienot sarakstam Skatīties vēlāk/noņemt no tā</string>
     <string name="enable_conscrypt">Iespējot Conscrypt</string>
     <string name="enable_conscrypt_desc">Uzlabo HTTPS, TLS un VPN saderību dažās ierīcēs, taču reizēm var izraisīt atskaņošanas problēmas vai lēnāku tīkla veiktspēju</string>
     <string name="network_settings">Tīkla iestatījumi</string>

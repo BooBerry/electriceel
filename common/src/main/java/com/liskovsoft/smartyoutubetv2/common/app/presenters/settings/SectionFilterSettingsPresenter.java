@@ -152,7 +152,8 @@ public class SectionFilterSettingsPresenter extends BasePresenter<Void> {
             modes[pair[1]] = option;
         }
 
-        presenter.appendRadioCategory(getContext().getString(mTitleResId), options);
+        // Titled as SponsorBlock's: not the filter's own name, which its page is titled with (e.g. Collaborations)
+        presenter.appendRadioCategory(getContext().getString(R.string.content_block_action_type), options);
         return modes;
     }
 

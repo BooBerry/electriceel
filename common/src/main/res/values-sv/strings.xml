@@ -145,6 +145,7 @@
   <string name="sorting_alphabetically">Alfabetiskt</string>
   <string name="sorting_last_viewed">Senast tittat på</string>
   <string name="add_to_playlist_sorting">Sortering i Lägg till/ta bort från spellista</string>
+  <string name="playlists_section_sorting">Sortera avsnittet Spellistor</string>
   <string name="sorting_last_edited">Senast redigerad (som på YouTube)</string>
   <string name="player_pause_when_seek">Pausa vid spolning</string>
   <string name="playlists_style">Stil för spellistor</string>
@@ -332,8 +333,10 @@
   <string name="player_show_global_clock">Visa klockan hela tiden</string>
   <string name="player_show_global_ending_time">Visa sluttiden för videon hela tiden</string>
   <string name="app_corner_clock">Hem: klocka högst upp till höger</string>
-  <string name="player_corner_clock">Spelare: klocka högst upp till höger</string>
-  <string name="player_corner_ending_time">Spelare: sluttid högst upp till höger</string>
+  <string name="player_corner_clock">Klocka högst upp till höger</string>
+  <string name="player_corner_ending_time">Sluttid högst upp till höger</string>
+  <string name="player_corner_clocks_auto_hide">Dölj alltid klockorna högst upp till höger automatiskt</string>
+  <string name="player_corner_clocks_button">Knapp för klockorna högst upp till höger</string>
   <string name="uploads_old_look">Återställ det gamla utseendet för avsnittet Uppladdningar</string>
   <string name="background_playback_activation">Bakgrundsuppspelning (aktivering)</string>
   <string name="channels_old_look">Återställ det gamla utseendet för avsnittet Kanaler</string>
@@ -657,6 +660,8 @@
   <string name="seek_interval">Spolningsintervall</string>
   <string name="seek_interval_sec">%s sek.</string>
   <string name="action_next_frame">Nästa bildruta</string>
+  <string name="action_auto_hide_clocks">Dölj klockorna automatiskt</string>
+  <string name="action_always_show_clocks">Visa alltid klockorna</string>
   <string name="subtitle_system">Systemstil (Android-inställningar &gt; Tillgänglighet)</string>
   <string name="subtitle_scale">Undertextskala</string>
   <string name="audio_sync_fix_desc">Ett alternativt sätt att synkronisera ljud och video. Det anses vara föråldrat, men kan i vissa fall vara till hjälp.</string>
@@ -978,7 +983,8 @@
   <string name="long_press_for_settings">TRYCK LÄNGE FÖR INSTÄLLNINGAR</string>
   <string name="long_press_for_options">TRYCK LÄNGE FÖR ALTERNATIV</string>
   <string name="device_specific_backup">Säkerhetskopia för endast den här enheten</string>
-  <string name="local_backup">Säkerhetskopiera lokalt</string>
+  <string name="local_backup">Lokal säkerhetskopiering/återställning</string>
+  <string name="google_drive_backup_restore">Säkerhetskopiering/återställning med Google Drive</string>
   <string name="auto_backup">Säkerhetskopiera automatiskt (en gång om dagen)</string>
   <string name="repeat_mode_reverse_list">Spela upp spellistan eller kanalvideorna i omvänd ordning</string>
   <string name="calm_msg">Vi håller på att åtgärda problemet. Kontrollera om det finns uppdateringar då och då</string>
@@ -1039,8 +1045,17 @@
   <string name="rounded_card_corners">Rundade korthörn</string>
   <string name="app_restore_desc">OBS! Kopiera säkerhetskopians zip-fil till den här mappen manuellt eller välj \"Öppna med\" i filhanteraren.</string>
   <string name="app_backup_desc">OBS! Säkerhetskopian skapas i zip-format</string>
+  <string name="restore_smarttube_backup">Återställ säkerhetskopia från SmartTube</string>
+  <string name="restore_smarttube_backup_desc">SmartTubes inställningar och konton, från dess säkerhetskopia (zip eller mapp) eller en zip-fil du väljer</string>
+  <string name="choose_backup_file">Välj en säkerhetskopia (zip)</string>
+  <string name="smarttube_backup_access_hint">Utan åtkomst till alla filer ser appen inte SmartTubes säkerhetskopior. Välj zip-filen i en filhanterare eller öppna den därifrån med \"Öppna med\"</string>
+  <string name="no_backup_in_file">Ingen säkerhetskopia i %s</string>
+  <string name="backup_saved_on">Sparad %s</string>
+  <string name="restore_backup_of">Återställ %1$s, sparad %2$s?</string>
+  <string name="msg_restored_start_again">Återställd. Appen stängs: öppna den igen</string>
   <string name="add_video_to_watch_later">Lägg till i Titta senare</string>
   <string name="remove_video_to_watch_later">Ta bort från Titta senare</string>
+  <string name="add_remove_from_watch_later">Lägg till/ta bort från Titta senare</string>
   <string name="enable_conscrypt">Aktivera Conscrypt</string>
   <string name="enable_conscrypt_desc">Förbättrar kompatibiliteten för HTTPS, TLS och VPN på vissa enheter, men kan ibland orsaka uppspelningsproblem eller försämra nätverksprestandan</string>
   <string name="network_settings">Nätverksinställningar</string>

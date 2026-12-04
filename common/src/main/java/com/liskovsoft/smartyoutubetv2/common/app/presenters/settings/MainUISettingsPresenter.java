@@ -40,7 +40,6 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData.ColorScheme;
 import com.liskovsoft.smartyoutubetv2.common.misc.MotherActivity;
 import com.liskovsoft.smartyoutubetv2.common.misc.Skins;
-import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.utils.ClickbaitRemover;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
@@ -58,7 +57,6 @@ import java.util.Set;
 public class MainUISettingsPresenter extends BasePresenter<Void> {
     private final MainUIData mMainUIData;
     private final GeneralData mGeneralData;
-    private final PlayerData mPlayerData;
     private final DeArrowData mDeArrowData;
     private final SidebarService mSidebarService;
     private boolean mRestartApp;
@@ -73,7 +71,6 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
         super(context);
         mMainUIData = MainUIData.instance(context);
         mGeneralData = GeneralData.instance(context);
-        mPlayerData = PlayerData.instance(context);
         mDeArrowData = DeArrowData.instance(context);
         mSidebarService = SidebarService.instance(context);
     }
@@ -179,7 +176,8 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
     }
 
     /**
-     * The Time options card of the User interface settings, in General: the time format and the clocks (were in Misc)
+     * The Time options card of the User interface settings, in General: the time format and the clock of Home (were in Misc). The
+     * clocks of the player are in its own Time options (see PlayerSettingsPresenter.showTime).
      */
     public void showTime() {
         AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.settings_time_options),
@@ -210,15 +208,7 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
                 },
                 mGeneralData.isGlobalClockEnabled()));
 
-        options.add(UiOptionItem.from(getContext().getString(R.string.player_corner_clock),
-                option -> mPlayerData.setGlobalClockEnabled(option.isSelected()),
-                mPlayerData.isGlobalClockEnabled()));
-
-        options.add(UiOptionItem.from(getContext().getString(R.string.player_corner_ending_time),
-                option -> mPlayerData.setGlobalEndingTimeEnabled(option.isSelected()),
-                mPlayerData.isGlobalEndingTimeEnabled()));
-
-        settingsPresenter.appendCheckedCategory(getContext().getString(R.string.settings_time_options), options);
+        settingsPresenter.appendToggleCategory(getContext().getString(R.string.settings_time_options), options);
     }
 
     /**
@@ -238,8 +228,8 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
     }
 
     /**
-     * The Sort options card of the User interface settings, in General: the sorting of the Channels section (was in Channels options)
-     * and of the playlists of Add/Remove from playlist
+     * The Sort options card of the User interface settings, in General: the sorting of the Channels section (was in Channels options),
+     * of the Playlists section and of the playlists of Add/Remove from playlist
      */
     public void showSorting() {
         AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.settings_sort_options),
@@ -251,6 +241,7 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
      */
     public void appendSortingRows(SettingsRows rows) {
         appendChannelSortingCategory(rows);
+        appendPlaylistsSortingCategory(rows);
         appendAddToPlaylistSortingCategory(rows);
     }
 
@@ -276,7 +267,7 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
                 optionItem -> mMainUIData.setUploadsAutoLoadEnabled(optionItem.isSelected()),
                 mMainUIData.isUploadsAutoLoadEnabled()));
 
-        settingsPresenter.appendCheckedCategory(getContext().getString(R.string.settings_channels_options), options);
+        settingsPresenter.appendToggleCategory(getContext().getString(R.string.settings_channels_options), options);
     }
 
     /**
@@ -500,6 +491,7 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
         appendHomeRowsSection(options, R.string.subscription_groups, groupOptions);
         appendHomeRowsSection(options, R.string.header_channels, channelOptions);
 
+        // Picked from what can be in Home: checkboxes
         dialog.appendCheckedCategory(getContext().getString(R.string.home_rows), options);
     }
 
@@ -707,10 +699,12 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
     }
 
     private void appendContextMenuRows(SettingsRows dialog, int menu) {
-        dialog.appendSingleButton(UiOptionItem.from(getContext().getString(R.string.context_menu_items), option -> showContextMenuItemsList(menu)));
+        dialog.appendSingleButton(UiOptionItem.menu(UiOptionItem.from(getContext().getString(R.string.context_menu_items),
+                option -> showContextMenuItemsList(menu))));
         // In a menu itself: the settings search finds the row, not the items of its list (it looks one level down, see
         // SettingsCatalog)
-        dialog.appendSingleButton(UiOptionItem.from(getContext().getString(R.string.context_menu_order), option -> showContextMenuOrder(menu)));
+        dialog.appendSingleButton(UiOptionItem.menu(UiOptionItem.from(getContext().getString(R.string.context_menu_order),
+                option -> showContextMenuOrder(menu))));
     }
 
     private void showContextMenuItemsList(int menu) {
@@ -831,7 +825,7 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
 
         AppDialogPresenter dialog = AppDialogPresenter.instance(getContext());
         // Whose channels these are, named as in the launcher: it shows every account's
-        dialog.appendCheckedCategory(accountName != null ? String.format("%s - %s", title, accountName) : title, options);
+        dialog.appendToggleCategory(accountName != null ? String.format("%s - %s", title, accountName) : title, options);
         // Shown after the playlists came, so the card can't hand its action over as the rebuild (see SettingsItem.setRebuildable):
         // built again from the same playlists, the checks follow the channels changed by the storage sync
         dialog.setRebuild(() -> showHomeScreenChannels(myPlaylists));
@@ -895,7 +889,7 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
 
         appendHomeRowsSection(options, R.string.subscription_groups, groupOptions);
 
-        settingsPresenter.appendCheckedCategory(getContext().getString(R.string.side_panel_sections), options);
+        settingsPresenter.appendToggleCategory(getContext().getString(R.string.side_panel_sections), options);
     }
 
     /**
@@ -922,7 +916,7 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
             }, mMainUIData.isMenuItemEnabled(menu, menuItem)));
         }
 
-        settingsPresenter.appendCheckedCategory(getContext().getString(R.string.context_menu_items), options);
+        settingsPresenter.appendToggleCategory(getContext().getString(R.string.context_menu_items), options);
     }
 
     /**
@@ -974,7 +968,7 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
         menuNames.put(MainUIData.MENU_ITEM_CREATE_LOCAL_PLAYLIST, R.string.create_local_playlist);
         menuNames.put(MainUIData.MENU_ITEM_RENAME_PLAYLIST, R.string.rename_playlist);
         menuNames.put(MainUIData.MENU_ITEM_COPY_PLAYLIST_TO_YOUTUBE, R.string.copy_playlist_to_youtube);
-        menuNames.put(MainUIData.MENU_ITEM_ADD_TO_WATCH_LATER, R.string.add_video_to_watch_later);
+        menuNames.put(MainUIData.MENU_ITEM_ADD_TO_WATCH_LATER, R.string.add_remove_from_watch_later);
         menuNames.put(MainUIData.MENU_ITEM_LIKE, R.string.like_remove_like);
         menuNames.put(MainUIData.MENU_ITEM_ADD_TO_NEW_PLAYLIST, R.string.add_video_to_new_playlist);
         menuNames.put(MainUIData.MENU_ITEM_ADD_TO_PLAYLIST, R.string.dialog_add_to_playlist);
@@ -982,6 +976,7 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
         menuNames.put(MainUIData.MENU_ITEM_PLAY_VIDEO, R.string.play_video);
         menuNames.put(MainUIData.MENU_ITEM_PLAY_VIDEO_INCOGNITO, R.string.play_video_incognito);
         menuNames.put(MainUIData.MENU_ITEM_PLAY_FROM_START, R.string.play_from_start);
+        menuNames.put(MainUIData.MENU_ITEM_PLAY_AS_REGULAR_VIDEO, R.string.play_as_regular_video);
         menuNames.put(MainUIData.MENU_ITEM_NOT_INTERESTED, R.string.not_interested);
         menuNames.put(MainUIData.MENU_ITEM_NOT_RECOMMEND_CHANNEL, R.string.not_recommend_channel);
         menuNames.put(MainUIData.MENU_ITEM_REMOVE_FROM_HISTORY, R.string.remove_from_history);
@@ -1028,7 +1023,7 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
             }, mMainUIData.isTopButtonEnabled(pair[1])));
         }
 
-        settingsPresenter.appendCheckedCategory(getContext().getString(R.string.settings_buttons_options), options);
+        settingsPresenter.appendToggleCategory(getContext().getString(R.string.settings_buttons_options), options);
     }
 
     private void appendColorScheme(SettingsRows settingsPresenter) {
@@ -1152,7 +1147,7 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
         options.add(shortsDate);
         options.add(roundedCardCorners);
 
-        settingsPresenter.appendCheckedCategory(getContext().getString(R.string.cards_style), options);
+        settingsPresenter.appendToggleCategory(getContext().getString(R.string.cards_style), options);
     }
 
     private void appendCardTitleLines(SettingsRows settingsPresenter) {
@@ -1198,6 +1193,24 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
         }
 
         settingsPresenter.appendRadioCategory(getContext().getString(R.string.channels_section_sorting), options);
+    }
+
+    /**
+     * By title, so that they don't move around, or as YouTube gives them, the latest edited first (see BrowsePresenter.updatePlaylistsStyle)
+     */
+    private void appendPlaylistsSortingCategory(SettingsRows settingsPresenter) {
+        List<OptionItem> options = new ArrayList<>();
+
+        for (int[] pair : new int[][] {
+                {R.string.sorting_alphabetically, MainUIData.PLAYLISTS_SORTING_NAME},
+                {R.string.sorting_last_edited, MainUIData.PLAYLISTS_SORTING_LAST_EDITED}}) {
+            options.add(UiOptionItem.from(getContext().getString(pair[0]), optionItem -> {
+                mMainUIData.setPlaylistsSorting(pair[1]);
+                BrowsePresenter.instance(getContext()).updatePlaylistsStyle();
+            }, mMainUIData.getPlaylistsSorting() == pair[1]));
+        }
+
+        settingsPresenter.appendRadioCategory(getContext().getString(R.string.playlists_section_sorting), options);
     }
 
     /**
@@ -1326,6 +1339,6 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
                 },
                 mMainUIData.getPlaylistsStyle() == MainUIData.PLAYLISTS_STYLE_ROWS));
 
-        settingsPresenter.appendCheckedCategory(getContext().getString(R.string.settings_misc_options), options);
+        settingsPresenter.appendToggleCategory(getContext().getString(R.string.settings_misc_options), options);
     }
 }

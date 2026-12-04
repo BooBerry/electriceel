@@ -42,6 +42,7 @@ import com.liskovsoft.sharedutils.helpers.FileHelpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.sharedutils.okhttp.OkHttpManager;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.Connections;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.LoadsInFlight;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.errors.DashDefaultLoadErrorHandlingPolicy;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.errors.SabrDefaultLoadErrorHandlingPolicy;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.errors.TrackErrorFixer;
@@ -159,12 +160,14 @@ public class ExoMediaSourceFactory {
         HttpDataSource.Factory httpFactory = buildHttpDataSourceFactory(useBandwidthMeter, readTimeoutMs);
         DataSource.Factory factory = new DefaultDataSourceFactory(mContext, bandwidthMeter, httpFactory);
 
+        // How far each request got while it's loaded, for a stall to tell (see LoadsInFlight). OkHttp's client times connections and
+        // responses itself (see Connections#LISTENER).
         if (httpFactory instanceof OkHttpDataSourceFactory) {
-            return factory; // its client times connections and responses (see Connections#LISTENER)
+            return () -> LoadsInFlight.track(factory.createDataSource());
         }
 
         // The video starts' timing of the other engines' requests
-        return () -> Connections.timeOpenings(factory.createDataSource());
+        return () -> LoadsInFlight.track(Connections.timeOpenings(factory.createDataSource()));
     }
 
     /**
@@ -401,17 +404,24 @@ public class ExoMediaSourceFactory {
         return dataSourceFactory;
     }
 
+    /**
+     * With its fallback given: the overload that takes a user agent gives the timeouts to the fallback alone, and Cronet's sources read
+     * with ExoPlayer's 8 s (see CronetDataSource#DEFAULT_READ_TIMEOUT_MILLIS), not SABR's 4 s. Their open keeps its 8 s: Cronet's
+     * covers the wait for the answer's headers too, which a live stream's server holds till its segment exists (hang=1, up to 5 s),
+     * where OkHttp's connect timeout ends at the connection (4ZGGSAYY: Cronet openings that answered in 5.4-7.5 s).
+     */
     private HttpDataSource.Factory buildCronetDataSourceFactory(DefaultBandwidthMeter bandwidthMeter, int readTimeoutMs) {
+        int connectTimeoutMs = (int) OkHttpManager.getConnectTimeoutMs();
         CronetDataSourceFactory dataSourceFactory =
                 new CronetDataSourceFactory(
                         new CronetEngineWrapper(CronetManager.getEngine(mContext)),
                         Executors.newSingleThreadExecutor(),
                         null,
                         bandwidthMeter,
-                        (int) OkHttpManager.getConnectTimeoutMs(),
+                        CronetDataSourceFactory.DEFAULT_CONNECT_TIMEOUT_MILLIS,
                         readTimeoutMs,
                         true,
-                        USER_AGENT);
+                        new DefaultHttpDataSourceFactory(USER_AGENT, bandwidthMeter, connectTimeoutMs, readTimeoutMs, true));
         addCommonHeaders(dataSourceFactory);
         return dataSourceFactory;
     }
@@ -503,13 +513,14 @@ public class ExoMediaSourceFactory {
     /**
      * SABR answers within milliseconds when healthy. A media network that doesn't answer
      * (e.g. an ISP cache node hanging on cache misses) must fail fast, so the chunk source
-     * switches to the alternate network before the buffer runs dry.
+     * switches to the alternate network before the buffer runs dry. An init request whose first
+     * try hasn't answered in a while is sent again at once (see SabrInitRetryDataSource).
      */
     private DataSource.Factory getSabrMediaDataSourceFactory() {
         releaseIfEngineChanged();
 
         if (mSabrMediaDataSourceFactory == null) {
-            mSabrMediaDataSourceFactory = buildDataSourceFactory(USE_BANDWIDTH_METER, SABR_READ_TIMEOUT_MS);
+            mSabrMediaDataSourceFactory = SabrInitRetryDataSource.wrap(buildDataSourceFactory(USE_BANDWIDTH_METER, SABR_READ_TIMEOUT_MS));
         }
 
         return mSabrMediaDataSourceFactory;

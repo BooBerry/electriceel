@@ -136,6 +136,7 @@
     <string name="sorting_alphabetically">ตามตัวอักษร</string>
     <string name="sorting_last_viewed">ดูล่าสุด</string>
     <string name="add_to_playlist_sorting">การเรียงลำดับใน บันทึกไปยังเพลย์ลิสต์</string>
+    <string name="playlists_section_sorting">การเรียงลำดับส่วนเพลย์ลิสต์</string>
     <string name="sorting_last_edited">แก้ไขล่าสุด (เหมือนใน YouTube)</string>
     <string name="player_pause_when_seek">หยุดชั่วคราวเมื่อกรอวิดีโอ</string>
     <string name="playlists_style">รูปแบบของส่วนเพลย์ลิสต์</string>
@@ -598,8 +599,10 @@
     <string name="msg_player_error_subtitle_renderer">ไม่รองรับรูปแบบคำบรรยายที่เลือก\nลองเลือกรูปแบบอื่นโดยกดปุ่ม CC ในเครื่องเล่นค้างไว้\nหากไม่ช่วย ให้ลองรีบูตอุปกรณ์</string>
     <string name="player_unexpected_error">เกิดข้อผิดพลาดในการเล่นที่ไม่คาดคิด</string>
     <string name="app_corner_clock">หน้าหลัก: นาฬิกามุมขวาบน</string>
-    <string name="player_corner_clock">เครื่องเล่น: นาฬิกามุมขวาบน</string>
-    <string name="player_corner_ending_time">เครื่องเล่น: เวลาสิ้นสุดมุมขวาบน</string>
+    <string name="player_corner_clock">นาฬิกามุมขวาบน</string>
+    <string name="player_corner_ending_time">เวลาสิ้นสุดมุมขวาบน</string>
+    <string name="player_corner_clocks_auto_hide">ซ่อนนาฬิกามุมขวาบนอัตโนมัติถาวร</string>
+    <string name="player_corner_clocks_button">ปุ่มนาฬิกามุมขวาบน</string>
     <string name="pin_playlist">เพิ่มเพลย์ลิสต์ไปที่แถบด้านข้าง</string>
     <string name="pin_channel">เพิ่มช่องไปที่แถบด้านข้าง</string>
     <string name="unpin_group_from_sidebar">ลบกลุ่มการสมัครสมาชิก</string>
@@ -655,6 +658,8 @@
     <string name="seek_interval">ช่วงเวลาการข้าม</string>
     <string name="seek_interval_sec">%s วินาที</string>
     <string name="action_next_frame">เฟรมถัดไป</string>
+    <string name="action_auto_hide_clocks">ซ่อนนาฬิกาอัตโนมัติ</string>
+    <string name="action_always_show_clocks">แสดงนาฬิกาตลอดเวลา</string>
     <string name="subtitle_system">รูปแบบของระบบ (การตั้งค่า Android > การช่วยเหลือพิเศษ)</string>
     <string name="subtitle_scale">ขนาดคำบรรยาย</string>
     <string name="audio_sync_fix_desc">วิธีทางเลือกในการซิงโครไนซ์เสียง/วิดีโอ ถือว่าล้าสมัยแล้ว แต่ในบางกรณีอาจช่วยได้</string>
@@ -1026,7 +1031,8 @@
     <string name="long_press_for_settings">กดค้างเพื่อตั้งค่า</string>
     <string name="long_press_for_options">กดค้างเพื่อดูตัวเลือก</string>
     <string name="device_specific_backup">สำรองข้อมูลเฉพาะอุปกรณ์นี้</string>
-    <string name="local_backup">สำรองข้อมูลในเครื่อง</string>
+    <string name="local_backup">สำรอง/คืนค่าข้อมูลในเครื่อง</string>
+    <string name="google_drive_backup_restore">สำรอง/คืนค่าข้อมูลใน Google Drive</string>
     <string name="auto_backup">สำรองข้อมูลอัตโนมัติ (วันละครั้ง)</string>
     <string name="repeat_mode_reverse_list">เล่นวิดีโอของเพลย์ลิสต์หรือช่องแบบย้อนลำดับ</string>
     <string name="calm_msg">เรากำลังแก้ไขปัญหา โปรดตรวจสอบการอัปเดตเป็นระยะ</string>
@@ -1087,8 +1093,17 @@
     <string name="rounded_card_corners">มุมการ์ดมน</string>
     <string name="app_restore_desc">หมายเหตุ: ต้องคัดลอกไฟล์ zip สำรองข้อมูลไปยังโฟลเดอร์นี้ด้วยตนเองหรือในตัวจัดการไฟล์ ใช้ \'เปิดด้วย\'</string>
     <string name="app_backup_desc">หมายเหตุ: การสำรองข้อมูลจะสร้างในรูปแบบ zip</string>
+    <string name="restore_smarttube_backup">คืนค่าข้อมูลสำรองของ SmartTube</string>
+    <string name="restore_smarttube_backup_desc">การตั้งค่าและบัญชีของ SmartTube จากไฟล์ zip หรือโฟลเดอร์สำรองข้อมูล หรือจากไฟล์ zip ที่คุณเลือก</string>
+    <string name="choose_backup_file">เลือกไฟล์ zip สำรองข้อมูล</string>
+    <string name="smarttube_backup_access_hint">หากไม่มีสิทธิ์เข้าถึงไฟล์ทั้งหมด แอปจะมองไม่เห็นข้อมูลสำรองของ SmartTube เลือกไฟล์ zip ในตัวจัดการไฟล์ หรือเปิดจากที่นั่นด้วย \'เปิดด้วย\'</string>
+    <string name="no_backup_in_file">ไม่มีข้อมูลสำรองใน %s</string>
+    <string name="backup_saved_on">บันทึกเมื่อ %s</string>
+    <string name="restore_backup_of">คืนค่า %1$s ที่บันทึกเมื่อ %2$s ไหม</string>
+    <string name="msg_restored_start_again">คืนค่าแล้ว แอปจะปิดลง: โปรดเปิดอีกครั้ง</string>
     <string name="add_video_to_watch_later">เพิ่มในดูภายหลัง</string>
     <string name="remove_video_to_watch_later">ลบออกจากดูภายหลัง</string>
+    <string name="add_remove_from_watch_later">เพิ่ม/ลบ จากดูภายหลัง</string>
     <string name="enable_conscrypt">เปิดใช้ Conscrypt</string>
     <string name="enable_conscrypt_desc">ปรับปรุงความเข้ากันได้ของ HTTPS, TLS และ VPN บนบางอุปกรณ์ แต่บางครั้งอาจทำให้เกิดปัญหาการเล่นหรือเครือข่ายช้าลง</string>
     <string name="network_settings">การตั้งค่าเครือข่าย</string>

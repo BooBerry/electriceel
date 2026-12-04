@@ -15,7 +15,7 @@
 
     <ScrollView
         android:id="@+id/modern_settings_scroll"
-        android:layout_width="@dimen/modern_settings_list_width"
+        android:layout_width="@dimen/modern_dialog_page_list_width"
         android:layout_height="match_parent"
         android:layout_marginStart="@dimen/modern_settings_title_x"
         android:layout_marginTop="@dimen/modern_settings_list_top_under_search"
@@ -31,67 +31,22 @@
             android:paddingBottom="@dimen/modern_settings_list_top" />
     </ScrollView>
 
+    <!-- Where the pages' divider is (see modern_dialog_page), beside the search bar from its top (set in code, see
+         ModernSearchColumns.endColumnTop): the columns of every settings screen on the same pixels -->
     <View
+        android:id="@+id/modern_settings_divider"
         android:layout_width="@dimen/modern_rail_divider"
         android:layout_height="match_parent"
-        android:layout_marginStart="@dimen/modern_settings_divider_x"
+        android:layout_marginStart="@dimen/modern_dialog_page_divider_x"
         android:layout_marginTop="@dimen/modern_settings_list_top_under_search"
         android:background="?attr/modernSurface10" />
 
-    <LinearLayout
-        android:id="@+id/modern_settings_preview"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:layout_marginStart="@dimen/modern_settings_divider_x"
-        android:gravity="center"
-        android:orientation="vertical">
+    <!-- The focused card's (see modern_settings_preview), as on a page of menus (modern_dialog_page) -->
+    <include layout="@layout/modern_settings_preview" />
 
-        <FrameLayout
-            android:layout_width="@dimen/modern_settings_preview_circle"
-            android:layout_height="@dimen/modern_settings_preview_circle"
-            android:background="@drawable/modern_settings_preview_circle">
-
-            <androidx.appcompat.widget.AppCompatImageView
-                android:id="@+id/modern_settings_preview_icon"
-                android:layout_width="@dimen/modern_settings_preview_icon"
-                android:layout_height="@dimen/modern_settings_preview_icon"
-                android:layout_gravity="center"
-                android:importantForAccessibility="no"
-                android:scaleType="fitCenter"
-                app:tint="?attr/modernTextPrimary" />
-        </FrameLayout>
-
-        <TextView
-            android:id="@+id/modern_settings_preview_title"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/modern_signin_list_top"
-            android:gravity="center"
-            android:includeFontPadding="false"
-            android:textColor="?attr/modernTextPrimary"
-            android:textSize="@dimen/modern_settings_preview_title"
-            android:textStyle="bold" />
-
-        <!-- What the focused card is about (see SettingsItem.getDescription), as the summary of a dialog page preview. Always
-             three lines high, empty for a card without one: the icon and the title stay on the same pixels whichever card has
-             the focus. As wide as the preview less a title margin on each side, so they stay centered as before. -->
-        <TextView
-            android:id="@+id/modern_settings_preview_description"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/modern_settings_title_x"
-            android:layout_marginTop="@dimen/modern_settings_preview_description_top"
-            android:layout_marginEnd="@dimen/modern_settings_title_x"
-            android:ellipsize="end"
-            android:gravity="center"
-            android:lines="3"
-            android:textColor="?attr/modernTextSecondary"
-            android:textSize="@dimen/modern_dialog_page_preview_summary_size" />
-    </LinearLayout>
-
-    <!-- The search bar of the settings screens, under the title, where its text starts (see SettingsSearchBar): the list and
-         the divider start under it (modern_settings_list_top_under_search). Last, the settings found drawn over the list and the
-         preview. -->
+    <!-- The search bar of the settings screens, under the title, where its text starts (see SettingsSearchBar), as wide as the
+         list (see ModernSearchColumns): the list starts under it (modern_settings_list_top_under_search). Last, the settings found
+         drawn over the list and the preview. -->
     <include
         layout="@layout/settings_search_bar"
         android:layout_width="wrap_content"

@@ -35,6 +35,7 @@ public class AppDialogPresenter extends BasePresenter<AppDialogView> implements 
     private boolean mIsExpandable = true;
     private int mId;
     private CharSequence mTitlePrefix;
+    private CharSequence mTitlePath;
     private boolean mIsNestedTitlesEnabled;
     private OptionItem mFocusedItem;
     private boolean mIsReplace;
@@ -54,6 +55,7 @@ public class AppDialogPresenter extends BasePresenter<AppDialogView> implements 
     private boolean mBackupIsOverlay;
     private boolean mBackupIsExpandable;
     private CharSequence mBackupTitlePrefix;
+    private CharSequence mBackupTitlePath;
     private boolean mBackupIsNestedTitlesEnabled;
     private OptionItem mBackupFocusedItem;
     private boolean mBackupIsReplace;
@@ -117,6 +119,7 @@ public class AppDialogPresenter extends BasePresenter<AppDialogView> implements 
         mBackupIsTransparent = mIsTransparent;
         mBackupIsOverlay = mIsOverlay;
         mBackupTitlePrefix = mTitlePrefix;
+        mBackupTitlePath = mTitlePath;
         mBackupIsNestedTitlesEnabled = mIsNestedTitlesEnabled;
         mBackupFocusedItem = mFocusedItem;
         mBackupIsReplace = mIsReplace;
@@ -207,6 +210,14 @@ public class AppDialogPresenter extends BasePresenter<AppDialogView> implements 
      */
     public void setTitlePrefix(CharSequence prefix) {
         mTitlePrefix = prefix;
+    }
+
+    /**
+     * Where the next dialog is opened from, e.g. "Settings - Player - General" for the Misc options card: a page shows it before
+     * its own title (see ModernDialogPageView). Null for none.
+     */
+    public void setTitlePath(CharSequence path) {
+        mTitlePath = path;
     }
 
     /**
@@ -326,10 +337,9 @@ public class AppDialogPresenter extends BasePresenter<AppDialogView> implements 
     }
 
     /**
-     * Of the dialog shown (see setRebuild)
+     * Of the dialog shown (see setRebuild): what opens it again, null when it can't be
      */
-    @VisibleForTesting
-    Runnable getRebuild() {
+    public Runnable getRebuild() {
         return mBackupRebuild;
     }
 
@@ -396,6 +406,13 @@ public class AppDialogPresenter extends BasePresenter<AppDialogView> implements 
      */
     public CharSequence getTitlePrefix() {
         return mBackupTitlePrefix;
+    }
+
+    /**
+     * Of the dialog shown, see {@link #setTitlePath}
+     */
+    public CharSequence getTitlePath() {
+        return mBackupTitlePath;
     }
 
     /**

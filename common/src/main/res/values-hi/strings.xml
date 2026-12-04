@@ -133,6 +133,7 @@
   <string name="sorting_alphabetically">वर्णक्रमानुसार</string>
   <string name="sorting_last_viewed">अंतिम बार देखा गया</string>
   <string name="add_to_playlist_sorting">प्लेलिस्ट में जोड़ें/हटाएँ की छँटाई</string>
+  <string name="playlists_section_sorting">प्लेलिस्ट अनुभाग छँटाई</string>
   <string name="sorting_last_edited">अंतिम बार संपादित (YouTube की तरह)</string>
   <string name="player_pause_when_seek">आगे बढ़ाने पर रोकें</string>
   <string name="playlists_style">प्लेलिस्ट शैली</string>
@@ -619,6 +620,8 @@
   <string name="seek_interval">सीक अन्तराल </string>
   <string name="seek_interval_sec">%s सेकंड</string>
   <string name="action_next_frame">अगला फ़्रेम</string>
+  <string name="action_auto_hide_clocks">घड़ियाँ स्वतः छुपाएँ</string>
+  <string name="action_always_show_clocks">घड़ियाँ हमेशा दिखाएँ</string>
   <string name="subtitle_system">सिस्टम शैली (एंड्राइड सेटिंग &gt; सुलभता)</string>
   <string name="subtitle_scale">उपशीर्षक आकर</string>
   <string name="audio_sync_fix_desc">ऑडियो/वीडियो को सिंक्रनाइज़ करने का एक अप्रचलित तरीका माना जाता है, लेकिन, कुछ मामलों में मदद कर सकता है</string>
@@ -859,8 +862,10 @@
   <string name="share_qr_link">लिंक साझा करें (QR कोड)</string>
   <string name="player_unexpected_error">अप्रत्याशित प्लेबैक त्रुटि</string>
   <string name="app_corner_clock">होम: ऊपरी दाएं कोने में घड़ी</string>
-  <string name="player_corner_clock">प्लेयर: ऊपरी दाएं कोने में घड़ी</string>
-  <string name="player_corner_ending_time">प्लेयर: ऊपरी दाएं कोने में समाप्ति समय</string>
+  <string name="player_corner_clock">ऊपरी दाएं कोने में घड़ी</string>
+  <string name="player_corner_ending_time">ऊपरी दाएं कोने में समाप्ति समय</string>
+  <string name="player_corner_clocks_auto_hide">ऊपरी दाएं कोने की घड़ियाँ हमेशा स्वतः छुपाएँ</string>
+  <string name="player_corner_clocks_button">ऊपरी दाएं कोने की घड़ियों का बटन</string>
   <string name="pin_playlist">प्लेलिस्ट को साइडबार में जोड़ें</string>
   <string name="pin_channel">चैनल को साइडबार में जोड़ें</string>
   <string name="unpin_group_from_sidebar">सदस्यता समूह हटाएं</string>
@@ -978,7 +983,8 @@
   <string name="long_press_for_settings">सेटिंग के लिए देर तक दबाएं</string>
   <string name="long_press_for_options">विकल्पों के लिए देर तक दबाएं</string>
   <string name="device_specific_backup">केवल इस डिवाइस के लिए बैकअप</string>
-  <string name="local_backup">स्थानीय बैकअप</string>
+  <string name="local_backup">स्थानीय बैकअप/बहाली</string>
+  <string name="google_drive_backup_restore">Google Drive बैकअप/बहाली</string>
   <string name="auto_backup">स्वचालित बैकअप (दिन में एक बार)</string>
   <string name="repeat_mode_reverse_list">प्लेलिस्ट या चैनल के वीडियो उल्टे क्रम में चलाएं</string>
   <string name="calm_msg">हम समस्या को ठीक कर रहे हैं। समय-समय पर अपडेट जांचते रहें</string>
@@ -1039,8 +1045,17 @@
   <string name="rounded_card_corners">गोल कार्ड कोने</string>
   <string name="app_restore_desc">नोट: बैकअप ज़िप को इस फ़ोल्डर में मैन्युअल रूप से या फ़ाइल मैनेजर में कॉपी करना होगा, \'इसके साथ खोलें\' का उपयोग करें</string>
   <string name="app_backup_desc">नोट: बैकअप ज़िप प्रारूप में बनाया जाएगा</string>
+  <string name="restore_smarttube_backup">SmartTube का बैकअप बहाल करें</string>
+  <string name="restore_smarttube_backup_desc">SmartTube की सेटिंग्स और खाते, उसके बैकअप ज़िप या फ़ोल्डर से, या आपके चुने ज़िप से</string>
+  <string name="choose_backup_file">बैकअप ज़िप चुनें</string>
+  <string name="smarttube_backup_access_hint">सभी फ़ाइलों की पहुँच के बिना ऐप SmartTube के बैकअप नहीं देख सकता। फ़ाइल मैनेजर में ज़िप चुनें, या वहाँ से \'इसके साथ खोलें\' से खोलें</string>
+  <string name="no_backup_in_file">%s में कोई बैकअप नहीं है</string>
+  <string name="backup_saved_on">%s को सहेजा गया</string>
+  <string name="restore_backup_of">%1$s बहाल करें, %2$s को सहेजा गया?</string>
+  <string name="msg_restored_start_again">बहाल हो गया। ऐप बंद हो जाएगा: इसे फिर से खोलें</string>
   <string name="add_video_to_watch_later">बाद में देखें में जोड़ें</string>
   <string name="remove_video_to_watch_later">बाद में देखें से हटाएं</string>
+  <string name="add_remove_from_watch_later">बाद में देखें से जोड़ें/निकालें</string>
   <string name="enable_conscrypt">Conscrypt सक्षम करें</string>
   <string name="enable_conscrypt_desc">कुछ डिवाइस पर HTTPS, TLS और VPN संगतता में सुधार करता है, लेकिन कभी-कभी प्लेबैक समस्याएं या धीमा नेटवर्क प्रदर्शन हो सकता है</string>
   <string name="network_settings">नेटवर्क सेटिंग</string>

@@ -27,6 +27,13 @@ public interface SettingsRows {
     }
 
     /**
+     * Its items are each a switch, see {@link OptionCategory#toggleList}
+     */
+    default void appendToggleCategory(CharSequence categoryTitle, List<OptionItem> items) {
+        appendCategory(OptionCategory.toggleList(categoryTitle, items));
+    }
+
+    /**
      * Its items are moved up and down, see {@link OptionCategory#reorderList}
      */
     default void appendReorderCategory(CharSequence categoryTitle, List<OptionItem> items, OptionCategory.OnReorder onReorder) {

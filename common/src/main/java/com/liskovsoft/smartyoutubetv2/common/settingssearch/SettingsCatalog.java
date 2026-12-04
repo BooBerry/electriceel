@@ -195,6 +195,8 @@ public final class SettingsCatalog {
         // (see SettingsGridFragment)
         dialog.setTitlePrefix(sections.isEmpty() ? null : sections.get(sections.size() - 1).getTitle(context));
         dialog.enableNestedTitles(true);
+        // Where it is, for a page (see ModernDialogPageView): "Settings - <Sections> - <Card>"
+        dialog.setTitlePath(SettingsCardsPresenter.getPath(context, sections, card.title));
         // As its card opens it: built again unseen when settings change under it (see SettingsItem.setRebuildable)
         dialog.setRebuild(card.isRebuildable() ? card.onClick : null);
 
@@ -203,6 +205,7 @@ public final class SettingsCatalog {
         } finally {
             // Only the panel opened right away
             dialog.setTitlePrefix(null);
+            dialog.setTitlePath(null);
             dialog.enableNestedTitles(false);
             // Kept by the panel shown (see AppDialogPresenter.showDialog): never another dialog's
             dialog.setRebuild(null);

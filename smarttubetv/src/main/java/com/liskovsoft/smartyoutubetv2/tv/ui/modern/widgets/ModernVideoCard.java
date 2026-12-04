@@ -2,6 +2,7 @@ package com.liskovsoft.smartyoutubetv2.tv.ui.modern.widgets;
 
 import android.animation.ValueAnimator;
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Outline;
@@ -29,6 +30,7 @@ import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.ColorUtils;
 
+import com.liskovsoft.mediaserviceinterfaces.data.MediaItem;
 import com.liskovsoft.smartyoutubetv2.common.misc.FormatInfoPrefetcher;
 import com.liskovsoft.smartyoutubetv2.common.misc.Skins;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
@@ -38,6 +40,7 @@ import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.VideoCardPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernColorScheme;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernIcons;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernStyle;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernTheme;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernTiles;
@@ -45,14 +48,16 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.embedplayer.EmbedPlayerView;
 import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
 
 /**
- * Tile of a video, a playlist or a channel.<br/>
+ * Tile of a video, a playlist, a channel or a tab of a channel's page.<br/>
  * Rounded thumbnail (circle for channels) with duration badge and resume bar, title and two metadata lines.
+ * A tab is YouTube's tile: its icon and its name in it, nothing below.
  * The focus ring and the playlist stack are drawn outside of the thumbnail bounds.
  */
 public class ModernVideoCard extends LinearLayout {
     public static final int KIND_VIDEO = 0;
     public static final int KIND_PLAYLIST = 1;
     public static final int KIND_CHANNEL = 2;
+    public static final int KIND_TAB = 3;
     private static final long PREVIEW_START_DELAY_MS = 2_000;
     private static final long PREFETCH_DELAY_MS = 1_000;
     private static final long PREVIEW_STOP_DELAY_MS = 500;
@@ -80,6 +85,9 @@ public class ModernVideoCard extends LinearLayout {
     private LinearLayout mLine2Container;
     private TextView mLabel;
     private TextView mLine2;
+    private View mTab;
+    private ImageView mTabIcon;
+    private TextView mTabTitle;
     private int mPrimaryColor;
     private int mSecondaryColor;
     // The text area of a video or a playlist: the classic info field (its colors in the scheme, its text colors)
@@ -96,6 +104,8 @@ public class ModernVideoCard extends LinearLayout {
     private float mProgress;
     private int mKind = KIND_VIDEO;
     private int mChannelSize;
+    private int mTabWidth;
+    private int mTabHeight;
     private Video mVideo;
     private int mPreviewType = MainUIData.CARD_PREVIEW_DISABLED;
     private boolean mMultilineTitle = true;
@@ -117,6 +127,11 @@ public class ModernVideoCard extends LinearLayout {
     }
 
     public static int kindOf(Video video) {
+        // A channel too, which opens a tab of its page: no avatar of its own
+        if (video.channelTab != MediaItem.CHANNEL_TAB_NONE) {
+            return KIND_TAB;
+        }
+
         // Channels section with the old look: the channels are items of the uploads group
         if (video.isChannel() || !video.hasVideo() && video.belongsToChannelUploads()) {
             return KIND_CHANNEL;
@@ -148,6 +163,9 @@ public class ModernVideoCard extends LinearLayout {
         mLine2Container = findViewById(R.id.modern_card_line2_container);
         mLabel = findViewById(R.id.modern_card_label);
         mLine2 = findViewById(R.id.modern_card_line2);
+        mTab = findViewById(R.id.modern_card_tab);
+        mTabIcon = findViewById(R.id.modern_card_tab_icon);
+        mTabTitle = findViewById(R.id.modern_card_tab_title);
 
         mPrimaryColor = ModernColorScheme.textPrimary(getContext());
         mSecondaryColor = ModernColorScheme.textSecondary(getContext());
@@ -169,6 +187,8 @@ public class ModernVideoCard extends LinearLayout {
         mRingRadius = getResources().getDimension(R.dimen.modern_focus_ring_radius);
         mThumbRadius = getResources().getDimension(R.dimen.modern_tile_thumb_radius);
         mChannelSize = ModernTiles.size(getContext(), R.dimen.modern_channel_tile_size);
+        mTabWidth = ModernTiles.size(getContext(), R.dimen.modern_tab_tile_width);
+        mTabHeight = ModernTiles.size(getContext(), R.dimen.modern_tab_tile_height);
         mStackPaint.setColor(ModernColorScheme.surface20(getContext()));
 
         // The marquee view adds its own vertical padding: keep the measured title layout
@@ -273,11 +293,33 @@ public class ModernVideoCard extends LinearLayout {
         mTitle.setTextAlignment(alignment);
         mLine1.setTextAlignment(alignment);
         setTitleScrolling(false);
+        bindTab(video);
 
         mStackPaint.setColor(ModernColorScheme.surface20(getContext()));
         invalidateThumbOutline();
         updateResumeProgress();
         invalidate();
+    }
+
+    /**
+     * A tab of a channel's page: its icon and its name in the tile, no text below (a recycled card of another kind has it again).
+     * Without a known icon, the name alone, in the same place.
+     */
+    private void bindTab(Video video) {
+        boolean isTab = mKind == KIND_TAB;
+        mTab.setVisibility(isTab ? View.VISIBLE : View.GONE);
+        mTitle.setVisibility(isTab ? View.GONE : View.VISIBLE);
+
+        if (!isTab) {
+            return;
+        }
+
+        mLine1.setVisibility(View.GONE);
+        mLine2Container.setVisibility(View.GONE);
+        int iconResId = ModernIcons.forChannelTab(video.channelTab);
+        mTabIcon.setImageResource(iconResId);
+        mTabIcon.setVisibility(iconResId != 0 ? View.VISIBLE : View.INVISIBLE);
+        mTabTitle.setText(video.getTitle());
     }
 
     /**
@@ -289,12 +331,15 @@ public class ModernVideoCard extends LinearLayout {
     }
 
     /**
-     * Card size depends on the focus state of its shelf. Channels keep a fixed size.
+     * Card size depends on the focus state of its shelf. Channels and tabs keep a fixed size.
      */
     public void setThumbSize(int width, int height) {
         if (mKind == KIND_CHANNEL) {
             width = mChannelSize;
             height = mChannelSize;
+        } else if (mKind == KIND_TAB) {
+            width = mTabWidth;
+            height = mTabHeight;
         }
 
         setSize(mThumbFrame, width, height);
@@ -372,7 +417,8 @@ public class ModernVideoCard extends LinearLayout {
         applyTextState(gainFocus, false);
         invalidate(); // the text area
         animateRing(gainFocus ? 1 : 0);
-        setTitleScrolling(gainFocus);
+        // A tab has its name in the tile, the title below is hidden
+        setTitleScrolling(gainFocus && mKind != KIND_TAB);
 
         if (gainFocus) {
             if (mKind == KIND_VIDEO && mVideo != null && mVideo.videoId != null) {
@@ -487,10 +533,10 @@ public class ModernVideoCard extends LinearLayout {
     /**
      * In the hybrid skin the text area of a video or a playlist is the info field of the classic cards: a box below the
      * thumbnail, one card with it (it fills the rounded corners at the bottom of the thumbnail). A channel has its name on the
-     * page, as every tile of the modern skin.
+     * page, as every tile of the modern skin. A tab has its name in the tile.
      */
     private boolean hasTextBox() {
-        return mHybrid && mKind != KIND_CHANNEL;
+        return mHybrid && mKind != KIND_CHANNEL && mKind != KIND_TAB;
     }
 
     private void applyTextPadding() {
@@ -513,6 +559,10 @@ public class ModernVideoCard extends LinearLayout {
         mLine2.setTextColor(textColor);
         mLabel.setTextColor(textColor);
         mLabel.setBackgroundResource(lightBox ? R.drawable.modern_badge_bg_on_light : R.drawable.modern_badge_bg);
+        // A tab: its name and its icon as the title of the other tiles
+        int tabColor = focused ? mPrimaryColor : mSecondaryColor;
+        mTabTitle.setTextColor(tabColor);
+        mTabIcon.setImageTintList(ColorStateList.valueOf(tabColor));
 
         // Without the box the markers have one shade: set once
         if (mVideo != null && mMeta != null && (box || bound)) {

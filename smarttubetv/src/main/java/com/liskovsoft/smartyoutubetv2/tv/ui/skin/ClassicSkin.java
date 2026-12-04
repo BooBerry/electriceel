@@ -10,6 +10,11 @@ import com.liskovsoft.smartyoutubetv2.tv.R;
  */
 public class ClassicSkin implements Skin {
     @Override
+    public int getLookId() {
+        return getId();
+    }
+
+    @Override
     public int getId() {
         return MainUIData.SKIN_CLASSIC;
     }

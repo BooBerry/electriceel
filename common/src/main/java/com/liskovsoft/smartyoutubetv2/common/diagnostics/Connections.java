@@ -189,6 +189,12 @@ public final class Connections {
         @Nullable
         String hostRecency;
         /**
+         * What its server's media network did before it began, e.g. "network failed 6 min ago" (see MediaNetworks), null for nothing
+         * kept
+         */
+        @Nullable
+        String networkHistory;
+        /**
          * What it agreed on with the server, once connected: e.g. HTTP/1.1, where a response closed before its end loses the connection
          */
         @Nullable
@@ -226,6 +232,10 @@ public final class Connections {
 
             if (hostNumber > 0) {
                 parts.add("server " + hostNumber);
+            }
+
+            if (networkHistory != null) {
+                parts.add(networkHistory);
             }
 
             // Its load and its server say nothing of the connection itself
@@ -298,6 +308,12 @@ public final class Connections {
          */
         @Nullable
         String timings;
+        /**
+         * Of an opening: what its server's media network did before it was made, e.g. "network redirected 40 s ago" (see
+         * MediaNetworks), null for nothing kept
+         */
+        @Nullable
+        String networkHistory;
         /**
          * Of an opening: when its body was done with (the load closed it), -1 till then, and the bytes read of it
          */
@@ -390,7 +406,9 @@ public final class Connections {
         private void onStart(Call call) {
             if (mConnection == null) {
                 mConnection = add(sClock.now(), -1, mLoad);
-                setHost(mConnection, call.request().url().host());
+                String host = call.request().url().host();
+                // Out of the lock: the first one reads the networks kept (see MediaNetworks). As it was before this connection.
+                setHost(mConnection, host, MediaNetworks.describe(host));
             }
         }
 
@@ -698,8 +716,11 @@ public final class Connections {
         @Override
         public long open(DataSpec dataSpec) throws IOException {
             // Made on the thread of the load it's of
+            // Out of the lock: the first one reads the networks kept (see MediaNetworks)
+            String networkHistory = isNetwork(dataSpec) ? MediaNetworks.describe(dataSpec.uri.getHost()) : null;
             TimedRequest opening = isNetwork(dataSpec)
-                    ? addOpening(sClock.now(), -1, describeLoad(Loader.getCurrentLoadable()), dataSpec.uri.toString()) : null;
+                    ? addOpening(sClock.now(), -1, describeLoad(Loader.getCurrentLoadable()), dataSpec.uri.toString(), networkHistory)
+                    : null;
             mOpening = opening;
             IOException failure = null;
 
@@ -767,8 +788,18 @@ public final class Connections {
      * @param url what it asks for, null for not known
      */
     @VisibleForTesting
-    static synchronized TimedRequest addOpening(long madeMs, long headersMs, @Nullable String load, @Nullable String url) {
+    static TimedRequest addOpening(long madeMs, long headersMs, @Nullable String load, @Nullable String url) {
+        return addOpening(madeMs, headersMs, load, url, null);
+    }
+
+    /**
+     * @param networkHistory what its server's media network did before, e.g. "network failed 6 min ago" (see MediaNetworks), null for
+     *                       nothing kept
+     */
+    static synchronized TimedRequest addOpening(long madeMs, long headersMs, @Nullable String load, @Nullable String url,
+                                                @Nullable String networkHistory) {
         TimedRequest opening = new TimedRequest(madeMs, headersMs, load, url);
+        opening.networkHistory = networkHistory;
         sOpenings.addLast(opening);
 
         if (sOpenings.size() > MAX_RESPONSES) {
@@ -922,8 +953,9 @@ public final class Connections {
         connection.isCancelled = true;
     }
 
-    private static synchronized void setHost(Connection connection, String host) {
+    private static synchronized void setHost(Connection connection, String host, @Nullable String networkHistory) {
         connection.host = host;
+        connection.networkHistory = networkHistory;
     }
 
     private static synchronized void setProtocol(Connection connection, @Nullable Protocol protocol) {
@@ -1110,7 +1142,8 @@ public final class Connections {
             String held = describeHeldBody(request, toMs);
 
             if (endMs - request.startMs >= MIN_RESPONSE_MS || isFailed && endMs >= request.startMs || held != null) {
-                String detail = describeRequest(request.load, request.timings, isGoing, isGoing ? null : request.failure);
+                String detail = describeRequest(request.load, request.networkHistory, request.timings, isGoing,
+                        isGoing ? null : request.failure);
                 result.add(new VideoStart.Stage(name, held == null ? detail : detail != null ? detail + ", " + held : held, 1,
                         request.startMs, held != null ? Math.min(request.bodyEndMs, toMs) : endMs));
             }
@@ -1141,15 +1174,21 @@ public final class Connections {
      * E.g. "audio init chunk", "audio init chunk, still going", "video chunk, timed out", "video chunk, cancelled", "still going" (its
      * load not known), "audio init chunk, DNS 2 ms, connect 70 ms (TLS 45 ms), h2, response 230 ms" (Cronet's). Null for nothing known.
      *
+     * @param networkHistory what its server's media network did before (see MediaNetworks), null for nothing kept
      * @param timings where its time went (see describeTimings), null for not known
      * @param failure why its answer didn't come, e.g. "timed out", null for one that came or waits
      */
     @Nullable
-    private static String describeRequest(@Nullable String load, @Nullable String timings, boolean isGoing, @Nullable String failure) {
-        List<String> parts = new ArrayList<>(3);
+    private static String describeRequest(@Nullable String load, @Nullable String networkHistory, @Nullable String timings,
+                                          boolean isGoing, @Nullable String failure) {
+        List<String> parts = new ArrayList<>(4);
 
         if (load != null) {
             parts.add(load);
+        }
+
+        if (networkHistory != null) {
+            parts.add(networkHistory);
         }
 
         if (timings != null) {
@@ -1168,9 +1207,9 @@ public final class Connections {
     /**
      * Which of the player's loads a request is of, e.g. "video init chunk", "audio chunk", "subtitle chunk", "manifest": told by its
      * loader's thread, which it's made on (see Loader#getCurrentLoadable). Null for a request made elsewhere (e.g. on a prefetch's
-     * thread) or of another load (e.g. a progressive stream's, whose one request is all of it).
+     * thread) or of another load (e.g. a progressive stream's, whose one request is all of it). Of the requests in flight too (see
+     * LoadsInFlight).
      */
-    @VisibleForTesting
     @Nullable
     static String describeLoad(@Nullable Loader.Loadable loadable) {
         if (loadable instanceof Chunk) {

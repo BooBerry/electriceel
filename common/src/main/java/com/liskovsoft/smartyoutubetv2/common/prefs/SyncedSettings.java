@@ -210,8 +210,8 @@ public final class SyncedSettings {
         // Not: 9 and 10 the video and audio formats (what the device and its display or receiver can play), 12 buffer, 14 resize mode,
         // 16-18, 35, 44, 45 AFR, 20 and 62 audio delay, 24 legacy codecs, 25 sleep timer, 30 aspect ratio, 32 time correction,
         // 40 volume, 47 last subtitles, 48 last speed, 49 rotation, 50 zoom, 57 speed of each video, 60 last audio languages,
-        // 61 flip, 63 sound off. Nor 15 the speed: the one playing, read back as 1.0 unless the same speed is kept for every video
-        // (see PlayerData.restoreState), so a device would send 1.0 back after each other device's change
+        // 61 flip, 63 sound off, 64 audio only. Nor 15 the speed: the one playing, read back as 1.0 unless the same speed is kept for
+        // every video (see PlayerData.restoreState), so a device would send 1.0 back after each other device's change
         add("player.okButtonBehavior", 0, Type.INT, "OK button");
         add("player.uiHideTimeoutSec", 1, Type.INT, "Hide the controls after (s)");
         add("player.seekPreviewMode", 3, Type.INT, "Seek preview");
@@ -244,6 +244,9 @@ public final class SyncedSettings {
         add("player.skipShorts", 59, Type.BOOL, "Skip Shorts");
         whole("player.subtitleSentences", SentenceSubtitlesData.class.getSimpleName(), "Subtitles one sentence at a time");
         whole("player.captionStyles", CaptionStylesData.class.getSimpleName(), "Caption colors and placement");
+        // The corner clocks shown with the controls only (Electric Eel)
+        section("Player", PlayerClockData.class.getSimpleName(), true);
+        add("player.clocksAutoHide", PlayerClockData.AUTO_HIDE_INDEX, Type.BOOL, "Clock and ending time hidden with the controls");
 
         section("Player tweaks", PlayerTweaksData.VIDEO_PLAYER_TWEAKS_DATA, true);
         // Not the workarounds of hardware, decoders, streams and audio output: 0-5, 7-10, 12, 18, 21, 26-30, 34, 38, 42, 47, 51, 54, 59
@@ -313,7 +316,8 @@ public final class SyncedSettings {
         add("ui.menuOrderPlaylists", 29, Type.RAW, "Playlists menu order");
         add("ui.menuOrderSidebar", 30, Type.RAW, "Sidebar menu order");
         add("ui.addToPlaylistSorting", 34, Type.INT, "Add/Remove from playlist sorting");
-        add("ui.customTheme", 35, Type.RAW, "Custom theme");
+        add("ui.playlistsSorting", 35, Type.INT, "Playlists sorting");
+        add("ui.customTheme", 36, Type.RAW, "Custom theme");
 
         section("SponsorBlock", SponsorBlockData.SPONSOR_BLOCK_DATA, true);
         add("sponsorBlock.enabled", 0, Type.BOOL, "SponsorBlock");
@@ -424,6 +428,8 @@ public final class SyncedSettings {
                 "Alphabetically", MainUIData.CHANNEL_SORTING_LAST_VIEWED, "Last viewed", MainUIData.CHANNEL_SORTING_DEFAULT, "Default");
         choices("ui.addToPlaylistSorting", MainUIData.ADD_TO_PLAYLIST_SORTING_NAME, "Alphabetically",
                 MainUIData.ADD_TO_PLAYLIST_SORTING_LAST_EDITED, "Last edited");
+        choices("ui.playlistsSorting", MainUIData.PLAYLISTS_SORTING_NAME, "Alphabetically", MainUIData.PLAYLISTS_SORTING_LAST_EDITED,
+                "Last edited");
         choices("ui.playlistsStyle", MainUIData.PLAYLISTS_STYLE_GRID, "Grid", MainUIData.PLAYLISTS_STYLE_ROWS, "Rows");
         choices("ui.cardPreviewType", MainUIData.CARD_PREVIEW_DISABLED, "Off", MainUIData.CARD_PREVIEW_MUTED, "Video without sound",
                 MainUIData.CARD_PREVIEW_FULL, "Video with sound");

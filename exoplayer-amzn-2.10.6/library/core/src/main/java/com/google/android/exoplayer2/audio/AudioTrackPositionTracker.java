@@ -172,10 +172,16 @@ import java.lang.reflect.Method;
   /** The position didn't wait on the timestamp that doesn't advance (see #isTimestampFreezeSeen): counted once a track. */
   private boolean isHoldSkipped;
   /**
+   * Of the track: the farthest its playhead got past a timestamp that stood still, waited on or not. One that got as far as a hold
+   * lasts (see #MAX_TIMESTAMP_HOLD_US) froze, and its timestamp advancing later doesn't clear #isTimestampFreezeSeen.
+   */
+  private long longestStuckLeadUs;
+  /**
    * A timestamp that didn't advance was rejected for its time being too far off the system clock: it had stood still since it was
-   * got, a SHIELD's AudioTrack's, and the device's next ones do the same till one advances. The next tracks' positions don't wait on
-   * theirs: each 4K60 start of EMY0D3Q2's SHIELD from its 8th hour on waited 496 ms on one and dropped 34-39 frames catching up
-   * after, its timestamp rejected 9-11 times a start. Of the process: the device's audio, whatever the track.
+   * got, a SHIELD's AudioTrack's, and the device's next ones do the same till a track's advances before it froze (see
+   * #longestStuckLeadUs). The next tracks' positions don't wait on theirs: each 4K60 start of EMY0D3Q2's SHIELD from its 8th hour on
+   * waited 496 ms on one and dropped 34-39 frames catching up after, its timestamp rejected 9-11 times a start. Of the process: the
+   * device's audio, whatever the track.
    */
   private static volatile boolean isTimestampFreezeSeen;
   private boolean hasData;
@@ -235,6 +241,7 @@ import java.lang.reflect.Method;
     clockInfo.reset();
     isHoldReleased = false;
     isHoldSkipped = false;
+    longestStuckLeadUs = 0;
     outputSampleRate = audioTrack.getSampleRate();
     needsPassthroughWorkarounds = needsPassthroughWorkarounds(outputEncoding);
     isOutputPcm = Util.isEncodingLinearPcm(outputEncoding);
@@ -483,6 +490,7 @@ import java.lang.reflect.Method;
     clockInfo.reset();
     isHoldReleased = false;
     isHoldSkipped = false;
+    longestStuckLeadUs = 0;
   }
 
   /**
@@ -491,14 +499,19 @@ import java.lang.reflect.Method;
    */
   private boolean holdsStuckTimestamp(AudioTimestampPoller audioTimestampPoller) {
     if (!audioTimestampPoller.hasTimestamp() || audioTimestampPoller.isTimestampAdvancing()) {
-      // The device's timestamps advance again: the next one that doesn't is waited on
-      if (audioTimestampPoller.isTimestampAdvancing()) {
+      // The device's timestamps advance again: the next one that doesn't is waited on. Only when a track's advanced before it stood still
+      // as long as a hold lasts: a frozen one advances too, later in its play. 5DATRWDH: 11 of 14 starts of a SHIELD's evening held 496
+      // ms on a timestamp that advanced minutes on, which cleared the skip, and dropped 10-36 frames catching up after each.
+      if (audioTimestampPoller.isTimestampAdvancing() && longestStuckLeadUs < MAX_TIMESTAMP_HOLD_US) {
         isTimestampFreezeSeen = false;
       }
 
       isHoldReleased = false;
       return false;
     }
+
+    long leadUs = getPlaybackHeadPositionUs() - framesToDurationUs(audioTimestampPoller.getTimestampPositionFrames());
+    longestStuckLeadUs = Math.max(longestStuckLeadUs, leadUs);
 
     // The device's timestamps stand still: the playhead goes
     if (isTimestampFreezeSeen) {
@@ -510,8 +523,6 @@ import java.lang.reflect.Method;
 
       return false;
     }
-
-    long leadUs = getPlaybackHeadPositionUs() - framesToDurationUs(audioTimestampPoller.getTimestampPositionFrames());
 
     if (leadUs < MAX_TIMESTAMP_HOLD_US) {
       clockInfo.longestHoldMs = Math.max(clockInfo.longestHoldMs, leadUs / 1000);

@@ -31,6 +31,7 @@
     <attr name="modernLogo" format="reference" />
     <attr name="modernPlayerScrimControls" format="reference" />
     <attr name="modernPlayerScrimSuggestions" format="reference" />
+    <attr name="modernChannelScrim" format="reference" />
     <!-- Light vs dark surface text, icon, pill and focus colors (dark defaults in Theme.Modern*, light overrides in ThemeOverlay.Modern.Light*) -->
     <attr name="modernTextPrimary" format="reference|color" />
     <attr name="modernTextSecondary" format="reference|color" />

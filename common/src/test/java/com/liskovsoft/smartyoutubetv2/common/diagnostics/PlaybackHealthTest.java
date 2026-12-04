@@ -4,6 +4,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
@@ -89,6 +90,49 @@ public class PlaybackHealthTest {
         assertEquals(PlaybackHealth.KIND_FRAME_DROPS, mFound.get(0));
     }
 
+    /**
+     * FBHSKBXY #1: reported at 2.05x, then 26,998 frames dropped over 41 min at 2.15x with no report
+     */
+    @Test
+    public void dropsAfterASpeedChangeAreReportedAgain() {
+        mSample.isVideoRendered = true;
+        mHealth.onSpeedChanged(2.05f);
+        tick(2_000, 2_000, 60, 0);
+        tick(2_000, 2_000, 100, 20);
+        tick(2_000, 2_000, 140, 45);
+        assertEquals(Collections.singletonList(PlaybackHealth.KIND_FRAME_DROPS), mFound);
+
+        // Once at a speed
+        tick(2_000, 2_000, 180, 70);
+        mHealth.onSpeedChanged(2.05f);
+        tick(2_000, 2_000, 220, 95);
+        assertEquals(1, mFound.size());
+
+        mHealth.onSpeedChanged(2.15f);
+        // Counted from the change: the drops before aren't in its window
+        tick(2_000, 2_000, 260, 100);
+        assertEquals(1, mFound.size());
+        tick(2_000, 2_000, 300, 125);
+        tick(2_000, 2_000, 340, 150);
+
+        assertEquals(Arrays.asList(PlaybackHealth.KIND_FRAME_DROPS, PlaybackHealth.KIND_FRAME_DROPS), mFound);
+    }
+
+    /**
+     * CQ4YADYT #1: the position and the picture stood still (0.5 s, then 0.9 s), then 31 frames dropped catching up: the device held
+     */
+    @Test
+    public void dropsAfterTheClockStoodStillSaySo() {
+        mSample.isVideoRendered = true;
+        tick(500, 500, 15, 0);
+        assertFalse(mHealth.isDropsAfterStillClock(mSample.nowMs));
+        tick(500, 0, 15, 0);
+        tick(500, 500, 30, 0);
+
+        assertTrue(mHealth.isDropsAfterStillClock(mSample.nowMs));
+        assertFalse(mHealth.isDropsAfterStillClock(mSample.nowMs + PlaybackHealth.DROPS_WINDOW_MS + 1));
+    }
+
     @Test
     public void stallsAgainAndAgainAreReported() {
         mSample.stalls = PlaybackHealth.STALLS;
@@ -96,6 +140,24 @@ public class PlaybackHealthTest {
         tick(2_000, 2_000, 0, 0);
 
         assertTrue(mFound.contains(PlaybackHealth.KIND_STALLS));
+    }
+
+    /**
+     * ZB3SENJ6: one stall of 12.8 s, under the long buffering's 20 s, and nothing but the attempt's totals told it. Reported once it
+     * ended; one under LONG_STALL_MS isn't.
+     */
+    @Test
+    public void oneLongStallIsReported() {
+        mSample.stalls = 1;
+        mSample.stallMs = 12_799;
+        mSample.longestStallMs = PlaybackHealth.LONG_STALL_MS - 1;
+        tick(2_000, 2_000, 0, 0);
+        assertTrue(mFound.isEmpty());
+
+        mSample.longestStallMs = 12_799;
+        tick(2_000, 2_000, 60, 0);
+
+        assertEquals(PlaybackHealth.KIND_STALLS, mFound.get(0));
     }
 
     /**
@@ -285,6 +347,22 @@ public class PlaybackHealthTest {
         tick(500, 500, 9, 132);
         tick(500, 500, 21, 132);
         assertEquals(1, mFound.size());
+    }
+
+    /**
+     * 9EABRFQF #1, D8W9FGTK #1: the clock stood still 2-4.6 s with no AudioTrack position, the player waiting for its audio to start. A
+     * clock held by an AudioTrack that plays (a SHIELD's timestamp) had one.
+     */
+    @Test
+    public void aClockStillWithNoAudioPositionSaysSo() {
+        aClockStillAtTheStartIsAFreezeNotFrameDrops();
+        assertTrue(mHealth.isClockStillWithoutAudio());
+
+        setUp();
+        mFound.clear();
+        mSample.audioPlayheadMs = 120;
+        aClockStillAtTheStartIsAFreezeNotFrameDrops();
+        assertFalse(mHealth.isClockStillWithoutAudio());
     }
 
     @Test

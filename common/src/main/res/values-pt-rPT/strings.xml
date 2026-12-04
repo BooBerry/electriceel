@@ -145,6 +145,7 @@
     <string name="sorting_alphabetically">Alfabeticamente</string>
     <string name="sorting_last_viewed">Últimos visualizados</string>
     <string name="add_to_playlist_sorting">Ordem de Adicionar/remover da lista de reprodução</string>
+    <string name="playlists_section_sorting">Ordem das listas de reprodução</string>
     <string name="sorting_last_edited">Última edição (como no YouTube)</string>
     <string name="player_pause_when_seek">Pausa ao avançar/recuar</string>
     <string name="playlists_style">Estilo das listas de reprodução</string>
@@ -331,8 +332,10 @@
     <string name="player_show_global_clock">Mostrar sempre o relógio</string>
     <string name="player_show_global_ending_time">Mostrar sempre tempo restante</string>
     <string name="app_corner_clock">Início: relógio no canto superior direito</string>
-    <string name="player_corner_clock">Reprodutor: relógio no canto superior direito</string>
-    <string name="player_corner_ending_time">Reprodutor: tempo restante no canto superior direito</string>
+    <string name="player_corner_clock">Relógio no canto superior direito</string>
+    <string name="player_corner_ending_time">Tempo restante no canto superior direito</string>
+    <string name="player_corner_clocks_auto_hide">Ocultar sempre automaticamente os relógios do canto superior direito</string>
+    <string name="player_corner_clocks_button">Botão dos relógios do canto superior direito</string>
     <string name="uploads_old_look">Reverter para o anterior aspeto de Carregamentos</string>
     <string name="background_playback_activation">Reprodução em segundo plano (ativação)</string>
     <string name="channels_old_look">Reverter para o anterior aspeto de Canais</string>
@@ -656,6 +659,8 @@
     <string name="seek_interval">Intervalo para avançar/recuar</string>
     <string name="seek_interval_sec">%s seg.</string>
     <string name="action_next_frame">Fotograma seguinte</string>
+    <string name="action_auto_hide_clocks">Ocultar automaticamente os relógios</string>
+    <string name="action_always_show_clocks">Mostrar sempre os relógios</string>
     <string name="subtitle_system">Estilo do sistema (Definições Android &gt; Acessibilidade)</string>
     <string name="subtitle_scale">Escala das legendas</string>
     <string name="audio_sync_fix_desc">Método alternativo para sincronizar áudio e vídeo. Considerado obsoleto por alguns mas, em certos casos, pode funcionar.</string>
@@ -970,7 +975,8 @@
     <string name="long_press_for_settings">Toque longo para definições</string>
     <string name="long_press_for_options">Toque longo para opções</string>
     <string name="device_specific_backup">Criar backup apenas deste dispositivo</string>
-    <string name="local_backup">Backup local</string>
+    <string name="local_backup">Backup/restauro local</string>
+    <string name="google_drive_backup_restore">Backup/restauro no Google Drive</string>
     <string name="auto_backup">Backup automático</string>
     <string name="repeat_mode_reverse_list">Reproduzir listas de reprodução ou vídeos dos canais por ordem inversa</string>
     <string name="calm_msg">Estamos a trabalhar neste erro. Procure por atualizações de vez em quando.</string>
@@ -1039,8 +1045,17 @@
     <string name="rounded_card_corners">Cantos arredondados dos cartões</string>
     <string name="app_restore_desc">NOTA: O zip do backup deve ser copiado para esta pasta manualmente ou através do gestor de ficheiros, utilize \'Abrir com\'</string>
     <string name="app_backup_desc">NOTA: O backup será criado em formato zip</string>
+    <string name="restore_smarttube_backup">Restaurar backup do SmartTube</string>
+    <string name="restore_smarttube_backup_desc">As definições e contas do SmartTube, a partir do zip ou da pasta do backup, ou de um zip à sua escolha</string>
+    <string name="choose_backup_file">Escolher um zip de backup</string>
+    <string name="smarttube_backup_access_hint">Sem acesso a todos os ficheiros a aplicação não vê os backups do SmartTube. Escolha o zip num gestor de ficheiros ou abra-o a partir dele com \'Abrir com\'</string>
+    <string name="no_backup_in_file">Nenhum backup em %s</string>
+    <string name="backup_saved_on">Guardado em %s</string>
+    <string name="restore_backup_of">Restaurar %1$s, guardado em %2$s?</string>
+    <string name="msg_restored_start_again">Restaurado. A aplicação vai fechar: abra-a novamente</string>
     <string name="add_video_to_watch_later">Adicionar a Ver mais tarde</string>
     <string name="remove_video_to_watch_later">Remover de Ver mais tarde</string>
+    <string name="add_remove_from_watch_later">Adicionar/remover de Ver mais tarde</string>
     <string name="enable_conscrypt">Ativar Conscrypt</string>
     <string name="enable_conscrypt_desc">Melhora a compatibilidade com HTTPS, TLS e VPN em alguns dispositivos, mas pode ocasionalmente causar problemas de reprodução ou menor desempenho da rede</string>
     <string name="network_settings">Definições de rede</string>

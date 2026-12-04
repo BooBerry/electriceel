@@ -336,7 +336,8 @@ public final class DiagnosticsReport {
         // The format asked for, as a failure's formats say it (see FormatAttempts#toJson), and whether it's the device's default rather
         // than the user's pick: 1080p on a 720p screen over a slow link (NVHZS7YS) and AV1 on a software decoder (XF9KYTK1) said neither
         FormatItem videoFormat = playerData.getFormat(FormatItem.TYPE_VIDEO);
-        video.put("requestedFormat", describeRequested(PlayerFailure.describeVideo(videoFormat)));
+        // Off with audio only, as the audio's with the sound off
+        video.put("requestedFormat", playerData.isVideoOff() ? "off" : describeRequested(PlayerFailure.describeVideo(videoFormat)));
         video.put("requestedFormatDefault", videoFormat != null && videoFormat.equals(playerData.getDefaultVideoFormat()));
         settings.put("video", video);
 
@@ -506,6 +507,8 @@ public final class DiagnosticsReport {
                 return "modern";
             case MainUIData.SKIN_HYBRID:
                 return "hybrid";
+            case MainUIData.SKIN_HYBRID_CLASSIC_PLAYER:
+                return "hybrid-classic-player";
             default:
                 return "classic";
         }

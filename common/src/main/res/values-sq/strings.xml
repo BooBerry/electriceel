@@ -140,6 +140,7 @@
   <string name="sorting_alphabetically">Sipas rendit alfabetik</string>
   <string name="sorting_last_viewed">Parë për herë të fundit</string>
   <string name="add_to_playlist_sorting">Renditja e Shto/Hiq nga lista e luajtjes</string>
+  <string name="playlists_section_sorting">Renditja e kategorisë të listave të luajtjes</string>
   <string name="sorting_last_edited">Redaktuar së fundmi (si në YouTube)</string>
   <string name="player_pause_when_seek">Pezullo gjatë kërkimit</string>
   <string name="playlists_style">Stili i kategorisë të listës së luajtjes</string>
@@ -325,8 +326,10 @@
   <string name="player_show_global_clock">Shfaq gjithmonë orën në ekran</string>
   <string name="player_show_global_ending_time">Shfaq gjithmonë kohën e përfundimit në ekran</string>
   <string name="app_corner_clock">Kryefaqja: Ora në këndin e sipërm djathtas</string>
-  <string name="player_corner_clock">Luajtësi: Ora në këndin e sipërm djathtas</string>
-  <string name="player_corner_ending_time">Luajtësi: Koha e përfundimit në këndin e sipërm djathtas</string>
+  <string name="player_corner_clock">Ora në këndin e sipërm djathtas</string>
+  <string name="player_corner_ending_time">Koha e përfundimit në këndin e sipërm djathtas</string>
+  <string name="player_corner_clocks_auto_hide">Fshih gjithmonë automatikisht orët në këndin e sipërm djathtas</string>
+  <string name="player_corner_clocks_button">Butoni i orëve në këndin e sipërm djathtas</string>
   <string name="uploads_old_look">Rivendos pamjen e vjetër të seksionit Ngarkime</string>
   <string name="background_playback_activation">Luajtja në sfond (aktivizimi)</string>
   <string name="channels_old_look">Rivendos pamjen e vjetër të seksionit Kanale</string>
@@ -641,6 +644,8 @@
   <string name="seek_interval">Intervali i kërkimi</string>
   <string name="seek_interval_sec">%s sek</string>
   <string name="action_next_frame">Kuadri tjetër</string>
+  <string name="action_auto_hide_clocks">Fshih automatikisht orët</string>
+  <string name="action_always_show_clocks">Shfaq gjithmonë orët</string>
   <string name="subtitle_system">Stili i sistemit (Cilësimet e Android &gt; Aksesueshmëria)</string>
   <string name="subtitle_scale">Madhësia e titrave</string>
   <string name="audio_sync_fix_desc">Një mënyrë tjetër për të sinkronizuar tingullin/videon. Ka dalë nga përdorimi, por, në disa raste, mund të ndihmojë.</string>
@@ -939,7 +944,8 @@
   <string name="ipv6_test_desc">Një herë për çdo nisje. Nëse IPv6 dështon, deri në rinisje përdoret vetëm IPv4 që ngarkimi të mos ngecë, dhe luajtësi përdor OkHttp.</string>
   <string name="long_press_for_settings">MBAJ SHTYPUR PËR CILËSIMET</string>
   <string name="device_specific_backup">Kopja rezervë vetëm për këtë pajisje</string>
-  <string name="local_backup">Kopje rezervë lokale</string>
+  <string name="local_backup">Kopje rezervë/rikthim lokal</string>
+  <string name="google_drive_backup_restore">Kopje rezervë/rikthim në Google Drive</string>
   <string name="long_press_for_options">MBAJ SHTYPUR PËR RREGULLIMET</string>
   <string name="speech_engine">Motori i kërkimit me zë</string>
   <string name="auto_backup">Kopje rezervë automatike (një herë në ditë)</string>
@@ -1039,8 +1045,17 @@
   <string name="rounded_card_corners">Cepa të rrumbullakosur të kartave</string>
   <string name="app_restore_desc">SHËNIM: Skedari zip i kopjes rezervë duhet të kopjohet manualisht në këtë dosje ose përmes menaxherit të skedarëve, përdor \'Hap me\'</string>
   <string name="app_backup_desc">SHËNIM: Kopja rezervë do të krijohet në format zip</string>
+  <string name="restore_smarttube_backup">Rikthe kopjen rezervë të SmartTube</string>
+  <string name="restore_smarttube_backup_desc">Cilësimet dhe llogaritë e SmartTube, nga skedari zip ose dosja e kopjes së tij rezervë, ose nga një zip që zgjidhni</string>
+  <string name="choose_backup_file">Zgjidh një zip kopje rezervë</string>
+  <string name="smarttube_backup_access_hint">Pa qasje në të gjithë skedarët aplikacioni nuk i sheh kopjet rezervë të SmartTube. Zgjidh zip-in në një menaxher skedarësh, ose hape prej andej me \'Hap me\'</string>
+  <string name="no_backup_in_file">Nuk ka kopje rezervë në %s</string>
+  <string name="backup_saved_on">Ruajtur më %s</string>
+  <string name="restore_backup_of">Të rikthehet %1$s, ruajtur më %2$s?</string>
+  <string name="msg_restored_start_again">U rikthye. Aplikacioni do të mbyllet: hape përsëri</string>
   <string name="add_video_to_watch_later">Shto te Shiko më vonë</string>
   <string name="remove_video_to_watch_later">Hiq nga Shiko më vonë</string>
+  <string name="add_remove_from_watch_later">Shto/Hiq nga Shiko më vonë</string>
   <string name="enable_conscrypt">Aktivizo Conscrypt</string>
   <string name="enable_conscrypt_desc">Përmirëson përputhshmërinë me HTTPS, TLS dhe VPN në disa pajisje, por ndonjëherë mund të shkaktojë probleme në luajtje ose performancë më të ngadaltë të rrjetit</string>
   <string name="network_settings">Cilësimet e rrjetit</string>

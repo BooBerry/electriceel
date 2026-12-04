@@ -38,8 +38,9 @@ public class BackupAndRestoreHelper implements OnResult {
     public static final String BACKUP_FOLDER_NAME = "SmartTubeBackup";
     private static final int REQ_PICK_FILES = 1001;
     private static final int REQ_ALL_FILES_ACCESS = 1002;
-    // <app_id>_<yyyyMMdd-HHmmss>.zip
-    private static final Pattern BACKUP_ZIP_PATTERN = Pattern.compile("^([A-Za-z]\\w*(?:\\.[A-Za-z]\\w*)+)_(\\d{8}-\\d{6})\\.zip$");
+    // <app_id>_<yyyyMMdd-HHmmss>.zip, or the time in ms: SmartTube's name until 2026-04-29, which it kept for the backups after it.
+    // A copy made next to it: "<name> (1).zip".
+    private static final Pattern BACKUP_ZIP_PATTERN = Pattern.compile("^([A-Za-z]\\w*(?:\\.[A-Za-z]\\w*)+)_(\\d{8}-\\d{6}|\\d{13})(?: \\(\\d+\\))?\\.zip$");
     // Backup zips of this app id that are kept, so auto backup doesn't fill the storage
     private static final int MAX_BACKUP_ZIPS = 7;
     private final Context mContext;
@@ -424,7 +425,8 @@ public class BackupAndRestoreHelper implements OnResult {
     }
 
     /**
-     * Zip name format: &lt;app_id&gt;_&lt;timestamp&gt;.zip, e.g. org.smarttube.stable_20260923-211959.zip
+     * Zip name format: &lt;app_id&gt;_&lt;timestamp&gt;.zip, e.g. org.smarttube.stable_20260923-211959.zip or
+     * org.smarttube.stable_1742700000000.zip
      */
     public static String getZipPackageName(String zipName) {
         if (zipName == null) {

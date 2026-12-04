@@ -24,6 +24,38 @@
             android:importantForAccessibility="no"
             android:scaleType="centerCrop" />
 
+        <!-- A tab of a channel's page (ModernVideoCard.KIND_TAB): its icon at the top and its name at the bottom of the tile, as
+             YouTube draws them. In the reading direction, unlike the badges. -->
+        <LinearLayout
+            android:id="@+id/modern_card_tab"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layoutDirection="locale"
+            android:orientation="vertical"
+            android:padding="@dimen/modern_tab_tile_padding"
+            android:visibility="gone">
+
+            <ImageView
+                android:id="@+id/modern_card_tab_icon"
+                android:layout_width="@dimen/modern_tab_tile_icon"
+                android:layout_height="@dimen/modern_tab_tile_icon"
+                android:importantForAccessibility="no" />
+
+            <TextView
+                android:id="@+id/modern_card_tab_title"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:gravity="bottom|start"
+                android:includeFontPadding="false"
+                android:singleLine="true"
+                android:textAlignment="viewStart"
+                android:textColor="@color/modern_text_secondary"
+                android:textSize="@dimen/modern_tile_title_size"
+                android:textStyle="bold" />
+        </LinearLayout>
+
         <LinearLayout
             android:id="@+id/modern_card_duration_box"
             android:layout_width="wrap_content"

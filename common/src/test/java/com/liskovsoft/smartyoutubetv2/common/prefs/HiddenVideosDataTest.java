@@ -72,13 +72,15 @@ public class HiddenVideosDataTest {
     }
 
     /**
-     * The Unhide section itself, the local lists and a place that's no section: nothing is hidden from them, nor left out of them
+     * The Unhide section itself, the local lists, the playlists and a place that's no section: nothing is hidden from them, nor left
+     * out of them
      */
     @Test
     public void unsupportedSectionsHideNothing() {
         HiddenVideosData data = getData();
         int[] sections = {MediaGroup.TYPE_HIDDEN_VIDEOS, MediaGroup.TYPE_PLAYBACK_QUEUE, MediaGroup.TYPE_UNDEFINED, MediaGroup.TYPE_SETTINGS,
-                MediaGroup.TYPE_BLOCKED_CHANNELS, MediaGroup.TYPE_BLOCKED_AI_CHANNELS};
+                MediaGroup.TYPE_BLOCKED_CHANNELS, MediaGroup.TYPE_BLOCKED_AI_CHANNELS, MediaGroup.TYPE_USER_PLAYLISTS,
+                MediaGroup.TYPE_WATCH_LATER};
 
         for (int sectionId : sections) {
             assertFalse("section " + sectionId, HiddenVideosData.isSupportedSection(sectionId));

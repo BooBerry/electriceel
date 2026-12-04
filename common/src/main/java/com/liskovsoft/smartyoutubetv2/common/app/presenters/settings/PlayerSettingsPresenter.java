@@ -21,6 +21,7 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.EndScreenData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.InfoCardData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MusicAutoplayData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerClockData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.SearchData;
@@ -152,6 +153,23 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
     }
 
     /**
+     * The Time options card of the Player settings, in General: the time of the controls bar (was in Show options) and the top
+     * right corner clocks (were in the Time options of the User interface)
+     */
+    public void showTime() {
+        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.settings_time_options),
+                this::appendTimeRows, mOnFinish);
+    }
+
+    /**
+     * The rows of the panel showTime shows (see SettingsPanel)
+     */
+    public void appendTimeRows(SettingsRows rows) {
+        appendEndingTimeCategory(rows);
+        appendCornerClocksRows(rows);
+    }
+
+    /**
      * The Sleep timer card of the Player settings, in General (was in the General panel)
      */
     public void showSleepTimer() {
@@ -215,8 +233,6 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
      * The rows of the panel showShows shows (see SettingsPanel)
      */
     public void appendShowsRows(SettingsRows settingsPresenter) {
-        appendEndingTimeCategory(settingsPresenter);
-
         List<OptionItem> options = new ArrayList<>();
 
         // No clock and quality info options: the controls show neither (see PlaybackTransportRowPresenter)
@@ -249,7 +265,7 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
                 option -> infoCardData.setShowEnabled(option.isSelected()),
                 infoCardData.isShowEnabled()));
 
-        settingsPresenter.appendCheckedCategory(getContext().getString(R.string.settings_show_options), options);
+        settingsPresenter.appendToggleCategory(getContext().getString(R.string.settings_show_options), options);
     }
 
     /**
@@ -275,7 +291,7 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
                 mPlayerTweaksData.isCommentsPlacedLeft()));
 
         String title = getContext().getString(R.string.settings_places);
-        settingsPresenter.appendCheckedCategory(title, options);
+        settingsPresenter.appendToggleCategory(title, options);
     }
 
     /**
@@ -324,7 +340,7 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
                 },
                 !GlobalPreferences.instance(getContext()).isChannelsServiceEnabled()));
 
-        rows.appendCheckedCategory(getContext().getString(R.string.settings_disable_options), options);
+        rows.appendToggleCategory(getContext().getString(R.string.settings_disable_options), options);
     }
 
     /**
@@ -350,7 +366,7 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
                 option -> mPlayerTweaksData.setAllFormatsUnlocked(option.isSelected()),
                 mPlayerTweaksData.isAllFormatsUnlocked()));
 
-        rows.appendCheckedCategory(getContext().getString(R.string.settings_unlock_options), options);
+        rows.appendToggleCategory(getContext().getString(R.string.settings_unlock_options), options);
     }
 
     /**
@@ -382,7 +398,7 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
                 option -> mPlayerTweaksData.setAmazonFrameDropFixEnabled(option.isSelected()),
                 mPlayerTweaksData.isAmazonFrameDropFixEnabled()));
 
-        rows.appendCheckedCategory(getContext().getString(R.string.settings_frame_options), options);
+        rows.appendToggleCategory(getContext().getString(R.string.settings_frame_options), options);
     }
 
     /**
@@ -436,7 +452,7 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
                 option -> mMediaServiceData.setLegacyUIEnabled(option.isSelected()),
                 mMediaServiceData.isLegacyUIEnabled()));
 
-        rows.appendCheckedCategory(getContext().getString(R.string.settings_fix_options), options);
+        rows.appendToggleCategory(getContext().getString(R.string.settings_fix_options), options);
     }
 
     /**
@@ -532,7 +548,7 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
                 option -> mPlayerTweaksData.setUnsafeAudioFormatsEnabled(option.isSelected()),
                 mPlayerTweaksData.isUnsafeAudioFormatsEnabled()));
 
-        settingsPresenter.appendCheckedCategory(getContext().getString(R.string.settings_audio), options);
+        settingsPresenter.appendToggleCategory(getContext().getString(R.string.settings_audio), options);
     }
 
     private void appendOKButtonCategory(SettingsRows settingsPresenter) {
@@ -639,13 +655,13 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
     }
 
     private void appendVideoSpeedCategory(SettingsRows settingsPresenter) {
-        settingsPresenter.appendSingleButton(UiOptionItem.from(getContext().getString(R.string.video_speed), optionItem -> {
+        settingsPresenter.appendSingleButton(UiOptionItem.menu(UiOptionItem.from(getContext().getString(R.string.video_speed), optionItem -> {
             AppDialogPresenter settingsPresenter2 = AppDialogPresenter.instance(getContext());
             settingsPresenter2.appendCategory(AppDialogUtil.createSpeedListCategory(getContext(), null));
             settingsPresenter2.appendCategory(AppDialogUtil.createRememberSpeedCategory(getContext()));
             settingsPresenter2.appendCategory(AppDialogUtil.createSpeedMiscCategory(getContext()));
             settingsPresenter2.showDialog(getContext().getString(R.string.video_speed));
-        }));
+        })));
     }
 
     private void appendScreenOffTimeoutCategory(SettingsRows settingsPresenter) {
@@ -660,6 +676,7 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
         for (long[] pair : new long[][] {
                 {R.string.auto_frame_rate, PlayerTweaksData.PLAYER_BUTTON_AFR},
                 {R.string.action_sound_off, PlayerTweaksData.PLAYER_BUTTON_SOUND_OFF},
+                {R.string.option_background_playback_only_audio, PlayerTweaksData.PLAYER_BUTTON_AUDIO_ONLY},
                 {R.string.video_rotate, PlayerTweaksData.PLAYER_BUTTON_VIDEO_ROTATE},
                 {R.string.video_flip, PlayerTweaksData.PLAYER_BUTTON_VIDEO_FLIP},
                 {R.string.open_chat, PlayerTweaksData.PLAYER_BUTTON_CHAT},
@@ -670,6 +687,7 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
                 {R.string.action_video_info, PlayerTweaksData.PLAYER_BUTTON_VIDEO_INFO},
                 {R.string.action_timestamps, PlayerTweaksData.PLAYER_BUTTON_TIMESTAMPS},
                 {R.string.action_video_links, PlayerTweaksData.PLAYER_BUTTON_VIDEO_LINKS},
+                {R.string.action_auto_hide_clocks, PlayerTweaksData.PLAYER_BUTTON_CLOCKS},
                 {R.string.action_debug_info, PlayerTweaksData.PLAYER_BUTTON_VIDEO_STATS},
                 {R.string.action_playback_queue, PlayerTweaksData.PLAYER_BUTTON_PLAYBACK_QUEUE},
                 {R.string.screen_dimming, PlayerTweaksData.PLAYER_BUTTON_SCREEN_DIMMING},
@@ -698,7 +716,7 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
             }, mPlayerTweaksData.isPlayerButtonEnabled(pair[1])));
         }
 
-        settingsPresenter.appendCheckedCategory(getContext().getString(R.string.player_buttons), options);
+        settingsPresenter.appendToggleCategory(getContext().getString(R.string.player_buttons), options);
     }
 
     private void appendSeekTypeCategory(SettingsRows settingsPresenter) {
@@ -755,6 +773,37 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
         settingsPresenter.appendRadioCategory(getContext().getString(R.string.player_show_ending_time), options);
     }
 
+    /**
+     * The clock and the ending time in the top right corner of the player (see PlaybackFragment.updateCornerClocks): switches of
+     * the panel itself, beside the time of the controls bar
+     */
+    private void appendCornerClocksRows(SettingsRows settingsPresenter) {
+        PlayerClockData clockData = PlayerClockData.instance(getContext());
+
+        settingsPresenter.appendSingleSwitch(UiOptionItem.from(getContext().getString(R.string.player_corner_clock),
+                option -> mPlayerData.setGlobalClockEnabled(option.isSelected()),
+                mPlayerData.isGlobalClockEnabled()));
+
+        settingsPresenter.appendSingleSwitch(UiOptionItem.from(getContext().getString(R.string.player_corner_ending_time),
+                option -> mPlayerData.setGlobalEndingTimeEnabled(option.isSelected()),
+                mPlayerData.isGlobalEndingTimeEnabled()));
+
+        settingsPresenter.appendSingleSwitch(UiOptionItem.from(getContext().getString(R.string.player_corner_clocks_auto_hide),
+                option -> clockData.setAutoHideEnabled(option.isSelected()),
+                clockData.isAutoHideEnabled()));
+
+        // The button's switch of Button options: auto-hide on or off for the video playing
+        settingsPresenter.appendSingleSwitch(UiOptionItem.from(getContext().getString(R.string.player_corner_clocks_button),
+                option -> {
+                    if (option.isSelected()) {
+                        mPlayerTweaksData.setPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_CLOCKS);
+                    } else {
+                        mPlayerTweaksData.setPlayerButtonDisabled(PlayerTweaksData.PLAYER_BUTTON_CLOCKS);
+                    }
+                },
+                mPlayerTweaksData.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_CLOCKS)));
+    }
+
     private void appendPixelRatioCategory(SettingsRows settingsPresenter) {
         List<OptionItem> options = new ArrayList<>();
 
@@ -802,7 +851,7 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
             options.add(note);
         }
 
-        settingsPresenter.appendCheckedCategory(getContext().getString(R.string.music_autoplay), options);
+        settingsPresenter.appendToggleCategory(getContext().getString(R.string.music_autoplay), options);
     }
 
     private void appendNetworkEngineCategory(SettingsRows settingsPresenter) {
@@ -929,7 +978,7 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
                 option -> mPlayerTweaksData.setQueueRespectsPlaybackMode(option.isSelected()),
                 mPlayerTweaksData.isQueueRespectsPlaybackMode()));
 
-        settingsPresenter.appendCheckedCategory(getContext().getString(R.string.settings_misc_options), options);
+        settingsPresenter.appendToggleCategory(getContext().getString(R.string.settings_misc_options), options);
     }
 
     private void appendDeveloperCategory(SettingsRows settingsPresenter) {
@@ -1002,6 +1051,6 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
         //        option -> mPlayerTweaksData.enableSetOutputSurfaceWorkaround(option.isSelected()),
         //        mPlayerTweaksData.isSetOutputSurfaceWorkaroundEnabled()));
 
-        settingsPresenter.appendCheckedCategory(getContext().getString(R.string.player_tweaks), options);
+        settingsPresenter.appendToggleCategory(getContext().getString(R.string.player_tweaks), options);
     }
 }

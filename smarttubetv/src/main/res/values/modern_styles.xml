@@ -15,6 +15,7 @@
         <item name="modernLogo">@mipmap/app_logo_semi_red</item>
         <item name="modernPlayerScrimControls">@drawable/modern_player_scrim_controls</item>
         <item name="modernPlayerScrimSuggestions">@drawable/modern_player_scrim_suggestions</item>
+        <item name="modernChannelScrim">@drawable/modern_channel_scrim</item>
         <item name="modernTextPrimary">@color/modern_text_primary</item>
         <item name="modernTextSecondary">@color/modern_text_secondary</item>
         <item name="modernTextHeaderUnfocused">@color/modern_text_header_unfocused</item>

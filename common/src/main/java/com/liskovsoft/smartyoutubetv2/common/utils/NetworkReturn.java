@@ -1,4 +1,4 @@
-package com.liskovsoft.smartyoutubetv2.tv.util;
+package com.liskovsoft.smartyoutubetv2.common.utils;
 
 import android.content.Context;
 import android.net.ConnectivityManager;

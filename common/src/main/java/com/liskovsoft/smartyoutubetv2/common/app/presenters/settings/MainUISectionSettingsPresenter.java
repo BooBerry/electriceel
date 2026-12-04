@@ -63,7 +63,8 @@ public class MainUISectionSettingsPresenter extends BasePresenter<Void> implemen
         if (Skins.getSkinIds().size() > 1) {
             items.add(new SettingsItem(context.getString(R.string.settings_skins),
                     () -> MainUISettingsPresenter.instance(context).showSkins(), R.drawable.settings_skin)
-                    .setPanel(rows -> MainUISettingsPresenter.instance(context).appendSkinsRows(rows)));
+                    // Opened again in Classic when Classic is picked on its page (see ModernDialogActivity.onOtherScreensSkinPicked)
+                    .setPanel(rows -> MainUISettingsPresenter.instance(context).appendSkinsRows(rows)).setRebuildable());
         }
         if (HomeScreenPlaylistsData.isSupported(context)) {
             items.add(new SettingsItem(context.getString(R.string.home_screen_channels),

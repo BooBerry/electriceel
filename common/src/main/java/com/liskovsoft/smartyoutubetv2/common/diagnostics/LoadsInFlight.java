@@ -1,0 +1,212 @@
+package com.liskovsoft.smartyoutubetv2.common.diagnostics;
+
+import android.net.Uri;
+import android.os.SystemClock;
+
+import androidx.annotation.Nullable;
+import androidx.annotation.VisibleForTesting;
+
+import com.google.android.exoplayer2.upstream.DataSource;
+import com.google.android.exoplayer2.upstream.DataSpec;
+import com.google.android.exoplayer2.upstream.Loader;
+import com.google.android.exoplayer2.upstream.TransferListener;
+
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * The player's requests being loaded now, each with how far it got: when it was made, when its answer's headers came, the bytes read of
+ * it and when the last came (see #track). A stall tells by them whether the load it waits for trickles in or stopped. XA3TBZEF #1: no
+ * video load finished for 13 s of a 16.9 s stall at 22.2 Mbps of a 27.1 Mbps format; its quality was lowered for being too slow, and
+ * the reload at the lower one didn't play in 8 s either, where a load that had stopped would have wanted another connection. Whatever
+ * the engine. Only the loads' requests (see Loader#getCurrentLoadable): a prefetch isn't waited for.
+ */
+public final class LoadsInFlight {
+    /**
+     * The most told, oldest first: a track's load and the other's, a few more
+     */
+    @VisibleForTesting
+    static final int MAX_TOLD = 8;
+    /**
+     * The most kept: every request is closed when it ends (see DataSource#close), this keeps one that wasn't from piling up
+     */
+    private static final int MAX_KEPT = 16;
+    private static final List<Load> sLoads = new ArrayList<>();
+    @VisibleForTesting
+    static VideoStarts.Clock sClock = SystemClock::elapsedRealtime;
+
+    /**
+     * Written on the load's thread alone: no lock for its progress
+     */
+    private static final class Load {
+        final long startMs;
+        @Nullable
+        final String load;
+        volatile long openedMs = -1;
+        volatile long bytes;
+        volatile long lastByteMs = -1;
+
+        Load(long startMs, @Nullable String load) {
+            this.startMs = startMs;
+            this.load = load;
+        }
+    }
+
+    private LoadsInFlight() {
+    }
+
+    /**
+     * Its requests are told while they're loaded (see #describe)
+     */
+    public static DataSource track(DataSource dataSource) {
+        return new Tracker(dataSource);
+    }
+
+    /**
+     * For a stall (see FormatAttempts#addStallDetails): each request loaded now, oldest first, as {load (e.g. "video chunk"), ms (since it
+     * was made), openedMs (when its answer's headers came, after it was made; null till they do), bytes (read of its body), byteAgoMs
+     * (since the last of them came; null for none)}. Null for none.
+     */
+    @Nullable
+    public static synchronized JSONArray describe() {
+        long now = sClock.now();
+        JSONArray result = new JSONArray();
+
+        try {
+            for (int i = 0; i < sLoads.size() && i < MAX_TOLD; i++) {
+                Load load = sLoads.get(i);
+                long openedMs = load.openedMs;
+                long lastByteMs = load.lastByteMs;
+                JSONObject item = new JSONObject();
+                item.put("load", load.load != null ? load.load : JSONObject.NULL);
+                item.put("ms", Math.max(0, now - load.startMs));
+                item.put("openedMs", openedMs >= 0 ? Math.max(0, openedMs - load.startMs) : JSONObject.NULL);
+                item.put("bytes", load.bytes);
+                item.put("byteAgoMs", lastByteMs >= 0 ? Math.max(0, now - lastByteMs) : JSONObject.NULL);
+                result.put(item);
+            }
+        } catch (JSONException e) {
+            throw new IllegalStateException(e);
+        }
+
+        return result.length() > 0 ? result : null;
+    }
+
+    @VisibleForTesting
+    static synchronized void reset() {
+        sLoads.clear();
+    }
+
+    private static synchronized void add(Load load) {
+        sLoads.add(load);
+
+        if (sLoads.size() > MAX_KEPT) {
+            sLoads.remove(0);
+        }
+    }
+
+    private static synchronized void remove(Load load) {
+        sLoads.remove(load);
+    }
+
+    private static final class Tracker implements DataSource {
+        private final DataSource mDataSource;
+        /**
+         * Of the request open, null for none (e.g. not a load's, not a network one)
+         */
+        @Nullable
+        private Load mLoad;
+
+        Tracker(DataSource dataSource) {
+            mDataSource = dataSource;
+        }
+
+        @Override
+        public void addTransferListener(TransferListener transferListener) {
+            mDataSource.addTransferListener(transferListener);
+        }
+
+        @Override
+        public long open(DataSpec dataSpec) throws IOException {
+            end();
+            Loader.Loadable loadable = Loader.getCurrentLoadable();
+            Load load = loadable != null && isNetwork(dataSpec) ? new Load(sClock.now(), Connections.describeLoad(loadable)) : null;
+
+            if (load != null) {
+                mLoad = load;
+                add(load);
+            }
+
+            try {
+                long length = mDataSource.open(dataSpec);
+
+                if (load != null) {
+                    load.openedMs = sClock.now();
+                }
+
+                return length;
+            } catch (IOException | RuntimeException e) {
+                // A try of its load that ended (see LoadErrors)
+                end();
+                throw e;
+            }
+        }
+
+        @Override
+        public int read(byte[] buffer, int offset, int readLength) throws IOException {
+            int read = mDataSource.read(buffer, offset, readLength);
+            Load load = mLoad;
+
+            if (load != null && read > 0) {
+                load.bytes += read;
+                load.lastByteMs = sClock.now();
+            }
+
+            return read;
+        }
+
+        @Nullable
+        @Override
+        public Uri getUri() {
+            return mDataSource.getUri();
+        }
+
+        @Override
+        public Map<String, List<String>> getResponseHeaders() {
+            return mDataSource.getResponseHeaders();
+        }
+
+        @Override
+        public void close() throws IOException {
+            try {
+                mDataSource.close();
+            } finally {
+                end();
+            }
+        }
+
+        private void end() {
+            Load load = mLoad;
+            mLoad = null;
+
+            if (load != null) {
+                remove(load);
+            }
+        }
+
+        /**
+         * A file or an asset isn't a request
+         */
+        private static boolean isNetwork(DataSpec dataSpec) {
+            String scheme = dataSpec.uri.getScheme();
+
+            return "http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme);
+        }
+    }
+}

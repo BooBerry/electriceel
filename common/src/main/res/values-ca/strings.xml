@@ -138,6 +138,7 @@
   <string name="sorting_alphabetically">Alfabèticament</string>
   <string name="sorting_last_viewed">Darrera visita</string>
   <string name="add_to_playlist_sorting">Ordenació d\'Afegeix/elimina de la llista de reproducció</string>
+  <string name="playlists_section_sorting">Ordenació de la secció de llistes de reproducció</string>
   <string name="sorting_last_edited">Darrera edició (com a YouTube)</string>
   <string name="player_pause_when_seek">	Pausa en cercar</string>
   <string name="playlists_style">Estil de la secció de llistes de reproducció</string>
@@ -620,6 +621,8 @@
   <string name="seek_interval">Cerca interval</string>
   <string name="seek_interval_sec">%s segons</string>
   <string name="action_next_frame">Fotograma següent</string>
+  <string name="action_auto_hide_clocks">Amaga automàticament els rellotges</string>
+  <string name="action_always_show_clocks">Mostra sempre els rellotges</string>
   <string name="subtitle_system">Estil del sistema (Configuració d\'Android &gt; Accessibilitat)</string>
   <string name="subtitle_scale">Escala de subtítols</string>
   <string name="audio_sync_fix_desc">Una forma alternativa de sincronitzar àudio/vídeo. Es considera obsolet, però, en alguns casos, pot ajudar.</string>
@@ -797,8 +800,10 @@
   <string name="msg_player_error_subtitle_renderer">El format de SUBTÍTOLS seleccionat no és compatible.\nProveu de seleccionar-ne un altre prement llargament el botó CC al reproductor.\nSi això no ajuda, proveu de reiniciar el dispositiu.</string>
   <string name="player_unexpected_error">Error de reproducció inesperat</string>
   <string name="app_corner_clock">Inici: rellotge a la cantonada superior dreta</string>
-  <string name="player_corner_clock">Reproductor: rellotge a la cantonada superior dreta</string>
-  <string name="player_corner_ending_time">Reproductor: hora de finalització a la cantonada superior dreta</string>
+  <string name="player_corner_clock">Rellotge a la cantonada superior dreta</string>
+  <string name="player_corner_ending_time">Hora de finalització a la cantonada superior dreta</string>
+  <string name="player_corner_clocks_auto_hide">Ocultació automàtica permanent dels rellotges de dalt a la dreta</string>
+  <string name="player_corner_clocks_button">Botó dels rellotges de la cantonada superior dreta</string>
   <string name="pin_playlist">Afegeix la llista de reproducció a la barra lateral</string>
   <string name="pin_channel">Afegeix el canal a la barra lateral</string>
   <string name="unpin_group_from_sidebar">Elimina el grup de subscripcions</string>
@@ -977,7 +982,8 @@
   <string name="long_press_for_settings">PREMEU LLARGAMENT PER A LA CONFIGURACIÓ</string>
   <string name="long_press_for_options">PREMEU LLARGAMENT PER A LES OPCIONS</string>
   <string name="device_specific_backup">Còpia de seguretat només per a aquest dispositiu</string>
-  <string name="local_backup">Còpia de seguretat local</string>
+  <string name="local_backup">Còpia de seguretat/restauració local</string>
+  <string name="google_drive_backup_restore">Còpia de seguretat/restauració a Google Drive</string>
   <string name="auto_backup">Còpia de seguretat automàtica (un cop al dia)</string>
   <string name="repeat_mode_reverse_list">Reprodueix els vídeos de la llista o del canal en ordre invers</string>
   <string name="calm_msg">Estem solucionant el problema. Comproveu si hi ha actualitzacions de tant en tant</string>
@@ -1038,8 +1044,17 @@
   <string name="rounded_card_corners">Cantonades arrodonides de les targetes</string>
   <string name="app_restore_desc">NOTA: El zip de la còpia de seguretat s\'ha de copiar a aquesta carpeta manualment o amb l\'explorador de fitxers; feu servir «Obre amb»</string>
   <string name="app_backup_desc">NOTA: La còpia de seguretat es crearà en format zip</string>
+  <string name="restore_smarttube_backup">Restaura la còpia de seguretat de SmartTube</string>
+  <string name="restore_smarttube_backup_desc">La configuració i els comptes de SmartTube, del zip o la carpeta de la seva còpia, o d\'un zip que triïs</string>
+  <string name="choose_backup_file">Tria un zip de còpia de seguretat</string>
+  <string name="smarttube_backup_access_hint">Sense «Accés a tots els fitxers» l\'aplicació no veu les còpies de SmartTube. Tria el zip en un explorador de fitxers, o obre\'l des d\'allà amb «Obre amb»</string>
+  <string name="no_backup_in_file">No hi ha cap còpia de seguretat a %s</string>
+  <string name="backup_saved_on">Desada el %s</string>
+  <string name="restore_backup_of">Vols restaurar %1$s, desada el %2$s?</string>
+  <string name="msg_restored_start_again">Restaurat. L\'aplicació es tancarà: torna-la a obrir</string>
   <string name="add_video_to_watch_later">Afegeix a Mira-ho més tard</string>
   <string name="remove_video_to_watch_later">Elimina de Mira-ho més tard</string>
+  <string name="add_remove_from_watch_later">Afegeix/elimina de Mira-ho més tard</string>
   <string name="enable_conscrypt">Activa Conscrypt</string>
   <string name="enable_conscrypt_desc">Millora la compatibilitat amb HTTPS, TLS i VPN en alguns dispositius, però de vegades pot causar problemes de reproducció o un rendiment de xarxa més lent</string>
   <string name="network_settings">Configuració de xarxa</string>

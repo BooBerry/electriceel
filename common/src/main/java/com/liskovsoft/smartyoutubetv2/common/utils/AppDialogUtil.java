@@ -294,7 +294,8 @@ public class AppDialogUtil {
 
         PlayerData playerData = PlayerData.instance(context);
         PlayerTweaksData playerTweaksData = PlayerTweaksData.instance(context);
-        FormatItem selectedFormat = playerData.getFormat(FormatItem.TYPE_VIDEO);
+        // The one chosen, with the video off too (audio only, see PlayerData#setVideoOff): picked, it turns the video on again
+        FormatItem selectedFormat = playerData.getSavedVideoFormat();
         boolean isPresetSelection = selectedFormat != null && selectedFormat.isPreset();
         boolean isAllFormatsUnlocked = playerTweaksData.isAllFormatsUnlocked();
         boolean isHdrHidden = false;
@@ -538,7 +539,7 @@ public class AppDialogUtil {
         items.add(enableSwitch);
         items.add(audioDelay);
 
-        return OptionCategory.from(AUDIO_DELAY_ID, OptionCategory.TYPE_CHECKBOX_LIST, title, items);
+        return OptionCategory.toggleList(AUDIO_DELAY_ID, title, items);
     }
 
     public static OptionCategory createAudioVolumeCategory(Context context) {
@@ -936,7 +937,7 @@ public class AppDialogUtil {
 
         String title = context.getString(R.string.player_other);
 
-        return OptionCategory.from(PLAYER_SPEED_MISC_ID, OptionCategory.TYPE_CHECKBOX_LIST, title, options);
+        return OptionCategory.toggleList(PLAYER_SPEED_MISC_ID, title, options);
     }
 
     public static OptionCategory createPlaybackModeCategory(Context context) {

@@ -80,6 +80,7 @@ public final class SabrExtractorInput implements ExtractorInput {
             sabrStream.onNewResponse();
         }
 
+        sabrStream.onResponseStart();
         this.input = input;
         position = input.getPosition();
         startPosition = position;

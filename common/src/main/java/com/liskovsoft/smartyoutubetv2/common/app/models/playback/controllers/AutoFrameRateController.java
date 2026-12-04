@@ -435,7 +435,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         options.add(skip24RateOption);
         options.add(skipShortsOption);
 
-        return OptionCategory.from(AUTO_FRAME_RATE_ID, OptionCategory.TYPE_CHECKBOX_LIST, afrEnable, options);
+        return OptionCategory.toggleList(AUTO_FRAME_RATE_ID, afrEnable, options);
     }
 
     public static OptionCategory createAutoFrameRatePauseCategory(Context context, PlayerData playerData) {
@@ -480,7 +480,9 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         }
 
         // NOTE: Avoid detecting shorts by Video.isShorts. Because this is working only in certain places (e.g. Shorts section).
-        return isEmbedPlayer() || getPlayer().getDurationMs() <= SHORTS_DURATION_MIN_MS || isSkipShortsPrefs();
+        // Audio only: no frames to match the display to, and no mode switch to hold the playback for (see maybeHoldPlayback)
+        return isEmbedPlayer() || getPlayer().getDurationMs() <= SHORTS_DURATION_MIN_MS || isSkipShortsPrefs()
+                || getPlayerData().isVideoOff();
     }
 
     private boolean isSkipShortsPrefs() {

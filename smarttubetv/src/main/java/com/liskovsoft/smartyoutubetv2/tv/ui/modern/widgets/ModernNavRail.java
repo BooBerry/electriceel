@@ -32,6 +32,7 @@ import com.bumptech.glide.request.RequestListener;
 import com.bumptech.glide.request.target.Target;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.BrowseSection;
 import com.liskovsoft.smartyoutubetv2.common.utils.ImageRefresh;
+import com.liskovsoft.smartyoutubetv2.common.utils.NetworkReturn;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.browse.RailModel;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernColorScheme;
@@ -39,7 +40,6 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernIcons;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernRtl;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernText;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernTheme;
-import com.liskovsoft.smartyoutubetv2.tv.util.NetworkReturn;
 import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
 
 import java.util.ArrayList;
@@ -379,7 +379,11 @@ public class ModernNavRail extends FrameLayout {
         switch (entry.type) {
             case TYPE_ACCOUNT:
                 ((ImageView) item.findViewById(R.id.modern_rail_icon)).setImageResource(R.drawable.modern_ic_account_circle);
-                item.setOnClickListener(v -> mListener.onAccountClicked());
+                item.setOnClickListener(v -> {
+                    // Now, not after the focus delay: the account picker takes the focus, which would cancel it
+                    showTopSection();
+                    mListener.onAccountClicked();
+                });
                 item.setOnLongClickListener(v -> {
                     mListener.onAccountLongClicked();
                     return true;
@@ -435,12 +439,40 @@ public class ModernNavRail extends FrameLayout {
 
         mHandler.removeCallbacks(mPendingFocus);
 
-        if (entry != null && entry.type == TYPE_SECTION && entry.id != mSelectedId) {
+        if (entry == null) {
+            return;
+        }
+
+        if (entry.type == TYPE_ACCOUNT) {
+            // The account entry shows the top section, not the one shown before
+            mPendingFocus = this::showTopSection;
+        } else if (entry.id != mSelectedId) {
             mPendingFocus = () -> {
                 mSelectedId = entry.id;
                 mListener.onSectionFocused(entry.id);
             };
-            mHandler.postDelayed(mPendingFocus, SECTION_FOCUS_DELAY_MS);
+        } else {
+            return;
+        }
+
+        mHandler.postDelayed(mPendingFocus, SECTION_FOCUS_DELAY_MS);
+    }
+
+    /**
+     * The section the account entry shows: the top one
+     */
+    private void showTopSection() {
+        mHandler.removeCallbacks(mPendingFocus);
+
+        if (mModel == null || mModel.size() == 0) {
+            return;
+        }
+
+        int sectionId = mModel.get(0).getId();
+
+        if (sectionId != mSelectedId) {
+            mSelectedId = sectionId;
+            mListener.onSectionFocused(sectionId);
         }
     }
 

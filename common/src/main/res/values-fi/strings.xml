@@ -134,6 +134,7 @@
   <string name="sorting_alphabetically">Aakkosittain</string>
   <string name="sorting_last_viewed">Viimeksi katsotut</string>
   <string name="add_to_playlist_sorting">Lisää/poista soittolistasta -lajittelu</string>
+  <string name="playlists_section_sorting">Soittolistojen lajittelu</string>
   <string name="sorting_last_edited">Viimeksi muokatut (kuten YouTubessa)</string>
   <string name="player_pause_when_seek">Pysäytä selauksen ajaksi</string>
   <string name="playlists_style">Soittolistan tyyli</string>
@@ -609,6 +610,8 @@
   <string name="seek_interval">Hakuväli</string>
   <string name="seek_interval_sec">%s sec</string>
   <string name="action_next_frame">Seuraava ruutu</string>
+  <string name="action_auto_hide_clocks">Piilota kellot automaattisesti</string>
+  <string name="action_always_show_clocks">Näytä kellot aina</string>
   <string name="subtitle_system">Järjestelmän tyyli (Android-asetukset -&gt; Esteettömyys)</string>
   <string name="subtitle_scale">Tekstityksen koko</string>
   <string name="audio_sync_fix_desc">Vaihtoehtoinen tapa synkronoida ääni/video. Jissain tapauksissa tämä voi auttaa.</string>
@@ -896,8 +899,10 @@
   <string name="pin_channel">Lisää kanava sivuvalikkoon</string>
   <string name="pin_playlist">Lisää soittolista sivuvalikkoon</string>
   <string name="app_corner_clock">Koti: kello oikeassa yläkulmassa</string>
-  <string name="player_corner_clock">Videosoitin: kello oikeassa yläkulmassa</string>
-  <string name="player_corner_ending_time">Videosoitin: oikeassa yläkulmassa päättymisaika</string>
+  <string name="player_corner_clock">Kello oikeassa yläkulmassa</string>
+  <string name="player_corner_ending_time">Oikeassa yläkulmassa päättymisaika</string>
+  <string name="player_corner_clocks_auto_hide">Piilota oikean yläkulman kellot aina automaattisesti</string>
+  <string name="player_corner_clocks_button">Oikean yläkulman kellojen painike</string>
   <string name="share_qr_link">Jaa linkki (QR-koodi)</string>
   <string name="hide_upcoming_channel">Piilota tulevat kanavalta</string>
   <string name="hide_upcoming_home">Piilota tulevat koti-näkymästä</string>
@@ -944,7 +949,8 @@
   <string name="long_press_for_settings">Pitkä painallus -&gt; asetuksiin</string>
   <string name="long_press_for_options">Pitkä painallus -&gt; vaihtoehtoihin</string>
   <string name="device_specific_backup">Varmuuskopiointi vain tätä laitetta varten</string>
-  <string name="local_backup">Paikallinen varmuuskopiointi</string>
+  <string name="local_backup">Paikallinen varmuuskopiointi/palautus</string>
+  <string name="google_drive_backup_restore">Google Drive -varmuuskopiointi/-palautus</string>
   <string name="auto_backup">Automaattinen varmuuskopiointi (kerran päivässä)</string>
   <string name="repeat_mode_reverse_list">Toista soittolistan tai kanavan videot käänteisessä järjestyksessä</string>
   <string name="calm_msg">Korjaamme ongelmaa. Tarkista päivitykset aika ajoin</string>
@@ -1034,6 +1040,14 @@
   <string name="player_chapter_notification2">Siirry seuraavaan lukuun napsauttamalla ilmoitusta</string>
   <string name="app_restore_desc">Varmuuskopiotiedosto zip tulee kopioida tähän kansioon manuaalisesti tai tiedostonhallinnassa käyttämällä \'Avaa sovelluksella\' -toimintoa.</string>
   <string name="app_backup_desc">Varmuuskopio luodaan zip-muodossa</string>
+  <string name="restore_smarttube_backup">Palauta SmartTuben varmuuskopio</string>
+  <string name="restore_smarttube_backup_desc">SmartTuben asetukset ja tilit sen varmuuskopio-zipistä tai -kansiosta tai valitsemastasi zipistä</string>
+  <string name="choose_backup_file">Valitse varmuuskopio-zip</string>
+  <string name="smarttube_backup_access_hint">Ilman pääsyä kaikkiin tiedostoihin sovellus ei näe SmartTuben varmuuskopioita. Valitse zip tiedostonhallinnassa tai avaa se sieltä \'Avaa sovelluksella\' -toiminnolla</string>
+  <string name="no_backup_in_file">Tiedostossa %s ei ole varmuuskopiota</string>
+  <string name="backup_saved_on">Tallennettu %s</string>
+  <string name="restore_backup_of">Palautetaanko %1$s, tallennettu %2$s?</string>
+  <string name="msg_restored_start_again">Palautettu. Sovellus sulkeutuu: avaa se uudelleen</string>
   <string name="remove_from_search_history">Poista hakuhistoriasta</string>
   <string name="hide_local">Piilota (paikallisesti)</string>
   <string name="unhide">Näytä uudelleen</string>
@@ -1098,6 +1112,7 @@
     <string name="added_to_home_rows">Lisätty Kotiin</string>
     <string name="removed_from_home_rows">Poistettu Kodista</string>
   <string name="remove_video_to_watch_later">Poista ”Katso myöhemmin” listalta</string>
+  <string name="add_remove_from_watch_later">Lisää/poista ”Katso myöhemmin” listalta</string>
   <string name="player_toggle_speed">Nopeuden kytkeminen päälle/pois</string>
   <plurals name="hours">
         <item quantity="one">%s tunti</item>

@@ -23,6 +23,31 @@ public class OptionCategory {
         return new OptionCategory(title, items, TYPE_CHECKBOX_LIST);
     }
 
+    /**
+     * A checked list whose items are each a switch (see {@link OptionItem#setToggle}): settings of their own, not choices of one
+     * setting. Notes, separators, labels, menus and radio items keep their own rows.
+     */
+    public static OptionCategory toggleList(CharSequence title, List<OptionItem> items) {
+        return checkedList(title, markToggles(items));
+    }
+
+    /**
+     * See {@link #toggleList(CharSequence, List)}
+     */
+    public static OptionCategory toggleList(int id, CharSequence title, List<OptionItem> items) {
+        return from(id, TYPE_CHECKBOX_LIST, title, markToggles(items));
+    }
+
+    private static List<OptionItem> markToggles(List<OptionItem> items) {
+        for (OptionItem item : items) {
+            if (!item.isNote() && !item.isSeparator() && !item.isLabel() && !item.isMenu() && item.getRadio() == null) {
+                item.setToggle(true);
+            }
+        }
+
+        return items;
+    }
+
     public static OptionCategory stringList(CharSequence title, List<OptionItem> items) {
         return new OptionCategory(title, items, TYPE_STRING_LIST);
     }

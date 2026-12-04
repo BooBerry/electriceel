@@ -11,6 +11,7 @@ import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.TrackSelectorMan
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.MediaTrack;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
+import com.liskovsoft.youtubeapi.videoinfo.V2.ClientAttempts;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -362,6 +363,29 @@ public class FormatAttemptsTest {
     }
 
     /**
+     * FE3H8Z7Z: a start left before it played is written up once its video ended here. Its servers keep their numbers till the next
+     * video asks its own first.
+     */
+    @Test
+    public void aLeftVideosServersKeepTheirNumbersTillTheNextOnesFirstRequest() throws Exception {
+        FormatAttempts.onNewVideo(getContext(), "video");
+        FormatAttempts.onPrepare();
+        FormatAttempts.onRequest("rr1---sn-a.googlevideo.com");
+        FormatAttempts.onRequest("r3---sn-b.googlevideo.com");
+        FormatAttempts.end(getContext());
+
+        assertEquals(1, FormatAttempts.getHostNumber("rr1---sn-a.googlevideo.com"));
+        assertEquals(2, FormatAttempts.getHostNumber("r3---sn-b.googlevideo.com"));
+
+        FormatAttempts.onNewVideo(getContext(), "next");
+        FormatAttempts.onPrepare();
+        FormatAttempts.onRequest("r3---sn-b.googlevideo.com");
+
+        assertEquals(1, FormatAttempts.getHostNumber("r3---sn-b.googlevideo.com"));
+        assertEquals(-1, FormatAttempts.getHostNumber("rr1---sn-a.googlevideo.com"));
+    }
+
+    /**
      * The engine restarted with the same format and nothing failed: the try goes on, with the new source's servers
      */
     @Test
@@ -632,6 +656,55 @@ public class FormatAttemptsTest {
             playerData.setFormat(savedVideo);
             playerData.setFormat(savedAudio);
         }
+    }
+
+    /**
+     * 3FE9JHPQ: every card preview on TV_SAMSUNG's DASH was refused with 403, and nothing told why. A refused preview tells how old its
+     * formats were, whether they were made before its load asked (cached), and its fetch's answers.
+     */
+    @Test
+    public void aRefusedPreviewTellsItsFormatsAgeAndFetch() throws Exception {
+        ClientAttempts.clear("V1MK9244sE8");
+        ClientAttempts.record("V1MK9244sE8", ClientAttempts.Attempt.ok("TV_SAMSUNG"));
+        FormatAttempts.onNewVideo(getContext(), "V1MK9244sE8");
+        long now = System.currentTimeMillis();
+        FormatAttempts.onFormatsMade(now - 12_000, now - 1_000);
+        PlayerFailure failure = PlayerFailure.create(getContext(), PlayerFailure.KIND_TRACK_LOAD_ERROR);
+
+        FormatAttempts.addRefusedPreviewDetails(failure, "V1MK9244sE8");
+        failure.record();
+
+        JSONObject event = mLog.readAll().get(0);
+        assertTrue(event.getJSONObject("details").getLong("formatsAgeMs") >= 12_000);
+        assertTrue(event.getJSONObject("details").getBoolean("formatsReused"));
+        assertEquals("TV_SAMSUNG", event.getJSONArray("clientAttempts").getJSONObject(0).getString("client"));
+    }
+
+    /**
+     * The longest stall that ended: a seek's buffering isn't one, one going on isn't over yet
+     */
+    @Test
+    public void theLongestStallThatEndedIsKept() throws Exception {
+        long[] now = {1_000_000};
+        FormatAttempts.sClock = () -> now[0];
+        FormatAttempts.onNewVideo(getContext(), "video");
+        FormatAttempts.onTracks(VP9_4K, FormatItem.AUDIO_HQ_MP4A);
+        FormatAttempts.onPlaying(true);
+        now[0] += 10_000;
+
+        FormatAttempts.onBuffering();
+        now[0] += 12_800;
+        FormatAttempts.onPlaying(true);
+        now[0] += 10_000;
+        FormatAttempts.onBuffering();
+        now[0] += 2_000;
+        FormatAttempts.onPlaying(true);
+        now[0] += 10_000;
+        FormatAttempts.onBuffering();
+        now[0] += 20_000;
+
+        assertEquals(12_800, FormatAttempts.getLongestStallMs());
+        assertEquals(34_800, FormatAttempts.getStallMs());
     }
 
     @Test

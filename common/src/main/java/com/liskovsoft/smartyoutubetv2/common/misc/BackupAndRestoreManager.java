@@ -237,14 +237,22 @@ public class BackupAndRestoreManager implements MotherActivity.OnPermissions {
     private void restoreData(String backupName) {
         Log.d(TAG, "App just updated. Restoring data...");
 
-        File currentBackup = getBackupCheck(backupName);
+        restoreFromDir(getBackupCheck(backupName));
+    }
+
+    /**
+     * Restores the backup in the folder (the one that holds shared_prefs and files) and closes the app
+     *
+     * @return false if there's no backup in it (nothing is changed)
+     */
+    public boolean restoreFromDir(@Nullable File currentBackup) {
         File sharedPrefsBackupDir = new File(currentBackup, SHARED_PREFS_SUBDIR);
         File filesBackupDir = new File(currentBackup, FILES_SUBDIR);
 
-        if (FileHelpers.isEmpty(sharedPrefsBackupDir)) {
+        if (currentBackup == null || FileHelpers.isEmpty(sharedPrefsBackupDir)) {
             Log.d(TAG, "Oops. Backup folder is empty.");
             MessageHelpers.showLongMessage(mContext, "Oops. Backup folder is empty.");
-            return;
+            return false;
         }
 
         // The restored settings don't overwrite the other devices of the storage sync's group: the group's are taken instead.
@@ -263,11 +271,14 @@ public class BackupAndRestoreManager implements MotherActivity.OnPermissions {
         debuggingData.onBackupRestored(mContext);
         fixFileNames(mSharedPrefsDir);
 
-        MessageHelpers.showMessage(mContext, R.string.msg_done);
+        // The app closes: on a TV it looked like a crash
+        MessageHelpers.showLongMessage(mContext, R.string.msg_restored_start_again);
 
         // NOTE: Don't restart the app, just kill. The reboot will broke the files.
         // To apply settings we need to kill the app
         new Handler(mContext.getMainLooper()).postDelayed(() -> Runtime.getRuntime().exit(0), 1_000);
+
+        return true;
     }
 
     /**

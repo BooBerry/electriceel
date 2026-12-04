@@ -27,6 +27,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.mediaserviceinterfaces.oauth.Account;
+import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.BrowseSection;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.SettingsGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
@@ -632,7 +633,19 @@ public class ModernBrowseFragment extends Fragment implements BrowseView, Modern
             mAccountPicker.setListener(new ModernAccountPickerView.Listener() {
                 @Override
                 public void onAccountSelected(@Nullable Account account) {
+                    Account selected = MediaServiceManager.instance().getSelectedAccount();
                     AccountSelectionPresenter.instance(getContext()).selectAccount(account);
+
+                    // The top of the sidebar, not the section shown before
+                    if (!Helpers.equals(account, selected)) {
+                        // The new account's sidebar is its own
+                        mPresenter.selectTopSection();
+                    } else if (mRailModel.size() > 0 && mRailModel.get(0).getId() != mSectionId) {
+                        // The same account: as a click in the rail, the section left keeps its position (shown again,
+                        // the top would load again)
+                        selectSection(0, true);
+                    }
+
                     hideAccountPicker();
                 }
 

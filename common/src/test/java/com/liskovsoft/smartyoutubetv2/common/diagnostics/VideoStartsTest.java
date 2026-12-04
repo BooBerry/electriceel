@@ -109,6 +109,60 @@ public class VideoStartsTest {
     }
 
     /**
+     * 1K88X8R9 #1: a live seek's audio began 4.9 s past its target and the picture stood 4.6 s. Each track's first segment says where in
+     * the media it begins, the one still loading too; not known, nothing is said. Not SABR's: its times are guesses when asked for.
+     */
+    @Test
+    public void eachFirstSegmentSaysWhereInTheMediaItBegins() {
+        mFixture.at(0);
+        VideoStarts.start(VIDEO_ID, VideoStart.TRIGGER_OPEN);
+        VideoStarts.onFetch(VIDEO_ID);
+        mFixture.at(250);
+        VideoStarts.onFormats(VIDEO_ID, "TV");
+        VideoStarts.onProtocol(PlayerFailure.PROTOCOL_DASH);
+        VideoStarts.onPrepare();
+        VideoStarts.onLoadStarted(false, false, true, T0 + 400, 32_825_000);
+        VideoStarts.onLoad(false, false, true, T0 + 400, T0 + 560, 82_000, 32_825_000);
+        VideoStarts.onLoadStarted(false, true, false, T0 + 590, 32_820_000);
+        mFixture.at(2_500);
+        VideoStarts.abandon(VideoStart.OUTCOME_LEFT);
+
+        VideoStart start = last();
+
+        assertStage(find(start, VideoStarts.STAGE_FIRST_AUDIO_CHUNK), VideoStarts.STAGE_FIRST_AUDIO_CHUNK, "82 KB, from 9:07:05.0", 1, 400,
+                560);
+        assertStage(find(start, VideoStarts.STAGE_FIRST_VIDEO_CHUNK), VideoStarts.STAGE_FIRST_VIDEO_CHUNK,
+                "still loading, from 9:07:00.0", 1, 590, 2_500);
+    }
+
+    /**
+     * A SABR start: its chunks' times are guesses (a video's first is 0:00 whatever the position), left out; the segment's start its media
+     * header said is told
+     */
+    @Test
+    public void aSabrFirstSegmentSaysWhereItsMediaHeaderSaidItBegins() {
+        mFixture.at(0);
+        VideoStarts.start(VIDEO_ID, VideoStart.TRIGGER_OPEN);
+        VideoStarts.onFetch(VIDEO_ID);
+        mFixture.at(250);
+        VideoStarts.onFormats(VIDEO_ID, "TV");
+        VideoStarts.onProtocol(PlayerFailure.PROTOCOL_SABR);
+        VideoStarts.onPrepare();
+        VideoStarts.onLoadStarted(false, false, true, T0 + 400, 0);
+        VideoStarts.onLoad(false, false, true, T0 + 400, T0 + 560, 160_000, 0, false);
+        VideoStarts.onLoadStarted(false, true, false, T0 + 590, 0);
+        VideoStarts.onLoad(false, true, false, T0 + 590, T0 + 900, 2_900_000, 650_000, true);
+        mFixture.at(2_500);
+        VideoStarts.abandon(VideoStart.OUTCOME_LEFT);
+
+        VideoStart start = last();
+
+        assertStage(find(start, VideoStarts.STAGE_FIRST_AUDIO_CHUNK), VideoStarts.STAGE_FIRST_AUDIO_CHUNK, "160 KB", 1, 400, 560);
+        assertStage(find(start, VideoStarts.STAGE_FIRST_VIDEO_CHUNK), VideoStarts.STAGE_FIRST_VIDEO_CHUNK, "2.9 MB, from 10:50.0", 1, 590,
+                900);
+    }
+
+    /**
      * Played at its first frame, there was no wait to tell of: no rows for one, whatever it loaded by then
      */
     @Test
@@ -969,6 +1023,35 @@ public class VideoStartsTest {
     }
 
     /**
+     * CQ4YADYT #1: an engine restart took 5.2 s, and nothing told what took it. Its release and the next player's build are told apart.
+     */
+    @Test
+    public void anEngineRestartTellsItsReleaseAndBuildApart() {
+        VideoStarts.start(VIDEO_ID, VideoStart.TRIGGER_OPEN);
+        mFixture.at(100);
+        VideoStarts.onEngineReleased();
+        mFixture.at(3_900);
+        VideoStarts.onEngineReleaseEnded();
+        mFixture.at(5_300);
+        VideoStarts.onEngineInitialized();
+        mFixture.at(5_400);
+        VideoStarts.abandon(VideoStart.OUTCOME_LEFT);
+
+        VideoStart start = last();
+        int restart = -1;
+
+        for (int i = 0; i < start.stages.size(); i++) {
+            if ("engine restart".equals(start.stages.get(i).name)) {
+                restart = i;
+            }
+        }
+
+        assertStage(start.stages.get(restart), "engine restart", null, 0, 100, 5_300);
+        assertStage(start.stages.get(restart + 1), "release", null, 1, 100, 3_900);
+        assertStage(start.stages.get(restart + 2), "build", null, 1, 3_900, 5_300);
+    }
+
+    /**
      * Not playing in time, even when nothing happens any more (a request hangs): late at 15 s, given up and recorded a minute in
      */
     @Test
@@ -1684,6 +1767,11 @@ public class VideoStartsTest {
         assertEquals("to 0:30", VideoStarts.describeSeek(30_000, -1, -1));
         assertEquals("to 9:11, live end 9:12", VideoStarts.describeSeek(551_000, -1, 552_000));
         assertEquals("to 9:11, from 9:12, 300 ms past the live end", VideoStarts.describeSeek(551_000, 552_300, 552_000));
+        // DPR56WAW #2: a window made of formats fetched 19m48s before
+        assertEquals("to 26:25, live end 4:00:00, window end 19m48s ago", VideoStarts.describeSeek(1_585_000, -1, 14_400_000,
+                (19 * 60 + 48) * 1_000));
+        assertEquals("to 26:25, live end 4:00:00, window end in 2s", VideoStarts.describeSeek(1_585_000, -1, 14_400_000, -2_000));
+        assertEquals("to 0:30", VideoStarts.describeSeek(30_000, -1, -1, com.google.android.exoplayer2.C.TIME_UNSET));
     }
 
     /**

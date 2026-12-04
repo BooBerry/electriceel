@@ -121,6 +121,12 @@ public class VideoLoaderController extends BasePlayerController {
     private Observable<MediaItemFormatInfo> mPrefetchedFormatInfo;
     private String mPrefetchVideoId;
     /**
+     * When the prefetch asked for its formats, and when the load asked for the ones it plays (the prefetch's when it took them), on the
+     * wall clock: formats made before were cached (see FormatAttempts#onFormatsMade)
+     */
+    private long mPrefetchAskedMs;
+    private long mFormatsAskedMs;
+    /**
      * The fetch of the formats of the video the end opens, ahead of it (see prefetchNext): one at a time, never disposed (that would
      * cancel its request, and its client would be thought to fail). Its video, once per load of the video playing.
      */
@@ -666,6 +672,9 @@ public class VideoLoaderController extends BasePlayerController {
 
         if (mPrefetchedFormatInfo == null || !Helpers.equals(video.videoId, mPrefetchVideoId)) {
             VideoStarts.onFetch(video.videoId); // a prefetch was timed when it started
+            mFormatsAskedMs = System.currentTimeMillis();
+        } else {
+            mFormatsAskedMs = mPrefetchAskedMs;
         }
 
         mFormatInfoAction = takeFormatInfoObserve(video)
@@ -696,6 +705,7 @@ public class VideoLoaderController extends BasePlayerController {
         }
 
         VideoStarts.onFetch(video.videoId);
+        mPrefetchAskedMs = System.currentTimeMillis();
         // Cached: its fetch isn't disposed with the load, which waits for it rather than fetching again
         mPrefetchedFormatInfo = getFormatInfoObserve(video.videoId).cache();
         mPrefetchVideoId = video.videoId;
@@ -853,6 +863,7 @@ public class VideoLoaderController extends BasePlayerController {
         // Their average bitrates, before the player's tracks are known (see FormatAttempts#onTracks)
         FormatAttempts.onFormats(mFormatProtocol != null ? formatInfo.getAdaptiveFormats() : null);
         FormatAttempts.onSource(mFormatClient, mFormatProtocol);
+        FormatAttempts.onFormatsMade(formatInfo.getCreatedTimeMs(), mFormatsAskedMs);
         player.showBackground(bgImageUrl); // remove bg (if video playing) or set another bg
     }
 
@@ -1298,6 +1309,24 @@ public class VideoLoaderController extends BasePlayerController {
         long nowMs = SystemClock.elapsedRealtime();
 
         return mReloadDueMs >= 0 && nowMs < mReloadDueMs || mRestartDueMs >= 0 && nowMs < mRestartDueMs;
+    }
+
+    /**
+     * A reload asked for later (e.g. a network wait's, see ErrorFixerController#onNetworkReturned) runs now, its reason kept
+     *
+     * @return whether one was waiting
+     */
+    boolean runPendingReloadNow() {
+        long nowMs = SystemClock.elapsedRealtime();
+
+        if (mReloadDueMs < 0 || nowMs >= mReloadDueMs) {
+            return false;
+        }
+
+        Utils.postDelayed(mReloadVideo, 0);
+        mReloadDueMs = nowMs;
+
+        return true;
     }
 
     /**
@@ -2026,13 +2055,18 @@ public class VideoLoaderController extends BasePlayerController {
         return index >= currentIndex ? index + 1 : index;
     }
 
+    /**
+     * Loop Shorts repeats any Short, wherever its card is (Subscriptions, Search, a channel…), not only one of a Shorts group (see
+     * Video#belongsToShortsGroup, issue #134). Only isShorts tells it: a Short played as a regular video (issue #133) has to be one
+     * without it, to play by the playback mode.
+     */
     private int getPlaybackMode() {
         Video video = getVideo();
         int playbackMode = MusicAutoplayManager.getPlaybackMode(getContext(), video);
 
         if (video != null && video.finishOnEnded) {
             playbackMode = PlayerConstants.PLAYBACK_MODE_CLOSE;
-        } else if (video != null && video.belongsToShortsGroup() && getPlayerTweaksData().isLoopShortsEnabled()) {
+        } else if (video != null && video.isShorts && getPlayerTweaksData().isLoopShortsEnabled()) {
             playbackMode = PlayerConstants.PLAYBACK_MODE_ONE;
         }
         return playbackMode;

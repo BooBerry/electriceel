@@ -56,6 +56,8 @@ public final class ModernActionStyle {
         icon(R.id.action_rotate, R.drawable.modern_ic_screen_rotation, R.drawable.modern_ic_screen_rotation_filled);
         icon(R.id.action_flip, R.drawable.modern_ic_flip, R.drawable.modern_ic_flip_filled);
         icon(R.id.action_sound_off, R.drawable.modern_ic_volume_off, R.drawable.modern_ic_volume_off_filled);
+        // Audio only (Electric Eel): headphones, filled while the video is off
+        icon(R.id.action_audio_only, R.drawable.modern_ic_headphones, R.drawable.modern_ic_headphones_filled);
         icon(R.id.action_afr, R.drawable.modern_ic_hd, R.drawable.modern_ic_hd_filled);
         // SponsorBlock: the shield with a play sign of the classic player, filled when on
         icon(R.id.action_content_block, R.drawable.modern_ic_sponsor_block, R.drawable.modern_ic_sponsor_block_filled);
@@ -66,6 +68,8 @@ public final class ModernActionStyle {
         icon(R.id.action_timestamps, R.drawable.modern_ic_timestamps, R.drawable.modern_ic_timestamps);
         // The links of the description to other videos (Electric Eel): a stack of videos
         icon(R.id.action_video_links, R.drawable.modern_ic_video_links, R.drawable.modern_ic_video_links);
+        // The top right corner clocks (Electric Eel): filled while they auto-hide, in the end pill
+        icon(R.id.action_clocks, R.drawable.modern_ic_schedule, R.drawable.modern_ic_schedule_filled);
 
         PLAYBACK_MODE_ICONS.put(PlayerConstants.PLAYBACK_MODE_CLOSE, R.drawable.modern_ic_repeat_off);
         PLAYBACK_MODE_ICONS.put(PlayerConstants.PLAYBACK_MODE_ONE, R.drawable.modern_ic_repeat_one);

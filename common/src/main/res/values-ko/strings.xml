@@ -140,6 +140,7 @@
   <string name="sorting_alphabetically">알파벳순</string>
   <string name="sorting_last_viewed">마지막으로 본 항목순</string>
   <string name="add_to_playlist_sorting">재생 목록에서 추가/제거의 정렬</string>
+  <string name="playlists_section_sorting">재생 목록 섹션의 정렬</string>
   <string name="sorting_last_edited">최근 수정순 (YouTube와 동일)</string>
   <string name="player_pause_when_seek">탐색바 사용중 일시 정지</string>
   <string name="playlists_style">재생 목록 섹션 스타일</string>
@@ -323,8 +324,10 @@
   <string name="player_show_global_clock">화면에 시계를 계속 표시</string>
   <string name="player_show_global_ending_time">화면에 동영상 종료 시간을 계속 표시</string>
   <string name="app_corner_clock">홈: 오른쪽 상단 모서리 시계</string>
-  <string name="player_corner_clock">플레이어: 오른쪽 상단 모서리 시계</string>
-  <string name="player_corner_ending_time">플레이어: 오른쪽 상단 모서리 종료 시간</string>
+  <string name="player_corner_clock">오른쪽 상단 모서리 시계</string>
+  <string name="player_corner_ending_time">오른쪽 상단 모서리 종료 시간</string>
+  <string name="player_corner_clocks_auto_hide">오른쪽 상단 시계 항상 자동 숨김</string>
+  <string name="player_corner_clocks_button">오른쪽 상단 모서리 시계 버튼</string>
   <string name="uploads_old_look">업로드 섹션 화면을 구버전으로 되돌리기</string>
   <string name="background_playback_activation">백그라운드 재생 (활성화)</string>
   <string name="channels_old_look">채널 섹션 화면을 구버전으로 되돌리기</string>
@@ -639,6 +642,8 @@
   <string name="seek_interval">탐색 간격</string>
   <string name="seek_interval_sec">%s 초</string>
   <string name="action_next_frame">다음 프레임</string>
+  <string name="action_auto_hide_clocks">시계 자동 숨기기</string>
+  <string name="action_always_show_clocks">시계 항상 표시</string>
   <string name="subtitle_system">시스템 스타일 (안드로이드 설정 &gt; 접근성)</string>
   <string name="subtitle_scale">자막 스케일</string>
   <string name="audio_sync_fix_desc">오디오/동영상을 동기화하는 다른 방법입니다. 구식으로 간주되지만 경우에 따라 도움이 될 수 있습니다.</string>
@@ -942,7 +947,8 @@
   <string name="player_quick_skip_videos">왼쪽/오른쪽 버튼으로 일반 동영상 건너뛰기</string>
   <string name="long_press_for_options">길게 눌러서 옵션 열기</string>
   <string name="device_specific_backup">이 기기에 대한 백업만</string>
-  <string name="local_backup">로컬 백업</string>
+  <string name="local_backup">로컬 백업/복원</string>
+  <string name="google_drive_backup_restore">Google 드라이브 백업/복원</string>
   <string name="auto_backup">자동 백업 (하루에 한 번)</string>
   <string name="repeat_mode_reverse_list">재생목록 또는 채널 비디오를 역순으로 재생</string>
   <string name="calm_msg">문제를 해결하고 있습니다. 수시로 업데이트 확인</string>
@@ -1037,8 +1043,17 @@
   <string name="rounded_card_corners">카드 모서리 둥글게</string>
   <string name="app_restore_desc">참고: 백업 zip 파일을 이 폴더에 직접 복사하거나 파일 관리자에서 복사한 후 \'다음으로 열기\'를 사용하세요</string>
   <string name="app_backup_desc">참고: 백업은 zip 형식으로 생성됩니다</string>
+  <string name="restore_smarttube_backup">SmartTube 백업 복원</string>
+  <string name="restore_smarttube_backup_desc">SmartTube의 설정과 계정을 백업 zip 파일이나 폴더, 또는 직접 선택한 zip 파일에서 복원합니다</string>
+  <string name="choose_backup_file">백업 zip 파일 선택</string>
+  <string name="smarttube_backup_access_hint">모든 파일에 대한 액세스 권한이 없으면 앱에서 SmartTube 백업을 볼 수 없습니다. 파일 관리자에서 zip 파일을 선택하거나 \'다음으로 열기\'로 여세요</string>
+  <string name="no_backup_in_file">%s에 백업이 없습니다</string>
+  <string name="backup_saved_on">%s에 저장됨</string>
+  <string name="restore_backup_of">%2$s에 저장된 %1$s을(를) 복원할까요?</string>
+  <string name="msg_restored_start_again">복원되었습니다. 앱이 종료됩니다. 다시 열어 주세요</string>
   <string name="add_video_to_watch_later">나중에 볼 동영상에 추가</string>
   <string name="remove_video_to_watch_later">나중에 볼 동영상에서 삭제</string>
+  <string name="add_remove_from_watch_later">나중에 볼 동영상에서 추가/제거</string>
   <string name="enable_conscrypt">Conscrypt 사용</string>
   <string name="enable_conscrypt_desc">일부 기기에서 HTTPS, TLS, VPN 호환성을 개선하지만 간혹 재생 문제나 네트워크 속도 저하가 발생할 수 있습니다</string>
   <string name="network_settings">네트워크 설정</string>

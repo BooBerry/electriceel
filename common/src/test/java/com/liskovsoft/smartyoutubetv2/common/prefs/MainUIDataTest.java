@@ -243,6 +243,31 @@ public class MainUIDataTest {
         assertEquals(MainUIData.SKIN_MODERN, getData().getSkinId());
     }
 
+    /**
+     * Settings saved before there was a choice keep the Playlists section by title, as it was
+     */
+    @Test
+    public void playlistsSortingIsByTitleInSettingsSavedBefore() {
+        getPrefs().setProfileData(DATA_KEY, sharedSettings(getData().getColorSchemes().get(0)));
+        MainUIData.resetInstanceForTesting();
+
+        assertEquals(MainUIData.PLAYLISTS_SORTING_NAME, getData().getPlaylistsSorting());
+    }
+
+    /**
+     * Saved after Add/Remove from playlist sorting (slot 34): it's kept along with it
+     */
+    @Test
+    public void playlistsSortingPickedIsKept() {
+        getData().setAddToPlaylistSorting(MainUIData.ADD_TO_PLAYLIST_SORTING_LAST_EDITED);
+        getData().setPlaylistsSorting(MainUIData.PLAYLISTS_SORTING_LAST_EDITED);
+        ShadowLooper.shadowMainLooper().idle();
+        MainUIData.resetInstanceForTesting();
+
+        assertEquals(MainUIData.PLAYLISTS_SORTING_LAST_EDITED, getData().getPlaylistsSorting());
+        assertEquals(MainUIData.ADD_TO_PLAYLIST_SORTING_LAST_EDITED, getData().getAddToPlaylistSorting());
+    }
+
     @Test
     public void eachAccountHasItsOwnSkin() {
         AppPrefs prefs = getPrefs();
@@ -398,6 +423,63 @@ public class MainUIDataTest {
         MainUIData.resetInstanceForTesting();
 
         assertTrue(getData().isMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_LIKE));
+    }
+
+    /**
+     * In the menu of every card, off: it's turned on in the settings
+     */
+    @Test
+    public void playAsRegularVideoIsInEveryCardMenuOffByDefault() {
+        MainUIData data = getData();
+
+        for (int menu : CARD_MENUS) {
+            assertFalse("menu " + menu, data.isMenuItemEnabled(menu, MainUIData.MENU_ITEM_PLAY_AS_REGULAR_VIDEO));
+        }
+
+        assertMenus(MainUIData.MENU_ITEM_PLAY_AS_REGULAR_VIDEO, CARD_MENUS);
+    }
+
+    @Test
+    public void playAsRegularVideoComesAfterPlayFromStart() {
+        MainUIData data = getData();
+
+        for (int menu : CARD_MENUS) {
+            assertEquals("menu " + menu, data.getMenuItemIndex(menu, MainUIData.MENU_ITEM_PLAY_FROM_START) + 1,
+                    data.getMenuItemIndex(menu, MainUIData.MENU_ITEM_PLAY_AS_REGULAR_VIDEO));
+        }
+    }
+
+    /**
+     * Saved before there was one: it's new to the card menus, off, after Play from start
+     */
+    @Test
+    public void playAsRegularVideoIsAddedToTheSavedCardMenusOff() {
+        SavedMenus saved = SavedMenus.oldDefaults();
+
+        for (int menu : CARD_MENUS) {
+            saved.orders.get(menu).remove((Long) MainUIData.MENU_ITEM_PLAY_AS_REGULAR_VIDEO);
+            saved.items[menu] &= ~MainUIData.MENU_ITEM_PLAY_AS_REGULAR_VIDEO;
+        }
+
+        saved.save();
+
+        MainUIData data = getData();
+
+        for (int menu : CARD_MENUS) {
+            assertFalse("menu " + menu, data.isMenuItemEnabled(menu, MainUIData.MENU_ITEM_PLAY_AS_REGULAR_VIDEO));
+            assertEquals("menu " + menu, data.getMenuItemIndex(menu, MainUIData.MENU_ITEM_PLAY_FROM_START) + 1,
+                    data.getMenuItemIndex(menu, MainUIData.MENU_ITEM_PLAY_AS_REGULAR_VIDEO));
+        }
+    }
+
+    @Test
+    public void playAsRegularVideoTurnedOnStaysOn() {
+        getData().setMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_PLAY_AS_REGULAR_VIDEO);
+        ShadowLooper.shadowMainLooper().idle();
+        MainUIData.resetInstanceForTesting();
+
+        assertTrue(getData().isMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_PLAY_AS_REGULAR_VIDEO));
+        assertFalse(getData().isMenuItemEnabled(MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_ITEM_PLAY_AS_REGULAR_VIDEO));
     }
 
     /**
@@ -785,8 +867,7 @@ public class MainUIDataTest {
     public void menusHaveOnlyTheirItems() {
         assertMenus(MainUIData.MENU_ITEM_NOT_INTERESTED, MainUIData.MENU_VIDEOS, MainUIData.MENU_SUBSCRIPTIONS);
         assertMenus(MainUIData.MENU_ITEM_NOT_RECOMMEND_CHANNEL, MainUIData.MENU_VIDEOS);
-        assertMenus(MainUIData.MENU_ITEM_HIDE, MainUIData.MENU_VIDEOS, MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_HISTORY,
-                MainUIData.MENU_PLAYLISTS);
+        assertMenus(MainUIData.MENU_ITEM_HIDE, MainUIData.MENU_VIDEOS, MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_HISTORY);
         assertMenus(MainUIData.MENU_ITEM_REMOVE_FROM_HISTORY, MainUIData.MENU_HISTORY);
         assertMenus(MainUIData.MENU_ITEM_CLEAR_HISTORY, MainUIData.MENU_HISTORY, MainUIData.MENU_SIDEBAR);
         assertMenus(MainUIData.MENU_ITEM_RENAME_PLAYLIST, MainUIData.MENU_PLAYLISTS);
@@ -818,7 +899,7 @@ public class MainUIDataTest {
 
         MainUIData data = getData();
 
-        for (int menu : new int[] {MainUIData.MENU_VIDEOS, MainUIData.MENU_HISTORY, MainUIData.MENU_PLAYLISTS}) {
+        for (int menu : new int[] {MainUIData.MENU_VIDEOS, MainUIData.MENU_HISTORY}) {
             assertTrue("menu " + menu, data.isMenuItemEnabled(menu, MainUIData.MENU_ITEM_HIDE));
             // Where it is by default: right above Mark as watched
             assertEquals("menu " + menu, data.getMenuItemIndex(menu, MainUIData.MENU_ITEM_MARK_AS_WATCHED) - 1,
@@ -826,6 +907,26 @@ public class MainUIDataTest {
         }
 
         assertFalse(data.isMenuItemEnabled(MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_ITEM_HIDE));
+        // The playlists keep the hidden videos: not an item of their menu
+        assertFalse(data.isMenuItemEnabled(MainUIData.MENU_PLAYLISTS, MainUIData.MENU_ITEM_HIDE));
+    }
+
+    /**
+     * Saved while the playlists had Hide: it's gone from their menu, the other menus keep it as it was
+     */
+    @Test
+    public void hideIsDroppedFromThePlaylistsMenu() {
+        SavedMenus saved = SavedMenus.oldDefaults();
+        saved.orders.get(MainUIData.MENU_PLAYLISTS).add(MainUIData.MENU_ITEM_HIDE);
+        saved.items[MainUIData.MENU_PLAYLISTS] |= MainUIData.MENU_ITEM_HIDE;
+        saved.save();
+
+        MainUIData data = getData();
+
+        assertFalse(data.getMenuItemsOrdered(MainUIData.MENU_PLAYLISTS).contains(MainUIData.MENU_ITEM_HIDE));
+        assertFalse(data.isMenuItemEnabled(MainUIData.MENU_PLAYLISTS, MainUIData.MENU_ITEM_HIDE));
+        assertTrue(data.isMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_HIDE));
+        assertTrue(data.isMenuItemEnabled(MainUIData.MENU_HISTORY, MainUIData.MENU_ITEM_HIDE));
     }
 
     @Test

@@ -25,6 +25,8 @@
     <item name="action_next_frame" type="id"/>
     <item name="action_timestamps" type="id"/>
     <item name="action_video_links" type="id"/>
+    <item name="action_clocks" type="id"/>
+    <item name="action_audio_only" type="id"/>
     <item name="channel_new_content" type="id"/>
     <item name="linkify_click_handler" type="id"/>
 </resources>

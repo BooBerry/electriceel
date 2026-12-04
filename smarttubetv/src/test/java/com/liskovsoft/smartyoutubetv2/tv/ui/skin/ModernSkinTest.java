@@ -54,6 +54,30 @@ public class ModernSkinTest {
         assertEquals(ModernBrowseActivity.class, hybrid.resolveRoot(BrowseActivity.class));
     }
 
+    /**
+     * Hybrid (Classic player): the modern screens (and the Hybrid look) with the classic player
+     */
+    @Test
+    public void hybridClassicPlayerHasTheModernScreensAndTheClassicPlayer() {
+        Skin skin = new HybridClassicPlayerSkin();
+
+        assertEquals(MainUIData.SKIN_HYBRID_CLASSIC_PLAYER, skin.getId());
+        assertEquals(PlaybackActivity.class, skin.resolve(PlaybackView.class, PlaybackActivity.class));
+        assertEquals(ModernBrowseActivity.class, skin.resolve(BrowseView.class, BrowseActivity.class));
+        assertEquals(SplashActivity.class, skin.resolve(SplashView.class, SplashActivity.class));
+        assertEquals(ModernBrowseActivity.class, skin.resolveRoot(BrowseActivity.class));
+    }
+
+    /**
+     * Same look as Hybrid: switching between the two doesn't redraw the screens (see MotherActivity)
+     */
+    @Test
+    public void hybridClassicPlayerHasTheLookOfHybrid() {
+        assertEquals(new HybridSkin().getLookId(), new HybridClassicPlayerSkin().getLookId());
+        assertEquals(MainUIData.SKIN_MODERN, new ModernSkin().getLookId());
+        assertEquals(MainUIData.SKIN_CLASSIC, new ClassicSkin().getLookId());
+    }
+
     @Test
     public void classicResolvesEverythingToTheClassicActivity() {
         Skin classic = new ClassicSkin();

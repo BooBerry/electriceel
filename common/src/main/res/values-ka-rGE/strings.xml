@@ -145,6 +145,7 @@
   <string name="sorting_alphabetically">ანბანის მიხედვით</string>
   <string name="sorting_last_viewed">ბოლო ნანახი</string>
   <string name="add_to_playlist_sorting">დასაკრავ სიაში დამატება/წაშლის დახარისხება</string>
+  <string name="playlists_section_sorting">ფლეილისტების განყოფილების დახარისხება</string>
   <string name="sorting_last_edited">ბოლოს რედაქტირებული (როგორც YouTube-ზე)</string>
   <string name="player_pause_when_seek">პაუზა გადახვევისას</string>
   <string name="playlists_style">ფლეილისტების განყოფილების სტილი</string>
@@ -332,8 +333,10 @@
   <string name="player_show_global_clock">ეკრანზე მუდმივად საათის ჩვენება</string>
   <string name="player_show_global_ending_time">ეკრანზე მუდმივად ვიდეოს დასრულების დროის ჩვენება</string>
   <string name="app_corner_clock">მთავარი გვერდი: საათი მარჯვენა ზედა კუთხეში</string>
-  <string name="player_corner_clock">ფლეიერი: საათი მარჯვენა ზედა კუთხეში</string>
-  <string name="player_corner_ending_time">ფლეიერი: დასრულების დრო მარჯვენა ზედა კუთხეში</string>
+  <string name="player_corner_clock">საათი მარჯვენა ზედა კუთხეში</string>
+  <string name="player_corner_ending_time">დასრულების დრო მარჯვენა ზედა კუთხეში</string>
+  <string name="player_corner_clocks_auto_hide">მარჯვენა ზედა კუთხის საათების მუდმივი ავტომატური დამალვა</string>
+  <string name="player_corner_clocks_button">მარჯვენა ზედა კუთხის საათების ღილაკი</string>
   <string name="uploads_old_look">ჩატვირთვების განყოფილების ძველი სახის დაბრუნება</string>
   <string name="background_playback_activation">ფონური დაკვრა (აქტივაცია)</string>
   <string name="channels_old_look">არხების განყოფილების ძველი სახის დაბრუნება</string>
@@ -660,6 +663,8 @@
   <string name="seek_interval">გადახვევის ინტერვალი</string>
   <string name="seek_interval_sec">%s წმ</string>
   <string name="action_next_frame">შემდეგი კადრი</string>
+  <string name="action_auto_hide_clocks">საათების ავტომატური დამალვა</string>
+  <string name="action_always_show_clocks">საათების მუდმივი ჩვენება</string>
   <string name="subtitle_system">სისტემური სტილი (Android-ის პარამეტრები &gt; სპეც. შესაძლებლობები)</string>
   <string name="subtitle_scale">სუბტიტრების მასშტაბი</string>
   <string name="audio_sync_fix_desc">აუდიო/ვიდეოს სინქრონიზაციის ალტერნატიული ხერხი. მიიჩნევა მოძველებულად, მაგრამ ზოგიერთ შემთხვევაში ეხმარება.</string>
@@ -975,7 +980,8 @@
   <string name="long_press_for_settings">ხანგრძლივი დაჭერა პარამეტრებისთვის</string>
   <string name="long_press_for_options">ხანგრძლივი დაჭერა ოფციებისთვის</string>
   <string name="device_specific_backup">სარეზერვო ასლის შექმნა მხოლოდ ამ მოწყობილობისთვის</string>
-  <string name="local_backup">ლოკალური სარეზერვო ასლი</string>
+  <string name="local_backup">ლოკალური სარეზერვო ასლი/აღდგენა</string>
+  <string name="google_drive_backup_restore">Google Drive სარეზერვო ასლი/აღდგენა</string>
   <string name="auto_backup">ავტომატური სარეზერვო ასლის შექმნა (დღეში ერთხელ)</string>
   <string name="repeat_mode_reverse_list">ფლეილისტის ან არხიდან ვიდეოს შებრუნებული თანმიმდევრობით დაკვრა</string>
   <string name="calm_msg">ჩვენ ვგვარებთ პრობლემას. დროდადრო შეამოწმეთ განახლებები</string>
@@ -1031,8 +1037,17 @@
   <string name="rounded_card_corners">მომრგვალებული ბარათის კუთხეები</string>
   <string name="app_restore_desc">შენიშვნა: სარეზერვო ასლის zip ფაილი ამ საქაღალდეში უნდა დაკოპირდეს ხელით ან ფაილების მენეჯერში, გამოიყენეთ „გახსნა“</string>
   <string name="app_backup_desc">შენიშვნა: სარეზერვო ასლი შეიქმნება zip ფორმატში</string>
+  <string name="restore_smarttube_backup">SmartTube-ის სარეზერვო ასლის აღდგენა</string>
+  <string name="restore_smarttube_backup_desc">SmartTube-ის პარამეტრები და ანგარიშები მისი სარეზერვო zip ფაილიდან ან საქაღალდიდან, ან თქვენ მიერ არჩეული zip ფაილიდან</string>
+  <string name="choose_backup_file">სარეზერვო zip ფაილის არჩევა</string>
+  <string name="smarttube_backup_access_hint">ყველა ფაილზე წვდომის გარეშე აპლიკაცია ვერ ხედავს SmartTube-ის სარეზერვო ასლებს. აირჩიეთ zip ფაილების მენეჯერში ან გახსენით იქიდან „გახსნა“-ით</string>
+  <string name="no_backup_in_file">%s-ში სარეზერვო ასლი არ არის</string>
+  <string name="backup_saved_on">შენახულია %s</string>
+  <string name="restore_backup_of">აღვადგინოთ %1$s, შენახული %2$s?</string>
+  <string name="msg_restored_start_again">აღდგენილია. აპლიკაცია დაიხურება: გახსენით ხელახლა</string>
   <string name="add_video_to_watch_later">დაამატეთ „მოგვიანებით ნახვა“-ში</string>
   <string name="remove_video_to_watch_later">„მოგვიანებით ყურებიდან“ ამოღება</string>
+  <string name="add_remove_from_watch_later">დამატება/წაშლა „მოგვიანებით ნახვიდან“</string>
   <string name="enable_conscrypt">Conscrypt-ის ჩართვა</string>
   <string name="enable_conscrypt_desc">აუმჯობესებს HTTPS, TLS და VPN თავსებადობას ზოგიერთ მოწყობილობაზე, მაგრამ ზოგჯერ შეიძლება გამოიწვიოს დაკვრის პრობლემები ან ქსელის მუშაობის შენელება.</string>
   <string name="network_settings">ქსელის პარამეტრები</string>

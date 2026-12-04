@@ -84,7 +84,8 @@ public class SponsorBlockSettingsPresenter extends BasePresenter<Void> {
         Set<SegmentAction> actions = mSponsorBlockData.getActions();
 
         for (SegmentAction action : actions) {
-            options.add(UiOptionItem.from(
+            // Opens its list of actions
+            options.add(UiOptionItem.menu(UiOptionItem.from(
                     getColoredString(mSponsorBlockData.getLocalizedRes(action.segmentCategory), mSponsorBlockData.getColorRes(action.segmentCategory)),
                     optionItem -> {
                         AppDialogPresenter dialogPresenter = AppDialogPresenter.instance(getContext());
@@ -107,7 +108,7 @@ public class SponsorBlockSettingsPresenter extends BasePresenter<Void> {
 
                         dialogPresenter.appendRadioCategory(title, nestedOptions);
                         dialogPresenter.showDialog(title);
-                    }));
+                    })));
         }
 
         settingsPresenter.appendStringsCategory(getContext().getString(R.string.content_block_action_type), options);
@@ -128,7 +129,7 @@ public class SponsorBlockSettingsPresenter extends BasePresenter<Void> {
                     mSponsorBlockData.isColorMarkerEnabled(segmentCategory)));
         }
 
-        settingsPresenter.appendCheckedCategory(getContext().getString(R.string.sponsor_color_markers), options);
+        settingsPresenter.appendToggleCategory(getContext().getString(R.string.sponsor_color_markers), options);
     }
 
     private void appendIgnoreShortSegmentsCategory(SettingsRows settingsPresenter) {
@@ -163,7 +164,7 @@ public class SponsorBlockSettingsPresenter extends BasePresenter<Void> {
                 optionItem -> mSponsorBlockData.enableAltServer(optionItem.isSelected()),
                 mSponsorBlockData.isAltServerEnabled()));
 
-        settingsPresenter.appendCheckedCategory(getContext().getString(R.string.player_other), options);
+        settingsPresenter.appendToggleCategory(getContext().getString(R.string.player_other), options);
     }
 
     private void appendExcludeChannelButton(SettingsRows settingsPresenter) {

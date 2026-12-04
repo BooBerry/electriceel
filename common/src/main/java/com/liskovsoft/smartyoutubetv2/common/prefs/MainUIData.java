@@ -42,6 +42,14 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
      * The playlists of Add/Remove from playlist as YouTube gives them, the latest edited first
      */
     public static final int ADD_TO_PLAYLIST_SORTING_LAST_EDITED = 1;
+    /**
+     * The Playlists section by title, so that they don't move around
+     */
+    public static final int PLAYLISTS_SORTING_NAME = 0;
+    /**
+     * The Playlists section as YouTube gives it, the latest edited first
+     */
+    public static final int PLAYLISTS_SORTING_LAST_EDITED = 1;
     public static final int PLAYLISTS_STYLE_GRID = 0;
     public static final int PLAYLISTS_STYLE_ROWS = 1;
     public static final long MENU_ITEM_RECENT_PLAYLIST = 1;
@@ -94,6 +102,8 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
     public static final long MENU_ITEM_EXCLUDE_CHANNEL_FROM_HIDING = 1L << 46;
     // Refresh section, of a card. The one of a section of the sidebar is always there (see SectionMenuPresenter).
     public static final long MENU_ITEM_REFRESH_SECTION = 1L << 47;
+    // Play as regular video, of a Short's card (see VideoMenuPresenter.appendPlayAsRegularVideoButton). Not on by default.
+    public static final long MENU_ITEM_PLAY_AS_REGULAR_VIDEO = 1L << 48;
     // The id of ChannelGroupMenuProvider (see ContextMenuManager), not an item of its own
     public static final long MENU_ITEM_SUBSCRIPTION_GROUP = 1L << 50;
     public static final int TOP_BUTTON_BROWSE_ACCOUNTS = 1;
@@ -112,7 +122,8 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
             | MENU_ITEM_REFRESH_SECTION;
     // Refresh section is the second item of each card menu (see CARD_MENU_ITEMS): Return to background video isn't one of theirs
     private static final Long[] MENU_ITEM_DEFAULT_ORDER = {
-            MENU_ITEM_EXIT_FROM_PIP, MENU_ITEM_PLAY_VIDEO, MENU_ITEM_REFRESH_SECTION, MENU_ITEM_PLAY_VIDEO_INCOGNITO, MENU_ITEM_PLAY_FROM_START, MENU_ITEM_REMOVE_FROM_HISTORY,
+            MENU_ITEM_EXIT_FROM_PIP, MENU_ITEM_PLAY_VIDEO, MENU_ITEM_REFRESH_SECTION, MENU_ITEM_PLAY_VIDEO_INCOGNITO, MENU_ITEM_PLAY_FROM_START,
+            MENU_ITEM_PLAY_AS_REGULAR_VIDEO, MENU_ITEM_REMOVE_FROM_HISTORY,
             MENU_ITEM_STREAM_REMINDER, MENU_ITEM_RECENT_PLAYLIST, MENU_ITEM_ADD_TO_WATCH_LATER, MENU_ITEM_LIKE, MENU_ITEM_ADD_TO_PLAYLIST, MENU_ITEM_CREATE_PLAYLIST,
             MENU_ITEM_CREATE_LOCAL_PLAYLIST, MENU_ITEM_RENAME_PLAYLIST, MENU_ITEM_SAVE_REMOVE_PLAYLIST, MENU_ITEM_COPY_PLAYLIST_TO_YOUTUBE, MENU_ITEM_ADD_TO_NEW_PLAYLIST, MENU_ITEM_NOT_INTERESTED, MENU_ITEM_NOT_RECOMMEND_CHANNEL, MENU_ITEM_BLOCK_CHANNEL, MENU_ITEM_REPORT_AI_CHANNEL, MENU_ITEM_HIDE_KEYWORDS,
             MENU_ITEM_EXCLUDE_CHANNEL_FROM_HIDING, MENU_ITEM_HIDE, MENU_ITEM_MARK_AS_WATCHED, MENU_ITEM_PLAYLIST_ORDER, MENU_ITEM_PLAY_NEXT, MENU_ITEM_ADD_TO_QUEUE,
@@ -130,7 +141,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
     public static final int MENU_COUNT = 5;
     // The items of the menu of any card. Not Return to background video: it's always there.
     private static final long CARD_MENU_ITEMS = MENU_ITEM_PLAY_VIDEO | MENU_ITEM_REFRESH_SECTION | MENU_ITEM_PLAY_VIDEO_INCOGNITO | MENU_ITEM_PLAY_FROM_START
-            | MENU_ITEM_STREAM_REMINDER | MENU_ITEM_RECENT_PLAYLIST | MENU_ITEM_ADD_TO_WATCH_LATER | MENU_ITEM_LIKE | MENU_ITEM_ADD_TO_PLAYLIST
+            | MENU_ITEM_PLAY_AS_REGULAR_VIDEO | MENU_ITEM_STREAM_REMINDER | MENU_ITEM_RECENT_PLAYLIST | MENU_ITEM_ADD_TO_WATCH_LATER | MENU_ITEM_LIKE | MENU_ITEM_ADD_TO_PLAYLIST
             | MENU_ITEM_ADD_TO_NEW_PLAYLIST | MENU_ITEM_BLOCK_CHANNEL | MENU_ITEM_REPORT_AI_CHANNEL | MENU_ITEM_HIDE_KEYWORDS
             | MENU_ITEM_EXCLUDE_CHANNEL_FROM_HIDING | MENU_ITEM_HIDE | MENU_ITEM_MARK_AS_WATCHED | MENU_ITEM_PLAY_NEXT | MENU_ITEM_ADD_TO_QUEUE
             | MENU_ITEM_SHOW_QUEUE | MENU_ITEM_OPEN_CHANNEL | MENU_ITEM_OPEN_PLAYLIST | MENU_ITEM_SUBSCRIBE | MENU_ITEM_EXCLUDE_FROM_CONTENT_BLOCK
@@ -151,6 +162,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
     public static final int SKIN_CLASSIC = 0;
     public static final int SKIN_MODERN = 1;
     public static final int SKIN_HYBRID = 2;
+    public static final int SKIN_HYBRID_CLASSIC_PLAYER = 3;
     @SuppressLint("StaticFieldLeak")
     private static MainUIData sInstance;
     private final Context mContext;
@@ -167,6 +179,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
     private boolean mHasCustomTheme;
     private int mChannelCategorySorting;
     private int mAddToPlaylistSorting;
+    private int mPlaylistsSorting;
     private int mPlaylistsStyle;
     private boolean mIsUploadsOldLookEnabled;
     private boolean mIsUploadsAutoLoadEnabled;
@@ -334,6 +347,15 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
 
     public void setAddToPlaylistSorting(int type) {
         mAddToPlaylistSorting = type;
+        persistState();
+    }
+
+    public int getPlaylistsSorting() {
+        return mPlaylistsSorting;
+    }
+
+    public void setPlaylistsSorting(int type) {
+        mPlaylistsSorting = type;
         persistState();
     }
 
@@ -708,7 +730,8 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
         mSkinId = Helpers.parseInt(split, 32, isNewUser ? SKIN_HYBRID : SKIN_CLASSIC);
         // 33: restoreMenus
         mAddToPlaylistSorting = Helpers.parseInt(split, 34, ADD_TO_PLAYLIST_SORTING_NAME);
-        String savedCustomTheme = Helpers.parseStr(split, 35);
+        mPlaylistsSorting = Helpers.parseInt(split, 35, PLAYLISTS_SORTING_NAME);
+        String savedCustomTheme = Helpers.parseStr(split, 36);
         CustomTheme decodedCustomTheme = CustomTheme.decode(savedCustomTheme);
         mHasCustomTheme = decodedCustomTheme != null;
         mCustomTheme = decodedCustomTheme != null ? decodedCustomTheme : CustomTheme.defaultTheme();
@@ -875,6 +898,8 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
             case MENU_PLAYLISTS:
                 menuItems |= MENU_ITEM_CREATE_PLAYLIST | MENU_ITEM_CREATE_LOCAL_PLAYLIST | MENU_ITEM_RENAME_PLAYLIST
                         | MENU_ITEM_COPY_PLAYLIST_TO_YOUTUBE | MENU_ITEM_PLAYLIST_ORDER;
+                // The playlists keep the hidden videos: nothing is hidden there (see HiddenVideosData.isSupportedSection)
+                menuItems &= ~MENU_ITEM_HIDE;
                 break;
             default:
                 menuItems |= MENU_ITEM_NOT_INTERESTED | MENU_ITEM_NOT_RECOMMEND_CHANNEL;
@@ -933,7 +958,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
                 true, // the subscription group item placed (see restoreMenus)
                 mSkinId,
                 true, // the Add to Playlists/Delete playlist item placed (see restoreMenus)
-                mAddToPlaylistSorting,
+                mAddToPlaylistSorting, mPlaylistsSorting,
                 mHasCustomTheme ? mCustomTheme.encode() : null));
     }
 

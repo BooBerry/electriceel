@@ -79,7 +79,7 @@ public class UpdatesSettingsPresenter extends BasePresenter<Void> {
         settingsPresenter.appendSingleButton(UiOptionItem.from(getContext().getString(R.string.check_for_updates),
                 option -> AppUpdatePresenter.instance(getContext()).start(true)));
 
-        OptionItem releaseNotesItem = UiOptionItem.from(getContext().getString(R.string.release_notes), option -> loadReleases());
+        OptionItem releaseNotesItem = UiOptionItem.menu(UiOptionItem.from(getContext().getString(R.string.release_notes), option -> loadReleases()));
         settingsPresenter.appendSingleButton(releaseNotesItem);
 
         if (isReleaseNotesFocused) {
@@ -123,7 +123,7 @@ public class UpdatesSettingsPresenter extends BasePresenter<Void> {
         }
 
         for (Release release : releases) {
-            OptionItem item = UiOptionItem.from(release.version, option -> showNotes(release, releases));
+            OptionItem item = UiOptionItem.menu(UiOptionItem.from(release.version, option -> showNotes(release, releases)));
             dialogPresenter.appendSingleButton(item);
 
             if (release == focused) {

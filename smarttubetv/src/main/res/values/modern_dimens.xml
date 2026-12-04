@@ -83,6 +83,11 @@
     <dimen name="modern_duration_margin">6dp</dimen>
     <dimen name="modern_resume_bar_height">3dp</dimen>
     <dimen name="modern_channel_tile_size">148.5dp</dimen>
+    <!-- A tab of a channel's page (Videos, Shorts, Live...): YouTube's tile, its icon and its name in it, no text below -->
+    <dimen name="modern_tab_tile_width">150dp</dimen>
+    <dimen name="modern_tab_tile_height">84dp</dimen>
+    <dimen name="modern_tab_tile_padding">12dp</dimen>
+    <dimen name="modern_tab_tile_icon">20dp</dimen>
     <dimen name="modern_shorts_tile_width">148.5dp</dimen>
     <dimen name="modern_shorts_tile_height">264dp</dimen>
     <dimen name="modern_stack_inset">15dp</dimen>
@@ -101,11 +106,9 @@
     <!-- The settings page's list under the search bar under its title: modern_settings_list_top, plus the gap above the bar
          (settings_search_title_gap, 12dp) and its field (32dp) -->
     <dimen name="modern_settings_list_top_under_search">140dp</dimen>
-    <dimen name="modern_settings_list_width">210dp</dimen>
     <dimen name="modern_settings_row_height">40.5dp</dimen>
     <dimen name="modern_settings_row_gap">-1.5dp</dimen>
     <dimen name="modern_settings_row_padding">9dp</dimen>
-    <dimen name="modern_settings_divider_x">294dp</dimen>
     <dimen name="modern_settings_preview_icon">72dp</dimen>
     <dimen name="modern_settings_preview_circle">120dp</dimen>
     <dimen name="modern_settings_preview_title">30sp</dimen>
@@ -259,8 +262,6 @@
     <dimen name="modern_dialog_page_divider_x">345dp</dimen>
     <dimen name="modern_dialog_page_details_x">369dp</dimen>
     <dimen name="modern_dialog_page_options_width">420dp</dimen>
-    <dimen name="modern_dialog_page_options_title_size">18sp</dimen>
-    <dimen name="modern_dialog_page_options_top">132dp</dimen>
     <dimen name="modern_dialog_page_row_min_height">40.5dp</dimen>
     <dimen name="modern_dialog_page_row_gap">2dp</dimen>
     <!-- The color scheme tiles of the settings page (ModernDialogPageView), five in a row of the options -->

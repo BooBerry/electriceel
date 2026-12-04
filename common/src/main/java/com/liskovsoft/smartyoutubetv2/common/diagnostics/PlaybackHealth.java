@@ -115,6 +115,11 @@ public final class PlaybackHealth {
      */
     @VisibleForTesting
     static final long SILENT_START_SLACK_MS = 3_000;
+    /**
+     * An audio track of fewer bits a second than this carries no sound (see #isSoundlessBitrate): the lowest an audio format offers is
+     * about 48 kbps
+     */
+    private static final int MIN_SOUND_BITRATE = 16_000;
     @VisibleForTesting
     static final int STALLS = 3;
     /**
@@ -122,6 +127,12 @@ public final class PlaybackHealth {
      */
     @VisibleForTesting
     static final long STALLS_MIN_MS = 1_000;
+    /**
+     * One stall that ended after this long is reported as well: ZB3SENJ6's 1p2uV5xZOac stalled 12.8 s once, under the long buffering's
+     * 20 s (see BufferingDetector), and nothing but the attempt's totals told it
+     */
+    @VisibleForTesting
+    static final long LONG_STALL_MS = 5_000;
     @VisibleForTesting
     static final long DROPS_WINDOW_MS = 10_000;
     @VisibleForTesting
@@ -132,6 +143,14 @@ public final class PlaybackHealth {
     private static final double DROPS_RATIO = 0.25;
     private long mAttempt = -1;
     private final Set<String> mReported = new HashSet<>();
+    /**
+     * The playback's, 0 till it's told (see #onSpeedChanged)
+     */
+    private float mSpeed;
+    /**
+     * When the clock last stood still with the picture while it played (see #isDropsAfterStillClock), -1 for not in this attempt
+     */
+    private long mClockStillAtMs = -1;
     private long mLastTickMs = -1;
     private long mLastPositionMs = -1;
     private long mLastRendered = -1;
@@ -147,6 +166,18 @@ public final class PlaybackHealth {
     private long mClockBackMs;
     private boolean mIsStartClockStill;
     /**
+     * The position stands still with the picture, and an AudioTrack had played something while it did (see Sample#audioPlayheadMs). Not
+     * a playhead at 0: a track made that hasn't played yet. ZZ56RGVF #5 stood 2.66 s after a format pick, the playhead unknown for 2.1 s,
+     * then 0, then on: a wait for its audio to start, read as an audio clock that stopped.
+     */
+    private boolean mClockStillHadAudio;
+    /**
+     * The clock's freeze just reported (KIND_START_FROZEN with the clock still, or KIND_VIDEO_FROZEN of a stuck clock) had no AudioTrack
+     * position: the player waited for its audio to start, not on an audio clock that stopped. The Allwinner box of 9EABRFQF #1, MP0WE4W9
+     * #3 and D8W9FGTK #1 stood 2-4.6 s so after a seek, a resume or an audio switch, reported as a start freeze.
+     */
+    private boolean mIsClockStillWithoutAudio;
+    /**
      * The freeze reported as KIND_VIDEO_FROZEN had the position stand still too, and it still did (see #isClockStuck)
      */
     private boolean mIsClockStuck;
@@ -157,6 +188,11 @@ public final class PlaybackHealth {
     private long mCatchUpMaxMs = -1;
     private long mCatchUpDropped = -1;
     private long mCatchUpRendered = -1;
+    /**
+     * Of the last sample that had it: the times the audio clock stopped waiting on a timestamp that didn't advance (see
+     * Sample#audioTotalHoldReleases), -1 for none yet
+     */
+    private long mLastHoldReleases = -1;
     /**
      * The drops' window row of the sample a catch-up ended at (see #isDropsAfterCatchUp), null for none
      */
@@ -311,6 +347,10 @@ public final class PlaybackHealth {
         public int stalls;
         public long stallMs;
         /**
+         * Of the format tried, its longest stall that ended (see FormatAttempts#getLongestStallMs)
+         */
+        public long longestStallMs;
+        /**
          * Of the format tried (see FormatAttempts)
          */
         public long playedMs;
@@ -430,6 +470,14 @@ public final class PlaybackHealth {
     }
 
     /**
+     * Of an audio track's bitrate, in bits a second (0 or less when unknown): too small to carry a sound, its silence is the video's.
+     * RF6HBNNH #5, #7, QNXREAK6 #1-#3: Opus at 3 and 4 kbps of videos with no sound.
+     */
+    public static boolean isSoundlessBitrate(int bitrate) {
+        return bitrate > 0 && bitrate < MIN_SOUND_BITRATE;
+    }
+
+    /**
      * Silent for all it played: the stream, not a quiet part of the video
      */
     public static boolean isSilentFromStart(Sample sample) {
@@ -456,6 +504,7 @@ public final class PlaybackHealth {
 
         mVideoId = sample.videoId;
         mPauseFrozenMs = -1;
+        boolean isHoldReleased = isHoldReleased(sample);
 
         List<String> result = new ArrayList<>();
         mIsPlaying = sample.isPlaying;
@@ -470,7 +519,7 @@ public final class PlaybackHealth {
             mClockStillMs = 0;
         }
 
-        if (sample.stalls >= STALLS && sample.stallMs >= STALLS_MIN_MS) {
+        if (sample.stalls >= STALLS && sample.stallMs >= STALLS_MIN_MS || sample.longestStallMs >= LONG_STALL_MS) {
             report(result, KIND_STALLS);
         }
 
@@ -528,8 +577,15 @@ public final class PlaybackHealth {
             boolean isStill = sample.renderedFrames == mLastRendered;
             long frozenMs = mFrozenMs;
             long clockStillMs = mClockStillMs;
+            boolean clockStillHadAudio = mClockStillHadAudio;
+            boolean isClockStill = !hasMoved && isStill;
+            mClockStillHadAudio = isClockStill && (clockStillMs > 0 && mClockStillHadAudio || sample.audioPlayheadMs > 0);
             mFrozenMs = hasMoved && isStill ? mFrozenMs + elapsedMs : 0;
-            mClockStillMs = !hasMoved && isStill ? mClockStillMs + elapsedMs : 0;
+            mClockStillMs = isClockStill ? mClockStillMs + elapsedMs : 0;
+
+            if (isClockStill) {
+                mClockStillAtMs = sample.nowMs;
+            }
             mLongestFrozenMs = Math.max(mLongestFrozenMs, Math.max(mFrozenMs, mClockStillMs));
             boolean isOfStart = isFreezeOfStart(Math.max(frozenMs, mFrozenMs));
 
@@ -544,17 +600,23 @@ public final class PlaybackHealth {
                 // The clock stood still with the picture, then went on: what it's now late for is dropped from here on
                 mStartFrozenMs = clockStillMs;
                 mIsStartClockStill = true;
+                mIsClockStillWithoutAudio = !clockStillHadAudio;
                 report(result, KIND_START_FROZEN);
                 startCatchUp(sample.nowMs);
             } else if (!hasMoved && mClockStillMs >= START_STUCK_MS && !mReported.contains(KIND_VIDEO_FROZEN)) {
                 // The clock stood still with the picture while it played, and still does: a start freeze is reported only once it
                 // goes on (above), so one that never did wasn't (51AQC7FS: 2 frames in 10.4 s after a reload, then on and on)
                 mIsClockStuck = true;
+                mIsClockStillWithoutAudio = !mClockStillHadAudio;
                 report(result, KIND_VIDEO_FROZEN);
             }
         }
 
         if (sample.hasVideo && sample.renderedFrames >= 0 && sample.droppedFrames >= 0) {
+            if (isHoldReleased) {
+                startCatchUp(sample.nowMs);
+            }
+
             checkDrops(sample, result);
         }
 
@@ -791,6 +853,24 @@ public final class PlaybackHealth {
         }
     }
 
+    /**
+     * The audio clock stopped waiting on a timestamp that didn't advance since the sample before (see
+     * AudioTrackPositionTracker#MAX_TIMESTAMP_HOLD_US): the position jumped by the time it waited, and the picture drops what it's late
+     * for to catch up, as after a seek (see #startCatchUp). 5DATRWDH #1, #2: a SHIELD's 4K60 start and a resume each held 496 ms, then
+     * dropped 36 and 33 frames within the second, reported as frame drops; its 4K60 had played 67 times with none. The counts are of the
+     * player's AudioTracks: a new player's start over.
+     */
+    private boolean isHoldReleased(Sample sample) {
+        if (sample.audioTotalHoldReleases < 0) {
+            return false;
+        }
+
+        boolean isReleased = mLastHoldReleases >= 0 && sample.audioTotalHoldReleases > mLastHoldReleases;
+        mLastHoldReleases = sample.audioTotalHoldReleases;
+
+        return isReleased;
+    }
+
     private void startCatchUp(long nowMs) {
         mCatchUpEndMs = nowMs + CATCH_UP_MS;
         mCatchUpMaxMs = nowMs + CATCH_UP_MAX_MS;
@@ -814,6 +894,35 @@ public final class PlaybackHealth {
 
         onInterrupted(RESUMED_BY_SEEK);
         mSeekMs = nowMs;
+    }
+
+    /**
+     * The clock stood still with the picture while it played, within the drops' window: the device held (its main thread, or all of it),
+     * not the decoder, and the drops are its catch-up after. CQ4YADYT #1: the position stood still for 0.5 s, then 0.9 s with a sample
+     * 422 ms late, 31 frames were dropped catching up, and the video was lowered to the display's size with a 5.2 s engine restart.
+     */
+    public boolean isDropsAfterStillClock(long nowMs) {
+        return mClockStillAtMs >= 0 && nowMs - mClockStillAtMs <= DROPS_WINDOW_MS;
+    }
+
+    /**
+     * The playback's speed changed: its decoder decodes another number of frames a second from now on, and its drops are of another kind
+     * (see FrameDropCodecs). They're reported again, counted from here. FBHSKBXY #1: reported at 2.05x, then 26,998 frames dropped over
+     * 41 min at 2.15x with no report, and so no fix.
+     *
+     * @return whether it's another speed than the one told before (e.g. not a change of the pitch alone)
+     */
+    public boolean onSpeedChanged(float speed) {
+        if (speed == mSpeed) {
+            return false;
+        }
+
+        mSpeed = speed;
+        mReported.remove(KIND_FRAME_DROPS);
+        // The drops before were at the speed before
+        mFrames.clear();
+
+        return true;
     }
 
     private boolean isResuming(long nowMs) {
@@ -840,6 +949,14 @@ public final class PlaybackHealth {
      */
     public boolean isStartClockStill() {
         return mIsStartClockStill;
+    }
+
+    /**
+     * The clock's freeze just reported (see #isStartClockStill, #isClockStuck) had no AudioTrack position past 0 while it stood still: its
+     * audio hadn't started
+     */
+    public boolean isClockStillWithoutAudio() {
+        return mIsClockStillWithoutAudio;
     }
 
     /**
@@ -983,6 +1100,7 @@ public final class PlaybackHealth {
     private void reset(long attempt) {
         mAttempt = attempt;
         mReported.clear();
+        mClockStillAtMs = -1;
         mLastTickMs = -1;
         mLastPositionMs = -1;
         mLastRendered = -1;
@@ -991,6 +1109,8 @@ public final class PlaybackHealth {
         mClockStillMs = 0;
         mClockBackMs = 0;
         mIsStartClockStill = false;
+        mClockStillHadAudio = false;
+        mIsClockStillWithoutAudio = false;
         mIsClockStuck = false;
         mFrames.clear();
         mCatchUpEndRow = null;

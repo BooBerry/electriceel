@@ -134,6 +134,7 @@
   <string name="sorting_alphabetically">Азбучен ред</string>
   <string name="sorting_last_viewed">Последно гледани</string>
   <string name="add_to_playlist_sorting">Сортиране в „Добави към плейлист“</string>
+  <string name="playlists_section_sorting">Сортиране на плейлистите</string>
   <string name="sorting_last_edited">Последно редактирани (както в YouTube)</string>
   <string name="player_pause_when_seek">Пауза при търсене</string>
   <string name="playlists_style">Стил на плейлиста</string>
@@ -632,6 +633,8 @@
   <string name="seek_interval">Интервал на търсене</string>
   <string name="seek_interval_sec">%s секунди</string>
   <string name="action_next_frame">Следващ кадър</string>
+  <string name="action_auto_hide_clocks">Автоматично скриване на часовниците</string>
+  <string name="action_always_show_clocks">Постоянно показване на часовниците</string>
   <string name="subtitle_system">Стил на системата (Настройки на Android &gt; Достъпност)</string>
   <string name="subtitle_scale">Мащаб на субтитрите</string>
   <string name="audio_sync_fix_desc">Алтернативен начин за синхронизиране на аудио/видео. Смята се за остарял, но в някои случаи може да помогне.</string>
@@ -882,8 +885,10 @@
   <string name="share_qr_link">Споделяне на връзка (QR код)</string>
   <string name="player_unexpected_error">Неочаквана грешка при възпроизвеждане</string>
   <string name="app_corner_clock">Начало: часовник в горния десен ъгъл</string>
-  <string name="player_corner_clock">Плейър: часовник в горния десен ъгъл</string>
-  <string name="player_corner_ending_time">Плейър: час на завършване в горния десен ъгъл</string>
+  <string name="player_corner_clock">Часовник в горния десен ъгъл</string>
+  <string name="player_corner_ending_time">Час на завършване в горния десен ъгъл</string>
+  <string name="player_corner_clocks_auto_hide">Постоянно автоматично скриване на часовниците горе вдясно</string>
+  <string name="player_corner_clocks_button">Бутон за часовниците в горния десен ъгъл</string>
   <string name="pin_playlist">Добавяне на плейлиста към страничната лента</string>
   <string name="pin_channel">Добавяне на канала към страничната лента</string>
   <string name="unpin_group_from_sidebar">Премахване на групата абонаменти</string>
@@ -978,7 +983,8 @@
   <string name="long_press_for_settings">ДЪЛГО НАТИСКАНЕ ЗА НАСТРОЙКИ</string>
   <string name="long_press_for_options">ДЪЛГО НАТИСКАНЕ ЗА ОПЦИИ</string>
   <string name="device_specific_backup">Резервно копие само за това устройство</string>
-  <string name="local_backup">Локално резервно копие</string>
+  <string name="local_backup">Локално архивиране/възстановяване</string>
+  <string name="google_drive_backup_restore">Архивиране/възстановяване в Google Drive</string>
   <string name="auto_backup">Автоматично резервно копие (веднъж дневно)</string>
   <string name="repeat_mode_reverse_list">Възпроизвеждане на видеата от плейлиста или канала в обратен ред</string>
   <string name="calm_msg">Работим по отстраняването на проблема. Проверявайте от време на време за актуализации</string>
@@ -1039,8 +1045,17 @@
   <string name="rounded_card_corners">Закръглени ъгли на картите</string>
   <string name="app_restore_desc">ЗАБЕЛЕЖКА: Архивът (zip) с резервното копие трябва да бъде копиран в тази папка ръчно или чрез файлов мениджър, използвайте „Отваряне с“</string>
   <string name="app_backup_desc">ЗАБЕЛЕЖКА: Резервното копие ще бъде създадено във формат zip</string>
+  <string name="restore_smarttube_backup">Възстановяване на резервно копие от SmartTube</string>
+  <string name="restore_smarttube_backup_desc">Настройките и профилите от SmartTube – от неговия архив (zip) или папка, или от zip, който изберете</string>
+  <string name="choose_backup_file">Изберете zip с резервно копие</string>
+  <string name="smarttube_backup_access_hint">Без „Достъп до всички файлове“ приложението не вижда резервните копия на SmartTube. Изберете zip файла във файлов мениджър или го отворете оттам с „Отваряне с“</string>
+  <string name="no_backup_in_file">Няма резервно копие в %s</string>
+  <string name="backup_saved_on">Запазено на %s</string>
+  <string name="restore_backup_of">Възстановяване на %1$s, запазено на %2$s?</string>
+  <string name="msg_restored_start_again">Възстановено. Приложението ще се затвори: отворете го отново</string>
   <string name="add_video_to_watch_later">Добавяне към Гледай по-късно</string>
   <string name="remove_video_to_watch_later">Премахване от Гледай по-късно</string>
+  <string name="add_remove_from_watch_later">Добавяне/премахване от Гледай по-късно</string>
   <string name="enable_conscrypt">Включване на Conscrypt</string>
   <string name="enable_conscrypt_desc">Подобрява съвместимостта с HTTPS, TLS и VPN на някои устройства, но понякога може да причини проблеми с възпроизвеждането или по-бавна мрежа</string>
   <string name="network_settings">Мрежови настройки</string>

@@ -119,14 +119,14 @@ public class DebuggingSettingsPresenter extends BasePresenter<Void> {
                 option -> submit()));
 
         if (lastId != null) {
-            settingsPresenter.appendSingleButton(UiOptionItem.from(context.getString(R.string.submit_data_last_qr),
+            settingsPresenter.appendSingleButton(UiOptionItem.menu(UiOptionItem.from(context.getString(R.string.submit_data_last_qr),
                     context.getString(R.string.submit_data_last_qr_desc, lastId),
-                    option -> showSubmitted(lastId)));
+                    option -> showSubmitted(lastId))));
         }
 
-        settingsPresenter.appendSingleButton(UiOptionItem.from(context.getString(R.string.submit_data_preview),
+        settingsPresenter.appendSingleButton(UiOptionItem.menu(UiOptionItem.from(context.getString(R.string.submit_data_preview),
                 context.getString(R.string.submit_data_preview_desc),
-                option -> preview()));
+                option -> preview())));
 
         settingsPresenter.appendSingleSwitch(UiOptionItem.from(context.getString(R.string.submit_data_include_video_ids),
                 context.getString(R.string.submit_data_include_video_ids_desc),

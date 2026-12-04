@@ -88,7 +88,7 @@ public class SearchSettingsPresenter extends BasePresenter<Void> {
         globalSearch.setMenu(true);
         options.add(globalSearch);
 
-        rows.appendCheckedCategory(getContext().getString(R.string.settings_general), options);
+        rows.appendToggleCategory(getContext().getString(R.string.settings_general), options);
     }
 
     private void startBridgePresenter() {

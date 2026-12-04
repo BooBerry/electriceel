@@ -48,7 +48,7 @@ public class AboutSimpleSettingsPresenter extends BasePresenter<Void> {
     private void appendQrCode(SettingsRows settingsPresenter, int titleResId, String url) {
         String title = getContext().getString(titleResId);
 
-        settingsPresenter.appendSingleButton(UiOptionItem.from(title, option -> showQrCode(title, url)));
+        settingsPresenter.appendSingleButton(UiOptionItem.menu(UiOptionItem.from(title, option -> showQrCode(title, url))));
     }
 
     /**
