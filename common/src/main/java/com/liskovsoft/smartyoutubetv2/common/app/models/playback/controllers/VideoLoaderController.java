@@ -2037,13 +2037,18 @@ public class VideoLoaderController extends BasePlayerController {
         return index >= currentIndex ? index + 1 : index;
     }
 
+    /**
+     * Loop Shorts repeats any Short, wherever its card is (Subscriptions, Search, a channel…), not only one of a Shorts group (see
+     * Video#belongsToShortsGroup, issue #134). Only isShorts tells it: a Short played as a regular video (issue #133) has to be one
+     * without it, to play by the playback mode.
+     */
     private int getPlaybackMode() {
         Video video = getVideo();
         int playbackMode = MusicAutoplayManager.getPlaybackMode(getContext(), video);
 
         if (video != null && video.finishOnEnded) {
             playbackMode = PlayerConstants.PLAYBACK_MODE_CLOSE;
-        } else if (video != null && video.belongsToShortsGroup() && getPlayerTweaksData().isLoopShortsEnabled()) {
+        } else if (video != null && video.isShorts && getPlayerTweaksData().isLoopShortsEnabled()) {
             playbackMode = PlayerConstants.PLAYBACK_MODE_ONE;
         }
         return playbackMode;
