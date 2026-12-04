@@ -1504,6 +1504,11 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
     @Override
     public void setFormat(FormatItem formatItem) {
+        // No video track (audio only): its last frame doesn't stay on the screen
+        if (formatItem != null && formatItem.getType() == FormatItem.TYPE_VIDEO) {
+            setSurfaceVisible(!formatItem.isDefault());
+        }
+
         // Android 4.4 fix for format selection dialog (player destroyed when dialog is focused)
         mExoPlayerController.selectFormat(formatItem);
     }

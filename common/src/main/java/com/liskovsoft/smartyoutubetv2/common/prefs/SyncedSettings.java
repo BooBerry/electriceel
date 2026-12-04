@@ -210,8 +210,8 @@ public final class SyncedSettings {
         // Not: 9 and 10 the video and audio formats (what the device and its display or receiver can play), 12 buffer, 14 resize mode,
         // 16-18, 35, 44, 45 AFR, 20 and 62 audio delay, 24 legacy codecs, 25 sleep timer, 30 aspect ratio, 32 time correction,
         // 40 volume, 47 last subtitles, 48 last speed, 49 rotation, 50 zoom, 57 speed of each video, 60 last audio languages,
-        // 61 flip, 63 sound off. Nor 15 the speed: the one playing, read back as 1.0 unless the same speed is kept for every video
-        // (see PlayerData.restoreState), so a device would send 1.0 back after each other device's change
+        // 61 flip, 63 sound off, 64 audio only. Nor 15 the speed: the one playing, read back as 1.0 unless the same speed is kept for
+        // every video (see PlayerData.restoreState), so a device would send 1.0 back after each other device's change
         add("player.okButtonBehavior", 0, Type.INT, "OK button");
         add("player.uiHideTimeoutSec", 1, Type.INT, "Hide the controls after (s)");
         add("player.seekPreviewMode", 3, Type.INT, "Seek preview");

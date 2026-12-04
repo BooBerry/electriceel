@@ -73,6 +73,16 @@ public class SurfacePlaybackFragment extends PlaybackSupportFragment {
         return mVideoSurfaceWrapper.getSurfaceView();
     }
 
+    /**
+     * Hidden with no video track (audio only, see PlayerData#setVideoOff): a surface keeps its last frame on the screen otherwise, a
+     * still picture for as long as the audio plays
+     */
+    protected void setSurfaceVisible(boolean visible) {
+        if (mVideoSurfaceWrapper != null) {
+            mVideoSurfaceWrapper.getSurfaceView().setVisibility(visible ? View.VISIBLE : View.INVISIBLE);
+        }
+    }
+
     @Override
     public void onDestroyView() {
         mVideoSurfaceWrapper = null;

@@ -676,6 +676,7 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
         for (long[] pair : new long[][] {
                 {R.string.auto_frame_rate, PlayerTweaksData.PLAYER_BUTTON_AFR},
                 {R.string.action_sound_off, PlayerTweaksData.PLAYER_BUTTON_SOUND_OFF},
+                {R.string.option_background_playback_only_audio, PlayerTweaksData.PLAYER_BUTTON_AUDIO_ONLY},
                 {R.string.video_rotate, PlayerTweaksData.PLAYER_BUTTON_VIDEO_ROTATE},
                 {R.string.video_flip, PlayerTweaksData.PLAYER_BUTTON_VIDEO_FLIP},
                 {R.string.open_chat, PlayerTweaksData.PLAYER_BUTTON_CHAT},

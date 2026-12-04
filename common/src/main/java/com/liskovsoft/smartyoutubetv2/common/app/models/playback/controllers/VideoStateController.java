@@ -490,7 +490,8 @@ public class VideoStateController extends BasePlayerController {
             return;
         }
 
-        if (getPlayerData().getTempVideoFormat() != null) {
+        // Audio only (see PlayerData#setVideoOff): over the format picked for this video
+        if (getPlayerData().getTempVideoFormat() != null && !getPlayerData().isVideoOff()) {
             getPlayer().setFormat(getPlayerData().getTempVideoFormat());
         } else {
             getPlayer().setFormat(getPlayerData().getFormat(FormatItem.TYPE_VIDEO));

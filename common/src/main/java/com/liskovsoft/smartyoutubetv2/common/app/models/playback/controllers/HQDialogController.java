@@ -130,9 +130,14 @@ public class HQDialogController extends BasePlayerController {
 
     private void persistFormat(FormatItem formatItem) {
         if (formatItem.getType() == FormatItem.TYPE_VIDEO) {
-            if (!getPlayerData().getFormat(FormatItem.TYPE_VIDEO).isPreset()) {
+            if (formatItem.isDefault()) {
+                // Disabled: audio only for every video, as the audio only button, the preset or the format chosen stays
+                getPlayerData().setVideoOff(true);
+            } else if (!getPlayerData().getSavedVideoFormat().isPreset()) {
+                // The video on again
                 getPlayerData().setFormat(formatItem);
             } else {
+                getPlayerData().setVideoOff(false);
                 getPlayerData().setTempVideoFormat(formatItem);
             }
         } else if (formatItem.getType() == FormatItem.TYPE_AUDIO) {

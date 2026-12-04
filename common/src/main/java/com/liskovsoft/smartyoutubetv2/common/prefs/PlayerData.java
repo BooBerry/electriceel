@@ -53,6 +53,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
     private int mBackgroundMode;
     private FormatItem mVideoFormat;
     private FormatItem mTempVideoFormat;
+    private boolean mIsVideoOff;
     /**
      * See #setSubtitlesOffFor
      */
@@ -391,7 +392,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
 
         switch (type) {
             case FormatItem.TYPE_VIDEO:
-                format = mVideoFormat;
+                format = mIsVideoOff ? FormatItem.NO_VIDEO : mVideoFormat;
                 break;
             case FormatItem.TYPE_AUDIO:
                 format = mIsSoundOff ? FormatItem.NO_AUDIO : mAudioFormat;
@@ -417,7 +418,14 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
 
         switch (format.getType()) {
             case FormatItem.TYPE_VIDEO:
-                mVideoFormat = format;
+                // No video (e.g. Disabled in the video formats of the player): audio only, the video format chosen stays. A format
+                // picked turns the video on again.
+                if (format.isDefault()) {
+                    mIsVideoOff = true;
+                } else {
+                    mVideoFormat = format;
+                    mIsVideoOff = false;
+                }
                 // Not overridden by a temp format (e.g. a decoder error fallback) on the next engine restart
                 mTempVideoFormat = null;
                 break;
@@ -456,6 +464,26 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
 
     public FormatItem getTempVideoFormat() {
         return mTempVideoFormat;
+    }
+
+    /**
+     * The video format chosen in the settings, kept while the video is off
+     */
+    public FormatItem getSavedVideoFormat() {
+        return mVideoFormat;
+    }
+
+    public boolean isVideoOff() {
+        return mIsVideoOff;
+    }
+
+    /**
+     * Audio only: no video for every video, till it's on again. Its formats aren't downloaded (the player's video renderer is
+     * disabled, see TrackSelectorManager#setSelection). The video format chosen in the settings stays.
+     */
+    public void setVideoOff(boolean videoOff) {
+        mIsVideoOff = videoOff;
+        persistState();
     }
 
     /**
@@ -876,6 +904,11 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         mBackgroundMode = Helpers.parseInt(split, 7, PlayerEngine.BACKGROUND_MODE_DEFAULT);
         // afrData was there
         mVideoFormat = Helpers.firstNonNull(ExoFormatItem.from(Helpers.parseStr(split, 9)), getDefaultVideoFormat());
+        // No video was saved as the video format (Disabled in the video formats of the player)
+        boolean isLegacyVideoOff = mVideoFormat.isDefault();
+        if (isLegacyVideoOff) {
+            mVideoFormat = getDefaultVideoFormat();
+        }
         mAudioFormat = Helpers.firstNonNull(ExoFormatItem.from(Helpers.parseStr(split, 10)), getDefaultAudioFormat());
         // Sound off was saved as the audio format
         boolean isLegacySoundOff = mAudioFormat.isDefault();
@@ -934,6 +967,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         mIsVideoFlipEnabled = Helpers.parseBoolean(split, 61, false);
         mIsAudioDelayEnabled = Helpers.parseBoolean(split, 62, false);
         mIsSoundOff = Helpers.parseBoolean(split, 63, isLegacySoundOff);
+        mIsVideoOff = Helpers.parseBoolean(split, 64, isLegacyVideoOff);
 
         if (speeds != null) {
             for (String speedSpec : speeds) {
@@ -971,7 +1005,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
                 mIsNumberKeySeekEnabled, mIsSkip24RateEnabled, mAfrPauseMs, mIsLiveChatEnabled, mLastSubtitleFormats, mLastSpeed, mRotationAngle,
                 mZoomPercents, mPlaybackMode, mAudioLanguage, mSubtitleLanguage, mEnabledSubtitlesPerChannel, mIsSubtitlesPerChannelEnabled,
                 mIsSpeedPerChannelEnabled, Helpers.mergeArray(mSpeeds.values().toArray()), mPitch, mIsSkipShortsEnabled, mLastAudioLanguages,
-                mIsVideoFlipEnabled, mIsAudioDelayEnabled, mIsSoundOff
+                mIsVideoFlipEnabled, mIsAudioDelayEnabled, mIsSoundOff, mIsVideoOff
         ));
     }
 

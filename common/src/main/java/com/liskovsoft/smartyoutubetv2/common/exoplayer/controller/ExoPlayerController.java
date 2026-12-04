@@ -296,6 +296,13 @@ public class ExoPlayerController implements Player.EventListener {
      */
     public void setEmbed(boolean isEmbed) {
         mIsEmbed = isEmbed;
+
+        // A card's preview is its video, not audio only (see PlayerData#setVideoOff): the video off was picked in the constructor
+        PlayerData playerData = PlayerData.instance(mContext);
+
+        if (isEmbed && playerData.isVideoOff()) {
+            mTrackSelectorManager.selectTrack(FormatItem.toMediaTrack(playerData.getSavedVideoFormat()));
+        }
     }
 
     public ExoPlayerController(Context context, PlayerEventListener eventListener) {

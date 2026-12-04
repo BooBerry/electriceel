@@ -480,7 +480,9 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         }
 
         // NOTE: Avoid detecting shorts by Video.isShorts. Because this is working only in certain places (e.g. Shorts section).
-        return isEmbedPlayer() || getPlayer().getDurationMs() <= SHORTS_DURATION_MIN_MS || isSkipShortsPrefs();
+        // Audio only: no frames to match the display to, and no mode switch to hold the playback for (see maybeHoldPlayback)
+        return isEmbedPlayer() || getPlayer().getDurationMs() <= SHORTS_DURATION_MIN_MS || isSkipShortsPrefs()
+                || getPlayerData().isVideoOff();
     }
 
     private boolean isSkipShortsPrefs() {
