@@ -582,10 +582,10 @@ public class DefaultSabrChunkSource implements SabrChunkSource {
     }
 
     /**
-     * Where the media chunk's segment began, as its media header said, for the app (see SabrSegmentTimes): its own start was guessed when
-     * it was asked for. One segment a request (see MAX_SEGMENTS_PER_LOAD in the app): the format's last one is the chunk's. One that
-     * brought none (a live stream's head wait, an answer with no media) has the last header of the format still the one recorded before:
-     * it's no segment of its own.
+     * Where the media chunk's first segment began, as its media header said, for the app (see SabrSegmentTimes): its own start was guessed
+     * when it was asked for. A response can bring several segments, so it's the first one's of the response, not the format's last
+     * (0FGP15AC, PR28S9PF: a start from 0:00 had its video "from 0:03.8"). One that brought none (a live stream's head wait, an answer with
+     * no media) has no first header: it's no segment of its own.
      */
     private void recordSegmentStart(Chunk chunk) {
         SabrStream sabrStream = this.sabrStream;
@@ -603,14 +603,14 @@ public class DefaultSabrChunkSource implements SabrChunkSource {
             return;
         }
 
-        MediaHeader header = sabrStream.getInitializedFormat(iTag);
+        MediaHeader header = sabrStream.getResponseFirstHeader(iTag);
 
         if (trackIndex < 0 || header == null || header == recordedSegmentHeaders.get(iTag)) {
             return;
         }
 
         recordedSegmentHeaders.put(iTag, header);
-        long startMs = sabrStream.getLastSegmentStartMs(iTag);
+        long startMs = sabrStream.getFirstSegmentStartMs(iTag);
 
         if (startMs < 0) {
             return;

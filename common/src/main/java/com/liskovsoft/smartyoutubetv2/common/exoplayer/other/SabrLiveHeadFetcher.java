@@ -1,5 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.common.exoplayer.other;
 
+import android.os.SystemClock;
+
 import androidx.annotation.Nullable;
 
 import com.google.android.exoplayer2.source.sabr.SabrLiveHeadProtocol;
@@ -11,6 +13,7 @@ import com.liskovsoft.sharedutils.okhttp.OkHttpManager;
 import com.liskovsoft.youtubeapi.videoinfo.SabrLiveHead;
 
 import java.io.IOException;
+import java.io.InterruptedIOException;
 import java.util.concurrent.TimeUnit;
 
 import okhttp3.MediaType;
@@ -28,7 +31,6 @@ public final class SabrLiveHeadFetcher implements SabrLiveHead.Source {
     private static final String TAG = SabrLiveHeadFetcher.class.getSimpleName();
     private static final MediaType PROTOBUF = MediaType.parse("application/x-protobuf");
     private static final int MAX_REDIRECTS = 2;
-    private static final long TIMEOUT_MS = 5_000;
 
     public static void install() {
         SabrLiveHead.setSource(new SabrLiveHeadFetcher());
@@ -38,14 +40,22 @@ public final class SabrLiveHeadFetcher implements SabrLiveHead.Source {
     @Override
     public SabrLiveHead fetch(String serverAbrStreamingUrl, String videoPlaybackUstreamerConfig, @Nullable String poToken,
                               MediaItemFormatInfo.ClientInfo clientInfo, SabrLiveHead.Format audio,
-                              @Nullable SabrLiveHead.Format video) throws IOException {
+                              @Nullable SabrLiveHead.Format video, long timeoutMs) throws IOException {
         byte[] body = SabrLiveHeadProtocol.createRequestBody(videoPlaybackUstreamerConfig, poToken, clientInfo, audio, video);
-        OkHttpClient client = OkHttpManager.instance().getClient().newBuilder()
-                .callTimeout(TIMEOUT_MS, TimeUnit.MILLISECONDS)
-                .build();
+        // The redirects within the same time: each request gets what's left of it
+        long deadlineMs = SystemClock.elapsedRealtime() + timeoutMs;
         String url = serverAbrStreamingUrl;
 
         for (int i = 0; i <= MAX_REDIRECTS; i++) {
+            long leftMs = deadlineMs - SystemClock.elapsedRealtime();
+
+            if (leftMs <= 0) {
+                throw new InterruptedIOException("timeout, after " + i + " redirects");
+            }
+
+            OkHttpClient client = OkHttpManager.instance().getClient().newBuilder()
+                    .callTimeout(leftMs, TimeUnit.MILLISECONDS)
+                    .build();
             Request request = new Request.Builder()
                     .url(Utils.updateQuery(url, "rn", 0))
                     .header("User-Agent", DefaultHeaders.APP_USER_AGENT)
@@ -58,7 +68,7 @@ public final class SabrLiveHeadFetcher implements SabrLiveHead.Source {
 
                 if (!response.isSuccessful() || responseBody == null) {
                     Log.e(TAG, "Response %s", response.code());
-                    return null;
+                    throw new IOException("HTTP " + response.code());
                 }
 
                 SabrLiveHeadProtocol.Result result = SabrLiveHeadProtocol.readResponse(responseBody.byteStream());
@@ -71,6 +81,6 @@ public final class SabrLiveHeadFetcher implements SabrLiveHead.Source {
             }
         }
 
-        return null;
+        throw new IOException("redirected " + (MAX_REDIRECTS + 1) + " times");
     }
 }

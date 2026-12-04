@@ -6,10 +6,14 @@ import android.content.SharedPreferences;
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * The kinds of video (a codec at a size and the frame rate it's decoded at, e.g. "av1 1080p75") that dropped frames on the device with a
@@ -21,6 +25,9 @@ import java.util.Map;
  * a second (6-14 % of AV1's first 10 s), and none at 1x (27XPFNZC: 0 and 1 of 523 and 532; AV1 1080p60 0 and 1), while VP9 1080p50 kept
  * up at 1.5x (9 of 808, 0HCC641V). Kept by the video's own rate, 1.5x drops took AV1 and AVC 1080p50 off at 1x too (0HCC641V,
  * 27XPFNZC, Y36K953Z: the speed was found only from the position against the time).
+ * <p>
+ * A codec and size that dropped at one rate drops at every higher one: the videos of a kind are counted with those of the same codec and
+ * size at lower rates. FBHSKBXY #1: VP9 720p dropped at 2.05x ("vp9 720p62"), then at 2.15x ("vp9 720p65") the kind had no history.
  */
 public final class FrameDropCodecs {
     private static final String PREFS = "frame_drop_rates";
@@ -44,6 +51,10 @@ public final class FrameDropCodecs {
     static final int MAX_KINDS = 16;
     @VisibleForTesting
     static Clock sClock = System::currentTimeMillis;
+    /**
+     * Of kindOf: the codec and size ("vp9 720p"), then the rate
+     */
+    private static final Pattern KIND = Pattern.compile("^(.+p)(\\d{1,4})$");
 
     @VisibleForTesting
     interface Clock {
@@ -67,7 +78,8 @@ public final class FrameDropCodecs {
     /**
      * The video dropped frames on the kind
      *
-     * @return how many videos have, this one included. 0 with no context (e.g. the player's controllers torn down).
+     * @return how many videos have, this one included, at its rate or a lower one (see #count). 0 with no context (e.g. the player's
+     * controllers torn down).
      */
     public static synchronized int add(@Nullable Context context, String kind, String videoId) {
         if (context == null) {
@@ -101,21 +113,51 @@ public final class FrameDropCodecs {
 
         editor.apply();
 
-        return videos.size();
+        Set<String> all = collect(prefs, kind, now);
+        all.addAll(videos.keySet());
+
+        return all.size();
     }
 
     /**
      * Some video dropped frames on the kind, within KEEP_MS
      */
-    public static synchronized boolean hasDropped(@Nullable Context context, String kind) {
+    public static synchronized boolean hasDropped(@Nullable Context context, @Nullable String kind) {
         return count(context, kind) > 0;
     }
 
     /**
-     * How many videos dropped frames on the kind, within KEEP_MS (up to MAX_VIDEOS)
+     * How many videos dropped frames on the kind, within KEEP_MS (up to MAX_VIDEOS of each kind): at its rate, or a lower one of the same
+     * codec and size (a decoder that drops at 62 frames a second drops at 65)
      */
-    public static synchronized int count(@Nullable Context context, String kind) {
-        return context != null ? read(getPrefs(context).getString(kind, null), sClock.now()).size() : 0;
+    public static synchronized int count(@Nullable Context context, @Nullable String kind) {
+        return context != null && kind != null ? collect(getPrefs(context), kind, sClock.now()).size() : 0;
+    }
+
+    /**
+     * The videos of the kind and of the kinds of its codec and size at a lower rate
+     */
+    private static Set<String> collect(SharedPreferences prefs, String kind, long now) {
+        Set<String> videos = new HashSet<>(read(prefs.getString(kind, null), now).keySet());
+        Matcher matcher = KIND.matcher(kind);
+
+        if (!matcher.matches()) {
+            return videos;
+        }
+
+        String codecAndSize = matcher.group(1);
+        int rate = Integer.parseInt(matcher.group(2));
+
+        for (Map.Entry<String, ?> entry : prefs.getAll().entrySet()) {
+            Matcher other = KIND.matcher(entry.getKey());
+
+            if (other.matches() && codecAndSize.equals(other.group(1)) && Integer.parseInt(other.group(2)) < rate
+                    && entry.getValue() instanceof String) {
+                videos.addAll(read((String) entry.getValue(), now).keySet());
+            }
+        }
+
+        return videos;
     }
 
     /**

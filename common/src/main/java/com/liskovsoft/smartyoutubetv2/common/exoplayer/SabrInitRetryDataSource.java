@@ -6,6 +6,7 @@ import android.os.SystemClock;
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 
+import com.google.android.exoplayer2.C;
 import com.google.android.exoplayer2.upstream.DataSource;
 import com.google.android.exoplayer2.upstream.DataSpec;
 import com.google.android.exoplayer2.upstream.Loader;
@@ -26,7 +27,9 @@ import java.util.concurrent.TimeUnit;
 /**
  * A SABR init request whose first try hasn't answered in a while is sent again at once on another connection, and the first one is left
  * to end on its own, closed unread. A3SA0W4B: 11 of 21 starts waited for both init chunks of a first connection that never answered
- * till it timed out (8 s, Cronet's open timeout), where the try after it answered in 2.7 s and the next connections in 0.25 s.<br/>
+ * till it timed out (8 s, Cronet's open timeout), where the try after it answered in 2.7 s and the next connections in 0.25 s. Answered
+ * is its first bytes, not its headers: on Cronet's HTTP/3 the headers came in 13 ms and the body was held 8 s (98JSRGK2 H99ONpx4W68,
+ * 63PNQNKW Mw8c9XSM7Iw: "response 13 ms, then 8.0 s for 0 KB"), so the first try reads them ahead (see Attempt#run).<br/>
  * Not a hedge (see HedgedDataSource): SABR's requests carry the stream's state, so one answer is read, never two. The second try is the
  * one the loader makes after a timeout, made sooner, and not counted as a failure of the load. Only a request's first try is cut short:
  * the second has the engine's timeouts.<br/>
@@ -39,6 +42,10 @@ final class SabrInitRetryDataSource implements DataSource {
      * The init requests of the starts that answered took 50-500 ms, 1-1.4 s on slow networks (4S77V21F, XA3TBZEF)
      */
     static final long FIRST_TRY_MS = 2_500;
+    /**
+     * Read ahead of a first try's body, for its first bytes to have come: the init responses are 2-3 KB
+     */
+    private static final int PEEK_BYTES = 4_096;
     /**
      * How long no first try is cut short once one that was cut answered before the try after it (see Cut#onFirstEnded)
      */
@@ -64,6 +71,12 @@ final class SabrInitRetryDataSource implements DataSource {
      */
     @Nullable
     private DataSource mOpened;
+    /**
+     * The first try opened, with the first bytes of its body read ahead, till they're read: null for none
+     */
+    @Nullable
+    private Attempt mPeeked;
+    private int mPeekedOffset;
 
     private SabrInitRetryDataSource(DataSource.Factory factory, long firstTryMs) {
         mFactory = factory;
@@ -127,10 +140,14 @@ final class SabrInitRetryDataSource implements DataSource {
                 throw done.error;
             }
 
+            mPeeked = done;
+            mPeekedOffset = 0;
+
             return done.length;
         }
 
-        Log.d(TAG, "Init request not answered in %s ms: sent again on another connection", mFirstTryMs);
+        Log.d(TAG, "Init request not answered in %s ms (%s): sent again on another connection", mFirstTryMs,
+                first.isOpened() ? "headers came, no body" : "no headers");
         first.abandon();
         replacePrimary();
         mOpened = mPrimary;
@@ -158,7 +175,32 @@ final class SabrInitRetryDataSource implements DataSource {
             throw new IOException("Not opened");
         }
 
-        return mOpened.read(buffer, offset, readLength);
+        Attempt peeked = mPeeked;
+
+        if (peeked == null || readLength == 0) {
+            return mOpened.read(buffer, offset, readLength);
+        }
+
+        // What its body began with, read ahead (see Attempt#run), as the source's own read would have given it
+        if (peeked.peekError != null || peeked.peekLength == C.RESULT_END_OF_INPUT) {
+            mPeeked = null;
+
+            if (peeked.peekError != null) {
+                throw peeked.peekError;
+            }
+
+            return C.RESULT_END_OF_INPUT;
+        }
+
+        int length = Math.min(readLength, peeked.peekLength - mPeekedOffset);
+        System.arraycopy(peeked.peekBuffer, mPeekedOffset, buffer, offset, length);
+        mPeekedOffset += length;
+
+        if (mPeekedOffset >= peeked.peekLength) {
+            mPeeked = null;
+        }
+
+        return length;
     }
 
     @Nullable
@@ -176,6 +218,7 @@ final class SabrInitRetryDataSource implements DataSource {
     public void close() throws IOException {
         DataSource opened = mOpened;
         mOpened = null;
+        mPeeked = null;
 
         if (opened != null) {
             opened.close();
@@ -248,6 +291,15 @@ final class SabrInitRetryDataSource implements DataSource {
          */
         @Nullable
         RuntimeException runtimeError;
+        /**
+         * The first bytes of its body, read ahead once it opened (see #run): peekLength of them, RESULT_END_OF_INPUT for none, or the
+         * error the read failed with
+         */
+        final byte[] peekBuffer = new byte[PEEK_BYTES];
+        int peekLength;
+        @Nullable
+        IOException peekError;
+        private volatile boolean mIsOpened;
         private boolean mIsEnded;
         private boolean mIsAbandoned;
 
@@ -274,6 +326,14 @@ final class SabrInitRetryDataSource implements DataSource {
 
             try {
                 length = source.open(dataSpec);
+                mIsOpened = true;
+
+                // Answered is its first bytes too: its headers may come at once and its body be held (see the class's)
+                try {
+                    peekLength = source.read(peekBuffer, 0, peekBuffer.length);
+                } catch (IOException e) {
+                    peekError = e;
+                }
             } catch (IOException e) {
                 error = e;
             } catch (RuntimeException e) {
@@ -294,8 +354,15 @@ final class SabrInitRetryDataSource implements DataSource {
                 }
             }
 
-            mCut.onFirstEnded(error == null && runtimeError == null, isAbandoned);
+            mCut.onFirstEnded(error == null && runtimeError == null && peekError == null, isAbandoned);
             finished.add(this);
+        }
+
+        /**
+         * Its headers came (its open returned), whatever its body did
+         */
+        boolean isOpened() {
+            return mIsOpened;
         }
 
         /**

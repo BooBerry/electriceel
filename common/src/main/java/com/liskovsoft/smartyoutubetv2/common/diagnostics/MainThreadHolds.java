@@ -43,6 +43,18 @@ public final class MainThreadHolds {
     @Nullable
     private static String sLongest;
     /**
+     * When the longest hold ended, -1 for none: a failure long after it (e.g. 44 min into the video, FBHSKBXY #13) was told the start's
+     * hold, as if it went with its drops
+     */
+    private static long sLongestAtMs = -1;
+    /**
+     * What the screen showed as the longest hold ended (see UiDescriber), null for not told
+     */
+    @Nullable
+    private static String sLongestUi;
+    @Nullable
+    private static java.lang.ref.WeakReference<UiDescriber> sUiDescriber;
+    /**
      * When the source was prepared (see #onPrepare): a message that began before isn't its hold, though the screen's watch saw it
      * begin (e.g. the player screen's launch, which the prepare runs in)
      */
@@ -68,7 +80,39 @@ public final class MainThreadHolds {
         long now();
     }
 
+    /**
+     * What the screen shows, e.g. "overlay,suggestions" (see ErrorFixerController#describeUi): told with a hold, the drops of the
+     * Allwinner box came with a 0.4-1.0 s Choreographer frame each time (FBHSKBXY #1, #12, #13; S1AVSRBN's 18), and what it drew wasn't
+     * known. On the main thread.
+     */
+    public interface UiDescriber {
+        @Nullable
+        String describeUi();
+    }
+
     private MainThreadHolds() {
+    }
+
+    /**
+     * Told what the screen shows with each hold (see UiDescriber), kept weakly
+     */
+    public static void setUiDescriber(@Nullable UiDescriber describer) {
+        sUiDescriber = describer != null ? new java.lang.ref.WeakReference<>(describer) : null;
+    }
+
+    /**
+     * The playback's speed changed: watched for WATCH_MS from now. Its drops are reported again (see PlaybackHealth#onSpeedChanged):
+     * FBHSKBXY #1's came 7 s after one, with a 1.0 s Choreographer frame. Within a watch (e.g. the speed set as the video starts) the
+     * longest hold so far is kept, the watch goes on longer; past it, it starts over as from a prepare.
+     */
+    public static void onSpeedChanged() {
+        if (!sIsWatching || sHandler == null) {
+            onPrepare();
+            return;
+        }
+
+        sHandler.removeCallbacks(sStop);
+        sHandler.postDelayed(sStop, WATCH_MS);
     }
 
     /**
@@ -77,6 +121,8 @@ public final class MainThreadHolds {
     public static void onPrepare() {
         sLongestMs = 0;
         sLongest = null;
+        sLongestAtMs = -1;
+        sLongestUi = null;
         sPreparedMs = sClock.now();
 
         if (!sIsWatching && !sIsScreenWatching) {
@@ -224,6 +270,9 @@ public final class MainThreadHolds {
             if (sIsWatching && sDispatchMs >= sPreparedMs && heldMs > sLongestMs) {
                 sLongestMs = heldMs;
                 sLongest = sDispatching;
+                sLongestAtMs = sClock.now();
+                // What it drew, as it ends: only of a hold that's told
+                sLongestUi = heldMs >= MIN_HOLD_MS ? describeUi() : null;
             }
 
             if (sIsScreenWatching && sDispatchMs >= sScreenFromMs && heldMs > sScreenLongestMs) {
@@ -249,8 +298,24 @@ public final class MainThreadHolds {
             return;
         }
 
+        boolean isGoing = heldMs != sLongestMs;
         failure.detail("mainThreadHoldMs", heldMs);
-        failure.detail("mainThreadHeldBy", heldMs == sLongestMs ? sLongest : sDispatching);
+        failure.detail("mainThreadHeldBy", isGoing ? sDispatching : sLongest);
+        // When it ended (0 for one going on), and what the screen showed then
+        failure.detail("mainThreadHoldAgoMs", isGoing ? 0 : sLongestAtMs >= 0 ? sClock.now() - sLongestAtMs : null);
+        failure.detail("mainThreadHoldUi", isGoing ? describeUi() : sLongestUi);
+    }
+
+    @Nullable
+    private static String describeUi() {
+        UiDescriber describer = sUiDescriber != null ? sUiDescriber.get() : null;
+
+        try {
+            return describer != null ? describer.describeUi() : null;
+        } catch (RuntimeException e) {
+            // Diagnostics only: e.g. a view torn down meanwhile
+            return null;
+        }
     }
 
     /**
@@ -262,6 +327,9 @@ public final class MainThreadHolds {
         stopScreen();
         sLongestMs = 0;
         sLongest = null;
+        sLongestAtMs = -1;
+        sLongestUi = null;
+        sUiDescriber = null;
         sPreparedMs = -1;
         sScreenFromMs = -1;
         sClock = SystemClock::elapsedRealtime;

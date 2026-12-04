@@ -143,6 +143,14 @@ public final class PlaybackHealth {
     private static final double DROPS_RATIO = 0.25;
     private long mAttempt = -1;
     private final Set<String> mReported = new HashSet<>();
+    /**
+     * The playback's, 0 till it's told (see #onSpeedChanged)
+     */
+    private float mSpeed;
+    /**
+     * When the clock last stood still with the picture while it played (see #isDropsAfterStillClock), -1 for not in this attempt
+     */
+    private long mClockStillAtMs = -1;
     private long mLastTickMs = -1;
     private long mLastPositionMs = -1;
     private long mLastRendered = -1;
@@ -574,6 +582,10 @@ public final class PlaybackHealth {
             mClockStillHadAudio = isClockStill && (clockStillMs > 0 && mClockStillHadAudio || sample.audioPlayheadMs > 0);
             mFrozenMs = hasMoved && isStill ? mFrozenMs + elapsedMs : 0;
             mClockStillMs = isClockStill ? mClockStillMs + elapsedMs : 0;
+
+            if (isClockStill) {
+                mClockStillAtMs = sample.nowMs;
+            }
             mLongestFrozenMs = Math.max(mLongestFrozenMs, Math.max(mFrozenMs, mClockStillMs));
             boolean isOfStart = isFreezeOfStart(Math.max(frozenMs, mFrozenMs));
 
@@ -884,6 +896,35 @@ public final class PlaybackHealth {
         mSeekMs = nowMs;
     }
 
+    /**
+     * The clock stood still with the picture while it played, within the drops' window: the device held (its main thread, or all of it),
+     * not the decoder, and the drops are its catch-up after. CQ4YADYT #1: the position stood still for 0.5 s, then 0.9 s with a sample
+     * 422 ms late, 31 frames were dropped catching up, and the video was lowered to the display's size with a 5.2 s engine restart.
+     */
+    public boolean isDropsAfterStillClock(long nowMs) {
+        return mClockStillAtMs >= 0 && nowMs - mClockStillAtMs <= DROPS_WINDOW_MS;
+    }
+
+    /**
+     * The playback's speed changed: its decoder decodes another number of frames a second from now on, and its drops are of another kind
+     * (see FrameDropCodecs). They're reported again, counted from here. FBHSKBXY #1: reported at 2.05x, then 26,998 frames dropped over
+     * 41 min at 2.15x with no report, and so no fix.
+     *
+     * @return whether it's another speed than the one told before (e.g. not a change of the pitch alone)
+     */
+    public boolean onSpeedChanged(float speed) {
+        if (speed == mSpeed) {
+            return false;
+        }
+
+        mSpeed = speed;
+        mReported.remove(KIND_FRAME_DROPS);
+        // The drops before were at the speed before
+        mFrames.clear();
+
+        return true;
+    }
+
     private boolean isResuming(long nowMs) {
         return mResumedAtMs >= 0 && nowMs - mResumedAtMs <= START_MS;
     }
@@ -1059,6 +1100,7 @@ public final class PlaybackHealth {
     private void reset(long attempt) {
         mAttempt = attempt;
         mReported.clear();
+        mClockStillAtMs = -1;
         mLastTickMs = -1;
         mLastPositionMs = -1;
         mLastRendered = -1;

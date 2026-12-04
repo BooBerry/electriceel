@@ -519,6 +519,8 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         }
 
         releasePlayer();
+        // A start's restart tells its release apart from the player built after it
+        VideoStarts.onEngineReleaseEnded();
         // Improve memory usage??? Player may hangs on a second after close
         //Runtime.getRuntime().gc();
         initializePlayer();

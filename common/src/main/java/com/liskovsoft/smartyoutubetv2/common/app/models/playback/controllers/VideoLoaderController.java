@@ -1312,6 +1312,24 @@ public class VideoLoaderController extends BasePlayerController {
     }
 
     /**
+     * A reload asked for later (e.g. a network wait's, see ErrorFixerController#onNetworkReturned) runs now, its reason kept
+     *
+     * @return whether one was waiting
+     */
+    boolean runPendingReloadNow() {
+        long nowMs = SystemClock.elapsedRealtime();
+
+        if (mReloadDueMs < 0 || nowMs >= mReloadDueMs) {
+            return false;
+        }
+
+        Utils.postDelayed(mReloadVideo, 0);
+        mReloadDueMs = nowMs;
+
+        return true;
+    }
+
+    /**
      * What a reload or an engine restart asked for would reload isn't there any more (e.g. the live stream it was for ended, see
      * ErrorFixerController#checkLiveEnd): not run
      */

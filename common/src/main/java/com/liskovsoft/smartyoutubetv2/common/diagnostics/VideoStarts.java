@@ -11,6 +11,7 @@ import android.text.TextUtils;
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 
+import com.google.android.exoplayer2.C;
 import com.google.android.exoplayer2.Format;
 import com.google.android.exoplayer2.RendererReadiness;
 import com.google.android.exoplayer2.source.sabr.DefaultSabrChunkSource;
@@ -92,6 +93,11 @@ public final class VideoStarts {
      */
     static final long VIEW_PAUSED_MS = 5_000;
     static final String STAGE_ENGINE_RESTART = "engine restart";
+    /**
+     * Of an engine restart: the player released, then the next one built (see #onEngineReleaseEnded)
+     */
+    static final String STAGE_ENGINE_RELEASE = "release";
+    static final String STAGE_ENGINE_BUILD = "build";
     static final String STAGE_FORMATS = "formats";
     static final String STAGE_QUEUE = "queue";
     /**
@@ -832,6 +838,19 @@ public final class VideoStarts {
         }
     }
 
+    /**
+     * The player released for a restart (see #onEngineReleased) is gone, and the next one is built: the restart's two parts are told
+     * apart. CQ4YADYT #1: a 5.2 s restart, and nothing told what took it.
+     */
+    public static void onEngineReleaseEnded() {
+        Timer timer = getTimer();
+        Group restart = timer != null ? timer.findOpen(STAGE_ENGINE_RESTART) : null;
+
+        if (restart != null && restart.children.isEmpty()) {
+            restart.children.add(new VideoStart.Stage(STAGE_ENGINE_RELEASE, null, 1, restart.startMs, sClock.now()));
+        }
+    }
+
     public static void onEngineInitialized() {
         Timer timer = getTimer();
 
@@ -841,6 +860,11 @@ public final class VideoStarts {
 
         long now = sClock.now();
         Group screen = timer.findOpen(STAGE_PLAYER_SCREEN);
+        Group restart = timer.findOpen(STAGE_ENGINE_RESTART);
+
+        if (restart != null && restart.children.size() == 1) {
+            restart.children.add(new VideoStart.Stage(STAGE_ENGINE_BUILD, null, 1, restart.children.get(0).endMs, now));
+        }
 
         if (screen != null) {
             // E.g. "held 4.6 s by Handler (android.app.ActivityThread$H) null: 159": 35T6R91C's screen took 5.1 s and 7.7 s+ at a run's
@@ -1431,6 +1455,15 @@ public final class VideoStarts {
      * @param liveEndMs where the live stream's window ends, -1 for not told (e.g. not live)
      */
     public static void onSeek(long positionMs, long fromMs, long liveEndMs) {
+        onSeek(positionMs, fromMs, liveEndMs, C.TIME_UNSET);
+    }
+
+    /**
+     * @param windowEndAgoMs of a live stream, how long before now its window ends as the player has it (its manifest's), C.TIME_UNSET
+     *                       for not told: a window made of formats fetched long ago ends that long ago (DPR56WAW #2: formats of 19m48s
+     *                       before, a 26.8 s start, and nothing told where its window was)
+     */
+    public static void onSeek(long positionMs, long fromMs, long liveEndMs, long windowEndAgoMs) {
         Timer timer = getTimer();
 
         // Till it's recorded, its first frame or not (a tunneled one plays before it): the play's own seeks are kept from then (see
@@ -1451,8 +1484,22 @@ public final class VideoStarts {
         timer.seeks++;
         // What sent it there (0J159Z0Z: the tunneled resumes that froze had one seek, the ones that played two, made by what wasn't known)
         String caller = describeSeekCaller(Thread.currentThread().getStackTrace());
-        String detail = describeSeek(positionMs, fromMs, liveEndMs);
+        String detail = describeSeek(positionMs, fromMs, liveEndMs, windowEndAgoMs);
         addToBuffering(timer, STAGE_SEEK, caller != null ? detail + ", " + caller : detail, now, now);
+    }
+
+    /**
+     * E.g. "to 9:11, live end 9:12, window end 19m48s ago" (see #describeSeek(long, long, long))
+     */
+    @VisibleForTesting
+    static String describeSeek(long positionMs, long fromMs, long liveEndMs, long windowEndAgoMs) {
+        String result = describeSeek(positionMs, fromMs, liveEndMs);
+
+        if (windowEndAgoMs == C.TIME_UNSET) {
+            return result;
+        }
+
+        return result + ", window end " + (windowEndAgoMs >= 0 ? formatAge(windowEndAgoMs) + " ago" : "in " + formatAge(-windowEndAgoMs));
     }
 
     /**

@@ -58,6 +58,31 @@ public class MainThreadHoldsTest {
     }
 
     /**
+     * FBHSKBXY #1, #12, #13: each drop came with a 0.7-1.0 s Choreographer frame on the Allwinner box, and what the screen showed wasn't
+     * known; #13 came 44 min in, its hold the start's. What it showed as the hold ended is told, and how long ago that was.
+     */
+    @Test
+    public void aHoldTellsWhatTheScreenShowedAndWhen() {
+        String[] ui = {"overlay,controls"};
+        MainThreadHolds.UiDescriber describer = () -> ui[0];
+        MainThreadHolds.setUiDescriber(describer);
+        MainThreadHolds.onPrepare();
+        MainThreadHolds.sClock = () -> mNow[0];
+
+        dispatch("Handler (android.view.Choreographer$FrameHandler) {1a2b3c} android.view.Choreographer$FrameDisplayEventReceiver@4d5e6f: 0",
+                1_045);
+        ui[0] = "video";
+        mNow[0] += 7_000;
+
+        PlayerFailure failure = PlayerFailure.create(RuntimeEnvironment.getApplication(), PlaybackHealth.KIND_FRAME_DROPS);
+        MainThreadHolds.addDetails(failure);
+
+        assertEquals(1_045L, failure.getDetail("mainThreadHoldMs"));
+        assertEquals("overlay,controls", failure.getDetail("mainThreadHoldUi"));
+        assertEquals(7_000L, failure.getDetail("mainThreadHoldAgoMs"));
+    }
+
+    /**
      * Short ones aren't told
      */
     @Test

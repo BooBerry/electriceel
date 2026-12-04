@@ -27,9 +27,9 @@ import com.bumptech.glide.request.RequestListener;
 import com.bumptech.glide.request.target.Target;
 import com.liskovsoft.mediaserviceinterfaces.oauth.Account;
 import com.liskovsoft.smartyoutubetv2.common.utils.ImageRefresh;
+import com.liskovsoft.smartyoutubetv2.common.utils.NetworkReturn;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.widgets.ModernRingFrame;
-import com.liskovsoft.smartyoutubetv2.tv.util.NetworkReturn;
 import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
 
 import java.util.ArrayList;

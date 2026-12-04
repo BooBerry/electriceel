@@ -425,6 +425,11 @@ public abstract class MediaCodecRenderer extends BaseRenderer {
   private long lastCodecRecoveryMs = C.TIME_UNSET;
   private long lastBufferInStreamPresentationTimeUs;
   private long largestQueuedPresentationTimeUs;
+  // MOD: the position the renderer was last reset to (a seek's, an enable's), in the renderer's time, C.TIME_UNSET before the first.
+  // With isDecodeOnlyBeforeResetPosition, an output buffer before it is decode-only whatever its timestamp (see
+  // setDecodeOnlyBeforeResetPosition).
+  private long lastResetPositionUs = C.TIME_UNSET;
+  private boolean isDecodeOnlyBeforeResetPosition;
   private boolean inputStreamEnded;
   private boolean outputStreamEnded;
   private boolean waitingForKeys;
@@ -644,9 +649,21 @@ public abstract class MediaCodecRenderer extends BaseRenderer {
     decoderCounters = new DecoderCounters();
   }
 
+  /**
+   * MOD: Output buffers before the position the renderer was last reset to are decode-only too, not only those whose timestamps are
+   * the ones queued as decode-only (as Media3's MediaCodecRenderer does, which compares with the reset position alone). A decoder that
+   * puts out other timestamps than it was given leaves them all played: 98JSRGK2, an Android 16 tablet (c2.android.opus.decoder), played
+   * the sound of every resume from its segment's start (0:40.0 for a resume to 0:43.6), and the first frame waited 2.5-7.0 s for the
+   * clock; no other device did.
+   */
+  protected final void setDecodeOnlyBeforeResetPosition(boolean enabled) {
+    isDecodeOnlyBeforeResetPosition = enabled;
+  }
+
   @Override
   protected void onPositionReset(long positionUs, boolean joining) throws ExoPlaybackException {
     log.i("onPositionReset: "+ positionUs + ", joining: " + joining);
+    lastResetPositionUs = positionUs;
     inputStreamEnded = false;
     outputStreamEnded = false;
     flushOrReinitializeCodec();
@@ -1727,7 +1744,8 @@ public abstract class MediaCodecRenderer extends BaseRenderer {
         outputBuffer.position(outputBufferInfo.offset);
         outputBuffer.limit(outputBufferInfo.offset + outputBufferInfo.size);
       }
-      isDecodeOnlyOutputBuffer = isDecodeOnlyBuffer(outputBufferInfo.presentationTimeUs);
+      isDecodeOnlyOutputBuffer = isDecodeOnlyBuffer(outputBufferInfo.presentationTimeUs)
+          || isBeforeResetPosition(outputBufferInfo.presentationTimeUs);
       isLastOutputBuffer =
           lastBufferInStreamPresentationTimeUs == outputBufferInfo.presentationTimeUs;
       updateOutputFormatForTime(outputBufferInfo.presentationTimeUs);
@@ -1929,6 +1947,15 @@ public abstract class MediaCodecRenderer extends BaseRenderer {
     setCodecDrmSession(sourceDrmSession);
     codecDrainState = DRAIN_STATE_NONE;
     codecDrainAction = DRAIN_ACTION_NONE;
+  }
+
+  /**
+   * MOD: see setDecodeOnlyBeforeResetPosition
+   */
+  private boolean isBeforeResetPosition(long presentationTimeUs) {
+    return isDecodeOnlyBeforeResetPosition
+        && lastResetPositionUs != C.TIME_UNSET
+        && presentationTimeUs < lastResetPositionUs;
   }
 
   private boolean isDecodeOnlyBuffer(long presentationTimeUs) {

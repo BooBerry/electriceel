@@ -335,6 +335,14 @@ public class SabrStream {
     }
 
     /**
+     * A response is read from its start (see SabrExtractorInput#init): the first segments of each format are its own from now on
+     * (see getFirstSegmentStartMs)
+     */
+    public void onResponseStart() {
+        processor.onResponseStart();
+    }
+
+    /**
      * A live stream's media headers have no duration: it's estimated from the target duration (see SabrProcessor#processMediaHeader).
      * Known from the format info before the first response, whose live metadata says it too.
      */
@@ -421,12 +429,24 @@ public class SabrStream {
     }
 
     /**
-     * Where the last media segment received of the format began, in the media's time (as SabrProcessor#processMediaHeader reads it), -1
-     * for none since the format was reset or one whose header said no start
+     * See SabrProcessor#getResponseFirstHeader
      */
-    public long getLastSegmentStartMs(int iTag) {
-        MediaHeader header = getInitializedFormat(iTag);
+    @Nullable
+    public MediaHeader getResponseFirstHeader(int iTag) {
+        return processor.getResponseFirstHeader(iTag);
+    }
 
+    /**
+     * Where the first media segment of the format in the response read last began, in the media's time (as
+     * SabrProcessor#processMediaHeader reads it), -1 for a response that brought
+     * none (a live stream's head wait, an answer with no media) or one whose header said no start. A response can bring several segments:
+     * the last one's start isn't where the chunk began (see SabrProcessor#getResponseFirstHeader).
+     */
+    public long getFirstSegmentStartMs(int iTag) {
+        return getStartMs(processor.getResponseFirstHeader(iTag));
+    }
+
+    private static long getStartMs(@Nullable MediaHeader header) {
         if (header == null) {
             return -1;
         }

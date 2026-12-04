@@ -76,6 +76,10 @@ public final class FormatAttempts {
      */
     public static final String REASON_SPEED_QUALITY = "speed_quality";
     /**
+     * The display's size the app picked: a bigger one dropped frames (see ErrorFixerController#applyDisplaySizeLowering)
+     */
+    public static final String REASON_DISPLAY_SIZE = "display_size";
+    /**
      * A reason told before the tracks change (see #onSelected) is theirs this long: a pick of the formats playing changes nothing
      */
     private static final long SELECTED_REASON_MS = 10_000;
@@ -137,6 +141,10 @@ public final class FormatAttempts {
      * there (see getRecentVideoKbps)
      */
     private static final long MIN_RECENT_VIDEO_MS = 4_000;
+    /**
+     * Slower than the format plays by this much or more: far too slow for it (see #isFarTooSlow)
+     */
+    private static final int FAR_TOO_SLOW_RATIO = 4;
     /**
      * Of an attempt: a server more is a redirect or another reload
      */
@@ -698,6 +706,37 @@ public final class FormatAttempts {
         long throughputKbps = getRecentThroughputKbps(last, sClock.now());
 
         return throughputKbps >= 0 && throughputKbps < neededKbps;
+    }
+
+    /**
+     * The segments of the format tried came FAR_TOO_SLOW_RATIO times slower than it plays or more, as far as the last 30 s tell: a request
+     * that seems to hang is more likely one that crawls (see ErrorFixerController#runLongBufferingAction). RK5CCPXB #1: a 4K60 start's
+     * first video chunk was still loading at 15.4 s on 1.1 Mbps of a 26.5 Mbps format, reloaded as a stuck load, which loaded the same
+     * way. False when unknown.
+     */
+    public static boolean isFarTooSlow() {
+        Attempt last = getLast();
+        int neededKbps = getNeededKbps(last);
+
+        if (neededKbps <= 0) {
+            return false;
+        }
+
+        long throughputKbps = getRecentThroughputKbps(last, sClock.now());
+
+        return throughputKbps >= 0 && throughputKbps * FAR_TOO_SLOW_RATIO < neededKbps;
+    }
+
+    /**
+     * The bitrate of a video the connection keeps up with, at the playback's speed, as far as the last 30 s of the format tried tell (see
+     * ErrorFixerController#lowerVideoQualityToThroughput): -1 when unknown
+     */
+    public static long getKeptUpKbps() {
+        Attempt last = getLast();
+        long throughputKbps = last != null ? getRecentThroughputKbps(last, sClock.now()) : -1;
+        float speed = PlaybackSpeed.get();
+
+        return throughputKbps > 0 ? Math.round(throughputKbps / (speed > 0 ? speed : 1)) : -1;
     }
 
     /**

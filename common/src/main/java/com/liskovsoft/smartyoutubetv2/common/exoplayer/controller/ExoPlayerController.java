@@ -14,6 +14,7 @@ import com.google.android.exoplayer2.Format;
 import com.google.android.exoplayer2.PlaybackParameters;
 import com.google.android.exoplayer2.Player;
 import com.google.android.exoplayer2.SimpleExoPlayer;
+import com.google.android.exoplayer2.Timeline;
 import com.google.android.exoplayer2.analytics.AnalyticsListener;
 import com.google.android.exoplayer2.audio.AudioClockInfo;
 import com.google.android.exoplayer2.decoder.DecoderCounters;
@@ -601,6 +602,8 @@ public class ExoPlayerController implements Player.EventListener {
             // Counted from where a start's or a resume's decoder caught up to its position: drops that went on past it, not of it
             // (MD8RQZM2 #1: a catch-up ended too soon, its drops were counted)
             failure.detail("afterCatchUp", mHealth.isDropsAfterCatchUp());
+            // The clock stood still in the drops' window: the device held, and the drops are its catch-up (CQ4YADYT #1)
+            failure.detail("afterStillClock", mHealth.isDropsAfterStillClock(sample.nowMs));
         }
 
         // A tunneled decoder shows the frames itself: where it's at against the position (see TunneledFrames)
@@ -817,9 +820,31 @@ public class ExoPlayerController implements Player.EventListener {
                 liveEndMs = durationMs > Video.MAX_LIVE_DURATION_MS && liveDurationMs != 0 ? liveDurationMs : durationMs;
             }
 
-            VideoStarts.onSeek(positionMs, isLive ? mPlayer.getCurrentPosition() : -1, liveEndMs);
+            VideoStarts.onSeek(positionMs, isLive ? mPlayer.getCurrentPosition() : -1, liveEndMs,
+                    isLive ? getLiveWindowEndAgoMs() : C.TIME_UNSET);
             mPlayer.seekTo(positionMs);
         }
+    }
+
+    /**
+     * Of a live stream, how long before now the window the player has ends (its manifest's, as the server's clock gave it): C.TIME_UNSET
+     * when unknown (e.g. no timeline yet). See VideoStarts#onSeek.
+     */
+    private long getLiveWindowEndAgoMs() {
+        Timeline timeline = mPlayer.getCurrentTimeline();
+        int windowIndex = mPlayer.getCurrentWindowIndex();
+
+        if (timeline.isEmpty() || windowIndex >= timeline.getWindowCount()) {
+            return C.TIME_UNSET;
+        }
+
+        Timeline.Window window = timeline.getWindow(windowIndex, new Timeline.Window());
+
+        if (!window.isDynamic || window.windowStartTimeMs == C.TIME_UNSET || window.durationUs == C.TIME_UNSET) {
+            return C.TIME_UNSET;
+        }
+
+        return System.currentTimeMillis() - (window.windowStartTimeMs + C.usToMs(window.durationUs));
     }
 
     /**
@@ -1283,11 +1308,14 @@ public class ExoPlayerController implements Player.EventListener {
     }
 
     /**
-     * Its speed changed (see #setSpeed): the diagnostics' time played goes on at it
+     * Its speed changed (see #setSpeed): the diagnostics' time played goes on at it, and its frame drops are reported again
      */
     @Override
     public void onPlaybackParametersChanged(PlaybackParameters playbackParameters) {
         PlaybackSpeed.onChanged(playbackParameters.speed);
+        if (mHealth.onSpeedChanged(playbackParameters.speed)) {
+            MainThreadHolds.onSpeedChanged();
+        }
     }
 
     public float getSpeed() {
