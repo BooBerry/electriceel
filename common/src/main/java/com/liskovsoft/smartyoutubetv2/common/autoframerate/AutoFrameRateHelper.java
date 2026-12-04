@@ -245,6 +245,14 @@ public class AutoFrameRateHelper {
         mSyncHelper.resetStats();
     }
 
+    /**
+     * The frame rate the AFR takes the video to play at: the format's, corrected if the user turned the fps correction on (e.g. 30 to
+     * 29.97)
+     */
+    public float getCorrectedFrameRate(float frameRate) {
+        return correctFrameRate(frameRate);
+    }
+
     private float correctFrameRate(float frameRate) {
         if (mIsFpsCorrectionEnabled && mFrameRateMapping.containsKey(frameRate)) {
             return mFrameRateMapping.get(frameRate);

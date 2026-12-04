@@ -306,8 +306,7 @@ public class DisplaySyncHelper implements UhdHelperListener {
      * How unevenly a refresh rate shows the frames of a frame rate: 0 when it's a multiple of it (e.g. 48 Hz for 24 fps), 0.001 for
      * 24 Hz and 23.976 fps (a frame dropped each 42 s), 0.17 for 60 Hz and 24 fps (3:2 pulldown)
      */
-    @VisibleForTesting
-    static float getCadenceError(float refreshRate, float frameRate) {
+    public static float getCadenceError(float refreshRate, float frameRate) {
         if (frameRate <= 0) {
             return Float.MAX_VALUE;
         }

@@ -22,6 +22,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.autoframerate.AutoFrameRateHelper;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.AfrStatus;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStarts;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
 import com.liskovsoft.smartyoutubetv2.common.autoframerate.ModeSyncManager;
@@ -65,6 +66,11 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
      */
     private boolean mIsPlayBlocked;
     private boolean mIsHeld;
+    /**
+     * The mode the app last asked the display for, till it's reported (see onModeEnd), for the debug overlay (see AfrStatus)
+     */
+    @Nullable
+    private Mode mRequestedMode;
     private boolean mIsHeldPlay;
     private final Runnable mReleasePlayback = () -> releasePlayback(VideoStarts.MODE_SWITCH_TIMED_OUT);
     private VideoStateController mStateController;
@@ -101,6 +107,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
 
     @Override
     public void onVideoLoaded(Video item) {
+        reportBackend();
         // Before the first frame: a switch the system makes for the surface's frame rate is made before the video plays
         updateFrameRateHint();
         savePlayback();
@@ -116,6 +123,9 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         if (getContext() == null || getPlayerData() == null) {
             return;
         }
+
+        AfrStatus.onModeSwitch("Switching to " + UhdHelper.toResolution(newMode) + (seamless ? " (seamless)" : " (screen goes blank)"));
+        mRequestedMode = newMode;
 
         if (seamless) {
             // E.g. HDMI QMS: the picture doesn't stop, so the video isn't held or paused for it, and the end of a pause the user chose
@@ -151,6 +161,8 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         // This error could appear even on success.
         String msg = getContext().getString(R.string.msg_mode_switch_error, newMode != null ? UhdHelper.toResolution(newMode) : null);
         Log.e(TAG, msg);
+        AfrStatus.onModeSwitch("Switch to " + UhdHelper.toResolution(newMode != null ? newMode : mRequestedMode) + " not reported (may still have worked)");
+        mRequestedMode = null;
 
         // Seems that the device doesn't support direct mode switching.
         // Use tvQuickActions instead.
@@ -160,12 +172,19 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
 
     @Override
     public void onModeCancel() {
+        AfrStatus.onModeSwitch("No switch (current mode kept)");
+        mRequestedMode = null;
         restorePlayback();
         releasePlayback("cancelled");
     }
 
     @Override
     public void onModeEnd() {
+        if (mRequestedMode != null) {
+            AfrStatus.onModeSwitch("Switched to " + UhdHelper.toResolution(mRequestedMode));
+            mRequestedMode = null;
+        }
+
         releasePlayback(VideoStarts.MODE_SWITCH_REPORTED);
     }
 
@@ -221,6 +240,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
             return;
         }
 
+        reportBackend();
         updateFrameRateHint();
 
         if (!skipAfr() && getPlayerData().isAfrEnabled()) {
@@ -267,7 +287,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
             return null;
         }
 
-        if (getPlayerData().isAfrEnabled() && !skipAfr() && mAutoFrameRateHelper.isSupported()) {
+        if (isAppAfrActive()) {
             if (Build.VERSION.SDK_INT < 31) {
                 return null;
             }
@@ -285,6 +305,70 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
 
         return VideoFrameRateHint.ofVideo(!isShort && getMatchContentFrameRatePreference() == DisplayManager.MATCH_CONTENT_FRAMERATE_ALWAYS
                 ? VideoFrameRateHint.CHANGE_FRAME_RATE_ALWAYS : VideoFrameRateHint.CHANGE_FRAME_RATE_ONLY_IF_SEAMLESS);
+    }
+
+    /**
+     * The app switches the display mode for the video itself (see applyAfr)
+     */
+    private boolean isAppAfrActive() {
+        return getPlayerData() != null && getPlayerData().isAfrEnabled() && !skipAfr() && mAutoFrameRateHelper.isSupported();
+    }
+
+    /**
+     * For the debug overlay (see AfrStatus): the way the display is to follow the video's frame rate, and what it isn't the app's
+     * own mode switching for. Its mode switches are told as they happen (see onModeStart).
+     */
+    private void reportBackend() {
+        AfrStatus.onBackend(describeBackend());
+
+        if (!isAppAfrActive()) {
+            AfrStatus.onModeSwitch(null);
+        }
+    }
+
+    /**
+     * The way the display is to follow the video's frame rate (see getFrameRateHint), e.g. "App: display mode switch". Null when no
+     * video plays.
+     */
+    @Nullable
+    @VisibleForTesting
+    String describeBackend() {
+        if (getPlayerData() == null || getPlayer() == null || getPlayer().getVideo() == null) {
+            return null;
+        }
+
+        if (getPlayerData().isVideoOff()) {
+            return "None (video off)";
+        }
+
+        String backend;
+
+        if (isAppAfrActive()) {
+            backend = Build.VERSION.SDK_INT >= 31 && getFrameRateHint() != null
+                    ? "App: display mode switch + Surface.setFrameRate (only if seamless)" : "App: display mode switch";
+        } else {
+            VideoFrameRateHint hint = Build.VERSION.SDK_INT >= 30 ? getFrameRateHint() : null;
+
+            if (hint != null) {
+                backend = "System: Surface.setFrameRate";
+
+                if (Build.VERSION.SDK_INT >= 31) {
+                    backend += hint.changeFrameRateStrategy == VideoFrameRateHint.CHANGE_FRAME_RATE_ALWAYS ? " (always)" : " (only if seamless)";
+                }
+            } else {
+                backend = Build.VERSION.SDK_INT < 30 ? "None (Android 10 or older)" : "None (short video)";
+            }
+
+            if (getPlayerData().isAfrEnabled()) {
+                backend += mAutoFrameRateHelper.isSupported() ? "; app AFR skipped for this video" : "; app AFR not supported here";
+            }
+        }
+
+        if (Build.VERSION.SDK_INT >= 31) {
+            backend += "; system setting: " + AfrStatus.describeMatchContentPreference(getMatchContentFrameRatePreference());
+        }
+
+        return backend;
     }
 
     /**
@@ -316,6 +400,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
     private void restoreAfr() {
         String msg = "Restoring original frame rate...";
         Log.d(TAG, msg);
+        mRequestedMode = null;
         mAutoFrameRateHelper.restoreOriginalState(getActivity());
         mModeSyncManager.save(null);
     }

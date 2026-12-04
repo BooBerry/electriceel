@@ -14,6 +14,7 @@ import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.util.Pair;
+import androidx.annotation.Nullable;
 import com.google.android.exoplayer2.C;
 import com.google.android.exoplayer2.ExoPlaybackException;
 import com.google.android.exoplayer2.Format;
@@ -27,14 +28,17 @@ import com.google.android.exoplayer2.source.TrackGroupArray;
 import com.google.android.exoplayer2.source.dash.manifest.DashManifest;
 import com.google.android.exoplayer2.source.sabr.manifest.SabrManifest;
 import com.google.android.exoplayer2.trackselection.TrackSelectionArray;
+import com.google.android.exoplayer2.video.MediaCodecVideoRenderer;
 import com.liskovsoft.sharedutils.helpers.AppInfoHelpers;
 import com.liskovsoft.sharedutils.helpers.DeviceHelpers;
 import com.liskovsoft.sharedutils.helpers.FileHelpers;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.querystringparser.UrlQueryStringFactory;
 import com.liskovsoft.smartyoutubetv2.common.R;
+import com.liskovsoft.smartyoutubetv2.common.autoframerate.AutoFrameRateHelper;
 import com.liskovsoft.smartyoutubetv2.common.autoframerate.internal.DisplayHolder.Mode;
 import com.liskovsoft.smartyoutubetv2.common.autoframerate.internal.UhdHelper;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.AfrStatus;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.versions.ExoUtils;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs;
@@ -70,6 +74,8 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
     private LinearLayout column1;
     private LinearLayout column2;
     private UhdHelper mUhdHelper;
+    @Nullable
+    private MediaCodecVideoRenderer mVideoRenderer;
     private final List<Pair<String, String>> mVideoInfo = new ArrayList<>();
     private final List<Pair<String, String>> mDisplayModeId = new ArrayList<>();
     private final List<Pair<String, String>> mDisplayInfo = new ArrayList<>();
@@ -96,6 +102,13 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
         inflater.inflate(R.layout.debug_view, mDebugViewGroup, true);
         column1 = mDebugViewGroup.findViewById(R.id.debug_view_column1);
         column2 = mDebugViewGroup.findViewById(R.id.debug_view_column2);
+    }
+
+    /**
+     * The video renderer of the player, for what its surface tells the display (see appendAfrInfo). Null when not known.
+     */
+    public void setVideoRenderer(@Nullable MediaCodecVideoRenderer renderer) {
+        mVideoRenderer = renderer;
     }
 
     public void show(boolean show) {
@@ -205,6 +218,7 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
         appendPlayerState();
         appendDisplayInfo();
         appendDisplayModeId();
+        appendAfrInfo();
         //appendPlayerWindowIndex();
         appendVersion();
         appendDeviceNameSDKCache();
@@ -348,6 +362,50 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
         String modeId = currentMode != null ? String.valueOf(currentMode.getModeId()) : NOT_AVAILABLE;
         String modeLength = supportedModes != null ? String.valueOf(supportedModes.length) : NOT_AVAILABLE;
         mDisplayModeId.add(new Pair<>("Display mode (ID/Length)", modeId + "/" + modeLength));
+    }
+
+    /**
+     * The auto frame rate (AFR): the way the display is to follow the video (see AfrStatus), what the app's mode switching last did,
+     * what the video surface told the display, and whether the display follows the video now: its refresh rate a whole multiple of
+     * the frame rate the video plays at
+     */
+    private void appendAfrInfo() {
+        String backend = AfrStatus.getBackend();
+        appendRow("AFR backend", backend != null ? backend : NOT_AVAILABLE);
+
+        String modeSwitch = AfrStatus.getModeSwitch();
+
+        if (modeSwitch != null) {
+            appendRow("AFR mode switch", modeSwitch);
+        }
+
+        MediaCodecVideoRenderer renderer = mVideoRenderer;
+
+        if (renderer != null) {
+            appendRow("Surface frame rate", AfrStatus.describeSurfaceFrameRate(VERSION.SDK_INT, renderer.getSurfaceFrameRate(),
+                    renderer.getSurfaceFrameRateStrategy(), renderer.isSurfaceFrameRateFailed()));
+        }
+
+        String match = getAfrMatch();
+        appendRow("AFR status", match != null ? match : NOT_AVAILABLE);
+    }
+
+    /**
+     * See AfrStatus#describeMatch. The frame rate as the AFR takes it (corrected if the user turned the fps correction on), at the
+     * playback speed.
+     */
+    @Nullable
+    private String getAfrMatch() {
+        Format video = mPlayer.getVideoFormat();
+        Mode mode = mUhdHelper != null ? mUhdHelper.getCurrentMode() : null;
+
+        if (video == null || mode == null || !(video.frameRate > 0)) {
+            return null;
+        }
+
+        float frameRate = AutoFrameRateHelper.instance(null).getCorrectedFrameRate(video.frameRate) * mPlayer.getPlaybackParameters().speed;
+
+        return AfrStatus.describeMatch(frameRate, mode.getRefreshRate());
     }
 
     private void appendDisplayInfo() {

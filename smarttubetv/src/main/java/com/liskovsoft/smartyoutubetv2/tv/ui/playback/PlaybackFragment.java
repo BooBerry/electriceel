@@ -739,6 +739,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
         if (mDebugInfoManager == null) {
             mDebugInfoManager = new DebugInfoManager(getView().findViewById(R.id.debug_view_group), mPlayer, mPlayerInitializer);
+            mDebugInfoManager.setVideoRenderer(mExoPlayerController.getVideoRenderer());
         }
     }
 

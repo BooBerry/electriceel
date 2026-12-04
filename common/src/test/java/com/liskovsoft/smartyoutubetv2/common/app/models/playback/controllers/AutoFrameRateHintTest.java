@@ -19,6 +19,7 @@ import java.lang.reflect.Proxy;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
 /**
  * What the video surface tells the display (see AutoFrameRateController#getFrameRateHint)
@@ -89,6 +90,52 @@ public class AutoFrameRateHintTest {
         getPlayerData().setAfrEnabled(false);
 
         assertEquals(VideoFrameRateHint.ofVideo(VideoFrameRateHint.CHANGE_FRAME_RATE_ONLY_IF_SEAMLESS), hint(SHORT_MS));
+    }
+
+    /**
+     * The debug overlay's backend (see AutoFrameRateController#describeBackend): the app's AFR, and on Android 12+ the user's setting
+     */
+    @Test
+    @Config(sdk = 31)
+    public void theBackendIsTheAppsAfrWithTheSystemSetting() {
+        getPlayerData().setAfrEnabled(true);
+
+        String backend = backend(LONG_MS);
+
+        assertTrue(backend, backend.startsWith("App: display mode switch + Surface.setFrameRate (only if seamless); system setting: "));
+    }
+
+    @Test
+    @Config(sdk = 30)
+    public void theBackendOnAndroid11() {
+        getPlayerData().setAfrEnabled(true);
+        assertEquals("App: display mode switch", backend(LONG_MS));
+
+        getPlayerData().setAfrEnabled(false);
+        assertEquals("System: Surface.setFrameRate", backend(LONG_MS));
+        assertEquals("None (short video)", backend(SHORT_MS));
+    }
+
+    @Test
+    @Config(sdk = 29)
+    public void noBackendWithoutTheAppsAfrOnAndroid10() {
+        getPlayerData().setAfrEnabled(false);
+
+        assertEquals("None (Android 10 or older)", backend(LONG_MS));
+    }
+
+    @Test
+    @Config(sdk = 31)
+    public void aShortVideosBackendIsTheSystemOnlyIfSeamless() {
+        getPlayerData().setAfrEnabled(false);
+
+        String backend = backend(SHORT_MS);
+
+        assertTrue(backend, backend.startsWith("System: Surface.setFrameRate (only if seamless); system setting: "));
+    }
+
+    private static String backend(long durationMs) {
+        return new TestController(durationMs).describeBackend();
     }
 
     private static VideoFrameRateHint hint(long durationMs) {

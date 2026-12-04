@@ -141,12 +141,14 @@ public class MediaCodecVideoRenderer extends MediaCodecRenderer {
   private int pendingOutputStreamOffsetCount;
   private @Nullable VideoFrameMetadataListener frameMetadataListener;
 
-  // MOD: the frame rate told to the display (see VideoFrameRateHint). Playback thread.
+  // MOD: the frame rate told to the display (see VideoFrameRateHint). Playback thread; the last
+  // three are read by the main one too (see getSurfaceFrameRate), e.g. for the debug overlay.
   private boolean frameRateHintReceived;
   private @Nullable VideoFrameRateHint frameRateHint;
   private @Nullable Surface frameRateSurface;
-  private float surfaceFrameRate;
-  private int surfaceFrameRateStrategy;
+  private volatile float surfaceFrameRate;
+  private volatile int surfaceFrameRateStrategy;
+  private volatile boolean surfaceFrameRateFailed;
   private float inputFormatFrameRate = Format.NO_VALUE;
   private float playbackSpeed = 1f;
 
@@ -725,11 +727,36 @@ public class MediaCodecVideoRenderer extends MediaCodecRenderer {
     surfaceFrameRate = frameRate;
     surfaceFrameRateStrategy = strategy;
     Log.d(TAG, "Surface frame rate: " + frameRate + ", strategy: " + strategy);
-    if (Util.SDK_INT >= 31) {
-      setSurfaceFrameRateV31(surface, frameRate, strategy);
-    } else {
-      setSurfaceFrameRateV30(surface, frameRate);
-    }
+    surfaceFrameRateFailed =
+        Util.SDK_INT >= 31
+            ? !setSurfaceFrameRateV31(surface, frameRate, strategy)
+            : !setSurfaceFrameRateV30(surface, frameRate);
+  }
+
+  /**
+   * MOD: the frame rate last told to the display with {@link Surface#setFrameRate} (Android 11+),
+   * as the video plays it: 0 for none (none told yet, or cleared). Android doesn't say whether the
+   * display then switched: compare with the display's refresh rate. Any thread.
+   */
+  public float getSurfaceFrameRate() {
+    return surfaceFrameRate;
+  }
+
+  /**
+   * MOD: {@link VideoFrameRateHint#CHANGE_FRAME_RATE_ONLY_IF_SEAMLESS} or {@link
+   * VideoFrameRateHint#CHANGE_FRAME_RATE_ALWAYS}, of {@link #getSurfaceFrameRate()}. Not passed to
+   * Android before Android 12. Any thread.
+   */
+  public int getSurfaceFrameRateStrategy() {
+    return surfaceFrameRateStrategy;
+  }
+
+  /**
+   * MOD: Android refused the last {@link Surface#setFrameRate} call, or the surface was released.
+   * Any thread.
+   */
+  public boolean isSurfaceFrameRateFailed() {
+    return surfaceFrameRateFailed;
   }
 
   /**
@@ -751,20 +778,24 @@ public class MediaCodecVideoRenderer extends MediaCodecRenderer {
   }
 
   @TargetApi(30)
-  private static void setSurfaceFrameRateV30(Surface surface, float frameRate) {
+  private static boolean setSurfaceFrameRateV30(Surface surface, float frameRate) {
     try {
       surface.setFrameRate(frameRate, Surface.FRAME_RATE_COMPATIBILITY_FIXED_SOURCE);
+      return true;
     } catch (RuntimeException e) { // released (IllegalStateException), or refused
       Log.e(TAG, "Failed to call Surface.setFrameRate", e);
+      return false;
     }
   }
 
   @TargetApi(31)
-  private static void setSurfaceFrameRateV31(Surface surface, float frameRate, int strategy) {
+  private static boolean setSurfaceFrameRateV31(Surface surface, float frameRate, int strategy) {
     try {
       surface.setFrameRate(frameRate, Surface.FRAME_RATE_COMPATIBILITY_FIXED_SOURCE, strategy);
+      return true;
     } catch (RuntimeException e) { // released (IllegalStateException), or refused
       Log.e(TAG, "Failed to call Surface.setFrameRate", e);
+      return false;
     }
   }
 

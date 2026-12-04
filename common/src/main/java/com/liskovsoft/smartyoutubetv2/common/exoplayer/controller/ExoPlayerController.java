@@ -1084,6 +1084,14 @@ public class ExoPlayerController implements Player.EventListener {
     }
 
     /**
+     * Of the player set (see setVideoRenderer), null when none
+     */
+    @Nullable
+    public DebugInfoMediaCodecVideoRenderer getVideoRenderer() {
+        return mVideoRenderer;
+    }
+
+    /**
      * The frame rate the video surface tells the display it plays at (see VideoFrameRateHint), null for none: given to the video renderer
      * of the player set, and of one set after, till the player is released
      */
