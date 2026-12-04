@@ -67,8 +67,8 @@ public final class ModernIcons {
     }
 
     /**
-     * The icon of a tab of a channel's page (one of MediaItem.CHANNEL_TAB_*), as YouTube draws it on the tab's tile. 0 when there
-     * is none.
+     * The icon of a tab of a channel's page (one of MediaItem.CHANNEL_TAB_*), as YouTube draws it on the tab's tile. A tab with an
+     * icon YouTube added since (CHANNEL_TAB_OTHER) gets a generic one, so every tile of the row has an icon.
      */
     public static int forChannelTab(int channelTab) {
         switch (channelTab) {
@@ -82,8 +82,12 @@ public final class ModernIcons {
                 return R.drawable.modern_ic_podcasts;
             case MediaItem.CHANNEL_TAB_PLAYLISTS:
                 return R.drawable.modern_ic_playlist_play;
+            case MediaItem.CHANNEL_TAB_RELEASES:
+                return R.drawable.modern_ic_album;
+            case MediaItem.CHANNEL_TAB_COURSES:
+                return R.drawable.modern_ic_school;
             default:
-                return 0;
+                return R.drawable.modern_ic_video_library;
         }
     }
 
