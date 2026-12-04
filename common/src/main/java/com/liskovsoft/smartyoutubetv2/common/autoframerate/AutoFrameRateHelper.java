@@ -7,6 +7,7 @@ import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.smartyoutubetv2.common.autoframerate.internal.DisplayHolder.Mode;
 import com.liskovsoft.smartyoutubetv2.common.autoframerate.internal.DisplaySyncHelper;
 import com.liskovsoft.smartyoutubetv2.common.autoframerate.internal.DisplaySyncHelper.AutoFrameRateListener;
+import com.liskovsoft.smartyoutubetv2.common.autoframerate.internal.UhdHelper;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
 
 import java.util.HashMap;
@@ -186,6 +187,26 @@ public class AutoFrameRateHelper {
         boolean result = mSyncHelper.restoreOriginalState(activity.getWindow(), force);
 
         Log.d(TAG, "Restore mode result: " + result);
+    }
+
+    /**
+     * FIX: the mode asked for a video stays on the player's window after it. A video opened in that player while it was away (a
+     * link, a launcher card) brought the window back with it, and the display switched to the old video's mode before apply
+     * switched it to the new one's. Released, the display stays as it is until apply.
+     *
+     * @return true if the window asked for a mode: it's taken back once the window has been laid out
+     */
+    public boolean releaseMode(Activity activity) {
+        if (activity == null || !UhdHelper.clearPreferredDisplayModeId(activity.getWindow())) {
+            return false;
+        }
+
+        Log.d(TAG, "Released the display mode of %s", activity.getClass().getSimpleName());
+
+        // The mode of the video that comes next isn't one switch too many
+        mPrevCall = 0;
+
+        return true;
     }
 
     public void setListener(AutoFrameRateListener listener) {

@@ -55,7 +55,12 @@ public class IntentExtractor {
         }
 
         // Don't Uri directly or you might get UnsupportedOperationException on some urls.
-        UrlQueryString parser = UrlQueryStringFactory.parse(uri);
+        UrlQueryString parser = parseQuery(uri);
+
+        if (parser == null) {
+            return null;
+        }
+
         String videoId = parser.get(VIDEO_ID_KEY);
 
         if (videoId == null) {
@@ -127,7 +132,11 @@ public class IntentExtractor {
         // https://youtube.com/channel/BLABLA/video
         // Don't Uri directly or you might get UnsupportedOperationException on some urls.
         Uri url = extractUri(intent);
-        UrlQueryString parser = UrlQueryStringFactory.parse(url);
+        UrlQueryString parser = parseQuery(url);
+
+        if (parser == null) {
+            return null;
+        }
 
         // https://youtube.com/channel/UCIy_mMwdwbC6GkRSm6gqo6Q
         String channelId = parser.get(CHANNEL_KEY);
@@ -168,9 +177,24 @@ public class IntentExtractor {
             return null;
         }
 
-        UrlQueryString parser = UrlQueryStringFactory.parse(extractUri(intent));
+        UrlQueryString parser = parseQuery(extractUri(intent));
 
-        return parser.get(PLAYLIST_KEY);
+        return parser != null ? parser.get(PLAYLIST_KEY) : null;
+    }
+
+    /**
+     * FIX: the link's parameters, null when they can't be decoded. Text that is no link is decoded as a query, and a % in it that
+     * isn't an escape (shared text like "100% true") threw IllegalArgumentException (URLDecoder: Illegal hex characters in escape
+     * (%) pattern). Only the search's and the channel's processors stood it (see SplashPresenter): the playlist's one, next,
+     * crashed the app as it started.
+     */
+    @Nullable
+    private static UrlQueryString parseQuery(@Nullable Uri uri) {
+        try {
+            return UrlQueryStringFactory.parse(uri);
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
     }
 
     /**
@@ -266,7 +290,12 @@ public class IntentExtractor {
             return -1;
         }
 
-        UrlQueryString parser = UrlQueryStringFactory.parse(extractUri(intent));
+        UrlQueryString parser = parseQuery(extractUri(intent));
+
+        if (parser == null) {
+            return -1;
+        }
+
         String time = parser.get(VIDEO_TIME_KEY);
 
         List<String> matches = Helpers.findAll(time, timePattern);

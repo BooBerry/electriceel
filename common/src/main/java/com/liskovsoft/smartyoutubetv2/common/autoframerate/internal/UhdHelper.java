@@ -465,6 +465,29 @@ public class UhdHelper {
     }
 
     /**
+     * Takes back the mode asked for the window (see setPreferredDisplayModeId): the display is the system's to choose again once the
+     * window has been laid out
+     *
+     * @return true if the window asked for one
+     */
+    public static boolean clearPreferredDisplayModeId(Window window) {
+        if (window == null) {
+            return false;
+        }
+
+        WindowManager.LayoutParams params = window.getAttributes();
+
+        if (params.preferredDisplayModeId == 0) {
+            return false;
+        }
+
+        params.preferredDisplayModeId = 0;
+        window.setAttributes(params);
+
+        return true;
+    }
+
+    /**
      * Start the mode change by setting the preferredDisplayModeId field of {@link WindowManager.LayoutParams}
      */
     private void initModeChange(int modeId, Field attributeFlagField) {
