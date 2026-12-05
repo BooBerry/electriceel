@@ -61,8 +61,6 @@ public class StreamedManagerTest {
         GlobalPreferences.instance(mContext);
         mData = StreamedData.instance(mContext);
         mData.setMode(StreamedData.MODE_MARK);
-        mData.setSectionEnabled(MediaGroup.TYPE_HISTORY, true);
-        mData.setSectionEnabled(MediaGroup.TYPE_SUBSCRIPTIONS, true);
         disableOtherLookups();
         mManager = StreamedManager.instance(mContext);
         mManager.resetForTesting(this::lookup);
@@ -75,7 +73,6 @@ public class StreamedManagerTest {
     public void tearDown() {
         // The defaults
         mData.setMode(StreamedData.MODE_MARK);
-        mData.setSectionEnabled(MediaGroup.TYPE_HISTORY, true);
         CollaborationsData.instance(mContext).setMode(mCollaborationsMode);
         WatchLaterData.instance(mContext).setMode(mWatchLaterMode);
         deleteVideosFile();
@@ -133,11 +130,10 @@ public class StreamedManagerTest {
 
     @Test
     public void nothingIsLookedUpWhileTheSettingIsOffInHistory() {
-        mData.setSectionEnabled(MediaGroup.TYPE_HISTORY, false);
+        mData.setMode(MediaGroup.TYPE_HISTORY, StreamedData.MODE_SHOW);
         MediaGroup grid = createGrid(createVideo("stream"));
         resolve(grid, MediaGroup.TYPE_HISTORY);
 
-        mData.setSectionEnabled(MediaGroup.TYPE_HISTORY, true);
         mData.setMode(StreamedData.MODE_SHOW);
         resolve(grid, MediaGroup.TYPE_HISTORY);
 

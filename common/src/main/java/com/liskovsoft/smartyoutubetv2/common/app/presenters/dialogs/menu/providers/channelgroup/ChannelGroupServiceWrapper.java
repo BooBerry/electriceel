@@ -8,6 +8,7 @@ import com.liskovsoft.mediaserviceinterfaces.ChannelGroupService;
 import com.liskovsoft.mediaserviceinterfaces.data.ItemGroup;
 import com.liskovsoft.mediaserviceinterfaces.data.ItemGroup.Item;
 import com.liskovsoft.sharedutils.helpers.Helpers;
+import com.liskovsoft.smartyoutubetv2.common.misc.SubscriptionsManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs.ProfileChangeListener;
 import com.liskovsoft.smartyoutubetv2.common.prefs.HomeRowsData;
@@ -115,7 +116,9 @@ public class ChannelGroupServiceWrapper implements ProfileChangeListener {
 
     /**
      * The channel is in one of the groups: by the id when the card has one, otherwise by the name it had when it was added to the group
-     * (most TV cards have only the name). Called for each video of the rows, maybe off the main thread.
+     * (most TV cards have only the name), or by the id of the subscribed channel of the name (see SubscriptionsManager): the group may
+     * have it under another name, e.g. the "X and Y" of the collaboration it was added from, or the one it had before it was renamed.
+     * Called for each video of the rows, maybe off the main thread.
      */
     public synchronized boolean containsChannel(String channelId, String channelName) {
         if (Helpers.allNulls(channelId, channelName)) {
@@ -130,7 +133,21 @@ public class ChannelGroupServiceWrapper implements ProfileChangeListener {
                 mGroupChannels = new GroupChannels(groups);
             }
 
-            return channelId != null ? mGroupChannels.ids.contains(channelId) : mGroupChannels.names.contains(channelName);
+            if (channelId != null) {
+                return mGroupChannels.ids.contains(channelId);
+            }
+
+            if (mGroupChannels.names.contains(channelName)) {
+                return true;
+            }
+
+            for (String subscribedId : SubscriptionsManager.instance(mContext).getChannelIds(channelName)) {
+                if (mGroupChannels.ids.contains(subscribedId)) {
+                    return true;
+                }
+            }
+
+            return false;
         } catch (ConcurrentModificationException e) {
             // Changed on the main thread meanwhile. Read again next time.
             mGroupChannels = null;

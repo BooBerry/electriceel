@@ -37,8 +37,6 @@ public class VideoGroupMembersTest {
         GlobalPreferences.instance(mContext);
         mData = MembersData.instance(mContext);
         mData.setMode(MembersData.MODE_HIDE);
-        mData.setSectionEnabled(MediaGroup.TYPE_HOME, true);
-        mData.setSectionEnabled(MediaGroup.TYPE_GAMING, true);
         MembersVideos.resetForTesting();
     }
 
@@ -46,7 +44,6 @@ public class VideoGroupMembersTest {
     public void tearDown() {
         // The defaults
         mData.setMode(MembersData.MODE_HIDE);
-        mData.setSectionEnabled(MediaGroup.TYPE_GAMING, true);
         MembersVideos.resetForTesting();
         Utils.sHandler.removeCallbacksAndMessages(null);
     }
@@ -105,11 +102,11 @@ public class VideoGroupMembersTest {
     }
 
     /**
-     * A section left out of the setting shows them as they are
+     * A section set to Show shows them as they are
      */
     @Test
-    public void sectionLeftOutShowsThem() {
-        mData.setSectionEnabled(MediaGroup.TYPE_GAMING, false);
+    public void sectionSetToShowShowsThem() {
+        mData.setMode(MediaGroup.TYPE_GAMING, MembersData.MODE_SHOW);
 
         VideoGroup gaming = createGroup(MediaGroup.TYPE_GAMING);
         gaming.add(createMembersVideo("members1", "Members only"));

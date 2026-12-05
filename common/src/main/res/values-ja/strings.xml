@@ -283,6 +283,8 @@
     <string name="hide_content_duplicates_desc">チェックしたセクションでは、各動画が一度だけ表示されます。最初にその動画がある行に残り、下の行や、行が後から読み込むカードからは除かれます。</string>
     <string name="hide_content_channel_groups_subscriptions_row">ホームの登録チャンネル行</string>
     <string name="hide_content_channel_groups_desc">登録チャンネルグループ内のチャンネルの動画は、チェックしたセクションから除かれます。ホームは YouTube の行のことで、ホームに追加された行のうち、それらを除くのは登録チャンネル行だけです。</string>
+    <string name="subscribed_channels">登録チャンネル</string>
+    <string name="hide_content_subscribed_channels_desc">登録しているチャンネルの動画は、チェックしたセクションから除かれます。ホームは YouTube のおすすめの行のことで、最近アップロードされた動画、視聴を続ける、後で見る、ホームに追加された行は含みません。</string>
     <string name="hide_content_categories">カテゴリー</string>
     <string name="hide_content_categories_needs_key">カテゴリーを有効にするには、システム &gt; 一般 &gt; APIキー で YouTube Data API キーを入力してください</string>
     <string name="content_filtering_filtering">コンテンツを非表示またはマーク</string>
@@ -510,7 +512,6 @@
     <string name="collaborations_mark_desc">コラボは「Collab」ラベル付きでフィードに残ります</string>
     <string name="collaborations_hide">非表示</string>
     <string name="collaborations_desc">チャンネルが「X and Y」と表示され、X と Y がどちらもチャンネル名である動画。各名前はログインなしのチャンネル検索で一度だけ確認されます。英語のみ。</string>
-    <string name="collaborations_sections">セクション</string>
     <string name="collaboration_mark">Collab</string>
     <string name="collaborators">コラボレーター</string>
     <string name="watch_later">後で見る</string>
@@ -519,7 +520,6 @@
     <string name="watch_later_mark_desc">後で見るの動画は「後で見る」ラベル付きでフィードに残ります</string>
     <string name="watch_later_hide">非表示</string>
     <string name="watch_later_desc">後で見る再生リストにある動画。ログインしたアカウントが必要です。選んだセクションを開いたときと、15 分経過したときに再生リストを読み込みます。</string>
-    <string name="watch_later_sections">セクション</string>
     <string name="watch_later_label">後で見る</string>
     <string name="shows">番組</string>
     <string name="shows_show">表示</string>
@@ -527,7 +527,6 @@
     <string name="shows_mark_desc">番組は「番組」ラベル付きでフィードに残ります</string>
     <string name="shows_hide">非表示</string>
     <string name="shows_desc">おすすめの番組にあるような番組 (ポッドキャスト) で、動画の長さの位置にエピソード数があるもの。すべての言語で検出されます。</string>
-    <string name="shows_sections">セクション</string>
     <string name="show_label">番組</string>
     <string name="members">メンバー動画</string>
     <string name="members_show">表示</string>
@@ -535,7 +534,6 @@
     <string name="members_mark_desc">メンバー動画は YouTube のラベル（メンバー限定またはメンバー先行）付きでフィードに残ります</string>
     <string name="members_hide">非表示</string>
     <string name="members_desc">チャンネルのメンバーだけが、今（メンバー限定）またはほかの人より先に（メンバー先行）視聴できる動画。非表示の動画は、次の動画としても再生されません。すべての言語で検出されます。</string>
-    <string name="members_sections">セクション</string>
     <string name="members_only_label">メンバー限定</string>
     <string name="streamed">配信済みまたはライブ</string>
     <string name="streamed_show">表示</string>
@@ -543,7 +541,6 @@
     <string name="streamed_mark_desc">配信はラベル付きでフィードに残ります: 終了した配信は日付の語の代わりに「配信済み」、現在ライブ中のものは「ライブ」</string>
     <string name="streamed_hide">非表示</string>
     <string name="streamed_desc">「Streamed 5 hours ago」や「Streamed live on Oct 6, 2026」と表示される終了したライブ配信 (英語のみ)、または現在ライブ中のもの</string>
-    <string name="streamed_sections">セクション</string>
     <string name="streamed_label">配信済み</string>
     <string name="live_label">ライブ</string>
     <string name="top_channels">よく見るチャンネル</string>
@@ -552,7 +549,6 @@
     <string name="top_channels_mark_desc">行のチャンネルは「トップチャンネル」ラベル付きで残ります</string>
     <string name="top_channels_hide">非表示</string>
     <string name="top_channels_desc">ホームの よく見るチャンネル のような、チャンネルだけの行。非表示にすると行全体が非表示になります。すべての言語で検出されます。</string>
-    <string name="top_channels_sections">セクション</string>
     <string name="top_channel_label">トップチャンネル</string>
     <string name="explore_topics">その他のトピックを探す</string>
     <string name="explore_topics_show">表示</string>
@@ -560,7 +556,6 @@
     <string name="explore_topics_mark_desc">行のトピックは「トピック」ラベル付きで残ります</string>
     <string name="explore_topics_hide">非表示</string>
     <string name="explore_topics_desc">ホームの その他のトピックを探す のような、それぞれが検索を開くトピックの行。非表示にすると行全体が非表示になります。すべての言語で検出されます。</string>
-    <string name="explore_topics_sections">セクション</string>
     <string name="explore_topic_label">トピック</string>
     <string name="categories_desc">アップローダーが選んだカテゴリー、または YouTube が動画内で見つけたトピックによるホームの動画。自分の YouTube Data API キーが必要です。</string>
     <string name="categories_show">表示</string>
@@ -583,7 +578,6 @@
     <string name="categories_tech_desc">科学と技術カテゴリー、または YouTube が動画内で見つけたトピックにテクノロジーが含まれるもの</string>
     <string name="categories_tech_mark_desc">科学・技術の動画は「テック」ラベル付きでホームに残ります</string>
     <string name="tech_label">テック</string>
-    <string name="sections_all">すべて</string>
     <string name="channel_pages">チャンネルページ</string>
     <string name="exclude_channel_from_hiding">チャンネルを非表示の対象外にする</string>
     <string name="exclude_channel_from_hiding_title">%s を非表示の対象外にする</string>

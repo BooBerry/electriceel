@@ -35,21 +35,19 @@ public class VideoGroupShowsTest {
         Context context = RuntimeEnvironment.getApplication();
         GlobalPreferences.instance(context);
         mData = ShowsData.instance(context);
-        mData.setSectionEnabled(MediaGroup.TYPE_HOME, true);
-        mData.setSectionEnabled(MediaGroup.TYPE_GAMING, false);
+        setMode(ShowsData.MODE_SHOW);
     }
 
     @After
     public void tearDown() {
         // The defaults
         mData.setMode(ShowsData.MODE_SHOW);
-        mData.setSectionEnabled(MediaGroup.TYPE_GAMING, true);
         Utils.sHandler.removeCallbacksAndMessages(null);
     }
 
     @Test
     public void showIsHiddenOnlyInPickedSections() {
-        mData.setMode(ShowsData.MODE_HIDE);
+        setMode(ShowsData.MODE_HIDE);
 
         VideoGroup home = createGroup(MediaGroup.TYPE_HOME);
         home.add(createShow());
@@ -66,7 +64,7 @@ public class VideoGroupShowsTest {
 
     @Test
     public void showIsMarkedInMarkMode() {
-        mData.setMode(ShowsData.MODE_MARK);
+        setMode(ShowsData.MODE_MARK);
 
         VideoGroup home = createGroup(MediaGroup.TYPE_HOME);
         home.add(createShow());
@@ -82,7 +80,7 @@ public class VideoGroupShowsTest {
      */
     @Test
     public void showIsMarkedInSearchOnChannelPagesAndInSuggestions() {
-        mData.setMode(ShowsData.MODE_MARK);
+        setMode(ShowsData.MODE_MARK);
 
         VideoGroup search = VideoGroup.from(new ArrayList<>());
         search.setType(MediaGroup.TYPE_SEARCH);
@@ -97,8 +95,8 @@ public class VideoGroupShowsTest {
         assertTrue(channel.get(0).isShowMarked);
         assertTrue(suggestions.get(0).isShowMarked);
 
-        mData.setSectionEnabled(MediaGroup.TYPE_SEARCH, false);
-        mData.setSectionEnabled(MediaGroup.TYPE_SUGGESTIONS, false);
+        mData.setMode(MediaGroup.TYPE_SEARCH, ShowsData.MODE_SHOW);
+        mData.setMode(MediaGroup.TYPE_SUGGESTIONS, ShowsData.MODE_SHOW);
 
         try {
             VideoGroup search2 = VideoGroup.from(new ArrayList<>());
@@ -109,8 +107,8 @@ public class VideoGroupShowsTest {
             suggestions2.add(createShow());
             assertFalse(suggestions2.get(0).isShowMarked);
         } finally {
-            mData.setSectionEnabled(MediaGroup.TYPE_SEARCH, true);
-            mData.setSectionEnabled(MediaGroup.TYPE_SUGGESTIONS, true);
+            mData.setMode(MediaGroup.TYPE_SEARCH, ShowsData.MODE_MARK);
+            mData.setMode(MediaGroup.TYPE_SUGGESTIONS, ShowsData.MODE_MARK);
         }
     }
 
@@ -120,7 +118,7 @@ public class VideoGroupShowsTest {
      */
     @Test
     public void showIsHiddenFromSuggestions() {
-        mData.setMode(ShowsData.MODE_HIDE);
+        setMode(ShowsData.MODE_HIDE);
 
         Video show = createShow();
         show.playlistId = "PLshow";
@@ -134,7 +132,7 @@ public class VideoGroupShowsTest {
 
     @Test
     public void showModeLeavesThemAlone() {
-        mData.setMode(ShowsData.MODE_SHOW);
+        setMode(ShowsData.MODE_SHOW);
 
         VideoGroup home = createGroup(MediaGroup.TYPE_HOME);
         home.add(createShow());
@@ -148,7 +146,7 @@ public class VideoGroupShowsTest {
      */
     @Test
     public void rowOfHiddenShowsIsEmpty() {
-        mData.setMode(ShowsData.MODE_HIDE);
+        setMode(ShowsData.MODE_HIDE);
 
         VideoGroup home = createGroup(MediaGroup.TYPE_HOME);
         home.add(createShow());
@@ -160,7 +158,7 @@ public class VideoGroupShowsTest {
 
     @Test
     public void markIsKeptByTheCopy() {
-        mData.setMode(ShowsData.MODE_MARK);
+        setMode(ShowsData.MODE_MARK);
 
         VideoGroup home = createGroup(MediaGroup.TYPE_HOME);
         home.add(createShow());
@@ -205,5 +203,13 @@ public class VideoGroupShowsTest {
         video.author = "Channel";
         video.secondTitle = "Channel • 5K views • 3 weeks ago";
         return video;
+    }
+
+    /**
+     * Every section has the mode, but Gaming: left out of the setting (Show)
+     */
+    private void setMode(int mode) {
+        mData.setMode(mode);
+        mData.setMode(MediaGroup.TYPE_GAMING, ShowsData.MODE_SHOW);
     }
 }

@@ -22,6 +22,7 @@ import com.liskovsoft.smartyoutubetv2.common.misc.BrowseProcessorManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.ChildModeManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.HiddenVideoResolver;
 import com.liskovsoft.sharedutils.rx.RxHelper;
+import com.liskovsoft.smartyoutubetv2.common.misc.SubscriptionsManager;
 import com.liskovsoft.smartyoutubetv2.common.utils.LoadingManager;
 import io.reactivex.Observable;
 import io.reactivex.disposables.Disposable;
@@ -248,6 +249,7 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
 
         boolean subscribe = !isSubscribed();
         setSubscribed(subscribe);
+        SubscriptionsManager.instance(getContext()).onSubscriptionChanged(channelId, mChannel != null ? mChannel.getAuthor() : null, subscribe);
 
         RxHelper.disposeActions(mSubscribeAction);
         mSubscribeAction = RxHelper.execute(subscribe ?

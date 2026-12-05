@@ -285,6 +285,8 @@
     <string name="hide_content_duplicates_desc">Ogni video viene mostrato una sola volta nelle sezioni selezionate. La prima riga che lo contiene lo tiene; le righe sotto e le schede che una riga carica dopo lo escludono.</string>
     <string name="hide_content_channel_groups_subscriptions_row">Riga Iscrizioni nella Home</string>
     <string name="hide_content_channel_groups_desc">I video dei canali nei tuoi gruppi di iscrizioni vengono esclusi dalle sezioni selezionate. Home indica le righe di YouTube: tra le righe aggiunte alla Home, solo la riga Iscrizioni li esclude.</string>
+    <string name="subscribed_channels">Canali a cui sei iscritto</string>
+    <string name="hide_content_subscribed_channels_desc">I video dei canali a cui sei iscritto vengono esclusi dalle sezioni selezionate. Home indica le righe consigliate da YouTube: non Caricati di recente, Continua a guardare, Guarda più tardi né le righe aggiunte alla Home.</string>
     <string name="hide_content_categories">Categorie</string>
     <string name="hide_content_categories_needs_key">Inserisci una chiave YouTube Data API in Sistema &gt; Generali &gt; Chiavi API per sbloccare le categorie</string>
     <string name="content_filtering_filtering">Nascondi o contrassegna contenuti</string>
@@ -512,7 +514,6 @@
     <string name="collaborations_mark_desc">Le collaborazioni restano nei feed con l\'etichetta \"Collab\"</string>
     <string name="collaborations_hide">Nascondi</string>
     <string name="collaborations_desc">Un video il cui canale appare come \"X and Y\", dove X e Y sono entrambi nomi di canali. Ogni nome viene cercato una volta con una ricerca di canali senza accesso. Solo in inglese.</string>
-    <string name="collaborations_sections">Sezioni</string>
     <string name="collaboration_mark">Collab</string>
     <string name="collaborators">Collaboratori</string>
     <string name="watch_later">Guarda più tardi</string>
@@ -521,7 +522,6 @@
     <string name="watch_later_mark_desc">I video di Guarda più tardi restano nei feed con l\'etichetta \"Più tardi\"</string>
     <string name="watch_later_hide">Nascondi</string>
     <string name="watch_later_desc">Un video che è nella tua playlist Guarda più tardi. Richiede un account con accesso. La playlist viene letta all\'apertura di una sezione scelta e di nuovo quando ha 15 minuti.</string>
-    <string name="watch_later_sections">Sezioni</string>
     <string name="watch_later_label">Più tardi</string>
     <string name="shows">Programmi</string>
     <string name="shows_show">Mostra</string>
@@ -529,7 +529,6 @@
     <string name="shows_mark_desc">I programmi restano nei feed con l\'etichetta \"Programma\"</string>
     <string name="shows_hide">Nascondi</string>
     <string name="shows_desc">Un programma (podcast) come quelli dei programmi consigliati, con il numero di episodi dove un video ha la durata. Riconosciuto in ogni lingua.</string>
-    <string name="shows_sections">Sezioni</string>
     <string name="show_label">Programma</string>
     <string name="members">Video per i membri</string>
     <string name="members_show">Mostra</string>
@@ -537,7 +536,6 @@
     <string name="members_mark_desc">I video per i membri restano nei feed con l\'etichetta di YouTube (solo per i membri o prima per i membri)</string>
     <string name="members_hide">Nascondi</string>
     <string name="members_desc">Video che solo i membri di un canale possono guardare, ora (solo per i membri) o prima di tutti gli altri (prima per i membri). Quelli nascosti non vengono mai riprodotti, nemmeno come successivo. Riconosciuto in ogni lingua.</string>
-    <string name="members_sections">Sezioni</string>
     <string name="members_only_label">Solo per i membri</string>
     <string name="streamed">Trasmesso o in diretta</string>
     <string name="streamed_show">Mostra</string>
@@ -545,7 +543,6 @@
     <string name="streamed_mark_desc">Le trasmissioni restano nei feed con un\'etichetta: \"Trasmesso\" al posto della parola nella data di una conclusa, \"Live\" su una in diretta ora</string>
     <string name="streamed_hide">Nascondi</string>
     <string name="streamed_desc">Una diretta conclusa, mostrata come \"Streamed 5 hours ago\" o \"Streamed live on Oct 6, 2026\" (solo in inglese), o una in diretta ora</string>
-    <string name="streamed_sections">Sezioni</string>
     <string name="streamed_label">Trasmesso</string>
     <string name="live_label">Live</string>
     <string name="top_channels">I canali che guardi di più</string>
@@ -554,7 +551,6 @@
     <string name="top_channels_mark_desc">I canali della riga restano con l\'etichetta \"Top canale\"</string>
     <string name="top_channels_hide">Nascondi</string>
     <string name="top_channels_desc">Una riga di soli canali, come I canali che guardi di più nella Home. Nasconderla nasconde l\'intera riga. Riconosciuta in ogni lingua.</string>
-    <string name="top_channels_sections">Sezioni</string>
     <string name="top_channel_label">Top canale</string>
     <string name="explore_topics">Esplora altri argomenti</string>
     <string name="explore_topics_show">Mostra</string>
@@ -562,7 +558,6 @@
     <string name="explore_topics_mark_desc">Gli argomenti della riga restano con l\'etichetta \"Argomento\"</string>
     <string name="explore_topics_hide">Nascondi</string>
     <string name="explore_topics_desc">Una riga di argomenti che aprono ciascuno una ricerca, come Esplora altri argomenti nella Home. Nasconderla nasconde l\'intera riga. Riconosciuta in ogni lingua.</string>
-    <string name="explore_topics_sections">Sezioni</string>
     <string name="explore_topic_label">Argomento</string>
     <string name="categories_desc">I video della Home in base alla categoria scelta da chi li ha caricati o a un argomento che YouTube vi trova. Richiede la tua chiave YouTube Data API.</string>
     <string name="categories_show">Mostra</string>
@@ -585,7 +580,6 @@
     <string name="categories_tech_desc">La categoria Scienza e tecnologia, o la tecnologia tra gli argomenti che YouTube trova nel video</string>
     <string name="categories_tech_mark_desc">I video di scienza e tecnologia restano nella Home con l\'etichetta \"Tech\"</string>
     <string name="tech_label">Tech</string>
-    <string name="sections_all">Tutte</string>
     <string name="channel_pages">Pagine dei canali</string>
     <string name="exclude_channel_from_hiding">Escludi il canale dall\'occultamento</string>
     <string name="exclude_channel_from_hiding_title">Escludi %s dall\'occultamento</string>

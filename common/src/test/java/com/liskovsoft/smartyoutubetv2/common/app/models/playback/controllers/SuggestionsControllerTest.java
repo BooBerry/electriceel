@@ -42,7 +42,7 @@ import static org.junit.Assert.assertTrue;
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 28)
 public class SuggestionsControllerTest {
-    private boolean mIsShortsWatchLater;
+    private int mShortsWatchLaterMode;
 
     @Before
     public void setUp() {
@@ -51,14 +51,14 @@ public class SuggestionsControllerTest {
         ShadowToast.reset();
         // On by default: a page of the Shorts section would wait for the account's Watch later, loaded for real (see HiddenVideoResolver)
         WatchLaterData watchLater = WatchLaterData.instance(RuntimeEnvironment.getApplication());
-        mIsShortsWatchLater = watchLater.isSectionEnabled(MediaGroup.TYPE_SHORTS);
-        watchLater.setSectionEnabled(MediaGroup.TYPE_SHORTS, false);
+        mShortsWatchLaterMode = watchLater.getMode(MediaGroup.TYPE_SHORTS);
+        watchLater.setMode(MediaGroup.TYPE_SHORTS, WatchLaterData.MODE_SHOW);
     }
 
     @After
     public void tearDown() {
         Playlist.instance().clear();
-        WatchLaterData.instance(RuntimeEnvironment.getApplication()).setSectionEnabled(MediaGroup.TYPE_SHORTS, mIsShortsWatchLater);
+        WatchLaterData.instance(RuntimeEnvironment.getApplication()).setMode(MediaGroup.TYPE_SHORTS, mShortsWatchLaterMode);
     }
 
     @Test

@@ -285,6 +285,8 @@
     <string name="hide_content_duplicates_desc">Cada vídeo aparece só uma vez nas secções marcadas. A primeira linha que o tem mantém-no; as linhas abaixo e os cartões que uma linha carrega depois deixam-no de fora.</string>
     <string name="hide_content_channel_groups_subscriptions_row">Linha de Subscrições no Início</string>
     <string name="hide_content_channel_groups_desc">Os vídeos dos canais dos seus grupos de subscrições ficam de fora das secções marcadas. Início são as linhas do YouTube: das linhas adicionadas ao Início, só a linha de Subscrições os deixa de fora.</string>
+    <string name="subscribed_channels">Canais subscritos</string>
+    <string name="hide_content_subscribed_channels_desc">Os vídeos dos canais que subscreveu ficam de fora das secções marcadas. Início são as linhas que o YouTube recomenda: não Carregados recentemente, Continuar a ver, Ver mais tarde nem as linhas adicionadas ao Início.</string>
     <string name="hide_content_categories">Categorias</string>
     <string name="hide_content_categories_needs_key">Introduza uma chave da YouTube Data API em Sistema &gt; Geral &gt; Chaves de API para desbloquear as categorias</string>
     <string name="content_filtering_filtering">Ocultar ou marcar conteúdo</string>
@@ -511,7 +513,6 @@
     <string name="collaborations_mark_desc">As colaborações ficam nos feeds com a etiqueta \"Collab\"</string>
     <string name="collaborations_hide">Ocultar</string>
     <string name="collaborations_desc">Um vídeo cujo canal aparece como \"X and Y\", em que X e Y são nomes de canais. Cada nome é verificado uma vez com uma pesquisa de canais sem sessão iniciada. Só em inglês.</string>
-    <string name="collaborations_sections">Secções</string>
     <string name="collaboration_mark">Collab</string>
     <string name="collaborators">Colaboradores</string>
     <string name="watch_later">Ver mais tarde</string>
@@ -520,7 +521,6 @@
     <string name="watch_later_mark_desc">Os vídeos de Ver mais tarde ficam nos feeds com a etiqueta \"Mais tarde\"</string>
     <string name="watch_later_hide">Ocultar</string>
     <string name="watch_later_desc">Um vídeo que está na sua lista Ver mais tarde. Requer uma conta com sessão iniciada. A lista é lida quando uma secção escolhida abre e de novo quando tem 15 minutos.</string>
-    <string name="watch_later_sections">Secções</string>
     <string name="watch_later_label">Mais tarde</string>
     <string name="shows">Programas</string>
     <string name="shows_show">Mostrar</string>
@@ -528,7 +528,6 @@
     <string name="shows_mark_desc">Os programas ficam nos feeds com a etiqueta \"Programa\"</string>
     <string name="shows_hide">Ocultar</string>
     <string name="shows_desc">Um programa (podcast) como os de Programas recomendados, com o número de episódios onde um vídeo tem a duração. Detetado em qualquer idioma.</string>
-    <string name="shows_sections">Secções</string>
     <string name="show_label">Programa</string>
     <string name="members">Vídeos para membros</string>
     <string name="members_show">Mostrar</string>
@@ -536,7 +535,6 @@
     <string name="members_mark_desc">Os vídeos para membros ficam nos feeds com a etiqueta do YouTube (só para membros ou primeiro para membros)</string>
     <string name="members_hide">Ocultar</string>
     <string name="members_desc">Vídeos que só os membros de um canal podem ver, agora (só para membros) ou antes de todos os outros (primeiro para membros). Os ocultos nunca são reproduzidos, nem como o seguinte. Detetado em qualquer idioma.</string>
-    <string name="members_sections">Secções</string>
     <string name="members_only_label">Só para membros</string>
     <string name="streamed">Transmitido ou em direto</string>
     <string name="streamed_show">Mostrar</string>
@@ -544,7 +542,6 @@
     <string name="streamed_mark_desc">As transmissões ficam nos feeds com uma etiqueta: \"Transmitido\" no lugar da palavra na data de uma que terminou, \"Em direto\" numa que está em direto agora</string>
     <string name="streamed_hide">Ocultar</string>
     <string name="streamed_desc">Uma transmissão em direto que terminou, mostrada como \"Streamed 5 hours ago\" ou \"Streamed live on Oct 6, 2026\" (só em inglês), ou uma que está em direto agora</string>
-    <string name="streamed_sections">Secções</string>
     <string name="streamed_label">Transmitido</string>
     <string name="live_label">Em direto</string>
     <string name="top_channels">Canais que mais vê</string>
@@ -553,7 +550,6 @@
     <string name="top_channels_mark_desc">Os canais da linha ficam com a etiqueta \"Canal top\"</string>
     <string name="top_channels_hide">Ocultar</string>
     <string name="top_channels_desc">Uma linha só de canais, como Canais que mais vê no Início. Ocultá-la oculta a linha inteira. Detetada em qualquer idioma.</string>
-    <string name="top_channels_sections">Secções</string>
     <string name="top_channel_label">Canal top</string>
     <string name="explore_topics">Explorar mais tópicos</string>
     <string name="explore_topics_show">Mostrar</string>
@@ -561,7 +557,6 @@
     <string name="explore_topics_mark_desc">Os tópicos da linha ficam com a etiqueta \"Tópico\"</string>
     <string name="explore_topics_hide">Ocultar</string>
     <string name="explore_topics_desc">Uma linha de tópicos que abrem cada um uma pesquisa, como Explorar mais tópicos no Início. Ocultá-la oculta a linha inteira. Detetada em qualquer idioma.</string>
-    <string name="explore_topics_sections">Secções</string>
     <string name="explore_topic_label">Tópico</string>
     <string name="categories_desc">Vídeos do Início pela categoria que quem os carregou escolheu ou por um tópico que o YouTube encontra neles. Requer a sua própria chave da YouTube Data API.</string>
     <string name="categories_show">Mostrar</string>
@@ -584,7 +579,6 @@
     <string name="categories_tech_desc">A categoria Ciência e tecnologia, ou tecnologia entre os tópicos que o YouTube encontra no vídeo</string>
     <string name="categories_tech_mark_desc">Os vídeos de ciência e tecnologia ficam no Início com a etiqueta \"Tecnologia\"</string>
     <string name="tech_label">Tecnologia</string>
-    <string name="sections_all">Todas</string>
     <string name="channel_pages">Páginas de canal</string>
     <string name="exclude_channel_from_hiding">Excluir canal da ocultação</string>
     <string name="exclude_channel_from_hiding_title">Excluir %s da ocultação</string>
