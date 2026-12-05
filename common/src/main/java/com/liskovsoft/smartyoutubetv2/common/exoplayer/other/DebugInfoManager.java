@@ -1,8 +1,10 @@
 package com.liskovsoft.smartyoutubetv2.common.exoplayer.other;
 
 import android.annotation.SuppressLint;
+import android.annotation.TargetApi;
 import android.content.Context;
 import android.graphics.Color;
+import android.hardware.display.DisplayManager;
 import android.net.Uri;
 import android.os.Build.VERSION;
 import android.text.TextUtils;
@@ -373,6 +375,10 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
         String backend = AfrStatus.getBackend();
         appendRow("AFR backend", backend != null ? backend : NOT_AVAILABLE);
 
+        if (VERSION.SDK_INT >= 31) {
+            appendRow("Match content frame rate", AfrStatus.describeMatchContentPreference(getMatchContentFrameRatePreference()));
+        }
+
         String modeSwitch = AfrStatus.getModeSwitch();
 
         if (modeSwitch != null) {
@@ -388,6 +394,19 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
 
         String match = getAfrMatch();
         appendRow("AFR status", match != null ? match : NOT_AVAILABLE);
+    }
+
+    /**
+     * The user's "Match content frame rate" (Android 12+), -1 if not known. Read here, while the overlay shows, not on the playback path.
+     */
+    @TargetApi(31)
+    private int getMatchContentFrameRatePreference() {
+        try {
+            DisplayManager displayManager = (DisplayManager) mContext.getSystemService(Context.DISPLAY_SERVICE);
+            return displayManager != null ? displayManager.getMatchContentFrameRateUserPreference() : -1;
+        } catch (RuntimeException e) {
+            return -1;
+        }
     }
 
     /**

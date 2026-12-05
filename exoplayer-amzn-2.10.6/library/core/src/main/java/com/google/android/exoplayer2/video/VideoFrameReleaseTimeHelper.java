@@ -256,6 +256,7 @@ public final class VideoFrameReleaseTimeHelper {
     @Override
     public void onDisplayChanged(int displayId) {
       if (displayId == Display.DEFAULT_DISPLAY) {
+        long previousVsyncDurationNs = vsyncDurationNs;
         // MOD: swallow an exception
         try {
           updateDefaultDisplayRefreshRateParams();
@@ -265,8 +266,12 @@ public final class VideoFrameReleaseTimeHelper {
         }
         // MOD: the vsync sampled before a refresh rate switch (up to 500 ms before) is of the old
         // rate: frames were snapped to vsyncs the display didn't have until the next sample, and
-        // some shown a vsync early or late. Sampled again at once.
-        vsyncSampler.resample();
+        // some shown a vsync early or late. Sampled again at the next vsync, only when the refresh
+        // rate changed: the display changes for other reasons too (e.g. HDR, brightness), and then
+        // nothing differs from before.
+        if (vsyncDurationNs != previousVsyncDurationNs) {
+          vsyncSampler.resample();
+        }
       }
     }
 
@@ -322,8 +327,8 @@ public final class VideoFrameReleaseTimeHelper {
     }
 
     /**
-     * MOD: drops the vsync sampled and samples the next one at once, e.g. when the display's
-     * refresh rate changed. The frames aren't snapped to vsyncs till then.
+     * MOD: samples the next vsync at once, e.g. when the display's refresh rate changed. The last
+     * sample is kept till then.
      */
     public void resample() {
       handler.sendEmptyMessage(MSG_RESAMPLE);
@@ -371,10 +376,13 @@ public final class VideoFrameReleaseTimeHelper {
       }
     }
 
+    /**
+     * MOD: samples at the next vsync instead of up to 500 ms later. The last sample stays till then
+     * (as it would have), so no frame goes without a vsync to snap to meanwhile.
+     */
     private void resampleInternal() {
       if (observerCount > 0) {
         choreographer.removeFrameCallback(this);
-        sampledVsyncTimeNs = C.TIME_UNSET;
         choreographer.postFrameCallback(this);
       }
     }

@@ -16,6 +16,8 @@ import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 
 import java.lang.reflect.Proxy;
+import java.util.ArrayList;
+import java.util.List;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
@@ -28,6 +30,7 @@ import static org.junit.Assert.assertTrue;
 public class AutoFrameRateHintTest {
     private static final long LONG_MS = 10 * 60_000;
     private static final long SHORT_MS = 45_000;
+    private static final long TOO_SHORT_MS = 20_000;
     private boolean mSavedAfrEnabled;
     private boolean mSavedSkipShorts;
 
@@ -69,40 +72,73 @@ public class AutoFrameRateHintTest {
     }
 
     /**
-     * Without the app's AFR the system matches the display to the video, as the user set it
+     * With the app's AFR off nothing is told, on any Android version: the playback is as it was before Surface#setFrameRate was used
      */
     @Test
     @Config(sdk = 30)
-    public void withoutTheAppsAfrTheVideoIsToldOnAndroid11() {
+    public void withoutTheAppsAfrNothingIsToldOnAndroid11() {
         getPlayerData().setAfrEnabled(false);
 
-        assertEquals(VideoFrameRateHint.ofVideo(VideoFrameRateHint.CHANGE_FRAME_RATE_ONLY_IF_SEAMLESS), hint(LONG_MS));
-        // Not for a short one: the switch may be a heavy one
+        assertNull(hint(LONG_MS));
+        assertNull(hint(SHORT_MS));
+    }
+
+    @Test
+    @Config(sdk = 31)
+    public void withoutTheAppsAfrNothingIsToldOnAndroid12() {
+        getPlayerData().setAfrEnabled(false);
+
+        assertNull(hint(LONG_MS));
         assertNull(hint(SHORT_MS));
     }
 
     /**
-     * Never a heavy switch for a short video, whatever the user's setting
+     * With the app's AFR off the player isn't even given a hint of none: nothing reaches the renderer or the surface
      */
     @Test
     @Config(sdk = 31)
-    public void aShortVideoIsOnlySwitchedSeamlessly() {
+    public void withoutTheAppsAfrThePlayerIsGivenNothing() {
         getPlayerData().setAfrEnabled(false);
+        TestController controller = new TestController(LONG_MS);
 
-        assertEquals(VideoFrameRateHint.ofVideo(VideoFrameRateHint.CHANGE_FRAME_RATE_ONLY_IF_SEAMLESS), hint(SHORT_MS));
+        controller.updateFrameRateHint();
+        controller.updateFrameRateHint();
+
+        assertTrue(controller.mHints.isEmpty());
     }
 
     /**
-     * The debug overlay's backend (see AutoFrameRateController#describeBackend): the app's AFR, and on Android 12+ the user's setting
+     * The AFR turned off after a hint was given: the hint is cleared once, then nothing more is given
      */
     @Test
     @Config(sdk = 31)
-    public void theBackendIsTheAppsAfrWithTheSystemSetting() {
+    public void aHintIsClearedOnceWhenTheAppsAfrIsTurnedOff() {
         getPlayerData().setAfrEnabled(true);
+        TestController controller = new TestController(LONG_MS);
+        controller.updateFrameRateHint();
 
-        String backend = backend(LONG_MS);
+        getPlayerData().setAfrEnabled(false);
+        controller.updateFrameRateHint();
+        controller.updateFrameRateHint();
 
-        assertTrue(backend, backend.startsWith("App: display mode switch + Surface.setFrameRate (only if seamless); system setting: "));
+        assertEquals(2, controller.mHints.size());
+        assertEquals(VideoFrameRateHint.ofRate(60f, VideoFrameRateHint.CHANGE_FRAME_RATE_ONLY_IF_SEAMLESS), controller.mHints.get(0));
+        assertNull(controller.mHints.get(1));
+    }
+
+    /**
+     * The debug overlay's backend (see AutoFrameRateController#describeBackend)
+     */
+    @Test
+    @Config(sdk = 31)
+    public void theBackendOnAndroid12() {
+        getPlayerData().setAfrEnabled(true);
+        assertEquals("App: display mode switch + Surface.setFrameRate (only if seamless)", backend(LONG_MS));
+        // Under 30 s the app's AFR skips the video
+        assertEquals("None (app AFR skipped for this video)", backend(TOO_SHORT_MS));
+
+        getPlayerData().setAfrEnabled(false);
+        assertEquals("None (app AFR off)", backend(LONG_MS));
     }
 
     @Test
@@ -112,26 +148,7 @@ public class AutoFrameRateHintTest {
         assertEquals("App: display mode switch", backend(LONG_MS));
 
         getPlayerData().setAfrEnabled(false);
-        assertEquals("System: Surface.setFrameRate", backend(LONG_MS));
-        assertEquals("None (short video)", backend(SHORT_MS));
-    }
-
-    @Test
-    @Config(sdk = 29)
-    public void noBackendWithoutTheAppsAfrOnAndroid10() {
-        getPlayerData().setAfrEnabled(false);
-
-        assertEquals("None (Android 10 or older)", backend(LONG_MS));
-    }
-
-    @Test
-    @Config(sdk = 31)
-    public void aShortVideosBackendIsTheSystemOnlyIfSeamless() {
-        getPlayerData().setAfrEnabled(false);
-
-        String backend = backend(SHORT_MS);
-
-        assertTrue(backend, backend.startsWith("System: Surface.setFrameRate (only if seamless); system setting: "));
+        assertEquals("None (app AFR off)", backend(LONG_MS));
     }
 
     private static String backend(long durationMs) {
@@ -150,10 +167,14 @@ public class AutoFrameRateHintTest {
 
     private static class TestController extends AutoFrameRateController {
         private final PlaybackView mPlayer;
+        /**
+         * The hints given to the player, in order
+         */
+        private final List<VideoFrameRateHint> mHints = new ArrayList<>();
 
         private TestController(long durationMs) {
             setAltContext(RuntimeEnvironment.getApplication());
-            mPlayer = player(durationMs);
+            mPlayer = player(durationMs, mHints);
         }
 
         @Override
@@ -162,7 +183,7 @@ public class AutoFrameRateHintTest {
         }
     }
 
-    private static PlaybackView player(long durationMs) {
+    private static PlaybackView player(long durationMs, List<VideoFrameRateHint> hints) {
         Video video = new Video();
         FormatItem format = (FormatItem) Proxy.newProxyInstance(FormatItem.class.getClassLoader(), new Class<?>[]{FormatItem.class},
                 (proxy, method, args) -> {
@@ -189,6 +210,9 @@ public class AutoFrameRateHintTest {
                             return durationMs;
                         case "getVideoFormat":
                             return format;
+                        case "setVideoFrameRateHint":
+                            hints.add((VideoFrameRateHint) args[0]);
+                            return null;
                         default:
                             return defaultValue(method.getReturnType());
                     }

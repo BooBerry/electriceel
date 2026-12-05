@@ -1,10 +1,8 @@
 package com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers;
 
 import android.annotation.SuppressLint;
-import android.annotation.TargetApi;
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.hardware.display.DisplayManager;
 import android.os.Build;
 
 import androidx.annotation.Nullable;
@@ -66,6 +64,10 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
      */
     private boolean mIsPlayBlocked;
     private boolean mIsHeld;
+    /**
+     * A frame rate hint other than none was given to the player, and not cleared since (see updateFrameRateHint)
+     */
+    private boolean mIsFrameRateHintSent;
     /**
      * The mode the app last asked the display for, till it's reported (see onModeEnd), for the debug overlay (see AfrStatus)
      */
@@ -254,69 +256,62 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
     }
 
     /**
-     * Tells the player what frame rate the video surface is to tell the display (see getFrameRateHint)
+     * Tells the player what frame rate the video surface is to tell the display (see getFrameRateHint). Nothing at all while there's
+     * nothing to tell and nothing was told: with the app's AFR off, the player runs as it did before Surface#setFrameRate was used.
      */
-    private void updateFrameRateHint() {
+    @VisibleForTesting
+    void updateFrameRateHint() {
         if (getPlayer() == null || Build.VERSION.SDK_INT < 30) {
             return;
         }
 
         VideoFrameRateHint hint = getFrameRateHint();
+
+        if (hint == null && !mIsFrameRateHintSent) {
+            return;
+        }
+
         Log.d(TAG, "Video frame rate hint: %s", hint);
         getPlayer().setVideoFrameRateHint(hint);
+        // A null hint clears what the surface was told: none to clear after
+        mIsFrameRateHintSent = hint != null;
     }
 
     /**
-     * What the video surface tells the display with Surface#setFrameRate, which Android 11 brought:<br/>
-     * - With the app's AFR on, the app switches the display itself (with the window's mode, which Android honors whatever the user's
-     * "Match content frame rate" is). On Android 12+ the surface tells the refresh rate the app chose, and only for a seamless switch:
-     * the system doesn't take the display from it (e.g. to the video's 24 fps instead of the 48 Hz or the frame rate correction
-     * chosen), and doesn't make a second, heavy switch when the setting is "Always". On Android 11, a frame rate told to the system
-     * may switch the display whatever it is (e.g. the Shield's own "Match content frame rate"), a second time: nothing is told.<br/>
-     * - Otherwise the system matches the display to the video's frame rate as the user set it: seamlessly (e.g. HDMI QMS) with
-     * "Seamless", also with a blank screen with "Always", not at all with "Never". As Android advises, not with a blank screen for a
-     * short video (Shorts). On Android 11 the user's setting is the device's own (e.g. the Shield's), and any switch may be a heavy one:
-     * nothing is told for a short video.
+     * What the video surface tells the display with Surface#setFrameRate (Android 11+). Only while the app's AFR switches the display
+     * itself, with the window's mode (which Android honors whatever the user's "Match content frame rate" is), and only on Android 12+:
+     * the surface tells the refresh rate the app chose, only for a seamless switch, so the system doesn't take the display from it (e.g.
+     * to the video's 24 fps instead of the 48 Hz or the frame rate correction chosen) or make a second, heavy switch when the setting is
+     * "Always". On Android 11 there's no "only if seamless": a frame rate told may switch the display a second time (e.g. the Shield's
+     * own "Match content frame rate"), so nothing is told.<br/>
+     * With the app's AFR off nothing is told either: the display does what it did before (whatever the system or the device does on its
+     * own), and the playback is the same as before Surface#setFrameRate was used.
      *
      * @return null for nothing
      */
     @Nullable
     @VisibleForTesting
     VideoFrameRateHint getFrameRateHint() {
-        if (getPlayerData() == null || getPlayer() == null || getPlayer().getVideo() == null || getPlayerData().isVideoOff()) {
+        if (Build.VERSION.SDK_INT < 31 || !isAppAfrActive() || getPlayer().getVideo() == null || getPlayerData().isVideoOff()) {
             return null;
         }
 
-        if (isAppAfrActive()) {
-            if (Build.VERSION.SDK_INT < 31) {
-                return null;
-            }
+        float refreshRate = mAutoFrameRateHelper.getTargetRefreshRate(getPlayer().getVideoFormat());
 
-            float refreshRate = mAutoFrameRateHelper.getTargetRefreshRate(getPlayer().getVideoFormat());
-
-            return refreshRate > 0 ? VideoFrameRateHint.ofRate(refreshRate, VideoFrameRateHint.CHANGE_FRAME_RATE_ONLY_IF_SEAMLESS) : null;
-        }
-
-        boolean isShort = isShortVideo();
-
-        if (Build.VERSION.SDK_INT < 31) {
-            return isShort ? null : VideoFrameRateHint.ofVideo(VideoFrameRateHint.CHANGE_FRAME_RATE_ONLY_IF_SEAMLESS);
-        }
-
-        return VideoFrameRateHint.ofVideo(!isShort && getMatchContentFrameRatePreference() == DisplayManager.MATCH_CONTENT_FRAMERATE_ALWAYS
-                ? VideoFrameRateHint.CHANGE_FRAME_RATE_ALWAYS : VideoFrameRateHint.CHANGE_FRAME_RATE_ONLY_IF_SEAMLESS);
+        return refreshRate > 0 ? VideoFrameRateHint.ofRate(refreshRate, VideoFrameRateHint.CHANGE_FRAME_RATE_ONLY_IF_SEAMLESS) : null;
     }
 
     /**
-     * The app switches the display mode for the video itself (see applyAfr)
+     * The app switches the display mode for the video itself (see applyAfr). With the AFR off, no more than a preference read.
      */
     private boolean isAppAfrActive() {
-        return getPlayerData() != null && getPlayerData().isAfrEnabled() && !skipAfr() && mAutoFrameRateHelper.isSupported();
+        return getPlayerData() != null && getPlayer() != null && getPlayerData().isAfrEnabled() && !skipAfr()
+                && mAutoFrameRateHelper.isSupported();
     }
 
     /**
      * For the debug overlay (see AfrStatus): the way the display is to follow the video's frame rate, and what it isn't the app's
-     * own mode switching for. Its mode switches are told as they happen (see onModeStart).
+     * own mode switching for. Its mode switches are told as they happen (see onModeStart). No call to the system.
      */
     private void reportBackend() {
         AfrStatus.onBackend(describeBackend());
@@ -341,60 +336,16 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
             return "None (video off)";
         }
 
-        String backend;
-
         if (isAppAfrActive()) {
-            backend = Build.VERSION.SDK_INT >= 31 && getFrameRateHint() != null
-                    ? "App: display mode switch + Surface.setFrameRate (only if seamless)" : "App: display mode switch";
-        } else {
-            VideoFrameRateHint hint = Build.VERSION.SDK_INT >= 30 ? getFrameRateHint() : null;
-
-            if (hint != null) {
-                backend = "System: Surface.setFrameRate";
-
-                if (Build.VERSION.SDK_INT >= 31) {
-                    backend += hint.changeFrameRateStrategy == VideoFrameRateHint.CHANGE_FRAME_RATE_ALWAYS ? " (always)" : " (only if seamless)";
-                }
-            } else {
-                backend = Build.VERSION.SDK_INT < 30 ? "None (Android 10 or older)" : "None (short video)";
-            }
-
-            if (getPlayerData().isAfrEnabled()) {
-                backend += mAutoFrameRateHelper.isSupported() ? "; app AFR skipped for this video" : "; app AFR not supported here";
-            }
+            return getFrameRateHint() != null ? "App: display mode switch + Surface.setFrameRate (only if seamless)"
+                    : "App: display mode switch";
         }
 
-        if (Build.VERSION.SDK_INT >= 31) {
-            backend += "; system setting: " + AfrStatus.describeMatchContentPreference(getMatchContentFrameRatePreference());
+        if (!getPlayerData().isAfrEnabled()) {
+            return "None (app AFR off)";
         }
 
-        return backend;
-    }
-
-    /**
-     * A Short, or a video too short for the screen to go blank for (see SHORTS_DURATION_MAX_MS). Not when its length isn't known (e.g.
-     * a live stream).
-     */
-    private boolean isShortVideo() {
-        long durationMs = getPlayer().getDurationMs();
-
-        return getPlayer().getVideo().isShorts || (durationMs > 0 && durationMs <= SHORTS_DURATION_MAX_MS);
-    }
-
-    /**
-     * The user's "Match content frame rate" (Android 12+), DisplayManager#MATCH_CONTENT_FRAMERATE_UNKNOWN if not known
-     */
-    @TargetApi(31)
-    private int getMatchContentFrameRatePreference() {
-        DisplayManager displayManager = getContext() != null ? (DisplayManager) getContext().getSystemService(Context.DISPLAY_SERVICE) : null;
-
-        try {
-            return displayManager != null ? displayManager.getMatchContentFrameRateUserPreference()
-                    : DisplayManager.MATCH_CONTENT_FRAMERATE_UNKNOWN;
-        } catch (RuntimeException e) {
-            Log.e(TAG, "Can't get the match content frame rate preference: %s", e.getMessage());
-            return DisplayManager.MATCH_CONTENT_FRAMERATE_UNKNOWN;
-        }
+        return mAutoFrameRateHelper.isSupported() ? "None (app AFR skipped for this video)" : "None (app AFR not supported here)";
     }
 
     private void restoreAfr() {
