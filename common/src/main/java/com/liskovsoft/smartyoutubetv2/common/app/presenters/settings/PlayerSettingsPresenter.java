@@ -1025,6 +1025,14 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
                 option -> mPlayerTweaksData.setSWDecoderForced(option.isSelected()),
                 mPlayerTweaksData.isSWDecoderForced()));
 
+        options.add(UiOptionItem.from(getContext().getString(R.string.legacy_afr),
+                getContext().getString(R.string.legacy_afr_desc),
+                option -> {
+                    mPlayerTweaksData.setLegacyAfrEnabled(option.isSelected());
+                    mRestartApp = true;
+                },
+                mPlayerTweaksData.isLegacyAfrEnabled()));
+
         options.add(UiOptionItem.from(getContext().getString(R.string.keep_finished_activities),
                 option -> mPlayerTweaksData.setKeepFinishedActivityEnabled(option.isSelected()),
                 mPlayerTweaksData.isKeepFinishedActivityEnabled()));

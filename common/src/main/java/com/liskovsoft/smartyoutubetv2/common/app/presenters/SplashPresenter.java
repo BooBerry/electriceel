@@ -1,5 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.common.app.presenters;
 
+import android.app.Activity;
+
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.Intent;
@@ -25,6 +27,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.views.BrowseView;
 import com.liskovsoft.smartyoutubetv2.common.app.views.SplashView;
 import com.liskovsoft.smartyoutubetv2.common.app.views.ViewManager;
 import com.liskovsoft.smartyoutubetv2.common.autoframerate.AutoFrameRateHelper;
+import com.liskovsoft.smartyoutubetv2.common.autoframerate.LegacyAutoFrameRateHelper;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.AppExits;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.DataSubmitter;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStart;
@@ -144,7 +147,11 @@ public class SplashPresenter extends BasePresenter<SplashView> {
 
         PlaybackPresenter playbackPresenter = PlaybackPresenter.instance(getContext());
 
-        if (!AutoFrameRateHelper.instance(null).releaseMode(ViewManager.getMotherActivity(playbackPresenter.getView()))) {
+        Activity playerActivity = ViewManager.getMotherActivity(playbackPresenter.getView());
+        boolean released = playbackPresenter.isLegacyAfr() ? LegacyAutoFrameRateHelper.instance(null).releaseMode(playerActivity)
+                : AutoFrameRateHelper.instance(null).releaseMode(playerActivity);
+
+        if (!released) {
             return false;
         }
 

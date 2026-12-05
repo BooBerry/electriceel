@@ -37,20 +37,14 @@ public class AfrStatusTest {
      */
     @Test
     public void theCorrectedFrameRateIsEngagedOnTheNtscMode() {
-        AutoFrameRateHelper helper = AutoFrameRateHelper.instance(null);
-        boolean enabled = helper.isFpsCorrectionEnabled();
-
-        try {
-            helper.setFpsCorrectionEnabled(true);
-
-            assertEquals("Engaged: 23.976 fps on 23.976 Hz (1x)", AfrStatus.describeMatch(helper.getCorrectedFrameRate(24f), NTSC_FILM));
-            assertEquals("Engaged: 29.970 fps on 59.940 Hz (2x)",
-                    AfrStatus.describeMatch(helper.getCorrectedFrameRate(30f), 60_000f / 1_001f));
-            assertEquals("Engaged: 59.940 fps on 59.940 Hz (1x)",
-                    AfrStatus.describeMatch(helper.getCorrectedFrameRate(60f), 60_000f / 1_001f));
-        } finally {
-            helper.setFpsCorrectionEnabled(enabled);
-        }
+        assertEquals("Engaged: 23.976 fps on 23.976 Hz (1x)",
+                AfrStatus.describeMatch(AutoFrameRateHelper.getCorrectedFrameRate(24f, true), NTSC_FILM));
+        assertEquals("Engaged: 29.970 fps on 59.940 Hz (2x)",
+                AfrStatus.describeMatch(AutoFrameRateHelper.getCorrectedFrameRate(30f, true), 60_000f / 1_001f));
+        assertEquals("Engaged: 59.940 fps on 59.940 Hz (1x)",
+                AfrStatus.describeMatch(AutoFrameRateHelper.getCorrectedFrameRate(60f, true), 60_000f / 1_001f));
+        // Without the correction, as it comes
+        assertEquals(24f, AutoFrameRateHelper.getCorrectedFrameRate(24f, false), 0);
     }
 
     @Test

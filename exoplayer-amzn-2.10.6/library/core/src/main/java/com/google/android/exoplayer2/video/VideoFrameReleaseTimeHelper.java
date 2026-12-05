@@ -34,6 +34,17 @@ import com.google.android.exoplayer2.util.Util;
  */
 public final class VideoFrameReleaseTimeHelper {
 
+  /**
+   * MOD: whether the vsync is sampled again when the display's refresh rate changes (see
+   * DefaultDisplayListener#onDisplayChanged). Off for the app's legacy auto frame rate, which didn't.
+   */
+  private static volatile boolean resampleOnRefreshRateChange = true;
+
+  /** MOD: see {@link #resampleOnRefreshRateChange}. */
+  public static void setResampleOnRefreshRateChange(boolean resample) {
+    resampleOnRefreshRateChange = resample;
+  }
+
   private static final long CHOREOGRAPHER_SAMPLE_DELAY_MILLIS = 500;
   private static final long MAX_ALLOWED_DRIFT_NS = 20000000;
 
@@ -269,7 +280,7 @@ public final class VideoFrameReleaseTimeHelper {
         // some shown a vsync early or late. Sampled again at the next vsync, only when the refresh
         // rate changed: the display changes for other reasons too (e.g. HDR, brightness), and then
         // nothing differs from before.
-        if (vsyncDurationNs != previousVsyncDurationNs) {
+        if (resampleOnRefreshRateChange && vsyncDurationNs != previousVsyncDurationNs) {
           vsyncSampler.resample();
         }
       }

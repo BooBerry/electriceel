@@ -15,14 +15,24 @@ public class AutoFrameRateHelper {
     private static final String TAG = AutoFrameRateHelper.class.getSimpleName();
     private static AutoFrameRateHelper sInstance;
     private final DisplaySyncHelper mSyncHelper;
-    private HashMap<Float, Float> mFrameRateMapping;
+    /**
+     * The fps correction's: the exact NTSC rates (e.g. 24000/1001), not 23.97. The debug overlay checks the display's 23.976 Hz against
+     * it (see AfrStatus#describeMatch), and 23.97 on 23.976 Hz was a frame repeated each 167 s. The mode picked is the same (see
+     * DisplaySyncHelper#toRateKey).
+     */
+    private static final HashMap<Float, Float> FRAME_RATE_MAPPING = new HashMap<>();
+
+    static {
+        FRAME_RATE_MAPPING.put(24f, 24_000f / 1_001f);
+        FRAME_RATE_MAPPING.put(30f, 30_000f / 1_001f);
+        FRAME_RATE_MAPPING.put(60f, 60_000f / 1_001f);
+    }
+
     private boolean mIsFpsCorrectionEnabled;
     private AutoFrameRateListener mListener;
 
     private AutoFrameRateHelper(Context context) {
         mSyncHelper = new DisplaySyncHelper(context);
-
-        initFrameRateMapping();
     }
 
     public static AutoFrameRateHelper instance(Context context) {
@@ -113,16 +123,6 @@ public class AutoFrameRateHelper {
         }
 
         mSyncHelper.saveOriginalState();
-    }
-
-    private void initFrameRateMapping() {
-        mFrameRateMapping = new HashMap<>();
-        // The exact NTSC rates (e.g. 24000/1001), not 23.97: the debug overlay checks the display's 23.976 Hz against it (see
-        // AfrStatus#describeMatch), and 23.97 on 23.976 Hz was a frame repeated each 167 s. The mode picked is the same (see
-        // DisplaySyncHelper#toRateKey).
-        mFrameRateMapping.put(24f, 24_000f / 1_001f);
-        mFrameRateMapping.put(30f, 30_000f / 1_001f);
-        mFrameRateMapping.put(60f, 60_000f / 1_001f);
     }
 
     public void apply(Activity activity, FormatItem format, boolean force) {
@@ -249,19 +249,19 @@ public class AutoFrameRateHelper {
     }
 
     /**
-     * The frame rate the AFR takes the video to play at: the format's, corrected if the user turned the fps correction on (e.g. 30 to
-     * 29.97)
+     * The frame rate the AFR takes the video to play at: the format's, corrected if the user turned the fps correction on (see
+     * PlayerData#isAfrFpsCorrectionEnabled), e.g. 30 to 29.97. Without an instance: the debug overlay asks it of the legacy AFR too.
      */
-    public float getCorrectedFrameRate(float frameRate) {
-        return correctFrameRate(frameRate);
-    }
-
-    private float correctFrameRate(float frameRate) {
-        if (mIsFpsCorrectionEnabled && mFrameRateMapping.containsKey(frameRate)) {
-            return mFrameRateMapping.get(frameRate);
+    public static float getCorrectedFrameRate(float frameRate, boolean isFpsCorrectionEnabled) {
+        if (isFpsCorrectionEnabled && FRAME_RATE_MAPPING.containsKey(frameRate)) {
+            return FRAME_RATE_MAPPING.get(frameRate);
         }
 
         return frameRate;
+    }
+
+    private float correctFrameRate(float frameRate) {
+        return getCorrectedFrameRate(frameRate, mIsFpsCorrectionEnabled);
     }
 
     ///**

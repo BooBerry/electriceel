@@ -430,7 +430,8 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
             return null;
         }
 
-        float frameRate = AutoFrameRateHelper.instance(null).getCorrectedFrameRate(video.frameRate) * mPlayer.getPlaybackParameters().speed;
+        float frameRate = AutoFrameRateHelper.getCorrectedFrameRate(video.frameRate, PlayerData.instance(mContext).isAfrFpsCorrectionEnabled())
+                * mPlayer.getPlaybackParameters().speed;
 
         return AfrStatus.describeMatch(frameRate, mode.getRefreshRate());
     }
