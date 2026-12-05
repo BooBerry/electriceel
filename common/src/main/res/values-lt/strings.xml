@@ -277,6 +277,8 @@
     <string name="hide_content_duplicates_desc">Kiekvienas vaizdo įrašas pažymėtose skiltyse rodomas tik kartą. Jį pasilieka pirmoji eilutė, kurioje jis yra; žemesnės eilutės ir kortelės, kurias eilutė įkelia vėliau, jį praleidžia.</string>
     <string name="hide_content_channel_groups_subscriptions_row">Prenumeratų eilutė skiltyje Pagrindinis</string>
     <string name="hide_content_channel_groups_desc">Jūsų prenumeratų grupių kanalų vaizdo įrašai praleidžiami pažymėtose skiltyse. Pagrindinis – tai YouTube eilutės: iš eilučių, pridėtų į Pagrindinį, juos praleidžia tik Prenumeratų eilutė.</string>
+    <string name="subscribed_channels">Prenumeruojami kanalai</string>
+    <string name="hide_content_subscribed_channels_desc">Jūsų prenumeruojamų kanalų vaizdo įrašai praleidžiami pažymėtose skiltyse. Pagrindinis – tai YouTube rekomenduojamos eilutės: ne Neseniai įkelti, Tęsti žiūrėjimą, Žiūrėti vėliau ar į Pagrindinį pridėtos eilutės.</string>
     <string name="hide_content_categories">Kategorijos</string>
     <string name="hide_content_categories_needs_key">Įveskite YouTube Data API raktą skiltyje Sistema &gt; Bendra &gt; API raktai, kad atrakintumėte kategorijas</string>
     <string name="content_filtering_filtering">Slėpti arba žymėti turinį</string>

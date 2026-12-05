@@ -271,6 +271,8 @@
     <string name="hide_content_duplicates_desc">แต่ละวิดีโอจะแสดงเพียงครั้งเดียวในส่วนที่เลือก แถวแรกที่มีวิดีโอนั้นจะเก็บไว้ ส่วนแถวด้านล่างและการ์ดที่แถวโหลดภายหลังจะข้ามไป</string>
     <string name="hide_content_channel_groups_subscriptions_row">แถวการติดตามในหน้าแรก</string>
     <string name="hide_content_channel_groups_desc">วิดีโอของช่องในกลุ่มการติดตามของคุณจะไม่แสดงในส่วนที่เลือก หน้าแรกหมายถึงแถวของ YouTube: ในบรรดาแถวที่เพิ่มในหน้าแรก มีเพียงแถวการติดตามที่ข้ามวิดีโอเหล่านั้น</string>
+    <string name="subscribed_channels">ช่องที่ติดตาม</string>
+    <string name="hide_content_subscribed_channels_desc">วิดีโอของช่องที่คุณติดตามจะไม่แสดงในส่วนที่เลือก หน้าแรกหมายถึงแถวที่ YouTube แนะนำ: ไม่ใช่อัปโหลดล่าสุด ดูต่อ ดูภายหลัง หรือแถวที่เพิ่มในหน้าแรก</string>
     <string name="hide_content_categories">หมวดหมู่</string>
     <string name="hide_content_categories_needs_key">ป้อนคีย์ YouTube Data API ใน ระบบ &gt; ทั่วไป &gt; คีย์ API เพื่อปลดล็อกหมวดหมู่</string>
     <string name="content_filtering_filtering">ซ่อนหรือทำเครื่องหมายเนื้อหา</string>

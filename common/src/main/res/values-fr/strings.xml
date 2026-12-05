@@ -277,6 +277,8 @@
   <string name="hide_content_duplicates_desc">Chaque vidéo n\'apparaît qu\'une fois dans les sections cochées : dans la première rangée qui la contient. Les rangées suivantes et les cartes chargées plus tard l\'omettent.</string>
   <string name="hide_content_channel_groups_subscriptions_row">Rangée Abonnements de l\'Accueil</string>
   <string name="hide_content_channel_groups_desc">Les vidéos des chaînes de vos groupes d\'abonnements sont exclues des sections cochées. Accueil désigne les rangées de YouTube : parmi les rangées ajoutées à l\'Accueil, seule la rangée Abonnements les exclut.</string>
+  <string name="subscribed_channels">Chaînes abonnées</string>
+  <string name="hide_content_subscribed_channels_desc">Les vidéos des chaînes auxquelles vous êtes abonné sont exclues des sections cochées. Accueil désigne les rangées que YouTube recommande : pas Mises en ligne récemment, Reprendre la lecture, À regarder plus tard ni les rangées ajoutées à l\'Accueil.</string>
   <string name="hide_content_categories">Catégories</string>
   <string name="hide_content_categories_needs_key">Saisissez une clé YouTube Data API dans Système &gt; Général &gt; Clés API pour débloquer les catégories</string>
   <string name="content_filtering_filtering">Masquer ou marquer du contenu</string>

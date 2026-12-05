@@ -277,6 +277,8 @@
     <string name="hide_content_duplicates_desc">Svaki se video prikazuje samo jednom u označenim odjeljcima. Zadržava ga prvi red koji ga ima; redovi ispod i kartice koje red učita kasnije ga izostavljaju.</string>
     <string name="hide_content_channel_groups_subscriptions_row">Red Pretplata na Početnoj</string>
     <string name="hide_content_channel_groups_desc">Videi kanala iz Vaših grupa pretplata izostavljaju se iz označenih odjeljaka. Početna su redovi YouTubea: od redova dodanih na Početnu izostavlja ih samo red Pretplata.</string>
+    <string name="subscribed_channels">Pretplaćeni kanali</string>
+    <string name="hide_content_subscribed_channels_desc">Videi kanala na koje ste pretplaćeni izostavljaju se iz označenih odjeljaka. Početna su redovi koje preporučuje YouTube: ne Nedavno preneseno, Nastavite gledati, Pogledaj kasnije ni redovi dodani na Početnu.</string>
     <string name="hide_content_categories">Kategorije</string>
     <string name="hide_content_categories_needs_key">Unesite ključ za YouTube Data API u Sustav &gt; Općenito &gt; API ključevi da biste otključali kategorije</string>
     <string name="content_filtering_filtering">Sakrij ili označi sadržaj</string>

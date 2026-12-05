@@ -11,6 +11,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AiSListFilterData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.BlockedChannelData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.ChannelGroupFilterData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.CollaborationsData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MembersData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.WatchLaterData;
@@ -84,6 +85,8 @@ public class HiddenVideoResolverTest {
     private List<String> mMemberships = Collections.singletonList("UCmember");
     private PublishSubject<List<String>> mPendingMemberships; // the next reads end when the test says
     private int mMembershipReads;
+    private PublishSubject<Map<String, String>> mPendingSubscriptions; // the next reads end when the test says
+    private int mSubscriptionReads;
 
     @Before
     public void setUp() {
@@ -108,6 +111,7 @@ public class HiddenVideoResolverTest {
         BlockedChannelManager.instance(mContext).resetForTesting(this::lookupHandle);
         MembersData.clearForTesting(mContext);
         MembershipManager.instance(mContext).resetForTesting(this::readMemberships, () -> "one@example.com");
+        SubscriptionsManager.instance(mContext).resetForTesting(this::readSubscriptions, () -> "one@example.com");
     }
 
     @After
@@ -117,7 +121,71 @@ public class HiddenVideoResolverTest {
         disableAiSList();
         BlockedChannelData.instance(mContext).clear();
         MembersData.clearForTesting(mContext);
+        ChannelGroupFilterData channelGroups = ChannelGroupFilterData.instance(mContext);
+
+        for (int area = 0; area <= ChannelGroupFilterData.AREA_HOME_SUBSCRIPTIONS_ROW; area++) {
+            channelGroups.setHidden(area, false);
+            channelGroups.setSubscribedHidden(area, false);
+        }
+
         Utils.sHandler.removeCallbacksAndMessages(null);
+    }
+
+    /**
+     * A card with the name alone is told by the subscriptions: they're read first
+     */
+    @Test
+    public void subscribedChannelNeverAppears() {
+        ChannelGroupFilterData.instance(mContext).setSubscribedHidden(MediaGroup.TYPE_HOME, true);
+        PublishSubject<Map<String, String>> subscriptions = PublishSubject.create();
+        mPendingSubscriptions = subscriptions;
+        BrowseSection home = createSection(MediaGroup.TYPE_HOME);
+        List<MediaGroup> shown = new ArrayList<>();
+
+        HiddenVideoResolver.resolveGroup(mContext, Observable.just(createRow(createVideo("fexl", "Fexl"), createVideo("human", HUMAN_CHANNEL))),
+                home).subscribe(shown::add);
+
+        assertTrue(shown.isEmpty());
+
+        subscriptions.onNext(Collections.singletonMap("UCfexl", "Fexl"));
+        subscriptions.onComplete();
+
+        assertEquals(1, shown.size());
+        VideoGroup group = VideoGroup.from(shown.get(0), home);
+        assertEquals(1, group.getSize());
+        assertEquals("human", group.get(0).videoId);
+    }
+
+    /**
+     * A channel of a group may be there under another name (see ChannelGroupServiceWrapper.containsChannel): the subscriptions tell it.
+     * The Subscriptions row added to Home is in Home.
+     */
+    @Test
+    public void groupChannelsWaitForTheSubscriptions() {
+        ChannelGroupFilterData.instance(mContext).setHidden(ChannelGroupFilterData.AREA_HOME_SUBSCRIPTIONS_ROW, true);
+        List<MediaGroup> shown = new ArrayList<>();
+
+        HiddenVideoResolver.resolveGroup(mContext, Observable.just(createRow(createVideo("human", HUMAN_CHANNEL))),
+                createSection(MediaGroup.TYPE_HOME)).subscribe(shown::add);
+
+        assertEquals(1, shown.size());
+        assertEquals(1, mSubscriptionReads);
+    }
+
+    @Test
+    public void nothingWaitsForTheSubscriptionsWhereNoChannelIsHidden() {
+        mPendingSubscriptions = PublishSubject.create();
+        List<MediaGroup> shown = new ArrayList<>();
+
+        HiddenVideoResolver.resolveGroup(mContext, Observable.just(createRow(createVideo("human", HUMAN_CHANNEL))),
+                createSection(MediaGroup.TYPE_HOME)).subscribe(shown::add);
+        ChannelGroupFilterData.instance(mContext).setSubscribedHidden(MediaGroup.TYPE_HOME, true);
+        HiddenVideoResolver.resolveGroup(mContext, Observable.just(createRow(createVideo("human", HUMAN_CHANNEL))),
+                createSection(MediaGroup.TYPE_GAMING)).subscribe(shown::add);
+        HiddenVideoResolver.resolveGroup(mContext, Observable.just(createRow(createVideo("human", HUMAN_CHANNEL))), null).subscribe(shown::add);
+
+        assertEquals(3, shown.size());
+        assertEquals(0, mSubscriptionReads);
     }
 
     /**
@@ -778,6 +846,12 @@ public class HiddenVideoResolverTest {
         List<String> names = SEARCH_RESULTS.get(query);
 
         return Observable.just(names != null ? names : Collections.emptyList());
+    }
+
+    private Observable<Map<String, String>> readSubscriptions() {
+        mSubscriptionReads++;
+
+        return mPendingSubscriptions != null ? mPendingSubscriptions : Observable.just(Collections.singletonMap("UCfexl", "Fexl"));
     }
 
     private Observable<List<String>> readMemberships() {

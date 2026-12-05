@@ -268,6 +268,8 @@
   <string name="hide_content_duplicates_desc">चुने गए अनुभागों में हर वीडियो केवल एक बार दिखता है। जिस पहली पंक्ति में वह है, वह उसे रखती है; नीचे की पंक्तियाँ और किसी पंक्ति द्वारा बाद में लोड किए गए कार्ड उसे छोड़ देते हैं।</string>
   <string name="hide_content_channel_groups_subscriptions_row">होम में सदस्यता पंक्ति</string>
   <string name="hide_content_channel_groups_desc">आपके सदस्यता समूहों के चैनलों के वीडियो चुने गए अनुभागों से हटा दिए जाते हैं। होम का मतलब YouTube की पंक्तियाँ है: होम में जोड़ी गई पंक्तियों में से केवल सदस्यता पंक्ति उन्हें छोड़ती है।</string>
+  <string name="subscribed_channels">सदस्यता लिए गए चैनल</string>
+  <string name="hide_content_subscribed_channels_desc">जिन चैनलों की आपने सदस्यता ली है, उनके वीडियो चुने गए अनुभागों से हटा दिए जाते हैं। होम का मतलब YouTube की सुझाई पंक्तियाँ है: हाल ही में अपलोड किए गए, देखना जारी रखें, बाद में देखें या होम में जोड़ी गई पंक्तियाँ नहीं।</string>
   <string name="hide_content_categories">श्रेणियाँ</string>
   <string name="hide_content_categories_needs_key">श्रेणियाँ अनलॉक करने के लिए सिस्टम &gt; सामान्य &gt; API कुंजियाँ में YouTube Data API कुंजी दर्ज करें</string>
   <string name="content_filtering_filtering">सामग्री छिपाएँ या चिह्नित करें</string>

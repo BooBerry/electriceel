@@ -283,6 +283,8 @@
     <string name="hide_content_duplicates_desc">チェックしたセクションでは、各動画が一度だけ表示されます。最初にその動画がある行に残り、下の行や、行が後から読み込むカードからは除かれます。</string>
     <string name="hide_content_channel_groups_subscriptions_row">ホームの登録チャンネル行</string>
     <string name="hide_content_channel_groups_desc">登録チャンネルグループ内のチャンネルの動画は、チェックしたセクションから除かれます。ホームは YouTube の行のことで、ホームに追加された行のうち、それらを除くのは登録チャンネル行だけです。</string>
+    <string name="subscribed_channels">登録チャンネル</string>
+    <string name="hide_content_subscribed_channels_desc">登録しているチャンネルの動画は、チェックしたセクションから除かれます。ホームは YouTube のおすすめの行のことで、最近アップロードされた動画、視聴を続ける、後で見る、ホームに追加された行は含みません。</string>
     <string name="hide_content_categories">カテゴリー</string>
     <string name="hide_content_categories_needs_key">カテゴリーを有効にするには、システム &gt; 一般 &gt; APIキー で YouTube Data API キーを入力してください</string>
     <string name="content_filtering_filtering">コンテンツを非表示またはマーク</string>

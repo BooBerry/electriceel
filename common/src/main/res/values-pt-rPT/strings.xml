@@ -285,6 +285,8 @@
     <string name="hide_content_duplicates_desc">Cada vídeo aparece só uma vez nas secções marcadas. A primeira linha que o tem mantém-no; as linhas abaixo e os cartões que uma linha carrega depois deixam-no de fora.</string>
     <string name="hide_content_channel_groups_subscriptions_row">Linha de Subscrições no Início</string>
     <string name="hide_content_channel_groups_desc">Os vídeos dos canais dos seus grupos de subscrições ficam de fora das secções marcadas. Início são as linhas do YouTube: das linhas adicionadas ao Início, só a linha de Subscrições os deixa de fora.</string>
+    <string name="subscribed_channels">Canais subscritos</string>
+    <string name="hide_content_subscribed_channels_desc">Os vídeos dos canais que subscreveu ficam de fora das secções marcadas. Início são as linhas que o YouTube recomenda: não Carregados recentemente, Continuar a ver, Ver mais tarde nem as linhas adicionadas ao Início.</string>
     <string name="hide_content_categories">Categorias</string>
     <string name="hide_content_categories_needs_key">Introduza uma chave da YouTube Data API em Sistema &gt; Geral &gt; Chaves de API para desbloquear as categorias</string>
     <string name="content_filtering_filtering">Ocultar ou marcar conteúdo</string>

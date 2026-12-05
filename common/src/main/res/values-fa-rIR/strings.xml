@@ -272,6 +272,8 @@
   <string name="hide_content_duplicates_desc">هر ویدیو در بخش‌های تیک‌خورده فقط یک بار نشان داده می‌شود. نخستین ردیفی که آن را دارد نگهش می‌دارد؛ ردیف‌های پایین‌تر و کارت‌هایی که یک ردیف بعداً بارگیری می‌کند آن را کنار می‌گذارند.</string>
   <string name="hide_content_channel_groups_subscriptions_row">ردیف اشتراک‌ها در خانه</string>
   <string name="hide_content_channel_groups_desc">ویدیوهای کانال‌های گروه‌های اشتراک شما از بخش‌های تیک‌خورده کنار گذاشته می‌شوند. خانه یعنی ردیف‌های YouTube: از میان ردیف‌های افزوده‌شده به خانه، فقط ردیف اشتراک‌ها آن‌ها را کنار می‌گذارد.</string>
+  <string name="subscribed_channels">کانال‌های مشترک‌شده</string>
+  <string name="hide_content_subscribed_channels_desc">ویدیوهای کانال‌هایی که مشترکشان هستید از بخش‌های تیک‌خورده کنار گذاشته می‌شوند. خانه یعنی ردیف‌هایی که YouTube پیشنهاد می‌دهد: نه «اخیراً بارگذاری‌شده»، «ادامه تماشا»، «تماشا در فرصتی دیگر» یا ردیف‌های افزوده‌شده به خانه.</string>
   <string name="hide_content_categories">دسته‌ها</string>
   <string name="hide_content_categories_needs_key">برای باز کردن دسته‌ها، یک کلید YouTube Data API در سیستم &gt; عمومی &gt; کلیدهای API وارد کنید</string>
   <string name="content_filtering_filtering">پنهان کردن یا علامت‌گذاری محتوا</string>

@@ -286,6 +286,8 @@
     <string name="hide_content_duplicates_desc">Katrs video atzīmētajās sadaļās tiek parādīts tikai vienreiz. To patur pirmā rinda, kurā tas ir; rindas zem tās un kartītes, ko rinda ielādē vēlāk, to izlaiž.</string>
     <string name="hide_content_channel_groups_subscriptions_row">Abonementu rinda sadaļā Sākums</string>
     <string name="hide_content_channel_groups_desc">Jūsu abonementu grupu kanālu video tiek izlaisti atzīmētajās sadaļās. Sākums ir YouTube rindas: no sadaļai Sākums pievienotajām rindām tos izlaiž tikai Abonementu rinda.</string>
+    <string name="subscribed_channels">Abonētie kanāli</string>
+    <string name="hide_content_subscribed_channels_desc">Jūsu abonēto kanālu video tiek izlaisti atzīmētajās sadaļās. Sākums ir YouTube ieteiktās rindas: ne Nesen augšupielādēti, Turpināt skatīties, Skatīties vēlāk vai sadaļai Sākums pievienotās rindas.</string>
     <string name="hide_content_categories">Kategorijas</string>
     <string name="hide_content_categories_needs_key">Ievadiet YouTube Data API atslēgu sadaļā Sistēma &gt; Vispārīgi &gt; API atslēgas, lai atbloķētu kategorijas</string>
     <string name="content_filtering_filtering">Paslēpt vai atzīmēt saturu</string>

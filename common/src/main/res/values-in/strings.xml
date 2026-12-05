@@ -280,6 +280,8 @@
   <string name="hide_content_duplicates_desc">Setiap video tampil sekali saja di bagian yang dicentang, di baris pertama yang memuatnya. Baris di bawahnya dan kartu yang dimuat belakangan melewatinya.</string>
   <string name="hide_content_channel_groups_subscriptions_row">Baris Subscription di Beranda</string>
   <string name="hide_content_channel_groups_desc">Video dari channel di grup subscription Anda tidak ditampilkan di bagian yang dicentang. Beranda adalah baris-baris YouTube: dari baris yang ditambahkan ke Beranda, hanya baris Subscription yang tidak menampilkannya.</string>
+  <string name="subscribed_channels">Channel yang disubscribe</string>
+  <string name="hide_content_subscribed_channels_desc">Video dari channel yang Anda subscribe tidak ditampilkan di bagian yang dicentang. Beranda adalah baris yang direkomendasikan YouTube: bukan Baru diupload, Lanjutkan menonton, Tonton nanti, atau baris yang ditambahkan ke Beranda.</string>
   <string name="hide_content_categories">Kategori</string>
   <string name="hide_content_categories_needs_key">Masukkan kunci YouTube Data API di Sistem &gt; Umum &gt; Kunci API untuk membuka Kategori</string>
   <string name="content_filtering_filtering">Sembunyikan atau tandai konten</string>

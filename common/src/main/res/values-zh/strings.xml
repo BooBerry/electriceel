@@ -277,6 +277,8 @@
   <string name="hide_content_duplicates_desc">每个视频在勾选的分区中只显示一次。第一个包含它的行会保留它；下方的行以及某行之后加载的卡片会将其略去。</string>
   <string name="hide_content_channel_groups_subscriptions_row">首页中的订阅行</string>
   <string name="hide_content_channel_groups_desc">订阅分组中频道的视频会从勾选的分区中略去。首页指 YouTube 的各行：在添加到首页的行中，只有订阅行会略去它们。</string>
+  <string name="subscribed_channels">已订阅频道</string>
+  <string name="hide_content_subscribed_channels_desc">你订阅的频道的视频会从勾选的分区中略去。首页指 YouTube 推荐的各行：不包括最近上传、继续观看、稍后观看，以及添加到首页的行。</string>
   <string name="hide_content_categories">类别</string>
   <string name="hide_content_categories_needs_key">在 系统 &gt; 通用 &gt; API 密钥 中输入 YouTube Data API 密钥以解锁类别</string>
   <string name="content_filtering_filtering">隐藏或标记内容</string>

@@ -1,5 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.common.app.models.data;
 
+import android.content.Context;
+
 import com.liskovsoft.mediaserviceinterfaces.data.ChapterItem;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItem;
@@ -82,6 +84,7 @@ public class VideoGroup {
     private boolean mIsChannelRow; // every item is a channel (see MediaGroup.isChannelRow), kept by the pages added later
     private boolean mIsSearchTopicRow; // every item is a topic that opens a search (see MediaGroup.isSearchTopicRow), kept by the pages added later
     private int mAddedHomeRowType = -1; // a row added to Home (see HomeRowsData.Row.type), kept by the pages added later
+    private int mRowKind = MediaGroup.ROW_KIND_NONE; // which of the rows YouTube shows on every load (see MediaGroup.getRowKind), kept by the pages added later
     public boolean isQueue;
 
     public static VideoGroup from(BrowseSection section) {
@@ -175,6 +178,7 @@ public class VideoGroup {
         videoGroup.mIsChannelRow = mediaGroup.isChannelRow();
         videoGroup.mIsSearchTopicRow = mediaGroup.isSearchTopicRow();
         videoGroup.mAddedHomeRowType = addedHomeRow != null ? addedHomeRow.type : -1;
+        videoGroup.mRowKind = mediaGroup.getRowKind();
         // E.g. the watched videos of Hide watched videos from Home
         videoGroup.mHiddenVideoCount = mediaGroup.getFilteredVideoCount();
 
@@ -782,17 +786,41 @@ public class VideoGroup {
     }
 
     /**
-     * A channel in a subscription group, in the areas picked for them (see ChannelGroupFilter). A channel card is left alone.
+     * A channel in a subscription group, in the areas picked for them, or a subscribed channel, in the areas picked for every
+     * subscribed channel (see ChannelGroupFilter). A channel card is left alone.
      */
     private boolean isHiddenChannelGroupChannel(Video video) {
         int area = getChannelGroupFilterArea();
+        int subscribedArea = getSubscribedFilterArea();
+        Context context = GlobalPreferences.context();
 
         // No context before the app is initialized (GlobalPreferences)
-        if (video.isChapter || video.videoId == null || area == -1 || GlobalPreferences.context() == null) {
+        if (video.isChapter || video.videoId == null || (area == -1 && subscribedArea == -1) || context == null) {
             return false;
         }
 
-        return ChannelGroupFilter.isHidden(GlobalPreferences.context(), area, video.channelId, video.getAuthor());
+        return (area != -1 && ChannelGroupFilter.isHidden(context, area, video.channelId, video.getAuthor()))
+                || (subscribedArea != -1 && ChannelGroupFilter.isSubscribedHidden(context, subscribedArea, video.channelId, video.getAuthor()));
+    }
+
+    /**
+     * Where the group is for the subscribed channels of ChannelGroupFilterData: the section, and of Home the rows YouTube recommends alone.
+     * None for Recently uploaded (the subscriptions' videos), Continue watching and Watch later (the user's own), for the rows added to
+     * Home, or out of the sections.
+     */
+    private int getSubscribedFilterArea() {
+        if (mAddedHomeRowType != -1 || getSection() == null) {
+            return -1;
+        }
+
+        int sectionId = getSection().getId();
+
+        if (sectionId == MediaGroup.TYPE_HOME && (mRowKind == MediaGroup.ROW_KIND_RECENTLY_UPLOADED
+                || mRowKind == MediaGroup.ROW_KIND_CONTINUE_WATCHING || mRowKind == MediaGroup.ROW_KIND_WATCH_LATER)) {
+            return -1;
+        }
+
+        return sectionId;
     }
 
     /**

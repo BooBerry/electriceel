@@ -281,6 +281,8 @@
   <string name="hide_content_duplicates_desc">Elke video wordt maar één keer getoond in de aangevinkte secties. De eerste rij die hem heeft houdt hem; de rijen eronder en de kaarten die een rij later laadt laten hem weg.</string>
   <string name="hide_content_channel_groups_subscriptions_row">Rij Abonnementen in Home</string>
   <string name="hide_content_channel_groups_desc">Video\'s van kanalen in je abonnementsgroepen worden weggelaten uit de aangevinkte secties. Home zijn de rijen van YouTube: daarvan laat alleen de rij Abonnementen ze weg.</string>
+  <string name="subscribed_channels">Geabonneerde kanalen</string>
+  <string name="hide_content_subscribed_channels_desc">Video\'s van kanalen waarop je bent geabonneerd, worden weggelaten uit de aangevinkte secties. Home zijn de rijen die YouTube aanraadt: niet Recent geüpload, Verder kijken, Later bekijken of de rijen die aan Home zijn toegevoegd.</string>
   <string name="hide_content_categories">Categorieën</string>
   <string name="hide_content_categories_needs_key">Voer een YouTube Data API-sleutel in bij Systeem &gt; Algemeen &gt; API-sleutels om Categorieën te ontgrendelen</string>
   <string name="content_filtering_filtering">Inhoud verbergen of markeren</string>

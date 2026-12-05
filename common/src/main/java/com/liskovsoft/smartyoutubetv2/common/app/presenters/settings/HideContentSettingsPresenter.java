@@ -60,6 +60,7 @@ public class HideContentSettingsPresenter extends BasePresenter<Void> {
         options.add(createMenuItem(R.string.hide_content_watched, this::showWatchedMenu, this::appendWatchedMenuRows));
         options.add(createMenuItem(R.string.hide_content_upcoming, this::showUpcomingMenu, this::appendUpcomingMenuRows));
         options.add(createMenuItem(R.string.hide_content_duplicates, this::showDuplicatesMenu, this::appendDuplicatesMenuRows));
+        options.add(createMenuItem(R.string.subscribed_channels, this::showSubscribedChannelsMenu, this::appendSubscribedChannelsMenuRows));
         options.add(createMenuItem(R.string.subscription_groups, this::showChannelGroupsMenu, this::appendChannelGroupsMenuRows));
         options.add(createMenuItem(R.string.hide_old_videos, () -> OldVideosSettingsPresenter.instance(getContext()).show(),
                 rows -> OldVideosSettingsPresenter.instance(getContext()).appendRows(rows)));
@@ -240,6 +241,38 @@ public class HideContentSettingsPresenter extends BasePresenter<Void> {
         options.add(note);
 
         rows.appendCheckedCategory(getContext().getString(R.string.hide_content_duplicates), options);
+    }
+
+    /**
+     * The areas every subscribed channel is hidden from (see ChannelGroupFilterData.isSupportedSubscribedArea), in the sidebar's order
+     */
+    private void showSubscribedChannelsMenu() {
+        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.subscribed_channels),
+                this::appendSubscribedChannelsMenuRows, null);
+    }
+
+    /**
+     * The rows of the menu showSubscribedChannelsMenu shows (see SettingsPanel)
+     */
+    private void appendSubscribedChannelsMenuRows(SettingsRows rows) {
+        ChannelGroupFilterData data = ChannelGroupFilterData.instance(getContext());
+        List<OptionItem> options = new ArrayList<>();
+
+        for (Entry<Integer, Integer> section : SidebarService.instance(getContext()).getDefaultSections().entrySet()) {
+            int sectionId = section.getValue();
+
+            if (ChannelGroupFilterData.isSupportedSubscribedArea(sectionId)) {
+                options.add(UiOptionItem.from(getContext().getString(section.getKey()),
+                        option -> data.setSubscribedHidden(sectionId, option.isSelected()),
+                        data.isSubscribedHidden(sectionId)));
+            }
+        }
+
+        OptionItem note = UiOptionItem.from(getContext().getString(R.string.hide_content_subscribed_channels_desc));
+        note.setNote(true);
+        options.add(note);
+
+        rows.appendCheckedCategory(getContext().getString(R.string.subscribed_channels), options);
     }
 
     /**

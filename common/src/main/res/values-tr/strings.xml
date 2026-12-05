@@ -285,6 +285,8 @@
     <string name="hide_content_duplicates_desc">Her video, işaretli bölümlerde yalnızca bir kez gösterilir. Onu içeren ilk satır tutar; alttaki satırlar ve bir satırın sonradan yüklediği kartlar onu atlar.</string>
     <string name="hide_content_channel_groups_subscriptions_row">Ana Sayfa\'daki Abonelikler satırı</string>
     <string name="hide_content_channel_groups_desc">Abonelik gruplarınızdaki kanalların videoları işaretli bölümlerde gösterilmez. Ana Sayfa, YouTube\'un satırlarıdır: Ana Sayfa\'ya eklenen satırlardan yalnızca Abonelikler satırı onları atlar.</string>
+    <string name="subscribed_channels">Abone olunan kanallar</string>
+    <string name="hide_content_subscribed_channels_desc">Abone olduğunuz kanalların videoları işaretli bölümlerde gösterilmez. Ana Sayfa, YouTube\'un önerdiği satırlardır: Son yüklenenler, İzlemeye devam et, Daha sonra izle veya Ana Sayfa\'ya eklenen satırlar değil.</string>
     <string name="hide_content_categories">Kategoriler</string>
     <string name="hide_content_categories_needs_key">Kategorilerin kilidini açmak için Sistem &gt; Genel ayarlar &gt; API anahtarları bölümüne bir YouTube Data API anahtarı girin</string>
     <string name="content_filtering_filtering">İçeriği gizle veya işaretle</string>

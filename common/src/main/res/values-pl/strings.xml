@@ -283,6 +283,8 @@
   <string name="hide_content_duplicates_desc">Każdy film jest pokazywany tylko raz w zaznaczonych sekcjach. Zatrzymuje go pierwszy wiersz, który go ma; wiersze poniżej i karty, które wiersz wczytuje później, go pomijają.</string>
   <string name="hide_content_channel_groups_subscriptions_row">Wiersz Subskrypcje na Stronie głównej</string>
   <string name="hide_content_channel_groups_desc">Filmy kanałów z Twoich grup subskrypcji są pomijane w zaznaczonych sekcjach. Strona główna to wiersze YouTube: z wierszy dodanych do Strony głównej pomija je tylko wiersz Subskrypcje.</string>
+  <string name="subscribed_channels">Subskrybowane kanały</string>
+  <string name="hide_content_subscribed_channels_desc">Filmy subskrybowanych kanałów są pomijane w zaznaczonych sekcjach. Strona główna to wiersze polecane przez YouTube: nie Ostatnio przesłane, Kontynuuj oglądanie, Do obejrzenia ani wiersze dodane do Strony głównej.</string>
   <string name="hide_content_categories">Kategorie</string>
   <string name="hide_content_categories_needs_key">Wpisz klucz YouTube Data API w System &gt; Ogólne &gt; Klucze API, aby odblokować kategorie</string>
   <string name="content_filtering_filtering">Ukrywaj lub oznaczaj treści</string>

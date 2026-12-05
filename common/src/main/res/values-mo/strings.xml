@@ -287,6 +287,8 @@
     <string name="hide_content_duplicates_desc">Fiecare videoclip apare o singură dată în secțiunile bifate. Îl păstrează primul rând care îl are; rândurile de dedesubt și cardurile pe care un rând le încarcă mai târziu îl omit.</string>
     <string name="hide_content_channel_groups_subscriptions_row">Rândul Abonamente din Acasă</string>
     <string name="hide_content_channel_groups_desc">Videoclipurile canalelor din grupurile dvs. de abonamente sunt omise din secțiunile bifate. Acasă înseamnă rândurile YouTube: dintre rândurile adăugate în Acasă, doar rândul Abonamente le omite.</string>
+    <string name="subscribed_channels">Canale abonate</string>
+    <string name="hide_content_subscribed_channels_desc">Videoclipurile canalelor la care sunteți abonat sunt omise din secțiunile bifate. Acasă înseamnă rândurile recomandate de YouTube: nu Încărcate recent, Continuați vizionarea, Vizionează mai târziu sau rândurile adăugate în Acasă.</string>
     <string name="hide_content_categories">Categorii</string>
     <string name="hide_content_categories_needs_key">Introduceți o cheie YouTube Data API în Sistem &gt; General &gt; Chei API pentru a debloca categoriile</string>
     <string name="content_filtering_filtering">Ascunde sau marchează conținutul</string>

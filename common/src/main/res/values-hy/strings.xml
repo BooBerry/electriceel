@@ -284,6 +284,8 @@
     <string name="hide_content_duplicates_desc">Յուրաքանչյուր տեսանյութ նշված բաժիններում ցուցադրվում է միայն մեկ անգամ։ Այն պահում է առաջին տողը, որում այն կա. ներքևի տողերը և տողի ավելի ուշ բեռնած քարտերը բաց են թողնում այն։</string>
     <string name="hide_content_channel_groups_subscriptions_row">Բաժանորդագրությունների տողը Գլխավոր էջում</string>
     <string name="hide_content_channel_groups_desc">Ձեր բաժանորդագրությունների խմբերի ալիքների տեսանյութերը բաց են թողնվում նշված բաժիններից։ Գլխավոր էջը YouTube-ի տողերն են. Գլխավոր էջին ավելացված տողերից դրանք բաց է թողնում միայն Բաժանորդագրությունների տողը։</string>
+    <string name="subscribed_channels">Բաժանորդագրված ալիքներ</string>
+    <string name="hide_content_subscribed_channels_desc">Ձեր բաժանորդագրված ալիքների տեսանյութերը բաց են թողնվում նշված բաժիններից։ Գլխավոր էջը YouTube-ի առաջարկած տողերն են. ոչ Վերջերս վերբեռնված, Շարունակել դիտումը, Դիտել ավելի ուշ կամ Գլխավոր էջին ավելացված տողերը։</string>
     <string name="hide_content_categories">Կատեգորիաներ</string>
     <string name="hide_content_categories_needs_key">Մուտքագրեք YouTube Data API բանալի Համակարգ &gt; Ընդհանուր &gt; API բանալիներ բաժնում՝ կատեգորիաները բացելու համար</string>
     <string name="content_filtering_filtering">Թաքցնել կամ նշել բովանդակությունը</string>

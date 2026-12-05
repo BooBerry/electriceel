@@ -277,6 +277,8 @@
   <string name="hide_content_duplicates_desc">선택한 섹션에서 각 동영상은 한 번만 표시됩니다. 처음 그 동영상이 있는 행이 유지하고, 아래 행과 행이 나중에 불러오는 카드에서는 빠집니다.</string>
   <string name="hide_content_channel_groups_subscriptions_row">홈의 구독 행</string>
   <string name="hide_content_channel_groups_desc">구독 그룹에 있는 채널의 동영상이 선택한 섹션에서 빠집니다. 홈은 YouTube의 행을 뜻하며, 홈에 추가된 행 중에서는 구독 행만 이를 제외합니다.</string>
+  <string name="subscribed_channels">구독 채널</string>
+  <string name="hide_content_subscribed_channels_desc">구독한 채널의 동영상이 선택한 섹션에서 빠집니다. 홈은 YouTube가 추천하는 행을 뜻하며, 최근 업로드된 동영상, 이어서 시청하기, 나중에 볼 동영상, 홈에 추가된 행은 해당되지 않습니다.</string>
   <string name="hide_content_categories">카테고리</string>
   <string name="hide_content_categories_needs_key">카테고리를 사용하려면 시스템 &gt; 일반 &gt; API 키에서 YouTube Data API 키를 입력하세요</string>
   <string name="content_filtering_filtering">콘텐츠 숨기기 또는 표시</string>

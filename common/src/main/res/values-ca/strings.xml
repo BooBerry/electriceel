@@ -275,6 +275,8 @@
   <string name="hide_content_duplicates_desc">Cada vídeo es mostra una sola vegada a les seccions marcades. El conserva la primera fila que el té; les files de sota i les targetes que una fila carrega després l\'ometen.</string>
   <string name="hide_content_channel_groups_subscriptions_row">Fila de Subscripcions a Inici</string>
   <string name="hide_content_channel_groups_desc">Els vídeos dels canals dels vostres grups de subscripcions s\'ometen a les seccions marcades. Inici són les files de YouTube: de les files afegides a Inici, només la fila de Subscripcions els omet.</string>
+  <string name="subscribed_channels">Canals subscrits</string>
+  <string name="hide_content_subscribed_channels_desc">Els vídeos dels canals als quals esteu subscrit s\'ometen a les seccions marcades. Inici són les files que recomana YouTube: no Penjats recentment, Continua mirant, Mira més tard ni les files afegides a Inici.</string>
   <string name="hide_content_categories">Categories</string>
   <string name="hide_content_categories_needs_key">Introduïu una clau de YouTube Data API a Sistema &gt; General &gt; Claus d\'API per desbloquejar les categories</string>
   <string name="content_filtering_filtering">Amaga o marca contingut</string>

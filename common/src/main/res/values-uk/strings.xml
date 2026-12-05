@@ -289,6 +289,8 @@
     <string name="hide_content_duplicates_desc">Кожне відео показується у відмічених розділах лише один раз. Його залишає перший рядок, у якому воно є, а рядки нижче й картки, які рядок довантажує пізніше, його пропускають.</string>
     <string name="hide_content_channel_groups_subscriptions_row">Рядок «Підписки» на Головній</string>
     <string name="hide_content_channel_groups_desc">Відео каналів з ваших груп підписок не показуються у відмічених розділах. Головна — це рядки YouTube: з рядків, доданих на Головну, їх пропускає лише рядок «Підписки».</string>
+    <string name="subscribed_channels">Канали в підписках</string>
+    <string name="hide_content_subscribed_channels_desc">Відео каналів, на які ви підписані, не показуються у відмічених розділах. Головна — це рядки, які рекомендує YouTube: не «Нещодавно завантажені», «Продовжити перегляд», «Переглянути пізніше» і не рядки, додані на Головну.</string>
     <string name="hide_content_categories">Категорії</string>
     <string name="hide_content_categories_needs_key">Введіть ключ YouTube Data API у Система &gt; Загальні &gt; Ключі API, щоб відкрити категорії</string>
     <string name="content_filtering_filtering">Приховувати або позначати вміст</string>

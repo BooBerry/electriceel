@@ -285,6 +285,8 @@
     <string name="hide_content_duplicates_desc">Ogni video viene mostrato una sola volta nelle sezioni selezionate. La prima riga che lo contiene lo tiene; le righe sotto e le schede che una riga carica dopo lo escludono.</string>
     <string name="hide_content_channel_groups_subscriptions_row">Riga Iscrizioni nella Home</string>
     <string name="hide_content_channel_groups_desc">I video dei canali nei tuoi gruppi di iscrizioni vengono esclusi dalle sezioni selezionate. Home indica le righe di YouTube: tra le righe aggiunte alla Home, solo la riga Iscrizioni li esclude.</string>
+    <string name="subscribed_channels">Canali a cui sei iscritto</string>
+    <string name="hide_content_subscribed_channels_desc">I video dei canali a cui sei iscritto vengono esclusi dalle sezioni selezionate. Home indica le righe consigliate da YouTube: non Caricati di recente, Continua a guardare, Guarda più tardi né le righe aggiunte alla Home.</string>
     <string name="hide_content_categories">Categorie</string>
     <string name="hide_content_categories_needs_key">Inserisci una chiave YouTube Data API in Sistema &gt; Generali &gt; Chiavi API per sbloccare le categorie</string>
     <string name="content_filtering_filtering">Nascondi o contrassegna contenuti</string>

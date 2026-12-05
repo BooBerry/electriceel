@@ -289,6 +289,8 @@
     <string name="hide_content_duplicates_desc">Každé video se v zaškrtnutých sekcích zobrazí jen jednou. Ponechá si ho první řádek, který ho má; řádky pod ním a karty, které řádek načte později, ho vynechají.</string>
     <string name="hide_content_channel_groups_subscriptions_row">Řádek Odběry na stránce Domů</string>
     <string name="hide_content_channel_groups_desc">Videa kanálů z vašich skupin odběrů se v zaškrtnutých sekcích vynechají. Domů jsou řádky YouTube: z řádků přidaných na Domů je vynechá jen řádek Odběry.</string>
+    <string name="subscribed_channels">Odebírané kanály</string>
+    <string name="hide_content_subscribed_channels_desc">Videa kanálů, které odebíráte, se v zaškrtnutých sekcích vynechají. Domů jsou řádky, které doporučuje YouTube: ne Nedávno nahrané, Pokračovat ve sledování, Na později ani řádky přidané na Domů.</string>
     <string name="hide_content_categories">Kategorie</string>
     <string name="hide_content_categories_needs_key">Zadejte klíč YouTube Data API v Systém &gt; Obecné &gt; Klíče API, abyste odemkli kategorie</string>
     <string name="content_filtering_filtering">Skrýt nebo označit obsah</string>

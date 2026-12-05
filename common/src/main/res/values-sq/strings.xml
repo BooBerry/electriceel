@@ -279,6 +279,8 @@
   <string name="hide_content_duplicates_desc">Çdo video shfaqet vetëm një herë në seksionet e zgjedhura. E mban rreshti i parë që e ka; rreshtat poshtë dhe kartat që një rresht ngarkon më vonë e lënë jashtë.</string>
   <string name="hide_content_channel_groups_subscriptions_row">Rreshti i Abonimeve në Kryefaqe</string>
   <string name="hide_content_channel_groups_desc">Videot e kanaleve në grupet e tua të abonimeve lihen jashtë seksioneve të zgjedhura. Kryefaqja janë rreshtat e YouTube: nga rreshtat e shtuar në Kryefaqe, vetëm rreshti i Abonimeve i lë jashtë.</string>
+  <string name="subscribed_channels">Kanalet e abonuara</string>
+  <string name="hide_content_subscribed_channels_desc">Videot e kanaleve ku je abonuar lihen jashtë seksioneve të zgjedhura. Kryefaqja janë rreshtat që rekomandon YouTube: jo Ngarkuar së fundi, Vazhdo shikimin, Shiko më vonë ose rreshtat e shtuar në Kryefaqe.</string>
   <string name="hide_content_categories">Kategoritë</string>
   <string name="hide_content_categories_needs_key">Fut një çelës YouTube Data API te Sistemi &gt; Të përgjithshme &gt; Çelësat API për të zhbllokuar Kategoritë</string>
   <string name="content_filtering_filtering">Fshih ose shëno përmbajtjen</string>
