@@ -369,9 +369,13 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
     /**
      * The auto frame rate (AFR): the way the display is to follow the video (see AfrStatus), what the app's mode switching last did,
      * what the video surface told the display, and whether the display follows the video now: its refresh rate a whole multiple of
-     * the frame rate the video plays at
+     * the frame rate the video plays at. None of it with the AFR turned off: the app does nothing for it then.
      */
     private void appendAfrInfo() {
+        if (!PlayerData.instance(mContext).isAfrEnabled()) {
+            return;
+        }
+
         String backend = AfrStatus.getBackend();
         appendRow("AFR backend", backend != null ? backend : NOT_AVAILABLE);
 
