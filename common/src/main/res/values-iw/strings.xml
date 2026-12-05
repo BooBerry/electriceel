@@ -291,6 +291,8 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="hide_content_duplicates_desc">כל סרטון מוצג פעם אחת בלבד במדורים המסומנים. השורה הראשונה שבה הוא מופיע שומרת אותו; השורות שמתחתיה והכרטיסים ששורה טוענת מאוחר יותר משמיטים אותו.</string>
     <string name="hide_content_channel_groups_subscriptions_row">שורת המינויים בבית</string>
     <string name="hide_content_channel_groups_desc">סרטוני הערוצים שבקבוצות המינויים שלך מושמטים מהמדורים המסומנים. הבית הוא השורות של YouTube: מבין השורות שנוספו לבית, רק שורת המינויים משמיטה אותם.</string>
+    <string name="subscribed_channels">ערוצים במינוי</string>
+    <string name="hide_content_subscribed_channels_desc">סרטוני הערוצים שנרשמת אליהם מושמטים מהמדורים המסומנים. הבית הוא השורות ש-YouTube ממליץ עליהן: לא \"הועלו לאחרונה\", \"המשך צפייה\", \"לצפייה בהמשך\" או השורות שנוספו לבית.</string>
     <string name="hide_content_categories">קטגוריות</string>
     <string name="hide_content_categories_needs_key">יש להזין מפתח YouTube Data API במערכת &gt; כללי &gt; מפתחות API כדי לפתוח את הקטגוריות</string>
     <string name="content_filtering_filtering">הסתרה או סימון של תוכן</string>
@@ -517,7 +519,6 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="collaborations_mark_desc">שיתופי פעולה נשארים בפידים עם התווית \"Collab\"</string>
     <string name="collaborations_hide">הסתרה</string>
     <string name="collaborations_desc">סרטון שהערוץ שלו מוצג כ-\"X and Y\", כאשר X ו-Y הם שמות ערוצים. כל שם נבדק פעם אחת בחיפוש ערוצים ללא כניסה לחשבון. אנגלית בלבד.</string>
-    <string name="collaborations_sections">מדורים</string>
     <string name="collaboration_mark">Collab</string>
     <string name="collaborators">משתפי פעולה</string>
     <string name="watch_later">לצפייה בהמשך</string>
@@ -526,7 +527,6 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="watch_later_mark_desc">סרטונים מלצפייה בהמשך נשארים בפידים עם התווית \"בהמשך\"</string>
     <string name="watch_later_hide">הסתרה</string>
     <string name="watch_later_desc">סרטון שנמצא בפלייליסט לצפייה בהמשך שלך. נדרש חשבון מחובר. הפלייליסט נקרא כשמדור שנבחר נפתח, ושוב כשעברו 15 דקות.</string>
-    <string name="watch_later_sections">מדורים</string>
     <string name="watch_later_label">בהמשך</string>
     <string name="shows">תוכניות</string>
     <string name="shows_show">הצגה</string>
@@ -534,7 +534,6 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="shows_mark_desc">תוכניות נשארות בפידים עם התווית \"תוכנית\"</string>
     <string name="shows_hide">הסתרה</string>
     <string name="shows_desc">תוכנית (פודקאסט) כמו אלה שבתוכניות המומלצות, עם מספר הפרקים במקום אורך הסרטון. מזוהה בכל שפה.</string>
-    <string name="shows_sections">מדורים</string>
     <string name="show_label">תוכנית</string>
     <string name="members">סרטונים לחברי ערוץ</string>
     <string name="members_show">הצגה</string>
@@ -542,7 +541,6 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="members_mark_desc">סרטונים לחברי ערוץ נשארים בפידים עם התווית של YouTube (לחברי הערוץ בלבד או קודם לחברי הערוץ)</string>
     <string name="members_hide">הסתרה</string>
     <string name="members_desc">סרטונים שרק חברי הערוץ יכולים לצפות בהם, עכשיו (לחברי הערוץ בלבד) או לפני כולם (קודם לחברי הערוץ). סרטונים מוסתרים לעולם לא מופעלים, גם לא כסרטון הבא. מזוהה בכל שפה.</string>
-    <string name="members_sections">מדורים</string>
     <string name="members_only_label">לחברי הערוץ בלבד</string>
     <string name="streamed">שודר או בשידור חי</string>
     <string name="streamed_show">הצגה</string>
@@ -550,7 +548,6 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="streamed_mark_desc">שידורים נשארים בפידים עם תווית: \"שודר\" במקום המילה בתאריך של שידור שהסתיים, \"בשידור חי\" על שידור שמתקיים עכשיו</string>
     <string name="streamed_hide">הסתרה</string>
     <string name="streamed_desc">שידור חי שהסתיים, שמוצג כ-\"Streamed 5 hours ago\" או \"Streamed live on Oct 6, 2026\" (אנגלית בלבד), או שידור שמתקיים עכשיו</string>
-    <string name="streamed_sections">מדורים</string>
     <string name="streamed_label">שודר</string>
     <string name="live_label">בשידור חי</string>
     <string name="top_channels">הערוצים שהכי צפית בהם</string>
@@ -559,7 +556,6 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="top_channels_mark_desc">ערוצי השורה נשארים עם התווית \"ערוץ מוביל\"</string>
     <string name="top_channels_hide">הסתרה</string>
     <string name="top_channels_desc">שורה של ערוצים בלבד, כמו הערוצים שהכי צפית בהם בבית. הסתרתה מסתירה את כל השורה. מזוהה בכל שפה.</string>
-    <string name="top_channels_sections">מדורים</string>
     <string name="top_channel_label">ערוץ מוביל</string>
     <string name="explore_topics">גילוי נושאים נוספים</string>
     <string name="explore_topics_show">הצגה</string>
@@ -567,7 +563,6 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="explore_topics_mark_desc">נושאי השורה נשארים עם התווית \"נושא\"</string>
     <string name="explore_topics_hide">הסתרה</string>
     <string name="explore_topics_desc">שורת נושאים שכל אחד מהם פותח חיפוש, כמו גילוי נושאים נוספים בבית. הסתרתה מסתירה את כל השורה. מזוהה בכל שפה.</string>
-    <string name="explore_topics_sections">מדורים</string>
     <string name="explore_topic_label">נושא</string>
     <string name="categories_desc">סרטונים בבית לפי הקטגוריה שבחר המעלה או נושא ש-YouTube מוצא בהם. נדרש מפתח YouTube Data API משלך.</string>
     <string name="categories_show">הצגה</string>
@@ -590,7 +585,6 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="categories_tech_desc">קטגוריית מדע וטכנולוגיה, או טכנולוגיה בין הנושאים ש-YouTube מוצא בסרטון</string>
     <string name="categories_tech_mark_desc">סרטוני מדע וטכנולוגיה נשארים בבית עם התווית \"טכנולוגיה\"</string>
     <string name="tech_label">טכנולוגיה</string>
-    <string name="sections_all">הכול</string>
     <string name="channel_pages">דפי ערוצים</string>
     <string name="exclude_channel_from_hiding">החרגת הערוץ מההסתרה</string>
     <string name="exclude_channel_from_hiding_title">החרגת %s מההסתרה</string>

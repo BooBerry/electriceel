@@ -1,5 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.common.app.models.data;
 
+import android.content.Context;
+
 import com.liskovsoft.mediaserviceinterfaces.data.ChapterItem;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItem;
@@ -82,6 +84,7 @@ public class VideoGroup {
     private boolean mIsChannelRow; // every item is a channel (see MediaGroup.isChannelRow), kept by the pages added later
     private boolean mIsSearchTopicRow; // every item is a topic that opens a search (see MediaGroup.isSearchTopicRow), kept by the pages added later
     private int mAddedHomeRowType = -1; // a row added to Home (see HomeRowsData.Row.type), kept by the pages added later
+    private int mRowKind = MediaGroup.ROW_KIND_NONE; // which of the rows YouTube shows on every load (see MediaGroup.getRowKind), kept by the pages added later
     public boolean isQueue;
 
     public static VideoGroup from(BrowseSection section) {
@@ -175,6 +178,7 @@ public class VideoGroup {
         videoGroup.mIsChannelRow = mediaGroup.isChannelRow();
         videoGroup.mIsSearchTopicRow = mediaGroup.isSearchTopicRow();
         videoGroup.mAddedHomeRowType = addedHomeRow != null ? addedHomeRow.type : -1;
+        videoGroup.mRowKind = mediaGroup.getRowKind();
         // E.g. the watched videos of Hide watched videos from Home
         videoGroup.mHiddenVideoCount = mediaGroup.getFilteredVideoCount();
 
@@ -782,17 +786,41 @@ public class VideoGroup {
     }
 
     /**
-     * A channel in a subscription group, in the areas picked for them (see ChannelGroupFilter). A channel card is left alone.
+     * A channel in a subscription group, in the areas picked for them, or a subscribed channel, in the areas picked for every
+     * subscribed channel (see ChannelGroupFilter). A channel card is left alone.
      */
     private boolean isHiddenChannelGroupChannel(Video video) {
         int area = getChannelGroupFilterArea();
+        int subscribedArea = getSubscribedFilterArea();
+        Context context = GlobalPreferences.context();
 
         // No context before the app is initialized (GlobalPreferences)
-        if (video.isChapter || video.videoId == null || area == -1 || GlobalPreferences.context() == null) {
+        if (video.isChapter || video.videoId == null || (area == -1 && subscribedArea == -1) || context == null) {
             return false;
         }
 
-        return ChannelGroupFilter.isHidden(GlobalPreferences.context(), area, video.channelId, video.getAuthor());
+        return (area != -1 && ChannelGroupFilter.isHidden(context, area, video.channelId, video.getAuthor()))
+                || (subscribedArea != -1 && ChannelGroupFilter.isSubscribedHidden(context, subscribedArea, video.channelId, video.getAuthor()));
+    }
+
+    /**
+     * Where the group is for the subscribed channels of ChannelGroupFilterData: the section, and of Home the rows YouTube recommends alone.
+     * None for Recently uploaded (the subscriptions' videos), Continue watching and Watch later (the user's own), for the rows added to
+     * Home, or out of the sections.
+     */
+    private int getSubscribedFilterArea() {
+        if (mAddedHomeRowType != -1 || getSection() == null) {
+            return -1;
+        }
+
+        int sectionId = getSection().getId();
+
+        if (sectionId == MediaGroup.TYPE_HOME && (mRowKind == MediaGroup.ROW_KIND_RECENTLY_UPLOADED
+                || mRowKind == MediaGroup.ROW_KIND_CONTINUE_WATCHING || mRowKind == MediaGroup.ROW_KIND_WATCH_LATER)) {
+            return -1;
+        }
+
+        return sectionId;
     }
 
     /**
@@ -926,7 +954,8 @@ public class VideoGroup {
     }
 
     /**
-     * Older than the period of the Hide content setting, only in the sections picked there
+     * Older than the period of the Hide content setting, only in the sections picked there. A row added to Home goes by the section
+     * it comes from, and the subscription groups are one (see getFilterSectionId).
      */
     private boolean isOld(Video video) {
         // No context before the app is initialized (GlobalPreferences)
@@ -934,7 +963,7 @@ public class VideoGroup {
             return false;
         }
 
-        return OldVideoFilter.isHidden(GlobalPreferences.context(), getSection().getId(), video.getSecondTitle());
+        return OldVideoFilter.isHidden(GlobalPreferences.context(), getFilterSectionId(), video.getSecondTitle());
     }
 
     /**
@@ -1198,7 +1227,7 @@ public class VideoGroup {
     }
 
     /**
-     * The mode of the Top channels you watch setting for the row. Shown unless it's a row of channels of a section picked in the setting.
+     * The mode of the Top channels you watch setting for the row: the one picked for its section. Shown unless it's a row of channels.
      */
     private int getTopChannelsMode() {
         // No context before the app is initialized (GlobalPreferences)
@@ -1206,9 +1235,7 @@ public class VideoGroup {
             return SectionFilterData.MODE_SHOW;
         }
 
-        TopChannelsData data = TopChannelsData.instance(GlobalPreferences.context());
-
-        return data.isSectionEnabled(getSection().getId()) ? data.getMode() : SectionFilterData.MODE_SHOW;
+        return TopChannelsData.instance(GlobalPreferences.context()).getMode(getSection().getId());
     }
 
     /**
@@ -1225,7 +1252,7 @@ public class VideoGroup {
     }
 
     /**
-     * The mode of the Explore more topics setting for the row. Shown unless it's a row of topics of a section picked in the setting.
+     * The mode of the Explore more topics setting for the row: the one picked for its section. Shown unless it's a row of topics.
      */
     private int getExploreTopicsMode() {
         // No context before the app is initialized (GlobalPreferences)
@@ -1233,9 +1260,7 @@ public class VideoGroup {
             return SectionFilterData.MODE_SHOW;
         }
 
-        ExploreTopicsData data = ExploreTopicsData.instance(GlobalPreferences.context());
-
-        return data.isSectionEnabled(getSection().getId()) ? data.getMode() : SectionFilterData.MODE_SHOW;
+        return ExploreTopicsData.instance(GlobalPreferences.context()).getMode(getSection().getId());
     }
 
     /**
@@ -1262,8 +1287,9 @@ public class VideoGroup {
     }
 
     /**
-     * The section AiSListManager knows a group by. The feed of a subscription group has no type: in its own section it's one of
-     * its own, as a row added to Home (see HomeRowsData) it's Home's.
+     * The section AiSListManager knows a group by. A row added to Home (see HomeRowsData) goes by the section it comes from, as
+     * that section's own feed does: the Subscriptions row by its type, Subscriptions. The feed of a subscription group has no type:
+     * in its own section and as a row of Home, it's the subscription groups'. (A channel's row has the type of its uploads.)
      * @param section the sidebar section of the group or null (e.g. search, a channel)
      */
     public static int getAiSListSection(int groupType, BrowseSection section, String groupChannelId) {
@@ -1272,7 +1298,7 @@ public class VideoGroup {
         }
 
         if (groupType == MediaGroup.TYPE_UNDEFINED && section != null && section.getId() == MediaGroup.TYPE_HOME) {
-            return AiSListFilterData.SECTION_HOME;
+            return AiSListFilterData.SECTION_CHANNEL_GROUPS;
         }
 
         return AiSListManager.getSection(groupType, section != null, groupChannelId);
@@ -1301,10 +1327,21 @@ public class VideoGroup {
      * The section id the Collaborations, Watch later, Shows, Members and Streamed settings know a group by (see SectionFilterData):
      * its sidebar section (SectionFilterData.SECTION_CHANNEL_GROUPS for the one of a subscription group), MediaGroup.TYPE_SEARCH
      * in search, MediaGroup.TYPE_CHANNEL on a channel page or MediaGroup.TYPE_SUGGESTIONS in the player's suggestions, otherwise -1
-     * (e.g. a playlist page)
-     * @param aiSListSection the section AiSListManager finds for the group, only needed without a sidebar section
+     * (e.g. a playlist page). A row added to Home goes by the section it comes from, as AiSList finds it (see getAiSListSection):
+     * the Subscriptions row by Subscriptions, the row of a subscription group by the subscription groups.
+     * @param aiSListSection the section AiSListManager finds for the group
      */
     public static int getFilterSectionId(BrowseSection section, int aiSListSection) {
+        if (section != null && !section.isChannelGroup() && section.getId() == MediaGroup.TYPE_HOME) {
+            if (aiSListSection == AiSListFilterData.SECTION_SUBSCRIPTIONS) {
+                return MediaGroup.TYPE_SUBSCRIPTIONS;
+            }
+
+            if (aiSListSection == AiSListFilterData.SECTION_CHANNEL_GROUPS) {
+                return SectionFilterData.SECTION_CHANNEL_GROUPS;
+            }
+        }
+
         if (section != null) {
             return section.isChannelGroup() ? SectionFilterData.SECTION_CHANNEL_GROUPS : section.getId();
         }

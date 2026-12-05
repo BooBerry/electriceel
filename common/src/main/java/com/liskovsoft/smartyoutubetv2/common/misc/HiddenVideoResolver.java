@@ -8,6 +8,7 @@ import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.BrowseSection;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
+import com.liskovsoft.smartyoutubetv2.common.prefs.ChannelGroupFilterData;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -27,6 +28,8 @@ import io.reactivex.Observable;
  * So are the live streams that ended in History (see StreamedManager): its cards come without the date that tells them.
  * So are the channels of the cards that have their name alone, everywhere, while a channel is blocked with its id (see BlockedChannelManager).<br/>
  * So are the cards with a members' video while Member videos hides them, until the account's memberships are read (see MembershipManager).<br/>
+ * So are the cards of a section that hides the subscribed channels or the channels of the subscription groups, until the subscriptions
+ * are known (see SubscriptionsManager): a card with the name alone is told by them.<br/>
  * A failed lookup doesn't hold the group back: its videos are shown.
  */
 public class HiddenVideoResolver {
@@ -140,9 +143,11 @@ public class HiddenVideoResolver {
         MembershipManager membershipManager = MembershipManager.instance(context);
         // Hidden members' videos appear when the account is a member (see MembersData.onMembershipsRead)
         Observable<Boolean> memberships = membershipManager.isNeededFor(mediaGroups) ? membershipManager.resolve() : Observable.just(true);
+        Observable<Boolean> subscriptions = isSubscriptionsNeeded(context, section) ?
+                SubscriptionsManager.instance(context).resolve() : Observable.just(true);
 
         if (!isAiSListUsed && authors.isEmpty() && !isWatchLaterEnabled && blockedCandidates.isEmpty()) {
-            return Observable.zip(shortsDates, streamed, memberships, (dates, streams, members) -> true);
+            return Observable.zip(shortsDates, streamed, memberships, subscriptions, (dates, streams, members, subscribed) -> true);
         }
 
         return Observable.zip(
@@ -155,11 +160,28 @@ public class HiddenVideoResolver {
                 shortsDates,
                 streamed,
                 memberships,
-                (lists, handles, collaborations, watchLater, dates, streams, members) -> true)
+                subscriptions,
+                (lists, handles, collaborations, watchLater, dates, streams, members, subscribed) -> true)
                 // Show the videos rather than nothing
                 .onErrorReturn(error -> {
                     Log.e(TAG, "Can't resolve the hidden videos: %s", error.getMessage());
                     return true;
                 });
+    }
+
+    /**
+     * The section hides the subscribed channels, or the channels of the subscription groups: a card with the name alone is of a group's
+     * channel by the id of the subscribed channel of the name (see ChannelGroupServiceWrapper.containsChannel)
+     */
+    private static boolean isSubscriptionsNeeded(Context context, BrowseSection section) {
+        if (section == null) {
+            return false;
+        }
+
+        ChannelGroupFilterData data = ChannelGroupFilterData.instance(context);
+        int sectionId = section.getId();
+
+        return data.isSubscribedHidden(sectionId) || data.isHidden(sectionId)
+                || (sectionId == MediaGroup.TYPE_HOME && data.isHidden(ChannelGroupFilterData.AREA_HOME_SUBSCRIPTIONS_ROW));
     }
 }

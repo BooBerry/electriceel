@@ -277,6 +277,8 @@
   <string name="hide_content_duplicates_desc">每个视频在勾选的分区中只显示一次。第一个包含它的行会保留它；下方的行以及某行之后加载的卡片会将其略去。</string>
   <string name="hide_content_channel_groups_subscriptions_row">首页中的订阅行</string>
   <string name="hide_content_channel_groups_desc">订阅分组中频道的视频会从勾选的分区中略去。首页指 YouTube 的各行：在添加到首页的行中，只有订阅行会略去它们。</string>
+  <string name="subscribed_channels">已订阅频道</string>
+  <string name="hide_content_subscribed_channels_desc">你订阅的频道的视频会从勾选的分区中略去。首页指 YouTube 推荐的各行：不包括最近上传、继续观看、稍后观看，以及添加到首页的行。</string>
   <string name="hide_content_categories">类别</string>
   <string name="hide_content_categories_needs_key">在 系统 &gt; 通用 &gt; API 密钥 中输入 YouTube Data API 密钥以解锁类别</string>
   <string name="content_filtering_filtering">隐藏或标记内容</string>
@@ -502,7 +504,6 @@
   <string name="collaborations_mark_desc">合作视频以“Collab”标签保留在动态中</string>
   <string name="collaborations_hide">隐藏</string>
   <string name="collaborations_desc">频道显示为“X and Y”的视频，其中 X 和 Y 都是频道名称。每个名称都会以未登录状态的频道搜索查找一次。仅限英语。</string>
-  <string name="collaborations_sections">分区</string>
   <string name="collaboration_mark">Collab</string>
   <string name="collaborators">合作者</string>
   <string name="watch_later">稍后观看</string>
@@ -511,7 +512,6 @@
   <string name="watch_later_mark_desc">稍后观看中的视频以“稍后观看”标签保留在动态中</string>
   <string name="watch_later_hide">隐藏</string>
   <string name="watch_later_desc">在你的稍后观看播放列表中的视频。需要已登录的帐号。打开所选分区时读取该播放列表，满 15 分钟后再读取一次。</string>
-  <string name="watch_later_sections">分区</string>
   <string name="watch_later_label">稍后观看</string>
   <string name="shows">节目</string>
   <string name="shows_show">显示</string>
@@ -519,7 +519,6 @@
   <string name="shows_mark_desc">节目以“节目”标签保留在动态中</string>
   <string name="shows_hide">隐藏</string>
   <string name="shows_desc">像推荐节目中那样的节目（播客），在视频时长的位置显示集数。适用于所有语言。</string>
-  <string name="shows_sections">分区</string>
   <string name="show_label">节目</string>
   <string name="members">会员视频</string>
   <string name="members_show">显示</string>
@@ -527,7 +526,6 @@
   <string name="members_mark_desc">会员视频以 YouTube 的标签（仅限会员或会员抢先看）保留在动态中</string>
   <string name="members_hide">隐藏</string>
   <string name="members_desc">只有频道会员才能观看的视频，现在（仅限会员）或比其他人更早（会员抢先看）。隐藏的视频永远不会播放，即使是作为下一个。适用于所有语言。</string>
-  <string name="members_sections">分区</string>
   <string name="members_only_label">仅限会员</string>
   <string name="streamed">直播过或直播中</string>
   <string name="streamed_show">显示</string>
@@ -535,7 +533,6 @@
   <string name="streamed_mark_desc">直播以标签保留在动态中：已结束的直播在日期中的词改为“直播过”，正在直播的显示“直播”</string>
   <string name="streamed_hide">隐藏</string>
   <string name="streamed_desc">已结束的直播，显示为“Streamed 5 hours ago”或“Streamed live on Oct 6, 2026”（仅限英语），或正在进行的直播</string>
-  <string name="streamed_sections">分区</string>
   <string name="streamed_label">直播过</string>
   <string name="live_label">直播</string>
   <string name="top_channels">你最常观看的频道</string>
@@ -544,7 +541,6 @@
   <string name="top_channels_mark_desc">该行的频道以“热门频道”标签保留</string>
   <string name="top_channels_hide">隐藏</string>
   <string name="top_channels_desc">只包含频道的行，例如首页中的“你最常观看的频道”。隐藏它会隐藏整行。适用于所有语言。</string>
-  <string name="top_channels_sections">分区</string>
   <string name="top_channel_label">热门频道</string>
   <string name="explore_topics">探索更多主题</string>
   <string name="explore_topics_show">显示</string>
@@ -552,7 +548,6 @@
   <string name="explore_topics_mark_desc">该行的主题以“主题”标签保留</string>
   <string name="explore_topics_hide">隐藏</string>
   <string name="explore_topics_desc">由各自打开一次搜索的主题组成的行，例如首页中的“探索更多主题”。隐藏它会隐藏整行。适用于所有语言。</string>
-  <string name="explore_topics_sections">分区</string>
   <string name="explore_topic_label">主题</string>
   <string name="categories_desc">按上传者选择的类别或 YouTube 在其中发现的主题划分的首页视频。需要你自己的 YouTube Data API 密钥。</string>
   <string name="categories_show">显示</string>
@@ -575,7 +570,6 @@
   <string name="categories_tech_desc">科学和技术类别，或 YouTube 在视频中发现的主题包含技术</string>
   <string name="categories_tech_mark_desc">科学和技术视频以“科技”标签保留在首页</string>
   <string name="tech_label">科技</string>
-  <string name="sections_all">全部</string>
   <string name="channel_pages">频道页面</string>
   <string name="exclude_channel_from_hiding">将频道排除在隐藏之外</string>
   <string name="exclude_channel_from_hiding_title">将 %s 排除在隐藏之外</string>

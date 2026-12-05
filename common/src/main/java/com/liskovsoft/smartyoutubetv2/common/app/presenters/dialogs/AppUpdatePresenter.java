@@ -14,6 +14,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.base.BasePresenter;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.UpdateErrors;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.utils.LoadingManager;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
@@ -29,14 +30,23 @@ public class AppUpdatePresenter extends BasePresenter<Void> implements AppUpdate
     private final AppUpdateChecker mUpdateChecker;
     private final AppDialogPresenter mSettingsPresenter;
     private final String[] mUpdateManifestUrls;
+    /**
+     * The failures are recorded with it (see UpdateErrors): the presenter's may be gone by the time a check fails
+     */
+    private final Context mAppContext;
     private final Handler mHandler = new Handler(Looper.getMainLooper());
     private final Runnable mRetryCheck = this::forceCheck;
     private boolean mIsForceCheck;
+    /**
+     * Of the check last started, kept when the app finishes (see #stopForceCheck): an attempt still running then is the user's
+     */
+    private String mTrigger = UpdateErrors.TRIGGER_STARTUP;
     private boolean mIsForceCheckRunning;
     private int mFailedAttempts;
 
     public AppUpdatePresenter(Context context) {
         super(context);
+        mAppContext = context.getApplicationContext();
         mUpdateChecker = new AppUpdateChecker(context, this);
         mSettingsPresenter = AppDialogPresenter.instance(context);
         mUpdateManifestUrls = context.getResources().getStringArray(R.array.update_urls);
@@ -76,6 +86,7 @@ public class AppUpdatePresenter extends BasePresenter<Void> implements AppUpdate
         }
 
         mIsForceCheck = forceCheck;
+        mTrigger = forceCheck ? UpdateErrors.TRIGGER_MANUAL : UpdateErrors.TRIGGER_STARTUP;
 
         if (forceCheck) {
             mIsForceCheckRunning = true;
@@ -115,10 +126,15 @@ public class AppUpdatePresenter extends BasePresenter<Void> implements AppUpdate
             boolean isLatestVersion = AppUpdateCheckerListener.LATEST_VERSION.equals(error.getMessage());
 
             if (!isLatestVersion && mFailedAttempts < RETRY_DELAYS_MS.length) {
+                long retryInMs = RETRY_DELAYS_MS[mFailedAttempts];
+                UpdateErrors.record(mAppContext, error, UpdateErrors.TRIGGER_MANUAL, mFailedAttempts + 1, retryInMs);
+                mFailedAttempts++;
                 // The spinner stays while waiting
-                mHandler.postDelayed(mRetryCheck, RETRY_DELAYS_MS[mFailedAttempts++]);
+                mHandler.postDelayed(mRetryCheck, retryInMs);
                 return;
             }
+
+            UpdateErrors.record(mAppContext, error, UpdateErrors.TRIGGER_MANUAL, mFailedAttempts + 1, -1);
 
             finishForceCheck();
 
@@ -128,6 +144,8 @@ public class AppUpdatePresenter extends BasePresenter<Void> implements AppUpdate
                 MessageHelpers.showMessage(getContext(), String.format("%s: %s", getContext().getString(R.string.update_error),
                         getContext().getString(R.string.update_try_again_later)));
             }
+        } else {
+            UpdateErrors.record(mAppContext, error, mTrigger, UpdateErrors.TRIGGER_MANUAL.equals(mTrigger) ? mFailedAttempts + 1 : 1, -1);
         }
 
         onFinish();

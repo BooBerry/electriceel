@@ -48,6 +48,7 @@ import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.MusicAutoplayManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.PlayerKeyTranslator;
 import com.liskovsoft.smartyoutubetv2.common.misc.ScreensaverManager;
+import com.liskovsoft.smartyoutubetv2.common.misc.SubscriptionsManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerClockData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.SearchData;
@@ -1280,6 +1281,7 @@ public class PlayerUIController extends BasePlayerController {
         }
 
         getVideo().isSubscribed = buttonState == PlayerUI.BUTTON_OFF;
+        SubscriptionsManager.instance(getContext()).onSubscriptionChanged(getVideo().channelId, getVideo().getAuthor(), getVideo().isSubscribed);
         syncCollaboratorSubscription(getVideo());
         getPlayer().setButtonState(R.id.action_subscribe, buttonState == PlayerUI.BUTTON_OFF ? PlayerUI.BUTTON_ON : PlayerUI.BUTTON_OFF);
     }

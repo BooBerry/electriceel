@@ -1,13 +1,26 @@
 {
   "package": {
     "downloadUrlList_arm64-v8a": [
-      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.80.7/ElectricEel_stable_32.80.7_arm64-v8a.apk"
+      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.80.8/ElectricEel_stable_32.80.8_arm64-v8a.apk"
     ],
     "downloadUrlList_armeabi-v7a": [
-      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.80.7/ElectricEel_stable_32.80.7_armeabi-v7a.apk"
+      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.80.8/ElectricEel_stable_32.80.8_armeabi-v7a.apk"
     ],
     "downloadUrlList": [
-      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.80.7/ElectricEel_stable_32.80.7_armeabi-v7a.apk"
+      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.80.8/ElectricEel_stable_32.80.8_armeabi-v7a.apk"
+    ]
+  },
+  "32.80.8": {
+    "versionCode": 2461,
+    "changelog": [
+      "Fixed Fix link-start flapping #59",
+      "Implemented Allow Hide and Mark in different sections #85",
+      "Added Hide content > Subscribed channels to hide subscribed channels from Recommended and other sections",
+      "Implemented Playlists section defaults to alphabetical order without option to change it to recently added #121",
+      "Implemented Make \"Hide (local)\" not hide from playlists #126",
+      "Implemented Option to play Short as a normal video #133",
+      "Fixed Loop Shorts doesn't seem to do anything #134",
+      "Implemented (True) audio-only play #136"
     ]
   },
   "32.80.7": {
