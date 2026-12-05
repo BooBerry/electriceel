@@ -493,7 +493,6 @@
   <string name="collaborations_mark_desc">Колаборациите остават в емисиите с етикет \"Collab\"</string>
   <string name="collaborations_hide">Скриване</string>
   <string name="collaborations_desc">Видеоклип, чийто канал е показан като \"X and Y\", където X и Y са имена на канали. Всяко име се проверява веднъж чрез търсене на канали без вписване. Само на английски.</string>
-  <string name="collaborations_sections">Раздели</string>
   <string name="collaboration_mark">Collab</string>
   <string name="collaborators">Сътрудници</string>
   <string name="watch_later">Гледай по-късно</string>
@@ -502,7 +501,6 @@
   <string name="watch_later_mark_desc">Видеоклиповете от Гледай по-късно остават в емисиите с етикет \"По-късно\"</string>
   <string name="watch_later_hide">Скриване</string>
   <string name="watch_later_desc">Видеоклип, който е в плейлистата ви Гледай по-късно. Нужен е вписан профил. Плейлистата се прочита при отваряне на избран раздел и отново, когато стане на 15 минути.</string>
-  <string name="watch_later_sections">Раздели</string>
   <string name="watch_later_label">По-късно</string>
   <string name="shows">Предавания</string>
   <string name="shows_show">Показване</string>
@@ -510,7 +508,6 @@
   <string name="shows_mark_desc">Предаванията остават в емисиите с етикет \"Предаване\"</string>
   <string name="shows_hide">Скриване</string>
   <string name="shows_desc">Предаване (подкаст) като тези в Препоръчани предавания, с броя епизоди там, където видеоклипът има продължителност. Разпознава се на всеки език.</string>
-  <string name="shows_sections">Раздели</string>
   <string name="show_label">Предаване</string>
   <string name="members">Видеоклипове за членове</string>
   <string name="members_show">Показване</string>
@@ -518,7 +515,6 @@
   <string name="members_mark_desc">Видеоклиповете за членове остават в емисиите с етикета на YouTube (само за членове или първо за членове)</string>
   <string name="members_hide">Скриване</string>
   <string name="members_desc">Видеоклипове, които само членовете на канала могат да гледат, сега (само за членове) или преди всички останали (първо за членове). Скритите никога не се пускат, дори като следващ. Разпознава се на всеки език.</string>
-  <string name="members_sections">Раздели</string>
   <string name="members_only_label">Само за членове</string>
   <string name="streamed">Излъчено или на живо</string>
   <string name="streamed_show">Показване</string>
@@ -526,7 +522,6 @@
   <string name="streamed_mark_desc">Излъчванията остават в емисиите с етикет: \"Излъчено\" на мястото на думата в датата на завършило, \"На живо\" на текущо</string>
   <string name="streamed_hide">Скриване</string>
   <string name="streamed_desc">Завършило предаване на живо, показано като \"Streamed 5 hours ago\" или \"Streamed live on Oct 6, 2026\" (само на английски), или текущо такова</string>
-  <string name="streamed_sections">Раздели</string>
   <string name="streamed_label">Излъчено</string>
   <string name="live_label">На живо</string>
   <string name="top_channels">Каналите, които гледате най-много</string>
@@ -535,7 +530,6 @@
   <string name="top_channels_mark_desc">Каналите от реда остават с етикет \"Топ канал\"</string>
   <string name="top_channels_hide">Скриване</string>
   <string name="top_channels_desc">Ред само от канали, като Каналите, които гледате най-много в Начало. Скриването му скрива целия ред. Разпознава се на всеки език.</string>
-  <string name="top_channels_sections">Раздели</string>
   <string name="top_channel_label">Топ канал</string>
   <string name="explore_topics">Разгледайте още теми</string>
   <string name="explore_topics_show">Показване</string>
@@ -543,7 +537,6 @@
   <string name="explore_topics_mark_desc">Темите от реда остават с етикет \"Тема\"</string>
   <string name="explore_topics_hide">Скриване</string>
   <string name="explore_topics_desc">Ред от теми, всяка от които отваря търсене, като Разгледайте още теми в Начало. Скриването му скрива целия ред. Разпознава се на всеки език.</string>
-  <string name="explore_topics_sections">Раздели</string>
   <string name="explore_topic_label">Тема</string>
   <string name="categories_desc">Видеоклиповете в Начало по категорията, избрана от качилия ги, или по тема, която YouTube открива в тях. Нужен е собствен ключ за YouTube Data API.</string>
   <string name="categories_show">Показване</string>
@@ -566,7 +559,6 @@
   <string name="categories_tech_desc">Категорията Наука и технологии или технологиите сред темите, които YouTube открива във видеоклипа</string>
   <string name="categories_tech_mark_desc">Видеоклиповете за наука и технологии остават в Начало с етикет \"Технологии\"</string>
   <string name="tech_label">Технологии</string>
-  <string name="sections_all">Всички</string>
   <string name="channel_pages">Страници на канали</string>
   <string name="exclude_channel_from_hiding">Изключване на канала от скриването</string>
   <string name="exclude_channel_from_hiding_title">Изключване на %s от скриването</string>

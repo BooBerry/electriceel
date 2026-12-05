@@ -474,7 +474,6 @@
     <string name="collaborations_mark_desc">การทำงานร่วมกันยังอยู่ในฟีดพร้อมป้าย \"Collab\"</string>
     <string name="collaborations_hide">ซ่อน</string>
     <string name="collaborations_desc">วิดีโอที่ช่องแสดงเป็น \"X and Y\" โดย X และ Y เป็นชื่อช่องทั้งคู่ แต่ละชื่อจะถูกตรวจสอบหนึ่งครั้งด้วยการค้นหาช่องโดยไม่ลงชื่อเข้าใช้ ภาษาอังกฤษเท่านั้น</string>
-    <string name="collaborations_sections">ส่วน</string>
     <string name="collaboration_mark">Collab</string>
     <string name="collaborators">ผู้ร่วมงาน</string>
     <string name="watch_later">ดูภายหลัง</string>
@@ -483,7 +482,6 @@
     <string name="watch_later_mark_desc">วิดีโอในดูภายหลังยังอยู่ในฟีดพร้อมป้าย \"ดูภายหลัง\"</string>
     <string name="watch_later_hide">ซ่อน</string>
     <string name="watch_later_desc">วิดีโอที่อยู่ในเพลย์ลิสต์ดูภายหลังของคุณ ต้องใช้บัญชีที่ลงชื่อเข้าใช้ เพลย์ลิสต์จะถูกอ่านเมื่อเปิดส่วนที่เลือก และอ่านอีกครั้งเมื่อผ่านไป 15 นาที</string>
-    <string name="watch_later_sections">ส่วน</string>
     <string name="watch_later_label">ดูภายหลัง</string>
     <string name="shows">รายการ</string>
     <string name="shows_show">แสดง</string>
@@ -491,7 +489,6 @@
     <string name="shows_mark_desc">รายการยังอยู่ในฟีดพร้อมป้าย \"รายการ\"</string>
     <string name="shows_hide">ซ่อน</string>
     <string name="shows_desc">รายการ (พอดแคสต์) เช่นเดียวกับในรายการแนะนำ ที่แสดงจำนวนตอนแทนความยาววิดีโอ ตรวจพบได้ในทุกภาษา</string>
-    <string name="shows_sections">ส่วน</string>
     <string name="show_label">รายการ</string>
     <string name="members">วิดีโอสำหรับสมาชิก</string>
     <string name="members_show">แสดง</string>
@@ -499,7 +496,6 @@
     <string name="members_mark_desc">วิดีโอสำหรับสมาชิกยังอยู่ในฟีดพร้อมป้ายของ YouTube (เฉพาะสมาชิกหรือสมาชิกได้ดูก่อน)</string>
     <string name="members_hide">ซ่อน</string>
     <string name="members_desc">วิดีโอที่เฉพาะสมาชิกของช่องดูได้ ตอนนี้ (เฉพาะสมาชิก) หรือก่อนคนอื่น (สมาชิกได้ดูก่อน) วิดีโอที่ซ่อนไว้จะไม่เล่นเลย แม้แต่เป็นรายการถัดไป ตรวจพบได้ในทุกภาษา</string>
-    <string name="members_sections">ส่วน</string>
     <string name="members_only_label">เฉพาะสมาชิก</string>
     <string name="streamed">สตรีมแล้วหรือสด</string>
     <string name="streamed_show">แสดง</string>
@@ -507,7 +503,6 @@
     <string name="streamed_mark_desc">สตรีมยังอยู่ในฟีดพร้อมป้าย: \"สตรีมแล้ว\" แทนคำในวันที่ของสตรีมที่จบแล้ว \"สด\" บนสตรีมที่กำลังถ่ายทอดสด</string>
     <string name="streamed_hide">ซ่อน</string>
     <string name="streamed_desc">ไลฟ์สตรีมที่จบแล้ว ซึ่งแสดงเป็น \"Streamed 5 hours ago\" หรือ \"Streamed live on Oct 6, 2026\" (ภาษาอังกฤษเท่านั้น) หรือที่กำลังถ่ายทอดสดอยู่</string>
-    <string name="streamed_sections">ส่วน</string>
     <string name="streamed_label">สตรีมแล้ว</string>
     <string name="live_label">สด</string>
     <string name="top_channels">ช่องที่คุณดูมากที่สุด</string>
@@ -516,7 +511,6 @@
     <string name="top_channels_mark_desc">ช่องในแถวยังอยู่พร้อมป้าย \"ช่องยอดนิยม\"</string>
     <string name="top_channels_hide">ซ่อน</string>
     <string name="top_channels_desc">แถวที่มีแต่ช่อง เช่น ช่องที่คุณดูมากที่สุดในหน้าแรก การซ่อนจะซ่อนทั้งแถว ตรวจพบได้ในทุกภาษา</string>
-    <string name="top_channels_sections">ส่วน</string>
     <string name="top_channel_label">ช่องยอดนิยม</string>
     <string name="explore_topics">สำรวจหัวข้ออื่นๆ</string>
     <string name="explore_topics_show">แสดง</string>
@@ -524,7 +518,6 @@
     <string name="explore_topics_mark_desc">หัวข้อในแถวยังอยู่พร้อมป้าย \"หัวข้อ\"</string>
     <string name="explore_topics_hide">ซ่อน</string>
     <string name="explore_topics_desc">แถวของหัวข้อที่แต่ละหัวข้อจะเปิดการค้นหา เช่น สำรวจหัวข้ออื่นๆ ในหน้าแรก การซ่อนจะซ่อนทั้งแถว ตรวจพบได้ในทุกภาษา</string>
-    <string name="explore_topics_sections">ส่วน</string>
     <string name="explore_topic_label">หัวข้อ</string>
     <string name="categories_desc">วิดีโอในหน้าแรกตามหมวดหมู่ที่ผู้อัปโหลดเลือก หรือหัวข้อที่ YouTube พบในวิดีโอ ต้องใช้คีย์ YouTube Data API ของคุณเอง</string>
     <string name="categories_show">แสดง</string>
@@ -547,7 +540,6 @@
     <string name="categories_tech_desc">หมวดหมู่วิทยาศาสตร์และเทคโนโลยี หรือเทคโนโลยีในหัวข้อที่ YouTube พบในวิดีโอ</string>
     <string name="categories_tech_mark_desc">วิดีโอวิทยาศาสตร์และเทคโนโลยียังอยู่ในหน้าแรกพร้อมป้าย \"เทค\"</string>
     <string name="tech_label">เทค</string>
-    <string name="sections_all">ทั้งหมด</string>
     <string name="channel_pages">หน้าช่อง</string>
     <string name="exclude_channel_from_hiding">ยกเว้นช่องจากการซ่อน</string>
     <string name="exclude_channel_from_hiding_title">ยกเว้น %s จากการซ่อน</string>

@@ -95,12 +95,12 @@ public class MembersDataTest {
     }
 
     /**
-     * A section left out of the setting shows them as they are; no section still hides them, so none is played next
+     * A section set to Show shows them as they are; no section still hides them, so none is played next
      */
     @Test
-    public void sectionLeftOutIsLeftAlone() {
+    public void sectionSetToShowIsLeftAlone() {
         MembersData data = getData();
-        data.setSectionEnabled(MediaGroup.TYPE_HOME, false);
+        data.setMode(MediaGroup.TYPE_HOME, MembersData.MODE_SHOW);
 
         assertFalse(data.isHidingEnabledIn(MediaGroup.TYPE_HOME));
         assertFalse(data.isMarkingEnabledIn(MediaGroup.TYPE_HOME));
@@ -113,7 +113,7 @@ public class MembersDataTest {
     @Test
     public void suggestionsGoByTheModeAlone() {
         MembersData data = getData();
-        data.setSectionEnabled(MediaGroup.TYPE_SUGGESTIONS, false);
+        data.setMode(MediaGroup.TYPE_SUGGESTIONS, MembersData.MODE_SHOW);
 
         assertFalse(data.isFilteredSection(MediaGroup.TYPE_SUGGESTIONS));
         assertTrue(data.isHidingEnabledIn(MediaGroup.TYPE_SUGGESTIONS));

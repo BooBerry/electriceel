@@ -141,15 +141,17 @@ public class KeywordFilter {
     }
 
     /**
-     * The feeds and search. The lists the user made (history, playlists, Watch later) and the local ones (e.g. the playback queue) are left alone.
+     * The feeds, the subscription groups with their rows of Home among them, and search. The lists the user made (history,
+     * playlists, Watch later) and the local ones (e.g. the playback queue) are left alone.
      *
-     * @param section the section of the group (see AiSListManager.getSection)
+     * @param section the section of the group (see VideoGroup.getAiSListSection)
      */
     public static boolean isSupportedSection(int section) {
         switch (section) {
             case AiSListFilterData.SECTION_HOME:
             case AiSListFilterData.SECTION_SEARCH:
             case AiSListFilterData.SECTION_SUBSCRIPTIONS:
+            case AiSListFilterData.SECTION_CHANNEL_GROUPS:
             case AiSListFilterData.SECTION_SUGGESTIONS:
             case AiSListFilterData.SECTION_CHANNELS:
             case AiSListManager.SECTION_CHANNEL_PAGE:

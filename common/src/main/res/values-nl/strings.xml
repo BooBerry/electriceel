@@ -507,7 +507,6 @@
   <string name="collaborations_mark_desc">Samenwerkingen blijven in de feeds met het label \"Collab\"</string>
   <string name="collaborations_hide">Verbergen</string>
   <string name="collaborations_desc">Een video waarvan het kanaal wordt getoond als \"X and Y\", met X en Y allebei kanaalnamen. Elke naam wordt één keer opgezocht zonder inloggen. Alleen Engels.</string>
-  <string name="collaborations_sections">Secties</string>
   <string name="collaboration_mark">Collab</string>
   <string name="collaborators">Medewerkers</string>
   <string name="watch_later">Later bekijken</string>
@@ -516,7 +515,6 @@
   <string name="watch_later_mark_desc">Video\'s in Later bekijken blijven in de feeds met het label \"Later bekijken\"</string>
   <string name="watch_later_hide">Verbergen</string>
   <string name="watch_later_desc">Een video in je afspeellijst Later bekijken. Vereist inloggen. De afspeellijst wordt gelezen als een gekozen sectie opent, en opnieuw na 15 minuten.</string>
-  <string name="watch_later_sections">Secties</string>
   <string name="watch_later_label">Later bekijken</string>
   <string name="shows">Shows</string>
   <string name="shows_show">Tonen</string>
@@ -524,7 +522,6 @@
   <string name="shows_mark_desc">Shows blijven in de feeds met het label \"Show\"</string>
   <string name="shows_hide">Verbergen</string>
   <string name="shows_desc">Een show (podcast) zoals die in Aanbevolen shows, met het aantal afleveringen waar een video zijn lengte heeft. Herkend in elke taal.</string>
-  <string name="shows_sections">Secties</string>
   <string name="show_label">Show</string>
   <string name="members">Ledenvideo\'s</string>
   <string name="members_show">Tonen</string>
@@ -532,7 +529,6 @@
   <string name="members_mark_desc">Ledenvideo\'s blijven in de feeds met het label van YouTube (alleen voor leden of eerst voor leden)</string>
   <string name="members_hide">Verbergen</string>
   <string name="members_desc">Video\'s die alleen leden van een kanaal kunnen bekijken, nu (alleen voor leden) of vóór iedereen (eerst voor leden). Verborgen video\'s worden nooit afgespeeld, ook niet als volgende. Herkend in elke taal.</string>
-  <string name="members_sections">Secties</string>
   <string name="members_only_label">Alleen voor leden</string>
   <string name="streamed">Gestreamd of live</string>
   <string name="streamed_show">Tonen</string>
@@ -540,7 +536,6 @@
   <string name="streamed_mark_desc">Streams blijven in de feeds met een label: \"Gestreamd\" in plaats van het woord in de datum van een afgelopen stream, \"Live\" bij een die nu live is</string>
   <string name="streamed_hide">Verbergen</string>
   <string name="streamed_desc">Een afgelopen livestream, getoond als \"Streamed 5 hours ago\" of \"Streamed live on Oct 6, 2026\" (alleen Engels), of een die nu live is</string>
-  <string name="streamed_sections">Secties</string>
   <string name="streamed_label">Gestreamd</string>
   <string name="live_label">Live</string>
   <string name="top_channels">Kanalen die je het meest bekijkt</string>
@@ -549,7 +544,6 @@
   <string name="top_channels_mark_desc">De kanalen van de rij blijven met het label \"Topkanaal\"</string>
   <string name="top_channels_hide">Verbergen</string>
   <string name="top_channels_desc">Een rij met alleen kanalen, zoals Kanalen die je het meest bekijkt in Home. Verbergen verbergt de hele rij. Herkend in elke taal.</string>
-  <string name="top_channels_sections">Secties</string>
   <string name="top_channel_label">Topkanaal</string>
   <string name="explore_topics">Meer onderwerpen verkennen</string>
   <string name="explore_topics_show">Tonen</string>
@@ -557,7 +551,6 @@
   <string name="explore_topics_mark_desc">De onderwerpen van de rij blijven met het label \"Onderwerp\"</string>
   <string name="explore_topics_hide">Verbergen</string>
   <string name="explore_topics_desc">Een rij met onderwerpen die elk een zoekopdracht openen, zoals Meer onderwerpen verkennen in Home. Verbergen verbergt de hele rij. Herkend in elke taal.</string>
-  <string name="explore_topics_sections">Secties</string>
   <string name="explore_topic_label">Onderwerp</string>
   <string name="categories_desc">Video\'s in Home op basis van de categorie die de uploader koos of een onderwerp dat YouTube erin vindt. Vereist je eigen YouTube Data API-sleutel.</string>
   <string name="categories_show">Tonen</string>
@@ -580,7 +573,6 @@
   <string name="categories_tech_desc">De categorie Wetenschap en technologie, of technologie tussen de onderwerpen die YouTube in de video vindt</string>
   <string name="categories_tech_mark_desc">Wetenschaps- en techvideo\'s blijven in Home met het label \"Tech\"</string>
   <string name="tech_label">Tech</string>
-  <string name="sections_all">Alle</string>
   <string name="channel_pages">Kanaalpagina\'s</string>
   <string name="exclude_channel_from_hiding">Kanaal uitzonderen van verbergen</string>
   <string name="exclude_channel_from_hiding_title">%s uitzonderen van verbergen</string>

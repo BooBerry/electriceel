@@ -521,7 +521,6 @@
     <string name="collaborations_mark_desc">Colaborările rămân în fluxuri cu eticheta \"Collab\"</string>
     <string name="collaborations_hide">Ascunde</string>
     <string name="collaborations_desc">Un videoclip al cărui canal apare ca \"X and Y\", unde X și Y sunt ambele nume de canale. Fiecare nume este verificat o dată printr-o căutare de canale fără autentificare. Doar în engleză.</string>
-    <string name="collaborations_sections">Secțiuni</string>
     <string name="collaboration_mark">Collab</string>
     <string name="collaborators">Colaboratori</string>
     <string name="watch_later">Vizionează mai târziu</string>
@@ -530,7 +529,6 @@
     <string name="watch_later_mark_desc">Videoclipurile din Vizionează mai târziu rămân în fluxuri cu eticheta \"Mai târziu\"</string>
     <string name="watch_later_hide">Ascunde</string>
     <string name="watch_later_desc">Un videoclip care este în lista dvs. Vizionează mai târziu. Necesită un cont conectat. Lista este citită când se deschide o secțiune aleasă și din nou când are 15 minute.</string>
-    <string name="watch_later_sections">Secțiuni</string>
     <string name="watch_later_label">Mai târziu</string>
     <string name="shows">Emisiuni</string>
     <string name="shows_show">Arată</string>
@@ -538,7 +536,6 @@
     <string name="shows_mark_desc">Emisiunile rămân în fluxuri cu eticheta \"Emisiune\"</string>
     <string name="shows_hide">Ascunde</string>
     <string name="shows_desc">O emisiune (podcast) precum cele din Emisiuni recomandate, cu numărul de episoade acolo unde un videoclip are durata. Recunoscută în orice limbă.</string>
-    <string name="shows_sections">Secțiuni</string>
     <string name="show_label">Emisiune</string>
     <string name="members">Videoclipuri pentru membri</string>
     <string name="members_show">Arată</string>
@@ -546,7 +543,6 @@
     <string name="members_mark_desc">Videoclipurile pentru membri rămân în fluxuri cu eticheta YouTube (doar pentru membri sau mai întâi pentru membri)</string>
     <string name="members_hide">Ascunde</string>
     <string name="members_desc">Videoclipuri pe care doar membrii unui canal le pot viziona, acum (doar pentru membri) sau înaintea tuturor (mai întâi pentru membri). Cele ascunse nu sunt redate niciodată, nici măcar ca următorul. Recunoscute în orice limbă.</string>
-    <string name="members_sections">Secțiuni</string>
     <string name="members_only_label">Doar pentru membri</string>
     <string name="streamed">Transmis sau în direct</string>
     <string name="streamed_show">Arată</string>
@@ -554,7 +550,6 @@
     <string name="streamed_mark_desc">Transmisiunile rămân în fluxuri cu o etichetă: \"Transmis\" în locul cuvântului din data uneia încheiate, \"În direct\" pe una care e acum în direct</string>
     <string name="streamed_hide">Ascunde</string>
     <string name="streamed_desc">O transmisiune în direct încheiată, afișată ca \"Streamed 5 hours ago\" sau \"Streamed live on Oct 6, 2026\" (doar în engleză), sau una care e acum în direct</string>
-    <string name="streamed_sections">Secțiuni</string>
     <string name="streamed_label">Transmis</string>
     <string name="live_label">În direct</string>
     <string name="top_channels">Canalele pe care le vizionați cel mai mult</string>
@@ -563,7 +558,6 @@
     <string name="top_channels_mark_desc">Canalele rândului rămân cu eticheta \"Canal de top\"</string>
     <string name="top_channels_hide">Ascunde</string>
     <string name="top_channels_desc">Un rând doar cu canale, precum Canalele pe care le vizionați cel mai mult din Acasă. Ascunderea lui ascunde tot rândul. Recunoscut în orice limbă.</string>
-    <string name="top_channels_sections">Secțiuni</string>
     <string name="top_channel_label">Canal de top</string>
     <string name="explore_topics">Explorați mai multe subiecte</string>
     <string name="explore_topics_show">Arată</string>
@@ -571,7 +565,6 @@
     <string name="explore_topics_mark_desc">Subiectele rândului rămân cu eticheta \"Subiect\"</string>
     <string name="explore_topics_hide">Ascunde</string>
     <string name="explore_topics_desc">Un rând de subiecte care deschid fiecare o căutare, precum Explorați mai multe subiecte din Acasă. Ascunderea lui ascunde tot rândul. Recunoscut în orice limbă.</string>
-    <string name="explore_topics_sections">Secțiuni</string>
     <string name="explore_topic_label">Subiect</string>
     <string name="categories_desc">Videoclipurile din Acasă după categoria aleasă de cel care le-a încărcat sau un subiect pe care YouTube îl găsește în ele. Necesită propria dvs. cheie YouTube Data API.</string>
     <string name="categories_show">Arată</string>
@@ -594,7 +587,6 @@
     <string name="categories_tech_desc">Categoria Știință și tehnologie sau tehnologia printre subiectele pe care YouTube le găsește în videoclip</string>
     <string name="categories_tech_mark_desc">Videoclipurile despre știință și tehnologie rămân în Acasă cu eticheta \"Tehnologie\"</string>
     <string name="tech_label">Tehnologie</string>
-    <string name="sections_all">Toate</string>
     <string name="channel_pages">Paginile canalelor</string>
     <string name="exclude_channel_from_hiding">Exclude canalul de la ascundere</string>
     <string name="exclude_channel_from_hiding_title">Exclude %s de la ascundere</string>

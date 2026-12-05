@@ -512,7 +512,6 @@
     <string name="collaborations_mark_desc">Колаборації залишаються у стрічках з міткою «Колаб»</string>
     <string name="collaborations_hide">Приховувати</string>
     <string name="collaborations_desc">Відео, канал якого показано як «X and Y», де X і Y — обидва назви каналів. Кожна назва перевіряється один раз пошуком каналів без входу. Лише англійською.</string>
-    <string name="collaborations_sections">Розділи</string>
     <string name="collaboration_mark">Колаб</string>
     <string name="collaborators">Співавтори</string>
     <string name="watch_later">Переглянути пізніше</string>
@@ -521,7 +520,6 @@
     <string name="watch_later_mark_desc">Відео з «Переглянути пізніше» залишаються у стрічках з міткою «Пізніше»</string>
     <string name="watch_later_hide">Приховувати</string>
     <string name="watch_later_desc">Відео з вашого плейлиста «Переглянути пізніше». Потрібен вхід в обліковий запис. Плейлист читається під час відкриття вибраного розділу і знову, коли йому виповниться 15 хвилин.</string>
-    <string name="watch_later_sections">Розділи</string>
     <string name="watch_later_label">Пізніше</string>
     <string name="shows">Шоу</string>
     <string name="shows_show">Показувати</string>
@@ -529,7 +527,6 @@
     <string name="shows_mark_desc">Шоу залишаються у стрічках з міткою «Шоу»</string>
     <string name="shows_hide">Приховувати</string>
     <string name="shows_desc">Шоу (подкаст), як у «Рекомендованих шоу», де замість тривалості відео вказано кількість випусків. Розпізнається будь-якою мовою.</string>
-    <string name="shows_sections">Розділи</string>
     <string name="show_label">Шоу</string>
     <string name="members">Відео для спонсорів</string>
     <string name="members_show">Показувати</string>
@@ -537,7 +534,6 @@
     <string name="members_mark_desc">Відео для спонсорів залишаються у стрічках з міткою YouTube (лише для спонсорів або спершу для спонсорів)</string>
     <string name="members_hide">Приховувати</string>
     <string name="members_desc">Відео, які можуть дивитися лише спонсори каналу, зараз (лише для спонсорів) або раніше за всіх (спершу для спонсорів). Приховані ніколи не відтворюються, навіть як наступне. Розпізнається будь-якою мовою.</string>
-    <string name="members_sections">Розділи</string>
     <string name="members_only_label">Лише для спонсорів</string>
     <string name="streamed">Трансляції</string>
     <string name="streamed_show">Показувати</string>
@@ -545,7 +541,6 @@
     <string name="streamed_mark_desc">Трансляції залишаються у стрічках з міткою: «Трансляція» замість слова в даті завершеної, «Наживо» на поточній</string>
     <string name="streamed_hide">Приховувати</string>
     <string name="streamed_desc">Завершена трансляція, показана як «Streamed 5 hours ago» або «Streamed live on Oct 6, 2026» (лише англійською), або поточна</string>
-    <string name="streamed_sections">Розділи</string>
     <string name="streamed_label">Трансляція</string>
     <string name="live_label">Наживо</string>
     <string name="top_channels">Канали, які ви дивитеся найбільше</string>
@@ -554,7 +549,6 @@
     <string name="top_channels_mark_desc">Канали рядка залишаються з міткою «Топ-канал»</string>
     <string name="top_channels_hide">Приховувати</string>
     <string name="top_channels_desc">Рядок лише з каналів, як «Канали, які ви дивитеся найбільше» на Головній. Приховування прибирає весь рядок. Розпізнається будь-якою мовою.</string>
-    <string name="top_channels_sections">Розділи</string>
     <string name="top_channel_label">Топ-канал</string>
     <string name="explore_topics">Інші теми</string>
     <string name="explore_topics_show">Показувати</string>
@@ -562,7 +556,6 @@
     <string name="explore_topics_mark_desc">Теми рядка залишаються з міткою «Тема»</string>
     <string name="explore_topics_hide">Приховувати</string>
     <string name="explore_topics_desc">Рядок тем, кожна з яких відкриває пошук, як «Інші теми» на Головній. Приховування прибирає весь рядок. Розпізнається будь-якою мовою.</string>
-    <string name="explore_topics_sections">Розділи</string>
     <string name="explore_topic_label">Тема</string>
     <string name="categories_desc">Відео на Головній за категорією, яку вибрав автор, або за темою, яку YouTube у них знаходить. Потрібен ваш власний ключ YouTube Data API.</string>
     <string name="categories_show">Показувати</string>
@@ -585,7 +578,6 @@
     <string name="categories_tech_desc">Категорія «Наука й технології» або технології серед тем, які YouTube знаходить у відео</string>
     <string name="categories_tech_mark_desc">Відео про науку й техніку залишаються на Головній з міткою «Техніка»</string>
     <string name="tech_label">Техніка</string>
-    <string name="sections_all">Усі</string>
     <string name="channel_pages">Сторінки каналів</string>
     <string name="exclude_channel_from_hiding">Виключити канал із приховування</string>
     <string name="exclude_channel_from_hiding_title">Виключити %s із приховування</string>

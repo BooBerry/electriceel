@@ -472,7 +472,6 @@
   <string name="collaborations_mark_desc">Yhteistyöt jäävät syötteisiin merkinnällä \"Collab\"</string>
   <string name="collaborations_hide">Piilota</string>
   <string name="collaborations_desc">Video, jonka kanava näytetään muodossa \"X and Y\", jossa X ja Y ovat molemmat kanavien nimiä. Jokainen nimi tarkistetaan kerran kanavahaulla ilman kirjautumista. Vain englanniksi.</string>
-  <string name="collaborations_sections">Osiot</string>
   <string name="collaboration_mark">Collab</string>
   <string name="collaborators">Yhteistyökumppanit</string>
   <string name="watch_later">Katso myöhemmin</string>
@@ -481,7 +480,6 @@
   <string name="watch_later_mark_desc">Katso myöhemmin -videot jäävät syötteisiin merkinnällä \"Myöhemmin\"</string>
   <string name="watch_later_hide">Piilota</string>
   <string name="watch_later_desc">Video, joka on Katso myöhemmin -soittolistallasi. Vaatii kirjautuneen tilin. Soittolista luetaan, kun valittu osio avataan, ja uudelleen, kun se on 15 minuuttia vanha.</string>
-  <string name="watch_later_sections">Osiot</string>
   <string name="watch_later_label">Myöhemmin</string>
   <string name="shows">Ohjelmat</string>
   <string name="shows_show">Näytä</string>
@@ -489,7 +487,6 @@
   <string name="shows_mark_desc">Ohjelmat jäävät syötteisiin merkinnällä \"Ohjelma\"</string>
   <string name="shows_hide">Piilota</string>
   <string name="shows_desc">Ohjelma (podcast), kuten Suositellut ohjelmat -kohdan ohjelmat, jossa jaksojen määrä on kohdassa, jossa videolla on pituus. Tunnistetaan kaikilla kielillä.</string>
-  <string name="shows_sections">Osiot</string>
   <string name="show_label">Ohjelma</string>
   <string name="members">Jäsenvideot</string>
   <string name="members_show">Näytä</string>
@@ -497,7 +494,6 @@
   <string name="members_mark_desc">Jäsenvideot jäävät syötteisiin YouTuben merkinnällä (vain jäsenille tai ensin jäsenille)</string>
   <string name="members_hide">Piilota</string>
   <string name="members_desc">Videot, joita vain kanavan jäsenet voivat katsoa, nyt (vain jäsenille) tai ennen muita (ensin jäsenille). Piilotettuja ei koskaan toisteta, ei edes seuraavana. Tunnistetaan kaikilla kielillä.</string>
-  <string name="members_sections">Osiot</string>
   <string name="members_only_label">Vain jäsenille</string>
   <string name="streamed">Striimattu tai suora</string>
   <string name="streamed_show">Näytä</string>
@@ -505,7 +501,6 @@
   <string name="streamed_mark_desc">Lähetykset jäävät syötteisiin merkinnällä: \"Striimattu\" päättyneen päivämäärässä olevan sanan tilalla, \"Suora\" parhaillaan suorana olevassa</string>
   <string name="streamed_hide">Piilota</string>
   <string name="streamed_desc">Päättynyt suora lähetys, joka näytetään muodossa \"Streamed 5 hours ago\" tai \"Streamed live on Oct 6, 2026\" (vain englanniksi), tai parhaillaan suorana oleva</string>
-  <string name="streamed_sections">Osiot</string>
   <string name="streamed_label">Striimattu</string>
   <string name="live_label">Suora</string>
   <string name="top_channels">Eniten katsomasi kanavat</string>
@@ -514,7 +509,6 @@
   <string name="top_channels_mark_desc">Rivin kanavat jäävät merkinnällä \"Huippukanava\"</string>
   <string name="top_channels_hide">Piilota</string>
   <string name="top_channels_desc">Pelkistä kanavista koostuva rivi, kuten Eniten katsomasi kanavat Kodissa. Piilottaminen piilottaa koko rivin. Tunnistetaan kaikilla kielillä.</string>
-  <string name="top_channels_sections">Osiot</string>
   <string name="top_channel_label">Huippukanava</string>
   <string name="explore_topics">Tutustu muihin aiheisiin</string>
   <string name="explore_topics_show">Näytä</string>
@@ -522,7 +516,6 @@
   <string name="explore_topics_mark_desc">Rivin aiheet jäävät merkinnällä \"Aihe\"</string>
   <string name="explore_topics_hide">Piilota</string>
   <string name="explore_topics_desc">Rivi aiheita, joista jokainen avaa haun, kuten Tutustu muihin aiheisiin Kodissa. Piilottaminen piilottaa koko rivin. Tunnistetaan kaikilla kielillä.</string>
-  <string name="explore_topics_sections">Osiot</string>
   <string name="explore_topic_label">Aihe</string>
   <string name="categories_desc">Kodin videot lataajan valitseman luokan tai YouTuben niistä löytämän aiheen mukaan. Vaatii oman YouTube Data API -avaimen.</string>
   <string name="categories_show">Näytä</string>
@@ -545,7 +538,6 @@
   <string name="categories_tech_desc">Tiede ja tekniikka -luokka tai teknologia YouTuben videosta löytämien aiheiden joukossa</string>
   <string name="categories_tech_mark_desc">Tiede- ja tekniikkavideot jäävät Kotiin merkinnällä \"Tekniikka\"</string>
   <string name="tech_label">Tekniikka</string>
-  <string name="sections_all">Kaikki</string>
   <string name="channel_pages">Kanavasivut</string>
   <string name="exclude_channel_from_hiding">Jätä kanava piilotuksen ulkopuolelle</string>
   <string name="exclude_channel_from_hiding_title">Jätä piilotuksen ulkopuolelle: %s</string>

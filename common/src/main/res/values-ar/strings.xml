@@ -479,7 +479,6 @@
   <string name="collaborations_mark_desc">تبقى التعاونات في الخلاصات مع التسمية \"Collab\"</string>
   <string name="collaborations_hide">إخفاء</string>
   <string name="collaborations_desc">فيديو تظهر قناته بالشكل \"X and Y\"، حيث X وY كلاهما اسما قناتين. يُبحث عن كل اسم مرة واحدة ببحث قنوات دون تسجيل الدخول. الإنجليزية فقط.</string>
-  <string name="collaborations_sections">الأقسام</string>
   <string name="collaboration_mark">Collab</string>
   <string name="collaborators">المتعاونون</string>
   <string name="watch_later">المشاهدة لاحقًا</string>
@@ -488,7 +487,6 @@
   <string name="watch_later_mark_desc">تبقى فيديوهات المشاهدة لاحقًا في الخلاصات مع التسمية \"لاحقًا\"</string>
   <string name="watch_later_hide">إخفاء</string>
   <string name="watch_later_desc">فيديو موجود في قائمة تشغيل المشاهدة لاحقًا لديك. يتطلب حسابًا مسجّل الدخول. تُقرأ القائمة عند فتح قسم مختار، ومرة أخرى بعد مرور 15 دقيقة.</string>
-  <string name="watch_later_sections">الأقسام</string>
   <string name="watch_later_label">لاحقًا</string>
   <string name="shows">البرامج</string>
   <string name="shows_show">عرض</string>
@@ -496,7 +494,6 @@
   <string name="shows_mark_desc">تبقى البرامج في الخلاصات مع التسمية \"برنامج\"</string>
   <string name="shows_hide">إخفاء</string>
   <string name="shows_desc">برنامج (بودكاست) مثل تلك الموجودة في البرامج المقترحة، يظهر فيه عدد الحلقات مكان مدة الفيديو. يُكتشف بكل اللغات.</string>
-  <string name="shows_sections">الأقسام</string>
   <string name="show_label">برنامج</string>
   <string name="members">فيديوهات الأعضاء</string>
   <string name="members_show">عرض</string>
@@ -504,7 +501,6 @@
   <string name="members_mark_desc">تبقى فيديوهات الأعضاء في الخلاصات مع تسمية يوتيوب (للأعضاء فقط أو للأعضاء أولاً)</string>
   <string name="members_hide">إخفاء</string>
   <string name="members_desc">فيديوهات لا يشاهدها إلا أعضاء القناة، الآن (للأعضاء فقط) أو قبل الجميع (للأعضاء أولاً). المخفية منها لا تُشغَّل أبداً، ولا حتى كفيديو تالٍ. يُكتشف بكل اللغات.</string>
-  <string name="members_sections">الأقسام</string>
   <string name="members_only_label">للأعضاء فقط</string>
   <string name="streamed">مبثوث أو مباشر</string>
   <string name="streamed_show">عرض</string>
@@ -512,7 +508,6 @@
   <string name="streamed_mark_desc">تبقى البثوث في الخلاصات مع تسمية: \"مبثوث\" بدل الكلمة في تاريخ البث المنتهي، و\"مباشر\" على البث الجاري الآن</string>
   <string name="streamed_hide">إخفاء</string>
   <string name="streamed_desc">بث مباشر انتهى، يظهر بالشكل \"Streamed 5 hours ago\" أو \"Streamed live on Oct 6, 2026\" (الإنجليزية فقط)، أو بث جارٍ الآن</string>
-  <string name="streamed_sections">الأقسام</string>
   <string name="streamed_label">مبثوث</string>
   <string name="live_label">مباشر</string>
   <string name="top_channels">القنوات الأكثر مشاهدة لديك</string>
@@ -521,7 +516,6 @@
   <string name="top_channels_mark_desc">تبقى قنوات الصف مع التسمية \"قناة بارزة\"</string>
   <string name="top_channels_hide">إخفاء</string>
   <string name="top_channels_desc">صف من القنوات فقط، مثل القنوات الأكثر مشاهدة لديك في الصفحة الرئيسية. إخفاؤه يخفي الصف بأكمله. يُكتشف بكل اللغات.</string>
-  <string name="top_channels_sections">الأقسام</string>
   <string name="top_channel_label">قناة بارزة</string>
   <string name="explore_topics">استكشف مزيدًا من المواضيع</string>
   <string name="explore_topics_show">عرض</string>
@@ -529,7 +523,6 @@
   <string name="explore_topics_mark_desc">تبقى مواضيع الصف مع التسمية \"موضوع\"</string>
   <string name="explore_topics_hide">إخفاء</string>
   <string name="explore_topics_desc">صف من المواضيع يفتح كل منها بحثًا، مثل استكشف مزيدًا من المواضيع في الصفحة الرئيسية. إخفاؤه يخفي الصف بأكمله. يُكتشف بكل اللغات.</string>
-  <string name="explore_topics_sections">الأقسام</string>
   <string name="explore_topic_label">موضوع</string>
   <string name="categories_desc">فيديوهات الصفحة الرئيسية حسب الفئة التي اختارها الناشر أو موضوع يجده YouTube فيها. يتطلب مفتاح YouTube Data API الخاص بك.</string>
   <string name="categories_show">عرض</string>
@@ -552,7 +545,6 @@
   <string name="categories_tech_desc">فئة العلوم والتكنولوجيا، أو التكنولوجيا ضمن المواضيع التي يجدها YouTube في الفيديو</string>
   <string name="categories_tech_mark_desc">تبقى فيديوهات العلوم والتكنولوجيا في الصفحة الرئيسية مع التسمية \"تقنية\"</string>
   <string name="tech_label">تقنية</string>
-  <string name="sections_all">الكل</string>
   <string name="channel_pages">صفحات القنوات</string>
   <string name="exclude_channel_from_hiding">استثناء القناة من الإخفاء</string>
   <string name="exclude_channel_from_hiding_title">استثناء %s من الإخفاء</string>

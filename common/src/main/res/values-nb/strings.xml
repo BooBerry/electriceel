@@ -525,7 +525,6 @@
     <string name="collaborations_mark_desc">Samarbeid blir værende i feedene med etiketten \"Collab\"</string>
     <string name="collaborations_hide">Skjul</string>
     <string name="collaborations_desc">En video der kanalen vises som \"X and Y\", der X og Y begge er kanalnavn. Hvert navn slås opp én gang med et kanalsøk uten pålogging. Bare engelsk.</string>
-    <string name="collaborations_sections">Seksjoner</string>
     <string name="collaboration_mark">Collab</string>
     <string name="collaborators">Samarbeidspartnere</string>
     <string name="watch_later">Se senere</string>
@@ -534,7 +533,6 @@
     <string name="watch_later_mark_desc">Videoer i Se senere blir værende i feedene med etiketten \"Se senere\"</string>
     <string name="watch_later_hide">Skjul</string>
     <string name="watch_later_desc">En video som er i spillelisten Se senere. Krever en pålogget konto. Spillelisten leses når en valgt seksjon åpnes, og igjen når den er 15 minutter gammel.</string>
-    <string name="watch_later_sections">Seksjoner</string>
     <string name="watch_later_label">Se senere</string>
     <string name="shows">Programmer</string>
     <string name="shows_show">Vis</string>
@@ -542,7 +540,6 @@
     <string name="shows_mark_desc">Programmer blir værende i feedene med etiketten \"Program\"</string>
     <string name="shows_hide">Skjul</string>
     <string name="shows_desc">Et program (podkast) som dem i Anbefalte programmer, med antall episoder der en video har lengden sin. Gjenkjennes på alle språk.</string>
-    <string name="shows_sections">Seksjoner</string>
     <string name="show_label">Program</string>
     <string name="members">Medlemsvideoer</string>
     <string name="members_show">Vis</string>
@@ -550,7 +547,6 @@
     <string name="members_mark_desc">Medlemsvideoer blir værende i feedene med YouTubes etikett (bare for medlemmer eller først for medlemmer)</string>
     <string name="members_hide">Skjul</string>
     <string name="members_desc">Videoer som bare medlemmene av en kanal kan se, nå (bare for medlemmer) eller før alle andre (først for medlemmer). Skjulte spilles aldri av, heller ikke som neste. Gjenkjennes på alle språk.</string>
-    <string name="members_sections">Seksjoner</string>
     <string name="members_only_label">Bare for medlemmer</string>
     <string name="streamed">Strømmet eller direkte</string>
     <string name="streamed_show">Vis</string>
@@ -558,7 +554,6 @@
     <string name="streamed_mark_desc">Sendinger blir værende i feedene med en etikett: \"Strømmet\" i stedet for ordet i datoen på en som er ferdig, \"Direkte\" på en som sendes nå</string>
     <string name="streamed_hide">Skjul</string>
     <string name="streamed_desc">En avsluttet direktesending, vist som \"Streamed 5 hours ago\" eller \"Streamed live on Oct 6, 2026\" (bare engelsk), eller en som sendes nå</string>
-    <string name="streamed_sections">Seksjoner</string>
     <string name="streamed_label">Strømmet</string>
     <string name="live_label">Direkte</string>
     <string name="top_channels">Kanaler du ser mest på</string>
@@ -567,7 +562,6 @@
     <string name="top_channels_mark_desc">Radens kanaler blir værende med etiketten \"Toppkanal\"</string>
     <string name="top_channels_hide">Skjul</string>
     <string name="top_channels_desc">En rad med bare kanaler, som «Kanaler du ser mest på» på Startside. Å skjule den skjuler hele raden. Gjenkjennes på alle språk.</string>
-    <string name="top_channels_sections">Seksjoner</string>
     <string name="top_channel_label">Toppkanal</string>
     <string name="explore_topics">Utforsk flere emner</string>
     <string name="explore_topics_show">Vis</string>
@@ -575,7 +569,6 @@
     <string name="explore_topics_mark_desc">Radens emner blir værende med etiketten \"Emne\"</string>
     <string name="explore_topics_hide">Skjul</string>
     <string name="explore_topics_desc">En rad med emner som hver åpner et søk, som Utforsk flere emner på Startside. Å skjule den skjuler hele raden. Gjenkjennes på alle språk.</string>
-    <string name="explore_topics_sections">Seksjoner</string>
     <string name="explore_topic_label">Emne</string>
     <string name="categories_desc">Videoer på Startside etter kategorien opplasteren valgte, eller et emne YouTube finner i dem. Krever din egen YouTube Data API-nøkkel.</string>
     <string name="categories_show">Vis</string>
@@ -598,7 +591,6 @@
     <string name="categories_tech_desc">Kategorien Vitenskap og teknologi, eller teknologi blant emnene YouTube finner i videoen</string>
     <string name="categories_tech_mark_desc">Vitenskaps- og teknologivideoer blir værende på Startside med etiketten \"Teknologi\"</string>
     <string name="tech_label">Teknologi</string>
-    <string name="sections_all">Alle</string>
     <string name="channel_pages">Kanalsider</string>
     <string name="exclude_channel_from_hiding">Unnta kanalen fra skjuling</string>
     <string name="exclude_channel_from_hiding_title">Unnta %s fra skjuling</string>

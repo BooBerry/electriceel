@@ -529,7 +529,6 @@
     <string name="collaborations_mark_desc">Collaborations stay in the feeds with a \"Collab\" label</string>
     <string name="collaborations_hide">Hide</string>
     <string name="collaborations_desc">A video whose channel is shown as \"X and Y\", where X and Y are both channel names. Each name is looked up once with a signed-out channel search. English only.</string>
-    <string name="collaborations_sections">Sections</string>
     <string name="collaboration_mark">Collab</string>
     <string name="collaborators">Collaborators</string>
     <string name="watch_later">Watch later</string>
@@ -538,7 +537,6 @@
     <string name="watch_later_mark_desc">Videos in Watch later stay in the feeds with a \"Watch later\" label</string>
     <string name="watch_later_hide">Hide</string>
     <string name="watch_later_desc">A video that is in your Watch later playlist. Needs a signed-in account. The playlist is read when a picked section opens, and again once it is 15 minutes old.</string>
-    <string name="watch_later_sections">Sections</string>
     <string name="watch_later_label">Watch later</string>
     <string name="shows">Shows</string>
     <string name="shows_show">Show</string>
@@ -546,7 +544,6 @@
     <string name="shows_mark_desc">Shows stay in the feeds with a \"Show\" label</string>
     <string name="shows_hide">Hide</string>
     <string name="shows_desc">A show (podcast) such as the ones in Recommended shows, with the number of episodes where a video has its length. Found in every language.</string>
-    <string name="shows_sections">Sections</string>
     <string name="show_label">Show</string>
     <string name="members">Member videos</string>
     <string name="members_show">Show</string>
@@ -554,7 +551,6 @@
     <string name="members_mark_desc">Member videos stay in the feeds with YouTube\'s \"Members only\" or \"Members first\" label</string>
     <string name="members_hide">Hide</string>
     <string name="members_desc">Videos only a channel\'s members can watch, now (Members only) or before everyone else (Members first). Hidden ones are never played, not even next. Found in every language.</string>
-    <string name="members_sections">Sections</string>
     <string name="members_only_label">Members only</string>
     <string name="streamed">Streamed or Live</string>
     <string name="streamed_show">Show</string>
@@ -562,7 +558,6 @@
     <string name="streamed_mark_desc">Streams stay in the feeds with a label: \"Streamed\" in place of the word on the date of one that ended, \"Live\" on one that\'s live now</string>
     <string name="streamed_hide">Hide</string>
     <string name="streamed_desc">A live stream that ended, shown as \"Streamed 5 hours ago\" or \"Streamed live on Oct 6, 2026\" (English only), or one that\'s live now</string>
-    <string name="streamed_sections">Sections</string>
     <string name="streamed_label">Streamed</string>
     <string name="live_label">Live</string>
     <string name="top_channels">Top channels you watch</string>
@@ -571,7 +566,6 @@
     <string name="top_channels_mark_desc">The channels of the row stay with a \"Top channel\" label</string>
     <string name="top_channels_hide">Hide</string>
     <string name="top_channels_desc">A row of channels only, such as Top channels you watch in Home. Hiding it hides the whole row. Found in every language.</string>
-    <string name="top_channels_sections">Sections</string>
     <string name="top_channel_label">Top channel</string>
     <string name="explore_topics">Explore more topics</string>
     <string name="explore_topics_show">Show</string>
@@ -579,7 +573,6 @@
     <string name="explore_topics_mark_desc">The topics of the row stay with a \"Topic\" label</string>
     <string name="explore_topics_hide">Hide</string>
     <string name="explore_topics_desc">A row of topics that each open a search, such as Explore more topics in Home. Hiding it hides the whole row. Found in every language.</string>
-    <string name="explore_topics_sections">Sections</string>
     <string name="explore_topic_label">Topic</string>
     <string name="categories_desc">Videos in Home by the category the uploader picked or a topic YouTube finds in them. Needs your own YouTube Data API key.</string>
     <string name="categories_show">Show</string>
@@ -602,7 +595,6 @@
     <string name="categories_tech_desc">The Science &amp; Technology category, or technology among the topics YouTube finds in the video</string>
     <string name="categories_tech_mark_desc">Science and tech videos stay in Home with a \"Tech\" label</string>
     <string name="tech_label">Tech</string>
-    <string name="sections_all">All</string>
     <string name="channel_pages">Channel pages</string>
     <string name="exclude_channel_from_hiding">Exclude channel from hiding</string>
     <string name="exclude_channel_from_hiding_title">Exclude %s from hiding</string>

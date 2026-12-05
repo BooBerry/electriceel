@@ -481,7 +481,6 @@
   <string name="collaborations_mark_desc">Les col·laboracions es queden als feeds amb l\'etiqueta \"Collab\"</string>
   <string name="collaborations_hide">Amaga</string>
   <string name="collaborations_desc">Un vídeo el canal del qual apareix com a \"X and Y\", on X i Y són noms de canal. Cada nom es comprova una vegada amb una cerca de canals sense sessió. Només en anglès.</string>
-  <string name="collaborations_sections">Seccions</string>
   <string name="collaboration_mark">Collab</string>
   <string name="collaborators">Col·laboradors</string>
   <string name="watch_later">Mira-ho més tard</string>
@@ -490,7 +489,6 @@
   <string name="watch_later_mark_desc">Els vídeos de Mira-ho més tard es queden als feeds amb l\'etiqueta \"Més tard\"</string>
   <string name="watch_later_hide">Amaga</string>
   <string name="watch_later_desc">Un vídeo que és a la vostra llista Mira-ho més tard. Cal un compte amb la sessió iniciada. La llista es llegeix quan s\'obre una secció triada i de nou quan té 15 minuts.</string>
-  <string name="watch_later_sections">Seccions</string>
   <string name="watch_later_label">Més tard</string>
   <string name="shows">Programes</string>
   <string name="shows_show">Mostra</string>
@@ -498,7 +496,6 @@
   <string name="shows_mark_desc">Els programes es queden als feeds amb l\'etiqueta \"Programa\"</string>
   <string name="shows_hide">Amaga</string>
   <string name="shows_desc">Un programa (pòdcast) com els de Programes recomanats, amb el nombre d\'episodis on un vídeo té la durada. Es detecta en qualsevol idioma.</string>
-  <string name="shows_sections">Seccions</string>
   <string name="show_label">Programa</string>
   <string name="members">Vídeos per a membres</string>
   <string name="members_show">Mostra</string>
@@ -506,7 +503,6 @@
   <string name="members_mark_desc">Els vídeos per a membres es queden als feeds amb l\'etiqueta de YouTube (només per a membres o primer per a membres)</string>
   <string name="members_hide">Amaga</string>
   <string name="members_desc">Vídeos que només poden veure els membres d\'un canal, ara (només per a membres) o abans que ningú (primer per a membres). Els amagats no es reprodueixen mai, ni tan sols com a següent. Es detecta en qualsevol idioma.</string>
-  <string name="members_sections">Seccions</string>
   <string name="members_only_label">Només per a membres</string>
   <string name="streamed">Emès o en directe</string>
   <string name="streamed_show">Mostra</string>
@@ -514,7 +510,6 @@
   <string name="streamed_mark_desc">Les emissions es queden als feeds amb una etiqueta: \"Emès\" en lloc de la paraula de la data d\'una que ha acabat, \"En directe\" en una que és en directe ara</string>
   <string name="streamed_hide">Amaga</string>
   <string name="streamed_desc">Una emissió en directe acabada, mostrada com a \"Streamed 5 hours ago\" o \"Streamed live on Oct 6, 2026\" (només en anglès), o una que és en directe ara</string>
-  <string name="streamed_sections">Seccions</string>
   <string name="streamed_label">Emès</string>
   <string name="live_label">En directe</string>
   <string name="top_channels">Els canals que més mireu</string>
@@ -523,7 +518,6 @@
   <string name="top_channels_mark_desc">Els canals de la fila es queden amb l\'etiqueta \"Canal destacat\"</string>
   <string name="top_channels_hide">Amaga</string>
   <string name="top_channels_desc">Una fila només de canals, com Els canals que més mireu a Inici. Amagar-la amaga tota la fila. Es detecta en qualsevol idioma.</string>
-  <string name="top_channels_sections">Seccions</string>
   <string name="top_channel_label">Canal destacat</string>
   <string name="explore_topics">Exploreu més temes</string>
   <string name="explore_topics_show">Mostra</string>
@@ -531,7 +525,6 @@
   <string name="explore_topics_mark_desc">Els temes de la fila es queden amb l\'etiqueta \"Tema\"</string>
   <string name="explore_topics_hide">Amaga</string>
   <string name="explore_topics_desc">Una fila de temes que obren cadascun una cerca, com Exploreu més temes a Inici. Amagar-la amaga tota la fila. Es detecta en qualsevol idioma.</string>
-  <string name="explore_topics_sections">Seccions</string>
   <string name="explore_topic_label">Tema</string>
   <string name="categories_desc">Els vídeos d\'Inici segons la categoria que va triar qui els va penjar o un tema que YouTube hi troba. Cal la vostra pròpia clau de YouTube Data API.</string>
   <string name="categories_show">Mostra</string>
@@ -554,7 +547,6 @@
   <string name="categories_tech_desc">La categoria Ciència i tecnologia, o la tecnologia entre els temes que YouTube troba al vídeo</string>
   <string name="categories_tech_mark_desc">Els vídeos de ciència i tecnologia es queden a Inici amb l\'etiqueta \"Tecnologia\"</string>
   <string name="tech_label">Tecnologia</string>
-  <string name="sections_all">Totes</string>
   <string name="channel_pages">Pàgines de canal</string>
   <string name="exclude_channel_from_hiding">Exclou el canal de l\'ocultació</string>
   <string name="exclude_channel_from_hiding_title">Exclou %s de l\'ocultació</string>

@@ -2,6 +2,7 @@ package com.liskovsoft.smartyoutubetv2.common.app.presenters.settings;
 
 import android.content.Context;
 
+import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.SettingsRows;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
@@ -11,6 +12,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.base.BasePresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.service.SidebarService;
 import com.liskovsoft.smartyoutubetv2.common.misc.OldVideoFilter;
 import com.liskovsoft.smartyoutubetv2.common.prefs.OldVideosData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.SectionFilterData;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -85,6 +87,10 @@ public class OldVideosSettingsPresenter extends BasePresenter<Void> {
         presenter.appendCheckedCategory(title, options);
     }
 
+    /**
+     * The sidebar sections, with the subscription groups after Subscriptions: their sections and their rows of Home as one
+     * (see SectionFilterData.SECTION_CHANNEL_GROUPS)
+     */
     private void showOldVideosSectionsMenu() {
         AppDialogPresenter presenter = AppDialogPresenter.instance(getContext());
         OldVideosData data = OldVideosData.instance(getContext());
@@ -94,17 +100,23 @@ public class OldVideosSettingsPresenter extends BasePresenter<Void> {
         for (Entry<Integer, Integer> section : mSidebarService.getDefaultSections().entrySet()) {
             int sectionId = section.getValue();
 
-            if (!OldVideoFilter.isSupportedSection(sectionId)) {
-                continue;
+            if (OldVideoFilter.isSupportedSection(sectionId)) {
+                options.add(createSectionItem(data, section.getKey(), sectionId));
             }
 
-            options.add(UiOptionItem.from(getContext().getString(section.getKey()),
-                    option -> data.setSectionEnabled(sectionId, option.isSelected()),
-                    data.isSectionEnabled(sectionId)));
+            if (sectionId == MediaGroup.TYPE_SUBSCRIPTIONS) {
+                options.add(createSectionItem(data, R.string.subscription_groups, SectionFilterData.SECTION_CHANNEL_GROUPS));
+            }
         }
 
         String title = getContext().getString(R.string.hide_old_videos_sections);
         presenter.appendCheckedCategory(title, options);
         presenter.showDialog(title);
+    }
+
+    private OptionItem createSectionItem(OldVideosData data, int titleResId, int sectionId) {
+        return UiOptionItem.from(getContext().getString(titleResId),
+                option -> data.setSectionEnabled(sectionId, option.isSelected()),
+                data.isSectionEnabled(sectionId));
     }
 }

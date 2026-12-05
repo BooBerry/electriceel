@@ -444,7 +444,6 @@
     <string name="collaborations_mark_desc">Сарадње остају у фидовима са ознаком \"Collab\"</string>
     <string name="collaborations_hide">Сакриј</string>
     <string name="collaborations_desc">Видео чији је канал приказан као \"X and Y\", где су X и Y називи канала. Сваки назив се једном проверава претрагом канала без пријаве. Само на енглеском.</string>
-    <string name="collaborations_sections">Одељци</string>
     <string name="collaboration_mark">Collab</string>
     <string name="collaborators">Сарадници</string>
     <string name="watch_later">Гледај касније</string>
@@ -453,7 +452,6 @@
     <string name="watch_later_mark_desc">Видеи из Гледај касније остају у фидовима са ознаком \"Касније\"</string>
     <string name="watch_later_hide">Сакриј</string>
     <string name="watch_later_desc">Видео који је на вашој листи Гледај касније. Захтева пријављен налог. Листа се чита када се отвори изабрани одељак, и поново када је стара 15 минута.</string>
-    <string name="watch_later_sections">Одељци</string>
     <string name="watch_later_label">Касније</string>
     <string name="shows">Емисије</string>
     <string name="shows_show">Прикажи</string>
@@ -461,7 +459,6 @@
     <string name="shows_mark_desc">Емисије остају у фидовима са ознаком \"Емисија\"</string>
     <string name="shows_hide">Сакриј</string>
     <string name="shows_desc">Емисија (подкаст) попут оних у Препорученим емисијама, са бројем епизода тамо где видео има трајање. Препознаје се на сваком језику.</string>
-    <string name="shows_sections">Одељци</string>
     <string name="show_label">Емисија</string>
     <string name="members">Видео снимци за чланове</string>
     <string name="members_show">Прикажи</string>
@@ -469,7 +466,6 @@
     <string name="members_mark_desc">Видео снимци за чланове остају у фидовима са ознаком YouTube-а (само за чланове или прво за чланове)</string>
     <string name="members_hide">Сакриј</string>
     <string name="members_desc">Видео снимци које могу да гледају само чланови канала, сада (само за чланове) или пре свих осталих (прво за чланове). Скривени се никад не пуштају, чак ни као следећи. Препознаје се на сваком језику.</string>
-    <string name="members_sections">Одељци</string>
     <string name="members_only_label">Само за чланове</string>
     <string name="streamed">Емитовано или уживо</string>
     <string name="streamed_show">Прикажи</string>
@@ -477,7 +473,6 @@
     <string name="streamed_mark_desc">Преноси остају у фидовима са ознаком: \"Емитовано\" уместо речи у датуму завршеног, \"Уживо\" на ономе који је сада уживо</string>
     <string name="streamed_hide">Сакриј</string>
     <string name="streamed_desc">Завршени пренос уживо, приказан као \"Streamed 5 hours ago\" или \"Streamed live on Oct 6, 2026\" (само на енглеском), или онај који је сада уживо</string>
-    <string name="streamed_sections">Одељци</string>
     <string name="streamed_label">Емитовано</string>
     <string name="live_label">Уживо</string>
     <string name="top_channels">Канали које највише гледате</string>
@@ -486,7 +481,6 @@
     <string name="top_channels_mark_desc">Канали из реда остају са ознаком \"Топ канал\"</string>
     <string name="top_channels_hide">Сакриј</string>
     <string name="top_channels_desc">Ред само са каналима, попут Канали које највише гледате на Почетној. Скривање скрива цео ред. Препознаје се на сваком језику.</string>
-    <string name="top_channels_sections">Одељци</string>
     <string name="top_channel_label">Топ канал</string>
     <string name="explore_topics">Истражите још тема</string>
     <string name="explore_topics_show">Прикажи</string>
@@ -494,7 +488,6 @@
     <string name="explore_topics_mark_desc">Теме из реда остају са ознаком \"Тема\"</string>
     <string name="explore_topics_hide">Сакриј</string>
     <string name="explore_topics_desc">Ред тема од којих свака отвара претрагу, попут Истражите још тема на Почетној. Скривање скрива цео ред. Препознаје се на сваком језику.</string>
-    <string name="explore_topics_sections">Одељци</string>
     <string name="explore_topic_label">Тема</string>
     <string name="categories_desc">Видеи на Почетној према категорији коју је изабрао аутор или теми коју YouTube у њима пронађе. Захтева ваш сопствени кључ за YouTube Data API.</string>
     <string name="categories_show">Прикажи</string>
@@ -517,7 +510,6 @@
     <string name="categories_tech_desc">Категорија Наука и технологија или технологија међу темама које YouTube пронађе у видеу</string>
     <string name="categories_tech_mark_desc">Видеи о науци и технологији остају на Почетној са ознаком \"Технологија\"</string>
     <string name="tech_label">Технологија</string>
-    <string name="sections_all">Сви</string>
     <string name="channel_pages">Странице канала</string>
     <string name="exclude_channel_from_hiding">Изузми канал из скривања</string>
     <string name="exclude_channel_from_hiding_title">Изузми %s из скривања</string>

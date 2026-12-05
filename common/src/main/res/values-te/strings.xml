@@ -513,7 +513,6 @@
     <string name="collaborations_mark_desc">సహకారాలు \"Collab\" లేబుల్‌తో ఫీడ్‌లలో ఉంటాయి</string>
     <string name="collaborations_hide">దాచు</string>
     <string name="collaborations_desc">ఛానెల్ \"X and Y\"గా చూపబడే వీడియో, ఇక్కడ X మరియు Y రెండూ ఛానెల్ పేర్లు. ప్రతి పేరు సైన్ ఇన్ చేయని ఛానెల్ శోధనతో ఒకసారి తనిఖీ చేయబడుతుంది. ఇంగ్లీష్ మాత్రమే.</string>
-    <string name="collaborations_sections">విభాగాలు</string>
     <string name="collaboration_mark">Collab</string>
     <string name="collaborators">సహకారులు</string>
     <string name="watch_later">తర్వాత చూడండి</string>
@@ -522,7 +521,6 @@
     <string name="watch_later_mark_desc">తర్వాత చూడండిలోని వీడియోలు \"తర్వాత చూడండి\" లేబుల్‌తో ఫీడ్‌లలో ఉంటాయి</string>
     <string name="watch_later_hide">దాచు</string>
     <string name="watch_later_desc">మీ తర్వాత చూడండి ప్లేజాబితాలో ఉన్న వీడియో. సైన్ ఇన్ చేసిన ఖాతా అవసరం. ఎంచుకున్న విభాగం తెరిచినప్పుడు, మరియు 15 నిమిషాల తర్వాత మళ్లీ ప్లేజాబితా చదవబడుతుంది.</string>
-    <string name="watch_later_sections">విభాగాలు</string>
     <string name="watch_later_label">తర్వాత చూడండి</string>
     <string name="shows">షోలు</string>
     <string name="shows_show">చూపించు</string>
@@ -530,7 +528,6 @@
     <string name="shows_mark_desc">షోలు \"షో\" లేబుల్‌తో ఫీడ్‌లలో ఉంటాయి</string>
     <string name="shows_hide">దాచు</string>
     <string name="shows_desc">సిఫార్సు చేసిన షోలలో ఉన్నటువంటి షో (పాడ్‌కాస్ట్), వీడియో నిడివి ఉండే చోట ఎపిసోడ్‌ల సంఖ్యతో. ప్రతి భాషలోనూ గుర్తించబడుతుంది.</string>
-    <string name="shows_sections">విభాగాలు</string>
     <string name="show_label">షో</string>
     <string name="members">సభ్యుల వీడియోలు</string>
     <string name="members_show">చూపించు</string>
@@ -538,7 +535,6 @@
     <string name="members_mark_desc">సభ్యుల వీడియోలు YouTube లేబుల్‌తో (సభ్యులకు మాత్రమే లేదా ముందుగా సభ్యులకు) ఫీడ్‌లలో ఉంటాయి</string>
     <string name="members_hide">దాచు</string>
     <string name="members_desc">ఛానెల్ సభ్యులు మాత్రమే చూడగలిగే వీడియోలు, ఇప్పుడు (సభ్యులకు మాత్రమే) లేదా అందరికంటే ముందు (ముందుగా సభ్యులకు). దాచినవి ఎప్పుడూ ప్లే కావు, తదుపరిగా కూడా. ప్రతి భాషలోనూ గుర్తించబడుతుంది.</string>
-    <string name="members_sections">విభాగాలు</string>
     <string name="members_only_label">సభ్యులకు మాత్రమే</string>
     <string name="streamed">స్ట్రీమ్ అయినది లేదా లైవ్</string>
     <string name="streamed_show">చూపించు</string>
@@ -546,7 +542,6 @@
     <string name="streamed_mark_desc">స్ట్రీమ్‌లు లేబుల్‌తో ఫీడ్‌లలో ఉంటాయి: ముగిసిన దాని తేదీలోని పదానికి బదులుగా \"స్ట్రీమ్ అయింది\", ఇప్పుడు లైవ్‌లో ఉన్న దానిపై \"లైవ్\"</string>
     <string name="streamed_hide">దాచు</string>
     <string name="streamed_desc">ముగిసిన లైవ్ స్ట్రీమ్, \"Streamed 5 hours ago\" లేదా \"Streamed live on Oct 6, 2026\"గా చూపబడుతుంది (ఇంగ్లీష్ మాత్రమే), లేదా ఇప్పుడు లైవ్‌లో ఉన్నది</string>
-    <string name="streamed_sections">విభాగాలు</string>
     <string name="streamed_label">స్ట్రీమ్ అయింది</string>
     <string name="live_label">లైవ్</string>
     <string name="top_channels">మీరు ఎక్కువగా చూసే ఛానెల్‌లు</string>
@@ -555,7 +550,6 @@
     <string name="top_channels_mark_desc">వరుసలోని ఛానెల్‌లు \"టాప్ ఛానెల్\" లేబుల్‌తో ఉంటాయి</string>
     <string name="top_channels_hide">దాచు</string>
     <string name="top_channels_desc">ఛానెల్‌లు మాత్రమే ఉన్న వరుస, హోమ్‌లోని మీరు ఎక్కువగా చూసే ఛానెల్‌లు వంటిది. దాచడం మొత్తం వరుసను దాచుతుంది. ప్రతి భాషలోనూ గుర్తించబడుతుంది.</string>
-    <string name="top_channels_sections">విభాగాలు</string>
     <string name="top_channel_label">టాప్ ఛానెల్</string>
     <string name="explore_topics">మరిన్ని అంశాలను అన్వేషించండి</string>
     <string name="explore_topics_show">చూపించు</string>
@@ -563,7 +557,6 @@
     <string name="explore_topics_mark_desc">వరుసలోని అంశాలు \"అంశం\" లేబుల్‌తో ఉంటాయి</string>
     <string name="explore_topics_hide">దాచు</string>
     <string name="explore_topics_desc">ప్రతిదీ ఒక శోధనను తెరిచే అంశాల వరుస, హోమ్‌లోని మరిన్ని అంశాలను అన్వేషించండి వంటిది. దాచడం మొత్తం వరుసను దాచుతుంది. ప్రతి భాషలోనూ గుర్తించబడుతుంది.</string>
-    <string name="explore_topics_sections">విభాగాలు</string>
     <string name="explore_topic_label">అంశం</string>
     <string name="categories_desc">అప్‌లోడర్ ఎంచుకున్న వర్గం లేదా YouTube వాటిలో కనుగొన్న అంశం ఆధారంగా హోమ్‌లోని వీడియోలు. మీ సొంత YouTube Data API కీ అవసరం.</string>
     <string name="categories_show">చూపించు</string>
@@ -586,7 +579,6 @@
     <string name="categories_tech_desc">సైన్స్ &amp; సాంకేతికత వర్గం, లేదా YouTube వీడియోలో కనుగొన్న అంశాలలో సాంకేతికత</string>
     <string name="categories_tech_mark_desc">సైన్స్ మరియు సాంకేతిక వీడియోలు \"టెక్\" లేబుల్‌తో హోమ్‌లో ఉంటాయి</string>
     <string name="tech_label">టెక్</string>
-    <string name="sections_all">అన్నీ</string>
     <string name="channel_pages">ఛానెల్ పేజీలు</string>
     <string name="exclude_channel_from_hiding">ఛానెల్‌ను దాచడం నుండి మినహాయించండి</string>
     <string name="exclude_channel_from_hiding_title">%sను దాచడం నుండి మినహాయించండి</string>

@@ -508,7 +508,6 @@
   <string name="collaborations_mark_desc">Współprace zostają w kanałach z etykietą \"Collab\"</string>
   <string name="collaborations_hide">Ukrywaj</string>
   <string name="collaborations_desc">Film, którego kanał jest pokazany jako \"X and Y\", gdzie X i Y to nazwy kanałów. Każda nazwa jest sprawdzana raz wyszukiwaniem kanałów bez logowania. Tylko po angielsku.</string>
-  <string name="collaborations_sections">Sekcje</string>
   <string name="collaboration_mark">Collab</string>
   <string name="collaborators">Współpracownicy</string>
   <string name="watch_later">Do obejrzenia</string>
@@ -517,7 +516,6 @@
   <string name="watch_later_mark_desc">Filmy z Do obejrzenia zostają w kanałach z etykietą \"Do obejrzenia\"</string>
   <string name="watch_later_hide">Ukrywaj</string>
   <string name="watch_later_desc">Film, który jest na Twojej playliście Do obejrzenia. Wymaga zalogowanego konta. Playlista jest wczytywana, gdy otwiera się wybrana sekcja, i ponownie, gdy ma 15 minut.</string>
-  <string name="watch_later_sections">Sekcje</string>
   <string name="watch_later_label">Do obejrzenia</string>
   <string name="shows">Programy</string>
   <string name="shows_show">Pokazuj</string>
@@ -525,7 +523,6 @@
   <string name="shows_mark_desc">Programy zostają w kanałach z etykietą \"Program\"</string>
   <string name="shows_hide">Ukrywaj</string>
   <string name="shows_desc">Program (podcast), taki jak w Polecanych programach, z liczbą odcinków tam, gdzie film ma długość. Wykrywany w każdym języku.</string>
-  <string name="shows_sections">Sekcje</string>
   <string name="show_label">Program</string>
   <string name="members">Filmy dla członków</string>
   <string name="members_show">Pokazuj</string>
@@ -533,7 +530,6 @@
   <string name="members_mark_desc">Filmy dla członków zostają w kanałach z etykietą YouTube (tylko dla członków lub najpierw dla członków)</string>
   <string name="members_hide">Ukrywaj</string>
   <string name="members_desc">Filmy, które mogą oglądać tylko członkowie kanału, teraz (tylko dla członków) lub przed wszystkimi innymi (najpierw dla członków). Ukryte nigdy nie są odtwarzane, nawet jako następne. Wykrywane w każdym języku.</string>
-  <string name="members_sections">Sekcje</string>
   <string name="members_only_label">Tylko dla członków</string>
   <string name="streamed">Transmitowane lub na żywo</string>
   <string name="streamed_show">Pokazuj</string>
@@ -541,7 +537,6 @@
   <string name="streamed_mark_desc">Transmisje zostają w kanałach z etykietą: \"Transmitowano\" zamiast słowa w dacie zakończonej, \"Na żywo\" przy trwającej</string>
   <string name="streamed_hide">Ukrywaj</string>
   <string name="streamed_desc">Zakończona transmisja na żywo, pokazana jako \"Streamed 5 hours ago\" lub \"Streamed live on Oct 6, 2026\" (tylko po angielsku), albo trwająca teraz</string>
-  <string name="streamed_sections">Sekcje</string>
   <string name="streamed_label">Transmitowano</string>
   <string name="live_label">Na żywo</string>
   <string name="top_channels">Najczęściej oglądane kanały</string>
@@ -550,7 +545,6 @@
   <string name="top_channels_mark_desc">Kanały z wiersza zostają z etykietą \"Top kanał\"</string>
   <string name="top_channels_hide">Ukrywaj</string>
   <string name="top_channels_desc">Wiersz samych kanałów, taki jak Najczęściej oglądane kanały na Stronie głównej. Ukrycie ukrywa cały wiersz. Wykrywany w każdym języku.</string>
-  <string name="top_channels_sections">Sekcje</string>
   <string name="top_channel_label">Top kanał</string>
   <string name="explore_topics">Poznaj więcej tematów</string>
   <string name="explore_topics_show">Pokazuj</string>
@@ -558,7 +552,6 @@
   <string name="explore_topics_mark_desc">Tematy z wiersza zostają z etykietą \"Temat\"</string>
   <string name="explore_topics_hide">Ukrywaj</string>
   <string name="explore_topics_desc">Wiersz tematów, z których każdy otwiera wyszukiwanie, taki jak Poznaj więcej tematów na Stronie głównej. Ukrycie ukrywa cały wiersz. Wykrywany w każdym języku.</string>
-  <string name="explore_topics_sections">Sekcje</string>
   <string name="explore_topic_label">Temat</string>
   <string name="categories_desc">Filmy na Stronie głównej według kategorii wybranej przez autora lub tematu, który YouTube w nich znajduje. Wymaga własnego klucza YouTube Data API.</string>
   <string name="categories_show">Pokazuj</string>
@@ -581,7 +574,6 @@
   <string name="categories_tech_desc">Kategoria Nauka i technika lub technologia wśród tematów, które YouTube znajduje w filmie</string>
   <string name="categories_tech_mark_desc">Filmy o nauce i technice zostają na Stronie głównej z etykietą \"Technika\"</string>
   <string name="tech_label">Technika</string>
-  <string name="sections_all">Wszystkie</string>
   <string name="channel_pages">Strony kanałów</string>
   <string name="exclude_channel_from_hiding">Wyklucz kanał z ukrywania</string>
   <string name="exclude_channel_from_hiding_title">Wyklucz %s z ukrywania</string>

@@ -500,7 +500,6 @@
   <string name="collaborations_mark_desc">Koostööd jäävad voogudesse märgisega \"Collab\"</string>
   <string name="collaborations_hide">Peida</string>
   <string name="collaborations_desc">Video, mille kanal on kuvatud kujul \"X and Y\", kus X ja Y on mõlemad kanalite nimed. Iga nime kontrollitakse üks kord sisselogimata kanaliotsinguga. Ainult inglise keeles.</string>
-  <string name="collaborations_sections">Jaotised</string>
   <string name="collaboration_mark">Collab</string>
   <string name="collaborators">Kaastöötajad</string>
   <string name="watch_later">Vaata hiljem</string>
@@ -509,7 +508,6 @@
   <string name="watch_later_mark_desc">Loendi Vaata hiljem videod jäävad voogudesse märgisega \"Hiljem\"</string>
   <string name="watch_later_hide">Peida</string>
   <string name="watch_later_desc">Video, mis on sinu esitusloendis Vaata hiljem. Nõuab sisselogitud kontot. Esitusloend loetakse valitud jaotise avamisel ja uuesti, kui see on 15 minutit vana.</string>
-  <string name="watch_later_sections">Jaotised</string>
   <string name="watch_later_label">Hiljem</string>
   <string name="shows">Saated</string>
   <string name="shows_show">Näita</string>
@@ -517,7 +515,6 @@
   <string name="shows_mark_desc">Saated jäävad voogudesse märgisega \"Saade\"</string>
   <string name="shows_hide">Peida</string>
   <string name="shows_desc">Saade (podcast) nagu jaotises Soovitatud saated, kus video pikkuse kohal on osade arv. Tuvastatakse igas keeles.</string>
-  <string name="shows_sections">Jaotised</string>
   <string name="show_label">Saade</string>
   <string name="members">Liikmete videod</string>
   <string name="members_show">Näita</string>
@@ -525,7 +522,6 @@
   <string name="members_mark_desc">Liikmete videod jäävad voogudesse YouTube\'i märgisega (ainult liikmetele või esmalt liikmetele)</string>
   <string name="members_hide">Peida</string>
   <string name="members_desc">Videod, mida saavad vaadata ainult kanali liikmed, praegu (ainult liikmetele) või enne kõiki teisi (esmalt liikmetele). Peidetuid ei esitata kunagi, isegi mitte järgmisena. Tuvastatakse igas keeles.</string>
-  <string name="members_sections">Jaotised</string>
   <string name="members_only_label">Ainult liikmetele</string>
   <string name="streamed">Voogesitatud või otse</string>
   <string name="streamed_show">Näita</string>
@@ -533,7 +529,6 @@
   <string name="streamed_mark_desc">Ülekanded jäävad voogudesse märgisega: \"Voogesitatud\" lõppenud ülekande kuupäeva sõna asemel, \"Otse\" praegu toimuval</string>
   <string name="streamed_hide">Peida</string>
   <string name="streamed_desc">Lõppenud otseülekanne, mis on kuvatud kujul \"Streamed 5 hours ago\" või \"Streamed live on Oct 6, 2026\" (ainult inglise keeles), või praegu toimuv</string>
-  <string name="streamed_sections">Jaotised</string>
   <string name="streamed_label">Voogesitatud</string>
   <string name="live_label">Otse</string>
   <string name="top_channels">Kanalid, mida vaatad kõige rohkem</string>
@@ -542,7 +537,6 @@
   <string name="top_channels_mark_desc">Rea kanalid jäävad märgisega \"Tippkanal\"</string>
   <string name="top_channels_hide">Peida</string>
   <string name="top_channels_desc">Ainult kanalitest koosnev rida, nagu avalehe Kanalid, mida vaatad kõige rohkem. Peitmine peidab kogu rea. Tuvastatakse igas keeles.</string>
-  <string name="top_channels_sections">Jaotised</string>
   <string name="top_channel_label">Tippkanal</string>
   <string name="explore_topics">Avasta veel teemasid</string>
   <string name="explore_topics_show">Näita</string>
@@ -550,7 +544,6 @@
   <string name="explore_topics_mark_desc">Rea teemad jäävad märgisega \"Teema\"</string>
   <string name="explore_topics_hide">Peida</string>
   <string name="explore_topics_desc">Teemade rida, millest igaüks avab otsingu, nagu avalehe Avasta veel teemasid. Peitmine peidab kogu rea. Tuvastatakse igas keeles.</string>
-  <string name="explore_topics_sections">Jaotised</string>
   <string name="explore_topic_label">Teema</string>
   <string name="categories_desc">Avalehe videod üleslaadija valitud kategooria või YouTube\'i neist leitud teema järgi. Nõuab sinu enda YouTube Data API võtit.</string>
   <string name="categories_show">Näita</string>
@@ -573,7 +566,6 @@
   <string name="categories_tech_desc">Kategooria Teadus ja tehnoloogia või tehnoloogia teemade seas, mida YouTube videost leiab</string>
   <string name="categories_tech_mark_desc">Teadus- ja tehnikavideod jäävad avalehele märgisega \"Tehnika\"</string>
   <string name="tech_label">Tehnika</string>
-  <string name="sections_all">Kõik</string>
   <string name="channel_pages">Kanalilehed</string>
   <string name="exclude_channel_from_hiding">Jäta kanal peitmisest välja</string>
   <string name="exclude_channel_from_hiding_title">Jäta peitmisest välja: %s</string>

@@ -512,7 +512,6 @@
     <string name="collaborations_mark_desc">İş birlikleri akışlarda \"Collab\" etiketiyle kalır</string>
     <string name="collaborations_hide">Gizle</string>
     <string name="collaborations_desc">Kanalı \"X and Y\" olarak görünen, X ve Y\'nin ikisinin de kanal adı olduğu video. Her ad, oturum açmadan yapılan bir kanal aramasıyla bir kez denetlenir. Yalnızca İngilizce.</string>
-    <string name="collaborations_sections">Bölümler</string>
     <string name="collaboration_mark">Collab</string>
     <string name="collaborators">Ortak çalışanlar</string>
     <string name="watch_later">Daha sonra izle</string>
@@ -521,7 +520,6 @@
     <string name="watch_later_mark_desc">Daha sonra izle videoları akışlarda \"Sonra izle\" etiketiyle kalır</string>
     <string name="watch_later_hide">Gizle</string>
     <string name="watch_later_desc">Daha sonra izle oynatma listenizdeki bir video. Oturum açılmış bir hesap gerekir. Liste, seçilen bir bölüm açıldığında ve 15 dakikalık olduğunda yeniden okunur.</string>
-    <string name="watch_later_sections">Bölümler</string>
     <string name="watch_later_label">Sonra izle</string>
     <string name="shows">Programlar</string>
     <string name="shows_show">Göster</string>
@@ -529,7 +527,6 @@
     <string name="shows_mark_desc">Programlar akışlarda \"Program\" etiketiyle kalır</string>
     <string name="shows_hide">Gizle</string>
     <string name="shows_desc">Önerilen programlardakiler gibi, bir videonun süresinin yerinde bölüm sayısı olan bir program (podcast). Her dilde tanınır.</string>
-    <string name="shows_sections">Bölümler</string>
     <string name="show_label">Program</string>
     <string name="members">Üye videoları</string>
     <string name="members_show">Göster</string>
@@ -537,7 +534,6 @@
     <string name="members_mark_desc">Üye videoları akışlarda YouTube etiketiyle kalır (yalnızca üyelere veya önce üyelere)</string>
     <string name="members_hide">Gizle</string>
     <string name="members_desc">Yalnızca kanal üyelerinin izleyebildiği videolar: şimdi (yalnızca üyelere) veya herkesten önce (önce üyelere). Gizlenenler, sonraki olarak bile asla oynatılmaz. Her dilde tanınır.</string>
-    <string name="members_sections">Bölümler</string>
     <string name="members_only_label">Yalnızca üyelere</string>
     <string name="streamed">Yayınlanmış veya canlı</string>
     <string name="streamed_show">Göster</string>
@@ -545,7 +541,6 @@
     <string name="streamed_mark_desc">Yayınlar akışlarda bir etiketle kalır: biten bir yayının tarihindeki kelimenin yerine \"Yayınlandı\", şu an canlı olanda \"Canlı\"</string>
     <string name="streamed_hide">Gizle</string>
     <string name="streamed_desc">\"Streamed 5 hours ago\" veya \"Streamed live on Oct 6, 2026\" olarak gösterilen (yalnızca İngilizce) biten bir canlı yayın ya da şu an canlı olan bir yayın</string>
-    <string name="streamed_sections">Bölümler</string>
     <string name="streamed_label">Yayınlandı</string>
     <string name="live_label">Canlı</string>
     <string name="top_channels">En çok izlediğiniz kanallar</string>
@@ -554,7 +549,6 @@
     <string name="top_channels_mark_desc">Satırdaki kanallar \"Öne çıkan kanal\" etiketiyle kalır</string>
     <string name="top_channels_hide">Gizle</string>
     <string name="top_channels_desc">Ana Sayfa\'daki En çok izlediğiniz kanallar gibi yalnızca kanallardan oluşan bir satır. Gizlemek tüm satırı gizler. Her dilde tanınır.</string>
-    <string name="top_channels_sections">Bölümler</string>
     <string name="top_channel_label">Öne çıkan kanal</string>
     <string name="explore_topics">Daha fazla konu keşfedin</string>
     <string name="explore_topics_show">Göster</string>
@@ -562,7 +556,6 @@
     <string name="explore_topics_mark_desc">Satırdaki konular \"Konu\" etiketiyle kalır</string>
     <string name="explore_topics_hide">Gizle</string>
     <string name="explore_topics_desc">Ana Sayfa\'daki Daha fazla konu keşfedin gibi, her biri bir arama açan konulardan oluşan bir satır. Gizlemek tüm satırı gizler. Her dilde tanınır.</string>
-    <string name="explore_topics_sections">Bölümler</string>
     <string name="explore_topic_label">Konu</string>
     <string name="categories_desc">Ana Sayfa\'daki videolar, yükleyenin seçtiği kategoriye veya YouTube\'un içlerinde bulduğu bir konuya göre. Kendi YouTube Data API anahtarınızı gerektirir.</string>
     <string name="categories_show">Göster</string>
@@ -585,7 +578,6 @@
     <string name="categories_tech_desc">Bilim ve Teknoloji kategorisi veya YouTube\'un videoda bulduğu konular arasında teknoloji</string>
     <string name="categories_tech_mark_desc">Bilim ve teknoloji videoları Ana Sayfa\'da \"Teknoloji\" etiketiyle kalır</string>
     <string name="tech_label">Teknoloji</string>
-    <string name="sections_all">Tümü</string>
     <string name="channel_pages">Kanal sayfaları</string>
     <string name="exclude_channel_from_hiding">Kanalı gizlemeden hariç tut</string>
     <string name="exclude_channel_from_hiding_title">Gizlemeden hariç tut: %s</string>
