@@ -268,6 +268,8 @@
   <string name="hide_content_duplicates_desc">चुने गए अनुभागों में हर वीडियो केवल एक बार दिखता है। जिस पहली पंक्ति में वह है, वह उसे रखती है; नीचे की पंक्तियाँ और किसी पंक्ति द्वारा बाद में लोड किए गए कार्ड उसे छोड़ देते हैं।</string>
   <string name="hide_content_channel_groups_subscriptions_row">होम में सदस्यता पंक्ति</string>
   <string name="hide_content_channel_groups_desc">आपके सदस्यता समूहों के चैनलों के वीडियो चुने गए अनुभागों से हटा दिए जाते हैं। होम का मतलब YouTube की पंक्तियाँ है: होम में जोड़ी गई पंक्तियों में से केवल सदस्यता पंक्ति उन्हें छोड़ती है।</string>
+  <string name="subscribed_channels">सदस्यता लिए गए चैनल</string>
+  <string name="hide_content_subscribed_channels_desc">जिन चैनलों की आपने सदस्यता ली है, उनके वीडियो चुने गए अनुभागों से हटा दिए जाते हैं। होम का मतलब YouTube की सुझाई पंक्तियाँ है: हाल ही में अपलोड किए गए, देखना जारी रखें, बाद में देखें या होम में जोड़ी गई पंक्तियाँ नहीं।</string>
   <string name="hide_content_categories">श्रेणियाँ</string>
   <string name="hide_content_categories_needs_key">श्रेणियाँ अनलॉक करने के लिए सिस्टम &gt; सामान्य &gt; API कुंजियाँ में YouTube Data API कुंजी दर्ज करें</string>
   <string name="content_filtering_filtering">सामग्री छिपाएँ या चिह्नित करें</string>
@@ -473,7 +475,6 @@
   <string name="collaborations_mark_desc">सहयोग \"Collab\" लेबल के साथ फ़ीड में बने रहते हैं</string>
   <string name="collaborations_hide">छिपाएँ</string>
   <string name="collaborations_desc">ऐसा वीडियो जिसका चैनल \"X and Y\" के रूप में दिखता है, जहाँ X और Y दोनों चैनल के नाम हैं। हर नाम को साइन इन किए बिना चैनल खोज से एक बार जाँचा जाता है। केवल अंग्रेज़ी।</string>
-  <string name="collaborations_sections">अनुभाग</string>
   <string name="collaboration_mark">Collab</string>
   <string name="collaborators">सहयोगी</string>
   <string name="watch_later">बाद में देखें</string>
@@ -482,7 +483,6 @@
   <string name="watch_later_mark_desc">बाद में देखें के वीडियो \"बाद में देखें\" लेबल के साथ फ़ीड में बने रहते हैं</string>
   <string name="watch_later_hide">छिपाएँ</string>
   <string name="watch_later_desc">ऐसा वीडियो जो आपकी बाद में देखें प्लेलिस्ट में है। साइन इन किया हुआ खाता चाहिए। चुना गया अनुभाग खुलने पर प्लेलिस्ट पढ़ी जाती है, और 15 मिनट पुरानी होने पर फिर से।</string>
-  <string name="watch_later_sections">अनुभाग</string>
   <string name="watch_later_label">बाद में देखें</string>
   <string name="shows">शो</string>
   <string name="shows_show">दिखाएँ</string>
@@ -490,7 +490,6 @@
   <string name="shows_mark_desc">शो \"शो\" लेबल के साथ फ़ीड में बने रहते हैं</string>
   <string name="shows_hide">छिपाएँ</string>
   <string name="shows_desc">अनुशंसित शो जैसा शो (पॉडकास्ट), जिसमें वीडियो की अवधि की जगह एपिसोड की संख्या होती है। हर भाषा में पहचाना जाता है।</string>
-  <string name="shows_sections">अनुभाग</string>
   <string name="show_label">शो</string>
   <string name="members">सदस्यों के वीडियो</string>
   <string name="members_show">दिखाएँ</string>
@@ -498,7 +497,6 @@
   <string name="members_mark_desc">सदस्यों के वीडियो YouTube के लेबल (सिर्फ़ सदस्यों के लिए या पहले सदस्यों के लिए) के साथ फ़ीड में बने रहते हैं</string>
   <string name="members_hide">छिपाएँ</string>
   <string name="members_desc">ऐसे वीडियो जिन्हें सिर्फ़ चैनल के सदस्य देख सकते हैं, अभी (सिर्फ़ सदस्यों के लिए) या सबसे पहले (पहले सदस्यों के लिए)। छिपे हुए वीडियो कभी नहीं चलाए जाते, अगले वीडियो के रूप में भी नहीं। हर भाषा में पहचाना जाता है।</string>
-  <string name="members_sections">अनुभाग</string>
   <string name="members_only_label">सिर्फ़ सदस्यों के लिए</string>
   <string name="streamed">स्ट्रीम हो चुका या लाइव</string>
   <string name="streamed_show">दिखाएँ</string>
@@ -506,7 +504,6 @@
   <string name="streamed_mark_desc">स्ट्रीम एक लेबल के साथ फ़ीड में बनी रहती हैं: खत्म हो चुकी स्ट्रीम की तारीख के शब्द की जगह \"स्ट्रीम हुआ\", अभी लाइव स्ट्रीम पर \"लाइव\"</string>
   <string name="streamed_hide">छिपाएँ</string>
   <string name="streamed_desc">खत्म हो चुकी लाइव स्ट्रीम, जो \"Streamed 5 hours ago\" या \"Streamed live on Oct 6, 2026\" के रूप में दिखती है (केवल अंग्रेज़ी), या जो अभी लाइव है</string>
-  <string name="streamed_sections">अनुभाग</string>
   <string name="streamed_label">स्ट्रीम हुआ</string>
   <string name="live_label">लाइव</string>
   <string name="top_channels">आपके सबसे ज़्यादा देखे जाने वाले चैनल</string>
@@ -515,7 +512,6 @@
   <string name="top_channels_mark_desc">पंक्ति के चैनल \"टॉप चैनल\" लेबल के साथ बने रहते हैं</string>
   <string name="top_channels_hide">छिपाएँ</string>
   <string name="top_channels_desc">केवल चैनलों की पंक्ति, जैसे होम में आपके सबसे ज़्यादा देखे जाने वाले चैनल। इसे छिपाने से पूरी पंक्ति छिप जाती है। हर भाषा में पहचानी जाती है।</string>
-  <string name="top_channels_sections">अनुभाग</string>
   <string name="top_channel_label">टॉप चैनल</string>
   <string name="explore_topics">और विषय खोजें</string>
   <string name="explore_topics_show">दिखाएँ</string>
@@ -523,7 +519,6 @@
   <string name="explore_topics_mark_desc">पंक्ति के विषय \"विषय\" लेबल के साथ बने रहते हैं</string>
   <string name="explore_topics_hide">छिपाएँ</string>
   <string name="explore_topics_desc">विषयों की पंक्ति जिनमें से हर एक खोज खोलता है, जैसे होम में और विषय खोजें। इसे छिपाने से पूरी पंक्ति छिप जाती है। हर भाषा में पहचानी जाती है।</string>
-  <string name="explore_topics_sections">अनुभाग</string>
   <string name="explore_topic_label">विषय</string>
   <string name="categories_desc">होम के वीडियो, अपलोड करने वाले की चुनी श्रेणी या YouTube को उनमें मिले विषय के अनुसार। आपकी अपनी YouTube Data API कुंजी चाहिए।</string>
   <string name="categories_show">दिखाएँ</string>
@@ -546,7 +541,6 @@
   <string name="categories_tech_desc">विज्ञान और तकनीक श्रेणी, या YouTube को वीडियो में मिले विषयों में तकनीक</string>
   <string name="categories_tech_mark_desc">विज्ञान और तकनीक वीडियो \"तकनीक\" लेबल के साथ होम में बने रहते हैं</string>
   <string name="tech_label">तकनीक</string>
-  <string name="sections_all">सभी</string>
   <string name="channel_pages">चैनल पेज</string>
   <string name="exclude_channel_from_hiding">चैनल को छिपाने से बाहर रखें</string>
   <string name="exclude_channel_from_hiding_title">%s को छिपाने से बाहर रखें</string>

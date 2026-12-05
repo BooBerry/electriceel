@@ -275,6 +275,8 @@
   <string name="hide_content_duplicates_desc">Vsak videoposnetek se v označenih razdelkih prikaže samo enkrat. Obdrži ga prva vrstica, ki ga ima; vrstice pod njo in kartice, ki jih vrstica naloži pozneje, ga izpustijo.</string>
   <string name="hide_content_channel_groups_subscriptions_row">Vrstica Naročnine v Domov</string>
   <string name="hide_content_channel_groups_desc">Videoposnetki kanalov iz tvojih skupin naročnin so izpuščeni iz označenih razdelkov. Domov so vrstice YouTuba: od vrstic, dodanih v Domov, jih izpusti samo vrstica Naročnine.</string>
+  <string name="subscribed_channels">Naročeni kanali</string>
+  <string name="hide_content_subscribed_channels_desc">Videoposnetki kanalov, na katere si naročen, so izpuščeni iz označenih razdelkov. Domov so vrstice, ki jih priporoča YouTube: ne Nedavno naloženo, Nadaljuj z ogledom, Za poznejši ogled ali vrstice, dodane v Domov.</string>
   <string name="hide_content_categories">Kategorije</string>
   <string name="hide_content_categories_needs_key">Vnesi ključ YouTube Data API v Sistem &gt; Splošno &gt; Ključi API, da odkleneš kategorije</string>
   <string name="content_filtering_filtering">Skrij ali označi vsebino</string>
@@ -545,7 +547,6 @@
   <string name="collaborations_mark_desc">Sodelovanja ostanejo v virih z oznako \"Collab\"</string>
   <string name="collaborations_hide">Skrij</string>
   <string name="collaborations_desc">Videoposnetek, katerega kanal je prikazan kot \"X and Y\", kjer sta X in Y imeni kanalov. Vsako ime se enkrat preveri z iskanjem kanalov brez prijave. Samo v angleščini.</string>
-  <string name="collaborations_sections">Razdelki</string>
   <string name="collaboration_mark">Collab</string>
   <string name="collaborators">Sodelavci</string>
   <string name="watch_later">Za poznejši ogled</string>
@@ -554,7 +555,6 @@
   <string name="watch_later_mark_desc">Videoposnetki iz Za poznejši ogled ostanejo v virih z oznako \"Pozneje\"</string>
   <string name="watch_later_hide">Skrij</string>
   <string name="watch_later_desc">Videoposnetek, ki je na tvojem seznamu Za poznejši ogled. Zahteva prijavljen račun. Seznam se prebere, ko se odpre izbrani razdelek, in znova, ko je star 15 minut.</string>
-  <string name="watch_later_sections">Razdelki</string>
   <string name="watch_later_label">Pozneje</string>
   <string name="shows">Oddaje</string>
   <string name="shows_show">Prikaži</string>
@@ -562,7 +562,6 @@
   <string name="shows_mark_desc">Oddaje ostanejo v virih z oznako \"Oddaja\"</string>
   <string name="shows_hide">Skrij</string>
   <string name="shows_desc">Oddaja (podkast), kot tiste v Priporočenih oddajah, s številom epizod tam, kjer ima videoposnetek dolžino. Prepozna se v vsakem jeziku.</string>
-  <string name="shows_sections">Razdelki</string>
   <string name="show_label">Oddaja</string>
   <string name="members">Videoposnetki za člane</string>
   <string name="members_show">Prikaži</string>
@@ -570,7 +569,6 @@
   <string name="members_mark_desc">Videoposnetki za člane ostanejo v virih z oznako YouTube (samo za člane ali najprej za člane)</string>
   <string name="members_hide">Skrij</string>
   <string name="members_desc">Videoposnetki, ki jih lahko gledajo samo člani kanala, zdaj (samo za člane) ali pred vsemi drugimi (najprej za člane). Skriti se nikoli ne predvajajo, niti kot naslednji. Prepozna se v vsakem jeziku.</string>
-  <string name="members_sections">Razdelki</string>
   <string name="members_only_label">Samo za člane</string>
   <string name="streamed">Predvajano ali v živo</string>
   <string name="streamed_show">Prikaži</string>
@@ -578,7 +576,6 @@
   <string name="streamed_mark_desc">Prenosi ostanejo v virih z oznako: \"Predvajano\" namesto besede v datumu končanega, \"V živo\" na tistem, ki je zdaj v živo</string>
   <string name="streamed_hide">Skrij</string>
   <string name="streamed_desc">Končan prenos v živo, prikazan kot \"Streamed 5 hours ago\" ali \"Streamed live on Oct 6, 2026\" (samo v angleščini), ali tisti, ki je zdaj v živo</string>
-  <string name="streamed_sections">Razdelki</string>
   <string name="streamed_label">Predvajano</string>
   <string name="live_label">V živo</string>
   <string name="top_channels">Kanali, ki jih najbolj gledaš</string>
@@ -587,7 +584,6 @@
   <string name="top_channels_mark_desc">Kanali vrstice ostanejo z oznako \"Top kanal\"</string>
   <string name="top_channels_hide">Skrij</string>
   <string name="top_channels_desc">Vrstica samo s kanali, kot Kanali, ki jih najbolj gledaš v Domov. Skrivanje skrije celo vrstico. Prepozna se v vsakem jeziku.</string>
-  <string name="top_channels_sections">Razdelki</string>
   <string name="top_channel_label">Top kanal</string>
   <string name="explore_topics">Raziskuj več tem</string>
   <string name="explore_topics_show">Prikaži</string>
@@ -595,7 +591,6 @@
   <string name="explore_topics_mark_desc">Teme vrstice ostanejo z oznako \"Tema\"</string>
   <string name="explore_topics_hide">Skrij</string>
   <string name="explore_topics_desc">Vrstica tem, od katerih vsaka odpre iskanje, kot Raziskuj več tem v Domov. Skrivanje skrije celo vrstico. Prepozna se v vsakem jeziku.</string>
-  <string name="explore_topics_sections">Razdelki</string>
   <string name="explore_topic_label">Tema</string>
   <string name="categories_desc">Videoposnetki v Domov po kategoriji, ki jo je izbral avtor, ali temi, ki jo YouTube najde v njih. Zahteva tvoj lastni ključ YouTube Data API.</string>
   <string name="categories_show">Prikaži</string>
@@ -618,7 +613,6 @@
   <string name="categories_tech_desc">Kategorija Znanost in tehnologija ali tehnologija med temami, ki jih YouTube najde v videoposnetku</string>
   <string name="categories_tech_mark_desc">Videoposnetki o znanosti in tehnologiji ostanejo v Domov z oznako \"Tehnologija\"</string>
   <string name="tech_label">Tehnologija</string>
-  <string name="sections_all">Vsi</string>
   <string name="channel_pages">Strani kanalov</string>
   <string name="exclude_channel_from_hiding">Izvzemi kanal iz skrivanja</string>
   <string name="exclude_channel_from_hiding_title">Izvzemi %s iz skrivanja</string>

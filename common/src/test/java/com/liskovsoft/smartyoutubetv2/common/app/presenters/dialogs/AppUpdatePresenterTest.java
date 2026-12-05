@@ -5,10 +5,15 @@ import android.content.Context;
 
 import com.liskovsoft.appupdatechecker2.AppUpdateChecker;
 import com.liskovsoft.appupdatechecker2.AppUpdateCheckerListener;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlayerFailureLog;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.UpdateErrors;
 
+import org.json.JSONObject;
 import org.junit.After;
 import org.junit.Before;
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
@@ -19,18 +24,24 @@ import org.robolectric.shadows.ShadowToast;
 import java.io.File;
 import java.net.UnknownHostException;
 import java.time.Duration;
+import java.util.List;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 28)
 public class AppUpdatePresenterTest {
+    @Rule
+    public TemporaryFolder mFolder = new TemporaryFolder();
     private Activity mActivity;
     private CountingPresenter mPresenter;
 
     @Before
     public void setUp() {
+        PlayerFailureLog.useForTesting(mFolder.getRoot());
         mActivity = Robolectric.buildActivity(Activity.class).setup().get();
         mPresenter = new CountingPresenter(mActivity);
     }
@@ -38,6 +49,7 @@ public class AppUpdatePresenterTest {
     @After
     public void tearDown() {
         AppUpdatePresenter.unhold();
+        PlayerFailureLog.useForTesting(null);
     }
 
     /**
@@ -122,6 +134,60 @@ public class AppUpdatePresenterTest {
         idle(60_000);
         assertEquals(1, mPresenter.mChecks);
         assertNull(ShadowToast.getTextOfLatestToast());
+    }
+
+    /**
+     * Each failed attempt is recorded for Submit data, with the wait before the next; the last, the one the user is told of, without
+     */
+    @Test
+    public void forcedCheck_eachFailureRecorded() throws Exception {
+        mPresenter.start(true);
+        fail();
+        idle(10_000);
+        fail();
+        idle(20_000);
+        fail();
+
+        List<JSONObject> failures = PlayerFailureLog.instance(mActivity).readAll();
+
+        // The same error again within a minute: the first and the last, the one between counted (see PlayerFailureLog)
+        assertEquals(2, failures.size());
+        JSONObject first = failures.get(0);
+        assertEquals(UpdateErrors.KIND_UPDATE_ERROR, first.getString("kind"));
+        assertEquals(UpdateErrors.TRIGGER_MANUAL, first.getJSONObject("details").getString("trigger"));
+        assertEquals(1, first.getJSONObject("details").getInt("attempt"));
+        assertEquals(10_000, first.getJSONObject("details").getLong("retryInMs"));
+        JSONObject last = failures.get(1);
+        assertEquals(3, last.getJSONObject("details").getInt("attempt"));
+        assertFalse(last.getJSONObject("details").has("retryInMs"));
+        assertEquals(1, last.getInt("repeats"));
+    }
+
+    /**
+     * The check at startup, which says nothing to the user: recorded too, a skipped one not
+     */
+    @Test
+    public void startupCheck_failureRecorded() throws Exception {
+        mPresenter.onUpdateError(new IllegalStateException(AppUpdateCheckerListener.UPDATE_CHECK_DISABLED));
+        mPresenter.onUpdateError(new UnknownHostException("github.com"));
+
+        List<JSONObject> failures = PlayerFailureLog.instance(mActivity).readAll();
+
+        assertEquals(1, failures.size());
+        assertEquals(UpdateErrors.TRIGGER_STARTUP, failures.get(0).getJSONObject("details").getString("trigger"));
+        assertEquals(1, failures.get(0).getJSONObject("details").getInt("attempt"));
+        assertNull(ShadowToast.getTextOfLatestToast());
+    }
+
+    /**
+     * Up to date isn't a failure
+     */
+    @Test
+    public void forcedCheck_latestVersionNotRecorded() {
+        mPresenter.start(true);
+        mPresenter.onUpdateError(new IllegalStateException(AppUpdateCheckerListener.LATEST_VERSION));
+
+        assertTrue(PlayerFailureLog.instance(mActivity).readAll().isEmpty());
     }
 
     private void fail() {

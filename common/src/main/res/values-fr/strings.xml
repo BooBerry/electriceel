@@ -277,6 +277,8 @@
   <string name="hide_content_duplicates_desc">Chaque vidéo n\'apparaît qu\'une fois dans les sections cochées : dans la première rangée qui la contient. Les rangées suivantes et les cartes chargées plus tard l\'omettent.</string>
   <string name="hide_content_channel_groups_subscriptions_row">Rangée Abonnements de l\'Accueil</string>
   <string name="hide_content_channel_groups_desc">Les vidéos des chaînes de vos groupes d\'abonnements sont exclues des sections cochées. Accueil désigne les rangées de YouTube : parmi les rangées ajoutées à l\'Accueil, seule la rangée Abonnements les exclut.</string>
+  <string name="subscribed_channels">Chaînes abonnées</string>
+  <string name="hide_content_subscribed_channels_desc">Les vidéos des chaînes auxquelles vous êtes abonné sont exclues des sections cochées. Accueil désigne les rangées que YouTube recommande : pas Mises en ligne récemment, Reprendre la lecture, À regarder plus tard ni les rangées ajoutées à l\'Accueil.</string>
   <string name="hide_content_categories">Catégories</string>
   <string name="hide_content_categories_needs_key">Saisissez une clé YouTube Data API dans Système &gt; Général &gt; Clés API pour débloquer les catégories</string>
   <string name="content_filtering_filtering">Masquer ou marquer du contenu</string>
@@ -490,7 +492,6 @@
   <string name="collaborations_mark_desc">Les collaborations restent dans les flux avec l\'étiquette \"Collab\"</string>
   <string name="collaborations_hide">Masquer</string>
   <string name="collaborations_desc">Une vidéo dont la chaîne s\'affiche \"X and Y\", X et Y étant des noms de chaîne. Chaque nom est vérifié une fois par une recherche de chaîne sans connexion. Anglais uniquement.</string>
-  <string name="collaborations_sections">Sections</string>
   <string name="collaboration_mark">Collab</string>
   <string name="collaborators">Collaborateurs</string>
   <string name="watch_later">À regarder plus tard</string>
@@ -499,7 +500,6 @@
   <string name="watch_later_mark_desc">Les vidéos de À regarder plus tard restent dans les flux avec l\'étiquette \"Plus tard\"</string>
   <string name="watch_later_hide">Masquer</string>
   <string name="watch_later_desc">Une vidéo de votre playlist À regarder plus tard. Nécessite un compte connecté. La playlist est lue à l\'ouverture d\'une section choisie, puis à nouveau quand elle a 15 minutes.</string>
-  <string name="watch_later_sections">Sections</string>
   <string name="watch_later_label">Plus tard</string>
   <string name="shows">Émissions</string>
   <string name="shows_show">Afficher</string>
@@ -507,7 +507,6 @@
   <string name="shows_mark_desc">Les émissions restent dans les flux avec l\'étiquette \"Émission\"</string>
   <string name="shows_hide">Masquer</string>
   <string name="shows_desc">Une émission (podcast) comme celles des émissions recommandées, avec le nombre d\'épisodes à la place de la durée d\'une vidéo. Détectée dans toutes les langues.</string>
-  <string name="shows_sections">Sections</string>
   <string name="show_label">Émission</string>
   <string name="members">Vidéos pour les membres</string>
   <string name="members_show">Afficher</string>
@@ -515,7 +514,6 @@
   <string name="members_mark_desc">Les vidéos pour les membres restent dans les flux avec l\'étiquette de YouTube (réservé aux membres ou d\'abord pour les membres)</string>
   <string name="members_hide">Masquer</string>
   <string name="members_desc">Des vidéos que seuls les membres d\'une chaîne peuvent regarder, maintenant (réservé aux membres) ou avant tout le monde (d\'abord pour les membres). Celles qui sont masquées ne sont jamais lues, même à la suite. Détectées dans toutes les langues.</string>
-  <string name="members_sections">Sections</string>
   <string name="members_only_label">Réservé aux membres</string>
   <string name="streamed">Diffusé ou en direct</string>
   <string name="streamed_show">Afficher</string>
@@ -523,7 +521,6 @@
   <string name="streamed_mark_desc">Les diffusions restent dans les flux avec une étiquette : \"Diffusé\" à la place du mot dans la date d\'une diffusion terminée, \"En direct\" sur une diffusion en cours</string>
   <string name="streamed_hide">Masquer</string>
   <string name="streamed_desc">Un direct terminé, affiché comme \"Streamed 5 hours ago\" ou \"Streamed live on Oct 6, 2026\" (anglais uniquement), ou un direct en cours</string>
-  <string name="streamed_sections">Sections</string>
   <string name="streamed_label">Diffusé</string>
   <string name="live_label">En direct</string>
   <string name="top_channels">Vos chaînes les plus regardées</string>
@@ -532,7 +529,6 @@
   <string name="top_channels_mark_desc">Les chaînes de la rangée restent avec l\'étiquette \"Top chaîne\"</string>
   <string name="top_channels_hide">Masquer</string>
   <string name="top_channels_desc">Une rangée composée uniquement de chaînes, comme Vos chaînes les plus regardées dans l\'Accueil. La masquer masque toute la rangée. Détectée dans toutes les langues.</string>
-  <string name="top_channels_sections">Sections</string>
   <string name="top_channel_label">Top chaîne</string>
   <string name="explore_topics">Explorer d\'autres sujets</string>
   <string name="explore_topics_show">Afficher</string>
@@ -540,7 +536,6 @@
   <string name="explore_topics_mark_desc">Les sujets de la rangée restent avec l\'étiquette \"Sujet\"</string>
   <string name="explore_topics_hide">Masquer</string>
   <string name="explore_topics_desc">Une rangée de sujets qui ouvrent chacun une recherche, comme Explorer d\'autres sujets dans l\'Accueil. La masquer masque toute la rangée. Détectée dans toutes les langues.</string>
-  <string name="explore_topics_sections">Sections</string>
   <string name="explore_topic_label">Sujet</string>
   <string name="categories_desc">Les vidéos de l\'Accueil selon la catégorie choisie par l\'auteur ou un sujet que YouTube y détecte. Nécessite votre propre clé YouTube Data API.</string>
   <string name="categories_show">Afficher</string>
@@ -563,7 +558,6 @@
   <string name="categories_tech_desc">La catégorie Science et technologie, ou la technologie parmi les sujets que YouTube détecte dans la vidéo</string>
   <string name="categories_tech_mark_desc">Les vidéos de science et de tech restent dans l\'Accueil avec l\'étiquette \"Tech\"</string>
   <string name="tech_label">Tech</string>
-  <string name="sections_all">Toutes</string>
   <string name="channel_pages">Pages des chaînes</string>
   <string name="exclude_channel_from_hiding">Exclure la chaîne du masquage</string>
   <string name="exclude_channel_from_hiding_title">Exclure %s du masquage</string>

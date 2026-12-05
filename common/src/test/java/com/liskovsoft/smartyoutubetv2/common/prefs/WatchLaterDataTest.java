@@ -54,13 +54,14 @@ public class WatchLaterDataTest {
         CollaborationsData collaborations = CollaborationsData.instance(RuntimeEnvironment.getApplication());
 
         watchLater.setMode(WatchLaterData.MODE_HIDE);
-        watchLater.setSectionEnabled(MediaGroup.TYPE_GAMING, false);
+        watchLater.setMode(MediaGroup.TYPE_GAMING, WatchLaterData.MODE_SHOW);
         watchLater.setMarkColor(AiSListFilterData.MARK_COLOR_RED);
         collaborations.setMode(CollaborationsData.MODE_MARK);
 
         assertEquals(WatchLaterData.MODE_HIDE, watchLater.getMode());
         assertEquals(CollaborationsData.MODE_MARK, collaborations.getMode());
-        assertTrue(collaborations.isSectionEnabled(MediaGroup.TYPE_GAMING));
+        assertEquals(WatchLaterData.MODE_SHOW, watchLater.getMode(MediaGroup.TYPE_GAMING));
+        assertEquals(CollaborationsData.MODE_MARK, collaborations.getMode(MediaGroup.TYPE_GAMING));
         assertEquals(AiSListFilterData.MARK_COLOR_GREEN, collaborations.getMarkColor());
     }
 
@@ -69,16 +70,18 @@ public class WatchLaterDataTest {
         WatchLaterData data = getData();
 
         data.setMode(WatchLaterData.MODE_MARK);
-        data.setSectionEnabled(MediaGroup.TYPE_HOME, false);
+        data.setMode(MediaGroup.TYPE_HOME, WatchLaterData.MODE_SHOW);
+        data.setMode(MediaGroup.TYPE_GAMING, WatchLaterData.MODE_HIDE);
         data.persistNow();
         ShadowLooper.shadowMainLooper().idle();
         WatchLaterData.resetInstanceForTesting();
 
         WatchLaterData restored = getData();
 
-        assertEquals(WatchLaterData.MODE_MARK, restored.getMode());
-        assertFalse(restored.isSectionEnabled(MediaGroup.TYPE_HOME));
-        assertTrue(restored.isSectionEnabled(MediaGroup.TYPE_SUBSCRIPTIONS));
+        assertEquals(WatchLaterData.MODE_HIDE, restored.getMode());
+        assertEquals(WatchLaterData.MODE_SHOW, restored.getMode(MediaGroup.TYPE_HOME));
+        assertEquals(WatchLaterData.MODE_HIDE, restored.getMode(MediaGroup.TYPE_GAMING));
+        assertEquals(WatchLaterData.MODE_MARK, restored.getMode(MediaGroup.TYPE_SUBSCRIPTIONS));
     }
 
     /**
