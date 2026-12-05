@@ -128,7 +128,7 @@ public class AutoFrameRateHelper {
         if (activity == null) {
             Log.e(TAG, "Activity in null. exiting...");
             if (mListener != null) {
-                mListener.onModeCancel();
+                mListener.onModeCancel("no window");
             }
             return;
         }
@@ -136,7 +136,7 @@ public class AutoFrameRateHelper {
         if (format == null) {
             Log.e(TAG, "Can't apply mode change: format is null");
             if (mListener != null) {
-                mListener.onModeCancel();
+                mListener.onModeCancel("video format not known");
             }
             return;
         }
@@ -144,7 +144,7 @@ public class AutoFrameRateHelper {
         if (!isSupported()) {
             Log.e(TAG, "Autoframerate not supported. Exiting...");
             if (mListener != null) {
-                mListener.onModeCancel();
+                mListener.onModeCancel("display modes not supported");
             }
             return;
         }

@@ -112,7 +112,7 @@ public class AutoFrameRateControllerTest {
         TestController controller = new TestController(true);
 
         controller.onModeStart(MODE_50HZ, false);
-        controller.onModeCancel();
+        controller.onModeCancel("it matches");
 
         assertEquals(Arrays.asList(false, true), mPlayWhenReady);
     }
@@ -187,7 +187,7 @@ public class AutoFrameRateControllerTest {
         getPlayerData().setAfrPauseMs(1_000);
         TestController controller = new TestController(true);
 
-        controller.onModeCancel();
+        controller.onModeCancel("it matches");
 
         assertEquals(Collections.emptyList(), mPlayWhenReady);
     }

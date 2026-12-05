@@ -15,6 +15,8 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.TreeSet;
 import java.util.function.Predicate;
 
 // Source: https://developer.amazon.com/docs/fire-tv/4k-apis-for-hdmi-mode-switch.html#amazonextension
@@ -28,6 +30,10 @@ public class DisplaySyncHelper implements UhdHelperListener {
      * Cadence errors closer than this are the same (see getCadenceError)
      */
     private static final float CADENCE_ERROR_TOLERANCE = 0.0001f;
+    /**
+     * A refresh rate this close to a multiple of the frame rate shows its frames evenly (see AfrStatus#MATCH_TOLERANCE)
+     */
+    private static final float MATCH_TOLERANCE = 0.0002f;
     protected Context mContext;
     private boolean mDisplaySyncInProgress = false;
     private UhdHelper mUhdHelper;
@@ -50,7 +56,12 @@ public class DisplaySyncHelper implements UhdHelperListener {
          */
         void onModeStart(Mode newMode, boolean seamless);
         void onModeError(Mode newMode);
-        void onModeCancel();
+        /**
+         * No switch is made for the video
+         *
+         * @param reason why, for the debug overlay (see AfrStatus), e.g. "3840x2160@60.0 kept for 24.000 fps (Skip 24 fps is on)"
+         */
+        void onModeCancel(String reason);
         /**
          * The display reported the end of a mode switch
          */
@@ -329,17 +340,17 @@ public class DisplaySyncHelper implements UhdHelperListener {
 
     private HashMap<Integer, int[]> getSingleRateMapping() {
         HashMap<Integer, int[]> relatedRates = new HashMap<>();
-        relatedRates.put(1500, new int[]{3000, 6000});
+        relatedRates.put(1500, new int[]{3000, 6000, 2997, 5994});
         relatedRates.put(2397, new int[]{2397, 2400, 3000, 6000});
-        relatedRates.put(2400, new int[]{2400, 3000, 6000});
+        relatedRates.put(2400, new int[]{2400, 2397, 3000, 6000});
         relatedRates.put(2500, new int[]{2500, 5000});
-        relatedRates.put(2997, new int[]{2997, 3000, 6000});
-        relatedRates.put(3000, new int[]{3000, 6000});
+        relatedRates.put(2997, new int[]{2997, 5994, 3000, 6000});
+        relatedRates.put(3000, new int[]{3000, 6000, 2997, 5994});
         relatedRates.put(4794, new int[]{4794, 4800});
-        relatedRates.put(4800, new int[]{4800});
+        relatedRates.put(4800, new int[]{4800, 4794});
         relatedRates.put(5000, new int[]{5000, 2500});
         relatedRates.put(5994, new int[]{5994, 6000, 3000});
-        relatedRates.put(6000, new int[]{6000, 3000});
+        relatedRates.put(6000, new int[]{6000, 5994, 3000});
         return relatedRates;
     }
 
@@ -349,18 +360,18 @@ public class DisplaySyncHelper implements UhdHelperListener {
      */
     private HashMap<Integer, int[]> getDoubleRateMapping() {
         HashMap<Integer, int[]> relatedRates = new HashMap<>();
-        relatedRates.put(1500, new int[]{6000, 3000});
+        relatedRates.put(1500, new int[]{6000, 3000, 5994, 2997});
         relatedRates.put(2397, new int[]{4794, 4800, 2397, 2400});
-        relatedRates.put(2400, new int[]{4800, 2400});
+        relatedRates.put(2400, new int[]{4800, 2400, 4794, 2397});
         relatedRates.put(2497, new int[]{4994, 5000, 2497, 2500});
         relatedRates.put(2500, new int[]{5000, 2500});
         relatedRates.put(2997, new int[]{5994, 6000, 2997, 3000});
-        relatedRates.put(3000, new int[]{6000, 3000});
+        relatedRates.put(3000, new int[]{6000, 3000, 5994, 2997});
         relatedRates.put(4794, new int[]{4794, 4800});
-        relatedRates.put(4800, new int[]{4800});
+        relatedRates.put(4800, new int[]{4800, 4794});
         relatedRates.put(5000, new int[]{5000, 2500});
         relatedRates.put(5994, new int[]{5994, 6000, 2997, 3000});
-        relatedRates.put(6000, new int[]{6000, 3000});
+        relatedRates.put(6000, new int[]{6000, 5994, 3000});
         return relatedRates;
     }
 
@@ -495,7 +506,7 @@ public class DisplaySyncHelper implements UhdHelperListener {
             UhdHelper uhdHelper = getUhdHelper();
 
             if (uhdHelper == null || window == null) {
-                notifyModeCancel();
+                notifyModeCancel("no window");
                 return false;
             }
 
@@ -515,7 +526,8 @@ public class DisplaySyncHelper implements UhdHelperListener {
                         mListener.onModeError(null);
                     }
                 } else {
-                    notifyModeCancel();
+                    notifyModeCancel(String.format(Locale.US, "no mode for %.3f fps (%s)", videoFramerate,
+                            describeRates(getCandidateModes(modes, currentMode, videoWidth))));
                 }
                 return false;
             }
@@ -526,7 +538,7 @@ public class DisplaySyncHelper implements UhdHelperListener {
             if (!force && closerMode.equals(currentMode)) {
                 Log.i(TAG, "Do not need to change mode.");
                 keepCurrentMode(window, uhdHelper, closerMode);
-                notifyModeCancel();
+                notifyModeCancel(describeKept(closerMode, videoFramerate, modes, videoWidth));
                 return false;
             }
 
@@ -563,10 +575,54 @@ public class DisplaySyncHelper implements UhdHelperListener {
         UhdHelper.updatePreferredDisplayModeId(window, currentMode.getModeId());
     }
 
-    private void notifyModeCancel() {
+    private void notifyModeCancel(String reason) {
         if (mListener != null) {
-            mListener.onModeCancel();
+            mListener.onModeCancel(reason);
         }
+    }
+
+    /**
+     * Why the mode the display is in is kept for the video, e.g. "3840x2160@60.0 kept for 24.000 fps (no better mode: 23.976, 59.940,
+     * 60.000 Hz)": it shows the frames evenly, the user skips 24 fps, or no mode offered does better
+     */
+    private String describeKept(Mode mode, float videoFramerate, Mode[] modes, int videoWidth) {
+        String kept = String.format(Locale.US, "%s kept for %.3f fps", UhdHelper.toResolution(mode), videoFramerate);
+
+        if (getCadenceError(mode.getRefreshRate(), videoFramerate) < MATCH_TOLERANCE) {
+            return kept + " (it matches)";
+        }
+
+        if (isSkip24(videoFramerate, mode)) {
+            return kept + " (Skip 24 fps is on)";
+        }
+
+        return kept + " (no better mode: " + describeRates(getCandidateModes(modes, mode, videoWidth)) + ")";
+    }
+
+    /**
+     * The refresh rates of the modes, e.g. "23.976, 60.000 Hz"
+     */
+    @VisibleForTesting
+    static String describeRates(List<Mode> modes) {
+        TreeSet<Float> rates = new TreeSet<>();
+
+        for (Mode mode : modes) {
+            if (mode != null) {
+                rates.add(mode.getRefreshRate());
+            }
+        }
+
+        if (rates.isEmpty()) {
+            return "no modes";
+        }
+
+        StringBuilder result = new StringBuilder();
+
+        for (float rate : rates) {
+            result.append(result.length() > 0 ? ", " : "").append(String.format(Locale.US, "%.3f", rate));
+        }
+
+        return result.append(" Hz").toString();
     }
 
     /**
@@ -611,26 +667,8 @@ public class DisplaySyncHelper implements UhdHelperListener {
 
     @Nullable
     private Mode findMode(Mode[] modes, Mode currentMode, int videoWidth, float videoFramerate) {
-        boolean needResolutionSwitch = false;
-
-        List<Mode> resultModes = new ArrayList<>();
-
-        if (mIsResolutionSwitchEnabled) {
-            resultModes = filterModesByWidth(modes, Math.max(videoWidth, HD));
-        }
-
-        if (!resultModes.isEmpty()) {
-            needResolutionSwitch = true;
-        }
-
-        Log.i(TAG, "Need resolution switch: " + needResolutionSwitch);
-
-        if (!needResolutionSwitch) {
-            resultModes = filterSameResolutionModes(modes, currentMode);
-        }
-
-        // Rate boundaries slightly increased to perfect compare between two floats
-        boolean skipFps = mIsSkip24RateEnabled && videoFramerate >= 23.96 && videoFramerate <= 24.98 && currentMode != null;
+        List<Mode> resultModes = getCandidateModes(modes, currentMode, videoWidth);
+        boolean skipFps = isSkip24(videoFramerate, currentMode);
 
         UhdHelper uhdHelper = getUhdHelper();
         // Staying in the mode the display is in is the most seamless: e.g. 60 Hz for 30 fps isn't left for a seamless 30 Hz
@@ -639,6 +677,35 @@ public class DisplaySyncHelper implements UhdHelperListener {
 
         // The mode the display is in rather than another of the same size and rate (a mode listed twice): no switch
         return UhdHelper.isSameMode(closerMode, currentMode) ? currentMode : closerMode;
+    }
+
+    /**
+     * The modes the video's is picked from: of the video's size or bigger with the resolution switch, else of the display's
+     */
+    private List<Mode> getCandidateModes(Mode[] modes, Mode currentMode, int videoWidth) {
+        List<Mode> resultModes = new ArrayList<>();
+
+        if (mIsResolutionSwitchEnabled) {
+            resultModes = filterModesByWidth(modes, Math.max(videoWidth, HD));
+        }
+
+        boolean needResolutionSwitch = !resultModes.isEmpty();
+
+        Log.i(TAG, "Need resolution switch: " + needResolutionSwitch);
+
+        if (!needResolutionSwitch) {
+            resultModes = filterSameResolutionModes(modes, currentMode);
+        }
+
+        return resultModes;
+    }
+
+    /**
+     * The user skips 24 fps: the display stays at its rate for it
+     */
+    private boolean isSkip24(float videoFramerate, Mode currentMode) {
+        // Rate boundaries slightly increased to perfect compare between two floats
+        return mIsSkip24RateEnabled && videoFramerate >= 23.96 && videoFramerate <= 24.98 && currentMode != null;
     }
 
     public void resetMode(Window window) {

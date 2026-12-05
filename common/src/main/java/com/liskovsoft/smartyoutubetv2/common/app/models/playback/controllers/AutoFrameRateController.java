@@ -173,8 +173,8 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
     }
 
     @Override
-    public void onModeCancel() {
-        AfrStatus.onModeSwitch("No switch (current mode kept)");
+    public void onModeCancel(String reason) {
+        AfrStatus.onModeSwitch("No switch: " + reason);
         mRequestedMode = null;
         restorePlayback();
         releasePlayback("cancelled");

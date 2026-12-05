@@ -115,6 +115,49 @@ public class DisplaySyncHelperTest {
         assertSame(MODE_23_976, mHelper.findCloserMode(Arrays.asList(MODE_60, MODE_24, MODE_23_976), 24_000f / 1_001f, isSeamless));
     }
 
+    /**
+     * A display without an exact 24 Hz mode (only 23.976): 24 fps got no mode with the double rate, 60 Hz (3:2 pulldown) without it
+     */
+    @Test
+    public void filmWithoutA24HzModeIsPlayedAtTheNtscRate() {
+        List<Mode> modes = Arrays.asList(MODE_60, MODE_59_94, MODE_47_952, MODE_23_976);
+
+        assertSame(MODE_47_952, mHelper.findCloserMode(modes, 24f, null));
+
+        mHelper.setDoubleRefreshRateEnabled(false);
+
+        assertSame(MODE_23_976, mHelper.findCloserMode(modes, 24f, null));
+        // Not for the 60 Hz the display is in, which shows the frames less evenly
+        assertSame(MODE_23_976, mHelper.findCloserMode(modes, 24f, mode -> mode == MODE_60));
+        // An exact 24 Hz still goes first
+        assertSame(MODE_24, mHelper.findCloserMode(Arrays.asList(MODE_60, MODE_23_976, MODE_24), 24f, null));
+    }
+
+    /**
+     * 30 and 60 fps on a display of NTSC rates only: a frame repeated each 33 or 17 s rather than none shown
+     */
+    @Test
+    public void wholeRatesWithoutWholeModesArePlayedAtTheNtscRates() {
+        List<Mode> modes = Arrays.asList(MODE_59_94, MODE_23_976);
+
+        assertSame(MODE_59_94, mHelper.findCloserMode(modes, 30f, null));
+        assertSame(MODE_59_94, mHelper.findCloserMode(modes, 60f, null));
+
+        mHelper.setDoubleRefreshRateEnabled(false);
+
+        assertSame(MODE_59_94, mHelper.findCloserMode(modes, 30f, null));
+        assertSame(MODE_59_94, mHelper.findCloserMode(modes, 60f, null));
+        // 59.94 Hz shows 29.97 fps evenly: before 30 Hz, which doesn't
+        Mode mode30 = mode(9, 30f);
+        assertSame(MODE_59_94, mHelper.findCloserMode(Arrays.asList(mode30, MODE_59_94), 30_000f / 1_001f, null));
+    }
+
+    @Test
+    public void theRatesOffered() {
+        assertEquals("23.976, 59.940, 60.000 Hz", DisplaySyncHelper.describeRates(Arrays.asList(MODE_60, MODE_23_976, MODE_59_94, MODE_60)));
+        assertEquals("no modes", DisplaySyncHelper.describeRates(Arrays.asList()));
+    }
+
     @Test
     public void cadenceError() {
         assertEquals(0, DisplaySyncHelper.getCadenceError(48f, 24f), 1e-6);
