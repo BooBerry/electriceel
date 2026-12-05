@@ -91,6 +91,9 @@ public class MediaCodecAudioRenderer extends MediaCodecRenderer implements Media
   private android.media.MediaFormat passthroughMediaFormat;
   private @C.Encoding int pcmEncoding;
   private int channelCount;
+  // MOD: of the decoder's PCM, 0 when not PCM (passthrough): to tell the length of the sound not played (see
+  // onOutputBufferDroppedBeforeResetPosition)
+  private long outputBytesPerSecond;
   private int encoderDelay;
   private int encoderPadding;
   private long currentPositionUs;
@@ -514,6 +517,10 @@ public class MediaCodecAudioRenderer extends MediaCodecRenderer implements Media
     }
     int channelCount = format.getInteger(MediaFormat.KEY_CHANNEL_COUNT);
     int sampleRate = format.getInteger(MediaFormat.KEY_SAMPLE_RATE);
+    outputBytesPerSecond =
+        Util.isEncodingLinearPcm(encoding)
+            ? (long) Util.getPcmFrameSize(encoding, channelCount) * sampleRate
+            : 0;
     int[] channelMap;
     if (codecNeedsDiscardChannelsWorkaround && channelCount == 6 && this.channelCount < 6) {
       channelMap = new int[this.channelCount];
@@ -529,6 +536,15 @@ public class MediaCodecAudioRenderer extends MediaCodecRenderer implements Media
           encoderPadding);
     } catch (AudioSink.ConfigurationException e) {
       throw ExoPlaybackException.createForRenderer(e, getIndex());
+    }
+  }
+
+  // MOD: for diagnostics, the length of the sound not played (see AudioClockInfo#droppedBeforeStartMs)
+  @Override
+  protected void onOutputBufferDroppedBeforeResetPosition(int size) {
+    if (outputBytesPerSecond > 0 && audioSink instanceof DefaultAudioSink) {
+      ((DefaultAudioSink) audioSink).getClockInfo().droppedBeforeStartMs +=
+          size * 1000L / outputBytesPerSecond;
     }
   }
 
@@ -613,6 +629,9 @@ public class MediaCodecAudioRenderer extends MediaCodecRenderer implements Media
   protected void onPositionReset(long positionUs, boolean joining) throws ExoPlaybackException {
     super.onPositionReset(positionUs, joining);
     audioSink.flush();
+    if (audioSink instanceof DefaultAudioSink) { // MOD: see onOutputBufferDroppedBeforeResetPosition
+      ((DefaultAudioSink) audioSink).getClockInfo().droppedBeforeStartMs = 0;
+    }
     currentPositionUs = positionUs;
     allowFirstBufferPositionDiscontinuity = true;
     allowPositionDiscontinuity = true;

@@ -30,6 +30,7 @@ import com.google.android.exoplayer2.source.TrackGroupArray;
 import com.google.android.exoplayer2.source.dash.manifest.DashManifest;
 import com.google.android.exoplayer2.source.sabr.manifest.SabrManifest;
 import com.google.android.exoplayer2.trackselection.TrackSelectionArray;
+import com.google.android.exoplayer2.audio.AudioClockInfo;
 import com.google.android.exoplayer2.video.MediaCodecVideoRenderer;
 import com.liskovsoft.sharedutils.helpers.AppInfoHelpers;
 import com.liskovsoft.sharedutils.helpers.DeviceHelpers;
@@ -78,6 +79,7 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
     private UhdHelper mUhdHelper;
     @Nullable
     private MediaCodecVideoRenderer mVideoRenderer;
+    private AudioClockInfo mAudioClockInfo;
     private final List<Pair<String, String>> mVideoInfo = new ArrayList<>();
     private final List<Pair<String, String>> mDisplayModeId = new ArrayList<>();
     private final List<Pair<String, String>> mDisplayInfo = new ArrayList<>();
@@ -111,6 +113,13 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
      */
     public void setVideoRenderer(@Nullable MediaCodecVideoRenderer renderer) {
         mVideoRenderer = renderer;
+    }
+
+    /**
+     * What the audio sink of the player counts (see the audio rows of updateVideoInfo). Null when not known.
+     */
+    public void setAudioClockInfo(@Nullable AudioClockInfo audioClockInfo) {
+        mAudioClockInfo = audioClockInfo;
     }
 
     public void show(boolean show) {
@@ -279,6 +288,19 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
         //mVideoInfo.add(new Pair<>("Aspect Ratio", par));
         String videoCodecName = getVideoDecoderNameV2();
         mVideoInfo.add(new Pair<>("Video decoder name", videoCodecName));
+        String audioCodecName = ExoUtils.getAudioDecoderName();
+        mVideoInfo.add(new Pair<>("Audio decoder name", audioCodecName != null ? audioCodecName : NOT_AVAILABLE));
+        mVideoInfo.add(new Pair<>("Audio sample rate/channels", String.format(Locale.US, "%s/%s",
+                audio.sampleRate != Format.NO_VALUE ? audio.sampleRate + " Hz" : NOT_AVAILABLE,
+                audio.channelCount != Format.NO_VALUE ? String.valueOf(audio.channelCount) : NOT_AVAILABLE)));
+
+        AudioClockInfo clockInfo = mAudioClockInfo;
+
+        if (clockInfo != null) {
+            // Gaps heard (often as pops), jumps in the audio's time, and sound not played at the start or seek
+            mVideoInfo.add(new Pair<>("Audio underruns/gaps/cut at start", String.format(Locale.US, "%d/%d/%d ms",
+                    clockInfo.totalUnderruns, clockInfo.totalDiscontinuities, clockInfo.droppedBeforeStartMs)));
+        }
         //mVideoInfo.add(new Pair<>("Hardware accelerated", String.valueOf(DeviceHelpers.isHardwareAccelerated(videoCodecName))));
         
         if (video.colorInfo != null) {

@@ -1755,8 +1755,12 @@ public abstract class MediaCodecRenderer extends BaseRenderer {
         outputBuffer.position(outputBufferInfo.offset);
         outputBuffer.limit(outputBufferInfo.offset + outputBufferInfo.size);
       }
-      isDecodeOnlyOutputBuffer = isDecodeOnlyBuffer(outputBufferInfo.presentationTimeUs)
+      boolean isQueuedDecodeOnly = isDecodeOnlyBuffer(outputBufferInfo.presentationTimeUs);
+      isDecodeOnlyOutputBuffer = isQueuedDecodeOnly
           || isBeforeResetPosition(outputBufferInfo.presentationTimeUs);
+      if (isDecodeOnlyOutputBuffer && !isQueuedDecodeOnly) {
+        onOutputBufferDroppedBeforeResetPosition(outputBufferInfo.size);
+      }
       isLastOutputBuffer =
           lastBufferInStreamPresentationTimeUs == outputBufferInfo.presentationTimeUs;
       updateOutputFormatForTime(outputBufferInfo.presentationTimeUs);
@@ -1958,6 +1962,16 @@ public abstract class MediaCodecRenderer extends BaseRenderer {
     setCodecDrmSession(sourceDrmSession);
     codecDrainState = DRAIN_STATE_NONE;
     codecDrainAction = DRAIN_ACTION_NONE;
+  }
+
+  /**
+   * MOD: an output buffer not played for being before the reset position, though it wasn't queued as decode-only (see
+   * setDecodeOnlyBeforeResetPosition). For diagnostics.
+   *
+   * @param size its size in bytes
+   */
+  protected void onOutputBufferDroppedBeforeResetPosition(int size) {
+    // Do nothing.
   }
 
   /**

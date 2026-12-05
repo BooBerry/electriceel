@@ -8,6 +8,7 @@ import com.google.android.exoplayer2.mediacodec.MediaCodecUtil.DecoderQueryExcep
 
 public class ExoUtils {
     private static String sVideoDecoderName;
+    private static volatile String sAudioDecoderName;
 
     public static boolean isPlaying(ExoPlayer player) {
         if (player == null) {
@@ -63,5 +64,16 @@ public class ExoUtils {
 
     public static String getVideoDecoderName() {
         return sVideoDecoderName;
+    }
+
+    /**
+     * The audio decoder last made (see ExoPlayerController), for the stats overlay. Null before one is.
+     */
+    public static void setAudioDecoderName(String name) {
+        sAudioDecoderName = name;
+    }
+
+    public static String getAudioDecoderName() {
+        return sAudioDecoderName;
     }
 }
