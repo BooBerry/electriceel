@@ -127,10 +127,27 @@ public final class PlayerFailure {
      * With the network engine chosen and the one in use
      */
     public static PlayerFailure create(Context context, String kind) {
-        PlayerFailure failure = new PlayerFailure(context, kind);
-        failure.mSinceProcessStartMs = VideoStarts.getSinceProcessStartMs();
+        PlayerFailure failure = createOfApp(context, kind);
         failure.mEngineSelected = Utils.getNetworkEngineId(PlayerTweaksData.instance(context).getPlayerDataSource());
         failure.mCommands = PlayerCommands.snapshot();
+
+        try {
+            failure.mEngineEffective = Utils.getEffectiveNetworkEngine(context);
+        } catch (RuntimeException e) {
+            // Cronet couldn't be checked: the failure is recorded without it
+        }
+
+        return failure;
+    }
+
+    /**
+     * Of the app, not of the player (e.g. a failed update check, see UpdateErrors): without the player's network engine, chosen and in
+     * use, nor what the player was told. Telling the engine in use can make Cronet's (see Utils#getEffectiveNetworkEngine), loading
+     * its native library on the main thread (see Utils#warmUpNetworkEngine), for a failure its requests weren't made with.
+     */
+    public static PlayerFailure createOfApp(Context context, String kind) {
+        PlayerFailure failure = new PlayerFailure(context, kind);
+        failure.mSinceProcessStartMs = VideoStarts.getSinceProcessStartMs();
         Scrubber.update(context);
 
         try {
@@ -138,12 +155,6 @@ public final class PlayerFailure {
             failure.mSettings = DiagnosticsReport.buildPlaybackSettings(context);
         } catch (JSONException | RuntimeException e) {
             // Recorded without them
-        }
-
-        try {
-            failure.mEngineEffective = Utils.getEffectiveNetworkEngine(context);
-        } catch (RuntimeException e) {
-            // Cronet couldn't be checked: the failure is recorded without it
         }
 
         return failure;
@@ -524,7 +535,11 @@ public final class PlayerFailure {
             putOpt(player, "protocol", mProtocol);
             putOpt(player, "video", mVideoFormat);
             putOpt(player, "audio", mAudioFormat);
-            result.put("player", player);
+
+            // Not of the player (see #createOfApp): none
+            if (player.length() > 0) {
+                result.put("player", player);
+            }
             putOpt(result, "formats", mFormats);
             putOpt(result, "settings", mSettings);
 
