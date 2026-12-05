@@ -1,6 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.common.diagnostics;
 
 import com.google.android.exoplayer2.video.VideoFrameRateHint;
+import com.liskovsoft.smartyoutubetv2.common.autoframerate.AutoFrameRateHelper;
 
 import org.junit.After;
 import org.junit.Test;
@@ -29,6 +30,27 @@ public class AfrStatusTest {
         assertEquals("Engaged: 30.000 fps on 60.000 Hz (2x)", AfrStatus.describeMatch(30f, 60f));
         // As Android reports a rate it calculates
         assertEquals("Engaged: 24.000 fps on 24.000 Hz (1x)", AfrStatus.describeMatch(24f, 23.999998f));
+    }
+
+    /**
+     * The fps correction's rate (24 fps taken as NTSC film) on the NTSC mode AFR switched to: it was 23.97, a frame repeated each 167 s
+     */
+    @Test
+    public void theCorrectedFrameRateIsEngagedOnTheNtscMode() {
+        AutoFrameRateHelper helper = AutoFrameRateHelper.instance(null);
+        boolean enabled = helper.isFpsCorrectionEnabled();
+
+        try {
+            helper.setFpsCorrectionEnabled(true);
+
+            assertEquals("Engaged: 23.976 fps on 23.976 Hz (1x)", AfrStatus.describeMatch(helper.getCorrectedFrameRate(24f), NTSC_FILM));
+            assertEquals("Engaged: 29.970 fps on 59.940 Hz (2x)",
+                    AfrStatus.describeMatch(helper.getCorrectedFrameRate(30f), 60_000f / 1_001f));
+            assertEquals("Engaged: 59.940 fps on 59.940 Hz (1x)",
+                    AfrStatus.describeMatch(helper.getCorrectedFrameRate(60f), 60_000f / 1_001f));
+        } finally {
+            helper.setFpsCorrectionEnabled(enabled);
+        }
     }
 
     @Test

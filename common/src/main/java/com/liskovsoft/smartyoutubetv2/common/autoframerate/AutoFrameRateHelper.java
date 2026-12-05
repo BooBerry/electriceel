@@ -117,9 +117,12 @@ public class AutoFrameRateHelper {
 
     private void initFrameRateMapping() {
         mFrameRateMapping = new HashMap<>();
-        mFrameRateMapping.put(24f, 23.97f);
-        mFrameRateMapping.put(30f, 29.97f);
-        mFrameRateMapping.put(60f, 59.94f);
+        // The exact NTSC rates (e.g. 24000/1001), not 23.97: the debug overlay checks the display's 23.976 Hz against it (see
+        // AfrStatus#describeMatch), and 23.97 on 23.976 Hz was a frame repeated each 167 s. The mode picked is the same (see
+        // DisplaySyncHelper#toRateKey).
+        mFrameRateMapping.put(24f, 24_000f / 1_001f);
+        mFrameRateMapping.put(30f, 30_000f / 1_001f);
+        mFrameRateMapping.put(60f, 60_000f / 1_001f);
     }
 
     public void apply(Activity activity, FormatItem format, boolean force) {
