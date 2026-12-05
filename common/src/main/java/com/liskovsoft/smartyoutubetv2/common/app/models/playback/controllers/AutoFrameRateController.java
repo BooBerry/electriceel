@@ -109,6 +109,8 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
 
     @Override
     public void onVideoLoaded(Video item) {
+        // What was done for the previous video isn't for this one: told again once the AFR is applied (see applyAfrDelayed)
+        AfrStatus.onModeSwitch(null);
         reportBackend();
         // Before the first frame: a switch the system makes for the surface's frame rate is made before the video plays
         updateFrameRateHint();

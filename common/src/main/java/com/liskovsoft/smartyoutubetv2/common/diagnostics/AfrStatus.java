@@ -25,6 +25,7 @@ public final class AfrStatus {
     private static String sBackend;
     @Nullable
     private static String sModeSwitch;
+    private static boolean sIsLegacy;
 
     private AfrStatus() {
     }
@@ -42,6 +43,17 @@ public final class AfrStatus {
      */
     public static void onModeSwitch(@Nullable String modeSwitch) {
         sModeSwitch = modeSwitch;
+    }
+
+    /**
+     * The legacy AFR plays (see PlaybackPresenter#isLegacyAfr): it never tells the surface a frame rate
+     */
+    public static void setLegacy(boolean legacy) {
+        sIsLegacy = legacy;
+    }
+
+    public static boolean isLegacy() {
+        return sIsLegacy;
     }
 
     @Nullable

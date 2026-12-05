@@ -14,6 +14,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.BasePlayerContr
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.AutoFrameRateController;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.LegacyAutoFrameRateController;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.AfrStatus;
 import com.google.android.exoplayer2.video.VideoFrameReleaseTimeHelper;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.CensoredWordsController;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.EndScreenController;
@@ -75,6 +76,7 @@ public class PlaybackPresenter extends BasePresenter<PlaybackView> implements Pl
         mIsLegacyAfr = PlayerTweaksData.instance(context).isLegacyAfrEnabled();
         // The vsync sampled again at a refresh rate switch came with the new auto frame rate
         VideoFrameReleaseTimeHelper.setResampleOnRefreshRateChange(!mIsLegacyAfr);
+        AfrStatus.setLegacy(mIsLegacyAfr);
 
         // NOTE: position matters!!!
         mEventListeners.add(new VideoStateController());
