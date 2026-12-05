@@ -404,10 +404,18 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
      * Holds the playback from the start when the display mode will switch for the video (see holdPlayback)
      */
     private void maybeHoldPlayback() {
-        if (getPlayer() != null && getPlayerData().getAfrPauseMs() == 0 && !skipAfr() && getPlayerData().isAfrEnabled()
-                && mAutoFrameRateHelper.isModeSwitchNeeded(getPlayer().getVideoFormat())) {
+        if (getPlayerData().getAfrPauseMs() == 0 && isModeSwitchComing()) {
             holdPlayback();
         }
+    }
+
+    /**
+     * The display mode will switch for the video loaded: the AFR is applied for it shortly (see applyAfrDelayed)
+     */
+    @VisibleForTesting
+    boolean isModeSwitchComing() {
+        return getPlayer() != null && !skipAfr() && getPlayerData().isAfrEnabled()
+                && mAutoFrameRateHelper.isModeSwitchNeeded(getPlayer().getVideoFormat());
     }
 
     /**
@@ -489,10 +497,12 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
 
         mIsPlay = mStateController.isPlayEnabled();
 
-        if (getPlayer() != null && !skipAfr() && getPlayerData().isAfrEnabled() && getPlayerData().getAfrPauseMs() > 0
-                && mAutoFrameRateHelper.isModeSwitchNeeded(getPlayer().getVideoFormat())) {
+        if (getPlayerData().getAfrPauseMs() > 0 && isModeSwitchComing()) {
             mStateController.blockPlay(true);
             mIsPlayBlocked = true;
+            // FIX: the play state was restored before (see VideoStateController#restorePosition): the video played till the AFR was
+            // applied, up to half a second on, and that part, its sound with it, was lost to the switch, whatever the pause chosen
+            getPlayer().setPlayWhenReady(false);
         }
     }
 

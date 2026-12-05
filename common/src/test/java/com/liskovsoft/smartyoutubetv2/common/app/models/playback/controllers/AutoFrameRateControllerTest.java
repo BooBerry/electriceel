@@ -107,6 +107,40 @@ public class AutoFrameRateControllerTest {
         assertEquals(Collections.singletonList(false), mPlayWhenReady);
     }
 
+    /**
+     * With a pause chosen by the user, a video loaded for which the display will switch doesn't play till the switch: it played up to
+     * half a second (till the AFR was applied), lost to the switch
+     */
+    @Test
+    public void thePauseChosenByTheUserStopsTheVideoAsItLoads() throws Exception {
+        getPlayerData().setAfrPauseMs(1_500);
+        TestController controller = new TestController(true);
+        controller.mIsModeSwitchComing = true;
+
+        controller.onVideoLoaded(null);
+
+        assertEquals(Collections.singletonList(false), mPlayWhenReady);
+
+        // The switch, its pause, and the video plays on
+        controller.onModeStart(MODE_50HZ, false);
+        ShadowLooper.idleMainLooper(1_500, TimeUnit.MILLISECONDS);
+
+        assertEquals(Arrays.asList(false, false, true), mPlayWhenReady);
+    }
+
+    /**
+     * Without a switch, the video isn't stopped as it loads
+     */
+    @Test
+    public void thePauseChosenByTheUserDoesntStopAVideoWithoutASwitch() throws Exception {
+        getPlayerData().setAfrPauseMs(1_500);
+        TestController controller = new TestController(true);
+
+        controller.onVideoLoaded(null);
+
+        assertEquals(Collections.emptyList(), mPlayWhenReady);
+    }
+
     @Test
     public void aCanceledSwitchEndsTheHold() throws Exception {
         TestController controller = new TestController(true);
@@ -199,6 +233,7 @@ public class AutoFrameRateControllerTest {
 
     private class TestController extends AutoFrameRateController {
         private final PlaybackView mPlayer = recordingPlayer();
+        private boolean mIsModeSwitchComing;
 
         private TestController(boolean playEnabled) throws Exception {
             setAltContext(RuntimeEnvironment.getApplication());
@@ -213,6 +248,11 @@ public class AutoFrameRateControllerTest {
         @Override
         public PlaybackView getPlayer() {
             return mPlayer;
+        }
+
+        @Override
+        boolean isModeSwitchComing() {
+            return mIsModeSwitchComing;
         }
     }
 
