@@ -139,30 +139,31 @@ public class AutoFrameRateControllerTest {
     }
 
     /**
-     * A seamless switch (e.g. HDMI QMS) doesn't stop the picture: the video plays on
+     * A switch Android says is seamless (e.g. HDMI QMS) is held as well: a display that doesn't make it so goes blank, and the video
+     * played on unseen
      */
     @Test
-    public void aSeamlessSwitchDoesntHoldThePlayback() throws Exception {
+    public void aSeamlessSwitchHoldsThePlayback() throws Exception {
         TestController controller = new TestController(true);
 
         controller.onModeStart(MODE_50HZ, true);
         controller.onModeEnd();
 
-        assertEquals(Collections.emptyList(), mPlayWhenReady);
+        assertEquals(Arrays.asList(false, true), mPlayWhenReady);
     }
 
     /**
-     * Nor pauses it for the pause chosen by the user
+     * And paused for the pause chosen by the user
      */
     @Test
-    public void aSeamlessSwitchDoesntPauseThePlayback() throws Exception {
+    public void aSeamlessSwitchPausesThePlayback() throws Exception {
         getPlayerData().setAfrPauseMs(1_000);
         TestController controller = new TestController(true);
 
         controller.onModeStart(MODE_50HZ, true);
         ShadowLooper.idleMainLooper(5, TimeUnit.SECONDS);
 
-        assertEquals(Collections.emptyList(), mPlayWhenReady);
+        assertEquals(Arrays.asList(false, true), mPlayWhenReady);
     }
 
     /**

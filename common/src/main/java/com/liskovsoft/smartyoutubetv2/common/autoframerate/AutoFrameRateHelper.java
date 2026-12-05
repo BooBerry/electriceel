@@ -59,13 +59,6 @@ public class AutoFrameRateHelper {
     }
 
     /**
-     * Whether apply would switch the display mode for the video with the screen going blank: not a seamless switch (e.g. HDMI QMS)
-     */
-    public boolean isHeavyModeSwitchNeeded(FormatItem format) {
-        return format != null && isSupported() && mSyncHelper.isHeavyModeSwitchNeeded(format.getWidth(), correctFrameRate(format.getFrameRate()));
-    }
-
-    /**
      * The refresh rate the display is to have for the video: of the mode apply would ask for, or the one it's in if none. 0 if not known.
      */
     public float getTargetRefreshRate(FormatItem format) {

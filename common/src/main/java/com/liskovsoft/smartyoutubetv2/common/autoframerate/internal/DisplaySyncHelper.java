@@ -635,15 +635,6 @@ public class DisplaySyncHelper implements UhdHelperListener {
     }
 
     /**
-     * Whether syncDisplayMode would switch the display mode for the video, with the screen going blank (see UhdHelper#isSeamlessSwitch)
-     */
-    public boolean isHeavyModeSwitchNeeded(int videoWidth, float videoFramerate) {
-        Mode closerMode = getTargetMode(videoWidth, videoFramerate);
-
-        return closerMode != null && !closerMode.equals(getUhdHelper().getCurrentMode()) && !getUhdHelper().isSeamlessSwitch(closerMode);
-    }
-
-    /**
      * The mode syncDisplayMode would ask for the video, null if none
      */
     @Nullable

@@ -73,6 +73,15 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
      */
     @Nullable
     private Mode mRequestedMode;
+    /**
+     * Android said the switch to mRequestedMode is seamless (see onModeStart)
+     */
+    private boolean mIsRequestedSeamless;
+    /**
+     * Of a switch, for the debug overlay: Android's word, which the display may not keep (see onModeStart)
+     */
+    private static final String SEAMLESS = " (seamless, as Android says)";
+    private static final String NOT_SEAMLESS = " (not seamless: the screen goes blank)";
     private boolean mIsHeldPlay;
     private final Runnable mReleasePlayback = () -> releasePlayback(VideoStarts.MODE_SWITCH_TIMED_OUT);
     private VideoStateController mStateController;
@@ -128,16 +137,13 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
             return;
         }
 
-        AfrStatus.onModeSwitch("Switching to " + UhdHelper.toResolution(newMode) + (seamless ? " (seamless)" : " (screen goes blank)"));
+        AfrStatus.onModeSwitch("Switching to " + UhdHelper.toResolution(newMode) + (seamless ? SEAMLESS : NOT_SEAMLESS));
         mRequestedMode = newMode;
+        mIsRequestedSeamless = seamless;
 
-        if (seamless) {
-            // E.g. HDMI QMS: the picture doesn't stop, so the video isn't held or paused for it, and the end of a pause the user chose
-            // undoes the block of savePlayback at once. A hold already running (a switch asked for before) ends as it would.
-            Log.d(TAG, "Seamless mode switch to %s", UhdHelper.toResolution(newMode));
-            restorePlayback();
-            return;
-        }
+        // A switch Android says is seamless (e.g. HDMI QMS) is held or paused for as well: Android says so when the display could make
+        // it seamless, and one that doesn't (e.g. a rate out of its QMS range) goes blank all the same. Not held for, the video played
+        // on unseen and its first second was lost (MiTV-AFMU0, 60 to 47.952 Hz). A switch that is seamless is reported at once.
 
         // Ugoos already displays this message on each mode switch
         @SuppressLint("StringFormatMatches")
@@ -185,7 +191,8 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
     @Override
     public void onModeEnd() {
         if (mRequestedMode != null) {
-            AfrStatus.onModeSwitch("Switched to " + UhdHelper.toResolution(mRequestedMode));
+            AfrStatus.onModeSwitch("Switched to " + UhdHelper.toResolution(mRequestedMode)
+                    + (mIsRequestedSeamless ? SEAMLESS : NOT_SEAMLESS));
             mRequestedMode = null;
         }
 
@@ -394,11 +401,11 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
     }
 
     /**
-     * Holds the playback from the start when the display mode will switch for the video, with the screen going blank (see holdPlayback)
+     * Holds the playback from the start when the display mode will switch for the video (see holdPlayback)
      */
     private void maybeHoldPlayback() {
         if (getPlayer() != null && getPlayerData().getAfrPauseMs() == 0 && !skipAfr() && getPlayerData().isAfrEnabled()
-                && mAutoFrameRateHelper.isHeavyModeSwitchNeeded(getPlayer().getVideoFormat())) {
+                && mAutoFrameRateHelper.isModeSwitchNeeded(getPlayer().getVideoFormat())) {
             holdPlayback();
         }
     }
@@ -470,8 +477,8 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
     }
 
     /**
-     * With a pause chosen by the user, blocks the playback from the start when the display mode will switch for the video with the
-     * screen going blank: not for each video (a switch not needed or seamless held each start till the AFR was applied)
+     * With a pause chosen by the user, blocks the playback from the start when the display mode will switch for the video: not for each
+     * video (a switch not needed held each start till the AFR was applied)
      */
     private void savePlayback() {
         if (mIsPlayBlocked) { // the previous video's, not undone: its play state isn't this one's
@@ -483,7 +490,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         mIsPlay = mStateController.isPlayEnabled();
 
         if (getPlayer() != null && !skipAfr() && getPlayerData().isAfrEnabled() && getPlayerData().getAfrPauseMs() > 0
-                && mAutoFrameRateHelper.isHeavyModeSwitchNeeded(getPlayer().getVideoFormat())) {
+                && mAutoFrameRateHelper.isModeSwitchNeeded(getPlayer().getVideoFormat())) {
             mStateController.blockPlay(true);
             mIsPlayBlocked = true;
         }
