@@ -271,6 +271,8 @@
   <string name="hide_content_duplicates_desc">Minden videó csak egyszer jelenik meg a bejelölt szakaszokban. Az első sor tartja meg, amelyikben szerepel; az alatta lévő sorok és a később betöltött kártyák kihagyják.</string>
   <string name="hide_content_channel_groups_subscriptions_row">Feliratkozások sor a Főoldalon</string>
   <string name="hide_content_channel_groups_desc">A feliratkozási csoportjaiban lévő csatornák videói kimaradnak a bejelölt szakaszokból. A Főoldal a YouTube sorait jelenti: a Főoldalhoz adott sorok közül csak a Feliratkozások sor hagyja ki őket.</string>
+  <string name="subscribed_channels">Feliratkozott csatornák</string>
+  <string name="hide_content_subscribed_channels_desc">A feliratkozott csatornái videói kimaradnak a bejelölt szakaszokból. A Főoldal a YouTube által ajánlott sorokat jelenti: nem a Nemrég feltöltött, a Megtekintés folytatása, a Megtekintés később vagy a Főoldalhoz adott sorok.</string>
   <string name="hide_content_categories">Kategóriák</string>
   <string name="hide_content_categories_needs_key">Adjon meg egy YouTube Data API-kulcsot a Rendszer &gt; Általános &gt; API-kulcsok menüben a kategóriák feloldásához</string>
   <string name="content_filtering_filtering">Tartalom elrejtése vagy megjelölése</string>

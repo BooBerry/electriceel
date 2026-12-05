@@ -268,6 +268,8 @@
     <string name="hide_content_duplicates_desc">ఎంచుకున్న విభాగాలలో ప్రతి వీడియో ఒక్కసారి మాత్రమే చూపబడుతుంది. దాన్ని కలిగి ఉన్న మొదటి వరుస దాన్ని ఉంచుకుంటుంది; కింది వరుసలు మరియు ఒక వరుస తర్వాత లోడ్ చేసే కార్డ్‌లు దాన్ని వదిలేస్తాయి.</string>
     <string name="hide_content_channel_groups_subscriptions_row">హోమ్‌లో చందాల వరుస</string>
     <string name="hide_content_channel_groups_desc">మీ చందా సమూహాలలోని ఛానెల్‌ల వీడియోలు ఎంచుకున్న విభాగాల నుండి తొలగించబడతాయి. హోమ్ అంటే YouTube వరుసలు: హోమ్‌కు జోడించిన వరుసలలో, చందాల వరుస మాత్రమే వాటిని వదిలేస్తుంది.</string>
+    <string name="subscribed_channels">చందా చేసిన ఛానెల్‌లు</string>
+    <string name="hide_content_subscribed_channels_desc">మీరు చందా చేసిన ఛానెల్‌ల వీడియోలు ఎంచుకున్న విభాగాల నుండి తొలగించబడతాయి. హోమ్ అంటే YouTube సిఫార్సు చేసే వరుసలు: ఇటీవల అప్‌లోడ్ చేసినవి, చూడటం కొనసాగించండి, తర్వాత చూడండి లేదా హోమ్‌కు జోడించిన వరుసలు కాదు.</string>
     <string name="hide_content_categories">వర్గాలు</string>
     <string name="hide_content_categories_needs_key">వర్గాలను అన్‌లాక్ చేయడానికి సిస్టమ్ &gt; జనరల్ &gt; API కీలులో YouTube Data API కీని నమోదు చేయండి</string>
     <string name="content_filtering_filtering">కంటెంట్‌ను దాచండి లేదా గుర్తించండి</string>

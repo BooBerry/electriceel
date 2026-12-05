@@ -283,6 +283,8 @@
     <string name="hide_content_duplicates_desc">Setiap video ditunjukkan sekali sahaja dalam bahagian yang ditandakan, dalam baris pertama yang memilikinya. Baris di bawah dan kad yang dimuatkan kemudian meninggalkannya.</string>
     <string name="hide_content_channel_groups_subscriptions_row">Baris Langganan dalam Laman Utama</string>
     <string name="hide_content_channel_groups_desc">Video saluran dalam kumpulan langganan anda ditinggalkan daripada bahagian yang ditandakan. Laman Utama ialah baris YouTube: daripada baris yang ditambah ke Laman Utama, hanya baris Langganan meninggalkannya.</string>
+    <string name="subscribed_channels">Saluran yang dilanggan</string>
+    <string name="hide_content_subscribed_channels_desc">Video saluran yang anda langgan ditinggalkan daripada bahagian yang ditandakan. Laman Utama ialah baris yang disyorkan YouTube: bukan Dimuat naik baru-baru ini, Teruskan menonton, Tonton kemudian atau baris yang ditambah ke Laman Utama.</string>
     <string name="hide_content_categories">Kategori</string>
     <string name="hide_content_categories_needs_key">Masukkan kunci YouTube Data API dalam Sistem &gt; Umum &gt; Kunci API untuk membuka kunci Kategori</string>
     <string name="content_filtering_filtering">Sembunyikan atau tandakan kandungan</string>

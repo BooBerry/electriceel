@@ -270,6 +270,8 @@
   <string name="hide_content_duplicates_desc">Всеки видеоклип се показва само веднъж в отметнатите раздели. Запазва го първият ред, в който го има; редовете под него и картите, които редът зарежда по-късно, го пропускат.</string>
   <string name="hide_content_channel_groups_subscriptions_row">Ред Абонаменти в Начало</string>
   <string name="hide_content_channel_groups_desc">Видеоклиповете на каналите от вашите групи абонаменти се пропускат в отметнатите раздели. Начало са редовете на YouTube: от редовете, добавени в Начало, ги пропуска само редът Абонаменти.</string>
+  <string name="subscribed_channels">Абонирани канали</string>
+  <string name="hide_content_subscribed_channels_desc">Видеоклиповете на каналите, за които сте абонирани, се пропускат в отметнатите раздели. Начало са редовете, които YouTube препоръчва: не Наскоро качени, Продължете да гледате, Гледане по-късно или редовете, добавени в Начало.</string>
   <string name="hide_content_categories">Категории</string>
   <string name="hide_content_categories_needs_key">Въведете ключ за YouTube Data API в Система &gt; Общи &gt; API ключове, за да отключите категориите</string>
   <string name="content_filtering_filtering">Скриване или отбелязване на съдържание</string>

@@ -273,6 +273,8 @@
   <string name="hide_content_duplicates_desc">每部影片在勾選的區塊中只會顯示一次。第一個包含它的列會保留它；下方的列和某列之後載入的卡片會略過它。</string>
   <string name="hide_content_channel_groups_subscriptions_row">首頁中的訂閱內容列</string>
   <string name="hide_content_channel_groups_desc">訂閱群組中頻道的影片會從勾選的區塊中略過。首頁指的是 YouTube 的各列：在加入首頁的列中，只有訂閱內容列會略過它們。</string>
+  <string name="subscribed_channels">已訂閱頻道</string>
+  <string name="hide_content_subscribed_channels_desc">你訂閱的頻道影片會從勾選的區塊中略過。首頁指的是 YouTube 推薦的各列：不包括最近上傳、繼續觀看、稍後觀看，以及加入首頁的列。</string>
   <string name="hide_content_categories">類別</string>
   <string name="hide_content_categories_needs_key">在「系統 &gt; 一般 &gt; API 金鑰」中輸入 YouTube Data API 金鑰，即可解鎖類別</string>
   <string name="content_filtering_filtering">隱藏或標記內容</string>

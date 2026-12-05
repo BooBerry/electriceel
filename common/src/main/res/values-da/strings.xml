@@ -376,6 +376,8 @@
   <string name="hide_content_duplicates_desc">Hver video vises kun én gang i de markerede sektioner. Den første række, der har den, beholder den; rækkerne nedenunder og de kort, en række indlæser senere, udelader den.</string>
   <string name="hide_content_channel_groups_subscriptions_row">Rækken Abonnementer i Hjem</string>
   <string name="hide_content_channel_groups_desc">Videoerne fra kanalerne i dine abonnementsgrupper udelades i de markerede sektioner. Hjem er YouTubes rækker: af de rækker, der er føjet til Hjem, udelader kun rækken Abonnementer dem.</string>
+  <string name="subscribed_channels">Abonnerede kanaler</string>
+  <string name="hide_content_subscribed_channels_desc">Videoerne fra de kanaler, du abonnerer på, udelades i de markerede sektioner. Hjem er de rækker, YouTube anbefaler: ikke Uploadet for nylig, Fortsæt med at se, Se senere eller de rækker, der er føjet til Hjem.</string>
   <string name="hide_content_categories">Kategorier</string>
   <string name="hide_content_categories_needs_key">Indtast en YouTube Data API-nøgle under System &gt; Generelt &gt; API-nøgler for at låse op for Kategorier</string>
   <string name="content_filtering_filtering">Skjul eller markér indhold</string>

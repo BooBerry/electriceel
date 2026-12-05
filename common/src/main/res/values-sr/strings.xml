@@ -284,6 +284,8 @@
     <string name="hide_content_duplicates_desc">Сваки видео се приказује само једном у означеним одељцима. Задржава га први ред који га има; редови испод и картице које ред учита касније га изостављају.</string>
     <string name="hide_content_channel_groups_subscriptions_row">Ред Претплате на Почетној</string>
     <string name="hide_content_channel_groups_desc">Видеи канала из ваших група претплата изостављају се из означених одељака. Почетна су редови YouTube-а: од редова додатих на Почетну изоставља их само ред Претплате.</string>
+    <string name="subscribed_channels">Канали на које сте претплаћени</string>
+    <string name="hide_content_subscribed_channels_desc">Видеи канала на које сте претплаћени изостављају се из означених одељака. Почетна су редови које препоручује YouTube: не Недавно отпремљено, Наставите да гледате, Гледај касније ни редови додати на Почетну.</string>
     <string name="hide_content_categories">Категорије</string>
     <string name="hide_content_categories_needs_key">Унесите кључ за YouTube Data API у Систем &gt; Опште &gt; API кључеви да бисте откључали категорије</string>
     <string name="content_filtering_filtering">Сакриј или означи садржај</string>

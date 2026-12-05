@@ -285,6 +285,8 @@
   <string name="hide_content_duplicates_desc">თითოეული ვიდეო მონიშნულ სექციებში მხოლოდ ერთხელ ჩანს. მას ინახავს პირველი რიგი, სადაც ის არის; ქვემოთ მყოფი რიგები და ბარათები, რომლებსაც რიგი მოგვიანებით ტვირთავს, მას გამოტოვებენ.</string>
   <string name="hide_content_channel_groups_subscriptions_row">გამოწერების რიგი მთავარში</string>
   <string name="hide_content_channel_groups_desc">თქვენი გამოწერების ჯგუფების არხების ვიდეოები გამოტოვებულია მონიშნულ სექციებში. მთავარი არის YouTube-ის რიგები: მთავარში დამატებული რიგებიდან მათ მხოლოდ გამოწერების რიგი გამოტოვებს.</string>
+  <string name="subscribed_channels">გამოწერილი არხები</string>
+  <string name="hide_content_subscribed_channels_desc">თქვენ მიერ გამოწერილი არხების ვიდეოები გამოტოვებულია მონიშნულ სექციებში. მთავარი არის YouTube-ის რეკომენდებული რიგები: არა ბოლოს ატვირთული, ყურების გაგრძელება, მოგვიანებით ნახვა ან მთავარში დამატებული რიგები.</string>
   <string name="hide_content_categories">კატეგორიები</string>
   <string name="hide_content_categories_needs_key">კატეგორიების გასახსნელად შეიყვანეთ YouTube Data API გასაღები აქ: სისტემა &gt; ზოგადი &gt; API გასაღებები</string>
   <string name="content_filtering_filtering">კონტენტის დამალვა ან მონიშვნა</string>

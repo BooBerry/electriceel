@@ -8,6 +8,7 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.common.DataSaverBase;
 /**
  * The areas the channels of the subscription groups are hidden from, a channel of any group (see ChannelGroupFilter):
  * YouTube's rows of Home, the Subscriptions row added to Home (see HomeRowsData) and the sections of the feeds. None by default.<br/>
+ * The areas every subscribed channel is hidden from, apart (see isSupportedSubscribedArea). None by default.<br/>
  * And whether the watched videos are hidden from the groups (see VideoGroup). Each account has its own values.
  */
 public class ChannelGroupFilterData extends DataSaverBase {
@@ -19,6 +20,7 @@ public class ChannelGroupFilterData extends DataSaverBase {
     // Storage layout. Don't change: the values are saved by index.
     private static final int AREAS_INDEX = 0; // a bit per area, by the section id or AREA_HOME_SUBSCRIPTIONS_ROW
     private static final int HIDE_WATCHED_INDEX = 1;
+    private static final int SUBSCRIBED_AREAS_INDEX = 2; // a bit per area of the subscribed channels, by the section id
     private static final int DEFAULT_AREAS = 0;
     private static ChannelGroupFilterData sInstance;
 
@@ -75,10 +77,38 @@ public class ChannelGroupFilterData extends DataSaverBase {
     }
 
     private int getAreas() {
+        return getAreas(AREAS_INDEX);
+    }
+
+    private int getAreas(int index) {
         // A value never set is saved as "null" when a later one is set, and comes back as -1 (a real value has no bit 31)
-        int areas = getInt(AREAS_INDEX, DEFAULT_AREAS);
+        int areas = getInt(index, DEFAULT_AREAS);
 
         return areas == -1 ? DEFAULT_AREAS : areas;
+    }
+
+    /**
+     * The areas of the channels in the subscription groups (see isSupportedArea) but Subscriptions and the Subscriptions row added
+     * to Home: they'd be left with nothing. In Home, the rows YouTube recommends alone (see VideoGroup).
+     */
+    public static boolean isSupportedSubscribedArea(int area) {
+        return isSupportedArea(area) && area != MediaGroup.TYPE_SUBSCRIPTIONS && area != AREA_HOME_SUBSCRIPTIONS_ROW;
+    }
+
+    /**
+     * The videos of every subscribed channel are left out of the area (see isSupportedSubscribedArea)
+     */
+    public boolean isSubscribedHidden(int area) {
+        return isSupportedSubscribedArea(area) && (getAreas(SUBSCRIBED_AREAS_INDEX) & (1 << area)) != 0;
+    }
+
+    public void setSubscribedHidden(int area, boolean hide) {
+        if (!isSupportedSubscribedArea(area)) {
+            return;
+        }
+
+        int areas = getAreas(SUBSCRIBED_AREAS_INDEX);
+        setInt(SUBSCRIBED_AREAS_INDEX, hide ? areas | (1 << area) : areas & ~(1 << area));
     }
 
     /**

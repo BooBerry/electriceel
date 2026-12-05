@@ -289,6 +289,8 @@
     <string name="hide_content_duplicates_desc">В отмеченных разделах каждое видео показывается один раз — в первой строке, где оно есть. Строки ниже и карточки, подгруженные позже, его пропускают.</string>
     <string name="hide_content_channel_groups_subscriptions_row">Строка «Подписки» на Главной</string>
     <string name="hide_content_channel_groups_desc">Видео каналов из ваших групп подписок не показываются в отмеченных разделах. Главная — это строки YouTube: из строк, добавленных на Главную, их пропускает только строка «Подписки».</string>
+    <string name="subscribed_channels">Каналы в подписках</string>
+    <string name="hide_content_subscribed_channels_desc">Видео каналов, на которые вы подписаны, не показываются в отмеченных разделах. Главная — это строки, которые рекомендует YouTube: не «Недавно загруженные», «Продолжить просмотр», «Смотреть позже» и не строки, добавленные на Главную.</string>
     <string name="hide_content_categories">Категории</string>
     <string name="hide_content_categories_needs_key">Введите ключ YouTube Data API в Система &gt; Общие &gt; API-ключи, чтобы открыть категории</string>
     <string name="content_filtering_filtering">Скрывать или помечать контент</string>

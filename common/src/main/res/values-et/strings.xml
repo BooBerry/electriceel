@@ -270,6 +270,8 @@
   <string name="hide_content_duplicates_desc">Iga videot näidatakse märgitud jaotistes ainult üks kord. Selle jätab endale esimene rida, kus see on; allolevad read ja kaardid, mille rida hiljem laadib, jätavad selle välja.</string>
   <string name="hide_content_channel_groups_subscriptions_row">Tellimuste rida avalehel</string>
   <string name="hide_content_channel_groups_desc">Sinu tellimuste rühmade kanalite videod jäetakse märgitud jaotistest välja. Avaleht tähendab YouTube\'i ridu: avalehele lisatud ridadest jätab need välja ainult tellimuste rida.</string>
+  <string name="subscribed_channels">Tellitud kanalid</string>
+  <string name="hide_content_subscribed_channels_desc">Sinu tellitud kanalite videod jäetakse märgitud jaotistest välja. Avaleht tähendab YouTube\'i soovitatud ridu: mitte Hiljuti üles laaditud, Jätka vaatamist, Vaata hiljem ega avalehele lisatud ridu.</string>
   <string name="hide_content_categories">Kategooriad</string>
   <string name="hide_content_categories_needs_key">Sisesta YouTube Data API võti jaotises Süsteem &gt; Üldine &gt; API-võtmed, et avada kategooriad</string>
   <string name="content_filtering_filtering">Peida või märgista sisu</string>

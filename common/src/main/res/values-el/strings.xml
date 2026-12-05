@@ -269,6 +269,8 @@
   <string name="hide_content_duplicates_desc">Κάθε βίντεο εμφανίζεται μόνο μία φορά στις επιλεγμένες ενότητες. Το κρατά η πρώτη σειρά που το έχει· οι σειρές από κάτω και οι κάρτες που φορτώνει αργότερα μια σειρά το παραλείπουν.</string>
   <string name="hide_content_channel_groups_subscriptions_row">Σειρά Εγγραφών στην Αρχική</string>
   <string name="hide_content_channel_groups_desc">Τα βίντεο των καναλιών των ομάδων εγγραφών σας παραλείπονται από τις επιλεγμένες ενότητες. Η Αρχική είναι οι σειρές του YouTube: από τις σειρές που προστέθηκαν στην Αρχική, μόνο η σειρά Εγγραφών τα παραλείπει.</string>
+  <string name="subscribed_channels">Κανάλια με εγγραφή</string>
+  <string name="hide_content_subscribed_channels_desc">Τα βίντεο των καναλιών στα οποία έχετε εγγραφεί παραλείπονται από τις επιλεγμένες ενότητες. Η Αρχική είναι οι σειρές που προτείνει το YouTube: όχι οι Πρόσφατες μεταφορτώσεις, η Συνέχεια παρακολούθησης, το Παρακολούθηση αργότερα ή οι σειρές που προστέθηκαν στην Αρχική.</string>
   <string name="hide_content_categories">Κατηγορίες</string>
   <string name="hide_content_categories_needs_key">Εισαγάγετε ένα κλειδί YouTube Data API στο Σύστημα &gt; Γενικά &gt; Κλειδιά API για να ξεκλειδώσετε τις Κατηγορίες</string>
   <string name="content_filtering_filtering">Απόκρυψη ή σήμανση περιεχομένου</string>

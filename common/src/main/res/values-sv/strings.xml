@@ -285,6 +285,8 @@
   <string name="hide_content_duplicates_desc">Varje video visas bara en gång i de markerade avsnitten. Den första raden som har den behåller den; raderna nedanför och korten som en rad läser in senare utelämnar den.</string>
   <string name="hide_content_channel_groups_subscriptions_row">Raden Prenumerationer i Hem</string>
   <string name="hide_content_channel_groups_desc">Videorna från kanalerna i dina prenumerationsgrupper utelämnas i de markerade avsnitten. Hem är YouTubes rader: av raderna som lagts till i Hem utelämnar bara raden Prenumerationer dem.</string>
+  <string name="subscribed_channels">Prenumererade kanaler</string>
+  <string name="hide_content_subscribed_channels_desc">Videorna från kanalerna du prenumererar på utelämnas i de markerade avsnitten. Hem är raderna som YouTube rekommenderar: inte Nyligen uppladdade, Fortsätt titta, Titta senare eller raderna som lagts till i Hem.</string>
   <string name="hide_content_categories">Kategorier</string>
   <string name="hide_content_categories_needs_key">Ange en YouTube Data API-nyckel under System &gt; Allmänt &gt; API-nycklar för att låsa upp Kategorier</string>
   <string name="content_filtering_filtering">Dölj eller markera innehåll</string>

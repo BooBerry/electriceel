@@ -285,6 +285,8 @@
     <string name="hide_content_duplicates_desc">Hər video işarələnmiş bölmələrdə yalnız bir dəfə göstərilir. Onu olduğu ilk sətir saxlayır; aşağıdakı sətirlər və sətrin sonra yüklədiyi kartlar onu buraxır.</string>
     <string name="hide_content_channel_groups_subscriptions_row">Ev bölməsində Abunəliklər sətri</string>
     <string name="hide_content_channel_groups_desc">Abunəlik qruplarınızdakı kanalların videoları işarələnmiş bölmələrdə göstərilmir. Ev YouTube-un sətirləridir: Ev bölməsinə əlavə edilən sətirlərdən onları yalnız Abunəliklər sətri buraxır.</string>
+    <string name="subscribed_channels">Abunə olduğunuz kanallar</string>
+    <string name="hide_content_subscribed_channels_desc">Abunə olduğunuz kanalların videoları işarələnmiş bölmələrdə göstərilmir. Ev YouTube-un tövsiyə etdiyi sətirlərdir: Son yüklənənlər, İzləməyə davam et, Sonra izlə və ya Ev bölməsinə əlavə edilən sətirlər deyil.</string>
     <string name="hide_content_categories">Kateqoriyalar</string>
     <string name="hide_content_categories_needs_key">Kateqoriyaları açmaq üçün Sistem &gt; Ümumi &gt; API açarları bölməsində YouTube Data API açarı daxil edin</string>
     <string name="content_filtering_filtering">Məzmunu gizlət və ya işarələ</string>

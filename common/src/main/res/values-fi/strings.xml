@@ -270,6 +270,8 @@
   <string name="hide_content_duplicates_desc">Jokainen video näytetään valituissa osioissa vain kerran. Sen pitää ensimmäinen rivi, jolla se on; alemmat rivit ja kortit, jotka rivi lataa myöhemmin, jättävät sen pois.</string>
   <string name="hide_content_channel_groups_subscriptions_row">Tilaukset-rivi Kodissa</string>
   <string name="hide_content_channel_groups_desc">Tilausryhmiesi kanavien videot jätetään pois valituista osioista. Koti tarkoittaa YouTuben rivejä: Kotiin lisätyistä riveistä vain Tilaukset-rivi jättää ne pois.</string>
+  <string name="subscribed_channels">Tilatut kanavat</string>
+  <string name="hide_content_subscribed_channels_desc">Tilaamiesi kanavien videot jätetään pois valituista osioista. Koti tarkoittaa YouTuben suosittelemia rivejä: ei Äskettäin ladatut, Jatka katsomista, Katso myöhemmin tai Kotiin lisätyt rivit.</string>
   <string name="hide_content_categories">Luokat</string>
   <string name="hide_content_categories_needs_key">Anna YouTube Data API -avain kohdassa Järjestelmä &gt; Yleiset &gt; API-avaimet avataksesi luokat</string>
   <string name="content_filtering_filtering">Piilota tai merkitse sisältöä</string>

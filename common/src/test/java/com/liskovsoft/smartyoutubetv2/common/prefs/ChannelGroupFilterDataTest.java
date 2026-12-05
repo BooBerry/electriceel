@@ -12,6 +12,7 @@ import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowLooper;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
@@ -103,6 +104,54 @@ public class ChannelGroupFilterDataTest {
         assertTrue(restored.isHidden(MediaGroup.TYPE_HOME));
         assertTrue(restored.isHidden(SUBSCRIPTIONS_ROW));
         assertFalse(restored.isHidden(MediaGroup.TYPE_GAMING));
+    }
+
+    /**
+     * Subscriptions and the Subscriptions row added to Home would be left with nothing: they aren't areas of the subscribed channels
+     */
+    @Test
+    public void subscribedChannelsHaveTheAreasOfTheGroupsButTheSubscriptions() {
+        ChannelGroupFilterData data = getData();
+
+        for (int area : SUPPORTED_AREAS) {
+            data.setSubscribedHidden(area, true);
+            boolean isSubscriptions = area == MediaGroup.TYPE_SUBSCRIPTIONS || area == SUBSCRIPTIONS_ROW;
+
+            assertEquals(!isSubscriptions, ChannelGroupFilterData.isSupportedSubscribedArea(area));
+            assertEquals(!isSubscriptions, data.isSubscribedHidden(area));
+        }
+
+        assertFalse(ChannelGroupFilterData.isSupportedSubscribedArea(MediaGroup.TYPE_HISTORY));
+    }
+
+    /**
+     * Saved apart from the areas of the groups, each with its own value
+     */
+    @Test
+    public void subscribedAreasAreApartFromTheGroupsAndSurviveRestart() {
+        ChannelGroupFilterData data = getData();
+
+        assertFalse(data.isSubscribedHidden(MediaGroup.TYPE_HOME));
+
+        data.setSubscribedHidden(MediaGroup.TYPE_HOME, true);
+        data.setSubscribedHidden(MediaGroup.TYPE_GAMING, true);
+        data.setSubscribedHidden(MediaGroup.TYPE_GAMING, false);
+        data.setHidden(MediaGroup.TYPE_NEWS, true);
+
+        assertFalse(data.isHidden(MediaGroup.TYPE_HOME));
+        assertFalse(data.isSubscribedHidden(MediaGroup.TYPE_NEWS));
+
+        data.persistNow();
+        ShadowLooper.shadowMainLooper().idle();
+        ChannelGroupFilterData.resetInstanceForTesting();
+
+        ChannelGroupFilterData restored = getData();
+
+        assertTrue(restored.isSubscribedHidden(MediaGroup.TYPE_HOME));
+        assertFalse(restored.isSubscribedHidden(MediaGroup.TYPE_GAMING));
+        assertTrue(restored.isHidden(MediaGroup.TYPE_NEWS));
+        assertFalse(restored.isHidden(MediaGroup.TYPE_HOME));
+        assertFalse(restored.isWatchedHidden());
     }
 
     @Test

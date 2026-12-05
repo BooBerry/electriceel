@@ -289,6 +289,8 @@
     <string name="hide_content_duplicates_desc">Each video is shown once in the checked sections. The first row that has it keeps it, and the rows below and the cards a row loads later leave it out.</string>
     <string name="hide_content_channel_groups_subscriptions_row">Subscriptions row in Home</string>
     <string name="hide_content_channel_groups_desc">The videos of the channels in your subscription groups are left out of the checked sections. Home is YouTube\'s rows: of the rows added to Home, only the Subscriptions row leaves them out.</string>
+    <string name="subscribed_channels">Subscribed channels</string>
+    <string name="hide_content_subscribed_channels_desc">The videos of your subscribed channels are left out of the checked sections. Home is the rows YouTube recommends: not Recently uploaded, Continue watching, Watch later or the rows added to Home.</string>
     <string name="hide_content_categories">Categories</string>
     <string name="hide_content_categories_needs_key">Enter a YouTube Data API key in System &gt; General &gt; API keys to unlock Categories</string>
     <string name="content_filtering_filtering">Hide or mark content</string>

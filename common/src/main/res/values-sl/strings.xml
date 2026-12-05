@@ -275,6 +275,8 @@
   <string name="hide_content_duplicates_desc">Vsak videoposnetek se v označenih razdelkih prikaže samo enkrat. Obdrži ga prva vrstica, ki ga ima; vrstice pod njo in kartice, ki jih vrstica naloži pozneje, ga izpustijo.</string>
   <string name="hide_content_channel_groups_subscriptions_row">Vrstica Naročnine v Domov</string>
   <string name="hide_content_channel_groups_desc">Videoposnetki kanalov iz tvojih skupin naročnin so izpuščeni iz označenih razdelkov. Domov so vrstice YouTuba: od vrstic, dodanih v Domov, jih izpusti samo vrstica Naročnine.</string>
+  <string name="subscribed_channels">Naročeni kanali</string>
+  <string name="hide_content_subscribed_channels_desc">Videoposnetki kanalov, na katere si naročen, so izpuščeni iz označenih razdelkov. Domov so vrstice, ki jih priporoča YouTube: ne Nedavno naloženo, Nadaljuj z ogledom, Za poznejši ogled ali vrstice, dodane v Domov.</string>
   <string name="hide_content_categories">Kategorije</string>
   <string name="hide_content_categories_needs_key">Vnesi ključ YouTube Data API v Sistem &gt; Splošno &gt; Ključi API, da odkleneš kategorije</string>
   <string name="content_filtering_filtering">Skrij ali označi vsebino</string>

@@ -17,6 +17,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.base.BasePresenter;
 import com.liskovsoft.smartyoutubetv2.common.misc.BlockedChannelManager;
+import com.liskovsoft.smartyoutubetv2.common.misc.SubscriptionsManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.BlockedChannelData;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
 
@@ -151,6 +152,7 @@ public class CollaboratorsPresenter extends BasePresenter<Void> {
         RxHelper.execute(observable);
 
         channel.isSubscribed = !channel.isSubscribed;
+        SubscriptionsManager.instance(getContext()).onSubscriptionChanged(channel.channelId, channel.getAuthor(), channel.isSubscribed);
 
         MessageHelpers.showMessage(getContext(), channel.isSubscribed ? R.string.subscribed_to_channel : R.string.unsubscribed_from_channel);
     }

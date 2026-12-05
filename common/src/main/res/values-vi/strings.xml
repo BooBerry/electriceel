@@ -268,6 +268,8 @@
   <string name="hide_content_duplicates_desc">Mỗi video chỉ hiện một lần trong các mục đã chọn. Hàng đầu tiên có video sẽ giữ nó; các hàng bên dưới và các thẻ mà một hàng tải sau sẽ bỏ qua nó.</string>
   <string name="hide_content_channel_groups_subscriptions_row">Hàng Kênh đăng ký ở Trang chủ</string>
   <string name="hide_content_channel_groups_desc">Video của các kênh trong nhóm kênh đăng ký của bạn bị bỏ qua ở các mục đã chọn. Trang chủ là các hàng của YouTube: trong các hàng đã thêm vào Trang chủ, chỉ hàng Kênh đăng ký bỏ qua chúng.</string>
+  <string name="subscribed_channels">Kênh đã đăng ký</string>
+  <string name="hide_content_subscribed_channels_desc">Video của các kênh bạn đã đăng ký bị bỏ qua ở các mục đã chọn. Trang chủ là các hàng YouTube đề xuất: không phải Tải lên gần đây, Tiếp tục xem, Xem sau hoặc các hàng đã thêm vào Trang chủ.</string>
   <string name="hide_content_categories">Danh mục</string>
   <string name="hide_content_categories_needs_key">Nhập khóa YouTube Data API trong Hệ thống &gt; Chung &gt; Khóa API để mở khóa Danh mục</string>
   <string name="content_filtering_filtering">Ẩn hoặc đánh dấu nội dung</string>

@@ -219,6 +219,8 @@
     <string name="hide_content_duplicates_desc">Hver video vises bare én gang i de avkryssede seksjonene. Den første raden som har den, beholder den; radene under og kortene en rad laster inn senere, utelater den.</string>
     <string name="hide_content_channel_groups_subscriptions_row">Raden Abonnementer på Startside</string>
     <string name="hide_content_channel_groups_desc">Videoene fra kanalene i abonnementsgruppene dine utelates fra de avkryssede seksjonene. Startside er YouTubes rader: av radene som er lagt til på Startside, utelater bare raden Abonnementer dem.</string>
+    <string name="subscribed_channels">Abonnerte kanaler</string>
+    <string name="hide_content_subscribed_channels_desc">Videoene fra kanalene du abonnerer på, utelates fra de avkryssede seksjonene. Startside er radene YouTube anbefaler: ikke Nylig lastet opp, Fortsett å se, Se senere eller radene som er lagt til på Startside.</string>
     <string name="hide_content_categories">Kategorier</string>
     <string name="hide_content_categories_needs_key">Skriv inn en YouTube Data API-nøkkel under System &gt; Generelt &gt; API-nøkler for å låse opp Kategorier</string>
     <string name="content_filtering_filtering">Skjul eller merk innhold</string>

@@ -280,6 +280,8 @@
   <string name="hide_content_duplicates_desc">يظهر كل فيديو مرة واحدة فقط في الأقسام المحددة. يحتفظ به أول صف يحتويه، وتتجاهله الصفوف التي تحته والبطاقات التي يحمّلها الصف لاحقًا.</string>
   <string name="hide_content_channel_groups_subscriptions_row">صف الاشتراكات في الصفحة الرئيسية</string>
   <string name="hide_content_channel_groups_desc">تُستبعد فيديوهات القنوات الموجودة في مجموعات اشتراكاتك من الأقسام المحددة. الصفحة الرئيسية هي صفوف YouTube: من بين الصفوف المضافة إلى الصفحة الرئيسية، يستبعدها صف الاشتراكات فقط.</string>
+  <string name="subscribed_channels">القنوات المشترك فيها</string>
+  <string name="hide_content_subscribed_channels_desc">تُستبعد فيديوهات القنوات التي اشتركت فيها من الأقسام المحددة. الصفحة الرئيسية هي الصفوف التي يقترحها YouTube: ليس \"تم تحميلها مؤخرًا\" أو \"متابعة المشاهدة\" أو \"المشاهدة لاحقًا\" أو الصفوف المضافة إلى الصفحة الرئيسية.</string>
   <string name="hide_content_categories">الفئات</string>
   <string name="hide_content_categories_needs_key">أدخل مفتاح YouTube Data API في النظام &gt; عام &gt; مفاتيح API لفتح الفئات</string>
   <string name="content_filtering_filtering">إخفاء المحتوى أو تمييزه</string>

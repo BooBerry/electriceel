@@ -291,6 +291,8 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="hide_content_duplicates_desc">כל סרטון מוצג פעם אחת בלבד במדורים המסומנים. השורה הראשונה שבה הוא מופיע שומרת אותו; השורות שמתחתיה והכרטיסים ששורה טוענת מאוחר יותר משמיטים אותו.</string>
     <string name="hide_content_channel_groups_subscriptions_row">שורת המינויים בבית</string>
     <string name="hide_content_channel_groups_desc">סרטוני הערוצים שבקבוצות המינויים שלך מושמטים מהמדורים המסומנים. הבית הוא השורות של YouTube: מבין השורות שנוספו לבית, רק שורת המינויים משמיטה אותם.</string>
+    <string name="subscribed_channels">ערוצים במינוי</string>
+    <string name="hide_content_subscribed_channels_desc">סרטוני הערוצים שנרשמת אליהם מושמטים מהמדורים המסומנים. הבית הוא השורות ש-YouTube ממליץ עליהן: לא \"הועלו לאחרונה\", \"המשך צפייה\", \"לצפייה בהמשך\" או השורות שנוספו לבית.</string>
     <string name="hide_content_categories">קטגוריות</string>
     <string name="hide_content_categories_needs_key">יש להזין מפתח YouTube Data API במערכת &gt; כללי &gt; מפתחות API כדי לפתוח את הקטגוריות</string>
     <string name="content_filtering_filtering">הסתרה או סימון של תוכן</string>

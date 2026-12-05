@@ -289,6 +289,8 @@
     <string name="hide_content_duplicates_desc">Každé video sa v začiarknutých sekciách zobrazí len raz. Ponechá si ho prvý riadok, ktorý ho má; riadky pod ním a karty, ktoré riadok načíta neskôr, ho vynechajú.</string>
     <string name="hide_content_channel_groups_subscriptions_row">Riadok Odbery na stránke Domov</string>
     <string name="hide_content_channel_groups_desc">Videá kanálov z vašich skupín odberov sa v začiarknutých sekciách vynechajú. Domov sú riadky YouTube: z riadkov pridaných na Domov ich vynechá len riadok Odbery.</string>
+    <string name="subscribed_channels">Odoberané kanály</string>
+    <string name="hide_content_subscribed_channels_desc">Videá kanálov, ktoré odoberáte, sa v začiarknutých sekciách vynechajú. Domov sú riadky, ktoré odporúča YouTube: nie Nedávno nahrané, Pokračovať v pozeraní, Pozrieť neskôr ani riadky pridané na Domov.</string>
     <string name="hide_content_categories">Kategórie</string>
     <string name="hide_content_categories_needs_key">Zadajte kľúč YouTube Data API v Systém &gt; Všeobecné &gt; Kľúče API, aby ste odomkli kategórie</string>
     <string name="content_filtering_filtering">Skryť alebo označiť obsah</string>

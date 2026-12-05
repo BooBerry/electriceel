@@ -277,6 +277,8 @@
   <string name="hide_content_duplicates_desc">Cada vídeo se muestra una sola vez en las secciones marcadas. La primera fila que lo tiene lo conserva; las filas de abajo y las tarjetas que una fila carga después lo omiten.</string>
   <string name="hide_content_channel_groups_subscriptions_row">Fila de Suscripciones en Inicio</string>
   <string name="hide_content_channel_groups_desc">Los vídeos de los canales de tus grupos de suscripciones se omiten en las secciones marcadas. Inicio son las filas de YouTube: de las filas añadidas a Inicio, solo la fila de Suscripciones los omite.</string>
+  <string name="subscribed_channels">Canales suscritos</string>
+  <string name="hide_content_subscribed_channels_desc">Los vídeos de los canales a los que estás suscrito se omiten en las secciones marcadas. Inicio son las filas que recomienda YouTube: no Subidos recientemente, Seguir viendo, Ver más tarde ni las filas añadidas a Inicio.</string>
   <string name="hide_content_categories">Categorías</string>
   <string name="hide_content_categories_needs_key">Introduce una clave de YouTube Data API en Sistema &gt; General &gt; Claves API para desbloquear las categorías</string>
   <string name="content_filtering_filtering">Ocultar o marcar contenido</string>
