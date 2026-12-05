@@ -186,10 +186,6 @@ public class ExoPlayerController implements Player.EventListener {
                 FormatAttempts.onDecoder(trackType == C.TRACK_TYPE_VIDEO, decoderName);
                 VideoStarts.onDecoder(trackType == C.TRACK_TYPE_VIDEO, decoderName, initializationDurationMs);
             }
-
-            if (trackType == C.TRACK_TYPE_AUDIO) {
-                ExoUtils.setAudioDecoderName(decoderName);
-            }
         }
 
         @Override
@@ -1128,14 +1124,6 @@ public class ExoPlayerController implements Player.EventListener {
      */
     public void setAudioClockInfo(@Nullable AudioClockInfo audioClockInfo) {
         mAudioClockInfo = audioClockInfo;
-    }
-
-    /**
-     * Set with {@link #setAudioClockInfo(AudioClockInfo)}, null when none
-     */
-    @Nullable
-    public AudioClockInfo getAudioClockInfo() {
-        return mAudioClockInfo;
     }
 
     /**

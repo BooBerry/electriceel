@@ -38,19 +38,6 @@ public final class AudioClockInfo {
   public volatile int totalClockMismatches;
   public volatile int totalHoldReleases;
   public volatile int totalHoldSkips;
-  /** MOD: times the AudioTrack ran out of data while playing (see AudioTrackPositionTracker): a gap heard, often as a pop. */
-  public volatile int totalUnderruns;
-  /**
-   * MOD: times the audio's timestamps jumped more than 200 ms from what was played before (see DefaultAudioSink#handleBuffer): sound
-   * missing or repeated.
-   */
-  public volatile int totalDiscontinuities;
-  /**
-   * MOD: decoded sound not played since the last start or seek for being stamped before its position, though it wasn't queued as
-   * decode-only (see MediaCodecRenderer#setDecodeOnlyBeforeResetPosition): sound the decoder stamped earlier than it was given.
-   * Cleared by the renderer at the start or seek, not by reset(): the AudioTrack is made after the sound before it is dropped.
-   */
-  public volatile long droppedBeforeStartMs;
 
   /** Another AudioTrack, or none: the totals go on. */
   /* package */ void reset() {

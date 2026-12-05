@@ -730,7 +730,6 @@ public final class DefaultAudioSink implements AudioSink {
             && Math.abs(expectedPresentationTimeUs - presentationTimeUs) > 200000) {
           log.w("Discontinuity detected [expected " + expectedPresentationTimeUs + ", got "
               + presentationTimeUs + "]");
-          audioTrackPositionTracker.getClockInfo().totalDiscontinuities++; // MOD: for diagnostics
           startMediaTimeState = START_NEED_SYNC;
         }
         if (startMediaTimeState == START_NEED_SYNC) {
@@ -1455,7 +1454,6 @@ public final class DefaultAudioSink implements AudioSink {
 
     @Override
     public void onUnderrun(int bufferSize, long bufferSizeMs) {
-      audioTrackPositionTracker.getClockInfo().totalUnderruns++; // MOD: for diagnostics
       if (listener != null) {
         long elapsedSinceLastFeedMs = SystemClock.elapsedRealtime() - lastFeedElapsedRealtimeMs;
         listener.onUnderrun(bufferSize, bufferSizeMs, elapsedSinceLastFeedMs);
