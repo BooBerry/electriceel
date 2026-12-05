@@ -337,7 +337,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         }
 
         if (isAppAfrActive()) {
-            return getFrameRateHint() != null ? "App: display mode switch + Surface.setFrameRate (only if seamless)"
+            return getFrameRateHint() != null ? "App: display mode switch + Surface.setFrameRate"
                     : "App: display mode switch";
         }
 

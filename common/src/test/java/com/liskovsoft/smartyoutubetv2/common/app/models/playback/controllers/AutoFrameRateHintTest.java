@@ -133,7 +133,7 @@ public class AutoFrameRateHintTest {
     @Config(sdk = 31)
     public void theBackendOnAndroid12() {
         getPlayerData().setAfrEnabled(true);
-        assertEquals("App: display mode switch + Surface.setFrameRate (only if seamless)", backend(LONG_MS));
+        assertEquals("App: display mode switch + Surface.setFrameRate", backend(LONG_MS));
         // Under 30 s the app's AFR skips the video
         assertEquals("None (app AFR skipped for this video)", backend(TOO_SHORT_MS));
 
