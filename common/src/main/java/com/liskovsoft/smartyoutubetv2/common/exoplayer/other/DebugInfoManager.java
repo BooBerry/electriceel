@@ -369,12 +369,12 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
     /**
      * The auto frame rate (AFR): the way the display is to follow the video (see AfrStatus), what the app's mode switching last did,
      * what the video surface told the display, and whether the display follows the video now: its refresh rate a whole multiple of
-     * the frame rate the video plays at. With the AFR turned off only the last: the app does nothing for the display then, but
-     * whether the display follows the video (e.g. by the system's own matching) still tells.
+     * the frame rate the video plays at. With the AFR turned off only the last, as "Disabled": the app does nothing for the display
+     * then, and nothing is worked out for the row.
      */
     private void appendAfrInfo() {
         if (!PlayerData.instance(mContext).isAfrEnabled()) {
-            appendAfrStatus();
+            appendRow("AFR status", "Disabled");
             return;
         }
 
@@ -398,10 +398,6 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
                     renderer.getSurfaceFrameRateStrategy(), renderer.isSurfaceFrameRateFailed()));
         }
 
-        appendAfrStatus();
-    }
-
-    private void appendAfrStatus() {
         String match = getAfrMatch();
         appendRow("AFR status", match != null ? match : NOT_AVAILABLE);
     }
