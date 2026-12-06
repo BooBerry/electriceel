@@ -688,6 +688,9 @@ public class MediaCodecVideoRenderer extends MediaCodecRenderer {
     }
     Surface surface = this.surface;
     if (surface == null || surface == dummySurface) {
+      // FIX: forgotten, as what it was told goes with it: the same Surface object given again (e.g.
+      // the view's surface made again) is a new one to tell, or it played with no rate told
+      frameRateSurface = null;
       return;
     }
     VideoFrameRateHint hint = frameRateHint;

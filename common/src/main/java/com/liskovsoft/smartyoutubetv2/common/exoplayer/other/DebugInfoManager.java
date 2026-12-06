@@ -65,6 +65,7 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
     private static final String TAG = DebugInfoManager.class.getSimpleName();
     private static final int REFRESH_INTERVAL_MS = 1000;
     private static final String NOT_AVAILABLE = "none";
+    private static final String DISABLED = "Disabled";
     private final float mTextSize;
 
     private final SimpleExoPlayer mPlayer;
@@ -372,17 +373,15 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
     /**
      * The auto frame rate (AFR): the way the display is to follow the video (see AfrStatus), what the app's mode switching last did,
      * what the video surface told the display, and whether the display follows the video now: its refresh rate a whole multiple of
-     * the frame rate the video plays at. With the AFR turned off only the last, as "Disabled": the app does nothing for the display
-     * then, and nothing is worked out for the row.
+     * the frame rate the video plays at. With the AFR turned off the app's rows say "Disabled" (or "Not used"): the app does nothing
+     * for the display then, and nothing is worked out for them.<br/>
+     * FIX: the same rows either way: with the AFR off there was one row for its 4-5, and the rows below moved as it was turned on or off.
      */
     private void appendAfrInfo() {
-        if (!PlayerData.instance(mContext).isAfrEnabled()) {
-            appendRow("AFR status", "Disabled");
-            return;
-        }
+        boolean isAfrEnabled = PlayerData.instance(mContext).isAfrEnabled();
 
         String backend = AfrStatus.getBackend();
-        appendRow("AFR backend", backend != null ? backend : NOT_AVAILABLE);
+        appendRow("AFR backend", !isAfrEnabled ? DISABLED : backend != null ? backend : NOT_AVAILABLE);
 
         int matchContentPreference = VERSION.SDK_INT >= 31 ? getMatchContentFrameRatePreference() : -1;
 
@@ -392,7 +391,7 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
 
         // FIX: always there, as the rows below it: they moved down and back with each switch
         String modeSwitch = AfrStatus.getModeSwitch();
-        appendRow("AFR mode switch", modeSwitch != null ? modeSwitch : "None");
+        appendRow("AFR mode switch", !isAfrEnabled ? DISABLED : modeSwitch != null ? modeSwitch : "None");
 
         MediaCodecVideoRenderer renderer = mVideoRenderer;
 
@@ -401,7 +400,9 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
         if (VERSION.SDK_INT >= 31) {
             String surfaceFrameRate;
 
-            if (mUhdHelper != null && !AfrStatus.isSurfaceFrameRateUsable(matchContentPreference, mUhdHelper.hasSeamlessRates())) {
+            if (!isAfrEnabled) {
+                surfaceFrameRate = "Not used";
+            } else if (mUhdHelper != null && !AfrStatus.isSurfaceFrameRateUsable(matchContentPreference, mUhdHelper.hasSeamlessRates())) {
                 surfaceFrameRate = "Not used";
             } else if (renderer != null) {
                 surfaceFrameRate = AfrStatus.describeSurfaceFrameRate(renderer.getSurfaceFrameRate(),
@@ -413,7 +414,7 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
             appendRow("Surface frame rate", surfaceFrameRate);
         }
 
-        String match = getAfrMatch();
+        String match = isAfrEnabled ? getAfrMatch() : DISABLED;
         appendRow("AFR status", match != null ? match : NOT_AVAILABLE);
     }
 

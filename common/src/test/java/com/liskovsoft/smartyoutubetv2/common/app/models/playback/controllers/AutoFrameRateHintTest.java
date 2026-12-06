@@ -4,6 +4,7 @@ import com.google.android.exoplayer2.video.VideoFrameRateHint;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
 import com.liskovsoft.smartyoutubetv2.common.autoframerate.AutoFrameRateHelper;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.AfrStatus;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 
@@ -39,7 +40,8 @@ public class AutoFrameRateHintTest {
         mSavedAfrEnabled = getPlayerData().isAfrEnabled();
         mSavedSkipShorts = getPlayerData().isSkipShortsEnabled();
         getPlayerData().setSkipShortsEnabled(false);
-        // The display the app's AFR switches (one mode, 60 Hz, in Robolectric)
+        // The display the app's AFR switches (one mode, 60 Hz, in Robolectric), read afresh: not as another test left it
+        AutoFrameRateHelper.resetInstance();
         AutoFrameRateHelper.instance(RuntimeEnvironment.getApplication());
     }
 
@@ -47,6 +49,10 @@ public class AutoFrameRateHintTest {
     public void tearDown() {
         getPlayerData().setAfrEnabled(mSavedAfrEnabled);
         getPlayerData().setSkipShortsEnabled(mSavedSkipShorts);
+        // FIX: the shared state these tests leave (the display read, what the overlay was told) isn't left to the next tests
+        AutoFrameRateHelper.resetInstance();
+        AfrStatus.onBackend(null);
+        AfrStatus.onModeSwitch(null);
     }
 
     /**

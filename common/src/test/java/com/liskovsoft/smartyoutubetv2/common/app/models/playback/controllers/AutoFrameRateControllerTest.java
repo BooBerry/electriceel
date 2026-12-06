@@ -350,6 +350,66 @@ public class AutoFrameRateControllerTest {
         assertEquals(Collections.emptyList(), mPlayWhenReady);
     }
 
+    /**
+     * With the player hidden (e.g. background playback after Home) the display doesn't switch: the video isn't stopped for it
+     */
+    @Test
+    public void aHiddenPlayerIsntHeldAtLoad() throws Exception {
+        TestController controller = new TestController(true);
+        controller.mIsPlayerShown = false;
+        controller.mIsModeSwitchComing = true;
+        controller.mSkipApply = true;
+
+        controller.onVideoLoaded(null);
+
+        assertEquals(Collections.emptyList(), mPlayWhenReady);
+    }
+
+    /**
+     * Nor held or paused at the switch's start
+     */
+    @Test
+    public void aHiddenPlayerIsntHeldAtTheSwitch() throws Exception {
+        getPlayerData().setAfrPauseMs(1_000);
+        TestController controller = new TestController(true);
+        controller.mIsPlayerShown = false;
+
+        controller.onModeStart(MODE_50HZ, false);
+        ShadowLooper.idleMainLooper(6, TimeUnit.SECONDS);
+
+        assertEquals(Collections.emptyList(), mPlayWhenReady);
+    }
+
+    /**
+     * The AFR applied again with the display still in the mode switched to (e.g. the quality dialog closed): the switch stays told
+     */
+    @Test
+    public void aCancelInTheModeSwitchedToKeepsTheSwitchTold() throws Exception {
+        TestController controller = new TestController(true);
+        controller.onModeStart(MODE_50HZ, false);
+        controller.onModeEnd(true);
+        controller.mCurrentMode = MODE_50HZ;
+
+        controller.onModeCancel("3840x2160@50 matches 25 fps");
+
+        assertTrue(AfrStatus.getModeSwitch().startsWith("Switched to"));
+    }
+
+    /**
+     * In another mode since, the cancel is told
+     */
+    @Test
+    public void aCancelInAnotherModeIsTold() throws Exception {
+        TestController controller = new TestController(true);
+        controller.onModeStart(MODE_50HZ, false);
+        controller.onModeEnd(true);
+        controller.mCurrentMode = new Mode(1, 3840, 2160, 60f);
+
+        controller.onModeCancel("no window");
+
+        assertEquals("No switch: no window", AfrStatus.getModeSwitch());
+    }
+
     @Test
     public void aCanceledSwitchEndsTheHold() throws Exception {
         TestController controller = new TestController(true);
@@ -510,6 +570,8 @@ public class AutoFrameRateControllerTest {
         private boolean mIsVideoModeMissing;
         private int mAfrApplied;
         private boolean mSkipApply;
+        private boolean mIsPlayerShown = true;
+        private Mode mCurrentMode;
 
         private TestController(boolean playEnabled) throws Exception {
             setAltContext(RuntimeEnvironment.getApplication());
@@ -534,6 +596,16 @@ public class AutoFrameRateControllerTest {
         @Override
         boolean isVideoModeMissing() {
             return mIsVideoModeMissing;
+        }
+
+        @Override
+        boolean isPlayerShown() {
+            return mIsPlayerShown;
+        }
+
+        @Override
+        Mode getCurrentMode() {
+            return mCurrentMode;
         }
 
         @Override
