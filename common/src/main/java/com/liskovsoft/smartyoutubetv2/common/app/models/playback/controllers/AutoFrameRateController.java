@@ -47,6 +47,11 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
     /** The longest wait for the display to report a mode switch */
     private static final long MODE_SWITCH_TIMEOUT_MS = 5_000;
     /**
+     * A pause for a switch (see maybePausePlayback) with no pause of the user's to wait for, and the longest one blocked for a switch
+     * that never starts (see savePlayback)
+     */
+    private static final int PLAY_BLOCK_TIMEOUT_MS = 5_000;
+    /**
      * The wait on a display that didn't report UNCONFIRMED_SWITCHES switches running: as long as the stall the hold is for (see
      * holdPlayback), not the whole timeout each time (DBRPJG76: 12 starts held 5.5 s, none reported)
      */
@@ -187,9 +192,8 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
     public void onVideoLoaded(Video item) {
         // What was done for the previous video isn't for this one: told again once the AFR is applied (see applyAfrDelayed)
         AfrStatus.onModeSwitch(null);
-        reportBackend();
         // Before the first frame: a switch the system makes for the surface's frame rate is made before the video plays
-        updateFrameRateHint();
+        updateHintAndBackend();
 
         // A block left over without a new video (e.g. the same one loaded again): its play state wasn't restored
         if (dropPlaybackBlocks() && getPlayer() != null) {
@@ -306,6 +310,18 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
 
     @Override
     public void onEngineReleased() {
+        // FIX: the engine released during a pause or hold (e.g. the quality changed, or the decoder fell back after the switch): the
+        // play state saved for the reload (see VideoStateController#onEngineReleased) was the paused player's, and the video stayed
+        // paused once loaded again. It's the one the pause or hold saved.
+        if (mStateController != null && (mIsPlayBlocked || mIsHeld)) {
+            mStateController.setPlayEnabled(mIsPlayBlocked ? mIsPlay : mIsHeldPlay);
+        }
+
+        // FIX: asked for after the player left (within half a second of a load): the display switched for a window going away, and
+        // back after. The pause is dropped at the reload (see onVideoLoaded), the play state above restored.
+        Utils.removeCallbacks(mApplyAfr);
+        Utils.removeCallbacks(mPlaybackResumeHandler);
+
         releasePlayback("engine released");
         mIsVideoLoaded = false; // loaded again with the engine
 
@@ -363,8 +379,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
             return;
         }
 
-        reportBackend();
-        updateFrameRateHint();
+        updateHintAndBackend();
         updateResample();
 
         if (isEmbedPreviewWithAfr()) {
@@ -398,16 +413,33 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
     }
 
     /**
-     * Tells the player what frame rate the video surface is to tell the display (see getFrameRateHint). Nothing at all while there's
-     * nothing to tell and nothing was told: with the app's AFR off, the player runs as it did before Surface#setFrameRate was used.
+     * FIX: the display was asked for its modes about 15 times a video start, and its mode for the video worked out about 6 times, on
+     * the main thread: the modes are read once here (see AutoFrameRateHelper#isSupported), and the mode worked out once for the hint
+     * and the overlay. Not with the AFR off: no call to the system, as before.
      */
-    @VisibleForTesting
-    void updateFrameRateHint() {
-        if (getPlayer() == null || Build.VERSION.SDK_INT < 30) {
-            return;
+    private void updateHintAndBackend() {
+        if (getPlayerData() != null && getPlayerData().isAfrEnabled()) {
+            mAutoFrameRateHelper.isSupported();
         }
 
         VideoFrameRateHint hint = getFrameRateHint();
+        updateFrameRateHint(hint);
+        reportBackend(hint);
+    }
+
+    @VisibleForTesting
+    void updateFrameRateHint() {
+        updateFrameRateHint(getFrameRateHint());
+    }
+
+    /**
+     * Tells the player what frame rate the video surface is to tell the display (see getFrameRateHint). Nothing at all while there's
+     * nothing to tell and nothing was told: with the app's AFR off, the player runs as it did before Surface#setFrameRate was used.
+     */
+    private void updateFrameRateHint(@Nullable VideoFrameRateHint hint) {
+        if (getPlayer() == null || Build.VERSION.SDK_INT < 31) {
+            return;
+        }
 
         if (hint == null && !mIsFrameRateHintSent) {
             return;
@@ -449,15 +481,15 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
     @VisibleForTesting
     boolean isAppAfrActive() {
         return getPlayerData() != null && getPlayer() != null && getPlayerData().isAfrEnabled() && !skipAfr()
-                && mAutoFrameRateHelper.isSupported();
+                && mAutoFrameRateHelper.isSupportedAsRead();
     }
 
     /**
      * For the debug overlay (see AfrStatus): the way the display is to follow the video's frame rate, and what it isn't the app's
      * own mode switching for. Its mode switches are told as they happen (see onModeStart). No call to the system.
      */
-    private void reportBackend() {
-        AfrStatus.onBackend(describeBackend());
+    private void reportBackend(@Nullable VideoFrameRateHint hint) {
+        AfrStatus.onBackend(describeBackend(hint));
 
         if (!isAppAfrActive()) {
             AfrStatus.onModeSwitch(null);
@@ -471,6 +503,14 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
     @Nullable
     @VisibleForTesting
     String describeBackend() {
+        return describeBackend(getFrameRateHint());
+    }
+
+    /**
+     * @param hint the one the surface tells (see getFrameRateHint)
+     */
+    @Nullable
+    private String describeBackend(@Nullable VideoFrameRateHint hint) {
         if (getPlayerData() == null || getPlayer() == null || getPlayer().getVideo() == null) {
             return null;
         }
@@ -480,7 +520,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         }
 
         if (isAppAfrActive()) {
-            return getFrameRateHint() != null ? "App: display mode switch + Surface.setFrameRate"
+            return hint != null ? "App: display mode switch + Surface.setFrameRate"
                     : "App: display mode switch";
         }
 
@@ -488,7 +528,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
             return "None (app AFR off)";
         }
 
-        return mAutoFrameRateHelper.isSupported() ? "None (app AFR skipped for this video)" : "None (app AFR not supported here)";
+        return mAutoFrameRateHelper.isSupportedAsRead() ? "None (app AFR skipped for this video)" : "None (app AFR not supported here)";
     }
 
     /**
@@ -548,7 +588,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
             return;
         }
 
-        int delayMs = 5_000;
+        int delayMs = PLAY_BLOCK_TIMEOUT_MS;
 
         if (getPlayerData().getAfrPauseMs() > 0) {
             if (!mIsPlayBlocked) { // not foreseen by savePlayback
@@ -713,6 +753,9 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
             // FIX: the play state was restored before (see VideoStateController#restorePosition): the video played till the AFR was
             // applied, up to half a second on, and that part, its sound with it, was lost to the switch, whatever the pause chosen
             getPlayer().setPlayWhenReady(false);
+            // FIX: let go by the switch's start, or its cancel or error, once the AFR is applied: with none (e.g. the video's format
+            // not known yet), the video stayed paused for good. A switch's start posts it again, for its own pause.
+            Utils.postDelayed(mPlaybackResumeHandler, PLAY_BLOCK_TIMEOUT_MS);
         }
     }
 

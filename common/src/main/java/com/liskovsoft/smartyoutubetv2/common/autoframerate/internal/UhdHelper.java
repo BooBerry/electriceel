@@ -530,6 +530,35 @@ public class UhdHelper {
         }
     }
 
+    /**
+     * A mode of the display has refresh rates Android says it switches to seamlessly (Android 12+), e.g. with HDMI QMS
+     */
+    public boolean hasSeamlessRates() {
+        if (Build.VERSION.SDK_INT < 31) {
+            return false;
+        }
+
+        Display display = getCurrentDisplay();
+
+        if (display == null) {
+            return false;
+        }
+
+        try {
+            for (Display.Mode mode : display.getSupportedModes()) {
+                float[] rates = mode.getAlternativeRefreshRates();
+
+                if (rates != null && rates.length > 0) {
+                    return true;
+                }
+            }
+        } catch (RuntimeException e) {
+            Log.e(TAG, "hasSeamlessRates: error", e);
+        }
+
+        return false;
+    }
+
     @TargetApi(31)
     private static boolean isSeamlessSwitch(Display.Mode current, Mode target) {
         if (current == null) {

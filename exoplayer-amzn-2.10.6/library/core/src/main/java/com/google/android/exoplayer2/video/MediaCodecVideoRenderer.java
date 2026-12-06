@@ -683,7 +683,7 @@ public class MediaCodecVideoRenderer extends MediaCodecRenderer {
    * back and forth between videos. A hint of none clears it.
    */
   private void updateSurfaceFrameRate() {
-    if (Util.SDK_INT < 30 || !frameRateHintReceived) {
+    if (Util.SDK_INT < 31 || !frameRateHintReceived) {
       return;
     }
     Surface surface = this.surface;
@@ -706,10 +706,7 @@ public class MediaCodecVideoRenderer extends MediaCodecRenderer {
     surfaceFrameRate = frameRate;
     surfaceFrameRateStrategy = strategy;
     Log.d(TAG, "Surface frame rate: " + frameRate + ", strategy: " + strategy);
-    surfaceFrameRateFailed =
-        Util.SDK_INT >= 31
-            ? !setSurfaceFrameRateV31(surface, frameRate, strategy)
-            : !setSurfaceFrameRateV30(surface, frameRate);
+    surfaceFrameRateFailed = !setSurfaceFrameRateV31(surface, frameRate, strategy);
   }
 
   /**
@@ -736,17 +733,6 @@ public class MediaCodecVideoRenderer extends MediaCodecRenderer {
    */
   public boolean isSurfaceFrameRateFailed() {
     return surfaceFrameRateFailed;
-  }
-
-  @TargetApi(30)
-  private static boolean setSurfaceFrameRateV30(Surface surface, float frameRate) {
-    try {
-      surface.setFrameRate(frameRate, Surface.FRAME_RATE_COMPATIBILITY_FIXED_SOURCE);
-      return true;
-    } catch (RuntimeException e) { // released (IllegalStateException), or refused
-      Log.e(TAG, "Failed to call Surface.setFrameRate", e);
-      return false;
-    }
   }
 
   @TargetApi(31)

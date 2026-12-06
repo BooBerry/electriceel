@@ -75,7 +75,7 @@ public final class VideoFrameRateHint {
   @Override
   public String toString() {
     return "VideoFrameRateHint{frameRate="
-        + (frameRate > 0 ? frameRate : "video")
+        + frameRate
         + ", strategy="
         + (changeFrameRateStrategy == CHANGE_FRAME_RATE_ALWAYS ? "always" : "only if seamless")
         + "}";

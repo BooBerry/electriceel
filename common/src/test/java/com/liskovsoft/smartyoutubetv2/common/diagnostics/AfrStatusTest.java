@@ -22,7 +22,8 @@ public class AfrStatusTest {
 
     @After
     public void tearDown() {
-        AfrStatus.reset();
+        AfrStatus.onBackend(null);
+        AfrStatus.onModeSwitch(null);
     }
 
     @Test
@@ -73,15 +74,12 @@ public class AfrStatusTest {
 
     @Test
     public void theSurfaceFrameRate() {
-        assertEquals("Not available (Android 10 or older)", AfrStatus.describeSurfaceFrameRate(29, 24f, 0, false));
-        assertEquals("None", AfrStatus.describeSurfaceFrameRate(31, 0, 0, false));
-        assertEquals("None (Android refused the call)", AfrStatus.describeSurfaceFrameRate(31, 0, 0, true));
-        // No strategy before Android 12
-        assertEquals("23.976 fps", AfrStatus.describeSurfaceFrameRate(30, NTSC_FILM, VideoFrameRateHint.CHANGE_FRAME_RATE_ALWAYS, false));
+        assertEquals("None", AfrStatus.describeSurfaceFrameRate(0, 0, false));
+        assertEquals("None (Android refused the call)", AfrStatus.describeSurfaceFrameRate(0, 0, true));
         assertEquals("23.976 fps, only if seamless",
-                AfrStatus.describeSurfaceFrameRate(31, NTSC_FILM, VideoFrameRateHint.CHANGE_FRAME_RATE_ONLY_IF_SEAMLESS, false));
+                AfrStatus.describeSurfaceFrameRate(NTSC_FILM, VideoFrameRateHint.CHANGE_FRAME_RATE_ONLY_IF_SEAMLESS, false));
         assertEquals("50.000 fps, always (Android refused the call)",
-                AfrStatus.describeSurfaceFrameRate(34, 50f, VideoFrameRateHint.CHANGE_FRAME_RATE_ALWAYS, true));
+                AfrStatus.describeSurfaceFrameRate(50f, VideoFrameRateHint.CHANGE_FRAME_RATE_ALWAYS, true));
     }
 
     @Test
@@ -90,17 +88,6 @@ public class AfrStatusTest {
         assertEquals("Seamless only", AfrStatus.describeMatchContentPreference(1));
         assertEquals("Always", AfrStatus.describeMatchContentPreference(2));
         assertEquals("Unknown", AfrStatus.describeMatchContentPreference(-1));
-    }
-
-    @Test
-    public void resetForgetsTheVideo() {
-        AfrStatus.onBackend("App: display mode switch");
-        AfrStatus.onModeSwitch("Switched to 3840x2160@24.0");
-
-        AfrStatus.reset();
-
-        assertNull(AfrStatus.getBackend());
-        assertNull(AfrStatus.getModeSwitch());
     }
 
     @Test
