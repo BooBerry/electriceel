@@ -3,7 +3,6 @@ package com.liskovsoft.smartyoutubetv2.common.app.presenters;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
-import com.liskovsoft.mediaserviceinterfaces.data.MediaItem;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
@@ -13,12 +12,14 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.base.BasePresenter;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.CollaboratorsPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.VideoActionPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.VideoMenuPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.VideoMenuPresenter.VideoMenuCallback;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.interfaces.VideoGroupPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.ChannelView;
 import com.liskovsoft.smartyoutubetv2.common.misc.BrowseProcessorManager;
+import com.liskovsoft.smartyoutubetv2.common.misc.ChannelUploadsResolver;
 import com.liskovsoft.smartyoutubetv2.common.misc.ChildModeManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.HiddenVideoResolver;
 import com.liskovsoft.sharedutils.rx.RxHelper;
@@ -433,35 +434,22 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
                 e -> LoadingManager.showLoading(getContext(), false),
                 () -> LoadingManager.showLoading(getContext(), false));
             } else if (item.belongsToChannelUploads()) {
-                LoadingManager.showLoading(getContext(), true);
-                // Maybe this is subscribed items view
-                ChannelUploadsPresenter.instance(getContext())
-                        .obtainGroup(item, group -> {
-                            LoadingManager.showLoading(getContext(), false);
-                            // Some uploads groups doesn't contain channel button.
-                            // Use data from first item instead.
-                            if (group.getChannelId() == null) {
-                                List<MediaItem> mediaItems = group.getMediaItems();
+                // A card of the Channels section: the channel's name alone, its uploads have other channels' collaborations too
+                ChannelUploadsResolver.resolve(getContext(), item, new ChannelUploadsResolver.Callback() {
+                    @Override
+                    public void onChannelId(String channelId) {
+                        callback.onChannelId(channelId);
+                    }
 
-                                // Filter collaborative items
-                                MediaItem first = Helpers.findFirst(mediaItems, mediaItem -> Helpers.startsWith(mediaItem.getAuthor(), item.getAuthor()));
-
-                                if (first == null && mediaItems != null && !mediaItems.isEmpty()) {
-                                    first = mediaItems.get(0);
-                                }
-
-                                if (first != null) {
-                                    extractChannelId(Video.from(first), callback);
-                                }
-
-                                return;
-                            }
-
-                            callback.onChannelId(group.getChannelId());
-                            item.channelId = group.getChannelId();
-                        },
-                        e -> LoadingManager.showLoading(getContext(), false),
-                        () -> LoadingManager.showLoading(getContext(), false));
+                    @Override
+                    public void onCollaborators(List<Video> collaborators) {
+                        // The channel picked is the one shown (see getChannel)
+                        CollaboratorsPresenter.instance(getContext()).pickChannel(collaborators, getContext().getString(R.string.open_channel), channel -> {
+                            AppDialogPresenter.instance(getContext()).closeDialog();
+                            openChannel(channel);
+                        });
+                    }
+                });
             }
         }
     }

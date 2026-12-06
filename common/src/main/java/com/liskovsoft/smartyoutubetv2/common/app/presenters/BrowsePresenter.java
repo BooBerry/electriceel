@@ -593,7 +593,8 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         if (belongsToChannelUploads(item)) { // We need to be sure we exactly on Channels section
             ChannelUploadsMenuPresenter.instance(getContext()).showMenu(item, (videoItem, action) -> {
                 if (action == VideoMenuCallback.ACTION_UNSUBSCRIBE) { // works with any uploads section look
-                    removeItem(item);
+                    // The card of the channel unsubscribed from: another one's when it was picked among a collaboration's channels
+                    removeItem(videoItem);
                 }
             });
         } else {
