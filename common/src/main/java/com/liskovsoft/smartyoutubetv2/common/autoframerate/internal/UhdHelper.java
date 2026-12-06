@@ -24,6 +24,7 @@ import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStarts;
 
 import java.lang.ref.WeakReference;
 import java.lang.reflect.Field;
+import java.util.Locale;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 // Source: https://developer.amazon.com/docs/fire-tv/4k-apis-for-hdmi-mode-switch.html#amazonextension
@@ -76,6 +77,11 @@ public class UhdHelper {
     public static final float RATE_TOLERANCE = 0.01f;
 
     private static final String TAG = UhdHelper.class.getSimpleName();
+    /**
+     * Of the mode the display was in before the AFR switched it (see setDefaultModeSize), 0 if not known
+     */
+    private static volatile int sDefaultModeWidth;
+    private static volatile int sDefaultModeHeight;
 
     /**
      * Construct a UhdHelper object.
@@ -172,6 +178,7 @@ public class UhdHelper {
                         isInterstitialFadeReceived = true; //So we don't do another.
                         initModeChange(mRequestedModeId, null);
                     }
+                    break;
                 default:
                     break;
             }
@@ -552,6 +559,7 @@ public class UhdHelper {
 
         Log.i(TAG, "Window asked for mode id " + params.preferredDisplayModeId + ", now " + modeId);
         params.preferredDisplayModeId = modeId;
+        setPreferredRefreshRate(window, params);
         window.setAttributes(params);
     }
 
@@ -573,9 +581,107 @@ public class UhdHelper {
         }
 
         params.preferredDisplayModeId = 0;
+        setPreferredRefreshRate(window, params);
         window.setAttributes(params);
 
         return true;
+    }
+
+    /**
+     * Android 14+ ignores the mode a window asks for while the window is in a transition, e.g. while a panel opened over the player
+     * (comments, settings) closes: the display goes to the system's mode and back, blanking twice. The window's refresh rate is still
+     * honoured then, so it's asked for too: the display stays at the video's rate. See SmartTube issue 4449.
+     *
+     * Only for a mode of the display's default size, and not in PIP. A refresh rate on its own stands for the mode of that rate in the
+     * default size: for another size it would switch the resolution during the transition instead, and in PIP it would hold the
+     * whole screen at the video's rate.
+     *
+     * Before Android 14, nothing: the window's refresh rate is left as it was.
+     */
+    public static void syncPreferredRefreshRate(Window window) {
+        if (window == null || Build.VERSION.SDK_INT < 34) {
+            return;
+        }
+
+        WindowManager.LayoutParams params = window.getAttributes();
+
+        if (setPreferredRefreshRate(window, params)) {
+            window.setAttributes(params);
+        }
+    }
+
+    /**
+     * The mode the display is in before the AFR switches it (see DisplaySyncHelper#saveOriginalState): the system's default one, whose
+     * size Android gives a refresh rate asked for on its own (see syncPreferredRefreshRate). The UI may be drawn at another size, e.g.
+     * 1080p on a display in 4K.
+     */
+    public static void setDefaultModeSize(Mode mode) {
+        if (mode != null) {
+            sDefaultModeWidth = mode.getPhysicalWidth();
+            sDefaultModeHeight = mode.getPhysicalHeight();
+        }
+    }
+
+    /**
+     * See syncPreferredRefreshRate. Sets the params only, true if they changed: they're for the window to be given.
+     */
+    private static boolean setPreferredRefreshRate(Window window, WindowManager.LayoutParams params) {
+        if (Build.VERSION.SDK_INT < 34) {
+            return false;
+        }
+
+        float refreshRate = getStandInRefreshRate(window, params.preferredDisplayModeId);
+
+        if (Float.compare(params.preferredRefreshRate, refreshRate) == 0) {
+            return false;
+        }
+
+        Log.i(TAG, "Window refresh rate " + params.preferredRefreshRate + ", now " + refreshRate);
+        params.preferredRefreshRate = refreshRate;
+
+        return true;
+    }
+
+    /**
+     * The refresh rate that stands for the mode while Android ignores the mode (see syncPreferredRefreshRate), 0 for none
+     */
+    @TargetApi(34)
+    private static float getStandInRefreshRate(Window window, int modeId) {
+        if (modeId == 0) {
+            return 0;
+        }
+
+        Context context = window.getContext();
+
+        if (context instanceof android.app.Activity && ((android.app.Activity) context).isInPictureInPictureMode()) {
+            return 0;
+        }
+
+        try {
+            DisplayManager displayManager = (DisplayManager) context.getSystemService(Context.DISPLAY_SERVICE);
+            Display display = displayManager != null ? displayManager.getDisplay(Display.DEFAULT_DISPLAY) : null;
+
+            if (display == null) {
+                return 0;
+            }
+
+            Point size = new Point(sDefaultModeWidth, sDefaultModeHeight);
+
+            if (size.x <= 0 || size.y <= 0) {
+                // Not known: the size the UI is drawn at, the default one's on most devices
+                display.getRealSize(size);
+            }
+
+            for (Display.Mode mode : display.getSupportedModes()) {
+                if (mode.getModeId() == modeId) {
+                    return mode.getPhysicalWidth() == size.x && mode.getPhysicalHeight() == size.y ? mode.getRefreshRate() : 0;
+                }
+            }
+        } catch (RuntimeException e) { // e.g. a display gone
+            Log.e(TAG, "getStandInRefreshRate: error", e);
+        }
+
+        return 0;
     }
 
     /**
@@ -601,6 +707,9 @@ public class UhdHelper {
             if (currentModeId != modeId) {
                 // attempt mode switch
                 attributeFlagField.setInt(mWindowAttributes, modeId);
+                setPreferredRefreshRate(targetWindow, mWindowAttributes);
+                targetWindow.setAttributes(mWindowAttributes);
+            } else if (setPreferredRefreshRate(targetWindow, mWindowAttributes)) {
                 targetWindow.setAttributes(mWindowAttributes);
             }
         } catch (Exception e) {
@@ -659,6 +768,34 @@ public class UhdHelper {
     public static boolean isSameMode(Mode mode, Mode other) {
         return mode != null && other != null && mode.getPhysicalWidth() == other.getPhysicalWidth()
                 && mode.getPhysicalHeight() == other.getPhysicalHeight() && isSameRate(mode.getRefreshRate(), other.getRefreshRate());
+    }
+
+    /**
+     * For the debug overlay, short: e.g. "3840x2160@59.94", "1920x1080@24"
+     */
+    public static String toShortResolution(Mode mode) {
+        if (mode == null) {
+            return null;
+        }
+
+        return mode.getPhysicalWidth() + "x" + mode.getPhysicalHeight() + "@" + formatRate(mode.getRefreshRate());
+    }
+
+    /**
+     * A rate without trailing zeros, to the thousandth: e.g. "24", "59.94", "23.976"
+     */
+    public static String formatRate(float rate) {
+        String result = String.format(Locale.US, "%.3f", rate);
+
+        if (result.contains(".")) {
+            result = result.replaceAll("0+$", "");
+
+            if (result.endsWith(".")) {
+                result = result.substring(0, result.length() - 1);
+            }
+        }
+
+        return result;
     }
 
     public static String toResolution(Mode mode) {

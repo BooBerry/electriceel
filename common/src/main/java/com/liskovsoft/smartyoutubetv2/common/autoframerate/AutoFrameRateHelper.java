@@ -132,7 +132,7 @@ public class AutoFrameRateHelper {
         if (format == null) {
             Log.e(TAG, "Can't apply mode change: format is null");
             if (mListener != null) {
-                mListener.onModeCancel("video format not known");
+                mListener.onModeCancel("format unknown");
             }
             return;
         }
@@ -140,7 +140,7 @@ public class AutoFrameRateHelper {
         if (!isSupported()) {
             Log.e(TAG, "Autoframerate not supported. Exiting...");
             if (mListener != null) {
-                mListener.onModeCancel("display modes not supported");
+                mListener.onModeCancel("modes not supported");
             }
             return;
         }
@@ -286,5 +286,12 @@ public class AutoFrameRateHelper {
 
     private void setContext(Context activity) {
         mSyncHelper.setContext(activity);
+    }
+
+    /**
+     * Stops waiting for the switch in progress, without a callback (see DisplaySyncHelper#cancelPendingSwitch)
+     */
+    public void cancelPendingSwitch() {
+        mSyncHelper.cancelPendingSwitch();
     }
 }

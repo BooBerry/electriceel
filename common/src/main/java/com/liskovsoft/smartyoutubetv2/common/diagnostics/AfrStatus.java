@@ -36,7 +36,7 @@ public final class AfrStatus {
     }
 
     /**
-     * What the app's own mode switching last did for the video, e.g. "Switching to 3840x2160@47.952 (seamless)". Null when it isn't
+     * What the app's own mode switching last did for the video, e.g. "Switching to 3840x2160@47.952 (not seamless)". Null when it isn't
      * the app that switches.
      */
     public static void onModeSwitch(@Nullable String modeSwitch) {

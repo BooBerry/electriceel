@@ -2,6 +2,7 @@ package com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers;
 
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
 import com.liskovsoft.smartyoutubetv2.common.autoframerate.internal.DisplayHolder.Mode;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.AfrStatus;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
@@ -56,6 +57,21 @@ public class AutoFrameRateControllerTest {
         controller.onModeEnd();
 
         assertEquals(Arrays.asList(false, true), mPlayWhenReady);
+    }
+
+    /**
+     * The previous video's switch reported late isn't this video's: the overlay doesn't say it switched for this one
+     */
+    @Test
+    public void aSwitchOfThePreviousVideoIsForgottenForTheNext() throws Exception {
+        TestController controller = new TestController(true);
+        controller.onModeStart(MODE_50HZ, false);
+
+        controller.onNewVideo(null);
+        AfrStatus.onModeSwitch(null);
+        controller.onModeEnd();
+
+        assertEquals(null, AfrStatus.getModeSwitch());
     }
 
     @Test
@@ -128,6 +144,22 @@ public class AutoFrameRateControllerTest {
         ShadowLooper.idleMainLooper(1_500, TimeUnit.MILLISECONDS);
 
         assertEquals(Arrays.asList(false, false, true), mPlayWhenReady);
+    }
+
+    /**
+     * The switch foreseen at load isn't made when the AFR is applied (here: the test's player has no video, so the AFR is skipped):
+     * the video stopped at load plays on, not stopped for good
+     */
+    @Test
+    public void theVideoStoppedForASwitchNotMadePlaysOn() throws Exception {
+        getPlayerData().setAfrPauseMs(1_500);
+        TestController controller = new TestController(true);
+        controller.mIsModeSwitchComing = true;
+
+        controller.onVideoLoaded(null);
+        ShadowLooper.idleMainLooper(500, TimeUnit.MILLISECONDS);
+
+        assertEquals(Arrays.asList(false, true), mPlayWhenReady);
     }
 
     /**

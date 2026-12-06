@@ -81,8 +81,10 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
     /**
      * Of a switch, for the debug overlay: Android's word, which the display may not keep (see onModeStart)
      */
-    private static final String SEAMLESS = " (seamless, as Android says)";
-    private static final String NOT_SEAMLESS = " (not seamless: the screen goes blank)";
+    // Android's word, from the modes the box lists (Display.Mode#getAlternativeRefreshRates), not the user's "Match content frame rate":
+    // the box or the TV may still blank the screen
+    private static final String SEAMLESS = " (seamless per Android)";
+    private static final String NOT_SEAMLESS = " (not seamless)";
     private boolean mIsHeldPlay;
     /**
      * The display mode will switch for the video loaded (see isModeSwitchComing), worked out once as it loads
@@ -129,6 +131,13 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
     @Override
     public void onNewVideo(Video item) {
         dropPlaybackBlocks();
+
+        // FIX: the previous video's switch, still pending, is no longer waited for: its late report ended this video's hold, and the
+        // overlay told it for this video. This video asks for its own (see applyAfr).
+        if (mRequestedMode != null) {
+            mAutoFrameRateHelper.cancelPendingSwitch();
+            mRequestedMode = null;
+        }
     }
 
     @Override
@@ -159,7 +168,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
             return;
         }
 
-        AfrStatus.onModeSwitch("Switching to " + UhdHelper.toResolution(newMode) + (seamless ? SEAMLESS : NOT_SEAMLESS));
+        AfrStatus.onModeSwitch("Switching to " + UhdHelper.toShortResolution(newMode) + (seamless ? SEAMLESS : NOT_SEAMLESS));
         mRequestedMode = newMode;
         mIsRequestedSeamless = seamless;
 
@@ -206,7 +215,10 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
 
     @Override
     public void onModeCancel(String reason) {
-        AfrStatus.onModeSwitch("No switch: " + reason);
+        // With the AFR off, nothing in the overlay (see reportBackend): e.g. the original mode no longer listed when it's restored
+        if (getPlayerData() == null || getPlayerData().isAfrEnabled()) {
+            AfrStatus.onModeSwitch("No switch: " + reason);
+        }
         mRequestedMode = null;
         restorePlayback();
         releasePlayback("cancelled");
@@ -215,7 +227,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
     @Override
     public void onModeEnd() {
         if (mRequestedMode != null) {
-            AfrStatus.onModeSwitch("Switched to " + UhdHelper.toResolution(mRequestedMode)
+            AfrStatus.onModeSwitch("Switched to " + UhdHelper.toShortResolution(mRequestedMode)
                     + (mIsRequestedSeamless ? SEAMLESS : NOT_SEAMLESS));
             mRequestedMode = null;
         }
