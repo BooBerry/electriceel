@@ -548,6 +548,7 @@ public class UhdHelper {
 
         Log.i(TAG, "Window asked for mode id " + params.preferredDisplayModeId + ", now " + modeId);
         params.preferredDisplayModeId = modeId;
+        setPreferredRefreshRate(window, params);
         window.setAttributes(params);
     }
 
@@ -569,9 +570,91 @@ public class UhdHelper {
         }
 
         params.preferredDisplayModeId = 0;
+        setPreferredRefreshRate(window, params);
         window.setAttributes(params);
 
         return true;
+    }
+
+    /**
+     * Android 14+ ignores the mode a window asks for while the window is in a transition, e.g. while a panel opened over the player
+     * (comments, settings) closes: the display goes to the system's mode and back, blanking twice. The window's refresh rate is still
+     * honoured then, so it's asked for too: the display stays at the video's rate. See SmartTube issue 4449.
+     *
+     * Only for a mode of the display's own size, and not in PIP. A refresh rate on its own stands for the mode of that rate in the
+     * display's size: for another size it would switch the resolution during the transition instead, and in PIP it would hold the
+     * whole screen at the video's rate.
+     *
+     * Before Android 14, nothing: the window's refresh rate is left as it was.
+     */
+    public static void syncPreferredRefreshRate(Window window) {
+        if (window == null || Build.VERSION.SDK_INT < 34) {
+            return;
+        }
+
+        WindowManager.LayoutParams params = window.getAttributes();
+
+        if (setPreferredRefreshRate(window, params)) {
+            window.setAttributes(params);
+        }
+    }
+
+    /**
+     * See syncPreferredRefreshRate. Sets the params only, true if they changed: they're for the window to be given.
+     */
+    private static boolean setPreferredRefreshRate(Window window, WindowManager.LayoutParams params) {
+        if (Build.VERSION.SDK_INT < 34) {
+            return false;
+        }
+
+        float refreshRate = getStandInRefreshRate(window, params.preferredDisplayModeId);
+
+        if (Float.compare(params.preferredRefreshRate, refreshRate) == 0) {
+            return false;
+        }
+
+        Log.i(TAG, "Window refresh rate " + params.preferredRefreshRate + ", now " + refreshRate);
+        params.preferredRefreshRate = refreshRate;
+
+        return true;
+    }
+
+    /**
+     * The refresh rate that stands for the mode while Android ignores the mode (see syncPreferredRefreshRate), 0 for none
+     */
+    @TargetApi(34)
+    private static float getStandInRefreshRate(Window window, int modeId) {
+        if (modeId == 0) {
+            return 0;
+        }
+
+        Context context = window.getContext();
+
+        if (context instanceof android.app.Activity && ((android.app.Activity) context).isInPictureInPictureMode()) {
+            return 0;
+        }
+
+        try {
+            DisplayManager displayManager = (DisplayManager) context.getSystemService(Context.DISPLAY_SERVICE);
+            Display display = displayManager != null ? displayManager.getDisplay(Display.DEFAULT_DISPLAY) : null;
+
+            if (display == null) {
+                return 0;
+            }
+
+            Point size = new Point();
+            display.getRealSize(size);
+
+            for (Display.Mode mode : display.getSupportedModes()) {
+                if (mode.getModeId() == modeId) {
+                    return mode.getPhysicalWidth() == size.x && mode.getPhysicalHeight() == size.y ? mode.getRefreshRate() : 0;
+                }
+            }
+        } catch (RuntimeException e) { // e.g. a display gone
+            Log.e(TAG, "getStandInRefreshRate: error", e);
+        }
+
+        return 0;
     }
 
     /**
@@ -590,6 +673,9 @@ public class UhdHelper {
             if (currentModeId != modeId) {
                 // attempt mode switch
                 attributeFlagField.setInt(mWindowAttributes, modeId);
+                setPreferredRefreshRate(mTargetWindow, mWindowAttributes);
+                mTargetWindow.setAttributes(mWindowAttributes);
+            } else if (setPreferredRefreshRate(mTargetWindow, mWindowAttributes)) {
                 mTargetWindow.setAttributes(mWindowAttributes);
             }
         } catch (Exception e) {
