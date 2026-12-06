@@ -368,10 +368,11 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
             // Fix partially disappeared buttons after exit from PIP???
             notifyPlaybackRowChanged();
 
-            // Full screen again: the display may switch to the video's mode (see AutoFrameRateController#onPlayerShown)
+            // Full screen again: the display may switch to the video's mode (see AutoFrameRateController#onPlayerShown). FIX: not for
+            // a PIP window closed (it's out of PIP too, not resumed): the playback was held for a window going away.
             AutoFrameRateController afrController = mPlaybackPresenter.getController(AutoFrameRateController.class);
 
-            if (afrController != null) {
+            if (afrController != null && isResumed()) {
                 afrController.onPlayerShown();
             }
         }

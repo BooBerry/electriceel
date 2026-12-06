@@ -6,6 +6,7 @@ import static org.junit.Assert.assertTrue;
 import android.app.Activity;
 import android.content.Context;
 import android.view.Window;
+import android.view.WindowManager;
 
 import com.liskovsoft.smartyoutubetv2.common.autoframerate.internal.DisplayHolder.Mode;
 
@@ -325,6 +326,56 @@ public class DisplaySyncHelperModeListTest {
         mHelper.syncDisplayMode(mWindow, 3840, 60f);
 
         assertEquals(1, mUhdHelper.mRequestedModeId);
+    }
+
+    /**
+     * The display in a mode listed twice that's the original's size and rate: the window asks for the mode it's in, not the original's
+     * id (a needless switch to the other)
+     */
+    @Test
+    public void aRestoreInTheOriginalsTwinKeepsTheModeItsIn() {
+        Mode uhd60Twin = new Mode(5, 3840, 2160, 60f);
+        mUhdHelper.set(UHD_60, UHD_60, uhd60Twin, UHD_24);
+        mHelper.saveOriginalState();
+        mUhdHelper.mCurrent = uhd60Twin;
+        WindowManager.LayoutParams params = mWindow.getAttributes();
+        params.preferredDisplayModeId = UHD_24.getModeId();
+        mWindow.setAttributes(params);
+
+        mHelper.restoreOriginalState(mWindow);
+
+        assertEquals(5, mWindow.getAttributes().preferredDisplayModeId);
+    }
+
+    /**
+     * Not made with the player hidden: no switch, not a failure (no pause, no "Failed" on the overlay)
+     */
+    @Test
+    public void aSwitchNotMadeWithThePlayerHiddenIsToldAsNoSwitch() {
+        mUhdHelper.set(UHD_60, UHD_60, UHD_24);
+        mUhdHelper.mShown = false;
+        mHelper.syncDisplayMode(mWindow, 3840, 24f);
+        mEvents.clear();
+
+        mHelper.onModeChanged(null);
+
+        assertEquals(Collections.singletonList("cancel player hidden"), mEvents);
+    }
+
+    /**
+     * A switch back to the original mode not made: no switch, not a failure
+     */
+    @Test
+    public void aSwitchBackToTheOriginalNotMadeIsToldAsNoSwitch() {
+        mUhdHelper.set(UHD_60, UHD_60, UHD_24);
+        mHelper.saveOriginalState();
+        mUhdHelper.mCurrent = UHD_24;
+        mHelper.restoreOriginalState(mWindow);
+        mEvents.clear();
+
+        mHelper.onModeChanged(null);
+
+        assertEquals(Collections.singletonList("cancel original not restored"), mEvents);
     }
 
     /**

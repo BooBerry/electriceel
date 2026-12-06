@@ -500,10 +500,21 @@ public class DisplaySyncHelper implements UhdHelperListener {
                     return;
                 }
 
-                // Timed out, still in another mode: not made. FIX: not the display's refusal, and not counted, when the player wasn't
-                // shown (e.g. Home with background playback: Android doesn't switch for a window not shown), nor for the original
-                // mode (a switch back): a mode the display was in, skipped for the videos that need it.
-                if (mode == null && uhdHelper.isTargetWindowShown() && !UhdHelper.isSameMode(requestedMode, mOriginalMode)) {
+                // Timed out, still in another mode: not made. FIX: not the display's refusal when the player wasn't shown (e.g. Home
+                // with background playback: Android doesn't switch for a window not shown), nor for the original mode (a switch back,
+                // a mode the display was in): neither counted (it would be skipped for the videos that need it), nor told as failed
+                // and paused for (see AutoFrameRateController#onModeError), but as no switch.
+                if (mode == null && !uhdHelper.isTargetWindowShown()) {
+                    notifyModeCancel("player hidden");
+                    return;
+                }
+
+                if (mode == null && UhdHelper.isSameMode(requestedMode, mOriginalMode)) {
+                    notifyModeCancel("original not restored");
+                    return;
+                }
+
+                if (mode == null) {
                     checkModesChanged(modes);
                     String key = toKey(requestedMode);
                     Integer failures = mFailedSwitches.get(key);
@@ -711,7 +722,9 @@ public class DisplaySyncHelper implements UhdHelperListener {
         boolean skipFps = isSkip24(videoFramerate, currentMode);
 
         UhdHelper uhdHelper = getUhdHelper();
-        // Staying in the mode the display is in is the most seamless: e.g. 60 Hz for 30 fps isn't left for a seamless 30 Hz
+        // The first rate for the video that's seamless (e.g. 30 Hz for 30 fps, as before), the mode the display is in counted as one:
+        // a rate that isn't seamless (e.g. 24 Hz on 60 Hz without QMS) gives way to the mode the display is in, or a seamless one, if
+        // they show the frames as evenly (see findCloserMode)
         Mode closerMode = findCloserMode(resultModes, skipFps ? currentMode.getRefreshRate() : videoFramerate,
                 uhdHelper != null ? mode -> UhdHelper.isSameMode(mode, currentMode) || uhdHelper.isSeamlessSwitch(mode) : null);
 
@@ -963,7 +976,8 @@ public class DisplaySyncHelper implements UhdHelperListener {
             // FIX: a switch away in progress (e.g. the video left before it) is cancelled here: told, as syncDisplayMode does, or what
             // waits for it (see AutoFrameRateController#holdPlayback) waited for the timeout
             boolean wasSyncing = mDisplaySyncInProgress;
-            keepCurrentMode(window, uhdHelper, modeTmp);
+            // FIX: the mode the display is in, not the original's id: a mode listed twice switched to the other for nothing
+            keepCurrentMode(window, uhdHelper, mode);
             if (wasSyncing) {
                 notifyModeCancel("in original mode");
             }

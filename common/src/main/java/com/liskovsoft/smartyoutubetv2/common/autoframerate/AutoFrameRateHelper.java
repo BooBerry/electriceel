@@ -55,14 +55,14 @@ public class AutoFrameRateHelper {
      * Whether apply would switch the display mode for the video
      */
     public boolean isModeSwitchNeeded(FormatItem format) {
-        return format != null && isSupported() && mSyncHelper.isModeSwitchNeeded(format.getWidth(), correctFrameRate(format.getFrameRate()));
+        return format != null && isSupportedAsRead() && mSyncHelper.isModeSwitchNeeded(format.getWidth(), correctFrameRate(format.getFrameRate()));
     }
 
     /**
      * The refresh rate the display is to have for the video: of the mode apply would ask for, or the one it's in if none. 0 if not known.
      */
     public float getTargetRefreshRate(FormatItem format) {
-        if (format == null || !isSupported()) {
+        if (format == null || !isSupportedAsRead()) {
             return 0;
         }
 
@@ -75,8 +75,19 @@ public class AutoFrameRateHelper {
         return mode != null ? mode.getRefreshRate() : 0;
     }
 
+    /**
+     * Reads the display's modes again (e.g. after the HDMI link was made again)
+     */
     public boolean isSupported() {
         resetStats();
+        return mSyncHelper.supportsDisplayModeChangeComplex();
+    }
+
+    /**
+     * As isSupported last read it, with no call to the system after the first: for the checks made many times a video start (see
+     * AutoFrameRateController#updateHintAndBackend)
+     */
+    public boolean isSupportedAsRead() {
         return mSyncHelper.supportsDisplayModeChangeComplex();
     }
 
@@ -205,7 +216,7 @@ public class AutoFrameRateHelper {
      * Whether restoreOriginalState would switch the display back
      */
     public boolean isRestoreNeeded() {
-        return isSupported() && mSyncHelper.isRestoreNeeded();
+        return isSupportedAsRead() && mSyncHelper.isRestoreNeeded();
     }
 
     /**

@@ -60,6 +60,69 @@ public class AutoFrameRateControllerTest {
     }
 
     /**
+     * The engine restarted during the hold (e.g. the quality changed): the reloaded video plays, as before the hold
+     */
+    @Test
+    public void aVideoReloadedDuringTheHoldPlays() throws Exception {
+        TestController controller = new TestController(true);
+        controller.onModeStart(MODE_50HZ, false);
+        controller.getStateController().setPlayEnabled(false); // the player's pause event, from the hold
+
+        controller.onEngineReleased();
+
+        assertTrue(controller.getStateController().isPlayEnabled());
+    }
+
+    /**
+     * The engine restarted during the AFR pause: the reloaded video plays, as before the pause
+     */
+    @Test
+    public void aVideoReloadedDuringThePausePlays() throws Exception {
+        getPlayerData().setAfrPauseMs(3_000);
+        TestController controller = new TestController(true);
+        controller.onModeStart(MODE_50HZ, false);
+        controller.getStateController().setPlayEnabled(false);
+
+        controller.onEngineReleased();
+        mPlayWhenReady.clear();
+        controller.onVideoLoaded(null);
+
+        assertEquals(Collections.singletonList(true), mPlayWhenReady);
+    }
+
+    /**
+     * The player left within half a second of a load: the AFR isn't applied for a window going away
+     */
+    @Test
+    public void theAfrIsntAppliedAfterThePlayerLeft() throws Exception {
+        TestController controller = new TestController(true);
+        controller.mIsModeSwitchComing = true;
+        controller.onVideoLoaded(null);
+
+        controller.onEngineReleased();
+        ShadowLooper.idleMainLooper(1, TimeUnit.SECONDS);
+
+        assertEquals(0, controller.mAfrApplied);
+    }
+
+    /**
+     * Paused at load for a switch that never starts (e.g. the format not known): played on after a while all the same
+     */
+    @Test
+    public void aPauseAtLoadForASwitchThatNeverStartsEnds() throws Exception {
+        getPlayerData().setAfrPauseMs(3_000);
+        TestController controller = new TestController(true);
+        controller.mIsModeSwitchComing = true;
+        controller.mSkipApply = true;
+        controller.onVideoLoaded(null);
+        mPlayWhenReady.clear();
+
+        ShadowLooper.idleMainLooper(6, TimeUnit.SECONDS);
+
+        assertEquals(Collections.singletonList(true), mPlayWhenReady);
+    }
+
+    /**
      * The previous video's switch reported late isn't this video's: the overlay doesn't say it switched for this one
      */
     @Test
@@ -445,6 +508,8 @@ public class AutoFrameRateControllerTest {
         private final PlaybackView mPlayer = recordingPlayer();
         private boolean mIsModeSwitchComing;
         private boolean mIsVideoModeMissing;
+        private int mAfrApplied;
+        private boolean mSkipApply;
 
         private TestController(boolean playEnabled) throws Exception {
             setAltContext(RuntimeEnvironment.getApplication());
@@ -469,6 +534,21 @@ public class AutoFrameRateControllerTest {
         @Override
         boolean isVideoModeMissing() {
             return mIsVideoModeMissing;
+        }
+
+        @Override
+        public void applyAfr() {
+            mAfrApplied++;
+
+            if (!mSkipApply) {
+                super.applyAfr();
+            }
+        }
+
+        private VideoStateController getStateController() throws Exception {
+            Field field = AutoFrameRateController.class.getDeclaredField("mStateController");
+            field.setAccessible(true);
+            return (VideoStateController) field.get(this);
         }
     }
 

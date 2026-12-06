@@ -12,7 +12,6 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.data.Playlist;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.BasePlayerController;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.AutoFrameRateController;
-import com.google.android.exoplayer2.video.VideoFrameReleaseTimeHelper;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.CensoredWordsController;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.EndScreenController;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.InfoCardController;
@@ -65,9 +64,6 @@ public class PlaybackPresenter extends BasePresenter<PlaybackView> implements Pl
 
     private PlaybackPresenter(Context context) {
         super(context);
-
-        // The vsync sampled again at a refresh rate switch: with the app's auto frame rate on only (see AutoFrameRateController)
-        VideoFrameReleaseTimeHelper.setResampleOnRefreshRateChange(false);
 
         // NOTE: position matters!!!
         mEventListeners.add(new VideoStateController());

@@ -54,11 +54,6 @@ public final class AfrStatus {
         return sModeSwitch;
     }
 
-    public static void reset() {
-        sBackend = null;
-        sModeSwitch = null;
-    }
-
     /**
      * Whether the display follows the video: its refresh rate a whole multiple of the frame rate the video plays at (e.g. "Engaged:
      * 23.976 fps on 47.952 Hz (2x)", "Not engaged: 23.976 fps on 24 Hz (slip every 42 s)"), whatever made it so (the app, the system, the user, or the display was already at it). Null when
@@ -90,24 +85,16 @@ public final class AfrStatus {
     }
 
     /**
-     * What the video surface last told the display with Surface#setFrameRate (see MediaCodecVideoRenderer#getSurfaceFrameRate)
-     *
-     * @param sdkInt Build.VERSION.SDK_INT
+     * What the video surface last told the display with Surface#setFrameRate (see MediaCodecVideoRenderer#getSurfaceFrameRate), on
+     * Android 12+ (the app tells nothing before)
      */
-    public static String describeSurfaceFrameRate(int sdkInt, float frameRate, int strategy, boolean failed) {
-        if (sdkInt < 30) {
-            return "Not available (Android 10 or older)";
-        }
-
+    public static String describeSurfaceFrameRate(float frameRate, int strategy, boolean failed) {
         if (!(frameRate > 0)) {
             return failed ? "None (Android refused the call)" : "None";
         }
 
-        String result = String.format(Locale.US, "%.3f fps", frameRate);
-
-        if (sdkInt >= 31) {
-            result += strategy == VideoFrameRateHint.CHANGE_FRAME_RATE_ALWAYS ? ", always" : ", only if seamless";
-        }
+        String result = String.format(Locale.US, "%.3f fps", frameRate)
+                + (strategy == VideoFrameRateHint.CHANGE_FRAME_RATE_ALWAYS ? ", always" : ", only if seamless");
 
         return failed ? result + " (Android refused the call)" : result;
     }
@@ -115,7 +102,7 @@ public final class AfrStatus {
     /**
      * The surface frame rate can switch the display (see AutoFrameRateController#getFrameRateHint): the app asks for a seamless
      * switch only, so not on a display without seamless rates, nor with the user's "Match content frame rate" Never, which Android
-     * ignores it for. Not worth a row otherwise.
+     * ignores it for. "Not used" otherwise.
      *
      * @param preference the user's "Match content frame rate" (see describeMatchContentPreference), -1 if not known
      * @param hasSeamlessRates a mode of the display has refresh rates it switches to seamlessly (Display.Mode#getAlternativeRefreshRates)
