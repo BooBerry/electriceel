@@ -122,7 +122,7 @@ public class LegacyAutoFrameRateController extends BasePlayerController implemen
         Log.d(TAG, message);
         //MessageHelpers.showLongMessage(getActivity(), message);
         maybePausePlayback();
-        if (getPlayerData().getAfrPauseMs() == 0) {
+        if (getPauseMs() == 0) {
             holdPlayback();
         }
         VideoStarts.onModeSwitchRequested(LegacyUhdHelper.toResolution(newMode));
@@ -248,9 +248,9 @@ public class LegacyAutoFrameRateController extends BasePlayerController implemen
 
         int delayMs = 5_000;
 
-        if (getPlayerData().getAfrPauseMs() > 0) {
+        if (getPauseMs() > 0) {
             getPlayer().setPlayWhenReady(false);
-            delayMs = getPlayerData().getAfrPauseMs();
+            delayMs = getPauseMs();
         }
 
         Utils.postDelayed(mPlaybackResumeHandler, delayMs);
@@ -260,7 +260,7 @@ public class LegacyAutoFrameRateController extends BasePlayerController implemen
      * Holds the playback from the start when the display mode will switch for the video (see holdPlayback)
      */
     private void maybeHoldPlayback() {
-        if (getPlayer() != null && getPlayerData().getAfrPauseMs() == 0 && !skipAfr() && getPlayerData().isAfrEnabled()
+        if (getPlayer() != null && getPauseMs() == 0 && !skipAfr() && getPlayerData().isAfrEnabled()
                 && mAutoFrameRateHelper.isModeSwitchNeeded(getPlayer().getVideoFormat())) {
             holdPlayback();
         }
@@ -333,7 +333,7 @@ public class LegacyAutoFrameRateController extends BasePlayerController implemen
     }
 
     private void savePlayback() {
-        if (!skipAfr() && mAutoFrameRateHelper.isSupported() && getPlayerData().isAfrEnabled() && getPlayerData().getAfrPauseMs() > 0) {
+        if (!skipAfr() && mAutoFrameRateHelper.isSupported() && getPlayerData().isAfrEnabled() && getPauseMs() > 0) {
             mStateController.blockPlay(true);
         }
 
@@ -346,7 +346,7 @@ public class LegacyAutoFrameRateController extends BasePlayerController implemen
         }
 
         // Fix restore after disable afr: don't do afr enabled check
-        if (!skipAfr() && mAutoFrameRateHelper.isSupported() && getPlayerData().getAfrPauseMs() > 0) {
+        if (!skipAfr() && mAutoFrameRateHelper.isSupported() && getPauseMs() > 0) {
             mStateController.blockPlay(false);
             getPlayer().setPlayWhenReady(mIsPlay);
         }
@@ -460,7 +460,8 @@ public class LegacyAutoFrameRateController extends BasePlayerController implemen
                         playerData.setAfrPauseMs(pauseMs);
                         playerData.setAfrEnabled(true);
                     },
-                    pauseMs == playerData.getAfrPauseMs()));
+                    // "Automatic" (see PlayerData#AFR_PAUSE_AUTO), not offered here, is taken as "Never"
+                    pauseMs == (playerData.getAfrPauseMs() == PlayerData.AFR_PAUSE_AUTO ? 0 : playerData.getAfrPauseMs())));
         }
 
         return OptionCategory.from(AUTO_FRAME_RATE_VIDEO_PAUSE_ID, OptionCategory.TYPE_RADIO_LIST, title, options);
@@ -515,5 +516,13 @@ public class LegacyAutoFrameRateController extends BasePlayerController implemen
 
     private boolean isSkipShortsPrefs() {
         return getPlayerData().isSkipShortsEnabled() && (getPlayer().getVideo().isShorts || getPlayer().getDurationMs() <= SHORTS_DURATION_MAX_MS);
+    }
+
+    /**
+     * The AFR pause: "Automatic" (added after this AFR) is taken as "Never", whose hold waits for the display's report too
+     */
+    private int getPauseMs() {
+        int pauseMs = getPlayerData().getAfrPauseMs();
+        return pauseMs == PlayerData.AFR_PAUSE_AUTO ? 0 : pauseMs;
     }
 }

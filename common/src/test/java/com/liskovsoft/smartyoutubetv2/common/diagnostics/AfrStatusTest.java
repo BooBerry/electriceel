@@ -100,4 +100,11 @@ public class AfrStatusTest {
         assertNull(AfrStatus.getBackend());
         assertNull(AfrStatus.getModeSwitch());
     }
+
+    @Test
+    public void thePanelRefreshRateTellsWhetherTheRateIsKept() {
+        assertEquals("Not needed (no mode asked for)", AfrStatus.describePanelRefreshRate(0, 0));
+        assertEquals("Kept at 23.976 Hz", AfrStatus.describePanelRefreshRate(5, 24_000f / 1_001f));
+        assertEquals("Not kept (the mode isn't of the default size: the screen may blank)", AfrStatus.describePanelRefreshRate(5, 0));
+    }
 }

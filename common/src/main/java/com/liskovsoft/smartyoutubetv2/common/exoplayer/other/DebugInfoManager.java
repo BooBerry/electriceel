@@ -1,8 +1,10 @@
 package com.liskovsoft.smartyoutubetv2.common.exoplayer.other;
 
 import android.annotation.SuppressLint;
+import android.app.Activity;
 import android.annotation.TargetApi;
 import android.content.Context;
+import android.content.ContextWrapper;
 import android.graphics.Color;
 import android.hardware.display.DisplayManager;
 import android.net.Uri;
@@ -13,6 +15,7 @@ import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowManager;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.util.Pair;
@@ -403,8 +406,34 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
                     renderer.getSurfaceFrameRateStrategy(), renderer.isSurfaceFrameRateFailed()));
         }
 
+        // Android 14+ ignores the window's mode while a panel over the player closes: its refresh rate keeps the display's (see
+        // UhdHelper#syncPreferredRefreshRate). Not by the legacy AFR.
+        Activity activity = VERSION.SDK_INT >= 34 && !AfrStatus.isLegacy() ? getActivity(mContext) : null;
+
+        if (activity != null) {
+            WindowManager.LayoutParams params = activity.getWindow().getAttributes();
+            appendRow("Rate when panels close", AfrStatus.describePanelRefreshRate(params.preferredDisplayModeId,
+                    params.preferredRefreshRate));
+        }
+
         String match = getAfrMatch();
         appendRow("AFR status", match != null ? match : NOT_AVAILABLE);
+    }
+
+    /**
+     * The activity of the context (a view's may wrap it, e.g. for a theme), null if none
+     */
+    @Nullable
+    private static Activity getActivity(Context context) {
+        while (context instanceof ContextWrapper) {
+            if (context instanceof Activity) {
+                return (Activity) context;
+            }
+
+            context = ((ContextWrapper) context).getBaseContext();
+        }
+
+        return null;
     }
 
     /**

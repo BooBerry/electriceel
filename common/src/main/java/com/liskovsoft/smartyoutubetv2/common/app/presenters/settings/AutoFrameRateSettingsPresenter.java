@@ -3,6 +3,8 @@ package com.liskovsoft.smartyoutubetv2.common.app.presenters.settings;
 import android.content.Context;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.SettingsRows;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.LegacyAutoFrameRateController;
+import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.AutoFrameRateController;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionCategory;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
@@ -45,7 +47,10 @@ public class AutoFrameRateSettingsPresenter extends BasePresenter<Void> {
     }
 
     private void appendAutoFrameRatePauseCategory(SettingsRows settingsPresenter) {
-        OptionCategory category = AutoFrameRateController.createAutoFrameRatePauseCategory(getContext(), mPlayerData);
+        // The legacy AFR's list has no "Automatic" (it would be taken as "Never" there, see LegacyAutoFrameRateController#getPauseMs)
+        OptionCategory category = PlayerTweaksData.instance(getContext()).isLegacyAfrEnabled()
+                ? LegacyAutoFrameRateController.createAutoFrameRatePauseCategory(getContext(), mPlayerData)
+                : AutoFrameRateController.createAutoFrameRatePauseCategory(getContext(), mPlayerData);
         settingsPresenter.appendCategory(category);
     }
 

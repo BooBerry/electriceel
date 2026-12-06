@@ -101,6 +101,26 @@ public final class AfrStatus {
     }
 
     /**
+     * Whether the player's window keeps the video's refresh rate while a panel over it closes (Android 14+, see
+     * UhdHelper#syncPreferredRefreshRate)
+     *
+     * @param modeId the display mode the window asks for, 0 for none
+     * @param refreshRate the refresh rate the window asks for, 0 for none
+     */
+    public static String describePanelRefreshRate(int modeId, float refreshRate) {
+        if (modeId == 0) {
+            return "Not needed (no mode asked for)";
+        }
+
+        if (refreshRate > 0) {
+            return String.format(Locale.US, "Kept at %.3f Hz", refreshRate);
+        }
+
+        // e.g. a 4K mode on a display whose default is 1080p: a rate alone would be the default's size
+        return "Not kept (the mode isn't of the default size: the screen may blank)";
+    }
+
+    /**
      * What the video surface last told the display with Surface#setFrameRate (see MediaCodecVideoRenderer#getSurfaceFrameRate)
      *
      * @param sdkInt Build.VERSION.SDK_INT

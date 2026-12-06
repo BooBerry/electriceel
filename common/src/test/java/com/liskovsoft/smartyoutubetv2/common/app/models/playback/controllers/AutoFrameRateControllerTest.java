@@ -1,5 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers;
 
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionCategory;
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
 import com.liskovsoft.smartyoutubetv2.common.autoframerate.internal.DisplayHolder.Mode;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
@@ -23,6 +24,7 @@ import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 28)
@@ -140,6 +142,83 @@ public class AutoFrameRateControllerTest {
 
         controller.onVideoLoaded(null);
         ShadowLooper.idleMainLooper(500, TimeUnit.MILLISECONDS);
+
+        assertEquals(Arrays.asList(false, true), mPlayWhenReady);
+    }
+
+    /**
+     * The AFR pause "Automatic": held till the display reports the switch, then a moment more for the TV
+     */
+    @Test
+    public void theAutomaticPauseWaitsForTheReportThenTheMargin() throws Exception {
+        getPlayerData().setAfrPauseMs(PlayerData.AFR_PAUSE_AUTO);
+        TestController controller = new TestController(true);
+
+        controller.onModeStart(MODE_50HZ, false);
+        controller.onModeEnd();
+        ShadowLooper.idleMainLooper(AutoFrameRateController.AUTO_PAUSE_MARGIN_MS - 1, TimeUnit.MILLISECONDS);
+
+        assertEquals(Collections.singletonList(false), mPlayWhenReady);
+
+        ShadowLooper.idleMainLooper(1, TimeUnit.MILLISECONDS);
+
+        assertEquals(Arrays.asList(false, true), mPlayWhenReady);
+    }
+
+    /**
+     * The pause list: "Never", "Automatic", then the times. The legacy AFR's has no "Automatic", and shows it as "Never".
+     */
+    @Test
+    public void automaticIsListedUnderNeverButNotForTheLegacyAfr() {
+        PlayerData playerData = getPlayerData();
+        playerData.setAfrPauseMs(PlayerData.AFR_PAUSE_AUTO);
+
+        OptionCategory list = AutoFrameRateController.createAutoFrameRatePauseCategory(RuntimeEnvironment.getApplication(), playerData);
+
+        assertEquals("Never", list.options.get(0).getTitle().toString());
+        assertEquals("Automatic", list.options.get(1).getTitle().toString());
+        assertTrue(list.options.get(1).isSelected());
+        assertEquals("0.25 sec", list.options.get(2).getTitle().toString());
+
+        OptionCategory legacyList = LegacyAutoFrameRateController.createAutoFrameRatePauseCategory(RuntimeEnvironment.getApplication(),
+                playerData);
+
+        assertEquals("Never", legacyList.options.get(0).getTitle().toString());
+        assertTrue(legacyList.options.get(0).isSelected());
+        assertEquals("0.25 sec", legacyList.options.get(1).getTitle().toString());
+    }
+
+    /**
+     * "Automatic" holds from the load, as "Never" does, when a switch is coming
+     */
+    @Test
+    public void theAutomaticPauseHoldsTheVideoAsItLoads() throws Exception {
+        getPlayerData().setAfrPauseMs(PlayerData.AFR_PAUSE_AUTO);
+        TestController controller = new TestController(true);
+        controller.mIsModeSwitchComing = true;
+
+        controller.onVideoLoaded(null);
+
+        assertEquals(Collections.singletonList(false), mPlayWhenReady);
+    }
+
+    /**
+     * Another switch during the margin is held for till it's reported
+     */
+    @Test
+    public void anotherSwitchDuringTheAutomaticMarginIsWaitedFor() throws Exception {
+        getPlayerData().setAfrPauseMs(PlayerData.AFR_PAUSE_AUTO);
+        TestController controller = new TestController(true);
+
+        controller.onModeStart(MODE_50HZ, false);
+        controller.onModeEnd();
+        controller.onModeStart(MODE_50HZ, false);
+        ShadowLooper.idleMainLooper(AutoFrameRateController.AUTO_PAUSE_MARGIN_MS, TimeUnit.MILLISECONDS);
+
+        assertEquals(Collections.singletonList(false), mPlayWhenReady);
+
+        controller.onModeEnd();
+        ShadowLooper.idleMainLooper(AutoFrameRateController.AUTO_PAUSE_MARGIN_MS, TimeUnit.MILLISECONDS);
 
         assertEquals(Arrays.asList(false, true), mPlayWhenReady);
     }

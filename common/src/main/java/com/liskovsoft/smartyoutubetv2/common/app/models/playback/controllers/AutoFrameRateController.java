@@ -52,6 +52,12 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
     private static final long UNCONFIRMED_MODE_SWITCH_TIMEOUT_MS = 2_000;
     @VisibleForTesting
     static final int UNCONFIRMED_SWITCHES = 2;
+    /**
+     * With the AFR pause "Automatic" (see PlayerData#AFR_PAUSE_AUTO): the wait after the display reports the switch, for the TV to
+     * show the picture. Android reports the box's switch only: the TV takes a moment more to lock on to the new signal.
+     */
+    @VisibleForTesting
+    static final long AUTO_PAUSE_MARGIN_MS = 1_000;
     private static final String PREFS = "afr_mode_switches";
     private static final String KEY_UNCONFIRMED = "unconfirmed";
     private final AutoFrameRateHelper mAutoFrameRateHelper;
@@ -84,6 +90,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
     private static final String NOT_SEAMLESS = " (not seamless: the screen goes blank)";
     private boolean mIsHeldPlay;
     private final Runnable mReleasePlayback = () -> releasePlayback(VideoStarts.MODE_SWITCH_TIMED_OUT);
+    private final Runnable mReleasePlaybackAfterMargin = () -> releasePlayback(VideoStarts.MODE_SWITCH_REPORTED);
     private VideoStateController mStateController;
     private HQDialogController mHQDialogController;
     private final Runnable mPlaybackResumeHandler = () -> {
@@ -155,7 +162,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         Log.d(TAG, message);
         //MessageHelpers.showLongMessage(getActivity(), message);
         maybePausePlayback();
-        if (getPlayerData().getAfrPauseMs() == 0) {
+        if (isHoldPause()) {
             holdPlayback();
         }
         VideoStarts.onModeSwitchRequested(UhdHelper.toResolution(newMode));
@@ -194,6 +201,14 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
             AfrStatus.onModeSwitch("Switched to " + UhdHelper.toResolution(mRequestedMode)
                     + (mIsRequestedSeamless ? SEAMLESS : NOT_SEAMLESS));
             mRequestedMode = null;
+        }
+
+        if (mIsHeld && getPlayerData() != null && getPlayerData().getAfrPauseMs() == PlayerData.AFR_PAUSE_AUTO) {
+            // "Automatic": the TV is given a moment to show the new mode
+            Utils.removeCallbacks(mReleasePlayback);
+            Utils.removeCallbacks(mReleasePlaybackAfterMargin);
+            Utils.postDelayed(mReleasePlaybackAfterMargin, AUTO_PAUSE_MARGIN_MS);
+            return;
         }
 
         releasePlayback(VideoStarts.MODE_SWITCH_REPORTED);
@@ -408,9 +423,18 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
      * Holds the playback from the start when the display mode will switch for the video (see holdPlayback)
      */
     private void maybeHoldPlayback() {
-        if (getPlayerData().getAfrPauseMs() == 0 && isModeSwitchComing()) {
+        if (isHoldPause() && isModeSwitchComing()) {
             holdPlayback();
         }
+    }
+
+    /**
+     * The playback is held for a switch till the display reports it (see holdPlayback): the AFR pause "Never", or "Automatic" with a
+     * margin after the report. Not with a pause of the user's (see maybePausePlayback).
+     */
+    private boolean isHoldPause() {
+        int pauseMs = getPlayerData().getAfrPauseMs();
+        return pauseMs == 0 || pauseMs == PlayerData.AFR_PAUSE_AUTO;
     }
 
     /**
@@ -440,6 +464,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         }
 
         Utils.removeCallbacks(mReleasePlayback);
+        Utils.removeCallbacks(mReleasePlaybackAfterMargin); // another switch: held till it's reported
         // The display may never report it: on one that didn't for the last switches, no longer than the stall it holds for
         Utils.postDelayed(mReleasePlayback, getUnconfirmedSwitches() >= UNCONFIRMED_SWITCHES ? UNCONFIRMED_MODE_SWITCH_TIMEOUT_MS
                 : MODE_SWITCH_TIMEOUT_MS);
@@ -450,6 +475,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
      */
     private void releasePlayback(String how) {
         Utils.removeCallbacks(mReleasePlayback);
+        Utils.removeCallbacks(mReleasePlaybackAfterMargin);
 
         if (!mIsHeld) {
             return;
@@ -636,6 +662,16 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
                         playerData.setAfrEnabled(true);
                     },
                     pauseMs == playerData.getAfrPauseMs()));
+
+            if (pauseMs == 0) {
+                // Under "Never": waits for the display to report the switch, then a moment for the TV (see AUTO_PAUSE_MARGIN_MS)
+                options.add(UiOptionItem.from(context.getString(R.string.auto_frame_rate_pause_auto),
+                        optionItem -> {
+                            playerData.setAfrPauseMs(PlayerData.AFR_PAUSE_AUTO);
+                            playerData.setAfrEnabled(true);
+                        },
+                        playerData.getAfrPauseMs() == PlayerData.AFR_PAUSE_AUTO));
+            }
         }
 
         return OptionCategory.from(AUTO_FRAME_RATE_VIDEO_PAUSE_ID, OptionCategory.TYPE_RADIO_LIST, title, options);

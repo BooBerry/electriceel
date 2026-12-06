@@ -351,6 +351,12 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         persistState();
     }
 
+    /**
+     * The AFR pause "Automatic": the playback waits for the display to report the switch, then a margin for the TV to show it (see
+     * AutoFrameRateController#AUTO_PAUSE_MARGIN_MS)
+     */
+    public static final int AFR_PAUSE_AUTO = -1;
+
     public int getAfrPauseMs() {
         return mAfrPauseMs;
     }

@@ -56,6 +56,23 @@ public class LegacyAutoFrameRateControllerTest {
         assertEquals(Arrays.asList(false, true), mPlayWhenReady);
     }
 
+    /**
+     * The AFR pause "Automatic" (added after the legacy AFR) is taken as "Never": held till the display reports the switch
+     */
+    @Test
+    public void theAutomaticPauseIsTakenAsNever() throws Exception {
+        getPlayerData().setAfrPauseMs(PlayerData.AFR_PAUSE_AUTO);
+        TestController controller = new TestController(true);
+
+        controller.onModeStart(MODE_50HZ);
+
+        assertEquals(Collections.singletonList(false), mPlayWhenReady);
+
+        controller.onModeEnd();
+
+        assertEquals(Arrays.asList(false, true), mPlayWhenReady);
+    }
+
     @Test
     public void theHoldEndsWhenTheDisplayNeverReportsTheSwitch() throws Exception {
         TestController controller = new TestController(true);
