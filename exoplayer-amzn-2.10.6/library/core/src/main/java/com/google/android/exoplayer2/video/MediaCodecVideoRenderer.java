@@ -676,7 +676,7 @@ public class MediaCodecVideoRenderer extends MediaCodecRenderer {
 
   /**
    * MOD: tells the display the frame rate the surface plays at, as the hint says (see {@link
-   * VideoFrameRateHint}), with {@link Surface#setFrameRate} (Android 11+). Called again on each
+   * VideoFrameRateHint}), with {@link Surface#setFrameRate} (Android 12+). Called again on each
    * change of what it's worked out from, it calls Android only when the result is another, or the
    * surface is: what a new surface was told before isn't known. Nothing is told to a surface
    * before a hint is received, so the vote another player left on it stays till then: no switch
@@ -710,7 +710,7 @@ public class MediaCodecVideoRenderer extends MediaCodecRenderer {
   }
 
   /**
-   * MOD: the frame rate last told to the display with {@link Surface#setFrameRate} (Android 11+),
+   * MOD: the frame rate last told to the display with {@link Surface#setFrameRate} (Android 12+),
    * as the video plays it: 0 for none (none told yet, or cleared). Android doesn't say whether the
    * display then switched: compare with the display's refresh rate. Any thread.
    */
@@ -720,8 +720,7 @@ public class MediaCodecVideoRenderer extends MediaCodecRenderer {
 
   /**
    * MOD: {@link VideoFrameRateHint#CHANGE_FRAME_RATE_ONLY_IF_SEAMLESS} or {@link
-   * VideoFrameRateHint#CHANGE_FRAME_RATE_ALWAYS}, of {@link #getSurfaceFrameRate()}. Not passed to
-   * Android before Android 12. Any thread.
+   * VideoFrameRateHint#CHANGE_FRAME_RATE_ALWAYS}, of {@link #getSurfaceFrameRate()}. Any thread.
    */
   public int getSurfaceFrameRateStrategy() {
     return surfaceFrameRateStrategy;
