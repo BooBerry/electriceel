@@ -396,9 +396,8 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
 
         MediaCodecVideoRenderer renderer = mVideoRenderer;
 
-        // The app tells the surface its frame rate on Android 12+ only (see AutoFrameRateController#getFrameRateHint), and the legacy
-        // AFR never: the row would always read "None"
-        if (renderer != null && VERSION.SDK_INT >= 31 && !AfrStatus.isLegacy()) {
+        // The app tells the surface its frame rate on Android 12+ only (see AutoFrameRateController#getFrameRateHint)
+        if (renderer != null && VERSION.SDK_INT >= 31) {
             appendRow("Surface frame rate", AfrStatus.describeSurfaceFrameRate(VERSION.SDK_INT, renderer.getSurfaceFrameRate(),
                     renderer.getSurfaceFrameRateStrategy(), renderer.isSurfaceFrameRateFailed()));
         }

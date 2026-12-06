@@ -45,11 +45,4 @@ public class ModeSyncManager {
     public void setAfrHelper(AutoFrameRateHelper frameRateHelper) {
         mFrameRateHelper = frameRateHelper;
     }
-
-    /**
-     * The legacy auto frame rate is used (see LegacyAutoFrameRateController): nothing of the new one's, and no mode kept
-     */
-    public void setLegacyAfr() {
-        mFrameRateHelper = null;
-    }
 }

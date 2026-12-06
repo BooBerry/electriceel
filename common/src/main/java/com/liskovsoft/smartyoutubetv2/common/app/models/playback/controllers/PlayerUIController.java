@@ -1367,21 +1367,11 @@ public class PlayerUIController extends BasePlayerController {
         getPlayer().setButtonState(R.id.action_afr, buttonState == PlayerUI.BUTTON_OFF ? PlayerUI.BUTTON_ON : PlayerUI.BUTTON_OFF);
     }
 
-    /**
-     * The auto frame rate applied again, the new one's or the legacy one's (see PlaybackPresenter#isLegacyAfr)
-     */
     private void reapplyAfr() {
         AutoFrameRateController afrController = getController(AutoFrameRateController.class);
 
         if (afrController != null) {
             afrController.applyAfr();
-            return;
-        }
-
-        LegacyAutoFrameRateController legacyController = getController(LegacyAutoFrameRateController.class);
-
-        if (legacyController != null) {
-            legacyController.applyAfr();
         }
     }
 

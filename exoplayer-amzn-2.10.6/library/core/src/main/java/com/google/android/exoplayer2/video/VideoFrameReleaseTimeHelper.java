@@ -36,7 +36,7 @@ public final class VideoFrameReleaseTimeHelper {
 
   /**
    * MOD: whether the vsync is sampled again when the display's refresh rate changes (see
-   * DefaultDisplayListener#onDisplayChanged). Off for the app's legacy auto frame rate, which didn't.
+   * DefaultDisplayListener#onDisplayChanged). The app turns it on with its auto frame rate.
    */
   private static volatile boolean resampleOnRefreshRateChange = true;
 
