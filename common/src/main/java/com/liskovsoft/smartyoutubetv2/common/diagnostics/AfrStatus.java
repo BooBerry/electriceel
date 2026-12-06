@@ -5,6 +5,7 @@ import androidx.annotation.VisibleForTesting;
 
 import com.google.android.exoplayer2.video.VideoFrameRateHint;
 import com.liskovsoft.smartyoutubetv2.common.autoframerate.internal.DisplaySyncHelper;
+import com.liskovsoft.smartyoutubetv2.common.autoframerate.internal.UhdHelper;
 
 import java.util.Locale;
 
@@ -60,7 +61,7 @@ public final class AfrStatus {
 
     /**
      * Whether the display follows the video: its refresh rate a whole multiple of the frame rate the video plays at (e.g. "Engaged:
-     * 23.976 fps on 47.952 Hz (2x)"), whatever made it so (the app, the system, the user, or the display was already at it). Null when
+     * 23.976 fps on 47.952 Hz (2x)", "Not engaged: 23.976 fps on 24 Hz (slip every 42 s)"), whatever made it so (the app, the system, the user, or the display was already at it). Null when
      * either isn't known.
      */
     @Nullable
@@ -69,7 +70,8 @@ public final class AfrStatus {
             return null;
         }
 
-        String rates = String.format(Locale.US, "%.3f fps on %.3f Hz", frameRate, refreshRate);
+        // Short, for the overlay's width: e.g. "23.976 fps on 24 Hz"
+        String rates = UhdHelper.formatRate(frameRate) + " fps on " + UhdHelper.formatRate(refreshRate) + " Hz";
         int multiple = Math.round(refreshRate / frameRate);
 
         if (multiple >= 1 && DisplaySyncHelper.getCadenceError(refreshRate, frameRate) < MATCH_TOLERANCE) {
@@ -81,7 +83,7 @@ public final class AfrStatus {
         float slipEverySeconds = 1 / slipPerSecond;
 
         if (multiple >= 1 && slipEverySeconds >= 1) {
-            return String.format(Locale.US, "Not engaged: %s (a frame repeated or skipped every %.0f s)", rates, slipEverySeconds);
+            return String.format(Locale.US, "Not engaged: %s (slip every %.0f s)", rates, slipEverySeconds);
         }
 
         return String.format(Locale.US, "Not engaged: %s (judder)", rates);

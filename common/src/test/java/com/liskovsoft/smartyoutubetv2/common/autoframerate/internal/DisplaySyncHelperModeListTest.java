@@ -18,6 +18,7 @@ import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -57,8 +58,8 @@ public class DisplaySyncHelperModeListTest {
             }
 
             @Override
-            public void onModeEnd() {
-                mEvents.add("end");
+            public void onModeEnd(boolean reported) {
+                mEvents.add(reported ? "end" : "end false");
             }
         });
         mWindow = Robolectric.buildActivity(Activity.class).setup().get().getWindow();
@@ -207,6 +208,7 @@ public class DisplaySyncHelperModeListTest {
         private Mode[] mModes = new Mode[0];
         private Mode mCurrent;
         private int mRequestedModeId;
+        private boolean mShown = true;
 
         private FakeUhdHelper(Context context) {
             super(context);
@@ -245,6 +247,11 @@ public class DisplaySyncHelperModeListTest {
         @Override
         public void cancelPendingSwitch() {
         }
+
+        @Override
+        public boolean isTargetWindowShown() {
+            return mShown;
+        }
     }
 
     /**
@@ -278,5 +285,60 @@ public class DisplaySyncHelperModeListTest {
         mHelper.saveOriginalState();
 
         assertEquals(UHD_50, mHelper.getOriginalMode());
+    }
+
+    /**
+     * Not switched while the player wasn't shown (e.g. Home with background playback): not the display's refusal, tried again
+     */
+    @Test
+    public void aSwitchNotMadeWithThePlayerHiddenIsntCounted() {
+        mUhdHelper.set(UHD_60, UHD_60, UHD_24);
+        mUhdHelper.mShown = false;
+
+        for (int i = 0; i < DisplaySyncHelper.FAILED_SWITCHES_TO_SKIP; i++) {
+            mHelper.syncDisplayMode(mWindow, 3840, 24f);
+            mHelper.onModeChanged(null);
+        }
+
+        mUhdHelper.mShown = true;
+        mUhdHelper.mRequestedModeId = 0;
+        mHelper.syncDisplayMode(mWindow, 3840, 24f);
+
+        assertEquals(2, mUhdHelper.mRequestedModeId);
+    }
+
+    /**
+     * A switch back to the original mode not made isn't counted: the mode stays for the videos that need it
+     */
+    @Test
+    public void aFailedSwitchBackToTheOriginalIsntCounted() {
+        mUhdHelper.set(UHD_60, UHD_60, UHD_24);
+        mHelper.saveOriginalState();
+        mUhdHelper.mCurrent = UHD_24;
+
+        for (int i = 0; i < DisplaySyncHelper.FAILED_SWITCHES_TO_SKIP; i++) {
+            mHelper.restoreOriginalState(mWindow);
+            mHelper.onModeChanged(null); // timed out, still at 24 Hz
+        }
+
+        mUhdHelper.mRequestedModeId = 0;
+        mHelper.syncDisplayMode(mWindow, 3840, 60f);
+
+        assertEquals(1, mUhdHelper.mRequestedModeId);
+    }
+
+    /**
+     * Found made once the wait timed out: an end not reported
+     */
+    @Test
+    public void aSwitchFoundMadeAtTheTimeoutIsntReported() {
+        mUhdHelper.set(UHD_60, UHD_60, UHD_24);
+        mHelper.syncDisplayMode(mWindow, 3840, 24f);
+        mUhdHelper.mCurrent = UHD_24;
+        mEvents.clear();
+
+        mHelper.onModeChanged(null);
+
+        assertEquals(Collections.singletonList("end false"), mEvents);
     }
 }

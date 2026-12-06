@@ -223,20 +223,21 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
     }
 
     @Override
-    public void onModeEnd() {
+    public void onModeEnd(boolean reported) {
         if (mRequestedMode != null) {
             AfrStatus.onModeSwitch("Switched to " + UhdHelper.toShortResolution(mRequestedMode)
                     + (mIsRequestedSeamless ? SEAMLESS : NOT_SEAMLESS));
             mRequestedMode = null;
 
             // FIX: reported after the hold ended (see holdPlayback), the display reports all the same: it was counted as one that
-            // doesn't, and once held for less (UNCONFIRMED_MODE_SWITCH_TIMEOUT_MS), its reports always came after, and it stayed so
-            if (!mIsHeld) {
+            // doesn't, and once held for less (UNCONFIRMED_MODE_SWITCH_TIMEOUT_MS), its reports always came after, and it stayed so.
+            // Found made once the wait timed out, it wasn't reported: still counted as not.
+            if (reported && !mIsHeld) {
                 countModeSwitch(VideoStarts.MODE_SWITCH_REPORTED);
             }
         }
 
-        releasePlayback(VideoStarts.MODE_SWITCH_REPORTED);
+        releasePlayback(reported ? VideoStarts.MODE_SWITCH_REPORTED : VideoStarts.MODE_SWITCH_TIMED_OUT);
     }
 
     @Override

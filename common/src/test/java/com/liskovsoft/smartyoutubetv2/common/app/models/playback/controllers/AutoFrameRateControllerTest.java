@@ -54,7 +54,7 @@ public class AutoFrameRateControllerTest {
 
         assertEquals(Collections.singletonList(false), mPlayWhenReady);
 
-        controller.onModeEnd();
+        controller.onModeEnd(true);
 
         assertEquals(Arrays.asList(false, true), mPlayWhenReady);
     }
@@ -69,7 +69,7 @@ public class AutoFrameRateControllerTest {
 
         controller.onNewVideo(null);
         AfrStatus.onModeSwitch(null);
-        controller.onModeEnd();
+        controller.onModeEnd(true);
 
         assertEquals(null, AfrStatus.getModeSwitch());
     }
@@ -84,7 +84,7 @@ public class AutoFrameRateControllerTest {
 
         controller.onEngineReleased();
         AfrStatus.onModeSwitch(null);
-        controller.onModeEnd();
+        controller.onModeEnd(true);
 
         assertEquals(null, AfrStatus.getModeSwitch());
     }
@@ -103,12 +103,34 @@ public class AutoFrameRateControllerTest {
 
         controller.onModeStart(MODE_50HZ, false);
         ShadowLooper.idleMainLooper(2, TimeUnit.SECONDS);
-        controller.onModeEnd(); // after the hold
+        controller.onModeEnd(true); // after the hold
         mPlayWhenReady.clear();
         controller.onModeStart(MODE_50HZ, false);
         ShadowLooper.idleMainLooper(2, TimeUnit.SECONDS);
 
         assertEquals(Collections.singletonList(false), mPlayWhenReady);
+    }
+
+    /**
+     * A switch found made once the wait timed out (DBRPJG76: none reported) isn't a report: still held for less
+     */
+    @Test
+    public void aSwitchFoundMadeAtTheTimeoutIsntAReport() throws Exception {
+        TestController controller = new TestController(true);
+
+        for (int i = 0; i < AutoFrameRateController.UNCONFIRMED_SWITCHES; i++) {
+            controller.onModeStart(MODE_50HZ, false);
+            ShadowLooper.idleMainLooper(5, TimeUnit.SECONDS);
+        }
+
+        controller.onModeStart(MODE_50HZ, false);
+        ShadowLooper.idleMainLooper(2, TimeUnit.SECONDS);
+        controller.onModeEnd(false); // the timeout, 15 s on
+        mPlayWhenReady.clear();
+        controller.onModeStart(MODE_50HZ, false);
+        ShadowLooper.idleMainLooper(2, TimeUnit.SECONDS);
+
+        assertEquals(Arrays.asList(false, true), mPlayWhenReady);
     }
 
     @Test
@@ -154,7 +176,7 @@ public class AutoFrameRateControllerTest {
         }
 
         controller.onModeStart(MODE_50HZ, false);
-        controller.onModeEnd();
+        controller.onModeEnd(true);
         mPlayWhenReady.clear();
         controller.onModeStart(MODE_50HZ, false);
         ShadowLooper.idleMainLooper(2, TimeUnit.SECONDS);
@@ -227,7 +249,7 @@ public class AutoFrameRateControllerTest {
         TestController controller = new TestController(false);
 
         controller.onModeStart(MODE_50HZ, false);
-        controller.onModeEnd();
+        controller.onModeEnd(true);
 
         assertEquals(Arrays.asList(false, false), mPlayWhenReady);
     }
@@ -238,7 +260,7 @@ public class AutoFrameRateControllerTest {
         TestController controller = new TestController(true);
 
         controller.onModeStart(MODE_50HZ, false);
-        controller.onModeEnd();
+        controller.onModeEnd(true);
 
         assertEquals(Collections.singletonList(false), mPlayWhenReady);
     }
@@ -252,7 +274,7 @@ public class AutoFrameRateControllerTest {
         TestController controller = new TestController(true);
 
         controller.onModeStart(MODE_50HZ, true);
-        controller.onModeEnd();
+        controller.onModeEnd(true);
 
         assertEquals(Arrays.asList(false, true), mPlayWhenReady);
     }
@@ -343,7 +365,7 @@ public class AutoFrameRateControllerTest {
         getPlayerData().setAfrPauseMs(1_000);
         controller.onModeStart(MODE_50HZ, false);
 
-        controller.onModeEnd();
+        controller.onModeEnd(true);
 
         assertEquals(Arrays.asList(false, false), mPlayWhenReady);
         assertTrue(isPlayBlocked(controller));

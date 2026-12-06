@@ -57,7 +57,7 @@ public class DisplaySyncHelperRestoreTest {
             }
 
             @Override
-            public void onModeEnd() {
+            public void onModeEnd(boolean reported) {
                 mEvents.add("end");
             }
         });
