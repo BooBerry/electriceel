@@ -9,6 +9,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.view.KeyEvent;
 import android.view.LayoutInflater;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
@@ -61,6 +62,7 @@ public class ModernNavRail extends FrameLayout {
     private final ScrollView mScroll;
     private final View mAccountItem;
     private final int mListShiftCollapsed;
+    private final int mCollapsedWidth;
     private final int mPrimaryColor;
     private final int mInactiveColor;
     private final int mOnLightColor;
@@ -108,6 +110,8 @@ public class ModernNavRail extends FrameLayout {
         mOnLightColor = ContextCompat.getColor(context, R.color.modern_on_light);
         int itemX = res.getDimensionPixelSize(R.dimen.modern_rail_item_x);
         int itemHeight = res.getDimensionPixelSize(R.dimen.modern_rail_item_height);
+        // The strip of the icons, from the edge of the screen
+        mCollapsedWidth = itemX + res.getDimensionPixelSize(R.dimen.modern_rail_item_width_collapsed);
 
         // Collapsed the rail is transparent so tiles next to it are never covered
         mBackground = new View(context);
@@ -321,6 +325,42 @@ public class ModernNavRail extends FrameLayout {
 
     public boolean isExpanded() {
         return mIsExpanded;
+    }
+
+    /**
+     * Collapsed, the rail keeps its expanded size (see {@link #applyExpand()}): past the icons it lies over the content,
+     * transparent. A mouse (or a touch screen) there reaches the content, not the hidden labels and list of the rail.<br/>
+     * Decided on the down event: the rest of a gesture goes where its down went.
+     */
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent event) {
+        if (event.getActionMasked() == MotionEvent.ACTION_DOWN && isOverContent(event)) {
+            return false;
+        }
+
+        return super.dispatchTouchEvent(event);
+    }
+
+    /**
+     * The mouse wheel past the icons scrolls the content, not the hidden list of the rail.
+     */
+    @Override
+    public boolean dispatchGenericMotionEvent(MotionEvent event) {
+        if (event.getActionMasked() == MotionEvent.ACTION_SCROLL && isOverContent(event)) {
+            return false;
+        }
+
+        return super.dispatchGenericMotionEvent(event);
+    }
+
+    private boolean isOverContent(MotionEvent event) {
+        if (mIsExpanded) {
+            return false;
+        }
+
+        float fromStart = ModernRtl.isRtl(this) ? getWidth() - event.getX() : event.getX();
+
+        return fromStart >= mCollapsedWidth;
     }
 
     @Override
