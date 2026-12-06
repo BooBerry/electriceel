@@ -22,11 +22,7 @@ public final class VideoFrameRateHint {
    */
   public static final int CHANGE_FRAME_RATE_ALWAYS = 1;
 
-  /**
-   * The frame rate to tell, in fps, or 0 for the video's: the highest of its formats (so an
-   * adaptive switch to a format of half the rate, e.g. 30 fps 480p of a 60 fps video, isn't
-   * another switch), times the playback speed.
-   */
+  /** The frame rate to tell, in fps. */
   public final float frameRate;
 
   /** {@link #CHANGE_FRAME_RATE_ONLY_IF_SEAMLESS} or {@link #CHANGE_FRAME_RATE_ALWAYS}. */
@@ -35,11 +31,6 @@ public final class VideoFrameRateHint {
   private VideoFrameRateHint(float frameRate, int changeFrameRateStrategy) {
     this.frameRate = frameRate;
     this.changeFrameRateStrategy = changeFrameRateStrategy;
-  }
-
-  /** The video's frame rate, see {@link #frameRate}. */
-  public static VideoFrameRateHint ofVideo(int changeFrameRateStrategy) {
-    return new VideoFrameRateHint(0, checkStrategy(changeFrameRateStrategy));
   }
 
   /**

@@ -114,7 +114,7 @@ public class ModeSyncManagerTest {
     public void theLegacyAfrKeepsNoMode() {
         mManager.keepMode(UHD_24);
 
-        mManager.setAfrHelper(LegacyAutoFrameRateHelper.instance(null));
+        mManager.setLegacyAfr();
 
         assertFalse(mManager.isKeepingMode());
         assertEquals(0, mBrowse.getWindow().getAttributes().preferredDisplayModeId);

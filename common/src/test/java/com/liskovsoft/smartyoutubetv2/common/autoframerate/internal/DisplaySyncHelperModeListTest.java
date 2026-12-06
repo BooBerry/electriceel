@@ -1,6 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.common.autoframerate.internal;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import android.app.Activity;
@@ -184,6 +185,43 @@ public class DisplaySyncHelperModeListTest {
         mHelper.syncDisplayMode(mWindow, 3840, 24f);
 
         assertEquals(2, mUhdHelper.mRequestedModeId);
+    }
+
+    @Test
+    public void aRestoreIsNeededInAnotherModeOnly() {
+        mUhdHelper.set(UHD_60, UHD_60, UHD_24);
+        mHelper.saveOriginalState();
+
+        assertFalse(mHelper.isRestoreNeeded());
+
+        mUhdHelper.mCurrent = UHD_24;
+
+        assertTrue(mHelper.isRestoreNeeded());
+    }
+
+    /**
+     * A switch away in progress (e.g. the video left before it), cancelled by the restore of the mode the display is still in, is told:
+     * what waits for it waited for the timeout
+     */
+    @Test
+    public void aSwitchCancelledByTheRestoreIsTold() {
+        mUhdHelper.set(UHD_60, UHD_60, UHD_24);
+        mHelper.saveOriginalState();
+        mHelper.syncDisplayMode(mWindow, 3840, 24f);
+
+        mHelper.restoreOriginalState(mWindow);
+
+        assertEquals("cancel in original mode", mEvents.get(mEvents.size() - 1));
+    }
+
+    @Test
+    public void aRestoreWithNothingInProgressTellsNothing() {
+        mUhdHelper.set(UHD_60, UHD_60, UHD_24);
+        mHelper.saveOriginalState();
+
+        mHelper.restoreOriginalState(mWindow);
+
+        assertTrue(mEvents.isEmpty());
     }
 
     private static class TestHelper extends DisplaySyncHelper {

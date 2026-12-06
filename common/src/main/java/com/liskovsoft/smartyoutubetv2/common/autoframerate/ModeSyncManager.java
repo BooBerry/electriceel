@@ -19,7 +19,6 @@ public class ModeSyncManager {
     private static ModeSyncManager sInstance;
     private FormatItem mFormatItem;
     private AutoFrameRateHelper mFrameRateHelper;
-    private LegacyAutoFrameRateHelper mLegacyFrameRateHelper;
     /**
      * The app's screens other than the player (see register)
      */
@@ -46,7 +45,7 @@ public class ModeSyncManager {
     }
 
     public void restore(Activity activity) {
-        if (mFrameRateHelper == null && mLegacyFrameRateHelper == null) {
+        if (mFrameRateHelper == null) {
             return;
         }
 
@@ -54,12 +53,8 @@ public class ModeSyncManager {
     }
 
     private void applyAfr(Activity activity) {
-        if (mFormatItem != null) {
-            if (mFrameRateHelper != null) {
-                mFrameRateHelper.apply(activity, mFormatItem);
-            } else {
-                mLegacyFrameRateHelper.apply(activity, mFormatItem);
-            }
+        if (mFormatItem != null && mFrameRateHelper != null) {
+            mFrameRateHelper.apply(activity, mFormatItem);
         } else {
             //mFrameRateHelper.restoreOriginalState(activity);
         }
@@ -67,16 +62,13 @@ public class ModeSyncManager {
 
     public void setAfrHelper(AutoFrameRateHelper frameRateHelper) {
         mFrameRateHelper = frameRateHelper;
-        mLegacyFrameRateHelper = null;
     }
 
     /**
-     * The legacy auto frame rate's (see LegacyAutoFrameRateController)
+     * The legacy auto frame rate is used (see LegacyAutoFrameRateController): nothing of the new one's, and no mode kept
      */
-    public void setAfrHelper(LegacyAutoFrameRateHelper frameRateHelper) {
-        mLegacyFrameRateHelper = frameRateHelper;
+    public void setLegacyAfr() {
         mFrameRateHelper = null;
-        // Not the legacy's
         clearKeptMode();
     }
 

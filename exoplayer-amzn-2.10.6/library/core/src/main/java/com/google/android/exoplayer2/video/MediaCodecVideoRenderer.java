@@ -149,8 +149,6 @@ public class MediaCodecVideoRenderer extends MediaCodecRenderer {
   private volatile float surfaceFrameRate;
   private volatile int surfaceFrameRateStrategy;
   private volatile boolean surfaceFrameRateFailed;
-  private float inputFormatFrameRate = Format.NO_VALUE;
-  private float playbackSpeed = 1f;
 
   private final Logger log = new Logger(Logger.Module.Video, TAG);
   /**
@@ -674,14 +672,6 @@ public class MediaCodecVideoRenderer extends MediaCodecRenderer {
     eventDispatcher.inputFormatChanged(newFormat);
     pendingPixelWidthHeightRatio = newFormat.pixelWidthHeightRatio;
     pendingRotationDegrees = newFormat.rotationDegrees;
-    inputFormatFrameRate = newFormat.frameRate;
-    updateSurfaceFrameRate();
-  }
-
-  @Override
-  protected void onRendererOperatingRateChanged(float operatingRate) {
-    playbackSpeed = operatingRate;
-    updateSurfaceFrameRate();
   }
 
   /**
@@ -700,23 +690,12 @@ public class MediaCodecVideoRenderer extends MediaCodecRenderer {
     if (surface == null || surface == dummySurface) {
       return;
     }
-    float frameRate = 0;
-    int strategy = VideoFrameRateHint.CHANGE_FRAME_RATE_ONLY_IF_SEAMLESS;
     VideoFrameRateHint hint = frameRateHint;
-    if (hint != null) {
-      strategy = hint.changeFrameRateStrategy;
-      if (hint.frameRate > 0) {
-        frameRate = hint.frameRate;
-      } else {
-        float videoFrameRate = getVideoFrameRate();
-        if (videoFrameRate > 0 && playbackSpeed > 0) {
-          frameRate = videoFrameRate * playbackSpeed;
-        }
-      }
-    }
-    if (Float.isNaN(frameRate) || Float.isInfinite(frameRate) || frameRate < 0) {
-      frameRate = 0;
-    }
+    float frameRate = hint != null ? hint.frameRate : 0;
+    int strategy =
+        hint != null
+            ? hint.changeFrameRateStrategy
+            : VideoFrameRateHint.CHANGE_FRAME_RATE_ONLY_IF_SEAMLESS;
     boolean isNewSurface = surface != frameRateSurface;
     if (!isNewSurface
         && Float.compare(frameRate, surfaceFrameRate) == 0
@@ -757,24 +736,6 @@ public class MediaCodecVideoRenderer extends MediaCodecRenderer {
    */
   public boolean isSurfaceFrameRateFailed() {
     return surfaceFrameRateFailed;
-  }
-
-  /**
-   * The video's frame rate: the highest of the formats of its stream, so an adaptive switch to one
-   * of a lower rate (e.g. 30 fps 480p of a 60 fps video) isn't another switch. That of the input
-   * format if none tells. {@link Format#NO_VALUE} if not known.
-   */
-  private float getVideoFrameRate() {
-    float frameRate = Format.NO_VALUE;
-    Format[] streamFormats = getStreamFormats();
-    if (streamFormats != null) {
-      for (Format format : streamFormats) {
-        if (format != null && format.frameRate > frameRate) {
-          frameRate = format.frameRate;
-        }
-      }
-    }
-    return frameRate > 0 ? frameRate : inputFormatFrameRate;
   }
 
   @TargetApi(30)
