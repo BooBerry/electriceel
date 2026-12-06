@@ -9,6 +9,8 @@ import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.assertNull;
 
 /**
@@ -99,5 +101,14 @@ public class AfrStatusTest {
 
         assertNull(AfrStatus.getBackend());
         assertNull(AfrStatus.getModeSwitch());
+    }
+
+    @Test
+    public void theSurfaceFrameRateIsUsableWithSeamlessRatesAndNotNever() {
+        assertTrue(AfrStatus.isSurfaceFrameRateUsable(2, true)); // Always
+        assertTrue(AfrStatus.isSurfaceFrameRateUsable(1, true)); // Seamless only
+        assertTrue(AfrStatus.isSurfaceFrameRateUsable(-1, true)); // not known
+        assertFalse(AfrStatus.isSurfaceFrameRateUsable(0, true)); // Never
+        assertFalse(AfrStatus.isSurfaceFrameRateUsable(2, false)); // no seamless rates
     }
 }

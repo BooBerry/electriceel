@@ -203,8 +203,9 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         String msg = getContext().getString(R.string.msg_mode_switch_error, newMode != null ? UhdHelper.toResolution(newMode) : null);
         Log.e(TAG, msg);
         Mode failedMode = newMode != null ? newMode : mRequestedMode;
-        AfrStatus.onModeSwitch(failedMode != null ? "Switch to " + UhdHelper.toResolution(failedMode) + " not reported (may still have worked)"
-                : "Switch not reported (may still have worked)");
+        // The display reported another mode (one of the same size and rate is the one asked for, see UhdHelper#isSameMode), or has one
+        // mode only: not made. Two of a mode skip it (see DisplaySyncHelper#FAILED_SWITCHES_TO_SKIP).
+        AfrStatus.onModeSwitch("Failed: " + (failedMode != null ? UhdHelper.toShortResolution(failedMode) : "mode unknown"));
         mRequestedMode = null;
 
         // Seems that the device doesn't support direct mode switching.

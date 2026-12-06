@@ -66,7 +66,7 @@ public class PlaybackPresenter extends BasePresenter<PlaybackView> implements Pl
     private PlaybackPresenter(Context context) {
         super(context);
 
-        // The vsync sampled again at a refresh rate switch: with the new auto frame rate on only (see AutoFrameRateController)
+        // The vsync sampled again at a refresh rate switch: with the app's auto frame rate on only (see AutoFrameRateController)
         VideoFrameReleaseTimeHelper.setResampleOnRefreshRateChange(false);
 
         // NOTE: position matters!!!

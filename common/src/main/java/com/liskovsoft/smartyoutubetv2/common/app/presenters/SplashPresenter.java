@@ -1,7 +1,5 @@
 package com.liskovsoft.smartyoutubetv2.common.app.presenters;
 
-import android.app.Activity;
-
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.Intent;
@@ -146,10 +144,7 @@ public class SplashPresenter extends BasePresenter<SplashView> {
 
         PlaybackPresenter playbackPresenter = PlaybackPresenter.instance(getContext());
 
-        Activity playerActivity = ViewManager.getMotherActivity(playbackPresenter.getView());
-        boolean released = AutoFrameRateHelper.instance(null).releaseMode(playerActivity);
-
-        if (!released) {
+        if (!AutoFrameRateHelper.instance(null).releaseMode(ViewManager.getMotherActivity(playbackPresenter.getView()))) {
             return false;
         }
 
