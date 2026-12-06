@@ -110,7 +110,10 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
 
     @Override
     public void onInit() {
-        mAutoFrameRateHelper.saveOriginalState(getActivity());
+        // The display left in the last video's mode (see keepOrClearMode) is not the original: the one before stays
+        if (!mModeSyncManager.isKeepingMode() || mAutoFrameRateHelper.getOriginalMode() == null) {
+            mAutoFrameRateHelper.saveOriginalState(getActivity());
+        }
         mStateController = getController(VideoStateController.class);
         mHQDialogController = getController(HQDialogController.class);
     }
@@ -204,6 +207,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         if (mRequestedMode != null) {
             AfrStatus.onModeSwitch("Switched to " + UhdHelper.toShortResolution(mRequestedMode)
                     + (mIsRequestedSeamless ? SEAMLESS : NOT_SEAMLESS));
+            keepOrClearMode(mRequestedMode);
             mRequestedMode = null;
         }
 
@@ -380,9 +384,26 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         return mAutoFrameRateHelper.isSupported() ? "None (app AFR skipped for this video)" : "None (app AFR not supported here)";
     }
 
+    /**
+     * The app's other screens stay in the mode switched to after the player, if the user chose so (see ModeSyncManager#keepMode).
+     * The original mode, or the option off, is the display's own again.
+     */
+    private void keepOrClearMode(Mode mode) {
+        PlayerData playerData = getPlayerData();
+        Mode originalMode = mAutoFrameRateHelper.getOriginalMode();
+
+        if (playerData != null && playerData.isAfrEnabled() && playerData.isAfrKeepModeEnabled()
+                && originalMode != null && !UhdHelper.isSameMode(mode, originalMode)) {
+            mModeSyncManager.keepMode(mode);
+        } else {
+            mModeSyncManager.clearKeptMode();
+        }
+    }
+
     private void restoreAfr() {
         String msg = "Restoring original frame rate...";
         Log.d(TAG, msg);
+        mModeSyncManager.clearKeptMode();
         mRequestedMode = null;
         mAutoFrameRateHelper.restoreOriginalState(getActivity());
         mModeSyncManager.save(null);
@@ -610,10 +631,14 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         String doubleRefreshRate = context.getString(R.string.double_refresh_rate);
         String skip24Rate = context.getString(R.string.skip_24_rate);
         String skipShorts = context.getString(R.string.skip_shorts);
+        String keepMode = context.getString(R.string.auto_frame_rate_keep_mode);
         List<OptionItem> options = new ArrayList<>();
 
         OptionItem afrEnableOption = UiOptionItem.from(afrEnable, afrEnableDesc, optionItem -> {
             playerData.setAfrEnabled(optionItem.isSelected());
+            if (!optionItem.isSelected()) {
+                ModeSyncManager.instance().clearKeptMode();
+            }
             onAfrCallback.run();
         }, playerData.isAfrEnabled());
         OptionItem afrResSwitchOption = UiOptionItem.from(resolutionSwitch, optionItem -> {
@@ -635,12 +660,19 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         OptionItem skipShortsOption = UiOptionItem.from(skipShorts, optionItem -> {
             playerData.setSkipShortsEnabled(optionItem.isSelected());
         }, playerData.isSkipShortsEnabled());
+        OptionItem keepModeOption = UiOptionItem.from(keepMode, optionItem -> {
+            playerData.setAfrKeepModeEnabled(optionItem.isSelected());
+            if (!optionItem.isSelected()) {
+                ModeSyncManager.instance().clearKeptMode();
+            }
+        }, playerData.isAfrKeepModeEnabled());
 
         afrResSwitchOption.setRequired(afrEnableOption);
         afrFpsCorrectionOption.setRequired(afrEnableOption);
         doubleRefreshRateOption.setRequired(afrEnableOption);
         skip24RateOption.setRequired(afrEnableOption);
         skipShortsOption.setRequired(afrEnableOption);
+        keepModeOption.setRequired(afrEnableOption);
 
         options.add(afrEnableOption);
         options.add(afrResSwitchOption);
@@ -648,6 +680,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         options.add(doubleRefreshRateOption);
         options.add(skip24RateOption);
         options.add(skipShortsOption);
+        options.add(keepModeOption);
 
         return OptionCategory.toggleList(AUTO_FRAME_RATE_ID, afrEnable, options);
     }

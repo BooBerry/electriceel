@@ -100,6 +100,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
     private boolean mIsNumberKeySeekEnabled;
     private boolean mIsSkip24RateEnabled;
     private boolean mIsSkipShortsEnabled;
+    private boolean mIsAfrKeepModeEnabled;
     private boolean mIsLiveChatEnabled;
     private List<FormatItem> mLastSubtitleFormats;
     private List<String> mEnabledSubtitlesPerChannel;
@@ -807,6 +808,18 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         persistState();
     }
 
+    /**
+     * AFR: the app's other screens keep the video's display mode after the player (see ModeSyncManager#keepMode)
+     */
+    public boolean isAfrKeepModeEnabled() {
+        return mIsAfrKeepModeEnabled;
+    }
+
+    public void setAfrKeepModeEnabled(boolean enable) {
+        mIsAfrKeepModeEnabled = enable;
+        persistState();
+    }
+
     public boolean isSkipShortsEnabled() {
         return mIsSkipShortsEnabled;
     }
@@ -974,6 +987,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         mIsAudioDelayEnabled = Helpers.parseBoolean(split, 62, false);
         mIsSoundOff = Helpers.parseBoolean(split, 63, isLegacySoundOff);
         mIsVideoOff = Helpers.parseBoolean(split, 64, isLegacyVideoOff);
+        mIsAfrKeepModeEnabled = Helpers.parseBoolean(split, 65, false);
 
         if (speeds != null) {
             for (String speedSpec : speeds) {
@@ -1011,7 +1025,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
                 mIsNumberKeySeekEnabled, mIsSkip24RateEnabled, mAfrPauseMs, mIsLiveChatEnabled, mLastSubtitleFormats, mLastSpeed, mRotationAngle,
                 mZoomPercents, mPlaybackMode, mAudioLanguage, mSubtitleLanguage, mEnabledSubtitlesPerChannel, mIsSubtitlesPerChannelEnabled,
                 mIsSpeedPerChannelEnabled, Helpers.mergeArray(mSpeeds.values().toArray()), mPitch, mIsSkipShortsEnabled, mLastAudioLanguages,
-                mIsVideoFlipEnabled, mIsAudioDelayEnabled, mIsSoundOff, mIsVideoOff
+                mIsVideoFlipEnabled, mIsAudioDelayEnabled, mIsSoundOff, mIsVideoOff, mIsAfrKeepModeEnabled
         ));
     }
 

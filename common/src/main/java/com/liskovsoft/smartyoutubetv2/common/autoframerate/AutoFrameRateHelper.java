@@ -103,6 +103,13 @@ public class AutoFrameRateHelper {
         }
     }
 
+    /**
+     * The display's mode before the app's switches (see saveOriginalState), null if not known
+     */
+    public Mode getOriginalMode() {
+        return mSyncHelper.getOriginalMode();
+    }
+
     public void saveOriginalState(Activity activity) {
         setContext(activity);
 

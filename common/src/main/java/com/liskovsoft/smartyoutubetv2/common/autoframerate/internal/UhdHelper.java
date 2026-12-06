@@ -583,6 +583,65 @@ public class UhdHelper {
     }
 
     /**
+     * The window asks for the mode, 0 for none (the display the system's to choose), with the refresh rate that stands for it on
+     * Android 14+ (see syncPreferredRefreshRate). For the app's windows other than the player's (see ModeSyncManager).
+     */
+    public static void setWindowMode(Window window, int modeId) {
+        if (window == null || Build.VERSION.SDK_INT < 23) {
+            return;
+        }
+
+        WindowManager.LayoutParams params = window.getAttributes();
+        boolean changed = params.preferredDisplayModeId != modeId;
+        params.preferredDisplayModeId = modeId;
+
+        if (setPreferredRefreshRate(window, params) || changed) {
+            window.setAttributes(params);
+        }
+    }
+
+    /**
+     * The id the display lists the mode under now, by its size and rate: ids may be given again when the display's modes change
+     * (e.g. the HDMI link made again). The same id first. 0 if the display doesn't list it.
+     */
+    public static int findListedModeId(Context context, Mode mode) {
+        if (context == null || mode == null || Build.VERSION.SDK_INT < 23) {
+            return 0;
+        }
+
+        try {
+            DisplayManager displayManager = (DisplayManager) context.getSystemService(Context.DISPLAY_SERVICE);
+            Display display = displayManager != null ? displayManager.getDisplay(Display.DEFAULT_DISPLAY) : null;
+
+            if (display == null) {
+                return 0;
+            }
+
+            int sameModeId = 0;
+
+            for (Display.Mode listed : display.getSupportedModes()) {
+                if (listed.getPhysicalWidth() != mode.getPhysicalWidth() || listed.getPhysicalHeight() != mode.getPhysicalHeight()
+                        || !isSameRate(listed.getRefreshRate(), mode.getRefreshRate())) {
+                    continue;
+                }
+
+                if (listed.getModeId() == mode.getModeId()) {
+                    return listed.getModeId();
+                }
+
+                if (sameModeId == 0) {
+                    sameModeId = listed.getModeId();
+                }
+            }
+
+            return sameModeId;
+        } catch (RuntimeException e) {
+            Log.e(TAG, "findListedModeId: error", e);
+            return 0;
+        }
+    }
+
+    /**
      * Android 14+ ignores the mode a window asks for while the window is in a transition, e.g. while a panel opened over the player
      * (comments, settings) closes: the display goes to the system's mode and back, blanking twice. The window's refresh rate is still
      * honoured then, so it's asked for too: the display stays at the video's rate. See SmartTube issue 4449.

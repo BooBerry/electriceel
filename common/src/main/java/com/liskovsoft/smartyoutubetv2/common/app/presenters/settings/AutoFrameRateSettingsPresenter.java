@@ -42,7 +42,10 @@ public class AutoFrameRateSettingsPresenter extends BasePresenter<Void> {
     }
 
     private void appendAutoFrameRateCategory(SettingsRows settingsPresenter) {
-        OptionCategory category = AutoFrameRateController.createAutoFrameRateCategory(getContext(), mPlayerData);
+        // The legacy AFR's list has no "Keep the refresh rate after leaving the player" (see ModeSyncManager#keepMode)
+        OptionCategory category = PlayerTweaksData.instance(getContext()).isLegacyAfrEnabled()
+                ? LegacyAutoFrameRateController.createAutoFrameRateCategory(getContext(), mPlayerData)
+                : AutoFrameRateController.createAutoFrameRateCategory(getContext(), mPlayerData);
         settingsPresenter.appendCategory(category);
     }
 

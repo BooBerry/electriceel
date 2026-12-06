@@ -2,6 +2,9 @@ package com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers;
 
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionCategory;
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
+import com.liskovsoft.smartyoutubetv2.common.autoframerate.AutoFrameRateHelper;
+import com.liskovsoft.smartyoutubetv2.common.autoframerate.ModeSyncManager;
+import com.liskovsoft.smartyoutubetv2.common.autoframerate.internal.DisplaySyncHelper;
 import com.liskovsoft.smartyoutubetv2.common.autoframerate.internal.DisplayHolder.Mode;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
@@ -24,24 +27,35 @@ import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 28)
 public class AutoFrameRateControllerTest {
     private static final Mode MODE_50HZ = new Mode(2, 3840, 2160, 50f);
+    private static final Mode MODE_60HZ = new Mode(1, 3840, 2160, 60f);
     private final List<Boolean> mPlayWhenReady = new ArrayList<>();
     private int mSavedPauseMs;
+    private boolean mSavedAfrEnabled;
+    private boolean mSavedKeepMode;
 
     @Before
     public void setUp() {
         mSavedPauseMs = getPlayerData().getAfrPauseMs();
+        mSavedAfrEnabled = getPlayerData().isAfrEnabled();
+        mSavedKeepMode = getPlayerData().isAfrKeepModeEnabled();
         getPlayerData().setAfrPauseMs(0);
     }
 
     @After
-    public void tearDown() {
+    public void tearDown() throws Exception {
         getPlayerData().setAfrPauseMs(mSavedPauseMs);
+        getPlayerData().setAfrEnabled(mSavedAfrEnabled);
+        getPlayerData().setAfrKeepModeEnabled(mSavedKeepMode);
+        ModeSyncManager.instance().clearKeptMode();
+        setOriginalMode(null);
         Utils.sHandler.removeCallbacksAndMessages(null);
     }
 
@@ -324,6 +338,114 @@ public class AutoFrameRateControllerTest {
 
     private static PlayerData getPlayerData() {
         return PlayerData.instance(RuntimeEnvironment.getApplication());
+    }
+
+    /**
+     * Chosen by the user: the mode switched to is kept after the player (see ModeSyncManager#keepMode)
+     */
+    @Test
+    public void theModeSwitchedToIsKeptWhenChosen() throws Exception {
+        keepModeSetUp(true);
+        TestController controller = new TestController(true);
+
+        controller.onModeStart(MODE_50HZ, false);
+        controller.onModeEnd();
+
+        assertSame(MODE_50HZ, ModeSyncManager.instance().getKeptMode());
+    }
+
+    @Test
+    public void theModeSwitchedToIsntKeptByDefault() throws Exception {
+        keepModeSetUp(false);
+        TestController controller = new TestController(true);
+
+        controller.onModeStart(MODE_50HZ, false);
+        controller.onModeEnd();
+
+        assertFalse(ModeSyncManager.instance().isKeepingMode());
+    }
+
+    /**
+     * Back in the original mode: the display's own again, nothing kept
+     */
+    @Test
+    public void theOriginalModeIsntKept() throws Exception {
+        keepModeSetUp(true);
+        TestController controller = new TestController(true);
+        controller.onModeStart(MODE_50HZ, false);
+        controller.onModeEnd();
+
+        controller.onModeStart(new Mode(7, 3840, 2160, 60f), false);
+        controller.onModeEnd();
+
+        assertFalse(ModeSyncManager.instance().isKeepingMode());
+    }
+
+    /**
+     * The AFR not applied for a video (e.g. turned off): the mode kept is let go with the original restored
+     */
+    @Test
+    public void theKeptModeIsLetGoWhenTheAfrIsntApplied() throws Exception {
+        keepModeSetUp(true);
+        TestController controller = new TestController(true);
+        controller.onModeStart(MODE_50HZ, false);
+        controller.onModeEnd();
+        getPlayerData().setAfrEnabled(false);
+
+        controller.applyAfr();
+
+        assertFalse(ModeSyncManager.instance().isKeepingMode());
+    }
+
+    /**
+     * Not with the original mode taken as the one kept: the next video's player keeps the one before
+     */
+    @Test
+    public void theOriginalModeStaysWhileAModeIsKept() throws Exception {
+        keepModeSetUp(true);
+        TestController controller = new TestController(true);
+        controller.onModeStart(MODE_50HZ, false);
+        controller.onModeEnd();
+
+        controller.onInit();
+
+        assertSame(MODE_60HZ, AutoFrameRateHelper.instance(null).getOriginalMode());
+    }
+
+    @Test
+    public void theKeepOptionIsListedForTheAfrNotTheLegacy() {
+        String title = RuntimeEnvironment.getApplication().getString(com.liskovsoft.smartyoutubetv2.common.R.string.auto_frame_rate_keep_mode);
+        OptionCategory list = AutoFrameRateController.createAutoFrameRateCategory(RuntimeEnvironment.getApplication(), getPlayerData());
+        OptionCategory legacyList = LegacyAutoFrameRateController.createAutoFrameRateCategory(RuntimeEnvironment.getApplication(),
+                getPlayerData());
+
+        assertTrue(hasOption(list, title));
+        assertFalse(hasOption(legacyList, title));
+    }
+
+    private static boolean hasOption(OptionCategory category, String title) {
+        for (com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem item : category.options) {
+            if (title.equals(String.valueOf(item.getTitle()))) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private void keepModeSetUp(boolean keepMode) throws Exception {
+        getPlayerData().setAfrEnabled(true);
+        getPlayerData().setAfrKeepModeEnabled(keepMode);
+        setOriginalMode(MODE_60HZ);
+    }
+
+    private static void setOriginalMode(Mode mode) throws Exception {
+        Field helperField = AutoFrameRateHelper.class.getDeclaredField("mSyncHelper");
+        helperField.setAccessible(true);
+        Object syncHelper = helperField.get(AutoFrameRateHelper.instance(null));
+        Field modeField = DisplaySyncHelper.class.getDeclaredField("mOriginalMode");
+        modeField.setAccessible(true);
+        modeField.set(syncHelper, mode);
     }
 
     private class TestController extends AutoFrameRateController {
