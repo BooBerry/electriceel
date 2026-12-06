@@ -90,6 +90,10 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
      * The display mode will switch for the video loaded (see isModeSwitchComing), worked out once as it loads
      */
     private boolean mIsSwitchComing;
+    /**
+     * The video is loaded (see onVideoLoaded): its format is the one played, not the previous video's (see onPlayerShown)
+     */
+    private boolean mIsVideoLoaded;
     private final Runnable mReleasePlayback = () -> releasePlayback(VideoStarts.MODE_SWITCH_TIMED_OUT);
     private VideoStateController mStateController;
     private HQDialogController mHQDialogController;
@@ -122,15 +126,45 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         mAutoFrameRateHelper.setSkip24RateEnabled(getPlayerData().isSkip24RateEnabled());
 
         addUiOptions();
+        onPlayerShown();
+    }
+
+    /**
+     * FIX: the player shown again (back from Home with background playback, or out of PIP) in another mode than the video's: Android
+     * switches the display for it, as its window still asks for the mode, e.g. one not made while it was hidden (see
+     * DisplaySyncHelper#onModeChanged). The video played on into the blank screen, and the overlay said the switch failed. It's held
+     * for and told as at a video's load (see onVideoLoaded). Nothing when the display is in the video's mode (e.g. after a dialog).
+     */
+    public void onPlayerShown() {
+        if (!mIsVideoLoaded || getPlayer() == null || mStateController == null || mIsHeld || mIsPlayBlocked || !isVideoModeMissing()) {
+            return;
+        }
+
+        Log.d(TAG, "Player shown in another mode than the video's: applying the AFR again");
+        mIsSwitchComing = true;
+        savePlayback();
+        maybeHoldPlayback();
+        applyAfrDelayed();
     }
 
     /**
      * FIX: a pause or hold of the previous video's (e.g. Next pressed during it) is let go before this one's restored play state (see
      * VideoStateController#restorePosition): the video stayed paused.
      */
+    /**
+     * The app's AFR is on for the video, and the display isn't in its mode (see onPlayerShown)
+     */
+    @VisibleForTesting
+    boolean isVideoModeMissing() {
+        return isAppAfrActive() && mAutoFrameRateHelper.isModeSwitchNeeded(getPlayer().getVideoFormat());
+    }
+
     @Override
     public void onNewVideo(Video item) {
         dropPlaybackBlocks();
+        mIsVideoLoaded = false;
+        // Asked for the previous video (see onPlayerShown): this one's asked for at its load (see onVideoLoaded)
+        Utils.removeCallbacks(mApplyAfr);
 
         // FIX: the previous video's switch, still pending, is no longer waited for: its late report ended this video's hold, and the
         // overlay told it for this video. This video asks for its own (see applyAfr).
@@ -153,6 +187,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
             getPlayer().setPlayWhenReady(mStateController.isPlayEnabled());
         }
 
+        mIsVideoLoaded = true;
         mIsSwitchComing = isModeSwitchComing();
         savePlayback();
         maybeHoldPlayback();
@@ -243,6 +278,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
     @Override
     public void onEngineReleased() {
         releasePlayback("engine released");
+        mIsVideoLoaded = false; // loaded again with the engine
 
         // FIX: the player left (Back, Home) before the display switched: the switch is never made without its window, and its timeout
         // counted it as one the display refused, two of a mode skipping it till the app restarts (see

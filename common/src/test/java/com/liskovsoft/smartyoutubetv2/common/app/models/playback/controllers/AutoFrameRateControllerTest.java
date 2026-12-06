@@ -133,6 +133,59 @@ public class AutoFrameRateControllerTest {
         assertEquals(Arrays.asList(false, true), mPlayWhenReady);
     }
 
+    /**
+     * The player shown again (back from Home, out of PIP) in another mode than the video's: held for the switch Android makes for it
+     */
+    @Test
+    public void aPlayerShownInAnotherModeIsHeldForTheSwitch() throws Exception {
+        TestController controller = new TestController(true);
+        controller.onVideoLoaded(null);
+        ShadowLooper.idleMainLooper(500, TimeUnit.MILLISECONDS);
+        mPlayWhenReady.clear();
+        controller.mIsVideoModeMissing = true;
+
+        controller.onPlayerShown();
+        controller.onPlayerShown(); // e.g. out of PIP and resumed
+
+        assertEquals(Collections.singletonList(false), mPlayWhenReady);
+
+        controller.onModeStart(MODE_50HZ, false);
+        controller.onModeEnd(true);
+
+        assertEquals(Arrays.asList(false, true), mPlayWhenReady);
+    }
+
+    /**
+     * Shown in the video's mode (e.g. after a dialog): nothing
+     */
+    @Test
+    public void aPlayerShownInTheVideosModeIsLeftAlone() throws Exception {
+        TestController controller = new TestController(true);
+        controller.onVideoLoaded(null);
+        ShadowLooper.idleMainLooper(500, TimeUnit.MILLISECONDS);
+        mPlayWhenReady.clear();
+
+        controller.onPlayerShown();
+
+        assertEquals(Collections.emptyList(), mPlayWhenReady);
+    }
+
+    /**
+     * Shown before the next video loaded: its format isn't known yet, and the previous video's mode isn't asked for
+     */
+    @Test
+    public void aPlayerShownBeforeTheVideoLoadedIsLeftAlone() throws Exception {
+        TestController controller = new TestController(true);
+        controller.onVideoLoaded(null);
+        controller.onNewVideo(null);
+        mPlayWhenReady.clear();
+        controller.mIsVideoModeMissing = true;
+
+        controller.onPlayerShown();
+
+        assertEquals(Collections.emptyList(), mPlayWhenReady);
+    }
+
     @Test
     public void theHoldEndsWhenTheDisplayNeverReportsTheSwitch() throws Exception {
         TestController controller = new TestController(true);
@@ -391,6 +444,7 @@ public class AutoFrameRateControllerTest {
     private class TestController extends AutoFrameRateController {
         private final PlaybackView mPlayer = recordingPlayer();
         private boolean mIsModeSwitchComing;
+        private boolean mIsVideoModeMissing;
 
         private TestController(boolean playEnabled) throws Exception {
             setAltContext(RuntimeEnvironment.getApplication());
@@ -410,6 +464,11 @@ public class AutoFrameRateControllerTest {
         @Override
         boolean isModeSwitchComing() {
             return mIsModeSwitchComing;
+        }
+
+        @Override
+        boolean isVideoModeMissing() {
+            return mIsVideoModeMissing;
         }
     }
 
