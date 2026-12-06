@@ -11,6 +11,7 @@ import android.net.Uri;
 import android.os.Build.VERSION;
 import android.text.TextUtils;
 import android.util.TypedValue;
+import android.view.Display;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -387,8 +388,10 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
         String backend = AfrStatus.getBackend();
         appendRow("AFR backend", backend != null ? backend : NOT_AVAILABLE);
 
+        int matchContentPreference = VERSION.SDK_INT >= 31 ? getMatchContentFrameRatePreference() : -1;
+
         if (VERSION.SDK_INT >= 31) {
-            appendRow("Match content frame rate", AfrStatus.describeMatchContentPreference(getMatchContentFrameRatePreference()));
+            appendRow("Match content frame rate", AfrStatus.describeMatchContentPreference(matchContentPreference));
         }
 
         String modeSwitch = AfrStatus.getModeSwitch();
@@ -400,8 +403,10 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
         MediaCodecVideoRenderer renderer = mVideoRenderer;
 
         // The app tells the surface its frame rate on Android 12+ only (see AutoFrameRateController#getFrameRateHint), and the legacy
-        // AFR never: the row would always read "None"
-        if (renderer != null && VERSION.SDK_INT >= 31 && !AfrStatus.isLegacy()) {
+        // AFR never: the row would always read "None". Only for a seamless switch, which can't be made without seamless rates or with
+        // "Match content frame rate" Never: the row would be for nothing.
+        if (renderer != null && VERSION.SDK_INT >= 31 && !AfrStatus.isLegacy()
+                && AfrStatus.isSurfaceFrameRateUsable(matchContentPreference, hasSeamlessRates())) {
             appendRow("Surface frame rate", AfrStatus.describeSurfaceFrameRate(VERSION.SDK_INT, renderer.getSurfaceFrameRate(),
                     renderer.getSurfaceFrameRateStrategy(), renderer.isSurfaceFrameRateFailed()));
         }
@@ -418,6 +423,34 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
 
         String match = getAfrMatch();
         appendRow("AFR status", match != null ? match : NOT_AVAILABLE);
+    }
+
+    /**
+     * A mode of the display has refresh rates Android says it switches to seamlessly (Android 12+), e.g. with HDMI QMS. Read while the
+     * overlay shows.
+     */
+    @TargetApi(31)
+    private boolean hasSeamlessRates() {
+        try {
+            DisplayManager displayManager = (DisplayManager) mContext.getSystemService(Context.DISPLAY_SERVICE);
+            Display display = displayManager != null ? displayManager.getDisplay(Display.DEFAULT_DISPLAY) : null;
+
+            if (display == null) {
+                return false;
+            }
+
+            for (Display.Mode mode : display.getSupportedModes()) {
+                float[] rates = mode.getAlternativeRefreshRates();
+
+                if (rates != null && rates.length > 0) {
+                    return true;
+                }
+            }
+        } catch (RuntimeException e) {
+            // not known: no row
+        }
+
+        return false;
     }
 
     /**

@@ -9,6 +9,8 @@ import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.assertNull;
 
 /**
@@ -106,5 +108,14 @@ public class AfrStatusTest {
         assertEquals("Not needed (no mode asked for)", AfrStatus.describePanelRefreshRate(0, 0));
         assertEquals("Kept at 23.976 Hz", AfrStatus.describePanelRefreshRate(5, 24_000f / 1_001f));
         assertEquals("Not kept (the mode isn't of the default size: the screen may blank)", AfrStatus.describePanelRefreshRate(5, 0));
+    }
+
+    @Test
+    public void theSurfaceFrameRateIsUsableWithSeamlessRatesAndNotNever() {
+        assertTrue(AfrStatus.isSurfaceFrameRateUsable(2, true)); // Always
+        assertTrue(AfrStatus.isSurfaceFrameRateUsable(1, true)); // Seamless only
+        assertTrue(AfrStatus.isSurfaceFrameRateUsable(-1, true)); // not known
+        assertFalse(AfrStatus.isSurfaceFrameRateUsable(0, true)); // Never
+        assertFalse(AfrStatus.isSurfaceFrameRateUsable(2, false)); // no seamless rates
     }
 }

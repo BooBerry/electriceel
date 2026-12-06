@@ -86,7 +86,9 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
     /**
      * Of a switch, for the debug overlay: Android's word, which the display may not keep (see onModeStart)
      */
-    private static final String SEAMLESS = " (seamless, as Android says)";
+    // Android's word, from the modes the box lists (Display.Mode#getAlternativeRefreshRates), not the user's "Match content frame rate":
+    // the box or the TV may still blank the screen
+    private static final String SEAMLESS = " (Android lists it as seamless: the screen may still blank)";
     private static final String NOT_SEAMLESS = " (not seamless: the screen goes blank)";
     private boolean mIsHeldPlay;
     private final Runnable mReleasePlayback = () -> releasePlayback(VideoStarts.MODE_SWITCH_TIMED_OUT);
