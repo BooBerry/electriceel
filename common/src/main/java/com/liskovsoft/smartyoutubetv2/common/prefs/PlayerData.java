@@ -16,6 +16,7 @@ import com.liskovsoft.sharedutils.locale.LocaleUtility;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerEngine;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerConstants;
+import com.liskovsoft.smartyoutubetv2.common.autoframerate.ModeSyncManager;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.SubtitleManager.SubtitleStyle;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.ExoFormatItem;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
@@ -1042,8 +1043,22 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         mSpeeds.clear();
 
         restoreState();
+        clearKeptModeIfOff();
         // Once every listener has read the new profile: PlayerTweaksData, and its unlock, may come after this one
         Utils.post(mReplaceHiddenHdrPreset);
+    }
+
+    /**
+     * FIX: the mode kept after the player is the app's, the AFR and the keep option the account's: another account's (or its settings
+     * synced) with either off left the app's screens in the video's mode till a video played. On the main thread: the windows are
+     * changed (the account may change on another).
+     */
+    private void clearKeptModeIfOff() {
+        Utils.post(() -> {
+            if (!mIsAfrEnabled || !mIsAfrKeepModeEnabled) {
+                ModeSyncManager.instance().clearKeptMode();
+            }
+        });
     }
 
     @Override
@@ -1053,9 +1068,10 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
 
     @Override
     public void onProfileDataSynced(Set<String> keys) {
-        if (keys.contains(VIDEO_PLAYER_DATA)) {
+        if (keys.contains(VIDEO_PLAYER_DATA) || keys.contains(AFR_KEEP_MODE_DATA)) {
             mPersistStateInt.cancel();
             restoreState();
+            clearKeptModeIfOff();
             // The same profile, its unlock already read (and not synced, see SyncedSettings)
             replaceHiddenHdrPreset();
             onDataChange();

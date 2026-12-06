@@ -1,0 +1,87 @@
+package com.liskovsoft.smartyoutubetv2.common.prefs;
+
+import com.liskovsoft.smartyoutubetv2.common.autoframerate.ModeSyncManager;
+import com.liskovsoft.smartyoutubetv2.common.autoframerate.internal.DisplayHolder.Mode;
+import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
+
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowLooper;
+
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+
+/**
+ * The mode kept after the player is the app's, the AFR and the keep option the account's (see PlayerData#clearKeptModeIfOff)
+ */
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 28)
+public class PlayerDataKeepModeTest {
+    private static final Mode MODE_24HZ = new Mode(3, 3840, 2160, 24f);
+    private boolean mSavedAfrEnabled;
+    private boolean mSavedKeepMode;
+
+    @Before
+    public void setUp() {
+        mSavedAfrEnabled = getData().isAfrEnabled();
+        mSavedKeepMode = getData().isAfrKeepModeEnabled();
+    }
+
+    @After
+    public void tearDown() {
+        getData().setAfrEnabled(mSavedAfrEnabled);
+        getData().setAfrKeepModeEnabled(mSavedKeepMode);
+        ShadowLooper.shadowMainLooper().idle();
+        ModeSyncManager.instance().clearKeptMode();
+        Utils.sHandler.removeCallbacksAndMessages(null);
+    }
+
+    @Test
+    public void anAccountWithTheKeepOptionOffLetsGoOfTheKeptMode() {
+        keep(true);
+        getData().setAfrKeepModeEnabled(false);
+
+        getData().onProfileChanged();
+        ShadowLooper.shadowMainLooper().idle();
+
+        assertFalse(ModeSyncManager.instance().isKeepingMode());
+    }
+
+    @Test
+    public void anAccountWithTheAfrOffLetsGoOfTheKeptMode() {
+        keep(true);
+        getData().setAfrEnabled(false);
+        ShadowLooper.shadowMainLooper().idle(); // saved
+
+        getData().onProfileChanged();
+        ShadowLooper.shadowMainLooper().idle();
+
+        assertFalse(ModeSyncManager.instance().isKeepingMode());
+    }
+
+    @Test
+    public void anAccountKeepingTheModeKeepsIt() {
+        keep(true);
+
+        getData().onProfileChanged();
+        ShadowLooper.shadowMainLooper().idle();
+
+        assertTrue(ModeSyncManager.instance().isKeepingMode());
+    }
+
+    private static void keep(boolean keepMode) {
+        getData().setAfrEnabled(true);
+        getData().setAfrKeepModeEnabled(keepMode);
+        ShadowLooper.shadowMainLooper().idle(); // saved
+        ModeSyncManager.instance().keepMode(MODE_24HZ);
+    }
+
+    private static PlayerData getData() {
+        return PlayerData.instance(RuntimeEnvironment.getApplication());
+    }
+}
