@@ -16,11 +16,10 @@ import java.util.Locale;
  */
 public final class AfrStatus {
     /**
-     * The cadence error (see DisplaySyncHelper#getCadenceError) under which the refresh rate is a whole multiple of the frame rate:
-     * 23.976 fps on 24 Hz (0.001, a frame repeated every 42 s) is over it, 23.976 fps on 47.952 Hz (rounding only) under
+     * The mode switching's (see DisplaySyncHelper#MATCH_TOLERANCE): the overlay says a match where it switches for one
      */
     @VisibleForTesting
-    static final float MATCH_TOLERANCE = 0.0002f;
+    static final float MATCH_TOLERANCE = DisplaySyncHelper.MATCH_TOLERANCE;
     @Nullable
     private static String sBackend;
     @Nullable

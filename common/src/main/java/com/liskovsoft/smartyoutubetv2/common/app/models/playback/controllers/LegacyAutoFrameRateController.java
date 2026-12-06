@@ -75,7 +75,7 @@ public class LegacyAutoFrameRateController extends BasePlayerController implemen
         mAutoFrameRateHelper = LegacyAutoFrameRateHelper.instance(null);
         mAutoFrameRateHelper.setListener(this);
         mModeSyncManager = ModeSyncManager.instance();
-        mModeSyncManager.setAfrHelper(mAutoFrameRateHelper);
+        mModeSyncManager.setLegacyAfr();
     }
 
     @Override

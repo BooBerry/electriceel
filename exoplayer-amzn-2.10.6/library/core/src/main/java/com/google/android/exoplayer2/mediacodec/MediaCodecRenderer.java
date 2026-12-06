@@ -678,17 +678,6 @@ public abstract class MediaCodecRenderer extends BaseRenderer {
         && getState() != STATE_DISABLED) {
       updateCodecOperatingRate();
     }
-    onRendererOperatingRateChanged(operatingRate);
-  }
-
-  /**
-   * MOD: called when the renderer's operating rate (the playback speed) is set, see {@link
-   * #setOperatingRate(float)}.
-   *
-   * @param operatingRate The renderer operating rate.
-   */
-  protected void onRendererOperatingRateChanged(float operatingRate) {
-    // Do nothing.
   }
 
   @Override

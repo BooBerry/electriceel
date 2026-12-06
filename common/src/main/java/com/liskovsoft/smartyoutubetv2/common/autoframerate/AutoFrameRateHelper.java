@@ -174,19 +174,22 @@ public class AutoFrameRateHelper {
         mSyncHelper.syncDisplayMode(activity.getWindow(), width, frameRate, force);
     }
 
-    public void restoreOriginalState(Activity activity) {
-        restoreOriginalState(activity, false);
+    /**
+     * @return true if the display is switched back
+     */
+    public boolean restoreOriginalState(Activity activity) {
+        return restoreOriginalState(activity, false);
     }
 
-    private void restoreOriginalState(Activity activity, boolean force) {
+    private boolean restoreOriginalState(Activity activity, boolean force) {
         if (activity == null) {
             Log.e(TAG, "activity == null");
-            return;
+            return false;
         }
 
         if (!isSupported()) {
             Log.d(TAG, "restoreOriginalState: autoframerate not enabled... exiting...");
-            return;
+            return false;
         }
 
         Log.d(TAG, "Restoring original mode...");
@@ -194,6 +197,15 @@ public class AutoFrameRateHelper {
         boolean result = mSyncHelper.restoreOriginalState(activity.getWindow(), force);
 
         Log.d(TAG, "Restore mode result: " + result);
+
+        return result;
+    }
+
+    /**
+     * Whether restoreOriginalState would switch the display back
+     */
+    public boolean isRestoreNeeded() {
+        return isSupported() && mSyncHelper.isRestoreNeeded();
     }
 
     /**

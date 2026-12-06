@@ -23,6 +23,8 @@ import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 28)
@@ -225,6 +227,70 @@ public class AutoFrameRateControllerTest {
         controller.onModeCancel("it matches");
 
         assertEquals(Collections.emptyList(), mPlayWhenReady);
+    }
+
+    /**
+     * Next pressed during the pause chosen by the user: the next video isn't blocked by it (it stayed paused)
+     */
+    @Test
+    public void aPauseOfThePreviousVideoDoesntBlockTheNext() throws Exception {
+        getPlayerData().setAfrPauseMs(1_500);
+        TestController controller = new TestController(true);
+        controller.mIsModeSwitchComing = true;
+        controller.onVideoLoaded(null);
+        controller.onModeStart(MODE_50HZ, false);
+
+        controller.onNewVideo(null);
+
+        assertFalse(isPlayBlocked(controller));
+    }
+
+    /**
+     * The same video loaded again with a block left over: it plays as its play state says
+     */
+    @Test
+    public void aBlockLeftOverIsLetGoAndTheVideoPlays() throws Exception {
+        getPlayerData().setAfrPauseMs(1_500);
+        TestController controller = new TestController(true);
+        controller.mIsModeSwitchComing = true;
+        controller.onVideoLoaded(null);
+        controller.mIsModeSwitchComing = false;
+        mPlayWhenReady.clear();
+
+        controller.onVideoLoaded(null);
+
+        assertEquals(Collections.singletonList(true), mPlayWhenReady);
+        assertFalse(isPlayBlocked(controller));
+    }
+
+    /**
+     * Held for a switch, the pause chosen meanwhile (the AFR applied again): the report doesn't play the video before the pause's end,
+     * and that plays it as it was before the hold
+     */
+    @Test
+    public void theHoldAndThePauseEachKeepTheirBlock() throws Exception {
+        TestController controller = new TestController(true);
+        controller.onModeStart(MODE_50HZ, false);
+        getPlayerData().setAfrPauseMs(1_000);
+        controller.onModeStart(MODE_50HZ, false);
+
+        controller.onModeEnd();
+
+        assertEquals(Arrays.asList(false, false), mPlayWhenReady);
+        assertTrue(isPlayBlocked(controller));
+
+        ShadowLooper.idleMainLooper(1, TimeUnit.SECONDS);
+
+        assertEquals(Arrays.asList(false, false, true), mPlayWhenReady);
+        assertFalse(isPlayBlocked(controller));
+    }
+
+    private static boolean isPlayBlocked(AutoFrameRateController controller) throws Exception {
+        Field stateField = AutoFrameRateController.class.getDeclaredField("mStateController");
+        stateField.setAccessible(true);
+        Field blockField = VideoStateController.class.getDeclaredField("mIsPlayBlocked");
+        blockField.setAccessible(true);
+        return blockField.getBoolean(stateField.get(controller));
     }
 
     private static PlayerData getPlayerData() {

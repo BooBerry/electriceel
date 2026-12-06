@@ -31,9 +31,11 @@ public class DisplaySyncHelper implements UhdHelperListener {
      */
     private static final float CADENCE_ERROR_TOLERANCE = 0.0001f;
     /**
-     * A refresh rate this close to a multiple of the frame rate shows its frames evenly (see AfrStatus#MATCH_TOLERANCE)
+     * The cadence error (see getCadenceError) under which the refresh rate is a whole multiple of the frame rate, and shows its frames
+     * evenly: 23.976 fps on 24 Hz (0.001, a frame repeated every 42 s) is over it, 23.976 fps on 47.952 Hz (rounding only) under. The
+     * debug overlay's too (see AfrStatus).
      */
-    private static final float MATCH_TOLERANCE = 0.0002f;
+    public static final float MATCH_TOLERANCE = 0.0002f;
     protected Context mContext;
     private boolean mDisplaySyncInProgress = false;
     private UhdHelper mUhdHelper;
@@ -727,6 +729,21 @@ public class DisplaySyncHelper implements UhdHelperListener {
         return restoreState(window, STATE_ORIGINAL, force);
     }
 
+    /**
+     * Whether restoreOriginalState would switch the display: it's in another mode than the original
+     */
+    public boolean isRestoreNeeded() {
+        UhdHelper uhdHelper = getUhdHelper();
+
+        if (mOriginalMode == null || uhdHelper == null) {
+            return false;
+        }
+
+        Mode mode = uhdHelper.getCurrentMode();
+
+        return mode != null && !mOriginalMode.equals(mode) && !UhdHelper.isSameMode(mOriginalMode, mode);
+    }
+
     public boolean restoreOriginalState(Window window) {
         return restoreOriginalState(window, false);
     }
@@ -771,9 +788,16 @@ public class DisplaySyncHelper implements UhdHelperListener {
 
         Mode mode = uhdHelper.getCurrentMode();
 
-        if (!force && modeTmp.equals(mode)) {
+        // FIX: the same size and rate under another id is the same mode (see UhdHelper#isSameMode), as for syncDisplayMode
+        if (!force && (modeTmp.equals(mode) || UhdHelper.isSameMode(modeTmp, mode))) {
             Log.d(TAG, "Do not need to restore mode. Current mode is the same as new.");
+            // FIX: a switch away in progress (e.g. the video left before it) is cancelled here: told, as syncDisplayMode does, or what
+            // waits for it (see AutoFrameRateController#holdPlayback) waited for the timeout
+            boolean wasSyncing = mDisplaySyncInProgress;
             keepCurrentMode(window, uhdHelper, modeTmp);
+            if (wasSyncing) {
+                notifyModeCancel("in original mode");
+            }
             return false;
         }
 

@@ -74,8 +74,8 @@ public class PlaybackPresenter extends BasePresenter<PlaybackView> implements Pl
         super(context);
 
         mIsLegacyAfr = PlayerTweaksData.instance(context).isLegacyAfrEnabled();
-        // The vsync sampled again at a refresh rate switch came with the new auto frame rate
-        VideoFrameReleaseTimeHelper.setResampleOnRefreshRateChange(!mIsLegacyAfr);
+        // The vsync sampled again at a refresh rate switch: with the new auto frame rate on only (see AutoFrameRateController)
+        VideoFrameReleaseTimeHelper.setResampleOnRefreshRateChange(false);
         AfrStatus.setLegacy(mIsLegacyAfr);
 
         // NOTE: position matters!!!

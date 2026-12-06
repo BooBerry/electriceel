@@ -22,6 +22,7 @@ import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.smartyoutubetv2.common.autoframerate.internal.DisplayHolder.Mode;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStarts;
 
+import java.lang.ref.WeakReference;
 import java.lang.reflect.Field;
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -45,7 +46,10 @@ public class UhdHelper {
     private DisplayHolder mInternalDisplay;
     private boolean showInterstitial = false;
     private boolean isInterstitialFadeReceived = false;
-    private Window mTargetWindow;
+    /**
+     * FIX: weak, not to keep the player's window, and its activity, after the player (this helper outlives it, see AutoFrameRateHelper)
+     */
+    private WeakReference<Window> mTargetWindow = new WeakReference<>(null);
     private int currentOverlayStatus;
     public final static String MODESWITCH_OVERLAY_ENABLE = "com.amazon.tv.notification.modeswitch_overlay.action.ENABLE";
     public final static String MODESWITCH_OVERLAY_DISABLE = "com.amazon.tv.notification.modeswitch_overlay.action.DISABLE";
@@ -424,11 +428,11 @@ public class UhdHelper {
         mDisplayManager.registerDisplayListener(mDisplayListener, mWorkHandler);
         isReceiversRegistered = true;
 
-        mTargetWindow = targetWindow;
+        mTargetWindow = new WeakReference<>(targetWindow);
         showInterstitial = (allowOverlayDisplay && isRequestedModeUhd);
 
         //Also check if flag is available, otherwise fail and return
-        WindowManager.LayoutParams mWindowAttributes = mTargetWindow.getAttributes();
+        WindowManager.LayoutParams mWindowAttributes = targetWindow.getAttributes();
         //Check if the field is available or not. This is for early failure.
         Class<?> cLayoutParams = mWindowAttributes.getClass();
         Field attributeFlags;
@@ -454,7 +458,7 @@ public class UhdHelper {
      * Whether the window is being switched to the mode: asked for, and the display hasn't reported it yet
      */
     public boolean isSwitchPending(Window window, int modeId) {
-        return mIsSetModeInProgress.get() && window != null && window == mTargetWindow && mWorkHandler.mRequestedModeId == modeId
+        return mIsSetModeInProgress.get() && window != null && window == mTargetWindow.get() && mWorkHandler.mRequestedModeId == modeId
                 && window.getAttributes().preferredDisplayModeId == modeId;
     }
 
@@ -578,7 +582,14 @@ public class UhdHelper {
      * Start the mode change by setting the preferredDisplayModeId field of {@link WindowManager.LayoutParams}
      */
     private void initModeChange(int modeId, Field attributeFlagField) {
-        WindowManager.LayoutParams mWindowAttributes = mTargetWindow.getAttributes();
+        Window targetWindow = mTargetWindow.get();
+
+        if (targetWindow == null) { // the player gone meanwhile
+            mWorkHandler.sendMessage(mWorkHandler.obtainMessage(SEND_CALLBACK_WITH_SUPPLIED_RESULT, 1, 1, null));
+            return;
+        }
+
+        WindowManager.LayoutParams mWindowAttributes = targetWindow.getAttributes();
         try {
             if (attributeFlagField == null) {
                 Class<?> cLayoutParams = mWindowAttributes.getClass();
@@ -590,7 +601,7 @@ public class UhdHelper {
             if (currentModeId != modeId) {
                 // attempt mode switch
                 attributeFlagField.setInt(mWindowAttributes, modeId);
-                mTargetWindow.setAttributes(mWindowAttributes);
+                targetWindow.setAttributes(mWindowAttributes);
             }
         } catch (Exception e) {
             Log.e(TAG, "error getting field", e);
