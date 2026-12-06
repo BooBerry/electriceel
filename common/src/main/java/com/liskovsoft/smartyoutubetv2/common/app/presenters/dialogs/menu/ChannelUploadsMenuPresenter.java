@@ -3,8 +3,6 @@ package com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu;
 import android.content.Context;
 import com.liskovsoft.mediaserviceinterfaces.MediaItemService;
 import com.liskovsoft.mediaserviceinterfaces.ServiceManager;
-import com.liskovsoft.mediaserviceinterfaces.data.MediaItem;
-import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.R;
@@ -13,10 +11,12 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.ChannelPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.ChannelUploadsPresenter;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.CollaboratorsPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.VideoMenuPresenter.VideoMenuCallback;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.providers.ContextMenuManager;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.providers.ContextMenuProvider;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.providers.channelgroup.ChannelGroupMenuProvider;
+import com.liskovsoft.smartyoutubetv2.common.misc.ChannelUploadsResolver;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.SubscriptionsManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
@@ -115,34 +115,20 @@ public class ChannelUploadsMenuPresenter extends BaseMenuPresenter {
 
         mDialogPresenter.appendSingleButton(
                 UiOptionItem.from(getContext().getString(R.string.unsubscribe_from_channel), optionItem -> {
-                    // Maybe this is subscribed items view
-                    ChannelUploadsPresenter.instance(getContext())
-                            .obtainGroup(mVideo, group -> {
-                                // Some uploads groups doesn't contain channel button.
-                                // Use data from first item instead.
-                                if (group.getChannelId() == null) {
-                                    List<MediaItem> mediaItems = group.getMediaItems();
+                    // The card has the channel's name alone, its uploads have the collaborations it's in: their channels are picked from,
+                    // as in the player's Collaborators panel (see CollaboratorsPresenter)
+                    ChannelUploadsResolver.resolveChannels(getContext(), mVideo, new ChannelUploadsResolver.Callback() {
+                        @Override
+                        public void onChannelId(String channelId) {
+                            unsubscribe(mVideo, channelId);
+                        }
 
-                                    // Filter collaborative content
-                                    MediaItem first = Helpers.findFirst(mediaItems, mediaItem -> Helpers.startsWith(mediaItem.getAuthor(), mVideo.getAuthor()));
-
-                                    if (first == null && mediaItems != null && !mediaItems.isEmpty()) {
-                                        first = mediaItems.get(0);
-                                    }
-
-                                    if (first != null) {
-                                        mServiceManager.loadMetadata(first, metadata -> {
-                                            unsubscribe(metadata.getChannelId());
-                                            mVideo.channelId = metadata.getChannelId();
-                                        });
-                                    }
-
-                                    return;
-                                }
-
-                                unsubscribe(group.getChannelId());
-                                mVideo.channelId = group.getChannelId();
-                            });
+                        @Override
+                        public void onCollaborators(List<Video> collaborators) {
+                            CollaboratorsPresenter.instance(getContext()).pickChannel(collaborators, getContext().getString(R.string.unsubscribe_from_channel),
+                                    channel -> unsubscribe(ChannelUploadsResolver.findCard(mVideo, channel), channel.channelId));
+                        }
+                    });
                 }));
     }
 
@@ -180,7 +166,10 @@ public class ChannelUploadsMenuPresenter extends BaseMenuPresenter {
         }
     }
 
-    private void unsubscribe(String channelId) {
+    /**
+     * @param card the channel's card, its row goes; null when the channel has none (e.g. another channel of a collaboration)
+     */
+    private void unsubscribe(Video card, String channelId) {
         if (channelId == null) {
             return;
         }
@@ -189,10 +178,14 @@ public class ChannelUploadsMenuPresenter extends BaseMenuPresenter {
         mUnsubscribeAction = RxHelper.execute(mItemManager.unsubscribeObserve(channelId));
         SubscriptionsManager.instance(getContext()).onSubscriptionChanged(channelId, null, false);
 
-        if (mCallback != null) {
+        if (mCallback != null && card != null) {
             mDialogPresenter.closeDialog();
-            mCallback.onItemAction(mVideo, VideoMenuCallback.ACTION_UNSUBSCRIBE);
+            mCallback.onItemAction(card, VideoMenuCallback.ACTION_UNSUBSCRIBE);
         } else {
+            if (mCallback != null) {
+                mDialogPresenter.closeDialog();
+            }
+
             MessageHelpers.showMessage(getContext(), R.string.unsubscribed_from_channel);
         }
     }
