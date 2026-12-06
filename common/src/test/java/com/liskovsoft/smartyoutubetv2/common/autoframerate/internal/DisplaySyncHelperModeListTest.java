@@ -1,0 +1,249 @@
+package com.liskovsoft.smartyoutubetv2.common.autoframerate.internal;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
+
+import android.app.Activity;
+import android.content.Context;
+import android.view.Window;
+
+import com.liskovsoft.smartyoutubetv2.common.autoframerate.internal.DisplayHolder.Mode;
+
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.annotation.Config;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Modes the display doesn't list (any more), and switches it lists but doesn't make
+ */
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 28)
+public class DisplaySyncHelperModeListTest {
+    private static final Mode UHD_60 = new Mode(1, 3840, 2160, 60f);
+    private static final Mode UHD_24 = new Mode(2, 3840, 2160, 24f);
+    private static final Mode UHD_50 = new Mode(3, 3840, 2160, 50f);
+
+    private FakeUhdHelper mUhdHelper;
+    private TestHelper mHelper;
+    private Window mWindow;
+    private final List<String> mEvents = new ArrayList<>();
+
+    @Before
+    public void setUp() {
+        mUhdHelper = new FakeUhdHelper(RuntimeEnvironment.getApplication());
+        mHelper = new TestHelper(RuntimeEnvironment.getApplication(), mUhdHelper);
+        mHelper.setDoubleRefreshRateEnabled(false);
+        mHelper.setListener(new DisplaySyncHelper.AutoFrameRateListener() {
+            @Override
+            public void onModeStart(Mode newMode, boolean seamless) {
+                mEvents.add("start " + newMode.getModeId());
+            }
+
+            @Override
+            public void onModeError(Mode newMode) {
+                mEvents.add("error");
+            }
+
+            @Override
+            public void onModeCancel(String reason) {
+                mEvents.add("cancel " + reason);
+            }
+
+            @Override
+            public void onModeEnd() {
+                mEvents.add("end");
+            }
+        });
+        mWindow = Robolectric.buildActivity(Activity.class).setup().get().getWindow();
+    }
+
+    /**
+     * The original mode is found again by its size and rate when the display gave its modes other ids (e.g. the HDMI link made again)
+     */
+    @Test
+    public void theOriginalModeIsFoundAgainByItsSizeAndRate() {
+        mUhdHelper.set(UHD_60, UHD_60, UHD_24);
+        mHelper.saveOriginalState();
+
+        // Id 1 is another mode now, and the original one is id 7
+        Mode fhd60 = new Mode(1, 1920, 1080, 60f);
+        Mode uhd60 = new Mode(7, 3840, 2160, 60f);
+        mUhdHelper.set(UHD_24, fhd60, uhd60, UHD_24);
+
+        mHelper.restoreOriginalState(mWindow);
+
+        assertEquals(7, mUhdHelper.mRequestedModeId);
+        assertEquals("start 7", mEvents.get(0));
+    }
+
+    @Test
+    public void anOriginalModeNoLongerListedIsntAskedFor() {
+        mUhdHelper.set(UHD_60, UHD_60, UHD_24);
+        mHelper.saveOriginalState();
+        mUhdHelper.set(UHD_24, UHD_24, UHD_50);
+
+        mHelper.restoreOriginalState(mWindow);
+
+        assertEquals(0, mUhdHelper.mRequestedModeId);
+        assertEquals("cancel original 3840x2160@60 not listed", mEvents.get(0));
+    }
+
+    /**
+     * A mode refused before any switch, as the display doesn't list it any more, is said so: not a failed switch
+     */
+    @Test
+    public void aModeNoLongerListedIsSaidSo() {
+        mUhdHelper.set(UHD_60, UHD_60, UHD_24);
+        mHelper.syncDisplayMode(mWindow, 3840, 24f);
+        mUhdHelper.set(UHD_60, UHD_60);
+
+        mHelper.onModeChanged(null);
+
+        assertEquals("cancel 3840x2160@24 not listed", mEvents.get(1));
+        assertEquals(2, mEvents.size()); // no end: cancelled
+    }
+
+    /**
+     * A mode the display lists but didn't switch to twice is skipped: the video plays in the mode the display is in
+     */
+    @Test
+    public void aModeTheDisplayDidntSwitchToTwiceIsSkipped() {
+        mUhdHelper.set(UHD_60, UHD_60, UHD_24);
+
+        for (int i = 0; i < DisplaySyncHelper.FAILED_SWITCHES_TO_SKIP; i++) {
+            assertTrue(mHelper.syncDisplayMode(mWindow, 3840, 24f));
+            mHelper.onModeChanged(null); // timed out, still at 60 Hz
+        }
+
+        mEvents.clear();
+        mUhdHelper.mRequestedModeId = 0;
+
+        mHelper.syncDisplayMode(mWindow, 3840, 24f);
+
+        assertEquals(0, mUhdHelper.mRequestedModeId);
+        assertEquals("cancel no mode for 24 fps (60 Hz; failed: 3840x2160@24)", mEvents.get(0));
+    }
+
+    /**
+     * Once, it's tried again: a display may miss one
+     */
+    @Test
+    public void aModeTheDisplayDidntSwitchToOnceIsTriedAgain() {
+        mUhdHelper.set(UHD_60, UHD_60, UHD_24);
+        mHelper.syncDisplayMode(mWindow, 3840, 24f);
+        mHelper.onModeChanged(null);
+        mUhdHelper.mRequestedModeId = 0;
+
+        mHelper.syncDisplayMode(mWindow, 3840, 24f);
+
+        assertEquals(2, mUhdHelper.mRequestedModeId);
+    }
+
+    /**
+     * A switch made but not reported (timed out in the mode asked for) isn't a failed one
+     */
+    @Test
+    public void aSwitchMadeButNotReportedIsntCounted() {
+        mUhdHelper.set(UHD_60, UHD_60, UHD_24);
+
+        for (int i = 0; i < DisplaySyncHelper.FAILED_SWITCHES_TO_SKIP; i++) {
+            mUhdHelper.mCurrent = UHD_60;
+            mHelper.syncDisplayMode(mWindow, 3840, 24f);
+            mUhdHelper.mCurrent = UHD_24;
+            mHelper.onModeChanged(null);
+        }
+
+        mUhdHelper.mCurrent = UHD_60;
+        mUhdHelper.mRequestedModeId = 0;
+        mHelper.syncDisplayMode(mWindow, 3840, 24f);
+
+        assertEquals(2, mUhdHelper.mRequestedModeId);
+    }
+
+    /**
+     * Other modes (e.g. another TV) forget the failed switches
+     */
+    @Test
+    public void otherModesForgetTheFailedSwitches() {
+        mUhdHelper.set(UHD_60, UHD_60, UHD_24);
+
+        for (int i = 0; i < DisplaySyncHelper.FAILED_SWITCHES_TO_SKIP; i++) {
+            mHelper.syncDisplayMode(mWindow, 3840, 24f);
+            mHelper.onModeChanged(null);
+        }
+
+        mUhdHelper.set(UHD_60, UHD_60, UHD_24, UHD_50);
+        mUhdHelper.mRequestedModeId = 0;
+        mHelper.syncDisplayMode(mWindow, 3840, 24f);
+
+        assertEquals(2, mUhdHelper.mRequestedModeId);
+    }
+
+    private static class TestHelper extends DisplaySyncHelper {
+        private final UhdHelper mUhdHelper;
+
+        private TestHelper(Context context, UhdHelper uhdHelper) {
+            super(context);
+            mUhdHelper = uhdHelper;
+        }
+
+        @Override
+        protected UhdHelper getUhdHelper() {
+            return mUhdHelper;
+        }
+    }
+
+    /**
+     * The display: its modes and the one it's in. Records the mode asked for, and switches nothing.
+     */
+    private static class FakeUhdHelper extends UhdHelper {
+        private Mode[] mModes = new Mode[0];
+        private Mode mCurrent;
+        private int mRequestedModeId;
+
+        private FakeUhdHelper(Context context) {
+            super(context);
+        }
+
+        private void set(Mode current, Mode... modes) {
+            mCurrent = current;
+            mModes = modes;
+        }
+
+        @Override
+        public Mode[] getSupportedModes() {
+            return mModes.clone();
+        }
+
+        @Override
+        public Mode getCurrentMode() {
+            return mCurrent;
+        }
+
+        @Override
+        public void setPreferredDisplayModeId(Window targetWindow, int modeId, boolean allowOverlayDisplay) {
+            mRequestedModeId = modeId;
+        }
+
+        @Override
+        public boolean isSeamlessSwitch(Mode target) {
+            return false;
+        }
+
+        @Override
+        public boolean isSwitchPending(Window window, int modeId) {
+            return false;
+        }
+
+        @Override
+        public void cancelPendingSwitch() {
+        }
+    }
+}

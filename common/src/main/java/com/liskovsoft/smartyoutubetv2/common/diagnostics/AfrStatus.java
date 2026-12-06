@@ -38,7 +38,7 @@ public final class AfrStatus {
     }
 
     /**
-     * What the app's own mode switching last did for the video, e.g. "Switching to 3840x2160@47.952 (seamless)". Null when it isn't
+     * What the app's own mode switching last did for the video, e.g. "Switching to 3840x2160@47.952 (not seamless)". Null when it isn't
      * the app that switches.
      */
     public static void onModeSwitch(@Nullable String modeSwitch) {
@@ -109,7 +109,7 @@ public final class AfrStatus {
      */
     public static String describePanelRefreshRate(int modeId, float refreshRate) {
         if (modeId == 0) {
-            return "Not needed (no mode asked for)";
+            return "Not needed";
         }
 
         if (refreshRate > 0) {
@@ -117,7 +117,7 @@ public final class AfrStatus {
         }
 
         // e.g. a 4K mode on a display whose default is 1080p: a rate alone would be the default's size
-        return "Not kept (the mode isn't of the default size: the screen may blank)";
+        return "Not kept (not the default size)";
     }
 
     /**

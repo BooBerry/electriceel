@@ -88,8 +88,8 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
      */
     // Android's word, from the modes the box lists (Display.Mode#getAlternativeRefreshRates), not the user's "Match content frame rate":
     // the box or the TV may still blank the screen
-    private static final String SEAMLESS = " (Android lists it as seamless: the screen may still blank)";
-    private static final String NOT_SEAMLESS = " (not seamless: the screen goes blank)";
+    private static final String SEAMLESS = " (seamless per Android)";
+    private static final String NOT_SEAMLESS = " (not seamless)";
     private boolean mIsHeldPlay;
     private final Runnable mReleasePlayback = () -> releasePlayback(VideoStarts.MODE_SWITCH_TIMED_OUT);
     private final Runnable mReleasePlaybackAfterMargin = () -> releasePlayback(VideoStarts.MODE_SWITCH_REPORTED);
@@ -146,7 +146,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
             return;
         }
 
-        AfrStatus.onModeSwitch("Switching to " + UhdHelper.toResolution(newMode) + (seamless ? SEAMLESS : NOT_SEAMLESS));
+        AfrStatus.onModeSwitch("Switching to " + UhdHelper.toShortResolution(newMode) + (seamless ? SEAMLESS : NOT_SEAMLESS));
         mRequestedMode = newMode;
         mIsRequestedSeamless = seamless;
 
@@ -180,7 +180,9 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         // This error could appear even on success.
         String msg = getContext().getString(R.string.msg_mode_switch_error, newMode != null ? UhdHelper.toResolution(newMode) : null);
         Log.e(TAG, msg);
-        AfrStatus.onModeSwitch("Switch to " + UhdHelper.toResolution(newMode != null ? newMode : mRequestedMode) + " not reported (may still have worked)");
+        // The display reported another mode (one of the same size and rate is the one asked for, see UhdHelper#isSameMode), or has one
+        // mode only: not made. Two of a mode skip it (see DisplaySyncHelper#FAILED_SWITCHES_TO_SKIP).
+        AfrStatus.onModeSwitch("Failed: " + UhdHelper.toShortResolution(newMode != null ? newMode : mRequestedMode));
         mRequestedMode = null;
 
         // Seems that the device doesn't support direct mode switching.
@@ -200,7 +202,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
     @Override
     public void onModeEnd() {
         if (mRequestedMode != null) {
-            AfrStatus.onModeSwitch("Switched to " + UhdHelper.toResolution(mRequestedMode)
+            AfrStatus.onModeSwitch("Switched to " + UhdHelper.toShortResolution(mRequestedMode)
                     + (mIsRequestedSeamless ? SEAMLESS : NOT_SEAMLESS));
             mRequestedMode = null;
         }

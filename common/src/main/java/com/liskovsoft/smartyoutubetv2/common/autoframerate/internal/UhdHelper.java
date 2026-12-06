@@ -23,6 +23,7 @@ import com.liskovsoft.smartyoutubetv2.common.autoframerate.internal.DisplayHolde
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStarts;
 
 import java.lang.reflect.Field;
+import java.util.Locale;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 // Source: https://developer.amazon.com/docs/fire-tv/4k-apis-for-hdmi-mode-switch.html#amazonextension
@@ -755,6 +756,34 @@ public class UhdHelper {
     public static boolean isSameMode(Mode mode, Mode other) {
         return mode != null && other != null && mode.getPhysicalWidth() == other.getPhysicalWidth()
                 && mode.getPhysicalHeight() == other.getPhysicalHeight() && isSameRate(mode.getRefreshRate(), other.getRefreshRate());
+    }
+
+    /**
+     * For the debug overlay, short: e.g. "3840x2160@59.94", "1920x1080@24"
+     */
+    public static String toShortResolution(Mode mode) {
+        if (mode == null) {
+            return null;
+        }
+
+        return mode.getPhysicalWidth() + "x" + mode.getPhysicalHeight() + "@" + formatRate(mode.getRefreshRate());
+    }
+
+    /**
+     * A rate without trailing zeros, to the thousandth: e.g. "24", "59.94", "23.976"
+     */
+    public static String formatRate(float rate) {
+        String result = String.format(Locale.US, "%.3f", rate);
+
+        if (result.contains(".")) {
+            result = result.replaceAll("0+$", "");
+
+            if (result.endsWith(".")) {
+                result = result.substring(0, result.length() - 1);
+            }
+        }
+
+        return result;
     }
 
     public static String toResolution(Mode mode) {

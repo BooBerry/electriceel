@@ -49,6 +49,21 @@ public class DisplaySyncHelper implements UhdHelperListener {
     private boolean mIsSkip24RateEnabled;
     private int mModeLength = -1;
     private AutoFrameRateListener mListener;
+    /**
+     * Switches to a mode the display lists but didn't make (still in another mode when the switch timed out) before a video's
+     * switch skips it (see getCandidateModes)
+     */
+    @VisibleForTesting
+    static final int FAILED_SWITCHES_TO_SKIP = 2;
+    /**
+     * The switches not made, by mode (size and rate, see toKey): till the app restarts or the display's modes change (e.g. another
+     * TV), see checkModesChanged
+     */
+    private final HashMap<String, Integer> mFailedSwitches = new HashMap<>();
+    /**
+     * The display's modes the failed switches are of (see checkModesChanged)
+     */
+    private String mModesSignature;
 
     public interface AutoFrameRateListener {
         /**
@@ -59,7 +74,7 @@ public class DisplaySyncHelper implements UhdHelperListener {
         /**
          * No switch is made for the video
          *
-         * @param reason why, for the debug overlay (see AfrStatus), e.g. "3840x2160@60.0 kept for 24.000 fps (Skip 24 fps is on)"
+         * @param reason why, for the debug overlay (see AfrStatus), short: e.g. "no mode for 24 fps (50, 60 Hz)"
          */
         void onModeCancel(String reason);
         /**
@@ -459,7 +474,8 @@ public class DisplaySyncHelper implements UhdHelperListener {
             return;
         }
 
-        Mode currentMode = getUhdHelper() != null ? getUhdHelper().getCurrentMode() : null;
+        UhdHelper uhdHelper = getUhdHelper();
+        Mode currentMode = uhdHelper != null ? uhdHelper.getCurrentMode() : null;
 
         if (currentMode == null) {
             Log.e(TAG, "Mode change failure. Internal error occurred.");
@@ -468,11 +484,27 @@ public class DisplaySyncHelper implements UhdHelperListener {
             if (currentMode.getModeId() != requestedMode.getModeId() && !UhdHelper.isSameMode(currentMode, requestedMode)) {
                 Log.e(TAG, "Mode change failure. Current mode id is %s. Expected mode id is %s", currentMode.getModeId(), requestedMode.getModeId());
 
+                Mode[] modes = uhdHelper.getSupportedModes();
+
+                if (findListedMode(modes, requestedMode) == null) {
+                    // Refused before any switch: the display doesn't list it (any more)
+                    notifyModeCancel(UhdHelper.toShortResolution(requestedMode) + " not listed");
+                    return;
+                }
+
+                if (mode == null) { // timed out, still in another mode: not made
+                    checkModesChanged(modes);
+                    String key = toKey(requestedMode);
+                    Integer failures = mFailedSwitches.get(key);
+                    mFailedSwitches.put(key, failures != null ? failures + 1 : 1);
+                }
+
                 if (mListener != null) {
                     mListener.onModeError(requestedMode);
                 }
             } else {
                 Log.d(TAG, "Mode changed successfully");
+                mFailedSwitches.remove(toKey(requestedMode));
             }
         }
 
@@ -526,8 +558,7 @@ public class DisplaySyncHelper implements UhdHelperListener {
                         mListener.onModeError(null);
                     }
                 } else {
-                    notifyModeCancel(String.format(Locale.US, "no mode for %.3f fps (%s)", videoFramerate,
-                            describeRates(getCandidateModes(modes, currentMode, videoWidth))));
+                    notifyModeCancel(describeNoMode(videoFramerate, getCandidateModes(modes, currentMode, videoWidth)));
                 }
                 return false;
             }
@@ -582,21 +613,26 @@ public class DisplaySyncHelper implements UhdHelperListener {
     }
 
     /**
-     * Why the mode the display is in is kept for the video, e.g. "3840x2160@60.0 kept for 24.000 fps (no better mode: 23.976, 59.940,
-     * 60.000 Hz)": it shows the frames evenly, the user skips 24 fps, or no mode offered does better
+     * Why the mode the display is in is kept for the video, short: e.g. "3840x2160@48 matches 24 fps". It shows the frames evenly,
+     * the user skips 24 fps, or no mode offered does better.
      */
     private String describeKept(Mode mode, float videoFramerate, Mode[] modes, int videoWidth) {
-        String kept = String.format(Locale.US, "%s kept for %.3f fps", UhdHelper.toResolution(mode), videoFramerate);
-
         if (getCadenceError(mode.getRefreshRate(), videoFramerate) < MATCH_TOLERANCE) {
-            return kept + " (it matches)";
+            return UhdHelper.toShortResolution(mode) + " matches " + UhdHelper.formatRate(videoFramerate) + " fps";
         }
 
         if (isSkip24(videoFramerate, mode)) {
-            return kept + " (Skip 24 fps is on)";
+            return "Skip 24 fps on";
         }
 
-        return kept + " (no better mode: " + describeRates(getCandidateModes(modes, mode, videoWidth)) + ")";
+        return describeNoMode(videoFramerate, getCandidateModes(modes, mode, videoWidth));
+    }
+
+    /**
+     * E.g. "no mode for 24 fps (50, 60 Hz; failed: 3840x2160@24)": the rates the display has, and the modes skipped
+     */
+    private String describeNoMode(float videoFramerate, List<Mode> candidates) {
+        return "no mode for " + UhdHelper.formatRate(videoFramerate) + " fps (" + describeRates(candidates) + describeSkipped() + ")";
     }
 
     /**
@@ -616,13 +652,14 @@ public class DisplaySyncHelper implements UhdHelperListener {
             return "no modes";
         }
 
-        StringBuilder result = new StringBuilder();
+        // The same rate reported twice (e.g. 24 and 23.999998) is written once
+        java.util.LinkedHashSet<String> written = new java.util.LinkedHashSet<>();
 
         for (float rate : rates) {
-            result.append(result.length() > 0 ? ", " : "").append(String.format(Locale.US, "%.3f", rate));
+            written.add(UhdHelper.formatRate(rate));
         }
 
-        return result.append(" Hz").toString();
+        return android.text.TextUtils.join(", ", written) + " Hz";
     }
 
     /**
@@ -674,10 +711,11 @@ public class DisplaySyncHelper implements UhdHelperListener {
      * The modes the video's is picked from: of the video's size or bigger with the resolution switch, else of the display's
      */
     private List<Mode> getCandidateModes(Mode[] modes, Mode currentMode, int videoWidth) {
+        checkModesChanged(modes);
         List<Mode> resultModes = new ArrayList<>();
 
         if (mIsResolutionSwitchEnabled) {
-            resultModes = filterModesByWidth(modes, Math.max(videoWidth, HD));
+            resultModes = removeSkipped(filterModesByWidth(modes, Math.max(videoWidth, HD)), currentMode);
         }
 
         boolean needResolutionSwitch = !resultModes.isEmpty();
@@ -685,10 +723,103 @@ public class DisplaySyncHelper implements UhdHelperListener {
         Log.i(TAG, "Need resolution switch: " + needResolutionSwitch);
 
         if (!needResolutionSwitch) {
-            resultModes = filterSameResolutionModes(modes, currentMode);
+            resultModes = removeSkipped(filterSameResolutionModes(modes, currentMode), currentMode);
         }
 
         return resultModes;
+    }
+
+    /**
+     * Without the modes the display didn't switch to (see FAILED_SWITCHES_TO_SKIP), except the one it's in: it works
+     */
+    private List<Mode> removeSkipped(List<Mode> modes, Mode currentMode) {
+        if (mFailedSwitches.isEmpty()) {
+            return modes;
+        }
+
+        List<Mode> result = new ArrayList<>();
+
+        for (Mode mode : modes) {
+            if (!isSkipped(mode) || UhdHelper.isSameMode(mode, currentMode)) {
+                result.add(mode);
+            } else {
+                Log.i(TAG, "Skipped " + mode + ": the display didn't switch to it before");
+            }
+        }
+
+        return result;
+    }
+
+    private boolean isSkipped(Mode mode) {
+        Integer failures = mFailedSwitches.get(toKey(mode));
+        return failures != null && failures >= FAILED_SWITCHES_TO_SKIP;
+    }
+
+    /**
+     * The modes skipped (see removeSkipped), e.g. "; failed: 3840x2160@24". Empty if none.
+     */
+    private String describeSkipped() {
+        TreeSet<String> skipped = new TreeSet<>();
+
+        for (java.util.Map.Entry<String, Integer> entry : mFailedSwitches.entrySet()) {
+            if (entry.getValue() >= FAILED_SWITCHES_TO_SKIP) {
+                skipped.add(entry.getKey());
+            }
+        }
+
+        return skipped.isEmpty() ? "" : "; failed: " + android.text.TextUtils.join(", ", skipped);
+    }
+
+    /**
+     * The failed switches are forgotten when the display's modes change: another TV, or the same with other settings, may switch
+     */
+    private void checkModesChanged(Mode[] modes) {
+        TreeSet<String> keys = new TreeSet<>();
+
+        for (Mode mode : modes) {
+            if (mode != null) {
+                keys.add(toKey(mode));
+            }
+        }
+
+        String signature = keys.toString();
+
+        if (!signature.equals(mModesSignature)) {
+            mModesSignature = signature;
+            mFailedSwitches.clear();
+        }
+    }
+
+    /**
+     * A mode by its size and rate, not its id: ids may be given again when the display's modes change
+     */
+    private static String toKey(Mode mode) {
+        return UhdHelper.toShortResolution(mode); // to the thousandth: 24 and 23.976 apart, 24 and 23.999998 the same
+    }
+
+    /**
+     * The mode among the display's of the same size and rate, the same id first: ids may be given again when the display's modes
+     * change (e.g. the HDMI link made again). Null if the display doesn't list it any more.
+     */
+    @Nullable
+    private static Mode findListedMode(Mode[] modes, Mode mode) {
+        Mode sameMode = null;
+
+        for (Mode listed : modes) {
+            if (listed == null || !UhdHelper.isSameMode(listed, mode)) {
+                continue;
+            }
+
+            if (listed.getModeId() == mode.getModeId()) {
+                return listed;
+            }
+
+            if (sameMode == null) {
+                sameMode = listed;
+            }
+        }
+
+        return sameMode;
     }
 
     /**
@@ -770,9 +901,25 @@ public class DisplaySyncHelper implements UhdHelperListener {
             return false;
         }
 
+        // FIX: the mode saved by its id: the display may give its modes other ids since (e.g. the HDMI link made again), and the id
+        // asked for was refused, or another mode's. Found again by its size and rate.
+        Mode listedMode = findListedMode(uhdHelper.getSupportedModes(), modeTmp);
+
+        if (listedMode == null) {
+            Log.d(TAG, "Can't restore state. The display doesn't list " + modeTmp + " any more.");
+            notifyModeCancel("original " + UhdHelper.toShortResolution(modeTmp) + " not listed");
+            return false;
+        }
+
+        modeTmp = listedMode;
+
+        if (state == STATE_ORIGINAL) {
+            mOriginalMode = listedMode;
+        }
+
         Mode mode = uhdHelper.getCurrentMode();
 
-        if (!force && modeTmp.equals(mode)) {
+        if (!force && (modeTmp.equals(mode) || UhdHelper.isSameMode(modeTmp, mode))) {
             Log.d(TAG, "Do not need to restore mode. Current mode is the same as new.");
             keepCurrentMode(window, uhdHelper, modeTmp);
             return false;

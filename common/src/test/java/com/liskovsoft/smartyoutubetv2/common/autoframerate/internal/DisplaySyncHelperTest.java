@@ -154,7 +154,7 @@ public class DisplaySyncHelperTest {
 
     @Test
     public void theRatesOffered() {
-        assertEquals("23.976, 59.940, 60.000 Hz", DisplaySyncHelper.describeRates(Arrays.asList(MODE_60, MODE_23_976, MODE_59_94, MODE_60)));
+        assertEquals("23.976, 59.94, 60 Hz", DisplaySyncHelper.describeRates(Arrays.asList(MODE_60, MODE_23_976, MODE_59_94, MODE_60)));
         assertEquals("no modes", DisplaySyncHelper.describeRates(Arrays.asList()));
     }
 
@@ -176,5 +176,14 @@ public class DisplaySyncHelperTest {
 
     private static Mode mode(int id, float refreshRate) {
         return new Mode(id, 3840, 2160, refreshRate);
+    }
+
+    @Test
+    public void ratesAreWrittenShort() {
+        assertEquals("24", UhdHelper.formatRate(24f));
+        assertEquals("24", UhdHelper.formatRate(23.999998f));
+        assertEquals("23.976", UhdHelper.formatRate(24_000f / 1_001f));
+        assertEquals("59.94", UhdHelper.formatRate(60_000f / 1_001f));
+        assertEquals("3840x2160@47.952", UhdHelper.toShortResolution(new Mode(1, 3840, 2160, 48_000f / 1_001f)));
     }
 }
