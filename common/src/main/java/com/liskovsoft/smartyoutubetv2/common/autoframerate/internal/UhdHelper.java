@@ -72,6 +72,11 @@ public class UhdHelper {
     public static final float RATE_TOLERANCE = 0.01f;
 
     private static final String TAG = UhdHelper.class.getSimpleName();
+    /**
+     * Of the mode the display was in before the AFR switched it (see setDefaultModeSize), 0 if not known
+     */
+    private static volatile int sDefaultModeWidth;
+    private static volatile int sDefaultModeHeight;
 
     /**
      * Construct a UhdHelper object.
@@ -581,8 +586,8 @@ public class UhdHelper {
      * (comments, settings) closes: the display goes to the system's mode and back, blanking twice. The window's refresh rate is still
      * honoured then, so it's asked for too: the display stays at the video's rate. See SmartTube issue 4449.
      *
-     * Only for a mode of the display's own size, and not in PIP. A refresh rate on its own stands for the mode of that rate in the
-     * display's size: for another size it would switch the resolution during the transition instead, and in PIP it would hold the
+     * Only for a mode of the display's default size, and not in PIP. A refresh rate on its own stands for the mode of that rate in the
+     * default size: for another size it would switch the resolution during the transition instead, and in PIP it would hold the
      * whole screen at the video's rate.
      *
      * Before Android 14, nothing: the window's refresh rate is left as it was.
@@ -596,6 +601,18 @@ public class UhdHelper {
 
         if (setPreferredRefreshRate(window, params)) {
             window.setAttributes(params);
+        }
+    }
+
+    /**
+     * The mode the display is in before the AFR switches it (see DisplaySyncHelper#saveOriginalState): the system's default one, whose
+     * size Android gives a refresh rate asked for on its own (see syncPreferredRefreshRate). The UI may be drawn at another size, e.g.
+     * 1080p on a display in 4K.
+     */
+    public static void setDefaultModeSize(Mode mode) {
+        if (mode != null) {
+            sDefaultModeWidth = mode.getPhysicalWidth();
+            sDefaultModeHeight = mode.getPhysicalHeight();
         }
     }
 
@@ -642,8 +659,12 @@ public class UhdHelper {
                 return 0;
             }
 
-            Point size = new Point();
-            display.getRealSize(size);
+            Point size = new Point(sDefaultModeWidth, sDefaultModeHeight);
+
+            if (size.x <= 0 || size.y <= 0) {
+                // Not known: the size the UI is drawn at, the default one's on most devices
+                display.getRealSize(size);
+            }
 
             for (Display.Mode mode : display.getSupportedModes()) {
                 if (mode.getModeId() == modeId) {

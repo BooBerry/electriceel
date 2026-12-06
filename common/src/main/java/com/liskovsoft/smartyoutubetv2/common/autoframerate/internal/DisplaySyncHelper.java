@@ -740,6 +740,7 @@ public class DisplaySyncHelper implements UhdHelperListener {
             switch (state) {
                 case STATE_ORIGINAL:
                     mOriginalMode = mode;
+                    UhdHelper.setDefaultModeSize(mode);
 
                     AppPrefs.instance(mContext).setBootResolution(UhdHelper.toResolution(mode));
                     break;

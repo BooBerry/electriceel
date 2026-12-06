@@ -8,6 +8,7 @@ import android.view.Display;
 import android.view.Window;
 import android.view.WindowManager;
 
+import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -19,6 +20,7 @@ import org.robolectric.shadows.ShadowDisplay;
 import org.robolectric.shadows.ShadowDisplayManager;
 
 import java.lang.reflect.Constructor;
+import java.lang.reflect.Field;
 
 /**
  * The refresh rate that stands for the video's mode while Android 14 ignores the mode (see UhdHelper#syncPreferredRefreshRate)
@@ -42,6 +44,16 @@ public class UhdHelperRefreshRateTest {
         ShadowDisplayManager.setSupportedModes(Display.DEFAULT_DISPLAY, mode(0, 3840, 2160, 60f), mode(UHD_60, 3840, 2160, 60f), mode(UHD_24, 3840, 2160, 24f),
                 mode(FHD_24, 1920, 1080, 24f), mode(UHD_23_976, 3840, 2160, 24_000f / 1_001f));
         mWindow = Robolectric.buildActivity(Activity.class).setup().get().getWindow();
+    }
+
+    @After
+    public void tearDown() throws Exception {
+        // Not known again (see UhdHelper#setDefaultModeSize)
+        for (String name : new String[]{"sDefaultModeWidth", "sDefaultModeHeight"}) {
+            Field field = UhdHelper.class.getDeclaredField(name);
+            field.setAccessible(true);
+            field.setInt(null, 0);
+        }
     }
 
     @Test
@@ -92,6 +104,22 @@ public class UhdHelperRefreshRateTest {
         UhdHelper.syncPreferredRefreshRate(mWindow);
 
         assertEquals(24f, mWindow.getAttributes().preferredRefreshRate, 0);
+    }
+
+    @Test
+    public void theSizeOfTheDefaultModeIsTheOneThatCountsNotTheUis() {
+        // The UI drawn at 1080p on a display whose default mode is 4K
+        ShadowDisplay display = Shadow.extract(ShadowDisplay.getDefaultDisplay());
+        display.setRealWidth(1920);
+        display.setRealHeight(1080);
+        UhdHelper.setDefaultModeSize(new DisplayHolder.Mode(0, 3840, 2160, 60f));
+        askFor(UHD_60);
+
+        UhdHelper.updatePreferredDisplayModeId(mWindow, UHD_24);
+        assertEquals(24f, mWindow.getAttributes().preferredRefreshRate, 0);
+
+        UhdHelper.updatePreferredDisplayModeId(mWindow, FHD_24);
+        assertEquals(0f, mWindow.getAttributes().preferredRefreshRate, 0);
     }
 
     @Test

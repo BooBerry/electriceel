@@ -129,6 +129,22 @@ public class AutoFrameRateControllerTest {
     }
 
     /**
+     * The switch foreseen at load isn't made when the AFR is applied (here: the test's player has no video, so the AFR is skipped):
+     * the video stopped at load plays on, not stopped for good
+     */
+    @Test
+    public void theVideoStoppedForASwitchNotMadePlaysOn() throws Exception {
+        getPlayerData().setAfrPauseMs(1_500);
+        TestController controller = new TestController(true);
+        controller.mIsModeSwitchComing = true;
+
+        controller.onVideoLoaded(null);
+        ShadowLooper.idleMainLooper(500, TimeUnit.MILLISECONDS);
+
+        assertEquals(Arrays.asList(false, true), mPlayWhenReady);
+    }
+
+    /**
      * Without a switch, the video isn't stopped as it loads
      */
     @Test

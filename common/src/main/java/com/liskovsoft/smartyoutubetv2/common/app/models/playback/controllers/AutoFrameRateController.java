@@ -260,6 +260,10 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
             // Send data to AFR daemon via tvQuickActions app
             TvQuickActions.sendStartAFR(getContext(), videoFormat);
         } else {
+            // FIX: the video was stopped at load for a switch that isn't made now (e.g. the AFR turned off meanwhile): a restore that
+            // switches stops it again (see onModeStart), one that doesn't left it stopped for good with a pause chosen by the user
+            restorePlayback();
+            releasePlayback("cancelled");
             restoreAfr();
         }
     }
