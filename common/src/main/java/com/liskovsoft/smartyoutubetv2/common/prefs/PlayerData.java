@@ -17,6 +17,7 @@ import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerEngine;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerConstants;
 import com.liskovsoft.smartyoutubetv2.common.autoframerate.ModeSyncManager;
+import com.liskovsoft.smartyoutubetv2.common.autoframerate.internal.DisplayHolder.Mode;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.SubtitleManager.SubtitleStyle;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.ExoFormatItem;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
@@ -26,6 +27,7 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.common.DataChangeBase;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -38,6 +40,10 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
      * one of its backups restored would turn it on. The account's, as the other settings.
      */
     static final String AFR_KEEP_MODE_DATA = "afr_keep_mode_data";
+    /**
+     * The frame rates and refresh rates the AFR skips (see #getAfrSkipFrameRates), the account's, on their own as the keep mode
+     */
+    static final String AFR_SKIP_RATES_DATA = "afr_skip_rates_data";
     public static final int OK_ONLY_UI = 0;
     public static final int OK_UI_AND_PAUSE = 1;
     public static final int OK_ONLY_PAUSE = 2;
@@ -107,6 +113,9 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
     private boolean mIsSkip24RateEnabled;
     private boolean mIsSkipShortsEnabled;
     private boolean mIsAfrKeepModeEnabled;
+    private int mAfrKeepModeMinRate;
+    private final List<Integer> mAfrSkipFrameRates = new ArrayList<>();
+    private final List<Integer> mAfrSkipRefreshRates = new ArrayList<>();
     private boolean mIsLiveChatEnabled;
     private List<FormatItem> mLastSubtitleFormats;
     private List<String> mEnabledSubtitlesPerChannel;
@@ -823,7 +832,63 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
 
     public void setAfrKeepModeEnabled(boolean enable) {
         mIsAfrKeepModeEnabled = enable;
-        mPrefs.setProfileData(AFR_KEEP_MODE_DATA, Helpers.mergeData(enable));
+        persistKeepMode();
+    }
+
+    /**
+     * AFR keep mode: the lowest refresh rate kept after the player, in Hz, 0 for any (see ModeSyncManager#isKeptRate). A mode below
+     * it lets the display go back to its own.
+     */
+    public int getAfrKeepModeMinRate() {
+        return mAfrKeepModeMinRate;
+    }
+
+    public void setAfrKeepModeMinRate(int minRateHz) {
+        mAfrKeepModeMinRate = Math.max(minRateHz, 0);
+        persistKeepMode();
+    }
+
+    private void persistKeepMode() {
+        mPrefs.setProfileData(AFR_KEEP_MODE_DATA, Helpers.mergeData(mIsAfrKeepModeEnabled, mAfrKeepModeMinRate));
+    }
+
+    /**
+     * AFR: the video frame rates the display isn't switched for, in thousandths of fps (e.g. 48000), each its NTSC twin too (47.952,
+     * see AutoFrameRateController#isListedFrameRate). For a device that can't show them well (e.g. a black screen at 48 fps).
+     */
+    public List<Integer> getAfrSkipFrameRates() {
+        return Collections.unmodifiableList(mAfrSkipFrameRates);
+    }
+
+    public void setAfrSkipFrameRate(int rateMilli, boolean skip) {
+        setListed(mAfrSkipFrameRates, rateMilli, skip);
+        persistSkipRates();
+    }
+
+    /**
+     * AFR: the display refresh rates it isn't switched to, in thousandths of Hz (e.g. 47952): the AFR is skipped for a video it
+     * would switch to one, or keep the display at one (see AutoFrameRateController#isRateSkipped)
+     */
+    public List<Integer> getAfrSkipRefreshRates() {
+        return Collections.unmodifiableList(mAfrSkipRefreshRates);
+    }
+
+    public void setAfrSkipRefreshRate(int rateMilli, boolean skip) {
+        setListed(mAfrSkipRefreshRates, rateMilli, skip);
+        persistSkipRates();
+    }
+
+    private static void setListed(List<Integer> list, int value, boolean listed) {
+        list.remove(Integer.valueOf(value));
+
+        if (listed) {
+            list.add(value);
+        }
+    }
+
+    private void persistSkipRates() {
+        mPrefs.setProfileData(AFR_SKIP_RATES_DATA, Helpers.mergeData(Helpers.mergeList(mAfrSkipFrameRates),
+                Helpers.mergeList(mAfrSkipRefreshRates)));
     }
 
     public boolean isSkipShortsEnabled() {
@@ -993,7 +1058,14 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         mIsAudioDelayEnabled = Helpers.parseBoolean(split, 62, false);
         mIsSoundOff = Helpers.parseBoolean(split, 63, isLegacySoundOff);
         mIsVideoOff = Helpers.parseBoolean(split, 64, isLegacyVideoOff);
-        mIsAfrKeepModeEnabled = Helpers.parseBoolean(Helpers.splitData(mPrefs.getProfileData(AFR_KEEP_MODE_DATA)), 0, false);
+        String[] keepMode = Helpers.splitData(mPrefs.getProfileData(AFR_KEEP_MODE_DATA));
+        mIsAfrKeepModeEnabled = Helpers.parseBoolean(keepMode, 0, false);
+        mAfrKeepModeMinRate = Helpers.parseInt(keepMode, 1, 0);
+        String[] skipRates = Helpers.splitData(mPrefs.getProfileData(AFR_SKIP_RATES_DATA));
+        mAfrSkipFrameRates.clear();
+        mAfrSkipFrameRates.addAll(Helpers.parseIntList(skipRates, 0));
+        mAfrSkipRefreshRates.clear();
+        mAfrSkipRefreshRates.addAll(Helpers.parseIntList(skipRates, 1));
 
         if (speeds != null) {
             for (String speedSpec : speeds) {
@@ -1055,8 +1127,13 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
      */
     private void clearKeptModeIfOff() {
         Utils.post(() -> {
-            if (!mIsAfrEnabled || !mIsAfrKeepModeEnabled) {
-                ModeSyncManager.instance().clearKeptMode();
+            ModeSyncManager modeSyncManager = ModeSyncManager.instance();
+            Mode keptMode = modeSyncManager.getKeptMode();
+
+            // Or a mode below this account's lowest rate kept
+            if (!mIsAfrEnabled || !mIsAfrKeepModeEnabled
+                    || (keptMode != null && !ModeSyncManager.isKeptRate(keptMode.getRefreshRate(), mAfrKeepModeMinRate))) {
+                modeSyncManager.clearKeptMode();
             }
         });
     }
@@ -1068,7 +1145,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
 
     @Override
     public void onProfileDataSynced(Set<String> keys) {
-        if (keys.contains(VIDEO_PLAYER_DATA) || keys.contains(AFR_KEEP_MODE_DATA)) {
+        if (keys.contains(VIDEO_PLAYER_DATA) || keys.contains(AFR_KEEP_MODE_DATA) || keys.contains(AFR_SKIP_RATES_DATA)) {
             mPersistStateInt.cancel();
             restoreState();
             clearKeptModeIfOff();

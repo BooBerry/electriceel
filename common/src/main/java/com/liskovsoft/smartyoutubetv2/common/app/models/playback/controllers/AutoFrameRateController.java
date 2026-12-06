@@ -34,6 +34,7 @@ import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 public class AutoFrameRateController extends BasePlayerController implements AutoFrameRateListener {
@@ -42,6 +43,18 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
     private static final int AUTO_FRAME_RATE_ID = 21;
     private static final int AUTO_FRAME_RATE_VIDEO_PAUSE_ID = 22;
     private static final int AUTO_FRAME_RATE_MODES_ID = 23;
+    private static final int AUTO_FRAME_RATE_KEEP_MODE_ID = 24;
+    private static final int AUTO_FRAME_RATE_SKIP_FRAME_RATES_ID = 25;
+    private static final int AUTO_FRAME_RATE_SKIP_REFRESH_RATES_ID = 26;
+    /**
+     * The lowest refresh rates the keep mode may keep (see PlayerData#getAfrKeepModeMinRate), in Hz
+     */
+    private static final int[] KEEP_MODE_MIN_RATES = {30, 40, 48, 50, 60};
+    /**
+     * The video frame rates the AFR may be skipped for (see PlayerData#getAfrSkipFrameRates), in thousandths of fps: each its NTSC
+     * twin too (see isListedFrameRate)
+     */
+    private static final int[] SKIP_FRAME_RATES = {15_000, 24_000, 25_000, 30_000, 48_000, 50_000, 60_000};
     private static final long SHORTS_DURATION_MIN_MS = 30 * 1_000;
     private static final long SHORTS_DURATION_MAX_MS = 61 * 1_000;
     /** The longest wait for the display to report a mode switch */
@@ -105,6 +118,11 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
      * The video is loaded (see onVideoLoaded): its format is the one played, not the previous video's (see onPlayerShown)
      */
     private boolean mIsVideoLoaded;
+    /**
+     * The AFR is skipped for the video's frame rate, or the refresh rate it would have (see isRateSkipped), worked out with the display's
+     * modes read (see updateHintAndBackend)
+     */
+    private boolean mIsRateSkipped;
     private final Runnable mReleasePlayback = () -> releasePlayback(VideoStarts.MODE_SWITCH_TIMED_OUT);
     private final Runnable mReleasePlaybackAfterMargin = () -> releasePlayback(VideoStarts.MODE_SWITCH_REPORTED);
     private VideoStateController mStateController;
@@ -177,6 +195,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
     public void onNewVideo(Video item) {
         dropPlaybackBlocks();
         mIsVideoLoaded = false;
+        mIsRateSkipped = false;
         // Asked for the previous video (see onPlayerShown): this one's asked for at its load (see onVideoLoaded)
         Utils.removeCallbacks(mApplyAfr);
 
@@ -422,6 +441,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
             mAutoFrameRateHelper.isSupported();
         }
 
+        mIsRateSkipped = isRateSkipped();
         VideoFrameRateHint hint = getFrameRateHint();
         updateFrameRateHint(hint);
         reportBackend(hint);
@@ -528,6 +548,10 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
             return "None (app AFR off)";
         }
 
+        if (mIsRateSkipped) {
+            return "None (skipped for its frame rate)";
+        }
+
         return mAutoFrameRateHelper.isSupportedAsRead() ? "None (app AFR skipped for this video)" : "None (app AFR not supported here)";
     }
 
@@ -540,7 +564,8 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         Mode originalMode = mAutoFrameRateHelper.getOriginalMode();
 
         if (mode != null && playerData != null && playerData.isAfrEnabled() && playerData.isAfrKeepModeEnabled()
-                && originalMode != null && !UhdHelper.isSameMode(mode, originalMode)) {
+                && originalMode != null && !UhdHelper.isSameMode(mode, originalMode)
+                && ModeSyncManager.isKeptRate(mode.getRefreshRate(), playerData.getAfrKeepModeMinRate())) {
             mModeSyncManager.keepMode(mode);
         } else {
             mModeSyncManager.clearKeptMode();
@@ -787,6 +812,11 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
             OptionCategory afrPauseCategory = createAutoFrameRatePauseCategory(
                     getContext(), PlayerData.instance(getContext()));
 
+            OptionCategory keepModeCategory = createAutoFrameRateKeepModeCategory(getContext(), PlayerData.instance(getContext()));
+            OptionCategory skipFrameRatesCategory = createAutoFrameRateSkipFrameRatesCategory(getContext(),
+                    PlayerData.instance(getContext()));
+            OptionCategory skipRefreshRatesCategory = createAutoFrameRateSkipRefreshRatesCategory(getContext(),
+                    PlayerData.instance(getContext()));
             OptionCategory modesCategory = createAutoFrameRateModesCategory(getContext());
 
             // Create nested dialogs
@@ -802,6 +832,13 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
                 dialogPresenter.appendCategory(afrPauseCategory);
                 dialogPresenter.showDialog(afrPauseCategory.title);
             }));
+            for (OptionCategory category : new OptionCategory[] {keepModeCategory, skipFrameRatesCategory, skipRefreshRatesCategory}) {
+                options.add(UiOptionItem.from(category.title, optionItem -> {
+                    AppDialogPresenter dialogPresenter = AppDialogPresenter.instance(getContext());
+                    dialogPresenter.appendCategory(category);
+                    dialogPresenter.showDialog(category.title);
+                }));
+            }
             options.add(UiOptionItem.from(modesCategory.title, optionItem -> {
                 AppDialogPresenter dialogPresenter = AppDialogPresenter.instance(getContext());
                 dialogPresenter.appendCategory(modesCategory);
@@ -830,8 +867,6 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         String doubleRefreshRate = context.getString(R.string.double_refresh_rate);
         String skip24Rate = context.getString(R.string.skip_24_rate);
         String skipShorts = context.getString(R.string.skip_shorts);
-        String keepMode = context.getString(R.string.auto_frame_rate_keep_mode);
-        String keepModeDesc = context.getString(R.string.auto_frame_rate_keep_mode_desc);
         List<OptionItem> options = new ArrayList<>();
 
         OptionItem afrEnableOption = UiOptionItem.from(afrEnable, afrEnableDesc, optionItem -> {
@@ -860,19 +895,12 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         OptionItem skipShortsOption = UiOptionItem.from(skipShorts, optionItem -> {
             playerData.setSkipShortsEnabled(optionItem.isSelected());
         }, playerData.isSkipShortsEnabled());
-        OptionItem keepModeOption = UiOptionItem.from(keepMode, keepModeDesc, optionItem -> {
-            playerData.setAfrKeepModeEnabled(optionItem.isSelected());
-            if (!optionItem.isSelected()) {
-                ModeSyncManager.instance().clearKeptMode();
-            }
-        }, playerData.isAfrKeepModeEnabled());
 
         afrResSwitchOption.setRequired(afrEnableOption);
         afrFpsCorrectionOption.setRequired(afrEnableOption);
         doubleRefreshRateOption.setRequired(afrEnableOption);
         skip24RateOption.setRequired(afrEnableOption);
         skipShortsOption.setRequired(afrEnableOption);
-        keepModeOption.setRequired(afrEnableOption);
 
         options.add(afrEnableOption);
         options.add(afrResSwitchOption);
@@ -880,7 +908,6 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         options.add(doubleRefreshRateOption);
         options.add(skip24RateOption);
         options.add(skipShortsOption);
-        options.add(keepModeOption);
 
         return OptionCategory.toggleList(AUTO_FRAME_RATE_ID, afrEnable, options);
     }
@@ -914,6 +941,116 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         return OptionCategory.from(AUTO_FRAME_RATE_VIDEO_PAUSE_ID, OptionCategory.TYPE_RADIO_LIST, title, options);
     }
 
+    /**
+     * "Keep the refresh rate after leaving the player": off, or the lowest refresh rate kept (see PlayerData#getAfrKeepModeMinRate),
+     * e.g. 50 Hz and above keeps the 50 Hz of a 25 fps video, and lets the display go back to its own after a 24 Hz one
+     */
+    public static OptionCategory createAutoFrameRateKeepModeCategory(Context context, PlayerData playerData) {
+        String title = context.getString(R.string.auto_frame_rate_keep_mode);
+        List<OptionItem> options = new ArrayList<>();
+        boolean isKeeping = playerData.isAfrKeepModeEnabled();
+
+        options.add(UiOptionItem.from(context.getString(R.string.option_disabled), optionItem -> {
+            playerData.setAfrKeepModeEnabled(false);
+            ModeSyncManager.instance().clearKeptMode();
+        }, !isKeeping));
+
+        options.add(UiOptionItem.from(context.getString(R.string.auto_frame_rate_keep_mode_any),
+                context.getString(R.string.auto_frame_rate_keep_mode_desc),
+                optionItem -> setKeepMode(playerData, 0), isKeeping && playerData.getAfrKeepModeMinRate() <= 0));
+
+        for (int minRate : KEEP_MODE_MIN_RATES) {
+            options.add(UiOptionItem.from(context.getString(R.string.auto_frame_rate_keep_mode_min, minRate),
+                    optionItem -> setKeepMode(playerData, minRate), isKeeping && playerData.getAfrKeepModeMinRate() == minRate));
+        }
+
+        return OptionCategory.from(AUTO_FRAME_RATE_KEEP_MODE_ID, OptionCategory.TYPE_RADIO_LIST, title, options);
+    }
+
+    /**
+     * The keep mode on with the lowest rate kept, the AFR on as with a pause chosen. A mode kept below it is let go now.
+     */
+    private static void setKeepMode(PlayerData playerData, int minRate) {
+        playerData.setAfrKeepModeMinRate(minRate);
+        playerData.setAfrKeepModeEnabled(true);
+        playerData.setAfrEnabled(true);
+
+        Mode keptMode = ModeSyncManager.instance().getKeptMode();
+
+        if (keptMode != null && !ModeSyncManager.isKeptRate(keptMode.getRefreshRate(), minRate)) {
+            ModeSyncManager.instance().clearKeptMode();
+        }
+    }
+
+    /**
+     * The video frame rates the AFR is skipped for (see PlayerData#getAfrSkipFrameRates): several may be chosen
+     */
+    public static OptionCategory createAutoFrameRateSkipFrameRatesCategory(Context context, PlayerData playerData) {
+        String title = context.getString(R.string.auto_frame_rate_skip_frame_rates);
+        List<OptionItem> options = new ArrayList<>();
+
+        for (int rateMilli : SKIP_FRAME_RATES) {
+            float rate = rateMilli / 1000f;
+            // e.g. "24 / 23.976 fps": its NTSC twin is skipped too (see isListedFrameRate)
+            String rateTitle = rateMilli % 6_000 == 0 && rateMilli >= 24_000
+                    ? UhdHelper.formatRate(rate) + " / " + UhdHelper.formatRate(rate * 1000f / 1001f) + " fps"
+                    : UhdHelper.formatRate(rate) + " fps";
+            options.add(UiOptionItem.from(rateTitle,
+                    optionItem -> playerData.setAfrSkipFrameRate(rateMilli, optionItem.isSelected()),
+                    playerData.getAfrSkipFrameRates().contains(rateMilli)));
+        }
+
+        return OptionCategory.toggleList(AUTO_FRAME_RATE_SKIP_FRAME_RATES_ID, title, options);
+    }
+
+    /**
+     * The display refresh rates the AFR is skipped for (see PlayerData#getAfrSkipRefreshRates): those of the display's modes, several
+     * may be chosen
+     */
+    public static OptionCategory createAutoFrameRateSkipRefreshRatesCategory(Context context, PlayerData playerData) {
+        String title = context.getString(R.string.auto_frame_rate_skip_refresh_rates);
+        List<Integer> rates = getModeRates(new UhdHelper(context).getSupportedModes());
+
+        if (rates.isEmpty()) {
+            return OptionCategory.from(AUTO_FRAME_RATE_SKIP_REFRESH_RATES_ID, OptionCategory.TYPE_LONG_TEXT, title,
+                    UiOptionItem.from(context.getString(R.string.auto_frame_rate_skip_refresh_rates_none)));
+        }
+
+        List<OptionItem> options = new ArrayList<>();
+
+        for (int rateMilli : rates) {
+            options.add(UiOptionItem.from(UhdHelper.formatRate(rateMilli / 1000f) + " Hz",
+                    optionItem -> playerData.setAfrSkipRefreshRate(rateMilli, optionItem.isSelected()),
+                    playerData.getAfrSkipRefreshRates().contains(rateMilli)));
+        }
+
+        return OptionCategory.toggleList(AUTO_FRAME_RATE_SKIP_REFRESH_RATES_ID, title, options);
+    }
+
+    /**
+     * The refresh rates of the modes, each once, lowest first, in thousandths of Hz (e.g. 47952)
+     */
+    @VisibleForTesting
+    static List<Integer> getModeRates(@Nullable Mode[] modes) {
+        List<Integer> result = new ArrayList<>();
+
+        if (modes == null) {
+            return result;
+        }
+
+        for (Mode mode : modes) {
+            int rateMilli = Math.round(mode.getRefreshRate() * 1000);
+
+            if (rateMilli > 0 && !result.contains(rateMilli)) {
+                result.add(rateMilli);
+            }
+        }
+
+        Collections.sort(result);
+
+        return result;
+    }
+
     public static OptionCategory createAutoFrameRateModesCategory(Context context) {
         String title = context.getString(R.string.auto_frame_rate_modes);
 
@@ -939,7 +1076,64 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         // NOTE: Avoid detecting shorts by Video.isShorts. Because this is working only in certain places (e.g. Shorts section).
         // Audio only: no frames to match the display to, and no mode switch to hold the playback for (see maybeHoldPlayback)
         return isEmbedPlayer() || getPlayer().getDurationMs() <= SHORTS_DURATION_MIN_MS || isSkipShortsPrefs()
-                || getPlayerData().isVideoOff();
+                || getPlayerData().isVideoOff() || mIsRateSkipped;
+    }
+
+    /**
+     * The user chose to skip the AFR for the video's frame rate, or for the refresh rate the AFR would have the display at for it (e.g.
+     * a box that goes black at 48 Hz): the display isn't switched for it, the original mode restored as for a Short. Only reads the
+     * display's modes with a refresh rate chosen.
+     */
+    private boolean isRateSkipped() {
+        PlayerData playerData = getPlayerData();
+
+        if (playerData == null || getPlayer() == null || !playerData.isAfrEnabled() || isEmbedPlayer()) {
+            return false;
+        }
+
+        FormatItem format = getPlayer().getVideoFormat();
+
+        if (format == null) {
+            return false;
+        }
+
+        if (isListedFrameRate(format.getFrameRate(), playerData.getAfrSkipFrameRates())) {
+            return true;
+        }
+
+        return !playerData.getAfrSkipRefreshRates().isEmpty()
+                && isListedRefreshRate(mAutoFrameRateHelper.getTargetRefreshRate(format), playerData.getAfrSkipRefreshRates());
+    }
+
+    /**
+     * The video's frame rate is one listed (in thousandths of fps), or its NTSC twin (e.g. 47.952 fps for 48): YouTube tells 24 fps
+     * for 23.976
+     */
+    @VisibleForTesting
+    static boolean isListedFrameRate(float frameRate, List<Integer> ratesMilli) {
+        for (int rateMilli : ratesMilli) {
+            float rate = rateMilli / 1000f;
+
+            if (UhdHelper.isSameRate(frameRate, rate) || UhdHelper.isSameRate(frameRate, rate * 1000f / 1001f)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * The refresh rate is one listed (in thousandths of Hz), as the display's modes have them: 47.952 Hz and 48 Hz apart
+     */
+    @VisibleForTesting
+    static boolean isListedRefreshRate(float refreshRate, List<Integer> ratesMilli) {
+        for (int rateMilli : ratesMilli) {
+            if (UhdHelper.isSameRate(refreshRate, rateMilli / 1000f)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

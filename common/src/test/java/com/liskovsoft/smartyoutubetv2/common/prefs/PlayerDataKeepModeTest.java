@@ -4,6 +4,8 @@ import com.liskovsoft.smartyoutubetv2.common.autoframerate.ModeSyncManager;
 import com.liskovsoft.smartyoutubetv2.common.autoframerate.internal.DisplayHolder.Mode;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
+import java.util.Collections;
+
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -13,6 +15,7 @@ import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowLooper;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
@@ -36,6 +39,9 @@ public class PlayerDataKeepModeTest {
     public void tearDown() {
         getData().setAfrEnabled(mSavedAfrEnabled);
         getData().setAfrKeepModeEnabled(mSavedKeepMode);
+        getData().setAfrKeepModeMinRate(0);
+        getData().setAfrSkipFrameRate(48_000, false);
+        getData().setAfrSkipRefreshRate(47_952, false);
         ShadowLooper.shadowMainLooper().idle();
         ModeSyncManager.instance().clearKeptMode();
         Utils.sHandler.removeCallbacksAndMessages(null);
@@ -62,6 +68,35 @@ public class PlayerDataKeepModeTest {
         ShadowLooper.shadowMainLooper().idle();
 
         assertFalse(ModeSyncManager.instance().isKeepingMode());
+    }
+
+    /**
+     * The kept mode below the account's lowest rate kept is let go
+     */
+    @Test
+    public void anAccountWithAHigherLowestRateLetsGoOfTheKeptMode() {
+        keep(true);
+        getData().setAfrKeepModeMinRate(50);
+
+        getData().onProfileChanged();
+        ShadowLooper.shadowMainLooper().idle();
+
+        assertFalse(ModeSyncManager.instance().isKeepingMode());
+    }
+
+    @Test
+    public void theLowestRateAndTheSkippedRatesAreSaved() {
+        getData().setAfrKeepModeMinRate(48);
+        getData().setAfrSkipFrameRate(48_000, true);
+        getData().setAfrSkipRefreshRate(47_952, true);
+        getData().setAfrSkipRefreshRate(23_976, true);
+        getData().setAfrSkipRefreshRate(23_976, false);
+
+        getData().onProfileChanged();
+
+        assertEquals(48, getData().getAfrKeepModeMinRate());
+        assertEquals(Collections.singletonList(48_000), getData().getAfrSkipFrameRates());
+        assertEquals(Collections.singletonList(47_952), getData().getAfrSkipRefreshRates());
     }
 
     @Test

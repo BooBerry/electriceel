@@ -1,6 +1,9 @@
 package com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers;
 
+import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionCategory;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.ExoFormatItem;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
 import com.liskovsoft.smartyoutubetv2.common.autoframerate.AutoFrameRateHelper;
 import com.liskovsoft.smartyoutubetv2.common.autoframerate.ModeSyncManager;
@@ -41,6 +44,8 @@ public class AutoFrameRateControllerTest {
     private int mSavedPauseMs;
     private boolean mSavedAfrEnabled;
     private boolean mSavedKeepMode;
+    private FormatItem mVideoFormat;
+    private Video mVideo;
 
     @Before
     public void setUp() {
@@ -55,6 +60,9 @@ public class AutoFrameRateControllerTest {
         getPlayerData().setAfrPauseMs(mSavedPauseMs);
         getPlayerData().setAfrEnabled(mSavedAfrEnabled);
         getPlayerData().setAfrKeepModeEnabled(mSavedKeepMode);
+        getPlayerData().setAfrKeepModeMinRate(0);
+        getPlayerData().setAfrSkipFrameRate(48_000, false);
+        AfrStatus.onBackend(null);
         ModeSyncManager.instance().clearKeptMode();
         setOriginalMode(null);
         Utils.sHandler.removeCallbacksAndMessages(null);
@@ -740,11 +748,88 @@ public class AutoFrameRateControllerTest {
     }
 
     @Test
-    public void theKeepOptionIsListed() {
-        String title = RuntimeEnvironment.getApplication().getString(com.liskovsoft.smartyoutubetv2.common.R.string.auto_frame_rate_keep_mode);
-        OptionCategory list = AutoFrameRateController.createAutoFrameRateCategory(RuntimeEnvironment.getApplication(), getPlayerData());
+    public void theKeepOptionIsASubMenuOfMinimumRates() {
+        String any = RuntimeEnvironment.getApplication().getString(com.liskovsoft.smartyoutubetv2.common.R.string.auto_frame_rate_keep_mode_any);
+        OptionCategory list = AutoFrameRateController.createAutoFrameRateKeepModeCategory(RuntimeEnvironment.getApplication(),
+                getPlayerData());
 
-        assertTrue(hasOption(list, title));
+        assertTrue(hasOption(list, any));
+        assertTrue(hasOption(list, "50 Hz and above"));
+        assertEquals(7, list.options.size()); // Disabled, Any, 30, 40, 48, 50, 60
+    }
+
+    /**
+     * With a lowest rate kept of 50 Hz: a 24 Hz mode lets the display go back to its own, a 50 Hz one is kept
+     */
+    @Test
+    public void aModeBelowTheLowestRateKeptIsntKept() throws Exception {
+        keepModeSetUp(true);
+        getPlayerData().setAfrKeepModeMinRate(50);
+        TestController controller = new TestController(true);
+
+        controller.onModeStart(new Mode(8, 3840, 2160, 24f), false);
+        controller.onModeEnd(true);
+
+        assertFalse(ModeSyncManager.instance().isKeepingMode());
+
+        controller.onModeStart(MODE_50HZ, false);
+        controller.onModeEnd(true);
+
+        assertSame(MODE_50HZ, ModeSyncManager.instance().getKeptMode());
+    }
+
+    @Test
+    public void theKeptRateAllowsForNtscRates() {
+        assertTrue(ModeSyncManager.isKeptRate(24f, 0));
+        assertTrue(ModeSyncManager.isKeptRate(50f, 50));
+        assertTrue(ModeSyncManager.isKeptRate(49.95f, 50));
+        assertTrue(ModeSyncManager.isKeptRate(59.94f, 60));
+        assertTrue(ModeSyncManager.isKeptRate(47.952f, 48));
+        assertTrue(ModeSyncManager.isKeptRate(60f, 50));
+        assertFalse(ModeSyncManager.isKeptRate(23.976f, 30));
+        assertFalse(ModeSyncManager.isKeptRate(50f, 60));
+        assertFalse(ModeSyncManager.isKeptRate(47.952f, 50));
+    }
+
+    @Test
+    public void aSkippedFrameRateMatchesItsNtscTwin() {
+        List<Integer> rates = Collections.singletonList(48_000);
+
+        assertTrue(AutoFrameRateController.isListedFrameRate(48f, rates));
+        assertTrue(AutoFrameRateController.isListedFrameRate(47.952f, rates));
+        assertFalse(AutoFrameRateController.isListedFrameRate(24f, rates));
+        assertFalse(AutoFrameRateController.isListedFrameRate(50f, rates));
+    }
+
+    @Test
+    public void aSkippedRefreshRateIsThatRateOnly() {
+        List<Integer> rates = Collections.singletonList(47_952);
+
+        assertTrue(AutoFrameRateController.isListedRefreshRate(48_000f / 1_001f, rates));
+        assertFalse(AutoFrameRateController.isListedRefreshRate(48f, rates));
+    }
+
+    @Test
+    public void theDisplaysRatesAreListedOnceLowestFirst() {
+        Mode[] modes = {MODE_60HZ, new Mode(4, 1920, 1080, 60f), new Mode(5, 3840, 2160, 48_000f / 1_001f), MODE_50HZ};
+
+        assertEquals(Arrays.asList(47_952, 50_000, 60_000), AutoFrameRateController.getModeRates(modes));
+    }
+
+    /**
+     * A video of a frame rate the user chose to skip: the AFR isn't applied for it, and the overlay says why
+     */
+    @Test
+    public void aVideoOfASkippedFrameRateIsntSwitchedFor() throws Exception {
+        keepModeSetUp(false);
+        getPlayerData().setAfrSkipFrameRate(48_000, true);
+        TestController controller = new TestController(true);
+        mVideoFormat = ExoFormatItem.fromVideoSpec("1920,1080,48,avc1", false);
+        mVideo = new Video();
+
+        controller.applyAfr();
+
+        assertEquals("None (skipped for its frame rate)", AfrStatus.getBackend());
     }
 
     private static boolean hasOption(OptionCategory category, String title) {
@@ -846,6 +931,12 @@ public class AutoFrameRateControllerTest {
                 (proxy, method, args) -> {
                     if (method.getName().equals("setPlayWhenReady")) {
                         mPlayWhenReady.add((Boolean) args[0]);
+                    } else if (method.getName().equals("getVideoFormat")) {
+                        return mVideoFormat;
+                    } else if (method.getName().equals("getVideo")) {
+                        return mVideo;
+                    } else if (method.getName().equals("getDurationMs") && mVideo != null) {
+                        return 600_000L; // not a Short
                     }
 
                     Class<?> type = method.getReturnType();

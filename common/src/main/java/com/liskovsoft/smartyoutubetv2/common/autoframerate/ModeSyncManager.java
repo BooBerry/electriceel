@@ -94,6 +94,16 @@ public class ModeSyncManager {
         applyToAll(null);
     }
 
+    /**
+     * The refresh rate is the lowest kept or above (see PlayerData#getAfrKeepModeMinRate): the NTSC rate of a minimum counts as it
+     * (e.g. 59.94 Hz for 60 Hz, 47.952 Hz for 48 Hz). Kept at any rate with no minimum.
+     *
+     * @param minRateHz 0 for any
+     */
+    public static boolean isKeptRate(float refreshRate, int minRateHz) {
+        return minRateHz <= 0 || refreshRate >= minRateHz * 1000f / 1001f - UhdHelper.RATE_TOLERANCE;
+    }
+
     public boolean isKeepingMode() {
         return mKeptMode != null;
     }
