@@ -216,10 +216,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
 
     @Override
     public void onModeCancel(String reason) {
-        // With the AFR off, nothing in the overlay (see reportBackend): e.g. the original mode no longer listed when it's restored
-        if (getPlayerData() == null || getPlayerData().isAfrEnabled()) {
-            AfrStatus.onModeSwitch("No switch: " + reason);
-        }
+        AfrStatus.onModeSwitch("No switch: " + reason);
         mRequestedMode = null;
         restorePlayback();
         releasePlayback("cancelled");
@@ -231,6 +228,12 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
             AfrStatus.onModeSwitch("Switched to " + UhdHelper.toShortResolution(mRequestedMode)
                     + (mIsRequestedSeamless ? SEAMLESS : NOT_SEAMLESS));
             mRequestedMode = null;
+
+            // FIX: reported after the hold ended (see holdPlayback), the display reports all the same: it was counted as one that
+            // doesn't, and once held for less (UNCONFIRMED_MODE_SWITCH_TIMEOUT_MS), its reports always came after, and it stayed so
+            if (!mIsHeld) {
+                countModeSwitch(VideoStarts.MODE_SWITCH_REPORTED);
+            }
         }
 
         releasePlayback(VideoStarts.MODE_SWITCH_REPORTED);
@@ -239,6 +242,12 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
     @Override
     public void onEngineReleased() {
         releasePlayback("engine released");
+
+        // FIX: the player left (Back, Home) before the display switched: the switch is never made without its window, and its timeout
+        // counted it as one the display refused, two of a mode skipping it till the app restarts (see
+        // DisplaySyncHelper#FAILED_SWITCHES_TO_SKIP). The next video asks for its own.
+        mAutoFrameRateHelper.cancelPendingSwitch();
+        mRequestedMode = null;
 
         if (getPlayerData().isAfrEnabled()) {
             applyAfrStopDelayed();

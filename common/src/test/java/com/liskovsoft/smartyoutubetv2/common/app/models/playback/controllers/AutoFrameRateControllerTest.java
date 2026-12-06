@@ -74,6 +74,43 @@ public class AutoFrameRateControllerTest {
         assertEquals(null, AfrStatus.getModeSwitch());
     }
 
+    /**
+     * The player left before the display switched: the switch isn't waited for any more, nor told
+     */
+    @Test
+    public void aSwitchIsForgottenWhenThePlayerLeaves() throws Exception {
+        TestController controller = new TestController(true);
+        controller.onModeStart(MODE_50HZ, false);
+
+        controller.onEngineReleased();
+        AfrStatus.onModeSwitch(null);
+        controller.onModeEnd();
+
+        assertEquals(null, AfrStatus.getModeSwitch());
+    }
+
+    /**
+     * A display that reports after the hold's timeout reports all the same: held for the whole timeout again
+     */
+    @Test
+    public void aLateReportWaitsTheWholeTimeoutAgain() throws Exception {
+        TestController controller = new TestController(true);
+
+        for (int i = 0; i < AutoFrameRateController.UNCONFIRMED_SWITCHES; i++) {
+            controller.onModeStart(MODE_50HZ, false);
+            ShadowLooper.idleMainLooper(5, TimeUnit.SECONDS);
+        }
+
+        controller.onModeStart(MODE_50HZ, false);
+        ShadowLooper.idleMainLooper(2, TimeUnit.SECONDS);
+        controller.onModeEnd(); // after the hold
+        mPlayWhenReady.clear();
+        controller.onModeStart(MODE_50HZ, false);
+        ShadowLooper.idleMainLooper(2, TimeUnit.SECONDS);
+
+        assertEquals(Collections.singletonList(false), mPlayWhenReady);
+    }
+
     @Test
     public void theHoldEndsWhenTheDisplayNeverReportsTheSwitch() throws Exception {
         TestController controller = new TestController(true);
