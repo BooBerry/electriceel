@@ -131,10 +131,6 @@ public final class AfrStatus {
     }
 
     /**
-     * The user's "Match content frame rate" (Android 12+, see DisplayManager#getMatchContentFrameRateUserPreference) as Android TV's
-     * settings word it
-     */
-    /**
      * The surface frame rate can switch the display (see AutoFrameRateController#getFrameRateHint): the app asks for a seamless
      * switch only, so not on a display without seamless rates, nor with the user's "Match content frame rate" Never, which Android
      * ignores it for. Not worth a row otherwise.
@@ -146,6 +142,10 @@ public final class AfrStatus {
         return preference != 0 && hasSeamlessRates; // 0: MATCH_CONTENT_FRAMERATE_NEVER
     }
 
+    /**
+     * The user's "Match content frame rate" (Android 12+, see DisplayManager#getMatchContentFrameRateUserPreference) as Android TV's
+     * settings word it
+     */
     public static String describeMatchContentPreference(int preference) {
         switch (preference) {
             case 0: // MATCH_CONTENT_FRAMERATE_NEVER
