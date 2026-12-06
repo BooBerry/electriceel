@@ -510,7 +510,8 @@ public class DisplaySyncHelper implements UhdHelperListener {
                 }
 
                 if (mode == null && UhdHelper.isSameMode(requestedMode, mOriginalMode)) {
-                    notifyModeCancel("original not restored");
+                    // Not a restore only: a video's mode may be the original's size and rate (e.g. 60 fps after a 24 fps video)
+                    notifyModeCancel("original mode not made");
                     return;
                 }
 

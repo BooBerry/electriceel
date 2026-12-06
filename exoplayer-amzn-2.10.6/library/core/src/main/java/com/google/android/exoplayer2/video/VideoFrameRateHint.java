@@ -4,7 +4,7 @@ import androidx.annotation.Nullable;
 
 /**
  * MOD: what a {@link MediaCodecVideoRenderer} tells the display its surface plays at, with {@link
- * android.view.Surface#setFrameRate} (Android 11+): the display may then switch its refresh rate,
+ * android.view.Surface#setFrameRate} (Android 12+): the display may then switch its refresh rate,
  * as the user's "Match content frame rate" setting allows (Android 12+), e.g. seamlessly with HDMI
  * QMS. Sent with {@link com.google.android.exoplayer2.C#MSG_SET_VIDEO_FRAME_RATE_HINT}.
  */

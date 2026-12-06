@@ -84,8 +84,8 @@ public class AutoFrameRateHelper {
     }
 
     /**
-     * As isSupported last read it, with no call to the system after the first: for the checks made many times a video start (see
-     * AutoFrameRateController#updateHintAndBackend)
+     * As isSupported last read it, with no call to the system after the first: for the checks made many times a video start, and for
+     * apply and the restore, which follow a read (see AutoFrameRateController#updateHintAndBackend)
      */
     public boolean isSupportedAsRead() {
         return mSyncHelper.supportsDisplayModeChangeComplex();
@@ -169,7 +169,7 @@ public class AutoFrameRateHelper {
             return;
         }
 
-        if (!isSupported()) {
+        if (!isSupportedAsRead()) {
             Log.e(TAG, "Autoframerate not supported. Exiting...");
             if (mListener != null) {
                 mListener.onModeCancel("modes not supported");
@@ -198,7 +198,7 @@ public class AutoFrameRateHelper {
             return;
         }
 
-        if (!isSupported()) {
+        if (!isSupportedAsRead()) {
             Log.e(TAG, "Autoframerate not supported. Exiting...");
             return;
         }
@@ -219,7 +219,7 @@ public class AutoFrameRateHelper {
             return false;
         }
 
-        if (!isSupported()) {
+        if (!isSupportedAsRead()) {
             Log.d(TAG, "restoreOriginalState: autoframerate not enabled... exiting...");
             return false;
         }

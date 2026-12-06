@@ -412,7 +412,7 @@ public class DisplaySyncHelperModeListTest {
 
         mHelper.onModeChanged(null);
 
-        assertEquals(Collections.singletonList("cancel original not restored"), mEvents);
+        assertEquals(Collections.singletonList("cancel original mode not made"), mEvents);
     }
 
     /**

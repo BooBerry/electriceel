@@ -452,7 +452,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
     }
 
     /**
-     * What the video surface tells the display with Surface#setFrameRate (Android 11+). Only while the app's AFR switches the display
+     * What the video surface tells the display with Surface#setFrameRate. Only while the app's AFR switches the display
      * itself, with the window's mode (which Android honors whatever the user's "Match content frame rate" is), and only on Android 12+:
      * the surface tells the refresh rate the app chose, only for a seamless switch, so the system doesn't take the display from it (e.g.
      * to the video's 24 fps instead of the 48 Hz or the frame rate correction chosen) or make a second, heavy switch when the setting is
