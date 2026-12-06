@@ -62,9 +62,11 @@ public class AutoFrameRateControllerTest {
         getPlayerData().setAfrKeepModeEnabled(mSavedKeepMode);
         getPlayerData().setAfrKeepModeMinRate(0);
         getPlayerData().setAfrSkipFrameRate(48_000, false);
+        getPlayerData().setAfrSkipRefreshRate(60_000, false);
         AfrStatus.onBackend(null);
         ModeSyncManager.instance().clearKeptMode();
         setOriginalMode(null);
+        AutoFrameRateHelper.resetInstance(); // a display read (see aSkippedRefreshRateIsToldAsTheRefreshRate) isn't left to the next tests
         Utils.sHandler.removeCallbacksAndMessages(null);
     }
 
@@ -440,6 +442,66 @@ public class AutoFrameRateControllerTest {
         controller.onVideoLoaded(null);
 
         assertEquals(Collections.emptyList(), mPlayWhenReady);
+    }
+
+    /**
+     * With the player hidden (e.g. background playback after Home) the display doesn't switch: the video isn't stopped for it
+     */
+    @Test
+    public void aHiddenPlayerIsntHeldAtLoad() throws Exception {
+        TestController controller = new TestController(true);
+        controller.mIsPlayerShown = false;
+        controller.mIsModeSwitchComing = true;
+        controller.mSkipApply = true;
+
+        controller.onVideoLoaded(null);
+
+        assertEquals(Collections.emptyList(), mPlayWhenReady);
+    }
+
+    /**
+     * Nor held or paused at the switch's start
+     */
+    @Test
+    public void aHiddenPlayerIsntHeldAtTheSwitch() throws Exception {
+        getPlayerData().setAfrPauseMs(1_000);
+        TestController controller = new TestController(true);
+        controller.mIsPlayerShown = false;
+
+        controller.onModeStart(MODE_50HZ, false);
+        ShadowLooper.idleMainLooper(6, TimeUnit.SECONDS);
+
+        assertEquals(Collections.emptyList(), mPlayWhenReady);
+    }
+
+    /**
+     * The AFR applied again with the display still in the mode switched to (e.g. the quality dialog closed): the switch stays told
+     */
+    @Test
+    public void aCancelInTheModeSwitchedToKeepsTheSwitchTold() throws Exception {
+        TestController controller = new TestController(true);
+        controller.onModeStart(MODE_50HZ, false);
+        controller.onModeEnd(true);
+        controller.mCurrentMode = MODE_50HZ;
+
+        controller.onModeCancel("3840x2160@50 matches 25 fps");
+
+        assertTrue(AfrStatus.getModeSwitch().startsWith("Switched to"));
+    }
+
+    /**
+     * In another mode since, the cancel is told
+     */
+    @Test
+    public void aCancelInAnotherModeIsTold() throws Exception {
+        TestController controller = new TestController(true);
+        controller.onModeStart(MODE_50HZ, false);
+        controller.onModeEnd(true);
+        controller.mCurrentMode = new Mode(1, 3840, 2160, 60f);
+
+        controller.onModeCancel("no window");
+
+        assertEquals("No switch: no window", AfrStatus.getModeSwitch());
     }
 
     @Test
@@ -829,7 +891,41 @@ public class AutoFrameRateControllerTest {
 
         controller.applyAfr();
 
-        assertEquals("None (skipped for its frame rate)", AfrStatus.getBackend());
+        assertEquals("None (skipped for 48 fps)", AfrStatus.getBackend());
+    }
+
+    /**
+     * Skipped for the refresh rate the display would have: the overlay says that rate, not the video's frame rate
+     */
+    @Test
+    @Config(sdk = 31) // the display's mode switching supported in Robolectric (see AutoFrameRateHintTest)
+    public void aSkippedRefreshRateIsToldAsTheRefreshRate() throws Exception {
+        keepModeSetUp(false);
+        getPlayerData().setAfrSkipRefreshRate(60_000, true);
+        // The display the app's AFR switches (one mode, 60 Hz, in Robolectric)
+        AutoFrameRateHelper.instance(RuntimeEnvironment.getApplication());
+        TestController controller = new TestController(true);
+        mVideoFormat = ExoFormatItem.fromVideoSpec("1920,1080,30,avc1", false);
+        mVideo = new Video();
+
+        controller.applyAfr();
+
+        assertEquals("None (skipped for 60 Hz)", AfrStatus.getBackend());
+    }
+
+    /**
+     * With the AFR off nothing is kept: "Disabled" is the option chosen, whatever the keep mode left on
+     */
+    @Test
+    public void theKeepOptionIsDisabledWithTheAfrOff() throws Exception {
+        keepModeSetUp(true);
+        getPlayerData().setAfrEnabled(false);
+
+        OptionCategory list = AutoFrameRateController.createAutoFrameRateKeepModeCategory(RuntimeEnvironment.getApplication(),
+                getPlayerData());
+
+        assertTrue(list.options.get(0).isSelected());
+        assertFalse(list.options.get(1).isSelected());
     }
 
     private static boolean hasOption(OptionCategory category, String title) {
@@ -866,6 +962,7 @@ public class AutoFrameRateControllerTest {
         private Mode mCurrentMode;
         private int mAfrApplied;
         private boolean mSkipApply;
+        private boolean mIsPlayerShown = true;
 
         private TestController(boolean playEnabled) throws Exception {
             setAltContext(RuntimeEnvironment.getApplication());
@@ -900,6 +997,11 @@ public class AutoFrameRateControllerTest {
         @Override
         protected boolean isEmbedPlayer() {
             return mIsEmbed;
+        }
+
+        @Override
+        boolean isPlayerShown() {
+            return mIsPlayerShown;
         }
 
         @Override

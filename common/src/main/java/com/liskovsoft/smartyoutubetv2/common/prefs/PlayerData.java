@@ -867,7 +867,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
 
     /**
      * AFR: the display refresh rates it isn't switched to, in thousandths of Hz (e.g. 47952): the AFR is skipped for a video it
-     * would switch to one, or keep the display at one (see AutoFrameRateController#isRateSkipped)
+     * would switch to one, or keep the display at one (see AutoFrameRateController#getRateSkipped)
      */
     public List<Integer> getAfrSkipRefreshRates() {
         return Collections.unmodifiableList(mAfrSkipRefreshRates);

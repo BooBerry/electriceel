@@ -2,6 +2,10 @@ package com.liskovsoft.smartyoutubetv2.common.autoframerate;
 
 import android.app.Activity;
 import android.content.Context;
+
+import androidx.annotation.Nullable;
+import androidx.annotation.VisibleForTesting;
+
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.smartyoutubetv2.common.autoframerate.internal.DisplayHolder.Mode;
 import com.liskovsoft.smartyoutubetv2.common.autoframerate.internal.DisplaySyncHelper;
@@ -47,6 +51,15 @@ public class AutoFrameRateHelper {
         return sInstance;
     }
 
+    /**
+     * Forgets the instance, and with it what was read of the display (its modes, the failed switches) and the settings given: for
+     * tests, which share it otherwise
+     */
+    @VisibleForTesting
+    public static void resetInstance() {
+        sInstance = null;
+    }
+
     public void apply(Activity activity, FormatItem format) {
         apply(activity, format, false);
     }
@@ -55,24 +68,50 @@ public class AutoFrameRateHelper {
      * Whether apply would switch the display mode for the video
      */
     public boolean isModeSwitchNeeded(FormatItem format) {
-        return format != null && isSupportedAsRead() && mSyncHelper.isModeSwitchNeeded(format.getWidth(), correctFrameRate(format.getFrameRate()));
+        return isModeSwitchNeeded(getTargetMode(format));
+    }
+
+    /**
+     * Whether apply would switch the display to the mode (see getTargetMode)
+     */
+    public boolean isModeSwitchNeeded(@Nullable Mode targetMode) {
+        return targetMode != null && !targetMode.equals(mSyncHelper.getCurrentMode());
+    }
+
+    /**
+     * The mode apply would ask for the video, null if none or not known
+     */
+    @Nullable
+    public Mode getTargetMode(FormatItem format) {
+        if (format == null || !isSupportedAsRead()) {
+            return null;
+        }
+
+        return mSyncHelper.getTargetMode(format.getWidth(), correctFrameRate(format.getFrameRate()));
     }
 
     /**
      * The refresh rate the display is to have for the video: of the mode apply would ask for, or the one it's in if none. 0 if not known.
      */
     public float getTargetRefreshRate(FormatItem format) {
-        if (format == null || !isSupportedAsRead()) {
-            return 0;
-        }
+        return format != null && isSupportedAsRead() ? getRefreshRate(getTargetMode(format)) : 0;
+    }
 
-        Mode mode = mSyncHelper.getTargetMode(format.getWidth(), correctFrameRate(format.getFrameRate()));
-
-        if (mode == null) {
-            mode = mSyncHelper.getCurrentMode();
-        }
+    /**
+     * The refresh rate of the mode apply would ask for (see getTargetMode), or the one the display is in if none. 0 if not known.
+     */
+    public float getRefreshRate(@Nullable Mode targetMode) {
+        Mode mode = targetMode != null ? targetMode : mSyncHelper.getCurrentMode();
 
         return mode != null ? mode.getRefreshRate() : 0;
+    }
+
+    /**
+     * The mode the display is in, null if not known
+     */
+    @Nullable
+    public Mode getCurrentMode() {
+        return mSyncHelper.getCurrentMode();
     }
 
     /**
@@ -112,13 +151,6 @@ public class AutoFrameRateHelper {
         } else {
             mSyncHelper.setResolutionSwitchEnabled(enabled);
         }
-    }
-
-    /**
-     * The mode the display is in, null if not known
-     */
-    public Mode getCurrentMode() {
-        return mSyncHelper.getCurrentMode();
     }
 
     /**
@@ -185,24 +217,7 @@ public class AutoFrameRateHelper {
 
         Log.d(TAG, String.format("Applying mode change... Video fps: %s, width: %s, height: %s", frameRate, width, format.getHeight()));
 
-        syncMode(activity, width, frameRate, force);
-    }
-
-    //private void syncMode(int width, float frameRate) {
-    //    syncMode(width, frameRate, false);
-    //}
-
-    private void syncMode(Activity activity, int width, float frameRate, boolean force) {
-        if (activity == null) {
-            Log.e(TAG, "Activity in null. exiting...");
-            return;
-        }
-
-        if (!isSupportedAsRead()) {
-            Log.e(TAG, "Autoframerate not supported. Exiting...");
-            return;
-        }
-
+        // The activity and the support checked above: not again
         mSyncHelper.syncDisplayMode(activity.getWindow(), width, frameRate, force);
     }
 

@@ -1,6 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers;
 
 import android.annotation.SuppressLint;
+import android.app.Activity;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Build;
@@ -115,14 +116,25 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
      */
     private boolean mIsSwitchComing;
     /**
+     * The display's mode for the video, worked out once for the hint and the switch coming at a load (see updateHintAndBackend), as
+     * mIsTargetModeFound says: null for none
+     */
+    private Mode mTargetMode;
+    private boolean mIsTargetModeFound;
+    /**
+     * The mode the display switched to for the video (see onModeEnd), null if none: a cancel while it's in it doesn't undo it on the
+     * overlay (see onModeCancel)
+     */
+    private Mode mSwitchedMode;
+    /**
      * The video is loaded (see onVideoLoaded): its format is the one played, not the previous video's (see onPlayerShown)
      */
     private boolean mIsVideoLoaded;
     /**
-     * The AFR is skipped for the video's frame rate, or the refresh rate it would have (see isRateSkipped), worked out with the display's
+     * The AFR is skipped for the video's frame rate, or the refresh rate it would have (see getRateSkipped), worked out with the display's
      * modes read (see updateHintAndBackend)
      */
-    private boolean mIsRateSkipped;
+    private String mRateSkipped;
     private final Runnable mReleasePlayback = () -> releasePlayback(VideoStarts.MODE_SWITCH_TIMED_OUT);
     private final Runnable mReleasePlaybackAfterMargin = () -> releasePlayback(VideoStarts.MODE_SWITCH_REPORTED);
     private VideoStateController mStateController;
@@ -180,6 +192,17 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
     }
 
     /**
+     * The player's window is shown full screen: Android switches the display for it (see UhdHelper#isWindowShown). Not with background
+     * playback after Home, nor in PIP.
+     */
+    @VisibleForTesting
+    boolean isPlayerShown() {
+        Activity activity = getActivity();
+
+        return activity != null && UhdHelper.isWindowShown(activity.getWindow());
+    }
+
+    /**
      * The app's AFR is on for the video, and the display isn't in its mode (see onPlayerShown)
      */
     @VisibleForTesting
@@ -195,7 +218,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
     public void onNewVideo(Video item) {
         dropPlaybackBlocks();
         mIsVideoLoaded = false;
-        mIsRateSkipped = false;
+        mRateSkipped = null;
         // Asked for the previous video (see onPlayerShown): this one's asked for at its load (see onVideoLoaded)
         Utils.removeCallbacks(mApplyAfr);
 
@@ -211,6 +234,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
     public void onVideoLoaded(Video item) {
         // What was done for the previous video isn't for this one: told again once the AFR is applied (see applyAfrDelayed)
         AfrStatus.onModeSwitch(null);
+        mSwitchedMode = null;
         // Before the first frame: a switch the system makes for the surface's frame rate is made before the video plays
         updateHintAndBackend();
 
@@ -220,7 +244,10 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         }
 
         mIsVideoLoaded = true;
-        mIsSwitchComing = isModeSwitchComing();
+        // FIX: not with the player hidden (e.g. background playback after Home): Android doesn't switch the display for it, so each video
+        // start was paused till the hold's timeout (5 s), and counted as a switch not reported, which cut the hold short after
+        mIsSwitchComing = isPlayerShown() && isModeSwitchComing();
+        mIsTargetModeFound = false;
         savePlayback();
         maybeHoldPlayback();
 
@@ -252,9 +279,16 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
                 newMode.getRefreshRate());
         Log.d(TAG, message);
         //MessageHelpers.showLongMessage(getActivity(), message);
-        maybePausePlayback();
-        if (isHoldPause()) {
-            holdPlayback();
+        if (isPlayerShown()) {
+            maybePausePlayback();
+            if (isHoldPause()) {
+                holdPlayback();
+            }
+        } else {
+            // FIX: Android doesn't switch the display for a player hidden (see onVideoLoaded): neither paused for nor counted. Held for once
+            // it's shown again in another mode (see onPlayerShown).
+            restorePlayback();
+            releasePlayback("player hidden");
         }
         VideoStarts.onModeSwitchRequested(UhdHelper.toResolution(newMode));
         getPlayerData().setAfrSwitchTimeMs(System.currentTimeMillis());
@@ -288,7 +322,12 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
 
     @Override
     public void onModeCancel(String reason) {
-        AfrStatus.onModeSwitch("No switch: " + reason);
+        // FIX: the AFR applied again (e.g. the quality dialog closed) with the display still in the mode switched to for the video: no
+        // switch needed then, but "No switch: ... matches" took the place of the switch made
+        if (mSwitchedMode == null || !UhdHelper.isSameMode(mSwitchedMode, getCurrentMode())) {
+            AfrStatus.onModeSwitch("No switch: " + reason);
+        }
+
         mRequestedMode = null;
 
         // FIX: no switch made (e.g. the display already in the video's mode, or "Keep refresh rate" turned on during it): the mode kept
@@ -306,6 +345,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
             AfrStatus.onModeSwitch("Switched to " + UhdHelper.toShortResolution(mRequestedMode)
                     + (mIsRequestedSeamless ? SEAMLESS : NOT_SEAMLESS));
             keepOrClearMode(mRequestedMode);
+            mSwitchedMode = mRequestedMode;
             mRequestedMode = null;
 
             // FIX: reported after the hold ended (see holdPlayback), the display reports all the same: it was counted as one that
@@ -399,6 +439,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         }
 
         updateHintAndBackend();
+        mIsTargetModeFound = false; // the switch works it out with the display's mode as it is then
         updateResample();
 
         if (isEmbedPreviewWithAfr()) {
@@ -441,7 +482,16 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
             mAutoFrameRateHelper.isSupported();
         }
 
-        mIsRateSkipped = isRateSkipped();
+        mRateSkipped = getRateSkipped();
+
+        // FIX: worked out once, for the hint and the switch coming (see isModeSwitchComing): it was worked out again for each
+        mIsTargetModeFound = false;
+
+        if (isAppAfrActive()) {
+            mTargetMode = mAutoFrameRateHelper.getTargetMode(getPlayer().getVideoFormat());
+            mIsTargetModeFound = true;
+        }
+
         VideoFrameRateHint hint = getFrameRateHint();
         updateFrameRateHint(hint);
         reportBackend(hint);
@@ -490,7 +540,8 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
             return null;
         }
 
-        float refreshRate = mAutoFrameRateHelper.getTargetRefreshRate(getPlayer().getVideoFormat());
+        float refreshRate = mIsTargetModeFound ? mAutoFrameRateHelper.getRefreshRate(mTargetMode)
+                : mAutoFrameRateHelper.getTargetRefreshRate(getPlayer().getVideoFormat());
 
         return refreshRate > 0 ? VideoFrameRateHint.ofRate(refreshRate, VideoFrameRateHint.CHANGE_FRAME_RATE_ONLY_IF_SEAMLESS) : null;
     }
@@ -548,8 +599,9 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
             return "None (app AFR off)";
         }
 
-        if (mIsRateSkipped) {
-            return "None (skipped for its frame rate)";
+        // FIX: told which: a refresh rate skipped was told as the video's frame rate
+        if (mRateSkipped != null) {
+            return "None (skipped for " + mRateSkipped + ")";
         }
 
         return mAutoFrameRateHelper.isSupportedAsRead() ? "None (app AFR skipped for this video)" : "None (app AFR not supported here)";
@@ -658,7 +710,12 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         }
 
         // FIX: a video the AFR skips (e.g. a Short) switches the display back to the original mode (see applyAfr)
-        return skipAfr() ? mAutoFrameRateHelper.isRestoreNeeded() : mAutoFrameRateHelper.isModeSwitchNeeded(getPlayer().getVideoFormat());
+        if (skipAfr()) {
+            return mAutoFrameRateHelper.isRestoreNeeded();
+        }
+
+        return mIsTargetModeFound ? mAutoFrameRateHelper.isModeSwitchNeeded(mTargetMode)
+                : mAutoFrameRateHelper.isModeSwitchNeeded(getPlayer().getVideoFormat());
     }
 
     /**
@@ -948,7 +1005,8 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
     public static OptionCategory createAutoFrameRateKeepModeCategory(Context context, PlayerData playerData) {
         String title = context.getString(R.string.auto_frame_rate_keep_mode);
         List<OptionItem> options = new ArrayList<>();
-        boolean isKeeping = playerData.isAfrKeepModeEnabled();
+        // FIX: with the AFR off nothing is kept: "Disabled" is the one chosen, not the keep mode left on (chosen, it turns the AFR on)
+        boolean isKeeping = playerData.isAfrKeepModeEnabled() && playerData.isAfrEnabled();
 
         options.add(UiOptionItem.from(context.getString(R.string.option_disabled), optionItem -> {
             playerData.setAfrKeepModeEnabled(false);
@@ -1076,33 +1134,41 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         // NOTE: Avoid detecting shorts by Video.isShorts. Because this is working only in certain places (e.g. Shorts section).
         // Audio only: no frames to match the display to, and no mode switch to hold the playback for (see maybeHoldPlayback)
         return isEmbedPlayer() || getPlayer().getDurationMs() <= SHORTS_DURATION_MIN_MS || isSkipShortsPrefs()
-                || getPlayerData().isVideoOff() || mIsRateSkipped;
+                || getPlayerData().isVideoOff() || mRateSkipped != null;
     }
 
     /**
      * The user chose to skip the AFR for the video's frame rate, or for the refresh rate the AFR would have the display at for it (e.g.
      * a box that goes black at 48 Hz): the display isn't switched for it, the original mode restored as for a Short. Only reads the
      * display's modes with a refresh rate chosen.
+     *
+     * @return the rate it's skipped for, e.g. "48 fps" or "47.952 Hz", null if not skipped
      */
-    private boolean isRateSkipped() {
+    @Nullable
+    private String getRateSkipped() {
         PlayerData playerData = getPlayerData();
 
         if (playerData == null || getPlayer() == null || !playerData.isAfrEnabled() || isEmbedPlayer()) {
-            return false;
+            return null;
         }
 
         FormatItem format = getPlayer().getVideoFormat();
 
         if (format == null) {
-            return false;
+            return null;
         }
 
         if (isListedFrameRate(format.getFrameRate(), playerData.getAfrSkipFrameRates())) {
-            return true;
+            return UhdHelper.formatRate(format.getFrameRate()) + " fps";
         }
 
-        return !playerData.getAfrSkipRefreshRates().isEmpty()
-                && isListedRefreshRate(mAutoFrameRateHelper.getTargetRefreshRate(format), playerData.getAfrSkipRefreshRates());
+        if (playerData.getAfrSkipRefreshRates().isEmpty()) {
+            return null;
+        }
+
+        float refreshRate = mAutoFrameRateHelper.getTargetRefreshRate(format);
+
+        return isListedRefreshRate(refreshRate, playerData.getAfrSkipRefreshRates()) ? UhdHelper.formatRate(refreshRate) + " Hz" : null;
     }
 
     /**

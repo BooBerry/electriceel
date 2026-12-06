@@ -16,6 +16,7 @@ import android.view.Display;
 import android.view.Window;
 import android.view.WindowManager;
 
+import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 
 import com.liskovsoft.sharedutils.mylogger.Log;
@@ -476,8 +477,13 @@ public class UhdHelper {
      * activity stopped (e.g. Home with background playback), nor in PIP.
      */
     public boolean isTargetWindowShown() {
-        Window window = mTargetWindow.get();
+        return isWindowShown(mTargetWindow.get());
+    }
 
+    /**
+     * The window is shown full screen: Android switches the display for it. Not after its activity stopped, nor in PIP.
+     */
+    public static boolean isWindowShown(@Nullable Window window) {
         if (window == null) {
             return false;
         }
