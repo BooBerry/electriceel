@@ -84,9 +84,11 @@ public class DisplaySyncHelper implements UhdHelperListener {
          */
         void onModeCancel(String reason);
         /**
-         * The display reported the end of a mode switch
+         * The end of a mode switch
+         *
+         * @param reported the display reported it, false if it was found made once the wait for it timed out (see UhdHelper)
          */
-        void onModeEnd();
+        void onModeEnd(boolean reported);
     }
 
     public DisplaySyncHelper(Context context) {
@@ -476,7 +478,7 @@ public class DisplaySyncHelper implements UhdHelperListener {
 
         if (requestedMode == null) {
             Log.d(TAG, "Ignore mode change. AFR isn't activated.");
-            notifyModeEnd();
+            notifyModeEnd(mode != null);
             return;
         }
 
@@ -498,7 +500,10 @@ public class DisplaySyncHelper implements UhdHelperListener {
                     return;
                 }
 
-                if (mode == null) { // timed out, still in another mode: not made
+                // Timed out, still in another mode: not made. FIX: not the display's refusal, and not counted, when the player wasn't
+                // shown (e.g. Home with background playback: Android doesn't switch for a window not shown), nor for the original
+                // mode (a switch back): a mode the display was in, skipped for the videos that need it.
+                if (mode == null && uhdHelper.isTargetWindowShown() && !UhdHelper.isSameMode(requestedMode, mOriginalMode)) {
                     checkModesChanged(modes);
                     String key = toKey(requestedMode);
                     Integer failures = mFailedSwitches.get(key);
@@ -515,12 +520,12 @@ public class DisplaySyncHelper implements UhdHelperListener {
             }
         }
 
-        notifyModeEnd();
+        notifyModeEnd(mode != null);
     }
 
-    private void notifyModeEnd() {
+    private void notifyModeEnd(boolean reported) {
         if (mListener != null) {
-            mListener.onModeEnd();
+            mListener.onModeEnd(reported);
         }
     }
 

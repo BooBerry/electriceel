@@ -61,6 +61,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerUI;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.ChatReceiver;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.SeekBarSegment;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.AutoFrameRateController;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlayerCommands;
@@ -366,6 +367,13 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         if (!isInPIP) {
             // Fix partially disappeared buttons after exit from PIP???
             notifyPlaybackRowChanged();
+
+            // Full screen again: the display may switch to the video's mode (see AutoFrameRateController#onPlayerShown)
+            AutoFrameRateController afrController = mPlaybackPresenter.getController(AutoFrameRateController.class);
+
+            if (afrController != null) {
+                afrController.onPlayerShown();
+            }
         }
 
         updateCards(isControlsOverlayVisible());

@@ -465,8 +465,33 @@ public class UhdHelper {
      * Whether the window is being switched to the mode: asked for, and the display hasn't reported it yet
      */
     public boolean isSwitchPending(Window window, int modeId) {
+        // FIX: on Fire TV the window asks for the mode only once Amazon's overlay is shown (see INTERSTITIAL_TIMEOUT_MSG): asked for again
+        // meanwhile, the switch was started over, overlay and all
         return mIsSetModeInProgress.get() && window != null && window == mTargetWindow.get() && mWorkHandler.mRequestedModeId == modeId
-                && window.getAttributes().preferredDisplayModeId == modeId;
+                && (window.getAttributes().preferredDisplayModeId == modeId || (showInterstitial && !isInterstitialFadeReceived));
+    }
+
+    /**
+     * The window of the switch (see setPreferredDisplayModeId) is shown full screen: Android switches the display for it. Not after its
+     * activity stopped (e.g. Home with background playback), nor in PIP.
+     */
+    public boolean isTargetWindowShown() {
+        Window window = mTargetWindow.get();
+
+        if (window == null) {
+            return false;
+        }
+
+        Context context = window.getContext();
+
+        if (Build.VERSION.SDK_INT >= 24 && context instanceof android.app.Activity
+                && ((android.app.Activity) context).isInPictureInPictureMode()) {
+            return false;
+        }
+
+        android.view.View decorView = window.peekDecorView();
+
+        return decorView != null && decorView.isShown();
     }
 
     /**

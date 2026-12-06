@@ -28,10 +28,10 @@ public class AfrStatusTest {
     @Test
     public void aWholeMultipleIsEngaged() {
         assertEquals("Engaged: 23.976 fps on 47.952 Hz (2x)", AfrStatus.describeMatch(NTSC_FILM, 48_000f / 1_001f));
-        assertEquals("Engaged: 24.000 fps on 24.000 Hz (1x)", AfrStatus.describeMatch(24f, 24f));
-        assertEquals("Engaged: 30.000 fps on 60.000 Hz (2x)", AfrStatus.describeMatch(30f, 60f));
+        assertEquals("Engaged: 24 fps on 24 Hz (1x)", AfrStatus.describeMatch(24f, 24f));
+        assertEquals("Engaged: 30 fps on 60 Hz (2x)", AfrStatus.describeMatch(30f, 60f));
         // As Android reports a rate it calculates
-        assertEquals("Engaged: 24.000 fps on 24.000 Hz (1x)", AfrStatus.describeMatch(24f, 23.999998f));
+        assertEquals("Engaged: 24 fps on 24 Hz (1x)", AfrStatus.describeMatch(24f, 23.999998f));
     }
 
     /**
@@ -41,9 +41,9 @@ public class AfrStatusTest {
     public void theCorrectedFrameRateIsEngagedOnTheNtscMode() {
         assertEquals("Engaged: 23.976 fps on 23.976 Hz (1x)",
                 AfrStatus.describeMatch(AutoFrameRateHelper.getCorrectedFrameRate(24f, true), NTSC_FILM));
-        assertEquals("Engaged: 29.970 fps on 59.940 Hz (2x)",
+        assertEquals("Engaged: 29.97 fps on 59.94 Hz (2x)",
                 AfrStatus.describeMatch(AutoFrameRateHelper.getCorrectedFrameRate(30f, true), 60_000f / 1_001f));
-        assertEquals("Engaged: 59.940 fps on 59.940 Hz (1x)",
+        assertEquals("Engaged: 59.94 fps on 59.94 Hz (1x)",
                 AfrStatus.describeMatch(AutoFrameRateHelper.getCorrectedFrameRate(60f, true), 60_000f / 1_001f));
         // Without the correction, as it comes
         assertEquals(24f, AutoFrameRateHelper.getCorrectedFrameRate(24f, false), 0);
@@ -51,16 +51,16 @@ public class AfrStatusTest {
 
     @Test
     public void aRateCloseToAMultipleSlips() {
-        assertEquals("Not engaged: 23.976 fps on 24.000 Hz (a frame repeated or skipped every 42 s)", AfrStatus.describeMatch(NTSC_FILM, 24f));
-        assertEquals("Not engaged: 30.000 fps on 59.940 Hz (a frame repeated or skipped every 33 s)",
+        assertEquals("Not engaged: 23.976 fps on 24 Hz (slip every 42 s)", AfrStatus.describeMatch(NTSC_FILM, 24f));
+        assertEquals("Not engaged: 30 fps on 59.94 Hz (slip every 33 s)",
                 AfrStatus.describeMatch(30f, 60_000f / 1_001f));
     }
 
     @Test
     public void aRateFarFromAMultipleJudders() {
-        assertEquals("Not engaged: 24.000 fps on 60.000 Hz (judder)", AfrStatus.describeMatch(24f, 60f));
-        assertEquals("Not engaged: 25.000 fps on 60.000 Hz (judder)", AfrStatus.describeMatch(25f, 60f));
-        assertEquals("Not engaged: 60.000 fps on 24.000 Hz (judder)", AfrStatus.describeMatch(60f, 24f));
+        assertEquals("Not engaged: 24 fps on 60 Hz (judder)", AfrStatus.describeMatch(24f, 60f));
+        assertEquals("Not engaged: 25 fps on 60 Hz (judder)", AfrStatus.describeMatch(25f, 60f));
+        assertEquals("Not engaged: 60 fps on 24 Hz (judder)", AfrStatus.describeMatch(60f, 24f));
     }
 
     @Test
@@ -107,7 +107,8 @@ public class AfrStatusTest {
     public void thePanelRefreshRateTellsWhetherTheRateIsKept() {
         assertEquals("Not needed", AfrStatus.describePanelRefreshRate(0, 0));
         assertEquals("Kept at 23.976 Hz", AfrStatus.describePanelRefreshRate(5, 24_000f / 1_001f));
-        assertEquals("Not kept (not the default size)", AfrStatus.describePanelRefreshRate(5, 0));
+        assertEquals("Kept at 50 Hz", AfrStatus.describePanelRefreshRate(5, 50f));
+        assertEquals("Not kept: not the default size", AfrStatus.describePanelRefreshRate(5, 0));
     }
 
     @Test

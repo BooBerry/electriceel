@@ -1341,7 +1341,11 @@ public class PlayerUIController extends BasePlayerController {
             FormatItem tempFormat = getPlayerData().getTempVideoFormat();
             getPlayer().setFormat(tempFormat != null ? tempFormat : getPlayerData().getFormat(FormatItem.TYPE_VIDEO));
             // The display wasn't matched to a video loaded with no video track (see AutoFrameRateController#skipAfr)
-            reapplyAfr();
+            AutoFrameRateController afrController = getController(AutoFrameRateController.class);
+
+            if (afrController != null) {
+                afrController.applyAfr();
+            }
         }
 
         applyAudioOnlyButtonState();
@@ -1363,16 +1367,8 @@ public class PlayerUIController extends BasePlayerController {
         }
 
         getPlayerData().setAfrEnabled(buttonState == PlayerUI.BUTTON_OFF);
-        reapplyAfr();
+        getController(AutoFrameRateController.class).applyAfr();
         getPlayer().setButtonState(R.id.action_afr, buttonState == PlayerUI.BUTTON_OFF ? PlayerUI.BUTTON_ON : PlayerUI.BUTTON_OFF);
-    }
-
-    private void reapplyAfr() {
-        AutoFrameRateController afrController = getController(AutoFrameRateController.class);
-
-        if (afrController != null) {
-            afrController.applyAfr();
-        }
     }
 
     private void applyRepeatMode(int buttonState) {

@@ -6,6 +6,7 @@ import com.liskovsoft.smartyoutubetv2.common.autoframerate.AutoFrameRateHelper;
 import com.liskovsoft.smartyoutubetv2.common.autoframerate.ModeSyncManager;
 import com.liskovsoft.smartyoutubetv2.common.autoframerate.internal.DisplaySyncHelper;
 import com.liskovsoft.smartyoutubetv2.common.autoframerate.internal.DisplayHolder.Mode;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.AfrStatus;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
@@ -67,9 +68,136 @@ public class AutoFrameRateControllerTest {
 
         assertEquals(Collections.singletonList(false), mPlayWhenReady);
 
-        controller.onModeEnd();
+        controller.onModeEnd(true);
 
         assertEquals(Arrays.asList(false, true), mPlayWhenReady);
+    }
+
+    /**
+     * The previous video's switch reported late isn't this video's: the overlay doesn't say it switched for this one
+     */
+    @Test
+    public void aSwitchOfThePreviousVideoIsntToldForTheNext() throws Exception {
+        TestController controller = new TestController(true);
+        controller.onModeStart(MODE_50HZ, false);
+
+        controller.onNewVideo(null);
+        AfrStatus.onModeSwitch(null);
+        controller.onModeEnd(true);
+
+        assertEquals(null, AfrStatus.getModeSwitch());
+    }
+
+    /**
+     * The player left before the display switched: the switch isn't waited for any more, nor told
+     */
+    @Test
+    public void aSwitchIsForgottenWhenThePlayerLeaves() throws Exception {
+        TestController controller = new TestController(true);
+        controller.onModeStart(MODE_50HZ, false);
+
+        controller.onEngineReleased();
+        AfrStatus.onModeSwitch(null);
+        controller.onModeEnd(true);
+
+        assertEquals(null, AfrStatus.getModeSwitch());
+    }
+
+    /**
+     * A display that reports after the hold's timeout reports all the same: held for the whole timeout again
+     */
+    @Test
+    public void aLateReportWaitsTheWholeTimeoutAgain() throws Exception {
+        TestController controller = new TestController(true);
+
+        for (int i = 0; i < AutoFrameRateController.UNCONFIRMED_SWITCHES; i++) {
+            controller.onModeStart(MODE_50HZ, false);
+            ShadowLooper.idleMainLooper(5, TimeUnit.SECONDS);
+        }
+
+        controller.onModeStart(MODE_50HZ, false);
+        ShadowLooper.idleMainLooper(2, TimeUnit.SECONDS);
+        controller.onModeEnd(true); // after the hold
+        mPlayWhenReady.clear();
+        controller.onModeStart(MODE_50HZ, false);
+        ShadowLooper.idleMainLooper(2, TimeUnit.SECONDS);
+
+        assertEquals(Collections.singletonList(false), mPlayWhenReady);
+    }
+
+    /**
+     * A switch found made once the wait timed out (DBRPJG76: none reported) isn't a report: still held for less
+     */
+    @Test
+    public void aSwitchFoundMadeAtTheTimeoutIsntAReport() throws Exception {
+        TestController controller = new TestController(true);
+
+        for (int i = 0; i < AutoFrameRateController.UNCONFIRMED_SWITCHES; i++) {
+            controller.onModeStart(MODE_50HZ, false);
+            ShadowLooper.idleMainLooper(5, TimeUnit.SECONDS);
+        }
+
+        controller.onModeStart(MODE_50HZ, false);
+        ShadowLooper.idleMainLooper(2, TimeUnit.SECONDS);
+        controller.onModeEnd(false); // the timeout, 15 s on
+        mPlayWhenReady.clear();
+        controller.onModeStart(MODE_50HZ, false);
+        ShadowLooper.idleMainLooper(2, TimeUnit.SECONDS);
+
+        assertEquals(Arrays.asList(false, true), mPlayWhenReady);
+    }
+
+    /**
+     * The player shown again (back from Home, out of PIP) in another mode than the video's: held for the switch Android makes for it
+     */
+    @Test
+    public void aPlayerShownInAnotherModeIsHeldForTheSwitch() throws Exception {
+        TestController controller = new TestController(true);
+        controller.onVideoLoaded(null);
+        ShadowLooper.idleMainLooper(500, TimeUnit.MILLISECONDS);
+        mPlayWhenReady.clear();
+        controller.mIsVideoModeMissing = true;
+
+        controller.onPlayerShown();
+        controller.onPlayerShown(); // e.g. out of PIP and resumed
+
+        assertEquals(Collections.singletonList(false), mPlayWhenReady);
+
+        controller.onModeStart(MODE_50HZ, false);
+        controller.onModeEnd(true);
+
+        assertEquals(Arrays.asList(false, true), mPlayWhenReady);
+    }
+
+    /**
+     * Shown in the video's mode (e.g. after a dialog): nothing
+     */
+    @Test
+    public void aPlayerShownInTheVideosModeIsLeftAlone() throws Exception {
+        TestController controller = new TestController(true);
+        controller.onVideoLoaded(null);
+        ShadowLooper.idleMainLooper(500, TimeUnit.MILLISECONDS);
+        mPlayWhenReady.clear();
+
+        controller.onPlayerShown();
+
+        assertEquals(Collections.emptyList(), mPlayWhenReady);
+    }
+
+    /**
+     * Shown before the next video loaded: its format isn't known yet, and the previous video's mode isn't asked for
+     */
+    @Test
+    public void aPlayerShownBeforeTheVideoLoadedIsLeftAlone() throws Exception {
+        TestController controller = new TestController(true);
+        controller.onVideoLoaded(null);
+        controller.onNewVideo(null);
+        mPlayWhenReady.clear();
+        controller.mIsVideoModeMissing = true;
+
+        controller.onPlayerShown();
+
+        assertEquals(Collections.emptyList(), mPlayWhenReady);
     }
 
     @Test
@@ -115,7 +243,7 @@ public class AutoFrameRateControllerTest {
         }
 
         controller.onModeStart(MODE_50HZ, false);
-        controller.onModeEnd();
+        controller.onModeEnd(true);
         mPlayWhenReady.clear();
         controller.onModeStart(MODE_50HZ, false);
         ShadowLooper.idleMainLooper(2, TimeUnit.SECONDS);
@@ -169,7 +297,7 @@ public class AutoFrameRateControllerTest {
         TestController controller = new TestController(true);
 
         controller.onModeStart(MODE_50HZ, false);
-        controller.onModeEnd();
+        controller.onModeEnd(true);
         ShadowLooper.idleMainLooper(AutoFrameRateController.AUTO_PAUSE_MARGIN_MS - 1, TimeUnit.MILLISECONDS);
 
         assertEquals(Collections.singletonList(false), mPlayWhenReady);
@@ -218,13 +346,13 @@ public class AutoFrameRateControllerTest {
         TestController controller = new TestController(true);
 
         controller.onModeStart(MODE_50HZ, false);
-        controller.onModeEnd();
+        controller.onModeEnd(true);
         controller.onModeStart(MODE_50HZ, false);
         ShadowLooper.idleMainLooper(AutoFrameRateController.AUTO_PAUSE_MARGIN_MS, TimeUnit.MILLISECONDS);
 
         assertEquals(Collections.singletonList(false), mPlayWhenReady);
 
-        controller.onModeEnd();
+        controller.onModeEnd(true);
         ShadowLooper.idleMainLooper(AutoFrameRateController.AUTO_PAUSE_MARGIN_MS, TimeUnit.MILLISECONDS);
 
         assertEquals(Arrays.asList(false, true), mPlayWhenReady);
@@ -258,7 +386,7 @@ public class AutoFrameRateControllerTest {
         TestController controller = new TestController(false);
 
         controller.onModeStart(MODE_50HZ, false);
-        controller.onModeEnd();
+        controller.onModeEnd(true);
 
         assertEquals(Arrays.asList(false, false), mPlayWhenReady);
     }
@@ -269,7 +397,7 @@ public class AutoFrameRateControllerTest {
         TestController controller = new TestController(true);
 
         controller.onModeStart(MODE_50HZ, false);
-        controller.onModeEnd();
+        controller.onModeEnd(true);
 
         assertEquals(Collections.singletonList(false), mPlayWhenReady);
     }
@@ -283,7 +411,7 @@ public class AutoFrameRateControllerTest {
         TestController controller = new TestController(true);
 
         controller.onModeStart(MODE_50HZ, true);
-        controller.onModeEnd();
+        controller.onModeEnd(true);
 
         assertEquals(Arrays.asList(false, true), mPlayWhenReady);
     }
@@ -374,7 +502,7 @@ public class AutoFrameRateControllerTest {
         getPlayerData().setAfrPauseMs(1_000);
         controller.onModeStart(MODE_50HZ, false);
 
-        controller.onModeEnd();
+        controller.onModeEnd(true);
 
         assertEquals(Arrays.asList(false, false), mPlayWhenReady);
         assertTrue(isPlayBlocked(controller));
@@ -406,7 +534,7 @@ public class AutoFrameRateControllerTest {
         TestController controller = new TestController(true);
 
         controller.onModeStart(MODE_50HZ, false);
-        controller.onModeEnd();
+        controller.onModeEnd(true);
 
         assertSame(MODE_50HZ, ModeSyncManager.instance().getKeptMode());
     }
@@ -417,7 +545,7 @@ public class AutoFrameRateControllerTest {
         TestController controller = new TestController(true);
 
         controller.onModeStart(MODE_50HZ, false);
-        controller.onModeEnd();
+        controller.onModeEnd(true);
 
         assertFalse(ModeSyncManager.instance().isKeepingMode());
     }
@@ -430,10 +558,10 @@ public class AutoFrameRateControllerTest {
         keepModeSetUp(true);
         TestController controller = new TestController(true);
         controller.onModeStart(MODE_50HZ, false);
-        controller.onModeEnd();
+        controller.onModeEnd(true);
 
         controller.onModeStart(new Mode(7, 3840, 2160, 60f), false);
-        controller.onModeEnd();
+        controller.onModeEnd(true);
 
         assertFalse(ModeSyncManager.instance().isKeepingMode());
     }
@@ -446,7 +574,7 @@ public class AutoFrameRateControllerTest {
         keepModeSetUp(true);
         TestController controller = new TestController(true);
         controller.onModeStart(MODE_50HZ, false);
-        controller.onModeEnd();
+        controller.onModeEnd(true);
         getPlayerData().setAfrEnabled(false);
 
         controller.applyAfr();
@@ -462,7 +590,7 @@ public class AutoFrameRateControllerTest {
         keepModeSetUp(true);
         TestController controller = new TestController(true);
         controller.onModeStart(MODE_50HZ, false);
-        controller.onModeEnd();
+        controller.onModeEnd(true);
 
         controller.onInit();
 
@@ -477,7 +605,7 @@ public class AutoFrameRateControllerTest {
         keepModeSetUp(true);
         TestController controller = new TestController(true);
         controller.onModeStart(MODE_50HZ, false);
-        controller.onModeEnd();
+        controller.onModeEnd(true);
 
         controller.onModeStart(new Mode(8, 3840, 2160, 24f), false);
         controller.onModeError(null);
@@ -495,9 +623,57 @@ public class AutoFrameRateControllerTest {
         controller.onModeStart(MODE_50HZ, false);
 
         controller.onNewVideo(null);
-        controller.onModeEnd();
+        controller.onModeEnd(true);
 
         assertFalse(ModeSyncManager.instance().isKeepingMode());
+    }
+
+    /**
+     * A card's preview with the AFR on: the mode kept after the player stays, and the preview isn't held for a switch back
+     */
+    @Test
+    public void aCardPreviewLeavesTheKeptMode() throws Exception {
+        keepModeSetUp(true);
+        TestController controller = new TestController(true);
+        controller.onModeStart(MODE_50HZ, false);
+        controller.onModeEnd(true);
+        controller.mIsEmbed = true;
+        mPlayWhenReady.clear();
+
+        controller.applyAfr();
+
+        assertSame(MODE_50HZ, ModeSyncManager.instance().getKeptMode());
+        assertEquals(Collections.emptyList(), mPlayWhenReady);
+    }
+
+    /**
+     * No switch made (e.g. "Keep refresh rate" turned on during the video): the mode the display is in is kept
+     */
+    @Test
+    public void theModeIsKeptWithNoSwitchMade() throws Exception {
+        keepModeSetUp(true);
+        TestController controller = new TestController(true);
+        controller.mIsAppAfrActive = true;
+        controller.mCurrentMode = MODE_50HZ;
+
+        controller.onModeCancel("it matches");
+
+        assertSame(MODE_50HZ, ModeSyncManager.instance().getKeptMode());
+    }
+
+    /**
+     * With the app's AFR not switching for the video (e.g. a Short), a cancel doesn't touch the mode kept
+     */
+    @Test
+    public void aCancelWithTheAfrSkippedLeavesTheKeptMode() throws Exception {
+        keepModeSetUp(true);
+        TestController controller = new TestController(true);
+        controller.onModeStart(MODE_50HZ, false);
+        controller.onModeEnd(true);
+
+        controller.onModeCancel("in original mode");
+
+        assertSame(MODE_50HZ, ModeSyncManager.instance().getKeptMode());
     }
 
     @Test
@@ -536,6 +712,10 @@ public class AutoFrameRateControllerTest {
     private class TestController extends AutoFrameRateController {
         private final PlaybackView mPlayer = recordingPlayer();
         private boolean mIsModeSwitchComing;
+        private boolean mIsVideoModeMissing;
+        private boolean mIsAppAfrActive;
+        private boolean mIsEmbed;
+        private Mode mCurrentMode;
 
         private TestController(boolean playEnabled) throws Exception {
             setAltContext(RuntimeEnvironment.getApplication());
@@ -555,6 +735,26 @@ public class AutoFrameRateControllerTest {
         @Override
         boolean isModeSwitchComing() {
             return mIsModeSwitchComing;
+        }
+
+        @Override
+        boolean isVideoModeMissing() {
+            return mIsVideoModeMissing;
+        }
+
+        @Override
+        boolean isAppAfrActive() {
+            return mIsAppAfrActive;
+        }
+
+        @Override
+        protected boolean isEmbedPlayer() {
+            return mIsEmbed;
+        }
+
+        @Override
+        Mode getCurrentMode() {
+            return mCurrentMode;
         }
     }
 

@@ -2,8 +2,10 @@ package com.liskovsoft.smartyoutubetv2.tv.ui.main;
 
 import android.content.Intent;
 import android.os.Bundle;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.SplashPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.SplashView;
+import com.liskovsoft.smartyoutubetv2.common.autoframerate.ModeSyncManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.MotherActivity;
 
 public class SplashActivity extends MotherActivity implements SplashView {
@@ -14,6 +16,12 @@ public class SplashActivity extends MotherActivity implements SplashView {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        // FIX: shown at a start from the launcher or a link, asking for no mode it took the display out of the mode kept after the
+        // player (see ModeSyncManager#keepMode). Not over the player: its mode is the AFR's (see SplashPresenter#releasePlayerDisplayMode).
+        if (PlaybackPresenter.instance(this).getView() == null) {
+            ModeSyncManager.instance().register(this);
+        }
 
         mNewIntent = getIntent();
 
@@ -42,6 +50,7 @@ public class SplashActivity extends MotherActivity implements SplashView {
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        ModeSyncManager.instance().unregister(this);
         mPresenter.onViewDestroyed();
     }
 
