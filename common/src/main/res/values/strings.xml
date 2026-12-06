@@ -989,8 +989,6 @@
     <string name="channel_search_bar">Search bar inside the Channel page</string>
     <string name="header_sports">Sports</string>
     <string name="keep_finished_activities">Keep finished activities</string>
-    <string name="legacy_afr">Use legacy auto frame rate</string>
-    <string name="legacy_afr_desc">The auto frame rate as it was before the seamless (QMS) support. Takes effect after restarting the app.</string>
     <string name="disable_channels_service">Disable Channels service</string>
     <string name="replace_titles">Replace titles</string>
     <string name="enable">Enable</string>

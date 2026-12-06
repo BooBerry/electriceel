@@ -81,11 +81,6 @@ public class PlayerTweaksData implements ProfileChangeListener {
      */
     static final String PLAYER_BUTTONS2_DATA = "player_buttons2_data";
     /**
-     * The legacy AFR's own field (see #isLegacyAfrEnabled), not an index of VIDEO_PLAYER_TWEAKS_DATA: SmartTube adds its own there, and
-     * one of its backups restored would turn it on. The account's, as the other settings.
-     */
-    static final String LEGACY_AFR_DATA = "legacy_afr_data";
-    /**
      * Which of the second field's {@link #PLAYER_BUTTONS_NEW_DEFAULT} were turned on already. Not with the first field's: a version
      * before the second field reads that one as an int.
      */
@@ -112,7 +107,6 @@ public class PlayerTweaksData implements ProfileChangeListener {
     private boolean mIsSetOutputSurfaceWorkaroundEnabled;
     private boolean mIsAudioSyncFixEnabled;
     private boolean mIsKeepFinishedActivityEnabled;
-    private boolean mIsLegacyAfrEnabled;
     private boolean mIsHlsStreamsForced;
     private boolean mIsDashUrlStreamsForced;
     private boolean mIsPlaybackNotificationsDisabled;
@@ -263,20 +257,6 @@ public class PlayerTweaksData implements ProfileChangeListener {
     public void setAudioSyncFixEnabled(boolean enable) {
         mIsAudioSyncFixEnabled = enable;
         persistData();
-    }
-
-    /**
-     * The auto frame rate as it was before the seamless (QMS) and Surface#setFrameRate support (see LegacyAutoFrameRateController), in
-     * case the new one goes wrong somewhere. The account's. Read when the player is made: it takes effect once the app restarts, for the
-     * account then current.
-     */
-    public boolean isLegacyAfrEnabled() {
-        return mIsLegacyAfrEnabled;
-    }
-
-    public void setLegacyAfrEnabled(boolean enable) {
-        mIsLegacyAfrEnabled = enable;
-        mPrefs.setProfileData(LEGACY_AFR_DATA, Helpers.mergeData(enable));
     }
 
     /**
@@ -924,8 +904,6 @@ public class PlayerTweaksData implements ProfileChangeListener {
         mIsQueueRespectsPlaybackMode = Helpers.parseBoolean(split, 60, false);
         // 61 and 62 are SmartTube's (SABR live, Keep up with live): this one is where it keeps it too
         mIsQuickSkipChaptersEnabled = Helpers.parseBoolean(split, 63, false);
-
-        mIsLegacyAfrEnabled = Helpers.parseBoolean(Helpers.splitData(mPrefs.getProfileData(LEGACY_AFR_DATA)), 0, false);
 
         mPlayerButtons2 = Helpers.parseInt(Helpers.splitData(mPrefs.getProfileData(PLAYER_BUTTONS2_DATA)), 0,
                 (int) (PLAYER_BUTTON_DEFAULT >>> 32));

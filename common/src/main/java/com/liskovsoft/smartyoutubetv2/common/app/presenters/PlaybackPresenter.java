@@ -12,9 +12,6 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.data.Playlist;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.BasePlayerController;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.AutoFrameRateController;
-import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.LegacyAutoFrameRateController;
-import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
-import com.liskovsoft.smartyoutubetv2.common.diagnostics.AfrStatus;
 import com.google.android.exoplayer2.video.VideoFrameReleaseTimeHelper;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.CensoredWordsController;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.EndScreenController;
@@ -65,18 +62,12 @@ public class PlaybackPresenter extends BasePresenter<PlaybackView> implements Pl
     // Fix for using destroyed view
     private WeakReference<PlaybackView> mPlayer = new WeakReference<>(null);
     private boolean mIsEmbedPlayerStarted;
-    /**
-     * The auto frame rate as it was before (see PlayerTweaksData#isLegacyAfrEnabled), for as long as the app runs
-     */
-    private final boolean mIsLegacyAfr;
 
     private PlaybackPresenter(Context context) {
         super(context);
 
-        mIsLegacyAfr = PlayerTweaksData.instance(context).isLegacyAfrEnabled();
         // The vsync sampled again at a refresh rate switch: with the new auto frame rate on only (see AutoFrameRateController)
         VideoFrameReleaseTimeHelper.setResampleOnRefreshRateChange(false);
-        AfrStatus.setLegacy(mIsLegacyAfr);
 
         // NOTE: position matters!!!
         mEventListeners.add(new VideoStateController());
@@ -89,18 +80,11 @@ public class PlaybackPresenter extends BasePresenter<PlaybackView> implements Pl
         mEventListeners.add(new CensoredWordsController());
         mEventListeners.add(new EndScreenController());
         mEventListeners.add(new InfoCardController());
-        mEventListeners.add(mIsLegacyAfr ? new LegacyAutoFrameRateController() : new AutoFrameRateController());
+        mEventListeners.add(new AutoFrameRateController());
         mEventListeners.add(new HQDialogController());
         mEventListeners.add(new ChatController());
         mEventListeners.add(new CommentsController());
         mEventListeners.add(new VideoStartController());
-    }
-
-    /**
-     * Whether the auto frame rate is the legacy one (see LegacyAutoFrameRateController)
-     */
-    public boolean isLegacyAfr() {
-        return mIsLegacyAfr;
     }
 
     public static PlaybackPresenter instance(Context context) {

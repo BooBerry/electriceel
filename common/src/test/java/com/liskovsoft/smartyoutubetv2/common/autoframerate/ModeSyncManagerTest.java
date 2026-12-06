@@ -111,16 +111,6 @@ public class ModeSyncManagerTest {
     }
 
     @Test
-    public void theLegacyAfrKeepsNoMode() {
-        mManager.keepMode(UHD_24);
-
-        mManager.setLegacyAfr();
-
-        assertFalse(mManager.isKeepingMode());
-        assertEquals(0, mBrowse.getWindow().getAttributes().preferredDisplayModeId);
-    }
-
-    @Test
     public void aDestroyedScreenIsLetGo() {
         ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup();
         mManager.register(controller.get());

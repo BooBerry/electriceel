@@ -3,8 +3,6 @@ package com.liskovsoft.smartyoutubetv2.common.app.presenters.settings;
 import android.content.Context;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.SettingsRows;
-import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.LegacyAutoFrameRateController;
-import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.AutoFrameRateController;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionCategory;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
@@ -42,18 +40,12 @@ public class AutoFrameRateSettingsPresenter extends BasePresenter<Void> {
     }
 
     private void appendAutoFrameRateCategory(SettingsRows settingsPresenter) {
-        // The legacy AFR's list has no "Keep the refresh rate after leaving the player" (see ModeSyncManager#keepMode)
-        OptionCategory category = PlayerTweaksData.instance(getContext()).isLegacyAfrEnabled()
-                ? LegacyAutoFrameRateController.createAutoFrameRateCategory(getContext(), mPlayerData)
-                : AutoFrameRateController.createAutoFrameRateCategory(getContext(), mPlayerData);
+        OptionCategory category = AutoFrameRateController.createAutoFrameRateCategory(getContext(), mPlayerData);
         settingsPresenter.appendCategory(category);
     }
 
     private void appendAutoFrameRatePauseCategory(SettingsRows settingsPresenter) {
-        // The legacy AFR's list has no "Automatic" (it would be taken as "Never" there, see LegacyAutoFrameRateController#getPauseMs)
-        OptionCategory category = PlayerTweaksData.instance(getContext()).isLegacyAfrEnabled()
-                ? LegacyAutoFrameRateController.createAutoFrameRatePauseCategory(getContext(), mPlayerData)
-                : AutoFrameRateController.createAutoFrameRatePauseCategory(getContext(), mPlayerData);
+        OptionCategory category = AutoFrameRateController.createAutoFrameRatePauseCategory(getContext(), mPlayerData);
         settingsPresenter.appendCategory(category);
     }
 

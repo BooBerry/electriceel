@@ -402,18 +402,18 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
 
         MediaCodecVideoRenderer renderer = mVideoRenderer;
 
-        // The app tells the surface its frame rate on Android 12+ only (see AutoFrameRateController#getFrameRateHint), and the legacy
-        // AFR never: the row would always read "None". Only for a seamless switch, which can't be made without seamless rates or with
+        // The app tells the surface its frame rate on Android 12+ only (see AutoFrameRateController#getFrameRateHint). Only for a
+        // seamless switch, which can't be made without seamless rates or with
         // "Match content frame rate" Never: the row would be for nothing.
-        if (renderer != null && VERSION.SDK_INT >= 31 && !AfrStatus.isLegacy()
+        if (renderer != null && VERSION.SDK_INT >= 31
                 && AfrStatus.isSurfaceFrameRateUsable(matchContentPreference, hasSeamlessRates())) {
             appendRow("Surface frame rate", AfrStatus.describeSurfaceFrameRate(VERSION.SDK_INT, renderer.getSurfaceFrameRate(),
                     renderer.getSurfaceFrameRateStrategy(), renderer.isSurfaceFrameRateFailed()));
         }
 
         // Android 14+ ignores the window's mode while a panel over the player closes: its refresh rate keeps the display's (see
-        // UhdHelper#syncPreferredRefreshRate). Not by the legacy AFR.
-        Activity activity = VERSION.SDK_INT >= 34 && !AfrStatus.isLegacy() ? getActivity(mContext) : null;
+        // UhdHelper#syncPreferredRefreshRate)
+        Activity activity = VERSION.SDK_INT >= 34 ? getActivity(mContext) : null;
 
         if (activity != null) {
             WindowManager.LayoutParams params = activity.getWindow().getAttributes();

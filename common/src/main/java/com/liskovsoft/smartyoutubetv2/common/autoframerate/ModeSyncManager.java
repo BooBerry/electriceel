@@ -64,13 +64,6 @@ public class ModeSyncManager {
         mFrameRateHelper = frameRateHelper;
     }
 
-    /**
-     * The legacy auto frame rate is used (see LegacyAutoFrameRateController): nothing of the new one's, and no mode kept
-     */
-    public void setLegacyAfr() {
-        mFrameRateHelper = null;
-        clearKeptMode();
-    }
 
     /**
      * A screen of the app other than the player's: it asks for the kept mode, if any (see keepMode). Not the player's: its mode is the

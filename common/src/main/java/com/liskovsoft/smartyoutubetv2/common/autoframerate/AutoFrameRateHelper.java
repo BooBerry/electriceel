@@ -262,7 +262,7 @@ public class AutoFrameRateHelper {
 
     /**
      * The frame rate the AFR takes the video to play at: the format's, corrected if the user turned the fps correction on (see
-     * PlayerData#isAfrFpsCorrectionEnabled), e.g. 30 to 29.97. Without an instance: the debug overlay asks it of the legacy AFR too.
+     * PlayerData#isAfrFpsCorrectionEnabled), e.g. 30 to 29.97. Without an instance: for the debug overlay.
      */
     public static float getCorrectedFrameRate(float frameRate, boolean isFpsCorrectionEnabled) {
         if (isFpsCorrectionEnabled && FRAME_RATE_MAPPING.containsKey(frameRate)) {

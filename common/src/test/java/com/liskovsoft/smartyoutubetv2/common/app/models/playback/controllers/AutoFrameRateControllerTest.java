@@ -180,10 +180,10 @@ public class AutoFrameRateControllerTest {
     }
 
     /**
-     * The pause list: "Never", "Automatic", then the times. The legacy AFR's has no "Automatic", and shows it as "Never".
+     * The pause list: "Never", "Automatic", then the times
      */
     @Test
-    public void automaticIsListedUnderNeverButNotForTheLegacyAfr() {
+    public void automaticIsListedUnderNever() {
         PlayerData playerData = getPlayerData();
         playerData.setAfrPauseMs(PlayerData.AFR_PAUSE_AUTO);
 
@@ -193,13 +193,6 @@ public class AutoFrameRateControllerTest {
         assertEquals("Automatic", list.options.get(1).getTitle().toString());
         assertTrue(list.options.get(1).isSelected());
         assertEquals("0.25 sec", list.options.get(2).getTitle().toString());
-
-        OptionCategory legacyList = LegacyAutoFrameRateController.createAutoFrameRatePauseCategory(RuntimeEnvironment.getApplication(),
-                playerData);
-
-        assertEquals("Never", legacyList.options.get(0).getTitle().toString());
-        assertTrue(legacyList.options.get(0).isSelected());
-        assertEquals("0.25 sec", legacyList.options.get(1).getTitle().toString());
     }
 
     /**
@@ -477,14 +470,11 @@ public class AutoFrameRateControllerTest {
     }
 
     @Test
-    public void theKeepOptionIsListedForTheAfrNotTheLegacy() {
+    public void theKeepOptionIsListed() {
         String title = RuntimeEnvironment.getApplication().getString(com.liskovsoft.smartyoutubetv2.common.R.string.auto_frame_rate_keep_mode);
         OptionCategory list = AutoFrameRateController.createAutoFrameRateCategory(RuntimeEnvironment.getApplication(), getPlayerData());
-        OptionCategory legacyList = LegacyAutoFrameRateController.createAutoFrameRateCategory(RuntimeEnvironment.getApplication(),
-                getPlayerData());
 
         assertTrue(hasOption(list, title));
-        assertFalse(hasOption(legacyList, title));
     }
 
     private static boolean hasOption(OptionCategory category, String title) {
