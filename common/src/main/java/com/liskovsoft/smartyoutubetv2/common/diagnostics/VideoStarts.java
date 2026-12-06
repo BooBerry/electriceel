@@ -368,6 +368,16 @@ public final class VideoStarts {
     @Nullable
     private static Timer sTimer;
     /**
+     * The thread the last fetch of formats runs on, and when it began there (see #onFetchRunning): set on that thread, read on the
+     * main one
+     */
+    @Nullable
+    private static volatile FetchThread sFetchThread;
+    /**
+     * Of a queue still going, the frames of the fetch's thread told (see #describeWait)
+     */
+    private static final int MAX_WAIT_FRAMES = 3;
+    /**
      * The last ones that played, by video, till their first seconds are measured (see #onFrames): when a video starts before the
      * one before is measured, the one before still is. Their time, see VideoStart#ts.
      */
@@ -874,6 +884,28 @@ public final class VideoStarts {
 
         timer.close(STAGE_PLAYER_SCREEN, now);
         timer.close(STAGE_ENGINE_RESTART, now);
+    }
+
+    private static final class FetchThread {
+        final String videoId;
+        final Thread thread;
+        final long startMs;
+
+        FetchThread(String videoId, Thread thread, long startMs) {
+            this.videoId = videoId;
+            this.thread = thread;
+            this.startMs = startMs;
+        }
+    }
+
+    /**
+     * The fetch of the video's formats began on its thread (see MediaServiceManager#getFormatInfoObserveNow), before its own stages (see
+     * FetchStages#open): a long queue then says whether it waited for a thread or on it (see #getQueueDetail). Any thread: the fetch's.
+     */
+    public static void onFetchRunning(String videoId) {
+        if (videoId != null) {
+            sFetchThread = new FetchThread(videoId, Thread.currentThread(), sClock.now());
+        }
     }
 
     /**
@@ -2209,15 +2241,85 @@ public final class VideoStarts {
 
     /**
      * Of a long wait for the fetch to begin, what the threads of the tasks were busy with when the formats were asked for: a video
-     * opened as the app started waited 7.4-13.4 s and nothing told for what (CGHFJ3BZ)
+     * opened as the app started waited 7.4-13.4 s and nothing told for what (CGHFJ3BZ). Then when the fetch's own thread began, and
+     * of one still going, where that thread waits (see #describeWait): the fetch runs on a thread of its own, which the pool's load says
+     * nothing of. N888ND4C: a reload sat 21.9 s with "pool 1 of 1 busy, 0 queued, 0 now, still going", nothing told for what.
      */
     @Nullable
     private static String getQueueDetail(Timer timer, long queueEndMs, @Nullable String detail) {
-        if (timer.fetchLoad == null || queueEndMs - timer.fetchMs < QUEUE_LOAD_MS) {
+        if (queueEndMs - timer.fetchMs < QUEUE_LOAD_MS) {
             return detail;
         }
 
-        return detail != null ? timer.fetchLoad + ", " + detail : timer.fetchLoad;
+        StringBuilder result = new StringBuilder();
+
+        if (timer.fetchLoad != null) {
+            result.append(timer.fetchLoad);
+        }
+
+        FetchThread fetchThread = sFetchThread;
+        boolean isOfThisFetch = fetchThread != null && fetchThread.videoId.equals(timer.videoId) && fetchThread.startMs >= timer.fetchMs
+                && fetchThread.startMs <= queueEndMs;
+
+        boolean isGoing = DETAIL_GOING.equals(detail);
+
+        if (isOfThisFetch) {
+            appendPart(result, "on its thread at " + (fetchThread.startMs - timer.fetchMs) + " ms");
+
+            // Still waiting, on its thread: where
+            if (isGoing) {
+                appendPart(result, describeWait(fetchThread.thread));
+            }
+        } else if (isGoing) {
+            appendPart(result, "no thread yet");
+        }
+
+        appendPart(result, detail);
+
+        return result.length() > 0 ? result.toString() : null;
+    }
+
+    private static void appendPart(StringBuilder result, @Nullable String part) {
+        if (part != null) {
+            result.append(result.length() > 0 ? ", " : "").append(part);
+        }
+    }
+
+    /**
+     * Where the thread is, e.g. "BLOCKED in FetchStages.begin < FormatInfoWrapper.getFormatInfo": its state, then its first frames of
+     * the app and the services, innermost first. Null for one that ended.
+     */
+    @VisibleForTesting
+    @Nullable
+    static String describeWait(Thread thread) {
+        Thread.State state = thread.getState();
+
+        if (state == Thread.State.TERMINATED) {
+            return null;
+        }
+
+        StringBuilder frames = new StringBuilder();
+        int count = 0;
+
+        for (StackTraceElement frame : thread.getStackTrace()) {
+            String className = frame.getClassName();
+
+            if (!className.startsWith("com.liskovsoft.") || className.equals(VideoStarts.class.getName())
+                    || className.startsWith(VideoStarts.class.getName() + "$")) {
+                continue;
+            }
+
+            String simpleName = className.substring(className.lastIndexOf('.') + 1);
+            int inner = simpleName.indexOf('$');
+            simpleName = inner > 0 ? simpleName.substring(0, inner) : simpleName;
+            frames.append(count > 0 ? " < " : "").append(simpleName).append('.').append(frame.getMethodName());
+
+            if (++count >= MAX_WAIT_FRAMES) {
+                break;
+            }
+        }
+
+        return count > 0 ? state + " in " + frames : state.toString();
     }
 
     private static void addToBuffering(Timer timer, String name, @Nullable String detail, long startMs, long endMs) {
@@ -2308,6 +2410,7 @@ public final class VideoStarts {
     @VisibleForTesting
     static void resetForTesting() {
         sTimer = null;
+        sFetchThread = null;
         sOpenStepDepth = 0;
         sPlayed.clear();
         Plays.resetForTesting();
