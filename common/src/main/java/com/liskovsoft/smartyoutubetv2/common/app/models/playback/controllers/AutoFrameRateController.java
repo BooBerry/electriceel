@@ -110,7 +110,6 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         mAutoFrameRateHelper = AutoFrameRateHelper.instance(null);
         mAutoFrameRateHelper.setListener(this);
         mModeSyncManager = ModeSyncManager.instance();
-        mModeSyncManager.setAfrHelper(mAutoFrameRateHelper);
     }
 
     @Override
@@ -141,6 +140,13 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
     @Override
     public void onNewVideo(Video item) {
         dropPlaybackBlocks();
+
+        // FIX: the previous video's switch, still pending, is no longer waited for: its late report ended this video's hold, and the
+        // overlay told it for this video. This video asks for its own (see applyAfr).
+        if (mRequestedMode != null) {
+            mAutoFrameRateHelper.cancelPendingSwitch();
+            mRequestedMode = null;
+        }
     }
 
     @Override
@@ -211,6 +217,11 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         AfrStatus.onModeSwitch("Failed: " + (failedMode != null ? UhdHelper.toShortResolution(failedMode) : "mode unknown"));
         mRequestedMode = null;
 
+        // FIX: a mode kept is the one the display is in now, not the one a switch before was made to (see keepOrClearMode)
+        if (mModeSyncManager.isKeepingMode()) {
+            keepOrClearMode(mAutoFrameRateHelper.getCurrentMode());
+        }
+
         // Seems that the device doesn't support direct mode switching.
         // Use tvQuickActions instead.
         maybePausePlayback();
@@ -219,7 +230,10 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
 
     @Override
     public void onModeCancel(String reason) {
-        AfrStatus.onModeSwitch("No switch: " + reason);
+        // With the AFR off, nothing in the overlay (see reportBackend): e.g. the original mode no longer listed when it's restored
+        if (getPlayerData() == null || getPlayerData().isAfrEnabled()) {
+            AfrStatus.onModeSwitch("No switch: " + reason);
+        }
         mRequestedMode = null;
         restorePlayback();
         releasePlayback("cancelled");
@@ -428,7 +442,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         PlayerData playerData = getPlayerData();
         Mode originalMode = mAutoFrameRateHelper.getOriginalMode();
 
-        if (playerData != null && playerData.isAfrEnabled() && playerData.isAfrKeepModeEnabled()
+        if (mode != null && playerData != null && playerData.isAfrEnabled() && playerData.isAfrKeepModeEnabled()
                 && originalMode != null && !UhdHelper.isSameMode(mode, originalMode)) {
             mModeSyncManager.keepMode(mode);
         } else {
@@ -445,7 +459,6 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         mModeSyncManager.clearKeptMode();
         mRequestedMode = null;
         boolean switching = mAutoFrameRateHelper.restoreOriginalState(getActivity());
-        mModeSyncManager.save(null);
 
         return switching;
     }
@@ -709,6 +722,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         String skip24Rate = context.getString(R.string.skip_24_rate);
         String skipShorts = context.getString(R.string.skip_shorts);
         String keepMode = context.getString(R.string.auto_frame_rate_keep_mode);
+        String keepModeDesc = context.getString(R.string.auto_frame_rate_keep_mode_desc);
         List<OptionItem> options = new ArrayList<>();
 
         OptionItem afrEnableOption = UiOptionItem.from(afrEnable, afrEnableDesc, optionItem -> {
@@ -737,7 +751,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         OptionItem skipShortsOption = UiOptionItem.from(skipShorts, optionItem -> {
             playerData.setSkipShortsEnabled(optionItem.isSelected());
         }, playerData.isSkipShortsEnabled());
-        OptionItem keepModeOption = UiOptionItem.from(keepMode, optionItem -> {
+        OptionItem keepModeOption = UiOptionItem.from(keepMode, keepModeDesc, optionItem -> {
             playerData.setAfrKeepModeEnabled(optionItem.isSelected());
             if (!optionItem.isSelected()) {
                 ModeSyncManager.instance().clearKeptMode();

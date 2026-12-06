@@ -469,6 +469,37 @@ public class AutoFrameRateControllerTest {
         assertSame(MODE_60HZ, AutoFrameRateHelper.instance(null).getOriginalMode());
     }
 
+    /**
+     * A switch that failed: the mode kept isn't the one a switch before was made to any more
+     */
+    @Test
+    public void aFailedSwitchDoesntLeaveAStaleModeKept() throws Exception {
+        keepModeSetUp(true);
+        TestController controller = new TestController(true);
+        controller.onModeStart(MODE_50HZ, false);
+        controller.onModeEnd();
+
+        controller.onModeStart(new Mode(8, 3840, 2160, 24f), false);
+        controller.onModeError(null);
+
+        assertTrue(ModeSyncManager.instance().getKeptMode() != MODE_50HZ);
+    }
+
+    /**
+     * The previous video's switch reported late isn't this video's: it's neither kept nor said switched
+     */
+    @Test
+    public void aSwitchOfThePreviousVideoIsForgottenForTheNext() throws Exception {
+        keepModeSetUp(true);
+        TestController controller = new TestController(true);
+        controller.onModeStart(MODE_50HZ, false);
+
+        controller.onNewVideo(null);
+        controller.onModeEnd();
+
+        assertFalse(ModeSyncManager.instance().isKeepingMode());
+    }
+
     @Test
     public void theKeepOptionIsListed() {
         String title = RuntimeEnvironment.getApplication().getString(com.liskovsoft.smartyoutubetv2.common.R.string.auto_frame_rate_keep_mode);

@@ -1,14 +1,11 @@
 package com.liskovsoft.smartyoutubetv2.common.autoframerate;
 
 import android.app.Activity;
-import android.os.Handler;
-import android.os.Looper;
 
 import androidx.annotation.Nullable;
 
 import com.liskovsoft.smartyoutubetv2.common.autoframerate.internal.DisplayHolder.Mode;
 import com.liskovsoft.smartyoutubetv2.common.autoframerate.internal.UhdHelper;
-import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
 
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
@@ -17,8 +14,6 @@ import java.util.List;
 
 public class ModeSyncManager {
     private static ModeSyncManager sInstance;
-    private FormatItem mFormatItem;
-    private AutoFrameRateHelper mFrameRateHelper;
     /**
      * The app's screens other than the player (see register)
      */
@@ -40,30 +35,17 @@ public class ModeSyncManager {
         return sInstance;
     }
 
-    public void save(FormatItem formatItem) {
-        mFormatItem = formatItem;
-    }
-
-    public void restore(Activity activity) {
-        if (mFrameRateHelper == null) {
+    /**
+     * FIX: a new player's window asks for the kept mode till the AFR asks for the video's (see AutoFrameRateController#applyAfr): it
+     * covers the other screens, and asking for none it took the display back to the default mode first, a switch more each video
+     */
+    public void startPlayer(Activity player) {
+        if (player == null || mKeptMode == null || player.getWindow().getAttributes().preferredDisplayModeId != 0) {
             return;
         }
 
-        new Handler(Looper.myLooper()).postDelayed(() -> applyAfr(activity), 1_000);
+        applyMode(player, mKeptMode);
     }
-
-    private void applyAfr(Activity activity) {
-        if (mFormatItem != null && mFrameRateHelper != null) {
-            mFrameRateHelper.apply(activity, mFormatItem);
-        } else {
-            //mFrameRateHelper.restoreOriginalState(activity);
-        }
-    }
-
-    public void setAfrHelper(AutoFrameRateHelper frameRateHelper) {
-        mFrameRateHelper = frameRateHelper;
-    }
-
 
     /**
      * A screen of the app other than the player's: it asks for the kept mode, if any (see keepMode). Not the player's: its mode is the

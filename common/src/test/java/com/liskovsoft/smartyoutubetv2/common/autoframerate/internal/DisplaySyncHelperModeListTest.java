@@ -187,6 +187,39 @@ public class DisplaySyncHelperModeListTest {
         assertEquals(2, mUhdHelper.mRequestedModeId);
     }
 
+    /**
+     * The player opened again while the display is still going back from the last video's mode: that mode isn't saved as the original
+     */
+    @Test
+    public void theLastModeSwitchedToIsntSavedAsTheOriginal() {
+        mUhdHelper.set(UHD_60, UHD_60, UHD_24);
+        mHelper.saveOriginalState();
+        mHelper.syncDisplayMode(mWindow, 3840, 24f);
+        mUhdHelper.mCurrent = UHD_24;
+        mHelper.onModeChanged(UHD_24);
+
+        mHelper.saveOriginalState();
+
+        assertEquals(UHD_60, mHelper.getOriginalMode());
+    }
+
+    /**
+     * Another mode (e.g. the user's new default) is saved
+     */
+    @Test
+    public void anotherModeIsSavedAsTheOriginal() {
+        mUhdHelper.set(UHD_60, UHD_60, UHD_24, UHD_50);
+        mHelper.saveOriginalState();
+        mHelper.syncDisplayMode(mWindow, 3840, 24f);
+        mUhdHelper.mCurrent = UHD_24;
+        mHelper.onModeChanged(UHD_24);
+        mUhdHelper.mCurrent = UHD_50;
+
+        mHelper.saveOriginalState();
+
+        assertEquals(UHD_50, mHelper.getOriginalMode());
+    }
+
     @Test
     public void aRestoreIsNeededInAnotherModeOnly() {
         mUhdHelper.set(UHD_60, UHD_60, UHD_24);

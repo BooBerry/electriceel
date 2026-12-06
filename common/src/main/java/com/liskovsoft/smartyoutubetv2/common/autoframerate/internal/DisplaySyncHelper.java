@@ -40,6 +40,10 @@ public class DisplaySyncHelper implements UhdHelperListener {
     private boolean mDisplaySyncInProgress = false;
     private UhdHelper mUhdHelper;
     protected Mode mOriginalMode;
+    /**
+     * The mode the app last switched the display to, other than the original (see saveOriginalState), null if none
+     */
+    private Mode mLastSwitchedMode;
     private Mode mNewMode;
     /**
      * The mode the display was last asked to switch to (a video's or the original one), to check the switch the display reports
@@ -507,6 +511,7 @@ public class DisplaySyncHelper implements UhdHelperListener {
             } else {
                 Log.d(TAG, "Mode changed successfully");
                 mFailedSwitches.remove(toKey(requestedMode));
+                mLastSwitchedMode = UhdHelper.isSameMode(requestedMode, mOriginalMode) ? null : requestedMode;
             }
         }
 
@@ -853,6 +858,16 @@ public class DisplaySyncHelper implements UhdHelperListener {
     }
 
     public void saveOriginalState() {
+        Mode mode = getCurrentMode();
+
+        // FIX: the player opened again while the display is still going back from the last video's mode (1-2 s): that mode isn't the
+        // original, the one before stays
+        if (mOriginalMode != null && mLastSwitchedMode != null && UhdHelper.isSameMode(mode, mLastSwitchedMode)
+                && !UhdHelper.isSameMode(mode, mOriginalMode)) {
+            Log.d(TAG, "Not saving mode: the display is still in the last one switched to, " + mode);
+            return;
+        }
+
         saveState(STATE_ORIGINAL);
     }
 

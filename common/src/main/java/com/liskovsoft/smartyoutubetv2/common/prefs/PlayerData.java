@@ -32,6 +32,11 @@ import java.util.Set;
 
 public class PlayerData extends DataChangeBase implements PlayerConstants, ProfileChangeListener {
     static final String VIDEO_PLAYER_DATA = "video_player_data";
+    /**
+     * The AFR keep mode's own field (see #isAfrKeepModeEnabled), not an index of VIDEO_PLAYER_DATA: SmartTube adds its own there, and
+     * one of its backups restored would turn it on. The account's, as the other settings.
+     */
+    static final String AFR_KEEP_MODE_DATA = "afr_keep_mode_data";
     public static final int OK_ONLY_UI = 0;
     public static final int OK_UI_AND_PAUSE = 1;
     public static final int OK_ONLY_PAUSE = 2;
@@ -817,7 +822,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
 
     public void setAfrKeepModeEnabled(boolean enable) {
         mIsAfrKeepModeEnabled = enable;
-        persistState();
+        mPrefs.setProfileData(AFR_KEEP_MODE_DATA, Helpers.mergeData(enable));
     }
 
     public boolean isSkipShortsEnabled() {
@@ -987,7 +992,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         mIsAudioDelayEnabled = Helpers.parseBoolean(split, 62, false);
         mIsSoundOff = Helpers.parseBoolean(split, 63, isLegacySoundOff);
         mIsVideoOff = Helpers.parseBoolean(split, 64, isLegacyVideoOff);
-        mIsAfrKeepModeEnabled = Helpers.parseBoolean(split, 65, false);
+        mIsAfrKeepModeEnabled = Helpers.parseBoolean(Helpers.splitData(mPrefs.getProfileData(AFR_KEEP_MODE_DATA)), 0, false);
 
         if (speeds != null) {
             for (String speedSpec : speeds) {
@@ -1025,7 +1030,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
                 mIsNumberKeySeekEnabled, mIsSkip24RateEnabled, mAfrPauseMs, mIsLiveChatEnabled, mLastSubtitleFormats, mLastSpeed, mRotationAngle,
                 mZoomPercents, mPlaybackMode, mAudioLanguage, mSubtitleLanguage, mEnabledSubtitlesPerChannel, mIsSubtitlesPerChannelEnabled,
                 mIsSpeedPerChannelEnabled, Helpers.mergeArray(mSpeeds.values().toArray()), mPitch, mIsSkipShortsEnabled, mLastAudioLanguages,
-                mIsVideoFlipEnabled, mIsAudioDelayEnabled, mIsSoundOff, mIsVideoOff, mIsAfrKeepModeEnabled
+                mIsVideoFlipEnabled, mIsAudioDelayEnabled, mIsSoundOff, mIsVideoOff
         ));
     }
 

@@ -110,6 +110,37 @@ public class ModeSyncManagerTest {
         assertEquals(0, mBrowse.getWindow().getAttributes().preferredDisplayModeId);
     }
 
+    /**
+     * A new player asks for the kept mode till the AFR asks for the video's: it took the display back to the default mode first
+     */
+    @Test
+    public void aNewPlayerStartsOnTheKeptMode() {
+        mManager.keepMode(UHD_24);
+
+        mManager.startPlayer(mPlayer);
+
+        assertEquals(2, mPlayer.getWindow().getAttributes().preferredDisplayModeId);
+    }
+
+    @Test
+    public void aPlayerAskingForAModeIsLeftToTheAfr() {
+        mManager.keepMode(UHD_24);
+        android.view.WindowManager.LayoutParams params = mPlayer.getWindow().getAttributes();
+        params.preferredDisplayModeId = 1;
+        mPlayer.getWindow().setAttributes(params);
+
+        mManager.startPlayer(mPlayer);
+
+        assertEquals(1, mPlayer.getWindow().getAttributes().preferredDisplayModeId);
+    }
+
+    @Test
+    public void aNewPlayerWithNothingKeptAsksForNoMode() {
+        mManager.startPlayer(mPlayer);
+
+        assertEquals(0, mPlayer.getWindow().getAttributes().preferredDisplayModeId);
+    }
+
     @Test
     public void aDestroyedScreenIsLetGo() {
         ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup();

@@ -104,6 +104,20 @@ public class AutoFrameRateHelper {
     }
 
     /**
+     * The mode the display is in, null if not known
+     */
+    public Mode getCurrentMode() {
+        return mSyncHelper.getCurrentMode();
+    }
+
+    /**
+     * Stops waiting for the switch in progress, without a callback (see DisplaySyncHelper#cancelPendingSwitch)
+     */
+    public void cancelPendingSwitch() {
+        mSyncHelper.cancelPendingSwitch();
+    }
+
+    /**
      * The display's mode before the app's switches (see saveOriginalState), null if not known
      */
     public Mode getOriginalMode() {
