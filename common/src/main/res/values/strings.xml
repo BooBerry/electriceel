@@ -202,6 +202,7 @@
     <string name="msg_live_no_media">%s has nothing to play this live stream from. Trying another client…</string>
     <string name="msg_live_head_wait">The live stream isn\'t sending video right now. Waiting for it…</string>
     <string name="msg_client_fallback">%1$s can\'t play this video. Playing it with %2$s</string>
+    <string name="msg_potoken_network_failure">Can\'t make YouTube\'s poToken: %s. It isn\'t tried again for a while</string>
     <string name="msg_no_media_retry">Nothing to play yet. Trying again in 30 s</string>
     <string name="settings_general">General</string>
     <string name="settings_content_filtering">Content Filtering</string>
