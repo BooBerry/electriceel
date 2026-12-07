@@ -131,8 +131,8 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
      */
     private boolean mIsVideoLoaded;
     /**
-     * The AFR is skipped for the video's frame rate, or the refresh rate it would have (see getRateSkipped), worked out with the display's
-     * modes read (see updateHintAndBackend)
+     * The AFR is skipped for the video's frame rate, or the refresh rate it would have (see getFrameRateSkipped,
+     * getRefreshRateSkipped), worked out with the display's modes read (see updateHintAndBackend)
      */
     private String mRateSkipped;
     private final Runnable mReleasePlayback = () -> releasePlayback(VideoStarts.MODE_SWITCH_TIMED_OUT);
@@ -168,6 +168,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         mAutoFrameRateHelper.setResolutionSwitchEnabled(getPlayerData().isAfrResSwitchEnabled(), false);
         mAutoFrameRateHelper.setDoubleRefreshRateEnabled(getPlayerData().isDoubleRefreshRateEnabled());
         mAutoFrameRateHelper.setSkip24RateEnabled(getPlayerData().isSkip24RateEnabled());
+        mAutoFrameRateHelper.setSkippedRefreshRates(getPlayerData().getAfrSkipRefreshRates());
 
         addUiOptions();
         onPlayerShown();
@@ -500,15 +501,25 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
     private void updateHintAndBackend() {
         if (getPlayerData() != null && getPlayerData().isAfrEnabled()) {
             mAutoFrameRateHelper.isSupported();
+            // No call to the system: the rates the video's mode isn't of (see getRefreshRateSkipped)
+            mAutoFrameRateHelper.setSkippedRefreshRates(getPlayerData().getAfrSkipRefreshRates());
         }
 
-        mRateSkipped = getRateSkipped();
-
-        // FIX: worked out once, for the hint and the switch coming (see isModeSwitchComing): it was worked out again for each
+        // FIX: worked out once, for the hint and the switch coming (see isModeSwitchComing): it was worked out again for each. FIX: and
+        // for the refresh rates skipped (see getRefreshRateSkipped): it was worked out twice with one chosen.
+        Mode targetMode = null;
+        boolean isTargetModeFound = false;
         mIsTargetModeFound = false;
+        mRateSkipped = getFrameRateSkipped();
+
+        if (mRateSkipped == null && isRefreshRateSkipChecked()) {
+            targetMode = mAutoFrameRateHelper.getTargetMode(getPlayer().getVideoFormat());
+            isTargetModeFound = true;
+            mRateSkipped = getRefreshRateSkipped(targetMode);
+        }
 
         if (isAppAfrActive()) {
-            mTargetMode = mAutoFrameRateHelper.getTargetMode(getPlayer().getVideoFormat());
+            mTargetMode = isTargetModeFound ? targetMode : mAutoFrameRateHelper.getTargetMode(getPlayer().getVideoFormat());
             mIsTargetModeFound = true;
         }
 
@@ -1079,7 +1090,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
     }
 
     /**
-     * The display refresh rates the AFR is skipped for (see PlayerData#getAfrSkipRefreshRates): those of the display's modes, several
+     * The display refresh rates the AFR doesn't switch to (see PlayerData#getAfrSkipRefreshRates): those of the display's modes, several
      * may be chosen. FIX: a mode kept after the player at a rate chosen is let go now: the app's screens stayed in it till a video
      * played.
      */
@@ -1160,14 +1171,13 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
     }
 
     /**
-     * The user chose to skip the AFR for the video's frame rate, or for the refresh rate the AFR would have the display at for it (e.g.
-     * a box that goes black at 48 Hz): the display isn't switched for it, the original mode restored as for a Short. Only reads the
-     * display's modes with a refresh rate chosen.
+     * The user chose to skip the AFR for the video's frame rate: the display isn't switched for it, the original mode restored as for
+     * a Short. No call to the system.
      *
-     * @return the rate it's skipped for, e.g. "48 fps" or "47.952 Hz", null if not skipped
+     * @return the rate it's skipped for, e.g. "48 fps", null if not skipped
      */
     @Nullable
-    private String getRateSkipped() {
+    private String getFrameRateSkipped() {
         PlayerData playerData = getPlayerData();
 
         if (playerData == null || getPlayer() == null || !playerData.isAfrEnabled() || isEmbedPlayer()) {
@@ -1176,21 +1186,42 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
 
         FormatItem format = getPlayer().getVideoFormat();
 
-        if (format == null) {
+        return format != null && isListedFrameRate(format.getFrameRate(), playerData.getAfrSkipFrameRates())
+                ? UhdHelper.formatRate(format.getFrameRate()) + " fps" : null;
+    }
+
+    /**
+     * The user chose refresh rates to skip (see getRefreshRateSkipped), and the display's modes can be read
+     */
+    private boolean isRefreshRateSkipChecked() {
+        PlayerData playerData = getPlayerData();
+
+        return playerData != null && getPlayer() != null && playerData.isAfrEnabled() && !isEmbedPlayer()
+                && getPlayer().getVideoFormat() != null && !playerData.getAfrSkipRefreshRates().isEmpty()
+                && mAutoFrameRateHelper.isSupportedAsRead();
+    }
+
+    /**
+     * The refresh rates the user chose to skip (e.g. a box that goes black at 48 Hz) aren't switched to: the next rate the display has
+     * for the video is (see DisplaySyncHelper#setSkippedRefreshRates). The AFR is skipped, the original mode restored as for a Short,
+     * only with none left: the video's mode, or the display's if none, is of a rate skipped.<br/>
+     * FIX: it was skipped for the rate alone: with 47.952 Hz skipped, 23.976 fps played at the original 60 Hz, though the display had
+     * 23.976 Hz.
+     *
+     * @param targetMode the video's mode, without the rates skipped (see AutoFrameRateHelper#getTargetMode)
+     * @return the rate it's skipped for, e.g. "47.952 Hz", null if not skipped
+     */
+    @Nullable
+    private String getRefreshRateSkipped(@Nullable Mode targetMode) {
+        if (targetMode != null) {
             return null;
         }
 
-        if (isListedFrameRate(format.getFrameRate(), playerData.getAfrSkipFrameRates())) {
-            return UhdHelper.formatRate(format.getFrameRate()) + " fps";
-        }
+        Mode unskippedMode = mAutoFrameRateHelper.getUnskippedTargetMode(getPlayer().getVideoFormat());
+        float refreshRate = mAutoFrameRateHelper.getRefreshRate(unskippedMode);
 
-        if (playerData.getAfrSkipRefreshRates().isEmpty()) {
-            return null;
-        }
-
-        float refreshRate = mAutoFrameRateHelper.getTargetRefreshRate(format);
-
-        return isListedRefreshRate(refreshRate, playerData.getAfrSkipRefreshRates()) ? UhdHelper.formatRate(refreshRate) + " Hz" : null;
+        return isListedRefreshRate(refreshRate, getPlayerData().getAfrSkipRefreshRates())
+                ? UhdHelper.formatRate(refreshRate) + " Hz" : null;
     }
 
     /**

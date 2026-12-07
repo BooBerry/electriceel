@@ -32,6 +32,7 @@ import java.util.concurrent.TimeUnit;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
@@ -44,6 +45,7 @@ public class AutoFrameRateControllerTest {
     private int mSavedPauseMs;
     private boolean mSavedAfrEnabled;
     private boolean mSavedKeepMode;
+    private boolean mSavedDoubleRate;
     private FormatItem mVideoFormat;
     private Video mVideo;
 
@@ -52,6 +54,7 @@ public class AutoFrameRateControllerTest {
         mSavedPauseMs = getPlayerData().getAfrPauseMs();
         mSavedAfrEnabled = getPlayerData().isAfrEnabled();
         mSavedKeepMode = getPlayerData().isAfrKeepModeEnabled();
+        mSavedDoubleRate = getPlayerData().isDoubleRefreshRateEnabled();
         getPlayerData().setAfrPauseMs(0);
     }
 
@@ -63,6 +66,8 @@ public class AutoFrameRateControllerTest {
         getPlayerData().setAfrKeepModeMinRate(0);
         getPlayerData().setAfrSkipFrameRate(48_000, false);
         getPlayerData().setAfrSkipRefreshRate(60_000, false);
+        getPlayerData().setAfrSkipRefreshRate(30_000, false);
+        getPlayerData().setDoubleRefreshRateEnabled(mSavedDoubleRate);
         AfrStatus.onBackend(null);
         ModeSyncManager.instance().clearKeptMode();
         setOriginalMode(null);
@@ -944,6 +949,68 @@ public class AutoFrameRateControllerTest {
     }
 
     /**
+     * A refresh rate skipped with another rate of the display left for the video: the AFR isn't skipped, the display switched to that
+     * rate (see DisplaySyncHelper#setSkippedRefreshRates). It was skipped for the rate alone.
+     */
+    @Test
+    @Config(sdk = 31)
+    public void aSkippedRefreshRateGivesWayToAnotherRateOfTheDisplay() throws Exception {
+        keepModeSetUp(false);
+        getPlayerData().setDoubleRefreshRateEnabled(false);
+        getPlayerData().setAfrSkipRefreshRate(30_000, true);
+        AutoFrameRateHelper helper = setDisplayRates(60f, 30f);
+        helper.setDoubleRefreshRateEnabled(false);
+        TestController controller = new TestController(true);
+        mVideoFormat = ExoFormatItem.fromVideoSpec("1920,1080,30,avc1", false);
+        mVideo = new Video();
+
+        controller.applyAfr();
+
+        assertEquals("None (app AFR skipped for this video)", AfrStatus.getBackend()); // not active in the test controller only
+        assertEquals(60f, helper.getTargetMode(mVideoFormat).getRefreshRate(), 0.01f);
+    }
+
+    /**
+     * But the double refresh rate goes first: 30 fps with 60 Hz skipped isn't played at 30 Hz, the AFR is skipped for 60 Hz
+     */
+    @Test
+    @Config(sdk = 31)
+    public void aSkippedDoubleRateIsntGivenUpForTheSingleRate() throws Exception {
+        keepModeSetUp(false);
+        getPlayerData().setDoubleRefreshRateEnabled(true);
+        getPlayerData().setAfrSkipRefreshRate(60_000, true);
+        AutoFrameRateHelper helper = setDisplayRates(60f, 30f);
+        helper.setDoubleRefreshRateEnabled(true);
+        TestController controller = new TestController(true);
+        mVideoFormat = ExoFormatItem.fromVideoSpec("1920,1080,30,avc1", false);
+        mVideo = new Video();
+
+        controller.applyAfr();
+
+        assertEquals("None (skipped for 60 Hz)", AfrStatus.getBackend());
+        assertNull(helper.getTargetMode(mVideoFormat));
+    }
+
+    /**
+     * The display the app's AFR switches, with modes of these refresh rates at its size, in the first one
+     */
+    private static AutoFrameRateHelper setDisplayRates(float... refreshRates) throws Exception {
+        AutoFrameRateHelper helper = AutoFrameRateHelper.instance(RuntimeEnvironment.getApplication());
+        Mode current = helper.getCurrentMode();
+        android.view.Display.Mode[] modes = new android.view.Display.Mode[refreshRates.length];
+
+        for (int i = 0; i < refreshRates.length; i++) {
+            modes[i] = displayMode(current.getModeId() + i, current.getPhysicalWidth(), current.getPhysicalHeight(), refreshRates[i]);
+        }
+
+        org.robolectric.shadows.ShadowDisplayManager.setSupportedModes(android.view.Display.DEFAULT_DISPLAY, modes);
+        // The display's mode found: not passing for nothing
+        assertEquals(refreshRates[0], helper.getCurrentMode().getRefreshRate(), 0.01f);
+
+        return helper;
+    }
+
+    /**
      * A refresh rate chosen to skip lets go of a mode kept at it: the app's screens stayed in it till a video played
      */
     @Test
@@ -959,6 +1026,13 @@ public class AutoFrameRateControllerTest {
 
         assertFalse(ModeSyncManager.instance().isKeepingMode());
         getPlayerData().setAfrSkipRefreshRate(rateMilli, false);
+    }
+
+    private static android.view.Display.Mode displayMode(int id, int width, int height, float refreshRate) throws Exception {
+        java.lang.reflect.Constructor<android.view.Display.Mode> constructor = android.view.Display.Mode.class.getDeclaredConstructor(
+                int.class, int.class, int.class, float.class);
+        constructor.setAccessible(true);
+        return constructor.newInstance(id, width, height, refreshRate);
     }
 
     /**
