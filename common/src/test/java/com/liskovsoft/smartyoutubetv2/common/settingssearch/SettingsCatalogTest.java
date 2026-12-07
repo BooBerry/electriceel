@@ -110,10 +110,10 @@ public class SettingsCatalogTest {
     }
 
     /**
-     * The text as typed: names that start with it first, any case, the words in their order only
+     * Names that start with the text typed first, any case; the words in any order find the same settings
      */
     @Test
-    public void search_matchesTheTextAsTyped() {
+    public void search_matchesTheWordsInAnyOrder() {
         SettingsCatalog catalog = SettingsCatalog.build(RuntimeEnvironment.getApplication());
         List<SettingEntry> entries = catalog.getEntries();
 
@@ -121,11 +121,9 @@ public class SettingsCatalogTest {
         assertFalse(shorts.isEmpty());
         assertTrue(shorts.get(0).title, shorts.get(0).title.toLowerCase().startsWith("hide shorts"));
 
-        for (SettingEntry entry : shorts) {
-            assertTrue(entry.toString(), entry.title.toLowerCase().contains("hide shorts"));
-        }
-
-        assertTrue(SettingsSearch.find(entries, "shorts hide", 50).isEmpty());
+        List<SettingEntry> all = SettingsSearch.find(entries, "hide shorts", entries.size());
+        List<SettingEntry> reversed = SettingsSearch.find(entries, "shorts hide", entries.size());
+        assertEquals(new HashSet<>(all), new HashSet<>(reversed));
         assertTrue(SettingsSearch.find(entries, "zzqx", 50).isEmpty());
 
         // Music isn't a setting's name: a choice of Set-up sections
@@ -251,5 +249,72 @@ public class SettingsCatalogTest {
         assertNotNull(music);
         assertEquals("Set-up sections", music.menuItemTitle);
         assertEquals(SettingEntry.KIND_TOGGLE, music.kind);
+    }
+
+    /**
+     * The app in Russian: a setting is found by its English name too, after the ones found in Russian
+     */
+    @Test
+    @Config(qualifiers = "ru")
+    public void search_byTheEnglishName() {
+        Application app = RuntimeEnvironment.getApplication();
+        List<SettingEntry> entries = SettingsCatalog.build(app).getEntries();
+        String buffer = app.getString(R.string.video_buffer);
+        String subtitles = app.getString(R.string.subtitle_category_title);
+        assertEquals("Видеобуфер", buffer);
+
+        assertTrue(titles(SettingsSearch.find(entries, "buffer", 50)).contains(buffer));
+        assertTrue(titles(SettingsSearch.find(entries, "subtitles", 50)).contains(subtitles));
+        // In Russian as before
+        assertEquals(buffer, SettingsSearch.find(entries, "видеобуф", 50).get(0).title);
+        // Two words, one in each language
+        assertTrue(titles(SettingsSearch.find(entries, "буфер video", 50)).contains(buffer));
+    }
+
+    /**
+     * Only read when the app isn't in English
+     */
+    @Test
+    public void englishNames_notInEnglish() {
+        Application app = RuntimeEnvironment.getApplication();
+
+        assertNull(SettingsEnglishNames.create(app));
+
+        for (SettingEntry entry : SettingsCatalog.build(app).getEntries()) {
+            assertNull(entry.toString(), entry.withEnglish);
+        }
+    }
+
+    /**
+     * A name made of several strings isn't one of the English names: found in Russian
+     */
+    @Test
+    @Config(qualifiers = "ru")
+    public void englishNames_namesMadeOfStrings() {
+        Application app = RuntimeEnvironment.getApplication();
+        SettingsEnglishNames english = SettingsEnglishNames.create(app);
+        assertNotNull(english);
+        List<SettingEntry> entries = SettingsCatalog.build(app).getEntries();
+        SettingEntry exit = null;
+
+        for (SettingEntry entry : entries) {
+            if (entry.title.startsWith(app.getString(R.string.player_exit_shortcut) + ":")) {
+                exit = entry;
+            }
+        }
+
+        assertNotNull(exit);
+        assertTrue(english.get(exit.texts.titles).isEmpty());
+        assertTrue(SettingsSearch.find(entries, exit.title, 50).contains(exit));
+    }
+
+    private static Set<String> titles(List<SettingEntry> entries) {
+        Set<String> result = new HashSet<>();
+
+        for (SettingEntry entry : entries) {
+            result.add(entry.title);
+        }
+
+        return result;
     }
 }

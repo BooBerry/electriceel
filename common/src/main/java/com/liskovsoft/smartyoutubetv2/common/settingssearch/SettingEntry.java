@@ -76,13 +76,30 @@ public final class SettingEntry {
     final String searchTitle;
     final List<String> searchChoices;
     /**
+     * Its title, choices and place as they're searched, with their words
+     */
+    final SettingsSearch.Texts texts;
+    /**
+     * Their English names, when the app isn't in English and one of them has another English name: null otherwise
+     */
+    @Nullable
+    final SettingsSearch.Texts english;
+    /**
+     * Both: null without English names
+     */
+    @Nullable
+    final SettingsSearch.Texts withEnglish;
+    /**
      * The same for the same setting listed twice (see SettingsSearch.getSameKey)
      */
     final String sameKey;
 
+    /**
+     * @param english null when the app is in English
+     */
     SettingEntry(int kind, String title, List<String> path, List<String> choices, int[] cards, boolean isRow,
                  @Nullable String categoryTitle, @Nullable String itemTitle, @Nullable String menuCategoryTitle,
-                 @Nullable String menuItemTitle) {
+                 @Nullable String menuItemTitle, @Nullable SettingsEnglishNames english) {
         this.kind = kind;
         this.title = title;
         this.path = Collections.unmodifiableList(path);
@@ -101,6 +118,16 @@ public final class SettingEntry {
         }
 
         this.searchChoices = Collections.unmodifiableList(searchChoices);
+        List<String> searchPath = new ArrayList<>(path.size());
+
+        for (String part : path) {
+            searchPath.add(SettingsSearch.normalize(part));
+        }
+
+        texts = new SettingsSearch.Texts(Collections.singletonList(searchTitle), this.searchChoices, searchPath);
+        this.english = english != null ? SettingsSearch.Texts.of(english.get(texts.titles), english.get(texts.choices),
+                english.get(texts.paths)) : null;
+        withEnglish = this.english != null ? texts.plus(this.english) : null;
         sameKey = SettingsSearch.getSameKey(searchTitle, path);
     }
 
