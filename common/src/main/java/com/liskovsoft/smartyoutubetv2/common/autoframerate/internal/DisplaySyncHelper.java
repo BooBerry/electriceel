@@ -254,7 +254,9 @@ public class DisplaySyncHelper implements UhdHelperListener {
      * rates that show its frames as evenly, one the display switches to seamlessly goes first (see isSeamless).<br/>
      * FIX: rates were matched by their hundredths cut off, so the 47.952 Hz of a display (48000/1001) was 4795, never the 4794 asked
      * for 23.976 fps, and the video was played at 48 Hz, one frame dropped each 42 s. The same for 49.95 Hz, and for a 24 Hz mode
-     * reported as 23.999998 Hz (2399). They're matched within {@link UhdHelper#RATE_TOLERANCE} instead.
+     * reported as 23.999998 Hz (2399). They're matched within {@link UhdHelper#RATE_TOLERANCE} instead.<br/>
+     * FIX: not for one that shows each frame fewer times: with the double refresh rate on, 23.976 fps was played at 23.976 Hz, seamless
+     * or the display's mode (e.g. kept from the video before), rather than 47.952 Hz. The double rate goes first (see getRepeats).
      *
      * @param isSeamless whether the display switches to a mode seamlessly, null if not known
      */
@@ -287,7 +289,8 @@ public class DisplaySyncHelper implements UhdHelperListener {
 
                 first = mode;
                 firstError = getCadenceError(mode.getRefreshRate(), videoRate);
-            } else if (getCadenceError(mode.getRefreshRate(), videoRate) <= firstError + CADENCE_ERROR_TOLERANCE && isSeamless.test(mode)) {
+            } else if (getCadenceError(mode.getRefreshRate(), videoRate) <= firstError + CADENCE_ERROR_TOLERANCE
+                    && getRepeats(mode.getRefreshRate(), videoRate) >= getRepeats(first.getRefreshRate(), videoRate) && isSeamless.test(mode)) {
                 Log.i(TAG, "Seamless mode " + mode + " instead of " + first);
                 return mode;
             }
@@ -354,6 +357,13 @@ public class DisplaySyncHelper implements UhdHelperListener {
         }
 
         return result;
+    }
+
+    /**
+     * How many times a refresh rate shows each frame of a frame rate: 2 for 47.952 Hz and 23.976 fps, 1 for 23.976 Hz
+     */
+    private static int getRepeats(float refreshRate, float frameRate) {
+        return frameRate > 0 ? Math.round(refreshRate / frameRate) : 0;
     }
 
     /**
@@ -770,8 +780,8 @@ public class DisplaySyncHelper implements UhdHelperListener {
 
         UhdHelper uhdHelper = getUhdHelper();
         // The first rate for the video that's seamless (e.g. 30 Hz for 30 fps, as before). With the double refresh rate on, the mode
-        // the display is in counts as one: a rate that isn't seamless (e.g. 24 Hz on 48 Hz without QMS) gives way to the mode the
-        // display is in, or a seamless one, if they show the frames as evenly (see findCloserMode).
+        // the display is in counts as one: a rate that isn't seamless gives way to the mode the display is in, or a seamless one, if
+        // they show the frames as evenly and as many times (see findCloserMode): 47.952 Hz not to 23.976 Hz.
         // FIX: not with it off: 30 fps on 60 Hz stayed at 60 Hz, as the single rate mapping has 60 Hz for 30 fps too. With it off the
         // video's own rate goes first, as before, unless another is seamless (e.g. HDMI QMS). FIX: the mode the display is in isn't
         // one then: Android 12+ says it's seamless (nothing to switch, see UhdHelper#isSeamlessSwitch), and it went first all the same.

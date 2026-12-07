@@ -8,6 +8,7 @@ import android.content.Context;
 import android.view.Window;
 import android.view.WindowManager;
 
+import com.liskovsoft.smartyoutubetv2.common.autoframerate.AutoFrameRateHelper;
 import com.liskovsoft.smartyoutubetv2.common.autoframerate.internal.DisplayHolder.Mode;
 
 import org.junit.Before;
@@ -532,6 +533,35 @@ public class DisplaySyncHelperModeListTest {
         mHelper.syncDisplayMode(mWindow, 3840, 50f);
 
         assertEquals(UHD_60.getModeId(), mWindow.getAttributes().preferredDisplayModeId);
+    }
+
+    /**
+     * With the double refresh rate on, 23.976 fps is switched to 47.952 Hz from the 23.976 Hz the display is in (e.g. kept from the
+     * video before): it stayed in it, as it showed the frames as evenly
+     */
+    @Test
+    public void theDoubleRateIsSwitchedToFromTheSingleRateTheDisplayIsIn() {
+        Mode uhd47 = new Mode(5, 3840, 2160, 48_000f / 1_001f);
+        Mode uhd23 = new Mode(6, 3840, 2160, 24_000f / 1_001f);
+        mUhdHelper.set(uhd23, UHD_60, uhd47, uhd23);
+        mHelper.setDoubleRefreshRateEnabled(true);
+
+        mHelper.syncDisplayMode(mWindow, 3840, 24_000f / 1_001f);
+
+        assertEquals(uhd47.getModeId(), mUhdHelper.mRequestedModeId);
+    }
+
+    /**
+     * A video YouTube tells as 59 fps is switched to 59.94 Hz (see AutoFrameRateHelper#toExactFrameRate): it got no mode
+     */
+    @Test
+    public void aVideoToldAs59FpsIsSwitchedTo5994Hz() {
+        Mode uhd59 = new Mode(5, 3840, 2160, 60_000f / 1_001f);
+        mUhdHelper.set(UHD_60, UHD_60, uhd59);
+
+        mHelper.syncDisplayMode(mWindow, 3840, AutoFrameRateHelper.getCorrectedFrameRate(59f, false));
+
+        assertEquals(uhd59.getModeId(), mUhdHelper.mRequestedModeId);
     }
 
     private void setWindowMode(int modeId) {

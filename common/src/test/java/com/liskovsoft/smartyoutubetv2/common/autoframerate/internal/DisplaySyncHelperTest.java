@@ -93,14 +93,28 @@ public class DisplaySyncHelperTest {
     }
 
     /**
-     * Of the rates that show the frames as evenly, the one the display switches to seamlessly (e.g. HDMI QMS)
+     * Of the rates that show the frames as evenly, the one the display switches to seamlessly (e.g. HDMI QMS): 60 Hz for 30 fps
      */
     @Test
     public void aSeamlessModeOfTheSameCadenceGoesFirst() {
-        List<Mode> modes = Arrays.asList(MODE_60, MODE_48, MODE_24);
+        mHelper.setDoubleRefreshRateEnabled(false);
+        Mode mode30 = mode(8, 30f);
+        Predicate<Mode> isSeamless = mode -> mode == MODE_60;
+
+        assertSame(MODE_60, mHelper.findCloserMode(Arrays.asList(MODE_60, mode30), 30f, isSeamless));
+    }
+
+    /**
+     * But not one that shows each frame fewer times: the double refresh rate goes first. 23.976 fps was played at 23.976 Hz, seamless
+     * or the display's mode (e.g. kept from the video before), rather than 47.952 Hz.
+     */
+    @Test
+    public void theDoubleRateIsntGivenUpForASeamlessModeShowingTheFramesFewerTimes() {
         Predicate<Mode> isSeamless = mode -> mode == MODE_60 || mode == MODE_24;
 
-        assertSame(MODE_24, mHelper.findCloserMode(modes, 24f, isSeamless));
+        assertSame(MODE_48, mHelper.findCloserMode(Arrays.asList(MODE_60, MODE_48, MODE_24), 24f, isSeamless));
+        assertSame(MODE_47_952, mHelper.findCloserMode(Arrays.asList(MODE_60, MODE_47_952, MODE_23_976), 24_000f / 1_001f,
+                mode -> mode == MODE_23_976));
     }
 
     /**
