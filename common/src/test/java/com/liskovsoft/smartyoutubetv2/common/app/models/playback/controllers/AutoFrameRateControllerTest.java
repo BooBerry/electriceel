@@ -1,6 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers;
 
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
+import com.liskovsoft.smartyoutubetv2.common.autoframerate.AutoFrameRateHelper;
 import com.liskovsoft.smartyoutubetv2.common.autoframerate.internal.DisplayHolder.Mode;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.AfrStatus;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
@@ -44,6 +45,10 @@ public class AutoFrameRateControllerTest {
     public void tearDown() {
         getPlayerData().setAfrPauseMs(mSavedPauseMs);
         Utils.sHandler.removeCallbacksAndMessages(null);
+        // FIX: the shared state these tests leave (the display read, what the overlay was told) isn't left to the next tests
+        AutoFrameRateHelper.resetInstance();
+        AfrStatus.onBackend(null);
+        AfrStatus.onModeSwitch(null);
     }
 
     @Test
@@ -135,6 +140,20 @@ public class AutoFrameRateControllerTest {
         controller.onModeEnd(true);
 
         assertEquals(null, AfrStatus.getModeSwitch());
+    }
+
+    /**
+     * Whether or not the switch in progress is known as asked for (a restore that went no further forgot it, see restoreAfr): its late
+     * report ended the next video's hold
+     */
+    @Test
+    public void aSwitchInProgressIsntWaitedForByTheNextVideo() throws Exception {
+        TestController controller = new TestController(true);
+        controller.mSwitchesCancelled = 0;
+
+        controller.onNewVideo(null);
+
+        assertEquals(1, controller.mSwitchesCancelled);
     }
 
     /**
@@ -277,6 +296,28 @@ public class AutoFrameRateControllerTest {
         ShadowLooper.idleMainLooper(2, TimeUnit.SECONDS);
 
         assertEquals(Arrays.asList(false, true), mPlayWhenReady);
+    }
+
+    /**
+     * A hold left to time out with the player hidden (e.g. Home pressed during it) isn't a switch the display didn't report: Android
+     * doesn't switch the display for a hidden player. The holds after weren't cut short.
+     */
+    @Test
+    public void aHoldTimedOutWithThePlayerHiddenIsntCounted() throws Exception {
+        TestController controller = new TestController(true);
+
+        for (int i = 0; i < AutoFrameRateController.UNCONFIRMED_SWITCHES; i++) {
+            controller.onModeStart(MODE_50HZ, false);
+            controller.mIsPlayerShown = false;
+            ShadowLooper.idleMainLooper(5, TimeUnit.SECONDS);
+            controller.mIsPlayerShown = true;
+        }
+
+        mPlayWhenReady.clear();
+        controller.onModeStart(MODE_50HZ, false);
+        ShadowLooper.idleMainLooper(2, TimeUnit.SECONDS);
+
+        assertEquals(Collections.singletonList(false), mPlayWhenReady);
     }
 
     /**
@@ -620,7 +661,7 @@ public class AutoFrameRateControllerTest {
         }
 
         @Override
-        boolean isModeSwitchComing() {
+        boolean isModeSwitchComing(Mode targetMode) {
             return mIsModeSwitchComing;
         }
 

@@ -27,6 +27,7 @@ import java.lang.ref.WeakReference;
 import java.lang.reflect.Field;
 import java.util.Locale;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.Predicate;
 
 // Source: https://developer.amazon.com/docs/fire-tv/4k-apis-for-hdmi-mode-switch.html#amazonextension
 
@@ -76,6 +77,15 @@ public class UhdHelper {
      * Refresh rates closer than this, in Hz, are the same (see {@link #isSameRate})
      */
     public static final float RATE_TOLERANCE = 0.01f;
+    /**
+     * The NTSC rates, 1000/1001 of the whole ones, as displays report them: calculated, e.g. 47.952 Hz for 48000/1001
+     */
+    public static final float NTSC_24 = 24_000f / 1_001f;
+    public static final float NTSC_25 = 25_000f / 1_001f;
+    public static final float NTSC_30 = 30_000f / 1_001f;
+    public static final float NTSC_48 = 48_000f / 1_001f;
+    public static final float NTSC_50 = 50_000f / 1_001f;
+    public static final float NTSC_60 = 60_000f / 1_001f;
 
     private static final String TAG = UhdHelper.class.getSimpleName();
     /**
@@ -518,21 +528,29 @@ public class UhdHelper {
      * says it switches to seamlessly (Android 12+, e.g. HDMI QMS). Not known before Android 12: false.
      */
     public boolean isSeamlessSwitch(Mode target) {
-        if (target == null || Build.VERSION.SDK_INT < 31) {
-            return false;
+        return target != null && getSeamlessSwitchTest().test(target);
+    }
+
+    /**
+     * isSeamlessSwitch for many modes: the display's mode is read once
+     */
+    public Predicate<Mode> getSeamlessSwitchTest() {
+        if (Build.VERSION.SDK_INT < 31) {
+            return target -> false;
         }
 
         Display display = getCurrentDisplay();
 
         if (display == null) {
-            return false;
+            return target -> false;
         }
 
         try {
-            return isSeamlessSwitch(display.getMode(), target);
+            Display.Mode current = display.getMode();
+            return target -> target != null && isSeamlessSwitch(current, target);
         } catch (RuntimeException e) { // e.g. IllegalStateException: Unable to locate mode
             Log.e(TAG, "isSeamlessSwitch: error", e);
-            return false;
+            return target -> false;
         }
     }
 
@@ -846,16 +864,19 @@ public class UhdHelper {
      */
     public static String formatRate(float rate) {
         String result = String.format(Locale.US, "%.3f", rate);
+        int point = result.indexOf('.');
 
-        if (result.contains(".")) {
-            result = result.replaceAll("0+$", "");
-
-            if (result.endsWith(".")) {
-                result = result.substring(0, result.length() - 1);
-            }
+        if (point == -1) {
+            return result;
         }
 
-        return result;
+        int end = result.length();
+
+        while (end > point + 1 && result.charAt(end - 1) == '0') {
+            end--;
+        }
+
+        return result.substring(0, end == point + 1 ? point : end);
     }
 
     public static String toResolution(Mode mode) {

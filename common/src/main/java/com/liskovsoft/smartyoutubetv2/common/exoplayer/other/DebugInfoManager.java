@@ -85,6 +85,11 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
      */
     private int mMatchContentPreference = -1;
     private boolean mHasSeamlessRates;
+    /**
+     * The display's mode as the overlay read it last (see updateDisplayModeId), for the AFR status too: not read again for it
+     */
+    @Nullable
+    private Mode mCurrentMode;
     private final List<Pair<String, String>> mVideoInfo = new ArrayList<>();
     private final List<Pair<String, String>> mDisplayModeId = new ArrayList<>();
     private final List<Pair<String, String>> mDisplayInfo = new ArrayList<>();
@@ -167,6 +172,7 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
         mPlayer.removeListener(this);
         mDebugViewGroup.removeCallbacks(this);
         mUhdHelper = null;
+        mCurrentMode = null;
     }
 
     // Player.EventListener implementation.
@@ -366,6 +372,7 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
         mDisplayModeId.clear();
 
         Mode currentMode = mUhdHelper.getCurrentMode();
+        mCurrentMode = currentMode;
         Mode[] supportedModes = mUhdHelper.getSupportedModes();
 
         String bootResolution = AppPrefs.instance(mContext).getBootResolution();
@@ -442,12 +449,13 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
 
     /**
      * See AfrStatus#describeMatch. The frame rate as the AFR takes it (corrected if the user turned the fps correction on), at the
-     * playback speed.
+     * playback speed.<br/>
+     * FIX: the display's mode as read for the rows above (see mCurrentMode), not read from the system a second time each second
      */
     @Nullable
     private String getAfrMatch() {
         Format video = mPlayer.getVideoFormat();
-        Mode mode = mUhdHelper != null ? mUhdHelper.getCurrentMode() : null;
+        Mode mode = mCurrentMode;
 
         if (video == null || mode == null || !(video.frameRate > 0)) {
             return null;

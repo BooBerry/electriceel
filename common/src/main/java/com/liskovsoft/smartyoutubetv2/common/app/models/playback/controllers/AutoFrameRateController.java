@@ -97,12 +97,6 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
      */
     private boolean mIsSwitchComing;
     /**
-     * The display's mode for the video, worked out once for the hint and the switch coming at a load (see updateHintAndBackend), as
-     * mIsTargetModeFound says: null for none
-     */
-    private Mode mTargetMode;
-    private boolean mIsTargetModeFound;
-    /**
      * The mode the display switched to for the video (see onModeEnd), null if none: a cancel while it's in it doesn't undo it on the
      * overlay (see onModeCancel)
      */
@@ -207,11 +201,10 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         Utils.removeCallbacks(mApplyAfr);
 
         // FIX: the previous video's switch, still pending, is no longer waited for: its late report ended this video's hold, and the
-        // overlay told it for this video. This video asks for its own (see applyAfr).
-        if (mRequestedMode != null) {
-            cancelPendingSwitch();
-            mRequestedMode = null;
-        }
+        // overlay told it for this video. This video asks for its own (see applyAfr). FIX: whether or not one is known as asked for: a
+        // restore that went no further (e.g. no window, see restoreAfr) forgot the one in progress, whose late report ended the hold.
+        cancelPendingSwitch();
+        mRequestedMode = null;
     }
 
     /**
@@ -228,7 +221,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         AfrStatus.onModeSwitch(null);
         mSwitchedMode = null;
         // Before the first frame: a switch the system makes for the surface's frame rate is made before the video plays
-        updateHintAndBackend();
+        Mode targetMode = updateHintAndBackend();
 
         // A block left over without a new video (e.g. the same one loaded again): its play state wasn't restored
         if (dropPlaybackBlocks() && getPlayer() != null) {
@@ -238,8 +231,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         mIsVideoLoaded = true;
         // FIX: not with the player hidden (e.g. background playback after Home): Android doesn't switch the display for it, so each video
         // start was paused till the hold's timeout (5 s), and counted as a switch not reported, which cut the hold short after
-        mIsSwitchComing = isPlayerShown() && isModeSwitchComing();
-        mIsTargetModeFound = false;
+        mIsSwitchComing = isPlayerShown() && isModeSwitchComing(targetMode);
         savePlayback();
         maybeHoldPlayback();
 
@@ -419,8 +411,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
             return;
         }
 
-        updateHintAndBackend();
-        mIsTargetModeFound = false; // the switch works it out with the display's mode as it is then
+        updateHintAndBackend(); // the switch works its mode out again, with the display's mode as it is then
         updateResample();
 
         if (!skipAfr() && getPlayerData().isAfrEnabled()) {
@@ -453,23 +444,23 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
      * FIX: the display was asked for its modes about 15 times a video start, and its mode for the video worked out about 6 times, on
      * the main thread: the modes are read once here (see AutoFrameRateHelper#isSupported), and the mode worked out once for the hint
      * and the overlay. Not with the AFR off: no call to the system, as before.
+     *
+     * @return the display's mode for the video (see AutoFrameRateHelper#getTargetMode), for the switch coming (see isModeSwitchComing):
+     * null for none, and with the app's AFR off
      */
-    private void updateHintAndBackend() {
+    @Nullable
+    private Mode updateHintAndBackend() {
         if (getPlayerData() != null && getPlayerData().isAfrEnabled()) {
             mAutoFrameRateHelper.isSupported();
         }
 
-        // FIX: worked out once, for the hint and the switch coming (see isModeSwitchComing): it was worked out again for each
-        mIsTargetModeFound = false;
-
-        if (isAppAfrActive()) {
-            mTargetMode = mAutoFrameRateHelper.getTargetMode(getPlayer().getVideoFormat());
-            mIsTargetModeFound = true;
-        }
-
-        VideoFrameRateHint hint = getFrameRateHint();
+        // FIX: worked out once, for the hint and the switch coming: it was worked out again for each
+        Mode targetMode = isAppAfrActive() ? mAutoFrameRateHelper.getTargetMode(getPlayer().getVideoFormat()) : null;
+        VideoFrameRateHint hint = getFrameRateHint(targetMode);
         updateFrameRateHint(hint);
         reportBackend(hint);
+
+        return targetMode;
     }
 
     @VisibleForTesting
@@ -511,13 +502,25 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
     @Nullable
     @VisibleForTesting
     VideoFrameRateHint getFrameRateHint() {
-        if (Build.VERSION.SDK_INT < 31 || !isAppAfrActive() || getPlayer().getVideo() == null || getPlayerData().isVideoOff()) {
-            return null;
-        }
+        return isFrameRateTold() ? toFrameRateHint(mAutoFrameRateHelper.getTargetRefreshRate(getPlayer().getVideoFormat())) : null;
+    }
 
-        float refreshRate = mIsTargetModeFound ? mAutoFrameRateHelper.getRefreshRate(mTargetMode)
-                : mAutoFrameRateHelper.getTargetRefreshRate(getPlayer().getVideoFormat());
+    /**
+     * See getFrameRateHint
+     *
+     * @param targetMode the display's mode for the video, worked out (see AutoFrameRateHelper#getTargetMode): null for none
+     */
+    @Nullable
+    private VideoFrameRateHint getFrameRateHint(@Nullable Mode targetMode) {
+        return isFrameRateTold() ? toFrameRateHint(mAutoFrameRateHelper.getRefreshRate(targetMode)) : null;
+    }
 
+    private boolean isFrameRateTold() {
+        return Build.VERSION.SDK_INT >= 31 && isAppAfrActive() && getPlayer().getVideo() != null && !getPlayerData().isVideoOff();
+    }
+
+    @Nullable
+    private static VideoFrameRateHint toFrameRateHint(float refreshRate) {
         return refreshRate > 0 ? VideoFrameRateHint.ofRate(refreshRate, VideoFrameRateHint.CHANGE_FRAME_RATE_ONLY_IF_SEAMLESS) : null;
     }
 
@@ -636,9 +639,11 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
 
     /**
      * The display mode will switch for the video loaded: the AFR is applied for it shortly (see applyAfrDelayed)
+     *
+     * @param targetMode the display's mode for the video, worked out at its load (see updateHintAndBackend)
      */
     @VisibleForTesting
-    boolean isModeSwitchComing() {
+    boolean isModeSwitchComing(@Nullable Mode targetMode) {
         if (getPlayer() == null || !getPlayerData().isAfrEnabled()) {
             return false;
         }
@@ -648,8 +653,8 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
             return mAutoFrameRateHelper.isRestoreNeeded();
         }
 
-        return mIsTargetModeFound ? mAutoFrameRateHelper.isModeSwitchNeeded(mTargetMode)
-                : mAutoFrameRateHelper.isModeSwitchNeeded(getPlayer().getVideoFormat());
+        // Null with the app's AFR off for the video too (e.g. the display's modes not known): no switch then, as before
+        return mAutoFrameRateHelper.isModeSwitchNeeded(targetMode);
     }
 
     /**
@@ -744,7 +749,9 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
 
         if (VideoStarts.MODE_SWITCH_REPORTED.equals(how)) {
             getPrefs().edit().putInt(KEY_UNCONFIRMED, 0).apply();
-        } else if (VideoStarts.MODE_SWITCH_TIMED_OUT.equals(how)) {
+        } else if (VideoStarts.MODE_SWITCH_TIMED_OUT.equals(how) && isPlayerShown()) {
+            // FIX: not with the player hidden meanwhile (e.g. Home pressed during the hold): Android doesn't switch the display for it
+            // (see onVideoLoaded), so it wasn't the display's to report, and two cut the holds after short
             getPrefs().edit().putInt(KEY_UNCONFIRMED, getUnconfirmedSwitches() + 1).apply();
         }
     }

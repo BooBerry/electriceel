@@ -256,7 +256,9 @@ public class DisplaySyncHelper implements UhdHelperListener {
      * for 23.976 fps, and the video was played at 48 Hz, one frame dropped each 42 s. The same for 49.95 Hz, and for a 24 Hz mode
      * reported as 23.999998 Hz (2399). They're matched within {@link UhdHelper#RATE_TOLERANCE} instead.<br/>
      * FIX: not for one that shows each frame fewer times: with the double refresh rate on, 23.976 fps was played at 23.976 Hz, seamless
-     * or the display's mode (e.g. kept from the video before), rather than 47.952 Hz. The double rate goes first (see getRepeats).
+     * or the display's mode (e.g. kept from the video before), rather than 47.952 Hz. The double rate goes first (see getRepeats).<br/>
+     * FIX: a rate that shows the frames evenly goes before an earlier one that doesn't (see MATCH_TOLERANCE): with the double refresh
+     * rate on and no 47.952 Hz mode, 23.976 fps was played at 48 Hz, a frame dropped each 42 s, rather than 23.976 Hz.
      *
      * @param isSeamless whether the display switches to a mode seamlessly, null if not known
      */
@@ -271,9 +273,10 @@ public class DisplaySyncHelper implements UhdHelperListener {
             return null;
         }
 
-        Mode first = null;
-        float firstError = 0;
         float videoRate = toRefreshRate(myRate);
+        List<Mode> found = new ArrayList<>();
+        int firstIndex = -1;
+        float firstError = 0;
 
         for (int rate : rates) {
             Mode mode = findModeByRate(modes, toRefreshRate(rate));
@@ -282,15 +285,31 @@ public class DisplaySyncHelper implements UhdHelperListener {
                 continue;
             }
 
-            if (first == null) {
-                if (isSeamless == null || isSeamless.test(mode)) {
-                    return mode;
-                }
+            float error = getCadenceError(mode.getRefreshRate(), videoRate);
 
-                first = mode;
-                firstError = getCadenceError(mode.getRefreshRate(), videoRate);
-            } else if (getCadenceError(mode.getRefreshRate(), videoRate) <= firstError + CADENCE_ERROR_TOLERANCE
-                    && getRepeats(mode.getRefreshRate(), videoRate) >= getRepeats(first.getRefreshRate(), videoRate) && isSeamless.test(mode)) {
+            if (firstIndex == -1 || (firstError >= MATCH_TOLERANCE && error < MATCH_TOLERANCE)) {
+                firstIndex = found.size();
+                firstError = error;
+            }
+
+            found.add(mode);
+        }
+
+        if (firstIndex == -1) {
+            return null;
+        }
+
+        Mode first = found.get(firstIndex);
+
+        if (isSeamless == null || isSeamless.test(first)) {
+            return first;
+        }
+
+        int firstRepeats = getRepeats(first.getRefreshRate(), videoRate);
+
+        for (Mode mode : found.subList(firstIndex + 1, found.size())) {
+            if (getCadenceError(mode.getRefreshRate(), videoRate) <= firstError + CADENCE_ERROR_TOLERANCE
+                    && getRepeats(mode.getRefreshRate(), videoRate) >= firstRepeats && isSeamless.test(mode)) {
                 Log.i(TAG, "Seamless mode " + mode + " instead of " + first);
                 return mode;
             }
@@ -326,17 +345,17 @@ public class DisplaySyncHelper implements UhdHelperListener {
     static float toRefreshRate(int rate) {
         switch (rate) {
             case 2397:
-                return 24_000f / 1_001f;
+                return UhdHelper.NTSC_24;
             case 2497:
-                return 25_000f / 1_001f;
+                return UhdHelper.NTSC_25;
             case 2997:
-                return 30_000f / 1_001f;
+                return UhdHelper.NTSC_30;
             case 4794:
-                return 48_000f / 1_001f;
+                return UhdHelper.NTSC_48;
             case 4994:
-                return 50_000f / 1_001f;
+                return UhdHelper.NTSC_50;
             case 5994:
-                return 60_000f / 1_001f;
+                return UhdHelper.NTSC_60;
             default:
                 return rate / 100f;
         }
@@ -788,8 +807,9 @@ public class DisplaySyncHelper implements UhdHelperListener {
         Predicate<Mode> isSeamless = null;
 
         if (uhdHelper != null) {
-            isSeamless = mIsDoubleRefreshRateEnabled ? mode -> UhdHelper.isSameMode(mode, currentMode) || uhdHelper.isSeamlessSwitch(mode)
-                    : mode -> !UhdHelper.isSameMode(mode, currentMode) && uhdHelper.isSeamlessSwitch(mode);
+            Predicate<Mode> seamless = uhdHelper.getSeamlessSwitchTest();
+            isSeamless = mIsDoubleRefreshRateEnabled ? mode -> UhdHelper.isSameMode(mode, currentMode) || seamless.test(mode)
+                    : mode -> !UhdHelper.isSameMode(mode, currentMode) && seamless.test(mode);
         }
 
         Mode closerMode = findCloserMode(resultModes, skipFps ? currentMode.getRefreshRate() : videoFramerate, isSeamless);

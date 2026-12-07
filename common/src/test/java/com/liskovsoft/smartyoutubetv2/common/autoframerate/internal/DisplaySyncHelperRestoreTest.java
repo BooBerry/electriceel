@@ -20,6 +20,7 @@ import org.robolectric.annotation.Config;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 
 /**
  * The original mode restored (see DisplaySyncHelper#restoreOriginalState)
@@ -148,8 +149,8 @@ public class DisplaySyncHelperRestoreTest {
         }
 
         @Override
-        public boolean isSeamlessSwitch(Mode target) {
-            return false;
+        public Predicate<Mode> getSeamlessSwitchTest() {
+            return target -> false;
         }
 
         @Override

@@ -22,6 +22,7 @@ import org.robolectric.annotation.Config;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.Predicate;
 
 /**
  * Modes the display doesn't list (any more), and switches it lists but doesn't make
@@ -247,8 +248,9 @@ public class DisplaySyncHelperModeListTest {
          * As Android 12+ without seamless rates (no HDMI QMS): the mode the display is in only (nothing to switch)
          */
         @Override
-        public boolean isSeamlessSwitch(Mode target) {
-            return target != null && mCurrent != null && target.getModeId() == mCurrent.getModeId();
+        public Predicate<Mode> getSeamlessSwitchTest() {
+            Mode current = mCurrent;
+            return target -> target != null && current != null && target.getModeId() == current.getModeId();
         }
 
         @Override
