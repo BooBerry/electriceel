@@ -1,11 +1,20 @@
 package com.liskovsoft.smartyoutubetv2.common.diagnostics;
 
+import android.os.Handler;
+import android.os.HandlerThread;
 import android.os.Looper;
 import android.os.SystemClock;
 import android.util.Printer;
+import android.view.FrameMetrics;
+import android.view.Window;
 
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
+
+import java.lang.ref.WeakReference;
+import java.util.ArrayDeque;
+import java.util.Iterator;
+import java.util.Locale;
 
 /**
  * What held the main thread longest while a source started: the message the main looper dispatched (its handler and callback) and how
@@ -13,8 +22,9 @@ import androidx.annotation.VisibleForTesting;
  * what ran on the main thread then wasn't known. Told with the failures of the playback's health while it's watched (see
  * #addDetails).
  * <p>
- * Watched through the main looper's message logging, from a source's prepare for WATCH_MS (see #onPrepare), then not: the looper builds
- * a line for each message it dispatches while a printer is set. Used on the main thread.
+ * Watched through the main looper's message logging, from a source's prepare, a seek or a speed change for WATCH_MS (see #onPrepare), then
+ * not: the looper builds a line for each message it dispatches while a printer is set. Meanwhile the frames of the window on top are
+ * timed (see FrameMetrics), so a hold by a Choreographer frame says what the frame did (see #addDetails). Used on the main thread.
  */
 public final class MainThreadHolds {
     /**
@@ -74,6 +84,45 @@ public final class MainThreadHolds {
     private static long sScreenFromMs = -1;
     @Nullable
     private static String sScreenLongest;
+    /**
+     * The holds of MIN_HOLD_MS and more that ended this long ago at most are kept (see #getLongestHoldSince)
+     */
+    @VisibleForTesting
+    static final long HOLD_HISTORY_MS = 10_000;
+    /**
+     * Of those: when each ended (the clock's time) and how long it was, the oldest first
+     */
+    private static final ArrayDeque<long[]> sRecentHolds = new ArrayDeque<>();
+    /**
+     * A frame and the hold it's told with are this far apart at most (see #describeHoldFrame): its times come once it's drawn
+     */
+    @VisibleForTesting
+    static final long FRAME_MATCH_MS = 2_000;
+    /**
+     * The window on top (see LastState's activity callbacks), and the one whose frames are timed while a watch goes on (see
+     * #timeFrames). The holds by a Choreographer frame of 0.4-1.9 s while the overlay and the controls were up (the Proeletronic boxes,
+     * 1589PQQ7) didn't say what the frame did: its input, animation, layout, draw.
+     */
+    @Nullable
+    private static WeakReference<Window> sWindow;
+    @Nullable
+    private static WeakReference<Window> sTimedWindow;
+    private static final Window.OnFrameMetricsAvailableListener sFrameListener =
+            (window, metrics, dropCount) -> onFrameMetrics(metrics);
+    /**
+     * The frames' times come on a thread of their own
+     */
+    @Nullable
+    private static Handler sFrameHandler;
+    /**
+     * Of the watch, the frame whose main thread's part was longest, MIN_HOLD_MS at least (see #onFrameMetrics): that part, what it was
+     * made of, and when its times came. Written on the frames' thread.
+     */
+    private static final Object sFrameLock = new Object();
+    private static long sLongestFrameMs;
+    @Nullable
+    private static String sLongestFrame;
+    private static long sLongestFrameAtMs = -1;
 
     @VisibleForTesting
     interface Clock {
@@ -106,6 +155,29 @@ public final class MainThreadHolds {
      * longest hold so far is kept, the watch goes on longer; past it, it starts over as from a prepare.
      */
     public static void onSpeedChanged() {
+        watchOn();
+    }
+
+    /**
+     * The playback was sent elsewhere (see PlayerCommands#onSeek): watched for WATCH_MS from now, as after a speed change. A failure's
+     * hold was its start's, 545 s before, and nothing said whether one went with the drops after a seek (EQ82C19S). Any thread.
+     */
+    public static void onSeek() {
+        try {
+            if (Looper.myLooper() != Looper.getMainLooper()) {
+                new Handler(Looper.getMainLooper()).post(MainThreadHolds::watchOn);
+            } else {
+                watchOn();
+            }
+        } catch (RuntimeException e) {
+            // Diagnostics only
+        }
+    }
+
+    /**
+     * Within a watch, it goes on longer, the longest hold so far kept; past it, it starts over as from a prepare
+     */
+    private static void watchOn() {
         if (!sIsWatching || sHandler == null) {
             onPrepare();
             return;
@@ -124,6 +196,12 @@ public final class MainThreadHolds {
         sLongestAtMs = -1;
         sLongestUi = null;
         sPreparedMs = sClock.now();
+
+        synchronized (sFrameLock) {
+            sLongestFrameMs = 0;
+            sLongestFrame = null;
+            sLongestFrameAtMs = -1;
+        }
 
         if (!sIsWatching && !sIsScreenWatching) {
             sDispatchMs = -1;
@@ -144,6 +222,131 @@ public final class MainThreadHolds {
         } catch (RuntimeException e) {
             // Diagnostics only
             sIsWatching = false;
+        }
+
+        if (sIsWatching) {
+            timeFrames();
+        }
+    }
+
+    /**
+     * An activity is on top (see LastState): its window's frames are timed while a watch goes on
+     */
+    public static void onWindowResumed(@Nullable Window window) {
+        sWindow = window != null ? new WeakReference<>(window) : null;
+
+        if (sIsWatching) {
+            timeFrames();
+        }
+    }
+
+    /**
+     * The activity is no longer on top: its frames aren't timed
+     */
+    public static void onWindowPaused(@Nullable Window window) {
+        if (window == null) {
+            return;
+        }
+
+        if (sWindow != null && sWindow.get() == window) {
+            sWindow = null;
+        }
+
+        if (sTimedWindow != null && sTimedWindow.get() == window) {
+            stopTimingFrames();
+        }
+    }
+
+    /**
+     * The frames of the window on top are timed (see #onFrameMetrics), from now till the watch stops
+     */
+    private static void timeFrames() {
+        Window window = sWindow != null ? sWindow.get() : null;
+        Window timed = sTimedWindow != null ? sTimedWindow.get() : null;
+
+        if (window == null || window == timed) {
+            return;
+        }
+
+        stopTimingFrames();
+
+        try {
+            if (sFrameHandler == null) {
+                HandlerThread thread = new HandlerThread("FrameMetrics");
+                thread.start();
+                sFrameHandler = new Handler(thread.getLooper());
+            }
+
+            window.addOnFrameMetricsAvailableListener(sFrameListener, sFrameHandler);
+            sTimedWindow = new WeakReference<>(window);
+        } catch (RuntimeException e) {
+            // Diagnostics only: e.g. a window with no view yet
+        }
+    }
+
+    private static void stopTimingFrames() {
+        Window window = sTimedWindow != null ? sTimedWindow.get() : null;
+        sTimedWindow = null;
+
+        if (window == null) {
+            return;
+        }
+
+        try {
+            window.removeOnFrameMetricsAvailableListener(sFrameListener);
+        } catch (RuntimeException e) {
+            // Diagnostics only: e.g. its view gone
+        }
+    }
+
+    /**
+     * A frame of the window was drawn, on the frames' thread: the main thread's part of it (its input, animation, layout and measure,
+     * draw and sync), kept when it's the longest of the watch and MIN_HOLD_MS at least
+     */
+    private static void onFrameMetrics(FrameMetrics metrics) {
+        long inputMs = toMs(metrics.getMetric(FrameMetrics.INPUT_HANDLING_DURATION));
+        long animationMs = toMs(metrics.getMetric(FrameMetrics.ANIMATION_DURATION));
+        long layoutMs = toMs(metrics.getMetric(FrameMetrics.LAYOUT_MEASURE_DURATION));
+        long drawMs = toMs(metrics.getMetric(FrameMetrics.DRAW_DURATION));
+        long syncMs = toMs(metrics.getMetric(FrameMetrics.SYNC_DURATION));
+        long mainMs = inputMs + animationMs + layoutMs + drawMs + syncMs;
+
+        if (mainMs < MIN_HOLD_MS) {
+            return;
+        }
+
+        synchronized (sFrameLock) {
+            if (mainMs <= sLongestFrameMs) {
+                return;
+            }
+
+            sLongestFrameMs = mainMs;
+            // E.g. "input 0 ms, animation 12 ms, layout 1412 ms, draw 230 ms, sync 4 ms, first draw"
+            sLongestFrame = String.format(Locale.US, "input %d ms, animation %d ms, layout %d ms, draw %d ms, sync %d ms%s", inputMs,
+                    animationMs, layoutMs, drawMs, syncMs, metrics.getMetric(FrameMetrics.FIRST_DRAW_FRAME) == 1 ? ", first draw" : "");
+            sLongestFrameAtMs = sClock.now();
+        }
+    }
+
+    private static long toMs(long ns) {
+        return ns > 0 ? ns / 1_000_000 : 0;
+    }
+
+    /**
+     * Of a hold by a Choreographer frame, what the frame did (see #onFrameMetrics), when its times came within FRAME_MATCH_MS of the
+     * hold's end. Null for another hold, or no frame that long.
+     *
+     * @param heldBy the message, as the looper tells it
+     * @param heldAtMs when the hold ended, now for one going on
+     */
+    @Nullable
+    private static String describeHoldFrame(@Nullable String heldBy, long heldAtMs) {
+        if (heldBy == null || !heldBy.contains("Choreographer")) {
+            return null;
+        }
+
+        synchronized (sFrameLock) {
+            return sLongestFrame != null && Math.abs(sLongestFrameAtMs - heldAtMs) <= FRAME_MATCH_MS ? sLongestFrame : null;
         }
     }
 
@@ -215,6 +418,7 @@ public final class MainThreadHolds {
         }
 
         sIsWatching = false;
+        stopTimingFrames();
         stopLogging();
     }
 
@@ -267,6 +471,11 @@ public final class MainThreadHolds {
         } else if (line.startsWith(FINISHED) && sDispatchMs >= 0) {
             long heldMs = sClock.now() - sDispatchMs;
 
+            if (heldMs >= MIN_HOLD_MS) {
+                sRecentHolds.addLast(new long[]{sClock.now(), heldMs});
+                pruneRecentHolds(sClock.now());
+            }
+
             if (sIsWatching && sDispatchMs >= sPreparedMs && heldMs > sLongestMs) {
                 sLongestMs = heldMs;
                 sLongest = sDispatching;
@@ -286,6 +495,38 @@ public final class MainThreadHolds {
     }
 
     /**
+     * The longest hold of the main thread, MIN_HOLD_MS and more, that went on at fromMs or after (in the clock's time, elapsed
+     * realtime): of the ones that ended in the last HOLD_HISTORY_MS, and the one going on now. For drops that came with one (see
+     * PlaybackHealth): addDetails tells the longest since the prepare, which may be long before them. 0 for none, and when not watched
+     * (holds are seen while a watch goes on only). On the main thread.
+     */
+    public static long getLongestHoldSince(long fromMs) {
+        long now = sClock.now();
+        pruneRecentHolds(now);
+        long longestMs = 0;
+
+        for (long[] hold : sRecentHolds) {
+            if (hold[0] >= fromMs) {
+                longestMs = Math.max(longestMs, hold[1]);
+            }
+        }
+
+        long goingMs = sDispatchMs >= 0 && now >= fromMs ? now - sDispatchMs : 0;
+
+        return goingMs >= MIN_HOLD_MS ? Math.max(longestMs, goingMs) : longestMs;
+    }
+
+    private static void pruneRecentHolds(long now) {
+        for (Iterator<long[]> holds = sRecentHolds.iterator(); holds.hasNext(); ) {
+            if (now - holds.next()[0] > HOLD_HISTORY_MS) {
+                holds.remove();
+            } else {
+                break; // the oldest first
+            }
+        }
+    }
+
+    /**
      * The longest hold since the source was prepared, as a health failure's details: mainThreadHoldMs and mainThreadHeldBy (the message:
      * its handler, callback and what, as the looper tells it). None under MIN_HOLD_MS, or when not watched.
      */
@@ -299,11 +540,18 @@ public final class MainThreadHolds {
         }
 
         boolean isGoing = heldMs != sLongestMs;
+        String heldBy = isGoing ? sDispatching : sLongest;
         failure.detail("mainThreadHoldMs", heldMs);
-        failure.detail("mainThreadHeldBy", isGoing ? sDispatching : sLongest);
+        failure.detail("mainThreadHeldBy", heldBy);
         // When it ended (0 for one going on), and what the screen showed then
         failure.detail("mainThreadHoldAgoMs", isGoing ? 0 : sLongestAtMs >= 0 ? sClock.now() - sLongestAtMs : null);
         failure.detail("mainThreadHoldUi", isGoing ? describeUi() : sLongestUi);
+        // A Choreographer frame's: what the frame did, e.g. "input 0 ms, animation 12 ms, layout 1412 ms, draw 230 ms, sync 4 ms"
+        String frame = describeHoldFrame(heldBy, isGoing ? sClock.now() : sLongestAtMs);
+
+        if (frame != null) {
+            failure.detail("mainThreadHoldFrame", frame);
+        }
     }
 
     @Nullable
@@ -332,6 +580,16 @@ public final class MainThreadHolds {
         sUiDescriber = null;
         sPreparedMs = -1;
         sScreenFromMs = -1;
+        sWindow = null;
+        sTimedWindow = null;
+        sRecentHolds.clear();
+
+        synchronized (sFrameLock) {
+            sLongestFrameMs = 0;
+            sLongestFrame = null;
+            sLongestFrameAtMs = -1;
+        }
+
         sClock = SystemClock::elapsedRealtime;
     }
 }

@@ -125,6 +125,12 @@ dependencies {
     implementation project(':youtubeapi')
     implementation project(':filepicker-lib')
 
+    // The typo distance of the settings search (DamerauLevenshteinDistance). The classes used import nothing from
+    // commons-lang3, and minifyEnabled is off, so it would ship whole: left out.
+    implementation('org.apache.commons:commons-text:' + commonsTextVersion) {
+        exclude group: 'org.apache.commons', module: 'commons-lang3'
+    }
+
     implementation 'io.reactivex.rxjava2:rxandroid:' + rxAndroidVersion
     implementation 'io.reactivex.rxjava2:rxjava:' + rxJavaVersion
 

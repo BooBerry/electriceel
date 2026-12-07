@@ -34,6 +34,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.Collaborator
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.VideoMenuPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.VideoMenuPresenter.VideoMenuCallback;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.AutoFrameRateSettingsPresenter;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlayerCommands;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStart;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStarts;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.StyledCaptions;
@@ -194,6 +195,7 @@ public class PlayerUIController extends BasePlayerController {
         // Match found
         if (matchedFormat != null) {
             FormatItem format = enabled ? FormatItem.SUBTITLE_NONE : matchedFormat;
+            onSubtitlesPicked(format);
             getPlayer().setFormat(format);
             getPlayerData().setFormat(format);
             getPlayer().setButtonState(R.id.lb_control_closed_captioning, !FormatItem.SUBTITLE_NONE.equals(matchedFormat) && !enabled ? PlayerUI.BUTTON_ON : PlayerUI.BUTTON_OFF);
@@ -201,6 +203,20 @@ public class PlayerUIController extends BasePlayerController {
         } else {
             // Match not found
             onSubtitleLongClicked();
+        }
+    }
+
+    /**
+     * The user picked the subtitles of the video, on or off: a command of the player's (see PlayerCommands#onSubtitles), and over the
+     * error fixer's off for the video (see PlayerData#setSubtitlesOffFor)
+     */
+    private void onSubtitlesPicked(FormatItem format) {
+        Video video = getVideo();
+        boolean isOn = format != null && !FormatItem.SUBTITLE_NONE.equals(format) && !format.isDefault();
+        PlayerCommands.onSubtitles(PlayerCommands.SOURCE_APP, isOn, getPlayer() != null ? getPlayer().getPositionMs() : -1);
+
+        if (video != null) {
+            getPlayerData().clearSubtitlesOffFor(video.videoId);
         }
     }
 
@@ -225,6 +241,7 @@ public class PlayerUIController extends BasePlayerController {
                     UiOptionItem.from(subtitleOrigFormats,
                             option -> {
                                 FormatItem format = UiOptionItem.toFormat(option);
+                                onSubtitlesPicked(format);
                                 enableSubtitleForChannel(!format.isDefault());
                                 getPlayer().setFormat(format);
                                 getPlayerData().setFormat(format);
@@ -242,6 +259,7 @@ public class PlayerUIController extends BasePlayerController {
                     UiOptionItem.from(subtitleAutoFormats,
                             option -> {
                                 FormatItem format = UiOptionItem.toFormat(option);
+                                onSubtitlesPicked(format);
                                 enableSubtitleForChannel(!format.isDefault());
                                 getPlayer().setFormat(format);
                                 getPlayerData().setFormat(format);

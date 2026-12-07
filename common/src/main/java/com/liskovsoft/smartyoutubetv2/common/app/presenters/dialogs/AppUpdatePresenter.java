@@ -85,6 +85,16 @@ public class AppUpdatePresenter extends BasePresenter<Void> implements AppUpdate
             return;
         }
 
+        // A build with no update channel (the beta flavor, see its update_urls.xml): nothing to check, and a check of no manifest
+        // would only record an error (M6W1A8VB #1 and ~45 beta submissions after it read a 404 at every start)
+        if (mUpdateManifestUrls == null || mUpdateManifestUrls.length == 0) {
+            if (forceCheck) {
+                MessageHelpers.showMessage(getContext(), R.string.update_no_channel);
+            }
+
+            return;
+        }
+
         mIsForceCheck = forceCheck;
         mTrigger = forceCheck ? UpdateErrors.TRIGGER_MANUAL : UpdateErrors.TRIGGER_STARTUP;
 

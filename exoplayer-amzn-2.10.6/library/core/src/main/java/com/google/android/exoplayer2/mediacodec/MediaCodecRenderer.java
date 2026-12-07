@@ -1058,6 +1058,9 @@ public abstract class MediaCodecRenderer extends BaseRenderer {
 
   private void initCodec(MediaCodecInfo codecInfo, MediaCrypto crypto) throws Exception {
     long codecInitializingTimestamp;
+    // MOD: the init split into its calls (see CodecInitTimes)
+    long codecCreatedTimestamp;
+    long codecConfiguredTimestamp;
     long codecInitializedTimestamp;
     MediaCodec codec = null;
     // SmartTube fix: sets the field (a local used to shadow it), so errors and logs name the decoder
@@ -1075,9 +1078,11 @@ public abstract class MediaCodecRenderer extends BaseRenderer {
       TraceUtil.beginSection("createCodec:" + codecName);
       codec = MediaCodec.createByCodecName(codecName);
       TraceUtil.endSection();
+      codecCreatedTimestamp = SystemClock.elapsedRealtime();
       TraceUtil.beginSection("configureCodec");
       configureCodec(codecInfo, codec, inputFormat, crypto, codecOperatingRate);
       TraceUtil.endSection();
+      codecConfiguredTimestamp = SystemClock.elapsedRealtime();
       TraceUtil.beginSection("startCodec");
       codec.start();
       TraceUtil.endSection();
@@ -1126,6 +1131,12 @@ public abstract class MediaCodecRenderer extends BaseRenderer {
     waitingForFirstSyncSample = true;
 
     decoderCounters.decoderInitCount++;
+    // MOD: which of its calls the init waited for (see CodecInitTimes)
+    CodecInitTimes.onInit(
+        getTrackType(),
+        codecCreatedTimestamp - codecInitializingTimestamp,
+        codecConfiguredTimestamp - codecCreatedTimestamp,
+        codecInitializedTimestamp - codecConfiguredTimestamp);
     long elapsed = codecInitializedTimestamp - codecInitializingTimestamp;
     onCodecInitialized(codecName, codecInitializedTimestamp, elapsed);
   }

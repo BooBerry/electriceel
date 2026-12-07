@@ -140,7 +140,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
     private HQDialogController mHQDialogController;
     private final Runnable mPlaybackResumeHandler = () -> {
         if (getPlayer() != null) {
-            restorePlayback();
+            restorePlayback("pause over");
         }
     };
 
@@ -295,7 +295,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         } else {
             // FIX: Android doesn't switch the display for a player hidden (see onVideoLoaded): neither paused for nor counted. Held for once
             // it's shown again in another mode (see onPlayerShown).
-            restorePlayback();
+            restorePlayback("player hidden");
             releasePlayback("player hidden");
         }
         VideoStarts.onModeSwitchRequested(UhdHelper.toResolution(newMode));
@@ -349,7 +349,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         if (isAppAfrActive()) {
             keepOrClearMode(getCurrentMode());
         }
-        restorePlayback();
+        restorePlayback("no mode switch");
         releasePlayback("cancelled");
     }
 
@@ -472,7 +472,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
             // switches stops it again (see onModeStart), one that doesn't left it stopped for good with a pause chosen by the user.
             // FIX: let go after the restore asked, not before: a switch back held for at load (see isModeSwitchComing) played on into it.
             if (!restoreAfr()) {
-                restorePlayback();
+                restorePlayback("no mode switch");
                 releasePlayback("cancelled");
             }
         }
@@ -718,6 +718,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
                 mIsPlay = mIsHeld ? mIsHeldPlay : mStateController.isPlayEnabled();
                 mIsPlayBlocked = true;
                 updatePlayBlock();
+                VideoStarts.onAfrPauseStart(getPlayerData().getAfrPauseMs());
             }
             getPlayer().setPlayWhenReady(false);
             delayMs = getPlayerData().getAfrPauseMs();
@@ -840,6 +841,10 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
             VideoStarts.onModeSwitchEnd("next video");
         }
 
+        if (mIsPlayBlocked) {
+            VideoStarts.onAfrPauseEnd("next video");
+        }
+
         mIsHeld = false;
         mIsPlayBlocked = false;
         updatePlayBlock();
@@ -882,6 +887,9 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         if (getPlayerData().getAfrPauseMs() > 0 && mIsSwitchComing) {
             mIsPlayBlocked = true;
             updatePlayBlock();
+            // The start waits for it: a row of its own. Starts ready with their first frame up and a full buffer played seconds later,
+            // and no row said why (6PYNS53T, 1P5GQ87Z, G58H8T4Y).
+            VideoStarts.onAfrPauseStart(getPlayerData().getAfrPauseMs());
             // FIX: the play state was restored before (see VideoStateController#restorePosition): the video played till the AFR was
             // applied, up to half a second on, and that part, its sound with it, was lost to the switch, whatever the pause chosen
             getPlayer().setPlayWhenReady(false);
@@ -894,13 +902,18 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
     /**
      * FIX: undoes the block of savePlayback or maybePausePlayback, and nothing else: a call when the AFR was applied again (e.g. on the
      * quality dialog closed) played a video the user had paused since it started.
+     *
+     * @param how why the pause ends, for the start's row (see VideoStarts#onAfrPauseEnd)
      */
-    private void restorePlayback() {
+    private void restorePlayback(String how) {
         if (!mIsPlayBlocked) {
             return;
         }
 
         mIsPlayBlocked = false;
+        // Before the play: a start that plays at once ends with it. Before the block's let go too: the last one restores the play state
+        // (see VideoStateController#blockPlay).
+        VideoStarts.onAfrPauseEnd(how);
         updatePlayBlock();
 
         // FIX: still held for the switch (see holdPlayback): it plays once it's reported

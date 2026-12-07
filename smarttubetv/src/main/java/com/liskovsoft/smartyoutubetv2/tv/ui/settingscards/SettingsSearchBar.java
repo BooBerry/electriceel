@@ -128,6 +128,8 @@ public class SettingsSearchBar {
     public static SettingsSearchBar attach(View root, TextView titleView, Consumer<Runnable> runWithPassword) {
         SettingsSearchBar bar = new SettingsSearchBar(root, titleView, runWithPassword);
         bar.setup();
+        // Before the first search
+        SettingsCatalog.prefetch(bar.mContext);
 
         return bar;
     }

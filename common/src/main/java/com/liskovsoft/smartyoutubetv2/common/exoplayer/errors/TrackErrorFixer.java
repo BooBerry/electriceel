@@ -13,6 +13,7 @@ import com.google.android.exoplayer2.upstream.HttpDataSource.InvalidResponseCode
 import com.google.android.exoplayer2.util.MimeTypes;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.FormatAttempts;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlayerFailure;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.TrackSelectorManager;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.TrackSelectorUtil;
@@ -27,10 +28,22 @@ import java.util.Set;
 public class TrackErrorFixer extends DefaultMediaSourceEventListener {
     private static final int BLACKLIST_CHECK_MS = 1_000;
     private static final int BLACKLIST_CLEAR_MS = 10_000;
+    /**
+     * A codec whose segments a live stream's server failed (500, 503) this recently isn't swapped back to (see #mFailedCodecs): RFH1606Q
+     * #1-#4 answered 503 every 15-20 s on both codecs, and VP9 and AVC swapped back and forth 20 times in 7 min
+     */
+    private static final long FAILED_CODEC_MS = 5 * 60 * 1_000;
     private static final String TAG = TrackErrorFixer.class.getSimpleName();
     private final TrackSelectorManager mTrackSelectorManager;
     private long mSelectionTimeMs;
     private final Map<MediaTrack, Long> mBlacklistedTracks = new HashMap<>();
+    /**
+     * Of the video in mFailedCodecsVideoId, the codecs whose segments its server failed, by #getCodecKey, and when (System
+     * #currentTimeMillis): not swapped to again within FAILED_CODEC_MS (see #selectDifferentCodec)
+     */
+    private final Map<String, Long> mFailedCodecs = new HashMap<>();
+    @Nullable
+    private String mFailedCodecsVideoId;
     private OnHttpError mOnHttpError;
     @Nullable
     private LiveCheck mLiveCheck;
@@ -70,7 +83,8 @@ public class TrackErrorFixer extends DefaultMediaSourceEventListener {
      * Another codec for the track whose segment failed: a live stream's segment that isn't there (404, e.g. DrLupo's streams, whose
      * last audio segment did so), or one its server failed (500, 503). Not a regular video's 500 or 503: every format of it fails
      * the same (97MSK8B6 #1, #2: AVC answered 503 too, 7 s after VP9 did; 0CW972QK: every format, on three clients), and the swap
-     * marked formats that play as failed. Nor a load of another track (e.g. subtitles), which no codec of the media fixes.
+     * marked formats that play as failed. Nor a load of another track (e.g. subtitles), which no codec of the media fixes. Nor a codec
+     * whose segments the server failed lately (see #selectDifferentCodec).
      *
      * @param track of the load that failed (see #trackOf): its own, not its URL's, which names the mime type only in the path of a
      *              YouTube manifest's segments. The app's own manifests have it in the query (mime=audio%2Fwebm, see
@@ -78,6 +92,15 @@ public class TrackErrorFixer extends DefaultMediaSourceEventListener {
      *              VP9 to AVC).
      */
     public boolean fixError(Exception e, String track) {
+        return fixError(e, track, null);
+    }
+
+    /**
+     * See #fixError(Exception, String)
+     *
+     * @param loaded the format the failed load was of (see MediaLoadData#trackFormat), null when not known: the track in use's then
+     */
+    public boolean fixError(Exception e, String track, @Nullable Format loaded) {
         if (!(e instanceof InvalidResponseCodeException)) {
             return false;
         }
@@ -90,9 +113,15 @@ public class TrackErrorFixer extends DefaultMediaSourceEventListener {
 
         int responseCode = ((InvalidResponseCodeException) e).responseCode;
         boolean isLive = mLiveCheck != null && mLiveCheck.isLive();
+        boolean isServerError = isLive && (responseCode == 503 || responseCode == 500);
 
-        if (responseCode != 404 && !(isLive && (responseCode == 503 || responseCode == 500))) {
+        if (responseCode != 404 && !isServerError) {
             return false;
+        }
+
+        // Remembered whether it's swapped now or not (e.g. a swap a moment ago): its server fails it
+        if (isServerError) {
+            rememberFailedCodec(loaded, isAudio);
         }
 
         if (System.currentTimeMillis() - mSelectionTimeMs < BLACKLIST_CHECK_MS) {
@@ -100,6 +129,58 @@ public class TrackErrorFixer extends DefaultMediaSourceEventListener {
         }
 
         return selectDifferentCodec(isAudio);
+    }
+
+    /**
+     * The codec of the load that failed on the server: not swapped back to for FAILED_CODEC_MS, for this video. Another video's are
+     * forgotten.
+     *
+     * @param loaded the load's format, null when not known: the track in use's
+     */
+    private void rememberFailedCodec(@Nullable Format loaded, boolean isAudio) {
+        String videoId = FormatAttempts.getVideoId();
+
+        if (!Helpers.equals(videoId, mFailedCodecsVideoId)) {
+            mFailedCodecs.clear();
+            mFailedCodecsVideoId = videoId;
+        }
+
+        Format failed = loaded;
+
+        if (failed == null || failed.codecs == null) {
+            MediaTrack current = getSelectedTrack(isAudio ? mTrackSelectorManager.getAudioTracks() : mTrackSelectorManager.getVideoTracks());
+            failed = current != null ? current.format : null;
+        }
+
+        String key = getCodecKey(failed, isAudio);
+
+        if (key != null) {
+            mFailedCodecs.put(key, System.currentTimeMillis());
+        }
+    }
+
+    /**
+     * Its server failed the codec of this video within FAILED_CODEC_MS (see #rememberFailedCodec)
+     */
+    private boolean isFailedLately(@Nullable Format format, boolean isAudio) {
+        String key = getCodecKey(format, isAudio);
+        Long failedMs = key != null && Helpers.equals(FormatAttempts.getVideoId(), mFailedCodecsVideoId) ? mFailedCodecs.get(key) : null;
+
+        return failedMs != null && System.currentTimeMillis() - failedMs < FAILED_CODEC_MS;
+    }
+
+    /**
+     * What a swap tells apart (see #isOtherCodec): of a video, its codec family and size, e.g. "video vp9 1080"; of an audio, its codec
+     * string, e.g. "audio mp4a.40.2". Null when not known.
+     */
+    @Nullable
+    private static String getCodecKey(@Nullable Format format, boolean isAudio) {
+        if (format == null || format.codecs == null) {
+            return null;
+        }
+
+        return isAudio ? "audio " + format.codecs
+                : "video " + TrackSelectorUtil.codecNameShort(format.codecs) + " " + Math.max(format.width, format.height);
     }
 
     //public boolean fixError(ExoPlaybackException error) {
@@ -134,9 +215,11 @@ public class TrackErrorFixer extends DefaultMediaSourceEventListener {
                 continue;
             }
 
-            // Voice boost is opt-in. The new track becomes the origin for later matches.
+            // Voice boost is opt-in. The new track becomes the origin for later matches. Not a codec its server failed lately (see
+            // #rememberFailedCodec): every one did, it's left to the loader's retries. RFH1606Q #53-#67: a live HLS stream's audio 503'd
+            // about once a minute, and the swaps went back and forth between its two AAC renditions, 6 times with a ~0.8 s rebuffer each.
             if (isOtherCodec(currentTrack.format, track.format, isAudio)
-                    && !TrackSelectorUtil.isUnwantedVb(currentTrack.format, track.format)) {
+                    && !TrackSelectorUtil.isUnwantedVb(currentTrack.format, track.format) && !isFailedLately(track.format, isAudio)) {
                 nextTrack = track;
                 break;
             }
@@ -324,7 +407,7 @@ public class TrackErrorFixer extends DefaultMediaSourceEventListener {
         MediaTrack failed = PlayerFailure.TRACK_AUDIO.equals(track) ? getSelectedTrack(mTrackSelectorManager.getAudioTracks()) :
                 PlayerFailure.TRACK_VIDEO.equals(track) ? getSelectedTrack(mTrackSelectorManager.getVideoTracks()) : null;
 
-        boolean switched = fixError(error, track);
+        boolean switched = fixError(error, track, mediaLoadData != null ? mediaLoadData.trackFormat : null);
 
         if (mOnHttpError == null) {
             return;

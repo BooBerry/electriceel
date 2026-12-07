@@ -146,6 +146,16 @@ public final class FormatAttempts {
      */
     private static final int FAR_TOO_SLOW_RATIO = 4;
     /**
+     * Buffering, a load in flight with no byte for this long has stopped (see #isLoadStopped)
+     */
+    @VisibleForTesting
+    static final long STOPPED_LOAD_MS = 2_000;
+    /**
+     * Buffering, no load in flight and none finished for this long: the loads have stopped (see #isLoadStopped)
+     */
+    @VisibleForTesting
+    static final long NO_LOAD_MS = 5_000;
+    /**
      * Of an attempt: a server more is a redirect or another reload
      */
     @VisibleForTesting
@@ -203,6 +213,29 @@ public final class FormatAttempts {
     @Nullable
     private static Attempt sLeftAttempt;
     private static long sSelectedAt;
+    /**
+     * Since when the player buffers to play (see #onBuffering), -1 while it doesn't (playing, paused, stopped): see #isLoadStopped
+     */
+    private static long sBufferingSince = -1;
+    /**
+     * When a segment last finished loading, with media or not (see #onLoad), and when the source was last prepared: -1 for not since
+     * the video began
+     */
+    private static long sLastLoadEndMs = -1;
+    private static long sPreparedMs = -1;
+    /**
+     * The decoders the player has (see #onDecoder), and the codec family of the formats they were made for (e.g. "avc", "opus"): the
+     * player keeps them from one source to the next (see ExoPlayerController#resetPlayerState), and a kept one decodes the next attempt
+     * of its family without being told again. Null for none.
+     */
+    @Nullable
+    private static String sVideoDecoderInUse;
+    @Nullable
+    private static String sVideoDecoderFamily;
+    @Nullable
+    private static String sAudioDecoderInUse;
+    @Nullable
+    private static String sAudioDecoderFamily;
 
     interface Clock {
         long now();
@@ -246,8 +279,16 @@ public final class FormatAttempts {
          * wasn't, or whose sound didn't come back
          */
         long soundBackMs = -1;
+        /**
+         * Its audio was marked failed for a silence from its start (see #onAudioSilent): its sound coming back takes the mark back
+         */
+        boolean isAudioFailedSilent;
         int stalls;
         long stallMs;
+        /**
+         * Paused in a stall (see #onPausedInBuffering): played again while it still buffers, the stall goes on, it isn't another
+         */
+        boolean isStallPaused;
         long loadedBytes;
         long loadMs;
         /**
@@ -258,10 +299,18 @@ public final class FormatAttempts {
          * The video's segments of them whose place in the video is known: {when, bytes, ms of the video}
          */
         final ArrayDeque<long[]> recentVideoLoads = new ArrayDeque<>();
+        /**
+         * Of each track's last load that brought media (see #onLoad): when it finished and where it ends in the video
+         */
         long videoLoadedAt = -1;
         long audioLoadedAt = -1;
         long videoLoadedToMs = -1;
         long audioLoadedToMs = -1;
+        /**
+         * Of each track, the loads that brought no media since its last one that did: a SABR live stream's head waits (see #onLoad)
+         */
+        int videoHeadWaits;
+        int audioHeadWaits;
         boolean hasPlayed;
         boolean isVideoRendered;
         /**
@@ -351,6 +400,9 @@ public final class FormatAttempts {
         }
 
         useSource(attempt);
+        // Its decoders, when the player kept the ones of its codecs: it isn't told of them again (see #onDecoder)
+        attempt.videoDecoder = getKeptDecoder(true, attempt.video);
+        attempt.audioDecoder = getKeptDecoder(false, attempt.audio);
 
         if (last != null) {
             // The user's pick in the quality menu, the formats that failed too: theirs, a play of its own, not a retry of the app's
@@ -474,6 +526,7 @@ public final class FormatAttempts {
     public static void onPrepare() {
         sSource++;
         sSourceHosts = new ArrayList<>();
+        sPreparedMs = sClock.now();
     }
 
     /**
@@ -551,7 +604,20 @@ public final class FormatAttempts {
     public static void onDecoder(boolean isVideo, @Nullable String name) {
         Attempt last = getLast();
 
-        if (last == null || name == null) {
+        if (name == null) {
+            return;
+        }
+
+        // The player's, whatever the attempt: of formats not known (no attempt yet), it's given to none (see #getKeptDecoder)
+        if (isVideo) {
+            sVideoDecoderInUse = name;
+            sVideoDecoderFamily = last != null ? getFamily(true, last.video) : null;
+        } else {
+            sAudioDecoderInUse = name;
+            sAudioDecoderFamily = last != null ? getFamily(false, last.audio) : null;
+        }
+
+        if (last == null) {
             return;
         }
 
@@ -560,6 +626,46 @@ public final class FormatAttempts {
         } else {
             last.audioDecoder = name;
         }
+    }
+
+    /**
+     * The player's decoders were released (see ExoPlayerController#releasePlayer): the next attempt's are made anew, and told
+     */
+    public static void onDecodersReleased() {
+        sVideoDecoderInUse = null;
+        sVideoDecoderFamily = null;
+        sAudioDecoderInUse = null;
+        sAudioDecoderFamily = null;
+    }
+
+    /**
+     * The decoder the player has for the format's codec family (see #onDecoder): a decoder is kept only for a format of its own codec
+     * (see MediaCodecRenderer#canKeepCodec), one that isn't is replaced and told. Null for none.
+     */
+    @Nullable
+    private static String getKeptDecoder(boolean isVideo, @Nullable String format) {
+        String family = getFamily(isVideo, format);
+        String inUse = isVideo ? sVideoDecoderInUse : sAudioDecoderInUse;
+
+        return family != null && family.equals(isVideo ? sVideoDecoderFamily : sAudioDecoderFamily) ? inUse : null;
+    }
+
+    /**
+     * E.g. "avc" of "1920x1080 avc1 30fps", "opus" of "opus 160k": null when unknown
+     */
+    @Nullable
+    private static String getFamily(boolean isVideo, @Nullable String format) {
+        if (format == null) {
+            return null;
+        }
+
+        if (!isVideo) {
+            return getCodecFamily(format.split(" ")[0]);
+        }
+
+        Matcher matcher = VIDEO.matcher(format);
+
+        return matcher.matches() ? getCodecFamily(matcher.group(3)) : null;
     }
 
     /**
@@ -574,6 +680,13 @@ public final class FormatAttempts {
         }
 
         last.video = PlayerFailure.describeVideo(format);
+
+        if (last.videoDecoder == null) {
+            last.videoDecoder = getKeptDecoder(true, last.video);
+        } else if (last.videoDecoder.equals(sVideoDecoderInUse) && sVideoDecoderFamily == null) {
+            // Made before its format was known (see #onDecoder)
+            sVideoDecoderFamily = getFamily(true, last.video);
+        }
 
         if (last.videoBitrateKbps <= 0 && format.bitrate > 0) {
             last.videoBitrateKbps = format.bitrate / 1_000;
@@ -618,10 +731,39 @@ public final class FormatAttempts {
      * @param mediaEndMs where it ends, negative when unknown
      */
     public static void onLoad(long bytes, long durationMs, boolean isVideo, boolean isAudio, long mediaStartMs, long mediaEndMs) {
+        onLoad(bytes, durationMs, isVideo, isAudio, mediaStartMs, mediaEndMs, true);
+    }
+
+    /**
+     * @param mediaStartMs where the segment starts in the video, negative when unknown
+     * @param mediaEndMs where it ends, negative when unknown
+     * @param hasMedia it brought media. A SABR answer with none (a live stream's head wait, see
+     * DefaultSabrChunkSource#maybeWaitForLiveSegment) has only the bounds its request guessed: it's counted apart, the track's last load
+     * stays the last one that brought some. 6BX0H5B1 kdzde6WEifE read "loaded 5000 ahead" on both tracks with 0 video input buffers;
+     * T9ZRj_81DDk 5049-5070 ahead, its audio renderer not ready for 2 min.
+     */
+    public static void onLoad(long bytes, long durationMs, boolean isVideo, boolean isAudio, long mediaStartMs, long mediaEndMs,
+                              boolean hasMedia) {
         onLoad(bytes, durationMs);
+
+        // Not a subtitle's: the buffer doesn't wait for them (see #isLoadStopped)
+        if (isVideo || isAudio) {
+            sLastLoadEndMs = sClock.now();
+        }
+
         Attempt last = getLast();
 
         if (last == null) {
+            return;
+        }
+
+        if (!hasMedia) {
+            if (isVideo) {
+                last.videoHeadWaits++;
+            } else if (isAudio) {
+                last.audioHeadWaits++;
+            }
+
             return;
         }
 
@@ -629,6 +771,7 @@ public final class FormatAttempts {
             long now = sClock.now();
             last.videoLoadedAt = now;
             last.videoLoadedToMs = mediaEndMs;
+            last.videoHeadWaits = 0;
 
             if (bytes > 0 && mediaStartMs >= 0 && mediaEndMs > mediaStartMs) {
                 last.recentVideoLoads.addLast(new long[]{now, bytes, mediaEndMs - mediaStartMs});
@@ -640,6 +783,7 @@ public final class FormatAttempts {
         } else if (isAudio) {
             last.audioLoadedAt = sClock.now();
             last.audioLoadedToMs = mediaEndMs;
+            last.audioHeadWaits = 0;
         }
     }
 
@@ -671,6 +815,60 @@ public final class FormatAttempts {
         failure.detail("recentVideoBitrateKbps", recentVideoKbps > 0 ? recentVideoKbps : null);
         // The loads it waits for: trickling in, or stopped (see LoadsInFlight)
         failure.detail("loadsInFlight", LoadsInFlight.describe());
+        failure.detail("loadStopped", isLoadStopped());
+
+        // Since each track's last load with media, the answers that brought none: the live head stands, and the "loaded ahead" above is
+        // of the last media, not of a guess (see #onLoad)
+        if (last.videoHeadWaits > 0) {
+            failure.detail("videoHeadWaits", last.videoHeadWaits);
+        }
+
+        if (last.audioHeadWaits > 0) {
+            failure.detail("audioHeadWaits", last.audioHeadWaits);
+        }
+    }
+
+    /**
+     * Buffering, the loads have stopped: the load in flight has had no byte for STOPPED_LOAD_MS or more (one with none yet, since it was
+     * made), or no load is in flight and none finished for NO_LOAD_MS or more. A connection that stopped answering, not one too slow for
+     * the format: a lower quality stalls the same way, another connection may not (see ErrorFixerController#isConnectionTooSlow).
+     * VDQAHNWA #1 (the audio's last load 43 s old, every opening timed out for the next 50 s), J987Q2G7 #2 and 6BX0H5B1 #7 (neither
+     * track loaded for 18 s) were lowered for a dead link. With a load of each track in flight, either one that stopped is the one the
+     * buffer waits for. The subtitles' aren't waited for.
+     */
+    public static boolean isLoadStopped() {
+        if (sBufferingSince < 0) {
+            return false;
+        }
+
+        JSONArray loads = LoadsInFlight.describe();
+        boolean isInFlight = false;
+
+        if (loads != null) {
+            for (int i = 0; i < loads.length(); i++) {
+                JSONObject load = loads.optJSONObject(i);
+
+                if (load == null || load.optString("load", "").startsWith("subtitle")) {
+                    continue;
+                }
+
+                isInFlight = true;
+                long noByteMs = load.isNull("byteAgoMs") ? load.optLong("ms", 0) : load.optLong("byteAgoMs", 0);
+
+                if (noByteMs >= STOPPED_LOAD_MS) {
+                    return true;
+                }
+            }
+        }
+
+        if (isInFlight) {
+            return false;
+        }
+
+        // While it buffers, of this source: a load finished before either isn't the one waited for
+        long fromMs = Math.max(sLastLoadEndMs, Math.max(sBufferingSince, sPreparedMs));
+
+        return sClock.now() - fromMs >= NO_LOAD_MS;
     }
 
     /**
@@ -693,9 +891,14 @@ public final class FormatAttempts {
     /**
      * The segments of the format tried came slower than it plays, as far as the last 30 s tell: a lower one may keep up (see
      * ErrorFixerController#onHealthFailure). False when unknown, e.g. no segment came in the last 30 s: a connection that stops
-     * answering isn't one too slow for the format.
+     * answering isn't one too slow for the format. False while the loads have stopped (see #isLoadStopped), for the same reason: what
+     * came before they did doesn't tell.
      */
     public static boolean isTooSlow() {
+        if (isLoadStopped()) {
+            return false;
+        }
+
         Attempt last = getLast();
         int neededKbps = getNeededKbps(last);
 
@@ -801,6 +1004,8 @@ public final class FormatAttempts {
     public static void onPlaying(boolean isPlaying) {
         long now = sClock.now();
         onStretch(isPlaying, now);
+        // Not buffering either way (see #onBuffering)
+        sBufferingSince = -1;
         Attempt last = getLast();
 
         if (last == null) {
@@ -808,6 +1013,8 @@ public final class FormatAttempts {
         }
 
         if (isPlaying) {
+            last.isStallPaused = false;
+
             if (last.stallSince >= 0) {
                 endStall(last, now);
             }
@@ -875,8 +1082,32 @@ public final class FormatAttempts {
         onPlaying(false);
         Attempt last = getLast();
 
+        if (last == null) {
+            return;
+        }
+
+        // Ready: a stall paused in before is over
+        last.isStallPaused = false;
+
+        if (last.stallSince >= 0) {
+            endStall(last, sClock.now());
+        }
+    }
+
+    /**
+     * Paused while it buffered (playWhenReady went false, see ExoPlayerController#onPlayerStateChanged): a stall going on ends here, the
+     * wait after it is the pause's, as one paused when ready (see #onPaused). ExoPlayer tells no pause in its buffering state to the
+     * controllers (see ErrorFixerController#onLongBuffering): RFH1606Q #100's attempt read 3 stalls of 209 s against its failure's
+     * 10.5 s, the third counted on through a pause for about 200 s. Played again while it still buffers, the stall goes on (see
+     * #onBuffering).
+     */
+    public static void onPausedInBuffering() {
+        onPlaying(false);
+        Attempt last = getLast();
+
         if (last != null && last.stallSince >= 0) {
             endStall(last, sClock.now());
+            last.isStallPaused = true;
         }
     }
 
@@ -884,11 +1115,26 @@ public final class FormatAttempts {
      * Waiting for data: a stall once it has played, unless it's a seek's
      */
     public static void onBuffering() {
-        onPlaying(false);
-        Attempt last = getLast();
         long now = sClock.now();
+        long bufferingSince = sBufferingSince;
+        onPlaying(false);
+        // Since it began, if it goes on (e.g. told again)
+        sBufferingSince = bufferingSince >= 0 ? bufferingSince : now;
+        Attempt last = getLast();
 
-        if (last == null || !last.hasPlayed || last.stallSince >= 0 || (sLastSeekMs >= 0 && now - sLastSeekMs < SEEK_BUFFERING_MS)) {
+        if (last == null) {
+            return;
+        }
+
+        // Played again in the stall it was paused in (see #onPausedInBuffering): the same one goes on
+        if (last.isStallPaused && last.stallSince < 0) {
+            last.isStallPaused = false;
+            last.stallSince = now;
+            sIsChangedSinceFailure = true;
+            return;
+        }
+
+        if (!last.hasPlayed || last.stallSince >= 0 || (sLastSeekMs >= 0 && now - sLastSeekMs < SEEK_BUFFERING_MS)) {
             return;
         }
 
@@ -901,8 +1147,14 @@ public final class FormatAttempts {
         sLastSeekMs = sClock.now();
         Attempt last = getLast();
 
-        // Its buffering, if any, isn't a stall
-        if (last != null && last.stallSince >= 0) {
+        if (last == null) {
+            return;
+        }
+
+        // Its buffering, if any, isn't a stall, nor the one paused in before it
+        last.isStallPaused = false;
+
+        if (last.stallSince >= 0) {
             endStall(last, sLastSeekMs);
         }
     }
@@ -1049,7 +1301,9 @@ public final class FormatAttempts {
 
     /**
      * The sound of the one tried last came back after it was reported silent (see PlaybackHealth#takeSoundBackMs): a silent intro
-     * comes back in seconds, a silence that lasts till another format is tried doesn't
+     * comes back in seconds, a silence that lasts till another format is tried doesn't. The silence was the video's: an audio marked
+     * failed for it worked (MKEAJE1M #1: a card's preview silent for 16.7 s, its sound back at 24 s, read "opus 116k [failed]" and
+     * counted an audio failure).
      *
      * @param playedMs how long it had played then
      */
@@ -1062,6 +1316,11 @@ public final class FormatAttempts {
 
         last.soundBackMs = playedMs;
         sIsChangedSinceFailure = true;
+
+        if (last.isAudioFailedSilent) {
+            last.isAudioFailedSilent = false;
+            setStatus(false, STATUS_WORKED);
+        }
     }
 
     /**
@@ -1077,6 +1336,28 @@ public final class FormatAttempts {
     public static void onStreamFailed(boolean isVideo) {
         setStatus(isVideo, STATUS_FAILED);
         sIsLastFailed = true;
+
+        // Failed for another reason, its sound coming back doesn't take this back
+        Attempt last = getLast();
+
+        if (!isVideo && last != null) {
+            last.isAudioFailedSilent = false;
+        }
+    }
+
+    /**
+     * The audio of the one tried last was silent for all it played (see PlaybackHealth#isSilentFromStart): failed as the stream's, unless
+     * its sound comes back (see #onSoundBack), the video's silence then
+     */
+    public static void onAudioSilent() {
+        Attempt last = getLast();
+        // Failed before for another reason (e.g. its segments): that stands, whatever its sound does
+        boolean wasFailed = last != null && STATUS_FAILED.equals(last.audioStatus);
+        onStreamFailed(false);
+
+        if (last != null && last.audio != null && !wasFailed) {
+            last.isAudioFailedSilent = true;
+        }
     }
 
     /**
@@ -1143,6 +1424,8 @@ public final class FormatAttempts {
         sContext = null; // nothing counted
         reset();
         sLeftHosts.clear();
+        onDecodersReleased();
+        sPreparedMs = -1;
     }
 
     private static void reset() {
@@ -1174,6 +1457,8 @@ public final class FormatAttempts {
         sIsChangedSinceFailure = false;
         sIsLastFailed = false;
         sSelectedReason = null;
+        sBufferingSince = -1;
+        sLastLoadEndMs = -1;
     }
 
     private static void setStatus(boolean isVideo, String status) {

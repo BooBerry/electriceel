@@ -7,6 +7,8 @@ import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 
 import com.google.android.exoplayer2.C;
+import com.google.android.exoplayer2.source.sabr.GoogleVideoHosts;
+import com.google.android.exoplayer2.source.sabr.SabrNextHost;
 import com.google.android.exoplayer2.upstream.DataSource;
 import com.google.android.exoplayer2.upstream.DataSpec;
 import com.google.android.exoplayer2.upstream.Loader;
@@ -33,10 +35,16 @@ import java.util.concurrent.TimeUnit;
  * Not a hedge (see HedgedDataSource): SABR's requests carry the stream's state, so one answer is read, never two. The second try is the
  * one the loader makes after a timeout, made sooner, and not counted as a failure of the load. Only a request's first try is cut short:
  * the second has the engine's timeouts.<br/>
+ * A first try with no headers, no connection or one stuck in TLS, is sent again on the stream's next host (see SabrNextHost), which the
+ * stream's next requests go to as well: on the same host it hung as the first did (GCGHXXNM lU4CBJN8QJc and F9roB6vIFBw: server 1 dead,
+ * server 2 answered in 92-137 ms). One whose headers came, its body held, is sent again on the same host.<br/>
+ * The first media request after a seek is sent again the same way when its headers don't come in that while: the playback waits for it
+ * as a start waits for the init (Q3MW53RV #1: both loads after a seek unopened for 6.8 s and 9.6 s, the stall called 21 s in). Its
+ * answer is its headers: a media response's body takes long when it's large.<br/>
  * A first try cut short that answered after all, before the second did, says the network is slow, not stuck: no try is cut short for a
  * while then (see #sCutsOffUntilMs).
  */
-final class SabrInitRetryDataSource implements DataSource {
+final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver {
     private static final String TAG = SabrInitRetryDataSource.class.getSimpleName();
     /**
      * The init requests of the starts that answered took 50-500 ms, 1-1.4 s on slow networks (4S77V21F, XA3TBZEF)
@@ -77,6 +85,12 @@ final class SabrInitRetryDataSource implements DataSource {
     @Nullable
     private Attempt mPeeked;
     private int mPeekedOffset;
+    /**
+     * Of the stream whose requests it makes (see DefaultSabrChunkSource), null for none: a first try with no headers is sent again on
+     * the same host then. Set before its loads, read on their thread.
+     */
+    @Nullable
+    private volatile SabrNextHost mNextHost;
 
     private SabrInitRetryDataSource(DataSource.Factory factory, long firstTryMs) {
         mFactory = factory;
@@ -105,15 +119,23 @@ final class SabrInitRetryDataSource implements DataSource {
     }
 
     @Override
+    public void setNextHost(@Nullable SabrNextHost nextHost) {
+        mNextHost = nextHost;
+    }
+
+    @Override
     public long open(DataSpec dataSpec) throws IOException {
-        if (!isInitRequest(dataSpec) || SystemClock.elapsedRealtime() < sCutsOffUntilMs) {
+        boolean isInit = isInitRequest(dataSpec);
+
+        if (!(isInit || isAfterSeekRequest(dataSpec)) || SystemClock.elapsedRealtime() < sCutsOffUntilMs) {
             mOpened = mPrimary;
             return mPrimary.open(dataSpec);
         }
 
         BlockingQueue<Attempt> finished = new LinkedBlockingQueue<>();
         Cut cut = new Cut();
-        Attempt first = Attempt.start(mPrimary, dataSpec, finished, cut);
+        // An init's answer is its first bytes, a media request's its headers (see the class's)
+        Attempt first = Attempt.start(mPrimary, dataSpec, finished, cut, /* peeks= */ isInit);
         Attempt done;
 
         try {
@@ -121,7 +143,7 @@ final class SabrInitRetryDataSource implements DataSource {
         } catch (InterruptedException e) {
             // The load was cancelled (e.g. a seek): the first try closes when it ends, and its answer says nothing of the network
             cut.onCancelled();
-            first.abandon();
+            first.cancel();
             replacePrimary();
             mOpened = null;
             Thread.currentThread().interrupt();
@@ -140,25 +162,37 @@ final class SabrInitRetryDataSource implements DataSource {
                 throw done.error;
             }
 
-            mPeeked = done;
+            mPeeked = done.peeks ? done : null;
             mPeekedOffset = 0;
 
             return done.length;
         }
 
-        Log.d(TAG, "Init request not answered in %s ms (%s): sent again on another connection", mFirstTryMs,
-                first.isOpened() ? "headers came, no body" : "no headers");
+        // No headers: on the stream's next host. Headers that came, the body held: the host answers, on the same one.
+        boolean isOpened = first.isOpened();
+        String nextUrl = isOpened ? null : getNextHostUrl(dataSpec);
+        DataSpec secondSpec = nextUrl != null ? dataSpec.withUri(Uri.parse(nextUrl)) : dataSpec;
+        Log.d(TAG, "%s not answered in %s ms (%s): sent again %s", isInit ? "Init request" : "Media request after a seek", mFirstTryMs,
+                isOpened ? "headers came, no body" : "no headers",
+                nextUrl != null ? "on the next host, " + secondSpec.uri.getHost() : "on another connection");
+
+        if (nextUrl != null) {
+            cut.onMoved(dataSpec.uri.toString());
+        }
+
         first.abandon();
         replacePrimary();
         mOpened = mPrimary;
         long length;
 
         try {
-            length = mPrimary.open(dataSpec);
+            length = mPrimary.open(secondSpec);
         } catch (IOException | RuntimeException e) {
-            // The load cancelled meanwhile (e.g. a seek, the loader interrupts its thread): the first try's answer says nothing either
+            // The load cancelled meanwhile (e.g. a seek, the loader interrupts its thread): the first try's answer says nothing either,
+            // and its open, still waiting, is ended as on a cancel before (see Attempt#cancel)
             if (Thread.currentThread().isInterrupted()) {
                 cut.onCancelled();
+                first.cancel();
             }
 
             throw e;
@@ -238,10 +272,37 @@ final class SabrInitRetryDataSource implements DataSource {
     }
 
     /**
+     * The request's URL on the stream's next host, which the stream moved to (see SabrNextHost): null for none
+     */
+    @Nullable
+    private String getNextHostUrl(DataSpec dataSpec) {
+        SabrNextHost nextHost = mNextHost;
+
+        if (nextHost == null) {
+            return null;
+        }
+
+        try {
+            return nextHost.moveToNextHost(dataSpec.uri.toString());
+        } catch (RuntimeException e) {
+            // Sent again where it was, as before
+            Log.e(TAG, "No next host: %s", e.getMessage());
+            return null;
+        }
+    }
+
+    /**
      * Its init requests are POSTs flagged as such (see DefaultSabrChunkSource#newInitializationChunk)
      */
     private static boolean isInitRequest(DataSpec dataSpec) {
         return dataSpec.isFlagSet(DataSpec.FLAG_INITIALIZATION) && dataSpec.httpMethod == DataSpec.HTTP_METHOD_POST;
+    }
+
+    /**
+     * A track's first media request after a seek: a POST flagged as such (see DefaultSabrChunkSource#newMediaChunk)
+     */
+    private static boolean isAfterSeekRequest(DataSpec dataSpec) {
+        return dataSpec.isFlagSet(DataSpec.FLAG_AFTER_SEEK) && dataSpec.httpMethod == DataSpec.HTTP_METHOD_POST;
     }
 
     /**
@@ -250,6 +311,16 @@ final class SabrInitRetryDataSource implements DataSource {
     private static final class Cut {
         private boolean mIsSecondOpened;
         private boolean mIsCancelled;
+        /**
+         * The first try's URL, when the second went to the stream's next host: the move marked its media network failed (see
+         * SabrCdnSelector#maybeAdvance)
+         */
+        @Nullable
+        private String mMovedFromUrl;
+
+        synchronized void onMoved(String firstUrl) {
+            mMovedFromUrl = firstUrl;
+        }
 
         synchronized void onSecondOpened() {
             mIsSecondOpened = true;
@@ -267,8 +338,14 @@ final class SabrInitRetryDataSource implements DataSource {
                 return;
             }
 
-            Log.d(TAG, "An init request cut short answered before the one sent again: none cut short for %s ms", CUTS_OFF_MS);
+            Log.d(TAG, "A request cut short answered before the one sent again: none cut short for %s ms", CUTS_OFF_MS);
             sCutsOffUntilMs = SystemClock.elapsedRealtime() + CUTS_OFF_MS;
+
+            if (mMovedFromUrl != null) {
+                // Its host answers, slowly: the next playbacks of this run don't skip it for half an hour (the stream stays where it
+                // moved)
+                GoogleVideoHosts.clearNetworkFailed(mMovedFromUrl);
+            }
         }
     }
 
@@ -278,6 +355,10 @@ final class SabrInitRetryDataSource implements DataSource {
      */
     private static final class Attempt {
         final DataSource source;
+        /**
+         * Its answer is its first bytes too, read ahead (an init's): else its headers alone (a media request's)
+         */
+        final boolean peeks;
         private final Cut mCut;
         @Nullable
         private final Loader.Loadable mLoadable;
@@ -302,9 +383,15 @@ final class SabrInitRetryDataSource implements DataSource {
         private volatile boolean mIsOpened;
         private boolean mIsEnded;
         private boolean mIsAbandoned;
+        /**
+         * The pool's thread it runs on, null till it runs
+         */
+        @Nullable
+        private Thread mThread;
 
-        private Attempt(DataSource source, Cut cut, @Nullable Loader.Loadable loadable, @Nullable Thread loadThread) {
+        private Attempt(DataSource source, boolean peeks, Cut cut, @Nullable Loader.Loadable loadable, @Nullable Thread loadThread) {
             this.source = source;
+            this.peeks = peeks;
             mCut = cut;
             mLoadable = loadable;
             mLoadThread = loadThread;
@@ -314,14 +401,24 @@ final class SabrInitRetryDataSource implements DataSource {
          * On the load's thread: its request is the load's, found by its thread when the load is canceled (e.g. OkHttp's call, see
          * CancelableCalls)
          */
-        static Attempt start(DataSource source, DataSpec dataSpec, BlockingQueue<Attempt> finished, Cut cut) {
-            Attempt attempt = new Attempt(source, cut, Loader.getCurrentLoadable(), Loader.getCurrentLoadThread());
+        static Attempt start(DataSource source, DataSpec dataSpec, BlockingQueue<Attempt> finished, Cut cut, boolean peeks) {
+            Attempt attempt = new Attempt(source, peeks, cut, Loader.getCurrentLoadable(), Loader.getCurrentLoadThread());
             sExecutor.execute(() -> attempt.run(dataSpec, finished));
 
             return attempt;
         }
 
         private void run(DataSpec dataSpec, BlockingQueue<Attempt> finished) {
+            synchronized (this) {
+                // Cancelled before it ran: nobody waits for it
+                if (mIsAbandoned) {
+                    mIsEnded = true;
+                    return;
+                }
+
+                mThread = Thread.currentThread();
+            }
+
             Loader.setCurrentLoad(mLoadable, mLoadThread);
 
             try {
@@ -329,10 +426,12 @@ final class SabrInitRetryDataSource implements DataSource {
                 mIsOpened = true;
 
                 // Answered is its first bytes too: its headers may come at once and its body be held (see the class's)
-                try {
-                    peekLength = source.read(peekBuffer, 0, peekBuffer.length);
-                } catch (IOException e) {
-                    peekError = e;
+                if (peeks) {
+                    try {
+                        peekLength = source.read(peekBuffer, 0, peekBuffer.length);
+                    } catch (IOException e) {
+                        peekError = e;
+                    }
                 }
             } catch (IOException e) {
                 error = e;
@@ -347,6 +446,7 @@ final class SabrInitRetryDataSource implements DataSource {
 
             synchronized (this) {
                 mIsEnded = true;
+                mThread = null;
                 isAbandoned = mIsAbandoned;
 
                 if (isAbandoned) {
@@ -369,10 +469,28 @@ final class SabrInitRetryDataSource implements DataSource {
          * Not read: closed now if it ended, else when it does
          */
         synchronized void abandon() {
+            // Once: closed once (see #cancel, after an abandon)
+            if (mIsAbandoned) {
+                return;
+            }
+
             mIsAbandoned = true;
 
             if (mIsEnded) {
                 closeQuietly();
+            }
+        }
+
+        /**
+         * Not read, the load cancelled (e.g. a seek): its open is interrupted too. One that waits for its connection otherwise holds its
+         * request and the pool's thread till the connect timeout: Cronet's (see CronetDataSource#open), which no call cancel reaches as
+         * OkHttp's does (see CancelableCalls). The pool clears a leftover interrupt before its thread runs another.
+         */
+        synchronized void cancel() {
+            abandon();
+
+            if (!mIsEnded && mThread != null) {
+                mThread.interrupt();
             }
         }
 

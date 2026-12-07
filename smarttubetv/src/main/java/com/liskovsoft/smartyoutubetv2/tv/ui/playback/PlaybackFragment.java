@@ -679,9 +679,13 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     }
 
     /**
-     * The video surface shows the first frame of the current source.
+     * The video surface shows the first frame of the current source: the last frame of the video before is no longer under the cover
+     * (see #resetPlayerState)
      */
     protected void onRenderedFirstFrame() {
+        if (mBackgroundManager != null) {
+            mBackgroundManager.uncoverSurface();
+        }
     }
 
     private void createPlayerGlue() {

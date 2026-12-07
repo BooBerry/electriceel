@@ -1,8 +1,15 @@
 package com.liskovsoft.smartyoutubetv2.common.diagnostics;
 
 import android.content.Context;
+import android.net.Uri;
 
+import com.google.android.exoplayer2.C;
 import com.google.android.exoplayer2.Format;
+import com.google.android.exoplayer2.source.chunk.Chunk;
+import com.google.android.exoplayer2.upstream.DataSource;
+import com.google.android.exoplayer2.upstream.DataSpec;
+import com.google.android.exoplayer2.upstream.Loader;
+import com.google.android.exoplayer2.upstream.TransferListener;
 import com.google.android.exoplayer2.util.MimeTypes;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.ExoFormatItem;
@@ -707,6 +714,191 @@ public class FormatAttemptsTest {
         assertEquals(34_800, FormatAttempts.getStallMs());
     }
 
+    /**
+     * RFH1606Q #100: its attempt read 3 stalls of 209 s against its failure's 10.5 s, the third counted on through a pause in it for
+     * about 200 s. Paused while it buffers, the stall stops counting; played again while it still buffers, the same one goes on.
+     */
+    @Test
+    public void aStallPausedInStopsCountingTillItPlaysAgain() throws Exception {
+        long[] now = {1_000_000};
+        FormatAttempts.sClock = () -> now[0];
+        FormatAttempts.onNewVideo(getContext(), "video");
+        FormatAttempts.onTracks(VP9_4K, FormatItem.AUDIO_HQ_MP4A);
+        FormatAttempts.onPlaying(true);
+        now[0] += 10_000;
+
+        FormatAttempts.onBuffering();
+        now[0] += 3_000;
+        FormatAttempts.onPausedInBuffering();
+        now[0] += 200_000;
+        assertEquals(3_000, FormatAttempts.getStallMs());
+
+        FormatAttempts.onBuffering();
+        now[0] += 2_000;
+        FormatAttempts.onPlaying(true);
+        now[0] += 5_000;
+        failure("video").record();
+
+        JSONObject attempt = mLog.readAll().get(0).getJSONObject("formats").getJSONObject("final");
+        assertEquals(1, attempt.getInt("stalls"));
+        assertEquals(5_000, attempt.getLong("stallMs"));
+    }
+
+    /**
+     * 6BX0H5B1 kdzde6WEifE: a SABR live stream's head waits brought no media, each with the bounds its request guessed, and its stall
+     * read "loaded 5000 ahead" on both tracks with 0 video input buffers. Each track's last load with media is told, and the head waits
+     * since.
+     */
+    @Test
+    public void aLiveHeadWaitIsntLoadedMedia() throws Exception {
+        long[] now = {1_000_000};
+        FormatAttempts.sClock = () -> now[0];
+        FormatAttempts.onNewVideo(getContext(), "kdzde6WEifE");
+        FormatAttempts.onTracks(VP9_4K, FormatItem.AUDIO_HQ_MP4A);
+        FormatAttempts.onLoad(1_000_000, 1_000, true, false, 60_000, 65_000, true);
+        FormatAttempts.onLoad(100_000, 500, false, true, 60_000, 65_000, true);
+        now[0] += 4_000;
+        FormatAttempts.onLoad(0, 2_000, true, false, 65_000, 70_000, false);
+        FormatAttempts.onLoad(0, 2_000, false, true, 65_000, 70_000, false);
+        now[0] += 2_000;
+        FormatAttempts.onLoad(0, 2_000, true, false, 70_000, 75_000, false);
+
+        PlayerFailure failure = PlayerFailure.create(getContext(), PlayerFailure.KIND_STALL);
+        FormatAttempts.addStallDetails(failure, 64_000);
+        failure.record();
+
+        JSONObject details = mLog.readAll().get(0).getJSONObject("details");
+        assertEquals(1_000, details.getLong("videoLoadedAheadMs"));
+        assertEquals(1_000, details.getLong("audioLoadedAheadMs"));
+        assertEquals(6_000, details.getLong("videoLoadAgoMs"));
+        assertEquals(6_000, details.getLong("audioLoadAgoMs"));
+        assertEquals(2, details.getInt("videoHeadWaits"));
+        assertEquals(1, details.getInt("audioHeadWaits"));
+    }
+
+    /**
+     * A track's load with media ends its head waits; the other track's go on
+     */
+    @Test
+    public void aLoadWithMediaEndsItsTracksHeadWaits() throws Exception {
+        long[] now = {1_000_000};
+        FormatAttempts.sClock = () -> now[0];
+        FormatAttempts.onNewVideo(getContext(), "kdzde6WEifE");
+        FormatAttempts.onTracks(VP9_4K, FormatItem.AUDIO_HQ_MP4A);
+        FormatAttempts.onLoad(0, 2_000, true, false, 65_000, 70_000, false);
+        FormatAttempts.onLoad(0, 2_000, false, true, 65_000, 70_000, false);
+        now[0] += 1_000;
+        FormatAttempts.onLoad(1_000_000, 1_000, true, false, 65_000, 67_000, true);
+
+        PlayerFailure failure = PlayerFailure.create(getContext(), PlayerFailure.KIND_STALL);
+        FormatAttempts.addStallDetails(failure, 64_000);
+        failure.record();
+
+        JSONObject details = mLog.readAll().get(0).getJSONObject("details");
+        assertEquals(3_000, details.getLong("videoLoadedAheadMs"));
+        assertFalse(details.has("videoHeadWaits"));
+        // No audio with media yet: nothing loaded ahead, whatever its head wait guessed
+        assertTrue(details.isNull("audioLoadedAheadMs"));
+        assertEquals(1, details.getInt("audioHeadWaits"));
+    }
+
+    /**
+     * VDQAHNWA #1, J987Q2G7 #2, 6BX0H5B1 #7: neither track loaded for seconds while it buffered, and the quality was lowered for a dead
+     * link. Loads that stopped aren't a connection too slow for the format: what came before they did doesn't tell.
+     */
+    @Test
+    public void aStallWhoseLoadsStoppedIsntTooSlow() {
+        long[] now = {1_000_000};
+        FormatAttempts.sClock = () -> now[0];
+        LoadsInFlight.reset();
+        FormatAttempts.onNewVideo(getContext(), "video");
+        FormatAttempts.onPrepare();
+        FormatAttempts.onTracks(videoOfBitrate(18_000_000), FormatItem.AUDIO_HQ_MP4A);
+        FormatAttempts.onPlaying(true);
+        // 8,000 kbps of an 18,000 kbps format
+        FormatAttempts.onLoad(1_000_000, 1_000, true, false, -1, 5_000, true);
+        assertTrue(FormatAttempts.isTooSlow());
+
+        FormatAttempts.onBuffering();
+        now[0] += FormatAttempts.NO_LOAD_MS - 1;
+        assertFalse(FormatAttempts.isLoadStopped());
+        assertTrue(FormatAttempts.isTooSlow());
+
+        now[0] += 1;
+        assertTrue(FormatAttempts.isLoadStopped());
+        assertFalse(FormatAttempts.isTooSlow());
+    }
+
+    /**
+     * The buffer doesn't wait for a subtitle's load: one that finished doesn't make the video's and the audio's that stopped go on
+     */
+    @Test
+    public void aSubtitlesLoadDoesntKeepTheLoadsGoing() {
+        long[] now = {1_000_000};
+        FormatAttempts.sClock = () -> now[0];
+        LoadsInFlight.reset();
+        FormatAttempts.onNewVideo(getContext(), "video");
+        FormatAttempts.onPrepare();
+        FormatAttempts.onTracks(VP9_4K, FormatItem.AUDIO_HQ_MP4A);
+        FormatAttempts.onPlaying(true);
+        FormatAttempts.onLoad(1_000_000, 1_000, true, false, -1, 5_000, true);
+        FormatAttempts.onBuffering();
+        now[0] += 4_000;
+        FormatAttempts.onLoad(20_000, 300, false, false, -1, -1, true);
+        now[0] += FormatAttempts.NO_LOAD_MS - 4_000;
+
+        assertTrue(FormatAttempts.isLoadStopped());
+
+        // An audio's does
+        FormatAttempts.onLoad(100_000, 300, false, true, -1, 10_000, true);
+        assertFalse(FormatAttempts.isLoadStopped());
+    }
+
+    /**
+     * XA3TBZEF #1: no video load finished for 13 s of a stall. A load in flight with no byte for STOPPED_LOAD_MS has stopped, however
+     * long it has buffered; a subtitle's in flight isn't waited for.
+     */
+    @Test
+    public void aLoadInFlightWithNoByteForAWhileHasStopped() throws Exception {
+        long[] now = {1_000_000};
+        VideoStarts.Clock savedClock = LoadsInFlight.sClock;
+        FormatAttempts.sClock = () -> now[0];
+        LoadsInFlight.sClock = () -> now[0];
+        LoadsInFlight.reset();
+        FormatAttempts.onNewVideo(getContext(), "video");
+        FormatAttempts.onPrepare();
+        FormatAttempts.onTracks(VP9_4K, FormatItem.AUDIO_HQ_MP4A);
+        FormatAttempts.onPlaying(true);
+        FormatAttempts.onBuffering();
+        DataSource subtitle = null;
+        DataSource video = null;
+
+        try {
+            subtitle = openInFlight(Format.createTextSampleFormat(null, MimeTypes.TEXT_VTT, 0, "en"));
+            now[0] += 4_000;
+            assertFalse(FormatAttempts.isLoadStopped());
+
+            video = openInFlight(Format.createVideoSampleFormat(null, MimeTypes.VIDEO_VP9, "vp9", Format.NO_VALUE, Format.NO_VALUE,
+                    3840, 2160, 60f, null, null));
+            now[0] += FormatAttempts.STOPPED_LOAD_MS - 1;
+            assertFalse(FormatAttempts.isLoadStopped());
+
+            now[0] += 1;
+            assertTrue(FormatAttempts.isLoadStopped());
+        } finally {
+            if (subtitle != null) {
+                subtitle.close();
+            }
+
+            if (video != null) {
+                video.close();
+            }
+
+            LoadsInFlight.sClock = savedClock;
+            LoadsInFlight.reset();
+        }
+    }
+
     @Test
     public void eachAttemptHasItsDecodersFramesStallsAndThroughput() throws Exception {
         long[] now = {1_000_000};
@@ -1017,6 +1209,76 @@ public class FormatAttemptsTest {
 
         return PlayerFailure.create(getContext(), PlayerFailure.KIND_ENGINE_ERROR).video(video)
                 .error(new IllegalStateException("Decoder init failed"));
+    }
+
+    /**
+     * A 4K VP9 of the given bitrate, as the player's track has it
+     */
+    private static FormatItem videoOfBitrate(int bitrate) {
+        MediaTrack track = MediaTrack.forRendererIndex(TrackSelectorManager.RENDERER_INDEX_VIDEO);
+        track.format = Format.createVideoSampleFormat(null, MimeTypes.VIDEO_VP9, "vp9", bitrate, Format.NO_VALUE, 3840, 2160, 30f, null,
+                null);
+
+        return ExoFormatItem.from(track);
+    }
+
+    /**
+     * A segment's request made by its load (see LoadsInFlight#track), open and with no byte read yet: close it when done
+     */
+    private static DataSource openInFlight(Format format) throws Exception {
+        DataSource request = LoadsInFlight.track(new NoBytes());
+        Loader.setCurrentLoad(new InFlightChunk(format), Thread.currentThread());
+
+        try {
+            request.open(new DataSpec(Uri.parse("https://rr1---sn-a.googlevideo.com/videoplayback")));
+        } finally {
+            Loader.setCurrentLoad(null, null);
+        }
+
+        return request;
+    }
+
+    private static final class InFlightChunk extends Chunk {
+        InFlightChunk(Format format) {
+            super(new NoBytes(), new DataSpec(Uri.parse("https://rr1---sn-a.googlevideo.com/videoplayback")), C.DATA_TYPE_MEDIA, format,
+                    C.SELECTION_REASON_UNKNOWN, null, 0, 5_000_000);
+        }
+
+        @Override
+        public void cancelLoad() {
+        }
+
+        @Override
+        public void load() {
+        }
+    }
+
+    /**
+     * Opens, and has no byte to read
+     */
+    private static final class NoBytes implements DataSource {
+        @Override
+        public void addTransferListener(TransferListener transferListener) {
+        }
+
+        @Override
+        public long open(DataSpec dataSpec) {
+            return C.LENGTH_UNSET;
+        }
+
+        @Override
+        public int read(byte[] buffer, int offset, int readLength) {
+            return C.RESULT_END_OF_INPUT;
+        }
+
+        @Override
+        public Uri getUri() {
+            return null;
+        }
+
+        @Override
+        public void close() {
+        }
     }
 
     private static Context getContext() {
