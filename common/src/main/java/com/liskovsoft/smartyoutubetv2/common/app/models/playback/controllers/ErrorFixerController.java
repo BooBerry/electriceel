@@ -3223,14 +3223,14 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
     }
 
     /**
-     * Every client that answered said the video can't be played (none answered otherwise): the first one's why. Null when one gave
-     * formats or failed some other way, or none answered (e.g. no network). A client that couldn't connect (see
-     * ClientAttempts.Attempt#connectionError) answered nothing: N888ND4C #25-#36, a video geo-blocked on TV, TV_SAMSUNG, VISIONOS and
-     * TV_DOWNGRADED, then WEB's poToken couldn't reach www.google.com, and the user saw that stack trace instead of "not available in
-     * your country", 20 failures over 6 opens.
+     * Every client that answered said the video can't be played: the first one's why. One that couldn't connect (see
+     * ClientAttempts.Attempt#connectionError) answered nothing, e.g. its poToken's request to another host failed (N888ND4C #25-#36: four
+     * TV clients said the video is blocked in the country, and WEB's poToken failing TLS to www.google.com made it a network failure,
+     * reloaded every 2-30 s). Null when one gave formats or failed some other way, or none answered (e.g. no network).
      */
+    @VisibleForTesting
     @Nullable
-    private static ClientAttempts.Attempt getUnplayable(@Nullable List<ClientAttempts.Attempt> attempts) {
+    static ClientAttempts.Attempt getUnplayable(@Nullable List<ClientAttempts.Attempt> attempts) {
         if (attempts == null) {
             return null;
         }
@@ -3248,24 +3248,6 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         }
 
         return first;
-    }
-
-    /**
-     * A client got an answer, whatever it was (formats, a refusal, an HTTP code, one that didn't parse): the network is up. Not one that
-     * couldn't connect, nor a null response, which may be one that didn't (see RetrofitHelper#takeConnectException).
-     */
-    private static boolean hasAnsweredAttempt(@Nullable List<ClientAttempts.Attempt> attempts) {
-        if (attempts == null) {
-            return false;
-        }
-
-        for (ClientAttempts.Attempt attempt : attempts) {
-            if (attempt.connectionError == null && !ClientAttempts.RESULT_NULL_RESPONSE.equals(attempt.result)) {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     /**
@@ -3482,10 +3464,8 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         // #55: something else answered for youtube.com), or every client's attempt didn't (a refused one gives no exception, see
         // RetrofitHelper#takeConnectException). The poToken's WebView keeps what its request failed with (see
         // PoTokenWebView#keepInitError): a broken WebView isn't one that couldn't connect. Another client wouldn't help. Not when a client
-        // got an answer: the network is up, and only that request couldn't connect (N888ND4C #25-#36: WEB's poToken couldn't reach
-        // www.google.com, after four clients had answered).
-        boolean isNetworkDown = (LoadErrors.isConnectionError(error) && !hasAnsweredAttempt(attempts))
-                || isEveryAttemptUnconnected(attempts);
+        // answered: YouTube was reached, and what failed to connect was another host (e.g. www.google.com, a poToken's, N888ND4C #25-#36).
+        boolean isNetworkDown = (LoadErrors.isConnectionError(error) && !hasAnyAnswer(attempts)) || isEveryAttemptUnconnected(attempts);
 
         if (!Helpers.containsAny(message, "fromNullable result is null")) {
             // Once a run, not each time it's tried again (a stack trace a second for 15 minutes)
@@ -3518,6 +3498,24 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             Log.e(TAG, "Probably no internet connection");
             reloadLater(failure, mFetchRetries.next(videoId));
         }
+    }
+
+    /**
+     * A client tried got an answer: a response, playable or not (not one that failed on its connection or got none)
+     */
+    @VisibleForTesting
+    static boolean hasAnyAnswer(@Nullable List<ClientAttempts.Attempt> attempts) {
+        if (attempts == null) {
+            return false;
+        }
+
+        for (ClientAttempts.Attempt attempt : attempts) {
+            if (!ClientAttempts.RESULT_EXCEPTION.equals(attempt.result) && !ClientAttempts.RESULT_NULL_RESPONSE.equals(attempt.result)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

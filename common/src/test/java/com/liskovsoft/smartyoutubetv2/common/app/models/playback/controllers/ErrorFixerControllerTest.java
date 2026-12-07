@@ -1169,6 +1169,51 @@ public class ErrorFixerControllerTest {
     }
 
     /**
+     * N888ND4C #25-#36: four TV clients said the video is blocked in the country, and WEB's poToken failing TLS to www.google.com made it
+     * a network failure, reloaded every 2-30 s. A client that couldn't connect says nothing of the video.
+     */
+    @Test
+    public void aClientThatCouldntConnectSaysNothingOfTheVideo() throws Exception {
+        ClientAttempts.clear("qrkIiYAuarM");
+
+        for (String client : Arrays.asList("TV", "TV_SAMSUNG", "VISIONOS", "TV_DOWNGRADED")) {
+            ClientAttempts.record("qrkIiYAuarM", ClientAttempts.Attempt.unplayable(client, "UNPLAYABLE",
+                    "The uploader has not made this video available in your country"));
+        }
+
+        ClientAttempts.record("qrkIiYAuarM", ClientAttempts.Attempt.exception("WEB", interpreterTlsFailure()));
+        TestController controller = new TestController(video("qrkIiYAuarM"));
+
+        controller.runFormatErrorAction(new IllegalStateException("fromNullable result is null"));
+
+        JSONObject event = mLog.readAll().get(0);
+        assertEquals("unplayable", event.getString("kind"));
+        assertFalse(getActions(event).contains("network_wait"));
+    }
+
+    /**
+     * The fetch failed on a connection after a client answered: YouTube was reached, the network isn't waited for
+     */
+    @Test
+    public void aConnectionErrorAfterAnAnswerIsntTheNetworks() throws Exception {
+        ClientAttempts.clear("H8ZP1GPV");
+        ClientAttempts.record("H8ZP1GPV", ClientAttempts.Attempt.http("TV", 403));
+        ClientAttempts.record("H8ZP1GPV", ClientAttempts.Attempt.exception("WEB", interpreterTlsFailure()));
+        TestController controller = new TestController(video("H8ZP1GPV"));
+
+        controller.runFormatErrorAction(interpreterTlsFailure());
+
+        assertFalse(getActions(mLog.readAll().get(0)).contains("network_wait"));
+        assertTrue(ErrorFixerController.hasAnyAnswer(ClientAttempts.get("H8ZP1GPV")));
+        assertFalse(ErrorFixerController.hasAnyAnswer(Collections.singletonList(ClientAttempts.Attempt.exception("WEB", interpreterTlsFailure()))));
+    }
+
+    private static IllegalStateException interpreterTlsFailure() {
+        return new IllegalStateException("Interrupted OkHttp request to https://www.google.com/js/th/Q7CpzE9Q6U_GxQJJIXImOSZigJcC3wnpAZVIVfECCbU.js",
+                new SSLHandshakeException("Connection closed by peer"));
+    }
+
+    /**
      * Its why is the player's title, seen only with the controls: they come up with it
      */
     @Test

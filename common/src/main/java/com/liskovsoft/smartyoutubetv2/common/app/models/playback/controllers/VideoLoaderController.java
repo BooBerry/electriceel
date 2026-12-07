@@ -45,9 +45,11 @@ import com.liskovsoft.youtubeapi.videoinfo.V2.ClientAttempts;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.Set;
 
 import io.reactivex.Observable;
 import io.reactivex.android.schedulers.AndroidSchedulers;
@@ -217,6 +219,10 @@ public class VideoLoaderController extends BasePlayerController {
      * The formats came from another client than the one picked, said once (see showPickedClientFallback)
      */
     private boolean mIsPickedClientFallbackShown;
+    /**
+     * The poToken's network failures said this run (see showPoTokenNetworkFailure), e.g. "TLS failed (www.google.com)"
+     */
+    private static final Set<String> sToldPoTokenFailures = new HashSet<>();
     /**
      * The video openVideoInt started last and how (see VideoStart#TRIGGER_AUTOPLAY): a video only the channel's members watch is skipped
      * when it came next, not when the user opened it (see skipMembersVideo). Null once a video starts another way (see onNewVideo).
@@ -770,6 +776,7 @@ public class VideoLoaderController extends BasePlayerController {
                                if (getPlayer() != null) {
                                    getPlayer().showProgressBar(false);
                                }
+                               showPoTokenNetworkFailure();
                                mErrorFixerController.runFormatErrorAction(error);
                            });
     }
@@ -840,6 +847,7 @@ public class VideoLoaderController extends BasePlayerController {
         mFormatProtocol = null;
         setStreamsExpireTime(formatInfo);
         showPickedClientFallback(formatInfo);
+        showPoTokenNetworkFailure();
         // Fetched again from another client: the start goes on (see VideoStarts#onFetch)
         boolean isRefetched = false;
 
@@ -1112,13 +1120,39 @@ public class VideoLoaderController extends BasePlayerController {
             return null;
         }
 
-        String next = order.get((index + 1) % order.size());
+        String next = getNextClient(order, index, YouTubeServiceManager.instance()::isClientAtBotCheck);
         mPendingPick = next;
         mPendingPickVideoId = video.videoId;
         YouTubeServiceManager.instance().pickClient(video.videoId, next);
         mKnownPickVideoId = video.videoId;
 
         return next;
+    }
+
+    /**
+     * The order's client after the one at the index, past those at YouTube's bot check (see ServiceManager#isClientAtBotCheck): one would
+     * ask for a sign-in, and the fetch would go on to the next anyway (N888ND4C #9-#15: TV_SAMSUNG's streams answered 403, each video was
+     * moved to VISIONOS, which asked for a sign-in every time, and TV_DOWNGRADED played). The next one when every other one is.
+     */
+    @VisibleForTesting
+    static String getNextClient(List<String> order, int index, BotCheck botCheck) {
+        for (int step = 1; step < order.size(); step++) {
+            String client = order.get((index + step) % order.size());
+
+            if (!botCheck.isAt(client)) {
+                return client;
+            }
+        }
+
+        return order.get((index + 1) % order.size());
+    }
+
+    /**
+     * Of a client, see ServiceManager#isClientAtBotCheck
+     */
+    @VisibleForTesting
+    interface BotCheck {
+        boolean isAt(String client);
     }
 
     /**
@@ -1265,6 +1299,21 @@ public class VideoLoaderController extends BasePlayerController {
         mIsPickedClientFallbackShown = true;
         MessageHelpers.showLongMessage(getContext(), getContext().getString(R.string.msg_client_fallback, picked,
                 mFormatClient != null ? mFormatClient : "YouTube"));
+    }
+
+    /**
+     * A poToken's make couldn't connect, e.g. "TLS failed (www.google.com)" (see ServiceManager#takePoTokenNetworkFailure): said once a
+     * run for each failure, the fetch or its warm-up's. N888ND4C: BotGuard's interpreter, from www.google.com, failed TLS for 5 days, each
+     * start waited for it, and only the starts' timings said so. It isn't made again for a while (see PoTokenBackoff).
+     */
+    private void showPoTokenNetworkFailure() {
+        String failure = YouTubeServiceManager.instance().takePoTokenNetworkFailure();
+
+        if (failure == null || getContext() == null || !sToldPoTokenFailures.add(failure)) {
+            return;
+        }
+
+        MessageHelpers.showLongMessage(getContext(), getContext().getString(R.string.msg_potoken_network_failure, failure));
     }
 
     /**
