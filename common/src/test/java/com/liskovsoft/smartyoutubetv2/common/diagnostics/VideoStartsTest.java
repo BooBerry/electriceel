@@ -1418,6 +1418,78 @@ public class VideoStartsTest {
     }
 
     /**
+     * N888ND4C: a reload sat 21.9 s in the queue with "pool 1 of 1 busy, 0 queued, 0 now, still going", nothing told for what. The fetch
+     * runs on a thread of its own: a long queue says when it began there, and of one still going, where that thread waits.
+     */
+    @Test
+    public void aLongQueueStillGoingSaysWhereTheFetchsThreadWaits() throws Exception {
+        VideoStarts.start(VIDEO_ID, VideoStart.TRIGGER_OPEN);
+        mFixture.at(4);
+        VideoStarts.onFetch(VIDEO_ID);
+        mFixture.at(25);
+        Object lock = new Object();
+        Thread fetch;
+
+        synchronized (lock) {
+            fetch = new Thread(() -> {
+                VideoStarts.onFetchRunning(VIDEO_ID);
+                waitFor(lock);
+            });
+            fetch.start();
+
+            for (int i = 0; i < 500 && fetch.getState() != Thread.State.BLOCKED; i++) {
+                Thread.sleep(10);
+            }
+
+            mFixture.at(5000);
+            VideoStarts.abandon(VideoStart.OUTCOME_LEFT);
+        }
+
+        fetch.join(5_000);
+        VideoStart.Stage queue = find(last(), "queue");
+        assertTrue(queue.detail, queue.detail.contains("on its thread at 21 ms, BLOCKED in VideoStartsTest.waitFor < VideoStartsTest."));
+        assertTrue(queue.detail, queue.detail.endsWith(", " + VideoStarts.DETAIL_GOING));
+    }
+
+    /**
+     * Waits for its thread: says so. Ended: when its thread began.
+     */
+    @Test
+    public void aLongQueueSaysWhetherTheFetchWaitedForItsThread() {
+        VideoStarts.start(VIDEO_ID, VideoStart.TRIGGER_OPEN);
+        mFixture.at(4);
+        VideoStarts.onFetch(VIDEO_ID);
+        mFixture.at(5000);
+        VideoStarts.abandon(VideoStart.OUTCOME_LEFT);
+
+        String going = find(last(), "queue").detail;
+        assertTrue(going, going.endsWith("no thread yet, " + VideoStarts.DETAIL_GOING));
+
+        mFixture.at(6000);
+        VideoStarts.start(VIDEO_ID, VideoStart.TRIGGER_OPEN);
+        mFixture.at(6004);
+        VideoStarts.onFetch(VIDEO_ID);
+        mFixture.at(6030);
+        VideoStarts.onFetchRunning(VIDEO_ID);
+        mFixture.fetchStages = stages(stage("fetch", null, 0, 6900, 7000), stage("TV attempt", "ok", 1, 6900, 7000));
+        mFixture.at(7000);
+        VideoStarts.onFormats(VIDEO_ID, "TV");
+        VideoStarts.onPrepare();
+        mFixture.at(7500);
+        VideoStarts.onFirstFrame();
+        VideoStarts.onPlaying(true);
+
+        String ended = find(last(), "queue").detail;
+        assertTrue(ended, ended.endsWith("on its thread at 26 ms"));
+    }
+
+    private static void waitFor(Object lock) {
+        synchronized (lock) {
+            lock.notifyAll();
+        }
+    }
+
+    /**
      * Of a fetch before this one (e.g. the history's), they aren't this start's
      */
     @Test

@@ -27,6 +27,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoStateService;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.ChannelPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.ChannelUploadsPresenter;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStarts;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AccountsData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
@@ -334,7 +335,11 @@ public class MediaServiceManager implements OnAccountChange {
         service.allowRestrictedVideos(context == null || !GeneralData.instance(context).isChildModeEnabled());
         MediaItemService itemService = service.getMediaItemService();
 
-        return RxHelper.fromCallableNow(() -> itemService.getFormatInfo(videoId));
+        return RxHelper.fromCallableNow(() -> {
+            // A long queue says whether it waited for its thread or on it (see VideoStarts#getQueueDetail)
+            VideoStarts.onFetchRunning(videoId);
+            return itemService.getFormatInfo(videoId);
+        });
     }
 
     public void loadFormatInfo(Video item, OnFormatInfo onFormatInfo) {
