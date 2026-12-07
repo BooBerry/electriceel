@@ -2,12 +2,15 @@ package com.liskovsoft.smartyoutubetv2.common.autoframerate;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 import android.app.Activity;
 import android.view.Display;
 import android.view.Window;
 
 import com.liskovsoft.smartyoutubetv2.common.autoframerate.internal.DisplayHolder.Mode;
+import com.liskovsoft.smartyoutubetv2.common.autoframerate.internal.DisplaySyncHelper;
+import com.liskovsoft.smartyoutubetv2.common.autoframerate.internal.UhdHelper;
 
 import org.junit.After;
 import org.junit.Before;
@@ -22,6 +25,8 @@ import org.robolectric.shadows.ShadowDisplay;
 import org.robolectric.shadows.ShadowDisplayManager;
 
 import java.lang.reflect.Constructor;
+import java.lang.reflect.Field;
+import java.util.Collections;
 
 /**
  * The video's mode kept after the player by the app's other screens (see ModeSyncManager#keepMode)
@@ -51,6 +56,7 @@ public class ModeSyncManagerTest {
     public void tearDown() {
         mManager.clearKeptMode();
         mManager.unregister(mBrowse);
+        AutoFrameRateHelper.resetInstance();
     }
 
     @Test
@@ -148,6 +154,92 @@ public class ModeSyncManagerTest {
         controller.destroy();
 
         mManager.keepMode(UHD_24); // no error
+    }
+
+    /**
+     * The kept mode let go (e.g. the option turned off in the settings), the display goes back by itself: a player opened meanwhile
+     * doesn't save the kept mode as the original (see DisplaySyncHelper#saveOriginalState)
+     */
+    @Test
+    public void theKeptModeLetGoIsTheDisplayGoingBack() throws Exception {
+        AutoFrameRateHelper.resetInstance();
+        mManager.keepMode(UHD_24);
+        assertEquals(0L, getGoingBackMs());
+
+        mManager.clearKeptMode();
+
+        assertTrue(getGoingBackMs() > 0);
+    }
+
+    /**
+     * A link opens a video in the player still holding the last video's mode: with a mode kept, the window asks for that one, the mode
+     * the display is in, not for none (the system's mode, then the video's)
+     */
+    @Test
+    public void aReleasedPlayerAsksForTheKeptMode() {
+        mManager.keepMode(UHD_24);
+        setWindowMode(mPlayer, 1);
+
+        assertTrue(AutoFrameRateHelper.instance(mPlayer).releaseMode(mPlayer));
+
+        assertEquals(2, mPlayer.getWindow().getAttributes().preferredDisplayModeId);
+    }
+
+    @Test
+    public void aPlayerAskingForTheKeptModeHasNothingToRelease() {
+        mManager.keepMode(UHD_24);
+        setWindowMode(mPlayer, 2);
+
+        assertFalse(AutoFrameRateHelper.instance(mPlayer).releaseMode(mPlayer));
+
+        assertEquals(2, mPlayer.getWindow().getAttributes().preferredDisplayModeId);
+    }
+
+    @Test
+    public void aReleasedPlayerWithNothingKeptAsksForNoMode() {
+        setWindowMode(mPlayer, 1);
+
+        assertTrue(AutoFrameRateHelper.instance(mPlayer).releaseMode(mPlayer));
+
+        assertEquals(0, mPlayer.getWindow().getAttributes().preferredDisplayModeId);
+    }
+
+    /**
+     * A refresh rate the user skips isn't kept, nor one below the lowest kept
+     */
+    @Test
+    public void aSkippedRefreshRateIsntKept() {
+        assertTrue(ModeSyncManager.isKeptRate(24f, 0, Collections.emptyList()));
+        assertFalse(ModeSyncManager.isKeptRate(24f, 0, Collections.singletonList(24_000)));
+        assertTrue(ModeSyncManager.isKeptRate(24f, 0, Collections.singletonList(23_976)));
+        assertFalse(ModeSyncManager.isKeptRate(24f, 30, Collections.emptyList()));
+    }
+
+    @Test
+    public void aKeptModeOfARateSkippedIsLetGo() {
+        mManager.keepMode(UHD_24);
+
+        mManager.clearKeptModeIfNotKept(0, Collections.singletonList(47_952));
+        assertTrue(mManager.isKeepingMode());
+
+        mManager.clearKeptModeIfNotKept(0, Collections.singletonList(24_000));
+        assertFalse(mManager.isKeepingMode());
+    }
+
+    /**
+     * As the AFR asks for it: with the refresh rate that stands for it (Android 14+, see UhdHelper#syncPreferredRefreshRate)
+     */
+    private static void setWindowMode(Activity activity, int modeId) {
+        UhdHelper.setWindowMode(activity.getWindow(), modeId);
+    }
+
+    private static long getGoingBackMs() throws Exception {
+        Field helperField = AutoFrameRateHelper.class.getDeclaredField("mSyncHelper");
+        helperField.setAccessible(true);
+        Object syncHelper = helperField.get(AutoFrameRateHelper.instance(null));
+        Field field = DisplaySyncHelper.class.getDeclaredField("mGoingBackMs");
+        field.setAccessible(true);
+        return field.getLong(syncHelper);
     }
 
     private static void setModes(Display.Mode... modes) {

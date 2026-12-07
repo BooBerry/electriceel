@@ -17,7 +17,6 @@ import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerEngine;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerConstants;
 import com.liskovsoft.smartyoutubetv2.common.autoframerate.ModeSyncManager;
-import com.liskovsoft.smartyoutubetv2.common.autoframerate.internal.DisplayHolder.Mode;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.SubtitleManager.SubtitleStyle;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.ExoFormatItem;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
@@ -866,8 +865,9 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
     }
 
     /**
-     * AFR: the display refresh rates it isn't switched to, in thousandths of Hz (e.g. 47952): the AFR is skipped for a video it
-     * would switch to one, or keep the display at one (see AutoFrameRateController#getRateSkipped)
+     * AFR: the display refresh rates it isn't switched to, in thousandths of Hz (e.g. 47952): the next rate the display has for the
+     * video is taken (see DisplaySyncHelper#setSkippedRefreshRates), the AFR skipped for it only with none left (see
+     * AutoFrameRateController#getRefreshRateSkipped). Nor is a mode at one kept after the player (see ModeSyncManager#isKeptRate).
      */
     public List<Integer> getAfrSkipRefreshRates() {
         return Collections.unmodifiableList(mAfrSkipRefreshRates);
@@ -1121,19 +1121,19 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
     }
 
     /**
-     * FIX: the mode kept after the player is the app's, the AFR and the keep option the account's: another account's (or its settings
-     * synced) with either off left the app's screens in the video's mode till a video played. On the main thread: the windows are
-     * changed (the account may change on another).
+     * FIX: the mode kept after the player is the app's, the AFR and the keep option the account's: another account's with either off
+     * left the app's screens in the video's mode till a video played. On the main thread: the windows are changed (the account may
+     * change on another).
      */
     private void clearKeptModeIfOff() {
         Utils.post(() -> {
             ModeSyncManager modeSyncManager = ModeSyncManager.instance();
-            Mode keptMode = modeSyncManager.getKeptMode();
 
-            // Or a mode below this account's lowest rate kept
-            if (!mIsAfrEnabled || !mIsAfrKeepModeEnabled
-                    || (keptMode != null && !ModeSyncManager.isKeptRate(keptMode.getRefreshRate(), mAfrKeepModeMinRate))) {
+            if (!mIsAfrEnabled || !mIsAfrKeepModeEnabled) {
                 modeSyncManager.clearKeptMode();
+            } else {
+                // FIX: or a mode below this account's lowest rate kept, or of a refresh rate it skips
+                modeSyncManager.clearKeptModeIfNotKept(mAfrKeepModeMinRate, mAfrSkipRefreshRates);
             }
         });
     }
@@ -1145,10 +1145,10 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
 
     @Override
     public void onProfileDataSynced(Set<String> keys) {
-        if (keys.contains(VIDEO_PLAYER_DATA) || keys.contains(AFR_KEEP_MODE_DATA) || keys.contains(AFR_SKIP_RATES_DATA)) {
+        // The AFR's settings are the device's, not synced (see SyncedSettings): nor are AFR_KEEP_MODE_DATA and AFR_SKIP_RATES_DATA
+        if (keys.contains(VIDEO_PLAYER_DATA)) {
             mPersistStateInt.cancel();
             restoreState();
-            clearKeptModeIfOff();
             // The same profile, its unlock already read (and not synced, see SyncedSettings)
             replaceHiddenHdrPreset();
             onDataChange();

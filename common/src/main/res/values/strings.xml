@@ -189,7 +189,7 @@
     <string name="auto_frame_rate_keep_mode_any">Any refresh rate</string>
     <string name="auto_frame_rate_keep_mode_min">%d Hz and above</string>
     <string name="auto_frame_rate_skip_frame_rates">Skip for these video frame rates</string>
-    <string name="auto_frame_rate_skip_refresh_rates">Skip for these refresh rates</string>
+    <string name="auto_frame_rate_skip_refresh_rates">Skip these refresh rates</string>
     <string name="auto_frame_rate_skip_refresh_rates_none">No display modes found</string>
     <string name="auto_frame_rate_keep_mode_desc">Menus may look choppy at 24 Hz. Coming back from Home switches the display again.</string>
     <string name="auto_frame_rate_applying">Applying auto frame rate %1$sx%2$s\@%3$s</string>

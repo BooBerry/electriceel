@@ -92,6 +92,19 @@ public class ModeSyncManager {
 
         mKeptMode = null;
         applyToAll(null);
+        // FIX: the display goes back from the kept mode now (e.g. the option turned off in the settings, or another account's): a player
+        // opened meanwhile saved the kept mode as the original, the guard on it timed from the player left, maybe long ago (see
+        // DisplaySyncHelper#saveOriginalState)
+        AutoFrameRateHelper.instance(null).onDisplayGoingBack();
+    }
+
+    /**
+     * Lets go of the kept mode if it's below the lowest rate kept, or of a refresh rate the user skips (see isKeptRate)
+     */
+    public void clearKeptModeIfNotKept(int minRateHz, @Nullable List<Integer> skippedRatesMilli) {
+        if (mKeptMode != null && !isKeptRate(mKeptMode.getRefreshRate(), minRateHz, skippedRatesMilli)) {
+            clearKeptMode();
+        }
     }
 
     /**
@@ -102,6 +115,16 @@ public class ModeSyncManager {
      */
     public static boolean isKeptRate(float refreshRate, int minRateHz) {
         return minRateHz <= 0 || refreshRate >= minRateHz * 1000f / 1001f - UhdHelper.RATE_TOLERANCE;
+    }
+
+    /**
+     * The refresh rate is kept (see isKeptRate), and isn't one the user skips (see PlayerData#getAfrSkipRefreshRates): a mode at it
+     * isn't kept, as the display isn't switched to it for a video either
+     *
+     * @param skippedRatesMilli in thousandths of Hz
+     */
+    public static boolean isKeptRate(float refreshRate, int minRateHz, @Nullable List<Integer> skippedRatesMilli) {
+        return isKeptRate(refreshRate, minRateHz) && !UhdHelper.isListedRate(refreshRate, skippedRatesMilli);
     }
 
     public boolean isKeepingMode() {

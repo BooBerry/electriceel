@@ -1,6 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.common.autoframerate.internal;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
@@ -200,7 +201,7 @@ public class DisplaySyncHelperModeListTest {
         mHelper.syncDisplayMode(mWindow, 3840, 24f);
         mUhdHelper.mCurrent = UHD_24;
         mHelper.onModeChanged(UHD_24);
-        mHelper.onPlayerLeft();
+        mHelper.onDisplayGoingBack();
 
         mHelper.saveOriginalState();
 
@@ -510,7 +511,7 @@ public class DisplaySyncHelperModeListTest {
         mHelper.syncDisplayMode(mWindow, 3840, 24f);
         mUhdHelper.mCurrent = UHD_24;
         mHelper.onModeChanged(UHD_24);
-        mHelper.onPlayerLeft();
+        mHelper.onDisplayGoingBack();
 
         mHelper.mTimeMs += DisplaySyncHelper.RESTORE_GUARD_MS;
         mHelper.saveOriginalState();
@@ -531,7 +532,7 @@ public class DisplaySyncHelperModeListTest {
         mHelper.restoreOriginalState(mWindow); // not made: the next video plays at 24 Hz, no switch
 
         mHelper.mTimeMs += 10 * DisplaySyncHelper.RESTORE_GUARD_MS;
-        mHelper.onPlayerLeft();
+        mHelper.onDisplayGoingBack();
         mHelper.saveOriginalState();
 
         assertEquals(UHD_60, mHelper.getOriginalMode());
@@ -569,6 +570,49 @@ public class DisplaySyncHelperModeListTest {
         mHelper.syncDisplayMode(mWindow, 3840, 50f);
 
         assertEquals(UHD_60.getModeId(), mWindow.getAttributes().preferredDisplayModeId);
+    }
+
+    /**
+     * A refresh rate the user skips isn't switched to: the next rate the display has for the video is, as if it didn't have it (e.g.
+     * 23.976 Hz for 23.976 fps with 47.952 Hz skipped)
+     */
+    @Test
+    public void aSkippedRefreshRateGivesWayToTheNextRate() {
+        Mode uhd48 = new Mode(5, 3840, 2160, 48_000f / 1_001f);
+        Mode uhd23 = new Mode(6, 3840, 2160, 24_000f / 1_001f);
+        mUhdHelper.set(UHD_60, UHD_60, uhd48, uhd23);
+        mHelper.setDoubleRefreshRateEnabled(true);
+        mHelper.setSkippedRefreshRates(Collections.singletonList(47_952));
+
+        mHelper.syncDisplayMode(mWindow, 3840, 24_000f / 1_001f);
+
+        assertEquals(uhd23.getModeId(), mUhdHelper.mRequestedModeId);
+    }
+
+    /**
+     * With no rate left for the video but one skipped, there's no mode for it: the one it would have without the rates skipped is told
+     * apart (see AutoFrameRateController#getRefreshRateSkipped)
+     */
+    @Test
+    public void noRateLeftButASkippedOneIsNoModeForTheVideo() {
+        Mode uhd48 = new Mode(5, 3840, 2160, 48_000f / 1_001f);
+        mUhdHelper.set(UHD_60, UHD_60, uhd48);
+        mHelper.setDoubleRefreshRateEnabled(true);
+        mHelper.setSkippedRefreshRates(Collections.singletonList(47_952));
+
+        assertNull(mHelper.getTargetMode(3840, 24_000f / 1_001f));
+        assertEquals(uhd48, mHelper.getTargetMode(3840, 24_000f / 1_001f, false));
+    }
+
+    /**
+     * The display in a rate skipped (e.g. its original mode) isn't kept in it for a video either
+     */
+    @Test
+    public void theModeTheDisplayIsInIsntKeptAtASkippedRate() {
+        mUhdHelper.set(UHD_24, UHD_60, UHD_24);
+        mHelper.setSkippedRefreshRates(Collections.singletonList(24_000));
+
+        assertEquals(UHD_60, mHelper.getTargetMode(3840, 24f));
     }
 
     private void setWindowMode(int modeId) {

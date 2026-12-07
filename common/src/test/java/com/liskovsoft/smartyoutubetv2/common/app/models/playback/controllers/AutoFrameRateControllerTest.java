@@ -944,6 +944,56 @@ public class AutoFrameRateControllerTest {
     }
 
     /**
+     * A refresh rate skipped with another rate of the display left for the video: the AFR isn't skipped, the display switched to that
+     * rate (see DisplaySyncHelper#setSkippedRefreshRates). It was skipped for the rate alone.
+     */
+    @Test
+    @Config(sdk = 31)
+    public void aSkippedRefreshRateGivesWayToAnotherRateOfTheDisplay() throws Exception {
+        keepModeSetUp(false);
+        getPlayerData().setAfrSkipRefreshRate(60_000, true);
+        AutoFrameRateHelper helper = AutoFrameRateHelper.instance(RuntimeEnvironment.getApplication());
+        Mode current = helper.getCurrentMode();
+        org.robolectric.shadows.ShadowDisplayManager.setSupportedModes(android.view.Display.DEFAULT_DISPLAY,
+                displayMode(current.getModeId(), current.getPhysicalWidth(), current.getPhysicalHeight(), 60f),
+                displayMode(current.getModeId() + 1, current.getPhysicalWidth(), current.getPhysicalHeight(), 30f));
+        assertEquals(60f, helper.getCurrentMode().getRefreshRate(), 0.01f); // the display's mode found: not passing for nothing
+        TestController controller = new TestController(true);
+        mVideoFormat = ExoFormatItem.fromVideoSpec("1920,1080,30,avc1", false);
+        mVideo = new Video();
+
+        controller.applyAfr();
+
+        assertEquals("None (app AFR skipped for this video)", AfrStatus.getBackend()); // not active in the test controller only
+        assertEquals(30f, helper.getTargetMode(mVideoFormat).getRefreshRate(), 0.01f);
+    }
+
+    /**
+     * A refresh rate chosen to skip lets go of a mode kept at it: the app's screens stayed in it till a video played
+     */
+    @Test
+    public void aKeptModeAtARefreshRateChosenToSkipIsLetGo() throws Exception {
+        keepModeSetUp(true);
+        OptionCategory category = AutoFrameRateController.createAutoFrameRateSkipRefreshRatesCategory(RuntimeEnvironment.getApplication(),
+                getPlayerData());
+        int rateMilli = Math.round(new com.liskovsoft.smartyoutubetv2.common.autoframerate.internal.UhdHelper(
+                RuntimeEnvironment.getApplication()).getSupportedModes()[0].getRefreshRate() * 1000);
+        ModeSyncManager.instance().keepMode(new Mode(9, 3840, 2160, rateMilli / 1000f));
+
+        category.options.get(0).onSelect(true);
+
+        assertFalse(ModeSyncManager.instance().isKeepingMode());
+        getPlayerData().setAfrSkipRefreshRate(rateMilli, false);
+    }
+
+    private static android.view.Display.Mode displayMode(int id, int width, int height, float refreshRate) throws Exception {
+        java.lang.reflect.Constructor<android.view.Display.Mode> constructor = android.view.Display.Mode.class.getDeclaredConstructor(
+                int.class, int.class, int.class, float.class);
+        constructor.setAccessible(true);
+        return constructor.newInstance(id, width, height, refreshRate);
+    }
+
+    /**
      * With the AFR off nothing is kept: "Disabled" is the option chosen, whatever the keep mode left on
      */
     @Test

@@ -25,6 +25,7 @@ import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStarts;
 
 import java.lang.ref.WeakReference;
 import java.lang.reflect.Field;
+import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -603,6 +604,23 @@ public class UhdHelper {
     }
 
     /**
+     * The refresh rate is one listed (in thousandths of Hz), as the display's modes have them: 47.952 Hz and 48 Hz apart
+     */
+    public static boolean isListedRate(float refreshRate, @Nullable List<Integer> ratesMilli) {
+        if (ratesMilli == null) {
+            return false;
+        }
+
+        for (int rateMilli : ratesMilli) {
+            if (isSameRate(refreshRate, rateMilli / 1000f)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * The window asks for the mode instead of another it was asking for. Doesn't make the window ask for a mode it wasn't asking
      * for one (0): the display stays the system's to choose.
      */
@@ -650,10 +668,12 @@ public class UhdHelper {
     /**
      * The window asks for the mode, 0 for none (the display the system's to choose), with the refresh rate that stands for it on
      * Android 14+ (see syncPreferredRefreshRate). For the app's windows other than the player's (see ModeSyncManager).
+     *
+     * @return true if the window was given other params: they're taken with its next layout
      */
-    public static void setWindowMode(Window window, int modeId) {
+    public static boolean setWindowMode(Window window, int modeId) {
         if (window == null || Build.VERSION.SDK_INT < 23) {
-            return;
+            return false;
         }
 
         WindowManager.LayoutParams params = window.getAttributes();
@@ -662,7 +682,10 @@ public class UhdHelper {
 
         if (setPreferredRefreshRate(window, params) || changed) {
             window.setAttributes(params);
+            return true;
         }
+
+        return false;
     }
 
     /**

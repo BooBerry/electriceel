@@ -2,6 +2,7 @@ package com.liskovsoft.smartyoutubetv2.common.autoframerate;
 
 import android.app.Activity;
 import android.content.Context;
+import android.view.Window;
 
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
@@ -14,6 +15,7 @@ import com.liskovsoft.smartyoutubetv2.common.autoframerate.internal.UhdHelper;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
 
 import java.util.HashMap;
+import java.util.List;
 
 public class AutoFrameRateHelper {
     private static final String TAG = AutoFrameRateHelper.class.getSimpleName();
@@ -88,6 +90,26 @@ public class AutoFrameRateHelper {
         }
 
         return mSyncHelper.getTargetMode(format.getWidth(), correctFrameRate(format.getFrameRate()));
+    }
+
+    /**
+     * The mode apply would ask for the video if the user skipped no refresh rate (see setSkippedRefreshRates), null if none or not
+     * known
+     */
+    @Nullable
+    public Mode getUnskippedTargetMode(FormatItem format) {
+        if (format == null || !isSupportedAsRead()) {
+            return null;
+        }
+
+        return mSyncHelper.getTargetMode(format.getWidth(), correctFrameRate(format.getFrameRate()), false);
+    }
+
+    /**
+     * The refresh rates the user skips (see DisplaySyncHelper#setSkippedRefreshRates), in thousandths of Hz. No call to the system.
+     */
+    public void setSkippedRefreshRates(@Nullable List<Integer> ratesMilli) {
+        mSyncHelper.setSkippedRefreshRates(ratesMilli);
     }
 
     /**
@@ -258,12 +280,24 @@ public class AutoFrameRateHelper {
     /**
      * FIX: the mode asked for a video stays on the player's window after it. A video opened in that player while it was away (a
      * link, a launcher card) brought the window back with it, and the display switched to the old video's mode before apply
-     * switched it to the new one's. Released, the display stays as it is until apply.
+     * switched it to the new one's. Released, the display stays as it is until apply.<br/>
+     * FIX: with a mode kept after the player (see ModeSyncManager#keepMode), the display in it, the window asks for that mode: released
+     * to none, the player came back asking for none, and the display went to the system's mode and back to the video's, two blank
+     * switches.
      *
-     * @return true if the window asked for a mode: it's taken back once the window has been laid out
+     * @return true if the window asked for another mode: it's taken back once the window has been laid out
      */
     public boolean releaseMode(Activity activity) {
-        if (activity == null || !UhdHelper.clearPreferredDisplayModeId(activity.getWindow())) {
+        if (activity == null) {
+            return false;
+        }
+
+        Window window = activity.getWindow();
+        Mode keptMode = ModeSyncManager.instance().getKeptMode();
+        int keptModeId = keptMode != null ? UhdHelper.findListedModeId(activity, keptMode) : 0;
+        boolean released = keptModeId != 0 ? UhdHelper.setWindowMode(window, keptModeId) : UhdHelper.clearPreferredDisplayModeId(window);
+
+        if (!released) {
             return false;
         }
 
@@ -336,9 +370,10 @@ public class AutoFrameRateHelper {
     }
 
     /**
-     * The player left: the display goes back to the system's mode by itself (see DisplaySyncHelper#onPlayerLeft)
+     * The display goes back to the system's mode by itself: the player left, or the mode kept after it let go (see
+     * DisplaySyncHelper#onDisplayGoingBack)
      */
-    public void onPlayerLeft() {
-        mSyncHelper.onPlayerLeft();
+    public void onDisplayGoingBack() {
+        mSyncHelper.onDisplayGoingBack();
     }
 }

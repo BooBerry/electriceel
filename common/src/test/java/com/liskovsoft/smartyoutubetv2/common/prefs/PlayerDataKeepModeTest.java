@@ -1,5 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.common.prefs;
 
+import com.liskovsoft.smartyoutubetv2.common.autoframerate.AutoFrameRateHelper;
 import com.liskovsoft.smartyoutubetv2.common.autoframerate.ModeSyncManager;
 import com.liskovsoft.smartyoutubetv2.common.autoframerate.internal.DisplayHolder.Mode;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
@@ -42,8 +43,10 @@ public class PlayerDataKeepModeTest {
         getData().setAfrKeepModeMinRate(0);
         getData().setAfrSkipFrameRate(48_000, false);
         getData().setAfrSkipRefreshRate(47_952, false);
+        getData().setAfrSkipRefreshRate(24_000, false);
         ShadowLooper.shadowMainLooper().idle();
         ModeSyncManager.instance().clearKeptMode();
+        AutoFrameRateHelper.resetInstance();
         Utils.sHandler.removeCallbacksAndMessages(null);
     }
 
@@ -77,6 +80,20 @@ public class PlayerDataKeepModeTest {
     public void anAccountWithAHigherLowestRateLetsGoOfTheKeptMode() {
         keep(true);
         getData().setAfrKeepModeMinRate(50);
+
+        getData().onProfileChanged();
+        ShadowLooper.shadowMainLooper().idle();
+
+        assertFalse(ModeSyncManager.instance().isKeepingMode());
+    }
+
+    /**
+     * The kept mode at a refresh rate the account skips is let go
+     */
+    @Test
+    public void anAccountSkippingTheKeptRateLetsGoOfTheKeptMode() {
+        keep(true);
+        getData().setAfrSkipRefreshRate(24_000, true);
 
         getData().onProfileChanged();
         ShadowLooper.shadowMainLooper().idle();
