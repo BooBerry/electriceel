@@ -29,9 +29,9 @@ public class AutoFrameRateHelper {
     private static final HashMap<Float, Float> FRAME_RATE_MAPPING = new HashMap<>();
 
     static {
-        FRAME_RATE_MAPPING.put(24f, 24_000f / 1_001f);
-        FRAME_RATE_MAPPING.put(30f, 30_000f / 1_001f);
-        FRAME_RATE_MAPPING.put(60f, 60_000f / 1_001f);
+        FRAME_RATE_MAPPING.put(24f, UhdHelper.NTSC_24);
+        FRAME_RATE_MAPPING.put(30f, UhdHelper.NTSC_30);
+        FRAME_RATE_MAPPING.put(60f, UhdHelper.NTSC_60);
     }
 
     /**
@@ -41,10 +41,10 @@ public class AutoFrameRateHelper {
     private static final HashMap<Float, Float> CUT_RATE_MAPPING = new HashMap<>();
 
     static {
-        CUT_RATE_MAPPING.put(23f, 24_000f / 1_001f);
-        CUT_RATE_MAPPING.put(29f, 30_000f / 1_001f);
-        CUT_RATE_MAPPING.put(47f, 48_000f / 1_001f);
-        CUT_RATE_MAPPING.put(59f, 60_000f / 1_001f);
+        CUT_RATE_MAPPING.put(23f, UhdHelper.NTSC_24);
+        CUT_RATE_MAPPING.put(29f, UhdHelper.NTSC_30);
+        CUT_RATE_MAPPING.put(47f, UhdHelper.NTSC_48);
+        CUT_RATE_MAPPING.put(59f, UhdHelper.NTSC_60);
     }
 
     private boolean mIsFpsCorrectionEnabled;

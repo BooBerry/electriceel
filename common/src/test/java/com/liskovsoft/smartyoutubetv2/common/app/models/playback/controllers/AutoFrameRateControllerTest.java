@@ -74,6 +74,7 @@ public class AutoFrameRateControllerTest {
         setOriginalMode(null);
         AutoFrameRateHelper.resetInstance(); // a display read (see aSkippedRefreshRateIsToldAsTheRefreshRate) isn't left to the next tests
         Utils.sHandler.removeCallbacksAndMessages(null);
+        AfrStatus.onModeSwitch(null); // what the overlay was told isn't left to the next tests
     }
 
     @Test
@@ -165,6 +166,20 @@ public class AutoFrameRateControllerTest {
         controller.onModeEnd(true);
 
         assertEquals(null, AfrStatus.getModeSwitch());
+    }
+
+    /**
+     * Whether or not the switch in progress is known as asked for (a restore that went no further forgot it, see restoreAfr): its late
+     * report ended the next video's hold
+     */
+    @Test
+    public void aSwitchInProgressIsntWaitedForByTheNextVideo() throws Exception {
+        TestController controller = new TestController(true);
+        controller.mSwitchesCancelled = 0;
+
+        controller.onNewVideo(null);
+
+        assertEquals(1, controller.mSwitchesCancelled);
     }
 
     /**
@@ -307,6 +322,28 @@ public class AutoFrameRateControllerTest {
         ShadowLooper.idleMainLooper(2, TimeUnit.SECONDS);
 
         assertEquals(Arrays.asList(false, true), mPlayWhenReady);
+    }
+
+    /**
+     * A hold left to time out with the player hidden (e.g. Home pressed during it) isn't a switch the display didn't report: Android
+     * doesn't switch the display for a hidden player. The holds after weren't cut short.
+     */
+    @Test
+    public void aHoldTimedOutWithThePlayerHiddenIsntCounted() throws Exception {
+        TestController controller = new TestController(true);
+
+        for (int i = 0; i < AutoFrameRateController.UNCONFIRMED_SWITCHES; i++) {
+            controller.onModeStart(MODE_50HZ, false);
+            controller.mIsPlayerShown = false;
+            ShadowLooper.idleMainLooper(5, TimeUnit.SECONDS);
+            controller.mIsPlayerShown = true;
+        }
+
+        mPlayWhenReady.clear();
+        controller.onModeStart(MODE_50HZ, false);
+        ShadowLooper.idleMainLooper(2, TimeUnit.SECONDS);
+
+        assertEquals(Collections.singletonList(false), mPlayWhenReady);
     }
 
     /**
@@ -1001,11 +1038,11 @@ public class AutoFrameRateControllerTest {
     }
 
     /**
-     * But the double refresh rate goes first: 30 fps with 60 Hz skipped isn't played at 30 Hz, the AFR is skipped for 60 Hz
+     * The double rate the same: 30 fps with 60 Hz skipped is played at 30 Hz, not skipped for 60 Hz
      */
     @Test
     @Config(sdk = 31)
-    public void aSkippedDoubleRateIsntGivenUpForTheSingleRate() throws Exception {
+    public void aSkippedDoubleRateGivesWayToTheSingleRate() throws Exception {
         keepModeSetUp(false);
         getPlayerData().setDoubleRefreshRateEnabled(true);
         getPlayerData().setAfrSkipRefreshRate(60_000, true);
@@ -1017,8 +1054,8 @@ public class AutoFrameRateControllerTest {
 
         controller.applyAfr();
 
-        assertEquals("None (skipped for 60 Hz)", AfrStatus.getBackend());
-        assertNull(helper.getTargetMode(mVideoFormat));
+        assertEquals("None (app AFR skipped for this video)", AfrStatus.getBackend()); // not active in the test controller only
+        assertEquals(30f, helper.getTargetMode(mVideoFormat).getRefreshRate(), 0.01f);
     }
 
     /**
@@ -1133,7 +1170,7 @@ public class AutoFrameRateControllerTest {
         }
 
         @Override
-        boolean isModeSwitchComing() {
+        boolean isModeSwitchComing(Mode targetMode) {
             return mIsModeSwitchComing;
         }
 

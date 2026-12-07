@@ -148,6 +148,25 @@ public class DisplaySyncHelperTest {
     }
 
     /**
+     * An exact rate before a double one that isn't: with no 47.952 Hz mode, 23.976 fps was played at 48 Hz, a frame dropped each 42 s.
+     * Seamless or the display's mode, 48 Hz doesn't go first either. Of the exact ones, the double rate still does.
+     */
+    @Test
+    public void anExactRateGoesBeforeADoubleRateThatIsnt() {
+        float ntscFilm = 24_000f / 1_001f;
+        List<Mode> modes = Arrays.asList(MODE_60, MODE_48, MODE_24, MODE_23_976);
+
+        assertSame(MODE_23_976, mHelper.findCloserMode(modes, ntscFilm, null));
+        assertSame(MODE_23_976, mHelper.findCloserMode(modes, ntscFilm, mode -> mode == MODE_48));
+        assertSame(MODE_47_952, mHelper.findCloserMode(Arrays.asList(MODE_48, MODE_47_952, MODE_23_976), ntscFilm, null));
+        // 29.97 fps the same, with no 59.94 Hz mode
+        Mode mode29 = mode(9, 30_000f / 1_001f);
+        assertSame(mode29, mHelper.findCloserMode(Arrays.asList(MODE_60, mode29), 30_000f / 1_001f, null));
+        // Neither exact: the double rate (47.952 Hz for 24 fps, no 48 or 24 Hz mode)
+        assertSame(MODE_47_952, mHelper.findCloserMode(Arrays.asList(MODE_47_952, MODE_23_976), 24f, null));
+    }
+
+    /**
      * 30 and 60 fps on a display of NTSC rates only: a frame repeated each 33 or 17 s rather than none shown
      */
     @Test
@@ -198,6 +217,9 @@ public class DisplaySyncHelperTest {
         assertEquals("24", UhdHelper.formatRate(23.999998f));
         assertEquals("23.976", UhdHelper.formatRate(24_000f / 1_001f));
         assertEquals("59.94", UhdHelper.formatRate(60_000f / 1_001f));
+        assertEquals("120", UhdHelper.formatRate(120f));
+        assertEquals("100", UhdHelper.formatRate(100f));
+        assertEquals("0.5", UhdHelper.formatRate(0.5f));
         assertEquals("3840x2160@47.952", UhdHelper.toShortResolution(new Mode(1, 3840, 2160, 48_000f / 1_001f)));
     }
 }

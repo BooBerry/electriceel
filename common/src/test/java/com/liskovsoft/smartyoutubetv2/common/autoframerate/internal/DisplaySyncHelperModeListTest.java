@@ -23,6 +23,7 @@ import org.robolectric.annotation.Config;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.Predicate;
 
 /**
  * Modes the display doesn't list (any more), and switches it lists but doesn't make
@@ -319,8 +320,9 @@ public class DisplaySyncHelperModeListTest {
          * As Android 12+ without seamless rates (no HDMI QMS): the mode the display is in only (nothing to switch)
          */
         @Override
-        public boolean isSeamlessSwitch(Mode target) {
-            return target != null && mCurrent != null && target.getModeId() == mCurrent.getModeId();
+        public Predicate<Mode> getSeamlessSwitchTest() {
+            Mode current = mCurrent;
+            return target -> target != null && current != null && target.getModeId() == current.getModeId();
         }
 
         @Override
@@ -604,11 +606,11 @@ public class DisplaySyncHelperModeListTest {
     }
 
     /**
-     * With the double refresh rate on, a doubled rate skipped gives way to another doubled one (e.g. 48 Hz for 47.952 Hz), not to the
-     * single rate: 23.976 fps isn't played at 23.976 Hz, there's no mode for it (the AFR skipped for 47.952 Hz, as before)
+     * With the double refresh rate on, a doubled rate skipped gives way to the single rate: 23.976 fps with 47.952 Hz skipped is played
+     * at 23.976 Hz. Before 48 Hz too, which doesn't show the frames evenly (see DisplaySyncHelper#findCloserMode).
      */
     @Test
-    public void aSkippedDoubleRateIsntGivenUpForTheSingleRate() {
+    public void aSkippedDoubleRateGivesWayToTheSingleRate() {
         Mode uhd47 = new Mode(5, 3840, 2160, 48_000f / 1_001f);
         Mode uhd48 = new Mode(7, 3840, 2160, 48f);
         Mode uhd23 = new Mode(6, 3840, 2160, 24_000f / 1_001f);
@@ -616,12 +618,12 @@ public class DisplaySyncHelperModeListTest {
         mHelper.setDoubleRefreshRateEnabled(true);
         mHelper.setSkippedRefreshRates(Collections.singletonList(47_952));
 
-        assertNull(mHelper.getTargetMode(3840, 24_000f / 1_001f));
+        assertEquals(uhd23, mHelper.getTargetMode(3840, 24_000f / 1_001f));
         assertEquals(uhd47, mHelper.getTargetMode(3840, 24_000f / 1_001f, false));
 
         mUhdHelper.set(UHD_60, UHD_60, uhd47, uhd48, uhd23);
 
-        assertEquals(uhd48, mHelper.getTargetMode(3840, 24_000f / 1_001f));
+        assertEquals(uhd23, mHelper.getTargetMode(3840, 24_000f / 1_001f));
     }
 
     /**
