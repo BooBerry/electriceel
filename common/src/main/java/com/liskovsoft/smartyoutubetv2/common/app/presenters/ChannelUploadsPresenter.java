@@ -27,6 +27,7 @@ import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager.OnComplete;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager.OnError;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager.OnMediaGroup;
+import com.liskovsoft.smartyoutubetv2.common.misc.PlaylistOrderKeeper;
 
 import io.reactivex.Observable;
 import io.reactivex.disposables.Disposable;
@@ -171,12 +172,15 @@ public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> i
 
         disposeActions();
 
-        return item.hasNestedItems() || item.isChannel() ?
+        Observable<MediaGroup> uploads = item.hasNestedItems() || item.isChannel() ?
                getContentService().getGroupObserve(item.mediaItem != null ? item.mediaItem : SimpleMediaItem.from(item)) :
                item.hasReloadPageKey() ?
                getContentService().getGroupObserve(item.getReloadPageKey()) :
                getMediaItemService().getMetadataObserve(item.videoId, item.playlistId, 0, item.playlistParams)
                        .flatMap(mediaItemMetadata -> Observable.just(findPlaylistRow(mediaItemMetadata)));
+
+        // A playlist, e.g. a pinned one or one opened with Open playlist (a card of the Playlists section: see MediaServiceManager.loadChannelRows)
+        return PlaylistOrderKeeper.beforeLoad(getContext(), item.findPlaylistId(), uploads);
     }
 
     public Video getChannel() {
