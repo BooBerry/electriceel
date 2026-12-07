@@ -47,6 +47,7 @@ import com.liskovsoft.smartyoutubetv2.common.misc.AppDataSourceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.MotherActivity;
 import com.liskovsoft.smartyoutubetv2.common.misc.MusicAutoplayManager;
+import com.liskovsoft.smartyoutubetv2.common.misc.PlaylistOrderKeeper;
 import com.liskovsoft.smartyoutubetv2.common.misc.WatchLaterManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.CensoredWordsData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.SentenceSubtitlesData;
@@ -1316,7 +1317,10 @@ public class AppDialogUtil {
                     setSelected(playlistInfo, !add);
                     MessageHelpers.showLongMessage(context, error.getMessage());
                 },
-                () -> WatchLaterManager.onPlaylistEdited(context, playlistId, video, add));
+                () -> {
+                    WatchLaterManager.onPlaylistEdited(context, playlistId, video, add);
+                    PlaylistOrderKeeper.onPlaylistEdited(context, playlistId, add);
+                });
     }
 
     private static void setSelected(PlaylistInfo playlistInfo, boolean isSelected) {

@@ -28,14 +28,20 @@ import java.util.regex.Pattern;
  * <p>
  * A codec and size that dropped at one rate drops at every higher one: the videos of a kind are counted with those of the same codec and
  * size at lower rates. FBHSKBXY #1: VP9 720p dropped at 2.05x ("vp9 720p62"), then at 2.15x ("vp9 720p65") the kind had no history.
+ * <p>
+ * Not the drops of a device that held (its main thread, a late sample, a still picture, see ErrorFixerController#onHealthFailure): a
+ * start's burst at a 0.5-1.1 s hold put VP9 and AVC 720p60 here on the Proeletronic box and the HKC (A82ZMX0Z #9-#12, #15), AVC 1080p25
+ * and 720p30 on the Skyworth (MGVXCBXR #2, #3), and, most likely from such a burst, a VP9 720p kind of 30 fps or less sent the
+ * Proeletronic's 720p60 to AVC 720p30 over VP9 720p30 (H39TZ5YD #1, EQ82C19S #2, #3).
  */
 public final class FrameDropCodecs {
-    private static final String PREFS = "frame_drop_rates";
+    private static final String PREFS = "frame_drop_kinds";
     /**
-     * Of the apps that kept the kinds by the video's own frame rate, whatever the speed (see above): what they kept isn't known to be of
-     * 1x, it's cleared once (see #getPrefs)
+     * Cleared once (see #getPrefs). Of the apps that kept the kinds by the video's own frame rate, whatever the speed (see above): what
+     * they kept isn't known to be of 1x. Of the apps that counted the drops of a device that held (see above): what they kept is mostly
+     * those, kept 30 days, and a codec a start's burst put here would have been left on its next drops.
      */
-    private static final String OLD_PREFS = "frame_drop_codecs";
+    private static final String[] OLD_PREFS = {"frame_drop_codecs", "frame_drop_rates"};
     private static boolean sIsOldCleared;
     @VisibleForTesting
     static final long KEEP_MS = 30L * 24 * 60 * 60 * 1_000;
@@ -239,10 +245,13 @@ public final class FrameDropCodecs {
 
         if (!sIsOldCleared) {
             sIsOldCleared = true;
-            SharedPreferences old = app.getSharedPreferences(OLD_PREFS, Context.MODE_PRIVATE);
 
-            if (!old.getAll().isEmpty()) {
-                old.edit().clear().apply();
+            for (String name : OLD_PREFS) {
+                SharedPreferences old = app.getSharedPreferences(name, Context.MODE_PRIVATE);
+
+                if (!old.getAll().isEmpty()) {
+                    old.edit().clear().apply();
+                }
             }
         }
 

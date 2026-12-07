@@ -240,7 +240,11 @@ public class TrackSelectorManager implements TrackSelectorCallback {
      * We need to circle through the tracks to remove previously selected marks
      */
     private void setSelection(int rendererIndex, int trackGroupIndex, int... trackIndexes) {
-        if (mRenderers[rendererIndex] == null) {
+        // Read once: the main thread may rebuild the renderer meanwhile (see #initRenderer), its tracks set one at a time, the sorted ones
+        // last. The playback thread's selection (see #createRendererSelection) would read them null.
+        Renderer renderer = mRenderers[rendererIndex];
+
+        if (renderer == null || renderer.mediaTracks == null || renderer.sortedTracks == null) {
             return;
         }
 
@@ -248,7 +252,6 @@ public class TrackSelectorManager implements TrackSelectorCallback {
 
         // We need to circle through the tracks to remove previously selected marks.
 
-        Renderer renderer = mRenderers[rendererIndex];
         renderer.selectedTrack = null;
         for (int groupIndex = 0; groupIndex < renderer.mediaTracks.length; groupIndex++) {
             MediaTrack[] trackGroup = renderer.mediaTracks[groupIndex];
@@ -350,6 +353,11 @@ public class TrackSelectorManager implements TrackSelectorCallback {
 
         MediaTrack matchedTrack = findBestMatch(selectedTrack);
 
+        if (matchedTrack == null) {
+            Log.e(TAG, "Can't create selection. Renderer is being rebuilt.");
+            return null;
+        }
+
         if (!isInGroups(matchedTrack, groups)) {
             Log.e(TAG, "Can't create selection. The track %s isn't in the groups", matchedTrack);
         } else if (matchedTrack.groupIndex != -1) {
@@ -376,12 +384,35 @@ public class TrackSelectorManager implements TrackSelectorCallback {
     }
 
     private Pair<Definition, MediaTrack> createRendererSelection(int rendererIndex, TrackGroupArray groups, Parameters params) {
-        if (mSelectedTracks[rendererIndex] == null || params.hasSelectionOverride(rendererIndex, groups)) {
+        if (params.hasSelectionOverride(rendererIndex, groups)) {
+            // The selector applies its override (e.g. the user's pick of the open before, for the same groups): the track it selects is
+            // the renderer's selected one too. Not set, an attempt read its audio as null for 1h58m of opus (W6QH9SXZ #2).
+            initRenderer(rendererIndex, groups, params);
+            SelectionOverride override = params.getSelectionOverride(rendererIndex, groups);
+
+            if (mRenderers[rendererIndex] != null && mRenderers[rendererIndex].mediaTracks != null) {
+                setSelection(rendererIndex, override != null ? override.groupIndex : -1, override != null ? override.tracks : new int[0]);
+            }
+
+            return null;
+        }
+
+        if (mSelectedTracks[rendererIndex] == null) {
             return null;
         }
 
         initRenderer(rendererIndex, groups, params);
-        return createSelection(groups, mSelectedTracks[rendererIndex]);
+        Renderer renderer = mRenderers[rendererIndex];
+        Pair<Definition, MediaTrack> selection = createSelection(groups, mSelectedTracks[rendererIndex]);
+
+        // The main thread dropped or rebuilt the renderer meanwhile (see #findBestMatch): made again for these groups and matched once
+        // more. No selection disables the renderer (see RestoreTrackSelector#selectVideoTrack), and nothing may select again after.
+        if (selection == null && (renderer == null || renderer.mediaTracks == null || mRenderers[rendererIndex] != renderer)) {
+            initRenderer(rendererIndex, groups, params);
+            selection = createSelection(groups, mSelectedTracks[rendererIndex]);
+        }
+
+        return selection;
     }
 
     private void updateRendererSelection(int rendererIndex, TrackGroupArray groups, Parameters params, Definition definition) {
@@ -460,7 +491,12 @@ public class TrackSelectorManager implements TrackSelectorCallback {
         mRenderers[rendererIndex].isDisabled = false;
 
         MediaTrack matchedTrack = findBestMatch(track);
-        
+
+        if (matchedTrack == null) {
+            Log.e(TAG, "Renderer is being rebuilt. Waiting for later selection...");
+            return;
+        }
+
         setSelection(matchedTrack.rendererIndex, matchedTrack.groupIndex, matchedTrack.trackIndex);
 
         // save immediately
@@ -515,6 +551,13 @@ public class TrackSelectorManager implements TrackSelectorCallback {
         Renderer renderer = mRenderers[originTrack.rendererIndex];
 
         MediaTrack result = createAutoSelection(originTrack.rendererIndex);
+
+        // Checked by the caller, then dropped or rebuilt by the other thread (see #setSelection): no match, the selection is made later
+        // (see #createRendererSelection). Not the auto track: selected, it would disable the renderer.
+        if (renderer == null || renderer.mediaTracks == null) {
+            Log.e(TAG, "findBestMatch: the renderer was released or is being rebuilt");
+            return null;
+        }
 
         if (originTrack.format != null) { // not auto selection
             MediaTrack prevResult;

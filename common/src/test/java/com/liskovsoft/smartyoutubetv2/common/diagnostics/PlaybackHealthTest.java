@@ -96,24 +96,25 @@ public class PlaybackHealthTest {
     @Test
     public void dropsAfterASpeedChangeAreReportedAgain() {
         mSample.isVideoRendered = true;
+        // The position moves at the speed: one that moves slower crawls (see KIND_CLOCK_CRAWL)
         mHealth.onSpeedChanged(2.05f);
-        tick(2_000, 2_000, 60, 0);
-        tick(2_000, 2_000, 100, 20);
-        tick(2_000, 2_000, 140, 45);
+        tick(2_000, 4_100, 60, 0);
+        tick(2_000, 4_100, 100, 20);
+        tick(2_000, 4_100, 140, 45);
         assertEquals(Collections.singletonList(PlaybackHealth.KIND_FRAME_DROPS), mFound);
 
         // Once at a speed
-        tick(2_000, 2_000, 180, 70);
+        tick(2_000, 4_100, 180, 70);
         mHealth.onSpeedChanged(2.05f);
-        tick(2_000, 2_000, 220, 95);
+        tick(2_000, 4_100, 220, 95);
         assertEquals(1, mFound.size());
 
         mHealth.onSpeedChanged(2.15f);
         // Counted from the change: the drops before aren't in its window
-        tick(2_000, 2_000, 260, 100);
+        tick(2_000, 4_300, 260, 100);
         assertEquals(1, mFound.size());
-        tick(2_000, 2_000, 300, 125);
-        tick(2_000, 2_000, 340, 150);
+        tick(2_000, 4_300, 300, 125);
+        tick(2_000, 4_300, 340, 150);
 
         assertEquals(Arrays.asList(PlaybackHealth.KIND_FRAME_DROPS, PlaybackHealth.KIND_FRAME_DROPS), mFound);
     }
@@ -131,6 +132,175 @@ public class PlaybackHealthTest {
 
         assertTrue(mHealth.isDropsAfterStillClock(mSample.nowMs));
         assertFalse(mHealth.isDropsAfterStillClock(mSample.nowMs + PlaybackHealth.DROPS_WINDOW_MS + 1));
+    }
+
+    /**
+     * A82ZMX0Z #9-#12: each start's drops came with the main thread held 0.5-1.1 s, and went to FrameDropCodecs as the codec's. A sample
+     * HOLD_LATE_MS late in the drops' window says the device held, while the clock went on; one less late doesn't.
+     */
+    @Test
+    public void dropsAfterASampleThatRanLateAreTheDevicesHold() {
+        dropAfterALateSample(PlaybackHealth.HOLD_LATE_MS);
+        assertEquals(Collections.singletonList(PlaybackHealth.KIND_FRAME_DROPS), mFound);
+        assertTrue(mHealth.isDropsAtStillOrLate(mSample.nowMs));
+        assertFalse(mHealth.isDropsAfterStillClock(mSample.nowMs));
+
+        // Past the drops' window, it's out of it
+        for (int i = 1; i <= 6; i++) {
+            tick(2_000, 2_000, 36 + i * 60, 40);
+        }
+
+        assertFalse(mHealth.isDropsAtStillOrLate(mSample.nowMs));
+
+        setUp();
+        dropAfterALateSample(PlaybackHealth.HOLD_LATE_MS - 1);
+        assertEquals(Collections.singletonList(PlaybackHealth.KIND_FRAME_DROPS), mFound);
+        assertFalse(mHealth.isDropsAtStillOrLate(mSample.nowMs));
+    }
+
+    /**
+     * MGVXCBXR #2, #3: the picture stood still while the clock went on, then the frames it was late for were dropped. A still of
+     * STILL_PICTURE_MS in the drops' window says the device held; a shorter one doesn't.
+     */
+    @Test
+    public void dropsAfterAStillPictureAreTheDevicesHold() {
+        mSample.isVideoRendered = true;
+        tick(500, 500, 15, 0);
+        // Still 0.5 s
+        tick(500, 500, 15, 0);
+        tick(500, 500, 30, 0);
+        assertFalse(mHealth.isDropsAtStillOrLate(mSample.nowMs));
+
+        // Still 1 s, then dropped catching up
+        tick(500, 500, 30, 0);
+        tick(500, 500, 30, 0);
+        tick(500, 500, 36, 40);
+
+        assertEquals(Collections.singletonList(PlaybackHealth.KIND_FRAME_DROPS), mFound);
+        assertTrue(mHealth.isDropsAtStillOrLate(mSample.nowMs));
+        // Not the clock's: it went on
+        assertFalse(mHealth.isDropsAfterStillClock(mSample.nowMs));
+    }
+
+    /**
+     * A decoder too slow for the format falls behind, skips to a keyframe, and shows nothing till the next one, again and again: its
+     * still pictures aren't a hold, its drops are the codec's. A hold is caught up with one skip.
+     */
+    @Test
+    public void aStillPictureWithSkipsToKeyframesAgainAndAgainIsntAHold() {
+        mSample.isVideoRendered = true;
+        mSample.droppedToKeyframes = 0;
+        tick(500, 500, 15, 0);
+        tick(500, 500, 15, 0);
+        tick(500, 500, 15, 0);
+        // Still 1 s, then one skip to a keyframe
+        mSample.droppedToKeyframes = 1;
+        tick(500, 500, 20, 20);
+        assertTrue(mFound.isEmpty());
+        assertTrue(mHealth.isDropsAtStillOrLate(mSample.nowMs));
+
+        // Still 1 s again, and another skip
+        tick(500, 500, 20, 20);
+        tick(500, 500, 20, 20);
+        mSample.droppedToKeyframes = 2;
+        tick(500, 500, 25, 50);
+
+        assertEquals(Collections.singletonList(PlaybackHealth.KIND_FRAME_DROPS), mFound);
+        assertFalse(mHealth.isDropsAtStillOrLate(mSample.nowMs));
+        assertFalse(mHealth.isDropsOneSkip());
+    }
+
+    /**
+     * MGVXCBXR #2: no sample for 6.6 s, the main thread held, while its clock ran and its picture stood: taken for a stop, and so for no
+     * freeze. A sample that ran late is a gap of the sampling, not of the playing.
+     */
+    @Test
+    public void aSampleThatRanLateIsntAGapInThePlaying() {
+        mSample.isVideoRendered = true;
+        playPastTheStart();
+        mSample.tickLateMs = 4_600;
+        tick(6_600, 6_600, 360, 0);
+
+        assertEquals(Collections.singletonList(PlaybackHealth.KIND_VIDEO_FROZEN), mFound);
+
+        // The same gap with a sample on time: the player stopped meanwhile (e.g. released, then the video opened again) and asked for
+        // its first sample anew (CX17FXZW #12)
+        setUp();
+        mSample.isVideoRendered = true;
+        playPastTheStart();
+        mSample.tickLateMs = 0;
+        tick(6_600, 6_600, 360, 0);
+
+        assertTrue(mFound.toString(), mFound.isEmpty());
+    }
+
+    /**
+     * Played at 30 frames a second, then the sample due 0.5 s later ran the given time late, and 40 frames were dropped catching up
+     */
+    private void dropAfterALateSample(long lateMs) {
+        mSample.isVideoRendered = true;
+        mSample.tickLateMs = 0;
+        tick(500, 500, 15, 0);
+        tick(500, 500, 30, 0);
+        mSample.tickLateMs = lateMs;
+        tick(500 + lateMs, 500 + lateMs, 36, 40);
+        mSample.tickLateMs = 0;
+    }
+
+    /**
+     * MGVXCBXR: 6 plays crawled at 0-30 % of the time played (T0GTIFP6fEs 2.8 s in 10.3 s, rycNQ5MAkxY 3.6 s in 16.7 s) and the user
+     * left each with nothing recorded: the freeze rules need the picture standing still. Told once it crawled CRAWL_MS, with how long,
+     * how far the position moved and the frames shown. Not of a live stream: its position moves with its window.
+     */
+    @Test
+    public void aClockThatCrawlsIsReported() {
+        crawl(false);
+        assertEquals(Collections.singletonList(PlaybackHealth.KIND_CLOCK_CRAWL), mFound);
+        assertEquals(6_000, mHealth.getCrawlMs());
+        assertEquals(1_500, mHealth.getCrawlMovedMs());
+        assertEquals(36, mHealth.getCrawlFrames());
+        assertTrue(mHealth.isCrawlShown());
+
+        // Once
+        tick(2_000, 400, 408, 0);
+        assertEquals(1, mFound.size());
+
+        setUp();
+        crawl(true);
+        assertTrue(mFound.toString(), mFound.isEmpty());
+    }
+
+    /**
+     * MGVXCBXR's 6XaouLDdijk sat 31.7 s at 0:00.0 with no surface: no picture to stand still, and the freeze rules saw nothing. Its
+     * crawl is told, the frames of it unknown.
+     */
+    @Test
+    public void aClockThatCrawlsWithNoPictureIsReported() {
+        for (int i = 0; i < 10; i++) {
+            tick(500, 0, 0, 0);
+        }
+
+        assertTrue(mFound.toString(), mFound.isEmpty());
+
+        tick(500, 0, 0, 0);
+        assertEquals(Collections.singletonList(PlaybackHealth.KIND_CLOCK_CRAWL), mFound);
+        assertEquals(PlaybackHealth.CRAWL_MS, mHealth.getCrawlMs());
+        assertEquals(0, mHealth.getCrawlMovedMs());
+        assertEquals(-1, mHealth.getCrawlFrames());
+        assertFalse(mHealth.isCrawlShown());
+    }
+
+    /**
+     * Past the start, the picture going on and the position moving 0.4-0.6 s a 2 s sample: 6 s of it
+     */
+    private void crawl(boolean isLive) {
+        mSample.isVideoRendered = true;
+        mSample.isLive = isLive;
+        playPastTheStart();
+        tick(2_000, 400, 372, 0);
+        tick(2_000, 600, 384, 0);
+        assertTrue(mFound.toString(), mFound.isEmpty());
+        tick(2_000, 500, 396, 0);
     }
 
     @Test

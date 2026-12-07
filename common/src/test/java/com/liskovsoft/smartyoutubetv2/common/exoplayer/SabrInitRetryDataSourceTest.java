@@ -2,16 +2,23 @@ package com.liskovsoft.smartyoutubetv2.common.exoplayer;
 
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotSame;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
 import android.net.Uri;
 
 import androidx.annotation.Nullable;
 
 import com.google.android.exoplayer2.C;
+import com.google.android.exoplayer2.source.sabr.GoogleVideoHosts;
+import com.google.android.exoplayer2.source.sabr.SabrNextHost;
 import com.google.android.exoplayer2.upstream.DataSource;
 import com.google.android.exoplayer2.upstream.DataSpec;
 import com.google.android.exoplayer2.upstream.TransferListener;
 
+import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -20,12 +27,15 @@ import org.robolectric.annotation.Config;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InterruptedIOException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * A SABR init request's first try is answered once its first bytes come, not its headers: 98JSRGK2 H99ONpx4W68 had its headers in 13 ms
@@ -37,11 +47,34 @@ public class SabrInitRetryDataSourceTest {
     private static final byte[] BODY = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10};
     private static final DataSpec INIT = new DataSpec(Uri.parse("https://rr1---sn-test.googlevideo.com/videoplayback"),
             DataSpec.HTTP_METHOD_POST, new byte[] {0}, 0, 0, C.LENGTH_UNSET, null, DataSpec.FLAG_INITIALIZATION);
-    private final List<FakeSource> mSources = new ArrayList<>();
+    private static final DataSpec AFTER_SEEK = new DataSpec(Uri.parse("https://rr1---sn-test.googlevideo.com/videoplayback"),
+            DataSpec.HTTP_METHOD_POST, new byte[] {0}, 0, 0, C.LENGTH_UNSET, null, DataSpec.FLAG_AFTER_SEEK);
+    /**
+     * The request's URL on the stream's next host (see SabrNextHost#moveToNextHost)
+     */
+    private static final String NEXT_URL = "https://rr2---sn-next.googlevideo.com/videoplayback?rn=2";
+    /**
+     * Seconds a step of another thread is waited for: only a failing test waits them out
+     */
+    private static final long WAIT_S = 5;
+    /**
+     * Each source left hanging is released after the test: its open ends, and the pool's thread with it
+     */
+    private final List<HungSource> mHung = new ArrayList<>();
 
     @Before
     public void setUp() {
         SabrInitRetryDataSource.resetCutsOff();
+        GoogleVideoHosts.clearFailedNetworks();
+    }
+
+    @After
+    public void tearDown() {
+        for (HungSource hung : mHung) {
+            hung.release();
+        }
+
+        GoogleVideoHosts.clearFailedNetworks();
     }
 
     @Test
@@ -78,9 +111,223 @@ public class SabrInitRetryDataSourceTest {
         source.close();
     }
 
-    private DataSource.Factory factory(FakeSource... sources) {
-        Collections.addAll(mSources, sources);
-        return () -> mSources.remove(0);
+    /**
+     * A first try with no headers (no connection, or one stuck in TLS) is sent again on the stream's next host, the same request
+     * otherwise: on the same host it hung as the first did (GCGHXXNM lU4CBJN8QJc and F9roB6vIFBw: server 1 dead, server 2 answered in
+     * 92-137 ms)
+     */
+    @Test
+    public void anInitWithNoHeadersIsSentAgainOnTheNextHost() throws Exception {
+        FakeSource answering = new FakeSource(false);
+        DataSource source = SabrInitRetryDataSource.create(factory(hung(true), answering), 200);
+        List<String> moves = new ArrayList<>();
+        ((SabrNextHost.Receiver) source).setNextHost(url -> {
+            moves.add(url);
+            return NEXT_URL;
+        });
+
+        source.open(INIT);
+
+        assertEquals(Collections.singletonList(INIT.uri.toString()), moves);
+        DataSpec sent = answering.mOpenedSpec;
+        assertEquals(Uri.parse(NEXT_URL), sent.uri);
+        assertEquals(DataSpec.HTTP_METHOD_POST, sent.httpMethod);
+        assertArrayEquals(INIT.httpBody, sent.httpBody);
+        assertTrue(sent.isFlagSet(DataSpec.FLAG_INITIALIZATION));
+        assertArrayEquals(BODY, readAll(source));
+        source.close();
+    }
+
+    /**
+     * Sent again where it was: a first try whose headers came, its body held (its host answers), without the next host asked; and one
+     * with no headers whose stream didn't move (offline, no other host, see DefaultSabrChunkSource#moveToNextHost) or couldn't
+     */
+    @Test
+    public void aTryIsSentAgainWhereItWasWhenItHadHeadersOrTheStreamDidntMove() throws Exception {
+        FakeSource held = new FakeSource(true);
+        FakeSource sameHost = new FakeSource(false);
+        DataSource source = SabrInitRetryDataSource.create(factory(held, sameHost), 200);
+        List<String> moves = new ArrayList<>();
+        ((SabrNextHost.Receiver) source).setNextHost(url -> {
+            moves.add(url);
+            return NEXT_URL;
+        });
+
+        source.open(INIT);
+
+        assertTrue(moves.isEmpty());
+        assertEquals(INIT.uri, sameHost.mOpenedSpec.uri);
+        source.close();
+        held.release();
+
+        SabrNextHost[] noMoves = {url -> null, url -> {
+            throw new IllegalStateException("No manifest");
+        }};
+
+        for (SabrNextHost noMove : noMoves) {
+            FakeSource again = new FakeSource(false);
+            DataSource unmoved = SabrInitRetryDataSource.create(factory(hung(true), again), 200);
+            ((SabrNextHost.Receiver) unmoved).setNextHost(noMove);
+
+            unmoved.open(INIT);
+
+            assertEquals(INIT.uri, again.mOpenedSpec.uri);
+            assertArrayEquals(BODY, readAll(unmoved));
+            unmoved.close();
+        }
+    }
+
+    /**
+     * The first media request after a seek is sent again the same way when its headers don't come: the playback waits for it as a start
+     * waits for its init (Q3MW53RV #1: both loads after a seek unopened for 6.8 s and 9.6 s, the stall called 21 s in)
+     */
+    @Test
+    public void theFirstMediaRequestAfterASeekWithNoHeadersIsSentAgainOnTheNextHost() throws Exception {
+        FakeSource answering = new FakeSource(false);
+        DataSource source = SabrInitRetryDataSource.create(factory(hung(true), answering), 200);
+        ((SabrNextHost.Receiver) source).setNextHost(url -> NEXT_URL);
+
+        source.open(AFTER_SEEK);
+
+        assertEquals(Uri.parse(NEXT_URL), answering.mOpenedSpec.uri);
+        assertTrue(answering.mOpenedSpec.isFlagSet(DataSpec.FLAG_AFTER_SEEK));
+        assertArrayEquals(BODY, readAll(source));
+        source.close();
+    }
+
+    /**
+     * Timed on a try of its own as an init is, its answer is its headers, not its first bytes: a media response's body takes long when
+     * it's large
+     */
+    @Test
+    public void theFirstMediaRequestAfterASeekIsAnsweredByItsHeaders() throws Exception {
+        FakeSource bodyHeld = new FakeSource(true);
+        FakeSource unused = new FakeSource(false);
+        DataSource source = SabrInitRetryDataSource.create(factory(bodyHeld, unused), 200);
+
+        try {
+            source.open(AFTER_SEEK);
+
+            assertEquals(1, bodyHeld.mOpens);
+            assertNotSame(Thread.currentThread(), bodyHeld.mOpenThread);
+            assertEquals(0, unused.mOpens);
+            source.close();
+        } finally {
+            bodyHeld.release();
+        }
+    }
+
+    /**
+     * A first try moved off its host that answered after all, before the try sent again did: the host answers, slowly. The move marked
+     * its network failed (see SabrCdnSelector#maybeAdvance): it's skipped no more by the next playbacks of this run.
+     */
+    @Test
+    public void aHostMovedOffThatAnsweredFirstIsntSkipped() throws Exception {
+        HungSource slow = hung(true);
+        HungSource nextHost = hung(true);
+        DataSource source = SabrInitRetryDataSource.create(factory(slow, nextHost), 200);
+        ((SabrNextHost.Receiver) source).setNextHost(url -> NEXT_URL);
+        GoogleVideoHosts.markNetworkFailed(INIT.uri.toString());
+        // Asked once, at the first mark, check or clear after it's set: here the clear's, under the lock that the check below waits on
+        CountDownLatch cleared = new CountDownLatch(1);
+        GoogleVideoHosts.setStore(new GoogleVideoHosts.Store() {
+            @Override
+            public void onNetworkFailed(String network) {
+            }
+
+            @Override
+            public Map<String, Long> getFailedAgoMs() {
+                cleared.countDown();
+                return Collections.emptyMap();
+            }
+        });
+        Load load = new Load(source, INIT);
+        load.start();
+        assertTrue(nextHost.mOpening.await(WAIT_S, TimeUnit.SECONDS));
+        assertEquals(Uri.parse(NEXT_URL), nextHost.mOpenedSpec.uri);
+
+        slow.release();
+
+        assertTrue(cleared.await(WAIT_S, TimeUnit.SECONDS));
+        assertFalse(GoogleVideoHosts.isNetworkFailed(INIT.uri.toString()));
+        nextHost.release();
+        assertNull(load.end());
+    }
+
+    /**
+     * The load cancelled while its first try waits (e.g. a seek, the loader interrupts its thread): the try's open is interrupted too.
+     * Cronet's waits for its connection otherwise, holding its request and the pool's thread till the connect timeout, and no call
+     * cancel reaches it as OkHttp's (see CancelableCalls).
+     */
+    @Test
+    public void aLoadCancelledWhileItsFirstTryWaitsInterruptsIt() throws Exception {
+        HungSource unanswered = hung(true);
+        DataSource source = SabrInitRetryDataSource.create(factory(unanswered, new FakeSource(false)), 10_000);
+        Load load = new Load(source, INIT);
+        load.start();
+        assertTrue(unanswered.mOpening.await(WAIT_S, TimeUnit.SECONDS));
+
+        load.interrupt();
+
+        assertTrue(load.end() instanceof InterruptedIOException);
+        assertTrue(unanswered.mInterrupted.await(WAIT_S, TimeUnit.SECONDS));
+    }
+
+    /**
+     * Cancelled while the try sent again opens: the first try's open, still waiting, is interrupted as well
+     */
+    @Test
+    public void aLoadCancelledWhileItsSecondTryOpensInterruptsTheFirst() throws Exception {
+        HungSource first = hung(true);
+        HungSource second = hung(true);
+        DataSource source = SabrInitRetryDataSource.create(factory(first, second), 200);
+        Load load = new Load(source, INIT);
+        load.start();
+        assertTrue(second.mOpening.await(WAIT_S, TimeUnit.SECONDS));
+
+        load.interrupt();
+
+        assertTrue(load.end() instanceof InterruptedIOException);
+        assertEquals(0, second.mInterrupted.getCount());
+        assertTrue(first.mInterrupted.await(WAIT_S, TimeUnit.SECONDS));
+    }
+
+    /**
+     * A first try that ended while the try sent again opened, and the load cancelled then: it was closed when it ended, and the cancel
+     * doesn't close it again (see Attempt#abandon)
+     */
+    @Test
+    public void aFirstTryThatEndedIsClosedOnceWhenTheLoadIsCancelled() throws Exception {
+        HungSource first = hung(false);
+        HungSource second = hung(true);
+        DataSource source = SabrInitRetryDataSource.create(factory(first, second), 200);
+        Load load = new Load(source, INIT);
+        load.start();
+        assertTrue(second.mOpening.await(WAIT_S, TimeUnit.SECONDS));
+        first.release();
+        assertTrue(first.mClosed.await(WAIT_S, TimeUnit.SECONDS));
+
+        load.interrupt();
+
+        assertTrue(load.end() instanceof InterruptedIOException);
+        assertEquals(1, first.mCloses.get());
+    }
+
+    /**
+     * Its sources, one for each the data source makes, in order
+     */
+    private static DataSource.Factory factory(DataSource... sources) {
+        List<DataSource> left = Collections.synchronizedList(new ArrayList<>(Arrays.asList(sources)));
+        return () -> left.remove(0);
+    }
+
+    /**
+     * @param isAnswering when released: its headers then its body come, else its open fails
+     */
+    private HungSource hung(boolean isAnswering) {
+        HungSource hung = new HungSource(isAnswering);
+        mHung.add(hung);
+        return hung;
     }
 
     private static byte[] readAll(DataSource source) throws IOException {
@@ -101,7 +348,11 @@ public class SabrInitRetryDataSourceTest {
     private static final class FakeSource implements DataSource {
         private final boolean mIsHeld;
         private final CountDownLatch mRelease = new CountDownLatch(1);
-        private int mOpens;
+        private volatile int mOpens;
+        @Nullable
+        private volatile DataSpec mOpenedSpec;
+        @Nullable
+        private volatile Thread mOpenThread;
         private int mPosition;
 
         FakeSource(boolean isHeld) {
@@ -119,6 +370,8 @@ public class SabrInitRetryDataSourceTest {
         @Override
         public long open(DataSpec dataSpec) {
             mOpens++;
+            mOpenedSpec = dataSpec;
+            mOpenThread = Thread.currentThread();
             mPosition = 0;
             return C.LENGTH_UNSET;
         }
@@ -159,6 +412,124 @@ public class SabrInitRetryDataSourceTest {
 
         @Override
         public void close() {
+        }
+    }
+
+    /**
+     * No headers till it's released, as a host that doesn't answer: then they come and its body is BODY, or its open fails. Its open
+     * interrupted throws an InterruptedIOException with the thread's interrupt kept, as Cronet's does (see CronetDataSource#open).
+     */
+    private static final class HungSource implements DataSource {
+        private final boolean mIsAnswering;
+        private final CountDownLatch mRelease = new CountDownLatch(1);
+        private final CountDownLatch mOpening = new CountDownLatch(1);
+        private final CountDownLatch mInterrupted = new CountDownLatch(1);
+        private final CountDownLatch mClosed = new CountDownLatch(1);
+        private final AtomicInteger mCloses = new AtomicInteger();
+        @Nullable
+        private volatile DataSpec mOpenedSpec;
+        private int mPosition;
+
+        HungSource(boolean isAnswering) {
+            mIsAnswering = isAnswering;
+        }
+
+        void release() {
+            mRelease.countDown();
+        }
+
+        @Override
+        public void addTransferListener(TransferListener transferListener) {
+        }
+
+        @Override
+        public long open(DataSpec dataSpec) throws IOException {
+            mOpenedSpec = dataSpec;
+            mOpening.countDown();
+
+            try {
+                if (!mRelease.await(10, TimeUnit.SECONDS)) {
+                    throw new IOException("Never answered");
+                }
+            } catch (InterruptedException e) {
+                mInterrupted.countDown();
+                Thread.currentThread().interrupt();
+                throw new InterruptedIOException("Interrupted while opening");
+            }
+
+            if (!mIsAnswering) {
+                throw new IOException("Released, then failed");
+            }
+
+            mPosition = 0;
+            return C.LENGTH_UNSET;
+        }
+
+        @Override
+        public int read(byte[] buffer, int offset, int readLength) {
+            if (mPosition >= BODY.length) {
+                return C.RESULT_END_OF_INPUT;
+            }
+
+            int length = Math.min(readLength, BODY.length - mPosition);
+            System.arraycopy(BODY, mPosition, buffer, offset, length);
+            mPosition += length;
+
+            return length;
+        }
+
+        @Nullable
+        @Override
+        public Uri getUri() {
+            DataSpec opened = mOpenedSpec;
+            return opened != null ? opened.uri : null;
+        }
+
+        @Override
+        public Map<String, List<String>> getResponseHeaders() {
+            return Collections.emptyMap();
+        }
+
+        @Override
+        public void close() {
+            mCloses.incrementAndGet();
+            mClosed.countDown();
+        }
+    }
+
+    /**
+     * The load's thread: its open, cancelled by an interrupt as the loader cancels a load (see Loader#cancelLoading)
+     */
+    private static final class Load extends Thread {
+        private final DataSource mSource;
+        private final DataSpec mDataSpec;
+        @Nullable
+        private volatile Exception mError;
+
+        Load(DataSource source, DataSpec dataSpec) {
+            super("Load");
+            mSource = source;
+            mDataSpec = dataSpec;
+        }
+
+        @Override
+        public void run() {
+            try {
+                mSource.open(mDataSpec);
+            } catch (IOException | RuntimeException e) {
+                mError = e;
+            }
+        }
+
+        /**
+         * @return what its open threw, null for none
+         */
+        @Nullable
+        Exception end() throws InterruptedException {
+            join(TimeUnit.SECONDS.toMillis(WAIT_S));
+            assertFalse("Its open ended", isAlive());
+
+            return mError;
         }
     }
 }

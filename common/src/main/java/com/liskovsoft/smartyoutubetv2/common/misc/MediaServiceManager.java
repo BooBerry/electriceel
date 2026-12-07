@@ -227,8 +227,10 @@ public class MediaServiceManager implements OnAccountChange {
 
         RxHelper.disposeActions(mRowsAction);
 
-        Observable<List<MediaGroup>> observable = item.mediaItem != null ?
+        Observable<List<MediaGroup>> channel = item.mediaItem != null ?
                 mContentService.getChannelObserve(item.mediaItem) : mContentService.getChannelObserve(item.channelId);
+        // A playlist opened as a channel, e.g. a card of the Playlists section
+        Observable<List<MediaGroup>> observable = PlaylistOrderKeeper.beforeLoad(GlobalPreferences.context(), item.findPlaylistId(), channel);
 
         // The rows are built without sidebar section (see ChannelPresenter, ChannelUploadsPresenter)
         mRowsAction = HiddenVideoResolver.resolveGroups(GlobalPreferences.context(), observable, null)
@@ -550,7 +552,10 @@ public class MediaServiceManager implements OnAccountChange {
                                         Log.e(TAG, "Edit Watch later error: %s", error.getMessage());
                                         onError.onError(error);
                                     },
-                                    () -> WatchLaterManager.onPlaylistEdited(GlobalPreferences.context(), watchLater.getPlaylistId(), video, isAdd));
+                                    () -> {
+                                        WatchLaterManager.onPlaylistEdited(GlobalPreferences.context(), watchLater.getPlaylistId(), video, isAdd);
+                                        PlaylistOrderKeeper.onPlaylistEdited(GlobalPreferences.context(), watchLater.getPlaylistId(), isAdd);
+                                    });
                         },
                         error -> {
                             Log.e(TAG, "Get playlists error: %s", error.getMessage());

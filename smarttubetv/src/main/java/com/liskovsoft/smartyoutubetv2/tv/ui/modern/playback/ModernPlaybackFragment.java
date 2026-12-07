@@ -28,10 +28,11 @@ import androidx.leanback.widget.VerticalGridView;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.VideoLoaderController;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.VideoMenuPresenter;
-import com.liskovsoft.smartyoutubetv2.common.misc.FormatInfoPrefetcher;
 import com.liskovsoft.smartyoutubetv2.common.misc.Skins;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
+import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.CardHold;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.base.LongClickPresenter;
@@ -67,6 +68,11 @@ public class ModernPlaybackFragment extends PlaybackFragment {
      */
     private boolean mFocusPlayOnShow;
     private final Runnable mEndFocusPlayOnShow = () -> mFocusPlayOnShow = false;
+    /**
+     * After the Short's first frame, once its start is likely over: a start going on isn't fetched ahead of (see
+     * VideoLoaderController#prefetchFocused)
+     */
+    private final Runnable mPrefetchNextShort = this::prefetchNextShort;
     private final ViewTreeObserver.OnGlobalFocusChangeListener mFocusChanged = this::onFocusChanged;
 
     @Override
@@ -237,7 +243,7 @@ public class ModernPlaybackFragment extends PlaybackFragment {
         super.onRenderedFirstFrame();
 
         if (mIsShortsMode) {
-            prefetchNextShort();
+            Utils.postDelayed(mPrefetchNextShort, VideoLoaderController.FOCUS_PREFETCH_DWELL_MS);
         }
     }
 
@@ -245,7 +251,7 @@ public class ModernPlaybackFragment extends PlaybackFragment {
      * Shorts are swiped quickly: the next one is loaded while the current one plays.
      */
     private void prefetchNextShort() {
-        if (mVideo == null || mVideo.getGroup() == null || mVideo.getGroup().getVideos() == null
+        if (!mIsShortsMode || mVideo == null || mVideo.getGroup() == null || mVideo.getGroup().getVideos() == null
                 || !Skins.getTraits().prefetchesFocusedVideo()) {
             return;
         }
@@ -254,7 +260,7 @@ public class ModernPlaybackFragment extends PlaybackFragment {
         int index = videos.indexOf(mVideo);
 
         if (index != -1 && index + 1 < videos.size()) {
-            FormatInfoPrefetcher.instance().prefetch(videos.get(index + 1).videoId);
+            VideoLoaderController.prefetchFocused(videos.get(index + 1));
         }
     }
 
@@ -486,6 +492,7 @@ public class ModernPlaybackFragment extends PlaybackFragment {
             getView().getViewTreeObserver().removeOnGlobalFocusChangeListener(mFocusChanged);
             getView().removeCallbacks(mEndFocusPlayOnShow);
         }
+        Utils.removeCallbacks(mPrefetchNextShort);
         super.onDestroyView();
     }
 

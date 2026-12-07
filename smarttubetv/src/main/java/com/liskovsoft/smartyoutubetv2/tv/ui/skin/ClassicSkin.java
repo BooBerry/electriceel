@@ -61,6 +61,7 @@ public class ClassicSkin implements Skin {
 
     @Override
     public boolean prefetchesFocusedVideo() {
-        return false;
+        // As the modern skin (see ModernSkin#prefetchesFocusedVideo), from its cards (see VideoCardPresenter)
+        return true;
     }
 }

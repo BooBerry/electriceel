@@ -98,6 +98,18 @@ public final class PlayerCommands {
     public static void onSeek(String source, long positionMs) {
         add("seek", source, null, positionMs);
         Plays.onSeek(source, positionMs);
+        // What holds the main thread after it (see MainThreadHolds#addDetails)
+        MainThreadHolds.onSeek();
+    }
+
+    /**
+     * The user picked the subtitles in the player: its CC button or its subtitle menu (see PlayerUIController). Neither was a command,
+     * and a subtitle load error after the user turned them on read as the app's (EQ82C19S).
+     *
+     * @param isOn a track picked, not "off"
+     */
+    public static void onSubtitles(String source, boolean isOn, long positionMs) {
+        add(isOn ? "subtitles" : "subtitles_off", source, null, positionMs);
     }
 
     /**

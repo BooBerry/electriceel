@@ -14,7 +14,8 @@ import java.util.Set;
 
 /**
  * The failures that throw no error: the player is fed a sample every couple of seconds, closer at the start (see #getTickMs), and
- * tells when the video never shows, freezes, drops many frames, stalls again and again, or the sound is silent. Each once per format tried.
+ * tells when the video never shows, freezes, drops many frames, stalls again and again, its clock crawls, or the sound is silent. Each
+ * once per format tried.
  * Used on the main thread.
  */
 public final class PlaybackHealth {
@@ -27,6 +28,13 @@ public final class PlaybackHealth {
     public static final String KIND_FRAME_DROPS = "frame_drops";
     public static final String KIND_STALLS = "stalls";
     public static final String KIND_AUDIO_SILENT = "audio_silent";
+    /**
+     * The clock crawls while it plays, with or without a picture: the position moved less than half the time played for CRAWL_MS or
+     * more (see #checkCrawl). MGVXCBXR: 6 plays crawled at 0-30 % (6LzV95a1qt0 0.2 s in 5.0 s, T0GTIFP6fEs 2.8 s in 10.3 s,
+     * rycNQ5MAkxY 3.6 s in 16.7 s; 6XaouLDdijk sat 31.7 s at 0:00.0 with no surface) and the user left each, with nothing recorded:
+     * the clock rules need the picture shown, and a clock that moves at least half the time or stands still with it.
+     */
+    public static final String KIND_CLOCK_CRAWL = "clock_crawl";
     /**
      * What it plays again after (see #onInterrupted): a seek makes another AudioTrack, a pause or buffering pauses the one it has. Its
      * clock starts over either way.
@@ -141,6 +149,31 @@ public final class PlaybackHealth {
      * Of the frames in the window
      */
     private static final double DROPS_RATIO = 0.25;
+    /**
+     * A sample this late or more: the main thread was held, and the drops of its window may be the device's catch-up after it (see
+     * #isDropsAtStillOrLate)
+     */
+    @VisibleForTesting
+    static final long HOLD_LATE_MS = 1_000;
+    /**
+     * The picture stood still this long while it played: the drops of its window may be its catch-up (see #isDropsAtStillOrLate)
+     */
+    @VisibleForTesting
+    static final long STILL_PICTURE_MS = 1_000;
+    /**
+     * Playing this long with the position moving less than CRAWL_RATIO of the time played (see KIND_CLOCK_CRAWL)
+     */
+    @VisibleForTesting
+    static final long CRAWL_MS = 5_000;
+    /**
+     * Of the time played, at the playback's speed: the clock moved less than this, as one that hasn't moved (see #onSample)
+     */
+    private static final double CRAWL_RATIO = 0.5;
+    /**
+     * Of the time played: a clock that moved less than this with the picture still stands still with it, a freeze the clock rules tell
+     * (see KIND_START_FROZEN, KIND_VIDEO_FROZEN)
+     */
+    private static final double CRAWL_MIN_RATIO = 0.1;
     private long mAttempt = -1;
     private final Set<String> mReported = new HashSet<>();
     /**
@@ -151,6 +184,27 @@ public final class PlaybackHealth {
      * When the clock last stood still with the picture while it played (see #isDropsAfterStillClock), -1 for not in this attempt
      */
     private long mClockStillAtMs = -1;
+    /**
+     * When the picture had last stood still STILL_PICTURE_MS or more while it played, whatever the clock did (see
+     * #isDropsAtStillOrLate), -1 for not in this attempt. How long it has now.
+     */
+    private long mPictureStillAtMs = -1;
+    private long mPictureStillMs;
+    /**
+     * The samples of the last DROPS_WINDOW_MS that had how late they were, oldest first: {time, sampled late by}. Of the main thread,
+     * whatever the format.
+     */
+    private final ArrayDeque<long[]> mLateSamples = new ArrayDeque<>();
+    /**
+     * The clock's crawl going on (see #checkCrawl): the time it played, how far the position moved meanwhile, the frames shown before
+     * it (-1 when unknown), whether a picture was shown all along. 0 played for none. The frames it showed, as it was reported (-1 when
+     * unknown).
+     */
+    private long mCrawlMs;
+    private long mCrawlMovedMs;
+    private long mCrawlStartRendered = -1;
+    private boolean mIsCrawlShown;
+    private long mCrawlFrames = -1;
     private long mLastTickMs = -1;
     private long mLastPositionMs = -1;
     private long mLastRendered = -1;
@@ -505,18 +559,22 @@ public final class PlaybackHealth {
         mVideoId = sample.videoId;
         mPauseFrozenMs = -1;
         boolean isHoldReleased = isHoldReleased(sample);
+        addLateSample(sample);
 
         List<String> result = new ArrayList<>();
         mIsPlaying = sample.isPlaying;
         long elapsedMs = mLastTickMs >= 0 ? Math.max(0, sample.nowMs - mLastTickMs) : 0;
         // Not across a gap in the ticks: the same video opened again 77 s after it was left was "frozen" for those 77 s, with its clock
-        // still (CX17FXZW #12). The formats were the same, so the attempt went on (see FormatAttempts#onTracks).
-        boolean isTickGap = elapsedMs > MAX_TICK_GAP_MS;
+        // still (CX17FXZW #12). The formats were the same, so the attempt went on (see FormatAttempts#onTracks). Not a sample that was
+        // due in time and ran late, the main thread held up: the player went on playing meanwhile. MGVXCBXR #2 had no sample for 6.6 s
+        // while its clock ran and its picture stood, taken for a stop and so for no freeze.
+        boolean isTickGap = elapsedMs > MAX_TICK_GAP_MS && !isLateTick(sample, elapsedMs);
         boolean wasPlaying = mLastTickMs >= 0 && mLastPositionMs >= 0 && !isTickGap;
 
         if (isTickGap) {
             mFrozenMs = 0;
             mClockStillMs = 0;
+            mPictureStillMs = 0;
         }
 
         if (sample.stalls >= STALLS && sample.stallMs >= STALLS_MIN_MS || sample.longestStallMs >= LONG_STALL_MS) {
@@ -537,6 +595,8 @@ public final class PlaybackHealth {
             mLastPositionMs = -1;
             mFrozenMs = 0;
             mClockStillMs = 0;
+            mPictureStillMs = 0;
+            endCrawl();
             return result;
         }
 
@@ -550,6 +610,13 @@ public final class PlaybackHealth {
             if (backMs >= CLOCK_BACK_MIN_MS && mSeekMs < mLastTickMs && !sample.isLive) {
                 mClockBackMs = Math.max(mClockBackMs, backMs);
             }
+        }
+
+        // A live stream's position in its window moves with the window as much as with the playing: its crawl isn't told by it
+        if (wasPlaying && !sample.isLive) {
+            checkCrawl(sample, elapsedMs, result);
+        } else {
+            endCrawl();
         }
 
         if (!mIsStartMeasured && sample.hasVideo && sample.renderedFrames >= 0 && sample.droppedFrames >= 0) {
@@ -582,9 +649,14 @@ public final class PlaybackHealth {
             mClockStillHadAudio = isClockStill && (clockStillMs > 0 && mClockStillHadAudio || sample.audioPlayheadMs > 0);
             mFrozenMs = hasMoved && isStill ? mFrozenMs + elapsedMs : 0;
             mClockStillMs = isClockStill ? mClockStillMs + elapsedMs : 0;
+            mPictureStillMs = isStill ? mPictureStillMs + elapsedMs : 0;
 
             if (isClockStill) {
                 mClockStillAtMs = sample.nowMs;
+            }
+
+            if (mPictureStillMs >= STILL_PICTURE_MS) {
+                mPictureStillAtMs = sample.nowMs;
             }
             mLongestFrozenMs = Math.max(mLongestFrozenMs, Math.max(mFrozenMs, mClockStillMs));
             boolean isOfStart = isFreezeOfStart(Math.max(frozenMs, mFrozenMs));
@@ -610,6 +682,9 @@ public final class PlaybackHealth {
                 mIsClockStillWithoutAudio = !mClockStillHadAudio;
                 report(result, KIND_VIDEO_FROZEN);
             }
+        } else {
+            // No picture told: whether it stood still isn't known
+            mPictureStillMs = 0;
         }
 
         if (sample.hasVideo && sample.renderedFrames >= 0 && sample.droppedFrames >= 0) {
@@ -734,6 +809,77 @@ public final class PlaybackHealth {
         }
     }
 
+    /**
+     * The position moved less than CRAWL_RATIO of the time played since the sample before, at the playback's speed: the clock crawls.
+     * Reported once it did for CRAWL_MS, unless it barely moved with the picture standing still all along: that's a clock that stands
+     * still with the picture, which the freeze rules tell (see #onSample). Without a picture shown (no surface, no frame yet) they don't
+     * see it at all: MGVXCBXR's 6XaouLDdijk sat 31.7 s at 0:00.0 with no surface, K0FLqPxlooc moved 0.8 s in 18.4 s.
+     */
+    private void checkCrawl(Sample sample, long elapsedMs, List<String> result) {
+        float speed = mSpeed > 0 ? mSpeed : 1;
+        long movedMs = sample.positionMs - mLastPositionMs;
+        // Sent elsewhere since the sample before: the position's move isn't the clock's
+        boolean isSeek = mSeekMs >= mLastTickMs;
+
+        if (isSeek || elapsedMs <= 0 || movedMs < 0 || movedMs >= elapsedMs * speed * CRAWL_RATIO) {
+            endCrawl();
+            return;
+        }
+
+        if (mCrawlMs == 0) {
+            // From the sample before: the frames it had shown are where the crawl's begin
+            mCrawlStartRendered = mLastRendered;
+            mIsCrawlShown = true;
+        }
+
+        mCrawlMs += elapsedMs;
+        mCrawlMovedMs += movedMs;
+        mIsCrawlShown = mIsCrawlShown && sample.hasVideo && sample.isVideoRendered && sample.renderedFrames >= 0;
+
+        if (mCrawlMs < CRAWL_MS || mReported.contains(KIND_CLOCK_CRAWL)) {
+            return;
+        }
+
+        long frames = mIsCrawlShown && mCrawlStartRendered >= 0 && sample.renderedFrames >= mCrawlStartRendered
+                ? sample.renderedFrames - mCrawlStartRendered : -1;
+
+        if (mIsCrawlShown && frames == 0 && mCrawlMovedMs < mCrawlMs * speed * CRAWL_MIN_RATIO) {
+            return;
+        }
+
+        mCrawlFrames = frames;
+        report(result, KIND_CLOCK_CRAWL);
+    }
+
+    private void endCrawl() {
+        mCrawlMs = 0;
+        mCrawlMovedMs = 0;
+        mCrawlStartRendered = -1;
+        mIsCrawlShown = false;
+    }
+
+    /**
+     * Of the main thread, kept for DROPS_WINDOW_MS (see #getLongestLateMs, #isDropsAtStillOrLate)
+     */
+    private void addLateSample(Sample sample) {
+        if (sample.tickLateMs >= 0) {
+            mLateSamples.addLast(new long[]{sample.nowMs, sample.tickLateMs});
+        }
+
+        while (!mLateSamples.isEmpty() && sample.nowMs - mLateSamples.peekFirst()[0] > DROPS_WINDOW_MS) {
+            mLateSamples.removeFirst();
+        }
+    }
+
+    /**
+     * The sample was due within MAX_TICK_GAP_MS of the one before and ran late, the main thread held: a gap of the sampling, not of the
+     * playing (see #onSample). A player stopped meanwhile (e.g. released, then the video opened again) asked for its first sample anew,
+     * which isn't late.
+     */
+    private static boolean isLateTick(Sample sample, long elapsedMs) {
+        return sample.tickLateMs >= 0 && elapsedMs - sample.tickLateMs <= MAX_TICK_GAP_MS;
+    }
+
     private static long[] toFramesRow(Sample sample) {
         return new long[]{sample.nowMs, sample.renderedFrames, sample.droppedFrames, sample.droppedToKeyframes};
     }
@@ -798,6 +944,8 @@ public final class PlaybackHealth {
         mNoFrameMs = 0;
         mFrozenMs = 0;
         mClockStillMs = 0;
+        mPictureStillMs = 0;
+        endCrawl();
         // The seeks and the catch up of the source before. Not when the format tried changes (see #reset): its first sample may come
         // after the start's seek, or after it played.
         mSeekMs = -1;
@@ -903,6 +1051,89 @@ public final class PlaybackHealth {
      */
     public boolean isDropsAfterStillClock(long nowMs) {
         return mClockStillAtMs >= 0 && nowMs - mClockStillAtMs <= DROPS_WINDOW_MS;
+    }
+
+    /**
+     * Within the drops' window (see #getDropsWindow), a sample came HOLD_LATE_MS late or more (the main thread was held), the picture
+     * stood still STILL_PICTURE_MS or more, or the clock stood still with it (see #isDropsAfterStillClock): the drops are the device's
+     * catch-up after it held, not the decoder's (see ExoPlayerController#recordHealthFailure). A82ZMX0Z #9-#12, MGVXCBXR #2-#3 and the
+     * Proeletronic box's start drops went to FrameDropCodecs as the codec's.
+     */
+    public boolean isDropsAtStillOrLate(long nowMs) {
+        long fromMs = nowMs - getDropsWindowMs(nowMs);
+
+        for (long[] late : mLateSamples) {
+            if (late[0] >= fromMs && late[1] >= HOLD_LATE_MS) {
+                return true;
+            }
+        }
+
+        // A still picture with the renderer skipping to a keyframe again and again is a decoder too slow for the format, not a hold: it
+        // falls behind, skips, and shows nothing till the next keyframe each time. A hold is caught up with one skip.
+        boolean isPictureStillAtHold = mPictureStillAtMs >= 0 && mPictureStillAtMs >= fromMs && !isDropsRepeatedSkips();
+
+        return isPictureStillAtHold || isDropsAfterStillClock(nowMs);
+    }
+
+    /**
+     * The frames dropped in the window (see #getDropsWindow) went with two drops up to a keyframe or more (see #isDropsOneSkip)
+     */
+    private boolean isDropsRepeatedSkips() {
+        long[] first = mFrames.peekFirst();
+        long[] last = mFrames.peekLast();
+
+        return first != null && last != null && first[3] >= 0 && last[3] - first[3] >= 2;
+    }
+
+    /**
+     * How far back the drops' window goes (see #getDropsWindow): from its first sample, DROPS_WINDOW_MS when it has none
+     */
+    public long getDropsWindowMs(long nowMs) {
+        long[] first = mFrames.peekFirst();
+
+        return first != null ? Math.max(0, nowMs - first[0]) : DROPS_WINDOW_MS;
+    }
+
+    /**
+     * Of the samples in the last DROPS_WINDOW_MS, how late the latest of them to run was (the main thread held): -1 when none told. A
+     * late sample is a gap in the trails and the drops' window, not a player that stopped (MGVXCBXR #1-#3: 16 s, 6.6 s and 4 s without
+     * a row, no surface or no sample, couldn't be told apart).
+     */
+    public long getLongestLateMs(long nowMs) {
+        long result = -1;
+
+        for (long[] late : mLateSamples) {
+            if (nowMs - late[0] <= DROPS_WINDOW_MS) {
+                result = Math.max(result, late[1]);
+            }
+        }
+
+        return result;
+    }
+
+    /**
+     * Of the crawl just reported (see KIND_CLOCK_CRAWL): the time it played crawling, and how far the position moved in it
+     */
+    public long getCrawlMs() {
+        return mCrawlMs;
+    }
+
+    public long getCrawlMovedMs() {
+        return mCrawlMovedMs;
+    }
+
+    /**
+     * Of the crawl just reported: the frames shown in it, -1 when unknown (e.g. no picture shown all along)
+     */
+    public long getCrawlFrames() {
+        return mCrawlFrames;
+    }
+
+    /**
+     * The crawl just reported had a picture shown all along: else no surface, or no frame of it yet
+     */
+    public boolean isCrawlShown() {
+        return mIsCrawlShown;
     }
 
     /**
@@ -1101,6 +1332,10 @@ public final class PlaybackHealth {
         mAttempt = attempt;
         mReported.clear();
         mClockStillAtMs = -1;
+        mPictureStillAtMs = -1;
+        mPictureStillMs = 0;
+        endCrawl();
+        mCrawlFrames = -1;
         mLastTickMs = -1;
         mLastPositionMs = -1;
         mLastRendered = -1;

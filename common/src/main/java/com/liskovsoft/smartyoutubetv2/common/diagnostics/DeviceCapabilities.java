@@ -98,8 +98,8 @@ public final class DeviceCapabilities {
     }
 
     /**
-     * Of a video start that never played (see VideoStart#state): the memory, of the app and the device, and the heat. On the main thread:
-     * nothing slow.
+     * Of a video start that never played, or played slowly (see VideoStart#state): the memory, of the app and the device, and the heat.
+     * On the main thread: nothing slow.
      */
     public static JSONObject buildStartState(Context context) {
         JSONObject result = new JSONObject();

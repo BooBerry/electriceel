@@ -8,14 +8,23 @@ import com.google.android.exoplayer2.source.MediaSourceEventListener.MediaLoadDa
 import com.google.android.exoplayer2.upstream.DataSpec;
 import com.google.android.exoplayer2.upstream.HttpDataSource.InvalidResponseCodeException;
 import com.google.android.exoplayer2.util.MimeTypes;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.FormatAttempts;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlayerFailure;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlayerFailureLog;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.TrackSelectorManager;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.MediaTrack;
 
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 
 import java.util.Collections;
+import java.util.LinkedHashSet;
+import java.util.Set;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -31,6 +40,8 @@ import static org.junit.Assert.assertNull;
 public class TrackErrorFixerTrackTest {
     private static final String SABR_URL = "https://rr3---sn-abc.googlevideo.com/videoplayback?sabr=1&rn=3";
     private static final String TIMEDTEXT_URL = "https://www.youtube.com/api/timedtext?v=x&lang=en&tlang=ar";
+    @Rule
+    public TemporaryFolder mFolder = new TemporaryFolder();
 
     @Test
     public void aLoadIsOfItsTracksType() {
@@ -109,6 +120,103 @@ public class TrackErrorFixerTrackTest {
         assertFalse(fixer.fixError(httpError(404), PlayerFailure.TRACK_OTHER));
         assertFalse(fixer.fixError(httpError(403), PlayerFailure.TRACK_VIDEO));
         assertFalse(fixer.fixError(new java.io.IOException("Response code: 404"), PlayerFailure.TRACK_VIDEO));
+    }
+
+    /**
+     * RFH1606Q #1-#4: a live stream's server answered 503 every 15-20 s on both codecs, and VP9 and AVC swapped back and forth 20 times
+     * in 7 min. VP9 plays, a load of AVC's (e.g. one in flight at a swap from it) 503'd: AVC isn't swapped back to. VP9's then too: every
+     * codec failed lately, it's left to the loader's retries.
+     */
+    @Test
+    public void aLiveCodecItsServerFailedLatelyIsntSwappedBackTo() {
+        Tracks tracks = new Tracks();
+        MediaTrack vp9 = tracks.addVideo(video("vp9", 1920, 1080), true);
+        MediaTrack avc = tracks.addVideo(video("avc1.640028", 1920, 1080), false);
+        TrackErrorFixer fixer = liveFixer(tracks);
+
+        assertFalse(fixer.fixError(httpError(503), PlayerFailure.TRACK_VIDEO, avc.format));
+        assertFalse(fixer.fixError(httpError(500), PlayerFailure.TRACK_VIDEO, vp9.format));
+        assertTrue(vp9.isSelected);
+        assertFalse(avc.isSelected);
+    }
+
+    /**
+     * Another codec its server hasn't failed is still swapped to: the one that failed is passed over
+     */
+    @Test
+    public void aCodecItsServerFailedLatelyIsPassedOver() {
+        Tracks tracks = new Tracks();
+        MediaTrack vp9 = tracks.addVideo(video("vp9", 1920, 1080), true);
+        MediaTrack avc = tracks.addVideo(video("avc1.640028", 1920, 1080), false);
+        MediaTrack av1 = tracks.addVideo(video("av01.0.08M.08", 1920, 1080), false);
+
+        assertTrue(liveFixer(tracks).fixError(httpError(503), PlayerFailure.TRACK_VIDEO, avc.format));
+        assertTrue(av1.isSelected);
+        assertFalse(avc.isSelected);
+        assertFalse(vp9.isSelected);
+    }
+
+    /**
+     * Of the video that plays: a codec another video's server failed is swapped to (here for a live edge's segment that isn't there)
+     */
+    @Test
+    public void aCodecAnotherVideosServerFailedIsSwappedTo() {
+        Tracks tracks = new Tracks();
+        MediaTrack vp9 = tracks.addVideo(video("vp9", 1920, 1080), true);
+        MediaTrack avc = tracks.addVideo(video("avc1.640028", 1920, 1080), false);
+        TrackErrorFixer fixer = liveFixer(tracks);
+        PlayerFailureLog.useForTesting(mFolder.getRoot());
+
+        try {
+            FormatAttempts.onNewVideo(RuntimeEnvironment.getApplication(), "jZ5fuS2R0eE");
+            assertFalse(fixer.fixError(httpError(503), PlayerFailure.TRACK_VIDEO, avc.format));
+
+            FormatAttempts.onNewVideo(RuntimeEnvironment.getApplication(), "ILQQpgV2bcU");
+            assertTrue(fixer.fixError(httpError(404), PlayerFailure.TRACK_VIDEO, vp9.format));
+            assertTrue(avc.isSelected);
+        } finally {
+            FormatAttempts.end(RuntimeEnvironment.getApplication());
+            PlayerFailureLog.useForTesting(null);
+        }
+    }
+
+    private static TrackErrorFixer liveFixer(TrackSelectorManager tracks) {
+        TrackErrorFixer fixer = new TrackErrorFixer(tracks);
+        fixer.setLiveCheck(() -> true);
+
+        return fixer;
+    }
+
+    /**
+     * A stream's video tracks, the one selected swapped by the fixer
+     */
+    private static final class Tracks extends TrackSelectorManager {
+        private final Set<MediaTrack> mVideoTracks = new LinkedHashSet<>();
+
+        Tracks() {
+            super(RuntimeEnvironment.getApplication());
+        }
+
+        MediaTrack addVideo(Format format, boolean isSelected) {
+            MediaTrack track = MediaTrack.forRendererIndex(TrackSelectorManager.RENDERER_INDEX_VIDEO);
+            track.format = format;
+            track.isSelected = isSelected;
+            mVideoTracks.add(track);
+
+            return track;
+        }
+
+        @Override
+        public Set<MediaTrack> getVideoTracks() {
+            return mVideoTracks;
+        }
+
+        @Override
+        public void selectTrack(MediaTrack track) {
+            for (MediaTrack videoTrack : mVideoTracks) {
+                videoTrack.isSelected = videoTrack == track;
+            }
+        }
     }
 
     private static Format video(String codecs, int width, int height) {

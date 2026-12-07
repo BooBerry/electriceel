@@ -14,6 +14,7 @@ import androidx.annotation.VisibleForTesting;
 import com.liskovsoft.smartyoutubetv2.common.prefs.DebuggingData;
 
 import org.json.JSONArray;
+import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.BufferedReader;
@@ -54,6 +55,21 @@ public final class AppExits {
      */
     private static final String PREFS = "app_exits";
     private static final String KEY_LAST_SEEN_TS = "last_seen_ts";
+    /**
+     * How the process before this one ended, as Android kept it (see #findPreviousExit): its reason, description, ts (wall clock) and
+     * importance. Null till it's found, or when it isn't known. Written once, by #recordNew or by the run's first video start, whichever
+     * looks first (see #describePreviousExit); read on the main thread.
+     */
+    @Nullable
+    private static volatile JSONObject sPreviousExit;
+    /**
+     * Under sPreviousExitLock: #findPreviousExit runs once a process
+     */
+    private static boolean sIsPreviousExitSearched;
+    /**
+     * Its own lock, not the class's: #recordNew holds that one while it reads an ANR's traces, and the main thread mustn't wait for them
+     */
+    private static final Object sPreviousExitLock = new Object();
 
     private AppExits() {
     }
@@ -95,6 +111,13 @@ public final class AppExits {
 
         if (activityManager == null) {
             return;
+        }
+
+        try {
+            findPreviousExit(context, activityManager);
+        } catch (RuntimeException e) {
+            // The exits are recorded without it
+            android.util.Log.e("PlayerFailure", "Can't read the previous exit: " + e);
         }
 
         long lastSeen = getLastSeenTs(context);
@@ -159,6 +182,122 @@ public final class AppExits {
     }
 
     /**
+     * The exit of the process before this one (see LastState#findPrevious), whatever its reason: the ones not recorded as failures too
+     * (the user's, the app's own, a cached kill), for the run's first video start (see #describePreviousExit). Once a process.
+     */
+    @RequiresApi(30)
+    private static void findPreviousExit(Context context, ActivityManager activityManager) {
+        synchronized (sPreviousExitLock) {
+            if (sIsPreviousExitSearched) {
+                return;
+            }
+
+            sIsPreviousExitSearched = true;
+            findPreviousExitOnce(context, activityManager);
+        }
+    }
+
+    @RequiresApi(30)
+    private static void findPreviousExitOnce(Context context, ActivityManager activityManager) {
+        JSONObject previous = LastState.findPrevious(context);
+        int pid = previous != null ? previous.optInt("pid", 0) : 0;
+
+        if (pid <= 0) {
+            return;
+        }
+
+        List<ApplicationExitInfo> exits = activityManager.getHistoricalProcessExitReasons(context.getPackageName(), pid, 1);
+
+        // Its pid may be another's since: the exit is after its last state was saved
+        if (exits.isEmpty() || exits.get(0).getTimestamp() < previous.optLong("ts", 0)) {
+            return;
+        }
+
+        ApplicationExitInfo exit = exits.get(0);
+
+        try {
+            JSONObject result = new JSONObject();
+            result.put("reason", getAnyReasonName(exit.getReason()));
+            result.put("description", Scrubber.scrub(exit.getDescription()));
+            result.put("ts", exit.getTimestamp());
+            // E.g. 100 foreground, 125 a foreground service, 400 cached
+            result.put("importance", exit.getImportance());
+            sPreviousExit = result;
+        } catch (JSONException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /**
+     * For the run's first video start (see VideoStart#previousExit): how the process before this one ended, as Android kept it (Android
+     * 11+), e.g. {"reason": "user_requested", "agoMs": 34000}, and its last state saved (see LastState), with how
+     * long before now. A82ZMX0Z's process restarted three times, 13-34 s after the user left a video, and nothing said why: the exits
+     * recordNew skips (the user's, the app's own, a cached kill) leave no failure. Null when nothing is known. On the main thread.
+     */
+    @Nullable
+    public static JSONObject describePreviousExit(Context context) {
+        // The run's first start usually ends before #recordNew runs, 10 s after the app starts (see SplashPresenter#runPerInstanceTasks):
+        // it looks for the exit itself then, or it would have only the last state (a cold start by a link, 5.8 s, on 2026-12-06)
+        if (VERSION.SDK_INT >= 30) {
+            searchPreviousExit(context);
+        }
+
+        JSONObject lastState = LastState.findPrevious(context);
+        JSONObject exit = sPreviousExit;
+
+        if (lastState == null && exit == null) {
+            return null;
+        }
+
+        long nowMs = System.currentTimeMillis();
+        JSONObject result = new JSONObject();
+
+        try {
+            if (exit != null) {
+                result.put("reason", exit.optString("reason"));
+                result.put("description", exit.opt("description"));
+                result.put("agoMs", nowMs - exit.optLong("ts"));
+                result.put("importance", exit.optInt("importance"));
+            }
+
+            if (lastState != null) {
+                long savedTs = lastState.optLong("ts", 0);
+                lastState.remove("ts");
+                lastState.remove("pid");
+
+                if (savedTs > 0) {
+                    lastState.put("savedAgoMs", nowMs - savedTs);
+                }
+
+                result.put("lastState", lastState);
+            }
+        } catch (JSONException e) {
+            throw new IllegalStateException(e);
+        }
+
+        return result;
+    }
+
+    /**
+     * #findPreviousExit, unless it ran: one lookup of the system's exits for one pid, on the main thread once a process
+     */
+    @RequiresApi(30)
+    private static void searchPreviousExit(Context context) {
+        ActivityManager activityManager = (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
+
+        if (activityManager == null) {
+            return;
+        }
+
+        try {
+            findPreviousExit(context, activityManager);
+        } catch (RuntimeException e) {
+            // The start is described without it
+            android.util.Log.e("PlayerFailure", "Can't read the previous exit: " + e);
+        }
+    }
+
+    /**
      * The newest exit recorded, kept in its own file and written before recordNew returns. DebuggingData saved it on the main thread:
      * a process whose main thread hung (an ANR) never did, and the next one recorded the same exits again. Its value is the one until
      * this file has one.
@@ -212,6 +351,45 @@ public final class AppExits {
                 && exit.getImportance() >= RunningAppProcessInfo.IMPORTANCE_CACHED;
     }
 
+    /**
+     * Of every reason (see ApplicationExitInfo#REASON_UNKNOWN), e.g. user_requested
+     */
+    @RequiresApi(30)
+    private static String getAnyReasonName(int reason) {
+        String recorded = getReasonName(reason);
+
+        if (recorded != null) {
+            return recorded;
+        }
+
+        switch (reason) {
+            case ApplicationExitInfo.REASON_EXIT_SELF:
+                return "exit_self";
+            case ApplicationExitInfo.REASON_CRASH:
+                return "crash";
+            case ApplicationExitInfo.REASON_PERMISSION_CHANGE:
+                return "permission_change";
+            case ApplicationExitInfo.REASON_USER_REQUESTED:
+                return "user_requested";
+            case ApplicationExitInfo.REASON_USER_STOPPED:
+                return "user_stopped";
+            case ApplicationExitInfo.REASON_DEPENDENCY_DIED:
+                return "dependency_died";
+            case ApplicationExitInfo.REASON_OTHER:
+                return "other";
+            case 14: // ApplicationExitInfo.REASON_FREEZER, API 33
+                return "freezer";
+            case 15: // ApplicationExitInfo.REASON_PACKAGE_STATE_CHANGE, API 34
+                return "package_state_change";
+            case 16: // ApplicationExitInfo.REASON_PACKAGE_UPDATED, API 34
+                return "package_updated";
+            case ApplicationExitInfo.REASON_UNKNOWN:
+                return "unknown";
+            default:
+                return "reason_" + reason;
+        }
+    }
+
     @Nullable
     private static String getReasonName(int reason) {
         switch (reason) {
@@ -233,8 +411,8 @@ public final class AppExits {
     }
 
     /**
-     * The main thread of the traces Android took, and the thread holding the lock it waits for, if it does (e.g. a poToken being made,
-     * which needs the main thread back: a deadlock)
+     * The main thread of the traces Android took, the thread holding the lock it waits for, if it does (e.g. a poToken being made,
+     * which needs the main thread back: a deadlock), and hwui's RenderThread
      */
     @RequiresApi(30)
     private static void addTraces(PlayerFailure failure, ApplicationExitInfo exit) {
@@ -252,6 +430,15 @@ public final class AppExits {
 
         if (holder != null) {
             failure.detail("lockHolderThread", toJson(holder));
+        }
+
+        // hwui's: a main thread waiting on it in a draw (e.g. HardwareRenderer.setStopped, RenderProxy) waits for what it does, a GPU
+        // or display call. AX3FKJJ1 #3's main thread waited there with no frame of the app's and no lock held, and its own stack wasn't
+        // kept.
+        List<String> renderThread = findThread(threads, "\"RenderThread\"");
+
+        if (renderThread != null) {
+            failure.detail("renderThread", toJson(renderThread));
         }
     }
 

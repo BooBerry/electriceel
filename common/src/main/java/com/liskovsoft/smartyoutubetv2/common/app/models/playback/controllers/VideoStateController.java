@@ -41,6 +41,16 @@ public class VideoStateController extends BasePlayerController {
      * Within this of the end of its window, a live stream has caught up with it (see restoreSpeedAndPositionIfNeeded)
      */
     private static final long LIVE_END_MS = 1_000;
+    /**
+     * A live stream joined at its live position is played from the start of the segment that has it, when that's this far back at most
+     * (see getLiveJoinMs): inside LiveEdge's margin behind its buffer (5 s), with room left for the time the start takes
+     */
+    private static final long LIVE_JOIN_MAX_BACK_MS = 3_000;
+    /**
+     * Past the start of the segment as the timeline has it: the server's first keyframe of it may come a few frames later, and a
+     * position before that one is in the segment before, decoded whole to get there
+     */
+    private static final long LIVE_JOIN_PAST_SEGMENT_MS = 100;
     private static final long BEGIN_THRESHOLD_MS = 10_000;
     private static final long EMBED_THRESHOLD_MS = 30_000;
     private static final int HISTORY_UPDATE_INTERVAL_MINUTES = 3; // Sync history every x minutes
@@ -61,6 +71,13 @@ public class VideoStateController extends BasePlayerController {
      */
     private boolean mIsStartPlayed;
     private long mSleepTimerStartMs;
+    /**
+     * Of the live stream in mLiveSegmentsVideoId: how long its segments are on its timeline (see setLiveSegmentDurationUs), -1 when not
+     * known
+     */
+    @Nullable
+    private String mLiveSegmentsVideoId;
+    private long mLiveSegmentDurationUs = -1;
 
     @Override
     public void onInit() {
@@ -523,12 +540,11 @@ public class VideoStateController extends BasePlayerController {
                     ? getPlayerData().getLastSubtitleFormat() : FormatItem.SUBTITLE_NONE;
         }
 
-        // Off for this video by the error fixer (e.g. their server answered 429 too many requests). Another video's: back on for good,
-        // the same video opened again later too.
+        // Off for this video by the error fixer (e.g. their server answered 429 too many requests), for a while (see
+        // PlayerData#setSubtitlesOffFor). Another video's restore, a card's preview among them, no longer turns it back on: it did, and
+        // the video's subtitles failed again when it was opened again (EQ82C19S, 5BNBH1NN).
         if (video != null && getPlayerData().isSubtitlesOffFor(video.videoId)) {
             result = FormatItem.SUBTITLE_NONE;
-        } else if (video != null) {
-            getPlayerData().setSubtitlesOffFor(null);
         }
 
         getPlayer().setFormat(result);
@@ -621,16 +637,19 @@ public class VideoStateController extends BasePlayerController {
 
         // Set actual position for live videos with uncommon length. At 0 its position was reset with its speed kept (see resetPosition):
         // it played from the start of its window.
+        boolean isLiveJoin = false;
+
         if (item.isLive && (state == null || state.positionMs <= 0
                 || state.durationMs - state.positionMs < Math.max(RESTORE_LIVE_BUFFER_MS, getLiveThreshold()))) {
-            // Add buffer. Should I take into account segment offset???
+            // Add buffer. The start of the segment that has it is joined (see getLiveJoinMs).
             state = new State(item, getPlayer().getDurationMs() - getLiveBuffer());
+            isLiveJoin = true;
         }
 
         // Do I need to check that item isn't live? (state != null && !item.isLive)
         if (state != null) {
             if (item.isLive) {
-                getPlayer().setPositionMs(state.positionMs);
+                getPlayer().setPositionMs(isLiveJoin ? getLiveJoinMs(item, state.positionMs) : state.positionMs);
             } else {
                 // From the keyframe before it, without decoding every frame to it first
                 getPlayer().setResumePositionMs(getBeforeEndMs(state.positionMs));
@@ -644,6 +663,40 @@ public class VideoStateController extends BasePlayerController {
                 getPlayer().showOverlay(!playEnabled);
             }
         }
+    }
+
+    /**
+     * How long the segments of the live stream are on its timeline: one begins every segment duration from its start, as the manifest made
+     * of its formats has them (see SabrManifestParser#parseSegmentTemplate, DashManifestParser2#parseSegmentTemplate), anchored at the
+     * server's head (see MediaItemFormatInfo#getStartSegmentTimeUs). Told with its formats (see VideoLoaderController#processFormatInfo).
+     *
+     * @param segmentDurationUs -1 when not known (e.g. a DASH or HLS URL's manifest)
+     */
+    void setLiveSegmentDurationUs(@Nullable String videoId, long segmentDurationUs) {
+        mLiveSegmentsVideoId = videoId;
+        mLiveSegmentDurationUs = segmentDurationUs;
+    }
+
+    /**
+     * Where the live stream is joined at its live position: from the start of the segment that has it, when that's within
+     * LIVE_JOIN_MAX_BACK_MS, rather than mid-segment. There the decoder first decoded every frame from the segment's keyframe to the
+     * position, unseen: 0.3-3.7 s for 37-287 frames (6BX0H5B1's 17 head starts; X1VT1GQG and MN33MSW2, 16 of 20 joins, e.g. a segment
+     * from 15:00.6 joined at 15:01.8, 72 frames in 402 ms). A resume's keyframe go-back can't do it: it goes back from 500 ms saved
+     * (see KeyframeResume), more than most of these. The position as it is when the segments aren't known.
+     */
+    private long getLiveJoinMs(Video video, long positionMs) {
+        long segmentUs = video.videoId != null && video.videoId.equals(mLiveSegmentsVideoId) ? mLiveSegmentDurationUs : -1;
+
+        if (segmentUs <= 0 || positionMs <= 0) {
+            return positionMs;
+        }
+
+        long segmentStartUs = positionMs * 1_000 / segmentUs * segmentUs;
+        // Rounded up to the ms: rounded down, it's in the segment before
+        long joinMs = (segmentStartUs + 999) / 1_000 + LIVE_JOIN_PAST_SEGMENT_MS;
+        long backMs = positionMs - joinMs;
+
+        return backMs > 0 && backMs <= LIVE_JOIN_MAX_BACK_MS ? joinMs : positionMs;
     }
 
     /**

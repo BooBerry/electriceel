@@ -476,6 +476,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
     resetInternal(
         /* resetRenderers= */ false, /* releaseMediaSource= */ true, resetPosition, resetState);
     loadControl.onPrepared();
+    StartPlaybackCheck.clear(); // MOD: the last source's checks aren't this one's
     this.mediaSource = mediaSource;
     setState(Player.STATE_BUFFERING);
     mediaSource.prepareSource(/* listener= */ this, bandwidthMeter.getTransferListener());
@@ -605,6 +606,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
     boolean renderersEnded = true;
     boolean renderersReadyOrEnded = true;
+    // MOD: the renderers not ready, as bits of their track types (see StartPlaybackCheck)
+    int notReadyTrackTypes = 0;
     for (Renderer renderer : enabledRenderers) {
       // TODO: Each renderer should return the maximum delay before which it wishes to be called
       // again. The minimum of these values should then be used as the delay before the next
@@ -620,6 +623,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
       // MOD: which renderer the player waits for (see RendererReadiness)
       RendererReadiness.onReadiness(renderer, rendererReadyOrEnded);
       if (!rendererReadyOrEnded) {
+        notReadyTrackTypes |= StartPlaybackCheck.trackTypeBit(renderer.getTrackType());
         renderer.maybeThrowStreamError();
       }
       renderersReadyOrEnded = renderersReadyOrEnded && rendererReadyOrEnded;
@@ -636,7 +640,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
       setState(Player.STATE_ENDED);
       stopRenderers();
     } else if (playbackInfo.playbackState == Player.STATE_BUFFERING
-        && shouldTransitionToReadyState(renderersReadyOrEnded)) {
+        && shouldTransitionToReadyState(renderersReadyOrEnded, notReadyTrackTypes)) {
       setState(Player.STATE_READY);
       if (playWhenReady) {
         startRenderers();
@@ -1306,7 +1310,23 @@ import java.util.concurrent.atomic.AtomicBoolean;
     }
   }
 
-  private boolean shouldTransitionToReadyState(boolean renderersReadyOrEnded) {
+  /**
+   * MOD: what the check was given, kept for a start that doesn't play (see StartPlaybackCheck)
+   *
+   * @param notReadyTrackTypes the renderers not ready, as bits (see StartPlaybackCheck#trackTypeBit)
+   */
+  private boolean shouldTransitionToReadyState(
+      boolean renderersReadyOrEnded, int notReadyTrackTypes) {
+    StartPlaybackCheck.onCheckStarted();
+    long bufferedDurationUs = getTotalBufferedDurationUs();
+    boolean canStart = canTransitionToReadyState(renderersReadyOrEnded, bufferedDurationUs);
+    StartPlaybackCheck.onChecked(
+        bufferedDurationUs, playbackInfo.isLoading, notReadyTrackTypes, canStart);
+    return canStart;
+  }
+
+  private boolean canTransitionToReadyState(
+      boolean renderersReadyOrEnded, long bufferedDurationUs) {
     if (enabledRenderers.length == 0) {
       // If there are no enabled renderers, determine whether we're ready based on the timeline.
       return isTimelineReady();
@@ -1324,7 +1344,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
     boolean bufferedToEnd = loadingHolder.isFullyBuffered() && loadingHolder.info.isFinal;
     return bufferedToEnd
         || loadControl.shouldStartPlayback(
-            getTotalBufferedDurationUs(), mediaClock.getPlaybackParameters().speed, rebuffering);
+            bufferedDurationUs, mediaClock.getPlaybackParameters().speed, rebuffering);
   }
 
   private boolean isTimelineReady() {
