@@ -185,6 +185,9 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         }
 
         Log.d(TAG, "Player shown in another mode than the video's: applying the AFR again");
+        // FIX: a switch asked for while the player was hidden is asked for again, with a wait of its own: it was taken for the one in
+        // progress, and its timeout, from when it was asked, could come before the display switched, a switch failed then
+        cancelPendingSwitch();
         mIsSwitchComing = true;
         savePlayback();
         maybeHoldPlayback();
@@ -225,9 +228,17 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         // FIX: the previous video's switch, still pending, is no longer waited for: its late report ended this video's hold, and the
         // overlay told it for this video. This video asks for its own (see applyAfr).
         if (mRequestedMode != null) {
-            mAutoFrameRateHelper.cancelPendingSwitch();
+            cancelPendingSwitch();
             mRequestedMode = null;
         }
+    }
+
+    /**
+     * Stops waiting for the switch in progress, without a callback (see AutoFrameRateHelper#cancelPendingSwitch)
+     */
+    @VisibleForTesting
+    void cancelPendingSwitch() {
+        mAutoFrameRateHelper.cancelPendingSwitch();
     }
 
     @Override
@@ -303,10 +314,16 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         // This error could appear even on success.
         String msg = getContext().getString(R.string.msg_mode_switch_error, newMode != null ? UhdHelper.toResolution(newMode) : null);
         Log.e(TAG, msg);
-        // The display reported another mode (one of the same size and rate is the one asked for, see UhdHelper#isSameMode), or has one
-        // mode only: not made. Two of a mode skip it (see DisplaySyncHelper#FAILED_SWITCHES_TO_SKIP).
-        Mode failedMode = newMode != null ? newMode : mRequestedMode;
-        AfrStatus.onModeSwitch("Failed: " + (failedMode != null ? UhdHelper.toShortResolution(failedMode) : "mode unknown"));
+        // The display reported another mode (one of the same size and rate is the one asked for, see UhdHelper#isSameMode): not made.
+        // Two of a mode skip it (see DisplaySyncHelper#FAILED_SWITCHES_TO_SKIP). FIX: none, the display has one mode (see
+        // DisplaySyncHelper#syncDisplayMode): nothing failed, and it was told as "Failed: mode unknown" for each video.
+        if (newMode != null) {
+            AfrStatus.onModeSwitch("Failed: " + UhdHelper.toShortResolution(newMode));
+        } else {
+            Mode currentMode = getCurrentMode();
+            AfrStatus.onModeSwitch("No switch: one mode" + (currentMode != null ? " (" + UhdHelper.toShortResolution(currentMode) + ")" : ""));
+        }
+
         mRequestedMode = null;
 
         // FIX: a mode kept is the one the display is in now, not the one a switch before was made to (see keepOrClearMode)
@@ -387,8 +404,11 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         // FIX: the player left (Back, Home) before the display switched: the switch is never made without its window, and its timeout
         // counted it as one the display refused, two of a mode skipping it till the app restarts (see
         // DisplaySyncHelper#FAILED_SWITCHES_TO_SKIP). The next video asks for its own.
-        mAutoFrameRateHelper.cancelPendingSwitch();
+        cancelPendingSwitch();
         mRequestedMode = null;
+        // The display goes back by itself once the player is gone: not to be saved as the original meanwhile (see
+        // DisplaySyncHelper#saveOriginalState)
+        mAutoFrameRateHelper.onPlayerLeft();
 
         if (getPlayerData().isAfrEnabled()) {
             applyAfrStopDelayed();

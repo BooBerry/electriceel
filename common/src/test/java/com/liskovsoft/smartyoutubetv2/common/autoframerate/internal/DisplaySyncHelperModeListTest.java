@@ -200,6 +200,7 @@ public class DisplaySyncHelperModeListTest {
         mHelper.syncDisplayMode(mWindow, 3840, 24f);
         mUhdHelper.mCurrent = UHD_24;
         mHelper.onModeChanged(UHD_24);
+        mHelper.onPlayerLeft();
 
         mHelper.saveOriginalState();
 
@@ -313,9 +314,12 @@ public class DisplaySyncHelperModeListTest {
             mRequestedModeId = modeId;
         }
 
+        /**
+         * As Android 12+ without seamless rates (no HDMI QMS): the mode the display is in only (nothing to switch)
+         */
         @Override
         public boolean isSeamlessSwitch(Mode target) {
-            return false;
+            return target != null && mCurrent != null && target.getModeId() == mCurrent.getModeId();
         }
 
         @Override
@@ -494,5 +498,82 @@ public class DisplaySyncHelperModeListTest {
         mHelper.mTimeMs += 1;
         mHelper.saveOriginalState();
         assertEquals(UHD_24, mHelper.getOriginalMode());
+    }
+
+    /**
+     * The player left, the display going back by itself (no restore asked): once it had its time, the mode it's in is saved
+     */
+    @Test
+    public void theLastModeSwitchedToIsSavedOnceThePlayerLeftLongAgo() {
+        mUhdHelper.set(UHD_60, UHD_60, UHD_24);
+        mHelper.saveOriginalState();
+        mHelper.syncDisplayMode(mWindow, 3840, 24f);
+        mUhdHelper.mCurrent = UHD_24;
+        mHelper.onModeChanged(UHD_24);
+        mHelper.onPlayerLeft();
+
+        mHelper.mTimeMs += DisplaySyncHelper.RESTORE_GUARD_MS;
+        mHelper.saveOriginalState();
+
+        assertEquals(UHD_24, mHelper.getOriginalMode());
+    }
+
+    /**
+     * A restore asked long ago doesn't end the wait for the display going back after the player left now
+     */
+    @Test
+    public void aRestoreLongAgoDoesntEndTheWaitForTheDisplayGoingBack() {
+        mUhdHelper.set(UHD_60, UHD_60, UHD_24);
+        mHelper.saveOriginalState();
+        mHelper.syncDisplayMode(mWindow, 3840, 24f);
+        mUhdHelper.mCurrent = UHD_24;
+        mHelper.onModeChanged(UHD_24);
+        mHelper.restoreOriginalState(mWindow); // not made: the next video plays at 24 Hz, no switch
+
+        mHelper.mTimeMs += 10 * DisplaySyncHelper.RESTORE_GUARD_MS;
+        mHelper.onPlayerLeft();
+        mHelper.saveOriginalState();
+
+        assertEquals(UHD_60, mHelper.getOriginalMode());
+    }
+
+    /**
+     * Kept as the video's mode is skipped, with the window asking for another mode (e.g. the previous video's): pointed back to the
+     * mode the display is in
+     */
+    @Test
+    public void aModeKeptAsTheVideosIsSkippedTakesBackAnotherModeOnTheWindow() {
+        mUhdHelper.set(UHD_60, UHD_60, UHD_30, UHD_24);
+
+        for (int i = 0; i < DisplaySyncHelper.FAILED_SWITCHES_TO_SKIP; i++) {
+            mHelper.syncDisplayMode(mWindow, 3840, 30f);
+            mHelper.onModeChanged(null);
+        }
+
+        setWindowMode(UHD_24.getModeId());
+
+        mHelper.syncDisplayMode(mWindow, 3840, 30f);
+
+        assertEquals(UHD_60.getModeId(), mWindow.getAttributes().preferredDisplayModeId);
+    }
+
+    /**
+     * No mode for the video, with the window asking for another mode (e.g. the previous video's): pointed back to the mode the display
+     * is in
+     */
+    @Test
+    public void noModeForTheVideoTakesBackAnotherModeOnTheWindow() {
+        mUhdHelper.set(UHD_60, UHD_60, UHD_24);
+        setWindowMode(UHD_24.getModeId());
+
+        mHelper.syncDisplayMode(mWindow, 3840, 50f);
+
+        assertEquals(UHD_60.getModeId(), mWindow.getAttributes().preferredDisplayModeId);
+    }
+
+    private void setWindowMode(int modeId) {
+        WindowManager.LayoutParams params = mWindow.getAttributes();
+        params.preferredDisplayModeId = modeId;
+        mWindow.setAttributes(params);
     }
 }

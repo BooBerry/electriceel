@@ -334,4 +334,11 @@ public class AutoFrameRateHelper {
     private void setContext(Context activity) {
         mSyncHelper.setContext(activity);
     }
+
+    /**
+     * The player left: the display goes back to the system's mode by itself (see DisplaySyncHelper#onPlayerLeft)
+     */
+    public void onPlayerLeft() {
+        mSyncHelper.onPlayerLeft();
+    }
 }
