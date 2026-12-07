@@ -689,8 +689,11 @@ public class MediaCodecVideoRenderer extends MediaCodecRenderer {
     Surface surface = this.surface;
     if (surface == null || surface == dummySurface) {
       // FIX: forgotten, as what it was told goes with it: the same Surface object given again (e.g.
-      // the view's surface made again) is a new one to tell, or it played with no rate told
+      // the view's surface made again) is a new one to tell, or it played with no rate told. FIX:
+      // none told then (e.g. background playback): the overlay showed the last rate told.
       frameRateSurface = null;
+      surfaceFrameRate = 0;
+      surfaceFrameRateFailed = false;
       return;
     }
     VideoFrameRateHint hint = frameRateHint;
@@ -714,7 +717,7 @@ public class MediaCodecVideoRenderer extends MediaCodecRenderer {
 
   /**
    * MOD: the frame rate last told to the display with {@link Surface#setFrameRate} (Android 12+),
-   * as the video plays it: 0 for none (none told yet, or cleared). Android doesn't say whether the
+   * as the video plays it: 0 for none (none told yet, cleared, or no surface). Android doesn't say whether the
    * display then switched: compare with the display's refresh rate. Any thread.
    */
   public float getSurfaceFrameRate() {

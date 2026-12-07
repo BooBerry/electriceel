@@ -410,6 +410,36 @@ public class AutoFrameRateControllerTest {
         assertEquals("No switch: no window", AfrStatus.getModeSwitch());
     }
 
+    /**
+     * The switch asked for while the player was hidden is asked for again as it's shown: its wait doesn't time out before the display
+     * switches
+     */
+    @Test
+    public void aPlayerShownAsksForTheSwitchAgain() throws Exception {
+        TestController controller = new TestController(true);
+        controller.onVideoLoaded(null);
+        ShadowLooper.idleMainLooper(500, TimeUnit.MILLISECONDS);
+        controller.mIsVideoModeMissing = true;
+        controller.mSwitchesCancelled = 0;
+
+        controller.onPlayerShown();
+
+        assertEquals(1, controller.mSwitchesCancelled);
+    }
+
+    /**
+     * A display of one mode, none for the video: no switch failed, the overlay says so
+     */
+    @Test
+    public void aDisplayOfOneModeIsntToldAsAFailure() throws Exception {
+        TestController controller = new TestController(true);
+        controller.mCurrentMode = new Mode(1, 3840, 2160, 60f);
+
+        controller.onModeError(null);
+
+        assertEquals("No switch: one mode (3840x2160@60)", AfrStatus.getModeSwitch());
+    }
+
     @Test
     public void aCanceledSwitchEndsTheHold() throws Exception {
         TestController controller = new TestController(true);
@@ -571,6 +601,7 @@ public class AutoFrameRateControllerTest {
         private int mAfrApplied;
         private boolean mSkipApply;
         private boolean mIsPlayerShown = true;
+        private int mSwitchesCancelled;
         private Mode mCurrentMode;
 
         private TestController(boolean playEnabled) throws Exception {
@@ -601,6 +632,12 @@ public class AutoFrameRateControllerTest {
         @Override
         boolean isPlayerShown() {
             return mIsPlayerShown;
+        }
+
+        @Override
+        void cancelPendingSwitch() {
+            mSwitchesCancelled++;
+            super.cancelPendingSwitch();
         }
 
         @Override

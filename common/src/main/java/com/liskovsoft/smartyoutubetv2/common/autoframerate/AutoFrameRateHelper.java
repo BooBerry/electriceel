@@ -322,6 +322,13 @@ public class AutoFrameRateHelper {
     }
 
     /**
+     * The player left: the display goes back to the system's mode by itself (see DisplaySyncHelper#onPlayerLeft)
+     */
+    public void onPlayerLeft() {
+        mSyncHelper.onPlayerLeft();
+    }
+
+    /**
      * Stops waiting for the switch in progress, without a callback (see DisplaySyncHelper#cancelPendingSwitch)
      */
     public void cancelPendingSwitch() {

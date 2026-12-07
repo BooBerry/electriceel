@@ -45,9 +45,10 @@ public class DisplaySyncHelper implements UhdHelperListener {
      */
     private Mode mLastSwitchedMode;
     /**
-     * When the app last asked the display back to the original mode (see restoreState), 0 if not since mLastSwitchedMode
+     * When the display last started back to the original mode, 0 if never: the player left (see onPlayerLeft), the display going back
+     * by itself, or the app asked for it (see restoreState). See saveOriginalState.
      */
-    private long mRestoreRequestedMs;
+    private long mGoingBackMs;
     /**
      * The mode syncDisplayMode last asked for a video. Not a restore's (see restoreState): mRequestedMode is the one asked last, of
      * either, and it's what a switch reported is checked against.
@@ -70,8 +71,8 @@ public class DisplaySyncHelper implements UhdHelperListener {
     @VisibleForTesting
     static final int FAILED_SWITCHES_TO_SKIP = 2;
     /**
-     * How long after the switch back to the original is asked the display is taken to be still going back (see saveOriginalState):
-     * as long as a switch is waited for
+     * How long after the player left, or the switch back to the original was asked, the display is taken to be still going back (see
+     * saveOriginalState): as long as a switch is waited for
      */
     @VisibleForTesting
     static final long RESTORE_GUARD_MS = UhdHelper.SET_MODE_TIMEOUT_DELAY_MS;
@@ -548,7 +549,6 @@ public class DisplaySyncHelper implements UhdHelperListener {
                 Log.d(TAG, "Mode changed successfully");
                 mFailedSwitches.remove(toKey(requestedMode));
                 mLastSwitchedMode = UhdHelper.isSameMode(requestedMode, mOriginalMode) ? null : requestedMode;
-                mRestoreRequestedMs = 0;
             }
         }
 
@@ -597,6 +597,13 @@ public class DisplaySyncHelper implements UhdHelperListener {
             if (closerMode == null) {
                 String msg = "Could not find closer refresh rate for " + videoFramerate + "fps";
                 Log.i(TAG, msg);
+
+                // FIX: a mode left on the window from before (e.g. the previous video's, asked for before Next) took the display there
+                // under this video, with nothing waiting for it
+                if (currentMode != null) {
+                    keepCurrentMode(window, uhdHelper, currentMode);
+                }
+
                 if (modes.length == 1) { // notify tvQuickActions or other related software
                     if (mListener != null) {
                         mListener.onModeError(null);
@@ -616,9 +623,17 @@ public class DisplaySyncHelper implements UhdHelperListener {
                 if (unskippedMode != null && !unskippedMode.equals(currentMode)) {
                     // FIX: kept only as the video's mode is skipped (see FAILED_SWITCHES_TO_SKIP): the window isn't pointed back to the
                     // mode reported, as the display may be in the one asked for and report the other (it was counted as not made)
+                    // FIX: only if the window asks for the mode skipped: another one (e.g. the previous video's, asked for before Next) took
+                    // the display there under this video, with nothing waiting for it
                     Log.i(TAG, "Mode skipped: " + unskippedMode);
-                    uhdHelper.cancelPendingSwitch();
-                    mDisplaySyncInProgress = false;
+
+                    if (window.getAttributes().preferredDisplayModeId == unskippedMode.getModeId()) {
+                        uhdHelper.cancelPendingSwitch();
+                        mDisplaySyncInProgress = false;
+                    } else {
+                        keepCurrentMode(window, uhdHelper, currentMode);
+                    }
+
                     notifyModeCancel(describeNoMode(videoFramerate, getCandidateModes(modes, currentMode, videoWidth)));
                     return false;
                 }
@@ -758,12 +773,13 @@ public class DisplaySyncHelper implements UhdHelperListener {
         // the display is in counts as one: a rate that isn't seamless (e.g. 24 Hz on 48 Hz without QMS) gives way to the mode the
         // display is in, or a seamless one, if they show the frames as evenly (see findCloserMode).
         // FIX: not with it off: 30 fps on 60 Hz stayed at 60 Hz, as the single rate mapping has 60 Hz for 30 fps too. With it off the
-        // video's own rate goes first, as before, unless another is seamless (e.g. HDMI QMS).
+        // video's own rate goes first, as before, unless another is seamless (e.g. HDMI QMS). FIX: the mode the display is in isn't
+        // one then: Android 12+ says it's seamless (nothing to switch, see UhdHelper#isSeamlessSwitch), and it went first all the same.
         Predicate<Mode> isSeamless = null;
 
         if (uhdHelper != null) {
             isSeamless = mIsDoubleRefreshRateEnabled ? mode -> UhdHelper.isSameMode(mode, currentMode) || uhdHelper.isSeamlessSwitch(mode)
-                    : uhdHelper::isSeamlessSwitch;
+                    : mode -> !UhdHelper.isSameMode(mode, currentMode) && uhdHelper.isSeamlessSwitch(mode);
         }
 
         Mode closerMode = findCloserMode(resultModes, skipFps ? currentMode.getRefreshRate() : videoFramerate, isSeamless);
@@ -925,11 +941,12 @@ public class DisplaySyncHelper implements UhdHelperListener {
         Mode mode = getCurrentMode();
 
         // FIX: the player opened again while the display is still going back from the last video's mode (1-2 s): that mode isn't the
-        // original, the one before stays. FIX: not for good: once the switch back had its time (see RESTORE_GUARD_MS) the display is in
-        // that mode for another reason (e.g. the user's new default), saved.
+        // original, the one before stays. FIX: not for good: once the display had its time to go back (see RESTORE_GUARD_MS) it's in
+        // that mode for another reason (e.g. the user's new default), saved. Timed from the player left, as the display goes back by
+        // itself then (no restore asked), or from the last restore asked: a restore asked before, long ago, doesn't end it sooner.
         if (mOriginalMode != null && mLastSwitchedMode != null && UhdHelper.isSameMode(mode, mLastSwitchedMode)
                 && !UhdHelper.isSameMode(mode, mOriginalMode)
-                && (mRestoreRequestedMs == 0 || getTimeMs() - mRestoreRequestedMs < RESTORE_GUARD_MS)) {
+                && mGoingBackMs > 0 && getTimeMs() - mGoingBackMs < RESTORE_GUARD_MS) {
             Log.d(TAG, "Not saving mode: the display is still in the last one switched to, " + mode);
             return;
         }
@@ -939,6 +956,13 @@ public class DisplaySyncHelper implements UhdHelperListener {
 
     public boolean restoreOriginalState(Window window, boolean force) {
         return restoreState(window, STATE_ORIGINAL, force);
+    }
+
+    /**
+     * The player left (its window going away): the display goes back to the system's mode by itself (see saveOriginalState)
+     */
+    public void onPlayerLeft() {
+        mGoingBackMs = getTimeMs();
     }
 
     /**
@@ -1034,8 +1058,8 @@ public class DisplaySyncHelper implements UhdHelperListener {
 
         Log.d(TAG, "Restoring mode: " + modeTmp);
 
-        if (state == STATE_ORIGINAL && mRestoreRequestedMs == 0) {
-            mRestoreRequestedMs = getTimeMs();
+        if (state == STATE_ORIGINAL) {
+            mGoingBackMs = getTimeMs();
         }
 
         boolean seamless = uhdHelper.isSeamlessSwitch(modeTmp);

@@ -79,6 +79,12 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
     private UhdHelper mUhdHelper;
     @Nullable
     private MediaCodecVideoRenderer mVideoRenderer;
+    /**
+     * Read once each time the overlay is shown (see create), not at each refresh: the user's "Match content frame rate" (-1 if not
+     * known), and whether a mode of the display has seamless rates (see UhdHelper#hasSeamlessRates). Android 12+.
+     */
+    private int mMatchContentPreference = -1;
+    private boolean mHasSeamlessRates;
     private final List<Pair<String, String>> mVideoInfo = new ArrayList<>();
     private final List<Pair<String, String>> mDisplayModeId = new ArrayList<>();
     private final List<Pair<String, String>> mDisplayInfo = new ArrayList<>();
@@ -138,6 +144,11 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
         mStarted = true;
         mDebugViewGroup.setVisibility(View.VISIBLE);
         mUhdHelper = new UhdHelper(mContext);
+        // FIX: read from the system once, not each second while the overlay shows
+        if (VERSION.SDK_INT >= 31) {
+            mMatchContentPreference = getMatchContentFrameRatePreference();
+            mHasSeamlessRates = mUhdHelper.hasSeamlessRates();
+        }
         mPlayer.addListener(this);
         updateAndPost();
     }
@@ -383,10 +394,8 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
         String backend = AfrStatus.getBackend();
         appendRow("AFR backend", !isAfrEnabled ? DISABLED : backend != null ? backend : NOT_AVAILABLE);
 
-        int matchContentPreference = VERSION.SDK_INT >= 31 ? getMatchContentFrameRatePreference() : -1;
-
         if (VERSION.SDK_INT >= 31) {
-            appendRow("Match content frame rate", AfrStatus.describeMatchContentPreference(matchContentPreference));
+            appendRow("Match content frame rate", AfrStatus.describeMatchContentPreference(mMatchContentPreference));
         }
 
         // FIX: always there, as the rows below it: they moved down and back with each switch
@@ -402,7 +411,7 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
 
             if (!isAfrEnabled) {
                 surfaceFrameRate = "Not used";
-            } else if (mUhdHelper != null && !AfrStatus.isSurfaceFrameRateUsable(matchContentPreference, mUhdHelper.hasSeamlessRates())) {
+            } else if (!AfrStatus.isSurfaceFrameRateUsable(mMatchContentPreference, mHasSeamlessRates)) {
                 surfaceFrameRate = "Not used";
             } else if (renderer != null) {
                 surfaceFrameRate = AfrStatus.describeSurfaceFrameRate(renderer.getSurfaceFrameRate(),
@@ -419,7 +428,7 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
     }
 
     /**
-     * The user's "Match content frame rate" (Android 12+), -1 if not known. Read here, while the overlay shows, not on the playback path.
+     * The user's "Match content frame rate" (Android 12+), -1 if not known. Read as the overlay is shown, not on the playback path.
      */
     @TargetApi(31)
     private int getMatchContentFrameRatePreference() {
