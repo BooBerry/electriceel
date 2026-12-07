@@ -233,6 +233,27 @@ public final class LastState {
         return null;
     }
 
+    /**
+     * The last state the process before this one saved, with its "ts" (wall clock) and "pid" (see AppExits#describePreviousExit). Null
+     * when none was. Any thread.
+     */
+    @Nullable
+    static JSONObject findPrevious(Context context) {
+        SharedPreferences prefs = getPrefs(context);
+        int pid = sPid.get();
+
+        // The current one is this process's once it saved: the one before moved to the previous one then (see #save)
+        for (String key : new String[]{KEY_CURRENT, KEY_PREVIOUS}) {
+            JSONObject state = parse(prefs.getString(key, null));
+
+            if (state != null && state.optInt("pid", -1) != pid) {
+                return state;
+            }
+        }
+
+        return null;
+    }
+
     @Nullable
     private static JSONObject parse(@Nullable String json) {
         if (json == null) {
@@ -329,11 +350,14 @@ public final class LastState {
         @Override
         public void onActivityResumed(@NonNull Activity activity) {
             onActivity(mContext, activity.getClass().getSimpleName(), "resumed", false);
+            // Its frames are timed while the main thread's holds are watched (see MainThreadHolds#onWindowResumed)
+            MainThreadHolds.onWindowResumed(activity.getWindow());
         }
 
         @Override
         public void onActivityPaused(@NonNull Activity activity) {
             onActivity(mContext, activity.getClass().getSimpleName(), "paused", true);
+            MainThreadHolds.onWindowPaused(activity.getWindow());
         }
 
         @Override

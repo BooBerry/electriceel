@@ -14,6 +14,8 @@ import androidx.annotation.VisibleForTesting;
 import com.google.android.exoplayer2.C;
 import com.google.android.exoplayer2.Format;
 import com.google.android.exoplayer2.RendererReadiness;
+import com.google.android.exoplayer2.StartPlaybackCheck;
+import com.google.android.exoplayer2.mediacodec.CodecInitTimes;
 import com.google.android.exoplayer2.source.sabr.DefaultSabrChunkSource;
 import com.google.android.exoplayer2.source.sabr.parser.SabrStream;
 import com.liskovsoft.sharedutils.cronet.CronetManager;
@@ -21,6 +23,7 @@ import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
+import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
 import com.liskovsoft.youtubeapi.videoinfo.V2.FetchStages;
 import com.liskovsoft.youtubeapi.videoinfo.V2.WarmUps;
 
@@ -93,6 +96,12 @@ public final class VideoStarts {
      */
     static final long VIEW_PAUSED_MS = 5_000;
     static final String STAGE_ENGINE_RESTART = "engine restart";
+    /**
+     * A moment at the start of an engine restart the user's keys put off (see VideoLoaderController#deferRestartForKeys), its detail how
+     * long: a key press cancelled the error fixer's restart, and nothing said so (TZGYENAR #2, D5ZZKPFW #1 and #3, GJ60PAC4 #2,
+     * EQ82C19S #1)
+     */
+    static final String STAGE_RESTART_PUT_OFF = "restart put off";
     /**
      * Of an engine restart: the player released, then the next one built (see #onEngineReleaseEnded)
      */
@@ -215,6 +224,11 @@ public final class VideoStarts {
     static final long AFTER_FRAME_MIN_MS = 200;
     static final String STAGE_VIDEO_DECODER = "video decoder";
     /**
+     * A moment at the first frame of a start whose video decoder wasn't made for it (no STAGE_VIDEO_DECODER row): the one of the video
+     * before was kept (see ExoPlayerController), or the source's own was reused
+     */
+    static final String STAGE_DECODER_KEPT = "video decoder kept";
+    /**
      * The frames decoded only to reach where the video starts (e.g. a resume's position), from the keyframe before it, till its first
      * frame: from the first of them (see DebugInfoMediaCodecVideoRenderer#getSkippedToPosition)
      */
@@ -234,6 +248,26 @@ public final class VideoStarts {
      */
     static final String KEYFRAME_AFTER_AUDIO = "after the audio";
     static final String STAGE_MODE_SWITCH = "display mode switch";
+    /**
+     * The playback held by auto frame rate's pause setting (see AutoFrameRateController#savePlayback), till it was let go: starts with
+     * their first frame up and a full buffer played seconds later, no row said why (6PYNS53T, 1P5GQ87Z, G58H8T4Y)
+     */
+    static final String STAGE_AFR_PAUSE = "afr pause";
+    /**
+     * Its first frame up and not playing: what the player's last check of whether to start said while it waited (see StartPlaybackCheck),
+     * from the first frame to the play. AX3FKJJ1 12-06 07:27 and 08:12 waited 2.7-2.8 s with their first frame up and no "not ready"
+     * row, as RFH1606Q mJMDps9ubhE with 33 s buffered, and nothing said what the check was given.
+     */
+    static final String STAGE_START_CHECK = "start check";
+    /**
+     * While a start waits after its first frame, the player's check is looked at this often (see #pollStartCheck)
+     */
+    private static final long START_CHECK_POLL_MS = 250;
+    /**
+     * Played this long after the user's action or more, a start says the state of the memory too, as one that never played does (see
+     * #build): 4S30S8TQ's heap of 229-246 MB (16-50 MB on the same box before) couldn't be dated, and its starts were slow
+     */
+    static final long STATE_PLAYED_MIN_MS = 5_000;
     static final String STAGE_FIRST_FRAME = "first frame";
     /**
      * A moment: the playback was sent elsewhere while it started, its detail where to (see #onSeek)
@@ -357,6 +391,36 @@ public final class VideoStarts {
      */
     @VisibleForTesting
     static StateSource sState = VideoStarts::getState;
+    /**
+     * How the process before this one ended, for the run's first start (see AppExits#describePreviousExit)
+     */
+    @VisibleForTesting
+    static StateSource sPreviousExit = VideoStarts::getPreviousExit;
+    /**
+     * The player's last check of whether to start (see StartPlaybackCheck#describe)
+     */
+    @VisibleForTesting
+    static TextSource sStartCheck = StartPlaybackCheck::describe;
+    /**
+     * The create, configure and start times of the last decoder init of a track type (see CodecInitTimes#last)
+     */
+    @VisibleForTesting
+    static CodecInitSource sCodecInit = CodecInitTimes::last;
+    /**
+     * Told whether a start is going on (see #updateStartInProgress)
+     */
+    @VisibleForTesting
+    static StartProgressSink sStartProgress = VideoStarts::tellStartInProgress;
+    /**
+     * What sStartProgress was told last
+     */
+    private static boolean sIsStartInProgressTold;
+    /**
+     * A start replaces the one going on (see #start): not told in between
+     */
+    private static boolean sIsReplacing;
+    @VisibleForTesting
+    static final Runnable sPollStartCheck = VideoStarts::pollStartCheck;
     /**
      * The application's (no activity kept), for the log of the starts
      */
@@ -512,6 +576,23 @@ public final class VideoStarts {
         JSONObject get();
     }
 
+    interface TextSource {
+        @Nullable
+        String get();
+    }
+
+    interface CodecInitSource {
+        /**
+         * @return {createMs, configureMs, startMs}, null for none
+         */
+        @Nullable
+        long[] last(int trackType);
+    }
+
+    interface StartProgressSink {
+        void set(boolean isInProgress);
+    }
+
     public interface Listener {
         /**
          * The user started a video
@@ -560,6 +641,22 @@ public final class VideoStarts {
         @Nullable
         String modeSwitchMode;
         final List<String> modeReports = new ArrayList<>(2);
+        /**
+         * Since the playback has been held by auto frame rate's pause (see #onAfrPauseStart), -1 when it isn't, and the row's detail
+         */
+        long afrPauseMs = -1;
+        @Nullable
+        String afrPauseDetail;
+        /**
+         * The player's last check of whether to start that said no, after its first frame (see #pollStartCheck), null for none
+         */
+        @Nullable
+        String startCheck;
+        /**
+         * When the player's check said start after it said no (e.g. ready, held by the AFR pause or paused), -1 while it says no or
+         * never did: the wait for the load control ended there
+         */
+        long startCheckEndMs = -1;
         /**
          * Of its first frame (see FirstFrame)
          */
@@ -736,9 +833,17 @@ public final class VideoStarts {
      * @param trigger see VideoStart#TRIGGER_OPEN
      */
     public static void start(String videoId, String trigger) {
-        abandon(VideoStart.OUTCOME_REPLACED);
+        // The services aren't told the one before is over, then a start again: a poToken refresh put off would run in between
+        sIsReplacing = true;
+
+        try {
+            abandon(VideoStart.OUTCOME_REPLACED);
+        } finally {
+            sIsReplacing = false;
+        }
 
         if (videoId == null) {
+            updateStartInProgress();
             return;
         }
 
@@ -763,6 +868,7 @@ public final class VideoStarts {
 
         sTimer = new Timer(videoId, actual, t0, sWallClock.now() - (now - t0), isFirstOfRun,
                 processStart > 0 && t0 >= processStart ? t0 - processStart : -1);
+        updateStartInProgress();
 
         if (t0 != now) {
             sTimer.open(STAGE_APP_START, null, t0).endMs = now;
@@ -790,6 +896,14 @@ public final class VideoStarts {
      * @param reason why it's loaded again, e.g. the kind of failure the error fixer acted on (see VideoStart#reason), null when not known
      */
     public static void onReload(@Nullable String videoId, @Nullable String reason) {
+        onReload(videoId, reason, 0);
+    }
+
+    /**
+     * @param putOffMs of an engine restart the user's keys put off (see VideoLoaderController#deferRestartForKeys), how long after it
+     *                 was due it ran, 0 for none: a moment at its start says so (see STAGE_RESTART_PUT_OFF)
+     */
+    public static void onReload(@Nullable String videoId, @Nullable String reason, long putOffMs) {
         if (videoId == null || getTimer(videoId) != null) {
             return;
         }
@@ -807,6 +921,10 @@ public final class VideoStarts {
         if (sTimer != null) {
             sTimer.reason = reason;
             sTimer.isRecovery = isRecovery;
+
+            if (putOffMs > 0) {
+                sTimer.open(STAGE_RESTART_PUT_OFF, putOffMs + " ms, by the user's keys", sTimer.t0).endMs = sTimer.t0;
+            }
         }
 
         if (isRecovery) {
@@ -1161,6 +1279,9 @@ public final class VideoStarts {
         Arrays.fill(timer.moreChunkBytes, 0);
         timer.hasVideoDecoder = false;
         timer.keyframeResume = null;
+        timer.startCheck = null;
+        timer.startCheckEndMs = -1;
+        sScheduler.cancel(sPollStartCheck);
     }
 
     /**
@@ -1366,7 +1487,32 @@ public final class VideoStarts {
 
         long now = sClock.now();
         timer.hasVideoDecoder = true;
-        addToBuffering(timer, STAGE_VIDEO_DECODER, name, Math.max(timer.prepareMs, now - Math.max(0, initializationMs)), now);
+        addToBuffering(timer, STAGE_VIDEO_DECODER, describeDecoder(name, initializationMs),
+                Math.max(timer.prepareMs, now - Math.max(0, initializationMs)), now);
+    }
+
+    /**
+     * E.g. "OMX.amlogic.vp9.decoder.awesome2, create 36 ms, configure 512 ms, start 12 ms": which of its calls the init waited for (see
+     * CodecInitTimes). It took 0.56-1.9 s on 40 of 77 starts of one box, and its one figure didn't say (Q9Z128AF, MGVXCBXR). The name
+     * alone when the split isn't this init's (another one was made since).
+     */
+    @Nullable
+    private static String describeDecoder(@Nullable String name, long initializationMs) {
+        long[] split;
+
+        try {
+            split = sCodecInit.last(C.TRACK_TYPE_VIDEO);
+        } catch (RuntimeException e) {
+            return name; // diagnostics only
+        }
+
+        if (split == null || split.length != 3 || Math.abs(split[0] + split[1] + split[2] - initializationMs) > 1) {
+            return name;
+        }
+
+        String times = String.format(Locale.US, "create %d ms, configure %d ms, start %d ms", split[0], split[1], split[2]);
+
+        return name != null ? name + ", " + times : times;
     }
 
     /**
@@ -1403,6 +1549,37 @@ public final class VideoStarts {
         if (timer != null && timer.modeSwitchMs >= 0 && timer.modeReports.size() < MAX_MODE_REPORTS) {
             timer.modeReports.add("display said " + mode + (isExpected ? "" : ", not it"));
         }
+    }
+
+    /**
+     * Auto frame rate's pause setting holds the playback (see AutoFrameRateController#savePlayback): the start waits for it
+     *
+     * @param pauseMs of the setting
+     */
+    public static void onAfrPauseStart(long pauseMs) {
+        Timer timer = getTimer();
+
+        if (timer != null && timer.afrPauseMs < 0) {
+            timer.afrPauseMs = sClock.now();
+            timer.afrPauseDetail = String.format(Locale.US, "setting %.2f s", pauseMs / 1_000f);
+        }
+    }
+
+    /**
+     * Auto frame rate's pause let the playback go (see AutoFrameRateController#restorePlayback)
+     *
+     * @param how e.g. "after the mode switch", null for not told
+     */
+    public static void onAfrPauseEnd(@Nullable String how) {
+        Timer timer = getTimer();
+
+        if (timer == null || timer.afrPauseMs < 0) {
+            return;
+        }
+
+        addToBuffering(timer, STAGE_AFR_PAUSE, how != null ? timer.afrPauseDetail + ", " + how : timer.afrPauseDetail,
+                timer.afrPauseMs, sClock.now());
+        timer.afrPauseMs = -1;
     }
 
     /**
@@ -1611,6 +1788,11 @@ public final class VideoStarts {
             timer.video = frame.video;
             timer.videoBitrateKbps = frame.videoBitrateKbps;
 
+            // No init of its own: a start's decoder took 0.56-1.9 s on Q9Z128AF and MGVXCBXR, and one kept takes none
+            if (!timer.hasVideoDecoder && frame.video != null) {
+                addToBuffering(timer, STAGE_DECODER_KEPT, null, timer.firstFrameMs, timer.firstFrameMs);
+            }
+
             // Of this source: the renderer counts since its position was set. Gone back to the keyframe, it has none: its seek says so.
             if (frame.skippedFrames > 0 && frame.skipStartMs >= timer.prepareMs) {
                 String frames = frame.skippedFrames + " frames";
@@ -1620,6 +1802,71 @@ public final class VideoStarts {
         }
 
         maybeFinish(timer, true);
+
+        // Not playing at its first frame: what the player's check to start says while it waits (see STAGE_START_CHECK)
+        if (sTimer == timer && timer.playingMs < 0) {
+            sScheduler.cancel(sPollStartCheck);
+            sScheduler.schedule(sPollStartCheck, START_CHECK_POLL_MS);
+        }
+    }
+
+    /**
+     * While the start waits with its first frame up: the player's last check of whether to start, kept when it said no
+     */
+    private static void pollStartCheck() {
+        Timer timer = sTimer;
+
+        if (timer == null || timer.firstFrameMs < 0 || timer.playingMs >= 0) {
+            return;
+        }
+
+        String text = readCheckText();
+        String check = toNoStart(text);
+
+        if (check != null) {
+            timer.startCheck = check;
+            timer.startCheckEndMs = -1;
+        } else if (text != null && text.startsWith("start") && timer.startCheck != null && timer.startCheckEndMs < 0) {
+            // It may start now: what it waits on from here isn't the load control (e.g. the AFR pause)
+            timer.startCheckEndMs = sClock.now();
+        }
+
+        sScheduler.schedule(sPollStartCheck, START_CHECK_POLL_MS);
+    }
+
+    /**
+     * The player's last check of whether to start, when it said no, without how long ago it was, e.g. "no start: buffered 1.20 s of
+     * 2.50 s needed, loading, not ready: video". Null for none.
+     */
+    @Nullable
+    private static String readStartCheck() {
+        return toNoStart(readCheckText());
+    }
+
+    /**
+     * The player's last check of whether to start, as it tells it (see StartPlaybackCheck#describe), null for none
+     */
+    @Nullable
+    private static String readCheckText() {
+        try {
+            return sStartCheck.get();
+        } catch (RuntimeException e) {
+            return null; // diagnostics only
+        }
+    }
+
+    /**
+     * Of the check's text (see #readCheckText), when it said no: without how long ago it was. Null otherwise.
+     */
+    @Nullable
+    private static String toNoStart(@Nullable String check) {
+        if (check == null || !check.startsWith("no start")) {
+            return null;
+        }
+
+        int ago = check.lastIndexOf(", ");
+
+        return check.endsWith(" ago") && ago > 0 ? check.substring(0, ago) : check;
     }
 
     /**
@@ -1757,6 +2004,8 @@ public final class VideoStarts {
 
         sTimer = null;
         sScheduler.cancel(sGiveUp);
+        sScheduler.cancel(sPollStartCheck);
+        updateStartInProgress();
     }
 
     /**
@@ -1825,6 +2074,8 @@ public final class VideoStarts {
         sTimer = null;
         sScheduler.cancel(sGiveUp);
         sScheduler.cancel(sLeaveBehind);
+        sScheduler.cancel(sPollStartCheck);
+        updateStartInProgress();
         long now = atMs >= 0 ? atMs : sClock.now();
 
         // A reload after a start that gave up, that didn't play either: counted, not recorded (see #onReload)
@@ -1852,6 +2103,38 @@ public final class VideoStarts {
             sRecoveryFromMs = timer.t0;
             sRecoveryReloads = 0;
         }
+    }
+
+    /**
+     * A video starts: from the user's action till it plays, is left or given up (see MAX_RECORDED_MS)
+     */
+    public static boolean isStartInProgress() {
+        return getTimer() != null;
+    }
+
+    /**
+     * The services are told whether a start is going on, each time that changes, whatever its outcome: a TV poToken refresh falling due
+     * meanwhile waits for its end (see ServiceManager#setStartInProgress). One built its WebView on the main thread 4 s into a start
+     * (Q9Z128AF #1).
+     */
+    private static void updateStartInProgress() {
+        boolean isInProgress = sTimer != null;
+
+        if (sIsReplacing || isInProgress == sIsStartInProgressTold) {
+            return;
+        }
+
+        sIsStartInProgressTold = isInProgress;
+
+        try {
+            sStartProgress.set(isInProgress);
+        } catch (RuntimeException e) {
+            Log.e(TAG, "Can't tell the start: %s", e.getMessage());
+        }
+    }
+
+    private static void tellStartInProgress(boolean isInProgress) {
+        YouTubeServiceManager.instance().setStartInProgress(isInProgress);
     }
 
     /**
@@ -1910,6 +2193,8 @@ public final class VideoStarts {
         sTimer = null;
         sScheduler.cancel(sGiveUp);
         sScheduler.cancel(sLeaveBehind);
+        sScheduler.cancel(sPollStartCheck);
+        updateStartInProgress();
         sReloadableId = timer.videoId;
 
         if (timer.isRecovery) {
@@ -2049,12 +2334,26 @@ public final class VideoStarts {
         if (warmUps != null) {
             sWarmUpFollowUps = !hasOpen(warmUps) ? 0 : timer.isFirstOfRun ? MAX_WARM_UP_FOLLOW_UPS : sWarmUpFollowUps - 1;
         }
-        // E.g. starved of memory
-        JSONObject state = !isReady && !isLookedAt ? sState.get() : null;
+        // E.g. starved of memory: of one that never played, and of a slow one that played (see STATE_PLAYED_MIN_MS)
+        boolean isSlowPlayed = VideoStart.OUTCOME_PLAYED.equals(outcome) && endMs - timer.t0 >= STATE_PLAYED_MIN_MS;
+        JSONObject state = (!isReady || isSlowPlayed) && !isLookedAt ? sState.get() : null;
+        // The run's first: how the process before ended (A82ZMX0Z's process restarted three times, 13-34 s after the user left a video,
+        // and nothing said why)
+        JSONObject previousExit = timer.isFirstOfRun && !isLookedAt ? getPreviousExitSafely() : null;
 
         return new VideoStart(timer.ts, timer.videoId, timer.trigger, timer.isFirstOfRun, timer.sinceProcessStartMs, timer.client,
                 timer.protocol, timer.engine, timer.isCached, outcome, endMs - timer.t0, stages, timer.positionMs, timer.video,
-                timer.videoBitrateKbps, warmUps, state, timer.reason);
+                timer.videoBitrateKbps, warmUps, state, timer.reason, previousExit);
+    }
+
+    @Nullable
+    private static JSONObject getPreviousExitSafely() {
+        try {
+            return sPreviousExit.get();
+        } catch (RuntimeException e) {
+            Log.e(TAG, "Can't read the previous exit: %s", e.getMessage());
+            return null;
+        }
     }
 
     /**
@@ -2108,6 +2407,11 @@ public final class VideoStarts {
         return sContext != null ? DeviceCapabilities.buildStartState(sContext) : null;
     }
 
+    @Nullable
+    private static JSONObject getPreviousExit() {
+        return sContext != null ? AppExits.describePreviousExit(sContext) : null;
+    }
+
     /**
      * What the buffering waits for at the time, not ended yet: the first segments still loading, a display mode switch, the player
      * holding its loading back
@@ -2135,6 +2439,10 @@ public final class VideoStarts {
 
         if (timer.modeSwitchMs >= 0) {
             result.add(new VideoStart.Stage(STAGE_MODE_SWITCH, DETAIL_GOING, 1, timer.modeSwitchMs, endMs));
+        }
+
+        if (timer.afrPauseMs >= 0) {
+            result.add(new VideoStart.Stage(STAGE_AFR_PAUSE, timer.afrPauseDetail + ", " + DETAIL_GOING, 1, timer.afrPauseMs, endMs));
         }
 
         if (timer.prepareMs >= 0) {
@@ -2166,6 +2474,16 @@ public final class VideoStarts {
 
             // The renderer that couldn't play from where it was: the player is ready only once both can
             result.addAll(sRendererWaits.take(timer.firstFrameMs, endMs));
+
+            // What the player's check to start said while it waited (see STAGE_START_CHECK): looked at now too, for one not playing yet
+            String startCheck = timer.playingMs < 0 ? readStartCheck() : null;
+            // Said no till now, or till it said start
+            long startCheckEndMs = startCheck != null || timer.startCheckEndMs < 0 ? endMs : Math.min(timer.startCheckEndMs, endMs);
+            startCheck = startCheck != null ? startCheck : timer.startCheck;
+
+            if (startCheck != null && startCheckEndMs > timer.firstFrameMs) {
+                result.add(new VideoStart.Stage(STAGE_START_CHECK, startCheck, 1, timer.firstFrameMs, startCheckEndMs));
+            }
         }
 
         return result;
@@ -2348,5 +2666,11 @@ public final class VideoStarts {
         sWarmUps = WarmUps::snapshot;
         sWarmUpFollowUps = 0;
         sState = VideoStarts::getState;
+        sPreviousExit = VideoStarts::getPreviousExit;
+        sStartCheck = StartPlaybackCheck::describe;
+        sCodecInit = CodecInitTimes::last;
+        sStartProgress = VideoStarts::tellStartInProgress;
+        sIsStartInProgressTold = false;
+        sIsReplacing = false;
     }
 }

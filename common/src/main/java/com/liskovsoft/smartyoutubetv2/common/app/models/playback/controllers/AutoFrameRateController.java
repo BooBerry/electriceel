@@ -61,7 +61,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
     private HQDialogController mHQDialogController;
     private final Runnable mPlaybackResumeHandler = () -> {
         if (getPlayer() != null) {
-            restorePlayback();
+            restorePlayback("pause over");
         }
     };
 
@@ -140,7 +140,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
 
     @Override
     public void onModeCancel() {
-        restorePlayback();
+        restorePlayback("no mode switch");
         releasePlayback("cancelled");
     }
 
@@ -326,18 +326,26 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
     private void savePlayback() {
         if (!skipAfr() && mAutoFrameRateHelper.isSupported() && getPlayerData().isAfrEnabled() && getPlayerData().getAfrPauseMs() > 0) {
             mStateController.blockPlay(true);
+            // The start waits for it: a row of its own. Starts ready with their first frame up and a full buffer played seconds later,
+            // and no row said why (6PYNS53T, 1P5GQ87Z, G58H8T4Y).
+            VideoStarts.onAfrPauseStart(getPlayerData().getAfrPauseMs());
         }
 
         mIsPlay = mStateController.isPlayEnabled();
     }
 
-    private void restorePlayback() {
+    /**
+     * @param how why the pause ends, for the start's row (see VideoStarts#onAfrPauseEnd)
+     */
+    private void restorePlayback(String how) {
         if (getPlayer() == null) {
             return;
         }
 
         // Fix restore after disable afr: don't do afr enabled check
         if (!skipAfr() && mAutoFrameRateHelper.isSupported() && getPlayerData().getAfrPauseMs() > 0) {
+            // Before the play: a start that plays at once ends with it
+            VideoStarts.onAfrPauseEnd(how);
             mStateController.blockPlay(false);
             getPlayer().setPlayWhenReady(mIsPlay);
         }

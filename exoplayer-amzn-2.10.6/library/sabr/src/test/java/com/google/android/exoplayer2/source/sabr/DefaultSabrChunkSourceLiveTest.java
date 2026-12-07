@@ -72,6 +72,22 @@ public class DefaultSabrChunkSourceLiveTest {
         assertEquals(LIVE_POSITION_US - 1, ((MediaChunk) out.chunk).startTimeUs);
     }
 
+    /**
+     * No segment of the format received yet (a live init chunk stops at its first sample, see SabrExtractorInput, before the media segment
+     * that tells it): the first media chunk is a segment long. 5 s for 1-2 s segments read 3 s buffered that weren't, and the player
+     * started on them.
+     */
+    @Test
+    public void aLiveStreamsFirstChunkIsASegmentLong() throws Exception {
+        ChunkHolder out = new ChunkHolder();
+
+        source(liveManifest(2, audio()), 0, new FailingDataSource())
+                .getNextChunk(LIVE_POSITION_US, LIVE_POSITION_US, Collections.emptyList(), out);
+
+        assertTrue(out.chunk instanceof ContainerMediaChunk);
+        assertEquals(2_000_000, ((MediaChunk) out.chunk).getDurationUs());
+    }
+
     @Test
     public void aVideoSeekAsksTheServerForTheTimelinesTime() throws Exception {
         SabrManifest manifest = manifest(SabrManifest.NOT_LIVE, 0, audio());

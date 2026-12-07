@@ -23,8 +23,10 @@ import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowActivityManager.ApplicationExitInfoBuilder;
 
+import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.IOException;
+import java.lang.reflect.Field;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
@@ -47,7 +49,8 @@ public class AppExitsTest {
     private long mSavedLastExitTs;
 
     @Before
-    public void setUp() {
+    public void setUp() throws Exception {
+        resetPreviousExit();
         mLog = PlayerFailureLog.useForTesting(mFolder.getRoot());
         FormatAttempts.resetForTesting();
         // Cronet can't load under Robolectric
@@ -61,7 +64,7 @@ public class AppExitsTest {
     }
 
     @After
-    public void tearDown() {
+    public void tearDown() throws Exception {
         LastState.resetForTesting(getContext());
         FormatAttempts.resetForTesting();
         PlayerFailureLog.useForTesting(null);
@@ -69,6 +72,154 @@ public class AppExitsTest {
         DebuggingData.instance(getContext()).setLastAppExitTs(mSavedLastExitTs);
         AppExits.resetForTesting(getContext());
         PlayerCommands.onNewVideo(null);
+        resetPreviousExit();
+    }
+
+    /**
+     * The previous exit is looked for once a process (see AppExits#findPreviousExit), and resetForTesting doesn't reset it: each test
+     * looks again
+     */
+    private static void resetPreviousExit() throws Exception {
+        Field exit = AppExits.class.getDeclaredField("sPreviousExit");
+        exit.setAccessible(true);
+        exit.set(null, null);
+        Field searched = AppExits.class.getDeclaredField("sIsPreviousExitSearched");
+        searched.setAccessible(true);
+        searched.setBoolean(null, false);
+    }
+
+    /**
+     * A82ZMX0Z: the process restarted three times, 13-34 s after the user left a video, and nothing said why: the exits recordNew skips
+     * (here the user's) leave no failure. For the run's first start: how the process before ended, how long ago, and the last state it
+     * saved, with how long before now.
+     */
+    @Test
+    @Config(sdk = 30)
+    public void theProcessBeforesExitIsKeptForTheRunsFirstStart() throws Exception {
+        long now = System.currentTimeMillis();
+        LastState.sPid = () -> 4242;
+        LastState.sWallClock = () -> now - 40_000;
+        LastState.onPlayer(getContext(), true, false);
+        // This process: nothing of its own saved yet
+        LastState.sPid = () -> 5151;
+        addPreviousExit(4242, now - 34_000);
+
+        AppExits.recordNew(getContext());
+        JSONObject previous = AppExits.describePreviousExit(getContext());
+
+        // Not a failure
+        assertTrue(mLog.readAll().isEmpty());
+        assertEquals("user_requested", previous.getString("reason"));
+        assertEquals(RunningAppProcessInfo.IMPORTANCE_FOREGROUND, previous.getInt("importance"));
+        assertAgo(34_000, previous.getLong("agoMs"));
+        JSONObject lastState = previous.getJSONObject("lastState");
+        assertTrue(lastState.getBoolean("player"));
+        assertFalse(lastState.getBoolean("playing"));
+        assertAgo(40_000, lastState.getLong("savedAgoMs"));
+        assertFalse(lastState.has("ts"));
+        assertFalse(lastState.has("pid"));
+    }
+
+    /**
+     * The pid of the process before may be another's since: an exit of it before its last state was saved isn't its
+     */
+    @Test
+    @Config(sdk = 30)
+    public void anExitBeforeTheLastStateWasSavedIsAnotherProcesss() throws Exception {
+        long now = System.currentTimeMillis();
+        LastState.sPid = () -> 4242;
+        LastState.sWallClock = () -> now - 40_000;
+        LastState.onPlayer(getContext(), true, false);
+        LastState.sPid = () -> 5151;
+        addPreviousExit(4242, now - 50_000);
+
+        AppExits.recordNew(getContext());
+        JSONObject previous = AppExits.describePreviousExit(getContext());
+
+        assertFalse(previous.has("reason"));
+        assertTrue(previous.getJSONObject("lastState").getBoolean("player"));
+    }
+
+    /**
+     * Before Android 11 no exit is kept: the last state the process before saved, with how long ago. With none before this one, nothing.
+     */
+    @Test
+    public void beforeAndroid11ThePreviousExitIsTheLastStateSaved() throws Exception {
+        long now = System.currentTimeMillis();
+        LastState.sPid = () -> 4242;
+        LastState.sWallClock = () -> now - 13_000;
+
+        assertNull(AppExits.describePreviousExit(getContext()));
+
+        LastState.onPlayer(getContext(), true, true);
+
+        // Its own
+        assertNull(AppExits.describePreviousExit(getContext()));
+
+        LastState.sPid = () -> 5151;
+        AppExits.recordNew(getContext());
+        JSONObject previous = AppExits.describePreviousExit(getContext());
+
+        assertFalse(previous.has("reason"));
+        assertTrue(previous.getJSONObject("lastState").getBoolean("playing"));
+        assertAgo(13_000, previous.getJSONObject("lastState").getLong("savedAgoMs"));
+    }
+
+    /**
+     * AX3FKJJ1 #3: the main thread waited in a draw on hwui's RenderThread, no lock held and no frame of the app's, and the
+     * RenderThread's own stack wasn't kept
+     */
+    @Test
+    @Config(sdk = 30)
+    public void anAnrKeepsTheRenderThread() throws Exception {
+        String traces = "----- pid 4242 at 2026-12-06 07:27:05 -----\n"
+                + "\"main\" prio=5 tid=1 Native\n"
+                + "  at android.graphics.HardwareRenderer.nSetStopped(Native method)\n"
+                + "  at android.graphics.HardwareRenderer.setStopped(HardwareRenderer.java:487)\n"
+                + "\n"
+                + "\"RenderThread\" daemon prio=7 tid=12 Native\n"
+                + "  at android.view.ThreadedRenderer.nSyncAndDrawFrame(Native method)\n"
+                + "\n";
+        ActivityManager activityManager = (ActivityManager) getContext().getSystemService(Context.ACTIVITY_SERVICE);
+        shadowOf(activityManager).addApplicationExitInfo(ApplicationExitInfoBuilder.newBuilder()
+                .setTimestamp(System.currentTimeMillis() - 60_000)
+                .setReason(ApplicationExitInfo.REASON_ANR)
+                .setImportance(RunningAppProcessInfo.IMPORTANCE_FOREGROUND)
+                .setProcessName(getContext().getPackageName())
+                .setTraceInputStream(new ByteArrayInputStream(traces.getBytes(StandardCharsets.UTF_8)))
+                .build());
+
+        AppExits.recordNew(getContext());
+
+        JSONObject details = mLog.readAll().get(0).getJSONObject("details");
+        JSONArray renderThread = details.getJSONArray("renderThread");
+
+        assertEquals("anr", details.getString("reason"));
+        assertEquals(2, renderThread.length());
+        assertEquals("\"RenderThread\" daemon prio=7 tid=12 Native", renderThread.getString(0));
+        assertEquals("\"main\" prio=5 tid=1 Native", details.getJSONArray("mainThread").getString(0));
+        assertFalse(details.has("lockHolderThread"));
+    }
+
+    /**
+     * The user's, not a failure (see AppExits#getReasonName)
+     */
+    private void addPreviousExit(int pid, long timestamp) {
+        ActivityManager activityManager = (ActivityManager) getContext().getSystemService(Context.ACTIVITY_SERVICE);
+        shadowOf(activityManager).addApplicationExitInfo(ApplicationExitInfoBuilder.newBuilder()
+                .setTimestamp(timestamp)
+                .setPid(pid)
+                .setReason(ApplicationExitInfo.REASON_USER_REQUESTED)
+                .setImportance(RunningAppProcessInfo.IMPORTANCE_FOREGROUND)
+                .setProcessName(getContext().getPackageName())
+                .build());
+    }
+
+    /**
+     * How long before now on the wall clock: that, and not a minute more (the test's own time)
+     */
+    private static void assertAgo(long expectedMs, long agoMs) {
+        assertTrue(String.valueOf(agoMs), agoMs >= expectedMs && agoMs < expectedMs + 60_000);
     }
 
     /**

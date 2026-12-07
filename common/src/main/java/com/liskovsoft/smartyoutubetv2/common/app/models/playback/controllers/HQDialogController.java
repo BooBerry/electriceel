@@ -113,6 +113,10 @@ public class HQDialogController extends BasePlayerController {
         getPlayer().setFormat(formatItem);
         persistFormat(formatItem);
 
+        if (formatItem.getType() == FormatItem.TYPE_VIDEO) {
+            onVideoFormatPicked();
+        }
+
         if (getPlayerData().getFormat(formatItem.getType()).isPreset()) {
             // Preset currently active. Show warning about format reset.
             MessageHelpers.showMessage(getContext(), R.string.video_preset_enabled);
@@ -125,6 +129,19 @@ public class HQDialogController extends BasePlayerController {
         // Make result easily be spotted by the user
         if (formatItem.getType() == FormatItem.TYPE_VIDEO) {
             getPlayer().showOverlay(false);
+        }
+    }
+
+    /**
+     * The user picked the video's format, or a preset: the error fixer's video fallback for this video goes (see
+     * ErrorFixerController#onVideoFormatPicked), so the video's next reload keeps the pick. EQ82C19S: the user's VP9 720p25 became AVC
+     * 720p50 at the next reload.
+     */
+    private void onVideoFormatPicked() {
+        ErrorFixerController errorFixer = getController(ErrorFixerController.class);
+
+        if (errorFixer != null) {
+            errorFixer.onVideoFormatPicked();
         }
     }
 
@@ -271,6 +288,7 @@ public class HQDialogController extends BasePlayerController {
 
                     FormatItem format = getPlayerData().getFormat(FormatItem.TYPE_VIDEO);
                     getPlayer().setFormat(format);
+                    onVideoFormatPicked();
 
                     if (!getPlayer().containsMedia()) {
                         getPlayer().reloadPlayback();

@@ -104,12 +104,39 @@ public class VideoLoaderController extends BasePlayerController {
     private static final int END_NEXT = 0;
     private static final int END_PREVIOUS = 1;
     private static final int END_STAY = 2;
+    /**
+     * After the user's last key, an engine restart with a reason that the keys put off runs (see deferRestartForKeys)
+     */
+    @VisibleForTesting
+    static final long RESTART_AFTER_KEYS_MS = 1_500;
+    /**
+     * Of a card, the focus resting on it this long fetches the formats of its video ahead (see #prefetchFocused): not each card the
+     * user scrolls past
+     */
+    public static final long FOCUS_PREFETCH_DWELL_MS = 600;
+    /**
+     * The fetch ahead of the formats of the focused card's video (see #prefetchFocused): one at a time, never disposed, as the next
+     * video's (see mNextPrefetchAction). Its video, and the one focused while it ran, fetched after it. On the main thread.
+     */
+    @Nullable
+    private static Disposable sFocusPrefetchAction;
+    @Nullable
+    private static String sFocusPrefetchVideoId;
+    @Nullable
+    private static String sFocusPendingVideoId;
+    /**
+     * The video the end opens, its formats fetched ahead while this one plays (see prefetchNext): a card's fetch ahead doesn't replace
+     * them, one video's are kept fetched ahead (see FormatInfoCache). On the main thread.
+     */
+    @Nullable
+    private static String sNextPrefetchVideoId;
     private final Playlist mPlaylist;
     private Video mPendingVideo;
     private SuggestionsController mSuggestionsController;
     private ErrorFixerController mErrorFixerController;
     private CensoredWordsController mCensoredWordsController;
     private EndScreenController mEndScreenController;
+    private VideoStateController mVideoStateController;
     private Disposable mFormatInfoAction;
     /**
      * The streams of the SABR video playing, fetched again to play on with (see refreshStreams)
@@ -229,6 +256,12 @@ public class VideoLoaderController extends BasePlayerController {
     private String mNextReloadReason;
     @Nullable
     private String mNextRestartReason;
+    /**
+     * An engine restart with a reason (the error fixer's, see #restartEngine(int, String)) that the user's keys put off (see
+     * deferRestartForKeys): when it was due first (elapsed realtime), -1 for none, and how many times it was put off
+     */
+    private long mRestartFirstDueMs = -1;
+    private int mRestartDeferrals;
     private final Runnable mReloadVideo = () -> {
         mReloadDueMs = -1;
         Video video = getVideo();
@@ -248,17 +281,35 @@ public class VideoLoaderController extends BasePlayerController {
     };
     private final Runnable mRestartEngine = () -> {
         mRestartDueMs = -1;
+        // Put off by the user's keys (see deferRestartForKeys): its start says how long
+        long deferredMs = mRestartFirstDueMs >= 0 ? Math.max(0, SystemClock.elapsedRealtime() - mRestartFirstDueMs) : 0;
+        int deferrals = mRestartDeferrals;
+        mRestartFirstDueMs = -1;
+        mRestartDeferrals = 0;
 
         if (getPlayer() != null) {
             Video video = getVideo();
 
             if (video != null) {
-                VideoStarts.onReload(video.videoId, mRestartReason);
+                VideoStarts.onReload(video.videoId, mRestartReason, deferredMs);
+            }
+
+            if (deferrals > 0) {
+                Log.d(TAG, "Restarting the engine %s ms late: the user's keys put it off %s times", deferredMs, deferrals);
             }
 
             getPlayer().restartEngine(); // properly save position of the current track
         }
     };
+    /**
+     * A live stream that ended, left at its end (see stopPlayback): its player is stopped once the controllers have had the end
+     */
+    private final Runnable mStopEndedLive = this::stopEndedLive;
+    /**
+     * The live stream that ended whose player was stopped (see stopEndedLive): a play loads it again. Null for none.
+     */
+    @Nullable
+    private String mStoppedLiveVideoId;
     private final Runnable mOnApplyPlaybackMode = () -> {
         if (getPlayer() != null && getPlayer().getPositionMs() >= getPlayer().getDurationMs()) {
             applyPlaybackMode(getPlaybackMode());
@@ -282,6 +333,7 @@ public class VideoLoaderController extends BasePlayerController {
         mErrorFixerController = getController(ErrorFixerController.class);
         mCensoredWordsController = getController(CensoredWordsController.class);
         mEndScreenController = getController(EndScreenController.class);
+        mVideoStateController = getController(VideoStateController.class);
     }
 
     @Override
@@ -289,6 +341,9 @@ public class VideoLoaderController extends BasePlayerController {
         if (item == null) {
             return;
         }
+
+        // Loaded (again): it has media to play (see stopEndedLive)
+        mStoppedLiveVideoId = null;
 
         // Not started by openVideoInt (a card, a link, the queue): it didn't come next. A reload is of the same video.
         if (item != mStartVideo) {
@@ -331,6 +386,8 @@ public class VideoLoaderController extends BasePlayerController {
     @Override
     public void onEngineReleased() {
         disposeActions();
+        // The player closed (or restarts): the cards' fetches ahead go on
+        sNextPrefetchVideoId = null;
     }
 
     @Override
@@ -514,7 +571,7 @@ public class VideoLoaderController extends BasePlayerController {
         String client = mFormatClient;
         YouTubeServiceManager.instance().reloadPlayerResponse(videoId, null);
         // The cache is cleared: the next video's formats fetched ahead too
-        mNextPrefetchVideoId = null;
+        setNextPrefetchVideoId(null);
 
         mRefreshStreamsAction = fetchStreams(videoId)
                 .subscribe(formatInfo -> onStreamsRefreshed(videoId, client, formatInfo, reloadOnFailure),
@@ -601,10 +658,40 @@ public class VideoLoaderController extends BasePlayerController {
 
     @Override
     public boolean onKeyDown(int keyCode) {
-        Utils.removeCallbacks(mRestartEngine);
-        mRestartDueMs = -1;
+        deferRestartForKeys();
 
         return false;
+    }
+
+    /**
+     * The user presses keys while an engine restart waits: one without a reason is cancelled, as upstream does for the user's navigation.
+     * The error fixer's (it has one) is put off till the keys stop (RESTART_AFTER_KEYS_MS): cancelled, the fixes that end in
+     * restart_engine never ran while the user pressed keys (TZGYENAR #2, D5ZZKPFW #1 and #3, EQ82C19S #1; GJ60PAC4 #2 played on the
+     * dropping format 17 min after). Its start says how long it was put off (see VideoStarts#onReload(String, String, long)).
+     */
+    private void deferRestartForKeys() {
+        if (mRestartDueMs < 0) {
+            return;
+        }
+
+        if (mRestartReason == null) {
+            Utils.removeCallbacks(mRestartEngine);
+            mRestartDueMs = -1;
+            mRestartFirstDueMs = -1;
+            mRestartDeferrals = 0;
+            return;
+        }
+
+        long nowMs = SystemClock.elapsedRealtime();
+        long delayMs = Math.max(mRestartDueMs - nowMs, RESTART_AFTER_KEYS_MS);
+
+        if (mRestartFirstDueMs < 0) {
+            mRestartFirstDueMs = mRestartDueMs;
+        }
+
+        mRestartDeferrals++;
+        Utils.postDelayed(mRestartEngine, delayMs);
+        mRestartDueMs = nowMs + delayMs;
     }
 
     /**
@@ -668,7 +755,7 @@ public class VideoLoaderController extends BasePlayerController {
         Utils.post(mShowProgressBar);
         disposeActions();
         // Its own next video, or the same one fetched again (e.g. a reload dropped it, see FormatInfoWrapper#invalidateCache)
-        mNextPrefetchVideoId = null;
+        setNextPrefetchVideoId(null);
 
         if (mPrefetchedFormatInfo == null || !Helpers.equals(video.videoId, mPrefetchVideoId)) {
             VideoStarts.onFetch(video.videoId); // a prefetch was timed when it started
@@ -848,6 +935,15 @@ public class VideoLoaderController extends BasePlayerController {
                 player.showOverlay(true);
                 reloadVideo(getEmptyFormatsReloadMs(formatInfo, System.currentTimeMillis()), failure.getKind());
             }
+        }
+
+        // Where a live stream's segments begin, for its join (see VideoStateController#setLiveSegmentDurationUs): the manifest made of
+        // the formats (SABR's, or DASH's) has one every segment duration from the start of its timeline. A DASH or HLS URL's isn't known.
+        if (mVideoStateController != null) {
+            boolean isMadeOfFormats = PlayerFailure.PROTOCOL_SABR.equals(mFormatProtocol)
+                    || PlayerFailure.PROTOCOL_DASH.equals(mFormatProtocol);
+            mVideoStateController.setLiveSegmentDurationUs(getVideo().videoId,
+                    formatInfo.isLive() && isMadeOfFormats ? formatInfo.getSegmentDurationUs() : -1);
         }
 
         if (!isRefetched) {
@@ -1293,6 +1389,9 @@ public class VideoLoaderController extends BasePlayerController {
         if (getPlayer() != null) {
             Log.d(TAG, "Restarting the engine...");
             mRestartReason = reason;
+            // Asked for again: the one the keys put off before is this one now
+            mRestartFirstDueMs = -1;
+            mRestartDeferrals = 0;
             Utils.postDelayed(mRestartEngine, delayMs);
 
             if (delayMs >= 0) { // posted (see Utils#postDelayed)
@@ -1337,6 +1436,8 @@ public class VideoLoaderController extends BasePlayerController {
         Utils.removeCallbacks(mReloadVideo, mRestartEngine);
         mReloadDueMs = -1;
         mRestartDueMs = -1;
+        mRestartFirstDueMs = -1;
+        mRestartDeferrals = 0;
     }
 
     /**
@@ -1426,9 +1527,11 @@ public class VideoLoaderController extends BasePlayerController {
     private void disposeActions() {
         MediaServiceManager.instance().disposeActions();
         RxHelper.disposeActions(mFormatInfoAction, mMusicAutoplayAction, mRefreshStreamsAction);
-        Utils.removeCallbacks(mReloadVideo, mLoadNext, mRestartEngine, mMetadataSync, mPrefetchNext, mRefreshStreams);
+        Utils.removeCallbacks(mReloadVideo, mLoadNext, mRestartEngine, mMetadataSync, mPrefetchNext, mRefreshStreams, mStopEndedLive);
         mReloadDueMs = -1;
         mRestartDueMs = -1;
+        mRestartFirstDueMs = -1;
+        mRestartDeferrals = 0;
     }
 
     public void restartEngine() {
@@ -1667,20 +1770,94 @@ public class VideoLoaderController extends BasePlayerController {
         }
 
         Log.d(TAG, "Fetching the formats of the video the end opens: %s", next.videoId);
-        mNextPrefetchVideoId = next.videoId;
+        setNextPrefetchVideoId(next.videoId);
         mNextPrefetchAction = RxHelper.execute(getPrefetchObserve(next.videoId),
                 error -> Log.e(TAG, "Can't fetch the formats of the next video: %s", error.getMessage()),
                 this::prefetchNextIfNeeded);
     }
 
+    private void setNextPrefetchVideoId(@Nullable String videoId) {
+        mNextPrefetchVideoId = videoId;
+        sNextPrefetchVideoId = videoId;
+    }
+
     @VisibleForTesting
     boolean isPrefetchAllowed() {
+        return isPrefetchAllowedNow();
+    }
+
+    /**
+     * Online, and no poToken would be made: its WebView runs on the main thread mostly, the start of the video makes it
+     */
+    private static boolean isPrefetchAllowedNow() {
         return ValidatedNetwork.isAvailable() && !YouTubeServiceManager.instance().isPoTokenToMake();
     }
 
     @VisibleForTesting
     Observable<Void> getPrefetchObserve(String videoId) {
         return YouTubeServiceManager.instance().getMediaItemService().prefetchFormatInfoObserve(videoId);
+    }
+
+    /**
+     * The focus rested on the video's card (see FOCUS_PREFETCH_DWELL_MS): its formats are fetched ahead, apart from the ones of a video
+     * playing, and its start then takes them without a request (see FormatInfoWrapper#prefetchFormatInfo). A start's formats stage
+     * took 0.6-0.75 s at its median, against about 0.1 s cached (4A6ZHHRE: 25 of its 30 slow starts would drop under 2 s; X1VT1GQG;
+     * AX3FKJJ1). One at a time: the card focused while a fetch runs is fetched after it. As the next video's (see #prefetchNext): not a
+     * live stream nor one yet to begin, not offline nor when a poToken would be made, and not while a video starts, whose fetch would
+     * wait for this one.
+     */
+    public static void prefetchFocused(@Nullable Video video) {
+        if (video == null || video.videoId == null || !video.hasVideo() || video.isLive || video.isUpcoming) {
+            return;
+        }
+
+        if (RxHelper.isAnyActionRunning(sFocusPrefetchAction)) {
+            sFocusPendingVideoId = video.videoId.equals(sFocusPrefetchVideoId) ? null : video.videoId;
+            return;
+        }
+
+        startFocusPrefetch(video.videoId);
+    }
+
+    /**
+     * The focus left the video's card: not fetched after the fetch running (see #prefetchFocused)
+     */
+    public static void onFocusLeft(@Nullable Video video) {
+        if (video != null && video.videoId != null && video.videoId.equals(sFocusPendingVideoId)) {
+            sFocusPendingVideoId = null;
+        }
+    }
+
+    private static void startFocusPrefetch(String videoId) {
+        sFocusPendingVideoId = null;
+
+        if (!isPrefetchAllowedNow() || VideoStarts.isStartInProgress()) {
+            return;
+        }
+
+        // The next video's, fetched ahead near the end of the one playing, stay for its autoplay (e.g. a suggestion's card rested on):
+        // the cache keeps one video's fetched ahead (see FormatInfoCache). Here, for the card fetched after the one running too.
+        if (sNextPrefetchVideoId != null && !sNextPrefetchVideoId.equals(videoId)) {
+            return;
+        }
+
+        Log.d(TAG, "Fetching the formats of the focused video: %s", videoId);
+        sFocusPrefetchVideoId = videoId;
+        sFocusPrefetchAction = RxHelper.execute(YouTubeServiceManager.instance().getMediaItemService().prefetchFormatInfoObserve(videoId),
+                error -> {
+                    Log.e(TAG, "Can't fetch the formats of the focused video: %s", error.getMessage());
+                    onFocusPrefetchEnded();
+                },
+                VideoLoaderController::onFocusPrefetchEnded);
+    }
+
+    private static void onFocusPrefetchEnded() {
+        String pending = sFocusPendingVideoId;
+        sFocusPrefetchVideoId = null;
+
+        if (pending != null) {
+            startFocusPrefetch(pending);
+        }
     }
 
     /**
@@ -1745,9 +1922,54 @@ public class VideoLoaderController extends BasePlayerController {
             return;
         }
 
+        Video video = getVideo();
+
+        // A live stream that ended (see ErrorFixerController#checkLiveEnd): sent to its live end and left prepared, its loader went on
+        // asking for the segments past it, and their 404s and SABR backoffs were recorded as failures, with actions, after the end
+        // (RFH1606Q #10-#12, #81, #110). Nothing is left to load: its player is stopped.
+        if (video != null && video.isLive && video.isLiveEnd) {
+            getPlayer().setPlayWhenReady(false);
+            getPlayer().showSuggestions(true);
+            // After the other controllers have had the end (e.g. its position saved, see VideoStateController#onPlayEnd)
+            Utils.post(mStopEndedLive);
+            return;
+        }
+
         getPlayer().setPositionMs(getStopPositionMs());
         getPlayer().setPlayWhenReady(false);
         getPlayer().showSuggestions(true);
+    }
+
+    /**
+     * The live stream that ended is left at its end with nothing loading (see stopPlayback). Not once it plays again.
+     */
+    private void stopEndedLive() {
+        Video video = getVideo();
+
+        if (getPlayer() == null || video == null || !video.isLive || !video.isLiveEnd || getPlayer().getPlayWhenReady()) {
+            return;
+        }
+
+        Log.d(TAG, "The live stream ended: its player is stopped, nothing more to load: %s", video.videoId);
+        mStoppedLiveVideoId = video.videoId;
+        getPlayer().resetPlayerState();
+    }
+
+    /**
+     * Of a live stream that ended, stopped at its end (see stopEndedLive): its player has no media to play, a play loads it again, as
+     * what the server has of it now
+     */
+    @Override
+    public void onPlayClicked() {
+        Video video = getVideo();
+
+        if (getPlayer() == null || video == null || mStoppedLiveVideoId == null || !mStoppedLiveVideoId.equals(video.videoId)
+                || getPlayer().containsMedia()) {
+            return;
+        }
+
+        mStoppedLiveVideoId = null;
+        reloadVideo(0);
     }
 
     /**

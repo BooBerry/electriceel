@@ -367,6 +367,11 @@ public class PlaybackPresenter extends BasePresenter<PlaybackView> implements Pl
     }
 
     @Override
+    public void onSubtitleLoadError(PlayerFailure failure, int responseCode) {
+        process(listener -> listener.onSubtitleLoadError(failure, responseCode));
+    }
+
+    @Override
     public void onPlay() {
         process(PlayerEventListener::onPlay);
     }

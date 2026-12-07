@@ -49,7 +49,8 @@ public final class DataSpec {
         FLAG_ALLOW_ICY_METADATA,
         FLAG_DONT_CACHE_IF_LENGTH_UNKNOWN,
         FLAG_ALLOW_CACHE_FRAGMENTATION,
-        FLAG_INITIALIZATION
+        FLAG_INITIALIZATION,
+        FLAG_AFTER_SEEK
       })
   public @interface Flags {}
   /**
@@ -80,6 +81,11 @@ public final class DataSpec {
    * connection when the first doesn't answer soon (see the app's HedgedDataSource).
    */
   public static final int FLAG_INITIALIZATION = 1 << 4; // 16
+  /**
+   * MOD: a track's first media request after a seek (or at a start), which the playback waits for. A source may ask for it again on
+   * another connection when the first doesn't answer soon (see the app's SabrInitRetryDataSource).
+   */
+  public static final int FLAG_AFTER_SEEK = 1 << 5; // 32
 
   /**
    * The set of HTTP methods that are supported by ExoPlayer {@link HttpDataSource}s. One of {@link
