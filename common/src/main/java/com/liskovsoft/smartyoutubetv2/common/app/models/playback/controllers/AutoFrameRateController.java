@@ -61,6 +61,11 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
     static final int UNCONFIRMED_SWITCHES = 2;
     private static final String PREFS = "afr_mode_switches";
     private static final String KEY_UNCONFIRMED = "unconfirmed";
+    /**
+     * The AFR's blocks of the play state restored at a load (see VideoStateController#blockPlay)
+     */
+    private static final String PLAY_BLOCK_HOLD = "AFR hold";
+    private static final String PLAY_BLOCK_PAUSE = "AFR pause";
     private final AutoFrameRateHelper mAutoFrameRateHelper;
     private final ModeSyncManager mModeSyncManager;
     private final Runnable mApplyAfr = this::applyAfr;
@@ -223,10 +228,9 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         // Before the first frame: a switch the system makes for the surface's frame rate is made before the video plays
         Mode targetMode = updateHintAndBackend();
 
-        // A block left over without a new video (e.g. the same one loaded again): its play state wasn't restored
-        if (dropPlaybackBlocks() && getPlayer() != null) {
-            getPlayer().setPlayWhenReady(mStateController.isPlayEnabled());
-        }
+        // A block left over without a new video (e.g. the same one loaded again): the play state the load skipped for it, and the
+        // controls with it, are restored as it's let go (see VideoStateController#blockPlay)
+        dropPlaybackBlocks();
 
         mIsVideoLoaded = true;
         // FIX: not with the player hidden (e.g. background playback after Home): Android doesn't switch the display for it, so each video
@@ -707,7 +711,8 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
      */
     private void updatePlayBlock() {
         if (mStateController != null) {
-            mStateController.blockPlay(mIsHeld || mIsPlayBlocked);
+            mStateController.blockPlay(PLAY_BLOCK_HOLD, mIsHeld);
+            mStateController.blockPlay(PLAY_BLOCK_PAUSE, mIsPlayBlocked);
         }
     }
 

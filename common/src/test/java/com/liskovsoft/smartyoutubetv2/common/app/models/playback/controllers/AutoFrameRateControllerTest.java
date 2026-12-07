@@ -22,6 +22,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
 import static org.junit.Assert.assertEquals;
@@ -33,6 +34,7 @@ import static org.junit.Assert.assertTrue;
 public class AutoFrameRateControllerTest {
     private static final Mode MODE_50HZ = new Mode(2, 3840, 2160, 50f);
     private final List<Boolean> mPlayWhenReady = new ArrayList<>();
+    private final List<Boolean> mShowOverlay = new ArrayList<>();
     private int mSavedPauseMs;
 
     @Before
@@ -89,10 +91,30 @@ public class AutoFrameRateControllerTest {
         controller.getStateController().setPlayEnabled(false);
 
         controller.onEngineReleased();
+        controller.getStateController().restorePlayState(); // the reload's, while blocked
         mPlayWhenReady.clear();
         controller.onVideoLoaded(null);
 
         assertEquals(Collections.singletonList(true), mPlayWhenReady);
+    }
+
+    /**
+     * Paused then: it comes back paused with the controls, as a load shows them for a paused video. Without them: the load skipped them
+     * for the pause, and the AFR restored the play state only.
+     */
+    @Test
+    public void aPausedVideoReloadedDuringThePauseShowsTheControls() throws Exception {
+        getPlayerData().setAfrPauseMs(3_000);
+        TestController controller = new TestController(false);
+        controller.onModeStart(MODE_50HZ, false);
+
+        controller.onEngineReleased();
+        controller.getStateController().restorePlayState(); // the reload's, while blocked
+        mPlayWhenReady.clear();
+        controller.onVideoLoaded(null);
+
+        assertEquals(Collections.singletonList(false), mPlayWhenReady);
+        assertEquals(Collections.singletonList(true), mShowOverlay);
     }
 
     /**
@@ -595,6 +617,7 @@ public class AutoFrameRateControllerTest {
         controller.mIsModeSwitchComing = false;
         mPlayWhenReady.clear();
 
+        controller.getStateController().restorePlayState(); // the load's, while blocked
         controller.onVideoLoaded(null);
 
         assertEquals(Collections.singletonList(true), mPlayWhenReady);
@@ -626,9 +649,9 @@ public class AutoFrameRateControllerTest {
     private static boolean isPlayBlocked(AutoFrameRateController controller) throws Exception {
         Field stateField = AutoFrameRateController.class.getDeclaredField("mStateController");
         stateField.setAccessible(true);
-        Field blockField = VideoStateController.class.getDeclaredField("mIsPlayBlocked");
+        Field blockField = VideoStateController.class.getDeclaredField("mPlayBlocks");
         blockField.setAccessible(true);
-        return blockField.getBoolean(stateField.get(controller));
+        return !((Set<?>) blockField.get(stateField.get(controller))).isEmpty();
     }
 
     private static PlayerData getPlayerData() {
@@ -648,7 +671,13 @@ public class AutoFrameRateControllerTest {
         private TestController(boolean playEnabled) throws Exception {
             setAltContext(RuntimeEnvironment.getApplication());
 
-            VideoStateController stateController = new VideoStateController();
+            // The player's, for the play state and the controls it restores (see VideoStateController#restorePlayState)
+            VideoStateController stateController = new VideoStateController() {
+                @Override
+                public PlaybackView getPlayer() {
+                    return mPlayer;
+                }
+            };
             stateController.setPlayEnabled(playEnabled);
             Field field = AutoFrameRateController.class.getDeclaredField("mStateController");
             field.setAccessible(true);
@@ -710,6 +739,8 @@ public class AutoFrameRateControllerTest {
                 (proxy, method, args) -> {
                     if (method.getName().equals("setPlayWhenReady")) {
                         mPlayWhenReady.add((Boolean) args[0]);
+                    } else if (method.getName().equals("showOverlay")) {
+                        mShowOverlay.add((Boolean) args[0]);
                     }
 
                     Class<?> type = method.getReturnType();
