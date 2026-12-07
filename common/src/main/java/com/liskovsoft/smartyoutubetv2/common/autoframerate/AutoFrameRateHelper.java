@@ -15,7 +15,6 @@ import com.liskovsoft.smartyoutubetv2.common.autoframerate.internal.UhdHelper;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
 
 import java.util.HashMap;
-import java.util.List;
 
 public class AutoFrameRateHelper {
     private static final String TAG = AutoFrameRateHelper.class.getSimpleName();
@@ -90,26 +89,6 @@ public class AutoFrameRateHelper {
         }
 
         return mSyncHelper.getTargetMode(format.getWidth(), correctFrameRate(format.getFrameRate()));
-    }
-
-    /**
-     * The mode apply would ask for the video if the user skipped no refresh rate (see setSkippedRefreshRates), null if none or not
-     * known
-     */
-    @Nullable
-    public Mode getUnskippedTargetMode(FormatItem format) {
-        if (format == null || !isSupportedAsRead()) {
-            return null;
-        }
-
-        return mSyncHelper.getTargetMode(format.getWidth(), correctFrameRate(format.getFrameRate()), false);
-    }
-
-    /**
-     * The refresh rates the user skips (see DisplaySyncHelper#setSkippedRefreshRates), in thousandths of Hz. No call to the system.
-     */
-    public void setSkippedRefreshRates(@Nullable List<Integer> ratesMilli) {
-        mSyncHelper.setSkippedRefreshRates(ratesMilli);
     }
 
     /**

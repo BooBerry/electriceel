@@ -82,10 +82,6 @@ public class DisplaySyncHelper implements UhdHelperListener {
      */
     private final HashMap<String, Integer> mFailedSwitches = new HashMap<>();
     /**
-     * The refresh rates the user skips, in thousandths of Hz (see setSkippedRefreshRates)
-     */
-    private final List<Integer> mSkippedRates = new ArrayList<>();
-    /**
      * The display's modes the failed switches are of (see checkModesChanged)
      */
     private String mModesSignature;
@@ -622,7 +618,7 @@ public class DisplaySyncHelper implements UhdHelperListener {
             Log.i(TAG, "Current mode: " + currentMode);
 
             if (!force && closerMode.equals(currentMode)) {
-                Mode unskippedMode = findMode(modes, currentMode, videoWidth, videoFramerate, false, true);
+                Mode unskippedMode = findMode(modes, currentMode, videoWidth, videoFramerate, false);
 
                 if (unskippedMode != null && !unskippedMode.equals(currentMode)) {
                     // FIX: kept only as the video's mode is skipped (see FAILED_SWITCHES_TO_SKIP): the window isn't pointed back to the
@@ -742,21 +738,13 @@ public class DisplaySyncHelper implements UhdHelperListener {
      */
     @Nullable
     public Mode getTargetMode(int videoWidth, float videoFramerate) {
-        return getTargetMode(videoWidth, videoFramerate, true);
-    }
-
-    /**
-     * @param withoutSkippedRates false for the mode it would ask for if the user skipped no refresh rate (see setSkippedRefreshRates)
-     */
-    @Nullable
-    public Mode getTargetMode(int videoWidth, float videoFramerate, boolean withoutSkippedRates) {
         if (!supportsDisplayModeChange() || videoWidth < 10 || getUhdHelper() == null) {
             return null;
         }
 
         Mode currentMode = getUhdHelper().getCurrentMode();
 
-        return findMode(getUhdHelper().getSupportedModes(), currentMode, videoWidth, videoFramerate, true, withoutSkippedRates);
+        return findMode(getUhdHelper().getSupportedModes(), currentMode, videoWidth, videoFramerate);
     }
 
     /**
@@ -769,17 +757,15 @@ public class DisplaySyncHelper implements UhdHelperListener {
 
     @Nullable
     private Mode findMode(Mode[] modes, Mode currentMode, int videoWidth, float videoFramerate) {
-        return findMode(modes, currentMode, videoWidth, videoFramerate, true, true);
+        return findMode(modes, currentMode, videoWidth, videoFramerate, true);
     }
 
     /**
-     * @param withoutFailed without the modes the display didn't switch to (see removeSkipped)
-     * @param withoutSkippedRates without the refresh rates the user skips (see setSkippedRefreshRates)
+     * @param withoutSkipped without the modes the display didn't switch to (see removeSkipped)
      */
     @Nullable
-    private Mode findMode(Mode[] modes, Mode currentMode, int videoWidth, float videoFramerate, boolean withoutFailed,
-            boolean withoutSkippedRates) {
-        List<Mode> resultModes = getCandidateModes(modes, currentMode, videoWidth, withoutFailed, withoutSkippedRates);
+    private Mode findMode(Mode[] modes, Mode currentMode, int videoWidth, float videoFramerate, boolean withoutSkipped) {
+        List<Mode> resultModes = getCandidateModes(modes, currentMode, videoWidth, withoutSkipped);
         boolean skipFps = isSkip24(videoFramerate, currentMode);
 
         UhdHelper uhdHelper = getUhdHelper();
@@ -806,17 +792,16 @@ public class DisplaySyncHelper implements UhdHelperListener {
      * The modes the video's is picked from: of the video's size or bigger with the resolution switch, else of the display's
      */
     private List<Mode> getCandidateModes(Mode[] modes, Mode currentMode, int videoWidth) {
-        return getCandidateModes(modes, currentMode, videoWidth, true, true);
+        return getCandidateModes(modes, currentMode, videoWidth, true);
     }
 
-    private List<Mode> getCandidateModes(Mode[] modes, Mode currentMode, int videoWidth, boolean withoutFailed,
-            boolean withoutSkippedRates) {
+    private List<Mode> getCandidateModes(Mode[] modes, Mode currentMode, int videoWidth, boolean withoutSkipped) {
         checkModesChanged(modes);
         List<Mode> resultModes = new ArrayList<>();
 
         if (mIsResolutionSwitchEnabled) {
             resultModes = filterModesByWidth(modes, Math.max(videoWidth, HD));
-            resultModes = removeSkipped(resultModes, currentMode, withoutFailed, withoutSkippedRates);
+            resultModes = withoutSkipped ? removeSkipped(resultModes, currentMode) : resultModes;
         }
 
         boolean needResolutionSwitch = !resultModes.isEmpty();
@@ -825,33 +810,27 @@ public class DisplaySyncHelper implements UhdHelperListener {
 
         if (!needResolutionSwitch) {
             resultModes = filterSameResolutionModes(modes, currentMode);
-            resultModes = removeSkipped(resultModes, currentMode, withoutFailed, withoutSkippedRates);
+            resultModes = withoutSkipped ? removeSkipped(resultModes, currentMode) : resultModes;
         }
 
         return resultModes;
     }
 
     /**
-     * Without the modes the display didn't switch to (see FAILED_SWITCHES_TO_SKIP), except the one it's in: it works. Without the
-     * refresh rates the user skips (see setSkippedRefreshRates), the one it's in too: as if the display didn't have them.
+     * Without the modes the display didn't switch to (see FAILED_SWITCHES_TO_SKIP), except the one it's in: it works
      */
-    private List<Mode> removeSkipped(List<Mode> modes, Mode currentMode, boolean withoutFailed, boolean withoutSkippedRates) {
-        boolean removeFailed = withoutFailed && !mFailedSwitches.isEmpty();
-        boolean removeSkippedRates = withoutSkippedRates && !mSkippedRates.isEmpty();
-
-        if (!removeFailed && !removeSkippedRates) {
+    private List<Mode> removeSkipped(List<Mode> modes, Mode currentMode) {
+        if (mFailedSwitches.isEmpty()) {
             return modes;
         }
 
         List<Mode> result = new ArrayList<>();
 
         for (Mode mode : modes) {
-            if (removeSkippedRates && mode != null && UhdHelper.isListedRate(mode.getRefreshRate(), mSkippedRates)) {
-                Log.i(TAG, "Skipped " + mode + ": the user skips its refresh rate");
-            } else if (removeFailed && isSkipped(mode) && !UhdHelper.isSameMode(mode, currentMode)) {
-                Log.i(TAG, "Skipped " + mode + ": the display didn't switch to it before");
-            } else {
+            if (!isSkipped(mode) || UhdHelper.isSameMode(mode, currentMode)) {
                 result.add(mode);
+            } else {
+                Log.i(TAG, "Skipped " + mode + ": the display didn't switch to it before");
             }
         }
 
@@ -1149,18 +1128,6 @@ public class DisplaySyncHelper implements UhdHelperListener {
 
     public void setSkip24RateEnabled(boolean enabled) {
         mIsSkip24RateEnabled = enabled;
-    }
-
-    /**
-     * The refresh rates the user skips (see PlayerData#getAfrSkipRefreshRates), in thousandths of Hz: a video's mode isn't of one, the
-     * next rate the display has for it is taken, as if the display didn't have them. The original mode is restored all the same.
-     */
-    public void setSkippedRefreshRates(@Nullable List<Integer> ratesMilli) {
-        mSkippedRates.clear();
-
-        if (ratesMilli != null) {
-            mSkippedRates.addAll(ratesMilli);
-        }
     }
 
     /**
