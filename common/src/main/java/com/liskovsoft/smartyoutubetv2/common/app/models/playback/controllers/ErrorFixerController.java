@@ -2658,11 +2658,14 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
     }
 
     /**
-     * Every client said the video can't be played (none answered otherwise): the first one's why. Null when one gave formats or
-     * failed some other way (e.g. no network).
+     * Every client that answered said the video can't be played: the first one's why. One that couldn't connect (see
+     * ClientAttempts.Attempt#connectionError) answered nothing, e.g. its poToken's request to another host failed (N888ND4C #25-#36: four
+     * TV clients said the video is blocked in the country, and WEB's poToken failing TLS to www.google.com made it a network failure,
+     * reloaded every 2-30 s). Null when one gave formats or failed some other way, or none answered (e.g. no network).
      */
+    @VisibleForTesting
     @Nullable
-    private static ClientAttempts.Attempt getUnplayable(@Nullable List<ClientAttempts.Attempt> attempts) {
+    static ClientAttempts.Attempt getUnplayable(@Nullable List<ClientAttempts.Attempt> attempts) {
         if (attempts == null) {
             return null;
         }
@@ -2674,7 +2677,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
                 if (first == null) {
                     first = attempt;
                 }
-            } else if (!ClientAttempts.RESULT_NULL_RESPONSE.equals(attempt.result)) {
+            } else if (!ClientAttempts.RESULT_NULL_RESPONSE.equals(attempt.result) && attempt.connectionError == null) {
                 return null;
             }
         }
@@ -2878,8 +2881,9 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         // Told by the failures themselves, not by what failed before: the fetch's error didn't connect or got no answer (e.g. FARAJV5R
         // #55: something else answered for youtube.com), or every client's attempt didn't (a refused one gives no exception, see
         // RetrofitHelper#takeConnectException). The poToken's WebView keeps what its request failed with (see
-        // PoTokenWebView#keepInitError): a broken WebView isn't one that couldn't connect. Another client wouldn't help.
-        boolean isNetworkDown = LoadErrors.isConnectionError(error) || isEveryAttemptUnconnected(attempts);
+        // PoTokenWebView#keepInitError): a broken WebView isn't one that couldn't connect. Another client wouldn't help. Not when a client
+        // answered: YouTube was reached, and what failed to connect was another host (e.g. www.google.com, a poToken's, N888ND4C #25-#36).
+        boolean isNetworkDown = (LoadErrors.isConnectionError(error) && !hasAnyAnswer(attempts)) || isEveryAttemptUnconnected(attempts);
 
         if (!Helpers.containsAny(message, "fromNullable result is null")) {
             // Once a run, not each time it's tried again (a stack trace a second for 15 minutes)
@@ -2912,6 +2916,24 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             Log.e(TAG, "Probably no internet connection");
             reloadLater(failure, mFetchRetries.next(videoId));
         }
+    }
+
+    /**
+     * A client tried got an answer: a response, playable or not (not one that failed on its connection or got none)
+     */
+    @VisibleForTesting
+    static boolean hasAnyAnswer(@Nullable List<ClientAttempts.Attempt> attempts) {
+        if (attempts == null) {
+            return false;
+        }
+
+        for (ClientAttempts.Attempt attempt : attempts) {
+            if (!ClientAttempts.RESULT_EXCEPTION.equals(attempt.result) && !ClientAttempts.RESULT_NULL_RESPONSE.equals(attempt.result)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

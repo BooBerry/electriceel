@@ -74,6 +74,21 @@ public class VideoLoaderControllerTest {
     }
 
     /**
+     * N888ND4C #9-#15: TV_SAMSUNG's streams answered 403, each video was moved to VISIONOS, which asked for a sign-in every time, and
+     * TV_DOWNGRADED played. The one at the bot check is passed; all of them at it: the next one.
+     */
+    @Test
+    public void theNextClientForAVideoIsPastTheOnesAtTheBotCheck() {
+        List<String> order = java.util.Arrays.asList("TV", "TV_SAMSUNG", "VISIONOS", "TV_DOWNGRADED");
+
+        assertEquals("VISIONOS", VideoLoaderController.getNextClient(order, 1, client -> false));
+        assertEquals("TV_DOWNGRADED", VideoLoaderController.getNextClient(order, 1, "VISIONOS"::equals));
+        // Round the order
+        assertEquals("TV", VideoLoaderController.getNextClient(order, 2, "TV_DOWNGRADED"::equals));
+        assertEquals("VISIONOS", VideoLoaderController.getNextClient(order, 1, client -> true));
+    }
+
+    /**
      * Picked in the player (#46): the video's formats are fetched again, asked of it first. Not the other videos'.
      */
     @Test
