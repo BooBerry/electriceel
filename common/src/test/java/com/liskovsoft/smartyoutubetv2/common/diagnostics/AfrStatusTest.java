@@ -50,6 +50,24 @@ public class AfrStatusTest {
         assertEquals(24f, AutoFrameRateHelper.getCorrectedFrameRate(24f, false), 0);
     }
 
+    /**
+     * The NTSC rates YouTube tells as their whole number cut down (e.g. 59 for 59.94), with the fps correction off too: 59 fps on
+     * 59.94 Hz was a frame slipped each second
+     */
+    @Test
+    public void aCutDownNtscRateIsTheExactOne() {
+        assertEquals("Engaged: 59.94 fps on 59.94 Hz (1x)",
+                AfrStatus.describeMatch(AutoFrameRateHelper.getCorrectedFrameRate(59f, false), 60_000f / 1_001f));
+        assertEquals("Engaged: 29.97 fps on 59.94 Hz (2x)",
+                AfrStatus.describeMatch(AutoFrameRateHelper.getCorrectedFrameRate(29f, true), 60_000f / 1_001f));
+        assertEquals("Engaged: 23.976 fps on 47.952 Hz (2x)",
+                AfrStatus.describeMatch(AutoFrameRateHelper.getCorrectedFrameRate(23f, false), 48_000f / 1_001f));
+        assertEquals(48_000f / 1_001f, AutoFrameRateHelper.toExactFrameRate(47f), 0);
+        // Whole rates that are rates (25, 50 fps) as they come
+        assertEquals(25f, AutoFrameRateHelper.toExactFrameRate(25f), 0);
+        assertEquals(50f, AutoFrameRateHelper.toExactFrameRate(50f), 0);
+    }
+
     @Test
     public void aRateCloseToAMultipleSlips() {
         assertEquals("Not engaged: 23.976 fps on 24 Hz (slip every 42 s)", AfrStatus.describeMatch(NTSC_FILM, 24f));

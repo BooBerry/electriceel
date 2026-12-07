@@ -65,6 +65,7 @@ public class AutoFrameRateControllerTest {
         getPlayerData().setAfrKeepModeEnabled(mSavedKeepMode);
         getPlayerData().setAfrKeepModeMinRate(0);
         getPlayerData().setAfrSkipFrameRate(48_000, false);
+        getPlayerData().setAfrSkipFrameRate(60_000, false);
         getPlayerData().setAfrSkipRefreshRate(60_000, false);
         getPlayerData().setAfrSkipRefreshRate(30_000, false);
         getPlayerData().setDoubleRefreshRateEnabled(mSavedDoubleRate);
@@ -927,6 +928,35 @@ public class AutoFrameRateControllerTest {
         controller.applyAfr();
 
         assertEquals("None (skipped for 48 fps)", AfrStatus.getBackend());
+    }
+
+    /**
+     * A video YouTube tells as 59 fps is played at 59.94 Hz: it got no mode, and the AFR wasn't engaged
+     */
+    @Test
+    @Config(sdk = 31) // the display's mode switching supported in Robolectric (see AutoFrameRateHintTest)
+    public void aVideoToldAs59FpsIsSwitchedTo5994Hz() throws Exception {
+        keepModeSetUp(false);
+        AutoFrameRateHelper helper = setDisplayRates(60f, 60_000f / 1_001f);
+        mVideoFormat = ExoFormatItem.fromVideoSpec("1920,1080,59,avc1", false);
+
+        assertEquals(60_000f / 1_001f, helper.getTargetMode(mVideoFormat).getRefreshRate(), 0.001f);
+    }
+
+    /**
+     * And skipped with 60 fps chosen to skip, as 59.94 fps is
+     */
+    @Test
+    public void aVideoToldAs59FpsIsSkippedWith60FpsChosen() throws Exception {
+        keepModeSetUp(false);
+        getPlayerData().setAfrSkipFrameRate(60_000, true);
+        TestController controller = new TestController(true);
+        mVideoFormat = ExoFormatItem.fromVideoSpec("1920,1080,59,avc1", false);
+        mVideo = new Video();
+
+        controller.applyAfr();
+
+        assertEquals("None (skipped for 59.94 fps)", AfrStatus.getBackend());
     }
 
     /**

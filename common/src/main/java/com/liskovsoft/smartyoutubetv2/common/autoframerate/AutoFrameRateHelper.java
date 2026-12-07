@@ -34,6 +34,19 @@ public class AutoFrameRateHelper {
         FRAME_RATE_MAPPING.put(60f, 60_000f / 1_001f);
     }
 
+    /**
+     * The NTSC rates YouTube tells as their whole number cut down: 23, 29, 47 or 59 fps for 23.976, 29.97, 47.952 or 59.94. No video
+     * plays at those, so with the fps correction off too (see toExactFrameRate).
+     */
+    private static final HashMap<Float, Float> CUT_RATE_MAPPING = new HashMap<>();
+
+    static {
+        CUT_RATE_MAPPING.put(23f, 24_000f / 1_001f);
+        CUT_RATE_MAPPING.put(29f, 30_000f / 1_001f);
+        CUT_RATE_MAPPING.put(47f, 48_000f / 1_001f);
+        CUT_RATE_MAPPING.put(59f, 60_000f / 1_001f);
+    }
+
     private boolean mIsFpsCorrectionEnabled;
     private AutoFrameRateListener mListener;
 
@@ -335,10 +348,23 @@ public class AutoFrameRateHelper {
     }
 
     /**
-     * The frame rate the AFR takes the video to play at: the format's, corrected if the user turned the fps correction on (see
-     * PlayerData#isAfrFpsCorrectionEnabled), e.g. 30 to 29.97. Without an instance: for the debug overlay.
+     * The format's frame rate, the NTSC one if YouTube tells it cut down (see CUT_RATE_MAPPING), e.g. 59.94 for 59.<br/>
+     * FIX: 59 fps got no mode, only 23 fps was taken as 23.976 (see DisplaySyncHelper#toRateKey): the AFR wasn't engaged, and the debug
+     * overlay told 59 fps on 60 Hz as judder.
+     */
+    public static float toExactFrameRate(float frameRate) {
+        Float ntscRate = CUT_RATE_MAPPING.get(frameRate);
+
+        return ntscRate != null ? ntscRate : frameRate;
+    }
+
+    /**
+     * The frame rate the AFR takes the video to play at: the format's (see toExactFrameRate), corrected if the user turned the fps
+     * correction on (see PlayerData#isAfrFpsCorrectionEnabled), e.g. 30 to 29.97. Without an instance: for the debug overlay.
      */
     public static float getCorrectedFrameRate(float frameRate, boolean isFpsCorrectionEnabled) {
+        frameRate = toExactFrameRate(frameRate);
+
         if (isFpsCorrectionEnabled && FRAME_RATE_MAPPING.containsKey(frameRate)) {
             return FRAME_RATE_MAPPING.get(frameRate);
         }

@@ -1186,8 +1186,14 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
 
         FormatItem format = getPlayer().getVideoFormat();
 
-        return format != null && isListedFrameRate(format.getFrameRate(), playerData.getAfrSkipFrameRates())
-                ? UhdHelper.formatRate(format.getFrameRate()) + " fps" : null;
+        if (format == null) {
+            return null;
+        }
+
+        // 59 fps as 59.94, skipped with 60 fps chosen (see AutoFrameRateHelper#toExactFrameRate)
+        float frameRate = AutoFrameRateHelper.toExactFrameRate(format.getFrameRate());
+
+        return isListedFrameRate(frameRate, playerData.getAfrSkipFrameRates()) ? UhdHelper.formatRate(frameRate) + " fps" : null;
     }
 
     /**
