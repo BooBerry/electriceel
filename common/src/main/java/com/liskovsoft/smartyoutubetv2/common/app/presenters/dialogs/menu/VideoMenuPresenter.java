@@ -42,6 +42,7 @@ import com.liskovsoft.smartyoutubetv2.common.misc.CollaborationManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.KeywordFilter;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.NotInterestedManager;
+import com.liskovsoft.smartyoutubetv2.common.misc.PlaylistOrderKeeper;
 import com.liskovsoft.smartyoutubetv2.common.misc.StreamReminderService;
 import com.liskovsoft.smartyoutubetv2.common.misc.SubscriptionsManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.WatchLaterManager;
@@ -1281,7 +1282,10 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
             Video video = mVideo;
             // Handle error: Maximum playlist size exceeded (> 5000 items)
             RxHelper.execute(editObserve, error -> MessageHelpers.showLongMessage(getContext(), error.getMessage()),
-                    () -> WatchLaterManager.onPlaylistEdited(getContext(), playlistId, video, true));
+                    () -> {
+                        WatchLaterManager.onPlaylistEdited(getContext(), playlistId, video, true);
+                        PlaylistOrderKeeper.onPlaylistEdited(getContext(), playlistId, true);
+                    });
             mDialogPresenter.closeDialog();
             MessageHelpers.showMessage(getContext(),
                     getContext().getString(R.string.added_to, playlistTitle));

@@ -264,6 +264,11 @@ public class DefaultSabrChunkSource implements SabrChunkSource {
         }
         this.sabrStream = stream;
         this.sampleDeduplicator = stream != null ? new SabrSampleDeduplicator(stream) : null;
+
+        // A request of the stream that had no answer is sent again on the stream's next host (see moveToNextHost)
+        if (stream != null && dataSource instanceof SabrNextHost.Receiver) {
+            ((SabrNextHost.Receiver) dataSource).setNextHost(this::moveToNextHost);
+        }
     }
 
     /**
@@ -922,6 +927,31 @@ public class DefaultSabrChunkSource implements SabrChunkSource {
         }
     }
 
+    /**
+     * A request with no answer in a while, not even its headers, sent again before the engine's timeouts (an init request, or the first
+     * media request after a seek, see the app's SabrInitRetryDataSource): on the stream's next host, as a load that failed to connect
+     * moves there (see onChunkLoadError), and the next requests go there as well, the other track's too. Sent again on the same host, it
+     * hung as the first did: both init requests of GCGHXXNM lU4CBJN8QJc and F9roB6vIFBw hung on server 1 (connect 5005 ms, TLS 4044 ms)
+     * where server 2 answered in 92-137 ms, and AX3FKJJ1 12-06 14:21's second try was held with the first on server 1 for 3.9 s.
+     * Offline, the failure says nothing about the host: it's sent again where it was. On the load's thread.
+     *
+     * @return its URL on the host the stream moved to, null for none
+     */
+    @Nullable
+    private String moveToNextHost(String unansweredUrl) {
+        SabrManifest manifest = this.manifest;
+
+        if (sabrStream == null || !ValidatedNetwork.isAvailable() || !manifest.maybeUseNextCdn(unansweredUrl)) {
+            return null;
+        }
+
+        // A new request number, as each request has
+        String url = manifest.getRequestUrl(trackType);
+        String host = GoogleVideoHosts.getHost(url);
+
+        return host != null && !host.equalsIgnoreCase(GoogleVideoHosts.getHost(unansweredUrl)) ? url : null;
+    }
+
     private static boolean isEndpointConnectionFailure(Chunk chunk, Exception error) {
         if (!(error instanceof IOException) || error instanceof InvalidResponseCodeException) {
             return false;
@@ -1133,7 +1163,10 @@ public class DefaultSabrChunkSource implements SabrChunkSource {
         // the first media chunk is given a segment's length. Unset times overflow the buffered duration the player computes from
         // them, and it never loads the video again.
         if (durationMs <= 0) {
-            durationMs = DEFAULT_SEGMENT_DURATION_MS;
+            // A live stream's is its segment length: its init chunk stops at its first sample (see SabrExtractorInput), before the
+            // media segment that told it. 5 s for 1-2 s segments read 3 s buffered that weren't, and the player started on them.
+            durationMs = manifest.isLive() && manifest.liveSegmentTargetDurationSec > 0
+                    ? manifest.liveSegmentTargetDurationSec * 1_000L : DEFAULT_SEGMENT_DURATION_MS;
         }
 
         boolean isSabrTimeSet = startTimeMs >= 0 && durationMs > 0;
@@ -1193,7 +1226,11 @@ public class DefaultSabrChunkSource implements SabrChunkSource {
                 //segmentUri.start,
                 //segmentUri.length,
                 representation.getCacheKey(),
-                0,
+                // The first after a seek, which the playback waits for: sent again when it isn't answered soon, as an init request is
+                // (see the app's SabrInitRetryDataSource). Q3MW53RV #1: both loads after a seek stayed unopened for 6.8 s and 9.6 s,
+                // and the stall was called 21 s in. Not a live stream's: its server may hold a request at its head till the segment
+                // exists (see maybeWaitForLiveSegment), which isn't a host that doesn't answer.
+                isSeek && !manifest.isLive() ? DataSpec.FLAG_AFTER_SEEK : 0,
                 sabrHeaders);
         if (manifest.isLive()) {
             liveRequestItag = iTag;

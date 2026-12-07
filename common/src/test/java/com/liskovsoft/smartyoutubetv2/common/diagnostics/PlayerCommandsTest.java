@@ -128,6 +128,26 @@ public class PlayerCommandsTest {
         assertEquals(5, commands.getJSONObject(0).getLong("positionMs"));
     }
 
+    /**
+     * EQ82C19S: a subtitle load error after the user turned them on read as the app's. The CC button and the subtitle menu are commands,
+     * on or off, with where it was.
+     */
+    @Test
+    public void theSubtitlesPickedAreCommands() throws Exception {
+        PlayerCommands.onNewVideo("eXUgFSMAd5U");
+        PlayerCommands.onSubtitles(PlayerCommands.SOURCE_APP, true, 12_000);
+        PlayerCommands.onSubtitles(PlayerCommands.SOURCE_APP, false, 31_500);
+
+        failure("eXUgFSMAd5U").record();
+
+        JSONArray commands = mLog.readAll().get(0).getJSONArray("commands");
+
+        assertEquals(2, commands.length());
+        assertCommand(commands.getJSONObject(0), "subtitles", PlayerCommands.SOURCE_APP, 12_000);
+        assertCommand(commands.getJSONObject(1), "subtitles_off", PlayerCommands.SOURCE_APP, 31_500);
+        assertFalse(commands.getJSONObject(0).has("sender"));
+    }
+
     private static void assertCommand(JSONObject command, String event, String source, long positionMs) throws Exception {
         assertEquals(event, command.getString("event"));
         assertEquals(source, command.getString("source"));

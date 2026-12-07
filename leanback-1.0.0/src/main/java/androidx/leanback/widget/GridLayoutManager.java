@@ -1075,6 +1075,15 @@ final class GridLayoutManager extends RecyclerView.LayoutManager {
         return new LayoutParams(context, attrs);
     }
 
+    // MOD: fix ClassCastException in createItem: a RecyclerView keeps an item view's layout params when its layout manager says they
+    // fit, and RecyclerView.LayoutManager#checkLayoutParams says any non-null ones do. A plain RecyclerView.LayoutParams was then
+    // cast to this manager's own in createItem (23R0VDKZ, a crash at startup). Ones that aren't this manager's are converted by
+    // #generateLayoutParams(ViewGroup.LayoutParams) instead, on the item view's way in and on any addView.
+    @Override
+    public boolean checkLayoutParams(RecyclerView.LayoutParams lp) {
+        return lp instanceof LayoutParams;
+    }
+
     @Override
     public RecyclerView.LayoutParams generateLayoutParams(ViewGroup.LayoutParams lp) {
         if (lp instanceof LayoutParams) {

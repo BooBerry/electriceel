@@ -62,6 +62,16 @@ public interface PlayerEngineEventListener {
     default void onLiveSegmentsGone(PlayerFailure failure) {
         // NOP
     }
+    /**
+     * A subtitle segment's server refused it or failed (HTTP 429, 500, 502, 503 or 504): ExoPlayer retries it every few seconds till a
+     * seek or a pick makes it fatal (EQ82C19S: 219 requests, 5BNBH1NN: 108 and 5 reloads). A fix adds its actions to the failure,
+     * recorded after (see ErrorFixerController#onSubtitleLoadError). Nothing by default.
+     *
+     * @param responseCode the HTTP code
+     */
+    default void onSubtitleLoadError(PlayerFailure failure, int responseCode) {
+        // NOP
+    }
     void onTrackChanged(FormatItem track);
     void onTrackSelected(FormatItem track);
 }

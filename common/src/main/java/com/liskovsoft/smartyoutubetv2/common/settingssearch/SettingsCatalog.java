@@ -72,6 +72,13 @@ public final class SettingsCatalog {
     }
 
     /**
+     * As the settings show: what the search reads once per language (the English names of the settings), in the background
+     */
+    public static void prefetch(Context context) {
+        SettingsEnglishNames.prefetch(context);
+    }
+
+    /**
      * Built again on the next search
      */
     public static void clearCache() {
@@ -80,10 +87,10 @@ public final class SettingsCatalog {
     }
 
     /**
-     * On the main thread: the rows of the panels are made there
+     * On the main thread: the rows of the panels are made there. With their English names when the app is in another language.
      */
     public static SettingsCatalog build(Context context) {
-        Builder builder = new Builder(context);
+        Builder builder = new Builder(context, SettingsEnglishNames.create(context));
         List<SettingsItem> cards = AppDataSourceManager.instance().getSettingItems(context);
 
         for (int i = 0; i < cards.size(); i++) {
@@ -283,6 +290,8 @@ public final class SettingsCatalog {
 
     private static final class Builder {
         private final Context mContext;
+        @Nullable
+        private final SettingsEnglishNames mEnglish;
         private final List<SettingEntry> mEntries = new ArrayList<>();
         /**
          * While a menu of a panel is looked through: the row that opens it
@@ -294,8 +303,9 @@ public final class SettingsCatalog {
          */
         private final List<Set<String>> mMenus = new ArrayList<>();
 
-        private Builder(Context context) {
+        private Builder(Context context, @Nullable SettingsEnglishNames english) {
             mContext = context;
+            mEnglish = english;
         }
 
         private void addCard(SettingsItem card, int[] cards, List<String> path) {
@@ -517,7 +527,7 @@ public final class SettingsCatalog {
         private void add(int kind, String title, List<String> path, List<String> choices, int[] cards, boolean isRow,
                          @Nullable String categoryTitle, @Nullable String itemTitle) {
             mEntries.add(new SettingEntry(kind, title, path, choices, cards, isRow, categoryTitle, itemTitle, mMenuCategoryTitle,
-                    mMenuItemTitle));
+                    mMenuItemTitle, mEnglish));
         }
 
         /**

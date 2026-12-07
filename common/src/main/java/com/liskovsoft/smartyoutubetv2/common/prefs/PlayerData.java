@@ -3,6 +3,7 @@ package com.liskovsoft.smartyoutubetv2.common.prefs;
 import android.annotation.SuppressLint;
 import com.liskovsoft.smartyoutubetv2.common.prefs.common.PendingSave;
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.os.Build;
 import android.os.Build.VERSION;
 
@@ -16,6 +17,7 @@ import com.liskovsoft.sharedutils.locale.LocaleUtility;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerEngine;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerConstants;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.DeviceCapabilities;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.SubtitleManager.SubtitleStyle;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.ExoFormatItem;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
@@ -26,12 +28,37 @@ import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
 public class PlayerData extends DataChangeBase implements PlayerConstants, ProfileChangeListener {
     static final String VIDEO_PLAYER_DATA = "video_player_data";
+    /**
+     * The videos the error fixer turned the subtitles off for (see #setSubtitlesOffFor), by video ID, till when (wall clock): kept apart
+     * from the profile's data, which is synced
+     */
+    private static final String SUBTITLES_OFF_PREFS = "subtitles_off_videos";
+    /**
+     * A rate limit of their server lasts a while: 32 min and more for eXUgFSMAd5U (EQ82C19S, then 5BNBH1NN)
+     */
+    static final long SUBTITLES_OFF_KEEP_MS = 24 * 60 * 60 * 1_000L;
+    /**
+     * The ones that end last are kept
+     */
+    static final int MAX_SUBTITLES_OFF_VIDEOS = 50;
+    /**
+     * The default video formats capped at the display's size (see capToSize): of a 4K one, the 1440p, 1080p and 720p one of the same
+     * codec and frame rate
+     */
+    private static final FormatItem VIDEO_QHD_VP9_60 = ExoFormatItem.fromVideoSpec("2560,1440,60,vp9", false);
+    private static final FormatItem VIDEO_HD_VP9_60 = ExoFormatItem.fromVideoSpec("1280,720,60,vp9", false);
+    private static final FormatItem VIDEO_HD_AVC_60 = ExoFormatItem.fromVideoSpec("1280,720,60,avc", false);
+    /**
+     * The longest sides of the displays a default is capped at (see capToSize)
+     */
+    private static final int[] CAP_SIZES = {2560, 1920, 1280};
     public static final int OK_ONLY_UI = 0;
     public static final int OK_UI_AND_PAUSE = 1;
     public static final int OK_ONLY_PAUSE = 2;
@@ -55,10 +82,10 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
     private FormatItem mTempVideoFormat;
     private boolean mIsVideoOff;
     /**
-     * See #setSubtitlesOffFor
+     * See #setSubtitlesOffFor: till when (wall clock), by video ID. Read from its file once, when first asked.
      */
     @Nullable
-    private String mSubtitlesOffVideoId;
+    private Map<String, Long> mSubtitlesOffUntil;
     private FormatItem mAudioFormat;
     private FormatItem mTempAudioFormat;
     private boolean mIsSoundOff;
@@ -436,8 +463,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
             case FormatItem.TYPE_SUBTITLE:
                 setLastSubtitleFormat(format);
                 mSubtitleFormat = format;
-                // The user's choice: over the error fixer's for the video
-                mSubtitlesOffVideoId = null;
+                // The user's pick in the player is over the error fixer's for the video (see clearSubtitlesOffFor)
                 break;
         }
 
@@ -446,16 +472,108 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
 
     /**
      * The error fixer turned the subtitles off for the video only (e.g. their server answered 429 too many requests, for now): its
-     * reloads play without them, the next video with the user's. Kept while the app runs, not saved.
+     * reloads, and its opens for SUBTITLES_OFF_KEEP_MS, play without them, the other videos with the user's. Saved, not kept in memory
+     * only: a new process played eXUgFSMAd5U with them again, and 108 more requests failed (5BNBH1NN after EQ82C19S). Each video its
+     * own: another video's restore, a card's preview among them, turned it back on (see VideoStateController#restoreSubtitleFormat).
+     * The user's pick for the video turns it back on (see #clearSubtitlesOffFor).
      *
      * @param videoId null for none
      */
     public void setSubtitlesOffFor(@Nullable String videoId) {
-        mSubtitlesOffVideoId = videoId;
+        if (videoId == null) {
+            return;
+        }
+
+        Map<String, Long> offUntil = getSubtitlesOffUntil();
+        long nowMs = System.currentTimeMillis();
+        SharedPreferences.Editor editor = getSubtitlesOffPrefs().edit();
+        removeExpiredSubtitlesOff(offUntil, nowMs, editor);
+        offUntil.put(videoId, nowMs + SUBTITLES_OFF_KEEP_MS);
+        editor.putLong(videoId, nowMs + SUBTITLES_OFF_KEEP_MS);
+
+        // The one that ends first out
+        while (offUntil.size() > MAX_SUBTITLES_OFF_VIDEOS) {
+            String first = null;
+
+            for (Map.Entry<String, Long> entry : offUntil.entrySet()) {
+                if (first == null || entry.getValue() < offUntil.get(first)) {
+                    first = entry.getKey();
+                }
+            }
+
+            offUntil.remove(first);
+            editor.remove(first);
+        }
+
+        editor.apply();
     }
 
     public boolean isSubtitlesOffFor(@Nullable String videoId) {
-        return videoId != null && videoId.equals(mSubtitlesOffVideoId);
+        if (videoId == null) {
+            return false;
+        }
+
+        Map<String, Long> offUntil = getSubtitlesOffUntil();
+        Long untilMs = offUntil.get(videoId);
+
+        if (untilMs == null) {
+            return false;
+        }
+
+        if (untilMs > System.currentTimeMillis()) {
+            return true;
+        }
+
+        clearSubtitlesOffFor(videoId);
+
+        return false;
+    }
+
+    /**
+     * The user picked the subtitles of the video (on or off) in the player: the error fixer's off for it is over (see #setSubtitlesOffFor)
+     */
+    public void clearSubtitlesOffFor(@Nullable String videoId) {
+        if (videoId == null || getSubtitlesOffUntil().remove(videoId) == null) {
+            return;
+        }
+
+        getSubtitlesOffPrefs().edit().remove(videoId).apply();
+    }
+
+    private Map<String, Long> getSubtitlesOffUntil() {
+        if (mSubtitlesOffUntil == null) {
+            mSubtitlesOffUntil = new HashMap<>();
+            SharedPreferences prefs = getSubtitlesOffPrefs();
+            SharedPreferences.Editor editor = prefs.edit();
+
+            for (Map.Entry<String, ?> entry : prefs.getAll().entrySet()) {
+                if (entry.getValue() instanceof Long) {
+                    mSubtitlesOffUntil.put(entry.getKey(), (Long) entry.getValue());
+                } else {
+                    editor.remove(entry.getKey()); // not one of these
+                }
+            }
+
+            removeExpiredSubtitlesOff(mSubtitlesOffUntil, System.currentTimeMillis(), editor);
+            editor.apply();
+        }
+
+        return mSubtitlesOffUntil;
+    }
+
+    private static void removeExpiredSubtitlesOff(Map<String, Long> offUntil, long nowMs, SharedPreferences.Editor editor) {
+        for (Iterator<Map.Entry<String, Long>> entries = offUntil.entrySet().iterator(); entries.hasNext(); ) {
+            Map.Entry<String, Long> entry = entries.next();
+
+            if (entry.getValue() <= nowMs) {
+                editor.remove(entry.getKey());
+                entries.remove();
+            }
+        }
+    }
+
+    private SharedPreferences getSubtitlesOffPrefs() {
+        return mPrefs.getContext().getSharedPreferences(SUBTITLES_OFF_PREFS, Context.MODE_PRIVATE);
     }
 
     public void setTempVideoFormat(FormatItem format) {
@@ -826,7 +944,79 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         return DeviceHelpers.isVP9ResolutionSupported(2160) ? FormatItem.AUDIO_51_AC3 : FormatItem.AUDIO_HQ_MP4A;
     }
 
+    /**
+     * The device's (see getDeviceDefaultVideoFormat), not above the display's largest mode (see DeviceCapabilities#getLargestModeSize):
+     * a box with a 1080p-only panel defaulted to 4K60, 22 of its 23 4K starts were slow, and both its frame drops and both its stalls
+     * were 4K (X1VT1GQG, MN33MSW2). The user's pick isn't capped: it's not the default.
+     */
     public FormatItem getDefaultVideoFormat() {
+        return capToSize(getDeviceDefaultVideoFormat(), DeviceCapabilities.getLargestModeSize(mPrefs.getContext()));
+    }
+
+    /**
+     * The one of the same codec and frame rate at the size (a display's longest side, e.g. 1920 for 1080p), when the format is larger.
+     * As it is for a size not known (-1), or a format without a smaller one.
+     */
+    private static FormatItem capToSize(FormatItem format, int size) {
+        if (size <= 0 || format == null || Math.max(format.getWidth(), format.getHeight()) <= size) {
+            return format;
+        }
+
+        if (size >= 2560) {
+            return FormatItem.VIDEO_4K_VP9_60.equals(format) ? VIDEO_QHD_VP9_60 : format;
+        }
+
+        if (size >= 1920) {
+            return FormatItem.VIDEO_4K_VP9_60.equals(format) ? FormatItem.VIDEO_FHD_VP9_60 : format;
+        }
+
+        if (size >= 1280) {
+            if (FormatItem.VIDEO_4K_VP9_60.equals(format) || FormatItem.VIDEO_FHD_VP9_60.equals(format)) {
+                return VIDEO_HD_VP9_60;
+            }
+
+            if (FormatItem.VIDEO_FHD_AVC_60.equals(format)) {
+                return VIDEO_HD_AVC_60;
+            }
+
+            if (FormatItem.VIDEO_FHD_AVC_30.equals(format)) {
+                return FormatItem.VIDEO_HD_AVC_30;
+            }
+        }
+
+        return format;
+    }
+
+    /**
+     * The device's default, saved with the other values (e.g. before the default was capped, or capped at another display): the user
+     * never picked one
+     */
+    private boolean isDeviceDefaultVideoFormat(FormatItem format) {
+        if (format.getFormatId() != null) {
+            // A track the user picked in the player (it has an itag). The defaults have none, and a VP9 track ("vp9") of the same
+            // size and fps would otherwise equal one.
+            return false;
+        }
+
+        FormatItem deviceDefault = getDeviceDefaultVideoFormat();
+
+        if (deviceDefault.equals(format)) {
+            return true;
+        }
+
+        for (int size : CAP_SIZES) {
+            if (capToSize(deviceDefault, size).equals(format)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Of the device, whatever its display (see getDefaultVideoFormat)
+     */
+    private FormatItem getDeviceDefaultVideoFormat() {
         FormatItem formatItem = mDefaultVideoFormats.get(Build.MODEL);
 
         if (formatItem == null) {
@@ -903,7 +1093,11 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         mIsRemainingTimeEnabled = Helpers.parseBoolean(split, 6, true);
         mBackgroundMode = Helpers.parseInt(split, 7, PlayerEngine.BACKGROUND_MODE_DEFAULT);
         // afrData was there
-        mVideoFormat = Helpers.firstNonNull(ExoFormatItem.from(Helpers.parseStr(split, 9)), getDefaultVideoFormat());
+        FormatItem savedVideoFormat = ExoFormatItem.from(Helpers.parseStr(split, 9));
+        // Never picked: the device's default saved with the other values is the default as it is now, capped at the display (see
+        // getDefaultVideoFormat). The default 4K60 of a box with a 1080p panel was saved as if picked (X1VT1GQG, MN33MSW2).
+        mVideoFormat = savedVideoFormat == null || isDeviceDefaultVideoFormat(savedVideoFormat)
+                ? getDefaultVideoFormat() : savedVideoFormat;
         // No video was saved as the video format (Disabled in the video formats of the player)
         boolean isLegacyVideoOff = mVideoFormat.isDefault();
         if (isLegacyVideoOff) {

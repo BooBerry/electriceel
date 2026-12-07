@@ -1,6 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers;
 
 import android.os.Looper;
+import android.view.KeyEvent;
 
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.SimpleMediaItem;
@@ -13,6 +14,7 @@ import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlayerFailure;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlayerFailureLog;
 import com.liskovsoft.smartyoutubetv2.common.misc.VideoClientPicks;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
+import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.youtubeapi.common.helpers.AppClient;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
 import com.liskovsoft.youtubeapi.videoinfo.V2.VideoInfoService;
@@ -71,6 +73,7 @@ public class VideoLoaderControllerTest {
         PlayerFailureLog.useForTesting(null);
         PlayerTweaksData.instance(RuntimeEnvironment.getApplication()).setPlayerDataSource(mSavedEngine);
         YouTubeServiceManager.instance().clearPickedClient();
+        Utils.sHandler.removeCallbacksAndMessages(null);
     }
 
     /**
@@ -473,6 +476,62 @@ public class VideoLoaderControllerTest {
     }
 
     /**
+     * A live stream that ended (see ErrorFixerController#checkLiveEnd) was left prepared at its end, its loader asking for the segments
+     * past it, whose 404s and SABR backoffs were recorded as failures after the end (RFH1606Q #10-#12, #81, #110): its player is
+     * stopped, once the other controllers have had the end (e.g. its position saved). Not when it plays again meanwhile.
+     */
+    @Test
+    public void aLiveStreamThatEndedIsStoppedAfterItsEnd() throws Exception {
+        LiveEndController controller = new LiveEndController(endedLive("WsDyRAPFBC8"));
+
+        stopPlayback(controller);
+
+        assertFalse(controller.mPlayWhenReady);
+        assertEquals(0, controller.mResets);
+        shadowOf(Looper.getMainLooper()).idle();
+        assertEquals(1, controller.mResets);
+        // Not sent to its end: nothing's left to load there
+        assertTrue(controller.mSeeks.isEmpty());
+
+        LiveEndController playedAgain = new LiveEndController(endedLive("WsDyRAPFBC8"));
+        stopPlayback(playedAgain);
+        playedAgain.mPlayWhenReady = true;
+        shadowOf(Looper.getMainLooper()).idle();
+        assertEquals(0, playedAgain.mResets);
+    }
+
+    /**
+     * Stopped, its player has no media to play: a play loads it again, once, as what the server has of it now. Only that stream's, and
+     * only while its player has nothing to play.
+     */
+    @Test
+    public void aPlayLoadsTheStoppedLiveStreamAgain() throws Exception {
+        Video live = endedLive("WsDyRAPFBC8");
+        LiveEndController controller = new LiveEndController(live);
+        stopPlayback(controller);
+        shadowOf(Looper.getMainLooper()).idle();
+
+        // Another video's play, or one with media: the player's own
+        controller.mVideo = video("another");
+        controller.onPlayClicked();
+        controller.mVideo = live;
+        controller.mContainsMedia = true;
+        controller.onPlayClicked();
+        assertEquals(0, controller.mReloads);
+
+        controller.mContainsMedia = false;
+        controller.onPlayClicked();
+        controller.onPlayClicked();
+        assertEquals(1, controller.mReloads);
+
+        // Not stopped (e.g. an error ended it, see ErrorFixerController): the player's own
+        LiveEndController notStopped = new LiveEndController(endedLive("WsDyRAPFBC8"));
+        notStopped.mContainsMedia = false;
+        notStopped.onPlayClicked();
+        assertEquals(0, notStopped.mReloads);
+    }
+
+    /**
      * A reload marks the video it opens again: it stays where it was (see VideoStateController)
      */
     @Test
@@ -503,6 +562,67 @@ public class VideoLoaderControllerTest {
         shadowOf(Looper.getMainLooper()).idle();
 
         assertTrue(opened[0] == video && video.fromReload);
+    }
+
+    /**
+     * A key pressed while the error fixer's engine restart waits puts it off till the keys stop (RESTART_AFTER_KEYS_MS), never sooner
+     * than it was due, and it's still a fix pending meanwhile. Cancelled, the fixes that end in restart_engine never ran while the user
+     * pressed keys (TZGYENAR #2, D5ZZKPFW #1 and #3, EQ82C19S #1; GJ60PAC4 #2 played on the dropping format 17 min after).
+     */
+    @Test
+    public void aKeyPressPutsTheFixersRestartOffTillTheKeysStop() {
+        RestartController controller = new RestartController(video("9TJXo63g6JA"));
+
+        // Due in 5 s, a key 1 s in: at its time
+        controller.restartEngine(5_000, PlayerFailure.KIND_STALL);
+        idle(1_000);
+        controller.onKeyDown(KeyEvent.KEYCODE_DPAD_DOWN);
+        assertTrue(controller.isFixPending());
+        idle(3_999);
+        assertEquals(0, controller.mRestarts);
+        idle(1);
+        assertEquals(1, controller.mRestarts);
+
+        // Due in 1 s, a key every 0.9 s: once they stop
+        controller.restartEngine(1_000, PlayerFailure.KIND_STALL);
+
+        for (int i = 0; i < 3; i++) {
+            idle(900);
+            controller.onKeyDown(KeyEvent.KEYCODE_DPAD_DOWN);
+        }
+
+        idle(VideoLoaderController.RESTART_AFTER_KEYS_MS - 1);
+        assertEquals(1, controller.mRestarts);
+        assertTrue(controller.isFixPending());
+        idle(1);
+        assertEquals(2, controller.mRestarts);
+        assertFalse(controller.isFixPending());
+    }
+
+    /**
+     * What a key still cancels: a restart without a reason, as upstream does for the user's navigation. One with a reason the keys put
+     * off is cancelled only as the other fixes are (e.g. the live stream it was for ended, see ErrorFixerController#checkLiveEnd).
+     */
+    @Test
+    public void aKeyPressCancelsOnlyARestartWithoutAReason() {
+        RestartController controller = new RestartController(video("9TJXo63g6JA"));
+
+        controller.restartEngine(1_000);
+        controller.onKeyDown(KeyEvent.KEYCODE_DPAD_DOWN);
+        assertFalse(controller.isFixPending());
+        idle(10_000);
+        assertEquals(0, controller.mRestarts);
+
+        controller.restartEngine(1_000, PlayerFailure.KIND_STALL);
+        controller.onKeyDown(KeyEvent.KEYCODE_DPAD_DOWN);
+        controller.cancelPendingFixes();
+        idle(10_000);
+        assertEquals(0, controller.mRestarts);
+
+        controller.restartEngine(1_000, PlayerFailure.KIND_STALL);
+        controller.onKeyDown(KeyEvent.KEYCODE_DPAD_DOWN);
+        idle(10_000);
+        assertEquals(1, controller.mRestarts);
     }
 
     /**
@@ -647,11 +767,29 @@ public class VideoLoaderControllerTest {
             }
         };
 
+        stopPlayback(controller);
+
+        return positionMs[0];
+    }
+
+    private static void stopPlayback(VideoLoaderController controller) throws Exception {
         Method method = VideoLoaderController.class.getDeclaredMethod("stopPlayback");
         method.setAccessible(true);
         method.invoke(controller);
+    }
 
-        return positionMs[0];
+    private static void idle(long ms) {
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ms));
+    }
+
+    /**
+     * A live stream whose end came (see Video#isLiveEnd)
+     */
+    private static Video endedLive(String videoId) {
+        Video video = video(videoId);
+        video.isLive = true;
+        video.isLiveEnd = true;
+        return video;
     }
 
     /**
@@ -811,6 +949,86 @@ public class VideoLoaderControllerTest {
 
                         return method.invoke(stub, args);
                     });
+        }
+
+        @Override
+        public PlaybackView getPlayer() {
+            return mPlayer;
+        }
+
+        @Override
+        public void reloadVideo(int delayMs) {
+            mReloads++;
+        }
+    }
+
+    /**
+     * With a player: its engine restarts are counted, not done
+     */
+    private static class RestartController extends TestController {
+        private final PlaybackView mPlayer;
+        private int mRestarts;
+
+        private RestartController(Video video) {
+            super(video);
+            PlaybackView stub = stub(PlaybackView.class, new HashMap<>());
+            mPlayer = (PlaybackView) Proxy.newProxyInstance(PlaybackView.class.getClassLoader(), new Class<?>[]{PlaybackView.class},
+                    (proxy, method, args) -> {
+                        if ("restartEngine".equals(method.getName())) {
+                            mRestarts++;
+                        }
+
+                        return method.invoke(stub, args);
+                    });
+        }
+
+        @Override
+        public PlaybackView getPlayer() {
+            return mPlayer;
+        }
+    }
+
+    /**
+     * A 2 h live stream at its end, playing: what its player is told is recorded, and its reloads are counted, not done
+     */
+    private static class LiveEndController extends VideoLoaderController {
+        private final List<Long> mSeeks = new ArrayList<>();
+        private final PlaybackView mPlayer;
+        private Video mVideo;
+        private boolean mPlayWhenReady = true;
+        private boolean mContainsMedia = true;
+        private int mResets;
+        private int mReloads;
+
+        private LiveEndController(Video video) {
+            mVideo = video;
+            PlaybackView stub = stub(PlaybackView.class, Collections.<String, Object>singletonMap("getDurationMs", 7_200_000L));
+            mPlayer = (PlaybackView) Proxy.newProxyInstance(PlaybackView.class.getClassLoader(), new Class<?>[]{PlaybackView.class},
+                    (proxy, method, args) -> {
+                        switch (method.getName()) {
+                            case "setPlayWhenReady":
+                                mPlayWhenReady = (boolean) args[0];
+                                return null;
+                            case "getPlayWhenReady":
+                                return mPlayWhenReady;
+                            case "containsMedia":
+                                return mContainsMedia;
+                            case "resetPlayerState":
+                                mResets++;
+                                mContainsMedia = false;
+                                return null;
+                            case "setPositionMs":
+                                mSeeks.add((long) args[0]);
+                                return null;
+                        }
+
+                        return method.invoke(stub, args);
+                    });
+        }
+
+        @Override
+        public Video getVideo() {
+            return mVideo;
         }
 
         @Override

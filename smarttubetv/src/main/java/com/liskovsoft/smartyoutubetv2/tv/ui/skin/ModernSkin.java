@@ -120,7 +120,9 @@ public class ModernSkin implements Skin {
 
     @Override
     public boolean prefetchesFocusedVideo() {
-        // Off until a measured start time justifies the requests it makes (see SKINS-PLAN.md, Phase 5)
-        return false;
+        // The measure it waited for (SKINS-PLAN.md, Phase 5): a start's formats stage took 0.6-0.75 s at its median, against about
+        // 0.1 s cached (4A6ZHHRE, X1VT1GQG, AX3FKJJ1). Only once the focus rests on a card, one at a time (see
+        // VideoLoaderController#prefetchFocused).
+        return true;
     }
 }

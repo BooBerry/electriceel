@@ -20,6 +20,14 @@
         android:layout_height="match_parent"
         android:layout_gravity="center">
         <!-- Modified place for VideoSurfaceView -->
+        <!-- Over the video surface (added under it, at index 0): the last frame of the video before, covered till the next one's first
+             (see UriBackgroundManager#showBackgroundColor). Not the surface hidden: that destroys it, and the decoder kept for the
+             next video with it. -->
+        <View
+            android:id="@+id/video_surface_cover"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone"/>
     </com.google.android.exoplayer2.ui.AspectRatioFrameLayout>
 
     <!-- MOD: fix subs width issues on vertical videos by placing subs outside of the aspect layout -->

@@ -36,6 +36,7 @@ import io.reactivex.Observable;
 import io.reactivex.subjects.PublishSubject;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
@@ -73,13 +74,15 @@ public class NextVideoPrefetchTest {
     }
 
     @After
-    public void tearDown() {
+    public void tearDown() throws Exception {
         Context context = getContext();
         PlayerData.instance(context).setPlaybackMode(mPlaybackMode);
         MusicAutoplayData.instance(context).setEnabled(mIsMusicAutoplay);
         MusicAutoplayData.instance(context).setMusicPlaybackMode(mMusicPlaybackMode);
         MediaServiceData.instance().setDataApiKey(null);
         Utils.sHandler.removeCallbacksAndMessages(null);
+        // Static: held for the cards' fetches ahead past the test otherwise
+        getHeldNextVideoIdField().set(null, null);
     }
 
     /**
@@ -275,6 +278,30 @@ public class NextVideoPrefetchTest {
         controller.onPlay();
 
         assertEquals(Collections.singletonList("next"), controller.mFetched);
+    }
+
+    /**
+     * The next video's, fetched ahead, are held for its autoplay: a focused card's fetch ahead doesn't replace them, the cache keeps one
+     * video's (see VideoLoaderController#prefetchFocused). Once the player is released, the cards' fetches go on.
+     */
+    @Test
+    public void theNextVideosFetchedAheadAreHeldTillThePlayerIsReleased() throws Exception {
+        PrefetchController controller = new PrefetchController(video("current"), video("next"), 590_000, 1.0f);
+
+        controller.onPlay();
+        assertEquals("next", getHeldNextVideoIdField().get(null));
+
+        controller.onEngineReleased();
+        assertNull(getHeldNextVideoIdField().get(null));
+    }
+
+    /**
+     * The video whose formats the cards' fetches ahead leave alone (see VideoLoaderController#startFocusPrefetch)
+     */
+    private static Field getHeldNextVideoIdField() throws NoSuchFieldException {
+        Field field = VideoLoaderController.class.getDeclaredField("sNextPrefetchVideoId");
+        field.setAccessible(true);
+        return field;
     }
 
     private void enableMusicAutoplay(int otherMode, int musicMode) {

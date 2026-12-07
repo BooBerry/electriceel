@@ -842,7 +842,8 @@ public final class Connections {
      * didn't connect). Cronet's connect has the TLS handshake in it. The response is from the request being sent to its answer's
      * headers: the server's wait and a round trip. Null for nothing known.
      *
-     * @param protocol the one it agreed on with the server, e.g. h2, h3, http/1.1; null or empty for none
+     * @param protocol the one it agreed on with the server, e.g. h2, h3, http/1.1; "unknown" or empty when Cronet doesn't know it (see
+     *                 UNKNOWN_PROTOCOL), null for none told
      */
     @VisibleForTesting
     @Nullable
@@ -880,8 +881,8 @@ public final class Connections {
             }
         }
 
-        if (!TextUtils.isEmpty(protocol) && !"unknown".equals(protocol)) {
-            parts.add(protocol);
+        if (protocol != null) {
+            parts.add(TextUtils.isEmpty(protocol) || "unknown".equals(protocol) ? UNKNOWN_PROTOCOL : protocol);
         }
 
         long responseMs = between(metrics.getSendingStart(), metrics.getResponseStart());
@@ -892,6 +893,13 @@ public final class Connections {
 
         return parts.isEmpty() ? null : TextUtils.join(", ", parts);
     }
+
+    /**
+     * Cronet's "unknown" or empty negotiated protocol (e.g. no ALPN, so HTTP/1.1): kept, not dropped. None of N888ND4C's 476 openings
+     * told a protocol, 334 of them on a new connection, so whether HTTP/1.1 lost its connection after each SABR answer couldn't be told.
+     */
+    @VisibleForTesting
+    static final String UNKNOWN_PROTOCOL = "protocol unknown";
 
     /**
      * -1 for one of them not known

@@ -1,5 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.common.diagnostics;
 
+import com.google.android.exoplayer2.C;
 import com.liskovsoft.youtubeapi.videoinfo.V2.WarmUps;
 
 import org.json.JSONObject;
@@ -2199,6 +2200,228 @@ public class VideoStartsTest {
 
         assertTrue(mFixture.recorded.isEmpty());
         assertTrue(VideoStarts.snapshot() != null);
+    }
+
+    /**
+     * 6PYNS53T, 1P5GQ87Z, G58H8T4Y: starts with their first frame up and a full buffer played seconds later, held by auto frame rate's
+     * pause setting, and no row said why. The pause is a row of its own, from when it held the playback (asked again, not from then)
+     * till it let it go, with how.
+     */
+    @Test
+    public void aStartHeldByTheAfrPauseHasARowOfItsOwn() {
+        start(VIDEO_ID);
+        mFixture.at(300);
+        VideoStarts.onAfrPauseStart(1_500);
+        mFixture.at(600);
+        VideoStarts.onAfrPauseStart(1_500);
+        mFixture.at(900);
+        VideoStarts.onFirstFrame();
+        mFixture.at(1_800);
+        VideoStarts.onAfrPauseEnd("pause over");
+        VideoStarts.onPlaying(true);
+
+        VideoStart start = last();
+        VideoStart.Stage pause = find(start, VideoStarts.STAGE_AFR_PAUSE);
+
+        assertEquals(1_800, start.totalMs);
+        assertStage(pause, VideoStarts.STAGE_AFR_PAUSE, "setting 1.50 s, pause over", 1, 300, 1_800);
+        assertEquals(VideoStart.Category.MODE_SWITCH, pause.getCategory());
+    }
+
+    /**
+     * Left while the pause still held it: the row goes on to the end, still going
+     */
+    @Test
+    public void anAfrPauseHoldingTheStartWhenItsLeftIsStillGoing() {
+        start(VIDEO_ID);
+        mFixture.at(300);
+        VideoStarts.onAfrPauseStart(5_000);
+        mFixture.at(4_000);
+        VideoStarts.abandon(VideoStart.OUTCOME_LEFT);
+
+        assertStage(find(last(), VideoStarts.STAGE_AFR_PAUSE), VideoStarts.STAGE_AFR_PAUSE, "setting 5.00 s, " + VideoStarts.DETAIL_GOING, 1,
+                300, 4_000);
+    }
+
+    /**
+     * AX3FKJJ1 12-06 07:27 and 08:12: the first frame up, 2.7-2.8 s more before it played, and no row said why. What the player's check
+     * to start said while it waited is a row from the first frame, without how long ago it was, till the check said start: what held it
+     * from there (e.g. the AFR pause) wasn't the load control.
+     */
+    @Test
+    public void aStartWaitingAfterItsFirstFrameSaysWhatThePlayersCheckSaid() {
+        String[] check = {null};
+        VideoStarts.sStartCheck = () -> check[0];
+        start(VIDEO_ID);
+        mFixture.at(1_000);
+        VideoStarts.onFirstFrame();
+        check[0] = "no start: buffered 1.20 s of 2.50 s needed, loading, not ready: video, 0.30 s ago";
+        mFixture.at(1_250);
+        mFixture.fireStartCheckPoll();
+        check[0] = "start: buffered 2.60 s of 2.50 s needed, loading, 0.10 s ago";
+        mFixture.at(2_750);
+        mFixture.fireStartCheckPoll();
+        mFixture.at(3_400);
+        VideoStarts.onPlaying(true);
+
+        VideoStart.Stage stage = find(last(), VideoStarts.STAGE_START_CHECK);
+
+        assertStage(stage, VideoStarts.STAGE_START_CHECK, "no start: buffered 1.20 s of 2.50 s needed, loading, not ready: video", 1,
+                1_000, 2_750);
+        assertEquals(VideoStart.Category.WAIT, stage.getCategory());
+        // Played: not polled anymore
+        assertNull(mFixture.startCheckPoll);
+    }
+
+    /**
+     * The check said start, then no again (e.g. a renderer not ready after all): the row goes on to the play, with what it said last
+     */
+    @Test
+    public void aStartCheckThatSaysNoAgainGoesOnTillThePlay() {
+        String[] check = {null};
+        VideoStarts.sStartCheck = () -> check[0];
+        start(VIDEO_ID);
+        mFixture.at(1_000);
+        VideoStarts.onFirstFrame();
+        check[0] = "no start: buffered 1.20 s of 2.50 s needed, loading, 0.05 s ago";
+        mFixture.at(1_250);
+        mFixture.fireStartCheckPoll();
+        check[0] = "start: buffered 2.60 s of 2.50 s needed, loading, 0.05 s ago";
+        mFixture.at(1_500);
+        mFixture.fireStartCheckPoll();
+        check[0] = "no start: buffered 2.60 s of 2.50 s needed, not loading, not ready: audio, 0.05 s ago";
+        mFixture.at(1_750);
+        mFixture.fireStartCheckPoll();
+        mFixture.at(2_600);
+        VideoStarts.onPlaying(true);
+
+        assertStage(find(last(), VideoStarts.STAGE_START_CHECK), VideoStarts.STAGE_START_CHECK,
+                "no start: buffered 2.60 s of 2.50 s needed, not loading, not ready: audio", 1, 1_000, 2_600);
+    }
+
+    /**
+     * RFH1606Q mJMDps9ubhE: 33 s buffered and its first frame up, it didn't play. Left before a poll looked, what the check says then is
+     * the row's, till the end.
+     */
+    @Test
+    public void aStartLeftWaitingAfterItsFirstFrameSaysWhatTheCheckSaysThen() {
+        VideoStarts.sStartCheck = () -> "no start: buffered 33.00 s of 2.50 s needed, not loading, not ready: video, 1.10 s ago";
+        start(VIDEO_ID);
+        mFixture.at(1_000);
+        VideoStarts.onFirstFrame();
+        mFixture.at(4_000);
+        VideoStarts.abandon(VideoStart.OUTCOME_LEFT);
+
+        assertStage(find(last(), VideoStarts.STAGE_START_CHECK), VideoStarts.STAGE_START_CHECK,
+                "no start: buffered 33.00 s of 2.50 s needed, not loading, not ready: video", 1, 1_000, 4_000);
+        assertNull(mFixture.startCheckPoll);
+    }
+
+    /**
+     * 4S30S8TQ: a heap of 229-246 MB where the same box had 16-50 MB before, its starts slow, and the ones that played said nothing of
+     * it. One that played STATE_PLAYED_MIN_MS or more after the user's action says where the device was at, as one that never played
+     * does; a quicker one doesn't.
+     */
+    @Test
+    public void aSlowStartThatPlayedHasTheDevicesState() throws Exception {
+        mFixture.state = new JSONObject().put("availMemMb", 238);
+
+        play(VIDEO_ID, VideoStarts.STATE_PLAYED_MIN_MS);
+
+        assertEquals(VideoStart.OUTCOME_PLAYED, last().outcome);
+        assertEquals(238, last().toJson().getJSONObject("state").getInt("availMemMb"));
+
+        play("quick", VideoStarts.STATE_PLAYED_MIN_MS - 1);
+
+        assertEquals(VideoStart.OUTCOME_PLAYED, last().outcome);
+        assertNull(last().state);
+    }
+
+    /**
+     * A82ZMX0Z: the process restarted three times, 13-34 s after the user left a video, and nothing said why. The run's first start
+     * says how the process before ended; a look at it while it goes on doesn't ask, nor do the next starts.
+     */
+    @Test
+    public void theRunsFirstStartSaysHowTheProcessBeforeEnded() throws Exception {
+        int[] reads = {0};
+        JSONObject exit = new JSONObject().put("reason", "user_requested").put("agoMs", 34_000);
+        VideoStarts.sPreviousExit = () -> {
+            reads[0]++;
+            return exit;
+        };
+        start(VIDEO_ID);
+
+        assertNull(VideoStarts.snapshot().previousExit);
+        assertEquals(0, reads[0]);
+
+        mFixture.at(1_000);
+        VideoStarts.onFirstFrame();
+        VideoStarts.onPlaying(true);
+
+        VideoStart first = last();
+
+        assertTrue(first.isFirstOfRun);
+        assertEquals("user_requested", first.toJson().getJSONObject("previousExit").getString("reason"));
+        assertEquals(34_000, first.previousExit.getLong("agoMs"));
+
+        play("next", 1_000);
+
+        VideoStart next = last();
+
+        assertFalse(next.isFirstOfRun);
+        assertNull(next.previousExit);
+        assertFalse(next.toJson().has("previousExit"));
+        assertEquals(1, reads[0]);
+    }
+
+    /**
+     * Reading it failed: the start is recorded without it
+     */
+    @Test
+    public void aPreviousExitThatCantBeReadIsLeftOut() {
+        VideoStarts.sPreviousExit = () -> {
+            throw new IllegalStateException("binder");
+        };
+
+        play(VIDEO_ID, 1_000);
+
+        assertEquals(1, mFixture.recorded.size());
+        assertTrue(last().isFirstOfRun);
+        assertNull(last().previousExit);
+    }
+
+    /**
+     * Q9Z128AF, MGVXCBXR: the video decoder's init took 0.56-1.9 s on 40 of 77 starts, and its one figure didn't say which call waited.
+     * Its row says the create, configure and start times of the video's last init. Times that don't add up to this init's are another
+     * init's (one made since): the name alone.
+     */
+    @Test
+    public void theVideoDecoderSaysWhichOfItsCallsTookTheTime() {
+        int[] trackTypes = {-1};
+        VideoStarts.sCodecInit = trackType -> {
+            trackTypes[0] = trackType;
+            return new long[]{36, 512, 12};
+        };
+        start(VIDEO_ID);
+        mFixture.at(1_560);
+        VideoStarts.onDecoder(true, "OMX.amlogic.vp9.decoder.awesome2", 560);
+        mFixture.at(1_600);
+        VideoStarts.onFirstFrame();
+        VideoStarts.onPlaying(true);
+
+        assertStage(find(last(), VideoStarts.STAGE_VIDEO_DECODER), VideoStarts.STAGE_VIDEO_DECODER,
+                "OMX.amlogic.vp9.decoder.awesome2, create 36 ms, configure 512 ms, start 12 ms", 1, 1_000, 1_560);
+        assertEquals(C.TRACK_TYPE_VIDEO, trackTypes[0]);
+
+        start("next");
+        mFixture.at(1_040);
+        VideoStarts.onDecoder(true, "OMX.Nvidia.vp9.decode", 40);
+        mFixture.at(1_100);
+        VideoStarts.onFirstFrame();
+        VideoStarts.onPlaying(true);
+
+        assertStage(find(last(), VideoStarts.STAGE_VIDEO_DECODER), VideoStarts.STAGE_VIDEO_DECODER, "OMX.Nvidia.vp9.decode", 1, 1_000,
+                1_040);
     }
 
     private VideoStart last() {

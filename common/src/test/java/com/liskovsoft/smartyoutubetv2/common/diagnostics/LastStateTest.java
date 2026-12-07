@@ -151,6 +151,41 @@ public class LastStateTest {
         assertEquals(0, LastState.find(getContext(), 100, T0 + mNow[0]).getLong("agoMs"));
     }
 
+    /**
+     * The run's first start says how the process before ended (see AppExits#describePreviousExit): the last state it saved, with its ts
+     * and pid, found before this process saved its own and after
+     */
+    @Test
+    public void theLastStateOfTheProcessBeforeIsFound() throws Exception {
+        LastState.onPlayer(getContext(), true, true);
+        LastState.sPid = () -> 101;
+        mNow[0] = 5_000;
+
+        JSONObject before = LastState.findPrevious(getContext());
+
+        assertEquals(100, before.getInt("pid"));
+        assertEquals(T0, before.getLong("ts"));
+        assertTrue(before.getBoolean("playing"));
+
+        LastState.onServiceStarted(getContext(), LastState.SERVICE_REMOTE_CONTROL);
+        JSONObject after = LastState.findPrevious(getContext());
+
+        assertEquals(100, after.getInt("pid"));
+        assertEquals(0, after.getJSONArray("services").length());
+    }
+
+    /**
+     * The process's own state isn't of one before it: none saved before it, none found
+     */
+    @Test
+    public void aProcesssOwnStateIsntThePreviousOne() {
+        assertNull(LastState.findPrevious(getContext()));
+
+        LastState.onPlayer(getContext(), true, true);
+
+        assertNull(LastState.findPrevious(getContext()));
+    }
+
     private static Context getContext() {
         return RuntimeEnvironment.getApplication();
     }

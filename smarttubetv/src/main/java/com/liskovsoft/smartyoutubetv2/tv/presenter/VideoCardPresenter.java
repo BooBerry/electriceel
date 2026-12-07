@@ -35,6 +35,8 @@ import com.bumptech.glide.request.target.Target;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.VideoLoaderController;
+import com.liskovsoft.smartyoutubetv2.common.misc.Skins;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AiSListFilterData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.CategoryFilterData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.CollaborationsData;
@@ -49,6 +51,7 @@ import com.liskovsoft.smartyoutubetv2.common.utils.CardImageUrls;
 import com.liskovsoft.smartyoutubetv2.common.utils.ClickbaitRemover;
 import com.liskovsoft.smartyoutubetv2.common.utils.CompactInfo;
 import com.liskovsoft.smartyoutubetv2.common.utils.ImageRefresh;
+import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.base.LongClickPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.ui.browse.video.GridFragmentHelper;
@@ -74,6 +77,8 @@ public class VideoCardPresenter extends LongClickPresenter {
     private CardHold mHold;
     // The image a card shows: the url asked for, and the one it came from (the original, when that one failed)
     private final Map<View, Pair<String, String>> mShownImages = new WeakHashMap<>();
+    // The video each card shows: the focus resting on a card fetches its formats ahead (see onFocusPrefetch)
+    private final Map<View, Video> mBoundVideos = new WeakHashMap<>();
 
     /**
      * A new card shows when its image is in, together with the others bound with it (see CardHold)
@@ -113,11 +118,26 @@ public class VideoCardPresenter extends LongClickPresenter {
         updateDimensions(context);
 
         ComplexImageCardView cardView = new ComplexImageCardView(context) {
+            private final Runnable mPrefetch = () -> prefetchFocused(this);
+
             @Override
             public void setSelected(boolean selected) {
                 updateCardBackgroundColor(this, selected);
                 updateMarkShade(this, selected);
                 super.setSelected(selected);
+                onFocusPrefetch(this, mPrefetch, selected);
+            }
+
+            @Override
+            public boolean performClick() {
+                Utils.removeCallbacks(mPrefetch);
+                return super.performClick();
+            }
+
+            @Override
+            protected void onDetachedFromWindow() {
+                Utils.removeCallbacks(mPrefetch);
+                super.onDetachedFromWindow();
             }
         };
 
@@ -136,6 +156,30 @@ public class VideoCardPresenter extends LongClickPresenter {
         //}
         updateCardBackgroundColor(cardView, false);
         return new ViewHolder(cardView);
+    }
+
+    /**
+     * The focus rests on the card (it's selected) for VideoLoaderController#FOCUS_PREFETCH_DWELL_MS: the formats of its video are fetched
+     * ahead, so it opens without waiting for them, as the modern skin's cards do (see ModernVideoCard). Not with the card previews on: a
+     * preview loads the video itself.
+     */
+    private void onFocusPrefetch(View cardView, Runnable prefetch, boolean selected) {
+        Video video = mBoundVideos.get(cardView);
+
+        if (!selected) {
+            Utils.removeCallbacks(prefetch);
+            VideoLoaderController.onFocusLeft(video);
+        } else if (video != null && video.videoId != null && mCardPreviewType == MainUIData.CARD_PREVIEW_DISABLED) {
+            Utils.postDelayed(prefetch, VideoLoaderController.FOCUS_PREFETCH_DWELL_MS);
+        }
+    }
+
+    private void prefetchFocused(View cardView) {
+        Video video = mBoundVideos.get(cardView);
+
+        if (video != null && cardView.isSelected() && Skins.getTraits().prefetchesFocusedVideo()) {
+            VideoLoaderController.prefetchFocused(video);
+        }
     }
 
     private void updateCardBackgroundColor(ComplexImageCardView view, boolean selected) {
@@ -170,6 +214,7 @@ public class VideoCardPresenter extends LongClickPresenter {
 
         ComplexImageCardView cardView = (ComplexImageCardView) viewHolder.view;
         Context context = cardView.getContext();
+        mBoundVideos.put(cardView, video);
 
         cardView.setTitleText(video.getTitle());
         cardView.setContentText(getContentText(context, video, cardView.isSelected()));
@@ -287,6 +332,7 @@ public class VideoCardPresenter extends LongClickPresenter {
         }
 
         mShownImages.remove(cardView);
+        mBoundVideos.remove(cardView);
 
         // Remove references to images so that the garbage collector can free up memory.
         cardView.setBadgeImage(null);

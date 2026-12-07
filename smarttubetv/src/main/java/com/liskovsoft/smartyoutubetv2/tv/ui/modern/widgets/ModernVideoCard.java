@@ -31,7 +31,7 @@ import androidx.core.content.ContextCompat;
 import androidx.core.graphics.ColorUtils;
 
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItem;
-import com.liskovsoft.smartyoutubetv2.common.misc.FormatInfoPrefetcher;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.VideoLoaderController;
 import com.liskovsoft.smartyoutubetv2.common.misc.Skins;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AiSListFilterData;
@@ -59,7 +59,6 @@ public class ModernVideoCard extends LinearLayout {
     public static final int KIND_CHANNEL = 2;
     public static final int KIND_TAB = 3;
     private static final long PREVIEW_START_DELAY_MS = 2_000;
-    private static final long PREFETCH_DELAY_MS = 1_000;
     private static final long PREVIEW_STOP_DELAY_MS = 500;
     private static final double MIN_TEXT_CONTRAST = 4.5;
     private final Paint mRingPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -418,11 +417,12 @@ public class ModernVideoCard extends LinearLayout {
                     Utils.postDelayed(mStartPreview, PREVIEW_START_DELAY_MS);
                 } else {
                     // The inline preview loads the video itself
-                    Utils.postDelayed(mPrefetch, PREFETCH_DELAY_MS);
+                    Utils.postDelayed(mPrefetch, VideoLoaderController.FOCUS_PREFETCH_DWELL_MS);
                 }
             }
         } else {
             Utils.removeCallbacks(mPrefetch);
+            VideoLoaderController.onFocusLeft(mVideo);
             stopPreview(false);
         }
     }
@@ -436,6 +436,7 @@ public class ModernVideoCard extends LinearLayout {
 
     @Override
     protected void onDetachedFromWindow() {
+        Utils.removeCallbacks(mPrefetch);
         stopPreview(true);
         super.onDetachedFromWindow();
     }
@@ -454,11 +455,12 @@ public class ModernVideoCard extends LinearLayout {
     }
 
     /**
-     * The focus rests on the video: load its formats so it opens without waiting.
+     * The focus rests on the video: its formats are fetched ahead, so it opens without waiting for them (see
+     * VideoLoaderController#prefetchFocused)
      */
     private void prefetch() {
         if (mVideo != null && (hasFocus() || isFocused()) && Skins.getTraits().prefetchesFocusedVideo()) {
-            FormatInfoPrefetcher.instance().prefetch(mVideo.videoId);
+            VideoLoaderController.prefetchFocused(mVideo);
         }
     }
 

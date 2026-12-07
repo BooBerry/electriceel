@@ -344,8 +344,8 @@ public final class VideoStart {
     @Nullable
     public final List<WarmUp> warmUps;
     /**
-     * Of a start that never played: where the device was at then (its memory, see DeviceCapabilities#buildStartState). Null for one that
-     * played, or when not known.
+     * Of a start that never played, or played after VideoStarts#STATE_PLAYED_MIN_MS or more: where the device was at then (its memory,
+     * see DeviceCapabilities#buildStartState). Null for one that played sooner, or when not known.
      */
     @Nullable
     public final JSONObject state;
@@ -355,6 +355,12 @@ public final class VideoStart {
      */
     @Nullable
     public final String reason;
+    /**
+     * Of the run's first start (see #isFirstOfRun): how the process before this one ended and what it did then (see
+     * AppExits#describePreviousExit). Null for the other starts, or when not known.
+     */
+    @Nullable
+    public final JSONObject previousExit;
 
     /**
      * One that played
@@ -395,6 +401,14 @@ public final class VideoStart {
                       @Nullable String protocol, @Nullable String engine, boolean isCached, String outcome, long totalMs,
                       List<Stage> stages, long positionMs, @Nullable String video, int videoBitrateKbps, @Nullable List<WarmUp> warmUps,
                       @Nullable JSONObject state, @Nullable String reason) {
+        this(ts, videoId, trigger, isFirstOfRun, sinceProcessStartMs, client, protocol, engine, isCached, outcome, totalMs, stages,
+                positionMs, video, videoBitrateKbps, warmUps, state, reason, null);
+    }
+
+    public VideoStart(long ts, String videoId, String trigger, boolean isFirstOfRun, long sinceProcessStartMs, @Nullable String client,
+                      @Nullable String protocol, @Nullable String engine, boolean isCached, String outcome, long totalMs,
+                      List<Stage> stages, long positionMs, @Nullable String video, int videoBitrateKbps, @Nullable List<WarmUp> warmUps,
+                      @Nullable JSONObject state, @Nullable String reason, @Nullable JSONObject previousExit) {
         this.ts = ts;
         this.videoId = videoId;
         this.trigger = trigger;
@@ -413,6 +427,7 @@ public final class VideoStart {
         this.warmUps = warmUps != null ? Collections.unmodifiableList(new ArrayList<>(warmUps)) : null;
         this.state = state;
         this.reason = reason;
+        this.previousExit = previousExit;
     }
 
     public boolean isPlayed() {
@@ -546,6 +561,10 @@ public final class VideoStart {
             if (state != null) {
                 result.put("state", state);
             }
+
+            if (previousExit != null) {
+                result.put("previousExit", previousExit);
+            }
         } catch (JSONException e) {
             throw new IllegalStateException(e);
         }
@@ -573,6 +592,7 @@ public final class VideoStart {
             case VideoStarts.STAGE_LIVE_HEAD:
             case VideoStarts.STAGE_VIDEO_NOT_READY:
             case VideoStarts.STAGE_AUDIO_NOT_READY:
+            case VideoStarts.STAGE_START_CHECK:
             case "lock wait":
                 return Category.WAIT;
             case VideoStarts.STAGE_FORMATS:
@@ -604,6 +624,7 @@ public final class VideoStart {
             case VideoStarts.STAGE_TO_POSITION:
                 return Category.DECODER;
             case VideoStarts.STAGE_MODE_SWITCH:
+            case VideoStarts.STAGE_AFR_PAUSE:
                 return Category.MODE_SWITCH;
             case VideoStarts.STAGE_FIRST_FRAME:
             case VideoStarts.STAGE_PROTECTION:
@@ -611,6 +632,8 @@ public final class VideoStart {
             case VideoStarts.STAGE_POSITION_MOVED:
             case VideoStarts.STAGE_REUSED:
             case VideoStarts.STAGE_RECOVERY:
+            case VideoStarts.STAGE_RESTART_PUT_OFF:
+            case VideoStarts.STAGE_DECODER_KEPT:
             case "cached":
             case "player stand-in":
                 return Category.MARK;
