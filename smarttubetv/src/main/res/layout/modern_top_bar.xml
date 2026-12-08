@@ -93,7 +93,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:includeFontPadding="false"
-                android:textColor="@color/modern_text_primary"
+                android:textColor="?attr/modernTextPrimary"
                 android:textSize="@dimen/modern_clock_time_text"
                 android:textStyle="bold"
                 android:visibility="gone" />
@@ -104,7 +104,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/modern_clock_date_gap"
                 android:includeFontPadding="false"
-                android:textColor="@color/modern_text_primary"
+                android:textColor="?attr/modernTextPrimary"
                 android:textSize="@dimen/modern_clock_date_text"
                 android:textStyle="bold"
                 android:visibility="gone" />

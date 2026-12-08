@@ -25,6 +25,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.interfaces.VideoGroupPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.adapter.VideoGroupObjectAdapter;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernColorScheme;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernStyle;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernTheme;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernTiles;
@@ -133,7 +134,7 @@ public class ModernGridView extends FrameLayout implements ModernSection {
 
         TextView view = new TextView(getContext());
         view.setText(message);
-        view.setTextColor(ContextCompat.getColor(getContext(), R.color.modern_text_secondary));
+        view.setTextColor(ModernColorScheme.textSecondary(getContext()));
         view.setTextSize(TypedValue.COMPLEX_UNIT_PX, res.getDimension(R.dimen.modern_search_field_text));
         view.setMaxLines(2);
         view.setEllipsize(TextUtils.TruncateAt.END);

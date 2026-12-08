@@ -18,6 +18,7 @@ import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.tv.R;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernGradientDrawable;
 import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
 
 public class UriBackgroundManager {
@@ -44,12 +45,32 @@ public class UriBackgroundManager {
     }
 
     private void prepareBackgroundManager() {
+        // Read before the background manager takes the window over
+        mDefaultBackground = windowGradient();
         mBackgroundManager = BackgroundManager.getInstance(mActivity);
         mBackgroundManager.attach(mActivity.getWindow());
-        mDefaultBackground = ContextCompat.getDrawable(mActivity, Helpers.getThemeAttr(mActivity, R.attr.shelfBackground));
+
+        if (mDefaultBackground == null) {
+            mDefaultBackground = ContextCompat.getDrawable(mActivity, Helpers.getThemeAttr(mActivity, R.attr.shelfBackground));
+        }
         mBackgroundTask = new UpdateBackgroundTask();
         mMetrics = new DisplayMetrics();
         mActivity.getWindowManager().getDefaultDisplay().getMetrics(mMetrics);
+    }
+
+    /**
+     * A gradient color scheme of the modern and hybrid skins: the gradient the window was given, as it is (see
+     * ModernColorScheme.apply). Not one made again: a screen only the classic look has takes it dark, its text being the
+     * classic one (see ModernColorScheme.applyToClassicScreen). Null for the other schemes and skins.
+     */
+    private Drawable windowGradient() {
+        Drawable window = mActivity.getWindow().getDecorView().getBackground();
+
+        if (!(window instanceof ModernGradientDrawable) || window.getConstantState() == null) {
+            return null;
+        }
+
+        return window.getConstantState().newDrawable();
     }
 
     private void startBackgroundTimer(Uri backgroundURI) {

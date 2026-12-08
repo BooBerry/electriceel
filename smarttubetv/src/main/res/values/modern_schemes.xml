@@ -138,4 +138,27 @@
         <item name="modernShelfBackground">@color/scheme_grey_shelf_background_dark</item>
         <item name="modernAccent">@color/scheme_blue_background</item>
     </style>
+
+    <!-- A flat custom theme's accent (ModernColorScheme.accents) of the flat schemes without their own (Dark Grey, its OLED one):
+         the modern theme's. Its other accents are the schemes' and the hue steps' overlays. -->
+    <style name="ThemeOverlay.Modern.Scheme.Custom.Flat.Accent.Default" parent="">
+        <item name="modernAccent">@color/modern_progress</item>
+    </style>
+
+    <!-- A flat custom theme's grey accent in the light tone (ModernColorScheme.accents): Dark Grey (monochrome)'s light grey switched
+         to light (ModernColorScheme.toneAccent), dark enough to read on the light backgrounds -->
+    <color name="scheme_custom_light_neutral_accent">#4D4D4D</color>
+    <style name="ThemeOverlay.Modern.Scheme.Custom.Flat.Accent.LightNeutral" parent="">
+        <item name="modernAccent">@color/scheme_custom_light_neutral_accent</item>
+    </style>
+
+    <!-- A flat custom theme's look but its accent, back to Custom's (ThemeOverlay.Modern.Scheme.Gradient.Custom) after the scheme
+         overlay its accent is taken from, which sets its other colors too (its logo, its focused card, its shelf, its brand): the
+         accent picked brings only itself (ModernColorScheme.applyCustomOverlays) -->
+    <style name="ThemeOverlay.Modern.Scheme.Custom.Flat.Restore" parent="">
+        <item name="modernBrand">@color/scheme_gradient_custom_brand</item>
+        <item name="modernLogo">@mipmap/app_logo</item>
+        <item name="cardSelectedBackground">@color/card_selected_background_white</item>
+        <item name="modernShelfBackground">@color/scheme_grey_shelf_background_dark</item>
+    </style>
 </resources>

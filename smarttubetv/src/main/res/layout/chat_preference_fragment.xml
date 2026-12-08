@@ -92,7 +92,7 @@
         app:incomingDefaultBubbleColor="?attr/modernPrefChatBubble"
         app:incomingDefaultBubbleSelectedColor="?attr/modernPrefChatBubbleFocused"
         app:incomingDefaultBubblePressedColor="?attr/modernPrefChatBubbleFocused"
-        app:incomingTextColor="@color/white"
+        app:incomingTextColor="?attr/modernPrefChatText"
         />
 
 </LinearLayout>

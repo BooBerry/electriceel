@@ -87,6 +87,12 @@ public interface OptionItem {
      */
     void setIconUrl(String iconUrl);
     String getIconUrl();
+    /**
+     * Of a radio list of color schemes: the scheme's id (MainUIData.ColorScheme), its colors shown as a tile on the modern
+     * settings page. -1: none.
+     */
+    void setSwatchId(int swatchId);
+    int getSwatchId();
     ChatReceiver getChatReceiver();
     CommentsReceiver getCommentsReceiver();
 }

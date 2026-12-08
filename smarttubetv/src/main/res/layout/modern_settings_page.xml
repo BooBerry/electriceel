@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<merge xmlns:android="http://schemas.android.com/apk/res/android">
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <TextView
         android:id="@+id/modern_settings_title"
@@ -8,7 +9,7 @@
         android:layout_marginStart="@dimen/modern_settings_title_text_x"
         android:layout_marginTop="@dimen/modern_settings_title_top"
         android:includeFontPadding="false"
-        android:textColor="@color/modern_text_primary"
+        android:textColor="?attr/modernTextPrimary"
         android:textSize="@dimen/modern_settings_title_size"
         android:textStyle="bold" />
 
@@ -38,7 +39,7 @@
         android:layout_height="match_parent"
         android:layout_marginStart="@dimen/modern_dialog_page_divider_x"
         android:layout_marginTop="@dimen/modern_settings_list_top_under_search"
-        android:background="@color/modern_white_10" />
+        android:background="?attr/modernSurface10" />
 
     <!-- The focused card's (see modern_settings_preview), as on a page of menus (modern_dialog_page) -->
     <include layout="@layout/modern_settings_preview" />
