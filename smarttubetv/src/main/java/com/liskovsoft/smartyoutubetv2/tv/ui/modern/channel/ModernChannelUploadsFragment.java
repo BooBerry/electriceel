@@ -1,5 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.modern.channel;
 
+import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -47,7 +48,14 @@ public class ModernChannelUploadsFragment extends Fragment implements ChannelUpl
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         FrameLayout root = new FrameLayout(requireContext());
-        root.setBackgroundColor(ModernColorScheme.shelfBackground(requireContext()));
+        // A gradient color scheme shows its gradient, as behind the other screens
+        Drawable gradient = ModernColorScheme.backgroundDrawable(requireContext());
+
+        if (gradient != null) {
+            root.setBackground(gradient);
+        } else {
+            root.setBackgroundColor(ModernColorScheme.shelfBackground(requireContext()));
+        }
 
         ModernCardPresenter cardPresenter = new ModernCardPresenter();
         // As the classic screens: the cards bound together show together, with their images (see CardHold)

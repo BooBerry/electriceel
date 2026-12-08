@@ -1,13 +1,24 @@
 {
   "package": {
     "downloadUrlList_arm64-v8a": [
-      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.80.8/ElectricEel_stable_32.80.8_arm64-v8a.apk"
+      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.80.9/ElectricEel_stable_32.80.9_arm64-v8a.apk"
     ],
     "downloadUrlList_armeabi-v7a": [
-      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.80.8/ElectricEel_stable_32.80.8_armeabi-v7a.apk"
+      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.80.9/ElectricEel_stable_32.80.9_armeabi-v7a.apk"
     ],
     "downloadUrlList": [
-      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.80.8/ElectricEel_stable_32.80.8_armeabi-v7a.apk"
+      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.80.9/ElectricEel_stable_32.80.9_armeabi-v7a.apk"
+    ]
+  },
+  "32.80.9": {
+    "versionCode": 2461,
+    "changelog": [
+      "Implemented Improve Settings search to better handle multiple words #145",
+      "Fixed Sidebar > Channels can display wrong channel when collabs are present #147",
+      "Fixed Clicking something near the sidebar opens the section instead of clicking the thing on screen #154",
+      "Merged new colour schemes for Electric Eel(PR #143)",
+      "Added a Cloudflare update source and a preferred source choice in Updates",
+      "Added a toast for a poToken that can't connect, e.g. TLS failed ([www.google.com](http://www.google.com))"
     ]
   },
   "32.80.8": {

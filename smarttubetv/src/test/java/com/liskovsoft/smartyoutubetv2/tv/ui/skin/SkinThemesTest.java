@@ -15,9 +15,14 @@ import android.view.ViewGroup;
 import android.widget.CompoundButton;
 import android.widget.ImageView;
 
+import androidx.core.graphics.ColorUtils;
+
+import com.liskovsoft.smartyoutubetv2.common.prefs.CustomTheme;
+import com.liskovsoft.smartyoutubetv2.common.prefs.GradientThemes;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData.ColorScheme;
 import com.liskovsoft.smartyoutubetv2.tv.R;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.CustomSchemeOverlays;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernColorScheme;
 
 import org.junit.Test;
@@ -27,16 +32,20 @@ import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.ConscryptMode;
 import org.robolectric.annotation.GraphicsMode;
+import org.robolectric.shadows.ShadowLog;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 /**
@@ -105,12 +114,17 @@ public class SkinThemesTest {
     }
 
     /**
-     * The text area of a hybrid card is the info field of the classic cards: its colors in every scheme, in the browse
-     * screens and in the player (suggestions)
+     * The text area of a hybrid card is the info field of the classic cards: its colors in every scheme of a classic one, in the
+     * browse screens and in the player (suggestions). Not a gradient scheme's (Custom's too): its own, tinted from its gradient
+     * (see gen_gradients.py), the classic skin showing it as Dark Grey.
      */
     @Test
     public void cardTextAreasHaveTheClassicColors() {
         for (ColorScheme scheme : MainUIData.instance(getContext()).getColorSchemes()) {
+            if (scheme.isGradient()) {
+                continue;
+            }
+
             int classicThemeResId = scheme.browseThemeResId > 0 ? scheme.browseThemeResId : R.style.App_Theme_Leanback_Browse;
             Resources.Theme classic = newTheme(classicThemeResId);
 
@@ -198,8 +212,10 @@ public class SkinThemesTest {
                 assertEquals(name, modernBox.getIntrinsicHeight(), hybridBox.getIntrinsicHeight());
 
                 if (checked) {
-                    // The modern skin: white, dark on the white pill of the focused row
-                    int modernColor = focused ? getContext().getColor(R.color.modern_on_light) : Color.WHITE;
+                    // The modern skin: white, dark on the white pill of the focused row. A light scheme the other way round.
+                    int modernColor = ModernColorScheme.isLight(scheme.id)
+                            ? getContext().getColor(focused ? R.color.modern_text_primary : R.color.modern_on_light)
+                            : focused ? getContext().getColor(R.color.modern_on_light) : Color.WHITE;
                     assertEquals(name, modernColor, getBoxEdgeColor(modernBox));
                     // Monochrome's light grey vanishes on the pill: the focused row has the dark box there
                     int hybridColor = focused && monochrome ? getContext().getColor(R.color.modern_on_light) : accent;
@@ -212,11 +228,315 @@ public class SkinThemesTest {
     }
 
     /**
+     * Light gradient schemes invert browse and panel text/pills to dark, while keeping the player dark.
+     */
+    @Test
+    public void lightSchemesInvertChromeButKeepPlayerDark() {
+        int lightPrimary = getContext().getColor(R.color.modern_on_light);
+        int darkPrimary = getContext().getColor(R.color.modern_text_primary);
+        int lightCount = 0;
+
+        for (GradientThemes.GradientTheme theme : GradientThemes.getAll()) {
+            Resources.Theme modern = newTheme(R.style.Theme_Modern);
+            modern.applyStyle(ModernColorScheme.getOverlayResId(theme.id), true);
+
+            if (theme.light) {
+                lightCount++;
+                modern.applyStyle(R.style.ThemeOverlay_Modern_Light, true);
+                assertEquals("Light scheme " + theme.id, lightPrimary, resolve(modern, R.attr.modernTextPrimary).data);
+            } else {
+                assertEquals("Dark scheme " + theme.id, darkPrimary, resolve(modern, R.attr.modernTextPrimary).data);
+            }
+
+            Resources.Theme player = newTheme(R.style.Theme_Modern_Player);
+            player.applyStyle(ModernColorScheme.getOverlayResId(theme.id), true);
+            assertEquals("Player " + theme.id, darkPrimary, resolve(player, R.attr.modernTextPrimary).data);
+        }
+
+        assertEquals(9, lightCount);
+    }
+
+    /**
+     * Custom's colors are the theme's (modern_schemes_custom.xml): what reads them from the theme (a checked switch, the panel's
+     * background) takes the ones drawn in code (accent, background), for gradients of other hues and of grey ends
+     */
+    @Test
+    public void customColorsAreTheThemes() {
+        assertEquals(CustomTheme.HUE_STEPS + 1, CustomSchemeOverlays.DARK_BASE.length);
+        assertEquals(CustomTheme.HUE_STEPS + 1, CustomSchemeOverlays.DARK_ACCENT.length);
+        assertEquals(CustomTheme.HUE_STEPS + 1, CustomSchemeOverlays.LIGHT_BASE.length);
+        assertEquals(CustomTheme.HUE_STEPS + 1, CustomSchemeOverlays.LIGHT_ACCENT.length);
+
+        int[] checked = {android.R.attr.state_enabled, android.R.attr.state_checked};
+        Set<Integer> accents = new HashSet<>();
+        CustomTheme[] customs = {
+                CustomTheme.defaultTheme(),
+                // One off Sunset's: Sunset's are Sunset (see customInASchemesColorsIsTheScheme)
+                new CustomTheme(false, new int[] {0xFF48288C, 0xFFDB7F4C}, 141f, 50),
+                new CustomTheme(true, new int[] {0xFFEFAAB3, 0xFFA6DAA2}, 38f, 50),
+                new CustomTheme(false, new int[] {0xFF808080, 0xFF202020}, 90f, 50)
+        };
+
+        for (CustomTheme custom : customs) {
+            // A side panel as ModernDialogActivity themes it (see ModernColorScheme.applySchemeOverlays)
+            ContextThemeWrapper panel = new ContextThemeWrapper(getContext(), R.style.Theme_Modern_Preferences);
+            panel.getTheme().applyStyle(ModernColorScheme.getOverlayResId(CustomTheme.CUSTOM_SCHEME_ID), true);
+            ModernColorScheme.applyCustomOverlays(getContext().getResources(), panel.getTheme(), custom);
+            String name = custom.encode();
+            int accent = ModernColorScheme.accent(panel);
+
+            assertEquals(name, accent, panel.getColorStateList(R.color.modern_switch_thumb).getColorForState(checked, 0));
+            assertEquals(name, accent, panel.getColorStateList(R.color.modern_switch_track).getColorForState(checked, 0));
+            assertEquals(name, ModernColorScheme.background(panel), resolve(panel.getTheme(), R.attr.modernPrefPanelBackground).data);
+            accents.add(accent);
+        }
+
+        // Each gradient its own: the overlays of its hues are applied, not Custom's alone
+        assertEquals(customs.length, accents.size());
+    }
+
+    /**
+     * A custom theme in a gradient scheme's colors (as the editor starts on the scheme picked) looks as the scheme: its colors as
+     * a side panel reads them, its rail, and each layer's scrim at 50% (see CustomTheme#preset)
+     */
+    @Test
+    public void customInASchemesColorsIsTheScheme() {
+        int[] attrs = {R.attr.modernBackground, R.attr.modernBrand, R.attr.modernAccent, R.attr.cardDefaultBackground,
+                R.attr.modernPrefPanelBackground};
+
+        for (GradientThemes.GradientTheme scheme : GradientThemes.getAll()) {
+            CustomTheme custom = new CustomTheme(scheme.light, scheme.colors, scheme.positions, scheme.angle,
+                    CustomTheme.DEFAULT_INTENSITY);
+            ContextThemeWrapper customPanel = new ContextThemeWrapper(getContext(), R.style.Theme_Modern_Preferences);
+            customPanel.getTheme().applyStyle(ModernColorScheme.getOverlayResId(CustomTheme.CUSTOM_SCHEME_ID), true);
+            ModernColorScheme.applyCustomOverlays(getContext().getResources(), customPanel.getTheme(), custom);
+            ContextThemeWrapper schemePanel = new ContextThemeWrapper(getContext(), R.style.Theme_Modern_Preferences);
+            schemePanel.getTheme().applyStyle(ModernColorScheme.getOverlayResId(scheme.id), true);
+            String name = "Scheme " + scheme.id;
+
+            for (int attr : attrs) {
+                assertEquals(name + " " + getContext().getResources().getResourceEntryName(attr),
+                        resolve(schemePanel.getTheme(), attr).data, resolve(customPanel.getTheme(), attr).data);
+            }
+
+            assertEquals(name, ModernColorScheme.brand(schemePanel), ModernColorScheme.customBrand(customPanel, custom));
+
+            for (ModernColorScheme.Layer layer : ModernColorScheme.Layer.values()) {
+                float opacity = layer.getOpacity(scheme.light);
+                assertEquals(name + " " + layer, opacity, custom.getScrimOpacity(opacity), 0f);
+            }
+        }
+    }
+
+    /**
+     * Customize on a flat scheme starts flat, in its background, side menu and accent, and that is the scheme, exactly: its own
+     * overlay, as a side panel reads it (see ModernColorScheme.flatScheme); its code gives it back
+     */
+    @Test
+    public void customOfAFlatSchemeIsTheScheme() {
+        int[] attrs = {R.attr.modernBackground, R.attr.modernBrand, R.attr.modernAccent, R.attr.cardDefaultBackground,
+                R.attr.modernPrefPanelBackground};
+        int flatSchemes = 0;
+
+        for (ColorScheme scheme : MainUIData.instance(getContext()).getColorSchemes()) {
+            if (scheme.isGradient()) {
+                continue;
+            }
+
+            flatSchemes++;
+            CustomTheme custom = ModernColorScheme.customTheme(getContext(), scheme.id);
+            String name = "Scheme " + scheme.id + " " + custom.encode();
+            assertTrue(name, custom.flat);
+            assertEquals(name, scheme.id, ModernColorScheme.flatScheme(getContext().getResources(), custom));
+            assertEquals(name, custom, CustomTheme.decode(custom.encode()));
+
+            ContextThemeWrapper customPanel = new ContextThemeWrapper(getContext(), R.style.Theme_Modern_Preferences);
+            ModernColorScheme.applyCustomScheme(getContext().getResources(), customPanel.getTheme(), custom);
+            Context schemePanel = newPanelContext(scheme, false);
+
+            for (int attr : attrs) {
+                assertEquals(name + " " + getContext().getResources().getResourceEntryName(attr),
+                        resolve(schemePanel.getTheme(), attr).data, resolve(customPanel.getTheme(), attr).data);
+            }
+        }
+
+        assertEquals(9, flatSchemes);
+    }
+
+    /**
+     * A flat custom theme's accents (the theme's colors only come from the app's styles): each once, as many as the editor's grid
+     * holds (4 rows of 16), and each picked is the theme's accent, as the switches and the code read it
+     */
+    @Test
+    public void flatAccentsAreTheThemes() {
+        Resources res = getContext().getResources();
+
+        for (boolean light : new boolean[] {false, true}) {
+            List<ModernColorScheme.Accent> accents = ModernColorScheme.accents(res, light);
+            Set<Integer> colors = new HashSet<>();
+            assertTrue(accents.size() + " accents", accents.size() <= 64);
+
+            for (ModernColorScheme.Accent accent : accents) {
+                String name = (light ? "Light " : "Dark ") + String.format("#%06X", accent.color & 0xFFFFFF);
+                assertTrue(name, colors.add(accent.color));
+                assertSame(name, accent, ModernColorScheme.nearestAccent(res, light, accent.color));
+
+                CustomTheme flat = CustomTheme.flat(light, new int[] {light ? 0xFFF4F4F4 : 0xFF202020, light ? 0xFFDDDDDD : 0xFF303030,
+                        accent.color}, CustomTheme.DEFAULT_ANGLE, CustomTheme.DEFAULT_INTENSITY);
+                ContextThemeWrapper panel = new ContextThemeWrapper(getContext(), R.style.Theme_Modern_Preferences);
+                ModernColorScheme.applyCustomScheme(res, panel.getTheme(), flat);
+                int[] checked = {android.R.attr.state_enabled, android.R.attr.state_checked};
+                assertEquals(name, accent.color, ModernColorScheme.accent(panel));
+                assertEquals(name, accent.color, panel.getColorStateList(R.color.modern_switch_thumb).getColorForState(checked, 0));
+            }
+        }
+
+        // Electric Blue's among the dark ones
+        assertEquals(0xFF025DEE, ModernColorScheme.nearestAccent(res, false, 0xFF025DEE).color);
+    }
+
+    /**
+     * A tone's accents are in hue order, the app's red #FF0033 (348°) first with the reds, the greys last; the editor's grid has
+     * each of them once, sorted across and down (ModernColorScheme.accentGrid, ColorGrid): the app's red in the first cell and
+     * the pinks, nearly red, come round beside it in the grid's first half, not at its other end. A grey sits beside what it
+     * looks most like, not among the oranges, reds and pinks: the dark tone's light grey beside Moon's pale blue, the light
+     * tone's dark grey among the blues and teals.
+     */
+    @Test
+    public void flatAccentGridIsSortedAcrossAndDown() {
+        Resources res = getContext().getResources();
+        int columns = 16;
+        float[] hsl = new float[3];
+
+        for (boolean light : new boolean[] {false, true}) {
+            List<ModernColorScheme.Accent> accents = ModernColorScheme.accents(res, light);
+            List<ModernColorScheme.Accent> grid = ModernColorScheme.accentGrid(res, light, columns);
+            String tone = light ? "Light" : "Dark";
+            float previous = -Float.MAX_VALUE;
+            boolean greys = false;
+
+            for (ModernColorScheme.Accent accent : accents) {
+                String name = tone + String.format(" #%06X", accent.color & 0xFFFFFF);
+                ColorUtils.colorToHSL(accent.color, hsl);
+
+                if (hsl[1] < 0.1f) {
+                    greys = true;
+                } else {
+                    assertFalse(name + " after a grey", greys);
+                    float hue = hsl[0] >= 345f ? hsl[0] - 360f : hsl[0];
+                    assertTrue(name + " at " + hue + "° after " + previous + "°", hue >= previous);
+                    previous = hue;
+                }
+            }
+
+            assertEquals(tone, accents.size(), grid.size());
+            assertTrue(tone, new HashSet<>(grid).containsAll(accents));
+            assertEquals(tone, 0xFFFF0033, grid.get(0).color);
+
+            for (int cell = 0; cell < grid.size(); cell++) {
+                int color = grid.get(cell).color;
+                ColorUtils.colorToHSL(color, hsl);
+
+                if (hsl[1] >= 0.1f && hsl[0] >= 300f && hsl[0] < 345f) {
+                    assertTrue(tone + String.format(" pink #%06X in column %d", color & 0xFFFFFF, cell % columns),
+                            cell % columns < columns / 2);
+                }
+            }
+
+            int grey = light ? 0xFF4D4D4D : 0xFFE4E4E4;
+            List<Integer> besideGrey = new ArrayList<>();
+
+            for (int cell = 0; cell < grid.size(); cell++) {
+                if (grid.get(cell).color != grey) {
+                    continue;
+                }
+
+                int column = cell % columns;
+
+                for (int neighbor : new int[] {column > 0 ? cell - 1 : -1, column < columns - 1 ? cell + 1 : -1, cell - columns,
+                        cell + columns}) {
+                    if (neighbor >= 0 && neighbor < grid.size()) {
+                        besideGrey.add(grid.get(neighbor).color);
+                    }
+                }
+            }
+
+            assertFalse(tone + " grey", besideGrey.isEmpty());
+
+            if (light) {
+                for (int color : besideGrey) {
+                    ColorUtils.colorToHSL(color, hsl);
+                    assertTrue(tone + String.format(" grey beside #%06X", color & 0xFFFFFF), hsl[0] >= 140f && hsl[0] < 260f);
+                }
+            } else {
+                assertTrue(tone + " grey beside " + besideGrey, besideGrey.contains(0xFFAFC0E0));
+            }
+        }
+
+        List<Integer> dark = new ArrayList<>();
+
+        for (ModernColorScheme.Accent accent : ModernColorScheme.accentGrid(res, false, columns)) {
+            dark.add(accent.color);
+        }
+
+        for (ColorScheme scheme : MainUIData.instance(getContext()).getColorSchemes()) {
+            if (!scheme.isGradient()) {
+                int accent = ModernColorScheme.customTheme(getContext(), scheme.id).colors[CustomTheme.FLAT_ACCENT];
+                assertTrue("Scheme " + scheme.id + String.format(" #%06X", accent & 0xFFFFFF), dark.contains(accent));
+            }
+        }
+    }
+
+    /**
+     * A flat theme switched to the other tone keeps its accent's hue (ModernColorScheme.toneAccent), not the nearest by RGB:
+     * Dark Grey (monochrome)'s light grey turns the light tone's grey (it was Desert Khaki's yellow), and back; an accent the
+     * tone has stays; a color takes its hue step's
+     */
+    @Test
+    public void toneSwitchKeepsTheAccentsHue() {
+        Resources res = getContext().getResources();
+        float[] hsl = new float[3];
+
+        int grey = ModernColorScheme.toneAccent(res, true, 0xFFE4E4E4).color;
+        ColorUtils.colorToHSL(grey, hsl);
+        assertTrue(String.format("#%06X", grey & 0xFFFFFF), hsl[1] < 0.1f && hsl[2] < 0.5f);
+        assertEquals(0xFFE4E4E4, ModernColorScheme.toneAccent(res, false, grey).color);
+
+        assertEquals(0xFFFF0033, ModernColorScheme.toneAccent(res, true, 0xFFFF0033).color);
+
+        int blue = ModernColorScheme.toneAccent(res, true, 0xFF025DEE).color;
+        ColorUtils.colorToHSL(blue, hsl);
+        assertEquals(String.format("#%06X", blue & 0xFFFFFF), 220f, hsl[0], 5f);
+    }
+
+    /**
+     * The AppCompat widgets of the modern layouts (AppCompatImageView, for app:tint) under each modern theme: AppCompat takes
+     * the theme as its own (windowActionBar), it logs no error for each of them (ThemeUtils)
+     */
+    @Test
+    public void modernThemesPassAppCompatsCheck() {
+        for (int themeResId : new int[] {R.style.Theme_Modern, R.style.Theme_Modern_Player, R.style.Theme_Modern_Preferences}) {
+            ShadowLog.clear();
+            Context context = new ContextThemeWrapper(getContext(), themeResId);
+            View state = LayoutInflater.from(context).inflate(R.layout.modern_state, null, false);
+
+            assertNotNull(state.findViewById(R.id.modern_state_icon));
+            assertTrue(getContext().getResources().getResourceEntryName(themeResId) + ": " + ShadowLog.getLogsForTag("ThemeUtils"),
+                    ShadowLog.getLogsForTag("ThemeUtils").isEmpty());
+        }
+    }
+
+    /**
      * The theme of a side panel as ModernDialogActivity sets it
      */
     private static Context newPanelContext(ColorScheme scheme, boolean hybrid) {
         ContextThemeWrapper context = new ContextThemeWrapper(getContext(), R.style.Theme_Modern_Preferences);
         context.getTheme().applyStyle(ModernColorScheme.getOverlayResId(scheme.id), true);
+
+        if (ModernColorScheme.isLight(scheme.id)) {
+            context.getTheme().applyStyle(R.style.ThemeOverlay_Modern_Light, true);
+            context.getTheme().applyStyle(R.style.ThemeOverlay_Modern_Light_Preferences, true);
+        }
 
         if (hybrid) {
             context.getTheme().applyStyle(R.style.ThemeOverlay_Modern_HybridPanels, true);

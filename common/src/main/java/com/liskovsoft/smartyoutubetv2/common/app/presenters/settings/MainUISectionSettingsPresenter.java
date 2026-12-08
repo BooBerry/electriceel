@@ -41,6 +41,10 @@ public class MainUISectionSettingsPresenter extends BasePresenter<Void> implemen
         items.add(new SettingsItem(context.getString(R.string.settings_general),
                 () -> MainUIGeneralSettingsPresenter.instance(context).show(), R.drawable.settings_general)
                 .setCards(MainUIGeneralSettingsPresenter.instance(context)));
+        // Was Color scheme options, in General
+        items.add(new SettingsItem(context.getString(R.string.color_scheme),
+                () -> MainUISettingsPresenter.instance(context).showColors(), R.drawable.settings_color_scheme)
+                .setPanel(rows -> MainUISettingsPresenter.instance(context).appendColorsRows(rows)).setRebuildable());
         items.add(new SettingsItem(context.getString(R.string.dialog_select_language),
                 () -> LanguageSettingsPresenter.instance(context).showLanguage(), R.drawable.settings_language)
                 .setPanel(rows -> LanguageSettingsPresenter.instance(context).appendLanguageRows(rows)));

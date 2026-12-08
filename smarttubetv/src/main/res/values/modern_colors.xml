@@ -29,4 +29,13 @@
     <!-- OLED color schemes: pure black background -->
     <color name="modern_bg_oled">#000000</color>
     <color name="modern_player_scrim_center_oled">#70000000</color>
+    <!-- Light color schemes: dark text/icons/surfaces over white-tinted pastel gradients -->
+    <color name="modern_text_secondary_light">#525252</color>
+    <color name="modern_text_header_unfocused_light">#990F0F0F</color>
+    <color name="modern_icon_inactive_light">#A60F0F0F</color>
+    <color name="modern_text_secondary_on_dark_pill">#B3F1F1F1</color>
+    <color name="modern_on_dark_50">#80F1F1F1</color>
+    <color name="modern_black_10">#14000000</color>
+    <color name="modern_black_20">#26000000</color>
+    <color name="modern_black_30">#4D000000</color>
 </resources>

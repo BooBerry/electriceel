@@ -1,8 +1,10 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.skin;
 
 import android.app.Activity;
+import android.content.Context;
 
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
+import com.liskovsoft.smartyoutubetv2.common.utils.DialogLook;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 
 /**
@@ -63,5 +65,11 @@ public class ClassicSkin implements Skin {
     public boolean prefetchesFocusedVideo() {
         // As the modern skin (see ModernSkin#prefetchesFocusedVideo), from its cards (see VideoCardPresenter)
         return true;
+    }
+
+    @Override
+    public DialogLook getDialogLook(Context context) {
+        // AppDialog's, as the classic panels
+        return null;
     }
 }

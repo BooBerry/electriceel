@@ -31,6 +31,8 @@
     <dimen name="modern_rail_label_start">45dp</dimen>
     <dimen name="modern_rail_label_size">15sp</dimen>
     <dimen name="modern_rail_divider">1.5dp</dimen>
+    <!-- The edge of a panel over another of a gradient color scheme (Discord's subtle border) -->
+    <dimen name="modern_layer_edge">1dp</dimen>
     <dimen name="modern_rail_avatar_size">27dp</dimen>
     <dimen name="modern_rail_first_item_y_collapsed">97.5dp</dimen>
     <dimen name="modern_rail_first_item_y_expanded">78dp</dimen>
@@ -262,6 +264,13 @@
     <dimen name="modern_dialog_page_options_width">420dp</dimen>
     <dimen name="modern_dialog_page_row_min_height">40.5dp</dimen>
     <dimen name="modern_dialog_page_row_gap">2dp</dimen>
+    <!-- The color scheme tiles of the settings page (ModernDialogPageView), five in a row over its end column -->
+    <dimen name="modern_swatch_gap">10dp</dimen>
+    <dimen name="modern_swatch_radius">10dp</dimen>
+    <dimen name="modern_swatch_check_size">22dp</dimen>
+    <!-- Around the tiles, in their grid: the focused one is 8% larger and the check of the one picked is a quarter out of its
+         corner (5.5dp), so a tile in a corner of the grid reaches 9.8dp (3.8dp + 6dp) past where it is -->
+    <dimen name="modern_swatch_room">12dp</dimen>
     <dimen name="modern_dialog_page_row_padding_v">8dp</dimen>
     <dimen name="modern_dialog_page_indicator">20dp</dimen>
     <dimen name="modern_dialog_page_summary_size">12sp</dimen>
@@ -282,4 +291,31 @@
     <dimen name="modern_state_text_width">560dp</dimen>
     <dimen name="modern_state_title_size">21sp</dimen>
     <dimen name="modern_state_text_size">15sp</dimen>
+    <!-- The app's own dialogs in the modern skins (Modern.EditDialog, ModernDialogLook: SimpleEditDialog, WebProxyDialog): the
+         custom theme editor's controls (activity_custom_theme) on a floating panel. At the top of the screen, this far down: a
+         TV's keyboard covers the bottom of the screen without saying so (no insets, Gboard's is from 300dp down on a Shield), the
+         windows aren't moved out of its way. As wide as AppDialog's were about (65% of the screen). -->
+    <dimen name="modern_edit_dialog_top">24dp</dimen>
+    <dimen name="modern_edit_dialog_width">600dp</dimen>
+    <dimen name="modern_edit_dialog_padding">22dp</dimen>
+    <dimen name="modern_edit_dialog_radius">16dp</dimen>
+    <dimen name="modern_edit_dialog_gap">14dp</dimen>
+    <dimen name="modern_edit_dialog_corner">8dp</dimen>
+    <dimen name="modern_edit_dialog_button_height">34dp</dimen>
+    <dimen name="modern_edit_dialog_button_min_width">72dp</dimen>
+    <dimen name="modern_edit_dialog_button_gap">8dp</dimen>
+    <dimen name="modern_edit_dialog_field_size">15sp</dimen>
+    <dimen name="modern_edit_dialog_field_padding_h">14dp</dimen>
+    <dimen name="modern_edit_dialog_field_padding_v">10dp</dimen>
+    <!-- Between a field and what's over it in its column (e.g. the web proxy's host and port) -->
+    <dimen name="modern_edit_dialog_field_gap">10dp</dimen>
+    <!-- A choice of a row (e.g. the web proxy's type): the editor's Dark/Light pills -->
+    <dimen name="modern_edit_dialog_choice_size">13sp</dimen>
+    <!-- A text that isn't typed in (e.g. the web proxy's "Proxy type", its test's status): as the code's explanation -->
+    <dimen name="modern_edit_dialog_text_size">12sp</dimen>
+    <!-- The custom theme editor's (CustomThemeDialogLook): a code of 5 colors fits the field, the code's is 257dp tall with its
+         explanation -->
+    <dimen name="custom_theme_dialog_code_width">@dimen/modern_edit_dialog_width</dimen>
+    <dimen name="custom_theme_dialog_hex_width">360dp</dimen>
+    <dimen name="custom_theme_dialog_code_part_gap">18dp</dimen>
 </resources>

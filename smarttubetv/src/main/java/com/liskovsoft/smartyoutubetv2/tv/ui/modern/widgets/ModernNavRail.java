@@ -7,6 +7,7 @@ import android.content.res.Resources;
 import android.graphics.drawable.Drawable;
 import android.os.Handler;
 import android.os.Looper;
+import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
@@ -58,6 +59,10 @@ public class ModernNavRail extends FrameLayout {
     private final Handler mHandler = new Handler(Looper.getMainLooper());
     private final List<View> mItems = new ArrayList<>();
     private final View mBackground;
+    /**
+     * Of a gradient color scheme, null for the others
+     */
+    private final View mEdge;
     private final LinearLayout mList;
     private final ScrollView mScroll;
     private final View mAccountItem;
@@ -105,9 +110,9 @@ public class ModernNavRail extends FrameLayout {
         Resources res = getResources();
         mListShiftCollapsed = res.getDimensionPixelSize(R.dimen.modern_rail_first_item_y_collapsed)
                 - res.getDimensionPixelSize(R.dimen.modern_rail_first_item_y_expanded);
-        mPrimaryColor = ContextCompat.getColor(context, R.color.modern_text_primary);
-        mInactiveColor = ContextCompat.getColor(context, R.color.modern_icon_inactive);
-        mOnLightColor = ContextCompat.getColor(context, R.color.modern_on_light);
+        mPrimaryColor = ModernColorScheme.textPrimary(context);
+        mInactiveColor = ModernColorScheme.iconInactive(context);
+        mOnLightColor = ModernColorScheme.onFocusedPill(context);
         int itemX = res.getDimensionPixelSize(R.dimen.modern_rail_item_x);
         int itemHeight = res.getDimensionPixelSize(R.dimen.modern_rail_item_height);
         // The strip of the icons, from the edge of the screen
@@ -115,9 +120,26 @@ public class ModernNavRail extends FrameLayout {
 
         // Collapsed the rail is transparent so tiles next to it are never covered
         mBackground = new View(context);
-        mBackground.setBackgroundColor(ModernColorScheme.brand(context));
+        // A gradient scheme: a layer of it as Discord's server rail, lighter than the screen, the gradient staying still and one
+        // across both, with Discord's subtle edge where the rows begin. The others: their brand color.
+        boolean isLayer = ModernColorScheme.setLayerBackground(mBackground, ModernColorScheme.Layer.HIGHER);
+
+        if (!isLayer) {
+            mBackground.setBackgroundColor(ModernColorScheme.brand(context));
+        }
+
+        // Only its alpha changes as the rail expands: no offscreen layer needed
         mBackground.setAlpha(0);
         addView(mBackground, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
+
+        if (isLayer) {
+            mEdge = new View(context);
+            mEdge.setBackgroundColor(ModernColorScheme.borderSubtle(context));
+            mEdge.setAlpha(0);
+            addView(mEdge, new LayoutParams(res.getDimensionPixelSize(R.dimen.modern_layer_edge), LayoutParams.MATCH_PARENT, Gravity.END));
+        } else {
+            mEdge = null;
+        }
 
         mAccountItem = createItem(new Entry(TYPE_ACCOUNT, -1));
 
@@ -515,6 +537,10 @@ public class ModernNavRail extends FrameLayout {
     private void applyExpand() {
         float collapse = 1 - mExpandFraction;
         mBackground.setAlpha(mExpandFraction);
+
+        if (mEdge != null) {
+            mEdge.setAlpha(mExpandFraction);
+        }
         mScroll.setTranslationY(mListShiftCollapsed * collapse);
 
         for (View item : mItems) {

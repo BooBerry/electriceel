@@ -47,7 +47,7 @@
             android:id="@+id/modern_dialog_page_row_separator"
             android:layout_width="match_parent"
             android:layout_height="@dimen/modern_rail_divider"
-            android:background="@color/modern_white_10"
+            android:background="?attr/modernSurface10"
             android:visibility="gone" />
     </LinearLayout>
 

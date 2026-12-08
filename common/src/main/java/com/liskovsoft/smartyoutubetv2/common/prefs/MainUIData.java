@@ -175,6 +175,8 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
     private float mVideoGridScale;
     private final List<ColorScheme> mColorSchemes = new ArrayList<>();
     private int mColorSchemeId;
+    private CustomTheme mCustomTheme = CustomTheme.defaultTheme();
+    private boolean mHasCustomTheme;
     private int mChannelCategorySorting;
     private int mAddToPlaylistSorting;
     private int mPlaylistsSorting;
@@ -299,6 +301,35 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
     public void setColorScheme(ColorScheme scheme) {
         mColorSchemeId = scheme.id;
         persistState();
+    }
+
+    public CustomTheme getCustomTheme() {
+        return mCustomTheme;
+    }
+
+    public boolean hasCustomTheme() {
+        return mHasCustomTheme;
+    }
+
+    public void setCustomTheme(CustomTheme customTheme) {
+        if (customTheme == null) {
+            return;
+        }
+        mCustomTheme = customTheme;
+        mHasCustomTheme = true;
+        persistState();
+    }
+
+    public boolean applyCustomThemeCode(String code) {
+        CustomTheme parsed = CustomTheme.decode(code);
+        if (parsed == null) {
+            return false;
+        }
+        mCustomTheme = parsed;
+        mHasCustomTheme = true;
+        mColorSchemeId = CustomTheme.CUSTOM_SCHEME_ID;
+        persistState();
+        return true;
     }
 
     public int getChannelCategorySorting() {
@@ -639,6 +670,26 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
                 "App.Theme.Leanback.Blue.OLED.Browse",
                 "App.Theme.Leanback.Blue.Preferences",
                 mContext));
+
+        // The gradients of the modern and hybrid skins, Dark Grey in the classic one (see GradientThemes)
+        for (GradientThemes.GradientTheme theme : GradientThemes.getAll()) {
+            mColorSchemes.add(new ColorScheme(
+                    theme.id,
+                    theme.nameResId,
+                    "App.Theme.DarkGrey.Player",
+                    "App.Theme.DarkGrey.Browse",
+                    "App.Theme.DarkGrey.Preferences",
+                    mContext));
+        }
+
+        // User-created custom gradient theme (CustomTheme)
+        mColorSchemes.add(new ColorScheme(
+                CustomTheme.CUSTOM_SCHEME_ID,
+                R.string.color_scheme_custom,
+                "App.Theme.DarkGrey.Player",
+                "App.Theme.DarkGrey.Browse",
+                "App.Theme.DarkGrey.Preferences",
+                mContext));
     }
 
     private void restoreState() {
@@ -680,6 +731,10 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
         // 33: restoreMenus
         mAddToPlaylistSorting = Helpers.parseInt(split, 34, ADD_TO_PLAYLIST_SORTING_NAME);
         mPlaylistsSorting = Helpers.parseInt(split, 35, PLAYLISTS_SORTING_NAME);
+        String savedCustomTheme = Helpers.parseStr(split, 36);
+        CustomTheme decodedCustomTheme = CustomTheme.decode(savedCustomTheme);
+        mHasCustomTheme = decodedCustomTheme != null;
+        mCustomTheme = decodedCustomTheme != null ? decodedCustomTheme : CustomTheme.defaultTheme();
 
         int idx = -1;
         for (Long menuItem : MENU_ITEM_DEFAULT_ORDER) {
@@ -903,7 +958,8 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
                 true, // the subscription group item placed (see restoreMenus)
                 mSkinId,
                 true, // the Add to Playlists/Delete playlist item placed (see restoreMenus)
-                mAddToPlaylistSorting, mPlaylistsSorting));
+                mAddToPlaylistSorting, mPlaylistsSorting,
+                mHasCustomTheme ? mCustomTheme.encode() : null));
     }
 
     public static class ColorScheme {
@@ -924,6 +980,13 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
             this.playerThemeResId = Helpers.getResourceId(playerTheme, "style", context);
             this.browseThemeResId = Helpers.getResourceId(browseTheme, "style", context);
             this.settingsThemeResId = Helpers.getResourceId(settingsTheme, "style", context);
+        }
+
+        /**
+         * A gradient behind the screens of the modern and hybrid skins (see GradientThemes, CustomTheme)
+         */
+        public boolean isGradient() {
+            return id == CustomTheme.CUSTOM_SCHEME_ID || GradientThemes.find(id) != null;
         }
     }
 
