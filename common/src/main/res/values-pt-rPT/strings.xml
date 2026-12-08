@@ -372,7 +372,7 @@
     <string name="settings_language_country">Idioma/País</string>
     <string name="share_embed_link">Partilhar ligação incorporada</string>
     <string name="card_text_scroll_factor">Velocidade de deslocação do texto do cartão</string>
-    <string name="preferred_update_source">Selecionar fonte de atualização</string>
+    <string name="preferred_update_source">Selecionar fonte de atualização preferida</string>
     <string name="hide_shorts">Ocultar \'Shorts\' nas subscrições</string>
     <string name="hide_shorts_channel">Ocultar \'Shorts\' de um canal</string>
     <string name="key_remapping">Mapeamento de teclas</string>

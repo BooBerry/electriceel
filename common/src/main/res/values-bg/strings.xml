@@ -359,7 +359,7 @@
   <string name="settings_language_country">Език/държава</string>
   <string name="share_embed_link">Споделяне на линк за вграждане</string>
   <string name="card_text_scroll_factor">Скорост на превъртане на текста на картата</string>
-  <string name="preferred_update_source">Изберете източник на актуализация</string>
+  <string name="preferred_update_source">Изберете предпочитан източник на актуализация</string>
   <string name="hide_shorts">Скриване на кратки клипчета от абонаменти</string>
   <string name="key_remapping">Пренареждане на клавишите</string>
   <string name="screen_dimming">Затъмняване на екрана</string>

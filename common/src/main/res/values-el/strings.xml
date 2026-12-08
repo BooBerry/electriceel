@@ -345,7 +345,7 @@
   <string name="settings_language_country">Γλώσσα/Χώρα</string>
   <string name="share_embed_link">Κοινοποίηση συνδέσμου ενσωμάτωσης</string>
   <string name="card_text_scroll_factor">Ταχύτητα ροής κειμένου κάρτας</string>
-  <string name="preferred_update_source">Επιλέξτε πηγή ενημέρωσης</string>
+  <string name="preferred_update_source">Επιλέξτε προτιμώμενη πηγή ενημέρωσης</string>
   <string name="hide_shorts">Απόκρυψη shorts από τις Εγγραφές</string>
   <string name="key_remapping">Επαναπροσδιορισμός κλειδιού</string>
   <string name="screen_dimming">Συσκότιση οθόνης</string>

@@ -683,7 +683,7 @@
     <string name="subtitle_position">Померај титла од дна</string>
     <string name="share_embed_link">Дели уграђену везу</string>
     <string name="card_text_scroll_factor">Брзина клизања текста картице</string>
-    <string name="preferred_update_source">Избор извора ажурирања</string>
+    <string name="preferred_update_source">Избор жељеног извора ажурирања</string>
     <string name="hide_shorts">Сакриј кратке у Претплатама</string>
     <string name="hide_shorts_channel">Сакриј кратке са канала</string>
     <string name="key_remapping">Мапирање тастера</string>

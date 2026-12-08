@@ -376,7 +376,7 @@
     <string name="settings_language_country">Jazyk/Krajina</string>
     <string name="share_embed_link">Zdieľanie</string>
     <string name="card_text_scroll_factor">Rýchlosť posúvania textu v názve videa</string>
-    <string name="preferred_update_source">Preferovaný zdroj aktualizácie</string>
+    <string name="preferred_update_source">Vyberte preferovaný zdroj aktualizácií</string>
     <string name="hide_shorts">Skryť Shorts z Odberov</string>
     <string name="hide_shorts_channel">Skryť Shorts z kanála</string>
     <string name="key_remapping">Prednastavenie tlačidiel</string>

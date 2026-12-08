@@ -356,7 +356,7 @@
   <string name="settings_language_country">Langue/Pays</string>
   <string name="share_embed_link">Partager le lien d\'intégration</string>
   <string name="card_text_scroll_factor">Vitesse de défilement du texte des tuiles</string>
-  <string name="preferred_update_source">Source de mise à jour</string>
+  <string name="preferred_update_source">Sélectionner la source de mise à jour préférée</string>
   <string name="hide_shorts">Masquer les shorts des abonnements</string>
   <string name="key_remapping">Réaffectation des touches</string>
   <string name="screen_dimming">Réduction de la luminosité de l\'écran</string>

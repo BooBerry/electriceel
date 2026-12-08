@@ -374,7 +374,7 @@
     <string name="settings_language_country">Valoda/valsts</string>
     <string name="share_embed_link">Kopīgot iegulšanas saiti</string>
     <string name="card_text_scroll_factor">Kartītes teksta ritināšanas ātrums</string>
-    <string name="preferred_update_source">Izvēlieties atjauninājumu avotu</string>
+    <string name="preferred_update_source">Izvēlieties vēlamo atjauninājumu avotu</string>
     <string name="hide_shorts">Paslēpt Shorts no Abonementiem</string>
     <string name="hide_shorts_channel">Paslēpt Shorts no kanāla</string>
     <string name="key_remapping">Taustiņu pārkartēšana</string>

@@ -372,7 +372,7 @@
     <string name="settings_language_country">Լեզու/երկիր</string>
     <string name="share_embed_link">Կիսվել ներդրման հղումով</string>
     <string name="card_text_scroll_factor">Քարտի տեքստի ոլորման արագություն</string>
-    <string name="preferred_update_source">Ընտրեք թարմացումների աղբյուրը</string>
+    <string name="preferred_update_source">Ընտրեք նախընտրելի թարմացումների աղբյուրը</string>
     <string name="hide_shorts">Թաքցնել Shorts-ը Բաժանորդագրություններից</string>
     <string name="hide_shorts_channel">Թաքցնել Shorts-ը ալիքից</string>
     <string name="key_remapping">Ստեղների վերանշանակում</string>

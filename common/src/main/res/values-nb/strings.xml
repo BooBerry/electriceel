@@ -406,7 +406,7 @@
     <string name="dialog_select_country">Land</string>
     <string name="settings_language_country">Språk/Land</string>
     <string name="card_text_scroll_factor">Rullehastighet for korttekst</string>
-    <string name="preferred_update_source">Velg oppdateringskilde</string>
+    <string name="preferred_update_source">Velg foretrukket oppdateringskilde</string>
     <string name="hide_shorts">Skjul Shorts fra Abonnementer</string>
     <string name="hide_shorts_channel">Skjul Shorts fra en kanal</string>
     <string name="removed_from_playback_queue">Fjernet fra avspillingskø</string>

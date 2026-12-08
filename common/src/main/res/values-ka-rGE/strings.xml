@@ -380,7 +380,7 @@
   <string name="settings_language_country">ენა/ქვეყანა</string>
   <string name="share_embed_link">ჩაშენებული ბმულის გაზიარება</string>
   <string name="card_text_scroll_factor">ბარათის ტექსტის გადახვევის სიჩქარე</string>
-  <string name="preferred_update_source">განახლების წყაროს არჩევა</string>
+  <string name="preferred_update_source">სასურველი განახლების წყაროს არჩევა</string>
   <string name="hide_shorts">shorts-ის დამალვა გამოწერებიდან</string>
   <string name="hide_shorts_channel">shorts-ის დამალვა არხზე</string>
   <string name="key_remapping">კლავიშების ხელახლა მინიჭება</string>

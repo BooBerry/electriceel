@@ -373,7 +373,7 @@
     <string name="settings_language_country">Dil/Ülke</string>
     <string name="share_embed_link">Yerleştirme video bağlantısını paylaş</string>
     <string name="card_text_scroll_factor">Kart metin kaydırma hızı</string>
-    <string name="preferred_update_source">Güncelleme kaynağını seç</string>
+    <string name="preferred_update_source">Tercih edilen güncelleme kaynağını seç</string>
     <string name="hide_shorts">Shortsları Abonelikler\'de gizle</string>
     <string name="hide_shorts_channel">Shortsları Kanalda gizle</string>
     <string name="key_remapping">Tuş yeniden atama</string>

@@ -365,7 +365,7 @@
   <string name="settings_language_country">Lingua/País</string>
   <string name="share_embed_link">Compartir ligazón para inserir</string>
   <string name="card_text_scroll_factor">velocidade de desprazamento do texto da miniatura</string>
-  <string name="preferred_update_source">escolle a fonte de actualización</string>
+  <string name="preferred_update_source">Escolle a fonte de actualización preferida</string>
   <string name="hide_shorts">Ocultar curtas das subscricións</string>
   <string name="hide_shorts_channel">Ocultar curtas dunha canle</string>
   <string name="key_remapping">Reasignación de claves</string>

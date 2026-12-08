@@ -476,7 +476,7 @@
   <string name="pin_channel">Dodaj kanal v stransko vrstico</string>
   <string name="unpin_group_from_sidebar">Odstrani skupino naročnin</string>
   <string name="share_embed_link">Deli povezavo za vdelavo</string>
-  <string name="preferred_update_source">Izberite vir posodobitev</string>
+  <string name="preferred_update_source">Izberite prednostni vir posodobitev</string>
   <string name="hide_shorts">Skrij Shorts iz Naročnin</string>
   <string name="hide_shorts_channel">Skrij Shorts s kanala</string>
   <string name="key_remapping">Preslikava tipk</string>

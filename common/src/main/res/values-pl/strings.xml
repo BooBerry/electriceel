@@ -369,7 +369,7 @@
   <string name="settings_language_country">Język/Kraj</string>
   <string name="share_embed_link">Udostępnij link do osadzania</string>
   <string name="card_text_scroll_factor">Szybkość przewijania tekstu karty</string>
-  <string name="preferred_update_source">Wybierz źródło aktualizacji</string>
+  <string name="preferred_update_source">Wybierz preferowane źródło aktualizacji</string>
   <string name="hide_shorts">Ukryj shorts w sekcji Subskrypcje</string>
   <string name="hide_shorts_channel">Ukryj shorts w sekcji Kanały</string>
   <string name="key_remapping">Zmiana mapowania przycisków</string>

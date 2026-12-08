@@ -344,7 +344,7 @@
   <string name="settings_language_country">زبان/کشور</string>
   <string name="share_embed_link">اشتراک‌گذاری لینک جاسازی</string>
   <string name="card_text_scroll_factor">سرعت اسکرول متن کارت</string>
-  <string name="preferred_update_source">انتخاب منبع بروزرسانی</string>
+  <string name="preferred_update_source">انتخاب منبع بروزرسانی ترجیحی</string>
   <string name="hide_shorts">پنهان کردن کوته ویدیوها از اشتراک‌ها</string>
   <string name="key_remapping">تنظیم مجدد دکمه‌ها</string>
   <string name="screen_dimming">تاریک کردن صفحه</string>

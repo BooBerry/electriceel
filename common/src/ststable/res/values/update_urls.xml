@@ -2,5 +2,15 @@
 <resources>
     <string-array name="update_urls">
         <item>https://raw.githubusercontent.com/cygnusx-1-org/electriceel/master/updates/electriceel_stable.json</item>
+        <!-- The same manifest through our Cloudflare Worker (opentofu cloudflare, worker/github-proxy.js), tried when GitHub's can't
+             be read: raw.githubusercontent.com didn't resolve or timed out from Russia and China (NV1Q1MYA #1, K062M98C #1,
+             J987Q2G7 #1, N888ND4C #37, EV8S1ENN #1). Each APK link it serves gets a twin through the Worker, after GitHub's. Its edge
+             caches the manifest for 60 s, so it can trail a push by a few minutes. -->
+        <item>https://electriceel-github-proxy.polished-dust-9417.workers.dev/updates/electriceel_stable.json</item>
+    </string-array>
+    <!-- Of each of update_urls, in the same order: its name in Settings > Updates > Select preferred update source -->
+    <string-array name="update_url_names" translatable="false">
+        <item>GitHub</item>
+        <item>Cloudflare</item>
     </string-array>
 </resources>

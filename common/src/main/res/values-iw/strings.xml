@@ -378,7 +378,7 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="settings_language_country">שפה/מדינה</string>
     <string name="share_embed_link">שיתוף קישור להטמעה</string>
     <string name="card_text_scroll_factor">מהירות גלילת טקסט של כרטיס</string>
-    <string name="preferred_update_source">בחירת מקור עדכון</string>
+    <string name="preferred_update_source">בחירת מקור עדכון מועדף</string>
     <string name="hide_shorts">הסתרת Shorts מהמינויים</string>
     <string name="hide_shorts_channel">הסתרת Shorts מערוץ</string>
     <string name="key_remapping">מיפוי מקשים מחדש</string>

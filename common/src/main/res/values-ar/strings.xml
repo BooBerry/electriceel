@@ -352,7 +352,7 @@
   <string name="settings_language_country">اللغة/الدولة</string>
   <string name="share_embed_link">مشاركة رابط التضمين</string>
   <string name="card_text_scroll_factor">سرعة تمرير نص البطاقة</string>
-  <string name="preferred_update_source">اختر مصدر التحديثات</string>
+  <string name="preferred_update_source">اختر المصدر المفضل للتحديثات</string>
   <string name="hide_shorts">إخفاء فيديوهات Shorts من الاشتراكات</string>
   <string name="key_remapping">إعادة ترتيب الأزرار</string>
   <string name="screen_dimming">تعتيم الشاشة</string>

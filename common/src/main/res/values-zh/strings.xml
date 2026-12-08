@@ -363,7 +363,7 @@
   <string name="settings_language_country">语言/位置</string>
   <string name="share_embed_link">分享嵌入链接</string>
   <string name="card_text_scroll_factor">卡片文本滚动速度</string>
-  <string name="preferred_update_source">选择更新源</string>
+  <string name="preferred_update_source">选择首选更新源</string>
   <string name="hide_shorts">隐藏订阅分区的短视频</string>
   <string name="hide_shorts_channel">隐藏频道分区的短视频</string>
   <string name="key_remapping">按键重映射</string>

@@ -353,7 +353,7 @@
   <string name="settings_language_country">Idioma/país</string>
   <string name="share_embed_link">Compartir enlace embebido</string>
   <string name="card_text_scroll_factor">Velocidad desplazamiento texto tarjeta</string>
-  <string name="preferred_update_source">Seleccionar fuente actualizaciones</string>
+  <string name="preferred_update_source">Seleccionar fuente de actualizaciones preferida</string>
   <string name="hide_shorts">Ocultar Shorts de Suscripciones</string>
   <string name="key_remapping">Remapeo de teclas</string>
   <string name="screen_dimming">Atenuación de pantalla</string>

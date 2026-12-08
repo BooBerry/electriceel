@@ -347,7 +347,7 @@
     <string name="settings_language_country">ภาษา/ประเทศ</string>
     <string name="share_embed_link">แชร์ลิงก์ฝัง</string>
     <string name="card_text_scroll_factor">ความเร็วการเลื่อนข้อความบนการ์ด</string>
-    <string name="preferred_update_source">เลือกแหล่งอัปเดต</string>
+    <string name="preferred_update_source">เลือกแหล่งอัปเดตที่ต้องการ</string>
     <string name="hide_shorts">ซ่อน Shorts จากการติดตาม</string>
     <string name="key_remapping">กำหนดปุ่มใหม่</string>
     <string name="screen_dimming">การลดแสงหน้าจอ</string>

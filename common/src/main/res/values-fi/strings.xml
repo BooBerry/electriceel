@@ -344,7 +344,7 @@
   <string name="settings_language_country">Kieli/maa</string>
   <string name="share_embed_link">Jaa linkki</string>
   <string name="card_text_scroll_factor">Kortin tekstin nopeus</string>
-  <string name="preferred_update_source">Valitse päivityssivusto</string>
+  <string name="preferred_update_source">Valitse ensisijainen päivityslähde</string>
   <string name="hide_shorts">Piilota Shorts-videot</string>
   <string name="key_remapping">Näppäimien uudelleenohjelmointi </string>
   <string name="screen_dimming">Näytön pimennys</string>

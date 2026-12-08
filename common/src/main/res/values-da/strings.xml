@@ -221,7 +221,7 @@
   <string name="screen_dimming">Skærmdæmpning</string>
   <string name="key_remapping">Omlægning af taster</string>
   <string name="hide_shorts">Skjul shorts fra Abonnementer</string>
-  <string name="preferred_update_source">Vælg opdateringskilde</string>
+  <string name="preferred_update_source">Vælg foretrukken opdateringskilde</string>
   <string name="card_text_scroll_factor">Rullehastighed for korttekst</string>
   <string name="share_embed_link">Del indlejringslink</string>
   <string name="settings_language_country">Sprog/land</string>

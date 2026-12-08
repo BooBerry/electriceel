@@ -368,7 +368,7 @@
   <string name="settings_language_country">Taal/Land</string>
   <string name="share_embed_link">Insluitlink delen</string>
   <string name="card_text_scroll_factor">Scrollsnelheid van tekst</string>
-  <string name="preferred_update_source">Updatebron kiezen</string>
+  <string name="preferred_update_source">Voorkeursupdatebron kiezen</string>
   <string name="hide_shorts">Shorts verbergen op abonnementenlijst</string>
   <string name="hide_shorts_channel">Shorts verbergen op kanaal</string>
   <string name="key_remapping">Toetstoewijzingen</string>

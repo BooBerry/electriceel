@@ -353,7 +353,7 @@
     <string name="settings_language_country">Jezik/Država</string>
     <string name="share_embed_link">Dijeli ugrađenu poveznicu</string>
     <string name="card_text_scroll_factor">Brzina pomicanja teksta kartice</string>
-    <string name="preferred_update_source">Odabir izvora ažuriranja</string>
+    <string name="preferred_update_source">Odabir željenog izvora ažuriranja</string>
     <string name="hide_shorts">Sakrij Shorts u pretplatama</string>
     <string name="key_remapping">Mapiranje tipki</string>
     <string name="screen_dimming">Zatamnjenje zaslona</string>

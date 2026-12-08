@@ -339,7 +339,7 @@
   <string name="settings_language_country">भाषा/देश</string>
   <string name="share_embed_link">एम्बेड लिंक साझा करें</string>
   <string name="card_text_scroll_factor">कार्ड पाठ स्क्रॉल गति</string>
-  <string name="preferred_update_source">अद्यतन स्रोत का चयन करें</string>
+  <string name="preferred_update_source">पसंदीदा अद्यतन स्रोत का चयन करें</string>
   <string name="hide_shorts">शॉर्ट्स को छुपाएं</string>
   <string name="key_remapping">कुंजी बदले</string>
   <string name="screen_dimming">स्क्रीन मंद करे</string>

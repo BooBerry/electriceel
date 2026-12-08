@@ -373,7 +373,7 @@
     <string name="settings_language_country">Dil / Ölkə</string>
     <string name="share_embed_link">Yerləşdirmə keçidini paylaş</string>
     <string name="card_text_scroll_factor">Kart mətninin sürüşmə sürəti</string>
-    <string name="preferred_update_source">Yeniləmə mənbəyini seçin</string>
+    <string name="preferred_update_source">Üstünlük verilən yeniləmə mənbəyini seçin</string>
     <string name="hide_shorts">Abunəliklərdən Shortsları gizlət</string>
     <string name="hide_shorts_channel">Kanalda Shortsları gizlət</string>
     <string name="key_remapping">Düymələrin təyinatını dəyiş</string>

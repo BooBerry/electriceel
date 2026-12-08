@@ -353,7 +353,7 @@
     <string name="settings_language_country">Kalba ir šalis</string>
     <string name="share_embed_link">Dalintis įterpimo nuoroda</string>
     <string name="card_text_scroll_factor">Kortelės teksto slinkimo greitis</string>
-    <string name="preferred_update_source">Pasirinkti programos naujinių šaltinį</string>
+    <string name="preferred_update_source">Pasirinkti pageidaujamą programos naujinių šaltinį</string>
     <string name="hide_shorts">Paslėpti klipukus prenumeratų skyriuje</string>
     <string name="key_remapping">Mygtukų funkcijų keitimas</string>
     <string name="screen_dimming">Ekrano pritemdymas</string>

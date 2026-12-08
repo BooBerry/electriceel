@@ -362,7 +362,7 @@
   <string name="unpin_from_sidebar">Eemalda külgribalt</string>
   <string name="share_embed_link">Jaga manuse linki</string>
   <string name="card_text_scroll_factor">Eelvaate teksti kerimise kiirus</string>
-  <string name="preferred_update_source">Vali värskendusallikas</string>
+  <string name="preferred_update_source">Vali eelistatud värskendusallikas</string>
   <string name="hide_shorts">Peida lühivideod tellimustest</string>
   <string name="hide_shorts_channel">Peida lühivideod kanalilt</string>
   <string name="key_remapping">Nuppude funktsioonide eelistused</string>

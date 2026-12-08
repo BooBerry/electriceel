@@ -365,7 +365,7 @@
   <string name="settings_language_country">Gjuha/Shteti</string>
   <string name="share_embed_link">Shpërndaj lidhjen e përfshirë</string>
   <string name="card_text_scroll_factor">Shpejtësia e lëvizjes së tekstit të skedave</string>
-  <string name="preferred_update_source">Zgjidh burimin e përditësimit</string>
+  <string name="preferred_update_source">Zgjidh burimin e preferuar të përditësimit</string>
   <string name="hide_shorts">Fshih videot e shkurtra nga Abonimet</string>
   <string name="hide_shorts_channel">Fshih videot e shkurtra nga kanali</string>
   <string name="key_remapping">Ndryshimi i butonëve</string>

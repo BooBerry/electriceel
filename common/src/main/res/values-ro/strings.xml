@@ -367,7 +367,7 @@
   <string name="settings_language_country">Limba/Țara</string>
   <string name="share_embed_link">Partajați linkul de încorporare</string>
   <string name="card_text_scroll_factor">Viteza de derulare a textului cardului</string>
-  <string name="preferred_update_source">Selectați sursa de actualizare</string>
+  <string name="preferred_update_source">Selectați sursa de actualizare preferată</string>
   <string name="hide_shorts">Ascundeți shorts din abonamente</string>
   <string name="hide_shorts_channel">Ascundeți shorts de pe canal</string>
   <string name="key_remapping">Remaparea cheilor</string>

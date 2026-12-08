@@ -371,7 +371,7 @@
     <string name="settings_language_country">言語と国</string>
     <string name="share_embed_link">埋め込みリンクを共有</string>
     <string name="card_text_scroll_factor">カードテキストのスクロール速度</string>
-    <string name="preferred_update_source">更新元の選択</string>
+    <string name="preferred_update_source">優先する更新元の選択</string>
     <string name="hide_shorts">登録チャンネルからショートを非表示</string>
     <string name="hide_shorts_channel">チャンネルからショート動画を非表示</string>
     <string name="key_remapping">キーリマップ</string>

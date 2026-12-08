@@ -352,7 +352,7 @@
   <string name="settings_language_country">Nyelv/Ország</string>
   <string name="share_embed_link">Beágyazási hivatkozás megosztása</string>
   <string name="card_text_scroll_factor">Indexkép szöveg görgetési sebessége</string>
-  <string name="preferred_update_source">Válassza ki a frissítési forrást</string>
+  <string name="preferred_update_source">Válassza ki az előnyben részesített frissítési forrást</string>
   <string name="hide_shorts">Rövid klipek elrejtése a Feliratkozások menüből</string>
   <string name="key_remapping">Billentyű hozzárendelések cseréje</string>
   <string name="screen_dimming">Képernyő elsötétítése</string>

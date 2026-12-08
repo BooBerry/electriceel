@@ -365,7 +365,7 @@
   <string name="settings_language_country">Bahasa/Negara</string>
   <string name="share_embed_link">Bagikan embed link</string>
   <string name="card_text_scroll_factor">Kecepatan gulir teks kartu</string>
-  <string name="preferred_update_source">Pilih sumber update</string>
+  <string name="preferred_update_source">Pilih sumber update yang diutamakan</string>
   <string name="hide_shorts">Sembunyikan Shorts dari Subscription</string>
   <string name="hide_shorts_channel">Sembunyikan Shorts dari Channel</string>
   <string name="key_remapping">Pemetaan ulang tombol</string>

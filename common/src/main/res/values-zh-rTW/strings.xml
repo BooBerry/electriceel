@@ -349,7 +349,7 @@
   <string name="settings_language_country">語言與國家</string>
   <string name="share_embed_link">分享嵌入連結</string>
   <string name="card_text_scroll_factor">卡片文字捲動速度</string>
-  <string name="preferred_update_source">選擇更新來源</string>
+  <string name="preferred_update_source">選擇偏好的更新來源</string>
   <string name="hide_shorts">從訂閱頻道中隱藏 Shorts</string>
   <string name="key_remapping">按鍵重新對應</string>
   <string name="screen_dimming">螢幕調光</string>

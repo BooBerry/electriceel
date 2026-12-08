@@ -333,7 +333,7 @@
     <string name="settings_language_country">భాష /దేశం</string>
     <string name="share_embed_link">పొందుపరచండి లింక్‌ను భాగస్వామ్యం చేయండి</string>
     <string name="card_text_scroll_factor">కార్డ్ టెక్స్ట్ స్క్రోల్ వేగం</string>
-    <string name="preferred_update_source">ఇష్టపడే నవీకరణ మూలం</string>
+    <string name="preferred_update_source">ఇష్టపడే నవీకరణ మూలాన్ని ఎంచుకోండి</string>
     <string name="playback_queue_category_title">ప్లేబ్యాక్ క్యూ</string>
     <string name="not_supported_by_device">పరికరం ఈ ఫీచర్‌కు మద్దతు ఇవ్వదు</string>
     <string name="video_buffer_size_none">ఏదీ కాదు</string>

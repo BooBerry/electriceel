@@ -341,7 +341,7 @@
   <string name="settings_language_country">Ngôn ngữ/Quốc gia</string>
   <string name="share_embed_link">Chia sẻ liên kết nhúng</string>
   <string name="card_text_scroll_factor">Tốc độ cuộn thẻ</string>
-  <string name="preferred_update_source">Chọn nguồn cập nhật</string>
+  <string name="preferred_update_source">Chọn nguồn cập nhật ưu tiên</string>
   <string name="hide_shorts">Ẩn Shorts khỏi Kênh đăng ký</string>
   <string name="key_remapping">Thay đổi nút</string>
   <string name="screen_dimming">Làm mờ màn hình</string>

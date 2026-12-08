@@ -373,7 +373,7 @@
     <string name="settings_language_country">Lingua/Paese</string>
     <string name="share_embed_link">Condividi link incorporato</string>
     <string name="card_text_scroll_factor">Velocità scorrimento testo titoli cartoline</string>
-    <string name="preferred_update_source">Seleziona fonte aggiornamenti</string>
+    <string name="preferred_update_source">Seleziona fonte aggiornamenti preferita</string>
     <string name="hide_shorts">Nascondi i video brevi dalle Iscrizioni</string>
     <string name="hide_shorts_channel">Nascondi i video brevi da un canale</string>
     <string name="key_remapping">Rimappatura tasti</string>

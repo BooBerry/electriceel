@@ -373,7 +373,7 @@
   <string name="settings_language_country">Språk/land</string>
   <string name="share_embed_link">Dela inbäddningslänk</string>
   <string name="card_text_scroll_factor">Rullningshastighet för korttext</string>
-  <string name="preferred_update_source">Välj källa för uppdateringar</string>
+  <string name="preferred_update_source">Välj föredragen källa för uppdateringar</string>
   <string name="hide_shorts">Dölj Shorts-videor i Prenumerationer</string>
   <string name="hide_shorts_channel">Dölj Shorts-videor i kanaler</string>
   <string name="key_remapping">Konfigurera knappar</string>
