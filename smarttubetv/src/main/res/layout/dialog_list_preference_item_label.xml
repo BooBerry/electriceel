@@ -19,7 +19,7 @@
         android:layout_height="wrap_content"
         android:layout_gravity="start|center_vertical"
         android:fontFamily="sans-serif-medium"
-        android:textColor="@color/lb_preference_item_secondary_text_color_default"
+        android:textColor="?attr/modernPrefSecondaryTextColor"
         android:textSize="@dimen/lb_preference_category_text_size" />
 
 </FrameLayout>

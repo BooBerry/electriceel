@@ -154,6 +154,24 @@ public class SyncedSettingsTest {
         assertTrue("choices of " + withChoices + " settings", withChoices >= 19);
     }
 
+    /**
+     * Every color scheme the app offers has its label: a scheme added (e.g. a gradient one) isn't shown by its bare id
+     */
+    @Test
+    public void everyColorSchemeIsAChoice() {
+        Set<Long> choices = new HashSet<>();
+
+        for (SyncedSettings.Option option : SyncedSettings.get("ui.colorScheme").options) {
+            choices.add(option.value);
+        }
+
+        for (MainUIData.ColorScheme scheme : MainUIData.instance(mContext).getColorSchemes()) {
+            assertTrue("No choice for color scheme " + scheme.id, choices.contains((long) scheme.id));
+        }
+
+        assertEquals(MainUIData.instance(mContext).getColorSchemes().size(), choices.size());
+    }
+
     @Test
     public void childModeAndPasswordsArentSynced() {
         GeneralData general = GeneralData.instance(mContext);

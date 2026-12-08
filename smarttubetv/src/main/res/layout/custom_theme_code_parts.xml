@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Under the field of the custom theme editor's Enter code dialog (CustomThemeDialogLook): what's needed of a code, then the
+     parts of an example (custom_theme_code_part), each over what it is -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="@dimen/modern_edit_dialog_gap"
+    android:orientation="vertical">
+
+    <TextView
+        android:id="@+id/custom_theme_code_about"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/custom_theme_code_about"
+        android:textSize="12sp" />
+
+    <LinearLayout
+        android:id="@+id/custom_theme_code_parts"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:orientation="horizontal" />
+</LinearLayout>

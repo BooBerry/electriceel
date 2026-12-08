@@ -1,11 +1,13 @@
 package com.liskovsoft.smartyoutubetv2.common.app.presenters.settings;
 
 import android.content.Context;
+import android.text.TextUtils;
 
 import androidx.annotation.Nullable;
 import androidx.webkit.WebViewCompat;
 
 import com.liskovsoft.appupdatechecker2.AppUpdateChecker;
+import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.R;
@@ -21,6 +23,7 @@ import com.liskovsoft.smartyoutubetv2.common.misc.GitHubReleases;
 import com.liskovsoft.smartyoutubetv2.common.misc.GitHubReleases.Release;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import io.reactivex.disposables.Disposable;
@@ -79,12 +82,51 @@ public class UpdatesSettingsPresenter extends BasePresenter<Void> {
         settingsPresenter.appendSingleButton(UiOptionItem.from(getContext().getString(R.string.check_for_updates),
                 option -> AppUpdatePresenter.instance(getContext()).start(true)));
 
+        appendUpdateSource(settingsPresenter);
+
         OptionItem releaseNotesItem = UiOptionItem.menu(UiOptionItem.from(getContext().getString(R.string.release_notes), option -> loadReleases()));
         settingsPresenter.appendSingleButton(releaseNotesItem);
 
         if (isReleaseNotesFocused) {
             settingsPresenter.setFocusedItem(releaseNotesItem);
         }
+    }
+
+    /**
+     * Which of the update sources (see update_urls) the check asks first: GitHub, or the proxy for a network that can't reach it. The
+     * other is still tried after it (see AppVersionChecker). The proxy picked, the APK is downloaded through it first too: the manifest
+     * it serves lists its own APK links after GitHub's, and the links of the source's host go first (see
+     * AppUpdateChecker#processDownloadUrls). Not shown with one source (the beta flavor has none).<br/>
+     * Nothing is saved till one is picked, as the settings search reads these rows too (see SettingsCatalog): till then the first, GitHub,
+     * is the one checked, and the order is the array's.
+     */
+    private void appendUpdateSource(SettingsRows settingsPresenter) {
+        String[] updateUrls = getContext().getResources().getStringArray(R.array.update_urls);
+
+        if (updateUrls.length <= 1) {
+            return;
+        }
+
+        List<String> hosts = new ArrayList<>();
+
+        for (String url : updateUrls) {
+            hosts.add(Helpers.getHost(url));
+        }
+
+        // One saved of a source that's no longer listed (e.g. an older build's) sorts nothing first: the first one is in effect
+        String preferredHost = mUpdateChecker.getPreferredHost();
+        String checkedHost = hosts.contains(preferredHost) ? preferredHost : hosts.get(0);
+        // Shown by whose servers they are, e.g. GitHub, Cloudflare: its host for one without a name
+        String[] names = getContext().getResources().getStringArray(R.array.update_url_names);
+        List<OptionItem> options = new ArrayList<>();
+
+        for (int i = 0; i < hosts.size(); i++) {
+            String host = hosts.get(i);
+            String name = i < names.length && !TextUtils.isEmpty(names[i]) ? names[i] : host;
+            options.add(UiOptionItem.from(name, optionItem -> mUpdateChecker.setPreferredHost(host), Helpers.equals(host, checkedHost)));
+        }
+
+        settingsPresenter.appendRadioCategory(getContext().getString(R.string.preferred_update_source), options);
     }
 
     private void loadReleases() {

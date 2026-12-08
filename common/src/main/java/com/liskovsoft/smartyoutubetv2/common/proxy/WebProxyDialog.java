@@ -6,6 +6,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.RadioGroup;
 import android.widget.TextView;
@@ -18,6 +19,8 @@ import com.liskovsoft.sharedutils.helpers.KeyHelpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.sharedutils.okhttp.OkHttpManager;
 import com.liskovsoft.smartyoutubetv2.common.R;
+import com.liskovsoft.smartyoutubetv2.common.misc.Skins;
+import com.liskovsoft.smartyoutubetv2.common.utils.DialogLook;
 import okhttp3.Call;
 import okhttp3.Callback;
 import okhttp3.OkHttpClient;
@@ -159,7 +162,8 @@ public class WebProxyDialog {
 
     @RequiresApi(api = Build.VERSION_CODES.KITKAT)
     protected void showProxyConfigDialog() {
-        AlertDialog.Builder builder = new AlertDialog.Builder(mContext, R.style.AppDialog);
+        DialogLook look = Skins.getTraits().getDialogLook(mContext);
+        AlertDialog.Builder builder = new AlertDialog.Builder(mContext, look != null ? look.getTheme() : R.style.AppDialog);
         LayoutInflater inflater = LayoutInflater.from(mContext);
         View contentView = inflater.inflate(R.layout.web_proxy_dialog, null);
 
@@ -195,6 +199,10 @@ public class WebProxyDialog {
 
         mNumTests = 0;
         mProxyConfigDialog.show();
+
+        if (look != null) {
+            look.apply(mProxyConfigDialog, (ViewGroup) contentView);
+        }
 
         mProxyConfigDialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener((view) -> {
             ((TextView) mProxyConfigDialog.findViewById(R.id.proxy_config_message)).setText("");

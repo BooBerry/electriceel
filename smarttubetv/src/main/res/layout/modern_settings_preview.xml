@@ -2,6 +2,7 @@
 <!-- The focused card's preview on the right of the settings screens (modern_settings_page), and the focused menu's on a page of
      menus only (modern_dialog_page): the same pixels on both -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/modern_settings_preview"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -15,13 +16,14 @@
         android:layout_height="@dimen/modern_settings_preview_circle"
         android:background="@drawable/modern_settings_preview_circle">
 
-        <ImageView
+        <androidx.appcompat.widget.AppCompatImageView
             android:id="@+id/modern_settings_preview_icon"
             android:layout_width="@dimen/modern_settings_preview_icon"
             android:layout_height="@dimen/modern_settings_preview_icon"
             android:layout_gravity="center"
             android:importantForAccessibility="no"
-            android:scaleType="fitCenter" />
+            android:scaleType="fitCenter"
+            app:tint="?attr/modernForeground" />
     </FrameLayout>
 
     <TextView
@@ -31,7 +33,7 @@
         android:layout_marginTop="@dimen/modern_signin_list_top"
         android:gravity="center"
         android:includeFontPadding="false"
-        android:textColor="@color/modern_text_primary"
+        android:textColor="?attr/modernTextPrimary"
         android:textSize="@dimen/modern_settings_preview_title"
         android:textStyle="bold" />
 
@@ -48,6 +50,6 @@
         android:layout_marginEnd="@dimen/modern_settings_title_x"
         android:gravity="center"
         android:minLines="3"
-        android:textColor="@color/modern_text_secondary"
+        android:textColor="?attr/modernTextSecondary"
         android:textSize="@dimen/modern_dialog_page_preview_summary_size" />
 </LinearLayout>

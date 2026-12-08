@@ -31,6 +31,7 @@ public class UiOptionItem implements OptionItem {
     private CommentsReceiver mCommentsReceiver;
     private Runnable mOnDescriptionChange;
     private String mIconUrl;
+    private int mSwatchId = -1;
 
     public static List<OptionItem> from(List<FormatItem> formats, OptionCallback callback) {
         return from(formats, callback, null);
@@ -327,6 +328,16 @@ public class UiOptionItem implements OptionItem {
     @Override
     public String getIconUrl() {
         return mIconUrl;
+    }
+
+    @Override
+    public void setSwatchId(int swatchId) {
+        mSwatchId = swatchId;
+    }
+
+    @Override
+    public int getSwatchId() {
+        return mSwatchId;
     }
 
     @Override

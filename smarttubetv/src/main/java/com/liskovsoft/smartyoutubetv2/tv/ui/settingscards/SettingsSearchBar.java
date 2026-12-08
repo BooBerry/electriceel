@@ -1,6 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.settingscards;
 
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.text.Editable;
 import android.text.Layout;
 import android.text.TextUtils;
@@ -14,12 +15,16 @@ import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.ArrayAdapter;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.ListView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.core.util.Consumer;
+import androidx.core.widget.ImageViewCompat;
+import androidx.core.widget.TextViewCompat;
 
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
@@ -29,6 +34,7 @@ import com.liskovsoft.smartyoutubetv2.common.settingssearch.SettingsSearch;
 import com.liskovsoft.smartyoutubetv2.common.settingssearch.SettingsSearchHistory;
 import com.liskovsoft.smartyoutubetv2.common.utils.TypingCorrection;
 import com.liskovsoft.smartyoutubetv2.tv.R;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernColorScheme;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -163,6 +169,19 @@ public class SettingsSearchBar {
      */
     private void setup() {
         mContainer.setVisibility(View.VISIBLE);
+        if (ModernColorScheme.isLight(mContext)) {
+            int primary = ModernColorScheme.textPrimary(mContext);
+            int hint = ContextCompat.getColor(mContext, R.color.modern_on_light_50);
+            int iconTint = ModernColorScheme.iconInactive(mContext);
+            mField.setTextColor(primary);
+            mField.setHintTextColor(hint);
+            mField.setBackgroundResource(R.drawable.settings_search_field_light);
+            TextViewCompat.setCompoundDrawableTintList(mField, ColorStateList.valueOf(iconTint));
+            mHistoryButton.setBackgroundResource(R.drawable.settings_search_field_light);
+            if (mHistoryButton instanceof ImageView) {
+                ImageViewCompat.setImageTintList((ImageView) mHistoryButton, ColorStateList.valueOf(iconTint));
+            }
+        }
         TypingCorrection.applySearchSetting(mField);
         mResults.setNextFocusUpId(R.id.settings_search_field);
 

@@ -1,5 +1,9 @@
 package com.liskovsoft.smartyoutubetv2.common.misc;
 
+import android.content.Context;
+
+import com.liskovsoft.smartyoutubetv2.common.utils.DialogLook;
+
 /**
  * What a skin (the look and navigation of the app, User interface > Skin) does differently, as far as the presenters need
  * to know it. They ask for a trait, never for a skin. The skins themselves are in the app (SkinRegistry), see {@link Skins}.
@@ -33,6 +37,11 @@ public interface SkinTraits {
         public boolean prefetchesFocusedVideo() {
             return false;
         }
+
+        @Override
+        public DialogLook getDialogLook(Context context) {
+            return null;
+        }
     };
 
     /**
@@ -59,4 +68,9 @@ public interface SkinTraits {
      * The format info of the focused video is loaded ahead, so it opens without waiting for it
      */
     boolean prefetchesFocusedVideo();
+
+    /**
+     * The look of the app's own dialogs (SimpleEditDialog, WebProxyDialog), as the skin's screens. Null for AppDialog's.
+     */
+    DialogLook getDialogLook(Context context);
 }

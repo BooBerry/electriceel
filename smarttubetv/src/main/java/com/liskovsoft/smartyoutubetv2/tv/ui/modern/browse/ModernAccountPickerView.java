@@ -29,6 +29,7 @@ import com.liskovsoft.mediaserviceinterfaces.oauth.Account;
 import com.liskovsoft.smartyoutubetv2.common.utils.ImageRefresh;
 import com.liskovsoft.smartyoutubetv2.common.utils.NetworkReturn;
 import com.liskovsoft.smartyoutubetv2.tv.R;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernColorScheme;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.widgets.ModernRingFrame;
 import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
 
@@ -68,6 +69,10 @@ public class ModernAccountPickerView extends FrameLayout {
     @Override
     protected void onFinishInflate() {
         super.onFinishInflate();
+        Drawable gradient = ModernColorScheme.backgroundDrawable(getContext());
+        if (gradient != null) {
+            setBackground(gradient);
+        }
         mScroll = findViewById(R.id.modern_picker_scroll);
         mAccounts = findViewById(R.id.modern_picker_accounts);
         mScroll.setOnScrollChangeListener((v, scrollX, scrollY, oldScrollX, oldScrollY) -> invalidate());
@@ -252,8 +257,8 @@ public class ModernAccountPickerView extends FrameLayout {
         View settings = tile.findViewById(R.id.modern_account_settings);
         boolean active = frame.hasFocus() || settings.hasFocus();
 
-        ((TextView) tile.findViewById(R.id.modern_account_name)).setTextColor(ContextCompat.getColor(getContext(),
-                active ? R.color.modern_text_primary : R.color.modern_text_secondary));
+        ((TextView) tile.findViewById(R.id.modern_account_name)).setTextColor(
+                active ? ModernColorScheme.textPrimary(getContext()) : ModernColorScheme.textSecondary(getContext()));
 
         if (settings.getVisibility() != View.GONE) {
             settings.setVisibility(active ? View.VISIBLE : View.INVISIBLE);

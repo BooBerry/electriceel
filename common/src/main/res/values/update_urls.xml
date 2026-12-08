@@ -4,4 +4,7 @@
         <!-- NOTE: Real urls moved to the flavor's folder -->
         <!--<item>https://github.com/cygnusx-1-org/electriceel/releases/latest/download/electriceel_beta.json</item>-->
     </string-array>
+    <!-- Of each of update_urls, its name in Settings > Updates (see the flavor's) -->
+    <string-array name="update_url_names" translatable="false">
+    </string-array>
 </resources>

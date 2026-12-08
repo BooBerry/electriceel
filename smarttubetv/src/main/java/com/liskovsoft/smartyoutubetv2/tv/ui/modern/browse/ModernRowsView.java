@@ -25,6 +25,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.interfaces.VideoGrou
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.util.RowContinuation;
 import com.liskovsoft.smartyoutubetv2.tv.adapter.VideoGroupObjectAdapter;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernColorScheme;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernStyle;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernText;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernTiles;
@@ -91,8 +92,8 @@ public class ModernRowsView extends FrameLayout implements ModernSection, ShelfL
         mTabRingRoom = (int) Math.ceil(res.getDimension(R.dimen.modern_focus_ring_inset));
         mShortsWidth = ModernTiles.shortsWidth(context);
         mShortsHeight = ModernTiles.shortsHeight(context);
-        mHeaderFocusedColor = ContextCompat.getColor(context, R.color.modern_text_primary);
-        mHeaderColor = ContextCompat.getColor(context, R.color.modern_text_header_unfocused);
+        mHeaderFocusedColor = ModernColorScheme.textPrimary(context);
+        mHeaderColor = ModernColorScheme.textHeaderUnfocused(context);
 
         mCardPool.setMaxRecycledViews(0, 30);
         mShelvesView = new VerticalGridView(context);
