@@ -297,6 +297,15 @@ public class DiagnosticsContractTest {
         // Its play: paused by the media session, played on by the user, till the next video's start plays
         PlayerCommands.onPlayWhenReady(false, PlayerCommands.SOURCE_MEDIA_SESSION, "android KEYCODE_MEDIA_PAUSE", 29_234);
         PlayerCommands.onPlayWhenReady(true, PlayerCommands.SOURCE_APP, 29_240);
+        // Its metadata failed, asked again; the end waited for the next video, gave up, and Next waits again
+        Plays.onMetadataAsked(VideoStartFixture.VIDEO_ID, Plays.METADATA_START);
+        Plays.onMetadataDone(VideoStartFixture.VIDEO_ID, Plays.METADATA_FAILED, "HTTP 429 (www.youtube.com)");
+        Plays.onMetadataAsked(VideoStartFixture.VIDEO_ID, Plays.METADATA_END);
+        Plays.onNextWait(Plays.METADATA_END);
+        Plays.onMetadataDone(VideoStartFixture.VIDEO_ID, Plays.METADATA_FAILED, "timed out (www.youtube.com)");
+        Plays.onNextWaitEnd(Plays.NEXT_WAIT_GAVE_UP);
+        Plays.onMetadataAsked(VideoStartFixture.VIDEO_ID, Plays.METADATA_NEXT);
+        Plays.onNextWait(Plays.METADATA_NEXT);
 
         fixture.at(20_000);
         VideoStarts.start("bare", VideoStart.TRIGGER_REMOTE);
@@ -356,6 +365,38 @@ public class DiagnosticsContractTest {
                 FormatAttempts.REASON_AFTER_FAILURE, FormatAttempts.REASON_USER_SELECTED, FormatAttempts.REASON_SPEED_CODEC,
                 FormatAttempts.REASON_SPEED_QUALITY, FormatAttempts.REASON_DISPLAY_SIZE)),
                 schemaReasons);
+    }
+
+    /**
+     * Each trigger and result of a load of a play's metadata, and each outcome of its wait for the next video, the schema has is one the
+     * app records, and the other way round
+     */
+    @Test
+    public void theSchemasMetadataLoadsAndNextWaitsAreTheApps() throws Exception {
+        JSONObject play = readSchema().getJSONObject("$defs").getJSONObject("VideoStart").getJSONObject("properties")
+                .getJSONObject("play").getJSONObject("properties");
+        JSONObject load = play.getJSONObject("metadata").getJSONObject("properties").getJSONObject("loads").getJSONObject("items")
+                .getJSONObject("properties");
+        JSONObject wait = play.getJSONObject("nextWait").getJSONObject("properties");
+
+        assertEquals(new HashSet<>(Arrays.asList(Plays.METADATA_START, Plays.METADATA_RETRY, Plays.METADATA_END, Plays.METADATA_NEXT,
+                Plays.METADATA_OTHER)), toSet(load.getJSONObject("trigger").getJSONArray("enum")));
+        assertEquals(new HashSet<>(Arrays.asList(Plays.METADATA_OK, Plays.METADATA_FAILED, Plays.METADATA_CANCELLED)),
+                toSet(load.getJSONObject("result").getJSONArray("enum")));
+        assertEquals(new HashSet<>(Arrays.asList(Plays.METADATA_END, Plays.METADATA_NEXT)),
+                toSet(wait.getJSONObject("by").getJSONArray("enum")));
+        assertEquals(new HashSet<>(Arrays.asList(Plays.NEXT_WAIT_OPENED, Plays.NEXT_WAIT_GAVE_UP, Plays.NEXT_WAIT_NONE)),
+                toSet(wait.getJSONObject("outcome").getJSONArray("enum")));
+    }
+
+    private static Set<String> toSet(JSONArray values) throws Exception {
+        Set<String> result = new HashSet<>();
+
+        for (int i = 0; i < values.length(); i++) {
+            result.add(values.getString(i));
+        }
+
+        return result;
     }
 
     /**

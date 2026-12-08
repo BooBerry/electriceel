@@ -23,6 +23,7 @@ import com.liskovsoft.smartyoutubetv2.common.misc.MusicAutoplayManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.common.DataChangeBase.OnDataChange;
 import com.liskovsoft.smartyoutubetv2.common.prefs.RemoteControlData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
+import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
 import io.reactivex.disposables.Disposable;
 import java.util.List;
@@ -251,7 +252,7 @@ public class RemoteController extends BasePlayerController implements OnDataChan
                 .subscribe(
                         this::processCommand,
                         error -> {
-                            String msg = "startListening error: " + error.getMessage();
+                            String msg = "startListening error: " + ErrorMessages.describe(error);
                             Log.e(TAG, msg);
                             MessageHelpers.showLongMessage(getContext(), msg);
                         },

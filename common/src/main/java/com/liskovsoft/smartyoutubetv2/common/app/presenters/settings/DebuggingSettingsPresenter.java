@@ -18,6 +18,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.base.BasePresenter;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.DataSubmitter;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.JsonHighlighter;
 import com.liskovsoft.smartyoutubetv2.common.prefs.DebuggingData;
+import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages;
 
 import java.text.DateFormat;
 import java.util.Date;
@@ -170,8 +171,8 @@ public class DebuggingSettingsPresenter extends BasePresenter<Void> {
                     Context current = getContext();
 
                     if (current != null) {
-                        // E.g. a timeout's message is null
-                        String reason = error.getMessage() != null ? error.getMessage() : error.getClass().getSimpleName();
+                        // Why, and the server's host, e.g. "timed out (api.github.com)" (see ErrorMessages#describe)
+                        String reason = ErrorMessages.describe(error);
                         MessageHelpers.showLongMessage(current, current.getString(R.string.submit_data_failed, reason));
                     }
                 },

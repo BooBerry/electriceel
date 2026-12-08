@@ -184,6 +184,9 @@
     <string name="share_qr_link">Share link (QR code)</string>
     <string name="subscribe_to_channel">Subscribe to the channel</string>
     <string name="wait_data_loading">Please wait while data is loading…</string>
+    <string name="msg_next_video_retry">Can\'t load the next video: %s. Trying again…</string>
+    <string name="msg_next_video_failed">Can\'t load the next video: %s. Press Next to try again</string>
+    <string name="msg_next_video_unknown_error">no answer</string>
     <string name="auto_frame_rate_pause">Auto Frame Rate (pause when switching)</string>
     <string name="auto_frame_rate_pause_auto">Automatic</string>
     <string name="auto_frame_rate_keep_mode">Keep the refresh rate after leaving the player</string>

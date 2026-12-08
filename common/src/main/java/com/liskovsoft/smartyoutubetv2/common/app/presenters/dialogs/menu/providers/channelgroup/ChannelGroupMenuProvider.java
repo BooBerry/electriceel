@@ -26,6 +26,7 @@ import com.liskovsoft.smartyoutubetv2.common.misc.CollaborationManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.SubscriptionsManager;
 import com.liskovsoft.smartyoutubetv2.common.utils.SimpleEditDialog;
+import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
 
 import java.util.ArrayList;
@@ -115,7 +116,7 @@ public class ChannelGroupMenuProvider extends ContextMenuProvider {
                     channel.cardImageUrl = card.cardImageUrl;
                     showGroupDialog(channel, null);
                 },
-                error -> MessageHelpers.showLongMessage(getContext(), error.getMessage()));
+                error -> MessageHelpers.showLongMessage(getContext(), ErrorMessages.describe(error)));
     }
 
     /**
@@ -203,7 +204,7 @@ public class ChannelGroupMenuProvider extends ContextMenuProvider {
                         if (isUrl(newValue)) {
                             newValue = toLowerCaseScheme(newValue);
                             RxHelper.execute(mService.importGroupsObserve(Uri.parse(newValue)), this::pinGroups,
-                                    error -> MessageHelpers.showLongMessage(getContext(), error.getMessage()));
+                                    error -> MessageHelpers.showLongMessage(getContext(), ErrorMessages.describe(error)));
                         } else {
                             ItemGroup group = mService.createChannelGroup(newValue, null,
                                     Collections.singletonList(createChannel(item)));

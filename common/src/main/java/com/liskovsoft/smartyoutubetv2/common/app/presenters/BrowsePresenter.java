@@ -60,6 +60,7 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.HomeRowsData.Row;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.SectionFilterData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
+import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages;
 import com.liskovsoft.youtubeapi.service.YouTubeMediaItemService;
 import com.liskovsoft.youtubeapi.service.internal.MediaServiceData;
 
@@ -1660,10 +1661,14 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
 
         if (getView().isEmpty() || error != null) {
             ErrorFragmentData errorFragmentData;
-            if (error != null && !Helpers.containsAny(error.getMessage(), "fromNullable result is null")) {
+            // A source that gave nothing (see RxHelper#NULL_RESULT): empty, or its request failed, which says why and the server's host
+            // (e.g. "HTTP 429 (www.youtube.com)"), shown with the content's message
+            boolean isNullResult = ErrorMessages.isNullResult(error);
+
+            if (error != null && !isNullResult) {
                 errorFragmentData = new CategoryEmptyError(getContext(), error);
             } else if (getSignInService().isSigned()) {
-                errorFragmentData = new CategoryEmptyError(getContext(), null);
+                errorFragmentData = new CategoryEmptyError(getContext(), isNullResult && !ErrorMessages.isEmptyResult(error) ? error : null);
             } else {
                 errorFragmentData = new SignInError(getContext());
             }

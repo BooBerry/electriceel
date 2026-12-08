@@ -439,11 +439,15 @@ public class ErrorFixerControllerTest {
         assertEquals(0, ShadowToast.shownToastCount());
         assertEquals(Arrays.asList("sabr_reload 1/3", "reload_video"), getActions(mLog.readAll().get(0)));
 
+        // Which media server asked it (see DefaultSabrChunkSource#onChunkLoadError)
+        SabrReloadPlayerError again = new SabrReloadPlayerError("token");
+        again.setHost("rr3---sn-4g5e6nzl.googlevideo.com");
         controller.onEngineError(PlayerEventListener.ERROR_TYPE_SOURCE, PlayerEventListener.RENDERER_INDEX_UNKNOWN,
-                new UnexpectedLoaderException(new SabrReloadPlayerError("token")));
+                new UnexpectedLoaderException(again));
 
         assertEquals(1, ShadowToast.shownToastCount());
-        assertEquals("SABR server requested a player response reload. Attempt: 2", ShadowToast.getTextOfLatestToast());
+        assertEquals("SABR server requested a player response reload (rr3---sn-4g5e6nzl.googlevideo.com). Attempt: 2",
+                ShadowToast.getTextOfLatestToast());
     }
 
     /**

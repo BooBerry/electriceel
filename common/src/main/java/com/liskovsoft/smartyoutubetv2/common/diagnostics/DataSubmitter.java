@@ -5,11 +5,13 @@ import android.content.Context;
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 
+import com.liskovsoft.googlecommon.common.helpers.RetrofitHelper;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.sharedutils.okhttp.OkHttpManager;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.prefs.DebuggingData;
+import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages;
 
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -209,24 +211,38 @@ public final class DataSubmitter {
                 .post(RequestBody.create(gzip(report.toString()), JSON))
                 .build();
 
+        int code;
+        String text;
+
         try (Response response = OkHttpManager.instance().getClient().newCall(request).execute()) {
             ResponseBody body = response.body();
-            String text = body != null ? body.string() : "";
-
-            if (!response.isSuccessful()) {
-                throw new SubmitException(response.code(), "HTTP " + response.code() + errorOf(text));
-            }
-
-            String id = new JSONObject(text).optString("id", "");
-
-            if (id.isEmpty()) {
-                throw new IOException("No ID in the response");
-            }
-
-            return id;
-        } catch (JSONException e) {
-            throw new IOException("Invalid response", e);
+            text = body != null ? body.string() : "";
+            code = response.code();
+        } catch (IOException e) {
+            // With the request's URL: what the user is told names the server, e.g. "timed out (electriceel-data.cygnusx-1.org)"
+            throw ErrorMessages.withRequest(e, request.url());
         }
+
+        // The server's host follows each (see ErrorMessages#describe)
+        String host = request.url().host();
+
+        if (code < 200 || code >= 300) {
+            throw new SubmitException(code, RetrofitHelper.withHost("HTTP " + code + errorOf(text), host));
+        }
+
+        String id;
+
+        try {
+            id = new JSONObject(text).optString("id", "");
+        } catch (JSONException e) {
+            throw new IOException(RetrofitHelper.withHost("Invalid response", host), e);
+        }
+
+        if (id.isEmpty()) {
+            throw new IOException(RetrofitHelper.withHost("No ID in the response", host));
+        }
+
+        return id;
     }
 
     private static String errorOf(String responseText) {

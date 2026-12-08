@@ -31,6 +31,7 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.utils.AppDialogUtil;
 import com.liskovsoft.smartyoutubetv2.common.utils.SimpleEditDialog;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
+import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages;
 import com.liskovsoft.youtubeapi.playlist.LocalPlaylistException;
 import com.liskovsoft.youtubeapi.service.YouTubeMediaItemService;
 import io.reactivex.Observable;
@@ -474,7 +475,7 @@ public abstract class BaseMenuPresenter extends BasePresenter<Void> {
         MediaItemService manager = YouTubeMediaItemService.instance();
         Observable<Void> action = manager.removePlaylistObserve(video.playlistId);
         RxHelper.execute(action,
-                (error) -> MessageHelpers.showMessage(getContext(), error.getLocalizedMessage()),
+                (error) -> MessageHelpers.showMessage(getContext(), ErrorMessages.describe(error)),
                 () -> {
                     if (getCallback() != null) {
                         getCallback().onItemAction(getVideo(), VideoMenuCallback.ACTION_REMOVE);
@@ -489,7 +490,7 @@ public abstract class BaseMenuPresenter extends BasePresenter<Void> {
         MediaItemService manager = YouTubeMediaItemService.instance();
         Observable<Void> action = video.mediaItem != null && video.mediaItem.getPlaylistId() != null ? manager.savePlaylistObserve(video.mediaItem) : manager.savePlaylistObserve(video.playlistId);
         RxHelper.execute(action,
-                (error) -> MessageHelpers.showMessage(getContext(), error.getLocalizedMessage()),
+                (error) -> MessageHelpers.showMessage(getContext(), ErrorMessages.describe(error)),
                 () -> MessageHelpers.showMessage(getContext(), getContext().getString(R.string.saved_to_playlists))
         );
     }
@@ -610,7 +611,7 @@ public abstract class BaseMenuPresenter extends BasePresenter<Void> {
                             action,
                             (error) -> {
                                 if (!(error instanceof LocalPlaylistException)) {
-                                    MessageHelpers.showMessage(getContext(), error.getLocalizedMessage());
+                                    MessageHelpers.showMessage(getContext(), ErrorMessages.describe(error));
                                     return;
                                 }
 
@@ -653,7 +654,7 @@ public abstract class BaseMenuPresenter extends BasePresenter<Void> {
         closeDialog();
         RxHelper.execute(
                 YouTubeMediaItemService.instance().copyPlaylistToYouTubeObserve(video.playlistId),
-                (error) -> MessageHelpers.showMessage(getContext(), error.getLocalizedMessage()),
+                (error) -> MessageHelpers.showMessage(getContext(), ErrorMessages.describe(error)),
                 () -> {
                     MessageHelpers.showMessage(getContext(), R.string.copied_to_youtube);
                     BrowsePresenter.instance(getContext()).refresh();

@@ -26,8 +26,10 @@
     android:nextFocusUp="@id/error_frame"
     android:nextFocusDown="@id/error_frame">
 
+    <!-- MOD: as wide as the screen, so the image centers on it whatever the message's width: wrapped, a message of an odd width
+         moved the image 1 px left (a failed load's reason on the first line, electriceel#157) -->
     <LinearLayout
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
         android:orientation="vertical">
