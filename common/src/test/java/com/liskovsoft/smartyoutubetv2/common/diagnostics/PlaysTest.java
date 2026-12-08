@@ -300,6 +300,99 @@ public class PlaysTest {
         assertEquals(Plays.END_LEFT, mPlays.get(0).getString("end"));
     }
 
+    /**
+     * YFYMBQ6A (electriceel#157): 10 of 22 videos played to their end never went on to the next one, and nothing recorded why. A play
+     * has its metadata's loads, the one asked as the video loaded (before the play began) too, and a failure is written when it comes.
+     */
+    @Test
+    public void aPlayHasItsMetadatasLoadsTheOneBeforeItsStartToo() throws Exception {
+        Plays.onMetadataAsked("video", Plays.METADATA_START);
+        mNow.addAndGet(300);
+        Plays.onStarted("video", START_TS, true);
+        mNow.addAndGet(1_700);
+        Plays.onMetadataDone("video", Plays.METADATA_FAILED, "HTTP 429");
+
+        assertEquals("a failure is written at once", 1, mPlays.size());
+        JSONObject metadata = mPlays.get(0).getJSONObject("metadata");
+        assertEquals(1, metadata.getInt("loadCount"));
+        JSONObject load = metadata.getJSONArray("loads").getJSONObject(0);
+        assertEquals(WALL_OFFSET_MS + 50_000, load.getLong("ts"));
+        assertEquals(Plays.METADATA_START, load.getString("trigger"));
+        assertEquals(2_000, load.getLong("ms"));
+        assertEquals(Plays.METADATA_FAILED, load.getString("result"));
+        assertEquals("HTTP 429", load.getString("error"));
+
+        // Asked again, still going when the play ends
+        mNow.addAndGet(2_000);
+        Plays.onMetadataAsked("video", Plays.METADATA_RETRY);
+        Plays.onFinish(10_000);
+
+        JSONArray loads = mPlays.get(mPlays.size() - 1).getJSONObject("metadata").getJSONArray("loads");
+        assertEquals(2, loads.length());
+        assertEquals(Plays.METADATA_RETRY, loads.getJSONObject(1).getString("trigger"));
+        assertFalse("going on", loads.getJSONObject(1).has("result"));
+    }
+
+    /**
+     * Another video's loads aren't the play's; another load of the video drops the one going on
+     */
+    @Test
+    public void anotherVideosLoadsArentThePlaysAndANewLoadDropsTheOneGoingOn() throws Exception {
+        Plays.onMetadataAsked("other", Plays.METADATA_START);
+        Plays.onStarted("video", START_TS, true);
+        Plays.onMetadataAsked("video", Plays.METADATA_RETRY);
+        Plays.onMetadataAsked("video", Plays.METADATA_END);
+        mNow.addAndGet(800);
+        Plays.onMetadataDone("video", Plays.METADATA_OK, null);
+        Plays.onMetadataDone("other", Plays.METADATA_FAILED, "can't connect");
+        Plays.onFinish(1_000);
+
+        JSONObject metadata = mPlays.get(mPlays.size() - 1).getJSONObject("metadata");
+        assertEquals(2, metadata.getInt("loadCount"));
+        JSONArray loads = metadata.getJSONArray("loads");
+        assertEquals(Plays.METADATA_CANCELLED, loads.getJSONObject(0).getString("result"));
+        assertEquals(Plays.METADATA_OK, loads.getJSONObject(1).getString("result"));
+        assertEquals(800, loads.getJSONObject(1).getLong("ms"));
+    }
+
+    /**
+     * The end of the video waiting for the next one: written when it begins and when it ends, how long it waited and how it ended; one
+     * still going when another video opened has no outcome
+     */
+    @Test
+    public void theWaitForTheNextVideoIsWrittenWithHowItEnded() throws Exception {
+        Plays.onStarted("video", START_TS, true);
+        mNow.addAndGet(60_000);
+        Plays.onEnded(60_000);
+        Plays.onNextWait(Plays.METADATA_END);
+
+        JSONObject wait = mPlays.get(mPlays.size() - 1).getJSONObject("nextWait");
+        assertEquals(WALL_OFFSET_MS + 110_000, wait.getLong("ts"));
+        assertEquals(Plays.METADATA_END, wait.getString("by"));
+        assertEquals(0, wait.getLong("waitedMs"));
+        assertFalse(wait.has("outcome"));
+
+        mNow.addAndGet(23_000);
+        Plays.onNextWaitEnd(Plays.NEXT_WAIT_GAVE_UP);
+        wait = mPlays.get(mPlays.size() - 1).getJSONObject("nextWait");
+        assertEquals(23_000, wait.getLong("waitedMs"));
+        assertEquals(Plays.NEXT_WAIT_GAVE_UP, wait.getString("outcome"));
+
+        // The Next button waits again; the user opens another video meanwhile
+        mNow.addAndGet(5_000);
+        Plays.onNextWait(Plays.METADATA_NEXT);
+        mNow.addAndGet(9_000);
+        Plays.onNewVideo("another");
+
+        JSONObject last = mPlays.get(mPlays.size() - 1);
+        wait = last.getJSONObject("nextWait");
+        assertEquals(Plays.METADATA_NEXT, wait.getString("by"));
+        assertEquals(9_000, wait.getLong("waitedMs"));
+        assertFalse(wait.has("outcome"));
+        assertEquals(2, wait.getInt("count"));
+        assertEquals(Plays.END_ENDED, last.getString("end"));
+    }
+
     private void usePlaysHooks() {
         Plays.sClock = mNow::get;
         Plays.sWallClock = () -> WALL_OFFSET_MS + mNow.get();

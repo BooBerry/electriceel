@@ -6,6 +6,7 @@ import android.content.Context;
 import com.liskovsoft.googleapi.oauth2.impl.GoogleSignInService;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.sharedutils.rx.RxHelper;
+import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages;
 
 import io.reactivex.disposables.Disposable;
 
@@ -64,7 +65,7 @@ public class GoogleSignInPresenter extends SignInPresenter {
                         error -> {
                             Log.e(TAG, "Sign in error: %s", error.getMessage());
                             if (getView() != null) {
-                                getView().showCode(error.getMessage(), "");
+                                getView().showCode(ErrorMessages.describe(error), "");
                             }
                         },
                         () -> {

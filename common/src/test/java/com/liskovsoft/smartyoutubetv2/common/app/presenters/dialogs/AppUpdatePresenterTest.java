@@ -5,6 +5,7 @@ import android.content.Context;
 
 import com.liskovsoft.appupdatechecker2.AppUpdateChecker;
 import com.liskovsoft.appupdatechecker2.AppUpdateCheckerListener;
+import com.liskovsoft.appupdatechecker2.UpdateCheckException;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlayerFailureLog;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.UpdateErrors;
 
@@ -23,6 +24,7 @@ import org.robolectric.shadows.ShadowToast;
 
 import java.io.File;
 import java.net.UnknownHostException;
+import java.util.Collections;
 import java.time.Duration;
 import java.util.List;
 
@@ -71,11 +73,15 @@ public class AppUpdatePresenterTest {
         idle(1);
         assertEquals(3, mPresenter.mChecks);
         assertNull(ShadowToast.getTextOfLatestToast());
-        fail();
+        // As the checker fails it: the manifest's URL tried, and why
+        mPresenter.onUpdateError(new UpdateCheckException(UpdateCheckException.STAGE_MANIFEST, "can't download the manifest",
+                Collections.singletonList(new UpdateCheckException.Try("https://github.com/cygnusx-1-org/electriceel/releases/manifest.json",
+                        5_000, -1, null, -1, null, new UnknownHostException("github.com"))), null));
 
         idle(60_000);
         assertEquals(3, mPresenter.mChecks);
-        assertEquals("Update error: try again later", ShadowToast.getTextOfLatestToast());
+        // Why, and the server's host: "Update error: try again later" said neither
+        assertEquals("Update error: name not resolved (github.com), try again later", ShadowToast.getTextOfLatestToast());
     }
 
     /**

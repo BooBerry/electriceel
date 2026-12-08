@@ -22,6 +22,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.AppUpdatePre
 import com.liskovsoft.smartyoutubetv2.common.misc.GitHubReleases;
 import com.liskovsoft.smartyoutubetv2.common.misc.GitHubReleases.Release;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
+import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -139,8 +140,8 @@ public class UpdatesSettingsPresenter extends BasePresenter<Void> {
                     Context context = getContext();
 
                     if (context != null) {
-                        // E.g. a timeout's message is null
-                        String reason = error.getMessage() != null ? error.getMessage() : error.getClass().getSimpleName();
+                        // Why, and the server's host, e.g. "timed out (api.github.com)" (see ErrorMessages#describe)
+                        String reason = ErrorMessages.describe(error);
                         MessageHelpers.showLongMessage(context, context.getString(R.string.release_notes_failed, reason));
                     }
                 });

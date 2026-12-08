@@ -1,8 +1,13 @@
 package com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers;
 
+import android.os.Looper;
+
+import com.liskovsoft.googlecommon.common.helpers.NoAnswerException;
 import com.liskovsoft.mediaserviceinterfaces.ContentService;
+import com.liskovsoft.mediaserviceinterfaces.MediaItemService;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItem;
+import com.liskovsoft.mediaserviceinterfaces.data.MediaItemMetadata;
 import com.liskovsoft.sharedutils.prefs.GlobalPreferences;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.BrowseSection;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Playlist;
@@ -10,8 +15,10 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.data.SimpleMediaItem;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.Plays;
 import com.liskovsoft.smartyoutubetv2.common.misc.BrowseProcessorManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.WatchLaterData;
+import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
 import org.junit.After;
 import org.junit.Before;
@@ -28,6 +35,8 @@ import io.reactivex.subjects.PublishSubject;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
+import java.net.SocketTimeoutException;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -38,6 +47,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
+import static org.robolectric.Shadows.shadowOf;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 28)
@@ -59,6 +69,8 @@ public class SuggestionsControllerTest {
     public void tearDown() {
         Playlist.instance().clear();
         WatchLaterData.instance(RuntimeEnvironment.getApplication()).setMode(MediaGroup.TYPE_SHORTS, mShortsWatchLaterMode);
+        // A load of the metadata asked again (see SuggestionsController#METADATA_RETRY_MS)
+        Utils.sHandler.removeCallbacksAndMessages(null);
     }
 
     @Test
@@ -361,6 +373,117 @@ public class SuggestionsControllerTest {
 
             return null;
         }));
+    }
+
+    /**
+     * YFYMBQ6A (electriceel#157): the one load of the video's metadata, which says what plays next, failed behind a proxy and was never
+     * asked again. A failed load is asked again after 2, 5 and 15 s, saying why it failed and the host of the server it failed with, with
+     * no toast for the network's failures; the next video waited for asks a round of its own.
+     */
+    @Test
+    public void aFailedLoadOfTheMetadataIsAskedAgainAfterABackoff() {
+        MetadataController controller = new MetadataController(video("current", null));
+
+        controller.onVideoLoaded(controller.getVideo());
+        assertEquals(1, controller.mLoads.size());
+        assertTrue(controller.isMetadataPending());
+        assertNull(controller.getMetadataError());
+
+        controller.mLoads.get(0).onError(new NoAnswerException("HTTP 429 (www.youtube.com)"));
+        assertEquals("HTTP 429 (www.youtube.com)", controller.getMetadataError());
+        assertTrue("due again", controller.isMetadataPending());
+
+        long[] delays = SuggestionsController.METADATA_RETRY_MS;
+
+        for (int i = 0; i < delays.length; i++) {
+            idle(delays[i] - 1);
+            assertEquals(i + 1, controller.mLoads.size());
+            idle(1);
+            assertEquals(i + 2, controller.mLoads.size());
+            // As RetrofitHelper throws it: the network's error, and the request's URL
+            controller.mLoads.get(i + 1).onError(new IllegalStateException(
+                    "java.net.SocketTimeoutException: timeout, request to https://www.youtube.com/youtubei/v1/next",
+                    new SocketTimeoutException("timeout")));
+        }
+
+        assertEquals("timed out (www.youtube.com)", controller.getMetadataError());
+        assertFalse("none due", controller.isMetadataPending());
+        idle(60_000);
+        assertEquals(4, controller.mLoads.size());
+        assertEquals("said when the next video waits for it", 0, ShadowToast.shownToastCount());
+
+        // The end of the video waits for it: a round of its own
+        controller.requestMetadata(controller.getVideo(), Plays.METADATA_END);
+        assertEquals(5, controller.mLoads.size());
+        controller.mLoads.get(4).onError(new NoAnswerException("refused (www.youtube.com)"));
+        idle(delays[0]);
+        assertEquals(6, controller.mLoads.size());
+    }
+
+    /**
+     * A load going on is waited for: not asked again on top of it. One due later is asked at once.
+     */
+    @Test
+    public void theNextVideoWaitsOnALoadGoingOnAndAsksOneDueAtOnce() {
+        MetadataController controller = new MetadataController(video("current", null));
+        controller.onVideoLoaded(controller.getVideo());
+
+        controller.requestMetadata(controller.getVideo(), Plays.METADATA_NEXT);
+        assertEquals(1, controller.mLoads.size());
+
+        controller.mLoads.get(0).onError(new NoAnswerException("empty answer (www.youtube.com)"));
+        controller.requestMetadata(controller.getVideo(), Plays.METADATA_NEXT);
+        assertEquals(2, controller.mLoads.size());
+        // The one that was due isn't asked as well
+        idle(SuggestionsController.METADATA_RETRY_MS[0]);
+        assertEquals(2, controller.mLoads.size());
+    }
+
+    private static void idle(long ms) {
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ms));
+    }
+
+    /**
+     * Plays a video, with the app's context (see MessageHelpers): each load of its metadata is a subject of its own, in order
+     */
+    private static class MetadataController extends SuggestionsController {
+        private final PlaybackView mPlayer = stub(PlaybackView.class, new HashMap<>());
+        private final Video mVideo;
+        private final List<PublishSubject<MediaItemMetadata>> mLoads = new ArrayList<>();
+
+        private MetadataController(Video video) {
+            mVideo = video;
+            setAltContext(RuntimeEnvironment.getApplication());
+            MediaItemService defaults = stub(MediaItemService.class, new HashMap<>());
+            MediaItemService service = (MediaItemService) Proxy.newProxyInstance(MediaItemService.class.getClassLoader(),
+                    new Class<?>[]{MediaItemService.class}, (proxy, method, args) -> {
+                        if ("getMetadataObserve".equals(method.getName())) {
+                            PublishSubject<MediaItemMetadata> load = PublishSubject.create();
+                            mLoads.add(load);
+                            return load;
+                        }
+
+                        return method.invoke(defaults, args);
+                    });
+
+            try {
+                Field field = SuggestionsController.class.getDeclaredField("mMediaItemService");
+                field.setAccessible(true);
+                field.set(this, service);
+            } catch (Exception e) {
+                throw new IllegalStateException(e);
+            }
+        }
+
+        @Override
+        public PlaybackView getPlayer() {
+            return mPlayer;
+        }
+
+        @Override
+        public Video getVideo() {
+            return mVideo;
+        }
     }
 
     private static class TestController extends SuggestionsController {

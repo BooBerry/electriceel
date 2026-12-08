@@ -55,6 +55,7 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.SearchData;
 import com.liskovsoft.smartyoutubetv2.common.utils.AppDialogUtil;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
+import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
 import com.liskovsoft.youtubeapi.service.YouTubeSignInService;
 import io.reactivex.Observable;
@@ -585,7 +586,7 @@ public class PlayerUIController extends BasePlayerController {
                 }
             }
 
-            MessageHelpers.showLongMessage(getContext(), error.getMessage());
+            MessageHelpers.showLongMessage(getContext(), ErrorMessages.describe(error));
         }, () -> {
             if (!isPlayerVideo(videoId)) {
                 return;
@@ -1476,7 +1477,7 @@ public class PlayerUIController extends BasePlayerController {
         for (NotificationState item : getVideo().notificationStates) {
             items.add(UiOptionItem.from(item.getTitle(), optionItem -> {
                 if (optionItem.isSelected()) {
-                    MediaServiceManager.instance().setNotificationState(item, error -> MessageHelpers.showMessage(getContext(), error.getLocalizedMessage()));
+                    MediaServiceManager.instance().setNotificationState(item, error -> MessageHelpers.showMessage(getContext(), ErrorMessages.describe(error)));
                     // The player may be gone by the time a row is picked (the video is held weakly, see PlaybackPresenter.getVideo)
                     Video video = getVideo();
                     if (video != null) {

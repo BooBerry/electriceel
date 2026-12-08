@@ -29,6 +29,7 @@ import com.liskovsoft.smartyoutubetv2.common.misc.MotherActivity;
 import com.liskovsoft.smartyoutubetv2.common.prefs.KeywordFilterData;
 import com.liskovsoft.smartyoutubetv2.common.utils.SimpleEditDialog;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
+import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -230,7 +231,7 @@ public class KeywordFilterSettingsPresenter extends BasePresenter<Void> {
                     Log.e(TAG, "Can't load the feed %s: %s", feed.getTitle(), error.getMessage());
 
                     if (feedTitles.titles.isEmpty()) {
-                        MessageHelpers.showLongMessage(getContext(), error.getMessage());
+                        MessageHelpers.showLongMessage(getContext(), ErrorMessages.describe(error));
                     } else {
                         showFeedWords(feed, feedTitles.titles);
                     }

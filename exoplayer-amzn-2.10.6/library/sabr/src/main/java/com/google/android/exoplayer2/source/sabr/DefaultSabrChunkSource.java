@@ -35,6 +35,7 @@ import com.google.android.exoplayer2.source.sabr.parser.exceptions.PoTokenError;
 import com.google.android.exoplayer2.source.sabr.parser.exceptions.SabrReloadPlayerError;
 import com.google.android.exoplayer2.source.sabr.parser.exceptions.SabrBackoffError;
 import com.google.android.exoplayer2.source.sabr.parser.exceptions.SabrProtocolError;
+import com.google.android.exoplayer2.source.sabr.parser.exceptions.SabrStreamError;
 import com.google.android.exoplayer2.source.sabr.parser.models.AudioSelector;
 import com.google.android.exoplayer2.source.sabr.parser.models.CaptionSelector;
 import com.google.android.exoplayer2.source.sabr.parser.models.FormatSelector;
@@ -638,6 +639,11 @@ public class DefaultSabrChunkSource implements SabrChunkSource {
         }
 
         Log.e(TAG, "Chunk load failed: " + e.getMessage());
+
+        // Which media server said it: what the user is told names it (see SabrStreamError#getHost)
+        if (cause instanceof SabrStreamError && chunk.dataSpec.uri != null) {
+            ((SabrStreamError) cause).setHost(chunk.dataSpec.uri.getHost());
+        }
 
         // FIX: the server asks for the player response again, e.g. as the session expires about 6 h into a video. The chunk is
         // loaded again with a new session, swapped in while the player plays what it buffered (see SabrManifest#requestSessionRefresh).

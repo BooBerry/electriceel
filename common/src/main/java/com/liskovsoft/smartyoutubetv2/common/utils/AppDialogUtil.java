@@ -1315,7 +1315,7 @@ public class AppDialogUtil {
         // Handle error: Maximum playlist size exceeded (> 5000 items)
         RxHelper.execute(editObserve, error -> {
                     setSelected(playlistInfo, !add);
-                    MessageHelpers.showLongMessage(context, error.getMessage());
+                    MessageHelpers.showLongMessage(context, ErrorMessages.describe(error));
                 },
                 () -> {
                     WatchLaterManager.onPlaylistEdited(context, playlistId, video, add);
