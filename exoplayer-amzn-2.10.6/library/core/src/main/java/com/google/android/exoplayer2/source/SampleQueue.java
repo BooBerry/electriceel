@@ -47,6 +47,27 @@ public class SampleQueue implements TrackOutput {
 
   }
 
+  /**
+   * Told of each sample queued (e.g. to time a video's frames, see ChunkSampleStream#videoSampleListenerFactory), on the loading
+   * thread, and of a reset, on the consuming thread.
+   */
+  public interface SampleListener {
+
+    /**
+     * @param timeUs The sample's presentation time, in decode order.
+     * @param flags The sample's flags, e.g. {@link C#BUFFER_FLAG_KEY_FRAME}.
+     * @param format The sample's format, null if not known.
+     */
+    void onSampleQueued(long timeUs, @C.BufferFlags int flags, @Nullable Format format);
+
+    /**
+     * The samples queued, or the latest of them, are gone: the next ones may be of another time (e.g. after a seek), or loaded
+     * again.
+     */
+    void onReset();
+
+  }
+
   public static final int ADVANCE_FAILED = -1;
 
   private static final int INITIAL_SCRATCH_SIZE = 32;
@@ -72,6 +93,7 @@ public class SampleQueue implements TrackOutput {
   private long totalBytesWritten;
   private boolean pendingSplice;
   private UpstreamFormatChangedListener upstreamFormatChangeListener;
+  @Nullable private volatile SampleListener sampleListener;
 
   /**
    * @param allocator An {@link Allocator} from which allocations for sample data can be obtained.
@@ -106,6 +128,10 @@ public class SampleQueue implements TrackOutput {
    */
   public void reset(boolean resetUpstreamFormat) {
     metadataQueue.reset(resetUpstreamFormat);
+    SampleListener listener = sampleListener;
+    if (listener != null) {
+      listener.onReset();
+    }
     clearAllocationNodes(firstAllocationNode);
     firstAllocationNode = new AllocationNode(0, allocationLength);
     readAllocationNode = firstAllocationNode;
@@ -145,6 +171,10 @@ public class SampleQueue implements TrackOutput {
    */
   public void discardUpstreamSamples(int discardFromIndex) {
     totalBytesWritten = metadataQueue.discardUpstreamSamples(discardFromIndex);
+    SampleListener listener = sampleListener;
+    if (listener != null) {
+      listener.onReset();
+    }
     if (totalBytesWritten == 0 || totalBytesWritten == firstAllocationNode.startPosition) {
       clearAllocationNodes(firstAllocationNode);
       firstAllocationNode = new AllocationNode(totalBytesWritten, allocationLength);
@@ -600,7 +630,22 @@ public class SampleQueue implements TrackOutput {
       pendingSplice = false;
     }
     long absoluteOffset = totalBytesWritten - size - offset;
+    SampleListener listener = sampleListener;
+    int writeIndex = listener != null ? metadataQueue.getWriteIndex() : 0;
     metadataQueue.commitSample(timeUs, flags, absoluteOffset, size, cryptoData);
+    // Not one dropped (e.g. before the keyframe a reset waits for)
+    if (listener != null && metadataQueue.getWriteIndex() > writeIndex) {
+      listener.onSampleQueued(timeUs, flags, metadataQueue.getUpstreamFormat());
+    }
+  }
+
+  /**
+   * Sets a listener told of each sample queued and of each reset.
+   *
+   * @param listener The listener, null for none.
+   */
+  public void setSampleListener(@Nullable SampleListener listener) {
+    sampleListener = listener;
   }
 
   // Private methods.

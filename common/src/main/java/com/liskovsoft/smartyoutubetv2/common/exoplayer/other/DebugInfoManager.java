@@ -412,6 +412,10 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
         String modeSwitch = AfrStatus.getModeSwitch();
         appendRow("AFR mode switch", !isAfrEnabled ? DISABLED : modeSwitch != null ? modeSwitch : "None");
 
+        // 59.94 or 60 fps: YouTube tells both as 60 (see FrameRateMeter)
+        String frameRate = isAfrEnabled ? getAfrFrameRate() : DISABLED;
+        appendRow("AFR frame rate", frameRate != null ? frameRate : NOT_AVAILABLE);
+
         MediaCodecVideoRenderer renderer = mVideoRenderer;
 
         // The app tells the surface its frame rate on Android 12+ only (see AutoFrameRateController#getFrameRateHint). Only for a
@@ -478,8 +482,28 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
     }
 
     /**
-     * See AfrStatus#describeMatch. The frame rate as the AFR takes it (corrected if the user turned the fps correction on), at the
-     * playback speed.<br/>
+     * See AfrStatus#describeFrameRate
+     */
+    @Nullable
+    private String getAfrFrameRate() {
+        Format video = mPlayer.getVideoFormat();
+
+        return video != null ? AfrStatus.describeFrameRate(video.frameRate, getMeasuredFrameRate(video),
+                PlayerData.instance(mContext).isAfrFpsCorrectionEnabled()) : null;
+    }
+
+    /**
+     * Timed from the video's frames (see FrameRateMeter): 0 if not known, -1 if not timed
+     */
+    private float getMeasuredFrameRate(Format video) {
+        FrameRateMeter meter = FrameRateMeter.of(mVideoRenderer);
+
+        return meter != null ? meter.getFrameRate(video.id, video.frameRate) : -1;
+    }
+
+    /**
+     * See AfrStatus#describeMatch. The frame rate as the AFR takes it (timed from the frames, or corrected if the user turned the fps
+     * correction on, see AutoFrameRateHelper#getPlayFrameRate), at the playback speed.<br/>
      * FIX: the display's mode as read for the rows above (see mCurrentMode), not read from the system a second time each second
      */
     @Nullable
@@ -491,8 +515,8 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
             return null;
         }
 
-        float frameRate = AutoFrameRateHelper.getCorrectedFrameRate(video.frameRate, PlayerData.instance(mContext).isAfrFpsCorrectionEnabled())
-                * mPlayer.getPlaybackParameters().speed;
+        float frameRate = AutoFrameRateHelper.getPlayFrameRate(video.frameRate, getMeasuredFrameRate(video),
+                PlayerData.instance(mContext).isAfrFpsCorrectionEnabled()) * mPlayer.getPlaybackParameters().speed;
 
         return AfrStatus.describeMatch(frameRate, mode.getRefreshRate());
     }
