@@ -288,7 +288,7 @@ public final class SyncedSettings {
 
         section("Interface", MainUIData.MAIN_UI_DATA, true);
         // Not: 1 and 2 the grid and UI scales (the screen's), 31 and 33 markers
-        add("ui.colorScheme", 3, Type.INT, "Color scheme");
+        add("ui.colorScheme", 3, Type.INT, "Theme");
         add("ui.cardMultilineTitle", 4, Type.BOOL, "Card titles on several lines");
         add("ui.channelCategorySorting", 5, Type.INT, "Channels sorting");
         add("ui.playlistsStyle", 6, Type.INT, "Playlists style");
@@ -421,9 +421,14 @@ public final class SyncedSettings {
                 "Repeat the video", PlayerData.PLAYBACK_MODE_SHUFFLE, "Shuffle any playlist", PlayerData.PLAYBACK_MODE_LIST,
                 "Play only the playlist's videos", PlayerData.PLAYBACK_MODE_REVERSE_LIST, "Playlist or channel in reverse order",
                 PlayerData.PLAYBACK_MODE_PAUSE, "Pause after each video", PlayerData.PLAYBACK_MODE_CLOSE, "Stop after one video");
-        // MainUIData's color schemes, by id
+        // MainUIData's color schemes, by id: the gradient ones (GradientThemes) and Custom (CustomTheme) after the others
         choices("ui.colorScheme", 8, "Electric Blue", 0, "Teal", 4, "Teal (OLED)", 2, "Red", 1, "Dark Grey", 3, "Dark Grey (OLED)",
-                5, "Dark Grey (monochrome)", 6, "Dark Blue", 7, "Dark Blue (OLED)");
+                5, "Dark Grey (monochrome)", 6, "Dark Blue", 7, "Dark Blue (OLED)",
+                20, "Sunset", 21, "Chroma Glow", 22, "Forest", 23, "Crimson Moon", 24, "Midnight Indigo", 25, "Mars",
+                26, "Dusk", 27, "Under the Sea", 28, "Retro Storm", 29, "Neon Nights", 30, "Strawberry Lemonade", 31, "Aurora",
+                32, "Sepia", 33, "Blue Twilight", 34, "Synthwave", 35, "Moon", 36, "Mint Apple", 37, "Citrus Sherbet",
+                38, "Retro Raincloud", 39, "Hanami", 40, "Sunrise", 41, "Cotton Candy", 42, "Lofi Vibes", 43, "Desert Khaki",
+                44, "Memory Lane", 45, "Custom");
         choices("ui.channelCategorySorting", MainUIData.CHANNEL_SORTING_NEW_CONTENT, "New content", MainUIData.CHANNEL_SORTING_NAME,
                 "Alphabetically", MainUIData.CHANNEL_SORTING_LAST_VIEWED, "Last viewed", MainUIData.CHANNEL_SORTING_DEFAULT, "Default");
         choices("ui.addToPlaylistSorting", MainUIData.ADD_TO_PLAYLIST_SORTING_NAME, "Alphabetically",

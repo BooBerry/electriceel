@@ -30,7 +30,7 @@
             android:layout_gravity="center"
             android:importantForAccessibility="no"
             android:src="@drawable/modern_ic_add"
-            app:tint="?attr/modernTextPrimary"
+            app:tint="?attr/modernForeground"
             android:visibility="gone" />
     </com.liskovsoft.smartyoutubetv2.tv.ui.modern.widgets.ModernRingFrame>
 

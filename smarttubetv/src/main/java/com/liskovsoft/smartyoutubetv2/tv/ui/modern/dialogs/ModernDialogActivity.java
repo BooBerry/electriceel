@@ -83,12 +83,8 @@ public class ModernDialogActivity extends AppDialogActivity {
 
         // Lists of the panels (added by fragments at any time) fade at the edges instead of cutting rows
         View decor = getWindow().getDecorView();
-        int color = ModernColorScheme.background(this);
-        // A page's lists fade into the page's own background (the classic one of the scheme in the hybrid skin, see
-        // ModernDialogPageView), a panel's into the panel's
-        int pageColor = ModernColorScheme.shelfBackground(this);
         int length = getResources().getDimensionPixelSize(R.dimen.modern_panel_fading_edge);
-        decor.getViewTreeObserver().addOnGlobalLayoutListener(() -> ModernEdgeFade.attachAll(decor, mPage != null ? pageColor : color, length));
+        decor.getViewTreeObserver().addOnGlobalLayoutListener(() -> ModernEdgeFade.attachAll(decor, length));
     }
 
     @Override
@@ -130,7 +126,7 @@ public class ModernDialogActivity extends AppDialogActivity {
     }
 
     /**
-     * A skin or a color scheme picked on the page (e.g. Skins, Color scheme options): it's made again in it at once, its pages
+     * A skin or a color scheme picked on the page (e.g. Skins, Theme): it's made again in it at once, its pages
      * as they were, the list the pick was made in included. Not a panel's: its dialog's data goes with it (see
      * AppDialogActivity.isRecreatedOnThemeOrLocaleChange).
      */
@@ -170,7 +166,7 @@ public class ModernDialogActivity extends AppDialogActivity {
             }
 
             if (reopen != null) {
-                MotherActivity.runAfterSkinReplaced(reopen);
+                MotherActivity.runWhenScreenBack(reopen);
             }
 
             finish();

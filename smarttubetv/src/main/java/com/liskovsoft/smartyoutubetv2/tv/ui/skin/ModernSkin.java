@@ -1,6 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.skin;
 
 import android.app.Activity;
+import android.content.Context;
 
 import com.liskovsoft.smartyoutubetv2.common.app.views.AppDialogView;
 import com.liskovsoft.smartyoutubetv2.common.app.views.BrowseView;
@@ -11,6 +12,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.views.SearchView;
 import com.liskovsoft.smartyoutubetv2.common.app.views.SettingsCardsView;
 import com.liskovsoft.smartyoutubetv2.common.app.views.SignInView;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
+import com.liskovsoft.smartyoutubetv2.common.utils.DialogLook;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.ui.browse.BrowseActivity;
 import com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.AppDialogActivityOpaque;
@@ -23,6 +25,7 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.modern.browse.ModernBrowseActivity;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.channel.ModernChannelActivity;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.channel.ModernChannelUploadsActivity;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.dialogs.ModernDialogActivity;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.dialogs.ModernDialogLook;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.playback.ModernPlaybackActivity;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.search.ModernSearchActivity;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.signin.ModernSignInActivity;
@@ -122,5 +125,10 @@ public class ModernSkin implements Skin {
     public boolean prefetchesFocusedVideo() {
         // Off until a measured start time justifies the requests it makes (see SKINS-PLAN.md, Phase 5)
         return false;
+    }
+
+    @Override
+    public DialogLook getDialogLook(Context context) {
+        return ModernDialogLook.ofScheme(context);
     }
 }

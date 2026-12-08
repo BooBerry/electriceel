@@ -35,7 +35,7 @@
             android:layout_marginBottom="@dimen/lb_preference_item_primary_text_margin_bottom"
             android:fontFamily="sans-serif"
             android:textStyle="italic"
-            android:textColor="?attr/modernPrefItemTextColor"
+            android:textColor="?attr/modernPrefNoteTextColor"
             android:textSize="@dimen/lb_preference_item_primary_text_size"/>
         <Space android:layout_width="0dp" android:layout_height="@dimen/lb_preference_item_text_space_bottom" />
     </LinearLayout>

@@ -151,7 +151,8 @@ public class GradientSliderView extends View {
 
         float thumbRadius = hasFocus() ? 9f * dp : 7f * dp;
         mThumbPaint.setColor(hasFocus() ? (mLightMode ? 0xFF0F0F0F : Color.WHITE) : mAccentColor);
-        mThumbBorderPaint.setColor(hasFocus() ? mAccentColor : (mLightMode ? Color.WHITE : 0xFF141414));
+        // Focused, white (dark when light) in its ring, its edge as at rest: the accent never marks the focus
+        mThumbBorderPaint.setColor(mLightMode ? Color.WHITE : 0xFF141414);
         canvas.drawCircle(thumbX, cy, thumbRadius, mThumbPaint);
         canvas.drawCircle(thumbX, cy, thumbRadius, mThumbBorderPaint);
     }

@@ -18,6 +18,7 @@ import android.util.SparseArray;
 import android.view.View;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 
 import com.liskovsoft.smartyoutubetv2.tv.R;
 
@@ -94,27 +95,45 @@ public class ModernGradientDrawable extends Drawable {
      * The gradient of the view's background (this drawable) spans the window, kept as the view moves or resizes.
      */
     public static void anchorToWindow(View view) {
+        anchorTo(view, null);
+    }
+
+    /**
+     * As {@link #anchorToWindow(View)}, the gradient spanning a view around this one instead of the window (e.g. the screen in
+     * miniature of the custom theme editor's preview, its side menu over it)
+     *
+     * @param frame null: the window
+     */
+    public static void anchorTo(View view, @Nullable View frame) {
+        boolean listening = view.getTag(R.id.modern_window_gradient) != null;
+        // What the gradient spans: where the listener finds it
+        view.setTag(R.id.modern_window_gradient, frame != null ? frame : Boolean.TRUE);
         updateFrame(view);
 
         // Once per view: the listener finds whichever gradient the view has then
-        if (view.getTag(R.id.modern_window_gradient) == null) {
-            view.setTag(R.id.modern_window_gradient, Boolean.TRUE);
+        if (!listening) {
             view.addOnLayoutChangeListener((v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> updateFrame(v));
         }
     }
 
     private static void updateFrame(View view) {
-        View root = view.getRootView();
+        Object anchor = view.getTag(R.id.modern_window_gradient);
+        View frame = anchor instanceof View ? (View) anchor : view.getRootView();
 
         // Not by isLaidOut(): the view is laid out only after its layout listeners (View#layout), the first frame would be missed
-        if (!(view.getBackground() instanceof ModernGradientDrawable) || view.getWidth() == 0 || root.getWidth() == 0) {
+        if (!(view.getBackground() instanceof ModernGradientDrawable) || view.getWidth() == 0 || frame.getWidth() == 0) {
             return;
         }
 
+        // The window's at (0, 0)
         int[] location = new int[2];
         view.getLocationInWindow(location);
+        int[] origin = new int[2];
+        frame.getLocationInWindow(origin);
+        int left = origin[0] - location[0];
+        int top = origin[1] - location[1];
         ((ModernGradientDrawable) view.getBackground()).setFrame(
-                new Rect(-location[0], -location[1], root.getWidth() - location[0], root.getHeight() - location[1]));
+                new Rect(left, top, left + frame.getWidth(), top + frame.getHeight()));
     }
 
     private static Bitmap image(Resources resources, GradientTheme theme) {

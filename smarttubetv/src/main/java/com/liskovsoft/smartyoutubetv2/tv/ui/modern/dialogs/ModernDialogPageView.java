@@ -2,14 +2,13 @@ package com.liskovsoft.smartyoutubetv2.tv.ui.modern.dialogs;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Typeface;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
-import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
-import android.graphics.drawable.StateListDrawable;
 import android.text.StaticLayout;
 import android.text.TextPaint;
 import android.text.TextUtils;
@@ -88,7 +87,8 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
     private final List<View> mStartColumn = new ArrayList<>();
     private final int mStartColumnTop;
     /**
-     * The end column (its rows, the divider): beside the search bar, the start column's, from its top
+     * The end column (its long text, the divider; its rows, see #fitOptions): beside the search bar, the start column's, from
+     * its top
      */
     private final List<View> mEndColumn = new ArrayList<>();
     private final int mEndColumnTop;
@@ -136,8 +136,23 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
     private boolean mIsTransparent;
     private boolean mIsOverlay;
     private boolean mIsPaused;
+    /**
+     * The page's options are color scheme tiles (see #isSwatchList, #fitOptions)
+     */
+    private boolean mIsSwatchList;
     private boolean mIsSwatchPreviewed;
+    /**
+     * The tone of the page (light or dark): the one of the scheme previewed while its tile is focused (see #applyTone)
+     */
     private boolean mPreviewLight;
+    /**
+     * The tone of the activity's theme, the one its layouts take their colors in
+     */
+    private final boolean mThemeLight;
+    /**
+     * The theme of the other tone, while a tile of a scheme of it is focused (see #toneContext)
+     */
+    private Context mOtherTone;
     private int mId;
 
     /**
@@ -286,7 +301,8 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
         mActivity = activity;
         mRequestedPath = requestedPath;
         mPresenter = AppDialogPresenter.instance(activity);
-        mPreviewLight = ModernColorScheme.isLight(activity);
+        mThemeLight = ModernColorScheme.isLight(activity);
+        mPreviewLight = mThemeLight;
         applyPageBackground();
         LayoutInflater.from(activity).inflate(R.layout.modern_dialog_page, this, true);
 
@@ -319,7 +335,6 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
         mStartColumn.add(mMenus);
         mEndColumnTop = ModernSearchColumns.endColumnTop(mTitle);
         mEndColumn.add(findViewById(R.id.modern_dialog_page_divider));
-        mEndColumn.add(mOptions);
         mEndColumn.add(mText);
 
         // The search bar as on every settings screen: in the start column, as wide as its own while it's in use, over the end one
@@ -440,9 +455,40 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
      * The title as laid out taller than a line (two lines): the content goes down as much as the search bar does
      */
     private void followTitle() {
-        int extra = Math.max(0, mTitle.getHeight() - mTitle.getMinHeight());
-        setTop(mStartColumn, mStartColumnTop + extra);
-        setTop(mEndColumn, mEndColumnTop + extra);
+        setTop(mStartColumn, mStartColumnTop + titleExtra());
+        setTop(mEndColumn, mEndColumnTop + titleExtra());
+        fitOptions();
+    }
+
+    private int titleExtra() {
+        return Math.max(0, mTitle.getHeight() - mTitle.getMinHeight());
+    }
+
+    /**
+     * The rows in the end column, from its top, as wide as the rows of a settings screen. The color scheme tiles (see
+     * isSwatchList) cover all of the end column instead, to the title's margin at its end (as a QR code's page): in a grid
+     * larger than them by some room on each side (out of sight, they're where the rows would be), for the focused one, larger,
+     * and the check of the one picked, out of its corner (see SwatchHolder). The grid's edges cut what's out of it.
+     */
+    private void fitOptions() {
+        int room = mIsSwatchList ? getResources().getDimensionPixelSize(R.dimen.modern_swatch_room) : 0;
+        int width = mIsSwatchList ? ViewGroup.LayoutParams.MATCH_PARENT : getResources().getDimensionPixelSize(R.dimen.modern_dialog_page_options_width);
+        int start = getResources().getDimensionPixelSize(R.dimen.modern_dialog_page_details_x) - room;
+        int end = mIsSwatchList ? getResources().getDimensionPixelSize(R.dimen.modern_settings_title_x) - room : 0;
+        int top = mEndColumnTop + titleExtra() - room;
+        MarginLayoutParams params = (MarginLayoutParams) mOptions.getLayoutParams();
+
+        if (params.width != width || params.getMarginStart() != start || params.getMarginEnd() != end || params.topMargin != top) {
+            params.width = width;
+            params.setMarginStart(start);
+            params.setMarginEnd(end);
+            params.topMargin = top;
+            mOptions.setLayoutParams(params);
+        }
+
+        mOptions.setPaddingRelative(room, room, room, mOptions.getPaddingBottom());
+        // The check stands out of its tile: not cut at the tile's edges (rows draw in theirs)
+        mOptions.setClipChildren(!mIsSwatchList);
     }
 
     private static void setTop(List<View> views, int top) {
@@ -867,6 +913,8 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
         mMenusAdapter.setRows(page.isMenus ? rows : Collections.emptyList());
         mMenuPreview.setVisibility(page.isMenus ? View.VISIBLE : View.GONE);
         boolean swatchList = !page.isMenus && page.list != null && isSwatchList(page.list);
+        mIsSwatchList = swatchList;
+        fitOptions();
         mOptions.setNumColumns(swatchList ? SWATCH_COLUMNS : 1);
         mOptions.setHorizontalSpacing(swatchList ? getResources().getDimensionPixelSize(R.dimen.modern_swatch_gap) : 0);
         mOptions.setVerticalSpacing(getResources().getDimensionPixelSize(swatchList ? R.dimen.modern_swatch_gap : R.dimen.modern_dialog_page_row_gap));
@@ -903,8 +951,9 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
         }
 
         int selected = focusable(adapter, clamp(position, adapter));
-        grid.setSelectedPosition(selected);
-        grid.requestFocus();
+        // The row itself focused, once it's laid out: the focus given to the grid goes to its first row in sight instead, not to
+        // the one selected (FOCUS_SCROLL_ITEM, see setupGrid), e.g. Customize theme when Theme opens again after it
+        grid.setSelectedPosition(selected, holder -> holder.itemView.requestFocus());
 
         // Its row may take the focus before it's bound: the preview of a page of menus is filled now
         if (page.isMenus) {
@@ -1452,7 +1501,8 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
     }
 
     /**
-     * Switches page chrome and visible rows between dark and light palettes while previewing color-scheme swatches.
+     * The page and its rows in the colors of a light or a dark scheme, as the scheme previewed (see #previewSwatch): the colors
+     * of its layouts, from the theme of that tone
      */
     private void applyTone(boolean light) {
         if (mPreviewLight == light) {
@@ -1460,19 +1510,35 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
         }
 
         mPreviewLight = light;
-        int primary = ContextCompat.getColor(mActivity, light ? R.color.modern_on_light : R.color.modern_text_primary);
-        int secondary = ContextCompat.getColor(mActivity, light ? R.color.modern_text_secondary_light : R.color.modern_text_secondary);
-        int surface10 = ContextCompat.getColor(mActivity, light ? R.color.modern_black_10 : R.color.modern_white_10);
+        Context tone = toneContext(light);
+        int primary = ModernColorScheme.textPrimary(tone);
+        int secondary = ModernColorScheme.textSecondary(tone);
 
         mTitle.setTextColor(primary);
         mMenuPreviewTitle.setTextColor(primary);
         mMenuPreviewDescription.setTextColor(secondary);
         mTextContent.setTextColor(primary);
         mPreviewCaption.setTextColor(secondary);
-        mDivider.setBackgroundColor(surface10);
+        mDivider.setBackgroundColor(ModernColorScheme.surface10(tone));
 
         applyToneToGrid(mMenus, light);
         applyToneToGrid(mOptions, light);
+    }
+
+    /**
+     * The colors of the light or the dark tone: the activity's own for the tone of its theme, a theme of the other one (see
+     * ModernColorScheme.panelTone) while a tile of a scheme of that tone is focused
+     */
+    private Context toneContext(boolean light) {
+        if (light == mThemeLight) {
+            return mActivity;
+        }
+
+        if (mOtherTone == null) {
+            mOtherTone = ModernColorScheme.panelTone(mActivity, light);
+        }
+
+        return mOtherTone;
     }
 
     private void applyToneToGrid(VerticalGridView grid, boolean light) {
@@ -1610,7 +1676,7 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
         @Override
         public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
             if (!mIsCard && viewType == VIEW_TYPE_SWATCH) {
-                return new SwatchHolder(new FrameLayout(parent.getContext()), this);
+                return new SwatchHolder(new SwatchTile(parent.getContext()), this);
             }
 
             int layout = mIsCard ? R.layout.modern_settings_row : R.layout.modern_dialog_page_row;
@@ -1646,6 +1712,10 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
         private final View mMark;
         private final int mMinHeight;
         private final Typeface mTitleTypeface;
+        /**
+         * The tone its colors are of (see #applyTone): the theme's, as inflated
+         */
+        private boolean mLight = mThemeLight;
 
         RowHolder(View view, RowAdapter adapter) {
             super(view);
@@ -1753,44 +1823,33 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
             applyTone(mPreviewLight);
         }
 
+        /**
+         * In the colors of the light or the dark tone (see ModernDialogPageView#applyTone): its layout's, from the theme of that
+         * tone. Only when the tone changes: a row of the theme's tone keeps the ones it was inflated with.
+         */
         void applyTone(boolean light) {
-            int primary = ContextCompat.getColor(mActivity, light ? R.color.modern_on_light : R.color.modern_text_primary);
-            int pill = ContextCompat.getColor(mActivity, light ? R.color.modern_on_light : R.color.modern_rail_selected_pill);
-            int onPill = ContextCompat.getColor(mActivity, light ? R.color.modern_text_primary : R.color.modern_on_light);
-            int summaryFocused = ContextCompat.getColor(mActivity, light ? R.color.modern_text_secondary_on_dark_pill : R.color.modern_text_on_light_secondary);
-            int summaryUnfocused = ContextCompat.getColor(mActivity, light ? R.color.modern_icon_inactive_light : R.color.modern_icon_inactive);
-            int surface10 = ContextCompat.getColor(mActivity, light ? R.color.modern_black_10 : R.color.modern_white_10);
-            float radius = getResources().getDimension(R.dimen.modern_rail_item_radius);
+            if (mLight == light) {
+                return;
+            }
 
-            StateListDrawable bg = new StateListDrawable();
-            bg.addState(new int[] {android.R.attr.state_focused}, roundedRect(pill, radius));
-            bg.addState(new int[] {android.R.attr.state_activated}, roundedRect(surface10, radius));
-            bg.addState(new int[] {}, new ColorDrawable(Color.TRANSPARENT));
-            itemView.setBackground(bg);
-
-            ColorStateList pillText = new ColorStateList(
-                    new int[][] {new int[] {android.R.attr.state_focused}, new int[] {}},
-                    new int[] {onPill, primary});
+            mLight = light;
+            Context tone = toneContext(light);
+            itemView.setBackground(ContextCompat.getDrawable(tone,
+                    mIsCard ? R.drawable.modern_settings_row_bg : R.drawable.modern_dialog_page_row_bg));
+            ColorStateList pillText = ContextCompat.getColorStateList(tone, R.color.modern_pill_text);
             mTitle.setTextColor(pillText);
+
             if (mIndicator != null) {
                 ImageViewCompat.setImageTintList(mIndicator, pillText);
             }
-            if (mSummary != null) {
-                mSummary.setTextColor(new ColorStateList(
-                        new int[][] {new int[] {android.R.attr.state_focused}, new int[] {}},
-                        new int[] {summaryFocused, summaryUnfocused}));
-            }
-            if (mSeparator != null) {
-                mSeparator.setBackgroundColor(surface10);
-            }
-        }
 
-        private GradientDrawable roundedRect(int color, float radius) {
-            GradientDrawable d = new GradientDrawable();
-            d.setShape(GradientDrawable.RECTANGLE);
-            d.setColor(color);
-            d.setCornerRadius(radius);
-            return d;
+            if (mSummary != null) {
+                mSummary.setTextColor(ContextCompat.getColorStateList(tone, R.color.modern_pref_summary));
+            }
+
+            if (mSeparator != null) {
+                mSeparator.setBackgroundColor(ModernColorScheme.surface10(tone));
+            }
         }
     }
 
@@ -1806,13 +1865,11 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
 
         SwatchHolder(FrameLayout view, RowAdapter adapter) {
             super(view);
-            int columnsWidth = getResources().getDimensionPixelSize(R.dimen.modern_dialog_page_options_width);
-            int gap = getResources().getDimensionPixelSize(R.dimen.modern_swatch_gap);
-            int size = (columnsWidth - gap * (SWATCH_COLUMNS - 1)) / SWATCH_COLUMNS;
-            view.setLayoutParams(new RecyclerView.LayoutParams(size, size));
+            // As wide as a column of the grid, as tall (see SwatchTile). Not RecyclerView's params: the grid's layout manager
+            // (leanback's) takes only its own, made from these (generateLayoutParams).
+            view.setLayoutParams(new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             view.setFocusable(true);
             view.setFocusableInTouchMode(true);
-            view.setClipToPadding(false);
 
             mRing = new View(view.getContext());
             view.addView(mRing, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
@@ -1886,7 +1943,7 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
         }
 
         /**
-         * White while focused, the accent around the scheme picked, none otherwise
+         * The focused pill's color while focused (white, dark on a light page), the accent around the scheme picked, none otherwise
          */
         private void updateRing(boolean focused, boolean checked) {
             if (!focused && !checked) {
@@ -1898,9 +1955,22 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
             ring.setCornerRadius(getResources().getDimension(R.dimen.modern_swatch_radius));
             ring.setColor(Color.TRANSPARENT);
             ring.setStroke(getResources().getDimensionPixelSize(R.dimen.modern_focus_ring_width),
-                    focused ? ContextCompat.getColor(mActivity, mPreviewLight ? R.color.modern_on_light : R.color.modern_rail_selected_pill)
-                            : ModernColorScheme.accent(mActivity));
+                    focused ? ModernColorScheme.focusedPill(toneContext(mPreviewLight)) : ModernColorScheme.accent(mActivity));
             mRing.setBackground(ring);
+        }
+    }
+
+    /**
+     * A color scheme's tile: as tall as the grid makes it wide, its columns sharing the end column (see fitOptions)
+     */
+    private static final class SwatchTile extends FrameLayout {
+        SwatchTile(Context context) {
+            super(context);
+        }
+
+        @Override
+        protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+            super.onMeasure(widthMeasureSpec, widthMeasureSpec);
         }
     }
 }

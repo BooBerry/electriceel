@@ -58,8 +58,8 @@ public class MotherActivity extends FragmentActivity {
     // Make static in case Don't keep activities enabled in Developer settings
     // The activities alive, so the one behind the settings panel takes a picked theme at once (see onThemePicked)
     private static final Set<MotherActivity> sInstances = Collections.newSetFromMap(new WeakHashMap<>());
-    // See runAfterSkinReplaced
-    private static Runnable sAfterSkinReplaced;
+    // See runWhenScreenBack
+    private static Runnable sWhenScreenBack;
     private static List<OnPermissions> mOnPermissions;
     private static List<OnResult> mOnResults;
     private long mLastKeyDownTime;
@@ -307,10 +307,10 @@ public class MotherActivity extends FragmentActivity {
 
         recreateIfThemeOrLocaleChanged(true);
 
-        // The first screen of the picked skin, not one replaced or recreated for it
-        if (sAfterSkinReplaced != null && !isFinishing() && !isThemeOrLocaleStale()) {
-            Runnable action = sAfterSkinReplaced;
-            sAfterSkinReplaced = null;
+        // Up to date: not one left, nor one replaced or recreated for a picked skin or theme
+        if (sWhenScreenBack != null && !isFinishing() && !isThemeOrLocaleStale()) {
+            Runnable action = sWhenScreenBack;
+            sWhenScreenBack = null;
             action.run();
         }
 
@@ -463,16 +463,17 @@ public class MotherActivity extends FragmentActivity {
 
     /**
      * Override for an activity a skin with other screens can be picked on (e.g. Classic, on a settings page that skin doesn't
-     * have) to give way to them at once (see runAfterSkinReplaced)
+     * have) to give way to them at once (see runWhenScreenBack)
      */
     protected void onOtherScreensSkinPicked() {
     }
 
     /**
-     * Run once the first screen of the picked skin comes back (e.g. the panel the skin was picked on, opened again in it)
+     * Run once a screen comes back, up to date: e.g. the first screen of a picked skin (the panel the skin was picked on, opened
+     * again in it), the screen under a settings page left for another screen (the page opened again over it as that one is left)
      */
-    public static void runAfterSkinReplaced(Runnable action) {
-        sAfterSkinReplaced = action;
+    public static void runWhenScreenBack(Runnable action) {
+        sWhenScreenBack = action;
     }
 
     /**

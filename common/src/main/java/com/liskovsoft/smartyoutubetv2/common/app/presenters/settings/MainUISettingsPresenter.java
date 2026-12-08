@@ -2,6 +2,7 @@ package com.liskovsoft.smartyoutubetv2.common.app.presenters.settings;
 
 import android.content.Context;
 import android.os.Build;
+import android.text.TextUtils;
 
 import com.liskovsoft.leanbackassistant.media.ClipService;
 import com.liskovsoft.mediaserviceinterfaces.data.ItemGroup;
@@ -26,7 +27,6 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.service.SidebarServi
 import com.liskovsoft.smartyoutubetv2.common.app.views.CustomThemeView;
 import com.liskovsoft.smartyoutubetv2.common.app.views.ViewManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AccountsData;
-import com.liskovsoft.smartyoutubetv2.common.prefs.CustomTheme;
 import com.liskovsoft.smartyoutubetv2.common.prefs.DeArrowData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.WatchLaterData;
@@ -55,6 +55,10 @@ import java.util.Map.Entry;
 import java.util.Set;
 
 public class MainUISettingsPresenter extends BasePresenter<Void> {
+    /**
+     * See takeColorsOpener
+     */
+    private static Runnable sColorsOpener;
     private final MainUIData mMainUIData;
     private final GeneralData mGeneralData;
     private final DeArrowData mDeArrowData;
@@ -95,10 +99,10 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
     }
 
     /**
-     * The Color scheme options card of the User interface settings, in General (was in General)
+     * The Theme card of the User interface settings (was Color scheme options, in General)
      */
     public void showColors() {
-        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.settings_color_scheme_options),
+        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.color_scheme),
                 this::appendColorsRows, mOnFinish);
     }
 
@@ -106,8 +110,8 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
      * The rows of the panel showColors shows (see SettingsPanel)
      */
     public void appendColorsRows(SettingsRows rows) {
-        appendCustomThemeButton(rows);
         appendColorScheme(rows);
+        appendCustomThemeButton(rows);
     }
 
     private void appendCustomThemeButton(SettingsRows rows) {
@@ -117,8 +121,55 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
 
         OptionItem customise = UiOptionItem.from(
                 getContext().getString(R.string.settings_custom_theme),
-                option -> ViewManager.instance(getContext()).startView(CustomThemeView.class));
+                option -> {
+                    sColorsOpener = colorsOpener(option);
+                    ViewManager.instance(getContext()).startView(CustomThemeView.class);
+                });
         rows.appendSingleButton(customise);
+    }
+
+    /**
+     * Theme as it's shown now (its titles, see SettingsCatalog), the row focused
+     */
+    private Runnable colorsOpener(OptionItem row) {
+        AppDialogPresenter dialog = AppDialogPresenter.instance(getContext());
+        CharSequence prefix = dialog.getTitlePrefix();
+        CharSequence path = dialog.getTitlePath();
+        boolean nestedTitles = dialog.isNestedTitlesEnabled();
+        // As its card opened it: built again unseen when settings change under it (see SettingsItem.setRebuildable)
+        Runnable rebuild = dialog.getRebuild();
+        CharSequence title = row.getTitle();
+
+        return () -> {
+            dialog.setTitlePrefix(prefix);
+            dialog.setTitlePath(path);
+            dialog.enableNestedTitles(nestedTitles);
+            dialog.setRebuild(rebuild);
+            dialog.setFocusedItemMatcher((category, item) -> TextUtils.equals(item.getTitle(), title));
+
+            try {
+                showColors();
+            } finally {
+                // Only the panel opened right away
+                dialog.setTitlePrefix(null);
+                dialog.setTitlePath(null);
+                dialog.enableNestedTitles(false);
+                // Kept by the panel shown (see AppDialogPresenter.showDialog): never another dialog's
+                dialog.setRebuild(null);
+            }
+        };
+    }
+
+    /**
+     * Back from the custom theme editor: Theme, as the editor was opened from it (Customize theme). It closed
+     * as the editor opened: a dialog doesn't stay under another screen (see AppDialogActivity.onUserLeaveHint).
+     *
+     * @return null when the editor wasn't opened from it, or was already left
+     */
+    public static Runnable takeColorsOpener() {
+        Runnable opener = sColorsOpener;
+        sColorsOpener = null;
+        return opener;
     }
 
     /**
@@ -1029,7 +1080,7 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
     private void appendColorScheme(SettingsRows settingsPresenter) {
         List<ColorScheme> colorSchemes = mMainUIData.getColorSchemes();
 
-        settingsPresenter.appendRadioCategory(getContext().getString(R.string.settings_color_scheme_options), fromColorSchemes(colorSchemes));
+        settingsPresenter.appendRadioCategory(getContext().getString(R.string.color_scheme), fromColorSchemes(colorSchemes));
     }
 
     private List<OptionItem> fromColorSchemes(List<ColorScheme> colorSchemes) {
@@ -1045,12 +1096,9 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
 
             OptionItem schemeOption = UiOptionItem.from(
                     getContext().getString(colorScheme.nameResId),
-                    // The screen behind the panel takes the new colors at once, the others as they come back (see MotherActivity)
+                    // The screen behind the panel takes the new colors at once, the others as they come back (see MotherActivity).
+                    // Custom as any other: its theme, the default one until one is made (Customize theme, below the list).
                     option -> {
-                        if (colorScheme.id == CustomTheme.CUSTOM_SCHEME_ID && !mMainUIData.hasCustomTheme()) {
-                            ViewManager.instance(getContext()).startView(CustomThemeView.class);
-                            return;
-                        }
                         mMainUIData.setColorScheme(colorScheme);
                         MotherActivity.onThemePicked(getContext());
                     },

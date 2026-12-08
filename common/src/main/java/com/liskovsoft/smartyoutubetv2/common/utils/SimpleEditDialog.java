@@ -9,6 +9,7 @@ import android.text.method.DigitsKeyListener;
 import android.view.KeyEvent;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
 import androidx.annotation.VisibleForTesting;
@@ -16,6 +17,7 @@ import androidx.appcompat.app.AlertDialog;
 import com.liskovsoft.sharedutils.helpers.KeyHelpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.smartyoutubetv2.common.R;
+import com.liskovsoft.smartyoutubetv2.common.misc.Skins;
 
 public class SimpleEditDialog {
     /**
@@ -58,7 +60,7 @@ public class SimpleEditDialog {
      * A search, e.g. inside a channel: the keyboard's corrections as the search setting has them (off by default)
      */
     public static void showSearch(Context context, String dialogTitle, String defaultValue, OnChange onChange) {
-        show(context, dialogTitle, dialogTitle, defaultValue, onChange, null, InputType.TYPE_NULL, null, null, false, true);
+        show(context, dialogTitle, dialogTitle, defaultValue, onChange, null, InputType.TYPE_NULL, null, null, false, true, null);
     }
 
     /**
@@ -77,6 +79,17 @@ public class SimpleEditDialog {
     }
 
     /**
+     * As {@link #showUrl(Context, String, String, String, OnChange)}, in the look of the screen it's shown on (e.g. the custom theme
+     * editor's), not the skin's
+     */
+    public static void showUrl(Context context, String dialogTitle, String dialogHint, String defaultValue, OnChange onChange,
+                               DialogLook look) {
+        show(context, dialogTitle, dialogHint, defaultValue, onChange, null,
+                InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS, null, NO_MICROPHONE,
+                false, false, look);
+    }
+
+    /**
      * @param onDismiss once it's closed: by OK, Cancel or Back. Null for nothing.
      * @param isEmptyAllowed an empty field is a value too (e.g. an optional server cleared), given to onChange as ""
      */
@@ -84,7 +97,7 @@ public class SimpleEditDialog {
                                Runnable onDismiss, boolean isEmptyAllowed) {
         show(context, dialogTitle, dialogHint, defaultValue, onChange, onDismiss,
                 InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS, null, NO_MICROPHONE,
-                isEmptyAllowed, false);
+                isEmptyAllowed, false, null);
     }
 
     /**
@@ -98,11 +111,11 @@ public class SimpleEditDialog {
     public static void showIpv4Address(Context context, String dialogTitle, String dialogHint, String defaultValue, OnChange onChange,
                                        Runnable onDismiss, boolean isEmptyAllowed) {
         show(context, dialogTitle, dialogHint, defaultValue, onChange, onDismiss,
-                IPV4_INPUT_TYPE, IPV4_CHARACTERS, NO_MICROPHONE, isEmptyAllowed, false);
+                IPV4_INPUT_TYPE, IPV4_CHARACTERS, NO_MICROPHONE, isEmptyAllowed, false, null);
     }
 
     private static void show(Context context, String dialogTitle, String dialogHint, String defaultValue, OnChange onChange, Runnable onDismiss, int inputType) {
-        show(context, dialogTitle, dialogHint, defaultValue, onChange, onDismiss, inputType, null, null, false, false);
+        show(context, dialogTitle, dialogHint, defaultValue, onChange, onDismiss, inputType, null, null, false, false, null);
     }
 
     /**
@@ -110,10 +123,13 @@ public class SimpleEditDialog {
      * @param characters the only ones the field takes, typed or pasted, null for any. The keyboard is still the inputType's.
      * @param privateImeOptions for the keyboard (see EditorInfo.privateImeOptions), null for none
      * @param isSearch the search setting turns the keyboard's corrections off (see {@link TypingCorrection})
+     * @param look of the screen it's shown on, null for the skin's (see SkinTraits#getDialogLook)
      */
     private static void show(Context context, String dialogTitle, String dialogHint, String defaultValue, OnChange onChange, Runnable onDismiss,
-                             int inputType, String characters, String privateImeOptions, boolean isEmptyAllowed, boolean isSearch) {
-        AlertDialog.Builder builder = new AlertDialog.Builder(context, R.style.AppDialog);
+                             int inputType, String characters, String privateImeOptions, boolean isEmptyAllowed, boolean isSearch,
+                             DialogLook look) {
+        DialogLook dialogLook = look != null ? look : Skins.getTraits().getDialogLook(context);
+        AlertDialog.Builder builder = new AlertDialog.Builder(context, dialogLook != null ? dialogLook.getTheme() : R.style.AppDialog);
         LayoutInflater inflater = LayoutInflater.from(context);
         View contentView = inflater.inflate(R.layout.simple_edit_dialog, null);
 
@@ -200,6 +216,10 @@ public class SimpleEditDialog {
 
         // Stays open: the pasted text can be checked before OK
         configDialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener((view) -> paste(context, editField));
+
+        if (dialogLook != null) {
+            dialogLook.apply(configDialog, (ViewGroup) contentView);
+        }
 
         //editField.setNextFocusDownId(configDialog.getButton(AlertDialog.BUTTON_POSITIVE).getId()); // OK button
     }

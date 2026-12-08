@@ -55,7 +55,7 @@
                     android:layout_height="26dp"
                     android:gravity="center_vertical"
                     android:paddingHorizontal="10dp"
-                    android:text="Home"
+                    android:text="@string/header_home"
                     android:textSize="11sp"
                     android:textStyle="bold" />
 
@@ -66,7 +66,7 @@
                     android:layout_marginTop="4dp"
                     android:gravity="center_vertical"
                     android:paddingHorizontal="10dp"
-                    android:text="Subscriptions"
+                    android:text="@string/header_subscriptions"
                     android:textSize="10sp" />
 
                 <TextView
@@ -76,7 +76,7 @@
                     android:layout_marginTop="4dp"
                     android:gravity="center_vertical"
                     android:paddingHorizontal="10dp"
-                    android:text="Settings"
+                    android:text="@string/header_settings"
                     android:textSize="10sp" />
             </LinearLayout>
 
@@ -138,7 +138,7 @@
                             android:layout_marginTop="6dp"
                             android:ellipsize="end"
                             android:maxLines="1"
-                            android:text="Featured Video"
+                            android:text="@string/custom_theme_preview_video"
                             android:textSize="11sp"
                             android:textStyle="bold" />
 
@@ -148,7 +148,7 @@
                             android:layout_height="wrap_content"
                             android:ellipsize="end"
                             android:maxLines="1"
-                            android:text="Channel • 1.2M views"
+                            android:text="@string/custom_theme_preview_video_info"
                             android:textSize="10sp" />
                     </LinearLayout>
 
@@ -174,7 +174,7 @@
                             android:layout_marginTop="13dp"
                             android:ellipsize="end"
                             android:maxLines="1"
-                            android:text="Watch Later"
+                            android:text="@string/watch_later"
                             android:textSize="11sp"
                             android:textStyle="bold" />
 
@@ -184,24 +184,42 @@
                             android:layout_height="wrap_content"
                             android:ellipsize="end"
                             android:maxLines="1"
-                            android:text="Playlist • 48 videos"
+                            android:text="@string/custom_theme_preview_playlist_info"
                             android:textSize="10sp" />
                     </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
         </LinearLayout>
 
-        <!-- Live shareable theme code display -->
-        <TextView
-            android:id="@+id/custom_theme_code_badge"
-            android:layout_width="wrap_content"
+        <!-- Live shareable theme code display. Room for two lines, always: a code with its stops is wider than the column (up
+             to 77 characters, 50 a line), it wraps at its commas (see CustomThemeActivity.renderAll) and nothing above it moves.
+             The room: as tall as the badge on two lines (the same text, padding and lines), not drawn -->
+        <FrameLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:fontFamily="monospace"
-            android:paddingHorizontal="14dp"
-            android:paddingVertical="7dp"
-            android:textSize="12sp"
-            android:textStyle="bold" />
+            android:layout_marginTop="14dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="monospace"
+                android:lines="2"
+                android:paddingVertical="7dp"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:visibility="invisible" />
+
+            <TextView
+                android:id="@+id/custom_theme_code_badge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="monospace"
+                android:maxLines="2"
+                android:paddingHorizontal="14dp"
+                android:paddingVertical="7dp"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+        </FrameLayout>
     </LinearLayout>
 
     <!-- Right side: Equibop-style controls panel -->
@@ -213,9 +231,12 @@
         android:fillViewport="true"
         android:scrollbars="none">
 
+        <!-- Not clipped: the preset swatch focused grows out of its row, and the first out of the padding (see stylePresetDot) -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:clipChildren="false"
+            android:clipToPadding="false"
             android:orientation="vertical"
             android:padding="18dp">
 
@@ -228,7 +249,7 @@
                 android:textSize="18sp"
                 android:textStyle="bold" />
 
-            <!-- Appearance: Dark / Light -->
+            <!-- Appearance: Dark / Light, then Gradient / Flat (CustomTheme#flat) -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -245,6 +266,8 @@
                     android:focusable="true"
                     android:focusableInTouchMode="true"
                     android:gravity="center"
+                    android:maxLines="1"
+                    android:paddingHorizontal="6dp"
                     android:text="@string/custom_theme_dark"
                     android:textSize="13sp"
                     android:textStyle="bold" />
@@ -254,64 +277,144 @@
                     android:layout_width="0dp"
                     android:layout_height="34dp"
                     android:layout_weight="1"
+                    android:layout_marginEnd="16dp"
                     android:focusable="true"
                     android:focusableInTouchMode="true"
                     android:gravity="center"
+                    android:maxLines="1"
+                    android:paddingHorizontal="6dp"
                     android:text="@string/custom_theme_light"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/custom_theme_kind_gradient"
+                    android:layout_width="0dp"
+                    android:layout_height="34dp"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="8dp"
+                    android:focusable="true"
+                    android:focusableInTouchMode="true"
+                    android:gravity="center"
+                    android:maxLines="1"
+                    android:paddingHorizontal="6dp"
+                    android:text="@string/custom_theme_gradient"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/custom_theme_kind_flat"
+                    android:layout_width="0dp"
+                    android:layout_height="34dp"
+                    android:layout_weight="1"
+                    android:focusable="true"
+                    android:focusableInTouchMode="true"
+                    android:gravity="center"
+                    android:maxLines="1"
+                    android:paddingHorizontal="6dp"
+                    android:text="@string/custom_theme_flat"
                     android:textSize="13sp"
                     android:textStyle="bold" />
             </LinearLayout>
 
-            <!-- Gradient stops + Add/Remove + Hex button -->
+            <!-- The colors: a gradient's stops + Add/Remove, or a flat theme's background, side menu and accent, in the same place
+                 (one shown, the other invisible); then the Hex button. Not clipped down to the stops: the one focused grows out of
+                 its row, the check of the one picked stands out of its corner (see CustomThemeActivity.styleDot) -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="8dp"
+                android:clipChildren="false"
+                android:clipToPadding="false"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
-                <TextView
-                    android:id="@+id/custom_theme_colours_label"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="10dp"
-                    android:text="@string/custom_theme_colours"
-                    android:textSize="13sp"
-                    android:textStyle="bold" />
-
-                <LinearLayout
-                    android:id="@+id/custom_theme_stops_row"
+                <FrameLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal" />
+                    android:clipChildren="false"
+                    android:clipToPadding="false">
 
-                <TextView
-                    android:id="@+id/custom_theme_add_stop"
-                    android:layout_width="32dp"
-                    android:layout_height="30dp"
-                    android:layout_marginEnd="6dp"
-                    android:contentDescription="@string/custom_theme_add_colour"
-                    android:focusable="true"
-                    android:focusableInTouchMode="true"
-                    android:gravity="center"
-                    android:text="+"
-                    android:textSize="15sp"
-                    android:textStyle="bold" />
+                    <LinearLayout
+                        android:id="@+id/custom_theme_gradient_colors"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:clipChildren="false"
+                        android:clipToPadding="false"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
 
-                <TextView
-                    android:id="@+id/custom_theme_remove_stop"
-                    android:layout_width="32dp"
-                    android:layout_height="30dp"
-                    android:layout_marginEnd="6dp"
-                    android:contentDescription="@string/custom_theme_remove_colour"
-                    android:focusable="true"
-                    android:focusableInTouchMode="true"
-                    android:gravity="center"
-                    android:text="-"
-                    android:textSize="15sp"
-                    android:textStyle="bold" />
+                        <TextView
+                            android:id="@+id/custom_theme_colors_label"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="10dp"
+                            android:text="@string/custom_theme_colors"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
+
+                        <LinearLayout
+                            android:id="@+id/custom_theme_stops_row"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:clipChildren="false"
+                            android:clipToPadding="false"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal" />
+
+                        <TextView
+                            android:id="@+id/custom_theme_add_stop"
+                            android:layout_width="32dp"
+                            android:layout_height="30dp"
+                            android:layout_marginEnd="6dp"
+                            android:contentDescription="@string/custom_theme_add_color"
+                            android:focusable="true"
+                            android:focusableInTouchMode="true"
+                            android:gravity="center"
+                            android:text="@string/custom_theme_add_color_symbol"
+                            android:textSize="15sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/custom_theme_remove_stop"
+                            android:layout_width="32dp"
+                            android:layout_height="30dp"
+                            android:layout_marginEnd="6dp"
+                            android:contentDescription="@string/custom_theme_remove_color"
+                            android:focusable="true"
+                            android:focusableInTouchMode="true"
+                            android:gravity="center"
+                            android:text="@string/custom_theme_remove_color_symbol"
+                            android:textSize="15sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/custom_theme_flat_colors"
+                        android:layout_width="match_parent"
+                        android:layout_height="30dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:visibility="invisible">
+
+                        <TextView
+                            android:id="@+id/custom_theme_flat_background"
+                            style="@style/Modern.CustomThemeFlatColor"
+                            android:text="@string/custom_theme_background" />
+
+                        <TextView
+                            android:id="@+id/custom_theme_flat_side_menu"
+                            style="@style/Modern.CustomThemeFlatColor"
+                            android:text="@string/custom_theme_side_menu" />
+
+                        <TextView
+                            android:id="@+id/custom_theme_flat_accent"
+                            style="@style/Modern.CustomThemeFlatColor"
+                            android:text="@string/custom_theme_accent" />
+                    </LinearLayout>
+                </FrameLayout>
 
                 <TextView
                     android:id="@+id/custom_theme_hex_btn"
@@ -326,11 +429,19 @@
                     android:textStyle="bold" />
             </LinearLayout>
 
-            <!-- 2D color box + D-pad Hue/Sat/Bright sliders -->
-            <LinearLayout
+            <!-- 2D color box + D-pad Hue/Sat/Bright sliders, or in their place (one shown, the other invisible) the accents a flat
+                 theme can take (CustomThemeActivity.buildAccentGrid): 4 rows of 16 swatches, 28dp apart -->
+            <FrameLayout
                 android:layout_width="match_parent"
                 android:layout_height="112dp"
                 android:layout_marginBottom="8dp"
+                android:clipChildren="false"
+                android:clipToPadding="false">
+
+            <LinearLayout
+                android:id="@+id/custom_theme_picker"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
@@ -411,6 +522,16 @@
                 </LinearLayout>
             </LinearLayout>
 
+            <LinearLayout
+                android:id="@+id/custom_theme_accent_grid"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipChildren="false"
+                android:clipToPadding="false"
+                android:orientation="vertical"
+                android:visibility="invisible" />
+            </FrameLayout>
+
             <!-- Quick preset color swatches -->
             <LinearLayout
                 android:id="@+id/custom_theme_presets_row"
@@ -449,7 +570,7 @@
                     android:textSize="12sp" />
             </LinearLayout>
 
-            <!-- Colour intensity -->
+            <!-- Color intensity -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

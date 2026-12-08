@@ -4,34 +4,45 @@ import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.res.ColorStateList;
+import android.content.res.Resources;
 import android.graphics.Color;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.LayerDrawable;
 import android.os.Bundle;
+import android.os.Process;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import androidx.annotation.DimenRes;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.ColorUtils;
+import androidx.core.graphics.drawable.DrawableCompat;
 import androidx.core.widget.TextViewCompat;
 
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.MainUISettingsPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.CustomThemeView;
 import com.liskovsoft.smartyoutubetv2.common.misc.MotherActivity;
 import com.liskovsoft.smartyoutubetv2.common.prefs.CustomTheme;
-import com.liskovsoft.smartyoutubetv2.common.prefs.CustomTheme.Palette;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData.ColorScheme;
+import com.liskovsoft.smartyoutubetv2.common.utils.DialogLook;
 import com.liskovsoft.smartyoutubetv2.common.utils.SimpleEditDialog;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.ui.common.LeanbackActivity;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernColorScheme;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernColorScheme.Layer;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernGradientDrawable;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.dialogs.ModernDialogActivity;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.dialogs.ModernDialogLook;
 
 import java.util.Arrays;
+import java.util.List;
 import java.util.Locale;
+import java.util.Random;
 
 /**
  * Equibop/Discord-style custom gradient theme editor and shareable theme-code screen.
@@ -44,8 +55,24 @@ public class CustomThemeActivity extends LeanbackActivity implements CustomTheme
             0xFF5865F2, 0xFFEB459E, 0xFFED4245, 0xFFE67E22, 0xFFF1C40F,
             0xFF2ECC71, 0xFF1ABC9C, 0xFF3498DB, 0xFF9B59B6, 0xFFFFFFFF, 0xFF18191C
     };
+    /**
+     * The accent grid's (see buildAccentGrid): 16 at 28dp fill the controls' width
+     */
+    private static final int ACCENTS_PER_ROW = 16;
+    /**
+     * The least room at either end of Dark/Light and Gradient/Flat (the layout's padding), their check and its name centered
+     * (see styleTogglePill)
+     */
+    private static final float TOGGLE_PADDING_DP = 6f;
 
     private CustomTheme mTheme;
+    /**
+     * The edited theme's colors, the theme's once it's applied (see ModernColorScheme.customThemed): made again with each change
+     * (see updateColors)
+     */
+    private int mAccent;
+    private int mCardBackground;
+    private int mBrand;
     private int mSelectedStop = 0;
     private final float[] mHsv = new float[3];
     private boolean mSyncingControls;
@@ -75,7 +102,27 @@ public class CustomThemeActivity extends LeanbackActivity implements CustomTheme
     private TextView mTitle;
     private TextView mModeDark;
     private TextView mModeLight;
-    private TextView mColoursLabel;
+    private TextView mKindGradient;
+    private TextView mKindFlat;
+    private View mGradientColors;
+    private View mFlatColors;
+    /**
+     * A flat theme's background, side menu and accent (CustomTheme.FLAT_BACKGROUND...), which mSelectedStop picks too
+     */
+    private TextView[] mFlatSlots;
+    private View mPicker;
+    private LinearLayout mAccentGrid;
+    /**
+     * The tone of the accents in mAccentGrid: each tone has its own (see ModernColorScheme.accents)
+     */
+    private boolean mAccentGridLight;
+    /**
+     * A flat theme before and after its last switch of tone (see setLight): switched back with no change since, it's itself again,
+     * exactly
+     */
+    private CustomTheme mBeforeToneSwitch;
+    private CustomTheme mAfterToneSwitch;
+    private TextView mColorsLabel;
     private LinearLayout mStopsRow;
     private TextView mAddStop;
     private TextView mRemoveStop;
@@ -105,11 +152,29 @@ public class CustomThemeActivity extends LeanbackActivity implements CustomTheme
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_custom_theme);
 
-        mTheme = MainUIData.instance(this).getCustomTheme();
+        // The scheme in use, exactly: a gradient one's gradient, a flat one flat in its colors, Custom its theme (see schemeTheme)
+        mTheme = schemeTheme();
+        layOutAccentGrids();
+        updateColors();
         bindViews();
         initControls();
         loadSelectedStopIntoEditor();
         renderAll();
+    }
+
+    /**
+     * The accent grid of each tone laid out off this thread, the theme's tone first (ModernColorScheme.accentGrid): a moment's
+     * work on a TV, done by the time the accent is picked (the editor opens on the background)
+     */
+    private void layOutAccentGrids() {
+        Resources res = getResources();
+        boolean light = mTheme.light;
+        Thread thread = new Thread(() -> {
+            Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND);
+            ModernColorScheme.accentGrid(res, light, ACCENTS_PER_ROW);
+            ModernColorScheme.accentGrid(res, !light, ACCENTS_PER_ROW);
+        }, "AccentGrid");
+        thread.start();
     }
 
     @Override
@@ -121,6 +186,25 @@ public class CustomThemeActivity extends LeanbackActivity implements CustomTheme
     @Override
     protected boolean isRecreatedOnThemeOrLocaleChange() {
         return false;
+    }
+
+    /**
+     * Back to the page it was opened from (Theme): opened again over the screen it was on, as its card opens it,
+     * once that screen is back (it's started as this one finishes, later than now at the root of a task: see
+     * Activity.onBackPressed)
+     */
+    @Override
+    public void onBackPressed() {
+        Runnable opener = MainUISettingsPresenter.takeColorsOpener();
+
+        if (opener != null) {
+            MotherActivity.runWhenScreenBack(() -> {
+                ModernDialogActivity.requestPage();
+                opener.run();
+            });
+        }
+
+        super.onBackPressed();
     }
 
     private void bindViews() {
@@ -149,7 +233,15 @@ public class CustomThemeActivity extends LeanbackActivity implements CustomTheme
         mTitle = findViewById(R.id.custom_theme_title);
         mModeDark = findViewById(R.id.custom_theme_mode_dark);
         mModeLight = findViewById(R.id.custom_theme_mode_light);
-        mColoursLabel = findViewById(R.id.custom_theme_colours_label);
+        mKindGradient = findViewById(R.id.custom_theme_kind_gradient);
+        mKindFlat = findViewById(R.id.custom_theme_kind_flat);
+        mGradientColors = findViewById(R.id.custom_theme_gradient_colors);
+        mFlatColors = findViewById(R.id.custom_theme_flat_colors);
+        mFlatSlots = new TextView[] {findViewById(R.id.custom_theme_flat_background), findViewById(R.id.custom_theme_flat_side_menu),
+                findViewById(R.id.custom_theme_flat_accent)};
+        mPicker = findViewById(R.id.custom_theme_picker);
+        mAccentGrid = findViewById(R.id.custom_theme_accent_grid);
+        mColorsLabel = findViewById(R.id.custom_theme_colors_label);
         mStopsRow = findViewById(R.id.custom_theme_stops_row);
         mAddStop = findViewById(R.id.custom_theme_add_stop);
         mRemoveStop = findViewById(R.id.custom_theme_remove_stop);
@@ -176,14 +268,39 @@ public class CustomThemeActivity extends LeanbackActivity implements CustomTheme
     }
 
     private void initControls() {
-        mModeDark.setOnClickListener(v -> {
-            mTheme = mTheme.withLight(false);
-            renderAll();
+        mModeDark.setOnClickListener(v -> setLight(false));
+        mModeLight.setOnClickListener(v -> setLight(true));
+        mKindGradient.setOnClickListener(v -> {
+            if (mTheme.flat) {
+                // Its background, side menu and accent, as a gradient
+                mTheme = mTheme.withFlat(false, mTheme.colors);
+                mSelectedStop = 0;
+                loadSelectedStopIntoEditor();
+                renderAll();
+            }
         });
-        mModeLight.setOnClickListener(v -> {
-            mTheme = mTheme.withLight(true);
-            renderAll();
+        mKindFlat.setOnClickListener(v -> {
+            if (!mTheme.flat) {
+                mTheme = asFlat(mTheme);
+                mSelectedStop = 0;
+                loadSelectedStopIntoEditor();
+                renderAll();
+            }
         });
+
+        for (TextView toggle : new TextView[] {mModeDark, mModeLight, mKindGradient, mKindFlat}) {
+            toggle.addOnLayoutChangeListener((v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) ->
+                    centerWithCheck((TextView) v));
+        }
+
+        for (int i = 0; i < mFlatSlots.length; i++) {
+            final int slot = i;
+            mFlatSlots[i].setOnClickListener(v -> {
+                mSelectedStop = slot;
+                loadSelectedStopIntoEditor();
+                renderAll();
+            });
+        }
 
         mAddStop.setOnClickListener(v -> addColorStop());
         mRemoveStop.setOnClickListener(v -> removeSelectedStop());
@@ -193,7 +310,8 @@ public class CustomThemeActivity extends LeanbackActivity implements CustomTheme
         mHueSlider.setGradientColors(HUE_SPECTRUM);
         mSatSlider.setRange(0, 100, 5);
         mValSlider.setRange(0, 100, 5);
-        mAngleSlider.setRange(0, 360, 15);
+        // To 345: 360 is 0 again (see CustomTheme), the thumb would jump back to the start
+        mAngleSlider.setRange(0, 345, 15);
         mIntensitySlider.setRange(0, 100, 5);
 
         mColorBox.setOnSatValChangedListener((sat, val) -> {
@@ -250,7 +368,7 @@ public class CustomThemeActivity extends LeanbackActivity implements CustomTheme
         buildQuickPresetSwatches();
 
         mSurpriseBtn.setOnClickListener(v -> {
-            mTheme = CustomTheme.surpriseMe(mTheme.light);
+            mTheme = mTheme.flat ? surpriseFlat(mTheme.light) : CustomTheme.surpriseMe(mTheme.light);
             mSelectedStop = 0;
             loadSelectedStopIntoEditor();
             renderAll();
@@ -262,7 +380,7 @@ public class CustomThemeActivity extends LeanbackActivity implements CustomTheme
         mCodeBadge.setOnClickListener(v -> copyCurrentCode());
         mCodeBadge.setOnFocusChangeListener((v, hasFocus) -> renderAll());
         mResetBtn.setOnClickListener(v -> {
-            mTheme = CustomTheme.defaultTheme();
+            mTheme = schemeTheme();
             mSelectedStop = 0;
             loadSelectedStopIntoEditor();
             renderAll();
@@ -271,8 +389,8 @@ public class CustomThemeActivity extends LeanbackActivity implements CustomTheme
 
         View.OnFocusChangeListener refreshOnFocus = (v, hasFocus) -> renderButtonStates();
         for (View button : new View[] {
-                mModeDark, mModeLight, mAddStop, mRemoveStop, mHexBtn,
-                mSurpriseBtn, mEnterCodeBtn, mCopyCodeBtn, mResetBtn, mApplyBtn
+                mModeDark, mModeLight, mKindGradient, mKindFlat, mFlatSlots[0], mFlatSlots[1], mFlatSlots[2], mAddStop, mRemoveStop,
+                mHexBtn, mSurpriseBtn, mEnterCodeBtn, mCopyCodeBtn, mResetBtn, mApplyBtn
         }) {
             button.setOnFocusChangeListener(refreshOnFocus);
         }
@@ -301,16 +419,25 @@ public class CustomThemeActivity extends LeanbackActivity implements CustomTheme
         }
     }
 
+    /**
+     * A quick swatch: a color to take, never picked
+     */
     private void stylePresetDot(View dot, int color, boolean focused) {
-        float dp = getResources().getDisplayMetrics().density;
-        GradientDrawable bg = new GradientDrawable();
-        bg.setShape(GradientDrawable.OVAL);
-        bg.setColor(color);
-        int stroke = focused
-                ? (mTheme.light ? 0xFF0F0F0F : Color.WHITE)
-                : (mTheme.light ? 0x33000000 : 0x33FFFFFF);
-        bg.setStroke(Math.round((focused ? 2.5f : 1f) * dp), stroke);
-        dot.setBackground(bg);
+        styleDot(dot, color, focused, false);
+    }
+
+    /**
+     * A color dot (a gradient's color, a quick swatch, an accent), as the Theme page's tiles, in the scheme in use's marks
+     * (see Chrome): focused, larger, in a ring of the focused pill's color (white, dark in a light scheme); the one picked with a
+     * check, which stays when it has the focus (see ColorDotDrawable). Never the accent: an accent ring could vanish on the dot or
+     * on the background.
+     */
+    private void styleDot(View dot, int color, boolean focused, boolean picked) {
+        Chrome c = chrome();
+        int ring = focused ? c.pill : (c.light ? 0x33000000 : 0x33FFFFFF);
+        float ringWidth = (focused ? 2.5f : 1f) * c.dp;
+        dot.setBackground(new ColorDotDrawable(this, color, ring, Math.round(ringWidth), picked ? c.checkBadge : 0, c.badgeEdge,
+                12f * c.dp));
         float scale = focused ? 1.15f : 1f;
         dot.setScaleX(scale);
         dot.setScaleY(scale);
@@ -320,7 +447,6 @@ public class CustomThemeActivity extends LeanbackActivity implements CustomTheme
         float dp = getResources().getDisplayMetrics().density;
         int size = Math.round(28 * dp);
         int gap = Math.round(8 * dp);
-        int accent = mTheme.palette().accent;
 
         if (mStopsRow.getChildCount() != mTheme.colors.length) {
             mStopsRow.removeAllViews();
@@ -340,7 +466,7 @@ public class CustomThemeActivity extends LeanbackActivity implements CustomTheme
                     loadSelectedStopIntoEditor();
                     renderAll();
                 });
-                pill.setOnFocusChangeListener((v, hasFocus) -> styleStopDot((TextView) v, idx, hasFocus, mTheme.palette().accent));
+                pill.setOnFocusChangeListener((v, hasFocus) -> styleStopDot((TextView) v, idx, hasFocus));
                 mStopsRow.addView(pill);
             }
         }
@@ -348,7 +474,7 @@ public class CustomThemeActivity extends LeanbackActivity implements CustomTheme
         for (int i = 0; i < mTheme.colors.length; i++) {
             TextView pill = (TextView) mStopsRow.getChildAt(i);
             pill.setTextColor(ColorUtils.calculateLuminance(mTheme.colors[i]) > 0.45 ? 0xFF0F0F0F : Color.WHITE);
-            styleStopDot(pill, i, pill.hasFocus(), accent);
+            styleStopDot(pill, i, pill.hasFocus());
         }
 
         boolean canAdd = mTheme.colors.length < CustomTheme.MAX_STOPS;
@@ -359,23 +485,16 @@ public class CustomThemeActivity extends LeanbackActivity implements CustomTheme
         if (!canRemove && mRemoveStop.hasFocus()) {
             mAddStop.requestFocus();
         }
-        mAddStop.setVisibility(canAdd ? View.VISIBLE : View.GONE);
-        mRemoveStop.setVisibility(canRemove ? View.VISIBLE : View.GONE);
+        // Their room kept: the other one (with the focus as one goes) stays where it is
+        mAddStop.setVisibility(canAdd ? View.VISIBLE : View.INVISIBLE);
+        mRemoveStop.setVisibility(canRemove ? View.VISIBLE : View.INVISIBLE);
     }
 
-    private void styleStopDot(TextView dot, int index, boolean focused, int accent) {
-        float dp = getResources().getDisplayMetrics().density;
-        GradientDrawable bg = new GradientDrawable();
-        bg.setShape(GradientDrawable.OVAL);
-        bg.setColor(mTheme.colors[index]);
-
-        boolean selected = index == mSelectedStop;
-        int strokeColor = focused
-                ? (mTheme.light ? 0xFF0F0F0F : Color.WHITE)
-                : (selected ? accent : (mTheme.light ? 0x33000000 : 0x33FFFFFF));
-        float widthDp = (focused || selected) ? 2.5f : 1f;
-        bg.setStroke(Math.round(widthDp * dp), strokeColor);
-        dot.setBackground(bg);
+    /**
+     * A gradient's color: the one picked is the one edited (see styleDot)
+     */
+    private void styleStopDot(TextView dot, int index, boolean focused) {
+        styleDot(dot, mTheme.colors[index], focused, index == mSelectedStop);
     }
 
     private void addColorStop() {
@@ -441,6 +560,11 @@ public class CustomThemeActivity extends LeanbackActivity implements CustomTheme
     }
 
     private void commitActiveStopColor() {
+        // A flat theme's accent is only one of the grid's (see setAccent)
+        if (isAccentSlot()) {
+            return;
+        }
+
         int[] updated = Arrays.copyOf(mTheme.colors, mTheme.colors.length);
         updated[mSelectedStop] = Color.HSVToColor(mHsv) | 0xFF000000;
         mTheme = mTheme.withColors(updated);
@@ -449,7 +573,7 @@ public class CustomThemeActivity extends LeanbackActivity implements CustomTheme
 
     private void openHexDialog() {
         String currentHex = String.format(Locale.US, "#%06X", mTheme.colors[mSelectedStop] & 0xFFFFFF);
-        SimpleEditDialog.showUrl(this, getString(R.string.custom_theme_hex), "#RRGGBB", currentHex, value -> {
+        SimpleEditDialog.showUrl(this, getString(R.string.custom_theme_hex), getString(R.string.custom_theme_hex_hint), currentHex, value -> {
             if (value == null) {
                 return true;
             }
@@ -462,10 +586,10 @@ public class CustomThemeActivity extends LeanbackActivity implements CustomTheme
                 applyStopColor(parsed);
                 return true;
             } catch (IllegalArgumentException e) {
-                MessageHelpers.showMessage(this, R.string.custom_theme_code_invalid);
+                MessageHelpers.showMessage(this, R.string.custom_theme_hex_invalid);
                 return false;
             }
-        });
+        }, dialogLook(R.dimen.custom_theme_dialog_hex_width, false, false));
     }
 
     private void openCodeDialog() {
@@ -479,12 +603,22 @@ public class CustomThemeActivity extends LeanbackActivity implements CustomTheme
                         MessageHelpers.showMessage(this, R.string.custom_theme_code_invalid);
                         return false;
                     }
-                    mTheme = parsed;
+                    mTheme = parsed.flat ? withAccent(parsed, parsed.light) : parsed;
                     mSelectedStop = 0;
                     loadSelectedStopIntoEditor();
                     renderAll();
                     return true;
-                });
+                }, dialogLook(R.dimen.custom_theme_dialog_code_width, true, true));
+    }
+
+    /**
+     * Its text dialogs in its look, in the colors of the theme edited (see CustomThemeDialogLook)
+     *
+     * @param showsCodeParts what a code is, under the field
+     * @param opensKeyboard the keyboard is up as it opens
+     */
+    private DialogLook dialogLook(@DimenRes int width, boolean showsCodeParts, boolean opensKeyboard) {
+        return new CustomThemeDialogLook(this, width, showsCodeParts, opensKeyboard);
     }
 
     private void copyCurrentCode() {
@@ -498,6 +632,16 @@ public class CustomThemeActivity extends LeanbackActivity implements CustomTheme
 
     private void applyAndClose() {
         MainUIData ui = MainUIData.instance(this);
+
+        // The scheme in use, unchanged (where the editor starts, what Reset goes back to): it stays the one picked, the custom
+        // theme saved stays too. Nothing to apply: back to the page, as Back.
+        if (ui.getColorScheme().id != CustomTheme.CUSTOM_SCHEME_ID && mTheme.equals(schemeTheme())) {
+            onBackPressed();
+            return;
+        }
+
+        // Applied: to the screen under the page it was opened from, not to the page (see onBackPressed)
+        MainUISettingsPresenter.takeColorsOpener();
         ui.setCustomTheme(mTheme);
         for (ColorScheme scheme : ui.getColorSchemes()) {
             if (scheme.id == CustomTheme.CUSTOM_SCHEME_ID) {
@@ -509,47 +653,258 @@ public class CustomThemeActivity extends LeanbackActivity implements CustomTheme
         finish();
     }
 
-    private void renderAll() {
+    /**
+     * The scheme in use as a custom theme (see ModernColorScheme#customTheme): where the editor starts, what Reset goes back to.
+     * A gradient scheme's looks as the scheme, its stops, colors and picture (see CustomTheme#preset); a flat scheme's is flat,
+     * the scheme itself (see ModernColorScheme#flatScheme).
+     */
+    private CustomTheme schemeTheme() {
+        return ModernColorScheme.customTheme(this, MainUIData.instance(this).getColorScheme().id);
+    }
+
+    /**
+     * Dark or light. Flat, its accent the nearest of those of the tone: each tone has its own (see ModernColorScheme.accents).
+     */
+    private void setLight(boolean light) {
+        if (light == mTheme.light) {
+            return;
+        }
+
+        if (!mTheme.flat) {
+            mTheme = mTheme.withLight(light);
+        } else if (mTheme.equals(mAfterToneSwitch) && mBeforeToneSwitch.light == light) {
+            // Switched back: as it was (the lightness mirrored twice could be a shade off)
+            mTheme = mBeforeToneSwitch;
+        } else {
+            // Its background and side menu in the tone (see toTone): no dark text on a dark background, nor light on light
+            int[] colors = Arrays.copyOf(mTheme.colors, mTheme.colors.length);
+            colors[CustomTheme.FLAT_BACKGROUND] = toTone(colors[CustomTheme.FLAT_BACKGROUND], light);
+            colors[CustomTheme.FLAT_SIDE_MENU] = toTone(colors[CustomTheme.FLAT_SIDE_MENU], light);
+            // Its accent of the tone by its hue, not the nearest by RGB (Dark Grey (monochrome)'s light grey came out yellow)
+            colors[CustomTheme.FLAT_ACCENT] = ModernColorScheme.toneAccent(getResources(), light, colors[CustomTheme.FLAT_ACCENT]).color;
+            mBeforeToneSwitch = mTheme;
+            mTheme = mTheme.withLight(light).withColors(colors);
+            mAfterToneSwitch = mTheme;
+        }
+
+        renderAll();
+    }
+
+    /**
+     * A color of a flat theme in a tone: its hue and saturation, its lightness mirrored when it's the other tone's (dark in a
+     * light theme, light in a dark one), so near-black navy turns pale blue
+     */
+    private static int toTone(int color, boolean light) {
+        float[] hsl = new float[3];
+        ColorUtils.colorToHSL(color, hsl);
+
+        if (light ? hsl[2] < 0.5f : hsl[2] > 0.5f) {
+            hsl[2] = 1f - hsl[2];
+        }
+
+        return ColorUtils.HSLToColor(hsl);
+    }
+
+    /**
+     * A flat theme with its accent one it can take, of the tone: the nearest
+     */
+    private CustomTheme withAccent(CustomTheme flat, boolean light) {
+        int[] colors = Arrays.copyOf(flat.colors, flat.colors.length);
+        colors[CustomTheme.FLAT_ACCENT] = ModernColorScheme.nearestAccent(getResources(), light, colors[CustomTheme.FLAT_ACCENT]).color;
+        return flat.withColors(colors);
+    }
+
+    /**
+     * A gradient as a flat theme, in the colors it gives the screens: its background, its side menu, its accent (one a flat theme
+     * can take: the same overlays)
+     */
+    private CustomTheme asFlat(CustomTheme gradient) {
+        Context themed = ModernColorScheme.customThemed(this, gradient);
+        CustomTheme flat = gradient.withFlat(true, new int[] {ModernColorScheme.background(themed),
+                ModernColorScheme.customBrand(themed, gradient), ModernColorScheme.accent(themed)});
+        return withAccent(flat, flat.light);
+    }
+
+    /**
+     * Surprise Me, flat: a background and a side menu of one hue, readable as the flat schemes (dark: a dark background, a deeper
+     * side menu; light: near white, a pale side menu), an accent of a hue near it
+     */
+    private CustomTheme surpriseFlat(boolean light) {
+        Random rng = new Random();
+        float hue = rng.nextFloat() * 360f;
+        int background = Color.HSVToColor(light ? new float[] {hue, 0.04f + rng.nextFloat() * 0.12f, 0.95f + rng.nextFloat() * 0.05f}
+                : new float[] {hue, 0.35f + rng.nextFloat() * 0.30f, 0.07f + rng.nextFloat() * 0.06f});
+        int sideMenu = Color.HSVToColor(light ? new float[] {hue, 0.18f + rng.nextFloat() * 0.15f, 0.82f + rng.nextFloat() * 0.10f}
+                : new float[] {hue, 0.55f + rng.nextFloat() * 0.25f, 0.22f + rng.nextFloat() * 0.14f});
+        float accentHue = (hue + (rng.nextBoolean() ? 1f : -1f) * (20f + rng.nextFloat() * 40f) + 360f) % 360f;
+        int accent = ModernColorScheme.toneAccent(getResources(), light,
+                Color.HSVToColor(new float[] {accentHue, 0.8f, light ? 0.75f : 0.9f})).color;
+        return CustomTheme.flat(light, new int[] {background, sideMenu, accent}, mTheme.angle, mTheme.intensity);
+    }
+
+    /**
+     * A flat theme's accent picked: its color only one of the grid's
+     */
+    private boolean isAccentSlot() {
+        return mTheme.flat && mSelectedStop == CustomTheme.FLAT_ACCENT;
+    }
+
+    private void setAccent(int color) {
+        int[] colors = Arrays.copyOf(mTheme.colors, mTheme.colors.length);
+        colors[CustomTheme.FLAT_ACCENT] = color;
+        mTheme = mTheme.withColors(colors);
+        renderAll();
+    }
+
+    /**
+     * The accents a flat theme of the tone can take, sorted across and down (ModernColorScheme.accentGrid), in rows of
+     * ACCENTS_PER_ROW in the picker's place, as the quick swatches (22dp, 6dp apart): 4 rows fill its 112dp
+     */
+    private void buildAccentGrid() {
         boolean light = mTheme.light;
-        Palette palette = mTheme.palette();
+
+        if (mAccentGrid.getChildCount() > 0 && mAccentGridLight == light) {
+            return;
+        }
+
+        mAccentGridLight = light;
+        mAccentGrid.removeAllViews();
         float dp = getResources().getDisplayMetrics().density;
+        int size = Math.round(22 * dp);
+        int gap = Math.round(6 * dp);
+        List<ModernColorScheme.Accent> accents = ModernColorScheme.accentGrid(getResources(), light, ACCENTS_PER_ROW);
+        LinearLayout row = null;
 
-        mRoot.setBackground(ModernColorScheme.customLayerDrawable(this, mTheme, Layer.CHAT));
+        for (int i = 0; i < accents.size(); i++) {
+            if (i % ACCENTS_PER_ROW == 0) {
+                row = new LinearLayout(this);
+                row.setOrientation(LinearLayout.HORIZONTAL);
+                row.setClipChildren(false);
+                row.setClipToPadding(false);
+                LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT);
+                rowLp.bottomMargin = gap;
+                mAccentGrid.addView(row, rowLp);
+            }
 
-        mPanel.setBackground(ModernColorScheme.customLayerDrawable(this, mTheme, Layer.HIGH));
-        ModernGradientDrawable.anchorToWindow(mPanel);
+            int color = accents.get(i).color;
+            View dot = new View(this);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(size, size);
+            lp.setMarginEnd(gap);
+            dot.setFocusable(true);
+            dot.setFocusableInTouchMode(true);
+            dot.setTag(color);
+            dot.setOnClickListener(v -> setAccent(color));
+            dot.setOnFocusChangeListener((v, hasFocus) -> styleAccentDot(v, color, hasFocus));
+            row.addView(dot, lp);
+        }
+    }
 
-        // Preview card stage
-        int borderColor = light ? 0x1F000000 : 0x1F97979F;
-        GradientDrawable frameBg = new GradientDrawable();
-        frameBg.setCornerRadius(14f * dp);
-        frameBg.setColor(light ? 0x33FFFFFF : 0x4D000000);
-        frameBg.setStroke(Math.round(1f * dp), borderColor);
-        mPreviewFrame.setBackground(frameBg);
+    /**
+     * An accent a flat theme can take: the one picked is the theme's (see styleDot). Its ring is the dot's own color, its check
+     * shows it.
+     */
+    private void styleAccentDot(View dot, int color, boolean focused) {
+        // Flat only: a gradient may have fewer colors (the grid is kept, hidden, once built)
+        styleDot(dot, color, focused, mTheme.flat && color == mTheme.colors[CustomTheme.FLAT_ACCENT]);
+    }
+
+    /**
+     * Greyed out and out of the focus' way when it doesn't apply, in place
+     */
+    private static void setUsable(View view, boolean usable) {
+        view.setAlpha(usable ? 1f : 0.38f);
+        view.setEnabled(usable);
+
+        // What takes the focus: the sliders, the Hex button (clickable), not the labels
+        if (view.isClickable() || view instanceof GradientSliderView) {
+            view.setFocusable(usable);
+            view.setFocusableInTouchMode(usable);
+        }
+    }
+
+    /**
+     * The colors of the edited theme, as the theme's
+     */
+    private void updateColors() {
+        Context themed = ModernColorScheme.customThemed(this, mTheme);
+        mAccent = ModernColorScheme.accent(themed);
+        mCardBackground = ModernColorScheme.cardBackground(themed, false);
+        mBrand = ModernColorScheme.customBrand(themed, mTheme);
+    }
+
+    private void renderAll() {
+        updateColors();
+        boolean light = mTheme.light;
+        float dp = getResources().getDisplayMetrics().density;
+        Chrome c = chrome();
+
+        // The page: the scheme in use's background (the window's, see ModernColorScheme.apply), as its controls (see Chrome). The
+        // theme edited is the preview's.
+        mRoot.setBackground(null);
+
+        // The controls on the screen's background itself, no panel of their own
+        mPanel.setBackground(null);
+
+        // Flat: its background, side menu and accent in place of the stops, the accents it can take in place of the color picker
+        // when it's the accent's turn, no angle or intensity (greyed out, kept in place)
+        boolean flat = mTheme.flat;
+        boolean accentSlot = isAccentSlot();
+        mGradientColors.setVisibility(flat ? View.INVISIBLE : View.VISIBLE);
+        mFlatColors.setVisibility(flat ? View.VISIBLE : View.INVISIBLE);
+        mPicker.setVisibility(accentSlot ? View.INVISIBLE : View.VISIBLE);
+        mAccentGrid.setVisibility(accentSlot ? View.VISIBLE : View.INVISIBLE);
+        mPresetsRow.setVisibility(accentSlot ? View.INVISIBLE : View.VISIBLE);
+
+        if (accentSlot) {
+            buildAccentGrid();
+        }
+
+        for (View view : new View[] {mAngleLabel, mAngleSlider, mAngleValue, mIntensityLabel, mIntensitySlider, mIntensityValue}) {
+            setUsable(view, !flat);
+        }
+
+        setUsable(mHexBtn, !accentSlot);
+
+        // Preview card stage: a screen in miniature, the whole gradient across it as behind the screens (Layer#CHAT), its side
+        // menu over it (Layer#HIGHER) spanning it too. Its edge on the page, in the page's tone.
+        int borderColor = ModernColorScheme.borderSubtle(light);
+        float frameRadius = 14f * dp;
+        GradientDrawable frameEdge = new GradientDrawable();
+        frameEdge.setCornerRadius(frameRadius);
+        frameEdge.setColor(Color.TRANSPARENT);
+        frameEdge.setStroke(Math.round(1f * dp), c.border);
+        mPreviewFrame.setBackground(new LayerDrawable(new Drawable[] {
+                ModernColorScheme.customLayerDrawable(this, mTheme, Layer.CHAT, frameRadius), frameEdge
+        }));
 
         ModernGradientDrawable railBg = ModernColorScheme.customLayerDrawable(this, mTheme, Layer.HIGHER);
         railBg.setBounds(0, 0, Math.max(1, mPreviewRail.getWidth()), Math.max(1, mPreviewRail.getHeight()));
         mPreviewRail.setBackground(railBg);
-        ModernGradientDrawable.anchorToWindow(mPreviewRail);
+        ModernGradientDrawable.anchorTo(mPreviewRail, mPreviewFrame);
 
+        // The preview's colors: the theme edited's tone, as its screens would have them
         int primary = ContextCompat.getColor(this, light ? R.color.modern_on_light : R.color.modern_text_primary);
         int secondary = ContextCompat.getColor(this, light ? R.color.modern_text_secondary_light : R.color.modern_text_secondary);
         int surface10 = ContextCompat.getColor(this, light ? R.color.modern_black_10 : R.color.modern_white_10);
         int pillBg = ContextCompat.getColor(this, light ? R.color.modern_on_light : R.color.modern_rail_selected_pill);
         int onPill = ContextCompat.getColor(this, light ? R.color.modern_text_primary : R.color.modern_on_light);
 
-        mPreviewHeading.setTextColor(primary);
-        mPreviewSub.setTextColor(secondary);
+        // The page's text, the scheme in use's (see Chrome)
+        mPreviewHeading.setTextColor(c.primary);
+        mPreviewSub.setTextColor(c.secondary);
+        mTitle.setTextColor(c.primary);
+        mColorsLabel.setTextColor(c.primary);
+        mHueLabel.setTextColor(c.secondary);
+        mSatLabel.setTextColor(c.secondary);
+        mValLabel.setTextColor(c.secondary);
+        mAngleLabel.setTextColor(c.secondary);
+        mAngleValue.setTextColor(c.primary);
+        mIntensityLabel.setTextColor(c.secondary);
+        mIntensityValue.setTextColor(c.primary);
+
+        // The preview's, the theme edited's
         mPreviewDivider.setBackgroundColor(borderColor);
-        mTitle.setTextColor(primary);
-        mColoursLabel.setTextColor(primary);
-        mHueLabel.setTextColor(secondary);
-        mSatLabel.setTextColor(secondary);
-        mValLabel.setTextColor(secondary);
-        mAngleLabel.setTextColor(secondary);
-        mAngleValue.setTextColor(primary);
-        mIntensityLabel.setTextColor(secondary);
-        mIntensityValue.setTextColor(primary);
 
         mPreviewRailActive.setBackground(roundedRect(pillBg, 13f * dp, 0, 0));
         mPreviewRailActive.setTextColor(onPill);
@@ -559,21 +914,23 @@ public class CustomThemeActivity extends LeanbackActivity implements CustomTheme
         mPreviewSearch.setBackground(roundedRect(surface10, 12f * dp, 0, 0));
         mPreviewSearch.setTextColor(secondary);
 
-        mPreviewCard1.setBackground(roundedRect(palette.cardBackground, 8f * dp, Math.round(2f * dp), pillBg));
-        mPreviewCard2.setBackground(roundedRect(palette.cardBackground, 8f * dp, 0, 0));
-        mPreviewThumb1.setBackground(roundedRect(palette.brand, 6f * dp, 0, 0));
+        mPreviewCard1.setBackground(roundedRect(mCardBackground, 8f * dp, Math.round(2f * dp), pillBg));
+        mPreviewCard2.setBackground(roundedRect(mCardBackground, 8f * dp, 0, 0));
+        mPreviewThumb1.setBackground(roundedRect(mBrand, 6f * dp, 0, 0));
         mPreviewThumb2.setBackground(roundedRect(surface10, 6f * dp, 0, 0));
-        mPreviewProgress.setBackgroundColor(palette.accent);
+        mPreviewProgress.setBackgroundColor(mAccent);
         mPreviewCard1Title.setTextColor(light ? primary : Color.WHITE);
         mPreviewCard1Sub.setTextColor(secondary);
         mPreviewCard2Title.setTextColor(light ? primary : Color.WHITE);
         mPreviewCard2Sub.setTextColor(secondary);
 
-        mCodeBadge.setText(mTheme.encode());
+        // Too long for a line (with its stops), it wraps at a comma, not in a color: a break allowed after each (zero width)
+        mCodeBadge.setText(mTheme.encode().replace(",", ",​"));
         boolean badgeFocused = mCodeBadge.hasFocus();
-        mCodeBadge.setTextColor(badgeFocused ? onPill : primary);
-        mCodeBadge.setBackground(roundedRect(badgeFocused ? pillBg : surface10, 8f * dp,
-                Math.round((badgeFocused ? 2f : 1f) * dp), badgeFocused ? palette.accent : borderColor));
+        mCodeBadge.setTextColor(badgeFocused ? c.onPill : c.primary);
+        // A control of the page: focused, the focused pill as every button; at rest its edge
+        mCodeBadge.setBackground(roundedRect(badgeFocused ? c.pill : c.surface10, 8f * dp, badgeFocused ? 0 : Math.round(1f * dp),
+                c.border));
 
         mHexBtn.setText(String.format(Locale.US, "#%06X", mTheme.colors[mSelectedStop] & 0xFFFFFF));
 
@@ -582,13 +939,14 @@ public class CustomThemeActivity extends LeanbackActivity implements CustomTheme
         mIntensitySlider.setValue(mTheme.intensity);
         mIntensityValue.setText(mTheme.intensity + "%");
 
+        // Their thumb and fill in the text's color, not the accent (as dark as the background in some schemes)
         for (GradientSliderView slider : new GradientSliderView[] {
                 mHueSlider, mSatSlider, mValSlider, mAngleSlider, mIntensitySlider
         }) {
-            slider.setAccentColor(palette.accent);
-            slider.setLightMode(light);
+            slider.setAccentColor(c.primary);
+            slider.setLightMode(c.light);
         }
-        mColorBox.setBorderColor(borderColor);
+        mColorBox.setBorderColor(c.border);
 
         for (int i = 0; i < mPresetsRow.getChildCount(); i++) {
             View child = mPresetsRow.getChildAt(i);
@@ -598,49 +956,134 @@ public class CustomThemeActivity extends LeanbackActivity implements CustomTheme
             }
         }
 
+        // Shown only: hidden, it's kept as built (up to 64 dots), not styled again at each step of a slider
+        for (int r = 0; accentSlot && r < mAccentGrid.getChildCount(); r++) {
+            LinearLayout row = (LinearLayout) mAccentGrid.getChildAt(r);
+            for (int i = 0; i < row.getChildCount(); i++) {
+                View dot = row.getChildAt(i);
+                styleAccentDot(dot, (Integer) dot.getTag(), dot.hasFocus());
+            }
+        }
+
         rebuildStopsRow();
         renderButtonStates();
     }
 
     private void renderButtonStates() {
-        boolean light = mTheme.light;
-        Palette palette = mTheme.palette();
-        float dp = getResources().getDisplayMetrics().density;
-        int primary = ContextCompat.getColor(this, light ? R.color.modern_on_light : R.color.modern_text_primary);
-        int surface10 = ContextCompat.getColor(this, light ? R.color.modern_black_10 : R.color.modern_white_10);
-        int pillBg = ContextCompat.getColor(this, light ? R.color.modern_on_light : R.color.modern_rail_selected_pill);
-        int onPill = ContextCompat.getColor(this, light ? R.color.modern_text_primary : R.color.modern_on_light);
+        Chrome c = chrome();
 
-        styleTogglePill(mModeDark, !light, mModeDark.hasFocus(), primary, surface10, pillBg, onPill, palette.accent, dp);
-        styleTogglePill(mModeLight, light, mModeLight.hasFocus(), primary, surface10, pillBg, onPill, palette.accent, dp);
+        styleTogglePill(mModeDark, !mTheme.light, mModeDark.hasFocus(), c);
+        styleTogglePill(mModeLight, mTheme.light, mModeLight.hasFocus(), c);
+        styleTogglePill(mKindGradient, !mTheme.flat, mKindGradient.hasFocus(), c);
+        styleTogglePill(mKindFlat, mTheme.flat, mKindFlat.hasFocus(), c);
 
-        for (TextView btn : new TextView[] {mAddStop, mRemoveStop, mHexBtn, mSurpriseBtn, mEnterCodeBtn, mCopyCodeBtn, mResetBtn}) {
+        // A flat theme's colors, as its buttons: its swatch, its name, and at the end the check of the one edited (the color box and
+        // Hex act on it), as Dark or Light's (see styleTogglePill), clear of the swatch. Its room kept when it isn't the one.
+        int swatchSize = Math.round(14f * c.dp);
+        int checkSize = Math.round(ModernDialogLook.CHECK_SIZE_DP * c.dp);
+        for (int i = 0; i < mFlatSlots.length; i++) {
+            TextView slot = mFlatSlots[i];
+            boolean focused = slot.hasFocus();
+            int fg = focused ? c.onPill : c.primary;
+            slot.setBackground(roundedRect(focused ? c.pill : c.surface10, 8f * c.dp, 0, 0));
+            slot.setTextColor(fg);
+            Drawable swatch = new ColorDotDrawable(this, mTheme.colors[Math.min(i, mTheme.colors.length - 1)],
+                    ModernColorScheme.borderSubtle(focused != c.light), Math.round(c.dp), 0, 0, 0);
+            swatch.setBounds(0, 0, swatchSize, swatchSize);
+            Drawable check = ContextCompat.getDrawable(this, R.drawable.modern_ic_check);
+
+            if (check != null) {
+                check = DrawableCompat.wrap(check.mutate());
+                DrawableCompat.setTint(check, i == mSelectedStop ? fg : Color.TRANSPARENT);
+                check.setBounds(0, 0, checkSize, checkSize);
+            }
+
+            TextViewCompat.setCompoundDrawablesRelative(slot, swatch, null, check, null);
+            slot.setCompoundDrawablePadding(Math.round(ModernDialogLook.CHECK_GAP_DP * c.dp));
+        }
+
+        // Apply among them: an ordinary button, filled only when it has the focus (in the accent, it was as white as the focus
+        // in some schemes, e.g. Dark Grey (monochrome)'s light grey)
+        for (TextView btn : new TextView[] {mAddStop, mRemoveStop, mHexBtn, mSurpriseBtn, mEnterCodeBtn, mCopyCodeBtn, mResetBtn,
+                mApplyBtn}) {
             boolean focused = btn.hasFocus();
-            int fg = focused ? onPill : primary;
-            btn.setBackground(roundedRect(focused ? pillBg : surface10, 8f * dp, 0, 0));
+            int fg = focused ? c.onPill : c.primary;
+            btn.setBackground(roundedRect(focused ? c.pill : c.surface10, 8f * c.dp, 0, 0));
             btn.setTextColor(fg);
             if (btn == mSurpriseBtn) {
                 TextViewCompat.setCompoundDrawableTintList(btn, ColorStateList.valueOf(fg));
             }
         }
-
-        boolean applyFocused = mApplyBtn.hasFocus();
-        int applyBg = applyFocused ? pillBg : palette.accent;
-        int applyText = applyFocused
-                ? onPill
-                : (ColorUtils.calculateLuminance(palette.accent) > 0.45 ? 0xFF0F0F0F : Color.WHITE);
-        mApplyBtn.setBackground(roundedRect(applyBg, 8f * dp, Math.round(2f * dp), applyFocused ? palette.accent : 0));
-        mApplyBtn.setTextColor(applyText);
     }
 
-    private static void styleTogglePill(TextView btn, boolean selected, boolean focused,
-                                        int primary, int surface10, int pillBg, int onPill, int accent, float dp) {
-        int bg = focused ? pillBg : (selected ? accent : surface10);
-        int fg = focused ? onPill : (selected
-                ? (ColorUtils.calculateLuminance(accent) > 0.45 ? 0xFF0F0F0F : Color.WHITE)
-                : primary);
-        btn.setBackground(roundedRect(bg, 8f * dp, Math.round((selected || focused) ? 2f * dp : 0), focused ? accent : 0));
+    /**
+     * The editor's own controls: in the look of the scheme in use (its tone, its focus), whatever the theme edited, which only
+     * the preview shows. Picking Light, or a near-black background, doesn't restyle or hide what's being used. Their marks are
+     * the tone's neutral colors, never the accent, which in some schemes is as light as the focus (Dark Grey (monochrome)) or as
+     * dark as the background (Aurora): the focus is the focused pill (white, dark in a light scheme, as in the settings), what's
+     * picked has a check.
+     */
+    private static final class Chrome {
+        boolean light;
+        float dp;
+        int primary;
+        int secondary;
+        int surface10;
+        int pill;
+        int onPill;
+        int border;
+        /**
+         * The check of what's picked: the text's color, a circle with a check of the background's tone in it (see ColorDotDrawable)
+         */
+        int checkBadge;
+        int badgeEdge;
+    }
+
+    private Chrome chrome() {
+        Chrome c = new Chrome();
+        c.light = ModernColorScheme.isLight(this, MainUIData.instance(this).getColorScheme().id);
+        c.dp = getResources().getDisplayMetrics().density;
+        c.primary = ModernColorScheme.textPrimary(this);
+        c.secondary = ModernColorScheme.textSecondary(this);
+        c.surface10 = ModernColorScheme.surface10(this);
+        c.pill = ModernColorScheme.focusedPill(this);
+        c.onPill = ModernColorScheme.onFocusedPill(this);
+        c.border = ModernColorScheme.borderSubtle(c.light);
+        c.checkBadge = c.primary;
+        c.badgeEdge = c.light ? Color.WHITE : 0xFF141414;
+        return c;
+    }
+
+    /**
+     * One of a group, one of them picked (Dark or Light, Gradient or Flat): the focused pill when focused (see Chrome), the check
+     * before its name when picked, as the settings' radio rows. The check's room is kept when it isn't picked (an invisible one),
+     * and the check and the name are centered together (see centerWithCheck), so the name stays where it is.
+     */
+    private void styleTogglePill(TextView btn, boolean selected, boolean focused, Chrome c) {
+        int fg = focused ? c.onPill : c.primary;
+        btn.setBackground(roundedRect(focused ? c.pill : c.surface10, 8f * c.dp, 0, 0));
         btn.setTextColor(fg);
+        Drawable check = ContextCompat.getDrawable(this, R.drawable.modern_ic_check);
+
+        if (check != null) {
+            check = DrawableCompat.wrap(check.mutate());
+            DrawableCompat.setTint(check, selected ? fg : Color.TRANSPARENT);
+            int size = Math.round(ModernDialogLook.CHECK_SIZE_DP * c.dp);
+            check.setBounds(0, 0, size, size);
+        }
+
+        TextViewCompat.setCompoundDrawablesRelative(btn, check, null, null, null);
+        btn.setCompoundDrawablePadding(Math.round(ModernDialogLook.CHECK_GAP_DP * c.dp));
+        centerWithCheck(btn);
+    }
+
+    /**
+     * The check and the name centered together (see ModernDialogLook.centerWithStartIcon)
+     */
+    private static void centerWithCheck(TextView btn) {
+        float dp = btn.getResources().getDisplayMetrics().density;
+        ModernDialogLook.centerWithStartIcon(btn, Math.round((ModernDialogLook.CHECK_SIZE_DP + ModernDialogLook.CHECK_GAP_DP) * dp),
+                Math.round(TOGGLE_PADDING_DP * dp));
     }
 
     private static GradientDrawable roundedRect(int fill, float radius, int strokeWidth, int strokeColor) {

@@ -23,7 +23,7 @@
             android:layout_gravity="center"
             android:importantForAccessibility="no"
             android:scaleType="fitCenter"
-            app:tint="?attr/modernTextPrimary" />
+            app:tint="?attr/modernForeground" />
     </FrameLayout>
 
     <TextView

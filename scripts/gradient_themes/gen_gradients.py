@@ -4,6 +4,8 @@ Usage: python3 -I gen_gradients.py <discord_themes.json> <electriceel repo>
 Writes:
   common/.../prefs/GradientThemes.java
   smarttubetv/src/main/res/values/modern_schemes_gradient.xml
+  smarttubetv/src/main/res/values/modern_schemes_custom.xml
+  smarttubetv/.../ui/modern/common/CustomSchemeOverlays.java
 and prints the strings and the ModernColorScheme switch cases.
 """
 import colorsys
@@ -13,7 +15,12 @@ import sys
 THEMES, REPO = sys.argv[1], sys.argv[2]
 FIRST_ID = 20
 FIRST_LIGHT_ID = 36
-NAMES = {"UNDER_THE_SEA": "Under the Sea"}
+# Renamed: Discord's own coinages (Blurple) and the trademark of its limited-time theme (Vice City) aren't ours to ship;
+# Sherbert as it's spelled. Easter Egg is Discord's key for Memory Lane. The ids stay (persisted, see GradientThemes).
+KEYS = {"MIDNIGHT_BLURPLE": "MIDNIGHT_INDIGO", "BLURPLE_TWILIGHT": "BLUE_TWILIGHT", "VICE_CITY": "SYNTHWAVE",
+        "CITRUS_SHERBERT": "CITRUS_SHERBET", "EASTER_EGG": "MEMORY_LANE"}
+NAMES = {"UNDER_THE_SEA": "Under the Sea", "MIDNIGHT_INDIGO": "Midnight Indigo", "BLUE_TWILIGHT": "Blue Twilight",
+         "SYNTHWAVE": "Synthwave", "CITRUS_SHERBET": "Citrus Sherbet"}
 MODERN_BG = "#131313"
 MODERN_BG_LIGHT = "#FFFFFF"
 CARD_BG = "#121212"
@@ -21,7 +28,7 @@ CARD_BG_LIGHT = "#EDEDED"
 # Ours, after Discord's: a picture instead of the gradient (drawable in common, see gen_moon.py). Its gradient (cool greys) is
 # what the scheme falls back to; the colors are picked by hand, a grey has no hue to tint from.
 EXTRA = [dict(id=35, key="MOON", name="Moon", camel="Moon", res="color_scheme_moon", light=False, image="scheme_moon_surface", angle=135.0,
-              stops=[["#8C909C", 0], ["#2E3038", 100]], overlay=1.0,
+              stops=[["#8C909C", 0], ["#2E3038", 100]],
               background="#101216", brand="#3B3F48", accent="#AFC0E0", card="#0F1115")]
 
 
@@ -86,20 +93,20 @@ dark_themes = [t for t in all_themes if not t["light"]]
 light_themes = [t for t in all_themes if t["light"]]
 rows = []
 for i, t in enumerate(dark_themes):
-    key = t["id"]
+    key = KEYS.get(t["id"], t["id"])
     name = NAMES.get(key, t["name"])
     camel = "".join(w.capitalize() for w in key.split("_"))
     res = "color_scheme_" + key.lower()
     rows.append(dict(id=FIRST_ID + i, key=key, name=name, camel=camel, res=res, light=False, angle=t["angle"],
-                     stops=t["stops"], overlay=t.get("overlay", 1.0), **derive(t["stops"], False)))
+                     stops=t["stops"], **derive(t["stops"], False)))
 rows += EXTRA
 for i, t in enumerate(light_themes):
-    key = "MEMORY_LANE" if t["id"] == "EASTER_EGG" else t["id"]
+    key = KEYS.get(t["id"], t["id"])
     name = NAMES.get(key, t["name"])
     camel = "".join(w.capitalize() for w in key.split("_"))
     res = "color_scheme_" + key.lower()
     rows.append(dict(id=FIRST_LIGHT_ID + i, key=key, name=name, camel=camel, res=res, light=True, angle=t["angle"],
-                     stops=t["stops"], overlay=t.get("overlay", 1.0), **derive(t["stops"], True)))
+                     stops=t["stops"], **derive(t["stops"], True)))
 
 # GradientThemes.java
 java = []
@@ -114,11 +121,12 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * The gradient color schemes (User interface > Color scheme): a linear gradient behind the screens of the modern and hybrid
+ * The gradient color schemes (User interface > Theme): a linear gradient behind the screens of the modern and hybrid
  * skins, with the panels, rail, accent and cards tinted from it (see modern_schemes_gradient.xml). The classic skin shows them
  * as Dark Grey.<br/>
- * The colors, stops and angles are the dark and light themes of Discord's client themes (plus Vice City and Memory Lane). Ours
- * follow: Moon, a picture of a lunar surface instead of a gradient (see GradientTheme#imageResId).
+ * The colors, stops and angles are the dark and light themes of Discord's client themes (plus its limited-time one, here
+ * Synthwave, and Memory Lane), the names that are Discord's own renamed (see gen_gradients.py). Ours follow: Moon, a picture
+ * of a lunar surface instead of a gradient (see GradientTheme#imageResId).
  * Generated, see gen_gradients.py.
  */
 public final class GradientThemes {
@@ -136,28 +144,22 @@ public final class GradientThemes {
          */
         public final float[] positions;
         /**
-         * Discord's overlay opacity multiplier, 1 for most (Vice City: 0.8). Its client themes ignore it (their layers take the
-         * opacity mix instead), and so do we (see ModernColorScheme.Layer): kept for the themes that would use it.
-         */
-        public final float overlayOpacity;
-        /**
          * A picture drawn instead of the gradient (e.g. Moon's surface), covering the window as the gradient spans it, the
          * layers' black over it all the same. 0: the gradient.
          */
         public final int imageResId;
 
         public GradientTheme(int id, int nameResId, float angle, int[] colors, float[] positions) {
-            this(id, nameResId, false, angle, colors, positions, 1, 0);
+            this(id, nameResId, false, angle, colors, positions, 0);
         }
 
-        public GradientTheme(int id, int nameResId, boolean light, float angle, int[] colors, float[] positions, float overlayOpacity, int imageResId) {
+        public GradientTheme(int id, int nameResId, boolean light, float angle, int[] colors, float[] positions, int imageResId) {
             this.id = id;
             this.nameResId = nameResId;
             this.light = light;
             this.angle = angle;
             this.colors = colors;
             this.positions = positions;
-            this.overlayOpacity = overlayOpacity;
             this.imageResId = imageResId;
         }
     }
@@ -169,15 +171,15 @@ for r in rows:
     colors = ", ".join('Color.parseColor("%s")' % c.upper() for c, _ in r["stops"])
     positions = ", ".join("%sf" % round(p / 100, 4) for _, p in r["stops"])
     image = "R.drawable." + r["image"] if "image" in r else "0"
-    java.append('        // %s\n        add(%d, R.string.%s, %s, %sf,\n                new int[] {%s},\n                new float[] {%s}, %sf, %s);'
-                % (r["name"], r["id"], r["res"], "true" if r["light"] else "false", r["angle"], colors, positions, r["overlay"], image))
+    java.append('        // %s\n        add(%d, R.string.%s, %s, %sf,\n                new int[] {%s},\n                new float[] {%s}, %s);'
+                % (r["name"], r["id"], r["res"], "true" if r["light"] else "false", r["angle"], colors, positions, image))
 java.append("""    }
 
     private GradientThemes() {
     }
 
-    private static void add(int id, int nameResId, boolean light, float angle, int[] colors, float[] positions, float overlayOpacity, int imageResId) {
-        sThemes.add(new GradientTheme(id, nameResId, light, angle, colors, positions, overlayOpacity, imageResId));
+    private static void add(int id, int nameResId, boolean light, float angle, int[] colors, float[] positions, int imageResId) {
+        sThemes.add(new GradientTheme(id, nameResId, light, angle, colors, positions, imageResId));
     }
 
     /**
@@ -235,8 +237,130 @@ for r in rows:
         <item name="modernShelfBackground">@color/scheme_grey_shelf_background_dark</item>
     </style>
 """ % (r["name"], key, r["background"], key, r["brand"], key, r["accent"], key, r["card"], r["camel"], key, key, key, key))
+# The user's own (CustomTheme): its colors are the theme's, as the presets', so what reads the theme (the switches, the
+# checkboxes, the panels) and what's drawn in code (ModernColorScheme) agree. Over this overlay, one of each hue of its
+# gradient in steps of CUSTOM_HUE_STEP degrees and one of grey ends (modern_schemes_custom.xml, see
+# CustomTheme#backgroundHueStep), picked through their table (CustomSchemeOverlays.java). These: the default custom theme's.
+CUSTOM_HUE_STEP = 10  # CustomTheme.HUE_STEP
+CUSTOM_STEPS = 360 // CUSTOM_HUE_STEP
+# The accent at one saturation and lightness, within the ranges of the presets' (see derive)
+CUSTOM_ACCENT = {False: (0.75, 0.55), True: (0.75, 0.42)}
+# Grey ends: the default scheme's
+CUSTOM_GREY_ACCENT = "@color/modern_progress"
+DEFAULT_CUSTOM = ["#5865F2", "#EB459E"]  # CustomTheme.defaultTheme(), dark
+
+
+def custom_colors(is_light, step):
+    """The background, the cards' text area and the accent of a hue step (CUSTOM_STEPS: grey ends, no accent of its own)."""
+    grey = step == CUSTOM_STEPS
+    hue = 0 if grey else step * CUSTOM_HUE_STEP / 360
+    base = from_hsl(hue, 0 if grey else 1, 0.9 if is_light else 0.05)
+    background = mix(rgb(MODERN_BG_LIGHT if is_light else MODERN_BG), base, 0.5)
+    card = mix(rgb(CARD_BG_LIGHT if is_light else CARD_BG), base, 0.5)
+    sat, lightness = CUSTOM_ACCENT[is_light]
+    return hexc(background), hexc(card), None if grey else hexc(from_hsl(hue, sat, lightness))
+
+
+def custom_step(color, other):
+    """CustomTheme.hueStep: the step of the color's hue, of the other's when it's grey"""
+    for c in (color, other):
+        h, s, _ = hsl(rgb(c))
+        if s != 0:
+            return int(h * 360 / CUSTOM_HUE_STEP + 0.5) % CUSTOM_STEPS
+    return CUSTOM_STEPS
+
+
+def custom_name(step):
+    return "Grey" if step == CUSTOM_STEPS else "H%d" % (step * CUSTOM_HUE_STEP)
+
+
+lighter, darker = sorted(DEFAULT_CUSTOM[::len(DEFAULT_CUSTOM) - 1], key=lambda c: lum(rgb(c)), reverse=True)
+default_background, default_card, _ = custom_colors(False, custom_step(darker, lighter))
+default_accent = custom_colors(False, custom_step(lighter, darker))[2]
+default_brand = hexc(mix(rgb(default_background), rgb(lighter), 0.3))
+xml.append("""    <!-- Custom: the default custom theme's colors, a custom theme's own over them (modern_schemes_custom.xml) -->
+    <color name="scheme_gradient_custom_background">%s</color>
+    <color name="scheme_gradient_custom_brand">%s</color>
+    <color name="scheme_gradient_custom_accent">%s</color>
+    <color name="scheme_gradient_custom_card_background">%s</color>
+    <style name="ThemeOverlay.Modern.Scheme.Gradient.Custom">
+        <item name="modernBackground">@color/scheme_gradient_custom_background</item>
+        <item name="modernBrand">@color/scheme_gradient_custom_brand</item>
+        <item name="modernAccent">@color/scheme_gradient_custom_accent</item>
+        <item name="modernLogo">@mipmap/app_logo</item>
+        <item name="cardDefaultBackground">@color/scheme_gradient_custom_card_background</item>
+        <item name="cardSelectedBackground">@color/card_selected_background_white</item>
+        <item name="modernShelfBackground">@color/scheme_grey_shelf_background_dark</item>
+    </style>
+""" % (default_background, default_brand, default_accent, default_card))
 xml.append("</resources>\n")
 open(REPO + "/smarttubetv/src/main/res/values/modern_schemes_gradient.xml", "w").write("\n".join(xml))
+
+# modern_schemes_custom.xml and its table: the overlays of a custom theme, by the hue steps of its gradient
+cxml = ["""<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The user's own color scheme (CustomTheme, Custom): its colors from the hues of its gradient, as the theme's, so what reads
+    the theme (the switches, the checkboxes, the panels) and what's drawn in code (ModernColorScheme) take the same ones. Over
+    ThemeOverlay.Modern.Scheme.Gradient.Custom, a Base (the background, the cards' text area) and an Accent for each hue in
+    steps of %d degrees and for grey ends (see CustomTheme#backgroundHueStep, ModernColorScheme.applyCustomOverlays).
+    Generated by gen_gradients.py.
+-->
+<resources>
+""" % CUSTOM_HUE_STEP]
+for is_light in (False, True):
+    tone = "Light" if is_light else "Dark"
+    for step in range(CUSTOM_STEPS + 1):
+        name = custom_name(step)
+        key = "%s_%s" % (tone.lower(), name.lower())
+        background, card, accent = custom_colors(is_light, step)
+        cxml.append("""    <color name="scheme_custom_%s_background">%s</color>
+    <color name="scheme_custom_%s_card_background">%s</color>
+    <style name="ThemeOverlay.Modern.Scheme.Custom.%s.Base.%s" parent="">
+        <item name="modernBackground">@color/scheme_custom_%s_background</item>
+        <item name="cardDefaultBackground">@color/scheme_custom_%s_card_background</item>
+    </style>""" % (key, background, key, card, tone, name, key, key))
+        if accent:
+            cxml.append("""    <color name="scheme_custom_%s_accent">%s</color>""" % (key, accent))
+        cxml.append("""    <style name="ThemeOverlay.Modern.Scheme.Custom.%s.Accent.%s" parent="">
+        <item name="modernAccent">%s</item>
+    </style>
+""" % (tone, name, "@color/scheme_custom_%s_accent" % key if accent else CUSTOM_GREY_ACCENT))
+cxml.append("</resources>\n")
+open(REPO + "/smarttubetv/src/main/res/values/modern_schemes_custom.xml", "w").write("\n".join(cxml))
+
+
+def custom_table(kind, tone):
+    return ",\n            ".join("R.style.ThemeOverlay_Modern_Scheme_Custom_%s_%s_%s" % (tone, kind, custom_name(step))
+                                   for step in range(CUSTOM_STEPS + 1))
+
+
+open(REPO + "/smarttubetv/src/main/java/com/liskovsoft/smartyoutubetv2/tv/ui/modern/common/CustomSchemeOverlays.java", "w").write(
+    """package com.liskovsoft.smartyoutubetv2.tv.ui.modern.common;
+
+import com.liskovsoft.smartyoutubetv2.tv.R;
+
+/**
+ * The overlays of the user's own color scheme (Custom), by the hue step of its gradient, grey ends last (see
+ * CustomTheme#backgroundHueStep, modern_schemes_custom.xml). Generated, see gen_gradients.py.
+ */
+public final class CustomSchemeOverlays {
+    public static final int[] DARK_BASE = {
+            %s
+    };
+    public static final int[] DARK_ACCENT = {
+            %s
+    };
+    public static final int[] LIGHT_BASE = {
+            %s
+    };
+    public static final int[] LIGHT_ACCENT = {
+            %s
+    };
+
+    private CustomSchemeOverlays() {
+    }
+}
+""" % (custom_table("Base", "Dark"), custom_table("Accent", "Dark"), custom_table("Base", "Light"), custom_table("Accent", "Light")))
 
 print("=== strings")
 for r in rows:
