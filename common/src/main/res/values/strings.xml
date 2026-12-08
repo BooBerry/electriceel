@@ -729,6 +729,8 @@
     <string name="subtitle_scale">Subtitle scale</string>
     <string name="audio_sync_fix_desc">An alternative way to synchronize audio/video. It\'s considered obsolete, but in some cases, may help.</string>
     <string name="audio_sync_fix">Audio sync fix</string>
+    <string name="keep_audio_alive">Keep audio alive</string>
+    <string name="keep_audio_alive_desc">Plays silence while the app is open so a soundbar or receiver doesn\'t go idle. Can fix hitches when a video resumes after a pause.</string>
     <string name="ambilight_ratio_fix_desc">Fixes absent bias lighting. Fixes incorrect aspect ratio or video scale. Fixes blank screenshots. Affects performance!</string>
     <string name="ambilight_ratio_fix">Ambilight/Aspect ratio/Video scale/Screenshots fix</string>
     <string name="force_legacy_codecs_desc">Significantly improves performance on low-end devices. Maximum resolution is 360p.</string>

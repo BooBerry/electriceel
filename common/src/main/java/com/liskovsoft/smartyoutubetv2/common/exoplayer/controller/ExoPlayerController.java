@@ -54,6 +54,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.listener.Player
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.ExoMediaSourceFactory;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.errors.LiveSegmentsGone;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.errors.TrackErrorFixer;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.AudioKeepAlive;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.CensoredWords.Range;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.FrameStepper;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.KeyframeResume;
@@ -1514,6 +1515,9 @@ public class ExoPlayerController implements Player.EventListener {
         }
 
         PlayerCommands.onState(playbackState, getPositionMs());
+        // Its sound keeps the output awake while it plays: the silence pauses (see AudioKeepAlive)
+        AudioKeepAlive.onPlayerState(this, Player.STATE_READY == playbackState && playWhenReady && mPlayer != null
+                && mPlayer.getAudioFormat() != null);
         // Before the start may finish below (see VideoStarts#onPlaying)
         VideoStarts.onPlayerState(Player.STATE_READY == playbackState, playWhenReady);
 
@@ -1761,6 +1765,7 @@ public class ExoPlayerController implements Player.EventListener {
         mRangeMuter.setPlayer(null);
         // The release resets the renderers, whatever the foreground mode (see #resetPlayerState)
         FormatAttempts.onDecodersReleased();
+        AudioKeepAlive.onPlayerState(this, false);
 
         if (mPlayer == null) {
             return;

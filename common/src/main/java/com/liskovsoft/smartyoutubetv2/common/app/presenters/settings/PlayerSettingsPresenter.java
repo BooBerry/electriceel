@@ -14,6 +14,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.base.BasePresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.service.SidebarService;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.AudioKeepAlive;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.TunnelingFallback;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.TrackSelectorUtil;
 import com.liskovsoft.smartyoutubetv2.common.misc.VideoCategoryManager;
@@ -543,6 +544,14 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
                 getContext().getString(R.string.audio_sync_fix_desc),
                 option -> mPlayerTweaksData.setAudioSyncFixEnabled(option.isSelected()),
                 mPlayerTweaksData.isAudioSyncFixEnabled()));
+
+        options.add(UiOptionItem.from(getContext().getString(R.string.keep_audio_alive),
+                getContext().getString(R.string.keep_audio_alive_desc),
+                option -> {
+                    mPlayerTweaksData.setKeepAudioAliveEnabled(option.isSelected());
+                    AudioKeepAlive.onSettingChanged();
+                },
+                mPlayerTweaksData.isKeepAudioAliveEnabled()));
 
         options.add(UiOptionItem.from(getContext().getString(R.string.unlock_high_bitrate_audio_formats),
                 option -> mPlayerTweaksData.setUnsafeAudioFormatsEnabled(option.isSelected()),

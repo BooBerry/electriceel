@@ -15,6 +15,8 @@ import android.os.SystemClock;
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.AudioKeepAlive;
+
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -220,6 +222,8 @@ public final class AudioOutputProbe {
 
             if (VERSION.SDK_INT >= 26 && audioManager != null) {
                 result.put("players", audioManager.getActivePlaybackConfigurations().size());
+                // Its silence one of them (see AudioKeepAlive)
+                result.put("keepAlive", AudioKeepAlive.isPlaying());
             }
 
             synchronized (AudioOutputProbe.class) {
