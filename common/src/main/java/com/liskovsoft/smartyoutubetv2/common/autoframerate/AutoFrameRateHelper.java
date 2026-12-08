@@ -47,6 +47,11 @@ public class AutoFrameRateHelper {
         CUT_RATE_MAPPING.put(59f, UhdHelper.NTSC_60);
     }
 
+    /**
+     * A rate timed from the frames is the format's this near its at most: 59.94 against 60 is 0.1% (see getPlayFrameRate)
+     */
+    private static final float MAX_MEASURED_ERROR = 0.002f;
+
     private boolean mIsFpsCorrectionEnabled;
     private AutoFrameRateListener mListener;
 
@@ -102,7 +107,30 @@ public class AutoFrameRateHelper {
             return null;
         }
 
-        return mSyncHelper.getTargetMode(format.getWidth(), correctFrameRate(format.getFrameRate()));
+        return mSyncHelper.getTargetMode(format.getWidth(), correctFrameRate(format));
+    }
+
+    /**
+     * The mode apply asks for the video depends on its frame rate timed (see getPlayFrameRate): e.g. 59.94 or 60 Hz for 60 fps, not
+     * with a display that has one of them only
+     */
+    public boolean isModeOfMeasuredRate(FormatItem format) {
+        if (format == null || !isSupportedAsRead()) {
+            return false;
+        }
+
+        float exactRate = toExactFrameRate(format.getFrameRate());
+        float ntscRate = getCorrectedFrameRate(format.getFrameRate(), true);
+
+        // Of one rate (e.g. 25, or 59 for 59.94)
+        if (exactRate == ntscRate) {
+            return false;
+        }
+
+        Mode exactMode = mSyncHelper.getTargetMode(format.getWidth(), exactRate);
+        Mode ntscMode = mSyncHelper.getTargetMode(format.getWidth(), ntscRate);
+
+        return exactMode != null ? !exactMode.equals(ntscMode) : ntscMode != null;
     }
 
     /**
@@ -115,7 +143,7 @@ public class AutoFrameRateHelper {
             return null;
         }
 
-        return mSyncHelper.getTargetMode(format.getWidth(), correctFrameRate(format.getFrameRate()), false);
+        return mSyncHelper.getTargetMode(format.getWidth(), correctFrameRate(format), false);
     }
 
     /**
@@ -248,7 +276,7 @@ public class AutoFrameRateHelper {
         // was played in the mode of the last. A call for the mode being switched to already isn't another switch (see
         // DisplaySyncHelper#syncDisplayMode), and one for another mode switches to it instead (see UhdHelper#setPreferredDisplayModeId).
         int width = format.getWidth();
-        float frameRate = correctFrameRate(format.getFrameRate());
+        float frameRate = correctFrameRate(format);
 
         Log.d(TAG, String.format("Applying mode change... Video fps: %s, width: %s, height: %s", frameRate, width, format.getHeight()));
 
@@ -372,8 +400,26 @@ public class AutoFrameRateHelper {
         return frameRate;
     }
 
-    private float correctFrameRate(float frameRate) {
-        return getCorrectedFrameRate(frameRate, mIsFpsCorrectionEnabled);
+    /**
+     * The frame rate the video plays at: the one timed from its frames if it's the format's (see FrameRateMeter), e.g. 60 or 59.94 for
+     * 60, else the format's, corrected if the user turned the fps correction on (see getCorrectedFrameRate). Without an instance: for
+     * the debug overlay.<br/>
+     * FIX: YouTube tells 59.94 and 60 as 60 alike: the fps correction played a true 60 at 59.94 Hz, without it a 59.94 played at 60 Hz,
+     * and either repeated or skipped a frame every 16.7 s.
+     */
+    public static float getPlayFrameRate(float frameRate, float measuredFrameRate, boolean isFpsCorrectionEnabled) {
+        float exactRate = toExactFrameRate(frameRate);
+
+        // Of another rate: of another format, not this one (e.g. 30 for 60)
+        if (measuredFrameRate > 0 && Math.abs(measuredFrameRate - exactRate) <= exactRate * MAX_MEASURED_ERROR) {
+            return measuredFrameRate;
+        }
+
+        return getCorrectedFrameRate(frameRate, isFpsCorrectionEnabled);
+    }
+
+    private float correctFrameRate(FormatItem format) {
+        return getPlayFrameRate(format.getFrameRate(), format.getMeasuredFrameRate(), mIsFpsCorrectionEnabled);
     }
 
     ///**

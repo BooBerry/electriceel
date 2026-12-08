@@ -5,6 +5,7 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Build;
+import android.os.SystemClock;
 
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
@@ -24,6 +25,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.autoframerate.AutoFrameRateHelper;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.AfrStatus;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStarts;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.FrameRateMeter;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
 import com.liskovsoft.smartyoutubetv2.common.autoframerate.ModeSyncManager;
 import com.liskovsoft.smartyoutubetv2.common.autoframerate.internal.DisplayHolder.Mode;
@@ -41,6 +43,10 @@ import java.util.List;
 public class AutoFrameRateController extends BasePlayerController implements AutoFrameRateListener {
     private static final String TAG = AutoFrameRateController.class.getSimpleName();
     private static final long AUTO_FRAME_RATE_DELAY_MS = 500;
+    /**
+     * The AFR waits for the video's frame rate timed (see isFrameRateAwaited) this long from its load at most
+     */
+    private static final long FRAME_RATE_WAIT_MS = 2_000;
     private static final int AUTO_FRAME_RATE_ID = 21;
     private static final int AUTO_FRAME_RATE_VIDEO_PAUSE_ID = 22;
     private static final int AUTO_FRAME_RATE_MODES_ID = 23;
@@ -88,6 +94,15 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
     private final AutoFrameRateHelper mAutoFrameRateHelper;
     private final ModeSyncManager mModeSyncManager;
     private final Runnable mApplyAfr = this::applyAfr;
+    private final Runnable mOnFrameRateMeasured = this::onFrameRateMeasured;
+    /**
+     * The AFR waits for the video's frame rate timed till then at most (see SystemClock#uptimeMillis)
+     */
+    private long mFrameRateWaitEndMs;
+    /**
+     * The AFR is applied once the video's frame rate is timed (see isFrameRateAwaited)
+     */
+    private boolean mIsFrameRateAwaited;
     private final Runnable mApplyAfrStop = this::applyAfrStop;
     private boolean mIsPlay;
     /**
@@ -157,6 +172,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
             mAutoFrameRateHelper.saveOriginalState(getActivity());
         }
         updateResample();
+        FrameRateMeter.setOnMeasured(mOnFrameRateMeasured);
         mStateController = getController(VideoStateController.class);
         mHQDialogController = getController(HQDialogController.class);
     }
@@ -224,6 +240,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         mRateSkipped = null;
         // Asked for the previous video (see onPlayerShown): this one's asked for at its load (see onVideoLoaded)
         Utils.removeCallbacks(mApplyAfr);
+        mIsFrameRateAwaited = false;
 
         // FIX: the previous video's switch, still pending, is no longer waited for: its late report ended this video's hold, and the
         // overlay told it for this video. This video asks for its own (see applyAfr). FIX: whether or not one is known as asked for: a
@@ -245,6 +262,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         // What was done for the previous video isn't for this one: told again once the AFR is applied (see applyAfrDelayed)
         AfrStatus.onModeSwitch(null);
         mSwitchedMode = null;
+        mFrameRateWaitEndMs = SystemClock.uptimeMillis() + FRAME_RATE_WAIT_MS;
         // Before the first frame: a switch the system makes for the surface's frame rate is made before the video plays
         Mode targetMode = updateHintAndBackend();
 
@@ -394,6 +412,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         // back after. The pause is dropped at the reload (see onVideoLoaded), the play state above restored.
         Utils.removeCallbacks(mApplyAfr);
         Utils.removeCallbacks(mPlaybackResumeHandler);
+        mIsFrameRateAwaited = false;
 
         releasePlayback("engine released");
         mIsVideoLoaded = false; // loaded again with the engine
@@ -455,6 +474,14 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
             return;
         }
 
+        // Applied once the video's frame rate is timed, if soon: the display isn't switched for 60 fps, then again for 59.94
+        mIsFrameRateAwaited = isFrameRateAwaited();
+
+        if (mIsFrameRateAwaited) {
+            Utils.postDelayed(mApplyAfr, Math.max(0, mFrameRateWaitEndMs - SystemClock.uptimeMillis()));
+            return;
+        }
+
         updateHintAndBackend(); // the switch works its mode out again, with the display's mode as it is then
         updateResample();
 
@@ -476,6 +503,74 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
                 releasePlayback("cancelled");
             }
         }
+    }
+
+    /**
+     * The app's AFR, applied for the video loaded, waits for its frame rate timed (see isFrameRateTiming)
+     */
+    private boolean isFrameRateAwaited() {
+        return mIsVideoLoaded && isAppAfrActive() && isFrameRateTiming();
+    }
+
+    /**
+     * The video's frame rate is being timed (see FrameRateMeter), the display's mode depends on it (e.g. 59.94 or 60 Hz for 60 fps,
+     * see AutoFrameRateHelper#getPlayFrameRate), and the video loaded less than FRAME_RATE_WAIT_MS ago
+     */
+    private boolean isFrameRateTiming() {
+        if (SystemClock.uptimeMillis() >= mFrameRateWaitEndMs) {
+            return false;
+        }
+
+        FormatItem format = getPlayer().getVideoFormat();
+
+        return format != null && format.getMeasuredFrameRate() == 0 && mAutoFrameRateHelper.isModeOfMeasuredRate(format);
+    }
+
+    /**
+     * FIX: YouTube tells 59.94 and 60 fps alike, and the fps correction took 60 for 59.94: a true 60 played at 59.94 Hz, and without it
+     * a 59.94 at 60 Hz, a frame repeated or skipped every 16.7 s. The display's mode is the one of the rate timed from the video's frames
+     * (see FrameRateMeter): the AFR waited for it (see isFrameRateAwaited), or, applied before it was known, applied again if it's
+     * another mode.
+     */
+    @VisibleForTesting
+    void onFrameRateMeasured() {
+        if (!mIsVideoLoaded || getPlayer() == null || mStateController == null) {
+            return;
+        }
+
+        if (mIsFrameRateAwaited) {
+            Utils.removeCallbacks(mApplyAfr);
+            applyAfr();
+            return;
+        }
+
+        if (!isAppAfrActive()) {
+            return;
+        }
+
+        // A switch in progress: to the mode instead (see AutoFrameRateHelper#apply), held for as it is
+        if (mRequestedMode != null) {
+            Mode targetMode = mAutoFrameRateHelper.getTargetMode(getPlayer().getVideoFormat());
+
+            if (targetMode != null && !UhdHelper.isSameMode(targetMode, mRequestedMode)) {
+                Log.d(TAG, "Video frame rate timed: switching to its mode instead");
+                applyAfr();
+            }
+
+            return;
+        }
+
+        // Held or paused: for the AFR applied soon (see applyAfrDelayed), or a switch made. Hidden: applied once shown (see onPlayerShown).
+        if (mIsHeld || mIsPlayBlocked || !isPlayerShown() || !isVideoModeMissing()) {
+            return;
+        }
+
+        Log.d(TAG, "Video frame rate timed: applying the AFR again");
+        cancelPendingSwitch();
+        mIsSwitchComing = true;
+        savePlayback();
+        maybeHoldPlayback();
+        applyAfrDelayed();
     }
 
     /**
@@ -522,7 +617,9 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
             targetMode = mAutoFrameRateHelper.getTargetMode(getPlayer().getVideoFormat());
         }
 
-        VideoFrameRateHint hint = getFrameRateHint(targetMode);
+        // Not while the video's frame rate is timed: the system would switch the display for the rate told (e.g. to 59.94 Hz for 60 fps),
+        // and the AFR again for the one timed (see isFrameRateAwaited)
+        VideoFrameRateHint hint = targetMode != null && isFrameRateTiming() ? null : getFrameRateHint(targetMode);
         updateFrameRateHint(hint);
         reportBackend(hint);
 

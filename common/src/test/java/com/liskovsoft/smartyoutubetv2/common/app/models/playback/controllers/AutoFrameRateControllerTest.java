@@ -33,6 +33,7 @@ import java.util.concurrent.TimeUnit;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
@@ -1079,6 +1080,177 @@ public class AutoFrameRateControllerTest {
 
         assertEquals("None (app AFR skipped for this video)", AfrStatus.getBackend()); // not active in the test controller only
         assertEquals(30f, helper.getTargetMode(mVideoFormat).getRefreshRate(), 0.01f);
+    }
+
+    /**
+     * A video told as 60 fps, its rate being timed, on a display of 60 and 59.94 Hz: the AFR waits for the rate, one switch, not to
+     * 59.94 Hz then back to 60. Applied once it's timed.
+     */
+    @Test
+    @Config(sdk = 31)
+    public void theAfrWaitsForTheFrameRateTimed() throws Exception {
+        TestController controller = frameRateTimedSetUp(60f, 60f, 60_000f / 1_001f);
+
+        ShadowLooper.idleMainLooper(1, TimeUnit.SECONDS);
+
+        assertNull(AfrStatus.getBackend()); // not applied
+
+        ((ExoFormatItem) mVideoFormat).setMeasuredFrameRate(59.94f);
+        controller.onFrameRateMeasured();
+
+        assertNotNull(AfrStatus.getBackend());
+    }
+
+    /**
+     * The rate not timed (e.g. a variable one): applied 2 s after the load, as YouTube tells it
+     */
+    @Test
+    @Config(sdk = 31)
+    public void theAfrWaitsForTheFrameRateTimed2SecondsAtMost() throws Exception {
+        frameRateTimedSetUp(60f, 60f, 60_000f / 1_001f);
+
+        ShadowLooper.idleMainLooper(1_900, TimeUnit.MILLISECONDS);
+
+        assertNull(AfrStatus.getBackend());
+
+        ShadowLooper.idleMainLooper(100, TimeUnit.MILLISECONDS);
+
+        assertNotNull(AfrStatus.getBackend());
+    }
+
+    /**
+     * A display with one of 59.94 and 60 Hz only: the rate timed makes no other mode, the AFR is applied without waiting for it
+     */
+    @Test
+    @Config(sdk = 31)
+    public void theAfrDoesntWaitForAFrameRateThatMakesNoOtherMode() throws Exception {
+        frameRateTimedSetUp(60f, 60f, 50f);
+
+        ShadowLooper.idleMainLooper(1, TimeUnit.SECONDS);
+
+        assertNotNull(AfrStatus.getBackend());
+    }
+
+    /**
+     * The rate timed after the AFR was applied, of another mode: the display is switched to it, the video held for it as at a load
+     */
+    @Test
+    public void aFrameRateTimedLateOfAnotherModeIsSwitchedTo() throws Exception {
+        TestController controller = lateFrameRateSetUp();
+        controller.mIsVideoModeMissing = true;
+
+        controller.onFrameRateMeasured();
+        ShadowLooper.idleMainLooper(1, TimeUnit.SECONDS);
+
+        assertEquals(Collections.singletonList(false), mPlayWhenReady);
+        assertEquals(2, controller.mAfrApplied);
+    }
+
+    @Test
+    public void aFrameRateTimedLateOfTheModeChangesNothing() throws Exception {
+        TestController controller = lateFrameRateSetUp();
+
+        controller.onFrameRateMeasured();
+        ShadowLooper.idleMainLooper(1, TimeUnit.SECONDS);
+
+        assertEquals(Collections.emptyList(), mPlayWhenReady);
+        assertEquals(1, controller.mAfrApplied);
+    }
+
+    /**
+     * Android doesn't switch the display for a player hidden (e.g. background playback after Home): applied once it's shown again
+     * (see AutoFrameRateController#onPlayerShown)
+     */
+    @Test
+    public void aFrameRateTimedLateIsntSwitchedToWithThePlayerHidden() throws Exception {
+        TestController controller = lateFrameRateSetUp();
+        controller.mIsVideoModeMissing = true;
+        controller.mIsPlayerShown = false;
+
+        controller.onFrameRateMeasured();
+        ShadowLooper.idleMainLooper(1, TimeUnit.SECONDS);
+
+        assertEquals(1, controller.mAfrApplied);
+    }
+
+    /**
+     * Timed during the switch to the mode of the rate told: switched to its own instead (see AutoFrameRateHelper#apply)
+     */
+    @Test
+    @Config(sdk = 31)
+    public void aFrameRateTimedDuringASwitchToAnotherModeIsSwitchedToInstead() throws Exception {
+        TestController controller = switchInProgressSetUp();
+
+        ((ExoFormatItem) mVideoFormat).setMeasuredFrameRate(60f);
+        controller.onFrameRateMeasured();
+
+        assertEquals(2, controller.mAfrApplied);
+    }
+
+    @Test
+    @Config(sdk = 31)
+    public void aFrameRateTimedDuringASwitchToItsModeChangesNothing() throws Exception {
+        TestController controller = switchInProgressSetUp();
+
+        ((ExoFormatItem) mVideoFormat).setMeasuredFrameRate(59.94f);
+        controller.onFrameRateMeasured();
+
+        assertEquals(1, controller.mAfrApplied);
+    }
+
+    /**
+     * A video told at the rate, being timed, loaded on a display of these refresh rates, in the first one
+     */
+    private TestController frameRateTimedSetUp(float frameRate, float... refreshRates) throws Exception {
+        keepModeSetUp(false);
+        setDisplayRates(refreshRates);
+        TestController controller = new TestController(true);
+        controller.mIsAppAfrActive = true;
+        ExoFormatItem format = ExoFormatItem.fromVideoSpec("1920,1080," + Math.round(frameRate) + ",avc1", false);
+        format.setMeasuredFrameRate(0);
+        mVideoFormat = format;
+        mVideo = new Video();
+        controller.onVideoLoaded(mVideo);
+        AfrStatus.onBackend(null); // told at the load: told again once the AFR is applied
+
+        return controller;
+    }
+
+    /**
+     * A video loaded, the AFR applied (counted only), the rate not timed then
+     */
+    private TestController lateFrameRateSetUp() throws Exception {
+        TestController controller = new TestController(true);
+        controller.mIsAppAfrActive = true;
+        controller.mSkipApply = true;
+        controller.onVideoLoaded(null);
+        ShadowLooper.idleMainLooper(1, TimeUnit.SECONDS);
+        assertEquals(1, controller.mAfrApplied);
+        mPlayWhenReady.clear();
+
+        return controller;
+    }
+
+    /**
+     * A video told as 60 fps, not timed, on a display of 60 and 59.94 Hz, switching to 59.94 Hz (the fps correction's)
+     */
+    private TestController switchInProgressSetUp() throws Exception {
+        keepModeSetUp(false);
+        AutoFrameRateHelper helper = setDisplayRates(60f, 60_000f / 1_001f);
+        helper.setFpsCorrectionEnabled(true);
+        TestController controller = new TestController(true);
+        controller.mIsAppAfrActive = true;
+        controller.mSkipApply = true;
+        mVideoFormat = ExoFormatItem.fromVideoSpec("1920,1080,60,avc1", false);
+        mVideo = new Video();
+        controller.onVideoLoaded(mVideo);
+        ShadowLooper.idleMainLooper(1, TimeUnit.SECONDS);
+        Mode ntscMode = helper.getTargetMode(mVideoFormat);
+        assertEquals(60_000f / 1_001f, ntscMode.getRefreshRate(), 0.001f);
+        controller.onModeStart(ntscMode, false);
+        assertEquals(1, controller.mAfrApplied);
+
+        return controller;
     }
 
     /**
