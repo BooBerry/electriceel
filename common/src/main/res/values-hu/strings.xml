@@ -306,6 +306,8 @@
   <string name="hide_content_duplicates_desc">Minden videó csak egyszer jelenik meg a bejelölt szakaszokban. Az első sor tartja meg, amelyikben szerepel; az alatta lévő sorok és a később betöltött kártyák kihagyják.</string>
   <string name="hide_content_channel_groups_subscriptions_row">Feliratkozások sor a Főoldalon</string>
   <string name="hide_content_channel_groups_desc">A feliratkozási csoportjaiban lévő csatornák videói kimaradnak a bejelölt szakaszokból. A Főoldal a YouTube sorait jelenti: a Főoldalhoz adott sorok közül csak a Feliratkozások sor hagyja ki őket.</string>
+  <string name="subscribed_channels">Feliratkozott csatornák</string>
+  <string name="hide_content_subscribed_channels_desc">A feliratkozott csatornái videói kimaradnak a bejelölt szakaszokból. A Főoldal a YouTube által ajánlott sorokat jelenti: nem a Nemrég feltöltött, a Megtekintés folytatása, a Megtekintés később vagy a Főoldalhoz adott sorok.</string>
   <string name="hide_content_categories">Kategóriák</string>
   <string name="hide_content_categories_needs_key">Adjon meg egy YouTube Data API-kulcsot a Rendszer &gt; Általános &gt; API-kulcsok menüben a kategóriák feloldásához</string>
   <string name="content_filtering_filtering">Tartalom elrejtése vagy megjelölése</string>
@@ -517,7 +519,6 @@
   <string name="collaborations_mark_desc">Az együttműködések \"Collab\" címkével a hírfolyamokban maradnak</string>
   <string name="collaborations_hide">Elrejtés</string>
   <string name="collaborations_desc">Videó, amelynek csatornája \"X and Y\" alakú, ahol X és Y csatornanév. Minden nevet egyszer ellenőriz egy bejelentkezés nélküli csatornakeresés. Csak angolul.</string>
-  <string name="collaborations_sections">Szakaszok</string>
   <string name="collaboration_mark">Collab</string>
   <string name="collaborators">Közreműködők</string>
   <string name="watch_later">Megnézendő</string>
@@ -526,7 +527,6 @@
   <string name="watch_later_mark_desc">A Megnézendő videók \"Később\" címkével a hírfolyamokban maradnak</string>
   <string name="watch_later_hide">Elrejtés</string>
   <string name="watch_later_desc">Olyan videó, amely a Megnézendő videólistáján van. Bejelentkezett fiók szükséges. A lista beolvasása egy kiválasztott menü megnyitásakor, majd 15 perc után ismét megtörténik.</string>
-  <string name="watch_later_sections">Szakaszok</string>
   <string name="watch_later_label">Később</string>
   <string name="shows">Műsorok</string>
   <string name="shows_show">Megjelenítés</string>
@@ -534,7 +534,6 @@
   <string name="shows_mark_desc">A műsorok \"Műsor\" címkével a hírfolyamokban maradnak</string>
   <string name="shows_hide">Elrejtés</string>
   <string name="shows_desc">Műsor (podcast), mint az Ajánlott műsorokban, ahol a videó hossza helyén az epizódok száma áll. Minden nyelven felismerhető.</string>
-  <string name="shows_sections">Szakaszok</string>
   <string name="show_label">Műsor</string>
   <string name="members">Tagi videók</string>
   <string name="members_show">Megjelenítés</string>
@@ -542,7 +541,6 @@
   <string name="members_mark_desc">A tagi videók a YouTube címkéjével (csak tagoknak vagy először tagoknak) a hírfolyamokban maradnak</string>
   <string name="members_hide">Elrejtés</string>
   <string name="members_desc">Videók, amelyeket csak a csatorna tagjai nézhetnek meg, most (csak tagoknak) vagy mindenki más előtt (először tagoknak). A rejtetteket soha nem játssza le, következőként sem. Minden nyelven felismerhető.</string>
-  <string name="members_sections">Szakaszok</string>
   <string name="members_only_label">Csak tagoknak</string>
   <string name="streamed">Közvetített vagy élő</string>
   <string name="streamed_show">Megjelenítés</string>
@@ -550,7 +548,6 @@
   <string name="streamed_mark_desc">A közvetítések címkével a hírfolyamokban maradnak: \"Közvetítve\" a befejezett dátumában lévő szó helyén, \"Élő\" az éppen élőn</string>
   <string name="streamed_hide">Elrejtés</string>
   <string name="streamed_desc">Befejezett élő közvetítés, amely \"Streamed 5 hours ago\" vagy \"Streamed live on Oct 6, 2026\" formában jelenik meg (csak angolul), vagy éppen élő</string>
-  <string name="streamed_sections">Szakaszok</string>
   <string name="streamed_label">Közvetítve</string>
   <string name="live_label">Élő</string>
   <string name="top_channels">A leggyakrabban nézett csatornái</string>
@@ -559,7 +556,6 @@
   <string name="top_channels_mark_desc">A sor csatornái \"Top csatorna\" címkével maradnak</string>
   <string name="top_channels_hide">Elrejtés</string>
   <string name="top_channels_desc">Csak csatornákból álló sor, mint a Főoldalon A leggyakrabban nézett csatornái. Elrejtése az egész sort elrejti. Minden nyelven felismerhető.</string>
-  <string name="top_channels_sections">Szakaszok</string>
   <string name="top_channel_label">Top csatorna</string>
   <string name="explore_topics">További témák felfedezése</string>
   <string name="explore_topics_show">Megjelenítés</string>
@@ -567,7 +563,6 @@
   <string name="explore_topics_mark_desc">A sor témái \"Téma\" címkével maradnak</string>
   <string name="explore_topics_hide">Elrejtés</string>
   <string name="explore_topics_desc">Témák sora, amelyek mindegyike keresést nyit meg, mint a Főoldalon a További témák felfedezése. Elrejtése az egész sort elrejti. Minden nyelven felismerhető.</string>
-  <string name="explore_topics_sections">Szakaszok</string>
   <string name="explore_topic_label">Téma</string>
   <string name="categories_desc">A Főoldal videói a feltöltő által választott kategória vagy a YouTube által bennük talált téma szerint. Saját YouTube Data API-kulcs szükséges.</string>
   <string name="categories_show">Megjelenítés</string>
@@ -590,7 +585,6 @@
   <string name="categories_tech_desc">A Tudomány és technológia kategória, vagy technológia a YouTube által a videóban talált témák között</string>
   <string name="categories_tech_mark_desc">A tudományos és technikai videók \"Tech\" címkével a Főoldalon maradnak</string>
   <string name="tech_label">Tech</string>
-  <string name="sections_all">Összes</string>
   <string name="channel_pages">Csatornaoldalak</string>
   <string name="exclude_channel_from_hiding">Csatorna kivétele az elrejtés alól</string>
   <string name="exclude_channel_from_hiding_title">Kivétel az elrejtés alól: %s</string>

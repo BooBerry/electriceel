@@ -312,6 +312,8 @@
     <string name="hide_content_duplicates_desc">Kiekvienas vaizdo įrašas pažymėtose skiltyse rodomas tik kartą. Jį pasilieka pirmoji eilutė, kurioje jis yra; žemesnės eilutės ir kortelės, kurias eilutė įkelia vėliau, jį praleidžia.</string>
     <string name="hide_content_channel_groups_subscriptions_row">Prenumeratų eilutė skiltyje Pagrindinis</string>
     <string name="hide_content_channel_groups_desc">Jūsų prenumeratų grupių kanalų vaizdo įrašai praleidžiami pažymėtose skiltyse. Pagrindinis – tai YouTube eilutės: iš eilučių, pridėtų į Pagrindinį, juos praleidžia tik Prenumeratų eilutė.</string>
+    <string name="subscribed_channels">Prenumeruojami kanalai</string>
+    <string name="hide_content_subscribed_channels_desc">Jūsų prenumeruojamų kanalų vaizdo įrašai praleidžiami pažymėtose skiltyse. Pagrindinis – tai YouTube rekomenduojamos eilutės: ne Neseniai įkelti, Tęsti žiūrėjimą, Žiūrėti vėliau ar į Pagrindinį pridėtos eilutės.</string>
     <string name="hide_content_categories">Kategorijos</string>
     <string name="hide_content_categories_needs_key">Įveskite YouTube Data API raktą skiltyje Sistema &gt; Bendra &gt; API raktai, kad atrakintumėte kategorijas</string>
     <string name="content_filtering_filtering">Slėpti arba žymėti turinį</string>
@@ -516,7 +518,6 @@
     <string name="collaborations_mark_desc">Bendradarbiavimai lieka srautuose su žyma \"Collab\"</string>
     <string name="collaborations_hide">Slėpti</string>
     <string name="collaborations_desc">Vaizdo įrašas, kurio kanalas rodomas kaip \"X and Y\", kur X ir Y abu yra kanalų pavadinimai. Kiekvienas pavadinimas patikrinamas vieną kartą kanalų paieška neprisijungus. Tik anglų kalba.</string>
-    <string name="collaborations_sections">Skiltys</string>
     <string name="collaboration_mark">Collab</string>
     <string name="collaborators">Bendradarbiai</string>
     <string name="watch_later">Žiūrėti vėliau</string>
@@ -525,7 +526,6 @@
     <string name="watch_later_mark_desc">Vaizdo įrašai iš Žiūrėti vėliau lieka srautuose su žyma \"Vėliau\"</string>
     <string name="watch_later_hide">Slėpti</string>
     <string name="watch_later_desc">Vaizdo įrašas, esantis jūsų grojaraštyje Žiūrėti vėliau. Reikia prisijungusios paskyros. Grojaraštis nuskaitomas atidarius pasirinktą skiltį ir vėl, kai jam sueina 15 minučių.</string>
-    <string name="watch_later_sections">Skiltys</string>
     <string name="watch_later_label">Vėliau</string>
     <string name="shows">Laidos</string>
     <string name="shows_show">Rodyti</string>
@@ -533,7 +533,6 @@
     <string name="shows_mark_desc">Laidos lieka srautuose su žyma \"Laida\"</string>
     <string name="shows_hide">Slėpti</string>
     <string name="shows_desc">Laida (tinklalaidė), kaip skiltyje Rekomenduojamos laidos, su epizodų skaičiumi ten, kur vaizdo įrašas turi trukmę. Atpažįstama bet kuria kalba.</string>
-    <string name="shows_sections">Skiltys</string>
     <string name="show_label">Laida</string>
     <string name="members">Narių vaizdo įrašai</string>
     <string name="members_show">Rodyti</string>
@@ -541,7 +540,6 @@
     <string name="members_mark_desc">Narių vaizdo įrašai lieka srautuose su YouTube žyma (tik nariams arba pirmiausia nariams)</string>
     <string name="members_hide">Slėpti</string>
     <string name="members_desc">Vaizdo įrašai, kuriuos gali žiūrėti tik kanalo nariai, dabar (tik nariams) arba anksčiau už visus kitus (pirmiausia nariams). Paslėpti niekada neleidžiami, net kaip kitas. Atpažįstama bet kuria kalba.</string>
-    <string name="members_sections">Skiltys</string>
     <string name="members_only_label">Tik nariams</string>
     <string name="streamed">Transliuota arba tiesiogiai</string>
     <string name="streamed_show">Rodyti</string>
@@ -549,7 +547,6 @@
     <string name="streamed_mark_desc">Transliacijos lieka srautuose su žyma: \"Transliuota\" vietoj žodžio pasibaigusios datoje, \"Tiesiogiai\" vykstančiai dabar</string>
     <string name="streamed_hide">Slėpti</string>
     <string name="streamed_desc">Pasibaigusi tiesioginė transliacija, rodoma kaip \"Streamed 5 hours ago\" arba \"Streamed live on Oct 6, 2026\" (tik anglų kalba), arba vykstanti dabar</string>
-    <string name="streamed_sections">Skiltys</string>
     <string name="streamed_label">Transliuota</string>
     <string name="live_label">Tiesiogiai</string>
     <string name="top_channels">Kanalai, kuriuos žiūrite dažniausiai</string>
@@ -558,7 +555,6 @@
     <string name="top_channels_mark_desc">Eilutės kanalai lieka su žyma \"Top kanalas\"</string>
     <string name="top_channels_hide">Slėpti</string>
     <string name="top_channels_desc">Eilutė vien iš kanalų, pvz., Kanalai, kuriuos žiūrite dažniausiai, Pagrindiniame. Slėpimas paslepia visą eilutę. Atpažįstama bet kuria kalba.</string>
-    <string name="top_channels_sections">Skiltys</string>
     <string name="top_channel_label">Top kanalas</string>
     <string name="explore_topics">Naršykite daugiau temų</string>
     <string name="explore_topics_show">Rodyti</string>
@@ -566,7 +562,6 @@
     <string name="explore_topics_mark_desc">Eilutės temos lieka su žyma \"Tema\"</string>
     <string name="explore_topics_hide">Slėpti</string>
     <string name="explore_topics_desc">Temų eilutė, kurių kiekviena atidaro paiešką, pvz., Naršykite daugiau temų Pagrindiniame. Slėpimas paslepia visą eilutę. Atpažįstama bet kuria kalba.</string>
-    <string name="explore_topics_sections">Skiltys</string>
     <string name="explore_topic_label">Tema</string>
     <string name="categories_desc">Pagrindinio vaizdo įrašai pagal įkėlėjo pasirinktą kategoriją arba temą, kurią juose randa YouTube. Reikia jūsų pačių YouTube Data API rakto.</string>
     <string name="categories_show">Rodyti</string>
@@ -589,7 +584,6 @@
     <string name="categories_tech_desc">Kategorija Mokslas ir technologijos arba technologijos tarp temų, kurias YouTube randa vaizdo įraše</string>
     <string name="categories_tech_mark_desc">Mokslo ir technikos vaizdo įrašai lieka Pagrindiniame su žyma \"Technika\"</string>
     <string name="tech_label">Technika</string>
-    <string name="sections_all">Visos</string>
     <string name="channel_pages">Kanalų puslapiai</string>
     <string name="exclude_channel_from_hiding">Neslėpti kanalo</string>
     <string name="exclude_channel_from_hiding_title">Neslėpti: %s</string>

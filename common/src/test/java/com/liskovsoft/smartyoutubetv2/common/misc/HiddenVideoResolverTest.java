@@ -11,9 +11,11 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AiSListFilterData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.BlockedChannelData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.ChannelGroupFilterData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.CollaborationsData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MembersData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.WatchLaterData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.SectionFilterData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
 import org.junit.After;
@@ -83,20 +85,18 @@ public class HiddenVideoResolverTest {
     private List<String> mMemberships = Collections.singletonList("UCmember");
     private PublishSubject<List<String>> mPendingMemberships; // the next reads end when the test says
     private int mMembershipReads;
+    private PublishSubject<Map<String, String>> mPendingSubscriptions; // the next reads end when the test says
+    private int mSubscriptionReads;
 
     @Before
     public void setUp() {
         GlobalPreferences.instance(mContext);
         mCollaborationsData = CollaborationsData.instance(mContext);
-        mCollaborationsData.setMode(CollaborationsData.MODE_SHOW);
-        mCollaborationsData.setSectionEnabled(MediaGroup.TYPE_HOME, true);
-        mCollaborationsData.setSectionEnabled(MediaGroup.TYPE_GAMING, false);
+        setMode(mCollaborationsData, CollaborationsData.MODE_SHOW);
         CollaborationManager.instance(mContext).resetForTesting(this::search);
 
         mWatchLaterData = WatchLaterData.instance(mContext);
-        mWatchLaterData.setMode(WatchLaterData.MODE_SHOW);
-        mWatchLaterData.setSectionEnabled(MediaGroup.TYPE_HOME, true);
-        mWatchLaterData.setSectionEnabled(MediaGroup.TYPE_GAMING, false);
+        setMode(mWatchLaterData, WatchLaterData.MODE_SHOW);
         WatchLaterManager.instance(mContext).resetForTesting(this::loadWatchLater, () -> "one@example.com");
 
         mAiSListData = AiSListFilterData.instance(mContext);
@@ -111,6 +111,7 @@ public class HiddenVideoResolverTest {
         BlockedChannelManager.instance(mContext).resetForTesting(this::lookupHandle);
         MembersData.clearForTesting(mContext);
         MembershipManager.instance(mContext).resetForTesting(this::readMemberships, () -> "one@example.com");
+        SubscriptionsManager.instance(mContext).resetForTesting(this::readSubscriptions, () -> "one@example.com");
     }
 
     @After
@@ -120,7 +121,71 @@ public class HiddenVideoResolverTest {
         disableAiSList();
         BlockedChannelData.instance(mContext).clear();
         MembersData.clearForTesting(mContext);
+        ChannelGroupFilterData channelGroups = ChannelGroupFilterData.instance(mContext);
+
+        for (int area = 0; area <= ChannelGroupFilterData.AREA_HOME_SUBSCRIPTIONS_ROW; area++) {
+            channelGroups.setHidden(area, false);
+            channelGroups.setSubscribedHidden(area, false);
+        }
+
         Utils.sHandler.removeCallbacksAndMessages(null);
+    }
+
+    /**
+     * A card with the name alone is told by the subscriptions: they're read first
+     */
+    @Test
+    public void subscribedChannelNeverAppears() {
+        ChannelGroupFilterData.instance(mContext).setSubscribedHidden(MediaGroup.TYPE_HOME, true);
+        PublishSubject<Map<String, String>> subscriptions = PublishSubject.create();
+        mPendingSubscriptions = subscriptions;
+        BrowseSection home = createSection(MediaGroup.TYPE_HOME);
+        List<MediaGroup> shown = new ArrayList<>();
+
+        HiddenVideoResolver.resolveGroup(mContext, Observable.just(createRow(createVideo("fexl", "Fexl"), createVideo("human", HUMAN_CHANNEL))),
+                home).subscribe(shown::add);
+
+        assertTrue(shown.isEmpty());
+
+        subscriptions.onNext(Collections.singletonMap("UCfexl", "Fexl"));
+        subscriptions.onComplete();
+
+        assertEquals(1, shown.size());
+        VideoGroup group = VideoGroup.from(shown.get(0), home);
+        assertEquals(1, group.getSize());
+        assertEquals("human", group.get(0).videoId);
+    }
+
+    /**
+     * A channel of a group may be there under another name (see ChannelGroupServiceWrapper.containsChannel): the subscriptions tell it.
+     * The Subscriptions row added to Home is in Home.
+     */
+    @Test
+    public void groupChannelsWaitForTheSubscriptions() {
+        ChannelGroupFilterData.instance(mContext).setHidden(ChannelGroupFilterData.AREA_HOME_SUBSCRIPTIONS_ROW, true);
+        List<MediaGroup> shown = new ArrayList<>();
+
+        HiddenVideoResolver.resolveGroup(mContext, Observable.just(createRow(createVideo("human", HUMAN_CHANNEL))),
+                createSection(MediaGroup.TYPE_HOME)).subscribe(shown::add);
+
+        assertEquals(1, shown.size());
+        assertEquals(1, mSubscriptionReads);
+    }
+
+    @Test
+    public void nothingWaitsForTheSubscriptionsWhereNoChannelIsHidden() {
+        mPendingSubscriptions = PublishSubject.create();
+        List<MediaGroup> shown = new ArrayList<>();
+
+        HiddenVideoResolver.resolveGroup(mContext, Observable.just(createRow(createVideo("human", HUMAN_CHANNEL))),
+                createSection(MediaGroup.TYPE_HOME)).subscribe(shown::add);
+        ChannelGroupFilterData.instance(mContext).setSubscribedHidden(MediaGroup.TYPE_HOME, true);
+        HiddenVideoResolver.resolveGroup(mContext, Observable.just(createRow(createVideo("human", HUMAN_CHANNEL))),
+                createSection(MediaGroup.TYPE_GAMING)).subscribe(shown::add);
+        HiddenVideoResolver.resolveGroup(mContext, Observable.just(createRow(createVideo("human", HUMAN_CHANNEL))), null).subscribe(shown::add);
+
+        assertEquals(3, shown.size());
+        assertEquals(0, mSubscriptionReads);
     }
 
     /**
@@ -182,7 +247,7 @@ public class HiddenVideoResolverTest {
      */
     @Test
     public void membersVideoWaitsAlongTheOtherLookups() {
-        mCollaborationsData.setMode(CollaborationsData.MODE_HIDE);
+        setMode(mCollaborationsData, CollaborationsData.MODE_HIDE);
         PublishSubject<List<String>> memberships = PublishSubject.create();
         mPendingMemberships = memberships;
         BrowseSection home = createSection(MediaGroup.TYPE_HOME);
@@ -207,7 +272,7 @@ public class HiddenVideoResolverTest {
     public void collaborationNeverAppears() {
         PublishSubject<List<String>> firstSearch = PublishSubject.create(); // ends when the test says
         CollaborationManager.instance(mContext).resetForTesting(query -> COLLABORATION.equals(query) ? firstSearch : search(query));
-        mCollaborationsData.setMode(CollaborationsData.MODE_HIDE);
+        setMode(mCollaborationsData, CollaborationsData.MODE_HIDE);
         BrowseSection home = createSection(MediaGroup.TYPE_HOME);
         List<MediaGroup> shown = new ArrayList<>();
 
@@ -228,7 +293,7 @@ public class HiddenVideoResolverTest {
 
     @Test
     public void collaborationIsMarkedWhenShown() {
-        mCollaborationsData.setMode(CollaborationsData.MODE_MARK);
+        setMode(mCollaborationsData, CollaborationsData.MODE_MARK);
         BrowseSection home = createSection(MediaGroup.TYPE_HOME);
         List<MediaGroup> shown = new ArrayList<>();
 
@@ -245,7 +310,7 @@ public class HiddenVideoResolverTest {
     public void watchLaterVideoNeverAppears() {
         PublishSubject<List<String>> load = PublishSubject.create(); // ends when the test says
         WatchLaterManager.instance(mContext).resetForTesting(() -> load, () -> "one@example.com");
-        mWatchLaterData.setMode(WatchLaterData.MODE_HIDE);
+        setMode(mWatchLaterData, WatchLaterData.MODE_HIDE);
         BrowseSection home = createSection(MediaGroup.TYPE_HOME);
         List<MediaGroup> shown = new ArrayList<>();
 
@@ -266,7 +331,7 @@ public class HiddenVideoResolverTest {
 
     @Test
     public void watchLaterVideoIsMarkedWhenShown() {
-        mWatchLaterData.setMode(WatchLaterData.MODE_MARK);
+        setMode(mWatchLaterData, WatchLaterData.MODE_MARK);
         BrowseSection home = createSection(MediaGroup.TYPE_HOME);
         List<MediaGroup> shown = new ArrayList<>();
 
@@ -326,7 +391,7 @@ public class HiddenVideoResolverTest {
     @Test
     public void eachChannelIsLookedUpOnce() {
         mAiSListData.setHideEnabled(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.SECTION_HOME, true);
-        mCollaborationsData.setMode(CollaborationsData.MODE_HIDE);
+        setMode(mCollaborationsData, CollaborationsData.MODE_HIDE);
         BrowseSection home = createSection(MediaGroup.TYPE_HOME);
         MediaGroup row = createRow(createVideo("ai", AI_CHANNEL), createVideo("ai2", AI_CHANNEL), createVideo("human", HUMAN_CHANNEL));
 
@@ -343,8 +408,8 @@ public class HiddenVideoResolverTest {
     public void failedLookupsShowTheGroup() {
         mIsNetworkDown = true;
         mAiSListData.setHideEnabled(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.SECTION_HOME, true);
-        mCollaborationsData.setMode(CollaborationsData.MODE_HIDE);
-        mWatchLaterData.setMode(WatchLaterData.MODE_HIDE);
+        setMode(mCollaborationsData, CollaborationsData.MODE_HIDE);
+        setMode(mWatchLaterData, WatchLaterData.MODE_HIDE);
         BrowseSection home = createSection(MediaGroup.TYPE_HOME);
         List<MediaGroup> shown = new ArrayList<>();
 
@@ -365,8 +430,8 @@ public class HiddenVideoResolverTest {
         HiddenVideoResolver.resolveGroup(mContext, Observable.just(row), createSection(MediaGroup.TYPE_HOME)).subscribe(shown::add);
 
         // Not picked there: collaborations and Watch later only in Home, AiSList only in Search
-        mCollaborationsData.setMode(CollaborationsData.MODE_HIDE);
-        mWatchLaterData.setMode(WatchLaterData.MODE_HIDE);
+        setMode(mCollaborationsData, CollaborationsData.MODE_HIDE);
+        setMode(mWatchLaterData, WatchLaterData.MODE_HIDE);
         mAiSListData.setHideEnabled(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.SECTION_SEARCH, true);
         HiddenVideoResolver.resolveGroup(mContext, Observable.just(row), createSection(MediaGroup.TYPE_GAMING)).subscribe(shown::add);
 
@@ -383,7 +448,7 @@ public class HiddenVideoResolverTest {
     public void rowsKeepTheirOrder() {
         PublishSubject<List<String>> firstSearch = PublishSubject.create();
         CollaborationManager.instance(mContext).resetForTesting(query -> COLLABORATION.equals(query) ? firstSearch : search(query));
-        mCollaborationsData.setMode(CollaborationsData.MODE_HIDE);
+        setMode(mCollaborationsData, CollaborationsData.MODE_HIDE);
         List<MediaGroup> first = Collections.singletonList(createRow(createVideo("collab", COLLABORATION)));
         List<MediaGroup> second = Collections.singletonList(createRow(createVideo("solo", "Sidemen")));
         List<List<MediaGroup>> shown = new ArrayList<>();
@@ -431,7 +496,7 @@ public class HiddenVideoResolverTest {
      */
     @Test
     public void collaborationIsMarkedInSearchAndOnChannelPages() {
-        mCollaborationsData.setMode(CollaborationsData.MODE_MARK);
+        setMode(mCollaborationsData, CollaborationsData.MODE_MARK);
         List<List<MediaGroup>> shown = new ArrayList<>();
         MediaGroup search = createGroup(MediaGroup.TYPE_SEARCH, null, createVideo("collab", COLLABORATION), createVideo("duo", DUO));
         MediaGroup channel = createGroup(MediaGroup.TYPE_CHANNEL, "UCsidemen", createVideo("collab", COLLABORATION));
@@ -447,7 +512,7 @@ public class HiddenVideoResolverTest {
 
     @Test
     public void collaborationNeverAppearsOnChannelPage() {
-        mCollaborationsData.setMode(CollaborationsData.MODE_HIDE);
+        setMode(mCollaborationsData, CollaborationsData.MODE_HIDE);
         List<MediaGroup> shown = new ArrayList<>();
 
         HiddenVideoResolver.resolveGroup(mContext, Observable.just(createGroup(MediaGroup.TYPE_CHANNEL_UPLOADS, "UCsidemen",
@@ -460,9 +525,9 @@ public class HiddenVideoResolverTest {
 
     @Test
     public void searchAndChannelPagesFollowTheirSwitches() {
-        mCollaborationsData.setMode(CollaborationsData.MODE_MARK);
-        mCollaborationsData.setSectionEnabled(MediaGroup.TYPE_SEARCH, false);
-        mCollaborationsData.setSectionEnabled(MediaGroup.TYPE_CHANNEL, false);
+        setMode(mCollaborationsData, CollaborationsData.MODE_MARK);
+        mCollaborationsData.setMode(MediaGroup.TYPE_SEARCH, CollaborationsData.MODE_SHOW);
+        mCollaborationsData.setMode(MediaGroup.TYPE_CHANNEL, CollaborationsData.MODE_SHOW);
         List<MediaGroup> shown = new ArrayList<>();
 
         try {
@@ -475,8 +540,8 @@ public class HiddenVideoResolverTest {
             assertFalse(VideoGroup.from(shown.get(0)).get(0).isCollaboration);
             assertFalse(VideoGroup.from(shown.get(1)).get(0).isCollaboration);
         } finally {
-            mCollaborationsData.setSectionEnabled(MediaGroup.TYPE_SEARCH, true);
-            mCollaborationsData.setSectionEnabled(MediaGroup.TYPE_CHANNEL, true);
+            mCollaborationsData.setMode(MediaGroup.TYPE_SEARCH, CollaborationsData.MODE_MARK);
+            mCollaborationsData.setMode(MediaGroup.TYPE_CHANNEL, CollaborationsData.MODE_MARK);
         }
     }
 
@@ -485,8 +550,8 @@ public class HiddenVideoResolverTest {
      */
     @Test
     public void playlistPagesAreNotChannelPages() {
-        mCollaborationsData.setMode(CollaborationsData.MODE_HIDE);
-        mWatchLaterData.setMode(WatchLaterData.MODE_HIDE);
+        setMode(mCollaborationsData, CollaborationsData.MODE_HIDE);
+        setMode(mWatchLaterData, WatchLaterData.MODE_HIDE);
         List<MediaGroup> shown = new ArrayList<>();
 
         HiddenVideoResolver.resolveGroup(mContext, Observable.just(createGroup(MediaGroup.TYPE_CHANNEL_UPLOADS, "VLPLxxxx",
@@ -503,8 +568,8 @@ public class HiddenVideoResolverTest {
      */
     @Test
     public void suggestionsAreLookedUpAndHidden() {
-        mCollaborationsData.setMode(CollaborationsData.MODE_HIDE);
-        mWatchLaterData.setMode(WatchLaterData.MODE_HIDE);
+        setMode(mCollaborationsData, CollaborationsData.MODE_HIDE);
+        setMode(mWatchLaterData, WatchLaterData.MODE_HIDE);
         Video collabInPlaylist = createVideo("collab2", COLLABORATION);
         collabInPlaylist.playlistId = "PLplaying";
         Video laterInPlaylist = createVideo("later", HUMAN_CHANNEL);
@@ -534,7 +599,7 @@ public class HiddenVideoResolverTest {
      */
     @Test
     public void suggestionsFollowWatchLaterEdits() {
-        mWatchLaterData.setMode(WatchLaterData.MODE_MARK);
+        setMode(mWatchLaterData, WatchLaterData.MODE_MARK);
         Video inPlaylist = createVideo("fresh2", HUMAN_CHANNEL);
         inPlaylist.playlistId = "PLplaying";
         VideoGroup suggestions = VideoGroup.from(createGroup(MediaGroup.TYPE_SUGGESTIONS, null, createVideo("fresh", HUMAN_CHANNEL),
@@ -545,7 +610,7 @@ public class HiddenVideoResolverTest {
         assertEquals(VideoGroup.WATCH_LATER_UNCHANGED, suggestions.syncWatchLater(suggestions.get(1), true));
         assertFalse(suggestions.get(1).isInWatchLater);
 
-        mWatchLaterData.setMode(WatchLaterData.MODE_HIDE);
+        setMode(mWatchLaterData, WatchLaterData.MODE_HIDE);
 
         assertEquals(VideoGroup.WATCH_LATER_HIDDEN, suggestions.syncWatchLater(suggestions.get(0), true));
         assertEquals(VideoGroup.WATCH_LATER_UNCHANGED, suggestions.syncWatchLater(suggestions.get(1), true));
@@ -556,7 +621,7 @@ public class HiddenVideoResolverTest {
      */
     @Test
     public void watchLaterVideoIsMarkedInSuggestions() {
-        mWatchLaterData.setMode(WatchLaterData.MODE_MARK);
+        setMode(mWatchLaterData, WatchLaterData.MODE_MARK);
         List<MediaGroup> shown = new ArrayList<>();
 
         HiddenVideoResolver.resolveGroup(mContext, Observable.just(createGroup(MediaGroup.TYPE_SUGGESTIONS, null,
@@ -566,20 +631,20 @@ public class HiddenVideoResolverTest {
         assertTrue(group.get(0).isInWatchLater);
         assertFalse(group.get(1).isInWatchLater);
 
-        mWatchLaterData.setSectionEnabled(MediaGroup.TYPE_SUGGESTIONS, false);
+        mWatchLaterData.setMode(MediaGroup.TYPE_SUGGESTIONS, WatchLaterData.MODE_SHOW);
 
         try {
             VideoGroup leftOut = VideoGroup.from(shown.get(0));
             assertEquals(2, leftOut.getSize());
             assertFalse(leftOut.get(0).isInWatchLater);
         } finally {
-            mWatchLaterData.setSectionEnabled(MediaGroup.TYPE_SUGGESTIONS, true);
+            mWatchLaterData.setMode(MediaGroup.TYPE_SUGGESTIONS, WatchLaterData.MODE_MARK);
         }
     }
 
     @Test
     public void watchLaterVideoIsMarkedInSearch() {
-        mWatchLaterData.setMode(WatchLaterData.MODE_MARK);
+        setMode(mWatchLaterData, WatchLaterData.MODE_MARK);
         List<MediaGroup> shown = new ArrayList<>();
 
         HiddenVideoResolver.resolveGroup(mContext, Observable.just(createGroup(MediaGroup.TYPE_SEARCH, null,
@@ -783,6 +848,12 @@ public class HiddenVideoResolverTest {
         return Observable.just(names != null ? names : Collections.emptyList());
     }
 
+    private Observable<Map<String, String>> readSubscriptions() {
+        mSubscriptionReads++;
+
+        return mPendingSubscriptions != null ? mPendingSubscriptions : Observable.just(Collections.singletonMap("UCfexl", "Fexl"));
+    }
+
     private Observable<List<String>> readMemberships() {
         mMembershipReads++;
 
@@ -939,5 +1010,13 @@ public class HiddenVideoResolverTest {
         public int getFilteredVideoCount() {
             return 0;
         }
+    }
+
+    /**
+     * Every section has the mode, but Gaming: left out of the setting (Show)
+     */
+    private static void setMode(SectionFilterData data, int mode) {
+        data.setMode(mode);
+        data.setMode(MediaGroup.TYPE_GAMING, SectionFilterData.MODE_SHOW);
     }
 }

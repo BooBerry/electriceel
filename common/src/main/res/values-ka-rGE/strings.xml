@@ -320,6 +320,8 @@
   <string name="hide_content_duplicates_desc">თითოეული ვიდეო მონიშნულ სექციებში მხოლოდ ერთხელ ჩანს. მას ინახავს პირველი რიგი, სადაც ის არის; ქვემოთ მყოფი რიგები და ბარათები, რომლებსაც რიგი მოგვიანებით ტვირთავს, მას გამოტოვებენ.</string>
   <string name="hide_content_channel_groups_subscriptions_row">გამოწერების რიგი მთავარში</string>
   <string name="hide_content_channel_groups_desc">თქვენი გამოწერების ჯგუფების არხების ვიდეოები გამოტოვებულია მონიშნულ სექციებში. მთავარი არის YouTube-ის რიგები: მთავარში დამატებული რიგებიდან მათ მხოლოდ გამოწერების რიგი გამოტოვებს.</string>
+  <string name="subscribed_channels">გამოწერილი არხები</string>
+  <string name="hide_content_subscribed_channels_desc">თქვენ მიერ გამოწერილი არხების ვიდეოები გამოტოვებულია მონიშნულ სექციებში. მთავარი არის YouTube-ის რეკომენდებული რიგები: არა ბოლოს ატვირთული, ყურების გაგრძელება, მოგვიანებით ნახვა ან მთავარში დამატებული რიგები.</string>
   <string name="hide_content_categories">კატეგორიები</string>
   <string name="hide_content_categories_needs_key">კატეგორიების გასახსნელად შეიყვანეთ YouTube Data API გასაღები აქ: სისტემა &gt; ზოგადი &gt; API გასაღებები</string>
   <string name="content_filtering_filtering">კონტენტის დამალვა ან მონიშვნა</string>
@@ -550,7 +552,6 @@
   <string name="collaborations_mark_desc">თანამშრომლობები რჩება არხებში \"Collab\" ნიშნით</string>
   <string name="collaborations_hide">დამალვა</string>
   <string name="collaborations_desc">ვიდეო, რომლის არხიც ნაჩვენებია როგორც \"X and Y\", სადაც X და Y ორივე არხის სახელია. თითოეული სახელი ერთხელ მოწმდება არხების ძიებით სისტემაში შესვლის გარეშე. მხოლოდ ინგლისურად.</string>
-  <string name="collaborations_sections">სექციები</string>
   <string name="collaboration_mark">Collab</string>
   <string name="collaborators">თანამშრომლები</string>
   <string name="watch_later">მოგვიანებით ნახვა</string>
@@ -559,7 +560,6 @@
   <string name="watch_later_mark_desc">მოგვიანებით სანახავი ვიდეოები რჩება არხებში \"მოგვიანებით\" ნიშნით</string>
   <string name="watch_later_hide">დამალვა</string>
   <string name="watch_later_desc">ვიდეო, რომელიც თქვენს \"მოგვიანებით ნახვის\" ფლეილისტშია. საჭიროა შესული ანგარიში. ფლეილისტი იკითხება არჩეული სექციის გახსნისას და ხელახლა, როცა 15 წუთი გავა.</string>
-  <string name="watch_later_sections">სექციები</string>
   <string name="watch_later_label">მოგვიანებით</string>
   <string name="shows">გადაცემები</string>
   <string name="shows_show">ჩვენება</string>
@@ -567,7 +567,6 @@
   <string name="shows_mark_desc">გადაცემები რჩება არხებში \"გადაცემა\" ნიშნით</string>
   <string name="shows_hide">დამალვა</string>
   <string name="shows_desc">გადაცემა (პოდკასტი), როგორც რეკომენდებულ გადაცემებში, სადაც ვიდეოს ხანგრძლივობის ადგილას ეპიზოდების რაოდენობაა. ამოიცნობა ყველა ენაზე.</string>
-  <string name="shows_sections">სექციები</string>
   <string name="show_label">გადაცემა</string>
   <string name="members">წევრების ვიდეოები</string>
   <string name="members_show">ჩვენება</string>
@@ -575,7 +574,6 @@
   <string name="members_mark_desc">წევრების ვიდეოები რჩება არხებში YouTube-ის ნიშნით (მხოლოდ წევრებისთვის ან ჯერ წევრებისთვის)</string>
   <string name="members_hide">დამალვა</string>
   <string name="members_desc">ვიდეოები, რომელთა ნახვაც მხოლოდ არხის წევრებს შეუძლიათ, ახლა (მხოლოდ წევრებისთვის) ან ყველაზე ადრე (ჯერ წევრებისთვის). დამალული ვიდეოები არასდროს ირთვება, თუნდაც შემდეგად. ამოიცნობა ყველა ენაზე.</string>
-  <string name="members_sections">სექციები</string>
   <string name="members_only_label">მხოლოდ წევრებისთვის</string>
   <string name="streamed">ნატრანსლირები ან პირდაპირი</string>
   <string name="streamed_show">ჩვენება</string>
@@ -583,7 +581,6 @@
   <string name="streamed_mark_desc">ტრანსლაციები რჩება არხებში ნიშნით: \"ნატრანსლირები\" დასრულებულის თარიღში სიტყვის ნაცვლად, \"პირდაპირი\" ახლა მიმდინარეზე</string>
   <string name="streamed_hide">დამალვა</string>
   <string name="streamed_desc">დასრულებული პირდაპირი ტრანსლაცია, ნაჩვენები როგორც \"Streamed 5 hours ago\" ან \"Streamed live on Oct 6, 2026\" (მხოლოდ ინგლისურად), ან ახლა მიმდინარე</string>
-  <string name="streamed_sections">სექციები</string>
   <string name="streamed_label">ნატრანსლირები</string>
   <string name="live_label">პირდაპირი</string>
   <string name="top_channels">არხები, რომლებსაც ყველაზე ხშირად უყურებთ</string>
@@ -592,7 +589,6 @@
   <string name="top_channels_mark_desc">რიგის არხები რჩება ნიშნით \"ტოპ არხი\"</string>
   <string name="top_channels_hide">დამალვა</string>
   <string name="top_channels_desc">მხოლოდ არხებისგან შემდგარი რიგი, როგორიცაა მთავარში \"არხები, რომლებსაც ყველაზე ხშირად უყურებთ\". დამალვა მთელ რიგს მალავს. ამოიცნობა ყველა ენაზე.</string>
-  <string name="top_channels_sections">სექციები</string>
   <string name="top_channel_label">ტოპ არხი</string>
   <string name="explore_topics">მეტი თემის აღმოჩენა</string>
   <string name="explore_topics_show">ჩვენება</string>
@@ -600,7 +596,6 @@
   <string name="explore_topics_mark_desc">რიგის თემები რჩება ნიშნით \"თემა\"</string>
   <string name="explore_topics_hide">დამალვა</string>
   <string name="explore_topics_desc">თემების რიგი, რომელთაგან თითოეული ძიებას ხსნის, როგორიცაა მთავარში \"მეტი თემის აღმოჩენა\". დამალვა მთელ რიგს მალავს. ამოიცნობა ყველა ენაზე.</string>
-  <string name="explore_topics_sections">სექციები</string>
   <string name="explore_topic_label">თემა</string>
   <string name="categories_desc">მთავარის ვიდეოები ატვირთვის ავტორის მიერ არჩეული კატეგორიის ან YouTube-ის მიერ მათში ნაპოვნი თემის მიხედვით. საჭიროა თქვენი საკუთარი YouTube Data API გასაღები.</string>
   <string name="categories_show">ჩვენება</string>
@@ -623,7 +618,6 @@
   <string name="categories_tech_desc">მეცნიერებისა და ტექნოლოგიების კატეგორია, ან ტექნოლოგიები თემებს შორის, რომლებსაც YouTube ვიდეოში პოულობს</string>
   <string name="categories_tech_mark_desc">მეცნიერებისა და ტექნიკის ვიდეოები რჩება მთავარში ნიშნით \"ტექნიკა\"</string>
   <string name="tech_label">ტექნიკა</string>
-  <string name="sections_all">ყველა</string>
   <string name="channel_pages">არხების გვერდები</string>
   <string name="exclude_channel_from_hiding">არხის დამალვიდან გამორიცხვა</string>
   <string name="exclude_channel_from_hiding_title">დამალვიდან გამორიცხვა: %s</string>

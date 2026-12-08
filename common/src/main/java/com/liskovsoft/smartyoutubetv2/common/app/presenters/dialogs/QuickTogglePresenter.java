@@ -2,6 +2,8 @@ package com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs;
 
 import android.content.Context;
 
+import androidx.annotation.VisibleForTesting;
+
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.smartyoutubetv2.common.R;
@@ -17,6 +19,8 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.AiSListFilterData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.ChannelGroupFilterData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.CollaborationsData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.HideContentData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.HomeRowsData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.HomeRowsData.Row;
 import com.liskovsoft.smartyoutubetv2.common.prefs.OldVideosData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.OpenedVideosData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.SectionFilterData;
@@ -254,23 +258,54 @@ public class QuickTogglePresenter extends BasePresenter<Void> {
     }
 
     /**
-     * The filter of the toggle changes what the section shows
+     * The filter of the toggle changes what the section shows. In Home, also by a row added to it that goes by the section it comes
+     * from (see VideoGroup.getFilterSectionId): the Subscriptions row, the rows of the subscription groups.
      */
-    private boolean appliesTo(int toggle, BrowseSection section) {
+    @VisibleForTesting
+    boolean appliesTo(int toggle, BrowseSection section) {
         int sectionId = section.getId();
+        int aiSListSection = VideoGroup.getAiSListSection(sectionId, section, null);
 
+        if (appliesTo(toggle, sectionId, VideoGroup.getFilterSectionId(section, aiSListSection), aiSListSection)) {
+            return true;
+        }
+
+        if (sectionId != MediaGroup.TYPE_HOME) {
+            return false;
+        }
+
+        for (Row row : HomeRowsData.instance(getContext()).getRows()) {
+            if (row.type == Row.TYPE_SUBSCRIPTIONS && appliesTo(toggle, MediaGroup.TYPE_SUBSCRIPTIONS, MediaGroup.TYPE_SUBSCRIPTIONS,
+                    AiSListFilterData.SECTION_SUBSCRIPTIONS)) {
+                return true;
+            }
+
+            if (row.type == Row.TYPE_CHANNEL_GROUP && appliesTo(toggle, MediaGroup.TYPE_UNDEFINED, SectionFilterData.SECTION_CHANNEL_GROUPS,
+                    AiSListFilterData.SECTION_CHANNEL_GROUPS)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * @param groupType the type of the feed (MediaGroup.TYPE_*)
+     * @param filterSectionId the section the filters know the feed by (see VideoGroup.getFilterSectionId), the subscription groups as one
+     * @param aiSListSection the section AiSList knows the feed by (see VideoGroup.getAiSListSection)
+     */
+    private boolean appliesTo(int toggle, int groupType, int filterSectionId, int aiSListSection) {
         switch (toggle) {
             case TOGGLE_OLD_VIDEOS:
-                return OldVideosData.instance(getContext()).isSectionEnabled(sectionId);
+                return OldVideosData.instance(getContext()).isSectionEnabled(filterSectionId);
             case TOGGLE_SHORTS:
-                return isShortsSection(sectionId);
+                return isShortsSection(groupType);
             case TOGGLE_WATCHED:
-                return VideoGroup.isOpenedVideoSection(VideoGroup.getAiSListSection(sectionId, section, null), sectionId);
+                return VideoGroup.isOpenedVideoSection(aiSListSection, groupType);
             case TOGGLE_AI:
-                return AiSListManager.instance(getContext()).isSetToHide(AiSListManager.getSection(sectionId, true));
+                return AiSListManager.instance(getContext()).isSetToHide(aiSListSection);
             default:
-                // The sections of the subscription groups are one (see SectionFilterData.SECTION_CHANNEL_GROUPS)
-                return getFilterData(toggle).isSetToHide(VideoGroup.getFilterSectionId(section, -1));
+                return getFilterData(toggle).isSetToHide(filterSectionId);
         }
     }
 

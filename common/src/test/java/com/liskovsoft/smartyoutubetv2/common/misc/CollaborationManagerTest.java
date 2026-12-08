@@ -11,6 +11,7 @@ import com.liskovsoft.smartyoutubetv2.common.misc.CollaborationManager.Answer;
 import com.liskovsoft.smartyoutubetv2.common.misc.CollaborationManager.Verdict;
 import com.liskovsoft.smartyoutubetv2.common.prefs.CollaborationsData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.FilterExclusionData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.SectionFilterData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
 import org.junit.After;
@@ -71,10 +72,7 @@ public class CollaborationManagerTest {
         Context context = RuntimeEnvironment.getApplication();
         GlobalPreferences.instance(context);
         mData = CollaborationsData.instance(context);
-        mData.setMode(CollaborationsData.MODE_SHOW);
-        mData.setSectionEnabled(MediaGroup.TYPE_HOME, true);
-        mData.setSectionEnabled(MediaGroup.TYPE_SUBSCRIPTIONS, true);
-        mData.setSectionEnabled(MediaGroup.TYPE_GAMING, false);
+        setMode(mData, CollaborationsData.MODE_SHOW);
         mManager = CollaborationManager.instance(context);
         mManager.resetForTesting(this::search, () -> mNowMs);
     }
@@ -278,7 +276,7 @@ public class CollaborationManagerTest {
     @Test
     public void knownCollaborationIsHiddenOnlyInPickedSections() {
         learn(COLLABORATION);
-        mData.setMode(CollaborationsData.MODE_HIDE);
+        setMode(mData, CollaborationsData.MODE_HIDE);
 
         VideoGroup home = createGroup(MediaGroup.TYPE_HOME);
         home.add(createVideo("collab", COLLABORATION));
@@ -300,7 +298,7 @@ public class CollaborationManagerTest {
     public void collaborationWithAnExcludedChannelIsMarkedInHideMode() {
         learn(COLLABORATION);
         learn("Phil and Jesser");
-        mData.setMode(CollaborationsData.MODE_HIDE);
+        setMode(mData, CollaborationsData.MODE_HIDE);
         getExclusions().setExcluded(FilterExclusionData.FILTER_COLLABORATIONS, "UCsidemen", "Sidemen", true);
 
         VideoGroup home = createGroup(MediaGroup.TYPE_HOME);
@@ -316,7 +314,7 @@ public class CollaborationManagerTest {
     public void knownCollaborationIsMarkedInMarkMode() {
         learn(COLLABORATION);
         learn(DUO);
-        mData.setMode(CollaborationsData.MODE_MARK);
+        setMode(mData, CollaborationsData.MODE_MARK);
 
         VideoGroup home = createGroup(MediaGroup.TYPE_HOME);
         home.add(createVideo("collab", COLLABORATION));
@@ -343,7 +341,7 @@ public class CollaborationManagerTest {
      */
     @Test
     public void groupOnlyReadsTheCache() {
-        mData.setMode(CollaborationsData.MODE_HIDE);
+        setMode(mData, CollaborationsData.MODE_HIDE);
 
         VideoGroup home = createGroup(MediaGroup.TYPE_HOME);
         home.add(createVideo("collab", COLLABORATION));
@@ -531,5 +529,13 @@ public class CollaborationManagerTest {
         video.author = author;
         video.secondTitle = author + " • 5K views • 3 weeks ago";
         return video;
+    }
+
+    /**
+     * Every section has the mode, but Gaming: left out of the setting (Show)
+     */
+    private static void setMode(SectionFilterData data, int mode) {
+        data.setMode(mode);
+        data.setMode(MediaGroup.TYPE_GAMING, SectionFilterData.MODE_SHOW);
     }
 }

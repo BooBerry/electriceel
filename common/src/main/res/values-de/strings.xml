@@ -320,6 +320,8 @@
     <string name="hide_content_duplicates_desc">Jedes Video erscheint in den ausgewählten Bereichen nur einmal: in der ersten Zeile, die es hat. Tiefere Zeilen und später geladene Karten lassen es weg.</string>
     <string name="hide_content_channel_groups_subscriptions_row">Abo-Zeile in Start</string>
     <string name="hide_content_channel_groups_desc">Die Videos der Kanäle in Ihren Abo-Gruppen werden in den ausgewählten Bereichen weggelassen. Start steht für die Zeilen von YouTube: Von den zu Start hinzugefügten Zeilen lässt nur die Abo-Zeile sie weg.</string>
+    <string name="subscribed_channels">Abonnierte Kanäle</string>
+    <string name="hide_content_subscribed_channels_desc">Die Videos der Kanäle, die Sie abonniert haben, werden in den ausgewählten Bereichen weggelassen. Start steht für die Zeilen, die YouTube empfiehlt: nicht Kürzlich hochgeladen, Weiterschauen, Später ansehen oder die zu Start hinzugefügten Zeilen.</string>
     <string name="hide_content_categories">Kategorien</string>
     <string name="hide_content_categories_needs_key">Geben Sie unter System &gt; Allgemein &gt; API-Schlüssel einen YouTube Data API-Schlüssel ein, um Kategorien freizuschalten</string>
     <string name="content_filtering_filtering">Inhalte ausblenden oder markieren</string>
@@ -546,7 +548,6 @@
     <string name="collaborations_mark_desc">Kollaborationen bleiben mit der Markierung \"Collab\" in den Feeds</string>
     <string name="collaborations_hide">Ausblenden</string>
     <string name="collaborations_desc">Ein Video, dessen Kanal als \"X and Y\" angezeigt wird, wobei X und Y beide Kanalnamen sind. Jeder Name wird einmal mit einer abgemeldeten Kanalsuche nachgeschlagen. Nur Englisch.</string>
-    <string name="collaborations_sections">Bereiche</string>
     <string name="collaboration_mark">Collab</string>
     <string name="collaborators">Mitwirkende</string>
     <string name="watch_later">Später ansehen</string>
@@ -555,7 +556,6 @@
     <string name="watch_later_mark_desc">Videos in „Später ansehen“ bleiben mit der Markierung \"Später ansehen\" in den Feeds</string>
     <string name="watch_later_hide">Ausblenden</string>
     <string name="watch_later_desc">Ein Video in Ihrer Playlist „Später ansehen“. Erfordert Anmeldung. Die Playlist wird beim Öffnen eines gewählten Bereichs gelesen und erneut, wenn sie 15 Minuten alt ist.</string>
-    <string name="watch_later_sections">Bereiche</string>
     <string name="watch_later_label">Später ansehen</string>
     <string name="shows">Sendungen</string>
     <string name="shows_show">Anzeigen</string>
@@ -563,7 +563,6 @@
     <string name="shows_mark_desc">Sendungen bleiben mit der Markierung \"Sendung\" in den Feeds</string>
     <string name="shows_hide">Ausblenden</string>
     <string name="shows_desc">Eine Sendung (Podcast) wie die unter „Empfohlene Sendungen“, mit der Anzahl der Folgen dort, wo ein Video seine Länge hat. In jeder Sprache erkannt.</string>
-    <string name="shows_sections">Bereiche</string>
     <string name="show_label">Sendung</string>
     <string name="members">Mitgliedervideos</string>
     <string name="members_show">Anzeigen</string>
@@ -571,7 +570,6 @@
     <string name="members_mark_desc">Mitgliedervideos bleiben mit der YouTube-Markierung (nur für Mitglieder oder zuerst für Mitglieder) in den Feeds</string>
     <string name="members_hide">Ausblenden</string>
     <string name="members_desc">Videos, die nur Mitglieder eines Kanals ansehen können, jetzt (nur für Mitglieder) oder vor allen anderen (zuerst für Mitglieder). Ausgeblendete werden nie abgespielt, auch nicht als nächstes. In jeder Sprache erkannt.</string>
-    <string name="members_sections">Bereiche</string>
     <string name="members_only_label">Nur für Mitglieder</string>
     <string name="streamed">Gestreamt oder live</string>
     <string name="streamed_show">Anzeigen</string>
@@ -579,7 +577,6 @@
     <string name="streamed_mark_desc">Streams bleiben mit einer Markierung in den Feeds: \"Gestreamt\" statt des Wortes im Datum eines beendeten Streams, \"Live\" bei einem, der gerade läuft</string>
     <string name="streamed_hide">Ausblenden</string>
     <string name="streamed_desc">Ein beendeter Livestream, angezeigt als \"Streamed 5 hours ago\" oder \"Streamed live on Oct 6, 2026\" (nur Englisch), oder einer, der gerade live ist</string>
-    <string name="streamed_sections">Bereiche</string>
     <string name="streamed_label">Gestreamt</string>
     <string name="live_label">Live</string>
     <string name="top_channels">Ihre meistgesehenen Kanäle</string>
@@ -588,7 +585,6 @@
     <string name="top_channels_mark_desc">Die Kanäle der Zeile bleiben mit der Markierung \"Top-Kanal\"</string>
     <string name="top_channels_hide">Ausblenden</string>
     <string name="top_channels_desc">Eine Zeile nur mit Kanälen, wie „Ihre meistgesehenen Kanäle“ in Start. Ausblenden blendet die ganze Zeile aus. In jeder Sprache erkannt.</string>
-    <string name="top_channels_sections">Bereiche</string>
     <string name="top_channel_label">Top-Kanal</string>
     <string name="explore_topics">Weitere Themen entdecken</string>
     <string name="explore_topics_show">Anzeigen</string>
@@ -596,7 +592,6 @@
     <string name="explore_topics_mark_desc">Die Themen der Zeile bleiben mit der Markierung \"Thema\"</string>
     <string name="explore_topics_hide">Ausblenden</string>
     <string name="explore_topics_desc">Eine Zeile mit Themen, die jeweils eine Suche öffnen, wie „Weitere Themen entdecken“ in Start. Ausblenden blendet die ganze Zeile aus. In jeder Sprache erkannt.</string>
-    <string name="explore_topics_sections">Bereiche</string>
     <string name="explore_topic_label">Thema</string>
     <string name="categories_desc">Videos in Start nach der Kategorie, die der Uploader gewählt hat, oder einem Thema, das YouTube darin erkennt. Erfordert Ihren eigenen YouTube Data API-Schlüssel.</string>
     <string name="categories_show">Anzeigen</string>
@@ -619,7 +614,6 @@
     <string name="categories_tech_desc">Die Kategorie Wissenschaft &amp; Technik oder Technologie unter den Themen, die YouTube im Video erkennt</string>
     <string name="categories_tech_mark_desc">Wissenschafts- und Technikvideos bleiben mit der Markierung \"Technik\" in Start</string>
     <string name="tech_label">Technik</string>
-    <string name="sections_all">Alle</string>
     <string name="channel_pages">Kanalseiten</string>
     <string name="exclude_channel_from_hiding">Kanal vom Ausblenden ausnehmen</string>
     <string name="exclude_channel_from_hiding_title">%s vom Ausblenden ausnehmen</string>

@@ -35,13 +35,13 @@ public class TopChannelsDataTest {
     }
 
     @Test
-    public void shownByDefaultWithEverySectionPicked() {
+    public void shownByDefaultInEverySection() {
         TopChannelsData data = getData();
 
         assertEquals(TopChannelsData.MODE_SHOW, data.getMode());
         assertEquals(AiSListFilterData.MARK_COLOR_OFF, data.getMarkColor());
-        assertTrue(data.isSectionEnabled(MediaGroup.TYPE_HOME));
-        assertTrue(data.isSectionEnabled(MediaGroup.TYPE_SUBSCRIPTIONS));
+        assertEquals(TopChannelsData.MODE_SHOW, data.getMode(MediaGroup.TYPE_HOME));
+        assertEquals(TopChannelsData.MODE_SHOW, data.getMode(MediaGroup.TYPE_SUBSCRIPTIONS));
         assertFalse(data.isEnabled(MediaGroup.TYPE_HOME));
         assertFalse(data.isHidingEnabled(MediaGroup.TYPE_HOME));
     }
@@ -52,12 +52,16 @@ public class TopChannelsDataTest {
         ShowsData shows = ShowsData.instance(RuntimeEnvironment.getApplication());
 
         topChannels.setMode(TopChannelsData.MODE_HIDE);
-        topChannels.setSectionEnabled(MediaGroup.TYPE_GAMING, false);
+        topChannels.setMode(MediaGroup.TYPE_GAMING, TopChannelsData.MODE_SHOW);
+        shows.setMode(MediaGroup.TYPE_GAMING, ShowsData.MODE_MARK);
         topChannels.setMarkColor(AiSListFilterData.MARK_COLOR_RED);
 
         assertEquals(TopChannelsData.MODE_HIDE, topChannels.getMode());
-        assertEquals(ShowsData.MODE_SHOW, shows.getMode());
-        assertTrue(shows.isSectionEnabled(MediaGroup.TYPE_GAMING));
+        assertEquals(TopChannelsData.MODE_HIDE, topChannels.getMode(MediaGroup.TYPE_HOME));
+        assertEquals(TopChannelsData.MODE_SHOW, topChannels.getMode(MediaGroup.TYPE_GAMING));
+        assertEquals(ShowsData.MODE_MARK, shows.getMode());
+        assertEquals(ShowsData.MODE_MARK, shows.getMode(MediaGroup.TYPE_GAMING));
+        assertEquals(ShowsData.MODE_SHOW, shows.getMode(MediaGroup.TYPE_HOME));
         assertEquals(AiSListFilterData.MARK_COLOR_OFF, shows.getMarkColor());
     }
 

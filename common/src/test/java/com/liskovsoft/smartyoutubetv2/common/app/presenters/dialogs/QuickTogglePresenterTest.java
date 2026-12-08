@@ -2,11 +2,14 @@ package com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs;
 
 import android.content.Context;
 
+import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
+import com.liskovsoft.smartyoutubetv2.common.app.models.data.BrowseSection;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AiSListFilterData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.ChannelGroupFilterData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.CollaborationsData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.HideContentData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.HomeRowsData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.OldVideosData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.OpenedVideosData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.SectionFilterData;
@@ -191,6 +194,41 @@ public class QuickTogglePresenterTest {
         assertEquals("Marking collaborations", presenter.getState(QuickTogglePresenter.TOGGLE_COLLABORATIONS));
         // Still the button's toggle: the filter is set to hide
         assertEquals(QuickTogglePresenter.TOGGLE_COLLABORATIONS, presenter.getSingleToggle());
+    }
+
+    /**
+     * Home is reloaded for a filter that changes one of its rows that goes by another section: the Subscriptions row, the rows of
+     * the subscription groups (see VideoGroup.getFilterSectionId)
+     */
+    @Test
+    public void homeFollowsTheSectionsOfItsRows() {
+        CollaborationsData data = CollaborationsData.instance(getContext());
+        HomeRowsData homeRows = HomeRowsData.instance(getContext());
+        BrowseSection home = new BrowseSection(MediaGroup.TYPE_HOME, "Home", BrowseSection.TYPE_ROW, 0);
+        BrowseSection subscriptions = new BrowseSection(MediaGroup.TYPE_SUBSCRIPTIONS, "Subscriptions", BrowseSection.TYPE_GRID, 0);
+        data.setMode(SectionFilterData.MODE_SHOW);
+        data.setMode(MediaGroup.TYPE_SUBSCRIPTIONS, SectionFilterData.MODE_HIDE);
+
+        try {
+            assertTrue(getPresenter().appliesTo(QuickTogglePresenter.TOGGLE_COLLABORATIONS, subscriptions));
+            assertFalse(getPresenter().appliesTo(QuickTogglePresenter.TOGGLE_COLLABORATIONS, home));
+
+            homeRows.setSubscriptionsAdded(true);
+
+            assertTrue(getPresenter().appliesTo(QuickTogglePresenter.TOGGLE_COLLABORATIONS, home));
+
+            homeRows.setSubscriptionsAdded(false);
+            homeRows.addChannelGroup("group", "Climbing");
+
+            assertFalse(getPresenter().appliesTo(QuickTogglePresenter.TOGGLE_COLLABORATIONS, home));
+
+            data.setMode(SectionFilterData.SECTION_CHANNEL_GROUPS, SectionFilterData.MODE_HIDE);
+
+            assertTrue(getPresenter().appliesTo(QuickTogglePresenter.TOGGLE_COLLABORATIONS, home));
+        } finally {
+            homeRows.setSubscriptionsAdded(false);
+            homeRows.removeChannelGroup("group");
+        }
     }
 
     private static void enableHiding(SectionFilterData data) {

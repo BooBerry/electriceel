@@ -318,6 +318,8 @@
     <string name="hide_content_duplicates_desc">Setiap video ditunjukkan sekali sahaja dalam bahagian yang ditandakan, dalam baris pertama yang memilikinya. Baris di bawah dan kad yang dimuatkan kemudian meninggalkannya.</string>
     <string name="hide_content_channel_groups_subscriptions_row">Baris Langganan dalam Laman Utama</string>
     <string name="hide_content_channel_groups_desc">Video saluran dalam kumpulan langganan anda ditinggalkan daripada bahagian yang ditandakan. Laman Utama ialah baris YouTube: daripada baris yang ditambah ke Laman Utama, hanya baris Langganan meninggalkannya.</string>
+    <string name="subscribed_channels">Saluran yang dilanggan</string>
+    <string name="hide_content_subscribed_channels_desc">Video saluran yang anda langgan ditinggalkan daripada bahagian yang ditandakan. Laman Utama ialah baris yang disyorkan YouTube: bukan Dimuat naik baru-baru ini, Teruskan menonton, Tonton kemudian atau baris yang ditambah ke Laman Utama.</string>
     <string name="hide_content_categories">Kategori</string>
     <string name="hide_content_categories_needs_key">Masukkan kunci YouTube Data API dalam Sistem &gt; Umum &gt; Kunci API untuk membuka kunci Kategori</string>
     <string name="content_filtering_filtering">Sembunyikan atau tandakan kandungan</string>
@@ -552,7 +554,6 @@
     <string name="collaborations_mark_desc">Kolaborasi kekal dalam suapan dengan label \"Collab\"</string>
     <string name="collaborations_hide">Sembunyikan</string>
     <string name="collaborations_desc">Video yang salurannya ditunjukkan sebagai \"X and Y\", dengan X dan Y nama saluran. Setiap nama disemak sekali dengan carian saluran tanpa log masuk. Bahasa Inggeris sahaja.</string>
-    <string name="collaborations_sections">Bahagian</string>
     <string name="collaboration_mark">Collab</string>
     <string name="collaborators">Kolaborator</string>
     <string name="watch_later">Tonton kemudian</string>
@@ -561,7 +562,6 @@
     <string name="watch_later_mark_desc">Video dalam Tonton kemudian kekal dalam suapan dengan label \"Tonton kemudian\"</string>
     <string name="watch_later_hide">Sembunyikan</string>
     <string name="watch_later_desc">Video dalam senarai main Tonton kemudian anda. Perlu log masuk. Senarai main dibaca apabila bahagian yang dipilih dibuka, dan sekali lagi selepas 15 minit.</string>
-    <string name="watch_later_sections">Bahagian</string>
     <string name="watch_later_label">Tonton kemudian</string>
     <string name="shows">Rancangan</string>
     <string name="shows_show">Tunjukkan</string>
@@ -569,7 +569,6 @@
     <string name="shows_mark_desc">Rancangan kekal dalam suapan dengan label \"Rancangan\"</string>
     <string name="shows_hide">Sembunyikan</string>
     <string name="shows_desc">Rancangan (podcast) seperti dalam Rancangan yang disyorkan, dengan bilangan episod di tempat panjang video. Dikesan dalam setiap bahasa.</string>
-    <string name="shows_sections">Bahagian</string>
     <string name="show_label">Rancangan</string>
     <string name="members">Video ahli</string>
     <string name="members_show">Tunjukkan</string>
@@ -577,7 +576,6 @@
     <string name="members_mark_desc">Video ahli kekal dalam suapan dengan label YouTube (ahli sahaja atau ahli dahulu)</string>
     <string name="members_hide">Sembunyikan</string>
     <string name="members_desc">Video yang hanya boleh ditonton oleh ahli saluran, sekarang (ahli sahaja) atau lebih awal daripada orang lain (ahli dahulu). Video yang disembunyikan tidak pernah dimainkan, walaupun sebagai seterusnya. Dikesan dalam setiap bahasa.</string>
-    <string name="members_sections">Bahagian</string>
     <string name="members_only_label">Ahli sahaja</string>
     <string name="streamed">Telah distrim atau langsung</string>
     <string name="streamed_show">Tunjukkan</string>
@@ -585,7 +583,6 @@
     <string name="streamed_mark_desc">Strim kekal dalam suapan dengan label: \"Distrim\" menggantikan perkataan pada tarikh strim yang telah tamat, \"Langsung\" pada yang sedang langsung</string>
     <string name="streamed_hide">Sembunyikan</string>
     <string name="streamed_desc">Strim langsung yang telah tamat, ditunjukkan sebagai \"Streamed 5 hours ago\" atau \"Streamed live on Oct 6, 2026\" (Bahasa Inggeris sahaja), atau yang sedang langsung</string>
-    <string name="streamed_sections">Bahagian</string>
     <string name="streamed_label">Distrim</string>
     <string name="live_label">Langsung</string>
     <string name="top_channels">Saluran yang paling kerap anda tonton</string>
@@ -594,7 +591,6 @@
     <string name="top_channels_mark_desc">Saluran dalam baris kekal dengan label \"Saluran teratas\"</string>
     <string name="top_channels_hide">Sembunyikan</string>
     <string name="top_channels_desc">Baris saluran sahaja, seperti Saluran yang paling kerap anda tonton dalam Laman Utama. Menyembunyikannya menyembunyikan seluruh baris. Dikesan dalam setiap bahasa.</string>
-    <string name="top_channels_sections">Bahagian</string>
     <string name="top_channel_label">Saluran teratas</string>
     <string name="explore_topics">Terokai lebih banyak topik</string>
     <string name="explore_topics_show">Tunjukkan</string>
@@ -602,7 +598,6 @@
     <string name="explore_topics_mark_desc">Topik dalam baris kekal dengan label \"Topik\"</string>
     <string name="explore_topics_hide">Sembunyikan</string>
     <string name="explore_topics_desc">Baris topik yang masing-masing membuka carian, seperti Terokai lebih banyak topik dalam Laman Utama. Menyembunyikannya menyembunyikan seluruh baris. Dikesan dalam setiap bahasa.</string>
-    <string name="explore_topics_sections">Bahagian</string>
     <string name="explore_topic_label">Topik</string>
     <string name="categories_desc">Video dalam Laman Utama mengikut kategori yang dipilih pemuat naik atau topik yang ditemui YouTube di dalamnya. Memerlukan kunci YouTube Data API anda sendiri.</string>
     <string name="categories_show">Tunjukkan</string>
@@ -625,7 +620,6 @@
     <string name="categories_tech_desc">Kategori Sains &amp; Teknologi, atau teknologi antara topik yang ditemui YouTube dalam video</string>
     <string name="categories_tech_mark_desc">Video sains dan teknologi kekal dalam Laman Utama dengan label \"Teknologi\"</string>
     <string name="tech_label">Teknologi</string>
-    <string name="sections_all">Semua</string>
     <string name="channel_pages">Halaman saluran</string>
     <string name="exclude_channel_from_hiding">Kecualikan saluran daripada penyembunyian</string>
     <string name="exclude_channel_from_hiding_title">Kecualikan %s daripada penyembunyian</string>

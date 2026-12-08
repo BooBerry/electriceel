@@ -324,6 +324,8 @@
     <string name="hide_content_duplicates_desc">В отмеченных разделах каждое видео показывается один раз — в первой строке, где оно есть. Строки ниже и карточки, подгруженные позже, его пропускают.</string>
     <string name="hide_content_channel_groups_subscriptions_row">Строка «Подписки» на Главной</string>
     <string name="hide_content_channel_groups_desc">Видео каналов из ваших групп подписок не показываются в отмеченных разделах. Главная — это строки YouTube: из строк, добавленных на Главную, их пропускает только строка «Подписки».</string>
+    <string name="subscribed_channels">Каналы в подписках</string>
+    <string name="hide_content_subscribed_channels_desc">Видео каналов, на которые вы подписаны, не показываются в отмеченных разделах. Главная — это строки, которые рекомендует YouTube: не «Недавно загруженные», «Продолжить просмотр», «Смотреть позже» и не строки, добавленные на Главную.</string>
     <string name="hide_content_categories">Категории</string>
     <string name="hide_content_categories_needs_key">Введите ключ YouTube Data API в Система &gt; Общие &gt; API-ключи, чтобы открыть категории</string>
     <string name="content_filtering_filtering">Скрывать или помечать контент</string>
@@ -547,7 +549,6 @@
     <string name="collaborations_mark_desc">Коллаборации остаются в лентах с меткой «Коллаб»</string>
     <string name="collaborations_hide">Скрывать</string>
     <string name="collaborations_desc">Видео, канал которого показан как «X and Y», где X и Y — оба названия каналов. Каждое название проверяется один раз поиском каналов без входа в аккаунт. Только на английском.</string>
-    <string name="collaborations_sections">Разделы</string>
     <string name="collaboration_mark">Коллаб</string>
     <string name="collaborators">Соавторы</string>
     <string name="watch_later">Смотреть позже</string>
@@ -556,7 +557,6 @@
     <string name="watch_later_mark_desc">Видео из «Смотреть позже» остаются в лентах с меткой «Смотреть позже»</string>
     <string name="watch_later_hide">Скрывать</string>
     <string name="watch_later_desc">Видео из вашего плейлиста «Смотреть позже». Нужен вход в аккаунт. Плейлист читается при открытии выбранного раздела и снова, когда ему исполнится 15 минут.</string>
-    <string name="watch_later_sections">Разделы</string>
     <string name="watch_later_label">Смотреть позже</string>
     <string name="shows">Шоу</string>
     <string name="shows_show">Показывать</string>
@@ -564,7 +564,6 @@
     <string name="shows_mark_desc">Шоу остаются в лентах с меткой «Шоу»</string>
     <string name="shows_hide">Скрывать</string>
     <string name="shows_desc">Шоу (подкаст), как в «Рекомендуемых шоу», где вместо длительности видео указано число выпусков. Распознаётся на любом языке.</string>
-    <string name="shows_sections">Разделы</string>
     <string name="show_label">Шоу</string>
     <string name="members">Видео для спонсоров</string>
     <string name="members_show">Показывать</string>
@@ -572,7 +571,6 @@
     <string name="members_mark_desc">Видео для спонсоров остаются в лентах с меткой YouTube (только для спонсоров или сначала для спонсоров)</string>
     <string name="members_hide">Скрывать</string>
     <string name="members_desc">Видео, которые могут смотреть только спонсоры канала, сейчас (только для спонсоров) или раньше всех (сначала для спонсоров). Скрытые никогда не воспроизводятся, даже как следующее. Распознаётся на любом языке.</string>
-    <string name="members_sections">Разделы</string>
     <string name="members_only_label">Только для спонсоров</string>
     <string name="streamed">Трансляции</string>
     <string name="streamed_show">Показывать</string>
@@ -580,7 +578,6 @@
     <string name="streamed_mark_desc">Трансляции остаются в лентах с меткой: «Трансляция» вместо слова в дате у завершённой, «В эфире» у идущей сейчас</string>
     <string name="streamed_hide">Скрывать</string>
     <string name="streamed_desc">Завершённая трансляция, показанная как «Streamed 5 hours ago» или «Streamed live on Oct 6, 2026» (только на английском), или идущая сейчас</string>
-    <string name="streamed_sections">Разделы</string>
     <string name="streamed_label">Трансляция</string>
     <string name="live_label">В эфире</string>
     <string name="top_channels">Ваши самые просматриваемые каналы</string>
@@ -589,7 +586,6 @@
     <string name="top_channels_mark_desc">Каналы строки остаются с меткой «Топ-канал»</string>
     <string name="top_channels_hide">Скрывать</string>
     <string name="top_channels_desc">Строка только из каналов, как «Ваши самые просматриваемые каналы» на Главной. Скрытие убирает всю строку. Распознаётся на любом языке.</string>
-    <string name="top_channels_sections">Разделы</string>
     <string name="top_channel_label">Топ-канал</string>
     <string name="explore_topics">Другие темы</string>
     <string name="explore_topics_show">Показывать</string>
@@ -597,7 +593,6 @@
     <string name="explore_topics_mark_desc">Темы строки остаются с меткой «Тема»</string>
     <string name="explore_topics_hide">Скрывать</string>
     <string name="explore_topics_desc">Строка тем, каждая из которых открывает поиск, как «Другие темы» на Главной. Скрытие убирает всю строку. Распознаётся на любом языке.</string>
-    <string name="explore_topics_sections">Разделы</string>
     <string name="explore_topic_label">Тема</string>
     <string name="categories_desc">Видео на Главной по категории, выбранной автором, или по теме, которую YouTube в них находит. Нужен ваш собственный ключ YouTube Data API.</string>
     <string name="categories_show">Показывать</string>
@@ -620,7 +615,6 @@
     <string name="categories_tech_desc">Категория «Наука и техника» или технологии среди тем, которые YouTube находит в видео</string>
     <string name="categories_tech_mark_desc">Видео о науке и технике остаются на Главной с меткой «Техника»</string>
     <string name="tech_label">Техника</string>
-    <string name="sections_all">Все</string>
     <string name="channel_pages">Страницы каналов</string>
     <string name="exclude_channel_from_hiding">Исключить канал из скрытия</string>
     <string name="exclude_channel_from_hiding_title">Исключить %s из скрытия</string>

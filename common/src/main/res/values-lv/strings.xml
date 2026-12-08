@@ -321,6 +321,8 @@
     <string name="hide_content_duplicates_desc">Katrs video atzīmētajās sadaļās tiek parādīts tikai vienreiz. To patur pirmā rinda, kurā tas ir; rindas zem tās un kartītes, ko rinda ielādē vēlāk, to izlaiž.</string>
     <string name="hide_content_channel_groups_subscriptions_row">Abonementu rinda sadaļā Sākums</string>
     <string name="hide_content_channel_groups_desc">Jūsu abonementu grupu kanālu video tiek izlaisti atzīmētajās sadaļās. Sākums ir YouTube rindas: no sadaļai Sākums pievienotajām rindām tos izlaiž tikai Abonementu rinda.</string>
+    <string name="subscribed_channels">Abonētie kanāli</string>
+    <string name="hide_content_subscribed_channels_desc">Jūsu abonēto kanālu video tiek izlaisti atzīmētajās sadaļās. Sākums ir YouTube ieteiktās rindas: ne Nesen augšupielādēti, Turpināt skatīties, Skatīties vēlāk vai sadaļai Sākums pievienotās rindas.</string>
     <string name="hide_content_categories">Kategorijas</string>
     <string name="hide_content_categories_needs_key">Ievadiet YouTube Data API atslēgu sadaļā Sistēma &gt; Vispārīgi &gt; API atslēgas, lai atbloķētu kategorijas</string>
     <string name="content_filtering_filtering">Paslēpt vai atzīmēt saturu</string>
@@ -548,7 +550,6 @@
     <string name="collaborations_mark_desc">Sadarbības paliek plūsmās ar atzīmi \"Collab\"</string>
     <string name="collaborations_hide">Paslēpt</string>
     <string name="collaborations_desc">Video, kura kanāls parādīts kā \"X and Y\", kur X un Y ir kanālu nosaukumi. Katru nosaukumu vienreiz pārbauda ar kanālu meklēšanu bez pierakstīšanās. Tikai angļu valodā.</string>
-    <string name="collaborations_sections">Sadaļas</string>
     <string name="collaboration_mark">Collab</string>
     <string name="collaborators">Sadarbības partneri</string>
     <string name="watch_later">Skatīties vēlāk</string>
@@ -557,7 +558,6 @@
     <string name="watch_later_mark_desc">Video no Skatīties vēlāk paliek plūsmās ar atzīmi \"Vēlāk\"</string>
     <string name="watch_later_hide">Paslēpt</string>
     <string name="watch_later_desc">Video jūsu sarakstā Skatīties vēlāk. Jābūt pierakstītam. Saraksts tiek nolasīts, atverot izvēlētu sadaļu, un atkal pēc 15 minūtēm.</string>
-    <string name="watch_later_sections">Sadaļas</string>
     <string name="watch_later_label">Vēlāk</string>
     <string name="shows">Raidījumi</string>
     <string name="shows_show">Rādīt</string>
@@ -565,7 +565,6 @@
     <string name="shows_mark_desc">Raidījumi paliek plūsmās ar atzīmi \"Raidījums\"</string>
     <string name="shows_hide">Paslēpt</string>
     <string name="shows_desc">Raidījums (aplāde), piemēram, sadaļā Ieteiktie raidījumi, ar epizožu skaitu vietā, kur video ir garums. Tiek atpazīts jebkurā valodā.</string>
-    <string name="shows_sections">Sadaļas</string>
     <string name="show_label">Raidījums</string>
     <string name="members">Dalībnieku video</string>
     <string name="members_show">Rādīt</string>
@@ -573,7 +572,6 @@
     <string name="members_mark_desc">Dalībnieku video paliek plūsmās ar YouTube atzīmi (tikai dalībniekiem vai vispirms dalībniekiem)</string>
     <string name="members_hide">Paslēpt</string>
     <string name="members_desc">Video, ko var skatīties tikai kanāla dalībnieki, tagad (tikai dalībniekiem) vai pirms visiem citiem (vispirms dalībniekiem). Paslēptos nekad neatskaņo, pat kā nākamo. Tiek atpazīts jebkurā valodā.</string>
-    <string name="members_sections">Sadaļas</string>
     <string name="members_only_label">Tikai dalībniekiem</string>
     <string name="streamed">Straumēts vai tiešraidē</string>
     <string name="streamed_show">Rādīt</string>
@@ -581,7 +579,6 @@
     <string name="streamed_mark_desc">Straumes paliek plūsmās ar atzīmi: \"Straumēts\" vārda vietā beigušās straumes datumā, \"Tiešraide\" pašlaik notiekošai</string>
     <string name="streamed_hide">Paslēpt</string>
     <string name="streamed_desc">Beigusies tiešraide, parādīta kā \"Streamed 5 hours ago\" vai \"Streamed live on Oct 6, 2026\" (tikai angļu valodā), vai pašlaik notiekoša</string>
-    <string name="streamed_sections">Sadaļas</string>
     <string name="streamed_label">Straumēts</string>
     <string name="live_label">Tiešraide</string>
     <string name="top_channels">Kanāli, ko skatāties visvairāk</string>
@@ -590,7 +587,6 @@
     <string name="top_channels_mark_desc">Rindas kanāli paliek ar atzīmi \"Topa kanāls\"</string>
     <string name="top_channels_hide">Paslēpt</string>
     <string name="top_channels_desc">Rinda tikai ar kanāliem, piemēram, Kanāli, ko skatāties visvairāk sadaļā Sākums. Paslēpšana paslēpj visu rindu. Tiek atpazīta jebkurā valodā.</string>
-    <string name="top_channels_sections">Sadaļas</string>
     <string name="top_channel_label">Topa kanāls</string>
     <string name="explore_topics">Izpētiet vairāk tēmu</string>
     <string name="explore_topics_show">Rādīt</string>
@@ -598,7 +594,6 @@
     <string name="explore_topics_mark_desc">Rindas tēmas paliek ar atzīmi \"Tēma\"</string>
     <string name="explore_topics_hide">Paslēpt</string>
     <string name="explore_topics_desc">Tēmu rinda, kur katra tēma atver meklēšanu, piemēram, Izpētiet vairāk tēmu sadaļā Sākums. Paslēpšana paslēpj visu rindu. Tiek atpazīta jebkurā valodā.</string>
-    <string name="explore_topics_sections">Sadaļas</string>
     <string name="explore_topic_label">Tēma</string>
     <string name="categories_desc">Video sadaļā Sākums pēc augšupielādētāja izvēlētās kategorijas vai tēmas, ko YouTube tajos atrod. Nepieciešama jūsu pašu YouTube Data API atslēga.</string>
     <string name="categories_show">Rādīt</string>
@@ -621,7 +616,6 @@
     <string name="categories_tech_desc">Kategorija Zinātne un tehnoloģijas vai tehnoloģijas starp tēmām, ko YouTube atrod video</string>
     <string name="categories_tech_mark_desc">Zinātnes un tehnikas video paliek sadaļā Sākums ar atzīmi \"Tehnika\"</string>
     <string name="tech_label">Tehnika</string>
-    <string name="sections_all">Visas</string>
     <string name="channel_pages">Kanālu lapas</string>
     <string name="exclude_channel_from_hiding">Izslēgt kanālu no slēpšanas</string>
     <string name="exclude_channel_from_hiding_title">Izslēgt no slēpšanas: %s</string>

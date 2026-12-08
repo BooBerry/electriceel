@@ -324,6 +324,8 @@
     <string name="hide_content_duplicates_desc">Každé video se v zaškrtnutých sekcích zobrazí jen jednou. Ponechá si ho první řádek, který ho má; řádky pod ním a karty, které řádek načte později, ho vynechají.</string>
     <string name="hide_content_channel_groups_subscriptions_row">Řádek Odběry na stránce Domů</string>
     <string name="hide_content_channel_groups_desc">Videa kanálů z vašich skupin odběrů se v zaškrtnutých sekcích vynechají. Domů jsou řádky YouTube: z řádků přidaných na Domů je vynechá jen řádek Odběry.</string>
+    <string name="subscribed_channels">Odebírané kanály</string>
+    <string name="hide_content_subscribed_channels_desc">Videa kanálů, které odebíráte, se v zaškrtnutých sekcích vynechají. Domů jsou řádky, které doporučuje YouTube: ne Nedávno nahrané, Pokračovat ve sledování, Na později ani řádky přidané na Domů.</string>
     <string name="hide_content_categories">Kategorie</string>
     <string name="hide_content_categories_needs_key">Zadejte klíč YouTube Data API v Systém &gt; Obecné &gt; Klíče API, abyste odemkli kategorie</string>
     <string name="content_filtering_filtering">Skrýt nebo označit obsah</string>
@@ -551,7 +553,6 @@
     <string name="collaborations_mark_desc">Spolupráce zůstanou v kanálech se štítkem \"Collab\"</string>
     <string name="collaborations_hide">Skrýt</string>
     <string name="collaborations_desc">Video, jehož kanál je zobrazen jako \"X and Y\", kde X i Y jsou názvy kanálů. Každý název se jednou ověří vyhledáním kanálu bez přihlášení. Jen v angličtině.</string>
-    <string name="collaborations_sections">Sekce</string>
     <string name="collaboration_mark">Collab</string>
     <string name="collaborators">Spolupracovníci</string>
     <string name="watch_later">Přehrát později</string>
@@ -560,7 +561,6 @@
     <string name="watch_later_mark_desc">Videa z Přehrát později zůstanou v kanálech se štítkem \"Později\"</string>
     <string name="watch_later_hide">Skrýt</string>
     <string name="watch_later_desc">Video, které je ve vašem playlistu Přehrát později. Vyžaduje přihlášený účet. Playlist se načte, když se otevře vybraná sekce, a znovu, jakmile je 15 minut starý.</string>
-    <string name="watch_later_sections">Sekce</string>
     <string name="watch_later_label">Později</string>
     <string name="shows">Pořady</string>
     <string name="shows_show">Zobrazit</string>
@@ -568,7 +568,6 @@
     <string name="shows_mark_desc">Pořady zůstanou v kanálech se štítkem \"Pořad\"</string>
     <string name="shows_hide">Skrýt</string>
     <string name="shows_desc">Pořad (podcast) jako ty v Doporučených pořadech, s počtem epizod tam, kde má video délku. Rozpoznáno v každém jazyce.</string>
-    <string name="shows_sections">Sekce</string>
     <string name="show_label">Pořad</string>
     <string name="members">Videa pro členy</string>
     <string name="members_show">Zobrazit</string>
@@ -576,7 +575,6 @@
     <string name="members_mark_desc">Videa pro členy zůstanou v kanálech se štítkem YouTube (jen pro členy nebo nejdřív pro členy)</string>
     <string name="members_hide">Skrýt</string>
     <string name="members_desc">Videa, která mohou sledovat jen členové kanálu, teď (jen pro členy) nebo dřív než ostatní (nejdřív pro členy). Skrytá se nikdy nepřehrají, ani jako další. Rozpoznáno v každém jazyce.</string>
-    <string name="members_sections">Sekce</string>
     <string name="members_only_label">Jen pro členy</string>
     <string name="streamed">Odvysíláno nebo živě</string>
     <string name="streamed_show">Zobrazit</string>
@@ -584,7 +582,6 @@
     <string name="streamed_mark_desc">Přenosy zůstanou v kanálech se štítkem: \"Odvysíláno\" místo slova v datu u skončeného, \"Živě\" u právě probíhajícího</string>
     <string name="streamed_hide">Skrýt</string>
     <string name="streamed_desc">Skončený živý přenos zobrazený jako \"Streamed 5 hours ago\" nebo \"Streamed live on Oct 6, 2026\" (jen v angličtině), nebo právě probíhající</string>
-    <string name="streamed_sections">Sekce</string>
     <string name="streamed_label">Odvysíláno</string>
     <string name="live_label">Živě</string>
     <string name="top_channels">Kanály, které sledujete nejvíc</string>
@@ -593,7 +590,6 @@
     <string name="top_channels_mark_desc">Kanály řádku zůstanou se štítkem \"Top kanál\"</string>
     <string name="top_channels_hide">Skrýt</string>
     <string name="top_channels_desc">Řádek jen s kanály, jako Kanály, které sledujete nejvíc na stránce Domů. Skrytím se skryje celý řádek. Rozpoznáno v každém jazyce.</string>
-    <string name="top_channels_sections">Sekce</string>
     <string name="top_channel_label">Top kanál</string>
     <string name="explore_topics">Prozkoumat další témata</string>
     <string name="explore_topics_show">Zobrazit</string>
@@ -601,7 +597,6 @@
     <string name="explore_topics_mark_desc">Témata řádku zůstanou se štítkem \"Téma\"</string>
     <string name="explore_topics_hide">Skrýt</string>
     <string name="explore_topics_desc">Řádek témat, z nichž každé otevře hledání, jako Prozkoumat další témata na stránce Domů. Skrytím se skryje celý řádek. Rozpoznáno v každém jazyce.</string>
-    <string name="explore_topics_sections">Sekce</string>
     <string name="explore_topic_label">Téma</string>
     <string name="categories_desc">Videa na stránce Domů podle kategorie, kterou zvolil autor, nebo tématu, které v nich YouTube najde. Vyžaduje vlastní klíč YouTube Data API.</string>
     <string name="categories_show">Zobrazit</string>
@@ -624,7 +619,6 @@
     <string name="categories_tech_desc">Kategorie Věda a technika nebo technologie mezi tématy, která YouTube ve videu najde</string>
     <string name="categories_tech_mark_desc">Videa o vědě a technice zůstanou na stránce Domů se štítkem \"Technika\"</string>
     <string name="tech_label">Technika</string>
-    <string name="sections_all">Vše</string>
     <string name="channel_pages">Stránky kanálů</string>
     <string name="exclude_channel_from_hiding">Vyjmout kanál ze skrývání</string>
     <string name="exclude_channel_from_hiding_title">Vyjmout %s ze skrývání</string>

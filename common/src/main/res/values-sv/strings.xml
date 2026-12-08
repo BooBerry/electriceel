@@ -320,6 +320,8 @@
   <string name="hide_content_duplicates_desc">Varje video visas bara en gång i de markerade avsnitten. Den första raden som har den behåller den; raderna nedanför och korten som en rad läser in senare utelämnar den.</string>
   <string name="hide_content_channel_groups_subscriptions_row">Raden Prenumerationer i Hem</string>
   <string name="hide_content_channel_groups_desc">Videorna från kanalerna i dina prenumerationsgrupper utelämnas i de markerade avsnitten. Hem är YouTubes rader: av raderna som lagts till i Hem utelämnar bara raden Prenumerationer dem.</string>
+  <string name="subscribed_channels">Prenumererade kanaler</string>
+  <string name="hide_content_subscribed_channels_desc">Videorna från kanalerna du prenumererar på utelämnas i de markerade avsnitten. Hem är raderna som YouTube rekommenderar: inte Nyligen uppladdade, Fortsätt titta, Titta senare eller raderna som lagts till i Hem.</string>
   <string name="hide_content_categories">Kategorier</string>
   <string name="hide_content_categories_needs_key">Ange en YouTube Data API-nyckel under System &gt; Allmänt &gt; API-nycklar för att låsa upp Kategorier</string>
   <string name="content_filtering_filtering">Dölj eller markera innehåll</string>
@@ -547,7 +549,6 @@
   <string name="collaborations_mark_desc">Samarbeten stannar i flödena med etiketten \"Collab\"</string>
   <string name="collaborations_hide">Dölj</string>
   <string name="collaborations_desc">En video vars kanal visas som \"X and Y\", där X och Y båda är kanalnamn. Varje namn slås upp en gång med en kanalsökning utan inloggning. Endast engelska.</string>
-  <string name="collaborations_sections">Avsnitt</string>
   <string name="collaboration_mark">Collab</string>
   <string name="collaborators">Medverkande</string>
   <string name="watch_later">Titta senare</string>
@@ -556,7 +557,6 @@
   <string name="watch_later_mark_desc">Videor i Titta senare stannar i flödena med etiketten \"Titta senare\"</string>
   <string name="watch_later_hide">Dölj</string>
   <string name="watch_later_desc">En video som finns i din spellista Titta senare. Kräver ett inloggat konto. Spellistan läses när ett valt avsnitt öppnas, och igen när den är 15 minuter gammal.</string>
-  <string name="watch_later_sections">Avsnitt</string>
   <string name="watch_later_label">Titta senare</string>
   <string name="shows">Program</string>
   <string name="shows_show">Visa</string>
@@ -564,7 +564,6 @@
   <string name="shows_mark_desc">Program stannar i flödena med etiketten \"Program\"</string>
   <string name="shows_hide">Dölj</string>
   <string name="shows_desc">Ett program (podcast) som de i Rekommenderade program, med antalet avsnitt där en video har sin längd. Känns igen på alla språk.</string>
-  <string name="shows_sections">Avsnitt</string>
   <string name="show_label">Program</string>
   <string name="members">Medlemsvideor</string>
   <string name="members_show">Visa</string>
@@ -572,7 +571,6 @@
   <string name="members_mark_desc">Medlemsvideor stannar i flödena med YouTubes etikett (endast för medlemmar eller först för medlemmar)</string>
   <string name="members_hide">Dölj</string>
   <string name="members_desc">Videor som bara en kanals medlemmar kan titta på, nu (endast för medlemmar) eller före alla andra (först för medlemmar). Dolda spelas aldrig upp, inte ens som nästa. Känns igen på alla språk.</string>
-  <string name="members_sections">Avsnitt</string>
   <string name="members_only_label">Endast för medlemmar</string>
   <string name="streamed">Streamat eller live</string>
   <string name="streamed_show">Visa</string>
@@ -580,7 +578,6 @@
   <string name="streamed_mark_desc">Sändningar stannar i flödena med en etikett: \"Streamad\" i stället för ordet i datumet på en som är slut, \"Live\" på en som sänds nu</string>
   <string name="streamed_hide">Dölj</string>
   <string name="streamed_desc">En avslutad livesändning, visad som \"Streamed 5 hours ago\" eller \"Streamed live on Oct 6, 2026\" (endast engelska), eller en som sänds nu</string>
-  <string name="streamed_sections">Avsnitt</string>
   <string name="streamed_label">Streamad</string>
   <string name="live_label">Live</string>
   <string name="top_channels">Kanaler du tittar mest på</string>
@@ -589,7 +586,6 @@
   <string name="top_channels_mark_desc">Radens kanaler stannar med etiketten \"Toppkanal\"</string>
   <string name="top_channels_hide">Dölj</string>
   <string name="top_channels_desc">En rad med bara kanaler, som Kanaler du tittar mest på i Hem. Att dölja den döljer hela raden. Känns igen på alla språk.</string>
-  <string name="top_channels_sections">Avsnitt</string>
   <string name="top_channel_label">Toppkanal</string>
   <string name="explore_topics">Utforska fler ämnen</string>
   <string name="explore_topics_show">Visa</string>
@@ -597,7 +593,6 @@
   <string name="explore_topics_mark_desc">Radens ämnen stannar med etiketten \"Ämne\"</string>
   <string name="explore_topics_hide">Dölj</string>
   <string name="explore_topics_desc">En rad med ämnen som var och ett öppnar en sökning, som Utforska fler ämnen i Hem. Att dölja den döljer hela raden. Känns igen på alla språk.</string>
-  <string name="explore_topics_sections">Avsnitt</string>
   <string name="explore_topic_label">Ämne</string>
   <string name="categories_desc">Videor i Hem efter kategorin som uppladdaren valde eller ett ämne som YouTube hittar i dem. Kräver din egen YouTube Data API-nyckel.</string>
   <string name="categories_show">Visa</string>
@@ -620,7 +615,6 @@
   <string name="categories_tech_desc">Kategorin Vetenskap och teknik, eller teknik bland ämnena som YouTube hittar i videon</string>
   <string name="categories_tech_mark_desc">Vetenskaps- och teknikvideor stannar i Hem med etiketten \"Teknik\"</string>
   <string name="tech_label">Teknik</string>
-  <string name="sections_all">Alla</string>
   <string name="channel_pages">Kanalsidor</string>
   <string name="exclude_channel_from_hiding">Undanta kanalen från döljning</string>
   <string name="exclude_channel_from_hiding_title">Undanta %s från döljning</string>

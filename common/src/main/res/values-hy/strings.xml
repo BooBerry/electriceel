@@ -319,6 +319,8 @@
     <string name="hide_content_duplicates_desc">Յուրաքանչյուր տեսանյութ նշված բաժիններում ցուցադրվում է միայն մեկ անգամ։ Այն պահում է առաջին տողը, որում այն կա. ներքևի տողերը և տողի ավելի ուշ բեռնած քարտերը բաց են թողնում այն։</string>
     <string name="hide_content_channel_groups_subscriptions_row">Բաժանորդագրությունների տողը Գլխավոր էջում</string>
     <string name="hide_content_channel_groups_desc">Ձեր բաժանորդագրությունների խմբերի ալիքների տեսանյութերը բաց են թողնվում նշված բաժիններից։ Գլխավոր էջը YouTube-ի տողերն են. Գլխավոր էջին ավելացված տողերից դրանք բաց է թողնում միայն Բաժանորդագրությունների տողը։</string>
+    <string name="subscribed_channels">Բաժանորդագրված ալիքներ</string>
+    <string name="hide_content_subscribed_channels_desc">Ձեր բաժանորդագրված ալիքների տեսանյութերը բաց են թողնվում նշված բաժիններից։ Գլխավոր էջը YouTube-ի առաջարկած տողերն են. ոչ Վերջերս վերբեռնված, Շարունակել դիտումը, Դիտել ավելի ուշ կամ Գլխավոր էջին ավելացված տողերը։</string>
     <string name="hide_content_categories">Կատեգորիաներ</string>
     <string name="hide_content_categories_needs_key">Մուտքագրեք YouTube Data API բանալի Համակարգ &gt; Ընդհանուր &gt; API բանալիներ բաժնում՝ կատեգորիաները բացելու համար</string>
     <string name="content_filtering_filtering">Թաքցնել կամ նշել բովանդակությունը</string>
@@ -546,7 +548,6 @@
     <string name="collaborations_mark_desc">Համագործակցությունները մնում են լրահոսերում \"Collab\" պիտակով</string>
     <string name="collaborations_hide">Թաքցնել</string>
     <string name="collaborations_desc">Տեսանյութ, որի ալիքը ցուցադրվում է \"X and Y\" ձևով, որտեղ X-ը և Y-ը ալիքների անուններ են։ Յուրաքանչյուր անուն ստուգվում է մեկ անգամ՝ առանց մուտքի որոնմամբ։ Միայն անգլերեն։</string>
-    <string name="collaborations_sections">Բաժիններ</string>
     <string name="collaboration_mark">Collab</string>
     <string name="collaborators">Համագործակիցներ</string>
     <string name="watch_later">Դիտել ավելի ուշ</string>
@@ -555,7 +556,6 @@
     <string name="watch_later_mark_desc">Դիտել ավելի ուշ տեսանյութերը մնում են լրահոսերում \"Ավելի ուշ\" պիտակով</string>
     <string name="watch_later_hide">Թաքցնել</string>
     <string name="watch_later_desc">Տեսանյութ, որը ձեր Դիտել ավելի ուշ նվագացանկում է։ Պահանջվում է մուտք գործած հաշիվ։ Նվագացանկը կարդացվում է ընտրված բաժնի բացման ժամանակ և կրկին, երբ այն դառնում է 15 րոպեական։</string>
-    <string name="watch_later_sections">Բաժիններ</string>
     <string name="watch_later_label">Ավելի ուշ</string>
     <string name="shows">Հաղորդումներ</string>
     <string name="shows_show">Ցույց տալ</string>
@@ -563,7 +563,6 @@
     <string name="shows_mark_desc">Հաղորդումները մնում են լրահոսերում \"Հաղորդում\" պիտակով</string>
     <string name="shows_hide">Թաքցնել</string>
     <string name="shows_desc">Հաղորդում (փոդքասթ), ինչպես Խորհուրդ տրվող հաղորդումներում, որտեղ տեսանյութի տևողության փոխարեն դրվագների քանակն է։ Ճանաչվում է բոլոր լեզուներով։</string>
-    <string name="shows_sections">Բաժիններ</string>
     <string name="show_label">Հաղորդում</string>
     <string name="members">Անդամների տեսանյութեր</string>
     <string name="members_show">Ցույց տալ</string>
@@ -571,7 +570,6 @@
     <string name="members_mark_desc">Անդամների տեսանյութերը մնում են լրահոսերում YouTube-ի պիտակով (միայն անդամների համար կամ նախ անդամների համար)</string>
     <string name="members_hide">Թաքցնել</string>
     <string name="members_desc">Տեսանյութեր, որոնք կարող են դիտել միայն ալիքի անդամները՝ հիմա (միայն անդամների համար) կամ բոլորից առաջ (նախ անդամների համար)։ Թաքցվածները երբեք չեն նվագարկվում, նույնիսկ որպես հաջորդը։ Ճանաչվում է բոլոր լեզուներով։</string>
-    <string name="members_sections">Բաժիններ</string>
     <string name="members_only_label">Միայն անդամների համար</string>
     <string name="streamed">Հեռարձակված կամ ուղիղ</string>
     <string name="streamed_show">Ցույց տալ</string>
@@ -579,7 +577,6 @@
     <string name="streamed_mark_desc">Հեռարձակումները մնում են լրահոսերում պիտակով. \"Հեռարձակված\"՝ ավարտվածի ամսաթվի բառի փոխարեն, \"Ուղիղ\"՝ հիմա ուղիղ եթերում գտնվողի վրա</string>
     <string name="streamed_hide">Թաքցնել</string>
     <string name="streamed_desc">Ավարտված ուղիղ հեռարձակում, որը ցուցադրվում է որպես \"Streamed 5 hours ago\" կամ \"Streamed live on Oct 6, 2026\" (միայն անգլերեն), կամ հիմա ուղիղ եթերում գտնվող</string>
-    <string name="streamed_sections">Բաժիններ</string>
     <string name="streamed_label">Հեռարձակված</string>
     <string name="live_label">Ուղիղ</string>
     <string name="top_channels">Ձեր ամենաշատ դիտվող ալիքները</string>
@@ -588,7 +585,6 @@
     <string name="top_channels_mark_desc">Տողի ալիքները մնում են \"Թոփ ալիք\" պիտակով</string>
     <string name="top_channels_hide">Թաքցնել</string>
     <string name="top_channels_desc">Միայն ալիքներից բաղկացած տող, ինչպես Գլխավոր էջի Ձեր ամենաշատ դիտվող ալիքները։ Թաքցնելը թաքցնում է ամբողջ տողը։ Ճանաչվում է բոլոր լեզուներով։</string>
-    <string name="top_channels_sections">Բաժիններ</string>
     <string name="top_channel_label">Թոփ ալիք</string>
     <string name="explore_topics">Ուսումնասիրեք այլ թեմաներ</string>
     <string name="explore_topics_show">Ցույց տալ</string>
@@ -596,7 +592,6 @@
     <string name="explore_topics_mark_desc">Տողի թեմաները մնում են \"Թեմա\" պիտակով</string>
     <string name="explore_topics_hide">Թաքցնել</string>
     <string name="explore_topics_desc">Թեմաների տող, որոնցից յուրաքանչյուրը բացում է որոնում, ինչպես Գլխավոր էջի Ուսումնասիրեք այլ թեմաներ։ Թաքցնելը թաքցնում է ամբողջ տողը։ Ճանաչվում է բոլոր լեզուներով։</string>
-    <string name="explore_topics_sections">Բաժիններ</string>
     <string name="explore_topic_label">Թեմա</string>
     <string name="categories_desc">Գլխավոր էջի տեսանյութերն ըստ վերբեռնողի ընտրած կատեգորիայի կամ YouTube-ի դրանցում գտած թեմայի։ Պահանջվում է ձեր սեփական YouTube Data API բանալին։</string>
     <string name="categories_show">Ցույց տալ</string>
@@ -619,7 +614,6 @@
     <string name="categories_tech_desc">Գիտություն և տեխնիկա կատեգորիան կամ տեխնոլոգիաները YouTube-ի տեսանյութում գտած թեմաների մեջ</string>
     <string name="categories_tech_mark_desc">Գիտության և տեխնիկայի տեսանյութերը մնում են Գլխավոր էջում \"Տեխնիկա\" պիտակով</string>
     <string name="tech_label">Տեխնիկա</string>
-    <string name="sections_all">Բոլորը</string>
     <string name="channel_pages">Ալիքների էջեր</string>
     <string name="exclude_channel_from_hiding">Բացառել ալիքը թաքցումից</string>
     <string name="exclude_channel_from_hiding_title">Բացառել թաքցումից՝ %s</string>

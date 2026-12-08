@@ -304,6 +304,8 @@
   <string name="hide_content_duplicates_desc">Κάθε βίντεο εμφανίζεται μόνο μία φορά στις επιλεγμένες ενότητες. Το κρατά η πρώτη σειρά που το έχει· οι σειρές από κάτω και οι κάρτες που φορτώνει αργότερα μια σειρά το παραλείπουν.</string>
   <string name="hide_content_channel_groups_subscriptions_row">Σειρά Εγγραφών στην Αρχική</string>
   <string name="hide_content_channel_groups_desc">Τα βίντεο των καναλιών των ομάδων εγγραφών σας παραλείπονται από τις επιλεγμένες ενότητες. Η Αρχική είναι οι σειρές του YouTube: από τις σειρές που προστέθηκαν στην Αρχική, μόνο η σειρά Εγγραφών τα παραλείπει.</string>
+  <string name="subscribed_channels">Κανάλια με εγγραφή</string>
+  <string name="hide_content_subscribed_channels_desc">Τα βίντεο των καναλιών στα οποία έχετε εγγραφεί παραλείπονται από τις επιλεγμένες ενότητες. Η Αρχική είναι οι σειρές που προτείνει το YouTube: όχι οι Πρόσφατες μεταφορτώσεις, η Συνέχεια παρακολούθησης, το Παρακολούθηση αργότερα ή οι σειρές που προστέθηκαν στην Αρχική.</string>
   <string name="hide_content_categories">Κατηγορίες</string>
   <string name="hide_content_categories_needs_key">Εισαγάγετε ένα κλειδί YouTube Data API στο Σύστημα &gt; Γενικά &gt; Κλειδιά API για να ξεκλειδώσετε τις Κατηγορίες</string>
   <string name="content_filtering_filtering">Απόκρυψη ή σήμανση περιεχομένου</string>
@@ -510,7 +512,6 @@
   <string name="collaborations_mark_desc">Οι συνεργασίες μένουν στις ροές με την ετικέτα \"Collab\"</string>
   <string name="collaborations_hide">Απόκρυψη</string>
   <string name="collaborations_desc">Βίντεο με κανάλι της μορφής \"X and Y\", όπου X και Y είναι ονόματα καναλιών. Κάθε όνομα ελέγχεται μία φορά με αναζήτηση καναλιών χωρίς σύνδεση. Μόνο στα αγγλικά.</string>
-  <string name="collaborations_sections">Ενότητες</string>
   <string name="collaboration_mark">Collab</string>
   <string name="collaborators">Συνεργάτες</string>
   <string name="watch_later">Παρακολούθηση αργότερα</string>
@@ -519,7 +520,6 @@
   <string name="watch_later_mark_desc">Τα βίντεο της Παρακολούθησης αργότερα μένουν στις ροές με την ετικέτα \"Αργότερα\"</string>
   <string name="watch_later_hide">Απόκρυψη</string>
   <string name="watch_later_desc">Βίντεο της λίστας σας Παρακολούθηση αργότερα. Απαιτεί σύνδεση. Η λίστα διαβάζεται όταν ανοίγει μια επιλεγμένη ενότητα και ξανά μετά από 15 λεπτά.</string>
-  <string name="watch_later_sections">Ενότητες</string>
   <string name="watch_later_label">Αργότερα</string>
   <string name="shows">Εκπομπές</string>
   <string name="shows_show">Εμφάνιση</string>
@@ -527,7 +527,6 @@
   <string name="shows_mark_desc">Οι εκπομπές μένουν στις ροές με την ετικέτα \"Εκπομπή\"</string>
   <string name="shows_hide">Απόκρυψη</string>
   <string name="shows_desc">Εκπομπή (podcast) όπως αυτές στις Προτεινόμενες εκπομπές, με τον αριθμό επεισοδίων εκεί που ένα βίντεο έχει τη διάρκειά του. Αναγνωρίζεται σε κάθε γλώσσα.</string>
-  <string name="shows_sections">Ενότητες</string>
   <string name="show_label">Εκπομπή</string>
   <string name="members">Βίντεο μελών</string>
   <string name="members_show">Εμφάνιση</string>
@@ -535,7 +534,6 @@
   <string name="members_mark_desc">Τα βίντεο μελών μένουν στις ροές με την ετικέτα του YouTube (μόνο για μέλη ή πρώτα για μέλη)</string>
   <string name="members_hide">Απόκρυψη</string>
   <string name="members_desc">Βίντεο που μόνο τα μέλη ενός καναλιού μπορούν να δουν, τώρα (μόνο για μέλη) ή πριν από όλους (πρώτα για μέλη). Τα κρυμμένα δεν αναπαράγονται ποτέ, ούτε ως επόμενα. Αναγνωρίζεται σε κάθε γλώσσα.</string>
-  <string name="members_sections">Ενότητες</string>
   <string name="members_only_label">Μόνο για μέλη</string>
   <string name="streamed">Μεταδόθηκε ή ζωντανά</string>
   <string name="streamed_show">Εμφάνιση</string>
@@ -543,7 +541,6 @@
   <string name="streamed_mark_desc">Οι μεταδόσεις μένουν στις ροές με ετικέτα: \"Μεταδόθηκε\" στη θέση της λέξης στην ημερομηνία μιας που τελείωσε, \"Ζωντανά\" σε μια που μεταδίδεται τώρα</string>
   <string name="streamed_hide">Απόκρυψη</string>
   <string name="streamed_desc">Ζωντανή μετάδοση που τελείωσε, εμφανιζόμενη ως \"Streamed 5 hours ago\" ή \"Streamed live on Oct 6, 2026\" (μόνο στα αγγλικά), ή μια που μεταδίδεται τώρα</string>
-  <string name="streamed_sections">Ενότητες</string>
   <string name="streamed_label">Μεταδόθηκε</string>
   <string name="live_label">Ζωντανά</string>
   <string name="top_channels">Τα κανάλια που παρακολουθείτε περισσότερο</string>
@@ -552,7 +549,6 @@
   <string name="top_channels_mark_desc">Τα κανάλια της σειράς μένουν με την ετικέτα \"Κορυφαίο κανάλι\"</string>
   <string name="top_channels_hide">Απόκρυψη</string>
   <string name="top_channels_desc">Σειρά μόνο με κανάλια, όπως Τα κανάλια που παρακολουθείτε περισσότερο στην Αρχική. Η απόκρυψή της κρύβει όλη τη σειρά. Αναγνωρίζεται σε κάθε γλώσσα.</string>
-  <string name="top_channels_sections">Ενότητες</string>
   <string name="top_channel_label">Κορυφαίο κανάλι</string>
   <string name="explore_topics">Εξερευνήστε περισσότερα θέματα</string>
   <string name="explore_topics_show">Εμφάνιση</string>
@@ -560,7 +556,6 @@
   <string name="explore_topics_mark_desc">Τα θέματα της σειράς μένουν με την ετικέτα \"Θέμα\"</string>
   <string name="explore_topics_hide">Απόκρυψη</string>
   <string name="explore_topics_desc">Σειρά θεμάτων που το καθένα ανοίγει μια αναζήτηση, όπως Εξερευνήστε περισσότερα θέματα στην Αρχική. Η απόκρυψή της κρύβει όλη τη σειρά. Αναγνωρίζεται σε κάθε γλώσσα.</string>
-  <string name="explore_topics_sections">Ενότητες</string>
   <string name="explore_topic_label">Θέμα</string>
   <string name="categories_desc">Βίντεο στην Αρχική κατά την κατηγορία που επέλεξε ο δημιουργός ή ένα θέμα που βρίσκει σε αυτά το YouTube. Απαιτεί δικό σας κλειδί YouTube Data API.</string>
   <string name="categories_show">Εμφάνιση</string>
@@ -583,7 +578,6 @@
   <string name="categories_tech_desc">Η κατηγορία Επιστήμη και τεχνολογία ή τεχνολογία μεταξύ των θεμάτων που βρίσκει το YouTube στο βίντεο</string>
   <string name="categories_tech_mark_desc">Τα βίντεο επιστήμης και τεχνολογίας μένουν στην Αρχική με την ετικέτα \"Τεχνολογία\"</string>
   <string name="tech_label">Τεχνολογία</string>
-  <string name="sections_all">Όλες</string>
   <string name="channel_pages">Σελίδες καναλιών</string>
   <string name="exclude_channel_from_hiding">Εξαίρεση καναλιού από την απόκρυψη</string>
   <string name="exclude_channel_from_hiding_title">Εξαίρεση του %s από την απόκρυψη</string>
