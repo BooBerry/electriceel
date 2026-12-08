@@ -45,6 +45,50 @@ public final class Plays {
      */
     public static final String END_BACKGROUND = "background";
     /**
+     * A load of the video's metadata (YouTube's /next, which says what plays next, see SuggestionsController#loadSuggestions): the one
+     * asked as the video loads
+     */
+    public static final String METADATA_START = "start";
+    /**
+     * Asked again after a failed load (see SuggestionsController#METADATA_RETRY_MS)
+     */
+    public static final String METADATA_RETRY = "retry";
+    /**
+     * Asked again by the end of the video, which waited for it (see VideoLoaderController#waitMetadataSync)
+     */
+    public static final String METADATA_END = "end";
+    /**
+     * Asked again by the Next button, which waited for it
+     */
+    public static final String METADATA_NEXT = "next";
+    /**
+     * Another load, e.g. of a video skipped (see VideoLoaderController#skipMembersVideo)
+     */
+    public static final String METADATA_OTHER = "other";
+    public static final String METADATA_OK = "ok";
+    public static final String METADATA_FAILED = "failed";
+    /**
+     * Dropped before it answered: another video, the player closed or its engine released, another load of it
+     */
+    public static final String METADATA_CANCELLED = "cancelled";
+    /**
+     * The next video was waited for (see #onNextWait): it opened once the metadata said what it is
+     */
+    public static final String NEXT_WAIT_OPENED = "opened";
+    /**
+     * The next video was waited for: the user was told it can't be loaded, the player stays at the video
+     */
+    public static final String NEXT_WAIT_GAVE_UP = "gave_up";
+    /**
+     * The next video was waited for: the metadata loaded, and nothing plays next (e.g. its suggestions hidden). The player stays at the
+     * video.
+     */
+    public static final String NEXT_WAIT_NONE = "none";
+    /**
+     * The last ones are kept one by one: how many there were is in the count
+     */
+    static final int MAX_METADATA_LOADS = 10;
+    /**
      * The last ones are kept one by one: how many there were is in the counts
      */
     static final int MAX_PAUSES = 20;
@@ -68,6 +112,12 @@ public final class Plays {
      */
     @Nullable
     private static Play sPlay;
+    /**
+     * The loads of the metadata of a video before its play began: it's asked as the video loads, before its start is ready (see
+     * #onStarted)
+     */
+    @Nullable
+    private static Metadata sPendingMetadata;
 
     interface Writer {
         /**
@@ -129,6 +179,90 @@ public final class Plays {
         }
     }
 
+    private static final class MetadataLoad {
+        /**
+         * Wall clock
+         */
+        final long ts;
+        /**
+         * In the clock's time
+         */
+        final long timeMs;
+        final String trigger;
+        /**
+         * -1 while it goes on
+         */
+        long ms = -1;
+        /**
+         * One of the METADATA_ results, null while it goes on
+         */
+        @Nullable
+        String result;
+        @Nullable
+        String error;
+
+        MetadataLoad(long ts, long timeMs, String trigger) {
+            this.ts = ts;
+            this.timeMs = timeMs;
+            this.trigger = trigger;
+        }
+    }
+
+    /**
+     * The loads of a video's metadata (see #onMetadataAsked). The end of a video that never went on to the next one (the last frame up,
+     * "Please wait while data is loading…", Next doing nothing) had none of it recorded: its one load had failed on a proxy, and was
+     * never asked again (YFYMBQ6A, electriceel#157).
+     */
+    private static final class Metadata {
+        final String videoId;
+        int count;
+        final ArrayDeque<MetadataLoad> loads = new ArrayDeque<>();
+
+        Metadata(String videoId) {
+            this.videoId = videoId;
+        }
+
+        @Nullable
+        MetadataLoad going() {
+            MetadataLoad last = loads.peekLast();
+
+            return last != null && last.result == null ? last : null;
+        }
+    }
+
+    /**
+     * The end of the video, or the Next button, waiting for the next video: the metadata that says what it is wasn't loaded
+     */
+    private static final class NextWait {
+        /**
+         * Wall clock
+         */
+        final long ts;
+        /**
+         * In the clock's time
+         */
+        final long timeMs;
+        /**
+         * METADATA_END or METADATA_NEXT
+         */
+        final String by;
+        /**
+         * -1 while it goes on
+         */
+        long waitedMs = -1;
+        /**
+         * One of the NEXT_WAIT_ outcomes, null while it goes on, or when the play ended otherwise (left, another video opened)
+         */
+        @Nullable
+        String outcome;
+
+        NextWait(long ts, long timeMs, String by) {
+            this.ts = ts;
+            this.timeMs = timeMs;
+            this.by = by;
+        }
+    }
+
     private static final class Play {
         final String videoId;
         final long startTs;
@@ -163,6 +297,14 @@ public final class Plays {
          * Where it was last known to be, -1 for not known
          */
         long positionMs = -1;
+        @Nullable
+        Metadata metadata;
+        /**
+         * The last one, null for none
+         */
+        @Nullable
+        NextWait nextWait;
+        int nextWaitCount;
 
         Play(String videoId, long startTs) {
             this.videoId = videoId;
@@ -197,7 +339,133 @@ public final class Plays {
 
         Play play = new Play(videoId, startTs);
         play.playingSinceMs = isPlaying ? sClock.now() : -1;
+        Metadata pending = sPendingMetadata;
+
+        if (pending != null && pending.videoId.equals(videoId)) {
+            play.metadata = pending;
+        }
+
+        sPendingMetadata = null;
         sPlay = play;
+    }
+
+    /**
+     * A load of the video's metadata begins (see SuggestionsController#loadSuggestions). Before its play began (it's asked as the video
+     * loads), it's kept for the play (see #onStarted).
+     *
+     * @param trigger one of the METADATA_ triggers
+     */
+    public static void onMetadataAsked(@Nullable String videoId, String trigger) {
+        if (videoId == null) {
+            return;
+        }
+
+        Metadata metadata = getMetadata(videoId, true);
+        MetadataLoad going = metadata.going();
+
+        // Another load of it takes its place (see SuggestionsController#loadMetadata)
+        if (going != null) {
+            finish(going, METADATA_CANCELLED, null);
+        }
+
+        metadata.count++;
+        metadata.loads.addLast(new MetadataLoad(sWallClock.now(), sClock.now(), trigger));
+
+        if (metadata.loads.size() > MAX_METADATA_LOADS) {
+            metadata.loads.removeFirst();
+        }
+    }
+
+    /**
+     * A load of the video's metadata answered, failed or was dropped. A failure is written at once: the app may be closed at the end of
+     * the video that waits for it.
+     *
+     * @param result one of the METADATA_ results
+     * @param error why it failed, null for none
+     */
+    public static void onMetadataDone(@Nullable String videoId, String result, @Nullable String error) {
+        Metadata metadata = videoId != null ? getMetadata(videoId, false) : null;
+        MetadataLoad going = metadata != null ? metadata.going() : null;
+
+        if (going == null) {
+            return;
+        }
+
+        finish(going, result, error);
+        Play play = sPlay;
+
+        if (play != null && play.metadata == metadata && (METADATA_FAILED.equals(result) || isWaiting(play))) {
+            write(play);
+        }
+    }
+
+    /**
+     * The end of the video (METADATA_END) or the Next button (METADATA_NEXT) waits for the next video: its metadata, which says what it
+     * is, wasn't loaded (see VideoLoaderController#waitMetadataSync). Written at once.
+     */
+    public static void onNextWait(String by) {
+        Play play = sPlay;
+
+        if (play == null) {
+            return;
+        }
+
+        play.nextWait = new NextWait(sWallClock.now(), sClock.now(), by);
+        play.nextWaitCount++;
+        write(play);
+    }
+
+    /**
+     * The wait for the next video (see #onNextWait) ended: one of the NEXT_WAIT_ outcomes. Written at once.
+     */
+    public static void onNextWaitEnd(String outcome) {
+        Play play = sPlay;
+
+        if (play == null || !isWaiting(play)) {
+            return;
+        }
+
+        NextWait wait = play.nextWait;
+        wait.waitedMs = Math.max(0, sClock.now() - wait.timeMs);
+        wait.outcome = outcome;
+        write(play);
+    }
+
+    private static boolean isWaiting(Play play) {
+        return play.nextWait != null && play.nextWait.outcome == null && play.nextWait.waitedMs < 0;
+    }
+
+    /**
+     * Of the play of the video, or the one kept for its play (see #onStarted)
+     *
+     * @param create a new one is kept when there's none
+     */
+    @Nullable
+    private static Metadata getMetadata(String videoId, boolean create) {
+        Play play = sPlay;
+
+        if (play != null && play.videoId.equals(videoId)) {
+            if (play.metadata == null && create) {
+                play.metadata = new Metadata(videoId);
+            }
+
+            return play.metadata;
+        }
+
+        Metadata pending = sPendingMetadata;
+
+        if ((pending == null || !pending.videoId.equals(videoId)) && create) {
+            pending = new Metadata(videoId);
+            sPendingMetadata = pending;
+        }
+
+        return pending != null && pending.videoId.equals(videoId) ? pending : null;
+    }
+
+    private static void finish(MetadataLoad load, String result, @Nullable String error) {
+        load.ms = Math.max(0, sClock.now() - load.timeMs);
+        load.result = result;
+        load.error = Scrubber.scrub(error);
     }
 
     /**
@@ -392,6 +660,11 @@ public final class Plays {
             play.end = how;
         }
 
+        // Still waiting for the next video when it ended: e.g. the user opened another one (no outcome)
+        if (isWaiting(play)) {
+            play.nextWait.waitedMs = Math.max(0, sClock.now() - play.nextWait.timeMs);
+        }
+
         write(play);
     }
 
@@ -429,7 +702,8 @@ public final class Plays {
     /**
      * {"playedMs", "speeds": [{"speed", "playedMs"}], "end", "endPositionMs", "pauseCounts": {source: count}, "pauses": [{"ts",
      * "positionMs", "source", "sender", "resumedAfterMs", "resumedBy"}], "seekCount", "seeks": [{"ts", "positionMs", "source",
-     * "caller"}]}: as it is now, its time played up to now
+     * "caller"}], "metadata": {see #toJson(Metadata)}, "nextWait": {"ts", "by", "waitedMs", "outcome", "count"}}: as it is now, its
+     * time played up to now
      */
     private static JSONObject toJson(Play play) {
         JSONObject result = new JSONObject();
@@ -501,9 +775,58 @@ public final class Plays {
 
                 result.put("seeks", seeks);
             }
+
+            if (play.metadata != null && play.metadata.count > 0) {
+                result.put("metadata", toJson(play.metadata));
+            }
+
+            if (play.nextWait != null) {
+                NextWait wait = play.nextWait;
+                JSONObject item = new JSONObject();
+                item.put("ts", wait.ts);
+                item.put("by", wait.by);
+                item.put("waitedMs", wait.waitedMs >= 0 ? wait.waitedMs : Math.max(0, sClock.now() - wait.timeMs));
+
+                if (wait.outcome != null) {
+                    item.put("outcome", wait.outcome);
+                }
+
+                item.put("count", play.nextWaitCount);
+                result.put("nextWait", item);
+            }
         } catch (JSONException e) {
             throw new IllegalStateException(e);
         }
+
+        return result;
+    }
+
+    /**
+     * {"loadCount", "loads": [{"ts", "trigger", "ms", "result", "error"}]}: a load going on has no ms or result
+     */
+    private static JSONObject toJson(Metadata metadata) throws JSONException {
+        JSONObject result = new JSONObject();
+        result.put("loadCount", metadata.count);
+        JSONArray loads = new JSONArray();
+
+        for (MetadataLoad load : metadata.loads) {
+            JSONObject item = new JSONObject();
+            item.put("ts", load.ts);
+            item.put("trigger", load.trigger);
+
+            if (load.result != null) {
+                item.put("ms", load.ms);
+                item.put("result", load.result);
+            }
+
+            if (load.error != null) {
+                item.put("error", load.error);
+            }
+
+            loads.put(item);
+        }
+
+        result.put("loads", loads);
 
         return result;
     }
@@ -517,6 +840,7 @@ public final class Plays {
     @VisibleForTesting
     static void resetForTesting() {
         sPlay = null;
+        sPendingMetadata = null;
         sClock = SystemClock::elapsedRealtime;
         sWallClock = System::currentTimeMillis;
         sWriter = Plays::save;

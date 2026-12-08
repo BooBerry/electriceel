@@ -51,6 +51,7 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.HiddenVideosData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.utils.AppDialogUtil;
+import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
 import io.reactivex.Observable;
 import io.reactivex.disposables.Disposable;
@@ -298,7 +299,7 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
                                 mCallback.onItemAction(mVideo, VideoMenuCallback.ACTION_REMOVE_FROM_PLAYLIST);
                             }
                             MediaServiceManager.instance().addRemoveFromWatchLaterPlaylist(mVideo, !isInWatchLater,
-                                    error -> MessageHelpers.showLongMessage(getContext(), error.getMessage()));
+                                    error -> MessageHelpers.showLongMessage(getContext(), ErrorMessages.describe(error)));
                             mDialogPresenter.closeDialog();
                         }
                 ));
@@ -317,7 +318,7 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
                             // The card doesn't know whether the video is liked: only its metadata does
                             MessageHelpers.showMessage(getContext(), R.string.wait_data_loading);
                             mServiceManager.loadMetadata(mVideo, this::toggleLike,
-                                    error -> MessageHelpers.showLongMessage(getContext(), error.getMessage()), null);
+                                    error -> MessageHelpers.showLongMessage(getContext(), ErrorMessages.describe(error)), null);
                         }
                 ));
     }
@@ -329,7 +330,7 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
         RxHelper.disposeActions(mLikeAction);
 
         mLikeAction = RxHelper.execute(isLiked ? mMediaItemService.removeLikeObserve(item) : mMediaItemService.setLikeObserve(item),
-                error -> MessageHelpers.showLongMessage(getContext(), error.getMessage()),
+                error -> MessageHelpers.showLongMessage(getContext(), ErrorMessages.describe(error)),
                 () -> MessageHelpers.showMessage(getContext(), isLiked ? R.string.action_like_unset : R.string.action_like));
     }
 
@@ -1281,7 +1282,7 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
                     mMediaItemService.addToPlaylistObserve(playlistId, mVideo.mediaItem) : mMediaItemService.addToPlaylistObserve(playlistId, mVideo.videoId);
             Video video = mVideo;
             // Handle error: Maximum playlist size exceeded (> 5000 items)
-            RxHelper.execute(editObserve, error -> MessageHelpers.showLongMessage(getContext(), error.getMessage()),
+            RxHelper.execute(editObserve, error -> MessageHelpers.showLongMessage(getContext(), ErrorMessages.describe(error)),
                     () -> {
                         WatchLaterManager.onPlaylistEdited(getContext(), playlistId, video, true);
                         PlaylistOrderKeeper.onPlaylistEdited(getContext(), playlistId, true);
@@ -1297,7 +1298,7 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
             Observable<Void> editObserve = mMediaItemService.removeFromPlaylistObserve(playlistId, mVideo.videoId);
             Video video = mVideo;
             RxHelper.execute(editObserve,
-                    error -> MessageHelpers.showLongMessage(getContext(), error.getMessage()),
+                    error -> MessageHelpers.showLongMessage(getContext(), ErrorMessages.describe(error)),
                     () -> WatchLaterManager.onPlaylistEdited(getContext(), playlistId, video, false));
             mDialogPresenter.closeDialog();
             MessageHelpers.showMessage(getContext(),

@@ -4,6 +4,7 @@ import android.text.TextUtils;
 import android.util.Pair;
 
 import androidx.annotation.Nullable;
+import androidx.annotation.VisibleForTesting;
 import androidx.core.content.ContextCompat;
 
 import com.liskovsoft.mediaserviceinterfaces.ContentService;
@@ -12,6 +13,8 @@ import com.liskovsoft.mediaserviceinterfaces.data.ChapterItem;
 import com.liskovsoft.mediaserviceinterfaces.data.DislikeData;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemMetadata;
+import com.liskovsoft.googlecommon.common.helpers.ConnectionErrors;
+import com.liskovsoft.googlecommon.common.helpers.NoAnswerException;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
@@ -27,16 +30,19 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.SeekBarSegme
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.Plays;
 import com.liskovsoft.smartyoutubetv2.common.misc.BrowseProcessorManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.HiddenVideoResolver;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.MembersVideos;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
+import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
 import io.reactivex.Observable;
 import io.reactivex.disposables.Disposable;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -73,6 +79,37 @@ public class SuggestionsController extends BasePlayerController {
      * continueShortsGroupIfNeeded)
      */
     private static final int SHORTS_CONTINUE_AHEAD = 5;
+    /**
+     * A failed load of the video's metadata (YouTube's /next, which says what plays next) is asked again after these, one after
+     * another: its one load failing on a proxy left the end of the video waiting for it for good, the last frame up and Next doing
+     * nothing (YFYMBQ6A, electriceel#157). The next video waited for asks a round of its own (see requestMetadata).
+     */
+    @VisibleForTesting
+    static final long[] METADATA_RETRY_MS = {2_000, 5_000, 15_000};
+    /**
+     * Of the last load of the metadata (see loadSuggestions): going on, failed or asked again soon
+     */
+    @Nullable
+    private String mMetadataVideoId;
+    private boolean mIsMetadataLoading;
+    private boolean mIsMetadataRetryDue;
+    /**
+     * Of mMetadataVideoId, since its last load that answered, or the last round asked (see requestMetadata)
+     */
+    private int mMetadataFailures;
+    /**
+     * Why the last load of mMetadataVideoId failed, null when it answered
+     */
+    @Nullable
+    private String mMetadataError;
+    private final Runnable mRetryMetadata = () -> {
+        mIsMetadataRetryDue = false;
+        Video video = getVideo();
+
+        if (video != null && Helpers.equals(video.videoId, mMetadataVideoId) && !video.isSynced) {
+            loadSuggestions(video, Plays.METADATA_RETRY);
+        }
+    };
 
     private interface OnVideoGroup {
         void onVideoGroup(VideoGroup group);
@@ -103,7 +140,7 @@ public class SuggestionsController extends BasePlayerController {
      */
     @Override
     public void onVideoLoaded(Video item) {
-        loadSuggestions(item);
+        loadSuggestions(item, Plays.METADATA_START);
         continueShortsGroupIfNeeded(item);
     }
 
@@ -212,7 +249,7 @@ public class SuggestionsController extends BasePlayerController {
             return;
         }
 
-        loadMetadata(video, metadata -> syncCurrentVideo(metadata, video));
+        loadMetadata(video, null, metadata -> syncCurrentVideo(metadata, video));
     }
 
     private void continueGroup(VideoGroup group) {
@@ -302,15 +339,70 @@ public class SuggestionsController extends BasePlayerController {
     }
 
     public void loadSuggestions(Video video) {
+        loadSuggestions(video, Plays.METADATA_OTHER);
+    }
+
+    /**
+     * @param trigger what asked for it, one of the Plays.METADATA_ triggers
+     */
+    private void loadSuggestions(Video video, String trigger) {
         if (isEmbedPlayer()) {
             return;
         }
 
         clearSuggestionsIfNeeded(video);
-        loadMetadata(video, metadata -> updateSuggestions(metadata, video));
+        loadMetadata(video, trigger, metadata -> updateSuggestions(metadata, video));
     }
 
-    private void loadMetadata(Video video, OnMetadata callback) {
+    /**
+     * The video playing waits for what plays next (its end, the Next button, see VideoLoaderController#waitMetadataSync): its
+     * metadata, which says it, is asked now, unless a load of it goes on. A round of loads of its own: asked again after a failure
+     * (see METADATA_RETRY_MS) till none is due (see isMetadataPending).
+     *
+     * @param trigger Plays.METADATA_END or Plays.METADATA_NEXT
+     */
+    public void requestMetadata(Video video, String trigger) {
+        if (video == null || isMetadataLoading(video)) {
+            return;
+        }
+
+        if (Helpers.equals(video.videoId, mMetadataVideoId)) {
+            mMetadataFailures = 0;
+        }
+
+        loadSuggestions(video, trigger);
+    }
+
+    /**
+     * A load of the metadata of the video playing goes on, or one is due after a failure (see METADATA_RETRY_MS)
+     */
+    public boolean isMetadataPending() {
+        Video video = getVideo();
+
+        return video != null && Helpers.equals(video.videoId, mMetadataVideoId) && (mIsMetadataLoading || mIsMetadataRetryDue);
+    }
+
+    /**
+     * Why the last load of the metadata of the video playing failed, and the host of the server it failed with (see
+     * describeMetadataError), e.g. "HTTP 429 (www.youtube.com)" or "timed out (www.youtube.com)". Null when it answered, or none was
+     * made.
+     */
+    @Nullable
+    public String getMetadataError() {
+        Video video = getVideo();
+
+        return video != null && Helpers.equals(video.videoId, mMetadataVideoId) ? mMetadataError : null;
+    }
+
+    private boolean isMetadataLoading(Video video) {
+        return mIsMetadataLoading && Helpers.equals(video.videoId, mMetadataVideoId);
+    }
+
+    /**
+     * @param trigger what asked for it (one of the Plays.METADATA_ triggers): its load is tracked, asked again after a failure. Null
+     *                for one that isn't (a live video's description, refreshed).
+     */
+    private void loadMetadata(Video video, @Nullable String trigger, OnMetadata callback) {
         disposeActions();
 
         if (video == null) {
@@ -324,21 +416,88 @@ public class SuggestionsController extends BasePlayerController {
         // Video might be loaded from Channels section (has playlistParams)
         observable = mMediaItemService.getMetadataObserve(video.videoId, video.getPlaylistId(), video.playlistIndex, video.playlistParams);
 
+        if (trigger != null) {
+            onMetadataAsked(video, trigger);
+        }
+
         Disposable metadataAction = observable
                 .subscribe(
-                        callback::onMetadata,
-                        error -> {
-                            // Usual errors here is something with title parsing
-                            String message = error.getMessage();
-                            Log.e(TAG, "loadSuggestions error: %s", message);
-                            if (!Helpers.containsAny(message, "fromNullable result is null")) {
-                                MessageHelpers.showLongMessage(getContext(), "loadSuggestions error: %s", message);
+                        metadata -> {
+                            if (trigger != null) {
+                                onMetadataLoaded(video);
                             }
+
+                            callback.onMetadata(metadata);
+                        },
+                        error -> {
+                            String reason = describeMetadataError(error);
+                            Log.e(TAG, "loadSuggestions error: %s", reason);
+
+                            // Usual errors here is something with title parsing. One of the network's or the server's is said when the
+                            // next video waits for it (see VideoLoaderController#waitMetadataSync), after it's asked again.
+                            if (!isNoAnswer(error) && (trigger == null || mMetadataFailures == 0)) {
+                                MessageHelpers.showLongMessage(getContext(), "loadSuggestions error: %s", reason);
+                            }
+
+                            if (trigger != null) {
+                                onMetadataFailed(video, reason);
+                            }
+
                             error.printStackTrace();
                         }
                 );
 
         mActions.add(metadataAction);
+    }
+
+    private void onMetadataAsked(Video video, String trigger) {
+        if (!Helpers.equals(video.videoId, mMetadataVideoId)) {
+            mMetadataVideoId = video.videoId;
+            mMetadataFailures = 0;
+            mMetadataError = null;
+        }
+
+        mIsMetadataLoading = true;
+        Plays.onMetadataAsked(video.videoId, trigger);
+    }
+
+    private void onMetadataLoaded(Video video) {
+        mIsMetadataLoading = false;
+        mMetadataFailures = 0;
+        mMetadataError = null;
+        Plays.onMetadataDone(video.videoId, Plays.METADATA_OK, null);
+    }
+
+    private void onMetadataFailed(Video video, String reason) {
+        mIsMetadataLoading = false;
+        mMetadataError = reason;
+        Plays.onMetadataDone(video.videoId, Plays.METADATA_FAILED, reason);
+
+        if (mMetadataFailures < METADATA_RETRY_MS.length) {
+            mIsMetadataRetryDue = true;
+            Utils.postDelayed(mRetryMetadata, METADATA_RETRY_MS[mMetadataFailures]);
+        }
+
+        mMetadataFailures++;
+    }
+
+    /**
+     * What the user is told, and the diagnostics have: why, and the host of the server it failed with (see ErrorMessages#describe),
+     * e.g. "HTTP 429 (www.youtube.com)" or "timed out (www.youtube.com)", not the IllegalStateException that carries it
+     */
+    @VisibleForTesting
+    static String describeMetadataError(Throwable error) {
+        String description = ErrorMessages.describe(error);
+
+        return description != null ? description : error.getClass().getSimpleName();
+    }
+
+    /**
+     * Got no answer to read: the network failed, the server answered with an error or nothing (see RetrofitHelper#takeNoAnswerReason)
+     */
+    private static boolean isNoAnswer(Throwable error) {
+        return error instanceof NoAnswerException || ConnectionErrors.isConnectionError(error) || error.getCause() instanceof IOException
+                || ErrorMessages.isNullResult(error);
     }
 
     /**
@@ -1184,6 +1343,15 @@ public class SuggestionsController extends BasePlayerController {
 
     private void disposeActions() {
         RxHelper.disposeActions(mActions);
+        Utils.removeCallbacks(mRetryMetadata);
+        mIsMetadataRetryDue = false;
+
+        // Dropped: asked again when the next video waits for it (see requestMetadata)
+        if (mIsMetadataLoading) {
+            mIsMetadataLoading = false;
+            Plays.onMetadataDone(mMetadataVideoId, Plays.METADATA_CANCELLED, null);
+        }
+
         mChapters = null;
         mNextSectionVideo = null;
         mSuggestions = null;

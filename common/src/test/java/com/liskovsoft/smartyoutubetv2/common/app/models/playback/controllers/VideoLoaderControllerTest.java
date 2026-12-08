@@ -12,6 +12,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoSt
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlayerFailure;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlayerFailureLog;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.Plays;
 import com.liskovsoft.smartyoutubetv2.common.misc.VideoClientPicks;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
@@ -37,6 +38,7 @@ import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -730,6 +732,66 @@ public class VideoLoaderControllerTest {
         assertTrue(controller.mOpened.isEmpty());
     }
 
+    /**
+     * YFYMBQ6A (electriceel#157): the one load of the video's metadata, which says what plays next, failed behind a proxy, and the end
+     * of the video waited for it for good, "Please wait while data is loading…" over the last frame. It's asked again, said why, and
+     * the next video opens once it's known.
+     */
+    @Test
+    public void theEndOfAVideoWhoseMetadataFailedAsksAgainAndOpensTheNextOnceKnown() throws Exception {
+        NextController controller = new NextController(video("current"), false);
+        controller.mSuggestions.mError = "HTTP 429 (www.youtube.com)";
+        controller.mSuggestions.mIsPending = true;
+
+        applyPlaybackMode(controller, PlayerConstants.PLAYBACK_MODE_ALL);
+
+        assertEquals(Collections.singletonList(Plays.METADATA_END), controller.mSuggestions.mRequests);
+        assertEquals("Can't load the next video: HTTP 429 (www.youtube.com). Trying again…", ShadowToast.getTextOfLatestToast());
+
+        // Still loading: it waits
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(3));
+        assertTrue(controller.mOpened.isEmpty());
+
+        controller.mSuggestions.mIsPending = false;
+        controller.mSuggestions.mNext = video("next");
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1));
+
+        assertEquals(1, controller.mOpened.size());
+        assertEquals("next", controller.mOpened.get(0).videoId);
+    }
+
+    /**
+     * Asked again, it still failed: the user is told why, and it no longer waits. Next asks again, and its wait opens the next video
+     * too.
+     */
+    @Test
+    public void theWaitForTheNextVideoGivesUpWithWhyAndNextAsksAgain() throws Exception {
+        NextController controller = new NextController(video("current"), false);
+
+        applyPlaybackMode(controller, PlayerConstants.PLAYBACK_MODE_ALL);
+
+        assertEquals("Please wait while data is loading…", ShadowToast.getTextOfLatestToast());
+
+        controller.mSuggestions.mError = "refused (www.youtube.com)";
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1));
+
+        assertEquals("Can't load the next video: refused (www.youtube.com). Press Next to try again",
+                ShadowToast.getTextOfLatestToast());
+        int toasts = ShadowToast.shownToastCount();
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(30));
+        assertEquals("no more waiting", toasts, ShadowToast.shownToastCount());
+
+        controller.mSuggestions.mIsPending = true;
+        controller.loadNext();
+
+        assertEquals(Arrays.asList(Plays.METADATA_END, Plays.METADATA_NEXT), controller.mSuggestions.mRequests);
+        controller.mSuggestions.mIsPending = false;
+        controller.mSuggestions.mNext = video("next");
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1));
+
+        assertEquals("next", controller.mOpened.get(0).videoId);
+    }
+
     private static void applyPlaybackMode(TestController controller, int playbackMode) throws Exception {
         Method method = VideoLoaderController.class.getDeclaredMethod("applyPlaybackModeInt", Video.class, int.class);
         method.setAccessible(true);
@@ -1133,6 +1195,27 @@ public class VideoLoaderControllerTest {
         private final List<Runnable> mNextShortCallbacks = new ArrayList<>();
         private final boolean mIsShortsGroupPlaying;
         private Video mNext;
+        /**
+         * What asked for the metadata again (see requestMetadata), in order
+         */
+        private final List<String> mRequests = new ArrayList<>();
+        private boolean mIsPending;
+        private String mError;
+
+        @Override
+        public void requestMetadata(Video video, String trigger) {
+            mRequests.add(trigger);
+        }
+
+        @Override
+        public boolean isMetadataPending() {
+            return mIsPending;
+        }
+
+        @Override
+        public String getMetadataError() {
+            return mError;
+        }
 
         private NextSuggestions(boolean isShortsGroupPlaying) {
             mIsShortsGroupPlaying = isShortsGroupPlaying;

@@ -79,6 +79,7 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.smartyoutubetv2.common.utils.NetworkEngineFallback;
 import com.liskovsoft.smartyoutubetv2.common.utils.NetworkReturn;
+import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.youtubeapi.common.helpers.AppClient;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
@@ -2167,7 +2168,8 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
 
         // The first is the server's routine ask (e.g. its session expired in a long pause): reloaded, it plays on without a word
         if (mSabrErrorFixAttempts > 1) {
-            MessageHelpers.showLongMessage(getContext(), "%s. Attempt: %s", reloadError.getMessage(), mSabrErrorFixAttempts);
+            // With the media server that asked (see ErrorMessages#describe)
+            MessageHelpers.showLongMessage(getContext(), "%s. Attempt: %s", ErrorMessages.describe(reloadError), mSabrErrorFixAttempts);
         }
 
         failure.action("sabr_reload " + mSabrErrorFixAttempts + "/" + MAX_SABR_ERROR_FIX_ATTEMPTS).action("reload_video");
@@ -2206,7 +2208,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             return false;
         }
 
-        MessageHelpers.showLongMessage(getContext(), "%s. Attempt: %s", backoffError.getMessage(), mSabrErrorFixAttempts);
+        MessageHelpers.showLongMessage(getContext(), "%s. Attempt: %s", ErrorMessages.describe(backoffError), mSabrErrorFixAttempts);
 
         failure.action("sabr_backoff " + mSabrErrorFixAttempts + "/" + MAX_SABR_ERROR_FIX_ATTEMPTS).action("reload_video");
         // SABR may hang if the server issues a high backoffTime
@@ -2470,7 +2472,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
                 return true;
             }
 
-            MessageHelpers.showLongMessage(getContext(), cause.getMessage());
+            MessageHelpers.showLongMessage(getContext(), ErrorMessages.describe(cause));
             // The client refuses this video: the next one for it only, remembered for when it's opened again. The other videos play
             // on the order's first (89HAAW4J: TV played the others, and the switch kept TV_SAMSUNG for all of them).
             String picked = mVideoLoaderController.pickNextClientForVideo();
@@ -2915,8 +2917,12 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         boolean showMessage = true;
         String errorContent = error != null ? error.getMessage() : null;
         String errorTitle = getErrorTitle(type, rendererIndex, error);
-        String errorMessage = errorTitle + "\n" + errorContent;
-        Log.e(TAG, errorMessage);
+        // What the user is told: why, and the host of the server it came from ("HTTP 403 (rr3---sn-4g5e6nzl.googlevideo.com)"), not
+        // "Response code: 403", nor the whole URL of "Unable to connect to" (see ErrorMessages#describe). The decisions below go by
+        // the error's own message.
+        String errorShown = error != null ? ErrorMessages.describe(error) : null;
+        String errorMessage = errorTitle + "\n" + errorShown;
+        Log.e(TAG, errorTitle + "\n" + errorContent);
 
         if (applyNetworkDownWait(error, failure)) {
             return;
@@ -3112,7 +3118,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         if (showMessage) {
             MessageHelpers.showLongMessage(getContext(), errorMessage);
             if (getPlayer() != null) {
-                getPlayer().setTitle(errorContent);
+                getPlayer().setTitle(errorShown);
             }
         }
 
@@ -3468,13 +3474,17 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         boolean isNetworkDown = (LoadErrors.isConnectionError(error) && !hasAnyAnswer(attempts)) || isEveryAttemptUnconnected(attempts);
 
         if (!Helpers.containsAny(message, "fromNullable result is null")) {
+            // Why, and the host of the server it failed with (see ErrorMessages#describe), e.g. "loadFormatInfo error: timed out
+            // (www.youtube.com)": the stack trace shown named a host only when its message had a URL. The log has the trace.
+            String shownMsg = "loadFormatInfo error: " + ErrorMessages.describe(error);
+
             // Once a run, not each time it's tried again (a stack trace a second for 15 minutes)
             if (mFetchRetries.getCount(videoId) == 0) {
-                MessageHelpers.showLongMessage(getContext(), fullMsg);
+                MessageHelpers.showLongMessage(getContext(), shownMsg);
             }
 
             if (getPlayer() != null) {
-                getPlayer().setTitle(fullMsg);
+                getPlayer().setTitle(shownMsg);
             }
         }
 

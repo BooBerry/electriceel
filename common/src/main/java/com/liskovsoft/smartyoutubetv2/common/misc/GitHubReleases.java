@@ -3,9 +3,11 @@ package com.liskovsoft.smartyoutubetv2.common.misc;
 import android.content.Context;
 import android.os.SystemClock;
 
+import com.liskovsoft.googlecommon.common.helpers.RetrofitHelper;
 import com.liskovsoft.sharedutils.okhttp.OkHttpManager;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.R;
+import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -114,15 +116,24 @@ public final class GitHubReleases {
                 .header("X-GitHub-Api-Version", API_VERSION)
                 .build();
 
+        int code;
+        String text;
+
         try (Response response = OkHttpManager.instance().getClient().newCall(request).execute()) {
             ResponseBody body = response.body();
-
-            if (!response.isSuccessful()) {
-                throw new IOException("HTTP " + response.code());
-            }
-
-            return parse(body != null ? body.string() : "");
+            text = body != null ? body.string() : "";
+            code = response.code();
+        } catch (IOException e) {
+            // With the request's URL: what the user is told names the server, e.g. "timed out (api.github.com)"
+            throw ErrorMessages.withRequest(e, request.url());
         }
+
+        if (code < 200 || code >= 300) {
+            // E.g. "HTTP 403 (api.github.com)": GitHub's rate limit of a shared address, which "HTTP 403" didn't say was GitHub's
+            throw new IOException(RetrofitHelper.withHost("HTTP " + code, request.url().host()));
+        }
+
+        return parse(text);
     }
 
     /**

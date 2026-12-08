@@ -1,5 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers;
 
+import android.content.Context;
 import android.os.Build.VERSION;
 import android.os.SystemClock;
 import androidx.annotation.Nullable;
@@ -30,6 +31,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.VideoActionP
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.FormatAttempts;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlayerFailure;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.Plays;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStart;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStarts;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
@@ -282,9 +284,13 @@ public class VideoLoaderController extends BasePlayerController {
     private final Runnable mLoadNext = () -> loadNext(VideoStart.TRIGGER_AUTOPLAY);
     private final Runnable mMetadataSync = () -> {
         if (getPlayer() != null) {
-            waitMetadataSync(getVideo(), false, VideoStart.TRIGGER_AUTOPLAY);
+            pollNextVideo();
         }
     };
+    /**
+     * Of the start of the next video, while the end of the video or the Next button waits for it (see waitMetadataSync)
+     */
+    private String mNextWaitTrigger = VideoStart.TRIGGER_AUTOPLAY;
     private final Runnable mRestartEngine = () -> {
         mRestartDueMs = -1;
         // Put off by the user's keys (see deferRestartForKeys): its start says how long
@@ -458,7 +464,7 @@ public class VideoLoaderController extends BasePlayerController {
             // The last of its group's cards: the group's next page has the next Short, never YouTube's next video (SmartTube #6490)
             mSuggestionsController.loadNextShort(() -> loadNext(trigger));
         } else {
-            waitMetadataSync(getVideo(), true, trigger);
+            waitMetadataSync(getVideo(), trigger);
         }
 
         if (getPlayerTweaksData().isPlayerUiOnNextEnabled()) {
@@ -727,7 +733,15 @@ public class VideoLoaderController extends BasePlayerController {
         }
     }
 
-    private void waitMetadataSync(Video current, boolean showLoadingMsg, String trigger) {
+    /**
+     * What plays next isn't known yet: the video's metadata says it. Its load is waited for, asked now when none goes on: its one load
+     * failing on a proxy (an HTTP error, a refused connection) left the last frame up for good, with "Please wait while data is
+     * loading…" and Next doing nothing (YFYMBQ6A, electriceel#157). The user is told why once asking again didn't help (see
+     * pollNextVideo).
+     *
+     * @param trigger of the start of the next video: the Next button's (VideoStart#TRIGGER_NEXT), else the end of the video's
+     */
+    private void waitMetadataSync(Video current, String trigger) {
         if (current == null) {
             return;
         }
@@ -736,16 +750,68 @@ public class VideoLoaderController extends BasePlayerController {
             // As getNext gives it: past a video only the channel's members watch, which the Members setting hides (see MembersVideos)
             openVideoInt(mSuggestionsController.getNext(), trigger);
         } else if (!current.isSynced) { // Maybe there's nothing left. E.g. when casting from phone
-            // Wait in a loop while suggestions have been loaded...
-            if (showLoadingMsg) {
-                MessageHelpers.showMessage(getContext(), R.string.wait_data_loading);
+            boolean isNextButton = VideoStart.TRIGGER_NEXT.equals(trigger);
+            String by = isNextButton ? Plays.METADATA_NEXT : Plays.METADATA_END;
+            // Of the load before this one, if it failed
+            String error = mSuggestionsController.getMetadataError();
+
+            mSuggestionsController.requestMetadata(current, by);
+            Plays.onNextWait(by);
+            Context context = getContext();
+
+            if (context != null) {
+                MessageHelpers.showMessage(context, error != null ? context.getString(R.string.msg_next_video_retry, error)
+                        : context.getString(R.string.wait_data_loading));
             }
-            // Short videos next fix (suggestions aren't loaded yet)
-            boolean isEnded = getPlayer() != null && Math.abs(getPlayer().getDurationMs() - getPlayer().getPositionMs()) < 100;
-            if (isEnded) {
+
+            // Short videos next fix (suggestions aren't loaded yet). The Next button's opens it too, once known.
+            Utils.removeCallbacks(mMetadataSync);
+
+            if (isNextButton || isAtEnd()) {
+                mNextWaitTrigger = trigger;
                 Utils.postDelayed(mMetadataSync, 1_000);
             }
         }
+    }
+
+    /**
+     * Waiting for the next video (see waitMetadataSync): opened once its metadata says what it is, waited for while a load of it goes on
+     * or is due, the user told why when none is (asked again till it gave up, see SuggestionsController#METADATA_RETRY_MS)
+     */
+    private void pollNextVideo() {
+        Video current = getVideo();
+
+        if (current == null) {
+            return;
+        }
+
+        Video next = mSuggestionsController.getNext();
+
+        if (next != null) {
+            Plays.onNextWaitEnd(Plays.NEXT_WAIT_OPENED);
+            openVideoInt(next, mNextWaitTrigger);
+        } else if (current.isSynced) {
+            // Nothing plays next (e.g. its suggestions are hidden): it stays, as with its metadata loaded before the end
+            Plays.onNextWaitEnd(Plays.NEXT_WAIT_NONE);
+        } else if (mSuggestionsController.isMetadataPending()) {
+            Utils.postDelayed(mMetadataSync, 1_000);
+        } else {
+            String error = mSuggestionsController.getMetadataError();
+            Plays.onNextWaitEnd(Plays.NEXT_WAIT_GAVE_UP);
+            Context context = getContext();
+
+            if (context != null) {
+                MessageHelpers.showLongMessage(context, context.getString(R.string.msg_next_video_failed,
+                        error != null ? error : context.getString(R.string.msg_next_video_unknown_error)));
+            }
+        }
+    }
+
+    /**
+     * At the end of the video, or about: the end of a short video can come before its metadata does
+     */
+    private boolean isAtEnd() {
+        return getPlayer() != null && (isEnded() || Math.abs(getPlayer().getDurationMs() - getPlayer().getPositionMs()) < 100);
     }
 
     private void loadFormatInfo(Video video) {

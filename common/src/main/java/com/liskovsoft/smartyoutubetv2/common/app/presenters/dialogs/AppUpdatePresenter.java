@@ -6,6 +6,7 @@ import android.os.Handler;
 import android.os.Looper;
 import com.liskovsoft.appupdatechecker2.AppUpdateChecker;
 import com.liskovsoft.appupdatechecker2.AppUpdateCheckerListener;
+import com.liskovsoft.appupdatechecker2.UpdateCheckException;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.errors.UpdateFoundData;
@@ -16,6 +17,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.base.BasePresenter;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.UpdateErrors;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
+import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages;
 import com.liskovsoft.smartyoutubetv2.common.utils.LoadingManager;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
@@ -130,6 +132,22 @@ public class AppUpdatePresenter extends BasePresenter<Void> implements AppUpdate
         }
     }
 
+    /**
+     * Of the last URL tried (the manifest or the apk): the server's HTTP code or the connection's failure, and its host
+     */
+    private static String describeUpdateError(Exception error) {
+        if (error instanceof UpdateCheckException) {
+            List<UpdateCheckException.Try> tries = ((UpdateCheckException) error).getTries();
+            UpdateCheckException.Try last = tries.isEmpty() ? null : tries.get(tries.size() - 1);
+
+            if (last != null) {
+                return ErrorMessages.describe(last.error != null ? last.error : error, last.url, last.httpCode);
+            }
+        }
+
+        return ErrorMessages.describe(error);
+    }
+
     @Override
     public void onUpdateError(Exception error) {
         if (mIsForceCheck) {
@@ -148,11 +166,15 @@ public class AppUpdatePresenter extends BasePresenter<Void> implements AppUpdate
 
             finishForceCheck();
 
+            Context context = getContext();
+
             if (isLatestVersion) {
-                MessageHelpers.showMessage(getContext(), R.string.update_not_found);
-            } else {
-                MessageHelpers.showMessage(getContext(), String.format("%s: %s", getContext().getString(R.string.update_error),
-                        getContext().getString(R.string.update_try_again_later)));
+                MessageHelpers.showMessage(context, R.string.update_not_found);
+            } else if (context != null) {
+                // Why, and the host of the server it failed with, e.g. "Update error: HTTP 404 (raw.githubusercontent.com), try again
+                // later": "Update error: try again later" said neither, which UpdateErrors kept for the diagnostics only
+                MessageHelpers.showMessage(context, String.format("%s: %s, %s", context.getString(R.string.update_error),
+                        describeUpdateError(error), context.getString(R.string.update_try_again_later)));
             }
         } else {
             UpdateErrors.record(mAppContext, error, mTrigger, UpdateErrors.TRIGGER_MANUAL.equals(mTrigger) ? mFailedAttempts + 1 : 1, -1);

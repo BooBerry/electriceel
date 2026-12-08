@@ -11,11 +11,11 @@ import android.widget.TextView;
 
 import androidx.annotation.Nullable;
 
-import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.smartyoutubetv2.common.app.models.errors.CategoryEmptyError;
 import com.liskovsoft.smartyoutubetv2.common.app.models.errors.ErrorFragmentData;
 import com.liskovsoft.smartyoutubetv2.common.app.models.errors.SignInError;
 import com.liskovsoft.smartyoutubetv2.common.app.models.errors.UpdateFoundData;
+import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 
 /**
@@ -25,11 +25,6 @@ import com.liskovsoft.smartyoutubetv2.tv.R;
  * - sign in needed: the reason and "Sign in"
  */
 public final class ModernStatePage {
-    /**
-     * Error of the services when a result is empty.
-     */
-    private static final String EMPTY_RESULT = "fromNullable result is null";
-
     private ModernStatePage() {
     }
 
@@ -61,7 +56,10 @@ public final class ModernStatePage {
             String[] message = context.getString(R.string.msg_cant_load_content).split("\n", 2);
             title.setText(trimEnd(message[0]));
             setText(text, message.length > 1 ? message[1] : null);
-            setText(details, String.format("%s: %s", error.getClass().getSimpleName(), error.getMessage()));
+            // Why, and the server's host when its request failed, e.g. "HTTP 429 (www.youtube.com)" (see ErrorMessages#describe)
+            String described = ErrorMessages.describe(error);
+            setText(details, described != null && !described.equals(error.getMessage()) ? described
+                    : String.format("%s: %s", error.getClass().getSimpleName(), error.getMessage()));
             addAction(actions, retry != null ? context.getString(R.string.modern_try_again) : null, retry);
             addAction(actions, data.getActionText(), data::onAction);
         } else {
@@ -98,7 +96,8 @@ public final class ModernStatePage {
     }
 
     private static boolean isEmpty(@Nullable Throwable error) {
-        return error == null || Helpers.containsAny(error.getMessage(), EMPTY_RESULT);
+        // Not one whose request failed: that one says why (see ErrorMessages#isEmptyResult)
+        return error == null || ErrorMessages.isEmptyResult(error);
     }
 
     private static void addAction(ViewGroup actions, @Nullable String label, @Nullable Runnable action) {

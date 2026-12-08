@@ -23,6 +23,7 @@ import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.utils.AppDialogUtil;
 import com.liskovsoft.smartyoutubetv2.common.utils.SimpleEditDialog;
+import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages;
 
 import java.util.HashMap;
 import java.util.Iterator;
@@ -272,7 +273,7 @@ public class SectionMenuPresenter extends BaseMenuPresenter {
                             }, error -> {
                                 // YouTube might have removed them all the same (see removeWatchedFromWatchLater)
                                 refreshWatchLaterSection();
-                                MessageHelpers.showLongMessage(getContext(), error.getMessage());
+                                MessageHelpers.showLongMessage(getContext(), ErrorMessages.describe(error));
                             });
                         })));
     }
