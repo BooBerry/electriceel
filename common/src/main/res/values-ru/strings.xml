@@ -479,6 +479,12 @@
     <string name="move_section_up">Переместить раздел выше</string>
     <string name="move_section_down">Переместить раздел ниже</string>
     <string name="player_buttons">Настроить кнопки плеера</string>
+    <string name="player_buttons_order">Порядок кнопок плеера</string>
+    <string name="player_buttons_top_row">Верхний ряд</string>
+    <string name="player_buttons_bottom_row">Нижний ряд</string>
+    <string name="player_buttons_left">Левая сторона</string>
+    <string name="player_buttons_social">Социальные кнопки</string>
+    <string name="player_buttons_right">Правая сторона</string>
     <string name="action_playlist_add">Добавить в плейлист</string>
     <string name="action_video_stats">Информация для админов</string>
     <string name="action_subscribe">Подписаться</string>

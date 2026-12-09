@@ -448,6 +448,12 @@
     <string name="move_section_up">ขยับขึ้นไป</string>
     <string name="move_section_down">ขยับลงไป</string>
     <string name="player_buttons">ตั้งค่าปุ่มเครื่องเล่นวิดีโอ</string>
+    <string name="player_buttons_order">ลำดับปุ่มเครื่องเล่นวิดีโอ</string>
+    <string name="player_buttons_top_row">แถวบน</string>
+    <string name="player_buttons_bottom_row">แถวล่าง</string>
+    <string name="player_buttons_left">ด้านซ้าย</string>
+    <string name="player_buttons_social">ปุ่มโซเชียล</string>
+    <string name="player_buttons_right">ด้านขวา</string>
     <string name="action_playlist_add">เพิ่มไปยังเพลย์ลิสต์</string>
     <string name="action_video_stats">สถานะวิดีโอ</string>
     <string name="action_subscribe">ติดตาม</string>

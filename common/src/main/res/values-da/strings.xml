@@ -448,6 +448,12 @@
   <string name="move_section_up">Flyt sektion op</string>
   <string name="move_section_down">Flyt sektion ned</string>
   <string name="player_buttons">Opsæt afspillerknapper</string>
+  <string name="player_buttons_order">Afspillerknappernes rækkefølge</string>
+  <string name="player_buttons_top_row">Øverste række</string>
+  <string name="player_buttons_bottom_row">Nederste række</string>
+  <string name="player_buttons_left">Venstre side</string>
+  <string name="player_buttons_social">Sociale knapper</string>
+  <string name="player_buttons_right">Højre side</string>
   <string name="action_playlist_add">Føj til playliste</string>
   <string name="action_video_stats">Videostatistik</string>
   <string name="action_subscribe">Abonner</string>

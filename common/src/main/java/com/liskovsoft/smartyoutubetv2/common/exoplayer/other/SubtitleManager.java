@@ -81,10 +81,16 @@ public class SubtitleManager implements TextOutput, OnDataChange {
 
         // In the colors, italics and places their author gave them (see StyledCaptions)
         if (mCaptionStylesData.isApplied() && StyledCaptions.containsStyled(cues)) {
-            mSubtitleView.setCues(StyledCaptions.place(cues));
+            List<Cue> placed = StyledCaptions.place(cues);
+
+            // One at the top and one at the bottom. When the subtitle position setting raises the bottom one near the top one: together
+            // where it's raised, one under the other, not drawn over each other
+            mSubtitleView.setCues(StyledCaptions.areApart(placed, mPlayerData.getSubtitlePosition())
+                    ? placed : StyledCaptions.together(placed));
             subsBuffer = null;
         } else {
-            mSubtitleView.setCues(forceCenterAlignment(StyledCaptions.withJoinedLines(cues)));
+            // All in the middle at the bottom: together, one under the other, not drawn over each other
+            mSubtitleView.setCues(StyledCaptions.together(forceCenterAlignment(StyledCaptions.withJoinedLines(cues))));
         }
     }
 

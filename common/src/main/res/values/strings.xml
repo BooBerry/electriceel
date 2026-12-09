@@ -501,6 +501,12 @@
     <string name="move_section_up">Move section up</string>
     <string name="move_section_down">Move section down</string>
     <string name="player_buttons">Setup player buttons</string>
+    <string name="player_buttons_order">Order of the player buttons</string>
+    <string name="player_buttons_top_row">Top row</string>
+    <string name="player_buttons_bottom_row">Bottom row</string>
+    <string name="player_buttons_left">Left side</string>
+    <string name="player_buttons_social">Social buttons</string>
+    <string name="player_buttons_right">Right side</string>
     <string name="action_playlist_add">Add to playlist</string>
     <string name="action_video_stats">Video stats</string>
     <string name="action_subscribe">Subscribe</string>

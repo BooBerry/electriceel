@@ -494,6 +494,12 @@
     <string name="mark_all_channels_watched">Merk alle kanaler som sett</string>
     <string name="remove_watched_videos">Fjern sette videoer</string>
     <string name="player_buttons">Konfigurer avspillerknapper</string>
+    <string name="player_buttons_order">Rekkefølgen på avspillerknappene</string>
+    <string name="player_buttons_top_row">Øverste rad</string>
+    <string name="player_buttons_bottom_row">Nederste rad</string>
+    <string name="player_buttons_left">Venstre side</string>
+    <string name="player_buttons_social">Sosiale knapper</string>
+    <string name="player_buttons_right">Høyre side</string>
     <string name="action_playlist_add">Legg til i spilleliste</string>
     <string name="action_video_stats">Videostatistikk</string>
     <string name="action_subscribe">Abonner</string>

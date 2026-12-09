@@ -635,6 +635,12 @@
   <string name="action_video_stats">Thống kê video</string>
   <string name="action_playlist_add">Thêm vào danh sách phát</string>
   <string name="player_buttons">Thiết lập các nút cho trình phát</string>
+  <string name="player_buttons_order">Thứ tự các nút của trình phát</string>
+  <string name="player_buttons_top_row">Hàng trên</string>
+  <string name="player_buttons_bottom_row">Hàng dưới</string>
+  <string name="player_buttons_left">Bên trái</string>
+  <string name="player_buttons_social">Nút mạng xã hội</string>
+  <string name="player_buttons_right">Bên phải</string>
   <string name="auto_frame_rate_sec">%s giây</string>
   <string name="audio_shift_sec">%s giây</string>
   <string name="ui_hide_timeout_sec">%s giây</string>

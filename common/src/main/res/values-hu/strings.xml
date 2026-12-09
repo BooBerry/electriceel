@@ -455,6 +455,12 @@
   <string name="move_section_up">Bejegyzés mozgatása felfelé</string>
   <string name="move_section_down">Bejegyzés mozgatása lefelé</string>
   <string name="player_buttons">A lejátszóban látható gombok</string>
+  <string name="player_buttons_order">A lejátszó gombjainak sorrendje</string>
+  <string name="player_buttons_top_row">Felső sor</string>
+  <string name="player_buttons_bottom_row">Alsó sor</string>
+  <string name="player_buttons_left">Bal oldal</string>
+  <string name="player_buttons_social">Közösségi gombok</string>
+  <string name="player_buttons_right">Jobb oldal</string>
   <string name="action_playlist_add">Videólistához adni</string>
   <string name="action_video_stats">Videó statisztika</string>
   <string name="action_subscribe">Feliratkozás</string>

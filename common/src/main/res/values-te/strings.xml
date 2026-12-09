@@ -480,6 +480,12 @@
     <string name="move_section_up">విభాగాన్ని పైకి జరపండి</string>
     <string name="move_section_down">విభాగాన్ని క్రిందికి జరపండి</string>
     <string name="player_buttons">ప్లేయర్ బటన్‌లను సెటప్ చేయండి</string>
+    <string name="player_buttons_order">ప్లేయర్ బటన్‌ల క్రమం</string>
+    <string name="player_buttons_top_row">పై వరుస</string>
+    <string name="player_buttons_bottom_row">కింది వరుస</string>
+    <string name="player_buttons_left">ఎడమ వైపు</string>
+    <string name="player_buttons_social">సోషల్ బటన్‌లు</string>
+    <string name="player_buttons_right">కుడి వైపు</string>
     <string name="action_playlist_add">ప్లేలిస్ట్‌కు జోడించండి</string>
     <string name="action_video_stats">వీడియో గణాంకాలు</string>
     <string name="action_subscribe">సభ్యత్వం పొందండి</string>

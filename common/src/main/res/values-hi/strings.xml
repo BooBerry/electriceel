@@ -448,6 +448,12 @@
   <string name="content_block_preview_recap">वीडियो का पूर्वावलोकन</string>
   <string name="content_block_highlight">वीडियो का चिन्हित भाग</string>
   <string name="player_buttons">प्लेयर बटन सेट करें</string>
+  <string name="player_buttons_order">प्लेयर बटनों का क्रम</string>
+  <string name="player_buttons_top_row">ऊपरी पंक्ति</string>
+  <string name="player_buttons_bottom_row">निचली पंक्ति</string>
+  <string name="player_buttons_left">बाईं ओर</string>
+  <string name="player_buttons_social">सोशल बटन</string>
+  <string name="player_buttons_right">दाईं ओर</string>
   <string name="action_playlist_add">प्लेलिस्ट में जोड़े</string>
   <string name="action_video_stats">वीडियो आँकड़े</string>
   <string name="action_subscribe">सब्सक्राइब</string>

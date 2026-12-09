@@ -478,6 +478,12 @@
     <string name="move_section_up">Mover secção para cima</string>
     <string name="move_section_down">Mover secção para baixo</string>
     <string name="player_buttons">Configurar botões do reprodutor</string>
+    <string name="player_buttons_order">Ordem dos botões do reprodutor</string>
+    <string name="player_buttons_top_row">Linha superior</string>
+    <string name="player_buttons_bottom_row">Linha inferior</string>
+    <string name="player_buttons_left">Lado esquerdo</string>
+    <string name="player_buttons_social">Botões sociais</string>
+    <string name="player_buttons_right">Lado direito</string>
     <string name="action_playlist_add">Adicionar à lista de reprodução</string>
     <string name="action_video_stats">Estatísticas de vídeos</string>
     <string name="action_subscribe">Subscrever</string>

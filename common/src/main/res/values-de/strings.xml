@@ -478,6 +478,12 @@
     <string name="move_section_up">Kategorie nach oben verschieben</string>
     <string name="move_section_down">Kategorie nach unten verschieben</string>
     <string name="player_buttons">Player-Tasten einrichten</string>
+    <string name="player_buttons_order">Reihenfolge der Player-Tasten</string>
+    <string name="player_buttons_top_row">Obere Reihe</string>
+    <string name="player_buttons_bottom_row">Untere Reihe</string>
+    <string name="player_buttons_left">Linke Seite</string>
+    <string name="player_buttons_social">Soziale Tasten</string>
+    <string name="player_buttons_right">Rechte Seite</string>
     <string name="action_playlist_add">Zur Wiedergabeliste hinzufügen</string>
     <string name="action_video_stats">Video-Statistiken</string>
     <string name="action_subscribe">Kanal abonnieren</string>

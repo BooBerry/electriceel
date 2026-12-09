@@ -454,6 +454,12 @@
     <string name="move_section_up">Kelti skyrių aukštyn</string>
     <string name="move_section_down">Leisti skyrių žemyn</string>
     <string name="player_buttons">Nustatyti grotuvo mygtukus</string>
+    <string name="player_buttons_order">Grotuvo mygtukų tvarka</string>
+    <string name="player_buttons_top_row">Viršutinė eilė</string>
+    <string name="player_buttons_bottom_row">Apatinė eilė</string>
+    <string name="player_buttons_left">Kairė pusė</string>
+    <string name="player_buttons_social">Socialiniai mygtukai</string>
+    <string name="player_buttons_right">Dešinė pusė</string>
     <string name="action_playlist_add">Įtraukti į grojaraštį</string>
     <string name="action_video_stats">Vaizdo įrašo statistika</string>
     <string name="action_subscribe">Prenumeruoti</string>

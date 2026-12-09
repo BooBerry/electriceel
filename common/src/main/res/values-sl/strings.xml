@@ -535,6 +535,12 @@
   <string name="move_section_up">Premakni razdelek navzgor</string>
   <string name="move_section_down">Premakni razdelek navzdol</string>
   <string name="player_buttons">Nastavi gumbe predvajalnika</string>
+  <string name="player_buttons_order">Vrstni red gumbov predvajalnika</string>
+  <string name="player_buttons_top_row">Zgornja vrstica</string>
+  <string name="player_buttons_bottom_row">Spodnja vrstica</string>
+  <string name="player_buttons_left">Leva stran</string>
+  <string name="player_buttons_social">Družabni gumbi</string>
+  <string name="player_buttons_right">Desna stran</string>
   <string name="action_video_stats">Statistika videa</string>
   <string name="action_pip">PIP</string>
   <string name="action_sound_off">Izklopi zvok</string>

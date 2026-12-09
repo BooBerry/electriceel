@@ -463,6 +463,12 @@
   <string name="move_section_up">Преместване на раздела нагоре</string>
   <string name="move_section_down">Преместване на раздела надолу</string>
   <string name="player_buttons">Бутони за настройка на плейъра</string>
+  <string name="player_buttons_order">Ред на бутоните на плейъра</string>
+  <string name="player_buttons_top_row">Горен ред</string>
+  <string name="player_buttons_bottom_row">Долен ред</string>
+  <string name="player_buttons_left">Лява страна</string>
+  <string name="player_buttons_social">Социални бутони</string>
+  <string name="player_buttons_right">Дясна страна</string>
   <string name="action_playlist_add">Добавяне към списъка за изпълнение</string>
   <string name="action_video_stats">Статистика на видеото</string>
   <string name="action_subscribe">Абонирай се за</string>

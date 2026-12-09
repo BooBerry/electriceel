@@ -471,6 +471,12 @@
   <string name="move_section_up">Zhvendos seksionin lart</string>
   <string name="move_section_down">Zhvendos seksionin poshtë</string>
   <string name="player_buttons">Konfiguro butonët e luajtësit</string>
+  <string name="player_buttons_order">Renditja e butonave të luajtësit</string>
+  <string name="player_buttons_top_row">Rreshti i sipërm</string>
+  <string name="player_buttons_bottom_row">Rreshti i poshtëm</string>
+  <string name="player_buttons_left">Ana e majtë</string>
+  <string name="player_buttons_social">Butonat socialë</string>
+  <string name="player_buttons_right">Ana e djathtë</string>
   <string name="action_playlist_add">Shto në listën e luajtjes</string>
   <string name="action_video_stats">Statistikat e videos</string>
   <string name="action_subscribe">Abonohu</string>

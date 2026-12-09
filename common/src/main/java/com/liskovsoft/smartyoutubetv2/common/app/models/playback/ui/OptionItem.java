@@ -15,6 +15,12 @@ public interface OptionItem {
      * Set by the row that shows the item: called with each new description (see setDescription)
      */
     void setOnDescriptionChange(Runnable onChange);
+    /**
+     * A single button's work (e.g. Check for updates): its row shows a spinner at its end while the work runs. The spinner's place
+     * is kept while it doesn't, so nothing in the row moves when it shows. Null: none.
+     */
+    void setBusyState(BusyState state);
+    BusyState getBusyState();
     boolean isSelected();
     void onSelect(boolean isSelected);
     /**

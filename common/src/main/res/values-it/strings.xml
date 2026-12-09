@@ -479,6 +479,12 @@
     <string name="move_section_up">Sposta la sezione in alto</string>
     <string name="move_section_down">Sposta la sezione in basso</string>
     <string name="player_buttons">Imposta i pulsanti del lettore</string>
+    <string name="player_buttons_order">Ordine dei pulsanti del lettore</string>
+    <string name="player_buttons_top_row">Riga superiore</string>
+    <string name="player_buttons_bottom_row">Riga inferiore</string>
+    <string name="player_buttons_left">Lato sinistro</string>
+    <string name="player_buttons_social">Pulsanti social</string>
+    <string name="player_buttons_right">Lato destro</string>
     <string name="action_playlist_add">Aggiungi alla playlist</string>
     <string name="action_video_stats">Statistiche video</string>
     <string name="action_subscribe">Sottoscrivi</string>

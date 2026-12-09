@@ -479,6 +479,12 @@
     <string name="move_section_up">Bölməni yuxarı apar</string>
     <string name="move_section_down">Bölməni aşağı apar</string>
     <string name="player_buttons">Oynadıcı düymələrini quraşdır</string>
+    <string name="player_buttons_order">Oynadıcı düymələrinin sırası</string>
+    <string name="player_buttons_top_row">Yuxarı sıra</string>
+    <string name="player_buttons_bottom_row">Aşağı sıra</string>
+    <string name="player_buttons_left">Sol tərəf</string>
+    <string name="player_buttons_social">Sosial düymələr</string>
+    <string name="player_buttons_right">Sağ tərəf</string>
     <string name="action_playlist_add">Pleylistə əlavə et</string>
     <string name="action_video_stats">Video statistikası</string>
     <string name="action_subscribe">Abunə ol</string>

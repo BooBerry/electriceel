@@ -488,6 +488,12 @@
     <string name="move_section_up">Mutați secțiunea în sus</string>
     <string name="move_section_down">Mutați secțiunea în jos</string>
     <string name="player_buttons">Configurați butoanele playerului</string>
+    <string name="player_buttons_order">Ordinea butoanelor playerului</string>
+    <string name="player_buttons_top_row">Rândul de sus</string>
+    <string name="player_buttons_bottom_row">Rândul de jos</string>
+    <string name="player_buttons_left">Partea stângă</string>
+    <string name="player_buttons_social">Butoane sociale</string>
+    <string name="player_buttons_right">Partea dreaptă</string>
     <string name="action_playlist_add">Adaugă în lista de redare</string>
     <string name="action_video_stats">Statistici video</string>
     <string name="action_subscribe">Abonați-vă</string>
