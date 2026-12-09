@@ -1017,6 +1017,7 @@
     <string name="color_scheme_dark_blue">ముదురు నీలం</string>
     <string name="color_scheme_dark_blue_oled">ముదురు నీలం (OLED)</string>
     <string name="color_scheme_electric_blue">ఎలక్ట్రిక్ బ్లూ</string>
+    <string name="color_scheme_electric_blue_gradient">ఎలక్ట్రిక్ బ్లూ గ్రేడియంట్</string>
     <string name="player_speed_per_channel">ప్రతి ఛానెల్‌కు</string>
     <string name="disable_popular_searches">ప్రసిద్ధ శోధన ప్రశ్నలను నిలిపివేయండి</string>
     <string name="copy_settings_from_account">మరో ఖాతా నుండి సెట్టింగ్‌లను కాపీ చేయండి</string>

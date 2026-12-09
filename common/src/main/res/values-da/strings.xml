@@ -1051,6 +1051,7 @@
   <string name="sidebar_notification">Vis notifikation i sidepanelet</string>
   <string name="color_scheme_dark_blue_oled">Mørkeblå (OLED)</string>
   <string name="color_scheme_electric_blue">Elektrisk blå</string>
+  <string name="color_scheme_electric_blue_gradient">Elektrisk blå gradient</string>
   <string name="player_quick_shorts_skip_alt">Spring Shorts over med op/ned-knapper</string>
   <string name="player_quick_skip_videos_alt">Spring almindelige videoer over med op/ned-knapper</string>
   <string name="player_quick_skip_chapters">Næste kapitel med op-knappen</string>

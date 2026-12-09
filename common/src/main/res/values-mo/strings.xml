@@ -971,6 +971,7 @@
     <string name="color_scheme_dark_blue">Albastru închis</string>
     <string name="color_scheme_dark_blue_oled">Albastru închis (OLED)</string>
     <string name="color_scheme_electric_blue">Albastru electric</string>
+    <string name="color_scheme_electric_blue_gradient">Gradient albastru electric</string>
     <string name="player_speed_per_channel">Pentru fiecare canal</string>
     <string name="disable_popular_searches">Dezactivați interogările de căutare populare</string>
     <string name="copy_settings_from_account">Copiază setările din alt cont</string>

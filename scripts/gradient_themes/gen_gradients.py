@@ -25,11 +25,17 @@ MODERN_BG = "#131313"
 MODERN_BG_LIGHT = "#FFFFFF"
 CARD_BG = "#121212"
 CARD_BG_LIGHT = "#EDEDED"
-# Ours, after Discord's: a picture instead of the gradient (drawable in common, see gen_moon.py). Its gradient (cool greys) is
-# what the scheme falls back to; the colors are picked by hand, a grey has no hue to tint from.
+# Ours, after Discord's. Moon: a picture instead of the gradient (drawable in common, see gen_moon.py). Its gradient (cool greys)
+# is what the scheme falls back to; the colors are picked by hand, a grey has no hue to tint from.
+# Electric Blue Gradient: Electric Blue's shelf, background and accent (colors.xml) as a gradient, tinted from it as Discord's
+# are, but with Electric Blue's black cards (a color given is taken as it is, the others derived). The default of the modern
+# and hybrid skins (MainUIData).
 EXTRA = [dict(id=35, key="MOON", name="Moon", camel="Moon", res="color_scheme_moon", light=False, image="scheme_moon_surface", angle=135.0,
               stops=[["#8C909C", 0], ["#2E3038", 100]],
-              background="#101216", brand="#3B3F48", accent="#AFC0E0", card="#0F1115")]
+              background="#101216", brand="#3B3F48", accent="#AFC0E0", card="#0F1115"),
+         dict(id=46, key="ELECTRIC_BLUE_GRADIENT", name="Electric Blue Gradient", camel="ElectricBlueGradient",
+              res="color_scheme_electric_blue_gradient", light=False, angle=135.0,
+              stops=[["#060F30", 0], ["#0B2862", 50], ["#025DEE", 100]], card="#000000")]
 
 
 def rgb(h):
@@ -99,7 +105,7 @@ for i, t in enumerate(dark_themes):
     res = "color_scheme_" + key.lower()
     rows.append(dict(id=FIRST_ID + i, key=key, name=name, camel=camel, res=res, light=False, angle=t["angle"],
                      stops=t["stops"], **derive(t["stops"], False)))
-rows += EXTRA
+rows += [r if "background" in r else dict(derive(r["stops"], r["light"]), **r) for r in EXTRA]
 for i, t in enumerate(light_themes):
     key = KEYS.get(t["id"], t["id"])
     name = NAMES.get(key, t["name"])
@@ -126,7 +132,8 @@ import java.util.List;
  * as Dark Grey.<br/>
  * The colors, stops and angles are the dark and light themes of Discord's client themes (plus its limited-time one, here
  * Synthwave, and Memory Lane), the names that are Discord's own renamed (see gen_gradients.py). Ours follow: Moon, a picture
- * of a lunar surface instead of a gradient (see GradientTheme#imageResId).
+ * of a lunar surface instead of a gradient (see GradientTheme#imageResId), and Electric Blue Gradient, Electric Blue's colors
+ * as a gradient (the default of the modern and hybrid skins, see MainUIData).
  * Generated, see gen_gradients.py.
  */
 public final class GradientThemes {

@@ -1052,6 +1052,7 @@
   <string name="sidebar_notification">Amosar notificación na barra lateral</string>
   <string name="color_scheme_dark_blue_oled">Azul escuro (OLED)</string>
   <string name="color_scheme_electric_blue">Azul eléctrico</string>
+  <string name="color_scheme_electric_blue_gradient">Degradado azul eléctrico</string>
   <string name="player_quick_shorts_skip_alt">Saltar curtos cos botóns arriba/abaixo</string>
   <string name="player_quick_skip_videos_alt">Saltar vídeos normais cos botóns arriba/abaixo</string>
   <string name="player_quick_skip_chapters">Seguinte capítulo co botón arriba</string>

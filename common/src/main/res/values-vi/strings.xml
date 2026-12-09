@@ -1054,6 +1054,7 @@
   <string name="action_debug_info">Thông tin gỡ lỗi</string>
   <string name="color_scheme_dark_blue_oled">Xanh biển tối (OLED)</string>
   <string name="color_scheme_electric_blue">Xanh điện</string>
+  <string name="color_scheme_electric_blue_gradient">Chuyển màu xanh điện</string>
   <string name="add_video_to_watch_later">Thêm vào Xem sau</string>
   <string name="remove_from_search_history">Xóa khỏi lịch sử tìm kiếm</string>
   <string name="hide_local">Ẩn (cục bộ)</string>

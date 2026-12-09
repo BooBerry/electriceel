@@ -1086,6 +1086,7 @@
   <string name="unhide_channel_pages">صفحات القنوات</string>
   <string name="color_scheme_dark_blue_oled">أزرق داكن (OLED)</string>
   <string name="color_scheme_electric_blue">أزرق كهربائي</string>
+  <string name="color_scheme_electric_blue_gradient">أزرق كهربائي متدرّج</string>
   <string name="app_restore_desc">ملاحظة: يجب نسخ ملف zip الخاص بالنسخة الاحتياطية إلى هذا المجلد يدويًا أو عبر مدير الملفات، ثم استخدم \'فتح باستخدام\'</string>
   <string name="app_backup_desc">ملاحظة: سيتم إنشاء النسخة الاحتياطية بصيغة zip</string>
   <string name="restore_smarttube_backup">استعادة نسخة SmartTube الاحتياطية</string>

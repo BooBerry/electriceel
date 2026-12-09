@@ -430,9 +430,9 @@ public final class SyncedSettings {
                 5, "Dark Grey (monochrome)", 6, "Dark Blue", 7, "Dark Blue (OLED)",
                 20, "Sunset", 21, "Chroma Glow", 22, "Forest", 23, "Crimson Moon", 24, "Midnight Indigo", 25, "Mars",
                 26, "Dusk", 27, "Under the Sea", 28, "Retro Storm", 29, "Neon Nights", 30, "Strawberry Lemonade", 31, "Aurora",
-                32, "Sepia", 33, "Blue Twilight", 34, "Synthwave", 35, "Moon", 36, "Mint Apple", 37, "Citrus Sherbet",
-                38, "Retro Raincloud", 39, "Hanami", 40, "Sunrise", 41, "Cotton Candy", 42, "Lofi Vibes", 43, "Desert Khaki",
-                44, "Memory Lane", 45, "Custom");
+                32, "Sepia", 33, "Blue Twilight", 34, "Synthwave", 35, "Moon", 46, "Electric Blue Gradient", 36, "Mint Apple",
+                37, "Citrus Sherbet", 38, "Retro Raincloud", 39, "Hanami", 40, "Sunrise", 41, "Cotton Candy", 42, "Lofi Vibes",
+                43, "Desert Khaki", 44, "Memory Lane", 45, "Custom");
         choices("ui.channelCategorySorting", MainUIData.CHANNEL_SORTING_NEW_CONTENT, "New content", MainUIData.CHANNEL_SORTING_NAME,
                 "Alphabetically", MainUIData.CHANNEL_SORTING_LAST_VIEWED, "Last viewed", MainUIData.CHANNEL_SORTING_DEFAULT, "Default");
         choices("ui.addToPlaylistSorting", MainUIData.ADD_TO_PLAYLIST_SORTING_NAME, "Alphabetically",

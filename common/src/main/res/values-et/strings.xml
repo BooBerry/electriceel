@@ -981,6 +981,7 @@
   <string name="unknown_renderer_error">Tundmatu renderdaja viga</string>
   <string name="color_scheme_dark_blue_oled">Tumesinine (OLED)</string>
   <string name="color_scheme_electric_blue">Elektersinine</string>
+  <string name="color_scheme_electric_blue_gradient">Elektersinine üleminek</string>
   <string name="hide_watched_from_notifications">Peida vaadatud videod teavitustest</string>
   <string name="hide_watched_from_subscription_groups">Peida vaadatud videod tellimuste rühmadest</string>
   <string name="hide_opened_videos">Peida videod, mille oled avanud</string>

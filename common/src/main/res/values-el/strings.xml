@@ -1095,6 +1095,7 @@
   <string name="sidebar_notification">Εμφάνιση ειδοποίησης στην πλαϊνή στήλη</string>
   <string name="color_scheme_dark_blue_oled">Σκούρο Μπλε (OLED)</string>
   <string name="color_scheme_electric_blue">Ηλεκτρικό μπλε</string>
+  <string name="color_scheme_electric_blue_gradient">Διαβάθμιση ηλεκτρικού μπλε</string>
   <plurals name="hours">
         <item quantity="one">%s ώρα</item>
         <item quantity="other">%s ώρες</item>

@@ -214,6 +214,25 @@ public class CustomThemeTest {
     }
 
     /**
+     * Electric Blue Gradient is the custom theme it was made from (Electric Blue's shelf, background and accent): that theme is
+     * the scheme now, and its code stays the one saved
+     */
+    @Test
+    public void electricBlueGradientIsTheCustomThemeItWasMadeFrom() {
+        GradientTheme scheme = GradientThemes.find(MainUIData.COLOR_SCHEME_ELECTRIC_BLUE_GRADIENT);
+        assertNotNull(scheme);
+        assertFalse(scheme.light);
+        assertEquals(135f, scheme.angle, 0f);
+        assertArrayEquals(new int[] {0xFF060F30, 0xFF0B2862, 0xFF025DEE}, scheme.colors);
+        assertArrayEquals(new float[] {0f, 0.5f, 1f}, scheme.positions, 0f);
+
+        CustomTheme saved = CustomTheme.decode("D:060F30,0B2862,025DEE@135%50");
+        assertNotNull(saved);
+        assertSame(scheme, saved.preset());
+        assertEquals("D:060F30,0B2862,025DEE@135%50", saved.encode());
+    }
+
+    /**
      * The stops stay while there are as many colors, are spread evenly again when there are more or fewer; spread evenly, the
      * code has none
      */

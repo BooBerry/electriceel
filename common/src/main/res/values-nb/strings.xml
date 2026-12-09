@@ -1050,6 +1050,7 @@
     <string name="player_chapter_notification2">Bytt til neste kapittel ved å klikke på varselet</string>
     <string name="color_scheme_dark_blue_oled">Mørkeblå (OLED)</string>
     <string name="color_scheme_electric_blue">Elektrisk blå</string>
+    <string name="color_scheme_electric_blue_gradient">Elektrisk blå gradient</string>
     <string name="player_quick_shorts_skip_alt">Hopp over Shorts med opp/ned-knappene</string>
     <string name="player_quick_skip_videos_alt">Hopp over vanlige videoer med opp/ned-knappene</string>
     <string name="player_quick_skip_chapters">Neste kapittel med opp-knappen</string>

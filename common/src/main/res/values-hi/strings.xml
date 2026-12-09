@@ -964,6 +964,7 @@
   <string name="color_scheme_dark_blue">गहरा नीला</string>
   <string name="color_scheme_dark_blue_oled">गहरा नीला (OLED)</string>
   <string name="color_scheme_electric_blue">इलेक्ट्रिक ब्लू</string>
+  <string name="color_scheme_electric_blue_gradient">इलेक्ट्रिक ब्लू ग्रेडिएंट</string>
   <string name="player_speed_per_channel">प्रत्येक चैनल के लिए अलग</string>
   <string name="disable_popular_searches">लोकप्रिय खोज क्वेरी अक्षम करें</string>
   <string name="copy_settings_from_account">दूसरे खाते से सेटिंग कॉपी करें</string>

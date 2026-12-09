@@ -1020,6 +1020,7 @@
     <string name="color_scheme_dark_blue">Tamnoplava</string>
     <string name="color_scheme_dark_blue_oled">Tamnoplava (OLED)</string>
     <string name="color_scheme_electric_blue">Električno plava</string>
+    <string name="color_scheme_electric_blue_gradient">Električno plavi prijelaz</string>
     <string name="player_speed_per_channel">Za svaki kanal</string>
     <string name="disable_popular_searches">Onemogući popularne upite pretraživanja</string>
     <string name="copy_settings_from_account">Kopiraj postavke s drugog računa</string>

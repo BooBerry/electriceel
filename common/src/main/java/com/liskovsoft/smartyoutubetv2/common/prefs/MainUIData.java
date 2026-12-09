@@ -12,6 +12,7 @@ import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.providers.ContextMenuManager;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.providers.ContextMenuProvider;
+import com.liskovsoft.smartyoutubetv2.common.misc.Skins;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs.ProfileChangeListener;
 import com.liskovsoft.smartyoutubetv2.common.prefs.common.DataChangeBase;
 import com.liskovsoft.smartyoutubetv2.common.utils.ClickbaitRemover;
@@ -163,6 +164,14 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
     public static final int SKIN_MODERN = 1;
     public static final int SKIN_HYBRID = 2;
     public static final int SKIN_HYBRID_CLASSIC_PLAYER = 3;
+    /**
+     * The default color scheme of the classic skin, and Electric Blue Gradient's there (see getColorScheme)
+     */
+    public static final int COLOR_SCHEME_ELECTRIC_BLUE = 8;
+    /**
+     * Electric Blue's colors as a gradient (GradientThemes): the default color scheme of the modern and hybrid skins
+     */
+    public static final int COLOR_SCHEME_ELECTRIC_BLUE_GRADIENT = 46;
     @SuppressLint("StaticFieldLeak")
     private static MainUIData sInstance;
     private final Context mContext;
@@ -288,9 +297,16 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
         return mColorSchemes;
     }
 
+    /**
+     * The one picked, as the app shows it: Electric Blue Gradient is Electric Blue while the classic skin is applied (it has no
+     * gradients, the others are Dark Grey there). The one picked stays, so the gradient is back in the other skins.
+     */
     public ColorScheme getColorScheme() {
+        int schemeId = mColorSchemeId == COLOR_SCHEME_ELECTRIC_BLUE_GRADIENT && Skins.getAppliedSkinId() == SKIN_CLASSIC
+                ? COLOR_SCHEME_ELECTRIC_BLUE : mColorSchemeId;
+
         for (ColorScheme scheme : mColorSchemes) {
-            if (scheme.id == mColorSchemeId) {
+            if (scheme.id == schemeId) {
                 return scheme;
             }
         }
@@ -700,7 +716,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
         //mIsCardAnimatedPreviewsEnabled = Helpers.parseBoolean(split, 0, true);
         mVideoGridScale = Helpers.parseFloat(split, 1, 1.0f); // 4 cards in a row
         mUIScale = Helpers.parseFloat(split, 2, 1.0f);
-        mColorSchemeId = Helpers.parseInt(split, 3, 8); // Electric Blue
+        // 3: below, its default is the skin's
         mIsCardMultilineTitleEnabled = Helpers.parseBoolean(split, 4, true);
         mChannelCategorySorting = Helpers.parseInt(split, 5, CHANNEL_SORTING_LAST_VIEWED);
         mPlaylistsStyle = Helpers.parseInt(split, 6, PLAYLISTS_STYLE_GRID);
@@ -728,6 +744,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
         // the ones never saved (the defaults of an account that changed none).
         boolean isNewUser = TextUtils.isEmpty(data) && isFirstInstall(mContext);
         mSkinId = Helpers.parseInt(split, 32, isNewUser ? SKIN_HYBRID : SKIN_CLASSIC);
+        mColorSchemeId = Helpers.parseInt(split, 3, getDefaultColorSchemeId(mSkinId));
         // 33: restoreMenus
         mAddToPlaylistSorting = Helpers.parseInt(split, 34, ADD_TO_PLAYLIST_SORTING_NAME);
         mPlaylistsSorting = Helpers.parseInt(split, 35, PLAYLISTS_SORTING_NAME);
@@ -766,6 +783,13 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
         if (isNewUser) {
             mPersistStateInt.post();
         }
+    }
+
+    /**
+     * Of an account that never saved one: Electric Blue Gradient in the modern and hybrid skins, Electric Blue in the classic one
+     */
+    private static int getDefaultColorSchemeId(int skinId) {
+        return skinId == SKIN_CLASSIC ? COLOR_SCHEME_ELECTRIC_BLUE : COLOR_SCHEME_ELECTRIC_BLUE_GRADIENT;
     }
 
     /**

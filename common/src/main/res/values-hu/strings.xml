@@ -1070,6 +1070,7 @@
   <string name="shorts_not_loaded">Nem sikerült további rövid klipeket betölteni</string>
   <string name="color_scheme_dark_blue_oled">Sötétkék (OLED)</string>
   <string name="color_scheme_electric_blue">Elektromos kék</string>
+  <string name="color_scheme_electric_blue_gradient">Elektromos kék színátmenet</string>
   <string name="sidebar_notification">Értesítés megjelenítése az oldalsávon</string>
   <string name="create_playlist_note">MEGJEGYZÉS: Nem lesz látható a YouTube alkalmazásban</string>
   <string name="player_unexpected_error">Váratlan lejátszási hiba</string>
