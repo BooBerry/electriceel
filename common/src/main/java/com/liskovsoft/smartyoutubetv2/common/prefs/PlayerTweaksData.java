@@ -1,6 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.common.prefs;
 
 import android.annotation.SuppressLint;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.AudioKeepAlive;
 import com.liskovsoft.smartyoutubetv2.common.prefs.common.PendingSave;
 import android.content.Context;
 import android.os.Build.VERSION;
@@ -87,7 +88,8 @@ public class PlayerTweaksData implements ProfileChangeListener {
     static final String PLAYER_BUTTONS2_ADDED_DATA = "player_buttons2_added_data";
     /**
      * The audio kept awake (see #isKeepAudioAliveEnabled), Electric Eel's: kept apart from {@link #VIDEO_PLAYER_TWEAKS_DATA}, where
-     * SmartTube adds its values at the end. The device's (its soundbar or receiver), not synced (see SyncedSettings).
+     * SmartTube adds its values at the end. The account's, as the other settings (see AppPrefs#PROFILE_DATA_KEYS), but not synced to its
+     * other devices (see SyncedSettings): it's for this one's soundbar or receiver.
      */
     static final String KEEP_AUDIO_ALIVE_DATA = "keep_audio_alive_data";
     public static final int DNS_TYPE_SYSTEM = GlobalPreferences.DNS_TYPE_SYSTEM;
@@ -1006,6 +1008,8 @@ public class PlayerTweaksData implements ProfileChangeListener {
     public void onProfileChanged() {
         mPersistDataInt.cancel();
         restoreData();
+        // FIX: the account's (see KEEP_AUDIO_ALIVE_DATA): another account's applied at once, not once an activity or a player changed
+        AudioKeepAlive.onSettingChanged();
     }
 
     @Override

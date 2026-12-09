@@ -2,6 +2,8 @@ package com.liskovsoft.smartyoutubetv2.common.exoplayer.other;
 
 import android.content.Context;
 
+import com.liskovsoft.mediaserviceinterfaces.oauth.Account;
+import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 
 import org.junit.After;
@@ -12,6 +14,7 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 
+import java.lang.reflect.Proxy;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -31,6 +34,7 @@ public class AudioKeepAliveTest {
     private boolean mIsRefused;
     private final Object mPlayer = new Object();
     private final Object mPreview = new Object();
+    private final Object mActivity = new Object();
 
     @Before
     public void setUp() {
@@ -208,6 +212,58 @@ public class AudioKeepAliveTest {
         assertTrue(lastTrack().mIsPlaying);
     }
 
+    /**
+     * A player in picture-in-picture is over another app: the app counts as left, its silence isn't mixed into the other app's sound
+     */
+    @Test
+    public void aPlayerInPictureInPictureIsTheAppLeft() {
+        AudioKeepAlive.onActivityStarted();
+
+        AudioKeepAlive.onPictureInPictureModeChanged(mActivity, true);
+
+        assertTrue(lastTrack().mIsReleased);
+        assertFalse(AudioKeepAlive.isPlaying());
+
+        AudioKeepAlive.onPictureInPictureModeChanged(mActivity, false);
+
+        assertTrue(lastTrack().mIsPlaying);
+    }
+
+    /**
+     * Another of its activities started meanwhile (e.g. opened from the launcher): the app is open, till that one stops
+     */
+    @Test
+    public void anotherActivityWithPictureInPictureIsTheAppOpenTillItStops() {
+        AudioKeepAlive.onActivityStarted();
+        AudioKeepAlive.onPictureInPictureModeChanged(mActivity, true);
+
+        AudioKeepAlive.onActivityStarted();
+
+        assertTrue(lastTrack().mIsPlaying);
+
+        AudioKeepAlive.onActivityStopped(false);
+
+        assertTrue(lastTrack().mIsReleased);
+        assertFalse(AudioKeepAlive.isPlaying());
+    }
+
+    /**
+     * The setting is the account's: another account's is applied at once, not once an activity or a player changed
+     */
+    @Test
+    public void anotherAccountsSettingIsAppliedAtOnce() {
+        AudioKeepAlive.onActivityStarted();
+
+        try {
+            AppPrefs.instance(getContext()).onAccountChanged(account("AnotherOne")); // its own: off
+
+            assertTrue(lastTrack().mIsReleased);
+            assertFalse(AudioKeepAlive.isPlaying());
+        } finally {
+            AppPrefs.instance(getContext()).onAccountChanged(null);
+        }
+    }
+
     private FakeTrack lastTrack() {
         return mTracks.get(mTracks.size() - 1);
     }
@@ -218,6 +274,33 @@ public class AudioKeepAliveTest {
 
     private static Context getContext() {
         return RuntimeEnvironment.getApplication();
+    }
+
+    /**
+     * A signed in account: only its name, its profile, matters
+     */
+    private static Account account(String name) {
+        return (Account) Proxy.newProxyInstance(Account.class.getClassLoader(), new Class<?>[]{Account.class},
+                (proxy, method, args) -> {
+                    switch (method.getName()) {
+                        case "getName":
+                        case "getProfileName":
+                        case "toString":
+                            return name;
+                        case "getId":
+                        case "hashCode":
+                            return name.hashCode();
+                        case "equals":
+                            return proxy == args[0];
+                        case "isSelected":
+                        case "hasChannel":
+                            return true;
+                        case "isEmpty":
+                            return false;
+                        default:
+                            return null;
+                    }
+                });
     }
 
     private static final class FakeTrack implements AudioKeepAlive.Track {

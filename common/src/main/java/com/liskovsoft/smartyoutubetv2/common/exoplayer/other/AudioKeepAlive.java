@@ -16,6 +16,7 @@ import androidx.annotation.VisibleForTesting;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 
+import java.lang.ref.WeakReference;
 import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.Set;
@@ -26,8 +27,8 @@ import java.util.Set;
  * or receiver (e.g. over HDMI eARC) locks onto it again once a video plays or resumes: its first seconds hitched while the player's
  * audio clock settled, or their sound was cut.<br/>
  * Paused while a player plays sound: that keeps the output awake, and the player's track has it to itself (e.g. a passthrough or a
- * tunneled one). Let go once the app is left (e.g. Home): its silence isn't mixed into other apps' sound. Off, nothing of it runs: no
- * track.
+ * tunneled one). Let go once the app is left (e.g. Home, or a player in picture-in-picture over another app): its silence isn't mixed
+ * into other apps' sound. Off, nothing of it runs: no track.
  */
 public final class AudioKeepAlive {
     private static final String TAG = AudioKeepAlive.class.getSimpleName();
@@ -43,6 +44,12 @@ public final class AudioKeepAlive {
      * The app's activities started (see ActivityCallbacks): one or more, the app is open
      */
     private static int sStartedActivities;
+    /**
+     * The activity in picture-in-picture (see onPictureInPictureModeChanged): started, but another app is in front, the app counts as
+     * left while no other of its activities is started
+     */
+    @Nullable
+    private static WeakReference<Object> sPipActivity;
     /**
      * The players playing sound (see #onPlayerState), by identity: more than one may exist (e.g. a card's preview)
      */
@@ -112,8 +119,21 @@ public final class AudioKeepAlive {
         return sIsPlaying;
     }
 
+    /**
+     * An activity went in or out of picture-in-picture (see PlaybackActivity)
+     */
+    public static void onPictureInPictureModeChanged(Object activity, boolean isInPictureInPicture) {
+        if (isInPictureInPicture) {
+            sPipActivity = new WeakReference<>(activity);
+        } else if (isPipActivity(activity)) {
+            sPipActivity = null;
+        }
+
+        update();
+    }
+
     private static void update() {
-        if (sStartedActivities <= 0 || !isEnabled()) {
+        if (getOpenActivities() <= 0 || !isEnabled()) {
             releaseTrack();
             return;
         }
@@ -150,13 +170,35 @@ public final class AudioKeepAlive {
 
     @VisibleForTesting
     static void onActivityStopped(boolean isChangingConfigurations) {
+        onActivityStopped(null, isChangingConfigurations);
+    }
+
+    private static void onActivityStopped(@Nullable Object activity, boolean isChangingConfigurations) {
         sStartedActivities = Math.max(0, sStartedActivities - 1);
 
-        if (sStartedActivities == 0 && !isChangingConfigurations) {
+        if (isPipActivity(activity)) {
+            sPipActivity = null;
+        }
+
+        // FIX: the others than one in picture-in-picture: the app left with the player in it, the silence played on behind another app
+        if (getOpenActivities() <= 0 && !isChangingConfigurations) {
             // Opened again, a track refused is asked again
             sIsRefused = false;
             update();
         }
+    }
+
+    /**
+     * The activities started, but one in picture-in-picture
+     */
+    private static int getOpenActivities() {
+        Object pipActivity = sPipActivity != null ? sPipActivity.get() : null;
+
+        return sStartedActivities - (pipActivity != null ? 1 : 0);
+    }
+
+    private static boolean isPipActivity(@Nullable Object activity) {
+        return sPipActivity != null && sPipActivity.get() == activity;
     }
 
     private static boolean isEnabled() {
@@ -270,7 +312,7 @@ public final class AudioKeepAlive {
 
         @Override
         public void onActivityStopped(@NonNull Activity activity) {
-            AudioKeepAlive.onActivityStopped(activity.isChangingConfigurations());
+            AudioKeepAlive.onActivityStopped(activity, activity.isChangingConfigurations());
         }
 
         @Override
@@ -287,6 +329,7 @@ public final class AudioKeepAlive {
         releaseTrack();
         sContext = context;
         sStartedActivities = 0;
+        sPipActivity = null;
         sPlayingPlayers.clear();
         sIsRefused = false;
         sTrackFactory = AudioKeepAlive::createSilence;

@@ -13,6 +13,7 @@ import androidx.fragment.app.Fragment;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.smartyoutubetv2.common.autoframerate.internal.UhdHelper;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.AudioKeepAlive;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerEngine;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
@@ -280,6 +281,8 @@ public class PlaybackActivity extends LeanbackActivity {
         super.onPictureInPictureModeChanged(isInPictureInPictureMode);
 
         LastState.onPictureInPicture(this, isInPictureInPictureMode);
+        // Over another app: the silence is let go (see AudioKeepAlive)
+        AudioKeepAlive.onPictureInPictureModeChanged(this, isInPictureInPictureMode);
         // The refresh rate that stands for the video's mode is for the full screen only (Android 14+)
         UhdHelper.syncPreferredRefreshRate(getWindow());
         mPlaybackFragment.onPIPChanged(isInPictureInPictureMode);
