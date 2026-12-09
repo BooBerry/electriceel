@@ -479,6 +479,12 @@
   <string name="move_section_up">Flytta avsnittet uppåt</string>
   <string name="move_section_down">Flytta avsnittet nedåt</string>
   <string name="player_buttons">Konfigurera knappar i spelaren</string>
+  <string name="player_buttons_order">Ordning för knapparna i spelaren</string>
+  <string name="player_buttons_top_row">Övre raden</string>
+  <string name="player_buttons_bottom_row">Nedre raden</string>
+  <string name="player_buttons_left">Vänster sida</string>
+  <string name="player_buttons_social">Sociala knappar</string>
+  <string name="player_buttons_right">Höger sida</string>
   <string name="action_playlist_add">Lägg till i spellista</string>
   <string name="action_video_stats">Videostatistik</string>
   <string name="action_subscribe">Prenumerera</string>

@@ -468,6 +468,12 @@
   <string name="move_section_up">Liiguta jaotis üles</string>
   <string name="move_section_down">Liiguta jaotis alla</string>
   <string name="player_buttons">Kuvatavad pleierinupud</string>
+  <string name="player_buttons_order">Pleierinuppude järjestus</string>
+  <string name="player_buttons_top_row">Ülemine rida</string>
+  <string name="player_buttons_bottom_row">Alumine rida</string>
+  <string name="player_buttons_left">Vasak pool</string>
+  <string name="player_buttons_social">Sotsiaalsed nupud</string>
+  <string name="player_buttons_right">Parem pool</string>
   <string name="action_playlist_add">Lisa esitusloendisse</string>
   <string name="action_video_stats">Video statistika</string>
   <string name="action_subscribe">Telli</string>

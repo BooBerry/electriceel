@@ -421,6 +421,12 @@
     <string name="move_section_up">Помери одељак горе</string>
     <string name="move_section_down">Помери одељак доле</string>
     <string name="player_buttons">Подеси дугмад плејера</string>
+    <string name="player_buttons_order">Редослед дугмади плејера</string>
+    <string name="player_buttons_top_row">Горњи ред</string>
+    <string name="player_buttons_bottom_row">Доњи ред</string>
+    <string name="player_buttons_left">Лева страна</string>
+    <string name="player_buttons_social">Друштвена дугмад</string>
+    <string name="player_buttons_right">Десна страна</string>
     <string name="action_playlist_add">Додај на листу</string>
     <string name="action_video_stats">Видео статистика</string>
     <string name="action_subscribe">Претплати се</string>

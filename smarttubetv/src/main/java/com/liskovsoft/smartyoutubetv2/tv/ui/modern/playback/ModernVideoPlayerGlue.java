@@ -9,24 +9,19 @@ import androidx.leanback.widget.ArrayObjectAdapter;
 import androidx.leanback.widget.ItemAlignmentFacet;
 import androidx.leanback.widget.PlaybackRowPresenter;
 
+import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerButtons;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernColorScheme;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tooltips.ControlButtonPresenterSelector;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks.PlaybackTransportRowPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.other.VideoPlayerGlue;
 
-import java.util.ArrayList;
-import java.util.List;
-
 /**
  * Player glue of the modern interface: single controls row with modern layouts.<br/>
  * Only previous, play/pause and next stay in the center. Every other enabled action
- * is moved to the side groups so all SmartTube actions remain available.
+ * is in the side groups so all SmartTube actions remain available, in the order of this player (see PlayerButtons).
  */
 public class ModernVideoPlayerGlue extends VideoPlayerGlue {
-    // No initializer: filled while the base constructor creates the controls row
-    private List<Action> mMovedActions;
-
     public ModernVideoPlayerGlue(Context context, PlayerAdapter playerAdapter, OnActionClickedListener actionListener) {
         super(context, playerAdapter, actionListener);
     }
@@ -105,26 +100,21 @@ public class ModernVideoPlayerGlue extends VideoPlayerGlue {
     protected void onCreatePrimaryActions(ArrayObjectAdapter adapter) {
         super.onCreatePrimaryActions(adapter);
 
-        if (mMovedActions == null) {
-            mMovedActions = new ArrayList<>();
-        }
-
+        // Only previous, play/pause and next: the others are in the side groups (onCreateSecondaryActions)
         for (int i = adapter.size() - 1; i >= 0; i--) {
             Action action = (Action) adapter.get(i);
             if (!ModernControlButtonPresenterSelector.isTransport(action)) {
                 adapter.removeItems(i, 1);
-                mMovedActions.add(0, action);
             }
         }
     }
 
+    /**
+     * Not the bottom row of the classic player (super): every button but previous, play/pause and next, in the order of this
+     * player. Each group lays its buttons out in it (see ModernControlBar).
+     */
     @Override
     protected void onCreateSecondaryActions(ArrayObjectAdapter adapter) {
-        super.onCreateSecondaryActions(adapter);
-
-        if (mMovedActions != null) {
-            adapter.addAll(adapter.size(), mMovedActions);
-            mMovedActions.clear();
-        }
+        adapter.addAll(adapter.size(), getShownActions(PlayerButtons.PLAYER_MODERN));
     }
 }

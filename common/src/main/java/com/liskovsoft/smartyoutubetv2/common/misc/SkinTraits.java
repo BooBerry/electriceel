@@ -39,6 +39,11 @@ public interface SkinTraits {
         }
 
         @Override
+        public boolean hasModernPlayer() {
+            return false;
+        }
+
+        @Override
         public DialogLook getDialogLook(Context context) {
             return null;
         }
@@ -68,6 +73,12 @@ public interface SkinTraits {
      * The format info of the focused video is loaded ahead, so it opens without waiting for it
      */
     boolean prefetchesFocusedVideo();
+
+    /**
+     * The player has one row of buttons: previous, play/pause and next in the middle, the others in groups on both sides. Else
+     * the two rows of the classic player. Each has its own order of the buttons (see PlayerButtons).
+     */
+    boolean hasModernPlayer();
 
     /**
      * The look of the app's own dialogs (SimpleEditDialog, WebProxyDialog), as the skin's screens. Null for AppDialog's.

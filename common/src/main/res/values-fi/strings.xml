@@ -446,6 +446,12 @@
   <string name="move_section_up">Siirrä osio ylös</string>
   <string name="move_section_down">Siirrä osio alas</string>
   <string name="player_buttons">Aseta soittimen painikkeet</string>
+  <string name="player_buttons_order">Soittimen painikkeiden järjestys</string>
+  <string name="player_buttons_top_row">Ylärivi</string>
+  <string name="player_buttons_bottom_row">Alarivi</string>
+  <string name="player_buttons_left">Vasen puoli</string>
+  <string name="player_buttons_social">Sosiaaliset painikkeet</string>
+  <string name="player_buttons_right">Oikea puoli</string>
   <string name="action_playlist_add">Lisää toistolistaan</string>
   <string name="action_video_stats">Videotilastot</string>
   <string name="action_subscribe">Tilaa</string>

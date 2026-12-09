@@ -285,6 +285,10 @@ public final class SyncedSettings {
         // The buttons after the first field's (Electric Eel)
         section("Player tweaks", PlayerTweaksData.PLAYER_BUTTONS2_DATA, true);
         add("tweaks.playerButtons2", 0, Type.INT, "Player buttons (more)");
+        // The order of the buttons of each player (Electric Eel)
+        section("Player tweaks", PlayerTweaksData.PLAYER_BUTTONS_ORDER_DATA, true);
+        add("tweaks.playerButtonsOrderClassic", PlayerButtons.PLAYER_CLASSIC, Type.RAW, "Order of the classic player's buttons");
+        add("tweaks.playerButtonsOrderModern", PlayerButtons.PLAYER_MODERN, Type.RAW, "Order of the modern player's buttons");
 
         section("Interface", MainUIData.MAIN_UI_DATA, true);
         // Not: 1 and 2 the grid and UI scales (the screen's), 31 and 33 markers

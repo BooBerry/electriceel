@@ -469,6 +469,12 @@
   <string name="move_section_up">섹션 위로 이동</string>
   <string name="move_section_down">섹션 아래로 이동</string>
   <string name="player_buttons">플레이어 버튼 설정</string>
+  <string name="player_buttons_order">플레이어 버튼 순서</string>
+  <string name="player_buttons_top_row">위쪽 줄</string>
+  <string name="player_buttons_bottom_row">아래쪽 줄</string>
+  <string name="player_buttons_left">왼쪽</string>
+  <string name="player_buttons_social">소셜 버튼</string>
+  <string name="player_buttons_right">오른쪽</string>
   <string name="action_playlist_add">재생목록에 추가</string>
   <string name="action_video_stats">동영상 통계</string>
   <string name="action_subscribe">구독</string>

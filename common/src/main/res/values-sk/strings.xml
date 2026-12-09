@@ -482,6 +482,12 @@
     <string name="move_section_up">Posunúť sekciu hore</string>
     <string name="move_section_down">Posunúť sekciu dolu</string>
     <string name="player_buttons">Nastavenie tlačidiel prehrávača</string>
+    <string name="player_buttons_order">Poradie tlačidiel prehrávača</string>
+    <string name="player_buttons_top_row">Horný rad</string>
+    <string name="player_buttons_bottom_row">Dolný rad</string>
+    <string name="player_buttons_left">Ľavá strana</string>
+    <string name="player_buttons_social">Sociálne tlačidlá</string>
+    <string name="player_buttons_right">Pravá strana</string>
     <string name="action_playlist_add">Uložiť</string>
     <string name="action_video_stats">Video štatistiky</string>
     <string name="action_subscribe">Odoberať</string>

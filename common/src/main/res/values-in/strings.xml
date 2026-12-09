@@ -470,6 +470,12 @@
   <string name="move_section_up">Pindahkan bagian ke atas</string>
   <string name="move_section_down">Pindahkan bagian ke bawah</string>
   <string name="player_buttons">Atur tombol pemutar</string>
+  <string name="player_buttons_order">Urutan tombol pemutar</string>
+  <string name="player_buttons_top_row">Baris atas</string>
+  <string name="player_buttons_bottom_row">Baris bawah</string>
+  <string name="player_buttons_left">Sisi kiri</string>
+  <string name="player_buttons_social">Tombol sosial</string>
+  <string name="player_buttons_right">Sisi kanan</string>
   <string name="action_playlist_add">Tambahkan ke playlist</string>
   <string name="action_video_stats">Statistik video</string>
   <string name="action_subscribe">Subscribe</string>

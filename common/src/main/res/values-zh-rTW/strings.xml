@@ -451,6 +451,12 @@
   <string name="move_section_up">上移區塊</string>
   <string name="move_section_down">下移區塊</string>
   <string name="player_buttons">播放器按鈕</string>
+  <string name="player_buttons_order">播放器按鈕順序</string>
+  <string name="player_buttons_top_row">上排</string>
+  <string name="player_buttons_bottom_row">下排</string>
+  <string name="player_buttons_left">左側</string>
+  <string name="player_buttons_social">社群按鈕</string>
+  <string name="player_buttons_right">右側</string>
   <string name="action_playlist_add">加入播放清單</string>
   <string name="action_video_stats">影片統計資料</string>
   <string name="action_subscribe">訂閱</string>

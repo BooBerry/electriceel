@@ -454,6 +454,12 @@
   <string name="move_section_up">Mou la secció cap amunt</string>
   <string name="move_section_down">Mou la secció cap avall</string>
   <string name="player_buttons">Configura els botons del reproductor</string>
+  <string name="player_buttons_order">Ordre dels botons del reproductor</string>
+  <string name="player_buttons_top_row">Fila superior</string>
+  <string name="player_buttons_bottom_row">Fila inferior</string>
+  <string name="player_buttons_left">Costat esquerre</string>
+  <string name="player_buttons_social">Botons socials</string>
+  <string name="player_buttons_right">Costat dret</string>
   <string name="action_playlist_add">Afegir a la llista de reproducció</string>
   <string name="action_video_stats">Estadístiques de vídeo</string>
   <string name="action_subscribe">Subscriu-te</string>

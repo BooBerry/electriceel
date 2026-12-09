@@ -16,11 +16,13 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.base.BasePresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.service.SidebarService;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.TunnelingFallback;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.TrackSelectorUtil;
+import com.liskovsoft.smartyoutubetv2.common.misc.Skins;
 import com.liskovsoft.smartyoutubetv2.common.misc.VideoCategoryManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.EndScreenData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.InfoCardData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MusicAutoplayData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerButtons;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerClockData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
@@ -468,6 +470,7 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
      */
     public void appendButtonsRows(SettingsRows settingsPresenter) {
         appendPlayerButtonsCategory(settingsPresenter);
+        appendPlayerButtonsOrderButton(settingsPresenter);
         appendOKButtonCategory(settingsPresenter);
     }
 
@@ -673,50 +676,99 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
     private void appendPlayerButtonsCategory(SettingsRows settingsPresenter) {
         List<OptionItem> options = new ArrayList<>();
 
-        for (long[] pair : new long[][] {
-                {R.string.auto_frame_rate, PlayerTweaksData.PLAYER_BUTTON_AFR},
-                {R.string.action_sound_off, PlayerTweaksData.PLAYER_BUTTON_SOUND_OFF},
-                {R.string.option_background_playback_only_audio, PlayerTweaksData.PLAYER_BUTTON_AUDIO_ONLY},
-                {R.string.video_rotate, PlayerTweaksData.PLAYER_BUTTON_VIDEO_ROTATE},
-                {R.string.video_flip, PlayerTweaksData.PLAYER_BUTTON_VIDEO_FLIP},
-                {R.string.open_chat, PlayerTweaksData.PLAYER_BUTTON_CHAT},
-                {R.string.content_block_provider, PlayerTweaksData.PLAYER_BUTTON_CONTENT_BLOCK},
-                {R.string.seek_interval, PlayerTweaksData.PLAYER_BUTTON_SEEK_INTERVAL},
-                {R.string.action_next_frame, PlayerTweaksData.PLAYER_BUTTON_NEXT_FRAME},
-                {R.string.share_link, PlayerTweaksData.PLAYER_BUTTON_SHARE},
-                {R.string.action_video_info, PlayerTweaksData.PLAYER_BUTTON_VIDEO_INFO},
-                {R.string.action_timestamps, PlayerTweaksData.PLAYER_BUTTON_TIMESTAMPS},
-                {R.string.action_video_links, PlayerTweaksData.PLAYER_BUTTON_VIDEO_LINKS},
-                {R.string.action_auto_hide_clocks, PlayerTweaksData.PLAYER_BUTTON_CLOCKS},
-                {R.string.action_debug_info, PlayerTweaksData.PLAYER_BUTTON_VIDEO_STATS},
-                {R.string.action_playback_queue, PlayerTweaksData.PLAYER_BUTTON_PLAYBACK_QUEUE},
-                {R.string.screen_dimming, PlayerTweaksData.PLAYER_BUTTON_SCREEN_DIMMING},
-                {R.string.action_video_zoom, PlayerTweaksData.PLAYER_BUTTON_VIDEO_ZOOM},
-                {R.string.action_channel, PlayerTweaksData.PLAYER_BUTTON_OPEN_CHANNEL},
-                {R.string.action_search, PlayerTweaksData.PLAYER_BUTTON_SEARCH},
-                {R.string.run_in_background, PlayerTweaksData.PLAYER_BUTTON_PIP},
-                {R.string.action_video_speed, PlayerTweaksData.PLAYER_BUTTON_VIDEO_SPEED},
-                {R.string.action_subtitles, PlayerTweaksData.PLAYER_BUTTON_SUBTITLES},
-                {R.string.action_subscribe, PlayerTweaksData.PLAYER_BUTTON_SUBSCRIBE},
-                {R.string.action_like, PlayerTweaksData.PLAYER_BUTTON_LIKE},
-                {R.string.action_dislike, PlayerTweaksData.PLAYER_BUTTON_DISLIKE},
-                {R.string.action_playlist_add, PlayerTweaksData.PLAYER_BUTTON_ADD_TO_PLAYLIST},
-                {R.string.action_play_pause, PlayerTweaksData.PLAYER_BUTTON_PLAY_PAUSE},
-                {R.string.action_repeat_mode, PlayerTweaksData.PLAYER_BUTTON_REPEAT_MODE},
-                {R.string.action_next, PlayerTweaksData.PLAYER_BUTTON_NEXT},
-                {R.string.action_previous, PlayerTweaksData.PLAYER_BUTTON_PREVIOUS},
-                {R.string.playback_settings, PlayerTweaksData.PLAYER_BUTTON_HIGH_QUALITY}
+        for (long button : new long[] {
+                PlayerTweaksData.PLAYER_BUTTON_AFR,
+                PlayerTweaksData.PLAYER_BUTTON_SOUND_OFF,
+                PlayerTweaksData.PLAYER_BUTTON_AUDIO_ONLY,
+                PlayerTweaksData.PLAYER_BUTTON_VIDEO_ROTATE,
+                PlayerTweaksData.PLAYER_BUTTON_VIDEO_FLIP,
+                PlayerTweaksData.PLAYER_BUTTON_CHAT,
+                PlayerTweaksData.PLAYER_BUTTON_CONTENT_BLOCK,
+                PlayerTweaksData.PLAYER_BUTTON_SEEK_INTERVAL,
+                PlayerTweaksData.PLAYER_BUTTON_NEXT_FRAME,
+                PlayerTweaksData.PLAYER_BUTTON_SHARE,
+                PlayerTweaksData.PLAYER_BUTTON_VIDEO_INFO,
+                PlayerTweaksData.PLAYER_BUTTON_TIMESTAMPS,
+                PlayerTweaksData.PLAYER_BUTTON_VIDEO_LINKS,
+                PlayerTweaksData.PLAYER_BUTTON_CLOCKS,
+                PlayerTweaksData.PLAYER_BUTTON_VIDEO_STATS,
+                PlayerTweaksData.PLAYER_BUTTON_PLAYBACK_QUEUE,
+                PlayerTweaksData.PLAYER_BUTTON_SCREEN_DIMMING,
+                PlayerTweaksData.PLAYER_BUTTON_VIDEO_ZOOM,
+                PlayerTweaksData.PLAYER_BUTTON_OPEN_CHANNEL,
+                PlayerTweaksData.PLAYER_BUTTON_SEARCH,
+                PlayerTweaksData.PLAYER_BUTTON_PIP,
+                PlayerTweaksData.PLAYER_BUTTON_VIDEO_SPEED,
+                PlayerTweaksData.PLAYER_BUTTON_SUBTITLES,
+                PlayerTweaksData.PLAYER_BUTTON_SUBSCRIBE,
+                PlayerTweaksData.PLAYER_BUTTON_LIKE,
+                PlayerTweaksData.PLAYER_BUTTON_DISLIKE,
+                PlayerTweaksData.PLAYER_BUTTON_ADD_TO_PLAYLIST,
+                PlayerTweaksData.PLAYER_BUTTON_PLAY_PAUSE,
+                PlayerTweaksData.PLAYER_BUTTON_REPEAT_MODE,
+                PlayerTweaksData.PLAYER_BUTTON_NEXT,
+                PlayerTweaksData.PLAYER_BUTTON_PREVIOUS,
+                PlayerTweaksData.PLAYER_BUTTON_HIGH_QUALITY
         }) {
-            options.add(UiOptionItem.from(getContext().getString((int) pair[0]), optionItem -> {
+            options.add(UiOptionItem.from(getContext().getString(PlayerButtons.getTitle(button)), optionItem -> {
                 if (optionItem.isSelected()) {
-                    mPlayerTweaksData.setPlayerButtonEnabled(pair[1]);
+                    mPlayerTweaksData.setPlayerButtonEnabled(button);
                 } else {
-                    mPlayerTweaksData.setPlayerButtonDisabled(pair[1]);
+                    mPlayerTweaksData.setPlayerButtonDisabled(button);
                 }
-            }, mPlayerTweaksData.isPlayerButtonEnabled(pair[1])));
+            }, mPlayerTweaksData.isPlayerButtonEnabled(button)));
         }
 
         settingsPresenter.appendToggleCategory(getContext().getString(R.string.player_buttons), options);
+    }
+
+    private void appendPlayerButtonsOrderButton(SettingsRows settingsPresenter) {
+        OptionItem order = UiOptionItem.from(getContext().getString(R.string.player_buttons_order), option -> showPlayerButtonsOrder());
+        // Opens a list: its items are found by the settings search (see setPanel)
+        order.setMenu(true);
+        order.setPanel(this::appendPlayerButtonsOrderRows);
+        settingsPresenter.appendSingleButton(order);
+    }
+
+    /**
+     * The buttons that are on put in order with the remote (see OptionCategory.reorderList), a list for each row of the player of
+     * the skin: each player has its own order (see PlayerButtons). Read again each time it's opened.
+     */
+    private void showPlayerButtonsOrder() {
+        AppDialogPresenter dialog = AppDialogPresenter.instance(getContext());
+        appendPlayerButtonsOrderRows(dialog);
+        dialog.showDialog(getContext().getString(R.string.player_buttons_order));
+    }
+
+    private void appendPlayerButtonsOrderRows(SettingsRows dialog) {
+        int player = Skins.getTraits().hasModernPlayer() ? PlayerButtons.PLAYER_MODERN : PlayerButtons.PLAYER_CLASSIC;
+        List<Long> order = mPlayerTweaksData.getPlayerButtonsOrder(player);
+
+        for (PlayerButtons.Row row : PlayerButtons.getRows(player)) {
+            List<OptionItem> options = new ArrayList<>();
+
+            // The ones off keep their places between the others (see PlayerTweaksData.setPlayerButtonsOrder)
+            for (Long button : order) {
+                if (row.buttons.contains(button) && mPlayerTweaksData.isPlayerButtonEnabled(button)) {
+                    options.add(UiOptionItem.from(getContext().getString(PlayerButtons.getTitle(button)), null, false, button));
+                }
+            }
+
+            // None of the row's buttons is on
+            if (options.isEmpty()) {
+                continue;
+            }
+
+            dialog.appendReorderCategory(getContext().getString(row.titleResId), options, items -> {
+                List<Long> buttons = new ArrayList<>();
+
+                for (OptionItem item : items) {
+                    buttons.add((Long) item.getData());
+                }
+
+                mPlayerTweaksData.setPlayerButtonsOrder(player, buttons);
+            });
+        }
     }
 
     private void appendSeekTypeCategory(SettingsRows settingsPresenter) {

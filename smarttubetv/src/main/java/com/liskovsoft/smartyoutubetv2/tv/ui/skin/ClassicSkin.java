@@ -68,6 +68,11 @@ public class ClassicSkin implements Skin {
     }
 
     @Override
+    public boolean hasModernPlayer() {
+        return false;
+    }
+
+    @Override
     public DialogLook getDialogLook(Context context) {
         // AppDialog's, as the classic panels
         return null;

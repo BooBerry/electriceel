@@ -456,6 +456,12 @@
     <string name="move_section_up">Pomakni odjeljak gore</string>
     <string name="move_section_down">Pomakni odjeljak dolje</string>
     <string name="player_buttons">Podesi tipke reproduktora</string>
+    <string name="player_buttons_order">Redoslijed tipki reproduktora</string>
+    <string name="player_buttons_top_row">Gornji red</string>
+    <string name="player_buttons_bottom_row">Donji red</string>
+    <string name="player_buttons_left">Lijeva strana</string>
+    <string name="player_buttons_social">Društvene tipke</string>
+    <string name="player_buttons_right">Desna strana</string>
     <string name="action_playlist_add">Dodaj na popis izvođenja</string>
     <string name="action_video_stats">Statistika videozapisa</string>
     <string name="action_subscribe">Pretplati se</string>
