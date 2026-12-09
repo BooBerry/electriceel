@@ -158,6 +158,10 @@ public final class VideoStarts {
      */
     static final String STAGE_SERVER_HOLD = "server hold";
     /**
+     * A SABR request whose first try didn't answer in time, from it to the one sent again, its detail why and where (see InitResends)
+     */
+    static final String STAGE_SENT_AGAIN = "sent again";
+    /**
      * A live stream at its head: its request for the next segment got none, and the next one waits, from then for as long (see
      * LiveHeadWaits)
      */
@@ -385,6 +389,8 @@ public final class VideoStarts {
     static LoadHoldSource sBackoffs = ServerBackoffs::take;
     @VisibleForTesting
     static LoadHoldSource sLiveHeadWaits = LiveHeadWaits::take;
+    @VisibleForTesting
+    static LoadHoldSource sInitResends = InitResends::take;
     @VisibleForTesting
     static ProtectionSource sProtection = ProtectionStatuses::take;
     @VisibleForTesting
@@ -654,6 +660,11 @@ public final class VideoStarts {
         @Nullable
         String fetchLoad;
         int fetches;
+        /**
+         * When the player screen's engine was up (see #onEngineInitialized), -1 for none: formats there before it reach the player after
+         * the main thread's messages since (see MainThreadHolds#takeFormatsWait)
+         */
+        long engineUpMs = -1;
         long prepareMs = -1;
         long firstFrameMs = -1;
         long playingMs = -1;
@@ -730,6 +741,10 @@ public final class VideoStarts {
         final long[] initAgainBytes = new long[INIT_AGAIN_STAGES.length];
         final long[] initAgainStartMs = new long[INIT_AGAIN_STAGES.length];
         final long[] initAgainEndMs = new long[INIT_AGAIN_STAGES.length];
+        /**
+         * Of each track's first init segment load, what its SABR response held (see #onInitParts), null for not known
+         */
+        final String[] initFirstParts = new String[INIT_AGAIN_STAGES.length];
         /**
          * Of the media segments' loads after the first one, by track (see MORE_CHUNK_STAGES): how many, their bytes, and from the
          * start of the first to the end of the last
@@ -1030,6 +1045,9 @@ public final class VideoStarts {
             // E.g. "held 4.6 s by Handler (android.app.ActivityThread$H) null: 159": 35T6R91C's screen took 5.1 s and 7.7 s+ at a run's
             // first video, and nothing told what held it
             screen.detail = MainThreadHolds.takeScreenHold();
+            // What runs from here till the formats reach the player (see #onFormats)
+            timer.engineUpMs = now;
+            MainThreadHolds.onFormatsWaiting();
         }
 
         timer.close(STAGE_PLAYER_SCREEN, now);
@@ -1104,8 +1122,14 @@ public final class VideoStarts {
         long now = sClock.now();
         long lastFetchEndMs = closeFormats(timer, videoId, now, null);
 
+        // There before the player's engine was up (e.g. cached): what the main thread ran from then till they were brought, e.g. "4
+        // messages before, the longest 85 ms by …"
+        String formatsWait = MainThreadHolds.takeFormatsWait();
+        boolean isBeforeEngine = timer.engineUpMs >= 0 && lastFetchEndMs >= 0 && lastFetchEndMs <= timer.engineUpMs;
+
         if (lastFetchEndMs >= 0 && now > lastFetchEndMs) {
-            timer.findLast(STAGE_FORMATS).children.add(new VideoStart.Stage(STAGE_TO_PLAYER, null, 1, lastFetchEndMs, now));
+            timer.findLast(STAGE_FORMATS).children.add(new VideoStart.Stage(STAGE_TO_PLAYER, isBeforeEngine ? formatsWait : null, 1,
+                    lastFetchEndMs, now));
         }
 
         // Made before the fetch began: how old they are. A reload 11.5 h after a pause got formats in 13 ms with no row to say where
@@ -1393,6 +1417,7 @@ public final class VideoStarts {
         Arrays.fill(timer.chunkMediaMs, -1);
         Arrays.fill(timer.initAgainLoads, 0);
         Arrays.fill(timer.initAgainBytes, 0);
+        Arrays.fill(timer.initFirstParts, null);
         Arrays.fill(timer.moreChunkLoads, 0);
         Arrays.fill(timer.moreChunkBytes, 0);
         timer.hasVideoDecoder = false;
@@ -1499,6 +1524,23 @@ public final class VideoStarts {
      */
     private static String withMediaStart(String detail, long mediaMs) {
         return mediaMs >= 0 ? detail + ", from " + formatPositionTenths(mediaMs) : detail;
+    }
+
+    /**
+     * What a SABR init request's response held (see SabrInitParts), told with its load before #onLoad: kept for the track's first one,
+     * shown when its init is asked for again (PB228QS1: six starts asked each init 2-3 times after 1 KB answers, and nothing said what
+     * those held)
+     */
+    public static void onInitParts(boolean isVideo, boolean isAudio, @Nullable String parts) {
+        Timer timer = getTimer();
+        int chunk = chunkOf(true, isVideo, isAudio);
+
+        if (timer == null || chunk < 0 || parts == null || timer.prepareMs < 0 || timer.isChunkLoaded[chunk]
+                || timer.initFirstParts[chunk] != null) {
+            return;
+        }
+
+        timer.initFirstParts[chunk] = parts;
     }
 
     /**
@@ -2233,11 +2275,11 @@ public final class VideoStarts {
             return;
         }
 
-        // Late, ready and paused when it was left: paused, timed till it was ready, as it would have been then (see #onPlayerState).
-        // Not finished as a play: the player is closing.
-        boolean isLatePaused = timer.isLate && timer.pausedMs >= 0
-                && Helpers.equalsAny(outcome, VideoStart.OUTCOME_LEFT, VideoStart.OUTCOME_REPLACED);
-        record(isLatePaused ? build(timer, Math.max(timer.pausedMs, timer.firstFrameMs), VideoStart.OUTCOME_PAUSED)
+        // Ready and paused when it was left: paused, timed till it was ready, as it would have been then (see #onPlayerState). Not
+        // finished as a play: the player is closing. Before its 15 s too: ZDE2XT95's two Shorts opened by "next" showed their first frame
+        // at 1.4 s with 32-36 s buffered and were left at 4.7 s and 9.7 s, recorded as never played, as if they were stuck.
+        boolean isPaused = timer.pausedMs >= 0 && Helpers.equalsAny(outcome, VideoStart.OUTCOME_LEFT, VideoStart.OUTCOME_REPLACED);
+        record(isPaused ? build(timer, Math.max(timer.pausedMs, timer.firstFrameMs), VideoStart.OUTCOME_PAUSED)
                 : build(timer, now, outcome));
 
         if (VideoStart.OUTCOME_GAVE_UP.equals(outcome)) {
@@ -2575,6 +2617,12 @@ public final class VideoStarts {
             if (timer.initAgainLoads[chunk] > 0) {
                 String detail = String.format(Locale.US, "%d more, %s", timer.initAgainLoads[chunk],
                         formatBytes(timer.initAgainBytes[chunk]));
+
+                // What the first answer held instead of the init segment (see SabrInitParts), e.g. "the first held 35:120 42:60"
+                if (timer.initFirstParts[chunk] != null) {
+                    detail += ", the first held " + timer.initFirstParts[chunk];
+                }
+
                 result.add(new VideoStart.Stage(INIT_AGAIN_STAGES[chunk], detail, 1, timer.initAgainStartMs[chunk],
                         Math.min(timer.initAgainEndMs[chunk], endMs)));
             }
@@ -2598,6 +2646,8 @@ public final class VideoStarts {
             result.addAll(sBackoffs.take(timer.prepareMs, endMs));
             // A live stream at its head: the next segment wasn't there yet, and its request waits
             result.addAll(sLiveHeadWaits.take(timer.prepareMs, endMs));
+            // An init or a request after a seek sent again: its first try's wait, and where the second went
+            result.addAll(sInitResends.take(timer.prepareMs, endMs));
             // Whether the server took the poToken: past its grace period, it sends no media with one it hasn't
             result.addAll(sProtection.take(timer.videoId, timer.prepareMs, endMs));
             // A load that failed: the player waits before it tries again, a gap with no row of its own
@@ -2872,6 +2922,7 @@ public final class VideoStarts {
         sConnections = Connections::take;
         sBackoffs = ServerBackoffs::take;
         sLiveHeadWaits = LiveHeadWaits::take;
+        sInitResends = InitResends::take;
         sProtection = ProtectionStatuses::take;
         sLoadErrors = LoadErrors::take;
         sRendererWaits = RendererWaits::take;

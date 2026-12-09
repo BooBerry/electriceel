@@ -22,11 +22,11 @@ import java.util.Set;
 
 /**
  * The videos hidden with the Hide (local) of the context menu: kept on the device, not on the account of YouTube. Hidden from every
- * section (see isSupportedSection), shown again from the Unhide section. Never from the playlists: the user's own lists keep them
- * (see VideoGroup.getHiddenVideosSection).<br/>
+ * section (see isSupportedSection), shown again from the Unhide section. Never from the playlists or the channel pages: the user's
+ * own lists keep them, and a channel page shows all of the channel's videos (see VideoGroup.getHiddenVideosSection).<br/>
  * Each is kept with the section it was hidden in (see VideoGroup.getHiddenVideosSection), its row of the Unhide section: a sidebar
- * section, all the subscription groups as one (SectionFilterData.SECTION_CHANNEL_GROUPS), search, the channel pages or the player's
- * suggestions.<br/>
+ * section, all the subscription groups as one (SectionFilterData.SECTION_CHANNEL_GROUPS), search or the player's suggestions. The
+ * row of the channel pages (MediaGroup.TYPE_CHANNEL) has only the ones hidden from a channel page before it kept them (#178).<br/>
  * Each account has its own. Not settings: copying the settings of another account leaves them alone (see AppPrefs.copyProfileData).
  */
 public class HiddenVideosData implements ProfileChangeListener {
@@ -103,7 +103,7 @@ public class HiddenVideosData implements ProfileChangeListener {
     /**
      * A video can be hidden from it, and the hidden ones are left out of it. Not the Unhide section, the local lists (e.g. the
      * playback queue), the playlists (Playlists, Watch later; a pinned one or a playlist page has no section, see
-     * VideoGroup.getHiddenVideosSection) or a place that's no section.
+     * VideoGroup.getHiddenVideosSection), a channel page (no section either) or a place that's no section.
      */
     public static boolean isSupportedSection(int sectionId) {
         switch (sectionId) {
@@ -226,7 +226,7 @@ public class HiddenVideosData implements ProfileChangeListener {
 
     /**
      * In the order of the rows of the Unhide section: the sidebar's sections in their default order, then the subscription groups,
-     * the pinned sections (e.g. a channel), search, the channel pages and the player's suggestions
+     * the pinned sections (e.g. a channel), search, the channel pages (hidden there before #178) and the player's suggestions
      * @param sidebarOrder the ids of the sidebar's sections in their default order (see SidebarService.getDefaultSections)
      */
     public static List<Section> sortForRows(List<Section> sections, Collection<Integer> sidebarOrder) {

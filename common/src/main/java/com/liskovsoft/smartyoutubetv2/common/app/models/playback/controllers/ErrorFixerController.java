@@ -478,6 +478,19 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
     private FormatItem mLineCap;
     private long mLineCapMs;
     /**
+     * Of a format bigger than the display that dropped frames this run (see applyDisplaySizeLowering): its codec, size (the shorter
+     * side) and frame rate, null codec for none. The next videos of the kind start at the display's size (see applyDisplaySizeAtStart).
+     */
+    @Nullable
+    private String mDisplayDropCodec;
+    private int mDisplayDropSize;
+    private float mDisplayDropFps;
+    /**
+     * The video started at the display's size (see applyDisplaySizeAtStart): once a video
+     */
+    @Nullable
+    private String mDisplaySizeVideoId;
+    /**
      * Since when the video is paused (elapsed realtime), -1 when it isn't; when a pause of LONG_PAUSE_MS or more ended, -1 for none; the
      * video refreshed for a poToken error after one (see applySabrPoTokenAction)
      */
@@ -1024,10 +1037,11 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
     }
 
     /**
-     * Bigger than the display can show, dropping frames: its size there looks the same and is less to decode, for this video only, the
-     * first one too. C2TJMVW6 #1, #2: a live stream's VP9 1080p60 on a 720p TV dropped 102 of 182 frames, then 137 of 214, on a decoder
-     * that declares 1080p60, and the user left after 35 s and 8 s; 3TKGJY3Z #1: VP9 1080p25 on a 720p TV, 31 of 91. Not a card's
-     * preview: its surface is small whatever the display.
+     * Bigger than the display can show, dropping frames: its size there looks the same and is less to decode, for this video, the first
+     * one too, and the run's next videos of its kind from their start (see applyDisplaySizeAtStart). C2TJMVW6 #1, #2: a live stream's
+     * VP9 1080p60 on a 720p TV dropped 102 of 182 frames, then 137 of 214, on a decoder that declares 1080p60, and the user left
+     * after 35 s and 8 s; 3TKGJY3Z #1: VP9 1080p25 on a 720p TV, 31 of 91. Not a card's preview: its surface is small whatever the
+     * display.
      * <p>
      * Switched in the player that plays (as #applySpeedCodec does), not by an engine restart: CQ4YADYT #1's restart took 5.2 s, the reload
      * was still buffering at 9.1 s, and the user left. Not for drops after the clock stood still (see PlaybackHealth#isDropsAfterStillClock):
@@ -1054,8 +1068,50 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         FormatAttempts.onSelected(FormatAttempts.REASON_DISPLAY_SIZE);
         PlayerCommands.onFormat(PlayerCommands.SOURCE_APP, getPlayer().getPositionMs());
         getPlayer().setFormat(lower);
+        // The next videos of the kind start at the display's size (see applyDisplaySizeAtStart)
+        mDisplayDropCodec = getCodecName(video);
+        mDisplayDropSize = Math.min(video.getWidth(), video.getHeight());
+        mDisplayDropFps = video.getFrameRate();
+        mDisplaySizeVideoId = getVideo().videoId;
 
         return true;
+    }
+
+    /**
+     * A format bigger than the display dropped frames on it this run (see applyDisplaySizeLowering): the next videos of its codec and
+     * size, at its frame rate or above, start at the display's size before they drop. HQ5FT4V7 #1: the user's pick, AVC 1080p60, dropped
+     * 109 of 422 frames in 7 s on a 720p TV before it was lowered, and each 1080p60 video after would have done the same. Not at a lower
+     * frame rate: AVC 1080p30 played there with none dropped. Not over the user's pick in the player for the video, nor a card's preview.
+     */
+    private void applyDisplaySizeAtStart() {
+        String codec = mDisplayDropCodec;
+        Video video = getVideo();
+
+        if (codec == null || getPlayer() == null || video == null || video.videoId == null || isEmbedPlayer()
+                || video.videoId.equals(mDisplaySizeVideoId) || video.videoId.equals(mFormatPickedVideoId)) {
+            return;
+        }
+
+        FormatItem playing = getPlayer().getVideoFormat();
+        int displaySize = getDisplaySize();
+
+        if (playing == null || displaySize <= 0 || Math.max(playing.getWidth(), playing.getHeight()) <= displaySize
+                || !codec.equals(getCodecName(playing)) || Math.min(playing.getWidth(), playing.getHeight()) != mDisplayDropSize
+                || playing.getFrameRate() < mDisplayDropFps - 1) {
+            return;
+        }
+
+        FormatItem lower = lowerVideoFormat(displaySize);
+
+        if (lower == null) {
+            return;
+        }
+
+        mDisplaySizeVideoId = video.videoId;
+        Log.d(TAG, "%s dropped frames on the display before: %s instead", playing, lower);
+        FormatAttempts.onSelected(FormatAttempts.REASON_DISPLAY_SIZE);
+        PlayerCommands.onFormat(PlayerCommands.SOURCE_APP, getPlayer().getPositionMs());
+        getPlayer().setFormat(lower);
     }
 
     /**
@@ -1928,7 +1984,11 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
 
     @Override
     public void onSeekEnd() {
-        mBufferingDetector.reset();
+        // Not a start's that hasn't played yet: its loading is timed from where it began (see BufferingDetector#onStartBuffering), the
+        // resume's seek and its keyframe's are part of it
+        if (!mBufferingDetector.isStartBuffering()) {
+            mBufferingDetector.reset();
+        }
         // At another position: a stand there is another one
         stopBufferingChecks();
         endLiveHeadStand("seek");
@@ -2099,6 +2159,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
     public void onVideoFormatPicked() {
         // The user's pick: the next videos start at what's asked for again
         mLineCap = null;
+        mDisplayDropCodec = null;
         Video picked = getVideo();
         mFormatPickedVideoId = picked != null ? picked.videoId : null;
         mVideoFallback = null;
@@ -2185,6 +2246,8 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
 
         // The video's codec is known now: one that drops frames at this speed is swapped before it plays (the speed may be set before)
         applySpeedCodec(getPlayer().getSpeed());
+        // A kind bigger than the display that dropped on it before starts at the display's size
+        applyDisplaySizeAtStart();
     }
 
     /**

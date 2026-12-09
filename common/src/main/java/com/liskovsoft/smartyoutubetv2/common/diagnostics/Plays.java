@@ -301,6 +301,10 @@ public final class Plays {
          * Where it was last known to be, -1 for not known
          */
         long positionMs = -1;
+        /**
+         * When positionMs was told, in the clock's time (-1 for never): playing since, it went on from there (see #estimatePosition)
+         */
+        long positionAtMs = -1;
         @Nullable
         Metadata metadata;
         /**
@@ -548,6 +552,8 @@ public final class Plays {
 
         if (play != null && play.playingSinceMs >= 0) {
             long nowMs = sClock.now();
+            // Where it got to at the speed before (see #estimatePosition)
+            setPosition(play, estimatePosition(play));
             addPlayed(play, nowMs - play.playingSinceMs);
             play.playingSinceMs = nowMs;
         }
@@ -570,6 +576,8 @@ public final class Plays {
         play.seekCount++;
         play.seeks.addLast(new Seek(sWallClock.now(), positionMs, source,
                 VideoStarts.describeSeekCaller(Thread.currentThread().getStackTrace())));
+        // It plays on from there (see #estimatePosition)
+        setPosition(play, positionMs);
 
         if (play.seeks.size() > MAX_SEEKS) {
             play.seeks.removeFirst();
@@ -665,9 +673,15 @@ public final class Plays {
             return;
         }
 
+        // Where it got to: the player's own may be gone. Replaced by another video, no position is told, and the one last told was where
+        // it began to play (1HCGPPJ3 bK4X5LbWhLk "played 22m25s, replaced at 8:17.0", begun at 8:16.95; M9VD87Y0 V3ofDOWSdhU "played
+        // 16m16s at 1.5x, replaced at 0:23.9"). Closed, a released player tells 0 (BPK85E69 4eSV_0p7zq4: "left at 0:00.0" after a pause
+        // at 5:05.5).
+        long knownMs = estimatePosition(play);
+        boolean isReleased = positionMs == 0 && knownMs > 0;
         sPlay = null;
         stop(play);
-        setPosition(play, positionMs);
+        setPosition(play, positionMs < 0 || isReleased ? knownMs : positionMs);
 
         if (play.end == null) {
             play.end = how;
@@ -683,6 +697,8 @@ public final class Plays {
 
     private static void stop(Play play) {
         if (play.playingSinceMs >= 0) {
+            // Where it got to, for a stop told with no position (see #estimatePosition)
+            setPosition(play, estimatePosition(play));
             addPlayed(play, sClock.now() - play.playingSinceMs);
             play.playingSinceMs = -1;
         }
@@ -700,7 +716,26 @@ public final class Plays {
     private static void setPosition(Play play, long positionMs) {
         if (positionMs >= 0) {
             play.positionMs = positionMs;
+            play.positionAtMs = sClock.now();
         }
+    }
+
+    /**
+     * Where it is now: the position last told, and played on from it at the speed while it plays (told again at every play, pause,
+     * buffering, seek and speed change). -1 when none was told.
+     */
+    private static long estimatePosition(Play play) {
+        if (play.positionMs < 0) {
+            return -1;
+        }
+
+        if (play.playingSinceMs < 0 || play.positionAtMs < 0) {
+            return play.positionMs;
+        }
+
+        long playedMs = Math.max(0, sClock.now() - Math.max(play.positionAtMs, play.playingSinceMs));
+
+        return play.positionMs + Math.round(playedMs * PlaybackSpeed.get());
     }
 
     private static void write(Play play) {

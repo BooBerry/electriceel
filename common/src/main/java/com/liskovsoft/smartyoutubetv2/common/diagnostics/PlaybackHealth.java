@@ -250,6 +250,11 @@ public final class PlaybackHealth {
     @Nullable
     private String mSwitchedVideoId;
     /**
+     * A format was switched in the player and the attempt hasn't changed for it yet (see #onSample): a later change within the switch's
+     * wait (e.g. a reload's) is an attempt of its own
+     */
+    private boolean mIsSwitchAttemptDue;
+    /**
      * The position stands still with the picture, and an AudioTrack had played something while it did (see Sample#audioPlayheadMs). Not
      * a playhead at 0: a track made that hasn't played yet. ZZ56RGVF #5 stood 2.66 s after a format pick, the playhead unknown for 2.1 s,
      * then 0, then on: a wait for its audio to start, read as an audio clock that stopped.
@@ -486,6 +491,14 @@ public final class PlaybackHealth {
         @Nullable
         public final StartAudioClock audioClock;
 
+        /**
+         * Of all of START_MS: not ended sooner by the next video or a format switched in the player (see #endStart), when they're of
+         * the format that played then
+         */
+        public boolean isWhole() {
+            return playedMs >= START_MS;
+        }
+
         StartFrames(@Nullable String videoId, long playedMs, long renderedFrames, long droppedFrames, long droppedToKeyframes,
                     long longestFrozenMs) {
             this(videoId, playedMs, renderedFrames, droppedFrames, droppedToKeyframes, longestFrozenMs, null);
@@ -594,16 +607,37 @@ public final class PlaybackHealth {
     }
 
     /**
+     * Silent for LONG_SILENT_MS that didn't start with the playback, not in the video's last LONG_SILENT_MS: there, the video's own outro
+     * or end screen. M9VD87Y0 #1: the last 60.5 s of a 26:15 video were silent, reported 10 s before its end, and it ended and autoplayed
+     * as usual.
+     */
+    private static boolean isLongSilenceOfVideo(Sample sample) {
+        boolean isNearEnd = sample.durationMs > 0 && sample.durationMs - sample.positionMs <= LONG_SILENT_MS;
+
+        return sample.silentMs >= LONG_SILENT_MS && !isNearEnd;
+    }
+
+    /**
      * The kinds found, once each per format tried
      */
     public List<String> onSample(Sample sample) {
         if (sample.attempt != mAttempt) {
-            // The video before ended in its start (e.g. the next one started): what it played of it. Another format of the same video
-            // is measured on its own.
+            // The video before ended in its start (e.g. the next one started): what it played of it. So did the start's format when
+            // the app switched another in the player (see #onFormatSwitched): its start was of the format it opened with, and the next
+            // one's first seconds aren't. HQ5FT4V7 SSWq1bVH_OQ: 1080p60 dropped 109 of 422 frames in its 7 s on a 720p TV and was lowered
+            // to 720p60, and the start's record had the 720p's first 10 s instead, 616 rendered and 14 dropped. Another format of the
+            // same video by a reload is measured on its own: it's a start of its own.
             boolean isSameVideo = Helpers.equals(sample.videoId, mVideoId);
-            StartFrames early = isSameVideo ? null : endStart();
+            // The switch is told before its tracks change the attempt, maybe a sample sooner (see #isSwitchWait)
+            boolean isSwitched = mIsSwitchAttemptDue && (mIsSwitchDue || isSwitchWait(sample));
+            mIsSwitchAttemptDue = false;
+            StartFrames early = !isSameVideo || isSwitched ? endStart() : null;
+            // The start played some of the format before, or all of it: the switched-to one's first seconds aren't a start, its catch-up
+            // drops among them (see ExoPlayerController#maybeAddSpeedDrops). One switched before anything played is the start's.
+            boolean isStartOver = isSameVideo && isSwitched && mIsStartMeasured;
             reset(sample.attempt);
             mStartFrames = early;
+            mIsStartMeasured = isStartOver;
 
             // A prepare's resume was the format's before (see onStarted): this one never played
             if (!isSameVideo || RESUMED_BY_PREPARE.equals(mResumedBy)) {
@@ -786,7 +820,7 @@ public final class PlaybackHealth {
             checkDrops(sample, result);
         }
 
-        if (sample.hasAudio && !sample.isMuted && (isSilentFromStart(sample) || sample.silentMs >= LONG_SILENT_MS)) {
+        if (sample.hasAudio && !sample.isMuted && (isSilentFromStart(sample) || isLongSilenceOfVideo(sample))) {
             if (mSoundBuffersSilent < 0) {
                 mSoundBuffersSilent = sample.soundBuffers;
             }
@@ -1253,6 +1287,7 @@ public final class PlaybackHealth {
     public void onFormatSwitched(boolean isVideo) {
         mIsSwitchCatchUpDue |= isVideo;
         mIsSwitchDue = true;
+        mIsSwitchAttemptDue = true;
     }
 
     /**
@@ -1267,7 +1302,30 @@ public final class PlaybackHealth {
      * frames on
      */
     public boolean isDropsOfStart(long nowMs) {
-        return mPlayedMs - getDropsWindowMs(nowMs) <= START_TICK_MS * 2;
+        // Less the time the window's first sample ran late: the main thread held before it, and the window began that much later into
+        // the play. M9VD87Y0 #2: a 527 ms hold made the first sample 710 ms late, 1201 ms into the play, and the drops after it weren't
+        // the start's.
+        return mPlayedMs - getDropsWindowMs(nowMs) - getDropsWindowLateMs() <= START_TICK_MS * 2;
+    }
+
+    /**
+     * How late the first sample of the drops' window ran (see #getDropsWindow), the main thread held before it: the hold ended in the
+     * time before the window, which its drops may be the catch-up of. 0 when it ran in time, or it isn't known.
+     */
+    public long getDropsWindowLateMs() {
+        long[] first = mFrames.peekFirst();
+
+        if (first == null) {
+            return 0;
+        }
+
+        for (long[] late : mLateSamples) {
+            if (late[0] == first[0]) {
+                return Math.max(0, late[1]);
+            }
+        }
+
+        return 0;
     }
 
     /**

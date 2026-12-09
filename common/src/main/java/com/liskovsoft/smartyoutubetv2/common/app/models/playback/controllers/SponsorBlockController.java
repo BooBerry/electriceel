@@ -33,6 +33,14 @@ public class SponsorBlockController extends BasePlayerController {
     private static final String TAG = SponsorBlockController.class.getSimpleName();
     private static final long POLL_INTERVAL_MS = 1_000;
     private static final int CONTENT_BLOCK_ID = 144;
+    /**
+     * A segment that ends this near the video's end runs to it (see #getSkipToEndStartMs)
+     */
+    private static final long SKIP_TO_END_SLACK_MS = 2_000;
+    /**
+     * A skip goes on through the next segment when it begins this soon after the skip's end (see #findMatchedSegments)
+     */
+    private static final long CHAIN_GAP_MS = 3_000;
     private MediaItemService mMediaItemService;
     private List<SponsorSegment> mActiveSegments;
     private long mLastSkipPosMs;
@@ -216,11 +224,78 @@ public class SponsorBlockController extends BasePlayerController {
             getPlayer().setSeekBarSegments(toSeekBarSegments(segments));
         }
         if (getSponsorBlockData().isActionsEnabled()) {
+            // A skip to the end may end the video sooner: when the next one's formats are fetched (see #getSkipToEndStartMs). Once the
+            // watch below runs.
+            Utils.post(this::onSkipsChanged);
             // Warn. Try to not access player object here.
             // Or you'll get "Player is accessed on the wrong thread" error.
             return RxHelper.interval(POLL_INTERVAL_MS, TimeUnit.MILLISECONDS);
         } else {
             return Observable.empty();
+        }
+    }
+
+    /**
+     * Where a skip the app makes by itself (SKIP_ONLY, SKIP_WITH_TOAST) that runs to the video's end begins: the video ends there for what
+     * plays next (see VideoLoaderController#prefetchNextIfNeeded). -1 for none, and when the segments aren't watched.
+     */
+    public long getSkipToEndStartMs() {
+        List<SponsorSegment> segments = mActiveSegments;
+        Video video = getVideo();
+
+        if (segments == null || getPlayer() == null || video == null || !Helpers.equals(mVideoId, video.videoId)
+                || !RxHelper.isAnyActionRunning(mSegmentsAction)) {
+            return -1;
+        }
+
+        long durationMs = getPlayer().getDurationMs();
+
+        if (durationMs <= 0) {
+            return -1;
+        }
+
+        List<SponsorSegment> all = new ArrayList<>(segments);
+        SponsorSegment first = null;
+
+        for (SponsorSegment segment : all) {
+            if (isAutoSkip(segment) && segment.getEndMs() >= durationMs - SKIP_TO_END_SLACK_MS
+                    && (first == null || segment.getStartMs() < first.getStartMs())) {
+                first = segment;
+            }
+        }
+
+        // The segments a skip goes on from into it, one after another (see #findMatchedSegments): the skip begins at the first of them.
+        // On the emulator, XkELKJA4qpA's self-promo at 14:24.9 went on into its outro at 14:40.9, 2.4 s after it, in one skip to the end.
+        for (boolean isChained = first != null; isChained; ) {
+            isChained = false;
+
+            for (SponsorSegment segment : all) {
+                if (isAutoSkip(segment) && segment.getStartMs() < first.getStartMs()
+                        && isPositionInsideSegment(segment.getEndMs() + CHAIN_GAP_MS, first)) {
+                    first = segment;
+                    isChained = true;
+                    break;
+                }
+            }
+        }
+
+        return first != null ? first.getStartMs() : -1;
+    }
+
+    /**
+     * The app skips the segment by itself (SKIP_ONLY, SKIP_WITH_TOAST)
+     */
+    private boolean isAutoSkip(SponsorSegment segment) {
+        int action = getSponsorBlockData().getAction(segment.getCategory());
+
+        return action == SponsorBlockData.ACTION_SKIP_ONLY || action == SponsorBlockData.ACTION_SKIP_WITH_TOAST;
+    }
+
+    private void onSkipsChanged() {
+        VideoLoaderController loader = getController(VideoLoaderController.class);
+
+        if (loader != null) {
+            loader.onVideoEndChanged();
         }
     }
 
@@ -379,7 +454,7 @@ public class SponsorBlockController extends BasePlayerController {
                 }
             } else {
                 SponsorSegment lastSegment = foundSegment.get(foundSegment.size() - 1);
-                if (isSkipAction && isPositionInsideSegment(lastSegment.getEndMs() + 3_000, segment)) {
+                if (isSkipAction && isPositionInsideSegment(lastSegment.getEndMs() + CHAIN_GAP_MS, segment)) {
                     foundSegment.add(segment);
                 }
             }

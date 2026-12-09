@@ -14,6 +14,7 @@ import com.google.android.exoplayer2.upstream.DataSpec;
 import com.google.android.exoplayer2.upstream.Loader;
 import com.google.android.exoplayer2.upstream.TransferListener;
 import com.liskovsoft.sharedutils.mylogger.Log;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.InitResends;
 
 import java.io.IOException;
 import java.io.InterruptedIOException;
@@ -37,7 +38,10 @@ import java.util.concurrent.TimeUnit;
  * the second has the engine's timeouts.<br/>
  * A first try with no headers, no connection or one stuck in TLS, is sent again on the stream's next host (see SabrNextHost), which the
  * stream's next requests go to as well: on the same host it hung as the first did (GCGHXXNM lU4CBJN8QJc and F9roB6vIFBw: server 1 dead,
- * server 2 answered in 92-137 ms). One whose headers came, its body held, is sent again on the same host.<br/>
+ * server 2 answered in 92-137 ms). So is an init whose headers came and its body was held: the same host held the try after it too
+ * (ZDE2XT95 wHkQTZDTu3A: both tries of each init on server 1 answered at the same instant, 4.05 s in; BPK85E69 phSAiVI8BNY: a body held
+ * 3.6 s, the same host's second try 1.1 s), where the next host answered at once (ZDE2XT95 ENHyi5kZ_kE: server 3). On the same host
+ * when the stream has no other.<br/>
  * The first media request after a seek is sent again the same way when its headers don't come in that while: the playback waits for it
  * as a start waits for the init (Q3MW53RV #1: both loads after a seek unopened for 6.8 s and 9.6 s, the stall called 21 s in). Its
  * answer is its headers: a media response's body takes long when it's large.<br/>
@@ -171,9 +175,9 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
             return done.length;
         }
 
-        // No headers: on the stream's next host. Headers that came, the body held: the host answers, on the same one.
+        // No headers, or an init's body held: on the stream's next host, else on another connection to the same one (see the class's)
         boolean isOpened = first.isOpened();
-        String nextUrl = isOpened ? null : getNextHostUrl(dataSpec);
+        String nextUrl = getNextHostUrl(dataSpec);
         DataSpec secondSpec = nextUrl != null ? dataSpec.withUri(Uri.parse(nextUrl)) : dataSpec;
         Log.d(TAG, "%s not answered in %s ms (%s): sent again %s", isInit ? "Init request" : "Media request after a seek", firstTryMs,
                 isOpened ? "headers came, no body" : "no headers",
@@ -182,6 +186,10 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
         if (nextUrl != null) {
             cut.onMoved(dataSpec.uri.toString());
         }
+
+        // A row of the start's (see InitResends): on the load's thread, which names the load
+        String nextHost = nextUrl != null ? secondSpec.uri.getHost() : null;
+        cut.onResent(InitResends.onResent(Loader.getCurrentLoadable(), firstTryMs, isOpened, nextHost));
 
         first.abandon();
         replacePrimary();
@@ -320,9 +328,18 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
          */
         @Nullable
         private String mMovedFromUrl;
+        /**
+         * The start's row of it (see InitResends), told when the first answered first
+         */
+        @Nullable
+        private InitResends.Resend mResend;
 
         synchronized void onMoved(String firstUrl) {
             mMovedFromUrl = firstUrl;
+        }
+
+        synchronized void onResent(InitResends.Resend resend) {
+            mResend = resend;
         }
 
         synchronized void onSecondOpened() {
@@ -343,6 +360,10 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
 
             Log.d(TAG, "A request cut short answered before the one sent again: none cut short for %s ms", CUTS_OFF_MS);
             sCutsOffUntilMs = SystemClock.elapsedRealtime() + CUTS_OFF_MS;
+
+            if (mResend != null) {
+                mResend.onFirstAnswered();
+            }
 
             if (mMovedFromUrl != null) {
                 // Its host answers, slowly: the next playbacks of this run don't skip it for half an hour (the stream stays where it
