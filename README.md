@@ -41,7 +41,22 @@
 </table>
 
 ## Description
-Electric Eel is a fork of [SmartTube](https://github.com/yuliskov/SmartTube), and is a free and open-source media client for Android TVs and TV boxes.
+This is a personal fork of [Electric Eel](https://github.com/cygnusx-1-org/electriceel) with additional features, on the `forbidden-fruit` branch. Electric Eel is a fork of [SmartTube](https://github.com/yuliskov/SmartTube), and is a free and open-source media client for Android TVs and TV boxes.
+
+### Additional features in this fork
+- Reworked auto frame rate (AFR): display modes matched by size and rate, seamless (QMS) switching where the display supports it, and an "Automatic" pause while the display switches
+- AFR tells 59.94 from 60 fps by timing the video's frames, and falls back to the NTSC rates when the exact one is missing
+- AFR option to keep the refresh rate after leaving the player (any refresh rate, or a minimum)
+- AFR options to skip chosen video frame rates or display refresh rates
+- AFR backend and status, the surface frame rate and the audio sample rate in the stats overlay
+- Keep audio alive: plays silence while the app is open so a soundbar or receiver doesn't go idle (Settings > Player > Audio, off by default)
+- Live stream buffer: 60, 30, 15, 10, 5 or 2 seconds behind live, or no buffer (Settings > Player > Video)
+- Live indicator as a button (Setup player buttons, off by default)
+- Shorts start from their beginning like YouTube, with Remember position of Shorts to resume them (Settings > Player > Misc options, off by default)
+- Modern skin: YouTube's badges as chips on the cards ("New", "4K")
+- Modern skin: the channel page header like YouTube's: the channel's avatar, @handle and subscribers, and a shortened description that opens in full in a side panel
+- Modern skin: badges in the player for the playing tracks: resolution, HDR, frame rate, video codec and audio codec
+- Modern and Hybrid skins: fast scrolling in the Channels list: hold Up or Down to speed up, Page Up/Down or Channel Up/Down to move a page
 
 ## Features
 - Hybrid, Modern, and Classic skins
