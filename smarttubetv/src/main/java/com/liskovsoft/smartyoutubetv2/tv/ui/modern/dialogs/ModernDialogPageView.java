@@ -856,6 +856,11 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
     }
 
     @Override
+    public boolean isPage() {
+        return true;
+    }
+
+    @Override
     public int getViewId() {
         return mId;
     }

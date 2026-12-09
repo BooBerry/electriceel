@@ -101,6 +101,13 @@ public class ModernDialogActivity extends AppDialogActivity {
     @Override
     protected AppDialogView onCreateDialogView() {
         PageRequest request = mIsRecreatedPage ? new PageRequest(mRecreatedPath) : consumePageRequest();
+        AppDialogPresenter presenter = AppDialogPresenter.instance(this);
+
+        // Asked by the dialog itself, where it is: a page opened again as it was, e.g. Updates, back from the notes of a release
+        // (see AppDialogPresenter.enablePage)
+        if (request == null && presenter.isPageEnabled()) {
+            request = new PageRequest(presenter.getTitlePath());
+        }
 
         if (request == null) {
             return super.onCreateDialogView();
@@ -110,7 +117,6 @@ public class ModernDialogActivity extends AppDialogActivity {
         mPage = new ModernDialogPageView(this, request.path);
         setContentView(mPage);
 
-        AppDialogPresenter presenter = AppDialogPresenter.instance(this);
         presenter.setView(mPage);
         ModernDialogPageView.State state = mIsRecreatedPage ? sRecreatedState : null;
         sRecreatedState = null;
