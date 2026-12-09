@@ -24,6 +24,7 @@ import com.google.android.exoplayer2.source.MediaSourceEventListener.MediaLoadDa
 import com.google.android.exoplayer2.source.MediaSource;
 import com.google.android.exoplayer2.source.MergingMediaSource;
 import com.google.android.exoplayer2.source.TrackGroupArray;
+import com.google.android.exoplayer2.source.sabr.SabrInitParts;
 import com.google.android.exoplayer2.source.sabr.SabrMediaSource;
 import com.google.android.exoplayer2.source.sabr.SabrSegmentTimes;
 import com.google.android.exoplayer2.source.sabr.manifest.SabrManifest;
@@ -57,6 +58,7 @@ import com.liskovsoft.smartyoutubetv2.common.exoplayer.ExoMediaSourceFactory;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.errors.LiveSegmentsGone;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.errors.TrackErrorFixer;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.CensoredWords.Range;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.FrameDropCodecs;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.FrameStepper;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.KeyframeResume;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.RangeMuter;
@@ -93,6 +95,12 @@ public class ExoPlayerController implements Player.EventListener {
      * Before the drops' window of a start, a hold this long before it counts too (see #isDropsAtHold)
      */
     private static final long START_HOLD_LOOKBACK_MS = 1_000;
+    /**
+     * Of a start's first 10 s faster than 1x, the frames dropped that count it against its kind (see #maybeAddSpeedDrops): under a
+     * frame_drops report's quarter of the frames, over what a kind that keeps up drops (VP9 1080p75 on the Sansui: 9 of 808)
+     */
+    private static final double START_SPEED_DROPS_RATIO = 0.05;
+    private static final int START_SPEED_DROPS_MIN = 20;
     private final Context mContext;
     private final ExoMediaSourceFactory mMediaSourceFactory;
     private final TrackSelectorManager mTrackSelectorManager;
@@ -296,6 +304,15 @@ public class ExoPlayerController implements Player.EventListener {
             // A SABR segment's start, as its media header said (the chunk's own was guessed when asked for), -1 when none came. Taken once:
             // for the formats tried and the start's record.
             long segmentStartMs = isTimedLoad(mediaLoadData) ? SabrSegmentTimes.take(loadEventInfo.dataSpec.uri.toString()) : -1;
+
+            // What a SABR init response held, for the start's row of an init asked for again (see SabrInitParts). Taken once.
+            if (mediaLoadData.dataType == C.DATA_TYPE_MEDIA_INITIALIZATION) {
+                String initParts = SabrInitParts.take(loadEventInfo.dataSpec.uri.toString());
+
+                if (isTimedLoad(mediaLoadData)) {
+                    VideoStarts.onInitParts(isVideoLoad(mediaLoadData), mediaLoadData.trackType == C.TRACK_TYPE_AUDIO, initParts);
+                }
+            }
 
             if (mediaLoadData.dataType == C.DATA_TYPE_MEDIA) {
                 boolean isVideo = isVideoLoad(mediaLoadData);
@@ -907,7 +924,11 @@ public class ExoPlayerController implements Player.EventListener {
 
         // The start's drops: a hold just before it began to play counts too, its frames late from the first. 3JX6THBE #1 and 7ZBXTZ05 #1:
         // a 577 ms Choreographer frame ended 0.2 s before playing, and the start's burst of 36 of 106 frames was taken for the codec's.
-        long lookBackMs = mHealth.getDropsWindowMs(nowMs) + (mHealth.isDropsOfStart(nowMs) ? START_HOLD_LOOKBACK_MS : 0);
+        // The window's first sample ran late too when the main thread held just before it: the hold ended in that gap. M9VD87Y0 #2: a
+        // 527 ms hold (layout 483 ms) ended 18 ms before the window, its first sample 710 ms late, and the 40 frames of its catch-up at
+        // 1.5x were taken for AV1's: the codec was switched and counted against for 30 days.
+        long lookBackMs = mHealth.getDropsWindowMs(nowMs) + (mHealth.isDropsOfStart(nowMs) ? START_HOLD_LOOKBACK_MS : 0)
+                + mHealth.getDropsWindowLateMs();
 
         // Any hold that ended in the window (or goes on): the longest since the prepare, below, misses a shorter one in the window when
         // a longer one came before it
@@ -946,10 +967,52 @@ public class ExoPlayerController implements Player.EventListener {
         }
     }
 
-    private static void onStartFrames(@Nullable PlaybackHealth.StartFrames frames) {
+    private void onStartFrames(@Nullable PlaybackHealth.StartFrames frames) {
         if (frames != null) {
             VideoStarts.onFrames(frames);
+            maybeAddSpeedDrops(frames);
         }
+    }
+
+    /**
+     * Faster than 1x, a start's first 10 s dropped START_SPEED_DROPS_RATIO of its frames or more, the device not held: the kind playing
+     * drops at that rate (see FrameDropCodecs), though under what a frame_drops report takes. M9VD87Y0 at 1.5x: AV1 1080p50 was
+     * reported and swapped for AVC, which dropped 81 of 802 frames in its first 10 s and 858 over 15 min, never reported, so AVC was
+     * never counted, and #applySpeedCodec (ErrorFixerController) never went to the next size down. Not a start that held: a hold of the
+     * audio clock (ZDE2XT95's SHIELD dropped 9-44 frames after each 496 ms one), of the main thread or a late sample (M9VD87Y0 #2's 40
+     * frames after a 527 ms hold), a still picture, or a skip to a keyframe. Not a card's preview, nor tunneled (its frames aren't all
+     * counted). Of a whole 10 s only: one ended sooner by a format switch was of the format before.
+     */
+    private void maybeAddSpeedDrops(PlaybackHealth.StartFrames frames) {
+        float speed = PlaybackSpeed.get();
+        long total = frames.renderedFrames + frames.droppedFrames;
+        PlaybackHealth.StartAudioClock audio = frames.audioClock;
+
+        if (mIsEmbed || mPlayer == null || speed <= 1 || frames.videoId == null || !frames.isWhole() || VideoDecoderState.isTunneling()
+                || total <= 0 || frames.droppedFrames < START_SPEED_DROPS_MIN || frames.droppedFrames < START_SPEED_DROPS_RATIO * total
+                || frames.droppedToKeyframes > 0 || frames.longestFrozenMs >= DROPS_HOLD_MS || (audio != null && audio.holdReleases > 0)) {
+            return;
+        }
+
+        long nowMs = SystemClock.elapsedRealtime();
+
+        // Its 10 s and the lookback before them, as #isDropsAtHold's
+        if (MainThreadHolds.getLongestHoldSince(nowMs - frames.playedMs - START_HOLD_LOOKBACK_MS) >= DROPS_HOLD_MS
+                || mHealth.getLongestLateMs(nowMs) >= DROPS_HOLD_MS) {
+            return;
+        }
+
+        Format format = mPlayer.getVideoFormat();
+        String codec = format != null && format.codecs != null ? TrackSelectorUtil.codecNameShort(format.codecs) : null;
+        int size = format != null ? Math.min(format.width, format.height) : -1;
+
+        if (codec == null || size <= 0 || format.frameRate <= 0) {
+            return;
+        }
+
+        String kind = FrameDropCodecs.kindOf(codec, size, format.frameRate, speed);
+        int videos = FrameDropCodecs.add(mContext, kind, frames.videoId);
+        Log.d(TAG, "The start dropped %s of %s frames at %sx: %s, on %s videos", frames.droppedFrames, total, speed, kind, videos);
     }
 
     private static JSONArray toJson(List<long[]> rows) {

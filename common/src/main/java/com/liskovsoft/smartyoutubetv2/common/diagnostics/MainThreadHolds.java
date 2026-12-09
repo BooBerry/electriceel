@@ -85,10 +85,26 @@ public final class MainThreadHolds {
     @Nullable
     private static String sScreenLongest;
     /**
-     * The holds of MIN_HOLD_MS and more that ended this long ago at most are kept (see #getLongestHoldSince)
+     * From the player's engine up to the formats reaching it (see #onFormatsWaiting): every message counts, held long or not. ZDE2XT95's
+     * cached opens had their formats 185-245 ms after the click, 54-121 ms after the screen was up, and BPK85E69's 91-112 ms, with nothing
+     * to tell what ran meanwhile.
      */
     @VisibleForTesting
-    static final long HOLD_HISTORY_MS = 10_000;
+    static final long FORMATS_WATCH_MS = 10_000;
+    private static final Runnable sStopFormats = MainThreadHolds::stopFormats;
+    private static boolean sIsFormatsWatching;
+    private static long sFormatsFromMs = -1;
+    private static int sFormatsMessages;
+    private static long sFormatsLongestMs;
+    @Nullable
+    private static String sFormatsLongest;
+    /**
+     * The holds of MIN_HOLD_MS and more that ended this long ago at most are kept (see #getLongestHoldSince): a start's first 10 s of
+     * play and the second before them, read once they've played (see ExoPlayerController#maybeAddSpeedDrops), with its buffering and
+     * pauses between
+     */
+    @VisibleForTesting
+    static final long HOLD_HISTORY_MS = 20_000;
     /**
      * Of those: when each ended (the clock's time) and how long it was, the oldest first
      */
@@ -203,7 +219,7 @@ public final class MainThreadHolds {
             sLongestFrameAtMs = -1;
         }
 
-        if (!sIsWatching && !sIsScreenWatching) {
+        if (!sIsWatching && !sIsScreenWatching && !sIsFormatsWatching) {
             sDispatchMs = -1;
             sDispatching = null;
         }
@@ -368,7 +384,7 @@ public final class MainThreadHolds {
             sHandler.removeCallbacks(sStopScreen);
             sHandler.postDelayed(sStopScreen, SCREEN_WATCH_MS);
 
-            if (!sIsWatching && !sIsScreenWatching) {
+            if (!sIsWatching && !sIsScreenWatching && !sIsFormatsWatching) {
                 // Its first line is of the message going on now: not timed
                 sDispatchMs = -1;
                 sDispatching = null;
@@ -405,6 +421,64 @@ public final class MainThreadHolds {
     }
 
     /**
+     * The player's engine is up and the video's formats are to reach it: the main thread's messages till then are watched, till
+     * #takeFormatsWait or FORMATS_WATCH_MS at most
+     */
+    public static void onFormatsWaiting() {
+        sFormatsMessages = 0;
+        sFormatsLongestMs = 0;
+        sFormatsLongest = null;
+        sFormatsFromMs = sClock.now();
+
+        try {
+            Looper looper = Looper.getMainLooper();
+
+            if (sHandler == null) {
+                sHandler = new android.os.Handler(looper);
+            }
+
+            sHandler.removeCallbacks(sStopFormats);
+            sHandler.postDelayed(sStopFormats, FORMATS_WATCH_MS);
+
+            if (!sIsWatching && !sIsScreenWatching && !sIsFormatsWatching) {
+                // Its first line is of the message going on now: not timed
+                sDispatchMs = -1;
+                sDispatching = null;
+            }
+
+            looper.setMessageLogging(sPrinter);
+            sIsFormatsWatching = true;
+        } catch (RuntimeException e) {
+            // Diagnostics only
+            sIsFormatsWatching = false;
+        }
+    }
+
+    /**
+     * The formats reached the player (told from inside the message that brought them, not counted): the messages that ran before it since
+     * #onFormatsWaiting, e.g. "4 messages before, the longest 85 ms by Handler (android.view.Choreographer$FrameHandler)…". Null when
+     * not watched, or none ran.
+     */
+    @Nullable
+    public static String takeFormatsWait() {
+        if (!sIsFormatsWatching) {
+            return null;
+        }
+
+        int messages = sFormatsMessages;
+        long longestMs = sFormatsLongestMs;
+        String longest = sFormatsLongest;
+        stopFormats();
+
+        if (messages == 0) {
+            return null;
+        }
+
+        return String.format(java.util.Locale.US, "%d message%s before, the longest %d ms by %s", messages, messages == 1 ? "" : "s",
+                longestMs, shorten(longest));
+    }
+
+    /**
      * Without the objects' hash codes, e.g. "Handler (android.app.ActivityThread$H) null: 159"
      */
     @VisibleForTesting
@@ -419,6 +493,23 @@ public final class MainThreadHolds {
 
         sIsWatching = false;
         stopTimingFrames();
+        stopLogging();
+    }
+
+    private static void stopFormats() {
+        if (!sIsFormatsWatching) {
+            return;
+        }
+
+        sIsFormatsWatching = false;
+        sFormatsMessages = 0;
+        sFormatsLongestMs = 0;
+        sFormatsLongest = null;
+
+        if (sHandler != null) {
+            sHandler.removeCallbacks(sStopFormats);
+        }
+
         stopLogging();
     }
 
@@ -442,7 +533,7 @@ public final class MainThreadHolds {
      * Neither watch goes on: the looper builds no line for its messages
      */
     private static void stopLogging() {
-        if (sIsWatching || sIsScreenWatching) {
+        if (sIsWatching || sIsScreenWatching || sIsFormatsWatching) {
             return;
         }
 
@@ -487,6 +578,15 @@ public final class MainThreadHolds {
             if (sIsScreenWatching && sDispatchMs >= sScreenFromMs && heldMs > sScreenLongestMs) {
                 sScreenLongestMs = heldMs;
                 sScreenLongest = sDispatching;
+            }
+
+            if (sIsFormatsWatching && sDispatchMs >= sFormatsFromMs) {
+                sFormatsMessages++;
+
+                if (heldMs >= sFormatsLongestMs) {
+                    sFormatsLongestMs = heldMs;
+                    sFormatsLongest = sDispatching;
+                }
             }
 
             sDispatchMs = -1;
@@ -573,6 +673,8 @@ public final class MainThreadHolds {
     static void resetForTesting() {
         stop();
         stopScreen();
+        stopFormats();
+        sFormatsFromMs = -1;
         sLongestMs = 0;
         sLongest = null;
         sLongestAtMs = -1;

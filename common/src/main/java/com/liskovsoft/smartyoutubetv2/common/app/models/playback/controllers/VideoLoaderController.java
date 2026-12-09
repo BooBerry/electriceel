@@ -142,6 +142,7 @@ public class VideoLoaderController extends BasePlayerController {
     private CensoredWordsController mCensoredWordsController;
     private EndScreenController mEndScreenController;
     private VideoStateController mVideoStateController;
+    private SponsorBlockController mSponsorBlockController;
     private Disposable mFormatInfoAction;
     /**
      * The streams of the SABR video playing, fetched again to play on with (see refreshStreams)
@@ -347,6 +348,7 @@ public class VideoLoaderController extends BasePlayerController {
         mCensoredWordsController = getController(CensoredWordsController.class);
         mEndScreenController = getController(EndScreenController.class);
         mVideoStateController = getController(VideoStateController.class);
+        mSponsorBlockController = getController(SponsorBlockController.class);
     }
 
     @Override
@@ -1914,7 +1916,18 @@ public class VideoLoaderController extends BasePlayerController {
         }
 
         float speed = player.getSpeed() > 0 ? player.getSpeed() : 1.0f;
-        long untilMs = (long) ((durationMs - player.getPositionMs() - PREFETCH_BEFORE_END_MS) / speed);
+        long positionMs = player.getPositionMs();
+        long endMs = durationMs;
+        // A skip that runs to the end ends the video where it begins (SponsorBlock's outro, its credits): the lead is of that. BPK85E69
+        // _WGVY3EIX2M: the video before skipped from 27:45 to 28:05.5 of 28:05.6, past the point 20 s before its end, so the prefetch
+        // began 0.1 s before it ended, and the autoplay waited 1.1 s for it.
+        long skipFromMs = mSponsorBlockController != null ? mSponsorBlockController.getSkipToEndStartMs() : -1;
+
+        if (skipFromMs >= 0) {
+            endMs = Math.min(endMs, Math.max(skipFromMs, positionMs));
+        }
+
+        long untilMs = (long) ((endMs - positionMs - PREFETCH_BEFORE_END_MS) / speed);
 
         if (untilMs > 0) {
             Utils.postDelayed(mPrefetchNext, untilMs);
@@ -1922,6 +1935,14 @@ public class VideoLoaderController extends BasePlayerController {
         }
 
         prefetchNext(getVideoAtEnd());
+    }
+
+    /**
+     * Where the video ends changed (e.g. SponsorBlock's segments came, see SponsorBlockController#getSkipToEndStartMs): when to fetch the
+     * next video's formats is looked at again
+     */
+    public void onVideoEndChanged() {
+        prefetchNextIfNeeded();
     }
 
     /**
@@ -2012,7 +2033,9 @@ public class VideoLoaderController extends BasePlayerController {
 
         Log.d(TAG, "Fetching the formats of the focused video: %s", videoId);
         sFocusPrefetchVideoId = videoId;
-        sFocusPrefetchAction = RxHelper.execute(YouTubeServiceManager.instance().getMediaItemService().prefetchFormatInfoObserve(videoId),
+        // Named as the focused card's in a start's lock wait (see FormatInfoWrapper#LOCK_FOCUS_PREFETCH in MediaServiceCore)
+        Observable<Void> prefetch = YouTubeServiceManager.instance().getMediaItemService().prefetchFocusedFormatInfoObserve(videoId);
+        sFocusPrefetchAction = RxHelper.execute(prefetch,
                 error -> {
                     Log.e(TAG, "Can't fetch the formats of the focused video: %s", error.getMessage());
                     onFocusPrefetchEnded();

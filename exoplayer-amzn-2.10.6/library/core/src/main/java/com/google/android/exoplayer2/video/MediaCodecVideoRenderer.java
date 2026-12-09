@@ -282,6 +282,11 @@ public class MediaCodecVideoRenderer extends MediaCodecRenderer {
         playClearSamplesWithoutKeys,
         enableDecoderFallback,
         /* assumedMinimumCodecOperatingRate= */ 30);
+    // MOD: the frames before a seek's position aren't shown, whatever timestamps the decoder puts out (see MediaCodecRenderer). PB228QS1:
+    // a Hisense's OMX.amlogic.avc.decoder.awesome put out about two frames per frame of 25-30 fps AVC (22 of its 67 starts 1.9-2.9x the
+    // frames their time holds), the extra ones with timestamps never queued: resumes to 5:47-36:33 showed a frame from before the
+    // position after 2 decode-only ones, read as the decoder there already, then dropped 91-176 frames as late.
+    setDecodeOnlyBeforeResetPosition(true);
     this.allowedJoiningTimeMs = allowedJoiningTimeMs;
     this.maxDroppedFramesToNotify = maxDroppedFramesToNotify;
     this.context = context.getApplicationContext();
