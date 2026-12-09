@@ -18,6 +18,7 @@ import com.google.android.exoplayer2.text.SubtitleCues;
 import com.google.android.exoplayer2.text.webvtt.WebvttCue;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.regex.Pattern;
 
@@ -126,6 +127,53 @@ public final class StyledCaptions {
         }
 
         return result;
+    }
+
+    /**
+     * Whether the cues placed (see #place) are apart: the one at the top starts at its line, those at the bottom end the subtitle
+     * position setting's fraction of the screen above its bottom (see SubtitleView#setBottomPaddingFraction). Each takes a few lines,
+     * so with their line and that fraction under half the screen together, neither is drawn over the other. A top one placed by
+     * lines below the first isn't told apart.
+     *
+     * @param bottomPosition the subtitle position setting, a fraction of the screen's height
+     */
+    static boolean areApart(@NonNull List<Cue> placed, float bottomPosition) {
+        if (placed.size() < 2) {
+            return true;
+        }
+
+        Cue top = placed.get(0);
+        float topLine = top.lineType == Cue.LINE_TYPE_FRACTION ? top.line : top.line == 0 ? 0 : 0.5f;
+
+        return topLine + bottomPosition < 0.5f;
+    }
+
+    /**
+     * The cues as one, their lines one under the other in their order, where a cue without a place of its own is shown: for cues that
+     * would be drawn over each other there, e.g. all in the middle at the bottom (see SubtitleManager#forceCenterAlignment), as
+     * WebvttSubtitle#getCues puts those of a WebVTT file without a place together. A cue without text has nothing to show.
+     */
+    static List<Cue> together(@NonNull List<Cue> cues) {
+        SpannableStringBuilder text = null;
+        Cue first = null;
+
+        for (Cue cue : cues) {
+            if (cue.text == null || cue.text.length() == 0) {
+                continue;
+            }
+
+            if (first == null) {
+                first = cue;
+            } else {
+                text = append(text != null ? text : new SpannableStringBuilder(first.text), cue.text);
+            }
+        }
+
+        if (text != null) {
+            return Collections.singletonList(new Cue(text));
+        }
+
+        return first != null ? Collections.singletonList(first) : Collections.emptyList();
     }
 
     /**
