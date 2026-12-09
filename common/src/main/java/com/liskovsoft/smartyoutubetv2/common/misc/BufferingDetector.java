@@ -26,6 +26,13 @@ public class BufferingDetector {
     }
 
     public void onStartBuffering() {
+        // The start's loading goes on, timed from where it began: a seek of its own before it played (a resume's, its keyframe's, see
+        // ErrorFixerController#onSeekEnd) doesn't start it over. PB228QS1 XUwkOmZLyOo: the app's keyframe seek 9.8 s into a start that
+        // never played began its 20 s anew, and the user left at 22.7 s with no fix tried.
+        if (isStartBuffering()) {
+            return;
+        }
+
         // The device's uptime: a wall clock set meanwhile (e.g. at boot) would move the totals
         long currentTimeMs = SystemClock.elapsedRealtime();
         if (mBeginTimeMs == 0 || currentTimeMs - mBeginTimeMs > BUFFERING_WINDOW_MS) {
@@ -65,6 +72,13 @@ public class BufferingDetector {
 
     public boolean isPlayable() {
         return mIsPlayable;
+    }
+
+    /**
+     * The video hasn't played since it was set (see #start), and its loading is timed (see #onStartBuffering)
+     */
+    public boolean isStartBuffering() {
+        return !mIsPlayable && mStartTimeMs > 0;
     }
 
     private void onLongBuffering() {

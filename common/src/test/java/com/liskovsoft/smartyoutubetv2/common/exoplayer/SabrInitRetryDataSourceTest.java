@@ -17,6 +17,7 @@ import com.google.android.exoplayer2.source.sabr.SabrNextHost;
 import com.google.android.exoplayer2.upstream.DataSource;
 import com.google.android.exoplayer2.upstream.DataSpec;
 import com.google.android.exoplayer2.upstream.TransferListener;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.InitResends;
 
 import org.junit.After;
 import org.junit.Before;
@@ -66,6 +67,7 @@ public class SabrInitRetryDataSourceTest {
     public void setUp() {
         SabrInitRetryDataSource.resetCutsOff();
         GoogleVideoHosts.clearFailedNetworks();
+        InitResends.resetForTesting();
     }
 
     @After
@@ -75,6 +77,8 @@ public class SabrInitRetryDataSourceTest {
         }
 
         GoogleVideoHosts.clearFailedNetworks();
+        // The re-sends told to the start's record (see InitResends): a VideoStarts test reads them
+        InitResends.resetForTesting();
     }
 
     @Test
@@ -139,14 +143,15 @@ public class SabrInitRetryDataSourceTest {
     }
 
     /**
-     * Sent again where it was: a first try whose headers came, its body held (its host answers), without the next host asked; and one
-     * with no headers whose stream didn't move (offline, no other host, see DefaultSabrChunkSource#moveToNextHost) or couldn't
+     * A first try whose headers came, its body held, is sent again on the next host too: the same host held the try after it as well
+     * (ZDE2XT95 wHkQTZDTu3A, BPK85E69 phSAiVI8BNY). Sent again where it was: one with no headers whose stream didn't move (offline, no
+     * other host, see DefaultSabrChunkSource#moveToNextHost) or couldn't.
      */
     @Test
-    public void aTryIsSentAgainWhereItWasWhenItHadHeadersOrTheStreamDidntMove() throws Exception {
+    public void aTryWithItsBodyHeldIsSentAgainOnTheNextHostAndWhereItWasWhenTheStreamDidntMove() throws Exception {
         FakeSource held = new FakeSource(true);
-        FakeSource sameHost = new FakeSource(false);
-        DataSource source = SabrInitRetryDataSource.create(factory(held, sameHost), 200);
+        FakeSource nextHost = new FakeSource(false);
+        DataSource source = SabrInitRetryDataSource.create(factory(held, nextHost), 200);
         List<String> moves = new ArrayList<>();
         ((SabrNextHost.Receiver) source).setNextHost(url -> {
             moves.add(url);
@@ -155,8 +160,8 @@ public class SabrInitRetryDataSourceTest {
 
         source.open(INIT);
 
-        assertTrue(moves.isEmpty());
-        assertEquals(INIT.uri, sameHost.mOpenedSpec.uri);
+        assertEquals(Collections.singletonList(INIT.uri.toString()), moves);
+        assertEquals(Uri.parse(NEXT_URL), nextHost.mOpenedSpec.uri);
         source.close();
         held.release();
 
