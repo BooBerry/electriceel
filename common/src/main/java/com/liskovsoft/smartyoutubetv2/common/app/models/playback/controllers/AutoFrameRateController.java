@@ -347,8 +347,13 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         }
 
         // Seems that the device doesn't support direct mode switching.
-        // Use tvQuickActions instead.
-        maybePausePlayback();
+        // Use tvQuickActions instead: paused for its switch (see TvQuickActions#sendStartAFR).
+        // FIX: not for a switch the display didn't make: nothing switches, and one timed out (15 s) paused a video playing all along. A
+        // pause for its start ends as it would.
+        if (newMode == null) {
+            maybePausePlayback();
+        }
+
         releasePlayback("error");
     }
 
@@ -585,14 +590,16 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
 
     /**
      * FIX: the display was asked for its modes about 15 times a video start, and its mode for the video worked out about 6 times, on
-     * the main thread: the modes are read once here (see AutoFrameRateHelper#isSupported), and the mode worked out once for the hint
-     * and the overlay. Not with the AFR off: no call to the system, as before.
+     * the main thread: here once for the hint, the overlay and the switch coming (see AutoFrameRateHelper#isSupported, #getTargetMode),
+     * and once more by the switch, with the display as it is then (see DisplaySyncHelper#syncDisplayMode): a few reads of the display
+     * each. Not with the AFR off: no call to the system, as before.
      *
      * @return the display's mode for the video (see AutoFrameRateHelper#getTargetMode), for the switch coming (see isModeSwitchComing):
      * null for none, and with the app's AFR off
      */
     @Nullable
-    private Mode updateHintAndBackend() {
+    @VisibleForTesting
+    Mode updateHintAndBackend() {
         if (getPlayerData() != null && getPlayerData().isAfrEnabled()) {
             mAutoFrameRateHelper.isSupported();
             // No call to the system: the rates the video's mode isn't of (see getRefreshRateSkipped)
@@ -626,11 +633,6 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         return targetMode;
     }
 
-    @VisibleForTesting
-    void updateFrameRateHint() {
-        updateFrameRateHint(getFrameRateHint());
-    }
-
     /**
      * Tells the player what frame rate the video surface is to tell the display (see getFrameRateHint). Nothing at all while there's
      * nothing to tell and nothing was told: with the app's AFR off, the player runs as it did before Surface#setFrameRate was used.
@@ -660,26 +662,19 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
      * With the app's AFR off nothing is told either: the display does what it did before (whatever the system or the device does on its
      * own), and the playback is the same as before Surface#setFrameRate was used.
      *
-     * @return null for nothing
-     */
-    @Nullable
-    @VisibleForTesting
-    VideoFrameRateHint getFrameRateHint() {
-        return isFrameRateTold() ? toFrameRateHint(mAutoFrameRateHelper.getTargetRefreshRate(getPlayer().getVideoFormat())) : null;
-    }
-
-    /**
-     * See getFrameRateHint
-     *
      * @param targetMode the display's mode for the video, worked out (see AutoFrameRateHelper#getTargetMode): null for none
+     * @return null for nothing
      */
     @Nullable
     private VideoFrameRateHint getFrameRateHint(@Nullable Mode targetMode) {
         return isFrameRateTold() ? toFrameRateHint(mAutoFrameRateHelper.getRefreshRate(targetMode)) : null;
     }
 
+    /**
+     * A video plays with its frames (see skipAfr)
+     */
     private boolean isFrameRateTold() {
-        return Build.VERSION.SDK_INT >= 31 && isAppAfrActive() && getPlayer().getVideo() != null && !getPlayerData().isVideoOff();
+        return Build.VERSION.SDK_INT >= 31 && isAppAfrActive();
     }
 
     @Nullable
@@ -709,16 +704,8 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
     }
 
     /**
-     * The way the display is to follow the video's frame rate (see getFrameRateHint), e.g. "App: display mode switch". Null when no
-     * video plays.
-     */
-    @Nullable
-    @VisibleForTesting
-    String describeBackend() {
-        return describeBackend(getFrameRateHint());
-    }
-
-    /**
+     * The way the display is to follow the video's frame rate, e.g. "App: display mode switch". Null when no video plays.
+     *
      * @param hint the one the surface tells (see getFrameRateHint)
      */
     @Nullable

@@ -909,7 +909,9 @@ public class DisplaySyncHelper implements UhdHelperListener {
     }
 
     /**
-     * The failed switches are forgotten when the display's modes change: another TV, or the same with other settings, may switch
+     * The failed switches are forgotten when the display's modes change: another TV, or the same with other settings, may switch.
+     * FIX: not for no modes: a read that failed (see UhdHelper#getSupportedModes, e.g. during an HDMI renegotiation) forgot them all,
+     * and the next videos waited for the timeout again.
      */
     private void checkModesChanged(Mode[] modes) {
         TreeSet<String> keys = new TreeSet<>();
@@ -918,6 +920,10 @@ public class DisplaySyncHelper implements UhdHelperListener {
             if (mode != null) {
                 keys.add(toKey(mode));
             }
+        }
+
+        if (keys.isEmpty()) {
+            return;
         }
 
         String signature = keys.toString();

@@ -600,6 +600,38 @@ public class AutoFrameRateControllerTest {
         assertEquals("No switch: one mode (3840x2160@60)", AfrStatus.getModeSwitch());
     }
 
+    /**
+     * Paused for the pause chosen by the user all the same: another app may switch it (e.g. tvQuickActions)
+     */
+    @Test
+    public void aDisplayOfOneModeIsPausedFor() throws Exception {
+        getPlayerData().setAfrPauseMs(1_000);
+        TestController controller = new TestController(true);
+
+        controller.onModeError(null);
+        ShadowLooper.idleMainLooper(1, TimeUnit.SECONDS);
+
+        assertEquals(Arrays.asList(false, true), mPlayWhenReady);
+    }
+
+    /**
+     * A switch the display didn't make, found as it timed out, doesn't pause the video playing all along for the pause chosen by the
+     * user
+     */
+    @Test
+    public void aSwitchNotMadeIsntPausedFor() throws Exception {
+        getPlayerData().setAfrPauseMs(1_000);
+        TestController controller = new TestController(true);
+        controller.onModeStart(MODE_50HZ, false);
+        ShadowLooper.idleMainLooper(1, TimeUnit.SECONDS);
+        mPlayWhenReady.clear();
+
+        controller.onModeError(MODE_50HZ);
+        ShadowLooper.idleMainLooper(1, TimeUnit.SECONDS);
+
+        assertEquals(Collections.emptyList(), mPlayWhenReady);
+    }
+
     @Test
     public void aCanceledSwitchEndsTheHold() throws Exception {
         TestController controller = new TestController(true);

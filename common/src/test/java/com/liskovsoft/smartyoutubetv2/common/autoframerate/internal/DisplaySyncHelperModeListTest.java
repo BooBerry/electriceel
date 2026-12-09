@@ -263,6 +263,30 @@ public class DisplaySyncHelperModeListTest {
         assertTrue(mEvents.isEmpty());
     }
 
+    /**
+     * A read of no modes (it failed, e.g. during an HDMI renegotiation) isn't other modes: the failed switches are kept
+     */
+    @Test
+    public void aFailedReadOfTheModesKeepsTheFailedSwitches() {
+        mUhdHelper.set(UHD_60, UHD_60, UHD_24);
+
+        for (int i = 0; i < DisplaySyncHelper.FAILED_SWITCHES_TO_SKIP; i++) {
+            mHelper.syncDisplayMode(mWindow, 3840, 24f);
+            mHelper.onModeChanged(null);
+        }
+
+        mUhdHelper.set(UHD_60);
+        mHelper.syncDisplayMode(mWindow, 3840, 24f);
+
+        mEvents.clear();
+        mUhdHelper.set(UHD_60, UHD_60, UHD_24);
+        mUhdHelper.mRequestedModeId = 0;
+        mHelper.syncDisplayMode(mWindow, 3840, 24f);
+
+        assertEquals(0, mUhdHelper.mRequestedModeId);
+        assertEquals("cancel no mode for 24 fps (60 Hz; failed: 3840x2160@24)", mEvents.get(0));
+    }
+
     private static class TestHelper extends DisplaySyncHelper {
         private final UhdHelper mUhdHelper;
         private long mTimeMs = 1_000;
