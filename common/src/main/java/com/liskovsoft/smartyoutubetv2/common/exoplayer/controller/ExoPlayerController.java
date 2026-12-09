@@ -66,6 +66,7 @@ import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.TunnelingFallback;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.VolumeBooster;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.ExoFormatItem;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.QualityBadges;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.TrackInfoFormatter2;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.TrackSelectorManager;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.TrackSelectorUtil;
@@ -82,6 +83,7 @@ import org.json.JSONArray;
 import java.io.IOException;
 import java.io.InputStream;
 import java.lang.ref.WeakReference;
+import java.util.Collections;
 import java.util.List;
 
 public class ExoPlayerController implements Player.EventListener {
@@ -1047,6 +1049,7 @@ public class ExoPlayerController implements Player.EventListener {
         // took 0.6-1.9 s of each start on Q9Z128AF and MGVXCBXR.
         resetPlayerState();
         setQualityInfo("");
+        setQualityBadges(Collections.emptyList());
 
         mTrackSelectorManager.setMergedSource(mediaSource instanceof MergingMediaSource);
         mTrackSelectorManager.invalidate();
@@ -1568,6 +1571,10 @@ public class ExoPlayerController implements Player.EventListener {
 
         notifyOnVideoLoad();
 
+        // The tracks played now: none of a kind, its badges left out (e.g. audio only)
+        Format videoFormat = null;
+        Format audioFormat = null;
+
         for (TrackSelection selection : trackSelections.getAll()) {
             if (selection != null) {
                 // EXO: 2.12.1
@@ -1579,10 +1586,17 @@ public class ExoPlayerController implements Player.EventListener {
                 mEventListener.onTrackChanged(ExoFormatItem.from(format));
 
                 mTrackFormatter.setFormat(format);
+
+                if (videoFormat == null && TrackSelectorUtil.isVideo(format)) {
+                    videoFormat = format;
+                } else if (audioFormat == null && TrackSelectorUtil.isAudio(format)) {
+                    audioFormat = format;
+                }
             }
         }
         
         setQualityInfo(mTrackFormatter.getQualityLabel());
+        setQualityBadges(QualityBadges.of(videoFormat, audioFormat));
 
         // Manage audio focus. E.g. use Spotify when audio is disabled. (NOT NEEDED!!!)
         //MediaTrack audioTrack = mTrackSelectorManager.getAudioTrack();
@@ -1831,6 +1845,12 @@ public class ExoPlayerController implements Player.EventListener {
     private void setQualityInfo(String qualityInfoStr) {
         if (mPlayerView != null && qualityInfoStr != null) {
             mPlayerView.setQualityInfo(qualityInfoStr);
+        }
+    }
+
+    private void setQualityBadges(List<String> badges) {
+        if (mPlayerView != null) {
+            mPlayerView.setQualityBadges(badges);
         }
     }
 

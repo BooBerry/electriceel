@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A badge of the tracks played, in the player under the title and info (see PlaybackTransportRowPresenter.ViewHolder#setQualityBadges) -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/Modern.Player.Badge" />

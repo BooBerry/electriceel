@@ -151,6 +151,12 @@
         <item name="android:textSize">@dimen/modern_tile_meta_size</item>
     </style>
 
+    <!-- A badge of the tracks played ("4K", "HDR", "60 FPS"), in the player under the title and info: the card's chip, see-through as
+         the player's buttons (the same fill), its text as the info's -->
+    <style name="Modern.Player.Badge" parent="Modern.Card.Badge">
+        <item name="android:textColor">?attr/modernTextPrimary</item>
+    </style>
+
     <!-- Dialogs as side panels -->
     <style name="Theme.Modern.Preferences" parent="App.Theme.Leanback.Preferences">
         <!-- AppCompat's: its widgets in the modern layouts (AppCompatImageView, for app:tint) check the theme is one of its own by

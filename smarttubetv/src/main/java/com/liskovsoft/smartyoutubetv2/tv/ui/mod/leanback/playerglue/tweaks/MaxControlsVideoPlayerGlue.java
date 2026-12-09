@@ -28,6 +28,7 @@ public abstract class MaxControlsVideoPlayerGlue<T extends PlayerAdapter>
     private static final long PAUSED_LIVE_STATE_UPDATE_MS = 1_000;
     private final Runnable mPausedLiveStateUpdater = this::updatePausedLiveState;
     private String mQualityInfo;
+    private List<String> mQualityBadges;
     private Video mVideo;
     private long mFramePositionMs = -1;
     private WeakReference<PlaybackTransportRowPresenter.ViewHolder> mTransportViewHolder;
@@ -101,6 +102,7 @@ public abstract class MaxControlsVideoPlayerGlue<T extends PlayerAdapter>
                 viewHolder.setLiveButtonListener(MaxControlsVideoPlayerGlue.this);
                 viewHolder.setLiveButtonEnabled(isLiveButtonEnabled());
                 viewHolder.setQualityInfo(mQualityInfo);
+                viewHolder.setQualityBadges(mQualityBadges);
                 viewHolder.setDateVisibility(isControlsVisible());
                 viewHolder.setPlayerPlaying(isPlaying());
                 viewHolder.setLiveState(getLiveState());
@@ -135,6 +137,15 @@ public abstract class MaxControlsVideoPlayerGlue<T extends PlayerAdapter>
 
         if (getTransportViewHolder() != null) {
             getTransportViewHolder().setQualityInfo(info);
+        }
+    }
+
+    @Override
+    public void setQualityBadges(List<String> badges) {
+        mQualityBadges = badges;
+
+        if (getTransportViewHolder() != null) {
+            getTransportViewHolder().setQualityBadges(badges);
         }
     }
 

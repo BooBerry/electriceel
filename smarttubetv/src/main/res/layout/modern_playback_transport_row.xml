@@ -26,11 +26,27 @@
             android:importantForAccessibility="no"
             android:visibility="gone" />
 
-        <FrameLayout
-            android:id="@+id/description_dock"
+        <!-- The title and info, the badges of the tracks played under them (see ViewHolder#setQualityBadges) -->
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:clipToPadding="false" />
+            android:orientation="vertical">
+
+            <FrameLayout
+                android:id="@+id/description_dock"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:clipToPadding="false" />
+
+            <LinearLayout
+                android:id="@+id/quality_badges"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/modern_player_meta_top"
+                android:focusable="false"
+                android:orientation="horizontal"
+                android:visibility="gone" />
+        </LinearLayout>
     </LinearLayout>
 
     <!-- Clock and quality info (SmartTube extras), top end -->

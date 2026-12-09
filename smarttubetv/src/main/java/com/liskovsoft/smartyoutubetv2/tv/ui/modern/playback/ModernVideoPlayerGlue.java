@@ -12,6 +12,7 @@ import androidx.leanback.widget.PlaybackRowPresenter;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerButtons;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernColorScheme;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernStyle;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tooltips.ControlButtonPresenterSelector;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks.PlaybackTransportRowPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.other.VideoPlayerGlue;
@@ -51,6 +52,8 @@ public class ModernVideoPlayerGlue extends VideoPlayerGlue {
             rowPresenter.setSecondaryProgressColor(ContextCompat.getColor(getContext(), R.color.modern_white_30));
             // Every enabled player button is in the single row (the center keeps only the transport buttons)
             rowPresenter.setMaxSecondaryControls(Integer.MAX_VALUE);
+            // The badges of the tracks played under the title and info: the Modern skin's, not the Hybrid one's
+            rowPresenter.setQualityBadgesShown(!ModernStyle.isHybrid());
         }
 
         return presenter;

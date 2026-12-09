@@ -30,6 +30,7 @@ import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.TextView;
 import androidx.annotation.ColorInt;
+import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.leanback.R;
 import androidx.leanback.widget.AbstractDetailsDescriptionPresenter;
@@ -123,6 +124,11 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
         final TextView mCurrentTime;
         final TextView mEndingTime;
         final TextView mQualityInfo;
+        /**
+         * The badges of the tracks played, under the title and info (modern layout only, see #setQualityBadges)
+         */
+        final ViewGroup mQualityBadges;
+        boolean mQualityBadgesShown;
         final TextView mDateTime;
         final ViewGroup mAdditionalInfo;
         final ViewGroup mTimeInfo;
@@ -484,6 +490,7 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
             }
             mQualityInfo = (TextView) rootView.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.quality_info);
             mDateTime = (TextView) rootView.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.date_time);
+            mQualityBadges = (ViewGroup) rootView.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.quality_badges);
             mEndingTime = (TextView) rootView.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.ending_time);
             mEndingTimeFormat = rootView.getContext().getString(com.liskovsoft.smartyoutubetv2.tv.R.string.player_ending_time);
             mRemainingTimeFormat = rootView.getContext().getString(com.liskovsoft.smartyoutubetv2.tv.R.string.player_remaining_time);
@@ -914,6 +921,30 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
         }
 
         /**
+         * The badges of the tracks played (see QualityBadges), a chip each under the title and info: the Modern skin's player only
+         * (see #setQualityBadgesShown), none in another layout
+         */
+        void setQualityBadges(@Nullable List<String> badges) {
+            if (mQualityBadges == null) {
+                return;
+            }
+
+            mQualityBadges.removeAllViews();
+
+            if (mQualityBadgesShown && badges != null) {
+                LayoutInflater inflater = LayoutInflater.from(mQualityBadges.getContext());
+
+                for (String badge : badges) {
+                    TextView chip = (TextView) inflater.inflate(com.liskovsoft.smartyoutubetv2.tv.R.layout.modern_player_badge, mQualityBadges, false);
+                    chip.setText(badge);
+                    mQualityBadges.addView(chip);
+                }
+            }
+
+            mQualityBadges.setVisibility(mQualityBadges.getChildCount() > 0 ? View.VISIBLE : View.GONE);
+        }
+
+        /**
          * The controls show no date and time line: it stays hidden
          */
         void setDateVisibility(boolean isVisible) {
@@ -1038,6 +1069,7 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
     int mSecondaryProgressColor = Color.TRANSPARENT;
     boolean mProgressColorSet;
     boolean mSecondaryProgressColorSet;
+    boolean mQualityBadgesShown;
     Presenter mDescriptionPresenter;
     final ControlBarPresenter mPlaybackControlsPresenter;
     final ControlBarPresenter mSecondaryControlsPresenter;
@@ -1153,6 +1185,14 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
     }
 
     /**
+     * The badges of the tracks played under the title and info (see ViewHolder#setQualityBadges): the Modern skin's player only, not
+     * the Hybrid skin's (see ModernVideoPlayerGlue). Off by default.
+     */
+    public void setQualityBadgesShown(boolean shown) {
+        mQualityBadgesShown = shown;
+    }
+
+    /**
      * Sets the primary color for the progress bar.  If not set, a default from
      * the theme will be used.
      */
@@ -1230,6 +1270,7 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
     protected RowPresenter.ViewHolder createRowViewHolder(ViewGroup parent) {
         View v = LayoutInflater.from(parent.getContext()).inflate(mRowLayoutId, parent, false);
         ViewHolder vh = new ViewHolder(v, mDescriptionPresenter);
+        vh.mQualityBadgesShown = mQualityBadgesShown;
         initRow(vh);
         return vh;
     }
