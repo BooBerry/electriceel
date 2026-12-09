@@ -376,6 +376,9 @@ public class VideoStateController extends BasePlayerController {
     public void onButtonClicked(int buttonId, int buttonState) {
         if (buttonId == R.id.action_video_speed) {
             onSpeedClicked(buttonState == PlayerUI.BUTTON_ON);
+        } else if (buttonId == R.id.action_live) {
+            // The live indicator, a button while behind (see PlayerTweaksData#PLAYER_BUTTON_LIVE): as Next on a live stream
+            seekToActualLivePosition();
         }
     }
 

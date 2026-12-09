@@ -16,6 +16,7 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks;
 
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
@@ -79,6 +80,13 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
     }
 
     /**
+     * The live indicator pressed, a button (see ViewHolder#setLiveButtonEnabled)
+     */
+    public interface LiveButtonListener {
+        void onLiveClicked();
+    }
+
+    /**
      * Not a live stream: the total time label shows the duration
      */
     public static final int LIVE_NONE = 0;
@@ -131,6 +139,8 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
         int mLiveState = LIVE_NONE;
         final String mLiveText;
         GradientDrawable mLiveDot;
+        boolean mIsLiveButtonEnabled;
+        private WeakReference<LiveButtonListener> mLiveButtonListener = null;
         final Runnable mEndingTimeUpdater = () -> onSetEndingTimeLabel(mRemainingTimeInMs);
         boolean mIsPlayerPlaying = true;
         long mSecondaryProgressInMs;
@@ -460,6 +470,18 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
             mTotalTime = (TextView) rootView.findViewById(R.id.total_time);
             mSeparateTime = rootView.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.separate_time);
             mLiveText = rootView.getContext().getString(com.liskovsoft.smartyoutubetv2.tv.R.string.badge_live);
+
+            if (mTotalTime != null) {
+                mTotalTime.setOnClickListener(v -> {
+                    LiveButtonListener listener = mLiveButtonListener != null ? mLiveButtonListener.get() : null;
+
+                    if (listener != null && isLiveButton()) {
+                        listener.onLiveClicked();
+                    }
+                });
+                // A label, but while it's the live button (see updateLiveButton): a touch on it goes on to the controls as before
+                mTotalTime.setClickable(false);
+            }
             mQualityInfo = (TextView) rootView.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.quality_info);
             mDateTime = (TextView) rootView.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.date_time);
             mEndingTime = (TextView) rootView.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.ending_time);
@@ -764,8 +786,7 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
                     mLiveDot.setBounds(0, 0, size, size);
                 }
 
-                mLiveDot.setColor(ContextCompat.getColor(context, liveState == LIVE_AT_EDGE ?
-                        com.liskovsoft.smartyoutubetv2.tv.R.color.player_live_dot : com.liskovsoft.smartyoutubetv2.tv.R.color.player_live_dot_behind));
+                mLiveDot.setColor(getLiveDotColors(context, liveState));
 
                 if (!wasLive) {
                     mTotalTime.setCompoundDrawables(mLiveDot, null, null, null);
@@ -778,6 +799,25 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
             }
 
             onSetDurationLabel(mTotalTimeInMs);
+            updateLiveButton();
+        }
+
+        /**
+         * Grey, on the light pill of the modern skin's focused live button darker, as the pill's secondary text (see
+         * modern_live_button_bg)
+         */
+        private ColorStateList getLiveDotColors(Context context, int liveState) {
+            int color = ContextCompat.getColor(context, liveState == LIVE_AT_EDGE ?
+                    com.liskovsoft.smartyoutubetv2.tv.R.color.player_live_dot : com.liskovsoft.smartyoutubetv2.tv.R.color.player_live_dot_behind);
+            TypedValue onPill = new TypedValue();
+
+            if (liveState == LIVE_BEHIND
+                    && context.getTheme().resolveAttribute(com.liskovsoft.smartyoutubetv2.tv.R.attr.modernOnFocusedPillSecondary, onPill, true)
+                    && onPill.type >= TypedValue.TYPE_FIRST_COLOR_INT && onPill.type <= TypedValue.TYPE_LAST_COLOR_INT) {
+                return new ColorStateList(new int[][] {{android.R.attr.state_focused}, {}}, new int[] {onPill.data, color});
+            }
+
+            return ColorStateList.valueOf(color);
         }
 
         void setTotalTime(long totalTimeMs) {
@@ -910,6 +950,48 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
 
         void setTopEdgeFocusListener(TopEdgeFocusListener listener) {
             mTopEdgeFocusListener = new WeakReference<>(listener);
+        }
+
+        void setLiveButtonListener(LiveButtonListener listener) {
+            mLiveButtonListener = new WeakReference<>(listener);
+        }
+
+        /**
+         * Live indicator as a button (see PlayerTweaksData#PLAYER_BUTTON_LIVE): a button only behind the live position, where there's
+         * one to go to. At it, Up from the progress bar closes the controls as before.
+         */
+        void setLiveButtonEnabled(boolean enabled) {
+            if (mIsLiveButtonEnabled != enabled) {
+                mIsLiveButtonEnabled = enabled;
+                updateLiveButton();
+            }
+        }
+
+        private boolean isLiveButton() {
+            return mIsLiveButtonEnabled && mLiveState == LIVE_BEHIND;
+        }
+
+        /**
+         * Focused as it stops being a button (at the live position, the stream over, the option off), the focus goes to the progress
+         * bar: left to the window, it would reach the top edge and close the controls
+         */
+        private void updateLiveButton() {
+            if (mTotalTime == null) {
+                return;
+            }
+
+            boolean isButton = isLiveButton();
+
+            if (mTotalTime.isFocusable() == isButton) {
+                return;
+            }
+
+            if (!isButton && mTotalTime.hasFocus()) {
+                mProgressBar.requestFocus();
+            }
+
+            mTotalTime.setFocusable(isButton);
+            mTotalTime.setClickable(isButton);
         }
 
         void updateTotalTime() {

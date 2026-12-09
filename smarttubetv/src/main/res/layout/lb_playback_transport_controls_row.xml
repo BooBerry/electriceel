@@ -140,10 +140,12 @@
             android:focusable="true"
             android:focusableInTouchMode="true" />
 
+        <!-- Not clipped, down to the live indicator: the focused live button is drawn around it (see live_button_bg) -->
         <RelativeLayout android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layoutDirection="ltr"
                         android:layout_marginLeft="@dimen/lb_playback_transport_controlbar_margin_start"
+                        android:clipChildren="false"
                         tools:ignore="RtlHardcoded" >
             <FrameLayout
                 android:id="@+id/secondary_controls_dock"
@@ -159,6 +161,7 @@
                             android:layout_gravity="bottom"
                             android:layout_alignParentEnd="true"
                             android:layout_centerVertical="true"
+                            android:clipChildren="false"
                             android:focusable="false" >
                 <TextView
                     android:id="@+id/ending_time"
@@ -173,6 +176,7 @@
                                 android:layoutDirection="ltr"
                                 android:layout_alignParentEnd="true"
                                 android:layout_below="@+id/ending_time"
+                                android:clipChildren="false"
                                 android:focusable="false" >
                     <TextView
                         android:id="@+id/current_time"
@@ -191,12 +195,14 @@
                         android:layout_marginStart="@dimen/lb_playback_transport_time_margin"
                         style="?attr/playbackControlsTimeStyle" />
 
+                    <!-- The live indicator on a live stream, a button behind the live position with Live indicator as a button -->
                     <TextView
                         android:id="@+id/total_time"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_alignParentEnd="true"
                         android:layout_marginStart="@dimen/lb_playback_transport_time_margin"
+                        android:background="@drawable/live_button_bg"
                         style="?attr/playbackControlsTimeStyle" />
                 </RelativeLayout>
             </RelativeLayout>

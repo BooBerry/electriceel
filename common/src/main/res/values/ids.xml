@@ -8,6 +8,8 @@
     <item name="action_playlist_add" type="id"/>
     <item name="action_video_stats" type="id"/>
     <item name="action_video_speed" type="id"/>
+    <!-- The live indicator, a button (see PlayerTweaksData#PLAYER_BUTTON_LIVE) -->
+    <item name="action_live" type="id"/>
     <item name="action_repeat" type="id"/>
     <item name="action_search" type="id"/>
     <item name="action_pip" type="id"/>

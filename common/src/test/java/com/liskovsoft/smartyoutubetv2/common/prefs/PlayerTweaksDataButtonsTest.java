@@ -247,6 +247,39 @@ public class PlayerTweaksDataButtonsTest {
     }
 
     /**
+     * Live indicator as a button: off, a label as before, for a new user and for the buttons saved before it came (not turned on as
+     * the new default buttons are)
+     */
+    @Test
+    public void theLiveIndicatorIsntAButtonByDefault() {
+        assertEquals(0, PlayerTweaksData.PLAYER_BUTTON_DEFAULT & PlayerTweaksData.PLAYER_BUTTON_LIVE);
+        assertFalse(getData().isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_LIVE));
+
+        saveButtons(OLD_BUTTONS);
+
+        assertFalse(getData().isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_LIVE));
+    }
+
+    /**
+     * In the second field of the buttons (1L << 35): saved there, the first, which SmartTube shares, as it was
+     */
+    @Test
+    public void theLiveIndicatorAsAButtonIsKept() {
+        getData().setPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_LIVE);
+        restart();
+
+        assertTrue(getData().isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_LIVE));
+        assertEquals((int) (PlayerTweaksData.PLAYER_BUTTON_DEFAULT >>> 32) | 1 << 3,
+                Helpers.parseInt(getPrefs().getProfileData(PlayerTweaksData.PLAYER_BUTTONS2_DATA), -1));
+        assertEquals((int) PlayerTweaksData.PLAYER_BUTTON_DEFAULT, savedButtons());
+
+        getData().setPlayerButtonDisabled(PlayerTweaksData.PLAYER_BUTTON_LIVE);
+        restart();
+
+        assertFalse(getData().isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_LIVE));
+    }
+
+    /**
      * The buttons of the current account, as a version before the Timestamps button saved them: not marked as added
      */
     private static void saveButtons(int buttons) {

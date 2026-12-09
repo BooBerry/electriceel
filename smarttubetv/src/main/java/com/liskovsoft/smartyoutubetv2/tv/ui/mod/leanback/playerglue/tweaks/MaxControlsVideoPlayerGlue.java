@@ -24,7 +24,7 @@ import java.lang.ref.WeakReference;
 import java.util.List;
 
 public abstract class MaxControlsVideoPlayerGlue<T extends PlayerAdapter>
-        extends PlaybackTransportControlGlue<T> implements TopEdgeFocusListener, PlayerView {
+        extends PlaybackTransportControlGlue<T> implements TopEdgeFocusListener, PlaybackTransportRowPresenter.LiveButtonListener, PlayerView {
     private static final long PAUSED_LIVE_STATE_UPDATE_MS = 1_000;
     private final Runnable mPausedLiveStateUpdater = this::updatePausedLiveState;
     private String mQualityInfo;
@@ -98,6 +98,8 @@ public abstract class MaxControlsVideoPlayerGlue<T extends PlayerAdapter>
                 mTransportViewHolder = new WeakReference<>(viewHolder);
 
                 viewHolder.setTopEdgeFocusListener(MaxControlsVideoPlayerGlue.this);
+                viewHolder.setLiveButtonListener(MaxControlsVideoPlayerGlue.this);
+                viewHolder.setLiveButtonEnabled(isLiveButtonEnabled());
                 viewHolder.setQualityInfo(mQualityInfo);
                 viewHolder.setDateVisibility(isControlsVisible());
                 viewHolder.setPlayerPlaying(isPlaying());
@@ -252,6 +254,8 @@ public abstract class MaxControlsVideoPlayerGlue<T extends PlayerAdapter>
         ViewHolder viewHolder = getTransportViewHolder();
 
         if (viewHolder != null) {
+            // Read with the state: turned on or off in the settings opened from the player, applied without a reopen
+            viewHolder.setLiveButtonEnabled(isLiveButtonEnabled());
             viewHolder.setLiveState(getLiveState());
         }
     }
@@ -299,6 +303,20 @@ public abstract class MaxControlsVideoPlayerGlue<T extends PlayerAdapter>
                 PlayerTweaksData.instance(getContext()).getLiveBufferMs());
 
         return isBehind ? PlaybackTransportRowPresenter.LIVE_BEHIND : PlaybackTransportRowPresenter.LIVE_AT_EDGE;
+    }
+
+    /**
+     * Live indicator as a button (see PlayerTweaksData#PLAYER_BUTTON_LIVE)
+     */
+    private boolean isLiveButtonEnabled() {
+        return PlayerTweaksData.instance(getContext()).isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_LIVE);
+    }
+
+    /**
+     * The live indicator pressed, a button behind the live position: to it (see VideoPlayerGlue)
+     */
+    @Override
+    public void onLiveClicked() {
     }
 
     private ViewHolder getTransportViewHolder() {

@@ -961,6 +961,7 @@
     <string name="disable_stream_buffer_desc">Fix for situations when the stream too far behind. Note: the stream may start to lag.</string>
     <string name="live_stream_buffer">Live stream buffer</string>
     <string name="live_stream_buffer_none">No buffer (not recommended)</string>
+    <string name="live_indicator_button">Live indicator as a button</string>
     <string name="sony_frame_drop_fix">Frame drop fix #1</string>
     <string name="sony_frame_drop_fix_desc">Fix lags on Sony TV and some other devices. Note: possible problems with audio synchronization.</string>
     <string name="audio_language">Audio language</string>

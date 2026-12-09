@@ -1,6 +1,8 @@
 package com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers;
 
+import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerUI;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoStateService;
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
@@ -182,6 +184,79 @@ public class LiveEndSeekTest {
         controller.open(live());
 
         assertEquals(30_000 - LiveEdge.DEFAULT_BUFFER_MS, controller.player.positionMs);
+    }
+
+    /**
+     * Live indicator as a button: pressed behind the live position, to it (as Next), from an hour back too
+     */
+    @Test
+    public void theLiveButtonPressedBehindGoesToTheLivePosition() {
+        TestStateController controller = new TestStateController();
+        controller.open(live());
+        controller.onPlay();
+        controller.player.positionMs = DURATION_MS - 300_000;
+
+        controller.onButtonClicked(R.id.action_live, PlayerUI.BUTTON_OFF);
+
+        assertEquals(DURATION_MS - LiveEdge.DEFAULT_BUFFER_MS, controller.player.positionMs);
+    }
+
+    @Test
+    public void theLiveButtonPressedAnHourBackGoesToTheLivePosition() {
+        TestStateController controller = new TestStateController();
+        controller.player.durationMs = 4 * 60 * 60 * 1_000;
+        controller.open(live());
+        controller.onPlay();
+        controller.player.positionMs = controller.player.durationMs - 60 * 60 * 1_000;
+
+        controller.onButtonClicked(R.id.action_live, PlayerUI.BUTTON_OFF);
+
+        assertEquals(controller.player.durationMs - LiveEdge.DEFAULT_BUFFER_MS, controller.player.positionMs);
+    }
+
+    @Test
+    public void theLiveButtonFollowsTheLiveStreamBuffer() {
+        getTweaksData().setLiveBufferMs(2_000);
+        TestStateController controller = new TestStateController();
+        controller.open(live());
+        controller.onPlay();
+        controller.player.positionMs = DURATION_MS - 300_000;
+
+        controller.onButtonClicked(R.id.action_live, PlayerUI.BUTTON_OFF);
+
+        assertEquals(DURATION_MS - 2_000, controller.player.positionMs);
+    }
+
+    /**
+     * At the live position (the dot red) it's no button, but pressed then (its state not updated yet), nothing: not even a seek
+     */
+    @Test
+    public void theLiveButtonPressedAtTheLivePositionDoesNothing() {
+        TestStateController controller = new TestStateController();
+        controller.open(live());
+        controller.onPlay();
+        controller.player.positionMs = DURATION_MS - LiveEdge.DEFAULT_BUFFER_MS - 4_000;
+        int seeks = controller.player.seeks;
+
+        controller.onButtonClicked(R.id.action_live, PlayerUI.BUTTON_OFF);
+
+        assertEquals(seeks, controller.player.seeks);
+        assertEquals(DURATION_MS - LiveEdge.DEFAULT_BUFFER_MS - 4_000, controller.player.positionMs);
+    }
+
+    @Test
+    public void theLiveButtonPressedOnAVideoDoesNothing() {
+        TestStateController controller = new TestStateController();
+        Video video = live();
+        video.isLive = false;
+        controller.open(video);
+        controller.player.positionMs = 60_000;
+        int seeks = controller.player.seeks;
+
+        controller.onButtonClicked(R.id.action_live, PlayerUI.BUTTON_OFF);
+
+        assertEquals(seeks, controller.player.seeks);
+        assertEquals(60_000, controller.player.positionMs);
     }
 
     private static Video live() {

@@ -66,6 +66,11 @@ public class PlayerTweaksData implements ProfileChangeListener {
      * default.
      */
     public static final long PLAYER_BUTTON_AUDIO_ONLY = 1L << 34;
+    /**
+     * Makes the live indicator of a live stream (the dot and LIVE) a button while it's behind its live position, the dot grey: pressed,
+     * to the live position, as Next (see VideoStateController). Not on by default: a label only, as it was.
+     */
+    public static final long PLAYER_BUTTON_LIVE = 1L << 35;
     public static final long PLAYER_BUTTON_DEFAULT = PLAYER_BUTTON_SEARCH | PLAYER_BUTTON_PIP | PLAYER_BUTTON_SCREEN_DIMMING | PLAYER_BUTTON_VIDEO_SPEED |
             PLAYER_BUTTON_VIDEO_STATS | PLAYER_BUTTON_OPEN_CHANNEL | PLAYER_BUTTON_SUBTITLES | PLAYER_BUTTON_SUBSCRIBE |
             PLAYER_BUTTON_LIKE | PLAYER_BUTTON_DISLIKE | PLAYER_BUTTON_ADD_TO_PLAYLIST | PLAYER_BUTTON_PLAY_PAUSE |

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The live indicator's text: dark on the light pill of the focused button (see modern_live_button_bg), as the time labels' otherwise -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="?attr/modernOnFocusedPill" android:state_focused="true" />
+    <item android:color="@color/modern_text_secondary" />
+</selector>

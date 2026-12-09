@@ -732,7 +732,8 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
                 PlayerTweaksData.PLAYER_BUTTON_REPEAT_MODE,
                 PlayerTweaksData.PLAYER_BUTTON_NEXT,
                 PlayerTweaksData.PLAYER_BUTTON_PREVIOUS,
-                PlayerTweaksData.PLAYER_BUTTON_HIGH_QUALITY
+                PlayerTweaksData.PLAYER_BUTTON_HIGH_QUALITY,
+                PlayerTweaksData.PLAYER_BUTTON_LIVE
         }) {
             options.add(UiOptionItem.from(getContext().getString(PlayerButtons.getTitle(button)), optionItem -> {
                 if (optionItem.isSelected()) {

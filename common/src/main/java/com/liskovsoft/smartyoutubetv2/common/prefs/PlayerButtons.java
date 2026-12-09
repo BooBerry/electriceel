@@ -12,8 +12,8 @@ import java.util.Map;
 /**
  * The player buttons (Player > General > Button options, see {@link PlayerTweaksData#isPlayerButtonEnabled}) as each player lays
  * them out: its rows, each with its buttons in their default order. The buttons that are on are put in order in each row (see
- * {@link PlayerTweaksData#getPlayerButtonsOrder}). Not previous, play/pause and next: they're in no row, each player puts them
- * in the same place always.
+ * {@link PlayerTweaksData#getPlayerButtonsOrder}). Not previous, play/pause, next and the live indicator: they're in no row, each
+ * player puts them in the same place always.
  */
 public final class PlayerButtons {
     /**
@@ -130,6 +130,8 @@ public final class PlayerButtons {
         button(PlayerTweaksData.PLAYER_BUTTON_NEXT, 0, R.string.action_next);
         button(PlayerTweaksData.PLAYER_BUTTON_PREVIOUS, 0, R.string.action_previous);
         button(PlayerTweaksData.PLAYER_BUTTON_HIGH_QUALITY, R.id.lb_control_high_quality, R.string.playback_settings);
+        // The live indicator by the time, a button while behind (see PlaybackTransportRowPresenter)
+        button(PlayerTweaksData.PLAYER_BUTTON_LIVE, 0, R.string.live_indicator_button);
     }
 
     private PlayerButtons() {
@@ -156,7 +158,7 @@ public final class PlayerButtons {
     }
 
     /**
-     * @return the id of the button's action in the player, 0 for previous, play/pause and next
+     * @return the id of the button's action in the player, 0 for previous, play/pause, next and the live indicator
      */
     public static int getActionId(long button) {
         int[] values = BUTTONS.get(button);

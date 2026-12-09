@@ -27,6 +27,7 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerButtons;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerUI;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks.MaxControlsVideoPlayerGlue;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks.PlaybackTransportRowPresenter;
@@ -621,6 +622,14 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
     @Override
     public void onTopEdgeFocused() {
         mActionListener.onTopEdgeFocused();
+    }
+
+    /**
+     * To the live position, as the buttons are clicked (see VideoStateController#onButtonClicked)
+     */
+    @Override
+    public void onLiveClicked() {
+        mActionListener.onAction(R.id.action_live, PlayerUI.BUTTON_OFF);
     }
 
     /** Listens for when skip to next and previous actions have been dispatched. */
