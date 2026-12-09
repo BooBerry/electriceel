@@ -53,9 +53,9 @@ This is a personal fork of [Electric Eel](https://github.com/cygnusx-1-org/elect
 - Live stream buffer: 60, 30, 15, 10, 5 or 2 seconds behind live, or no buffer (Settings > Player > Video)
 - Live indicator as a button (Setup player buttons, off by default)
 - Shorts start from their beginning like YouTube, with Remember position of Shorts to resume them (Settings > Player > Misc options, off by default)
-- Modern skin: YouTube's badges as chips on the cards ("New", "4K")
+- Modern and Hybrid skins: YouTube's badges as chips on the cards ("New", "4K"), can be turned off (Settings > User interface > Card options)
 - Modern skin: the channel page header like YouTube's: the channel's avatar, @handle and subscribers, and a shortened description that opens in full in a side panel
-- Modern skin: badges in the player for the playing tracks: resolution, HDR, frame rate, video codec and audio codec
+- Modern skin: badges in the player for the playing tracks: resolution, HDR, frame rate, video codec and audio codec, can be turned off (Settings > Player > Show options)
 - Modern and Hybrid skins: fast scrolling in the Channels list: hold Up or Down to speed up, Page Up/Down or Channel Up/Down to move a page
 
 ## Features
