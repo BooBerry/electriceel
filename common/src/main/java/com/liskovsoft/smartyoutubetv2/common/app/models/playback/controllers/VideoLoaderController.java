@@ -141,6 +141,7 @@ public class VideoLoaderController extends BasePlayerController {
     private ErrorFixerController mErrorFixerController;
     private CensoredWordsController mCensoredWordsController;
     private EndScreenController mEndScreenController;
+    private SubtitlesLookupController mSubtitlesLookupController;
     private VideoStateController mVideoStateController;
     private Disposable mFormatInfoAction;
     /**
@@ -347,6 +348,7 @@ public class VideoLoaderController extends BasePlayerController {
         mCensoredWordsController = getController(CensoredWordsController.class);
         mEndScreenController = getController(EndScreenController.class);
         mVideoStateController = getController(VideoStateController.class);
+        mSubtitlesLookupController = getController(SubtitlesLookupController.class);
     }
 
     @Override
@@ -923,6 +925,8 @@ public class VideoLoaderController extends BasePlayerController {
         boolean isRefetched = false;
 
         Video video = getVideo();
+        // Before the others read the subtitles: the ones another client was asked for when the client's answer had none
+        mSubtitlesLookupController.onFormatInfo(video, formatInfo, mFormatClient);
         VideoStarts.timeOpenStep(VideoStarts.STAGE_CENSORED_WORDS, null, () -> mCensoredWordsController.onFormatInfo(video, formatInfo));
         VideoStarts.timeOpenStep(VideoStarts.STAGE_END_SCREEN, null, () -> mEndScreenController.onFormatInfo(video, formatInfo));
 

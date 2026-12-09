@@ -34,6 +34,7 @@ import androidx.preference.DialogPreference;
 import androidx.preference.ListPreference;
 import androidx.preference.MultiSelectListPreference;
 import androidx.recyclerview.widget.RecyclerView;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.BusyState;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.tv.R;
@@ -71,6 +72,7 @@ public class LeanbackListPreferenceDialogFragment extends LeanbackPreferenceDial
     private static final int VIEW_TYPE_NOTE = 4;
     private static final int VIEW_TYPE_SEPARATOR = 5;
     private static final int VIEW_TYPE_LABEL = 6;
+    private static final int VIEW_TYPE_RADIO_BUSY = 7; // MOD: see RadioListPreference#setBusyState
     private boolean mMulti;
     protected CharSequence[] mEntries;
     protected CharSequence[] mEntryValues;
@@ -306,12 +308,30 @@ public class LeanbackListPreferenceDialogFragment extends LeanbackPreferenceDial
         private final CharSequence[] mEntries;
         private final CharSequence[] mEntryValues;
         protected CharSequence mSelectedValue;
+        /**
+         * MOD: the spinners of the rows with a state (see RadioListPreference#setBusyState) are shown or hidden in place as their
+         * work starts and ends, the rows not bound again (which would fade them out and in). Held here: the states hold it weakly.
+         */
+        private final Runnable mOnBusyChange = this::showBusy;
+        private RecyclerView mRecyclerView;
 
         public AdapterSingle(CharSequence[] entries, CharSequence[] entryValues,
                 CharSequence selectedValue) {
             mEntries = entries;
             mEntryValues = entryValues;
             mSelectedValue = selectedValue;
+        }
+
+        @Override
+        public void onAttachedToRecyclerView(@NonNull RecyclerView recyclerView) {
+            super.onAttachedToRecyclerView(recyclerView);
+            mRecyclerView = recyclerView;
+        }
+
+        @Override
+        public void onDetachedFromRecyclerView(@NonNull RecyclerView recyclerView) {
+            super.onDetachedFromRecyclerView(recyclerView);
+            mRecyclerView = null;
         }
 
         /**
@@ -328,13 +348,14 @@ public class LeanbackListPreferenceDialogFragment extends LeanbackPreferenceDial
             final LayoutInflater inflater = LayoutInflater.from(parent.getContext());
             // MOD: note rows (see RadioListPreference)
             final View view = inflater.inflate(viewType == VIEW_TYPE_NOTE ? R.layout.dialog_list_preference_item_radio_note
+                            : viewType == VIEW_TYPE_RADIO_BUSY ? R.layout.dialog_list_preference_item_radio_busy
                             : androidx.leanback.preference.R.layout.leanback_list_preference_item_single, parent, false);
             return new ViewHolder(view, this);
         }
 
         @Override
         public int getItemViewType(int position) {
-            return isNote(position) ? VIEW_TYPE_NOTE : VIEW_TYPE_RADIO;
+            return isNote(position) ? VIEW_TYPE_NOTE : getBusyState(position) != null ? VIEW_TYPE_RADIO_BUSY : VIEW_TYPE_RADIO;
         }
 
         @Override
@@ -342,6 +363,53 @@ public class LeanbackListPreferenceDialogFragment extends LeanbackPreferenceDial
             holder.getWidgetView().setChecked(mEntryValues[position].equals(mSelectedValue));
             holder.getTitleView().setText(mEntries[position]);
             holder.itemView.setAlpha(isDisabled(position) ? DISABLED_ALPHA : 1f);
+
+            BusyState busyState = getBusyState(position);
+
+            if (busyState != null) {
+                busyState.addListener(mOnBusyChange);
+                showBusy(holder.itemView, busyState);
+            }
+        }
+
+        /**
+         * MOD: the spinner of the entry, null for none (see RadioListPreference#setBusyState)
+         */
+        @Nullable
+        protected BusyState getBusyState(int position) {
+            final DialogPreference preference = getPreference();
+
+            return preference instanceof RadioListPreference ? ((RadioListPreference) preference).getBusyState(mEntryValues[position].toString())
+                    : null;
+        }
+
+        /**
+         * MOD: the rows shown take the states of their work, in place
+         */
+        private void showBusy() {
+            RecyclerView list = mRecyclerView;
+
+            if (list == null) {
+                return;
+            }
+
+            for (int i = 0; i < list.getChildCount(); i++) {
+                RecyclerView.ViewHolder holder = list.getChildViewHolder(list.getChildAt(i));
+                int position = holder.getAdapterPosition();
+                BusyState busyState = position != RecyclerView.NO_POSITION ? getBusyState(position) : null;
+
+                if (busyState != null) {
+                    showBusy(holder.itemView, busyState);
+                }
+            }
+        }
+
+        private void showBusy(View row, BusyState busyState) {
+            View spinner = row.findViewById(R.id.preference_busy);
+
+            if (spinner != null) {
+                spinner.setVisibility(busyState.isBusy() ? View.VISIBLE : View.INVISIBLE);
+            }
         }
 
         /**
