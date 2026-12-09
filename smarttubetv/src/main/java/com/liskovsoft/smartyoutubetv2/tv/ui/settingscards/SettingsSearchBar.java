@@ -165,23 +165,33 @@ public class SettingsSearchBar {
     }
 
     /**
+     * The field and the history button in the colors of the light or the dark tone: the scheme's as the bar is attached, then
+     * the one of a scheme previewed behind it (see ModernDialogPageView.applyTone). The dark ones are the layout's own
+     * (settings_search_bar), as in the classic skin. The list under the bar is the same in both.
+     *
+     * @param tone a context whose theme is of that tone
+     */
+    public void applyTone(Context tone, boolean light) {
+        int background = light ? R.drawable.settings_search_field_light : R.drawable.settings_search_field;
+        // None in the dark tone: the icons' own color (settings_search_icon)
+        ColorStateList iconTint = light ? ColorStateList.valueOf(ModernColorScheme.iconInactive(tone)) : null;
+
+        mField.setTextColor(light ? ModernColorScheme.textPrimary(tone) : ContextCompat.getColor(mContext, R.color.white));
+        mField.setHintTextColor(ContextCompat.getColor(mContext, light ? R.color.modern_on_light_50 : R.color.white_50));
+        mField.setBackgroundResource(background);
+        TextViewCompat.setCompoundDrawableTintList(mField, iconTint);
+        mHistoryButton.setBackgroundResource(background);
+        if (mHistoryButton instanceof ImageView) {
+            ImageViewCompat.setImageTintList((ImageView) mHistoryButton, iconTint);
+        }
+    }
+
+    /**
      * Its other listeners are set, not added: a bar attached again replaces them
      */
     private void setup() {
         mContainer.setVisibility(View.VISIBLE);
-        if (ModernColorScheme.isLight(mContext)) {
-            int primary = ModernColorScheme.textPrimary(mContext);
-            int hint = ContextCompat.getColor(mContext, R.color.modern_on_light_50);
-            int iconTint = ModernColorScheme.iconInactive(mContext);
-            mField.setTextColor(primary);
-            mField.setHintTextColor(hint);
-            mField.setBackgroundResource(R.drawable.settings_search_field_light);
-            TextViewCompat.setCompoundDrawableTintList(mField, ColorStateList.valueOf(iconTint));
-            mHistoryButton.setBackgroundResource(R.drawable.settings_search_field_light);
-            if (mHistoryButton instanceof ImageView) {
-                ImageViewCompat.setImageTintList((ImageView) mHistoryButton, ColorStateList.valueOf(iconTint));
-            }
-        }
+        applyTone(mContext, ModernColorScheme.isLight(mContext));
         TypingCorrection.applySearchSetting(mField);
         mResults.setNextFocusUpId(R.id.settings_search_field);
 
