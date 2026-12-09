@@ -394,17 +394,19 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
     /**
      * The auto frame rate (AFR): the way the display is to follow the video (see AfrStatus), what the app's mode switching last did,
      * what the video surface told the display, and whether the display follows the video now: its refresh rate a whole multiple of
-     * the frame rate the video plays at. With the AFR turned off the app's rows say "Disabled" (or "Not used"): the app does nothing
-     * for the display then, and nothing is worked out for them.<br/>
-     * FIX: the same rows either way: with the AFR off there was one row for its 4-5, and the rows below moved as it was turned on or off.
+     * the frame rate the video plays at. With the AFR turned off its status alone: the app does nothing for the display then, nothing
+     * is worked out for the other rows.
      */
     private void appendAfrInfo() {
-        boolean isAfrEnabled = PlayerData.instance(mContext).isAfrEnabled();
+        if (!PlayerData.instance(mContext).isAfrEnabled()) {
+            appendRow("AFR status", DISABLED);
+            return;
+        }
 
         boolean isSurfaceFrameRateUsable = VERSION.SDK_INT < 31
                 || AfrStatus.isSurfaceFrameRateUsable(mMatchContentPreference, mHasSeamlessRates);
         String backend = AfrStatus.describeBackend(AfrStatus.getBackend(), isSurfaceFrameRateUsable);
-        appendRow("AFR backend", !isAfrEnabled ? DISABLED : backend != null ? backend : NOT_AVAILABLE);
+        appendRow("AFR backend", backend != null ? backend : NOT_AVAILABLE);
 
         if (VERSION.SDK_INT >= 31) {
             appendRow("Match content frame rate", AfrStatus.describeMatchContentPreference(mMatchContentPreference));
@@ -412,10 +414,10 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
 
         // FIX: always there, as the rows below it: they moved down and back with each switch
         String modeSwitch = AfrStatus.getModeSwitch();
-        appendRow("AFR mode switch", !isAfrEnabled ? DISABLED : modeSwitch != null ? modeSwitch : "None");
+        appendRow("AFR mode switch", modeSwitch != null ? modeSwitch : "None");
 
         // 59.94 or 60 fps: YouTube tells both as 60 (see FrameRateMeter)
-        String frameRate = isAfrEnabled ? getAfrFrameRate() : DISABLED;
+        String frameRate = getAfrFrameRate();
         appendRow("AFR frame rate", frameRate != null ? frameRate : NOT_AVAILABLE);
 
         MediaCodecVideoRenderer renderer = mVideoRenderer;
@@ -425,9 +427,7 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
         if (VERSION.SDK_INT >= 31) {
             String surfaceFrameRate;
 
-            if (!isAfrEnabled) {
-                surfaceFrameRate = "Not used";
-            } else if (!isSurfaceFrameRateUsable) {
+            if (!isSurfaceFrameRateUsable) {
                 // FIX: a call Android refused is told all the same: it was "Not used"
                 surfaceFrameRate = renderer != null && renderer.isSurfaceFrameRateFailed() ? AfrStatus.describeSurfaceFrameRate(
                         renderer.getSurfaceFrameRate(), renderer.getSurfaceFrameRateStrategy(), true) : "Not used";
@@ -451,7 +451,7 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
                     params.preferredRefreshRate));
         }
 
-        String match = isAfrEnabled ? getAfrMatch() : DISABLED;
+        String match = getAfrMatch();
         appendRow("AFR status", match != null ? match : NOT_AVAILABLE);
     }
 
