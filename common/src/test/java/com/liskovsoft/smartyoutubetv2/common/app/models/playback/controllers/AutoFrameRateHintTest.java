@@ -25,7 +25,8 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 /**
- * What the video surface tells the display (see AutoFrameRateController#getFrameRateHint)
+ * What the video surface tells the display (see AutoFrameRateController#getFrameRateHint), as the player is given it at a load and
+ * an apply (see AutoFrameRateController#updateHintAndBackend)
  */
 @RunWith(RobolectricTestRunner.class)
 public class AutoFrameRateHintTest {
@@ -107,8 +108,8 @@ public class AutoFrameRateHintTest {
         getPlayerData().setAfrEnabled(false);
         TestController controller = new TestController(LONG_MS);
 
-        controller.updateFrameRateHint();
-        controller.updateFrameRateHint();
+        controller.updateHintAndBackend();
+        controller.updateHintAndBackend();
 
         assertTrue(controller.mHints.isEmpty());
     }
@@ -121,11 +122,11 @@ public class AutoFrameRateHintTest {
     public void aHintIsClearedOnceWhenTheAppsAfrIsTurnedOff() {
         getPlayerData().setAfrEnabled(true);
         TestController controller = new TestController(LONG_MS);
-        controller.updateFrameRateHint();
+        controller.updateHintAndBackend();
 
         getPlayerData().setAfrEnabled(false);
-        controller.updateFrameRateHint();
-        controller.updateFrameRateHint();
+        controller.updateHintAndBackend();
+        controller.updateHintAndBackend();
 
         assertEquals(2, controller.mHints.size());
         assertEquals(VideoFrameRateHint.ofRate(60f, VideoFrameRateHint.CHANGE_FRAME_RATE_ONLY_IF_SEAMLESS), controller.mHints.get(0));
@@ -133,7 +134,7 @@ public class AutoFrameRateHintTest {
     }
 
     /**
-     * The debug overlay's backend (see AutoFrameRateController#describeBackend)
+     * The debug overlay's backend (see AutoFrameRateController#reportBackend)
      */
     @Test
     @Config(sdk = 31)
@@ -158,13 +159,19 @@ public class AutoFrameRateHintTest {
     }
 
     private static String backend(long durationMs) {
-        return new TestController(durationMs).describeBackend();
+        new TestController(durationMs).updateHintAndBackend();
+
+        return AfrStatus.getBackend();
     }
 
+    /**
+     * @return the hint the player was given, null for none (or none given)
+     */
     private static VideoFrameRateHint hint(long durationMs) {
         TestController controller = new TestController(durationMs);
+        controller.updateHintAndBackend();
 
-        return controller.getFrameRateHint();
+        return controller.mHints.isEmpty() ? null : controller.mHints.get(controller.mHints.size() - 1);
     }
 
     private static PlayerData getPlayerData() {

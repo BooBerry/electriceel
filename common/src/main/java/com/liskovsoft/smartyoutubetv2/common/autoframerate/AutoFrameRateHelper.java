@@ -104,13 +104,6 @@ public class AutoFrameRateHelper {
     }
 
     /**
-     * The refresh rate the display is to have for the video: of the mode apply would ask for, or the one it's in if none. 0 if not known.
-     */
-    public float getTargetRefreshRate(FormatItem format) {
-        return format != null && isSupportedAsRead() ? getRefreshRate(getTargetMode(format)) : 0;
-    }
-
-    /**
      * The refresh rate of the mode apply would ask for (see getTargetMode), or the one the display is in if none. 0 if not known.
      */
     public float getRefreshRate(@Nullable Mode targetMode) {
