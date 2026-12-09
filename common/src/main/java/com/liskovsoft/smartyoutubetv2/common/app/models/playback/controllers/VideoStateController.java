@@ -936,11 +936,11 @@ public class VideoStateController extends BasePlayerController {
     }
 
     private long getLiveThreshold() {
-        return LiveEdge.getThresholdMs(getPlayerTweaksData().isBufferOnStreamsDisabled());
+        return LiveEdge.getThresholdMs(getPlayerTweaksData().getLiveBufferMs(), getPlayer() != null ? getPlayer().getDurationMs() : -1);
     }
 
     private long getLiveBuffer() {
-        return LiveEdge.getBufferMs(getPlayerTweaksData().isBufferOnStreamsDisabled());
+        return LiveEdge.getBufferMs(getPlayerTweaksData().getLiveBufferMs(), getPlayer() != null ? getPlayer().getDurationMs() : -1);
     }
 
     private boolean isMutedEmbed() {
@@ -991,7 +991,7 @@ public class VideoStateController extends BasePlayerController {
 
     private boolean isBehindActualLive() {
         return getVideo() != null && getPlayer() != null && getVideo().isLive
-                && LiveEdge.isBehind(getPlayer().getDurationMs(), getPlayer().getPositionMs(), getPlayerTweaksData().isBufferOnStreamsDisabled());
+                && LiveEdge.isBehind(getPlayer().getDurationMs(), getPlayer().getPositionMs(), getPlayerTweaksData().getLiveBufferMs());
     }
 
     private boolean isInsideActualLive() {

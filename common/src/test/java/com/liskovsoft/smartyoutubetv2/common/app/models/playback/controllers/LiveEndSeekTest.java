@@ -41,7 +41,7 @@ public class LiveEndSeekTest {
     @After
     public void tearDown() {
         getStateService().clear();
-        getTweaksData().setBufferOnStreamsDisabled(false);
+        getTweaksData().setLiveBufferMs(LiveEdge.DEFAULT_BUFFER_MS);
         Utils.sHandler.removeCallbacksAndMessages(null);
     }
 
@@ -51,7 +51,7 @@ public class LiveEndSeekTest {
      */
     @Test
     public void aStartAtTheEndWithoutTheBufferIsntSentThereAgainWhileItBuffers() {
-        getTweaksData().setBufferOnStreamsDisabled(true);
+        getTweaksData().setLiveBufferMs(0);
         TestStateController controller = new TestStateController();
 
         controller.open(live());
@@ -73,7 +73,7 @@ public class LiveEndSeekTest {
      */
     @Test
     public void aPlayedStreamAtTheEndWithoutTheBufferIsntSentToTheEnd() {
-        getTweaksData().setBufferOnStreamsDisabled(true);
+        getTweaksData().setLiveBufferMs(0);
         TestStateController controller = new TestStateController();
         controller.open(live());
         controller.onPlay();
@@ -115,7 +115,73 @@ public class LiveEndSeekTest {
         controller.player.positionMs = DURATION_MS - 500;
         controller.onBuffering();
 
-        assertEquals(DURATION_MS - LiveEdge.getBufferMs(false), controller.player.positionMs);
+        assertEquals(DURATION_MS - LiveEdge.DEFAULT_BUFFER_MS, controller.player.positionMs);
+    }
+
+    /**
+     * Live stream buffer: joined the buffer chosen behind the end, and back there once played to it
+     */
+    @Test
+    public void aStreamWithTwoSecondsIsJoinedAndKeptTwoSecondsBehindTheEnd() {
+        getTweaksData().setLiveBufferMs(2_000);
+        TestStateController controller = new TestStateController();
+
+        controller.open(live());
+        assertEquals(DURATION_MS - 2_000, controller.player.positionMs);
+
+        controller.onPlay();
+        controller.player.positionMs = DURATION_MS - 500;
+        controller.onBuffering();
+
+        assertEquals(DURATION_MS - 2_000, controller.player.positionMs);
+    }
+
+    @Test
+    public void aStreamWithSixtySecondsIsJoinedSixtySecondsBehindTheEnd() {
+        getTweaksData().setLiveBufferMs(60_000);
+        TestStateController controller = new TestStateController();
+
+        controller.open(live());
+
+        assertEquals(DURATION_MS - 60_000, controller.player.positionMs);
+    }
+
+    /**
+     * Remember position of live streams: a position saved within the buffer and its 5 s past the end is the live one, joined again.
+     * At 60 s, 62 s behind the end is (past the 60 s of RESTORE_LIVE_BUFFER_MS).
+     */
+    @Test
+    public void aSavedPositionWithinSixtySecondsAndItsMarginIsJoinedAgain() {
+        getTweaksData().setLiveBufferMs(60_000);
+        boolean savedRemember = getTweaksData().isRememberPositionOfLiveVideosEnabled();
+        getTweaksData().setRememberPositionOfLiveVideosEnabled(true);
+
+        try {
+            Video live = live();
+            getStateService().save(new VideoStateService.State(live, DURATION_MS - 62_000, DURATION_MS));
+            TestStateController controller = new TestStateController();
+
+            controller.open(live);
+
+            assertEquals(DURATION_MS - 60_000, controller.player.positionMs);
+        } finally {
+            getTweaksData().setRememberPositionOfLiveVideosEnabled(savedRemember);
+        }
+    }
+
+    /**
+     * A stream without a history (a window of 30 s): 60 s behind its end is before its start, not sought (see
+     * ExoPlayerController#canSeekTo). Half its window, not less than the default.
+     */
+    @Test
+    public void sixtySecondsOfAShortWindowAreTheDefault() {
+        getTweaksData().setLiveBufferMs(60_000);
+        TestStateController controller = new TestStateController();
+        controller.player.durationMs = 30_000;
+
+        controller.open(live());
+
+        assertEquals(30_000 - LiveEdge.DEFAULT_BUFFER_MS, controller.player.positionMs);
     }
 
     private static Video live() {

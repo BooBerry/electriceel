@@ -296,7 +296,7 @@ public abstract class MaxControlsVideoPlayerGlue<T extends PlayerAdapter>
         }
 
         boolean isBehind = LiveEdge.isBehind(controlsRow.getDuration(), controlsRow.getCurrentPosition(),
-                PlayerTweaksData.instance(getContext()).isBufferOnStreamsDisabled());
+                PlayerTweaksData.instance(getContext()).getLiveBufferMs());
 
         return isBehind ? PlaybackTransportRowPresenter.LIVE_BEHIND : PlaybackTransportRowPresenter.LIVE_AT_EDGE;
     }

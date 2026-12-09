@@ -1,0 +1,152 @@
+package com.liskovsoft.smartyoutubetv2.common.app.presenters.settings;
+
+import android.content.Context;
+
+import com.liskovsoft.smartyoutubetv2.common.R;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.LiveEdge;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionCategory;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
+import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
+import com.liskovsoft.smartyoutubetv2.common.utils.AppDialogUtil;
+
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.annotation.Config;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+
+/**
+ * Live stream buffer is a list in Player > Video, under the video buffer: 15 s picked by default. Disable buffer on streams, no more.
+ */
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 28)
+public class PlayerSettingsLiveBufferTest {
+    private PlayerTweaksData mData;
+    private int mSavedBufferMs;
+
+    @Before
+    public void setUp() {
+        mData = PlayerTweaksData.instance(getContext());
+        mSavedBufferMs = mData.getLiveBufferMs();
+        mData.setLiveBufferMs(LiveEdge.DEFAULT_BUFFER_MS);
+    }
+
+    @After
+    public void tearDown() {
+        mData.setLiveBufferMs(mSavedBufferMs);
+    }
+
+    @Test
+    public void aListUnderTheVideoBuffer() {
+        List<OptionCategory> categories = videoRows();
+        int index = indexOf(categories, str(R.string.live_stream_buffer));
+
+        assertEquals(OptionCategory.TYPE_RADIO_LIST, categories.get(index).type);
+        assertEquals(AppDialogUtil.createVideoBufferCategory(getContext()).title.toString(), categories.get(index - 1).title.toString());
+        assertEquals(Arrays.asList("60 seconds", "30 seconds", "15 seconds", "10 seconds", "5 seconds", "2 seconds",
+                "No buffer (not recommended)"), titles(categories.get(index)));
+    }
+
+    @Test
+    public void fifteenSecondsPickedByDefault() {
+        assertEquals(Arrays.asList("15 seconds"), selected(liveBuffer()));
+    }
+
+    @Test
+    public void aPickedBufferIsUsed() {
+        pick("2 seconds");
+        assertEquals(2_000, mData.getLiveBufferMs());
+        assertEquals(Arrays.asList("2 seconds"), selected(liveBuffer()));
+
+        pick("No buffer (not recommended)");
+        assertEquals(0, mData.getLiveBufferMs());
+        assertEquals(Arrays.asList("No buffer (not recommended)"), selected(liveBuffer()));
+
+        pick("60 seconds");
+        assertEquals(60_000, mData.getLiveBufferMs());
+        assertEquals(Arrays.asList("60 seconds"), selected(liveBuffer()));
+    }
+
+    @Test
+    public void noDisableBufferOnStreams() {
+        List<OptionCategory> categories = new ArrayList<>();
+        PlayerSettingsPresenter.instance(getContext()).appendDisablesRows(categories::add);
+
+        for (OptionCategory category : categories) {
+            if (category.options != null) {
+                assertFalse(titles(category).contains(str(R.string.disable_stream_buffer)));
+            }
+        }
+    }
+
+    private void pick(String title) {
+        for (OptionItem item : liveBuffer().options) {
+            if (title.contentEquals(item.getTitle())) {
+                item.onSelect(true);
+                return;
+            }
+        }
+
+        throw new AssertionError(title);
+    }
+
+    private static OptionCategory liveBuffer() {
+        List<OptionCategory> categories = videoRows();
+        return categories.get(indexOf(categories, str(R.string.live_stream_buffer)));
+    }
+
+    private static List<OptionCategory> videoRows() {
+        List<OptionCategory> categories = new ArrayList<>();
+        PlayerSettingsPresenter.instance(getContext()).appendVideoRows(categories::add);
+        return categories;
+    }
+
+    private static int indexOf(List<OptionCategory> categories, String title) {
+        for (int i = 0; i < categories.size(); i++) {
+            if (title.contentEquals(categories.get(i).title)) {
+                return i;
+            }
+        }
+
+        throw new AssertionError(title);
+    }
+
+    private static List<String> titles(OptionCategory category) {
+        List<String> titles = new ArrayList<>();
+
+        for (OptionItem item : category.options) {
+            titles.add(String.valueOf(item.getTitle()));
+        }
+
+        return titles;
+    }
+
+    private static List<String> selected(OptionCategory category) {
+        List<String> selected = new ArrayList<>();
+
+        for (OptionItem item : category.options) {
+            if (item.isSelected()) {
+                selected.add(String.valueOf(item.getTitle()));
+            }
+        }
+
+        return selected;
+    }
+
+    private static String str(int resId) {
+        return getContext().getString(resId);
+    }
+
+    private static Context getContext() {
+        return RuntimeEnvironment.getApplication();
+    }
+}

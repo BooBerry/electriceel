@@ -3722,6 +3722,29 @@ public class ErrorFixerControllerTest {
     }
 
     /**
+     * Live stream buffer of 2 s: sent to 2 s behind the end of its window
+     */
+    @Test
+    public void aLiveStallAtAHeadFarBehindTheEndIsSentToTheChosenBuffer() throws Exception {
+        int savedBufferMs = getTweaks().getLiveBufferMs();
+        getTweaks().setLiveBufferMs(2_000);
+
+        try {
+            Video live = video("SQYN4WQXl1v");
+            live.isLive = true;
+            List<Long> sought = new ArrayList<>();
+            TestController controller = new TestController(live, null, farBehindLivePlayerStub(sought));
+            controller.onPlay();
+
+            stallAtHead(controller);
+
+            assertEquals(Collections.singletonList(9_189_000L - 2_000), sought);
+        } finally {
+            getTweaks().setLiveBufferMs(savedBufferMs);
+        }
+    }
+
+    /**
      * Sent to the end, it stood as far behind: its formats fetched again and reloaded. Far behind after that too, the gap is the
      * stream's own: it waits in place, not sought, refetched and reloaded every stall (as GWS5HG2H's reloads went round).
      */
@@ -3906,7 +3929,7 @@ public class ErrorFixerControllerTest {
      * The end of farBehindLivePlayerStub's window, less the live buffer (see LiveEdge)
      */
     private static long liveEndMs() {
-        return 9_189_000 - LiveEdge.getBufferMs(getTweaks().isBufferOnStreamsDisabled());
+        return 9_189_000 - LiveEdge.getBufferMs(getTweaks().getLiveBufferMs(), 9_189_000);
     }
 
     /**

@@ -1624,7 +1624,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         if (!isSought) {
             mLiveEndSeekVideoId = video.videoId;
             mLiveEndSeekMs = nowMs;
-            long endMs = getPlayer().getDurationMs() - LiveEdge.getBufferMs(getPlayerTweaksData().isBufferOnStreamsDisabled());
+            long endMs = getPlayer().getDurationMs() - LiveEdge.getBufferMs(getPlayerTweaksData().getLiveBufferMs(), getPlayer().getDurationMs());
             failure.action("seek_live_end");
             getPlayer().setPositionMs(Math.max(0, endMs));
             return;

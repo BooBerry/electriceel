@@ -402,16 +402,18 @@ public class DiagnosticsReportTest {
     @Test
     public void theBufferOnStreamsIsSaidOnOrOff() throws Exception {
         PlayerTweaksData tweaksData = PlayerTweaksData.instance(getContext());
-        boolean savedDisabled = tweaksData.isBufferOnStreamsDisabled();
+        int savedBufferMs = tweaksData.getLiveBufferMs();
 
         try {
-            tweaksData.setBufferOnStreamsDisabled(true);
+            tweaksData.setLiveBufferMs(0);
             assertTrue(getVideoSettings().getBoolean("bufferOnStreamsDisabled"));
+            assertEquals(0, getVideoSettings().getInt("liveBufferMs"));
 
-            tweaksData.setBufferOnStreamsDisabled(false);
+            tweaksData.setLiveBufferMs(5_000);
             assertFalse(getVideoSettings().getBoolean("bufferOnStreamsDisabled"));
+            assertEquals(5_000, getVideoSettings().getInt("liveBufferMs"));
         } finally {
-            tweaksData.setBufferOnStreamsDisabled(savedDisabled);
+            tweaksData.setLiveBufferMs(savedBufferMs);
         }
     }
 

@@ -6,9 +6,15 @@ package com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers;
  * reads "behind" exactly when Next would jump.
  */
 public final class LiveEdge {
-    private static final long OFFICIAL_LIVE_BUFFER_MS = 15_000; // Official app buffer
-    private static final long LIVE_BUFFER_MS = OFFICIAL_LIVE_BUFFER_MS;
-    private static final long SHORT_LIVE_BUFFER_MS = 0; // Note, on buffer lower than the 60sec you'll notice segment skip
+    /**
+     * As the official app: the default of Live stream buffer (see PlayerTweaksData#getLiveBufferMs)
+     */
+    public static final int DEFAULT_BUFFER_MS = 15_000;
+    /**
+     * The choices of Live stream buffer, the default among them. At 0 (no buffer) the newest of the stream is played: nothing is loaded
+     * past it, and a late segment stalls it.
+     */
+    public static final int[] BUFFER_CHOICES_MS = {60_000, 30_000, DEFAULT_BUFFER_MS, 10_000, 5_000, 2_000, 0};
     /**
      * Past the buffer a stream still counts as live: the playback drifts a few seconds behind it (buffering, a short pause)
      */
@@ -18,27 +24,31 @@ public final class LiveEdge {
     }
 
     /**
-     * How far behind the end of the window a live stream is played
-     * @param isBufferDisabled "Disable buffer on streams" (PlayerTweaksData)
+     * How far behind the end of the window a live stream is played: the buffer chosen. One above the default is no more than half its
+     * window (e.g. 30 s of a stream without a history): before the window's start, its position isn't sought (see
+     * ExoPlayerController#canSeekTo).
+     * @param bufferMs Live stream buffer (see PlayerTweaksData#getLiveBufferMs)
+     * @param windowMs the stream's window, the end of it; 0 or less when not known
      */
-    public static long getBufferMs(boolean isBufferDisabled) {
-        return isBufferDisabled ? SHORT_LIVE_BUFFER_MS : LIVE_BUFFER_MS;
+    public static long getBufferMs(long bufferMs, long windowMs) {
+        return windowMs > 0 && bufferMs > DEFAULT_BUFFER_MS ? Math.min(bufferMs, Math.max(windowMs / 2, DEFAULT_BUFFER_MS)) : bufferMs;
     }
 
     /**
      * How far behind the end of the window a live stream counts as behind the live position
-     * @param isBufferDisabled "Disable buffer on streams" (PlayerTweaksData)
+     * @param bufferMs Live stream buffer (see PlayerTweaksData#getLiveBufferMs)
+     * @param windowMs the stream's window, the end of it; 0 or less when not known
      */
-    public static long getThresholdMs(boolean isBufferDisabled) {
-        return getBufferMs(isBufferDisabled) + BEHIND_MARGIN_MS;
+    public static long getThresholdMs(long bufferMs, long windowMs) {
+        return getBufferMs(bufferMs, windowMs) + BEHIND_MARGIN_MS;
     }
 
     /**
      * The position is behind the live one (only meaningful on a live stream)
      * @param durationMs the end of the stream's window
-     * @param isBufferDisabled "Disable buffer on streams" (PlayerTweaksData)
+     * @param bufferMs Live stream buffer (see PlayerTweaksData#getLiveBufferMs)
      */
-    public static boolean isBehind(long durationMs, long positionMs, boolean isBufferDisabled) {
-        return durationMs - positionMs > getThresholdMs(isBufferDisabled);
+    public static boolean isBehind(long durationMs, long positionMs, long bufferMs) {
+        return durationMs - positionMs > getThresholdMs(bufferMs, durationMs);
     }
 }

@@ -330,8 +330,9 @@ public final class DiagnosticsReport {
         video.put("altPresets", tweaksData.isAltPresetsEnabled());
         video.put("bufferType", getBufferTypeName(playerData.getVideoBufferType()));
         // On, a live stream plays from the end of its window, not 15 s behind it (see LiveEdge): the live starts of 2M1DY5CD and
-        // MD8RQZM2, sent to the end again and again, were taken for ones placed 15 s behind it
-        video.put("bufferOnStreamsDisabled", tweaksData.isBufferOnStreamsDisabled());
+        // MD8RQZM2, sent to the end again and again, were taken for ones placed 15 s behind it. Now one of Live stream buffer's: no buffer.
+        video.put("bufferOnStreamsDisabled", tweaksData.getLiveBufferMs() == 0);
+        video.put("liveBufferMs", tweaksData.getLiveBufferMs());
         video.put("networkErrorFixingDisabled", tweaksData.isNetworkErrorFixingDisabled());
         // The format asked for, as a failure's formats say it (see FormatAttempts#toJson), and whether it's the device's default rather
         // than the user's pick: 1080p on a 720p screen over a slow link (NVHZS7YS) and AV1 on a software decoder (XF9KYTK1) said neither

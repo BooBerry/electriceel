@@ -8,6 +8,7 @@ import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.sharedutils.prefs.GlobalPreferences;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.SettingsRows;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.LiveEdge;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionCategory;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem;
@@ -199,6 +200,7 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
     public void appendVideoRows(SettingsRows settingsPresenter) {
         appendVideoPresetsCategory(settingsPresenter);
         appendVideoBufferCategory(settingsPresenter);
+        appendLiveBufferCategory(settingsPresenter);
         appendVideoZoomCategory(settingsPresenter);
         appendVideoSpeedCategory(settingsPresenter);
     }
@@ -322,11 +324,6 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
                 getContext().getString(R.string.disable_network_error_fixing_desc),
                 option -> mPlayerTweaksData.setNetworkErrorFixingDisabled(option.isSelected()),
                 mPlayerTweaksData.isNetworkErrorFixingDisabled()));
-
-        options.add(UiOptionItem.from(getContext().getString(R.string.disable_stream_buffer),
-                getContext().getString(R.string.disable_stream_buffer_desc),
-                option -> mPlayerTweaksData.setBufferOnStreamsDisabled(option.isSelected()),
-                mPlayerTweaksData.isBufferOnStreamsDisabled()));
 
         options.add(UiOptionItem.from(getContext().getString(R.string.disable_vsync),
                 getContext().getString(R.string.disable_vsync_desc),
@@ -614,6 +611,24 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
     private void appendVideoPresetsCategory(SettingsRows settingsPresenter) {
         OptionCategory category = AppDialogUtil.createVideoPresetsCategory(getContext());
         settingsPresenter.appendCategory(category);
+    }
+
+    /**
+     * How far behind live a stream plays (see LiveEdge), under the Video buffer: on a live stream it's as much as can be loaded ahead.
+     * Was "Disable buffer on streams" in the Disable options: on, no buffer.
+     */
+    private void appendLiveBufferCategory(SettingsRows settingsPresenter) {
+        List<OptionItem> options = new ArrayList<>();
+
+        for (int bufferMs : LiveEdge.BUFFER_CHOICES_MS) {
+            int sec = bufferMs / 1_000;
+            options.add(UiOptionItem.from(bufferMs == 0 ? getContext().getString(R.string.live_stream_buffer_none)
+                            : getContext().getResources().getQuantityString(R.plurals.seconds, sec, String.valueOf(sec)),
+                    option -> mPlayerTweaksData.setLiveBufferMs(bufferMs),
+                    mPlayerTweaksData.getLiveBufferMs() == bufferMs));
+        }
+
+        settingsPresenter.appendRadioCategory(getContext().getString(R.string.live_stream_buffer), options);
     }
 
     private void appendVideoZoomCategory(SettingsRows settingsPresenter) {

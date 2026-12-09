@@ -1,6 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.common.prefs;
 
 import android.annotation.SuppressLint;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.LiveEdge;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.AudioKeepAlive;
 import com.liskovsoft.smartyoutubetv2.common.prefs.common.PendingSave;
 import android.content.Context;
@@ -98,6 +99,12 @@ public class PlayerTweaksData implements ProfileChangeListener {
      * the player (see SyncedSettings).
      */
     static final String SHORTS_POSITION_DATA = "shorts_position_data";
+    /**
+     * Live stream buffer (see #getLiveBufferMs), Electric Eel's: kept apart from {@link #VIDEO_PLAYER_TWEAKS_DATA}, where SmartTube adds
+     * its values at the end. Not saved yet, it's of "Disable buffer on streams" there: on, no buffer. The account's, but not synced to
+     * its other devices, as the other buffers (see SyncedSettings): it's for this one's network.
+     */
+    static final String LIVE_BUFFER_DATA = "live_buffer_data";
     public static final int DNS_TYPE_SYSTEM = GlobalPreferences.DNS_TYPE_SYSTEM;
     public static final int DNS_TYPE_IPV4 = GlobalPreferences.DNS_TYPE_IPV4;
     public static final int DNS_TYPE_GOOGLE = GlobalPreferences.DNS_TYPE_GOOGLE;
@@ -121,6 +128,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
     private boolean mIsAudioSyncFixEnabled;
     private boolean mIsKeepAudioAliveEnabled;
     private boolean mIsRememberPositionOfShortsEnabled;
+    private int mLiveBufferMs;
     private boolean mIsKeepFinishedActivityEnabled;
     private boolean mIsHlsStreamsForced;
     private boolean mIsDashUrlStreamsForced;
@@ -556,12 +564,18 @@ public class PlayerTweaksData implements ProfileChangeListener {
         persistData();
     }
 
-    public boolean isBufferOnStreamsDisabled() {
-        return mIsBufferOnStreamsDisabled;
+    /**
+     * How far behind the end of its window a live stream is played (see LiveEdge): 15 s by default, as the official app; 0, no buffer
+     * (was "Disable buffer on streams")
+     */
+    public int getLiveBufferMs() {
+        return mLiveBufferMs;
     }
 
-    public void setBufferOnStreamsDisabled(boolean disable) {
-        mIsBufferOnStreamsDisabled = disable;
+    public void setLiveBufferMs(int bufferMs) {
+        mLiveBufferMs = bufferMs;
+        // As before in the tweaks SmartTube shares, so a backup of them means the same there
+        mIsBufferOnStreamsDisabled = bufferMs == 0;
         persistData();
     }
 
@@ -948,6 +962,8 @@ public class PlayerTweaksData implements ProfileChangeListener {
 
         mIsKeepAudioAliveEnabled = Helpers.parseBoolean(Helpers.splitData(mPrefs.getProfileData(KEEP_AUDIO_ALIVE_DATA)), 0, false);
         mIsRememberPositionOfShortsEnabled = Helpers.parseBoolean(Helpers.splitData(mPrefs.getProfileData(SHORTS_POSITION_DATA)), 0, false);
+        mLiveBufferMs = Helpers.parseInt(Helpers.splitData(mPrefs.getProfileData(LIVE_BUFFER_DATA)), 0,
+                mIsBufferOnStreamsDisabled ? 0 : LiveEdge.DEFAULT_BUFFER_MS);
         mPlayerButtons2 = Helpers.parseInt(Helpers.splitData(mPrefs.getProfileData(PLAYER_BUTTONS2_DATA)), 0,
                 (int) (PLAYER_BUTTON_DEFAULT >>> 32));
 
@@ -984,6 +1000,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
         mPrefs.setProfileData(PLAYER_BUTTONS2_DATA, Helpers.mergeData(mPlayerButtons2));
         mPrefs.setProfileData(KEEP_AUDIO_ALIVE_DATA, Helpers.mergeData(mIsKeepAudioAliveEnabled));
         mPrefs.setProfileData(SHORTS_POSITION_DATA, Helpers.mergeData(mIsRememberPositionOfShortsEnabled));
+        mPrefs.setProfileData(LIVE_BUFFER_DATA, Helpers.mergeData(mLiveBufferMs));
     }
 
     private void updateDefaultValues() {
