@@ -306,7 +306,8 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
          */
         IntConsumer onMove;
         /**
-         * A button's work running (see OptionItem#getBusyState, e.g. Check for updates): a spinner in the place of its icon
+         * A button's work running (see OptionItem#getBusyState, e.g. Check for updates), or a radio choice tentative while it runs
+         * (e.g. "Subtitles disabled" while subtitles are looked for): a spinner in the place of its icon, or of its check
          */
         boolean busy;
     }
@@ -927,6 +928,13 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
         return true;
     }
 
+    @Override
+    public boolean isListShown(OptionCategory category) {
+        Page page = top();
+
+        return page != null && page.list == category;
+    }
+
     // Rendering
 
     private Page top() {
@@ -1237,6 +1245,14 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
                     row.checked = item == radioSelected(category);
                     row.role = ModernOptionRow.ROLE_RADIO;
                     row.swatchId = item.getSwatchId();
+                    // Tentative while it runs (e.g. "Subtitles disabled" while subtitles are looked for): the spinner in the place
+                    // of its check
+                    BusyState radioBusy = item.getBusyState();
+
+                    if (radioBusy != null) {
+                        radioBusy.addListener(mOnBusyChange);
+                        row.busy = radioBusy.isBusy();
+                    }
                     row.onClick = () -> {
                         mRadioSelection.put(category, item);
                         item.onSelect(true);
