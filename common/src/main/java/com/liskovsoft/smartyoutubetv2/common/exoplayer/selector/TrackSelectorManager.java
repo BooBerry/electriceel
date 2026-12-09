@@ -217,6 +217,11 @@ public class TrackSelectorManager implements TrackSelectorCallback {
                     continue;
                 }
 
+                // Not even unlocked: nothing decodes it
+                if (TrackSelectorUtil.hasNoDecoder(format)) {
+                    continue;
+                }
+
                 if (!PlayerTweaksData.instance(mContext).isAllFormatsUnlocked() && !Utils.isFormatSupported(mediaTrack)) {
                     // The formats dialog says why its HDR ones are missing (see hasHiddenHdrFormats)
                     renderer.hasHiddenHdr |= Utils.isHdrUndecodable(mediaTrack);

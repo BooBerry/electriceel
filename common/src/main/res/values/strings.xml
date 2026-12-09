@@ -205,6 +205,7 @@
     <string name="msg_done">Done</string>
     <string name="msg_live_no_media">%s has nothing to play this live stream from. Trying another client…</string>
     <string name="msg_live_head_wait">The live stream isn\'t sending video right now. Waiting for it…</string>
+    <string name="msg_subtitles_original_for_video">The translated subtitles didn\'t load, so the original ones are shown for this video.</string>
     <string name="msg_subtitles_off_for_video">The subtitles didn\'t load, so they\'re off for this video.</string>
     <string name="msg_client_fallback">%1$s can\'t play this video. Playing it with %2$s</string>
     <string name="msg_potoken_network_failure">Can\'t make YouTube\'s poToken: %s. It isn\'t tried again for a while</string>
@@ -360,6 +361,8 @@
     <string name="msg_player_error">Player error occurred %s. Restarting playback…</string>
     <string name="msg_device_refuses_audio">The device refuses to play sound. Restart the device to fix it.</string>
     <string name="msg_attestation_sign_in">YouTube stopped this video on every client to check that you\'re not a bot. Sign in to play it.</string>
+    <string name="msg_refused_on_every_client">YouTube refused this video on every client tried: %s. Try it again later.</string>
+    <string name="msg_too_slow_for_format">The connection (%s) is too slow for the quality picked. Pick a lower one to play it.</string>
     <string name="msg_attestation_wall">YouTube stopped this video on every client to check that you\'re not a bot. Try it again later.</string>
     <string name="video_preset_disabled">Without preset</string>
     <string name="video_preset_enabled">Format of the next video will be set according to preset</string>
