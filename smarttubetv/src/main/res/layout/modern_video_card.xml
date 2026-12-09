@@ -138,19 +138,10 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
+        <!-- The first badge: more as needed (see modern_card_badge) -->
         <TextView
             android:id="@+id/modern_card_label"
-            android:layout_width="wrap_content"
-            android:layout_height="@dimen/modern_badge_height"
-            android:layout_marginEnd="@dimen/modern_badge_padding_h"
-            android:background="@drawable/modern_badge_bg"
-            android:fontFamily="sans-serif-medium"
-            android:gravity="center"
-            android:includeFontPadding="false"
-            android:paddingStart="@dimen/modern_badge_padding_h"
-            android:paddingEnd="@dimen/modern_badge_padding_h"
-            android:textColor="?attr/modernTextSecondary"
-            android:textSize="@dimen/modern_tile_meta_size" />
+            style="@style/Modern.Card.Badge" />
 
         <TextView
             android:id="@+id/modern_card_line2"

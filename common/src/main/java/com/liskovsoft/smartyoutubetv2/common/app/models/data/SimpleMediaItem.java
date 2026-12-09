@@ -4,6 +4,8 @@ import com.liskovsoft.mediaserviceinterfaces.data.FeedbackEndpoint;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItem;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemMetadata;
 
+import java.util.List;
+
 public final class SimpleMediaItem implements MediaItem {
     private int mId;
     private String mVideoId;
@@ -29,6 +31,7 @@ public final class SimpleMediaItem implements MediaItem {
     private boolean mIsMovie;
     private boolean mIsShow;
     private String mMembersLabel;
+    private List<String> mDescBadges;
     private String mSearchQuery;
     private String mClickTrackingParams;
     private String mFeedbackToken;
@@ -80,6 +83,7 @@ public final class SimpleMediaItem implements MediaItem {
         mediaItem.mIsMovie = video.isMovie;
         mediaItem.mIsShow = video.isShow;
         mediaItem.mMembersLabel = video.membersLabel;
+        mediaItem.mDescBadges = video.descBadges;
         mediaItem.mSearchQuery = video.searchQuery;
         mediaItem.mClickTrackingParams = video.clickTrackingParams;
         if (video.mediaItem != null) {
@@ -129,6 +133,11 @@ public final class SimpleMediaItem implements MediaItem {
     @Override
     public String getMembersLabel() {
         return mMembersLabel;
+    }
+
+    @Override
+    public List<String> getDescBadges() {
+        return mDescBadges;
     }
 
     @Override

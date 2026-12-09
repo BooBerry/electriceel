@@ -18,6 +18,7 @@ import android.text.style.ForegroundColorSpan;
 import android.util.AttributeSet;
 import android.util.TypedValue;
 import android.view.Gravity;
+import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewOutlineProvider;
@@ -46,6 +47,9 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernTheme;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernTiles;
 import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.embedplayer.EmbedPlayerView;
 import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Tile of a video, a playlist, a channel or a tab of a channel's page.<br/>
@@ -83,6 +87,8 @@ public class ModernVideoCard extends LinearLayout {
     private TextView mLine1;
     private LinearLayout mLine2Container;
     private TextView mLabel;
+    // A chip for each badge, the first one is mLabel (see bindLabels)
+    private final List<TextView> mLabels = new ArrayList<>();
     private TextView mLine2;
     private View mTab;
     private ImageView mTabIcon;
@@ -161,6 +167,7 @@ public class ModernVideoCard extends LinearLayout {
         mLine1 = findViewById(R.id.modern_card_line1);
         mLine2Container = findViewById(R.id.modern_card_line2_container);
         mLabel = findViewById(R.id.modern_card_label);
+        mLabels.add(mLabel);
         mLine2 = findViewById(R.id.modern_card_line2);
         mTab = findViewById(R.id.modern_card_tab);
         mTabIcon = findViewById(R.id.modern_card_tab_icon);
@@ -257,11 +264,11 @@ public class ModernVideoCard extends LinearLayout {
                 R.string.aislist_mark, AiSListFilterData.instance(getContext()).getMarkColor(video.aiMarkList), false) : video.getTitle());
 
         // As the classic cards: the second title shortened for a short, the markers of Hide or mark content before it
-        CardMetadata meta = CardMetadata.parse(VideoCardPresenter.getSecondTitle(video));
+        CardMetadata meta = CardMetadata.parse(VideoCardPresenter.getSecondTitle(video), video.descBadges);
         mMeta = meta;
-        setTextOrHide(mLabel, meta.label);
+        bindLabels(meta.labels);
         setTextOrHide(mLine2, meta.line2);
-        mLine2Container.setVisibility(meta.label == null && meta.line2 == null ? View.GONE : View.VISIBLE);
+        mLine2Container.setVisibility(meta.labels.isEmpty() && meta.line2 == null ? View.GONE : View.VISIBLE);
         applyTextPadding();
         // The first line with the markers
         applyTextState(isFocused(), true);
@@ -298,6 +305,23 @@ public class ModernVideoCard extends LinearLayout {
         invalidateThumbOutline();
         updateResumeProgress();
         invalidate();
+    }
+
+    /**
+     * As YouTube: a grey chip for each badge before line 2 ("New", "4K"). One more is made when a card has more than before, the
+     * spare ones of a recycled card are hidden.
+     */
+    private void bindLabels(List<String> labels) {
+        while (mLabels.size() < labels.size()) {
+            TextView label = (TextView) LayoutInflater.from(getContext()).inflate(R.layout.modern_card_badge, mLine2Container, false);
+            label.setTypeface(mLabel.getTypeface()); // the hybrid skin's
+            mLine2Container.addView(label, mLabels.size()); // after the others, before line 2
+            mLabels.add(label);
+        }
+
+        for (int i = 0; i < mLabels.size(); i++) {
+            setTextOrHide(mLabels.get(i), i < labels.size() ? labels.get(i) : null);
+        }
     }
 
     /**
@@ -556,8 +580,10 @@ public class ModernVideoCard extends LinearLayout {
         mTitle.setTextColor(box ? textColor : focused ? mPrimaryColor : mSecondaryColor);
         mLine1.setTextColor(textColor);
         mLine2.setTextColor(textColor);
-        mLabel.setTextColor(textColor);
-        mLabel.setBackgroundResource(lightBox ? R.drawable.modern_badge_bg_on_light : R.drawable.modern_badge_bg);
+        for (TextView label : mLabels) {
+            label.setTextColor(textColor);
+            label.setBackgroundResource(lightBox ? R.drawable.modern_badge_bg_on_light : R.drawable.modern_badge_bg);
+        }
         // A tab: its name and its icon as the title of the other tiles
         int tabColor = focused ? mPrimaryColor : mSecondaryColor;
         mTabTitle.setTextColor(tabColor);

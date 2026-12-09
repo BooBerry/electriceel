@@ -101,6 +101,10 @@ public final class Video {
      */
     public String membersLabel;
     /**
+     * The labels of the grey badges before the info ("New", "4K", "CC"), null or empty without one (see MediaItem.getDescBadges)
+     */
+    public List<String> descBadges;
+    /**
      * The tab of a channel's page it opens (e.g. "Videos" at the end of the page), one of MediaItem.CHANNEL_TAB_*
      * (see MediaItem.getChannelTab)
      */
@@ -203,6 +207,7 @@ public final class Video {
         video.isMovie = item.isMovie();
         video.isShow = item.isShow();
         video.membersLabel = item.getMembersLabel();
+        video.descBadges = item.getDescBadges();
         video.channelTab = item.getChannelTab();
         video.clickTrackingParams = item.getClickTrackingParams();
         video.durationMs = item.getDurationMs();
@@ -249,6 +254,7 @@ public final class Video {
         video.isUpcoming = item.isUpcoming;
         video.isShow = item.isShow;
         video.membersLabel = item.membersLabel;
+        video.descBadges = item.descBadges;
         video.channelTab = item.channelTab;
         video.clickTrackingParams = item.clickTrackingParams;
         video.mediaItem = item.mediaItem;
@@ -1049,6 +1055,7 @@ public final class Video {
         video.isLive = isLive;
         video.isUpcoming = isUpcoming;
         video.membersLabel = membersLabel;
+        video.descBadges = descBadges;
         video.nextMediaItem = nextMediaItem;
         video.shuffleMediaItem = shuffleMediaItem;
         video.durationMs = durationMs;

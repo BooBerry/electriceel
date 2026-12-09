@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A badge after the first of a card (see modern_card_label) -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/Modern.Card.Badge" />
