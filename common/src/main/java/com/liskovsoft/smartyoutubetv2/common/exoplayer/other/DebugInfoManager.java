@@ -452,7 +452,6 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
     }
 
     /**
-    /**
      * The activity of the context (a view's may wrap it, e.g. for a theme), null if none
      */
     @Nullable

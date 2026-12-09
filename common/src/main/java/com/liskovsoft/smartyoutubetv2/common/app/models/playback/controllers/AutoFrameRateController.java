@@ -103,6 +103,11 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
      * The AFR is applied once the video's frame rate is timed (see isFrameRateAwaited)
      */
     private boolean mIsFrameRateAwaited;
+    /**
+     * The video's frame rate was timed while held or paused (see onFrameRateMeasured): looked at again once let go (see
+     * checkFrameRateAgain)
+     */
+    private boolean mIsFrameRateCheckPending;
     private final Runnable mApplyAfrStop = this::applyAfrStop;
     private boolean mIsPlay;
     /**
@@ -241,6 +246,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         // Asked for the previous video (see onPlayerShown): this one's asked for at its load (see onVideoLoaded)
         Utils.removeCallbacks(mApplyAfr);
         mIsFrameRateAwaited = false;
+        mIsFrameRateCheckPending = false;
 
         // FIX: the previous video's switch, still pending, is no longer waited for: its late report ended this video's hold, and the
         // overlay told it for this video. This video asks for its own (see applyAfr). FIX: whether or not one is known as asked for: a
@@ -263,6 +269,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         AfrStatus.onModeSwitch(null);
         mSwitchedMode = null;
         mFrameRateWaitEndMs = SystemClock.uptimeMillis() + FRAME_RATE_WAIT_MS;
+        mIsFrameRateCheckPending = false;
         // Before the first frame: a switch the system makes for the surface's frame rate is made before the video plays
         Mode targetMode = updateHintAndBackend();
 
@@ -418,6 +425,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         Utils.removeCallbacks(mApplyAfr);
         Utils.removeCallbacks(mPlaybackResumeHandler);
         mIsFrameRateAwaited = false;
+        mIsFrameRateCheckPending = false;
 
         releasePlayback("engine released");
         mIsVideoLoaded = false; // loaded again with the engine
@@ -565,8 +573,16 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
             return;
         }
 
-        // Held or paused: for the AFR applied soon (see applyAfrDelayed), or a switch made. Hidden: applied once shown (see onPlayerShown).
-        if (mIsHeld || mIsPlayBlocked || !isPlayerShown() || !isVideoModeMissing()) {
+        // Held or paused: for the AFR applied soon (see applyAfrDelayed), or a switch made. FIX: a switch made (e.g. in the margin of
+        // "Automatic", or the pause chosen by the user): the rate timed was dropped, and the display stayed in the mode of the rate told
+        // (e.g. 60 Hz for 59.94) for the whole video. Looked at again once let go.
+        if (mIsHeld || mIsPlayBlocked) {
+            mIsFrameRateCheckPending = true;
+            return;
+        }
+
+        // Hidden: applied once shown (see onPlayerShown)
+        if (!isPlayerShown() || !isVideoModeMissing()) {
             return;
         }
 
@@ -576,6 +592,16 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         savePlayback();
         maybeHoldPlayback();
         applyAfrDelayed();
+    }
+
+    /**
+     * The video's frame rate timed while held or paused (see onFrameRateMeasured), looked at once neither is
+     */
+    private void checkFrameRateAgain() {
+        if (mIsFrameRateCheckPending && !mIsHeld && !mIsPlayBlocked) {
+            mIsFrameRateCheckPending = false;
+            Utils.post(mOnFrameRateMeasured);
+        }
     }
 
     /**
@@ -871,8 +897,15 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         Utils.removeCallbacks(mReleasePlayback);
         Utils.removeCallbacks(mReleasePlaybackAfterMargin); // another switch: held till it's reported
         // The display may never report it: on one that didn't for the last switches, no longer than the stall it holds for
-        Utils.postDelayed(mReleasePlayback, getUnconfirmedSwitches() >= UNCONFIRMED_SWITCHES ? UNCONFIRMED_MODE_SWITCH_TIMEOUT_MS
-                : MODE_SWITCH_TIMEOUT_MS);
+        long timeoutMs = getUnconfirmedSwitches() >= UNCONFIRMED_SWITCHES ? UNCONFIRMED_MODE_SWITCH_TIMEOUT_MS : MODE_SWITCH_TIMEOUT_MS;
+
+        // FIX: from the AFR applied, at a load that waits for the video's frame rate timed (see isFrameRateAwaited): on such a display
+        // both took 2 s, and the hold could end first, the video played a moment, then was held again for the switch
+        if (isFrameRateAwaited()) {
+            timeoutMs += mFrameRateWaitEndMs - SystemClock.uptimeMillis();
+        }
+
+        Utils.postDelayed(mReleasePlayback, timeoutMs);
     }
 
     /**
@@ -895,6 +928,8 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         if (getPlayer() != null && !mIsPlayBlocked) {
             getPlayer().setPlayWhenReady(mIsHeldPlay);
         }
+
+        checkFrameRateAgain();
     }
 
     /**
@@ -1004,6 +1039,8 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         if (getPlayer() != null && !mIsHeld) {
             getPlayer().setPlayWhenReady(mIsPlay);
         }
+
+        checkFrameRateAgain();
     }
 
     // Avoid nested dialogs. They have problems with timings. So player controls may hide without user interaction.

@@ -1206,6 +1206,83 @@ public class AutoFrameRateControllerTest {
     }
 
     /**
+     * Timed after the switch made, in the margin of "Automatic": switched to its mode once the video is let go, not left in the mode of
+     * the rate told for the whole video
+     */
+    @Test
+    public void aFrameRateTimedLateDuringTheMarginIsSwitchedToOnceLetGo() throws Exception {
+        getPlayerData().setAfrPauseMs(PlayerData.AFR_PAUSE_AUTO);
+        TestController controller = lateFrameRateSetUp();
+        controller.onModeStart(MODE_50HZ, false);
+        controller.onModeEnd(true);
+        controller.mIsVideoModeMissing = true;
+
+        controller.onFrameRateMeasured();
+
+        assertEquals(1, controller.mAfrApplied);
+
+        ShadowLooper.idleMainLooper(2, TimeUnit.SECONDS);
+
+        assertEquals(2, controller.mAfrApplied);
+    }
+
+    /**
+     * The same in the pause chosen by the user: once it ends
+     */
+    @Test
+    public void aFrameRateTimedLateDuringThePauseIsSwitchedToOnceItEnds() throws Exception {
+        getPlayerData().setAfrPauseMs(1_000);
+        TestController controller = lateFrameRateSetUp();
+        controller.onModeStart(MODE_50HZ, false);
+        controller.onModeEnd(true);
+        controller.mIsVideoModeMissing = true;
+
+        controller.onFrameRateMeasured();
+
+        assertEquals(1, controller.mAfrApplied);
+
+        ShadowLooper.idleMainLooper(2, TimeUnit.SECONDS);
+
+        assertEquals(2, controller.mAfrApplied);
+    }
+
+    /**
+     * On a display that doesn't report its switches (held for less), the hold at a load waits for the video's frame rate timed too: both
+     * took 2 s, and the hold could end first, the video played a moment, then was held again for the switch
+     */
+    @Test
+    @Config(sdk = 31)
+    public void theHoldAtALoadWaitsForTheFrameRateTimedToo() throws Exception {
+        TestController unconfirmed = new TestController(true);
+
+        for (int i = 0; i < AutoFrameRateController.UNCONFIRMED_SWITCHES; i++) {
+            unconfirmed.onModeStart(MODE_50HZ, false);
+            ShadowLooper.idleMainLooper(5, TimeUnit.SECONDS);
+        }
+
+        keepModeSetUp(false);
+        setDisplayRates(60f, 60_000f / 1_001f);
+        TestController controller = new TestController(true);
+        controller.mIsAppAfrActive = true;
+        controller.mIsModeSwitchComing = true;
+        controller.mSkipApply = true; // the AFR applied (counted only), no switch: the hold times out
+        ExoFormatItem format = ExoFormatItem.fromVideoSpec("1920,1080,60,avc1", false);
+        format.setMeasuredFrameRate(0);
+        mVideoFormat = format;
+        mVideo = new Video();
+        mPlayWhenReady.clear();
+        controller.onVideoLoaded(mVideo);
+
+        ShadowLooper.idleMainLooper(2_500, TimeUnit.MILLISECONDS);
+
+        assertEquals(Collections.singletonList(false), mPlayWhenReady);
+
+        ShadowLooper.idleMainLooper(2, TimeUnit.SECONDS);
+
+        assertEquals(Arrays.asList(false, true), mPlayWhenReady);
+    }
+
+    /**
      * Timed during the switch to the mode of the rate told: switched to its own instead (see AutoFrameRateHelper#apply)
      */
     @Test
