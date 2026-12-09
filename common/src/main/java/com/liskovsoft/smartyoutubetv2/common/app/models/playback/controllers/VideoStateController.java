@@ -457,8 +457,11 @@ public class VideoStateController extends BasePlayerController {
 
         State state = getStateService().getByVideoId(item.videoId);
 
-        // Reset position of music videos
-        boolean isShort = state != null && state.durationMs < MUSIC_VIDEO_MAX_DURATION_MS
+        // As YouTube's: a Short starts from its beginning, opened again too (e.g. from the history after it was played). Not a reload.
+        boolean isShorts = item.isShorts && !isReload && !getPlayerTweaksData().isRememberPositionOfShortsEnabled();
+
+        // Reset position of music videos. Not Shorts (see isShorts)
+        boolean isShort = !item.isShorts && state != null && state.durationMs < MUSIC_VIDEO_MAX_DURATION_MS
                 && !getPlayerTweaksData().isRememberPositionOfShortVideosEnabled();
         boolean isVideoEnded = !isReload && state != null && state.durationMs - state.positionMs < 3_000;
         boolean isLive = item.isLive;
@@ -473,7 +476,7 @@ public class VideoStateController extends BasePlayerController {
             isShort = false;
         }
 
-        if (isShort || isVideoEnded || isLive) {
+        if (isShorts || isShort || isVideoEnded || isLive) {
             resetPosition(item);
         }
     }

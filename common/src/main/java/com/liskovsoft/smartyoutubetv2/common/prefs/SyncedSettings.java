@@ -253,7 +253,8 @@ public final class SyncedSettings {
         add("tweaks.playbackNotificationsDisabled", 11, Type.BOOL, "Playback notifications disabled");
         add("tweaks.playerButtons", 13, Type.INT, "Player buttons");
         add("tweaks.altPresets", 15, Type.BOOL, "Alternative quality presets");
-        add("tweaks.rememberPositionOfShorts", 16, Type.BOOL, "Remember the position of Shorts");
+        // Normal videos under 6 min, not Shorts (see tweaks.rememberShortsPosition): the key as it was
+        add("tweaks.rememberPositionOfShorts", 16, Type.BOOL, "Remember the position of short videos");
         add("tweaks.suggestionsDisabled", 17, Type.BOOL, "Suggestions disabled");
         add("tweaks.chatPlacedLeft", 19, Type.BOOL, "Chat on the left");
         add("tweaks.realChannelIcon", 20, Type.BOOL, "Real channel icon");
@@ -285,6 +286,9 @@ public final class SyncedSettings {
         // The buttons after the first field's (Electric Eel)
         section("Player tweaks", PlayerTweaksData.PLAYER_BUTTONS2_DATA, true);
         add("tweaks.playerButtons2", 0, Type.INT, "Player buttons (more)");
+        // Electric Eel's
+        section("Player tweaks", PlayerTweaksData.SHORTS_POSITION_DATA, true);
+        add("tweaks.rememberShortsPosition", 0, Type.BOOL, "Remember the position of Shorts");
 
         section("Interface", MainUIData.MAIN_UI_DATA, true);
         // Not: 1 and 2 the grid and UI scales (the screen's), 31 and 33 markers

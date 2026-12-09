@@ -92,6 +92,12 @@ public class PlayerTweaksData implements ProfileChangeListener {
      * other devices (see SyncedSettings): it's for this one's soundbar or receiver.
      */
     static final String KEEP_AUDIO_ALIVE_DATA = "keep_audio_alive_data";
+    /**
+     * The position of Shorts remembered (see #isRememberPositionOfShortsEnabled), Electric Eel's: kept apart from
+     * {@link #VIDEO_PLAYER_TWEAKS_DATA}, where SmartTube adds its values at the end. The account's, synced as the other settings of
+     * the player (see SyncedSettings).
+     */
+    static final String SHORTS_POSITION_DATA = "shorts_position_data";
     public static final int DNS_TYPE_SYSTEM = GlobalPreferences.DNS_TYPE_SYSTEM;
     public static final int DNS_TYPE_IPV4 = GlobalPreferences.DNS_TYPE_IPV4;
     public static final int DNS_TYPE_GOOGLE = GlobalPreferences.DNS_TYPE_GOOGLE;
@@ -114,6 +120,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
     private boolean mIsSetOutputSurfaceWorkaroundEnabled;
     private boolean mIsAudioSyncFixEnabled;
     private boolean mIsKeepAudioAliveEnabled;
+    private boolean mIsRememberPositionOfShortsEnabled;
     private boolean mIsKeepFinishedActivityEnabled;
     private boolean mIsHlsStreamsForced;
     private boolean mIsDashUrlStreamsForced;
@@ -396,6 +403,19 @@ public class PlayerTweaksData implements ProfileChangeListener {
 
     public void setAvcOverVp9Preferred(boolean prefer) {
         mIsAvcOverVp9Preferred = prefer;
+        persistData();
+    }
+
+    /**
+     * Shorts resume where they were left. Off: a Short starts from its beginning, as YouTube's (see VideoStateController). Only Shorts
+     * (see Video#isShorts), not a normal video as short (see #isRememberPositionOfShortVideosEnabled).
+     */
+    public boolean isRememberPositionOfShortsEnabled() {
+        return mIsRememberPositionOfShortsEnabled;
+    }
+
+    public void setRememberPositionOfShortsEnabled(boolean enable) {
+        mIsRememberPositionOfShortsEnabled = enable;
         persistData();
     }
 
@@ -927,6 +947,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
         mIsQuickSkipChaptersEnabled = Helpers.parseBoolean(split, 63, false);
 
         mIsKeepAudioAliveEnabled = Helpers.parseBoolean(Helpers.splitData(mPrefs.getProfileData(KEEP_AUDIO_ALIVE_DATA)), 0, false);
+        mIsRememberPositionOfShortsEnabled = Helpers.parseBoolean(Helpers.splitData(mPrefs.getProfileData(SHORTS_POSITION_DATA)), 0, false);
         mPlayerButtons2 = Helpers.parseInt(Helpers.splitData(mPrefs.getProfileData(PLAYER_BUTTONS2_DATA)), 0,
                 (int) (PLAYER_BUTTON_DEFAULT >>> 32));
 
@@ -962,6 +983,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
                 ));
         mPrefs.setProfileData(PLAYER_BUTTONS2_DATA, Helpers.mergeData(mPlayerButtons2));
         mPrefs.setProfileData(KEEP_AUDIO_ALIVE_DATA, Helpers.mergeData(mIsKeepAudioAliveEnabled));
+        mPrefs.setProfileData(SHORTS_POSITION_DATA, Helpers.mergeData(mIsRememberPositionOfShortsEnabled));
     }
 
     private void updateDefaultValues() {
@@ -1019,7 +1041,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
 
     @Override
     public void onProfileDataSynced(Set<String> keys) {
-        if (keys.contains(VIDEO_PLAYER_TWEAKS_DATA) || keys.contains(PLAYER_BUTTONS2_DATA)) {
+        if (keys.contains(VIDEO_PLAYER_TWEAKS_DATA) || keys.contains(PLAYER_BUTTONS2_DATA) || keys.contains(SHORTS_POSITION_DATA)) {
             onProfileChanged();
         }
     }
