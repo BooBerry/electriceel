@@ -572,6 +572,12 @@ public class DefaultSabrChunkSource implements SabrChunkSource {
             //    }
             //}
             maybeWaitForInit(representationHolder);
+            // What its response held, for the app's start record (see SabrInitParts): an init asked for again says why
+            SabrStream sabrStream = this.sabrStream;
+
+            if (sabrStream != null) {
+                SabrInitParts.put(chunk.dataSpec.uri.toString(), sabrStream.getInitResponseParts());
+            }
         }
         if (playerTrackEmsgHandler != null) {
             playerTrackEmsgHandler.onChunkLoadCompleted(chunk);

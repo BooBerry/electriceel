@@ -177,8 +177,9 @@ import java.lang.reflect.Method;
    */
   private long longestStuckLeadUs;
   /**
-   * A timestamp that didn't advance was rejected for its time being too far off the system clock: it had stood still since it was
-   * got, a SHIELD's AudioTrack's, and the device's next ones do the same till a track's advances before it froze (see
+   * A timestamp that didn't advance was rejected for its time being too far off the system clock, or its position too far behind the
+   * playhead (see #maybePollAndCheckTimestamp): it had stood still since it was got, a SHIELD's AudioTrack's, and the device's next
+   * ones do the same till a track's advances before it froze (see
    * #longestStuckLeadUs). The next tracks' positions don't wait on theirs: each 4K60 start of EMY0D3Q2's SHIELD from its 8th hour on
    * waited 496 ms on one and dropped 34-39 frames catching up after, its timestamp rejected 9-11 times a start. Of the process: the
    * device's audio, whatever the track.
@@ -601,6 +602,15 @@ import java.lang.reflect.Method;
       audioTimestampPoller.rejectTimestamp();
     } else if (Math.abs(framesToDurationUs(audioTimestampPositionFrames) - playbackPositionUs)
         > MAX_AUDIO_TIMESTAMP_OFFSET_US) {
+      // One that never advanced, left that far behind the playhead: frozen too. A frozen timestamp's position falls behind the playhead
+      // by the track's latency sooner than its time falls behind the clock, so this check rejects it first, and the poller's error
+      // state after it has no timestamp for the clock check to see. ZDE2XT95: ten SHIELD starts in a row, across two processes, each
+      // held 496 ms on its timestamp and dropped 9-44 frames, 1 rejection here then 10-11 on the clock, and none skipped the hold.
+      if (audioTimestampPoller.hasTimestamp() && !audioTimestampPoller.isTimestampAdvancing()
+          && framesToDurationUs(audioTimestampPositionFrames) < playbackPositionUs) {
+        isTimestampFreezeSeen = true;
+      }
+
       clockInfo.framesMismatches++;
       clockInfo.totalFramesMismatches++;
       listener.onPositionFramesMismatch(
