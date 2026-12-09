@@ -153,8 +153,14 @@ public class ModernPlaybackFragment extends PlaybackFragment {
         super.showControlsOverlay(runAnimation);
 
         // Like the reference, the controls appear with the focus on play/pause (after the key that showed them has been
-        // handled). Up is the exception: it goes to the progress bar (see dispatchNavigationKey)
+        // handled). Up is the exception: it goes to the progress bar (see dispatchNavigationKey). Or always on the progress bar, the
+        // user's choice (Seek options)
         if (!wasVisible && !mIsShortsMode && getView() != null) {
+            if (PlayerTweaksData.instance(getContext()).isSeekbarFocusEnabled()) {
+                getView().post(this::focusProgress);
+                return;
+            }
+
             mFocusPlayOnShow = true;
             getView().removeCallbacks(mEndFocusPlayOnShow);
             getView().postDelayed(mEndFocusPlayOnShow, FOCUS_PLAY_ON_SHOW_MS);

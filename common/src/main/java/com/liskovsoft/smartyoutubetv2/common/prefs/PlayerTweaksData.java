@@ -115,6 +115,12 @@ public class PlayerTweaksData implements ProfileChangeListener {
      */
     static final String PLAYER_BADGES_DATA = "player_badges_data";
     /**
+     * The modern player's controls open on the progress bar (see #isSeekbarFocusEnabled), Electric Eel's: kept apart from
+     * {@link #VIDEO_PLAYER_TWEAKS_DATA}, where SmartTube adds its values at the end. The account's, synced as the other settings of
+     * the player (see SyncedSettings).
+     */
+    static final String SEEKBAR_FOCUS_DATA = "seekbar_focus_data";
+    /**
      * Live stream buffer (see #getLiveBufferMs), Electric Eel's: kept apart from {@link #VIDEO_PLAYER_TWEAKS_DATA}, where SmartTube adds
      * its values at the end. Not saved yet, it's of "Disable buffer on streams" there: on, no buffer. The account's, but not synced to
      * its other devices, as the other buffers (see SyncedSettings): it's for this one's network.
@@ -149,6 +155,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
     private boolean mIsKeepAudioAliveEnabled;
     private boolean mIsRememberPositionOfShortsEnabled;
     private boolean mIsPlayerBadgesEnabled;
+    private boolean mIsSeekbarFocusEnabled;
     private int mLiveBufferMs;
     private boolean mIsKeepFinishedActivityEnabled;
     private boolean mIsHlsStreamsForced;
@@ -572,6 +579,18 @@ public class PlayerTweaksData implements ProfileChangeListener {
 
     public void setPlayerBadgesEnabled(boolean enable) {
         mIsPlayerBadgesEnabled = enable;
+        persistData();
+    }
+
+    /**
+     * The modern player's controls open with the focus on the progress bar, else on play/pause (see SkinTraits#hasModernPlayer)
+     */
+    public boolean isSeekbarFocusEnabled() {
+        return mIsSeekbarFocusEnabled;
+    }
+
+    public void setSeekbarFocusEnabled(boolean enable) {
+        mIsSeekbarFocusEnabled = enable;
         persistData();
     }
 
@@ -1111,6 +1130,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
         mIsKeepAudioAliveEnabled = Helpers.parseBoolean(Helpers.splitData(mPrefs.getProfileData(KEEP_AUDIO_ALIVE_DATA)), 0, false);
         mIsRememberPositionOfShortsEnabled = Helpers.parseBoolean(Helpers.splitData(mPrefs.getProfileData(SHORTS_POSITION_DATA)), 0, false);
         mIsPlayerBadgesEnabled = Helpers.parseBoolean(Helpers.splitData(mPrefs.getProfileData(PLAYER_BADGES_DATA)), 0, true);
+        mIsSeekbarFocusEnabled = Helpers.parseBoolean(Helpers.splitData(mPrefs.getProfileData(SEEKBAR_FOCUS_DATA)), 0, false);
         mLiveBufferMs = Helpers.parseInt(Helpers.splitData(mPrefs.getProfileData(LIVE_BUFFER_DATA)), 0,
                 mIsBufferOnStreamsDisabled ? 0 : LiveEdge.DEFAULT_BUFFER_MS);
         mPlayerButtons2 = Helpers.parseInt(Helpers.splitData(mPrefs.getProfileData(PLAYER_BUTTONS2_DATA)), 0,
@@ -1152,6 +1172,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
         mPrefs.setProfileData(KEEP_AUDIO_ALIVE_DATA, Helpers.mergeData(mIsKeepAudioAliveEnabled));
         mPrefs.setProfileData(SHORTS_POSITION_DATA, Helpers.mergeData(mIsRememberPositionOfShortsEnabled));
         mPrefs.setProfileData(PLAYER_BADGES_DATA, Helpers.mergeData(mIsPlayerBadgesEnabled));
+        mPrefs.setProfileData(SEEKBAR_FOCUS_DATA, Helpers.mergeData(mIsSeekbarFocusEnabled));
         mPrefs.setProfileData(LIVE_BUFFER_DATA, Helpers.mergeData(mLiveBufferMs));
         mPrefs.setProfileData(PLAYER_BUTTONS_ORDER_DATA, mergePlayerButtonsOrder());
     }
@@ -1212,7 +1233,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
     @Override
     public void onProfileDataSynced(Set<String> keys) {
         if (keys.contains(VIDEO_PLAYER_TWEAKS_DATA) || keys.contains(PLAYER_BUTTONS2_DATA) || keys.contains(SHORTS_POSITION_DATA)
-                || keys.contains(PLAYER_BADGES_DATA) || keys.contains(PLAYER_BUTTONS_ORDER_DATA)) {
+                || keys.contains(PLAYER_BADGES_DATA) || keys.contains(SEEKBAR_FOCUS_DATA) || keys.contains(PLAYER_BUTTONS_ORDER_DATA)) {
             onProfileChanged();
         }
     }

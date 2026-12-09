@@ -529,6 +529,14 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
         settingsPresenter.appendSingleSwitch(UiOptionItem.from(getContext().getString(R.string.player_number_key_seek),
                 option -> mPlayerData.setNumberKeySeekEnabled(option.isSelected()),
                 mPlayerData.isNumberKeySeekEnabled()));
+
+        // The classic player's open on it already
+        if (Skins.getTraits().hasModernPlayer()) {
+            settingsPresenter.appendSingleSwitch(UiOptionItem.from(getContext().getString(R.string.seekbar_focus),
+                    getContext().getString(R.string.seekbar_focus_desc),
+                    option -> mPlayerTweaksData.setSeekbarFocusEnabled(option.isSelected()),
+                    mPlayerTweaksData.isSeekbarFocusEnabled()));
+        }
     }
 
     private void appendAudioOptionsCategory(SettingsRows settingsPresenter) {

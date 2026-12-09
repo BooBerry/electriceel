@@ -292,6 +292,9 @@ public final class SyncedSettings {
         // Electric Eel's
         section("Player tweaks", PlayerTweaksData.PLAYER_BADGES_DATA, true);
         add("tweaks.playerBadges", 0, Type.BOOL, "Badges in the player");
+        // Electric Eel's
+        section("Player tweaks", PlayerTweaksData.SEEKBAR_FOCUS_DATA, true);
+        add("tweaks.seekbarFocus", 0, Type.BOOL, "Controls open on the seekbar");
         // The order of the buttons of each player (Electric Eel)
         section("Player tweaks", PlayerTweaksData.PLAYER_BUTTONS_ORDER_DATA, true);
         add("tweaks.playerButtonsOrderClassic", PlayerButtons.PLAYER_CLASSIC, Type.RAW, "Order of the classic player's buttons");

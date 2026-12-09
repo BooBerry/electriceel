@@ -1,0 +1,198 @@
+package com.liskovsoft.smartyoutubetv2.tv.ui.modern.playback;
+
+import static org.junit.Assert.assertTrue;
+
+import android.animation.ValueAnimator;
+import android.app.Activity;
+import android.app.Application;
+import android.os.Handler;
+import android.os.Looper;
+import android.view.View;
+import android.view.ViewTreeObserver;
+import android.widget.FrameLayout;
+
+import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentHostCallback;
+import androidx.leanback.app.PlaybackSupportFragment;
+
+import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
+import com.liskovsoft.smartyoutubetv2.tv.R;
+
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.annotation.Config;
+import org.robolectric.annotation.ConscryptMode;
+import org.robolectric.shadows.ShadowLooper;
+
+import java.lang.reflect.Field;
+import java.time.Duration;
+
+/**
+ * Where the modern player's controls open: on play/pause, or on the progress bar with Seek options > Controls open on the seekbar.
+ * The fragment as far as showing them goes: its view and context, no player.
+ */
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 28, application = Application.class)
+@ConscryptMode(ConscryptMode.Mode.OFF)
+public class ModernSeekbarFocusTest {
+    private ModernPlaybackFragment mFragment;
+    private View mPlayPause;
+    private View mProgress;
+
+    @Before
+    public void setUp() throws Exception {
+        Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
+        FrameLayout root = new FrameLayout(activity);
+        mPlayPause = focusable(activity);
+        mPlayPause.setTag(R.id.modern_play_pause, true);
+        mProgress = focusable(activity);
+        mProgress.setId(R.id.playback_progress);
+        root.addView(mPlayPause);
+        root.addView(mProgress);
+        activity.setContentView(root);
+
+        mFragment = new ModernPlaybackFragment();
+        set(Fragment.class, "mView", root);
+        set(Fragment.class, "mHost", new FragmentHostCallback<Object>(activity, new Handler(Looper.getMainLooper()), 0) {
+            @Override
+            public Object onGetHost() {
+                return null;
+            }
+        });
+        for (String animator : new String[] {"mBgFadeInAnimator", "mBgFadeOutAnimator", "mControlRowFadeInAnimator",
+                "mControlRowFadeOutAnimator", "mOtherRowFadeInAnimator", "mOtherRowFadeOutAnimator"}) {
+            set(PlaybackSupportFragment.class, animator, ValueAnimator.ofFloat(0, 1));
+        }
+        hidden(true);
+        // As onViewCreated
+        root.getViewTreeObserver().addOnGlobalFocusChangeListener((ViewTreeObserver.OnGlobalFocusChangeListener) get("mFocusChanged"));
+    }
+
+    @After
+    public void tearDown() {
+        tweaks().setSeekbarFocusEnabled(false);
+    }
+
+    @Test
+    public void byDefault_onPlayPause() {
+        mProgress.requestFocus(); // given back to it as they faded out
+
+        show();
+
+        assertTrue(mPlayPause.isFocused());
+    }
+
+    /**
+     * The base row presenter's own move to the progress bar, as they appear, is taken back
+     */
+    @Test
+    public void byDefault_thePresentersMoveTakenBack() {
+        mPlayPause.requestFocus();
+
+        show();
+        mProgress.requestFocus();
+        idle();
+
+        assertTrue(mPlayPause.isFocused());
+    }
+
+    @Test
+    public void withTheSetting_onTheProgressBar() {
+        tweaks().setSeekbarFocusEnabled(true);
+        mPlayPause.requestFocus();
+
+        show();
+
+        assertTrue(mProgress.isFocused());
+    }
+
+    /**
+     * After the key that showed them has been handled, as play/pause
+     */
+    @Test
+    public void withTheSetting_afterTheKey() {
+        tweaks().setSeekbarFocusEnabled(true);
+
+        mFragment.showControlsOverlay(false);
+        mPlayPause.requestFocus(); // the key, handled after
+        idle();
+
+        assertTrue(mProgress.isFocused());
+    }
+
+    /**
+     * Nor is it taken back from there
+     */
+    @Test
+    public void withTheSetting_staysThere() {
+        tweaks().setSeekbarFocusEnabled(true);
+        mPlayPause.requestFocus();
+
+        show();
+        ShadowLooper.shadowMainLooper().idleFor(Duration.ofMillis(1_500));
+
+        assertTrue(mProgress.isFocused());
+    }
+
+    @Test
+    public void withTheSetting_shownAlready_theFocusStays() throws Exception {
+        tweaks().setSeekbarFocusEnabled(true);
+        hidden(false);
+        mPlayPause.requestFocus();
+
+        show();
+
+        assertTrue(mPlayPause.isFocused());
+    }
+
+    @Test
+    public void withTheSetting_notShorts() throws Exception {
+        tweaks().setSeekbarFocusEnabled(true);
+        set(ModernPlaybackFragment.class, "mIsShortsMode", true);
+        mPlayPause.requestFocus();
+
+        show();
+
+        assertTrue(mPlayPause.isFocused());
+    }
+
+    private void show() {
+        mFragment.showControlsOverlay(false);
+        idle();
+    }
+
+    private static void idle() {
+        ShadowLooper.shadowMainLooper().idle();
+    }
+
+    private void hidden(boolean hidden) throws Exception {
+        set(PlaybackSupportFragment.class, "mControlVisible", !hidden);
+    }
+
+    private static View focusable(Activity activity) {
+        View view = new View(activity);
+        view.setFocusable(true);
+        view.setLayoutParams(new FrameLayout.LayoutParams(100, 100));
+        return view;
+    }
+
+    private void set(Class<?> owner, String name, Object value) throws Exception {
+        Field field = owner.getDeclaredField(name);
+        field.setAccessible(true);
+        field.set(mFragment, value);
+    }
+
+    private Object get(String name) throws Exception {
+        Field field = ModernPlaybackFragment.class.getDeclaredField(name);
+        field.setAccessible(true);
+        return field.get(mFragment);
+    }
+
+    private PlayerTweaksData tweaks() {
+        return PlayerTweaksData.instance(mFragment.getContext());
+    }
+}
