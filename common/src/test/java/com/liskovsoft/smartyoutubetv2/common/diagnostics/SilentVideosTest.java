@@ -37,6 +37,20 @@ public class SilentVideosTest {
         clear();
     }
 
+    /**
+     * MZX5291X's silent live cameras, each play left before a minute: reported silent from the start twice in a run, it's known silent
+     */
+    @Test
+    public void aVideoReportedSilentFromItsStartTwiceIsKnown() {
+        assertFalse(SilentVideos.onSilentStart(getContext(), "O_UiaNLmAqQ"));
+        assertFalse(SilentVideos.onSilentStart(getContext(), "am0avUfaOBI"));
+        assertFalse(SilentVideos.contains(getContext(), "O_UiaNLmAqQ"));
+
+        assertTrue(SilentVideos.onSilentStart(getContext(), "O_UiaNLmAqQ"));
+        assertTrue(SilentVideos.contains(getContext(), "O_UiaNLmAqQ"));
+        assertFalse(SilentVideos.contains(getContext(), "am0avUfaOBI"));
+    }
+
     @Test
     public void aVideoSilentThroughAPlayIsKnownByItsId() {
         SilentVideos.add(getContext(), "O_UiaNLmAqQ");
@@ -125,6 +139,7 @@ public class SilentVideosTest {
      * Its file (see SilentVideos#PREFS), of the test's application
      */
     private static void clear() {
+        SilentVideos.resetSilentStarts();
         getContext().getSharedPreferences("silent_videos", Context.MODE_PRIVATE).edit().clear().commit();
     }
 

@@ -98,6 +98,19 @@ public final class LoadsInFlight {
         return result.length() > 0 ? result : null;
     }
 
+    /**
+     * A request whose load begins with it (e.g. Connections#TRACK_SUBTITLE: a subtitle file, chunk or init chunk) is being loaded now
+     */
+    public static synchronized boolean isLoading(String loadStart) {
+        for (Load item : sLoads) {
+            if (item.load != null && item.load.startsWith(loadStart)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     @VisibleForTesting
     static synchronized void reset() {
         sLoads.clear();

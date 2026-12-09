@@ -54,7 +54,9 @@
     <!-- The mark of the row: the switch or the checkbox of the panels (Modern.Pref.Switch, modernPrefCheckBoxStyle: on in the
          accent of the scheme, dark on the white pill of the focused row), or an icon. All three are measured in every row and
          only one shows (invisible, never gone): the slot is as wide as the switch everywhere, so the titles wrap at the same
-         width and the marks share one center. The row tells accessibility its state (ModernOptionRow). -->
+         width and the marks share one center. The row tells accessibility its state (ModernOptionRow).
+         The spinner of a button while its work runs (e.g. Check for updates, see OptionItem#setBusyState) shows in the icon's
+         place, as large: nothing in the row moves when it shows. -->
     <FrameLayout
         android:id="@+id/modern_dialog_page_row_mark"
         android:layout_width="wrap_content"
@@ -95,6 +97,17 @@
             android:duplicateParentState="true"
             android:importantForAccessibility="no"
             android:scaleType="fitCenter"
+            android:visibility="invisible" />
+
+        <ProgressBar
+            android:id="@+id/modern_dialog_page_row_busy"
+            style="?android:attr/progressBarStyleSmall"
+            android:layout_width="@dimen/modern_dialog_page_indicator"
+            android:layout_height="@dimen/modern_dialog_page_indicator"
+            android:layout_gravity="center"
+            android:duplicateParentState="true"
+            android:importantForAccessibility="no"
+            android:indeterminate="true"
             android:visibility="invisible" />
     </FrameLayout>
 </com.liskovsoft.smartyoutubetv2.tv.ui.modern.widgets.ModernOptionRow>

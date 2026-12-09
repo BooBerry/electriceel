@@ -482,6 +482,12 @@
   <string name="move_section_up">განყოფილების ზემოთ გადატანა</string>
   <string name="move_section_down">განყოფილების ქვემოთ გადატანა</string>
   <string name="player_buttons">ფლეიერის ღილაკების მორგება</string>
+  <string name="player_buttons_order">ფლეიერის ღილაკების რიგი</string>
+  <string name="player_buttons_top_row">ზედა რიგი</string>
+  <string name="player_buttons_bottom_row">ქვედა რიგი</string>
+  <string name="player_buttons_left">მარცხენა მხარე</string>
+  <string name="player_buttons_social">სოციალური ღილაკები</string>
+  <string name="player_buttons_right">მარჯვენა მხარე</string>
   <string name="action_playlist_add">ფლეილისტში დამატება</string>
   <string name="action_video_stats">ვიდეო სტატისტიკა</string>
   <string name="action_subscribe">გამოწერა</string>
@@ -957,6 +963,7 @@
   <string name="color_scheme_dark_blue">მუქი ლურჯი</string>
   <string name="color_scheme_dark_blue_oled">მუქი ლურჯი (OLED)</string>
   <string name="color_scheme_electric_blue">ელექტრიკ ლურჯი</string>
+  <string name="color_scheme_electric_blue_gradient">ელექტრიკ ლურჯი გრადიენტი</string>
   <string name="player_speed_per_channel">თითოეული არხისთვის</string>
   <string name="disable_popular_searches">პოპულარული საძიებო მოთხოვნების გამორთვა</string>
   <string name="copy_settings_from_account">პარამეტრების კოპირება სხვა ანგარიშიდან</string>

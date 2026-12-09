@@ -14,7 +14,8 @@ import java.util.List;
  * as Dark Grey.<br/>
  * The colors, stops and angles are the dark and light themes of Discord's client themes (plus its limited-time one, here
  * Synthwave, and Memory Lane), the names that are Discord's own renamed (see gen_gradients.py). Ours follow: Moon, a picture
- * of a lunar surface instead of a gradient (see GradientTheme#imageResId).
+ * of a lunar surface instead of a gradient (see GradientTheme#imageResId), and Electric Blue Gradient, Electric Blue's colors
+ * as a gradient (the default of the modern and hybrid skins, see MainUIData).
  * Generated, see gen_gradients.py.
  */
 public final class GradientThemes {
@@ -119,6 +120,10 @@ public final class GradientThemes {
         add(35, R.string.color_scheme_moon, false, 135.0f,
                 new int[] {Color.parseColor("#8C909C"), Color.parseColor("#2E3038")},
                 new float[] {0.0f, 1.0f}, R.drawable.scheme_moon_surface);
+        // Electric Blue Gradient
+        add(46, R.string.color_scheme_electric_blue_gradient, false, 135.0f,
+                new int[] {Color.parseColor("#060F30"), Color.parseColor("#0B2862"), Color.parseColor("#025DEE")},
+                new float[] {0.0f, 0.5f, 1.0f}, 0);
         // Mint Apple
         add(36, R.string.color_scheme_mint_apple, true, 180.0f,
                 new int[] {Color.parseColor("#56B69F"), Color.parseColor("#63BC61"), Color.parseColor("#9ECA67")},

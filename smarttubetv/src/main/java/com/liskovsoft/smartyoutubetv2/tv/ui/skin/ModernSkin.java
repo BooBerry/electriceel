@@ -130,6 +130,12 @@ public class ModernSkin implements Skin {
     }
 
     @Override
+    public boolean hasModernPlayer() {
+        // ModernPlaybackActivity (see ACTIVITIES)
+        return true;
+    }
+
+    @Override
     public DialogLook getDialogLook(Context context) {
         return ModernDialogLook.ofScheme(context);
     }

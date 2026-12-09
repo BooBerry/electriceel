@@ -460,6 +460,12 @@
   <string name="move_section_up">Déplacer la section vers le haut</string>
   <string name="move_section_down">Déplacer la section vers le bas</string>
   <string name="player_buttons">Gestion des boutons du lecteur</string>
+  <string name="player_buttons_order">Ordre des boutons du lecteur</string>
+  <string name="player_buttons_top_row">Rangée du haut</string>
+  <string name="player_buttons_bottom_row">Rangée du bas</string>
+  <string name="player_buttons_left">Côté gauche</string>
+  <string name="player_buttons_social">Boutons sociaux</string>
+  <string name="player_buttons_right">Côté droit</string>
   <string name="action_playlist_add">Ajouter à la playlist</string>
   <string name="action_video_stats">Stats de la vidéo</string>
   <string name="action_subscribe">S\'abonner</string>
@@ -1083,6 +1089,7 @@
   <string name="unhide_channel_pages">Pages des chaînes</string>
   <string name="color_scheme_dark_blue_oled">Bleu foncé (OLED)</string>
   <string name="color_scheme_electric_blue">Bleu électrique</string>
+  <string name="color_scheme_electric_blue_gradient">Dégradé bleu électrique</string>
   <string name="enable_conscrypt">Activer Conscrypt</string>
   <string name="enable_conscrypt_desc">Améliore la compatibilité HTTPS, TLS et VPN sur certains appareils, mais peut occasionnellement provoquer des problèmes de lecture ou ralentir les performances réseau</string>
   <string name="network_settings">Paramètres réseau</string>

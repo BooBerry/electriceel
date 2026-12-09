@@ -18,6 +18,7 @@ import androidx.core.widget.TextViewCompat;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionCategory;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GradientThemes;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GradientThemes.GradientTheme;
 import com.liskovsoft.smartyoutubetv2.tv.R;
@@ -34,6 +35,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
@@ -96,6 +98,26 @@ public class ModernDialogPageViewTest {
 
         assertTrue("The field has the focus", mPage.findViewById(R.id.settings_search_field).hasFocus());
         assertBar("The preview over", false);
+    }
+
+    /**
+     * A page is a dialog shown, as a side panel is, until another screen is over it. Not counted as one, what's loaded and
+     * then opened over it (e.g. the releases of Settings - Updates - Release notes) was dropped without a word.
+     */
+    @Test
+    public void pageIsADialogShownWhileItsScreenIsInFront() {
+        AppDialogPresenter presenter = AppDialogPresenter.instance(mPage.getContext());
+        presenter.setView(mPage);
+
+        assertTrue("A page", presenter.isPage());
+        assertTrue("Shown", presenter.isDialogShown());
+
+        // As ModernDialogActivity.onPause
+        mPage.setPaused(true);
+        assertFalse("Under another screen", presenter.isDialogShown());
+
+        mPage.setPaused(false);
+        assertTrue("In front again", presenter.isDialogShown());
     }
 
     /**

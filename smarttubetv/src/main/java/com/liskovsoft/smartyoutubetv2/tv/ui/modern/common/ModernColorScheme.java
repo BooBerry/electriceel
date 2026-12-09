@@ -324,9 +324,11 @@ public final class ModernColorScheme {
                 return R.style.ThemeOverlay_Modern_Scheme_Gradient_BlueTwilight;
             case 34:
                 return R.style.ThemeOverlay_Modern_Scheme_Gradient_Synthwave;
-            // Ours, a picture instead of the gradient (GradientTheme#imageResId)
+            // Ours: a picture instead of the gradient (GradientTheme#imageResId), Electric Blue's colors as a gradient
             case 35:
                 return R.style.ThemeOverlay_Modern_Scheme_Gradient_Moon;
+            case 46:
+                return R.style.ThemeOverlay_Modern_Scheme_Gradient_ElectricBlueGradient;
             // Light themes (Discord client themes + Memory Lane)
             case 36:
                 return R.style.ThemeOverlay_Modern_Scheme_Gradient_MintApple;

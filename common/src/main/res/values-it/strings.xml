@@ -479,6 +479,12 @@
     <string name="move_section_up">Sposta la sezione in alto</string>
     <string name="move_section_down">Sposta la sezione in basso</string>
     <string name="player_buttons">Imposta i pulsanti del lettore</string>
+    <string name="player_buttons_order">Ordine dei pulsanti del lettore</string>
+    <string name="player_buttons_top_row">Riga superiore</string>
+    <string name="player_buttons_bottom_row">Riga inferiore</string>
+    <string name="player_buttons_left">Lato sinistro</string>
+    <string name="player_buttons_social">Pulsanti social</string>
+    <string name="player_buttons_right">Lato destro</string>
     <string name="action_playlist_add">Aggiungi alla playlist</string>
     <string name="action_video_stats">Statistiche video</string>
     <string name="action_subscribe">Sottoscrivi</string>
@@ -958,6 +964,7 @@
     <string name="color_scheme_dark_blue">Blu scuro</string>
     <string name="color_scheme_dark_blue_oled">Blu scuro (OLED)</string>
     <string name="color_scheme_electric_blue">Blu elettrico</string>
+    <string name="color_scheme_electric_blue_gradient">Sfumato blu elettrico</string>
     <string name="player_speed_per_channel">Per ciascun canale</string>
     <string name="disable_popular_searches">Disabilita le query di ricerca più popolari</string>
     <string name="copy_settings_from_account">Copia le impostazioni da un altro account</string>

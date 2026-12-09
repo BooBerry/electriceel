@@ -12,6 +12,7 @@ import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.SettingsRows;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.BusyState;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
@@ -37,11 +38,21 @@ public class UpdatesSettingsPresenter extends BasePresenter<Void> {
      * Of every panel: a second press while the list loads is ignored
      */
     private static Disposable sReleasesAction;
+    /**
+     * The releases loading: the rows of Release notes show a spinner, as the rows of Check for updates do while it checks (see
+     * AppUpdatePresenter#createCheckButton). Of every panel, as the action is: a row shown again while they load shows it too.
+     */
+    private static final BusyState sReleasesBusy = new BusyState();
     private final AppUpdateChecker mUpdateChecker;
     /**
      * Of the panel as the settings opened it, e.g. "Updates - Release notes": the same when it's opened again after the notes
      */
     private boolean mIsNestedTitles;
+    /**
+     * Where the panel is, for a page (e.g. "Settings - Updates", see AppDialogPresenter.setTitlePath): the same when it's opened
+     * again after the notes
+     */
+    private CharSequence mTitlePath;
 
     private UpdatesSettingsPresenter(Context context) {
         super(context);
@@ -64,8 +75,9 @@ public class UpdatesSettingsPresenter extends BasePresenter<Void> {
         AppDialogPresenter settingsPresenter = AppDialogPresenter.instance(getContext());
 
         settingsPresenter.showPanel(getContext().getString(R.string.settings_updates),
-                rows -> appendRows(rows, isReleaseNotesFocused), null);
+                rows -> appendRows(rows, isReleaseNotesFocused), UpdatesSettingsPresenter::cancelReleases);
         mIsNestedTitles = settingsPresenter.isNestedTitlesEnabled();
+        mTitlePath = settingsPresenter.getTitlePath();
     }
 
     /**
@@ -80,12 +92,13 @@ public class UpdatesSettingsPresenter extends BasePresenter<Void> {
                 optionItem -> mUpdateChecker.setUpdateCheckEnabled(optionItem.isSelected()),
                 mUpdateChecker.isUpdateCheckEnabled()));
 
-        settingsPresenter.appendSingleButton(UiOptionItem.from(getContext().getString(R.string.check_for_updates),
-                option -> AppUpdatePresenter.instance(getContext()).start(true)));
+        settingsPresenter.appendSingleButton(AppUpdatePresenter.createCheckButton(getContext()));
 
         appendUpdateSource(settingsPresenter);
 
         OptionItem releaseNotesItem = UiOptionItem.menu(UiOptionItem.from(getContext().getString(R.string.release_notes), option -> loadReleases()));
+        // A spinner in its row while its releases load (see loadReleases)
+        releaseNotesItem.setBusyState(sReleasesBusy);
         settingsPresenter.appendSingleButton(releaseNotesItem);
 
         if (isReleaseNotesFocused) {
@@ -135,8 +148,13 @@ public class UpdatesSettingsPresenter extends BasePresenter<Void> {
             return;
         }
 
-        sReleasesAction = RxHelper.execute(GitHubReleases.latestObserve(getContext()), releases -> showReleases(releases, null),
+        sReleasesAction = RxHelper.execute(GitHubReleases.latestObserve(getContext()),
+                releases -> {
+                    sReleasesBusy.setBusy(false);
+                    showReleases(releases, null);
+                },
                 error -> {
+                    sReleasesBusy.setBusy(false);
                     Context context = getContext();
 
                     if (context != null) {
@@ -145,6 +163,19 @@ public class UpdatesSettingsPresenter extends BasePresenter<Void> {
                         MessageHelpers.showLongMessage(context, context.getString(R.string.release_notes_failed, reason));
                     }
                 });
+        // The spinner of the button's row, until they're shown, the load failed or the panel closed (see cancelReleases). Once
+        // the load is started: its answer comes later, on the main thread, never before this.
+        sReleasesBusy.setBusy(true);
+    }
+
+    /**
+     * The panel closed while the releases load (see loadReleases): they aren't asked for anymore, and the spinner of the button
+     * isn't left on for the next panel. Loaded later, they opened over whatever dialog was shown by then, e.g. the page of another
+     * card.
+     */
+    private static void cancelReleases() {
+        RxHelper.disposeActions(sReleasesAction);
+        sReleasesBusy.setBusy(false);
     }
 
     /**
@@ -185,11 +216,18 @@ public class UpdatesSettingsPresenter extends BasePresenter<Void> {
             return;
         }
 
+        // The panel closes as the notes open (a dialog doesn't stay under another screen, see AppDialogActivity.onUserLeaveHint):
+        // a page of the modern skins is opened again as one, not as their side panel
+        boolean isPage = AppDialogPresenter.instance(getContext()).isPage();
+
         // Back to the list on this release, over the Updates panel
-        ReleaseNotesPresenter.instance(getContext()).show(release, () -> showOverMenu(() -> showReleases(releases, release)));
+        ReleaseNotesPresenter.instance(getContext()).show(release, () -> showOverMenu(() -> showReleases(releases, release), isPage));
     }
 
-    private void showOverMenu(Runnable showList) {
+    /**
+     * @param isPage the panel was a page (see AppDialogPresenter.isPage): opened again as one, where it was
+     */
+    private void showOverMenu(Runnable showList, boolean isPage) {
         AppDialogPresenter presenter = AppDialogPresenter.instance(getContext());
 
         if (presenter.isDialogShown()) {
@@ -201,10 +239,15 @@ public class UpdatesSettingsPresenter extends BasePresenter<Void> {
         // Posted: the menu is added to the stack first.
         presenter.setOnStart(() -> Utils.post(showList));
         presenter.enableNestedTitles(mIsNestedTitles);
+        presenter.setTitlePath(mTitlePath);
+        presenter.enablePage(isPage);
         try {
             show(true);
         } finally {
+            // Only the panel opened right away
             presenter.enableNestedTitles(false);
+            presenter.setTitlePath(null);
+            presenter.enablePage(false);
         }
     }
 }

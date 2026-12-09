@@ -3,6 +3,7 @@ package com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers;
 import android.content.Context;
 import android.os.Build.VERSION;
 import android.os.SystemClock;
+import android.text.TextUtils;
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 
@@ -903,6 +904,10 @@ public class VideoLoaderController extends BasePlayerController {
         String bgImageUrl = null;
 
         VideoStarts.onFormats(getVideo().videoId, getClientName(formatInfo), formatInfo.getCreatedTimeMs());
+        // Before the video takes its formats' live state (see Video#sync): whether it was listed live
+        VideoStarts.onLiveState(getVideo().videoId,
+                VideoStarts.describeLiveState(formatInfo.isLive(), formatInfo.isLiveContent(), getVideo().isLive));
+        VideoStarts.onClientReason(getVideo().videoId, describeClientReason(getVideo().videoId, getClientName(formatInfo)));
         getVideo().sync(formatInfo);
 
         // Of the formats before, the same video's (e.g. a reload's) or another's
@@ -956,7 +961,7 @@ public class VideoLoaderController extends BasePlayerController {
         } else if (acceptAdaptiveFormats(formatInfo) && formatInfo.containsDashFormats()) {
             Log.d(TAG, "Loading regular video in dash format...");
 
-            if (getPlayerTweaksData().isHighBitrateFormatsEnabled() && formatInfo.hasExtendedHlsFormats()) {
+            if (getPlayerTweaksData().isHighBitrateFormatsEnabled() && formatInfo.hasExtendedHlsFormats() && isHlsMergeAllowed()) {
                 mFormatProtocol = PlayerFailure.PROTOCOL_DASH + "+" + PlayerFailure.PROTOCOL_HLS;
                 player.openMerged(formatInfo, formatInfo.getHlsManifestUrl());
             } else {
@@ -1035,6 +1040,55 @@ public class VideoLoaderController extends BasePlayerController {
         FormatAttempts.onSource(mFormatClient, mFormatProtocol);
         FormatAttempts.onFormatsMade(formatInfo.getCreatedTimeMs(), mFormatsAskedMs);
         player.showBackground(bgImageUrl); // remove bg (if video playing) or set another bg
+    }
+
+    /**
+     * Why the video's formats came from another client than the order's first (see VideoStarts#onClientReason), null when they came from
+     * it
+     */
+    @Nullable
+    private String describeClientReason(@Nullable String videoId, @Nullable String client) {
+        List<String> order = MediaServiceData.instance().getClientOrder();
+
+        if (videoId == null || client == null || order.isEmpty() || client.equals(order.get(0))) {
+            return null;
+        }
+
+        if (client.equals(getPickedClient())) {
+            return "picked in the player";
+        }
+
+        if (videoId.equals(mPendingPickVideoId) && client.equals(mPendingPick)) {
+            return "moved for the video";
+        }
+
+        if (client.equals(VideoClientPicks.get(getContext(), videoId))) {
+            return "remembered for the video";
+        }
+
+        // Tried after others: why those gave nothing
+        List<String> failed = new ArrayList<>();
+
+        for (ClientAttempts.Attempt attempt : ClientAttempts.get(videoId)) {
+            if (!client.equals(attempt.client) && !ClientAttempts.RESULT_OK.equals(attempt.result) && failed.size() < 4) {
+                failed.add(attempt.client + " " + attempt.result);
+            }
+        }
+
+        return failed.isEmpty() ? "the run's client" : "after " + TextUtils.join(", ", failed);
+    }
+
+    /**
+     * The high-bitrate HLS formats are merged into the DASH ones (dash+hls) on a client the order or the user chose, not on one a fault
+     * moved the video or the run to (see ErrorFixerController): TV_SAMSUNG's dash+hls played 0 of 6 starts on 20TP218P and 2M97DBJ5,
+     * reached by a client switch each time, where its plain DASH played. 20TP218P's were held by the load control (see
+     * TimedLoadControl#shouldContinueLoading), 2M97DBJ5's had a load that never opened.
+     */
+    private boolean isHlsMergeAllowed() {
+        String client = mFormatClient;
+        List<String> order = MediaServiceData.instance().getClientOrder();
+
+        return client == null || order.isEmpty() || client.equals(order.get(0)) || client.equals(getPickedClient());
     }
 
     /**

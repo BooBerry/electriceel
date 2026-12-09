@@ -479,6 +479,12 @@
     <string name="move_section_up">Перемістити розділ вище</string>
     <string name="move_section_down">Перемістити розділ нижче</string>
     <string name="player_buttons">Налаштувати кнопки плеєра</string>
+    <string name="player_buttons_order">Порядок кнопок плеєра</string>
+    <string name="player_buttons_top_row">Верхній ряд</string>
+    <string name="player_buttons_bottom_row">Нижній ряд</string>
+    <string name="player_buttons_left">Ліва сторона</string>
+    <string name="player_buttons_social">Соціальні кнопки</string>
+    <string name="player_buttons_right">Права сторона</string>
     <string name="action_playlist_add">Додати до плейлиста</string>
     <string name="action_video_stats">Інформація для адмінів</string>
     <string name="action_subscribe">Підписатися на канал</string>
@@ -957,6 +963,7 @@
     <string name="color_scheme_dark_blue">Темно-блакитна</string>
     <string name="color_scheme_dark_blue_oled">Темно-блакитна (OLED)</string>
     <string name="color_scheme_electric_blue">Електрик</string>
+    <string name="color_scheme_electric_blue_gradient">Електрик (градієнт)</string>
     <string name="player_speed_per_channel">Для кожного каналу</string>
     <string name="disable_popular_searches">Не показувати популяні пошукові запити</string>
     <string name="copy_settings_from_account">Скопіювати налаштування іншого облікового запису</string>

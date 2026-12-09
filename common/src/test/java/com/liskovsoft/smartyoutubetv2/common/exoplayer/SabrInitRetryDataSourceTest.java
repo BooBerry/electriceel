@@ -314,6 +314,36 @@ public class SabrInitRetryDataSourceTest {
     }
 
     /**
+     * OkHttp's open interrupted by the cancel throws InterruptedException, though no Java open declares it (its Kotlin declares
+     * none): the first try ends as an interrupted open, closed as abandoned, and the pool's thread lives. 9M7RCJD9 #1: it escaped
+     * Attempt#run and ended the app.
+     */
+    @Test
+    public void anUndeclaredInterruptOfTheFirstTryDoesntEscapeItsThread() throws Exception {
+        List<Throwable> uncaught = Collections.synchronizedList(new ArrayList<>());
+        Thread.UncaughtExceptionHandler before = Thread.getDefaultUncaughtExceptionHandler();
+        Thread.setDefaultUncaughtExceptionHandler((thread, e) -> uncaught.add(e));
+
+        try {
+            HungSource unanswered = hung(true);
+            unanswered.mIsUndeclaredInterrupt = true;
+            DataSource source = SabrInitRetryDataSource.create(factory(unanswered, new FakeSource(false)), 10_000);
+            Load load = new Load(source, INIT);
+            load.start();
+            assertTrue(unanswered.mOpening.await(WAIT_S, TimeUnit.SECONDS));
+
+            load.interrupt();
+
+            assertTrue(load.end() instanceof InterruptedIOException);
+            assertTrue(unanswered.mInterrupted.await(WAIT_S, TimeUnit.SECONDS));
+            assertTrue("Closed as abandoned", unanswered.mClosed.await(WAIT_S, TimeUnit.SECONDS));
+            assertEquals(Collections.emptyList(), uncaught);
+        } finally {
+            Thread.setDefaultUncaughtExceptionHandler(before);
+        }
+    }
+
+    /**
      * Its sources, one for each the data source makes, in order
      */
     private static DataSource.Factory factory(DataSource... sources) {
@@ -429,6 +459,10 @@ public class SabrInitRetryDataSourceTest {
         @Nullable
         private volatile DataSpec mOpenedSpec;
         private int mPosition;
+        /**
+         * Its open interrupted throws the InterruptedException, undeclared, as OkHttp's Kotlin does
+         */
+        private volatile boolean mIsUndeclaredInterrupt;
 
         HungSource(boolean isAnswering) {
             mIsAnswering = isAnswering;
@@ -453,6 +487,12 @@ public class SabrInitRetryDataSourceTest {
                 }
             } catch (InterruptedException e) {
                 mInterrupted.countDown();
+
+                if (mIsUndeclaredInterrupt) {
+                    // As OkHttp's FastFallbackExchangeFinder#awaitTcpConnect: the InterruptedException itself
+                    SabrInitRetryDataSourceTest.<RuntimeException>throwUndeclared(e);
+                }
+
                 Thread.currentThread().interrupt();
                 throw new InterruptedIOException("Interrupted while opening");
             }
@@ -495,6 +535,14 @@ public class SabrInitRetryDataSourceTest {
             mCloses.incrementAndGet();
             mClosed.countDown();
         }
+    }
+
+    /**
+     * Throws a checked exception the method doesn't declare, as Kotlin code may
+     */
+    @SuppressWarnings("unchecked")
+    private static <T extends Throwable> void throwUndeclared(Throwable e) throws T {
+        throw (T) e;
     }
 
     /**

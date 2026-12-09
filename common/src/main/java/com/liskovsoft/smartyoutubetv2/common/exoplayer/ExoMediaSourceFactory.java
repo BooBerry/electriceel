@@ -166,8 +166,21 @@ public class ExoMediaSourceFactory {
             return () -> LoadsInFlight.track(factory.createDataSource());
         }
 
+        // The default engine tells nothing of a request's DNS and connect: its lookup is timed apart (see Connections#timeOpeningsWithLookup)
+        if (httpFactory instanceof DefaultHttpDataSourceFactory) {
+            return () -> LoadsInFlight.track(Connections.timeOpeningsWithLookup(factory.createDataSource()));
+        }
+
         // The video starts' timing of the other engines' requests
         return () -> LoadsInFlight.track(Connections.timeOpenings(factory.createDataSource()));
+    }
+
+    /**
+     * The media's requests with the short read timeout, or the long one on a slow path (see AdaptiveReadTimeout)
+     */
+    private DataSource.Factory buildAdaptiveDataSourceFactory(int readTimeoutMs) {
+        return AdaptiveReadTimeout.wrap(buildDataSourceFactory(USE_BANDWIDTH_METER, readTimeoutMs),
+                buildDataSourceFactory(USE_BANDWIDTH_METER, AdaptiveReadTimeout.STRETCHED_MS), readTimeoutMs);
     }
 
     /**
@@ -520,7 +533,7 @@ public class ExoMediaSourceFactory {
         releaseIfEngineChanged();
 
         if (mSabrMediaDataSourceFactory == null) {
-            mSabrMediaDataSourceFactory = SabrInitRetryDataSource.wrap(buildDataSourceFactory(USE_BANDWIDTH_METER, SABR_READ_TIMEOUT_MS));
+            mSabrMediaDataSourceFactory = SabrInitRetryDataSource.wrap(buildAdaptiveDataSourceFactory(SABR_READ_TIMEOUT_MS));
         }
 
         return mSabrMediaDataSourceFactory;
@@ -561,7 +574,7 @@ public class ExoMediaSourceFactory {
 
         if (mDashMediaDataSourceFactory == null) {
             mDashMediaDataSourceFactory = HedgedDataSource.wrap(
-                    GoogleVideoFallbackDataSource.wrap(buildDataSourceFactory(USE_BANDWIDTH_METER, DASH_READ_TIMEOUT_MS)));
+                    GoogleVideoFallbackDataSource.wrap(buildAdaptiveDataSourceFactory(DASH_READ_TIMEOUT_MS)));
         }
 
         return mDashMediaDataSourceFactory;

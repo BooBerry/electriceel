@@ -453,6 +453,12 @@
   <string name="move_section_up">حَرِّك القسم لأعلى</string>
   <string name="move_section_down">حَرِّك القسم لأسفل</string>
   <string name="player_buttons">إعداد أزرار المشغل</string>
+  <string name="player_buttons_order">ترتيب أزرار المشغل</string>
+  <string name="player_buttons_top_row">الصف العلوي</string>
+  <string name="player_buttons_bottom_row">الصف السفلي</string>
+  <string name="player_buttons_left">الجانب الأيسر</string>
+  <string name="player_buttons_social">أزرار التفاعل</string>
+  <string name="player_buttons_right">الجانب الأيمن</string>
   <string name="action_playlist_add">إضافة إلى قائمة التشغيل</string>
   <string name="action_video_stats">إحصائيات الفيديو</string>
   <string name="action_subscribe">اشتراك</string>
@@ -1080,6 +1086,7 @@
   <string name="unhide_channel_pages">صفحات القنوات</string>
   <string name="color_scheme_dark_blue_oled">أزرق داكن (OLED)</string>
   <string name="color_scheme_electric_blue">أزرق كهربائي</string>
+  <string name="color_scheme_electric_blue_gradient">أزرق كهربائي متدرّج</string>
   <string name="app_restore_desc">ملاحظة: يجب نسخ ملف zip الخاص بالنسخة الاحتياطية إلى هذا المجلد يدويًا أو عبر مدير الملفات، ثم استخدم \'فتح باستخدام\'</string>
   <string name="app_backup_desc">ملاحظة: سيتم إنشاء النسخة الاحتياطية بصيغة zip</string>
   <string name="restore_smarttube_backup">استعادة نسخة SmartTube الاحتياطية</string>

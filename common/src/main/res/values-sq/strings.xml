@@ -471,6 +471,12 @@
   <string name="move_section_up">Zhvendos seksionin lart</string>
   <string name="move_section_down">Zhvendos seksionin poshtë</string>
   <string name="player_buttons">Konfiguro butonët e luajtësit</string>
+  <string name="player_buttons_order">Renditja e butonave të luajtësit</string>
+  <string name="player_buttons_top_row">Rreshti i sipërm</string>
+  <string name="player_buttons_bottom_row">Rreshti i poshtëm</string>
+  <string name="player_buttons_left">Ana e majtë</string>
+  <string name="player_buttons_social">Butonat socialë</string>
+  <string name="player_buttons_right">Ana e djathtë</string>
   <string name="action_playlist_add">Shto në listën e luajtjes</string>
   <string name="action_video_stats">Statistikat e videos</string>
   <string name="action_subscribe">Abonohu</string>
@@ -1046,6 +1052,7 @@
   <string name="sidebar_notification">Shfaq njoftim në shiritin anësor</string>
   <string name="color_scheme_dark_blue_oled">Blu e Errët (OLED)</string>
   <string name="color_scheme_electric_blue">Blu elektrike</string>
+  <string name="color_scheme_electric_blue_gradient">Gradient blu elektrik</string>
   <string name="player_quick_shorts_skip_alt">Kapërce videot e shkurtra me butonat lart/poshtë</string>
   <string name="player_quick_skip_videos_alt">Kapërce videot e zakonshme me butonat lart/poshtë</string>
   <string name="player_quick_skip_chapters">Kapitulli tjetër me butonin lart</string>

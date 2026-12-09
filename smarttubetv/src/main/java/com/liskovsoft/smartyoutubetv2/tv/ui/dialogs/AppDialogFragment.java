@@ -403,6 +403,11 @@ public class AppDialogFragment extends LeanbackSettingsFragment implements AppDi
     }
 
     @Override
+    public boolean isPage() {
+        return false;
+    }
+
+    @Override
     public int getViewId() {
         return mId;
     }

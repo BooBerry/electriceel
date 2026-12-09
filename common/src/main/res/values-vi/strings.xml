@@ -635,6 +635,12 @@
   <string name="action_video_stats">Thống kê video</string>
   <string name="action_playlist_add">Thêm vào danh sách phát</string>
   <string name="player_buttons">Thiết lập các nút cho trình phát</string>
+  <string name="player_buttons_order">Thứ tự các nút của trình phát</string>
+  <string name="player_buttons_top_row">Hàng trên</string>
+  <string name="player_buttons_bottom_row">Hàng dưới</string>
+  <string name="player_buttons_left">Bên trái</string>
+  <string name="player_buttons_social">Nút mạng xã hội</string>
+  <string name="player_buttons_right">Bên phải</string>
   <string name="auto_frame_rate_sec">%s giây</string>
   <string name="audio_shift_sec">%s giây</string>
   <string name="ui_hide_timeout_sec">%s giây</string>
@@ -1048,6 +1054,7 @@
   <string name="action_debug_info">Thông tin gỡ lỗi</string>
   <string name="color_scheme_dark_blue_oled">Xanh biển tối (OLED)</string>
   <string name="color_scheme_electric_blue">Xanh điện</string>
+  <string name="color_scheme_electric_blue_gradient">Chuyển màu xanh điện</string>
   <string name="add_video_to_watch_later">Thêm vào Xem sau</string>
   <string name="remove_from_search_history">Xóa khỏi lịch sử tìm kiếm</string>
   <string name="hide_local">Ẩn (cục bộ)</string>

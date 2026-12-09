@@ -5,6 +5,13 @@ import android.os.Looper;
 import android.os.SystemClock;
 
 import com.google.android.exoplayer2.C;
+import androidx.annotation.Nullable;
+import com.google.android.exoplayer2.source.chunk.Chunk;
+import com.google.android.exoplayer2.upstream.DataSource;
+import com.google.android.exoplayer2.upstream.Loader;
+import com.google.android.exoplayer2.upstream.TransferListener;
+import com.google.android.exoplayer2.util.MimeTypes;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.LoadsInFlight;
 import com.google.android.exoplayer2.Format;
 import com.google.android.exoplayer2.audio.AudioSink;
 import com.google.android.exoplayer2.ext.cronet.CronetDataSource;
@@ -44,6 +51,7 @@ import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.FrameDropCodecs;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.SoundCodecs;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.TunnelingFallback;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.versions.renderer.DebugInfoMediaCodecVideoRenderer;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.TrackSelectorManager;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.TrackSelectorUtil;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.MediaTrack;
@@ -101,6 +109,7 @@ import okhttp3.Request;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
@@ -239,10 +248,11 @@ public class ErrorFixerControllerTest {
     }
 
     /**
-     * A video every client it's moved to refuses: moved a few times, then the next client for all as before
+     * A video every client it's moved to refuses: moved a few times, then it stops there and the user is told, the run's client kept.
+     * VKTHSY1C #1-#32: the run's client was switched 12 times in 50 s for one video refused on 9 clients. Played again, another lap.
      */
     @Test
-    public void aVideoRefusedByEveryClientIsMovedAFewTimes() throws Exception {
+    public void aVideoRefusedByEveryClientIsMovedAFewTimesThenStops() throws Exception {
         TestController controller = new TestController(video("9knYNjp95bs"), "TV_SAMSUNG");
         controller.mNextClient = "VISIONOS";
 
@@ -253,7 +263,15 @@ public class ErrorFixerControllerTest {
 
         List<JSONObject> events = mLog.readAll();
         assertEquals(Arrays.asList("client_for_video:VISIONOS", "reload_video"), getActions(events.get(0)));
-        assertEquals(Arrays.asList("switch_next_client_now", "reload_video"), getActions(events.get(events.size() - 1)));
+        assertEquals(Arrays.asList("forbidden_stop"), getActions(events.get(events.size() - 1)));
+        assertEquals(3, controller.mReloads.size());
+
+        controller.onEngineError(PlayerEventListener.ERROR_TYPE_SOURCE, PlayerEventListener.RENDERER_INDEX_UNKNOWN,
+                new IOException("Response code: 403"));
+
+        events = mLog.readAll();
+        assertEquals(Arrays.asList("client_for_video:VISIONOS", "reload_video"), getActions(events.get(events.size() - 1)));
+        assertEquals(4, controller.mReloads.size());
     }
 
     /**
@@ -551,6 +569,62 @@ public class ErrorFixerControllerTest {
     }
 
     /**
+     * V5MZD2W1 #10: the video waited for the network, then stalled as it came back, its loads crawling: the outage's end, reloaded with
+     * the same client once (the stall switched the client, and the next 27 starts went to TV_SAMSUNG). Its next stall is the client's.
+     */
+    @Test
+    public void aStallAtAnOutagesEndIsReloadedWithTheSameClientOnce() throws Exception {
+        getTweaks().setPreferredDnsType(PlayerTweaksData.DNS_TYPE_GOOGLE);
+        TestController controller = new TestController(video("h6ZZdjn2yCE"));
+        Call call = newCall();
+        Connections.LISTENER.create(call).dnsStart(call, HOST);
+        org.robolectric.shadows.ShadowSystemClock.advanceBy(Duration.ofSeconds(6));
+        controller.onLongBuffering();
+        assertEquals(Arrays.asList("network_wait", "reload_video"), getActions(getLastEvent()));
+        // The reload's source: the lookup before it isn't its own
+        org.robolectric.shadows.ShadowSystemClock.advanceBy(Duration.ofSeconds(1));
+        Connections.onPrepare();
+
+        // Each read: the same failure within a minute is a repeat of the line before (see PlayerFailureLog)
+        controller.onLongBuffering();
+        assertEquals(Arrays.asList("outage_end_reload", "reload_video"), getActions(getLastEvent()));
+
+        controller.onLongBuffering();
+        assertEquals(Arrays.asList("switch_next_client_now", "reload_video"), getActions(getLastEvent()));
+    }
+
+    private JSONObject getLastEvent() throws Exception {
+        List<JSONObject> events = mLog.readAll();
+
+        return events.get(events.size() - 1);
+    }
+
+    /**
+     * A stall switched the run's client, with no client to pick for the video alone: the switch was that video's, undone when another
+     * one opens (VFTA5QQT #1: one Short's stuck audio moved the run to TV_SAMSUNG for 23 starts overnight)
+     */
+    @Test
+    public void aStallsClientSwitchIsUndoneAtTheNextVideo() throws Exception {
+        getTweaks().setPreferredDnsType(PlayerTweaksData.DNS_TYPE_GOOGLE);
+        Video stalled = video("fYVZ4Cd19TI");
+        TestController controller = new TestController(stalled);
+        controller.onNewVideo(stalled);
+        VideoStarts.onLoadStarted(true, true, false, SystemClock.elapsedRealtime());
+        VideoStarts.onLoadStarted(true, false, true, SystemClock.elapsedRealtime());
+        controller.onLongBuffering();
+        assertEquals(Arrays.asList("switch_next_client_now", "reload_video"), getActions(mLog.readAll().get(0)));
+        Field switched = ErrorFixerController.class.getDeclaredField("mStallSwitchVideoId");
+        switched.setAccessible(true);
+
+        controller.onNewVideo(stalled);
+        assertEquals("fYVZ4Cd19TI", switched.get(controller));
+
+        controller.mVideo = video("o8AoTn6F8As");
+        controller.onNewVideo(controller.mVideo);
+        assertNull(switched.get(controller));
+    }
+
+    /**
      * The network down without a switch before: nothing to undo
      */
     @Test
@@ -718,7 +792,7 @@ public class ErrorFixerControllerTest {
 
     /**
      * RK5CCPXB #1: a 4K60 start's first video chunk still loading at 15.4 s on 1.1 Mbps of a 26.5 Mbps format, reloaded as a stuck load,
-     * which loaded the same way. Far too slow for the format: lowered to what the connection keeps up with instead.
+     * which loaded the same way. Far too slow for the format: lowered to what the connection keeps up with instead, 480p's 1 Mbps.
      */
     @Test
     public void aStartStuckOnAFarTooSlowConnectionLowersTheQuality() throws Exception {
@@ -730,7 +804,46 @@ public class ErrorFixerControllerTest {
             controller.onLongBuffering();
 
             assertEquals(Arrays.asList("lower_quality", "restart_engine"), getActions(mLog.readAll().get(0)));
+            assertEquals(480, getPlayerData().getTempVideoFormat().getHeight());
+        } finally {
+            FormatAttempts.end(RuntimeEnvironment.getApplication());
+        }
+    }
+
+    /**
+     * KWF356ZZ #4-#6: starts that never played crawled at 1.5-2.7 Mbps of a 17.7 Mbps 4K, and the stall switched the run's client three
+     * times. A crawl isn't a client that hangs: lowered to what the line keeps up with. The user's own pick in the player isn't lowered:
+     * the user's told, and it's tried again later.
+     */
+    @Test
+    public void aStartThatCrawlsIsLoweredNotMovedToAnotherClient() throws Exception {
+        try {
+            playingAt(18_000_000, 2_500);
+            TestController controller = new TestController(video("c7mEkkf9vVo"), BITRATES, BITRATES.get(0));
+
+            controller.onLongBuffering();
+
+            assertEquals(Arrays.asList("lower_quality", "restart_engine"), getActions(mLog.readAll().get(0)));
             assertEquals(720, getPlayerData().getTempVideoFormat().getHeight());
+        } finally {
+            FormatAttempts.end(RuntimeEnvironment.getApplication());
+        }
+    }
+
+    @Test
+    public void aStartThatCrawlsAtTheUsersPickIsTold() throws Exception {
+        try {
+            playingAt(18_000_000, 2_500);
+            Video video = video("c7mEkkf9vVo");
+            TestController controller = new TestController(video, BITRATES, BITRATES.get(0));
+            controller.onVideoFormatPicked();
+
+            controller.onLongBuffering();
+
+            assertEquals(Arrays.asList("too_slow_for_pick", "reload_video"), getActions(mLog.readAll().get(0)));
+            assertEquals(0, controller.mSwitches);
+            assertEquals(RuntimeEnvironment.getApplication().getString(R.string.msg_too_slow_for_format, "2.5 Mbps"),
+                    ShadowToast.getTextOfLatestToast());
         } finally {
             FormatAttempts.end(RuntimeEnvironment.getApplication());
         }
@@ -953,6 +1066,86 @@ public class ErrorFixerControllerTest {
         assertEquals(2, events.size());
         assertEquals(Arrays.asList("reject_potoken", "reload_video"), getActions(events.get(0)));
         assertEquals(Arrays.asList("switch_next_client_now", "reload_video"), getActions(events.get(1)));
+    }
+
+    /**
+     * 20TP218P #3: paused 4h58m, the server held the media pending the poToken's attestation on resuming, and the client was switched.
+     * Once a video, the same client with its poToken made again and new formats first; then the wall's switch as before.
+     */
+    @Test
+    public void aPendingPoTokenAfterALongPauseRefreshesTheSameClientFirst() throws Exception {
+        Video video = video("F9bqjkOZHvc");
+        TestController controller = new TestController(video, "TV");
+        controller.onNewVideo(video);
+        controller.onPlay();
+        controller.onPause();
+        org.robolectric.shadows.ShadowSystemClock.advanceBy(Duration.ofHours(5));
+        controller.onPlay();
+        controller.mSwitchedTo = null;
+
+        controller.onEngineError(PlayerEventListener.ERROR_TYPE_SOURCE, PlayerEventListener.RENDERER_INDEX_UNKNOWN,
+                new UnexpectedLoaderException(new PoTokenError(PoTokenStatus.PENDING_MISSING)));
+        assertEquals(Arrays.asList("resume_refresh", "reset_potoken:TV", "reload_video"), getActions(getLastEvent()));
+
+        controller.onEngineError(PlayerEventListener.ERROR_TYPE_SOURCE, PlayerEventListener.RENDERER_INDEX_UNKNOWN,
+                new UnexpectedLoaderException(new PoTokenError(PoTokenStatus.PENDING_MISSING)));
+        assertFalse(getActions(getLastEvent()).contains("resume_refresh"));
+    }
+
+    /**
+     * N8TJN6Y6 #4: after a 1h14m pause a decoder took no input for 7.7 s, the picture still with the sound on. Played again after a long
+     * pause, it's sent 1 ms on: its decoder fed again. Not after a short one.
+     */
+    @Test
+    public void playedAgainAfterALongPauseItsDecoderIsFedAgain() throws Exception {
+        List<Long> seeks = new ArrayList<>();
+        PlaybackView stub = playerStub();
+        PlaybackView player = (PlaybackView) Proxy.newProxyInstance(PlaybackView.class.getClassLoader(), new Class<?>[]{PlaybackView.class},
+                (proxy, method, args) -> {
+                    if ("setPositionMs".equals(method.getName())) {
+                        seeks.add((Long) args[0]);
+                        return null;
+                    } else if ("getPositionMs".equals(method.getName())) {
+                        return 174_000L;
+                    } else if ("getDurationMs".equals(method.getName())) {
+                        return 600_000L;
+                    }
+
+                    return method.invoke(stub, args);
+                });
+        Video video = video("TNV2E65x2j4");
+        TestController controller = new TestController(video, null, player);
+        controller.onNewVideo(video);
+        controller.onPlay();
+
+        controller.onPause();
+        org.robolectric.shadows.ShadowSystemClock.advanceBy(Duration.ofMinutes(5));
+        controller.onPlay();
+        assertEquals(Collections.emptyList(), seeks);
+
+        controller.onPause();
+        org.robolectric.shadows.ShadowSystemClock.advanceBy(Duration.ofMinutes(74));
+        controller.onPlay();
+        assertEquals(Collections.singletonList(174_001L), seeks);
+    }
+
+    /**
+     * Not after a short pause: the wall's switch, as before
+     */
+    @Test
+    public void aPendingPoTokenAfterAShortPauseSwitchesAsBefore() throws Exception {
+        Video video = video("F9bqjkOZHvc");
+        TestController controller = new TestController(video, "TV");
+        controller.onNewVideo(video);
+        controller.onPlay();
+        controller.onPause();
+        org.robolectric.shadows.ShadowSystemClock.advanceBy(Duration.ofMinutes(2));
+        controller.onPlay();
+
+        controller.onEngineError(PlayerEventListener.ERROR_TYPE_SOURCE, PlayerEventListener.RENDERER_INDEX_UNKNOWN,
+                new UnexpectedLoaderException(new PoTokenError(PoTokenStatus.PENDING_MISSING)));
+
+        assertFalse(getActions(getLastEvent()).contains("resume_refresh"));
     }
 
     /**
@@ -1351,6 +1544,62 @@ public class ErrorFixerControllerTest {
 
         assertEquals(0, mLog.readAll().size());
         assertEquals(0, controller.mReloads.size());
+    }
+
+    /**
+     * KZQW70NM: a DVR resume 32 min behind the live end got empty chunks, then "live head" waits, left at 16.8 s. Far behind the end the
+     * segments exist: its formats are fetched again at once.
+     */
+    @Test
+    public void headWaitsFarBehindTheLiveEndRefetchTheFormats() throws Exception {
+        Video live = video("-b9jL4vmh00");
+        live.isLive = true;
+        TestController controller = new TestController(live, null, playerStub(atMs(1_962_000, 3_924_000)));
+
+        try {
+            controller.onBuffering();
+            LiveHeadWaits.onWait(C.TRACK_TYPE_VIDEO, 1_250);
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(3));
+
+            List<JSONObject> events = mLog.readAll();
+            assertEquals(1, events.size());
+            assertEquals(Arrays.asList("behind_head_refetch", "refetch_formats", "reload_video"), getActions(events.get(0)));
+            assertEquals(1, controller.mReloads.size());
+        } finally {
+            LiveHeadWaits.resetForTesting();
+        }
+    }
+
+    /**
+     * Z7MEBTAK #1: stalled 0.2 s before the end, its video renderer never ready: play_end came at the long stall's 20 s. At the video's
+     * end, a few seconds of buffering end it.
+     */
+    @Test
+    public void aStallAtTheVideosEndEndsItSooner() throws Exception {
+        TestController controller = new TestController(video("8QJcnYs2B7E"), null, playerStub(atMs(1_222_000, 1_222_200)));
+        controller.onPlay();
+
+        controller.onBuffering();
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(4));
+
+        List<JSONObject> events = mLog.readAll();
+        assertEquals(1, events.size());
+        assertEquals(Collections.singletonList("play_end"), getActions(events.get(0)));
+        assertEquals(1, controller.mPlayEnds);
+    }
+
+    /**
+     * Not far from its end: the long stall's 20 s, as before
+     */
+    @Test
+    public void aStallBeforeTheVideosEndWaitsAsBefore() throws Exception {
+        TestController controller = new TestController(video("8QJcnYs2B7E"), null, playerStub(atMs(600_000, 1_222_200)));
+        controller.onPlay();
+
+        controller.onBuffering();
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(4));
+
+        assertEquals(0, mLog.readAll().size());
     }
 
     /**
@@ -3306,21 +3555,96 @@ public class ErrorFixerControllerTest {
 
     /**
      * 38SJBX4C #1: a 4K VP9 stalled at 479 kbps and was lowered one size, to 1440p at 8.9 Mbps, still ~18 times the connection; its
-     * reload hadn't played 18.4 s in when the user left. Down to what the connection keeps up with, 720p the least.
+     * reload hadn't played 18.4 s in when the user left. Down to what the connection keeps up with, below 720p too (YAPGRCMY #109-#110:
+     * stalls at 720p on a line too slow for it were reloaded at 720p), the smallest offered when none fits.
      */
     @Test
     public void healthStallsLowerToWhatTheConnectionKeepsUpWith() throws Exception {
-        assertEquals(720, lowerOnHealthStalls(479).getHeight());
+        assertEquals(480, lowerOnHealthStalls(479).getHeight());
+        mLog = PlayerFailureLog.useForTesting(mFolder.newFolder());
+        assertEquals(720, lowerOnHealthStalls(2_500).getHeight());
         mLog = PlayerFailureLog.useForTesting(mFolder.newFolder());
         assertEquals(1080, lowerOnHealthStalls(5_000).getHeight());
         mLog = PlayerFailureLog.useForTesting(mFolder.newFolder());
         assertEquals(1440, lowerOnHealthStalls(12_000).getHeight());
     }
 
-    private FormatItem lowerOnHealthStalls(long throughputKbps) throws Exception {
+    /**
+     * KWF356ZZ #8: 720p60 at 2.3 Mbps stalled on 1.5 Mbps, at the 720p floor: no fix. Its own size at a lower frame rate first, then the
+     * size down.
+     */
+    @Test
+    public void healthStallsAt720pLowerTheFrameRateThenTheSize() throws Exception {
+        List<FormatItem> formats = Arrays.asList(
+                videoFormat("vp09.00.31.08", "video/x-vnd.on2.vp9", 2_300_000, 1280, 720, 60),
+                videoFormat("vp09.00.31.08", "video/x-vnd.on2.vp9", 1_400_000, 1280, 720, 30),
+                videoFormat("vp09.00.30.08", "video/x-vnd.on2.vp9", 900_000, 854, 480, 30),
+                videoFormat("vp09.00.21.08", "video/x-vnd.on2.vp9", 500_000, 640, 360, 30));
+
+        FormatItem slower = lowerOnHealthStalls(1_500, formats);
+        assertEquals(720, slower.getHeight());
+        assertEquals(30, Math.round(slower.getFrameRate()));
+
+        mLog = PlayerFailureLog.useForTesting(mFolder.newFolder());
+        assertEquals(480, lowerOnHealthStalls(1_000, formats).getHeight());
+
+        mLog = PlayerFailureLog.useForTesting(mFolder.newFolder());
+        assertEquals(360, lowerOnHealthStalls(200, formats).getHeight());
+    }
+
+    /**
+     * 2M97DBJ5: 26 stalls lowered 4K VP9 on a slow line, each for its video, and the next video started at 4K again (11 in 45 min).
+     * The next videos start no higher than the lowering for 10 minutes, in the codec asked for; not one asked for lower already.
+     */
+    @Test
+    public void aLoweringForTheLineCapsTheNextVideosForAWhile() throws Exception {
+        FormatItem saved = getPlayerData().getFormat(FormatItem.TYPE_VIDEO);
+        getPlayerData().setFormat(ExoFormatItem.fromVideoSpec("3840,2160,60,vp9", false));
+
         try {
-            playingAt(18_000_000, throughputKbps);
-            TestController controller = new TestController(video("0N4ujc0HJus"), BITRATES, BITRATES.get(0));
+            playingAt(18_000_000, 2_500);
+            Video first = video("0N4ujc0HJus");
+            TestController controller = new TestController(first, BITRATES, BITRATES.get(0));
+            controller.onNewVideo(first);
+            controller.onPlay();
+            PlayerFailure failure = PlayerFailure.create(RuntimeEnvironment.getApplication(), PlaybackHealth.KIND_STALLS);
+            controller.onHealthFailure(PlaybackHealth.KIND_STALLS, failure);
+            assertEquals(720, getPlayerData().getTempVideoFormat().getHeight());
+
+            getPlayerData().setTempVideoFormat(null);
+            controller.mVideo = video("jNQXAC9IVRw");
+            controller.onNewVideo(controller.mVideo);
+            assertEquals(720, getPlayerData().getTempVideoFormat().getHeight());
+            assertEquals("vp9", TrackSelectorUtil.codecNameShort(getPlayerData().getTempVideoFormat().getTrack().format.codecs));
+
+            // Asked for lower already: left as asked
+            getPlayerData().setTempVideoFormat(null);
+            getPlayerData().setFormat(ExoFormatItem.fromVideoSpec("854,480,30,vp9", false));
+            controller.mVideo = video("dQw4w9WgXcQ");
+            controller.onNewVideo(controller.mVideo);
+            assertNull(getPlayerData().getTempVideoFormat());
+
+            // Over
+            getPlayerData().setFormat(ExoFormatItem.fromVideoSpec("3840,2160,60,vp9", false));
+            org.robolectric.shadows.ShadowSystemClock.advanceBy(Duration.ofMinutes(11));
+            controller.mVideo = video("o8AoTn6F8As");
+            controller.onNewVideo(controller.mVideo);
+            assertNull(getPlayerData().getTempVideoFormat());
+        } finally {
+            getPlayerData().setFormat(saved);
+            getPlayerData().setTempVideoFormat(null);
+            FormatAttempts.end(RuntimeEnvironment.getApplication());
+        }
+    }
+
+    private FormatItem lowerOnHealthStalls(long throughputKbps) throws Exception {
+        return lowerOnHealthStalls(throughputKbps, BITRATES);
+    }
+
+    private FormatItem lowerOnHealthStalls(long throughputKbps, List<FormatItem> formats) throws Exception {
+        try {
+            playingAt(getBitrateOf(formats.get(0)), throughputKbps);
+            TestController controller = new TestController(video("0N4ujc0HJus"), formats, formats.get(0));
             controller.onPlay();
             PlayerFailure failure = PlayerFailure.create(RuntimeEnvironment.getApplication(), PlaybackHealth.KIND_STALLS);
 
@@ -3435,10 +3759,19 @@ public class ErrorFixerControllerTest {
     }
 
     private static FormatItem videoFormat(String codecs, String mimeType, int bitrate, int width, int height) {
+        return videoFormat(codecs, mimeType, bitrate, width, height, 25);
+    }
+
+    private static FormatItem videoFormat(String codecs, String mimeType, int bitrate, int width, int height, float frameRate) {
         MediaTrack track = MediaTrack.forRendererIndex(TrackSelectorManager.RENDERER_INDEX_VIDEO);
-        track.format = Format.createVideoSampleFormat(null, mimeType, codecs, bitrate, Format.NO_VALUE, width, height, 25, null, null);
+        track.format = Format.createVideoSampleFormat(null, mimeType, codecs, bitrate, Format.NO_VALUE, width, height, frameRate, null,
+                null);
 
         return ExoFormatItem.from(track);
+    }
+
+    private static int getBitrateOf(FormatItem format) {
+        return format.getTrack().format.bitrate;
     }
 
     /**
@@ -3539,6 +3872,42 @@ public class ErrorFixerControllerTest {
     }
 
     /**
+     * MZX5291X, E9VB38VG, 20TP218P: auto-translated subtitles answered 429 (the translation's rate limit), and were off on those videos.
+     * The video's own captions instead, in the player that plays; whether a translation was refused is told.
+     */
+    @Test
+    public void aRefusedTranslationShowsTheOriginalSubtitles() throws Exception {
+        FormatItem original = ExoFormatItem.fromSubtitleParams("English");
+        FormatItem translated = ExoFormatItem.fromSubtitleParams("Spanish*");
+        List<FormatItem> set = new ArrayList<>();
+        PlaybackView stub = playerStub();
+        PlaybackView player = (PlaybackView) Proxy.newProxyInstance(PlaybackView.class.getClassLoader(), new Class<?>[]{PlaybackView.class},
+                (proxy, method, args) -> {
+                    if ("getSubtitleFormat".equals(method.getName())) {
+                        return translated;
+                    } else if ("getSubtitleFormats".equals(method.getName())) {
+                        return Arrays.asList(original, translated);
+                    } else if ("setFormat".equals(method.getName())) {
+                        set.add((FormatItem) args[0]);
+                        return null;
+                    }
+
+                    return method.invoke(stub, args);
+                });
+        TestController controller = new TestController(video("34BTqsu1ph8"), null, player);
+        PlayerFailure failure = PlayerFailure.create(RuntimeEnvironment.getApplication(), PlayerFailure.KIND_TRACK_LOAD_ERROR);
+
+        controller.onSubtitleLoadError(failure, 429);
+        failure.record();
+
+        JSONObject event = mLog.readAll().get(0);
+        assertEquals(Collections.singletonList("original_subtitles"), getActions(event));
+        assertTrue(event.getJSONObject("details").getBoolean("subtitlesTranslated"));
+        assertEquals(Collections.singletonList(original), set);
+        assertFalse(getPlayerData().isSubtitlesOffFor("34BTqsu1ph8"));
+    }
+
+    /**
      * EQ82C19S: timedtext answered 429 219 times in 23 min, retried every ~5.4 s while the player was ready, till a seek made it fatal.
      * Off for the video when it happens, in the player that plays, kept for the video, and the user told why.
      */
@@ -3621,6 +3990,107 @@ public class ErrorFixerControllerTest {
                     ShadowToast.getTextOfLatestToast());
         } finally {
             getPlayerData().clearSubtitlesOffFor("eXUgFSMAd5U");
+        }
+    }
+
+    /**
+     * A stall with the subtitles on and none of theirs loading: not theirs, they stay on. MZX5291X #108-#109 and 2M97DBJ5 (8 times)
+     * turned them off in the settings for stalls on a video chunk.
+     */
+    @Test
+    public void aStallWithNoSubtitleLoadingLeavesThemOn() throws Exception {
+        TestController controller = new TestController(video("eXUgFSMAd5U"), null, subtitledPlayerStub(new ArrayList<>()));
+
+        controller.onLongBuffering();
+
+        List<String> actions = getActions(mLog.readAll().get(0));
+        assertFalse(actions.toString(), actions.contains("disable_subtitles") || actions.contains("disable_subtitles_for_video"));
+    }
+
+    /**
+     * Their chunk still loading holds the start: off for the video only, and the user told why
+     */
+    @Test
+    public void aStallWithASubtitleLoadingTurnsThemOffForTheVideo() throws Exception {
+        List<FormatItem> set = new ArrayList<>();
+        TestController controller = new TestController(video("eXUgFSMAd5U"), null, subtitledPlayerStub(set));
+        DataSource subtitle = openSubtitleLoad();
+
+        try {
+            controller.onLongBuffering();
+
+            assertEquals(Arrays.asList("disable_subtitles_for_video", "reload_video"), getActions(mLog.readAll().get(0)));
+            assertTrue(set.contains(FormatItem.SUBTITLE_NONE));
+            assertEquals(RuntimeEnvironment.getApplication().getString(R.string.msg_subtitles_off_for_video),
+                    ShadowToast.getTextOfLatestToast());
+        } finally {
+            subtitle.close();
+            getPlayerData().clearSubtitlesOffFor("eXUgFSMAd5U");
+        }
+    }
+
+    /**
+     * A subtitle chunk's request, opened as the player's load opens it (see LoadsInFlight#track): in flight till it's closed
+     */
+    private static DataSource openSubtitleLoad() throws IOException {
+        DataSpec spec = new DataSpec(Uri.parse("https://www.youtube.com/api/timedtext"));
+        Chunk chunk = new Chunk(new BlankDataSource(), spec, C.DATA_TYPE_MEDIA,
+                Format.createTextSampleFormat("en", MimeTypes.TEXT_VTT, 0, "en"), C.SELECTION_REASON_UNKNOWN, null, 0, 5_000_000) {
+            @Override
+            public void cancelLoad() {
+            }
+
+            @Override
+            public void load() {
+            }
+        };
+        DataSource source = LoadsInFlight.track(new BlankDataSource());
+        Loader.setCurrentLoad(chunk, Thread.currentThread());
+
+        try {
+            source.open(spec);
+        } finally {
+            Loader.setCurrentLoad(null, null);
+        }
+
+        return source;
+    }
+
+    /**
+     * Opens to nothing
+     */
+    private static final class BlankDataSource implements DataSource {
+        @Nullable
+        private Uri mUri;
+
+        @Override
+        public void addTransferListener(TransferListener transferListener) {
+        }
+
+        @Override
+        public long open(DataSpec dataSpec) {
+            mUri = dataSpec.uri;
+            return C.LENGTH_UNSET;
+        }
+
+        @Override
+        public int read(byte[] buffer, int offset, int readLength) {
+            return C.RESULT_END_OF_INPUT;
+        }
+
+        @Nullable
+        @Override
+        public Uri getUri() {
+            return mUri;
+        }
+
+        @Override
+        public Map<String, List<String>> getResponseHeaders() {
+            return Collections.emptyMap();
+        }
+
+        @Override
+        public void close() {
         }
     }
 
@@ -4316,6 +4786,53 @@ public class ErrorFixerControllerTest {
         } finally {
             FormatAttempts.end(RuntimeEnvironment.getApplication());
         }
+    }
+
+    /**
+     * MZX5291X #67, #126, E9VB38VG #1: a 4K VP9 sample bigger than the decoder's 3 MiB input buffer lowered the video to 1440p. First the
+     * decoders get room for it and the engine restarts; again for the video, lowered as before.
+     */
+    @Test
+    public void aSampleTooBigForTheInputBufferRaisesItsSizeOnce() throws Exception {
+        TestController controller = new TestController(video("ld3dX8_EkAE"), QUALITIES, QUALITIES.get(0));
+        controller.onPlay();
+
+        try {
+            controller.onEngineError(PlayerEventListener.ERROR_TYPE_UNEXPECTED, PlayerEventListener.RENDERER_INDEX_UNKNOWN,
+                    new IllegalStateException("Buffer too small (3145728 < 3567728)"));
+            assertEquals(Arrays.asList("raise_input_size:4459660", "restart_engine"), getActions(getLastEvent()));
+
+            controller.onEngineError(PlayerEventListener.ERROR_TYPE_UNEXPECTED, PlayerEventListener.RENDERER_INDEX_UNKNOWN,
+                    new IllegalStateException("Buffer too small (4459660 < 5357242)"));
+            assertEquals(Arrays.asList("lower_quality", "restart_engine"), getActions(getLastEvent()));
+        } finally {
+            DebugInfoMediaCodecVideoRenderer.setMinInputSize(null, 0, 0, 0);
+        }
+    }
+
+    /**
+     * The video renderer's error plays AVC through the reload it asks for, which clears the temp formats (see
+     * VideoStateController#onNewVideo). MZX5291X #84-#86: 24 reloads of the same VP9 4K30, its decoder out of memory. Not another video.
+     */
+    @Test
+    public void theAvcFallbackOfAVideoRendererErrorOutlivesItsReload() throws Exception {
+        Video video = video("ld3dX8_EkAE");
+        TestController controller = new TestController(video);
+        controller.onNewVideo(video);
+        controller.onPlay();
+
+        controller.onEngineError(PlayerEventListener.ERROR_TYPE_RENDERER, PlayerEventListener.RENDERER_INDEX_VIDEO,
+                new IllegalStateException("Decoder init failed: OMX.bcm.vdec.vp9, 0xfffffff4"));
+
+        assertEquals(Arrays.asList("temp_video_avc", "reload_video"), getActions(mLog.readAll().get(0)));
+
+        getPlayerData().setTempVideoFormat(null);
+        controller.onNewVideo(video);
+        assertEquals(FormatItem.VIDEO_FHD_AVC_30, getPlayerData().getTempVideoFormat());
+
+        getPlayerData().setTempVideoFormat(null);
+        controller.onNewVideo(video("other"));
+        assertEquals(null, getPlayerData().getTempVideoFormat());
     }
 
     /**

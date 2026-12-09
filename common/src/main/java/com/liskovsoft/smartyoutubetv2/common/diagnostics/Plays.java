@@ -113,6 +113,10 @@ public final class Plays {
     @Nullable
     private static Play sPlay;
     /**
+     * The player's screen is behind another, or the app in the background (see #onViewPaused, #onViewResumed)
+     */
+    private static volatile boolean sIsViewPaused;
+    /**
      * The loads of the metadata of a video before its play began: it's asked as the video loads, before its start is ready (see
      * #onStarted)
      */
@@ -609,9 +613,17 @@ public final class Plays {
     }
 
     /**
+     * The player's screen is in front: not behind another screen, nor the app in the background (see #onViewPaused)
+     */
+    public static boolean isViewInFront() {
+        return !sIsViewPaused;
+    }
+
+    /**
      * The player's screen went behind another: written as it is, the app may be closed there. It goes on when it's seen again.
      */
     public static void onViewPaused(long positionMs) {
+        sIsViewPaused = true;
         Play play = sPlay;
 
         if (play == null) {
@@ -633,6 +645,7 @@ public final class Plays {
      * later with nothing more written (e.g. a crash), it would have ended where a dialog was opened over it.
      */
     public static void onViewResumed() {
+        sIsViewPaused = false;
         Play play = sPlay;
 
         if (play != null && END_BACKGROUND.equals(play.end)) {

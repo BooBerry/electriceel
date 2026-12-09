@@ -251,6 +251,21 @@
         <item name="modernShelfBackground">@color/scheme_grey_shelf_background_dark</item>
     </style>
 
+    <!-- Electric Blue Gradient -->
+    <color name="scheme_gradient_electric_blue_gradient_background">#0A0C16</color>
+    <color name="scheme_gradient_electric_blue_gradient_brand">#072457</color>
+    <color name="scheme_gradient_electric_blue_gradient_accent">#025DEE</color>
+    <color name="scheme_gradient_electric_blue_gradient_card_background">#000000</color>
+    <style name="ThemeOverlay.Modern.Scheme.Gradient.ElectricBlueGradient">
+        <item name="modernBackground">@color/scheme_gradient_electric_blue_gradient_background</item>
+        <item name="modernBrand">@color/scheme_gradient_electric_blue_gradient_brand</item>
+        <item name="modernAccent">@color/scheme_gradient_electric_blue_gradient_accent</item>
+        <item name="modernLogo">@mipmap/app_logo</item>
+        <item name="cardDefaultBackground">@color/scheme_gradient_electric_blue_gradient_card_background</item>
+        <item name="cardSelectedBackground">@color/card_selected_background_white</item>
+        <item name="modernShelfBackground">@color/scheme_grey_shelf_background_dark</item>
+    </style>
+
     <!-- Mint Apple -->
     <color name="scheme_gradient_mint_apple_background">#F4FFE6</color>
     <color name="scheme_gradient_mint_apple_brand">#DAEFC0</color>

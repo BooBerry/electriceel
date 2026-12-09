@@ -483,6 +483,12 @@
     <string name="move_section_up">Posuň sekci nahoru</string>
     <string name="move_section_down">Posuň sekci dolů</string>
     <string name="player_buttons">Nastavení tlačítek přehrávače</string>
+    <string name="player_buttons_order">Pořadí tlačítek přehrávače</string>
+    <string name="player_buttons_top_row">Horní řada</string>
+    <string name="player_buttons_bottom_row">Dolní řada</string>
+    <string name="player_buttons_left">Levá strana</string>
+    <string name="player_buttons_social">Sociální tlačítka</string>
+    <string name="player_buttons_right">Pravá strana</string>
     <string name="action_playlist_add">Přidat do playlistu</string>
     <string name="action_video_stats">Video statistiky</string>
     <string name="action_subscribe">Odebírat</string>
@@ -962,6 +968,7 @@
     <string name="color_scheme_dark_blue">Tmavě modré</string>
     <string name="color_scheme_dark_blue_oled">Tmavě modré (OLED)</string>
     <string name="color_scheme_electric_blue">Elektrická modrá</string>
+    <string name="color_scheme_electric_blue_gradient">Elektricky modrý přechod</string>
     <string name="player_speed_per_channel">Pro každý kanál</string>
     <string name="disable_popular_searches">Nezobrazovat oblíbené vyhledávání</string>
     <string name="copy_settings_from_account">Zkopírovat nastavení z jiného účtu</string>

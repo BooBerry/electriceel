@@ -463,6 +463,12 @@
   <string name="move_section_up">Преместване на раздела нагоре</string>
   <string name="move_section_down">Преместване на раздела надолу</string>
   <string name="player_buttons">Бутони за настройка на плейъра</string>
+  <string name="player_buttons_order">Ред на бутоните на плейъра</string>
+  <string name="player_buttons_top_row">Горен ред</string>
+  <string name="player_buttons_bottom_row">Долен ред</string>
+  <string name="player_buttons_left">Лява страна</string>
+  <string name="player_buttons_social">Социални бутони</string>
+  <string name="player_buttons_right">Дясна страна</string>
   <string name="action_playlist_add">Добавяне към списъка за изпълнение</string>
   <string name="action_video_stats">Статистика на видеото</string>
   <string name="action_subscribe">Абонирай се за</string>
@@ -959,6 +965,7 @@
   <string name="unknown_renderer_error">Неизвестна грешка в рендерера</string>
   <string name="color_scheme_dark_blue_oled">Тъмносин (OLED)</string>
   <string name="color_scheme_electric_blue">Електриково синьо</string>
+  <string name="color_scheme_electric_blue_gradient">Електриково син градиент</string>
   <string name="disable_popular_searches">Изключване на популярните заявки за търсене</string>
   <string name="copy_settings_from_account">Копиране на настройките от друг профил</string>
   <string name="copy_settings_from_account_confirm">Да се заменят ли настройките на този профил с тези на %s?</string>
