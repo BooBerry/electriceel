@@ -152,8 +152,8 @@ public class ModernPlaybackFragment extends PlaybackFragment {
         boolean wasVisible = isControlsOverlayVisible();
         super.showControlsOverlay(runAnimation);
 
-        // Like the reference, the controls always appear with the focus on play/pause
-        // (after the key that showed them has been handled)
+        // Like the reference, the controls appear with the focus on play/pause (after the key that showed them has been
+        // handled). Up is the exception: it goes to the progress bar (see dispatchNavigationKey)
         if (!wasVisible && !mIsShortsMode && getView() != null) {
             mFocusPlayOnShow = true;
             getView().removeCallbacks(mEndFocusPlayOnShow);
@@ -177,6 +177,18 @@ public class ModernPlaybackFragment extends PlaybackFragment {
 
         if (playPause != null) {
             playPause.requestFocus();
+        }
+    }
+
+    /**
+     * Right away, before the controls are drawn: while they're hidden the progress bar usually has the focus already (the row
+     * presenter gives it back when they fade out, see PlaybackTransportRowPresenter#onReappear), so nothing moves.
+     */
+    private void focusProgress() {
+        View progress = getView() != null ? getView().findViewById(R.id.playback_progress) : null;
+
+        if (progress != null && !progress.hasFocus()) {
+            progress.requestFocus();
         }
     }
 
@@ -282,7 +294,8 @@ public class ModernPlaybackFragment extends PlaybackFragment {
 
     /**
      * Arrow keys that behave like the reference:<br/>
-     * up shows the controls too (the base one only moves the focus), unless up is set to skip to the previous video;<br/>
+     * up shows the controls too (the base one only moves the focus), unless up is set to skip to the previous video. The
+     * focus lands on the progress bar, the control up leads to, in one press (#166);<br/>
      * down from the progress bar goes back to play/pause (not to the button that happens to be below the knob).<br/>
      * Only the press: the release goes on to the player like any other. Its controller drops a press while the release of
      * the previous one is missing (see VideoPlayerGlue#isSingleKeyDown), and the release of the up that closes the controls
@@ -295,10 +308,16 @@ public class ModernPlaybackFragment extends PlaybackFragment {
             return false;
         }
 
+        // From the next press on the user moves the focus: only the presenter's own move to the progress bar is taken back,
+        // a quick up to the progress bar stays there (#166)
+        mFocusPlayOnShow = false;
+
         if (event.getKeyCode() == KeyEvent.KEYCODE_DPAD_UP && !isControlsOverlayVisible()
                 && !PlayerTweaksData.instance(getContext()).isQuickSkipVideosAltEnabled() && !isDpadUpNextChapter()) {
             notifyKey(event);
-            showControlsOverlay(true);
+            // Not this class' showControlsOverlay: it moves the focus to play/pause, a frame later
+            super.showControlsOverlay(true);
+            focusProgress();
             return true;
         }
 

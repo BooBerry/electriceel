@@ -101,22 +101,42 @@ public abstract class BaseMenuPresenter extends BasePresenter<Void> {
                             if (original.hasPlaylist()) {
                                 togglePinToSidebar(createPinnedPlaylist(original));
                             } else if (original.hasVideo()) {
-                                MessageHelpers.showMessage(getContext(), R.string.wait_data_loading);
-
-                                mServiceManager.loadMetadata(
-                                        original,
-                                        metadata -> {
-                                            Video video = Video.from(original);
-                                            video.sync(metadata);
-                                            togglePinToSidebar(createPinnedChannel(video));
-                                        }
-                                );
+                                pinChannelOfVideo(original);
                             } else {
                                 togglePinToSidebar(createPinnedChannel(original));
                             }
                         }));
+
+        // A video of a playlist (e.g. of the Playlists section): its channel too. Not a card of a whole playlist or a mix: its
+        // video is the first one, whose channel isn't the playlist's.
+        if (original.hasPlaylist() && original.hasVideo() && original.itemType != MediaItem.TYPE_PLAYLIST) {
+            getDialogPresenter().appendSingleButton(
+                    UiOptionItem.from(getContext().getString(R.string.pin_channel), optionItem -> pinChannelOfVideo(original)));
+        }
     }
-    
+
+    /**
+     * The channel of the video: a card may not name it, its metadata does
+     */
+    private void pinChannelOfVideo(Video original) {
+        MessageHelpers.showMessage(getContext(), R.string.wait_data_loading);
+
+        mServiceManager.loadMetadata(
+                original,
+                metadata -> {
+                    Video video = Video.from(original);
+                    video.sync(metadata);
+                    Video section = createPinnedChannelOfVideo(video);
+
+                    if (section != null) {
+                        togglePinToSidebar(section);
+                    }
+                },
+                error -> MessageHelpers.showLongMessage(getContext(), ErrorMessages.describe(error)),
+                null
+        );
+    }
+
     private void togglePinToSidebar(Video section) {
         BrowsePresenter presenter = BrowsePresenter.instance(getContext());
 
@@ -153,6 +173,30 @@ public abstract class BaseMenuPresenter extends BasePresenter<Void> {
         Video section = Video.from(video);
         section.videoId = section.playlistId = section.playlistParams = null; // reset to proper comparison
         section.title = video.createChannelTitle();
+
+        return section;
+    }
+
+    /**
+     * Named after the channel only: Video.createChannelTitle adds the playlist of a video of one. Without the reload key of the
+     * video's row and the video's media item (see Video.sync): the section would load that row, not the channel (see
+     * ContentService.getGroup, ChannelUploadsPresenter.obtainUploadsObservable).
+     * @return null when the metadata doesn't name the channel (e.g. a private video of a playlist)
+     */
+    private static Video createPinnedChannelOfVideo(Video video) {
+        if (!video.hasChannel()) {
+            return null;
+        }
+
+        Video section = createPinnedChannel(video);
+        String author = video.getAuthor();
+
+        if (author != null) {
+            section.title = author;
+        }
+
+        section.reloadPageKey = null;
+        section.mediaItem = null;
 
         return section;
     }
