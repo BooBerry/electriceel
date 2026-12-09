@@ -665,8 +665,9 @@ public class VideoGroup {
     /**
      * The section a video is hidden in with the context menu, its row of the Unhide section (see HiddenVideosData): the sidebar
      * section, all the subscription groups as one (their sections and their rows of Home), Subscriptions for its row of Home too,
-     * then search, the channel pages or the player's suggestions. MediaGroup.TYPE_UNDEFINED elsewhere (e.g. a playlist page, a
-     * pinned playlist), where nothing is hidden: the playlists keep the hidden videos, as SmartTube's Hide of Subscriptions left them.
+     * then search or the player's suggestions. MediaGroup.TYPE_UNDEFINED elsewhere (e.g. a playlist page, a pinned playlist, a
+     * channel page), where nothing is hidden: the playlists keep the hidden videos, as SmartTube's Hide of Subscriptions left them,
+     * and so does a channel page (#178). A channel pinned to the sidebar and the Channels section are sections: they hide them.
      */
     public int getHiddenVideosSection() {
         if (isChannelGroup()) {
@@ -681,8 +682,11 @@ public class VideoGroup {
             return getSection().isPlaylist() ? MediaGroup.TYPE_UNDEFINED : getSection().getId();
         }
 
-        // Search, a channel page or the player's suggestions, otherwise none
-        return getFilterSectionId();
+        int sectionId = getFilterSectionId();
+
+        // Search or the player's suggestions, otherwise none. A channel page shows all of the channel's videos, as SmartTube's Hide
+        // of Subscriptions left them there.
+        return sectionId == MediaGroup.TYPE_CHANNEL ? MediaGroup.TYPE_UNDEFINED : sectionId;
     }
 
     /**
