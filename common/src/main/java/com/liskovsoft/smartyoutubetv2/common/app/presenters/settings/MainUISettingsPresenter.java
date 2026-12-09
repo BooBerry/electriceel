@@ -84,7 +84,7 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
     }
 
     /**
-     * The Buttons options card of the User interface settings, in General: the buttons at the top of the main window (were in General)
+     * The Button options card of the User interface settings, in General: the buttons at the top of the main window (were in General)
      */
     public void showButtons() {
         AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.settings_buttons_options),
@@ -207,7 +207,7 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
     }
 
     /**
-     * The Cards options card of the User interface settings, in General: the cards and where their thumbnails come from (were in General)
+     * The Card options card of the User interface settings, in General: the cards and where their thumbnails come from (were in General)
      */
     public void showCards() {
         AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.settings_cards_options),
@@ -263,7 +263,7 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
     }
 
     /**
-     * The Channels options card of the User interface settings, in General: the options of the Channels section (were in General and
+     * The Channel options card of the User interface settings, in General: the options of the Channels section (were in General and
      * Misc). Its sorting is in Sort options (see showSorting).
      */
     public void showChannels() {
@@ -279,7 +279,7 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
     }
 
     /**
-     * The Sort options card of the User interface settings, in General: the sorting of the Channels section (was in Channels options),
+     * The Sort options card of the User interface settings, in General: the sorting of the Channels section (was in Channel options),
      * of the Playlists section and of the playlists of Add/Remove from playlist
      */
     public void showSorting() {

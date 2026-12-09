@@ -51,7 +51,7 @@ public class MarqueeTextViewCompat extends TextView {
     private final FrameCallback mFrameCallback = new FrameCallback() {
         @Override
         public void doFrame(long frameTimeNanos) {
-            if (getLayoutDirection() == LAYOUT_DIRECTION_RTL) {
+            if (mScrollRtl) {
                 mLeftX += BASE_FPS / mFps * mSpeed;
             } else {
                 mLeftX -= BASE_FPS / mFps * mSpeed;
@@ -64,6 +64,16 @@ public class MarqueeTextViewCompat extends TextView {
     };
 
     private float mLeftX = 0f;
+
+    /**
+     * The text scrolls in its own direction, not the view's (see updateScrollDirection)
+     */
+    private boolean mScrollRtl;
+
+    /**
+     * The offset of the first scrolling frame, which puts its first letter where the still text has it (see updateScrollDirection)
+     */
+    private float mStartShift;
 
     /**
      * Minimum spacing distance between head and tail when scrolling text
@@ -190,6 +200,14 @@ public class MarqueeTextViewCompat extends TextView {
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         super.onMeasure(widthMeasureSpec, heightMeasureSpec);
         if (mTextView != null) {
+            // The scrolling text in the directions of the still one: it has no parent to inherit them from
+            // (e.g. a title without letters takes the direction of the app language in both)
+            if (mTextView.getLayoutDirection() != getLayoutDirection()) {
+                mTextView.setLayoutDirection(getLayoutDirection());
+            }
+            if (mTextView.getTextDirection() != getTextDirection()) {
+                mTextView.setTextDirection(getTextDirection());
+            }
             mTextView.measure(MeasureSpec.UNSPECIFIED, heightMeasureSpec);
         }
     }
@@ -204,8 +222,41 @@ public class MarqueeTextViewCompat extends TextView {
 
             updateFps();
             updateTextFullyVisible();
+            updateScrollDirection();
             updateMarquee();
         }
+    }
+
+    /**
+     * The text scrolls in its own direction, whatever the direction of the view (of the app language): toward the right for
+     * an Arabic title in English, toward the left for an English one in Arabic.<br/>
+     * Where the two differ, the still text is aligned at the start of the view and its first letter is at the other end of its
+     * line, short of the edge: the scrolling starts from that letter. Where they're the same, it starts from the view's edge.
+     */
+    private void updateScrollDirection() {
+        boolean viewRtl = getLayoutDirection() == LAYOUT_DIRECTION_RTL;
+        Layout textLayout = mTextView.getLayout();
+        boolean scrollRtl = textLayout != null ? textLayout.getParagraphDirection(0) == Layout.DIR_RIGHT_TO_LEFT : viewRtl;
+
+        if (scrollRtl != mScrollRtl) {
+            // A step already taken the other way (e.g. a reused card, its new title in the other direction)
+            mLeftX = 0f;
+        }
+
+        mScrollRtl = scrollRtl;
+        mStartShift = 0f;
+
+        Layout layout = getLayout();
+
+        if (layout == null || textLayout == null || scrollRtl == viewRtl) {
+            return;
+        }
+
+        // The first letter where the still text has it, not where the scrolling one would have it from the view's edge
+        float stillX = getCompoundPaddingLeft() + layout.getPrimaryHorizontal(0);
+        float scrollX = mTextView.getCompoundPaddingLeft() + textLayout.getPrimaryHorizontal(0)
+                - (scrollRtl ? mTextView.getMeasuredWidth() - getWidth() : 0);
+        mStartShift = stillX - scrollX;
     }
 
     @Override
@@ -213,7 +264,7 @@ public class MarqueeTextViewCompat extends TextView {
         if (isStaticMode()) {
             // When text width is smaller than view width, do not scroll
             super.onDraw(canvas);
-        } else if (getLayoutDirection() == LAYOUT_DIRECTION_RTL) {
+        } else if (mScrollRtl) {
             onDrawRTL(canvas);
         } else {
             onDrawLTR(canvas);
@@ -229,16 +280,18 @@ public class MarqueeTextViewCompat extends TextView {
             mLeftX %= loopWidth;
         }
 
+        float textLeft = mLeftX + mStartShift;
+
         int save = canvas.save();
-        canvas.translate(mLeftX, 0f);
+        canvas.translate(textLeft, 0f);
         mTextView.draw(canvas);
         canvas.restoreToCount(save);
 
         // When text is fully displayed, draw second copy on the right side of visible area
         // to create continuous scrolling effect
-        if (mLeftX + (mTextView.getMeasuredWidth() - getWidth()) < 0) {
+        if (textLeft + (mTextView.getMeasuredWidth() - getWidth()) < 0) {
             int save2 = canvas.save();
-            canvas.translate(mTextView.getMeasuredWidth() + mLeftX + mSpace, 0f);
+            canvas.translate(textLeft + mTextView.getMeasuredWidth() + mSpace, 0f);
             mTextView.draw(canvas);
             canvas.restoreToCount(save2);
         }
@@ -251,19 +304,18 @@ public class MarqueeTextViewCompat extends TextView {
             mLeftX %= loopWidth;
         }
 
+        float textLeft = -(mTextView.getMeasuredWidth() - getWidth()) + mLeftX + mStartShift;
+
         int save = canvas.save();
-        canvas.translate(-(mTextView.getMeasuredWidth() - getWidth()) + mLeftX, 0f);
+        canvas.translate(textLeft, 0f);
         mTextView.draw(canvas);
         canvas.restoreToCount(save);
 
         // When text is fully displayed, draw second copy on the left side of visible area
         // to create continuous scrolling effect
-        if (mLeftX - (mTextView.getMeasuredWidth() - getWidth()) > 0) {
+        if (textLeft > 0) {
             int save2 = canvas.save();
-            canvas.translate(
-                    -mTextView.getMeasuredWidth() - mSpace + mLeftX - (mTextView.getMeasuredWidth() - getWidth()),
-                    0f
-            );
+            canvas.translate(textLeft - mTextView.getMeasuredWidth() - mSpace, 0f);
             mTextView.draw(canvas);
             canvas.restoreToCount(save2);
         }
