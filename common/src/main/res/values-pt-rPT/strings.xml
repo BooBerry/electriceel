@@ -478,6 +478,12 @@
     <string name="move_section_up">Mover secção para cima</string>
     <string name="move_section_down">Mover secção para baixo</string>
     <string name="player_buttons">Configurar botões do reprodutor</string>
+    <string name="player_buttons_order">Ordem dos botões do reprodutor</string>
+    <string name="player_buttons_top_row">Linha superior</string>
+    <string name="player_buttons_bottom_row">Linha inferior</string>
+    <string name="player_buttons_left">Lado esquerdo</string>
+    <string name="player_buttons_social">Botões sociais</string>
+    <string name="player_buttons_right">Lado direito</string>
     <string name="action_playlist_add">Adicionar à lista de reprodução</string>
     <string name="action_video_stats">Estatísticas de vídeos</string>
     <string name="action_subscribe">Subscrever</string>
@@ -1063,6 +1069,7 @@
     <string name="sidebar_notification">Mostrar notificação na barra lateral</string>
     <string name="color_scheme_dark_blue_oled">Azul escuro (OLED)</string>
     <string name="color_scheme_electric_blue">Azul elétrico</string>
+    <string name="color_scheme_electric_blue_gradient">Gradiente azul elétrico</string>
     <string name="action_debug_info">Informações de depuração</string>
     <string name="player_time_stretching">Ajuste de tempo do áudio</string>
     <string name="player_time_stretching_desc">Mantém a voz natural ao alterar a velocidade. Pode reduzir significativamente o desempenho em alguns dispositivos.</string>

@@ -1,6 +1,9 @@
 package com.liskovsoft.smartyoutubetv2.common.exoplayer.other;
 
 import com.google.android.exoplayer2.DefaultLoadControl;
+import com.google.android.exoplayer2.Renderer;
+import com.google.android.exoplayer2.source.TrackGroupArray;
+import com.google.android.exoplayer2.trackselection.TrackSelectionArray;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 
 import org.junit.After;
@@ -87,6 +90,34 @@ public class ExoPlayerInitializerTest {
 
     private static PlayerData getPlayerData() {
         return PlayerData.instance(RuntimeEnvironment.getApplication());
+    }
+
+    /**
+     * 20TP218P: with the highest buffer, a dash+hls source never loaded the HLS segment it needs to be prepared ("loading held,
+     * buffered 0.0 s, 0 MB" for up to 59 s): DefaultLoadControl's byte target is 0 till the tracks are selected, and the high buffers
+     * put the bytes first. It loads till they are, then the byte target holds as before.
+     */
+    @Test
+    public void aSourceStillPreparingLoadsWithTheHighBuffers() throws Exception {
+        getPlayerData().setVideoBufferType(PlayerData.BUFFER_HIGHEST);
+        ExoPlayerInitializer initializer = new ExoPlayerInitializer(RuntimeEnvironment.getApplication());
+        DefaultLoadControl control = createLoadControl(initializer);
+        TimedLoadControl timed = new TimedLoadControl(control);
+
+        timed.onPrepared();
+
+        assertFalse(control.shouldContinueLoading(0, 1f));
+        assertTrue(timed.shouldContinueLoading(0, 1f));
+
+        timed.onTracksSelected(new Renderer[0], TrackGroupArray.EMPTY, new TrackSelectionArray());
+
+        assertTrue(timed.shouldContinueLoading(0, 1f));
+        // Past the longest duration: held, as before
+        assertFalse(timed.shouldContinueLoading(101_000_000L, 1f));
+
+        timed.onStopped();
+
+        assertTrue(timed.shouldContinueLoading(0, 1f));
     }
 
     private static DefaultLoadControl createLoadControl(ExoPlayerInitializer initializer) throws Exception {

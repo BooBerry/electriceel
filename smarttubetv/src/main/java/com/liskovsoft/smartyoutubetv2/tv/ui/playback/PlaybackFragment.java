@@ -123,6 +123,11 @@ import java.util.Set;
  * {@link VideoPlayerGlue}.
  */
 public class PlaybackFragment extends SeekModePlaybackFragment implements PlaybackView {
+    /**
+     * Shown in place of the video's title (see #holdTitle), null for none
+     */
+    @Nullable
+    private String mHeldTitle;
     private static final String TAG = PlaybackFragment.class.getSimpleName();
     private static final String SELECTED_VIDEO_ID = "SelectedVideoId";
     private static final int UPDATE_DELAY_MS = 100;
@@ -1249,8 +1254,8 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         mExoPlayerController.setVideo(video);
 
         if (mPlayerGlue != null && video != null) {
-            // Preserve player formatting
-            mPlayerGlue.setTitle(video.getTitleFull() != null ? video.getTitleFull() : "...");
+            // Preserve player formatting. A title held (see #holdTitle) stays.
+            mPlayerGlue.setTitle(mHeldTitle != null ? mHeldTitle : getVideoTitle(video));
             mPlayerGlue.setSubtitle(video.getSecondTitleFull() != null ? createSubtitle(video) : "...");
             mPlayerGlue.setVideo(video);
         }
@@ -1323,6 +1328,26 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     @Override
     public void setTitle(String title) {
         mPlayerGlue.setTitle(title);
+    }
+
+    @Override
+    public void holdTitle(@Nullable String title) {
+        mHeldTitle = title;
+        Video video = getVideo();
+
+        if (mPlayerGlue == null) {
+            return;
+        }
+
+        if (title != null) {
+            mPlayerGlue.setTitle(title);
+        } else if (video != null) {
+            mPlayerGlue.setTitle(getVideoTitle(video));
+        }
+    }
+
+    private static String getVideoTitle(Video video) {
+        return video.getTitleFull() != null ? video.getTitleFull() : "...";
     }
 
     @Override

@@ -477,6 +477,12 @@
     <string name="move_section_up">セクションを上に移動</string>
     <string name="move_section_down">セクションを下に移動</string>
     <string name="player_buttons">プレーヤー上のボタン設定</string>
+    <string name="player_buttons_order">プレーヤーのボタンの順序</string>
+    <string name="player_buttons_top_row">上段</string>
+    <string name="player_buttons_bottom_row">下段</string>
+    <string name="player_buttons_left">左側</string>
+    <string name="player_buttons_social">ソーシャルボタン</string>
+    <string name="player_buttons_right">右側</string>
     <string name="action_playlist_add">再生リストに追加</string>
     <string name="action_video_stats">動画の詳細情報</string>
     <string name="action_subscribe">チャンネルを登録</string>
@@ -956,6 +962,7 @@
     <string name="color_scheme_dark_blue">ダークブルー</string>
     <string name="color_scheme_dark_blue_oled">ダークブルー (OLED)</string>
     <string name="color_scheme_electric_blue">エレクトリックブルー</string>
+    <string name="color_scheme_electric_blue_gradient">エレクトリックブルーグラデーション</string>
     <string name="player_speed_per_channel">チャンネルごと</string>
     <string name="disable_popular_searches">人気の検索クエリを無効化する</string>
     <string name="copy_settings_from_account">別のアカウントから設定をコピー</string>

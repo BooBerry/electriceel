@@ -469,6 +469,12 @@
   <string name="move_section_up">섹션 위로 이동</string>
   <string name="move_section_down">섹션 아래로 이동</string>
   <string name="player_buttons">플레이어 버튼 설정</string>
+  <string name="player_buttons_order">플레이어 버튼 순서</string>
+  <string name="player_buttons_top_row">위쪽 줄</string>
+  <string name="player_buttons_bottom_row">아래쪽 줄</string>
+  <string name="player_buttons_left">왼쪽</string>
+  <string name="player_buttons_social">소셜 버튼</string>
+  <string name="player_buttons_right">오른쪽</string>
   <string name="action_playlist_add">재생목록에 추가</string>
   <string name="action_video_stats">동영상 통계</string>
   <string name="action_subscribe">구독</string>
@@ -1049,6 +1055,7 @@
   <string name="player_chapter_notification2">알림을 클릭하여 다음 챕터로 이동</string>
   <string name="color_scheme_dark_blue_oled">진한 파란색 (OLED)</string>
   <string name="color_scheme_electric_blue">일렉트릭 블루</string>
+  <string name="color_scheme_electric_blue_gradient">일렉트릭 블루 그라데이션</string>
   <string name="player_quick_shorts_skip_alt">위/아래 버튼으로 쇼츠 건너뛰기</string>
   <string name="player_quick_skip_videos_alt">위/아래 버튼으로 일반 동영상 건너뛰기</string>
   <string name="player_quick_skip_chapters">위 버튼으로 다음 챕터</string>

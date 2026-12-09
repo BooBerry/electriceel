@@ -1,12 +1,18 @@
 package com.liskovsoft.smartyoutubetv2.common.app.presenters;
 
+import android.app.Activity;
+import android.content.Context;
+import android.view.View;
+
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionCategory;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem;
+import com.liskovsoft.smartyoutubetv2.common.app.views.AppDialogView;
 
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
@@ -25,6 +31,77 @@ import static org.junit.Assert.assertTrue;
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 28)
 public class AppDialogPresenterTest {
+    public static class HostActivity extends Activity {}
+
+    /**
+     * A dialog's view that isn't a fragment, as the page of the modern skins (see ModernDialogPageView)
+     */
+    private static class DialogView extends View implements AppDialogView {
+        private final boolean mIsPage;
+        boolean shown = true;
+        boolean paused;
+
+        DialogView(Context context, boolean isPage) {
+            super(context);
+            mIsPage = isPage;
+        }
+
+        @Override
+        public void show(List<OptionCategory> categories, CharSequence title, boolean isExpandable, boolean isTransparent, boolean isOverlay, int id) {
+        }
+
+        @Override
+        public void finish() {
+        }
+
+        @Override
+        public void goBack() {
+        }
+
+        @Override
+        public void clearBackstack() {
+        }
+
+        @Override
+        public boolean canGoBack() {
+            return false;
+        }
+
+        @Override
+        public boolean isShown() {
+            return shown;
+        }
+
+        @Override
+        public boolean isTransparent() {
+            return false;
+        }
+
+        @Override
+        public boolean isOverlay() {
+            return false;
+        }
+
+        @Override
+        public boolean isPaused() {
+            return paused;
+        }
+
+        @Override
+        public boolean isPage() {
+            return mIsPage;
+        }
+
+        @Override
+        public int getViewId() {
+            return 0;
+        }
+
+        @Override
+        public void refreshStates() {
+        }
+    }
+
     private AppDialogPresenter mPresenter;
 
     @Before
@@ -121,6 +198,93 @@ public class AppDialogPresenterTest {
         mPresenter.showDialog("Updates");
 
         assertFalse(mPresenter.isReplaceEnabled());
+    }
+
+    /**
+     * Updates, opened again as a page after the notes of a release: the list of the releases shown in it isn't asked as one
+     */
+    @Test
+    public void page_ofTheDialogShown_notKeptForTheNext() {
+        mPresenter.appendSingleButton(UiOptionItem.from("Release notes", option -> {}));
+        mPresenter.enablePage(true);
+        mPresenter.showDialog("Updates");
+        assertTrue(mPresenter.isPageEnabled());
+
+        mPresenter.appendSingleButton(UiOptionItem.from("32.80.9.1", option -> {}));
+        mPresenter.showDialog("Release notes");
+        assertFalse(mPresenter.isPageEnabled());
+    }
+
+    @Test
+    public void page_offByDefault() {
+        mPresenter.appendSingleButton(UiOptionItem.from("Check for updates", option -> {}));
+        mPresenter.showDialog("Updates");
+
+        assertFalse(mPresenter.isPageEnabled());
+        // No view yet
+        assertFalse(mPresenter.isPage());
+    }
+
+    /**
+     * Not built: the next dialog isn't a page for it (e.g. a panel that failed while the settings search looked it through)
+     */
+    @Test
+    public void page_forgottenWithThePendingDialog() {
+        mPresenter.enablePage(true);
+        mPresenter.clearPending();
+
+        mPresenter.appendSingleButton(UiOptionItem.from("Check for updates", option -> {}));
+        mPresenter.showDialog("Updates");
+
+        assertFalse(mPresenter.isPageEnabled());
+    }
+
+    /**
+     * A page is a view, not a fragment: it's shown while it says so and its screen isn't paused. The releases of Release notes,
+     * loaded later than a second after Updates opened as a page, were dropped: no dialog was shown to open them over.
+     */
+    @Test
+    public void dialogShown_whileAPageIsShown() {
+        DialogView page = new DialogView(Robolectric.buildActivity(HostActivity.class).setup().get(), true);
+        mPresenter.setView(page);
+
+        assertTrue(mPresenter.isPage());
+        assertTrue(mPresenter.isDialogShown());
+
+        // Under another screen
+        page.paused = true;
+        assertFalse(mPresenter.isDialogShown());
+
+        page.paused = false;
+        page.shown = false;
+        assertFalse(mPresenter.isDialogShown());
+    }
+
+    /**
+     * Its screen closed (e.g. as the notes of a release opened over it): no dialog to open a list over
+     */
+    @Test
+    public void dialogShown_notOnceThePageIsClosed() {
+        HostActivity activity = Robolectric.buildActivity(HostActivity.class).setup().get();
+        mPresenter.setView(new DialogView(activity, true));
+        assertTrue(mPresenter.isDialogShown());
+
+        activity.finish();
+
+        assertFalse(mPresenter.isDialogShown());
+        assertFalse(mPresenter.isPage());
+    }
+
+    /**
+     * Only a page says so itself: a side panel is a fragment, told by its lifecycle (see ViewManager.isVisible)
+     */
+    @Test
+    public void dialogShown_notByAViewThatIsNoPage() {
+        DialogView view = new DialogView(Robolectric.buildActivity(HostActivity.class).setup().get(), false);
+        mPresenter.setView(view);
+
+        assertFalse(mPresenter.isPage());
+        assertFalse(mPresenter.isDialogShown());
     }
 
     /**

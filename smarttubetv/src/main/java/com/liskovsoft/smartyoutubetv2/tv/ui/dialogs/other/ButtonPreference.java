@@ -4,6 +4,7 @@ import android.content.Context;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.text.TextUtils;
+import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.TextView;
@@ -17,12 +18,13 @@ import androidx.preference.PreferenceViewHolder;
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.request.target.CustomTarget;
 import com.bumptech.glide.request.transition.Transition;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.BusyState;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 
 /**
  * A button's row: a description of several lines (e.g. a line per server checked) shows each of them, the row as tall as they need.
  * Any other shows in two lines at most, as the layout's.<br/>
- * It may start with an avatar (e.g. a channel's, see setAvatarUrl).
+ * It may start with an avatar (e.g. a channel's, see setAvatarUrl), and end with a spinner while its work runs (see setBusyState).
  */
 public class ButtonPreference extends Preference {
     /**
@@ -30,9 +32,36 @@ public class ButtonPreference extends Preference {
      */
     private static final int SUMMARY_MAX_LINES = 2;
     private boolean mHasAvatar;
+    private BusyState mBusyState;
+    /**
+     * Held here: the state holds it weakly (see BusyState#addListener)
+     */
+    private final Runnable mOnBusyChange = this::showBusy;
+    /**
+     * The spinner of the row last bound to this button: shown or hidden in place as the work starts and ends, the row not bound
+     * again (which would fade it out and in)
+     */
+    private View mBusySpinner;
 
     public ButtonPreference(Context context) {
         super(context);
+    }
+
+    /**
+     * A spinner at the end of the row while the work runs (e.g. Check for updates), its place kept while it doesn't (see
+     * preference_widget_busy). Before the button is added to its screen: the row's layout is picked then.
+     */
+    public void setBusyState(BusyState state) {
+        mBusyState = state;
+        setWidgetLayoutResource(R.layout.preference_widget_busy);
+        state.addListener(mOnBusyChange);
+    }
+
+    private void showBusy() {
+        // Not once the view is another row's (the rows' views are reused): that one's bound with its own state
+        if (mBusySpinner != null && mBusySpinner.getTag(R.id.preference_busy) == this) {
+            mBusySpinner.setVisibility(mBusyState != null && mBusyState.isBusy() ? View.VISIBLE : View.INVISIBLE);
+        }
     }
 
     /**
@@ -78,6 +107,15 @@ public class ButtonPreference extends Preference {
 
         if (icon != null) {
             applyIconSize(icon);
+        }
+
+        // Only in the rows of the buttons with a state (their layout, see setBusyState)
+        View spinner = holder.findViewById(R.id.preference_busy);
+
+        if (spinner != null) {
+            spinner.setTag(R.id.preference_busy, this);
+            mBusySpinner = spinner;
+            showBusy();
         }
     }
 

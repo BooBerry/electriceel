@@ -468,6 +468,12 @@
   <string name="move_section_up">Liiguta jaotis üles</string>
   <string name="move_section_down">Liiguta jaotis alla</string>
   <string name="player_buttons">Kuvatavad pleierinupud</string>
+  <string name="player_buttons_order">Pleierinuppude järjestus</string>
+  <string name="player_buttons_top_row">Ülemine rida</string>
+  <string name="player_buttons_bottom_row">Alumine rida</string>
+  <string name="player_buttons_left">Vasak pool</string>
+  <string name="player_buttons_social">Sotsiaalsed nupud</string>
+  <string name="player_buttons_right">Parem pool</string>
   <string name="action_playlist_add">Lisa esitusloendisse</string>
   <string name="action_video_stats">Video statistika</string>
   <string name="action_subscribe">Telli</string>
@@ -975,6 +981,7 @@
   <string name="unknown_renderer_error">Tundmatu renderdaja viga</string>
   <string name="color_scheme_dark_blue_oled">Tumesinine (OLED)</string>
   <string name="color_scheme_electric_blue">Elektersinine</string>
+  <string name="color_scheme_electric_blue_gradient">Elektersinine üleminek</string>
   <string name="hide_watched_from_notifications">Peida vaadatud videod teavitustest</string>
   <string name="hide_watched_from_subscription_groups">Peida vaadatud videod tellimuste rühmadest</string>
   <string name="hide_opened_videos">Peida videod, mille oled avanud</string>

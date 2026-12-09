@@ -23,6 +23,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.autoframerate.AutoFrameRateHelper;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.AfrStatus;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.DeviceCapabilities;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStarts;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
 import com.liskovsoft.smartyoutubetv2.common.autoframerate.ModeSyncManager;
@@ -278,7 +279,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
             restorePlayback("player hidden");
             releasePlayback("player hidden");
         }
-        VideoStarts.onModeSwitchRequested(UhdHelper.toResolution(newMode));
+        VideoStarts.onModeSwitchRequested(UhdHelper.toResolution(newMode), DeviceCapabilities.describeCurrentMode(getContext()));
         getPlayerData().setAfrSwitchTimeMs(System.currentTimeMillis());
     }
 

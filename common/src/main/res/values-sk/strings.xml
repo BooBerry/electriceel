@@ -482,6 +482,12 @@
     <string name="move_section_up">Posunúť sekciu hore</string>
     <string name="move_section_down">Posunúť sekciu dolu</string>
     <string name="player_buttons">Nastavenie tlačidiel prehrávača</string>
+    <string name="player_buttons_order">Poradie tlačidiel prehrávača</string>
+    <string name="player_buttons_top_row">Horný rad</string>
+    <string name="player_buttons_bottom_row">Dolný rad</string>
+    <string name="player_buttons_left">Ľavá strana</string>
+    <string name="player_buttons_social">Sociálne tlačidlá</string>
+    <string name="player_buttons_right">Pravá strana</string>
     <string name="action_playlist_add">Uložiť</string>
     <string name="action_video_stats">Video štatistiky</string>
     <string name="action_subscribe">Odoberať</string>
@@ -1068,6 +1074,7 @@
     <string name="sidebar_notification">Zobraziť upozornenie v postrannom paneli</string>
     <string name="color_scheme_dark_blue_oled">Tmavo-modrá (OLED)</string>
     <string name="color_scheme_electric_blue">Elektrická modrá</string>
+    <string name="color_scheme_electric_blue_gradient">Elektricky modrý prechod</string>
     <string name="player_time_stretching">Naťahovanie času zvuku</string>
     <string name="player_time_stretching_desc">Zachová prirodzený hlas pri zmene rýchlosti. Na niektorých zariadeniach môže výrazne znížiť výkon.</string>
     <string name="queue_respects_playback_mode">Fronta rešpektuje režim prehrávania</string>

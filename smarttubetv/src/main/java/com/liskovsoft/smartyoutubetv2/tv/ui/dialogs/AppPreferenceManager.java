@@ -322,6 +322,10 @@ public class AppPreferenceManager {
             }
             // Changed while it's shown, e.g. a check's results as they come: the row's bound again, in place
             item.setOnDescriptionChange(() -> preference.setSummary(item.getDescription()));
+            // Its work running (e.g. Check for updates): a spinner at the end of the row
+            if (item.getBusyState() != null) {
+                preference.setBusyState(item.getBusyState());
+            }
             preference.setEnabled(item.isEnabled());
             // A line of text (e.g. a server's address): in the colours of a row, but it can't be focused or pressed
             preference.setSelectable(!item.isNote());

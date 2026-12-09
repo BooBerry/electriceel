@@ -1,0 +1,203 @@
+package com.liskovsoft.smartyoutubetv2.common.exoplayer;
+
+import android.net.Uri;
+import android.os.SystemClock;
+
+import androidx.annotation.Nullable;
+import androidx.annotation.VisibleForTesting;
+
+import com.google.android.exoplayer2.upstream.DataSource;
+import com.google.android.exoplayer2.upstream.DataSpec;
+import com.google.android.exoplayer2.upstream.TransferListener;
+import com.liskovsoft.googlecommon.common.helpers.ConnectionErrors;
+
+import java.io.IOException;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * The read timeout of the media's requests, fitted to the path. Short at first, so a request that hangs at a start is tried again before
+ * the long buffering's 20 s (see ExoMediaSourceFactory#SABR_READ_TIMEOUT_MS). After a request timed out, or an answer came at half the
+ * short limit or later, the requests get the long one for KEEP_MS: 8NH2G7GE's start took 57 s on a slow path, four answers cut at 4.0 s
+ * where the next ones came at 3.8-4.0 s, each retry paying another 2-8 s connect. The SABR init retry's wait goes by the answers' times
+ * too (see #getInitRetryMs): the China paths' answers came in 2-3 s, and the 2.5 s retry sent each init twice.
+ */
+public final class AdaptiveReadTimeout {
+    /**
+     * The long limit, of a slow path
+     */
+    public static final int STRETCHED_MS = 12_000;
+    /**
+     * After the last slow answer or timeout, the requests get the long limit this long
+     */
+    @VisibleForTesting
+    static final long KEEP_MS = 5 * 60 * 1_000;
+    /**
+     * The answers' times the SABR init retry goes by (see #getInitRetryMs)
+     */
+    private static final int MAX_OPENS = 8;
+    private static final long MAX_INIT_RETRY_MS = 8_000;
+    private static final ArrayDeque<Long> sOpenMs = new ArrayDeque<>();
+    /**
+     * The elapsed realtime of the last slow answer or timeout, -1 for none
+     */
+    private static long sSlowAtMs = -1;
+    @VisibleForTesting
+    static Clock sClock = SystemClock::elapsedRealtime;
+
+    @VisibleForTesting
+    interface Clock {
+        long now();
+    }
+
+    private AdaptiveReadTimeout() {
+    }
+
+    /**
+     * Requests get the long limit now
+     */
+    public static synchronized boolean isStretched() {
+        return sSlowAtMs >= 0 && sClock.now() - sSlowAtMs <= KEEP_MS;
+    }
+
+    /**
+     * A request's answer (its headers) came this long after it was made, with the short limit given
+     */
+    static synchronized void onOpened(long openMs, int shortLimitMs) {
+        sOpenMs.addLast(openMs);
+
+        if (sOpenMs.size() > MAX_OPENS) {
+            sOpenMs.removeFirst();
+        }
+
+        if (openMs >= shortLimitMs / 2) {
+            sSlowAtMs = sClock.now();
+        }
+    }
+
+    /**
+     * A request timed out: connecting, or waiting for its answer or its body
+     */
+    static synchronized void onTimedOut() {
+        sSlowAtMs = sClock.now();
+    }
+
+    /**
+     * How long a SABR init request's first try is waited for before it's sent again (see SabrInitRetryDataSource): the shortest given,
+     * or twice the median of the last answers' times when that's longer, MAX_INIT_RETRY_MS at most
+     */
+    public static synchronized long getInitRetryMs(long shortestMs) {
+        if (sOpenMs.isEmpty()) {
+            return shortestMs;
+        }
+
+        List<Long> sorted = new ArrayList<>(sOpenMs);
+        Collections.sort(sorted);
+        long medianMs = sorted.get(sorted.size() / 2);
+
+        return Math.max(shortestMs, Math.min(MAX_INIT_RETRY_MS, medianMs * 2));
+    }
+
+    @VisibleForTesting
+    static synchronized void reset() {
+        sOpenMs.clear();
+        sSlowAtMs = -1;
+    }
+
+    /**
+     * Each request of a source opened with the short or the long limit, as the path's been lately
+     *
+     * @param shortSource of the short limit
+     * @param longSource of STRETCHED_MS
+     */
+    public static DataSource.Factory wrap(DataSource.Factory shortSource, DataSource.Factory longSource, int shortLimitMs) {
+        return () -> new Source(shortSource.createDataSource(), longSource.createDataSource(), shortLimitMs);
+    }
+
+    private static final class Source implements DataSource {
+        private final DataSource mShort;
+        private final DataSource mLong;
+        private final int mShortLimitMs;
+        @Nullable
+        private DataSource mOpened;
+
+        Source(DataSource shortSource, DataSource longSource, int shortLimitMs) {
+            mShort = shortSource;
+            mLong = longSource;
+            mShortLimitMs = shortLimitMs;
+        }
+
+        @Override
+        public void addTransferListener(TransferListener transferListener) {
+            mShort.addTransferListener(transferListener);
+            mLong.addTransferListener(transferListener);
+        }
+
+        @Override
+        public long open(DataSpec dataSpec) throws IOException {
+            boolean isStretched = isStretched();
+            DataSource source = isStretched ? mLong : mShort;
+            mOpened = source;
+            long startMs = sClock.now();
+
+            try {
+                long length = source.open(dataSpec);
+                // With the long limit too: a slow answer says it's still needed
+                onOpened(sClock.now() - startMs, mShortLimitMs);
+
+                return length;
+            } catch (IOException e) {
+                onError(e);
+                throw e;
+            }
+        }
+
+        @Override
+        public int read(byte[] buffer, int offset, int readLength) throws IOException {
+            DataSource source = mOpened;
+
+            if (source == null) {
+                throw new IOException("Not opened");
+            }
+
+            try {
+                return source.read(buffer, offset, readLength);
+            } catch (IOException e) {
+                onError(e);
+                throw e;
+            }
+        }
+
+        @Nullable
+        @Override
+        public Uri getUri() {
+            DataSource source = mOpened;
+            return source != null ? source.getUri() : null;
+        }
+
+        @Override
+        public Map<String, List<String>> getResponseHeaders() {
+            DataSource source = mOpened;
+            return source != null ? source.getResponseHeaders() : Collections.emptyMap();
+        }
+
+        @Override
+        public void close() throws IOException {
+            DataSource source = mOpened;
+            mOpened = null;
+
+            if (source != null) {
+                source.close();
+            }
+        }
+
+        private static void onError(IOException e) {
+            if (ConnectionErrors.TIMED_OUT.equals(ConnectionErrors.describe(e))) {
+                onTimedOut();
+            }
+        }
+    }
+}

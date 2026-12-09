@@ -47,7 +47,9 @@ import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlayerCommands;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlayerFailure;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.RendererWaits;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.SilenceDetector;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.Plays;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.SilentVideos;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.SoundCodecs;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoDecoderState;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStarts;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.listener.PlayerEventListener;
@@ -87,6 +89,10 @@ public class ExoPlayerController implements Player.EventListener {
      * Proeletronic box's start drops each came with a 0.5-1.1 s hold.
      */
     private static final long DROPS_HOLD_MS = 500;
+    /**
+     * Before the drops' window of a start, a hold this long before it counts too (see #isDropsAtHold)
+     */
+    private static final long START_HOLD_LOOKBACK_MS = 1_000;
     private final Context mContext;
     private final ExoMediaSourceFactory mMediaSourceFactory;
     private final TrackSelectorManager mTrackSelectorManager;
@@ -153,6 +159,13 @@ public class ExoPlayerController implements Player.EventListener {
     private String mSoundVideoId;
     private long mSoundBuffersAtVideo;
     private boolean mIsKnownSilent;
+    /**
+     * The format tried the sound buffers are counted from (see PlaybackHealth.Sample#isSoundInAttempt), their count when it began and at
+     * the last sample. Main thread only.
+     */
+    private long mSoundAttempt = -1;
+    private long mSoundBuffersAtAttempt;
+    private long mLastSoundBuffers = -1;
     private boolean mIsFoundSilent;
     /**
      * Of the player set (see setVideoRenderer): the frames it decoded to reach a position
@@ -524,10 +537,22 @@ public class ExoPlayerController implements Player.EventListener {
             sample.isLive = video != null && video.isLive || mPlayer.isCurrentWindowDynamic();
             // Not shown, the video isn't checked
             sample.hasVideo = mPlayer.getVideoFormat() != null && mHasSurface;
+            sample.hasVideoFormat = mPlayer.getVideoFormat() != null;
+            sample.hasSurface = mHasSurface;
+            sample.isViewInFront = Plays.isViewInFront();
             sample.hasAudio = mPlayer.getAudioFormat() != null;
             sample.isMuted = mIsMuted || mPlayer.getVolume() == 0;
             sample.silentMs = SilenceDetector.getSilentMs();
             sample.soundBuffers = SilenceDetector.getSoundBuffers();
+
+            // The sound buffers of the format tried go from where they were before it began
+            if (sample.attempt != mSoundAttempt) {
+                mSoundAttempt = sample.attempt;
+                mSoundBuffersAtAttempt = mLastSoundBuffers >= 0 ? mLastSoundBuffers : sample.soundBuffers;
+            }
+
+            mLastSoundBuffers = sample.soundBuffers;
+            sample.isSoundInAttempt = sample.soundBuffers > mSoundBuffersAtAttempt;
             sample.stalls = FormatAttempts.getStalls();
             sample.stallMs = FormatAttempts.getStallMs();
             sample.longestStallMs = FormatAttempts.getLongestStallMs();
@@ -562,6 +587,9 @@ public class ExoPlayerController implements Player.EventListener {
             // For the failures recorded elsewhere and the fixes that depend on it (e.g. a long stall's, see ErrorFixerController)
             DebugInfoMediaCodecVideoRenderer renderer = mVideoRenderer;
             sample.videoBufferedAheadMs = getVideoBufferedAheadMs(renderer, sample.positionMs);
+            sample.nextFrameDueInMs = renderer != null ? renderer.getNextFrameDueInMs() : -1;
+            long durationMs = mPlayer.getDuration();
+            sample.durationMs = durationMs != C.TIME_UNSET && !sample.isLive ? durationMs : -1;
             boolean isTunneling = renderer != null && renderer.isTunneling();
             VideoDecoderState.onSample(sample.inputBuffers, sample.renderedFrames, isTunneling,
                     renderer != null ? renderer.getTunneledFrames() : null);
@@ -581,6 +609,21 @@ public class ExoPlayerController implements Player.EventListener {
                 if (PlaybackHealth.KIND_AUDIO_SILENT.equals(kind) && mIsKnownSilent) {
                     Log.d(TAG, "Silent as it's known to be: %s", sample.videoId);
                     continue;
+                }
+
+                // Another audio track it offers is too small to carry a sound: the video has none, whichever plays. Known from now on.
+                // M51GZPTP #1 (mp4a 133k + opus 5k) and V3Z32SFP #1-#2 (mp4a 130k + opus 3k): silent uploads, their AAC marked failed.
+                if (PlaybackHealth.KIND_AUDIO_SILENT.equals(kind) && PlaybackHealth.isSilentFromStart(sample) && getSoundlessOfferedKbps() >= 0) {
+                    Log.d(TAG, "Silent, a soundless track offered: %s", sample.videoId);
+                    SilentVideos.add(mContext, sample.videoId);
+                    mIsKnownSilent = true;
+                    continue;
+                }
+
+                // Reported again on a codec heard with a sound before: known silent from now on (written this once more)
+                if (PlaybackHealth.KIND_AUDIO_SILENT.equals(kind) && PlaybackHealth.isSilentFromStart(sample) && isAudioCodecHeard()
+                        && SilentVideos.onSilentStart(mContext, sample.videoId)) {
+                    mIsKnownSilent = true;
                 }
 
                 recordHealthFailure(kind, sample);
@@ -784,7 +827,13 @@ public class ExoPlayerController implements Player.EventListener {
             // The device held in the drops' window, its main thread or all of it: the drops are its catch-up, not the codec's (see
             // ErrorFixerController#onHealthFailure, FrameDropCodecs). A82ZMX0Z #9-#12 and #15, MGVXCBXR #2-#3 and the Proeletronic
             // box's starts counted such bursts against their codec.
-            failure.detail("dropsAtHold", isDropsAtHold(failure, sample.nowMs));
+            boolean isDropsAtHold = isDropsAtHold(failure, sample.nowMs);
+            failure.detail("dropsAtHold", isDropsAtHold);
+
+            // Let go as the hold's: counted again from now, reported again if they go on (see PlaybackHealth#onDropsAtHold)
+            if (isDropsAtHold) {
+                mHealth.onDropsAtHold();
+            }
         }
 
         // A tunneled decoder shows the frames itself: where it's at against the position (see TunneledFrames)
@@ -805,7 +854,7 @@ public class ExoPlayerController implements Player.EventListener {
 
         // The stream that didn't work: frame drops and stalls play, worse. A clock that stands still isn't the video stream's. Nor a
         // soundless track's silence (QNXREAK6 #1-#3: a 35 s Short's Opus at 3 kbps, its audio counted failed each time it was played).
-        if (PlaybackHealth.KIND_NO_VIDEO.equals(kind) || PlaybackHealth.KIND_VIDEO_FROZEN.equals(kind) && !isClockStuck) {
+        if (PlaybackHealth.KIND_NO_VIDEO.equals(kind) && mHasSurface || PlaybackHealth.KIND_VIDEO_FROZEN.equals(kind) && !isClockStuck) {
             FormatAttempts.onStreamFailed(true);
         } else if (PlaybackHealth.KIND_AUDIO_SILENT.equals(kind) && PlaybackHealth.isSilentFromStart(sample) && soundlessKbps < 0) {
             // Taken back if its sound comes back (see FormatAttempts#onSoundBack): a silent intro is the video's
@@ -856,9 +905,13 @@ public class ExoPlayerController implements Player.EventListener {
             return true;
         }
 
+        // The start's drops: a hold just before it began to play counts too, its frames late from the first. 3JX6THBE #1 and 7ZBXTZ05 #1:
+        // a 577 ms Choreographer frame ended 0.2 s before playing, and the start's burst of 36 of 106 frames was taken for the codec's.
+        long lookBackMs = mHealth.getDropsWindowMs(nowMs) + (mHealth.isDropsOfStart(nowMs) ? START_HOLD_LOOKBACK_MS : 0);
+
         // Any hold that ended in the window (or goes on): the longest since the prepare, below, misses a shorter one in the window when
         // a longer one came before it
-        if (MainThreadHolds.getLongestHoldSince(nowMs - mHealth.getDropsWindowMs(nowMs)) >= DROPS_HOLD_MS) {
+        if (MainThreadHolds.getLongestHoldSince(nowMs - lookBackMs) >= DROPS_HOLD_MS) {
             return true;
         }
 
@@ -867,7 +920,7 @@ public class ExoPlayerController implements Player.EventListener {
         Object holdAgoMs = failure.getDetail("mainThreadHoldAgoMs");
 
         return holdMs instanceof Number && ((Number) holdMs).longValue() >= DROPS_HOLD_MS && holdAgoMs instanceof Number
-                && ((Number) holdAgoMs).longValue() <= mHealth.getDropsWindowMs(nowMs);
+                && ((Number) holdAgoMs).longValue() <= lookBackMs;
     }
 
     /**
@@ -1417,6 +1470,14 @@ public class ExoPlayerController implements Player.EventListener {
             if (!formatItem.equals(selectedFormatItem)) {
                 mTrackSelectorManager.selectTrack(formatItem.getTrack());
                 mEventListener.onTrackSelected(formatItem);
+
+                // Its new decoder catches up to the position: not frame drops; its audio clock starts over (see
+                // PlaybackHealth#onFormatSwitched)
+                int rendererIndex = formatItem.getTrack().rendererIndex;
+
+                if (rendererIndex == TrackSelectorManager.RENDERER_INDEX_VIDEO || rendererIndex == TrackSelectorManager.RENDERER_INDEX_AUDIO) {
+                    mHealth.onFormatSwitched(rendererIndex == TrackSelectorManager.RENDERER_INDEX_VIDEO);
+                }
             }
         }
     }
@@ -1438,6 +1499,38 @@ public class ExoPlayerController implements Player.EventListener {
         Format format = audio != null && audio.getTrack() != null ? audio.getTrack().format : null;
 
         return format != null && PlaybackHealth.isSoundlessBitrate(format.bitrate) ? format.bitrate / 1_000 : -1;
+    }
+
+    /**
+     * The audio playing is of a codec heard with a sound on the device before (see SoundCodecs): its silence is the stream's
+     */
+    private boolean isAudioCodecHeard() {
+        FormatItem audio = getAudioFormat();
+        Format format = audio != null && audio.getTrack() != null ? audio.getTrack().format : null;
+
+        return format != null && SoundCodecs.getHeardAgoMs(mContext, format.sampleMimeType) >= 0;
+    }
+
+    /**
+     * Of the audio tracks the video offers, one too small to carry a sound (see PlaybackHealth#isSoundlessBitrate): its bitrate in kbps,
+     * -1 for none. YouTube encodes a video with no sound as such an Opus beside its AAC (e.g. "mp4a 133k, opus 5k").
+     */
+    private int getSoundlessOfferedKbps() {
+        List<FormatItem> formats = getAudioFormats();
+
+        if (formats == null) {
+            return -1;
+        }
+
+        for (FormatItem audio : formats) {
+            Format format = audio != null && audio.getTrack() != null ? audio.getTrack().format : null;
+
+            if (format != null && PlaybackHealth.isSoundlessBitrate(format.bitrate)) {
+                return format.bitrate / 1_000;
+            }
+        }
+
+        return -1;
     }
 
     public FormatItem getSubtitleFormat() {

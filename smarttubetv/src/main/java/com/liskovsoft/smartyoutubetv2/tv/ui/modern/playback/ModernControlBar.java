@@ -254,9 +254,7 @@ public class ModernControlBar extends ControlBar {
             }
         }
 
-        // avatar | description | subscription, like the reference
-        Collections.sort(start, (a, b) -> ModernActionStyle.startOrder(actionIdOf(a)) - ModernActionStyle.startOrder(actionIdOf(b)));
-
+        // Each group's buttons are in their order already: the row's (see ModernVideoPlayerGlue)
         // The start pill: the left group, then the social group when it is on this side, side by side
         List<View> startPill = new ArrayList<>(start);
         List<View> endPill = new ArrayList<>(other);
@@ -317,11 +315,6 @@ public class ModernControlBar extends ControlBar {
         }
 
         dock.setTranslationX(x - centered);
-    }
-
-    private static int actionIdOf(View child) {
-        Object id = child.getTag(R.id.modern_action_id);
-        return id instanceof Integer ? (Integer) id : 0;
     }
 
     private void layoutChild(View child, int x) {

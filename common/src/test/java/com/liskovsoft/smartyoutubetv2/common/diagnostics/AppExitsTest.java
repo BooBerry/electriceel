@@ -202,6 +202,27 @@ public class AppExitsTest {
     }
 
     /**
+     * MZX5291X #105: an ANR with no main thread told, and why not known. It says whether Android kept no traces at all.
+     */
+    @Test
+    @Config(sdk = 30)
+    public void anAnrWithoutTracesSaysWhy() throws Exception {
+        ActivityManager activityManager = (ActivityManager) getContext().getSystemService(Context.ACTIVITY_SERVICE);
+        shadowOf(activityManager).addApplicationExitInfo(ApplicationExitInfoBuilder.newBuilder()
+                .setTimestamp(System.currentTimeMillis() - 60_000)
+                .setReason(ApplicationExitInfo.REASON_ANR)
+                .setImportance(RunningAppProcessInfo.IMPORTANCE_FOREGROUND)
+                .setProcessName(getContext().getPackageName())
+                .build());
+
+        AppExits.recordNew(getContext());
+
+        JSONObject details = mLog.readAll().get(0).getJSONObject("details");
+        assertEquals("no trace stream", details.getString("tracesMissing"));
+        assertFalse(details.has("mainThread"));
+    }
+
+    /**
      * The user's, not a failure (see AppExits#getReasonName)
      */
     private void addPreviousExit(int pid, long timestamp) {
@@ -308,9 +329,15 @@ public class AppExitsTest {
     @Test
     @Config(sdk = 30)
     public void aSignaledExitHasItsImportanceAndSignal() throws Exception {
+        long now = System.currentTimeMillis();
+        // Used then: a video loaded (an idle one is taken back unrecorded, see aLowMemoryKillWhileIdleIsNotRecorded)
+        LastState.sPid = () -> 4242;
+        LastState.sWallClock = () -> now - 5_000;
+        LastState.onPlayer(getContext(), true, false);
         ActivityManager activityManager = (ActivityManager) getContext().getSystemService(Context.ACTIVITY_SERVICE);
         shadowOf(activityManager).addApplicationExitInfo(ApplicationExitInfoBuilder.newBuilder()
-                .setTimestamp(System.currentTimeMillis())
+                .setTimestamp(now)
+                .setPid(4242)
                 .setReason(ApplicationExitInfo.REASON_SIGNALED)
                 .setStatus(9)
                 .setImportance(RunningAppProcessInfo.IMPORTANCE_SERVICE)
@@ -410,6 +437,47 @@ public class AppExitsTest {
         AppExits.recordNew(getContext());
 
         assertTrue(mLog.readAll().isEmpty());
+    }
+
+    /**
+     * MZX5291X: 94 low_memory kills at importance 230, no player, activity or service, about 4 a day: taken back while idle, not failures
+     */
+    @Test
+    @Config(sdk = 30)
+    public void aLowMemoryKillWhileIdleIsNotRecorded() throws Exception {
+        ActivityManager activityManager = (ActivityManager) getContext().getSystemService(Context.ACTIVITY_SERVICE);
+        shadowOf(activityManager).addApplicationExitInfo(ApplicationExitInfoBuilder.newBuilder()
+                .setTimestamp(System.currentTimeMillis())
+                .setReason(ApplicationExitInfo.REASON_LOW_MEMORY)
+                .setImportance(RunningAppProcessInfo.IMPORTANCE_PERCEPTIBLE)
+                .setProcessName(getContext().getPackageName())
+                .build());
+
+        AppExits.recordNew(getContext());
+
+        assertTrue(mLog.readAll().isEmpty());
+    }
+
+    @Test
+    @Config(sdk = 30)
+    public void anIdleExitIsOneWithNothingGoingOn() throws Exception {
+        int lowMemory = ApplicationExitInfo.REASON_LOW_MEMORY;
+        int perceptible = RunningAppProcessInfo.IMPORTANCE_PERCEPTIBLE;
+        JSONObject idle = new JSONObject().put("player", false).put("services", new JSONArray()).put("activity", "ModernBrowseActivity stopped");
+
+        assertTrue(AppExits.isIdleReclaimed(lowMemory, perceptible, null));
+        assertTrue(AppExits.isIdleReclaimed(lowMemory, perceptible, idle));
+        assertFalse(AppExits.isIdleReclaimed(lowMemory, perceptible, new JSONObject(idle.toString()).put("player", true)));
+        assertFalse(AppExits.isIdleReclaimed(lowMemory, perceptible,
+                new JSONObject(idle.toString()).put("services", new JSONArray().put(LastState.SERVICE_REMOTE_CONTROL))));
+        assertFalse(AppExits.isIdleReclaimed(lowMemory, perceptible,
+                new JSONObject(idle.toString()).put("activity", "ModernPlaybackActivity resumed")));
+        assertFalse(AppExits.isIdleReclaimed(lowMemory, perceptible, new JSONObject(idle.toString()).put("pip", true)));
+        // Seen, or a foreground service: used
+        assertFalse(AppExits.isIdleReclaimed(lowMemory, RunningAppProcessInfo.IMPORTANCE_VISIBLE, null));
+        assertFalse(AppExits.isIdleReclaimed(lowMemory, RunningAppProcessInfo.IMPORTANCE_FOREGROUND_SERVICE, null));
+        // Not for memory
+        assertFalse(AppExits.isIdleReclaimed(ApplicationExitInfo.REASON_ANR, perceptible, null));
     }
 
     /**

@@ -1,5 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.common.prefs;
 
+import android.app.Activity;
 import android.content.Context;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
@@ -9,6 +10,8 @@ import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.providers.ContextMenuManager;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.providers.ContextMenuProvider;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.providers.channelgroup.ChannelGroupMenuProvider;
+import com.liskovsoft.smartyoutubetv2.common.misc.SkinTraits;
+import com.liskovsoft.smartyoutubetv2.common.misc.Skins;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData.ColorScheme;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
@@ -63,6 +66,7 @@ public class MainUIDataTest {
 
     @After
     public void tearDown() {
+        Skins.setProvider(null);
         Utils.sHandler.removeCallbacksAndMessages(null);
         getPrefs().onAccountChanged(null);
         getPrefs().resetSharedSettingsProfileForTesting();
@@ -171,6 +175,108 @@ public class MainUIDataTest {
         MainUIData.resetInstanceForTesting();
 
         assertEquals(MainUIData.SKIN_HYBRID, getData().getSkinId());
+    }
+
+    /**
+     * New users (hybrid skin) get Electric Blue Gradient, saved at once: an update keeps it
+     */
+    @Test
+    public void newUsersGetElectricBlueGradient() {
+        setAppliedSkin(MainUIData.SKIN_HYBRID);
+        assertEquals(MainUIData.COLOR_SCHEME_ELECTRIC_BLUE_GRADIENT, getData().getColorScheme().id);
+
+        ShadowLooper.shadowMainLooper().idle();
+        setUpdated();
+        MainUIData.resetInstanceForTesting();
+
+        assertEquals(MainUIData.COLOR_SCHEME_ELECTRIC_BLUE_GRADIENT, getData().getColorScheme().id);
+    }
+
+    /**
+     * An updated install whose account never saved settings keeps the classic look, in Electric Blue
+     */
+    @Test
+    public void updatedInstallWithoutSettingsIsElectricBlue() {
+        setUpdated();
+        MainUIData.resetInstanceForTesting();
+
+        assertEquals(MainUIData.COLOR_SCHEME_ELECTRIC_BLUE, getData().getColorScheme().id);
+    }
+
+    /**
+     * Without a color scheme saved, the default is the skin's: Electric Blue Gradient in the modern skin
+     */
+    @Test
+    public void modernSkinWithoutAColorSchemeIsElectricBlueGradient() {
+        setAppliedSkin(MainUIData.SKIN_MODERN);
+        Object[] data = new Object[33];
+        data[32] = MainUIData.SKIN_MODERN;
+        getPrefs().setProfileData(DATA_KEY, Helpers.mergeData(data));
+        MainUIData.resetInstanceForTesting();
+
+        assertEquals(MainUIData.SKIN_MODERN, getData().getSkinId());
+        assertEquals(MainUIData.COLOR_SCHEME_ELECTRIC_BLUE_GRADIENT, getData().getColorScheme().id);
+    }
+
+    /**
+     * A color scheme saved stays in every skin: Electric Blue saved in the hybrid skin isn't turned into its gradient
+     */
+    @Test
+    public void colorSchemeSavedStaysInEverySkin() {
+        setAppliedSkin(MainUIData.SKIN_HYBRID);
+        Object[] data = new Object[33];
+        data[3] = MainUIData.COLOR_SCHEME_ELECTRIC_BLUE;
+        data[32] = MainUIData.SKIN_HYBRID;
+        getPrefs().setProfileData(DATA_KEY, Helpers.mergeData(data));
+        MainUIData.resetInstanceForTesting();
+
+        assertEquals(MainUIData.SKIN_HYBRID, getData().getSkinId());
+        assertEquals(MainUIData.COLOR_SCHEME_ELECTRIC_BLUE, getData().getColorScheme().id);
+    }
+
+    /**
+     * Electric Blue Gradient is Electric Blue in the classic skin (it has no gradients), from the moment the skin is applied (a
+     * skin picked while a video is open waits for the player to close). It stays picked: back in the hybrid skin, it's the
+     * gradient again.
+     */
+    @Test
+    public void classicSkinShowsElectricBlueGradientAsElectricBlue() {
+        setAppliedSkin(MainUIData.SKIN_HYBRID);
+        MainUIData data = getData();
+        assertEquals(MainUIData.COLOR_SCHEME_ELECTRIC_BLUE_GRADIENT, data.getColorScheme().id);
+
+        data.setSkinId(MainUIData.SKIN_CLASSIC);
+        assertEquals(MainUIData.COLOR_SCHEME_ELECTRIC_BLUE_GRADIENT, data.getColorScheme().id);
+
+        setAppliedSkin(MainUIData.SKIN_CLASSIC);
+        assertEquals(MainUIData.COLOR_SCHEME_ELECTRIC_BLUE, data.getColorScheme().id);
+
+        ShadowLooper.shadowMainLooper().idle();
+        MainUIData.resetInstanceForTesting();
+        assertEquals(MainUIData.COLOR_SCHEME_ELECTRIC_BLUE, getData().getColorScheme().id);
+
+        getData().setSkinId(MainUIData.SKIN_HYBRID);
+        setAppliedSkin(MainUIData.SKIN_HYBRID);
+        assertEquals(MainUIData.COLOR_SCHEME_ELECTRIC_BLUE_GRADIENT, getData().getColorScheme().id);
+    }
+
+    /**
+     * Another gradient picked in the classic skin stays itself (Dark Grey there, by its themes)
+     */
+    @Test
+    public void classicSkinKeepsOtherGradients() {
+        setAppliedSkin(MainUIData.SKIN_CLASSIC);
+        ColorScheme sunset = null;
+
+        for (ColorScheme scheme : getData().getColorSchemes()) {
+            if (scheme.id == 20) {
+                sunset = scheme;
+            }
+        }
+
+        getData().setColorScheme(sunset);
+
+        assertEquals(20, getData().getColorScheme().id);
     }
 
     /**
@@ -1133,6 +1239,53 @@ public class MainUIDataTest {
      */
     private static String sharedSettings(ColorScheme scheme) {
         return Helpers.mergeData(null, 1.0f, 1.0f, scheme.id);
+    }
+
+    /**
+     * The skin the app shows (Skins). Without one set, as in the other tests, it's the classic one.
+     */
+    private static void setAppliedSkin(int skinId) {
+        Skins.setProvider(new Skins.Provider() {
+            @Override
+            public List<Integer> getSkinIds() {
+                return Arrays.asList(MainUIData.SKIN_CLASSIC, MainUIData.SKIN_HYBRID, MainUIData.SKIN_HYBRID_CLASSIC_PLAYER,
+                        MainUIData.SKIN_MODERN);
+            }
+
+            @Override
+            public int getSkinNameResId(int id) {
+                return 0;
+            }
+
+            @Override
+            public int getAppliedSkinId() {
+                return skinId;
+            }
+
+            @Override
+            public int getAppliedLookId() {
+                return skinId;
+            }
+
+            @Override
+            public SkinTraits getTraits(int id) {
+                return SkinTraits.CLASSIC;
+            }
+
+            @Override
+            public void applyPickedSkin(Context context) {
+            }
+
+            @Override
+            public boolean isPickedSkinInPlace(Context context) {
+                return true;
+            }
+
+            @Override
+            public boolean replace(Activity activity) {
+                return false;
+            }
+        });
     }
 
     private static ColorScheme getOtherScheme(MainUIData data, int... ids) {

@@ -126,6 +126,11 @@ public class SkinsTest {
                     }
 
                     @Override
+                    public boolean hasModernPlayer() {
+                        return true;
+                    }
+
+                    @Override
                     public DialogLook getDialogLook(Context context) {
                         return null;
                     }

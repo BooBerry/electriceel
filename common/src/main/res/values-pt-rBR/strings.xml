@@ -478,6 +478,12 @@
   <string name="move_section_up">Mover seção para cima</string>
   <string name="move_section_down">Mover seção para baixo</string>
   <string name="player_buttons">Definir botões do reprodutor (player)</string>
+  <string name="player_buttons_order">Ordem dos botões do reprodutor</string>
+  <string name="player_buttons_top_row">Linha de cima</string>
+  <string name="player_buttons_bottom_row">Linha de baixo</string>
+  <string name="player_buttons_left">Lado esquerdo</string>
+  <string name="player_buttons_social">Botões sociais</string>
+  <string name="player_buttons_right">Lado direito</string>
   <string name="action_playlist_add">Salvar na playlist</string>
   <string name="action_video_stats">Estatísticas de vídeo</string>
   <string name="action_subscribe">Inscrever-se</string>
@@ -1087,6 +1093,7 @@
   <string name="sidebar_notification">Mostrar notificação na barra lateral</string>
   <string name="color_scheme_dark_blue_oled">Azul Escuro (OLED)</string>
   <string name="color_scheme_electric_blue">Azul elétrico</string>
+  <string name="color_scheme_electric_blue_gradient">Degradê azul elétrico</string>
     <string name="header_blocked_ai_channels">Canais de IA bloqueados</string>
     <string name="blocked_ai_channels_message">Canais cujos vídeos o AiSList ocultou dos seus feeds desde que o app foi iniciado, não a lista completa</string>
     <string name="aislist_mark_videos">Marcar os vídeos</string>

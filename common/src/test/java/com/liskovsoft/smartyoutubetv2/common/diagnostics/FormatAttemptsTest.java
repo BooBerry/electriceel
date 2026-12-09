@@ -899,6 +899,49 @@ public class FormatAttemptsTest {
         }
     }
 
+    /**
+     * Q3NEV0RP #2: a 4K30 at 28 Mbps stalled with a video chunk 41 s in flight at 0.75 Mbps, and none finished lately: its speed wasn't
+     * known, and the reload loaded the same 4K the same way. A load in flight counts once it's gone on a while.
+     */
+    @Test
+    public void aLoadCrawlingInFlightIsTooSlow() throws Exception {
+        long[] now = {1_000_000};
+        VideoStarts.Clock savedClock = LoadsInFlight.sClock;
+        FormatAttempts.sClock = () -> now[0];
+        LoadsInFlight.sClock = () -> now[0];
+        LoadsInFlight.reset();
+        FormatAttempts.onNewVideo(getContext(), "video");
+        FormatAttempts.onPrepare();
+        FormatAttempts.onTracks(videoOfBitrate(28_000_000), FormatItem.AUDIO_HQ_MP4A);
+        FormatAttempts.onPlaying(true);
+        FormatAttempts.onBuffering();
+        Format format = Format.createVideoSampleFormat(null, MimeTypes.VIDEO_VP9, "vp9", Format.NO_VALUE, Format.NO_VALUE, 3840, 2160,
+                30f, null, null);
+        DataSource video = null;
+
+        try {
+            video = openInFlight(format, new SomeBytes(4_000_000));
+            now[0] += 1_000;
+            // Not known yet: no load finished, and the one in flight has only just begun
+            assertFalse(FormatAttempts.isTooSlow());
+
+            now[0] += 40_000;
+            byte[] buffer = new byte[3_860_000];
+            assertEquals(buffer.length, video.read(buffer, 0, buffer.length));
+
+            assertFalse(FormatAttempts.isLoadStopped());
+            assertTrue(FormatAttempts.isTooSlow());
+            assertTrue(FormatAttempts.isFarTooSlow());
+        } finally {
+            if (video != null) {
+                video.close();
+            }
+
+            LoadsInFlight.sClock = savedClock;
+            LoadsInFlight.reset();
+        }
+    }
+
     @Test
     public void eachAttemptHasItsDecodersFramesStallsAndThroughput() throws Exception {
         long[] now = {1_000_000};
@@ -1226,7 +1269,11 @@ public class FormatAttemptsTest {
      * A segment's request made by its load (see LoadsInFlight#track), open and with no byte read yet: close it when done
      */
     private static DataSource openInFlight(Format format) throws Exception {
-        DataSource request = LoadsInFlight.track(new NoBytes());
+        return openInFlight(format, new NoBytes());
+    }
+
+    private static DataSource openInFlight(Format format, DataSource source) throws Exception {
+        DataSource request = LoadsInFlight.track(source);
         Loader.setCurrentLoad(new InFlightChunk(format), Thread.currentThread());
 
         try {
@@ -1250,6 +1297,47 @@ public class FormatAttemptsTest {
 
         @Override
         public void load() {
+        }
+    }
+
+    /**
+     * Opens, and has the bytes given to read
+     */
+    private static final class SomeBytes implements DataSource {
+        private int mLeft;
+
+        SomeBytes(int bytes) {
+            mLeft = bytes;
+        }
+
+        @Override
+        public void addTransferListener(TransferListener transferListener) {
+        }
+
+        @Override
+        public long open(DataSpec dataSpec) {
+            return C.LENGTH_UNSET;
+        }
+
+        @Override
+        public int read(byte[] buffer, int offset, int readLength) {
+            if (mLeft <= 0) {
+                return C.RESULT_END_OF_INPUT;
+            }
+
+            int read = Math.min(readLength, mLeft);
+            mLeft -= read;
+
+            return read;
+        }
+
+        @Override
+        public Uri getUri() {
+            return null;
+        }
+
+        @Override
+        public void close() {
         }
     }
 

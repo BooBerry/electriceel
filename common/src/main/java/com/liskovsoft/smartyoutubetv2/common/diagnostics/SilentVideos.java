@@ -6,6 +6,7 @@ import android.content.SharedPreferences;
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
@@ -31,6 +32,15 @@ public final class SilentVideos {
     static final int MAX_VIDEOS = 50;
     @VisibleForTesting
     static Clock sClock = System::currentTimeMillis;
+    /**
+     * Reports silent from the start in a run that make a video known silent (see #onSilentStart)
+     */
+    @VisibleForTesting
+    static final int SILENT_STARTS = 2;
+    /**
+     * The videos reported silent from their start in this run, and how many times, oldest first
+     */
+    private static final Map<String, Integer> sSilentStarts = new LinkedHashMap<>();
 
     @VisibleForTesting
     interface Clock {
@@ -81,6 +91,43 @@ public final class SilentVideos {
         }
 
         editor.putLong(videoId, now).apply();
+    }
+
+    /**
+     * Its play was reported silent from its start (see PlaybackHealth#isSilentFromStart) on an audio codec heard with a sound on the device
+     * before (see SoundCodecs): the second time in a run, it's known silent at once, without a whole play of MIN_PLAYED_MS. Silent live
+     * cameras, each play left before a minute: MZX5291X wrote 16 reports of them, E9VB38VG and 26H8MFRP #2 more, their AAC (the only
+     * audio offered) marked failed every time.
+     *
+     * @return it's known silent now
+     */
+    public static synchronized boolean onSilentStart(@Nullable Context context, @Nullable String videoId) {
+        if (context == null || videoId == null) {
+            return false;
+        }
+
+        Integer count = sSilentStarts.remove(videoId);
+        int reports = count != null ? count + 1 : 1;
+
+        if (reports < SILENT_STARTS) {
+            sSilentStarts.put(videoId, reports);
+
+            // The oldest goes first
+            if (sSilentStarts.size() > MAX_VIDEOS) {
+                sSilentStarts.remove(sSilentStarts.keySet().iterator().next());
+            }
+
+            return false;
+        }
+
+        add(context, videoId);
+
+        return true;
+    }
+
+    @VisibleForTesting
+    static synchronized void resetSilentStarts() {
+        sSilentStarts.clear();
     }
 
     /**

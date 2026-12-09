@@ -2,6 +2,7 @@ package com.liskovsoft.smartyoutubetv2.common.diagnostics;
 
 import android.app.ActivityManager;
 import android.content.Context;
+import android.os.Build;
 import android.content.pm.PackageInfo;
 import android.hardware.display.DisplayManager;
 import android.media.AudioAttributes;
@@ -576,6 +577,24 @@ public final class DeviceCapabilities {
      */
     private static String describeMode(Display.Mode mode) {
         return mode.getPhysicalWidth() + "x" + mode.getPhysicalHeight() + "@" + String.format(Locale.US, "%.2f", mode.getRefreshRate());
+    }
+
+    /**
+     * The display's mode now, e.g. "3840x2160@59.94": null when it can't be told
+     */
+    @Nullable
+    public static String describeCurrentMode(@Nullable Context context) {
+        if (context == null) {
+            return null;
+        }
+
+        try {
+            Display display = getDisplay(context);
+
+            return display != null ? describeMode(display.getMode()) : null;
+        } catch (RuntimeException e) { // a vendor's display service
+            return null;
+        }
     }
 
     /**

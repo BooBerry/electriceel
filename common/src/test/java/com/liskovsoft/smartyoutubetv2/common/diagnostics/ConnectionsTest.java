@@ -1082,6 +1082,21 @@ public class ConnectionsTest {
     }
 
     /**
+     * A side-loaded subtitle file (see SingleSampleMediaSource), whose loadable is ExoPlayer's package-private class: told by its name
+     */
+    @Test
+    public void aSideLoadedSubtitleFileIsNamed() throws Exception {
+        Class<?> type = Class.forName("com.google.android.exoplayer2.source.SingleSampleMediaPeriod$SourceLoadable");
+        java.lang.reflect.Constructor<?> constructor = type.getDeclaredConstructor(DataSpec.class, DataSource.class);
+        constructor.setAccessible(true);
+        Loader.Loadable loadable = (Loader.Loadable) constructor.newInstance(
+                new DataSpec(Uri.parse("https://www.youtube.com/api/timedtext")), new FakeDataSource(0, null));
+
+        assertEquals("subtitle file", Connections.describeLoad(loadable));
+        assertTrue(Connections.describeLoad(loadable).startsWith(Connections.TRACK_SUBTITLE));
+    }
+
+    /**
      * Loaded by a real Loader, as the player's segments are: on the loader's own thread
      */
     private static void load(TestChunk chunk) throws Exception {

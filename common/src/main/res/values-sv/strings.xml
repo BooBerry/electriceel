@@ -479,6 +479,12 @@
   <string name="move_section_up">Flytta avsnittet uppåt</string>
   <string name="move_section_down">Flytta avsnittet nedåt</string>
   <string name="player_buttons">Konfigurera knappar i spelaren</string>
+  <string name="player_buttons_order">Ordning för knapparna i spelaren</string>
+  <string name="player_buttons_top_row">Övre raden</string>
+  <string name="player_buttons_bottom_row">Nedre raden</string>
+  <string name="player_buttons_left">Vänster sida</string>
+  <string name="player_buttons_social">Sociala knappar</string>
+  <string name="player_buttons_right">Höger sida</string>
   <string name="action_playlist_add">Lägg till i spellista</string>
   <string name="action_video_stats">Videostatistik</string>
   <string name="action_subscribe">Prenumerera</string>
@@ -958,6 +964,7 @@
   <string name="color_scheme_dark_blue">Mörkblått</string>
   <string name="color_scheme_dark_blue_oled">Mörkblått (OLED)</string>
   <string name="color_scheme_electric_blue">Elektrisk blå</string>
+  <string name="color_scheme_electric_blue_gradient">Elektrisk blå toning</string>
   <string name="player_speed_per_channel">För varje kanal</string>
   <string name="disable_popular_searches">Inaktivera populära sökfrågor</string>
   <string name="copy_settings_from_account">Kopiera inställningar från ett annat konto</string>

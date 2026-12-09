@@ -137,6 +137,11 @@ public final class FormatAttempts {
     static Clock sClock = System::currentTimeMillis;
     private static final long RECENT_LOADS_MS = 30_000;
     /**
+     * A load in flight counts toward the throughput once it's been going this long (see #getRecentThroughputKbps): before, its wait for
+     * an answer is most of its time
+     */
+    private static final long MIN_IN_FLIGHT_MS = 2_000;
+    /**
      * Of the video segments loaded in the last RECENT_LOADS_MS, at least this much of the video: fewer say too little of its bitrate
      * there (see getRecentVideoKbps)
      */
@@ -982,7 +987,11 @@ public final class FormatAttempts {
     }
 
     /**
-     * Of the segments that finished loading in the last RECENT_LOADS_MS, while they loaded: -1 for none
+     * Of the segments that finished loading in the last RECENT_LOADS_MS, while they loaded, and of the loads in flight for
+     * MIN_IN_FLIGHT_MS or more, since they were made (see LoadsInFlight): -1 for none. A load that crawls is the connection's speed
+     * before it ends: Q3NEV0RP #2, a 4K30 at 28 Mbps stalled with a video chunk 41 s in flight at 0.75 Mbps and none finished lately,
+     * so the speed wasn't known, and the reload loaded the same 4K the same way; KWF356ZZ #4-#6, chunks 20 s in at 1.5-2.7 Mbps of a
+     * 17.7 Mbps 4K, were taken for a client that hangs. The subtitles' aren't counted.
      */
     private static long getRecentThroughputKbps(Attempt attempt, long now) {
         long bytes = 0;
@@ -992,6 +1001,25 @@ public final class FormatAttempts {
             if (now - load[0] <= RECENT_LOADS_MS) {
                 bytes += load[1];
                 loadMs += load[2];
+            }
+        }
+
+        JSONArray inFlight = LoadsInFlight.describe();
+
+        if (inFlight != null) {
+            for (int i = 0; i < inFlight.length(); i++) {
+                JSONObject load = inFlight.optJSONObject(i);
+                long ms = load != null ? load.optLong("ms", 0) : 0;
+
+                String name = load != null ? load.optString("load", "") : "";
+
+                // A segment's, not a manifest's nor the subtitles'
+                if (ms < MIN_IN_FLIGHT_MS || !name.endsWith(Connections.LOAD_CHUNK) || name.startsWith(Connections.TRACK_SUBTITLE)) {
+                    continue;
+                }
+
+                bytes += load.optLong("bytes", 0);
+                loadMs += ms;
             }
         }
 

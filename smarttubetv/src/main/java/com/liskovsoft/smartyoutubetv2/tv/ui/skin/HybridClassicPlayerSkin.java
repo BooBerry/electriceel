@@ -29,4 +29,9 @@ public class HybridClassicPlayerSkin extends HybridSkin {
     public Class<? extends Activity> resolve(Class<?> viewClass, Class<? extends Activity> classic) {
         return viewClass == PlaybackView.class ? classic : super.resolve(viewClass, classic);
     }
+
+    @Override
+    public boolean hasModernPlayer() {
+        return false; // the classic one (see resolve)
+    }
 }

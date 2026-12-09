@@ -10,6 +10,10 @@ import com.liskovsoft.sharedutils.prefs.GlobalPreferences;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs.ProfileChangeListener;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.youtubeapi.service.internal.MediaServiceData;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 public class PlayerTweaksData implements ProfileChangeListener {
@@ -85,6 +89,11 @@ public class PlayerTweaksData implements ProfileChangeListener {
      * before the second field reads that one as an int.
      */
     static final String PLAYER_BUTTONS2_ADDED_DATA = "player_buttons2_added_data";
+    /**
+     * The order of the buttons of each player, at its index (see {@link PlayerButtons#PLAYER_CLASSIC}): empty while it was never
+     * changed
+     */
+    static final String PLAYER_BUTTONS_ORDER_DATA = "player_buttons_order_data";
     public static final int DNS_TYPE_SYSTEM = GlobalPreferences.DNS_TYPE_SYSTEM;
     public static final int DNS_TYPE_IPV4 = GlobalPreferences.DNS_TYPE_IPV4;
     public static final int DNS_TYPE_GOOGLE = GlobalPreferences.DNS_TYPE_GOOGLE;
@@ -116,6 +125,11 @@ public class PlayerTweaksData implements ProfileChangeListener {
      * The second field of the buttons (see {@link #PLAYER_BUTTONS2_DATA}), shifted down by 32
      */
     private int mPlayerButtons2;
+    /**
+     * The buttons of each player in order, all of them (see {@link PlayerButtons#getButtons}). Empty for a player whose order was
+     * never changed: it has its default one.
+     */
+    private final List<List<Long>> mPlayerButtonsOrder = new ArrayList<>();
     private boolean mIsAltPresetsEnabled;
     private boolean mIsRememberPositionOfShortVideosEnabled;
     private boolean mIsRememberPositionOfLiveVideosEnabled;
@@ -349,6 +363,115 @@ public class PlayerTweaksData implements ProfileChangeListener {
 
     private static long toLong(int first, int second) {
         return (first & 0xFFFFFFFFL) | ((long) second << 32);
+    }
+
+    /**
+     * All the buttons of the player in their order, the ones off too. Each row of the player shows its buttons in this order (see
+     * {@link PlayerButtons#getRows}).
+     *
+     * @param player {@link PlayerButtons#PLAYER_CLASSIC} or {@link PlayerButtons#PLAYER_MODERN}
+     */
+    public List<Long> getPlayerButtonsOrder(int player) {
+        List<Long> order = mPlayerButtonsOrder.get(player);
+        return Collections.unmodifiableList(order.isEmpty() ? PlayerButtons.getButtons(player) : order);
+    }
+
+    /**
+     * @param row e.g. {@link PlayerButtons#CLASSIC_TOP_ROW}
+     * @return false while the buttons of the row are in their default order
+     */
+    public boolean isPlayerButtonsRowReordered(int player, int row) {
+        List<Long> rowButtons = PlayerButtons.getRows(player).get(row).buttons;
+        List<Long> ordered = new ArrayList<>();
+
+        for (Long button : getPlayerButtonsOrder(player)) {
+            if (rowButtons.contains(button)) {
+                ordered.add(button);
+            }
+        }
+
+        return !ordered.equals(rowButtons);
+    }
+
+    /**
+     * Buttons of the player in a new order, e.g. the ones on of a row: they take the places they had between them, the others stay
+     * where they are. Left as they are when one isn't a button of the player or one is there twice.
+     */
+    public void setPlayerButtonsOrder(int player, List<Long> buttons) {
+        List<Long> order = getPlayerButtonsOrder(player);
+
+        if (buttons == null || !order.containsAll(buttons) || new HashSet<>(buttons).size() != buttons.size()) {
+            return;
+        }
+
+        List<Long> result = new ArrayList<>(order);
+        int next = 0;
+
+        for (int i = 0; i < result.size(); i++) {
+            if (buttons.contains(result.get(i))) {
+                result.set(i, buttons.get(next++));
+            }
+        }
+
+        // Unchanged: a player never put in order keeps following the default one
+        if (result.equals(order)) {
+            return;
+        }
+
+        mPlayerButtonsOrder.set(player, result);
+        persistData();
+    }
+
+    private void restorePlayerButtonsOrder() {
+        String[] split = Helpers.splitData(mPrefs.getProfileData(PLAYER_BUTTONS_ORDER_DATA));
+
+        mPlayerButtonsOrder.clear();
+
+        for (int player = 0; player < PlayerButtons.PLAYER_COUNT; player++) {
+            mPlayerButtonsOrder.add(withNewButtons(Helpers.parseLongList(split, player), PlayerButtons.getButtons(player)));
+        }
+    }
+
+    /**
+     * The saved order of a player's buttons with the ones that came after it was saved, each after the one it follows by default
+     * (first when it's the first). Empty when there's none saved.
+     */
+    private static List<Long> withNewButtons(List<Long> saved, List<Long> defaultOrder) {
+        List<Long> result = new ArrayList<>();
+
+        for (Long button : saved) {
+            if (defaultOrder.contains(button) && !result.contains(button)) {
+                result.add(button);
+            }
+        }
+
+        if (result.isEmpty()) {
+            return result;
+        }
+
+        for (int i = 0; i < defaultOrder.size(); i++) {
+            Long button = defaultOrder.get(i);
+
+            // The one before it by default is there already: saved, or added just before
+            if (!result.contains(button)) {
+                result.add(i > 0 ? result.indexOf(defaultOrder.get(i - 1)) + 1 : 0, button);
+            }
+        }
+
+        return result;
+    }
+
+    /**
+     * Each player's order, at its index. An empty one is saved as a space (see Helpers.merge), so the next stays at its index.
+     */
+    private String mergePlayerButtonsOrder() {
+        Object[] orders = new Object[PlayerButtons.PLAYER_COUNT];
+
+        for (int player = 0; player < PlayerButtons.PLAYER_COUNT; player++) {
+            orders[player] = Helpers.mergeList(mPlayerButtonsOrder.get(player));
+        }
+
+        return Helpers.mergeData(orders);
     }
 
     public int getPlayerDataSource() {
@@ -907,6 +1030,8 @@ public class PlayerTweaksData implements ProfileChangeListener {
 
         mPlayerButtons2 = Helpers.parseInt(Helpers.splitData(mPrefs.getProfileData(PLAYER_BUTTONS2_DATA)), 0,
                 (int) (PLAYER_BUTTON_DEFAULT >>> 32));
+        // Before anything is saved (addNewDefaultButtons): saving saves it too
+        restorePlayerButtonsOrder();
 
         updateDefaultValues();
         addNewDefaultButtons();
@@ -939,6 +1064,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
                 null, mIsQuickSkipChaptersEnabled
                 ));
         mPrefs.setProfileData(PLAYER_BUTTONS2_DATA, Helpers.mergeData(mPlayerButtons2));
+        mPrefs.setProfileData(PLAYER_BUTTONS_ORDER_DATA, mergePlayerButtonsOrder());
     }
 
     private void updateDefaultValues() {
@@ -994,7 +1120,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
 
     @Override
     public void onProfileDataSynced(Set<String> keys) {
-        if (keys.contains(VIDEO_PLAYER_TWEAKS_DATA) || keys.contains(PLAYER_BUTTONS2_DATA)) {
+        if (keys.contains(VIDEO_PLAYER_TWEAKS_DATA) || keys.contains(PLAYER_BUTTONS2_DATA) || keys.contains(PLAYER_BUTTONS_ORDER_DATA)) {
             onProfileChanged();
         }
     }

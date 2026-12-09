@@ -474,6 +474,12 @@
   <string name="move_section_up">Sectie omhoog verplaatsen</string>
   <string name="move_section_down">Sectie omlaag verplaatsen</string>
   <string name="player_buttons">Spelerknoppen instellen</string>
+  <string name="player_buttons_order">Volgorde van de spelerknoppen</string>
+  <string name="player_buttons_top_row">Bovenste rij</string>
+  <string name="player_buttons_bottom_row">Onderste rij</string>
+  <string name="player_buttons_left">Linkerkant</string>
+  <string name="player_buttons_social">Sociale knoppen</string>
+  <string name="player_buttons_right">Rechterkant</string>
   <string name="action_playlist_add">Toevoegen aan afspeellijst</string>
   <string name="action_video_stats">Ontwikkelaarsopties</string>
   <string name="action_subscribe">Abonneren</string>
@@ -1066,6 +1072,7 @@
   <string name="player_chapter_notification2">Naar het volgende hoofdstuk gaan door op de melding te klikken</string>
   <string name="color_scheme_dark_blue_oled">Donkerblauw (OLED)</string>
   <string name="color_scheme_electric_blue">Elektrisch blauw</string>
+  <string name="color_scheme_electric_blue_gradient">Elektrisch blauw verloop</string>
   <string name="player_quick_shorts_skip_alt">Shorts overslaan met omhoog-/omlaagknoppen</string>
   <string name="player_quick_skip_videos_alt">Gewone video\'s overslaan met omhoog-/omlaagknoppen</string>
   <string name="player_quick_skip_chapters">Volgend hoofdstuk met de omhoogknop</string>

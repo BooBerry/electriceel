@@ -484,6 +484,12 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="move_section_up">הזזת מדור למעלה</string>
     <string name="move_section_down">הזזת מדור למטה</string>
     <string name="player_buttons">הגדרת לחצני נגן</string>
+    <string name="player_buttons_order">סדר לחצני הנגן</string>
+    <string name="player_buttons_top_row">השורה העליונה</string>
+    <string name="player_buttons_bottom_row">השורה התחתונה</string>
+    <string name="player_buttons_left">צד שמאל</string>
+    <string name="player_buttons_social">לחצנים חברתיים</string>
+    <string name="player_buttons_right">צד ימין</string>
     <string name="action_playlist_add">הוספה לפלייליסט</string>
     <string name="action_video_stats">סטטיסטיקת סרטון</string>
     <string name="action_subscribe">הרשמה למינוי</string>
@@ -1078,6 +1084,7 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="unhide_channel_pages">דפי ערוצים</string>
     <string name="color_scheme_dark_blue_oled">כחול כהה (OLED)</string>
     <string name="color_scheme_electric_blue">כחול חשמלי</string>
+    <string name="color_scheme_electric_blue_gradient">מעבר צבע כחול חשמלי</string>
     <string name="app_restore_desc">הערה: יש להעתיק את קובץ ה-zip של הגיבוי לתיקייה זו ידנית או דרך מנהל הקבצים, ולהשתמש ב\'פתיחה באמצעות\'</string>
     <string name="app_backup_desc">הערה: הגיבוי ייווצר בפורמט zip</string>
     <string name="restore_smarttube_backup">שחזור גיבוי של SmartTube</string>

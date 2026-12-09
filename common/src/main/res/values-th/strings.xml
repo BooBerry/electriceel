@@ -448,6 +448,12 @@
     <string name="move_section_up">ขยับขึ้นไป</string>
     <string name="move_section_down">ขยับลงไป</string>
     <string name="player_buttons">ตั้งค่าปุ่มเครื่องเล่นวิดีโอ</string>
+    <string name="player_buttons_order">ลำดับปุ่มเครื่องเล่นวิดีโอ</string>
+    <string name="player_buttons_top_row">แถวบน</string>
+    <string name="player_buttons_bottom_row">แถวล่าง</string>
+    <string name="player_buttons_left">ด้านซ้าย</string>
+    <string name="player_buttons_social">ปุ่มโซเชียล</string>
+    <string name="player_buttons_right">ด้านขวา</string>
     <string name="action_playlist_add">เพิ่มไปยังเพลย์ลิสต์</string>
     <string name="action_video_stats">สถานะวิดีโอ</string>
     <string name="action_subscribe">ติดตาม</string>
@@ -1006,6 +1012,7 @@
     <string name="color_scheme_dark_blue">น้ำเงินเข้ม</string>
     <string name="color_scheme_dark_blue_oled">น้ำเงินเข้ม (OLED)</string>
     <string name="color_scheme_electric_blue">ฟ้าไฟฟ้า</string>
+    <string name="color_scheme_electric_blue_gradient">ไล่สีฟ้าไฟฟ้า</string>
     <string name="player_speed_per_channel">แยกตามแต่ละช่อง</string>
     <string name="disable_popular_searches">ปิดคำค้นหายอดนิยม</string>
     <string name="copy_settings_from_account">คัดลอกการตั้งค่าจากบัญชีอื่น</string>

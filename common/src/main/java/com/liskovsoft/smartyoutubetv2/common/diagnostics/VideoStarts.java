@@ -274,6 +274,23 @@ public final class VideoStarts {
      */
     static final String STAGE_SEEK = "seek";
     /**
+     * A moment of the formats: a live stream's, "live" or "ended" (see #onLiveState)
+     */
+    static final String STAGE_LIVE_STATE = "live state";
+    /**
+     * A moment of the formats: why they came from another client than the order's first (see #onClientReason)
+     */
+    static final String STAGE_CLIENT_REASON = "client reason";
+    /**
+     * Moments: the user paused or played while it started, "not ready" when the player wasn't (see #onPlayerState)
+     */
+    static final String STAGE_PAUSE = "pause";
+    static final String STAGE_PLAY = "play";
+    /**
+     * Of a start: a user pausing and playing again and again isn't a row each
+     */
+    static final int MAX_PLAY_PAUSES = 10;
+    /**
      * Of a start: a user scrubbing past it isn't a row each
      */
     static final int MAX_SEEKS = 10;
@@ -641,6 +658,12 @@ public final class VideoStarts {
          */
         long pausedMs = -1;
         /**
+         * As the player was last told (see #onPlayerState), null before; the pauses and plays told as rows
+         */
+        @Nullable
+        Boolean playWhenReady;
+        int playPauses;
+        /**
          * Since its screen has been behind another (see #onViewPaused), -1 when it isn't
          */
         long behindMs = -1;
@@ -650,6 +673,11 @@ public final class VideoStarts {
          */
         @Nullable
         String modeSwitchMode;
+        /**
+         * The display's mode it switched from, null when not known
+         */
+        @Nullable
+        String modeSwitchFrom;
         final List<String> modeReports = new ArrayList<>(2);
         /**
          * Since the playback has been held by auto frame rate's pause (see #onAfrPauseStart), -1 when it isn't, and the row's detail
@@ -1087,6 +1115,60 @@ public final class VideoStarts {
 
         timer.client = client;
         timer.open(STAGE_OPEN, null, now);
+    }
+
+    /**
+     * Of a live stream's formats, or ones of a stream that was live: "live", or "ended" (see #describeLiveState). A moment of the
+     * formats' stage, after #onFormats. KZQW70NM: a DVR resume 32 min behind the end waited on "live head" rows, and nothing said whether
+     * the formats were still live's.
+     */
+    public static void onLiveState(String videoId, @Nullable String liveState) {
+        Timer timer = getTimer(videoId);
+
+        if (timer == null || liveState == null) {
+            return;
+        }
+
+        Group formats = timer.findLast(STAGE_FORMATS);
+
+        if (formats != null) {
+            long now = sClock.now();
+            formats.children.add(new VideoStart.Stage(STAGE_LIVE_STATE, liveState, 1, now, now));
+        }
+    }
+
+    /**
+     * Why the formats came from another client than the order's first, e.g. "moved for the video", "after TV http_403": a moment of the
+     * formats' stage. Y82PWJXE's videos started on TV_SAMSUNG, whose DASH refused them, and nothing said why not on TV.
+     */
+    public static void onClientReason(String videoId, @Nullable String reason) {
+        Timer timer = getTimer(videoId);
+
+        if (timer == null || reason == null) {
+            return;
+        }
+
+        Group formats = timer.findLast(STAGE_FORMATS);
+
+        if (formats != null) {
+            long now = sClock.now();
+            formats.children.add(new VideoStart.Stage(STAGE_CLIENT_REASON, reason, 1, now, now));
+        }
+    }
+
+    /**
+     * @param isLive the formats are a live stream's
+     * @param isLiveContent they're of a stream that is or was live
+     * @param wasListedLive the video was listed as live (e.g. its card)
+     * @return "live", "ended" (listed live or live content, its formats not live), null for a video that was never live
+     */
+    @Nullable
+    public static String describeLiveState(boolean isLive, boolean isLiveContent, boolean wasListedLive) {
+        if (isLive) {
+            return "live";
+        }
+
+        return isLiveContent || wasListedLive ? "ended" : null;
     }
 
     /**
@@ -1556,6 +1638,7 @@ public final class VideoStarts {
         if (timer != null && timer.modeSwitchMs < 0) {
             timer.modeSwitchMs = sClock.now();
             timer.modeSwitchMode = null;
+            timer.modeSwitchFrom = null;
             timer.modeReports.clear();
         }
     }
@@ -1564,10 +1647,20 @@ public final class VideoStarts {
      * The mode the display is asked for, e.g. "3840x2160@48.0"
      */
     public static void onModeSwitchRequested(@Nullable String mode) {
+        onModeSwitchRequested(mode, null);
+    }
+
+    /**
+     * @param fromMode the display's mode before it, e.g. "3840x2160@60.00": a 60.00 to 59.94 frame rate correction is told from a
+     *                 resolution's switch (FBBFGHVH: three "to 3840x2160@59.94" rows of 1.65-1.81 s, from what not said). Null when not
+     *                 known.
+     */
+    public static void onModeSwitchRequested(@Nullable String mode, @Nullable String fromMode) {
         Timer timer = getTimer();
 
         if (timer != null && timer.modeSwitchMs >= 0) {
             timer.modeSwitchMode = mode;
+            timer.modeSwitchFrom = fromMode;
         }
     }
 
@@ -1634,6 +1727,10 @@ public final class VideoStarts {
     @Nullable
     private static String describeModeSwitch(Timer timer, @Nullable String how) {
         List<String> parts = new ArrayList<>(timer.modeReports.size() + 2);
+
+        if (timer.modeSwitchFrom != null) {
+            parts.add("from " + timer.modeSwitchFrom);
+        }
 
         if (timer.modeSwitchMode != null) {
             parts.add("to " + timer.modeSwitchMode);
@@ -1913,6 +2010,16 @@ public final class VideoStarts {
         if (timer == null || timer.prepareMs < 0) {
             return;
         }
+
+        // The user's pause or play while it starts, ready or not: a start held by a pause is told from one no timer saw (6Z4EERJW: ~27 s
+        // not ready after a scrub, no stall recorded, and nothing said whether it was paused)
+        if (timer.playWhenReady != null && timer.playWhenReady != playWhenReady && timer.playPauses < MAX_PLAY_PAUSES) {
+            long now = sClock.now();
+            timer.playPauses++;
+            addToBuffering(timer, playWhenReady ? STAGE_PLAY : STAGE_PAUSE, isReady ? null : "not ready", now, now);
+        }
+
+        timer.playWhenReady = playWhenReady;
 
         if (!isReady || playWhenReady) {
             // A late one's pause is over: given up at its minute again, not at the pause's end (see below)

@@ -1,21 +1,23 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.modern.playback;
 
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerConstants;
+import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerButtons;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
  * Placement and icons of the player actions in the modern controls row.
  */
 public final class ModernActionStyle {
-    /** Left side, in the start pill (avatar, description, timestamps, video links, subscription, auto-play, next frame). */
+    /** Left side, in the start pill (see PlayerButtons#MODERN_LEFT). */
     public static final int GROUP_LEFT = 0;
     /** Social actions, in the pill of the side that keeps the two pills closest in width: after the left group or before
-     * the other group. */
+     * the other group (see PlayerButtons#MODERN_SOCIAL). */
     public static final int GROUP_SOCIAL = 1;
-    /** Right side, in the end pill (everything else). */
+    /** Right side, in the end pill (everything else, see PlayerButtons#MODERN_RIGHT). */
     public static final int GROUP_OTHER = 2;
     /** Center (previous, play/pause, next). */
     public static final int GROUP_TRANSPORT = 3;
@@ -29,10 +31,10 @@ public final class ModernActionStyle {
     private static final Map<Integer, Integer> PLAYBACK_MODE_ICONS = new HashMap<>();
 
     static {
-        group(GROUP_LEFT, R.id.action_channel, R.id.action_info, R.id.action_timestamps, R.id.action_video_links, R.id.action_subscribe,
-                R.id.action_repeat, R.id.action_next_frame);
-        group(GROUP_SOCIAL, R.id.action_thumbs_up, R.id.action_thumbs_down, R.id.action_chat, R.id.action_playlist_add,
-                R.id.action_share, R.id.action_playback_queue);
+        // The groups of the buttons the settings put in order (Player buttons), in the order of the buttons (see ModernControlBar)
+        List<PlayerButtons.Row> rows = PlayerButtons.getRows(PlayerButtons.PLAYER_MODERN);
+        group(GROUP_LEFT, rows.get(PlayerButtons.MODERN_LEFT));
+        group(GROUP_SOCIAL, rows.get(PlayerButtons.MODERN_SOCIAL));
 
         // Video description: the "i" icon (its label shows under it when focused)
         icon(R.id.action_info, R.drawable.modern_ic_info, R.drawable.modern_ic_info_filled);
@@ -101,34 +103,6 @@ public final class ModernActionStyle {
     }
 
     /**
-     * Order of the start group: avatar, description, timestamps, video links, subscription, auto-play, next frame.
-     */
-    public static int startOrder(int actionId) {
-        if (actionId == R.id.action_channel) {
-            return 0;
-        }
-        if (actionId == R.id.action_info) {
-            return 1;
-        }
-        if (actionId == R.id.action_timestamps) {
-            return 2;
-        }
-        if (actionId == R.id.action_video_links) {
-            return 3;
-        }
-        if (actionId == R.id.action_subscribe) {
-            return 4;
-        }
-        if (actionId == R.id.action_repeat) {
-            return 5;
-        }
-        if (actionId == R.id.action_next_frame) {
-            return 6;
-        }
-        return 7;
-    }
-
-    /**
      * @return icon for the action state or 0 to keep the action's own icon
      */
     public static int iconOf(int actionId, boolean active) {
@@ -149,9 +123,9 @@ public final class ModernActionStyle {
         return icon != null ? icon : R.drawable.modern_ic_repeat;
     }
 
-    private static void group(int group, int... actionIds) {
-        for (int id : actionIds) {
-            GROUPS.put(id, group);
+    private static void group(int group, PlayerButtons.Row row) {
+        for (long button : row.buttons) {
+            GROUPS.put(PlayerButtons.getActionId(button), group);
         }
     }
 
