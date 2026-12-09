@@ -1071,6 +1071,7 @@
   <string name="rounded_card_corners">圆角卡片</string>
   <string name="color_scheme_dark_blue_oled">深蓝（OLED）</string>
   <string name="color_scheme_electric_blue">电光蓝</string>
+  <string name="color_scheme_electric_blue_gradient">电光蓝渐变</string>
   <string name="player_unexpected_error">意外的播放错误</string>
   <string name="add_video_to_watch_later">添加到稍后观看</string>
   <string name="app_backup_desc">注意：备份文件将以zip格式创建。</string>

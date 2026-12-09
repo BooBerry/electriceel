@@ -1072,6 +1072,7 @@
   <string name="player_chapter_notification2">Naar het volgende hoofdstuk gaan door op de melding te klikken</string>
   <string name="color_scheme_dark_blue_oled">Donkerblauw (OLED)</string>
   <string name="color_scheme_electric_blue">Elektrisch blauw</string>
+  <string name="color_scheme_electric_blue_gradient">Elektrisch blauw verloop</string>
   <string name="player_quick_shorts_skip_alt">Shorts overslaan met omhoog-/omlaagknoppen</string>
   <string name="player_quick_skip_videos_alt">Gewone video\'s overslaan met omhoog-/omlaagknoppen</string>
   <string name="player_quick_skip_chapters">Volgend hoofdstuk met de omhoogknop</string>

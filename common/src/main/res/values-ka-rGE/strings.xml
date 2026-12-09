@@ -963,6 +963,7 @@
   <string name="color_scheme_dark_blue">მუქი ლურჯი</string>
   <string name="color_scheme_dark_blue_oled">მუქი ლურჯი (OLED)</string>
   <string name="color_scheme_electric_blue">ელექტრიკ ლურჯი</string>
+  <string name="color_scheme_electric_blue_gradient">ელექტრიკ ლურჯი გრადიენტი</string>
   <string name="player_speed_per_channel">თითოეული არხისთვის</string>
   <string name="disable_popular_searches">პოპულარული საძიებო მოთხოვნების გამორთვა</string>
   <string name="copy_settings_from_account">პარამეტრების კოპირება სხვა ანგარიშიდან</string>

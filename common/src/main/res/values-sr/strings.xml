@@ -1054,6 +1054,7 @@
     <string name="sidebar_notification">Прикажи обавештење у бочној траци</string>
     <string name="color_scheme_dark_blue_oled">Тамно плава (ОЛЕД)</string>
     <string name="color_scheme_electric_blue">Електрично плава</string>
+    <string name="color_scheme_electric_blue_gradient">Електрично плави прелаз</string>
     <string name="player_quick_shorts_skip_alt">Прескочи кратке дугмадима горе/доле</string>
     <string name="player_quick_skip_videos_alt">Прескочи обичне видео снимке дугмадима горе/доле</string>
     <string name="player_quick_skip_chapters">Следеће поглавље дугметом горе</string>

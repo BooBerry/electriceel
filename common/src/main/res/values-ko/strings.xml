@@ -1055,6 +1055,7 @@
   <string name="player_chapter_notification2">알림을 클릭하여 다음 챕터로 이동</string>
   <string name="color_scheme_dark_blue_oled">진한 파란색 (OLED)</string>
   <string name="color_scheme_electric_blue">일렉트릭 블루</string>
+  <string name="color_scheme_electric_blue_gradient">일렉트릭 블루 그라데이션</string>
   <string name="player_quick_shorts_skip_alt">위/아래 버튼으로 쇼츠 건너뛰기</string>
   <string name="player_quick_skip_videos_alt">위/아래 버튼으로 일반 동영상 건너뛰기</string>
   <string name="player_quick_skip_chapters">위 버튼으로 다음 챕터</string>

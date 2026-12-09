@@ -1012,6 +1012,7 @@
     <string name="color_scheme_dark_blue">น้ำเงินเข้ม</string>
     <string name="color_scheme_dark_blue_oled">น้ำเงินเข้ม (OLED)</string>
     <string name="color_scheme_electric_blue">ฟ้าไฟฟ้า</string>
+    <string name="color_scheme_electric_blue_gradient">ไล่สีฟ้าไฟฟ้า</string>
     <string name="player_speed_per_channel">แยกตามแต่ละช่อง</string>
     <string name="disable_popular_searches">ปิดคำค้นหายอดนิยม</string>
     <string name="copy_settings_from_account">คัดลอกการตั้งค่าจากบัญชีอื่น</string>

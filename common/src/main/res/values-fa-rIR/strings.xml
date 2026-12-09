@@ -1041,6 +1041,7 @@
   <string name="player_chapter_notification2">با کلیک روی اعلان به فصل بعدی بروید</string>
   <string name="color_scheme_dark_blue_oled">آبی تیره (OLED)</string>
   <string name="color_scheme_electric_blue">آبی الکتریکی</string>
+  <string name="color_scheme_electric_blue_gradient">گرادیان آبی الکتریکی</string>
   <string name="player_quick_shorts_skip_alt">رد کردن کوته ویدیوها با دکمه‌های بالا/پایین</string>
   <string name="player_quick_skip_videos_alt">رد کردن ویدیوهای معمولی با دکمه‌های بالا/پایین</string>
   <string name="player_quick_skip_chapters">فصل بعدی با دکمه بالا</string>

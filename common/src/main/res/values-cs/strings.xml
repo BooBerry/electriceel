@@ -968,6 +968,7 @@
     <string name="color_scheme_dark_blue">Tmavě modré</string>
     <string name="color_scheme_dark_blue_oled">Tmavě modré (OLED)</string>
     <string name="color_scheme_electric_blue">Elektrická modrá</string>
+    <string name="color_scheme_electric_blue_gradient">Elektricky modrý přechod</string>
     <string name="player_speed_per_channel">Pro každý kanál</string>
     <string name="disable_popular_searches">Nezobrazovat oblíbené vyhledávání</string>
     <string name="copy_settings_from_account">Zkopírovat nastavení z jiného účtu</string>

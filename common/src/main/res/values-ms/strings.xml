@@ -969,6 +969,7 @@
     <string name="color_scheme_dark_blue">Biru Gelap</string>
     <string name="color_scheme_dark_blue_oled">Biru Gelap (OLED)</string>
     <string name="color_scheme_electric_blue">Biru Elektrik</string>
+    <string name="color_scheme_electric_blue_gradient">Gradien Biru Elektrik</string>
     <string name="player_speed_per_channel">Bagi setiap saluran</string>
     <string name="disable_popular_searches">Lumpuhkan pertanyaan carian popular</string>
     <string name="copy_settings_from_account">Salin tetapan daripada akaun lain</string>

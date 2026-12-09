@@ -78,6 +78,10 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
      * Of a greyed out row, as the side panel's (see LeanbackListPreferenceDialogFragment)
      */
     private static final float DISABLED_ALPHA = 0.4f;
+    /**
+     * No top saved for a page's focused row (see Page#focusedTop)
+     */
+    private static final int NO_TOP = Integer.MIN_VALUE;
     private final TextView mTitle;
     /**
      * The title's size as laid out: it's made smaller only to fit (see fitTitle)
@@ -237,6 +241,10 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
          * Its row focused as it was left (see saveFocus), -1 for none yet
          */
         int focused = -1;
+        /**
+         * The top of that row in its column as it was left (see saveFocus), NO_TOP for none: shown again on the same pixels
+         */
+        int focusedTop = NO_TOP;
         /**
          * Its rows are menus only, in the start column (see isMenus), as last shown
          */
@@ -416,8 +424,13 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
     @Override
     protected void onSizeChanged(int w, int h, int oldw, int oldh) {
         super.onSizeChanged(w, h, oldw, oldh);
-        // Its width is known now: fitted after this layout
-        post(this::fitTitle);
+        // Its width is known now: fitted after this layout. Not over a focused tile's name (see previewSwatch), e.g. on a page made
+        // again in the theme picked on it, whose size comes after its tile is focused: fitted as the preview ends
+        post(() -> {
+            if (!mIsSwatchPreviewed) {
+                fitTitle();
+            }
+        });
     }
 
     /**
@@ -652,6 +665,7 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
 
         if (replaced != null) {
             page.focused = replaced.focused;
+            page.focusedTop = replaced.focusedTop;
         }
 
         mPages.add(page);
@@ -680,6 +694,7 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
 
             Page listPage = listPage(list);
             listPage.focused = old.focused;
+            listPage.focusedTop = old.focusedTop;
             mPages.add(listPage);
             under = listPage;
         }
@@ -755,6 +770,8 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
         }
 
         page.focused = grid().getSelectedPosition();
+        RecyclerView.ViewHolder holder = grid().findViewHolderForAdapterPosition(page.focused);
+        page.focusedTop = holder != null ? holder.itemView.getTop() : NO_TOP;
     }
 
     /**
@@ -968,6 +985,14 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
         }
 
         int selected = focusable(adapter, clamp(position, adapter));
+        // The row as it was left (not one asked for): on the same pixels, the column scrolled as it was (see restoreTop)
+        int top = found < 0 && selected == page.focused ? page.focusedTop : NO_TOP;
+        // A grid laid out anew (e.g. the page made again in a theme picked on it) starts from its top: a row out of sight from
+        // there (e.g. a light scheme's tile) is never laid out, nor focused (FOCUS_SCROLL_ITEM, see setupGrid). Laid out from the
+        // row then, aligned, and put where it was before the frame is drawn (see restoreTop).
+        if (top != NO_TOP) {
+            grid.setFocusScrollStrategy(BaseGridView.FOCUS_SCROLL_ALIGNED);
+        }
         // The row itself focused, once it's laid out: the focus given to the grid goes to its first row in sight instead, not to
         // the one selected (FOCUS_SCROLL_ITEM, see setupGrid), e.g. Customize theme when Theme opens again after it
         grid.setSelectedPosition(selected, holder -> holder.itemView.requestFocus());
@@ -978,10 +1003,36 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
         }
         // Its rows are laid out before the next frame (none yet on a page shown as the activity starts): focused then
         OneShotPreDrawListener.add(grid, () -> {
-            if (top() == page && !grid.hasFocus()) {
+            // Laid out: only scrolled for a row out of sight from now on, as every page
+            grid.setFocusScrollStrategy(BaseGridView.FOCUS_SCROLL_ITEM);
+
+            if (top() != page) {
+                return;
+            }
+
+            restoreTop(grid, selected, top);
+
+            if (!grid.hasFocus()) {
                 grid.requestFocus();
             }
         });
+    }
+
+    /**
+     * Scrolls the column so its row is where it was (see saveFocus): a page shown again (Back, a theme picked on it, its dialog
+     * built again) isn't shown from where its column happens to be, e.g. from the top. The selection alone would only bring the
+     * row into sight (FOCUS_SCROLL_ITEM, see setupGrid), which keeps the scroll from now on.
+     */
+    private static void restoreTop(VerticalGridView grid, int position, int top) {
+        if (top == NO_TOP) {
+            return;
+        }
+
+        RecyclerView.ViewHolder holder = grid.findViewHolderForAdapterPosition(position);
+
+        if (holder != null && holder.itemView.getTop() != top) {
+            grid.scrollBy(0, holder.itemView.getTop() - top);
+        }
     }
 
     private static int clamp(int position, RowAdapter adapter) {
@@ -1964,7 +2015,11 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
 
                 if (keyCode == KeyEvent.KEYCODE_DPAD_UP && position < SWATCH_COLUMNS) {
                     if (mSearchBar != null && mSearchBar.onGridKey(event, true)) {
-                        endSwatchPreview();
+                        // As the focus goes up to the bar, on the key's down: its up also comes to a tile Up has just focused
+                        // from the row under it (the bar swallows both), whose preview stays
+                        if (event.getAction() == KeyEvent.ACTION_DOWN) {
+                            endSwatchPreview();
+                        }
                         return true;
                     }
                     return false;

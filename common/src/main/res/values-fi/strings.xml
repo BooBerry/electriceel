@@ -1071,6 +1071,7 @@
   <string name="player_unexpected_error">Odottamaton toistovirhe</string>
   <string name="color_scheme_dark_blue_oled">Tummansininen OLED</string>
   <string name="color_scheme_electric_blue">Sähkönsininen</string>
+  <string name="color_scheme_electric_blue_gradient">Sähkönsininen liukuväri</string>
   <string name="sidebar_notification">Näytä ilmoitus sivupalkissa</string>
   <string name="player_chapter_notification2">Siirry seuraavaan lukuun napsauttamalla ilmoitusta</string>
   <string name="app_restore_desc">Varmuuskopiotiedosto zip tulee kopioida tähän kansioon manuaalisesti tai tiedostonhallinnassa käyttämällä \'Avaa sovelluksella\' -toimintoa.</string>

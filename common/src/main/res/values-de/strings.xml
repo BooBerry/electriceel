@@ -1185,6 +1185,7 @@
     <string name="sidebar_notification">Benachrichtigung in der Seitenleiste anzeigen</string>
     <string name="color_scheme_dark_blue_oled">Dunkelblau (OLED)</string>
     <string name="color_scheme_electric_blue">Elektrisch Blau</string>
+    <string name="color_scheme_electric_blue_gradient">Elektrisch-Blau-Verlauf</string>
     <string name="header_blocked_ai_channels">Blockierte KI-Kanäle</string>
     <string name="blocked_ai_channels_message">Kanäle, deren Videos AiSList seit dem Start der App aus Ihren Feeds ausgeblendet hat, nicht die ganze Liste</string>
     <string name="aislist_mark_videos">Videos markieren</string>

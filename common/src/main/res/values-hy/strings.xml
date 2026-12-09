@@ -1013,6 +1013,7 @@
     <string name="color_scheme_dark_blue">Մուգ կապույտ</string>
     <string name="color_scheme_dark_blue_oled">Մուգ կապույտ (OLED)</string>
     <string name="color_scheme_electric_blue">Էլեկտրական կապույտ</string>
+    <string name="color_scheme_electric_blue_gradient">Էլեկտրական կապույտ անցում</string>
     <string name="player_speed_per_channel">Յուրաքանչյուր ալիքի համար</string>
     <string name="disable_popular_searches">Անջատել հայտնի որոնման հարցումները</string>
     <string name="copy_settings_from_account">Պատճենել կարգավորումները այլ հաշվից</string>
