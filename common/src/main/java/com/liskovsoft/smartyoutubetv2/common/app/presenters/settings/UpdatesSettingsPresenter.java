@@ -42,6 +42,11 @@ public class UpdatesSettingsPresenter extends BasePresenter<Void> {
      * Of the panel as the settings opened it, e.g. "Updates - Release notes": the same when it's opened again after the notes
      */
     private boolean mIsNestedTitles;
+    /**
+     * Where the panel is, for a page (e.g. "Settings - Updates", see AppDialogPresenter.setTitlePath): the same when it's opened
+     * again after the notes
+     */
+    private CharSequence mTitlePath;
 
     private UpdatesSettingsPresenter(Context context) {
         super(context);
@@ -63,9 +68,12 @@ public class UpdatesSettingsPresenter extends BasePresenter<Void> {
     private void show(boolean isReleaseNotesFocused) {
         AppDialogPresenter settingsPresenter = AppDialogPresenter.instance(getContext());
 
+        // Closed while the releases load (see loadReleases): they aren't asked for anymore. Loaded later, they opened over
+        // whatever dialog was shown by then, e.g. the page of another card.
         settingsPresenter.showPanel(getContext().getString(R.string.settings_updates),
-                rows -> appendRows(rows, isReleaseNotesFocused), null);
+                rows -> appendRows(rows, isReleaseNotesFocused), () -> RxHelper.disposeActions(sReleasesAction));
         mIsNestedTitles = settingsPresenter.isNestedTitlesEnabled();
+        mTitlePath = settingsPresenter.getTitlePath();
     }
 
     /**
@@ -80,8 +88,7 @@ public class UpdatesSettingsPresenter extends BasePresenter<Void> {
                 optionItem -> mUpdateChecker.setUpdateCheckEnabled(optionItem.isSelected()),
                 mUpdateChecker.isUpdateCheckEnabled()));
 
-        settingsPresenter.appendSingleButton(UiOptionItem.from(getContext().getString(R.string.check_for_updates),
-                option -> AppUpdatePresenter.instance(getContext()).start(true)));
+        settingsPresenter.appendSingleButton(AppUpdatePresenter.createCheckButton(getContext()));
 
         appendUpdateSource(settingsPresenter);
 
@@ -185,11 +192,18 @@ public class UpdatesSettingsPresenter extends BasePresenter<Void> {
             return;
         }
 
+        // The panel closes as the notes open (a dialog doesn't stay under another screen, see AppDialogActivity.onUserLeaveHint):
+        // a page of the modern skins is opened again as one, not as their side panel
+        boolean isPage = AppDialogPresenter.instance(getContext()).isPage();
+
         // Back to the list on this release, over the Updates panel
-        ReleaseNotesPresenter.instance(getContext()).show(release, () -> showOverMenu(() -> showReleases(releases, release)));
+        ReleaseNotesPresenter.instance(getContext()).show(release, () -> showOverMenu(() -> showReleases(releases, release), isPage));
     }
 
-    private void showOverMenu(Runnable showList) {
+    /**
+     * @param isPage the panel was a page (see AppDialogPresenter.isPage): opened again as one, where it was
+     */
+    private void showOverMenu(Runnable showList, boolean isPage) {
         AppDialogPresenter presenter = AppDialogPresenter.instance(getContext());
 
         if (presenter.isDialogShown()) {
@@ -201,10 +215,15 @@ public class UpdatesSettingsPresenter extends BasePresenter<Void> {
         // Posted: the menu is added to the stack first.
         presenter.setOnStart(() -> Utils.post(showList));
         presenter.enableNestedTitles(mIsNestedTitles);
+        presenter.setTitlePath(mTitlePath);
+        presenter.enablePage(isPage);
         try {
             show(true);
         } finally {
+            // Only the panel opened right away
             presenter.enableNestedTitles(false);
+            presenter.setTitlePath(null);
+            presenter.enablePage(false);
         }
     }
 }

@@ -30,6 +30,7 @@ public class UiOptionItem implements OptionItem {
     private ChatReceiver mChatReceiver;
     private CommentsReceiver mCommentsReceiver;
     private Runnable mOnDescriptionChange;
+    private BusyState mBusyState;
     private String mIconUrl;
     private int mSwatchId = -1;
 
@@ -166,6 +167,16 @@ public class UiOptionItem implements OptionItem {
     @Override
     public void setOnDescriptionChange(Runnable onChange) {
         mOnDescriptionChange = onChange;
+    }
+
+    @Override
+    public void setBusyState(BusyState state) {
+        mBusyState = state;
+    }
+
+    @Override
+    public BusyState getBusyState() {
+        return mBusyState;
     }
 
     @Override

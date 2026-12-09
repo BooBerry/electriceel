@@ -39,6 +39,7 @@ public class AppDialogPresenter extends BasePresenter<AppDialogView> implements 
     private boolean mIsNestedTitlesEnabled;
     private OptionItem mFocusedItem;
     private boolean mIsReplace;
+    private boolean mIsPage;
     private ItemMatcher mFocusedItemMatcher;
 
     /**
@@ -59,6 +60,7 @@ public class AppDialogPresenter extends BasePresenter<AppDialogView> implements 
     private boolean mBackupIsNestedTitlesEnabled;
     private OptionItem mBackupFocusedItem;
     private boolean mBackupIsReplace;
+    private boolean mBackupIsPage;
     /**
      * Builds the next dialog again (see setRebuild), and the shown one's
      */
@@ -123,6 +125,7 @@ public class AppDialogPresenter extends BasePresenter<AppDialogView> implements 
         mBackupIsNestedTitlesEnabled = mIsNestedTitlesEnabled;
         mBackupFocusedItem = mFocusedItem;
         mBackupIsReplace = mIsReplace;
+        mBackupIsPage = mIsPage;
         mBackupRebuild = mRebuild;
     }
 
@@ -135,6 +138,7 @@ public class AppDialogPresenter extends BasePresenter<AppDialogView> implements 
         mTitle = null;
         mFocusedItem = null;
         mIsReplace = false;
+        mIsPage = false;
         mRebuild = null;
     }
 
@@ -394,6 +398,32 @@ public class AppDialogPresenter extends BasePresenter<AppDialogView> implements 
     }
 
     /**
+     * The next dialog opens as a page in a skin that has them (see ModernDialogPageView), not as its side panel: e.g. a page
+     * opened again as it was, after another screen was over it (a dialog doesn't stay under one, see
+     * AppDialogActivity.onUserLeaveHint). The settings' own cards ask the page themselves (see ModernDialogActivity.requestPage).
+     * Of a dialog that opens a screen: one shown in the dialog that's there is shown as that one is.
+     */
+    public void enablePage(boolean enable) {
+        mIsPage = enable;
+    }
+
+    /**
+     * Of the dialog shown, see {@link #enablePage}
+     */
+    public boolean isPageEnabled() {
+        return mBackupIsPage;
+    }
+
+    /**
+     * The dialog shown is a page (see ModernDialogPageView), not a side panel
+     */
+    public boolean isPage() {
+        AppDialogView view = getView();
+
+        return view != null && view.isPage();
+    }
+
+    /**
      * Of the dialog shown: its rows
      */
     @VisibleForTesting
@@ -444,8 +474,19 @@ public class AppDialogPresenter extends BasePresenter<AppDialogView> implements 
         // Also check that current dialog almost closed (new view start is pending from a menu item)
         // Hmm. Maybe current dialog is pending. Check that view is null.
         // Also check that we aren't started the same view (nested dialog).
-        return (getViewManager().isVisible(getView()) && getView() != null && !getView().isPaused()) ||
+        AppDialogView view = getView();
+
+        return (view != null && isVisible(view) && !view.isPaused()) ||
                 getViewManager().isViewPending(AppDialogView.class);
+    }
+
+    /**
+     * A side panel is a fragment: ViewManager tells by its lifecycle. A page is a view, which ViewManager doesn't know (see
+     * ModernDialogPageView): it says so itself. Not counted, a page was shown only while its screen was pending, and what
+     * opens over it once it's loaded (e.g. the releases of Release notes) was dropped without a word.
+     */
+    private boolean isVisible(AppDialogView view) {
+        return getViewManager().isVisible(view) || (view.isPage() && view.isShown());
     }
 
     public boolean isCommentsDialogShown() {
