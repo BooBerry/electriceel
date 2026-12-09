@@ -17,6 +17,7 @@ import android.view.Window;
 import android.view.WindowManager;
 
 import androidx.annotation.Nullable;
+import androidx.annotation.VisibleForTesting;
 import androidx.core.content.ContextCompat;
 
 import com.liskovsoft.sharedutils.mylogger.Log;
@@ -55,6 +56,10 @@ public class UhdHelper {
      */
     private WeakReference<Window> mTargetWindow = new WeakReference<>(null);
     private int currentOverlayStatus;
+    /**
+     * Amazon's overlay was asked for (see showOptimizingOverlay), and not taken down since
+     */
+    private boolean mIsOverlayShown;
     public final static String MODESWITCH_OVERLAY_ENABLE = "com.amazon.tv.notification.modeswitch_overlay.action.ENABLE";
     public final static String MODESWITCH_OVERLAY_DISABLE = "com.amazon.tv.notification.modeswitch_overlay.action.DISABLE";
     public final static String MODESWITCH_OVERLAY_EXTRA_STATE = "com.amazon.tv.notification.modeswitch_overlay.extra.STATE";
@@ -210,7 +215,9 @@ public class UhdHelper {
          */
         @TargetApi(17)
         private void doPostModeSetCleanup() {
-            if (currentOverlayStatus != OVERLAY_STATE_DISMISSED) {
+            // FIX: or asked for, its state not told yet: the switch called off in its first 2 s (see cancelPendingSwitch), or its
+            // broadcast not come, left Amazon's overlay on the screen
+            if (currentOverlayStatus != OVERLAY_STATE_DISMISSED || mIsOverlayShown) {
                 Log.i(TAG, "Tearing down the overlay Post mode switch attempt.");
                 currentOverlayStatus = OVERLAY_STATE_DISMISSED;
                 hideOptimizingOverlay();
@@ -319,6 +326,12 @@ public class UhdHelper {
     @TargetApi(17)
     private Display getCurrentDisplay() {
         if (mContext == null) return null;
+        // FIX: the default display, as the window's mode and the refresh rate asked for are of it (see getStandInRefreshRate): the
+        // first one listed was taken
+        Display defaultDisplay = mDisplayManager.getDisplay(Display.DEFAULT_DISPLAY);
+        if (defaultDisplay != null) {
+            return defaultDisplay;
+        }
         Display[] displays = mDisplayManager.getDisplays();
         if (displays == null || displays.length == 0) {
             Log.e(TAG, "ERROR on device to get the display");
@@ -326,6 +339,14 @@ public class UhdHelper {
         }
         //assuming the 1st display is the actual display.
         return displays[0];
+    }
+
+    /**
+     * The display switched (see getCurrentDisplay): yes if it isn't known
+     */
+    private boolean isCurrentDisplay(int displayId) {
+        Display display = getCurrentDisplay();
+        return display == null || display.getDisplayId() == displayId;
     }
 
     /**
@@ -425,7 +446,9 @@ public class UhdHelper {
         //Let the handler know what modeId onDisplayChanged callback event to look for
         mWorkHandler.setExpectedMode(modeId, requestedMode);
         //mContext.registerReceiver(overlayStateChangeReceiver, new IntentFilter(MODESWITCH_OVERLAY_STATE_CHANGED));
-        ContextCompat.registerReceiver(mContext, overlayStateChangeReceiver, new IntentFilter(MODESWITCH_OVERLAY_STATE_CHANGED), ContextCompat.RECEIVER_NOT_EXPORTED);
+        // FIX: exported: the broadcast is Amazon's system app's, another app's. Not exported, Android 13+ dropped it, and each UHD switch
+        // waited out the overlay's 2 s (see INTERSTITIAL_TIMEOUT_MSG).
+        ContextCompat.registerReceiver(mContext, overlayStateChangeReceiver, new IntentFilter(MODESWITCH_OVERLAY_STATE_CHANGED), ContextCompat.RECEIVER_EXPORTED);
         mDisplayListener = new DisplayManager.DisplayListener() {
             @Override
             public void onDisplayAdded(int displayId) {
@@ -437,6 +460,12 @@ public class UhdHelper {
 
             @Override
             public void onDisplayChanged(int displayId) {
+                // FIX: the display switched only: another one's change (e.g. a virtual or presentation display) was taken for it, and
+                // told as a mode reported that wasn't the one asked for
+                if (!isCurrentDisplay(displayId)) {
+                    return;
+                }
+
                 Display display = mDisplayManager.getDisplay(displayId);
                 if (display != null) {
                     Log.i(TAG, "onDisplayChanged. id= " + displayId + " " + display.toString());
@@ -471,6 +500,14 @@ public class UhdHelper {
         } else {
             initModeChange(modeId, attributeFlags);
         }
+    }
+
+    /**
+     * How long the switch asked for waits before the window asks for its mode, in ms: Amazon's overlay shown first (see
+     * showInterstitial), 0 for none
+     */
+    public long getSwitchStartDelayMs() {
+        return mIsSetModeInProgress.get() && showInterstitial && !isInterstitialFadeReceived ? SHOW_INTERSTITIAL_TIMEOUT_DELAY_MS : 0;
     }
 
     /**
@@ -660,6 +697,27 @@ public class UhdHelper {
     }
 
     /**
+     * The window asks for the mode the display is in, whether or not it was asking for one: for a mode the video plays in that the system
+     * made for it (see DisplaySyncHelper#syncDisplayMode), as for one asked for
+     */
+    public static void pinPreferredDisplayModeId(Window window, int modeId) {
+        if (window == null || modeId == 0) {
+            return;
+        }
+
+        WindowManager.LayoutParams params = window.getAttributes();
+
+        if (params.preferredDisplayModeId == modeId) {
+            return;
+        }
+
+        Log.i(TAG, "Window asked for mode id " + params.preferredDisplayModeId + ", now " + modeId + " (the one the display is in)");
+        params.preferredDisplayModeId = modeId;
+        setPreferredRefreshRate(window, params);
+        window.setAttributes(params);
+    }
+
+    /**
      * Takes back the mode asked for the window (see setPreferredDisplayModeId): the display is the system's to choose again once the
      * window has been laid out
      *
@@ -783,6 +841,16 @@ public class UhdHelper {
     }
 
     /**
+     * Forgets the size of the default mode (see setDefaultModeSize): for tests, with what was read of the display (see
+     * AutoFrameRateHelper#resetInstance)
+     */
+    @VisibleForTesting
+    public static void resetDefaultModeSize() {
+        sDefaultModeWidth = 0;
+        sDefaultModeHeight = 0;
+    }
+
+    /**
      * See syncPreferredRefreshRate. Sets the params only, true if they changed: they're for the window to be given.
      */
     private static boolean setPreferredRefreshRate(Window window, WindowManager.LayoutParams params) {
@@ -862,16 +930,11 @@ public class UhdHelper {
                 attributeFlagField = cLayoutParams.getDeclaredField(sPreferredDisplayModeIdFieldName);
             }
 
-            // ensure mode is not set
-            int currentModeId = attributeFlagField.getInt(mWindowAttributes);
-            if (currentModeId != modeId) {
-                // attempt mode switch
-                attributeFlagField.setInt(mWindowAttributes, modeId);
-                setPreferredRefreshRate(targetWindow, mWindowAttributes);
-                targetWindow.setAttributes(mWindowAttributes);
-            } else if (setPreferredRefreshRate(targetWindow, mWindowAttributes)) {
-                targetWindow.setAttributes(mWindowAttributes);
-            }
+            // attempt mode switch. FIX: given to the window even if it asked for it already (e.g. a switch before that timed out, or
+            // asked for while the player was hidden): the switch waited for its report with nothing asked, till its timeout.
+            attributeFlagField.setInt(mWindowAttributes, modeId);
+            setPreferredRefreshRate(targetWindow, mWindowAttributes);
+            targetWindow.setAttributes(mWindowAttributes);
         } catch (Exception e) {
             Log.e(TAG, "error getting field", e);
             // send and cleanup receivers/callback listeners
@@ -887,6 +950,7 @@ public class UhdHelper {
      * Send the broadcast to show overlay display
      */
     private void showOptimizingOverlay() {
+        mIsOverlayShown = true;
         final Intent overlayIntent = new Intent(MODESWITCH_OVERLAY_ENABLE);
         mContext.sendBroadcast(overlayIntent);
         Log.i(TAG, "Sending the broadcast to display overlay");
@@ -896,6 +960,7 @@ public class UhdHelper {
      * Send the broadcast to hide overlay display if showing.
      */
     private void hideOptimizingOverlay() {
+        mIsOverlayShown = false;
         final Intent overlayIntent = new Intent(MODESWITCH_OVERLAY_DISABLE);
         mContext.sendBroadcast(overlayIntent);
         Log.i(TAG, "Sending the broadcast to hide display overlay");

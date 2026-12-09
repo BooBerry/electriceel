@@ -310,6 +310,10 @@ public final class VideoStarts {
      */
     public static final String MODE_SWITCH_REPORTED = "reported";
     public static final String MODE_SWITCH_TIMED_OUT = "timed out";
+    /**
+     * Made by the system for the surface's frame rate before the app asked for it (see AutoFrameRateController#onSystemSwitchMade)
+     */
+    public static final String MODE_SWITCH_BY_SYSTEM = "made by the system";
     private static final int MAX_MODE_REPORTS = 3;
     private static final String APP_PACKAGE = "com.liskovsoft.smartyoutubetv2.";
     /**

@@ -1354,17 +1354,20 @@ public class PlayerUIController extends BasePlayerController {
         if (buttonState == PlayerUI.BUTTON_OFF) {
             getPlayerData().setVideoOff(true);
             getPlayer().setFormat(FormatItem.NO_VIDEO);
+            // FIX: no frames to match: the original mode restored, the surface's frame rate cleared (see AutoFrameRateController#skipAfr).
+            // They stayed the video's.
+            AutoFrameRateController afrController = getController(AutoFrameRateController.class);
+
+            if (afrController != null && getPlayerData().isAfrEnabled()) {
+                afrController.applyAfr();
+            }
         } else {
             getPlayerData().setVideoOff(false);
 
             FormatItem tempFormat = getPlayerData().getTempVideoFormat();
             getPlayer().setFormat(tempFormat != null ? tempFormat : getPlayerData().getFormat(FormatItem.TYPE_VIDEO));
-            // The display wasn't matched to a video loaded with no video track (see AutoFrameRateController#skipAfr)
-            AutoFrameRateController afrController = getController(AutoFrameRateController.class);
-
-            if (afrController != null) {
-                afrController.applyAfr();
-            }
+            // The display wasn't matched to a video loaded with no video track (see AutoFrameRateController#skipAfr). FIX: once the video
+            // track is back (see AutoFrameRateController#onTrackChanged): applied here, there was none yet, and it stayed so.
         }
 
         applyAudioOnlyButtonState();

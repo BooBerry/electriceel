@@ -380,6 +380,13 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
             if (afrController != null && isResumed()) {
                 afrController.onPlayerShown();
             }
+        } else {
+            // FIX: into PIP: Android doesn't switch the display for it (see AutoFrameRateController#onPlayerHidden)
+            AutoFrameRateController afrController = mPlaybackPresenter.getController(AutoFrameRateController.class);
+
+            if (afrController != null) {
+                afrController.onPlayerHidden();
+            }
         }
 
         updateCards(isControlsOverlayVisible());

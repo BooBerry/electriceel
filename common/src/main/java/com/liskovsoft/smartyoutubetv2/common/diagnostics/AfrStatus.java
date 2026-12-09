@@ -74,8 +74,9 @@ public final class AfrStatus {
             return String.format(Locale.US, "Engaged: %s (%dx)", rates, multiple);
         }
 
-        // Each frame shown for the same time on average, but one repeated or skipped now and then: how often
-        float slipPerSecond = multiple >= 1 ? Math.abs(refreshRate / multiple - frameRate) : frameRate;
+        // Each frame shown for the same time on average, but one held a refresh more or less now and then: how often. FIX: in refreshes,
+        // not frames: 23.976 fps on 48 Hz slips every 21 s (a refresh over 500 frames), not 42 (a frame, two refreshes).
+        float slipPerSecond = multiple >= 1 ? Math.abs(refreshRate - multiple * frameRate) : frameRate;
         float slipEverySeconds = 1 / slipPerSecond;
 
         if (multiple >= 1 && slipEverySeconds >= 1) {
@@ -145,6 +146,20 @@ public final class AfrStatus {
                 + (strategy == VideoFrameRateHint.CHANGE_FRAME_RATE_ALWAYS ? ", always" : ", only if seamless");
 
         return failed ? result + " (Android refused the call)" : result;
+    }
+
+    /**
+     * The backend's part for the surface's frame rate (see AutoFrameRateController#describeBackend)
+     */
+    public static final String SURFACE_FRAME_RATE_BACKEND = " + Surface.setFrameRate";
+
+    /**
+     * The backend as the debug overlay shows it. FIX: without the surface's frame rate where it can't switch the display (see
+     * isSurfaceFrameRateUsable): "+ Surface.setFrameRate" was told over its row's "Not used".
+     */
+    @Nullable
+    public static String describeBackend(@Nullable String backend, boolean isSurfaceFrameRateUsable) {
+        return backend != null && !isSurfaceFrameRateUsable ? backend.replace(SURFACE_FRAME_RATE_BACKEND, "") : backend;
     }
 
     /**

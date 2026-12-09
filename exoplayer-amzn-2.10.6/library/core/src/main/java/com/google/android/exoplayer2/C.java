@@ -835,6 +835,13 @@ public final class C {
   public static final int MSG_SET_VIDEO_FRAME_RATE_HINT = 8;
 
   /**
+   * MOD: the frame rate hint (see {@link #MSG_SET_VIDEO_FRAME_RATE_HINT}) is of the video before: a
+   * surface given before the next hint is told none, the one there keeps what it was told. No
+   * payload.
+   */
+  public static final int MSG_FORGET_VIDEO_FRAME_RATE_HINT = 9;
+
+  /**
    * Applications or extensions may define custom {@code MSG_*} constants that can be passed to
    * {@link Renderer}s. These custom constants must be greater than or equal to this value.
    */

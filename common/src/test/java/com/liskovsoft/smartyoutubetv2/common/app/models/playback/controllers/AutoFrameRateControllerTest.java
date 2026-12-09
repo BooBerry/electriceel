@@ -1,7 +1,11 @@
 package com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers;
 
+import android.app.Activity;
+import android.content.Intent;
+
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionCategory;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.FrameRateMeter;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.ExoFormatItem;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
@@ -9,6 +13,7 @@ import com.liskovsoft.smartyoutubetv2.common.autoframerate.AutoFrameRateHelper;
 import com.liskovsoft.smartyoutubetv2.common.autoframerate.ModeSyncManager;
 import com.liskovsoft.smartyoutubetv2.common.autoframerate.internal.DisplaySyncHelper;
 import com.liskovsoft.smartyoutubetv2.common.autoframerate.internal.DisplayHolder.Mode;
+import com.liskovsoft.smartyoutubetv2.common.autoframerate.internal.UhdHelper;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.AfrStatus;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
@@ -17,10 +22,13 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowLooper;
+
+import static org.robolectric.Shadows.shadowOf;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Proxy;
@@ -49,6 +57,8 @@ public class AutoFrameRateControllerTest {
     private boolean mSavedAfrEnabled;
     private boolean mSavedKeepMode;
     private boolean mSavedDoubleRate;
+    private boolean mSavedVideoOff;
+    private boolean mSavedFpsCorrection;
     private FormatItem mVideoFormat;
     private Video mVideo;
 
@@ -58,6 +68,8 @@ public class AutoFrameRateControllerTest {
         mSavedAfrEnabled = getPlayerData().isAfrEnabled();
         mSavedKeepMode = getPlayerData().isAfrKeepModeEnabled();
         mSavedDoubleRate = getPlayerData().isDoubleRefreshRateEnabled();
+        mSavedVideoOff = getPlayerData().isVideoOff();
+        mSavedFpsCorrection = getPlayerData().isAfrFpsCorrectionEnabled();
         getPlayerData().setAfrPauseMs(0);
     }
 
@@ -72,12 +84,15 @@ public class AutoFrameRateControllerTest {
         getPlayerData().setAfrSkipRefreshRate(60_000, false);
         getPlayerData().setAfrSkipRefreshRate(30_000, false);
         getPlayerData().setDoubleRefreshRateEnabled(mSavedDoubleRate);
+        getPlayerData().setVideoOff(mSavedVideoOff);
+        getPlayerData().setAfrFpsCorrectionEnabled(mSavedFpsCorrection);
         AfrStatus.onBackend(null);
         ModeSyncManager.instance().clearKeptMode();
         setOriginalMode(null);
         AutoFrameRateHelper.resetInstance(); // a display read (see aSkippedRefreshRateIsToldAsTheRefreshRate) isn't left to the next tests
         Utils.sHandler.removeCallbacksAndMessages(null);
         AfrStatus.onModeSwitch(null); // what the overlay was told isn't left to the next tests
+        FrameRateMeter.setOnMeasured(null); // set by onInit
     }
 
     @Test
@@ -227,10 +242,7 @@ public class AutoFrameRateControllerTest {
     public void aLateReportWaitsTheWholeTimeoutAgain() throws Exception {
         TestController controller = new TestController(true);
 
-        for (int i = 0; i < AutoFrameRateController.UNCONFIRMED_SWITCHES; i++) {
-            controller.onModeStart(MODE_50HZ, false);
-            ShadowLooper.idleMainLooper(5, TimeUnit.SECONDS);
-        }
+        switchUnreported(controller);
 
         controller.onModeStart(MODE_50HZ, false);
         ShadowLooper.idleMainLooper(2, TimeUnit.SECONDS);
@@ -249,10 +261,7 @@ public class AutoFrameRateControllerTest {
     public void aSwitchFoundMadeAtTheTimeoutIsntAReport() throws Exception {
         TestController controller = new TestController(true);
 
-        for (int i = 0; i < AutoFrameRateController.UNCONFIRMED_SWITCHES; i++) {
-            controller.onModeStart(MODE_50HZ, false);
-            ShadowLooper.idleMainLooper(5, TimeUnit.SECONDS);
-        }
+        switchUnreported(controller);
 
         controller.onModeStart(MODE_50HZ, false);
         ShadowLooper.idleMainLooper(2, TimeUnit.SECONDS);
@@ -335,10 +344,7 @@ public class AutoFrameRateControllerTest {
     public void aDisplayThatNeverReportsIsWaitedForLess() throws Exception {
         TestController controller = new TestController(true);
 
-        for (int i = 0; i < AutoFrameRateController.UNCONFIRMED_SWITCHES; i++) {
-            controller.onModeStart(MODE_50HZ, false);
-            ShadowLooper.idleMainLooper(5, TimeUnit.SECONDS);
-        }
+        switchUnreported(controller);
 
         mPlayWhenReady.clear();
         controller.onModeStart(MODE_50HZ, false);
@@ -360,6 +366,7 @@ public class AutoFrameRateControllerTest {
             controller.mIsPlayerShown = false;
             ShadowLooper.idleMainLooper(5, TimeUnit.SECONDS);
             controller.mIsPlayerShown = true;
+            controller.onModeEnd(false); // not counted at the switch's end either
         }
 
         mPlayWhenReady.clear();
@@ -376,10 +383,7 @@ public class AutoFrameRateControllerTest {
     public void aReportedSwitchWaitsTheWholeTimeoutAgain() throws Exception {
         TestController controller = new TestController(true);
 
-        for (int i = 0; i < AutoFrameRateController.UNCONFIRMED_SWITCHES; i++) {
-            controller.onModeStart(MODE_50HZ, false);
-            ShadowLooper.idleMainLooper(5, TimeUnit.SECONDS);
-        }
+        switchUnreported(controller);
 
         controller.onModeStart(MODE_50HZ, false);
         controller.onModeEnd(true);
@@ -1255,10 +1259,7 @@ public class AutoFrameRateControllerTest {
     public void theHoldAtALoadWaitsForTheFrameRateTimedToo() throws Exception {
         TestController unconfirmed = new TestController(true);
 
-        for (int i = 0; i < AutoFrameRateController.UNCONFIRMED_SWITCHES; i++) {
-            unconfirmed.onModeStart(MODE_50HZ, false);
-            ShadowLooper.idleMainLooper(5, TimeUnit.SECONDS);
-        }
+        switchUnreported(unconfirmed);
 
         keepModeSetUp(false);
         setDisplayRates(60f, 60_000f / 1_001f);
@@ -1431,6 +1432,575 @@ public class AutoFrameRateControllerTest {
         return false;
     }
 
+    /**
+     * Switches the display didn't report: each hold times out, then the switch's own timeout (15 s) finds it made (see
+     * DisplaySyncHelper#onModeChanged)
+     */
+    private void switchUnreported(TestController controller) {
+        for (int i = 0; i < AutoFrameRateController.UNCONFIRMED_SWITCHES; i++) {
+            controller.onModeStart(MODE_50HZ, false);
+            ShadowLooper.idleMainLooper(5, TimeUnit.SECONDS);
+            controller.onModeEnd(false);
+        }
+    }
+
+    /**
+     * Audit 1: the system switched the display for the surface's frame rate (seamless, e.g. HDMI QMS) as the video loaded: the AFR is
+     * applied then, not half a second on, and the switch is told as made, not as "No switch: ... matches"
+     */
+    @Test
+    public void aSwitchTheSystemMakesIsAppliedForAtOnce() throws Exception {
+        TestController controller = new TestController(true);
+        controller.mIsModeSwitchComing = true;
+        controller.mSkipApply = true;
+        controller.mHintTarget = MODE_50HZ;
+        controller.mHintSent = true;
+        controller.mCurrentMode = MODE_60HZ;
+        controller.onVideoLoaded(null);
+        mPlayWhenReady.clear();
+
+        controller.mCurrentMode = MODE_50HZ; // the system's switch
+        ShadowLooper.idleMainLooper(100, TimeUnit.MILLISECONDS);
+
+        assertEquals(1, controller.mAfrApplied);
+
+        controller.onModeCancel("3840x2160@50 matches"); // the display in the video's mode already (see DisplaySyncHelper#syncDisplayMode)
+
+        assertEquals("Switched to " + UhdHelper.toShortResolution(MODE_50HZ) + " (seamless per Android)", AfrStatus.getModeSwitch());
+        assertEquals(Collections.singletonList(true), mPlayWhenReady);
+
+        ShadowLooper.idleMainLooper(1, TimeUnit.SECONDS);
+
+        assertEquals(1, controller.mAfrApplied); // not again at the delay
+    }
+
+    /**
+     * No switch of the system's: applied at the delay, as before
+     */
+    @Test
+    public void withoutASwitchOfTheSystemsTheAfrWaitsForTheDelay() throws Exception {
+        TestController controller = new TestController(true);
+        controller.mIsModeSwitchComing = true;
+        controller.mSkipApply = true;
+        controller.mHintTarget = MODE_50HZ;
+        controller.mHintSent = true;
+        controller.mCurrentMode = MODE_60HZ;
+        controller.onVideoLoaded(null);
+
+        ShadowLooper.idleMainLooper(400, TimeUnit.MILLISECONDS);
+
+        assertEquals(0, controller.mAfrApplied);
+
+        ShadowLooper.idleMainLooper(100, TimeUnit.MILLISECONDS);
+
+        assertEquals(1, controller.mAfrApplied);
+    }
+
+    /**
+     * Audit 2: loaded again during the hold, without the engine released (e.g. the same video): the play state the hold saved, not the
+     * player's pause event for it, is restored. The video stayed paused.
+     */
+    @Test
+    public void aVideoLoadedAgainDuringTheHoldPlays() throws Exception {
+        TestController controller = new TestController(true);
+        controller.mIsModeSwitchComing = true;
+        controller.mSkipApply = true;
+        controller.onVideoLoaded(null);
+        controller.getStateController().setPlayEnabled(false); // the player's pause event, from the hold
+        controller.getStateController().restorePlayState(); // the load again: waits for the hold
+        mPlayWhenReady.clear();
+        controller.mIsModeSwitchComing = false;
+
+        controller.onVideoLoaded(null);
+
+        assertEquals(Collections.singletonList(true), mPlayWhenReady);
+    }
+
+    /**
+     * Audit 2: loaded again during the hold, for a switch again: held on, not played a moment between the two holds
+     */
+    @Test
+    public void aVideoLoadedAgainForASwitchIsntPlayedBetweenTheHolds() throws Exception {
+        TestController controller = new TestController(true);
+        controller.mIsModeSwitchComing = true;
+        controller.mSkipApply = true;
+        controller.onVideoLoaded(null);
+        controller.getStateController().restorePlayState(); // the load again: waits for the hold
+        mPlayWhenReady.clear();
+
+        controller.onVideoLoaded(null);
+
+        assertEquals(Collections.singletonList(false), mPlayWhenReady);
+    }
+
+    /**
+     * Audit 2: paused by the user during the hold: stays paused once it's let go. The hold played over the pause.
+     */
+    @Test
+    public void aPausePressedDuringTheHoldIsKept() throws Exception {
+        TestController controller = new TestController(true);
+        controller.onModeStart(MODE_50HZ, false);
+
+        controller.onPauseClicked();
+        controller.onModeEnd(true);
+
+        assertEquals(Arrays.asList(false, false), mPlayWhenReady);
+    }
+
+    @Test
+    public void aPausePressedDuringThePauseIsKept() throws Exception {
+        getPlayerData().setAfrPauseMs(3_000);
+        TestController controller = new TestController(true);
+        controller.onModeStart(MODE_50HZ, false);
+
+        controller.onPauseClicked();
+        ShadowLooper.idleMainLooper(3, TimeUnit.SECONDS);
+
+        assertEquals(Arrays.asList(false, false), mPlayWhenReady);
+    }
+
+    @Test
+    public void aPlayPressedDuringTheHoldIsKept() throws Exception {
+        TestController controller = new TestController(false);
+        controller.onModeStart(MODE_50HZ, false);
+
+        controller.onPlayClicked();
+        controller.onModeEnd(true);
+
+        assertEquals(Arrays.asList(false, true), mPlayWhenReady);
+    }
+
+    /**
+     * Audit 2: the player closed during the hold: its block of the play state isn't left for the next player's load
+     */
+    @Test
+    public void thePlayerClosedDuringTheHoldLeavesNoBlock() throws Exception {
+        TestController controller = new TestController(true);
+        controller.mIsModeSwitchComing = true;
+        controller.mSkipApply = true;
+        controller.onVideoLoaded(null);
+
+        controller.onFinish();
+        controller.getStateController().restorePlayState(); // the next load
+
+        assertEquals(Arrays.asList(false, true), mPlayWhenReady);
+    }
+
+    /**
+     * Audit 3: a card's preview stopped isn't the player's: no stop for the AFR daemon (see TvQuickActions#sendStopAFR)
+     */
+    @Test
+    public void aCardPreviewStoppedDoesntStopTheAfrDaemon() throws Exception {
+        getPlayerData().setAfrEnabled(true);
+        TestController controller = new TestController(true);
+        controller.mIsEmbed = true;
+
+        controller.onEngineReleased();
+        ShadowLooper.idleMainLooper(1, TimeUnit.SECONDS);
+
+        assertFalse(isAfrStopSent());
+    }
+
+    /**
+     * Audit 3: the stop for the engine released isn't sent once a video is loaded: it undid the start for the video
+     */
+    @Test
+    public void theAfrDaemonIsntStoppedForAVideoLoadedSoon() throws Exception {
+        getPlayerData().setAfrEnabled(true);
+        TestController controller = new TestController(true);
+        controller.mSkipApply = true;
+
+        controller.onEngineReleased();
+        controller.onVideoLoaded(null);
+        ShadowLooper.idleMainLooper(1, TimeUnit.SECONDS);
+
+        assertFalse(isAfrStopSent());
+    }
+
+    /**
+     * The player's engine released, no video after: the stop is sent, as before
+     */
+    @Test
+    public void thePlayerLeftStopsTheAfrDaemon() throws Exception {
+        getPlayerData().setAfrEnabled(true);
+        TestController controller = new TestController(true);
+
+        controller.onEngineReleased();
+        ShadowLooper.idleMainLooper(1, TimeUnit.SECONDS);
+
+        assertTrue(isAfrStopSent());
+    }
+
+    private static boolean isAfrStopSent() {
+        for (Intent intent : shadowOf(RuntimeEnvironment.getApplication()).getBroadcastIntents()) {
+            if (intent.getAction() != null && intent.getAction().endsWith(".STOP_AFR")) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Audit 5: into PIP during the hold: let go, the switch called off. The PIP video stayed still till the timeout (5 s).
+     */
+    @Test
+    public void theHoldIsLetGoInPip() throws Exception {
+        TestController controller = new TestController(true);
+        controller.onModeStart(MODE_50HZ, false);
+        controller.mSwitchesCancelled = 0;
+
+        controller.onPlayerHidden();
+
+        assertEquals(Arrays.asList(false, true), mPlayWhenReady);
+        assertEquals(1, controller.mSwitchesCancelled);
+    }
+
+    @Test
+    public void thePauseIsLetGoInPip() throws Exception {
+        getPlayerData().setAfrPauseMs(3_000);
+        TestController controller = new TestController(true);
+        controller.onModeStart(MODE_50HZ, false);
+
+        controller.onPlayerHidden();
+
+        assertEquals(Arrays.asList(false, true), mPlayWhenReady);
+    }
+
+    /**
+     * Audit 6: the video's track changed to one the display's mode doesn't show evenly (e.g. Audio only turned off, another quality):
+     * held for and switched again
+     */
+    @Test
+    public void aTrackOfAnotherModeIsSwitchedFor() throws Exception {
+        TestController controller = trackSetUp();
+
+        controller.onTrackChanged(ExoFormatItem.fromVideoSpec("3840,2160,25,vp9", false));
+
+        assertEquals(Collections.singletonList(false), mPlayWhenReady);
+
+        ShadowLooper.idleMainLooper(500, TimeUnit.MILLISECONDS);
+
+        assertEquals(1, controller.mAfrApplied);
+    }
+
+    /**
+     * One the display's mode shows evenly (e.g. 30 fps on 60 Hz): no switch for it
+     */
+    @Test
+    public void aTrackPlayedEvenlyIsntSwitchedFor() throws Exception {
+        TestController controller = trackSetUp();
+        controller.mPlayedEvenly = true;
+
+        controller.onTrackChanged(ExoFormatItem.fromVideoSpec("3840,2160,30,vp9", false));
+        ShadowLooper.idleMainLooper(500, TimeUnit.MILLISECONDS);
+
+        assertEquals(Collections.emptyList(), mPlayWhenReady);
+        assertEquals(0, controller.mAfrApplied);
+    }
+
+    @Test
+    public void aTrackOfTheModeIsntSwitchedFor() throws Exception {
+        TestController controller = trackSetUp();
+        controller.mTargetMode = MODE_60HZ;
+
+        controller.onTrackChanged(ExoFormatItem.fromVideoSpec("3840,2160,60,vp9", false));
+        ShadowLooper.idleMainLooper(500, TimeUnit.MILLISECONDS);
+
+        assertEquals(0, controller.mAfrApplied);
+    }
+
+    /**
+     * Changed during the hold: looked at once it's let go
+     */
+    @Test
+    public void aTrackChangedDuringTheHoldIsSwitchedForOnceLetGo() throws Exception {
+        TestController controller = trackSetUp();
+        FormatItem track = ExoFormatItem.fromVideoSpec("3840,2160,25,vp9", false);
+        mVideoFormat = track;
+        controller.onModeStart(MODE_60HZ, false);
+
+        controller.onTrackChanged(track);
+        ShadowLooper.idleMainLooper(500, TimeUnit.MILLISECONDS);
+
+        assertEquals(0, controller.mAfrApplied);
+
+        controller.onModeEnd(true);
+        ShadowLooper.idleMainLooper(500, TimeUnit.MILLISECONDS);
+
+        assertEquals(1, controller.mAfrApplied);
+    }
+
+    /**
+     * The video loaded, the AFR applied, the display in 60 Hz, a 50 Hz mode for the next track
+     */
+    private TestController trackSetUp() throws Exception {
+        getPlayerData().setAfrEnabled(true);
+        TestController controller = new TestController(true);
+        controller.mSkipApply = true;
+        controller.onVideoLoaded(null);
+        ShadowLooper.idleMainLooper(500, TimeUnit.MILLISECONDS);
+        controller.mAfrApplied = 0;
+        mPlayWhenReady.clear();
+        controller.mIsAppAfrActive = true;
+        controller.mCurrentMode = MODE_60HZ;
+        controller.mTargetMode = MODE_50HZ;
+
+        return controller;
+    }
+
+    /**
+     * Audit 6: Audio only: nothing to see, the sound isn't stopped for the display's switch
+     */
+    @Test
+    public void audioOnlyIsntHeldForASwitch() throws Exception {
+        getPlayerData().setVideoOff(true);
+        TestController controller = new TestController(true);
+
+        controller.onModeStart(MODE_50HZ, false);
+
+        assertEquals(Collections.emptyList(), mPlayWhenReady);
+    }
+
+    /**
+     * Audit 6: the video's format gone by the time the AFR is applied: told as no switch, the hold let go. It waited out its 5 s.
+     */
+    @Test
+    public void aFormatUnknownAtTheApplyLetsTheHoldGo() throws Exception {
+        getPlayerData().setAfrEnabled(true);
+        TestController controller = new TestController(true);
+        controller.mActivity = Robolectric.buildActivity(Activity.class).setup().get();
+        controller.mIsModeSwitchComing = true;
+        mVideo = new Video();
+        controller.onVideoLoaded(mVideo);
+
+        ShadowLooper.idleMainLooper(500, TimeUnit.MILLISECONDS);
+
+        assertEquals(Arrays.asList(false, true), mPlayWhenReady);
+        assertEquals("No switch: format unknown", AfrStatus.getModeSwitch());
+    }
+
+    /**
+     * Audit 8: a hold timed out while the switch goes on (5 s against its 15 s) is counted as not reported once the switch ends so
+     */
+    @Test
+    public void aHoldTimedOutIsCountedOnceTheSwitchEndsUnreported() throws Exception {
+        TestController controller = new TestController(true);
+        controller.onModeStart(MODE_50HZ, false);
+        ShadowLooper.idleMainLooper(5, TimeUnit.SECONDS);
+
+        assertEquals(0, controller.getUnconfirmedSwitches());
+
+        controller.onModeEnd(false);
+
+        assertEquals(1, controller.getUnconfirmedSwitches());
+    }
+
+    /**
+     * Audit 8: a switch the display refused isn't one it didn't report: two of a broken mode cut the holds of the modes that switch
+     */
+    @Test
+    public void aSwitchRefusedAfterTheHoldIsntCounted() throws Exception {
+        TestController controller = new TestController(true);
+        controller.onModeStart(MODE_50HZ, false);
+        ShadowLooper.idleMainLooper(5, TimeUnit.SECONDS);
+
+        controller.onModeError(MODE_50HZ); // as DisplaySyncHelper#onModeChanged tells it
+        controller.onModeEnd(false);
+
+        assertEquals(0, controller.getUnconfirmedSwitches());
+    }
+
+    /**
+     * Ended unreported while still held (e.g. for the video loaded again): counted once
+     */
+    @Test
+    public void aSwitchEndedUnreportedDuringAHoldIsCountedOnce() throws Exception {
+        TestController controller = new TestController(true);
+        controller.onModeStart(MODE_50HZ, false);
+        ShadowLooper.idleMainLooper(5, TimeUnit.SECONDS);
+        controller.mIsModeSwitchComing = true;
+        controller.mSkipApply = true;
+        controller.onVideoLoaded(null); // held again, the switch going on
+
+        controller.onModeEnd(false);
+
+        assertEquals(1, controller.getUnconfirmedSwitches());
+    }
+
+    /**
+     * Audit 8: another display (e.g. another TV or AVR) reports its switches or not on its own: the count starts again
+     */
+    @Test
+    public void theSwitchesNotReportedAreForgottenOnAnotherDisplay() throws Exception {
+        TestController controller = new TestController(true);
+        controller.mModesSignature = "3840x2160@60";
+        switchUnreported(controller);
+
+        assertEquals(AutoFrameRateController.UNCONFIRMED_SWITCHES, controller.getUnconfirmedSwitches());
+
+        controller.mModesSignature = "1920x1080@60";
+
+        assertEquals(0, controller.getUnconfirmedSwitches());
+    }
+
+    /**
+     * Audit 9: Amazon's overlay shown before the switch (see UhdHelper#getSwitchStartDelayMs) isn't taken from the hold
+     */
+    @Test
+    public void theHoldWaitsForAmazonsOverlayToo() throws Exception {
+        TestController controller = new TestController(true);
+        controller.mSwitchStartDelayMs = 2_000;
+        controller.onModeStart(MODE_50HZ, false);
+
+        ShadowLooper.idleMainLooper(5, TimeUnit.SECONDS);
+
+        assertEquals(Collections.singletonList(false), mPlayWhenReady);
+
+        ShadowLooper.idleMainLooper(2, TimeUnit.SECONDS);
+
+        assertEquals(Arrays.asList(false, true), mPlayWhenReady);
+    }
+
+    @Test
+    public void thePauseWaitsForAmazonsOverlayToo() throws Exception {
+        getPlayerData().setAfrPauseMs(3_000);
+        TestController controller = new TestController(true);
+        controller.mSwitchStartDelayMs = 2_000;
+        controller.onModeStart(MODE_50HZ, false);
+
+        ShadowLooper.idleMainLooper(3, TimeUnit.SECONDS);
+
+        assertEquals(Collections.singletonList(false), mPlayWhenReady);
+
+        ShadowLooper.idleMainLooper(2, TimeUnit.SECONDS);
+
+        assertEquals(Arrays.asList(false, true), mPlayWhenReady);
+    }
+
+    /**
+     * Audit 11: a setting changed in the AFR panel of the player's button applies with the AFR as it closes
+     */
+    @Test
+    public void aSettingChangedInThePanelIsAppliedWithTheAfr() throws Exception {
+        TestController controller = new TestController(true);
+        AutoFrameRateHelper helper = AutoFrameRateHelper.instance(null);
+        helper.setFpsCorrectionEnabled(mSavedFpsCorrection);
+        getPlayerData().setAfrFpsCorrectionEnabled(!mSavedFpsCorrection);
+
+        controller.applyAfr();
+
+        assertEquals(!mSavedFpsCorrection, helper.isFpsCorrectionEnabled());
+    }
+
+    /**
+     * Audit 11: the AFR turned off while the player was away: applied as it's back, the display restored
+     */
+    @Test
+    public void theAfrTurnedOffWhileAwayIsAppliedOnResume() throws Exception {
+        getPlayerData().setAfrEnabled(true);
+        TestController controller = new TestController(true);
+        controller.onVideoLoaded(null);
+        ShadowLooper.idleMainLooper(500, TimeUnit.MILLISECONDS);
+        getPlayerData().setAfrEnabled(false);
+        controller.mAfrApplied = 0;
+
+        controller.onViewResumed();
+
+        assertEquals(1, controller.mAfrApplied);
+    }
+
+    @Test
+    public void withTheAfrOffAllAlongNothingIsAppliedOnResume() throws Exception {
+        getPlayerData().setAfrEnabled(false);
+        TestController controller = new TestController(true);
+        controller.onVideoLoaded(null);
+        ShadowLooper.idleMainLooper(500, TimeUnit.MILLISECONDS);
+        controller.mAfrApplied = 0;
+
+        controller.onViewResumed();
+
+        assertEquals(0, controller.mAfrApplied);
+    }
+
+    /**
+     * Audit 17: with the AFR off the display isn't read at the player's start, nor the boot resolution written
+     */
+    @Test
+    public void theDisplayIsntReadAtTheStartWithTheAfrOff() throws Exception {
+        setDisplayRates(60f, 50f);
+        getPlayerData().setAfrEnabled(false);
+        TestController controller = new TestController(true);
+        controller.mActivity = Robolectric.buildActivity(Activity.class).setup().get();
+
+        controller.onInit();
+
+        assertNull(AutoFrameRateHelper.instance(null).getOriginalMode());
+    }
+
+    @Test
+    public void theDisplayIsReadAtTheStartWithTheAfrOn() throws Exception {
+        setDisplayRates(60f, 50f);
+        getPlayerData().setAfrEnabled(true);
+        TestController controller = new TestController(true);
+        controller.mActivity = Robolectric.buildActivity(Activity.class).setup().get();
+
+        controller.onInit();
+
+        assertNotNull(AutoFrameRateHelper.instance(null).getOriginalMode());
+    }
+
+    /**
+     * Audit 17: turned on after the player started: the display's mode before the first switch is saved as the original
+     */
+    @Test
+    public void theOriginalModeIsSavedWithTheAfrTurnedOnLater() throws Exception {
+        setDisplayRates(60f, 50f);
+        getPlayerData().setAfrEnabled(true);
+        TestController controller = new TestController(true);
+        controller.mActivity = Robolectric.buildActivity(Activity.class).setup().get();
+        mVideo = new Video();
+
+        controller.applyAfr();
+
+        assertNotNull(AutoFrameRateHelper.instance(null).getOriginalMode());
+    }
+
+    /**
+     * Audit 2: loaded again during the hold, for a pause of the user's this time (the setting changed): the pause's block is taken
+     * before the hold's is let go, not played a moment between
+     */
+    @Test
+    public void aVideoLoadedAgainFromTheHoldToThePauseIsntPlayedBetween() throws Exception {
+        TestController controller = new TestController(true);
+        controller.mIsModeSwitchComing = true;
+        controller.mSkipApply = true;
+        controller.onVideoLoaded(null);
+        controller.getStateController().restorePlayState(); // the load again: waits for the hold
+        getPlayerData().setAfrPauseMs(3_000);
+        mPlayWhenReady.clear();
+
+        controller.onVideoLoaded(null);
+
+        assertFalse(mPlayWhenReady.contains(true));
+    }
+
+    /**
+     * Audit 8: another switch asked for (here with the player hidden): the hold timed out before is forgotten, not counted at its end
+     */
+    @Test
+    public void aSwitchAskedForAgainForgetsTheHoldTimedOutBefore() throws Exception {
+        TestController controller = new TestController(true);
+        controller.onModeStart(MODE_50HZ, false);
+        ShadowLooper.idleMainLooper(5, TimeUnit.SECONDS);
+        controller.mIsPlayerShown = false;
+
+        controller.onModeStart(MODE_60HZ, false);
+        controller.onModeEnd(false);
+
+        assertEquals(0, controller.getUnconfirmedSwitches());
+    }
+
     private void keepModeSetUp(boolean keepMode) throws Exception {
         getPlayerData().setAfrEnabled(true);
         getPlayerData().setAfrKeepModeEnabled(keepMode);
@@ -1457,6 +2027,16 @@ public class AutoFrameRateControllerTest {
         private boolean mSkipApply;
         private boolean mIsPlayerShown = true;
         private int mSwitchesCancelled;
+        /**
+         * Overrides the mode worked out at a load (see updateHintAndBackend) when set
+         */
+        private Mode mHintTarget;
+        private Boolean mHintSent;
+        private Mode mTargetMode;
+        private boolean mPlayedEvenly;
+        private long mSwitchStartDelayMs;
+        private String mModesSignature;
+        private Activity mActivity;
 
         private TestController(boolean playEnabled) throws Exception {
             setAltContext(RuntimeEnvironment.getApplication());
@@ -1513,6 +2093,43 @@ public class AutoFrameRateControllerTest {
         @Override
         Mode getCurrentMode() {
             return mCurrentMode;
+        }
+
+        @Override
+        Mode updateHintAndBackend() {
+            Mode targetMode = super.updateHintAndBackend();
+
+            return mHintTarget != null ? mHintTarget : targetMode;
+        }
+
+        @Override
+        boolean isFrameRateHintSent() {
+            return mHintSent != null ? mHintSent : super.isFrameRateHintSent();
+        }
+
+        @Override
+        Mode getTargetMode(FormatItem format) {
+            return mTargetMode;
+        }
+
+        @Override
+        boolean isPlayedEvenly(FormatItem format) {
+            return mPlayedEvenly;
+        }
+
+        @Override
+        long getSwitchStartDelayMs() {
+            return mSwitchStartDelayMs;
+        }
+
+        @Override
+        String getModesSignature() {
+            return mModesSignature;
+        }
+
+        @Override
+        public Activity getActivity() {
+            return mActivity != null ? mActivity : super.getActivity();
         }
 
         @Override

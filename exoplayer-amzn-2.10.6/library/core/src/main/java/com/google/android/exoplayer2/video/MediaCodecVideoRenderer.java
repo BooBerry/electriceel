@@ -504,6 +504,11 @@ public class MediaCodecVideoRenderer extends MediaCodecRenderer {
       frameRateHintReceived = true;
       frameRateHint = (VideoFrameRateHint) message;
       updateSurfaceFrameRate();
+    } else if (messageType == C.MSG_FORGET_VIDEO_FRAME_RATE_HINT) {
+      // FIX: the video before's, not told a surface given before the next video's hint (e.g. the
+      // view's surface made again while it loads): the surface there keeps its own
+      frameRateHintReceived = false;
+      frameRateHint = null;
     } else {
       super.handleMessage(messageType, message);
     }
@@ -687,6 +692,13 @@ public class MediaCodecVideoRenderer extends MediaCodecRenderer {
       return;
     }
     Surface surface = this.surface;
+    Surface oldSurface = frameRateSurface;
+    if (oldSurface != null && oldSurface != surface && surfaceFrameRate > 0 && oldSurface.isValid()) {
+      // FIX: the surface left, still there (e.g. the player given a dummy one, or another): its rate
+      // cleared, it was told on for whoever has it
+      Log.d(TAG, "Surface frame rate cleared on the surface left");
+      setSurfaceFrameRateV31(oldSurface, 0, VideoFrameRateHint.CHANGE_FRAME_RATE_ONLY_IF_SEAMLESS);
+    }
     if (surface == null || surface == dummySurface) {
       // FIX: forgotten, as what it was told goes with it: the same Surface object given again (e.g.
       // the view's surface made again) is a new one to tell, or it played with no rate told. FIX:
@@ -713,6 +725,11 @@ public class MediaCodecVideoRenderer extends MediaCodecRenderer {
     surfaceFrameRateStrategy = strategy;
     Log.d(TAG, "Surface frame rate: " + frameRate + ", strategy: " + strategy);
     surfaceFrameRateFailed = !setSurfaceFrameRateV31(surface, frameRate, strategy);
+    if (surfaceFrameRateFailed) {
+      // FIX: tried again at the next change (a hint, a stream, the surface given again): a refused
+      // call was taken as told, and the same rate was never asked again for the surface
+      frameRateSurface = null;
+    }
   }
 
   /**

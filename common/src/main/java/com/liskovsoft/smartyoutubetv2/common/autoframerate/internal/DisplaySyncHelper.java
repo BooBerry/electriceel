@@ -89,6 +89,11 @@ public class DisplaySyncHelper implements UhdHelperListener {
      * The display's modes the failed switches are of (see checkModesChanged)
      */
     private String mModesSignature;
+    /**
+     * The display's modes as last read (see supportsDisplayModeChangeComplex), null if none read: as mModesSignature, without the failed
+     * switches forgotten with it
+     */
+    private String mReadModesSignature;
 
     public interface AutoFrameRateListener {
         /**
@@ -419,13 +424,16 @@ public class DisplaySyncHelper implements UhdHelperListener {
         relatedRates.put(1500, new int[]{3000, 6000, 2997, 5994});
         relatedRates.put(2397, new int[]{2397, 2400, 3000, 6000});
         relatedRates.put(2400, new int[]{2400, 2397, 3000, 6000});
+        // FIX: as the double rate mapping has them: 24.975 and 49.95 fps (see toRefreshRate) had none, and 59.94 fps no 29.97 Hz
+        relatedRates.put(2497, new int[]{2497, 2500, 4994, 5000});
         relatedRates.put(2500, new int[]{2500, 5000});
         relatedRates.put(2997, new int[]{2997, 5994, 3000, 6000});
         relatedRates.put(3000, new int[]{3000, 6000, 2997, 5994});
         relatedRates.put(4794, new int[]{4794, 4800});
         relatedRates.put(4800, new int[]{4800, 4794});
+        relatedRates.put(4994, new int[]{4994, 5000, 2497, 2500});
         relatedRates.put(5000, new int[]{5000, 2500});
-        relatedRates.put(5994, new int[]{5994, 6000, 3000});
+        relatedRates.put(5994, new int[]{5994, 6000, 2997, 3000});
         relatedRates.put(6000, new int[]{6000, 5994, 3000});
         return relatedRates;
     }
@@ -445,6 +453,7 @@ public class DisplaySyncHelper implements UhdHelperListener {
         relatedRates.put(3000, new int[]{6000, 3000, 5994, 2997});
         relatedRates.put(4794, new int[]{4794, 4800});
         relatedRates.put(4800, new int[]{4800, 4794});
+        relatedRates.put(4994, new int[]{4994, 5000, 2497, 2500});
         relatedRates.put(5000, new int[]{5000, 2500});
         relatedRates.put(5994, new int[]{5994, 6000, 2997, 3000});
         relatedRates.put(6000, new int[]{6000, 5994, 3000});
@@ -485,6 +494,11 @@ public class DisplaySyncHelper implements UhdHelperListener {
             }
 
             mModeLength = supportedModes == null ? 0 : supportedModes.length;
+            String signature = supportedModes != null ? toSignature(supportedModes) : null;
+
+            if (signature != null) {
+                mReadModesSignature = signature;
+            }
         }
 
         return mModeLength >= 1 && supportsDisplayModeChange();
@@ -667,12 +681,18 @@ public class DisplaySyncHelper implements UhdHelperListener {
                         keepCurrentMode(window, uhdHelper, currentMode);
                     }
 
-                    notifyModeCancel(describeNoMode(videoFramerate, getCandidateModes(modes, currentMode, videoWidth)));
+                    notifyModeCancel(describeKeptForSkipped(currentMode, videoFramerate, modes, videoWidth));
                     return false;
                 }
 
                 Log.i(TAG, "Do not need to change mode.");
                 keepCurrentMode(window, uhdHelper, closerMode);
+                // FIX: the video's mode, made without a switch asked for (e.g. by the system for the surface's frame rate, seamless on HDMI
+                // QMS): the window asks for it, as for one asked for, and it's the one switched to (see saveOriginalState)
+                if (mOriginalMode != null && !UhdHelper.isSameMode(closerMode, mOriginalMode)) {
+                    UhdHelper.pinPreferredDisplayModeId(window, closerMode.getModeId());
+                    mLastSwitchedMode = closerMode;
+                }
                 notifyModeCancel(describeKept(closerMode, videoFramerate, modes, videoWidth));
                 return false;
             }
@@ -680,6 +700,11 @@ public class DisplaySyncHelper implements UhdHelperListener {
             boolean seamless = uhdHelper.isSeamlessSwitch(closerMode);
             mNewMode = closerMode;
             mRequestedMode = closerMode;
+            // FIX: as it's asked for, not once made: the player left during the switch (its report never came), and opened again while the
+            // display was still in it or going back, saved it as the original (see saveOriginalState), a restore to it after each video
+            if (!UhdHelper.isSameMode(closerMode, mOriginalMode)) {
+                mLastSwitchedMode = closerMode;
+            }
 
             if (!force && uhdHelper.isSwitchPending(window, closerMode.getModeId())) {
                 // Asked for already (e.g. by the previous video): the switch in progress calls back once it's reported
@@ -727,6 +752,19 @@ public class DisplaySyncHelper implements UhdHelperListener {
 
         if (isSkip24(videoFramerate, mode)) {
             return "Skip 24 fps on";
+        }
+
+        return describeNoMode(videoFramerate, getCandidateModes(modes, mode, videoWidth));
+    }
+
+    /**
+     * The mode the display is in kept as the video's mode is skipped (see FAILED_SWITCHES_TO_SKIP). FIX: one that shows the frames
+     * evenly is told as kept, e.g. "3840x2160@23.976 matches 23.976 fps (failed: 3840x2160@47.952)": it was "no mode for 23.976 fps".
+     */
+    private String describeKeptForSkipped(Mode mode, float videoFramerate, Mode[] modes, int videoWidth) {
+        if (getCadenceError(mode.getRefreshRate(), videoFramerate) < MATCH_TOLERANCE) {
+            String skipped = describeSkipped();
+            return describeKept(mode, videoFramerate, modes, videoWidth) + (skipped.isEmpty() ? "" : " (" + skipped.substring(2) + ")");
         }
 
         return describeNoMode(videoFramerate, getCandidateModes(modes, mode, videoWidth));
@@ -826,7 +864,7 @@ public class DisplaySyncHelper implements UhdHelperListener {
                     : mode -> !UhdHelper.isSameMode(mode, currentMode) && seamless.test(mode);
         }
 
-        Mode closerMode = findCloserMode(resultModes, skipFps ? currentMode.getRefreshRate() : videoFramerate, isSeamless);
+        Mode closerMode = findCloserMode(resultModes, skipFps ? getSkip24RefreshRate(currentMode) : videoFramerate, isSeamless);
 
         // The mode the display is in rather than another of the same size and rate (a mode listed twice): no switch
         return UhdHelper.isSameMode(closerMode, currentMode) ? currentMode : closerMode;
@@ -914,6 +952,23 @@ public class DisplaySyncHelper implements UhdHelperListener {
      * and the next videos waited for the timeout again.
      */
     private void checkModesChanged(Mode[] modes) {
+        String signature = toSignature(modes);
+
+        if (signature == null) {
+            return;
+        }
+
+        if (!signature.equals(mModesSignature)) {
+            mModesSignature = signature;
+            mFailedSwitches.clear();
+        }
+    }
+
+    /**
+     * The modes by their sizes and rates (see toKey), e.g. "[3840x2160@24, 3840x2160@60]": null for none
+     */
+    @Nullable
+    private static String toSignature(Mode[] modes) {
         TreeSet<String> keys = new TreeSet<>();
 
         for (Mode mode : modes) {
@@ -922,16 +977,23 @@ public class DisplaySyncHelper implements UhdHelperListener {
             }
         }
 
-        if (keys.isEmpty()) {
-            return;
-        }
+        return keys.isEmpty() ? null : keys.toString();
+    }
 
-        String signature = keys.toString();
+    /**
+     * The display's modes as last read (see toSignature), null if none read
+     */
+    @Nullable
+    public String getModesSignature() {
+        return mReadModesSignature;
+    }
 
-        if (!signature.equals(mModesSignature)) {
-            mModesSignature = signature;
-            mFailedSwitches.clear();
-        }
+    /**
+     * How long the switch asked for waits before it starts, in ms (see UhdHelper#getSwitchStartDelayMs)
+     */
+    public long getSwitchStartDelayMs() {
+        UhdHelper uhdHelper = getUhdHelper();
+        return uhdHelper != null ? uhdHelper.getSwitchStartDelayMs() : 0;
     }
 
     /**
@@ -967,7 +1029,15 @@ public class DisplaySyncHelper implements UhdHelperListener {
     }
 
     /**
-     * The user skips 24 fps: the display stays at its rate for it
+     * The refresh rate a 24 fps video plays at with "Skip 24 fps" on: the original mode's. FIX: not the mode the display is in: after a
+     * 25 fps video it stayed at 50 Hz, and turned on during a 24 fps one at 24 Hz.
+     */
+    private float getSkip24RefreshRate(Mode currentMode) {
+        return mOriginalMode != null ? mOriginalMode.getRefreshRate() : currentMode.getRefreshRate();
+    }
+
+    /**
+     * The user skips 24 fps: the display plays it at the original mode's rate (see getSkip24RefreshRate)
      */
     private boolean isSkip24(float videoFramerate, Mode currentMode) {
         // Rate boundaries slightly increased to perfect compare between two floats

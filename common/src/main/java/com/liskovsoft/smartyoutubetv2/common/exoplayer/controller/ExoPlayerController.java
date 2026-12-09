@@ -1797,6 +1797,14 @@ public class ExoPlayerController implements Player.EventListener {
      * the one the user opens may want it.
      */
     public void resetPlayerState() {
+        // FIX: the hint is the video before's (see setVideoFrameRateHint): a surface made again before the next video's hint was told the
+        // rate of before. The surface there keeps it, not switched back and forth.
+        if (mHasFrameRateHint && mPlayer != null && mVideoRenderer != null) {
+            mHasFrameRateHint = false;
+            mFrameRateHint = null;
+            mPlayer.createMessage(mVideoRenderer).setType(C.MSG_FORGET_VIDEO_FRAME_RATE_HINT).send();
+        }
+
         if (containsMedia()) {
             if (mIsEmbed) {
                 // Its decoders go with the stop: the next attempt's are made anew, and told (see FormatAttempts#onDecoder)

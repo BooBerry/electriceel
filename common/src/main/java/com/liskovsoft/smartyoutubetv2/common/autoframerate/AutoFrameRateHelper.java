@@ -31,6 +31,8 @@ public class AutoFrameRateHelper {
     static {
         FRAME_RATE_MAPPING.put(24f, UhdHelper.NTSC_24);
         FRAME_RATE_MAPPING.put(30f, UhdHelper.NTSC_30);
+        // As CUT_RATE_MAPPING has 47
+        FRAME_RATE_MAPPING.put(48f, UhdHelper.NTSC_48);
         FRAME_RATE_MAPPING.put(60f, UhdHelper.NTSC_60);
     }
 
@@ -78,6 +80,8 @@ public class AutoFrameRateHelper {
     @VisibleForTesting
     public static void resetInstance() {
         sInstance = null;
+        // FIX: the default mode's size read with them (see UhdHelper#setDefaultModeSize): it was left to the next tests
+        UhdHelper.resetDefaultModeSize();
     }
 
     public void apply(Activity activity, FormatItem format) {
@@ -207,6 +211,32 @@ public class AutoFrameRateHelper {
         } else {
             mSyncHelper.setResolutionSwitchEnabled(enabled);
         }
+    }
+
+    /**
+     * How long the switch asked for waits before it starts, in ms (see UhdHelper#getSwitchStartDelayMs)
+     */
+    public long getSwitchStartDelayMs() {
+        return mSyncHelper.getSwitchStartDelayMs();
+    }
+
+    /**
+     * The display's mode shows the format's frames evenly (see DisplaySyncHelper#MATCH_TOLERANCE), e.g. 30 fps on 60 Hz: false if not
+     * known
+     */
+    public boolean isPlayedEvenly(@Nullable FormatItem format) {
+        Mode currentMode = format != null ? mSyncHelper.getCurrentMode() : null;
+
+        return currentMode != null
+                && DisplaySyncHelper.getCadenceError(currentMode.getRefreshRate(), correctFrameRate(format)) < DisplaySyncHelper.MATCH_TOLERANCE;
+    }
+
+    /**
+     * The display's modes, as last read (see isSupported): one string each set of them, null if not read
+     */
+    @Nullable
+    public String getModesSignature() {
+        return mSyncHelper.getModesSignature();
     }
 
     /**
