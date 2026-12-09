@@ -399,6 +399,8 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
                 finish();
             }
         }));
+        // In the page's tone, as its title: the bar takes the one of the scheme in use as it's attached
+        mSearchBar.applyTone(toneContext(mPreviewLight), mPreviewLight);
     }
 
     @Override
@@ -1520,6 +1522,10 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
         mTextContent.setTextColor(primary);
         mPreviewCaption.setTextColor(secondary);
         mDivider.setBackgroundColor(ModernColorScheme.surface10(tone));
+
+        if (mSearchBar != null) {
+            mSearchBar.applyTone(tone, light);
+        }
 
         applyToneToGrid(mMenus, light);
         applyToneToGrid(mOptions, light);

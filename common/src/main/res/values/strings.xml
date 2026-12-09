@@ -124,7 +124,7 @@
     <string name="option_background_playback_behind">Play behind</string>
     <string name="next_video_info_is_not_loaded_yet">Next video info is not loaded yet</string>
     <string name="card_multiline_title">Multiline titles</string>
-    <string name="cards_style">Cards style</string>
+    <string name="cards_style">Card styles</string>
     <string name="repeat_mode_all">Play videos continuously</string>
     <string name="repeat_mode_one">Repeat current video</string>
     <string name="repeat_mode_pause">Pause playback after each video (except queue)</string>
@@ -219,8 +219,8 @@
     <string name="msg_no_media_retry">Nothing to play yet. Trying again in 30 s</string>
     <string name="settings_general">General</string>
     <string name="settings_content_filtering">Content Filtering</string>
-    <string name="settings_cards_options">Cards options</string>
-    <string name="settings_channels_options">Channels options</string>
+    <string name="settings_cards_options">Card options</string>
+    <string name="settings_channels_options">Channel options</string>
     <string name="settings_sort_options">Sort options</string>
     <string name="settings_time_options">Time options</string>
     <string name="settings_system">System</string>
@@ -286,7 +286,7 @@
     <string name="settings_misc_options">Misc options</string>
     <string name="settings_seek_options">Seek options</string>
     <string name="settings_button_options">Button options</string>
-    <string name="settings_buttons_options">Buttons options</string>
+    <string name="settings_buttons_options">Button options</string>
     <string name="settings_scale_options">Scale options</string>
     <string name="settings_custom_theme">Customize theme</string>
     <string name="custom_theme_dark">Dark</string>

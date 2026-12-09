@@ -1,0 +1,171 @@
+package com.liskovsoft.smartyoutubetv2.tv.ui.modern.dialogs;
+
+import android.app.Activity;
+import android.app.Application;
+import android.content.res.ColorStateList;
+import android.os.Looper;
+import android.text.TextUtils;
+import android.view.KeyEvent;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.EditText;
+import android.widget.ImageView;
+
+import androidx.core.content.ContextCompat;
+import androidx.core.widget.ImageViewCompat;
+import androidx.core.widget.TextViewCompat;
+
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionCategory;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem;
+import com.liskovsoft.smartyoutubetv2.common.prefs.GradientThemes;
+import com.liskovsoft.smartyoutubetv2.common.prefs.GradientThemes.GradientTheme;
+import com.liskovsoft.smartyoutubetv2.tv.R;
+
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.annotation.Config;
+import org.robolectric.annotation.ConscryptMode;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
+import static org.robolectric.Shadows.shadowOf;
+
+/**
+ * The page of the color schemes (Settings - User interface - Theme): the scheme of the focused tile is behind the page before
+ * it's picked, and the whole page is in its tone, the search bar too (#165)
+ */
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 28, application = Application.class, qualifiers = "w960dp-h540dp-mdpi")
+// The app's Conscrypt has no native library here, and no TLS is used
+@ConscryptMode(ConscryptMode.Mode.OFF)
+public class ModernDialogPageViewTest {
+    private static final String DARK = "Dark scheme";
+    private static final String LIGHT = "Light scheme";
+
+    private ModernDialogPageView mPage;
+
+    /**
+     * The page in a dark scheme, as ModernDialogActivity shows it: a tile of a dark scheme, the one in use, and one of a light
+     */
+    @Before
+    public void setUp() {
+        Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
+        activity.setTheme(R.style.Theme_Modern_Preferences);
+        mPage = new ModernDialogPageView(activity, null);
+        activity.setContentView(mPage);
+
+        List<OptionItem> schemes = new ArrayList<>();
+        schemes.add(scheme(DARK, false, true));
+        schemes.add(scheme(LIGHT, true, false));
+        List<OptionCategory> categories = new ArrayList<>();
+        categories.add(OptionCategory.radioList("Theme", schemes));
+        mPage.show(categories, "Theme", true, false, false, 0);
+        idle();
+    }
+
+    @Test
+    public void searchBarIsInTheToneOfTheSchemePreviewed() {
+        assertBar("As the page opens", false);
+
+        focus(LIGHT);
+        assertBar("A light scheme previewed", true);
+
+        focus(DARK);
+        assertBar("A dark scheme previewed after it", false);
+    }
+
+    /**
+     * Up from the tiles: the bar has the focus, over the scheme in use again
+     */
+    @Test
+    public void searchBarIsInTheToneOfTheSchemeInUseOnceThePreviewEnds() {
+        focus(LIGHT);
+        assertBar("A light scheme previewed", true);
+
+        tile(LIGHT).dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_UP));
+        idle();
+
+        assertTrue("The field has the focus", mPage.findViewById(R.id.settings_search_field).hasFocus());
+        assertBar("The preview over", false);
+    }
+
+    /**
+     * The field and the history button: the text, the hint, the pill behind them and their icons
+     */
+    private void assertBar(String message, boolean light) {
+        EditText field = mPage.findViewById(R.id.settings_search_field);
+        ImageView history = mPage.findViewById(R.id.settings_search_history_button);
+        int pill = light ? R.drawable.settings_search_field_light : R.drawable.settings_search_field;
+
+        assertEquals(message + ": text", color(light ? R.color.modern_on_light : R.color.white), field.getCurrentTextColor());
+        assertEquals(message + ": hint", color(light ? R.color.modern_on_light_50 : R.color.white_50), field.getCurrentHintTextColor());
+        assertEquals(message + ": field", pill, shadowOf(field.getBackground()).getCreatedFromResId());
+        assertEquals(message + ": history button", pill, shadowOf(history.getBackground()).getCreatedFromResId());
+        assertIconTint(message + ": search icon", light, TextViewCompat.getCompoundDrawableTintList(field));
+        assertIconTint(message + ": history icon", light, ImageViewCompat.getImageTintList(history));
+    }
+
+    /**
+     * None in the dark tone: the icons' own color (settings_search_icon)
+     */
+    private void assertIconTint(String message, boolean light, ColorStateList tint) {
+        if (!light) {
+            assertNull(message, tint);
+            return;
+        }
+
+        assertNotNull(message, tint);
+        assertEquals(message, color(R.color.modern_icon_inactive_light), tint.getDefaultColor());
+    }
+
+    private int color(int resId) {
+        return ContextCompat.getColor(mPage.getContext(), resId);
+    }
+
+    private void focus(String name) {
+        assertTrue(name + " takes the focus", tile(name).requestFocus());
+        idle();
+    }
+
+    private View tile(String name) {
+        ViewGroup tiles = mPage.findViewById(R.id.modern_dialog_page_options);
+
+        for (int i = 0; i < tiles.getChildCount(); i++) {
+            if (TextUtils.equals(name, tiles.getChildAt(i).getContentDescription())) {
+                return tiles.getChildAt(i);
+            }
+        }
+
+        throw new AssertionError("No tile of " + name + " among " + tiles.getChildCount());
+    }
+
+    /**
+     * A choice of the list of color schemes, as MainUISettingsPresenter makes them: a gradient scheme of that tone, its tile
+     */
+    private static OptionItem scheme(String name, boolean light, boolean inUse) {
+        OptionItem item = UiOptionItem.from(name, option -> { }, inUse);
+
+        for (GradientTheme theme : GradientThemes.getAll()) {
+            // Not a picture (Moon): a gradient only
+            if (theme.light == light && theme.imageResId == 0) {
+                item.setSwatchId(theme.id);
+                return item;
+            }
+        }
+
+        throw new AssertionError("No " + (light ? "light" : "dark") + " gradient scheme");
+    }
+
+    private static void idle() {
+        shadowOf(Looper.getMainLooper()).idle();
+    }
+}

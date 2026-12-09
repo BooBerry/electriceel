@@ -85,6 +85,8 @@ public class ModernNavRailTest {
      */
     private void show(boolean rtl, int... sectionIds) {
         Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
+        // The theme of the screens the rail is on (see ModernBrowseActivity): its label and its pill take their colors from it
+        activity.setTheme(R.style.Theme_Modern);
         mRoot = new FrameLayout(activity);
         mRoot.setLayoutDirection(rtl ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
 
