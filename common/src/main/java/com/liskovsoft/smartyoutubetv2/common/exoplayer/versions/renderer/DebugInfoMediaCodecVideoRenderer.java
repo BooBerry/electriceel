@@ -90,6 +90,11 @@ public class DebugInfoMediaCodecVideoRenderer extends MediaCodecVideoRenderer {
     // Read by the main thread
     private volatile boolean mIsRenderedCountKnown = true;
     /**
+     * See #setMinInputSize, null for none. Set on the main thread, read on the playback one.
+     */
+    @Nullable
+    private static volatile MinInputSize sMinInputSize;
+    /**
      * In the renderer's time ({@link C#TIME_UNSET} for none): the position it was last rendered at, the last sample given to the decoder
      * since its codec was flushed, and the last frame a tunneled decoder said it showed since the renderer was enabled, with when it
      * said so ({@link SystemClock#elapsedRealtime()}, -1 for none). Set on the playback thread, read by the main one too (see
@@ -115,6 +120,12 @@ public class DebugInfoMediaCodecVideoRenderer extends MediaCodecVideoRenderer {
      * on the playback thread, read by the main one.
      */
     private volatile long mBufferedAheadUs = C.TIME_UNSET;
+    /**
+     * Of the frame decoded and held for its time (see #processOutputBuffer): how far ahead of the position it was, and when that was
+     * ({@link SystemClock#elapsedRealtime()}); {@link C#TIME_UNSET} for none. Set on the playback thread, read by the main one.
+     */
+    private volatile long mHeldFrameEarlyUs = C.TIME_UNSET;
+    private volatile long mHeldFrameAtMs = -1;
 
     // Exo 2.9
     //public DebugInfoMediaCodecVideoRenderer(Context context, MediaCodecSelector mediaCodecSelector, long allowedJoiningTimeMs,
@@ -143,7 +154,44 @@ public class DebugInfoMediaCodecVideoRenderer extends MediaCodecVideoRenderer {
             MediaCodecInfo codecInfo, Format format, Format[] streamFormats) {
         ExoUtils.updateVideoDecoderInfo(codecInfo);
 
-        return super.getCodecMaxValues(codecInfo, format, streamFormats);
+        CodecMaxValues values = super.getCodecMaxValues(codecInfo, format, streamFormats);
+        MinInputSize min = sMinInputSize;
+
+        // A sample of its type and size was bigger than the input buffer before (see #setMinInputSize): room for it
+        if (min == null || min.bytes <= values.inputSize || !min.mimeType.equals(format.sampleMimeType)
+                || (long) values.width * values.height < min.pixels) {
+            return values;
+        }
+
+        return new CodecMaxValues(values.width, values.height, min.bytes);
+    }
+
+    /**
+     * The decoders of the type configured from now on for pictures of the size or bigger take input samples of this size at least (in
+     * bytes; a type null for ExoPlayer's own estimate again). ExoPlayer
+     * sizes a 4K VP9 or HEVC decoder's input at pixels x 3/8, 3.1 MB (see MediaCodecVideoRenderer#getCodecMaxInputSize), and a sample
+     * bigger failed the player, "Buffer too small (3145728 < 3567728)": MZX5291X #67, #126 and E9VB38VG #1 (5.4 MB) were each lowered to
+     * 1440p for one big frame of a 4K the box plays (see ErrorFixerController).
+     */
+    public static void setMinInputSize(@Nullable String mimeType, int width, int height, int bytes) {
+        sMinInputSize = mimeType != null && width > 0 && height > 0 && bytes > 0
+                ? new MinInputSize(mimeType, (long) width * height, bytes) : null;
+    }
+
+    /**
+     * Of the decoders of the type whose pictures are this many pixels or more (as configured, see #getCodecMaxValues): the others keep
+     * ExoPlayer's estimate, a 360p AVC's buffers aren't a 4K VP9's
+     */
+    private static final class MinInputSize {
+        final String mimeType;
+        final long pixels;
+        final int bytes;
+
+        MinInputSize(String mimeType, long pixels, int bytes) {
+            this.mimeType = mimeType;
+            this.pixels = pixels;
+            this.bytes = bytes;
+        }
     }
 
     // Measure real fps.
@@ -204,6 +252,7 @@ public class DebugInfoMediaCodecVideoRenderer extends MediaCodecVideoRenderer {
         resetSkippedToPosition();
         mPositionUs = C.TIME_UNSET;
         mLastQueuedUs = C.TIME_UNSET;
+        mHeldFrameEarlyUs = C.TIME_UNSET;
         mLastShownUs = C.TIME_UNSET;
         mLastShownAtMs = -1;
         mBufferedAheadUs = C.TIME_UNSET;
@@ -286,6 +335,8 @@ public class DebugInfoMediaCodecVideoRenderer extends MediaCodecVideoRenderer {
         } finally {
             // What it was given went with it
             mLastQueuedUs = C.TIME_UNSET;
+            mHeldFrameEarlyUs = C.TIME_UNSET;
+        mHeldFrameEarlyUs = C.TIME_UNSET;
         }
     }
 
@@ -295,6 +346,8 @@ public class DebugInfoMediaCodecVideoRenderer extends MediaCodecVideoRenderer {
             return super.flushOrReleaseCodec();
         } finally {
             mLastQueuedUs = C.TIME_UNSET;
+            mHeldFrameEarlyUs = C.TIME_UNSET;
+        mHeldFrameEarlyUs = C.TIME_UNSET;
         }
     }
 
@@ -335,6 +388,7 @@ public class DebugInfoMediaCodecVideoRenderer extends MediaCodecVideoRenderer {
         resetSkippedToPosition();
         // The codec was flushed: what it was given is gone
         mLastQueuedUs = C.TIME_UNSET;
+        mHeldFrameEarlyUs = C.TIME_UNSET;
         mResetPositionUs = positionUs;
         mKeyframeBehindUs = C.TIME_UNSET;
     }
@@ -345,6 +399,7 @@ public class DebugInfoMediaCodecVideoRenderer extends MediaCodecVideoRenderer {
         setPendingFrameSteps(0);
         mPositionUs = C.TIME_UNSET;
         mLastQueuedUs = C.TIME_UNSET;
+        mHeldFrameEarlyUs = C.TIME_UNSET;
         mResetPositionUs = C.TIME_UNSET;
         mKeyframeBehindUs = C.TIME_UNSET;
         mBufferedAheadUs = C.TIME_UNSET;
@@ -374,7 +429,14 @@ public class DebugInfoMediaCodecVideoRenderer extends MediaCodecVideoRenderer {
 
         if (super.processOutputBuffer(positionUs, elapsedRealtimeUs, codec, buffer, bufferIndex, bufferFlags, bufferPresentationTimeUs,
                 isDecodeOnlyBuffer, isLastBuffer, format)) {
+            mHeldFrameEarlyUs = C.TIME_UNSET;
             return true;
+        }
+
+        // Decoded, and held for its time: the picture stays till then (see #getNextFrameDueInMs)
+        if (!isDecodeOnlyBuffer) {
+            mHeldFrameEarlyUs = bufferPresentationTimeUs - positionUs;
+            mHeldFrameAtMs = SystemClock.elapsedRealtime();
         }
 
         if (mPendingFrameSteps == 0 || isDecodeOnlyBuffer || getState() == STATE_STARTED) {
@@ -390,6 +452,24 @@ public class DebugInfoMediaCodecVideoRenderer extends MediaCodecVideoRenderer {
         setPendingFrameSteps(mPendingFrameSteps - 1);
 
         return true;
+    }
+
+    /**
+     * In how long the frame decoded and held for its time is due, in ms: the picture stands still till then, the stream's own frame
+     * spacing, not a freeze. 7ZBXTZ05 #2: a static picture's video, "6 fps" at 21 kbps, put out a frame every 0.2-1 s, and 3 s of one
+     * picture were reported as a start freeze. -1 for none held (e.g. a decoder that gave nothing yet), or one due.
+     */
+    public long getNextFrameDueInMs() {
+        long earlyUs = mHeldFrameEarlyUs;
+        long atMs = mHeldFrameAtMs;
+
+        if (earlyUs == C.TIME_UNSET || atMs < 0) {
+            return -1;
+        }
+
+        long dueInMs = earlyUs / 1_000 - (SystemClock.elapsedRealtime() - atMs);
+
+        return dueInMs > 0 ? dueInMs : -1;
     }
 
     /**

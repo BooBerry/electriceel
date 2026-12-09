@@ -169,6 +169,11 @@ public final class AppExits {
             // What it was doing (e.g. the remote control's service running, a video playing): Android doesn't say
             JSONObject lastState = LastState.find(context, exit.getPid(), exit.getTimestamp());
 
+            // Taken back while idle, as a cached one is: nobody was using it
+            if (isIdleReclaimed(exit, lastState)) {
+                continue;
+            }
+
             if (lastState != null) {
                 failure.detail("lastState", lastState);
             }
@@ -352,6 +357,37 @@ public final class AppExits {
     }
 
     /**
+     * Android took it back for memory while it wasn't seen (perceptible or less, not cached) and did nothing: no player, no service, no
+     * activity in front or in picture-in-picture, or nothing saved of what it did (see LastState). MZX5291X: 94 of its 95 app exits were
+     * low_memory kills at importance 230 with no player, activity or service, about 4 a day, each written as a failure.
+     */
+    @RequiresApi(30)
+    @VisibleForTesting
+    static boolean isIdleReclaimed(ApplicationExitInfo exit, @Nullable JSONObject lastState) {
+        return isIdleReclaimed(exit.getReason(), exit.getImportance(), lastState);
+    }
+
+    @RequiresApi(30)
+    @VisibleForTesting
+    static boolean isIdleReclaimed(int reason, int importance, @Nullable JSONObject lastState) {
+        boolean isForMemory = reason == ApplicationExitInfo.REASON_SIGNALED || reason == ApplicationExitInfo.REASON_LOW_MEMORY;
+
+        if (!isForMemory || importance < RunningAppProcessInfo.IMPORTANCE_PERCEPTIBLE) {
+            return false;
+        }
+
+        if (lastState == null) {
+            return true;
+        }
+
+        JSONArray services = lastState.optJSONArray("services");
+        String activity = lastState.optString("activity", "none");
+        boolean isActivityShown = activity.endsWith(" resumed") || activity.endsWith(" paused") || lastState.optBoolean("pip");
+
+        return !lastState.optBoolean("player") && (services == null || services.length() == 0) && !isActivityShown;
+    }
+
+    /**
      * Of every reason (see ApplicationExitInfo#REASON_UNKNOWN), e.g. user_requested
      */
     @RequiresApi(30)
@@ -417,9 +453,11 @@ public final class AppExits {
     @RequiresApi(30)
     private static void addTraces(PlayerFailure failure, ApplicationExitInfo exit) {
         List<List<String>> threads = readThreads(exit);
-        List<String> main = findThread(threads, "\"main\"");
+        List<String> main = threads != null ? findThread(threads, "\"main\"") : null;
 
         if (main == null) {
+            // Why nothing of the main thread is told: MZX5291X #105's ANR had none, and why wasn't known
+            failure.detail("tracesMissing", threads == null ? "no trace stream" : threads.isEmpty() ? "no threads" : "no main thread");
             return;
         }
 
@@ -444,15 +482,16 @@ public final class AppExits {
 
     /**
      * Each thread of the traces, its lines from its header (e.g. "main" prio=5 tid=1 Blocked) to the blank line after it. Empty when
-     * there are none.
+     * there are none, null when Android kept no traces of the exit.
      */
     @RequiresApi(30)
+    @Nullable
     private static List<List<String>> readThreads(ApplicationExitInfo exit) {
         List<List<String>> threads = new ArrayList<>();
 
         try (InputStream traces = exit.getTraceInputStream()) {
             if (traces == null) {
-                return threads;
+                return null;
             }
 
             BufferedReader reader = new BufferedReader(new InputStreamReader(traces, StandardCharsets.UTF_8));

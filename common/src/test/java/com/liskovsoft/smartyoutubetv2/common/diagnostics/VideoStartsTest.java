@@ -1702,6 +1702,64 @@ public class VideoStartsTest {
     }
 
     /**
+     * FBBFGHVH: three "to 3840x2160@59.94" switches of 1.65-1.81 s, from what not said. It names the mode it left.
+     */
+    @Test
+    public void aModeSwitchNamesTheModeItLeft() {
+        start(VIDEO_ID);
+        mFixture.at(200);
+        VideoStarts.onModeSwitchStart();
+        VideoStarts.onModeSwitchRequested("3840x2160@59.94", "3840x2160@60.00");
+        mFixture.at(1_900);
+        VideoStarts.onModeSwitchEnd(VideoStarts.MODE_SWITCH_TIMED_OUT);
+        playOn(2_000);
+
+        assertEquals("from 3840x2160@60.00, to 3840x2160@59.94, timed out", find(last(), VideoStarts.STAGE_MODE_SWITCH).detail);
+    }
+
+    /**
+     * 6Z4EERJW: ~27 s not ready after a scrub, no stall, and nothing said whether it was paused. The user's pause and play are moments.
+     */
+    @Test
+    public void aPauseAndAPlayWhileItStartsAreRows() {
+        start(VIDEO_ID);
+        VideoStarts.onPlayerState(false, true);
+        mFixture.at(1_000);
+        VideoStarts.onPlayerState(false, false);
+        mFixture.at(4_000);
+        VideoStarts.onPlayerState(false, true);
+        playOn(5_000);
+
+        VideoStart.Stage pause = find(last(), VideoStarts.STAGE_PAUSE);
+        VideoStart.Stage play = find(last(), VideoStarts.STAGE_PLAY);
+        assertEquals("not ready", pause.detail);
+        assertEquals(VideoStart.Category.MARK, pause.getCategory());
+        assertEquals("not ready", play.detail);
+    }
+
+    /**
+     * KZQW70NM: nothing said whether a DVR start's formats were still a live stream's. Of a stream that was live, its formats say.
+     */
+    @Test
+    public void theFormatsOfALiveStreamSayWhetherItsLive() {
+        assertEquals("live", VideoStarts.describeLiveState(true, true, true));
+        assertEquals("ended", VideoStarts.describeLiveState(false, true, false));
+        assertEquals("ended", VideoStarts.describeLiveState(false, false, true));
+        assertNull(VideoStarts.describeLiveState(false, false, false));
+
+        mFixture.at(0);
+        VideoStarts.start(VIDEO_ID, VideoStart.TRIGGER_OPEN);
+        VideoStarts.onFetch(VIDEO_ID);
+        VideoStarts.onFormats(VIDEO_ID, "TV_SAMSUNG");
+        VideoStarts.onLiveState(VIDEO_ID, "ended");
+        VideoStarts.onClientReason(VIDEO_ID, "after TV http_403");
+        finish();
+
+        assertEquals("ended", find(last(), VideoStarts.STAGE_LIVE_STATE).detail);
+        assertEquals("after TV http_403", find(last(), VideoStarts.STAGE_CLIENT_REASON).detail);
+    }
+
+    /**
      * A start's seek names the app's code that made it, past the methods that pass it on (0J159Z0Z: the freezes were the resumes with
      * one seek, what made the second one in the others wasn't known)
      */

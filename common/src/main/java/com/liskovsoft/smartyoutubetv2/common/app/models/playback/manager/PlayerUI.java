@@ -47,6 +47,16 @@ public interface PlayerUI {
     void showSubtitles(boolean show);
     void loadStoryboard();
     void setTitle(String title);
+    /**
+     * Shows the title in place of the video's, kept when the video's details are set again (e.g. its metadata came, see
+     * PlaybackView#setVideo), till it's let go with null, which shows the video's again. E.g. why the video stopped (see
+     * ErrorFixerController#stopRefusedVideo): set as a plain title, the reload's metadata put the video's back moments later.
+     */
+    default void holdTitle(@Nullable String title) {
+        if (title != null) {
+            setTitle(title);
+        }
+    }
     void showProgressBar(boolean show);
     void setSeekBarSegments(List<SeekBarSegment> segments);
     /**

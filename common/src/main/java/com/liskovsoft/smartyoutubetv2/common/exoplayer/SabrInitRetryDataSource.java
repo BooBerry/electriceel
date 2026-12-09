@@ -138,8 +138,11 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
         Attempt first = Attempt.start(mPrimary, dataSpec, finished, cut, /* peeks= */ isInit);
         Attempt done;
 
+        // Fitted to the path: twice its answers' time when that's longer (see AdaptiveReadTimeout#getInitRetryMs)
+        long firstTryMs = AdaptiveReadTimeout.getInitRetryMs(mFirstTryMs);
+
         try {
-            done = finished.poll(mFirstTryMs, TimeUnit.MILLISECONDS);
+            done = finished.poll(firstTryMs, TimeUnit.MILLISECONDS);
         } catch (InterruptedException e) {
             // The load was cancelled (e.g. a seek): the first try closes when it ends, and its answer says nothing of the network
             cut.onCancelled();
@@ -172,7 +175,7 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
         boolean isOpened = first.isOpened();
         String nextUrl = isOpened ? null : getNextHostUrl(dataSpec);
         DataSpec secondSpec = nextUrl != null ? dataSpec.withUri(Uri.parse(nextUrl)) : dataSpec;
-        Log.d(TAG, "%s not answered in %s ms (%s): sent again %s", isInit ? "Init request" : "Media request after a seek", mFirstTryMs,
+        Log.d(TAG, "%s not answered in %s ms (%s): sent again %s", isInit ? "Init request" : "Media request after a seek", firstTryMs,
                 isOpened ? "headers came, no body" : "no headers",
                 nextUrl != null ? "on the next host, " + secondSpec.uri.getHost() : "on another connection");
 
@@ -437,6 +440,16 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
                 error = e;
             } catch (RuntimeException e) {
                 runtimeError = e;
+            } catch (Exception e) {
+                // Thrown though not declared: OkHttp's Kotlin declares none. Interrupted by its cancel (see #cancel) while OkHttp raced its
+                // IPv4 and IPv6 connects, its FastFallbackExchangeFinder#awaitTcpConnect threw InterruptedException, which ended the
+                // pool's thread and the app (9M7RCJD9 #1). An interrupted open, as Cronet's.
+                if (e instanceof InterruptedException) {
+                    Thread.currentThread().interrupt();
+                    error = new InterruptedIOException();
+                } else {
+                    error = new IOException(e);
+                }
             } finally {
                 // The pool's thread runs another's next
                 Loader.setCurrentLoad(null, null);

@@ -28,8 +28,12 @@ import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.NoRouteToHostException;
 import java.net.Proxy;
+import java.net.ProxySelector;
 import java.net.SocketException;
 import java.net.SocketTimeoutException;
+import java.net.URISyntaxException;
+import java.net.URI;
+import java.net.UnknownHostException;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -99,6 +103,19 @@ public final class Connections {
      * Of a load (see describeLoad): a DASH manifest or an HLS playlist
      */
     static final String LOAD_MANIFEST = "manifest";
+    /**
+     * A subtitle file loaded whole, beside the streams (see SingleSampleMediaSource): until it's loaded, the merged source's buffered
+     * position is its own, nothing (see MergingMediaPeriod), and a start waits for it
+     */
+    static final String LOAD_SUBTITLE = "subtitle file";
+    /**
+     * What a subtitle load's name begins with (see describeLoad): its file, or its track's chunks
+     */
+    public static final String TRACK_SUBTITLE = "subtitle";
+    /**
+     * Package-private in ExoPlayer: told by its name
+     */
+    private static final String SINGLE_SAMPLE_LOADABLE = "com.google.android.exoplayer2.source.SingleSampleMediaPeriod$SourceLoadable";
     /**
      * Of a connection whose call took one from the pool after its lookup, no address tried (see Listener#connectionAcquired)
      */
@@ -693,7 +710,21 @@ public final class Connections {
      * cancelled ends then. Cronet tells where the time went once the request ended (see onRequestFinished).
      */
     public static DataSource timeOpenings(DataSource dataSource) {
-        return new OpeningTimer(dataSource);
+        return new OpeningTimer(dataSource, false);
+    }
+
+    /**
+     * For the default engine, which tells nothing of where a request's time went (Cronet tells it once the request ended, see
+     * onRequestFinished): its server's name is looked up first, timed, and the rest is its connect and response, e.g. "DNS 412 ms,
+     * connect and response 230 ms". The engine's own lookup then finds it cached. 6Z4EERJW, 4SQY5Z3J, HEA368GM, K7VGXXJ8 and C09YGXD5's
+     * slow openings on the default engine couldn't be put down to the DNS or the server.
+     */
+    public static DataSource timeOpeningsWithLookup(DataSource dataSource) {
+        return new OpeningTimer(dataSource, true);
+    }
+
+    private static synchronized void setOpeningTimings(TimedRequest opening, String timings) {
+        opening.timings = timings;
     }
 
     private static final class OpeningTimer implements DataSource {
@@ -704,8 +735,14 @@ public final class Connections {
         @Nullable
         private TimedRequest mOpening;
 
-        OpeningTimer(DataSource dataSource) {
+        /**
+         * Its server's name is looked up first, timed (see #timeOpeningsWithLookup)
+         */
+        private final boolean mIsLookedUpFirst;
+
+        OpeningTimer(DataSource dataSource, boolean isLookedUpFirst) {
             mDataSource = dataSource;
+            mIsLookedUpFirst = isLookedUpFirst;
         }
 
         @Override
@@ -723,6 +760,8 @@ public final class Connections {
                     : null;
             mOpening = opening;
             IOException failure = null;
+            long lookupMs = opening != null && mIsLookedUpFirst ? lookUp(dataSpec.uri) : -1;
+            long openStartMs = sClock.now();
 
             try {
                 return mDataSource.open(dataSpec);
@@ -732,6 +771,11 @@ public final class Connections {
                 throw e;
             } finally {
                 if (opening != null) {
+                    if (lookupMs >= 0) {
+                        setOpeningTimings(opening, String.format(Locale.US, "DNS %d ms, connect and response %d ms", lookupMs,
+                                sClock.now() - openStartMs));
+                    }
+
                     end(opening, failure);
                 }
             }
@@ -771,6 +815,52 @@ public final class Connections {
                 if (opening != null) {
                     endBody(opening);
                 }
+            }
+        }
+
+        /**
+         * How long the name's lookup took, -1 for none made: no host, or a request through a proxy, which looks the name up itself (a
+         * network whose own lookups fail or hang, the proxy's reason, would wait for one before every request). One that fails is the
+         * request's to fail on its own.
+         */
+        private static long lookUp(Uri uri) {
+            String host = uri.getHost();
+
+            if (host == null || isProxied(uri)) {
+                return -1;
+            }
+
+            long startMs = sClock.now();
+
+            try {
+                InetAddress.getAllByName(host);
+            } catch (UnknownHostException | SecurityException e) {
+                // The request fails on its own
+            }
+
+            return sClock.now() - startMs;
+        }
+
+        /**
+         * The request goes through a proxy (e.g. the app's, see ProxyManager, or the system's): true when it can't be told
+         */
+        private static boolean isProxied(Uri uri) {
+            try {
+                ProxySelector selector = ProxySelector.getDefault();
+
+                if (selector == null) {
+                    return false;
+                }
+
+                for (Proxy proxy : selector.select(new URI(uri.toString()))) {
+                    if (proxy.type() != Proxy.Type.DIRECT) {
+                        return true;
+                    }
+                }
+
+                return false;
+            } catch (URISyntaxException | RuntimeException e) {
+                return true;
             }
         }
 
@@ -1220,6 +1310,11 @@ public final class Connections {
      */
     @Nullable
     static String describeLoad(@Nullable Loader.Loadable loadable) {
+        // A side-loaded file (see SingleSampleMediaSource): the app's are the subtitles'
+        if (loadable != null && SINGLE_SAMPLE_LOADABLE.equals(loadable.getClass().getName())) {
+            return LOAD_SUBTITLE;
+        }
+
         if (loadable instanceof Chunk) {
             Chunk chunk = (Chunk) loadable;
             String kind = chunk.type == C.DATA_TYPE_MEDIA_INITIALIZATION ? LOAD_INIT_CHUNK : LOAD_CHUNK;
@@ -1252,7 +1347,7 @@ public final class Connections {
             case C.TRACK_TYPE_AUDIO:
                 return "audio";
             case C.TRACK_TYPE_TEXT:
-                return "subtitle";
+                return TRACK_SUBTITLE;
             default:
                 return null;
         }

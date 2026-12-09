@@ -489,6 +489,27 @@ public class TrackSelectorUtil {
     }
 
     /**
+     * The device has no decoder at all for the video's type, e.g. AV1 on a box that has none: the player fails it at decoder init
+     * ("Decoder init failed: [-49999]", no decoder). HYWXH932 #1-#3 and S8QDF2PJ #1-#3: an AV1 720p30 preset on a Proeletronic box
+     * (Allwinner, no video/av01), chosen over the VP9 and AVC of its size, failed 9 times till the user picked another by hand.
+     * No setting makes it play, so it's left out even with every format unlocked (see PlayerTweaksData#isAllFormatsUnlocked). Not
+     * Dolby Vision's, which plays on HEVC and AVC decoders. A list that can't be read, or lists no AVC decoder either (it says
+     * nothing, e.g. a test's): shown, as before.
+     */
+    public static boolean hasNoDecoder(@Nullable Format format) {
+        if (format == null || !MimeTypes.isVideo(format.sampleMimeType) || MimeTypes.VIDEO_DOLBY_VISION.equals(format.sampleMimeType)) {
+            return false;
+        }
+
+        return hasNoDecoder(getDecoderInfos(format.sampleMimeType), getDecoderInfos(MimeTypes.VIDEO_H264));
+    }
+
+    @VisibleForTesting
+    static boolean hasNoDecoder(@Nullable List<MediaCodecInfo> decoders, @Nullable List<MediaCodecInfo> avcDecoders) {
+        return decoders != null && decoders.isEmpty() && avcDecoders != null && !avcDecoders.isEmpty();
+    }
+
+    /**
      * A hardware VP9 decoder takes profile 2, the one of YouTube's HDR in VP9 (itags 330-337, see isHdrFormat). A Shield's take
      * profile 0 only (shield2, a darcy on Android 11: OMX.Nvidia.vp9.decode and its .secure list 1/512, profile 0 at level 5.1),
      * and the player gave them the HDR anyway, as ExoPlayer 2.10 can't read a VP9 or AV1 profile (see
