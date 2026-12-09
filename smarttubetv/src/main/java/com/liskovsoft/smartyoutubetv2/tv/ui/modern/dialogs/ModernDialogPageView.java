@@ -21,6 +21,7 @@ import android.view.ViewGroup;
 import android.widget.CompoundButton;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
+import android.widget.ProgressBar;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
@@ -34,6 +35,7 @@ import androidx.leanback.widget.VerticalGridView;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.BusyState;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionCategory;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
@@ -122,6 +124,10 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
     private final Map<OptionCategory, OptionItem> mRadioSelection = new HashMap<>();
     // Reorder lists in their order as moved, and the item picked up to move (see ReorderListPreferenceDialogFragment)
     private final Map<OptionCategory, List<OptionItem>> mReorderItems = new HashMap<>();
+    /**
+     * Held here: the states of the buttons' work hold it weakly (see BusyState#addListener)
+     */
+    private final Runnable mOnBusyChange = this::onBusyChange;
     private OptionItem mReorderPicked;
     /**
      * The color scheme tiles: in a row of the list of options (see #isSwatchList)
@@ -291,6 +297,10 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
          * Of the item of a reorder list picked up: moves it a row up (-1) or down (1). Null for the others.
          */
         IntConsumer onMove;
+        /**
+         * A button's work running (see OptionItem#getBusyState, e.g. Check for updates): a spinner in the place of its icon
+         */
+        boolean busy;
     }
 
     /**
@@ -1091,6 +1101,13 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
                 row.opens = item.isMenu();
                 row.indicator = item.isMenu() ? R.drawable.modern_ic_chevron_right : 0;
                 row.onClick = item.isNote() ? null : () -> item.onSelect(true);
+                // Its work running (e.g. Check for updates): the page is told when it starts and ends
+                BusyState busyState = item.getBusyState();
+
+                if (busyState != null) {
+                    busyState.addListener(mOnBusyChange);
+                    row.busy = busyState.isBusy();
+                }
             }
 
             rows.add(row);
@@ -1317,6 +1334,15 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
         }
 
         onChanged.run();
+    }
+
+    /**
+     * The work of a button shown started or ended (see Row.busy): its row shows it, in place
+     */
+    private void onBusyChange() {
+        if (ViewCompat.isAttachedToWindow(this)) {
+            refresh();
+        }
     }
 
     /**
@@ -1712,6 +1738,7 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
         private final TextView mTitle;
         private final TextView mSummary;
         private final ImageView mIndicator;
+        private final ProgressBar mBusy;
         private final CompoundButton mSwitch;
         private final CompoundButton mCheckBox;
         private final View mSeparator;
@@ -1730,6 +1757,7 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
             mTitleTypeface = mTitle.getTypeface();
             mSummary = view.findViewById(R.id.modern_dialog_page_row_summary);
             mIndicator = view.findViewById(R.id.modern_dialog_page_row_indicator);
+            mBusy = view.findViewById(R.id.modern_dialog_page_row_busy);
             mSwitch = view.findViewById(R.id.modern_dialog_page_row_switch);
             mCheckBox = view.findViewById(R.id.modern_dialog_page_row_checkbox);
             mSeparator = view.findViewById(R.id.modern_dialog_page_row_separator);
@@ -1738,6 +1766,11 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
 
             if (mIndicator != null) {
                 ImageViewCompat.setImageTintList(mIndicator, ContextCompat.getColorStateList(view.getContext(), R.color.modern_pill_text));
+            }
+
+            // As the icon: dark on the white pill of the focused row
+            if (mBusy != null) {
+                mBusy.setIndeterminateTintList(ContextCompat.getColorStateList(view.getContext(), R.color.modern_pill_text));
             }
 
             // A card: its title and value beside, as a settings screen's focused card's
@@ -1823,9 +1856,11 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
             mSwitch.setVisibility(isSwitch ? View.VISIBLE : View.INVISIBLE);
             mCheckBox.setChecked(isCheckBox && isChecked);
             mCheckBox.setVisibility(isCheckBox ? View.VISIBLE : View.INVISIBLE);
-            boolean hasIcon = !isSwitch && !isCheckBox && row.indicator != 0;
+            // The spinner of a button's work in the icon's place while it runs
+            boolean hasIcon = !isSwitch && !isCheckBox && row.indicator != 0 && !row.busy;
             mIndicator.setImageResource(hasIcon ? row.indicator : 0);
             mIndicator.setVisibility(hasIcon ? View.VISIBLE : View.INVISIBLE);
+            mBusy.setVisibility(row.busy ? View.VISIBLE : View.INVISIBLE);
             applyTone(mPreviewLight);
         }
 
@@ -1847,6 +1882,10 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
 
             if (mIndicator != null) {
                 ImageViewCompat.setImageTintList(mIndicator, pillText);
+            }
+
+            if (mBusy != null) {
+                mBusy.setIndeterminateTintList(pillText);
             }
 
             if (mSummary != null) {

@@ -10,6 +10,7 @@ import com.liskovsoft.appupdatechecker2.UpdateCheckException;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.errors.UpdateFoundData;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.BusyState;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
@@ -18,7 +19,6 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.base.BasePresenter;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.UpdateErrors;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages;
-import com.liskovsoft.smartyoutubetv2.common.utils.LoadingManager;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
 import java.util.ArrayList;
@@ -29,6 +29,11 @@ public class AppUpdatePresenter extends BasePresenter<Void> implements AppUpdate
     private static AppUpdatePresenter sInstance;
     // Waits before the second and the third attempt of a forced check
     private static final long[] RETRY_DELAYS_MS = {10_000, 20_000};
+    /**
+     * The user's check running, the waits of its retries included: the rows of its button show a spinner (see createCheckButton).
+     * Of whichever instance runs it, so a button made before an instance is replaced (see unhold) still shows the one running.
+     */
+    private static final BusyState sForceCheckBusy = new BusyState();
     private final AppUpdateChecker mUpdateChecker;
     private final AppDialogPresenter mSettingsPresenter;
     private final String[] mUpdateManifestUrls;
@@ -64,6 +69,17 @@ public class AppUpdatePresenter extends BasePresenter<Void> implements AppUpdate
         return sInstance;
     }
 
+    /**
+     * The Check for updates button (Settings - Updates, About, the menu of a section): its row shows a spinner while the check it
+     * starts runs, also when it's shown again during the check. In the row, not the screen's loading spinner (LoadingManager):
+     * the dialog the button is in covers the screen under it.
+     */
+    public static OptionItem createCheckButton(Context context) {
+        OptionItem item = UiOptionItem.from(context.getString(R.string.check_for_updates), option -> instance(context).start(true));
+        item.setBusyState(sForceCheckBusy);
+        return item;
+    }
+
     public static void unhold() {
         if (sInstance != null) {
             sInstance.stopForceCheck();
@@ -77,8 +93,13 @@ public class AppUpdatePresenter extends BasePresenter<Void> implements AppUpdate
      */
     void stopForceCheck() {
         mIsForceCheck = false;
-        mIsForceCheckRunning = false;
+        setForceCheckRunning(false);
         mHandler.removeCallbacks(mRetryCheck);
+    }
+
+    private void setForceCheckRunning(boolean isRunning) {
+        mIsForceCheckRunning = isRunning;
+        sForceCheckBusy.setBusy(isRunning);
     }
 
     public void start(boolean forceCheck) {
@@ -101,9 +122,8 @@ public class AppUpdatePresenter extends BasePresenter<Void> implements AppUpdate
         mTrigger = forceCheck ? UpdateErrors.TRIGGER_MANUAL : UpdateErrors.TRIGGER_STARTUP;
 
         if (forceCheck) {
-            mIsForceCheckRunning = true;
+            setForceCheckRunning(true);
             mFailedAttempts = 0;
-            LoadingManager.showLoading(getContext(), true);
             forceCheck();
         } else {
             mUpdateChecker.checkForUpdates(mUpdateManifestUrls);
@@ -115,9 +135,8 @@ public class AppUpdatePresenter extends BasePresenter<Void> implements AppUpdate
     }
 
     private void finishForceCheck() {
-        mIsForceCheckRunning = false;
+        setForceCheckRunning(false);
         mHandler.removeCallbacks(mRetryCheck);
-        LoadingManager.showLoading(getContext(), false);
     }
 
     @Override
@@ -157,7 +176,7 @@ public class AppUpdatePresenter extends BasePresenter<Void> implements AppUpdate
                 long retryInMs = RETRY_DELAYS_MS[mFailedAttempts];
                 UpdateErrors.record(mAppContext, error, UpdateErrors.TRIGGER_MANUAL, mFailedAttempts + 1, retryInMs);
                 mFailedAttempts++;
-                // The spinner stays while waiting
+                // The spinner of the button stays while waiting
                 mHandler.postDelayed(mRetryCheck, retryInMs);
                 return;
             }

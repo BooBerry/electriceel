@@ -845,9 +845,7 @@ public abstract class BaseMenuPresenter extends BasePresenter<Void> {
             return;
         }
 
-        getDialogPresenter().appendSingleButton(UiOptionItem.from(
-                getContext().getString(R.string.check_for_updates),
-                option -> AppUpdatePresenter.instance(getContext()).start(true)));
+        getDialogPresenter().appendSingleButton(AppUpdatePresenter.createCheckButton(getContext()));
     }
 
     protected void appendToggleExcludeFromContentBlockButton() {

@@ -80,8 +80,7 @@ public class UpdatesSettingsPresenter extends BasePresenter<Void> {
                 optionItem -> mUpdateChecker.setUpdateCheckEnabled(optionItem.isSelected()),
                 mUpdateChecker.isUpdateCheckEnabled()));
 
-        settingsPresenter.appendSingleButton(UiOptionItem.from(getContext().getString(R.string.check_for_updates),
-                option -> AppUpdatePresenter.instance(getContext()).start(true)));
+        settingsPresenter.appendSingleButton(AppUpdatePresenter.createCheckButton(getContext()));
 
         appendUpdateSource(settingsPresenter);
 

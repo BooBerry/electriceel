@@ -87,11 +87,7 @@ public class AboutSettingsPresenter extends BasePresenter<Void> {
     }
 
     private void appendUpdateCheckButton(SettingsRows settingsPresenter) {
-        OptionItem updateCheckOption = UiOptionItem.from(
-                getContext().getString(R.string.check_for_updates),
-                option -> AppUpdatePresenter.instance(getContext()).start(true));
-
-        settingsPresenter.appendSingleButton(updateCheckOption);
+        settingsPresenter.appendSingleButton(AppUpdatePresenter.createCheckButton(getContext()));
     }
 
     private void appendUpdateChangelogButton(SettingsRows settingsPresenter) {
