@@ -3,7 +3,10 @@ package com.liskovsoft.smartyoutubetv2.tv.ui.modern.channel;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.text.Layout;
+import android.text.SpannableString;
+import android.text.Spanned;
 import android.text.TextUtils;
+import android.text.style.ForegroundColorSpan;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -26,9 +29,12 @@ import com.bumptech.glide.load.engine.GlideException;
 import com.bumptech.glide.load.resource.bitmap.CircleCrop;
 import com.bumptech.glide.request.RequestListener;
 import com.bumptech.glide.request.target.Target;
+import com.liskovsoft.mediaserviceinterfaces.data.ChannelHeader;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.ChannelPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.VideoMenuPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.ChannelView;
@@ -43,6 +49,8 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernSpinner;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernTheme;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.search.ModernVoiceSearch;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.widgets.ModernCardPresenter;
+
+import java.util.List;
 
 /**
  * Channel page: the channel's art in the background (none when it has none), the mic and the search box of the main screen
@@ -60,6 +68,7 @@ public class ModernChannelFragment extends Fragment implements ChannelView {
     private ImageView mAvatar;
     private TextView mName;
     private TextView mInfo;
+    private TextView mDescription;
     private ModernRowsView mRows;
     private View mProgress;
     private View mSearchGroup;
@@ -71,6 +80,8 @@ public class ModernChannelFragment extends Fragment implements ChannelView {
     private Video mFirstVideo;
     private CardHold mCardHold;
     private String mArtUrl;
+    // The header of the channel's page: its avatar, handle and description (see updateHeader)
+    private ChannelHeader mChannelHeader;
     private String mAvatarUrl;
     // What the page waits for, so it shows complete at once (see showPageIfLoaded): its rows, its art, its avatar, the images of its
     // first cards
@@ -107,6 +118,9 @@ public class ModernChannelFragment extends Fragment implements ChannelView {
         mAvatar = root.findViewById(R.id.modern_channel_avatar);
         mName = root.findViewById(R.id.modern_channel_name);
         mInfo = root.findViewById(R.id.modern_channel_info);
+        mDescription = root.findViewById(R.id.modern_channel_description);
+        applyLineHeight(mDescription, getResources().getDimensionPixelSize(R.dimen.modern_channel_description_line_height));
+        mDescription.setOnClickListener(v -> showDescription());
         mProgress = root.findViewById(R.id.modern_channel_progress);
         ModernSpinner.apply((ProgressBar) mProgress);
 
@@ -266,6 +280,11 @@ public class ModernChannelFragment extends Fragment implements ChannelView {
             }
         }
 
+        // As the art: the header of the page stays while its search shows
+        if (mChannelHeader == null && videoGroup != null && videoGroup.getMediaGroup() != null) {
+            mChannelHeader = videoGroup.getMediaGroup().getChannelHeader();
+        }
+
         updateHeader();
         // Subscribed as the page has it, once it's loaded (see ChannelPresenter.isSubscribed)
         updateSubscribeButton();
@@ -293,6 +312,7 @@ public class ModernChannelFragment extends Fragment implements ChannelView {
         mFirstVideo = null;
         mPageId++;
         mArtUrl = null;
+        mChannelHeader = null;
         mAvatarUrl = null;
         mHasArt = false;
         mIsArtLoading = false;
@@ -406,7 +426,7 @@ public class ModernChannelFragment extends Fragment implements ChannelView {
     }
 
     /**
-     * Once per channel: the header is updated with each row
+     * Once per channel, or twice: the image of the item it was opened from, then the page's. The header is updated with each row.
      */
     private void loadAvatar(String url) {
         if (url == null || url.equals(mAvatarUrl)) {
@@ -496,23 +516,85 @@ public class ModernChannelFragment extends Fragment implements ChannelView {
         mScrim.setVisibility(visibility);
     }
 
+    /**
+     * As YouTube's: the name, the avatar, "@handle • 8.66K subscribers" and the description of the page once it's in. Before it
+     * (and without them), the item the channel was opened from: its name and subscriber count, its image only when it's the
+     * channel's (not the thumbnail of a video).
+     */
     private void updateHeader() {
         Video channel = mPresenter.getChannel();
+        ChannelHeader header = mChannelHeader;
+        String id = mPresenter.getChannelId();
 
-        if (channel == null) {
-            String id = mPresenter.getChannelId();
-            mName.setText(Helpers.startsWith(id, "@") ? id : null);
-            // No subscriber count, as below for a channel without one: the actions on the same pixels whichever way it was opened
-            mInfo.setText(null);
-            mInfo.setVisibility(View.GONE);
+        String name = header != null ? header.getTitle() : null;
+
+        if (name == null) {
+            name = channel != null ? Helpers.firstNonNull(channel.getAuthor(), channel.getTitle()) : Helpers.startsWith(id, "@") ? id : null;
+        }
+
+        mName.setText(name);
+        setTextOrHide(mInfo, header != null && header.getSubtitle() != null ? withHandle(header.getSubtitle())
+                : channel != null ? channel.subscriberCount : null);
+        setTextOrHide(mDescription, header != null ? header.getDescription() : null);
+
+        String avatarUrl = header != null ? header.getAvatarUrl() : null;
+
+        if (avatarUrl == null && channel != null && channel.isChannel()) {
+            avatarUrl = channel.getCardImageUrl();
+        }
+
+        // No empty place before the name (the page shows once its rows are in, the header's avatar with them)
+        mAvatar.setVisibility(avatarUrl == null && mAvatarUrl == null ? View.GONE : View.VISIBLE);
+        loadAvatar(avatarUrl);
+    }
+
+    /**
+     * The handle in the color of the name, the rest as the other info: "<b>@handle</b> • 8.66K subscribers"
+     */
+    private CharSequence withHandle(String subtitle) {
+        int end = subtitle.indexOf(' ');
+
+        if (!subtitle.startsWith("@") || end == -1) {
+            return subtitle;
+        }
+
+        SpannableString result = new SpannableString(subtitle);
+        result.setSpan(new ForegroundColorSpan(ModernColorScheme.textSecondary(requireContext())), end, subtitle.length(),
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        return result;
+    }
+
+    /**
+     * As YouTube's "...more": the whole description in a side panel, the channel's info under it ("Joined Jun 24, 2019", "230 videos")
+     */
+    private void showDescription() {
+        ChannelHeader header = mChannelHeader;
+
+        if (header == null) {
             return;
         }
 
-        mName.setText(Helpers.firstNonNull(channel.getAuthor(), channel.getTitle()));
-        mInfo.setText(channel.subscriberCount);
-        mInfo.setVisibility(TextUtils.isEmpty(channel.subscriberCount) ? View.GONE : View.VISIBLE);
+        StringBuilder text = new StringBuilder(Helpers.firstNonNull(header.getFullDescription(), header.getDescription(), ""));
+        List<String> info = header.getInfo();
 
-        loadAvatar(channel.getCardImageUrl());
+        if (info != null && !info.isEmpty()) {
+            text.append(text.length() > 0 ? "\n\n" : "").append(TextUtils.join("\n", info));
+        }
+
+        String title = Helpers.firstNonNull(header.getDescriptionTitle(), header.getTitle(), "");
+        AppDialogPresenter dialog = AppDialogPresenter.instance(getContext());
+        dialog.appendLongTextCategory(title, UiOptionItem.from(text.toString()));
+        dialog.showDialog(title);
+    }
+
+    private static void applyLineHeight(TextView view, int lineHeightPx) {
+        int fontHeight = view.getPaint().getFontMetricsInt(null);
+        view.setLineSpacing(lineHeightPx - fontHeight, 1f);
+    }
+
+    private static void setTextOrHide(TextView view, CharSequence text) {
+        view.setText(text);
+        view.setVisibility(TextUtils.isEmpty(text) ? View.GONE : View.VISIBLE);
     }
 
     private static View addAction(LayoutInflater inflater, LinearLayout parent, int iconResId, int textResId) {

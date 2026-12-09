@@ -206,10 +206,20 @@
 
     <!-- Channel -->
     <dimen name="modern_channel_left">48dp</dimen>
-    <dimen name="modern_channel_header_top">261dp</dimen>
-    <dimen name="modern_channel_avatar">27dp</dimen>
+    <!-- As YouTube's channel page: the actions at its height, the name and the description above them -->
+    <dimen name="modern_channel_actions_y">363dp</dimen>
+    <dimen name="modern_channel_header_bottom">21dp</dimen>
+    <dimen name="modern_channel_avatar">36dp</dimen>
     <dimen name="modern_channel_name_size">18sp</dimen>
-    <dimen name="modern_channel_actions_top">24dp</dimen>
+    <!-- Its text 21dp below the name and 27dp above the actions, on YouTube's lines, as wide (400dp) -->
+    <dimen name="modern_channel_description_top">15dp</dimen>
+    <dimen name="modern_channel_description_size">13.5sp</dimen>
+    <dimen name="modern_channel_description_line_height">19.5dp</dimen>
+    <dimen name="modern_channel_description_width">418dp</dimen>
+    <dimen name="modern_channel_description_padding_h">9dp</dimen>
+    <dimen name="modern_channel_description_padding_v">6dp</dimen>
+    <dimen name="modern_channel_description_inset">-9dp</dimen>
+    <dimen name="modern_channel_description_radius">12dp</dimen>
     <dimen name="modern_channel_rows_top">444dp</dimen>
     <dimen name="modern_channel_rows_focused_top">105dp</dimen>
     <dimen name="modern_channel_rows_height">435dp</dimen>

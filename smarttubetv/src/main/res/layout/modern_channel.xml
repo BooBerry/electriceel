@@ -26,61 +26,93 @@
         android:layout_height="match_parent"
         android:clipChildren="false">
 
-        <LinearLayout
+        <!-- As YouTube's: the actions on the same pixels, the name and the description above them, as tall as they are.
+             The actions first: the first of them keeps the first focus. -->
+        <RelativeLayout
             android:id="@+id/modern_channel_header"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/modern_channel_left"
-            android:layout_marginTop="@dimen/modern_channel_header_top"
-            android:orientation="vertical">
-
-            <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <ImageView
-                    android:id="@+id/modern_channel_avatar"
-                    android:layout_width="@dimen/modern_channel_avatar"
-                    android:layout_height="@dimen/modern_channel_avatar"
-                    android:layout_marginEnd="@dimen/modern_channel_pill_icon_gap"
-                    android:importantForAccessibility="no" />
-
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:id="@+id/modern_channel_name"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:includeFontPadding="false"
-                        android:singleLine="true"
-                        android:textColor="?attr/modernTextPrimary"
-                        android:textSize="@dimen/modern_channel_name_size"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/modern_channel_info"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/modern_tile_meta_line_gap"
-                        android:includeFontPadding="false"
-                        android:singleLine="true"
-                        android:textColor="?attr/modernTextPrimary"
-                        android:textSize="@dimen/modern_tile_meta_size" />
-                </LinearLayout>
-            </LinearLayout>
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_marginStart="@dimen/modern_channel_left">
 
             <LinearLayout
                 android:id="@+id/modern_channel_actions"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/modern_channel_actions_top"
+                android:layout_marginTop="@dimen/modern_channel_actions_y"
                 android:orientation="horizontal" />
-        </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_above="@id/modern_channel_actions"
+                android:layout_marginBottom="@dimen/modern_channel_header_bottom"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:id="@+id/modern_channel_avatar"
+                        android:layout_width="@dimen/modern_channel_avatar"
+                        android:layout_height="@dimen/modern_channel_avatar"
+                        android:layout_marginEnd="@dimen/modern_channel_pill_icon_gap"
+                        android:importantForAccessibility="no" />
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/modern_channel_name"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:includeFontPadding="false"
+                            android:singleLine="true"
+                            android:textColor="?attr/modernTextPrimary"
+                            android:textSize="@dimen/modern_channel_name_size"
+                            android:textStyle="bold" />
+
+                        <!-- "@handle • 8.66K subscribers": the handle in the color of the name, as YouTube's -->
+                        <TextView
+                            android:id="@+id/modern_channel_info"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/modern_tile_meta_line_gap"
+                            android:includeFontPadding="false"
+                            android:singleLine="true"
+                            android:textColor="?attr/modernTextPrimary"
+                            android:textSize="@dimen/modern_tile_meta_size" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- The description as YouTube shortens it, " ...more" at the end: a press shows the whole one. Its text in line
+                     with the name, its focus around it. -->
+                <TextView
+                    android:id="@+id/modern_channel_description"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/modern_channel_description_inset"
+                    android:layout_marginTop="@dimen/modern_channel_description_top"
+                    android:background="@drawable/modern_channel_description_bg"
+                    android:ellipsize="end"
+                    android:focusable="true"
+                    android:focusableInTouchMode="true"
+                    android:includeFontPadding="false"
+                    android:maxLines="4"
+                    android:maxWidth="@dimen/modern_channel_description_width"
+                    android:paddingStart="@dimen/modern_channel_description_padding_h"
+                    android:paddingTop="@dimen/modern_channel_description_padding_v"
+                    android:paddingEnd="@dimen/modern_channel_description_padding_h"
+                    android:paddingBottom="@dimen/modern_channel_description_padding_v"
+                    android:textColor="?attr/modernTextPrimary"
+                    android:textSize="@dimen/modern_channel_description_size"
+                    android:visibility="gone" />
+            </LinearLayout>
+        </RelativeLayout>
 
         <FrameLayout
             android:id="@+id/modern_channel_rows"
