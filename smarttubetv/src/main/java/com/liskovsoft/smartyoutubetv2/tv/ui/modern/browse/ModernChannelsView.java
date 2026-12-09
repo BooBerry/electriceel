@@ -5,6 +5,7 @@ import android.content.Context;
 import android.os.Handler;
 import android.os.Looper;
 import android.text.TextUtils;
+import android.view.KeyEvent;
 import android.view.View;
 import android.widget.TextView;
 
@@ -38,6 +39,16 @@ public class ModernChannelsView extends ModernSideListView {
      * Fast scrolling through the channels doesn't load every one of them.
      */
     private static final long SELECT_DELAY_MS = 300;
+    /**
+     * Up or Down held this long jumps 2 channels at a time, one more every {@link #HOLD_RAMP_MS}, up to {@link #STEP_MAX}.
+     */
+    private static final long HOLD_FAST_MS = 1_000;
+    private static final long HOLD_RAMP_MS = 500;
+    private static final int STEP_MAX = 8;
+    /**
+     * Repeats come closer than this: a longer gap starts another hold.
+     */
+    private static final long HOLD_GAP_MS = 700;
     private final VideoGroupPresenter mPresenter;
     private final VerticalGridView mList;
     private final ChannelsAdapter mChannels;
@@ -49,6 +60,8 @@ public class ModernChannelsView extends ModernSideListView {
     private int mPendingPosition = -1;
     private Video mPendingItem;
     private final Runnable mLoadSelected = this::loadSelected;
+    private long mHeldSince;
+    private long mHeldLast;
 
     public ModernChannelsView(Context context, String title, VideoGroupPresenter presenter, PresenterSelector cardPresenter) {
         super(context, title, presenter, cardPresenter);
@@ -92,6 +105,7 @@ public class ModernChannelsView extends ModernSideListView {
                 onChannelSelected(position);
             }
         });
+        mList.setOnKeyInterceptListener(this::onListKey);
         setColumn(mList);
     }
 
@@ -220,6 +234,68 @@ public class ModernChannelsView extends ModernSideListView {
         if (position > mChannels.size() - ViewUtil.GRID_SCROLL_CONTINUE_NUM && TextUtils.isEmpty(mFilter)) {
             mPresenter.onScrollEnd(channelAt(mChannels.size() - 1));
         }
+    }
+
+    /**
+     * Fast scrolling: Page or Channel Up/Down moves a page, Up or Down held moves faster the longer it's held.
+     */
+    private boolean onListKey(KeyEvent event) {
+        if (event.getAction() != KeyEvent.ACTION_DOWN) {
+            return false;
+        }
+
+        int step = stepOf(event);
+        int position = mList.getSelectedPosition();
+
+        if (step == 0 || position < 0 || position >= mChannels.size()) {
+            return false;
+        }
+
+        mList.setSelectedPosition(Math.max(0, Math.min(mChannels.size() - 1, position + step)));
+        return true;
+    }
+
+    private int stepOf(KeyEvent event) {
+        switch (event.getKeyCode()) {
+            case KeyEvent.KEYCODE_PAGE_UP:
+            case KeyEvent.KEYCODE_CHANNEL_UP:
+                return -pageSize();
+            case KeyEvent.KEYCODE_PAGE_DOWN:
+            case KeyEvent.KEYCODE_CHANNEL_DOWN:
+                return pageSize();
+            case KeyEvent.KEYCODE_DPAD_UP:
+                return -holdStep(event);
+            case KeyEvent.KEYCODE_DPAD_DOWN:
+                return holdStep(event);
+            default:
+                return 0;
+        }
+    }
+
+    /**
+     * 0 (one row, the list's own) until held long enough, then more the longer it's held.<br/>
+     * The hold is timed here: repeats from HDMI-CEC have their own down time.
+     */
+    private int holdStep(KeyEvent event) {
+        long time = event.getEventTime();
+
+        if (event.getRepeatCount() == 0 || time - mHeldLast > HOLD_GAP_MS) {
+            mHeldSince = time;
+        }
+
+        mHeldLast = time;
+        long held = time - mHeldSince;
+
+        return held < HOLD_FAST_MS ? 0 : (int) Math.min(STEP_MAX, 2 + (held - HOLD_FAST_MS) / HOLD_RAMP_MS);
+    }
+
+    /**
+     * The rows that fit in the list (one while none is laid out).
+     */
+    private int pageSize() {
+        View row = mList.getChildAt(0);
+        int height = row != null ? row.getHeight() : 0;
+        return height > 0 ? Math.max(1, mList.getHeight() / height) : 1;
     }
 
     private void onChannelClicked(Video channel) {
