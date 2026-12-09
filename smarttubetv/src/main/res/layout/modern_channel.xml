@@ -27,12 +27,14 @@
         android:clipChildren="false">
 
         <!-- As YouTube's: the actions on the same pixels, the name and the description above them, as tall as they are.
-             The actions first: the first of them keeps the first focus. -->
-        <RelativeLayout
+             The actions first: the first of them keeps the first focus. Not clipped: the focus of the description is wider
+             than its text (see modern_channel_description). -->
+        <FrameLayout
             android:id="@+id/modern_channel_header"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:layout_marginStart="@dimen/modern_channel_left">
+            android:layout_marginStart="@dimen/modern_channel_left"
+            android:clipChildren="false">
 
             <LinearLayout
                 android:id="@+id/modern_channel_actions"
@@ -41,12 +43,15 @@
                 android:layout_marginTop="@dimen/modern_channel_actions_y"
                 android:orientation="horizontal" />
 
+            <!-- Down to the actions, the name and the description at its bottom: they grow up. Not layout_above in a
+                 RelativeLayout, which puts them above the actions' margin too (off the screen). -->
             <LinearLayout
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_above="@id/modern_channel_actions"
-                android:layout_marginBottom="@dimen/modern_channel_header_bottom"
-                android:orientation="vertical">
+                android:layout_height="@dimen/modern_channel_actions_y"
+                android:clipChildren="false"
+                android:gravity="bottom"
+                android:orientation="vertical"
+                android:paddingBottom="@dimen/modern_channel_header_bottom">
 
                 <LinearLayout
                     android:layout_width="wrap_content"
@@ -112,7 +117,7 @@
                     android:textSize="@dimen/modern_channel_description_size"
                     android:visibility="gone" />
             </LinearLayout>
-        </RelativeLayout>
+        </FrameLayout>
 
         <FrameLayout
             android:id="@+id/modern_channel_rows"

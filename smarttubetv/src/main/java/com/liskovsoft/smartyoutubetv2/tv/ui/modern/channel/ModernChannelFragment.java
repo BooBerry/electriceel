@@ -574,7 +574,8 @@ public class ModernChannelFragment extends Fragment implements ChannelView {
             return;
         }
 
-        StringBuilder text = new StringBuilder(Helpers.firstNonNull(header.getFullDescription(), header.getDescription(), ""));
+        // FIX: not the shortened one: its " ...more" was in the panel of it (see ChannelHeader#getFullDescription)
+        StringBuilder text = new StringBuilder(Helpers.firstNonNull(header.getFullDescription(), ""));
         List<String> info = header.getInfo();
 
         if (info != null && !info.isEmpty()) {
