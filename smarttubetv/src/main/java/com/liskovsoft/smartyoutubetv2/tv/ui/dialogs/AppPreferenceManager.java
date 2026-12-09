@@ -382,6 +382,10 @@ public class AppPreferenceManager {
             if (item.isNote()) {
                 pref.setNote(item.toString());
             }
+
+            if (item.getBusyState() != null) {
+                pref.setBusyState(item.toString(), item.getBusyState());
+            }
         }
 
         return pref;

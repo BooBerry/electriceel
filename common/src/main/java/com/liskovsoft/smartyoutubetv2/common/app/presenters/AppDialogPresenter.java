@@ -489,6 +489,15 @@ public class AppDialogPresenter extends BasePresenter<AppDialogView> implements 
         return getViewManager().isVisible(view) || (view.isPage() && view.isShown());
     }
 
+    /**
+     * The list of the category is shown, on top (see AppDialogView#isListShown)
+     */
+    public boolean isListShown(OptionCategory category) {
+        AppDialogView view = getView();
+
+        return category != null && view != null && isDialogShown() && view.isListShown(category);
+    }
+
     public boolean isCommentsDialogShown() {
         return isDialogShown() && isTypeComments();
     }
