@@ -2,6 +2,7 @@ package com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers;
 
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.listener.PlayerEventListener;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerUI;
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.ExoFormatItem;
@@ -36,14 +37,18 @@ import static org.junit.Assert.assertTrue;
 public class AudioOnlyButtonTest {
     private static final FormatItem AV1_FHD = ExoFormatItem.fromVideoSpec("1920,1080,60,av01", false);
 
+    private boolean mSavedAfrEnabled;
+
     @Before
     public void setUp() {
+        mSavedAfrEnabled = getData().isAfrEnabled();
         reset();
     }
 
     @After
     public void tearDown() {
         reset();
+        getData().setAfrEnabled(mSavedAfrEnabled);
         Utils.sHandler.removeCallbacksAndMessages(null);
     }
 
@@ -102,6 +107,43 @@ public class AudioOnlyButtonTest {
         assertEquals(PlayerUI.BUTTON_ON, (int) controller.player.buttonStates.get(R.id.action_audio_only));
     }
 
+    /**
+     * No frames to match: the AFR goes back to the original mode, and clears the surface's frame rate
+     */
+    @Test
+    public void click_withTheAfr_appliesItForNoVideo() {
+        getData().setAfrEnabled(true);
+        TestController controller = new TestController();
+
+        controller.onButtonClicked(R.id.action_audio_only, PlayerUI.BUTTON_OFF);
+
+        assertEquals(1, controller.afr.applies);
+    }
+
+    @Test
+    public void click_withTheAfrOff_leavesTheDisplay() {
+        getData().setAfrEnabled(false);
+        TestController controller = new TestController();
+
+        controller.onButtonClicked(R.id.action_audio_only, PlayerUI.BUTTON_OFF);
+
+        assertEquals(0, controller.afr.applies);
+    }
+
+    /**
+     * The video track isn't back yet: the AFR is applied once it is (see AutoFrameRateController#onTrackChanged)
+     */
+    @Test
+    public void secondClick_leavesTheAfrToTheTrack() {
+        getData().setAfrEnabled(true);
+        TestController controller = new TestController();
+        controller.onButtonClicked(R.id.action_audio_only, PlayerUI.BUTTON_OFF);
+
+        controller.onButtonClicked(R.id.action_audio_only, PlayerUI.BUTTON_ON);
+
+        assertEquals("the click before's only", 1, controller.afr.applies);
+    }
+
     @Test
     public void otherButtons_leaveTheVideo() {
         TestController controller = new TestController();
@@ -114,6 +156,7 @@ public class AudioOnlyButtonTest {
 
     private static void reset() {
         PlayerData data = getData();
+        data.setAfrEnabled(false);
         data.setVideoOff(false);
         data.setFormat(data.getDefaultVideoFormat());
         data.setTempVideoFormat(null);
@@ -125,6 +168,7 @@ public class AudioOnlyButtonTest {
 
     private static class TestController extends PlayerUIController {
         private final RecordingPlayer player = new RecordingPlayer();
+        private final RecordingAfr afr = new RecordingAfr();
 
         private TestController() {
             setAltContext(RuntimeEnvironment.getApplication());
@@ -133,6 +177,23 @@ public class AudioOnlyButtonTest {
         @Override
         public PlaybackView getPlayer() {
             return player.view;
+        }
+
+        @Override
+        protected <T extends PlayerEventListener> T getController(Class<T> clazz) {
+            return clazz == AutoFrameRateController.class ? clazz.cast(afr) : null;
+        }
+    }
+
+    /**
+     * Counts the applies of the AFR (see AutoFrameRateController#applyAfr)
+     */
+    private static class RecordingAfr extends AutoFrameRateController {
+        private int applies;
+
+        @Override
+        public void applyAfr() {
+            applies++;
         }
     }
 

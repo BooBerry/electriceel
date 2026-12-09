@@ -398,7 +398,9 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
     private void appendAfrInfo() {
         boolean isAfrEnabled = PlayerData.instance(mContext).isAfrEnabled();
 
-        String backend = AfrStatus.getBackend();
+        boolean isSurfaceFrameRateUsable = VERSION.SDK_INT < 31
+                || AfrStatus.isSurfaceFrameRateUsable(mMatchContentPreference, mHasSeamlessRates);
+        String backend = AfrStatus.describeBackend(AfrStatus.getBackend(), isSurfaceFrameRateUsable);
         appendRow("AFR backend", !isAfrEnabled ? DISABLED : backend != null ? backend : NOT_AVAILABLE);
 
         if (VERSION.SDK_INT >= 31) {
@@ -418,8 +420,10 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
 
             if (!isAfrEnabled) {
                 surfaceFrameRate = "Not used";
-            } else if (!AfrStatus.isSurfaceFrameRateUsable(mMatchContentPreference, mHasSeamlessRates)) {
-                surfaceFrameRate = "Not used";
+            } else if (!isSurfaceFrameRateUsable) {
+                // FIX: a call Android refused is told all the same: it was "Not used"
+                surfaceFrameRate = renderer != null && renderer.isSurfaceFrameRateFailed() ? AfrStatus.describeSurfaceFrameRate(
+                        renderer.getSurfaceFrameRate(), renderer.getSurfaceFrameRateStrategy(), true) : "Not used";
             } else if (renderer != null) {
                 surfaceFrameRate = AfrStatus.describeSurfaceFrameRate(renderer.getSurfaceFrameRate(),
                         renderer.getSurfaceFrameRateStrategy(), renderer.isSurfaceFrameRateFailed());

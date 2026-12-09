@@ -27,7 +27,9 @@ public class ModeSyncManager {
     }
 
     public void restore(Activity activity) {
-        if (mFrameRateHelper == null) {
+        // FIX: nothing to apply (only ever saved null, see AutoFrameRateController#restoreAfr): the activity was held by a runnable posted
+        // a second at each resume of every screen, for nothing
+        if (mFrameRateHelper == null || mFormatItem == null) {
             return;
         }
 

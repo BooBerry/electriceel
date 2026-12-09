@@ -46,6 +46,9 @@ public class AfrStatusTest {
                 AfrStatus.describeMatch(AutoFrameRateHelper.getCorrectedFrameRate(30f, true), 60_000f / 1_001f));
         assertEquals("Engaged: 59.94 fps on 59.94 Hz (1x)",
                 AfrStatus.describeMatch(AutoFrameRateHelper.getCorrectedFrameRate(60f, true), 60_000f / 1_001f));
+        // 48 too, as 47 is (see AutoFrameRateHelper#CUT_RATE_MAPPING): it was played as 48 fps
+        assertEquals("Engaged: 47.952 fps on 47.952 Hz (1x)",
+                AfrStatus.describeMatch(AutoFrameRateHelper.getCorrectedFrameRate(48f, true), 48_000f / 1_001f));
         // Without the correction, as it comes
         assertEquals(24f, AutoFrameRateHelper.getCorrectedFrameRate(24f, false), 0);
     }
@@ -71,8 +74,19 @@ public class AfrStatusTest {
     @Test
     public void aRateCloseToAMultipleSlips() {
         assertEquals("Not engaged: 23.976 fps on 24 Hz (slip every 42 s)", AfrStatus.describeMatch(NTSC_FILM, 24f));
-        assertEquals("Not engaged: 30 fps on 59.94 Hz (slip every 33 s)",
+        // A refresh short every 17 s (59.94 refreshes a second for 60): a frame's every 33 s, as it was told
+        assertEquals("Not engaged: 30 fps on 59.94 Hz (slip every 17 s)",
                 AfrStatus.describeMatch(30f, 60_000f / 1_001f));
+    }
+
+    /**
+     * A refresh more or less now and then, not a frame: 23.976 fps on 48 Hz holds a frame a third refresh every 500 frames (21 s), on
+     * 120 Hz a sixth every 200 (8 s). It was told as a frame's slip, 42 s for both.
+     */
+    @Test
+    public void aRateCloseToAHigherMultipleSlipsInRefreshes() {
+        assertEquals("Not engaged: 23.976 fps on 48 Hz (slip every 21 s)", AfrStatus.describeMatch(NTSC_FILM, 48f));
+        assertEquals("Not engaged: 23.976 fps on 120 Hz (slip every 8 s)", AfrStatus.describeMatch(NTSC_FILM, 120f));
     }
 
     @Test
@@ -115,5 +129,19 @@ public class AfrStatusTest {
         assertTrue(AfrStatus.isSurfaceFrameRateUsable(-1, true)); // not known
         assertFalse(AfrStatus.isSurfaceFrameRateUsable(0, true)); // Never
         assertFalse(AfrStatus.isSurfaceFrameRateUsable(2, false)); // no seamless rates
+    }
+
+    /**
+     * Audit 14: the surface's frame rate not usable (no seamless rates, or "Match content frame rate" Never): not told as the backend's
+     * either, as the surface's row says "Not used"
+     */
+    @Test
+    public void theBackendLeavesOutTheSurfaceFrameRateNotUsable() {
+        String backend = "App: display mode switch" + AfrStatus.SURFACE_FRAME_RATE_BACKEND;
+
+        assertEquals("App: display mode switch + Surface.setFrameRate", AfrStatus.describeBackend(backend, true));
+        assertEquals("App: display mode switch", AfrStatus.describeBackend(backend, false));
+        assertEquals("None (app AFR off)", AfrStatus.describeBackend("None (app AFR off)", false));
+        assertNull(AfrStatus.describeBackend(null, false));
     }
 }
