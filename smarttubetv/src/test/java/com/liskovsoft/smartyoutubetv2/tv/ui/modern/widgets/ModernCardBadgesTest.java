@@ -1,0 +1,166 @@
+package com.liskovsoft.smartyoutubetv2.tv.ui.modern.widgets;
+
+import static org.junit.Assert.assertEquals;
+
+import android.app.Activity;
+import android.app.Application;
+import android.view.ContextThemeWrapper;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.FrameLayout;
+import android.widget.TextView;
+
+import androidx.leanback.widget.Presenter;
+
+import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
+import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
+import com.liskovsoft.smartyoutubetv2.tv.R;
+
+import org.junit.After;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.annotation.Config;
+import org.robolectric.annotation.ConscryptMode;
+import org.robolectric.shadows.ShadowLooper;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+
+/**
+ * Card options > Badges on videos: YouTube's badges as chips on the cards ("New", "4K"), on by default. Off, none, the rest as before
+ */
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 28, application = Application.class, qualifiers = "w960dp-h540dp-land-television-xhdpi")
+@ConscryptMode(ConscryptMode.Mode.OFF)
+public class ModernCardBadgesTest {
+    private static final String D = " " + Video.TERTIARY_TEXT_DELIM + " ";
+
+    private FrameLayout mParent;
+
+    @After
+    public void tearDown() {
+        MainUIData.instance(RuntimeEnvironment.getApplication()).setCardBadgesEnabled(true);
+    }
+
+    @Test
+    public void onByDefault_aChipEach() {
+        ModernVideoCard card = bind(video(Arrays.asList("New", "4K"), "World of Drives" + D + "1.2M views" + D + "2 days ago"));
+
+        assertEquals(Arrays.asList("New", "4K"), chips(card));
+        assertEquals("World of Drives", text(card, R.id.modern_card_line1));
+        assertEquals("1.2M views" + D + "2 days ago", text(card, R.id.modern_card_line2));
+    }
+
+    @Test
+    public void off_noChips_theLinesAsBefore() {
+        setEnabled(false);
+
+        ModernVideoCard card = bind(video(Arrays.asList("New", "4K"), "World of Drives" + D + "1.2M views" + D + "2 days ago"));
+
+        assertEquals(Collections.emptyList(), chips(card));
+        assertEquals("World of Drives", text(card, R.id.modern_card_line1));
+        assertEquals("1.2M views" + D + "2 days ago", text(card, R.id.modern_card_line2));
+    }
+
+    /**
+     * A badge in the subtitle (the older parser): not in the lines either
+     */
+    @Test
+    public void off_aLeadingBadge_inNoLine() {
+        String subtitle = "4K" + D + "World of Drives" + D + "1.2M views" + D + "2 days ago";
+        assertEquals(Collections.singletonList("4K"), chips(bind(video(null, subtitle))));
+
+        setEnabled(false);
+        ModernVideoCard card = bind(video(null, subtitle));
+
+        assertEquals(Collections.emptyList(), chips(card));
+        assertEquals("World of Drives", text(card, R.id.modern_card_line1));
+        assertEquals("1.2M views" + D + "2 days ago", text(card, R.id.modern_card_line2));
+    }
+
+    /**
+     * Only badges under the channel: their line goes too
+     */
+    @Test
+    public void off_badgesOnly_noSecondLine() {
+        Video video = video(Collections.singletonList("New"), "World of Drives");
+        assertEquals(View.VISIBLE, bind(video).findViewById(R.id.modern_card_line2_container).getVisibility());
+
+        setEnabled(false);
+
+        assertEquals(View.GONE, bind(video).findViewById(R.id.modern_card_line2_container).getVisibility());
+    }
+
+    /**
+     * A card used again for another video, the setting changed for the screen made again (see ModernCardPresenter)
+     */
+    @Test
+    public void aCardBoundAgain_asItsPresenterSays() {
+        ModernVideoCard card = bind(video(Arrays.asList("New", "4K"), "World of Drives" + D + "1.2M views"));
+        assertEquals(2, chips(card).size());
+
+        card.setBadgesShown(false);
+        card.bind(video(Collections.singletonList("CC"), "Another channel" + D + "5K views"));
+        assertEquals(Collections.emptyList(), chips(card));
+
+        card.setBadgesShown(true);
+        card.bind(video(Arrays.asList("New", "4K", "CC"), "World of Drives" + D + "1.2M views"));
+        assertEquals(Arrays.asList("New", "4K", "CC"), chips(card));
+    }
+
+    private void setEnabled(boolean enabled) {
+        MainUIData.instance(RuntimeEnvironment.getApplication()).setCardBadgesEnabled(enabled);
+    }
+
+    /**
+     * As a screen of the modern skin binds it: a presenter of its own, which reads the setting
+     */
+    private ModernVideoCard bind(Video video) {
+        if (mParent == null) {
+            Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
+            mParent = new FrameLayout(new ContextThemeWrapper(activity, R.style.Theme_Modern));
+            activity.setContentView(mParent);
+        }
+
+        ModernCardPresenter presenter = new ModernCardPresenter();
+        Presenter.ViewHolder holder = presenter.onCreateViewHolder(mParent);
+        presenter.onBindViewHolder(holder, video);
+        mParent.removeAllViews();
+        mParent.addView(holder.view);
+        ShadowLooper.idleMainLooper();
+        return (ModernVideoCard) holder.view;
+    }
+
+    private static Video video(List<String> badges, String subtitle) {
+        Video video = new Video();
+        video.videoId = "video" + subtitle.hashCode();
+        video.title = "Driving Through Saguaro National Park";
+        video.secondTitle = subtitle;
+        video.descBadges = badges;
+        return video;
+    }
+
+    private static List<String> chips(ModernVideoCard card) {
+        ViewGroup line2 = card.findViewById(R.id.modern_card_line2_container);
+        List<String> chips = new ArrayList<>();
+
+        for (int i = 0; i < line2.getChildCount(); i++) {
+            View child = line2.getChildAt(i);
+            if (child.getId() != R.id.modern_card_line2 && child.getVisibility() == View.VISIBLE) {
+                chips.add(((TextView) child).getText().toString());
+            }
+        }
+
+        return chips;
+    }
+
+    private static String text(ModernVideoCard card, int id) {
+        TextView view = card.findViewById(id);
+        return view.getVisibility() == View.VISIBLE ? view.getText().toString() : null;
+    }
+}

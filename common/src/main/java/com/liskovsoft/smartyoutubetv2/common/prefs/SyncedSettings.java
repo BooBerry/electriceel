@@ -289,6 +289,9 @@ public final class SyncedSettings {
         // Electric Eel's
         section("Player tweaks", PlayerTweaksData.SHORTS_POSITION_DATA, true);
         add("tweaks.rememberShortsPosition", 0, Type.BOOL, "Remember the position of Shorts");
+        // Electric Eel's
+        section("Player tweaks", PlayerTweaksData.PLAYER_BADGES_DATA, true);
+        add("tweaks.playerBadges", 0, Type.BOOL, "Badges in the player");
         // The order of the buttons of each player (Electric Eel)
         section("Player tweaks", PlayerTweaksData.PLAYER_BUTTONS_ORDER_DATA, true);
         add("tweaks.playerButtonsOrderClassic", PlayerButtons.PLAYER_CLASSIC, Type.RAW, "Order of the classic player's buttons");
@@ -326,6 +329,9 @@ public final class SyncedSettings {
         add("ui.addToPlaylistSorting", 34, Type.INT, "Add/Remove from playlist sorting");
         add("ui.playlistsSorting", 35, Type.INT, "Playlists sorting");
         add("ui.customTheme", 36, Type.RAW, "Custom theme");
+        // Electric Eel's
+        section("Interface", MainUIData.CARD_BADGES_DATA, true);
+        add("ui.cardBadges", 0, Type.BOOL, "Badges on the cards");
 
         section("SponsorBlock", SponsorBlockData.SPONSOR_BLOCK_DATA, true);
         add("sponsorBlock.enabled", 0, Type.BOOL, "SponsorBlock");

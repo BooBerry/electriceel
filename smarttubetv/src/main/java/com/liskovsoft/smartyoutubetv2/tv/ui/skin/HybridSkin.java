@@ -19,4 +19,9 @@ public class HybridSkin extends ModernSkin {
     public int getNameResId() {
         return R.string.skin_hybrid;
     }
+
+    @Override
+    public boolean hasPlayerBadges() {
+        return false; // the modern skin's only
+    }
 }

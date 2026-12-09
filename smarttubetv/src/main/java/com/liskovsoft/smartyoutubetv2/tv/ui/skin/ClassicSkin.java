@@ -73,6 +73,16 @@ public class ClassicSkin implements Skin {
     }
 
     @Override
+    public boolean hasCardBadges() {
+        return false;
+    }
+
+    @Override
+    public boolean hasPlayerBadges() {
+        return false;
+    }
+
+    @Override
     public DialogLook getDialogLook(Context context) {
         // AppDialog's, as the classic panels
         return null;

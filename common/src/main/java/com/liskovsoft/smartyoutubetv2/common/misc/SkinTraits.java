@@ -44,6 +44,16 @@ public interface SkinTraits {
         }
 
         @Override
+        public boolean hasCardBadges() {
+            return false;
+        }
+
+        @Override
+        public boolean hasPlayerBadges() {
+            return false;
+        }
+
+        @Override
         public DialogLook getDialogLook(Context context) {
             return null;
         }
@@ -79,6 +89,16 @@ public interface SkinTraits {
      * the two rows of the classic player. Each has its own order of the buttons (see PlayerButtons).
      */
     boolean hasModernPlayer();
+
+    /**
+     * The cards show YouTube's badges as chips ("New", "4K"): Cards > Badges on the cards
+     */
+    boolean hasCardBadges();
+
+    /**
+     * The player shows the badges of the playing tracks under the title and info: Show options > Badges in the player
+     */
+    boolean hasPlayerBadges();
 
     /**
      * The look of the app's own dialogs (SimpleEditDialog, WebProxyDialog), as the skin's screens. Null for AppDialog's.

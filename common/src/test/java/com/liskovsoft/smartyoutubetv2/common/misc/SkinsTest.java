@@ -131,6 +131,16 @@ public class SkinsTest {
                     }
 
                     @Override
+                    public boolean hasCardBadges() {
+                        return true;
+                    }
+
+                    @Override
+                    public boolean hasPlayerBadges() {
+                        return true;
+                    }
+
+                    @Override
                     public DialogLook getDialogLook(Context context) {
                         return null;
                     }

@@ -49,6 +49,7 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.embedplayer.EmbedPlayerView;
 import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -114,6 +115,7 @@ public class ModernVideoCard extends LinearLayout {
     private Video mVideo;
     private int mPreviewType = MainUIData.CARD_PREVIEW_DISABLED;
     private boolean mMultilineTitle = true;
+    private boolean mBadgesShown = true;
     private boolean mTitleAutoScroll;
     private EmbedPlayerView mPreviewPlayer;
     private final Runnable mStartPreview = this::startPreview;
@@ -241,6 +243,13 @@ public class ModernVideoCard extends LinearLayout {
     }
 
     /**
+     * Card options setting: YouTube's badges as chips ("New", "4K"), else none.
+     */
+    public void setBadgesShown(boolean shown) {
+        mBadgesShown = shown;
+    }
+
+    /**
      * UI tweak setting: square thumbnails (and focus ring) when rounded corners are off.
      */
     public void setRoundedCorners(boolean rounded) {
@@ -266,9 +275,10 @@ public class ModernVideoCard extends LinearLayout {
         // As the classic cards: the second title shortened for a short, the markers of Hide or mark content before it
         CardMetadata meta = CardMetadata.parse(VideoCardPresenter.getSecondTitle(video), video.descBadges);
         mMeta = meta;
-        bindLabels(meta.labels);
+        List<String> labels = mBadgesShown ? meta.labels : Collections.<String>emptyList();
+        bindLabels(labels);
         setTextOrHide(mLine2, meta.line2);
-        mLine2Container.setVisibility(meta.labels.isEmpty() && meta.line2 == null ? View.GONE : View.VISIBLE);
+        mLine2Container.setVisibility(labels.isEmpty() && meta.line2 == null ? View.GONE : View.VISIBLE);
         applyTextPadding();
         // The first line with the markers
         applyTextState(isFocused(), true);

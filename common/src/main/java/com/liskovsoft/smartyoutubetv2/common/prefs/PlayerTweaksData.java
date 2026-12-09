@@ -109,6 +109,12 @@ public class PlayerTweaksData implements ProfileChangeListener {
      */
     static final String SHORTS_POSITION_DATA = "shorts_position_data";
     /**
+     * The badges of the playing tracks in the player (see #isPlayerBadgesEnabled), Electric Eel's: kept apart from
+     * {@link #VIDEO_PLAYER_TWEAKS_DATA}, where SmartTube adds its values at the end. The account's, synced as the other settings of
+     * the player (see SyncedSettings).
+     */
+    static final String PLAYER_BADGES_DATA = "player_badges_data";
+    /**
      * Live stream buffer (see #getLiveBufferMs), Electric Eel's: kept apart from {@link #VIDEO_PLAYER_TWEAKS_DATA}, where SmartTube adds
      * its values at the end. Not saved yet, it's of "Disable buffer on streams" there: on, no buffer. The account's, but not synced to
      * its other devices, as the other buffers (see SyncedSettings): it's for this one's network.
@@ -142,6 +148,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
     private boolean mIsAudioSyncFixEnabled;
     private boolean mIsKeepAudioAliveEnabled;
     private boolean mIsRememberPositionOfShortsEnabled;
+    private boolean mIsPlayerBadgesEnabled;
     private int mLiveBufferMs;
     private boolean mIsKeepFinishedActivityEnabled;
     private boolean mIsHlsStreamsForced;
@@ -552,6 +559,19 @@ public class PlayerTweaksData implements ProfileChangeListener {
 
     public void setRememberPositionOfShortsEnabled(boolean enable) {
         mIsRememberPositionOfShortsEnabled = enable;
+        persistData();
+    }
+
+    /**
+     * The badges of the playing tracks under the title and info (resolution, HDR, frame rate, codecs), in the skins that have them
+     * (see SkinTraits#hasPlayerBadges)
+     */
+    public boolean isPlayerBadgesEnabled() {
+        return mIsPlayerBadgesEnabled;
+    }
+
+    public void setPlayerBadgesEnabled(boolean enable) {
+        mIsPlayerBadgesEnabled = enable;
         persistData();
     }
 
@@ -1090,6 +1110,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
 
         mIsKeepAudioAliveEnabled = Helpers.parseBoolean(Helpers.splitData(mPrefs.getProfileData(KEEP_AUDIO_ALIVE_DATA)), 0, false);
         mIsRememberPositionOfShortsEnabled = Helpers.parseBoolean(Helpers.splitData(mPrefs.getProfileData(SHORTS_POSITION_DATA)), 0, false);
+        mIsPlayerBadgesEnabled = Helpers.parseBoolean(Helpers.splitData(mPrefs.getProfileData(PLAYER_BADGES_DATA)), 0, true);
         mLiveBufferMs = Helpers.parseInt(Helpers.splitData(mPrefs.getProfileData(LIVE_BUFFER_DATA)), 0,
                 mIsBufferOnStreamsDisabled ? 0 : LiveEdge.DEFAULT_BUFFER_MS);
         mPlayerButtons2 = Helpers.parseInt(Helpers.splitData(mPrefs.getProfileData(PLAYER_BUTTONS2_DATA)), 0,
@@ -1130,6 +1151,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
         mPrefs.setProfileData(PLAYER_BUTTONS2_DATA, Helpers.mergeData(mPlayerButtons2));
         mPrefs.setProfileData(KEEP_AUDIO_ALIVE_DATA, Helpers.mergeData(mIsKeepAudioAliveEnabled));
         mPrefs.setProfileData(SHORTS_POSITION_DATA, Helpers.mergeData(mIsRememberPositionOfShortsEnabled));
+        mPrefs.setProfileData(PLAYER_BADGES_DATA, Helpers.mergeData(mIsPlayerBadgesEnabled));
         mPrefs.setProfileData(LIVE_BUFFER_DATA, Helpers.mergeData(mLiveBufferMs));
         mPrefs.setProfileData(PLAYER_BUTTONS_ORDER_DATA, mergePlayerButtonsOrder());
     }
@@ -1190,7 +1212,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
     @Override
     public void onProfileDataSynced(Set<String> keys) {
         if (keys.contains(VIDEO_PLAYER_TWEAKS_DATA) || keys.contains(PLAYER_BUTTONS2_DATA) || keys.contains(SHORTS_POSITION_DATA)
-                || keys.contains(PLAYER_BUTTONS_ORDER_DATA)) {
+                || keys.contains(PLAYER_BADGES_DATA) || keys.contains(PLAYER_BUTTONS_ORDER_DATA)) {
             onProfileChanged();
         }
     }

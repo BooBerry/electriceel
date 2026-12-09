@@ -258,6 +258,13 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
                 option -> mPlayerTweaksData.setRealChannelIconEnabled(option.isSelected()),
                 mPlayerTweaksData.isRealChannelIconEnabled()));
 
+        // Only a skin whose player has them
+        if (Skins.getTraits().hasPlayerBadges()) {
+            options.add(UiOptionItem.from(getContext().getString(R.string.player_badges), getContext().getString(R.string.player_badges_desc),
+                    option -> mPlayerTweaksData.setPlayerBadgesEnabled(option.isSelected()),
+                    mPlayerTweaksData.isPlayerBadgesEnabled()));
+        }
+
         EndScreenData endScreenData = EndScreenData.instance(getContext());
         options.add(UiOptionItem.from(getContext().getString(R.string.player_end_screen),
                 getContext().getString(R.string.player_end_screen_desc),

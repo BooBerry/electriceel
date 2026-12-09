@@ -1291,6 +1291,10 @@
         <item quantity="other">%s years</item>
     </plurals>
     <string name="card_shorts_date">Dates on shorts</string>
+    <string name="card_badges">Badges on videos</string>
+    <string name="card_badges_desc">4K, New and YouTube\'s other badges on the cards</string>
+    <string name="player_badges">Badges in the player</string>
+    <string name="player_badges_desc">Resolution, HDR, frame rate and codecs of the playing video, under its title</string>
     <plurals name="playlist_videos">
         <item quantity="one">%d video</item>
         <item quantity="other">%d videos</item>

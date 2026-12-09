@@ -27,6 +27,11 @@ import java.util.Set;
 
 public class MainUIData extends DataChangeBase implements ProfileChangeListener {
     static final String MAIN_UI_DATA = "main_ui_data2";
+    /**
+     * The badges on the cards (see #isCardBadgesEnabled), Electric Eel's: kept apart from {@link #MAIN_UI_DATA}, where SmartTube adds
+     * its values at the end. The account's, synced as the other settings of the cards (see SyncedSettings).
+     */
+    static final String CARD_BADGES_DATA = "card_badges_data";
     public static final int CARD_PREVIEW_DISABLED = 0;
     public static final int CARD_PREVIEW_MUTED = 1;
     public static final int CARD_PREVIEW_FULL = 2;
@@ -209,6 +214,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
     private boolean mIsUnlocalizedTitlesEnabled;
     private long mUiTweaks;
     private boolean mIsShortsDateEnabled;
+    private boolean mIsCardBadgesEnabled;
     private int mSkinId;
 
     private MainUIData(Context context) {
@@ -596,6 +602,18 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
     }
 
     /**
+     * YouTube's badges as chips on the cards ("New", "4K"), in the skins that have them (see SkinTraits#hasCardBadges)
+     */
+    public boolean isCardBadgesEnabled() {
+        return mIsCardBadgesEnabled;
+    }
+
+    public void setCardBadgesEnabled(boolean enabled) {
+        mIsCardBadgesEnabled = enabled;
+        persistState();
+    }
+
+    /**
      * The skin picked, of this account. The one the app shows can lag behind it (see Skins.getAppliedSkinId).
      */
     public int getSkinId() {
@@ -775,6 +793,8 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
                 mMenuItemsOrdered.add(provider.getId());
             }
         }
+
+        mIsCardBadgesEnabled = Helpers.parseBoolean(Helpers.splitData(mPrefs.getProfileData(CARD_BADGES_DATA)), 0, true);
 
         updateDefaultValues();
 
@@ -984,6 +1004,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
                 true, // the Add to Playlists/Delete playlist item placed (see restoreMenus)
                 mAddToPlaylistSorting, mPlaylistsSorting,
                 mHasCustomTheme ? mCustomTheme.encode() : null));
+        mPrefs.setProfileData(CARD_BADGES_DATA, Helpers.mergeData(mIsCardBadgesEnabled));
     }
 
     public static class ColorScheme {
@@ -1045,7 +1066,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
 
     @Override
     public void onProfileDataSynced(Set<String> keys) {
-        if (keys.contains(MAIN_UI_DATA)) {
+        if (keys.contains(MAIN_UI_DATA) || keys.contains(CARD_BADGES_DATA)) {
             onProfileChanged();
         }
     }

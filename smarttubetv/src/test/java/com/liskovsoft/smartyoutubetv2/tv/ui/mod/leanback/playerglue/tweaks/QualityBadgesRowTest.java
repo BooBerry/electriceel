@@ -22,18 +22,23 @@ import androidx.leanback.widget.ControlButtonPresenterSelector;
 import androidx.leanback.widget.PlaybackControlsRow;
 import androidx.leanback.widget.PlaybackRowPresenter;
 
+import com.liskovsoft.smartyoutubetv2.common.misc.SkinTraits;
 import com.liskovsoft.smartyoutubetv2.common.misc.Skins;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.DetailsDescriptionPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.playback.ModernVideoPlayerGlue;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.other.VideoPlayerGlue;
+import com.liskovsoft.smartyoutubetv2.tv.ui.skin.HybridSkin;
+import com.liskovsoft.smartyoutubetv2.tv.ui.skin.ModernSkin;
 
 import org.junit.After;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.ConscryptMode;
 import org.robolectric.shadows.ShadowLooper;
@@ -61,6 +66,7 @@ public class QualityBadgesRowTest {
     @After
     public void tearDown() {
         Skins.setProvider(null);
+        PlayerTweaksData.instance(RuntimeEnvironment.getApplication()).setPlayerBadgesEnabled(true);
     }
 
     @Test
@@ -154,6 +160,17 @@ public class QualityBadgesRowTest {
 
         assertEquals(View.VISIBLE, badgesRow().getVisibility());
         assertEquals(BADGES_4K, texts(badgesRow()));
+    }
+
+    @Test
+    public void theModernSkinsPlayer_withTheSettingOff_doesnt() {
+        skin(MainUIData.SKIN_MODERN);
+        PlayerTweaksData.instance(RuntimeEnvironment.getApplication()).setPlayerBadgesEnabled(false);
+        openWithModernGlue();
+
+        mHolder.setQualityBadges(BADGES_4K);
+
+        assertEquals("Show options > Badges in the player", View.GONE, badgesRow().getVisibility());
     }
 
     @Test
@@ -254,10 +271,13 @@ public class QualityBadgesRowTest {
     }
 
     private static void skin(int skinId) {
+        SkinTraits traits = skinId == MainUIData.SKIN_MODERN ? new ModernSkin() : skinId == MainUIData.SKIN_HYBRID ? new HybridSkin()
+                : SkinTraits.CLASSIC;
         Skins.setProvider((Skins.Provider) Proxy.newProxyInstance(Skins.Provider.class.getClassLoader(), new Class<?>[] {Skins.Provider.class},
                 (proxy, method, args) -> {
                     Class<?> type = method.getReturnType();
-                    return type == int.class ? (Object) skinId : type == boolean.class ? (Object) false : null;
+                    return method.getName().equals("getTraits") ? traits
+                            : type == int.class ? (Object) skinId : type == boolean.class ? (Object) false : null;
                 }));
     }
 

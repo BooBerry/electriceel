@@ -1193,6 +1193,11 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
         }
         options.add(unlocalizedTitle);
         options.add(shortsDate);
+        // Only a skin whose cards have them
+        if (Skins.getTraits().hasCardBadges()) {
+            options.add(UiOptionItem.from(getContext().getString(R.string.card_badges), getContext().getString(R.string.card_badges_desc),
+                    option -> mMainUIData.setCardBadgesEnabled(option.isSelected()), mMainUIData.isCardBadgesEnabled()));
+        }
         options.add(roundedCardCorners);
 
         settingsPresenter.appendToggleCategory(getContext().getString(R.string.cards_style), options);

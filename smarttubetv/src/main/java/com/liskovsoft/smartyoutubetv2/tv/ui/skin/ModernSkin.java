@@ -136,6 +136,17 @@ public class ModernSkin implements Skin {
     }
 
     @Override
+    public boolean hasCardBadges() {
+        // ModernVideoCard
+        return true;
+    }
+
+    @Override
+    public boolean hasPlayerBadges() {
+        return true;
+    }
+
+    @Override
     public DialogLook getDialogLook(Context context) {
         return ModernDialogLook.ofScheme(context);
     }
