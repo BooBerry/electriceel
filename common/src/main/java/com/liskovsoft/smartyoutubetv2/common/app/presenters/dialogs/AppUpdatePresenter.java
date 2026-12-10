@@ -22,6 +22,7 @@ import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public class AppUpdatePresenter extends BasePresenter<Void> implements AppUpdateCheckerListener {
@@ -228,6 +229,9 @@ public class AppUpdatePresenter extends BasePresenter<Void> implements AppUpdate
             return;
         }
 
+        // All of them: the section scrolls them in every skin
+        List<String> changes = changelog != null ? changelog : Collections.emptyList();
+
         BrowsePresenter.instance(getContext()).pinItem(getContext().getString(R.string.update_found), R.drawable.action_info, new UpdateFoundData() {
             @Override
             public void onAction() {
@@ -236,10 +240,14 @@ public class AppUpdatePresenter extends BasePresenter<Void> implements AppUpdate
             }
 
             @Override
-            public String getMessage() {
-                return String.format("%s %s", getContext().getString(R.string.app_name), versionName) + " " +
-                        getContext().getString(R.string.update_changelog) + ":\n" +
-                        createChangelog(changelog);
+            public String getTitle() {
+                return String.format("%s %s %s", getContext().getString(R.string.app_name), versionName,
+                        getContext().getString(R.string.update_changelog));
+            }
+
+            @Override
+            public List<String> getChanges() {
+                return changes;
             }
 
             @Override
@@ -257,26 +265,5 @@ public class AppUpdatePresenter extends BasePresenter<Void> implements AppUpdate
         }
 
         return options;
-    }
-
-    private String createChangelog(List<String> changelog) {
-        StringBuilder builder = new StringBuilder();
-
-        int maxLines = 30;
-        int lineNum = 0;
-
-        for (String change : changelog) {
-            if (lineNum > maxLines) {
-                break;
-            }
-
-            builder.append("- ");
-            builder.append(change);
-            builder.append("\n");
-
-            lineNum++;
-        }
-
-        return builder.toString();
     }
 }

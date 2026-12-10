@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The pinned Update section (ModernStatePage, UpdateFoundData): Install update at the top, where a grid's first tile is, the version
+     and its changes under it, left-justified. The changes scroll with Up and Down (see UpdateChangelog). Their width keeps them on the
+     screen while the rail is open, which moves the page by modern_rail_content_shift_expanded. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:paddingStart="@dimen/modern_content_left"
+    android:paddingTop="@dimen/modern_tile_top_margin"
+    android:paddingEnd="@dimen/modern_grid_end_margin"
+    android:paddingBottom="@dimen/modern_grid_end_margin">
+
+    <LinearLayout
+        android:id="@+id/modern_state_actions"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal" />
+
+    <TextView
+        android:id="@+id/modern_state_title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/modern_state_actions_gap"
+        android:includeFontPadding="false"
+        android:maxWidth="@dimen/modern_state_text_width"
+        android:textAlignment="viewStart"
+        android:textColor="?attr/modernTextPrimary"
+        android:textSize="@dimen/modern_state_title_size"
+        android:textStyle="bold" />
+
+    <ScrollView
+        android:id="@+id/modern_state_scroll"
+        android:layout_width="wrap_content"
+        android:layout_height="0dp"
+        android:layout_marginTop="@dimen/modern_state_text_gap"
+        android:layout_weight="1"
+        android:fadingEdgeLength="@dimen/modern_settings_row_height"
+        android:requiresFadingEdge="vertical"
+        android:scrollbars="none">
+
+        <TextView
+            android:id="@+id/modern_state_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:lineSpacingExtra="3sp"
+            android:maxWidth="@dimen/modern_state_text_width"
+            android:textAlignment="viewStart"
+            android:textColor="?attr/modernTextSecondary"
+            android:textSize="@dimen/update_changelog_text_size" />
+    </ScrollView>
+</LinearLayout>
