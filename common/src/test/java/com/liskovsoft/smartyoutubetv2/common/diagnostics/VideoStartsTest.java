@@ -1898,6 +1898,12 @@ public class VideoStartsTest {
         assertEquals("to 0:30", VideoStarts.describeSeek(30_000, -1, -1));
         assertEquals("to 9:11, live end 9:12", VideoStarts.describeSeek(551_000, -1, 552_000));
         assertEquals("to 9:11, from 9:12, 300 ms past the live end", VideoStarts.describeSeek(551_000, 552_300, 552_000));
+        // NBFFQG45 KpUfCFic_XY: a start's restore, the player at 0:00 of a day-long window. The from's distance was the window's length.
+        assertEquals("to 23:59:45, 15054 ms before the live end, from 0:00", VideoStarts.describeSeek(86_385_000, 0, 86_400_054));
+        // A resume's re-check says the decision before it
+        assertEquals("not worth going back, 408 ms to go; re-checked: gone back to the keyframe",
+                VideoStarts.describeKeyframeRecheck(VideoStarts.describeKeyframeNotWorthIt(408, false), VideoStarts.KEYFRAME_GONE_BACK));
+        assertEquals("re-checked: decoder there already", VideoStarts.describeKeyframeRecheck(null, VideoStarts.KEYFRAME_DECODER_THERE));
         // DPR56WAW #2: a window made of formats fetched 19m48s before
         assertEquals("to 26:25, live end 4:00:00, window end 19m48s ago", VideoStarts.describeSeek(1_585_000, -1, 14_400_000,
                 (19 * 60 + 48) * 1_000));

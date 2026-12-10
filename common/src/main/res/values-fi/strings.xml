@@ -1094,6 +1094,7 @@
   <string name="enable_conscrypt_desc">Parantaa HTTPS-, TLS- ja VPN-yhteensopivuutta joillakin laitteilla mutta saattaa toisinaan aiheuttaa toisto-ongelmia tai hitaampaa verkon suorituskykyä</string>
   <string name="network_settings">Verkkoasetukset</string>
   <string name="comments_disabled">Kommentit on poistettu käytöstä tässä videossa</string>
+  <string name="comments_failed">Kommenttien lataus epäonnistui: %s</string>
   <string name="enable_conscrypt">Ota Conscrypt käyttöön</string>
     <string name="header_blocked_ai_channels">Estetyt tekoälykanavat</string>
     <string name="blocked_ai_channels_message">Kanavat, joiden videoita AiSList on piilottanut syötteistäsi sovelluksen käynnistyksen jälkeen, ei koko lista</string>

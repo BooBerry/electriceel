@@ -1098,6 +1098,7 @@
     <string name="enable_conscrypt_desc">Forbedrer kompatibiliteten med HTTPS, TLS og VPN på enkelte enheter, men kan av og til føre til avspillingsproblemer eller tregere nettverksytelse</string>
     <string name="network_settings">Nettverksinnstillinger</string>
     <string name="comments_disabled">Kommentarer er deaktivert for denne videoen</string>
+    <string name="comments_failed">Kunne ikke laste inn kommentarene: %s</string>
     <plurals name="hours">
         <item quantity="one">%s time</item>
         <item quantity="other">%s timer</item>

@@ -1089,6 +1089,7 @@
   <string name="enable_conscrypt_desc">Βελτιώνει τη συμβατότητα με HTTPS, TLS και VPN σε ορισμένες συσκευές, αλλά ενδέχεται περιστασιακά να προκαλέσει προβλήματα αναπαραγωγής ή χαμηλότερη απόδοση δικτύου.</string>
   <string name="network_settings">Ρυθμίσεις δικτύου</string>
   <string name="comments_disabled">Τα σχόλια είναι απενεργοποιημένα για αυτό το βίντεο</string>
+  <string name="comments_failed">Δεν ήταν δυνατή η φόρτωση των σχολίων: %s</string>
   <string name="remove_from_search_history">Αφαίρεση από το ιστορικό αναζήτησης</string>
   <string name="hide_local">Απόκρυψη (τοπικά)</string>
   <string name="unhide">Επανεμφάνιση</string>

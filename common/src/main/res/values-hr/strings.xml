@@ -1154,6 +1154,7 @@
     <string name="enable_conscrypt_desc">Poboljšava kompatibilnost s HTTPS-om, TLS-om i VPN-om na nekim uređajima, ali povremeno može uzrokovati probleme s reprodukcijom ili sporiju mrežu</string>
     <string name="network_settings">Mrežne postavke</string>
     <string name="comments_disabled">Komentari su onemogućeni za ovaj video</string>
+    <string name="comments_failed">Učitavanje komentara nije uspjelo: %s</string>
     <plurals name="hours">
         <item quantity="one">%s sat</item>
         <item quantity="few">%s sata</item>

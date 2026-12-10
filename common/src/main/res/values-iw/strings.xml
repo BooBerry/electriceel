@@ -1104,6 +1104,7 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="enable_conscrypt_desc">משפר את התאימות ל-HTTPS, ל-TLS ול-VPN בחלק מהמכשירים, אך עלול לגרום לעיתים לבעיות בהפעלה או להאטת הרשת</string>
     <string name="network_settings">הגדרות רשת</string>
     <string name="comments_disabled">התגובות מושבתות עבור סרטון זה</string>
+    <string name="comments_failed">לא ניתן היה לטעון את התגובות: %s</string>
     <plurals name="hours">
         <item quantity="one">שעה אחת</item>
         <item quantity="two">שעתיים</item>

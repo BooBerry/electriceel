@@ -1098,6 +1098,7 @@
     <string name="enable_conscrypt_desc">Migliora la compatibilità con HTTPS, TLS e VPN su alcuni dispositivi, ma può causare occasionalmente problemi di riproduzione o prestazioni di rete inferiori</string>
     <string name="network_settings">Impostazioni di rete</string>
     <string name="comments_disabled">I commenti sono disabilitati per questo video</string>
+    <string name="comments_failed">Impossibile caricare i commenti: %s</string>
     <plurals name="hours">
         <item quantity="one">%s ora</item>
         <item quantity="other">%s ore</item>

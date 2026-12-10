@@ -1098,6 +1098,7 @@
   <string name="enable_conscrypt_desc">Parandab HTTPS-i, TLS-i ja VPN-i ühilduvust mõnel seadmel, kuid võib aeg-ajalt põhjustada taasesitusprobleeme või aeglasemat võrgukiirust</string>
   <string name="network_settings">Võrguseaded</string>
   <string name="comments_disabled">Selle video kommentaarid on keelatud</string>
+  <string name="comments_failed">Kommentaare ei õnnestunud laadida: %s</string>
   <plurals name="hours">
         <item quantity="one">%s tund</item>
         <item quantity="other">%s tundi</item>

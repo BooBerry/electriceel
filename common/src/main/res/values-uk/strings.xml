@@ -1088,6 +1088,7 @@
     <string name="enable_conscrypt_desc">Покращує сумісність HTTPS, TLS і VPN на деяких пристроях, але іноді може спричиняти проблеми з відтворенням або сповільнення мережі</string>
     <string name="network_settings">Налаштування мережі</string>
     <string name="comments_disabled">Коментарі вимкнено для цього відео</string>
+    <string name="comments_failed">Не вдалося завантажити коментарі: %s</string>
     <string name="auto_frame_rate_sec">%s сек.</string>
     <string name="audio_shift_sec">%s сек.</string>
     <string name="ui_hide_timeout_sec">%s сек.</string>

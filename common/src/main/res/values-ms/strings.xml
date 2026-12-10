@@ -1103,6 +1103,7 @@
     <string name="enable_conscrypt_desc">Meningkatkan keserasian HTTPS, TLS dan VPN pada sesetengah peranti, tetapi kadangkala boleh menyebabkan isu main semula atau prestasi rangkaian yang lebih perlahan</string>
     <string name="network_settings">Tetapan rangkaian</string>
     <string name="comments_disabled">Komen dilumpuhkan untuk video ini</string>
+    <string name="comments_failed">Tidak dapat memuatkan komen: %s</string>
     <plurals name="hours">
         <item quantity="other">%s jam</item>
     </plurals>

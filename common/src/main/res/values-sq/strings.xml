@@ -1098,6 +1098,7 @@
   <string name="enable_conscrypt_desc">Përmirëson përputhshmërinë me HTTPS, TLS dhe VPN në disa pajisje, por ndonjëherë mund të shkaktojë probleme në luajtje ose performancë më të ngadaltë të rrjetit</string>
   <string name="network_settings">Cilësimet e rrjetit</string>
   <string name="comments_disabled">Komentet janë çaktivizuar për këtë video</string>
+  <string name="comments_failed">Komentet nuk u ngarkuan: %s</string>
   <plurals name="hours">
         <item quantity="one">%s orë</item>
         <item quantity="other">%s orë</item>

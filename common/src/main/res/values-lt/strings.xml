@@ -1151,6 +1151,7 @@
     <string name="enable_conscrypt_desc">Pagerina HTTPS, TLS ir VPN suderinamumą kai kuriuose įrenginiuose, bet kartais gali sukelti atkūrimo problemų arba lėtesnį tinklo veikimą</string>
     <string name="network_settings">Tinklo nustatymai</string>
     <string name="comments_disabled">Šio vaizdo įrašo komentarai išjungti</string>
+    <string name="comments_failed">Nepavyko įkelti komentarų: %s</string>
     <plurals name="hours">
         <item quantity="one">%s valanda</item>
         <item quantity="few">%s valandos</item>

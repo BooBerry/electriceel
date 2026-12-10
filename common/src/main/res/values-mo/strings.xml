@@ -1105,6 +1105,7 @@
     <string name="enable_conscrypt_desc">Îmbunătățește compatibilitatea HTTPS, TLS și VPN pe unele dispozitive, dar poate cauza ocazional probleme de redare sau performanță mai lentă a rețelei</string>
     <string name="network_settings">Setări de rețea</string>
     <string name="comments_disabled">Comentariile sunt dezactivate pentru acest videoclip</string>
+    <string name="comments_failed">Comentariile nu au putut fi încărcate: %s</string>
     <plurals name="hours">
         <item quantity="one">%s oră</item>
         <item quantity="few">%s ore</item>

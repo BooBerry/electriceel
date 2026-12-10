@@ -1098,6 +1098,7 @@
   <string name="enable_conscrypt_desc">Verbetert de compatibiliteit met HTTPS, TLS en VPN op sommige apparaten, maar kan af en toe afspeelproblemen of tragere netwerkprestaties veroorzaken</string>
   <string name="network_settings">Netwerkinstellingen</string>
   <string name="comments_disabled">Reacties zijn uitgeschakeld voor deze video</string>
+  <string name="comments_failed">Kan de reacties niet laden: %s</string>
   <plurals name="hours">
         <item quantity="one">%s uur</item>
         <item quantity="other">%s uur</item>

@@ -1152,6 +1152,7 @@
     <string name="enable_conscrypt_desc">Izboljša združljivost s HTTPS, TLS in VPN na nekaterih napravah, vendar lahko občasno povzroči težave pri predvajanju ali počasnejše omrežje</string>
     <string name="network_settings">Omrežne nastavitve</string>
     <string name="comments_disabled">Komentarji za ta video so onemogočeni</string>
+    <string name="comments_failed">Komentarjev ni bilo mogoče naložiti: %s</string>
     <plurals name="hours">
         <item quantity="one">%s ura</item>
         <item quantity="two">%s uri</item>

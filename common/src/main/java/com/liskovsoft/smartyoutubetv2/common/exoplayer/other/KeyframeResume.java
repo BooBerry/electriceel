@@ -20,10 +20,18 @@ public final class KeyframeResume {
     static final float LARGE_FRAME_MS = 9;
     private static final int LARGE_FRAME_HEIGHT = 1080;
     /**
-     * Frames decoded, over this long at least, for the decoder's own pace to be gone by
+     * Frames decoded, over this long at least, for the decoder's own pace to be gone by. An Amlogic box's AV1 decoder gave its first 14
+     * frames of a 1080p25 resume at 4.5 ms each, then 13 ms each: 408 ms was told left, 1.3 s was (NBFFQG45 G1hi8wvhDjk). Its first
+     * frames come out together, the ones it had decoded while it was given more.
      */
-    static final int MIN_PACED_FRAMES = 5;
+    static final int MIN_PACED_FRAMES = 15;
     static final long MIN_PACED_MS = 20;
+    /**
+     * A resume not gone back to is asked again once the time it was told left is up, and this much more (see #getRecheckDelayMs): the
+     * decoder short of the position then took longer than it was told. At most this many times.
+     */
+    static final long RECHECK_MARGIN_MS = 100;
+    public static final int MAX_RECHECKS = 3;
     /**
      * Of a video that doesn't tell its own
      */
@@ -47,6 +55,15 @@ public final class KeyframeResume {
      * How long the decoder still takes to get to the position, as far as can be told: at its own pace once it has shown one, at the
      * usual one before
      */
+    /**
+     * When a resume not gone back to is asked again (see MAX_RECHECKS), from now: the remaining time it was told, and a margin
+     *
+     * @param remainingMs as getRemainingMs told it
+     */
+    public static long getRecheckDelayMs(long remainingMs) {
+        return Math.max(0, remainingMs) + RECHECK_MARGIN_MS;
+    }
+
     public static long getRemainingMs(long gapMs, float frameRate, int height, int decodedFrames, long decodingMs) {
         float remainingFrames = Math.max(0, gapMs * (frameRate > 0 ? frameRate : DEFAULT_FRAME_RATE) / 1_000 - decodedFrames);
         boolean isPaced = decodedFrames >= MIN_PACED_FRAMES && decodingMs >= MIN_PACED_MS;
