@@ -83,6 +83,8 @@
   <string name="update_not_found">आप नवीनतम संस्करण का उपयोग कर रहे हैं</string>
   <string name="update_in_progress">कृपया इंतज़ार करे…</string>
   <string name="player_ui_hide_behavior">यूआई स्वतः छुपाये</string>
+  <string name="player_seek_ui_hide_behavior">सीक बार और पूर्वावलोकन स्वतः छुपाये</string>
+  <string name="seek_ui_hide_same_as_controls">नियंत्रणों के समान</string>
   <string name="option_never">कभी नहीँ</string>
   <string name="side_panel_sections">सेट-अप सेक्शन</string>
   <string name="boot_to_section">अनुभाग में बूट करे</string>

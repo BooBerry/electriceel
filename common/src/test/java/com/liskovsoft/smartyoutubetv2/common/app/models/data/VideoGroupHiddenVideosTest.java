@@ -80,11 +80,11 @@ public class VideoGroupHiddenVideosTest {
     }
 
     /**
-     * Search, a channel page, the player's suggestions: hidden there, it's left out of the sections too
+     * Search, the player's suggestions: hidden there, it's left out of the sections too
      */
     @Test
     public void pagesHideFromEverySection() {
-        int[] types = {MediaGroup.TYPE_SEARCH, MediaGroup.TYPE_CHANNEL, MediaGroup.TYPE_SUGGESTIONS};
+        int[] types = {MediaGroup.TYPE_SEARCH, MediaGroup.TYPE_SUGGESTIONS};
 
         for (int type : types) {
             VideoGroup page = createPage(type);
@@ -98,6 +98,52 @@ public class VideoGroupHiddenVideosTest {
             assertEquals("type " + type, 0, page.getSize());
             assertEquals("type " + type, 0, createSection(MediaGroup.TYPE_HOME, copy(video)).getSize());
         }
+    }
+
+    /**
+     * A channel page shows all of the channel's videos, as SmartTube's Hide of Subscriptions left them (#178): its rows and its
+     * uploads. Nothing can be hidden from it either.
+     */
+    @Test
+    public void channelPageKeepsHiddenVideos() {
+        int[] types = {MediaGroup.TYPE_CHANNEL, MediaGroup.TYPE_CHANNEL_UPLOADS};
+
+        for (int type : types) {
+            assertEquals("type " + type, MediaGroup.TYPE_UNDEFINED, createPage(type).getHiddenVideosSection());
+            assertFalse("type " + type, HiddenVideosData.isSupportedSection(createPage(type).getHiddenVideosSection()));
+
+            Video video = createVideo();
+            hide(MediaGroup.TYPE_SUBSCRIPTIONS, video);
+
+            assertEquals("type " + type, 1, createPage(type, copy(video)).getSize());
+            assertEquals("type " + type, 0, createSection(MediaGroup.TYPE_SUBSCRIPTIONS, copy(video)).getSize());
+        }
+    }
+
+    /**
+     * Hidden from a channel page before it kept them (#178): still left out of the sections, but not of the channel pages
+     */
+    @Test
+    public void hiddenFromChannelPageBeforeIsLeftOutOfTheSections() {
+        Video video = createVideo();
+        hide(MediaGroup.TYPE_CHANNEL, video);
+
+        assertEquals(1, createPage(MediaGroup.TYPE_CHANNEL, copy(video)).getSize());
+        assertEquals(0, createSection(MediaGroup.TYPE_HOME, copy(video)).getSize());
+        assertEquals(0, createPage(MediaGroup.TYPE_SEARCH, copy(video)).getSize());
+    }
+
+    /**
+     * Unlike a channel page, a channel pinned to the sidebar and the Channels section are sections: they leave a hidden video out
+     */
+    @Test
+    public void pinnedChannelAndChannelsSectionHide() {
+        Video video = createVideo();
+        hide(MediaGroup.TYPE_SUBSCRIPTIONS, video);
+
+        assertEquals(0, createSection(MediaGroup.TYPE_CHANNEL_UPLOADS, copy(video)).getSize());
+        assertEquals(0, createPinnedChannel("UCclimbing", MediaGroup.TYPE_CHANNEL, copy(video)).getSize());
+        assertEquals(0, createPinnedChannel("UCcooking", MediaGroup.TYPE_CHANNEL_UPLOADS, copy(video)).getSize());
     }
 
     /**
@@ -286,6 +332,23 @@ public class VideoGroupHiddenVideosTest {
 
     private static VideoGroup createSection(int sectionId, Video... videos) {
         VideoGroup group = VideoGroup.from(new BrowseSection(sectionId, "Section", BrowseSection.TYPE_GRID, 0));
+
+        for (Video video : videos) {
+            group.add(video);
+        }
+
+        return group;
+    }
+
+    /**
+     * A channel pinned to the sidebar, its rows or its uploads
+     */
+    private static VideoGroup createPinnedChannel(String channelId, int type, Video... videos) {
+        Video pinned = new Video();
+        pinned.channelId = channelId;
+        pinned.itemType = MediaItem.TYPE_CHANNEL;
+        VideoGroup group = VideoGroup.from(new BrowseSection(channelId.hashCode(), channelId, BrowseSection.TYPE_GRID, 0, false, pinned));
+        group.setType(type);
 
         for (Video video : videos) {
             group.add(video);

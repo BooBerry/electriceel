@@ -64,6 +64,15 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
     public static final int OK_ONLY_PAUSE = 2;
     public static final int OK_TOGGLE_SPEED = 3;
     public static final int AUTO_HIDE_NEVER = 0;
+    /**
+     * The seek bar and its preview alone (see getSeekUiHideTimeoutMs) hide after the controls' own timeout
+     */
+    public static final int SEEK_UI_HIDE_SAME_AS_CONTROLS = -1;
+    /**
+     * The timeouts offered for the seek bar and its preview (see getSeekUiHideTimeoutMs): from one step to the longest, by the step
+     */
+    public static final int SEEK_UI_HIDE_STEP_MS = 250;
+    public static final int SEEK_UI_HIDE_MAX_MS = 3_000;
     public static final int SEEK_PREVIEW_NONE = 0;
     public static final int SEEK_PREVIEW_SINGLE = 1;
     public static final int SEEK_PREVIEW_CAROUSEL_SLOW = 2;
@@ -73,6 +82,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
     private final AppPrefs mPrefs;
     private int mOKButtonBehavior;
     private int mUiHideTimeoutSec;
+    private int mSeekUiHideTimeoutMs;
     private boolean mIsSeekConfirmPauseEnabled;
     private boolean mIsClockEnabled;
     private boolean mIsGlobalClockEnabled;
@@ -218,6 +228,24 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
 
     public void setUiHideTimeoutSec(int timeoutSec) {
         mUiHideTimeoutSec = timeoutSec;
+        persistState();
+    }
+
+    /**
+     * How long the seek bar and its preview stay on the screen alone (the rest of the controls leave while the arrows seek, see
+     * PlayerUI#isSeekUiShown) once a seek ends, so they can go sooner than the controls (#177). While the video is paused they
+     * stay, as the controls do.
+     * @return in ms, or AUTO_HIDE_NEVER, or SEEK_UI_HIDE_SAME_AS_CONTROLS for the controls' timeout (see getUiHideTimeoutSec)
+     */
+    public int getSeekUiHideTimeoutMs() {
+        return mSeekUiHideTimeoutMs;
+    }
+
+    /**
+     * @param timeoutMs a multiple of SEEK_UI_HIDE_STEP_MS up to SEEK_UI_HIDE_MAX_MS, AUTO_HIDE_NEVER or SEEK_UI_HIDE_SAME_AS_CONTROLS
+     */
+    public void setSeekUiHideTimeoutMs(int timeoutMs) {
+        mSeekUiHideTimeoutMs = timeoutMs;
         persistState();
     }
 
@@ -1162,6 +1190,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         mIsAudioDelayEnabled = Helpers.parseBoolean(split, 62, false);
         mIsSoundOff = Helpers.parseBoolean(split, 63, isLegacySoundOff);
         mIsVideoOff = Helpers.parseBoolean(split, 64, isLegacyVideoOff);
+        mSeekUiHideTimeoutMs = Helpers.parseInt(split, 65, SEEK_UI_HIDE_SAME_AS_CONTROLS);
 
         if (speeds != null) {
             for (String speedSpec : speeds) {
@@ -1199,7 +1228,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
                 mIsNumberKeySeekEnabled, mIsSkip24RateEnabled, mAfrPauseMs, mIsLiveChatEnabled, mLastSubtitleFormats, mLastSpeed, mRotationAngle,
                 mZoomPercents, mPlaybackMode, mAudioLanguage, mSubtitleLanguage, mEnabledSubtitlesPerChannel, mIsSubtitlesPerChannelEnabled,
                 mIsSpeedPerChannelEnabled, Helpers.mergeArray(mSpeeds.values().toArray()), mPitch, mIsSkipShortsEnabled, mLastAudioLanguages,
-                mIsVideoFlipEnabled, mIsAudioDelayEnabled, mIsSoundOff, mIsVideoOff
+                mIsVideoFlipEnabled, mIsAudioDelayEnabled, mIsSoundOff, mIsVideoOff, mSeekUiHideTimeoutMs
         ));
     }
 

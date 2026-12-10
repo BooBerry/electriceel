@@ -103,6 +103,8 @@
   <string name="check_updates_auto">通知更新</string>
   <string name="select_account_on_boot">启动时显示账号选择</string>
   <string name="player_ui_hide_behavior">用户界面自动隐藏</string>
+  <string name="player_seek_ui_hide_behavior">进度条和预览自动隐藏</string>
+  <string name="seek_ui_hide_same_as_controls">与控件相同</string>
   <string name="player_other">杂项</string>
   <string name="player_full_date">视频描述中的确切日期</string>
   <string name="open_channel">打开频道</string>

@@ -90,6 +90,8 @@
     <string name="update_not_found">Siz ən son versiyadan istifadə edirsiniz</string>
     <string name="update_in_progress">Gözləyin…</string>
     <string name="player_ui_hide_behavior">İnterfeysi avtomatik gizlət</string>
+    <string name="player_seek_ui_hide_behavior">İrəliləmə zolağını və önizləməni avtomatik gizlət</string>
+    <string name="seek_ui_hide_same_as_controls">İdarəetmə elementləri kimi</string>
     <string name="option_never">Heç vaxt</string>
     <string name="side_panel_sections">Bölmələri quraşdır</string>
     <string name="boot_to_section">Başlanğıc bölməsi</string>

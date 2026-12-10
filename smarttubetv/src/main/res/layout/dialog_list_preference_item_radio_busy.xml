@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!-- A radio list entry with a spinner at the end while its work runs (see RadioListPreference#setBusyState, e.g. "Subtitles
+     disabled" while subtitles are looked for). The same row as leanback_list_preference_item_single, the radio button and the
+     title on the same pixels, with the side panel buttons' spinner (preference_widget_busy) after the title: invisible while
+     the work isn't running, so nothing moves when it shows, and smaller than the title is tall, so the row is as tall. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/container"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="?android:attr/selectableItemBackground"
+    android:clickable="true"
+    android:focusable="true"
+    android:descendantFocusability="blocksDescendants"
+    android:orientation="horizontal"
+    android:paddingStart="@dimen/lb_preference_item_padding_start"
+    android:paddingEnd="@dimen/lb_preference_item_padding_end" >
+
+    <RadioButton
+        android:id="@+id/button"
+        style="?attr/modernPrefRadioButtonStyle"
+        android:duplicateParentState="?attr/modernPrefDuplicateState"
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:focusable="false"
+        android:clickable="false"
+        android:layout_marginEnd="@dimen/lb_preference_item_icon_margin_end"
+        android:layout_gravity="center_vertical" />
+
+    <LinearLayout android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:duplicateParentState="?attr/modernPrefDuplicateState"
+        android:orientation="vertical">
+        <Space android:layout_width="0dp" android:layout_height="@dimen/lb_preference_item_text_space_top" />
+        <TextView
+            android:id="@android:id/title"
+            android:duplicateParentState="?attr/modernPrefDuplicateState"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/lb_preference_item_primary_text_margin_bottom"
+            android:fontFamily="sans-serif"
+            android:textColor="?attr/modernPrefItemTextColor"
+            android:textSize="@dimen/lb_preference_item_primary_text_size"/>
+        <Space android:layout_width="0dp" android:layout_height="@dimen/lb_preference_item_text_space_bottom" />
+    </LinearLayout>
+
+    <include
+        layout="@layout/preference_widget_busy"
+        android:layout_width="@dimen/preference_busy_size"
+        android:layout_height="@dimen/preference_busy_size"
+        android:layout_marginStart="@dimen/preference_busy_margin_start"
+        android:layout_gravity="center_vertical" />
+
+</LinearLayout>

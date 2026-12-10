@@ -83,6 +83,8 @@
   <string name="update_not_found">Χρησιμοποιείτε τη τελευταία έκδοση.</string>
   <string name="update_in_progress">Περιμένετε…</string>
   <string name="player_ui_hide_behavior">Αυτόματη απόκρυψη UI</string>
+  <string name="player_seek_ui_hide_behavior">Αυτόματη απόκρυψη γραμμής προόδου και προεπισκόπησης</string>
+  <string name="seek_ui_hide_same_as_controls">Όπως τα χειριστήρια</string>
   <string name="option_never">Ποτέ</string>
   <string name="side_panel_sections">Ρύθμιση ενοτήτων</string>
   <string name="boot_to_section">Εκκίνηση στην ενότητα</string>

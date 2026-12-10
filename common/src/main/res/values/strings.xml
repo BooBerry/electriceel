@@ -92,6 +92,8 @@
     <string name="update_no_channel">This build doesn\'t get updates through the app</string>
     <string name="update_in_progress">Wait…</string>
     <string name="player_ui_hide_behavior">Auto-hide UI</string>
+    <string name="player_seek_ui_hide_behavior">Auto-hide the seek bar and preview</string>
+    <string name="seek_ui_hide_same_as_controls">Same as the controls</string>
     <string name="option_never">Never</string>
     <string name="side_panel_sections">Set-up sections</string>
     <string name="boot_to_section">Boot to section</string>

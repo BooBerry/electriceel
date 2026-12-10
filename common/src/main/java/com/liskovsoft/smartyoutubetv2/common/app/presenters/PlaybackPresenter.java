@@ -14,6 +14,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.BasePlayerContr
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.AutoFrameRateController;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.CensoredWordsController;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.EndScreenController;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.SubtitlesLookupController;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.InfoCardController;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.ChatController;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.CommentsController;
@@ -75,6 +76,7 @@ public class PlaybackPresenter extends BasePresenter<PlaybackView> implements Pl
         mEventListeners.add(new SponsorBlockController());
         mEventListeners.add(new CensoredWordsController());
         mEventListeners.add(new EndScreenController());
+        mEventListeners.add(new SubtitlesLookupController());
         mEventListeners.add(new InfoCardController());
         mEventListeners.add(new AutoFrameRateController());
         mEventListeners.add(new HQDialogController());
@@ -486,6 +488,11 @@ public class PlaybackPresenter extends BasePresenter<PlaybackView> implements Pl
     @Override
     public void onControlsShown(boolean shown) {
         process(listener -> listener.onControlsShown(shown));
+    }
+
+    @Override
+    public void onSeekUiChanged() {
+        process(PlayerEventListener::onSeekUiChanged);
     }
 
     @Override
