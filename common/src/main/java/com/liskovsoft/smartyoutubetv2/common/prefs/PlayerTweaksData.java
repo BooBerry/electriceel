@@ -122,7 +122,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
     static final String SEEKBAR_FOCUS_DATA = "seekbar_focus_data";
     /**
      * Live stream buffer (see #getLiveBufferMs), Electric Eel's: kept apart from {@link #VIDEO_PLAYER_TWEAKS_DATA}, where SmartTube adds
-     * its values at the end. Not saved yet, it's of "Disable buffer on streams" there: on, no buffer. The account's, but not synced to
+     * its values at the end. Not saved yet, 15 s, whatever "Disable buffer on streams" there was. The account's, but not synced to
      * its other devices, as the other buffers (see SyncedSettings): it's for this one's network.
      */
     static final String LIVE_BUFFER_DATA = "live_buffer_data";
@@ -1131,8 +1131,9 @@ public class PlayerTweaksData implements ProfileChangeListener {
         mIsRememberPositionOfShortsEnabled = Helpers.parseBoolean(Helpers.splitData(mPrefs.getProfileData(SHORTS_POSITION_DATA)), 0, false);
         mIsPlayerBadgesEnabled = Helpers.parseBoolean(Helpers.splitData(mPrefs.getProfileData(PLAYER_BADGES_DATA)), 0, true);
         mIsSeekbarFocusEnabled = Helpers.parseBoolean(Helpers.splitData(mPrefs.getProfileData(SEEKBAR_FOCUS_DATA)), 0, false);
-        mLiveBufferMs = Helpers.parseInt(Helpers.splitData(mPrefs.getProfileData(LIVE_BUFFER_DATA)), 0,
-                mIsBufferOnStreamsDisabled ? 0 : LiveEdge.DEFAULT_BUFFER_MS);
+        mLiveBufferMs = Helpers.parseInt(Helpers.splitData(mPrefs.getProfileData(LIVE_BUFFER_DATA)), 0, LiveEdge.DEFAULT_BUFFER_MS);
+        // Follows it there, as #setLiveBufferMs
+        mIsBufferOnStreamsDisabled = mLiveBufferMs == 0;
         mPlayerButtons2 = Helpers.parseInt(Helpers.splitData(mPrefs.getProfileData(PLAYER_BUTTONS2_DATA)), 0,
                 (int) (PLAYER_BUTTON_DEFAULT >>> 32));
         // Before anything is saved (addNewDefaultButtons): saving saves it too

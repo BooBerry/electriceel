@@ -21,7 +21,7 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * Live stream buffer is Electric Eel's: 15 s by default, kept apart from the tweaks SmartTube adds its values to the end of, where it's
- * still "Disable buffer on streams" (no buffer). The account's, not synced.
+ * still "Disable buffer on streams" (no buffer), as it follows. The account's, not synced.
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 28)
@@ -60,14 +60,29 @@ public class PlayerTweaksDataLiveBufferTest {
     }
 
     /**
-     * Saved before there was a choice: "Disable buffer on streams" on is no buffer, off the default
+     * Saved before there was a choice: the default all the same, "Disable buffer on streams" on or off
      */
     @Test
-    public void theBufferOnStreamsDisabledBeforeIsNoBuffer() {
+    public void theBufferOnStreamsDisabledBeforeIsTheDefault() {
         getPrefs().setProfileData(PlayerTweaksData.VIDEO_PLAYER_TWEAKS_DATA, tweaksWithBufferDisabled(true));
         PlayerTweaksData.resetInstanceForTesting();
 
-        assertEquals(0, getData().getLiveBufferMs());
+        assertEquals(LiveEdge.DEFAULT_BUFFER_MS, getData().getLiveBufferMs());
+    }
+
+    /**
+     * There it follows the buffer: off once anything is saved, as the buffer is the default
+     */
+    @Test
+    public void theBufferOnStreamsDisabledBeforeIsOffOnceSaved() {
+        getPrefs().setProfileData(PlayerTweaksData.VIDEO_PLAYER_TWEAKS_DATA, tweaksWithBufferDisabled(true));
+        PlayerTweaksData.resetInstanceForTesting();
+
+        getData().setQuickSkipChaptersEnabled(true); // anything else saved
+        ShadowLooper.shadowMainLooper().idle();
+        String[] tweaks = Helpers.splitData(getPrefs().getProfileData(PlayerTweaksData.VIDEO_PLAYER_TWEAKS_DATA));
+
+        assertFalse(Helpers.parseBoolean(tweaks, DISABLE_BUFFER_INDEX, true));
     }
 
     @Test

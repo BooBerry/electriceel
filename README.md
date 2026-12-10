@@ -50,7 +50,7 @@ This is a personal fork of [Electric Eel](https://github.com/cygnusx-1-org/elect
 - AFR options to skip chosen video frame rates or display refresh rates
 - AFR backend and status, the surface frame rate and the audio sample rate in the stats overlay
 - Keep audio alive: plays silence while the app is open so a soundbar or receiver doesn't go idle (Settings > Player > Audio, off by default)
-- Live stream buffer: 60, 30, 15, 10, 5 or 2 seconds behind live, or no buffer (Settings > Player > Video)
+- Live stream buffer: 60, 30, 15, 10, 5 or 2 seconds behind live, or no buffer (Settings > Player > Video, 15 seconds by default)
 - Live indicator as a button (Setup player buttons, off by default)
 - Shorts start from their beginning like YouTube, with Remember position of Shorts to resume them (Settings > Player > Misc options, off by default)
 - Modern and Hybrid skins: YouTube's badges as chips on the cards ("New", "4K"), can be turned off (Settings > User interface > Card options)
