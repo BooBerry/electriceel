@@ -1191,6 +1191,8 @@
     <string name="storage_child_mode">La Modalità bambino è attiva: questo account non viene sincronizzato finché non viene disattivata</string>
     <string name="header_blocked_ai_channels">Canali IA bloccati</string>
     <string name="blocked_ai_channels_message">Canali di cui AiSList ha nascosto i video dai tuoi feed dall\'avvio dell\'app, non l\'intero elenco</string>
+    <string name="blocked_channel_not_found">Non trovato su YouTube</string>
+    <string name="blocked_channel_several">Trovati più canali</string>
     <string name="aislist_mark_videos">Contrassegna i video</string>
     <string name="aislist_mark_off">Disattivato</string>
     <string name="aislist_mark_in_mark_only">Contrassegna i video solo nelle sezioni \"solo contrassegno\"</string>

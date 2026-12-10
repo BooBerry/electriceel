@@ -8,11 +8,13 @@ import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
 import com.liskovsoft.smartyoutubetv2.common.prefs.BlockedChannelData;
+import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
 
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -147,12 +149,15 @@ public class BlockedChannelManager {
 
     /**
      * By its id when it's known. A card without it (e.g. of Home) is blocked by the name right away, then gets the id
-     * once its video is looked up.
+     * once its video is looked up: again later when the lookup fails, then by the name (see BlockedChannelResolver), as the card
+     * of a playlist or a show does.
      */
     public void block(Video video) {
         String channelName = video.getAuthor();
         String channelId = getChannelId(video);
 
+        // Before the list changes, which starts the resolver
+        BlockedChannelResolver.instance(mContext).onBlocked(video, channelId);
         getData().addChannel(channelId, channelName);
 
         if (BlockedChannelData.isChannelId(channelId) || !isCandidate(video)) {
@@ -160,7 +165,21 @@ public class BlockedChannelManager {
         }
 
         RxHelper.execute(lookUp(video.videoId), handles -> getData().setChannelId(channelName, getChannelId(video)),
-                error -> Log.e(TAG, "Can't block %s by its id: %s", channelName, error.getMessage()));
+                error -> Log.e(TAG, "Can't block %s by its id: %s", channelName, ErrorMessages.describe(error)));
+    }
+
+    /**
+     * The uploader of the video, as the cards without the id are looked up (shared with them)
+     * @return its channel id, empty when it isn't found (the video is gone, or the lookup failed)
+     */
+    Observable<String> lookUpChannelId(String videoId) {
+        return lookUp(videoId).map(handles -> {
+            // The uploader's first
+            Iterator<String> channelIds = handles.values().iterator();
+            String channelId = channelIds.hasNext() ? channelIds.next() : null;
+
+            return BlockedChannelData.isChannelId(channelId) ? channelId : "";
+        });
     }
 
     /**

@@ -859,6 +859,8 @@
     <string name="player_button_long_click">Լրացուցիչ տարբերակների համար երկար սեղմեք այս կոճակը</string>
     <string name="header_blocked_ai_channels">Արգելափակված AI ալիքներ</string>
     <string name="blocked_ai_channels_message">Ալիքներ, որոնց տեսանյութերը AiSList-ը թաքցրել է ձեր լրահոսերից հավելվածի գործարկումից ի վեր, ոչ թե ամբողջ ցուցակը</string>
+    <string name="blocked_channel_not_found">Չի գտնվել YouTube-ում</string>
+    <string name="blocked_channel_several">Գտնվել է մեկից ավելի</string>
     <string name="aislist_mark_videos">Նշել տեսանյութերը</string>
     <string name="aislist_mark_off">Անջատված</string>
     <string name="aislist_mark_in_mark_only">Նշել տեսանյութերը միայն \"միայն նշում\" բաժիններում</string>

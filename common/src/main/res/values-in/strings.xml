@@ -1176,6 +1176,8 @@
   <string name="storage_child_mode">Mode anak aktif: akun ini tidak disinkronkan sampai mode tersebut dinonaktifkan</string>
     <string name="header_blocked_ai_channels">Channel AI Diblokir</string>
     <string name="blocked_ai_channels_message">Channel yang videonya disembunyikan AiSList dari feed Anda sejak aplikasi dimulai, bukan seluruh daftar</string>
+    <string name="blocked_channel_not_found">Tidak ditemukan di YouTube</string>
+    <string name="blocked_channel_several">Ditemukan lebih dari satu</string>
     <string name="aislist_mark_videos">Tandai video</string>
     <string name="aislist_mark_off">Mati</string>
     <string name="aislist_mark_in_mark_only">Tandai video hanya di bagian \"hanya tandai\"</string>

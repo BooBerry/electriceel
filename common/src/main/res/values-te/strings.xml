@@ -863,6 +863,8 @@
 <!--          https://asrt.gluege.boerde.de             -->
     <string name="header_blocked_ai_channels">బ్లాక్ చేసిన AI ఛానెల్‌లు</string>
     <string name="blocked_ai_channels_message">యాప్ ప్రారంభమైనప్పటి నుండి AiSList మీ ఫీడ్‌ల నుండి వీడియోలను దాచిన ఛానెల్‌లు, మొత్తం జాబితా కాదు</string>
+    <string name="blocked_channel_not_found">YouTubeలో కనుగొనబడలేదు</string>
+    <string name="blocked_channel_several">ఒకటి కంటే ఎక్కువ దొరికాయి</string>
     <string name="aislist_mark_videos">వీడియోలను గుర్తించు</string>
     <string name="aislist_mark_off">ఆఫ్</string>
     <string name="aislist_mark_in_mark_only">\"గుర్తించడం మాత్రమే\" విభాగాలలో మాత్రమే వీడియోలను గుర్తించు</string>

@@ -1077,6 +1077,8 @@
     <string name="player_time_stretching_desc">Sürəti dəyişdirərkən səsi təbii saxlayır. Bəzi cihazlarda performansı əhəmiyyətli dərəcədə azalda bilər.</string>
     <string name="header_blocked_ai_channels">Bloklanmış Sİ Kanalları</string>
     <string name="blocked_ai_channels_message">AiSList-in tətbiq başlayandan bəri lentlərinizdən videolarını gizlətdiyi kanallar, siyahının tamamı deyil</string>
+    <string name="blocked_channel_not_found">YouTube-da tapılmadı</string>
+    <string name="blocked_channel_several">Birdən çox tapıldı</string>
     <string name="aislist_mark_videos">Videoları işarələ</string>
     <string name="aislist_mark_off">Söndürülüb</string>
     <string name="aislist_mark_in_mark_only">Videoları yalnız \"yalnız işarə\" bölmələrində işarələ</string>

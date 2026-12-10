@@ -1099,6 +1099,8 @@
   <string name="color_scheme_electric_blue_gradient">Degradê azul elétrico</string>
     <string name="header_blocked_ai_channels">Canais de IA bloqueados</string>
     <string name="blocked_ai_channels_message">Canais cujos vídeos o AiSList ocultou dos seus feeds desde que o app foi iniciado, não a lista completa</string>
+    <string name="blocked_channel_not_found">Não encontrado no YouTube</string>
+    <string name="blocked_channel_several">Mais de um encontrado</string>
     <string name="aislist_mark_videos">Marcar os vídeos</string>
     <string name="aislist_mark_off">Desativado</string>
     <string name="aislist_mark_in_mark_only">Marcar os vídeos somente nas seções \"somente marcar\"</string>

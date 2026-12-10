@@ -1257,6 +1257,8 @@
     <string name="storage_child_mode">وضع الأطفال مفعّل: لا يُزامَن هذا الحساب حتى يتم تعطيله</string>
     <string name="header_blocked_ai_channels">قنوات الذكاء الاصطناعي المحظورة</string>
     <string name="blocked_ai_channels_message">القنوات التي أخفت AiSList فيديوهاتها من خلاصاتك منذ بدء التطبيق، وليست القائمة كاملة</string>
+    <string name="blocked_channel_not_found">غير موجودة على YouTube</string>
+    <string name="blocked_channel_several">عُثر على أكثر من قناة</string>
     <string name="aislist_mark_videos">تمييز الفيديوهات</string>
     <string name="aislist_mark_off">إيقاف</string>
     <string name="aislist_mark_in_mark_only">تمييز الفيديوهات في أقسام \"تمييز فقط\" فقط</string>

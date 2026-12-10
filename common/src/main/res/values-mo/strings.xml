@@ -1113,6 +1113,8 @@
     </plurals>
     <string name="header_blocked_ai_channels">Canale IA blocate</string>
     <string name="blocked_ai_channels_message">Canale ale căror videoclipuri AiSList le-a ascuns din fluxurile tale de la pornirea aplicației, nu întreaga listă</string>
+    <string name="blocked_channel_not_found">Negăsit pe YouTube</string>
+    <string name="blocked_channel_several">Găsite mai multe</string>
     <string name="aislist_mark_videos">Marchează videoclipurile</string>
     <string name="aislist_mark_off">Dezactivat</string>
     <string name="aislist_mark_in_mark_only">Marchează videoclipurile doar în secțiunile \"doar marcare\"</string>

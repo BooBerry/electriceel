@@ -139,8 +139,9 @@ public class ModernVideoCard extends LinearLayout {
             return KIND_TAB;
         }
 
-        // Channels section with the old look: the channels are items of the uploads group
-        if (video.isChannel() || !video.hasVideo() && video.belongsToChannelUploads()) {
+        // Channels section with the old look: the channels are items of the uploads group.
+        // Blocked channels section: also a channel blocked by its name alone, without the id (the same round tile as the others).
+        if (video.isChannel() || !video.hasVideo() && (video.belongsToChannelUploads() || video.belongsToBlockedChannels())) {
             return KIND_CHANNEL;
         }
 

@@ -17,6 +17,7 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.TreeSet;
 import java.util.Set;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
  * The channels are matched by the channel id, by the name only when there's no channel id to compare (see Channel#matches).<br/>
@@ -31,7 +32,8 @@ public class BlockedChannelData implements ProfileChangeListener {
     // Alphabetical, as the Blocked channels section shows them. Two channels of the same name are two entries.
     private final TreeSet<Channel> mChannels = new TreeSet<>(BlockedChannelData::compare);
     private final PendingSave mPersistStateInt = new PendingSave(this::persistStateInt);
-    private final List<BlockedChannelListener> mListeners = new ArrayList<>();
+    // Notified on the thread of the change: the storage sync's for a synced list
+    private final List<BlockedChannelListener> mListeners = new CopyOnWriteArrayList<>();
 
     private static class Channel {
         public String channelId;
@@ -128,6 +130,14 @@ public class BlockedChannelData implements ProfileChangeListener {
      * Nothing when it's been unblocked since.
      */
     public void setChannelId(String channelName, String channelId) {
+        setChannelId(channelName, channelId, channelName);
+    }
+
+    /**
+     * As {@link #setChannelId(String, String)}, under the name the channel has now: renamed since it was blocked
+     * (see BlockedChannelResolver)
+     */
+    public void setChannelId(String channelName, String channelId, String currentName) {
         if (channelName == null || !isChannelId(channelId)) {
             return;
         }
@@ -138,7 +148,7 @@ public class BlockedChannelData implements ProfileChangeListener {
             }
 
             removeMatching(channelId, channelName);
-            mChannels.add(new Channel(channelId, channelName));
+            mChannels.add(new Channel(channelId, currentName != null ? currentName : channelName));
         }
 
         persistState();
@@ -239,6 +249,13 @@ public class BlockedChannelData implements ProfileChangeListener {
         mChannels.removeIf(channel -> channel.matches(channelId, channelName));
     }
 
+    /**
+     * The channel of this name is blocked by the name alone (no id, or a playlist page's "VL..."): it can get its id (see setChannelId)
+     */
+    public synchronized boolean containsNameOnlyChannel(String channelName) {
+        return channelName != null && containsNameOnly(channelName);
+    }
+
     private boolean containsNameOnly(String channelName) {
         for (Channel channel : mChannels) {
             if (!isChannelId(channel.channelId) && channel.matches(null, channelName)) {
@@ -325,9 +342,14 @@ public class BlockedChannelData implements ProfileChangeListener {
         }
     }
 
+    /**
+     * Another account's list, or the list synced from another device: its channels without an id are looked up too
+     * (see BlockedChannelResolver)
+     */
     @Override
     public void onProfileChanged() {
         restoreState();
+        notifyListeners();
     }
 
     @Override

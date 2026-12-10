@@ -1191,6 +1191,8 @@
   <string name="storage_child_mode">Mënyra për fëmijë është aktive: kjo llogari nuk sinkronizohet derisa të çaktivizohet</string>
     <string name="header_blocked_ai_channels">Kanale IA të bllokuara</string>
     <string name="blocked_ai_channels_message">Kanalet, videot e të cilëve AiSList i ka fshehur nga rrjedhat e tua që kur u nis aplikacioni, jo e gjithë lista</string>
+    <string name="blocked_channel_not_found">Nuk u gjet në YouTube</string>
+    <string name="blocked_channel_several">U gjetën disa</string>
     <string name="aislist_mark_videos">Shëno videot</string>
     <string name="aislist_mark_off">Joaktiv</string>
     <string name="aislist_mark_in_mark_only">Shëno videot vetëm në seksionet \"vetëm shënim\"</string>
