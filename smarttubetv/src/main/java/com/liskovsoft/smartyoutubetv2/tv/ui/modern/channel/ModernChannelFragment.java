@@ -38,9 +38,9 @@ import com.liskovsoft.smartyoutubetv2.common.utils.SimpleEditDialog;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.CardHold;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.browse.ModernRowsView;
-import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernColorScheme;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernSpinner;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernTheme;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.search.ModernVoiceMic;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.search.ModernVoiceSearch;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.widgets.ModernCardPresenter;
 
@@ -64,6 +64,7 @@ public class ModernChannelFragment extends Fragment implements ChannelView {
     private View mProgress;
     private View mSearchGroup;
     private View mMic;
+    private ModernVoiceMic mVoiceMic;
     private TextView mSearchBox;
     private ModernVoiceSearch mVoice;
     private View mSubscribe;
@@ -156,13 +157,13 @@ public class ModernChannelFragment extends Fragment implements ChannelView {
         mSearchBox = root.findViewById(R.id.modern_top_bar_search);
         mSearchBox.setOnClickListener(v -> showSearchKeyboard());
         mMic = root.findViewById(R.id.modern_top_bar_mic);
-        // Listening in the accent of the scheme, as the mic of the search screen
-        mMic.setBackground(ModernColorScheme.micBackground(requireContext()));
+        // Listening in the accent of the scheme and throbbing, as the mic of the search screen
+        mVoiceMic = new ModernVoiceMic(root.findViewById(R.id.modern_top_bar_mic));
         mMic.setOnClickListener(v -> mVoice.start());
         mVoice = new ModernVoiceSearch(requireContext(), new ModernVoiceSearch.Callback() {
             @Override
             public void onListening(boolean listening) {
-                mMic.setActivated(listening);
+                mVoiceMic.setListening(listening);
                 mSearchBox.setText(listening ? R.string.lb_search_bar_hint_speech : R.string.settings_search);
             }
 
