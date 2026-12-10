@@ -299,6 +299,7 @@
     <string name="hide_none_account">ఖాతా బటన్‌లో \"%1$s\"ను దాచు (%2$s)</string>
     <string name="git_repository">Git రిపోజిటరీ</string>
     <string name="hide_content_mixes">మిక్స్‌లు</string>
+    <string name="hide_content_stations">స్టేషన్‌లు</string>
     <string name="hide_content_watched">చూసిన వీడియోలు</string>
     <string name="hide_content_upcoming">రాబోయేవి</string>
     <string name="hide_content_duplicates">నకిలీలు</string>
@@ -1085,6 +1086,7 @@
     <string name="video_disabled">వీడియో నిలిపివేయబడింది</string>
     <string name="applying_fix">ప్లేయర్‌ను మూసివేయవద్దు. పరిష్కారం వర్తింపజేయబడుతోంది…</string>
     <string name="hide_mixes">మిక్స్‌లను దాచండి</string>
+    <string name="hide_stations">స్టేషన్‌లను దాచండి</string>
     <string name="player_global_focus_desc">ప్లేయర్ బటన్ వరుసల మధ్య నావిగేట్ చేసేటప్పుడు ఏ ప్లేయర్ బటన్‌కు ఫోకస్ వస్తుందో ఈ ఫీచర్ ప్రభావితం చేస్తుంది</string>
     <string name="disable_network_error_fixing">ఆటోమేటిక్ నెట్‌వర్క్ లోప పరిష్కారాన్ని నిలిపివేయండి</string>
     <string name="disable_network_error_fixing_desc">మీరు VPN ఉపయోగిస్తుంటే బహుశా ఈ ఎంపికను ప్రారంభించాల్సి ఉంటుంది</string>

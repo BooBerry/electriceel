@@ -315,6 +315,7 @@
     <string name="hide_none_account">Թաքցնել «%1$s»-ը հաշվի կոճակում (%2$s)</string>
     <string name="git_repository">Git պահոց</string>
     <string name="hide_content_mixes">Միքսեր</string>
+    <string name="hide_content_stations">Կայաններ</string>
     <string name="hide_content_watched">Դիտված տեսանյութեր</string>
     <string name="hide_content_upcoming">Առաջիկա</string>
     <string name="hide_content_duplicates">Կրկնօրինակներ</string>
@@ -1081,6 +1082,7 @@
     <string name="video_disabled">Տեսանյութը անջատված է</string>
     <string name="applying_fix">Մի փակեք նվագարկիչը։ Ուղղումը կիրառվում է…</string>
     <string name="hide_mixes">Թաքցնել միքսերը</string>
+    <string name="hide_stations">Թաքցնել կայանները</string>
     <string name="player_global_focus_desc">Այս գործառույթը ազդում է, թե նվագարկիչի որ կոճակը կստանա ֆոկուս նվագարկիչի կոճակների շարքերի միջև նավարկելիս</string>
     <string name="disable_network_error_fixing">Անջատել ցանցային սխալների ավտոմատ ուղղումը</string>
     <string name="disable_network_error_fixing_desc">Հավանաբար պետք է միացնեք այս տարբերակը, եթե օգտագործում եք VPN</string>

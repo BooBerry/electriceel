@@ -308,6 +308,7 @@
   <string name="hide_none_account">帐号按钮跳过“%1$s”（%2$s）</string>
   <string name="git_repository">Git 仓库</string>
   <string name="hide_content_mixes">合辑</string>
+  <string name="hide_content_stations">电台</string>
   <string name="hide_content_watched">已观看的视频</string>
   <string name="hide_content_upcoming">即将上线</string>
   <string name="hide_content_duplicates">重复项</string>
@@ -995,6 +996,7 @@
   <string name="long_press_for_options">长按查看选项</string>
   <string name="video_disabled">视频已被禁止</string>
   <string name="hide_mixes">隐藏音乐合辑</string>
+  <string name="hide_stations">隐藏电台</string>
   <string name="card_preview_muted">无声视频</string>
   <string name="card_preview_full">有声视频</string>
   <string name="card_preview">卡片预览</string>
