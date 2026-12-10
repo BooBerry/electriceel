@@ -85,6 +85,8 @@
   <string name="update_not_found">Estás usando la última versión</string>
   <string name="update_in_progress">Espera…</string>
   <string name="player_ui_hide_behavior">Auto-ocultar interfaz</string>
+  <string name="player_seek_ui_hide_behavior">Auto-ocultar barra de progreso y vista previa</string>
+  <string name="seek_ui_hide_same_as_controls">Igual que los controles</string>
   <string name="option_never">Nunca</string>
   <string name="side_panel_sections">Secciones visibles</string>
   <string name="boot_to_section">Iniciar en sección</string>

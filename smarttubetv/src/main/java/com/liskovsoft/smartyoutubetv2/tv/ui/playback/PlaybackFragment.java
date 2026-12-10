@@ -1234,6 +1234,11 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         public boolean onKeyDown(int keyCode) {
             return mPlaybackPresenter.onKeyDown(keyCode);
         }
+
+        @Override
+        public void onSeekUiChanged() {
+            mPlaybackPresenter.onSeekUiChanged();
+        }
     }
 
     // Begin Ui events
@@ -1723,6 +1728,11 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     @Override
     public boolean isControlsShown() {
         return isControlsOverlayVisible() && getPlayerRowIndex() == 0;
+    }
+
+    @Override
+    public boolean isSeekUiShown() {
+        return isControlsShown() && mPlayerGlue != null && mPlayerGlue.isSeekUiShown();
     }
 
     @Override

@@ -90,6 +90,8 @@
   <string name="update_not_found">Du använder den senaste versionen</string>
   <string name="update_in_progress">Vänta …</string>
   <string name="player_ui_hide_behavior">Dölj användargränssnittet automatiskt</string>
+  <string name="player_seek_ui_hide_behavior">Dölj tidslinjen och förhandsvisningen automatiskt</string>
+  <string name="seek_ui_hide_same_as_controls">Samma som kontrollerna</string>
   <string name="option_never">Aldrig</string>
   <string name="side_panel_sections">Konfigurera avsnitt</string>
   <string name="boot_to_section">Avsnitt vid start</string>

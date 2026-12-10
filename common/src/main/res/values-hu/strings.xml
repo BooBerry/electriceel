@@ -83,6 +83,8 @@
   <string name="update_not_found">A legújabb verziót használja</string>
   <string name="update_in_progress">Kis türelmet…</string>
   <string name="player_ui_hide_behavior">A felhasználói felület automatikus elrejtése</string>
+  <string name="player_seek_ui_hide_behavior">Az idősáv és az előnézet automatikus elrejtése</string>
+  <string name="seek_ui_hide_same_as_controls">Ugyanaz, mint a vezérlőknél</string>
   <string name="option_never">Soha</string>
   <string name="side_panel_sections">Főmenü testreszabása</string>
   <string name="boot_to_section">Indulás a kiválasztott menüvel</string>

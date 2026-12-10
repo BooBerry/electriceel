@@ -489,6 +489,11 @@ public class PlaybackPresenter extends BasePresenter<PlaybackView> implements Pl
     }
 
     @Override
+    public void onSeekUiChanged() {
+        process(PlayerEventListener::onSeekUiChanged);
+    }
+
+    @Override
     public void onTrackChanged(FormatItem track) {
         process(listener -> listener.onTrackChanged(track));
     }

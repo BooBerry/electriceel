@@ -90,6 +90,8 @@
     <string name="update_not_found">Ваша версия не требует обновления</string>
     <string name="update_in_progress">Подождите…</string>
     <string name="player_ui_hide_behavior">Скрывать интерфейс</string>
+    <string name="player_seek_ui_hide_behavior">Скрывать полосу перемотки и предпросмотр</string>
+    <string name="seek_ui_hide_same_as_controls">Как у элементов управления</string>
     <string name="option_never">Никогда</string>
     <string name="side_panel_sections">Настроить разделы</string>
     <string name="boot_to_section">Загружаться в раздел</string>
