@@ -306,6 +306,7 @@
   <string name="hide_none_account">Skrij »%1$s« v gumbu računa (%2$s)</string>
   <string name="git_repository">Repozitorij Git</string>
   <string name="hide_content_mixes">Miksi</string>
+  <string name="hide_content_stations">Postaje</string>
   <string name="hide_content_watched">Ogledani videoposnetki</string>
   <string name="hide_content_upcoming">Prihajajoči</string>
   <string name="hide_content_duplicates">Dvojniki</string>
@@ -1086,6 +1087,7 @@
     <string name="video_disabled">Video onemogočen</string>
     <string name="applying_fix">Ne zapirajte predvajalnika. Uporabljam popravek…</string>
     <string name="hide_mixes">Skrij mešanice</string>
+    <string name="hide_stations">Skrij postaje</string>
     <string name="player_global_focus_desc">Ta funkcija vpliva na to, kateri gumb predvajalnika prejme fokus pri premikanju med vrsticami gumbov predvajalnika</string>
     <string name="disable_network_error_fixing">Onemogoči samodejno popravljanje omrežnih napak</string>
     <string name="disable_network_error_fixing_desc">To možnost boste verjetno morali omogočiti, če uporabljate VPN</string>

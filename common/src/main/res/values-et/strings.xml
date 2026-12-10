@@ -301,6 +301,7 @@
   <string name="hide_none_account">Peida \"%1$s\" kontonupust (%2$s)</string>
   <string name="git_repository">Giti hoidla</string>
   <string name="hide_content_mixes">Miksid</string>
+  <string name="hide_content_stations">Jaamad</string>
   <string name="hide_content_watched">Vaadatud videod</string>
   <string name="hide_content_upcoming">Tulevased</string>
   <string name="hide_content_duplicates">Duplikaadid</string>
@@ -1030,6 +1031,7 @@
   <string name="video_disabled">Video keelatud</string>
   <string name="applying_fix">Ära sulge mängijat. Parandust rakendatakse…</string>
   <string name="hide_mixes">Peida miksid</string>
+  <string name="hide_stations">Peida jaamad</string>
   <string name="player_global_focus_desc">See funktsioon mõjutab, milline mängija nupp saab fookuse mängija nupuridade vahel liikumisel</string>
   <string name="disable_network_error_fixing">Keela võrguvigade automaatne parandamine</string>
   <string name="disable_network_error_fixing_desc">Tõenäoliselt peaksid selle valiku lubama, kui kasutad VPN-i</string>

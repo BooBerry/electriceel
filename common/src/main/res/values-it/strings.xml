@@ -316,6 +316,7 @@
     <string name="hide_none_account">Nascondi \"%1$s\" nel pulsante dell\'account (%2$s)</string>
     <string name="git_repository">Repository Git</string>
     <string name="hide_content_mixes">Mix</string>
+    <string name="hide_content_stations">Stazioni</string>
     <string name="hide_content_watched">Video guardati</string>
     <string name="hide_content_upcoming">In arrivo</string>
     <string name="hide_content_duplicates">Duplicati</string>
@@ -1030,6 +1031,7 @@
     <string name="video_disabled">Video disabilitato</string>
     <string name="applying_fix">Non chiudere il lettore. Applicazione della correzione…</string>
     <string name="hide_mixes">Nascondi i mix</string>
+    <string name="hide_stations">Nascondi le stazioni</string>
     <string name="player_global_focus_desc">Questa funzione determina quale pulsante del lettore riceverà la messa a fuoco durante la navigazione tra le righe dei pulsanti del lettore</string>
     <string name="disable_network_error_fixing">Disabilita la correzione automatica degli errori di rete</string>
     <string name="disable_network_error_fixing_desc">Probabilmente dovrai abilitare questa opzione se stai usando una VPN</string>

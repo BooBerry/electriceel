@@ -302,6 +302,7 @@
     <string name="hide_none_account">ซ่อน \"%1$s\" ในปุ่มบัญชี (%2$s)</string>
     <string name="git_repository">คลัง Git</string>
     <string name="hide_content_mixes">มิกซ์</string>
+    <string name="hide_content_stations">สถานี</string>
     <string name="hide_content_watched">วิดีโอที่ดูแล้ว</string>
     <string name="hide_content_upcoming">กำลังจะมา</string>
     <string name="hide_content_duplicates">รายการซ้ำ</string>
@@ -1080,6 +1081,7 @@
     <string name="video_disabled">ปิดวิดีโอแล้ว</string>
     <string name="applying_fix">อย่าปิดเครื่องเล่น กำลังใช้การแก้ไข…</string>
     <string name="hide_mixes">ซ่อนมิกซ์</string>
+    <string name="hide_stations">ซ่อนสถานี</string>
     <string name="player_global_focus_desc">ฟีเจอร์นี้มีผลต่อปุ่มของเครื่องเล่นที่จะได้รับโฟกัสเมื่อเลื่อนระหว่างแถวปุ่มของเครื่องเล่น</string>
     <string name="disable_network_error_fixing">ปิดการแก้ไขข้อผิดพลาดเครือข่ายอัตโนมัติ</string>
     <string name="disable_network_error_fixing_desc">คุณอาจต้องเปิดใช้ตัวเลือกนี้หากคุณใช้ VPN</string>

@@ -306,6 +306,7 @@
   <string name="hide_none_account">Amaga \"%1$s\" del botó del compte (%2$s)</string>
   <string name="git_repository">Repositori Git</string>
   <string name="hide_content_mixes">Mixos</string>
+  <string name="hide_content_stations">Emissores</string>
   <string name="hide_content_watched">Vídeos vistos</string>
   <string name="hide_content_upcoming">Propers</string>
   <string name="hide_content_duplicates">Duplicats</string>
@@ -1029,6 +1030,7 @@
   <string name="video_disabled">Vídeo desactivat</string>
   <string name="applying_fix">No tanqueu el reproductor. S\'està aplicant la correcció…</string>
   <string name="hide_mixes">Amaga les barreges</string>
+  <string name="hide_stations">Amaga les emissores</string>
   <string name="player_global_focus_desc">Aquesta funció afecta quin botó del reproductor rep el focus en navegar entre les files de botons del reproductor</string>
   <string name="disable_network_error_fixing">Desactiva la correcció automàtica d\'errors de xarxa</string>
   <string name="disable_network_error_fixing_desc">Probablement us caldrà activar aquesta opció si feu servir una VPN</string>
