@@ -299,6 +299,7 @@
   <string name="hide_none_account">खाता बटन में \"%1$s\" छिपाएँ (%2$s)</string>
   <string name="git_repository">Git रिपॉज़िटरी</string>
   <string name="hide_content_mixes">मिक्स</string>
+  <string name="hide_content_stations">स्टेशन</string>
   <string name="hide_content_watched">देखे गए वीडियो</string>
   <string name="hide_content_upcoming">आगामी</string>
   <string name="hide_content_duplicates">डुप्लिकेट</string>
@@ -1030,6 +1031,7 @@
   <string name="video_disabled">वीडियो अक्षम है</string>
   <string name="applying_fix">प्लेयर को बंद न करें। सुधार लागू किया जा रहा है…</string>
   <string name="hide_mixes">मिक्स छिपाएं</string>
+  <string name="hide_stations">स्टेशन छिपाएं</string>
   <string name="player_global_focus_desc">यह सुविधा प्रभावित करती है कि प्लेयर बटन पंक्तियों के बीच नेविगेट करते समय किस प्लेयर बटन पर फ़ोकस जाएगा</string>
   <string name="disable_network_error_fixing">नेटवर्क त्रुटियों का स्वचालित सुधार अक्षम करें</string>
   <string name="disable_network_error_fixing_desc">यदि आप VPN का उपयोग कर रहे हैं तो आपको संभवतः यह विकल्प सक्षम करना होगा</string>

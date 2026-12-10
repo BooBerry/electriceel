@@ -322,6 +322,7 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="hide_none_account">הסתרת \"%1$s\" בכפתור החשבון (%2$s)</string>
     <string name="git_repository">מאגר Git</string>
     <string name="hide_content_mixes">מיקסים</string>
+    <string name="hide_content_stations">תחנות</string>
     <string name="hide_content_watched">סרטונים שנצפו</string>
     <string name="hide_content_upcoming">בקרוב</string>
     <string name="hide_content_duplicates">כפילויות</string>
@@ -1028,6 +1029,7 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="video_disabled">סרטון מושבת</string>
     <string name="applying_fix">אין לסגור את הנגן. בתהליך החלת התיקון…</string>
     <string name="hide_mixes">הסתרת מיקסים</string>
+    <string name="hide_stations">הסתרת תחנות</string>
     <string name="player_global_focus_desc">תכונה זו משפיעה על לחצן הנגן שיקבל מיקוד כאשר מנווטים בין שורות לחצני הנגן</string>
     <string name="disable_network_error_fixing">השבתת תיקון שגיאת רשת אוטומטי</string>
     <string name="disable_network_error_fixing_desc">כנראה שצריך לאפשר אפשרות זו אם נעשה שימוש ב-VPN</string>

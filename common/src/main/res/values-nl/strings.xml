@@ -312,6 +312,7 @@
   <string name="hide_none_account">\"%1$s\" verbergen in de accountknop (%2$s)</string>
   <string name="git_repository">Git-repository</string>
   <string name="hide_content_mixes">Mixen</string>
+  <string name="hide_content_stations">Stations</string>
   <string name="hide_content_watched">Bekeken video\'s</string>
   <string name="hide_content_upcoming">Binnenkort</string>
   <string name="hide_content_duplicates">Duplicaten</string>
@@ -1003,6 +1004,7 @@
   <string name="video_disabled">Video uitgeschakeld</string>
   <string name="applying_fix">Sluit de speler niet. De oplossing toepassen…</string>
   <string name="hide_mixes">Verberg mixen</string>
+  <string name="hide_stations">Verberg stations</string>
   <string name="player_global_focus_desc">Deze functie heeft invloed op welke spelerknop de focus krijgt bij het navigeren</string>
   <string name="disable_network_error_fixing">Automatisch netwerkfoutherstel uitschakelen</string>
   <string name="disable_network_error_fixing_desc">U moet deze optie waarschijnlijk inschakelen als u een VPN gebruikt</string>

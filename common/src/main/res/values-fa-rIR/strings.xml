@@ -303,6 +303,7 @@
   <string name="hide_none_account">پنهان کردن \"%1$s\" در دکمه حساب (%2$s)</string>
   <string name="git_repository">مخزن Git</string>
   <string name="hide_content_mixes">میکس‌ها</string>
+  <string name="hide_content_stations">ایستگاه‌ها</string>
   <string name="hide_content_watched">ویدیوهای تماشاشده</string>
   <string name="hide_content_upcoming">آینده</string>
   <string name="hide_content_duplicates">تکراری‌ها</string>
@@ -1018,6 +1019,7 @@
   <string name="my_shorts">کوته ویدیوهای من</string>
   <string name="my_videos_shorts">ویدیوهای من - کوته ویدیوها</string>
   <string name="hide_mixes">پنهان کردن میکس‌ها</string>
+  <string name="hide_stations">پنهان کردن ایستگاه‌ها</string>
   <string name="hide_shorts_from_search">پنهان کردن کوته ویدیوها از نتایج جستجو</string>
   <string name="hide_shorts_history">پنهان کردن تاریخچه کوته ویدیوها</string>
   <string name="hide_shorts_from_sports">پنهان کردن کوته ویدیوها از ورزش</string>

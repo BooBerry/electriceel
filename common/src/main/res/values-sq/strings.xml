@@ -310,6 +310,7 @@
   <string name="hide_none_account">Fshih \"%1$s\" te butoni i llogarisë (%2$s)</string>
   <string name="git_repository">Depoja Git</string>
   <string name="hide_content_mixes">Përzierjet</string>
+  <string name="hide_content_stations">Stacionet</string>
   <string name="hide_content_watched">Videot e shikuara</string>
   <string name="hide_content_upcoming">Të ardhshmet</string>
   <string name="hide_content_duplicates">Dublikatat</string>
@@ -995,6 +996,7 @@
   <string name="video_disabled">Video e çaktivizuar</string>
   <string name="applying_fix">Mos mbyll luajtësin. Duke zbatuar rregullimin…</string>
   <string name="hide_mixes">Fshih Përzjerjet</string>
+  <string name="hide_stations">Fshih stacionet</string>
   <string name="player_global_focus_desc">Kjo veçori ndikon në se cilin buton të luajtësit do të marrë përqëndrimin kur lundron midis rreshtave të butonave të luajtësit</string>
   <string name="video_buffer_size_lowest">Më i ulëti</string>
   <string name="disable_network_error_fixing">Çaktivizo rregullimin automatik të gabimeve të rrjetit</string>

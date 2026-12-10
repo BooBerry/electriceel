@@ -315,6 +315,7 @@
     <string name="hide_none_account">Сакриј \"%1$s\" на дугмету налога (%2$s)</string>
     <string name="git_repository">Git репозиторијум</string>
     <string name="hide_content_mixes">Миксеви</string>
+    <string name="hide_content_stations">Станице</string>
     <string name="hide_content_watched">Одгледани видеи</string>
     <string name="hide_content_upcoming">Најављени</string>
     <string name="hide_content_duplicates">Дупликати</string>
@@ -1016,6 +1017,7 @@
     <string name="video_disabled">Видео је искључен</string>
     <string name="applying_fix">Не затврај плејер. Примењујем поправку…</string>
     <string name="hide_mixes">Сакриј Миксове</string>
+    <string name="hide_stations">Сакриј станице</string>
     <string name="player_global_focus_desc">Ова функција утиче на то које дугме плејера ће добити фокус при кретању између редова дугмади плејера</string>
     <string name="disable_network_error_fixing">Искључи аутоматско сређивање мрежног проблема</string>
     <string name="disable_network_error_fixing_desc">Вероватно мораш укључити ову опцију ако користиш ВПН</string>

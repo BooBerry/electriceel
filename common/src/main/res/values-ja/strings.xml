@@ -314,6 +314,7 @@
     <string name="hide_none_account">アカウント ボタンで「%1$s」を飛ばす（%2$s）</string>
     <string name="git_repository">Git リポジトリ</string>
     <string name="hide_content_mixes">ミックス</string>
+    <string name="hide_content_stations">ステーション</string>
     <string name="hide_content_watched">視聴済みの動画</string>
     <string name="hide_content_upcoming">配信予定</string>
     <string name="hide_content_duplicates">重複</string>
@@ -1028,6 +1029,7 @@
     <string name="video_disabled">動画が無効になっています</string>
     <string name="applying_fix">プレーヤーを閉じないでください。修正を適用中しています…</string>
     <string name="hide_mixes">ミックスを非表示にする</string>
+    <string name="hide_stations">ステーションを非表示にする</string>
     <string name="player_global_focus_desc">この機能はプレーヤーボタンの列間を遷移する際にどのプレーヤーボタンにフォーカスが当たるかに影響します。</string>
     <string name="disable_network_error_fixing">ネットワークエラー自動修復を無効化</string>
     <string name="disable_network_error_fixing_desc">VPN を使用している場合は、このオプションを有効化する必要があります。</string>

@@ -320,6 +320,7 @@
     <string name="hide_none_account">Skrýt „%1$s“ v tlačítku účtu (%2$s)</string>
     <string name="git_repository">Repozitář Git</string>
     <string name="hide_content_mixes">Mixy</string>
+    <string name="hide_content_stations">Stanice</string>
     <string name="hide_content_watched">Zhlédnutá videa</string>
     <string name="hide_content_upcoming">Nadcházející</string>
     <string name="hide_content_duplicates">Duplikáty</string>
@@ -1034,6 +1035,7 @@
     <string name="video_disabled">Video zakázáno</string>
     <string name="applying_fix">Nezavírejte přehrávač. Aplikuje se oprava…</string>
     <string name="hide_mixes">Skrýt Mixy</string>
+    <string name="hide_stations">Skrýt stanice</string>
     <string name="player_global_focus_desc">Tato funkce ovlivňuje, které tlačítko přehrávače bude aktivní při procházení mezi řádky tlačítek přehrávače</string>
     <string name="disable_network_error_fixing">Zakázat automatickou opravu chyby sítě</string>
     <string name="disable_network_error_fixing_desc">Pravděpodobně musíte tuto možnost zapnout, pokud používáte VPN</string>

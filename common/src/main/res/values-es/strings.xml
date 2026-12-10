@@ -308,6 +308,7 @@
   <string name="hide_none_account">Ocultar \"%1$s\" en el botón de cuenta (%2$s)</string>
   <string name="git_repository">Repositorio Git</string>
   <string name="hide_content_mixes">Mixes</string>
+  <string name="hide_content_stations">Emisoras</string>
   <string name="hide_content_watched">Vídeos vistos</string>
   <string name="hide_content_upcoming">Próximos</string>
   <string name="hide_content_duplicates">Duplicados</string>
@@ -996,6 +997,7 @@
   <string name="video_disabled">Vídeo desactivado</string>
   <string name="applying_fix">No cierres el reproductor. Aplicando la solución…</string>
   <string name="hide_mixes">Ocultar Mixes</string>
+  <string name="hide_stations">Ocultar emisoras</string>
   <string name="disable_network_error_fixing_desc">Probablemente necesites activar esta opción si utilizas una VPN</string>
   <string name="player_global_focus_desc">Esta función afecta a qué botón del reproductor recibirá atención al navegar entre las filas de botones del reproductor</string>
   <string name="disable_network_error_fixing">Desactivar la corrección automática de errores de red</string>

@@ -314,6 +314,7 @@
   <string name="hide_none_account">Ukryj „%1$s” w przycisku konta (%2$s)</string>
   <string name="git_repository">Repozytorium Git</string>
   <string name="hide_content_mixes">Składanki</string>
+  <string name="hide_content_stations">Stacje</string>
   <string name="hide_content_watched">Obejrzane filmy</string>
   <string name="hide_content_upcoming">Nadchodzące</string>
   <string name="hide_content_duplicates">Duplikaty</string>
@@ -1013,6 +1014,7 @@
   <string name="video_disabled">Wideo wyłączone</string>
   <string name="applying_fix">Nie zamykaj odtwarzacza. Inicjowanie poprawki…</string>
   <string name="hide_mixes">Ukryj Miksy</string>
+  <string name="hide_stations">Ukryj stacje</string>
   <string name="player_global_focus_desc">Ustawienie decyduje o tym, który przycisk odtwarzacza otrzyma fokus podczas nawigacji między rzędami przycisków odtwarzacza</string>
   <string name="disable_network_error_fixing">Wyłącz automatyczne naprawianie błędów sieci</string>
   <string name="disable_network_error_fixing_desc">Aktywowanie tej opcji jest zwykle konieczne w przypadku korzystania z VPN</string>

@@ -320,6 +320,7 @@
     <string name="hide_none_account">Приховати «%1$s» у кнопці облікового запису (%2$s)</string>
     <string name="git_repository">Git-репозиторій</string>
     <string name="hide_content_mixes">Мікси</string>
+    <string name="hide_content_stations">Станції</string>
     <string name="hide_content_watched">Переглянуті відео</string>
     <string name="hide_content_upcoming">Анонси</string>
     <string name="hide_content_duplicates">Дублікати</string>
@@ -1027,6 +1028,7 @@
     <string name="video_disabled">Відео вимкнено</string>
     <string name="applying_fix">Не закривайте плеєр. Застосування виправлення…</string>
     <string name="hide_mixes">Приховувати Мікси</string>
+    <string name="hide_stations">Приховувати станції</string>
     <string name="player_global_focus_desc">Ця функція впливає на те, яка кнопка плеєру отримає фокус під час навігації між рядками його кнопок</string>
     <string name="disable_network_error_fixing">Вимкнути автоматичне виправлення мережевих помилок</string>
     <string name="disable_network_error_fixing_desc">Можливо, вам потрібно увімкнути цю опцію, якщо ви використовуєте VPN</string>

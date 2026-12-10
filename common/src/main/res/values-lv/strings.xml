@@ -317,6 +317,7 @@
     <string name="hide_none_account">Paslēpt \"%1$s\" konta pogā (%2$s)</string>
     <string name="git_repository">Git repozitorijs</string>
     <string name="hide_content_mixes">Miksi</string>
+    <string name="hide_content_stations">Stacijas</string>
     <string name="hide_content_watched">Skatītie video</string>
     <string name="hide_content_upcoming">Gaidāmie</string>
     <string name="hide_content_duplicates">Dublikāti</string>
@@ -1081,6 +1082,7 @@
     <string name="video_disabled">Video atspējots</string>
     <string name="applying_fix">Neaizveriet atskaņotāju. Tiek lietots labojums…</string>
     <string name="hide_mixes">Paslēpt miksus</string>
+    <string name="hide_stations">Paslēpt stacijas</string>
     <string name="player_global_focus_desc">Šī funkcija ietekmē, kura atskaņotāja poga saņems fokusu, pārvietojoties starp atskaņotāja pogu rindām</string>
     <string name="disable_network_error_fixing">Atspējot automātisko tīkla kļūdu labošanu</string>
     <string name="disable_network_error_fixing_desc">Iespējams, jums būs jāiespējo šī opcija, ja izmantojat VPN</string>
