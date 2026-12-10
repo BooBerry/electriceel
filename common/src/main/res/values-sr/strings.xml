@@ -1205,6 +1205,8 @@
     <string name="storage_child_mode">Дечији режим је укључен: овај налог се не синхронизује док га не искључите</string>
     <string name="header_blocked_ai_channels">Блокирани ВИ канали</string>
     <string name="blocked_ai_channels_message">Канали чије је видео снимке AiSList сакрио из ваших фидова откад је апликација покренута, не цела листа</string>
+    <string name="blocked_channel_not_found">Није пронађен на YouTube-у</string>
+    <string name="blocked_channel_several">Пронађено их је више</string>
     <string name="aislist_mark_videos">Означи видео снимке</string>
     <string name="aislist_mark_off">Искључено</string>
     <string name="aislist_mark_in_mark_only">Означи видео снимке само у одељцима \"само ознака\"</string>

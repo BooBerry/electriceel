@@ -1111,6 +1111,8 @@
     </plurals>
   <string name="header_blocked_ai_channels">დაბლოკილი AI არხები</string>
   <string name="blocked_ai_channels_message">არხები, რომელთა ვიდეოებიც AiSList-მა დამალა თქვენი არხებიდან აპის გაშვების შემდეგ, და არა მთელი სია</string>
+  <string name="blocked_channel_not_found">YouTube-ზე ვერ მოიძებნა</string>
+  <string name="blocked_channel_several">მოიძებნა რამდენიმე</string>
   <string name="aislist_mark_videos">ვიდეოების მონიშვნა</string>
   <string name="aislist_mark_off">გამორთული</string>
   <string name="aislist_mark_in_mark_only">ვიდეოების მონიშვნა მხოლოდ \"მხოლოდ მონიშვნის\" სექციებში</string>

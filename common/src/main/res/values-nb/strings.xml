@@ -1190,6 +1190,8 @@
     <string name="storage_child_mode">Barnemodus er på: denne kontoen synkroniseres ikke før den er av</string>
     <string name="header_blocked_ai_channels">Blokkerte KI-kanaler</string>
     <string name="blocked_ai_channels_message">Kanaler som AiSList har skjult videoer fra i feedene dine siden appen startet, ikke hele listen</string>
+    <string name="blocked_channel_not_found">Ikke funnet på YouTube</string>
+    <string name="blocked_channel_several">Flere funnet</string>
     <string name="aislist_mark_videos">Merk videoer</string>
     <string name="aislist_mark_off">Av</string>
     <string name="aislist_mark_in_mark_only">Merk videoer bare i seksjonene \"bare merking\"</string>

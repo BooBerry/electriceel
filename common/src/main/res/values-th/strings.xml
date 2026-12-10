@@ -858,6 +858,8 @@
     <string name="player_button_long_click">กดปุ่มนี้ค้างไว้เพื่อดูตัวเลือกเพิ่มเติม</string>
     <string name="header_blocked_ai_channels">ช่อง AI ที่บล็อก</string>
     <string name="blocked_ai_channels_message">ช่องที่ AiSList ซ่อนวิดีโอจากฟีดของคุณตั้งแต่เริ่มแอป ไม่ใช่รายการทั้งหมด</string>
+    <string name="blocked_channel_not_found">ไม่พบใน YouTube</string>
+    <string name="blocked_channel_several">พบมากกว่าหนึ่งรายการ</string>
     <string name="aislist_mark_videos">ทำเครื่องหมายวิดีโอ</string>
     <string name="aislist_mark_off">ปิด</string>
     <string name="aislist_mark_in_mark_only">ทำเครื่องหมายวิดีโอเฉพาะในส่วน \"ทำเครื่องหมายเท่านั้น\"</string>

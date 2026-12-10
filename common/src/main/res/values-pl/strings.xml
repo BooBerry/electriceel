@@ -1220,6 +1220,8 @@
   <string name="storage_child_mode">Tryb dziecka jest włączony: to konto nie jest synchronizowane, dopóki go nie wyłączysz</string>
     <string name="header_blocked_ai_channels">Zablokowane kanały AI</string>
     <string name="blocked_ai_channels_message">Kanały, których filmy AiSList ukrył w Twoich feedach od uruchomienia aplikacji, a nie cała lista</string>
+    <string name="blocked_channel_not_found">Nie znaleziono w YouTube</string>
+    <string name="blocked_channel_several">Znaleziono kilka</string>
     <string name="aislist_mark_videos">Oznaczaj filmy</string>
     <string name="aislist_mark_off">Wyłączone</string>
     <string name="aislist_mark_in_mark_only">Oznaczaj filmy tylko w sekcjach \"tylko oznaczanie\"</string>

@@ -9,6 +9,7 @@ import androidx.annotation.Nullable;
 
 import com.liskovsoft.mediaserviceinterfaces.oauth.Account;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
+import com.liskovsoft.mediaserviceinterfaces.data.MediaItem;
 import com.liskovsoft.mediaserviceinterfaces.data.ItemGroup;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.locale.LocaleUtility;
@@ -40,6 +41,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.interfaces.VideoGrou
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.service.GroupReferences;
 import com.liskovsoft.smartyoutubetv2.common.app.views.BrowseView;
 import com.liskovsoft.smartyoutubetv2.common.misc.AppDataSourceManager;
+import com.liskovsoft.smartyoutubetv2.common.misc.BlockedChannelResolver;
 import com.liskovsoft.smartyoutubetv2.common.misc.BrowseProcessorManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.DuplicateFilter;
 import com.liskovsoft.smartyoutubetv2.common.misc.HiddenVideoResolver;
@@ -108,6 +110,9 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
     private boolean mIsChannelContent;
     private BrowseSection mCurrentSection;
     private Video mCurrentVideo;
+    // The cards of the Blocked channels section last shown: the ids, avatars and statuses found are filled into them
+    // (see onBlockedChannelsFound)
+    private List<Video> mBlockedChannels;
     private long mLastUpdateTimeMs = -1;
     private int mBootSectionIndex;
     private int mBootstrapSectionId = -1;
@@ -127,6 +132,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
 
         mBrowseProcessor = new BrowseProcessorManager(getContext(), this::syncItem);
         mActions = new ArrayList<>();
+        BlockedChannelResolver.instance(context).addListener(this::onBlockedChannelsFound);
         initSectionMappings();
         // Read above: the Home rows and the pinned items refer to the groups by the ids they have now, before the sections are made
         GroupReferences.instance(context).update();
@@ -381,18 +387,92 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         mLocalGridMappings.put(MediaGroup.TYPE_BLOCKED_AI_CHANNELS, () -> AiSListManager.instance(getContext()).getBlockedChannels());
     }
 
+    /**
+     * A channel's card each, round, with the avatar once it's found. One blocked by its name alone has no id to open: it opens a search
+     * for the name, and says when no channel or several have that name now (see BlockedChannelResolver).
+     */
     private List<Video> getBlockedChannels() {
         BlockedChannelData blockedChannelData = BlockedChannelData.instance(getContext());
         List<Video> videos = new ArrayList<>();
 
         for (Pair<String, String> entry : blockedChannelData.getChannelIdsWithNames()) {
             Video video = new Video();
-            video.channelId = entry.first;
-            video.title = entry.second;
+            video.itemType = MediaItem.TYPE_CHANNEL;
+            applyBlockedChannel(video, entry.first, entry.second);
             videos.add(video);
         }
 
+        mBlockedChannels = videos;
+        // The ones without an id or an avatar yet: the cards are filled in once they're found
+        BlockedChannelResolver.instance(getContext()).onSectionShown();
+
         return videos;
+    }
+
+    private void applyBlockedChannel(Video video, String channelId, String channelName) {
+        BlockedChannelResolver resolver = BlockedChannelResolver.instance(getContext());
+        // Not a playlist page's "VL..." id (blocked from a playlist's card by the name): it would open the playlist
+        boolean hasId = BlockedChannelData.isChannelId(channelId);
+
+        video.channelId = hasId ? channelId : null;
+        video.title = channelName;
+        // Unblocked from its menu by the name, also without the id
+        video.author = channelName;
+        video.cardImageUrl = hasId ? resolver.getAvatarUrl(channelId) : null;
+        video.secondTitle = hasId ? null : getBlockedChannelStatus(resolver.getStatus(channelName));
+        video.searchQuery = hasId ? null : channelName;
+    }
+
+    @Nullable
+    private String getBlockedChannelStatus(int status) {
+        switch (status) {
+            case BlockedChannelResolver.STATUS_NOT_FOUND:
+                return getContext().getString(R.string.blocked_channel_not_found);
+            case BlockedChannelResolver.STATUS_SEVERAL:
+                return getContext().getString(R.string.blocked_channel_several);
+            default:
+                return null;
+        }
+    }
+
+    /**
+     * Ids, avatars or statuses found for the blocked channels: filled into the cards shown, in place (the focus stays on its card).
+     * The section is loaded again when the list changed meanwhile.
+     */
+    private void onBlockedChannelsFound() {
+        List<Video> shown = mBlockedChannels;
+
+        if (getView() == null || getContext() == null || shown == null || mCurrentSection == null
+                || mCurrentSection.getId() != MediaGroup.TYPE_BLOCKED_CHANNELS) {
+            return;
+        }
+
+        List<Pair<String, String>> channels = BlockedChannelData.instance(getContext()).getChannelIdsWithNames();
+
+        if (!isSameChannelNames(shown, channels)) {
+            refresh(false);
+            return;
+        }
+
+        for (int i = 0; i < shown.size(); i++) {
+            applyBlockedChannel(shown.get(i), channels.get(i).first, channels.get(i).second);
+        }
+
+        syncItem(shown);
+    }
+
+    private static boolean isSameChannelNames(List<Video> videos, List<Pair<String, String>> channels) {
+        if (videos.size() != channels.size()) {
+            return false;
+        }
+
+        for (int i = 0; i < videos.size(); i++) {
+            if (!Helpers.equals(videos.get(i).title, channels.get(i).second)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     public void updateSections() {

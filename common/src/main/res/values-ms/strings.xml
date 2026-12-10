@@ -1108,6 +1108,8 @@
     </plurals>
     <string name="header_blocked_ai_channels">Saluran AI Disekat</string>
     <string name="blocked_ai_channels_message">Saluran yang videonya disembunyikan oleh AiSList daripada suapan anda sejak apl dimulakan, bukan keseluruhan senarai</string>
+    <string name="blocked_channel_not_found">Tidak ditemui di YouTube</string>
+    <string name="blocked_channel_several">Lebih daripada satu ditemui</string>
     <string name="aislist_mark_videos">Tandakan video</string>
     <string name="aislist_mark_off">Mati</string>
     <string name="aislist_mark_in_mark_only">Tandakan video hanya dalam bahagian tanda sahaja</string>

@@ -1175,6 +1175,8 @@
   <string name="storage_child_mode">兒童模式已開啟：關閉前這個帳戶不會同步</string>
     <string name="header_blocked_ai_channels">封鎖的 AI 頻道</string>
     <string name="blocked_ai_channels_message">自應用程式啟動後 AiSList 從動態中隱藏過影片的頻道，並非完整清單</string>
+    <string name="blocked_channel_not_found">在 YouTube 上找不到</string>
+    <string name="blocked_channel_several">找到多個</string>
     <string name="aislist_mark_videos">標記影片</string>
     <string name="aislist_mark_off">關閉</string>
     <string name="aislist_mark_in_mark_only">僅在「僅標記」區塊中標記影片</string>

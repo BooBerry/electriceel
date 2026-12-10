@@ -1190,6 +1190,8 @@
     <string name="storage_child_mode">Çocuk modu açık: bu hesap, mod kapatılana kadar eşitlenmez</string>
     <string name="header_blocked_ai_channels">Engellenen YZ Kanalları</string>
     <string name="blocked_ai_channels_message">Uygulama başladığından beri AiSList\'in akışlarınızdan videolarını gizlediği kanallar, listenin tamamı değil</string>
+    <string name="blocked_channel_not_found">YouTube\'da bulunamadı</string>
+    <string name="blocked_channel_several">Birden fazla bulundu</string>
     <string name="aislist_mark_videos">Videoları işaretle</string>
     <string name="aislist_mark_off">Kapalı</string>
     <string name="aislist_mark_in_mark_only">Videoları yalnızca \"yalnızca işaret\" bölümlerinde işaretle</string>

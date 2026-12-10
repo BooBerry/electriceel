@@ -1189,6 +1189,8 @@
   <string name="storage_child_mode">El mode infantil està activat: aquest compte no se sincronitza fins que es desactiva</string>
     <string name="header_blocked_ai_channels">Canals d\'IA bloquejats</string>
     <string name="blocked_ai_channels_message">Canals dels quals AiSList ha amagat vídeos dels teus feeds des que s\'ha iniciat l\'aplicació, no tota la llista</string>
+    <string name="blocked_channel_not_found">No trobat a YouTube</string>
+    <string name="blocked_channel_several">Se n\'han trobat diversos</string>
     <string name="aislist_mark_videos">Marca els vídeos</string>
     <string name="aislist_mark_off">Desactivat</string>
     <string name="aislist_mark_in_mark_only">Marca els vídeos només a les seccions \"només marcar\"</string>

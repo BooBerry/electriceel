@@ -29,6 +29,7 @@ import com.liskovsoft.smartyoutubetv2.common.diagnostics.AppExits;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.DataSubmitter;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStart;
 import com.liskovsoft.smartyoutubetv2.common.misc.AiSListManager;
+import com.liskovsoft.smartyoutubetv2.common.misc.BlockedChannelResolver;
 import com.liskovsoft.smartyoutubetv2.common.misc.GDriveBackupWorker;
 import com.liskovsoft.smartyoutubetv2.common.misc.LocalDriveBackupWorker;
 import com.liskovsoft.smartyoutubetv2.common.misc.StreamReminderService;
@@ -269,6 +270,8 @@ public class SplashPresenter extends BasePresenter<SplashView> {
             // The ANRs and native crashes since the last start, before the data is submitted
             RxHelper.execute(RxHelper.fromRunnable(() -> AppExits.recordNew(context)),
                     () -> DataSubmitter.autoSubmit(context)); // Settings → Debugging → Submit data on startup
+            // The blocked channels without an id (e.g. blocked by a version before the ids) get it, the avatars are found
+            BlockedChannelResolver.instance(context).resolve();
         }
     }
 
