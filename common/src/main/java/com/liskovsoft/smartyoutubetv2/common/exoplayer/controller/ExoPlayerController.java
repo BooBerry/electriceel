@@ -36,6 +36,7 @@ import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.smartyoutubetv2.common.BuildConfig;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.LiveEdge;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.Connections;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.FormatAttempts;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.LastState;
@@ -1148,6 +1149,12 @@ public class ExoPlayerController implements Player.EventListener {
      * (e.g. 302200 when duration is 302000).
      */
     public void setPositionMs(long positionMs) {
+        // Not made: the resume going on and its keyframe stay as they are
+        if (isRewindRefused(positionMs)) {
+            PlayerCommands.onSeekRefused(PlayerCommands.SOURCE_APP, positionMs);
+            return;
+        }
+
         mResumePositionMs = -1; // another seek: the resume's is done with
         mPendingKeyframeMs = -1;
 
@@ -1171,6 +1178,20 @@ public class ExoPlayerController implements Player.EventListener {
                     isLive ? getLiveWindowEndAgoMs() : C.TIME_UNSET);
             mPlayer.seekTo(positionMs);
         }
+    }
+
+    /**
+     * A seek back on a live stream its server plays at one position only (see LiveEdge#isRewindRefused): not made, by this controller
+     * or by the player's controls and the media session, which seek without it (see PlaybackFragment). A SABR source's only: the same
+     * stream's format URLs gave each segment asked for, back to 24 h.
+     *
+     * @param positionMs where to, C.TIME_UNSET for the default position (a live stream's live one)
+     */
+    public boolean isRewindRefused(long positionMs) {
+        SabrManifest manifest = mSabrManifest;
+
+        return mPlayer != null && manifest != null && positionMs != C.TIME_UNSET
+                && LiveEdge.isRewindRefused(manifest.isPinnedToLiveEdge(), positionMs, mPlayer.getCurrentPosition());
     }
 
     /**
@@ -1202,6 +1223,12 @@ public class ExoPlayerController implements Player.EventListener {
      * would take longer to get to the position than going back costs (see #maybeResumeFromKeyframe).
      */
     public void setResumePositionMs(long positionMs) {
+        // Not made (see #setPositionMs, which says so): no resume begins
+        if (isRewindRefused(positionMs)) {
+            setPositionMs(positionMs);
+            return;
+        }
+
         mIsAudioLoadedSinceResume = false;
         setPositionMs(positionMs);
         mResumePositionMs = canSeekTo(positionMs) ? positionMs : -1;

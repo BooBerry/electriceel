@@ -28,4 +28,10 @@ public interface PlayerUiEventListener {
     void onButtonClicked(int buttonId, int buttonState);
     void onButtonLongClicked(int buttonId, int buttonState);
     void onControlsShown(boolean shown);
+    /**
+     * The seek bar and its preview alone (see PlayerUI#isSeekUiShown) came or went, or a seek with them ended: the controls hide
+     * after the timeout of what's on the screen now, counted from here
+     */
+    default void onSeekUiChanged() {
+    }
 }

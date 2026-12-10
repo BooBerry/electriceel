@@ -368,6 +368,11 @@ public class EmbedPlayerView extends PlayerView implements PlaybackView {
     }
 
     @Override
+    public boolean isRewindRefused(long positionMs) {
+        return mExoPlayerController != null && mExoPlayerController.isRewindRefused(positionMs);
+    }
+
+    @Override
     public long getBufferedPositionMs() {
         return mExoPlayerController.getBufferedPositionMs();
     }

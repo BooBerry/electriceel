@@ -32,6 +32,13 @@ public interface PlayerEngine extends PlayerConstants {
     default void setResumePositionMs(long positionMs) {
         setPositionMs(positionMs);
     }
+    /**
+     * A seek to the position would go back on a live stream that can't be rewound: setPositionMs doesn't make it (see
+     * ExoPlayerController#isRewindRefused). For a seek the user asked for, to say why nothing moved.
+     */
+    default boolean isRewindRefused(long positionMs) {
+        return false;
+    }
     long getDurationMs();
     /**
      * Up to where the media is loaded: a seek before it plays at once

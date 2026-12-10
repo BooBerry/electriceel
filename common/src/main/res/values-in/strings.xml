@@ -88,6 +88,8 @@
   <string name="update_not_found">Anda menggunakan versi terbaru</string>
   <string name="update_in_progress">Harap tunggu sebentar…</string>
   <string name="player_ui_hide_behavior">Sembunyikan UI otomatis</string>
+  <string name="player_seek_ui_hide_behavior">Sembunyikan bilah kemajuan dan pratinjau otomatis</string>
+  <string name="seek_ui_hide_same_as_controls">Sama seperti kontrol</string>
   <string name="option_never">Tidak pernah</string>
   <string name="side_panel_sections">Menu bilah sisi</string>
   <string name="boot_to_section">Beranda default</string>

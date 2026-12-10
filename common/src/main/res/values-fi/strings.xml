@@ -83,6 +83,8 @@
   <string name="update_not_found">Uusin versio on jo käytössä.</string>
   <string name="update_in_progress">Odota</string>
   <string name="player_ui_hide_behavior">Piilota valikko automaattisesti</string>
+  <string name="player_seek_ui_hide_behavior">Piilota aikajana ja esikatselu automaattisesti</string>
+  <string name="seek_ui_hide_same_as_controls">Sama kuin säätimillä</string>
   <string name="option_never">Ei koskaan</string>
   <string name="side_panel_sections">Järjestä valikot</string>
   <string name="boot_to_section">Käynnistä valikkoon</string>

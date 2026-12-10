@@ -92,6 +92,8 @@
     <string name="update_no_channel">This build doesn\'t get updates through the app</string>
     <string name="update_in_progress">Wait…</string>
     <string name="player_ui_hide_behavior">Auto-hide UI</string>
+    <string name="player_seek_ui_hide_behavior">Auto-hide the seek bar and preview</string>
+    <string name="seek_ui_hide_same_as_controls">Same as the controls</string>
     <string name="option_never">Never</string>
     <string name="side_panel_sections">Set-up sections</string>
     <string name="boot_to_section">Boot to section</string>
@@ -205,6 +207,7 @@
     <string name="msg_done">Done</string>
     <string name="msg_live_no_media">%s has nothing to play this live stream from. Trying another client…</string>
     <string name="msg_live_head_wait">The live stream isn\'t sending video right now. Waiting for it…</string>
+    <string name="msg_live_no_rewind">This live stream can\'t be rewound</string>
     <string name="msg_subtitles_original_for_video">The translated subtitles didn\'t load, so the original ones are shown for this video.</string>
     <string name="msg_subtitles_off_for_video">The subtitles didn\'t load, so they\'re off for this video.</string>
     <string name="msg_client_fallback">%1$s can\'t play this video. Playing it with %2$s</string>

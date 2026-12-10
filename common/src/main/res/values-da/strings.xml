@@ -82,6 +82,8 @@
   <string name="update_not_found">Du bruger den nyeste version</string>
   <string name="update_in_progress">Vent…</string>
   <string name="player_ui_hide_behavior">Skjul automatisk UI</string>
+  <string name="player_seek_ui_hide_behavior">Skjul automatisk tidslinje og forhåndsvisning</string>
+  <string name="seek_ui_hide_same_as_controls">Samme som kontrolelementerne</string>
   <string name="option_never">Aldrig</string>
   <string name="side_panel_sections">Opsæt sektioner</string>
   <string name="boot_to_section">Opstartssektion</string>
