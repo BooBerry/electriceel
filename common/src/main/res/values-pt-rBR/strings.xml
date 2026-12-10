@@ -1066,6 +1066,7 @@
   <string name="add_video_to_watch_later">Adicionar à playlist \"Assistir mais tarde\"</string>
   <string name="network_settings">Configurações da conexão</string>
   <string name="comments_disabled">Comentários estão desabilitados para este vídeo</string>
+  <string name="comments_failed">Não foi possível carregar os comentários: %s</string>
   <string name="rounded_card_corners">Cantos arredondados do cartão</string>
   <string name="fix_empty_subs_and_channels">Corrigir inscrições e canais vazios </string>
   <string name="install_bridge">Instale Bridge ATV/Amazon</string>

@@ -1151,6 +1151,7 @@
     <string name="enable_conscrypt_desc">Uzlabo HTTPS, TLS un VPN saderību dažās ierīcēs, taču reizēm var izraisīt atskaņošanas problēmas vai lēnāku tīkla veiktspēju</string>
     <string name="network_settings">Tīkla iestatījumi</string>
     <string name="comments_disabled">Komentāri šim video ir atspējoti</string>
+    <string name="comments_failed">Neizdevās ielādēt komentārus: %s</string>
     <plurals name="hours">
         <item quantity="zero">%s stundu</item>
         <item quantity="one">%s stunda</item>

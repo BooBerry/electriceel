@@ -1201,6 +1201,8 @@
     <string name="enable_conscrypt_desc">Improves HTTPS, TLS, and VPN compatibility on some devices, but may occasionally cause playback issues or slower network performance</string>
     <string name="network_settings">Network settings</string>
     <string name="comments_disabled">Comments are disabled for this video</string>
+    <!-- A load of the comments failed, and why, e.g. "HTTP 403 (www.youtube.com)" -->
+    <string name="comments_failed">Couldn\'t load the comments: %s</string>
     <!-- The number as YouTube words it, e.g. "212 comments", "1.1K comments" -->
     <plurals name="comment_count">
         <item quantity="one">%s comment</item>

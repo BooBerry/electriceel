@@ -1094,6 +1094,7 @@
   <string name="enable_conscrypt_desc">Meningkatkan kompatibilitas HTTPS, TLS, dan VPN di beberapa perangkat, tapi juga dapat menyebabkan masalah pemutaran atau jaringan</string>
   <string name="network_settings">Setelan jaringan</string>
   <string name="comments_disabled">Komentar dimatikan</string>
+  <string name="comments_failed">Tidak dapat memuat komentar: %s</string>
   <string name="remove_video_to_watch_later">Hapus dari Tonton nanti</string>
   <string name="add_remove_from_watch_later">Tambah/Hapus dari Tonton nanti</string>
   <plurals name="hours">

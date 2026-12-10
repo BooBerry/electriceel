@@ -172,6 +172,10 @@ public class DiagnosticsContractTest {
         assertTrue(starts.contains("\"" + VideoStart.OUTCOME_PAUSED + "\""));
         // How a start's play went on: its pauses and how it ended
         assertTrue(starts.contains("\"play\""));
+        // Its comments' loads and its /next requests: checked too
+        assertTrue(starts.contains("\"comments\""));
+        assertTrue(starts.contains("\"nextRequests\""));
+        assertTrue(starts.contains("\"unauthorizedMs\""));
         assertTrue(starts.contains("\"pauseCounts\""));
         assertTrue(starts.contains("\"sender\":\"android KEYCODE_MEDIA_PAUSE\""));
         assertTrue(starts.contains("\"resumedBy\""));
@@ -306,6 +310,37 @@ public class DiagnosticsContractTest {
         Plays.onNextWaitEnd(Plays.NEXT_WAIT_GAVE_UP);
         Plays.onMetadataAsked(VideoStartFixture.VIDEO_ID, Plays.METADATA_NEXT);
         Plays.onNextWait(Plays.METADATA_NEXT);
+        // Its comments failed and loaded on their next try; one page had none. Its /next refused after a 401 and a new token
+        Plays.onCommentsAsked(VideoStartFixture.VIDEO_ID, Plays.COMMENTS_OPEN);
+        Plays.onCommentsDone(VideoStartFixture.VIDEO_ID, Plays.COMMENTS_FAILED, -1, null, "HTTP 403 (www.youtube.com)");
+        Plays.onCommentsAsked(VideoStartFixture.VIDEO_ID, Plays.COMMENTS_RETRY);
+        Plays.onCommentsDone(VideoStartFixture.VIDEO_ID, Plays.COMMENTS_OK, 20, null, null);
+        Plays.onCommentsAsked(VideoStartFixture.VIDEO_ID, Plays.COMMENTS_MORE);
+        Plays.onCommentsDone(VideoStartFixture.VIDEO_ID, Plays.COMMENTS_EMPTY, 0, "no itemSectionContinuation", null);
+        NextRequests.Request refused = new NextRequests.Request(VideoStartFixture.T0 + 1_000, "metadata", VideoStartFixture.VIDEO_ID,
+                NextRequests.RESULT_HTTP_ERROR);
+        refused.ms = 9_704;
+        refused.code = 403;
+        refused.protocol = "h2";
+        refused.contentType = "application/json";
+        refused.bytes = 120;
+        refused.reused = false;
+        refused.dnsMs = 7;
+        refused.connectMs = 90;
+        refused.tlsMs = 60;
+        refused.waitMs = 8_400;
+        refused.headersMs = 9_700;
+        refused.bodyMs = 4;
+        refused.unauthorizedMs = 1_100;
+        refused.tokenMs = 150;
+        refused.tokenMade = true;
+        refused.body = "{ \"error\": { \"code\": 403, \"message\": \"The caller does not have permission\" } }";
+        Plays.onNextRequest(refused);
+        NextRequests.Request failed = new NextRequests.Request(VideoStartFixture.T0 + 12_000, "comments", null,
+                NextRequests.RESULT_FAILED);
+        failed.ms = 10_000;
+        failed.error = "timed out (www.youtube.com)";
+        Plays.onNextRequest(failed);
 
         fixture.at(20_000);
         VideoStarts.start("bare", VideoStart.TRIGGER_REMOTE);

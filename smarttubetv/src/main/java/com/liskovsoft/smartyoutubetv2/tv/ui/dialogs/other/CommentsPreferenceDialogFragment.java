@@ -14,6 +14,7 @@ import com.liskovsoft.mediaserviceinterfaces.data.CommentItem;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.CommentsReceiver;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.CommentsReceiver.Backup;
+import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.CommentsReceiver.Callback;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.smartyoutubetv2.tv.R;
@@ -140,6 +141,17 @@ public class CommentsPreferenceDialogFragment extends LeanbackPreferenceDialogFr
                 if (adapter.getItemCount() <= 10 && mCurrentGroup.getNextCommentsKey() != null) {
                     mCommentsReceiver.onLoadMore(mCurrentGroup);
                 }
+            }
+
+            @Override
+            public void onError(String message) {
+                // Comments already in the panel (more of them asked) stay: a message says it
+                if (adapter.getMessagesCount() > 0) {
+                    MessageHelpers.showLongMessage(view.getContext(), message);
+                    return;
+                }
+
+                adapter.setLoadingMessage(message);
             }
 
             @Override

@@ -1098,6 +1098,7 @@
   <string name="remove_video_to_watch_later">Eliminar de Ver máis tarde</string>
   <string name="add_remove_from_watch_later">Engadir/Eliminar de \"Ver máis tarde\"</string>
   <string name="comments_disabled">Os comentarios están desactivados para este vídeo</string>
+  <string name="comments_failed">Non se puideron cargar os comentarios: %s</string>
   <plurals name="hours">
         <item quantity="one">%s hora</item>
         <item quantity="other">%s horas</item>

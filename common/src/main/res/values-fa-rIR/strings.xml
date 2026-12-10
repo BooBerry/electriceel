@@ -1098,6 +1098,7 @@
   <string name="enable_conscrypt_desc">سازگاری HTTPS، TLS و VPN را در برخی دستگاه‌ها بهبود می‌بخشد، اما ممکن است گاهی باعث مشکل در پخش یا کندی شبکه شود</string>
   <string name="network_settings">تنظیمات شبکه</string>
   <string name="comments_disabled">نظرات برای این ویدیو غیرفعال است</string>
+  <string name="comments_failed">بارگیری نظرات ممکن نشد: %s</string>
   <plurals name="hours">
         <item quantity="one">%s ساعت</item>
         <item quantity="other">%s ساعت</item>

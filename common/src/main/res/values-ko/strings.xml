@@ -1096,6 +1096,7 @@
   <string name="enable_conscrypt_desc">일부 기기에서 HTTPS, TLS, VPN 호환성을 개선하지만 간혹 재생 문제나 네트워크 속도 저하가 발생할 수 있습니다</string>
   <string name="network_settings">네트워크 설정</string>
   <string name="comments_disabled">이 동영상은 댓글 기능이 사용 중지되어 있습니다</string>
+  <string name="comments_failed">댓글을 불러오지 못했습니다: %s</string>
   <plurals name="hours">
         <item quantity="other">%s 시간</item>
     </plurals>

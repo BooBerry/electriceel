@@ -1079,6 +1079,7 @@
   <string name="restore_backup_of">Phục hồi %1$s, đã lưu lúc %2$s?</string>
   <string name="msg_restored_start_again">Đã phục hồi. Ứng dụng sẽ đóng: hãy mở lại</string>
   <string name="comments_disabled">Chức năng bình luận đã bị tắt cho video này</string>
+  <string name="comments_failed">Không tải được bình luận: %s</string>
   <string name="app_restore_desc">LƯU Ý: Tệp zip chứa dữ liệu sao lưu cần được sao chép vào thư mục này theo cách thủ công hoặc sử dụng trình quản lý tệp, chọn \'Mở bằng\'</string>
   <string name="ignore_short_segments">Bỏ qua các đoạn ngắn</string>
   <string name="card_unlocalized_titles">Tiêu đề video chưa được bản địa hóa</string>

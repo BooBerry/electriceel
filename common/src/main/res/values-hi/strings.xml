@@ -1098,6 +1098,7 @@
   <string name="enable_conscrypt_desc">कुछ डिवाइस पर HTTPS, TLS और VPN संगतता में सुधार करता है, लेकिन कभी-कभी प्लेबैक समस्याएं या धीमा नेटवर्क प्रदर्शन हो सकता है</string>
   <string name="network_settings">नेटवर्क सेटिंग</string>
   <string name="comments_disabled">इस वीडियो के लिए टिप्पणियां अक्षम हैं</string>
+  <string name="comments_failed">टिप्पणियां लोड नहीं हो सकीं: %s</string>
   <plurals name="hours">
         <item quantity="one">%s घंटा</item>
         <item quantity="other">%s घंटे</item>

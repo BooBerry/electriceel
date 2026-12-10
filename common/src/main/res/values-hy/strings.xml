@@ -1149,6 +1149,7 @@
     <string name="enable_conscrypt_desc">Բարելավում է HTTPS-ի, TLS-ի և VPN-ի համատեղելիությունը որոշ սարքերում, սակայն երբեմն կարող է առաջացնել նվագարկման խնդիրներ կամ ցանցի ավելի դանդաղ աշխատանք</string>
     <string name="network_settings">Ցանցի կարգավորումներ</string>
     <string name="comments_disabled">Այս տեսանյութի մեկնաբանությունները անջատված են</string>
+    <string name="comments_failed">Չհաջողվեց բեռնել մեկնաբանությունները՝ %s</string>
     <plurals name="hours">
         <item quantity="one">%s ժամ</item>
         <item quantity="other">%s ժամ</item>

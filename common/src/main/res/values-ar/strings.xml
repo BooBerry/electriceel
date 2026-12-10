@@ -1106,6 +1106,7 @@
   <string name="enable_conscrypt_desc">يحسّن توافق HTTPS وTLS وVPN على بعض الأجهزة، ولكنه قد يتسبب أحيانًا في مشكلات في التشغيل أو بطء في أداء الشبكة</string>
   <string name="network_settings">إعدادات الشبكة</string>
   <string name="comments_disabled">التعليقات معطّلة لهذا الفيديو</string>
+  <string name="comments_failed">تعذّر تحميل التعليقات: %s</string>
   <plurals name="hours">
     <item quantity="zero">%s ساعة</item>
     <item quantity="one">%s ساعة</item>

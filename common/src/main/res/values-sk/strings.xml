@@ -1102,6 +1102,7 @@
     <string name="enable_conscrypt_desc">Zlepšuje kompatibilitu HTTPS, TLS a VPN na niektorých zariadeniach, ale môže občas spôsobiť problémy s prehrávaním alebo pomalší výkon siete</string>
     <string name="network_settings">Nastavenia siete</string>
     <string name="comments_disabled">Komentáre sú pre toto video vypnuté</string>
+    <string name="comments_failed">Komentáre sa nepodarilo načítať: %s</string>
     <plurals name="hours">
         <item quantity="one">%s hodina</item>
         <item quantity="few">%s hodiny</item>
