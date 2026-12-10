@@ -1091,6 +1091,7 @@
   <string name="enable_conscrypt_desc">Βελτιώνει τη συμβατότητα με HTTPS, TLS και VPN σε ορισμένες συσκευές, αλλά ενδέχεται περιστασιακά να προκαλέσει προβλήματα αναπαραγωγής ή χαμηλότερη απόδοση δικτύου.</string>
   <string name="network_settings">Ρυθμίσεις δικτύου</string>
   <string name="comments_disabled">Τα σχόλια είναι απενεργοποιημένα για αυτό το βίντεο</string>
+  <string name="comments_failed">Δεν ήταν δυνατή η φόρτωση των σχολίων: %s</string>
   <string name="remove_from_search_history">Αφαίρεση από το ιστορικό αναζήτησης</string>
   <string name="hide_local">Απόκρυψη (τοπικά)</string>
   <string name="unhide">Επανεμφάνιση</string>
@@ -1192,6 +1193,8 @@
   <string name="storage_child_mode">Η Παιδική λειτουργία είναι ενεργή: αυτός ο λογαριασμός δεν συγχρονίζεται μέχρι να απενεργοποιηθεί</string>
     <string name="header_blocked_ai_channels">Αποκλεισμένα κανάλια ΤΝ</string>
     <string name="blocked_ai_channels_message">Κανάλια των οποίων τα βίντεο απέκρυψε το AiSList από τις ροές σας από την έναρξη της εφαρμογής, όχι ολόκληρη η λίστα</string>
+    <string name="blocked_channel_not_found">Δεν βρέθηκε στο YouTube</string>
+    <string name="blocked_channel_several">Βρέθηκαν περισσότερα</string>
     <string name="aislist_mark_videos">Σήμανση βίντεο</string>
     <string name="aislist_mark_off">Απενεργοποιημένο</string>
     <string name="aislist_mark_in_mark_only">Σήμανση βίντεο μόνο στις ενότητες \"μόνο σήμανση\"</string>

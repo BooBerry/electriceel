@@ -1100,6 +1100,7 @@
   <string name="enable_conscrypt_desc">कुछ डिवाइस पर HTTPS, TLS और VPN संगतता में सुधार करता है, लेकिन कभी-कभी प्लेबैक समस्याएं या धीमा नेटवर्क प्रदर्शन हो सकता है</string>
   <string name="network_settings">नेटवर्क सेटिंग</string>
   <string name="comments_disabled">इस वीडियो के लिए टिप्पणियां अक्षम हैं</string>
+  <string name="comments_failed">टिप्पणियां लोड नहीं हो सकीं: %s</string>
   <plurals name="hours">
         <item quantity="one">%s घंटा</item>
         <item quantity="other">%s घंटे</item>
@@ -1192,6 +1193,8 @@
   <string name="storage_child_mode">किड्स मोड चालू है: इसे बंद किए जाने तक यह खाता सिंक नहीं होगा</string>
     <string name="header_blocked_ai_channels">ब्लॉक किए गए AI चैनल</string>
     <string name="blocked_ai_channels_message">वे चैनल जिनके वीडियो AiSList ने ऐप शुरू होने के बाद से आपकी फ़ीड से छिपाए हैं, पूरी सूची नहीं</string>
+    <string name="blocked_channel_not_found">YouTube पर नहीं मिला</string>
+    <string name="blocked_channel_several">एक से अधिक मिले</string>
     <string name="aislist_mark_videos">वीडियो चिह्नित करें</string>
     <string name="aislist_mark_off">बंद</string>
     <string name="aislist_mark_in_mark_only">वीडियो केवल \"केवल चिह्नित\" अनुभागों में चिह्नित करें</string>

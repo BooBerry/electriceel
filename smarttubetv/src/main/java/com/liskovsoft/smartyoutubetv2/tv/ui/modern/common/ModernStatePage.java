@@ -2,11 +2,11 @@ package com.liskovsoft.smartyoutubetv2.tv.ui.modern.common;
 
 import android.content.Context;
 import android.text.TextUtils;
-import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
+import android.widget.ScrollView;
 import android.widget.TextView;
 
 import androidx.annotation.Nullable;
@@ -17,12 +17,14 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.errors.SignInError;
 import com.liskovsoft.smartyoutubetv2.common.app.models.errors.UpdateFoundData;
 import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages;
 import com.liskovsoft.smartyoutubetv2.tv.R;
+import com.liskovsoft.smartyoutubetv2.tv.ui.common.UpdateChangelog;
 
 /**
  * Empty, error and sign in states of a page, built from the error data of the presenters:<br/>
  * - nothing to show (no error, or an empty result): "Nothing found" and "Try again"<br/>
  * - load error: "Can't load content", the tips, the error in one line, "Try again" (and "Sign in" for auth errors)<br/>
- * - sign in needed: the reason and "Sign in"
+ * - sign in needed: the reason and "Sign in"<br/>
+ * - update found (the pinned Update section): "Install update" at the top, the version and its changes under it (createUpdate)
  */
 public final class ModernStatePage {
     private ModernStatePage() {
@@ -32,6 +34,10 @@ public final class ModernStatePage {
      * @param retry loads the page again, null to hide "Try again"
      */
     public static View create(Context context, ViewGroup parent, ErrorFragmentData data, @Nullable Runnable retry) {
+        if (data instanceof UpdateFoundData) {
+            return createUpdate(context, parent, (UpdateFoundData) data);
+        }
+
         View page = LayoutInflater.from(context).inflate(R.layout.modern_state, parent, false);
         ImageView icon = page.findViewById(R.id.modern_state_icon);
         TextView title = page.findViewById(R.id.modern_state_title);
@@ -65,10 +71,6 @@ public final class ModernStatePage {
         } else {
             icon.setImageResource(R.drawable.modern_ic_info);
             title.setText(data.getMessage());
-            if (data instanceof UpdateFoundData) {
-                // The changelog: many lines, smaller than the title
-                title.setTextSize(TypedValue.COMPLEX_UNIT_PX, context.getResources().getDimension(R.dimen.update_changelog_text_size));
-            }
             addAction(actions, data.getActionText(), data::onAction);
         }
 
@@ -88,6 +90,33 @@ public final class ModernStatePage {
     }
 
     /**
+     * The pinned Update section: Install update at the top, the version and its changes under it, left-justified, the changes
+     * scrolled (see UpdateChangelog)
+     */
+    private static View createUpdate(Context context, ViewGroup parent, UpdateFoundData data) {
+        View page = LayoutInflater.from(context).inflate(R.layout.modern_state_update, parent, false);
+        TextView title = page.findViewById(R.id.modern_state_title);
+        TextView text = page.findViewById(R.id.modern_state_text);
+        ScrollView scroll = page.findViewById(R.id.modern_state_scroll);
+        ViewGroup actions = page.findViewById(R.id.modern_state_actions);
+
+        title.setText(data.getTitle());
+        UpdateChangelog.setChanges(text, data.getChanges());
+        View button = addAction(actions, data.getActionText(), data::onAction);
+
+        if (button != null) {
+            // Its start where the version's is: not the gap that parts the buttons of a centered row
+            ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) button.getLayoutParams();
+            params.setMarginStart(0);
+            button.setLayoutParams(params);
+        }
+
+        UpdateChangelog.setupScroll(scroll, button);
+
+        return page;
+    }
+
+    /**
      * @return true if the page has an action and it took the focus
      */
     public static boolean focus(View page) {
@@ -100,15 +129,20 @@ public final class ModernStatePage {
         return error == null || ErrorMessages.isEmptyResult(error);
     }
 
-    private static void addAction(ViewGroup actions, @Nullable String label, @Nullable Runnable action) {
+    /**
+     * @return the button, null when there's no action
+     */
+    @Nullable
+    private static View addAction(ViewGroup actions, @Nullable String label, @Nullable Runnable action) {
         if (TextUtils.isEmpty(label) || action == null) {
-            return;
+            return null;
         }
 
         TextView button = (TextView) LayoutInflater.from(actions.getContext()).inflate(R.layout.modern_state_action, actions, false);
         button.setText(ModernText.sentenceCase(label));
         button.setOnClickListener(v -> action.run());
         actions.addView(button);
+        return button;
     }
 
     private static void setText(TextView view, @Nullable String text) {

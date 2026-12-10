@@ -1100,6 +1100,7 @@
   <string name="enable_conscrypt_desc">Forbedrer kompatibiliteten med HTTPS, TLS og VPN på nogle enheder, men kan lejlighedsvis give afspilningsproblemer eller langsommere netværksydelse</string>
   <string name="network_settings">Netværksindstillinger</string>
   <string name="comments_disabled">Kommentarer er deaktiveret for denne video</string>
+  <string name="comments_failed">Kunne ikke indlæse kommentarerne: %s</string>
   <plurals name="hours">
         <item quantity="one">%s time</item>
         <item quantity="other">%s timer</item>
@@ -1192,6 +1193,8 @@
   <string name="storage_child_mode">Børnetilstand er slået til: denne konto synkroniseres ikke, før den er slået fra</string>
     <string name="header_blocked_ai_channels">Blokerede AI-kanaler</string>
     <string name="blocked_ai_channels_message">Kanaler, hvis videoer AiSList har skjult fra dine feeds, siden appen startede, ikke hele listen</string>
+    <string name="blocked_channel_not_found">Ikke fundet på YouTube</string>
+    <string name="blocked_channel_several">Flere fundet</string>
     <string name="aislist_mark_videos">Markér videoer</string>
     <string name="aislist_mark_off">Fra</string>
     <string name="aislist_mark_in_mark_only">Markér kun videoer i sektionerne \"kun markering\"</string>

@@ -1090,6 +1090,7 @@
     <string name="enable_conscrypt_desc">Покращує сумісність HTTPS, TLS і VPN на деяких пристроях, але іноді може спричиняти проблеми з відтворенням або сповільнення мережі</string>
     <string name="network_settings">Налаштування мережі</string>
     <string name="comments_disabled">Коментарі вимкнено для цього відео</string>
+    <string name="comments_failed">Не вдалося завантажити коментарі: %s</string>
     <string name="auto_frame_rate_sec">%s сек.</string>
     <string name="audio_shift_sec">%s сек.</string>
     <string name="ui_hide_timeout_sec">%s сек.</string>
@@ -1225,6 +1226,8 @@
     <string name="storage_child_mode">Увімкнено дитячий режим: цей обліковий запис не синхронізується, доки режим не вимкнено</string>
     <string name="header_blocked_ai_channels">Заблоковані ШІ-канали</string>
     <string name="blocked_ai_channels_message">Канали, відео яких AiSList приховав із ваших стрічок від запуску застосунку, а не весь список</string>
+    <string name="blocked_channel_not_found">Не знайдено на YouTube</string>
+    <string name="blocked_channel_several">Знайдено кілька</string>
     <string name="aislist_mark_videos">Позначати відео</string>
     <string name="aislist_mark_off">Вимк.</string>
     <string name="aislist_mark_in_mark_only">Позначати відео лише в розділах \"лише мітка\"</string>

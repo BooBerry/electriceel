@@ -1095,6 +1095,7 @@
   <string name="enable_conscrypt">啟用 Conscrypt</string>
   <string name="enable_conscrypt_desc">改進某些裝置 HTTPS、TLS 和 VPN 的相容性，但偶爾可能會導致播放問題或降低網路效能</string>
   <string name="comments_disabled">此影片已關閉留言</string>
+  <string name="comments_failed">無法載入留言：%s</string>
   <string name="color_scheme_dark_blue_oled">深藍色 (OLED)</string>
   <string name="color_scheme_electric_blue">電光藍</string>
   <string name="color_scheme_electric_blue_gradient">電光藍漸層</string>
@@ -1177,6 +1178,8 @@
   <string name="storage_child_mode">兒童模式已開啟：關閉前這個帳戶不會同步</string>
     <string name="header_blocked_ai_channels">封鎖的 AI 頻道</string>
     <string name="blocked_ai_channels_message">自應用程式啟動後 AiSList 從動態中隱藏過影片的頻道，並非完整清單</string>
+    <string name="blocked_channel_not_found">在 YouTube 上找不到</string>
+    <string name="blocked_channel_several">找到多個</string>
     <string name="aislist_mark_videos">標記影片</string>
     <string name="aislist_mark_off">關閉</string>
     <string name="aislist_mark_in_mark_only">僅在「僅標記」區塊中標記影片</string>

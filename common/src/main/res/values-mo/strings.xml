@@ -1107,6 +1107,7 @@
     <string name="enable_conscrypt_desc">Îmbunătățește compatibilitatea HTTPS, TLS și VPN pe unele dispozitive, dar poate cauza ocazional probleme de redare sau performanță mai lentă a rețelei</string>
     <string name="network_settings">Setări de rețea</string>
     <string name="comments_disabled">Comentariile sunt dezactivate pentru acest videoclip</string>
+    <string name="comments_failed">Comentariile nu au putut fi încărcate: %s</string>
     <plurals name="hours">
         <item quantity="one">%s oră</item>
         <item quantity="few">%s ore</item>
@@ -1114,6 +1115,8 @@
     </plurals>
     <string name="header_blocked_ai_channels">Canale IA blocate</string>
     <string name="blocked_ai_channels_message">Canale ale căror videoclipuri AiSList le-a ascuns din fluxurile tale de la pornirea aplicației, nu întreaga listă</string>
+    <string name="blocked_channel_not_found">Negăsit pe YouTube</string>
+    <string name="blocked_channel_several">Găsite mai multe</string>
     <string name="aislist_mark_videos">Marchează videoclipurile</string>
     <string name="aislist_mark_off">Dezactivat</string>
     <string name="aislist_mark_in_mark_only">Marchează videoclipurile doar în secțiunile \"doar marcare\"</string>

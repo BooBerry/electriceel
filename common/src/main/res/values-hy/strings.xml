@@ -860,6 +860,8 @@
     <string name="player_button_long_click">Լրացուցիչ տարբերակների համար երկար սեղմեք այս կոճակը</string>
     <string name="header_blocked_ai_channels">Արգելափակված AI ալիքներ</string>
     <string name="blocked_ai_channels_message">Ալիքներ, որոնց տեսանյութերը AiSList-ը թաքցրել է ձեր լրահոսերից հավելվածի գործարկումից ի վեր, ոչ թե ամբողջ ցուցակը</string>
+    <string name="blocked_channel_not_found">Չի գտնվել YouTube-ում</string>
+    <string name="blocked_channel_several">Գտնվել է մեկից ավելի</string>
     <string name="aislist_mark_videos">Նշել տեսանյութերը</string>
     <string name="aislist_mark_off">Անջատված</string>
     <string name="aislist_mark_in_mark_only">Նշել տեսանյութերը միայն \"միայն նշում\" բաժիններում</string>
@@ -1149,6 +1151,7 @@
     <string name="enable_conscrypt_desc">Բարելավում է HTTPS-ի, TLS-ի և VPN-ի համատեղելիությունը որոշ սարքերում, սակայն երբեմն կարող է առաջացնել նվագարկման խնդիրներ կամ ցանցի ավելի դանդաղ աշխատանք</string>
     <string name="network_settings">Ցանցի կարգավորումներ</string>
     <string name="comments_disabled">Այս տեսանյութի մեկնաբանությունները անջատված են</string>
+    <string name="comments_failed">Չհաջողվեց բեռնել մեկնաբանությունները՝ %s</string>
     <plurals name="hours">
         <item quantity="one">%s ժամ</item>
         <item quantity="other">%s ժամ</item>

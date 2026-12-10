@@ -1203,6 +1203,8 @@
     <string name="enable_conscrypt_desc">Improves HTTPS, TLS, and VPN compatibility on some devices, but may occasionally cause playback issues or slower network performance</string>
     <string name="network_settings">Network settings</string>
     <string name="comments_disabled">Comments are disabled for this video</string>
+    <!-- A load of the comments failed, and why, e.g. "HTTP 403 (www.youtube.com)" -->
+    <string name="comments_failed">Couldn\'t load the comments: %s</string>
     <!-- The number as YouTube words it, e.g. "212 comments", "1.1K comments" -->
     <plurals name="comment_count">
         <item quantity="one">%s comment</item>
@@ -1214,6 +1216,8 @@
     </plurals>
     <string name="header_blocked_ai_channels">Blocked AI Channels</string>
     <string name="blocked_ai_channels_message">Channels whose videos AiSList hid from your feeds since the app started, not the whole list</string>
+    <string name="blocked_channel_not_found">Not found on YouTube</string>
+    <string name="blocked_channel_several">More than one found</string>
     <string name="aislist_mark_videos">Mark videos</string>
     <string name="aislist_mark_off">Off</string>
     <string name="aislist_mark_in_mark_only">Mark videos only in mark only sections</string>

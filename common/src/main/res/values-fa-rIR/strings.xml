@@ -1100,6 +1100,7 @@
   <string name="enable_conscrypt_desc">سازگاری HTTPS، TLS و VPN را در برخی دستگاه‌ها بهبود می‌بخشد، اما ممکن است گاهی باعث مشکل در پخش یا کندی شبکه شود</string>
   <string name="network_settings">تنظیمات شبکه</string>
   <string name="comments_disabled">نظرات برای این ویدیو غیرفعال است</string>
+  <string name="comments_failed">بارگیری نظرات ممکن نشد: %s</string>
   <plurals name="hours">
         <item quantity="one">%s ساعت</item>
         <item quantity="other">%s ساعت</item>
@@ -1192,6 +1193,8 @@
   <string name="storage_child_mode">حالت کودک روشن است: تا خاموش نشود این حساب همگام نمی‌شود</string>
     <string name="header_blocked_ai_channels">کانال‌های هوش مصنوعی مسدودشده</string>
     <string name="blocked_ai_channels_message">کانال‌هایی که AiSList از زمان شروع برنامه ویدیوهایشان را از فیدهای شما پنهان کرده است، نه کل فهرست</string>
+    <string name="blocked_channel_not_found">در YouTube پیدا نشد</string>
+    <string name="blocked_channel_several">بیش از یکی پیدا شد</string>
     <string name="aislist_mark_videos">علامت‌گذاری ویدیوها</string>
     <string name="aislist_mark_off">خاموش</string>
     <string name="aislist_mark_in_mark_only">علامت‌گذاری ویدیوها فقط در بخش‌های \"فقط علامت‌گذاری\"</string>

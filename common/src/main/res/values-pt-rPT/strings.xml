@@ -1100,6 +1100,7 @@
     <string name="enable_conscrypt_desc">Melhora a compatibilidade com HTTPS, TLS e VPN em alguns dispositivos, mas pode ocasionalmente causar problemas de reprodução ou menor desempenho da rede</string>
     <string name="network_settings">Definições de rede</string>
     <string name="comments_disabled">Os comentários estão desativados para este vídeo</string>
+    <string name="comments_failed">Não foi possível carregar os comentários: %s</string>
     <plurals name="hours">
         <item quantity="one">%s hora</item>
         <item quantity="other">%s horas</item>
@@ -1192,6 +1193,8 @@
     <string name="storage_child_mode">O Modo infantil está ativado: esta conta não é sincronizada até ser desativado</string>
     <string name="header_blocked_ai_channels">Canais de IA bloqueados</string>
     <string name="blocked_ai_channels_message">Canais cujos vídeos o AiSList ocultou dos seus feeds desde que a aplicação foi iniciada, não a lista completa</string>
+    <string name="blocked_channel_not_found">Não encontrado no YouTube</string>
+    <string name="blocked_channel_several">Encontrado mais de um</string>
     <string name="aislist_mark_videos">Marcar os vídeos</string>
     <string name="aislist_mark_off">Desativado</string>
     <string name="aislist_mark_in_mark_only">Marcar os vídeos apenas nas secções \"apenas marcar\"</string>

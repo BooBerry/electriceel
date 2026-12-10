@@ -864,6 +864,8 @@
 <!--          https://asrt.gluege.boerde.de             -->
     <string name="header_blocked_ai_channels">బ్లాక్ చేసిన AI ఛానెల్‌లు</string>
     <string name="blocked_ai_channels_message">యాప్ ప్రారంభమైనప్పటి నుండి AiSList మీ ఫీడ్‌ల నుండి వీడియోలను దాచిన ఛానెల్‌లు, మొత్తం జాబితా కాదు</string>
+    <string name="blocked_channel_not_found">YouTubeలో కనుగొనబడలేదు</string>
+    <string name="blocked_channel_several">ఒకటి కంటే ఎక్కువ దొరికాయి</string>
     <string name="aislist_mark_videos">వీడియోలను గుర్తించు</string>
     <string name="aislist_mark_off">ఆఫ్</string>
     <string name="aislist_mark_in_mark_only">\"గుర్తించడం మాత్రమే\" విభాగాలలో మాత్రమే వీడియోలను గుర్తించు</string>
@@ -1153,6 +1155,7 @@
     <string name="enable_conscrypt_desc">కొన్ని పరికరాల్లో HTTPS, TLS మరియు VPN అనుకూలతను మెరుగుపరుస్తుంది, కానీ అప్పుడప్పుడు ప్లేబ్యాక్ సమస్యలు లేదా నెమ్మదైన నెట్‌వర్క్ పనితీరుకు కారణం కావచ్చు</string>
     <string name="network_settings">నెట్‌వర్క్ సెట్టింగ్‌లు</string>
     <string name="comments_disabled">ఈ వీడియోకు వ్యాఖ్యలు నిలిపివేయబడ్డాయి</string>
+    <string name="comments_failed">వ్యాఖ్యలను లోడ్ చేయలేకపోయింది: %s</string>
     <plurals name="hours">
         <item quantity="one">%s గంట</item>
         <item quantity="other">%s గంటలు</item>

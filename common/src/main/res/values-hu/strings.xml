@@ -1100,6 +1100,7 @@
   <string name="enable_conscrypt_desc">Javítja a HTTPS, TLS - és VPN-kompatibilitást egyes eszközökön, de esetenként lejátszási problémákat vagy lassabb hálózati teljesítményt okozhat</string>
   <string name="network_settings">Hálózati beállítások</string>
   <string name="comments_disabled">A komment szakasz letiltva</string>
+  <string name="comments_failed">Nem sikerült betölteni a kommenteket: %s</string>
   <plurals name="hours">
         <item quantity="one">%s óra</item>
         <item quantity="other">%s óra</item>
@@ -1192,6 +1193,8 @@
   <string name="storage_child_mode">A Gyermekmód be van kapcsolva: ez a fiók nem szinkronizálódik, amíg ki nem kapcsolja</string>
     <string name="header_blocked_ai_channels">Blokkolt MI-csatornák</string>
     <string name="blocked_ai_channels_message">Csatornák, amelyek videóit az AiSList az alkalmazás indítása óta elrejtette a hírfolyamaidból, nem a teljes lista</string>
+    <string name="blocked_channel_not_found">Nem található a YouTube-on</string>
+    <string name="blocked_channel_several">Több találat</string>
     <string name="aislist_mark_videos">Videók megjelölése</string>
     <string name="aislist_mark_off">Ki</string>
     <string name="aislist_mark_in_mark_only">Videók megjelölése csak a \"csak jelölés\" szakaszokban</string>

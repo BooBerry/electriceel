@@ -1091,6 +1091,7 @@
     <string name="enable_conscrypt_desc">Verbessert die HTTPS-, TLS- und VPN-Kompatibilität auf einigen Geräten, kann jedoch gelegentlich zu Wiedergabeproblemen oder einer verlangsamten Netzwerkleistung führen</string>
     <string name="network_settings">Netzwerkeinstellungen</string>
     <string name="comments_disabled">Kommentare sind für dieses Video deaktiviert</string>
+    <string name="comments_failed">Die Kommentare konnten nicht geladen werden: %s</string>
     <plurals name="hours">
         <item quantity="one">%s Stunde</item>
         <item quantity="other">%s Stunden</item>
@@ -1192,6 +1193,8 @@
     <string name="color_scheme_electric_blue_gradient">Elektrisch-Blau-Verlauf</string>
     <string name="header_blocked_ai_channels">Blockierte KI-Kanäle</string>
     <string name="blocked_ai_channels_message">Kanäle, deren Videos AiSList seit dem Start der App aus Ihren Feeds ausgeblendet hat, nicht die ganze Liste</string>
+    <string name="blocked_channel_not_found">Nicht auf YouTube gefunden</string>
+    <string name="blocked_channel_several">Mehrere gefunden</string>
     <string name="aislist_mark_videos">Videos markieren</string>
     <string name="aislist_mark_off">Aus</string>
     <string name="aislist_mark_in_mark_only">Videos nur in den Bereichen \"nur markieren\" markieren</string>

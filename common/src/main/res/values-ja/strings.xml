@@ -1098,6 +1098,7 @@
     <string name="enable_conscrypt_desc">一部のデバイスで HTTPS、TLS、VPN の互換性が向上しますが、再生に問題が発生したりネットワーク速度が低下することがまれに発生する可能性があります。</string>
     <string name="network_settings">ネットワーク設定</string>
     <string name="comments_disabled">この動画へのコメントは無効になっています</string>
+    <string name="comments_failed">コメントを読み込めませんでした: %s</string>
     <plurals name="hours">
         <item quantity="other">%s 時間</item>
     </plurals>
@@ -1177,6 +1178,8 @@
     <string name="storage_child_mode">チャイルドモードがオンです: オフにするまで、このアカウントは同期されません</string>
     <string name="header_blocked_ai_channels">ブロックしたAIチャンネル</string>
     <string name="blocked_ai_channels_message">アプリの起動後にAiSListがフィードから動画を非表示にしたチャンネルです（リスト全体ではありません）</string>
+    <string name="blocked_channel_not_found">YouTube で見つかりません</string>
+    <string name="blocked_channel_several">複数見つかりました</string>
     <string name="aislist_mark_videos">動画にマークを付ける</string>
     <string name="aislist_mark_off">オフ</string>
     <string name="aislist_mark_in_mark_only">「マークのみ」のセクションでのみマークする</string>

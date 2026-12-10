@@ -872,6 +872,8 @@
     <string name="client_signed_in">%s (prijavljen, najbolji za Premium)</string>
     <string name="header_blocked_ai_channels">Blokirani UI kanali</string>
     <string name="blocked_ai_channels_message">Kanali čije je videozapise AiSList sakrio iz vaših feedova otkad je aplikacija pokrenuta, ne cijeli popis</string>
+    <string name="blocked_channel_not_found">Nije pronađen na YouTubeu</string>
+    <string name="blocked_channel_several">Pronađeno ih je više</string>
     <string name="aislist_mark_videos">Označi videozapise</string>
     <string name="aislist_mark_off">Isključeno</string>
     <string name="aislist_mark_in_mark_only">Označi videozapise samo u odjeljcima \"samo oznaka\"</string>
@@ -1156,6 +1158,7 @@
     <string name="enable_conscrypt_desc">Poboljšava kompatibilnost s HTTPS-om, TLS-om i VPN-om na nekim uređajima, ali povremeno može uzrokovati probleme s reprodukcijom ili sporiju mrežu</string>
     <string name="network_settings">Mrežne postavke</string>
     <string name="comments_disabled">Komentari su onemogućeni za ovaj video</string>
+    <string name="comments_failed">Učitavanje komentara nije uspjelo: %s</string>
     <plurals name="hours">
         <item quantity="one">%s sat</item>
         <item quantity="few">%s sata</item>

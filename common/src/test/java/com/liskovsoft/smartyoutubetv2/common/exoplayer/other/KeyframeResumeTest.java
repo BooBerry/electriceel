@@ -62,6 +62,25 @@ public class KeyframeResumeTest {
     }
 
     /**
+     * NBFFQG45 G1hi8wvhDjk: an Amlogic box's AV1 decoder gave a 1080p25 resume's first 14 frames at 4.5 ms each, then 13 ms each. Paced
+     * by them, 408 ms was told left where 1.3 s was. Too few frames to tell a pace by, the usual one says it's worth going back.
+     */
+    @Test
+    public void aDecodersFirstFramesDontTellItsPace() {
+        assertEquals(546, KeyframeResume.getRemainingMs(4_200, 25, 1080, 14, 63));
+        assertTrue(KeyframeResume.isWorthIt(4_200, 25, 1080, 14, 63));
+    }
+
+    /**
+     * A resume not gone back to is asked again once the time told left is up, and a margin
+     */
+    @Test
+    public void aResumeIsAskedAgainOnceTheTimeToldLeftIsUp() {
+        assertEquals(408 + KeyframeResume.RECHECK_MARGIN_MS, KeyframeResume.getRecheckDelayMs(408));
+        assertEquals(KeyframeResume.RECHECK_MARGIN_MS, KeyframeResume.getRecheckDelayMs(-5));
+    }
+
+    /**
      * A video that doesn't tell its frame rate is taken for 30 a second
      */
     @Test
