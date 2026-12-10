@@ -83,6 +83,8 @@
   <string name="update_not_found">आप नवीनतम संस्करण का उपयोग कर रहे हैं</string>
   <string name="update_in_progress">कृपया इंतज़ार करे…</string>
   <string name="player_ui_hide_behavior">यूआई स्वतः छुपाये</string>
+  <string name="player_seek_ui_hide_behavior">सीक बार और पूर्वावलोकन स्वतः छुपाये</string>
+  <string name="seek_ui_hide_same_as_controls">नियंत्रणों के समान</string>
   <string name="option_never">कभी नहीँ</string>
   <string name="side_panel_sections">सेट-अप सेक्शन</string>
   <string name="boot_to_section">अनुभाग में बूट करे</string>
@@ -1096,6 +1098,7 @@
   <string name="enable_conscrypt_desc">कुछ डिवाइस पर HTTPS, TLS और VPN संगतता में सुधार करता है, लेकिन कभी-कभी प्लेबैक समस्याएं या धीमा नेटवर्क प्रदर्शन हो सकता है</string>
   <string name="network_settings">नेटवर्क सेटिंग</string>
   <string name="comments_disabled">इस वीडियो के लिए टिप्पणियां अक्षम हैं</string>
+  <string name="comments_failed">टिप्पणियां लोड नहीं हो सकीं: %s</string>
   <plurals name="hours">
         <item quantity="one">%s घंटा</item>
         <item quantity="other">%s घंटे</item>

@@ -138,6 +138,10 @@ public class VideoStateController extends BasePlayerController {
     public boolean onPreviousClicked() {
         // Seek to the start on prev
         if (getPlayer() != null && getPlayer().getPositionMs() > BEGIN_THRESHOLD_MS) {
+            if (refuseRewind(START_POSITION_MS)) {
+                return true; // said: not the previous video instead
+            }
+
             saveState(); // in case the user wants to go to previous video
             getPlayer().setPositionMs(START_POSITION_MS);
             mIsRestoreActualLive = false;

@@ -82,6 +82,8 @@
     <string name="update_not_found">Դուք օգտագործում եք վերջին տարբերակը</string>
     <string name="update_in_progress">Սպասեք</string>
     <string name="player_ui_hide_behavior">Թաքցնել ինտերֆեյսը</string>
+    <string name="player_seek_ui_hide_behavior">Թաքցնել առաջընթացի գոտին և նախադիտումը</string>
+    <string name="seek_ui_hide_same_as_controls">Ինչպես կառավարման տարրերը</string>
     <string name="option_never">Երբեք</string>
     <string name="side_panel_sections">Կարգավորել բաժինները</string>
     <string name="boot_to_section">Բեռնվել նշված բաժնում</string>
@@ -1145,6 +1147,7 @@
     <string name="enable_conscrypt_desc">Բարելավում է HTTPS-ի, TLS-ի և VPN-ի համատեղելիությունը որոշ սարքերում, սակայն երբեմն կարող է առաջացնել նվագարկման խնդիրներ կամ ցանցի ավելի դանդաղ աշխատանք</string>
     <string name="network_settings">Ցանցի կարգավորումներ</string>
     <string name="comments_disabled">Այս տեսանյութի մեկնաբանությունները անջատված են</string>
+    <string name="comments_failed">Չհաջողվեց բեռնել մեկնաբանությունները՝ %s</string>
     <plurals name="hours">
         <item quantity="one">%s ժամ</item>
         <item quantity="other">%s ժամ</item>

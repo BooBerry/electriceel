@@ -5,6 +5,7 @@ import android.content.Context;
 import android.util.Pair;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
+import com.liskovsoft.sharedutils.locale.LocaleUtility;
 import com.liskovsoft.sharedutils.prefs.GlobalPreferences;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.SettingsRows;
@@ -33,6 +34,7 @@ import com.liskovsoft.smartyoutubetv2.common.utils.AppDialogUtil;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.youtubeapi.service.internal.MediaServiceData;
 
+import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -139,6 +141,7 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
      */
     public void appendUIAutoHideRows(SettingsRows rows) {
         appendUIAutoHideCategory(rows);
+        appendSeekUIAutoHideCategory(rows);
     }
 
     /**
@@ -619,6 +622,40 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
         }
 
         settingsPresenter.appendRadioCategory(getContext().getString(R.string.player_ui_hide_behavior), options);
+    }
+
+    /**
+     * The seek bar and its preview, on the screen alone while the arrows seek (see PlayerUI#isSeekUiShown): a timeout of their
+     * own, in fractions of a second, so they can go sooner than the controls (#177)
+     */
+    private void appendSeekUIAutoHideCategory(SettingsRows settingsPresenter) {
+        List<OptionItem> options = new ArrayList<>();
+        int timeoutMs = mPlayerData.getSeekUiHideTimeoutMs();
+
+        options.add(UiOptionItem.from(
+                getContext().getString(R.string.seek_ui_hide_same_as_controls),
+                option -> mPlayerData.setSeekUiHideTimeoutMs(PlayerData.SEEK_UI_HIDE_SAME_AS_CONTROLS),
+                timeoutMs == PlayerData.SEEK_UI_HIDE_SAME_AS_CONTROLS));
+
+        options.add(UiOptionItem.from(
+                getContext().getString(R.string.option_never),
+                option -> mPlayerData.setSeekUiHideTimeoutMs(PlayerData.AUTO_HIDE_NEVER),
+                timeoutMs == PlayerData.AUTO_HIDE_NEVER));
+
+        // In the app's language: 0.25 or 0,25
+        NumberFormat seconds = NumberFormat.getNumberInstance(LocaleUtility.getCurrentLocale(getContext()));
+        seconds.setMaximumFractionDigits(2);
+
+        int[] timeoutsMs = Helpers.range(PlayerData.SEEK_UI_HIDE_STEP_MS, PlayerData.SEEK_UI_HIDE_MAX_MS, PlayerData.SEEK_UI_HIDE_STEP_MS);
+
+        for (int optionMs : timeoutsMs) {
+            options.add(UiOptionItem.from(
+                    getContext().getString(R.string.ui_hide_timeout_sec, seconds.format(optionMs / 1_000.0)),
+                    option -> mPlayerData.setSeekUiHideTimeoutMs(optionMs),
+                    timeoutMs == optionMs));
+        }
+
+        settingsPresenter.appendRadioCategory(getContext().getString(R.string.player_seek_ui_hide_behavior), options);
     }
 
     private void appendVideoBufferCategory(SettingsRows settingsPresenter) {

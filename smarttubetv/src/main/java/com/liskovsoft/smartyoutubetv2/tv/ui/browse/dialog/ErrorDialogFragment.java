@@ -2,10 +2,15 @@ package com.liskovsoft.smartyoutubetv2.tv.ui.browse.dialog;
 
 import android.os.Bundle;
 import android.os.Handler;
+import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.ImageView;
+import android.widget.ScrollView;
 import android.widget.TextView;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.leanback.app.BrowseSupportFragment;
@@ -16,6 +21,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.errors.ErrorFragmentData
 import com.liskovsoft.smartyoutubetv2.common.app.models.errors.SignInError;
 import com.liskovsoft.smartyoutubetv2.common.app.models.errors.UpdateFoundData;
 import com.liskovsoft.smartyoutubetv2.tv.R;
+import com.liskovsoft.smartyoutubetv2.tv.ui.common.UpdateChangelog;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.fragments.ErrorSupportFragment;
 
 public class ErrorDialogFragment extends ErrorSupportFragment implements BrowseSupportFragment.MainFragmentAdapterProvider {
@@ -50,14 +56,47 @@ public class ErrorDialogFragment extends ErrorSupportFragment implements BrowseS
     }
 
     @Override
+    public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
+        if (mDialogData instanceof UpdateFoundData) {
+            // Install update at the top, the changelog under it, left-justified and scrolled (see UpdateChangelog)
+            return inflater.inflate(R.layout.fragment_update_found, container, false);
+        }
+
+        return super.onCreateView(inflater, container, savedInstanceState);
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+
+        if (mDialogData instanceof UpdateFoundData) {
+            setUpdateContent(view, (UpdateFoundData) mDialogData);
+        }
+    }
+
+    @Override
     public void onStart() {
         super.onStart();
 
         setDialogContent();
     }
 
+    private void setUpdateContent(View view, UpdateFoundData data) {
+        Button button = view.findViewById(R.id.update_found_install);
+        TextView title = view.findViewById(R.id.update_found_title);
+        TextView changes = view.findViewById(R.id.update_found_changes);
+        ScrollView scroll = view.findViewById(R.id.update_found_scroll);
+
+        button.setText(data.getActionText());
+        button.setOnClickListener(v -> data.onAction());
+        title.setText(data.getTitle());
+        UpdateChangelog.setChanges(changes, data.getChanges());
+        UpdateChangelog.setupScroll(scroll, button);
+    }
+
     private void setDialogContent() {
-        if (mDialogData == null || getActivity() == null) {
+        // The update's page is filled with its view (see setUpdateContent)
+        if (mDialogData == null || mDialogData instanceof UpdateFoundData || getActivity() == null) {
             return;
         }
 
@@ -66,11 +105,6 @@ public class ErrorDialogFragment extends ErrorSupportFragment implements BrowseS
         }
 
         setMessage(mDialogData.getMessage());
-
-        if (mDialogData instanceof UpdateFoundData) {
-            // The changelog: the same size as in the modern skin
-            setMessageTextSize(getResources().getDimension(R.dimen.update_changelog_text_size));
-        }
 
         TextView mTextView = (TextView) Helpers.getField(this, "mTextView");
         ImageView mImageView = (ImageView) Helpers.getField(this, "mImageView");

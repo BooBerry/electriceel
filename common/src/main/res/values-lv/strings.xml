@@ -82,6 +82,8 @@
     <string name="update_not_found">Tev ir jaunākā lietotnes versija</string>
     <string name="update_in_progress">Gaidi…</string>
     <string name="player_ui_hide_behavior">Automātiski paslēpt UI</string>
+    <string name="player_seek_ui_hide_behavior">Automātiski paslēpt progresa joslu un priekšskatījumu</string>
+    <string name="seek_ui_hide_same_as_controls">Tāpat kā vadīklām</string>
     <string name="option_never">Nekad</string>
     <string name="side_panel_sections">Izvēlēties sekcijas</string>
     <string name="boot_to_section">Atverot lietotni parādīt</string>
@@ -1147,6 +1149,7 @@
     <string name="enable_conscrypt_desc">Uzlabo HTTPS, TLS un VPN saderību dažās ierīcēs, taču reizēm var izraisīt atskaņošanas problēmas vai lēnāku tīkla veiktspēju</string>
     <string name="network_settings">Tīkla iestatījumi</string>
     <string name="comments_disabled">Komentāri šim video ir atspējoti</string>
+    <string name="comments_failed">Neizdevās ielādēt komentārus: %s</string>
     <plurals name="hours">
         <item quantity="zero">%s stundu</item>
         <item quantity="one">%s stunda</item>

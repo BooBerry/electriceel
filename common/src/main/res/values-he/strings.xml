@@ -94,6 +94,8 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="update_not_found">ברשותך הגרסה העדכנית ביותר</string>
     <string name="update_in_progress">נא להמתין…</string>
     <string name="player_ui_hide_behavior">הסתרה אוטומטית של ממשק המשתמש</string>
+    <string name="player_seek_ui_hide_behavior">הסתרה אוטומטית של סרגל הדילוג והתצוגה המקדימה</string>
+    <string name="seek_ui_hide_same_as_controls">כמו הפקדים</string>
     <string name="option_never">לעולם לא</string>
     <string name="side_panel_sections">הגדרת מדורים</string>
     <string name="boot_to_section">אתחול למדור</string>
@@ -1102,6 +1104,7 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="enable_conscrypt_desc">משפר את התאימות ל-HTTPS, ל-TLS ול-VPN בחלק מהמכשירים, אך עלול לגרום לעיתים לבעיות בהפעלה או להאטת הרשת</string>
     <string name="network_settings">הגדרות רשת</string>
     <string name="comments_disabled">התגובות מושבתות עבור סרטון זה</string>
+    <string name="comments_failed">לא ניתן היה לטעון את התגובות: %s</string>
     <plurals name="hours">
         <item quantity="one">שעה אחת</item>
         <item quantity="two">שעתיים</item>

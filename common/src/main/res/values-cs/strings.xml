@@ -90,6 +90,8 @@
     <string name="update_not_found">Používáte poslední verzi</string>
     <string name="update_in_progress">Čekejte…</string>
     <string name="player_ui_hide_behavior">Automatické skrytí ovládání</string>
+    <string name="player_seek_ui_hide_behavior">Automatické skrytí posuvníku a náhledu</string>
+    <string name="seek_ui_hide_same_as_controls">Stejně jako ovládání</string>
     <string name="option_never">Nikdy</string>
     <string name="side_panel_sections">Nastavení sekcí</string>
     <string name="boot_to_section">Spusť se do sekce</string>
@@ -1100,6 +1102,7 @@
     <string name="enable_conscrypt_desc">Vylepšuje HTTPS, TLS, and VPN kompatibilitu na některých zařízeních, ale občas může způsobit problémy s přehráváním nebo pomalejší výkon sítě</string>
     <string name="network_settings">Nastavení sítě</string>
     <string name="comments_disabled">Pro toto video jsou komentáře vypnuté</string>
+    <string name="comments_failed">Komentáře se nepodařilo načíst: %s</string>
     <plurals name="hours">
         <item quantity="one">%s hodina</item>
         <item quantity="few">%s hodiny</item>

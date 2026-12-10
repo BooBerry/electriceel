@@ -12,6 +12,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.util.ArrayDeque;
+import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -85,9 +86,46 @@ public final class Plays {
      */
     public static final String NEXT_WAIT_NONE = "none";
     /**
+     * A load of the video's comments (see CommentsController): the panel's first page
+     */
+    public static final String COMMENTS_OPEN = "open";
+    /**
+     * The next page, as the panel is scrolled down
+     */
+    public static final String COMMENTS_MORE = "more";
+    /**
+     * The first page of a comment's replies
+     */
+    public static final String COMMENTS_REPLIES = "replies";
+    /**
+     * Asked again after a failed load (see CommentsController#COMMENTS_RETRY_MS)
+     */
+    public static final String COMMENTS_RETRY = "retry";
+    /**
+     * It answered, with comments
+     */
+    public static final String COMMENTS_OK = "ok";
+    /**
+     * It answered, with no comment: the panel says there's nothing there. Why is the answer's (see CommentGroup#getEmptyReason).
+     */
+    public static final String COMMENTS_EMPTY = "empty";
+    public static final String COMMENTS_FAILED = "failed";
+    /**
+     * Dropped before it answered: the panel closed, another page asked, the player's engine released
+     */
+    public static final String COMMENTS_CANCELLED = "cancelled";
+    /**
      * The last ones are kept one by one: how many there were is in the count
      */
     static final int MAX_METADATA_LOADS = 10;
+    /**
+     * The last ones are kept one by one: how many there were is in the count
+     */
+    static final int MAX_COMMENTS_LOADS = 10;
+    /**
+     * The last ones are kept, the failures before the others: how many there were is in the count
+     */
+    static final int MAX_NEXT_REQUESTS = 20;
     /**
      * The last ones are kept one by one: how many there were is in the counts
      */
@@ -122,6 +160,20 @@ public final class Plays {
      */
     @Nullable
     private static Metadata sPendingMetadata;
+    /**
+     * Of how many videos at most the /next requests before their play began are kept (see sPendingNext)
+     */
+    private static final int MAX_PENDING_NEXT_VIDEOS = 3;
+    /**
+     * The /next requests of videos before their play began (a video's metadata's, asked as it loads), by video: kept for its play
+     * (see #onStarted). Another video's (e.g. a card's channels) doesn't take its place.
+     */
+    private static final Map<String, NextLog> sPendingNext = new LinkedHashMap<String, NextLog>() {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<String, NextLog> eldest) {
+            return size() > MAX_PENDING_NEXT_VIDEOS;
+        }
+    };
 
     interface Writer {
         /**
@@ -234,6 +286,94 @@ public final class Plays {
         }
     }
 
+    private static final class CommentsLoad {
+        /**
+         * Wall clock
+         */
+        final long ts;
+        /**
+         * In the clock's time
+         */
+        final long timeMs;
+        final String trigger;
+        /**
+         * -1 while it goes on
+         */
+        long ms = -1;
+        /**
+         * One of the COMMENTS_ results, null while it goes on
+         */
+        @Nullable
+        String result;
+        /**
+         * The comments it brought, -1 for none told
+         */
+        int count = -1;
+        /**
+         * Of an empty answer, what it lacked (see CommentGroup#getEmptyReason)
+         */
+        @Nullable
+        String empty;
+        @Nullable
+        String error;
+
+        CommentsLoad(long ts, long timeMs, String trigger) {
+            this.ts = ts;
+            this.timeMs = timeMs;
+            this.trigger = trigger;
+        }
+    }
+
+    /**
+     * The loads of a video's comments (see #onCommentsAsked). The panel said "Oops! Nothing here" over "130 comments" while YouTube's
+     * /next refused the app (NBFFQG45): nothing of it was recorded.
+     */
+    private static final class Comments {
+        int count;
+        final ArrayDeque<CommentsLoad> loads = new ArrayDeque<>();
+
+        @Nullable
+        CommentsLoad going() {
+            CommentsLoad last = loads.peekLast();
+
+            return last != null && last.result == null ? last : null;
+        }
+    }
+
+    /**
+     * The /next requests of a video (see NextRequests)
+     */
+    private static final class NextLog {
+        final String videoId;
+        int count;
+        final ArrayDeque<NextRequests.Request> requests = new ArrayDeque<>();
+
+        NextLog(String videoId) {
+            this.videoId = videoId;
+        }
+
+        /**
+         * Over MAX_NEXT_REQUESTS, the oldest that didn't fail goes, or the oldest when all failed
+         */
+        void add(NextRequests.Request request) {
+            count++;
+            requests.addLast(request);
+
+            if (requests.size() <= MAX_NEXT_REQUESTS) {
+                return;
+            }
+
+            for (Iterator<NextRequests.Request> it = requests.iterator(); it.hasNext(); ) {
+                if (!it.next().isFailure()) {
+                    it.remove();
+                    return;
+                }
+            }
+
+            requests.removeFirst();
+        }
+    }
+
     /**
      * The end of the video, or the Next button, waiting for the next video: the metadata that says what it is wasn't loaded
      */
@@ -307,6 +447,10 @@ public final class Plays {
         long positionAtMs = -1;
         @Nullable
         Metadata metadata;
+        @Nullable
+        Comments comments;
+        @Nullable
+        NextLog next;
         /**
          * The last one, null for none
          */
@@ -353,8 +497,108 @@ public final class Plays {
             play.metadata = pending;
         }
 
+        play.next = sPendingNext.get(videoId);
         sPendingMetadata = null;
+        sPendingNext.clear();
         sPlay = play;
+    }
+
+    /**
+     * A load of the video's comments begins (see CommentsController). Kept with the video's play: one opened elsewhere (a card's menu)
+     * isn't.
+     *
+     * @param trigger one of the COMMENTS_ triggers
+     */
+    public static void onCommentsAsked(@Nullable String videoId, String trigger) {
+        Play play = sPlay;
+
+        if (videoId == null || play == null || !play.videoId.equals(videoId)) {
+            return;
+        }
+
+        if (play.comments == null) {
+            play.comments = new Comments();
+        }
+
+        CommentsLoad going = play.comments.going();
+
+        // Another load takes its place (see CommentsController#loadComments)
+        if (going != null) {
+            finish(going, COMMENTS_CANCELLED, -1, null, null);
+        }
+
+        play.comments.count++;
+        play.comments.loads.addLast(new CommentsLoad(sWallClock.now(), sClock.now(), trigger));
+
+        if (play.comments.loads.size() > MAX_COMMENTS_LOADS) {
+            play.comments.loads.removeFirst();
+        }
+    }
+
+    /**
+     * A load of the video's comments answered, failed or was dropped. A failure is written at once.
+     *
+     * @param result one of the COMMENTS_ results
+     * @param count the comments it brought, -1 for none
+     * @param empty of an empty answer, what it lacked, null for not known
+     * @param error why it failed, null for none
+     */
+    public static void onCommentsDone(@Nullable String videoId, String result, int count, @Nullable String empty, @Nullable String error) {
+        Play play = sPlay;
+        CommentsLoad going = videoId != null && play != null && play.videoId.equals(videoId) && play.comments != null
+                ? play.comments.going() : null;
+
+        if (going == null) {
+            return;
+        }
+
+        finish(going, result, count, empty, error);
+
+        if (COMMENTS_FAILED.equals(result)) {
+            write(play);
+        }
+    }
+
+    private static void finish(CommentsLoad load, String result, int count, @Nullable String empty, @Nullable String error) {
+        load.ms = Math.max(0, sClock.now() - load.timeMs);
+        load.result = result;
+        load.count = count;
+        load.empty = empty;
+        load.error = Scrubber.scrub(error);
+    }
+
+    /**
+     * A /next request ended (see NextRequests): kept with the play of its video, or of the one playing for a continuation's (comments,
+     * suggestions). Of a video before its play began, kept for its play (see #onStarted). A failure is written at once.
+     */
+    static void onNextRequest(NextRequests.Request request) {
+        Play play = sPlay;
+        NextLog log;
+
+        if (play != null && (request.videoId == null || play.videoId.equals(request.videoId))) {
+            if (play.next == null) {
+                play.next = new NextLog(play.videoId);
+            }
+
+            log = play.next;
+        } else if (request.videoId != null) {
+            log = sPendingNext.get(request.videoId);
+
+            if (log == null) {
+                log = new NextLog(request.videoId);
+                sPendingNext.put(request.videoId, log);
+            }
+
+            play = null;
+        } else {
+            return;
+        }
+
+        log.add(request);
+
+        if (play != null && request.isFailure()) {
+            write(play);
+        }
     }
 
     /**
@@ -750,8 +994,8 @@ public final class Plays {
     /**
      * {"playedMs", "speeds": [{"speed", "playedMs"}], "end", "endPositionMs", "pauseCounts": {source: count}, "pauses": [{"ts",
      * "positionMs", "source", "sender", "resumedAfterMs", "resumedBy"}], "seekCount", "seeks": [{"ts", "positionMs", "source",
-     * "caller"}], "metadata": {see #toJson(Metadata)}, "nextWait": {"ts", "by", "waitedMs", "outcome", "count"}}: as it is now, its
-     * time played up to now
+     * "caller"}], "metadata": {see #toJson(Metadata)}, "comments": {see #toJson(Comments)}, "nextRequests": {see
+     * #toJson(NextLog)}, "nextWait": {"ts", "by", "waitedMs", "outcome", "count"}}: as it is now, its time played up to now
      */
     private static JSONObject toJson(Play play) {
         JSONObject result = new JSONObject();
@@ -828,6 +1072,14 @@ public final class Plays {
                 result.put("metadata", toJson(play.metadata));
             }
 
+            if (play.comments != null && play.comments.count > 0) {
+                result.put("comments", toJson(play.comments));
+            }
+
+            if (play.next != null && play.next.count > 0) {
+                result.put("nextRequests", toJson(play.next));
+            }
+
             if (play.nextWait != null) {
                 NextWait wait = play.nextWait;
                 JSONObject item = new JSONObject();
@@ -879,6 +1131,61 @@ public final class Plays {
         return result;
     }
 
+    /**
+     * {"loadCount", "loads": [{"ts", "trigger", "ms", "result", "count", "empty", "error"}]}: a load going on has no ms or result
+     */
+    private static JSONObject toJson(Comments comments) throws JSONException {
+        JSONObject result = new JSONObject();
+        result.put("loadCount", comments.count);
+        JSONArray loads = new JSONArray();
+
+        for (CommentsLoad load : comments.loads) {
+            JSONObject item = new JSONObject();
+            item.put("ts", load.ts);
+            item.put("trigger", load.trigger);
+
+            if (load.result != null) {
+                item.put("ms", load.ms);
+                item.put("result", load.result);
+            }
+
+            if (load.count >= 0) {
+                item.put("count", load.count);
+            }
+
+            if (load.empty != null) {
+                item.put("empty", load.empty);
+            }
+
+            if (load.error != null) {
+                item.put("error", load.error);
+            }
+
+            loads.put(item);
+        }
+
+        result.put("loads", loads);
+
+        return result;
+    }
+
+    /**
+     * {"count", "requests": [see NextRequests#toJson]}
+     */
+    private static JSONObject toJson(NextLog log) throws JSONException {
+        JSONObject result = new JSONObject();
+        result.put("count", log.count);
+        JSONArray requests = new JSONArray();
+
+        for (NextRequests.Request request : log.requests) {
+            requests.put(NextRequests.toJson(request));
+        }
+
+        result.put("requests", requests);
+
+        return result;
+    }
+
     private static void save(long startTs, JSONObject play) {
         if (sContext != null) {
             VideoStartLog.instance(sContext).addPlay(startTs, play);
@@ -889,6 +1196,7 @@ public final class Plays {
     static void resetForTesting() {
         sPlay = null;
         sPendingMetadata = null;
+        sPendingNext.clear();
         sClock = SystemClock::elapsedRealtime;
         sWallClock = System::currentTimeMillis;
         sWriter = Plays::save;

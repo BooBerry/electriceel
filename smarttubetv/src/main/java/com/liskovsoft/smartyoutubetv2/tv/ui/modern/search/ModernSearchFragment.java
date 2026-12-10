@@ -64,6 +64,7 @@ public class ModernSearchFragment extends Fragment implements SearchView {
     private String mSearchedQuery;
     private ModernVoiceSearch mVoice;
     private View mMic;
+    private ModernVoiceMic mVoiceMic;
     private View mFilters;
     private boolean mFocusResultsPending;
     private boolean mIsFragmentCreated;
@@ -115,17 +116,17 @@ public class ModernSearchFragment extends Fragment implements SearchView {
         updateResultsFocusability();
 
         mMic = root.findViewById(R.id.modern_search_mic);
-        mMic.setBackground(ModernColorScheme.micBackground(requireContext()));
+        mVoiceMic = new ModernVoiceMic(root.findViewById(R.id.modern_search_mic));
         mMic.setOnClickListener(v -> startVoiceRecognition());
         // As the classic search bar's settings orb: the filters and the sort order. Same look as the mic, activated (the
         // accent) while any is set.
         mFilters = root.findViewById(R.id.modern_search_filters);
-        mFilters.setBackground(ModernColorScheme.micBackground(requireContext()));
+        mFilters.setBackground(ModernColorScheme.toggleBackground(requireContext()));
         mFilters.setOnClickListener(v -> mPresenter.onSearchSettingsClicked());
         mVoice =new ModernVoiceSearch(requireContext(), new ModernVoiceSearch.Callback() {
             @Override
             public void onListening(boolean listening) {
-                mMic.setActivated(listening);
+                mVoiceMic.setListening(listening);
                 mField.setHint(listening ? R.string.lb_search_bar_hint_speech : R.string.settings_search);
             }
 

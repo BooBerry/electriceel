@@ -17,6 +17,7 @@ import com.liskovsoft.smartyoutubetv2.common.exoplayer.controller.PlayerView;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.framedrops.PlaybackBaseControlGlue;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.framedrops.PlaybackTransportControlGlue;
+import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks.PlaybackTransportRowPresenter.SeekUiListener;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks.PlaybackTransportRowPresenter.TopEdgeFocusListener;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks.PlaybackTransportRowPresenter.ViewHolder;
 
@@ -24,7 +25,8 @@ import java.lang.ref.WeakReference;
 import java.util.List;
 
 public abstract class MaxControlsVideoPlayerGlue<T extends PlayerAdapter>
-        extends PlaybackTransportControlGlue<T> implements TopEdgeFocusListener, PlaybackTransportRowPresenter.LiveButtonListener, PlayerView {
+        extends PlaybackTransportControlGlue<T> implements TopEdgeFocusListener, PlaybackTransportRowPresenter.LiveButtonListener,
+        SeekUiListener, PlayerView {
     private static final long PAUSED_LIVE_STATE_UPDATE_MS = 1_000;
     private final Runnable mPausedLiveStateUpdater = this::updatePausedLiveState;
     private String mQualityInfo;
@@ -101,6 +103,7 @@ public abstract class MaxControlsVideoPlayerGlue<T extends PlayerAdapter>
                 viewHolder.setTopEdgeFocusListener(MaxControlsVideoPlayerGlue.this);
                 viewHolder.setLiveButtonListener(MaxControlsVideoPlayerGlue.this);
                 viewHolder.setLiveButtonEnabled(isLiveButtonEnabled());
+                viewHolder.setSeekUiListener(MaxControlsVideoPlayerGlue.this);
                 viewHolder.setQualityInfo(mQualityInfo);
                 viewHolder.setQualityBadges(mQualityBadges);
                 viewHolder.setDateVisibility(isControlsVisible());
@@ -334,9 +337,20 @@ public abstract class MaxControlsVideoPlayerGlue<T extends PlayerAdapter>
         return mTransportViewHolder != null ? mTransportViewHolder.get() : null;
     }
 
+    /**
+     * The seek bar and its preview alone: the rest of the controls left while the arrows seek (see ViewHolder#isSeekUiShown)
+     */
+    public boolean isSeekUiShown() {
+        ViewHolder viewHolder = getTransportViewHolder();
+        return viewHolder != null && viewHolder.isSeekUiShown();
+    }
+
     private AbstractDetailsDescriptionPresenter.ViewHolder getDescriptionViewHolder() {
         return mDescriptionViewHolder != null ? mDescriptionViewHolder.get() : null;
     }
 
     public abstract void onTopEdgeFocused();
+
+    @Override
+    public abstract void onSeekUiChanged();
 }

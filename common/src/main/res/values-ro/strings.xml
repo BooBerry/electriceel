@@ -83,6 +83,8 @@
   <string name="update_not_found">Folosești ultima versiune</string>
   <string name="update_in_progress">Așteaptă…</string>
   <string name="player_ui_hide_behavior">Ascundere Interfață automată</string>
+  <string name="player_seek_ui_hide_behavior">Ascundere automată a barei de progres și a previzualizării</string>
+  <string name="seek_ui_hide_same_as_controls">La fel ca pentru comenzi</string>
   <string name="option_never">Niciodată</string>
   <string name="side_panel_sections">Setează secțiunile</string>
   <string name="boot_to_section">Pornește în secțiunea</string>
@@ -1098,6 +1100,7 @@
   <string name="enable_conscrypt_desc">Îmbunătățește compatibilitatea HTTPS, TLS și VPN pe unele dispozitive, dar poate cauza ocazional probleme de redare sau performanță mai lentă a rețelei</string>
   <string name="network_settings">Setări de rețea</string>
   <string name="comments_disabled">Comentariile sunt dezactivate pentru acest videoclip</string>
+  <string name="comments_failed">Comentariile nu au putut fi încărcate: %s</string>
   <plurals name="hours">
         <item quantity="one">%s oră</item>
         <item quantity="few">%s ore</item>

@@ -632,6 +632,11 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
         mActionListener.onAction(R.id.action_live, PlayerUI.BUTTON_OFF);
     }
 
+    @Override
+    public void onSeekUiChanged() {
+        mActionListener.onSeekUiChanged();
+    }
+
     /** Listens for when skip to next and previous actions have been dispatched. */
     public interface OnActionClickedListener {
         /** Skip to the previous item in the queue. */
@@ -651,5 +656,11 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
         void onTopEdgeFocused();
 
         boolean onKeyDown(int keyCode);
+
+        /**
+         * The seek bar and its preview alone came or went, or a seek with them ended (see MaxControlsVideoPlayerGlue#isSeekUiShown)
+         */
+        default void onSeekUiChanged() {
+        }
     }
 }

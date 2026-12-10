@@ -85,6 +85,8 @@
   <string name="update_not_found">최신 버전을 사용하고 있습니다.</string>
   <string name="update_in_progress">잠시만 기다려주세요…</string>
   <string name="player_ui_hide_behavior">UI 자동 숨김</string>
+  <string name="player_seek_ui_hide_behavior">탐색 바 및 미리보기 자동 숨김</string>
+  <string name="seek_ui_hide_same_as_controls">컨트롤과 동일</string>
   <string name="option_never">안 함</string>
   <string name="side_panel_sections">섹션 설정</string>
   <string name="boot_to_section">앱 시작시 섹션</string>
@@ -1094,6 +1096,7 @@
   <string name="enable_conscrypt_desc">일부 기기에서 HTTPS, TLS, VPN 호환성을 개선하지만 간혹 재생 문제나 네트워크 속도 저하가 발생할 수 있습니다</string>
   <string name="network_settings">네트워크 설정</string>
   <string name="comments_disabled">이 동영상은 댓글 기능이 사용 중지되어 있습니다</string>
+  <string name="comments_failed">댓글을 불러오지 못했습니다: %s</string>
   <plurals name="hours">
         <item quantity="other">%s 시간</item>
     </plurals>

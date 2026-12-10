@@ -90,6 +90,8 @@
     <string name="update_not_found">最新のバージョンを使用しています</string>
     <string name="update_in_progress">お待ちください…</string>
     <string name="player_ui_hide_behavior">UI の自動非表示</string>
+    <string name="player_seek_ui_hide_behavior">シークバーとプレビューの自動非表示</string>
+    <string name="seek_ui_hide_same_as_controls">コントロールと同じ</string>
     <string name="option_never">無効</string>
     <string name="side_panel_sections">表示するセクション</string>
     <string name="boot_to_section">起動時のセクション</string>
@@ -1094,6 +1096,7 @@
     <string name="enable_conscrypt_desc">一部のデバイスで HTTPS、TLS、VPN の互換性が向上しますが、再生に問題が発生したりネットワーク速度が低下することがまれに発生する可能性があります。</string>
     <string name="network_settings">ネットワーク設定</string>
     <string name="comments_disabled">この動画へのコメントは無効になっています</string>
+    <string name="comments_failed">コメントを読み込めませんでした: %s</string>
     <plurals name="hours">
         <item quantity="other">%s 時間</item>
     </plurals>

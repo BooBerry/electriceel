@@ -85,6 +85,8 @@
   <string name="update_not_found">Estàs utilitzant la darrera versió</string>
   <string name="update_in_progress">Espera…</string>
   <string name="player_ui_hide_behavior">Oculta automàticament la IU</string>
+  <string name="player_seek_ui_hide_behavior">Oculta automàticament la barra de progrés i la previsualització</string>
+  <string name="seek_ui_hide_same_as_controls">Igual que els controls</string>
   <string name="option_never">Mai</string>
   <string name="side_panel_sections">Seccions de muntatge</string>
   <string name="boot_to_section">Arrencada a la secció</string>
@@ -1095,6 +1097,7 @@
   <string name="enable_conscrypt_desc">Millora la compatibilitat amb HTTPS, TLS i VPN en alguns dispositius, però de vegades pot causar problemes de reproducció o un rendiment de xarxa més lent</string>
   <string name="network_settings">Configuració de xarxa</string>
   <string name="comments_disabled">Els comentaris estan desactivats per a aquest vídeo</string>
+  <string name="comments_failed">No s\'han pogut carregar els comentaris: %s</string>
   <plurals name="hours">
         <item quantity="one">%s hora</item>
         <item quantity="other">%s hores</item>

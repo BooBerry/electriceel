@@ -85,6 +85,8 @@
   <string name="update_not_found">Estás a empregar a derradeira versión</string>
   <string name="update_in_progress">Agarda…</string>
   <string name="player_ui_hide_behavior">Ocultar automaticamente a IU</string>
+  <string name="player_seek_ui_hide_behavior">Ocultar automaticamente a barra de progreso e a vista previa</string>
+  <string name="seek_ui_hide_same_as_controls">Igual que os controis</string>
   <string name="option_never">Xamais</string>
   <string name="side_panel_sections">seccións de axuste</string>
   <string name="boot_to_section">Arrancar a sección</string>
@@ -1096,6 +1098,7 @@
   <string name="remove_video_to_watch_later">Eliminar de Ver máis tarde</string>
   <string name="add_remove_from_watch_later">Engadir/Eliminar de \"Ver máis tarde\"</string>
   <string name="comments_disabled">Os comentarios están desactivados para este vídeo</string>
+  <string name="comments_failed">Non se puideron cargar os comentarios: %s</string>
   <plurals name="hours">
         <item quantity="one">%s hora</item>
         <item quantity="other">%s horas</item>

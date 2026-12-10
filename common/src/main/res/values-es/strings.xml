@@ -85,6 +85,8 @@
   <string name="update_not_found">Estás usando la última versión</string>
   <string name="update_in_progress">Espera…</string>
   <string name="player_ui_hide_behavior">Auto-ocultar interfaz</string>
+  <string name="player_seek_ui_hide_behavior">Auto-ocultar barra de progreso y vista previa</string>
+  <string name="seek_ui_hide_same_as_controls">Igual que los controles</string>
   <string name="option_never">Nunca</string>
   <string name="side_panel_sections">Secciones visibles</string>
   <string name="boot_to_section">Iniciar en sección</string>
@@ -1150,6 +1152,7 @@
   <string name="enable_conscrypt_desc">Mejora la compatibilidad con HTTPS, TLS y VPN en algunos dispositivos, pero en ocasiones puede causar problemas de reproducción o ralentizar la red</string>
   <string name="network_settings">Configuración de red</string>
   <string name="comments_disabled">Los comentarios están desactivados para este video</string>
+  <string name="comments_failed">No se pudieron cargar los comentarios: %s</string>
   <plurals name="hours">
         <item quantity="one">%s hora</item>
         <item quantity="other">%s horas</item>

@@ -37,6 +37,7 @@ import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.smartyoutubetv2.common.BuildConfig;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.LiveEdge;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.Connections;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.FormatAttempts;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.LastState;
@@ -205,6 +206,20 @@ public class ExoPlayerController implements Player.EventListener {
      */
     private long mPendingKeyframeMs = -1;
     private long mPendingKeyframeResumeMs = -1;
+    /**
+     * The keyframe a resume didn't go back to, the decoder told to get to the position sooner, and the resume's position: asked again
+     * once that time is up (see #recheckKeyframe). -1 for none. Main thread only.
+     */
+    private long mRecheckKeyframeMs = -1;
+    private long mRecheckResumeMs = -1;
+    /**
+     * Of the resume going on, how many times it was asked again (see KeyframeResume#MAX_RECHECKS), and the decision told last (see
+     * VideoStarts#onKeyframeResume): a re-check's says it after it
+     */
+    private int mKeyframeRechecks;
+    @Nullable
+    private String mKeyframeDecision;
+    private final Runnable mKeyframeRecheck = this::recheckKeyframe;
     /**
      * A live stream's segments answer 404 on both tracks, none loaded since (see #onHttpError). Main thread only.
      */
@@ -1106,6 +1121,7 @@ public class ExoPlayerController implements Player.EventListener {
     private void openMediaSource(MediaSource mediaSource) {
         mResumePositionMs = -1; // the previous source's
         mPendingKeyframeMs = -1;
+        cancelKeyframeRecheck();
         mFrameStepper.reset();
         mRangeMuter.reset();
         // Fixes occasional video artifacts and problems with quality switching. The decoders are kept (see #resetPlayerState): their init
@@ -1160,8 +1176,15 @@ public class ExoPlayerController implements Player.EventListener {
      * (e.g. 302200 when duration is 302000).
      */
     public void setPositionMs(long positionMs) {
+        // Not made: the resume going on and its keyframe stay as they are
+        if (isRewindRefused(positionMs)) {
+            PlayerCommands.onSeekRefused(PlayerCommands.SOURCE_APP, positionMs);
+            return;
+        }
+
         mResumePositionMs = -1; // another seek: the resume's is done with
         mPendingKeyframeMs = -1;
+        cancelKeyframeRecheck();
 
         // Url list videos at load stage has undefined (-1) length. So, we need to remove length check.
         if (canSeekTo(positionMs)) {
@@ -1183,6 +1206,20 @@ public class ExoPlayerController implements Player.EventListener {
                     isLive ? getLiveWindowEndAgoMs() : C.TIME_UNSET);
             mPlayer.seekTo(positionMs);
         }
+    }
+
+    /**
+     * A seek back on a live stream its server plays at one position only (see LiveEdge#isRewindRefused): not made, by this controller
+     * or by the player's controls and the media session, which seek without it (see PlaybackFragment). A SABR source's only: the same
+     * stream's format URLs gave each segment asked for, back to 24 h.
+     *
+     * @param positionMs where to, C.TIME_UNSET for the default position (a live stream's live one)
+     */
+    public boolean isRewindRefused(long positionMs) {
+        SabrManifest manifest = mSabrManifest;
+
+        return mPlayer != null && manifest != null && positionMs != C.TIME_UNSET
+                && LiveEdge.isRewindRefused(manifest.isPinnedToLiveEdge(), positionMs, mPlayer.getCurrentPosition());
     }
 
     /**
@@ -1214,9 +1251,17 @@ public class ExoPlayerController implements Player.EventListener {
      * would take longer to get to the position than going back costs (see #maybeResumeFromKeyframe).
      */
     public void setResumePositionMs(long positionMs) {
+        // Not made (see #setPositionMs, which says so): no resume begins
+        if (isRewindRefused(positionMs)) {
+            setPositionMs(positionMs);
+            return;
+        }
+
         mIsAudioLoadedSinceResume = false;
         setPositionMs(positionMs);
         mResumePositionMs = canSeekTo(positionMs) ? positionMs : -1;
+        mKeyframeRechecks = 0;
+        mKeyframeDecision = null;
     }
 
     private boolean canSeekTo(long positionMs) {
@@ -1256,7 +1301,7 @@ public class ExoPlayerController implements Player.EventListener {
             return;
         }
 
-        if (!isKeyframeWorthGoingBack(resumeMs, keyframeMs, false)) {
+        if (!isKeyframeWorthGoingBack(resumeMs, keyframeMs, false, false)) {
             return;
         }
 
@@ -1267,7 +1312,7 @@ public class ExoPlayerController implements Player.EventListener {
             // Gone back to once it's in, if the decoder hasn't reached the position by then (V9H5DRS0 20:21:31: the audio came 333 ms
             // later, then 1.9 s more went to 228 4K frames; F0SVV9N8 18:32:49: 4 ms later, then 1.5 s)
             Log.d(TAG, "Resume at %s ms, not from the keyframe at %s ms yet: its audio is still loading", resumeMs, keyframeMs);
-            VideoStarts.onKeyframeResume(VideoStarts.KEYFRAME_AUDIO_LOADING);
+            tellKeyframeDecision(VideoStarts.KEYFRAME_AUDIO_LOADING, false);
             mPendingKeyframeMs = keyframeMs;
             mPendingKeyframeResumeMs = resumeMs;
             return;
@@ -1278,7 +1323,65 @@ public class ExoPlayerController implements Player.EventListener {
         VideoStarts.onSeek(keyframeMs);
         mPlayer.seekTo(keyframeMs);
         // After its seek, which ends the decision before
-        VideoStarts.onKeyframeResume(VideoStarts.KEYFRAME_GONE_BACK);
+        tellKeyframeDecision(VideoStarts.KEYFRAME_GONE_BACK, false);
+    }
+
+    /**
+     * A resume not gone back to its keyframe, the decoder told to get to the position sooner (see #isKeyframeWorthGoingBack): asked
+     * again once that time is up, while the decoder is short of the position. Gone back then, when it still saves the time going back
+     * costs: an Amlogic box's AV1 decoder took 1.3 s where 408 ms was told (NBFFQG45 G1hi8wvhDjk 17:28:06).
+     */
+    private void recheckKeyframe() {
+        long keyframeMs = mRecheckKeyframeMs;
+        long resumeMs = mRecheckResumeMs;
+        mRecheckKeyframeMs = -1;
+        mRecheckResumeMs = -1;
+
+        if (mPlayer == null || keyframeMs < 0 || mPlayer.getPlaybackState() == Player.STATE_READY
+                || Math.abs(mPlayer.getCurrentPosition() - resumeMs) > 1) {
+            return;
+        }
+
+        mKeyframeRechecks++;
+
+        if (!isKeyframeWorthGoingBack(resumeMs, keyframeMs, false, true)) {
+            return;
+        }
+
+        // The audio's first segment still loading: gone back to once it's in (see #maybeResumeFromKeyframe)
+        if (!mIsAudioLoadedSinceResume) {
+            Log.d(TAG, "Resume at %s ms, not from the keyframe at %s ms yet on its re-check: its audio is still loading", resumeMs,
+                    keyframeMs);
+            tellKeyframeDecision(VideoStarts.KEYFRAME_AUDIO_LOADING, true);
+            mPendingKeyframeMs = keyframeMs;
+            mPendingKeyframeResumeMs = resumeMs;
+            return;
+        }
+
+        Log.d(TAG, "Resume from the keyframe at %s ms, not %s ms, on its re-check", keyframeMs, resumeMs);
+        String before = mKeyframeDecision;
+        PlayerCommands.onSeek(PlayerCommands.SOURCE_APP, keyframeMs);
+        VideoStarts.onSeek(keyframeMs);
+        mPlayer.seekTo(keyframeMs);
+        mKeyframeDecision = before;
+        tellKeyframeDecision(VideoStarts.KEYFRAME_GONE_BACK, true);
+    }
+
+    /**
+     * To the start (see VideoStarts#onKeyframeResume): a re-check's after the decision before it
+     *
+     * @param isRecheck made again once the time told left was up (see #recheckKeyframe)
+     */
+    private void tellKeyframeDecision(String decision, boolean isRecheck) {
+        String told = isRecheck ? VideoStarts.describeKeyframeRecheck(mKeyframeDecision, decision) : decision;
+        mKeyframeDecision = told;
+        VideoStarts.onKeyframeResume(told);
+    }
+
+    private void cancelKeyframeRecheck() {
+        mRecheckKeyframeMs = -1;
+        mRecheckResumeMs = -1;
+        Utils.removeCallbacks(mKeyframeRecheck);
     }
 
     /**
@@ -1297,15 +1400,20 @@ public class ExoPlayerController implements Player.EventListener {
         }
 
         // Asked again now: the decoder went on while the audio loaded, and may be at the position or nearly
-        if (!isKeyframeWorthGoingBack(resumeMs, keyframeMs, true)) {
+        // A re-check's (see #recheckKeyframe) is said after the decision before it
+        boolean isRecheck = mKeyframeRechecks > 0;
+
+        if (!isKeyframeWorthGoingBack(resumeMs, keyframeMs, true, isRecheck)) {
             return;
         }
 
         Log.d(TAG, "Resume from the keyframe at %s ms, not %s ms, its audio in", keyframeMs, resumeMs);
+        String before = mKeyframeDecision;
         PlayerCommands.onSeek(PlayerCommands.SOURCE_APP, keyframeMs);
         VideoStarts.onSeek(keyframeMs);
         mPlayer.seekTo(keyframeMs);
-        VideoStarts.onKeyframeResume(VideoStarts.describeKeyframeDecision(VideoStarts.KEYFRAME_GONE_BACK, true));
+        mKeyframeDecision = before;
+        tellKeyframeDecision(VideoStarts.describeKeyframeDecision(VideoStarts.KEYFRAME_GONE_BACK, true), isRecheck);
     }
 
     /**
@@ -1313,15 +1421,17 @@ public class ExoPlayerController implements Player.EventListener {
      * not once the decoder is there. Why not goes to the start too (see VideoStarts#onKeyframeResume).
      *
      * @param isAfterAudio asked again once the resume's audio came in (see #maybeResumeFromPendingKeyframe)
+     * @param isRecheck asked again once the time told left was up (see #recheckKeyframe). Not gone back to, it's asked again then,
+     *                  KeyframeResume#MAX_RECHECKS times at most.
      */
-    private boolean isKeyframeWorthGoingBack(long resumeMs, long keyframeMs, boolean isAfterAudio) {
+    private boolean isKeyframeWorthGoingBack(long resumeMs, long keyframeMs, boolean isAfterAudio, boolean isRecheck) {
         DebugInfoMediaCodecVideoRenderer renderer = mVideoRenderer;
 
         // This runs after the main thread's other work, and the decoder went on meanwhile: 292 ms later, the 58 frames to the position
         // were decoded and its frame shown. Going back then threw it away, showed 1:19 after 1:20, and played 282 ms later (6EZTNXBF).
         if (renderer != null && renderer.hasReachedPosition()) {
             Log.d(TAG, "Resume at %s ms, not from the keyframe at %s ms: the decoder is there", resumeMs, keyframeMs);
-            VideoStarts.onKeyframeResume(VideoStarts.describeKeyframeDecision(VideoStarts.KEYFRAME_DECODER_THERE, isAfterAudio));
+            tellKeyframeDecision(VideoStarts.describeKeyframeDecision(VideoStarts.KEYFRAME_DECODER_THERE, isAfterAudio), isRecheck);
             return false;
         }
 
@@ -1333,11 +1443,20 @@ public class ExoPlayerController implements Player.EventListener {
         int decodedFrames = renderer != null ? renderer.getSkippedToPosition() : 0;
         long decodingMs = skipStartMs >= 0 ? SystemClock.elapsedRealtime() - skipStartMs : 0;
 
-        // A keyframe the decoder gets to the position from sooner than going back costs isn't gone back to (see KeyframeResume)
+        // A keyframe the decoder gets to the position from sooner than going back costs isn't gone back to (see KeyframeResume). Asked
+        // again once that time is up.
         if (!KeyframeResume.isWorthIt(gapMs, frameRate, height, decodedFrames, decodingMs)) {
+            long remainingMs = KeyframeResume.getRemainingMs(gapMs, frameRate, height, decodedFrames, decodingMs);
             Log.d(TAG, "Resume at %s ms, not from the keyframe at %s ms: the decoder gets there sooner", resumeMs, keyframeMs);
-            VideoStarts.onKeyframeResume(VideoStarts.describeKeyframeNotWorthIt(
-                    KeyframeResume.getRemainingMs(gapMs, frameRate, height, decodedFrames, decodingMs), isAfterAudio));
+            tellKeyframeDecision(VideoStarts.describeKeyframeNotWorthIt(remainingMs, isAfterAudio), isRecheck);
+
+            if (mKeyframeRechecks < KeyframeResume.MAX_RECHECKS) {
+                Utils.removeCallbacks(mKeyframeRecheck);
+                mRecheckKeyframeMs = keyframeMs;
+                mRecheckResumeMs = resumeMs;
+                Utils.postDelayed(mKeyframeRecheck, KeyframeResume.getRecheckDelayMs(remainingMs));
+            }
+
             return false;
         }
 
@@ -1951,6 +2070,7 @@ public class ExoPlayerController implements Player.EventListener {
 
     private void releasePlayer() {
         Utils.removeCallbacks(mHealthCheck);
+        cancelKeyframeRecheck();
         mSabrManifest = null;
         // Left before its start played: what it played of it
         onStartFrames(mHealth.endStart());

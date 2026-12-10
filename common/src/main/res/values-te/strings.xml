@@ -84,6 +84,8 @@
     <string name="update_not_found">మీరు తాజా సంస్కరణను ఉపయోగిస్తున్నారు</string>
     <string name="update_in_progress">వేచి ఉండండి…</string>
     <string name="player_ui_hide_behavior">ఆటో-దాచు UI</string>
+    <string name="player_seek_ui_hide_behavior">సీక్ బార్ మరియు ప్రివ్యూ ఆటో-దాచు</string>
+    <string name="seek_ui_hide_same_as_controls">నియంత్రణల మాదిరిగానే</string>
     <string name="option_never">ఎప్పుడూ</string>
     <string name="side_panel_sections">విభాగాలను సెటప్ చేయండి</string>
     <string name="boot_to_section">విభాగానికి బూట్ చేయండి</string>
@@ -1149,6 +1151,7 @@
     <string name="enable_conscrypt_desc">కొన్ని పరికరాల్లో HTTPS, TLS మరియు VPN అనుకూలతను మెరుగుపరుస్తుంది, కానీ అప్పుడప్పుడు ప్లేబ్యాక్ సమస్యలు లేదా నెమ్మదైన నెట్‌వర్క్ పనితీరుకు కారణం కావచ్చు</string>
     <string name="network_settings">నెట్‌వర్క్ సెట్టింగ్‌లు</string>
     <string name="comments_disabled">ఈ వీడియోకు వ్యాఖ్యలు నిలిపివేయబడ్డాయి</string>
+    <string name="comments_failed">వ్యాఖ్యలను లోడ్ చేయలేకపోయింది: %s</string>
     <plurals name="hours">
         <item quantity="one">%s గంట</item>
         <item quantity="other">%s గంటలు</item>

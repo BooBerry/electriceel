@@ -83,6 +83,8 @@
   <string name="update_not_found">Използвате най-новата версия</string>
   <string name="update_in_progress">Изчакайте…</string>
   <string name="player_ui_hide_behavior">Автоматично скриване на потребителския интерфейс</string>
+  <string name="player_seek_ui_hide_behavior">Автоматично скриване на лентата за превъртане и визуализацията</string>
+  <string name="seek_ui_hide_same_as_controls">Като контролите</string>
   <string name="option_never">Никога</string>
   <string name="side_panel_sections">Настрой разделите</string>
   <string name="boot_to_section">При стартиране да се визуализира раздел</string>
@@ -1096,6 +1098,7 @@
   <string name="enable_conscrypt_desc">Подобрява съвместимостта с HTTPS, TLS и VPN на някои устройства, но понякога може да причини проблеми с възпроизвеждането или по-бавна мрежа</string>
   <string name="network_settings">Мрежови настройки</string>
   <string name="comments_disabled">Коментарите са изключени за това видео</string>
+  <string name="comments_failed">Коментарите не можаха да се заредят: %s</string>
   <plurals name="hours">
         <item quantity="one">%s час</item>
         <item quantity="other">%s часа</item>

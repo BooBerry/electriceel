@@ -88,6 +88,14 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
     }
 
     /**
+     * MOD: the seek bar and its preview alone (the rest of the controls leave while the arrows seek, see
+     * ViewHolder#isSeekUiShown) came or went, or a seek with them ended. They hide after a timeout of their own (#177).
+     */
+    public interface SeekUiListener {
+        void onSeekUiChanged();
+    }
+
+    /**
      * Not a live stream: the total time label shows the duration
      */
     public static final int LIVE_NONE = 0;
@@ -171,6 +179,12 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
 
         // MOD: update quality info
         private WeakReference<TopEdgeFocusListener> mTopEdgeFocusListener = null;
+        // MOD: the seek bar and its preview alone hide after their own timeout (#177)
+        private WeakReference<SeekUiListener> mSeekUiListener = null;
+        /**
+         * As the layouts start: the preview hidden, the rest shown
+         */
+        private int mControlsMode = CONTROLS_MODE_FULL;
 
         final PlaybackControlsRow.OnPlaybackProgressCallback mListener =
                 new PlaybackControlsRow.OnPlaybackProgressCallback() {
@@ -680,10 +694,35 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
             mPositions = null;
             mPositionsLength = 0;
             resetSeekIncrement();
+            // MOD: their timeout starts when the seek ends (#177)
+            notifySeekUiChanged();
+        }
+
+        /**
+         * MOD: the seek bar and its preview alone, the rest of the controls left while the arrows seek, till up or down brings
+         * them back (see setControlsMode)
+         */
+        boolean isSeekUiShown() {
+            return mControlsMode == CONTROLS_MODE_COMPACT;
+        }
+
+        void setSeekUiListener(SeekUiListener listener) {
+            mSeekUiListener = new WeakReference<>(listener);
+        }
+
+        private void notifySeekUiChanged() {
+            SeekUiListener listener = mSeekUiListener != null ? mSeekUiListener.get() : null;
+
+            if (listener != null) {
+                listener.onSeekUiChanged();
+            }
         }
 
         // MOD: seek ui tweaks
         void setControlsMode(int mode) {
+            boolean isChanged = mode != mControlsMode;
+            mControlsMode = mode;
+
             switch (mode) {
                 case CONTROLS_MODE_FULL:
                     mControlsVh.view.setVisibility(View.VISIBLE);
@@ -705,6 +744,11 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
                     //mTimeInfo.setVisibility(View.GONE);
                     mThumbsBarWrapper.setVisibility(View.VISIBLE);
                     break;
+            }
+
+            // Set again on every step of a seek: told when it changes only
+            if (isChanged) {
+                notifySeekUiChanged();
             }
         }
 
