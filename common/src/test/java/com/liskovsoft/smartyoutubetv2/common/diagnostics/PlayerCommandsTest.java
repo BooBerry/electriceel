@@ -148,6 +148,24 @@ public class PlayerCommandsTest {
         assertFalse(commands.getJSONObject(0).has("sender"));
     }
 
+    /**
+     * A rewind of a live stream that can't be rewound isn't made (see ExoPlayerController#isRewindRefused): a failure after it says what
+     * was asked, and it isn't the seek a broken response is counted from (see getMsSinceSeek)
+     */
+    @Test
+    public void aRefusedRewindIsACommandAndNotASeek() throws Exception {
+        PlayerCommands.onNewVideo("iioKLQTmkIk");
+        PlayerCommands.onSeekRefused(PlayerCommands.SOURCE_MEDIA_SESSION, 86_927_833);
+
+        failure("iioKLQTmkIk").record();
+
+        JSONArray commands = mLog.readAll().get(0).getJSONArray("commands");
+
+        assertEquals(1, commands.length());
+        assertCommand(commands.getJSONObject(0), "seek_refused", PlayerCommands.SOURCE_MEDIA_SESSION, 86_927_833);
+        assertEquals(-1, PlayerCommands.getMsSinceSeek());
+    }
+
     private static void assertCommand(JSONObject command, String event, String source, long positionMs) throws Exception {
         assertEquals(event, command.getString("event"));
         assertEquals(source, command.getString("source"));

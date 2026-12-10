@@ -90,6 +90,8 @@
   <string name="update_not_found">Você já está utilizando a versão mais recente</string>
   <string name="update_in_progress">Aguarde…</string>
   <string name="player_ui_hide_behavior">Ocultar automaticamente a interface</string>
+  <string name="player_seek_ui_hide_behavior">Ocultar automaticamente a barra de progresso e a pré-visualização</string>
+  <string name="seek_ui_hide_same_as_controls">Igual aos controles</string>
   <string name="option_never">Nunca</string>
   <string name="side_panel_sections">Adicionar ou excluir seções</string>
   <string name="boot_to_section">Iniciar pela seção</string>
@@ -1064,6 +1066,7 @@
   <string name="add_video_to_watch_later">Adicionar à playlist \"Assistir mais tarde\"</string>
   <string name="network_settings">Configurações da conexão</string>
   <string name="comments_disabled">Comentários estão desabilitados para este vídeo</string>
+  <string name="comments_failed">Não foi possível carregar os comentários: %s</string>
   <string name="rounded_card_corners">Cantos arredondados do cartão</string>
   <string name="fix_empty_subs_and_channels">Corrigir inscrições e canais vazios </string>
   <string name="install_bridge">Instale Bridge ATV/Amazon</string>
@@ -1096,6 +1099,8 @@
   <string name="color_scheme_electric_blue_gradient">Degradê azul elétrico</string>
     <string name="header_blocked_ai_channels">Canais de IA bloqueados</string>
     <string name="blocked_ai_channels_message">Canais cujos vídeos o AiSList ocultou dos seus feeds desde que o app foi iniciado, não a lista completa</string>
+    <string name="blocked_channel_not_found">Não encontrado no YouTube</string>
+    <string name="blocked_channel_several">Mais de um encontrado</string>
     <string name="aislist_mark_videos">Marcar os vídeos</string>
     <string name="aislist_mark_off">Desativado</string>
     <string name="aislist_mark_in_mark_only">Marcar os vídeos somente nas seções \"somente marcar\"</string>

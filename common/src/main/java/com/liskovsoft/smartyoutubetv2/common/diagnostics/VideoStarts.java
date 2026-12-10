@@ -251,6 +251,10 @@ public final class VideoStarts {
      * Before a decision made again once the audio came in (see KEYFRAME_AUDIO_LOADING)
      */
     static final String KEYFRAME_AFTER_AUDIO = "after the audio";
+    /**
+     * Before a decision made again once the time told left was up (see #describeKeyframeRecheck)
+     */
+    static final String KEYFRAME_RECHECKED = "re-checked";
     static final String STAGE_MODE_SWITCH = "display mode switch";
     /**
      * The playback held by auto frame rate's pause setting (see AutoFrameRateController#savePlayback), till it was let go: starts with
@@ -877,6 +881,8 @@ public final class VideoStarts {
         RendererReadiness.setListener(RendererWaits::onReadiness);
         // Where a Cronet opening's time went
         CronetManager.setRequestFinishedListener(Connections::onRequestFinished);
+        // Each /next as it went, kept with its play
+        NextRequests.init();
         Plays.init(context);
     }
 
@@ -1855,24 +1861,36 @@ public final class VideoStarts {
     }
 
     /**
-     * E.g. "to 0:30", "to 9:11, from 9:10, 850 ms before the live end", "to 9:11, live end 9:12"
+     * E.g. "to 0:30", "to 9:11, from 9:10, 850 ms before the live end", "to 9:11, live end 9:12". From 0:00, where a player that hasn't
+     * gone anywhere in the window is (a start's restore), the distance is the place it's sent's: "to 23:59:45, 15000 ms before the live
+     * end, from 0:00". The from's was the window's length (KpUfCFic_XY in NBFFQG45: "86400054 ms before the live end").
      */
     @VisibleForTesting
     static String describeSeek(long positionMs, long fromMs, long liveEndMs) {
         StringBuilder result = new StringBuilder("to ").append(VideoStart.formatPosition(positionMs));
+
+        if (liveEndMs >= 0 && fromMs == 0 && positionMs > 0) {
+            appendToLiveEnd(result, liveEndMs - positionMs);
+            result.append(", from ").append(VideoStart.formatPosition(fromMs));
+
+            return result.toString();
+        }
 
         if (fromMs >= 0) {
             result.append(", from ").append(VideoStart.formatPosition(fromMs));
         }
 
         if (liveEndMs >= 0 && fromMs >= 0) {
-            long toEndMs = liveEndMs - fromMs;
-            result.append(", ").append(Math.abs(toEndMs)).append(toEndMs >= 0 ? " ms before the live end" : " ms past the live end");
+            appendToLiveEnd(result, liveEndMs - fromMs);
         } else if (liveEndMs >= 0) {
             result.append(", live end ").append(VideoStart.formatPosition(liveEndMs));
         }
 
         return result.toString();
+    }
+
+    private static void appendToLiveEnd(StringBuilder result, long toEndMs) {
+        result.append(", ").append(Math.abs(toEndMs)).append(toEndMs >= 0 ? " ms before the live end" : " ms past the live end");
     }
 
     /**
@@ -1904,6 +1922,19 @@ public final class VideoStarts {
      */
     public static String describeKeyframeDecision(String decision, boolean isAfterAudio) {
         return isAfterAudio ? KEYFRAME_AFTER_AUDIO + ", " + decision : decision;
+    }
+
+    /**
+     * A resume not gone back to, decided again once the time it was told left was up (see KeyframeResume#getRecheckDelayMs): the
+     * decision before, then the new one, e.g. "not worth going back, 408 ms to go; re-checked: gone back to the keyframe". An Amlogic
+     * box's AV1 decoder took 1.3 s where 408 ms was told (NBFFQG45 G1hi8wvhDjk).
+     *
+     * @param before the decision it was made after, null for none
+     */
+    public static String describeKeyframeRecheck(@Nullable String before, String decision) {
+        String recheck = KEYFRAME_RECHECKED + ": " + decision;
+
+        return before != null ? before + "; " + recheck : recheck;
     }
 
     /**

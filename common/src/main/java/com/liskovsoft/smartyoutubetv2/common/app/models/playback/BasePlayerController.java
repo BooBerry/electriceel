@@ -17,6 +17,8 @@ import com.liskovsoft.mediaserviceinterfaces.data.InfoCardItem;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemMetadata;
 import com.liskovsoft.sharedutils.helpers.Helpers;
+import com.liskovsoft.sharedutils.helpers.MessageHelpers;
+import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.listener.PlayerEventListener;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoStateService;
@@ -25,6 +27,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.SearchPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
 import com.liskovsoft.smartyoutubetv2.common.app.views.ViewManager;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlayerCommands;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.MotherActivity;
@@ -303,6 +306,23 @@ public abstract class BasePlayerController implements PlayerEventListener {
     @Override
     public void onMetadata(MediaItemMetadata metadata) {
         // NOP
+    }
+
+    /**
+     * A seek the user asked for (e.g. a number key, Previous): back on a live stream that can't be rewound (see
+     * PlayerEngine#isRewindRefused) it isn't to be made, and the user is told why nothing moved
+     *
+     * @return whether it's refused
+     */
+    protected boolean refuseRewind(long positionMs) {
+        if (getPlayer() == null || !getPlayer().isRewindRefused(positionMs)) {
+            return false;
+        }
+
+        PlayerCommands.onSeekRefused(PlayerCommands.SOURCE_APP, positionMs);
+        MessageHelpers.showMessage(getContext(), R.string.msg_live_no_rewind);
+
+        return true;
     }
 
     protected PlayerData getPlayerData() {

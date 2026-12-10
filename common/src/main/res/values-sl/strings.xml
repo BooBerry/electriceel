@@ -83,6 +83,8 @@
   <string name="update_not_found">Uporabljaš zadnjo verzijo</string>
   <string name="update_in_progress">Počakaj…</string>
   <string name="player_ui_hide_behavior">Samodejno skrij UI</string>
+  <string name="player_seek_ui_hide_behavior">Samodejno skrij vrstico napredka in predogled</string>
+  <string name="seek_ui_hide_same_as_controls">Enako kot kontrolniki</string>
   <string name="option_never">Nikoli</string>
   <string name="side_panel_sections">Nastavi kategorije</string>
   <string name="boot_to_section">Kategorija ob zagonu</string>
@@ -862,6 +864,8 @@
   <string name="player_button_long_click">Dolgo pritisnite ta gumb za dodatne možnosti</string>
     <string name="header_blocked_ai_channels">Blokirani kanali UI</string>
     <string name="blocked_ai_channels_message">Kanali, katerih videoposnetke je AiSList skril iz vaših virov od zagona aplikacije, ne celoten seznam</string>
+    <string name="blocked_channel_not_found">Ni najden na YouTubu</string>
+    <string name="blocked_channel_several">Najdenih je več</string>
     <string name="aislist_mark_videos">Označi videoposnetke</string>
     <string name="aislist_mark_off">Izklopljeno</string>
     <string name="aislist_mark_in_mark_only">Označi videoposnetke samo v razdelkih \"samo oznaka\"</string>
@@ -1150,6 +1154,7 @@
     <string name="enable_conscrypt_desc">Izboljša združljivost s HTTPS, TLS in VPN na nekaterih napravah, vendar lahko občasno povzroči težave pri predvajanju ali počasnejše omrežje</string>
     <string name="network_settings">Omrežne nastavitve</string>
     <string name="comments_disabled">Komentarji za ta video so onemogočeni</string>
+    <string name="comments_failed">Komentarjev ni bilo mogoče naložiti: %s</string>
     <plurals name="hours">
         <item quantity="one">%s ura</item>
         <item quantity="two">%s uri</item>

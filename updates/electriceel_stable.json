@@ -1,13 +1,28 @@
 {
   "package": {
     "downloadUrlList_arm64-v8a": [
-      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.80.9.1/ElectricEel_stable_32.80.9.1_arm64-v8a.apk"
+      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.80.9.2/ElectricEel_stable_32.80.9.2_arm64-v8a.apk"
     ],
     "downloadUrlList_armeabi-v7a": [
-      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.80.9.1/ElectricEel_stable_32.80.9.1_armeabi-v7a.apk"
+      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.80.9.2/ElectricEel_stable_32.80.9.2_armeabi-v7a.apk"
     ],
     "downloadUrlList": [
-      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.80.9.1/ElectricEel_stable_32.80.9.1_armeabi-v7a.apk"
+      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.80.9.2/ElectricEel_stable_32.80.9.2_armeabi-v7a.apk"
+    ]
+  },
+  "32.80.9.2": {
+    "versionCode": 2461,
+    "changelog": [
+      "Implemented Give the Check for updates button a spinning indicator #170",
+      "Fixed Fix \"Release notes\" to work consistently #171",
+      "Implemented Make a Electric Blue Gradient theme the default for the Hybrid and Modern skins #172",
+      "Implemented Make VISIONOS the second client in the list #173",
+      "Implemented No subtitles for some videos with styled captions #174",
+      "Implemented Auto-hide seekbar and preview #177",
+      "Fixed Problem with hidden videos in Channels search #178",
+      "Implemented Make the microphone in the Hybrid and Modern skins throb when it is listening #180",
+      "Added a loading spinner to the Release notes button",
+      "Refused rewinds on DVR-off live streams instead of jumping to the live edge"
     ]
   },
   "32.80.9.1": {

@@ -90,6 +90,8 @@
     <string name="update_not_found">Ваша версия не требует обновления</string>
     <string name="update_in_progress">Подождите…</string>
     <string name="player_ui_hide_behavior">Скрывать интерфейс</string>
+    <string name="player_seek_ui_hide_behavior">Скрывать полосу перемотки и предпросмотр</string>
+    <string name="seek_ui_hide_same_as_controls">Как у элементов управления</string>
     <string name="option_never">Никогда</string>
     <string name="side_panel_sections">Настроить разделы</string>
     <string name="boot_to_section">Загружаться в раздел</string>
@@ -1088,6 +1090,7 @@
     <string name="enable_conscrypt_desc">Улучшает совместимость HTTPS, TLS и VPN на некоторых устройствах, но иногда может вызывать проблемы с воспроизведением или замедление сети</string>
     <string name="network_settings">Настройки сети</string>
     <string name="comments_disabled">Комментарии отключены для этого видео</string>
+    <string name="comments_failed">Не удалось загрузить комментарии: %s</string>
     <string name="auto_frame_rate_sec">%s сек.</string>
     <string name="audio_shift_sec">%s сек.</string>
     <string name="ui_hide_timeout_sec">%s сек.</string>
@@ -1221,6 +1224,8 @@
     <string name="storage_child_mode">Включён детский режим: этот аккаунт не синхронизируется, пока он не выключен</string>
     <string name="header_blocked_ai_channels">Заблокированные ИИ-каналы</string>
     <string name="blocked_ai_channels_message">Каналы, видео которых AiSList скрыл из ваших лент с момента запуска приложения, а не весь список</string>
+    <string name="blocked_channel_not_found">Не найден на YouTube</string>
+    <string name="blocked_channel_several">Найдено несколько</string>
     <string name="aislist_mark_videos">Помечать видео</string>
     <string name="aislist_mark_off">Выкл.</string>
     <string name="aislist_mark_in_mark_only">Помечать видео только в разделах \"только метка\"</string>

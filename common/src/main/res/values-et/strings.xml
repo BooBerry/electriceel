@@ -83,6 +83,8 @@
   <string name="update_not_found">Teie äpp ei vaja uuendamist</string>
   <string name="update_in_progress">Oodake…</string>
   <string name="player_ui_hide_behavior">Kasutajaliidese automaatse peitmise aeg</string>
+  <string name="player_seek_ui_hide_behavior">Kerimisriba ja eelvaate automaatse peitmise aeg</string>
+  <string name="seek_ui_hide_same_as_controls">Sama mis juhtnuppudel</string>
   <string name="option_never">Ära peida</string>
   <string name="side_panel_sections">Kuvatavad jaotised</string>
   <string name="boot_to_section">Käivitamisel kuvatav jaotis</string>
@@ -1096,6 +1098,7 @@
   <string name="enable_conscrypt_desc">Parandab HTTPS-i, TLS-i ja VPN-i ühilduvust mõnel seadmel, kuid võib aeg-ajalt põhjustada taasesitusprobleeme või aeglasemat võrgukiirust</string>
   <string name="network_settings">Võrguseaded</string>
   <string name="comments_disabled">Selle video kommentaarid on keelatud</string>
+  <string name="comments_failed">Kommentaare ei õnnestunud laadida: %s</string>
   <plurals name="hours">
         <item quantity="one">%s tund</item>
         <item quantity="other">%s tundi</item>
@@ -1188,6 +1191,8 @@
   <string name="storage_child_mode">Lasterežiim on sees: seda kontot ei sünkroonita enne, kui see on väljas</string>
     <string name="header_blocked_ai_channels">Blokeeritud TI-kanalid</string>
     <string name="blocked_ai_channels_message">Kanalid, mille videod AiSList on rakenduse käivitamisest saati sinu voogudest peitnud, mitte kogu loend</string>
+    <string name="blocked_channel_not_found">YouTube\'ist ei leitud</string>
+    <string name="blocked_channel_several">Leiti mitu</string>
     <string name="aislist_mark_videos">Märgista videod</string>
     <string name="aislist_mark_off">Väljas</string>
     <string name="aislist_mark_in_mark_only">Märgista videod ainult jaotistes \"ainult märgis\"</string>

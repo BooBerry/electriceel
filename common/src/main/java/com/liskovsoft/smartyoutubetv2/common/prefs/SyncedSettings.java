@@ -242,6 +242,7 @@ public final class SyncedSettings {
         add("player.speedPerChannel", 56, Type.BOOL, "Remember the speed of each channel");
         add("player.pitch", 58, Type.FLOAT, "Pitch");
         add("player.skipShorts", 59, Type.BOOL, "Skip Shorts");
+        add("player.seekUiHideTimeoutMs", 65, Type.INT, "Hide the seek bar and preview after (ms)");
         whole("player.subtitleSentences", SentenceSubtitlesData.class.getSimpleName(), "Subtitles one sentence at a time");
         whole("player.captionStyles", CaptionStylesData.class.getSimpleName(), "Caption colors and placement");
         // The corner clocks shown with the controls only (Electric Eel)
@@ -425,6 +426,7 @@ public final class SyncedSettings {
                 "Repeat the video", PlayerData.PLAYBACK_MODE_SHUFFLE, "Shuffle any playlist", PlayerData.PLAYBACK_MODE_LIST,
                 "Play only the playlist's videos", PlayerData.PLAYBACK_MODE_REVERSE_LIST, "Playlist or channel in reverse order",
                 PlayerData.PLAYBACK_MODE_PAUSE, "Pause after each video", PlayerData.PLAYBACK_MODE_CLOSE, "Stop after one video");
+        choices("player.seekUiHideTimeoutMs", seekUiHideTimeoutChoices());
         // MainUIData's color schemes, by id: the gradient ones (GradientThemes) and Custom (CustomTheme) after the others
         choices("ui.colorScheme", 8, "Electric Blue", 0, "Teal", 4, "Teal (OLED)", 2, "Red", 1, "Dark Grey", 3, "Dark Grey (OLED)",
                 5, "Dark Grey (monochrome)", 6, "Dark Blue", 7, "Dark Blue (OLED)",
@@ -448,6 +450,25 @@ public final class SyncedSettings {
     }
 
     private SyncedSettings() {
+    }
+
+    /**
+     * As the Auto-hide UI panel offers them (see PlayerSettingsPresenter): the controls' timeout, never, then the timeouts in ms
+     */
+    private static Object[] seekUiHideTimeoutChoices() {
+        List<Object> pairs = new ArrayList<>();
+        pairs.add(PlayerData.SEEK_UI_HIDE_SAME_AS_CONTROLS);
+        pairs.add("Same as the controls");
+        pairs.add(PlayerData.AUTO_HIDE_NEVER);
+        pairs.add("Never");
+
+        for (int timeoutMs = PlayerData.SEEK_UI_HIDE_STEP_MS; timeoutMs <= PlayerData.SEEK_UI_HIDE_MAX_MS;
+                timeoutMs += PlayerData.SEEK_UI_HIDE_STEP_MS) {
+            pairs.add(timeoutMs);
+            pairs.add(com.liskovsoft.sharedutils.helpers.Helpers.formatFloat(timeoutMs / 1_000.0) + " s");
+        }
+
+        return pairs.toArray();
     }
 
     public static List<Field> all() {

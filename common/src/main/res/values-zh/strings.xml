@@ -103,6 +103,8 @@
   <string name="check_updates_auto">通知更新</string>
   <string name="select_account_on_boot">启动时显示账号选择</string>
   <string name="player_ui_hide_behavior">用户界面自动隐藏</string>
+  <string name="player_seek_ui_hide_behavior">进度条和预览自动隐藏</string>
+  <string name="seek_ui_hide_same_as_controls">与控件相同</string>
   <string name="player_other">杂项</string>
   <string name="player_full_date">视频描述中的确切日期</string>
   <string name="open_channel">打开频道</string>
@@ -1092,6 +1094,7 @@
   <string name="enable_conscrypt_desc">改进某些设备HTTPS、TLS和VPN的兼容性，但偶尔可能会导致播放问题或降低网络性能</string>
   <string name="network_settings">网络设置</string>
   <string name="comments_disabled">此视频已关闭评论</string>
+  <string name="comments_failed">无法加载评论：%s</string>
   <string name="remove_video_to_watch_later">从稍后观看移除</string>
   <string name="add_remove_from_watch_later">添加至稍后观看或从中移除</string>
   <plurals name="hours">
@@ -1173,6 +1176,8 @@
   <string name="storage_child_mode">儿童模式已开启：关闭前此帐号不会同步</string>
     <string name="header_blocked_ai_channels">被屏蔽的 AI 频道</string>
     <string name="blocked_ai_channels_message">自应用启动以来 AiSList 从信息流中隐藏过视频的频道，并非完整列表</string>
+    <string name="blocked_channel_not_found">在 YouTube 上未找到</string>
+    <string name="blocked_channel_several">找到多个</string>
     <string name="aislist_mark_videos">标记视频</string>
     <string name="aislist_mark_off">关闭</string>
     <string name="aislist_mark_in_mark_only">仅在“仅标记”分区中标记视频</string>

@@ -94,6 +94,8 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="update_not_found">ברשותך הגרסה העדכנית ביותר</string>
     <string name="update_in_progress">נא להמתין…</string>
     <string name="player_ui_hide_behavior">הסתרה אוטומטית של ממשק המשתמש</string>
+    <string name="player_seek_ui_hide_behavior">הסתרה אוטומטית של סרגל הדילוג והתצוגה המקדימה</string>
+    <string name="seek_ui_hide_same_as_controls">כמו הפקדים</string>
     <string name="option_never">לעולם לא</string>
     <string name="side_panel_sections">הגדרת מדורים</string>
     <string name="boot_to_section">אתחול למדור</string>
@@ -1102,6 +1104,7 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="enable_conscrypt_desc">משפר את התאימות ל-HTTPS, ל-TLS ול-VPN בחלק מהמכשירים, אך עלול לגרום לעיתים לבעיות בהפעלה או להאטת הרשת</string>
     <string name="network_settings">הגדרות רשת</string>
     <string name="comments_disabled">התגובות מושבתות עבור סרטון זה</string>
+    <string name="comments_failed">לא ניתן היה לטעון את התגובות: %s</string>
     <plurals name="hours">
         <item quantity="one">שעה אחת</item>
         <item quantity="two">שעתיים</item>
@@ -1207,6 +1210,8 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="storage_child_mode">מצב ילדים פעיל: החשבון הזה לא יסונכרן עד שהמצב יכובה</string>
     <string name="header_blocked_ai_channels">ערוצי AI חסומים</string>
     <string name="blocked_ai_channels_message">ערוצים ש-AiSList הסתיר את הסרטונים שלהם מהפידים שלך מאז שהאפליקציה הופעלה, לא הרשימה המלאה</string>
+    <string name="blocked_channel_not_found">לא נמצא ב-YouTube</string>
+    <string name="blocked_channel_several">נמצא יותר מאחד</string>
     <string name="aislist_mark_videos">סימון סרטונים</string>
     <string name="aislist_mark_off">כבוי</string>
     <string name="aislist_mark_in_mark_only">סימון סרטונים רק במדורים \"סימון בלבד\"</string>

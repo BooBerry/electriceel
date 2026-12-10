@@ -3,6 +3,8 @@ package com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers;
 import android.content.Context;
 import android.util.Pair;
 
+import androidx.annotation.Nullable;
+
 import com.liskovsoft.mediaserviceinterfaces.data.CommentGroup;
 import com.liskovsoft.mediaserviceinterfaces.data.CommentItem;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemMetadata;
@@ -16,13 +18,43 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.CommentsRece
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.CommentsReceiver.Backup;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.AbstractCommentsReceiver;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem;
+import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.Plays;
 import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages;
+import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import io.reactivex.disposables.Disposable;
+
+import java.util.List;
 
 public class CommentsController extends BasePlayerController {
     private static final String TAG = CommentsController.class.getSimpleName();
+    /**
+     * A failed load is asked again after these, then the panel says why (see #loadComments). YouTube's /next refused the app with HTTP
+     * 403 for 3.5 min, and the video's metadata loads that went through did on their second and third try, 2 and 5 s later (NBFFQG45
+     * DY1kYCNcw7Q, 0NT_XhIu538).
+     */
+    private static final long[] COMMENTS_RETRY_MS = {2_000, 5_000};
+    /**
+     * Of an answer with nothing it could read (see ErrorMessages#isEmptyResult)
+     */
+    private static final String EMPTY_UNREADABLE = "nothing readable";
     private Disposable mCommentsAction;
+    /**
+     * The next try of a failed load, null for none
+     */
+    @Nullable
+    private Runnable mCommentsRetry;
+    /**
+     * The panel the load going on (or its next try) is for, null for none: closed, its load is dropped (see #onPanelClosed)
+     */
+    @Nullable
+    private CommentsReceiver mCommentsReceiver;
+    /**
+     * The video of the load going on, recorded with its play (see Plays#onCommentsAsked): null for none
+     */
+    @Nullable
+    private String mLoadingVideoId;
     private String mLiveChatKey;
     private String mCommentsKey;
     private String mCommentCount;
@@ -73,7 +105,7 @@ public class CommentsController extends BasePlayerController {
                     return;
                 }
 
-                loadComments(this, commentGroup.getNextCommentsKey());
+                loadComments(this, commentGroup.getNextCommentsKey(), Plays.COMMENTS_MORE);
             }
 
             @Override
@@ -83,7 +115,7 @@ public class CommentsController extends BasePlayerController {
                     return;
                 }
 
-                loadComments(this, mCommentsKey);
+                loadComments(this, mCommentsKey, Plays.COMMENTS_OPEN);
             }
 
             @Override
@@ -95,17 +127,23 @@ public class CommentsController extends BasePlayerController {
                 CommentsReceiver nestedReceiver = new AbstractCommentsReceiver(getContext()) {
                     @Override
                     public void onLoadMore(CommentGroup commentGroup) {
-                        loadComments(this, commentGroup.getNextCommentsKey());
+                        loadComments(this, commentGroup.getNextCommentsKey(), Plays.COMMENTS_MORE);
                     }
 
                     @Override
                     public void onStart() {
-                        loadComments(this, commentItem.getNestedCommentsKey());
+                        loadComments(this, commentItem.getNestedCommentsKey(), Plays.COMMENTS_REPLIES);
                     }
 
                     @Override
                     public void onCommentLongClicked(CommentItem commentItem) {
                         toggleLike(this, commentItem);
+                    }
+
+                    @Override
+                    public void onFinish(Backup backup) {
+                        super.onFinish(backup);
+                        onPanelClosed(this);
                     }
                 };
 
@@ -120,6 +158,7 @@ public class CommentsController extends BasePlayerController {
             @Override
             public void onFinish(Backup backup) {
                 super.onFinish(backup);
+                onPanelClosed(this);
                 if (Helpers.equals(backupKey, mCommentsKey)) {
                     mBackup = new Pair<>(mCommentsKey, backup);
                 }
@@ -153,21 +192,108 @@ public class CommentsController extends BasePlayerController {
         disposeActions();
     }
 
+    /**
+     * The load going on, or the next try of a failed one, is dropped
+     */
     private void disposeActions() {
+        if (mCommentsRetry != null) {
+            Utils.removeCallbacks(mCommentsRetry);
+            mCommentsRetry = null;
+        }
+
+        if (mLoadingVideoId != null) {
+            Plays.onCommentsDone(mLoadingVideoId, Plays.COMMENTS_CANCELLED, -1, null, null);
+            mLoadingVideoId = null;
+        }
+
+        mCommentsReceiver = null;
         RxHelper.disposeActions(mCommentsAction);
     }
 
-    private void loadComments(CommentsReceiver receiver, String commentsKey) {
+    /**
+     * A panel closed: its load is dropped, not another panel's (a comment's replies opened over it)
+     */
+    private void onPanelClosed(CommentsReceiver receiver) {
+        if (mCommentsReceiver == receiver) {
+            disposeActions();
+        }
+    }
+
+    /**
+     * @param trigger what asked for it, one of the Plays.COMMENTS_ triggers
+     */
+    private void loadComments(CommentsReceiver receiver, String commentsKey, String trigger) {
+        loadComments(receiver, commentsKey, trigger, 0);
+    }
+
+    /**
+     * A failed load is asked again (see COMMENTS_RETRY_MS), the panel saying it loads; then the panel says why, e.g. "HTTP 403
+     * (www.youtube.com)". It said "Oops! Nothing here" for any failure, the same as for a video with no comments (NBFFQG45).
+     *
+     * @param failures of the load before this try
+     */
+    private void loadComments(CommentsReceiver receiver, String commentsKey, String trigger, int failures) {
+        // Nothing more to load: the panel asks for more as it's scrolled to the end of the last page, whose next key is null. Asked, it
+        // was recorded as an empty load each time, and a load going on was dropped for it.
+        if (commentsKey == null) {
+            return;
+        }
+
         disposeActions();
+
+        Video video = getVideo();
+        String videoId = video != null ? video.videoId : null;
+        mCommentsReceiver = receiver;
+        mLoadingVideoId = videoId;
+        Plays.onCommentsAsked(videoId, failures > 0 ? Plays.COMMENTS_RETRY : trigger);
 
         mCommentsAction = getCommentsService().getCommentsObserve(commentsKey)
                 .subscribe(
-                        receiver::addCommentGroup,
+                        commentGroup -> {
+                            mLoadingVideoId = null;
+                            mCommentsReceiver = null;
+                            int count = countComments(commentGroup);
+                            Plays.onCommentsDone(videoId, count > 0 ? Plays.COMMENTS_OK : Plays.COMMENTS_EMPTY, count,
+                                    count > 0 ? null : commentGroup.getEmptyReason(), null);
+                            receiver.addCommentGroup(commentGroup);
+                        },
                         error -> {
-                            Log.e(TAG, error.getMessage());
-                            receiver.addCommentGroup(null); // remove loading message
+                            mLoadingVideoId = null;
+                            // Nothing it could read, and no request of it failed: the panel says there's nothing there
+                            boolean isEmpty = ErrorMessages.isEmptyResult(error);
+                            String reason = ErrorMessages.describe(error);
+                            Log.e(TAG, "Comments not loaded: %s", reason);
+                            Plays.onCommentsDone(videoId, isEmpty ? Plays.COMMENTS_EMPTY : Plays.COMMENTS_FAILED, isEmpty ? 0 : -1,
+                                    isEmpty ? EMPTY_UNREADABLE : null, isEmpty ? null : reason);
+
+                            if (!isEmpty && failures < COMMENTS_RETRY_MS.length) {
+                                mCommentsRetry = () -> loadComments(receiver, commentsKey, trigger, failures + 1);
+                                Utils.postDelayed(mCommentsRetry, COMMENTS_RETRY_MS[failures]);
+                                return;
+                            }
+
+                            mCommentsReceiver = null;
+                            receiver.addError(isEmpty ? null : reason);
                         }
                 );
+    }
+
+    /**
+     * Its items that are comments: an item with no text isn't one
+     */
+    private static int countComments(CommentGroup commentGroup) {
+        List<CommentItem> comments = commentGroup.getComments();
+        int count = 0;
+
+        if (comments != null) {
+            for (CommentItem comment : comments) {
+                if (comment != null && comment.getMessage() != null) {
+                    count++;
+                }
+            }
+        }
+
+        return count;
     }
 
     /**

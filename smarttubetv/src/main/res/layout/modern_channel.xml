@@ -91,13 +91,15 @@
 
     <!-- Search inside the channel (UI setting, like the sort button): the mic and the search box of the main screen, on the
          same pixels as in its top bar (modern_top_bar). Still while the page scrolls, as there: the rows stop below it.
-         After the page: the first action of the header keeps the first focus. -->
+         After the page: the first action of the header keeps the first focus. Not clipping: the mic throbs past its edges
+         while it listens (see ModernVoiceMic). -->
     <LinearLayout
         android:id="@+id/modern_channel_search_group"
         android:layout_width="wrap_content"
         android:layout_height="@dimen/modern_search_box_height"
         android:layout_marginStart="@dimen/modern_content_left"
         android:layout_marginTop="@dimen/modern_topbar_top"
+        android:clipChildren="false"
         android:orientation="horizontal">
 
         <include layout="@layout/modern_search_box" />

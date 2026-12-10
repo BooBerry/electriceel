@@ -90,6 +90,8 @@
   <string name="update_not_found">Du använder den senaste versionen</string>
   <string name="update_in_progress">Vänta …</string>
   <string name="player_ui_hide_behavior">Dölj användargränssnittet automatiskt</string>
+  <string name="player_seek_ui_hide_behavior">Dölj tidslinjen och förhandsvisningen automatiskt</string>
+  <string name="seek_ui_hide_same_as_controls">Samma som kontrollerna</string>
   <string name="option_never">Aldrig</string>
   <string name="side_panel_sections">Konfigurera avsnitt</string>
   <string name="boot_to_section">Avsnitt vid start</string>
@@ -1096,6 +1098,7 @@
   <string name="enable_conscrypt_desc">Förbättrar kompatibiliteten för HTTPS, TLS och VPN på vissa enheter, men kan ibland orsaka uppspelningsproblem eller försämra nätverksprestandan</string>
   <string name="network_settings">Nätverksinställningar</string>
   <string name="comments_disabled">Kommentarerna har inaktiverats för den här videon</string>
+  <string name="comments_failed">Kunde inte läsa in kommentarerna: %s</string>
   <plurals name="hours">
     <item quantity="one">%s timme</item>
     <item quantity="other">%s timmar</item>
@@ -1188,6 +1191,8 @@
   <string name="storage_child_mode">Barnläge är på: det här kontot synkas inte förrän det är av</string>
     <string name="header_blocked_ai_channels">Blockerade AI-kanaler</string>
     <string name="blocked_ai_channels_message">Kanaler vars videor AiSList har dolt från dina flöden sedan appen startade, inte hela listan</string>
+    <string name="blocked_channel_not_found">Hittades inte på YouTube</string>
+    <string name="blocked_channel_several">Flera hittades</string>
     <string name="aislist_mark_videos">Markera videor</string>
     <string name="aislist_mark_off">Av</string>
     <string name="aislist_mark_in_mark_only">Markera videor endast i avsnitten \"endast markering\"</string>

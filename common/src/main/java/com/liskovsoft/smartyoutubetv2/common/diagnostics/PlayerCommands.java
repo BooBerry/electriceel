@@ -103,6 +103,14 @@ public final class PlayerCommands {
     }
 
     /**
+     * Told to go back to a position on a live stream that can't be rewound, and didn't (see ExoPlayerController#isRewindRefused): not
+     * a seek, the player was told nothing
+     */
+    public static void onSeekRefused(String source, long positionMs) {
+        add("seek_refused", source, null, positionMs);
+    }
+
+    /**
      * The user picked the subtitles in the player: its CC button or its subtitle menu (see PlayerUIController). Neither was a command,
      * and a subtitle load error after the user turned them on read as the app's (EQ82C19S).
      *

@@ -87,6 +87,8 @@
   <string name="update_not_found">Geen update beschikbaar.</string>
   <string name="update_in_progress">Even geduld…</string>
   <string name="player_ui_hide_behavior">Speler verbergen</string>
+  <string name="player_seek_ui_hide_behavior">Voortgangsbalk en voorvertoning verbergen</string>
+  <string name="seek_ui_hide_same_as_controls">Hetzelfde als de bediening</string>
   <string name="option_never">Nooit</string>
   <string name="side_panel_sections">Rubrieken</string>
   <string name="boot_to_section">Opstarten met rubriek</string>
@@ -1096,6 +1098,7 @@
   <string name="enable_conscrypt_desc">Verbetert de compatibiliteit met HTTPS, TLS en VPN op sommige apparaten, maar kan af en toe afspeelproblemen of tragere netwerkprestaties veroorzaken</string>
   <string name="network_settings">Netwerkinstellingen</string>
   <string name="comments_disabled">Reacties zijn uitgeschakeld voor deze video</string>
+  <string name="comments_failed">Kan de reacties niet laden: %s</string>
   <plurals name="hours">
         <item quantity="one">%s uur</item>
         <item quantity="other">%s uur</item>
@@ -1188,6 +1191,8 @@
   <string name="storage_child_mode">De kindermodus staat aan: dit account wordt pas gesynchroniseerd als die uit staat</string>
     <string name="header_blocked_ai_channels">Geblokkeerde AI-kanalen</string>
     <string name="blocked_ai_channels_message">Kanalen waarvan AiSList video\'s uit je feeds heeft verborgen sinds de app is gestart, niet de hele lijst</string>
+    <string name="blocked_channel_not_found">Niet gevonden op YouTube</string>
+    <string name="blocked_channel_several">Meerdere gevonden</string>
     <string name="aislist_mark_videos">Video\'s markeren</string>
     <string name="aislist_mark_off">Uit</string>
     <string name="aislist_mark_in_mark_only">Video\'s alleen markeren in de secties \"alleen markeren\"</string>

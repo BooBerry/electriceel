@@ -83,6 +83,8 @@
   <string name="update_not_found">A legújabb verziót használja</string>
   <string name="update_in_progress">Kis türelmet…</string>
   <string name="player_ui_hide_behavior">A felhasználói felület automatikus elrejtése</string>
+  <string name="player_seek_ui_hide_behavior">Az idősáv és az előnézet automatikus elrejtése</string>
+  <string name="seek_ui_hide_same_as_controls">Ugyanaz, mint a vezérlőknél</string>
   <string name="option_never">Soha</string>
   <string name="side_panel_sections">Főmenü testreszabása</string>
   <string name="boot_to_section">Indulás a kiválasztott menüvel</string>
@@ -1096,6 +1098,7 @@
   <string name="enable_conscrypt_desc">Javítja a HTTPS, TLS - és VPN-kompatibilitást egyes eszközökön, de esetenként lejátszási problémákat vagy lassabb hálózati teljesítményt okozhat</string>
   <string name="network_settings">Hálózati beállítások</string>
   <string name="comments_disabled">A komment szakasz letiltva</string>
+  <string name="comments_failed">Nem sikerült betölteni a kommenteket: %s</string>
   <plurals name="hours">
         <item quantity="one">%s óra</item>
         <item quantity="other">%s óra</item>
@@ -1188,6 +1191,8 @@
   <string name="storage_child_mode">A Gyermekmód be van kapcsolva: ez a fiók nem szinkronizálódik, amíg ki nem kapcsolja</string>
     <string name="header_blocked_ai_channels">Blokkolt MI-csatornák</string>
     <string name="blocked_ai_channels_message">Csatornák, amelyek videóit az AiSList az alkalmazás indítása óta elrejtette a hírfolyamaidból, nem a teljes lista</string>
+    <string name="blocked_channel_not_found">Nem található a YouTube-on</string>
+    <string name="blocked_channel_several">Több találat</string>
     <string name="aislist_mark_videos">Videók megjelölése</string>
     <string name="aislist_mark_off">Ki</string>
     <string name="aislist_mark_in_mark_only">Videók megjelölése csak a \"csak jelölés\" szakaszokban</string>

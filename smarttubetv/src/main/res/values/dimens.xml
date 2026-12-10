@@ -209,6 +209,9 @@
     <dimen name="info_card_subtitle_text_size">12sp</dimen>
     <dimen name="info_card_badge_text_size">11sp</dimen>
     <dimen name="info_card_badge_padding">2dp</dimen>
-    <!-- The changelog of the pinned Update section, in every skin (ModernStatePage, ErrorDialogFragment) -->
+    <!-- The changelog of the pinned Update section, in every skin (modern_state_update, fragment_update_found) -->
     <dimen name="update_changelog_text_size">12sp</dimen>
+    <!-- The classic skin's (fragment_update_found): from Install update to the version, from the version to its changes -->
+    <dimen name="update_changelog_title_gap">24dp</dimen>
+    <dimen name="update_changelog_text_gap">9dp</dimen>
 </resources>

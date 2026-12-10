@@ -162,6 +162,19 @@ public class PlayerUIController extends BasePlayerController {
         }
     }
 
+    /**
+     * The seek bar and its preview hide the time picked for them after the seek ends, not after the key that started it, and the
+     * controls they turn back into get their own time again
+     */
+    @Override
+    public void onSeekUiChanged() {
+        if (getPlayer() == null || !getPlayer().isOverlayShown()) {
+            return;
+        }
+
+        enableUiAutoHideTimeout();
+    }
+
     @Override
     public boolean onKeyDown(int keyCode) {
         disableUiAutoHideTimeout();
@@ -1042,9 +1055,24 @@ public class PlayerUIController extends BasePlayerController {
     private void enableUiAutoHideTimeout() {
         Log.d(TAG, "Starting auto hide ui timer...");
         disableUiAutoHideTimeout();
-        if (mEngineReady && getPlayerData().getUiHideTimeoutSec() > 0) {
-            mHandler.postDelayed(mUiAutoHideHandler, getPlayerData().getUiHideTimeoutSec() * 1_000L);
+        long timeoutMs = getUiHideTimeoutMs();
+        if (mEngineReady && timeoutMs > 0) {
+            mHandler.postDelayed(mUiAutoHideHandler, timeoutMs);
         }
+    }
+
+    /**
+     * The seek bar and its preview alone may have a timeout of their own (#177), the rest of the controls have the main one
+     * @return 0 never
+     */
+    private long getUiHideTimeoutMs() {
+        int seekUiTimeoutMs = getPlayerData().getSeekUiHideTimeoutMs();
+
+        if (seekUiTimeoutMs != PlayerData.SEEK_UI_HIDE_SAME_AS_CONTROLS && getPlayer() != null && getPlayer().isSeekUiShown()) {
+            return seekUiTimeoutMs;
+        }
+
+        return getPlayerData().getUiHideTimeoutSec() * 1_000L;
     }
 
     private void disableSuggestionsResetTimeout() {
@@ -1162,6 +1190,11 @@ public class PlayerUIController extends BasePlayerController {
             if (getPlayer() != null && getPlayer().getDurationMs() > 0) {
                 float seekPercent = (keyCode - KeyEvent.KEYCODE_0) / 10f;
                 long positionMs = (long) (getPlayer().getDurationMs() * seekPercent);
+
+                if (refuseRewind(positionMs)) {
+                    return false;
+                }
+
                 getPlayer().setPositionMs(positionMs);
                 getController(VideoStateController.class).onSeekPositionChanged(positionMs); // disable live window
                 MessageHelpers.showMessage(getContext(), ServiceHelper.millisToTimeText(positionMs));

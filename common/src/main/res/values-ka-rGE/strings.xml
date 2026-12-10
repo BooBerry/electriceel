@@ -90,6 +90,8 @@
   <string name="update_not_found">თქვენი ვერსია არ საჭიროებს განახლებას</string>
   <string name="update_in_progress">გთხოვთ მოიცადოთ…</string>
   <string name="player_ui_hide_behavior">ავტომატური-ინტერფეისის დამალვა</string>
+  <string name="player_seek_ui_hide_behavior">გადახვევის ზოლისა და წინასწარი ნახვის ავტომატური დამალვა</string>
+  <string name="seek_ui_hide_same_as_controls">როგორც მართვის ელემენტები</string>
   <string name="option_never">არასდროს</string>
   <string name="side_panel_sections">დაყენების სექციები</string>
   <string name="boot_to_section">სექციაში ჩატვირთვა</string>
@@ -1088,6 +1090,7 @@
   <string name="enable_conscrypt_desc">აუმჯობესებს HTTPS, TLS და VPN თავსებადობას ზოგიერთ მოწყობილობაზე, მაგრამ ზოგჯერ შეიძლება გამოიწვიოს დაკვრის პრობლემები ან ქსელის მუშაობის შენელება.</string>
   <string name="network_settings">ქსელის პარამეტრები</string>
   <string name="comments_disabled">კომენტარები გამორთულია ამ ვიდეოსთვის</string>
+  <string name="comments_failed">კომენტარების ჩატვირთვა ვერ მოხერხდა: %s</string>
   <string name="install_bridge">დააინსტალირე ATV/Amazon bridge</string>
   <string name="fix_empty_subs_and_channels">ცარიელი გამოწერებისა და არხების გამოსწორება</string>
   <string name="premium_users_only">მხოლოდ პრემიუმის მფლობელებს. გამოასწორა არათავსებადი ვიდეო ფორმატების ცხრილი</string>
@@ -1109,6 +1112,8 @@
     </plurals>
   <string name="header_blocked_ai_channels">დაბლოკილი AI არხები</string>
   <string name="blocked_ai_channels_message">არხები, რომელთა ვიდეოებიც AiSList-მა დამალა თქვენი არხებიდან აპის გაშვების შემდეგ, და არა მთელი სია</string>
+  <string name="blocked_channel_not_found">YouTube-ზე ვერ მოიძებნა</string>
+  <string name="blocked_channel_several">მოიძებნა რამდენიმე</string>
   <string name="aislist_mark_videos">ვიდეოების მონიშვნა</string>
   <string name="aislist_mark_off">გამორთული</string>
   <string name="aislist_mark_in_mark_only">ვიდეოების მონიშვნა მხოლოდ \"მხოლოდ მონიშვნის\" სექციებში</string>

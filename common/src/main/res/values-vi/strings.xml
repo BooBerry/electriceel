@@ -83,6 +83,8 @@
   <string name="update_not_found">Bạn đang sử dụng phiên bản mới nhất</string>
   <string name="update_in_progress">Vui lòng đợi…</string>
   <string name="player_ui_hide_behavior">Tự động ẩn giao diện</string>
+  <string name="player_seek_ui_hide_behavior">Tự động ẩn thanh tua và xem trước</string>
+  <string name="seek_ui_hide_same_as_controls">Giống các nút điều khiển</string>
   <string name="option_never">Không bao giờ</string>
   <string name="side_panel_sections">Cài đặt bảng điều khiển cạnh</string>
   <string name="boot_to_section">Mặc định khi khởi động</string>
@@ -1077,6 +1079,7 @@
   <string name="restore_backup_of">Phục hồi %1$s, đã lưu lúc %2$s?</string>
   <string name="msg_restored_start_again">Đã phục hồi. Ứng dụng sẽ đóng: hãy mở lại</string>
   <string name="comments_disabled">Chức năng bình luận đã bị tắt cho video này</string>
+  <string name="comments_failed">Không tải được bình luận: %s</string>
   <string name="app_restore_desc">LƯU Ý: Tệp zip chứa dữ liệu sao lưu cần được sao chép vào thư mục này theo cách thủ công hoặc sử dụng trình quản lý tệp, chọn \'Mở bằng\'</string>
   <string name="ignore_short_segments">Bỏ qua các đoạn ngắn</string>
   <string name="card_unlocalized_titles">Tiêu đề video chưa được bản địa hóa</string>
@@ -1173,6 +1176,8 @@
   <string name="storage_child_mode">Chế độ trẻ em đang bật: tài khoản này không được đồng bộ cho tới khi tắt chế độ đó</string>
     <string name="header_blocked_ai_channels">Kênh AI đã chặn</string>
     <string name="blocked_ai_channels_message">Các kênh có video bị AiSList ẩn khỏi nguồn cấp của bạn kể từ khi ứng dụng khởi động, không phải toàn bộ danh sách</string>
+    <string name="blocked_channel_not_found">Không tìm thấy trên YouTube</string>
+    <string name="blocked_channel_several">Tìm thấy nhiều kênh</string>
     <string name="aislist_mark_videos">Đánh dấu video</string>
     <string name="aislist_mark_off">Tắt</string>
     <string name="aislist_mark_in_mark_only">Chỉ đánh dấu video trong các mục \"chỉ đánh dấu\"</string>

@@ -83,6 +83,8 @@
     <string name="update_not_found">Naudojate naujausią versiją</string>
     <string name="update_in_progress">Palaukite…</string>
     <string name="player_ui_hide_behavior">Automatiškai slėpti naudotojo sąsają</string>
+    <string name="player_seek_ui_hide_behavior">Automatiškai slėpti prasukimo juostą ir peržiūrą</string>
+    <string name="seek_ui_hide_same_as_controls">Kaip valdikliai</string>
     <string name="option_never">Niekada</string>
     <string name="side_panel_sections">Šoninio meniu skyriai</string>
     <string name="boot_to_section">Pradinis skyrius paleidimo metu</string>
@@ -861,6 +863,8 @@
     <string name="player_button_long_click">Ilgai spauskite šį mygtuką papildomoms parinktims</string>
     <string name="header_blocked_ai_channels">Užblokuoti DI kanalai</string>
     <string name="blocked_ai_channels_message">Kanalai, kurių vaizdo įrašus AiSList paslėpė iš jūsų sklaidos kanalų nuo programos paleidimo, o ne visas sąrašas</string>
+    <string name="blocked_channel_not_found">YouTube nerastas</string>
+    <string name="blocked_channel_several">Rasti keli</string>
     <string name="aislist_mark_videos">Žymėti vaizdo įrašus</string>
     <string name="aislist_mark_off">Išjungta</string>
     <string name="aislist_mark_in_mark_only">Žymėti vaizdo įrašus tik skiltyse \"tik žymėjimas\"</string>
@@ -1149,6 +1153,7 @@
     <string name="enable_conscrypt_desc">Pagerina HTTPS, TLS ir VPN suderinamumą kai kuriuose įrenginiuose, bet kartais gali sukelti atkūrimo problemų arba lėtesnį tinklo veikimą</string>
     <string name="network_settings">Tinklo nustatymai</string>
     <string name="comments_disabled">Šio vaizdo įrašo komentarai išjungti</string>
+    <string name="comments_failed">Nepavyko įkelti komentarų: %s</string>
     <plurals name="hours">
         <item quantity="one">%s valanda</item>
         <item quantity="few">%s valandos</item>

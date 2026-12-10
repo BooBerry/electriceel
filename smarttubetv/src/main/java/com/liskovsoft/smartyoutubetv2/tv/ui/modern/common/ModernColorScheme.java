@@ -2,6 +2,7 @@ package com.liskovsoft.smartyoutubetv2.tv.ui.modern.common;
 
 import android.app.Activity;
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.content.res.Resources;
 import android.content.res.TypedArray;
 import android.graphics.Color;
@@ -997,13 +998,37 @@ public final class ModernColorScheme {
     }
 
     /**
-     * Voice search button: focused pill when focused, accent while listening.
+     * Voice search button: the accent while listening, focused or not (it keeps the focus while it listens, see
+     * ModernVoiceMic), the focused pill when focused.
      */
     public static Drawable micBackground(Context context) {
         StateListDrawable background = new StateListDrawable();
-        background.addState(new int[] {android.R.attr.state_focused}, oval(color(context, R.attr.modernFocusedPill, R.color.modern_rail_selected_pill)));
         background.addState(new int[] {android.R.attr.state_activated}, oval(accent(context)));
-        background.addState(new int[] {}, oval(color(context, R.attr.modernSurface10, R.color.modern_white_10)));
+        background.addState(new int[] {android.R.attr.state_focused}, oval(focusedPill(context)));
+        background.addState(new int[] {}, oval(surface10(context)));
+        return background;
+    }
+
+    /**
+     * Icon of the voice search button (see micBackground): dark or white on the accent while listening, as on the color dots
+     * (ColorDotDrawable), the colors of the top bar otherwise (color/modern_top_bar_content).
+     */
+    public static ColorStateList micTint(Context context) {
+        int onAccent = ColorUtils.calculateLuminance(accent(context)) > 0.45 ? 0xFF0F0F0F : Color.WHITE;
+        return new ColorStateList(
+                new int[][] {{android.R.attr.state_activated}, {android.R.attr.state_focused}, {}},
+                new int[] {onAccent, onFocusedPill(context), iconInactive(context)});
+    }
+
+    /**
+     * Round button that is on or off, of the look of the voice search button (the search filters, on while any is set): the
+     * focused pill when focused, the accent while on.
+     */
+    public static Drawable toggleBackground(Context context) {
+        StateListDrawable background = new StateListDrawable();
+        background.addState(new int[] {android.R.attr.state_focused}, oval(focusedPill(context)));
+        background.addState(new int[] {android.R.attr.state_activated}, oval(accent(context)));
+        background.addState(new int[] {}, oval(surface10(context)));
         return background;
     }
 

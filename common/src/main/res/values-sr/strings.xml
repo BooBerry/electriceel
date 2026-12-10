@@ -89,6 +89,8 @@
     <string name="update_not_found">Користите последњу верзију</string>
     <string name="update_in_progress">Сачекајте…</string>
     <string name="player_ui_hide_behavior">Скривање сучеља</string>
+    <string name="player_seek_ui_hide_behavior">Скривање траке за премотавање и прегледа</string>
+    <string name="seek_ui_hide_same_as_controls">Исто као контроле</string>
     <string name="option_never">никад</string>
     <string name="side_panel_sections">Избор одељака</string>
     <string name="boot_to_section">Почни у одељку</string>
@@ -1098,6 +1100,7 @@
     <string name="enable_conscrypt_desc">Побољшава компатибилност HTTPS, TLS и VPN на неким уређајима, али понекад може изазвати проблеме са репродукцијом или спорије мрежне перформансе</string>
     <string name="network_settings">Подешавања мреже</string>
     <string name="comments_disabled">Коментари су онемогућени за овај видео</string>
+    <string name="comments_failed">Учитавање коментара није успело: %s</string>
     <plurals name="hours">
         <item quantity="one">%s сат</item>
         <item quantity="few">%s сата</item>
@@ -1203,6 +1206,8 @@
     <string name="storage_child_mode">Дечији режим је укључен: овај налог се не синхронизује док га не искључите</string>
     <string name="header_blocked_ai_channels">Блокирани ВИ канали</string>
     <string name="blocked_ai_channels_message">Канали чије је видео снимке AiSList сакрио из ваших фидова откад је апликација покренута, не цела листа</string>
+    <string name="blocked_channel_not_found">Није пронађен на YouTube-у</string>
+    <string name="blocked_channel_several">Пронађено их је више</string>
     <string name="aislist_mark_videos">Означи видео снимке</string>
     <string name="aislist_mark_off">Искључено</string>
     <string name="aislist_mark_in_mark_only">Означи видео снимке само у одељцима \"само ознака\"</string>

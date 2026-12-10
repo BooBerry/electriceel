@@ -85,6 +85,8 @@
   <string name="update_not_found">Po përdor versionin më të fundit</string>
   <string name="update_in_progress">Prit…</string>
   <string name="player_ui_hide_behavior">Fshih automatikisht ndërfaqen e përdoruesit</string>
+  <string name="player_seek_ui_hide_behavior">Fshih automatikisht shiritin e progresit dhe pamjen paraprake</string>
+  <string name="seek_ui_hide_same_as_controls">Njësoj si kontrollet</string>
   <string name="option_never">Kurrë</string>
   <string name="side_panel_sections">Redakto kategoritë</string>
   <string name="boot_to_section">Në nisje hyr në kategorinë</string>
@@ -1096,6 +1098,7 @@
   <string name="enable_conscrypt_desc">Përmirëson përputhshmërinë me HTTPS, TLS dhe VPN në disa pajisje, por ndonjëherë mund të shkaktojë probleme në luajtje ose performancë më të ngadaltë të rrjetit</string>
   <string name="network_settings">Cilësimet e rrjetit</string>
   <string name="comments_disabled">Komentet janë çaktivizuar për këtë video</string>
+  <string name="comments_failed">Komentet nuk u ngarkuan: %s</string>
   <plurals name="hours">
         <item quantity="one">%s orë</item>
         <item quantity="other">%s orë</item>
@@ -1188,6 +1191,8 @@
   <string name="storage_child_mode">Mënyra për fëmijë është aktive: kjo llogari nuk sinkronizohet derisa të çaktivizohet</string>
     <string name="header_blocked_ai_channels">Kanale IA të bllokuara</string>
     <string name="blocked_ai_channels_message">Kanalet, videot e të cilëve AiSList i ka fshehur nga rrjedhat e tua që kur u nis aplikacioni, jo e gjithë lista</string>
+    <string name="blocked_channel_not_found">Nuk u gjet në YouTube</string>
+    <string name="blocked_channel_several">U gjetën disa</string>
     <string name="aislist_mark_videos">Shëno videot</string>
     <string name="aislist_mark_off">Joaktiv</string>
     <string name="aislist_mark_in_mark_only">Shëno videot vetëm në seksionet \"vetëm shënim\"</string>

@@ -85,6 +85,8 @@
   <string name="update_not_found">최신 버전을 사용하고 있습니다.</string>
   <string name="update_in_progress">잠시만 기다려주세요…</string>
   <string name="player_ui_hide_behavior">UI 자동 숨김</string>
+  <string name="player_seek_ui_hide_behavior">탐색 바 및 미리보기 자동 숨김</string>
+  <string name="seek_ui_hide_same_as_controls">컨트롤과 동일</string>
   <string name="option_never">안 함</string>
   <string name="side_panel_sections">섹션 설정</string>
   <string name="boot_to_section">앱 시작시 섹션</string>
@@ -1094,6 +1096,7 @@
   <string name="enable_conscrypt_desc">일부 기기에서 HTTPS, TLS, VPN 호환성을 개선하지만 간혹 재생 문제나 네트워크 속도 저하가 발생할 수 있습니다</string>
   <string name="network_settings">네트워크 설정</string>
   <string name="comments_disabled">이 동영상은 댓글 기능이 사용 중지되어 있습니다</string>
+  <string name="comments_failed">댓글을 불러오지 못했습니다: %s</string>
   <plurals name="hours">
         <item quantity="other">%s 시간</item>
     </plurals>
@@ -1173,6 +1176,8 @@
   <string name="storage_child_mode">어린이 모드가 켜져 있습니다: 끌 때까지 이 계정은 동기화되지 않습니다</string>
     <string name="header_blocked_ai_channels">차단된 AI 채널</string>
     <string name="blocked_ai_channels_message">앱을 시작한 후 AiSList가 피드에서 동영상을 숨긴 채널이며, 전체 목록이 아닙니다</string>
+    <string name="blocked_channel_not_found">YouTube에서 찾을 수 없음</string>
+    <string name="blocked_channel_several">여러 개 발견됨</string>
     <string name="aislist_mark_videos">동영상 표시</string>
     <string name="aislist_mark_off">끄기</string>
     <string name="aislist_mark_in_mark_only">\"표시만\" 섹션에서만 동영상 표시</string>

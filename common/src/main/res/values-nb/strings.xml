@@ -82,6 +82,8 @@
     <string name="update_not_found">Du bruker den nyeste versjonen</string>
     <string name="update_in_progress">Vent…</string>
     <string name="player_ui_hide_behavior">Skjul brukergrensesnittet automatisk</string>
+    <string name="player_seek_ui_hide_behavior">Skjul fremdriftslinjen og forhåndsvisningen automatisk</string>
+    <string name="seek_ui_hide_same_as_controls">Samme som kontrollene</string>
     <string name="option_never">Aldri</string>
     <string name="side_panel_sections">Sidepanel seksjoner</string>
     <string name="boot_to_section">Oppstarts seksjon</string>
@@ -1096,6 +1098,7 @@
     <string name="enable_conscrypt_desc">Forbedrer kompatibiliteten med HTTPS, TLS og VPN på enkelte enheter, men kan av og til føre til avspillingsproblemer eller tregere nettverksytelse</string>
     <string name="network_settings">Nettverksinnstillinger</string>
     <string name="comments_disabled">Kommentarer er deaktivert for denne videoen</string>
+    <string name="comments_failed">Kunne ikke laste inn kommentarene: %s</string>
     <plurals name="hours">
         <item quantity="one">%s time</item>
         <item quantity="other">%s timer</item>
@@ -1188,6 +1191,8 @@
     <string name="storage_child_mode">Barnemodus er på: denne kontoen synkroniseres ikke før den er av</string>
     <string name="header_blocked_ai_channels">Blokkerte KI-kanaler</string>
     <string name="blocked_ai_channels_message">Kanaler som AiSList har skjult videoer fra i feedene dine siden appen startet, ikke hele listen</string>
+    <string name="blocked_channel_not_found">Ikke funnet på YouTube</string>
+    <string name="blocked_channel_several">Flere funnet</string>
     <string name="aislist_mark_videos">Merk videoer</string>
     <string name="aislist_mark_off">Av</string>
     <string name="aislist_mark_in_mark_only">Merk videoer bare i seksjonene \"bare merking\"</string>

@@ -82,6 +82,8 @@
     <string name="update_not_found">Tev ir jaunākā lietotnes versija</string>
     <string name="update_in_progress">Gaidi…</string>
     <string name="player_ui_hide_behavior">Automātiski paslēpt UI</string>
+    <string name="player_seek_ui_hide_behavior">Automātiski paslēpt progresa joslu un priekšskatījumu</string>
+    <string name="seek_ui_hide_same_as_controls">Tāpat kā vadīklām</string>
     <string name="option_never">Nekad</string>
     <string name="side_panel_sections">Izvēlēties sekcijas</string>
     <string name="boot_to_section">Atverot lietotni parādīt</string>
@@ -859,6 +861,8 @@
     <string name="player_button_long_click">Ilgi nospiediet šo pogu, lai skatītu papildu opcijas</string>
     <string name="header_blocked_ai_channels">Bloķētie MI kanāli</string>
     <string name="blocked_ai_channels_message">Kanāli, kuru videoklipus AiSList kopš lietotnes palaišanas ir paslēpis no jūsu plūsmām, nevis viss saraksts</string>
+    <string name="blocked_channel_not_found">YouTube nav atrasts</string>
+    <string name="blocked_channel_several">Atrasti vairāki</string>
     <string name="aislist_mark_videos">Atzīmēt videoklipus</string>
     <string name="aislist_mark_off">Izslēgts</string>
     <string name="aislist_mark_in_mark_only">Atzīmēt videoklipus tikai sadaļās \"tikai atzīme\"</string>
@@ -1147,6 +1151,7 @@
     <string name="enable_conscrypt_desc">Uzlabo HTTPS, TLS un VPN saderību dažās ierīcēs, taču reizēm var izraisīt atskaņošanas problēmas vai lēnāku tīkla veiktspēju</string>
     <string name="network_settings">Tīkla iestatījumi</string>
     <string name="comments_disabled">Komentāri šim video ir atspējoti</string>
+    <string name="comments_failed">Neizdevās ielādēt komentārus: %s</string>
     <plurals name="hours">
         <item quantity="zero">%s stundu</item>
         <item quantity="one">%s stunda</item>

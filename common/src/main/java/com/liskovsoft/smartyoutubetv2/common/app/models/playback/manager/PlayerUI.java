@@ -31,6 +31,13 @@ public interface PlayerUI {
     boolean isSuggestionsShown();
     void showControls(boolean show);
     boolean isControlsShown();
+    /**
+     * Whether the controls on the screen are the seek bar and its preview alone: the rest leave while the arrows seek, till up or
+     * down brings them back. Once a seek ends they hide after a timeout of their own (see PlayerData#getSeekUiHideTimeoutMs).
+     */
+    default boolean isSeekUiShown() {
+        return false;
+    }
     int getButtonState(int buttonId);
     void setButtonState(int buttonId, int buttonState);
     /**

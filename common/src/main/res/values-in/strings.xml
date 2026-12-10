@@ -88,6 +88,8 @@
   <string name="update_not_found">Anda menggunakan versi terbaru</string>
   <string name="update_in_progress">Harap tunggu sebentar…</string>
   <string name="player_ui_hide_behavior">Sembunyikan UI otomatis</string>
+  <string name="player_seek_ui_hide_behavior">Sembunyikan bilah kemajuan dan pratinjau otomatis</string>
+  <string name="seek_ui_hide_same_as_controls">Sama seperti kontrol</string>
   <string name="option_never">Tidak pernah</string>
   <string name="side_panel_sections">Menu bilah sisi</string>
   <string name="boot_to_section">Beranda default</string>
@@ -1092,6 +1094,7 @@
   <string name="enable_conscrypt_desc">Meningkatkan kompatibilitas HTTPS, TLS, dan VPN di beberapa perangkat, tapi juga dapat menyebabkan masalah pemutaran atau jaringan</string>
   <string name="network_settings">Setelan jaringan</string>
   <string name="comments_disabled">Komentar dimatikan</string>
+  <string name="comments_failed">Tidak dapat memuat komentar: %s</string>
   <string name="remove_video_to_watch_later">Hapus dari Tonton nanti</string>
   <string name="add_remove_from_watch_later">Tambah/Hapus dari Tonton nanti</string>
   <plurals name="hours">
@@ -1173,6 +1176,8 @@
   <string name="storage_child_mode">Mode anak aktif: akun ini tidak disinkronkan sampai mode tersebut dinonaktifkan</string>
     <string name="header_blocked_ai_channels">Channel AI Diblokir</string>
     <string name="blocked_ai_channels_message">Channel yang videonya disembunyikan AiSList dari feed Anda sejak aplikasi dimulai, bukan seluruh daftar</string>
+    <string name="blocked_channel_not_found">Tidak ditemukan di YouTube</string>
+    <string name="blocked_channel_several">Ditemukan lebih dari satu</string>
     <string name="aislist_mark_videos">Tandai video</string>
     <string name="aislist_mark_off">Mati</string>
     <string name="aislist_mark_in_mark_only">Tandai video hanya di bagian \"hanya tandai\"</string>
