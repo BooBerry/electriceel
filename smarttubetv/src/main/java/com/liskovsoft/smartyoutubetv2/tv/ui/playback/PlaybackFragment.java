@@ -54,6 +54,7 @@ import com.liskovsoft.mediaserviceinterfaces.data.EndScreenItem;
 import com.liskovsoft.mediaserviceinterfaces.data.InfoCardItem;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo;
 import com.liskovsoft.sharedutils.helpers.Helpers;
+import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
@@ -683,6 +684,24 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         }
     }
 
+    /**
+     * The user's seek, by the player's controls, a key of the remote or the media session: back on a live stream that can't be
+     * rewound (see ExoPlayerController#isRewindRefused) it isn't made, and the user is told why nothing moved. A rewind of a "Station"
+     * held its picture for 3.8 s and played on from the live edge, with nothing said (upstream SmartTube #6597).
+     *
+     * @return whether it was refused
+     */
+    private boolean refuseRewind(String source, long positionMs) {
+        if (mExoPlayerController == null || !mExoPlayerController.isRewindRefused(positionMs)) {
+            return false;
+        }
+
+        PlayerCommands.onSeekRefused(source, positionMs);
+        MessageHelpers.showMessage(getContext(), R.string.msg_live_no_rewind);
+
+        return true;
+    }
+
     private void createPlayerGlue() {
         LeanbackPlayerAdapter playerAdapter = new LeanbackPlayerAdapter(getContext(), mPlayer, UPDATE_DELAY_MS); // NOTE: possible context memory leak
         // Its plays, pauses and seeks (the player's controls, the remote's keys) bypass ExoPlayerController: for a failure (see PlayerCommands)
@@ -698,6 +717,10 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
             @Override
             public boolean dispatchSeekTo(Player player, int windowIndex, long positionMs) {
+                if (refuseRewind(PlayerCommands.SOURCE_APP, positionMs)) {
+                    return false;
+                }
+
                 // E.g. a play of an ended video goes to its start (C.TIME_UNSET: the default position)
                 PlayerCommands.onSeek(PlayerCommands.SOURCE_APP, positionMs != C.TIME_UNSET ? positionMs : 0);
                 // And for a start: the user's skips while it loads (e.g. 4 of 10 s to 0:40) told nothing, its only seek row said 0:00
@@ -963,6 +986,10 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
             @Override
             public boolean dispatchSeekTo(Player player, int windowIndex, long positionMs) {
+                if (refuseRewind(PlayerCommands.SOURCE_MEDIA_SESSION, positionMs)) {
+                    return false;
+                }
+
                 // E.g. a play of an ended video goes to its start (C.TIME_UNSET: the default position)
                 PlayerCommands.onSeek(PlayerCommands.SOURCE_MEDIA_SESSION, positionMs != C.TIME_UNSET ? positionMs : 0);
                 VideoStarts.onSeek(positionMs != C.TIME_UNSET ? positionMs : 0);
@@ -1468,6 +1495,11 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     @Override
     public void setResumePositionMs(long positionMs) {
         mExoPlayerController.setResumePositionMs(positionMs);
+    }
+
+    @Override
+    public boolean isRewindRefused(long positionMs) {
+        return mExoPlayerController != null && mExoPlayerController.isRewindRefused(positionMs);
     }
 
     @Override

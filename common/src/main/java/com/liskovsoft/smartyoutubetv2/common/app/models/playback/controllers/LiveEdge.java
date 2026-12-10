@@ -41,4 +41,18 @@ public final class LiveEdge {
     public static boolean isBehind(long durationMs, long positionMs, boolean isBufferDisabled) {
         return durationMs - positionMs > getThresholdMs(isBufferDisabled);
     }
+
+    /**
+     * A seek back on a live stream its server plays at one position only (DVR off, a "Station" too: see
+     * SabrManifest#isPinnedToLiveEdge). The server answers a seek to any time with that position, so 80 s of rewinds held the picture
+     * for 3.8 s and played on from the live edge, ahead of where it was (upstream SmartTube #6597, 2026-12-09): it isn't made (see
+     * ExoPlayerController#isRewindRefused). Nor is one to where the playback is, answered the same way (e.g. the seek bar confirmed
+     * where it began, the playback paused meanwhile). A seek ahead is, and goes to that position, as a jump to live does.
+     *
+     * @param positionMs where to
+     * @param currentPositionMs where the playback is
+     */
+    public static boolean isRewindRefused(boolean isPinnedToLiveEdge, long positionMs, long currentPositionMs) {
+        return isPinnedToLiveEdge && positionMs <= currentPositionMs;
+    }
 }

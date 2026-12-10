@@ -1025,6 +1025,11 @@ public class PlayerUIController extends BasePlayerController {
             if (getPlayer() != null && getPlayer().getDurationMs() > 0) {
                 float seekPercent = (keyCode - KeyEvent.KEYCODE_0) / 10f;
                 long positionMs = (long) (getPlayer().getDurationMs() * seekPercent);
+
+                if (refuseRewind(positionMs)) {
+                    return false;
+                }
+
                 getPlayer().setPositionMs(positionMs);
                 getController(VideoStateController.class).onSeekPositionChanged(positionMs); // disable live window
                 MessageHelpers.showMessage(getContext(), ServiceHelper.millisToTimeText(positionMs));
