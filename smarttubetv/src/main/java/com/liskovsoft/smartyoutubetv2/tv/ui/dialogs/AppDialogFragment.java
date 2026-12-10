@@ -437,6 +437,22 @@ public class AppDialogFragment extends LeanbackSettingsFragment implements AppDi
         }
     }
 
+    /**
+     * The list shown over the preference made of the category (its key, see AppPreferenceManager#initDialogPreference)
+     */
+    @Override
+    public boolean isListShown(OptionCategory category) {
+        Fragment shown = getChildFragmentManager() != null ? getChildFragmentManager().findFragmentByTag(PREFERENCE_FRAGMENT_TAG) : null;
+
+        if (!(shown instanceof LeanbackListPreferenceDialogFragment)) {
+            return false;
+        }
+
+        DialogPreference preference = ((LeanbackListPreferenceDialogFragment) shown).getPreference();
+
+        return preference != null && Helpers.equals(category.toString(), preference.getKey());
+    }
+
     public void onFinish() {
         mPresenter.onFinish();
     }

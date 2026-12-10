@@ -4,6 +4,9 @@ import android.os.Handler;
 import android.os.Looper;
 import android.view.KeyEvent;
 
+import androidx.annotation.Nullable;
+import androidx.annotation.VisibleForTesting;
+
 import com.liskovsoft.googlecommon.common.helpers.ServiceHelper;
 import com.liskovsoft.mediaserviceinterfaces.MediaItemService;
 import com.liskovsoft.mediaserviceinterfaces.ServiceManager;
@@ -24,6 +27,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.BasePlayerController;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerConstants;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerUI;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.BusyState;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionCategory;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem;
@@ -62,6 +66,7 @@ import io.reactivex.Observable;
 import io.reactivex.disposables.Disposable;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public class PlayerUIController extends BasePlayerController {
@@ -70,6 +75,19 @@ public class PlayerUIController extends BasePlayerController {
     private final Handler mHandler;
     private final MediaItemService mMediaItemService;
     private SuggestionsController mSuggestionsController;
+    private SubtitlesLookupController mSubtitlesLookupController;
+    /**
+     * The subtitle list shown last (see showSubtitleList), and whether it's of the automatic ones: shown again when subtitles
+     * come while it's shown (see onSubtitlesFound)
+     */
+    private OptionCategory mShownSubtitleList;
+    private boolean mIsShownSubtitleListAuto;
+    /**
+     * Of the subtitle list shown: its rows' titles, and the one it shows checked (see refreshSubtitleList)
+     */
+    private List<String> mShownSubtitleTitles;
+    @Nullable
+    private String mShownSubtitleChecked;
     private List<PlaylistInfo> mPlaylistInfos;
     private boolean mEngineReady;
     private boolean mDebugViewEnabled;
@@ -114,6 +132,7 @@ public class PlayerUIController extends BasePlayerController {
     @Override
     public void onInit() {
         mSuggestionsController = getController(SuggestionsController.class);
+        mSubtitlesLookupController = getController(SubtitlesLookupController.class);
 
         if (getPlayer() != null) {
             // Could be set once per activity creation (view layout stuff)
@@ -194,6 +213,11 @@ public class PlayerUIController extends BasePlayerController {
 
         // Only default in the list
         if (getPlayer().getSubtitleFormats() == null || getPlayer().getSubtitleFormats().size() == 1) {
+            // Not known yet whether there are others (see SubtitlesLookupController): the lists show it
+            if (mSubtitlesLookupController.getBusyState().isBusy()) {
+                onSubtitleLongClicked();
+            }
+
             return;
         }
 
@@ -246,41 +270,8 @@ public class PlayerUIController extends BasePlayerController {
 
         AppDialogPresenter settingsPresenter = getAppDialogPresenter();
 
-        settingsPresenter.appendSingleButton(UiOptionItem.from(subtitlesOrigCategoryTitle, optionItem -> {
-            List<FormatItem> subtitleFormats = getPlayer().getSubtitleFormats();
-            List<FormatItem> subtitleOrigFormats = Helpers.filter(subtitleFormats,
-                    value -> value.isDefault() || !SubtitleTrack.isAuto(value.getLanguage()));
-            reorderSubtitles(subtitleOrigFormats);
-            settingsPresenter.appendRadioCategory(subtitlesOrigCategoryTitle,
-                    UiOptionItem.from(subtitleOrigFormats,
-                            option -> {
-                                FormatItem format = UiOptionItem.toFormat(option);
-                                onSubtitlesPicked(format);
-                                enableSubtitleForChannel(!format.isDefault());
-                                getPlayer().setFormat(format);
-                                getPlayerData().setFormat(format);
-                            },
-                            getContext().getString(R.string.subtitles_disabled)));
-            settingsPresenter.showDialog();
-        }));
-
-        settingsPresenter.appendSingleButton(UiOptionItem.from(subtitlesAutoCategoryTitle, optionItem -> {
-            List<FormatItem> subtitleFormats = getPlayer().getSubtitleFormats();
-            List<FormatItem> subtitleAutoFormats = Helpers.filter(subtitleFormats,
-                    value -> value.isDefault() || SubtitleTrack.isAuto(value.getLanguage()));
-            reorderSubtitles(subtitleAutoFormats);
-            settingsPresenter.appendRadioCategory(subtitlesAutoCategoryTitle,
-                    UiOptionItem.from(subtitleAutoFormats,
-                            option -> {
-                                FormatItem format = UiOptionItem.toFormat(option);
-                                onSubtitlesPicked(format);
-                                enableSubtitleForChannel(!format.isDefault());
-                                getPlayer().setFormat(format);
-                                getPlayerData().setFormat(format);
-                            },
-                            getContext().getString(R.string.subtitles_disabled)));
-            settingsPresenter.showDialog();
-        }));
+        settingsPresenter.appendSingleButton(UiOptionItem.from(subtitlesOrigCategoryTitle, optionItem -> showSubtitleList(false)));
+        settingsPresenter.appendSingleButton(UiOptionItem.from(subtitlesAutoCategoryTitle, optionItem -> showSubtitleList(true)));
 
         settingsPresenter.appendSingleSwitch(AppDialogUtil.createSubtitleChannelOption(getContext()));
         settingsPresenter.appendSingleSwitch(AppDialogUtil.createSentenceSubtitlesOption(getContext()));
@@ -298,6 +289,152 @@ public class PlayerUIController extends BasePlayerController {
         settingsPresenter.appendRadioCategory(positionCategory.title, positionCategory.options);
 
         settingsPresenter.showDialog(subtitlesOrigCategoryTitle, mSetSubtitleButtonState);
+    }
+
+    /**
+     * The video's own subtitles, or the automatic ones and their translations. "Subtitles disabled" is tentative while another
+     * client is asked for subtitles the client's answer left out: its row shows a spinner till it's known (see
+     * SubtitlesLookupController).
+     */
+    private void showSubtitleList(boolean isAuto) {
+        if (getPlayer() == null) {
+            return;
+        }
+
+        String origTitle = getContext().getString(R.string.subtitle_category_title);
+        String title = isAuto ? origTitle + " (" + getContext().getString(R.string.autogenerated) + ")" : origTitle;
+        List<OptionItem> options = createSubtitleOptions(isAuto);
+        OptionCategory list = OptionCategory.radioList(title, options);
+        AppDialogPresenter settingsPresenter = getAppDialogPresenter();
+        settingsPresenter.appendCategory(list);
+        settingsPresenter.showDialog();
+        mShownSubtitleList = list;
+        mIsShownSubtitleListAuto = isAuto;
+        mShownSubtitleTitles = getTitles(options);
+        mShownSubtitleChecked = getCheckedTitle(options);
+    }
+
+    /**
+     * The rows of a subtitle list, as the player has the tracks now
+     */
+    private List<OptionItem> createSubtitleOptions(boolean isAuto) {
+        List<FormatItem> formats = Helpers.filter(getPlayer().getSubtitleFormats(),
+                value -> value.isDefault() || SubtitleTrack.isAuto(value.getLanguage()) == isAuto);
+        reorderSubtitles(formats);
+        List<OptionItem> options = UiOptionItem.from(formats,
+                option -> {
+                    FormatItem format = UiOptionItem.toFormat(option);
+                    onSubtitlesPicked(format);
+                    enableSubtitleForChannel(!format.isDefault());
+
+                    // The player's view gone meanwhile (the list is an activity of its own, see PlaybackPresenter#getPlayer): the pick is
+                    // still saved, for the next video
+                    if (getPlayer() != null) {
+                        getPlayer().setFormat(format);
+                    }
+
+                    getPlayerData().setFormat(format);
+                    // Checked in the list shown already: the player taking it isn't a change to show again (see refreshSubtitleList)
+                    mShownSubtitleChecked = String.valueOf(option.getTitle());
+                },
+                getContext().getString(R.string.subtitles_disabled));
+        markTentative(options, mSubtitlesLookupController.getBusyState());
+
+        return options;
+    }
+
+    /**
+     * "Subtitles disabled" (the default) shows the spinner of the lookup (see SubtitlesLookupController#getBusyState). Every time,
+     * not only while it runs: the row keeps the spinner's room in both states, so nothing moves when it ends.
+     */
+    @VisibleForTesting
+    static void markTentative(@Nullable List<OptionItem> options, BusyState lookup) {
+        if (options == null) {
+            return;
+        }
+
+        for (OptionItem option : options) {
+            FormatItem format = UiOptionItem.toFormat(option);
+
+            if (format != null && format.isDefault()) {
+                option.setBusyState(lookup);
+            }
+        }
+    }
+
+    /**
+     * Subtitles the client's answer left out were found, and the player has them now (see SubtitlesLookupController): a subtitle
+     * list shown, which had only "Subtitles disabled", is shown again with them
+     */
+    void onSubtitlesFound() {
+        refreshSubtitleList();
+    }
+
+    @Override
+    public void onTrackChanged(FormatItem track) {
+        // The player took another subtitle track after the list was built: e.g. the saved one, restored once the tracks are in the
+        // player (see VideoStateController#restoreSubtitleFormat). The list built when the subtitles found came checked "Subtitles
+        // disabled" while English showed.
+        if (track != null && track.getType() == FormatItem.TYPE_SUBTITLE) {
+            refreshSubtitleList();
+        }
+    }
+
+    /**
+     * The subtitle list shown (see showSubtitleList) is shown again when the player's tracks now differ from its rows: other titles,
+     * or another checked than the one it shows (the one it was built with, or the user's pick in it). The titles in any order: a pick
+     * puts its language first (see reorderSubtitles), and the list it was picked in isn't built again for that.
+     */
+    private void refreshSubtitleList() {
+        OptionCategory shown = mShownSubtitleList;
+
+        if (shown == null || getPlayer() == null || !getAppDialogPresenter().isListShown(shown)) {
+            return;
+        }
+
+        List<OptionItem> fresh = createSubtitleOptions(mIsShownSubtitleListAuto);
+
+        if (getTitles(fresh).equals(mShownSubtitleTitles) && Helpers.equals(getCheckedTitle(fresh), mShownSubtitleChecked)) {
+            return;
+        }
+
+        getAppDialogPresenter().goBack();
+        showSubtitleList(mIsShownSubtitleListAuto);
+    }
+
+    /**
+     * Sorted
+     */
+    @VisibleForTesting
+    static List<String> getTitles(@Nullable List<OptionItem> options) {
+        List<String> titles = new ArrayList<>();
+
+        if (options != null) {
+            for (OptionItem option : options) {
+                titles.add(String.valueOf(option.getTitle()));
+            }
+        }
+
+        Collections.sort(titles);
+
+        return titles;
+    }
+
+    /**
+     * Null for none
+     */
+    @VisibleForTesting
+    @Nullable
+    static String getCheckedTitle(@Nullable List<OptionItem> options) {
+        if (options != null) {
+            for (OptionItem option : options) {
+                if (option.isSelected()) {
+                    return String.valueOf(option.getTitle());
+                }
+            }
+        }
+
+        return null;
     }
 
     private void onPlaylistAddClicked() {

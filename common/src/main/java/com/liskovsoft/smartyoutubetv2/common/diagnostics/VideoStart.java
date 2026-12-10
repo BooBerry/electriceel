@@ -70,6 +70,11 @@ public final class VideoStart {
      * (e.g. an error ended it)
      */
     public static final String REASON_REPEAT = "repeat";
+    /**
+     * Of a reload: its client's answer had no captions, and another client's had subtitles, which the player opened it with (see
+     * SubtitlesLookupController)
+     */
+    public static final String REASON_SUBTITLES_FOUND = "subtitles_found";
 
     /**
      * It played: a frame was shown and the playback ran

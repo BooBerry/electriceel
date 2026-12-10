@@ -3,16 +3,21 @@ package com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.other;
 import android.content.Context;
 import androidx.preference.ListPreference;
 
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.BusyState;
+
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 
 /**
- * A radio list with entries that are greyed out and can't be chosen, and notes, a line of text (see
- * LeanbackListPreferenceDialogFragment.AdapterSingle)
+ * A radio list with entries that are greyed out and can't be chosen, notes, a line of text, and entries with a spinner while
+ * their work runs (see LeanbackListPreferenceDialogFragment.AdapterSingle)
  */
 public class RadioListPreference extends ListPreference {
     private final Set<String> mDisabled = new HashSet<>(); // entry values
     private final Set<String> mNotes = new HashSet<>(); // entry values shown as a line of text
+    private final Map<String, BusyState> mBusyStates = new HashMap<>(); // entry values with a spinner while their state is busy
     private CharSequence mSummary;
 
     public RadioListPreference(Context context) {
@@ -52,5 +57,20 @@ public class RadioListPreference extends ListPreference {
 
     public boolean isNote(String entryValue) {
         return mNotes.contains(entryValue);
+    }
+
+    /**
+     * A spinner at the end of the entry's row while the state is busy, e.g. "Subtitles disabled" while subtitles are looked for
+     * (see OptionItem#getBusyState). Its room is kept while it isn't.
+     */
+    public void setBusyState(String entryValue, BusyState state) {
+        mBusyStates.put(entryValue, state);
+    }
+
+    /**
+     * Null for an entry without a spinner
+     */
+    public BusyState getBusyState(String entryValue) {
+        return mBusyStates.get(entryValue);
     }
 }
