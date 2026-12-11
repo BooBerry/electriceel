@@ -2,7 +2,6 @@
 
 <p align="center" style="margin-top: -2em;">
 <a href="https://discord.gg/vDuSpJEDrW"><picture><source height="24px" media="(prefers-color-scheme: dark)" srcset="/assets/icons/Discord.png" /><img height="24px" src="/assets/icons/Discord.png" /></picture></a>
-
 <a href="https://t.me/electric_eel_en"><picture><source height="24px" media="(prefers-color-scheme: dark)" srcset="/assets/icons/telegram.png" /><img height="24px" src="/assets/icons/telegram.png" /></picture></a>
 <hr style="display: inline-block; width: 100%; border: 1px dotted #ff00cc;">
   
