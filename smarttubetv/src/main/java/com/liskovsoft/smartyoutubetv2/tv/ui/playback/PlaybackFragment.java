@@ -1261,6 +1261,11 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         }
 
         @Override
+        public void onLive() {
+            mPlaybackPresenter.onLiveClicked();
+        }
+
+        @Override
         public void onPlay() {
             mPlaybackPresenter.onPlayClicked();
         }
