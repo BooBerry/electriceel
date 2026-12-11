@@ -1243,8 +1243,9 @@ public class DefaultSabrChunkSource implements SabrChunkSource {
                 // The first after a seek, which the playback waits for: sent again when it isn't answered soon, as an init request is
                 // (see the app's SabrInitRetryDataSource). Q3MW53RV #1: both loads after a seek stayed unopened for 6.8 s and 9.6 s,
                 // and the stall was called 21 s in. Not a live stream's: its server may hold a request at its head till the segment
-                // exists (see maybeWaitForLiveSegment), which isn't a host that doesn't answer.
-                isSeek && !manifest.isLive() ? DataSpec.FLAG_AFTER_SEEK : 0,
+                // exists (see maybeWaitForLiveSegment), which isn't a host that doesn't answer. A video's comes as fast as the
+                // connection goes, and one that crawls may be ended where it got to (see the app's CrawlCutDataSource).
+                manifest.isLive() ? 0 : DataSpec.FLAG_MEDIA_AT_LINE_SPEED | (isSeek ? DataSpec.FLAG_AFTER_SEEK : 0),
                 sabrHeaders);
         if (manifest.isLive()) {
             liveRequestItag = iTag;

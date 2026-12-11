@@ -7,6 +7,7 @@ import com.google.android.exoplayer2.upstream.DataSpec;
 import com.google.android.exoplayer2.upstream.HttpDataSource.HttpDataSourceException;
 import com.google.android.exoplayer2.upstream.HttpDataSource.InvalidResponseCodeException;
 import com.google.android.exoplayer2.upstream.Loader.UnexpectedLoaderException;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.CrawlCutException;
 
 import org.junit.After;
 import org.junit.Before;
@@ -120,6 +121,23 @@ public class LoadErrorsTest {
         assertEquals("unreachable", LoadErrors.describeError(new ConnectException("ENETUNREACH (Network is unreachable)")));
         assertEquals("TLS failed", LoadErrors.describeError(new SSLHandshakeException("bad")));
         assertEquals("IllegalStateException", LoadErrors.describeError(new UnexpectedLoaderException(new IllegalStateException("x"))));
+    }
+
+    /**
+     * A DASH segment ended for crawling (see CrawlCutDataSource): it answered, slowly. Not the connection failing, so a stall after it
+     * is the slow line's, not an outage's (see ErrorFixerController#isConnectionTooSlow); told by what it crawled at.
+     */
+    @Test
+    public void aCrawlCutIsntTheConnectionFailing() {
+        IOException crawlCut = new HttpDataSourceException(new CrawlCutException("crawled at 240 kbps (rr3---sn-test.googlevideo.com)"),
+                dataSpec(), HttpDataSourceException.TYPE_READ);
+
+        assertFalse(LoadErrors.isConnectionError(crawlCut));
+        assertFalse(LoadErrors.isConnectionError(new UnexpectedLoaderException(new IllegalStateException(crawlCut))));
+        assertEquals("crawled at 240 kbps (rr3---sn-test.googlevideo.com)", LoadErrors.describeError(crawlCut));
+
+        LoadErrors.onLoadError(90_000, 95_000, C.DATA_TYPE_MEDIA, C.TRACK_TYPE_VIDEO, crawlCut);
+        assertFalse(LoadErrors.hasConnectionErrorWithin(10_000));
     }
 
     /**
