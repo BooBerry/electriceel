@@ -1,13 +1,24 @@
 {
   "package": {
     "downloadUrlList_arm64-v8a": [
-      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.80.9.2/ElectricEel_stable_32.80.9.2_arm64-v8a.apk"
+      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.80.9.3/ElectricEel_stable_32.80.9.3_arm64-v8a.apk"
     ],
     "downloadUrlList_armeabi-v7a": [
-      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.80.9.2/ElectricEel_stable_32.80.9.2_armeabi-v7a.apk"
+      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.80.9.3/ElectricEel_stable_32.80.9.3_armeabi-v7a.apk"
     ],
     "downloadUrlList": [
-      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.80.9.2/ElectricEel_stable_32.80.9.2_armeabi-v7a.apk"
+      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.80.9.3/ElectricEel_stable_32.80.9.3_armeabi-v7a.apk"
+    ]
+  },
+  "32.80.9.3": {
+    "versionCode": 2461,
+    "changelog": [
+      "Implemented Jump to current position on live stream #135",
+      "Implemented Add the ability to search for videos and channel names within playlists #156",
+      "Implemented Format release notes better #181",
+      "Implemented Add a Hide Stations feature #182",
+      "Added a Key tester and Show key presses in Settings - System - General - Key mapping",
+      "Added a Merge playlist menu item that adds a device playlist's videos to a YouTube playlist"
     ]
   },
   "32.80.9.2": {
