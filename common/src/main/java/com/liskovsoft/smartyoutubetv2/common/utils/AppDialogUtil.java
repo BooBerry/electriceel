@@ -97,6 +97,7 @@ public class AppDialogUtil {
     private static final int IGNORE_DURATION_ID = 148;
     private static final int SLEEP_TIMER_ID = 149;
     private static final int AUDIO_FORMATS_ID = 150;
+    private static final int MIN_VIDEO_HEIGHT_ID = 154;
     private static final int SUBTITLE_STYLES_ID = 45;
     private static final int SUBTITLE_SIZE_ID = 46;
     private static final int SUBTITLE_POSITION_ID = 47;
@@ -427,6 +428,22 @@ public class AppDialogUtil {
                     onBufferSelected.run();
                 },
                 playerData.getVideoBufferType() == type);
+    }
+
+    /**
+     * The lowest quality the app lowers a video to by itself (see PlayerData#getMinVideoHeight)
+     */
+    public static OptionCategory createMinVideoHeightCategory(Context context) {
+        PlayerData playerData = PlayerData.instance(context);
+        List<OptionItem> options = new ArrayList<>();
+
+        for (int height : PlayerData.MIN_VIDEO_HEIGHTS) {
+            options.add(UiOptionItem.from(height + "p", optionItem -> playerData.setMinVideoHeight(height),
+                    playerData.getMinVideoHeight() == height));
+        }
+
+        return OptionCategory.from(MIN_VIDEO_HEIGHT_ID, OptionCategory.TYPE_RADIO_LIST, context.getString(R.string.min_video_resolution),
+                options);
     }
 
     public static OptionCategory createAudioLanguageCategory(Context context) {

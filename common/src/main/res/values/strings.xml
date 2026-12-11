@@ -39,6 +39,8 @@
     <string name="video_speed">Video speed</string>
     <string name="resolution_switch">Switch resolution</string>
     <string name="video_buffer">Video buffer</string>
+    <!-- The lowest quality the app lowers a video to by itself, for a slow connection or frame drops -->
+    <string name="min_video_resolution">Minimum resolution</string>
     <string name="video_buffer_size_none">None</string>
     <string name="video_buffer_size_lowest">Lowest</string>
     <string name="video_buffer_size_low">Low</string>
@@ -369,6 +371,8 @@
     <string name="msg_refused_on_every_client">YouTube refused this video on every client tried: %s. Try it again later.</string>
     <string name="msg_servers_unreachable">This video\'s servers can\'t be reached from this network right now. Trying again…</string>
     <string name="msg_too_slow_for_format">The connection (%s) is too slow for the quality picked. Pick a lower one to play it.</string>
+    <!-- The connection's speed, e.g. "1.2 Mbps", and the minimum resolution set, e.g. "720p" -->
+    <string name="msg_too_slow_for_minimum">The connection (%1$s) is too slow for the minimum resolution (%2$s). Lower it in the player\'s Video settings to play this video.</string>
     <string name="msg_attestation_wall">YouTube stopped this video on every client to check that you\'re not a bot. Try it again later.</string>
     <string name="video_preset_disabled">Without preset</string>
     <string name="video_preset_enabled">Format of the next video will be set according to preset</string>

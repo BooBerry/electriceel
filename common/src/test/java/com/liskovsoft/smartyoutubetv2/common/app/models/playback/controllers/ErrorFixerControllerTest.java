@@ -138,9 +138,12 @@ public class ErrorFixerControllerTest {
     private int mSavedDns;
     private boolean mSavedDnsFix;
     private boolean mSavedIpv6Test;
+    private int mSavedMinVideoHeight;
 
     @Before
     public void setUp() throws Exception {
+        mSavedMinVideoHeight = getPlayerData().getMinVideoHeight();
+        getPlayerData().setMinVideoHeight(PlayerData.MIN_VIDEO_HEIGHT_DEFAULT);
         mLog = PlayerFailureLog.useForTesting(mFolder.getRoot());
         // Cronet can't load under Robolectric
         mSavedEngine = getTweaks().getPlayerDataSource();
@@ -169,6 +172,7 @@ public class ErrorFixerControllerTest {
 
     @After
     public void tearDown() throws Exception {
+        getPlayerData().setMinVideoHeight(mSavedMinVideoHeight);
         PlayerFailureLog.useForTesting(null);
         getTweaks().setPlayerDataSource(mSavedEngine);
         getTweaks().setPreferredDnsType(mSavedDns);
@@ -823,6 +827,9 @@ public class ErrorFixerControllerTest {
      */
     @Test
     public void aStartStuckOnAFarTooSlowConnectionLowersTheQuality() throws Exception {
+        // The report's: 360p the least, before the minimum was a setting
+        getPlayerData().setMinVideoHeight(360);
+
         try {
             playingAt(26_519_000, 1_121);
             TestController controller = new TestController(video("cTuU8Bv3Fwk"), BITRATES, BITRATES.get(0));
@@ -871,6 +878,47 @@ public class ErrorFixerControllerTest {
             assertEquals(0, controller.mSwitches);
             assertEquals(RuntimeEnvironment.getApplication().getString(R.string.msg_too_slow_for_format, "2.5 Mbps"),
                     ShadowToast.getTextOfLatestToast());
+        } finally {
+            FormatAttempts.end(RuntimeEnvironment.getApplication());
+        }
+    }
+
+    /**
+     * A start that crawls at the user's minimum resolution, with smaller sizes offered: the line, not a client that hangs. Told why it
+     * doesn't play and where the minimum is set, tried again later, no client switched.
+     */
+    @Test
+    public void aStartThatCrawlsAtTheMinimumIsTold() throws Exception {
+        try {
+            playingAt(2_000_000, 500);
+            TestController controller = new TestController(video("c7mEkkf9vVo"), BITRATES, BITRATES.get(3));
+
+            controller.onLongBuffering();
+
+            assertEquals(Arrays.asList("too_slow_for_minimum", "reload_video"), getActions(mLog.readAll().get(0)));
+            assertEquals(0, controller.mSwitches);
+            assertEquals(RuntimeEnvironment.getApplication().getString(R.string.msg_too_slow_for_minimum, "0.5 Mbps", "720p"),
+                    ShadowToast.getTextOfLatestToast());
+        } finally {
+            FormatAttempts.end(RuntimeEnvironment.getApplication());
+        }
+    }
+
+    /**
+     * The minimum set to 360p: the same start goes down to 480p, the size the line keeps up with, as before the setting
+     */
+    @Test
+    public void aStartThatCrawlsAboveALowerMinimumIsLowered() throws Exception {
+        getPlayerData().setMinVideoHeight(360);
+
+        try {
+            playingAt(2_000_000, 1_500);
+            TestController controller = new TestController(video("c7mEkkf9vVo"), BITRATES, BITRATES.get(3));
+
+            controller.onLongBuffering();
+
+            assertEquals(Arrays.asList("lower_quality", "restart_engine"), getActions(mLog.readAll().get(0)));
+            assertEquals(480, getPlayerData().getTempVideoFormat().getHeight());
         } finally {
             FormatAttempts.end(RuntimeEnvironment.getApplication());
         }
@@ -3799,6 +3847,8 @@ public class ErrorFixerControllerTest {
      */
     @Test
     public void healthStallsLowerToWhatTheConnectionKeepsUpWith() throws Exception {
+        // The report's: 360p the least, before the minimum was a setting
+        getPlayerData().setMinVideoHeight(360);
         assertEquals(480, lowerOnHealthStalls(479).getHeight());
         mLog = PlayerFailureLog.useForTesting(mFolder.newFolder());
         assertEquals(720, lowerOnHealthStalls(2_500).getHeight());
@@ -3814,6 +3864,8 @@ public class ErrorFixerControllerTest {
      */
     @Test
     public void healthStallsAt720pLowerTheFrameRateThenTheSize() throws Exception {
+        // The report's: 360p the least, before the minimum was a setting
+        getPlayerData().setMinVideoHeight(360);
         List<FormatItem> formats = Arrays.asList(
                 videoFormat("vp09.00.31.08", "video/x-vnd.on2.vp9", 2_300_000, 1280, 720, 60),
                 videoFormat("vp09.00.31.08", "video/x-vnd.on2.vp9", 1_400_000, 1280, 720, 30),
@@ -3867,6 +3919,140 @@ public class ErrorFixerControllerTest {
             getPlayerData().setFormat(ExoFormatItem.fromVideoSpec("3840,2160,60,vp9", false));
             org.robolectric.shadows.ShadowSystemClock.advanceBy(Duration.ofMinutes(11));
             controller.mVideo = video("o8AoTn6F8As");
+            controller.onNewVideo(controller.mVideo);
+            assertNull(getPlayerData().getTempVideoFormat());
+        } finally {
+            getPlayerData().setFormat(saved);
+            getPlayerData().setTempVideoFormat(null);
+            FormatAttempts.end(RuntimeEnvironment.getApplication());
+        }
+    }
+
+    /**
+     * A 4K video went to 360p at its first stall, and played at 4K with no stall once the user put it back. The minimum, 720p by
+     * default: never lower than it, the smallest of it when the line keeps up with none.
+     */
+    @Test
+    public void healthStallsLowerNoLowerThanTheMinimum() throws Exception {
+        assertEquals(720, lowerOnHealthStalls(479).getHeight());
+        mLog = PlayerFailureLog.useForTesting(mFolder.newFolder());
+        assertEquals(1080, lowerOnHealthStalls(5_000).getHeight());
+
+        mLog = PlayerFailureLog.useForTesting(mFolder.newFolder());
+        getPlayerData().setMinVideoHeight(1080);
+        assertEquals(1080, lowerOnHealthStalls(479).getHeight());
+
+        mLog = PlayerFailureLog.useForTesting(mFolder.newFolder());
+        getPlayerData().setMinVideoHeight(480);
+        assertEquals(480, lowerOnHealthStalls(479).getHeight());
+    }
+
+    /**
+     * At the minimum: its own size at a lower frame rate, then nothing lower. Above 720p too: 1080p60 goes to 1080p30 with a 1080p
+     * minimum.
+     */
+    @Test
+    public void healthStallsAtTheMinimumLowerOnlyTheFrameRate() throws Exception {
+        List<FormatItem> formats = Arrays.asList(
+                videoFormat("vp09.00.41.08", "video/x-vnd.on2.vp9", 4_000_000, 1920, 1080, 60),
+                videoFormat("vp09.00.40.08", "video/x-vnd.on2.vp9", 2_600_000, 1920, 1080, 30),
+                videoFormat("vp09.00.31.08", "video/x-vnd.on2.vp9", 2_300_000, 1280, 720, 60),
+                videoFormat("vp09.00.31.08", "video/x-vnd.on2.vp9", 1_400_000, 1280, 720, 30),
+                videoFormat("vp09.00.30.08", "video/x-vnd.on2.vp9", 900_000, 854, 480, 30));
+
+        FormatItem slower = lowerOnHealthStalls(1_000, formats.subList(2, 5));
+        assertEquals(720, slower.getHeight());
+        assertEquals(30, Math.round(slower.getFrameRate()));
+
+        mLog = PlayerFailureLog.useForTesting(mFolder.newFolder());
+        getPlayerData().setMinVideoHeight(1080);
+        slower = lowerOnHealthStalls(1_000, formats);
+        assertEquals(1080, slower.getHeight());
+        assertEquals(30, Math.round(slower.getFrameRate()));
+
+        // At the minimum's lowest frame rate already: nothing lower
+        mLog = PlayerFailureLog.useForTesting(mFolder.newFolder());
+        getPlayerData().setMinVideoHeight(PlayerData.MIN_VIDEO_HEIGHT_DEFAULT);
+        getPlayerData().setTempVideoFormat(null);
+
+        try {
+            playingAt(getBitrateOf(formats.get(3)), 500);
+            TestController controller = new TestController(video("0N4ujc0HJus"), formats, formats.get(3));
+            controller.onPlay();
+            PlayerFailure failure = PlayerFailure.create(RuntimeEnvironment.getApplication(), PlaybackHealth.KIND_STALLS);
+
+            controller.onHealthFailure(PlaybackHealth.KIND_STALLS, failure);
+            failure.record();
+
+            assertEquals(Collections.emptyList(), getActions(mLog.readAll().get(0)));
+            assertNull(getPlayerData().getTempVideoFormat());
+        } finally {
+            FormatAttempts.end(RuntimeEnvironment.getApplication());
+        }
+    }
+
+    /**
+     * The minimum's YouTube quality, whatever the video's shape: a 4:3 video's 960x720 is 720p, a Short's 720x1280 too
+     */
+    @Test
+    public void healthStallsMeasureTheMinimumAsYouTubeNamesIt() throws Exception {
+        List<FormatItem> fourThree = Arrays.asList(
+                videoFormat("vp09.00.41.08", "video/x-vnd.on2.vp9", 4_000_000, 1440, 1080),
+                videoFormat("vp09.00.31.08", "video/x-vnd.on2.vp9", 2_000_000, 960, 720),
+                videoFormat("vp09.00.30.08", "video/x-vnd.on2.vp9", 1_000_000, 640, 480));
+        assertEquals(720, lowerOnHealthStalls(479, fourThree).getHeight());
+
+        mLog = PlayerFailureLog.useForTesting(mFolder.newFolder());
+        List<FormatItem> portrait = Arrays.asList(
+                videoFormat("vp09.00.41.08", "video/x-vnd.on2.vp9", 4_000_000, 1080, 1920),
+                videoFormat("vp09.00.31.08", "video/x-vnd.on2.vp9", 2_000_000, 720, 1280),
+                videoFormat("vp09.00.30.08", "video/x-vnd.on2.vp9", 1_000_000, 480, 854));
+        assertEquals(1280, lowerOnHealthStalls(479, portrait).getHeight());
+    }
+
+    /**
+     * Frame drops on a video bigger than the display: not lowered to the display's size below the user's minimum
+     */
+    @Test
+    public void framesDroppedOnAVideoBiggerThanTheDisplayStayAtTheMinimum() throws Exception {
+        getPlayerData().setMinVideoHeight(1440);
+        List<FormatItem> formats = Arrays.asList(
+                ExoFormatItem.fromVideoSpec("3840,2160,60,vp9", false),
+                ExoFormatItem.fromVideoSpec("2560,1440,60,vp9", false),
+                ExoFormatItem.fromVideoSpec("1920,1080,60,vp9", false));
+        List<FormatItem> selected = new ArrayList<>();
+        TestController controller = new TestController(video("6J-bqpLI7CQ"), null, speedPlayerStub(formats, formats.get(0), 1, selected));
+        controller.mDisplaySize = 1920;
+        controller.onPlay();
+
+        dropFrames(controller);
+
+        assertFalse(getActions(mLog.readAll().get(0)).contains("lower_to_display"));
+        assertFalse(selected.contains(formats.get(2)));
+    }
+
+    /**
+     * A lowering for the line caps the next videos (see aLoweringForTheLineCapsTheNextVideosForAWhile): not below a minimum the user
+     * raised since
+     */
+    @Test
+    public void aLineCapBelowARaisedMinimumIsOver() throws Exception {
+        FormatItem saved = getPlayerData().getFormat(FormatItem.TYPE_VIDEO);
+        getPlayerData().setFormat(ExoFormatItem.fromVideoSpec("3840,2160,60,vp9", false));
+
+        try {
+            playingAt(18_000_000, 2_500);
+            Video first = video("0N4ujc0HJus");
+            TestController controller = new TestController(first, BITRATES, BITRATES.get(0));
+            controller.onNewVideo(first);
+            controller.onPlay();
+            PlayerFailure failure = PlayerFailure.create(RuntimeEnvironment.getApplication(), PlaybackHealth.KIND_STALLS);
+            controller.onHealthFailure(PlaybackHealth.KIND_STALLS, failure);
+            assertEquals(720, getPlayerData().getTempVideoFormat().getHeight());
+
+            getPlayerData().setTempVideoFormat(null);
+            getPlayerData().setMinVideoHeight(1080);
+            controller.mVideo = video("jNQXAC9IVRw");
             controller.onNewVideo(controller.mVideo);
             assertNull(getPlayerData().getTempVideoFormat());
         } finally {

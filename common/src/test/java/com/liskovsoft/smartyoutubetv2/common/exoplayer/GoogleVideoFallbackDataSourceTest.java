@@ -71,6 +71,29 @@ public class GoogleVideoFallbackDataSourceTest {
         assertEquals(hosts(GIVEN_HOST, GIVEN_HOST, FALLBACK_HOST, REDIRECTOR_HOST), mUpstream.hosts);
     }
 
+    /**
+     * A DASH segment ended for crawling (see CrawlCutDataSource): its rest is asked of the fallback host, as a SABR stream's moves to its
+     * next host
+     */
+    @Test
+    public void aCrawlCutLeavesTheHost() throws IOException {
+        mUpstream.failRead(GIVEN_HOST, new HttpDataSourceException(new CrawlCutException("crawled at 240 kbps (" + GIVEN_HOST + ")"), null,
+                HttpDataSourceException.TYPE_READ));
+        open(GIVEN);
+
+        try {
+            mDataSource.read(new byte[1], 0, 1);
+            fail();
+        } catch (HttpDataSourceException expected) {
+            // the error still reaches the loader, which tries the segment again from where it got to
+        }
+
+        mDataSource.close();
+        open(GIVEN);
+
+        assertEquals(hosts(GIVEN_HOST, FALLBACK_HOST), mUpstream.hosts);
+    }
+
     @Test
     public void readTimeoutLeavesTheHost() throws IOException {
         mUpstream.failRead(GIVEN_HOST, new HttpDataSourceException(new SocketTimeoutException(), null, HttpDataSourceException.TYPE_READ));

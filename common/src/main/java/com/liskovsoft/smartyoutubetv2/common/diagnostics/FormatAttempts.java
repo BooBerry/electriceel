@@ -20,13 +20,13 @@ import org.json.JSONObject;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Pattern;
 
 /**
@@ -215,9 +215,18 @@ public final class FormatAttempts {
     /**
      * Of the formats the stream played was made of, by their id (the itag): their average bitrate, from their size and length (see
      * #onFormats). The stream's, the Format's, is YouTube's "bitrate", nearer the peak: 104.7 Mbps for a 4K60 format the connection
-     * kept up with at 52.6 Mbps (CX17FXZW #15).
+     * kept up with at 52.6 Mbps (CX17FXZW #15). Read on the loads' threads too (see #getFormatAverageKbps).
      */
-    private static final Map<String, Integer> sAverageKbps = new HashMap<>();
+    private static final Map<String, Integer> sAverageKbps = new ConcurrentHashMap<>();
+    /**
+     * The responses ended for crawling lately, oldest first (see #onCrawlCut): a stall's (see #addStallDetails)
+     */
+    private static final ArrayDeque<CrawlCut> sCrawlCuts = new ArrayDeque<>();
+    /**
+     * A stall tells the crawling responses ended this long before it (see #addStallDetails)
+     */
+    private static final long CRAWL_CUTS_TOLD_MS = 2 * 60_000;
+    private static final int MAX_CRAWL_CUTS_KEPT = 8;
     /**
      * Why the next other formats are played (see #onSelected), and when it was told: null for none
      */
@@ -363,6 +372,10 @@ public final class FormatAttempts {
          * Why it began (see REASON_FIRST)
          */
         String reason = REASON_FIRST;
+        /**
+         * Its responses ended for crawling (see #onCrawlCut)
+         */
+        int crawlCuts;
 
         Attempt(@Nullable String video, @Nullable String audio) {
             this.trackVideo = video;
@@ -374,6 +387,29 @@ public final class FormatAttempts {
 
         boolean isSameFormats(Attempt other) {
             return Helpers.equals(trackVideo, other.trackVideo) && Helpers.equals(audio, other.audio);
+        }
+    }
+
+    /**
+     * A response ended for crawling (see #onCrawlCut)
+     */
+    private static final class CrawlCut {
+        final long atMs;
+        @Nullable
+        final String load;
+        final long kbps;
+        final long provenKbps;
+        /**
+         * Of its server, as an attempt's hosts: -1 when not known
+         */
+        final int server;
+
+        CrawlCut(long atMs, @Nullable String load, long kbps, long provenKbps, int server) {
+            this.atMs = atMs;
+            this.load = load;
+            this.kbps = kbps;
+            this.provenKbps = provenKbps;
+            this.server = server;
         }
     }
 
@@ -568,6 +604,42 @@ public final class FormatAttempts {
         if (last != null && last.source == sSource) {
             addHost(last.hosts, index + 1);
         }
+    }
+
+    /**
+     * A media response of the video crawled, and was ended where it got to for the rest to be asked for again (see the app's
+     * CrawlCutDataSource). On the player's thread.
+     *
+     * @param load e.g. "video chunk"
+     * @param kbps how fast it came over its last seconds
+     * @param provenKbps how fast the responses before it came
+     * @param host its server's
+     */
+    public static void onCrawlCut(@Nullable String load, long kbps, long provenKbps, @Nullable String host) {
+        if (sVideoId == null) {
+            return;
+        }
+
+        Attempt last = getLast();
+
+        if (last != null) {
+            last.crawlCuts++;
+        }
+
+        sCrawlCuts.addLast(new CrawlCut(sClock.now(), load, kbps, provenKbps, getHostNumber(host)));
+
+        while (sCrawlCuts.size() > MAX_CRAWL_CUTS_KEPT) {
+            sCrawlCuts.removeFirst();
+        }
+    }
+
+    /**
+     * Of the format the stream was made from, by its id (the itag): its average bitrate (see #onFormats), -1 when not known. On any thread.
+     */
+    public static int getFormatAverageKbps(@Nullable String id) {
+        Integer averageKbps = id != null ? sAverageKbps.get(id) : null;
+
+        return averageKbps != null ? averageKbps : -1;
     }
 
     /**
@@ -842,6 +914,42 @@ public final class FormatAttempts {
         if (last.audioHeadWaits > 0) {
             failure.detail("audioHeadWaits", last.audioHeadWaits);
         }
+
+        // A crawl ended lately: its rest was asked for again, and the stall came all the same
+        JSONArray crawlCuts = describeCrawlCuts(now);
+
+        if (crawlCuts != null) {
+            failure.detail("crawlCuts", crawlCuts);
+        }
+    }
+
+    /**
+     * The responses ended for crawling in the last CRAWL_CUTS_TOLD_MS, oldest first, as {load, agoMs, kbps, provenKbps, server}: null for
+     * none
+     */
+    @Nullable
+    private static JSONArray describeCrawlCuts(long now) {
+        JSONArray result = new JSONArray();
+
+        try {
+            for (CrawlCut cut : sCrawlCuts) {
+                if (now - cut.atMs > CRAWL_CUTS_TOLD_MS) {
+                    continue;
+                }
+
+                JSONObject item = new JSONObject();
+                item.put("load", nullable(cut.load));
+                item.put("agoMs", Math.max(0, now - cut.atMs));
+                item.put("kbps", cut.kbps);
+                item.put("provenKbps", cut.provenKbps);
+                item.put("server", cut.server > 0 ? cut.server : JSONObject.NULL);
+                result.put(item);
+            }
+        } catch (JSONException e) {
+            throw new IllegalStateException(e);
+        }
+
+        return result.length() > 0 ? result : null;
     }
 
     /**
@@ -1509,6 +1617,7 @@ public final class FormatAttempts {
 
         sHosts.clear();
         sSourceHosts = new ArrayList<>();
+        sCrawlCuts.clear();
         sHasFailed = false;
         sIsChangedSinceFailure = false;
         sIsLastFailed = false;
@@ -1732,9 +1841,8 @@ public final class FormatAttempts {
      */
     private static int getAverageKbps(@Nullable FormatItem item) {
         String id = item != null && item.getTrack() != null && item.getTrack().format != null ? item.getTrack().format.id : null;
-        Integer averageKbps = id != null ? sAverageKbps.get(id) : null;
 
-        return averageKbps != null ? averageKbps : -1;
+        return getFormatAverageKbps(id);
     }
 
     private static JSONObject toJson(Attempt attempt) throws JSONException {
@@ -1764,6 +1872,11 @@ public final class FormatAttempts {
         result.put("throughputKbps", attempt.loadMs > 0 ? attempt.loadedBytes * 8 / attempt.loadMs : JSONObject.NULL);
         result.put("videoBitrateKbps", attempt.videoBitrateKbps > 0 ? attempt.videoBitrateKbps : JSONObject.NULL);
         result.put("hosts", new JSONArray(attempt.hosts));
+
+        if (attempt.crawlCuts > 0) {
+            result.put("crawlCuts", attempt.crawlCuts);
+        }
+
         result.put("client", nullable(attempt.client));
         result.put("protocol", nullable(attempt.protocol));
         result.put("reason", attempt.reason);

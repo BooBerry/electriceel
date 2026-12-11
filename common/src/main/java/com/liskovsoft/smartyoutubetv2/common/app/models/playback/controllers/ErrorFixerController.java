@@ -291,14 +291,15 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
      */
     private static final int FRAME_DROP_VIDEOS = 2;
     /**
-     * The smallest size a step down for anything but the line's speed lowers to (see #lowerVideoFormat): 720p's longest side. For the
-     * speed, MIN_THROUGHPUT_SIZE.
+     * The lowest quality a step down for anything but the line's speed lowers to (see #lowerVideoFormat): 720p, or the user's minimum
+     * when higher (see PlayerData#getMinVideoHeight). For the speed, the user's minimum.
      */
-    private static final int MIN_LOWERED_SIZE = 1280;
+    private static final int MIN_LOWERED_HEIGHT = 720;
     /**
-     * The smallest size a connection too slow for 720p lowers to (see #lowerVideoFormat): 360p's longest side
+     * The least a format played below the user's minimum already (the user's pick of a lower one, a video with nothing higher) is
+     * lowered to for the line's speed, as every format was before the minimum was a setting (see #getMinLoweredHeight)
      */
-    private static final int MIN_THROUGHPUT_SIZE = 640;
+    private static final int BELOW_MINIMUM_LOWERED_HEIGHT = 360;
     /**
      * A lowering for the line's speed caps the videos opened this long after it (see applyLineCap)
      */
@@ -1127,9 +1128,9 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             return;
         }
 
-        // Nothing smaller allowed (720p, see lowerVideoFormat): the same size at a lower frame rate the video offers, else no fix.
-        // Another codec that dropped too went back and forth: S1AVSRBN's 720p60 videos went VP9 to AVC and back on the same video
-        // 8-10 s apart, 13 engine restarts in 4.5 h, while VP9 720p30 (offered for them) dropped 1 of 327 frames.
+        // Nothing smaller allowed (720p or the user's minimum, see lowerVideoFormat): the same size at a lower frame rate the video
+        // offers, else no fix. Another codec that dropped too went back and forth: S1AVSRBN's 720p60 videos went VP9 to AVC and back on
+        // the same video 8-10 s apart, 13 engine restarts in 4.5 h, while VP9 720p30 (offered for them) dropped 1 of 327 frames.
         int frameRate = applyLowerFrameRate(video, dropKinds);
 
         if (frameRate > 0) {
@@ -1740,6 +1741,12 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
                     failure.action("lower_quality").action("restart_engine");
                     mVideoLoaderController.restartEngine(failure.getKind());
                     return false;
+                } else if (isTooSlowToKeepUp() && isBelowMinimumOffered()) {
+                    // Its loads crawl, and only sizes below the user's minimum are lower (see PlayerData#getMinVideoHeight): the line,
+                    // not a client that hangs. Told why it doesn't play, and tried again later, as a format the user picked is.
+                    failure.action("too_slow_for_minimum");
+                    tellTooSlowForMinimum();
+                    delayMs = mStallRetries.next(getVideo().videoId);
                 } else {
                     // Also, some clients like ANDROID_REEL may just hang at start. The next client for this video only, as a SABR
                     // refusal's (see applySabrProtocolErrorAction): N888ND4C #4 switched the whole run off TV's SABR for a start that
@@ -3232,9 +3239,33 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         }
 
         mTooSlowToldVideoId = video.videoId;
+        MessageHelpers.showLongMessage(context, context.getString(R.string.msg_too_slow_for_format, getKeptUpSpeed()));
+    }
+
+    /**
+     * Too slow for the user's minimum resolution (see runLongBufferingAction): told once a video, as a format picked is (see
+     * tellTooSlowForPick), with the minimum and where it's set
+     */
+    private void tellTooSlowForMinimum() {
+        Video video = getVideo();
+        Context context = getContext();
+
+        if (video == null || context == null || isEmbedPlayer() || Helpers.equals(video.videoId, mTooSlowToldVideoId)) {
+            return;
+        }
+
+        mTooSlowToldVideoId = video.videoId;
+        MessageHelpers.showLongMessage(context, context.getString(R.string.msg_too_slow_for_minimum, getKeptUpSpeed(),
+                getPlayerData().getMinVideoHeight() + "p"));
+    }
+
+    /**
+     * The bitrate the connection keeps up with, e.g. "1.2 Mbps"; "?" when not known
+     */
+    private static String getKeptUpSpeed() {
         long keptUpKbps = FormatAttempts.getKeptUpKbps();
-        String speed = keptUpKbps > 0 ? String.format(Locale.US, "%.1f Mbps", keptUpKbps / 1000f) : "?";
-        MessageHelpers.showLongMessage(context, context.getString(R.string.msg_too_slow_for_format, speed));
+
+        return keptUpKbps > 0 ? String.format(Locale.US, "%.1f Mbps", keptUpKbps / 1000f) : "?";
     }
 
     /**
@@ -4983,9 +5014,9 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
 
     /**
      * See lowerVideoQuality(): the connection is too slow for the format (see FormatAttempts#isTooSlow), the biggest size down whose
-     * bitrate it keeps up with, down to 720p, not the next size down. 38SJBX4C #1: a 4K VP9 stalled at 479 kbps, was lowered to 1440p
-     * (8.9 Mbps, still ~18 times the connection), and the reload's first video chunk was still loading 18.4 s in when the user left.
-     * The next size down when the bitrate it keeps up with isn't known.
+     * bitrate it keeps up with, down to the user's minimum (see PlayerData#getMinVideoHeight), not the next size down. 38SJBX4C #1: a 4K
+     * VP9 stalled at 479 kbps, was lowered to 1440p (8.9 Mbps, still ~18 times the connection), and the reload's first video chunk was
+     * still loading 18.4 s in when the user left. The next size down when the bitrate it keeps up with isn't known.
      */
     private boolean lowerVideoQualityToThroughput() {
         return lowerVideoFormatToThroughput() != null;
@@ -5057,9 +5088,14 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
 
         int size = Math.max(videoFormat.getWidth(), videoFormat.getHeight());
         boolean isByThroughput = keptUpKbps > 0;
+        // The user's minimum: no lowering goes below it. Before the setting, a lowering for the line's speed went down to 360p, and the
+        // user who saw a 4K video go to 360p at its first stall played it at 4K by hand with no stall.
+        int minHeight = getMinLoweredHeight(videoFormat);
+        // 720p, or the user's minimum when higher: a step down for anything but the line's speed (e.g. a decoder's limit) stops there,
+        // and one for the speed tries the same size at a lower frame rate first (see the loop below)
+        int fpsFirstHeight = Math.max(MIN_LOWERED_HEIGHT, minHeight);
 
-        // Limit by 720p: a step down for anything but the line's speed (e.g. a decoder's limit) stops there. For the speed, see below.
-        if (size <= MIN_LOWERED_SIZE && !isByThroughput) {
+        if (getQualityHeight(videoFormat) <= fpsFirstHeight && !isByThroughput) {
             return null;
         }
 
@@ -5067,8 +5103,8 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         int lowerSize = -1;
         FormatItem lower = null;
 
-        if (size <= MIN_LOWERED_SIZE) {
-            // At 720p or below already: its own size first, at a lower frame rate (see the loop below)
+        if (getQualityHeight(videoFormat) <= fpsFirstHeight) {
+            // At 720p or the user's minimum or below already: its own size first, at a lower frame rate (see the loop below)
             lowerSize = size;
             lower = videoFormat;
         } else {
@@ -5088,16 +5124,21 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             }
 
             lower = findOfSize(videoFormats, lowerSize, playingCodec);
+
+            // Below the user's minimum (e.g. the display's size is, see applyDisplaySizeLowering)
+            if (lower == null || getQualityHeight(lower) < minHeight) {
+                return null;
+            }
         }
 
         boolean isSlower = false;
 
-        // Down to the biggest size whose bitrate the connection keeps up with. From 720p on, the same size at a lower frame rate first,
-        // then the size down, 360p the least: YAPGRCMY #109-#110, KWF356ZZ #8, N8TJN6Y6 #2 and 6EFMFJ69 #2-#3 stalled at 720p on lines
-        // too slow for it (1.5 Mbps against 720p60's 2.3), and were reloaded at 720p each time. The smallest of those when none fits.
-        // One whose bitrate isn't known is kept.
+        // Down to the biggest size whose bitrate the connection keeps up with. From 720p (or the user's minimum when higher) on, the same
+        // size at a lower frame rate first, then the size down, the user's minimum the least: YAPGRCMY #109-#110, KWF356ZZ #8, N8TJN6Y6 #2
+        // and 6EFMFJ69 #2-#3 stalled at 720p on lines too slow for it (1.5 Mbps against 720p60's 2.3), and were reloaded at 720p each
+        // time. The smallest of those when none fits. One whose bitrate isn't known is kept.
         while (isByThroughput && lower != null && isBeyond(lower, keptUpKbps)) {
-            if (lowerSize <= MIN_LOWERED_SIZE) {
+            if (getQualityHeight(lower) <= fpsFirstHeight) {
                 FormatItem slower = findSlowerOfSize(videoFormats, lower, playingCodec);
 
                 if (slower != null) {
@@ -5108,9 +5149,9 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             }
 
             int nextSize = findNextSizeDown(videoFormats, lowerSize);
-            FormatItem next = nextSize >= MIN_THROUGHPUT_SIZE ? findOfSize(videoFormats, nextSize, playingCodec) : null;
+            FormatItem next = nextSize > 0 ? findOfSize(videoFormats, nextSize, playingCodec) : null;
 
-            if (next == null) {
+            if (next == null || getQualityHeight(next) < minHeight) {
                 break;
             }
 
@@ -5167,6 +5208,12 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         FormatItem requested = getPlayerData().getFormat(FormatItem.TYPE_VIDEO);
 
         if (requested == null || getPlayerData().isVideoOff()) {
+            return;
+        }
+
+        // Below the least a lowering of what's asked for goes to now (the user's minimum, raised since the lowering): over
+        if (getQualityHeight(cap) < getMinLoweredHeight(requested)) {
+            mLineCap = null;
             return;
         }
 
@@ -5277,6 +5324,61 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         }
 
         return result;
+    }
+
+    /**
+     * Its quality as YouTube names it, whatever its shape (see TrackSelectorUtil#getQualityHeight): 720 for 1280x720 and 720x1280
+     */
+    private static int getQualityHeight(FormatItem format) {
+        return TrackSelectorUtil.getQualityHeight(format.getWidth(), format.getHeight());
+    }
+
+    /**
+     * The least a lowering from the format goes to: the user's minimum (see PlayerData#getMinVideoHeight), or
+     * BELOW_MINIMUM_LOWERED_HEIGHT for a format below it already, which the minimum doesn't hold. A format whose size isn't known (e.g.
+     * the auto quality asked for) isn't below it.
+     */
+    private int getMinLoweredHeight(FormatItem from) {
+        int minHeight = getPlayerData().getMinVideoHeight();
+        int height = getQualityHeight(from);
+
+        return height > 0 && height < minHeight ? Math.min(minHeight, BELOW_MINIMUM_LOWERED_HEIGHT) : minHeight;
+    }
+
+    /**
+     * A size smaller than the one playing is offered below the user's minimum (see PlayerData#getMinVideoHeight): what kept a lowering
+     * for the line's speed from going lower (see lowerVideoFormat)
+     */
+    private boolean isBelowMinimumOffered() {
+        if (getPlayer() == null) {
+            return false;
+        }
+
+        List<FormatItem> videoFormats = getPlayer().getVideoFormats();
+        FormatItem videoFormat = getPlayer().getVideoFormat();
+
+        if (videoFormats == null || videoFormat == null) {
+            return false;
+        }
+
+        int size = Math.max(videoFormat.getWidth(), videoFormat.getHeight());
+        int minHeight = getPlayerData().getMinVideoHeight();
+        int height = getQualityHeight(videoFormat);
+
+        // Played below the minimum already: the minimum isn't what holds it (see #getMinLoweredHeight)
+        if (height > 0 && height < minHeight) {
+            return false;
+        }
+
+        for (FormatItem format : videoFormats) {
+            int formatSize = Math.max(format.getWidth(), format.getHeight());
+
+            if (formatSize > 0 && formatSize < size && getQualityHeight(format) < minHeight) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
