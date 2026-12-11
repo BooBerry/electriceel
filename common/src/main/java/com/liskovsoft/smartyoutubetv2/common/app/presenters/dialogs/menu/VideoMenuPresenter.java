@@ -1095,7 +1095,9 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
             return;
         }
 
-        mVideo.isSubscribed = mVideo.isSubscribed || mVideo.belongsToSubscriptions() || mVideo.belongsToChannelUploads();
+        // A playlist (e.g. one of the Playlists section) is opened as channel uploads too, and its videos are of any channel. Assumed
+        // subscribed, the item offered Unsubscribe every time it was opened, whatever the last press had done.
+        mVideo.isSubscribed = mVideo.isSubscribed || mVideo.belongsToSubscriptions() || (mVideo.belongsToChannelUploads() && !mVideo.hasPlaylist());
 
         mDialogPresenter.appendSingleButton(
                 UiOptionItem.from(getContext().getString(
@@ -1139,6 +1141,7 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
                         getContext().getString(R.string.add_to_playback_queue),
                         optionItem -> {
                             mVideo.fromQueue = true;
+                            mVideo.isQueued = true;
                             playlist.add(mVideo);
                             if (mCallback != null) {
                                 mCallback.onItemAction(mVideo, VideoMenuCallback.ACTION_ADD_TO_QUEUE);
@@ -1172,6 +1175,7 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
                         getContext().getString(R.string.remove_from_playback_queue),
                         optionItem -> {
                             mVideo.fromQueue = false;
+                            mVideo.isQueued = false;
                             playlist.remove(mVideo);
                             if (mCallback != null) {
                                 mCallback.onItemAction(mVideo, VideoMenuCallback.ACTION_REMOVE_FROM_QUEUE);
@@ -1205,6 +1209,7 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
                         getContext().getString(R.string.play_next),
                         optionItem -> {
                             mVideo.fromQueue = true;
+                            mVideo.isQueued = true;
                             playlist.next(mVideo);
                             if (mCallback != null) {
                                 mCallback.onItemAction(mVideo, VideoMenuCallback.ACTION_PLAY_NEXT);

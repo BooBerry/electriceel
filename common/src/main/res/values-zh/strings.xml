@@ -708,6 +708,8 @@
   <string name="player_show_tooltips">显示按钮提示</string>
   <string name="action_like_unset">点赞已清除</string>
   <string name="action_dislike_unset">点踩已清除</string>
+  <string name="action_liked">已点赞</string>
+  <string name="action_disliked">已点踩</string>
   <string name="like_remove_like">点赞/取消点赞</string>
   <string name="various_buttons">主窗口顶部的按钮</string>
   <string name="not_compatible_with">与所选项不兼容</string>

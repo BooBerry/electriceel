@@ -698,6 +698,8 @@
   <string name="player_show_tooltips">Показване на надписи на бутони</string>
   <string name="action_like_unset">Харесване не е зададено</string>
   <string name="action_dislike_unset">Харесване не е зададено</string>
+  <string name="action_liked">Харесано</string>
+  <string name="action_disliked">Нехаресано</string>
   <string name="like_remove_like">Харесване/Премахване на харесването</string>
   <string name="various_buttons">Нехаресване не е зададено</string>
   <string name="not_compatible_with">Избраната опция не е съвместима с</string>

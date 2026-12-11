@@ -724,6 +724,8 @@
     <string name="player_show_tooltips">แสดงคำแนะนำของปุ่ม</string>
     <string name="action_like_unset">ยกเลิกการถูกใจแล้ว</string>
     <string name="action_dislike_unset">ยกเลิกการไม่ถูกใจแล้ว</string>
+    <string name="action_liked">ถูกใจแล้ว</string>
+    <string name="action_disliked">ไม่ถูกใจแล้ว</string>
     <string name="like_remove_like">ชอบ/เลิกชอบ</string>
     <string name="various_buttons">ปุ่มที่ด้านบนของหน้าต่างหลัก</string>
     <string name="not_compatible_with">ตัวเลือกที่เลือกไม่รองรับกับ</string>

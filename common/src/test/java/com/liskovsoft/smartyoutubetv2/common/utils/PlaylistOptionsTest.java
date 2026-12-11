@@ -21,6 +21,8 @@ import java.util.Arrays;
 import java.util.List;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 /**
  * The playlists of Add/Remove from playlist in the order picked in Sort options
@@ -70,6 +72,42 @@ public class PlaylistOptionsTest {
         assertEquals(mPlaylists, given);
     }
 
+    /**
+     * The player's Add to playlist button is on as the dialog shows the video's playlists checked: the one it's played from too,
+     * which YouTube doesn't mark as selected
+     */
+    @Test
+    public void inThePlaylistItsPlayedFrom() {
+        Video video = video();
+        video.playlistId = "PLzoo";
+
+        assertTrue(AppDialogUtil.isInAnyPlaylist(getContext(), video, mPlaylists));
+        assertTrue(isChecked(AppDialogUtil.createPlaylistOptions(getContext(), video, null, mPlaylists), "zoo"));
+    }
+
+    @Test
+    public void inAPlaylistYouTubeMarks() {
+        List<PlaylistInfo> playlists = Arrays.asList(playlist("WL", "Watch later"), playlist("PLmusic", "Music", true));
+
+        assertTrue(AppDialogUtil.isInAnyPlaylist(getContext(), video(), playlists));
+    }
+
+    @Test
+    public void inNoPlaylist() {
+        assertFalse(AppDialogUtil.isInAnyPlaylist(getContext(), video(), mPlaylists));
+        assertFalse(AppDialogUtil.isInAnyPlaylist(getContext(), video(), null));
+    }
+
+    private static boolean isChecked(List<OptionItem> options, String title) {
+        for (OptionItem option : options) {
+            if (title.equals(option.getTitle().toString())) {
+                return option.isSelected();
+            }
+        }
+
+        return false;
+    }
+
     private List<OptionItem> createOptions() {
         return AppDialogUtil.createPlaylistOptions(getContext(), video(), null, mPlaylists);
     }
@@ -91,6 +129,10 @@ public class PlaylistOptionsTest {
     }
 
     private static PlaylistInfo playlist(String id, String title) {
+        return playlist(id, title, false);
+    }
+
+    private static PlaylistInfo playlist(String id, String title, boolean isSelected) {
         return new PlaylistInfo() {
             @Override
             public String getTitle() {
@@ -104,7 +146,7 @@ public class PlaylistOptionsTest {
 
             @Override
             public boolean isSelected() {
-                return false;
+                return isSelected;
             }
 
             @Override

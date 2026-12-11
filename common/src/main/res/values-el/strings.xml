@@ -682,6 +682,8 @@
   <string name="player_show_tooltips">Εμφάνιση πληροφοριών κουμπιών</string>
   <string name="action_like_unset">αφαιρέθηκε \"μου αρέσει\"</string>
   <string name="action_dislike_unset">αφαιρέθηκε \"δεν μου αρέσει\"</string>
+  <string name="action_liked">προστέθηκε \"μου αρέσει\"</string>
+  <string name="action_disliked">προστέθηκε \"δεν μου αρέσει\"</string>
   <string name="like_remove_like">Μου αρέσει/Αφαίρεση του Μου αρέσει</string>
   <string name="various_buttons">Κουμπιά στο πάνω μέρος του κυρίως παραθύρου</string>
   <string name="not_compatible_with">Η επιλεγμένη ρύθμιση δεν είναι συμβατή με</string>

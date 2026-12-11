@@ -72,6 +72,10 @@ public class VideoStateController extends BasePlayerController {
     private boolean mIsStartPlayed;
     private long mSleepTimerStartMs;
     /**
+     * The sleep timer paused the video since the last key press (see checkSleepTimer)
+     */
+    private boolean mIsSleepTimerFired;
+    /**
      * Of the live stream in mLiveSegmentsVideoId: how long its segments are on its timeline (see setLiveSegmentDurationUs), -1 when not
      * known
      */
@@ -173,7 +177,7 @@ public class VideoStateController extends BasePlayerController {
         //    getPlayer().showOverlay(true);
         //}
 
-        mSleepTimerStartMs = System.currentTimeMillis();
+        resetSleepTimer();
     }
 
     @Override
@@ -191,7 +195,7 @@ public class VideoStateController extends BasePlayerController {
 
     @Override
     public boolean onKeyDown(int keyCode) {
-        mSleepTimerStartMs = System.currentTimeMillis();
+        resetSleepTimer();
 
         // Remove error msg if needed
         if (getPlayer() != null && getPlayerData().getSleepTimerHours() > 0) {
@@ -221,11 +225,33 @@ public class VideoStateController extends BasePlayerController {
         }
 
         float sleepHours = getPlayerData().getSleepTimerHours();
-        if (sleepHours > 0 && System.currentTimeMillis() - mSleepTimerStartMs > sleepHours * 60 * 60 * 1_000) {
+        boolean isExpired = sleepHours > 0 && System.currentTimeMillis() - mSleepTimerStartMs > sleepHours * 60 * 60 * 1_000;
+
+        // Once, not every minute after it: again only when the video was played since without a key press (e.g. from the phone)
+        if (isExpired && (!mIsSleepTimerFired || getPlayer().isPlaying())) {
+            mIsSleepTimerFired = true;
             getPlayer().setPlayWhenReady(false);
             getPlayer().setTitle(getContext().getString(R.string.player_sleep_timer)
                     + " (" + getContext().getResources().getQuantityString(R.plurals.hours, (int) sleepHours, Helpers.toString(sleepHours)) + ")");
             getPlayer().showOverlay(true);
+            allowSleep(true);
+        }
+    }
+
+    private void resetSleepTimer() {
+        mSleepTimerStartMs = System.currentTimeMillis();
+        mIsSleepTimerFired = false;
+    }
+
+    /**
+     * The screen isn't kept on while allowed: the device goes to its screensaver and standby (see ScreensaverManager#setSleepAllowed)
+     */
+    private void allowSleep(boolean allow) {
+        ScreensaverManager screensaverManager = getScreensaverManager();
+
+        if (screensaverManager != null) {
+            screensaverManager.setSleepAllowed(allow);
+        } else if (allow) {
             Helpers.enableScreensaver(getActivity());
         }
     }
@@ -282,6 +308,12 @@ public class VideoStateController extends BasePlayerController {
     public void onPlay() {
         mIsStartPlayed = true;
         setPlayEnabled(true);
+
+        // Played again after the sleep timer, e.g. from the phone: the screen is kept on as before
+        if (!isEmbedPlayer()) {
+            allowSleep(false);
+        }
+
         showHideScreensaver(false);
         // throttle seeking calls
         Utils.removeCallbacks(mUpdateHistory);

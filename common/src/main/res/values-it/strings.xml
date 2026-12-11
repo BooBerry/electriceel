@@ -726,6 +726,8 @@
     <string name="player_show_tooltips">Mostra le descrizioni dei pulsanti</string>
     <string name="action_like_unset">rimosso Mi piace</string>
     <string name="action_dislike_unset">rimosso Non mi piace</string>
+    <string name="action_liked">aggiunto Mi piace</string>
+    <string name="action_disliked">aggiunto Non mi piace</string>
     <string name="like_remove_like">Mi piace/Rimuovi Mi piace</string>
     <string name="various_buttons">Pulsanti nella parte superiore della finestra principale</string>
     <string name="not_compatible_with">L\'opzione selezionata non è compatibile con</string>

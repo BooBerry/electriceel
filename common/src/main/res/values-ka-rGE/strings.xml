@@ -729,6 +729,8 @@
   <string name="player_show_tooltips">ღილაკების მინიშნებების ჩვენება</string>
   <string name="action_like_unset">მოწონება წაიშალა</string>
   <string name="action_dislike_unset">წაშლილია დაწუნება</string>
+  <string name="action_liked">მოწონებულია</string>
+  <string name="action_disliked">დაწუნებულია</string>
   <string name="like_remove_like">მოწონება/მოწონების გაუქმება</string>
   <string name="various_buttons">ღილაკები მთავარი ფანჯრის ზედა ნაწილში</string>
   <string name="not_compatible_with">არჩეული ვარიანტი არათავსებადია</string>

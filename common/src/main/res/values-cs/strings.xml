@@ -730,6 +730,8 @@
     <string name="player_show_tooltips">Zobrazit nápovědu tlačítek</string>
     <string name="action_like_unset">"Líbí se" smazáno</string>
     <string name="action_dislike_unset">"Nelíbí se" smazáno</string>
+    <string name="action_liked">\"Líbí se\" přidáno</string>
+    <string name="action_disliked">\"Nelíbí se\" přidáno</string>
     <string name="like_remove_like">To se mi líbí/Odebrat To se mi líbí</string>
     <string name="various_buttons">Tlačítka v horní částí hlavního okna</string>
     <string name="not_compatible_with">Vybraná možnost není kompatibilní s</string>

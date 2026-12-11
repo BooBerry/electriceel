@@ -947,6 +947,8 @@
   <string name="unknown_source_error">未知來源錯誤</string>
   <string name="unknown_renderer_error">未知渲染器錯誤</string>
   <string name="action_dislike_unset">已移除不喜歡</string>
+  <string name="action_liked">已喜歡</string>
+  <string name="action_disliked">已不喜歡</string>
   <string name="like_remove_like">喜歡/取消喜歡</string>
   <string name="action_like_unset">已移除喜歡</string>
   <string name="add_device_view_description">若要連結裝置，請在手機的 YouTube 應用程式中「設定/在電視上觀看」區塊輸入此代碼\n注意：這僅適用於 Gboard 鍵盤！</string>

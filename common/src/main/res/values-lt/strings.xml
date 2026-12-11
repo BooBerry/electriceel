@@ -683,6 +683,8 @@
     <string name="player_show_tooltips">Rodyti mygtukų antraštes</string>
     <string name="action_like_unset">\„Patinka\“ paspaudimas atšauktas</string>
     <string name="action_dislike_unset">\„Nepatinka\“ paspaudimas atšauktas</string>
+    <string name="action_liked">Paspausta „Patinka“</string>
+    <string name="action_disliked">Paspausta „Nepatinka“</string>
     <string name="like_remove_like">Patinka/Pašalinti patinka</string>
     <string name="various_buttons">Įvairūs mygtukai</string>
     <string name="not_compatible_with">Pasirinktas variantas nesuderinamas su</string>

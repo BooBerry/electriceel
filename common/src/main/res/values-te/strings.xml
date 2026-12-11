@@ -727,6 +727,8 @@
     <string name="player_show_tooltips">బటన్ టూల్‌టిప్‌లను చూపండి</string>
     <string name="action_like_unset">లైక్ తీసివేయబడింది</string>
     <string name="action_dislike_unset">డిస్‌లైక్ తీసివేయబడింది</string>
+    <string name="action_liked">లైక్ చేయబడింది</string>
+    <string name="action_disliked">డిస్‌లైక్ చేయబడింది</string>
     <string name="like_remove_like">ఇష్టం/ఇష్టాన్ని తీసివేయి</string>
     <string name="various_buttons">ప్రధాన విండో పైభాగంలో బటన్‌లు</string>
     <string name="not_compatible_with">ఎంచుకున్న ఎంపిక దీనితో అనుకూలంగా లేదు</string>

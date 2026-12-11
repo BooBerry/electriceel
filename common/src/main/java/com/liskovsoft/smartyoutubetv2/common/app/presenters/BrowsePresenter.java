@@ -818,11 +818,11 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         updateSections();
     }
 
+    /**
+     * Saved also without the Browse screen (e.g. pinned from Search opened by a link or the voice search): the sidebar is made from
+     * the saved items when it opens (see initPinnedSections)
+     */
     public void pinItem(Video item) {
-        if (getView() == null) {
-            return;
-        }
-
         int idx = getSidebarService().addPinnedItem(item);
 
         createPinnedMapping(item);
@@ -836,8 +836,11 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
                 mSections.add(newSection);
             }
         }
-        // The error sections are shown first (see refreshSections)
-        getView().addSection(idx != -1 ? idx + mErrorSections.size() : -1, newSection);
+
+        if (getView() != null) {
+            // The error sections are shown first (see refreshSections)
+            getView().addSection(idx != -1 ? idx + mErrorSections.size() : -1, newSection);
+        }
     }
 
     public void pinItem(String title, int resId, ErrorFragmentData data) {

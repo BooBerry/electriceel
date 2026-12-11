@@ -3994,6 +3994,57 @@ public class ErrorFixerControllerTest {
     }
 
     /**
+     * An unexpected NPE (SABR's extractor throws one on a subtitle error) with the subtitles on: off for the video only. It turned them
+     * off in the settings for good, the subtitles per channel with them.
+     */
+    @Test
+    public void anUnexpectedNpeTurnsTheSubtitlesOffForTheVideoOnly() throws Exception {
+        boolean savedPerChannel = getPlayerData().isSubtitlesPerChannelEnabled();
+        FormatItem savedFormat = getPlayerData().getFormat(FormatItem.TYPE_SUBTITLE);
+        getPlayerData().setSubtitlesPerChannelEnabled(true);
+        getPlayerData().setFormat(ExoFormatItem.fromSubtitleParams("en"));
+        TestController controller = new TestController(video("eXUgFSMAd5U"), null, subtitledPlayerStub(new ArrayList<>()));
+
+        try {
+            controller.onEngineError(PlayerEventListener.ERROR_TYPE_UNEXPECTED, PlayerEventListener.RENDERER_INDEX_UNKNOWN,
+                    new NullPointerException());
+
+            List<String> actions = getActions(mLog.readAll().get(0));
+            assertTrue(actions.toString(), actions.contains("disable_subtitles_for_video"));
+            assertTrue(getPlayerData().isSubtitlesOffFor("eXUgFSMAd5U"));
+            assertTrue(getPlayerData().isSubtitlesPerChannelEnabled());
+            assertEquals("en", getPlayerData().getFormat(FormatItem.TYPE_SUBTITLE).getLanguage());
+        } finally {
+            getPlayerData().clearSubtitlesOffFor("eXUgFSMAd5U");
+            getPlayerData().setSubtitlesPerChannelEnabled(savedPerChannel);
+            getPlayerData().setFormat(savedFormat);
+        }
+    }
+
+    /**
+     * The same with the subtitles off: nothing of theirs is changed
+     */
+    @Test
+    public void anUnexpectedNpeWithTheSubtitlesOffLeavesTheirSettings() throws Exception {
+        boolean savedPerChannel = getPlayerData().isSubtitlesPerChannelEnabled();
+        getPlayerData().setSubtitlesPerChannelEnabled(true);
+        TestController controller = new TestController(video("eXUgFSMAd5U"), null, playerStub());
+
+        try {
+            controller.onEngineError(PlayerEventListener.ERROR_TYPE_UNEXPECTED, PlayerEventListener.RENDERER_INDEX_UNKNOWN,
+                    new NullPointerException());
+
+            List<String> actions = getActions(mLog.readAll().get(0));
+            assertFalse(actions.toString(), actions.contains("disable_subtitles") || actions.contains("disable_subtitles_for_video"));
+            assertFalse(getPlayerData().isSubtitlesOffFor("eXUgFSMAd5U"));
+            assertTrue(getPlayerData().isSubtitlesPerChannelEnabled());
+        } finally {
+            getPlayerData().clearSubtitlesOffFor("eXUgFSMAd5U");
+            getPlayerData().setSubtitlesPerChannelEnabled(savedPerChannel);
+        }
+    }
+
+    /**
      * A stall with the subtitles on and none of theirs loading: not theirs, they stay on. MZX5291X #108-#109 and 2M97DBJ5 (8 times)
      * turned them off in the settings for stalls on a video chunk.
      */

@@ -467,6 +467,8 @@
   <string name="internet_censorship">Kiểm Duyệt Mạng</string>
   <string name="openvpn_address_invalid">Địa chỉ cấu hình OpenVPN chưa được thiết lập.</string>
   <string name="action_dislike_unset">Đã xóa lượt không thích</string>
+  <string name="action_liked">Đã thích</string>
+  <string name="action_disliked">Đã không thích</string>
   <string name="like_remove_like">Thích/Bỏ thích</string>
   <string name="cancel_dialog">Hủy bỏ</string>
   <string name="ambilight_ratio_fix_desc">Sửa lỗi mất độ nghiêng ánh sáng. Sửa tỷ lệ khung hình không chính xác. Sửa ảnh chụp màn hình trống. Nhưng nó sẽ ảnh hưởng đến hiệu suất!</string>

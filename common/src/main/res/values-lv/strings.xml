@@ -727,6 +727,8 @@
     <string name="player_show_tooltips">Rādīt pogu padomus</string>
     <string name="action_like_unset">Noņemts patīk</string>
     <string name="action_dislike_unset">Noņemts nepatīk</string>
+    <string name="action_liked">Atzīmēts patīk</string>
+    <string name="action_disliked">Atzīmēts nepatīk</string>
     <string name="like_remove_like">Patīk/Noņemt patīk</string>
     <string name="various_buttons">Pogas galvenā loga augšdaļā</string>
     <string name="not_compatible_with">Izvēlētā opcija nav saderīga ar</string>

@@ -726,6 +726,8 @@
     <string name="player_show_tooltips">Düğme ipuçlarını göster</string>
     <string name="action_like_unset">Beğen</string>
     <string name="action_dislike_unset">Beğenme</string>
+    <string name="action_liked">Beğenildi</string>
+    <string name="action_disliked">Beğenilmedi</string>
     <string name="like_remove_like">Beğen/Beğeniyi kaldır</string>
     <string name="various_buttons">Ana pencerenin üst kısmındaki düğmeler</string>
     <string name="not_compatible_with">Seçilen seçenek şunlarla uyumlu değil:</string>

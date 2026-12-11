@@ -708,6 +708,8 @@
   <string name="player_show_tooltips">버튼 툴팁 표시</string>
   <string name="action_like_unset">좋아요 설정되지 않음</string>
   <string name="action_dislike_unset">싫어요 설정되지 않음</string>
+  <string name="action_liked">좋아요 표시함</string>
+  <string name="action_disliked">싫어요 표시함</string>
   <string name="like_remove_like">좋아요/좋아요 취소</string>
   <string name="various_buttons">기본 창 상단의 버튼</string>
   <string name="not_compatible_with">선택한 옵션은 다음과 호환되지 않습니다: </string>

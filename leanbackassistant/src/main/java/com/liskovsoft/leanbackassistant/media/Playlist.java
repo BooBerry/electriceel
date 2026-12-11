@@ -224,7 +224,7 @@ public final class Playlist {
                         Helpers.toString(v.getSecondTitle()),
                         v.getDurationMs(),
                         v.getBackgroundImageUrl(),
-                        v.getCardImageUrl(),
+                        WidescreenThumbnail.of(v.getCardImageUrl()), // published as 16:9 (see below)
                         ServiceHelper.videoIdToFullUrl(v.getVideoId()),
                         null,
                         false,

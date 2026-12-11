@@ -731,6 +731,8 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="player_show_tooltips">הצגת תיאורי כלים של לחצנים</string>
     <string name="action_like_unset">\'אהבתי\' הוסר</string>
     <string name="action_dislike_unset">\'לא אהבתי\' הוסר</string>
+    <string name="action_liked">\'אהבתי\' נוסף</string>
+    <string name="action_disliked">\'לא אהבתי\' נוסף</string>
     <string name="like_remove_like">לייק/ביטול לייק</string>
     <string name="various_buttons">לחצנים בחלק העליון של החלון הראשי</string>
     <string name="not_compatible_with">לאפשרות שנבחרה אין תאימות עם</string>

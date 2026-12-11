@@ -171,6 +171,9 @@ public class GDriveBackupManager {
                     if (names == null)
                         return;
 
+                    // A backup without accounts doesn't sign the user out
+                    RestoredAccounts accounts = RestoredAccounts.takeOut(mContext);
+
                     // remove old data
                     for (String dataDir : mDataDirs) {
                         FileHelpers.delete(dataDir);
@@ -185,6 +188,8 @@ public class GDriveBackupManager {
                         DriveService.getFile(Uri.parse(String.format("%s/%s", backupDir, name)))
                                 .blockingSubscribe(inputStream -> FileHelpers.copy(inputStream, new File(mSharedPrefs, fixAltPackageName(name))));
                     }
+
+                    accounts.putBack();
 
                     // NOTE: Don't restart the app, just kill. The reboot will broke the files.
                     // To apply settings we need to kill the app
@@ -206,6 +211,8 @@ public class GDriveBackupManager {
                     FileHelpers.copy(inputStream, zipFile);
 
                     File sharedPrefs = new File(mSharedPrefs);
+                    // A backup without accounts doesn't sign the user out
+                    RestoredAccounts accounts = RestoredAccounts.takeOut(mContext);
 
                     // remove old data
                     for (String dataDir : mDataDirs) {
@@ -218,6 +225,7 @@ public class GDriveBackupManager {
                         ZipHelper.unzipToFolder(zipFile, sharedPrefs);
                     }
                     fixFileNames(sharedPrefs);
+                    accounts.putBack();
 
                     // NOTE: Don't restart the app, just kill. The reboot will broke the files.
                     // To apply settings we need to kill the app

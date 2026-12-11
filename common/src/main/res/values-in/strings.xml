@@ -711,6 +711,8 @@
   <string name="player_show_tooltips">Tampilkan tooltip tombol</string>
   <string name="action_like_unset">Suka dihapus</string>
   <string name="action_dislike_unset">Tidak suka dihapus</string>
+  <string name="action_liked">Disukai</string>
+  <string name="action_disliked">Tidak disukai</string>
   <string name="like_remove_like">Suka/Hapus suka</string>
   <string name="various_buttons">Tombol di bagian atas jendela utama</string>
   <string name="not_compatible_with">Opsi yang dipilih tidak kompatibel dengan</string>

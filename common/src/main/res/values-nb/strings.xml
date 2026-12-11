@@ -735,6 +735,8 @@
     <string name="player_show_tooltips">Vis verktøytips for knapper</string>
     <string name="action_like_unset">fjernet «liker»</string>
     <string name="action_dislike_unset">fjernet «liker ikke»</string>
+    <string name="action_liked">markert «liker»</string>
+    <string name="action_disliked">markert «liker ikke»</string>
     <string name="like_remove_like">Liker/Fjern liker</string>
     <string name="not_compatible_with">Valgt alternativ er ikke kompatibelt med</string>
     <string name="subtitle_position">Forskyvning av undertekst nederst</string>

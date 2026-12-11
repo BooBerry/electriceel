@@ -735,6 +735,8 @@
     <string name="player_show_tooltips">Afișare sfaturi ecran buton</string>
     <string name="action_like_unset">apreciere eliminată</string>
     <string name="action_dislike_unset">neapreciere eliminată</string>
+    <string name="action_liked">apreciere adăugată</string>
+    <string name="action_disliked">neapreciere adăugată</string>
     <string name="like_remove_like">Îmi place/Elimină Îmi place</string>
     <string name="various_buttons">Butoanele din partea de sus a ferestrei principale</string>
     <string name="not_compatible_with">Opțiunea selectată nu este compatibilă cu</string>

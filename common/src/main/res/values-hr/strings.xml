@@ -685,6 +685,8 @@
     <string name="player_show_tooltips">Prikaži opise tipki</string>
     <string name="action_like_unset">Sviđa mi se, uklonjeno</string>
     <string name="action_dislike_unset">Ne sviđa mi se, uklonjeno</string>
+    <string name="action_liked">Sviđa mi se, dodano</string>
+    <string name="action_disliked">Ne sviđa mi se, dodano</string>
     <string name="like_remove_like">Sviđa mi se/Ukloni sviđanje</string>
     <string name="various_buttons">Tipke na vrhu glavnog prozora</string>
     <string name="not_compatible_with">Odabrana mogućnost nije kompatibilna s</string>

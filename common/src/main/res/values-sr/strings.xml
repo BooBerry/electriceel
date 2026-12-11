@@ -798,6 +798,8 @@
     <string name="player_show_tooltips">Прикажи описе дугмића</string>
     <string name="action_like_unset">Свиђање искључено</string>
     <string name="action_dislike_unset">Несвиђање искључено</string>
+    <string name="action_liked">Свиђање укључено</string>
+    <string name="action_disliked">Несвиђање укључено</string>
     <string name="like_remove_like">Свиђа ми се/Уклони свиђање</string>
     <string name="not_compatible_with">Изабрана опција не иде са</string>
     <string name="enter_value">Унесите неку вредност</string>

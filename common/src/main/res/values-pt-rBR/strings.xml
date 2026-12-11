@@ -725,6 +725,8 @@
   <string name="player_show_tooltips">Exibir rótulos de dicas nos botões</string>
   <string name="action_like_unset">Gostei removido</string>
   <string name="action_dislike_unset">Não Gostei removido</string>
+  <string name="action_liked">Gostei adicionado</string>
+  <string name="action_disliked">Não Gostei adicionado</string>
   <string name="like_remove_like">Gostei/Remover gostei</string>
   <string name="various_buttons">Botões no topo da janela principal</string>
   <string name="not_compatible_with">A opção selecionada não é compatível</string>
