@@ -2001,6 +2001,58 @@ public class AutoFrameRateControllerTest {
         assertEquals(0, controller.getUnconfirmedSwitches());
     }
 
+    /**
+     * Audit fix: onInit() gives AutoFrameRateHelper the app context even when AFR starts off (without reading the display),
+     * so isSupportedAsRead() / HQ dialog AFR options and enabling AFR later work on the first video.
+     */
+    @Test
+    public void afrIsSupportedAfterOnInitWithAfrOff() throws Exception {
+        AutoFrameRateHelper.resetInstance();
+        setDisplayRates(60f, 50f);
+        getPlayerData().setAfrEnabled(false);
+        TestController controller = new TestController(true);
+        controller.mActivity = Robolectric.buildActivity(Activity.class).setup().get();
+
+        controller.onInit();
+
+        assertNull(AutoFrameRateHelper.instance(null).getOriginalMode());
+        assertTrue(AutoFrameRateHelper.instance(null).isSupportedAsRead());
+    }
+
+    /**
+     * Audit fix: dropping playback blocks on player close does not restore a pending play state from the previous load.
+     */
+    @Test
+    public void droppingPlaybackBlocksOnFinishDoesNotRestorePendingPlayState() throws Exception {
+        TestController controller = new TestController(true);
+        controller.mIsModeSwitchComing = true;
+        controller.mSkipApply = true;
+        controller.onVideoLoaded(null);
+        controller.getStateController().restorePlayState();
+        mPlayWhenReady.clear();
+
+        controller.onFinish();
+
+        assertTrue(mPlayWhenReady.isEmpty());
+    }
+
+    /**
+     * Audit fix: dropping playback blocks on video switch does not restore the previous video's pending play state.
+     */
+    @Test
+    public void droppingPlaybackBlocksOnNewVideoDoesNotRestorePendingPlayState() throws Exception {
+        TestController controller = new TestController(true);
+        controller.mIsModeSwitchComing = true;
+        controller.mSkipApply = true;
+        controller.onVideoLoaded(null);
+        controller.getStateController().restorePlayState();
+        mPlayWhenReady.clear();
+
+        controller.onNewVideo(new Video());
+
+        assertTrue(mPlayWhenReady.isEmpty());
+    }
+
     private void keepModeSetUp(boolean keepMode) throws Exception {
         getPlayerData().setAfrEnabled(true);
         getPlayerData().setAfrKeepModeEnabled(keepMode);
