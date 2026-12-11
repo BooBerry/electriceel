@@ -601,9 +601,13 @@
   <string name="keyword_filter_voice_unavailable">ورودی صوتی در این دستگاه در دسترس نیست</string>
   <string name="keyword_filter_voice_error">ورودی صوتی ناموفق بود (خطای %d)</string>
   <string name="keyword_filter_type">نوشتن کلیدواژه</string>
-  <string name="keyword_filter_type_hint">یک یا چند واژه، مثلاً گربه‌های بامزه</string>
+  <string name="keyword_filter_type_hint">جدا شده با ویرگول، مثلاً گربه‌های بامزه، asmr</string>
   <string name="keyword_filter_no_word">یک واژه وارد کنید</string>
   <string name="keyword_filter_hiding">ویدیوهای دارای \"%s\" پنهان می‌شوند</string>
+  <plurals name="keyword_filter_hiding_count">
+    <item quantity="one">ویدیوها با %d کلیدواژه پنهان می‌شوند</item>
+    <item quantity="other">ویدیوها با %d کلیدواژه پنهان می‌شوند</item>
+  </plurals>
   <string name="keyword_filter_no_keywords">هنوز کلیدواژه‌ای نیست</string>
   <string name="keyword_filter_hide_words">پنهان کردن ویدیوهایی با یک واژه در عنوان</string>
   <string name="keyword_filter_words_description">%s. واژه تیک‌خورده ویدیوهایی را که آن را در عنوان دارند پنهان می‌کند.</string>

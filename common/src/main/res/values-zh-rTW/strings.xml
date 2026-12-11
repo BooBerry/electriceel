@@ -608,9 +608,12 @@
   <string name="keyword_filter_voice_unavailable">這部裝置不支援語音輸入</string>
   <string name="keyword_filter_voice_error">語音輸入失敗（錯誤 %d）</string>
   <string name="keyword_filter_type">輸入關鍵字</string>
-  <string name="keyword_filter_type_hint">一個或多個字詞，例如：搞笑貓咪</string>
+  <string name="keyword_filter_type_hint">以逗號分隔，例如：搞笑貓咪，asmr</string>
   <string name="keyword_filter_no_word">請輸入字詞</string>
   <string name="keyword_filter_hiding">正在隱藏包含「%s」的影片</string>
+  <plurals name="keyword_filter_hiding_count">
+    <item quantity="other">正在依 %d 個關鍵字隱藏影片</item>
+  </plurals>
   <string name="keyword_filter_no_keywords">尚無關鍵字</string>
   <string name="keyword_filter_hide_words">依標題中的字詞隱藏影片</string>
   <string name="keyword_filter_words_description">%s。勾選的字詞會隱藏標題中含有它的影片。</string>

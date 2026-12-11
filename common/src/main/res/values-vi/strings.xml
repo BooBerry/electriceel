@@ -603,9 +603,12 @@
   <string name="keyword_filter_voice_unavailable">Thiết bị này không hỗ trợ nhập bằng giọng nói</string>
   <string name="keyword_filter_voice_error">Nhập bằng giọng nói thất bại (lỗi %d)</string>
   <string name="keyword_filter_type">Nhập một từ khóa</string>
-  <string name="keyword_filter_type_hint">Một hoặc nhiều từ, ví dụ: mèo hài hước</string>
+  <string name="keyword_filter_type_hint">Phân tách bằng dấu phẩy, ví dụ: mèo hài hước, asmr</string>
   <string name="keyword_filter_no_word">Hãy nhập một từ</string>
   <string name="keyword_filter_hiding">Đang ẩn video có \"%s\"</string>
+  <plurals name="keyword_filter_hiding_count">
+    <item quantity="other">Đang ẩn video theo %d từ khóa</item>
+  </plurals>
   <string name="keyword_filter_no_keywords">Chưa có từ khóa nào</string>
   <string name="keyword_filter_hide_words">Ẩn video có từ trong tiêu đề</string>
   <string name="keyword_filter_words_description">%s. Từ đã chọn sẽ ẩn các video có từ đó trong tiêu đề.</string>

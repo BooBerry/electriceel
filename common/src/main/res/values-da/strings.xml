@@ -606,9 +606,13 @@
   <string name="keyword_filter_voice_unavailable">Stemmeinput er ikke tilgængeligt på denne enhed</string>
   <string name="keyword_filter_voice_error">Stemmeinput mislykkedes (fejl %d)</string>
   <string name="keyword_filter_type">Skriv et nøgleord</string>
-  <string name="keyword_filter_type_hint">Et eller flere ord, f.eks. sjove katte</string>
+  <string name="keyword_filter_type_hint">Adskilt med komma, f.eks. sjove katte, asmr</string>
   <string name="keyword_filter_no_word">Indtast et ord</string>
   <string name="keyword_filter_hiding">Skjuler videoer med \"%s\"</string>
+  <plurals name="keyword_filter_hiding_count">
+    <item quantity="one">Skjuler videoer med %d nøgleord</item>
+    <item quantity="other">Skjuler videoer med %d nøgleord</item>
+  </plurals>
   <string name="keyword_filter_no_keywords">Ingen nøgleord endnu</string>
   <string name="keyword_filter_hide_words">Skjul videoer med et ord i titlen</string>
   <string name="keyword_filter_words_description">%s. Et markeret ord skjuler de videoer, der har det i titlen.</string>

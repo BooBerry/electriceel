@@ -632,9 +632,12 @@
   <string name="keyword_filter_voice_unavailable">此设备不支持语音输入</string>
   <string name="keyword_filter_voice_error">语音输入失败（错误 %d）</string>
   <string name="keyword_filter_type">输入关键词</string>
-  <string name="keyword_filter_type_hint">一个或多个词，例如：搞笑猫咪</string>
+  <string name="keyword_filter_type_hint">用逗号分隔，例如：搞笑猫咪，asmr</string>
   <string name="keyword_filter_no_word">请输入一个词</string>
   <string name="keyword_filter_hiding">正在隐藏包含“%s”的视频</string>
+  <plurals name="keyword_filter_hiding_count">
+    <item quantity="other">正在按 %d 个关键词隐藏视频</item>
+  </plurals>
   <string name="keyword_filter_no_keywords">暂无关键词</string>
   <string name="keyword_filter_hide_words">按标题中的词隐藏视频</string>
   <string name="keyword_filter_words_description">%s。勾选的词会隐藏标题中含有它的视频。</string>

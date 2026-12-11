@@ -671,9 +671,13 @@
     <string name="mic_permission_needed">Voice input needs the microphone</string>
     <string name="mic_permission_settings">Voice input needs the microphone: allow it in the app\'s permissions</string>
     <string name="keyword_filter_type">Type a keyword</string>
-    <string name="keyword_filter_type_hint">One or more words, e.g. funny cats</string>
+    <string name="keyword_filter_type_hint">Comma-separated, e.g. funny cats, asmr</string>
     <string name="keyword_filter_no_word">Enter a word</string>
     <string name="keyword_filter_hiding">Hiding videos with \"%s\"</string>
+    <plurals name="keyword_filter_hiding_count">
+        <item quantity="one">Hiding videos with %d keyword</item>
+        <item quantity="other">Hiding videos with %d keywords</item>
+    </plurals>
     <string name="keyword_filter_no_keywords">No keywords yet</string>
     <string name="keyword_filter_hide_words">Hide videos with a title word</string>
     <string name="keyword_filter_words_description">%s. A checked word hides the videos with it in the title.</string>

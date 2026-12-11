@@ -574,9 +574,14 @@
     <string name="keyword_filter_voice_unavailable">Гласовни унос није доступан на овом уређају</string>
     <string name="keyword_filter_voice_error">Гласовни унос није успео (грешка %d)</string>
     <string name="keyword_filter_type">Укуцај кључну реч</string>
-    <string name="keyword_filter_type_hint">Једна или више речи, нпр. смешне мачке</string>
+    <string name="keyword_filter_type_hint">Одвојене зарезом, нпр. смешне мачке, asmr</string>
     <string name="keyword_filter_no_word">Унесите реч</string>
     <string name="keyword_filter_hiding">Скривају се видеи са \"%s\"</string>
+    <plurals name="keyword_filter_hiding_count">
+        <item quantity="one">Скривају се видеи са кључним речима: %d</item>
+        <item quantity="few">Скривају се видеи са кључним речима: %d</item>
+        <item quantity="other">Скривају се видеи са кључним речима: %d</item>
+    </plurals>
     <string name="keyword_filter_no_keywords">Још нема кључних речи</string>
     <string name="keyword_filter_hide_words">Сакриј видее са речју у наслову</string>
     <string name="keyword_filter_words_description">%s. Означена реч скрива видее који је имају у наслову.</string>
