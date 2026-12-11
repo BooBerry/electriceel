@@ -787,6 +787,25 @@
     <string name="rename_playlist">Rename playlist</string>
     <string name="copy_playlist_to_youtube">Copy to YouTube</string>
     <string name="copied_to_youtube">Copied to YouTube</string>
+    <string name="merge_playlist">Merge playlist</string>
+    <string name="merge_playlist_into">Merge \"%s\" into</string>
+    <string name="merge_playlist_confirm">Add the videos of \"%1$s\" to \"%2$s\"?</string>
+    <string name="merging_playlist">Adding the videos to \"%s\"…</string>
+    <string name="merge_playlist_empty">\"%s\" has no videos</string>
+    <string name="merge_playlist_all_there">\"%s\" has all the videos already</string>
+    <string name="no_youtube_playlists">No playlists on YouTube to merge into</string>
+    <plurals name="merge_playlist_added">
+        <item quantity="one">Added %1$d video to \"%2$s\"</item>
+        <item quantity="other">Added %1$d videos to \"%2$s\"</item>
+    </plurals>
+    <plurals name="merge_playlist_existing">
+        <item quantity="one">%d was there already</item>
+        <item quantity="other">%d were there already</item>
+    </plurals>
+    <plurals name="merge_playlist_failed">
+        <item quantity="one">%d couldn\'t be added</item>
+        <item quantity="other">%d couldn\'t be added</item>
+    </plurals>
     <string name="export_playlists">Export playlists</string>
     <string name="playlists_on_youtube">Playlists on YouTube</string>
     <string name="playlists_on_this_device">Playlists on this device</string>

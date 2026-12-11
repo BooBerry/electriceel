@@ -682,6 +682,49 @@ public class MainUIDataTest {
         assertTrue(getData().isMenuItemEnabled(MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_ITEM_REFRESH_SECTION));
     }
 
+    /**
+     * Of a playlist kept on this device, in the Playlists section only, like Copy to YouTube
+     */
+    @Test
+    public void mergePlaylistIsInThePlaylistsMenuByDefault() {
+        assertTrue(getData().isMenuItemEnabled(MainUIData.MENU_PLAYLISTS, MainUIData.MENU_ITEM_MERGE_PLAYLIST));
+        assertMenus(MainUIData.MENU_ITEM_MERGE_PLAYLIST, MainUIData.MENU_PLAYLISTS);
+    }
+
+    @Test
+    public void mergePlaylistComesAfterCopyToYouTube() {
+        MainUIData data = getData();
+
+        assertEquals(data.getMenuItemIndex(MainUIData.MENU_PLAYLISTS, MainUIData.MENU_ITEM_COPY_PLAYLIST_TO_YOUTUBE) + 1,
+                data.getMenuItemIndex(MainUIData.MENU_PLAYLISTS, MainUIData.MENU_ITEM_MERGE_PLAYLIST));
+    }
+
+    /**
+     * Saved before there was one: it's new to the Playlists menu, on there and right after Copy to YouTube
+     */
+    @Test
+    public void mergePlaylistIsAddedToTheSavedPlaylistsMenuOn() {
+        SavedMenus saved = SavedMenus.oldDefaults();
+        saved.orders.get(MainUIData.MENU_PLAYLISTS).remove((Long) MainUIData.MENU_ITEM_MERGE_PLAYLIST);
+        saved.items[MainUIData.MENU_PLAYLISTS] &= ~MainUIData.MENU_ITEM_MERGE_PLAYLIST;
+        saved.save();
+
+        MainUIData data = getData();
+
+        assertTrue(data.isMenuItemEnabled(MainUIData.MENU_PLAYLISTS, MainUIData.MENU_ITEM_MERGE_PLAYLIST));
+        assertEquals(data.getMenuItemIndex(MainUIData.MENU_PLAYLISTS, MainUIData.MENU_ITEM_COPY_PLAYLIST_TO_YOUTUBE) + 1,
+                data.getMenuItemIndex(MainUIData.MENU_PLAYLISTS, MainUIData.MENU_ITEM_MERGE_PLAYLIST));
+    }
+
+    @Test
+    public void mergePlaylistTurnedOffStaysOff() {
+        getData().setMenuItemDisabled(MainUIData.MENU_PLAYLISTS, MainUIData.MENU_ITEM_MERGE_PLAYLIST);
+        ShadowLooper.shadowMainLooper().idle();
+        MainUIData.resetInstanceForTesting();
+
+        assertFalse(getData().isMenuItemEnabled(MainUIData.MENU_PLAYLISTS, MainUIData.MENU_ITEM_MERGE_PLAYLIST));
+    }
+
     @Test
     public void subscriptionGroupIsTheItemOfItsProvider() {
         for (ContextMenuProvider provider : new ContextMenuManager(RuntimeEnvironment.getApplication()).getProviders()) {
