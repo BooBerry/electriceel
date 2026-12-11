@@ -162,7 +162,7 @@ public class DefaultSabrChunkSource implements SabrChunkSource {
      */
     private long nextLiveLoadTimeMs = C.TIME_UNSET;
     /**
-     * Of a stream that isn't live: the next init chunk's request isn't sent before (elapsed realtime), see maybeWaitForInit
+     * The next init chunk's request isn't sent before (elapsed realtime), see maybeWaitForInit
      */
     private long nextInitLoadTimeMs = C.TIME_UNSET;
     /**
@@ -732,10 +732,12 @@ public class DefaultSabrChunkSource implements SabrChunkSource {
      * names (each start of a WEB stream on a DuneHD, KKSJMSQX: 0 KB, 3.6 to 4.6 s with no row, then the last 8 waits kept, asked about
      * 60 ms apart, counting down to the moment the media came). The chunk source asks for the init segment again as soon as the answer
      * ends (see getNextChunk), and each time gets the same: the next request waits what was asked for. A wait over MAX_INIT_WAIT_MS
-     * fails the load instead (see SabrExtractorInput). A live stream's has its own wait (see maybeWaitForLiveSegment).
+     * fails the load instead (see SabrExtractorInput). A live stream's init too: its own wait is for its media chunks only (see
+     * maybeWaitForLiveSegment), and a live stream opened at its head whose inits were answered with no init segment and a 5 s wait
+     * asked again at once, 332 requests in 7.4 s, till the user left (electriceel FD9EZWET, RP4vFAkGZTU).
      */
     private void maybeWaitForInit(RepresentationHolder representationHolder) {
-        if (sabrStream == null || manifest.isLive() || representationHolder.extractorWrapper == null
+        if (sabrStream == null || representationHolder.extractorWrapper == null
                 || representationHolder.extractorWrapper.getSampleFormats() != null) {
             return; // the init segment came
         }

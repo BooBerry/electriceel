@@ -80,6 +80,11 @@ public final class FormatAttempts {
      */
     public static final String REASON_DISPLAY_SIZE = "display_size";
     /**
+     * A lower format the app picked in the player that plays, for stalls or frame drops (see ErrorFixerController#setLowerFormat): not
+     * the user's pick of a moment before, whose reason it read as within SELECTED_REASON_MS (0MN3HFCF #2)
+     */
+    public static final String REASON_LOWERED = "lowered";
+    /**
      * A reason told before the tracks change (see #onSelected) is theirs this long: a pick of the formats playing changes nothing
      */
     private static final long SELECTED_REASON_MS = 10_000;
@@ -150,6 +155,12 @@ public final class FormatAttempts {
      * Slower than the format plays by this much or more: far too slow for it (see #isFarTooSlow)
      */
     private static final int FAR_TOO_SLOW_RATIO = 4;
+    /**
+     * A format that played this long on loads that came this many times faster than it plays, all in all, isn't on a line too slow
+     * for it (see #isSlowedAfterLongPlay)
+     */
+    private static final long LONG_PLAY_MS = 10 * 60_000;
+    private static final int LONG_PLAY_FAST_RATIO = 3;
     /**
      * Buffering, a load in flight with no byte for this long has stopped (see #isLoadStopped)
      */
@@ -933,6 +944,23 @@ public final class FormatAttempts {
         long throughputKbps = getRecentThroughputKbps(last, sClock.now());
 
         return throughputKbps >= 0 && throughputKbps * FAR_TOO_SLOW_RATIO < neededKbps;
+    }
+
+    /**
+     * The format tried has played LONG_PLAY_MS or more, and its segments came LONG_PLAY_FAST_RATIO times faster than it plays or more
+     * over all of that: slower than it plays now (see #isTooSlow), the stream slowed, not the line (see
+     * ErrorFixerController#onHealthFailure). AQ20EQG9 #1, QC3559PG #1-#2: 25.5 and 21 Mbps over 45 min and 2.5 h of a 4.3 Mbps
+     * format, then 1.4 and 3.8 Mbps. False when unknown.
+     */
+    public static boolean isSlowedAfterLongPlay() {
+        Attempt last = getLast();
+        int neededKbps = getNeededKbps(last);
+
+        if (last == null || neededKbps <= 0 || last.loadMs <= 0 || getPlayedMs() < LONG_PLAY_MS) {
+            return false;
+        }
+
+        return last.loadedBytes * 8 / last.loadMs >= (long) neededKbps * LONG_PLAY_FAST_RATIO;
     }
 
     /**

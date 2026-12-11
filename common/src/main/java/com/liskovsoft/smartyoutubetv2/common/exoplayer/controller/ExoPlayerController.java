@@ -864,6 +864,9 @@ public class ExoPlayerController implements Player.EventListener {
             if (isDropsAtHold) {
                 mHealth.onDropsAtHold();
             }
+
+            // Reported once more after a report that got no fix: they went on in the same play (see PlaybackHealth#onDropsUnfixed)
+            failure.detail("dropsAgain", mHealth.isDropsReportedAgain() ? true : null);
         }
 
         // A tunneled decoder shows the frames itself: where it's at against the position (see TunneledFrames)
@@ -894,6 +897,13 @@ public class ExoPlayerController implements Player.EventListener {
         try {
             // A fix, with its actions recorded (see ErrorFixerController#onHealthFailure)
             mEventListener.onHealthFailure(kind, failure);
+
+            // Drops that went on past any hold, and nothing was done about them: counted again, and lowered if they go on. Not one
+            // skip to a keyframe, a jump in the picture.
+            if (PlaybackHealth.KIND_FRAME_DROPS.equals(kind) && failure.getActions().isEmpty()
+                    && !Boolean.TRUE.equals(failure.getDetail("oneSkip"))) {
+                mHealth.onDropsUnfixed();
+            }
         } finally {
             // Recorded as before whatever the fix did
             failure.record();

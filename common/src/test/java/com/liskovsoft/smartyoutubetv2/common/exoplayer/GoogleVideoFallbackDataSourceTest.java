@@ -110,6 +110,19 @@ public class GoogleVideoFallbackDataSourceTest {
         assertFalse(GoogleVideoHosts.isNetworkFailed(GIVEN));
     }
 
+    /**
+     * Q8RKTFP7 #2-#4: a media server answered 503 for a video's audio, and was asked again. Its own failure: the next server at once.
+     */
+    @Test
+    public void aServerErrorLeavesTheHost() {
+        mUpstream.fail(GIVEN_HOST, new InvalidResponseCodeException(503, null, Collections.emptyMap(), null));
+        openFailing(GIVEN);
+
+        open(GIVEN);
+
+        assertEquals(hosts(GIVEN_HOST, FALLBACK_HOST), mUpstream.hosts);
+    }
+
     @Test
     public void offlineFailuresKeepTheHostAndMarkNothing() {
         ValidatedNetwork.setSupplier(() -> false);

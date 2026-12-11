@@ -1,5 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers;
 
+import android.os.SystemClock;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -56,6 +57,10 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
     private final Runnable mApplyAfrStop = this::applyAfrStop;
     private boolean mIsPlay;
     private boolean mIsHeld;
+    /**
+     * Since when the playback is held (elapsed realtime, see holdPlayback)
+     */
+    private long mHeldSinceMs;
     private boolean mIsHeldPlay;
     private final Runnable mReleasePlayback = () -> releasePlayback(VideoStarts.MODE_SWITCH_TIMED_OUT);
     private VideoStateController mStateController;
@@ -267,9 +272,12 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
             return;
         }
 
+        long nowMs = SystemClock.elapsedRealtime();
+
         if (!mIsHeld) {
             VideoStarts.onModeSwitchStart(); // a video starting waits for it
             mIsHeld = true;
+            mHeldSinceMs = nowMs;
             mIsHeldPlay = mStateController.isPlayEnabled(); // the pause below clears it
             mStateController.blockPlay(true);
             getPlayer().setPlayWhenReady(false);
@@ -277,8 +285,12 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
 
         Utils.removeCallbacks(mReleasePlayback);
         // The display may never report it: on one that didn't for the last switches, no longer than the stall it holds for
-        Utils.postDelayed(mReleasePlayback, getUnconfirmedSwitches() >= UNCONFIRMED_SWITCHES ? UNCONFIRMED_MODE_SWITCH_TIMEOUT_MS
-                : MODE_SWITCH_TIMEOUT_MS);
+        long timeoutMs = getUnconfirmedSwitches() >= UNCONFIRMED_SWITCHES ? UNCONFIRMED_MODE_SWITCH_TIMEOUT_MS : MODE_SWITCH_TIMEOUT_MS;
+        // Held already (e.g. from the start, and the switch is asked for now): the timeout is the hold's, not begun again at each
+        // call, with the time of a switch's stall left at least. FD9EZWET 5GGmGihSd6s: held at the start, asked again 2 s in, and a
+        // switch the display never reported kept a start with its first frame decoded waiting 7.0 s.
+        long leftMs = Math.max(UNCONFIRMED_MODE_SWITCH_TIMEOUT_MS, timeoutMs - (nowMs - mHeldSinceMs));
+        Utils.postDelayed(mReleasePlayback, Math.min(timeoutMs, leftMs));
     }
 
     /**

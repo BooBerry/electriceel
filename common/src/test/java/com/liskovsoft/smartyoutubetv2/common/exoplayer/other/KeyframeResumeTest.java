@@ -1,5 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.common.exoplayer.other;
 
+import org.junit.Before;
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
@@ -10,6 +11,41 @@ import static org.junit.Assert.assertTrue;
  * A resume goes back to the keyframe before its position only when the decoder would take longer to get there than going back costs
  */
 public class KeyframeResumeTest {
+    @Before
+    public void setUp() {
+        KeyframeResume.resetForTesting();
+    }
+
+    /**
+     * MR5Y9GWG: the TV's AVC decoder took 56 frames 1067 ms to get to a resume's position. Told "319 ms to go" by the usual pace, the
+     * next resume of the run is told by the device's own, and goes back to its keyframe.
+     */
+    @Test
+    public void theDevicesPaceToldByAResumeIsTheNextOnesUsual() {
+        assertEquals(319, KeyframeResume.getRemainingMs(2_340, 24, 1080, 3, 0));
+        assertFalse(KeyframeResume.isWorthIt(2_340, 24, 1080, 3, 0));
+
+        KeyframeResume.onReached(1080, 56, 1_067);
+
+        assertEquals(1_013, KeyframeResume.getRemainingMs(2_340, 24, 1080, 3, 0));
+        assertTrue(KeyframeResume.isWorthIt(2_340, 24, 1080, 3, 0));
+        // Of its size: a larger video's is its own
+        assertEquals(505, KeyframeResume.getRemainingMs(2_340, 24, 2160, 0, 0));
+    }
+
+    /**
+     * KX3NEPNX: 29 frames took 1588 ms with the first chunk still loading. The least told is the decoder's, and too few frames tell none.
+     */
+    @Test
+    public void aResumeThatWaitedForItsMediaIsntTheDecodersPace() {
+        KeyframeResume.onReached(1080, 29, 1_588);
+        KeyframeResume.onReached(1080, 60, 300);
+        KeyframeResume.onReached(1080, 10, 5_000);
+
+        // 5 ms a frame: the 60 frames of a second
+        assertEquals(300, KeyframeResume.getRemainingMs(1_000, 60, 1080, 0, 0));
+    }
+
     /**
      * 6EZTNXBF: a 1080p60 resume 967 ms past its keyframe. Its 58 frames took 320 ms to decode, and going back to the keyframe made it
      * play 282 ms later.

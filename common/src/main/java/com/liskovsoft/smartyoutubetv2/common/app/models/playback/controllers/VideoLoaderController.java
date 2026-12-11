@@ -216,6 +216,12 @@ public class VideoLoaderController extends BasePlayerController {
      */
     private String mKnownPickVideoId;
     /**
+     * The client remembered for the video in mKnownPickVideoId from a run or an opening before, asked first at this opening (see
+     * applyKnownClientPick): null when it had none, or was moved since (see pickNextClientForVideo)
+     */
+    @Nullable
+    private String mKnownPickClient;
+    /**
      * The client the video was moved to (see pickNextClientForVideo), remembered for it once it plays there (see confirmClientPick)
      */
     private String mPendingPick;
@@ -1259,8 +1265,65 @@ public class VideoLoaderController extends BasePlayerController {
         mPendingPickVideoId = video.videoId;
         YouTubeServiceManager.instance().pickClient(video.videoId, next);
         mKnownPickVideoId = video.videoId;
+        mKnownPickClient = null;
 
         return next;
+    }
+
+    /**
+     * The client the video's formats came from is one a fix moved it to in this opening (see pickNextClientForVideo), not yet played
+     * there: the error fixer goes on from it for this video (see ErrorFixerController#applyAttestationWallSwitch)
+     */
+    boolean isMovedForVideo() {
+        Video video = getVideo();
+        String client = getFormatClient();
+
+        return video != null && client != null && client.equals(mPendingPick) && Helpers.equals(video.videoId, mPendingPickVideoId);
+    }
+
+    /**
+     * The client the video's formats came from is the video's own, not the order's first: picked for it in the player (see pickClient),
+     * or remembered from a run or an opening before and asked first at this one (see applyKnownClientPick). It failed the video (see
+     * ErrorFixerController#applyClientPickDrop): the pick is dropped, and its next formats are asked of the order's clients, from the
+     * run's first. One picked in the player stays the one picked, so the user is told which client played it instead (see
+     * showPickedClientFallback). Not one a fix moved it to in this opening (see isMovedForVideo): the error fixer goes on from that.
+     * The caller reloads it.
+     *
+     * @return the client dropped, null when the formats' client isn't such a pick
+     */
+    @Nullable
+    String dropClientPick() {
+        Video video = getVideo();
+        String client = getFormatClient();
+
+        if (video == null || video.videoId == null || client == null) {
+            return null;
+        }
+
+        List<String> order = MediaServiceData.instance().getClientOrder();
+
+        // The order's first is the run's as much as the video's
+        if (!order.isEmpty() && client.equals(order.get(0))) {
+            return null;
+        }
+
+        boolean isPickedInPlayer = client.equals(getPickedClient());
+        boolean isRemembered = client.equals(mKnownPickClient) && video.videoId.equals(mKnownPickVideoId);
+
+        if (!isPickedInPlayer && !isRemembered) {
+            return null;
+        }
+
+        Log.d(TAG, "%s failed on %s, the video's own client: asked of the order's clients again", video.videoId, client);
+        mKnownPickClient = null;
+        VideoClientPicks.forget(getContext(), video.videoId);
+        YouTubeServiceManager.instance().clearPickedClient();
+        // The formats kept are the dropped client's, and the reload would take them again (the service drops them when a client is
+        // picked, see FormatInfoWrapper#pickClient, not when the pick is cleared): the same client, the same failure, and its fix the
+        // run's
+        YouTubeServiceManager.instance().invalidateFormatCache();
+
+        return client;
     }
 
     /**
@@ -1383,6 +1446,7 @@ public class VideoLoaderController extends BasePlayerController {
         }
 
         mKnownPickVideoId = video.videoId;
+        mKnownPickClient = null;
 
         if (video.videoId.equals(mPickedClientVideoId)) {
             return;
@@ -1393,6 +1457,7 @@ public class VideoLoaderController extends BasePlayerController {
         if (client != null && MediaServiceData.instance().getClientOrder().contains(client)) {
             Log.d(TAG, "%s was moved to %s before: asked of it first", video.videoId, client);
             YouTubeServiceManager.instance().pickClient(video.videoId, client);
+            mKnownPickClient = client;
         }
     }
 

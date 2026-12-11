@@ -366,6 +366,7 @@
     <string name="msg_device_refuses_audio">The device refuses to play sound. Restart the device to fix it.</string>
     <string name="msg_attestation_sign_in">YouTube stopped this video on every client to check that you\'re not a bot. Sign in to play it.</string>
     <string name="msg_refused_on_every_client">YouTube refused this video on every client tried: %s. Try it again later.</string>
+    <string name="msg_servers_unreachable">This video\'s servers can\'t be reached from this network right now. Trying again…</string>
     <string name="msg_too_slow_for_format">The connection (%s) is too slow for the quality picked. Pick a lower one to play it.</string>
     <string name="msg_attestation_wall">YouTube stopped this video on every client to check that you\'re not a bot. Try it again later.</string>
     <string name="video_preset_disabled">Without preset</string>
