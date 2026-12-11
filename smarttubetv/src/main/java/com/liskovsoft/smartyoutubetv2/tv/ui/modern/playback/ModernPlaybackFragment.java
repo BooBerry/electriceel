@@ -179,6 +179,10 @@ public class ModernPlaybackFragment extends PlaybackFragment {
     }
 
     private void focusPlayPause() {
+        if (isSuggestionsShown()) {
+            return;
+        }
+
         View playPause = findPlayPause(getView());
 
         if (playPause != null) {
@@ -191,6 +195,10 @@ public class ModernPlaybackFragment extends PlaybackFragment {
      * presenter gives it back when they fade out, see PlaybackTransportRowPresenter#onReappear), so nothing moves.
      */
     private void focusProgress() {
+        if (isSuggestionsShown()) {
+            return;
+        }
+
         View progress = getView() != null ? getView().findViewById(R.id.playback_progress) : null;
 
         if (progress != null && !progress.hasFocus()) {

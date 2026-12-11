@@ -105,6 +105,7 @@ public abstract class MaxControlsVideoPlayerGlue<T extends PlayerAdapter>
                 viewHolder.setLiveButtonEnabled(isLiveButtonEnabled());
                 viewHolder.setSeekUiListener(MaxControlsVideoPlayerGlue.this);
                 viewHolder.setQualityInfo(mQualityInfo);
+                viewHolder.setQualityBadgesShown(isQualityBadgesShown());
                 viewHolder.setQualityBadges(mQualityBadges);
                 viewHolder.setDateVisibility(isControlsVisible());
                 viewHolder.setPlayerPlaying(isPlaying());
@@ -125,12 +126,29 @@ public abstract class MaxControlsVideoPlayerGlue<T extends PlayerAdapter>
         return rowPresenter;
     }
 
+    protected boolean isQualityBadgesShown() {
+        return false;
+    }
+
+    private void updateQualityBadges() {
+        ViewHolder viewHolder = getTransportViewHolder();
+
+        if (viewHolder != null) {
+            viewHolder.setQualityBadgesShown(isQualityBadgesShown());
+            viewHolder.setQualityBadges(mQualityBadges);
+        }
+    }
+
     @Override
     public void setControlsVisibility(boolean show) {
         super.setControlsVisibility(show);
 
         if (getTransportViewHolder() != null) {
             getTransportViewHolder().setDateVisibility(show);
+        }
+
+        if (show) {
+            updateQualityBadges();
         }
     }
 
@@ -146,10 +164,7 @@ public abstract class MaxControlsVideoPlayerGlue<T extends PlayerAdapter>
     @Override
     public void setQualityBadges(List<String> badges) {
         mQualityBadges = badges;
-
-        if (getTransportViewHolder() != null) {
-            getTransportViewHolder().setQualityBadges(badges);
-        }
+        updateQualityBadges();
     }
 
     @Override
