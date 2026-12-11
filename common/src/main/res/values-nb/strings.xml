@@ -250,6 +250,7 @@
     <string name="hide_none_account">Skjul \"%1$s\" i kontoknappen (%2$s)</string>
     <string name="git_repository">Git-repositorium</string>
     <string name="hide_content_mixes">Mikser</string>
+    <string name="hide_content_stations">Stasjoner</string>
     <string name="hide_content_watched">Sette videoer</string>
     <string name="hide_content_upcoming">Kommende</string>
     <string name="hide_content_duplicates">Duplikater</string>
@@ -1014,6 +1015,7 @@
     <string name="video_disabled">Video deaktivert</string>
     <string name="applying_fix">Ikke lukk avspilleren. Kjører fiks …</string>
     <string name="hide_mixes">Skjul Mikser</string>
+    <string name="hide_stations">Skjul stasjoner</string>
     <string name="player_global_focus_desc">Denne funksjonen påvirker hvilken avspillerknapp som får fokus når du navigerer mellom knapprader i avspilleren</string>
     <string name="disable_network_error_fixing">Deaktiver automatisk retting av nettverksfeil</string>
     <string name="disable_network_error_fixing_desc">Du må sannsynligvis aktivere dette alternativet hvis du bruker en VPN</string>

@@ -314,6 +314,7 @@
     <string name="hide_none_account">Sembunyikan \"%1$s\" pada butang akaun (%2$s)</string>
     <string name="git_repository">Repositori Git</string>
     <string name="hide_content_mixes">Campuran</string>
+    <string name="hide_content_stations">Stesen</string>
     <string name="hide_content_watched">Video yang telah ditonton</string>
     <string name="hide_content_upcoming">Akan datang</string>
     <string name="hide_content_duplicates">Pendua</string>
@@ -1037,6 +1038,7 @@
     <string name="video_disabled">Video dilumpuhkan</string>
     <string name="applying_fix">Jangan tutup pemain. Sedang menggunakan pembetulan…</string>
     <string name="hide_mixes">Sembunyikan Campuran</string>
+    <string name="hide_stations">Sembunyikan Stesen</string>
     <string name="player_global_focus_desc">Ciri ini mempengaruhi butang pemain yang akan menerima fokus semasa menavigasi antara baris butang pemain</string>
     <string name="disable_network_error_fixing">Lumpuhkan pembetulan ralat rangkaian automatik</string>
     <string name="disable_network_error_fixing_desc">Anda mungkin perlu mendayakan pilihan ini jika anda menggunakan VPN</string>

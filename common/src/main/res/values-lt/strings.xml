@@ -308,6 +308,7 @@
     <string name="hide_none_account">Slėpti „%1$s“ paskyros mygtuke (%2$s)</string>
     <string name="git_repository">Git saugykla</string>
     <string name="hide_content_mixes">Rinkiniai</string>
+    <string name="hide_content_stations">Stotys</string>
     <string name="hide_content_watched">Peržiūrėti vaizdo įrašai</string>
     <string name="hide_content_upcoming">Būsimi</string>
     <string name="hide_content_duplicates">Dublikatai</string>
@@ -1087,6 +1088,7 @@
     <string name="video_disabled">Vaizdas išjungtas</string>
     <string name="applying_fix">Neuždarykite grotuvo. Taikoma pataisa…</string>
     <string name="hide_mixes">Slėpti mišinius</string>
+    <string name="hide_stations">Slėpti stotis</string>
     <string name="player_global_focus_desc">Ši funkcija veikia, kuris grotuvo mygtukas gaus fokusą naršant tarp grotuvo mygtukų eilučių</string>
     <string name="disable_network_error_fixing">Išjungti automatinį tinklo klaidų taisymą</string>
     <string name="disable_network_error_fixing_desc">Tikriausiai šią parinktį reikės įjungti, jei naudojate VPN</string>

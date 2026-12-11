@@ -316,6 +316,7 @@
   <string name="hide_none_account">\"%1$s\"-ის დამალვა ანგარიშის ღილაკში (%2$s)</string>
   <string name="git_repository">Git რეპოზიტორი</string>
   <string name="hide_content_mixes">მიქსები</string>
+  <string name="hide_content_stations">სადგურები</string>
   <string name="hide_content_watched">ნანახი ვიდეოები</string>
   <string name="hide_content_upcoming">მოსალოდნელი</string>
   <string name="hide_content_duplicates">დუბლიკატები</string>
@@ -1029,6 +1030,7 @@
   <string name="video_disabled">ვიდეო გამორთულია</string>
   <string name="applying_fix">არ დახუროთ ფლეერი. მიმდინარეობს შესწორების გამოყენება…</string>
   <string name="hide_mixes">მიქსების დამალვა</string>
+  <string name="hide_stations">სადგურების დამალვა</string>
   <string name="player_global_focus_desc">ეს ფუნქცია გავლენას ახდენს იმაზე, თუ რომელ დამკვრელის ღილაკს ექნება ფოკუსი დამკვრელის ღილაკების რიგებს შორის ნავიგაციისას</string>
   <string name="disable_network_error_fixing">ქსელური შეცდომების ავტომატური გასწორების გამორთვა</string>
   <string name="disable_network_error_fixing_desc">თუ VPN-ს იყენებთ, ალბათ ამ პარამეტრის ჩართვა დაგჭირდებათ</string>

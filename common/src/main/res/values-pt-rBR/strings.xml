@@ -316,6 +316,7 @@
   <string name="hide_none_account">Ocultar \"%1$s\" no botão de conta (%2$s)</string>
   <string name="git_repository">Repositório Git</string>
   <string name="hide_content_mixes">Mixes</string>
+  <string name="hide_content_stations">Estações</string>
   <string name="hide_content_watched">Vídeos assistidos</string>
   <string name="hide_content_upcoming">Em breve</string>
   <string name="hide_content_duplicates">Duplicados</string>
@@ -1023,6 +1024,7 @@
   <string name="video_disabled">Vídeo desabilitado</string>
   <string name="applying_fix">Atenção: Não pressione voltar e/ou não feche o reprodutor (player) de vídeos enquanto são aplicadas as correções! Aplicando as correções…</string>
   <string name="hide_mixes">Ocultar Mixagens</string>
+  <string name="hide_stations">Ocultar estações</string>
   <string name="player_global_focus_desc">Este recurso afeta qual botão do reprodutor (player) de vídeo receberá o foco ao navegar entre as linhas de botões do reprodutor (player) de vídeo</string>
   <string name="disable_network_error_fixing">Desativar correção automática de erros de rede</string>
   <string name="disable_network_error_fixing_desc">Talvez essa funcionalidade não funcione se você estiver usando uma VPN</string>

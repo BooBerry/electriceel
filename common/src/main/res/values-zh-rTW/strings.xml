@@ -304,6 +304,7 @@
   <string name="hide_none_account">帳戶按鈕略過「%1$s」（%2$s）</string>
   <string name="git_repository">Git 存放區</string>
   <string name="hide_content_mixes">合輯</string>
+  <string name="hide_content_stations">電台</string>
   <string name="hide_content_watched">已觀看的影片</string>
   <string name="hide_content_upcoming">即將播出</string>
   <string name="hide_content_duplicates">重複項目</string>
@@ -984,6 +985,7 @@
   <string name="fullscreen_mode">全螢幕模式（無系統列）</string>
   <string name="header_sports">體育</string>
   <string name="hide_mixes">隱藏合輯</string>
+  <string name="hide_stations">隱藏電台</string>
   <string name="import_subscriptions_group">匯入</string>
   <string name="keep_finished_activities">保留已完成的畫面</string>
   <string name="lb_playback_controls_closed_captioning_disable">停用隱藏式字幕</string>

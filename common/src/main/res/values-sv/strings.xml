@@ -316,6 +316,7 @@
   <string name="hide_none_account">Dölj \"%1$s\" i kontoknappen (%2$s)</string>
   <string name="git_repository">Git-förråd</string>
   <string name="hide_content_mixes">Mixar</string>
+  <string name="hide_content_stations">Stationer</string>
   <string name="hide_content_watched">Visade videor</string>
   <string name="hide_content_upcoming">Kommande</string>
   <string name="hide_content_duplicates">Dubbletter</string>
@@ -1032,6 +1033,7 @@
   <string name="video_disabled">Video inaktiverad</string>
   <string name="applying_fix">Stäng inte spelaren. Åtgärden tillämpas …</string>
   <string name="hide_mixes">Dölj mixar</string>
+  <string name="hide_stations">Dölj stationer</string>
   <string name="player_global_focus_desc">Denna funktion påverkar vilken knapp i spelaren som får fokus när du navigerar mellan spelarens knapprader</string>
   <string name="disable_network_error_fixing">Inaktivera att nätverksfel åtgärdas automatiskt</string>
   <string name="disable_network_error_fixing_desc">Du behöver troligen aktivera det här alternativet om du använder VPN</string>

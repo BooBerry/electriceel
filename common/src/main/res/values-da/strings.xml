@@ -407,6 +407,7 @@
   <string name="hide_none_account">Skjul \"%1$s\" i kontoknappen (%2$s)</string>
   <string name="git_repository">Git-repository</string>
   <string name="hide_content_mixes">Mix</string>
+  <string name="hide_content_stations">Stationer</string>
   <string name="hide_content_watched">Sete videoer</string>
   <string name="hide_content_upcoming">Kommende</string>
   <string name="hide_content_duplicates">Dubletter</string>
@@ -1009,6 +1010,7 @@
   <string name="video_disabled">Video deaktiveret</string>
   <string name="applying_fix">Luk ikke afspilleren. Anvender rettelsen…</string>
   <string name="hide_mixes">Skjul mixes</string>
+  <string name="hide_stations">Skjul stationer</string>
   <string name="player_global_focus_desc">Denne funktion påvirker, hvilken knap får fokus, når man navigerer mellem rækker af afspillerknapper.</string>
   <string name="disable_network_error_fixing">Deaktiver automatisk rettelse af netværksfejl</string>
   <string name="disable_network_error_fixing_desc">Du skal sikkert aktivere denne indstilling, hvis du bruger en VPN.</string>

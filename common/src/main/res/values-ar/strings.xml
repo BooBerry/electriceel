@@ -311,6 +311,7 @@
   <string name="hide_none_account">إخفاء \"%1$s\" من زر الحساب (%2$s)</string>
   <string name="git_repository">مستودع Git</string>
   <string name="hide_content_mixes">المزيج</string>
+  <string name="hide_content_stations">المحطات</string>
   <string name="hide_content_watched">الفيديوهات التي تمت مشاهدتها</string>
   <string name="hide_content_upcoming">القادمة</string>
   <string name="hide_content_duplicates">المكررات</string>
@@ -1036,6 +1037,7 @@
   <string name="play_from_start">التشغيل من البداية</string>
   <string name="player_chapter_notification2">الانتقال إلى الفصل التالي بالنقر على الإشعار</string>
   <string name="hide_mixes">إخفاء Mixes</string>
+  <string name="hide_stations">إخفاء المحطات</string>
   <string name="import_subscriptions_group">استيراد</string>
   <string name="lb_playback_controls_closed_captioning_disable">إيقاف الترجمة والشرح</string>
   <string name="lb_playback_controls_closed_captioning_enable">تمكين الترجمة والشرح</string>

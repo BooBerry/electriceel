@@ -320,6 +320,7 @@
     <string name="hide_none_account">Skryť „%1$s“ v tlačidle účtu (%2$s)</string>
     <string name="git_repository">Repozitár Git</string>
     <string name="hide_content_mixes">Mixy</string>
+    <string name="hide_content_stations">Stanice</string>
     <string name="hide_content_watched">Pozreté videá</string>
     <string name="hide_content_upcoming">Nadchádzajúce</string>
     <string name="hide_content_duplicates">Duplikáty</string>
@@ -1027,6 +1028,7 @@
     <string name="video_disabled">Video zakázané</string>
     <string name="applying_fix">Nezatvárajte prehrávač. Aplikuje sa oprava…</string>
     <string name="hide_mixes">Skryť mixy</string>
+    <string name="hide_stations">Skryť stanice</string>
     <string name="player_global_focus_desc">Táto funkcia ovplyvňuje, ktoré tlačidlo prehrávača bude aktívne pri prechádzaní medzi riadkami tlačidiel prehrávača</string>
     <string name="disable_network_error_fixing">Zakázať automatickú opravu chýb siete</string>
     <string name="disable_network_error_fixing_desc">Ak používate sieť VPN, pravdepodobne budete musieť povoliť túto možnosť</string>

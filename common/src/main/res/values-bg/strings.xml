@@ -301,6 +301,7 @@
   <string name="hide_none_account">Скриване на \"%1$s\" от бутона за акаунт (%2$s)</string>
   <string name="git_repository">Git хранилище</string>
   <string name="hide_content_mixes">Миксове</string>
+  <string name="hide_content_stations">Станции</string>
   <string name="hide_content_watched">Гледани видеоклипове</string>
   <string name="hide_content_upcoming">Предстоящи</string>
   <string name="hide_content_duplicates">Дубликати</string>
@@ -1032,6 +1033,7 @@
   <string name="video_disabled">Видеото е изключено</string>
   <string name="applying_fix">Не затваряйте плейъра. Прилага се поправката…</string>
   <string name="hide_mixes">Скриване на миксове</string>
+  <string name="hide_stations">Скриване на станции</string>
   <string name="player_global_focus_desc">Тази функция определя кой бутон на плейъра получава фокус при придвижване между редовете с бутони</string>
   <string name="disable_network_error_fixing">Изключване на автоматичното отстраняване на мрежови грешки</string>
   <string name="disable_network_error_fixing_desc">Вероятно ще трябва да включите тази опция, ако използвате VPN</string>

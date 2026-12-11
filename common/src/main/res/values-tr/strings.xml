@@ -316,6 +316,7 @@
     <string name="hide_none_account">Hesap düğmesinde \"%1$s\" gizlensin (%2$s)</string>
     <string name="git_repository">Git deposu</string>
     <string name="hide_content_mixes">Karışık listeler</string>
+    <string name="hide_content_stations">İstasyonlar</string>
     <string name="hide_content_watched">İzlenen videolar</string>
     <string name="hide_content_upcoming">Yaklaşanlar</string>
     <string name="hide_content_duplicates">Yinelenenler</string>
@@ -1032,6 +1033,7 @@
     <string name="video_disabled">Video devre dışı</string>
     <string name="applying_fix">Oynatıcıyı kapatmayın. Düzeltme uygulanıyor…</string>
     <string name="hide_mixes">Karışımları gizle</string>
+    <string name="hide_stations">İstasyonları gizle</string>
     <string name="player_global_focus_desc">Bu özellik, oynatıcı düğmeleri sıraları arasında gezinirken hangi oynatıcı düğmesinin odaklanacağını etkiler</string>
     <string name="disable_network_error_fixing">Otomatik ağ hatası düzeltmeyi devre dışı bırak</string>
     <string name="disable_network_error_fixing_desc">Bir VPN kullanıyorsanız muhtemelen bu seçeneği etkinleştirmeniz gerekir</string>

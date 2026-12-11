@@ -308,6 +308,7 @@
     <string name="hide_none_account">Sakrij \"%1$s\" na gumbu računa (%2$s)</string>
     <string name="git_repository">Git repozitorij</string>
     <string name="hide_content_mixes">Miksevi</string>
+    <string name="hide_content_stations">Postaje</string>
     <string name="hide_content_watched">Pogledani videi</string>
     <string name="hide_content_upcoming">Najavljeni</string>
     <string name="hide_content_duplicates">Duplikati</string>
@@ -1090,6 +1091,7 @@
     <string name="video_disabled">Video onemogućen</string>
     <string name="applying_fix">Ne zatvarajte player. Primjenjuje se ispravak…</string>
     <string name="hide_mixes">Sakrij miksove</string>
+    <string name="hide_stations">Sakrij postaje</string>
     <string name="player_global_focus_desc">Ova značajka utječe na to koja će tipka playera dobiti fokus pri kretanju između redaka tipki playera</string>
     <string name="disable_network_error_fixing">Onemogući automatsko ispravljanje mrežnih grešaka</string>
     <string name="disable_network_error_fixing_desc">Vjerojatno ćete morati omogućiti ovu opciju ako koristite VPN</string>

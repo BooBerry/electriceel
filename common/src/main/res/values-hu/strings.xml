@@ -302,6 +302,7 @@
   <string name="hide_none_account">„%1$s” elrejtése a fiókgombnál (%2$s)</string>
   <string name="git_repository">Git-tároló</string>
   <string name="hide_content_mixes">Mixek</string>
+  <string name="hide_content_stations">Állomások</string>
   <string name="hide_content_watched">Megtekintett videók</string>
   <string name="hide_content_upcoming">Közelgő</string>
   <string name="hide_content_duplicates">Ismétlődések</string>
@@ -998,6 +999,7 @@
   <string name="video_disabled">Videó letiltva</string>
   <string name="applying_fix">Ne lépjen ki. A javítás alkalmazása…</string>
   <string name="hide_mixes">Keverékek elrejtése</string>
+  <string name="hide_stations">Állomások elrejtése</string>
   <string name="player_global_focus_desc">Ez a funkció befolyásolja, hogy melyik lejátszó gomb kap fókuszt a lejátszó gombsorai közötti navigálás során</string>
   <string name="disable_network_error_fixing">Az automatikus hálózati hibajavítás letiltása</string>
   <string name="disable_network_error_fixing_desc">Valószínűleg engedélyeznie kell ezt az opciót, ha VPN-t használ</string>

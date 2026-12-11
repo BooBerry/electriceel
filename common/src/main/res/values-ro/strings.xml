@@ -312,6 +312,7 @@
   <string name="hide_none_account">Ascunde „%1$s” în butonul contului (%2$s)</string>
   <string name="git_repository">Depozit Git</string>
   <string name="hide_content_mixes">Mixuri</string>
+  <string name="hide_content_stations">Posturi</string>
   <string name="hide_content_watched">Videoclipuri vizionate</string>
   <string name="hide_content_upcoming">Viitoare</string>
   <string name="hide_content_duplicates">Duplicate</string>
@@ -1034,6 +1035,7 @@
   <string name="video_disabled">Video dezactivat</string>
   <string name="applying_fix">Nu închideți playerul. Se aplică remedierea…</string>
   <string name="hide_mixes">Ascundeți Mixurile</string>
+  <string name="hide_stations">Ascundeți posturile</string>
   <string name="player_global_focus_desc">Această funcție influențează ce buton al playerului primește focalizarea la navigarea între rândurile de butoane ale playerului</string>
   <string name="disable_network_error_fixing">Dezactivați remedierea automată a erorilor de rețea</string>
   <string name="disable_network_error_fixing_desc">Probabil trebuie să activați această opțiune dacă folosiți un VPN</string>

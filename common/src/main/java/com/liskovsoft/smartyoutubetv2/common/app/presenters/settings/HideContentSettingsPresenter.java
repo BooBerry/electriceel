@@ -57,6 +57,7 @@ public class HideContentSettingsPresenter extends BasePresenter<Void> {
         List<OptionItem> options = new ArrayList<>();
         options.add(createMenuItem(R.string.header_shorts, this::showShortsMenu, this::appendShortsMenuRows));
         options.add(createMenuItem(R.string.hide_content_mixes, this::showMixesMenu, this::appendMixesMenuRows));
+        options.add(createMenuItem(R.string.hide_content_stations, this::showStationsMenu, this::appendStationsMenuRows));
         options.add(createMenuItem(R.string.hide_content_watched, this::showWatchedMenu, this::appendWatchedMenuRows));
         options.add(createMenuItem(R.string.hide_content_upcoming, this::showUpcomingMenu, this::appendUpcomingMenuRows));
         options.add(createMenuItem(R.string.hide_content_duplicates, this::showDuplicatesMenu, this::appendDuplicatesMenuRows));
@@ -143,6 +144,25 @@ public class HideContentSettingsPresenter extends BasePresenter<Void> {
         options.add(createContentItem(R.string.hide_mixes, MediaServiceData.CONTENT_MIXES));
 
         rows.appendCheckedCategory(getContext().getString(R.string.hide_content_mixes), options);
+    }
+
+    /**
+     * The live streams YouTube marks "STATION" (e.g. an artist's station, a "24/7" radio), in every section as the mixes
+     */
+    private void showStationsMenu() {
+        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.hide_content_stations),
+                this::appendStationsMenuRows, null);
+    }
+
+    /**
+     * The rows of the menu showStationsMenu shows (see SettingsPanel)
+     */
+    private void appendStationsMenuRows(SettingsRows rows) {
+        List<OptionItem> options = new ArrayList<>();
+
+        options.add(createContentItem(R.string.hide_stations, MediaServiceData.CONTENT_STATIONS));
+
+        rows.appendCheckedCategory(getContext().getString(R.string.hide_content_stations), options);
     }
 
     /**

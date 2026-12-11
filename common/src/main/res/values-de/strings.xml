@@ -316,6 +316,7 @@
     <string name="hide_none_account">„%1$s“ in der Konto-Schaltfläche ausblenden (%2$s)</string>
     <string name="git_repository">Git-Repository</string>
     <string name="hide_content_mixes">Mixe</string>
+    <string name="hide_content_stations">Sender</string>
     <string name="hide_content_watched">Angesehene Videos</string>
     <string name="hide_content_upcoming">Anstehend</string>
     <string name="hide_content_duplicates">Duplikate</string>
@@ -1023,6 +1024,7 @@
     <string name="video_disabled">Video deaktiviert</string>
     <string name="applying_fix">Player nicht schließen. Fix wird angewendet…</string>
     <string name="hide_mixes">Mix-Wiedergabelisten ausblenden</string>
+    <string name="hide_stations">Sender ausblenden</string>
     <string name="player_global_focus_desc">Diese Funktion beeinflusst, welche Player-Taste den Fokus erhält, wenn Sie zwischen Player-Tastenreihen navigieren</string>
     <string name="disable_network_error_fixing">Automatische Netzwerk-Fehlerbehebung deaktivieren</string>
     <string name="disable_network_error_fixing_desc">Sie müssen diese Option wahrscheinlich aktivieren, wenn Sie einen VPN verwenden.</string>

@@ -300,6 +300,7 @@
   <string name="hide_none_account">Απόκρυψη του \"%1$s\" από το κουμπί λογαριασμού (%2$s)</string>
   <string name="git_repository">Αποθετήριο Git</string>
   <string name="hide_content_mixes">Μίξεις</string>
+  <string name="hide_content_stations">Σταθμοί</string>
   <string name="hide_content_watched">Βίντεο που παρακολουθήσατε</string>
   <string name="hide_content_upcoming">Επερχόμενα</string>
   <string name="hide_content_duplicates">Διπλότυπα</string>
@@ -997,6 +998,7 @@
   <string name="video_disabled">Βίντεο απενεργοποιημένο</string>
   <string name="applying_fix">Μην κλείνετε το πρόγραμμα αναπαραγωγής. Εφαρμογή της επιδιόρθωσης…</string>
   <string name="hide_mixes">Απόκρυψη Mixes</string>
+  <string name="hide_stations">Απόκρυψη σταθμών</string>
   <string name="player_global_focus_desc">Αυτή η δυνατότητα επηρεάζει το κουμπί του προγράμματος αναπαραγωγής που θα εστιάζει κατά την πλοήγηση μεταξύ σειρών κουμπιών αναπαραγωγής</string>
   <string name="disable_network_error_fixing">Απενεργοποιήστε την αυτόματη διόρθωση σφαλμάτων δικτύου</string>
   <string name="disable_network_error_fixing_desc">Μάλλον θα πρέπει να ενεργοποιήσετε αυτήν την επιλογή εάν χρησιμοποιείτε VPN</string>

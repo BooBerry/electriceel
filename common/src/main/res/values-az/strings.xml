@@ -316,6 +316,7 @@
     <string name="hide_none_account">\"%1$s\" hesab düyməsindən gizlədilsin (%2$s)</string>
     <string name="git_repository">Git repozitoriyası</string>
     <string name="hide_content_mixes">Mikslər</string>
+    <string name="hide_content_stations">Stansiyalar</string>
     <string name="hide_content_watched">Baxılmış videolar</string>
     <string name="hide_content_upcoming">Qarşıdakılar</string>
     <string name="hide_content_duplicates">Təkrarlar</string>
@@ -1032,6 +1033,7 @@
     <string name="video_disabled">Video söndürülüb</string>
     <string name="applying_fix">Oynadıcını bağlamayın. Düzəliş tətbiq edilir…</string>
     <string name="hide_mixes">Miksləri gizlət</string>
+    <string name="hide_stations">Stansiyaları gizlət</string>
     <string name="player_global_focus_desc">Bu xüsusiyyət oynadıcı düymə sətirləri arasında naviqasiya edərkən hansı oynadıcı düyməsinin fokus alacağına təsir edir</string>
     <string name="disable_network_error_fixing">Avtomatik şəbəkə xətası düzəlişini söndür</string>
     <string name="disable_network_error_fixing_desc">VPN istifadə edirsinizsə, ehtimal ki, bu parametri aktivləşdirməlisiniz</string>

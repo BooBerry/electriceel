@@ -301,6 +301,7 @@
   <string name="hide_none_account">Piilota \"%1$s\" tilipainikkeesta (%2$s)</string>
   <string name="git_repository">Git-tietovarasto</string>
   <string name="hide_content_mixes">Miksit</string>
+  <string name="hide_content_stations">Asemat</string>
   <string name="hide_content_watched">Katsotut videot</string>
   <string name="hide_content_upcoming">Tulevat</string>
   <string name="hide_content_duplicates">Kaksoiskappaleet</string>
@@ -998,6 +999,7 @@
   <string name="applying_fix">Älä sulje soitinta. Korjausta tehdään juuri</string>
   <string name="player_global_focus_desc">Mitä nappia korostetaan kun liikutaan nappien välillä</string>
   <string name="hide_mixes">Piilota sekoitukset</string>
+  <string name="hide_stations">Piilota asemat</string>
   <string name="disable_network_error_fixing">Poista automaattinen verkkovirheiden korjaus käytöstä</string>
   <string name="disable_network_error_fixing_desc">Kannattaa ehkä ottaa tämä vaihtoehto käyttöön, jos käytät VPN:ää.</string>
   <string name="video_buffer_size_lowest">Matalin</string>

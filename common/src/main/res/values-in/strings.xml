@@ -311,6 +311,7 @@
   <string name="hide_none_account">Sembunyikan \"%1$s\" di tombol akun (%2$s)</string>
   <string name="git_repository">Repositori Git</string>
   <string name="hide_content_mixes">Mix</string>
+  <string name="hide_content_stations">Stasiun</string>
   <string name="hide_content_watched">Video yang sudah ditonton</string>
   <string name="hide_content_upcoming">Akan datang</string>
   <string name="hide_content_duplicates">Duplikat</string>
@@ -991,6 +992,7 @@
   <string name="video_disabled">Video dinonaktifkan</string>
   <string name="applying_fix">Harap tidak menutup pemutar. Sedang menerapkan perbaikan…</string>
   <string name="hide_mixes">Sembunyikan Mix</string>
+  <string name="hide_stations">Sembunyikan Stasiun</string>
   <string name="player_global_focus_desc">Fitur ini memengaruhi tombol pemutar mana yang akan menerima fokus ketika menavigasi di antara barisan tombol pemutar</string>
   <string name="disable_network_error_fixing">Jangan perbaiki eror jaringan secara otomatis</string>
   <string name="disable_network_error_fixing_desc">Anda mungkin perlu mengaktifkan opsi ini jika Anda menggunakan VPN</string>

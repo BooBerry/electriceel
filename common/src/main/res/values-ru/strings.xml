@@ -320,6 +320,7 @@
     <string name="hide_none_account">Скрыть «%1$s» в кнопке аккаунта (%2$s)</string>
     <string name="git_repository">Git-репозиторий</string>
     <string name="hide_content_mixes">Миксы</string>
+    <string name="hide_content_stations">Станции</string>
     <string name="hide_content_watched">Просмотренные видео</string>
     <string name="hide_content_upcoming">Анонсы</string>
     <string name="hide_content_duplicates">Дубликаты</string>
@@ -1029,6 +1030,7 @@
     <string name="video_disabled">Видео отключено</string>
     <string name="applying_fix">Не закрывайте плеер. Применение исправления…</string>
     <string name="hide_mixes">Скрывать Миксы</string>
+    <string name="hide_stations">Скрывать станции</string>
     <string name="player_global_focus_desc">Эта функция влияет на то, какая кнопка проигрывателя получит фокус при навигации между рядами кнопок проигрывателя</string>
     <string name="disable_network_error_fixing">Отключить автоматическое исправление сетевых ошибок</string>
     <string name="disable_network_error_fixing_desc">Возможно, вам нужно включить эту опцию, если вы используете VPN</string>
