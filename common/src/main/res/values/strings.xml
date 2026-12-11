@@ -438,6 +438,48 @@
     <string name="hide_shorts">Hide shorts from Subscriptions</string>
     <string name="hide_shorts_channel">Hide shorts from a channel</string>
     <string name="key_remapping">Key remapping</string>
+    <!-- Key tester (Key remapping, Debugging): each key pressed, where it came from and what the key remapping does with it -->
+    <string name="key_tester">Key tester</string>
+    <string name="key_tester_desc">Shows each key you press, where it came from and what the key remapping does with it</string>
+    <string name="key_tester_hint">Press any key on your remote. Press Back twice to leave.</string>
+    <string name="key_tester_missing">A key that never shows up here is taken by your device before the app gets it. No setting of the app can change that key.</string>
+    <string name="key_tester_empty">No key pressed yet</string>
+    <!-- A key code Android has no name for, e.g. "402 · no Android name" -->
+    <string name="key_tester_no_name">no Android name</string>
+    <string name="key_tester_scan_code">scan code %d</string>
+    <string name="key_tester_no_device">unknown device</string>
+    <string name="key_tester_source_remote">remote or keyboard</string>
+    <string name="key_tester_source_gamepad">gamepad</string>
+    <string name="key_tester_source_hdmi">HDMI-CEC (the TV\'s remote)</string>
+    <string name="key_tester_source_software">sent by software (e.g. adb or a phone app)</string>
+    <plurals name="key_tester_held">
+        <item quantity="one">held · %d repeat</item>
+        <item quantity="other">held · %d repeats</item>
+    </plurals>
+    <string name="key_tester_in_player">In the player: %s</string>
+    <string name="key_tester_elsewhere">Elsewhere: %s</string>
+    <string name="key_tester_remapped">%s (Key remapping)</string>
+    <string name="key_tester_no_remapping">no remapping</string>
+    <!-- E.g. "acts as MEDIA_NEXT" -->
+    <string name="key_tester_acts_as">acts as %s</string>
+    <string name="key_tester_while_playing">%s, while a video plays with the controls hidden</string>
+    <string name="key_tester_unknown">Your device gives this key no name: apps get it as an unknown key</string>
+    <string name="key_tester_unknown_remapping">No key remapping can use it</string>
+    <string name="key_action_volume_up">Volume up</string>
+    <string name="key_action_volume_down">Volume down</string>
+    <string name="key_action_speed_up">Speed up</string>
+    <string name="key_action_speed_down">Speed down</string>
+    <!-- Show key presses (Key remapping, Debugging): the last keys, at the top of every screen, until the app restarts -->
+    <string name="key_trace">Show key presses</string>
+    <string name="key_trace_desc">Until the app restarts, the top of every screen shows the last keys you pressed and what the app did with them</string>
+    <string name="key_trace_waiting">Key presses show here</string>
+    <string name="key_trace_taken">taken by the app</string>
+    <string name="key_trace_passed">passed on to the system</string>
+    <string name="key_trace_focus_moved">moved the focus</string>
+    <!-- The key, its device, what the app did, e.g. "CHANNEL_UP · 166 · aml_keypad → Volume up (Key remapping)" -->
+    <string name="key_trace_line">%1$s · %2$s → %3$s</string>
+    <!-- E.g. "acts as MEDIA_NEXT (Key remapping), taken by the app" -->
+    <string name="key_trace_then">%1$s, %2$s</string>
     <string name="screen_dimming">Screen dimming</string>
     <string name="removed_from_playback_queue">Removed from playback queue</string>
     <string name="added_to_playback_queue">Added to playback queue</string>
