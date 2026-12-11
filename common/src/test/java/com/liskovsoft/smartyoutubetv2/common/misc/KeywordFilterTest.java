@@ -194,6 +194,22 @@ public class KeywordFilterTest {
         assertEquals(0, home.getSize());
     }
 
+    /**
+     * The title the card shows with Unlocalized titles on, as its channel wrote it (see UnlocalizedTitleProcessor)
+     */
+    @Test
+    public void unlocalizedTitleIsCheckedToo() {
+        mData.addKeyword("reaction");
+
+        Video video = createVideo("hidden", "Ce téléphone change tout");
+        video.unlocalizedTitle = "Reaction to the new phone";
+
+        VideoGroup home = createGroup(MediaGroup.TYPE_HOME);
+        home.add(video);
+
+        assertEquals(0, home.getSize());
+    }
+
     @Test
     public void listsTheUserMadeAreNotFiltered() {
         mData.addKeyword("reaction");

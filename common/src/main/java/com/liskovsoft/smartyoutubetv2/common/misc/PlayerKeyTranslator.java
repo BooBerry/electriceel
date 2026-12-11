@@ -17,22 +17,8 @@ import java.util.Map;
 public class PlayerKeyTranslator extends GlobalKeyTranslator {
     private final GeneralData mGeneralData;
     private final Context mContext;
-    private final Runnable likeAction = () -> {
-        PlaybackPresenter playbackPresenter = getPlaybackPresenter();
-        if (playbackPresenter != null && playbackPresenter.getView() != null) {
-            int currentState = playbackPresenter.getView().getButtonState(R.id.action_thumbs_up);
-            playbackPresenter.onButtonClicked(R.id.action_thumbs_up, currentState);
-            MessageHelpers.showMessage(getContext(), currentState == PlayerUI.BUTTON_OFF ? R.string.action_like : R.string.action_like_unset);
-        }
-    };
-    private final Runnable dislikeAction = () -> {
-        PlaybackPresenter playbackPresenter = getPlaybackPresenter();
-        if (playbackPresenter != null && playbackPresenter.getView() != null) {
-            int currentState = playbackPresenter.getView().getButtonState(R.id.action_thumbs_down);
-            playbackPresenter.onButtonClicked(R.id.action_thumbs_down, currentState);
-            MessageHelpers.showMessage(getContext(), currentState == PlayerUI.BUTTON_OFF ? R.string.action_dislike : R.string.action_dislike_unset);
-        }
-    };
+    private final Runnable likeAction = () -> pressRatingButton(R.id.action_thumbs_up, R.string.action_liked, R.string.action_like_unset);
+    private final Runnable dislikeAction = () -> pressRatingButton(R.id.action_thumbs_down, R.string.action_disliked, R.string.action_dislike_unset);
     private final Runnable speedUpAction = () -> speedUp(true);
     private final Runnable speedDownAction = () -> speedUp(false);
     private final Runnable volumeUpAction = () -> volumeUp(true);
@@ -192,6 +178,31 @@ public class PlayerKeyTranslator extends GlobalKeyTranslator {
 
         if (playbackPresenter != null && playbackPresenter.getView() != null) {
             Utils.volumeUp(mContext, playbackPresenter.getView(), up);
+        }
+    }
+
+    /**
+     * Presses the like or dislike button and tells what it did. Only when the button changed: else nothing was sent, and the
+     * player's own message of why (e.g. signed out, or the video not loaded yet) stays on the screen.
+     */
+    private void pressRatingButton(int buttonId, int setResId, int unsetResId) {
+        PlaybackPresenter playbackPresenter = getPlaybackPresenter();
+
+        if (playbackPresenter == null || playbackPresenter.getView() == null) {
+            return;
+        }
+
+        int currentState = playbackPresenter.getView().getButtonState(buttonId);
+        playbackPresenter.onButtonClicked(buttonId, currentState);
+
+        if (playbackPresenter.getView() == null) {
+            return;
+        }
+
+        int newState = playbackPresenter.getView().getButtonState(buttonId);
+
+        if (newState != currentState) {
+            MessageHelpers.showMessage(getContext(), newState == PlayerUI.BUTTON_ON ? setResId : unsetResId);
         }
     }
 

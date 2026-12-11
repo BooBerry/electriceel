@@ -706,6 +706,8 @@
   <string name="player_show_tooltips">Kuva nuppude vihjed</string>
   <string name="action_like_unset">Meeldib on määramata</string>
   <string name="action_dislike_unset">Ei meeldi on määramata</string>
+  <string name="action_liked">Meeldib on määratud</string>
+  <string name="action_disliked">Ei meeldi on määratud</string>
   <string name="like_remove_like">Meeldib/Eemalda meeldimine</string>
   <string name="various_buttons">Ekraani ülaosas kuvatavad nupud</string>
   <string name="not_compatible_with">Valitud valik ei ühildu</string>

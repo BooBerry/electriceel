@@ -726,6 +726,8 @@
     <string name="player_show_tooltips">Ցուցադրել կոճակների հուշումները</string>
     <string name="action_like_unset">Հավանումը հանվել է</string>
     <string name="action_dislike_unset">Չհավանումը հանվել է</string>
+    <string name="action_liked">Հավանումն ավելացվել է</string>
+    <string name="action_disliked">Չհավանումն ավելացվել է</string>
     <string name="like_remove_like">Հավանել/Հեռացնել հավանումը</string>
     <string name="various_buttons">Կոճակներ գլխավոր պատուհանի վերևում</string>
     <string name="not_compatible_with">Ընտրված տարբերակը համատեղելի չէ հետևյալի հետ՝</string>

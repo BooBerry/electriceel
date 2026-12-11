@@ -757,6 +757,8 @@
   <string name="player_show_tooltips">Pokaži namige gumbov</string>
   <string name="action_like_unset">Odstranjen všeček</string>
   <string name="action_dislike_unset">Odstranjen nevšeček</string>
+  <string name="action_liked">Dodan všeček</string>
+  <string name="action_disliked">Dodan nevšeček</string>
   <string name="like_remove_like">Všeč mi je/Odstrani všeček</string>
   <string name="various_buttons">Gumbi na vrhu glavnega okna</string>
   <string name="not_compatible_with">Izbrana možnost ni združljiva z</string>

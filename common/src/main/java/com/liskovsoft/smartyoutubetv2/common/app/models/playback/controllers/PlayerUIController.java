@@ -89,6 +89,7 @@ public class PlayerUIController extends BasePlayerController {
     @Nullable
     private String mShownSubtitleChecked;
     private List<PlaylistInfo> mPlaylistInfos;
+    private Disposable mPlaylistInfosAction;
     private boolean mEngineReady;
     private boolean mDebugViewEnabled;
     private boolean mIsMetadataLoaded;
@@ -663,18 +664,18 @@ public class PlayerUIController extends BasePlayerController {
 
         boolean dislike = buttonState == PlayerUI.BUTTON_ON;
 
-        getPlayer().setButtonState(R.id.action_thumbs_down, !dislike ? PlayerUI.BUTTON_ON : PlayerUI.BUTTON_OFF);
-
+        // The button changes only with a rating sent: else it showed one YouTube never got (see PlayerKeyTranslator)
         if (!mIsMetadataLoaded) {
             MessageHelpers.showMessage(getContext(), R.string.wait_data_loading);
             return;
         }
 
         if (!YouTubeSignInService.instance().isSigned()) {
-            getPlayer().setButtonState(R.id.action_thumbs_down, PlayerUI.BUTTON_OFF);
             MessageHelpers.showMessage(getContext(), R.string.msg_signed_users_only);
             return;
         }
+
+        getPlayer().setButtonState(R.id.action_thumbs_down, !dislike ? PlayerUI.BUTTON_ON : PlayerUI.BUTTON_OFF);
 
         if (!dislike) {
             rate(mMediaItemService::setDislikeObserve, MediaItemMetadata.LIKE_STATUS_DISLIKE);
@@ -690,18 +691,18 @@ public class PlayerUIController extends BasePlayerController {
 
         boolean like = buttonState == PlayerUI.BUTTON_ON;
 
-        getPlayer().setButtonState(R.id.action_thumbs_up, !like ? PlayerUI.BUTTON_ON : PlayerUI.BUTTON_OFF);
-
+        // The button changes only with a rating sent: else it showed one YouTube never got (see PlayerKeyTranslator)
         if (!mIsMetadataLoaded) {
             MessageHelpers.showMessage(getContext(), R.string.wait_data_loading);
             return;
         }
 
         if (!YouTubeSignInService.instance().isSigned()) {
-            getPlayer().setButtonState(R.id.action_thumbs_up, PlayerUI.BUTTON_OFF);
             MessageHelpers.showMessage(getContext(), R.string.msg_signed_users_only);
             return;
         }
+
+        getPlayer().setButtonState(R.id.action_thumbs_up, !like ? PlayerUI.BUTTON_ON : PlayerUI.BUTTON_OFF);
 
         if (!like) {
             rate(mMediaItemService::setLikeObserve, MediaItemMetadata.LIKE_STATUS_LIKE);
@@ -1293,10 +1294,16 @@ public class PlayerUIController extends BasePlayerController {
 
         String videoId = getVideo().videoId;
         mPlaylistInfos = null;
-        Disposable playlistsInfoAction =
+        // The answer for the previous video, when it comes late, isn't this one's
+        RxHelper.disposeActions(mPlaylistInfosAction);
+        mPlaylistInfosAction =
                 YouTubeServiceManager.instance().getMediaItemService().getPlaylistsInfoObserve(videoId)
                         .subscribe(
                                 videoPlaylistInfos -> {
+                                    if (getVideo() == null || !Helpers.equals(getVideo().videoId, videoId)) {
+                                        return;
+                                    }
+
                                     mPlaylistInfos = videoPlaylistInfos;
                                     setPlaylistAddButtonState();
                                 },
@@ -1304,18 +1311,16 @@ public class PlayerUIController extends BasePlayerController {
                         );
     }
 
+    /**
+     * On while the video is in a playlist as Add/Remove from playlist shows it (see AppDialogUtil.isInAnyPlaylist): it's
+     * in the playlist it's played from, in Watch later, or put in one in the app that YouTube doesn't tell about yet
+     */
     private void setPlaylistAddButtonState() {
         if (mPlaylistInfos == null || getPlayer() == null) {
             return;
         }
 
-        boolean isSelected = false;
-        for (PlaylistInfo playlistInfo : mPlaylistInfos) {
-            if (playlistInfo.isSelected()) {
-                isSelected = true;
-                break;
-            }
-        }
+        boolean isSelected = AppDialogUtil.isInAnyPlaylist(getContext(), getVideo(), mPlaylistInfos);
 
         getPlayer().setButtonState(R.id.action_playlist_add, isSelected ? PlayerUI.BUTTON_ON : PlayerUI.BUTTON_OFF);
     }

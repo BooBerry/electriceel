@@ -3558,8 +3558,12 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             if (error instanceof NullPointerException) {
                 // SABR extractor throws NPE on subtitle error
                 // NOTE: the engine should be restarted
-                failure.action("disable_subtitles");
-                disableSubtitles();
+                // Off for the video only, and only when they're on: any NPE turned them off in the settings for good, the subtitles per
+                // channel with them, whether they were on or not
+                if (isSubtitlesEnabled()) {
+                    failure.action("disable_subtitles_for_video");
+                    disableSubtitlesForVideo();
+                }
             } else if (Helpers.startsWithAny(errorContent, "Buffer too small") && applyInputSizeRaise(errorContent, failure)) {
                 // IllegalStateException: Buffer too small (5242880 < 7208383): room for the sample, the engine restarted with it
                 Log.d(TAG, "Input buffer too small: the decoder configured again with room for the sample");
@@ -4058,11 +4062,6 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
 
     private boolean isSubtitlesEnabled() {
         return getPlayer() != null && !FormatItem.SUBTITLE_NONE.equals(getPlayer().getSubtitleFormat());
-    }
-
-    private void disableSubtitles() {
-        getPlayerData().setSubtitlesPerChannelEnabled(false); // Important!
-        getPlayerData().setFormat(FormatItem.SUBTITLE_NONE);
     }
 
     /**

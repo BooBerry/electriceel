@@ -726,6 +726,8 @@
     <string name="player_show_tooltips">Tasten-Tooltips anzeigen</string>
     <string name="action_like_unset">Mag ich</string>
     <string name="action_dislike_unset">Mag ich nicht</string>
+    <string name="action_liked">Als \"Mag ich\" markiert</string>
+    <string name="action_disliked">Als \"Mag ich nicht\" markiert</string>
     <string name="like_remove_like">Mag ich/Mag ich entfernen</string>
     <string name="various_buttons">Schaltflächen am oberen Rand der Startseite</string>
     <string name="not_compatible_with">Ausgewählte Option ist nicht kompatibel mit</string>

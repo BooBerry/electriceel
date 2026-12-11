@@ -90,6 +90,23 @@ public class SuggestionsControllerTest {
     }
 
     /**
+     * YouTube's next video is the one playing when a playlist (or a mix) has it twice in a row: it isn't played again, Repeat off
+     */
+    @Test
+    public void theVideoPlayingIsntItsOwnNext() {
+        for (String playlistId : new String[] {"PLxxxx", "RDxxxx"}) {
+            Video current = video("current", playlistId);
+            current.nextMediaItem = SimpleMediaItem.from(video("current", playlistId));
+            TestController controller = new TestController(current);
+
+            assertNull(playlistId, controller.getNext());
+
+            current.nextMediaItem = SimpleMediaItem.from(video("other", playlistId));
+            assertEquals(playlistId, "other", controller.getNext().videoId);
+        }
+    }
+
+    /**
      * A Short of the Shorts section or of the Shorts row of Home goes on with its group: not with YouTube's next video, a regular one
      * (SmartTube #6490)
      */

@@ -55,6 +55,10 @@ public class DeArrowProcessor implements OnDataChange, BrowseProcessor {
         mResult = mItemService.getDeArrowDataObserve(videoIds)
                 .subscribe(deArrowData -> {
                     Video video = videoGroup.findVideoById(deArrowData.getVideoId());
+                    // Gone from the group meanwhile (e.g. removed with the menu)
+                    if (video == null) {
+                        return;
+                    }
                     if (mIsReplaceTitlesEnabled) {
                         video.deArrowTitle = deArrowData.getTitle();
                     }

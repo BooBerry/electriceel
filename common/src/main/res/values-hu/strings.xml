@@ -685,6 +685,8 @@
   <string name="player_show_tooltips">Buboréksúgó a gomboknál</string>
   <string name="action_like_unset">A \"Tetszik\" nincs beállítva</string>
   <string name="action_dislike_unset">A \"Nem tetszik\" nincs beállítva</string>
+  <string name="action_liked">A \"Tetszik\" beállítva</string>
+  <string name="action_disliked">A \"Nem tetszik\" beállítva</string>
   <string name="like_remove_like">Tetszik/Tetszik eltávolítása</string>
   <string name="various_buttons">Gombok a főablak tetején</string>
   <string name="not_compatible_with">A kiválasztott opció nem kompatibilis</string>

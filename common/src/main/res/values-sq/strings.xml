@@ -711,6 +711,8 @@
   <string name="player_show_tooltips">Shfaq përshkrimet e butonëve</string>
   <string name="action_like_unset">pëlqimi u hoq</string>
   <string name="action_dislike_unset">mospëlqimi u hoq</string>
+  <string name="action_liked">pëlqimi u shtua</string>
+  <string name="action_disliked">mospëlqimi u shtua</string>
   <string name="like_remove_like">Pëlqej/Hiq pëlqimin</string>
   <string name="various_buttons">Butonët në krye të dritares kryesore</string>
   <string name="not_compatible_with">Rregullimi i përzgjedhur nuk përputhet me</string>

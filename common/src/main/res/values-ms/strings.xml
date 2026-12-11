@@ -732,6 +732,8 @@
     <string name="player_show_tooltips">Tunjukkan petua butang</string>
     <string name="action_like_unset">Suka dibatalkan</string>
     <string name="action_dislike_unset">Tidak suka dibatalkan</string>
+    <string name="action_liked">Disukai</string>
+    <string name="action_disliked">Tidak disukai</string>
     <string name="like_remove_like">Suka/Alih keluar suka</string>
     <string name="various_buttons">Butang di bahagian atas tetingkap utama</string>
     <string name="not_compatible_with">Pilihan yang dipilih tidak serasi dengan</string>

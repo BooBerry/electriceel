@@ -715,6 +715,8 @@
   <string name="player_show_tooltips">Pokaż podpowiedzi przycisków</string>
   <string name="action_like_unset">Polubienie nie jest ustawione</string>
   <string name="action_dislike_unset">Niepolubienie nie jest ustawione</string>
+  <string name="action_liked">Oznaczono: Podoba mi się</string>
+  <string name="action_disliked">Oznaczono: Nie podoba mi się</string>
   <string name="like_remove_like">Podoba mi się/Usuń polubienie</string>
   <string name="various_buttons">Przyciski w górnej części okna głównego</string>
   <string name="not_compatible_with">Wybrana opcja nie jest zgodna z</string>

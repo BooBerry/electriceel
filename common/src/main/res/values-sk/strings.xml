@@ -730,6 +730,8 @@
     <string name="player_show_tooltips">Zobraziť popis tlačítok</string>
     <string name="action_like_unset">"Páči sa" bolo odstránené</string>
     <string name="action_dislike_unset">"Nepáči sa" bolo odstránené</string>
+    <string name="action_liked">\"Páči sa\" bolo pridané</string>
+    <string name="action_disliked">\"Nepáči sa\" bolo pridané</string>
     <string name="like_remove_like">Páči sa mi/Odstrániť Páči sa mi</string>
     <string name="various_buttons">Tlačítka v hornej časti hlavného okna</string>
     <string name="not_compatible_with">Vybrané nastavenie nie je kompatibilné s</string>

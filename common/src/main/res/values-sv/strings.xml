@@ -727,6 +727,8 @@
   <string name="player_show_tooltips">Visa knappbeskrivningar</string>
   <string name="action_like_unset">Tog bort gilla-markering</string>
   <string name="action_dislike_unset">Tog bort ogilla-markering</string>
+  <string name="action_liked">Lade till gilla-markering</string>
+  <string name="action_disliked">Lade till ogilla-markering</string>
   <string name="like_remove_like">Gilla/Ta bort gilla</string>
   <string name="various_buttons">Knapparna högst upp på huvudfönstret</string>
   <string name="not_compatible_with">Det valda alternativet är inte kompatibelt med</string>

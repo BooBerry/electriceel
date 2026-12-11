@@ -5,6 +5,7 @@ import android.content.Context;
 import android.text.TextUtils;
 
 import androidx.annotation.Nullable;
+import androidx.annotation.VisibleForTesting;
 
 import com.liskovsoft.mediaserviceinterfaces.oauth.Account;
 import com.liskovsoft.sharedutils.helpers.FileHelpers;
@@ -46,6 +47,11 @@ public class AppPrefs extends SharedPreferencesBase implements AccountChangeList
      * The profiles that got a copy of the one they shared (see copySharedProfiles)
      */
     private static final String COPIED_PROFILE_NAMES = "copied_profile_names";
+    /**
+     * The profile that takes the settings of a backup restored without an account, at the next start (see takeRestoredSettings).
+     * A data file of its own: it's written while the preferences in memory are the ones the restore replaced.
+     */
+    private static final String RESTORED_SETTINGS_PROFILE_NAME = "restored_settings_profile_name";
     /**
      * The settings each account has its own of (see getProfileData): a new kind of them goes here too, to be copied
      */
@@ -152,9 +158,63 @@ public class AppPrefs extends SharedPreferencesBase implements AccountChangeList
 
         Account account = MediaServiceManager.instance().getSelectedAccount();
 
+        takeRestoredSettings(account);
+
         if (account != null) {
             selectProfile(account);
         }
+    }
+
+    /**
+     * A backup made without an account was restored while this account was selected, and the account stayed (see
+     * setRestoredSettingsProfile): the backup's settings, the ones of no account, become the account's own, in place of the ones
+     * it had. Once, before its profile is selected: the profile in use is still the backup's. Not its Home screen channels: the
+     * launcher would show each channel twice.
+     *
+     * @param account the selected one
+     */
+    @VisibleForTesting
+    void takeRestoredSettings(@Nullable Account account) {
+        File marker = getDataFile(RESTORED_SETTINGS_PROFILE_NAME);
+        String to = FileHelpers.getFileContents(marker);
+
+        if (to == null) {
+            return;
+        }
+
+        FileHelpers.delete(marker);
+
+        String from = getProfileName();
+
+        if (account == null || !to.equals(getProfileName(account)) || to.equals(from)) {
+            return;
+        }
+
+        for (String key : getProfileKeys()) {
+            if (HOME_SCREEN_PLAYLISTS_DATA.equals(key) || HOME_SCREEN_CHANNELS_DATA.equals(key)) {
+                continue;
+            }
+
+            // As the backup's profile read it (see getProfileData)
+            String fromKey = getProfileKey(key);
+            String data = getData(fromKey);
+
+            if (TextUtils.isEmpty(data) && !fromKey.equals(key) && isProfileDataKey(key) && isSharedSettingsProfile()) {
+                data = getData(key);
+            }
+
+            // Empty: the defaults
+            setData(to + "_" + key, data != null ? data : "");
+        }
+    }
+
+    /**
+     * A backup made without an account is restored while the account of the profile is selected, and the account stays: its
+     * settings become the account's when the app starts again (see takeRestoredSettings). Written as the restored files are, not
+     * to the preferences: the ones in memory are the ones the restore replaced.
+     */
+    public void setRestoredSettingsProfile(String profileName) {
+        FileHelpers.stringToFileAtomic(profileName, getDataFile(RESTORED_SETTINGS_PROFILE_NAME));
     }
 
     /**
@@ -318,9 +378,34 @@ public class AppPrefs extends SharedPreferencesBase implements AccountChangeList
     @Override
     public void onAccountChanged(Account account) {
         copySharedProfiles(MediaServiceManager.instance().getAccounts());
+        // Before the account's profile is selected: the one left
+        String noneSidebar = account != null && isNoneProfile() ? getSidebarData() : null;
         selectProfile(account);
+        takeNoneSidebar(noneSidebar);
         migrateHiddenStreams();
         onProfileChanged();
+    }
+
+    /**
+     * None is in use: it was picked, or no account was ever picked (the settings without a profile name)
+     */
+    private boolean isNoneProfile() {
+        String profileName = getProfileName();
+
+        return TextUtils.isEmpty(profileName) || ANONYMOUS_PROFILE_NAME.equals(profileName);
+    }
+
+    /**
+     * An account picked while None was in use (e.g. the first one signed in) that has no sidebar of its own yet starts from None's,
+     * the one set up before signing in, rather than the default one. Once: saved, it's the account's own from then on. An account
+     * picked from another account starts from the default sidebar, as from the default settings (see getProfileData).
+     *
+     * @param noneSidebar the one None has saved, null when it has none or the account isn't picked from None
+     */
+    private void takeNoneSidebar(@Nullable String noneSidebar) {
+        if (!TextUtils.isEmpty(noneSidebar) && TextUtils.isEmpty(getSidebarData())) {
+            setSidebarData(noneSidebar);
+        }
     }
 
     public static AppPrefs instance(Context context) {

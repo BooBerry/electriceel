@@ -745,6 +745,8 @@
   <string name="player_show_tooltips">Vis værktøjstip for knapper</string>
   <string name="action_like_unset">Fjernet \'Kan lide\'</string>
   <string name="action_dislike_unset">Fjernet \'Kan ikke lide\'</string>
+  <string name="action_liked">Tilføjet \'Kan lide\'</string>
+  <string name="action_disliked">Tilføjet \'Kan ikke lide\'</string>
   <string name="like_remove_like">Synes godt om/Fjern synes godt om</string>
   <string name="various_buttons">Knapper i toppen af hovedvinduet</string>
   <string name="not_compatible_with">Den valgte mulighed er ikke kompatibel med</string>

@@ -713,6 +713,8 @@
   <string name="player_show_tooltips">Knopinfo weergeven</string>
   <string name="action_like_unset">Vind ik leuk is uitgeschakeld</string>
   <string name="action_dislike_unset">Vind ik niet leuk is uitgeschakeld</string>
+  <string name="action_liked">Vind ik leuk is ingeschakeld</string>
+  <string name="action_disliked">Vind ik niet leuk is ingeschakeld</string>
   <string name="like_remove_like">Vind ik leuk/Vind ik leuk verwijderen</string>
   <string name="various_buttons">Knoppen bovenaan het hoofdvenster</string>
   <string name="not_compatible_with">Geselecteerde optie is niet compatibel met</string>

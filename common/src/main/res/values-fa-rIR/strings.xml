@@ -681,6 +681,8 @@
   <string name="player_show_tooltips">نمایش راهنمای دکمه‌ها</string>
   <string name="action_like_unset">پسندیدن تنظیم نشده</string>
   <string name="action_dislike_unset">نپسندیدن تنظیم نشده</string>
+  <string name="action_liked">پسندیده شد</string>
+  <string name="action_disliked">نپسندیده شد</string>
   <string name="like_remove_like">پسندیدن/حذف پسند</string>
   <string name="various_buttons">دکمه‌های بالای صفحه اصلی</string>
   <string name="not_compatible_with">ناسازگاری گزینه انتخاب شده با</string>

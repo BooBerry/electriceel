@@ -684,6 +684,8 @@
   <string name="player_show_tooltips">Mostra informació sobre eines de botons</string>
   <string name="action_like_unset">Igual no està configurat</string>
   <string name="action_dislike_unset">L\'antipatia no està configurada</string>
+  <string name="action_liked">M\'agrada afegit</string>
+  <string name="action_disliked">No m\'agrada afegit</string>
   <string name="like_remove_like">M\'agrada/Elimina M\'agrada</string>
   <string name="various_buttons">Botons a la part superior de la finestra principal</string>
   <string name="not_compatible_with">	L\'opció seleccionada no és compatible amb</string>

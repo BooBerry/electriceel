@@ -52,6 +52,7 @@ import android.view.inputmethod.BaseInputConnection;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.VisibleForTesting;
 import androidx.browser.customtabs.CustomTabsIntent;
 import androidx.core.app.NotificationCompat;
 import androidx.core.content.ContextCompat;
@@ -296,15 +297,29 @@ public class Utils {
      * Volume: 0 - 100
      */
     private static void setGlobalVolume(Context context, int volume) {
+        setGlobalVolume(context, volume, 0);
+    }
+
+    /**
+     * Volume: 0 - 100
+     *
+     * @param direction of a volume key's press: 1 up, -1 down (see #toStreamVolume). 0 for a volume given (e.g. by the phone).
+     */
+    private static void setGlobalVolume(Context context, int volume, int direction) {
         if (context != null) {
             AudioManager audioManager = (AudioManager) context.getSystemService(GLOBAL_VOLUME_SERVICE);
             if (audioManager != null) {
                 int streamMaxVolume = audioManager.getStreamMaxVolume(GLOBAL_VOLUME_TYPE);
-                double newVolume = streamMaxVolume / 100d * volume;
-                if (sCurrentVolume < volume) {
-                    newVolume = Math.ceil(newVolume);
+                double newVolume;
+                if (direction != 0) {
+                    newVolume = toStreamVolume(streamMaxVolume, audioManager.getStreamVolume(GLOBAL_VOLUME_TYPE), direction > 0);
                 } else {
-                    newVolume = Math.floor(newVolume);
+                    newVolume = streamMaxVolume / 100d * volume;
+                    if (sCurrentVolume < volume) {
+                        newVolume = Math.ceil(newVolume);
+                    } else {
+                        newVolume = Math.floor(newVolume);
+                    }
                 }
                 try {
                     audioManager.setStreamVolume(GLOBAL_VOLUME_TYPE, (int) newVolume, 0);
@@ -315,6 +330,21 @@ public class Utils {
                 }
             }
         }
+    }
+
+    /**
+     * The stream's volume after a volume key's press: 1% of its range from the volume it's at, and one of its steps at least, in the
+     * key's direction. The percent one up or down, rounded to the steps by the last volume set, left the first press, and each one
+     * after the direction changed, on the same step. Rounded by the stream's volume, it could go the other way on a stream of 40 to 80
+     * steps: the percent getGlobalVolume starts from may be the last one set.
+     */
+    @VisibleForTesting
+    static int toStreamVolume(int streamMaxVolume, int streamVolume, boolean up) {
+        double onePercent = streamMaxVolume / 100d;
+        int newVolume = up ? Math.max((int) Math.ceil(streamVolume + onePercent), streamVolume + 1)
+                : Math.min((int) Math.floor(streamVolume - onePercent), streamVolume - 1);
+
+        return Math.max(0, Math.min(streamMaxVolume, newVolume));
     }
 
     /**
@@ -394,6 +424,15 @@ public class Utils {
      * Volume: 0 - 100
      */
     public static void setVolume(Context context, PlayerManager player, int volume) {
+        setVolume(context, player, volume, 0);
+    }
+
+    /**
+     * Volume: 0 - 100
+     *
+     * @param direction of a volume key's press: 1 up, -1 down. 0 for a volume given (e.g. by the phone).
+     */
+    private static void setVolume(Context context, PlayerManager player, int volume, int direction) {
         Log.d(TAG, "setVolume: %s", volume);
 
         if (volume < 0) {
@@ -405,7 +444,7 @@ public class Utils {
                 setPlayerVolume(context, player, volume);
             } else {
                 try {
-                    setGlobalVolume(context, volume);
+                    setGlobalVolume(context, volume, direction);
                     showSystemVolumeUI(context);
                 } catch (SecurityException e) {
                     // Permission denial: writing to settings requires:android.permission.WRITE_SECURE_SETTINGS
@@ -430,9 +469,9 @@ public class Utils {
             final int delta = 1; // volume step
 
             if (up) {
-                setVolume(context, player, Math.min(volume + delta, 100));
+                setVolume(context, player, Math.min(volume + delta, 100), 1);
             } else {
-                setVolume(context, player, Math.max(volume - delta, 0));
+                setVolume(context, player, Math.max(volume - delta, 0), -1);
             }
         }
     }

@@ -689,6 +689,8 @@
   <string name="player_show_tooltips">Mostrar información sobre los botones</string>
   <string name="action_like_unset">\"Me gusta\" removido</string>
   <string name="action_dislike_unset">\"No me gusta\" removido</string>
+  <string name="action_liked">\"Me gusta\" añadido</string>
+  <string name="action_disliked">\"No me gusta\" añadido</string>
   <string name="like_remove_like">Me gusta/Quitar Me gusta</string>
   <string name="various_buttons">Botones en la parte superior de la ventana principal</string>
   <string name="not_compatible_with">La opción seleccionada no es compatible con</string>

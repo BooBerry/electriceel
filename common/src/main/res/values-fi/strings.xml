@@ -673,6 +673,8 @@
   <string name="player_show_tooltips">Näytä painikkeiden työkaluvihjeet</string>
   <string name="action_like_unset">Tykkää-toiminto on asettamatta</string>
   <string name="action_dislike_unset">En tykkää-toiminto on asettamatta</string>
+  <string name="action_liked">Tykätty</string>
+  <string name="action_disliked">Peukutettu alas</string>
   <string name="like_remove_like">Tykkää/Poista tykkäys</string>
   <string name="various_buttons">Painikkeet pääikkunan yläosassa</string>
   <string name="not_compatible_with">Valittu vaihtoehto ei ole yhteensopiva</string>

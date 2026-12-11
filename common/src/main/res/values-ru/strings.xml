@@ -727,6 +727,8 @@
     <string name="player_show_tooltips">Показать подсказки для кнопок</string>
     <string name="action_like_unset">Нравится не установлено</string>
     <string name="action_dislike_unset">Не нравится не установлено</string>
+    <string name="action_liked">Отмечено «Нравится»</string>
+    <string name="action_disliked">Отмечено «Не нравится»</string>
     <string name="like_remove_like">Нравится/Убрать отметку</string>
     <string name="various_buttons">Кнопки в верхней части главного окна</string>
     <string name="not_compatible_with">Выбранная опция не совместима с</string>
@@ -923,7 +925,7 @@
     <string name="update_found">Обновление</string>
     <string name="volume_boost_warning">Настройки привышающие лимит могу повредить динамики</string>
     <string name="play_video_incognito">Воспроизвести анонимно</string>
-    <string name="play_from_start">Воспроизвести сначала</string>
+    <string name="play_from_start">Воспроизвести с начала</string>
     <string name="header_kids_home">Детям</string>
     <string name="player_section_playlist">Использовать содержимое текущего раздела в качестве плейлиста</string>
     <string name="screensaver">Заставка</string>

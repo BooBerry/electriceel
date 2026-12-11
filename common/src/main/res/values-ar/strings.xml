@@ -689,6 +689,8 @@
   <string name="player_show_tooltips">عرض تلميحات الزر</string>
   <string name="action_like_unset">تم إزالة أعجبني</string>
   <string name="action_dislike_unset">تم إزالة لا يعجبني</string>
+  <string name="action_liked">تمت إضافة أعجبني</string>
+  <string name="action_disliked">تمت إضافة لا يعجبني</string>
   <string name="like_remove_like">إعجاب/إزالة الإعجاب</string>
   <string name="various_buttons">الأزرار المتواجدة في أعلى الصفحة الرئيسية</string>
   <string name="not_compatible_with">الخيار المحدد غير متوافق مع</string>

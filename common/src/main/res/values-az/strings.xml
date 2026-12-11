@@ -727,6 +727,8 @@
     <string name="player_show_tooltips">Düymə göstərişlərini göstər</string>
     <string name="action_like_unset">Bəyənmə ləğv edildi</string>
     <string name="action_dislike_unset">Bəyənməmək ləğv edildi</string>
+    <string name="action_liked">Bəyənmə əlavə edildi</string>
+    <string name="action_disliked">Bəyənməmək əlavə edildi</string>
     <string name="like_remove_like">Bəyən/Bəyənməni sil</string>
     <string name="various_buttons">Əsas pəncərənin yuxarı hissəsindəki düymələr</string>
     <string name="not_compatible_with">Seçilmiş tənzimləmə uyğun gəlmir</string>

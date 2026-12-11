@@ -725,6 +725,8 @@
     <string name="player_show_tooltips">ボタンの説明を表示する</string>
     <string name="action_like_unset">高評価を取り消しました</string>
     <string name="action_dislike_unset">低評価を取り消しました</string>
+    <string name="action_liked">高評価しました</string>
+    <string name="action_disliked">低評価しました</string>
     <string name="like_remove_like">高評価/高評価を取り消す</string>
     <string name="various_buttons">メイン画面上部のボタン</string>
     <string name="not_compatible_with">選択したオプションは互換性がありません</string>

@@ -710,6 +710,8 @@
   <string name="player_show_tooltips">बटन टूलटिप्स दिखाएं</string>
   <string name="action_like_unset">लाइक बंद है</string>
   <string name="action_dislike_unset">डिस्लाइक बंद है</string>
+  <string name="action_liked">पसंद किया</string>
+  <string name="action_disliked">नापसंद किया</string>
   <string name="like_remove_like">पसंद करें/पसंद हटाएँ</string>
   <string name="various_buttons">शीर्ष पर स्थित बटन</string>
   <string name="not_compatible_with">चयनित विकल्प संगत नहीं है</string>

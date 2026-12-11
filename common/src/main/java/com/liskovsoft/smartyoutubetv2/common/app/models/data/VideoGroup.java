@@ -1282,8 +1282,8 @@ public class VideoGroup {
             return false;
         }
 
-        // DeArrow might have replaced the title already
-        return data.isHidden(video.title) || data.isHidden(video.deArrowTitle);
+        // DeArrow or Unlocalized titles might have replaced the title already
+        return data.isHidden(video.title) || data.isHidden(video.deArrowTitle) || data.isHidden(video.unlocalizedTitle);
     }
 
     public int getAiSListSection() {

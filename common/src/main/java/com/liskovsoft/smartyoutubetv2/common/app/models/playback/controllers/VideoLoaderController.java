@@ -378,6 +378,11 @@ public class VideoLoaderController extends BasePlayerController {
             item.fromQueue = false;
         }
 
+        // A card's preview isn't a play of it
+        if (!isEmbedPlayer()) {
+            unqueue(item);
+        }
+
         if (getPlayer() != null && getPlayer().isEngineInitialized()) { // player is initialized
             // Fix improperly resized video after exit from PIP (Device Formuler Z8 Pro)
             loadVideo(item); // force play immediately even the same video
@@ -751,9 +756,12 @@ public class VideoLoaderController extends BasePlayerController {
             return;
         }
 
-        if (current.nextMediaItem != null) {
-            // As getNext gives it: past a video only the channel's members watch, which the Members setting hides (see MembersVideos)
-            openVideoInt(mSuggestionsController.getNext(), trigger);
+        // As getNext gives it: past a video only the channel's members watch, which the Members setting hides (see MembersVideos). None
+        // when YouTube's next one is the video playing (see SuggestionsController#isSameVideo): as when none is known.
+        Video next = current.nextMediaItem != null ? mSuggestionsController.getNext() : null;
+
+        if (next != null) {
+            openVideoInt(next, trigger);
         } else if (!current.isSynced) { // Maybe there's nothing left. E.g. when casting from phone
             boolean isNextButton = VideoStart.TRIGGER_NEXT.equals(trigger);
             String by = isNextButton ? Plays.METADATA_NEXT : Plays.METADATA_END;
@@ -1817,12 +1825,36 @@ public class VideoLoaderController extends BasePlayerController {
             case PlayerConstants.PLAYBACK_MODE_CLOSE:
             case PlayerConstants.PLAYBACK_MODE_PAUSE:
                 // Except when playing from queue
-                return mPlaylist.getNext() != null && !getPlayerTweaksData().isQueueRespectsPlaybackMode() ? END_NEXT : END_STAY;
+                return hasQueuedNext() && !getPlayerTweaksData().isQueueRespectsPlaybackMode() ? END_NEXT : END_STAY;
             case PlayerConstants.PLAYBACK_MODE_LIST:
                 // if video has a playlist load next
                 return video.hasNextPlaylist() || mPlaylist.getNext() != null ? END_NEXT : END_STAY;
             default:
                 return END_STAY;
+        }
+    }
+
+    /**
+     * The video played next (the queue's first, see SuggestionsController#getNext) is of the queue after this one, added to it and not
+     * played yet (see Video#isQueued). The queue keeps the videos played too: after Previous, its next one is the video played after it,
+     * and Close and Pause after each video played it on.
+     */
+    private boolean hasQueuedNext() {
+        Video next = mSuggestionsController != null ? mSuggestionsController.getNext() : null;
+        return next != null && next.isQueued && mPlaylist.containsAfterCurrent(next);
+    }
+
+    /**
+     * The video is played: of the videos played before now, no longer one waiting in the queue (see Video#isQueued). The queue's own
+     * object too, when another of the same video was opened (e.g. its card in the suggestions).
+     */
+    private void unqueue(Video item) {
+        item.isQueued = false;
+
+        for (Video video : mPlaylist.getAll()) {
+            if (video.isQueued && video.equals(item)) {
+                video.isQueued = false;
+            }
         }
     }
 
