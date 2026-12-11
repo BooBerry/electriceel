@@ -634,9 +634,13 @@
   <string name="keyword_filter_voice_unavailable">Futja me zë nuk ofrohet në këtë pajisje</string>
   <string name="keyword_filter_voice_error">Futja me zë dështoi (gabim %d)</string>
   <string name="keyword_filter_type">Shkruaj një fjalë kyçe</string>
-  <string name="keyword_filter_type_hint">Një ose më shumë fjalë, p.sh. mace qesharake</string>
+  <string name="keyword_filter_type_hint">Të ndara me presje, p.sh. mace qesharake, asmr</string>
   <string name="keyword_filter_no_word">Fut një fjalë</string>
   <string name="keyword_filter_hiding">Po fshihen videot me \"%s\"</string>
+  <plurals name="keyword_filter_hiding_count">
+    <item quantity="one">Po fshihen videot me %d fjalë kyçe</item>
+    <item quantity="other">Po fshihen videot me %d fjalë kyçe</item>
+  </plurals>
   <string name="keyword_filter_no_keywords">Ende nuk ka fjalë kyçe</string>
   <string name="keyword_filter_hide_words">Fshih videot me një fjalë në titull</string>
   <string name="keyword_filter_words_description">%s. Një fjalë e zgjedhur fsheh videot që e kanë në titull.</string>

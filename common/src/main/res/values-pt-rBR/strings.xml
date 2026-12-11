@@ -641,9 +641,13 @@
   <string name="keyword_filter_voice_unavailable">A entrada de voz não está disponível neste dispositivo</string>
   <string name="keyword_filter_voice_error">A entrada de voz falhou (erro %d)</string>
   <string name="keyword_filter_type">Digitar uma palavra-chave</string>
-  <string name="keyword_filter_type_hint">Uma ou mais palavras, ex.: gatos engraçados</string>
+  <string name="keyword_filter_type_hint">Separadas por vírgulas, ex.: gatos engraçados, asmr</string>
   <string name="keyword_filter_no_word">Digite uma palavra</string>
   <string name="keyword_filter_hiding">Ocultando vídeos com \"%s\"</string>
+  <plurals name="keyword_filter_hiding_count">
+    <item quantity="one">Ocultando vídeos com %d palavra-chave</item>
+    <item quantity="other">Ocultando vídeos com %d palavras-chave</item>
+  </plurals>
   <string name="keyword_filter_no_keywords">Nenhuma palavra-chave ainda</string>
   <string name="keyword_filter_hide_words">Ocultar vídeos com uma palavra do título</string>
   <string name="keyword_filter_words_description">%s. Uma palavra marcada oculta os vídeos que a têm no título.</string>

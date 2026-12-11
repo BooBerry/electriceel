@@ -640,9 +640,12 @@
     <string name="keyword_filter_voice_unavailable">このデバイスでは音声入力を使用できません</string>
     <string name="keyword_filter_voice_error">音声入力に失敗しました (エラー %d)</string>
     <string name="keyword_filter_type">キーワードを入力</string>
-    <string name="keyword_filter_type_hint">1 つ以上の単語 (例: 面白い猫)</string>
+    <string name="keyword_filter_type_hint">「,」か「、」で区切ります (例: 面白い猫、asmr)</string>
     <string name="keyword_filter_no_word">単語を入力してください</string>
     <string name="keyword_filter_hiding">「%s」を含む動画を非表示中</string>
+    <plurals name="keyword_filter_hiding_count">
+        <item quantity="other">%d 個のキーワードで動画を非表示中</item>
+    </plurals>
     <string name="keyword_filter_no_keywords">キーワードはまだありません</string>
     <string name="keyword_filter_hide_words">タイトルの単語で動画を非表示</string>
     <string name="keyword_filter_words_description">%s。チェックした単語がタイトルに含まれる動画を非表示にします。</string>

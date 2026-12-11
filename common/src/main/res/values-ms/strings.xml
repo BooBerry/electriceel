@@ -647,9 +647,12 @@
     <string name="keyword_filter_voice_unavailable">Input suara tidak tersedia pada peranti ini</string>
     <string name="keyword_filter_voice_error">Input suara gagal (ralat %d)</string>
     <string name="keyword_filter_type">Taip kata kunci</string>
-    <string name="keyword_filter_type_hint">Satu atau lebih perkataan, cth. kucing lucu</string>
+    <string name="keyword_filter_type_hint">Pisahkan dengan koma, cth. kucing lucu, asmr</string>
     <string name="keyword_filter_no_word">Masukkan perkataan</string>
     <string name="keyword_filter_hiding">Menyembunyikan video dengan \"%s\"</string>
+    <plurals name="keyword_filter_hiding_count">
+        <item quantity="other">Menyembunyikan video dengan %d kata kunci</item>
+    </plurals>
     <string name="keyword_filter_no_keywords">Belum ada kata kunci</string>
     <string name="keyword_filter_hide_words">Sembunyikan video dengan perkataan dalam tajuk</string>
     <string name="keyword_filter_words_description">%s. Perkataan yang ditandakan menyembunyikan video yang mempunyainya dalam tajuk.</string>

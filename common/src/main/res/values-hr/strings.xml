@@ -613,9 +613,14 @@
     <string name="keyword_filter_voice_unavailable">Glasovni unos nije dostupan na ovom uređaju</string>
     <string name="keyword_filter_voice_error">Glasovni unos nije uspio (greška %d)</string>
     <string name="keyword_filter_type">Upiši ključnu riječ</string>
-    <string name="keyword_filter_type_hint">Jedna ili više riječi, npr. smiješne mačke</string>
+    <string name="keyword_filter_type_hint">Odvojene zarezom, npr. smiješne mačke, asmr</string>
     <string name="keyword_filter_no_word">Unesite riječ</string>
     <string name="keyword_filter_hiding">Skrivaju se videi s \"%s\"</string>
+    <plurals name="keyword_filter_hiding_count">
+        <item quantity="one">Skrivaju se videi s ključnim riječima: %d</item>
+        <item quantity="few">Skrivaju se videi s ključnim riječima: %d</item>
+        <item quantity="other">Skrivaju se videi s ključnim riječima: %d</item>
+    </plurals>
     <string name="keyword_filter_no_keywords">Još nema ključnih riječi</string>
     <string name="keyword_filter_hide_words">Sakrij videe s riječju u naslovu</string>
     <string name="keyword_filter_words_description">%s. Označena riječ skriva videe koji je imaju u naslovu.</string>

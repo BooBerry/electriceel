@@ -611,9 +611,15 @@
     <string name="keyword_filter_voice_unavailable">Balso įvestis šiame įrenginyje nepasiekiama</string>
     <string name="keyword_filter_voice_error">Balso įvestis nepavyko (klaida %d)</string>
     <string name="keyword_filter_type">Įvesti raktinį žodį</string>
-    <string name="keyword_filter_type_hint">Vienas ar keli žodžiai, pvz., juokingos katės</string>
+    <string name="keyword_filter_type_hint">Atskirti kableliais, pvz., juokingos katės, asmr</string>
     <string name="keyword_filter_no_word">Įveskite žodį</string>
     <string name="keyword_filter_hiding">Slepiami vaizdo įrašai su \"%s\"</string>
+    <plurals name="keyword_filter_hiding_count">
+        <item quantity="one">Slepiami vaizdo įrašai pagal %d raktinį žodį</item>
+        <item quantity="few">Slepiami vaizdo įrašai pagal %d raktinius žodžius</item>
+        <item quantity="many">Slepiami vaizdo įrašai pagal %d raktinio žodžio</item>
+        <item quantity="other">Slepiami vaizdo įrašai pagal %d raktinių žodžių</item>
+    </plurals>
     <string name="keyword_filter_no_keywords">Raktinių žodžių dar nėra</string>
     <string name="keyword_filter_hide_words">Slėpti vaizdo įrašus su žodžiu pavadinime</string>
     <string name="keyword_filter_words_description">%s. Pažymėtas žodis paslepia vaizdo įrašus, kurių pavadinime jis yra.</string>

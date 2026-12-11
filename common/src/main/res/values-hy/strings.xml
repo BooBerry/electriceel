@@ -641,9 +641,13 @@
     <string name="keyword_filter_voice_unavailable">Ձայնային մուտքագրումը հասանելի չէ այս սարքում</string>
     <string name="keyword_filter_voice_error">Ձայնային մուտքագրումը ձախողվեց (սխալ %d)</string>
     <string name="keyword_filter_type">Մուտքագրել բանալի բառ</string>
-    <string name="keyword_filter_type_hint">Մեկ կամ մի քանի բառ, օր.՝ ծիծաղելի կատուներ</string>
+    <string name="keyword_filter_type_hint">Ստորակետով բաժանված, օր.՝ ծիծաղելի կատուներ, asmr</string>
     <string name="keyword_filter_no_word">Մուտքագրեք բառ</string>
     <string name="keyword_filter_hiding">Թաքցվում են \"%s\" պարունակող տեսանյութերը</string>
+    <plurals name="keyword_filter_hiding_count">
+        <item quantity="one">Թաքցվում են տեսանյութերը %d բանալի բառով</item>
+        <item quantity="other">Թաքցվում են տեսանյութերը %d բանալի բառով</item>
+    </plurals>
     <string name="keyword_filter_no_keywords">Բանալի բառեր դեռ չկան</string>
     <string name="keyword_filter_hide_words">Թաքցնել վերնագրում բառ ունեցող տեսանյութերը</string>
     <string name="keyword_filter_words_description">%s։ Նշված բառը թաքցնում է այն տեսանյութերը, որոնց վերնագրում այն կա։</string>

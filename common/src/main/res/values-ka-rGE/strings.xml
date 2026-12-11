@@ -645,9 +645,13 @@
   <string name="keyword_filter_voice_unavailable">ხმოვანი შეყვანა ამ მოწყობილობაზე მიუწვდომელია</string>
   <string name="keyword_filter_voice_error">ხმოვანი შეყვანა ვერ მოხერხდა (შეცდომა %d)</string>
   <string name="keyword_filter_type">საკვანძო სიტყვის აკრეფა</string>
-  <string name="keyword_filter_type_hint">ერთი ან რამდენიმე სიტყვა, მაგ. სასაცილო კატები</string>
+  <string name="keyword_filter_type_hint">მძიმით გამოყოფილი, მაგ. სასაცილო კატები, asmr</string>
   <string name="keyword_filter_no_word">შეიყვანეთ სიტყვა</string>
   <string name="keyword_filter_hiding">იმალება ვიდეოები, რომლებშიც არის \"%s\"</string>
+  <plurals name="keyword_filter_hiding_count">
+    <item quantity="one">იმალება ვიდეოები %d საკვანძო სიტყვით</item>
+    <item quantity="other">იმალება ვიდეოები %d საკვანძო სიტყვით</item>
+  </plurals>
   <string name="keyword_filter_no_keywords">საკვანძო სიტყვები ჯერ არ არის</string>
   <string name="keyword_filter_hide_words">ვიდეოების დამალვა სათაურში სიტყვით</string>
   <string name="keyword_filter_words_description">%s. მონიშნული სიტყვა მალავს ვიდეოებს, რომელთა სათაურშიც ის არის.</string>

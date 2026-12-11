@@ -623,9 +623,13 @@
   <string name="keyword_filter_voice_unavailable">Гласовото въвеждане не е налично на това устройство</string>
   <string name="keyword_filter_voice_error">Гласовото въвеждане не успя (грешка %d)</string>
   <string name="keyword_filter_type">Въведете ключова дума</string>
-  <string name="keyword_filter_type_hint">Една или повече думи, напр. смешни котки</string>
+  <string name="keyword_filter_type_hint">Разделени със запетая, напр. смешни котки, asmr</string>
   <string name="keyword_filter_no_word">Въведете дума</string>
   <string name="keyword_filter_hiding">Скриват се видеоклипове с \"%s\"</string>
+  <plurals name="keyword_filter_hiding_count">
+    <item quantity="one">Скриват се видеоклипове с %d ключова дума</item>
+    <item quantity="other">Скриват се видеоклипове с %d ключови думи</item>
+  </plurals>
   <string name="keyword_filter_no_keywords">Все още няма ключови думи</string>
   <string name="keyword_filter_hide_words">Скриване на видеоклипове с дума в заглавието</string>
   <string name="keyword_filter_words_description">%s. Отметната дума скрива видеоклиповете, които я имат в заглавието.</string>
