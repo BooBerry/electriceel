@@ -725,6 +725,57 @@ public class MainUIDataTest {
         assertFalse(getData().isMenuItemEnabled(MainUIData.MENU_PLAYLISTS, MainUIData.MENU_ITEM_MERGE_PLAYLIST));
     }
 
+    /**
+     * Of a card of a playlist, in each card menu (#156), right after Open playlist, which opens the same playlist. Not of a sidebar
+     * section.
+     */
+    @Test
+    public void searchPlaylistIsInEveryCardMenuAfterOpenPlaylist() {
+        MainUIData data = getData();
+
+        assertMenus(MainUIData.MENU_ITEM_SEARCH_PLAYLIST, MainUIData.MENU_VIDEOS, MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_HISTORY,
+                MainUIData.MENU_PLAYLISTS);
+
+        for (int menu : new int[] {MainUIData.MENU_VIDEOS, MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_HISTORY, MainUIData.MENU_PLAYLISTS}) {
+            assertTrue("menu " + menu, data.isMenuItemEnabled(menu, MainUIData.MENU_ITEM_SEARCH_PLAYLIST));
+            assertEquals("menu " + menu, data.getMenuItemIndex(menu, MainUIData.MENU_ITEM_OPEN_PLAYLIST) + 1,
+                    data.getMenuItemIndex(menu, MainUIData.MENU_ITEM_SEARCH_PLAYLIST));
+        }
+    }
+
+    /**
+     * Saved before there was one: it's new to each card menu, on there and right after Open playlist
+     */
+    @Test
+    public void searchPlaylistIsAddedToTheSavedMenusOn() {
+        SavedMenus saved = SavedMenus.oldDefaults();
+
+        for (int menu = 0; menu < MainUIData.MENU_COUNT; menu++) {
+            saved.orders.get(menu).remove((Long) MainUIData.MENU_ITEM_SEARCH_PLAYLIST);
+            saved.items[menu] &= ~MainUIData.MENU_ITEM_SEARCH_PLAYLIST;
+        }
+
+        saved.save();
+
+        MainUIData data = getData();
+
+        for (int menu : new int[] {MainUIData.MENU_VIDEOS, MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_HISTORY, MainUIData.MENU_PLAYLISTS}) {
+            assertTrue("menu " + menu, data.isMenuItemEnabled(menu, MainUIData.MENU_ITEM_SEARCH_PLAYLIST));
+            assertEquals("menu " + menu, data.getMenuItemIndex(menu, MainUIData.MENU_ITEM_OPEN_PLAYLIST) + 1,
+                    data.getMenuItemIndex(menu, MainUIData.MENU_ITEM_SEARCH_PLAYLIST));
+        }
+    }
+
+    @Test
+    public void searchPlaylistTurnedOffStaysOff() {
+        getData().setMenuItemDisabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SEARCH_PLAYLIST);
+        ShadowLooper.shadowMainLooper().idle();
+        MainUIData.resetInstanceForTesting();
+
+        assertFalse(getData().isMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SEARCH_PLAYLIST));
+        assertTrue(getData().isMenuItemEnabled(MainUIData.MENU_PLAYLISTS, MainUIData.MENU_ITEM_SEARCH_PLAYLIST));
+    }
+
     @Test
     public void subscriptionGroupIsTheItemOfItsProvider() {
         for (ContextMenuProvider provider : new ContextMenuManager(RuntimeEnvironment.getApplication()).getProviders()) {

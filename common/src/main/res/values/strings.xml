@@ -116,6 +116,7 @@
     <string name="player_full_date">Precise date in description</string>
     <string name="open_channel">Open channel</string>
     <string name="open_playlist">Open playlist</string>
+    <string name="search_in_playlist">Search in playlist</string>
     <string name="not_interested">Not interested</string>
     <string name="not_recommend_channel">Don\'t recommend channel</string>
     <string name="you_wont_see_this_video">Video has been removed from recommended</string>
