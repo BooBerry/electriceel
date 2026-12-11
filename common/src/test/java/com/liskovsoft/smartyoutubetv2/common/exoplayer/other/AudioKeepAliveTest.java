@@ -303,13 +303,51 @@ public class AudioKeepAliveTest {
                 });
     }
 
+    @Test
+    public void activityRecreatedInPipDoesNotPlaySilence() {
+        setEnabled(true);
+        Object oldActivity = new Object();
+        Object newActivity = new Object();
+        AudioKeepAlive.onActivityStarted(oldActivity, false);
+        AudioKeepAlive.onPictureInPictureModeChanged(oldActivity, true);
+        assertFalse(AudioKeepAlive.isPlaying());
+
+        AudioKeepAlive.onActivityStopped(oldActivity, true);
+        AudioKeepAlive.onActivityStarted(newActivity, true);
+
+        assertFalse(AudioKeepAlive.isPlaying());
+    }
+
+    @Test
+    public void playFailureReleasesTrackAndKeepsIsPlayingFalse() {
+        mTracks.clear();
+        FakeTrack failingTrack = new FakeTrack();
+        failingTrack.mFailPlay = true;
+        AudioKeepAlive.sTrackFactory = () -> {
+            FakeTrack t = mTracks.isEmpty() ? failingTrack : new FakeTrack();
+            mTracks.add(t);
+            return t;
+        };
+
+        setEnabled(true);
+        AudioKeepAlive.onActivityStarted();
+
+        assertFalse(AudioKeepAlive.isPlaying());
+        assertTrue(failingTrack.mIsReleased);
+    }
+
     private static final class FakeTrack implements AudioKeepAlive.Track {
         private boolean mIsPlaying;
         private boolean mIsReleased;
+        private boolean mFailPlay;
 
         @Override
-        public void play() {
+        public boolean play() {
+            if (mFailPlay) {
+                return false;
+            }
             mIsPlaying = true;
+            return true;
         }
 
         @Override

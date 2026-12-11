@@ -226,6 +226,10 @@ public class UhdHelper {
                 // need these to be run in order, tell compiler
                 // not to reorder the instructions.
                 this.removeMessages(MODE_CHANGE_TIMEOUT_MSG);
+                this.removeMessages(INTERSTITIAL_TIMEOUT_MSG);
+                this.removeMessages(INTERSTITIAL_FADED_BROADCAST_MSG);
+                isInterstitialFadeReceived = true;
+                showInterstitial = false;
                 if (isReceiversRegistered) {
                     mDisplayManager.unregisterDisplayListener(mDisplayListener);
                     unregisterReceiverSilently(overlayStateChangeReceiver);
@@ -394,6 +398,9 @@ public class UhdHelper {
             cancelPendingSwitch();
         }
 
+        // Drop any stale early-return callback queued by a previous request before installing the new listener
+        mWorkHandler.removeMessages(SEND_CALLBACK_WITH_SUPPLIED_RESULT);
+
         // Let the handler know what listener to use, we will
         // send null callback in case of an error.
         mWorkHandler.setCallbackListener(mListener);
@@ -552,12 +559,14 @@ public class UhdHelper {
      * Stops waiting for the switch in progress, without a callback: nothing is told of it any more
      */
     public void cancelPendingSwitch() {
+        // Messages of the old switch (its timeout, a display change, or a queued early-return result) aren't for the next one
+        mWorkHandler.removeCallbacksAndMessages(null);
+        mWorkHandler.setCallbackListener(null);
+
         if (!mIsSetModeInProgress.get()) {
             return;
         }
 
-        // Messages of the old switch (its timeout, a display change or a result) aren't for the next one
-        mWorkHandler.removeCallbacksAndMessages(null);
         mWorkHandler.doPostModeSetCleanup();
     }
 

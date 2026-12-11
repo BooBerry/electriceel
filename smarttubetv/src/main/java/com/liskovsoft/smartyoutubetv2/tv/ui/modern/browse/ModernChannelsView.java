@@ -62,6 +62,7 @@ public class ModernChannelsView extends ModernSideListView {
     private final Runnable mLoadSelected = this::loadSelected;
     private long mHeldSince;
     private long mHeldLast;
+    private int mHeldKeyCode;
 
     public ModernChannelsView(Context context, String title, VideoGroupPresenter presenter, PresenterSelector cardPresenter) {
         super(context, title, presenter, cardPresenter);
@@ -278,11 +279,13 @@ public class ModernChannelsView extends ModernSideListView {
      */
     private int holdStep(KeyEvent event) {
         long time = event.getEventTime();
+        int keyCode = event.getKeyCode();
 
-        if (event.getRepeatCount() == 0 || time - mHeldLast > HOLD_GAP_MS) {
+        if (event.getRepeatCount() == 0 || keyCode != mHeldKeyCode || time - mHeldLast > HOLD_GAP_MS) {
             mHeldSince = time;
         }
 
+        mHeldKeyCode = keyCode;
         mHeldLast = time;
         long held = time - mHeldSince;
 

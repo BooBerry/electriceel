@@ -49,7 +49,6 @@ public class ModernCardPresenter extends LongClickPresenter {
     private int mThumbQuality = -1;
     private int mPreviewType;
     private boolean mMultilineTitle;
-    private boolean mBadges;
     private float mTitleScrollSpeed;
     private boolean mTitleAutoScroll;
     private boolean mRoundedCorners;
@@ -84,7 +83,6 @@ public class ModernCardPresenter extends LongClickPresenter {
             mThumbQuality = MainUIData.instance(context).getThumbQuality();
             mPreviewType = MainUIData.instance(context).getCardPreviewType();
             mMultilineTitle = MainUIData.instance(context).isCardMultilineTitleEnabled();
-            mBadges = MainUIData.instance(context).isCardBadgesEnabled();
             mTitleAutoScroll = MainUIData.instance(context).isCardTextAutoScrollEnabled();
             mTitleScrollSpeed = MainUIData.instance(context).getCardTextScrollSpeed();
             mRoundedCorners = MainUIData.instance(context).isUiTweakEnabled(MainUIData.UI_TWEAK_ROUNDED_CORNERS);
@@ -110,7 +108,7 @@ public class ModernCardPresenter extends LongClickPresenter {
 
         card.setPreviewType(mPreviewType);
         card.setTitleOptions(mMultilineTitle, mTitleAutoScroll, mTitleScrollSpeed);
-        card.setBadgesShown(mBadges);
+        card.setBadgesShown(MainUIData.instance(context).isCardBadgesEnabled());
         card.setRoundedCorners(mRoundedCorners);
         card.bind(video);
 

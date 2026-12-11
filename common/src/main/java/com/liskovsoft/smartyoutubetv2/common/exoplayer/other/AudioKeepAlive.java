@@ -69,7 +69,7 @@ public final class AudioKeepAlive {
 
     @VisibleForTesting
     interface Track {
-        void play();
+        boolean play();
 
         void pause();
 
@@ -154,7 +154,10 @@ public final class AudioKeepAlive {
         }
 
         if (play) {
-            sTrack.play();
+            if (!sTrack.play()) {
+                releaseTrack();
+                return;
+            }
         } else {
             sTrack.pause();
         }
@@ -164,7 +167,17 @@ public final class AudioKeepAlive {
 
     @VisibleForTesting
     static void onActivityStarted() {
+        onActivityStarted(null, false);
+    }
+
+    @VisibleForTesting
+    static void onActivityStarted(@Nullable Object activity, boolean isInPip) {
         sStartedActivities++;
+
+        if (isInPip && activity != null) {
+            sPipActivity = new WeakReference<>(activity);
+        }
+
         update();
     }
 
@@ -173,7 +186,8 @@ public final class AudioKeepAlive {
         onActivityStopped(null, isChangingConfigurations);
     }
 
-    private static void onActivityStopped(@Nullable Object activity, boolean isChangingConfigurations) {
+    @VisibleForTesting
+    static void onActivityStopped(@Nullable Object activity, boolean isChangingConfigurations) {
         sStartedActivities = Math.max(0, sStartedActivities - 1);
 
         if (isPipActivity(activity)) {
@@ -265,11 +279,13 @@ public final class AudioKeepAlive {
         }
 
         @Override
-        public void play() {
+        public boolean play() {
             try {
                 mTrack.play();
+                return true;
             } catch (IllegalStateException e) {
                 Log.e(TAG, "The silence didn't play: %s", e.getMessage());
+                return false;
             }
         }
 
@@ -299,7 +315,7 @@ public final class AudioKeepAlive {
 
         @Override
         public void onActivityStarted(@NonNull Activity activity) {
-            AudioKeepAlive.onActivityStarted();
+            AudioKeepAlive.onActivityStarted(activity, activity.isInPictureInPictureMode());
         }
 
         @Override

@@ -258,6 +258,8 @@ public class ExoPlayerController implements Player.EventListener {
             // What the decoder plays, when the tracks didn't tell it (see FormatAttempts#onTracks)
             if (trackType == C.TRACK_TYPE_VIDEO) {
                 FormatAttempts.onVideoFormat(format);
+            } else if (trackType == C.TRACK_TYPE_AUDIO) {
+                updateAudioKeepAlive();
             }
         }
 
@@ -277,6 +279,13 @@ public class ExoPlayerController implements Player.EventListener {
             if (trackType == C.TRACK_TYPE_VIDEO) {
                 mDropCounters = decoderCounters;
                 mToldDrops = 0;
+            }
+        }
+
+        @Override
+        public void onDecoderDisabled(EventTime eventTime, int trackType, DecoderCounters decoderCounters) {
+            if (trackType == C.TRACK_TYPE_AUDIO) {
+                updateAudioKeepAlive();
             }
         }
 
@@ -1799,6 +1808,21 @@ public class ExoPlayerController implements Player.EventListener {
             // Attempt to read from field 'java.util.TreeMap$Node java.util.TreeMap$Node.left' on a null object reference
             //mTrackSelectorManager.fixTracksSelection();
         }
+
+        updateAudioKeepAlive();
+    }
+
+    private void updateAudioKeepAlive() {
+        if (mPlayer == null) {
+            return;
+        }
+
+        updateAudioKeepAlive(mPlayer.getPlayWhenReady(), mPlayer.getPlaybackState());
+    }
+
+    private void updateAudioKeepAlive(boolean playWhenReady, int playbackState) {
+        AudioKeepAlive.onPlayerState(this, Player.STATE_READY == playbackState && playWhenReady && mPlayer != null
+                && mPlayer.getAudioFormat() != null);
     }
 
     @Override
@@ -1820,8 +1844,7 @@ public class ExoPlayerController implements Player.EventListener {
 
         PlayerCommands.onState(playbackState, getPositionMs());
         // Its sound keeps the output awake while it plays: the silence pauses (see AudioKeepAlive)
-        AudioKeepAlive.onPlayerState(this, Player.STATE_READY == playbackState && playWhenReady && mPlayer != null
-                && mPlayer.getAudioFormat() != null);
+        updateAudioKeepAlive(playWhenReady, playbackState);
         // Before the start may finish below (see VideoStarts#onPlaying)
         VideoStarts.onPlayerState(Player.STATE_READY == playbackState, playWhenReady);
 

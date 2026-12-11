@@ -554,6 +554,8 @@ public class DisplaySyncHelper implements UhdHelperListener {
 
         if (currentMode == null) {
             Log.e(TAG, "Mode change failure. Internal error occurred.");
+            notifyModeCancel("current mode unknown");
+            return;
         } else {
             // The same size and rate under another id is the mode asked for too (see UhdHelper#isSameMode)
             if (currentMode.getModeId() != requestedMode.getModeId() && !UhdHelper.isSameMode(currentMode, requestedMode)) {

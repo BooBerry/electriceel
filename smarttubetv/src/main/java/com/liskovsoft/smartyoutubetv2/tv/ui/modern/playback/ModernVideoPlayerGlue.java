@@ -54,11 +54,16 @@ public class ModernVideoPlayerGlue extends VideoPlayerGlue {
             // Every enabled player button is in the single row (the center keeps only the transport buttons)
             rowPresenter.setMaxSecondaryControls(Integer.MAX_VALUE);
             // The badges of the tracks played under the title and info: the Modern skin's, not the Hybrid one's (Show options)
-            rowPresenter.setQualityBadgesShown(Skins.getTraits().hasPlayerBadges()
-                    && PlayerTweaksData.instance(getContext()).isPlayerBadgesEnabled());
+            rowPresenter.setQualityBadgesShown(isQualityBadgesShown());
         }
 
         return presenter;
+    }
+
+    @Override
+    protected boolean isQualityBadgesShown() {
+        return Skins.getTraits().hasPlayerBadges()
+                && PlayerTweaksData.instance(getContext()).isPlayerBadgesEnabled();
     }
 
     /**

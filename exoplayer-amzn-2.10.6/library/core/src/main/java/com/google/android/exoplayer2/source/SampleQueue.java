@@ -631,10 +631,9 @@ public class SampleQueue implements TrackOutput {
     }
     long absoluteOffset = totalBytesWritten - size - offset;
     SampleListener listener = sampleListener;
-    int writeIndex = listener != null ? metadataQueue.getWriteIndex() : 0;
-    metadataQueue.commitSample(timeUs, flags, absoluteOffset, size, cryptoData);
+    boolean committed = metadataQueue.commitSample(timeUs, flags, absoluteOffset, size, cryptoData);
     // Not one dropped (e.g. before the keyframe a reset waits for)
-    if (listener != null && metadataQueue.getWriteIndex() > writeIndex) {
+    if (listener != null && committed) {
       listener.onSampleQueued(timeUs, flags, metadataQueue.getUpstreamFormat());
     }
   }

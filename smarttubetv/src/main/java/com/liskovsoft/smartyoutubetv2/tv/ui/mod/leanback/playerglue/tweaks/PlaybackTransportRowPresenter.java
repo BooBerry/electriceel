@@ -964,6 +964,10 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
             mQualityInfo.setVisibility(View.GONE);
         }
 
+        void setQualityBadgesShown(boolean shown) {
+            mQualityBadgesShown = shown;
+        }
+
         /**
          * The badges of the tracks played (see QualityBadges), a chip each under the title and info: the Modern skin's player only
          * (see #setQualityBadgesShown), none in another layout

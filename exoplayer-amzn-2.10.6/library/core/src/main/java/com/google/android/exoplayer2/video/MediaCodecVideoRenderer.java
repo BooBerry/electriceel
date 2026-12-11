@@ -693,18 +693,18 @@ public class MediaCodecVideoRenderer extends MediaCodecRenderer {
    * back and forth between videos. A hint of none clears it.
    */
   private void updateSurfaceFrameRate() {
-    if (Util.SDK_INT < 31 || !frameRateHintReceived) {
+    if (Util.SDK_INT < 31) {
       return;
     }
     Surface surface = this.surface;
     Surface oldSurface = frameRateSurface;
-    if (oldSurface != null && oldSurface != surface && surfaceFrameRate > 0 && oldSurface.isValid()) {
-      // FIX: the surface left, still there (e.g. the player given a dummy one, or another): its rate
-      // cleared, it was told on for whoever has it
-      Log.d(TAG, "Surface frame rate cleared on the surface left");
-      setSurfaceFrameRateV31(oldSurface, 0, VideoFrameRateHint.CHANGE_FRAME_RATE_ONLY_IF_SEAMLESS);
-    }
     if (surface == null || surface == dummySurface) {
+      if (oldSurface != null && surfaceFrameRate > 0 && oldSurface.isValid()) {
+        // FIX: the surface left, still there (e.g. the player given a dummy one, or another): its rate
+        // cleared, it was told on for whoever has it
+        Log.d(TAG, "Surface frame rate cleared on the surface left");
+        setSurfaceFrameRateV31(oldSurface, 0, VideoFrameRateHint.CHANGE_FRAME_RATE_ONLY_IF_SEAMLESS);
+      }
       // FIX: forgotten, as what it was told goes with it: the same Surface object given again (e.g.
       // the view's surface made again) is a new one to tell, or it played with no rate told. FIX:
       // none told then (e.g. background playback): the overlay showed the last rate told.
@@ -712,6 +712,15 @@ public class MediaCodecVideoRenderer extends MediaCodecRenderer {
       surfaceFrameRate = 0;
       surfaceFrameRateFailed = false;
       return;
+    }
+    if (!frameRateHintReceived) {
+      return;
+    }
+    if (oldSurface != null && oldSurface != surface && surfaceFrameRate > 0 && oldSurface.isValid()) {
+      // FIX: the surface left, still there (e.g. the player given a dummy one, or another): its rate
+      // cleared, it was told on for whoever has it
+      Log.d(TAG, "Surface frame rate cleared on the surface left");
+      setSurfaceFrameRateV31(oldSurface, 0, VideoFrameRateHint.CHANGE_FRAME_RATE_ONLY_IF_SEAMLESS);
     }
     VideoFrameRateHint hint = frameRateHint;
     float frameRate = hint != null ? hint.frameRate : 0;
