@@ -4,6 +4,7 @@ import android.view.KeyEvent;
 
 import androidx.fragment.app.Fragment;
 
+import com.liskovsoft.smartyoutubetv2.common.misc.KeyTrace;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernColorScheme;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.PlaybackActivity;
@@ -24,10 +25,12 @@ public class ModernPlaybackActivity extends PlaybackActivity {
         }
 
         if (fragment instanceof ModernPlaybackFragment && ((ModernPlaybackFragment) fragment).dispatchShortsKey(event)) {
+            KeyTrace.onTaken(this, event);
             return true;
         }
 
         if (fragment instanceof ModernPlaybackFragment && ((ModernPlaybackFragment) fragment).dispatchNavigationKey(event)) {
+            KeyTrace.onTaken(this, event);
             return true;
         }
 

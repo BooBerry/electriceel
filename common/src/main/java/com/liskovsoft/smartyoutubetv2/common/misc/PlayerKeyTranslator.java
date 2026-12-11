@@ -17,19 +17,21 @@ import java.util.Map;
 public class PlayerKeyTranslator extends GlobalKeyTranslator {
     private final GeneralData mGeneralData;
     private final Context mContext;
-    private final Runnable likeAction = () -> pressRatingButton(R.id.action_thumbs_up, R.string.action_liked, R.string.action_like_unset);
-    private final Runnable dislikeAction = () -> pressRatingButton(R.id.action_thumbs_down, R.string.action_disliked, R.string.action_dislike_unset);
-    private final Runnable speedUpAction = () -> speedUp(true);
-    private final Runnable speedDownAction = () -> speedUp(false);
-    private final Runnable volumeUpAction = () -> volumeUp(true);
-    private final Runnable volumeDownAction = () -> volumeUp(false);
-    private final Runnable speedToggleAction = () -> {
+    private final KeyAction likeAction = new KeyAction(R.string.action_like,
+            () -> pressRatingButton(R.id.action_thumbs_up, R.string.action_liked, R.string.action_like_unset));
+    private final KeyAction dislikeAction = new KeyAction(R.string.action_dislike,
+            () -> pressRatingButton(R.id.action_thumbs_down, R.string.action_disliked, R.string.action_dislike_unset));
+    private final KeyAction speedUpAction = new KeyAction(R.string.key_action_speed_up, () -> speedUp(true));
+    private final KeyAction speedDownAction = new KeyAction(R.string.key_action_speed_down, () -> speedUp(false));
+    private final KeyAction volumeUpAction = new KeyAction(R.string.key_action_volume_up, () -> volumeUp(true));
+    private final KeyAction volumeDownAction = new KeyAction(R.string.key_action_volume_down, () -> volumeUp(false));
+    private final KeyAction speedToggleAction = new KeyAction(R.string.player_toggle_speed, () -> {
         PlaybackPresenter playbackPresenter = getPlaybackPresenter();
         if (playbackPresenter != null && playbackPresenter.getView() != null) {
             float currentSpeed = playbackPresenter.getView().getSpeed();
             playbackPresenter.onButtonClicked(R.id.action_video_speed, currentSpeed != 1.0f ? PlayerUI.BUTTON_ON : PlayerUI.BUTTON_OFF);
         }
-    };
+    });
 
     public PlayerKeyTranslator(Context context) {
         super(context);
@@ -85,7 +87,7 @@ public class PlayerKeyTranslator extends GlobalKeyTranslator {
     protected void initActionMapping() {
         super.initActionMapping();
 
-        Map<Integer, Runnable> actionMapping = getActionMapping();
+        Map<Integer, KeyAction> actionMapping = getActionMapping();
 
         if (mGeneralData.isRemapSToSpeedToggleEnabled()) { // New mapping check
             actionMapping.put(KeyEvent.KEYCODE_S, speedToggleAction);
