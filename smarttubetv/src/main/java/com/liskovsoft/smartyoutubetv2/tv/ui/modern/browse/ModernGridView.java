@@ -334,6 +334,15 @@ public class ModernGridView extends FrameLayout implements ModernSection {
         return mGridView.requestFocus();
     }
 
+    /**
+     * The focus is on a card of the first row, by its position: Up leaves the grid there (it doesn't let the focus out by itself)
+     */
+    public boolean isFocusInFirstRow() {
+        int position = mGridView.getSelectedPosition();
+
+        return mGridView.hasFocus() && position >= 0 && position < mColumns;
+    }
+
     private void restorePosition() {
         if (mPendingItem != null) {
             int index = mAdapter.indexOfAlt(mPendingItem);

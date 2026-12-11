@@ -481,6 +481,11 @@ public class PlaybackPresenter extends BasePresenter<PlaybackView> implements Pl
     }
 
     @Override
+    public void onLiveClicked() {
+        process(PlayerEventListener::onLiveClicked);
+    }
+
+    @Override
     public void onTrackSelected(FormatItem track) {
         process(listener -> listener.onTrackSelected(track));
     }

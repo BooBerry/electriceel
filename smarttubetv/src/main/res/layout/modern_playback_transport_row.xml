@@ -105,11 +105,13 @@
             android:focusable="true"
             android:orientation="horizontal" />
 
-        <!-- Current time start, total time end -->
+        <!-- Current time start, total time end. clipChildren: the focus of the live indicator is drawn past its label (see
+             LiveFocusDrawable) -->
         <RelativeLayout
             android:id="@+id/time_info"
             android:layout_width="match_parent"
             android:layout_height="@dimen/modern_player_time_height"
+            android:clipChildren="false"
             android:focusable="false"
             android:layoutDirection="ltr"
             tools:ignore="RtlHardcoded">
@@ -134,12 +136,15 @@
                 android:gravity="right"
                 android:singleLine="true" />
 
+            <!-- On a live stream the live indicator, a button to the live position (#135) -->
             <TextView
                 android:id="@+id/total_time"
                 style="@style/Modern.Player.Time"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_alignParentRight="true" />
+                android:layout_alignParentRight="true"
+                android:background="@drawable/modern_player_live_focus"
+                android:textColor="@color/modern_player_live_text" />
         </RelativeLayout>
 
         <com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.misc.SeekBar

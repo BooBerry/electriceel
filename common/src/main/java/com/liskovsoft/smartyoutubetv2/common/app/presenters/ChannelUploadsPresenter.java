@@ -2,6 +2,7 @@ package com.liskovsoft.smartyoutubetv2.common.app.presenters;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
+import android.os.SystemClock;
 import android.text.TextUtils;
 
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
@@ -28,14 +29,23 @@ import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager.OnComplete
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager.OnError;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager.OnMediaGroup;
 import com.liskovsoft.smartyoutubetv2.common.misc.PlaylistOrderKeeper;
+import com.liskovsoft.smartyoutubetv2.common.misc.PlaylistSearch;
+import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages;
+import com.liskovsoft.youtubeapi.service.data.YouTubeMediaGroup;
 
 import io.reactivex.Observable;
+import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.disposables.Disposable;
+import io.reactivex.schedulers.Schedulers;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> implements VideoGroupPresenter {
     private static final String TAG = ChannelUploadsPresenter.class.getSimpleName();
+    // A search of another screen waits this long for its playlist to open (see searchPlaylist): an open that failed (e.g. no network)
+    // never runs it on a later opening of the playlist
+    private static final long PENDING_SEARCH_MAX_MS = 60_000;
     @SuppressLint("StaticFieldLeak")
     private static ChannelUploadsPresenter sInstance;
     private final BrowseProcessorManager mBrowseProcessor;
@@ -44,6 +54,31 @@ public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> i
     private Video mChannel;
     private MediaGroup mPendingGroup;
     private VideoGroup mBaseGroup;
+    // Search inside the playlist (see PlaylistSearch). The playlist is read whole once, for each search while it's open.
+    private Disposable mSearchAction;
+    private String mSearchPlaylistId;
+    private Observable<PlaylistSearch.Videos> mPlaylistVideos;
+    private PlaylistSearch.Videos mLoadedVideos;
+    // The query whose results are shown, null while the playlist is
+    private String mSearchQuery;
+    // The card selected in the playlist before the results took its place
+    private int mPlaylistPosition = -1;
+    // Search in playlist of a card of another screen (see searchPlaylist): run once its playlist is open here
+    private String mPendingQuery;
+    private String mPendingQueryPlaylistId;
+    private long mPendingQueryTimeMs;
+    // Reads a playlist whole (see ContentService.getPlaylistVideosObserve). Replaced in tests.
+    PlaylistReader mPlaylistReader = playlistId -> getContentService().getPlaylistVideosObserve(playlistId);
+    // Holds the found videos until what hides some of them after a lookup is known (see HiddenVideoResolver). Replaced in tests.
+    HiddenResolver mHiddenResolver = (context, found) -> HiddenVideoResolver.resolveGroup(context, found, null);
+
+    interface PlaylistReader {
+        Observable<MediaGroup> read(String playlistId);
+    }
+
+    interface HiddenResolver {
+        Observable<MediaGroup> resolve(Context context, Observable<MediaGroup> found);
+    }
 
     public ChannelUploadsPresenter(Context context) {
         super(context);
@@ -71,6 +106,7 @@ public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> i
     public void onViewDestroyed() {
         super.onViewDestroyed();
         disposeActions();
+        RxHelper.disposeActions(mSearchAction);
     }
 
     @Override
@@ -83,6 +119,9 @@ public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> i
         mChannel = null;
         mPendingGroup = null;
         mBaseGroup = null;
+        resetSearch();
+        mPendingQuery = null;
+        mPendingQueryPlaylistId = null;
     }
 
     @Override
@@ -100,6 +139,7 @@ public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> i
         VideoMenuPresenter.instance(getContext()).showMenu(item, (videoItem, action) -> {
             if (action == VideoMenuCallback.ACTION_REMOVE_FROM_PLAYLIST || action == VideoMenuCallback.ACTION_HIDE) {
                 removeItem(videoItem);
+                onVideoRemoved(videoItem);
             } else if (action == VideoMenuCallback.ACTION_UNSUBSCRIBE) {
                 MessageHelpers.showMessage(getContext(), R.string.unsubscribed_from_channel);
             }
@@ -108,6 +148,11 @@ public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> i
 
     @Override
     public void onScrollEnd(Video item) {
+        // The results of a search are all there: the playlist was read whole
+        if (mSearchQuery != null) {
+            return;
+        }
+
         if (item == null) {
             Log.e(TAG, "Can't scroll. Video is null.");
             return;
@@ -143,6 +188,8 @@ public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> i
         clear();
 
         mChannel = item;
+        // The search box of this playlist, not of the one shown before
+        updateSearchState();
 
         getViewManager().startView(ChannelUploadsView.class);
 
@@ -189,6 +236,8 @@ public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> i
 
     public void setChannel(Video channel) {
         mChannel = channel;
+        // The search box of this playlist, not of the one shown before
+        updateSearchState();
     }
 
     private void disposeActions() {
@@ -292,6 +341,13 @@ public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> i
             return;
         }
 
+        updateSearchState();
+
+        // The results of a search are shown: the playlist is kept for when they close (see closeSearch)
+        if (mSearchQuery != null) {
+            return;
+        }
+
         getView().update(group);
         mBrowseProcessor.process(group);
 
@@ -303,6 +359,8 @@ public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> i
             // This load was let go above, its end doesn't hide the loading.
             continueGroup(group);
         }
+
+        runPendingSearch();
     }
 
     private void obtainGroup(MediaItem mediaItem, OnMediaGroup callback, OnError onError, OnComplete onComplete) {
@@ -354,6 +412,8 @@ public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> i
         mChannel = null;
         mPendingGroup = null;
         mBaseGroup = null;
+        // Another playlist is opened: a search reads its own videos. Not the pending search: it's of the playlist being opened.
+        resetSearch();
     }
 
     public void refresh() {
@@ -361,12 +421,286 @@ public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> i
             return;
         }
 
+        // A new view (e.g. after the activity was killed) shows the playlist, not the results the old one had
+        RxHelper.disposeActions(mSearchAction);
+        mSearchQuery = null;
+        mPlaylistPosition = -1;
+        updateSearchState();
+
         if (mPendingGroup != null) {
             getView().clear();
             update(mPendingGroup);
         } else if (mChannel != null) {
             getView().clear();
             update(mChannel);
+        }
+    }
+
+    /**
+     * A playlist that can be searched is shown (see PlaylistSearch.getSearchablePlaylistId)
+     */
+    public boolean canSearch() {
+        return PlaylistSearch.getSearchablePlaylistId(mChannel) != null;
+    }
+
+    /**
+     * The query whose results are shown, null while the playlist is
+     */
+    public String getSearchQuery() {
+        return mSearchQuery;
+    }
+
+    /**
+     * Search inside the playlist shown: its videos whose title or channel has each word of the query (see PlaylistSearch), in place
+     * of its cards. The playlist is read whole for the first search, the next ones search it at once.
+     */
+    public void onSearchSubmit(String query) {
+        String playlistId = PlaylistSearch.getSearchablePlaylistId(mChannel);
+        List<String> queryWords = PlaylistSearch.getQueryWords(query);
+
+        if (playlistId == null || queryWords.isEmpty() || getView() == null) {
+            return;
+        }
+
+        RxHelper.disposeActions(mSearchAction);
+        getView().showProgressBar(true);
+
+        mSearchAction = getPlaylistVideos(playlistId)
+                .concatMap(playlist -> {
+                    List<Video> found = playlist.find(queryWords);
+                    // What hides some of them after a lookup is known before the results are made (see VideoGroup.add)
+                    return mHiddenResolver.resolve(getContext(), Observable.just(toMediaGroup(found)))
+                            .map(resolved -> new Found(playlist, found));
+                })
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe(
+                        found -> showResults(query, found),
+                        error -> {
+                            Log.e(TAG, "onSearchSubmit error: %s", error.getMessage());
+                            // Read again by the next search
+                            mPlaylistVideos = null;
+                            mSearchPlaylistId = null;
+
+                            if (getView() != null) {
+                                getView().showProgressBar(false);
+                            }
+
+                            MessageHelpers.showLongMessage(getContext(), ErrorMessages.describe(error));
+                        }
+                );
+    }
+
+    /**
+     * Search in playlist of a card's menu: inside the playlist shown here, else inside the card's playlist, opened as Open playlist
+     * opens it and searched once it's open
+     */
+    public void searchPlaylist(Video video, String query) {
+        String playlistId = PlaylistSearch.getSearchablePlaylistId(video);
+
+        if (playlistId == null || PlaylistSearch.getQueryWords(query).isEmpty()) {
+            return;
+        }
+
+        if (getView() != null && getViewManager().getTopView() == ChannelUploadsView.class
+                && playlistId.equals(PlaylistSearch.getSearchablePlaylistId(mChannel))) {
+            onSearchSubmit(query);
+            return;
+        }
+
+        mPendingQuery = query;
+        mPendingQueryPlaylistId = playlistId;
+        mPendingQueryTimeMs = SystemClock.elapsedRealtime();
+
+        // As Open playlist (see VideoMenuPresenter.appendOpenPlaylistButton)
+        if (video.isPlaylistAsChannel() && ChannelPresenter.canOpenChannel(video)) {
+            MediaServiceManager.chooseChannelPresenter(getContext(), video);
+        } else {
+            openChannel(video);
+        }
+    }
+
+    /**
+     * Back while the results of a search are shown: the playlist again, on the card selected before
+     * @return true when they were
+     */
+    public boolean onBack() {
+        if (mSearchQuery == null) {
+            // A search still running ends with the screen
+            RxHelper.disposeActions(mSearchAction);
+            return false;
+        }
+
+        closeSearch();
+
+        return true;
+    }
+
+    private void closeSearch() {
+        RxHelper.disposeActions(mSearchAction);
+        mSearchQuery = null;
+        int position = mPlaylistPosition;
+        mPlaylistPosition = -1;
+
+        if (getView() == null) {
+            return;
+        }
+
+        getView().setSearchQuery(null);
+        getView().showProgressBar(false);
+
+        if (mBaseGroup != null && !mBaseGroup.isEmpty()) {
+            // Its cards as they were, also the ones its next pages added: no reading again
+            mBaseGroup.setAction(VideoGroup.ACTION_REPLACE);
+            getView().update(mBaseGroup);
+            mBaseGroup.setAction(VideoGroup.ACTION_APPEND);
+            getView().setPosition(position);
+        } else {
+            // Not shown yet when the results came
+            refresh();
+        }
+    }
+
+    private void showResults(String query, Found found) {
+        if (getView() == null) {
+            return;
+        }
+
+        getView().showProgressBar(false);
+
+        VideoGroup results = VideoGroup.from((MediaGroup) null);
+        results.setType(MediaGroup.TYPE_CHANNEL_UPLOADS);
+        results.setTitle(found.playlist.getGroup().getTitle());
+
+        for (Video video : found.videos) {
+            // Left out when it's hidden, as on the playlist's cards (see VideoGroup.add)
+            results.add(results.getVideos().size(), video);
+        }
+
+        if (results.isEmpty()) {
+            MessageHelpers.showMessage(getContext(), R.string.nothing_found);
+            return;
+        }
+
+        // Playback goes on through the playlist, not through the results (see PlaylistSearch.Videos)
+        for (Video video : results.getVideos()) {
+            video.setGroup(found.playlist.getGroup());
+        }
+
+        if (mSearchQuery == null) {
+            mPlaylistPosition = getView().getPosition();
+        }
+
+        mSearchQuery = query;
+        // The playlist's loads: their cards would go after the results
+        RxHelper.disposeActions(mUpdateAction, mScrollAction);
+        results.setAction(VideoGroup.ACTION_REPLACE);
+        getView().update(results);
+        getView().setSearchQuery(query);
+        mBrowseProcessor.process(results);
+    }
+
+    /**
+     * The playlist read whole, once while it's open: a search typed while it's read waits for the same read
+     */
+    private Observable<PlaylistSearch.Videos> getPlaylistVideos(String playlistId) {
+        if (mPlaylistVideos == null || !playlistId.equals(mSearchPlaylistId)) {
+            // The title of its cards' group, as the playlist's (see update(MediaGroup))
+            String title = mBaseGroup != null && !TextUtils.isEmpty(mBaseGroup.getTitle()) ? mBaseGroup.getTitle() :
+                    mChannel != null ? mChannel.getTitle() : null;
+            mSearchPlaylistId = playlistId;
+            mLoadedVideos = null;
+            mPlaylistVideos = mPlaylistReader.read(playlistId)
+                    // Thousands of videos: matched off the main thread
+                    .observeOn(Schedulers.computation())
+                    .map(playlist -> new PlaylistSearch.Videos(playlist, !TextUtils.isEmpty(playlist.getTitle()) ? playlist.getTitle() : title))
+                    .observeOn(AndroidSchedulers.mainThread())
+                    .doOnNext(videos -> {
+                        // Of the playlist still open (see onVideoRemoved)
+                        if (playlistId.equals(mSearchPlaylistId)) {
+                            mLoadedVideos = videos;
+                        }
+                    })
+                    .cache();
+        }
+
+        return mPlaylistVideos;
+    }
+
+    private static MediaGroup toMediaGroup(List<Video> videos) {
+        YouTubeMediaGroup group = new YouTubeMediaGroup(MediaGroup.TYPE_CHANNEL_UPLOADS);
+        List<MediaItem> items = new ArrayList<>();
+
+        for (Video video : videos) {
+            if (video.mediaItem != null) {
+                items.add(video.mediaItem);
+            }
+        }
+
+        group.setMediaItems(items);
+
+        return group;
+    }
+
+    /**
+     * Taken out of the playlist (e.g. Remove from playlist): out of what a search finds, and of the playlist the results close to
+     */
+    private void onVideoRemoved(Video video) {
+        if (video == null) {
+            return;
+        }
+
+        if (mSearchQuery != null && mBaseGroup != null) {
+            mBaseGroup.remove(video);
+        }
+
+        if (mLoadedVideos != null) {
+            mLoadedVideos.remove(video.videoId);
+        }
+    }
+
+    private void runPendingSearch() {
+        String query = mPendingQuery;
+        String playlistId = mPendingQueryPlaylistId;
+        mPendingQuery = null;
+        mPendingQueryPlaylistId = null;
+
+        // Of the playlist opened for it, not of another one opened since, nor of an opening long after
+        if (query != null && playlistId != null && playlistId.equals(PlaylistSearch.getSearchablePlaylistId(mChannel))
+                && SystemClock.elapsedRealtime() - mPendingQueryTimeMs <= PENDING_SEARCH_MAX_MS) {
+            onSearchSubmit(query);
+        }
+    }
+
+    private void updateSearchState() {
+        if (getView() != null) {
+            getView().setSearchEnabled(canSearch());
+            getView().setSearchQuery(mSearchQuery);
+        }
+    }
+
+    private void resetSearch() {
+        RxHelper.disposeActions(mSearchAction);
+        mSearchPlaylistId = null;
+        mPlaylistVideos = null;
+        mLoadedVideos = null;
+        mSearchQuery = null;
+        mPlaylistPosition = -1;
+
+        if (getView() != null) {
+            getView().setSearchQuery(null);
+        }
+    }
+
+    /**
+     * The videos a search found, of the playlist read whole
+     */
+    private static final class Found {
+        final PlaylistSearch.Videos playlist;
+        final List<Video> videos;
+
+        Found(PlaylistSearch.Videos playlist, List<Video> videos) {
+            this.playlist = playlist;
+            this.videos = videos;
         }
     }
 }

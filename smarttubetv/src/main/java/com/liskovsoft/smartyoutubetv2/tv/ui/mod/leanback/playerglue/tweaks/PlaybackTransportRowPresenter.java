@@ -18,6 +18,7 @@ package com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Color;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.os.SystemClock;
@@ -87,6 +88,13 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
     }
 
     /**
+     * The live indicator clicked: a button to the live position on a live stream (#135)
+     */
+    public interface LiveClickListener {
+        void onLiveClicked();
+    }
+
+    /**
      * Not a live stream: the total time label shows the duration
      */
     public static final int LIVE_NONE = 0;
@@ -103,6 +111,12 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
      */
     private static final float LIVE_DOT_SIZE_EM = 0.85f;
     private static final float LIVE_DOT_GAP_EM = 0.5f;
+    /**
+     * The pill of the focused live indicator (see LiveFocusDrawable), in the label's text size: its room on each side of the dot and
+     * the text (as the gap between them), and its height (the dot's 0.85 with room above and below)
+     */
+    private static final float LIVE_FOCUS_PADDING_EM = LIVE_DOT_GAP_EM;
+    private static final float LIVE_FOCUS_HEIGHT_EM = 1.4f;
 
     /**
      * A ViewHolder for the PlaybackControlsRow supporting seek UI.
@@ -116,6 +130,10 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
         final ViewGroup mControlsDock;
         final ViewGroup mSecondaryControlsDock;
         final TextView mTotalTime;
+        /**
+         * The total time label's own padding before the room of the live indicator's focus (see setLiveButton)
+         */
+        final int mTotalTimePaddingLeft;
         /**
          * The "/" between the current and the total time (classic layout only)
          */
@@ -165,6 +183,8 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
         private WeakReference<TopEdgeFocusListener> mTopEdgeFocusListener = null;
         // MOD: the seek bar and its preview alone hide after their own timeout (#177)
         private WeakReference<SeekUiListener> mSeekUiListener = null;
+        // MOD: the live indicator is a button to the live position (#135)
+        private WeakReference<LiveClickListener> mLiveClickListener = null;
         /**
          * As the layouts start: the preview hidden, the rest shown
          */
@@ -494,6 +514,8 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
                     }
                 }
             });
+            mTotalTimePaddingLeft = mTotalTime != null ? mTotalTime.getPaddingLeft() : 0;
+            initLiveButton();
             mProgressBar = (SeekBar) rootView.findViewById(R.id.playback_progress);
             mProgressBar.setOnClickListener(new View.OnClickListener() {
                 @Override
@@ -783,7 +805,8 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
 
         /**
          * On a live stream the total time label is the live indicator: its text and size stay the same, only the color of its
-         * dot tells at the live position or behind it. In the classic layout the "/" before it goes too.
+         * dot tells at the live position or behind it. In the classic layout the "/" before it goes too. It's a button to the live
+         * position then (see setLiveButton).
          * @param liveState {@link #LIVE_NONE}, {@link #LIVE_AT_EDGE} or {@link #LIVE_BEHIND}
          */
         void setLiveState(int liveState) {
@@ -821,7 +844,65 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
                 mSeparateTime.setVisibility(liveState == LIVE_NONE ? View.VISIBLE : View.GONE);
             }
 
+            if (wasLive != (liveState != LIVE_NONE)) {
+                setLiveButton(liveState != LIVE_NONE);
+            }
+
             onSetDurationLabel(mTotalTimeInMs);
+        }
+
+        /**
+         * The total time label clicked is the live indicator clicked, a button to the live position on a live stream (#135). Its
+         * focus is the layout's background of the label, drawn past it (see LiveFocusDrawable).
+         */
+        private void initLiveButton() {
+            if (mTotalTime == null) {
+                return;
+            }
+
+            mTotalTime.setOnClickListener(v -> {
+                LiveClickListener listener = mLiveClickListener != null ? mLiveClickListener.get() : null;
+
+                if (mLiveState != LIVE_NONE && listener != null) {
+                    listener.onLiveClicked();
+                }
+            });
+            // Not a button until it's the live indicator (see setLiveButton)
+            mTotalTime.setClickable(false);
+            mTotalTime.setFocusable(false);
+
+            Drawable liveFocus = mTotalTime.getBackground();
+
+            if (liveFocus != null) {
+                float textSize = mTotalTime.getTextSize();
+                // Off the label first: given a new background, the label clears the callback of its old one, the pill's own by then
+                mTotalTime.setBackground(null);
+                mTotalTime.setBackground(new LiveFocusDrawable(liveFocus, Math.round(textSize * LIVE_FOCUS_PADDING_EM),
+                        Math.round(textSize * LIVE_FOCUS_HEIGHT_EM)));
+            }
+        }
+
+        /**
+         * On a live stream the live indicator is a button to the live position (#135): focusable, clickable, and with room before its
+         * dot for the pill of its focus (the room past its end is drawn over, see LiveFocusDrawable). The room is there focused or
+         * not, so the dot and the text never move. Only the labels before it are moved by it, while the stream is live.
+         */
+        private void setLiveButton(boolean isLive) {
+            int focusPadding = isLive ? Math.round(mTotalTime.getTextSize() * LIVE_FOCUS_PADDING_EM) : 0;
+            mTotalTime.setPadding(mTotalTimePaddingLeft + focusPadding, mTotalTime.getPaddingTop(), mTotalTime.getPaddingRight(),
+                    mTotalTime.getPaddingBottom());
+
+            // The live stream ended, or another video: the focus goes to the seek bar, not wherever the framework puts it
+            if (!isLive && mTotalTime.hasFocus() && mProgressBar.isFocusable()) {
+                mProgressBar.requestFocus();
+            }
+
+            mTotalTime.setFocusable(isLive);
+            mTotalTime.setClickable(isLive);
+        }
+
+        void setLiveClickListener(LiveClickListener listener) {
+            mLiveClickListener = new WeakReference<>(listener);
         }
 
         void setTotalTime(long totalTimeMs) {

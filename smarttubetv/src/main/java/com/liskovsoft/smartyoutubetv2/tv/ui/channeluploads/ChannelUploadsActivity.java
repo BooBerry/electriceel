@@ -16,6 +16,16 @@ public class ChannelUploadsActivity extends LeanbackActivity {
     }
 
     @Override
+    public void onBackPressed() {
+        // The results of a search close first (see ChannelUploadsPresenter.onBack)
+        if (mFragment != null && mFragment.onBackPressed()) {
+            return;
+        }
+
+        super.onBackPressed();
+    }
+
+    @Override
     public void finishReally() {
         super.finishReally();
 

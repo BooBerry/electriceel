@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.pm.ActivityInfo;
 import android.os.Build.VERSION;
 import android.os.Bundle;
+import android.view.Gravity;
 import android.view.KeyEvent;
 
 import androidx.fragment.app.Fragment;
@@ -16,6 +17,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.views.AppDialogView;
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
 import com.liskovsoft.smartyoutubetv2.common.app.views.ViewManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.GlobalKeyTranslator;
+import com.liskovsoft.smartyoutubetv2.common.misc.KeyTrace;
 import com.liskovsoft.smartyoutubetv2.common.misc.PlayerKeyTranslator;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.tv.R;
@@ -78,9 +80,24 @@ public class AppDialogActivity extends MotherActivity {
 
         //return mGlobalKeyTranslator.translate(event) || super.dispatchKeyEvent(event);
         KeyEvent newEvent = mGlobalKeyTranslator.translate(event);
-        return handleNavigation(newEvent) || super.dispatchKeyEvent(newEvent);
+
+        if (handleNavigation(newEvent)) {
+            KeyTrace.onTaken(this, newEvent);
+            return true;
+        }
+
+        return super.dispatchKeyEvent(newEvent);
     }
     
+    /**
+     * A side panel (at the end side): Show key presses over the screen beside it, not over the panel's title. A page takes the
+     * whole screen: at the top in the middle, as the others.
+     */
+    @Override
+    protected int getKeyTraceGravity() {
+        return mFragment != null && mFragment.isPage() ? super.getKeyTraceGravity() : Gravity.TOP | Gravity.START;
+    }
+
     protected boolean handleNavigation(KeyEvent event) {
         if (event == null) {
             return false;

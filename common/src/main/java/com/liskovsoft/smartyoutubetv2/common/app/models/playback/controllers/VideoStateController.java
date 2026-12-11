@@ -161,6 +161,11 @@ public class VideoStateController extends BasePlayerController {
     }
 
     @Override
+    public void onLiveClicked() {
+        seekToActualLivePosition();
+    }
+
+    @Override
     public void onSuggestionItemClicked(Video item) {
         setPlayEnabled(true); // autoplay video from suggestions
 

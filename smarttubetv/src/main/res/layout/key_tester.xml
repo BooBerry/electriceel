@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The key tester (see KeyTesterFragment): its title, what to do, then the last keys pressed, the newest first. The text
+     above the rows is fixed and of a fixed height, the rows share the rest equally and are always laid out (an unused one
+     invisible), so nothing moves as keys come. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:paddingStart="@dimen/key_tester_padding_horizontal"
+    android:paddingEnd="@dimen/key_tester_padding_horizontal"
+    android:paddingTop="@dimen/key_tester_padding_vertical"
+    android:paddingBottom="@dimen/key_tester_padding_vertical">
+
+    <TextView
+        android:id="@+id/key_tester_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:singleLine="true"
+        android:ellipsize="end"
+        android:text="@string/key_tester"
+        android:textColor="@color/white"
+        android:textSize="@dimen/key_tester_title_text_size" />
+
+    <TextView
+        android:id="@+id/key_tester_hint"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/key_tester_hint_margin_top"
+        android:singleLine="true"
+        android:ellipsize="end"
+        android:text="@string/key_tester_hint"
+        android:textColor="@color/white"
+        android:textSize="@dimen/key_tester_hint_text_size" />
+
+    <!-- Two lines, whatever the language: the rows start at the same place -->
+    <TextView
+        android:id="@+id/key_tester_missing"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minLines="2"
+        android:maxLines="2"
+        android:ellipsize="end"
+        android:text="@string/key_tester_missing"
+        android:textColor="@color/key_tester_text_secondary"
+        android:textSize="@dimen/key_tester_hint_text_size" />
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:layout_marginTop="@dimen/key_tester_rows_margin_top">
+
+        <!-- KeyTesterPresenter.MAX_ROWS rows of key_tester_row, added by KeyTesterFragment -->
+        <LinearLayout
+            android:id="@+id/key_tester_rows"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical" />
+
+        <!-- In the place of the first row's key -->
+        <TextView
+            android:id="@+id/key_tester_empty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:singleLine="true"
+            android:ellipsize="end"
+            android:text="@string/key_tester_empty"
+            android:textColor="@color/key_tester_text_secondary"
+            android:textSize="@dimen/key_tester_key_text_size" />
+
+    </FrameLayout>
+
+</LinearLayout>
