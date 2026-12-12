@@ -642,9 +642,15 @@
     <string name="keyword_filter_voice_unavailable">Голосовой ввод недоступен на этом устройстве</string>
     <string name="keyword_filter_voice_error">Ошибка голосового ввода (код %d)</string>
     <string name="keyword_filter_type">Ввести ключевое слово</string>
-    <string name="keyword_filter_type_hint">Одно или несколько слов, например смешные коты</string>
+    <string name="keyword_filter_type_hint">Через запятую, например смешные коты, asmr</string>
     <string name="keyword_filter_no_word">Введите слово</string>
     <string name="keyword_filter_hiding">Скрываются видео с «%s»</string>
+    <plurals name="keyword_filter_hiding_count">
+        <item quantity="one">Скрываются видео по %d ключевому слову</item>
+        <item quantity="few">Скрываются видео по %d ключевым словам</item>
+        <item quantity="many">Скрываются видео по %d ключевым словам</item>
+        <item quantity="other">Скрываются видео по %d ключевого слова</item>
+    </plurals>
     <string name="keyword_filter_no_keywords">Ключевых слов пока нет</string>
     <string name="keyword_filter_hide_words">Скрывать видео со словом в названии</string>
     <string name="keyword_filter_words_description">%s. Отмеченное слово скрывает видео, в названии которых оно есть.</string>
@@ -727,6 +733,8 @@
     <string name="player_show_tooltips">Показать подсказки для кнопок</string>
     <string name="action_like_unset">Нравится не установлено</string>
     <string name="action_dislike_unset">Не нравится не установлено</string>
+    <string name="action_liked">Отмечено «Нравится»</string>
+    <string name="action_disliked">Отмечено «Не нравится»</string>
     <string name="like_remove_like">Нравится/Убрать отметку</string>
     <string name="various_buttons">Кнопки в верхней части главного окна</string>
     <string name="not_compatible_with">Выбранная опция не совместима с</string>
@@ -923,7 +931,7 @@
     <string name="update_found">Обновление</string>
     <string name="volume_boost_warning">Настройки привышающие лимит могу повредить динамики</string>
     <string name="play_video_incognito">Воспроизвести анонимно</string>
-    <string name="play_from_start">Воспроизвести сначала</string>
+    <string name="play_from_start">Воспроизвести с начала</string>
     <string name="header_kids_home">Детям</string>
     <string name="player_section_playlist">Использовать содержимое текущего раздела в качестве плейлиста</string>
     <string name="screensaver">Заставка</string>

@@ -63,6 +63,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerU
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.ChatReceiver;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.SeekBarSegment;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.AutoFrameRateController;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlayerCommands;
@@ -1017,7 +1018,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         });
 
         // A media key given to the session: the command it makes of it comes right after (see getMediaSessionSender). Handled as
-        // before.
+        // before, but Play/Pause in a dialog (see togglePlayInDialog).
         mMediaSessionConnector.setMediaButtonEventHandler((player, controlDispatcher, mediaButtonEvent) -> {
             KeyEvent event = null;
 
@@ -1031,8 +1032,35 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
                 mMediaKeyTimeMs = SystemClock.elapsedRealtime();
             }
 
-            return false;
+            return event != null && togglePlayInDialog(player, controlDispatcher, event);
         });
+    }
+
+    /**
+     * The Play/Pause key while a dialog is in front of the player (comments, the quality settings, add to playlist…): it reaches the
+     * media session, which takes two quick presses as "next" (the framework does from Android 8.1, MediaSessionCompat before), so the
+     * video was skipped. There each press plays or pauses. Elsewhere (in the background, picture-in-picture, a headset) two presses
+     * still skip, and an ended video is left to the session's play, which starts it again from its start.
+     *
+     * @return the key is taken
+     */
+    private boolean togglePlayInDialog(Player player, ControlDispatcher controlDispatcher, KeyEvent event) {
+        if (event.getKeyCode() != KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE && event.getKeyCode() != KeyEvent.KEYCODE_HEADSETHOOK) {
+            return false;
+        }
+
+        Context context = getContext();
+
+        if (context == null || player.getPlaybackState() == Player.STATE_ENDED || !AppDialogPresenter.instance(context).isDialogShown()) {
+            return false;
+        }
+
+        // Its release is taken too, as the press was
+        if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) {
+            controlDispatcher.dispatchSetPlayWhenReady(player, !player.getPlayWhenReady());
+        }
+
+        return true;
     }
 
     /**
@@ -1248,6 +1276,11 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         @Override
         public void onNext() {
             mPlaybackPresenter.onNextClicked();
+        }
+
+        @Override
+        public void onLive() {
+            mPlaybackPresenter.onLiveClicked();
         }
 
         @Override

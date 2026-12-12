@@ -9,6 +9,7 @@ import android.os.Build;
 import android.text.TextUtils;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 
 import com.google.android.exoplayer2.Format;
@@ -44,6 +45,7 @@ import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem.VideoPreset;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.TrackSelectorUtil;
 import com.liskovsoft.smartyoutubetv2.common.misc.AppDataSourceManager;
+import com.liskovsoft.smartyoutubetv2.common.misc.BackupAndRestoreHelper;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.MotherActivity;
 import com.liskovsoft.smartyoutubetv2.common.misc.MusicAutoplayManager;
@@ -95,6 +97,7 @@ public class AppDialogUtil {
     private static final int IGNORE_DURATION_ID = 148;
     private static final int SLEEP_TIMER_ID = 149;
     private static final int AUDIO_FORMATS_ID = 150;
+    private static final int MIN_VIDEO_HEIGHT_ID = 154;
     private static final int SUBTITLE_STYLES_ID = 45;
     private static final int SUBTITLE_SIZE_ID = 46;
     private static final int SUBTITLE_POSITION_ID = 47;
@@ -427,6 +430,22 @@ public class AppDialogUtil {
                 playerData.getVideoBufferType() == type);
     }
 
+    /**
+     * The lowest quality the app lowers a video to by itself (see PlayerData#getMinVideoHeight)
+     */
+    public static OptionCategory createMinVideoHeightCategory(Context context) {
+        PlayerData playerData = PlayerData.instance(context);
+        List<OptionItem> options = new ArrayList<>();
+
+        for (int height : PlayerData.MIN_VIDEO_HEIGHTS) {
+            options.add(UiOptionItem.from(height + "p", optionItem -> playerData.setMinVideoHeight(height),
+                    playerData.getMinVideoHeight() == height));
+        }
+
+        return OptionCategory.from(MIN_VIDEO_HEIGHT_ID, OptionCategory.TYPE_RADIO_LIST, context.getString(R.string.min_video_resolution),
+                options);
+    }
+
     public static OptionCategory createAudioLanguageCategory(Context context) {
         return createAudioLanguageCategory(context, () -> {});
     }
@@ -498,14 +517,7 @@ public class AppDialogUtil {
 
         List<OptionItem> items = new ArrayList<>();
 
-        OptionItem enableSwitch = UiOptionItem.from(context.getString(R.string.enable), item -> {
-            if (playerData.getAudioDelayMs() != 0) {
-                playerData.setAudioDelayEnabled(item.isSelected());
-                onSetCallback.run();
-            }
-        }, playerData.isAudioDelayEnabled());
-
-        OptionItem audioDelay = UiOptionItem.from(title, item -> {
+        Runnable showDelayDialog = () -> {
             AppDialogPresenter.instance(context).closeDialog();
             int delayMs = playerData.getAudioDelayMs();
             float delaySec = delayMs / 1_000f;
@@ -514,19 +526,15 @@ public class AppDialogUtil {
                     dialogTitle,
                     Helpers.toString(delaySec),
                     newValue -> {
-                        if (!Helpers.isNumeric(newValue)) {
+                        Integer newDelayMs = parseAudioDelayMs(newValue);
+
+                        if (newDelayMs == null) {
                             return false;
                         }
 
-                        float newDelaySec = Helpers.parseFloat(newValue);
-                        int newDelayMs = (int) (newDelaySec * 1_000);
-
-                        if (newDelayMs == delayMs) {
-                            return false;
-                        }
-
-                        if (newDelayMs == 0 && newDelaySec != 0) { // lower than 1ms
-                            return false;
+                        // The same value turns a delay that's off on again. Else nothing changes: the player isn't restarted for it.
+                        if (newDelayMs == delayMs && playerData.isAudioDelayEnabled() == (newDelayMs != 0)) {
+                            return true;
                         }
 
                         playerData.setAudioDelayMs(newDelayMs);
@@ -535,12 +543,54 @@ public class AppDialogUtil {
                         return true;
                     }
             );
+        };
+
+        OptionItem enableSwitch = UiOptionItem.from(context.getString(R.string.enable), item -> {
+            if (playerData.getAudioDelayMs() != 0) {
+                playerData.setAudioDelayEnabled(item.isSelected());
+                onSetCallback.run();
+            } else if (item.isSelected()) {
+                // No delay to turn on yet: it's asked for
+                showDelayDialog.run();
+            }
         }, playerData.isAudioDelayEnabled());
+
+        OptionItem audioDelay = UiOptionItem.from(title, item -> showDelayDialog.run(), playerData.isAudioDelayEnabled());
 
         items.add(enableSwitch);
         items.add(audioDelay);
 
         return OptionCategory.toggleList(AUDIO_DELAY_ID, title, items);
+    }
+
+    /**
+     * The audio delay typed in seconds, in ms. With a comma too: the keyboards of many languages type it as the decimal separator. Null
+     * for what isn't a number, or a delay under 1 ms.
+     */
+    @VisibleForTesting
+    @Nullable
+    static Integer parseAudioDelayMs(@Nullable String value) {
+        String normalized = value != null ? value.trim().replace(',', '.') : null;
+
+        if (!Helpers.isNumeric(normalized)) {
+            return null;
+        }
+
+        float delaySec;
+
+        try {
+            delaySec = Helpers.parseFloat(normalized);
+        } catch (NumberFormatException e) { // Digits of another script (e.g. ٠.٥), which isNumeric takes and parseFloat doesn't
+            return null;
+        }
+
+        int delayMs = (int) (delaySec * 1_000);
+
+        if (delayMs == 0 && delaySec != 0) { // lower than 1ms
+            return null;
+        }
+
+        return delayMs;
     }
 
     public static OptionCategory createAudioVolumeCategory(Context context) {
@@ -1085,26 +1135,47 @@ public class AppDialogUtil {
         OptionItem item = UiOptionItem.from(filePickerTitle, optionItem -> {
             dialogPresenter.closeDialog();
 
-            MotherActivity activity = getMotherActivity(context);
+            if (!(context instanceof MotherActivity)) {
+                return;
+            }
 
-            if (PermissionHelpers.hasStoragePermissions(activity)) {
-                runFilePicker(activity, filePickerTitle);
-            } else {
-                activity.addOnPermissions((requestCode, permissions, grantResults) -> {
-                    if (requestCode == PermissionHelpers.REQUEST_EXTERNAL_STORAGE) {
-                        if (grantResults.length >= 1 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                            runFilePicker(activity, filePickerTitle);
+            MotherActivity activity = (MotherActivity) context;
+
+            // Before 11 the storage permission is enough. Since 13 it can't be granted, and since 11 a file of another app (e.g. a
+            // .json downloaded or copied from another device) isn't listed without All files access, as for the playlists' import
+            // (see PlaylistsBackupPresenter#importPlaylists): the picker opened on an empty folder, or not at all.
+            if (Build.VERSION.SDK_INT < 30) {
+                if (PermissionHelpers.hasStoragePermissions(activity)) {
+                    runFilePicker(activity, filePickerTitle);
+                } else {
+                    activity.addOnPermissions((requestCode, permissions, grantResults) -> {
+                        if (requestCode == PermissionHelpers.REQUEST_EXTERNAL_STORAGE) {
+                            if (grantResults.length >= 1 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                                runFilePicker(activity, filePickerTitle);
+                            }
                         }
-                    }
-                });
-                PermissionHelpers.verifyStoragePermissions(activity);
+                    });
+                    PermissionHelpers.verifyStoragePermissions(activity);
+                }
+                return;
+            }
+
+            BackupAndRestoreHelper helper = new BackupAndRestoreHelper(activity);
+
+            // Posted: a result listener added while the result is handed out is dropped (see MotherActivity.onActivityResult)
+            if (helper.hasAllFilesAccess() || !helper.requestAllFilesAccess(() -> Utils.post(() -> runFilePicker(activity, filePickerTitle)))) {
+                runFilePicker(activity, filePickerTitle);
             }
         });
 
         return item;
     }
 
-    private static void runFilePicker(Activity activity, String title) {
+    /**
+     * The picked file is imported. Its result listener is added here, not before asking for All files access: the result of that
+     * page is handed out first, and the listeners are dropped with it (see MotherActivity.onActivityResult).
+     */
+    private static void runFilePicker(MotherActivity activity, String title) {
         File filesDir = FileUtils.getFile(activity, null);
 
         if (filesDir == null) {
@@ -1112,25 +1183,24 @@ public class AppDialogUtil {
             return;
         }
 
+        ChannelGroupServiceWrapper service = ChannelGroupServiceWrapper.instance(activity);
+
+        activity.addOnResult((requestCode, resultCode, data) -> {
+            String filePath = data != null ? data.getStringExtra(FilePickerActivity.RESULT_FILE_PATH) : null;
+
+            if (FILE_PICKER_REQUEST_CODE == requestCode && resultCode == Activity.RESULT_OK && filePath != null) {
+                RxHelper.execute(service.importGroupsObserve(new File(filePath)), result -> pinGroups(activity, result),
+                        error -> MessageHelpers.showLongMessage(activity, ErrorMessages.isEmptyResult(error) ?
+                                // None of the importers read it: not a GrayJay, PocketTube or NewPipe export
+                                activity.getString(R.string.nothing_found) : ErrorMessages.describe(error)));
+            }
+        });
+
         new MaterialFilePicker()
                 .withActivity(activity)
                 .withTitle(title)
                 .withRootPath(filesDir.getAbsolutePath())
                 .start(FILE_PICKER_REQUEST_CODE);
-    }
-
-    @NonNull
-    private static MotherActivity getMotherActivity(Context context) {
-        ChannelGroupServiceWrapper mService = ChannelGroupServiceWrapper.instance(context);
-        MotherActivity activity = (MotherActivity) context;
-        activity.addOnResult((requestCode, resultCode, data) -> {
-            if (FILE_PICKER_REQUEST_CODE == requestCode && resultCode == Activity.RESULT_OK) {
-                String filePath = data.getStringExtra(FilePickerActivity.RESULT_FILE_PATH);
-                RxHelper.execute(mService.importGroupsObserve(new File(filePath)), result -> pinGroups(context, result),
-                        error -> MessageHelpers.showLongMessage(context, error.getMessage()));
-            }
-        });
-        return activity;
     }
 
     private static void pinGroups(Context context, @NonNull List<ItemGroup> newGroups) {
@@ -1252,10 +1322,7 @@ public class AppDialogUtil {
 
         for (PlaylistInfo playlistInfo : playlistInfos) {
             boolean isWatchLater = WatchLaterManager.WATCH_LATER_PLAYLIST_ID.equals(playlistInfo.getPlaylistId());
-            // An edit made in the app comes first: YouTube tells about it late, and the video keeps the playlist it's opened from
-            Boolean recentEdit = itemService.getRecentPlaylistEdit(playlistInfo.getPlaylistId(), video.videoId);
-            boolean isSelected = recentEdit != null ? recentEdit : playlistInfo.isSelected() || Helpers.equals(playlistInfo.getPlaylistId(), video.playlistId)
-                    || (isInWatchLater && isWatchLater);
+            boolean isSelected = isInPlaylist(itemService, video, playlistInfo, isInWatchLater);
 
             OptionItem option = UiOptionItem.from(
                     playlistInfo.getTitle(),
@@ -1287,6 +1354,44 @@ public class AppDialogUtil {
         }
 
         return options;
+    }
+
+    /**
+     * The video is in one of the playlists, as Add/Remove from playlist shows them checked (see isInPlaylist): the player's button
+     * shows the same
+     */
+    public static boolean isInAnyPlaylist(Context context, Video video, @Nullable List<PlaylistInfo> playlistInfos) {
+        if (video == null || playlistInfos == null) {
+            return false;
+        }
+
+        boolean isInWatchLater = WatchLaterManager.instance(context).isInWatchLater(video.videoId);
+        YouTubeMediaItemService itemService = YouTubeMediaItemService.instance();
+
+        for (PlaylistInfo playlistInfo : playlistInfos) {
+            if (isInPlaylist(itemService, video, playlistInfo, isInWatchLater)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Checked in Add/Remove from playlist. An edit made in the app comes first: YouTube tells about it late, and the video keeps the
+     * playlist it's opened from until it's taken out of it. YouTube never marks Watch later as selected.
+     *
+     * @param isInWatchLater the video is in Watch later (see WatchLaterManager.isInWatchLater)
+     */
+    private static boolean isInPlaylist(YouTubeMediaItemService itemService, Video video, PlaylistInfo playlistInfo, boolean isInWatchLater) {
+        Boolean recentEdit = itemService.getRecentPlaylistEdit(playlistInfo.getPlaylistId(), video.videoId);
+
+        if (recentEdit != null) {
+            return recentEdit;
+        }
+
+        return playlistInfo.isSelected() || Helpers.equals(playlistInfo.getPlaylistId(), video.playlistId)
+                || (isInWatchLater && WatchLaterManager.WATCH_LATER_PLAYLIST_ID.equals(playlistInfo.getPlaylistId()));
     }
 
     private static void addRemoveFromPlaylist(Context context, Video video, VideoMenuCallback callback, PlaylistInfo playlistInfo, boolean add) {

@@ -31,6 +31,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.KeyTesterPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.base.BasePresenter;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
@@ -130,6 +131,8 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
      * The rows of the panel showKeyRemapping shows (see SettingsPanel)
      */
     public void appendKeyRemappingRows(SettingsRows settingsPresenter) {
+        // What a key is and what the remapping does with it, before the remapping itself
+        KeyTesterPresenter.appendRows(getContext(), settingsPresenter);
         appendKeyRemappingCategory(settingsPresenter);
     }
 

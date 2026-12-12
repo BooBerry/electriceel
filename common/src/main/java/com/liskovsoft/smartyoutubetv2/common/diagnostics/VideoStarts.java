@@ -1450,6 +1450,15 @@ public final class VideoStarts {
         int chunk = chunkOf(isInit, isVideo, isAudio);
 
         if (chunk >= 0 && startMs >= sPreparedMs) {
+            // An init asked for again before its track's first segment came isn't loaded, whatever the load before it said: SABR's
+            // server answered that one with no init segment, only its other parts (and often a wait), and the chunk source asks
+            // again. V6Q9HA5D #3: the audio's init was "done" in 37 ms with under 500 bytes and asked again for 11 s more while the
+            // video's first chunk had loaded at 100 Mbps, so the track wasn't seen as stuck (see #isOneTrackStuck), and the start
+            // waited for a network that was there, 2m33s. Not one asked again later (e.g. another format's): the track had loaded.
+            if (isInit && sIsChunkStarted[chunk] && !sIsChunkDone[chunkOf(false, isVideo, isAudio)]) {
+                sIsChunkDone[chunk] = false;
+            }
+
             sIsChunkStarted[chunk] = true;
         }
 

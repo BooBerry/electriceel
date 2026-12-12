@@ -642,9 +642,15 @@
     <string name="keyword_filter_voice_unavailable">Голосове введення недоступне на цьому пристрої</string>
     <string name="keyword_filter_voice_error">Помилка голосового введення (код %d)</string>
     <string name="keyword_filter_type">Ввести ключове слово</string>
-    <string name="keyword_filter_type_hint">Одне чи кілька слів, наприклад смішні коти</string>
+    <string name="keyword_filter_type_hint">Через кому, наприклад смішні коти, asmr</string>
     <string name="keyword_filter_no_word">Введіть слово</string>
     <string name="keyword_filter_hiding">Приховуються відео з «%s»</string>
+    <plurals name="keyword_filter_hiding_count">
+        <item quantity="one">Приховуються відео за %d ключовим словом</item>
+        <item quantity="few">Приховуються відео за %d ключовими словами</item>
+        <item quantity="many">Приховуються відео за %d ключовими словами</item>
+        <item quantity="other">Приховуються відео за %d ключового слова</item>
+    </plurals>
     <string name="keyword_filter_no_keywords">Ключових слів поки немає</string>
     <string name="keyword_filter_hide_words">Приховувати відео зі словом у назві</string>
     <string name="keyword_filter_words_description">%s. Відмічене слово приховує відео, у назві яких воно є.</string>
@@ -727,6 +733,8 @@
     <string name="player_show_tooltips">Показати підказки для кнопок</string>
     <string name="action_like_unset">Подобається не встановлено</string>
     <string name="action_dislike_unset">Не подобається не встановлено</string>
+    <string name="action_liked">Позначено «Подобається»</string>
+    <string name="action_disliked">Позначено «Не подобається»</string>
     <string name="like_remove_like">Подобається/Прибрати позначку</string>
     <string name="various_buttons">Кнопки у верхній частині головного вікна</string>
     <string name="not_compatible_with">Обрана опція не зумісна з</string>

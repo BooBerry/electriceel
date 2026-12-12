@@ -51,6 +51,15 @@ public final class VideoDecoderState {
     }
 
     /**
+     * The frames the decoder showed are counted (see DebugInfoMediaCodecVideoRenderer#isRenderedCountKnown). Not a tunneled decoder's
+     * that has reported no frame past its first in this run, or none at all (its callback isn't promised for each frame): it tells
+     * none whatever it shows.
+     */
+    public static boolean isRenderedCountKnown() {
+        return sIsSampled && sRenderedFrames >= 0;
+    }
+
+    /**
      * As a failure's details: videoInputBuffers and videoRenderedFrames (null when unknown), and a tunneled decoder's (see
      * #addTunnelingDetails). None when nothing was sampled.
      */

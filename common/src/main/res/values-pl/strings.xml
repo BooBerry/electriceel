@@ -638,9 +638,15 @@
   <string name="keyword_filter_voice_unavailable">Wprowadzanie głosowe nie jest dostępne na tym urządzeniu</string>
   <string name="keyword_filter_voice_error">Wprowadzanie głosowe nie powiodło się (błąd %d)</string>
   <string name="keyword_filter_type">Wpisz słowo kluczowe</string>
-  <string name="keyword_filter_type_hint">Jedno lub więcej słów, np. śmieszne koty</string>
+  <string name="keyword_filter_type_hint">Oddzielone przecinkami, np. śmieszne koty, asmr</string>
   <string name="keyword_filter_no_word">Wpisz słowo</string>
   <string name="keyword_filter_hiding">Ukrywanie filmów z \"%s\"</string>
+  <plurals name="keyword_filter_hiding_count">
+    <item quantity="one">Ukrywanie filmów według %d słowa kluczowego</item>
+    <item quantity="few">Ukrywanie filmów według %d słów kluczowych</item>
+    <item quantity="many">Ukrywanie filmów według %d słów kluczowych</item>
+    <item quantity="other">Ukrywanie filmów według %d słowa kluczowego</item>
+  </plurals>
   <string name="keyword_filter_no_keywords">Brak słów kluczowych</string>
   <string name="keyword_filter_hide_words">Ukryj filmy ze słowem w tytule</string>
   <string name="keyword_filter_words_description">%s. Zaznaczone słowo ukrywa filmy, które mają je w tytule.</string>
@@ -715,6 +721,8 @@
   <string name="player_show_tooltips">Pokaż podpowiedzi przycisków</string>
   <string name="action_like_unset">Polubienie nie jest ustawione</string>
   <string name="action_dislike_unset">Niepolubienie nie jest ustawione</string>
+  <string name="action_liked">Oznaczono: Podoba mi się</string>
+  <string name="action_disliked">Oznaczono: Nie podoba mi się</string>
   <string name="like_remove_like">Podoba mi się/Usuń polubienie</string>
   <string name="various_buttons">Przyciski w górnej części okna głównego</string>
   <string name="not_compatible_with">Wybrana opcja nie jest zgodna z</string>

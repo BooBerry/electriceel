@@ -558,8 +558,11 @@ public class DefaultDashChunkSource implements DashChunkSource {
           periodDurationUs != C.TIME_UNSET && periodDurationUs <= endTimeUs
               ? periodDurationUs
               : C.TIME_UNSET;
+      // MOD: a video's comes as fast as the connection goes, and one that crawls may be ended where it got to, to be tried again from
+      // there (see the app's CrawlCutDataSource). Not a live stream's: its server may hold a segment till it exists.
       DataSpec dataSpec = new DataSpec(segmentUri.resolveUri(baseUrl),
-          segmentUri.start, segmentUri.length, representation.getCacheKey());
+          segmentUri.start, segmentUri.length, representation.getCacheKey(),
+          manifest.dynamic ? 0 : DataSpec.FLAG_MEDIA_AT_LINE_SPEED);
       long sampleOffsetUs = -representation.presentationTimeOffsetUs;
       return new ContainerMediaChunk(
           dataSource,

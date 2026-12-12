@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The live indicator's text: dark on the light pill of the focused button (see modern_live_button_bg), as the time labels' otherwise -->
+<!-- The total time label: on the pill of the focused live indicator (#135), else the color of Modern.Player.Time -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:color="?attr/modernOnFocusedPill" android:state_focused="true" />
     <item android:color="@color/modern_text_secondary" />

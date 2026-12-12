@@ -642,9 +642,13 @@
     <string name="keyword_filter_voice_unavailable">Sesli giriş bu cihazda kullanılamıyor</string>
     <string name="keyword_filter_voice_error">Sesli giriş başarısız oldu (hata %d)</string>
     <string name="keyword_filter_type">Bir anahtar kelime yaz</string>
-    <string name="keyword_filter_type_hint">Bir veya daha fazla kelime, ör. komik kediler</string>
+    <string name="keyword_filter_type_hint">Virgülle ayırın, ör. komik kediler, asmr</string>
     <string name="keyword_filter_no_word">Bir kelime girin</string>
     <string name="keyword_filter_hiding">İçinde \"%s\" geçen videolar gizleniyor</string>
+    <plurals name="keyword_filter_hiding_count">
+        <item quantity="one">%d anahtar kelimeyle videolar gizleniyor</item>
+        <item quantity="other">%d anahtar kelimeyle videolar gizleniyor</item>
+    </plurals>
     <string name="keyword_filter_no_keywords">Henüz anahtar kelime yok</string>
     <string name="keyword_filter_hide_words">Başlığında bir kelime geçen videoları gizle</string>
     <string name="keyword_filter_words_description">%s. İşaretli bir kelime, başlığında o kelime geçen videoları gizler.</string>
@@ -727,6 +731,8 @@
     <string name="player_show_tooltips">Düğme ipuçlarını göster</string>
     <string name="action_like_unset">Beğen</string>
     <string name="action_dislike_unset">Beğenme</string>
+    <string name="action_liked">Beğenildi</string>
+    <string name="action_disliked">Beğenilmedi</string>
     <string name="like_remove_like">Beğen/Beğeniyi kaldır</string>
     <string name="various_buttons">Ana pencerenin üst kısmındaki düğmeler</string>
     <string name="not_compatible_with">Seçilen seçenek şunlarla uyumlu değil:</string>

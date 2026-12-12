@@ -50,6 +50,10 @@ public final class Video {
     public int id;
     public String title;
     public String deArrowTitle;
+    /**
+     * The title as its channel wrote it, untranslated (see UnlocalizedTitleProcessor). DeArrow's title goes before it.
+     */
+    public String unlocalizedTitle;
     public CharSequence secondTitle;
     private String metadataTitle;
     private CharSequence metadataSecondTitle;
@@ -120,6 +124,12 @@ public final class Video {
     public long startTimeMs;
     public long pendingPosMs;
     public boolean fromQueue;
+    /**
+     * Added to the playback queue (Add to queue, Play next, the phone's queue, a link's add_to_queue) and not played yet: Close and
+     * Pause after each video go on with it. Not a video played before, which the queue keeps too (e.g. the next one after Previous):
+     * fromQueue only says it's in the queue already.
+     */
+    public boolean isQueued;
     public boolean fromCrashRestorer;
     /**
      * Opened again by a reload (e.g. ErrorFixerController's): it stays where it was, even near its end (see VideoStateController)
@@ -137,6 +147,10 @@ public final class Video {
     public String subscriberCount;
     public float volume = 1.0f;
     public boolean deArrowProcessed;
+    /**
+     * Its own, not DeArrow's flag: DeArrow goes first and marked every video, so with DeArrow on no title was looked up
+     */
+    public boolean unlocalizedTitleProcessed;
     public boolean isLiveEnd;
     public boolean isShuffled;
     public String searchQuery;
@@ -419,11 +433,11 @@ public final class Video {
     }
 
     public String getTitle() {
-        return deArrowTitle != null ? deArrowTitle : title;
+        return deArrowTitle != null ? deArrowTitle : unlocalizedTitle != null ? unlocalizedTitle : title;
     }
 
     public String getTitleFull() {
-        return deArrowTitle != null ? deArrowTitle : metadataTitle != null ? metadataTitle : title;
+        return deArrowTitle != null ? deArrowTitle : unlocalizedTitle != null ? unlocalizedTitle : metadataTitle != null ? metadataTitle : title;
     }
 
     public CharSequence getSecondTitle() {
@@ -934,6 +948,14 @@ public final class Video {
             metadataTitle = metadata.getTitle();
         }
         metadataSecondTitle = metadata.getSecondTitle();
+        // A video opened by its id alone (e.g. a link, a cast, the launcher's channels) has no card: else it's kept in the history
+        // played here without a title (see VideoStateService). The image comes from the id (see CardImageUrls).
+        if (title == null) {
+            title = metadata.getTitle();
+        }
+        if (secondTitle == null) {
+            secondTitle = metadata.getSecondTitle();
+        }
         // NOTE: Upcoming videos metadata wrongly reported as live (live == true, upcoming == false)
         //isLive = metadata.isLive();
         //isUpcoming = metadata.isUpcoming();
@@ -1051,6 +1073,7 @@ public final class Video {
         video.percentWatched = percentWatched;
         video.cardImageUrl = cardImageUrl;
         video.fromQueue = fromQueue;
+        video.isQueued = isQueued;
         video.bgImageUrl = bgImageUrl;
         video.isLive = isLive;
         video.isUpcoming = isUpcoming;

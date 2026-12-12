@@ -675,9 +675,15 @@
   <string name="keyword_filter_voice_unavailable">Glasovni vnos v tej napravi ni na voljo</string>
   <string name="keyword_filter_voice_error">Glasovni vnos ni uspel (napaka %d)</string>
   <string name="keyword_filter_type">Vpiši ključno besedo</string>
-  <string name="keyword_filter_type_hint">Ena ali več besed, npr. smešne mačke</string>
+  <string name="keyword_filter_type_hint">Ločene z vejico, npr. smešne mačke, asmr</string>
   <string name="keyword_filter_no_word">Vnesi besedo</string>
   <string name="keyword_filter_hiding">Skrivanje videoposnetkov z \"%s\"</string>
+  <plurals name="keyword_filter_hiding_count">
+    <item quantity="one">Skrivanje videoposnetkov z %d ključno besedo</item>
+    <item quantity="two">Skrivanje videoposnetkov z %d ključnima besedama</item>
+    <item quantity="few">Skrivanje videoposnetkov z %d ključnimi besedami</item>
+    <item quantity="other">Skrivanje videoposnetkov z %d ključnimi besedami</item>
+  </plurals>
   <string name="keyword_filter_no_keywords">Še ni ključnih besed</string>
   <string name="keyword_filter_hide_words">Skrij videoposnetke z besedo v naslovu</string>
   <string name="keyword_filter_words_description">%s. Označena beseda skrije videoposnetke, ki jo imajo v naslovu.</string>
@@ -757,6 +763,8 @@
   <string name="player_show_tooltips">Pokaži namige gumbov</string>
   <string name="action_like_unset">Odstranjen všeček</string>
   <string name="action_dislike_unset">Odstranjen nevšeček</string>
+  <string name="action_liked">Dodan všeček</string>
+  <string name="action_disliked">Dodan nevšeček</string>
   <string name="like_remove_like">Všeč mi je/Odstrani všeček</string>
   <string name="various_buttons">Gumbi na vrhu glavnega okna</string>
   <string name="not_compatible_with">Izbrana možnost ni združljiva z</string>

@@ -632,9 +632,12 @@
   <string name="keyword_filter_voice_unavailable">Input suara tidak tersedia di perangkat ini</string>
   <string name="keyword_filter_voice_error">Input suara gagal (eror %d)</string>
   <string name="keyword_filter_type">Ketik kata kunci</string>
-  <string name="keyword_filter_type_hint">Satu kata atau lebih, mis. kucing lucu</string>
+  <string name="keyword_filter_type_hint">Pisahkan dengan koma, mis. kucing lucu, asmr</string>
   <string name="keyword_filter_no_word">Masukkan kata</string>
   <string name="keyword_filter_hiding">Menyembunyikan video dengan \"%s\"</string>
+  <plurals name="keyword_filter_hiding_count">
+    <item quantity="other">Menyembunyikan video dengan %d kata kunci</item>
+  </plurals>
   <string name="keyword_filter_no_keywords">Belum ada kata kunci</string>
   <string name="keyword_filter_hide_words">Sembunyikan video dengan kata di judul</string>
   <string name="keyword_filter_words_description">%s. Kata yang dicentang menyembunyikan video yang memuat kata itu di judulnya.</string>
@@ -712,6 +715,8 @@
   <string name="player_show_tooltips">Tampilkan tooltip tombol</string>
   <string name="action_like_unset">Suka dihapus</string>
   <string name="action_dislike_unset">Tidak suka dihapus</string>
+  <string name="action_liked">Disukai</string>
+  <string name="action_disliked">Tidak disukai</string>
   <string name="like_remove_like">Suka/Hapus suka</string>
   <string name="various_buttons">Tombol di bagian atas jendela utama</string>
   <string name="not_compatible_with">Opsi yang dipilih tidak kompatibel dengan</string>

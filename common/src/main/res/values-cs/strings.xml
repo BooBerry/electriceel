@@ -646,9 +646,15 @@
     <string name="keyword_filter_voice_unavailable">Hlasové zadávání není na tomto zařízení k dispozici</string>
     <string name="keyword_filter_voice_error">Hlasové zadávání selhalo (chyba %d)</string>
     <string name="keyword_filter_type">Napsat klíčové slovo</string>
-    <string name="keyword_filter_type_hint">Jedno nebo více slov, např. vtipné kočky</string>
+    <string name="keyword_filter_type_hint">Oddělené čárkou, např. vtipné kočky, asmr</string>
     <string name="keyword_filter_no_word">Zadejte slovo</string>
     <string name="keyword_filter_hiding">Skrývají se videa se slovem \"%s\"</string>
+    <plurals name="keyword_filter_hiding_count">
+        <item quantity="one">Skrývají se videa podle %d klíčového slova</item>
+        <item quantity="few">Skrývají se videa podle %d klíčových slov</item>
+        <item quantity="many">Skrývají se videa podle %d klíčového slova</item>
+        <item quantity="other">Skrývají se videa podle %d klíčových slov</item>
+    </plurals>
     <string name="keyword_filter_no_keywords">Zatím žádná klíčová slova</string>
     <string name="keyword_filter_hide_words">Skrýt videa se slovem v názvu</string>
     <string name="keyword_filter_words_description">%s. Zaškrtnuté slovo skryje videa, která ho mají v názvu.</string>
@@ -731,6 +737,8 @@
     <string name="player_show_tooltips">Zobrazit nápovědu tlačítek</string>
     <string name="action_like_unset">"Líbí se" smazáno</string>
     <string name="action_dislike_unset">"Nelíbí se" smazáno</string>
+    <string name="action_liked">\"Líbí se\" přidáno</string>
+    <string name="action_disliked">\"Nelíbí se\" přidáno</string>
     <string name="like_remove_like">To se mi líbí/Odebrat To se mi líbí</string>
     <string name="various_buttons">Tlačítka v horní částí hlavního okna</string>
     <string name="not_compatible_with">Vybraná možnost není kompatibilní s</string>

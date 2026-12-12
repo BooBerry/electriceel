@@ -10,9 +10,11 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 public class VideoGroupObjectAdapter extends ObjectAdapter {
@@ -20,6 +22,11 @@ public class VideoGroupObjectAdapter extends ObjectAdapter {
     private final List<Video> mVideoItems = new ArrayList<>();
     // CopyOnWriteArrayList to fix Fatal Exception: java.lang.ArrayIndexOutOfBoundsException: length=10; index=-1
     private final List<VideoGroup> mVideoGroups = new CopyOnWriteArrayList<>(); // keep groups from being garbage collected
+    /**
+     * The cards taken out here (e.g. removed from Watch later, Not interested): the next page of their group doesn't bring them back,
+     * whether the group still has them or YouTube gives them again (see getNotShown, isRemoved). A few, as many as the user removed.
+     */
+    private final List<Video> mRemovedItems = new ArrayList<>();
     private static final int TYPE_ADD = 0;
     private static final int TYPE_REMOVE = 1;
     private static final int TYPE_SYNC = 2;
@@ -101,7 +108,7 @@ public class VideoGroupObjectAdapter extends ObjectAdapter {
         int begin = mVideoItems.size();
 
         if (mVideoGroups.contains(group)) {
-            mVideoItems.addAll(0, group.getVideos().subList(begin, group.getVideos().size()));
+            mVideoItems.addAll(0, getNotShown(group));
         } else {
             mVideoItems.addAll(0, group.getVideos());
             mVideoGroups.add(0, group);
@@ -115,12 +122,7 @@ public class VideoGroupObjectAdapter extends ObjectAdapter {
         int begin = mVideoItems.size();
 
         if (mVideoGroups.contains(group)) {
-            int end = group.getVideos().size();
-            if (begin > end) {
-                mVideoItems.addAll(group.getVideos());
-            } else {
-                mVideoItems.addAll(group.getVideos().subList(begin, end));
-            }
+            mVideoItems.addAll(getNotShown(group));
         } else {
             mVideoItems.addAll(group.getVideos());
             mVideoGroups.add(group);
@@ -128,6 +130,40 @@ public class VideoGroupObjectAdapter extends ObjectAdapter {
 
         // Fix double item blinking by specifying exact range
         notifyItemRangeInserted(begin, mVideoItems.size() - begin);
+    }
+
+    /**
+     * The videos of a group shown here that aren't shown yet: the ones its next page added. Not by position (the group's videos from
+     * the number of cards on): a card taken out here but not from its group (e.g. by a copy of its video, whose group is another, see
+     * Video#copy) moved the position back, and the group's last videos were added again, the removed one too.
+     */
+    private List<Video> getNotShown(VideoGroup group) {
+        // By reference, as the cards are (see indexOf): two cards may be of the same video
+        Set<Video> shown = Collections.newSetFromMap(new IdentityHashMap<>());
+        shown.addAll(mVideoItems);
+
+        List<Video> result = new ArrayList<>();
+
+        for (Video video : group.getVideos()) {
+            if (!shown.contains(video) && !isRemoved(video)) {
+                result.add(video);
+            }
+        }
+
+        return result;
+    }
+
+    /**
+     * By Video#equals (the video given again is another object), and by the playlist too: a playlist card equals its first video
+     */
+    private boolean isRemoved(Video video) {
+        for (Video removed : mRemovedItems) {
+            if (removed.equals(video) && Helpers.equals(removed.playlistId, video.playlistId)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -172,6 +208,7 @@ public class VideoGroupObjectAdapter extends ObjectAdapter {
         int itemCount = mVideoItems.size();
         mVideoItems.clear();
         mVideoGroups.clear();
+        mRemovedItems.clear();
         if (itemCount != 0) {
             // NOTE: Crashes RecycleView IndexOutOfBoundsException when doing add immediately after clear
             notifyItemRangeRemoved(0, itemCount);
@@ -184,6 +221,7 @@ public class VideoGroupObjectAdapter extends ObjectAdapter {
                 int index = mVideoItems.indexOf(video);
                 if (index != -1) {
                     mVideoItems.remove(video);
+                    mRemovedItems.add(video);
                     notifyItemRangeRemoved(index, 1);
                     removeFromGroup(video);
                 } else {
@@ -207,8 +245,8 @@ public class VideoGroupObjectAdapter extends ObjectAdapter {
 
             if (group != null && group.isRemovedWithMenu(video)) {
                 mVideoItems.remove(i);
+                mRemovedItems.add(video); // not back with the next page (see getNotShown)
                 notifyItemRangeRemoved(i, 1);
-                // The row continues from its size (see append)
                 group.remove(video);
             }
         }
@@ -252,8 +290,8 @@ public class VideoGroupObjectAdapter extends ObjectAdapter {
 
             if (result == VideoGroup.WATCH_LATER_HIDDEN) {
                 mVideoItems.remove(i);
+                mRemovedItems.add(video); // not back with the next page (see getNotShown)
                 notifyItemRangeRemoved(i, 1);
-                // The row continues from its size (see append)
                 group.remove(video);
                 isRemoved = true;
             } else if (result == VideoGroup.WATCH_LATER_MARK_CHANGED) {

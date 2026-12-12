@@ -605,9 +605,13 @@
   <string name="keyword_filter_voice_unavailable">Η φωνητική εισαγωγή δεν είναι διαθέσιμη σε αυτή τη συσκευή</string>
   <string name="keyword_filter_voice_error">Η φωνητική εισαγωγή απέτυχε (σφάλμα %d)</string>
   <string name="keyword_filter_type">Πληκτρολογήστε μια λέξη-κλειδί</string>
-  <string name="keyword_filter_type_hint">Μία ή περισσότερες λέξεις, π.χ. αστείες γάτες</string>
+  <string name="keyword_filter_type_hint">Χωρισμένες με κόμμα, π.χ. αστείες γάτες, asmr</string>
   <string name="keyword_filter_no_word">Εισαγάγετε μια λέξη</string>
   <string name="keyword_filter_hiding">Απόκρυψη βίντεο με \"%s\"</string>
+  <plurals name="keyword_filter_hiding_count">
+    <item quantity="one">Απόκρυψη βίντεο με %d λέξη-κλειδί</item>
+    <item quantity="other">Απόκρυψη βίντεο με %d λέξεις-κλειδιά</item>
+  </plurals>
   <string name="keyword_filter_no_keywords">Καμία λέξη-κλειδί ακόμη</string>
   <string name="keyword_filter_hide_words">Απόκρυψη βίντεο με λέξη στον τίτλο</string>
   <string name="keyword_filter_words_description">%s. Μια επιλεγμένη λέξη κρύβει τα βίντεο που την έχουν στον τίτλο.</string>
@@ -683,6 +687,8 @@
   <string name="player_show_tooltips">Εμφάνιση πληροφοριών κουμπιών</string>
   <string name="action_like_unset">αφαιρέθηκε \"μου αρέσει\"</string>
   <string name="action_dislike_unset">αφαιρέθηκε \"δεν μου αρέσει\"</string>
+  <string name="action_liked">προστέθηκε \"μου αρέσει\"</string>
+  <string name="action_disliked">προστέθηκε \"δεν μου αρέσει\"</string>
   <string name="like_remove_like">Μου αρέσει/Αφαίρεση του Μου αρέσει</string>
   <string name="various_buttons">Κουμπιά στο πάνω μέρος του κυρίως παραθύρου</string>
   <string name="not_compatible_with">Η επιλεγμένη ρύθμιση δεν είναι συμβατή με</string>

@@ -643,9 +643,14 @@
     <string name="keyword_filter_voice_unavailable">Balss ievade šajā ierīcē nav pieejama</string>
     <string name="keyword_filter_voice_error">Balss ievade neizdevās (kļūda %d)</string>
     <string name="keyword_filter_type">Ierakstīt atslēgvārdu</string>
-    <string name="keyword_filter_type_hint">Viens vai vairāki vārdi, piem., smieklīgi kaķi</string>
+    <string name="keyword_filter_type_hint">Atdalīti ar komatu, piem., smieklīgi kaķi, asmr</string>
     <string name="keyword_filter_no_word">Ievadiet vārdu</string>
     <string name="keyword_filter_hiding">Tiek slēpti video ar \"%s\"</string>
+    <plurals name="keyword_filter_hiding_count">
+        <item quantity="zero">Tiek slēpti video pēc %d atslēgvārdiem</item>
+        <item quantity="one">Tiek slēpti video pēc %d atslēgvārda</item>
+        <item quantity="other">Tiek slēpti video pēc %d atslēgvārdiem</item>
+    </plurals>
     <string name="keyword_filter_no_keywords">Vēl nav atslēgvārdu</string>
     <string name="keyword_filter_hide_words">Paslēpt video ar vārdu nosaukumā</string>
     <string name="keyword_filter_words_description">%s. Atzīmēts vārds paslēpj video, kuru nosaukumā tas ir.</string>
@@ -728,6 +733,8 @@
     <string name="player_show_tooltips">Rādīt pogu padomus</string>
     <string name="action_like_unset">Noņemts patīk</string>
     <string name="action_dislike_unset">Noņemts nepatīk</string>
+    <string name="action_liked">Atzīmēts patīk</string>
+    <string name="action_disliked">Atzīmēts nepatīk</string>
     <string name="like_remove_like">Patīk/Noņemt patīk</string>
     <string name="various_buttons">Pogas galvenā loga augšdaļā</string>
     <string name="not_compatible_with">Izvēlētā opcija nav saderīga ar</string>

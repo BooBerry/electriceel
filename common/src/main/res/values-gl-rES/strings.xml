@@ -634,9 +634,13 @@
   <string name="keyword_filter_voice_unavailable">A entrada de voz non está dispoñible neste dispositivo</string>
   <string name="keyword_filter_voice_error">Fallou a entrada de voz (erro %d)</string>
   <string name="keyword_filter_type">Escribir unha palabra clave</string>
-  <string name="keyword_filter_type_hint">Unha ou máis palabras, p. ex. gatos divertidos</string>
+  <string name="keyword_filter_type_hint">Separadas por comas, p. ex. gatos divertidos, asmr</string>
   <string name="keyword_filter_no_word">Introduce unha palabra</string>
   <string name="keyword_filter_hiding">Ocultando os vídeos con \"%s\"</string>
+  <plurals name="keyword_filter_hiding_count">
+    <item quantity="one">Ocultando os vídeos con %d palabra clave</item>
+    <item quantity="other">Ocultando os vídeos con %d palabras clave</item>
+  </plurals>
   <string name="keyword_filter_no_keywords">Aínda non hai palabras clave</string>
   <string name="keyword_filter_hide_words">Ocultar os vídeos cunha palabra no título</string>
   <string name="keyword_filter_words_description">%s. Unha palabra marcada oculta os vídeos que a teñen no título.</string>
@@ -711,6 +715,8 @@
   <string name="player_show_tooltips">Amosar información sobre botóns</string>
   <string name="action_like_unset">\"Me gusta\" eliminado</string>
   <string name="action_dislike_unset">\"Non me gusta\" eliminado</string>
+  <string name="action_liked">\"Gústame\" engadido</string>
+  <string name="action_disliked">\"Non me gusta\" engadido</string>
   <string name="like_remove_like">Gústame/Quitar Gústame</string>
   <string name="various_buttons">Botóns na parte superior da xanela principal</string>
   <string name="not_compatible_with">A opción escollida non é compatible con</string>

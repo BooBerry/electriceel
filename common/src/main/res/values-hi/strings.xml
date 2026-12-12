@@ -603,9 +603,13 @@
   <string name="keyword_filter_voice_unavailable">इस डिवाइस पर वॉइस इनपुट उपलब्ध नहीं है</string>
   <string name="keyword_filter_voice_error">वॉइस इनपुट विफल रहा (त्रुटि %d)</string>
   <string name="keyword_filter_type">कीवर्ड टाइप करें</string>
-  <string name="keyword_filter_type_hint">एक या ज़्यादा शब्द, जैसे मज़ेदार बिल्लियाँ</string>
+  <string name="keyword_filter_type_hint">कॉमा से अलग करें, जैसे मज़ेदार बिल्लियाँ, asmr</string>
   <string name="keyword_filter_no_word">कोई शब्द दर्ज करें</string>
   <string name="keyword_filter_hiding">\"%s\" वाले वीडियो छिपाए जा रहे हैं</string>
+  <plurals name="keyword_filter_hiding_count">
+    <item quantity="one">%d कीवर्ड से वीडियो छिपाए जा रहे हैं</item>
+    <item quantity="other">%d कीवर्ड से वीडियो छिपाए जा रहे हैं</item>
+  </plurals>
   <string name="keyword_filter_no_keywords">अभी कोई कीवर्ड नहीं</string>
   <string name="keyword_filter_hide_words">शीर्षक में किसी शब्द वाले वीडियो छिपाएँ</string>
   <string name="keyword_filter_words_description">%s। चुना गया शब्द उन वीडियो को छिपाता है जिनके शीर्षक में वह है।</string>
@@ -710,6 +714,8 @@
   <string name="player_show_tooltips">बटन टूलटिप्स दिखाएं</string>
   <string name="action_like_unset">लाइक बंद है</string>
   <string name="action_dislike_unset">डिस्लाइक बंद है</string>
+  <string name="action_liked">पसंद किया</string>
+  <string name="action_disliked">नापसंद किया</string>
   <string name="like_remove_like">पसंद करें/पसंद हटाएँ</string>
   <string name="various_buttons">शीर्ष पर स्थित बटन</string>
   <string name="not_compatible_with">चयनित विकल्प संगत नहीं है</string>

@@ -637,9 +637,13 @@
   <string name="keyword_filter_voice_unavailable">Spraakinvoer is niet beschikbaar op dit apparaat</string>
   <string name="keyword_filter_voice_error">Spraakinvoer mislukt (fout %d)</string>
   <string name="keyword_filter_type">Een trefwoord typen</string>
-  <string name="keyword_filter_type_hint">Een of meer woorden, bijv. grappige katten</string>
+  <string name="keyword_filter_type_hint">Gescheiden door komma\'s, bijv. grappige katten, asmr</string>
   <string name="keyword_filter_no_word">Voer een woord in</string>
   <string name="keyword_filter_hiding">Video\'s met \"%s\" worden verborgen</string>
+  <plurals name="keyword_filter_hiding_count">
+    <item quantity="one">Video\'s met %d trefwoord worden verborgen</item>
+    <item quantity="other">Video\'s met %d trefwoorden worden verborgen</item>
+  </plurals>
   <string name="keyword_filter_no_keywords">Nog geen trefwoorden</string>
   <string name="keyword_filter_hide_words">Video\'s met een woord in de titel verbergen</string>
   <string name="keyword_filter_words_description">%s. Een aangevinkt woord verbergt de video\'s met dat woord in de titel.</string>
@@ -713,6 +717,8 @@
   <string name="player_show_tooltips">Knopinfo weergeven</string>
   <string name="action_like_unset">Vind ik leuk is uitgeschakeld</string>
   <string name="action_dislike_unset">Vind ik niet leuk is uitgeschakeld</string>
+  <string name="action_liked">Vind ik leuk is ingeschakeld</string>
+  <string name="action_disliked">Vind ik niet leuk is ingeschakeld</string>
   <string name="like_remove_like">Vind ik leuk/Vind ik leuk verwijderen</string>
   <string name="various_buttons">Knoppen bovenaan het hoofdvenster</string>
   <string name="not_compatible_with">Geselecteerde optie is niet compatibel met</string>

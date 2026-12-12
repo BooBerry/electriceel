@@ -612,9 +612,13 @@
   <string name="keyword_filter_voice_unavailable">A hangbevitel nem érhető el ezen az eszközön</string>
   <string name="keyword_filter_voice_error">A hangbevitel sikertelen (hiba: %d)</string>
   <string name="keyword_filter_type">Kulcsszó beírása</string>
-  <string name="keyword_filter_type_hint">Egy vagy több szó, pl. vicces macskák</string>
+  <string name="keyword_filter_type_hint">Vesszővel elválasztva, pl. vicces macskák, asmr</string>
   <string name="keyword_filter_no_word">Adjon meg egy szót</string>
   <string name="keyword_filter_hiding">Videók elrejtve ezzel: \"%s\"</string>
+  <plurals name="keyword_filter_hiding_count">
+    <item quantity="one">Videók elrejtve %d kulcsszóval</item>
+    <item quantity="other">Videók elrejtve %d kulcsszóval</item>
+  </plurals>
   <string name="keyword_filter_no_keywords">Még nincsenek kulcsszavak</string>
   <string name="keyword_filter_hide_words">Videók elrejtése a címükben lévő szó alapján</string>
   <string name="keyword_filter_words_description">%s. Egy bejelölt szó elrejti azokat a videókat, amelyek címében szerepel.</string>
@@ -685,6 +689,8 @@
   <string name="player_show_tooltips">Buboréksúgó a gomboknál</string>
   <string name="action_like_unset">A \"Tetszik\" nincs beállítva</string>
   <string name="action_dislike_unset">A \"Nem tetszik\" nincs beállítva</string>
+  <string name="action_liked">A \"Tetszik\" beállítva</string>
+  <string name="action_disliked">A \"Nem tetszik\" beállítva</string>
   <string name="like_remove_like">Tetszik/Tetszik eltávolítása</string>
   <string name="various_buttons">Gombok a főablak tetején</string>
   <string name="not_compatible_with">A kiválasztott opció nem kompatibilis</string>

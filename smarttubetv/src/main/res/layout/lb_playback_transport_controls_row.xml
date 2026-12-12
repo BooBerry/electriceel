@@ -140,7 +140,7 @@
             android:focusable="true"
             android:focusableInTouchMode="true" />
 
-        <!-- Not clipped, down to the live indicator: the focused live button is drawn around it (see live_button_bg) -->
+        <!-- clipChildren: the focus of the live indicator is drawn past its label (see LiveFocusDrawable) -->
         <RelativeLayout android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layoutDirection="ltr"
@@ -195,14 +195,15 @@
                         android:layout_marginStart="@dimen/lb_playback_transport_time_margin"
                         style="?attr/playbackControlsTimeStyle" />
 
-                    <!-- The live indicator on a live stream, a button behind the live position with Live indicator as a button -->
+                    <!-- On a live stream the live indicator, a button to the live position when behind (#135, PLAYER_BUTTON_LIVE) -->
                     <TextView
                         android:id="@+id/total_time"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_alignParentEnd="true"
                         android:layout_marginStart="@dimen/lb_playback_transport_time_margin"
-                        android:background="@drawable/live_button_bg"
+                        android:background="@drawable/player_live_focus"
+                        android:textColor="@color/player_live_text"
                         style="?attr/playbackControlsTimeStyle" />
                 </RelativeLayout>
             </RelativeLayout>

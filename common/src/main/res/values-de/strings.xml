@@ -641,9 +641,13 @@
     <string name="keyword_filter_voice_unavailable">Spracheingabe ist auf diesem Gerät nicht verfügbar</string>
     <string name="keyword_filter_voice_error">Spracheingabe fehlgeschlagen (Fehler %d)</string>
     <string name="keyword_filter_type">Stichwort eingeben</string>
-    <string name="keyword_filter_type_hint">Ein oder mehrere Wörter, z. B. lustige Katzen</string>
+    <string name="keyword_filter_type_hint">Durch Kommas getrennt, z. B. lustige Katzen, asmr</string>
     <string name="keyword_filter_no_word">Geben Sie ein Wort ein</string>
     <string name="keyword_filter_hiding">Videos mit \"%s\" werden ausgeblendet</string>
+    <plurals name="keyword_filter_hiding_count">
+        <item quantity="one">Videos mit %d Stichwort werden ausgeblendet</item>
+        <item quantity="other">Videos mit %d Stichwörtern werden ausgeblendet</item>
+    </plurals>
     <string name="keyword_filter_no_keywords">Noch keine Stichwörter</string>
     <string name="keyword_filter_hide_words">Videos mit einem Wort im Titel ausblenden</string>
     <string name="keyword_filter_words_description">%s. Ein ausgewähltes Wort blendet die Videos aus, die es im Titel haben.</string>
@@ -726,6 +730,8 @@
     <string name="player_show_tooltips">Tasten-Tooltips anzeigen</string>
     <string name="action_like_unset">Mag ich</string>
     <string name="action_dislike_unset">Mag ich nicht</string>
+    <string name="action_liked">Als \"Mag ich\" markiert</string>
+    <string name="action_disliked">Als \"Mag ich nicht\" markiert</string>
     <string name="like_remove_like">Mag ich/Mag ich entfernen</string>
     <string name="various_buttons">Schaltflächen am oberen Rand der Startseite</string>
     <string name="not_compatible_with">Ausgewählte Option ist nicht kompatibel mit</string>

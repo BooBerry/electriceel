@@ -642,9 +642,13 @@
   <string name="keyword_filter_voice_unavailable">Röstinmatning är inte tillgänglig på den här enheten</string>
   <string name="keyword_filter_voice_error">Röstinmatningen misslyckades (fel %d)</string>
   <string name="keyword_filter_type">Skriv ett nyckelord</string>
-  <string name="keyword_filter_type_hint">Ett eller flera ord, t.ex. roliga katter</string>
+  <string name="keyword_filter_type_hint">Separerade med komma, t.ex. roliga katter, asmr</string>
   <string name="keyword_filter_no_word">Ange ett ord</string>
   <string name="keyword_filter_hiding">Döljer videor med \"%s\"</string>
+  <plurals name="keyword_filter_hiding_count">
+    <item quantity="one">Döljer videor med %d nyckelord</item>
+    <item quantity="other">Döljer videor med %d nyckelord</item>
+  </plurals>
   <string name="keyword_filter_no_keywords">Inga nyckelord än</string>
   <string name="keyword_filter_hide_words">Dölj videor med ett ord i titeln</string>
   <string name="keyword_filter_words_description">%s. Ett markerat ord döljer videorna som har det i titeln.</string>
@@ -727,6 +731,8 @@
   <string name="player_show_tooltips">Visa knappbeskrivningar</string>
   <string name="action_like_unset">Tog bort gilla-markering</string>
   <string name="action_dislike_unset">Tog bort ogilla-markering</string>
+  <string name="action_liked">Lade till gilla-markering</string>
+  <string name="action_disliked">Lade till ogilla-markering</string>
   <string name="like_remove_like">Gilla/Ta bort gilla</string>
   <string name="various_buttons">Knapparna högst upp på huvudfönstret</string>
   <string name="not_compatible_with">Det valda alternativet är inte kompatibelt med</string>

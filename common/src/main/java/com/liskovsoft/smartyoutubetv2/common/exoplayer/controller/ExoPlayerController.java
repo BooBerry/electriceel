@@ -7,6 +7,7 @@ import android.os.SystemClock;
 import android.view.Surface;
 
 import androidx.annotation.Nullable;
+import androidx.annotation.VisibleForTesting;
 
 import com.google.android.exoplayer2.C;
 import com.google.android.exoplayer2.video.VideoFrameRateHint;
@@ -124,6 +125,10 @@ public class ExoPlayerController implements Player.EventListener {
     // The volume set, kept while the range muter has the sound off
     private float mVolume = 1f;
     private boolean mIsMuted;
+    /**
+     * The speed last asked of this player (see #setSpeed), -1 for none
+     */
+    private float mRequestedSpeed = -1;
     private final PlaybackHealth mHealth = new PlaybackHealth();
     @Nullable
     private AudioClockInfo mAudioClockInfo;
@@ -880,6 +885,9 @@ public class ExoPlayerController implements Player.EventListener {
             if (isDropsAtHold) {
                 mHealth.onDropsAtHold();
             }
+
+            // Reported once more after a report that got no fix: they went on in the same play (see PlaybackHealth#onDropsUnfixed)
+            failure.detail("dropsAgain", mHealth.isDropsReportedAgain() ? true : null);
         }
 
         // A tunneled decoder shows the frames itself: where it's at against the position (see TunneledFrames)
@@ -910,6 +918,13 @@ public class ExoPlayerController implements Player.EventListener {
         try {
             // A fix, with its actions recorded (see ErrorFixerController#onHealthFailure)
             mEventListener.onHealthFailure(kind, failure);
+
+            // Drops that went on past any hold, and nothing was done about them: counted again, and lowered if they go on. Not one
+            // skip to a keyframe, a jump in the picture.
+            if (PlaybackHealth.KIND_FRAME_DROPS.equals(kind) && failure.getActions().isEmpty()
+                    && !Boolean.TRUE.equals(failure.getDetail("oneSkip"))) {
+                mHealth.onDropsUnfixed();
+            }
         } finally {
             // Recorded as before whatever the fix did
             failure.record();
@@ -1535,6 +1550,8 @@ public class ExoPlayerController implements Player.EventListener {
     
     public void setPlayer(SimpleExoPlayer player) {
         mPlayer = player;
+        // A new player starts at its default speed
+        mRequestedSpeed = -1;
         player.addListener(this);
         // Set by the view after this (see onSurfaceSizeChanged)
         mHasSurface = false;
@@ -1936,13 +1953,14 @@ public class ExoPlayerController implements Player.EventListener {
         }
     }
 
+    /**
+     * Keeps the user's pitch effect (see PlayerData#getPitch): the speed is set again after every seek (see
+     * VideoStateController#onBuffering), and without time stretching that put the pitch back to the speed's.
+     */
     public void setSpeed(float speed) {
         if (mPlayer != null && speed > 0) {
-            if (PlayerTweaksData.instance(mContext).isAudioTimeStretchingEnabled()) {
-                mPlayer.setPlaybackParameters(new PlaybackParameters(speed, mPlayer.getPlaybackParameters().pitch));
-            } else {
-                mPlayer.setPlaybackParameters(new PlaybackParameters(speed, speed));
-            }
+            mRequestedSpeed = speed;
+            mPlayer.setPlaybackParameters(new PlaybackParameters(speed, toPlayerPitch(speed, getPitchEffect(), isTimeStretching())));
 
             mTrackFormatter.setSpeed(speed);
             setQualityInfo(mTrackFormatter.getQualityLabel());
@@ -1950,9 +1968,13 @@ public class ExoPlayerController implements Player.EventListener {
         }
     }
 
+    /**
+     * The pitch effect, without the speed's part when the pitch follows the speed (see #toPlayerPitch)
+     */
     public float getPitch() {
         if (mPlayer != null) {
-            return mPlayer.getPlaybackParameters().pitch;
+            PlaybackParameters parameters = mPlayer.getPlaybackParameters();
+            return toPitchEffect(parameters.speed, parameters.pitch, isTimeStretching());
         } else {
             return -1;
         }
@@ -1960,8 +1982,39 @@ public class ExoPlayerController implements Player.EventListener {
 
     public void setPitch(float pitch) {
         if (mPlayer != null && pitch > 0) {
-            mPlayer.setPlaybackParameters(new PlaybackParameters(mPlayer.getPlaybackParameters().speed, pitch));
+            // The speed asked for: the player tells its parameters once its playback thread has taken them, so the speed set just
+            // before (e.g. at a video's start) would be undone
+            float speed = mRequestedSpeed > 0 ? mRequestedSpeed : mPlayer.getPlaybackParameters().speed;
+            mPlayer.setPlaybackParameters(new PlaybackParameters(speed, toPlayerPitch(speed, pitch, isTimeStretching())));
         }
+    }
+
+    /**
+     * The user's pitch effect, 1 for none
+     */
+    private float getPitchEffect() {
+        float pitch = PlayerData.instance(mContext).getPitch();
+        return pitch > 0 ? pitch : 1.0f;
+    }
+
+    private boolean isTimeStretching() {
+        return PlayerTweaksData.instance(mContext).isAudioTimeStretchingEnabled();
+    }
+
+    /**
+     * The player's pitch for the pitch effect: without time stretching the pitch follows the speed, the effect on top of it
+     */
+    @VisibleForTesting
+    static float toPlayerPitch(float speed, float pitchEffect, boolean isTimeStretching) {
+        return isTimeStretching ? pitchEffect : speed * pitchEffect;
+    }
+
+    /**
+     * The pitch effect of the player's pitch (see #toPlayerPitch)
+     */
+    @VisibleForTesting
+    static float toPitchEffect(float speed, float playerPitch, boolean isTimeStretching) {
+        return isTimeStretching || speed <= 0 ? playerPitch : playerPitch / speed;
     }
 
     public void setVolume(float volume) {

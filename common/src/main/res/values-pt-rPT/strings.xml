@@ -641,9 +641,13 @@
     <string name="keyword_filter_voice_unavailable">A entrada de voz não está disponível neste dispositivo</string>
     <string name="keyword_filter_voice_error">A entrada de voz falhou (erro %d)</string>
     <string name="keyword_filter_type">Escrever uma palavra-chave</string>
-    <string name="keyword_filter_type_hint">Uma ou mais palavras, p. ex. gatos engraçados</string>
+    <string name="keyword_filter_type_hint">Separadas por vírgulas, p. ex. gatos engraçados, asmr</string>
     <string name="keyword_filter_no_word">Introduza uma palavra</string>
     <string name="keyword_filter_hiding">A ocultar vídeos com \"%s\"</string>
+    <plurals name="keyword_filter_hiding_count">
+        <item quantity="one">A ocultar vídeos com %d palavra-chave</item>
+        <item quantity="other">A ocultar vídeos com %d palavras-chave</item>
+    </plurals>
     <string name="keyword_filter_no_keywords">Ainda sem palavras-chave</string>
     <string name="keyword_filter_hide_words">Ocultar vídeos com uma palavra do título</string>
     <string name="keyword_filter_words_description">%s. Uma palavra marcada oculta os vídeos que a têm no título.</string>
@@ -726,6 +730,8 @@
     <string name="player_show_tooltips">Mostrar dicas para os botões</string>
     <string name="action_like_unset">\'Gosto\' removido</string>
     <string name="action_dislike_unset">\'Não gosto\' removido</string>
+    <string name="action_liked">\'Gosto\' adicionado</string>
+    <string name="action_disliked">\'Não gosto\' adicionado</string>
     <string name="like_remove_like">Gosto/Remover gosto</string>
     <string name="various_buttons">Botões no topo da janela principal</string>
     <string name="not_compatible_with">A opção selecionada não é compatível com</string>

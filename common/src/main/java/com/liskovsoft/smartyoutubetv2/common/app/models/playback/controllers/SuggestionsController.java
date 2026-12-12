@@ -587,26 +587,37 @@ public class SuggestionsController extends BasePlayerController {
     }
 
     private Video getNextInt() {
+        Video current = getVideo();
         Video result = null;
         Video next = Playlist.instance().getNext();
-        VideoGroup shortsGroup = getShortsGroup(getVideo());
+        VideoGroup shortsGroup = getShortsGroup(current);
+        // YouTube's next video, but the one playing (see isSameVideo)
+        boolean hasNextItem = current.nextMediaItem != null && !isSameVideo(current.nextMediaItem.getVideoId(), current);
 
-        if (next != null) {
+        if (next != null && !isSameVideo(next.videoId, current)) {
             next.fromQueue = true;
             result = next;
         } else if (shortsGroup != null) {
-            result = getNextFromGroup(getVideo(), shortsGroup);
-        } else if (!getVideo().isShuffled &&
-                Helpers.startsWith(getVideo().getPlaylistId(), "RD") &&
-                getVideo().hasNextPlaylist()) {
-            result = Video.from(getVideo().nextMediaItem);
-        } else if (mNextSectionVideo != null && !getVideo().isShuffled) {
+            result = getNextFromGroup(current, shortsGroup);
+        } else if (!current.isShuffled &&
+                Helpers.startsWith(current.getPlaylistId(), "RD") &&
+                current.hasNextPlaylist() && hasNextItem) {
+            result = Video.from(current.nextMediaItem);
+        } else if (mNextSectionVideo != null && !current.isShuffled) {
             result = mNextSectionVideo;
-        } else if (getVideo().nextMediaItem != null) {
-            result = Video.from(getVideo().nextMediaItem);
+        } else if (hasNextItem) {
+            result = Video.from(current.nextMediaItem);
         }
 
         return result;
+    }
+
+    /**
+     * The video playing again: the next video is never it, which played it again with Repeat off. YouTube's next one is it when a
+     * playlist has it twice in a row; the cards of a row and the queue are told apart by the video (see Video#equals), checked anyway.
+     */
+    private static boolean isSameVideo(@Nullable String videoId, @Nullable Video current) {
+        return videoId != null && current != null && videoId.equals(current.videoId);
     }
 
     /**
@@ -633,15 +644,16 @@ public class SuggestionsController extends BasePlayerController {
     }
 
     /**
-     * In its group, the first video after it that plays: not one the Members setting hides (see MembersVideos). Null when the cards of
-     * the group have none (yet).
+     * In its group, the first video after it that plays: not one the Members setting hides (see MembersVideos), nor it again (see
+     * isSameVideo). Null when the cards of the group have none (yet).
      */
     @Nullable
     private Video getNextFromGroup(Video current, VideoGroup group) {
         boolean found = false;
 
         for (Video item : group.getVideos()) {
-            if (found && item.hasVideo() && !item.isUpcoming && !MembersVideos.isHidden(getContext(), item)) {
+            if (found && item.hasVideo() && !item.isUpcoming && !isSameVideo(item.videoId, current)
+                    && !MembersVideos.isHidden(getContext(), item)) {
                 return item;
             }
 
@@ -941,8 +953,21 @@ public class SuggestionsController extends BasePlayerController {
 
         Video video = getVideo();
         if (videoGroup.isQueue) {
+            markAsQueued(videoGroup.getVideos(), video);
             Playlist.instance().addAll(videoGroup.getVideos());
             Playlist.instance().setCurrent(video);
+        }
+    }
+
+    /**
+     * The phone's queue, but the video playing: Close and Pause after each video go on with it, as with one added to the queue here
+     * (see Video#isQueued)
+     */
+    private static void markAsQueued(List<Video> videos, Video current) {
+        for (Video item : videos) {
+            if (!item.equals(current)) {
+                item.isQueued = true;
+            }
         }
     }
 
@@ -974,6 +999,7 @@ public class SuggestionsController extends BasePlayerController {
         if (remoteGroup.contains(video)) {
             Playlist playlist = Playlist.instance();
             playlist.removeAllAfterCurrent();
+            markAsQueued(remoteGroup.getVideos(), video);
             playlist.addAll(remoteGroup.getVideos());
             playlist.setCurrent(video);
         }
@@ -1236,7 +1262,7 @@ public class SuggestionsController extends BasePlayerController {
         boolean found = false;
 
         for (Video current : videos) {
-            if (found && current.hasVideo() && !current.isUpcoming) {
+            if (found && current.hasVideo() && !current.isUpcoming && !isSameVideo(current.videoId, video)) {
                 mNextRetryCount = 0;
                 mNextSectionVideo = current;
                 getPlayer().setNextTitle(mNextSectionVideo);

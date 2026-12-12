@@ -611,9 +611,13 @@
   <string name="keyword_filter_voice_unavailable">L\'entrada de veu no està disponible en aquest dispositiu</string>
   <string name="keyword_filter_voice_error">L\'entrada de veu ha fallat (error %d)</string>
   <string name="keyword_filter_type">Escriu una paraula clau</string>
-  <string name="keyword_filter_type_hint">Una o més paraules, p. ex. gats divertits</string>
+  <string name="keyword_filter_type_hint">Separades per comes, p. ex. gats divertits, asmr</string>
   <string name="keyword_filter_no_word">Introduïu una paraula</string>
   <string name="keyword_filter_hiding">S\'amaguen els vídeos amb \"%s\"</string>
+  <plurals name="keyword_filter_hiding_count">
+    <item quantity="one">S\'amaguen els vídeos amb %d paraula clau</item>
+    <item quantity="other">S\'amaguen els vídeos amb %d paraules clau</item>
+  </plurals>
   <string name="keyword_filter_no_keywords">Encara no hi ha paraules clau</string>
   <string name="keyword_filter_hide_words">Amaga els vídeos amb una paraula al títol</string>
   <string name="keyword_filter_words_description">%s. Una paraula marcada amaga els vídeos que la tenen al títol.</string>
@@ -684,6 +688,8 @@
   <string name="player_show_tooltips">Mostra informació sobre eines de botons</string>
   <string name="action_like_unset">Igual no està configurat</string>
   <string name="action_dislike_unset">L\'antipatia no està configurada</string>
+  <string name="action_liked">M\'agrada afegit</string>
+  <string name="action_disliked">No m\'agrada afegit</string>
   <string name="like_remove_like">M\'agrada/Elimina M\'agrada</string>
   <string name="various_buttons">Botons a la part superior de la finestra principal</string>
   <string name="not_compatible_with">	L\'opció seleccionada no és compatible amb</string>

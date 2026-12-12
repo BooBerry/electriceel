@@ -289,6 +289,62 @@ public class PlaybackHealthTest {
     }
 
     /**
+     * VW3JXSR4 #1: drops that got no fix went on to the video's end, a kind being reported once a format. Counted again once: reported
+     * again if they go on, and no more after that.
+     */
+    @Test
+    public void dropsThatGotNoFixAreCountedAgainOnce() {
+        tick(500, 500, 10, 0);
+        tick(500, 500, 20, 40);
+        assertEquals(Collections.singletonList(PlaybackHealth.KIND_FRAME_DROPS), mFound);
+        assertFalse(mHealth.isDropsReportedAgain());
+
+        mHealth.onDropsUnfixed();
+        tick(500, 500, 30, 80);
+        tick(500, 500, 40, 120);
+        assertEquals(Arrays.asList(PlaybackHealth.KIND_FRAME_DROPS, PlaybackHealth.KIND_FRAME_DROPS), mFound);
+        assertTrue(mHealth.isDropsReportedAgain());
+
+        mHealth.onDropsUnfixed();
+        tick(500, 500, 50, 160);
+        tick(500, 500, 60, 200);
+        assertEquals(2, mFound.size());
+    }
+
+    /**
+     * PQTQ5DCK: the renderer fell behind once and skipped to a keyframe, with next to nothing dropped around it
+     */
+    @Test
+    public void oneSkipWithNothingDroppedAroundItIsOneSkip() {
+        mSample.droppedToKeyframes = 0;
+        tick(500, 500, 30, 0);
+        tick(500, 500, 60, 1);
+        mSample.droppedToKeyframes = 1;
+        tick(500, 500, 62, 41);
+
+        assertEquals(Collections.singletonList(PlaybackHealth.KIND_FRAME_DROPS), mFound);
+        assertTrue(mHealth.isDropsOneSkip());
+    }
+
+    /**
+     * 6QD5CYSK #1: AVC 1080p60 on a 720p TV dropped frames in every half second from its first, and the last sample of the window had a
+     * skip to a keyframe: drops that went on, the skip one more of them
+     */
+    @Test
+    public void aSkipAfterDropsThatWentOnIsntOneSkip() {
+        mSample.droppedToKeyframes = 0;
+        tick(500, 500, 8, 0);
+        tick(500, 500, 14, 32);
+        tick(500, 500, 22, 51);
+        tick(500, 500, 30, 78);
+        mSample.droppedToKeyframes = 1;
+        tick(500, 500, 34, 136);
+
+        assertEquals(Collections.singletonList(PlaybackHealth.KIND_FRAME_DROPS), mFound);
+        assertFalse(mHealth.isDropsOneSkip());
+    }
+
+    /**
      * MGVXCBXR #2: no sample for 6.6 s, the main thread held, while its clock ran and its picture stood: taken for a stop, and so for no
      * freeze. A sample that ran late is a gap of the sampling, not of the playing.
      */
@@ -371,6 +427,23 @@ public class PlaybackHealthTest {
     /**
      * Past the start, the picture going on and the position moving 0.4-0.6 s a 2 s sample: 6 s of it
      */
+    /**
+     * F4C1JC2P #1: the TV was in standby, the sample came 650 s late and the position had moved 2.3 s: the process didn't run, nothing
+     * crawled, and the time isn't played
+     */
+    @Test
+    public void aSampleMinutesLateIsntAClockThatCrawls() {
+        mSample.isVideoRendered = true;
+        playPastTheStart();
+        mSample.tickLateMs = 650_000;
+        tick(652_000, 2_300, 372, 0);
+        mSample.tickLateMs = 0;
+        tick(2_000, 2_000, 432, 0);
+
+        assertTrue(mFound.toString(), mFound.isEmpty());
+        assertEquals(0, mHealth.getCrawlMs());
+    }
+
     private void crawl(boolean isLive) {
         mSample.isVideoRendered = true;
         mSample.isLive = isLive;

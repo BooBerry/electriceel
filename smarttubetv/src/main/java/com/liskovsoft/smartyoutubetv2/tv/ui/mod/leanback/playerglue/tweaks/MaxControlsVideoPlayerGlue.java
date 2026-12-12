@@ -17,6 +17,7 @@ import com.liskovsoft.smartyoutubetv2.common.exoplayer.controller.PlayerView;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.framedrops.PlaybackBaseControlGlue;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.framedrops.PlaybackTransportControlGlue;
+import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks.PlaybackTransportRowPresenter.LiveClickListener;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks.PlaybackTransportRowPresenter.SeekUiListener;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks.PlaybackTransportRowPresenter.TopEdgeFocusListener;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks.PlaybackTransportRowPresenter.ViewHolder;
@@ -25,8 +26,7 @@ import java.lang.ref.WeakReference;
 import java.util.List;
 
 public abstract class MaxControlsVideoPlayerGlue<T extends PlayerAdapter>
-        extends PlaybackTransportControlGlue<T> implements TopEdgeFocusListener, PlaybackTransportRowPresenter.LiveButtonListener,
-        SeekUiListener, PlayerView {
+        extends PlaybackTransportControlGlue<T> implements TopEdgeFocusListener, SeekUiListener, LiveClickListener, PlayerView {
     private static final long PAUSED_LIVE_STATE_UPDATE_MS = 1_000;
     private final Runnable mPausedLiveStateUpdater = this::updatePausedLiveState;
     private String mQualityInfo;
@@ -101,9 +101,9 @@ public abstract class MaxControlsVideoPlayerGlue<T extends PlayerAdapter>
                 mTransportViewHolder = new WeakReference<>(viewHolder);
 
                 viewHolder.setTopEdgeFocusListener(MaxControlsVideoPlayerGlue.this);
-                viewHolder.setLiveButtonListener(MaxControlsVideoPlayerGlue.this);
                 viewHolder.setLiveButtonEnabled(isLiveButtonEnabled());
                 viewHolder.setSeekUiListener(MaxControlsVideoPlayerGlue.this);
+                viewHolder.setLiveClickListener(MaxControlsVideoPlayerGlue.this);
                 viewHolder.setQualityInfo(mQualityInfo);
                 viewHolder.setQualityBadgesShown(isQualityBadgesShown());
                 viewHolder.setQualityBadges(mQualityBadges);
@@ -341,13 +341,6 @@ public abstract class MaxControlsVideoPlayerGlue<T extends PlayerAdapter>
         return PlayerTweaksData.instance(getContext()).isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_LIVE);
     }
 
-    /**
-     * The live indicator pressed, a button behind the live position: to it (see VideoPlayerGlue)
-     */
-    @Override
-    public void onLiveClicked() {
-    }
-
     private ViewHolder getTransportViewHolder() {
         return mTransportViewHolder != null ? mTransportViewHolder.get() : null;
     }
@@ -368,4 +361,7 @@ public abstract class MaxControlsVideoPlayerGlue<T extends PlayerAdapter>
 
     @Override
     public abstract void onSeekUiChanged();
+
+    @Override
+    public abstract void onLiveClicked();
 }

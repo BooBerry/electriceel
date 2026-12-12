@@ -527,13 +527,16 @@ public class ExoMediaSourceFactory {
      * SABR answers within milliseconds when healthy. A media network that doesn't answer
      * (e.g. an ISP cache node hanging on cache misses) must fail fast, so the chunk source
      * switches to the alternate network before the buffer runs dry. An init request whose first
-     * try hasn't answered in a while is sent again at once (see SabrInitRetryDataSource).
+     * try hasn't answered in a while is sent again at once (see SabrInitRetryDataSource). A video's
+     * media response that crawls is ended where it got to, for the rest to be asked for again (see
+     * CrawlCutDataSource).
      */
     private DataSource.Factory getSabrMediaDataSourceFactory() {
         releaseIfEngineChanged();
 
         if (mSabrMediaDataSourceFactory == null) {
-            mSabrMediaDataSourceFactory = SabrInitRetryDataSource.wrap(buildAdaptiveDataSourceFactory(SABR_READ_TIMEOUT_MS));
+            mSabrMediaDataSourceFactory = CrawlCutDataSource.wrap(
+                    SabrInitRetryDataSource.wrap(buildAdaptiveDataSourceFactory(SABR_READ_TIMEOUT_MS)));
         }
 
         return mSabrMediaDataSourceFactory;
@@ -567,14 +570,15 @@ public class ExoMediaSourceFactory {
 
     /**
      * A host that doesn't answer is left for the ones the YouTube app falls back to (see GoogleVideoFallback). An init chunk that hasn't
-     * answered in a while is asked for again on another connection (see HedgedDataSource).
+     * answered in a while is asked for again on another connection (see HedgedDataSource). A segment that crawls is ended where it got
+     * to and tried again from there, under the fallback, which takes its cut for its host's failure (see CrawlCutDataSource).
      */
     private DataSource.Factory getDashMediaDataSourceFactory() {
         releaseIfEngineChanged();
 
         if (mDashMediaDataSourceFactory == null) {
-            mDashMediaDataSourceFactory = HedgedDataSource.wrap(
-                    GoogleVideoFallbackDataSource.wrap(buildAdaptiveDataSourceFactory(DASH_READ_TIMEOUT_MS)));
+            mDashMediaDataSourceFactory = HedgedDataSource.wrap(GoogleVideoFallbackDataSource.wrap(
+                    CrawlCutDataSource.wrap(buildAdaptiveDataSourceFactory(DASH_READ_TIMEOUT_MS))));
         }
 
         return mDashMediaDataSourceFactory;

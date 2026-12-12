@@ -78,6 +78,26 @@ public class ChannelUploadsFragment extends VideoGridFragment implements Channel
         mChannelUploadsPresenter.onFinish();
     }
 
+    /**
+     * @return true if consumed: the results of a search close, the playlist is back
+     */
+    public boolean onBackPressed() {
+        return mChannelUploadsPresenter.onBack();
+    }
+
+    /**
+     * No search box here: the search is the Search in playlist item of the cards' menu (see VideoMenuPresenter)
+     */
+    @Override
+    public void setSearchEnabled(boolean enabled) {
+        // NOP
+    }
+
+    @Override
+    public void setSearchQuery(@Nullable String query) {
+        // NOP
+    }
+
     @Override
     public void onResume() {
         super.onResume();

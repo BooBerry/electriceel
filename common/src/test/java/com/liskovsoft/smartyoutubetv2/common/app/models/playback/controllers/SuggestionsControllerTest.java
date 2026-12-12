@@ -17,8 +17,10 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.Plays;
 import com.liskovsoft.smartyoutubetv2.common.misc.BrowseProcessorManager;
+import com.liskovsoft.smartyoutubetv2.common.misc.PlaylistSearch;
 import com.liskovsoft.smartyoutubetv2.common.prefs.WatchLaterData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
+import com.liskovsoft.youtubeapi.service.data.YouTubeMediaGroup;
 
 import org.junit.After;
 import org.junit.Before;
@@ -87,6 +89,52 @@ public class SuggestionsControllerTest {
         field.set(controller, video("section", null));
 
         assertEquals("mixNext", controller.getNext().videoId);
+    }
+
+    /**
+     * A result of a search inside a playlist (#156) goes on with the playlist's next video, not with the next result: its group is
+     * the whole playlist (see PlaylistSearch.Videos)
+     */
+    @Test
+    public void aSearchResultGoesOnWithThePlaylist() throws Exception {
+        List<MediaItem> items = new ArrayList<>();
+
+        for (String[] card : new String[][] {{"v1", "Minecraft survival"}, {"v2", "Cooking pasta"}, {"v3", "Minecraft cooking"}}) {
+            Video video = video(card[0], "PLtest");
+            video.title = card[1];
+            items.add(SimpleMediaItem.from(video));
+        }
+
+        YouTubeMediaGroup group = new YouTubeMediaGroup(MediaGroup.TYPE_CHANNEL_UPLOADS);
+        group.setMediaItems(items);
+        List<Video> found = new PlaylistSearch.Videos(group, "Test playlist").find(PlaylistSearch.getQueryWords("minecraft"));
+        Video current = found.get(0);
+        TestController controller = new TestController(current);
+
+        Method findNext = SuggestionsController.class.getDeclaredMethod("findNextSectionVideo", Video.class);
+        findNext.setAccessible(true);
+        findNext.invoke(controller, current);
+
+        Field field = SuggestionsController.class.getDeclaredField("mNextSectionVideo");
+        field.setAccessible(true);
+        assertEquals("v2", ((Video) field.get(controller)).videoId);
+    }
+
+    /**
+     * YouTube's next video is the one playing when a playlist (or a mix) has it twice in a row: it isn't played again, Repeat off
+     */
+    @Test
+    public void theVideoPlayingIsntItsOwnNext() {
+        for (String playlistId : new String[] {"PLxxxx", "RDxxxx"}) {
+            Video current = video("current", playlistId);
+            current.nextMediaItem = SimpleMediaItem.from(video("current", playlistId));
+            TestController controller = new TestController(current);
+
+            assertNull(playlistId, controller.getNext());
+
+            current.nextMediaItem = SimpleMediaItem.from(video("other", playlistId));
+            assertEquals(playlistId, "other", controller.getNext().videoId);
+        }
     }
 
     /**

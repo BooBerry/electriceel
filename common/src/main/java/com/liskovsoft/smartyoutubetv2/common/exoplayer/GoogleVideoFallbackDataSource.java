@@ -99,7 +99,9 @@ final class GoogleVideoFallbackDataSource implements DataSource {
             return;
         }
 
-        String nextUrl = mFallback.onHostFailure(mRequestedUrl, hasCause(error, SocketTimeoutException.class), mIsGet);
+        // A timeout, or the server's own failure (see isServerError): left at once
+        String nextUrl = mFallback.onHostFailure(mRequestedUrl, hasCause(error, SocketTimeoutException.class) || isServerError(error),
+                mIsGet);
 
         if (nextUrl != null) {
             Log.w(TAG, "Media host %s didn't answer, the next request goes to %s", Uri.parse(mRequestedUrl).getHost(),
@@ -108,11 +110,16 @@ final class GoogleVideoFallbackDataSource implements DataSource {
     }
 
     /**
-     * No answer from the host: no connection (refused, no route, unknown host, timed out), or none in the read timeout. Not an
-     * answer it gave (an HTTP error), nor a load cancelled (the loader interrupts its thread).
+     * No answer from the host: no connection (refused, no route, unknown host, timed out), or none in the read timeout. Or its own
+     * failure to serve the request, an HTTP 5xx (see isServerError). Not another answer it gave (e.g. a 403: every host refuses the
+     * same URL), nor a load cancelled (the loader interrupts its thread).
      */
     @VisibleForTesting
     static boolean isHostFailure(IOException error, boolean isOpen) {
+        if (isServerError(error)) {
+            return true;
+        }
+
         if (!(error instanceof HttpDataSourceException)
                 || error instanceof InvalidResponseCodeException
                 || error instanceof InvalidContentTypeException) {
@@ -124,6 +131,22 @@ final class GoogleVideoFallbackDataSource implements DataSource {
         }
 
         return isOpen && !hasCause(error, InterruptedIOException.class);
+    }
+
+    /**
+     * The server answered it couldn't serve the request (HTTP 5xx, e.g. 503): the node failed to get the media, and another one may
+     * have it. Q8RKTFP7 #2-#4: a video's audio answered 503 after 7.8 s, the same server was asked again, the same, and it played from
+     * the redirector's server once two more requests had timed out; JAWT8HYC #4: a 503 on a video segment, then three timeouts of
+     * 12, 22 and 33 s on the server that gave it.
+     */
+    private static boolean isServerError(IOException error) {
+        if (!(error instanceof InvalidResponseCodeException)) {
+            return false;
+        }
+
+        int code = ((InvalidResponseCodeException) error).responseCode;
+
+        return code >= 500 && code < 600;
     }
 
     private static boolean hasCause(Throwable error, Class<? extends Throwable> type) {

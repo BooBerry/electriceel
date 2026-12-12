@@ -2,8 +2,8 @@ package com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers;
 
 /**
  * The live position of a live stream: how far behind the end of its window it's played, and when it falls behind it.<br/>
- * One rule for the jump to it (Next, see {@link VideoStateController}) and the player's live indicator, so the indicator
- * reads "behind" exactly when Next would jump.
+ * One rule for the jump to it (Next and the live indicator itself, clicked: see {@link VideoStateController}) and the player's live
+ * indicator, so the indicator reads "behind" exactly when they would jump.
  */
 public final class LiveEdge {
     /**
