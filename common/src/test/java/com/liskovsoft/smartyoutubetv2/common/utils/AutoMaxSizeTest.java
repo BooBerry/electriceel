@@ -6,6 +6,8 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionCatego
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.DeviceCapabilities;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.AutoQuality;
+import com.liskovsoft.sharedutils.helpers.Helpers;
+import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 
 import org.junit.After;
@@ -22,6 +24,7 @@ import java.util.List;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertSame;
+import static org.junit.Assert.assertTrue;
 
 /**
  * Auto: max resolution. The display's by default; 4K, 1440p or 1080p for a box whose display modes stop below the TV's.
@@ -57,6 +60,21 @@ public class AutoMaxSizeTest {
 
         assertEquals(3840, PlayerData.instance(mContext).getAutoMaxSize());
         assertEquals(Arrays.asList("4K"), selected(AppDialogUtil.createAutoMaxSizeCategory(mContext)));
+    }
+
+    /**
+     * A field of its own, not an index of the player's string (SmartTube adds its own at its end)
+     */
+    @Test
+    public void notInThePlayersString() {
+        PlayerData data = PlayerData.instance(mContext);
+        data.setAutoMaxSize(3840);
+        data.setAutoCodecOrder(data.getAutoCodecOrder()); // the player's string saved too
+        ShadowLooper.shadowMainLooper().idle();
+
+        String shared = AppPrefs.instance(mContext).getProfileData("video_player_data");
+
+        assertTrue(shared, Helpers.splitData(shared).length <= 68);
     }
 
     @Test

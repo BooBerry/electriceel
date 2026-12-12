@@ -44,6 +44,10 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
      */
     static final String AFR_KEEP_MODE_DATA = "afr_keep_mode_data";
     /**
+     * The Auto preset's max resolution (see #getAutoMaxSize), its own field as the keep mode's: the box's, as its display, not synced
+     */
+    static final String AUTO_MAX_SIZE_DATA = "auto_max_size_data";
+    /**
      * The frame rates and refresh rates the AFR skips (see #getAfrSkipFrameRates), the account's, on their own as the keep mode
      */
     static final String AFR_SKIP_RATES_DATA = "afr_skip_rates_data";
@@ -312,7 +316,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
 
     public void setAutoMaxSize(int size) {
         mAutoMaxSize = size;
-        persistState();
+        mPrefs.setProfileData(AUTO_MAX_SIZE_DATA, Helpers.mergeData(mAutoMaxSize));
     }
 
     public int getSeekPreviewMode() {
@@ -1334,7 +1338,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         mSeekUiHideTimeoutMs = Helpers.parseInt(split, 65, SEEK_UI_HIDE_SAME_AS_CONTROLS);
         mMinVideoHeight = Helpers.parseInt(split, 66, MIN_VIDEO_HEIGHT_DEFAULT);
         mAutoCodecOrder = Helpers.parseInt(split, 67, AutoQuality.ORDER_AV1_VP9_AVC);
-        mAutoMaxSize = Helpers.parseInt(split, 68, AutoQuality.MAX_SIZE_DISPLAY);
+        mAutoMaxSize = Helpers.parseInt(Helpers.splitData(mPrefs.getProfileData(AUTO_MAX_SIZE_DATA)), 0, AutoQuality.MAX_SIZE_DISPLAY);
         String[] keepMode = Helpers.splitData(mPrefs.getProfileData(AFR_KEEP_MODE_DATA));
         mIsAfrKeepModeEnabled = Helpers.parseBoolean(keepMode, 0, false);
         mAfrKeepModeMinRate = Helpers.parseInt(keepMode, 1, 0);
@@ -1381,7 +1385,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
                 mZoomPercents, mPlaybackMode, mAudioLanguage, mSubtitleLanguage, mEnabledSubtitlesPerChannel, mIsSubtitlesPerChannelEnabled,
                 mIsSpeedPerChannelEnabled, Helpers.mergeArray(mSpeeds.values().toArray()), mPitch, mIsSkipShortsEnabled, mLastAudioLanguages,
                 mIsVideoFlipEnabled, mIsAudioDelayEnabled, mIsSoundOff, mIsVideoOff, mSeekUiHideTimeoutMs, mMinVideoHeight,
-                mAutoCodecOrder, mAutoMaxSize
+                mAutoCodecOrder
         ));
     }
 
