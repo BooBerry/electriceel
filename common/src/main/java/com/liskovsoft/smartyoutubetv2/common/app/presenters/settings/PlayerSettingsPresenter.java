@@ -203,8 +203,11 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
      * The rows of the panel showVideo shows (see SettingsPanel)
      */
     public void appendVideoRows(SettingsRows settingsPresenter) {
-        appendVideoPresetsCategory(settingsPresenter);
-        settingsPresenter.appendCategory(AppDialogUtil.createAutoCodecOrderCategory(getContext()));
+        OptionCategory presets = AppDialogUtil.createVideoPresetsCategory(getContext());
+        settingsPresenter.appendCategory(presets);
+        OptionCategory codecOrder = AppDialogUtil.createAutoCodecOrderCategory(getContext());
+        AppDialogUtil.requireAutoPreset(codecOrder, presets);
+        settingsPresenter.appendCategory(codecOrder);
         appendVideoBufferCategory(settingsPresenter);
         appendLiveBufferCategory(settingsPresenter);
         appendMinVideoHeightCategory(settingsPresenter);
@@ -675,11 +678,6 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
 
     private void appendMinVideoHeightCategory(SettingsRows settingsPresenter) {
         settingsPresenter.appendCategory(AppDialogUtil.createMinVideoHeightCategory(getContext()));
-    }
-
-    private void appendVideoPresetsCategory(SettingsRows settingsPresenter) {
-        OptionCategory category = AppDialogUtil.createVideoPresetsCategory(getContext());
-        settingsPresenter.appendCategory(category);
     }
 
     /**

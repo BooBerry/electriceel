@@ -337,7 +337,7 @@ public class AppDialogUtil {
         result.add(0, UiOptionItem.from(
                 context.getString(R.string.video_preset_auto),
                 optionItem -> setFormat(FormatItem.VIDEO_AUTO_QUALITY, playerData, onFormatSelected),
-                isPresetSelection && AutoQuality.isAuto(selectedFormat)));
+                isPresetSelection && AutoQuality.isAuto(selectedFormat), FormatItem.VIDEO_AUTO_QUALITY));
 
         // Not with some HDR left: e.g. vp9+hdr shown and av01+hdr hidden on a device without an AV1 decoder
         if (isHdrHidden && !isHdrShown) {
@@ -487,6 +487,20 @@ public class AppDialogUtil {
 
         return OptionCategory.from(AUTO_CODEC_ORDER_ID, OptionCategory.TYPE_RADIO_LIST, context.getString(R.string.auto_codec_order),
                 options);
+    }
+
+    /**
+     * The codec preference greyed out while Auto isn't the preset chosen (see OptionItem#setRequired)
+     */
+    public static void requireAutoPreset(OptionCategory codecOrder, OptionCategory presets) {
+        for (OptionItem preset : presets.options) {
+            if (preset.getData() == FormatItem.VIDEO_AUTO_QUALITY) {
+                for (OptionItem option : codecOrder.options) {
+                    option.setRequired(preset);
+                }
+                return;
+            }
+        }
     }
 
     public static OptionCategory createAudioLanguageCategory(Context context) {

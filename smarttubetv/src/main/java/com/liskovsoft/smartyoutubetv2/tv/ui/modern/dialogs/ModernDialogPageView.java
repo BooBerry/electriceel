@@ -1144,6 +1144,7 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
                 row.opens = true;
                 row.indicator = R.drawable.modern_ic_chevron_right;
                 row.onClick = () -> openList(category);
+                row.disabled = !isRequiredChosen(page, category);
             } else if (category.type == OptionCategory.TYPE_SINGLE_SWITCH && !category.options.isEmpty()) {
                 OptionItem item = category.options.get(0);
                 row.item = item;
@@ -1353,6 +1354,43 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
                 }
             }
         }
+    }
+
+    /**
+     * A list greyed out while none of the items its first option requires is chosen, as in the side panel (see
+     * AppPreferenceManager.bindRequiredSwitch): e.g. Auto's codec preference while Auto isn't the preset
+     */
+    private boolean isRequiredChosen(Page page, OptionCategory category) {
+        if (category.type == OptionCategory.TYPE_CHECKBOX_LIST || category.options == null || category.options.isEmpty()) {
+            return true;
+        }
+
+        OptionItem[] required = category.options.get(0).getRequired();
+
+        if (required == null || required.length == 0 || required[0] == null) {
+            return true;
+        }
+
+        for (OptionItem item : required) {
+            if (isChosen(page, item)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * One of a radio list on the page: its pick here (the list's items keep a stale selection, see radioSelected)
+     */
+    private boolean isChosen(Page page, OptionItem item) {
+        for (OptionCategory category : page.categories) {
+            if (category.type == OptionCategory.TYPE_RADIO_LIST && category.options != null && category.options.contains(item)) {
+                return radioSelected(category) == item;
+            }
+        }
+
+        return item.isSelected();
     }
 
     /**

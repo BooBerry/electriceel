@@ -50,7 +50,7 @@ This is a personal fork of [Electric Eel](https://github.com/cygnusx-1-org/elect
 - AFR options to skip chosen video frame rates or display refresh rates
 - AFR backend and status, the surface frame rate and the audio sample rate in the stats overlay
 - Keep audio alive: plays silence while the app is open so a soundbar or receiver doesn't go idle (Settings > Player > Audio, off by default)
-- Auto video preset like YouTube's Auto: the best quality the device and display play (resolution, then frame rate, then HDR on HDR displays, then the codec preferred), one size lower for the rest of a video that keeps buffering (Settings > Player > Video > Video presets, with Auto: codec preference). The presets' former "Disabled" is now "Default"
+- Auto video preset like YouTube's Auto: the best quality the device and display play (resolution, then frame rate, then HDR on HDR displays, then the codec preferred), one size lower for the rest of a video that keeps buffering (Settings > Player > Video > Video presets, with Auto: codec preference, greyed out unless Auto is chosen). The presets' former "Disabled" is now "Default"
 - A message when the quality is lowered for buffering, e.g. "Buffering: lowered to 1440p for this video"
 - The controls bar can show the ending time and the remaining time together, "Ends at 12:15 PM • Remaining: 2:35" (on a live stream, "Behind live: 0:05" instead) (Settings > Player > Time options)
 - Live stream buffer: 60, 30, 15, 10, 5, 2 or 1 seconds behind live, or no buffer (Settings > Player > Video, 5 seconds by default)

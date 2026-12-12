@@ -19,6 +19,7 @@ import java.util.Arrays;
 import java.util.List;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertSame;
 
 /**
  * Auto: codec preference. Without an AV1 decoder (a Shield) AV1 isn't among the choices: two, not three.
@@ -32,6 +33,28 @@ public class AutoCodecOrderCategoryTest {
     public void tearDown() {
         PlayerData.instance(mContext).setAutoCodecOrder(AutoQuality.ORDER_AV1_VP9_AVC);
         Utils.sHandler.removeCallbacksAndMessages(null);
+    }
+
+    /**
+     * Greyed out while Auto isn't the preset chosen: each choice requires the presets' Auto
+     */
+    @Test
+    public void requiresTheAutoPreset() {
+        OptionCategory presets = AppDialogUtil.createVideoPresetsCategory(mContext);
+        OptionCategory category = AppDialogUtil.createAutoCodecOrderCategory(mContext, false);
+
+        AppDialogUtil.requireAutoPreset(category, presets);
+
+        OptionItem auto = null;
+        for (OptionItem preset : presets.options) {
+            if ("Auto".contentEquals(preset.getTitle())) {
+                auto = preset;
+            }
+        }
+        for (OptionItem option : category.options) {
+            assertEquals(1, option.getRequired().length);
+            assertSame(auto, option.getRequired()[0]);
+        }
     }
 
     @Test
