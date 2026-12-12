@@ -964,6 +964,11 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
             mQualityInfo.setVisibility(View.GONE);
         }
 
+        private boolean mHasRenderedQualityBadges;
+        private boolean mRenderedQualityBadgesShown;
+        @Nullable
+        private List<String> mRenderedQualityBadges;
+
         void setQualityBadgesShown(boolean shown) {
             mQualityBadgesShown = shown;
         }
@@ -977,12 +982,23 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
                 return;
             }
 
+            List<String> effectiveBadges = mQualityBadgesShown && badges != null ? badges : null;
+
+            if (mHasRenderedQualityBadges && mRenderedQualityBadgesShown == mQualityBadgesShown
+                    && java.util.Objects.equals(mRenderedQualityBadges, effectiveBadges)) {
+                return;
+            }
+
+            mHasRenderedQualityBadges = true;
+            mRenderedQualityBadgesShown = mQualityBadgesShown;
+            mRenderedQualityBadges = effectiveBadges != null ? new java.util.ArrayList<>(effectiveBadges) : null;
+
             mQualityBadges.removeAllViews();
 
-            if (mQualityBadgesShown && badges != null) {
+            if (effectiveBadges != null) {
                 LayoutInflater inflater = LayoutInflater.from(mQualityBadges.getContext());
 
-                for (String badge : badges) {
+                for (String badge : effectiveBadges) {
                     TextView chip = (TextView) inflater.inflate(com.liskovsoft.smartyoutubetv2.tv.R.layout.modern_player_badge, mQualityBadges, false);
                     chip.setText(badge);
                     mQualityBadges.addView(chip);

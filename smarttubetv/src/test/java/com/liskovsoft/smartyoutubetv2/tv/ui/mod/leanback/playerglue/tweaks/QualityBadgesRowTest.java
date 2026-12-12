@@ -116,6 +116,27 @@ public class QualityBadgesRowTest {
     }
 
     @Test
+    public void modern_sameBadgesReuseExistingViews() {
+        open(true, true);
+        mHolder.setQualityBadges(BADGES_4K);
+        View firstChip = badgesRow().getChildAt(0);
+
+        mHolder.setQualityBadges(new ArrayList<>(BADGES_4K));
+
+        assertSame("unchanged badges must not re-inflate views", firstChip, badgesRow().getChildAt(0));
+
+        // Toggling visibility off and back on still updates properly
+        mHolder.setQualityBadgesShown(false);
+        mHolder.setQualityBadges(BADGES_4K);
+        assertEquals(View.GONE, badgesRow().getVisibility());
+
+        mHolder.setQualityBadgesShown(true);
+        mHolder.setQualityBadges(BADGES_4K);
+        assertEquals(View.VISIBLE, badgesRow().getVisibility());
+        assertEquals(BADGES_4K, texts(badgesRow()));
+    }
+
+    @Test
     public void modern_noBadges_noRow() {
         open(true, true);
 

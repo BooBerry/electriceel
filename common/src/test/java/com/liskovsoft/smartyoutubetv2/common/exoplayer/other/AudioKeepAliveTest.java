@@ -334,6 +334,18 @@ public class AudioKeepAliveTest {
 
         assertFalse(AudioKeepAlive.isPlaying());
         assertTrue(failingTrack.mIsReleased);
+        assertEquals(1, mTracks.size());
+
+        // Subsequent updates must not recreate the track until the app is reopened or setting toggled
+        AudioKeepAlive.onPlayerState(mPlayer, true);
+        AudioKeepAlive.onPlayerState(mPlayer, false);
+        assertEquals(1, mTracks.size());
+        assertFalse(AudioKeepAlive.isPlaying());
+
+        // Toggling/reapplying setting retries
+        AudioKeepAlive.onSettingChanged();
+        assertEquals(2, mTracks.size());
+        assertTrue(AudioKeepAlive.isPlaying());
     }
 
     private static final class FakeTrack implements AudioKeepAlive.Track {

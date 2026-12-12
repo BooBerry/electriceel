@@ -285,7 +285,8 @@ public class ExoPlayerController implements Player.EventListener {
         @Override
         public void onDecoderDisabled(EventTime eventTime, int trackType, DecoderCounters decoderCounters) {
             if (trackType == C.TRACK_TYPE_AUDIO) {
-                updateAudioKeepAlive();
+                // SimpleExoPlayer clears audioFormat after notifying audioDebugListeners, so don't read getAudioFormat() here
+                AudioKeepAlive.onPlayerState(ExoPlayerController.this, false);
             }
         }
 
