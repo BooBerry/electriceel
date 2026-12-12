@@ -56,4 +56,7 @@
     <color name="start_graph_buffer">#3987E5</color>
     <color name="start_graph_decoder">#D95926</color>
     <color name="start_graph_mode_switch">#199E70</color>
+    <!-- Show key presses (see key_trace.xml): readable over a video or a light screen -->
+    <color name="key_trace_background">#CC000000</color>
+    <color name="key_trace_text_older">#B3FFFFFF</color>
 </resources>

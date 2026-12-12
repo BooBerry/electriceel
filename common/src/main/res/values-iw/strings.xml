@@ -647,9 +647,14 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="keyword_filter_voice_unavailable">קלט קולי אינו זמין במכשיר זה</string>
     <string name="keyword_filter_voice_error">הקלט הקולי נכשל (שגיאה %d)</string>
     <string name="keyword_filter_type">הקלדת מילת מפתח</string>
-    <string name="keyword_filter_type_hint">מילה אחת או יותר, למשל חתולים מצחיקים</string>
+    <string name="keyword_filter_type_hint">מופרדות בפסיקים, למשל חתולים מצחיקים, asmr</string>
     <string name="keyword_filter_no_word">יש להזין מילה</string>
     <string name="keyword_filter_hiding">מוסתרים סרטונים עם \"%s\"</string>
+    <plurals name="keyword_filter_hiding_count">
+        <item quantity="one">מוסתרים סרטונים לפי %d מילת מפתח</item>
+        <item quantity="two">מוסתרים סרטונים לפי %d מילות מפתח</item>
+        <item quantity="other">מוסתרים סרטונים לפי %d מילות מפתח</item>
+    </plurals>
     <string name="keyword_filter_no_keywords">אין עדיין מילות מפתח</string>
     <string name="keyword_filter_hide_words">הסתרת סרטונים עם מילה בכותרת</string>
     <string name="keyword_filter_words_description">%s. מילה מסומנת מסתירה את הסרטונים שהיא מופיעה בכותרתם.</string>
@@ -732,6 +737,8 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="player_show_tooltips">הצגת תיאורי כלים של לחצנים</string>
     <string name="action_like_unset">\'אהבתי\' הוסר</string>
     <string name="action_dislike_unset">\'לא אהבתי\' הוסר</string>
+    <string name="action_liked">\'אהבתי\' נוסף</string>
+    <string name="action_disliked">\'לא אהבתי\' נוסף</string>
     <string name="like_remove_like">לייק/ביטול לייק</string>
     <string name="various_buttons">לחצנים בחלק העליון של החלון הראשי</string>
     <string name="not_compatible_with">לאפשרות שנבחרה אין תאימות עם</string>

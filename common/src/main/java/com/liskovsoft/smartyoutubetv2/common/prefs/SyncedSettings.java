@@ -167,7 +167,7 @@ public final class SyncedSettings {
         section("General", GeneralData.GENERAL_DATA, true);
         // Not: 0 backup zip name, 6 old pinned items (moved to the sidebar long ago), 10 proxy, 11 bridge check, 27 VPN,
         // 33 settings password, 34 Child mode, 38 app icon, 39 version code, 41 master password, 57 changelog,
-        // 64 first use tooltip, 65 device specific backup, 69 and 70 backup frequency
+        // 64 first use tooltip, 65 device specific backup, 69 and 70 backup frequency, 73 changelog version
         add("general.appExitShortcut", 3, Type.INT, "App exit shortcut");
         add("general.returnToLauncher", 4, Type.BOOL, "Return to the launcher on exit");
         add("general.backgroundPlaybackShortcut", 5, Type.INT, "Background playback shortcut");

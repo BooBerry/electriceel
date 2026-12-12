@@ -38,6 +38,10 @@ public class ScreensaverManager {
     // Distinct from mIsBlocked: lifecycle suspension stops all screensaver management while
     // the host activity is not in the foreground. Blocked only suppresses user-facing dimming.
     private boolean mIsSuspended;
+    /**
+     * The sleep timer paused the video (see setSleepAllowed): the screen isn't kept on, even with the screensaver disabled
+     */
+    private boolean mIsSleepAllowed;
     private final Runnable mTimeoutHandler = () -> {
         // Playing the video and dialog overlay isn't shown
         if (getViewManager().getTopView() != PlaybackView.class || !getTweaksData().isScreenOffTimeoutEnabled()) {
@@ -177,7 +181,7 @@ public class ScreensaverManager {
     public void resume() {
         mIsSuspended = false;
         enable();
-        if (mIsBlocked) {
+        if (mIsBlocked && !mIsSleepAllowed) {
             disableSystemScreensaver();
         }
     }
@@ -197,6 +201,19 @@ public class ScreensaverManager {
 
     public void setBlocked(boolean blocked) {
         mIsBlocked = blocked;
+    }
+
+    /**
+     * The sleep timer paused the video: the screen isn't kept on, so the device reaches its own screensaver and standby. The pause
+     * that comes with it posts an undim (see enable), which would keep the screen on again, for good with the screensaver disabled.
+     * Allowed till the next key press or play.
+     */
+    public void setSleepAllowed(boolean allowed) {
+        mIsSleepAllowed = allowed;
+
+        if (allowed) {
+            enableSystemScreensaver();
+        }
     }
 
     private void enableTimeout() {
@@ -276,7 +293,7 @@ public class ScreensaverManager {
             return;
         }
 
-        if (sLockInstance) {
+        if (mIsSleepAllowed || sLockInstance) {
             Helpers.enableScreensaver(activity);
             return;
         }

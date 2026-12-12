@@ -60,6 +60,10 @@ public class CommentsController extends BasePlayerController {
     private String mCommentCount;
     private String mTitle;
     private Pair<String, Backup> mBackup;
+    /**
+     * The metadata of the video playing came (see #onMetadata): till then the keys are of none, and the comments button waits
+     */
+    private boolean mIsMetadataLoaded;
 
     public CommentsController() {
     }
@@ -70,8 +74,23 @@ public class CommentsController extends BasePlayerController {
         onMetadata(metadata);
     }
 
+    /**
+     * Another video: the keys of the previous one are dropped, or its comments were opened while this one's metadata loaded
+     */
+    @Override
+    public void onNewVideo(Video item) {
+        if (item != null && !item.equals(getVideo())) {
+            mIsMetadataLoaded = false;
+            mLiveChatKey = null;
+            mCommentsKey = null;
+            mCommentCount = null;
+            mTitle = null;
+        }
+    }
+
     @Override
     public void onMetadata(MediaItemMetadata metadata) {
+        mIsMetadataLoaded = true;
         mLiveChatKey = metadata != null && metadata.getLiveChatKey() != null ? metadata.getLiveChatKey() : null;
         mCommentsKey = metadata != null && metadata.getCommentsKey() != null ? metadata.getCommentsKey() : null;
         mCommentCount = metadata != null ? metadata.getCommentCount() : null;
@@ -171,6 +190,12 @@ public class CommentsController extends BasePlayerController {
     @Override
     public void onButtonClicked(int buttonId, int buttonState) {
         if (buttonId == R.id.action_chat) {
+            // As the like buttons do (see PlayerUIController)
+            if (!mIsMetadataLoaded) {
+                MessageHelpers.showMessage(getContext(), R.string.wait_data_loading);
+                return;
+            }
+
             if (mCommentsKey != null && mLiveChatKey == null) {
                 openCommentsDialog();
             }

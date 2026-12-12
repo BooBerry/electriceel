@@ -643,9 +643,13 @@
     <string name="keyword_filter_voice_unavailable">ఈ పరికరంలో వాయిస్ ఇన్‌పుట్ అందుబాటులో లేదు</string>
     <string name="keyword_filter_voice_error">వాయిస్ ఇన్‌పుట్ విఫలమైంది (లోపం %d)</string>
     <string name="keyword_filter_type">కీవర్డ్ టైప్ చేయండి</string>
-    <string name="keyword_filter_type_hint">ఒకటి లేదా అంతకంటే ఎక్కువ పదాలు, ఉదా. సరదా పిల్లులు</string>
+    <string name="keyword_filter_type_hint">కామాతో వేరు చేయండి, ఉదా. సరదా పిల్లులు, asmr</string>
     <string name="keyword_filter_no_word">ఒక పదాన్ని నమోదు చేయండి</string>
     <string name="keyword_filter_hiding">\"%s\" ఉన్న వీడియోలు దాచబడుతున్నాయి</string>
+    <plurals name="keyword_filter_hiding_count">
+        <item quantity="one">%d కీవర్డ్‌తో వీడియోలు దాచబడుతున్నాయి</item>
+        <item quantity="other">%d కీవర్డ్‌లతో వీడియోలు దాచబడుతున్నాయి</item>
+    </plurals>
     <string name="keyword_filter_no_keywords">ఇంకా కీవర్డ్‌లు లేవు</string>
     <string name="keyword_filter_hide_words">శీర్షికలో పదం ఉన్న వీడియోలను దాచండి</string>
     <string name="keyword_filter_words_description">%s. ఎంచుకున్న పదం శీర్షికలో దాన్ని కలిగి ఉన్న వీడియోలను దాచుతుంది.</string>
@@ -728,6 +732,8 @@
     <string name="player_show_tooltips">బటన్ టూల్‌టిప్‌లను చూపండి</string>
     <string name="action_like_unset">లైక్ తీసివేయబడింది</string>
     <string name="action_dislike_unset">డిస్‌లైక్ తీసివేయబడింది</string>
+    <string name="action_liked">లైక్ చేయబడింది</string>
+    <string name="action_disliked">డిస్‌లైక్ చేయబడింది</string>
     <string name="like_remove_like">ఇష్టం/ఇష్టాన్ని తీసివేయి</string>
     <string name="various_buttons">ప్రధాన విండో పైభాగంలో బటన్‌లు</string>
     <string name="not_compatible_with">ఎంచుకున్న ఎంపిక దీనితో అనుకూలంగా లేదు</string>

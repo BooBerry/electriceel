@@ -84,6 +84,15 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
      */
     public static final int SEEK_UI_HIDE_STEP_MS = 250;
     public static final int SEEK_UI_HIDE_MAX_MS = 3_000;
+    /**
+     * The lowest quality the app lowers a video to by itself (see getMinVideoHeight), unless the user sets another
+     */
+    public static final int MIN_VIDEO_HEIGHT_DEFAULT = 720;
+    /**
+     * The minimum qualities offered (see getMinVideoHeight): 360p is the lowest a lowering for the line's speed went to before there
+     * was a setting
+     */
+    public static final int[] MIN_VIDEO_HEIGHTS = {360, 480, 720, 1080, 1440, 2160};
     public static final int SEEK_PREVIEW_NONE = 0;
     public static final int SEEK_PREVIEW_SINGLE = 1;
     public static final int SEEK_PREVIEW_CAROUSEL_SLOW = 2;
@@ -94,6 +103,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
     private int mOKButtonBehavior;
     private int mUiHideTimeoutSec;
     private int mSeekUiHideTimeoutMs;
+    private int mMinVideoHeight;
     private boolean mIsSeekConfirmPauseEnabled;
     private boolean mIsClockEnabled;
     private boolean mIsGlobalClockEnabled;
@@ -261,6 +271,20 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
      */
     public void setSeekUiHideTimeoutMs(int timeoutMs) {
         mSeekUiHideTimeoutMs = timeoutMs;
+        persistState();
+    }
+
+    /**
+     * The lowest quality the app lowers a video to by itself, for a connection too slow for it or a decoder that drops its frames (see
+     * ErrorFixerController#lowerVideoFormat), e.g. 720 for 720p. A quality the user picks is played whatever it is. One of
+     * MIN_VIDEO_HEIGHTS.
+     */
+    public int getMinVideoHeight() {
+        return mMinVideoHeight;
+    }
+
+    public void setMinVideoHeight(int height) {
+        mMinVideoHeight = height;
         persistState();
     }
 
@@ -1281,6 +1305,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         mIsSoundOff = Helpers.parseBoolean(split, 63, isLegacySoundOff);
         mIsVideoOff = Helpers.parseBoolean(split, 64, isLegacyVideoOff);
         mSeekUiHideTimeoutMs = Helpers.parseInt(split, 65, SEEK_UI_HIDE_SAME_AS_CONTROLS);
+        mMinVideoHeight = Helpers.parseInt(split, 66, MIN_VIDEO_HEIGHT_DEFAULT);
         String[] keepMode = Helpers.splitData(mPrefs.getProfileData(AFR_KEEP_MODE_DATA));
         mIsAfrKeepModeEnabled = Helpers.parseBoolean(keepMode, 0, false);
         mAfrKeepModeMinRate = Helpers.parseInt(keepMode, 1, 0);
@@ -1326,7 +1351,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
                 mIsNumberKeySeekEnabled, mIsSkip24RateEnabled, mAfrPauseMs, mIsLiveChatEnabled, mLastSubtitleFormats, mLastSpeed, mRotationAngle,
                 mZoomPercents, mPlaybackMode, mAudioLanguage, mSubtitleLanguage, mEnabledSubtitlesPerChannel, mIsSubtitlesPerChannelEnabled,
                 mIsSpeedPerChannelEnabled, Helpers.mergeArray(mSpeeds.values().toArray()), mPitch, mIsSkipShortsEnabled, mLastAudioLanguages,
-                mIsVideoFlipEnabled, mIsAudioDelayEnabled, mIsSoundOff, mIsVideoOff, mSeekUiHideTimeoutMs
+                mIsVideoFlipEnabled, mIsAudioDelayEnabled, mIsSoundOff, mIsVideoOff, mSeekUiHideTimeoutMs, mMinVideoHeight
         ));
     }
 

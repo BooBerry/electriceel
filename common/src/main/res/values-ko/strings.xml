@@ -632,9 +632,12 @@
   <string name="keyword_filter_voice_unavailable">이 기기에서는 음성 입력을 사용할 수 없습니다</string>
   <string name="keyword_filter_voice_error">음성 입력 실패 (오류 %d)</string>
   <string name="keyword_filter_type">키워드 입력</string>
-  <string name="keyword_filter_type_hint">하나 이상의 단어 (예: 웃긴 고양이)</string>
+  <string name="keyword_filter_type_hint">쉼표로 구분 (예: 웃긴 고양이, asmr)</string>
   <string name="keyword_filter_no_word">단어를 입력하세요</string>
   <string name="keyword_filter_hiding">\"%s\"이(가) 포함된 동영상 숨기는 중</string>
+  <plurals name="keyword_filter_hiding_count">
+    <item quantity="other">%d개 키워드로 동영상 숨기는 중</item>
+  </plurals>
   <string name="keyword_filter_no_keywords">아직 키워드가 없습니다</string>
   <string name="keyword_filter_hide_words">제목의 단어로 동영상 숨기기</string>
   <string name="keyword_filter_words_description">%s. 선택한 단어가 제목에 있는 동영상을 숨깁니다.</string>
@@ -709,6 +712,8 @@
   <string name="player_show_tooltips">버튼 툴팁 표시</string>
   <string name="action_like_unset">좋아요 설정되지 않음</string>
   <string name="action_dislike_unset">싫어요 설정되지 않음</string>
+  <string name="action_liked">좋아요 표시함</string>
+  <string name="action_disliked">싫어요 표시함</string>
   <string name="like_remove_like">좋아요/좋아요 취소</string>
   <string name="various_buttons">기본 창 상단의 버튼</string>
   <string name="not_compatible_with">선택한 옵션은 다음과 호환되지 않습니다: </string>

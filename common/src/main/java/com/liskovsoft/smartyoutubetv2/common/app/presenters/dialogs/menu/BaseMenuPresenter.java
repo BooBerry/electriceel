@@ -33,9 +33,11 @@ import com.liskovsoft.smartyoutubetv2.common.utils.SimpleEditDialog;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages;
 import com.liskovsoft.youtubeapi.playlist.LocalPlaylistException;
+import com.liskovsoft.youtubeapi.playlist.PlaylistMergeResult;
 import com.liskovsoft.youtubeapi.service.YouTubeMediaItemService;
 import io.reactivex.Observable;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public abstract class BaseMenuPresenter extends BasePresenter<Void> {
@@ -53,6 +55,7 @@ public abstract class BaseMenuPresenter extends BasePresenter<Void> {
     private boolean mIsExcludeFromContentBlockEnabled;
     private boolean mIsRenamePlaylistEnabled;
     private boolean mIsCopyPlaylistToYouTubeEnabled;
+    private boolean mIsMergePlaylistEnabled;
     private boolean mIsAddToHomeScreenEnabled;
     private boolean mIsAddToHomeRowsEnabled;
 
@@ -706,6 +709,128 @@ public abstract class BaseMenuPresenter extends BasePresenter<Void> {
         );
     }
 
+    /**
+     * Of a playlist kept on this device: its videos are added to a playlist on YouTube that's picked, the ones that one hasn't yet.
+     * Signed in only (see VideoMenuPresenter.initMenuMapping).
+     */
+    protected void appendMergePlaylistButton() {
+        if (!mIsMergePlaylistEnabled) {
+            return;
+        }
+
+        Video original = getVideo();
+
+        BrowsePresenter presenter = BrowsePresenter.instance(getContext());
+
+        if (original == null || !(presenter.isPlaylistsSection() && presenter.inForeground())
+                || !YouTubeMediaItemService.instance().isLocalPlaylist(original.playlistId)) {
+            return;
+        }
+
+        getDialogPresenter().appendSingleButton(
+                UiOptionItem.from(getContext().getString(R.string.merge_playlist), optionItem -> loadMergeTargets(original)));
+    }
+
+    private void loadMergeTargets(Video video) {
+        MessageHelpers.showMessage(getContext(), R.string.wait_data_loading);
+        RxHelper.execute(
+                YouTubeMediaItemService.instance().getPlaylistsInfoObserve(null),
+                playlistInfos -> showMergePlaylistDialog(video, playlistInfos),
+                error -> MessageHelpers.showMessage(getContext(), ErrorMessages.describe(error))
+        );
+    }
+
+    /**
+     * The playlists on YouTube the videos can go to: the account's own and Watch later, in the order of Add to playlist. Not the ones
+     * kept on this device, and not Liked videos: a video added to it is liked.
+     */
+    private void showMergePlaylistDialog(Video video, List<PlaylistInfo> playlistInfos) {
+        YouTubeMediaItemService itemService = YouTubeMediaItemService.instance();
+        List<OptionItem> options = new ArrayList<>();
+
+        if (playlistInfos != null) {
+            if (MainUIData.instance(getContext()).getAddToPlaylistSorting() == MainUIData.ADD_TO_PLAYLIST_SORTING_NAME) {
+                playlistInfos = itemService.sortPlaylistsByTitle(playlistInfos);
+            }
+
+            for (PlaylistInfo playlistInfo : playlistInfos) {
+                if (itemService.isKeptOnDevice(playlistInfo) || LIKED_PLAYLIST_ID.equals(playlistInfo.getPlaylistId())) {
+                    continue;
+                }
+
+                options.add(UiOptionItem.from(playlistInfo.getTitle(), optionItem -> confirmMergePlaylist(video, playlistInfo)));
+            }
+        }
+
+        if (options.isEmpty()) {
+            MessageHelpers.showMessage(getContext(), R.string.no_youtube_playlists);
+            return;
+        }
+
+        MessageHelpers.cancelToasts();
+        AppDialogPresenter dialogPresenter = AppDialogPresenter.instance(getContext());
+        String title = getContext().getString(R.string.merge_playlist_into, video.getTitle());
+        dialogPresenter.appendStringsCategory(title, options);
+        dialogPresenter.showDialog(title);
+    }
+
+    private void confirmMergePlaylist(Video video, PlaylistInfo target) {
+        AppDialogUtil.showConfirmationDialog(getContext(),
+                getContext().getString(R.string.merge_playlist_confirm, video.getTitle(), target.getTitle()),
+                () -> {
+                    closeDialog();
+                    mergePlaylist(video, target);
+                });
+    }
+
+    private void mergePlaylist(Video video, PlaylistInfo target) {
+        // One request a video: a big playlist takes a while
+        MessageHelpers.showLongMessage(getContext(), getContext().getString(R.string.merging_playlist, target.getTitle()));
+        RxHelper.execute(
+                YouTubeMediaItemService.instance().mergePlaylistToYouTubeObserve(video.playlistId, target.getPlaylistId()),
+                result -> {
+                    // Into Watch later: its videos count in the app right away, as when added one by one (see AppDialogUtil)
+                    for (String videoId : result.getAddedVideoIds()) {
+                        WatchLaterManager.onPlaylistEdited(getContext(), target.getPlaylistId(), Video.from(videoId), true);
+                    }
+
+                    MessageHelpers.showLongMessage(getContext(), getMergeMessage(video, target, result));
+
+                    if (result.getAddedCount() > 0) {
+                        BrowsePresenter.instance(getContext()).refresh();
+                    }
+                },
+                error -> MessageHelpers.showLongMessage(getContext(), ErrorMessages.describe(error))
+        );
+    }
+
+    private String getMergeMessage(Video video, PlaylistInfo target, PlaylistMergeResult result) {
+        int added = result.getAddedCount();
+        int existing = result.getExistingCount();
+        int failed = result.getFailedCount();
+
+        if (added == 0 && existing == 0 && failed == 0) {
+            return getContext().getString(R.string.merge_playlist_empty, video.getTitle());
+        }
+
+        if (added == 0 && failed == 0) {
+            return getContext().getString(R.string.merge_playlist_all_there, target.getTitle());
+        }
+
+        StringBuilder message = new StringBuilder(
+                getContext().getResources().getQuantityString(R.plurals.merge_playlist_added, added, added, target.getTitle()));
+
+        if (existing > 0) {
+            message.append('\n').append(getContext().getResources().getQuantityString(R.plurals.merge_playlist_existing, existing, existing));
+        }
+
+        if (failed > 0) {
+            message.append('\n').append(getContext().getResources().getQuantityString(R.plurals.merge_playlist_failed, failed, failed));
+        }
+
+        return message.toString();
+    }
+
     protected void appendRenamePlaylistButton() {
         if (!mIsRenamePlaylistEnabled) {
             return;
@@ -872,6 +997,7 @@ public abstract class BaseMenuPresenter extends BasePresenter<Void> {
         mIsCreateLocalPlaylistEnabled = mainUIData.isMenuItemEnabled(menu, MainUIData.MENU_ITEM_CREATE_LOCAL_PLAYLIST);
         mIsRenamePlaylistEnabled = mainUIData.isMenuItemEnabled(menu, MainUIData.MENU_ITEM_RENAME_PLAYLIST);
         mIsCopyPlaylistToYouTubeEnabled = mainUIData.isMenuItemEnabled(menu, MainUIData.MENU_ITEM_COPY_PLAYLIST_TO_YOUTUBE);
+        mIsMergePlaylistEnabled = mainUIData.isMenuItemEnabled(menu, MainUIData.MENU_ITEM_MERGE_PLAYLIST);
         mIsAddToHomeScreenEnabled = mainUIData.isMenuItemEnabled(menu, MainUIData.MENU_ITEM_ADD_TO_HOME_SCREEN);
         mIsAddToHomeRowsEnabled = mainUIData.isMenuItemEnabled(menu, MainUIData.MENU_ITEM_ADD_TO_HOME_ROWS);
         // Another account would leave Child mode (it's kept per account)

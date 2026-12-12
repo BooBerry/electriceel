@@ -636,9 +636,14 @@
   <string name="keyword_filter_voice_unavailable">Introducerea vocală nu este disponibilă pe acest dispozitiv</string>
   <string name="keyword_filter_voice_error">Introducerea vocală a eșuat (eroarea %d)</string>
   <string name="keyword_filter_type">Scrie un cuvânt cheie</string>
-  <string name="keyword_filter_type_hint">Unul sau mai multe cuvinte, de ex. pisici amuzante</string>
+  <string name="keyword_filter_type_hint">Separate prin virgulă, de ex. pisici amuzante, asmr</string>
   <string name="keyword_filter_no_word">Introduceți un cuvânt</string>
   <string name="keyword_filter_hiding">Se ascund videoclipurile cu \"%s\"</string>
+  <plurals name="keyword_filter_hiding_count">
+    <item quantity="one">Se ascund videoclipurile cu %d cuvânt cheie</item>
+    <item quantity="few">Se ascund videoclipurile cu %d cuvinte cheie</item>
+    <item quantity="other">Se ascund videoclipurile cu %d de cuvinte cheie</item>
+  </plurals>
   <string name="keyword_filter_no_keywords">Încă niciun cuvânt cheie</string>
   <string name="keyword_filter_hide_words">Ascunde videoclipurile cu un cuvânt în titlu</string>
   <string name="keyword_filter_words_description">%s. Un cuvânt bifat ascunde videoclipurile care îl au în titlu.</string>
@@ -713,6 +718,8 @@
   <string name="player_show_tooltips">Afișare sfaturi ecran buton</string>
   <string name="action_like_unset">apreciere eliminată</string>
   <string name="action_dislike_unset">neapreciere eliminată</string>
+  <string name="action_liked">apreciere adăugată</string>
+  <string name="action_disliked">neapreciere adăugată</string>
   <string name="like_remove_like">Îmi place/Elimină Îmi place</string>
   <string name="various_buttons">Butoanele din partea de sus a ferestrei principale</string>
   <string name="not_compatible_with">Opțiunea selectată nu este compatibilă cu</string>

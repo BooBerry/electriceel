@@ -604,9 +604,12 @@
     <string name="keyword_filter_voice_unavailable">อุปกรณ์นี้ไม่รองรับการป้อนด้วยเสียง</string>
     <string name="keyword_filter_voice_error">การป้อนด้วยเสียงล้มเหลว (ข้อผิดพลาด %d)</string>
     <string name="keyword_filter_type">พิมพ์คำสำคัญ</string>
-    <string name="keyword_filter_type_hint">หนึ่งคำหรือมากกว่า เช่น แมวตลก</string>
+    <string name="keyword_filter_type_hint">คั่นด้วยจุลภาค เช่น แมวตลก, asmr</string>
     <string name="keyword_filter_no_word">ป้อนคำ</string>
     <string name="keyword_filter_hiding">กำลังซ่อนวิดีโอที่มี \"%s\"</string>
+    <plurals name="keyword_filter_hiding_count">
+        <item quantity="other">กำลังซ่อนวิดีโอด้วยคำสำคัญ %d คำ</item>
+    </plurals>
     <string name="keyword_filter_no_keywords">ยังไม่มีคำสำคัญ</string>
     <string name="keyword_filter_hide_words">ซ่อนวิดีโอที่มีคำในชื่อ</string>
     <string name="keyword_filter_words_description">%s คำที่เลือกจะซ่อนวิดีโอที่มีคำนั้นในชื่อ</string>
@@ -725,6 +728,8 @@
     <string name="player_show_tooltips">แสดงคำแนะนำของปุ่ม</string>
     <string name="action_like_unset">ยกเลิกการถูกใจแล้ว</string>
     <string name="action_dislike_unset">ยกเลิกการไม่ถูกใจแล้ว</string>
+    <string name="action_liked">ถูกใจแล้ว</string>
+    <string name="action_disliked">ไม่ถูกใจแล้ว</string>
     <string name="like_remove_like">ชอบ/เลิกชอบ</string>
     <string name="various_buttons">ปุ่มที่ด้านบนของหน้าต่างหลัก</string>
     <string name="not_compatible_with">ตัวเลือกที่เลือกไม่รองรับกับ</string>

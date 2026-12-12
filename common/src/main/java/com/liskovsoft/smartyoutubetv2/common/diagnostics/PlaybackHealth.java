@@ -71,6 +71,10 @@ public final class PlaybackHealth {
      */
     private static final int MAX_DROPS_AT_HOLD_RETRIES = 1;
     /**
+     * Times frame drops that got no fix are counted again, of a format tried (see #onDropsUnfixed)
+     */
+    private static final int MAX_DROPS_UNFIXED_RETRIES = 1;
+    /**
      * This near the video's end, its picture may stay on its last frame (see #onSample)
      */
     private static final long END_SLACK_MS = 500;
@@ -115,6 +119,13 @@ public final class PlaybackHealth {
      */
     @VisibleForTesting
     static final long MAX_TICK_GAP_MS = 3 * TICK_MS;
+    /**
+     * A sample later than this wasn't held up by the main thread: the process didn't run (the device slept, e.g. a TV in standby with the
+     * playback left on for its sound), and the time to it isn't time played. F4C1JC2P #1: a sample 650 s late, the position 2.3 s on with
+     * no surface for 11 min, was told as a clock that crawled 652.6 s.
+     */
+    @VisibleForTesting
+    static final long MAX_LATE_TICK_MS = 60_000;
     /**
      * Pausing again and again doesn't add to the ticks of the start's playing time
      */
@@ -231,6 +242,10 @@ public final class PlaybackHealth {
      * Frame drops let go for a hold and counted again (see #onDropsAtHold), of the format tried
      */
     private int mDropsAtHoldRetries;
+    /**
+     * Frame drops that got no fix and counted again (see #onDropsUnfixed), of the format tried
+     */
+    private int mDropsUnfixedRetries;
     /**
      * Played with a video format and no surface, the player's screen in front (see #onSample)
      */
@@ -1002,7 +1017,7 @@ public final class PlaybackHealth {
      * which isn't late.
      */
     private static boolean isLateTick(Sample sample, long elapsedMs) {
-        return sample.tickLateMs >= 0 && elapsedMs - sample.tickLateMs <= MAX_TICK_GAP_MS;
+        return sample.tickLateMs >= 0 && sample.tickLateMs <= MAX_LATE_TICK_MS && elapsedMs - sample.tickLateMs <= MAX_TICK_GAP_MS;
     }
 
     private static long[] toFramesRow(Sample sample) {
@@ -1278,6 +1293,29 @@ public final class PlaybackHealth {
     }
 
     /**
+     * Frame drops reported got no fix (e.g. the first video of its kind, see ErrorFixerController#onHealthFailure): counted again
+     * from now, once for the format tried, and reported again if they go on (see #isDropsReportedAgain). A kind is reported once a
+     * format, so drops left alone went on to the video's end with nothing more said or done: VW3JXSR4 #1 (160 more in 7.7 s),
+     * 28DKREDG #1 (3067 in 48 s), 0MN3HFCF #1 (205 of 761 in 10 s till the user changed the format by hand).
+     */
+    public void onDropsUnfixed() {
+        if (mDropsUnfixedRetries >= MAX_DROPS_UNFIXED_RETRIES) {
+            return;
+        }
+
+        mDropsUnfixedRetries++;
+        mReported.remove(KIND_FRAME_DROPS);
+        mFrames.clear();
+    }
+
+    /**
+     * The frame drops are reported again after a report that got no fix (see #onDropsUnfixed): they went on in the same play
+     */
+    public boolean isDropsReportedAgain() {
+        return mDropsUnfixedRetries > 0;
+    }
+
+    /**
      * The app switched a format in the player that plays (e.g. a lowering, or the user's pick in the player). A video one's decoder
      * catches up to the position, as after a seek (see #startCatchUp), from the next sample: MRPMC1GV #3 dropped 54 of 80 frames in the
      * 1.1 s after a switch to 720p60, reported as frame drops. Either one's audio clock waits for its track to start (see isSwitchWait).
@@ -1423,13 +1461,39 @@ public final class PlaybackHealth {
     /**
      * The frames dropped in the window (see #getDropsWindow) went with one drop up to a keyframe: the renderer was late by more than half
      * a second once and skipped to the next keyframe (see MediaCodecVideoRenderer#shouldDropBuffersToKeyframe), a jump in the picture,
-     * not drops that go on (PQTQ5DCK: 102 of 5570 frames, one such skip)
+     * not drops that go on (PQTQ5DCK: 102 of 5570 frames, one such skip).<br/>
+     * Not when the samples around the skip's dropped enough to be reported without it (see DROPS_MIN, DROPS_RATIO): those went on, and
+     * the skip is one more of them. 6QD5CYSK #1, ZKVH81BK #1: AVC 1080p60 on a 720p TV dropped 20-58 frames in each half second from its
+     * first (185 of 304, then 166 of 218), the tenth sample had a skip, and read as one skip it got no fix: 3420 dropped in 13 min, and
+     * the next one left after 37 s. The same format with no skip in its window was lowered to the display's size at once (5V8MA9ZF #2).
      */
     public boolean isDropsOneSkip() {
         long[] first = mFrames.peekFirst();
         long[] last = mFrames.peekLast();
 
-        return first != null && last != null && first[3] >= 0 && last[3] - first[3] == 1;
+        if (first == null || last == null || first[3] < 0 || last[3] - first[3] != 1) {
+            return false;
+        }
+
+        // Of the sample the skip came in: its frames are the skip's, however many
+        long skipDropped = 0;
+        long skipRendered = 0;
+        long[] before = null;
+
+        for (long[] row : mFrames) {
+            if (before != null && row[3] > before[3]) {
+                skipDropped = row[2] - before[2];
+                skipRendered = row[1] - before[1];
+                break;
+            }
+
+            before = row;
+        }
+
+        long dropped = last[2] - first[2] - skipDropped;
+        long rendered = last[1] - first[1] - skipRendered;
+
+        return dropped < DROPS_MIN || dropped < DROPS_RATIO * (dropped + rendered);
     }
 
     /**
@@ -1524,6 +1588,7 @@ public final class PlaybackHealth {
         mAttempt = attempt;
         mReported.clear();
         mDropsAtHoldRetries = 0;
+        mDropsUnfixedRetries = 0;
         mClockStillAtMs = -1;
         mPictureStillAtMs = -1;
         mPictureStillMs = 0;

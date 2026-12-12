@@ -616,6 +616,18 @@ public class TrackSelectorUtil {
         return originHeight;
     }
 
+    /**
+     * The size's quality as YouTube names it, whatever its shape: 720 for 1280x720, 720x1280 (a Short), 960x720 (4:3) and 1280x536
+     * (ultrawide). The higher of what its short side and its long side say. -1 when not known.
+     */
+    public static int getQualityHeight(int width, int height) {
+        if (width <= 0 || height <= 0) {
+            return -1;
+        }
+
+        return Math.max(getOriginHeight(Math.min(width, height)), getHeightByWidth(Math.max(width, height)));
+    }
+
     private static String getResolutionPrefix(int originHeight) {
         String prefix = null;
 

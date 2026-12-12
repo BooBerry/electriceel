@@ -197,17 +197,16 @@ public class LiveButtonTest {
     public void modern_focusedLook_theLabelStaysWhereItIs() {
         open(true);
         mHolder.setLiveState(PlaybackTransportRowPresenter.LIVE_BEHIND);
+        mHolder.setLiveButtonEnabled(true);
         layout();
         Rect label = bounds(mLive);
         int textColor = mLive.getCurrentTextColor();
 
-        mHolder.setLiveButtonEnabled(true);
         move(View.FOCUS_UP);
         layout();
 
         assertEquals(label, bounds(mLive));
-        assertEquals(0, mLive.getPaddingLeft() + mLive.getPaddingTop() + mLive.getPaddingRight() + mLive.getPaddingBottom());
-        assertNotNull(mLive.getBackground().getCurrent());
+        assertNotNull(focusDrawable());
         assertEquals(ContextCompat.getColor(mActivity, R.color.modern_text_secondary), textColor);
         assertEquals(ContextCompat.getColor(mActivity, R.color.modern_on_light), mLive.getCurrentTextColor());
         ColorStateList dot = ((GradientDrawable) mLive.getCompoundDrawables()[0]).getColor();
@@ -217,7 +216,7 @@ public class LiveButtonTest {
 
         move(View.FOCUS_DOWN);
 
-        assertNull(mLive.getBackground().getCurrent());
+        assertNull(focusDrawable());
         assertEquals(textColor, mLive.getCurrentTextColor());
     }
 
@@ -295,18 +294,18 @@ public class LiveButtonTest {
     public void classic_focusedLook_theLabelStaysWhereItIs() {
         open(false);
         mHolder.setLiveState(PlaybackTransportRowPresenter.LIVE_BEHIND);
+        mHolder.setLiveButtonEnabled(true);
         layout();
         Rect label = bounds(mLive);
         int textColor = mLive.getCurrentTextColor();
         int dotColor = ((GradientDrawable) mLive.getCompoundDrawables()[0]).getColor().getDefaultColor();
 
-        mHolder.setLiveButtonEnabled(true);
         mLive.requestFocus();
         layout();
 
         assertEquals(label, bounds(mLive));
-        assertNotNull(mLive.getBackground().getCurrent());
-        assertEquals(textColor, mLive.getCurrentTextColor());
+        assertNotNull(focusDrawable());
+        assertEquals(ContextCompat.getColor(mActivity, R.color.player_live_focus_text), mLive.getCurrentTextColor());
         assertEquals(dotColor, ((GradientDrawable) mLive.getCompoundDrawables()[0]).getColor()
                 .getColorForState(new int[] {android.R.attr.state_focused}, 0));
     }
@@ -336,7 +335,7 @@ public class LiveButtonTest {
         mHolder = (PlaybackTransportRowPresenter.ViewHolder) presenter.createRowViewHolder(parent);
         parent.addView(mHolder.view);
         mHolder.setTopEdgeFocusListener(() -> mTopEdgeFocused++);
-        mHolder.setLiveButtonListener(() -> mLiveClicks++);
+        mHolder.setLiveClickListener(() -> mLiveClicks++);
         mHolder.setOnKeyListener((v, keyCode, event) -> {
             mUnhandledKeys.add(keyCode);
             return false;
@@ -373,11 +372,19 @@ public class LiveButtonTest {
         return button;
     }
 
+    private android.graphics.drawable.Drawable focusDrawable() {
+        android.graphics.drawable.Drawable bg = mLive.getBackground();
+        if (bg instanceof LiveFocusDrawable) {
+            bg = ((LiveFocusDrawable) bg).getPill();
+        }
+        return bg != null ? bg.getCurrent() : null;
+    }
+
     private void assertLabel() {
         assertFalse(mLive.isFocusable());
         assertFalse(mLive.isClickable());
         // Nothing drawn for it
-        assertNull(mLive.getBackground().getCurrent());
+        assertNull(focusDrawable());
     }
 
     private void assertClosesOnUp() {

@@ -196,7 +196,7 @@ public class LiveEndSeekTest {
         controller.onPlay();
         controller.player.positionMs = DURATION_MS - 300_000;
 
-        controller.onButtonClicked(R.id.action_live, PlayerUI.BUTTON_OFF);
+        controller.onLiveClicked();
 
         assertEquals(DURATION_MS - LiveEdge.DEFAULT_BUFFER_MS, controller.player.positionMs);
     }
@@ -209,7 +209,7 @@ public class LiveEndSeekTest {
         controller.onPlay();
         controller.player.positionMs = controller.player.durationMs - 60 * 60 * 1_000;
 
-        controller.onButtonClicked(R.id.action_live, PlayerUI.BUTTON_OFF);
+        controller.onLiveClicked();
 
         assertEquals(controller.player.durationMs - LiveEdge.DEFAULT_BUFFER_MS, controller.player.positionMs);
     }
@@ -222,7 +222,7 @@ public class LiveEndSeekTest {
         controller.onPlay();
         controller.player.positionMs = DURATION_MS - 300_000;
 
-        controller.onButtonClicked(R.id.action_live, PlayerUI.BUTTON_OFF);
+        controller.onLiveClicked();
 
         assertEquals(DURATION_MS - 2_000, controller.player.positionMs);
     }
@@ -238,7 +238,7 @@ public class LiveEndSeekTest {
         controller.player.positionMs = DURATION_MS - LiveEdge.DEFAULT_BUFFER_MS - 4_000;
         int seeks = controller.player.seeks;
 
-        controller.onButtonClicked(R.id.action_live, PlayerUI.BUTTON_OFF);
+        controller.onLiveClicked();
 
         assertEquals(seeks, controller.player.seeks);
         assertEquals(DURATION_MS - LiveEdge.DEFAULT_BUFFER_MS - 4_000, controller.player.positionMs);
@@ -253,7 +253,7 @@ public class LiveEndSeekTest {
         controller.player.positionMs = 60_000;
         int seeks = controller.player.seeks;
 
-        controller.onButtonClicked(R.id.action_live, PlayerUI.BUTTON_OFF);
+        controller.onLiveClicked();
 
         assertEquals(seeks, controller.player.seeks);
         assertEquals(60_000, controller.player.positionMs);

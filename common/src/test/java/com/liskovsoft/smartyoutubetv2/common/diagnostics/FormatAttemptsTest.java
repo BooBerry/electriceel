@@ -144,6 +144,44 @@ public class FormatAttemptsTest {
     }
 
     /**
+     * A crawling response ended for the rest to be asked for again (see CrawlCutDataSource): counted on the attempt, and a stall in the 2
+     * minutes after it tells it, with its server's number as the attempt's hosts
+     */
+    @Test
+    public void aCrawlCutIsCountedAndToldToAStallAfterIt() throws Exception {
+        long[] now = {1_000_000};
+        FormatAttempts.sClock = () -> now[0];
+        FormatAttempts.onNewVideo(getContext(), "Wr4er9npv5c");
+        FormatAttempts.onTracks(VP9_4K, FormatItem.AUDIO_HQ_MP4A);
+        FormatAttempts.onRequest("rr1---sn-test.googlevideo.com");
+        FormatAttempts.onRequest("rr3---sn-test.googlevideo.com");
+
+        FormatAttempts.onCrawlCut("video chunk", 240, 43_617, "rr3---sn-test.googlevideo.com");
+        now[0] += 30_000;
+        Video video = new Video();
+        video.videoId = "Wr4er9npv5c";
+        PlayerFailure failure = PlayerFailure.create(getContext(), PlayerFailure.KIND_STALL).video(video);
+        FormatAttempts.addStallDetails(failure, 64_000);
+        failure.record();
+
+        JSONObject event = mLog.readAll().get(0);
+        JSONObject cut = event.getJSONObject("details").getJSONArray("crawlCuts").getJSONObject(0);
+        assertEquals("video chunk", cut.getString("load"));
+        assertEquals(30_000, cut.getLong("agoMs"));
+        assertEquals(240, cut.getLong("kbps"));
+        assertEquals(43_617, cut.getLong("provenKbps"));
+        assertEquals(2, cut.getInt("server"));
+        assertEquals(1, event.getJSONObject("formats").getJSONArray("attempted").getJSONObject(0).getInt("crawlCuts"));
+
+        // Over 2 minutes before: not the stall's
+        now[0] += 2 * 60_000;
+        PlayerFailure later = PlayerFailure.create(getContext(), PlayerFailure.KIND_STALL);
+        FormatAttempts.addStallDetails(later, 64_000);
+        later.record();
+        assertFalse(mLog.readAll().get(1).getJSONObject("details").has("crawlCuts"));
+    }
+
+    /**
      * Nothing known yet isn't a buffer of 0
      */
     @Test

@@ -332,6 +332,8 @@ public final class DiagnosticsReport {
         // preset on a box with no AV1 decoder could only be told unlocked from the preset itself.
         video.put("allFormatsUnlocked", tweaksData.isAllFormatsUnlocked());
         video.put("bufferType", getBufferTypeName(playerData.getVideoBufferType()));
+        // The lowest quality the app's lowerings go to, e.g. 720 (see PlayerData#getMinVideoHeight)
+        video.put("minResolution", playerData.getMinVideoHeight());
         // On, a live stream plays from the end of its window, not 15 s behind it (see LiveEdge): the live starts of 2M1DY5CD and
         // MD8RQZM2, sent to the end again and again, were taken for ones placed 15 s behind it. Now one of Live stream buffer's: no buffer.
         video.put("bufferOnStreamsDisabled", tweaksData.getLiveBufferMs() == 0);
@@ -469,6 +471,8 @@ public final class DiagnosticsReport {
         result.put("avcOverVp9", tweaksData.isAvcOverVp9Preferred());
         result.put("highBitrateFormats", tweaksData.isHighBitrateFormatsEnabled());
         result.put("bufferType", getBufferTypeName(playerData.getVideoBufferType()));
+        // The lowest quality a lower_quality of the failure could go to (see PlayerData#getMinVideoHeight)
+        result.put("minResolution", playerData.getMinVideoHeight());
         result.put("autoFrameRate", playerData.isAfrEnabled());
         result.put("audioDelayMs", playerData.isAudioDelayEnabled() ? playerData.getAudioDelayMs() : 0);
         result.put("audioTimeStretching", tweaksData.isAudioTimeStretchingEnabled());

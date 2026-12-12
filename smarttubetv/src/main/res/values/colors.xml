@@ -32,6 +32,9 @@
     <!-- Dot of the player's live indicator: at the live position and behind it (the official app's colors) -->
     <color name="player_live_dot">#FF0033</color>
     <color name="player_live_dot_behind">#AAAAAA</color>
+    <!-- The classic player's live indicator focused (#135): the white of the controls, the text dark on it -->
+    <color name="player_live_focus">@color/lb_control_button_text</color>
+    <color name="player_live_focus_text">#0F0F0F</color>
 
     <!-- Dark color scheme -->
     <color name="scheme_grey_background">#181818</color>
@@ -84,4 +87,6 @@
     <color name="keyword_word_background">#1AFFFFFF</color>
     <!-- A channel's avatar in a side panel row while it loads, on light and dark panels (see ButtonPreference) -->
     <color name="preference_avatar_placeholder">#80808080</color>
+    <!-- The key tester's lesser lines (see key_tester.xml) -->
+    <color name="key_tester_text_secondary">#B3FFFFFF</color>
 </resources>

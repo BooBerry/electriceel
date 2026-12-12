@@ -620,9 +620,13 @@
   <string name="keyword_filter_voice_unavailable">La saisie vocale n\'est pas disponible sur cet appareil</string>
   <string name="keyword_filter_voice_error">Échec de la saisie vocale (erreur %d)</string>
   <string name="keyword_filter_type">Saisir un mot-clé</string>
-  <string name="keyword_filter_type_hint">Un ou plusieurs mots, par ex. chats drôles</string>
+  <string name="keyword_filter_type_hint">Séparés par des virgules, par ex. chats drôles, asmr</string>
   <string name="keyword_filter_no_word">Saisissez un mot</string>
   <string name="keyword_filter_hiding">Vidéos avec \"%s\" masquées</string>
+  <plurals name="keyword_filter_hiding_count">
+    <item quantity="one">Vidéos masquées par %d mot-clé</item>
+    <item quantity="other">Vidéos masquées par %d mots-clés</item>
+  </plurals>
   <string name="keyword_filter_no_keywords">Aucun mot-clé pour l\'instant</string>
   <string name="keyword_filter_hide_words">Masquer les vidéos avec un mot du titre</string>
   <string name="keyword_filter_words_description">%s. Un mot coché masque les vidéos qui l\'ont dans leur titre.</string>
@@ -696,6 +700,8 @@
   <string name="player_show_tooltips">Afficher les infobulles des boutons</string>
   <string name="action_like_unset">\"J\'aime\" n\'est pas défini</string>
   <string name="action_dislike_unset">\"Je n\'aime pas\" n\'est pas défini</string>
+  <string name="action_liked">\"J\'aime\" ajouté</string>
+  <string name="action_disliked">\"Je n\'aime pas\" ajouté</string>
   <string name="like_remove_like">J\'aime/Retirer J\'aime</string>
   <string name="various_buttons">Gestion des boutons du menu supérieur</string>
   <string name="not_compatible_with">L\'option sélectionnée n\'est pas compatible avec</string>

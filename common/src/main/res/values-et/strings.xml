@@ -630,9 +630,13 @@
   <string name="keyword_filter_voice_unavailable">Häälsisestus pole selles seadmes saadaval</string>
   <string name="keyword_filter_voice_error">Häälsisestus ebaõnnestus (viga %d)</string>
   <string name="keyword_filter_type">Kirjuta märksõna</string>
-  <string name="keyword_filter_type_hint">Üks või mitu sõna, nt naljakad kassid</string>
+  <string name="keyword_filter_type_hint">Komaga eraldatud, nt naljakad kassid, asmr</string>
   <string name="keyword_filter_no_word">Sisesta sõna</string>
   <string name="keyword_filter_hiding">Peidetakse videod, milles on \"%s\"</string>
+  <plurals name="keyword_filter_hiding_count">
+    <item quantity="one">Peidetakse videod %d märksõna järgi</item>
+    <item quantity="other">Peidetakse videod %d märksõna järgi</item>
+  </plurals>
   <string name="keyword_filter_no_keywords">Märksõnu veel pole</string>
   <string name="keyword_filter_hide_words">Peida videod, mille pealkirjas on sõna</string>
   <string name="keyword_filter_words_description">%s. Märgitud sõna peidab videod, mille pealkirjas see on.</string>
@@ -706,6 +710,8 @@
   <string name="player_show_tooltips">Kuva nuppude vihjed</string>
   <string name="action_like_unset">Meeldib on määramata</string>
   <string name="action_dislike_unset">Ei meeldi on määramata</string>
+  <string name="action_liked">Meeldib on määratud</string>
+  <string name="action_disliked">Ei meeldi on määratud</string>
   <string name="like_remove_like">Meeldib/Eemalda meeldimine</string>
   <string name="various_buttons">Ekraani ülaosas kuvatavad nupud</string>
   <string name="not_compatible_with">Valitud valik ei ühildu</string>

@@ -19,6 +19,7 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.AppDialogActivityOpaque;
 import com.liskovsoft.smartyoutubetv2.tv.ui.keywords.KeywordWordsActivity;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernColorScheme;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.settings.ModernSettingsCardsActivity;
+import com.liskovsoft.smartyoutubetv2.tv.ui.keytester.KeyTesterActivity;
 import com.liskovsoft.smartyoutubetv2.tv.ui.qrcode.QrCodeActivity;
 import com.liskovsoft.smartyoutubetv2.tv.ui.releasenotes.ReleaseNotesActivity;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.browse.ModernBrowseActivity;
@@ -58,6 +59,7 @@ public class ModernSkin implements Skin {
         CLASSIC_SCREENS.add(QrCodeActivity.class);
         CLASSIC_SCREENS.add(ReleaseNotesActivity.class);
         CLASSIC_SCREENS.add(KeywordWordsActivity.class);
+        CLASSIC_SCREENS.add(KeyTesterActivity.class);
     }
 
     @Override

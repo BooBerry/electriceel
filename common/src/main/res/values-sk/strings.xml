@@ -645,9 +645,15 @@
     <string name="keyword_filter_voice_unavailable">Hlasové zadávanie nie je na tomto zariadení k dispozícii</string>
     <string name="keyword_filter_voice_error">Hlasové zadávanie zlyhalo (chyba %d)</string>
     <string name="keyword_filter_type">Napísať kľúčové slovo</string>
-    <string name="keyword_filter_type_hint">Jedno alebo viac slov, napr. vtipné mačky</string>
+    <string name="keyword_filter_type_hint">Oddelené čiarkou, napr. vtipné mačky, asmr</string>
     <string name="keyword_filter_no_word">Zadajte slovo</string>
     <string name="keyword_filter_hiding">Skrývajú sa videá so slovom \"%s\"</string>
+    <plurals name="keyword_filter_hiding_count">
+        <item quantity="one">Skrývajú sa videá podľa %d kľúčového slova</item>
+        <item quantity="few">Skrývajú sa videá podľa %d kľúčových slov</item>
+        <item quantity="many">Skrývajú sa videá podľa %d kľúčového slova</item>
+        <item quantity="other">Skrývajú sa videá podľa %d kľúčových slov</item>
+    </plurals>
     <string name="keyword_filter_no_keywords">Zatiaľ žiadne kľúčové slová</string>
     <string name="keyword_filter_hide_words">Skryť videá so slovom v názve</string>
     <string name="keyword_filter_words_description">%s. Začiarknuté slovo skryje videá, ktoré ho majú v názve.</string>
@@ -730,6 +736,8 @@
     <string name="player_show_tooltips">Zobraziť popis tlačítok</string>
     <string name="action_like_unset">"Páči sa" bolo odstránené</string>
     <string name="action_dislike_unset">"Nepáči sa" bolo odstránené</string>
+    <string name="action_liked">\"Páči sa\" bolo pridané</string>
+    <string name="action_disliked">\"Nepáči sa\" bolo pridané</string>
     <string name="like_remove_like">Páči sa mi/Odstrániť Páči sa mi</string>
     <string name="various_buttons">Tlačítka v hornej časti hlavného okna</string>
     <string name="not_compatible_with">Vybrané nastavenie nie je kompatibilné s</string>

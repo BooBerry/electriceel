@@ -104,6 +104,8 @@ public class StreamReminderService implements TickleListener {
             Video current = playlist.getCurrent();
 
             if (current != null && current.isPending && ViewManager.instance(mContext).isPlayerInForeground()) {
+                // Queued after the reminded stream playing: Close and Pause after each video go on with it too
+                video.isQueued = true;
                 playlist.add(video);
             } else {
                 ViewManager.instance(mContext).movePlayerToForeground();

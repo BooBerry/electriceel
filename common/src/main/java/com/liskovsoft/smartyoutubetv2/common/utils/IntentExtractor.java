@@ -38,7 +38,7 @@ public class IntentExtractor {
     private static final String RECOMMENDED_URL = "https://www.youtube.com/tv#/zylon-surface?c=default"; // last 'resume' param isn't parsed by intent and should be removed
     private static final String MY_VIDEOS_URL = "https://www.youtube.com/tv#/zylon-surface?c=FEmy_videos"; // last 'resume' param isn't parsed by intent and should be removed
     private static final String PLAYLIST_KEY = "list";
-    private static final String VND_SCHEME = "vnd.youtube"; // vnd.youtube://8kKDjRmHp0g
+    private static final String VND_SCHEME = "vnd.youtube"; // vnd.youtube://8kKDjRmHp0g or vnd.youtube:8kKDjRmHp0g (see extractUri)
     private static final String ACTIVATE_PATH_SEGMENT = "activate";
     private static final Pattern timePattern = Pattern.compile("(\\d+)([A-Za-z]{0,2})");
     private static final Pattern voiceQueryPattern = Pattern.compile(":\\{\"query\":\"([^\"]*)\"");
@@ -163,10 +163,31 @@ public class IntentExtractor {
 
             if (Helpers.startsWith(lastPathSegment, "@")) {
                 channelId = lastPathSegment;
+            } else if (!isValid(lastPathSegment) && parser.get(VIDEO_ID_KEY) == null) {
+                // A tab of the channel: https://www.youtube.com/@LofiGirl/live, .../videos, .../streams. Not a video of it
+                // (https://www.youtube.com/@LofiGirl/shorts/<video id>), which the video's processor opens.
+                channelId = findHandleSegment(url);
             }
         }
 
         return channelId;
+    }
+
+    @Nullable
+    private static String findHandleSegment(Uri url) {
+        List<String> segments = url.getPathSegments();
+
+        if (segments == null) {
+            return null;
+        }
+
+        for (String segment : segments) {
+            if (segment != null && segment.length() > 1 && segment.startsWith("@")) {
+                return segment;
+            }
+        }
+
+        return null;
     }
 
     /**
@@ -341,9 +362,17 @@ public class IntentExtractor {
             return null;
         }
 
-        return intent.getData() != null ? intent.getData() :
+        Uri uri = intent.getData() != null ? intent.getData() :
                 intent.getStringExtra(Intent.EXTRA_TEXT) != null ?
                         Uri.parse(intent.getStringExtra(Intent.EXTRA_TEXT)) : null;
+
+        // vnd.youtube:8kKDjRmHp0g, the form other apps hand YouTube's videos over in (e.g. trailers), has no host. Read as
+        // vnd.youtube://8kKDjRmHp0g, its id is the host and its time (?t=) the query, as with that form.
+        if (uri != null && VND_SCHEME.equals(uri.getScheme()) && uri.isOpaque()) {
+            uri = Uri.parse(VND_SCHEME + "://" + uri.getEncodedSchemeSpecificPart());
+        }
+
+        return uri;
     }
 
     private static long parseTimeStr(String time) {

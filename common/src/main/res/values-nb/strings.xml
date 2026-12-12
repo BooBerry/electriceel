@@ -655,9 +655,13 @@
     <string name="keyword_filter_voice_unavailable">Taleinndata er ikke tilgjengelig på denne enheten</string>
     <string name="keyword_filter_voice_error">Taleinndata mislyktes (feil %d)</string>
     <string name="keyword_filter_type">Skriv et nøkkelord</string>
-    <string name="keyword_filter_type_hint">Ett eller flere ord, f.eks. morsomme katter</string>
+    <string name="keyword_filter_type_hint">Skilt med komma, f.eks. morsomme katter, asmr</string>
     <string name="keyword_filter_no_word">Skriv inn et ord</string>
     <string name="keyword_filter_hiding">Skjuler videoer med \"%s\"</string>
+    <plurals name="keyword_filter_hiding_count">
+        <item quantity="one">Skjuler videoer med %d nøkkelord</item>
+        <item quantity="other">Skjuler videoer med %d nøkkelord</item>
+    </plurals>
     <string name="keyword_filter_no_keywords">Ingen nøkkelord ennå</string>
     <string name="keyword_filter_hide_words">Skjul videoer med et ord i tittelen</string>
     <string name="keyword_filter_words_description">%s. Et avkrysset ord skjuler videoene som har det i tittelen.</string>
@@ -736,6 +740,8 @@
     <string name="player_show_tooltips">Vis verktøytips for knapper</string>
     <string name="action_like_unset">fjernet «liker»</string>
     <string name="action_dislike_unset">fjernet «liker ikke»</string>
+    <string name="action_liked">markert «liker»</string>
+    <string name="action_disliked">markert «liker ikke»</string>
     <string name="like_remove_like">Liker/Fjern liker</string>
     <string name="not_compatible_with">Valgt alternativ er ikke kompatibelt med</string>
     <string name="subtitle_position">Forskyvning av undertekst nederst</string>

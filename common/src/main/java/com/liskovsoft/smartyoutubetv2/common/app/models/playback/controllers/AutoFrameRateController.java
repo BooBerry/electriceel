@@ -1,5 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers;
 
+import android.os.SystemClock;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Context;
@@ -168,6 +169,10 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
     // the box or the TV may still blank the screen
     private static final String SEAMLESS = " (seamless per Android)";
     private static final String NOT_SEAMLESS = " (not seamless)";
+    /**
+     * Since when the playback is held (elapsed realtime, see holdPlayback)
+     */
+    private long mHeldSinceMs;
     private boolean mIsHeldPlay;
     /**
      * The display mode will switch for the video loaded (see isModeSwitchComing), worked out once as it loads
@@ -1233,9 +1238,12 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
             return;
         }
 
+        long nowMs = SystemClock.elapsedRealtime();
+
         if (!mIsHeld) {
             VideoStarts.onModeSwitchStart(); // a video starting waits for it
             mIsHeld = true;
+            mHeldSinceMs = nowMs;
             // The pause below clears it. Paused for the user's pause too: the play state that one saved.
             mIsHeldPlay = mIsPlayBlocked ? mIsPlay : mStateController.isPlayEnabled();
             updatePlayBlock();
@@ -1255,9 +1263,14 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
 
         // FIX: from the switch's start: Amazon's overlay shown first (see UhdHelper#getSwitchStartDelayMs) took its 2 s from the hold, all
         // of it after a display that didn't report, and the video played as the display switched
-        timeoutMs += getSwitchStartDelayMs();
-
-        Utils.postDelayed(mReleasePlayback, timeoutMs);
+        long startDelayMs = getSwitchStartDelayMs();
+        long totalTimeoutMs = timeoutMs + startDelayMs;
+        // Held already (e.g. from the start, and the switch is asked for now): the timeout is the hold's, not begun again at each
+        // call, with the time of a switch's stall left at least. FD9EZWET 5GGmGihSd6s: held at the start, asked again 2 s in, and a
+        // switch the display never reported kept a start with its first frame decoded waiting 7.0 s.
+        long minLeftMs = UNCONFIRMED_MODE_SWITCH_TIMEOUT_MS + startDelayMs;
+        long leftMs = Math.max(minLeftMs, totalTimeoutMs - (nowMs - mHeldSinceMs));
+        Utils.postDelayed(mReleasePlayback, Math.min(totalTimeoutMs, leftMs));
     }
 
     /**

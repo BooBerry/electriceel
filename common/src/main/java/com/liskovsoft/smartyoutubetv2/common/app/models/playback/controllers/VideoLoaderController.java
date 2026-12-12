@@ -216,6 +216,12 @@ public class VideoLoaderController extends BasePlayerController {
      */
     private String mKnownPickVideoId;
     /**
+     * The client remembered for the video in mKnownPickVideoId from a run or an opening before, asked first at this opening (see
+     * applyKnownClientPick): null when it had none, or was moved since (see pickNextClientForVideo)
+     */
+    @Nullable
+    private String mKnownPickClient;
+    /**
      * The client the video was moved to (see pickNextClientForVideo), remembered for it once it plays there (see confirmClientPick)
      */
     private String mPendingPick;
@@ -376,6 +382,11 @@ public class VideoLoaderController extends BasePlayerController {
             mPlaylist.add(item);
         } else {
             item.fromQueue = false;
+        }
+
+        // A card's preview isn't a play of it
+        if (!isEmbedPlayer()) {
+            unqueue(item);
         }
 
         if (getPlayer() != null && getPlayer().isEngineInitialized()) { // player is initialized
@@ -751,9 +762,12 @@ public class VideoLoaderController extends BasePlayerController {
             return;
         }
 
-        if (current.nextMediaItem != null) {
-            // As getNext gives it: past a video only the channel's members watch, which the Members setting hides (see MembersVideos)
-            openVideoInt(mSuggestionsController.getNext(), trigger);
+        // As getNext gives it: past a video only the channel's members watch, which the Members setting hides (see MembersVideos). None
+        // when YouTube's next one is the video playing (see SuggestionsController#isSameVideo): as when none is known.
+        Video next = current.nextMediaItem != null ? mSuggestionsController.getNext() : null;
+
+        if (next != null) {
+            openVideoInt(next, trigger);
         } else if (!current.isSynced) { // Maybe there's nothing left. E.g. when casting from phone
             boolean isNextButton = VideoStart.TRIGGER_NEXT.equals(trigger);
             String by = isNextButton ? Plays.METADATA_NEXT : Plays.METADATA_END;
@@ -1251,8 +1265,65 @@ public class VideoLoaderController extends BasePlayerController {
         mPendingPickVideoId = video.videoId;
         YouTubeServiceManager.instance().pickClient(video.videoId, next);
         mKnownPickVideoId = video.videoId;
+        mKnownPickClient = null;
 
         return next;
+    }
+
+    /**
+     * The client the video's formats came from is one a fix moved it to in this opening (see pickNextClientForVideo), not yet played
+     * there: the error fixer goes on from it for this video (see ErrorFixerController#applyAttestationWallSwitch)
+     */
+    boolean isMovedForVideo() {
+        Video video = getVideo();
+        String client = getFormatClient();
+
+        return video != null && client != null && client.equals(mPendingPick) && Helpers.equals(video.videoId, mPendingPickVideoId);
+    }
+
+    /**
+     * The client the video's formats came from is the video's own, not the order's first: picked for it in the player (see pickClient),
+     * or remembered from a run or an opening before and asked first at this one (see applyKnownClientPick). It failed the video (see
+     * ErrorFixerController#applyClientPickDrop): the pick is dropped, and its next formats are asked of the order's clients, from the
+     * run's first. One picked in the player stays the one picked, so the user is told which client played it instead (see
+     * showPickedClientFallback). Not one a fix moved it to in this opening (see isMovedForVideo): the error fixer goes on from that.
+     * The caller reloads it.
+     *
+     * @return the client dropped, null when the formats' client isn't such a pick
+     */
+    @Nullable
+    String dropClientPick() {
+        Video video = getVideo();
+        String client = getFormatClient();
+
+        if (video == null || video.videoId == null || client == null) {
+            return null;
+        }
+
+        List<String> order = MediaServiceData.instance().getClientOrder();
+
+        // The order's first is the run's as much as the video's
+        if (!order.isEmpty() && client.equals(order.get(0))) {
+            return null;
+        }
+
+        boolean isPickedInPlayer = client.equals(getPickedClient());
+        boolean isRemembered = client.equals(mKnownPickClient) && video.videoId.equals(mKnownPickVideoId);
+
+        if (!isPickedInPlayer && !isRemembered) {
+            return null;
+        }
+
+        Log.d(TAG, "%s failed on %s, the video's own client: asked of the order's clients again", video.videoId, client);
+        mKnownPickClient = null;
+        VideoClientPicks.forget(getContext(), video.videoId);
+        YouTubeServiceManager.instance().clearPickedClient();
+        // The formats kept are the dropped client's, and the reload would take them again (the service drops them when a client is
+        // picked, see FormatInfoWrapper#pickClient, not when the pick is cleared): the same client, the same failure, and its fix the
+        // run's
+        YouTubeServiceManager.instance().invalidateFormatCache();
+
+        return client;
     }
 
     /**
@@ -1375,6 +1446,7 @@ public class VideoLoaderController extends BasePlayerController {
         }
 
         mKnownPickVideoId = video.videoId;
+        mKnownPickClient = null;
 
         if (video.videoId.equals(mPickedClientVideoId)) {
             return;
@@ -1385,6 +1457,7 @@ public class VideoLoaderController extends BasePlayerController {
         if (client != null && MediaServiceData.instance().getClientOrder().contains(client)) {
             Log.d(TAG, "%s was moved to %s before: asked of it first", video.videoId, client);
             YouTubeServiceManager.instance().pickClient(video.videoId, client);
+            mKnownPickClient = client;
         }
     }
 
@@ -1817,12 +1890,36 @@ public class VideoLoaderController extends BasePlayerController {
             case PlayerConstants.PLAYBACK_MODE_CLOSE:
             case PlayerConstants.PLAYBACK_MODE_PAUSE:
                 // Except when playing from queue
-                return mPlaylist.getNext() != null && !getPlayerTweaksData().isQueueRespectsPlaybackMode() ? END_NEXT : END_STAY;
+                return hasQueuedNext() && !getPlayerTweaksData().isQueueRespectsPlaybackMode() ? END_NEXT : END_STAY;
             case PlayerConstants.PLAYBACK_MODE_LIST:
                 // if video has a playlist load next
                 return video.hasNextPlaylist() || mPlaylist.getNext() != null ? END_NEXT : END_STAY;
             default:
                 return END_STAY;
+        }
+    }
+
+    /**
+     * The video played next (the queue's first, see SuggestionsController#getNext) is of the queue after this one, added to it and not
+     * played yet (see Video#isQueued). The queue keeps the videos played too: after Previous, its next one is the video played after it,
+     * and Close and Pause after each video played it on.
+     */
+    private boolean hasQueuedNext() {
+        Video next = mSuggestionsController != null ? mSuggestionsController.getNext() : null;
+        return next != null && next.isQueued && mPlaylist.containsAfterCurrent(next);
+    }
+
+    /**
+     * The video is played: of the videos played before now, no longer one waiting in the queue (see Video#isQueued). The queue's own
+     * object too, when another of the same video was opened (e.g. its card in the suggestions).
+     */
+    private void unqueue(Video item) {
+        item.isQueued = false;
+
+        for (Video video : mPlaylist.getAll()) {
+            if (video.isQueued && video.equals(item)) {
+                video.isQueued = false;
+            }
         }
     }
 

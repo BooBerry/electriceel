@@ -642,9 +642,13 @@
     <string name="keyword_filter_voice_unavailable">Səsli daxiletmə bu cihazda mövcud deyil</string>
     <string name="keyword_filter_voice_error">Səsli daxiletmə alınmadı (xəta %d)</string>
     <string name="keyword_filter_type">Açar söz yazın</string>
-    <string name="keyword_filter_type_hint">Bir və ya bir neçə söz, məs. gülməli pişiklər</string>
+    <string name="keyword_filter_type_hint">Vergüllə ayrılmış, məs. gülməli pişiklər, asmr</string>
     <string name="keyword_filter_no_word">Söz daxil edin</string>
     <string name="keyword_filter_hiding">İçində \"%s\" olan videolar gizlədilir</string>
+    <plurals name="keyword_filter_hiding_count">
+        <item quantity="one">Videolar %d açar sözə görə gizlədilir</item>
+        <item quantity="other">Videolar %d açar sözə görə gizlədilir</item>
+    </plurals>
     <string name="keyword_filter_no_keywords">Hələ açar söz yoxdur</string>
     <string name="keyword_filter_hide_words">Başlığında söz olan videoları gizlət</string>
     <string name="keyword_filter_words_description">%s. İşarələnmiş söz başlığında o söz olan videoları gizlədir.</string>
@@ -727,6 +731,8 @@
     <string name="player_show_tooltips">Düymə göstərişlərini göstər</string>
     <string name="action_like_unset">Bəyənmə ləğv edildi</string>
     <string name="action_dislike_unset">Bəyənməmək ləğv edildi</string>
+    <string name="action_liked">Bəyənmə əlavə edildi</string>
+    <string name="action_disliked">Bəyənməmək əlavə edildi</string>
     <string name="like_remove_like">Bəyən/Bəyənməni sil</string>
     <string name="various_buttons">Əsas pəncərənin yuxarı hissəsindəki düymələr</string>
     <string name="not_compatible_with">Seçilmiş tənzimləmə uyğun gəlmir</string>

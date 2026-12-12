@@ -602,9 +602,13 @@
   <string name="keyword_filter_voice_unavailable">Puhesyöte ei ole käytettävissä tässä laitteessa</string>
   <string name="keyword_filter_voice_error">Puhesyöte epäonnistui (virhe %d)</string>
   <string name="keyword_filter_type">Kirjoita avainsana</string>
-  <string name="keyword_filter_type_hint">Yksi tai useampi sana, esim. hauskat kissat</string>
+  <string name="keyword_filter_type_hint">Pilkulla erotettuina, esim. hauskat kissat, asmr</string>
   <string name="keyword_filter_no_word">Anna sana</string>
   <string name="keyword_filter_hiding">Piilotetaan videot, joissa on \"%s\"</string>
+  <plurals name="keyword_filter_hiding_count">
+    <item quantity="one">Piilotetaan videot %d avainsanalla</item>
+    <item quantity="other">Piilotetaan videot %d avainsanalla</item>
+  </plurals>
   <string name="keyword_filter_no_keywords">Ei vielä avainsanoja</string>
   <string name="keyword_filter_hide_words">Piilota videot, joiden otsikossa on sana</string>
   <string name="keyword_filter_words_description">%s. Valittu sana piilottaa videot, joiden otsikossa se on.</string>
@@ -673,6 +677,8 @@
   <string name="player_show_tooltips">Näytä painikkeiden työkaluvihjeet</string>
   <string name="action_like_unset">Tykkää-toiminto on asettamatta</string>
   <string name="action_dislike_unset">En tykkää-toiminto on asettamatta</string>
+  <string name="action_liked">Tykätty</string>
+  <string name="action_disliked">Peukutettu alas</string>
   <string name="like_remove_like">Tykkää/Poista tykkäys</string>
   <string name="various_buttons">Painikkeet pääikkunan yläosassa</string>
   <string name="not_compatible_with">Valittu vaihtoehto ei ole yhteensopiva</string>

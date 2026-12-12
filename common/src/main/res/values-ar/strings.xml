@@ -609,9 +609,17 @@
   <string name="keyword_filter_voice_unavailable">الإدخال الصوتي غير متاح على هذا الجهاز</string>
   <string name="keyword_filter_voice_error">فشل الإدخال الصوتي (خطأ %d)</string>
   <string name="keyword_filter_type">اكتب كلمة مفتاحية</string>
-  <string name="keyword_filter_type_hint">كلمة واحدة أو أكثر، مثل قطط مضحكة</string>
+  <string name="keyword_filter_type_hint">مفصولة بفواصل، مثل قطط مضحكة، asmr</string>
   <string name="keyword_filter_no_word">أدخل كلمة</string>
   <string name="keyword_filter_hiding">جارٍ إخفاء الفيديوهات التي تحتوي على \"%s\"</string>
+  <plurals name="keyword_filter_hiding_count">
+    <item quantity="zero">جارٍ إخفاء الفيديوهات حسب %d كلمة مفتاحية</item>
+    <item quantity="one">جارٍ إخفاء الفيديوهات حسب %d كلمة مفتاحية</item>
+    <item quantity="two">جارٍ إخفاء الفيديوهات حسب %d كلمتين مفتاحيتين</item>
+    <item quantity="few">جارٍ إخفاء الفيديوهات حسب %d كلمات مفتاحية</item>
+    <item quantity="many">جارٍ إخفاء الفيديوهات حسب %d كلمة مفتاحية</item>
+    <item quantity="other">جارٍ إخفاء الفيديوهات حسب %d كلمة مفتاحية</item>
+  </plurals>
   <string name="keyword_filter_no_keywords">لا توجد كلمات مفتاحية بعد</string>
   <string name="keyword_filter_hide_words">إخفاء الفيديوهات التي في عنوانها كلمة</string>
   <string name="keyword_filter_words_description">%s. الكلمة المحددة تخفي الفيديوهات التي تحتويها في عنوانها.</string>
@@ -689,6 +697,8 @@
   <string name="player_show_tooltips">عرض تلميحات الزر</string>
   <string name="action_like_unset">تم إزالة أعجبني</string>
   <string name="action_dislike_unset">تم إزالة لا يعجبني</string>
+  <string name="action_liked">تمت إضافة أعجبني</string>
+  <string name="action_disliked">تمت إضافة لا يعجبني</string>
   <string name="like_remove_like">إعجاب/إزالة الإعجاب</string>
   <string name="various_buttons">الأزرار المتواجدة في أعلى الصفحة الرئيسية</string>
   <string name="not_compatible_with">الخيار المحدد غير متوافق مع</string>

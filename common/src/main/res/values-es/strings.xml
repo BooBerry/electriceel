@@ -614,9 +614,13 @@
   <string name="keyword_filter_voice_unavailable">La entrada de voz no está disponible en este dispositivo</string>
   <string name="keyword_filter_voice_error">Falló la entrada de voz (error %d)</string>
   <string name="keyword_filter_type">Escribir una palabra clave</string>
-  <string name="keyword_filter_type_hint">Una o más palabras, p. ej., gatos graciosos</string>
+  <string name="keyword_filter_type_hint">Separadas por comas, p. ej., gatos graciosos, asmr</string>
   <string name="keyword_filter_no_word">Escribe una palabra</string>
   <string name="keyword_filter_hiding">Ocultando vídeos con \"%s\"</string>
+  <plurals name="keyword_filter_hiding_count">
+    <item quantity="one">Ocultando vídeos con %d palabra clave</item>
+    <item quantity="other">Ocultando vídeos con %d palabras clave</item>
+  </plurals>
   <string name="keyword_filter_no_keywords">Aún no hay palabras clave</string>
   <string name="keyword_filter_hide_words">Ocultar vídeos con una palabra del título</string>
   <string name="keyword_filter_words_description">%s. Una palabra marcada oculta los vídeos que la tienen en el título.</string>
@@ -689,6 +693,8 @@
   <string name="player_show_tooltips">Mostrar información sobre los botones</string>
   <string name="action_like_unset">\"Me gusta\" removido</string>
   <string name="action_dislike_unset">\"No me gusta\" removido</string>
+  <string name="action_liked">\"Me gusta\" añadido</string>
+  <string name="action_disliked">\"No me gusta\" añadido</string>
   <string name="like_remove_like">Me gusta/Quitar Me gusta</string>
   <string name="various_buttons">Botones en la parte superior de la ventana principal</string>
   <string name="not_compatible_with">La opción seleccionada no es compatible con</string>
