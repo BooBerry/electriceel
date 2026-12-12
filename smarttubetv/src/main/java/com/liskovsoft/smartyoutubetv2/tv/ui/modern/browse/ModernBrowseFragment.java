@@ -5,6 +5,7 @@ import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.text.TextUtils;
 import android.view.KeyEvent;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -59,6 +60,7 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.WatchLaterData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.common.DataChangeBase.OnDataChange;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.SplashPresenter;
+import com.liskovsoft.smartyoutubetv2.common.utils.SimpleEditDialog;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.CardHold;
@@ -67,6 +69,8 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernRtl;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernSpinner;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernStatePage;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernTheme;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.search.ModernVoiceMic;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.search.ModernVoiceSearch;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.widgets.ModernCardPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.widgets.ModernNavRail;
 import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.browse.NavigateTitleView;
@@ -93,6 +97,9 @@ public class ModernBrowseFragment extends Fragment implements BrowseView, Modern
      */
     private ModernSideListView mStateHost;
     private ModernAccountPickerView mAccountPicker;
+    private TextView mSearchBox;
+    private ModernVoiceMic mVoiceMic;
+    private ModernVoiceSearch mVoice;
     private final Runnable mUpdateAccount = this::updateAccount;
     // A field: the data classes hold their listeners weakly
     private final OnDataChange mOnQuickToggleChange = this::updateQuickToggle;
@@ -156,8 +163,56 @@ public class ModernBrowseFragment extends Fragment implements BrowseView, Modern
 
         // The mic searches by voice, as the remote's voice button does. A device without speech recognition opens the search with
         // the keyboard instead (see ModernSearchFragment), e.g. a Fire TV, whose keyboard takes the remote's mic.
-        mTopBar.findViewById(R.id.modern_top_bar_mic).setOnClickListener(v -> SearchPresenter.instance(getContext()).startVoice());
-        mTopBar.findViewById(R.id.modern_top_bar_search).setOnClickListener(v -> SearchPresenter.instance(getContext()).startSearch(null));
+        // While History is shown, the mic and the box search inside it (#187), as they search inside a playlist on its screen (see
+        // ModernChannelUploadsFragment): the same pixels, its results in place of its cards. The remote's search button stays YouTube's.
+        ImageView mic = mTopBar.findViewById(R.id.modern_top_bar_mic);
+        mSearchBox = mTopBar.findViewById(R.id.modern_top_bar_search);
+        // Listening in the accent of the scheme and throbbing, as the mic of the search screen. The same look otherwise.
+        mVoiceMic = new ModernVoiceMic(mic);
+        mVoice = new ModernVoiceSearch(requireContext(), new ModernVoiceSearch.Callback() {
+            @Override
+            public void onListening(boolean listening) {
+                mVoiceMic.setListening(listening);
+
+                if (listening) {
+                    mSearchBox.setText(R.string.lb_search_bar_hint_speech);
+                } else {
+                    updateSearchBox();
+                }
+            }
+
+            @Override
+            public void onPartialResult(String text) {
+                mSearchBox.setText(text);
+            }
+
+            @Override
+            public void onResult(String text) {
+                if (!TextUtils.isEmpty(text)) {
+                    mPresenter.searchHistory(text);
+                }
+            }
+
+            @Override
+            public void onUnavailable() {
+                // As the search screen: the keyboard, with its own voice input where it has one
+                showHistorySearchKeyboard();
+            }
+        });
+        mic.setOnClickListener(v -> {
+            if (isHistorySearch()) {
+                mVoice.start();
+            } else {
+                SearchPresenter.instance(getContext()).startVoice();
+            }
+        });
+        mSearchBox.setOnClickListener(v -> {
+            if (isHistorySearch()) {
+                showHistorySearchKeyboard();
+            } else {
+                SearchPresenter.instance(getContext()).startSearch(null);
+            }
+        });
         mTopBar.findViewById(R.id.modern_top_bar_language).setOnClickListener(v -> LanguageSettingsPresenter.instance(getContext()).show());
         mTopBar.findViewById(R.id.modern_top_bar_quick_toggle).setOnClickListener(v -> {
             QuickTogglePresenter.instance(getContext()).onClick();
@@ -219,6 +274,10 @@ public class ModernBrowseFragment extends Fragment implements BrowseView, Modern
     public void onPause() {
         super.onPause();
 
+        if (mVoice != null) {
+            mVoice.stop();
+        }
+
         if (!mIsFragmentCreated) {
             mPresenter.onViewPaused();
         }
@@ -246,6 +305,11 @@ public class ModernBrowseFragment extends Fragment implements BrowseView, Modern
     public boolean onBackPressed() {
         if (mAccountPicker != null) {
             hideAccountPicker();
+            return true;
+        }
+
+        // The results of a search of History close first, wherever the focus is (see BrowsePresenter.onBack)
+        if (mPresenter.onBack()) {
             return true;
         }
 
@@ -395,6 +459,46 @@ public class ModernBrowseFragment extends Fragment implements BrowseView, Modern
     @Override
     public boolean isEmpty() {
         return mSection == null || mSection.isEmpty();
+    }
+
+    @Override
+    public void setHistorySearchQuery(@Nullable String query) {
+        updateSearchBox();
+    }
+
+    /**
+     * History is shown and can be searched: the mic and the box search inside it, not YouTube (see BrowsePresenter.searchHistory)
+     */
+    private boolean isHistorySearch() {
+        return mSectionId == MediaGroup.TYPE_HISTORY && mPresenter.isHistorySearchable();
+    }
+
+    private void showHistorySearchKeyboard() {
+        SimpleEditDialog.showSearch(getContext(), getString(R.string.search_in_history), mPresenter.getHistorySearchQuery(), query -> {
+            if (!TextUtils.isEmpty(query)) {
+                mPresenter.searchHistory(query);
+            }
+            return true;
+        });
+    }
+
+    /**
+     * The query whose results are shown in place of History's cards, Search history before one while the box searches History, Search
+     * otherwise. Only the text changes: the box has its width.
+     */
+    private void updateSearchBox() {
+        if (mSearchBox == null) {
+            return;
+        }
+
+        boolean isHistorySearch = isHistorySearch();
+        String query = isHistorySearch ? mPresenter.getHistorySearchQuery() : null;
+
+        if (query != null) {
+            mSearchBox.setText(query);
+        } else {
+            mSearchBox.setText(isHistorySearch ? R.string.search_box_history : R.string.settings_search);
+        }
     }
 
     @Override
@@ -683,6 +787,11 @@ public class ModernBrowseFragment extends Fragment implements BrowseView, Modern
 
         mSectionId = section.getId();
         mRail.setSelectedSection(mSectionId);
+        // The box of another section isn't History's: a search of History listening ends, the box says Search
+        if (mVoice != null) {
+            mVoice.stop();
+        }
+        updateSearchBox();
 
         removeErrorView();
         mContent.removeAllViews();
