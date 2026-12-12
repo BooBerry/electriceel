@@ -45,6 +45,25 @@ public class PlayerClockDataTest {
     }
 
     @Test
+    public void dateOffByDefault() {
+        assertFalse(getData().isDateEnabled());
+    }
+
+    /**
+     * Apart from the auto-hide: each its own value
+     */
+    @Test
+    public void dateSurvivesRestart_apartFromTheAutoHide() {
+        getData().setDateEnabled(true);
+        getData().persistNow();
+        ShadowLooper.shadowMainLooper().idle();
+        PlayerClockData.resetInstanceForTesting();
+
+        assertTrue(getData().isDateEnabled());
+        assertFalse(getData().isAutoHideEnabled());
+    }
+
+    @Test
     public void valueSurvivesRestart() {
         getData().setAutoHideEnabled(true);
         getData().persistNow();

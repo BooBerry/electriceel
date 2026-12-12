@@ -800,6 +800,11 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         DateTimeView clock = getView().findViewById(R.id.global_time);
         clock.showDate(false);
         clock.setVisibility(getPlayerData().isGlobalClockEnabled() ? View.VISIBLE : View.GONE);
+
+        DateTimeView date = getView().findViewById(R.id.global_date);
+        date.showTime(false);
+        date.showDate(true);
+        date.setVisibility(PlayerClockData.instance(getContext()).isDateEnabled() ? View.VISIBLE : View.GONE);
     }
 
     private void initializeGlobalEndingTime() {

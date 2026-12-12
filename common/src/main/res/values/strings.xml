@@ -418,6 +418,8 @@
     <string name="player_show_global_ending_time">Show always-on-screen ending time</string>
     <string name="app_corner_clock">Home: top right corner clock</string>
     <string name="player_corner_clock">Top right corner clock</string>
+    <!-- The day under the top right corner clock of the player, e.g. "Sat Dec 12" -->
+    <string name="player_corner_date">Top right corner date</string>
     <string name="player_corner_ending_time">Top right corner ending time</string>
     <string name="player_corner_clocks_auto_hide">Permanent auto-hide for top right clocks</string>
     <string name="player_corner_clocks_button">Top right corner clocks button</string>

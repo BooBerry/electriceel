@@ -935,6 +935,10 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
                 option -> mPlayerData.setGlobalClockEnabled(option.isSelected()),
                 mPlayerData.isGlobalClockEnabled()));
 
+        settingsPresenter.appendSingleSwitch(UiOptionItem.from(getContext().getString(R.string.player_corner_date),
+                option -> clockData.setDateEnabled(option.isSelected()),
+                clockData.isDateEnabled()));
+
         settingsPresenter.appendSingleSwitch(UiOptionItem.from(getContext().getString(R.string.player_corner_ending_time),
                 option -> mPlayerData.setGlobalEndingTimeEnabled(option.isSelected()),
                 mPlayerData.isGlobalEndingTimeEnabled()));
