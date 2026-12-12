@@ -24,6 +24,9 @@ import java.util.regex.Pattern;
 public class KeywordFilter {
     // Letters and digits, with an apostrophe inside ("don't"). The rest splits the words, e.g. "#shorts" is "shorts".
     private static final Pattern WORD = Pattern.compile("[\\p{L}\\p{M}\\p{N}]+(?:'[\\p{L}\\p{M}\\p{N}]+)*");
+    // Split the keywords of a list: commas (the full-width, ideographic and Arabic ones too), semicolons and lines.
+    // A keyword never has one: it's words only (see normalize).
+    private static final Pattern KEYWORD_SEPARATOR = Pattern.compile("[,;\\r\\n\\uFF0C\\u3001\\uFF1B\\u060C\\u061B]");
     // The letter of the words that start with a digit
     public static final String DIGITS_LETTER = "#";
     /**
@@ -61,6 +64,28 @@ public class KeywordFilter {
         List<String> words = getWords(keyword);
 
         return words.isEmpty() ? null : TextUtils.join(" ", words);
+    }
+
+    /**
+     * @return the keywords of a list, as they're kept (see {@link #normalize}) and once each in the list order:
+     * "Funny cats, ASMR; asmr" is "funny cats" and "asmr". Empty without words.
+     */
+    public static List<String> splitKeywords(CharSequence text) {
+        if (text == null) {
+            return Collections.emptyList();
+        }
+
+        Set<String> keywords = new LinkedHashSet<>();
+
+        for (String part : KEYWORD_SEPARATOR.split(text)) {
+            String keyword = normalize(part);
+
+            if (keyword != null) {
+                keywords.add(keyword);
+            }
+        }
+
+        return new ArrayList<>(keywords);
     }
 
     /**

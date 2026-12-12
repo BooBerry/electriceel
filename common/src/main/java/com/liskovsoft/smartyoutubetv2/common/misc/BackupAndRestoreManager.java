@@ -260,6 +260,8 @@ public class BackupAndRestoreManager implements MotherActivity.OnPermissions {
         StorageSync.onBackupRestored(mContext);
         // Loaded before the copy, if it wasn't yet: its values are this install's, whose history of submissions stays (XF9KYTK1)
         DebuggingData debuggingData = DebuggingData.instance(mContext);
+        // A backup without accounts doesn't sign the user out
+        RestoredAccounts accounts = RestoredAccounts.takeOut(mContext);
 
         if (mSharedPrefsDir.isDirectory()) {
             // remove old data
@@ -270,6 +272,7 @@ public class BackupAndRestoreManager implements MotherActivity.OnPermissions {
         FileHelpers.copy(filesBackupDir, mFilesDir);
         debuggingData.onBackupRestored(mContext);
         fixFileNames(mSharedPrefsDir);
+        accounts.putBack();
 
         // The app closes: on a TV it looked like a crash
         MessageHelpers.showLongMessage(mContext, R.string.msg_restored_start_again);

@@ -61,8 +61,9 @@ public class UnlocalizedTitleProcessor implements OnDataChange, BrowseProcessor 
                     if (video == null) {
                         return;
                     }
-                    video.deArrowTitle = title.second; // sometimes player titles localized while cards not
-                    if (!Helpers.equals(video.title, video.deArrowTitle)) {
+                    // Its own field: DeArrow's title goes before it, and a DeArrow answer without a title doesn't clear it
+                    video.unlocalizedTitle = title.second; // sometimes player titles localized while cards not
+                    if (!Helpers.equals(video.title, video.unlocalizedTitle)) {
                         mOnItemReady.onItemReady(video);
                     }
                 },
@@ -80,11 +81,17 @@ public class UnlocalizedTitleProcessor implements OnDataChange, BrowseProcessor 
         List<String> result = new ArrayList<>();
 
         for (Video video : videoGroup.getVideos()) {
-            if (video.deArrowProcessed) {
+            // Not DeArrow's flag: DeArrow goes first (see BrowseProcessorManager) and marks every video
+            if (video.unlocalizedTitleProcessed) {
                 continue;
             }
-            video.deArrowProcessed = true;
-            result.add(video.videoId);
+            video.unlocalizedTitleProcessed = true;
+
+            // A card without a video (e.g. a channel's) has no title to look up, and a null id ends Observable.fromIterable with an
+            // error, which left the rest of the row untranslated
+            if (video.videoId != null) {
+                result.add(video.videoId);
+            }
         }
 
         return result;

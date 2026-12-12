@@ -21,6 +21,7 @@ import com.google.android.exoplayer2.video.MediaCodecVideoRenderer;
 import com.google.android.exoplayer2.video.VideoRendererEventListener;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.TunneledFrames;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.KeyframeResume;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.versions.ExoUtils;
 
 import java.nio.ByteBuffer;
@@ -424,6 +425,12 @@ public class DebugInfoMediaCodecVideoRenderer extends MediaCodecVideoRenderer {
 
             mSkippedToPosition++;
         } else if (!isDecodeOnlyBuffer) {
+            if (!mHasReachedPosition && mSkipStartMs >= 0) {
+                // The decoder's pace to the position, for the next resume's decision
+                KeyframeResume.onReached(format != null ? format.height : Format.NO_VALUE, mSkippedToPosition,
+                        SystemClock.elapsedRealtime() - mSkipStartMs);
+            }
+
             mHasReachedPosition = true;
         }
 

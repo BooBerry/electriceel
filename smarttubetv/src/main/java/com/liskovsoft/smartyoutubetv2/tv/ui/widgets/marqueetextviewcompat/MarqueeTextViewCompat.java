@@ -13,7 +13,6 @@ import android.view.Choreographer;
 import android.view.Choreographer.FrameCallback;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.WindowManager;
 import android.widget.TextView;
 
 import androidx.annotation.Nullable;
@@ -35,8 +34,15 @@ public class MarqueeTextViewCompat extends TextView {
     private static final float ORIGINAL_SPEED = 0.5f; // Don't change. The original marquee speed.
     private static final float DEFAULT_SPEED = ORIGINAL_SPEED * 2;
     private static final float BASE_FPS = 60f;
+    /**
+     * The most a step moves, in frames of BASE_FPS: after a stall the text doesn't jump
+     */
+    private static final float MAX_FRAMES_PER_STEP = 4f;
 
-    private int mFps = 60;
+    /**
+     * Of the previous step (Choreographer's frame time), 0 for none since the scrolling started
+     */
+    private long mLastFrameTimeNanos;
 
     private boolean mIsTextFullyVisible = true;
 
@@ -51,10 +57,15 @@ public class MarqueeTextViewCompat extends TextView {
     private final FrameCallback mFrameCallback = new FrameCallback() {
         @Override
         public void doFrame(long frameTimeNanos) {
+            // By the time since the previous step (mSpeed is a step of 1/60 s), not by the refresh rate read at layout: Auto Frame Rate
+            // runs the display at the video's rate (e.g. 30 Hz), and a card laid out then scrolled twice as fast back at 60 Hz
+            float frames = getFrames(mLastFrameTimeNanos, frameTimeNanos);
+            mLastFrameTimeNanos = frameTimeNanos;
+
             if (mScrollRtl) {
-                mLeftX += BASE_FPS / mFps * mSpeed;
+                mLeftX += frames * mSpeed;
             } else {
-                mLeftX -= BASE_FPS / mFps * mSpeed;
+                mLeftX -= frames * mSpeed;
             }
 
             //invalidate();
@@ -220,7 +231,6 @@ public class MarqueeTextViewCompat extends TextView {
 
             mLaidOut = true;
 
-            updateFps();
             updateTextFullyVisible();
             updateScrollDirection();
             updateMarquee();
@@ -321,14 +331,19 @@ public class MarqueeTextViewCompat extends TextView {
         }
     }
 
-    private void updateFps() {
-        if (Build.VERSION.SDK_INT >= 30) {
-            mFps = (int) getContext().getDisplay().getRefreshRate();
-        } else {
-            WindowManager windowManager =
-                    (WindowManager) getContext().getSystemService(Context.WINDOW_SERVICE);
-            mFps = (int) windowManager.getDefaultDisplay().getRefreshRate();
+    /**
+     * How many frames of BASE_FPS a step moves: the time since the previous one, a frame for the first, at most MAX_FRAMES_PER_STEP
+     *
+     * @param lastFrameTimeNanos of the previous step, 0 for none
+     */
+    static float getFrames(long lastFrameTimeNanos, long frameTimeNanos) {
+        if (lastFrameTimeNanos == 0) {
+            return 1;
         }
+
+        float frames = (frameTimeNanos - lastFrameTimeNanos) * BASE_FPS / 1_000_000_000f;
+
+        return Math.max(0, Math.min(frames, MAX_FRAMES_PER_STEP));
     }
 
     private void updateTextFullyVisible() {
@@ -461,6 +476,9 @@ public class MarqueeTextViewCompat extends TextView {
         if (mFrameCallback != null) {
             Choreographer.getInstance().removeFrameCallback(mFrameCallback);
         }
+
+        // Started again, its first step is a frame, not the time it was stopped
+        mLastFrameTimeNanos = 0;
     }
 
     private void startScroll() {

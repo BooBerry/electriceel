@@ -8,6 +8,7 @@ import androidx.annotation.VisibleForTesting;
 import com.google.android.exoplayer2.C;
 import com.google.android.exoplayer2.upstream.HttpDataSource.InvalidResponseCodeException;
 import com.liskovsoft.googlecommon.common.helpers.ConnectionErrors;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.CrawlCutException;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -181,17 +182,44 @@ public final class LoadErrors {
     /**
      * The connection to the server failed, or the answer on it didn't come: the network's or the server's, not what was asked for. Its
      * causes too: the player wraps it (e.g. in an HttpDataSourceException, SABR's in an IllegalStateException). See ConnectionErrors,
-     * which the client attempts of a fetch are told by too.
+     * which the client attempts of a fetch are told by too. Not a response ended for crawling (see CrawlCutDataSource): it answered,
+     * slowly, and a stall after it is the slow line's, not an outage (see ErrorFixerController#isConnectionTooSlow).
      */
     public static boolean isConnectionError(@Nullable Throwable error) {
-        return ConnectionErrors.isConnectionError(error);
+        return ConnectionErrors.isConnectionError(error) && getCrawlCut(error) == null;
     }
 
     /**
-     * E.g. "timed out", "response code 403", else the name of its last cause, e.g. "SabrReloadPlayerError"
+     * The response ended for crawling among it and its causes (see CrawlCutDataSource), null for none
+     */
+    @Nullable
+    private static CrawlCutException getCrawlCut(@Nullable Throwable error) {
+        for (Throwable cause = error; cause != null; cause = cause.getCause()) {
+            if (cause instanceof CrawlCutException) {
+                return (CrawlCutException) cause;
+            }
+
+            if (cause.getCause() == cause) {
+                break;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * E.g. "timed out", "response code 403", "crawled at 240 kbps (host)" (see CrawlCutDataSource), else the name of its last cause,
+     * e.g. "SabrReloadPlayerError"
      */
     @VisibleForTesting
     static String describeError(Throwable error) {
+        // E.g. "crawled at 240 kbps (rr3---sn-test.googlevideo.com)"
+        CrawlCutException crawlCut = getCrawlCut(error);
+
+        if (crawlCut != null) {
+            return String.valueOf(crawlCut.getMessage());
+        }
+
         Throwable last = error;
 
         for (Throwable cause = error; cause != null; cause = cause.getCause()) {

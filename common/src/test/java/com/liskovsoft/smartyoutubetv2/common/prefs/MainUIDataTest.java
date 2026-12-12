@@ -682,6 +682,143 @@ public class MainUIDataTest {
         assertTrue(getData().isMenuItemEnabled(MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_ITEM_REFRESH_SECTION));
     }
 
+    /**
+     * Of a playlist kept on this device, in the Playlists section only, like Copy to YouTube
+     */
+    @Test
+    public void mergePlaylistIsInThePlaylistsMenuByDefault() {
+        assertTrue(getData().isMenuItemEnabled(MainUIData.MENU_PLAYLISTS, MainUIData.MENU_ITEM_MERGE_PLAYLIST));
+        assertMenus(MainUIData.MENU_ITEM_MERGE_PLAYLIST, MainUIData.MENU_PLAYLISTS);
+    }
+
+    @Test
+    public void mergePlaylistComesAfterCopyToYouTube() {
+        MainUIData data = getData();
+
+        assertEquals(data.getMenuItemIndex(MainUIData.MENU_PLAYLISTS, MainUIData.MENU_ITEM_COPY_PLAYLIST_TO_YOUTUBE) + 1,
+                data.getMenuItemIndex(MainUIData.MENU_PLAYLISTS, MainUIData.MENU_ITEM_MERGE_PLAYLIST));
+    }
+
+    /**
+     * Saved before there was one: it's new to the Playlists menu, on there and right after Copy to YouTube
+     */
+    @Test
+    public void mergePlaylistIsAddedToTheSavedPlaylistsMenuOn() {
+        SavedMenus saved = SavedMenus.oldDefaults();
+        saved.orders.get(MainUIData.MENU_PLAYLISTS).remove((Long) MainUIData.MENU_ITEM_MERGE_PLAYLIST);
+        saved.items[MainUIData.MENU_PLAYLISTS] &= ~MainUIData.MENU_ITEM_MERGE_PLAYLIST;
+        saved.save();
+
+        MainUIData data = getData();
+
+        assertTrue(data.isMenuItemEnabled(MainUIData.MENU_PLAYLISTS, MainUIData.MENU_ITEM_MERGE_PLAYLIST));
+        assertEquals(data.getMenuItemIndex(MainUIData.MENU_PLAYLISTS, MainUIData.MENU_ITEM_COPY_PLAYLIST_TO_YOUTUBE) + 1,
+                data.getMenuItemIndex(MainUIData.MENU_PLAYLISTS, MainUIData.MENU_ITEM_MERGE_PLAYLIST));
+    }
+
+    @Test
+    public void mergePlaylistTurnedOffStaysOff() {
+        getData().setMenuItemDisabled(MainUIData.MENU_PLAYLISTS, MainUIData.MENU_ITEM_MERGE_PLAYLIST);
+        ShadowLooper.shadowMainLooper().idle();
+        MainUIData.resetInstanceForTesting();
+
+        assertFalse(getData().isMenuItemEnabled(MainUIData.MENU_PLAYLISTS, MainUIData.MENU_ITEM_MERGE_PLAYLIST));
+    }
+
+    /**
+     * Of a card of a playlist, in each card menu (#156), right after Open playlist, which opens the same playlist. Not of a sidebar
+     * section.
+     */
+    @Test
+    public void searchPlaylistIsInEveryCardMenuAfterOpenPlaylist() {
+        MainUIData data = getData();
+
+        assertMenus(MainUIData.MENU_ITEM_SEARCH_PLAYLIST, MainUIData.MENU_VIDEOS, MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_HISTORY,
+                MainUIData.MENU_PLAYLISTS);
+
+        for (int menu : new int[] {MainUIData.MENU_VIDEOS, MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_HISTORY, MainUIData.MENU_PLAYLISTS}) {
+            assertTrue("menu " + menu, data.isMenuItemEnabled(menu, MainUIData.MENU_ITEM_SEARCH_PLAYLIST));
+            assertEquals("menu " + menu, data.getMenuItemIndex(menu, MainUIData.MENU_ITEM_OPEN_PLAYLIST) + 1,
+                    data.getMenuItemIndex(menu, MainUIData.MENU_ITEM_SEARCH_PLAYLIST));
+        }
+    }
+
+    /**
+     * Saved before there was one: it's new to each card menu, on there and right after Open playlist
+     */
+    @Test
+    public void searchPlaylistIsAddedToTheSavedMenusOn() {
+        SavedMenus saved = SavedMenus.oldDefaults();
+
+        for (int menu = 0; menu < MainUIData.MENU_COUNT; menu++) {
+            saved.orders.get(menu).remove((Long) MainUIData.MENU_ITEM_SEARCH_PLAYLIST);
+            saved.items[menu] &= ~MainUIData.MENU_ITEM_SEARCH_PLAYLIST;
+        }
+
+        saved.save();
+
+        MainUIData data = getData();
+
+        for (int menu : new int[] {MainUIData.MENU_VIDEOS, MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_HISTORY, MainUIData.MENU_PLAYLISTS}) {
+            assertTrue("menu " + menu, data.isMenuItemEnabled(menu, MainUIData.MENU_ITEM_SEARCH_PLAYLIST));
+            assertEquals("menu " + menu, data.getMenuItemIndex(menu, MainUIData.MENU_ITEM_OPEN_PLAYLIST) + 1,
+                    data.getMenuItemIndex(menu, MainUIData.MENU_ITEM_SEARCH_PLAYLIST));
+        }
+    }
+
+    @Test
+    public void searchPlaylistTurnedOffStaysOff() {
+        getData().setMenuItemDisabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SEARCH_PLAYLIST);
+        ShadowLooper.shadowMainLooper().idle();
+        MainUIData.resetInstanceForTesting();
+
+        assertFalse(getData().isMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SEARCH_PLAYLIST));
+        assertTrue(getData().isMenuItemEnabled(MainUIData.MENU_PLAYLISTS, MainUIData.MENU_ITEM_SEARCH_PLAYLIST));
+    }
+
+    /**
+     * Of a card of the History section (#187): in History's card menu only, on, right after Search in playlist
+     */
+    @Test
+    public void searchHistoryIsInTheHistoryMenuAfterSearchPlaylist() {
+        MainUIData data = getData();
+
+        assertMenus(MainUIData.MENU_ITEM_SEARCH_HISTORY, MainUIData.MENU_HISTORY);
+        assertTrue(data.isMenuItemEnabled(MainUIData.MENU_HISTORY, MainUIData.MENU_ITEM_SEARCH_HISTORY));
+        assertEquals(data.getMenuItemIndex(MainUIData.MENU_HISTORY, MainUIData.MENU_ITEM_SEARCH_PLAYLIST) + 1,
+                data.getMenuItemIndex(MainUIData.MENU_HISTORY, MainUIData.MENU_ITEM_SEARCH_HISTORY));
+    }
+
+    /**
+     * Saved before there was one: it's new to History's card menu, on there and right after Search in playlist
+     */
+    @Test
+    public void searchHistoryIsAddedToTheSavedHistoryMenuOn() {
+        SavedMenus saved = SavedMenus.oldDefaults();
+
+        for (int menu = 0; menu < MainUIData.MENU_COUNT; menu++) {
+            saved.orders.get(menu).remove((Long) MainUIData.MENU_ITEM_SEARCH_HISTORY);
+            saved.items[menu] &= ~MainUIData.MENU_ITEM_SEARCH_HISTORY;
+        }
+
+        saved.save();
+
+        MainUIData data = getData();
+
+        assertTrue(data.isMenuItemEnabled(MainUIData.MENU_HISTORY, MainUIData.MENU_ITEM_SEARCH_HISTORY));
+        assertEquals(data.getMenuItemIndex(MainUIData.MENU_HISTORY, MainUIData.MENU_ITEM_SEARCH_PLAYLIST) + 1,
+                data.getMenuItemIndex(MainUIData.MENU_HISTORY, MainUIData.MENU_ITEM_SEARCH_HISTORY));
+    }
+
+    @Test
+    public void searchHistoryTurnedOffStaysOff() {
+        getData().setMenuItemDisabled(MainUIData.MENU_HISTORY, MainUIData.MENU_ITEM_SEARCH_HISTORY);
+        ShadowLooper.shadowMainLooper().idle();
+        MainUIData.resetInstanceForTesting();
+
+        assertFalse(getData().isMenuItemEnabled(MainUIData.MENU_HISTORY, MainUIData.MENU_ITEM_SEARCH_HISTORY));
+    }
+
     @Test
     public void subscriptionGroupIsTheItemOfItsProvider() {
         for (ContextMenuProvider provider : new ContextMenuManager(RuntimeEnvironment.getApplication()).getProviders()) {

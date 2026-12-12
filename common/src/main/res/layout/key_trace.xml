@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Show key presses (see MotherActivity#updateKeyTrace): the last keys, the newest first, at the top of the screen, where
+     the screen puts it (see MotherActivity#getKeyTraceGravity). The same margin on both sides, so it stays in the middle there.
+     A fixed width and its three lines always laid out (an unused one invisible), so it never changes size. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="@dimen/key_trace_width"
+    android:layout_height="wrap_content"
+    android:layout_gravity="top|center_horizontal"
+    android:layout_marginTop="@dimen/key_trace_margin"
+    android:layout_marginStart="@dimen/key_trace_margin"
+    android:layout_marginEnd="@dimen/key_trace_margin"
+    android:orientation="vertical"
+    android:padding="@dimen/key_trace_padding"
+    android:background="@color/key_trace_background"
+    android:elevation="@dimen/key_trace_elevation"
+    android:focusable="false"
+    android:clickable="false"
+    android:importantForAccessibility="noHideDescendants">
+
+    <TextView
+        android:id="@+id/key_trace_line1"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:singleLine="true"
+        android:ellipsize="end"
+        android:textColor="@color/white"
+        android:textSize="@dimen/key_trace_text_size" />
+
+    <TextView
+        android:id="@+id/key_trace_line2"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:singleLine="true"
+        android:ellipsize="end"
+        android:textColor="@color/key_trace_text_older"
+        android:textSize="@dimen/key_trace_text_size" />
+
+    <TextView
+        android:id="@+id/key_trace_line3"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:singleLine="true"
+        android:ellipsize="end"
+        android:textColor="@color/key_trace_text_older"
+        android:textSize="@dimen/key_trace_text_size" />
+
+</LinearLayout>

@@ -171,6 +171,54 @@ public class NextVideoPrefetchTest {
     }
 
     /**
+     * Close and Pause after each video go on with a video added to the queue
+     */
+    @Test
+    public void closeAndPauseGoOnWithAQueuedVideo() {
+        Video current = video("current");
+        Video queued = video("queued");
+        // Add to queue
+        queued.isQueued = true;
+        Playlist playlist = Playlist.instance();
+        playlist.add(current);
+        playlist.add(queued);
+        playlist.setCurrent(current);
+
+        for (int mode : new int[] {PlayerConstants.PLAYBACK_MODE_PAUSE, PlayerConstants.PLAYBACK_MODE_CLOSE}) {
+            PlayerData.instance(getContext()).setPlaybackMode(mode);
+            PrefetchController controller = new PrefetchController(current, queued, 590_000, 1.0f);
+
+            controller.onPlay();
+
+            assertEquals("mode " + mode, Collections.singletonList("queued"), controller.mFetched);
+        }
+    }
+
+    /**
+     * The queue keeps the videos played too: after Previous, its next one is the video played after it, which Close and Pause after
+     * each video played on as if it was queued
+     */
+    @Test
+    public void closeAndPauseStopBeforeAVideoPlayedBefore() {
+        Video current = video("current");
+        Video played = video("played");
+        Playlist playlist = Playlist.instance();
+        playlist.add(current);
+        playlist.add(played);
+        // Back to it with Previous
+        playlist.setCurrent(current);
+
+        for (int mode : new int[] {PlayerConstants.PLAYBACK_MODE_PAUSE, PlayerConstants.PLAYBACK_MODE_CLOSE}) {
+            PlayerData.instance(getContext()).setPlaybackMode(mode);
+            PrefetchController controller = new PrefetchController(current, played, 590_000, 1.0f);
+
+            controller.onPlay();
+
+            assertTrue("mode " + mode, controller.mFetched.isEmpty());
+        }
+    }
+
+    /**
      * A live stream has no end to fetch ahead of, nor is a live stream fetched ahead
      */
     @Test

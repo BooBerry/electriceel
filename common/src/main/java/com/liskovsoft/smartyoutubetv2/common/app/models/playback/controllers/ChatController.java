@@ -6,6 +6,7 @@ import com.liskovsoft.mediaserviceinterfaces.data.MediaItemMetadata;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.R;
+import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.BasePlayerController;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerUI;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.ChatReceiver;
@@ -32,6 +33,16 @@ public class ChatController extends BasePlayerController {
     @Override
     public void onInit() {
         mChatService = YouTubeServiceManager.instance().getLiveChatService();
+    }
+
+    /**
+     * Another video: the chat key of the previous one is dropped, or the chat button opened its chat while this one's metadata loaded
+     */
+    @Override
+    public void onNewVideo(Video item) {
+        if (item != null && !item.equals(getVideo())) {
+            mLiveChatKey = null;
+        }
     }
 
     @Override

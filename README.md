@@ -2,7 +2,7 @@
 
 <p align="center" style="margin-top: -2em;">
 <a href="https://discord.gg/vDuSpJEDrW"><picture><source height="24px" media="(prefers-color-scheme: dark)" srcset="/assets/icons/Discord.png" /><img height="24px" src="/assets/icons/Discord.png" /></picture></a>
-
+<a href="https://t.me/electric_eel_en"><picture><source height="24px" media="(prefers-color-scheme: dark)" srcset="/assets/icons/telegram.png" /><img height="24px" src="/assets/icons/telegram.png" /></picture></a>
 <hr style="display: inline-block; width: 100%; border: 1px dotted #ff00cc;">
   
 ## Screenshots
@@ -53,6 +53,7 @@ Electric Eel is a fork of [SmartTube](https://github.com/yuliskov/SmartTube), an
 - Ability to move local playlists to YouTube
 - Ability to autoplay music videos without autoplaying non-music videos
 - Ability to play audio-only
+- Ability to search playlists
 - Working notifications
 - Working subscription groups
 - End of video cards
@@ -76,7 +77,7 @@ Electric Eel is a fork of [SmartTube](https://github.com/yuliskov/SmartTube), an
 - Full-screen word picker for keywords and a Hide words item to the context menu
 - Blocking videos in different sections by category
 - "My videos" includes a rows section with a Shorts row after the videos
-- Updates have a Cloudflare(cached GitHub) backup updates sourced, and can be made preferred updates source
+- Updates have a Cloudflare(cached GitHub) backup updates source, and can be made the preferred updates source
 - View release notes with rendered markdown and images in app
 
 ### SmartTube Features

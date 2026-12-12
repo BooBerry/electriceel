@@ -18,4 +18,10 @@
     <dimen name="subtitle_text_size">30sp</dimen>
     <dimen name="activity_horizontal_margin">16dp</dimen>
     <dimen name="activity_vertical_margin">16dp</dimen>
+    <!-- Show key presses (see key_trace.xml): clear of the TV's overscan -->
+    <dimen name="key_trace_width">420dp</dimen>
+    <dimen name="key_trace_margin">27dp</dimen>
+    <dimen name="key_trace_padding">8dp</dimen>
+    <dimen name="key_trace_elevation">24dp</dimen>
+    <dimen name="key_trace_text_size">12sp</dimen>
 </resources>

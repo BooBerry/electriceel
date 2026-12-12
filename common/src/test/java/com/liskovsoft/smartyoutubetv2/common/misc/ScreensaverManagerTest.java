@@ -332,6 +332,42 @@ public class ScreensaverManagerTest {
         assertFalse(isDimOverlayVisible(activity));
     }
 
+    /**
+     * The sleep timer's pause posts an undim, which kept the screen on again, and for good with the screensaver disabled: the
+     * device never reached its own screensaver or standby
+     */
+    @Test
+    public void sleepAllowedKeepsSuppressionReleasedPastThePauseWithTheScreensaverDisabled() {
+        ActivityController<HostActivity> controller = Robolectric.buildActivity(HostActivity.class);
+        HostActivity activity = controller.setup().get();
+        configurePrefs(activity);
+        GeneralData.instance(activity).setScreensaverDisabled(true);
+        ScreensaverManager manager = new ScreensaverManager(activity);
+        drainImmediateTasks();
+
+        // Playing
+        manager.disable();
+        drainImmediateTasks();
+        assertTrue(isScreensaverSuppressed(activity));
+
+        // The sleep timer fires, then the pause it makes asks for the screensaver
+        manager.setSleepAllowed(true);
+        manager.enableChecked();
+        drainImmediateTasks();
+        assertFalse(isScreensaverSuppressed(activity));
+
+        advance(DIM_TIMEOUT_MS + SCREEN_OFF_TIMEOUT_MS + 1_000L);
+        assertFalse(isScreensaverSuppressed(activity));
+
+        // A key press: kept on as before
+        manager.setSleepAllowed(false);
+        manager.enable();
+        drainImmediateTasks();
+        assertTrue(isScreensaverSuppressed(activity));
+
+        GeneralData.instance(activity).setScreensaverDisabled(false);
+    }
+
     private static void configurePrefs(Activity activity) {
         GeneralData generalData = GeneralData.instance(activity);
         generalData.setScreensaverTimeoutMs((int) DIM_TIMEOUT_MS);

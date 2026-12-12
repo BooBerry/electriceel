@@ -503,6 +503,24 @@ public class VideoStartsTest {
     }
 
     /**
+     * V6Q9HA5D #3: the video's first chunk came, the audio's init ended in 37 ms with no init segment in it (under 500 bytes of the
+     * answer's other parts: the server asked it to wait): asked again, it hasn't loaded
+     */
+    @Test
+    public void anInitThatLoadedNothingIsntLoaded() {
+        VideoStarts.onPrepare();
+        VideoStarts.onLoadStarted(true, true, false, T0);
+        VideoStarts.onLoad(true, true, false, T0, T0 + 100, 2_000);
+        VideoStarts.onLoadStarted(false, true, false, T0 + 100);
+        VideoStarts.onLoad(false, true, false, T0 + 100, T0 + 400, 2_200_000);
+        VideoStarts.onLoadStarted(true, false, true, T0);
+        VideoStarts.onLoad(true, false, true, T0, T0 + 37, 185);
+        VideoStarts.onLoadStarted(true, false, true, T0 + 37);
+
+        assertTrue(VideoStarts.isOneTrackStuck());
+    }
+
+    /**
      * No audio track loaded at all (e.g. a muxed URL list's): nothing waits on it
      */
     @Test

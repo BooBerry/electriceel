@@ -628,6 +628,11 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
         mActionListener.onSeekUiChanged();
     }
 
+    @Override
+    public void onLiveClicked() {
+        mActionListener.onLive();
+    }
+
     /** Listens for when skip to next and previous actions have been dispatched. */
     public interface OnActionClickedListener {
         /** Skip to the previous item in the queue. */
@@ -635,6 +640,11 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
 
         /** Skip to the next item in the queue. */
         void onNext();
+
+        /**
+         * The live indicator clicked: to the live position of a live stream (#135)
+         */
+        void onLive();
 
         void onPlay();
 

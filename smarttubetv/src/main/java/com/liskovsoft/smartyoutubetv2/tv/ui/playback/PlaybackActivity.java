@@ -17,6 +17,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerE
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.LastState;
+import com.liskovsoft.smartyoutubetv2.common.misc.KeyTrace;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
@@ -92,6 +93,8 @@ public class PlaybackActivity extends LeanbackActivity {
         if (event.getAction() == KeyEvent.ACTION_DOWN) {
             getScreensaverManager().enable();
         }
+
+        KeyTrace.onTaken(this, event);
 
         return true;
     }

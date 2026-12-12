@@ -203,6 +203,7 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
     public void appendVideoRows(SettingsRows settingsPresenter) {
         appendVideoPresetsCategory(settingsPresenter);
         appendVideoBufferCategory(settingsPresenter);
+        appendMinVideoHeightCategory(settingsPresenter);
         appendVideoZoomCategory(settingsPresenter);
         appendVideoSpeedCategory(settingsPresenter);
     }
@@ -640,6 +641,10 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
     private void appendVideoBufferCategory(SettingsRows settingsPresenter) {
         OptionCategory category = AppDialogUtil.createVideoBufferCategory(getContext());
         settingsPresenter.appendCategory(category);
+    }
+
+    private void appendMinVideoHeightCategory(SettingsRows settingsPresenter) {
+        settingsPresenter.appendCategory(AppDialogUtil.createMinVideoHeightCategory(getContext()));
     }
 
     private void appendVideoPresetsCategory(SettingsRows settingsPresenter) {

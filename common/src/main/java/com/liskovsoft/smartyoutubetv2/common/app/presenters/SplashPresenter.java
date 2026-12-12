@@ -9,6 +9,7 @@ import androidx.annotation.Nullable;
 
 import com.liskovsoft.mediaserviceinterfaces.oauth.Account;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
+import com.liskovsoft.sharedutils.helpers.DeviceHelpers;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
@@ -220,6 +221,9 @@ public class SplashPresenter extends BasePresenter<SplashView> {
     private void runOnceTasks() {
         if (!sRunOnce) {
             sRunOnce = true;
+            // The first video's default formats ask for the codecs' support on the main thread: the device's codec list, slow to build,
+            // is built here in the background instead (a link that opens a video at once may still wait for it, not longer)
+            RxHelper.runAsync(DeviceHelpers::prefetchCodecCapabilities);
             initGlobalPrefs();
             initLocaleData();
             initHideContentData();
@@ -555,6 +559,7 @@ public class SplashPresenter extends BasePresenter<SplashView> {
     private void addToPlaybackQueue(String videoId, long timeMs) {
         Video video = Video.from(videoId);
         video.fromQueue = true;
+        video.isQueued = true;
         video.pendingPosMs = timeMs;
         Playlist.instance().add(video);
 

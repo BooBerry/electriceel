@@ -5,6 +5,7 @@ import android.view.KeyEvent;
 
 import com.liskovsoft.sharedutils.helpers.KeyHelpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
+import com.liskovsoft.smartyoutubetv2.common.misc.KeyTrace;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.ui.common.LeanbackActivity;
 
@@ -50,10 +51,16 @@ public class ReleaseNotesActivity extends LeanbackActivity {
                 mFragment.hideImage();
             }
 
+            KeyTrace.onTaken(this, event);
             return true;
         }
 
-        return KeyHelpers.isNavigationKey(keyCode) || super.dispatchKeyEvent(event);
+        if (KeyHelpers.isNavigationKey(keyCode)) {
+            KeyTrace.onTaken(this, event);
+            return true;
+        }
+
+        return super.dispatchKeyEvent(event);
     }
 
     @Override

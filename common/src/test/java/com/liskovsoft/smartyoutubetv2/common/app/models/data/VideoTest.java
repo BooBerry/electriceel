@@ -128,6 +128,73 @@ public class VideoTest {
         assertEquals("Title of the video", video.getTitleFull());
     }
 
+    /**
+     * Unlocalized titles (see UnlocalizedTitleProcessor): the title as its channel wrote it, also in the player over the translated one
+     * of the metadata
+     */
+    @Test
+    public void unlocalizedTitleGoesBeforeTheTranslatedOne() {
+        Video video = createVideo(createGroup(MediaGroup.TYPE_HOME));
+        video.title = "Titre traduit";
+        video.unlocalizedTitle = "Original title";
+
+        video.sync(formatInfo(false, null));
+        video.sync(metadata("Titre traduit du lecteur"));
+
+        assertEquals("Original title", video.getTitle());
+        assertEquals("Original title", video.getTitleFull());
+    }
+
+    /**
+     * Both on: DeArrow's title, its replacement of a clickbait title, goes first. Without one the original title is kept.
+     */
+    @Test
+    public void deArrowTitleGoesBeforeTheUnlocalizedOne() {
+        Video video = createVideo(createGroup(MediaGroup.TYPE_HOME));
+        video.title = "Titre traduit";
+        video.unlocalizedTitle = "Original title";
+
+        assertEquals("Original title", video.getTitle());
+
+        video.deArrowTitle = "Community title";
+
+        assertEquals("Community title", video.getTitle());
+        assertEquals("Community title", video.getTitleFull());
+    }
+
+    /**
+     * Opened by its id alone (e.g. a link), it has no card: it takes the title of its metadata, and is kept in the history played
+     * here with it (see VideoStateService)
+     */
+    @Test
+    public void videoOpenedByIdTakesTheTitlesOfItsMetadata() {
+        Video video = Video.from("video");
+
+        video.sync(metadata("Title of the video", "Channel · 1K views"));
+        Video kept = Video.fromString(video.toString());
+
+        assertEquals("Title of the video", video.getTitle());
+        assertEquals("Channel · 1K views", video.getSecondTitle().toString());
+        assertEquals("Title of the video", kept.getTitle());
+        assertEquals("Channel · 1K views", kept.getSecondTitle().toString());
+    }
+
+    /**
+     * The card's own titles stay on the card: the metadata's are the player's (see getTitleFull)
+     */
+    @Test
+    public void cardKeepsItsTitlesOverTheMetadatas() {
+        Video video = createVideo(createGroup(MediaGroup.TYPE_HOME));
+        video.title = "Video";
+        video.secondTitle = "Channel";
+
+        video.sync(metadata("Title of the video", "Channel · 1K views"));
+
+        assertEquals("Video", video.getTitle());
+        assertEquals("Channel", video.getSecondTitle().toString());
+        assertEquals("Title of the video", video.getTitleFull());
+    }
+
     private static MediaItemFormatInfo formatInfo(boolean isUnplayable, String reason) {
         Map<String, Object> values = new HashMap<>();
         values.put("isUnplayable", isUnplayable);
@@ -137,8 +204,13 @@ public class VideoTest {
     }
 
     private static MediaItemMetadata metadata(String title) {
+        return metadata(title, null);
+    }
+
+    private static MediaItemMetadata metadata(String title, CharSequence secondTitle) {
         Map<String, Object> values = new HashMap<>();
         values.put("getTitle", title);
+        values.put("getSecondTitle", secondTitle);
 
         return stub(MediaItemMetadata.class, values);
     }

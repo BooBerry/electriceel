@@ -17,33 +17,21 @@ import java.util.Map;
 public class PlayerKeyTranslator extends GlobalKeyTranslator {
     private final GeneralData mGeneralData;
     private final Context mContext;
-    private final Runnable likeAction = () -> {
-        PlaybackPresenter playbackPresenter = getPlaybackPresenter();
-        if (playbackPresenter != null && playbackPresenter.getView() != null) {
-            int currentState = playbackPresenter.getView().getButtonState(R.id.action_thumbs_up);
-            playbackPresenter.onButtonClicked(R.id.action_thumbs_up, currentState);
-            MessageHelpers.showMessage(getContext(), currentState == PlayerUI.BUTTON_OFF ? R.string.action_like : R.string.action_like_unset);
-        }
-    };
-    private final Runnable dislikeAction = () -> {
-        PlaybackPresenter playbackPresenter = getPlaybackPresenter();
-        if (playbackPresenter != null && playbackPresenter.getView() != null) {
-            int currentState = playbackPresenter.getView().getButtonState(R.id.action_thumbs_down);
-            playbackPresenter.onButtonClicked(R.id.action_thumbs_down, currentState);
-            MessageHelpers.showMessage(getContext(), currentState == PlayerUI.BUTTON_OFF ? R.string.action_dislike : R.string.action_dislike_unset);
-        }
-    };
-    private final Runnable speedUpAction = () -> speedUp(true);
-    private final Runnable speedDownAction = () -> speedUp(false);
-    private final Runnable volumeUpAction = () -> volumeUp(true);
-    private final Runnable volumeDownAction = () -> volumeUp(false);
-    private final Runnable speedToggleAction = () -> {
+    private final KeyAction likeAction = new KeyAction(R.string.action_like,
+            () -> pressRatingButton(R.id.action_thumbs_up, R.string.action_liked, R.string.action_like_unset));
+    private final KeyAction dislikeAction = new KeyAction(R.string.action_dislike,
+            () -> pressRatingButton(R.id.action_thumbs_down, R.string.action_disliked, R.string.action_dislike_unset));
+    private final KeyAction speedUpAction = new KeyAction(R.string.key_action_speed_up, () -> speedUp(true));
+    private final KeyAction speedDownAction = new KeyAction(R.string.key_action_speed_down, () -> speedUp(false));
+    private final KeyAction volumeUpAction = new KeyAction(R.string.key_action_volume_up, () -> volumeUp(true));
+    private final KeyAction volumeDownAction = new KeyAction(R.string.key_action_volume_down, () -> volumeUp(false));
+    private final KeyAction speedToggleAction = new KeyAction(R.string.player_toggle_speed, () -> {
         PlaybackPresenter playbackPresenter = getPlaybackPresenter();
         if (playbackPresenter != null && playbackPresenter.getView() != null) {
             float currentSpeed = playbackPresenter.getView().getSpeed();
             playbackPresenter.onButtonClicked(R.id.action_video_speed, currentSpeed != 1.0f ? PlayerUI.BUTTON_ON : PlayerUI.BUTTON_OFF);
         }
-    };
+    });
 
     public PlayerKeyTranslator(Context context) {
         super(context);
@@ -99,7 +87,7 @@ public class PlayerKeyTranslator extends GlobalKeyTranslator {
     protected void initActionMapping() {
         super.initActionMapping();
 
-        Map<Integer, Runnable> actionMapping = getActionMapping();
+        Map<Integer, KeyAction> actionMapping = getActionMapping();
 
         if (mGeneralData.isRemapSToSpeedToggleEnabled()) { // New mapping check
             actionMapping.put(KeyEvent.KEYCODE_S, speedToggleAction);
@@ -192,6 +180,31 @@ public class PlayerKeyTranslator extends GlobalKeyTranslator {
 
         if (playbackPresenter != null && playbackPresenter.getView() != null) {
             Utils.volumeUp(mContext, playbackPresenter.getView(), up);
+        }
+    }
+
+    /**
+     * Presses the like or dislike button and tells what it did. Only when the button changed: else nothing was sent, and the
+     * player's own message of why (e.g. signed out, or the video not loaded yet) stays on the screen.
+     */
+    private void pressRatingButton(int buttonId, int setResId, int unsetResId) {
+        PlaybackPresenter playbackPresenter = getPlaybackPresenter();
+
+        if (playbackPresenter == null || playbackPresenter.getView() == null) {
+            return;
+        }
+
+        int currentState = playbackPresenter.getView().getButtonState(buttonId);
+        playbackPresenter.onButtonClicked(buttonId, currentState);
+
+        if (playbackPresenter.getView() == null) {
+            return;
+        }
+
+        int newState = playbackPresenter.getView().getButtonState(buttonId);
+
+        if (newState != currentState) {
+            MessageHelpers.showMessage(getContext(), newState == PlayerUI.BUTTON_ON ? setResId : unsetResId);
         }
     }
 
