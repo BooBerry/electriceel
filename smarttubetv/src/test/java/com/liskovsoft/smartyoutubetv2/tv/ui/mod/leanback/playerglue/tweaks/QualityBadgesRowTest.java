@@ -190,6 +190,28 @@ public class QualityBadgesRowTest {
         assertEquals(BADGES_4K, texts(badgesRow()));
     }
 
+    /**
+     * The player's title and info (see MaxControlsVideoPlayerGlue#onCreateRowPresenter) as wide as their text, not as the chips under
+     * them: the lines fill their parent, which wraps its content
+     */
+    @Test
+    public void theModernSkinsPlayer_theTitleWhole_notAsNarrowAsTheChips() {
+        skin(MainUIData.SKIN_MODERN);
+        ModernVideoPlayerGlue glue = openWithModernGlue();
+        glue.setTitle(new String(new char[4]).replace("\0", "A Lost Hiker Pitched His Tent and Waited for Help "));
+        glue.setSubtitle("Explore With Jeven Dovey");
+        mPresenter.mDescriptionPresenter.onBindViewHolder(mHolder.getDescriptionViewHolder(), glue);
+
+        mHolder.setQualityBadges(BADGES_4K);
+        layout();
+
+        TextView title = mHolder.view.findViewById(androidx.leanback.R.id.lb_details_description_title);
+        float titleWidth = title.getPaint().measureText(title.getText().toString());
+        ViewGroup row = badgesRow();
+        assertTrue("wider than the chips", titleWidth > row.getChildAt(row.getChildCount() - 1).getRight());
+        assertTrue("the title whole: " + title.getWidth() + " for " + titleWidth, title.getWidth() >= titleWidth);
+    }
+
     @Test
     public void theModernSkinsPlayer_withTheSettingOff_doesnt() {
         skin(MainUIData.SKIN_MODERN);

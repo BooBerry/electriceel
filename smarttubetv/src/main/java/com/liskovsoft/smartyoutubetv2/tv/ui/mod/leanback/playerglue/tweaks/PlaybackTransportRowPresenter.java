@@ -663,7 +663,9 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
 
             LinearLayout description = (LinearLayout) subtitle.getParent();
             ViewGroup.MarginLayoutParams oldParams = (ViewGroup.MarginLayoutParams) mQualityBadges.getLayoutParams();
-            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+            // Its width the title's, as the lines' (the chips at its start): one narrower would make the title as narrow, its
+            // parent wrapping its content (see LinearLayout#measureVertical)
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT);
             params.topMargin = oldParams != null ? oldParams.topMargin : 0;
 
