@@ -38,6 +38,7 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.HomeRowsData.Row;
 import com.liskovsoft.smartyoutubetv2.common.prefs.HomeScreenPlaylistsData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData.ColorScheme;
+import com.liskovsoft.smartyoutubetv2.common.misc.HdrBadges;
 import com.liskovsoft.smartyoutubetv2.common.misc.MotherActivity;
 import com.liskovsoft.smartyoutubetv2.common.misc.Skins;
 import com.liskovsoft.smartyoutubetv2.common.utils.ClickbaitRemover;
@@ -1200,8 +1201,11 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
         if (Skins.getTraits().hasCardBadges()) {
             options.add(UiOptionItem.from(getContext().getString(R.string.card_badges), getContext().getString(R.string.card_badges_desc),
                     option -> mMainUIData.setCardBadgesEnabled(option.isSelected()), mMainUIData.isCardBadgesEnabled()));
-            options.add(UiOptionItem.from(getContext().getString(R.string.card_hdr_badge), getContext().getString(R.string.card_hdr_badge_desc),
-                    option -> mMainUIData.setCardHdrBadgeEnabled(option.isSelected()), mMainUIData.isCardHdrBadgeEnabled()));
+            // Not where no decoder plays YouTube's HDR as HDR (e.g. a Shield): it would never show (see HdrBadges)
+            if (HdrBadges.isHdrDecodable()) {
+                options.add(UiOptionItem.from(getContext().getString(R.string.card_hdr_badge), getContext().getString(R.string.card_hdr_badge_desc),
+                        option -> mMainUIData.setCardHdrBadgeEnabled(option.isSelected()), mMainUIData.isCardHdrBadgeEnabled()));
+            }
         }
         options.add(roundedCardCorners);
 

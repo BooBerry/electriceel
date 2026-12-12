@@ -61,6 +61,13 @@ public final class HdrBadges {
         return videoId != null && Boolean.TRUE.equals(sHdr.get(videoId));
     }
 
+    /**
+     * A decoder plays YouTube's HDR as HDR, of either codec: without one, no card ever shows the chip (e.g. a Shield)
+     */
+    public static boolean isHdrDecodable() {
+        return TrackSelectorUtil.isVP9HdrDecodable() || TrackSelectorUtil.isAV1HdrDecodable();
+    }
+
     public static void addListener(Listener listener) {
         if (!sListeners.contains(listener)) {
             sListeners.add(listener);
