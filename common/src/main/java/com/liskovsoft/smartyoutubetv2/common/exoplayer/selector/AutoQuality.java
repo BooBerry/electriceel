@@ -1,0 +1,133 @@
+package com.liskovsoft.smartyoutubetv2.common.exoplayer.selector;
+
+import androidx.annotation.Nullable;
+
+import com.google.android.exoplayer2.Format;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.MediaTrack;
+
+import java.util.Locale;
+
+/**
+ * The Auto video preset: the best track the device plays, as YouTube's own Auto. By size, then frame rate, then HDR (on an HDR
+ * display only), then the codec preferred, then the bitrate. No bigger than the display.
+ */
+public final class AutoQuality {
+    /**
+     * The preset's codec field: the spec it's saved as (see FormatItem#VIDEO_AUTO_QUALITY)
+     */
+    public static final String CODEC = "auto";
+    public static final int ORDER_AV1_VP9_AVC = 0;
+    public static final int ORDER_VP9_AV1_AVC = 1;
+    public static final int ORDER_AVC_FIRST = 2;
+
+    private AutoQuality() {
+    }
+
+    public static boolean isAuto(@Nullable FormatItem format) {
+        return format != null && isAuto(format.getTrack());
+    }
+
+    public static boolean isAuto(@Nullable MediaTrack track) {
+        return track != null && track.format != null && CODEC.equals(track.format.codecs);
+    }
+
+    /**
+     * @param maxSize the longest side the display shows, -1 for no limit
+     * @return the best of the tracks, the smallest when none fits the display, null for none
+     */
+    @Nullable
+    public static MediaTrack pick(@Nullable Iterable<MediaTrack> tracks, int maxSize, boolean isHdrDisplay, int codecOrder) {
+        if (tracks == null) {
+            return null;
+        }
+
+        MediaTrack best = null;
+        MediaTrack smallest = null;
+
+        for (MediaTrack track : tracks) {
+            if (track == null || track.format == null || getSize(track.format) <= 0) {
+                continue;
+            }
+
+            if (smallest == null || getSize(track.format) < getSize(smallest.format)) {
+                smallest = track;
+            }
+
+            if (maxSize > 0 && getSize(track.format) > maxSize) {
+                continue;
+            }
+
+            if (best == null || compare(track, best, isHdrDisplay, codecOrder) > 0) {
+                best = track;
+            }
+        }
+
+        return best != null ? best : smallest;
+    }
+
+    /**
+     * Above 0 when the first is the better
+     */
+    static int compare(MediaTrack a, MediaTrack b, boolean isHdrDisplay, int codecOrder) {
+        int result = Integer.compare(getSize(a.format), getSize(b.format));
+
+        if (result != 0) {
+            return result;
+        }
+
+        result = Integer.compare(getFps(a.format), getFps(b.format));
+
+        if (result != 0) {
+            return result;
+        }
+
+        // An SDR display shows HDR washed out: the SDR one there
+        boolean isHdrA = TrackSelectorUtil.isHdrFormat(a.format);
+        boolean isHdrB = TrackSelectorUtil.isHdrFormat(b.format);
+
+        if (isHdrA != isHdrB) {
+            return isHdrA == isHdrDisplay ? 1 : -1;
+        }
+
+        result = Integer.compare(getCodecRank(a.format.codecs, codecOrder), getCodecRank(b.format.codecs, codecOrder));
+
+        if (result != 0) {
+            return result;
+        }
+
+        return Integer.compare(a.format.bitrate, b.format.bitrate);
+    }
+
+    /**
+     * Higher is preferred
+     */
+    static int getCodecRank(@Nullable String codecs, int codecOrder) {
+        String codec = codecs != null ? codecs.toLowerCase(Locale.US) : "";
+        boolean isAv1 = codec.contains("av01");
+        boolean isVp9 = codec.contains("vp9") || codec.contains("vp09");
+        boolean isAvc = codec.contains("avc");
+
+        switch (codecOrder) {
+            case ORDER_VP9_AV1_AVC:
+                return isVp9 ? 3 : isAv1 ? 2 : isAvc ? 1 : 0;
+            case ORDER_AVC_FIRST:
+                return isAvc ? 3 : isVp9 ? 2 : isAv1 ? 1 : 0;
+            default:
+                return isAv1 ? 3 : isVp9 ? 2 : isAvc ? 1 : 0;
+        }
+    }
+
+    /**
+     * The longest side, as the display's (see DeviceCapabilities#getLargestModeSize)
+     */
+    private static int getSize(Format format) {
+        return Math.max(format.width, format.height);
+    }
+
+    /**
+     * 59.94 is 60
+     */
+    private static int getFps(Format format) {
+        return format.frameRate > 0 ? Math.round(format.frameRate) : 0;
+    }
+}

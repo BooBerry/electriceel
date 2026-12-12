@@ -621,6 +621,20 @@ public final class DeviceCapabilities {
         }
     }
 
+    /**
+     * The display shows some HDR (see Display#getHdrCapabilities): false when it can't be told
+     */
+    public static boolean isHdrDisplay(Context context) {
+        try {
+            Display display = getDisplay(context);
+            Display.HdrCapabilities hdrCapabilities = display != null ? display.getHdrCapabilities() : null;
+
+            return hdrCapabilities != null && hdrCapabilities.getSupportedHdrTypes().length > 0;
+        } catch (RuntimeException e) { // a vendor's display service
+            return false;
+        }
+    }
+
     @Nullable
     private static Display getDisplay(Context context) {
         DisplayManager displayManager = (DisplayManager) context.getSystemService(Context.DISPLAY_SERVICE);

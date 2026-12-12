@@ -5,6 +5,8 @@ import android.os.Build;
 import android.text.TextUtils;
 import android.util.Pair;
 
+import androidx.annotation.Nullable;
+
 import com.google.android.exoplayer2.Format;
 import com.google.android.exoplayer2.source.TrackGroup;
 import com.google.android.exoplayer2.source.TrackGroupArray;
@@ -16,6 +18,7 @@ import com.google.android.exoplayer2.trackselection.TrackSelection;
 import com.google.android.exoplayer2.trackselection.TrackSelection.Definition;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.DeviceCapabilities;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.AudioTrack;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.MediaTrack;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.VideoTrack;
@@ -564,6 +567,12 @@ public class TrackSelectorManager implements TrackSelectorCallback {
             return null;
         }
 
+        if (AutoQuality.isAuto(originTrack)) {
+            MediaTrack auto = findAutoQuality(renderer);
+            Log.d(TAG, "findBestMatch: Auto: " + (auto != null ? auto.format : null));
+            return auto != null ? auto : result;
+        }
+
         if (originTrack.format != null) { // not auto selection
             MediaTrack prevResult;
             MediaTrack tmpResult = null;
@@ -654,6 +663,29 @@ public class TrackSelectorManager implements TrackSelectorCallback {
         Log.d(TAG, "findBestMatch: Found: " + result.format);
 
         return result;
+    }
+
+    /**
+     * The Auto preset's track (see AutoQuality): of the ones the device plays, even with all the formats unlocked
+     */
+    @Nullable
+    private MediaTrack findAutoQuality(Renderer renderer) {
+        List<MediaTrack> tracks = new ArrayList<>();
+
+        for (MediaTrack[] group : renderer.mediaTracks) {
+            if (group == null) {
+                continue;
+            }
+
+            for (MediaTrack track : group) {
+                if (track != null && track.format != null && !hasPlaybackGlitch(track) && Utils.isFormatSupported(track)) {
+                    tracks.add(track);
+                }
+            }
+        }
+
+        return AutoQuality.pick(tracks, DeviceCapabilities.getLargestModeSize(mContext), DeviceCapabilities.isHdrDisplay(mContext),
+                PlayerData.instance(mContext).getAutoCodecOrder());
     }
 
     private void applyOverride(int rendererIndex) {

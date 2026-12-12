@@ -41,6 +41,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.VideoMe
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.providers.channelgroup.ChannelGroupServiceWrapper;
 import com.liskovsoft.smartyoutubetv2.common.app.views.ViewManager;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.SubtitleManager.SubtitleStyle;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.AutoQuality;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem.VideoPreset;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.TrackSelectorUtil;
@@ -98,6 +99,7 @@ public class AppDialogUtil {
     private static final int SLEEP_TIMER_ID = 149;
     private static final int AUDIO_FORMATS_ID = 150;
     private static final int MIN_VIDEO_HEIGHT_ID = 154;
+    private static final int AUTO_CODEC_ORDER_ID = 155;
     private static final int SUBTITLE_STYLES_ID = 45;
     private static final int SUBTITLE_SIZE_ID = 46;
     private static final int SUBTITLE_POSITION_ID = 47;
@@ -325,10 +327,16 @@ public class AppDialogUtil {
         //                setFormat(noVideo, playerData, onFormatSelected),
         //        isPresetSelection && Helpers.equals(noVideo, selectedFormat)));
 
+        // No preset: the device's default format (see PlayerData#getDefaultVideoFormat)
         result.add(0, UiOptionItem.from(
-                context.getString(R.string.option_disabled),
+                context.getString(R.string.audio_format_default),
                 optionItem -> setFormat(playerData.getDefaultVideoFormat(), playerData, onFormatSelected),
                 !isPresetSelection));
+
+        result.add(0, UiOptionItem.from(
+                context.getString(R.string.video_preset_auto),
+                optionItem -> setFormat(FormatItem.VIDEO_AUTO_QUALITY, playerData, onFormatSelected),
+                isPresetSelection && AutoQuality.isAuto(selectedFormat)));
 
         // Not with some HDR left: e.g. vp9+hdr shown and av01+hdr hidden on a device without an AV1 decoder
         if (isHdrHidden && !isHdrShown) {
@@ -443,6 +451,25 @@ public class AppDialogUtil {
         }
 
         return OptionCategory.from(MIN_VIDEO_HEIGHT_ID, OptionCategory.TYPE_RADIO_LIST, context.getString(R.string.min_video_resolution),
+                options);
+    }
+
+    /**
+     * The codecs the Auto preset prefers (see PlayerData#getAutoCodecOrder)
+     */
+    public static OptionCategory createAutoCodecOrderCategory(Context context) {
+        PlayerData playerData = PlayerData.instance(context);
+        List<OptionItem> options = new ArrayList<>();
+        int[] orders = {AutoQuality.ORDER_AV1_VP9_AVC, AutoQuality.ORDER_VP9_AV1_AVC, AutoQuality.ORDER_AVC_FIRST};
+        String[] titles = {"AV1, VP9, AVC", "VP9, AV1, AVC", "AVC, VP9, AV1"};
+
+        for (int i = 0; i < orders.length; i++) {
+            int order = orders[i];
+            options.add(UiOptionItem.from(titles[i], optionItem -> playerData.setAutoCodecOrder(order),
+                    playerData.getAutoCodecOrder() == order));
+        }
+
+        return OptionCategory.from(AUTO_CODEC_ORDER_ID, OptionCategory.TYPE_RADIO_LIST, context.getString(R.string.auto_codec_order),
                 options);
     }
 

@@ -20,6 +20,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerC
 import com.liskovsoft.smartyoutubetv2.common.autoframerate.ModeSyncManager;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.DeviceCapabilities;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.SubtitleManager.SubtitleStyle;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.AutoQuality;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.ExoFormatItem;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.MediaTrack;
@@ -104,6 +105,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
     private int mUiHideTimeoutSec;
     private int mSeekUiHideTimeoutMs;
     private int mMinVideoHeight;
+    private int mAutoCodecOrder;
     private boolean mIsSeekConfirmPauseEnabled;
     private boolean mIsClockEnabled;
     private boolean mIsGlobalClockEnabled;
@@ -285,6 +287,18 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
 
     public void setMinVideoHeight(int height) {
         mMinVideoHeight = height;
+        persistState();
+    }
+
+    /**
+     * The codecs the Auto preset prefers, of the same size and frame rate (see AutoQuality): one of AutoQuality's ORDER_ ones
+     */
+    public int getAutoCodecOrder() {
+        return mAutoCodecOrder;
+    }
+
+    public void setAutoCodecOrder(int order) {
+        mAutoCodecOrder = order;
         persistState();
     }
 
@@ -1306,6 +1320,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         mIsVideoOff = Helpers.parseBoolean(split, 64, isLegacyVideoOff);
         mSeekUiHideTimeoutMs = Helpers.parseInt(split, 65, SEEK_UI_HIDE_SAME_AS_CONTROLS);
         mMinVideoHeight = Helpers.parseInt(split, 66, MIN_VIDEO_HEIGHT_DEFAULT);
+        mAutoCodecOrder = Helpers.parseInt(split, 67, AutoQuality.ORDER_AV1_VP9_AVC);
         String[] keepMode = Helpers.splitData(mPrefs.getProfileData(AFR_KEEP_MODE_DATA));
         mIsAfrKeepModeEnabled = Helpers.parseBoolean(keepMode, 0, false);
         mAfrKeepModeMinRate = Helpers.parseInt(keepMode, 1, 0);
@@ -1351,7 +1366,8 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
                 mIsNumberKeySeekEnabled, mIsSkip24RateEnabled, mAfrPauseMs, mIsLiveChatEnabled, mLastSubtitleFormats, mLastSpeed, mRotationAngle,
                 mZoomPercents, mPlaybackMode, mAudioLanguage, mSubtitleLanguage, mEnabledSubtitlesPerChannel, mIsSubtitlesPerChannelEnabled,
                 mIsSpeedPerChannelEnabled, Helpers.mergeArray(mSpeeds.values().toArray()), mPitch, mIsSkipShortsEnabled, mLastAudioLanguages,
-                mIsVideoFlipEnabled, mIsAudioDelayEnabled, mIsSoundOff, mIsVideoOff, mSeekUiHideTimeoutMs, mMinVideoHeight
+                mIsVideoFlipEnabled, mIsAudioDelayEnabled, mIsSoundOff, mIsVideoOff, mSeekUiHideTimeoutMs, mMinVideoHeight,
+                mAutoCodecOrder
         ));
     }
 

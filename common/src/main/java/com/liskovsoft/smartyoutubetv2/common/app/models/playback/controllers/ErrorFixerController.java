@@ -71,6 +71,7 @@ import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.DisplaySizeDrops;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.FrameDropCodecs;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.SoundCodecs;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.TunnelingFallback;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.AutoQuality;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.ExoFormatItem;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.SubtitleTrack;
@@ -5029,7 +5030,38 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
      */
     @Nullable
     private FormatItem lowerVideoFormatToThroughput() {
-        return lowerVideoFormat(Integer.MAX_VALUE, FormatAttempts.getKeptUpKbps());
+        // The Auto preset (see AutoQuality): one size down, for this video only, unless the line is far too slow to play at all
+        boolean isAutoStep = isAutoRequested() && !FormatAttempts.isFarTooSlow();
+        FormatItem lower = isAutoStep ? lowerVideoFormat(Integer.MAX_VALUE, -1, true)
+                : lowerVideoFormat(Integer.MAX_VALUE, FormatAttempts.getKeptUpKbps(), false);
+
+        if (lower != null) {
+            tellLoweredForBuffering(lower);
+        }
+
+        return lower;
+    }
+
+    /**
+     * The Auto preset is asked for (see AutoQuality), whatever plays for this video
+     */
+    private boolean isAutoRequested() {
+        return !getPlayerData().isVideoOff() && AutoQuality.isAuto(getPlayerData().getFormat(FormatItem.TYPE_VIDEO));
+    }
+
+    /**
+     * E.g. "Buffering: lowered to 1440p for this video". Not a card's preview.
+     */
+    private void tellLoweredForBuffering(FormatItem lower) {
+        Context context = getContext();
+
+        if (context == null || isEmbedPlayer()) {
+            return;
+        }
+
+        int fps = Math.round(lower.getFrameRate());
+        String quality = getQualityHeight(lower) + "p" + (fps > 30 ? fps : "");
+        MessageHelpers.showLongMessage(context, context.getString(R.string.msg_lowered_for_buffering, quality));
     }
 
     /**
@@ -5064,17 +5096,18 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
      */
     @Nullable
     private FormatItem lowerVideoFormat(int maxSize) {
-        return lowerVideoFormat(maxSize, -1);
+        return lowerVideoFormat(maxSize, -1, false);
     }
 
     /**
      * See lowerVideoQuality(int), #lowerVideoQualityToThroughput
      *
      * @param keptUpKbps the bitrate the connection keeps up with, -1 for the next size down whatever it is
+     * @param isAutoStep the Auto preset's step (see #lowerVideoFormatToThroughput): the next size down to the user's minimum, not 720p
      * @return the format of the size down picked, of the stream's list, null for none
      */
     @Nullable
-    private FormatItem lowerVideoFormat(int maxSize, long keptUpKbps) {
+    private FormatItem lowerVideoFormat(int maxSize, long keptUpKbps, boolean isAutoStep) {
         if (getPlayer() == null) {
             return null;
         }
@@ -5093,7 +5126,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         int minHeight = getMinLoweredHeight(videoFormat);
         // 720p, or the user's minimum when higher: a step down for anything but the line's speed (e.g. a decoder's limit) stops there,
         // and one for the speed tries the same size at a lower frame rate first (see the loop below)
-        int fpsFirstHeight = Math.max(MIN_LOWERED_HEIGHT, minHeight);
+        int fpsFirstHeight = isAutoStep ? minHeight : Math.max(MIN_LOWERED_HEIGHT, minHeight);
 
         if (getQualityHeight(videoFormat) <= fpsFirstHeight && !isByThroughput) {
             return null;
@@ -5182,7 +5215,8 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         // And a reload of the video (see onNewVideo). Till another video.
         mVideoFallback = limit;
 
-        if (isByThroughput) {
+        // Not under the Auto preset: the next video starts at its best again
+        if (isByThroughput && !isAutoRequested()) {
             // The line's: the next videos start no higher for a while (see applyLineCap)
             mLineCap = limit;
             mLineCapMs = SystemClock.elapsedRealtime();
@@ -5207,7 +5241,8 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
 
         FormatItem requested = getPlayerData().getFormat(FormatItem.TYPE_VIDEO);
 
-        if (requested == null || getPlayerData().isVideoOff()) {
+        // The Auto preset starts each video at its best (see AutoQuality)
+        if (requested == null || getPlayerData().isVideoOff() || AutoQuality.isAuto(requested)) {
             return;
         }
 

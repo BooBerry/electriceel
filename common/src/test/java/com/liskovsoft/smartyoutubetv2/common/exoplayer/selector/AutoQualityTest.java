@@ -1,0 +1,89 @@
+package com.liskovsoft.smartyoutubetv2.common.exoplayer.selector;
+
+import com.google.android.exoplayer2.Format;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.MediaTrack;
+
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.annotation.Config;
+
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
+import static org.junit.Assert.assertTrue;
+
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 28)
+public class AutoQualityTest {
+    private static final MediaTrack AV1_4K60 = track("401", "av01.0.13M.08", 3840, 2160, 60, 20_000_000);
+    private static final MediaTrack VP9_4K60 = track("315", "vp09.00.51.08", 3840, 2160, 60, 25_000_000);
+    private static final MediaTrack VP9_4K30 = track("313", "vp09.00.51.08", 3840, 2160, 30, 18_000_000);
+    private static final MediaTrack VP9_4K60_HDR = track("337", "vp09.02.51.10.01.09.16.09.00", 3840, 2160, 60, 30_000_000);
+    private static final MediaTrack VP9_1440P60 = track("308", "vp09.00.50.08", 2560, 1440, 60, 13_000_000);
+    private static final MediaTrack AVC_1080P60 = track("299", "avc1.64002a", 1920, 1080, 60, 6_000_000);
+    private static final MediaTrack VP9_1080P60 = track("303", "vp09.00.41.08", 1920, 1080, 60, 4_000_000);
+
+    @Test
+    public void theBiggestThenTheFrameRate() {
+        assertSame(VP9_4K60, pick(Arrays.asList(VP9_1440P60, VP9_4K30, VP9_4K60), -1, false, AutoQuality.ORDER_AV1_VP9_AVC));
+        // 60 fps over the codec preferred
+        assertSame(VP9_4K60, pick(Arrays.asList(VP9_4K60, track("400", "av01.0.12M.08", 3840, 2160, 30, 10_000_000)), -1, false,
+                AutoQuality.ORDER_AV1_VP9_AVC));
+    }
+
+    @Test
+    public void theCodecPreferredOfTheSameSizeAndFrameRate() {
+        List<MediaTrack> tracks = Arrays.asList(VP9_4K60, AV1_4K60);
+        assertSame(AV1_4K60, pick(tracks, -1, false, AutoQuality.ORDER_AV1_VP9_AVC));
+        assertSame(VP9_4K60, pick(tracks, -1, false, AutoQuality.ORDER_VP9_AV1_AVC));
+
+        List<MediaTrack> fhd = Arrays.asList(VP9_1080P60, AVC_1080P60);
+        assertSame(AVC_1080P60, pick(fhd, -1, false, AutoQuality.ORDER_AVC_FIRST));
+        assertSame(VP9_1080P60, pick(fhd, -1, false, AutoQuality.ORDER_AV1_VP9_AVC));
+    }
+
+    @Test
+    public void hdrOnAnHdrDisplayOnly() {
+        List<MediaTrack> tracks = Arrays.asList(VP9_4K60, VP9_4K60_HDR);
+        assertSame(VP9_4K60_HDR, pick(tracks, -1, true, AutoQuality.ORDER_AV1_VP9_AVC));
+        assertSame(VP9_4K60, pick(tracks, -1, false, AutoQuality.ORDER_AV1_VP9_AVC));
+    }
+
+    @Test
+    public void theHigherBitrateOfTheSameCodec() {
+        MediaTrack lower = track("303", "vp09.00.41.08", 1920, 1080, 60, 3_000_000);
+        assertSame(VP9_1080P60, pick(Arrays.asList(lower, VP9_1080P60), -1, false, AutoQuality.ORDER_AV1_VP9_AVC));
+    }
+
+    @Test
+    public void noBiggerThanTheDisplayTheSmallestWhenNoneFits() {
+        assertSame(VP9_1080P60, pick(Arrays.asList(VP9_4K60, VP9_1440P60, VP9_1080P60), 1920, false, AutoQuality.ORDER_AV1_VP9_AVC));
+        assertSame(VP9_1440P60, pick(Arrays.asList(VP9_4K60, VP9_1440P60), 1280, false, AutoQuality.ORDER_AV1_VP9_AVC));
+        assertNull(pick(Collections.<MediaTrack>emptyList(), -1, false, AutoQuality.ORDER_AV1_VP9_AVC));
+    }
+
+    @Test
+    public void thePresetIsToldAndSurvivesItsSave() {
+        assertTrue(AutoQuality.isAuto(FormatItem.VIDEO_AUTO_QUALITY));
+        assertTrue(FormatItem.VIDEO_AUTO_QUALITY.isPreset());
+        ExoFormatItem restored = ExoFormatItem.from(FormatItem.VIDEO_AUTO_QUALITY.toString());
+        assertTrue(AutoQuality.isAuto(restored));
+        assertTrue(FormatItem.VIDEO_AUTO_QUALITY.equals(restored));
+        assertFalse(AutoQuality.isAuto(FormatItem.VIDEO_4K_VP9_60));
+    }
+
+    private static MediaTrack pick(List<MediaTrack> tracks, int maxSize, boolean isHdrDisplay, int order) {
+        return AutoQuality.pick(tracks, maxSize, isHdrDisplay, order);
+    }
+
+    private static MediaTrack track(String id, String codecs, int width, int height, float fps, int bitrate) {
+        MediaTrack track = MediaTrack.forRendererIndex(TrackSelectorManager.RENDERER_INDEX_VIDEO);
+        track.format = Format.createVideoSampleFormat(id, null, codecs, bitrate, Format.NO_VALUE, width, height, fps, null, null);
+        return track;
+    }
+}

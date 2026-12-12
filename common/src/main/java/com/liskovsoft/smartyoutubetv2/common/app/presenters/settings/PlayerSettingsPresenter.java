@@ -204,6 +204,7 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
      */
     public void appendVideoRows(SettingsRows settingsPresenter) {
         appendVideoPresetsCategory(settingsPresenter);
+        settingsPresenter.appendCategory(AppDialogUtil.createAutoCodecOrderCategory(getContext()));
         appendVideoBufferCategory(settingsPresenter);
         appendLiveBufferCategory(settingsPresenter);
         appendMinVideoHeightCategory(settingsPresenter);

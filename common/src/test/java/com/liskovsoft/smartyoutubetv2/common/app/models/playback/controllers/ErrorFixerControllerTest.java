@@ -3929,6 +3929,67 @@ public class ErrorFixerControllerTest {
     }
 
     /**
+     * The Auto preset: stalls lower one size, not to what the line keeps up with, and the next video starts at its best again
+     */
+    @Test
+    public void autoStallsLowerOneSizeForThisVideoOnly() throws Exception {
+        FormatItem saved = getPlayerData().getFormat(FormatItem.TYPE_VIDEO);
+        getPlayerData().setFormat(FormatItem.VIDEO_AUTO_QUALITY);
+
+        try {
+            // 6 Mbps: by the line's speed it would be 1080p (4 Mbps)
+            playingAt(18_000_000, 6_000);
+            Video first = video("0N4ujc0HJus");
+            TestController controller = new TestController(first, BITRATES, BITRATES.get(0));
+            controller.onNewVideo(first);
+            controller.onPlay();
+            PlayerFailure failure = PlayerFailure.create(RuntimeEnvironment.getApplication(), PlaybackHealth.KIND_STALLS);
+            controller.onHealthFailure(PlaybackHealth.KIND_STALLS, failure);
+            assertEquals(1440, getPlayerData().getTempVideoFormat().getHeight());
+            assertEquals("Buffering: lowered to 1440p for this video", ShadowToast.getTextOfLatestToast());
+
+            getPlayerData().setTempVideoFormat(null);
+            controller.mVideo = video("jNQXAC9IVRw");
+            controller.onNewVideo(controller.mVideo);
+            assertNull(getPlayerData().getTempVideoFormat());
+        } finally {
+            getPlayerData().setFormat(saved);
+            getPlayerData().setTempVideoFormat(null);
+            FormatAttempts.end(RuntimeEnvironment.getApplication());
+        }
+    }
+
+    /**
+     * The Auto preset on a line far too slow to play the format at all (see FormatAttempts#isFarTooSlow): to what the line keeps up
+     * with at once, and still not for the next video
+     */
+    @Test
+    public void autoFarTooSlowLowersToTheLine() throws Exception {
+        FormatItem saved = getPlayerData().getFormat(FormatItem.TYPE_VIDEO);
+        getPlayerData().setFormat(FormatItem.VIDEO_AUTO_QUALITY);
+
+        try {
+            playingAt(18_000_000, 2_500);
+            Video first = video("0N4ujc0HJus");
+            TestController controller = new TestController(first, BITRATES, BITRATES.get(0));
+            controller.onNewVideo(first);
+            controller.onPlay();
+            PlayerFailure failure = PlayerFailure.create(RuntimeEnvironment.getApplication(), PlaybackHealth.KIND_STALLS);
+            controller.onHealthFailure(PlaybackHealth.KIND_STALLS, failure);
+            assertEquals(720, getPlayerData().getTempVideoFormat().getHeight());
+
+            getPlayerData().setTempVideoFormat(null);
+            controller.mVideo = video("jNQXAC9IVRw");
+            controller.onNewVideo(controller.mVideo);
+            assertNull(getPlayerData().getTempVideoFormat());
+        } finally {
+            getPlayerData().setFormat(saved);
+            getPlayerData().setTempVideoFormat(null);
+            FormatAttempts.end(RuntimeEnvironment.getApplication());
+        }
+    }
+
+    /**
      * A 4K video went to 360p at its first stall, and played at 4K with no stall once the user put it back. The minimum, 720p by
      * default: never lower than it, the smallest of it when the line keeps up with none.
      */
