@@ -69,9 +69,15 @@ public class QualityBadgesRowTest {
         PlayerTweaksData.instance(RuntimeEnvironment.getApplication()).setPlayerBadgesEnabled(true);
     }
 
+    /**
+     * Right under the info line, the chapter's title under them (see MaxControlsVideoPlayerGlue#setSeekPreviewTitle)
+     */
     @Test
-    public void modern_aChipEachUnderTheTitleAndInfo_inTheirOrder() {
+    public void modern_aChipEachUnderTheTitleAndInfo_inTheirOrder_theChapterUnderThem() {
         open(true, true);
+        TextView chapter = mHolder.view.findViewById(androidx.leanback.R.id.lb_details_description_body);
+        chapter.setText("Lost Day 1");
+        chapter.setVisibility(View.VISIBLE);
 
         mHolder.setQualityBadges(BADGES_4K);
         layout();
@@ -80,11 +86,12 @@ public class QualityBadgesRowTest {
         assertEquals(View.VISIBLE, row.getVisibility());
         assertEquals(BADGES_4K, texts(row));
 
-        View dock = mHolder.view.findViewById(R.id.description_dock);
-        assertTrue("the title and info laid out", dock.getHeight() > 0);
-        assertSame("with the title and info", dock.getParent(), row.getParent());
-        assertTrue("under them", row.getTop() >= dock.getBottom());
-        assertEquals("at their start", dock.getLeft(), row.getLeft());
+        View info = mHolder.view.findViewById(androidx.leanback.R.id.lb_details_description_subtitle);
+        assertTrue("the title and info laid out", info.getHeight() > 0);
+        assertSame("with the title and info", info.getParent(), row.getParent());
+        assertTrue("under the info", row.getTop() >= info.getBottom());
+        assertTrue("above the chapter", chapter.getTop() >= row.getBottom());
+        assertEquals("at their start", info.getLeft(), row.getLeft());
         assertTrue("the chips side by side", row.getChildAt(1).getLeft() >= row.getChildAt(0).getRight());
     }
 

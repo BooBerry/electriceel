@@ -31,6 +31,7 @@ import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.view.ViewGroup;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import androidx.annotation.ColorInt;
 import androidx.annotation.Nullable;
@@ -639,9 +640,35 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
             if (mDescriptionViewHolder != null) {
                 mDescriptionDock.addView(mDescriptionViewHolder.view);
             }
+            putQualityBadgesUnderInfo();
             mThumbsBar = (ThumbsBar) rootView.findViewById(R.id.thumbs_row);
             mThumbsBarTitle = (TextView) rootView.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.thumbs_row_title);
             mThumbsBarWrapper = (ViewGroup) rootView.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.thumbs_row_wrapper);
+        }
+
+        /**
+         * The modern skin's badges right under the title and info, the chapter's title under them (see
+         * MaxControlsVideoPlayerGlue#setSeekPreviewTitle): the badges are of the video, the chapter of where it plays
+         */
+        private void putQualityBadgesUnderInfo() {
+            if (mQualityBadges == null || !(mDescriptionViewHolder instanceof AbstractDetailsDescriptionPresenter.ViewHolder)) {
+                return;
+            }
+
+            TextView subtitle = ((AbstractDetailsDescriptionPresenter.ViewHolder) mDescriptionViewHolder).getSubtitle();
+
+            if (subtitle == null || !(subtitle.getParent() instanceof LinearLayout)) {
+                return;
+            }
+
+            LinearLayout description = (LinearLayout) subtitle.getParent();
+            ViewGroup.MarginLayoutParams oldParams = (ViewGroup.MarginLayoutParams) mQualityBadges.getLayoutParams();
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT);
+            params.topMargin = oldParams != null ? oldParams.topMargin : 0;
+
+            ((ViewGroup) mQualityBadges.getParent()).removeView(mQualityBadges);
+            description.addView(mQualityBadges, description.indexOfChild(subtitle) + 1, params);
         }
 
         /**
