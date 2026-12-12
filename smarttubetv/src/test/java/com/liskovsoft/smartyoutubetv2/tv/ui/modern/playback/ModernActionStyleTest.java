@@ -46,23 +46,24 @@ public class ModernActionStyleTest {
         int avatar = startOrder(R.id.action_channel);
         int description = startOrder(R.id.action_info);
         int subscription = startOrder(R.id.action_subscribe);
-        org.junit.Assert.assertTrue(avatar < description && description < subscription);
+        assertEquals(avatar + 1, description);
+        assertEquals(description + 1, subscription);
     }
 
     /**
-     * The time codes of the description: next to the description, a table of contents icon
+     * The time codes of the description: after the subscription, a table of contents icon
      */
     @Test
-    public void timestamps_nextToTheDescription() {
+    public void timestamps_afterSubscription() {
         assertEquals(ModernActionStyle.GROUP_LEFT, ModernActionStyle.groupOf(R.id.action_timestamps, false));
         assertEquals(R.drawable.modern_ic_timestamps, ModernActionStyle.iconOf(R.id.action_timestamps, false));
         assertEquals(R.drawable.modern_ic_timestamps, ModernActionStyle.iconOf(R.id.action_timestamps, true));
-        assertEquals(startOrder(R.id.action_info) + 1, startOrder(R.id.action_timestamps));
+        assertEquals(startOrder(R.id.action_subscribe) + 1, startOrder(R.id.action_timestamps));
         assertEquals(startOrder(R.id.action_timestamps) + 1, startOrder(R.id.action_video_links));
     }
 
     /**
-     * The links of the description to other videos: after the timestamps, before the subscription, a stack of videos icon
+     * The links of the description to other videos: after the timestamps, a stack of videos icon
      */
     @Test
     public void videoLinks_afterTheTimestamps() {
@@ -70,7 +71,6 @@ public class ModernActionStyleTest {
         assertEquals(R.drawable.modern_ic_video_links, ModernActionStyle.iconOf(R.id.action_video_links, false));
         assertEquals(R.drawable.modern_ic_video_links, ModernActionStyle.iconOf(R.id.action_video_links, true));
         assertEquals(startOrder(R.id.action_timestamps) + 1, startOrder(R.id.action_video_links));
-        assertEquals(startOrder(R.id.action_video_links) + 1, startOrder(R.id.action_subscribe));
     }
 
     /**

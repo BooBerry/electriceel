@@ -33,7 +33,7 @@ public final class PlayerButtons {
     public static final int CLASSIC_TOP_ROW = 0;
     public static final int CLASSIC_BOTTOM_ROW = 1;
     /**
-     * The modern player's start pill: avatar, description, timestamps, video links, subscription, auto-play, next frame
+     * The modern player's start pill: avatar, description, subscription, timestamps, video links, auto-play, next frame
      */
     public static final int MODERN_LEFT = 0;
     /**
@@ -79,7 +79,7 @@ public final class PlayerButtons {
                             PlayerTweaksData.PLAYER_BUTTON_CONTENT_BLOCK, PlayerTweaksData.PLAYER_BUTTON_VIDEO_STATS))),
             Collections.unmodifiableList(Arrays.asList(
                     new Row(R.string.player_buttons_left, PlayerTweaksData.PLAYER_BUTTON_OPEN_CHANNEL, PlayerTweaksData.PLAYER_BUTTON_VIDEO_INFO,
-                            PlayerTweaksData.PLAYER_BUTTON_TIMESTAMPS, PlayerTweaksData.PLAYER_BUTTON_VIDEO_LINKS, PlayerTweaksData.PLAYER_BUTTON_SUBSCRIBE,
+                            PlayerTweaksData.PLAYER_BUTTON_SUBSCRIBE, PlayerTweaksData.PLAYER_BUTTON_TIMESTAMPS, PlayerTweaksData.PLAYER_BUTTON_VIDEO_LINKS,
                             PlayerTweaksData.PLAYER_BUTTON_REPEAT_MODE, PlayerTweaksData.PLAYER_BUTTON_NEXT_FRAME),
                     new Row(R.string.player_buttons_social, PlayerTweaksData.PLAYER_BUTTON_LIKE, PlayerTweaksData.PLAYER_BUTTON_DISLIKE,
                             PlayerTweaksData.PLAYER_BUTTON_ADD_TO_PLAYLIST, PlayerTweaksData.PLAYER_BUTTON_PLAYBACK_QUEUE, PlayerTweaksData.PLAYER_BUTTON_CHAT,
