@@ -101,6 +101,7 @@ import com.liskovsoft.youtubeapi.service.internal.MediaServiceData;
 
 import java.io.IOException;
 import java.io.UnsupportedEncodingException;
+import java.io.File;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -150,7 +151,7 @@ public class Utils {
             new float[] {0.25f, 0.5f, 0.75f, 1.0f, 1.25f, 1.5f, 1.75f, 2.0f, 2.25f, 2.5f, 2.75f, 3.0f, 3.25f, 3.5f, 3.75f, 4.0f};
     private static Boolean sGlobalVolumeFixed;
     private static int sCurrentVolume = -1;
-    private static final Runnable sForceFinishTheApp = () -> Runtime.getRuntime().exit(0);
+    private static Runnable sForceFinishTheApp;
 
     public static void displayShareVideoDialog(Context context, String videoId) {
         displayShareVideoDialog(context, videoId, 0);
@@ -1129,12 +1130,39 @@ public class Utils {
      */
     public static void forceFinishTheApp(Context context) {
         persistData(context);
+        Context appContext = context.getApplicationContext();
+        removeCallbacks(sForceFinishTheApp);
+        sForceFinishTheApp = () -> {
+            waitForSettingsWritten(appContext);
+            Runtime.getRuntime().exit(0);
+        };
         postDelayed(sForceFinishTheApp, 1_000);
     }
 
     public static void cancelFinishTheApp(Context context) {
         ViewManager.instance(context).cancelOnFinish();
         removeCallbacks(sForceFinishTheApp);
+    }
+
+    /**
+     * FIX: the settings are written to the disk after they're saved (apply), and the exit ended a write going on: the file read at
+     * the next start was the one before, e.g. the auto frame rate toggled just before as it was. A commit waits for the writes before
+     * it.
+     */
+    private static void waitForSettingsWritten(Context context) {
+        File[] files = new File(context.getApplicationInfo().dataDir, "shared_prefs").listFiles();
+
+        if (files == null) {
+            return;
+        }
+
+        for (File file : files) {
+            String name = file.getName();
+
+            if (name.endsWith(".xml")) {
+                context.getSharedPreferences(name.substring(0, name.length() - 4), Context.MODE_PRIVATE).edit().commit();
+            }
+        }
     }
 
     private static void startReceiver(Context context, String receiverClassName) {
