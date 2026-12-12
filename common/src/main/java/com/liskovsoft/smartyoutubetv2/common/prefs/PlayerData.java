@@ -214,9 +214,9 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
     }
 
     /**
-     * A saved HDR preset the device can't play in HDR (e.g. vp9+hdr on a Shield, saved before such presets were hidden, see
-     * Utils#isHdrUndecodable) becomes the SDR one of its size and frame rate: the one it plays, now shown checked among the
-     * presets. Saved with the next change, as the legacy sound off is (see restoreState): a save unasked would write the values
+     * A saved preset the device can't play becomes the one it plays (see Utils#getPlayablePreset), now shown checked among the
+     * presets: an HDR one not played in HDR (e.g. vp9+hdr on a Shield, saved before such presets were hidden) the SDR one, an AV1 one
+     * without an AV1 decoder (a backup of another device restored) the VP9 one. Saved with the next change, as the legacy sound off is (see restoreState): a save unasked would write the values
      * never saved too, and the storage sync would take them for changes (see PendingSave). Each time the saved one is read again
      * (see onProfileChanged, onProfileDataSynced).
      */
@@ -225,10 +225,10 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
             return;
         }
 
-        FormatItem sdrPreset = Utils.getSdrPreset(mVideoFormat);
+        FormatItem playablePreset = Utils.getPlayablePreset(mVideoFormat);
 
-        if (sdrPreset != null) {
-            mVideoFormat = sdrPreset;
+        if (playablePreset != null) {
+            mVideoFormat = playablePreset;
         }
     }
 

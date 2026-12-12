@@ -104,6 +104,7 @@ import java.io.UnsupportedEncodingException;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.function.Predicate;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
@@ -900,40 +901,87 @@ public class Utils {
     }
 
     /**
-     * The SDR preset of the same codec, size and frame rate as an HDR preset no hardware decoder plays in HDR (see
-     * isHdrUndecodable): the one the player plays for it, e.g. (4K) 2160p 60fps vp9 for its vp9+hdr on a Shield. Null for any other
-     * format, and when the SDR one isn't supported either.
+     * The preset the player plays for a saved one the device can't: an HDR one no hardware decoder plays in HDR, its SDR one of the
+     * same codec, size and frame rate (e.g. (4K) 2160p 60fps vp9 for its vp9+hdr on a Shield); an AV1 one without an AV1 decoder of its
+     * size (a settings backup of a Google TV Streamer restored on a Shield), the VP9 one of its size and frame rate, in HDR where it's
+     * played in HDR, or the nearest below. Null for any other format, and when none is supported either.
      */
     @Nullable
-    public static FormatItem getSdrPreset(@Nullable FormatItem format) {
+    public static FormatItem getPlayablePreset(@Nullable FormatItem format) {
+        return getPlayablePreset(format, AppDataSourceManager.instance().getVideoPresets(), Utils::isPresetSupported);
+    }
+
+    @Nullable
+    static FormatItem getPlayablePreset(@Nullable FormatItem format, VideoPreset[] presets, Predicate<VideoPreset> isSupported) {
         if (format == null || !format.isPreset()) {
             return null;
         }
 
-        VideoPreset[] presets = AppDataSourceManager.instance().getVideoPresets();
-        VideoPreset hdrPreset = null;
+        VideoPreset saved = null;
 
         for (VideoPreset preset : presets) {
-            if (preset.isHdrPreset() && format.equals(preset.format)) {
-                hdrPreset = preset;
+            if (preset.format != null && format.equals(preset.format)) {
+                saved = preset;
                 break;
             }
         }
 
-        if (hdrPreset == null || !isHdrUndecodable(hdrPreset)) {
+        if (saved == null || isSupported.test(saved)) {
             return null;
         }
 
-        for (VideoPreset preset : presets) {
-            if (preset.format != null && !preset.isHdrPreset() && preset.isVP9Preset() == hdrPreset.isVP9Preset()
-                    && preset.isAV1Preset() == hdrPreset.isAV1Preset() && preset.getWidth() == hdrPreset.getWidth()
-                    && preset.getHeight() == hdrPreset.getHeight() && preset.format.getFrameRate() == hdrPreset.format.getFrameRate()
-                    && isPresetSupported(preset)) {
-                return preset.format;
+        // Its codec in SDR first: an HDR one the decoder plays in SDR only
+        if (saved.isHdrPreset()) {
+            VideoPreset result = findPreset(presets, isSupported, saved, saved.isAV1Preset(), false, false);
+
+            if (result != null) {
+                return result.format;
             }
         }
 
-        return null;
+        if (!saved.isAV1Preset()) {
+            return null;
+        }
+
+        VideoPreset result = saved.isHdrPreset() ? findPreset(presets, isSupported, saved, false, true, true) : null;
+
+        if (result == null) {
+            result = findPreset(presets, isSupported, saved, false, false, true);
+        }
+
+        return result != null ? result.format : null;
+    }
+
+    /**
+     * The preset of a codec (AV1 or VP9), HDR or SDR, the size and frame rate of the one given; or, if lower ones count, the largest
+     * below them
+     */
+    @Nullable
+    private static VideoPreset findPreset(VideoPreset[] presets, Predicate<VideoPreset> isSupported, VideoPreset saved, boolean isAV1,
+                                          boolean isHdr, boolean isLowerAllowed) {
+        VideoPreset result = null;
+        float fps = saved.format.getFrameRate();
+
+        for (VideoPreset preset : presets) {
+            if (preset.format == null || preset.isAV1Preset() != isAV1 || (!isAV1 && !preset.isVP9Preset())
+                    || preset.isHdrPreset() != isHdr || !isSupported.test(preset)) {
+                continue;
+            }
+
+            float presetFps = preset.format.getFrameRate();
+
+            if (preset.getHeight() == saved.getHeight() && presetFps == fps) {
+                return preset;
+            }
+
+            if (isLowerAllowed && preset.getHeight() <= saved.getHeight() && presetFps <= fps && (result == null
+                    || preset.getHeight() > result.getHeight()
+                    || (preset.getHeight() == result.getHeight() && presetFps > result.format.getFrameRate()))) {
+                result = preset;
+            }
+        }
+
+        return result;
     }
 
     /**
