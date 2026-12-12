@@ -61,6 +61,7 @@ import com.liskovsoft.smartyoutubetv2.common.exoplayer.errors.LiveSegmentsGone;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.errors.TrackErrorFixer;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.CensoredWords.Range;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.FrameDropCodecs;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.FrameRateMeter;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.FrameStepper;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.KeyframeResume;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.RangeMuter;
@@ -1682,7 +1683,21 @@ public class ExoPlayerController implements Player.EventListener {
     }
 
     public FormatItem getVideoFormat() {
-        return getSelectedFormat(TrackSelectorManager.RENDERER_INDEX_VIDEO);
+        FormatItem format = getSelectedFormat(TrackSelectorManager.RENDERER_INDEX_VIDEO);
+        FrameRateMeter meter = FrameRateMeter.of(mVideoRenderer);
+
+        if (meter != null && format instanceof ExoFormatItem) {
+            ((ExoFormatItem) format).setMeasuredFrameRate(meter.getFrameRate(format.getFormatId(), getFormatFrameRate(format)));
+        }
+
+        return format;
+    }
+
+    /**
+     * The format's own frame rate (see Format#frameRate), -1 if not known: FormatItem#getFrameRate takes 30 then
+     */
+    private static float getFormatFrameRate(FormatItem format) {
+        return format.getTrack() != null && format.getTrack().format != null ? format.getTrack().format.frameRate : -1;
     }
 
     public FormatItem getAudioFormat() {

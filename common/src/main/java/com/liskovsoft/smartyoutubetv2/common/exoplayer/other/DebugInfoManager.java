@@ -1,8 +1,10 @@
 package com.liskovsoft.smartyoutubetv2.common.exoplayer.other;
 
 import android.annotation.SuppressLint;
+import android.app.Activity;
 import android.annotation.TargetApi;
 import android.content.Context;
+import android.content.ContextWrapper;
 import android.graphics.Color;
 import android.hardware.display.DisplayManager;
 import android.net.Uri;
@@ -13,6 +15,7 @@ import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowManager;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.util.Pair;
@@ -413,6 +416,10 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
         String modeSwitch = AfrStatus.getModeSwitch();
         appendRow("AFR mode switch", modeSwitch != null ? modeSwitch : "None");
 
+        // 59.94 or 60 fps: YouTube tells both as 60 (see FrameRateMeter)
+        String frameRate = getAfrFrameRate();
+        appendRow("AFR frame rate", frameRate != null ? frameRate : NOT_AVAILABLE);
+
         MediaCodecVideoRenderer renderer = mVideoRenderer;
 
         // The app tells the surface its frame rate on Android 12+ only (see AutoFrameRateController#getFrameRateHint). Only for a
@@ -434,8 +441,34 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
             appendRow("Surface frame rate", surfaceFrameRate);
         }
 
+        // Android 14+ ignores the window's mode while a panel over the player closes: its refresh rate keeps the display's (see
+        // UhdHelper#syncPreferredRefreshRate)
+        Activity activity = VERSION.SDK_INT >= 34 ? getActivity(mContext) : null;
+
+        if (activity != null) {
+            WindowManager.LayoutParams params = activity.getWindow().getAttributes();
+            appendRow("Rate when panels close", AfrStatus.describePanelRefreshRate(params.preferredDisplayModeId,
+                    params.preferredRefreshRate));
+        }
+
         String match = getAfrMatch();
         appendRow("AFR status", match != null ? match : NOT_AVAILABLE);
+    }
+
+    /**
+     * The activity of the context (a view's may wrap it, e.g. for a theme), null if none
+     */
+    @Nullable
+    private static Activity getActivity(Context context) {
+        while (context instanceof ContextWrapper) {
+            if (context instanceof Activity) {
+                return (Activity) context;
+            }
+
+            context = ((ContextWrapper) context).getBaseContext();
+        }
+
+        return null;
     }
 
     /**
@@ -452,8 +485,28 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
     }
 
     /**
-     * See AfrStatus#describeMatch. The frame rate as the AFR takes it (corrected if the user turned the fps correction on), at the
-     * playback speed.<br/>
+     * See AfrStatus#describeFrameRate
+     */
+    @Nullable
+    private String getAfrFrameRate() {
+        Format video = mPlayer.getVideoFormat();
+
+        return video != null ? AfrStatus.describeFrameRate(video.frameRate, getMeasuredFrameRate(video),
+                PlayerData.instance(mContext).isAfrFpsCorrectionEnabled()) : null;
+    }
+
+    /**
+     * Timed from the video's frames (see FrameRateMeter): 0 if not known, -1 if not timed
+     */
+    private float getMeasuredFrameRate(Format video) {
+        FrameRateMeter meter = FrameRateMeter.of(mVideoRenderer);
+
+        return meter != null ? meter.getFrameRate(video.id, video.frameRate) : -1;
+    }
+
+    /**
+     * See AfrStatus#describeMatch. The frame rate as the AFR takes it (timed from the frames, or corrected if the user turned the fps
+     * correction on, see AutoFrameRateHelper#getPlayFrameRate), at the playback speed.<br/>
      * FIX: the display's mode as read for the rows above (see mCurrentMode), not read from the system a second time each second
      */
     @Nullable
@@ -465,8 +518,8 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
             return null;
         }
 
-        float frameRate = AutoFrameRateHelper.getCorrectedFrameRate(video.frameRate, PlayerData.instance(mContext).isAfrFpsCorrectionEnabled())
-                * mPlayer.getPlaybackParameters().speed;
+        float frameRate = AutoFrameRateHelper.getPlayFrameRate(video.frameRate, getMeasuredFrameRate(video),
+                PlayerData.instance(mContext).isAfrFpsCorrectionEnabled()) * mPlayer.getPlaybackParameters().speed;
 
         return AfrStatus.describeMatch(frameRate, mode.getRefreshRate());
     }

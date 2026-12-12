@@ -26,8 +26,8 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * The AFR rows of the stats overlay: all of them with the AFR on, its status alone with it off. On Android 12+, where each of them can
- * show (Match content frame rate and Surface frame rate from 12).
+ * The AFR rows of the stats overlay: all of them with the AFR on, its status alone with it off. On Android 14, where each of them can
+ * show (Match content frame rate and Surface frame rate from 12, Rate when panels close from 14).
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34)
@@ -67,8 +67,8 @@ public class DebugInfoManagerAfrTest {
 
         appendAfrInfo();
 
-        assertEquals(Arrays.asList("AFR backend", "Match content frame rate", "AFR mode switch", "Surface frame rate", "AFR status"),
-                column("column1"));
+        assertEquals(Arrays.asList("AFR backend", "Match content frame rate", "AFR mode switch", "AFR frame rate", "Surface frame rate",
+                "Rate when panels close", "AFR status"), column("column1"));
     }
 
     private void appendAfrInfo() throws Exception {

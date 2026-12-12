@@ -245,6 +245,11 @@ public class DiagnosticsReportTest {
         assertTrue(settings.getJSONObject("video").has("tunneledPlayback"));
         assertTrue(settings.getJSONObject("audio").has("delayMs"));
         assertTrue(settings.getJSONObject("autoFrameRate").has("enabled"));
+        // What may skip the AFR for a video, or keep the display's mode after it
+        for (String option : Arrays.asList("pauseAuto", "doubleRefreshRate", "skip24", "skipShorts", "skipFrameRates", "skipRefreshRates",
+                "keepMode", "keepModeMinRate")) {
+            assertTrue(option, settings.getJSONObject("autoFrameRate").has(option));
+        }
     }
 
     /**

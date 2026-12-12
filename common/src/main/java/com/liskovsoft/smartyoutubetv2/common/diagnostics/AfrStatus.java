@@ -4,6 +4,7 @@ import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 
 import com.google.android.exoplayer2.video.VideoFrameRateHint;
+import com.liskovsoft.smartyoutubetv2.common.autoframerate.AutoFrameRateHelper;
 import com.liskovsoft.smartyoutubetv2.common.autoframerate.internal.DisplaySyncHelper;
 import com.liskovsoft.smartyoutubetv2.common.autoframerate.internal.UhdHelper;
 
@@ -83,6 +84,53 @@ public final class AfrStatus {
         }
 
         return String.format(Locale.US, "Not engaged: %s (judder)", rates);
+    }
+
+    /**
+     * The frame rate the AFR plays the video at, and what it's from (see AutoFrameRateHelper#getPlayFrameRate): e.g. "59.94 fps (timed)",
+     * "60 fps (YouTube)", "59.94 fps (YouTube 60, Fix fps)". Null when not known.
+     *
+     * @param frameRate the format's
+     * @param measuredFrameRate timed from the video's frames (see FrameRateMeter), 0 or less if not
+     */
+    @Nullable
+    public static String describeFrameRate(float frameRate, float measuredFrameRate, boolean isFpsCorrectionEnabled) {
+        if (!(frameRate > 0)) {
+            return null;
+        }
+
+        float playFrameRate = AutoFrameRateHelper.getPlayFrameRate(frameRate, measuredFrameRate, isFpsCorrectionEnabled);
+        String rate = UhdHelper.formatRate(playFrameRate) + " fps";
+
+        if (measuredFrameRate > 0 && playFrameRate == measuredFrameRate) {
+            return rate + " (timed)";
+        }
+
+        if (playFrameRate != AutoFrameRateHelper.toExactFrameRate(frameRate)) {
+            return rate + " (YouTube " + UhdHelper.formatRate(frameRate) + ", Fix fps)";
+        }
+
+        return rate + " (YouTube)";
+    }
+
+    /**
+     * Whether the player's window keeps the video's refresh rate while a panel over it closes (Android 14+, see
+     * UhdHelper#syncPreferredRefreshRate)
+     *
+     * @param modeId the display mode the window asks for, 0 for none
+     * @param refreshRate the refresh rate the window asks for, 0 for none
+     */
+    public static String describePanelRefreshRate(int modeId, float refreshRate) {
+        if (modeId == 0) {
+            return "Not needed";
+        }
+
+        if (refreshRate > 0) {
+            return "Kept at " + UhdHelper.formatRate(refreshRate) + " Hz";
+        }
+
+        // e.g. a 4K mode on a display whose default is 1080p: a rate alone would be the default's size
+        return "Not kept: not the default size";
     }
 
     /**

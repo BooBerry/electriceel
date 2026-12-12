@@ -27,6 +27,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.SearchPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.SplashPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.base.BasePresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.AppUpdatePresenter;
+import com.liskovsoft.smartyoutubetv2.common.autoframerate.ModeSyncManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.MotherActivity;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
@@ -409,6 +410,10 @@ public class ViewManager {
             mIsFinished = true;
 
             mActivityStack.clear();
+
+            // FIX: the mode kept after the player is the app's run's: the process outlives the exit, and the next launch switched the
+            // display to the last video's mode before anything played (one after the process was ended didn't)
+            ModeSyncManager.instance().clearKeptMode();
 
             ((MotherActivity) activity).finishReally();
 

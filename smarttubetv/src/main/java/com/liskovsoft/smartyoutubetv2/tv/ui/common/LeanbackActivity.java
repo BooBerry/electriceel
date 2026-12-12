@@ -40,6 +40,13 @@ public abstract class LeanbackActivity extends MotherActivity {
         super.onCreate(savedInstanceState);
         mBackgroundManager = new UriBackgroundManager(this);
         mModeSyncManager = ModeSyncManager.instance();
+        if (this instanceof PlaybackActivity) {
+            // Starts on the mode kept, if any: the AFR's from then on
+            mModeSyncManager.startPlayer(this);
+        } else {
+            // Asks for the video's mode kept after the player, if any. Not the player: its mode is the AFR's.
+            mModeSyncManager.register(this);
+        }
         mDoubleBackManager = new DoubleBackManager2(this);
         mGlobalKeyTranslator = this instanceof PlaybackActivity ?
                 new PlayerKeyTranslator(this) :
@@ -88,8 +95,6 @@ public abstract class LeanbackActivity extends MotherActivity {
 
         mGlobalKeyTranslator.apply(); // adapt to state changes (like enter/exit from PIP mode)
 
-        mModeSyncManager.restore(this);
-
         // Replaced by the activity of another skin (see Skins)
         if (!isFinishing()) {
             getViewManager().addTop(this);
@@ -132,6 +137,7 @@ public abstract class LeanbackActivity extends MotherActivity {
     protected void onDestroy() {
         super.onDestroy();
         mBackgroundManager.onDestroy();
+        mModeSyncManager.unregister(this);
     }
 
     @Override

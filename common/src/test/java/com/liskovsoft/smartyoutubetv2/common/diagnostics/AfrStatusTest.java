@@ -54,6 +54,38 @@ public class AfrStatusTest {
     }
 
     /**
+     * The rate timed from the frames (see FrameRateMeter) is the one played at, the fps correction's or not: 60 fps told is 59.94 or
+     * 60. Not one of another rate than told (e.g. another format's), nor none.
+     */
+    @Test
+    public void theFrameRateTimedIsTheOnePlayedAt() {
+        float ntsc60 = 60_000f / 1_001f;
+
+        assertEquals(60f, AutoFrameRateHelper.getPlayFrameRate(60f, 60f, true), 0);
+        assertEquals(59.94f, AutoFrameRateHelper.getPlayFrameRate(60f, 59.94f, false), 0);
+        assertEquals(29.97f, AutoFrameRateHelper.getPlayFrameRate(30f, 29.97f, false), 0);
+        assertEquals(23.976f, AutoFrameRateHelper.getPlayFrameRate(24f, 23.976f, true), 0);
+        assertEquals(60f, AutoFrameRateHelper.getPlayFrameRate(59f, 60f, true), 0);
+        // Of another rate: as told
+        assertEquals(ntsc60, AutoFrameRateHelper.getPlayFrameRate(60f, 30f, true), 0);
+        assertEquals(60f, AutoFrameRateHelper.getPlayFrameRate(60f, 50f, false), 0);
+        // Not timed (yet)
+        assertEquals(ntsc60, AutoFrameRateHelper.getPlayFrameRate(60f, 0, true), 0);
+        assertEquals(60f, AutoFrameRateHelper.getPlayFrameRate(60f, -1, false), 0);
+    }
+
+    @Test
+    public void theFrameRateRowSaysWhatTheRateIsFrom() {
+        assertEquals("59.94 fps (timed)", AfrStatus.describeFrameRate(60f, 59.94f, true));
+        assertEquals("60 fps (timed)", AfrStatus.describeFrameRate(60f, 60f, true));
+        assertEquals("60 fps (YouTube)", AfrStatus.describeFrameRate(60f, 0, false));
+        assertEquals("59.94 fps (YouTube 60, Fix fps)", AfrStatus.describeFrameRate(60f, -1, true));
+        assertEquals("59.94 fps (YouTube)", AfrStatus.describeFrameRate(59f, 0, false));
+        assertEquals("25 fps (YouTube)", AfrStatus.describeFrameRate(25f, 0, true));
+        assertNull(AfrStatus.describeFrameRate(-1, 0, true));
+    }
+
+    /**
      * The NTSC rates YouTube tells as their whole number cut down (e.g. 59 for 59.94), with the fps correction off too: 59 fps on
      * 59.94 Hz was a frame slipped each second
      */
@@ -120,6 +152,14 @@ public class AfrStatusTest {
         assertEquals("Seamless only", AfrStatus.describeMatchContentPreference(1));
         assertEquals("Always", AfrStatus.describeMatchContentPreference(2));
         assertEquals("Unknown", AfrStatus.describeMatchContentPreference(-1));
+    }
+
+    @Test
+    public void thePanelRefreshRateTellsWhetherTheRateIsKept() {
+        assertEquals("Not needed", AfrStatus.describePanelRefreshRate(0, 0));
+        assertEquals("Kept at 23.976 Hz", AfrStatus.describePanelRefreshRate(5, 24_000f / 1_001f));
+        assertEquals("Kept at 50 Hz", AfrStatus.describePanelRefreshRate(5, 50f));
+        assertEquals("Not kept: not the default size", AfrStatus.describePanelRefreshRate(5, 0));
     }
 
     @Test

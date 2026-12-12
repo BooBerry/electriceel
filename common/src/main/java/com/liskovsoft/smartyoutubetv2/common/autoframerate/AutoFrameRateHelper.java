@@ -2,6 +2,7 @@ package com.liskovsoft.smartyoutubetv2.common.autoframerate;
 
 import android.app.Activity;
 import android.content.Context;
+import android.view.Window;
 
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
@@ -14,6 +15,7 @@ import com.liskovsoft.smartyoutubetv2.common.autoframerate.internal.UhdHelper;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
 
 import java.util.HashMap;
+import java.util.List;
 
 public class AutoFrameRateHelper {
     private static final String TAG = AutoFrameRateHelper.class.getSimpleName();
@@ -46,6 +48,11 @@ public class AutoFrameRateHelper {
         CUT_RATE_MAPPING.put(47f, UhdHelper.NTSC_48);
         CUT_RATE_MAPPING.put(59f, UhdHelper.NTSC_60);
     }
+
+    /**
+     * A rate timed from the frames is the format's this near its at most: 59.94 against 60 is 0.1% (see getPlayFrameRate)
+     */
+    private static final float MAX_MEASURED_ERROR = 0.002f;
 
     private boolean mIsFpsCorrectionEnabled;
     private AutoFrameRateListener mListener;
@@ -104,7 +111,50 @@ public class AutoFrameRateHelper {
             return null;
         }
 
-        return mSyncHelper.getTargetMode(format.getWidth(), correctFrameRate(format.getFrameRate()));
+        return mSyncHelper.getTargetMode(format.getWidth(), correctFrameRate(format));
+    }
+
+    /**
+     * The mode apply asks for the video depends on its frame rate timed (see getPlayFrameRate): e.g. 59.94 or 60 Hz for 60 fps, not
+     * with a display that has one of them only
+     */
+    public boolean isModeOfMeasuredRate(FormatItem format) {
+        if (format == null || !isSupportedAsRead()) {
+            return false;
+        }
+
+        float exactRate = toExactFrameRate(format.getFrameRate());
+        float ntscRate = getCorrectedFrameRate(format.getFrameRate(), true);
+
+        // Of one rate (e.g. 25, or 59 for 59.94)
+        if (exactRate == ntscRate) {
+            return false;
+        }
+
+        Mode exactMode = mSyncHelper.getTargetMode(format.getWidth(), exactRate);
+        Mode ntscMode = mSyncHelper.getTargetMode(format.getWidth(), ntscRate);
+
+        return exactMode != null ? !exactMode.equals(ntscMode) : ntscMode != null;
+    }
+
+    /**
+     * The mode apply would ask for the video if the user skipped no refresh rate (see setSkippedRefreshRates), null if none or not
+     * known
+     */
+    @Nullable
+    public Mode getUnskippedTargetMode(FormatItem format) {
+        if (format == null || !isSupportedAsRead()) {
+            return null;
+        }
+
+        return mSyncHelper.getTargetMode(format.getWidth(), correctFrameRate(format), false);
+    }
+
+    /**
+     * The refresh rates the user skips (see DisplaySyncHelper#setSkippedRefreshRates), in thousandths of Hz. No call to the system.
+     */
+    public void setSkippedRefreshRates(@Nullable List<Integer> ratesMilli) {
+        mSyncHelper.setSkippedRefreshRates(ratesMilli);
     }
 
     /**
@@ -163,6 +213,46 @@ public class AutoFrameRateHelper {
         }
     }
 
+    /**
+     * How long the switch asked for waits before it starts, in ms (see UhdHelper#getSwitchStartDelayMs)
+     */
+    public long getSwitchStartDelayMs() {
+        return mSyncHelper.getSwitchStartDelayMs();
+    }
+
+    /**
+     * The display's mode shows the format's frames evenly (see DisplaySyncHelper#MATCH_TOLERANCE), e.g. 30 fps on 60 Hz: false if not
+     * known
+     */
+    public boolean isPlayedEvenly(@Nullable FormatItem format) {
+        Mode currentMode = format != null ? mSyncHelper.getCurrentMode() : null;
+
+        return currentMode != null
+                && DisplaySyncHelper.getCadenceError(currentMode.getRefreshRate(), correctFrameRate(format)) < DisplaySyncHelper.MATCH_TOLERANCE;
+    }
+
+    /**
+     * The display's modes, as last read (see isSupported): one string each set of them, null if not read
+     */
+    @Nullable
+    public String getModesSignature() {
+        return mSyncHelper.getModesSignature();
+    }
+
+    /**
+     * Stops waiting for the switch in progress, without a callback (see DisplaySyncHelper#cancelPendingSwitch)
+     */
+    public void cancelPendingSwitch() {
+        mSyncHelper.cancelPendingSwitch();
+    }
+
+    /**
+     * The display's mode before the app's switches (see saveOriginalState), null if not known
+     */
+    public Mode getOriginalMode() {
+        return mSyncHelper.getOriginalMode();
+    }
+
     public void saveOriginalState(Activity activity) {
         setContext(activity);
 
@@ -209,7 +299,7 @@ public class AutoFrameRateHelper {
         // was played in the mode of the last. A call for the mode being switched to already isn't another switch (see
         // DisplaySyncHelper#syncDisplayMode), and one for another mode switches to it instead (see UhdHelper#setPreferredDisplayModeId).
         int width = format.getWidth();
-        float frameRate = correctFrameRate(format.getFrameRate());
+        float frameRate = correctFrameRate(format);
 
         Log.d(TAG, String.format("Applying mode change... Video fps: %s, width: %s, height: %s", frameRate, width, format.getHeight()));
 
@@ -254,19 +344,24 @@ public class AutoFrameRateHelper {
     /**
      * FIX: the mode asked for a video stays on the player's window after it. A video opened in that player while it was away (a
      * link, a launcher card) brought the window back with it, and the display switched to the old video's mode before apply
-     * switched it to the new one's. Released, the display stays as it is until apply.
+     * switched it to the new one's. Released, the display stays as it is until apply.<br/>
+     * FIX: with a mode kept after the player (see ModeSyncManager#keepMode), the display in it, the window asks for that mode: released
+     * to none, the player came back asking for none, and the display went to the system's mode and back to the video's, two blank
+     * switches.
      *
-     * @return true if the window asked for a mode: it's taken back once the window has been laid out
+     * @return true if the window asked for another mode: it's taken back once the window has been laid out
      */
     public boolean releaseMode(Activity activity) {
         if (activity == null) {
             return false;
         }
 
-        boolean released = UhdHelper.clearPreferredDisplayModeId(activity.getWindow());
+        Window window = activity.getWindow();
+        Mode keptMode = ModeSyncManager.instance().getKeptMode();
+        int keptModeId = keptMode != null ? UhdHelper.findListedModeId(activity, keptMode) : 0;
+        boolean released = keptModeId != 0 ? UhdHelper.setWindowMode(window, keptModeId) : UhdHelper.clearPreferredDisplayModeId(window);
 
-        // The mode of the video that comes next is asked for again, even if it was being switched to. Even with the window's mode not
-        // written yet (e.g. Fire TV's interstitial overlay still shown).
+        // Cancel any pending switch even if window attributes haven't been written yet (e.g. Fire TV interstitial overlay)
         mSyncHelper.cancelPendingSwitch();
 
         if (!released) {
@@ -328,8 +423,26 @@ public class AutoFrameRateHelper {
         return frameRate;
     }
 
-    private float correctFrameRate(float frameRate) {
-        return getCorrectedFrameRate(frameRate, mIsFpsCorrectionEnabled);
+    /**
+     * The frame rate the video plays at: the one timed from its frames if it's the format's (see FrameRateMeter), e.g. 60 or 59.94 for
+     * 60, else the format's, corrected if the user turned the fps correction on (see getCorrectedFrameRate). Without an instance: for
+     * the debug overlay.<br/>
+     * FIX: YouTube tells 59.94 and 60 as 60 alike: the fps correction played a true 60 at 59.94 Hz, without it a 59.94 played at 60 Hz,
+     * and either repeated or skipped a frame every 16.7 s.
+     */
+    public static float getPlayFrameRate(float frameRate, float measuredFrameRate, boolean isFpsCorrectionEnabled) {
+        float exactRate = toExactFrameRate(frameRate);
+
+        // Of another rate: of another format, not this one (e.g. 30 for 60)
+        if (measuredFrameRate > 0 && Math.abs(measuredFrameRate - exactRate) <= exactRate * MAX_MEASURED_ERROR) {
+            return measuredFrameRate;
+        }
+
+        return getCorrectedFrameRate(frameRate, isFpsCorrectionEnabled);
+    }
+
+    private float correctFrameRate(FormatItem format) {
+        return getPlayFrameRate(format.getFrameRate(), format.getMeasuredFrameRate(), mIsFpsCorrectionEnabled);
     }
 
     ///**
@@ -352,49 +465,10 @@ public class AutoFrameRateHelper {
     }
 
     /**
-     * The player left: the display goes back to the system's mode by itself (see DisplaySyncHelper#onPlayerLeft)
+     * The display goes back to the system's mode by itself: the player left, or the mode kept after it let go (see
+     * DisplaySyncHelper#onDisplayGoingBack)
      */
-    public void onPlayerLeft() {
-        mSyncHelper.onPlayerLeft();
-    }
-
-    /**
-     * Stops waiting for the switch in progress, without a callback (see DisplaySyncHelper#cancelPendingSwitch)
-     */
-    public void cancelPendingSwitch() {
-        mSyncHelper.cancelPendingSwitch();
-    }
-
-    /**
-     * The display's mode before the app's switches (see saveOriginalState), null if not known
-     */
-    public Mode getOriginalMode() {
-        return mSyncHelper.getOriginalMode();
-    }
-
-    /**
-     * How long the switch asked for waits before it starts, in ms (see UhdHelper#getSwitchStartDelayMs)
-     */
-    public long getSwitchStartDelayMs() {
-        return mSyncHelper.getSwitchStartDelayMs();
-    }
-
-    /**
-     * The display's mode shows the format's frames evenly (see DisplaySyncHelper#MATCH_TOLERANCE), e.g. 30 fps on 60 Hz: false if not
-     * known
-     */
-    public boolean isPlayedEvenly(@Nullable FormatItem format) {
-        Mode currentMode = format != null ? mSyncHelper.getCurrentMode() : null;
-
-        return currentMode != null && DisplaySyncHelper.getCadenceError(currentMode.getRefreshRate(),
-                correctFrameRate(format.getFrameRate())) < DisplaySyncHelper.MATCH_TOLERANCE;
-    }
-
-    /**
-     * The display's modes, as last read (see isSupported): one string each set of them, null if not read
-     */
-    @Nullable
-    public String getModesSignature() {
-        return mSyncHelper.getModesSignature();
+    public void onDisplayGoingBack() {
+        mSyncHelper.onDisplayGoingBack();
     }
 }

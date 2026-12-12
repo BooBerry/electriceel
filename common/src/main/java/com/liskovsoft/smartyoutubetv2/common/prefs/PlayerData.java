@@ -17,6 +17,7 @@ import com.liskovsoft.sharedutils.locale.LocaleUtility;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerEngine;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerConstants;
+import com.liskovsoft.smartyoutubetv2.common.autoframerate.ModeSyncManager;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.DeviceCapabilities;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.SubtitleManager.SubtitleStyle;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.ExoFormatItem;
@@ -27,6 +28,7 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.common.DataChangeBase;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
@@ -35,6 +37,15 @@ import java.util.Set;
 
 public class PlayerData extends DataChangeBase implements PlayerConstants, ProfileChangeListener {
     static final String VIDEO_PLAYER_DATA = "video_player_data";
+    /**
+     * The AFR keep mode's own field (see #isAfrKeepModeEnabled), not an index of VIDEO_PLAYER_DATA: SmartTube adds its own there, and
+     * one of its backups restored would turn it on. The account's, as the other settings.
+     */
+    static final String AFR_KEEP_MODE_DATA = "afr_keep_mode_data";
+    /**
+     * The frame rates and refresh rates the AFR skips (see #getAfrSkipFrameRates), the account's, on their own as the keep mode
+     */
+    static final String AFR_SKIP_RATES_DATA = "afr_skip_rates_data";
     /**
      * The videos the error fixer turned the subtitles off for (see #setSubtitlesOffFor), by video ID, till when (wall clock): kept apart
      * from the profile's data, which is synced
@@ -147,6 +158,10 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
     private boolean mIsNumberKeySeekEnabled;
     private boolean mIsSkip24RateEnabled;
     private boolean mIsSkipShortsEnabled;
+    private boolean mIsAfrKeepModeEnabled;
+    private int mAfrKeepModeMinRate;
+    private final List<Integer> mAfrSkipFrameRates = new ArrayList<>();
+    private final List<Integer> mAfrSkipRefreshRates = new ArrayList<>();
     private boolean mIsLiveChatEnabled;
     private List<FormatItem> mLastSubtitleFormats;
     private List<String> mEnabledSubtitlesPerChannel;
@@ -429,6 +444,12 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         mIsAfrResSwitchEnabled = enabled;
         persistState();
     }
+
+    /**
+     * The AFR pause "Automatic": the playback waits for the display to report the switch, then a margin for the TV to show it (see
+     * AutoFrameRateController#AUTO_PAUSE_MARGIN_MS)
+     */
+    public static final int AFR_PAUSE_AUTO = -1;
 
     public int getAfrPauseMs() {
         return mAfrPauseMs;
@@ -971,6 +992,75 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         persistState();
     }
 
+    /**
+     * AFR: the app's other screens keep the video's display mode after the player (see ModeSyncManager#keepMode)
+     */
+    public boolean isAfrKeepModeEnabled() {
+        return mIsAfrKeepModeEnabled;
+    }
+
+    public void setAfrKeepModeEnabled(boolean enable) {
+        mIsAfrKeepModeEnabled = enable;
+        persistKeepMode();
+    }
+
+    /**
+     * AFR keep mode: the lowest refresh rate kept after the player, in Hz, 0 for any (see ModeSyncManager#isKeptRate). A mode below
+     * it lets the display go back to its own.
+     */
+    public int getAfrKeepModeMinRate() {
+        return mAfrKeepModeMinRate;
+    }
+
+    public void setAfrKeepModeMinRate(int minRateHz) {
+        mAfrKeepModeMinRate = Math.max(minRateHz, 0);
+        persistKeepMode();
+    }
+
+    private void persistKeepMode() {
+        mPrefs.setProfileData(AFR_KEEP_MODE_DATA, Helpers.mergeData(mIsAfrKeepModeEnabled, mAfrKeepModeMinRate));
+    }
+
+    /**
+     * AFR: the video frame rates the display isn't switched for, in thousandths of fps (e.g. 48000), each its NTSC twin too (47.952,
+     * see AutoFrameRateController#isListedFrameRate). For a device that can't show them well (e.g. a black screen at 48 fps).
+     */
+    public List<Integer> getAfrSkipFrameRates() {
+        return Collections.unmodifiableList(mAfrSkipFrameRates);
+    }
+
+    public void setAfrSkipFrameRate(int rateMilli, boolean skip) {
+        setListed(mAfrSkipFrameRates, rateMilli, skip);
+        persistSkipRates();
+    }
+
+    /**
+     * AFR: the display refresh rates it isn't switched to, in thousandths of Hz (e.g. 47952): the next rate the display has for the
+     * video is taken (see DisplaySyncHelper#setSkippedRefreshRates), the AFR skipped for it only with none left (see
+     * AutoFrameRateController#getRefreshRateSkipped). Nor is a mode at one kept after the player (see ModeSyncManager#isKeptRate).
+     */
+    public List<Integer> getAfrSkipRefreshRates() {
+        return Collections.unmodifiableList(mAfrSkipRefreshRates);
+    }
+
+    public void setAfrSkipRefreshRate(int rateMilli, boolean skip) {
+        setListed(mAfrSkipRefreshRates, rateMilli, skip);
+        persistSkipRates();
+    }
+
+    private static void setListed(List<Integer> list, int value, boolean listed) {
+        list.remove(Integer.valueOf(value));
+
+        if (listed) {
+            list.add(value);
+        }
+    }
+
+    private void persistSkipRates() {
+        mPrefs.setProfileData(AFR_SKIP_RATES_DATA, Helpers.mergeData(Helpers.mergeList(mAfrSkipFrameRates),
+                Helpers.mergeList(mAfrSkipRefreshRates)));
+    }
+
     public boolean isSkipShortsEnabled() {
         return mIsSkipShortsEnabled;
     }
@@ -1216,6 +1306,14 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         mIsVideoOff = Helpers.parseBoolean(split, 64, isLegacyVideoOff);
         mSeekUiHideTimeoutMs = Helpers.parseInt(split, 65, SEEK_UI_HIDE_SAME_AS_CONTROLS);
         mMinVideoHeight = Helpers.parseInt(split, 66, MIN_VIDEO_HEIGHT_DEFAULT);
+        String[] keepMode = Helpers.splitData(mPrefs.getProfileData(AFR_KEEP_MODE_DATA));
+        mIsAfrKeepModeEnabled = Helpers.parseBoolean(keepMode, 0, false);
+        mAfrKeepModeMinRate = Helpers.parseInt(keepMode, 1, 0);
+        String[] skipRates = Helpers.splitData(mPrefs.getProfileData(AFR_SKIP_RATES_DATA));
+        mAfrSkipFrameRates.clear();
+        mAfrSkipFrameRates.addAll(Helpers.parseIntList(skipRates, 0));
+        mAfrSkipRefreshRates.clear();
+        mAfrSkipRefreshRates.addAll(Helpers.parseIntList(skipRates, 1));
 
         if (speeds != null) {
             for (String speedSpec : speeds) {
@@ -1265,8 +1363,27 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         mSpeeds.clear();
 
         restoreState();
+        clearKeptModeIfOff();
         // Once every listener has read the new profile: PlayerTweaksData, and its unlock, may come after this one
         Utils.post(mReplaceHiddenHdrPreset);
+    }
+
+    /**
+     * FIX: the mode kept after the player is the app's, the AFR and the keep option the account's: another account's with either off
+     * left the app's screens in the video's mode till a video played. On the main thread: the windows are changed (the account may
+     * change on another).
+     */
+    private void clearKeptModeIfOff() {
+        Utils.post(() -> {
+            ModeSyncManager modeSyncManager = ModeSyncManager.instance();
+
+            if (!mIsAfrEnabled || !mIsAfrKeepModeEnabled) {
+                modeSyncManager.clearKeptMode();
+            } else {
+                // FIX: or a mode below this account's lowest rate kept, or of a refresh rate it skips
+                modeSyncManager.clearKeptModeIfNotKept(mAfrKeepModeMinRate, mAfrSkipRefreshRates);
+            }
+        });
     }
 
     @Override
@@ -1276,6 +1393,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
 
     @Override
     public void onProfileDataSynced(Set<String> keys) {
+        // The AFR's settings are the device's, not synced (see SyncedSettings): nor are AFR_KEEP_MODE_DATA and AFR_SKIP_RATES_DATA
         if (keys.contains(VIDEO_PLAYER_DATA)) {
             mPersistStateInt.cancel();
             restoreState();

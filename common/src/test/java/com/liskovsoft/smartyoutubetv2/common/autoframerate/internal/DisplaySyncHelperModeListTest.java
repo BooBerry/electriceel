@@ -1,6 +1,8 @@
 package com.liskovsoft.smartyoutubetv2.common.autoframerate.internal;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import android.app.Activity;
@@ -8,7 +10,6 @@ import android.content.Context;
 import android.view.Window;
 import android.view.WindowManager;
 
-import com.liskovsoft.smartyoutubetv2.common.autoframerate.AutoFrameRateHelper;
 import com.liskovsoft.smartyoutubetv2.common.autoframerate.internal.DisplayHolder.Mode;
 
 import org.junit.Before;
@@ -258,6 +259,152 @@ public class DisplaySyncHelperModeListTest {
     }
 
     /**
+     * The player opened again while the display is still going back from the last video's mode: that mode isn't saved as the original
+     */
+    @Test
+    public void theLastModeSwitchedToIsntSavedAsTheOriginal() {
+        mUhdHelper.set(UHD_60, UHD_60, UHD_24);
+        mHelper.saveOriginalState();
+        mHelper.syncDisplayMode(mWindow, 3840, 24f);
+        mUhdHelper.mCurrent = UHD_24;
+        mHelper.onModeChanged(UHD_24);
+        mHelper.onDisplayGoingBack();
+
+        mHelper.saveOriginalState();
+
+        assertEquals(UHD_60, mHelper.getOriginalMode());
+    }
+
+    /**
+     * The player left during the switch, before the display reported it (the switch called off, see cancelPendingSwitch), and opened
+     * again while the display was in it: it isn't saved as the original. It was, and each video's restore went back to it.
+     */
+    @Test
+    public void aModeLeftDuringItsSwitchIsntSavedAsTheOriginal() {
+        mUhdHelper.set(UHD_60, UHD_60, UHD_24);
+        mHelper.saveOriginalState();
+        mHelper.syncDisplayMode(mWindow, 3840, 24f);
+        mHelper.cancelPendingSwitch(); // the player left: no report
+        mHelper.onDisplayGoingBack();
+        mUhdHelper.mCurrent = UHD_24; // made all the same, on its way back
+
+        mHelper.saveOriginalState();
+
+        assertEquals(UHD_60, mHelper.getOriginalMode());
+    }
+
+    /**
+     * The video's mode made by the system, with no switch asked for (e.g. for the surface's frame rate, seamless on HDMI QMS): the window
+     * asks for it, as for a switch, and it isn't saved as the original after
+     */
+    @Test
+    public void aModeTheSystemMadeIsAskedForAndIsntSavedAsTheOriginal() {
+        mUhdHelper.set(UHD_60, UHD_60, UHD_24);
+        mHelper.saveOriginalState();
+        mUhdHelper.mCurrent = UHD_24; // the system's switch
+
+        mHelper.syncDisplayMode(mWindow, 3840, 24f);
+
+        assertEquals(UHD_24.getModeId(), mWindow.getAttributes().preferredDisplayModeId);
+        assertEquals("cancel 3840x2160@24 matches 24 fps", mEvents.get(0));
+
+        mHelper.onDisplayGoingBack();
+        mHelper.saveOriginalState();
+
+        assertEquals(UHD_60, mHelper.getOriginalMode());
+    }
+
+    /**
+     * In the original mode the window asks for none, as before: the display stays the system's to choose
+     */
+    @Test
+    public void theOriginalModeKeptIsntAskedFor() {
+        mUhdHelper.set(UHD_60, UHD_60, UHD_24);
+        mHelper.saveOriginalState();
+
+        mHelper.syncDisplayMode(mWindow, 3840, 60f);
+
+        assertEquals(0, mWindow.getAttributes().preferredDisplayModeId);
+    }
+
+    /**
+     * The doubled rate skipped, the mode the display is in shows the frames evenly: told as kept, with the mode skipped. It was "no mode
+     * for 24 fps".
+     */
+    @Test
+    public void aMatchingModeKeptForASkippedOneIsToldAsKept() {
+        Mode uhd48 = new Mode(5, 3840, 2160, 48f);
+        mHelper.setDoubleRefreshRateEnabled(true);
+        mUhdHelper.set(UHD_60, UHD_60, UHD_24, uhd48);
+
+        for (int i = 0; i < DisplaySyncHelper.FAILED_SWITCHES_TO_SKIP; i++) {
+            mHelper.syncDisplayMode(mWindow, 3840, 24f);
+            mHelper.onModeChanged(null); // timed out, still at 60 Hz
+        }
+
+        mUhdHelper.mCurrent = UHD_24;
+        mEvents.clear();
+
+        mHelper.syncDisplayMode(mWindow, 3840, 24f);
+
+        assertEquals("cancel 3840x2160@24 matches 24 fps (failed: 3840x2160@48)", mEvents.get(0));
+    }
+
+    /**
+     * Another mode (e.g. the user's new default) is saved
+     */
+    @Test
+    public void anotherModeIsSavedAsTheOriginal() {
+        mUhdHelper.set(UHD_60, UHD_60, UHD_24, UHD_50);
+        mHelper.saveOriginalState();
+        mHelper.syncDisplayMode(mWindow, 3840, 24f);
+        mUhdHelper.mCurrent = UHD_24;
+        mHelper.onModeChanged(UHD_24);
+        mUhdHelper.mCurrent = UHD_50;
+
+        mHelper.saveOriginalState();
+
+        assertEquals(UHD_50, mHelper.getOriginalMode());
+    }
+
+    @Test
+    public void aRestoreIsNeededInAnotherModeOnly() {
+        mUhdHelper.set(UHD_60, UHD_60, UHD_24);
+        mHelper.saveOriginalState();
+
+        assertFalse(mHelper.isRestoreNeeded());
+
+        mUhdHelper.mCurrent = UHD_24;
+
+        assertTrue(mHelper.isRestoreNeeded());
+    }
+
+    /**
+     * A switch away in progress (e.g. the video left before it), cancelled by the restore of the mode the display is still in, is told:
+     * what waits for it waited for the timeout
+     */
+    @Test
+    public void aSwitchCancelledByTheRestoreIsTold() {
+        mUhdHelper.set(UHD_60, UHD_60, UHD_24);
+        mHelper.saveOriginalState();
+        mHelper.syncDisplayMode(mWindow, 3840, 24f);
+
+        mHelper.restoreOriginalState(mWindow);
+
+        assertEquals("cancel in original mode", mEvents.get(mEvents.size() - 1));
+    }
+
+    @Test
+    public void aRestoreWithNothingInProgressTellsNothing() {
+        mUhdHelper.set(UHD_60, UHD_60, UHD_24);
+        mHelper.saveOriginalState();
+
+        mHelper.restoreOriginalState(mWindow);
+
+        assertTrue(mEvents.isEmpty());
+    }
+
+    /**
      * A read of no modes (it failed, e.g. during an HDMI renegotiation) isn't other modes: the failed switches are kept
      */
     @Test
@@ -357,116 +504,6 @@ public class DisplaySyncHelperModeListTest {
             return mShown;
         }
     }
-
-    /**
-     * The player opened again while the display is still going back from the last video's mode: that mode isn't saved as the original
-     */
-    @Test
-    public void theLastModeSwitchedToIsntSavedAsTheOriginal() {
-        mUhdHelper.set(UHD_60, UHD_60, UHD_24);
-        mHelper.saveOriginalState();
-        mHelper.syncDisplayMode(mWindow, 3840, 24f);
-        mUhdHelper.mCurrent = UHD_24;
-        mHelper.onModeChanged(UHD_24);
-        mHelper.onPlayerLeft();
-
-        mHelper.saveOriginalState();
-
-        assertEquals(UHD_60, mHelper.getOriginalMode());
-    }
-
-    /**
-     * The player left during the switch, before the display reported it (the switch called off, see cancelPendingSwitch), and opened
-     * again while the display was in it: it isn't saved as the original. It was, and each video's restore went back to it.
-     */
-    @Test
-    public void aModeLeftDuringItsSwitchIsntSavedAsTheOriginal() {
-        mUhdHelper.set(UHD_60, UHD_60, UHD_24);
-        mHelper.saveOriginalState();
-        mHelper.syncDisplayMode(mWindow, 3840, 24f);
-        mHelper.cancelPendingSwitch(); // the player left: no report
-        mHelper.onPlayerLeft();
-        mUhdHelper.mCurrent = UHD_24; // made all the same, on its way back
-
-        mHelper.saveOriginalState();
-
-        assertEquals(UHD_60, mHelper.getOriginalMode());
-    }
-
-    /**
-     * The video's mode made by the system, with no switch asked for (e.g. for the surface's frame rate, seamless on HDMI QMS): the window
-     * asks for it, as for a switch, and it isn't saved as the original after
-     */
-    @Test
-    public void aModeTheSystemMadeIsAskedForAndIsntSavedAsTheOriginal() {
-        mUhdHelper.set(UHD_60, UHD_60, UHD_24);
-        mHelper.saveOriginalState();
-        mUhdHelper.mCurrent = UHD_24; // the system's switch
-
-        mHelper.syncDisplayMode(mWindow, 3840, 24f);
-
-        assertEquals(UHD_24.getModeId(), mWindow.getAttributes().preferredDisplayModeId);
-        assertEquals("cancel 3840x2160@24 matches 24 fps", mEvents.get(0));
-
-        mHelper.onPlayerLeft();
-        mHelper.saveOriginalState();
-
-        assertEquals(UHD_60, mHelper.getOriginalMode());
-    }
-
-    /**
-     * In the original mode the window asks for none, as before: the display stays the system's to choose
-     */
-    @Test
-    public void theOriginalModeKeptIsntAskedFor() {
-        mUhdHelper.set(UHD_60, UHD_60, UHD_24);
-        mHelper.saveOriginalState();
-
-        mHelper.syncDisplayMode(mWindow, 3840, 60f);
-
-        assertEquals(0, mWindow.getAttributes().preferredDisplayModeId);
-    }
-
-    /**
-     * The doubled rate skipped, the mode the display is in shows the frames evenly: told as kept, with the mode skipped. It was "no mode
-     * for 24 fps".
-     */
-    @Test
-    public void aMatchingModeKeptForASkippedOneIsToldAsKept() {
-        Mode uhd48 = new Mode(5, 3840, 2160, 48f);
-        mHelper.setDoubleRefreshRateEnabled(true);
-        mUhdHelper.set(UHD_60, UHD_60, UHD_24, uhd48);
-
-        for (int i = 0; i < DisplaySyncHelper.FAILED_SWITCHES_TO_SKIP; i++) {
-            mHelper.syncDisplayMode(mWindow, 3840, 24f);
-            mHelper.onModeChanged(null); // timed out, still at 60 Hz
-        }
-
-        mUhdHelper.mCurrent = UHD_24;
-        mEvents.clear();
-
-        mHelper.syncDisplayMode(mWindow, 3840, 24f);
-
-        assertEquals("cancel 3840x2160@24 matches 24 fps (failed: 3840x2160@48)", mEvents.get(0));
-    }
-
-    /**
-     * Another mode (e.g. the user's new default) is saved
-     */
-    @Test
-    public void anotherModeIsSavedAsTheOriginal() {
-        mUhdHelper.set(UHD_60, UHD_60, UHD_24, UHD_50);
-        mHelper.saveOriginalState();
-        mHelper.syncDisplayMode(mWindow, 3840, 24f);
-        mUhdHelper.mCurrent = UHD_24;
-        mHelper.onModeChanged(UHD_24);
-        mUhdHelper.mCurrent = UHD_50;
-
-        mHelper.saveOriginalState();
-
-        assertEquals(UHD_50, mHelper.getOriginalMode());
-    }
-
     /**
      * Not switched while the player wasn't shown (e.g. Home with background playback): not the display's refusal, tried again
      */
@@ -642,7 +679,7 @@ public class DisplaySyncHelperModeListTest {
         mHelper.syncDisplayMode(mWindow, 3840, 24f);
         mUhdHelper.mCurrent = UHD_24;
         mHelper.onModeChanged(UHD_24);
-        mHelper.onPlayerLeft();
+        mHelper.onDisplayGoingBack();
 
         mHelper.mTimeMs += DisplaySyncHelper.RESTORE_GUARD_MS;
         mHelper.saveOriginalState();
@@ -663,7 +700,7 @@ public class DisplaySyncHelperModeListTest {
         mHelper.restoreOriginalState(mWindow); // not made: the next video plays at 24 Hz, no switch
 
         mHelper.mTimeMs += 10 * DisplaySyncHelper.RESTORE_GUARD_MS;
-        mHelper.onPlayerLeft();
+        mHelper.onDisplayGoingBack();
         mHelper.saveOriginalState();
 
         assertEquals(UHD_60, mHelper.getOriginalMode());
@@ -720,16 +757,65 @@ public class DisplaySyncHelperModeListTest {
     }
 
     /**
-     * A video YouTube tells as 59 fps is switched to 59.94 Hz (see AutoFrameRateHelper#toExactFrameRate): it got no mode
+     * A refresh rate the user skips isn't switched to: the next rate the display has for the video is, as if it didn't have it (e.g.
+     * 23.976 Hz for 23.976 fps with 24 Hz skipped)
      */
     @Test
-    public void aVideoToldAs59FpsIsSwitchedTo5994Hz() {
-        Mode uhd59 = new Mode(5, 3840, 2160, 60_000f / 1_001f);
-        mUhdHelper.set(UHD_60, UHD_60, uhd59);
+    public void aSkippedRefreshRateGivesWayToTheNextRate() {
+        Mode uhd23 = new Mode(6, 3840, 2160, 24_000f / 1_001f);
+        mUhdHelper.set(UHD_60, UHD_60, UHD_24, uhd23);
+        mHelper.setSkippedRefreshRates(Collections.singletonList(24_000));
 
-        mHelper.syncDisplayMode(mWindow, 3840, AutoFrameRateHelper.getCorrectedFrameRate(59f, false));
+        mHelper.syncDisplayMode(mWindow, 3840, 24f);
 
-        assertEquals(uhd59.getModeId(), mUhdHelper.mRequestedModeId);
+        assertEquals(uhd23.getModeId(), mUhdHelper.mRequestedModeId);
+    }
+
+    /**
+     * With the double refresh rate on, a doubled rate skipped gives way to the single rate: 23.976 fps with 47.952 Hz skipped is played
+     * at 23.976 Hz. Before 48 Hz too, which doesn't show the frames evenly (see DisplaySyncHelper#findCloserMode).
+     */
+    @Test
+    public void aSkippedDoubleRateGivesWayToTheSingleRate() {
+        Mode uhd47 = new Mode(5, 3840, 2160, 48_000f / 1_001f);
+        Mode uhd48 = new Mode(7, 3840, 2160, 48f);
+        Mode uhd23 = new Mode(6, 3840, 2160, 24_000f / 1_001f);
+        mUhdHelper.set(UHD_60, UHD_60, uhd47, uhd23);
+        mHelper.setDoubleRefreshRateEnabled(true);
+        mHelper.setSkippedRefreshRates(Collections.singletonList(47_952));
+
+        assertEquals(uhd23, mHelper.getTargetMode(3840, 24_000f / 1_001f));
+        assertEquals(uhd47, mHelper.getTargetMode(3840, 24_000f / 1_001f, false));
+
+        mUhdHelper.set(UHD_60, UHD_60, uhd47, uhd48, uhd23);
+
+        assertEquals(uhd23, mHelper.getTargetMode(3840, 24_000f / 1_001f));
+    }
+
+    /**
+     * With no rate left for the video but one skipped, there's no mode for it: the one it would have without the rates skipped is told
+     * apart (see AutoFrameRateController#getRefreshRateSkipped)
+     */
+    @Test
+    public void noRateLeftButASkippedOneIsNoModeForTheVideo() {
+        Mode uhd48 = new Mode(5, 3840, 2160, 48_000f / 1_001f);
+        mUhdHelper.set(UHD_60, UHD_60, uhd48);
+        mHelper.setDoubleRefreshRateEnabled(true);
+        mHelper.setSkippedRefreshRates(Collections.singletonList(47_952));
+
+        assertNull(mHelper.getTargetMode(3840, 24_000f / 1_001f));
+        assertEquals(uhd48, mHelper.getTargetMode(3840, 24_000f / 1_001f, false));
+    }
+
+    /**
+     * The display in a rate skipped (e.g. its original mode) isn't kept in it for a video either
+     */
+    @Test
+    public void theModeTheDisplayIsInIsntKeptAtASkippedRate() {
+        mUhdHelper.set(UHD_24, UHD_60, UHD_24);
+        mHelper.setSkippedRefreshRates(Collections.singletonList(24_000));
+
+        assertEquals(UHD_60, mHelper.getTargetMode(3840, 24f));
     }
 
     private void setWindowMode(int modeId) {

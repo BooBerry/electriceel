@@ -26,6 +26,7 @@ import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStarts;
 
 import java.lang.ref.WeakReference;
 import java.lang.reflect.Field;
+import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Predicate;
@@ -667,6 +668,23 @@ public class UhdHelper {
     }
 
     /**
+     * The refresh rate is one listed (in thousandths of Hz), as the display's modes have them: 47.952 Hz and 48 Hz apart
+     */
+    public static boolean isListedRate(float refreshRate, @Nullable List<Integer> ratesMilli) {
+        if (ratesMilli == null) {
+            return false;
+        }
+
+        for (int rateMilli : ratesMilli) {
+            if (isSameRate(refreshRate, rateMilli / 1000f)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * The window asks for the mode instead of another it was asking for. Doesn't make the window ask for a mode it wasn't asking
      * for one (0): the display stays the system's to choose.
      */
@@ -730,6 +748,70 @@ public class UhdHelper {
         window.setAttributes(params);
 
         return true;
+    }
+
+    /**
+     * The window asks for the mode, 0 for none (the display the system's to choose), with the refresh rate that stands for it on
+     * Android 14+ (see syncPreferredRefreshRate). For the app's windows other than the player's (see ModeSyncManager).
+     *
+     * @return true if the window was given other params: they're taken with its next layout
+     */
+    public static boolean setWindowMode(Window window, int modeId) {
+        if (window == null || Build.VERSION.SDK_INT < 23) {
+            return false;
+        }
+
+        WindowManager.LayoutParams params = window.getAttributes();
+        boolean changed = params.preferredDisplayModeId != modeId;
+        params.preferredDisplayModeId = modeId;
+
+        if (setPreferredRefreshRate(window, params) || changed) {
+            window.setAttributes(params);
+            return true;
+        }
+
+        return false;
+    }
+
+    /**
+     * The id the display lists the mode under now, by its size and rate: ids may be given again when the display's modes change
+     * (e.g. the HDMI link made again). The same id first. 0 if the display doesn't list it.
+     */
+    public static int findListedModeId(Context context, Mode mode) {
+        if (context == null || mode == null || Build.VERSION.SDK_INT < 23) {
+            return 0;
+        }
+
+        try {
+            DisplayManager displayManager = (DisplayManager) context.getSystemService(Context.DISPLAY_SERVICE);
+            Display display = displayManager != null ? displayManager.getDisplay(Display.DEFAULT_DISPLAY) : null;
+
+            if (display == null) {
+                return 0;
+            }
+
+            int sameModeId = 0;
+
+            for (Display.Mode listed : display.getSupportedModes()) {
+                if (listed.getPhysicalWidth() != mode.getPhysicalWidth() || listed.getPhysicalHeight() != mode.getPhysicalHeight()
+                        || !isSameRate(listed.getRefreshRate(), mode.getRefreshRate())) {
+                    continue;
+                }
+
+                if (listed.getModeId() == mode.getModeId()) {
+                    return listed.getModeId();
+                }
+
+                if (sameModeId == 0) {
+                    sameModeId = listed.getModeId();
+                }
+            }
+
+            return sameModeId;
+        } catch (RuntimeException e) {
+            Log.e(TAG, "findListedModeId: error", e);
+            return 0;
+        }
     }
 
     /**
