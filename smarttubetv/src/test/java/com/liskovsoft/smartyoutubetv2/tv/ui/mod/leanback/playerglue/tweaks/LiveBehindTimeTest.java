@@ -3,7 +3,9 @@ package com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks;
 import android.app.Activity;
 import android.app.Application;
 import android.view.ContextThemeWrapper;
+import android.text.Spanned;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.TextView;
 
@@ -94,6 +96,52 @@ public class LiveBehindTimeTest {
         play(600_000, 595_000);
 
         assertTrue(text(), text().matches("Ends at .+ • Remaining: 0:05 •"));
+    }
+
+    /**
+     * Each "•" with the same gap on both sides: the one the layout leaves before the total time
+     */
+    @Test
+    public void video_both_evenGaps() {
+        open(true, true);
+        play(600_000, 595_000);
+
+        assertGaps(3, layoutGap());
+    }
+
+    /**
+     * The live button's gap is wider (its focus padding): the "•" gaps follow it
+     */
+    @Test
+    public void liveButton_evenGaps() {
+        open(true, false);
+        mHolder.setLiveButtonEnabled(true);
+        mHolder.setLiveState(PlaybackTransportRowPresenter.LIVE_BEHIND);
+        play(600_000, 595_000);
+        int gap = layoutGap();
+
+        assertGaps(1, gap);
+
+        mHolder.setLiveState(PlaybackTransportRowPresenter.LIVE_AT_EDGE);
+
+        assertTrue("narrower at the live position", layoutGap() < gap);
+        assertGaps(1, layoutGap());
+    }
+
+    private int layoutGap() {
+        View total = mHolder.view.findViewById(R.id.total_time);
+        return ((ViewGroup.MarginLayoutParams) mEndingTime.getLayoutParams()).getMarginEnd() + total.getPaddingLeft();
+    }
+
+    private void assertGaps(int count, int width) {
+        Spanned text = (Spanned) mEndingTime.getText();
+        GapSpan[] gaps = text.getSpans(0, text.length(), GapSpan.class);
+
+        assertEquals(count, gaps.length);
+        assertTrue(width > 0);
+        for (GapSpan gap : gaps) {
+            assertEquals(width, gap.width);
+        }
     }
 
     /**

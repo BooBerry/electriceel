@@ -27,6 +27,8 @@ import android.util.TypedValue;
 import android.view.KeyEvent;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.text.SpannableStringBuilder;
+import android.text.Spanned;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.TextView;
@@ -947,6 +949,10 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
             int focusPadding = isButton ? Math.round(mTotalTime.getTextSize() * LIVE_FOCUS_PADDING_EM) : 0;
             mTotalTime.setPadding(mTotalTimePaddingLeft + focusPadding, mTotalTime.getPaddingTop(), mTotalTime.getPaddingRight(),
                     mTotalTime.getPaddingBottom());
+            // The gap before it changed: the "•" gaps of the times with it (see setEndingTimeText)
+            if (mRemainingTimeInMs != Long.MIN_VALUE) {
+                onSetEndingTimeLabel(mRemainingTimeInMs);
+            }
 
             // The live stream caught up, ended, or option turned off: the focus goes to the seek bar, not wherever the framework puts it
             if (!isButton && mTotalTime.hasFocus() && mProgressBar.isFocusable()) {
@@ -1062,11 +1068,44 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
         }
 
         /**
-         * Before the total time on its line (the modern skin's, no "/" there): a "•" between them. The classic skin has it on a line
-         * of its own.
+         * Before the total time on its line (the modern skin's, no "/" there): a "•" between them, each "•" with the same gap on both
+         * sides, the one the layout leaves before the total time (the classic skin has it on a line of its own)
          */
         private void setEndingTimeText(String text) {
-            mEndingTime.setText(mSeparateTime == null ? String.format("%s %s", text, Video.TERTIARY_TEXT_DELIM) : text);
+            if (mSeparateTime != null) {
+                mEndingTime.setText(text);
+                return;
+            }
+
+            ViewGroup.LayoutParams params = mEndingTime.getLayoutParams();
+            int gap = (params instanceof ViewGroup.MarginLayoutParams ? ((ViewGroup.MarginLayoutParams) params).getMarginEnd() : 0)
+                    + (mTotalTime != null ? mTotalTime.getPaddingLeft() : 0);
+            String delim = " " + Video.TERTIARY_TEXT_DELIM + " ";
+            String[] parts = text.split(java.util.regex.Pattern.quote(delim));
+            SpannableStringBuilder result = new SpannableStringBuilder();
+
+            for (int i = 0; i < parts.length; i++) {
+                if (i > 0) {
+                    appendDelim(result, gap);
+                    appendGap(result, gap);
+                }
+                result.append(parts[i]);
+            }
+
+            // The gap after it is the layout's
+            appendDelim(result, gap);
+            mEndingTime.setText(result);
+        }
+
+        private void appendDelim(SpannableStringBuilder builder, int gap) {
+            appendGap(builder, gap);
+            builder.append(Video.TERTIARY_TEXT_DELIM);
+        }
+
+        private void appendGap(SpannableStringBuilder builder, int width) {
+            int start = builder.length();
+            builder.append(' ');
+            builder.setSpan(new GapSpan(width), start, start + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         }
 
         /**
