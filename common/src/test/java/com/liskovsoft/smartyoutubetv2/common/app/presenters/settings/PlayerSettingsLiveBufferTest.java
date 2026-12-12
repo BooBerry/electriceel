@@ -25,7 +25,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 
 /**
- * Live stream buffer is a list in Player > Video, under the video buffer: 15 s picked by default. Disable buffer on streams, no more.
+ * Live stream buffer is a list in Player > Video, under the video buffer: 5 s picked by default. Disable buffer on streams, no more.
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 28)
@@ -52,13 +52,13 @@ public class PlayerSettingsLiveBufferTest {
 
         assertEquals(OptionCategory.TYPE_RADIO_LIST, categories.get(index).type);
         assertEquals(AppDialogUtil.createVideoBufferCategory(getContext()).title.toString(), categories.get(index - 1).title.toString());
-        assertEquals(Arrays.asList("60 seconds", "30 seconds", "15 seconds", "10 seconds", "5 seconds", "2 seconds",
+        assertEquals(Arrays.asList("60 seconds", "30 seconds", "15 seconds", "10 seconds", "5 seconds", "2 seconds", "1 second",
                 "No buffer (not recommended)"), titles(categories.get(index)));
     }
 
     @Test
-    public void fifteenSecondsPickedByDefault() {
-        assertEquals(Arrays.asList("15 seconds"), selected(liveBuffer()));
+    public void fiveSecondsPickedByDefault() {
+        assertEquals(Arrays.asList("5 seconds"), selected(liveBuffer()));
     }
 
     @Test

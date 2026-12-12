@@ -128,7 +128,8 @@ public class PlayerTweaksData implements ProfileChangeListener {
     public static final int CONTROLS_FOCUS_LAST = 2;
     /**
      * Live stream buffer (see #getLiveBufferMs), Electric Eel's: kept apart from {@link #VIDEO_PLAYER_TWEAKS_DATA}, where SmartTube adds
-     * its values at the end. Not saved yet, 15 s, whatever "Disable buffer on streams" there was. The account's, but not synced to
+     * its values at the end. Not saved yet, 5 s, whatever "Disable buffer on streams" there was. 15 s saved before the default was
+     * 5 s (no 2nd value), the default then: 5 s too. The account's, but not synced to
      * its other devices, as the other buffers (see SyncedSettings): it's for this one's network.
      */
     static final String LIVE_BUFFER_DATA = "live_buffer_data";
@@ -749,7 +750,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
     }
 
     /**
-     * How far behind the end of its window a live stream is played (see LiveEdge): 15 s by default, as the official app; 0, no buffer
+     * How far behind the end of its window a live stream is played (see LiveEdge): 5 s by default; 0, no buffer
      * (was "Disable buffer on streams")
      */
     public int getLiveBufferMs() {
@@ -1151,7 +1152,11 @@ public class PlayerTweaksData implements ProfileChangeListener {
         String[] controlsFocus = Helpers.splitData(mPrefs.getProfileData(SEEKBAR_FOCUS_DATA));
         boolean isSeekbarFocus = Helpers.parseBoolean(controlsFocus, 0, false);
         mControlsFocus = Helpers.parseInt(controlsFocus, 1, isSeekbarFocus ? CONTROLS_FOCUS_SEEKBAR : CONTROLS_FOCUS_PLAY_PAUSE);
-        mLiveBufferMs = Helpers.parseInt(Helpers.splitData(mPrefs.getProfileData(LIVE_BUFFER_DATA)), 0, LiveEdge.DEFAULT_BUFFER_MS);
+        String[] liveBuffer = Helpers.splitData(mPrefs.getProfileData(LIVE_BUFFER_DATA));
+        mLiveBufferMs = Helpers.parseInt(liveBuffer, 0, LiveEdge.DEFAULT_BUFFER_MS);
+        if (mLiveBufferMs == LiveEdge.OLD_DEFAULT_BUFFER_MS && !Helpers.parseBoolean(liveBuffer, 1, false)) {
+            mLiveBufferMs = LiveEdge.DEFAULT_BUFFER_MS;
+        }
         // Follows it there, as #setLiveBufferMs
         mIsBufferOnStreamsDisabled = mLiveBufferMs == 0;
         mPlayerButtons2 = Helpers.parseInt(Helpers.splitData(mPrefs.getProfileData(PLAYER_BUTTONS2_DATA)), 0,
@@ -1194,7 +1199,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
         mPrefs.setProfileData(SHORTS_POSITION_DATA, Helpers.mergeData(mIsRememberPositionOfShortsEnabled));
         mPrefs.setProfileData(PLAYER_BADGES_DATA, Helpers.mergeData(mIsPlayerBadgesEnabled));
         mPrefs.setProfileData(SEEKBAR_FOCUS_DATA, Helpers.mergeData(mControlsFocus == CONTROLS_FOCUS_SEEKBAR, mControlsFocus));
-        mPrefs.setProfileData(LIVE_BUFFER_DATA, Helpers.mergeData(mLiveBufferMs));
+        mPrefs.setProfileData(LIVE_BUFFER_DATA, Helpers.mergeData(mLiveBufferMs, true));
         mPrefs.setProfileData(PLAYER_BUTTONS_ORDER_DATA, mergePlayerButtonsOrder());
     }
 

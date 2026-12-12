@@ -10,9 +10,9 @@ public class LiveEdgeTest {
     private static final long WINDOW_MS = 4 * 60 * 60 * 1_000;
 
     @Test
-    public void playedFromTheOfficialBufferByDefaultAndFromTheEndWithoutIt() {
-        assertEquals(15_000, LiveEdge.DEFAULT_BUFFER_MS);
-        assertEquals(15_000, LiveEdge.getBufferMs(LiveEdge.DEFAULT_BUFFER_MS, WINDOW_MS));
+    public void playedFiveSecondsBehindByDefaultAndFromTheEndWithoutIt() {
+        assertEquals(5_000, LiveEdge.DEFAULT_BUFFER_MS);
+        assertEquals(5_000, LiveEdge.getBufferMs(LiveEdge.DEFAULT_BUFFER_MS, WINDOW_MS));
         assertEquals(0, LiveEdge.getBufferMs(0, WINDOW_MS));
     }
 
@@ -21,7 +21,7 @@ public class LiveEdgeTest {
      */
     @Test
     public void theChoicesOfTheBuffer() {
-        assertEquals("[60000, 30000, 15000, 10000, 5000, 2000, 0]", java.util.Arrays.toString(LiveEdge.BUFFER_CHOICES_MS));
+        assertEquals("[60000, 30000, 15000, 10000, 5000, 2000, 1000, 0]", java.util.Arrays.toString(LiveEdge.BUFFER_CHOICES_MS));
 
         for (int bufferMs : LiveEdge.BUFFER_CHOICES_MS) {
             assertEquals(bufferMs, LiveEdge.getBufferMs(bufferMs, WINDOW_MS));
@@ -29,11 +29,11 @@ public class LiveEdgeTest {
     }
 
     /**
-     * A stream without a history: a buffer above the default is no more than half its window, not less than the default. The default
+     * A stream without a history: a buffer above 15 s (the official app's) is no more than half its window, not less than 15 s. 15 s
      * and less, as they were.
      */
     @Test
-    public void aBufferAboveTheDefaultFitsAShortWindow() {
+    public void aBufferAboveFifteenSecondsFitsAShortWindow() {
         assertEquals(15_000, LiveEdge.getBufferMs(60_000, 30_000));
         assertEquals(15_000, LiveEdge.getBufferMs(30_000, 20_000));
         assertEquals(45_000, LiveEdge.getBufferMs(60_000, 90_000));
@@ -54,8 +54,8 @@ public class LiveEdgeTest {
 
     @Test
     public void behindOnlyPastFiveSecondsMoreThanTheBuffer() {
-        assertFalse(LiveEdge.isBehind(WINDOW_MS, WINDOW_MS - 20_000, LiveEdge.DEFAULT_BUFFER_MS));
-        assertTrue(LiveEdge.isBehind(WINDOW_MS, WINDOW_MS - 20_001, LiveEdge.DEFAULT_BUFFER_MS));
+        assertFalse(LiveEdge.isBehind(WINDOW_MS, WINDOW_MS - 20_000, 15_000));
+        assertTrue(LiveEdge.isBehind(WINDOW_MS, WINDOW_MS - 20_001, 15_000));
 
         assertFalse(LiveEdge.isBehind(WINDOW_MS, WINDOW_MS - 5_000, 0));
         assertTrue(LiveEdge.isBehind(WINDOW_MS, WINDOW_MS - 5_001, 0));

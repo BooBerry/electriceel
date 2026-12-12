@@ -53,7 +53,7 @@ This is a personal fork of [Electric Eel](https://github.com/cygnusx-1-org/elect
 - Auto video preset like YouTube's Auto: the best quality the device and display play (resolution, then frame rate, then HDR on HDR displays, then the codec preferred), one size lower for the rest of a video that keeps buffering (Settings > Player > Video > Video presets, with Auto: codec preference). The presets' former "Disabled" is now "Default"
 - A message when the quality is lowered for buffering, e.g. "Buffering: lowered to 1440p for this video"
 - The controls bar can show the ending time and the remaining time together, "Ends at 12:15 PM • Remaining: 2:35" (on a live stream, how far behind live) (Settings > Player > Time options)
-- Live stream buffer: 60, 30, 15, 10, 5 or 2 seconds behind live, or no buffer (Settings > Player > Video, 15 seconds by default)
+- Live stream buffer: 60, 30, 15, 10, 5, 2 or 1 seconds behind live, or no buffer (Settings > Player > Video, 5 seconds by default)
 - Live indicator as a button (Setup player buttons, off by default)
 - Shorts start from their beginning like YouTube, with Remember position of Shorts to resume them (Settings > Player > Misc options, off by default)
 - Modern and Hybrid skins: YouTube's badges as chips on the cards ("New", "4K"), can be turned off (Settings > User interface > Card options)

@@ -208,7 +208,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
     private static final long LIVE_HEAD_WAIT_WINDOW_MS = 10_000;
     /**
      * A live stream that stood still this close to the end of its window, or closer, stands at the stream's head (see isLiveHeadStill):
-     * played at the head, it's 15 s behind (see LiveEdge), a stand there began 15-25 s behind. One farther behind waits for a "head"
+     * played at the head, it's 5-15 s behind (see LiveEdge), a stand there began 5-25 s behind. One farther behind waits for a "head"
      * the server put far behind the end: SQYN4WQX #1-#3 stood at 1:25:59.9 of a 2:33:09 timeline for 18 min, ILQQpgV2bcU 39 min before
      * its end, and RFH1606Q #73, #77, #82 (lives just started, opened at 0:00.1 of a 35 s timeline) played only once reloaded.
      */

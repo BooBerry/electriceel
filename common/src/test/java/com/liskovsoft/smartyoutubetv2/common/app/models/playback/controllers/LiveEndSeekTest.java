@@ -173,17 +173,17 @@ public class LiveEndSeekTest {
 
     /**
      * A stream without a history (a window of 30 s): 60 s behind its end is before its start, not sought (see
-     * ExoPlayerController#canSeekTo). Half its window, not less than the default.
+     * ExoPlayerController#canSeekTo). Half its window, not less than 15 s (the official app's).
      */
     @Test
-    public void sixtySecondsOfAShortWindowAreTheDefault() {
+    public void sixtySecondsOfAShortWindowAreFifteen() {
         getTweaksData().setLiveBufferMs(60_000);
         TestStateController controller = new TestStateController();
         controller.player.durationMs = 30_000;
 
         controller.open(live());
 
-        assertEquals(30_000 - LiveEdge.DEFAULT_BUFFER_MS, controller.player.positionMs);
+        assertEquals(30_000 - LiveEdge.OLD_DEFAULT_BUFFER_MS, controller.player.positionMs);
     }
 
     /**

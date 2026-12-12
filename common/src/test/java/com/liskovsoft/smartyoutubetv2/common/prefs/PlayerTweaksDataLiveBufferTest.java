@@ -20,7 +20,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 /**
- * Live stream buffer is Electric Eel's: 15 s by default, kept apart from the tweaks SmartTube adds its values to the end of, where it's
+ * Live stream buffer is Electric Eel's: 5 s by default, kept apart from the tweaks SmartTube adds its values to the end of, where it's
  * still "Disable buffer on streams" (no buffer), as it follows. The account's, not synced.
  */
 @RunWith(RobolectricTestRunner.class)
@@ -42,8 +42,31 @@ public class PlayerTweaksDataLiveBufferTest {
     }
 
     @Test
-    public void fifteenSecondsByDefault() {
+    public void fiveSecondsByDefault() {
         assertEquals(LiveEdge.DEFAULT_BUFFER_MS, getData().getLiveBufferMs());
+        assertEquals(5_000, getData().getLiveBufferMs());
+    }
+
+    /**
+     * 15 s saved while it was the default: 5 s now
+     */
+    @Test
+    public void theOldDefaultSavedIsTheNewOne() {
+        getPrefs().setProfileData(PlayerTweaksData.LIVE_BUFFER_DATA, Helpers.mergeData(15_000));
+        PlayerTweaksData.resetInstanceForTesting();
+
+        assertEquals(5_000, getData().getLiveBufferMs());
+    }
+
+    /**
+     * 15 s chosen since: kept
+     */
+    @Test
+    public void fifteenSecondsChosenSinceIsKept() {
+        getData().setLiveBufferMs(15_000);
+        ShadowLooper.shadowMainLooper().idle(); // saved
+        PlayerTweaksData.resetInstanceForTesting();
+
         assertEquals(15_000, getData().getLiveBufferMs());
     }
 
@@ -99,10 +122,10 @@ public class PlayerTweaksDataLiveBufferTest {
     @Test
     public void aChosenBufferOverTheToggleSavedBefore() {
         getPrefs().setProfileData(PlayerTweaksData.VIDEO_PLAYER_TWEAKS_DATA, tweaksWithBufferDisabled(true));
-        getPrefs().setProfileData(PlayerTweaksData.LIVE_BUFFER_DATA, Helpers.mergeData(5_000));
+        getPrefs().setProfileData(PlayerTweaksData.LIVE_BUFFER_DATA, Helpers.mergeData(10_000));
         PlayerTweaksData.resetInstanceForTesting();
 
-        assertEquals(5_000, getData().getLiveBufferMs());
+        assertEquals(10_000, getData().getLiveBufferMs());
     }
 
     /**
