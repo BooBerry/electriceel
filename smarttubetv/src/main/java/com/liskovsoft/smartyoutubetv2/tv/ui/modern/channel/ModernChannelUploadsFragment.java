@@ -118,6 +118,8 @@ public class ModernChannelUploadsFragment extends Fragment implements ChannelUpl
         mSearchGroup = searchGroup;
 
         mSearchBox = searchGroup.findViewById(R.id.modern_top_bar_search);
+        // Before a query: what it searches, not the main screen's Search (see setSearchQuery)
+        mSearchBox.setText(R.string.search_box_playlists);
         mSearchBox.setOnClickListener(v -> showSearchKeyboard());
         ImageView mic = searchGroup.findViewById(R.id.modern_top_bar_mic);
         // Listening in the accent of the scheme and throbbing, as the mic of the search screen
@@ -275,7 +277,7 @@ public class ModernChannelUploadsFragment extends Fragment implements ChannelUpl
         if (query != null) {
             mSearchBox.setText(query);
         } else {
-            mSearchBox.setText(R.string.settings_search);
+            mSearchBox.setText(R.string.search_box_playlists);
         }
     }
 

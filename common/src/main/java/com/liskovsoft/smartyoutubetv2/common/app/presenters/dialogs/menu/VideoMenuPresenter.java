@@ -95,6 +95,9 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
     private boolean mIsReturnToBackgroundVideoEnabled;
     private boolean mIsOpenPlaylistButtonEnabled;
     private boolean mIsSearchPlaylistButtonEnabled;
+    private boolean mIsSearchHistoryButtonEnabled;
+    // The card is in the History section shown (see showMenu): not one of History's in the player
+    private boolean mIsInHistorySection;
     private boolean mIsAddToPlaybackQueueButtonEnabled;
     private boolean mIsPlayNextButtonEnabled;
     private boolean mIsShowPlaybackQueueButtonEnabled;
@@ -194,7 +197,8 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
 
         BrowsePresenter presenter = BrowsePresenter.instance(getContext());
         boolean inBrowse = presenter.inForeground();
-        mMenu = getCardMenu(video, inBrowse && presenter.isHistorySection(), inBrowse && presenter.isPlaylistsSection());
+        mIsInHistorySection = inBrowse && presenter.isHistorySection();
+        mMenu = getCardMenu(video, mIsInHistorySection, inBrowse && presenter.isPlaylistsSection());
         updateEnabledMenuItems();
 
         MediaServiceManager.instance().authCheck(this::bootstrapPrepareAndShowDialogSigned, this::prepareAndShowDialogUnsigned);
@@ -458,6 +462,31 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
                     mDialogPresenter.closeDialog();
                     SimpleEditDialog.showSearch(getContext(), getContext().getString(R.string.search_in_playlist), query, newQuery -> {
                         uploads.searchPlaylist(video, newQuery);
+                        return true;
+                    });
+                }));
+    }
+
+    /**
+     * Of a card of the History section shown (#187): its videos and shorts whose title or channel has the words (see
+     * BrowsePresenter.searchHistory), in place of its cards. The mic and the search box of the modern skins do the same there; the
+     * classic skin has only this.
+     */
+    private void appendSearchHistoryButton() {
+        BrowsePresenter browse = BrowsePresenter.instance(getContext());
+
+        if (!mIsSearchHistoryButtonEnabled || !mIsInHistorySection || !browse.canSearchHistory()) {
+            return;
+        }
+
+        // The query of the results shown, to change it
+        String query = browse.getHistorySearchQuery();
+
+        mDialogPresenter.appendSingleButton(
+                UiOptionItem.from(getContext().getString(R.string.search_in_history), optionItem -> {
+                    mDialogPresenter.closeDialog();
+                    SimpleEditDialog.showSearch(getContext(), getContext().getString(R.string.search_in_history), query, newQuery -> {
+                        browse.searchHistory(newQuery);
                         return true;
                     });
                 }));
@@ -1419,6 +1448,7 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
         mIsReturnToBackgroundVideoEnabled = true;
         mIsOpenPlaylistButtonEnabled = mainUIData.isMenuItemEnabled(mMenu, MainUIData.MENU_ITEM_OPEN_PLAYLIST);
         mIsSearchPlaylistButtonEnabled = mainUIData.isMenuItemEnabled(mMenu, MainUIData.MENU_ITEM_SEARCH_PLAYLIST);
+        mIsSearchHistoryButtonEnabled = mainUIData.isMenuItemEnabled(mMenu, MainUIData.MENU_ITEM_SEARCH_HISTORY);
         mIsOpenChannelButtonEnabled = mainUIData.isMenuItemEnabled(mMenu, MainUIData.MENU_ITEM_OPEN_CHANNEL);
         mIsAddToRecentPlaylistButtonEnabled = mainUIData.isMenuItemEnabled(mMenu, MainUIData.MENU_ITEM_RECENT_PLAYLIST);
         mIsAddToPlaybackQueueButtonEnabled = mainUIData.isMenuItemEnabled(mMenu, MainUIData.MENU_ITEM_ADD_TO_QUEUE);
@@ -1486,6 +1516,7 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
         mMenuMapping.put(MainUIData.MENU_ITEM_OPEN_CHANNEL, new MenuAction(this::appendOpenChannelButton, false));
         mMenuMapping.put(MainUIData.MENU_ITEM_OPEN_PLAYLIST, new MenuAction(this::appendOpenPlaylistButton, false));
         mMenuMapping.put(MainUIData.MENU_ITEM_SEARCH_PLAYLIST, new MenuAction(this::appendSearchPlaylistButton, false));
+        mMenuMapping.put(MainUIData.MENU_ITEM_SEARCH_HISTORY, new MenuAction(this::appendSearchHistoryButton, true));
         mMenuMapping.put(MainUIData.MENU_ITEM_SUBSCRIBE, new MenuAction(this::appendSubscribeButton, false));
         mMenuMapping.put(MainUIData.MENU_ITEM_EXCLUDE_FROM_CONTENT_BLOCK, new MenuAction(this::appendToggleExcludeFromContentBlockButton, false));
         mMenuMapping.put(MainUIData.MENU_ITEM_PIN_TO_SIDEBAR, new MenuAction(this::appendTogglePinVideoToSidebarButton, false));

@@ -3,6 +3,7 @@ package com.liskovsoft.smartyoutubetv2.tv.ui.browse;
 import android.os.Bundle;
 
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.ui.common.LeanbackActivity;
@@ -27,5 +28,15 @@ public class BrowseActivity extends LeanbackActivity {
         if (browseThemeResId > 0) {
             setTheme(browseThemeResId);
         }
+    }
+
+    @Override
+    public void onBackPressed() {
+        // The results of a search of History close first, wherever the focus is (see BrowsePresenter.onBack)
+        if (BrowsePresenter.instance(this).onBack()) {
+            return;
+        }
+
+        super.onBackPressed();
     }
 }

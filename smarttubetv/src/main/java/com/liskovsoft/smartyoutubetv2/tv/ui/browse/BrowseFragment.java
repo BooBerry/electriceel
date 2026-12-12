@@ -560,4 +560,13 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
         // Top right corner logo
         setBadgeDrawable(bridgeIcon != null ? bridgeIcon : appLogoRes > 0 ? ContextCompat.getDrawable(getContext(), appLogoRes) : null);
     }
+
+    /**
+     * No search box of History here: the search is the Search in history item of its cards' menu (see VideoMenuPresenter). The search
+     * button of the title stays the search of YouTube.
+     */
+    @Override
+    public void setHistorySearchQuery(String query) {
+        // NOP
+    }
 }
