@@ -43,7 +43,7 @@ public class AutoCodecOrderCategoryTest {
         OptionCategory presets = AppDialogUtil.createVideoPresetsCategory(mContext);
         OptionCategory category = AppDialogUtil.createAutoCodecOrderCategory(mContext, false);
 
-        AppDialogUtil.requireAutoPreset(category, presets);
+        AppDialogUtil.requireAutoPreset(presets, category);
 
         OptionItem auto = null;
         for (OptionItem preset : presets.options) {

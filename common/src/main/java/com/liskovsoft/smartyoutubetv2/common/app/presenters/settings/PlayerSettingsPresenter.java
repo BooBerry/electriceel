@@ -206,8 +206,10 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
         OptionCategory presets = AppDialogUtil.createVideoPresetsCategory(getContext());
         settingsPresenter.appendCategory(presets);
         OptionCategory codecOrder = AppDialogUtil.createAutoCodecOrderCategory(getContext());
-        AppDialogUtil.requireAutoPreset(codecOrder, presets);
+        OptionCategory maxSize = AppDialogUtil.createAutoMaxSizeCategory(getContext());
+        AppDialogUtil.requireAutoPreset(presets, codecOrder, maxSize);
         settingsPresenter.appendCategory(codecOrder);
+        settingsPresenter.appendCategory(maxSize);
         appendVideoBufferCategory(settingsPresenter);
         appendLiveBufferCategory(settingsPresenter);
         appendMinVideoHeightCategory(settingsPresenter);

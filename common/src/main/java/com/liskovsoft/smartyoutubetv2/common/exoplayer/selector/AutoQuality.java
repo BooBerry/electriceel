@@ -1,15 +1,19 @@
 package com.liskovsoft.smartyoutubetv2.common.exoplayer.selector;
 
+import android.content.Context;
+
 import androidx.annotation.Nullable;
 
 import com.google.android.exoplayer2.Format;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.DeviceCapabilities;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.MediaTrack;
+import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 
 import java.util.Locale;
 
 /**
  * The Auto video preset: the best track the device plays, as YouTube's own Auto. By size, then frame rate, then HDR (on an HDR
- * display only), then the codec preferred, then the bitrate. No bigger than the display.
+ * display only), then the codec preferred, then the bitrate. No bigger than the display, or the size chosen.
  */
 public final class AutoQuality {
     /**
@@ -19,6 +23,12 @@ public final class AutoQuality {
     public static final int ORDER_AV1_VP9_AVC = 0;
     public static final int ORDER_VP9_AV1_AVC = 1;
     public static final int ORDER_AVC_FIRST = 2;
+    /**
+     * The largest Auto plays, the longest side (see PlayerData#getAutoMaxSize): the display's, else 4K, 1440p or 1080p. Above the
+     * display's for a box whose display modes stop below the TV's, the picture downscaled.
+     */
+    public static final int MAX_SIZE_DISPLAY = 0;
+    public static final int[] MAX_SIZES = {MAX_SIZE_DISPLAY, 3840, 2560, 1920};
 
     private AutoQuality() {
     }
@@ -29,6 +39,15 @@ public final class AutoQuality {
 
     public static boolean isAuto(@Nullable MediaTrack track) {
         return track != null && track.format != null && CODEC.equals(track.format.codecs);
+    }
+
+    /**
+     * The longest side Auto plays: the one chosen (see PlayerData#getAutoMaxSize), else the display's largest mode's (-1 for no limit)
+     */
+    public static int getMaxSize(Context context) {
+        int chosen = PlayerData.instance(context).getAutoMaxSize();
+
+        return chosen > 0 ? chosen : DeviceCapabilities.getLargestModeSize(context);
     }
 
     /**

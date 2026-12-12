@@ -101,6 +101,7 @@ public class AppDialogUtil {
     private static final int AUDIO_FORMATS_ID = 150;
     private static final int MIN_VIDEO_HEIGHT_ID = 154;
     private static final int AUTO_CODEC_ORDER_ID = 155;
+    private static final int AUTO_MAX_SIZE_ID = 156;
     private static final int SUBTITLE_STYLES_ID = 45;
     private static final int SUBTITLE_SIZE_ID = 46;
     private static final int SUBTITLE_POSITION_ID = 47;
@@ -490,13 +491,32 @@ public class AppDialogUtil {
     }
 
     /**
-     * The codec preference greyed out while Auto isn't the preset chosen (see OptionItem#setRequired)
+     * The largest the Auto preset plays (see PlayerData#getAutoMaxSize): the display's, or more for a box whose display modes stop
+     * below the TV's (e.g. 1080p ones on a 4K TV)
      */
-    public static void requireAutoPreset(OptionCategory codecOrder, OptionCategory presets) {
+    public static OptionCategory createAutoMaxSizeCategory(Context context) {
+        PlayerData playerData = PlayerData.instance(context);
+        List<OptionItem> options = new ArrayList<>();
+        String[] titles = {context.getString(R.string.auto_max_size_display), "4K", "1440p", "1080p"};
+
+        for (int i = 0; i < AutoQuality.MAX_SIZES.length; i++) {
+            int size = AutoQuality.MAX_SIZES[i];
+            options.add(UiOptionItem.from(titles[i], optionItem -> playerData.setAutoMaxSize(size), playerData.getAutoMaxSize() == size));
+        }
+
+        return OptionCategory.from(AUTO_MAX_SIZE_ID, OptionCategory.TYPE_RADIO_LIST, context.getString(R.string.auto_max_size), options);
+    }
+
+    /**
+     * Auto's settings greyed out while Auto isn't the preset chosen (see OptionItem#setRequired)
+     */
+    public static void requireAutoPreset(OptionCategory presets, OptionCategory... autoSettings) {
         for (OptionItem preset : presets.options) {
             if (preset.getData() == FormatItem.VIDEO_AUTO_QUALITY) {
-                for (OptionItem option : codecOrder.options) {
-                    option.setRequired(preset);
+                for (OptionCategory category : autoSettings) {
+                    for (OptionItem option : category.options) {
+                        option.setRequired(preset);
+                    }
                 }
                 return;
             }

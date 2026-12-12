@@ -106,6 +106,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
     private int mSeekUiHideTimeoutMs;
     private int mMinVideoHeight;
     private int mAutoCodecOrder;
+    private int mAutoMaxSize;
     private boolean mIsSeekConfirmPauseEnabled;
     private boolean mIsClockEnabled;
     private boolean mIsGlobalClockEnabled;
@@ -299,6 +300,18 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
 
     public void setAutoCodecOrder(int order) {
         mAutoCodecOrder = order;
+        persistState();
+    }
+
+    /**
+     * The largest the Auto preset plays, the longest side: one of AutoQuality's MAX_SIZES, MAX_SIZE_DISPLAY for the display's
+     */
+    public int getAutoMaxSize() {
+        return mAutoMaxSize;
+    }
+
+    public void setAutoMaxSize(int size) {
+        mAutoMaxSize = size;
         persistState();
     }
 
@@ -1321,6 +1334,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         mSeekUiHideTimeoutMs = Helpers.parseInt(split, 65, SEEK_UI_HIDE_SAME_AS_CONTROLS);
         mMinVideoHeight = Helpers.parseInt(split, 66, MIN_VIDEO_HEIGHT_DEFAULT);
         mAutoCodecOrder = Helpers.parseInt(split, 67, AutoQuality.ORDER_AV1_VP9_AVC);
+        mAutoMaxSize = Helpers.parseInt(split, 68, AutoQuality.MAX_SIZE_DISPLAY);
         String[] keepMode = Helpers.splitData(mPrefs.getProfileData(AFR_KEEP_MODE_DATA));
         mIsAfrKeepModeEnabled = Helpers.parseBoolean(keepMode, 0, false);
         mAfrKeepModeMinRate = Helpers.parseInt(keepMode, 1, 0);
@@ -1367,7 +1381,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
                 mZoomPercents, mPlaybackMode, mAudioLanguage, mSubtitleLanguage, mEnabledSubtitlesPerChannel, mIsSubtitlesPerChannelEnabled,
                 mIsSpeedPerChannelEnabled, Helpers.mergeArray(mSpeeds.values().toArray()), mPitch, mIsSkipShortsEnabled, mLastAudioLanguages,
                 mIsVideoFlipEnabled, mIsAudioDelayEnabled, mIsSoundOff, mIsVideoOff, mSeekUiHideTimeoutMs, mMinVideoHeight,
-                mAutoCodecOrder
+                mAutoCodecOrder, mAutoMaxSize
         ));
     }
 

@@ -45,6 +45,10 @@
     <string name="video_preset_auto">Auto</string>
     <!-- Of the Auto video preset: the codecs it prefers when the size and frame rate are the same -->
     <string name="auto_codec_order">Auto: codec preference</string>
+    <!-- Of the Auto video preset: the largest resolution it plays, the display's by default -->
+    <string name="auto_max_size">Auto: max resolution</string>
+    <!-- Auto: max resolution as the display's modes allow -->
+    <string name="auto_max_size_display">Display</string>
     <!-- The quality was lowered after repeated buffering, e.g. "Buffering: lowered to 1440p for this video" -->
     <string name="msg_lowered_for_buffering">Buffering: lowered to %s for this video</string>
     <string name="video_buffer_size_none">None</string>

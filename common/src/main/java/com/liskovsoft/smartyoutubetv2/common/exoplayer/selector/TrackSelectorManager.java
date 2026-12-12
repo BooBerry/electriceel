@@ -684,7 +684,7 @@ public class TrackSelectorManager implements TrackSelectorCallback {
             }
         }
 
-        return AutoQuality.pick(tracks, DeviceCapabilities.getLargestModeSize(mContext), DeviceCapabilities.isHdrDisplay(mContext),
+        return AutoQuality.pick(tracks, AutoQuality.getMaxSize(mContext), DeviceCapabilities.isHdrDisplay(mContext),
                 PlayerData.instance(mContext).getAutoCodecOrder());
     }
 
