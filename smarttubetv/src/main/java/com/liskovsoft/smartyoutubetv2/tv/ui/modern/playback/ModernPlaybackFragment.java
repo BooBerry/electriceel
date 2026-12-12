@@ -3,12 +3,14 @@ package com.liskovsoft.smartyoutubetv2.tv.ui.modern.playback;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.text.TextUtils;
 import android.text.method.SingleLineTransformationMethod;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewParent;
 import android.view.ViewTreeObserver;
 import android.widget.FrameLayout;
 import android.widget.ProgressBar;
@@ -44,6 +46,7 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.modern.widgets.ModernCardPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.PlaybackFragment;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.other.VideoPlayerGlue;
 
+import java.lang.ref.WeakReference;
 import java.util.List;
 
 /**
@@ -51,6 +54,10 @@ import java.util.List;
  */
 public class ModernPlaybackFragment extends PlaybackFragment {
     private static final long FOCUS_PLAY_ON_SHOW_MS = 1_000;
+    /**
+     * A focus moved this soon after an arrow key is the key's (see mKeyMs)
+     */
+    private static final long KEY_FOCUS_MS = 500;
     private final ViewTreeObserver.OnGlobalLayoutListener mStyleProgress = this::styleOverlay;
     private final OnChildViewHolderSelectedListener mRowSelected = new OnChildViewHolderSelectedListener() {
         @Override
@@ -68,6 +75,17 @@ public class ModernPlaybackFragment extends PlaybackFragment {
      */
     private boolean mFocusPlayOnShow;
     private final Runnable mEndFocusPlayOnShow = () -> mFocusPlayOnShow = false;
+    /**
+     * The control the user moved the focus to last, for the controls to open on it (see PlayerTweaksData#CONTROLS_FOCUS_LAST). Null
+     * for play/pause.
+     */
+    @Nullable
+    private WeakReference<View> mLastControl;
+    /**
+     * When the last arrow key was pressed: a focus that moves soon after is the user's, not the presenter's (e.g. back to the
+     * progress bar as the controls fade out)
+     */
+    private long mKeyMs = -1;
     /**
      * After the Short's first frame, once its start is likely over: a start going on isn't fetched ahead of (see
      * VideoLoaderController#prefetchFocused)
@@ -156,7 +174,10 @@ public class ModernPlaybackFragment extends PlaybackFragment {
         // handled). Up is the exception: it goes to the progress bar (see dispatchNavigationKey). Or always on the progress bar, the
         // user's choice (Seek options)
         if (!wasVisible && !mIsShortsMode && getView() != null) {
-            if (PlayerTweaksData.instance(getContext()).isSeekbarFocusEnabled()) {
+            int focus = PlayerTweaksData.instance(getContext()).getControlsFocus();
+            View last = focus == PlayerTweaksData.CONTROLS_FOCUS_LAST ? getLastControl() : null;
+
+            if (focus == PlayerTweaksData.CONTROLS_FOCUS_SEEKBAR || (last != null && last.getId() == R.id.playback_progress)) {
                 getView().post(this::focusProgress);
                 return;
             }
@@ -164,18 +185,46 @@ public class ModernPlaybackFragment extends PlaybackFragment {
             mFocusPlayOnShow = true;
             getView().removeCallbacks(mEndFocusPlayOnShow);
             getView().postDelayed(mEndFocusPlayOnShow, FOCUS_PLAY_ON_SHOW_MS);
-            getView().post(this::focusPlayPause);
+            getView().post(this::focusOnShow);
         }
     }
 
     private void onFocusChanged(View oldFocus, View newFocus) {
         boolean onProgress = newFocus != null && newFocus.getId() == R.id.playback_progress;
 
+        // Moved by the user, among the controls
+        if (newFocus != null && !mFocusPlayOnShow && mKeyMs >= 0 && SystemClock.uptimeMillis() - mKeyMs <= KEY_FOCUS_MS
+                && isControlsOverlayVisible() && !isSuggestionsShown()) {
+            View control = onProgress ? newFocus : findControl(newFocus);
+
+            if (control != null) {
+                mLastControl = new WeakReference<>(control);
+            }
+        }
+
         if (onProgress && mFocusPlayOnShow) {
             mFocusPlayOnShow = false;
-            newFocus.post(this::focusPlayPause);
+            newFocus.post(this::focusOnShow);
             return;
         }
+    }
+
+    /**
+     * As the controls open: play/pause, or the control focused last when the user chose it and it's still there
+     */
+    private void focusOnShow() {
+        if (isSuggestionsShown()) {
+            return;
+        }
+
+        View last = PlayerTweaksData.instance(getContext()).getControlsFocus() == PlayerTweaksData.CONTROLS_FOCUS_LAST
+                ? getLastControl() : null;
+
+        if (last != null && last.getId() != R.id.playback_progress && last.requestFocus()) {
+            return;
+        }
+
+        focusPlayPause();
     }
 
     private void focusPlayPause() {
@@ -204,6 +253,40 @@ public class ModernPlaybackFragment extends PlaybackFragment {
         if (progress != null && !progress.hasFocus()) {
             progress.requestFocus();
         }
+    }
+
+    /**
+     * The control focused last (see mLastControl) when it's still shown: null when there's none, or it's gone (e.g. its row made again)
+     */
+    @Nullable
+    private View getLastControl() {
+        View last = mLastControl != null ? mLastControl.get() : null;
+
+        if (last == null || !last.isAttachedToWindow() || !last.isShown() || !last.isFocusable() || getView() == null) {
+            return null;
+        }
+
+        for (ViewParent parent = last.getParent(); parent != null; parent = parent.getParent()) {
+            if (parent == getView()) {
+                return last;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * The control button the view is or is in (see ModernControlButtonPresenterSelector, which tags them all), null for none
+     */
+    @Nullable
+    private static View findControl(View view) {
+        for (View current = view; current != null; current = current.getParent() instanceof View ? (View) current.getParent() : null) {
+            if (current.getTag(R.id.modern_play_pause) != null) {
+                return current;
+            }
+        }
+
+        return null;
     }
 
     private static View findPlayPause(View view) {
@@ -325,6 +408,7 @@ public class ModernPlaybackFragment extends PlaybackFragment {
         // From the next press on the user moves the focus: only the presenter's own move to the progress bar is taken back,
         // a quick up to the progress bar stays there (#166)
         mFocusPlayOnShow = false;
+        mKeyMs = isControlsOverlayVisible() && isArrowKey(event.getKeyCode()) ? SystemClock.uptimeMillis() : -1;
 
         if (event.getKeyCode() == KeyEvent.KEYCODE_DPAD_UP && !isControlsOverlayVisible()
                 && !PlayerTweaksData.instance(getContext()).isQuickSkipVideosAltEnabled() && !isDpadUpNextChapter()) {
@@ -346,6 +430,11 @@ public class ModernPlaybackFragment extends PlaybackFragment {
         }
 
         return false;
+    }
+
+    private static boolean isArrowKey(int keyCode) {
+        return keyCode == KeyEvent.KEYCODE_DPAD_LEFT || keyCode == KeyEvent.KEYCODE_DPAD_RIGHT || keyCode == KeyEvent.KEYCODE_DPAD_UP
+                || keyCode == KeyEvent.KEYCODE_DPAD_DOWN;
     }
 
     /**

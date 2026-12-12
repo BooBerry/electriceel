@@ -8,6 +8,8 @@ import android.app.Application;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
+import android.view.ViewGroup;
+import android.view.KeyEvent;
 import android.view.ViewTreeObserver;
 import android.widget.FrameLayout;
 
@@ -42,6 +44,7 @@ public class ModernSeekbarFocusTest {
     private ModernPlaybackFragment mFragment;
     private View mPlayPause;
     private View mProgress;
+    private View mSubtitles;
 
     @Before
     public void setUp() throws Exception {
@@ -51,8 +54,11 @@ public class ModernSeekbarFocusTest {
         mPlayPause.setTag(R.id.modern_play_pause, true);
         mProgress = focusable(activity);
         mProgress.setId(R.id.playback_progress);
+        mSubtitles = focusable(activity);
+        mSubtitles.setTag(R.id.modern_play_pause, false); // another control button
         root.addView(mPlayPause);
         root.addView(mProgress);
+        root.addView(mSubtitles);
         activity.setContentView(root);
 
         mFragment = new ModernPlaybackFragment();
@@ -74,7 +80,82 @@ public class ModernSeekbarFocusTest {
 
     @After
     public void tearDown() {
-        tweaks().setSeekbarFocusEnabled(false);
+        tweaks().setControlsFocus(PlayerTweaksData.CONTROLS_FOCUS_PLAY_PAUSE);
+    }
+
+    /**
+     * Nothing focused by the user yet: play/pause
+     */
+    @Test
+    public void lastFocused_playPauseAtFirst() {
+        tweaks().setControlsFocus(PlayerTweaksData.CONTROLS_FOCUS_LAST);
+        mProgress.requestFocus();
+
+        show();
+
+        assertTrue(mPlayPause.isFocused());
+    }
+
+    @Test
+    public void lastFocused_theButtonTheUserMovedTo() throws Exception {
+        tweaks().setControlsFocus(PlayerTweaksData.CONTROLS_FOCUS_LAST);
+        userMovesTo(mSubtitles);
+        hidden(true);
+        mProgress.requestFocus(); // given back to it as they faded out
+
+        show();
+        mProgress.requestFocus(); // the presenter's own move, taken back
+        idle();
+
+        assertTrue(mSubtitles.isFocused());
+    }
+
+    @Test
+    public void lastFocused_theProgressBar() throws Exception {
+        tweaks().setControlsFocus(PlayerTweaksData.CONTROLS_FOCUS_LAST);
+        userMovesTo(mProgress);
+        hidden(true);
+        mPlayPause.requestFocus();
+
+        show();
+
+        assertTrue(mProgress.isFocused());
+    }
+
+    /**
+     * A move of the presenter's, not after an arrow key, isn't the user's
+     */
+    @Test
+    public void lastFocused_notAMoveOfThePresenters() throws Exception {
+        tweaks().setControlsFocus(PlayerTweaksData.CONTROLS_FOCUS_LAST);
+        hidden(false);
+        mSubtitles.requestFocus();
+        hidden(true);
+
+        show();
+
+        assertTrue(mPlayPause.isFocused());
+    }
+
+    /**
+     * The button is gone (e.g. its row made again): play/pause
+     */
+    @Test
+    public void lastFocused_goneIsPlayPause() throws Exception {
+        tweaks().setControlsFocus(PlayerTweaksData.CONTROLS_FOCUS_LAST);
+        userMovesTo(mSubtitles);
+        hidden(true);
+        ((ViewGroup) mSubtitles.getParent()).removeView(mSubtitles);
+
+        show();
+
+        assertTrue(mPlayPause.isFocused());
+    }
+
+    private void userMovesTo(View control) throws Exception {
+        hidden(false);
+        mFragment.dispatchNavigationKey(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_RIGHT));
+        control.requestFocus();
     }
 
     @Test

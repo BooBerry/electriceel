@@ -121,6 +121,12 @@ public class PlayerTweaksData implements ProfileChangeListener {
      */
     static final String SEEKBAR_FOCUS_DATA = "seekbar_focus_data";
     /**
+     * The controls open on play/pause (the default), on the progress bar, or on the control focused when they were shown last
+     */
+    public static final int CONTROLS_FOCUS_PLAY_PAUSE = 0;
+    public static final int CONTROLS_FOCUS_SEEKBAR = 1;
+    public static final int CONTROLS_FOCUS_LAST = 2;
+    /**
      * Live stream buffer (see #getLiveBufferMs), Electric Eel's: kept apart from {@link #VIDEO_PLAYER_TWEAKS_DATA}, where SmartTube adds
      * its values at the end. Not saved yet, 15 s, whatever "Disable buffer on streams" there was. The account's, but not synced to
      * its other devices, as the other buffers (see SyncedSettings): it's for this one's network.
@@ -155,7 +161,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
     private boolean mIsKeepAudioAliveEnabled;
     private boolean mIsRememberPositionOfShortsEnabled;
     private boolean mIsPlayerBadgesEnabled;
-    private boolean mIsSeekbarFocusEnabled;
+    private int mControlsFocus;
     private int mLiveBufferMs;
     private boolean mIsKeepFinishedActivityEnabled;
     private boolean mIsHlsStreamsForced;
@@ -586,11 +592,22 @@ public class PlayerTweaksData implements ProfileChangeListener {
      * The modern player's controls open with the focus on the progress bar, else on play/pause (see SkinTraits#hasModernPlayer)
      */
     public boolean isSeekbarFocusEnabled() {
-        return mIsSeekbarFocusEnabled;
+        return mControlsFocus == CONTROLS_FOCUS_SEEKBAR;
     }
 
     public void setSeekbarFocusEnabled(boolean enable) {
-        mIsSeekbarFocusEnabled = enable;
+        setControlsFocus(enable ? CONTROLS_FOCUS_SEEKBAR : CONTROLS_FOCUS_PLAY_PAUSE);
+    }
+
+    /**
+     * Where the modern player's controls open (see SkinTraits#hasModernPlayer): one of the CONTROLS_FOCUS_ ones
+     */
+    public int getControlsFocus() {
+        return mControlsFocus;
+    }
+
+    public void setControlsFocus(int focus) {
+        mControlsFocus = focus;
         persistData();
     }
 
@@ -1130,7 +1147,10 @@ public class PlayerTweaksData implements ProfileChangeListener {
         mIsKeepAudioAliveEnabled = Helpers.parseBoolean(Helpers.splitData(mPrefs.getProfileData(KEEP_AUDIO_ALIVE_DATA)), 0, false);
         mIsRememberPositionOfShortsEnabled = Helpers.parseBoolean(Helpers.splitData(mPrefs.getProfileData(SHORTS_POSITION_DATA)), 0, false);
         mIsPlayerBadgesEnabled = Helpers.parseBoolean(Helpers.splitData(mPrefs.getProfileData(PLAYER_BADGES_DATA)), 0, true);
-        mIsSeekbarFocusEnabled = Helpers.parseBoolean(Helpers.splitData(mPrefs.getProfileData(SEEKBAR_FOCUS_DATA)), 0, false);
+        // The switch's before the choices: seekbar or play/pause
+        String[] controlsFocus = Helpers.splitData(mPrefs.getProfileData(SEEKBAR_FOCUS_DATA));
+        boolean isSeekbarFocus = Helpers.parseBoolean(controlsFocus, 0, false);
+        mControlsFocus = Helpers.parseInt(controlsFocus, 1, isSeekbarFocus ? CONTROLS_FOCUS_SEEKBAR : CONTROLS_FOCUS_PLAY_PAUSE);
         mLiveBufferMs = Helpers.parseInt(Helpers.splitData(mPrefs.getProfileData(LIVE_BUFFER_DATA)), 0, LiveEdge.DEFAULT_BUFFER_MS);
         // Follows it there, as #setLiveBufferMs
         mIsBufferOnStreamsDisabled = mLiveBufferMs == 0;
@@ -1173,7 +1193,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
         mPrefs.setProfileData(KEEP_AUDIO_ALIVE_DATA, Helpers.mergeData(mIsKeepAudioAliveEnabled));
         mPrefs.setProfileData(SHORTS_POSITION_DATA, Helpers.mergeData(mIsRememberPositionOfShortsEnabled));
         mPrefs.setProfileData(PLAYER_BADGES_DATA, Helpers.mergeData(mIsPlayerBadgesEnabled));
-        mPrefs.setProfileData(SEEKBAR_FOCUS_DATA, Helpers.mergeData(mIsSeekbarFocusEnabled));
+        mPrefs.setProfileData(SEEKBAR_FOCUS_DATA, Helpers.mergeData(mControlsFocus == CONTROLS_FOCUS_SEEKBAR, mControlsFocus));
         mPrefs.setProfileData(LIVE_BUFFER_DATA, Helpers.mergeData(mLiveBufferMs));
         mPrefs.setProfileData(PLAYER_BUTTONS_ORDER_DATA, mergePlayerButtonsOrder());
     }

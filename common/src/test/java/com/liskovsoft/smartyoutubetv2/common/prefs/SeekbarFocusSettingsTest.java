@@ -113,7 +113,7 @@ public class SeekbarFocusSettingsTest {
         SyncedSettings.Field field = null;
 
         for (SyncedSettings.Field each : SyncedSettings.all()) {
-            if (PlayerTweaksData.SEEKBAR_FOCUS_DATA.equals(each.dataKey)) {
+            if (field == null && PlayerTweaksData.SEEKBAR_FOCUS_DATA.equals(each.dataKey)) {
                 field = each;
             }
         }
@@ -126,33 +126,60 @@ public class SeekbarFocusSettingsTest {
     }
 
     @Test
-    public void seekOptions_aSwitchWithTheModernPlayer() {
+    public void seekOptions_aChoiceWithTheModernPlayer() {
         skin(true);
 
-        OptionItem toggle = option(seekRows());
+        OptionCategory category = category(seekRows());
 
-        assertNotNull(toggle);
-        assertEquals(context().getString(R.string.seekbar_focus_desc), toggle.getDescription().toString());
-        assertFalse(toggle.isSelected());
-        toggle.onSelect(true);
+        assertNotNull(category);
+        assertEquals(OptionCategory.TYPE_RADIO_LIST, category.type);
+        assertEquals(3, category.options.size());
+        assertTrue(category.options.get(0).isSelected()); // play/pause
+        category.options.get(1).onSelect(true);
         assertTrue(tweaks().isSeekbarFocusEnabled());
-        toggle.onSelect(false);
+        category.options.get(2).onSelect(true);
+        assertEquals(PlayerTweaksData.CONTROLS_FOCUS_LAST, tweaks().getControlsFocus());
         assertFalse(tweaks().isSeekbarFocusEnabled());
+        category.options.get(0).onSelect(true);
+        assertEquals(PlayerTweaksData.CONTROLS_FOCUS_PLAY_PAUSE, tweaks().getControlsFocus());
     }
 
     @Test
-    public void seekOptions_noSwitchWithTheClassicPlayer() {
+    public void seekOptions_noChoiceWithTheClassicPlayer() {
         skin(false);
 
-        assertNull(option(seekRows()));
+        assertNull(category(seekRows()));
     }
 
     @Test
     public void seekOptions_onShownOn() {
         skin(true);
-        tweaks().setSeekbarFocusEnabled(true);
+        tweaks().setControlsFocus(PlayerTweaksData.CONTROLS_FOCUS_LAST);
 
-        assertTrue(option(seekRows()).isSelected());
+        assertTrue(category(seekRows()).options.get(2).isSelected());
+    }
+
+    /**
+     * The switch before the choices: on is the seekbar, off play/pause
+     */
+    @Test
+    public void theSwitchBeforeIsKept() {
+        getPrefs().setProfileData(PlayerTweaksData.SEEKBAR_FOCUS_DATA, Helpers.mergeData(true));
+        PlayerTweaksData.resetInstanceForTesting();
+        assertEquals(PlayerTweaksData.CONTROLS_FOCUS_SEEKBAR, tweaks().getControlsFocus());
+
+        getPrefs().setProfileData(PlayerTweaksData.SEEKBAR_FOCUS_DATA, Helpers.mergeData(false));
+        PlayerTweaksData.resetInstanceForTesting();
+        assertEquals(PlayerTweaksData.CONTROLS_FOCUS_PLAY_PAUSE, tweaks().getControlsFocus());
+    }
+
+    @Test
+    public void theLastFocusedIsKeptOverARestart() {
+        tweaks().setControlsFocus(PlayerTweaksData.CONTROLS_FOCUS_LAST);
+        ShadowLooper.shadowMainLooper().idle(); // saved
+        PlayerTweaksData.resetInstanceForTesting();
+
+        assertEquals(PlayerTweaksData.CONTROLS_FOCUS_LAST, tweaks().getControlsFocus());
     }
 
     /**
@@ -174,16 +201,10 @@ public class SeekbarFocusSettingsTest {
         return rows;
     }
 
-    /**
-     * A switch of its own: a category with no title
-     */
-    private static OptionItem option(List<OptionCategory> rows) {
+    private static OptionCategory category(List<OptionCategory> rows) {
         for (OptionCategory each : rows) {
-            for (OptionItem item : each.options) {
-                if (context().getString(R.string.seekbar_focus).contentEquals(item.getTitle())) {
-                    assertEquals(OptionCategory.TYPE_SINGLE_SWITCH, each.type);
-                    return item;
-                }
+            if (each.title != null && context().getString(R.string.seekbar_focus).contentEquals(each.title)) {
+                return each;
             }
         }
 

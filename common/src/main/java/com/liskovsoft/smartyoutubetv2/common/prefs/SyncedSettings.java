@@ -296,6 +296,7 @@ public final class SyncedSettings {
         // Electric Eel's
         section("Player tweaks", PlayerTweaksData.SEEKBAR_FOCUS_DATA, true);
         add("tweaks.seekbarFocus", 0, Type.BOOL, "Controls open on the seekbar");
+        add("tweaks.controlsFocus", 1, Type.INT, "Controls open on (play/pause, seekbar, last focused button)");
         // The order of the buttons of each player (Electric Eel)
         section("Player tweaks", PlayerTweaksData.PLAYER_BUTTONS_ORDER_DATA, true);
         add("tweaks.playerButtonsOrderClassic", PlayerButtons.PLAYER_CLASSIC, Type.RAW, "Order of the classic player's buttons");

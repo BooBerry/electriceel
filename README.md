@@ -60,7 +60,7 @@ This is a personal fork of [Electric Eel](https://github.com/cygnusx-1-org/elect
 - Modern skin: the channel page header like YouTube's: the channel's avatar, @handle and subscribers, and a shortened description that opens in full in a side panel
 - Modern skin: badges in the player for the playing tracks: resolution, HDR, frame rate, video codec and audio codec, can be turned off (Settings > Player > Show options)
 - Modern and Hybrid skins: fast scrolling in the Channels list: hold Up or Down to speed up, Page Up/Down or Channel Up/Down to move a page
-- Modern and Hybrid skins: the player's controls can open on the seekbar instead of play/pause (Settings > Player > Seek options, off by default)
+- Modern and Hybrid skins: choose where the player's controls open: play/pause (default), the seekbar, or the last button you focused (Settings > Player > Seek options > Controls open on)
 
 ## Features
 - Hybrid, Modern, and Classic skins

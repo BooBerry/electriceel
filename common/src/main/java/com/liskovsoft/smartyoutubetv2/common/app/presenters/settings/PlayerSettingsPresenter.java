@@ -537,10 +537,18 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
 
         // The classic player's open on it already
         if (Skins.getTraits().hasModernPlayer()) {
-            settingsPresenter.appendSingleSwitch(UiOptionItem.from(getContext().getString(R.string.seekbar_focus),
-                    getContext().getString(R.string.seekbar_focus_desc),
-                    option -> mPlayerTweaksData.setSeekbarFocusEnabled(option.isSelected()),
-                    mPlayerTweaksData.isSeekbarFocusEnabled()));
+            List<OptionItem> focusOptions = new ArrayList<>();
+            int[] focuses = {PlayerTweaksData.CONTROLS_FOCUS_PLAY_PAUSE, PlayerTweaksData.CONTROLS_FOCUS_SEEKBAR,
+                    PlayerTweaksData.CONTROLS_FOCUS_LAST};
+            int[] titles = {R.string.controls_focus_play_pause, R.string.controls_focus_seekbar, R.string.controls_focus_last};
+
+            for (int i = 0; i < focuses.length; i++) {
+                int focus = focuses[i];
+                focusOptions.add(UiOptionItem.from(getContext().getString(titles[i]),
+                        option -> mPlayerTweaksData.setControlsFocus(focus), mPlayerTweaksData.getControlsFocus() == focus));
+            }
+
+            settingsPresenter.appendRadioCategory(getContext().getString(R.string.seekbar_focus), focusOptions);
         }
     }
 

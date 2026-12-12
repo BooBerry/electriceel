@@ -845,8 +845,11 @@
     <string name="pressing_home_back">by pressing HOME or BACK</string>
     <string name="pressing_back">by pressing BACK</string>
     <string name="player_number_key_seek">Seek with number keys</string>
-    <string name="seekbar_focus">Controls open on the seekbar</string>
-    <string name="seekbar_focus_desc">Instead of play/pause, so left and right seek right away</string>
+    <!-- Where the player's controls put the focus when they open -->
+    <string name="seekbar_focus">Controls open on</string>
+    <string name="controls_focus_play_pause">Play/pause</string>
+    <string name="controls_focus_seekbar">Seekbar</string>
+    <string name="controls_focus_last">Last focused button</string>
     <string name="add_delete_playlist">Add to Playlists/Delete playlist</string>
     <string name="save_playlist">Add playlist to Playlists section</string>
     <string name="delete_playlist">Delete playlist</string>
