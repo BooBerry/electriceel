@@ -361,14 +361,14 @@ public class AutoFrameRateHelper {
         int keptModeId = keptMode != null ? UhdHelper.findListedModeId(activity, keptMode) : 0;
         boolean released = keptModeId != 0 ? UhdHelper.setWindowMode(window, keptModeId) : UhdHelper.clearPreferredDisplayModeId(window);
 
+        // Cancel any pending switch even if window attributes haven't been written yet (e.g. Fire TV interstitial overlay)
+        mSyncHelper.cancelPendingSwitch();
+
         if (!released) {
             return false;
         }
 
         Log.d(TAG, "Released the display mode of %s", activity.getClass().getSimpleName());
-
-        // The mode of the video that comes next is asked for again, even if it was being switched to
-        mSyncHelper.cancelPendingSwitch();
 
         return true;
     }

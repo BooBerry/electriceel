@@ -8,6 +8,7 @@ import android.media.AudioFormat;
 import android.media.AudioManager;
 import android.media.AudioTrack;
 import android.os.Bundle;
+import android.os.Looper;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -15,6 +16,7 @@ import androidx.annotation.VisibleForTesting;
 
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
+import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
 import java.lang.ref.WeakReference;
 import java.util.Collections;
@@ -108,6 +110,11 @@ public final class AudioKeepAlive {
      * The setting was set (see PlayerSettingsPresenter): applied at once, a track refused before asked again
      */
     public static void onSettingChanged() {
+        if (Looper.myLooper() != Looper.getMainLooper()) {
+            Utils.post(AudioKeepAlive::onSettingChanged);
+            return;
+        }
+
         sIsRefused = false;
         update();
     }
@@ -155,6 +162,7 @@ public final class AudioKeepAlive {
 
         if (play) {
             if (!sTrack.play()) {
+                sIsRefused = true;
                 releaseTrack();
                 return;
             }
