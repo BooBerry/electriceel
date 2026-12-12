@@ -1386,6 +1386,8 @@
     <string name="card_shorts_date">Dates on shorts</string>
     <string name="card_badges">Badges on videos</string>
     <string name="card_badges_desc">4K, New and YouTube\'s other badges on the cards</string>
+    <string name="card_hdr_badge">HDR badge on videos</string>
+    <string name="card_hdr_badge_desc">Shown about a second after a card is focused, or once the video was played. Only for HDR the device plays as HDR</string>
     <string name="player_badges">Badges in the player</string>
     <string name="player_badges_desc">Resolution, HDR, frame rate and codecs of the playing video, under its title</string>
     <plurals name="playlist_videos">

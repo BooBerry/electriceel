@@ -1200,6 +1200,8 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
         if (Skins.getTraits().hasCardBadges()) {
             options.add(UiOptionItem.from(getContext().getString(R.string.card_badges), getContext().getString(R.string.card_badges_desc),
                     option -> mMainUIData.setCardBadgesEnabled(option.isSelected()), mMainUIData.isCardBadgesEnabled()));
+            options.add(UiOptionItem.from(getContext().getString(R.string.card_hdr_badge), getContext().getString(R.string.card_hdr_badge_desc),
+                    option -> mMainUIData.setCardHdrBadgeEnabled(option.isSelected()), mMainUIData.isCardHdrBadgeEnabled()));
         }
         options.add(roundedCardCorners);
 

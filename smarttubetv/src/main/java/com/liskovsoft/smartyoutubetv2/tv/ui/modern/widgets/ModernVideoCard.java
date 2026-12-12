@@ -33,6 +33,7 @@ import androidx.core.graphics.ColorUtils;
 
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItem;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.VideoLoaderController;
+import com.liskovsoft.smartyoutubetv2.common.misc.HdrBadges;
 import com.liskovsoft.smartyoutubetv2.common.misc.Skins;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AiSListFilterData;
@@ -58,7 +59,7 @@ import java.util.List;
  * A tab is YouTube's tile: its icon and its name in it, nothing below.
  * The focus ring and the playlist stack are drawn outside of the thumbnail bounds.
  */
-public class ModernVideoCard extends LinearLayout {
+public class ModernVideoCard extends LinearLayout implements HdrBadges.Listener {
     public static final int KIND_VIDEO = 0;
     public static final int KIND_PLAYLIST = 1;
     public static final int KIND_CHANNEL = 2;
@@ -116,6 +117,7 @@ public class ModernVideoCard extends LinearLayout {
     private int mPreviewType = MainUIData.CARD_PREVIEW_DISABLED;
     private boolean mMultilineTitle = true;
     private boolean mBadgesShown = true;
+    private boolean mHdrBadgeShown;
     private boolean mTitleAutoScroll;
     private EmbedPlayerView mPreviewPlayer;
     private final Runnable mStartPreview = this::startPreview;
@@ -251,6 +253,13 @@ public class ModernVideoCard extends LinearLayout {
     }
 
     /**
+     * Card options setting: an "HDR" chip once the video's formats tell it (see HdrBadges), with the badges shown
+     */
+    public void setHdrBadgeShown(boolean shown) {
+        mHdrBadgeShown = shown;
+    }
+
+    /**
      * UI tweak setting: square thumbnails (and focus ring) when rounded corners are off.
      */
     public void setRoundedCorners(boolean rounded) {
@@ -276,10 +285,7 @@ public class ModernVideoCard extends LinearLayout {
         // As the classic cards: the second title shortened for a short, the markers of Hide or mark content before it
         CardMetadata meta = CardMetadata.parse(VideoCardPresenter.getSecondTitle(video), video.descBadges);
         mMeta = meta;
-        List<String> labels = mBadgesShown ? meta.labels : Collections.<String>emptyList();
-        bindLabels(labels);
-        setTextOrHide(mLine2, meta.line2);
-        mLine2Container.setVisibility(labels.isEmpty() && meta.line2 == null ? View.GONE : View.VISIBLE);
+        bindBadges();
         applyTextPadding();
         // The first line with the markers
         applyTextState(isFocused(), true);
@@ -316,6 +322,56 @@ public class ModernVideoCard extends LinearLayout {
         invalidateThumbOutline();
         updateResumeProgress();
         invalidate();
+    }
+
+    /**
+     * YouTube's badges, the "HDR" one after the resolution's (see HdrBadges), and line 2
+     */
+    private void bindBadges() {
+        CardMetadata meta = mMeta;
+
+        if (meta == null || mVideo == null) {
+            return;
+        }
+
+        List<String> labels = mBadgesShown ? meta.labels : Collections.<String>emptyList();
+
+        if (mBadgesShown && mHdrBadgeShown && HdrBadges.isHdr(mVideo.videoId) && !labels.contains(HdrBadges.LABEL)) {
+            labels = new ArrayList<>(labels);
+            labels.add(getResolutionIndex(labels) + 1, HdrBadges.LABEL);
+        }
+
+        bindLabels(labels);
+        setTextOrHide(mLine2, meta.line2);
+        mLine2Container.setVisibility(labels.isEmpty() && meta.line2 == null ? View.GONE : View.VISIBLE);
+    }
+
+    /**
+     * Of the "4K" or "8K" chip, -1 for none
+     */
+    private static int getResolutionIndex(List<String> labels) {
+        for (int i = 0; i < labels.size(); i++) {
+            if (labels.get(i).matches("\\d+K")) {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+
+    @Override
+    public void onHdrTold(String videoId) {
+        if (mVideo != null && videoId.equals(mVideo.videoId) && mHdrBadgeShown && mBadgesShown) {
+            bindBadges();
+            applyTextPadding();
+            applyTextState(isFocused(), false);
+        }
+    }
+
+    @Override
+    protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        HdrBadges.addListener(this);
     }
 
     /**
@@ -476,6 +532,7 @@ public class ModernVideoCard extends LinearLayout {
 
     @Override
     protected void onDetachedFromWindow() {
+        HdrBadges.removeListener(this);
         Utils.removeCallbacks(mPrefetch);
         stopPreview(true);
         super.onDetachedFromWindow();

@@ -35,6 +35,7 @@ import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlayerFailure;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.Plays;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStart;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStarts;
+import com.liskovsoft.smartyoutubetv2.common.misc.HdrBadges;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.MusicAutoplayManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.VideoCategoryManager;
@@ -927,6 +928,7 @@ public class VideoLoaderController extends BasePlayerController {
                 VideoStarts.describeLiveState(formatInfo.isLive(), formatInfo.isLiveContent(), getVideo().isLive));
         VideoStarts.onClientReason(getVideo().videoId, describeClientReason(getVideo().videoId, getClientName(formatInfo)));
         getVideo().sync(formatInfo);
+        HdrBadges.onFormats(getVideo().videoId, formatInfo);
 
         // Of the formats before, the same video's (e.g. a reload's) or another's
         String previousClient = getFormatClient();
@@ -2141,7 +2143,11 @@ public class VideoLoaderController extends BasePlayerController {
                     Log.e(TAG, "Can't fetch the formats of the focused video: %s", error.getMessage());
                     onFocusPrefetchEnded();
                 },
-                VideoLoaderController::onFocusPrefetchEnded);
+                () -> {
+                    // The card's "HDR" chip (see HdrBadges): of the formats fetched, no request of its own
+                    HdrBadges.onFormats(videoId, YouTubeServiceManager.instance().getMediaItemService().peekFormatInfo(videoId));
+                    onFocusPrefetchEnded();
+                });
     }
 
     private static void onFocusPrefetchEnded() {

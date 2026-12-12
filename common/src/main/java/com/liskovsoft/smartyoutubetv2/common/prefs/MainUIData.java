@@ -224,6 +224,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
     private long mUiTweaks;
     private boolean mIsShortsDateEnabled;
     private boolean mIsCardBadgesEnabled;
+    private boolean mIsCardHdrBadgeEnabled;
     private int mSkinId;
 
     private MainUIData(Context context) {
@@ -623,6 +624,19 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
     }
 
     /**
+     * An "HDR" chip on the cards of HDR videos the device plays in HDR (see HdrBadges): told once their formats are fetched, e.g. a
+     * second after the card is focused. Off by default.
+     */
+    public boolean isCardHdrBadgeEnabled() {
+        return mIsCardHdrBadgeEnabled;
+    }
+
+    public void setCardHdrBadgeEnabled(boolean enabled) {
+        mIsCardHdrBadgeEnabled = enabled;
+        persistState();
+    }
+
+    /**
      * The skin picked, of this account. The one the app shows can lag behind it (see Skins.getAppliedSkinId).
      */
     public int getSkinId() {
@@ -803,7 +817,9 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
             }
         }
 
-        mIsCardBadgesEnabled = Helpers.parseBoolean(Helpers.splitData(mPrefs.getProfileData(CARD_BADGES_DATA)), 0, true);
+        String[] cardBadges = Helpers.splitData(mPrefs.getProfileData(CARD_BADGES_DATA));
+        mIsCardBadgesEnabled = Helpers.parseBoolean(cardBadges, 0, true);
+        mIsCardHdrBadgeEnabled = Helpers.parseBoolean(cardBadges, 1, false);
 
         updateDefaultValues();
 
@@ -1013,7 +1029,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
                 true, // the Add to Playlists/Delete playlist item placed (see restoreMenus)
                 mAddToPlaylistSorting, mPlaylistsSorting,
                 mHasCustomTheme ? mCustomTheme.encode() : null));
-        mPrefs.setProfileData(CARD_BADGES_DATA, Helpers.mergeData(mIsCardBadgesEnabled));
+        mPrefs.setProfileData(CARD_BADGES_DATA, Helpers.mergeData(mIsCardBadgesEnabled, mIsCardHdrBadgeEnabled));
     }
 
     public static class ColorScheme {

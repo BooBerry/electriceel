@@ -109,6 +109,7 @@ public class ModernCardPresenter extends LongClickPresenter {
         card.setPreviewType(mPreviewType);
         card.setTitleOptions(mMultilineTitle, mTitleAutoScroll, mTitleScrollSpeed);
         card.setBadgesShown(MainUIData.instance(context).isCardBadgesEnabled());
+        card.setHdrBadgeShown(MainUIData.instance(context).isCardHdrBadgeEnabled());
         card.setRoundedCorners(mRoundedCorners);
         card.bind(video);
 
