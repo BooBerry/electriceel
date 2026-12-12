@@ -122,6 +122,7 @@ public class VideoStateController extends BasePlayerController {
             mNewVideoTimeMs = System.currentTimeMillis();
         }
 
+        mIsPlayStatePending = false;
         setPlayEnabled(true); // video just added
 
         getPlayerData().setTempVideoFormat(null);
@@ -199,6 +200,7 @@ public class VideoStateController extends BasePlayerController {
 
     @Override
     public void onEngineReleased() {
+        mIsPlayStatePending = false;
         if (getPlayer() == null) {
             return;
         }
@@ -471,6 +473,7 @@ public class VideoStateController extends BasePlayerController {
     @Override
     public void onFinish() {
         mIncognito = false;
+        mIsPlayStatePending = false;
     }
 
     private void clearStateOfNextVideo() {
@@ -854,6 +857,15 @@ public class VideoStateController extends BasePlayerController {
         } else if (mPlayBlocks.remove(owner) && mPlayBlocks.isEmpty() && mIsPlayStatePending) {
             mIsPlayStatePending = false;
             restorePlayState();
+        }
+    }
+
+    /**
+     * Drops the owner's block without restoring a pending play state (e.g. when leaving the player or switching videos).
+     */
+    public void dropPlayBlock(String owner) {
+        if (mPlayBlocks.remove(owner) && mPlayBlocks.isEmpty()) {
+            mIsPlayStatePending = false;
         }
     }
 

@@ -166,6 +166,8 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
 
     @Override
     public void onInit() {
+        // Ensure DisplaySyncHelper has the app context even when AFR starts disabled (without reading the display)
+        AutoFrameRateHelper.instance(getContext());
         // FIX: with the AFR on only: with it off the display was read, and the boot resolution written, at each player start. Saved once
         // it's turned on, before its first switch (see applyAfr).
         if (getPlayerData() != null && getPlayerData().isAfrEnabled()) {
@@ -345,13 +347,10 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         // start was paused till the hold's timeout (5 s), and counted as a switch not reported, which cut the hold short after
         mIsSwitchComing = isPlayerShown() && isModeSwitchComing(targetMode);
 
-        if (isBlocked && mIsSwitchComing) {
-            // FIX: blocked again for this load's switch: the player's blocks are kept, not let go and taken again, the play state
-            // restored between them played the video a moment
-            endPlaybackBlocks();
-        } else {
-            dropPlaybackBlocks();
-        }
+        // FIX: keep the player's play blocks until maybeHoldPlayback() / updatePlayBlock() below: if a new block is taken,
+        // the pending play state isn't restored between blocks; if none is taken, updatePlayBlock() lets go and restores the
+        // reload's pending play state (see VideoStateController#blockPlay).
+        endPlaybackBlocks();
 
         savePlayback();
         maybeHoldPlayback();
@@ -793,6 +792,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
     @Nullable
     @VisibleForTesting
     Mode updateHintAndBackend() {
+        AutoFrameRateHelper.instance(getContext());
         if (getPlayerData() != null && getPlayerData().isAfrEnabled()) {
             mAutoFrameRateHelper.isSupported();
         }
@@ -1084,8 +1084,9 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
     private boolean dropPlaybackBlocks() {
         boolean isDropped = endPlaybackBlocks();
 
-        if (isDropped) {
-            updatePlayBlock();
+        if (isDropped && mStateController != null) {
+            mStateController.dropPlayBlock(PLAY_BLOCK_HOLD);
+            mStateController.dropPlayBlock(PLAY_BLOCK_PAUSE);
         }
 
         return isDropped;
@@ -1242,6 +1243,8 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         if (mHQDialogController == null) { // not initialized (see onInit)
             return;
         }
+
+        AutoFrameRateHelper.instance(getContext());
 
         // FIX: as read, not read again at each resume: the modes are read again for each video with the AFR on (see
         // updateHintAndBackend), and with it off the display isn't asked again
