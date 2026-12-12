@@ -159,6 +159,7 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
         final ViewGroup mThumbsBarWrapper;
         final String mRemainingTimeFormat;
         final String mEndingTimeFormat;
+        final String mLiveBehindFormat;
         long mTotalTimeInMs = Long.MIN_VALUE;
         long mCurrentTimeInMs = Long.MIN_VALUE;
         long mRemainingTimeInMs = Long.MIN_VALUE;
@@ -509,6 +510,7 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
             mEndingTime = (TextView) rootView.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.ending_time);
             mEndingTimeFormat = rootView.getContext().getString(com.liskovsoft.smartyoutubetv2.tv.R.string.player_ending_time);
             mRemainingTimeFormat = rootView.getContext().getString(com.liskovsoft.smartyoutubetv2.tv.R.string.player_remaining_time);
+            mLiveBehindFormat = rootView.getContext().getString(com.liskovsoft.smartyoutubetv2.tv.R.string.player_live_behind_time);
             mAdditionalInfo = (ViewGroup) rootView.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.additional_info);
             // No quality info (resolution, fps, codec) or date and time lines in the controls, in every skin
             mQualityInfo.setVisibility(View.GONE);
@@ -855,6 +857,11 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
 
             onSetDurationLabel(mTotalTimeInMs);
             updateLiveButton();
+
+            // Live or not: "Behind live" or the ending/remaining time (see onSetEndingTimeLabel)
+            if (wasLive != (liveState != LIVE_NONE) && mRemainingTimeInMs != Long.MIN_VALUE) {
+                onSetEndingTimeLabel(mRemainingTimeInMs);
+            }
         }
 
         /**
@@ -1021,7 +1028,12 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
             if (mEndingTime != null) {
                 mEndingTime.removeCallbacks(mEndingTimeUpdater);
 
-                if (mPlayerData.isRemainingTimeEnabled() && !mPlayerData.isEndingTimeEnabled()) {
+                // A live stream has no end: how far behind live it plays, whichever is shown
+                if (mLiveState != LIVE_NONE && (mPlayerData.isRemainingTimeEnabled() || mPlayerData.isEndingTimeEnabled())) {
+                    formatTime(Math.max(remainingTimeMs, 0), mTempBuilder);
+                    mEndingTime.setText(String.format(mLiveBehindFormat, mTempBuilder.toString()));
+                    mEndingTime.setVisibility(View.VISIBLE);
+                } else if (mPlayerData.isRemainingTimeEnabled() && !mPlayerData.isEndingTimeEnabled()) {
                     formatTime(remainingTimeMs, mTempBuilder);
                     mEndingTime.setText(String.format(mRemainingTimeFormat, mTempBuilder.toString()));
                     mEndingTime.setVisibility(View.VISIBLE);
@@ -1029,7 +1041,7 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
                     long endingTimeMs = System.currentTimeMillis() + remainingTimeMs;
                     String endingTime = String.format(mEndingTimeFormat, DateHelper.toShortTime(endingTimeMs));
 
-                    // Both: the ending time, then the remaining time (on a live stream how far behind it is)
+                    // Both: the ending time, then the remaining time
                     if (mPlayerData.isRemainingTimeEnabled()) {
                         formatTime(remainingTimeMs, mTempBuilder);
                         endingTime = String.format("%s %s %s", endingTime, Video.TERTIARY_TEXT_DELIM,
