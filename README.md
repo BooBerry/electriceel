@@ -57,7 +57,7 @@ This is a personal fork of [Electric Eel](https://github.com/cygnusx-1-org/elect
 - Live indicator as a button (Setup player buttons, off by default)
 - Shorts start from their beginning like YouTube, with Remember position of Shorts to resume them (Settings > Player > Misc options, off by default)
 - Modern and Hybrid skins: YouTube's badges as chips on the cards ("New", "4K"), can be turned off (Settings > User interface > Card options)
-- Modern and Hybrid skins: an optional "HDR" chip on the cards of HDR videos, shown about a second after a card is focused (from the formats the app fetches ahead anyway, no extra requests) or once the video was played. Only for HDR the device plays as HDR: the option is hidden where none plays (e.g. a Shield) (Settings > User interface > Card options, off by default)
+- Modern and Hybrid skins: an optional "HDR" chip on the cards of HDR videos, shown about a second after a card is focused (from the formats the app fetches ahead anyway, no extra requests) or once the video was played. Only for HDR the device plays as HDR, on a TV that shows HDR: the option is hidden where none plays (e.g. a Shield) (Settings > User interface > Card options, off by default)
 - Modern skin: the channel page header like YouTube's: the channel's avatar, @handle and subscribers, and a shortened description that opens in full in a side panel
 - Modern skin: badges in the player for the playing tracks: resolution, HDR, frame rate, video codec and audio codec, can be turned off (Settings > Player > Show options)
 - Modern and Hybrid skins: fast scrolling in the Channels list: hold Up or Down to speed up, Page Up/Down or Channel Up/Down to move a page

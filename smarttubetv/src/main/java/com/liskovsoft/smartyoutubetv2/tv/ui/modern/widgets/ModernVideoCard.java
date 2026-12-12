@@ -336,7 +336,7 @@ public class ModernVideoCard extends LinearLayout implements HdrBadges.Listener 
 
         List<String> labels = mBadgesShown ? meta.labels : Collections.<String>emptyList();
 
-        if (mBadgesShown && mHdrBadgeShown && HdrBadges.isHdr(mVideo.videoId) && !labels.contains(HdrBadges.LABEL)) {
+        if (mBadgesShown && mHdrBadgeShown && HdrBadges.isHdrShown(getContext(), mVideo.videoId) && !labels.contains(HdrBadges.LABEL)) {
             labels = new ArrayList<>(labels);
             labels.add(getResolutionIndex(labels) + 1, HdrBadges.LABEL);
         }

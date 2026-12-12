@@ -1,11 +1,14 @@
 package com.liskovsoft.smartyoutubetv2.common.misc;
 
+import android.content.Context;
+
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 
 import com.liskovsoft.mediaserviceinterfaces.data.MediaFormat;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo;
 import com.liskovsoft.sharedutils.helpers.Helpers;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.DeviceCapabilities;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.TrackSelectorUtil;
 
 import java.util.ArrayList;
@@ -18,7 +21,7 @@ import java.util.Map;
  * The "HDR" chip of the cards (see MainUIData#isCardHdrBadgeEnabled): YouTube's cards don't say it, the video's formats do. Told from
  * the formats the app fetches anyway, a focused card's fetched ahead (see VideoLoaderController#prefetchFocused) and a played video's:
  * no request of its own. Only an HDR the device decodes as HDR (none on a Shield, see TrackSelectorUtil#isVP9HdrDecodable). Kept for
- * the videos told, so their cards show it again at once. On the main thread.
+ * the videos told, so their cards show it again at once. Shown only while the display shows HDR (see isHdrShown). On the main thread.
  */
 public final class HdrBadges {
     public static final String LABEL = "HDR";
@@ -59,6 +62,14 @@ public final class HdrBadges {
 
     public static boolean isHdr(@Nullable String videoId) {
         return videoId != null && Boolean.TRUE.equals(sHdr.get(videoId));
+    }
+
+    /**
+     * Its chip: an HDR video, on a display that shows HDR (an SDR TV gets it tone mapped to SDR). The display is asked each time, as
+     * the box can be moved to another TV, and only for an HDR video.
+     */
+    public static boolean isHdrShown(Context context, @Nullable String videoId) {
+        return isHdr(videoId) && DeviceCapabilities.isHdrDisplay(context);
     }
 
     /**
@@ -106,6 +117,11 @@ public final class HdrBadges {
         String label = format.getQualityLabel();
 
         return TrackSelectorUtil.isHdrFormat(format.getITag(), null) || (label != null && label.toUpperCase(Locale.US).contains(LABEL));
+    }
+
+    @VisibleForTesting
+    static void setHdr(String videoId, boolean isHdr) {
+        sHdr.put(videoId, isHdr);
     }
 
     @VisibleForTesting
