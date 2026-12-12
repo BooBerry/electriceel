@@ -82,6 +82,13 @@ public class ModernPlaybackFragment extends PlaybackFragment {
     @Nullable
     private WeakReference<View> mLastControl;
     /**
+     * Its action (see ModernControlButtonPresenterSelector), PROGRESS_ID for the progress bar: for its button in a row made again, and
+     * in the player opened again. NO_ID for none.
+     */
+    private static final int NO_ID = Integer.MIN_VALUE;
+    private static final int PROGRESS_ID = Integer.MIN_VALUE + 1;
+    private static int sLastControlId = NO_ID;
+    /**
      * When the last arrow key was pressed: a focus that moves soon after is the user's, not the presenter's (e.g. back to the
      * progress bar as the controls fade out)
      */
@@ -199,6 +206,8 @@ public class ModernPlaybackFragment extends PlaybackFragment {
 
             if (control != null) {
                 mLastControl = new WeakReference<>(control);
+                Object actionId = control.getTag(R.id.modern_action_id);
+                sLastControlId = onProgress ? PROGRESS_ID : actionId instanceof Integer ? (int) actionId : NO_ID;
             }
         }
 
@@ -256,19 +265,61 @@ public class ModernPlaybackFragment extends PlaybackFragment {
     }
 
     /**
-     * The control focused last (see mLastControl) when it's still shown: null when there's none, or it's gone (e.g. its row made again)
+     * The control focused last (see mLastControl) when it's still shown, or its action's button (see sLastControlId): null when there's
+     * none, or it's gone
      */
     @Nullable
     private View getLastControl() {
         View last = mLastControl != null ? mLastControl.get() : null;
 
-        if (last == null || !last.isAttachedToWindow() || !last.isShown() || !last.isFocusable() || getView() == null) {
+        if (isShownControl(last)) {
+            return last;
+        }
+
+        if (sLastControlId == NO_ID || getView() == null) {
             return null;
         }
 
-        for (ViewParent parent = last.getParent(); parent != null; parent = parent.getParent()) {
+        View found = sLastControlId == PROGRESS_ID ? getView().findViewById(R.id.playback_progress) : findAction(getView(), sLastControlId);
+
+        return isShownControl(found) ? found : null;
+    }
+
+    /**
+     * In the controls, shown and focusable: a button's item view isn't, the button in it is
+     */
+    private boolean isShownControl(@Nullable View view) {
+        if (view == null || !view.isAttachedToWindow() || !view.isShown() || !(view.isFocusable() || view.hasFocusable())
+                || getView() == null) {
+            return false;
+        }
+
+        for (ViewParent parent = view.getParent(); parent != null; parent = parent.getParent()) {
             if (parent == getView()) {
-                return last;
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    @Nullable
+    private static View findAction(View view, int actionId) {
+        Object tag = view.getTag(R.id.modern_action_id);
+
+        if (tag instanceof Integer && (int) tag == actionId && view.getVisibility() == View.VISIBLE) {
+            return view;
+        }
+
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+
+            for (int i = 0; i < group.getChildCount(); i++) {
+                View found = findAction(group.getChildAt(i), actionId);
+
+                if (found != null) {
+                    return found;
+                }
             }
         }
 

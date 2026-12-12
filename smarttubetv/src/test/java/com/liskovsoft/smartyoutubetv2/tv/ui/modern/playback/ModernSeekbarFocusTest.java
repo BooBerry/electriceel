@@ -44,7 +44,13 @@ public class ModernSeekbarFocusTest {
     private ModernPlaybackFragment mFragment;
     private View mPlayPause;
     private View mProgress;
+    /**
+     * As a control button: the item view the presenter tags (see ModernControlButtonPresenterSelector) isn't focusable, its button is
+     */
+    private FrameLayout mSubtitlesItem;
     private View mSubtitles;
+    private FrameLayout mRoot;
+    private static final int SUBTITLES_ID = 42;
 
     @Before
     public void setUp() throws Exception {
@@ -54,11 +60,12 @@ public class ModernSeekbarFocusTest {
         mPlayPause.setTag(R.id.modern_play_pause, true);
         mProgress = focusable(activity);
         mProgress.setId(R.id.playback_progress);
-        mSubtitles = focusable(activity);
-        mSubtitles.setTag(R.id.modern_play_pause, false); // another control button
+        mSubtitlesItem = item(activity);
+        mSubtitles = mSubtitlesItem.getChildAt(0);
         root.addView(mPlayPause);
         root.addView(mProgress);
-        root.addView(mSubtitles);
+        root.addView(mSubtitlesItem);
+        mRoot = root;
         activity.setContentView(root);
 
         mFragment = new ModernPlaybackFragment();
@@ -79,7 +86,8 @@ public class ModernSeekbarFocusTest {
     }
 
     @After
-    public void tearDown() {
+    public void tearDown() throws Exception {
+        setStatic("sLastControlId", get("NO_ID"));
         tweaks().setControlsFocus(PlayerTweaksData.CONTROLS_FOCUS_PLAY_PAUSE);
     }
 
@@ -145,11 +153,56 @@ public class ModernSeekbarFocusTest {
         tweaks().setControlsFocus(PlayerTweaksData.CONTROLS_FOCUS_LAST);
         userMovesTo(mSubtitles);
         hidden(true);
-        ((ViewGroup) mSubtitles.getParent()).removeView(mSubtitles);
+        mRoot.removeView(mSubtitlesItem);
 
         show();
 
         assertTrue(mPlayPause.isFocused());
+    }
+
+    /**
+     * Its row made again: the button of the same action
+     */
+    @Test
+    public void lastFocused_theSameButtonInARowMadeAgain() throws Exception {
+        tweaks().setControlsFocus(PlayerTweaksData.CONTROLS_FOCUS_LAST);
+        userMovesTo(mSubtitles);
+        hidden(true);
+        mRoot.removeView(mSubtitlesItem);
+        FrameLayout again = item(mRoot.getContext());
+        mRoot.addView(again);
+
+        show();
+
+        assertTrue(again.getChildAt(0).isFocused());
+    }
+
+    /**
+     * The player closed and opened again (a new fragment): still the button
+     */
+    @Test
+    public void lastFocused_thePlayerOpenedAgain() throws Exception {
+        tweaks().setControlsFocus(PlayerTweaksData.CONTROLS_FOCUS_LAST);
+        userMovesTo(mSubtitles);
+        hidden(true);
+        set(ModernPlaybackFragment.class, "mLastControl", null);
+        mPlayPause.requestFocus();
+
+        show();
+
+        assertTrue(mSubtitles.isFocused());
+    }
+
+    private static FrameLayout item(android.content.Context context) {
+        FrameLayout item = new FrameLayout(context);
+        item.setTag(R.id.modern_play_pause, false);
+        item.setTag(R.id.modern_action_id, SUBTITLES_ID);
+        item.setLayoutParams(new FrameLayout.LayoutParams(100, 100));
+        View button = new View(context);
+        button.setFocusable(true);
+        button.setLayoutParams(new FrameLayout.LayoutParams(100, 100));
+        item.addView(button);
+        return item;
     }
 
     private void userMovesTo(View control) throws Exception {
@@ -265,6 +318,12 @@ public class ModernSeekbarFocusTest {
         Field field = owner.getDeclaredField(name);
         field.setAccessible(true);
         field.set(mFragment, value);
+    }
+
+    private static void setStatic(String name, Object value) throws Exception {
+        Field field = ModernPlaybackFragment.class.getDeclaredField(name);
+        field.setAccessible(true);
+        field.set(null, value);
     }
 
     private Object get(String name) throws Exception {
