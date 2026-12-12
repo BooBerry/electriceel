@@ -193,6 +193,60 @@ public class ModernSeekbarFocusTest {
         assertTrue(mSubtitles.isFocused());
     }
 
+    /**
+     * The bar's own move to its default button (play/pause) once its row is bound, after the controls appeared: taken back
+     */
+    @Test
+    public void lastFocused_theBarsMoveToPlayPauseTakenBack() throws Exception {
+        tweaks().setControlsFocus(PlayerTweaksData.CONTROLS_FOCUS_LAST);
+        userMovesTo(mSubtitles);
+        hidden(true);
+
+        show();
+        mPlayPause.requestFocus(); // the bar's
+        idle();
+
+        assertTrue(mSubtitles.isFocused());
+    }
+
+    /**
+     * The player opened again, its row bound after the controls appeared: the button once it's there
+     */
+    @Test
+    public void lastFocused_theRowBoundLate() throws Exception {
+        tweaks().setControlsFocus(PlayerTweaksData.CONTROLS_FOCUS_LAST);
+        userMovesTo(mSubtitles);
+        hidden(true);
+        set(ModernPlaybackFragment.class, "mLastControl", null);
+        mRoot.removeView(mSubtitlesItem);
+
+        show();
+        assertTrue(mPlayPause.isFocused());
+
+        FrameLayout bound = item(mRoot.getContext());
+        mRoot.addView(bound);
+        ShadowLooper.shadowMainLooper().idleFor(Duration.ofMillis(100));
+
+        assertTrue(bound.getChildAt(0).isFocused());
+    }
+
+    /**
+     * A key pressed: the user's, not taken back
+     */
+    @Test
+    public void lastFocused_aKeyAfterShowIsTheUsers() throws Exception {
+        tweaks().setControlsFocus(PlayerTweaksData.CONTROLS_FOCUS_LAST);
+        userMovesTo(mSubtitles);
+        hidden(true);
+
+        show();
+        mFragment.dispatchNavigationKey(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_LEFT));
+        mPlayPause.requestFocus();
+        idle();
+
+        assertTrue(mPlayPause.isFocused());
+    }
+
     private static FrameLayout item(android.content.Context context) {
         FrameLayout item = new FrameLayout(context);
         item.setTag(R.id.modern_play_pause, false);

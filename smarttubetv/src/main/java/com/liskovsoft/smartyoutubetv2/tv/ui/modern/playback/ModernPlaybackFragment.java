@@ -75,6 +75,8 @@ public class ModernPlaybackFragment extends PlaybackFragment {
      */
     private boolean mFocusPlayOnShow;
     private final Runnable mEndFocusPlayOnShow = () -> mFocusPlayOnShow = false;
+    private final Runnable mFocusOnShow = this::focusOnShow;
+    private static final long FOCUS_RETRY_MS = 50;
     /**
      * The control the user moved the focus to last, for the controls to open on it (see PlayerTweaksData#CONTROLS_FOCUS_LAST). Null
      * for play/pause.
@@ -211,11 +213,35 @@ public class ModernPlaybackFragment extends PlaybackFragment {
             }
         }
 
-        if (onProgress && mFocusPlayOnShow) {
-            mFocusPlayOnShow = false;
+        // The presenter's own moves as they appear (to the progress bar, or the bar's default button once its row is bound), taken back
+        // till a key is pressed (see dispatchNavigationKey) or the time's up
+        if (newFocus != null && mFocusPlayOnShow && !isShowTarget(newFocus)) {
             newFocus.post(this::focusOnShow);
-            return;
         }
+    }
+
+    /**
+     * Where the controls open (see focusOnShow): the control focused last when the user chose it, else play/pause
+     */
+    private boolean isShowTarget(View focus) {
+        View target = isLastFocusChosen() ? getLastControl() : null;
+
+        if (target == null || target.getId() == R.id.playback_progress) {
+            target = findPlayPause(getView());
+        }
+
+        for (View current = focus; current != null; current = current.getParent() instanceof View ? (View) current.getParent() : null) {
+            if (current == target) {
+                return true;
+            }
+        }
+
+        // None to go to: not taken back
+        return target == null;
+    }
+
+    private boolean isLastFocusChosen() {
+        return PlayerTweaksData.instance(getContext()).getControlsFocus() == PlayerTweaksData.CONTROLS_FOCUS_LAST;
     }
 
     /**
@@ -226,14 +252,20 @@ public class ModernPlaybackFragment extends PlaybackFragment {
             return;
         }
 
-        View last = PlayerTweaksData.instance(getContext()).getControlsFocus() == PlayerTweaksData.CONTROLS_FOCUS_LAST
-                ? getLastControl() : null;
+        View last = isLastFocusChosen() ? getLastControl() : null;
 
         if (last != null && last.getId() != R.id.playback_progress && last.requestFocus()) {
             return;
         }
 
         focusPlayPause();
+
+        // Its row not bound yet (e.g. the player opened again): looked for again a frame later, as long as the controls are opening
+        if (last == null && isLastFocusChosen() && sLastControlId != NO_ID && sLastControlId != PROGRESS_ID && mFocusPlayOnShow
+                && getView() != null) {
+            getView().removeCallbacks(mFocusOnShow);
+            getView().postDelayed(mFocusOnShow, FOCUS_RETRY_MS);
+        }
     }
 
     private void focusPlayPause() {
