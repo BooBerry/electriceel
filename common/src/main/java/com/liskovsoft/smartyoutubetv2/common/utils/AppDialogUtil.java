@@ -17,6 +17,7 @@ import com.liskovsoft.mediaserviceinterfaces.MediaItemService;
 import com.liskovsoft.mediaserviceinterfaces.data.ItemGroup;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItem;
 import com.liskovsoft.mediaserviceinterfaces.data.PlaylistInfo;
+import com.liskovsoft.sharedutils.helpers.DeviceHelpers;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.sharedutils.helpers.PermissionHelpers;
@@ -458,15 +459,30 @@ public class AppDialogUtil {
      * The codecs the Auto preset prefers (see PlayerData#getAutoCodecOrder)
      */
     public static OptionCategory createAutoCodecOrderCategory(Context context) {
+        return createAutoCodecOrderCategory(context, DeviceHelpers.isAV1ResolutionSupported(144));
+    }
+
+    /**
+     * Without an AV1 decoder (e.g. a Shield) Auto never picks AV1 (see TrackSelectorManager#findAutoQuality): VP9 or AVC first, the
+     * AV1 one shown as VP9's
+     */
+    @VisibleForTesting
+    static OptionCategory createAutoCodecOrderCategory(Context context, boolean isAV1Decodable) {
         PlayerData playerData = PlayerData.instance(context);
         List<OptionItem> options = new ArrayList<>();
-        int[] orders = {AutoQuality.ORDER_AV1_VP9_AVC, AutoQuality.ORDER_VP9_AV1_AVC, AutoQuality.ORDER_AVC_FIRST};
-        String[] titles = {"AV1, VP9, AVC", "VP9, AV1, AVC", "AVC, VP9, AV1"};
+        int[] orders = isAV1Decodable ? new int[] {AutoQuality.ORDER_AV1_VP9_AVC, AutoQuality.ORDER_VP9_AV1_AVC, AutoQuality.ORDER_AVC_FIRST}
+                : new int[] {AutoQuality.ORDER_VP9_AV1_AVC, AutoQuality.ORDER_AVC_FIRST};
+        String[] titles = isAV1Decodable ? new String[] {"AV1, VP9, AVC", "VP9, AV1, AVC", "AVC, VP9, AV1"}
+                : new String[] {"VP9, AVC", "AVC, VP9"};
+        int selected = playerData.getAutoCodecOrder();
+
+        if (!isAV1Decodable && selected == AutoQuality.ORDER_AV1_VP9_AVC) {
+            selected = AutoQuality.ORDER_VP9_AV1_AVC;
+        }
 
         for (int i = 0; i < orders.length; i++) {
             int order = orders[i];
-            options.add(UiOptionItem.from(titles[i], optionItem -> playerData.setAutoCodecOrder(order),
-                    playerData.getAutoCodecOrder() == order));
+            options.add(UiOptionItem.from(titles[i], optionItem -> playerData.setAutoCodecOrder(order), selected == order));
         }
 
         return OptionCategory.from(AUTO_CODEC_ORDER_ID, OptionCategory.TYPE_RADIO_LIST, context.getString(R.string.auto_codec_order),
