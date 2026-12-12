@@ -904,14 +904,22 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
                     mPlayerData.setRemainingTimeEnabled(true);
                     mPlayerData.setEndingTimeEnabled(false);
                 },
-                mPlayerData.isRemainingTimeEnabled()));
+                mPlayerData.isRemainingTimeEnabled() && !mPlayerData.isEndingTimeEnabled()));
 
         options.add(UiOptionItem.from(getContext().getString(R.string.player_show_ending_time),
                 option -> {
                     mPlayerData.setEndingTimeEnabled(true);
                     mPlayerData.setRemainingTimeEnabled(false);
                 },
-                mPlayerData.isEndingTimeEnabled()));
+                mPlayerData.isEndingTimeEnabled() && !mPlayerData.isRemainingTimeEnabled()));
+
+        // Both: "Ends at 12:15 PM • Remaining: 2:35"
+        options.add(UiOptionItem.from(getContext().getString(R.string.player_show_ending_and_remaining_time),
+                option -> {
+                    mPlayerData.setEndingTimeEnabled(true);
+                    mPlayerData.setRemainingTimeEnabled(true);
+                },
+                mPlayerData.isEndingTimeEnabled() && mPlayerData.isRemainingTimeEnabled()));
 
         settingsPresenter.appendRadioCategory(getContext().getString(R.string.player_show_ending_time), options);
     }

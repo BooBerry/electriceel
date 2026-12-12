@@ -46,6 +46,7 @@ import androidx.leanback.widget.Presenter;
 import androidx.leanback.widget.RowPresenter;
 
 import com.liskovsoft.sharedutils.helpers.DateHelper;
+import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.SeekBarSegment;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
@@ -1020,13 +1021,22 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
             if (mEndingTime != null) {
                 mEndingTime.removeCallbacks(mEndingTimeUpdater);
 
-                if (mPlayerData.isRemainingTimeEnabled()) {
+                if (mPlayerData.isRemainingTimeEnabled() && !mPlayerData.isEndingTimeEnabled()) {
                     formatTime(remainingTimeMs, mTempBuilder);
                     mEndingTime.setText(String.format(mRemainingTimeFormat, mTempBuilder.toString()));
                     mEndingTime.setVisibility(View.VISIBLE);
                 } else if (mPlayerData.isEndingTimeEnabled()) {
                     long endingTimeMs = System.currentTimeMillis() + remainingTimeMs;
-                    mEndingTime.setText(String.format(mEndingTimeFormat, DateHelper.toShortTime(endingTimeMs)));
+                    String endingTime = String.format(mEndingTimeFormat, DateHelper.toShortTime(endingTimeMs));
+
+                    // Both: the ending time, then the remaining time (on a live stream how far behind it is)
+                    if (mPlayerData.isRemainingTimeEnabled()) {
+                        formatTime(remainingTimeMs, mTempBuilder);
+                        endingTime = String.format("%s %s %s", endingTime, Video.TERTIARY_TEXT_DELIM,
+                                String.format(mRemainingTimeFormat, mTempBuilder.toString()));
+                    }
+
+                    mEndingTime.setText(endingTime);
                     mEndingTime.setVisibility(View.VISIBLE);
                     // Paused, the remaining time stands still while the ending time moves with the clock.
                     // Re-render it when its minute changes.

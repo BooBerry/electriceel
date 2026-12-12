@@ -170,6 +170,7 @@
     <string name="player_show_clock">Show clock in controls bar</string>
     <string name="player_show_remaining_time">Show remaining time in controls bar</string>
     <string name="player_show_ending_time">Show ending time in controls bar</string>
+    <string name="player_show_ending_and_remaining_time">Show ending time and remaining time in controls bar</string>
     <string name="open_channel_uploads">Open channel uploads</string>
     <string name="app_exit_shortcut">Exit from the app</string>
     <string name="player_exit_shortcut">Exit from the player</string>
