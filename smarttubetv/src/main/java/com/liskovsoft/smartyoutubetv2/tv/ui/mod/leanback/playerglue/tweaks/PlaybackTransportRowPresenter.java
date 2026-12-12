@@ -1031,11 +1031,11 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
                 // A live stream has no end: how far behind live it plays, whichever is shown
                 if (mLiveState != LIVE_NONE && (mPlayerData.isRemainingTimeEnabled() || mPlayerData.isEndingTimeEnabled())) {
                     formatTime(Math.max(remainingTimeMs, 0), mTempBuilder);
-                    mEndingTime.setText(String.format(mLiveBehindFormat, mTempBuilder.toString()));
+                    setEndingTimeText(String.format(mLiveBehindFormat, mTempBuilder.toString()));
                     mEndingTime.setVisibility(View.VISIBLE);
                 } else if (mPlayerData.isRemainingTimeEnabled() && !mPlayerData.isEndingTimeEnabled()) {
                     formatTime(remainingTimeMs, mTempBuilder);
-                    mEndingTime.setText(String.format(mRemainingTimeFormat, mTempBuilder.toString()));
+                    setEndingTimeText(String.format(mRemainingTimeFormat, mTempBuilder.toString()));
                     mEndingTime.setVisibility(View.VISIBLE);
                 } else if (mPlayerData.isEndingTimeEnabled()) {
                     long endingTimeMs = System.currentTimeMillis() + remainingTimeMs;
@@ -1048,7 +1048,7 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
                                 String.format(mRemainingTimeFormat, mTempBuilder.toString()));
                     }
 
-                    mEndingTime.setText(endingTime);
+                    setEndingTimeText(endingTime);
                     mEndingTime.setVisibility(View.VISIBLE);
                     // Paused, the remaining time stands still while the ending time moves with the clock.
                     // Re-render it when its minute changes.
@@ -1059,6 +1059,14 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
                     mEndingTime.setVisibility(View.GONE);
                 }
             }
+        }
+
+        /**
+         * Before the total time on its line (the modern skin's, no "/" there): a "•" between them. The classic skin has it on a line
+         * of its own.
+         */
+        private void setEndingTimeText(String text) {
+            mEndingTime.setText(mSeparateTime == null ? String.format("%s %s", text, Video.TERTIARY_TEXT_DELIM) : text);
         }
 
         /**

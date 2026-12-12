@@ -21,7 +21,8 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 /**
- * A live stream has no end: the controls show how far behind live it plays instead of the ending time
+ * A live stream has no end: the controls show how far behind live it plays instead of the ending time. In the modern skin a "•"
+ * between it and the total time on its right.
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 28, application = Application.class, qualifiers = "w960dp-h540dp-land-television-xhdpi")
@@ -36,7 +37,7 @@ public class LiveBehindTimeTest {
         mHolder.setLiveState(PlaybackTransportRowPresenter.LIVE_BEHIND);
         play(600_000, 595_000);
 
-        assertEquals("Behind live: 0:05", text());
+        assertEquals("Behind live: 0:05 •", text());
     }
 
     @Test
@@ -45,7 +46,7 @@ public class LiveBehindTimeTest {
         mHolder.setLiveState(PlaybackTransportRowPresenter.LIVE_BEHIND);
         play(600_000, 595_000);
 
-        assertEquals("Behind live: 0:05", text());
+        assertEquals("Behind live: 0:05 •", text());
     }
 
     @Test
@@ -54,7 +55,7 @@ public class LiveBehindTimeTest {
         mHolder.setLiveState(PlaybackTransportRowPresenter.LIVE_BEHIND);
         play(600_000, 595_000);
 
-        assertEquals("Behind live: 0:05", text());
+        assertEquals("Behind live: 0:05 •", text());
     }
 
     @Test
@@ -65,7 +66,7 @@ public class LiveBehindTimeTest {
 
         mHolder.setLiveState(PlaybackTransportRowPresenter.LIVE_BEHIND);
 
-        assertEquals("Behind live: 0:05", text());
+        assertEquals("Behind live: 0:05 •", text());
     }
 
     @Test
@@ -82,6 +83,25 @@ public class LiveBehindTimeTest {
     @Test
     public void video_remaining() {
         open(false, true);
+        play(600_000, 595_000);
+
+        assertEquals("Remaining: 0:05 •", text());
+    }
+
+    @Test
+    public void video_both_separatedFromTheTotalTime() {
+        open(true, true);
+        play(600_000, 595_000);
+
+        assertTrue(text(), text().matches("Ends at .+ • Remaining: 0:05 •"));
+    }
+
+    /**
+     * Classic: the ending time on a line of its own, above "0:05 / 10:00"
+     */
+    @Test
+    public void classic_noSeparator() {
+        open(false, true, false);
         play(600_000, 595_000);
 
         assertEquals("Remaining: 0:05", text());
@@ -108,17 +128,23 @@ public class LiveBehindTimeTest {
     }
 
     private void open(boolean endingTime, boolean remainingTime) {
+        open(endingTime, remainingTime, true);
+    }
+
+    private void open(boolean endingTime, boolean remainingTime, boolean modern) {
         Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
         PlayerData playerData = PlayerData.instance(activity);
         playerData.setEndingTimeEnabled(endingTime);
         playerData.setRemainingTimeEnabled(remainingTime);
 
-        ContextThemeWrapper themed = new ContextThemeWrapper(activity, R.style.Theme_Modern_Player);
+        ContextThemeWrapper themed = new ContextThemeWrapper(activity, modern ? R.style.Theme_Modern_Player : R.style.App_Theme_Leanback_Player);
         FrameLayout parent = new FrameLayout(themed);
         activity.setContentView(parent);
 
         PlaybackTransportRowPresenter presenter = new PlaybackTransportRowPresenter();
-        presenter.setLayouts(R.layout.modern_playback_transport_row, R.layout.modern_control_bar);
+        if (modern) {
+            presenter.setLayouts(R.layout.modern_playback_transport_row, R.layout.modern_control_bar);
+        }
         mHolder = (PlaybackTransportRowPresenter.ViewHolder) presenter.createRowViewHolder(parent);
         parent.addView(mHolder.view);
         mEndingTime = mHolder.view.findViewById(R.id.ending_time);
