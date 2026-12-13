@@ -90,7 +90,7 @@ public class ErrorDialogFragment extends ErrorSupportFragment implements BrowseS
         button.setText(data.getActionText());
         button.setOnClickListener(v -> data.onAction());
         title.setText(data.getTitle());
-        UpdateChangelog.setChanges(changes, data.getChanges());
+        UpdateChangelog.setChanges(changes, data.getChangesByVersion());
         UpdateChangelog.setupScroll(scroll, button);
     }
 

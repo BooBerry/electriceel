@@ -101,7 +101,7 @@ public final class ModernStatePage {
         ViewGroup actions = page.findViewById(R.id.modern_state_actions);
 
         title.setText(data.getTitle());
-        UpdateChangelog.setChanges(text, data.getChanges());
+        UpdateChangelog.setChanges(text, data.getChangesByVersion());
         View button = addAction(actions, data.getActionText(), data::onAction);
 
         if (button != null) {
