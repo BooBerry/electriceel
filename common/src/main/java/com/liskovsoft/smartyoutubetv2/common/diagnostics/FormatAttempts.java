@@ -232,6 +232,10 @@ public final class FormatAttempts {
     private static final long CRAWL_CUTS_TOLD_MS = 2 * 60_000;
     private static final int MAX_CRAWL_CUTS_KEPT = 8;
     /**
+     * A crawl cut's load of the video (see #onCrawlCut): the responses before it tell the line's speed against the video's bitrate
+     */
+    public static final String LOAD_VIDEO_CHUNK = "video chunk";
+    /**
      * Why the next other formats are played (see #onSelected), and when it was told: null for none
      */
     @Nullable
@@ -407,13 +411,19 @@ public final class FormatAttempts {
          * Of its server, as an attempt's hosts: -1 when not known
          */
         final int server;
+        /**
+         * What it did of the stream's session, e.g. "asked" (see CrawlCutDataSource#SESSION_RENEWAL_ASKED), null for nothing
+         */
+        @Nullable
+        final String sessionRenewal;
 
-        CrawlCut(long atMs, @Nullable String load, long kbps, long provenKbps, int server) {
+        CrawlCut(long atMs, @Nullable String load, long kbps, long provenKbps, int server, @Nullable String sessionRenewal) {
             this.atMs = atMs;
             this.load = load;
             this.kbps = kbps;
             this.provenKbps = provenKbps;
             this.server = server;
+            this.sessionRenewal = sessionRenewal;
         }
     }
 
@@ -618,8 +628,11 @@ public final class FormatAttempts {
      * @param kbps how fast it came over its last seconds
      * @param provenKbps how fast the responses before it came
      * @param host its server's
+     * @param sessionRenewal what it did of the SABR stream's session: "asked" (a new one asked for, its next host having crawled too),
+     *                       "moved" (its rest asked with the one swapped in since it was asked), null for nothing
      */
-    public static void onCrawlCut(@Nullable String load, long kbps, long provenKbps, @Nullable String host) {
+    public static void onCrawlCut(@Nullable String load, long kbps, long provenKbps, @Nullable String host,
+                                  @Nullable String sessionRenewal) {
         if (sVideoId == null) {
             return;
         }
@@ -630,7 +643,7 @@ public final class FormatAttempts {
             last.crawlCuts++;
         }
 
-        sCrawlCuts.addLast(new CrawlCut(sClock.now(), load, kbps, provenKbps, getHostNumber(host)));
+        sCrawlCuts.addLast(new CrawlCut(sClock.now(), load, kbps, provenKbps, getHostNumber(host), sessionRenewal));
 
         while (sCrawlCuts.size() > MAX_CRAWL_CUTS_KEPT) {
             sCrawlCuts.removeFirst();
@@ -947,6 +960,11 @@ public final class FormatAttempts {
                 item.put("kbps", cut.kbps);
                 item.put("provenKbps", cut.provenKbps);
                 item.put("server", cut.server > 0 ? cut.server : JSONObject.NULL);
+
+                if (cut.sessionRenewal != null) {
+                    item.put("sessionRenewal", cut.sessionRenewal);
+                }
+
                 result.put(item);
             }
         } catch (JSONException e) {
@@ -1056,6 +1074,49 @@ public final class FormatAttempts {
         long throughputKbps = getRecentThroughputKbps(last, sClock.now());
 
         return throughputKbps >= 0 && throughputKbps * FAR_TOO_SLOW_RATIO < neededKbps;
+    }
+
+    /**
+     * The format tried stalls now: it had played, and its buffering isn't a seek's (see #onBuffering)
+     */
+    public static boolean isStalling() {
+        Attempt last = getLast();
+
+        return last != null && last.stallSince >= 0;
+    }
+
+    /**
+     * The format tried's segments came slower than it plays lately, as far as the last 30 s tell (a load in flight counts), after a
+     * response of its video crawled and was cut (see CrawlCutDataSource) in the last CRAWL_CUTS_TOLD_MS, the responses before that one
+     * having come LONG_PLAY_FAST_ENOUGH_RATIO times faster than the format plays or more: the line proved fast, and its loads crawl, a
+     * connection's or a session's (see ErrorFixerController#applyStallStartCrawlReload, #isCrawlAfterFastPlay). Unlike
+     * #isFastOverLongPlay, after any time played.
+     * KQTV8EAX #1: 1m30s into a 17.0 Mbps 4K, cuts at 5.3 and 1.9 Mbps after responses at 36.4 Mbps; #2: 3m32s into a 26.4 Mbps 4K60,
+     * cuts at 5.5 and 1.85 Mbps after 49-52 Mbps. False when unknown.
+     */
+    public static boolean isCrawlOnFastLine() {
+        Attempt last = getLast();
+        int neededKbps = getNeededKbps(last);
+
+        if (last == null || neededKbps <= 0) {
+            return false;
+        }
+
+        long now = sClock.now();
+        long throughputKbps = getRecentThroughputKbps(last, now);
+
+        if (throughputKbps < 0 || throughputKbps >= neededKbps) {
+            return false;
+        }
+
+        for (CrawlCut cut : sCrawlCuts) {
+            if (now - cut.atMs <= CRAWL_CUTS_TOLD_MS && LOAD_VIDEO_CHUNK.equals(cut.load)
+                    && cut.provenKbps >= neededKbps * LONG_PLAY_FAST_ENOUGH_RATIO) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

@@ -10,6 +10,7 @@ import com.google.android.exoplayer2.C;
 import com.google.android.exoplayer2.Format;
 import com.google.android.exoplayer2.source.chunk.Chunk;
 import com.google.android.exoplayer2.source.sabr.SabrNextHost;
+import com.google.android.exoplayer2.source.sabr.SabrSessionRenewal;
 import com.google.android.exoplayer2.upstream.DataSource;
 import com.google.android.exoplayer2.upstream.DataSpec;
 import com.google.android.exoplayer2.upstream.HttpDataSource.HttpDataSourceException;
@@ -41,10 +42,16 @@ import java.util.Map;
  * plays (the format's average bitrate times the speed) and CRAWL_RATIO times slower than this source's responses came before (at least
  * MIN_PROVEN_RESPONSES of them). A line slower than the format isn't cut: its responses all come that slowly, and the stall's fixes are
  * for it. A body held before its first byte is left to the read timeout.<br/>
- * Only the requests flagged FLAG_MEDIA_AT_LINE_SPEED (a video's, not a live stream's: its server may hold a request at its head). At most
- * MAX_CUTS in CUTS_WINDOW_MS: a line that slowed for good crawls on every host, and the stall's fixes take over.
+ * Only the requests flagged FLAG_MEDIA_AT_LINE_SPEED (a video's, not a live stream's: its server may hold a request at its head).<br/>
+ * Crawling again after a cut, its next host crawling too, a SABR stream asks for a new session as well (see SabrSessionRenewal), swapped
+ * in while the player plays what it buffered: before the buffer runs out, not after. KQTV8EAX #2: 4K60 at 48 Mbps for 3m32s, then a
+ * response crawled at 5.5 Mbps on server 1, the next host's at 1.85 Mbps, and the next one at 280 kbps for 29 s, uncut; the buffer ran
+ * out, and the reload 26 s into the stall, on other servers, played at once. A response that crawls with a session older than the one
+ * in use is ended for its rest to be asked with the new one.<br/>
+ * At most MAX_CUTS of a session in CUTS_WINDOW_MS: a line that slowed for good crawls on every host and with every session, and the
+ * stall's fixes take over (see ErrorFixerController#onBuffering).
  */
-final class CrawlCutDataSource implements DataSource, SabrNextHost.Receiver {
+final class CrawlCutDataSource implements DataSource, SabrNextHost.Receiver, SabrSessionRenewal.Receiver {
     private static final String TAG = CrawlCutDataSource.class.getSimpleName();
     /**
      * How long a response is measured over: a fast one brings several MB in it
@@ -80,6 +87,12 @@ final class CrawlCutDataSource implements DataSource, SabrNextHost.Receiver {
     static final int MAX_CUTS = 2;
     @VisibleForTesting
     static final long CUTS_WINDOW_MS = 10 * 60_000;
+    /**
+     * What a cut did of the stream's session (see FormatAttempts#onCrawlCut): asked for a new one, its next host having crawled too, or
+     * ended a response of the session before the one swapped in
+     */
+    static final String SESSION_RENEWAL_ASKED = "asked";
+    static final String SESSION_RENEWAL_MOVED = "moved";
 
     interface Clock {
         long now();
@@ -104,9 +117,15 @@ final class CrawlCutDataSource implements DataSource, SabrNextHost.Receiver {
     private long mProvenMs;
     private int mProvenResponses;
     /**
-     * When its responses were cut, oldest first
+     * Its responses cut, oldest first, as {when, the session they were asked with (-1 when not known)}
      */
-    private final ArrayDeque<Long> mCutTimes = new ArrayDeque<>();
+    private final ArrayDeque<long[]> mCutTimes = new ArrayDeque<>();
+    /**
+     * Of the SABR stream whose requests it makes (see DefaultSabrChunkSource), null for none (DASH's, a live stream's): set before its
+     * loads, read on their thread
+     */
+    @Nullable
+    private volatile SabrSessionRenewal mSessionRenewal;
     /**
      * Of the response open: null for none
      */
@@ -118,6 +137,11 @@ final class CrawlCutDataSource implements DataSource, SabrNextHost.Receiver {
     private long mLastByteAt;
     private long mBytes;
     private int mAverageKbps;
+    /**
+     * The session it was asked with (see SabrSessionRenewal#getRequestSessionId), -1 when not known; whether it asked for a new one
+     */
+    private int mSessionId = -1;
+    private boolean mIsRenewalAsked;
     @Nullable
     private String mLoad;
     /**
@@ -152,13 +176,21 @@ final class CrawlCutDataSource implements DataSource, SabrNextHost.Receiver {
     }
 
     @Override
+    public void setSessionRenewal(@Nullable SabrSessionRenewal renewal) {
+        mSessionRenewal = renewal;
+    }
+
+    @Override
     public long open(DataSpec dataSpec) throws IOException {
         mDataSpec = null;
         mIsWatched = false;
         long length = mUpstream.open(dataSpec);
+        SabrSessionRenewal renewal = mSessionRenewal;
         mDataSpec = dataSpec;
         mIsWatched = dataSpec.isFlagSet(DataSpec.FLAG_MEDIA_AT_LINE_SPEED);
         mIsCut = false;
+        mSessionId = renewal != null ? renewal.getRequestSessionId() : -1;
+        mIsRenewalAsked = false;
         mOpenedAt = sClock.now();
         mLastByteAt = -1;
         mBytes = 0;
@@ -184,8 +216,8 @@ final class CrawlCutDataSource implements DataSource, SabrNextHost.Receiver {
         long now = sClock.now();
         onBytes(read, now);
 
-        if (isCutAllowed(now) && isCrawling(now)) {
-            cut(now);
+        if (isCrawling(now)) {
+            onCrawl(now);
         }
 
         return read;
@@ -231,14 +263,54 @@ final class CrawlCutDataSource implements DataSource, SabrNextHost.Receiver {
     }
 
     /**
-     * Fewer than MAX_CUTS in the last CUTS_WINDOW_MS
+     * It crawls (see #isCrawling): ended for its rest to be asked for again, on the stream's next host, or with the session swapped in
+     * since it was asked. Crawling with a session that had a cut already (its next host crawls too), a new session is asked for as well.
+     * At most MAX_CUTS of a session in CUTS_WINDOW_MS.
      */
-    private boolean isCutAllowed(long now) {
-        while (!mCutTimes.isEmpty() && now - mCutTimes.peekFirst() > CUTS_WINDOW_MS) {
+    private void onCrawl(long now) throws IOException {
+        SabrSessionRenewal renewal = mSessionRenewal;
+
+        // A new session came while it crawled (asked for by this track's crawl or the other's): its rest is asked with it. Not counted
+        // toward the new one's cuts.
+        if (renewal != null && mSessionId >= 0 && renewal.getSessionId() != mSessionId) {
+            cut(now, SESSION_RENEWAL_MOVED);
+            return;
+        }
+
+        int cuts = countCuts(now, mSessionId);
+        String sessionRenewal = null;
+
+        // Once a response: the ask is refused while one is under way or soon after the last (see SabrManifest#requestSessionRenewal)
+        if (renewal != null && cuts > 0 && !mIsRenewalAsked) {
+            mIsRenewalAsked = true;
+
+            if (renewal.renewSession(mSessionId)) {
+                sessionRenewal = SESSION_RENEWAL_ASKED;
+            }
+        }
+
+        if (cuts < MAX_CUTS) {
+            cut(now, sessionRenewal);
+        }
+    }
+
+    /**
+     * Of the session given (-1: of the responses whose session isn't known), in the last CUTS_WINDOW_MS
+     */
+    private int countCuts(long now, int sessionId) {
+        while (!mCutTimes.isEmpty() && now - mCutTimes.peekFirst()[0] > CUTS_WINDOW_MS) {
             mCutTimes.removeFirst();
         }
 
-        return mCutTimes.size() < MAX_CUTS;
+        int count = 0;
+
+        for (long[] cut : mCutTimes) {
+            if (cut[1] == sessionId) {
+                count++;
+            }
+        }
+
+        return count;
     }
 
     /**
@@ -266,8 +338,10 @@ final class CrawlCutDataSource implements DataSource, SabrNextHost.Receiver {
     /**
      * Ended as a read that times out (see SabrMatroskaAdapter, SabrFragmentedMp4Adapter): the chunk ends with what came, and the
      * stream asks for the rest on its next host
+     *
+     * @param sessionRenewal what it did of the stream's session (see SESSION_RENEWAL_ASKED), null for nothing
      */
-    private void cut(long now) throws IOException {
+    private void cut(long now, @Nullable String sessionRenewal) throws IOException {
         DataSpec dataSpec = mDataSpec;
         long[] from = mSamples.get(0);
         long kbps = getKbps(now - from[0], from);
@@ -275,10 +349,10 @@ final class CrawlCutDataSource implements DataSource, SabrNextHost.Receiver {
         String host = dataSpec != null ? dataSpec.uri.getHost() : null;
         String load = mLoad;
         mIsCut = true;
-        mCutTimes.addLast(now);
-        Log.d(TAG, "%s crawled at %s kbps after %s KB, the responses before at %s kbps: ended for the rest to be asked again", load, kbps,
-                mBytes / 1024, provenKbps);
-        Utils.post(() -> FormatAttempts.onCrawlCut(load, kbps, provenKbps, host));
+        mCutTimes.addLast(new long[] {now, mSessionId});
+        Log.d(TAG, "%s crawled at %s kbps after %s KB, the responses before at %s kbps: ended for the rest to be asked again (session %s)",
+                load, kbps, mBytes / 1024, provenKbps, sessionRenewal);
+        Utils.post(() -> FormatAttempts.onCrawlCut(load, kbps, provenKbps, host, sessionRenewal));
 
         throw new HttpDataSourceException(new CrawlCutException(String.format(Locale.US, "crawled at %d kbps (%s)", kbps, host)),
                 dataSpec, HttpDataSourceException.TYPE_READ);
@@ -324,6 +398,6 @@ final class CrawlCutDataSource implements DataSource, SabrNextHost.Receiver {
             trackType = MimeTypes.getTrackType(format.containerMimeType);
         }
 
-        return trackType == C.TRACK_TYPE_VIDEO ? "video chunk" : trackType == C.TRACK_TYPE_AUDIO ? "audio chunk" : "chunk";
+        return trackType == C.TRACK_TYPE_VIDEO ? FormatAttempts.LOAD_VIDEO_CHUNK : trackType == C.TRACK_TYPE_AUDIO ? "audio chunk" : "chunk";
     }
 }
