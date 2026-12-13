@@ -44,11 +44,6 @@
 This is a personal fork of [Electric Eel](https://github.com/cygnusx-1-org/electriceel) with additional features, on the `forbidden-fruit` branch. Electric Eel is a fork of [SmartTube](https://github.com/yuliskov/SmartTube), and is a free and open-source media client for Android TVs and TV boxes.
 
 ### Additional features in this fork
-- Reworked auto frame rate (AFR): display modes matched by size and rate, seamless (QMS) switching where the display supports it, and an "Automatic" pause while the display switches
-- AFR tells 59.94 from 60 fps by timing the video's frames, and falls back to the NTSC rates when the exact one is missing
-- AFR option to keep the refresh rate after leaving the player (any refresh rate, or a minimum)
-- AFR options to skip chosen video frame rates or display refresh rates
-- AFR backend and status, the surface frame rate and the audio sample rate in the stats overlay
 - Keep audio alive: plays silence while the app is open so a soundbar or receiver doesn't go idle (Settings > Player > Audio, off by default)
 - Auto video preset like YouTube's Auto: the best quality the device and display play (resolution, then frame rate, then HDR on HDR displays, then the codec preferred), one size lower for the rest of a video that keeps buffering (Settings > Player > Video > Video presets, with Auto: codec preference and Auto: max resolution, greyed out unless Auto is chosen). Auto goes no higher than the display modes Android lists, or 4K, 1440p or 1080p for a box set to a lower output than the TV. The presets' former "Disabled" is now "Default"
 - A message when the quality is lowered for buffering, e.g. "Buffering: lowered to 1440p for this video"
