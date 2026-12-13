@@ -270,6 +270,27 @@ public class DefaultSabrChunkSource implements SabrChunkSource {
         if (stream != null && dataSource instanceof SabrNextHost.Receiver) {
             ((SabrNextHost.Receiver) dataSource).setNextHost(this::moveToNextHost);
         }
+
+        // Requests that crawl on host after host ask for a new session, swapped in while the player plays what it buffered (see
+        // SabrManifest#requestSessionRenewal). Not a live stream's: its server may hold a request at its head, which isn't a crawl.
+        if (stream != null && !manifest.isLive() && dataSource instanceof SabrSessionRenewal.Receiver) {
+            ((SabrSessionRenewal.Receiver) dataSource).setSessionRenewal(new SabrSessionRenewal() {
+                @Override
+                public int getSessionId() {
+                    return DefaultSabrChunkSource.this.manifest.getSessionId();
+                }
+
+                @Override
+                public int getRequestSessionId() {
+                    return chunkSessionId;
+                }
+
+                @Override
+                public boolean renewSession(int requestSessionId) {
+                    return DefaultSabrChunkSource.this.manifest.requestSessionRenewal(requestSessionId);
+                }
+            });
+        }
     }
 
     /**

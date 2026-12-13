@@ -536,14 +536,19 @@ public class VideoLoaderController extends BasePlayerController {
     }
 
     /**
-     * Its formats were fetched again as the SABR server asked (see SabrSessionRefresher): the streams in use now expire when theirs do.
-     * Played again after a pause, it isn't reloaded for the ones before, and they're fetched again before they expire.
+     * Its formats were fetched again as the SABR server asked, or for its requests crawling (see SabrSessionRefresher): the streams in
+     * use now expire when theirs do. Played again after a pause, it isn't reloaded for the ones before, and they're fetched again before
+     * they expire.
      */
     @Override
     public void onStreamsRefreshed(MediaItemFormatInfo formatInfo) {
         if (isFormatOfVideo() && Helpers.equals(formatInfo.getVideoId(), mFormatVideoId)) {
             setStreamsExpireTime(formatInfo);
             scheduleStreamsRefresh();
+            // The fetch cleared the cache (see SabrSessionRefresher#fetchFormatInfo): the next video's formats fetched ahead too, as
+            // refreshStreams sees to
+            setNextPrefetchVideoId(null);
+            prefetchNextIfNeeded();
         }
     }
 

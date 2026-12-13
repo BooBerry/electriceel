@@ -2553,6 +2553,98 @@ public class ErrorFixerControllerTest {
     }
 
     /**
+     * KQTV8EAX #2: 3m32s into a 4K60 at 48 Mbps, its video responses crawled at 5.5 and 1.85 Mbps after responses at 49-52 Mbps, and the
+     * buffer ran out: 6.1 s of stall, then 20 s more at 720p. Reloaded on new requests as the stall begins, recorded as a stall then.
+     */
+    @Test
+    public void aStallAfterACrawlOnAFastLineReloadsAsItBegins() throws Exception {
+        try {
+            crawlingOnAFastLine(52_220);
+            TestController controller = new TestController(video("0N4ujc0HJus"), QUALITIES, QUALITIES.get(0));
+            controller.onPlay();
+
+            controller.onBuffering();
+
+            JSONObject event = mLog.readAll().get(0);
+            assertEquals(PlayerFailure.KIND_STALL, event.getString("kind"));
+            assertEquals(Arrays.asList("crawl_reload", "reload_video"), getActions(event));
+            assertTrue(event.getJSONObject("details").getBoolean("atStallStart"));
+            assertEquals(Collections.singletonList(0), controller.mReloads);
+
+            // Its next stall within 10 minutes is left to the stall's fixes: the line slowed, not a connection
+            controller.onPlay();
+            FormatAttempts.onPlaying(true);
+            controller.onBuffering();
+            assertEquals(1, mLog.readAll().size());
+            assertEquals(Collections.singletonList(0), controller.mReloads);
+        } finally {
+            FormatAttempts.end(RuntimeEnvironment.getApplication());
+        }
+    }
+
+    /**
+     * A crawl on a line that never came half again as fast as the format plays: the line may be too slow for it, left to the stall's fixes
+     */
+    @Test
+    public void aStallAfterACrawlOnALineNotProvenFastIsLeftToTheStallsFixes() throws Exception {
+        try {
+            crawlingOnAFastLine(30_000);
+            TestController controller = new TestController(video("0N4ujc0HJus"), QUALITIES, QUALITIES.get(0));
+            controller.onPlay();
+
+            controller.onBuffering();
+
+            assertTrue(mLog.readAll().isEmpty());
+            assertTrue(controller.mReloads.isEmpty());
+        } finally {
+            FormatAttempts.end(RuntimeEnvironment.getApplication());
+        }
+    }
+
+    /**
+     * A seek's buffering after a crawl isn't a stall: nothing to reload for
+     */
+    @Test
+    public void aSeeksBufferingAfterACrawlIsntReloaded() throws Exception {
+        try {
+            crawlingOnAFastLine(52_220);
+            TestController controller = new TestController(video("0N4ujc0HJus"), QUALITIES, QUALITIES.get(0));
+            controller.onPlay();
+            FormatAttempts.onSeek();
+
+            controller.onBuffering();
+
+            assertTrue(mLog.readAll().isEmpty());
+            assertTrue(controller.mReloads.isEmpty());
+        } finally {
+            FormatAttempts.end(RuntimeEnvironment.getApplication());
+        }
+    }
+
+    /**
+     * KQTV8EAX #2's stalls report, 3m32s in, lowered the 4K60 to 720p30, whose load crawled at 185 kbps: a crawl on a line that proved
+     * fast is reloaded for, whatever was played, not only after 10 minutes
+     */
+    @Test
+    public void stallsAfterACrawlOnAFastLineReloadAfterAShortPlay() throws Exception {
+        try {
+            crawlingOnAFastLine(52_220);
+            TestController controller = new TestController(video("0N4ujc0HJus"), QUALITIES, QUALITIES.get(0));
+            controller.onPlay();
+            FormatAttempts.onPlaying(true);
+            PlayerFailure failure = PlayerFailure.create(RuntimeEnvironment.getApplication(), PlaybackHealth.KIND_STALLS);
+
+            controller.onHealthFailure(PlaybackHealth.KIND_STALLS, failure);
+            failure.record();
+
+            assertEquals(Arrays.asList("crawl_reload", "reload_video"), getActions(mLog.readAll().get(0)));
+            assertEquals(null, getPlayerData().getTempVideoFormat());
+        } finally {
+            FormatAttempts.end(RuntimeEnvironment.getApplication());
+        }
+    }
+
+    /**
      * QPQQ7BYA #1: a live stream played 3.4 h behind its head, its loads slower than the stream, 8 stalls in 36 min with no fix. Its
      * segments are there already: lowered, as a video's.
      */
@@ -3249,6 +3341,16 @@ public class ErrorFixerControllerTest {
                 null, null);
         FormatAttempts.onTracks(ExoFormatItem.from(track), FormatItem.AUDIO_HQ_MP4A);
         FormatAttempts.onLoad(throughputKbps * 1_000 / 8, 1_000);
+    }
+
+    /**
+     * KQTV8EAX #2: a 26.4 Mbps 4K60 played, its loads at 278 kbps lately, after a video response that crawled at 1.85 Mbps was cut, the
+     * responses before it having come at the rate given
+     */
+    private static void crawlingOnAFastLine(long provenKbps) {
+        playingAt(26_367_000, 278);
+        FormatAttempts.onPlaying(true);
+        FormatAttempts.onCrawlCut(FormatAttempts.LOAD_VIDEO_CHUNK, 1_854, provenKbps, HOST, null);
     }
 
     /**

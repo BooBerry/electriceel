@@ -1,5 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.common.exoplayer;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
@@ -15,6 +16,7 @@ import com.google.android.exoplayer2.C;
 import com.google.android.exoplayer2.Format;
 import com.google.android.exoplayer2.source.chunk.Chunk;
 import com.google.android.exoplayer2.source.sabr.SabrNextHost;
+import com.google.android.exoplayer2.source.sabr.SabrSessionRenewal;
 import com.google.android.exoplayer2.source.sabr.parser.SabrStream;
 import com.google.android.exoplayer2.upstream.DataSource;
 import com.google.android.exoplayer2.upstream.DataSpec;
@@ -33,6 +35,8 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -188,6 +192,68 @@ public class CrawlCutDataSourceTest {
     }
 
     /**
+     * KQTV8EAX #2: a response crawled at 5.5 Mbps on server 1, the next host's at 1.85 Mbps. Crawling again after a cut, its next host
+     * crawling too, a new session is asked for with the cut: before the buffer runs out, not after.
+     */
+    @Test
+    public void aCrawlAgainAfterACutAsksForANewSession() throws Exception {
+        FakeRenewal renewal = renew();
+        loadFast(3);
+
+        assertNotNull(read(MEDIA, 3_000, 100, 600));
+        mSource.close();
+        assertEquals("the first cut moves to the next host only", Collections.emptyList(), renewal.mAsks);
+
+        assertNotNull(read(MEDIA, 3_000, 100, 600));
+        mSource.close();
+        assertEquals(Collections.singletonList(0), renewal.mAsks);
+    }
+
+    /**
+     * A new session came while a response of the one before crawled: its rest is asked with the new one, and the new one has cuts of its
+     * own, its second crawl asking for another session
+     */
+    @Test
+    public void aCrawlOfTheSessionBeforeIsCutForTheNewOne() throws Exception {
+        FakeRenewal renewal = renew();
+        loadFast(3);
+        assertNotNull(read(MEDIA, 3_000, 100, 600));
+        mSource.close();
+        assertNotNull(read(MEDIA, 3_000, 100, 600));
+        mSource.close();
+
+        // Asked with session 0, swapped for 1 since
+        renewal.mSessionId = 1;
+        assertNotNull("not cut for the new session", read(MEDIA, 3_000, 100, 600));
+        mSource.close();
+
+        renewal.mRequestSessionId = 1;
+        assertNotNull(read(MEDIA, 3_000, 100, 600));
+        mSource.close();
+        assertNotNull(read(MEDIA, 3_000, 100, 600));
+        mSource.close();
+        assertEquals(Arrays.asList(0, 1), renewal.mAsks);
+    }
+
+    /**
+     * Two cuts of the session, and the new one wasn't had (e.g. one asked for lately): it crawls on uncut, a new session asked for once
+     */
+    @Test
+    public void aCrawlPastTheSessionsCutsAsksAgainUncut() throws Exception {
+        FakeRenewal renewal = renew();
+        renewal.mIsAskTaken = false;
+        loadFast(3);
+        assertNotNull(read(MEDIA, 3_000, 100, 600));
+        mSource.close();
+        assertNotNull(read(MEDIA, 3_000, 100, 600));
+        mSource.close();
+
+        assertNull(read(MEDIA, 3_000, 100, 100));
+        mSource.close();
+        assertEquals(Arrays.asList(0, 0), renewal.mAsks);
+    }
+
+    /**
      * A body held before its first byte is the read timeout's: the window begins at the first byte
      */
     @Test
@@ -210,6 +276,13 @@ public class CrawlCutDataSourceTest {
         ((SabrNextHost.Receiver) mSource).setNextHost(nextHost);
 
         assertSame(nextHost, mUpstream.mNextHost);
+    }
+
+    private FakeRenewal renew() {
+        FakeRenewal renewal = new FakeRenewal();
+        ((SabrSessionRenewal.Receiver) mSource).setSessionRenewal(renewal);
+
+        return renewal;
     }
 
     /**
@@ -255,6 +328,33 @@ public class CrawlCutDataSourceTest {
                 fail("not loaded");
             }
         };
+    }
+
+    /**
+     * The stream's sessions, as the test sets them, and the renewals asked for, by the session the request was made with
+     */
+    private static final class FakeRenewal implements SabrSessionRenewal {
+        private int mSessionId;
+        private int mRequestSessionId;
+        private boolean mIsAskTaken = true;
+        private final List<Integer> mAsks = new ArrayList<>();
+
+        @Override
+        public int getSessionId() {
+            return mSessionId;
+        }
+
+        @Override
+        public int getRequestSessionId() {
+            return mRequestSessionId;
+        }
+
+        @Override
+        public boolean renewSession(int requestSessionId) {
+            mAsks.add(requestSessionId);
+
+            return mIsAskTaken;
+        }
     }
 
     /**

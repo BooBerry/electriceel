@@ -3,8 +3,6 @@ package com.liskovsoft.smartyoutubetv2.common.prefs;
 import android.annotation.SuppressLint;
 import com.liskovsoft.smartyoutubetv2.common.prefs.common.PendingSave;
 import android.content.Context;
-import android.content.pm.PackageInfo;
-import android.content.pm.PackageManager;
 import android.os.Build;
 import android.text.TextUtils;
 
@@ -755,10 +753,11 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
         mUiTweaks = Helpers.parseLong(split, 23, UI_TWEAK_DEFAULT);
         mIsShortsDateEnabled = Helpers.parseBoolean(split, 24, false);
         // 25 - 31: restoreMenus
-        // New users get the hybrid skin: an account without settings in an install that was never updated (saved at once below,
-        // so an update keeps it). An existing install keeps its look: classic for settings saved before there were skins and for
-        // the ones never saved (the defaults of an account that changed none).
-        boolean isNewUser = TextUtils.isEmpty(data) && isFirstInstall(mContext);
+        // New users get the hybrid skin: a new account, or a first start, without settings of its own (saved at once below, so an
+        // update keeps it). An existing account keeps its look: classic for settings saved before there were skins and for the
+        // ones never saved (the defaults of an account that changed none). An account signed in from None has None's look
+        // (see AppPrefs.isNewProfile).
+        boolean isNewUser = TextUtils.isEmpty(data) && mPrefs.isNewProfile();
         mSkinId = Helpers.parseInt(split, 32, isNewUser ? SKIN_HYBRID : SKIN_CLASSIC);
         mColorSchemeId = Helpers.parseInt(split, 3, getDefaultColorSchemeId(mSkinId));
         // 33: restoreMenus
@@ -806,18 +805,6 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
      */
     private static int getDefaultColorSchemeId(int skinId) {
         return skinId == SKIN_CLASSIC ? COLOR_SCHEME_ELECTRIC_BLUE : COLOR_SCHEME_ELECTRIC_BLUE_GRADIENT;
-    }
-
-    /**
-     * Installed and never updated since
-     */
-    private static boolean isFirstInstall(Context context) {
-        try {
-            PackageInfo info = context.getPackageManager().getPackageInfo(context.getPackageName(), 0);
-            return info.firstInstallTime == info.lastUpdateTime;
-        } catch (PackageManager.NameNotFoundException e) {
-            return false;
-        }
     }
 
     /**
@@ -1068,9 +1055,14 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
     }
 
     /**
-     * The next instance reads the saved values again
+     * The next instance reads the saved values again. This one stops following the profiles: it would read them again on each
+     * change and save its values into them before the account changes (see AppPrefs.persistPendingData).
      */
     static void resetInstanceForTesting() {
+        if (sInstance != null) {
+            sInstance.mPrefs.removeListener(sInstance);
+        }
+
         sInstance = null;
     }
 }

@@ -10,6 +10,7 @@ import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 
 import com.google.android.exoplayer2.C;
+import com.google.android.exoplayer2.video.VideoFrameRateHint;
 import com.google.android.exoplayer2.ExoPlaybackException;
 import com.google.android.exoplayer2.Format;
 import com.google.android.exoplayer2.PlaybackParameters;
@@ -33,6 +34,7 @@ import com.google.android.exoplayer2.trackselection.DefaultTrackSelector;
 import com.google.android.exoplayer2.trackselection.TrackSelection;
 import com.google.android.exoplayer2.trackselection.TrackSelectionArray;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo;
+import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.smartyoutubetv2.common.BuildConfig;
 import com.liskovsoft.smartyoutubetv2.common.R;
@@ -61,6 +63,7 @@ import com.liskovsoft.smartyoutubetv2.common.exoplayer.errors.LiveSegmentsGone;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.errors.TrackErrorFixer;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.CensoredWords.Range;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.FrameDropCodecs;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.FrameRateMeter;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.FrameStepper;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.KeyframeResume;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.RangeMuter;
@@ -191,6 +194,12 @@ public class ExoPlayerController implements Player.EventListener {
      */
     @Nullable
     private DebugInfoMediaCodecVideoRenderer mVideoRenderer;
+    /**
+     * What the video surface tells the display (see #setVideoFrameRateHint), till the player is released
+     */
+    private boolean mHasFrameRateHint;
+    @Nullable
+    private VideoFrameRateHint mFrameRateHint;
     /**
      * Of the resume going on (see #setResumePositionMs), till it goes back to its keyframe or another seek is made: -1 for none.
      * Main thread only.
@@ -1576,6 +1585,39 @@ public class ExoPlayerController implements Player.EventListener {
         if (renderer != null) {
             renderer.setKeyframeListener(this::onDecodedFromKeyframe);
         }
+
+        sendFrameRateHint();
+    }
+
+    /**
+     * Of the player set (see setVideoRenderer), null when none
+     */
+    @Nullable
+    public DebugInfoMediaCodecVideoRenderer getVideoRenderer() {
+        return mVideoRenderer;
+    }
+
+    /**
+     * The frame rate the video surface tells the display it plays at (see VideoFrameRateHint), null for none: given to the video renderer
+     * of the player set, and of one set after, till the player is released
+     */
+    public void setVideoFrameRateHint(@Nullable VideoFrameRateHint hint) {
+        // The same again (e.g. the AFR applied again): the renderer has it, given as it was set (see setVideoRenderer)
+        if (mHasFrameRateHint && Helpers.equals(mFrameRateHint, hint)) {
+            return;
+        }
+
+        mHasFrameRateHint = true;
+        mFrameRateHint = hint;
+        sendFrameRateHint();
+    }
+
+    private void sendFrameRateHint() {
+        if (!mHasFrameRateHint || mPlayer == null || mVideoRenderer == null) {
+            return;
+        }
+
+        mPlayer.createMessage(mVideoRenderer).setType(C.MSG_SET_VIDEO_FRAME_RATE_HINT).setPayload(mFrameRateHint).send();
     }
 
     /**
@@ -1699,7 +1741,21 @@ public class ExoPlayerController implements Player.EventListener {
     }
 
     public FormatItem getVideoFormat() {
-        return getSelectedFormat(TrackSelectorManager.RENDERER_INDEX_VIDEO);
+        FormatItem format = getSelectedFormat(TrackSelectorManager.RENDERER_INDEX_VIDEO);
+        FrameRateMeter meter = FrameRateMeter.of(mVideoRenderer);
+
+        if (meter != null && format instanceof ExoFormatItem) {
+            ((ExoFormatItem) format).setMeasuredFrameRate(meter.getFrameRate(format.getFormatId(), getFormatFrameRate(format)));
+        }
+
+        return format;
+    }
+
+    /**
+     * The format's own frame rate (see Format#frameRate), -1 if not known: FormatItem#getFrameRate takes 30 then
+     */
+    private static float getFormatFrameRate(FormatItem format) {
+        return format.getTrack() != null && format.getTrack().format != null ? format.getTrack().format.frameRate : -1;
     }
 
     public FormatItem getAudioFormat() {
@@ -2036,6 +2092,14 @@ public class ExoPlayerController implements Player.EventListener {
      * the one the user opens may want it.
      */
     public void resetPlayerState() {
+        // FIX: the hint is the video before's (see setVideoFrameRateHint): a surface made again before the next video's hint was told the
+        // rate of before. The surface there keeps it, not switched back and forth.
+        if (mHasFrameRateHint && mPlayer != null && mVideoRenderer != null) {
+            mHasFrameRateHint = false;
+            mFrameRateHint = null;
+            mPlayer.createMessage(mVideoRenderer).setType(C.MSG_FORGET_VIDEO_FRAME_RATE_HINT).send();
+        }
+
         if (containsMedia()) {
             if (mIsEmbed) {
                 // Its decoders go with the stop: the next attempt's are made anew, and told (see FormatAttempts#onDecoder)
@@ -2106,6 +2170,9 @@ public class ExoPlayerController implements Player.EventListener {
         LastState.onPlayer(mContext, false, false);
         mFrameStepper.setPlayer(null, null);
         mVideoRenderer = null;
+        // The next video's is given once it's known: till then the surface keeps the one it has, not switched back and forth
+        mHasFrameRateHint = false;
+        mFrameRateHint = null;
         VideoDecoderState.reset();
         mRangeMuter.setPlayer(null);
         // The release resets the renderers, whatever the foreground mode (see #resetPlayerState)

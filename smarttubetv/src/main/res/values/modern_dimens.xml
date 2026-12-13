@@ -121,7 +121,6 @@
     <dimen name="modern_player_title_size">21sp</dimen>
     <!-- Between the end of the title and metadata and the quality and date info -->
     <dimen name="modern_player_title_info_gap">24dp</dimen>
-    <dimen name="modern_player_title_line_height">28.5dp</dimen>
     <dimen name="modern_player_suggestions_top">220.5dp</dimen>
     <dimen name="modern_player_meta_size">12sp</dimen>
     <dimen name="modern_player_meta_top">8dp</dimen>

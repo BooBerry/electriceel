@@ -1,9 +1,12 @@
 package com.google.android.exoplayer2.source.sabr.manifest;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import android.os.SystemClock;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import com.google.android.exoplayer2.source.sabr.protos.videostreaming.VideoPlaybackAbrRequest;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo;
@@ -36,6 +39,65 @@ public class SabrManifestSessionTest {
         manifest.refreshSession("https://media.example/videoplayback?n=3", "Cg==", null);
 
         assertEquals(SabrManifest.SESSION_REFETCHED, manifest.getSessionOrigin());
+    }
+
+    /**
+     * KQTV8EAX #2: the requests crawled on host after host (see the app's CrawlCutDataSource). A new session is asked for and swapped in,
+     * the requests not held for it as for a server's ask; not again soon after, a line that slowed for good crawling with every session.
+     */
+    @Test
+    public void aRenewalForCrawlingRequestsSwapsInANewSession() {
+        SabrManifest manifest = new SabrManifestParser().parse(formatInfo());
+        manifest.setSessionRefresher((token, callback) -> callback.onSession(new SabrSession("https://media.example/videoplayback?n=2",
+                "Cg==", null, manifest.getClientInfo(), Collections.emptySet())));
+
+        assertTrue(manifest.requestSessionRenewal(0));
+        assertEquals(1, manifest.getSessionId());
+        assertEquals(SabrManifest.SESSION_RENEWED, manifest.getSessionOrigin());
+        assertFalse(manifest.isSessionRefreshPending());
+
+        // A request of the session before: the next one has the new one
+        assertFalse(manifest.requestSessionRenewal(0));
+        // Crawling again soon after
+        assertFalse(manifest.requestSessionRenewal(1));
+
+        SystemClock.sleep(SabrManifest.MIN_RENEWAL_INTERVAL_MS);
+        assertTrue(manifest.requestSessionRenewal(1));
+        assertEquals(2, manifest.getSessionId());
+    }
+
+    /**
+     * The renewal's session was fetched without the server's reload token: its ask soon after isn't taken for a session that didn't help,
+     * which fails the stream
+     */
+    @Test
+    public void aServersAskSoonAfterARenewalGetsANewSession() {
+        SabrManifest manifest = new SabrManifestParser().parse(formatInfo());
+        manifest.setSessionRefresher((token, callback) -> callback.onSession(new SabrSession("https://media.example/videoplayback?n=2",
+                "Cg==", null, manifest.getClientInfo(), Collections.emptySet())));
+        manifest.requestSessionRenewal(0);
+
+        assertTrue(manifest.requestSessionRefresh(1, "reload-token"));
+        assertEquals(2, manifest.getSessionId());
+        assertEquals(SabrManifest.SESSION_ASKED_WITH_TOKEN, manifest.getSessionOrigin());
+    }
+
+    /**
+     * No session came (e.g. the fetch failed): the one in use goes on, and the stream isn't failed for it
+     */
+    @Test
+    public void aRenewalWithNoSessionKeepsTheOneInUse() {
+        SabrManifest manifest = new SabrManifestParser().parse(formatInfo());
+        manifest.setSessionRefresher((token, callback) -> callback.onSession(token != null
+                ? new SabrSession("https://media.example/videoplayback?n=2", "Cg==", null, manifest.getClientInfo(), Collections.emptySet())
+                : null));
+
+        assertTrue(manifest.requestSessionRenewal(0));
+        assertEquals(0, manifest.getSessionId());
+        assertEquals(SabrManifest.SESSION_FIRST, manifest.getSessionOrigin());
+
+        assertTrue(manifest.requestSessionRefresh(0, "reload-token"));
+        assertEquals(1, manifest.getSessionId());
     }
 
     @Test

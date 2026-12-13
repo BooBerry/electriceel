@@ -173,6 +173,10 @@ public class ModernPlaybackFragment extends PlaybackFragment {
     }
 
     private void focusPlayPause() {
+        if (isSuggestionsShown()) {
+            return;
+        }
+
         View playPause = findPlayPause(getView());
 
         if (playPause != null) {
@@ -185,6 +189,10 @@ public class ModernPlaybackFragment extends PlaybackFragment {
      * presenter gives it back when they fade out, see PlaybackTransportRowPresenter#onReappear), so nothing moves.
      */
     private void focusProgress() {
+        if (isSuggestionsShown()) {
+            return;
+        }
+
         View progress = getView() != null ? getView().findViewById(R.id.playback_progress) : null;
 
         if (progress != null && !progress.hasFocus()) {
@@ -641,21 +649,19 @@ public class ModernPlaybackFragment extends PlaybackFragment {
     }
 
     /**
-     * Title line height and margins are recomputed by the description presenter on every bind.
+     * Title and metadata margins are recomputed by the description presenter on every bind.<br/>
+     * Runs after every layout, so it only sets values that stay set. Two of them didn't, and asked for a new layout on every
+     * frame, video playing or not (#201):<br/>
+     * the title, the metadata line and the body share one LayoutParams (see MaxControlsVideoPlayerGlue.fixThumbOverlapping), so
+     * the metadata line's top margin is the title's too: a second one for the title only changed it back and forth;<br/>
+     * the title's line spacing isn't touched: the title is a ResizingTextView, which restores its own spacing on every measure. On
+     * one line the spacing changes nothing anyway (none after the last line).
      */
     private void styleDescription(View root) {
         View title = root.findViewById(R.id.lb_details_description_title);
         View subtitle = root.findViewById(R.id.lb_details_description_subtitle);
 
-        if (title instanceof TextView) {
-            TextView titleView = (TextView) title;
-            float extra = getResources().getDimensionPixelSize(R.dimen.modern_player_title_line_height) - titleView.getPaint().getFontMetricsInt(null);
-            if (titleView.getLineSpacingExtra() != extra) {
-                titleView.setLineSpacing(extra, 1f);
-            }
-            setTopMargin(titleView, 0);
-        }
-
+        // The title's top margin too (see above)
         if (subtitle != null) {
             setTopMargin(subtitle, getResources().getDimensionPixelSize(R.dimen.modern_player_meta_top));
         }

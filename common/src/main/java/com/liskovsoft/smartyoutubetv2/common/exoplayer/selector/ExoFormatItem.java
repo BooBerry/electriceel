@@ -30,6 +30,7 @@ public class ExoFormatItem implements FormatItem {
     private boolean mIsSelected;
     private boolean mIsDefault;
     private float mFrameRate;
+    private float mMeasuredFrameRate = -1;
     private int mWidth;
     private int mHeight;
     private String mCodecs;
@@ -420,6 +421,15 @@ public class ExoFormatItem implements FormatItem {
     @Override
     public float getFrameRate() {
         return mFrameRate;
+    }
+
+    @Override
+    public float getMeasuredFrameRate() {
+        return mMeasuredFrameRate;
+    }
+
+    public void setMeasuredFrameRate(float frameRate) {
+        mMeasuredFrameRate = frameRate;
     }
 
     @Override

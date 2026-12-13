@@ -156,7 +156,7 @@ public class FormatAttemptsTest {
         FormatAttempts.onRequest("rr1---sn-test.googlevideo.com");
         FormatAttempts.onRequest("rr3---sn-test.googlevideo.com");
 
-        FormatAttempts.onCrawlCut("video chunk", 240, 43_617, "rr3---sn-test.googlevideo.com");
+        FormatAttempts.onCrawlCut("video chunk", 240, 43_617, "rr3---sn-test.googlevideo.com", null);
         now[0] += 30_000;
         Video video = new Video();
         video.videoId = "Wr4er9npv5c";
@@ -171,6 +171,8 @@ public class FormatAttemptsTest {
         assertEquals(240, cut.getLong("kbps"));
         assertEquals(43_617, cut.getLong("provenKbps"));
         assertEquals(2, cut.getInt("server"));
+        // It did nothing of the stream's session
+        assertFalse(cut.has("sessionRenewal"));
         assertEquals(1, event.getJSONObject("formats").getJSONArray("attempted").getJSONObject(0).getInt("crawlCuts"));
 
         // Over 2 minutes before: not the stall's
@@ -868,6 +870,108 @@ public class FormatAttemptsTest {
     }
 
     /**
+     * A cut that asked for a new SABR session says so: whether the stall after it came with one asked for (see CrawlCutDataSource)
+     */
+    @Test
+    public void aCrawlCutTellsWhatItDidOfTheSession() throws Exception {
+        long[] now = {1_000_000};
+        FormatAttempts.sClock = () -> now[0];
+        FormatAttempts.onNewVideo(getContext(), "4kQ3C3VtORw");
+        FormatAttempts.onTracks(VP9_4K, FormatItem.AUDIO_HQ_MP4A);
+        FormatAttempts.onRequest("rr1---sn-test.googlevideo.com");
+
+        FormatAttempts.onCrawlCut("video chunk", 1_854, 52_220, "rr1---sn-test.googlevideo.com", "asked");
+        PlayerFailure failure = PlayerFailure.create(getContext(), PlayerFailure.KIND_STALL);
+        FormatAttempts.addStallDetails(failure, 212_900);
+        failure.record();
+
+        JSONObject cut = mLog.readAll().get(0).getJSONObject("details").getJSONArray("crawlCuts").getJSONObject(0);
+        assertEquals("asked", cut.getString("sessionRenewal"));
+    }
+
+    /**
+     * KQTV8EAX #2: 3m32s into a 26.4 Mbps 4K60, a video response crawled at 1.85 Mbps after responses at 52 Mbps, and the loads came at
+     * 278 kbps: the line proved fast, its loads crawl, whatever was played (see ErrorFixerController#applyStallStartCrawlReload)
+     */
+    @Test
+    public void aCrawlCutAfterFastResponsesIsACrawlOnAFastLine() {
+        long[] now = {1_000_000};
+        FormatAttempts.sClock = () -> now[0];
+        LoadsInFlight.reset();
+        FormatAttempts.onNewVideo(getContext(), "4kQ3C3VtORw");
+        FormatAttempts.onPrepare();
+        FormatAttempts.onTracks(videoOfBitrate(26_367_000), FormatItem.AUDIO_HQ_MP4A);
+        FormatAttempts.onPlaying(true);
+        // 278 kbps
+        FormatAttempts.onLoad(1_015_646, 29_159, true, false, -1, 212_000, true);
+
+        assertFalse("no cut", FormatAttempts.isCrawlOnFastLine());
+
+        // An audio response's line speed isn't the video's to tell
+        FormatAttempts.onCrawlCut("audio chunk", 100, 52_220, "rr1---sn-test.googlevideo.com", null);
+        assertFalse(FormatAttempts.isCrawlOnFastLine());
+
+        // Responses before it under half again as fast as the format plays: the line may not keep up
+        FormatAttempts.onCrawlCut("video chunk", 1_854, 39_000, "rr1---sn-test.googlevideo.com", null);
+        assertFalse(FormatAttempts.isCrawlOnFastLine());
+
+        FormatAttempts.onCrawlCut("video chunk", 1_854, 52_220, "rr3---sn-test.googlevideo.com", "asked");
+        assertTrue(FormatAttempts.isCrawlOnFastLine());
+
+        // Told for 2 minutes
+        now[0] += 2 * 60_000;
+        FormatAttempts.onLoad(1_015_646, 29_159, true, false, -1, 213_000, true);
+        assertTrue(FormatAttempts.isCrawlOnFastLine());
+        now[0] += 1;
+        assertFalse(FormatAttempts.isCrawlOnFastLine());
+    }
+
+    /**
+     * Loads that keep up with the format after a cut: the cut's next host answered, nothing crawls
+     */
+    @Test
+    public void aCrawlCutWithLoadsThatKeepUpIsntACrawlOnAFastLine() {
+        long[] now = {1_000_000};
+        FormatAttempts.sClock = () -> now[0];
+        LoadsInFlight.reset();
+        FormatAttempts.onNewVideo(getContext(), "4kQ3C3VtORw");
+        FormatAttempts.onPrepare();
+        FormatAttempts.onTracks(videoOfBitrate(26_367_000), FormatItem.AUDIO_HQ_MP4A);
+        FormatAttempts.onPlaying(true);
+        FormatAttempts.onCrawlCut("video chunk", 1_854, 52_220, "rr1---sn-test.googlevideo.com", null);
+        // 48,000 kbps
+        FormatAttempts.onLoad(6_000_000, 1_000, true, false, -1, 212_000, true);
+
+        assertFalse(FormatAttempts.isCrawlOnFastLine());
+    }
+
+    /**
+     * A format that played and buffers stalls; a seek's buffering doesn't
+     */
+    @Test
+    public void aSeeksBufferingIsntAStall() {
+        long[] now = {1_000_000};
+        FormatAttempts.sClock = () -> now[0];
+        FormatAttempts.onNewVideo(getContext(), "4kQ3C3VtORw");
+        FormatAttempts.onTracks(VP9_4K, FormatItem.AUDIO_HQ_MP4A);
+
+        assertFalse(FormatAttempts.isStalling());
+
+        FormatAttempts.onPlaying(true);
+        FormatAttempts.onSeek();
+        FormatAttempts.onBuffering();
+        assertFalse(FormatAttempts.isStalling());
+
+        FormatAttempts.onPlaying(true);
+        now[0] += 60_000;
+        FormatAttempts.onBuffering();
+        assertTrue(FormatAttempts.isStalling());
+
+        FormatAttempts.onPlaying(true);
+        assertFalse(FormatAttempts.isStalling());
+    }
+
+    /**
      * P7RH14PQ #1: 13m28s at 43.6 Mbps of an 18.6 Mbps 4K, then one load crawled and the video was lowered to 360p. Past 10 minutes on
      * loads half again as fast as the format or more (30 Mbps here, under the shorter play's 1.75 times), a crawl is one connection's
      * (see ErrorFixerController#isCrawlAfterFastPlay).
@@ -931,7 +1035,7 @@ public class FormatAttemptsTest {
         now[0] += 90_000;
         assertFalse(FormatAttempts.isFastOverLongPlay());
 
-        FormatAttempts.onCrawlCut("video chunk", 5_300, 36_423, "rr1---sn-a.googlevideo.com");
+        FormatAttempts.onCrawlCut("video chunk", 5_300, 36_423, "rr1---sn-a.googlevideo.com", null);
         assertTrue(FormatAttempts.isFastOverLongPlay());
 
         now[0] += 2 * 60_000 + 1;

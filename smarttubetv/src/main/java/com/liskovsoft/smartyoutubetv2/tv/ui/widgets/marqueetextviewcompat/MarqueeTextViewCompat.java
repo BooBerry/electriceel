@@ -18,11 +18,12 @@ import android.widget.TextView;
 import androidx.annotation.Nullable;
 import androidx.annotation.RequiresApi;
 
+import com.liskovsoft.smartyoutubetv2.common.misc.ScreensaverManager;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
 
 @SuppressLint("AppCompatCustomView")
-public class MarqueeTextViewCompat extends TextView {
+public class MarqueeTextViewCompat extends TextView implements ScreensaverManager.DimListener {
     /**
      * Unit: PX
      */
@@ -512,12 +513,27 @@ public class MarqueeTextViewCompat extends TextView {
     }
 
     protected void updateMarquee() {
+        applyMarquee();
+    }
+
+    private void applyMarquee() {
         if (isStaticMode()) {
             mLeftX = 0f;
+            stopScroll();
+        } else if (ScreensaverManager.isDimmed()) {
+            // Paused where it is under the dim: nothing redraws the screen for it, and it goes on from there once the dim is gone
             stopScroll();
         } else {
             restartScroll();
         }
+    }
+
+    /**
+     * Right away, not after the delay of a subclass's update (see TitleMarqueeTextViewCompat)
+     */
+    @Override
+    public void onDimChanged(boolean isDimmed) {
+        applyMarquee();
     }
     
     @Override

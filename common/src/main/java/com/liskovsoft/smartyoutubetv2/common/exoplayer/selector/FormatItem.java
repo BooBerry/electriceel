@@ -30,6 +30,13 @@ public interface FormatItem {
     boolean isSelected();
     boolean isPreset();
     float getFrameRate();
+    /**
+     * Timed from the video's frames (see FrameRateMeter): e.g. 59.94 for one told as 60. 0 while not known, -1 if not timed (e.g. the
+     * AFR off as the video loaded).
+     */
+    default float getMeasuredFrameRate() {
+        return -1;
+    }
     String getLanguage();
     int getWidth();
     int getHeight();

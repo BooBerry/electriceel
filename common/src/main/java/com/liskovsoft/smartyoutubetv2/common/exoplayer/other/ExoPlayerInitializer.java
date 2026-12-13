@@ -78,6 +78,9 @@ public class ExoPlayerInitializer {
 
         applyPlaybackFixes(player);
 
+        // The video's real frame rate, 59.94 or 60, for the AFR (see AutoFrameRateHelper#getPlayFrameRate)
+        FrameRateMeter.install(context);
+
         setupAudioFocus(player);
 
         setupVolumeBoost(player);

@@ -333,6 +333,11 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
      */
     private static final long RAISE_HOLD_MS = 5 * 60 * 1_000;
     /**
+     * A video reloaded for its loads crawling (see #isCrawlAfterFastPlay) is reloaded so again this long after: a crawl sooner is lowered
+     * for, the line slowed rather than one connection or session
+     */
+    private static final long CRAWL_RELOAD_AGAIN_MS = 10 * 60 * 1_000;
+    /**
      * A pause this long leaves the video's session and poToken old: a poToken error on resuming is theirs (see applySabrPoTokenAction)
      */
     private static final long LONG_PAUSE_MS = 30 * 60 * 1_000;
@@ -523,9 +528,11 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
      */
     private String mStuckLoadVideoId;
     /**
-     * The video reloaded once for a crawl after a long fast play (see #isCrawlAfterFastPlay): lowered when it crawls again
+     * The video last reloaded for its loads crawling (see #isCrawlAfterFastPlay), and when (elapsed realtime): lowered when it crawls
+     * again within CRAWL_RELOAD_AGAIN_MS
      */
     private String mCrawlReloadVideoId;
+    private long mCrawlReloadMs;
     /**
      * A network wait's reload is to come: it runs as soon as a network comes back (see #waitForNetwork)
      */
@@ -2326,7 +2333,40 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         if (isOfflineVideo() && isAtVideoEnd(VIDEO_END_THRESHOLD_MS)) {
             Utils.removeCallbacks(mCheckEndStall);
             Utils.postDelayed(mCheckEndStall, END_STALL_MS);
+            return;
         }
+
+        applyStallStartCrawlReload();
+    }
+
+    /**
+     * A stall begins while the video's loads crawl on a line that proved fast (see FormatAttempts#isCrawlOnFastLine): reloaded on new
+     * requests now, as the stall's fixes would later (see #isCrawlAfterFastPlay), not after a stalls report's 5 s or a long buffering's
+     * 20 s. KQTV8EAX #2: 4K60 at 48 Mbps for 3m32s, then responses at 5.5 Mbps, 1.85 Mbps and 280 kbps; the stall lasted 6.1 s, its fix
+     * lowered the video to 720p in the player, whose load crawled at 185 kbps for 20 s more, and the reload after that played at once, on
+     * other servers. #1: a 4K stalled 8.9 s at 1:30 after cuts at 5.3 and 1.9 Mbps on a line that had come at 36.4 Mbps.
+     * Recorded as a stall, as it begins. Not a card's preview's, nor a start's or a seek's buffering (see FormatAttempts#isStalling).
+     */
+    private void applyStallStartCrawlReload() {
+        PlaybackView player = getPlayer();
+        Video video = getVideo();
+
+        if (player == null || video == null || !isOfflineVideo() || isEmbedPlayer() || !mBufferingDetector.isPlayable()
+                || mVideoLoaderController.isFixPending() || !FormatAttempts.isStalling() || !isCrawlReloadAllowed(video)
+                || !FormatAttempts.isCrawlOnFastLine()) {
+            return;
+        }
+
+        PlayerFailure failure = newFailure(PlayerFailure.KIND_STALL);
+        long positionMs = player.getPositionMs();
+        long bufferedPositionMs = player.getBufferedPositionMs();
+        FormatAttempts.addStallDetails(failure, positionMs);
+        failure.detail("bufferedMs", bufferedPositionMs >= 0 ? bufferedPositionMs - positionMs : null);
+        failure.detail("atStallStart", true);
+        onCrawlReload(video);
+        failure.action("crawl_reload").action("reload_video");
+        mVideoLoaderController.reloadVideo(0, failure.getKind());
+        failure.record();
     }
 
     /**
@@ -6134,19 +6174,33 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
     }
 
     /**
-     * The video's loads crawl after a long play on fast ones (see FormatAttempts#isFastOverLongPlay), the first time for the video:
-     * reloaded rather than lowered. Counted when true.
+     * The video's loads crawl after a long play on fast ones (see FormatAttempts#isFastOverLongPlay), or after a crawl cut on a line that
+     * proved fast, whatever was played (see FormatAttempts#isCrawlOnFastLine; KQTV8EAX #2 was 3m32s in, and lowered), not within
+     * CRAWL_RELOAD_AGAIN_MS of the video's last such reload: reloaded rather than lowered. Counted when true.
      */
     private boolean isCrawlAfterFastPlay() {
         Video video = getVideo();
 
-        if (video == null || Helpers.equals(video.videoId, mCrawlReloadVideoId) || !FormatAttempts.isFastOverLongPlay()) {
+        if (video == null || !isCrawlReloadAllowed(video)
+                || !(FormatAttempts.isFastOverLongPlay() || FormatAttempts.isCrawlOnFastLine())) {
             return false;
         }
 
-        mCrawlReloadVideoId = video.videoId;
+        onCrawlReload(video);
 
         return true;
+    }
+
+    /**
+     * Not reloaded for its loads crawling in the last CRAWL_RELOAD_AGAIN_MS (see #isCrawlAfterFastPlay)
+     */
+    private boolean isCrawlReloadAllowed(Video video) {
+        return !Helpers.equals(video.videoId, mCrawlReloadVideoId) || SystemClock.elapsedRealtime() - mCrawlReloadMs >= CRAWL_RELOAD_AGAIN_MS;
+    }
+
+    private void onCrawlReload(Video video) {
+        mCrawlReloadVideoId = video.videoId;
+        mCrawlReloadMs = SystemClock.elapsedRealtime();
     }
 
     /**
