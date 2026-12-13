@@ -114,8 +114,11 @@
   <string name="open_playlist">Ouvrir la playlist</string>
   <string name="search_in_playlist">Rechercher dans la playlist</string>
   <string name="search_in_history">Rechercher dans l\'historique</string>
-  <string name="search_box_playlists">Rechercher dans les playlists</string>
+  <string name="search_box_playlists">Rechercher dans la playlist</string>
   <string name="search_box_history">Rechercher dans l\'historique</string>
+  <string name="search_box_channels">Rechercher des chaînes</string>
+  <string name="search_in_subscriptions">Rechercher dans les abonnements</string>
+  <string name="search_box_subscriptions">Rechercher dans les abonnements</string>
   <string name="not_interested">Pas intéressé</string>
   <string name="not_recommend_channel">Ne pas recommander cette chaîne</string>
   <string name="you_wont_see_this_video">La vidéo a été supprimée de vos recommandations</string>

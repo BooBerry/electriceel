@@ -34,6 +34,7 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import io.reactivex.Observable;
 import io.reactivex.subjects.PublishSubject;
@@ -594,8 +595,8 @@ public class HiddenVideoResolverTest {
     }
 
     /**
-     * Watch later edited while the player's suggestions are shown: their cards follow it (see VideoGroupObjectAdapter.syncWatchLater),
-     * not the videos of the playlist playing
+     * Watch later edited while the player's suggestions are shown: their cards follow it when the filters are applied again
+     * (see VideoGroup.refilter), not the videos of the playlist playing
      */
     @Test
     public void suggestionsFollowWatchLaterEdits() {
@@ -604,16 +605,25 @@ public class HiddenVideoResolverTest {
         inPlaylist.playlistId = "PLplaying";
         VideoGroup suggestions = VideoGroup.from(createGroup(MediaGroup.TYPE_SUGGESTIONS, null, createVideo("fresh", HUMAN_CHANNEL),
                 inPlaylist));
+        Video fresh = suggestions.get(0);
+        Video playing = suggestions.get(1);
 
-        assertEquals(VideoGroup.WATCH_LATER_MARK_CHANGED, suggestions.syncWatchLater(suggestions.get(0), true));
-        assertTrue(suggestions.get(0).isInWatchLater);
-        assertEquals(VideoGroup.WATCH_LATER_UNCHANGED, suggestions.syncWatchLater(suggestions.get(1), true));
-        assertFalse(suggestions.get(1).isInWatchLater);
+        // The list is read, then both are added to it in the app
+        WatchLaterManager.instance(mContext).resolve().subscribe();
+        WatchLaterManager.onPlaylistEdited(mContext, WatchLaterManager.WATCH_LATER_PLAYLIST_ID, fresh, true);
+        WatchLaterManager.onPlaylistEdited(mContext, WatchLaterManager.WATCH_LATER_PLAYLIST_ID, playing, true);
+
+        Set<Video> changed = suggestions.refilter(null);
+
+        assertTrue(changed.contains(fresh));
+        assertTrue(fresh.isInWatchLater);
+        assertFalse(changed.contains(playing));
+        assertFalse(playing.isInWatchLater);
 
         setMode(mWatchLaterData, WatchLaterData.MODE_HIDE);
+        suggestions.refilter(null);
 
-        assertEquals(VideoGroup.WATCH_LATER_HIDDEN, suggestions.syncWatchLater(suggestions.get(0), true));
-        assertEquals(VideoGroup.WATCH_LATER_UNCHANGED, suggestions.syncWatchLater(suggestions.get(1), true));
+        assertEquals(Collections.singletonList(playing), suggestions.getVideos());
     }
 
     /**

@@ -291,7 +291,8 @@ public class MultiVideoGridFragment extends MultiGridFragment implements VideoSe
             return;
         }
 
-        if (group.isEmpty()) {
+        // Its videos all hidden: added still, to show them when the filters change
+        if (group.isEmpty() && !group.hasHiddenCards()) {
             return;
         }
 

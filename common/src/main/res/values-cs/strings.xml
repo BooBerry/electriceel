@@ -119,8 +119,11 @@
     <string name="open_playlist">Otevřít playlist</string>
     <string name="search_in_playlist">Hledat v playlistu</string>
     <string name="search_in_history">Hledat v historii</string>
-    <string name="search_box_playlists">Hledat v playlistech</string>
+    <string name="search_box_playlists">Hledat v playlistu</string>
     <string name="search_box_history">Hledat v historii</string>
+    <string name="search_box_channels">Hledat kanály</string>
+    <string name="search_in_subscriptions">Hledat v odběrech</string>
+    <string name="search_box_subscriptions">Hledat v odběrech</string>
     <string name="not_interested">Nemám zájem</string>
     <string name="not_recommend_channel">Nedoporučovat kanál</string>
     <string name="you_wont_see_this_video">Video bylo odebráno z doporučení</string>

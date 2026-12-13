@@ -177,7 +177,7 @@ public class VideoGroupHiddenVideosTest {
 
         for (VideoGroup playlist : playlists) {
             assertEquals(1, playlist.getSize());
-            assertFalse(playlist.isRemovedWithMenu(playlist.get(0)));
+            assertFalse(playlist.isHiddenNow(playlist.get(0)));
             assertFalse(HiddenVideosData.isSupportedSection(playlist.getHiddenVideosSection(playlist.get(0))));
         }
 
@@ -217,7 +217,7 @@ public class VideoGroupHiddenVideosTest {
         VideoGroup playlistRow = createPage(MediaGroup.TYPE_SUGGESTIONS, inPlaylist);
 
         assertEquals(1, playlistRow.getSize());
-        assertFalse(playlistRow.isRemovedWithMenu(playlistRow.get(0)));
+        assertFalse(playlistRow.isHiddenNow(playlistRow.get(0)));
         assertEquals(MediaGroup.TYPE_UNDEFINED, playlistRow.getHiddenVideosSection(playlistRow.get(0)));
         assertEquals(MediaGroup.TYPE_SUGGESTIONS, playlistRow.getHiddenVideosSection(createVideo()));
 
@@ -276,7 +276,8 @@ public class VideoGroupHiddenVideosTest {
     }
 
     /**
-     * The rows already shown let it go (see VideoGroupObjectAdapter.removeNotInterested), whichever section they're of
+     * The rows already shown let it go when the filters are applied again (see VideoGroupObjectAdapter.refilterAll), whichever section
+     * they're of
      */
     @Test
     public void shownVideoIsRemovedOnceHidden() {
@@ -284,13 +285,13 @@ public class VideoGroupHiddenVideosTest {
         VideoGroup home = createSection(MediaGroup.TYPE_HOME, video);
         VideoGroup subscriptions = createSection(MediaGroup.TYPE_SUBSCRIPTIONS, copy(video));
 
-        assertFalse(home.isRemovedWithMenu(home.get(0)));
-        assertFalse(subscriptions.isRemovedWithMenu(subscriptions.get(0)));
+        assertFalse(home.isHiddenNow(home.get(0)));
+        assertFalse(subscriptions.isHiddenNow(subscriptions.get(0)));
 
         hide(MediaGroup.TYPE_HOME, video);
 
-        assertTrue(home.isRemovedWithMenu(home.get(0)));
-        assertTrue(subscriptions.isRemovedWithMenu(subscriptions.get(0)));
+        assertTrue(home.isHiddenNow(home.get(0)));
+        assertTrue(subscriptions.isHiddenNow(subscriptions.get(0)));
     }
 
     /**
@@ -322,7 +323,7 @@ public class VideoGroupHiddenVideosTest {
 
         assertEquals(1, row.getSize());
         assertTrue(row.get(0).belongsToHiddenVideos());
-        assertFalse(row.isRemovedWithMenu(row.get(0)));
+        assertFalse(row.isHiddenNow(row.get(0)));
     }
 
     private void hide(int sectionId, Video video) {

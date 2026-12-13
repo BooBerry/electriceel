@@ -11,28 +11,33 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Search inside History (#187): History is read a page at a time, and its videos are matched here by their title and their channel's
- * name, as the videos of a playlist are (see PlaylistSearch). YouTube's own search of History isn't used: it left out videos whose title
- * has the word (e.g. "'tis the season" for "season", every time) and found others that don't.<br/>
- * The pages read are kept for the next search of the same History: it matches them at once and reads on from where the last one stopped.
+ * Search inside a section of the account, History (#187) or Subscriptions: the section is read a page at a time, and its videos are
+ * matched here by their title and their channel's name, as the videos of a playlist are (see PlaylistSearch). YouTube's own search of
+ * History isn't used: it left out videos whose title has the word (e.g. "'tis the season" for "season", every time) and found others that
+ * don't. Subscriptions has none.<br/>
+ * The pages read are kept for the next search of the same section: it matches them at once and reads on from where the last one stopped.
  */
-public final class HistorySearch {
+public final class SectionSearch {
     private final List<Video> mVideos = new ArrayList<>();
     private final List<String> mSearchTexts = new ArrayList<>();
+    private final boolean mIsShortsMarked;
     private final boolean mIsLegacyUI;
     // The last page read, the next one is read from it. Null before the first.
     private MediaGroup mLastPage;
     private boolean mIsComplete;
 
     /**
+     * @param isShortsMarked the shorts are told apart as History's rows tell them (see isShort), for its row of shorts. Otherwise the
+     *                       cards are as the section's grid has them (e.g. Subscriptions).
      * @param isLegacyUI the shorts are told apart as with the legacy UI (see isShort)
      */
-    public HistorySearch(boolean isLegacyUI) {
+    public SectionSearch(boolean isShortsMarked, boolean isLegacyUI) {
+        mIsShortsMarked = isShortsMarked;
         mIsLegacyUI = isLegacyUI;
     }
 
     /**
-     * The next page of History, in its order. History is all read after its last page (one without a next page).
+     * The next page of the section, in its order. The section is all read after its last page (one without a next page).
      */
     public void addPage(@Nullable MediaGroup page) {
         if (page == null) {
@@ -52,7 +57,7 @@ public final class HistorySearch {
                 }
 
                 // As History's row of shorts marks them (see MediaGroupOptions.part): their cards are those of shorts
-                if (isShort(item)) {
+                if (mIsShortsMarked && isShort(item)) {
                     video.isShorts = true;
                 }
 
@@ -94,7 +99,7 @@ public final class HistorySearch {
     /**
      * @param queryWords see PlaylistSearch.getQueryWords
      * @param from the first of the videos read to look at, e.g. the first of the page just read
-     * @return the videos the query finds among them, in History's order
+     * @return the videos the query finds among them, in the section's order
      */
     public List<Video> find(List<String> queryWords, int from) {
         List<Video> result = new ArrayList<>();

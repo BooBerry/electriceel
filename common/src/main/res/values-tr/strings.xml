@@ -119,8 +119,11 @@
     <string name="open_playlist">Oynatma listesini aç</string>
     <string name="search_in_playlist">Oynatma listesinde ara</string>
     <string name="search_in_history">Geçmişte ara</string>
-    <string name="search_box_playlists">Oynatma listelerinde ara</string>
+    <string name="search_box_playlists">Oynatma listesinde ara</string>
     <string name="search_box_history">Geçmişte ara</string>
+    <string name="search_box_channels">Kanal ara</string>
+    <string name="search_in_subscriptions">Aboneliklerde ara</string>
+    <string name="search_box_subscriptions">Aboneliklerde ara</string>
     <string name="not_interested">İlgilenmiyorum</string>
     <string name="not_recommend_channel">Kanalı önerme</string>
     <string name="you_wont_see_this_video">Video önerilenlerden kaldırıldı</string>

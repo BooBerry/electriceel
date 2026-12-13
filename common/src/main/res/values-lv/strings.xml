@@ -149,8 +149,11 @@
     <string name="open_playlist">Atvērt atskaņošanas sarakstu</string>
     <string name="search_in_playlist">Meklēt atskaņošanas sarakstā</string>
     <string name="search_in_history">Meklēt vēsturē</string>
-    <string name="search_box_playlists">Meklēt atskaņošanas sarakstos</string>
+    <string name="search_box_playlists">Meklēt atskaņošanas sarakstā</string>
     <string name="search_box_history">Meklēt vēsturē</string>
+    <string name="search_box_channels">Meklēt kanālus</string>
+    <string name="search_in_subscriptions">Meklēt abonementos</string>
+    <string name="search_box_subscriptions">Meklēt abonementos</string>
     <string name="not_recommend_channel">Neieteikt kanālu</string>
     <string name="you_wont_see_this_channel">Jūs neredzēsiet šo kanālu ieteikumos</string>
     <string name="repeat_mode_pause_alt">Nepārtraukti atskaņot tikai atskaņošanas saraksta videoklipus</string>

@@ -118,8 +118,11 @@
     <string name="open_playlist">Отвори листу пуштања</string>
     <string name="search_in_playlist">Тражи у листи пуштања</string>
     <string name="search_in_history">Тражи у историјату</string>
-    <string name="search_box_playlists">Тражи у листама пуштања</string>
+    <string name="search_box_playlists">Тражи у листи пуштања</string>
     <string name="search_box_history">Тражи у историјату</string>
+    <string name="search_box_channels">Тражи канале</string>
+    <string name="search_in_subscriptions">Тражи у претплатама</string>
+    <string name="search_box_subscriptions">Тражи у претплатама</string>
     <string name="not_interested">Не интересује ме</string>
     <string name="not_recommend_channel">Не препоручуј канал</string>
     <string name="you_wont_see_this_video">Видео је уклоњен из препоручених</string>

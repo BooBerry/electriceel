@@ -114,8 +114,11 @@
   <string name="open_playlist">Obre la llista de reproducció</string>
   <string name="search_in_playlist">Cerca a la llista de reproducció</string>
   <string name="search_in_history">Cerca a l\'historial</string>
-  <string name="search_box_playlists">Cerca llistes de reproducció</string>
+  <string name="search_box_playlists">Cerca a la llista de reproducció</string>
   <string name="search_box_history">Cerca a l\'historial</string>
+  <string name="search_box_channels">Cerca canals</string>
+  <string name="search_in_subscriptions">Cerca a les subscripcions</string>
+  <string name="search_box_subscriptions">Cerca a les subscripcions</string>
   <string name="not_interested">No m\'interesa</string>
   <string name="you_wont_see_this_video">El vídeo s\'ha suprimit dels recomanats</string>
   <string name="settings_search">Cerca</string>

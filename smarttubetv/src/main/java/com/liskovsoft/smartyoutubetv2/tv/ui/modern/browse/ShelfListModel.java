@@ -2,10 +2,13 @@ package com.liskovsoft.smartyoutubetv2.tv.ui.modern.browse;
 
 import androidx.leanback.widget.PresenterSelector;
 
+import com.liskovsoft.sharedutils.prefs.GlobalPreferences;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
+import com.liskovsoft.smartyoutubetv2.common.misc.ShownVideoFilter;
 import com.liskovsoft.smartyoutubetv2.tv.adapter.VideoGroupObjectAdapter;
 import com.liskovsoft.smartyoutubetv2.tv.ui.browse.video.GridFragmentHelper;
+import com.liskovsoft.smartyoutubetv2.tv.ui.browse.video.HiddenRows;
 import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
 
 import java.util.ArrayList;
@@ -24,6 +27,32 @@ public class ShelfListModel {
     private final Listener mListener;
     private final List<Shelf> mShelves = new ArrayList<>();
     private final Map<Integer, VideoGroupObjectAdapter> mAdapters = new HashMap<>();
+    // The shelf of each adapter of mAdapters, the hidden ones too
+    private final Map<Integer, Shelf> mShelvesById = new HashMap<>();
+    // As the classic rows: the shelves that show no video now, to show again when the filters change (see ShownVideoFilter)
+    private final HiddenRows<Shelf> mHiddenShelves = new HiddenRows<>(new HiddenRows.Rows<Shelf>() {
+        @Override
+        public int size() {
+            return mShelves.size();
+        }
+
+        @Override
+        public Shelf get(int index) {
+            return mShelves.get(index);
+        }
+
+        @Override
+        public void add(int index, Shelf shelf) {
+            mShelves.add(index, shelf);
+            mListener.onShelfInserted(index);
+        }
+
+        @Override
+        public void remove(int index) {
+            mShelves.remove(index);
+            mListener.onShelfRemoved(index);
+        }
+    });
 
     public interface Listener {
         void onShelfInserted(int position);
@@ -80,20 +109,9 @@ public class ShelfListModel {
                 }
             }
 
-            // Marked "Not interested" or "Don't recommend channel", or hidden: the other shelves might have it too
-            for (Map.Entry<Integer, VideoGroupObjectAdapter> entry : new ArrayList<>(mAdapters.entrySet())) {
-                VideoGroupObjectAdapter shelfAdapter = entry.getValue();
-
-                if (shelfAdapter.isEmpty()) {
-                    continue;
-                }
-
-                shelfAdapter.removeNotInterested();
-
-                if (shelfAdapter.isEmpty()) {
-                    removeById(entry.getKey());
-                }
-            }
+            // Marked "Not interested" or "Don't recommend channel", hidden, its channel blocked: it goes with the filters, from the
+            // other shelves and screens too, and shows again when they change
+            ShownVideoFilter.apply(GlobalPreferences.context());
             return;
         } else if (action == VideoGroup.ACTION_REMOVE_AUTHOR) {
             VideoGroupObjectAdapter adapter = mAdapters.get(group.getId());
@@ -109,7 +127,8 @@ public class ShelfListModel {
             return;
         }
 
-        if (group.isEmpty()) {
+        // As the classic rows: a shelf whose videos are all hidden is kept, to show when the filters change
+        if (group.isEmpty() && !group.hasHiddenCards()) {
             return;
         }
 
@@ -117,27 +136,65 @@ public class ShelfListModel {
 
         if (existing != null) {
             existing.add(group); // continue
+            // A hidden shelf that the page gave videos to show
+            updateShelfVisibility(findShelf(existing));
             return;
         }
 
         VideoGroupObjectAdapter adapter = new VideoGroupObjectAdapter(group, mCardPresenter);
         int id = group.getId();
         mAdapters.put(id, adapter);
-        // As the classic rows: its last card hidden as in Watch later, no empty shelf is left. Not another shelf with its id.
-        adapter.setOnEmptied(() -> {
+        Shelf shelf = new Shelf(group.getTitle(), isShorts(group), adapter);
+        mShelvesById.put(id, shelf);
+        // As the classic rows: its cards changed with the filters, no shelf without a video is left, and one that has some again
+        // shows. Not another shelf with its id.
+        adapter.setOnFiltered(() -> {
             if (mAdapters.get(id) == adapter) {
-                removeById(id);
+                updateShelfVisibility(mShelvesById.get(id));
             }
         });
-        Shelf shelf = new Shelf(group.getTitle(), isShorts(group), adapter);
 
         int position = group.getPosition();
         if (position == -1 || position > mShelves.size()) {
             position = mShelves.size();
         }
 
+        if (group.showsNoVideo()) {
+            // Its videos are all hidden (see BrowsePresenter): kept to show when the filters change
+            mHiddenShelves.addHidden(shelf, position);
+            return;
+        }
+
         mShelves.add(position, shelf);
         mListener.onShelfInserted(position);
+        mHiddenShelves.onShown(shelf);
+    }
+
+    /**
+     * Hides the shelf when it shows no video (see VideoGroupObjectAdapter.showsNoVideo), or shows it again in its place
+     */
+    private void updateShelfVisibility(Shelf shelf) {
+        if (shelf == null) {
+            return;
+        }
+
+        boolean showsNoVideo = shelf.getAdapter().showsNoVideo();
+
+        if (showsNoVideo && !mHiddenShelves.isHidden(shelf)) {
+            mHiddenShelves.hide(shelf);
+        } else if (!showsNoVideo && mHiddenShelves.isHidden(shelf)) {
+            mHiddenShelves.show(shelf);
+        }
+    }
+
+    private Shelf findShelf(VideoGroupObjectAdapter adapter) {
+        for (Shelf shelf : mShelvesById.values()) {
+            if (shelf.getAdapter() == adapter) {
+                return shelf;
+            }
+        }
+
+        return null;
     }
 
     /**
@@ -167,6 +224,8 @@ public class ShelfListModel {
     public void clear() {
         mShelves.clear();
         mAdapters.clear();
+        mShelvesById.clear();
+        mHiddenShelves.clear();
         mListener.onShelvesCleared();
     }
 
@@ -190,8 +249,16 @@ public class ShelfListModel {
         return itemIndex > mShelves.get(shelfPosition).getAdapter().size() - ViewUtil.ROW_SCROLL_CONTINUE_NUM;
     }
 
+    /**
+     * For good, a hidden shelf too
+     */
     private void removeById(int id) {
         VideoGroupObjectAdapter adapter = mAdapters.remove(id);
+        Shelf removed = mShelvesById.remove(id);
+
+        if (removed != null) {
+            mHiddenShelves.remove(removed);
+        }
 
         if (adapter == null) {
             return;

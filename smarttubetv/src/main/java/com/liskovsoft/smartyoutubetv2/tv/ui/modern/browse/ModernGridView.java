@@ -23,6 +23,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.interfaces.VideoGroupPresenter;
+import com.liskovsoft.smartyoutubetv2.common.misc.ShownVideoFilter;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.adapter.VideoGroupObjectAdapter;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernColorScheme;
@@ -218,8 +219,9 @@ public class ModernGridView extends FrameLayout implements ModernSection {
             }
         } else if (action == VideoGroup.ACTION_REMOVE) {
             mAdapter.remove(group);
-            // As the classic grid: marked "Don't recommend channel", the channel's other videos too
-            mAdapter.removeNotInterested();
+            // As the classic grid: marked "Don't recommend channel", its channel blocked, the channel's other videos too, from the other
+            // screens as well, and they show again when the filters change
+            ShownVideoFilter.apply(getContext());
             return;
         } else if (action == VideoGroup.ACTION_REMOVE_AUTHOR) {
             mAdapter.removeAuthor(group);
@@ -229,7 +231,8 @@ public class ModernGridView extends FrameLayout implements ModernSection {
             return;
         }
 
-        if (group.isEmpty()) {
+        // Its videos all hidden: added still, to show them when the filters change
+        if (group.isEmpty() && !group.hasHiddenCards()) {
             return;
         }
 

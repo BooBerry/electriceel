@@ -24,7 +24,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.atomic.AtomicBoolean;
 
 import io.reactivex.Observable;
 
@@ -281,14 +280,10 @@ public class VideoCategoryManager {
             return null;
         }
 
-        // The top row (Recommended) mixes everything, a single video left in it says nothing about the row
-        AtomicBoolean isTopRowPending = new AtomicBoolean(true);
-
         // The lookups of an emission start while the one before is still held (see HiddenVideoResolver).
-        // The rows are dropped as the emissions come out, in their order: the first one has the top row.
+        // A row the categories hide isn't dropped: it's kept hidden, to show when they change (see VideoGroup.isCategoryRowHidden).
         return groups.concatMapEager(mediaGroups -> resolve(mediaGroups).map(unused -> mediaGroups),
-                        HiddenVideoResolver.MAX_RESOLVING_EMISSIONS, 1)
-                .map(mediaGroups -> removeHiddenRows(mediaGroups, isTopRowPending));
+                HiddenVideoResolver.MAX_RESOLVING_EMISSIONS, 1);
     }
 
     /**
@@ -437,27 +432,8 @@ public class VideoCategoryManager {
     }
 
     /**
-     * Drops the rows that shouldn't be shown at all. Their videos are dropped anyway (see VideoGroup).
+     * The row isn't shown at all, as its group finds it (see VideoGroup.hideCategoryRowIfNeeded). Its videos are hidden anyway.
      */
-    private List<MediaGroup> removeHiddenRows(List<MediaGroup> mediaGroups, AtomicBoolean isTopRowPending) {
-        if (mediaGroups == null) {
-            return null;
-        }
-
-        List<MediaGroup> result = new ArrayList<>();
-
-        for (MediaGroup mediaGroup : mediaGroups) {
-            // Empty groups aren't shown (see BrowsePresenter)
-            boolean isTopRow = mediaGroup != null && !mediaGroup.isEmpty() && isTopRowPending.getAndSet(false);
-
-            if (!isRowHidden(mediaGroup, isTopRow)) {
-                result.add(mediaGroup);
-            }
-        }
-
-        return result;
-    }
-
     boolean isRowHidden(MediaGroup mediaGroup) {
         return isRowHidden(mediaGroup, false);
     }
@@ -468,31 +444,47 @@ public class VideoCategoryManager {
      * The top row keeps its single video. Other rows only lose their hidden videos.
      */
     boolean isRowHidden(MediaGroup mediaGroup, boolean isTopRow) {
-        if (mediaGroup == null || !isGroupEnabled(mediaGroup.getType())) {
+        if (mediaGroup == null) {
             return false;
         }
 
-        if (isTopicHidden(mediaGroup.getType(), mediaGroup.getTopic())) {
+        List<String> videoIds = new ArrayList<>();
+
+        if (mediaGroup.getMediaItems() != null) {
+            for (MediaItem item : mediaGroup.getMediaItems()) {
+                String videoId = item != null ? item.getVideoId() : null;
+
+                if (videoId != null) {
+                    videoIds.add(videoId);
+                }
+            }
+        }
+
+        return isRowHidden(mediaGroup.getType(), mediaGroup.getTopic(), videoIds, isTopRow);
+    }
+
+    /**
+     * The row is about a hidden topic, or lost videos and has a single video left or none (see isRowHidden(MediaGroup, boolean)).
+     * Asked again when the filters change (see VideoGroup.refilter).
+     * @param videoIds the videos of the row, the cards without one left out
+     * @param isTopRow the first row of the section, which keeps its single video
+     */
+    public boolean isRowHidden(int groupType, int topic, List<String> videoIds, boolean isTopRow) {
+        if (!isGroupEnabled(groupType)) {
+            return false;
+        }
+
+        if (isTopicHidden(groupType, topic)) {
             return true;
-        }
-
-        if (mediaGroup.getMediaItems() == null) {
-            return false;
         }
 
         int videoCount = 0;
         int hiddenCount = 0;
 
-        for (MediaItem item : mediaGroup.getMediaItems()) {
-            String videoId = item != null ? item.getVideoId() : null;
-
-            if (videoId == null) {
-                continue;
-            }
-
+        for (String videoId : videoIds) {
             videoCount++;
 
-            if (isVideoHidden(videoId, mediaGroup.getType())) {
+            if (isVideoHidden(videoId, groupType)) {
                 hiddenCount++;
             }
         }

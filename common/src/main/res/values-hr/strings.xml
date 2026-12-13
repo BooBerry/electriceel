@@ -114,8 +114,11 @@
     <string name="open_playlist">Otvori popis izvođenja</string>
     <string name="search_in_playlist">Pretraži popis izvođenja</string>
     <string name="search_in_history">Pretraži povijest</string>
-    <string name="search_box_playlists">Pretraži popise izvođenja</string>
+    <string name="search_box_playlists">Pretraži popis izvođenja</string>
     <string name="search_box_history">Pretraži povijest</string>
+    <string name="search_box_channels">Pretraži kanale</string>
+    <string name="search_in_subscriptions">Pretraži pretplate</string>
+    <string name="search_box_subscriptions">Pretraži pretplate</string>
     <string name="not_interested">Ne zanima me</string>
     <string name="you_wont_see_this_video">Video je uklonjen iz preporučenih</string>
     <string name="settings_search">Pretraga</string>

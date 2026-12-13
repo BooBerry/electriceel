@@ -36,6 +36,7 @@ import com.liskovsoft.smartyoutubetv2.common.diagnostics.HostRecency;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.LastState;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.MediaNetworks;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.ExoMediaSourceFactory;
+import com.liskovsoft.smartyoutubetv2.common.misc.ShownVideoFilter;
 import com.liskovsoft.smartyoutubetv2.common.misc.WatchLaterManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.HomeScreenPlaylistsData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.NetworkData;
@@ -129,8 +130,10 @@ public class MainApplication extends MultiDexApplication implements Configuratio
 
         // The channels can be updated with nothing else of the app running
         HomeScreenPlaylistsData.registerChannelsSource(this);
-        // A change of Watch later shows at once on the cards of every screen
-        WatchLaterManager.setOnChanged(VideoGroupObjectAdapter::syncWatchLater);
+        // A change of what the filters hide or mark shows at once on the cards of every screen (see ShownVideoFilter)
+        ShownVideoFilter.setApplier(VideoGroupObjectAdapter::refilterAll);
+        // A change of Watch later too
+        WatchLaterManager.setOnChanged(changes -> ShownVideoFilter.apply(this));
         // A live stream with only a SABR URL is asked its head over it, before the player exists (e.g. a prefetch)
         ExoMediaSourceFactory.installSabrLiveHead();
     }
