@@ -2025,10 +2025,10 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
             VideoGroupObjectAdapter videoGroupAdapter = new VideoGroupObjectAdapter(group, presenter);
 
             mVideoGroupAdapters.put(videoGroupId, videoGroupAdapter);
-            // Its last card hidden as in Watch later: no empty row is left, as after a removal (see removeSuggestions).
-            // Not another row with its id.
-            videoGroupAdapter.setOnEmptied(() -> {
-                if (mRowsAdapter == null || mVideoGroupAdapters.get(videoGroupId) != videoGroupAdapter) {
+            // Its last card hidden by the filters (e.g. a channel blocked): no empty row is left, as after a removal (see
+            // removeSuggestions). The suggestions of the next video come with their rows. Not another row with its id.
+            videoGroupAdapter.setOnFiltered(() -> {
+                if (mRowsAdapter == null || mVideoGroupAdapters.get(videoGroupId) != videoGroupAdapter || !videoGroupAdapter.isEmpty()) {
                     return;
                 }
 

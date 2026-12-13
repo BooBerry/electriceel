@@ -79,6 +79,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.concurrent.Callable;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import io.reactivex.Observable;
@@ -152,6 +153,16 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         GroupReferences.instance(context).update();
         updateChannelSorting();
         updatePlaylistsStyle();
+    }
+
+    /**
+     * The cards shown again get their DeArrow and unlocalized titles too: the ones that have them aren't asked again
+     */
+    @Override
+    public void onFiltersApplied(List<VideoGroup> groups) {
+        for (VideoGroup group : groups) {
+            mBrowseProcessor.process(group);
+        }
     }
 
     public static BrowsePresenter instance(Context context) {
@@ -1363,13 +1374,20 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         }
 
         AtomicInteger groupIndex = new AtomicInteger(-1);
+        // The top row (Recommended) mixes everything: the categories leave it its single video (see VideoGroup.hideCategoryRowIfNeeded)
+        AtomicBoolean isTopRowPending = new AtomicBoolean(true);
         // The rows of this load share it: a video is kept by the first row that has it
         DuplicateFilter duplicateFilter = DuplicatesData.instance(getContext()).isSectionEnabled(section.getId()) ? new DuplicateFilter() : null;
 
         Disposable updateAction = HiddenVideoResolver.resolveGroups(getContext(), VideoCategoryManager.instance(getContext()).resolveGroups(groups), section)
-                // The rows that lost their videos to Hide content get the next ones before they're shown
-                .concatMap(mediaGroups -> MediaServiceManager.instance().fillRowGroups(getContext(),
-                        createRowGroups(section, mediaGroups, groupIndex, duplicateFilter), this::continueGroupObserve))
+                // The rows that lost their videos to Hide content get the next ones before they're shown. Not the hidden ones: they're
+                // kept as they are (see isHiddenRow).
+                .concatMap(mediaGroups -> {
+                    List<VideoGroup> rows = createRowGroups(section, mediaGroups, groupIndex, isTopRowPending, duplicateFilter);
+
+                    return MediaServiceManager.instance().fillRowGroups(getContext(), getShownRows(rows), this::continueGroupObserve)
+                            .map(filled -> rows);
+                })
                 .subscribe(
                         videoGroups -> {
                             // E.g. the app is closing while the rows are filled
@@ -1381,6 +1399,13 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
                             getView().showProgressBar(false);
 
                             for (VideoGroup videoGroup : videoGroups) {
+                                // Hidden as a whole (see createRowGroups): kept by the view, to show when the filters change. Not
+                                // continued.
+                                if (isHiddenRow(videoGroup)) {
+                                    getView().updateSection(videoGroup);
+                                    continue;
+                                }
+
                                 appendLocalHistory(videoGroup, isShortsRow(videoGroup), false);
                                 getView().updateSection(videoGroup);
                                 mBrowseProcessor.process(videoGroup);
@@ -1409,16 +1434,19 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
     }
 
     /**
+     * @param isTopRowPending the top row of the load isn't made yet
      * @param duplicateFilter the videos of the rows created before, or null to keep them
+     * @return the rows, the ones hidden as a whole too (see isHiddenRow)
      */
     private List<VideoGroup> createRowGroups(BrowseSection section, List<MediaGroup> mediaGroups, AtomicInteger groupIndex,
-                                             DuplicateFilter duplicateFilter) {
+                                             AtomicBoolean isTopRowPending, DuplicateFilter duplicateFilter) {
         List<VideoGroup> result = new ArrayList<>();
 
         filterHomeIfNeeded(mediaGroups);
 
         for (MediaGroup mediaGroup : mediaGroups) {
-            if (mediaGroup.isEmpty()) {
+            // Its items all left out by Hide content are kept, to show when it changes (see MediaGroup.getAllMediaItems)
+            if (mediaGroup.isEmpty() && mediaGroup.getAllMediaItems() == null) {
                 Log.e(TAG, "loadRowsHeader: MediaGroup is empty. Group Name: " + mediaGroup.getTitle());
                 continue;
             }
@@ -1426,6 +1454,9 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
             // Before its videos: a subscription group may hide its channels from the Subscriptions row (see ChannelGroupFilter)
             Row addedRow = mAddedHomeRows.get(mediaGroup);
             VideoGroup videoGroup = VideoGroup.from(mediaGroup, section, groupIndex.get() + 1, duplicateFilter, addedRow);
+            videoGroup.setTopRow(!mediaGroup.isEmpty() && isTopRowPending.getAndSet(false));
+            // A row about a hidden topic, or that the categories left a single video
+            videoGroup.hideCategoryRowIfNeeded();
 
             // The rows of History, and the row of shorts of My videos (its cards are all shorts), under titles of their own rather than
             // the section's or YouTube's
@@ -1453,19 +1484,42 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
                 }
             }
 
-            // A card alone says nothing, e.g. "More music" of a row that lost its videos to Hide content.
-            // A hidden row of channels or topics isn't continued in search of cards to show (see GroupFiller).
-            if (videoGroup.hasOnlyHiddenVideos() || videoGroup.isHiddenRow()) {
-                continue;
-            }
-
-            groupIndex.incrementAndGet();
-
             if (TextUtils.isEmpty(videoGroup.getTitle())) {
                 videoGroup.setTitle(getContext().getString(R.string.suggestions));
             }
 
             result.add(videoGroup);
+
+            // Not in the order of the rows shown
+            if (isHiddenRow(videoGroup)) {
+                continue;
+            }
+
+            groupIndex.incrementAndGet();
+        }
+
+        return result;
+    }
+
+    /**
+     * A card alone says nothing, e.g. "More music" of a row that lost its videos to Hide content. A hidden row of channels or topics,
+     * one the categories hide, or one whose items the service's Hide content left out (e.g. the shorts of Home with Hide Shorts) isn't
+     * continued in search of cards to show (see GroupFiller). The view keeps them, to show when the filters change
+     * (see ShownVideoFilter).
+     */
+    private static boolean isHiddenRow(VideoGroup videoGroup) {
+        MediaGroup mediaGroup = videoGroup.getMediaGroup();
+
+        return videoGroup.hasOnlyHiddenVideos() || videoGroup.isHiddenRow() || (mediaGroup != null && mediaGroup.isEmpty());
+    }
+
+    private static List<VideoGroup> getShownRows(List<VideoGroup> rows) {
+        List<VideoGroup> result = new ArrayList<>();
+
+        for (VideoGroup row : rows) {
+            if (!isHiddenRow(row)) {
+                result.add(row);
+            }
         }
 
         return result;
@@ -2085,6 +2139,11 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         boolean hasShortsRow = false;
 
         for (VideoGroup row : rows) {
+            // Not shown (see createRowGroups)
+            if (isHiddenRow(row)) {
+                continue;
+            }
+
             if (isShortsRow(row)) {
                 hasShortsRow = true;
             } else {
