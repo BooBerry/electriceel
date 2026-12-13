@@ -1280,6 +1280,8 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         Utils.removeCallbacks(mReleasePlaybackAfterMargin);
 
         if (!mIsHeld) {
+            // FIX: a switch nothing was held for (e.g. Audio only) ends here too: the track changed during it was never looked at
+            checkFrameRateAgain();
             return;
         }
 
@@ -1489,7 +1491,8 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         AutoFrameRateHelper.instance(getContext());
 
         // FIX: as read, not read again at each resume: the modes are read again for each video with the AFR on (see
-        // updateHintAndBackend), and with it off the display isn't asked again
+        // updateHintAndBackend). The menus are made again at each resume though, and two read the display's modes for their items (see
+        // createAutoFrameRateSkipRefreshRatesCategory, createAutoFrameRateModesCategory), with the AFR off too: a read each.
         if (mAutoFrameRateHelper.isSupportedAsRead() && getContext() != null) {
             OptionCategory afrCategory = createAutoFrameRateCategory(
                     getContext(), PlayerData.instance(getContext()),

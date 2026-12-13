@@ -34,6 +34,7 @@ import com.google.android.exoplayer2.trackselection.DefaultTrackSelector;
 import com.google.android.exoplayer2.trackselection.TrackSelection;
 import com.google.android.exoplayer2.trackselection.TrackSelectionArray;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo;
+import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.smartyoutubetv2.common.BuildConfig;
 import com.liskovsoft.smartyoutubetv2.common.R;
@@ -1596,6 +1597,11 @@ public class ExoPlayerController implements Player.EventListener {
      * of the player set, and of one set after, till the player is released
      */
     public void setVideoFrameRateHint(@Nullable VideoFrameRateHint hint) {
+        // The same again (e.g. the AFR applied again): the renderer has it, given as it was set (see setVideoRenderer)
+        if (mHasFrameRateHint && Helpers.equals(mFrameRateHint, hint)) {
+            return;
+        }
+
         mHasFrameRateHint = true;
         mFrameRateHint = hint;
         sendFrameRateHint();

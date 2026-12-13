@@ -1,6 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.common.autoframerate.internal;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -99,6 +100,21 @@ public class DisplaySyncHelperModeListTest {
 
         assertEquals(0, mUhdHelper.mRequestedModeId);
         assertEquals("cancel original 3840x2160@60 not listed", mEvents.get(0));
+    }
+
+    /**
+     * With the double refresh rate off on a display that switches seamlessly (HDMI QMS), a 30 fps video at 30 Hz stays there: it went to
+     * 60 Hz, the next one back to 30 Hz, and so on, each start held for a switch it didn't need
+     */
+    @Test
+    public void theVideosRateStaysWhenTheDisplayIsInIt() {
+        mUhdHelper.mAllSeamless = true;
+        mUhdHelper.set(UHD_30, UHD_60, UHD_30);
+
+        mHelper.syncDisplayMode(mWindow, 3840, 30f);
+
+        assertNotEquals(UHD_60.getModeId(), mUhdHelper.mRequestedModeId);
+        assertFalse(mEvents.toString(), mEvents.contains("start " + UHD_60.getModeId()));
     }
 
     /**
@@ -456,6 +472,10 @@ public class DisplaySyncHelperModeListTest {
         private Mode mCurrent;
         private int mRequestedModeId;
         private boolean mShown = true;
+        /**
+         * As Android 12+ with seamless rates (HDMI QMS): every mode
+         */
+        private boolean mAllSeamless;
 
         private FakeUhdHelper(Context context) {
             super(context);
@@ -487,7 +507,7 @@ public class DisplaySyncHelperModeListTest {
         @Override
         public Predicate<Mode> getSeamlessSwitchTest() {
             Mode current = mCurrent;
-            return target -> target != null && current != null && target.getModeId() == current.getModeId();
+            return target -> target != null && (mAllSeamless || current != null && target.getModeId() == current.getModeId());
         }
 
         @Override

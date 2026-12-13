@@ -866,7 +866,15 @@ public class DisplaySyncHelper implements UhdHelperListener {
                     : mode -> !UhdHelper.isSameMode(mode, currentMode) && seamless.test(mode);
         }
 
-        Mode closerMode = findCloserMode(resultModes, skipFps ? getSkip24RefreshRate(currentMode) : videoFramerate, isSeamless);
+        float rate = skipFps ? getSkip24RefreshRate(currentMode) : videoFramerate;
+
+        // FIX: the first rate for the video is the mode the display is in: no switch. With the double refresh rate off, the seamless test
+        // above leaves that mode out, so another seamless one took its place, and back for the next video (30 fps: 30 Hz, 60 Hz, 30 Hz).
+        if (UhdHelper.isSameMode(findCloserMode(resultModes, rate, null), currentMode)) {
+            return currentMode;
+        }
+
+        Mode closerMode = findCloserMode(resultModes, rate, isSeamless);
 
         // The mode the display is in rather than another of the same size and rate (a mode listed twice): no switch
         return UhdHelper.isSameMode(closerMode, currentMode) ? currentMode : closerMode;

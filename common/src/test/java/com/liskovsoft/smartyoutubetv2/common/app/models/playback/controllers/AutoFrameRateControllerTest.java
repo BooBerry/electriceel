@@ -160,6 +160,25 @@ public class AutoFrameRateControllerTest {
     }
 
     /**
+     * The player's pause event for the AFR's own pause, as the video loaded again during the hold: not the user's. Taken as it, the
+     * play state restored once the hold let go paused the video and showed the controls, and the AFR played it on under them.
+     */
+    @Test
+    public void theAfrsOwnPauseDuringAReloadDoesntShowTheControls() throws Exception {
+        TestController controller = new TestController(true);
+        controller.onModeStart(MODE_50HZ, false);
+        controller.getStateController().restorePlayState(); // the reload's, while held
+        controller.getStateController().onPause(); // the player's, for the hold's setPlayWhenReady(false)
+        mPlayWhenReady.clear();
+
+        controller.onModeEnd(true);
+
+        assertFalse(mShowOverlay.toString(), mShowOverlay.contains(true));
+        assertFalse(mPlayWhenReady.toString(), mPlayWhenReady.contains(false));
+        assertTrue(mPlayWhenReady.toString(), mPlayWhenReady.contains(true));
+    }
+
+    /**
      * The player left within half a second of a load: the AFR isn't applied for a window going away
      */
     @Test
@@ -1719,6 +1738,30 @@ public class AutoFrameRateControllerTest {
         FormatItem track = ExoFormatItem.fromVideoSpec("3840,2160,25,vp9", false);
         mVideoFormat = track;
         controller.onModeStart(MODE_60HZ, false);
+
+        controller.onTrackChanged(track);
+        ShadowLooper.idleMainLooper(500, TimeUnit.MILLISECONDS);
+
+        assertEquals(0, controller.mAfrApplied);
+
+        controller.onModeEnd(true);
+        ShadowLooper.idleMainLooper(500, TimeUnit.MILLISECONDS);
+
+        assertEquals(1, controller.mAfrApplied);
+    }
+
+    /**
+     * Changed during a switch nothing was held for (e.g. Audio only turned on, then off before the display reported it): looked at
+     * once the switch ends. It was dropped, and the video played in the mode of the switch till the next one.
+     */
+    @Test
+    public void aTrackChangedDuringASwitchNotHeldForIsSwitchedForOnceItEnds() throws Exception {
+        TestController controller = trackSetUp();
+        FormatItem track = ExoFormatItem.fromVideoSpec("3840,2160,25,vp9", false);
+        mVideoFormat = track;
+        getPlayerData().setVideoOff(true);
+        controller.onModeStart(MODE_60HZ, false); // Audio only: not held
+        getPlayerData().setVideoOff(false);
 
         controller.onTrackChanged(track);
         ShadowLooper.idleMainLooper(500, TimeUnit.MILLISECONDS);

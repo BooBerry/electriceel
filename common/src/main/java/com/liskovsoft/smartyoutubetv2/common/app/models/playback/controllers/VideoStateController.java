@@ -350,7 +350,12 @@ public class VideoStateController extends BasePlayerController {
 
     @Override
     public void onPause() {
-        setPlayEnabled(false);
+        // FIX: not the AFR's own pause, for its hold or pause (see blockPlay): taken as the user's, the play state it restores once let go
+        // paused the video and showed the controls, and the AFR played it on under them
+        if (mPlayBlocks.isEmpty()) {
+            setPlayEnabled(false);
+        }
+
         showHideScreensaver(true);
         // throttle seeking calls
         Utils.postDelayed(mUpdateHistory, 10_000);
