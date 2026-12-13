@@ -1,13 +1,21 @@
 {
   "package": {
     "downloadUrlList_arm64-v8a": [
-      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.80.9.3/ElectricEel_stable_32.80.9.3_arm64-v8a.apk"
+      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.80.9.4/ElectricEel_stable_32.80.9.4_arm64-v8a.apk"
     ],
     "downloadUrlList_armeabi-v7a": [
-      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.80.9.3/ElectricEel_stable_32.80.9.3_armeabi-v7a.apk"
+      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.80.9.4/ElectricEel_stable_32.80.9.4_armeabi-v7a.apk"
     ],
     "downloadUrlList": [
-      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.80.9.3/ElectricEel_stable_32.80.9.3_armeabi-v7a.apk"
+      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.80.9.4/ElectricEel_stable_32.80.9.4_armeabi-v7a.apk"
+    ]
+  },
+  "32.80.9.4": {
+    "versionCode": 2461,
+    "changelog": [
+      "Implemented Make a setting for the minimum allowed resolution for when having bandwidth problems #186",
+      "Implemented Add the ability to search for videos and shorts in history #187",
+      "Implemented Start a different connection in parallel for a stream that is beginning to stall #188"
     ]
   },
   "32.80.9.3": {

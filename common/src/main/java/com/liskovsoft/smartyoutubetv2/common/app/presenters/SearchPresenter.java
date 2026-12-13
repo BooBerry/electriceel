@@ -55,6 +55,16 @@ public class SearchPresenter extends BasePresenter<SearchView> implements VideoG
         mBrowseProcessor = new BrowseProcessorManager(getContext(), this::syncItem);
     }
 
+    /**
+     * The cards shown again get their DeArrow and unlocalized titles too: the ones that have them aren't asked again
+     */
+    @Override
+    public void onFiltersApplied(List<VideoGroup> groups) {
+        for (VideoGroup group : groups) {
+            mBrowseProcessor.process(group);
+        }
+    }
+
     public static SearchPresenter instance(Context context) {
         if (sInstance == null) {
             sInstance = new SearchPresenter(context);

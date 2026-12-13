@@ -53,6 +53,12 @@ public class UnlocalizedTitleProcessor implements OnDataChange, BrowseProcessor 
         }
 
         List<String> videoIds = getVideoIds(videoGroup);
+
+        // Each one asked already (e.g. processed again when the filters showed cards again, see BasePresenter.onFiltersApplied)
+        if (videoIds.isEmpty()) {
+            return;
+        }
+
         mResult = Observable.fromIterable(videoIds)
                 .flatMap(videoId -> mItemService.getUnlocalizedTitleObserve(videoId)
                         .map(newTitle -> new Pair<>(videoId, newTitle)))
