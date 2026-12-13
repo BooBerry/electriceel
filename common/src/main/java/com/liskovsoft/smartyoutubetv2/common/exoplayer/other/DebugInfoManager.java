@@ -253,7 +253,6 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
         appendPlayerState();
         appendDisplayInfo();
         appendDisplayModeId();
-        appendAfrInfo();
         //appendPlayerWindowIndex();
         appendVersion();
         appendDeviceNameSDKCache();
@@ -263,6 +262,9 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
         appendWebClientInfo();
         appendPlayerVersion();
         appendAccountInfo();
+        // Last, its status first: turning the AFR on or off adds or takes away the rows under it only, the overlay's end. The rows above
+        // stay where they are.
+        appendAfrInfo();
 
         // Schedule next update
         mDebugViewGroup.removeCallbacks(this);
@@ -407,13 +409,17 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
      * The auto frame rate (AFR): the way the display is to follow the video (see AfrStatus), what the app's mode switching last did,
      * what the video surface told the display, and whether the display follows the video now: its refresh rate a whole multiple of
      * the frame rate the video plays at. With the AFR turned off its status alone: the app does nothing for the display then, nothing
-     * is worked out for the other rows.
+     * is worked out for the other rows. The status first, the rows the AFR adds under it (see updateAndPost).
      */
     private void appendAfrInfo() {
         if (!PlayerData.instance(mContext).isAfrEnabled()) {
             appendRow("AFR status", DISABLED);
             return;
         }
+
+        // First, where it is with the AFR off too
+        String match = getAfrMatch();
+        appendRow("AFR status", match != null ? match : NOT_AVAILABLE);
 
         boolean isSurfaceFrameRateUsable = VERSION.SDK_INT < 31
                 || AfrStatus.isSurfaceFrameRateUsable(mMatchContentPreference, mHasSeamlessRates);
@@ -462,9 +468,6 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
             appendRow("Rate when panels close", AfrStatus.describePanelRefreshRate(params.preferredDisplayModeId,
                     params.preferredRefreshRate));
         }
-
-        String match = getAfrMatch();
-        appendRow("AFR status", match != null ? match : NOT_AVAILABLE);
     }
 
     /**

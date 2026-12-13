@@ -26,7 +26,7 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * The AFR rows of the stats overlay: all of them with the AFR on, its status alone with it off. On Android 14, where each of them can
+ * The AFR rows of the stats overlay: all of them with the AFR on, its status alone with it off, at the overlay's end. On Android 14, where each of them can
  * show (Match content frame rate and Surface frame rate from 12, Rate when panels close from 14).
  */
 @RunWith(RobolectricTestRunner.class)
@@ -42,7 +42,7 @@ public class DebugInfoManagerAfrTest {
         mActivity = Robolectric.buildActivity(Activity.class).setup().get();
         mSavedAfrEnabled = PlayerData.instance(mActivity).isAfrEnabled();
         mPlayer = ExoPlayerFactory.newSimpleInstance(mActivity);
-        mManager = new DebugInfoManager(new FrameLayout(mActivity), mPlayer, null);
+        mManager = new DebugInfoManager(new FrameLayout(mActivity), mPlayer, new ExoPlayerInitializer(mActivity));
     }
 
     @After
@@ -67,14 +67,41 @@ public class DebugInfoManagerAfrTest {
 
         appendAfrInfo();
 
-        assertEquals(Arrays.asList("AFR backend", "Match content frame rate", "AFR mode switch", "AFR frame rate", "Surface frame rate",
-                "Rate when panels close", "AFR status"), column("column1"));
+        assertEquals(Arrays.asList("AFR status", "AFR backend", "Match content frame rate", "AFR mode switch", "AFR frame rate",
+                "Surface frame rate", "Rate when panels close"), column("column1"));
+    }
+
+    /**
+     * Turning the AFR on or off adds or takes away rows at the overlay's end only: the ones above, and the AFR status, stay where they
+     * are. In the middle, the AFR status and the rows under it moved by up to six rows each time.
+     */
+    @Test
+    public void afrOnOrOff_noRowAboveTheAddedOnesMoves() throws Exception {
+        PlayerData.instance(mActivity).setAfrEnabled(false);
+        update();
+        List<String> off = column("column1");
+
+        PlayerData.instance(mActivity).setAfrEnabled(true);
+        update();
+        List<String> on = column("column1");
+
+        assertEquals("AFR status", off.get(off.size() - 1));
+        assertEquals(off, on.subList(0, off.size()));
     }
 
     private void appendAfrInfo() throws Exception {
         Method append = DebugInfoManager.class.getDeclaredMethod("appendAfrInfo");
         append.setAccessible(true);
         append.invoke(mManager);
+    }
+
+    /**
+     * The whole overlay, as each refresh makes it
+     */
+    private void update() throws Exception {
+        Method update = DebugInfoManager.class.getDeclaredMethod("updateAndPost");
+        update.setAccessible(true);
+        update.invoke(mManager);
     }
 
     private List<String> column(String name) throws Exception {
