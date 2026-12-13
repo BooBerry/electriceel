@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The pinned Update section of the classic skin (ErrorDialogFragment, UpdateFoundData): Install update at the top, where a grid's
      first card is, the version and its changes under it, left-justified. The changes scroll with Up and Down (see UpdateChangelog).
-     The background and the text of the classic error pages (lb_error_fragment). -->
+     The background and the text of the classic error pages (lb_error_fragment). On a right-to-left page the changes stay left-justified,
+     in the changelog's direction (textStart), as wide as their widest line at the column's right edge. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -39,12 +40,12 @@
         android:requiresFadingEdge="vertical"
         android:scrollbars="none">
 
-        <TextView
+        <com.liskovsoft.smartyoutubetv2.tv.ui.widgets.shrinkwrap.ShrinkWrapTextView
             android:id="@+id/update_found_changes"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:maxWidth="@dimen/lb_error_message_max_width"
-            android:textAlignment="viewStart"
+            android:textAlignment="textStart"
             android:textAppearance="@style/TextAppearance.Leanback.ErrorMessage"
             android:textSize="@dimen/update_changelog_text_size" />
     </ScrollView>

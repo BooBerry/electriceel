@@ -25,6 +25,7 @@ import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 public class AppUpdatePresenter extends BasePresenter<Void> implements AppUpdateCheckerListener {
     @SuppressLint("StaticFieldLeak")
@@ -161,15 +162,29 @@ public class AppUpdatePresenter extends BasePresenter<Void> implements AppUpdate
         mHandler.removeCallbacks(mRetryCheck);
     }
 
+    /**
+     * Without each version's changes apart (the checker gives them, see the other onUpdateFound): all of them under the new version
+     * (see pinUpdateSection)
+     */
     @Override
     public void onUpdateFound(String versionName, List<String> changelog, String apkPath) {
+        onUpdateFound(versionName, changelog, null, apkPath);
+    }
+
+    /**
+     * @param changelogByVersion the changes of each version newer than the installed one under its name, the newest first; null when
+     *                           they aren't apart
+     */
+    @Override
+    public void onUpdateFound(String versionName, List<String> changelog, Map<String, List<String>> changelogByVersion,
+                              String apkPath) {
         if (mIsForceCheck) {
             finishForceCheck();
             showUpdateDialog(versionName, changelog, apkPath);
         } else if (GeneralData.instance(getContext()).isOldUpdateNotificationsEnabled()) {
             showUpdateDialog(versionName, changelog, apkPath);
         } else {
-            pinUpdateSection(versionName, changelog, apkPath);
+            pinUpdateSection(versionName, changelog, changelogByVersion, apkPath);
         }
     }
 
@@ -273,14 +288,17 @@ public class AppUpdatePresenter extends BasePresenter<Void> implements AppUpdate
         mSettingsPresenter.showDialog(String.format("%s %s", getContext().getString(R.string.app_name), versionName), AppUpdatePresenter::unhold);
     }
 
-    private void pinUpdateSection(String versionName, List<String> changelog, String apkPath) {
+    private void pinUpdateSection(String versionName, List<String> changelog, Map<String, List<String>> changelogByVersion,
+                                  String apkPath) {
         // Don't show update dialog if the player opened or the app is collapsed
         if (getContext() == null) {
             return;
         }
 
-        // All of them: the section scrolls them in every skin
-        List<String> changes = changelog != null ? changelog : Collections.emptyList();
+        // All of them, each version's under its name (all under the new one when they aren't apart): the section scrolls them in every
+        // skin
+        Map<String, List<String>> changes = changelogByVersion != null ? changelogByVersion :
+                Collections.singletonMap(versionName, changelog != null ? changelog : Collections.emptyList());
 
         BrowsePresenter.instance(getContext()).pinItem(getContext().getString(R.string.update_found), R.drawable.action_info, new UpdateFoundData() {
             @Override
@@ -296,7 +314,7 @@ public class AppUpdatePresenter extends BasePresenter<Void> implements AppUpdate
             }
 
             @Override
-            public List<String> getChanges() {
+            public Map<String, List<String>> getChangesByVersion() {
                 return changes;
             }
 
