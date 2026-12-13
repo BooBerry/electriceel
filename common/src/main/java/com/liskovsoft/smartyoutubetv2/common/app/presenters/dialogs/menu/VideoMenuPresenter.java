@@ -815,7 +815,7 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
 
         mDialogPresenter.appendSingleButton(
                 UiOptionItem.from(title, optionItem -> KeywordFilterSettingsPresenter.instance(getContext()).showWords(title, words, () -> {
-                    // Like Block channel: the video goes now, the others with the word on the next load
+                    // Like Block channel: the video goes now, and so do the others with the word, on every screen (see ShownVideoFilter)
                     VideoGroup group = video.getGroup();
 
                     if (callback != null && group != null && group.hasHiddenKeyword(video)) {

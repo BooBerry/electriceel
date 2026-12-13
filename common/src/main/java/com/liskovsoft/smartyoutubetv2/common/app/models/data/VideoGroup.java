@@ -2,6 +2,8 @@ package com.liskovsoft.smartyoutubetv2.common.app.models.data;
 
 import android.content.Context;
 
+import androidx.annotation.Nullable;
+
 import com.liskovsoft.mediaserviceinterfaces.data.ChapterItem;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItem;
@@ -15,6 +17,7 @@ import com.liskovsoft.smartyoutubetv2.common.misc.BlockedChannelManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.ChannelGroupFilter;
 import com.liskovsoft.smartyoutubetv2.common.misc.ChildModeManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.DuplicateFilter;
+import com.liskovsoft.smartyoutubetv2.common.misc.HiddenVideoResolver;
 import com.liskovsoft.smartyoutubetv2.common.misc.KeywordFilter;
 import com.liskovsoft.smartyoutubetv2.common.misc.CollaborationManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.NotInterestedManager;
@@ -39,12 +42,15 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.ShowsData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.StreamedData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.TopChannelsData;
 import com.liskovsoft.smartyoutubetv2.common.utils.CompactInfo;
+import com.liskovsoft.youtubeapi.service.internal.ContentFilter;
 import com.liskovsoft.youtubeapi.service.internal.MediaServiceData;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.ConcurrentModificationException;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Set;
 
 public class VideoGroup {
     /**
@@ -62,17 +68,30 @@ public class VideoGroup {
      * Add at the begin of the existing group
      */
     public static final int ACTION_PREPEND = 5;
-    /**
-     * What a change of Watch later does to a card already added (see syncWatchLater)
-     */
-    public static final int WATCH_LATER_UNCHANGED = 0;
-    public static final int WATCH_LATER_MARK_CHANGED = 1;
-    public static final int WATCH_LATER_HIDDEN = 2;
     private static final String TAG = VideoGroup.class.getSimpleName();
     private static final float WATCHED_PERCENT = 80; // as Hide watched videos from Subscriptions (see MediaGroupOptions of MediaServiceCore)
     private int mId;
     private String mTitle;
     private List<Video> mVideos;
+    /**
+     * Every video given to the group, in its order, the hidden ones too (see refilter): a change of the filters shows or hides them
+     * without a reload. Null for a group made of a list of cards, which no filter looks at.
+     */
+    private List<Video> mAllVideos;
+    // Left out as a video of a row above (see DuplicateFilter): decided once, when it's added
+    private final Set<Video> mDuplicates = Collections.newSetFromMap(new IdentityHashMap<>());
+    // The videos the service left out of the pages that didn't give them (see MediaGroup.getAllMediaItems)
+    private int mServiceHiddenCount;
+    // The lookups the filters had when the group was made (see HiddenVideoResolver.getLookups), -1 when unknown
+    private int mLookups = -1;
+    // The first row of the section's load: VideoCategoryManager keeps its single video (see isCategoryRowHidden)
+    private boolean mIsTopRow;
+    // What the whole row is about (see MediaGroup.getTopic), from its first page
+    private int mTopic = MediaGroup.TOPIC_NONE;
+    // VideoCategoryManager hides the whole row (see hideCategoryRowIfNeeded)
+    private boolean mIsCategoryRowHidden;
+    // The last refilter showed hidden cards again (see isShownAgain)
+    private boolean mIsShownAgain;
     private MediaGroup mMediaGroup;
     private BrowseSection mSection;
     private int mPosition = -1;
@@ -162,6 +181,7 @@ public class VideoGroup {
         videoGroup.mSection = section;
         videoGroup.mPosition = groupPosition;
         videoGroup.mVideos = new ArrayList<>();
+        videoGroup.mAllVideos = new ArrayList<>();
         videoGroup.mMediaGroup = mediaGroup;
         videoGroup.mTitle = mediaGroup != null && mediaGroup.getTitle() != null ?
                 mediaGroup.getTitle() : section != null ? section.getTitle() : null;
@@ -174,24 +194,17 @@ public class VideoGroup {
             return videoGroup;
         }
 
+        // As the pages were looked up before the group is made (see HiddenVideoResolver)
+        videoGroup.initLookups();
+
         // Before the items: they're marked or hidden by it
         videoGroup.mIsChannelRow = mediaGroup.isChannelRow();
         videoGroup.mIsSearchTopicRow = mediaGroup.isSearchTopicRow();
         videoGroup.mAddedHomeRowType = addedHomeRow != null ? addedHomeRow.type : -1;
         videoGroup.mRowKind = mediaGroup.getRowKind();
-        // E.g. the watched videos of Hide watched videos from Home
-        videoGroup.mHiddenVideoCount = mediaGroup.getFilteredVideoCount();
+        videoGroup.mTopic = mediaGroup.getTopic();
 
-        if (mediaGroup.getMediaItems() == null) {
-            Log.e(TAG, "MediaGroup doesn't contain media items. Title: " + mediaGroup.getTitle());
-            return videoGroup;
-        }
-
-        for (MediaItem item : mediaGroup.getMediaItems()) {
-            Video video = Video.from(item);
-
-            videoGroup.add(video);
-        }
+        videoGroup.addPage(mediaGroup);
 
         return videoGroup;
     }
@@ -203,22 +216,57 @@ public class VideoGroup {
             return baseGroup;
         }
 
-        baseGroup.mHiddenVideoCount += mediaGroup.getFilteredVideoCount();
-
-        if (mediaGroup.getMediaItems() == null) {
-            Log.e(TAG, "MediaGroup doesn't contain media items. Title: " + mediaGroup.getTitle());
-            return baseGroup;
+        // A base group made of a section alone (e.g. of a grid): its first page was looked up as it's added now
+        if (baseGroup.mLookups == -1) {
+            baseGroup.initLookups();
         }
 
-        for (MediaItem item : mediaGroup.getMediaItems()) {
-            Video video = Video.from(item);
+        // A base group made of a section alone (e.g. of a grid) keeps its hidden videos from its first page on
+        if (baseGroup.mAllVideos == null && baseGroup.isEmptyList()) {
+            baseGroup.mAllVideos = new ArrayList<>();
+        }
 
-            baseGroup.add(video);
+        if (!baseGroup.addPage(mediaGroup)) {
+            return baseGroup;
         }
 
         baseGroup.mAction = ACTION_APPEND;
 
         return baseGroup;
+    }
+
+    /**
+     * Adds the videos of a page: all of them when the service gives the ones its filters left out too, so they can show when the
+     * filters change (see MediaGroup.getAllMediaItems). They're counted as hidden as they're added then. Otherwise the ones it shows,
+     * and its count of the others: e.g. the watched videos of Hide watched videos from Home.
+     * @return false when the page has no items
+     */
+    private boolean addPage(MediaGroup mediaGroup) {
+        List<MediaItem> allItems = mAllVideos != null ? mediaGroup.getAllMediaItems() : null;
+        List<MediaItem> items = allItems != null ? allItems : mediaGroup.getMediaItems();
+
+        if (allItems == null) {
+            int filteredCount = mediaGroup.getFilteredVideoCount();
+            mHiddenVideoCount += filteredCount;
+            mServiceHiddenCount += filteredCount;
+        }
+
+        if (items == null) {
+            Log.e(TAG, "MediaGroup doesn't contain media items. Title: " + mediaGroup.getTitle());
+            return false;
+        }
+
+        for (MediaItem item : items) {
+            Video video = Video.from(item);
+
+            add(video);
+        }
+
+        return true;
+    }
+
+    private boolean isEmptyList() {
+        return mVideos == null || mVideos.isEmpty();
     }
 
     public static VideoGroup from(VideoGroup baseGroup, VideoGroup newGroup) {
@@ -293,13 +341,19 @@ public class VideoGroup {
         return mSection;
     }
 
+    /**
+     * By its videos shown, or the hidden ones when it shows none: a row of shorts hidden as it's made (e.g. the shorts of Home with Hide
+     * Shorts) shows as one when the filters change (see refilter)
+     */
     public boolean isShorts() {
-        if (isEmpty()) {
+        List<Video> videos = !isEmpty() ? mVideos : mAllVideos;
+
+        if (videos == null || videos.isEmpty()) {
             return false;
         }
 
-        for (int i = 0; i < Math.min(8, mVideos.size()); i++) {
-             if (!mVideos.get(i).isShorts)
+        for (int i = 0; i < Math.min(8, videos.size()); i++) {
+             if (!videos.get(i).isShorts)
                  return false;
         }
 
@@ -407,7 +461,7 @@ public class VideoGroup {
         removeAllBefore(mVideos.indexOf(video));
     }
 
-    public void removeAllBefore(int index) {
+    public synchronized void removeAllBefore(int index) {
         if (mVideos == null) {
             return;
         }
@@ -416,18 +470,28 @@ public class VideoGroup {
             return;
         }
 
+        // The hidden ones before it too: they don't show again when the filters change (see refilter)
+        if (mAllVideos != null) {
+            int allIndex = indexOfReference(mAllVideos, mVideos.get(index));
+
+            if (allIndex > 0) {
+                mAllVideos = new ArrayList<>(mAllVideos.subList(allIndex, mAllVideos.size()));
+            }
+        }
+
         mVideos = mVideos.subList(index, mVideos.size());
     }
 
     /**
      * Remove playlist id from all videos
      */
-    public void stripPlaylistInfo() {
+    public synchronized void stripPlaylistInfo() {
         if (mVideos == null) {
             return;
         }
 
-        for (Video video : mVideos) {
+        // The hidden ones too: they can show again (see refilter)
+        for (Video video : mAllVideos != null ? mAllVideos : mVideos) {
             video.playlistId = null;
             video.remotePlaylistId = null;
         }
@@ -450,7 +514,12 @@ public class VideoGroup {
         return result;
     }
 
-    public void clear() {
+    public synchronized void clear() {
+        if (mAllVideos != null) {
+            mAllVideos.clear();
+            mDuplicates.clear();
+        }
+
         if (mVideos == null) {
             return;
         }
@@ -490,14 +559,27 @@ public class VideoGroup {
         return mVideos.get(idx);
     }
 
-    public void remove(Video video) {
+    /**
+     * Taken out for good (e.g. removed from a playlist): a change of the filters doesn't show it again (see refilter)
+     */
+    public synchronized void remove(Video video) {
         if (mVideos == null) {
             return;
         }
 
         try {
             // ConcurrentModificationException fix?
-            mVideos.remove(video);
+            int index = mVideos.indexOf(video);
+            Video removed = index != -1 ? mVideos.remove(index) : null;
+
+            if (mAllVideos != null) {
+                // The card itself, not another one of the same video
+                int allIndex = removed != null ? indexOfReference(mAllVideos, removed) : mAllVideos.indexOf(video);
+
+                if (allIndex != -1) {
+                    mAllVideos.remove(allIndex);
+                }
+            }
         } catch (UnsupportedOperationException | ConcurrentModificationException e) { // read only collection
             e.printStackTrace();
         }
@@ -537,6 +619,201 @@ public class VideoGroup {
     }
 
     /**
+     * Applies the filters of now again to every video of the group, the hidden ones too, after a change of the filters or of what they
+     * read (e.g. a video watched, a channel blocked, a setting changed): the cards shown are the ones no filter hides, in their order,
+     * and their marks follow the filters too. A duplicate stays hidden (see isDuplicate).
+     * @param kept a video left as it is (e.g. the one the player still plays, see PlaybackPresenter): it neither shows nor goes
+     * @return the cards shown before and now whose marks changed, or that got their date (see addShortsDate), or null when no filter
+     * looks at the group (made of a list of cards)
+     */
+    public synchronized Set<Video> refilter(@Nullable Video kept) {
+        if (mAllVideos == null || mVideos == null) {
+            return null;
+        }
+
+        Set<Video> shown = Collections.newSetFromMap(new IdentityHashMap<>());
+        shown.addAll(mVideos);
+        Set<Video> marksChanged = Collections.newSetFromMap(new IdentityHashMap<>());
+        List<Video> result = new ArrayList<>();
+        int hiddenCount = mServiceHiddenCount;
+
+        for (Video video : mAllVideos) {
+            boolean isShown;
+
+            if (mDuplicates.contains(video)) {
+                isShown = false;
+            } else if (kept != null && kept.equals(video)) {
+                isShown = shown.contains(video);
+            } else {
+                long marks = getMarks(video);
+                boolean isDateAdded = video.isDateAdded;
+                // Looked up since the card was added (e.g. Shorts date turned on, see HiddenVideoResolver.resolveShown)
+                addShortsDate(video);
+                clearMarks(video);
+                isShown = !isFiltered(video);
+
+                if (isShown && shown.contains(video) && (getMarks(video) != marks || video.isDateAdded != isDateAdded)) {
+                    marksChanged.add(video);
+                }
+            }
+
+            if (isShown) {
+                result.add(video);
+            } else if (video.videoId != null) {
+                hiddenCount++;
+            }
+        }
+
+        mVideos = result;
+        mHiddenVideoCount = hiddenCount;
+        hideCategoryRowIfNeeded();
+
+        // After the row: a row the categories hide shows none of them
+        mIsShownAgain = false;
+
+        for (Video video : mVideos) {
+            if (!shown.contains(video)) {
+                mIsShownAgain = true;
+                break;
+            }
+        }
+
+        return marksChanged;
+    }
+
+    /**
+     * Every mark a filter puts on a card (see isFiltered), to tell when they change
+     */
+    private static long getMarks(Video video) {
+        long flags = (video.isCollaboration ? 1 : 0) | (video.isInWatchLater ? 1 << 1 : 0) | (video.isShowMarked ? 1 << 2 : 0)
+                | (video.isMembersMarked ? 1 << 3 : 0) | (video.isStreamedMarked ? 1 << 4 : 0) | (video.isLiveMarked ? 1 << 5 : 0)
+                | (video.isTopChannelMarked ? 1 << 6 : 0) | (video.isExploreTopicMarked ? 1 << 7 : 0);
+
+        return ((long) video.categoryMarks << 32) | ((long) (video.aiMarkList & 0xFFFFFF) << 8) | flags;
+    }
+
+    /**
+     * Takes off every mark a filter puts on a card: the filters put back the ones of now (see refilter)
+     */
+    private static void clearMarks(Video video) {
+        video.aiMarkList = -1;
+        video.isCollaboration = false;
+        video.isInWatchLater = false;
+        video.isShowMarked = false;
+        video.isMembersMarked = false;
+        video.isStreamedMarked = false;
+        video.isLiveMarked = false;
+        video.isTopChannelMarked = false;
+        video.isExploreTopicMarked = false;
+        video.categoryMarks = 0;
+    }
+
+    /**
+     * The whole row goes when VideoCategoryManager hides it (see isCategoryRowHidden): its cards are hidden ones then.
+     * Applied again with the filters (see refilter).
+     */
+    public synchronized void hideCategoryRowIfNeeded() {
+        mIsCategoryRowHidden = isCategoryRowHidden();
+
+        if (mVideos == null || mVideos.isEmpty() || !mIsCategoryRowHidden) {
+            return;
+        }
+
+        for (Video video : mVideos) {
+            if (video.videoId != null) {
+                mHiddenVideoCount++;
+            }
+        }
+
+        mVideos = new ArrayList<>();
+    }
+
+    /**
+     * The row is about a topic the categories hide, or they left it a single video or none (see VideoCategoryManager.isRowHidden).
+     * Its videos are the ones the service didn't leave out, as when the row is made.
+     */
+    private boolean isCategoryRowHidden() {
+        // No context before the app is initialized (GlobalPreferences)
+        if (mAllVideos == null || GlobalPreferences.context() == null) {
+            return false;
+        }
+
+        VideoCategoryManager manager = VideoCategoryManager.instance(GlobalPreferences.context());
+
+        if (!manager.isGroupEnabled(getType())) {
+            return false;
+        }
+
+        List<String> videoIds = new ArrayList<>();
+
+        for (Video video : mAllVideos) {
+            if (video.videoId != null && !isServiceHidden(video)) {
+                videoIds.add(video.videoId);
+            }
+        }
+
+        return manager.isRowHidden(getType(), mTopic, videoIds, mIsTopRow);
+    }
+
+    /**
+     * A filter of now hides the card (see isFiltered): it goes with the filters, not for good, and shows again when they change
+     * (see refilter). Not when no filter looks at the group (made of a list of cards).
+     */
+    public synchronized boolean isHiddenNow(Video video) {
+        return mAllVideos != null && video != null && !mDuplicates.contains(video) && isFiltered(video);
+    }
+
+    /**
+     * Some of its cards are hidden, of videos or not (e.g. the channels of Top channels you watch hidden with their row): they may
+     * show when the filters change (see refilter)
+     */
+    public synchronized boolean hasHiddenCards() {
+        return mAllVideos != null && mAllVideos.size() > (mVideos != null ? mVideos.size() : 0);
+    }
+
+    /**
+     * The row shows no video: its videos are hidden, by the filters or with the whole row (see isHiddenRow). It's kept, so it shows
+     * again when the filters change (see refilter).
+     */
+    public boolean showsNoVideo() {
+        return isEmpty() || hasOnlyHiddenVideos() || isHiddenRow();
+    }
+
+    /**
+     * The last refilter showed hidden cards again: the ones the service hid weren't looked up when the group was made (see
+     * HiddenVideoResolver.resolveShown)
+     */
+    public boolean isShownAgain() {
+        return mIsShownAgain;
+    }
+
+    private void initLookups() {
+        // No context before the app is initialized (GlobalPreferences)
+        if (GlobalPreferences.context() != null) {
+            mLookups = HiddenVideoResolver.getLookups(GlobalPreferences.context(), this);
+        }
+    }
+
+    /**
+     * The lookups the filters had when the group was made (see HiddenVideoResolver.getLookups), -1 when unknown
+     */
+    public int getLookups() {
+        return mLookups;
+    }
+
+    public void setLookups(int lookups) {
+        mLookups = lookups;
+    }
+
+    /**
+     * The first row of the section's load, which VideoCategoryManager lets keep a single video (see isCategoryRowHidden).
+     * Set before its videos.
+     */
+    public void setTopRow(boolean isTopRow) {
+        mIsTopRow = isTopRow;
+    }
+
+    /**
      * A row with nothing but the continuation button at its end is empty too: it isn't shown (see MultipleRowsFragment#update)
      */
     public boolean isEmpty() {
@@ -549,12 +826,13 @@ public class VideoGroup {
         return true;
     }
 
-    public void add(Video video) {
+    public synchronized void add(Video video) {
         // TODO: remove the hack someday.
         // Dirty hack for avoiding group duplication.
         // Duplicated items suddenly appeared in Home, Subscriptions and History.
         // See: VideoGroupObjectAdapter.mVideoItems
-        if (mVideos != null && mVideos.contains(video)) {
+        // A hidden one too: it's kept (see mAllVideos)
+        if (contains(video) || (mAllVideos != null && mAllVideos.contains(video))) {
             return;
         }
 
@@ -562,41 +840,101 @@ public class VideoGroup {
         add(size != -1 ? size : 0, video);
     }
 
-    public void add(int idx, Video video) {
+    public synchronized void add(int idx, Video video) {
         if (video == null || video.isEmpty()) {
             return;
         }
 
         addShortsDate(video);
 
-        if (isChannelBlocked(video) || isNotInterested(video) || isHiddenWithMenu(video) || isAiListed(video) || isHiddenCategory(video) || isOld(video) || isHiddenCollaboration(video)
-                || isHiddenWatchLater(video) || isHiddenShow(video) || isHiddenMembers(video) || isHiddenStreamed(video) || isHiddenTopChannel(video)
-                || isHiddenExploreTopic(video)
-                || hasHiddenKeyword(video) || isWatchedSuggestion(video) || isUnsubscribedChannel(video) || isHiddenChannelGroupChannel(video)
-                || isWatchedInChannelGroup(video) || isWatchedInAppHidden(video) || isHiddenOpened(video) || isDuplicate(video)) {
-            if (video.videoId != null) {
-                mHiddenVideoCount++;
-            }
+        // Group position in multi-grid fragments
+        video.groupPosition = mPosition;
+        // A hidden one too: it's asked again when the filters change (see refilter)
+        video.setGroup(this);
 
-            return;
-        }
+        // Before the filters, which read it: e.g. a card played to the end in the app that YouTube gives without its progress is a
+        // watched one, the same when the filters are applied again (see isWatchedSuggestion)
+        syncWithApp(video);
 
         if (mVideos == null) {
             mVideos = new ArrayList<>();
         }
 
-        // Group position in multi-grid fragments
-        video.groupPosition = mPosition;
-        video.setGroup(this);
+        if (mAllVideos != null) {
+            // In its place among the hidden ones: before the card it's added before
+            int allIdx = idx < mVideos.size() ? indexOfReference(mAllVideos, mVideos.get(idx)) : -1;
+            mAllVideos.add(allIdx != -1 ? allIdx : mAllVideos.size(), video);
+        }
 
+        boolean isFiltered = isFiltered(video);
+        // Not a hidden one: a row below may show it
+        boolean isDuplicate = !isFiltered && isDuplicate(video);
+
+        if (isFiltered || isDuplicate) {
+            if (video.videoId != null) {
+                mHiddenVideoCount++;
+            }
+
+            if (isDuplicate) {
+                mDuplicates.add(video);
+            }
+
+            return;
+        }
+
+        mVideos.add(idx, video);
+    }
+
+    /**
+     * Keep remote completion when an older local playback position exists.
+     */
+    private static void syncWithApp(Video video) {
         VideoStateService stateService = VideoStateService.instance(null);
-        // Keep remote completion when an older local playback position exists.
+
         if (stateService != null && video.percentWatched == -1) {
             State state = stateService.getByVideoId(video.videoId);
             video.sync(state);
         }
+    }
 
-        mVideos.add(idx, video);
+    /**
+     * Hidden by a filter of now. Not a duplicate: that's decided once, when it's added (see isDuplicate).
+     * Also marks the video, by the filters that mark instead of hiding.
+     */
+    private boolean isFiltered(Video video) {
+        return isServiceHidden(video) || isChannelBlocked(video) || isNotInterested(video) || isHiddenWithMenu(video) || isAiListed(video)
+                || isHiddenCategory(video) || isOld(video) || isHiddenCollaboration(video)
+                || isHiddenWatchLater(video) || isHiddenShow(video) || isHiddenMembers(video) || isHiddenStreamed(video) || isHiddenTopChannel(video)
+                || isHiddenExploreTopic(video)
+                || hasHiddenKeyword(video) || isWatchedSuggestion(video) || isUnsubscribedChannel(video) || isHiddenChannelGroupChannel(video)
+                || isWatchedInChannelGroup(video) || isWatchedInAppHidden(video) || isHiddenOpened(video);
+    }
+
+    /**
+     * Left out by the service's Hide content filters of now (e.g. Hide Shorts from Home), by what its row found it to be when it was
+     * made (see MediaItem.getContentFlags). The service left it out of the row already when it was made with the filter on: it's among
+     * the items kept for a change of the filters then (see MediaGroup.getAllMediaItems).
+     */
+    private boolean isServiceHidden(Video video) {
+        // No context before the app is initialized (GlobalPreferences)
+        if (video.mediaItem == null || video.mediaItem.getContentFlags() == 0 || GlobalPreferences.context() == null) {
+            return false;
+        }
+
+        return ContentFilter.isHidden(video.mediaItem, mMediaGroup != null ? mMediaGroup.getType() : getType());
+    }
+
+    /**
+     * The index of the object in the list, not of one that equals it
+     */
+    private static int indexOfReference(List<Video> videos, Video video) {
+        for (int i = 0; i < videos.size(); i++) {
+            if (videos.get(i) == video) {
+                return i;
+            }
+        }
+
+        return -1;
     }
 
     private boolean isChannelBlocked(Video video) {
@@ -643,14 +981,6 @@ public class VideoGroup {
         HiddenVideosData data = HiddenVideosData.instance(GlobalPreferences.context());
 
         return !data.isEmpty() && data.isHidden(getHiddenVideosSection(video), video.videoId);
-    }
-
-    /**
-     * Gone from the menu after it was added: marked "Not interested" or hidden with Hide. The other rows that have it let it go
-     * too (see VideoGroupObjectAdapter.removeNotInterested).
-     */
-    public boolean isRemovedWithMenu(Video video) {
-        return isNotInterested(video) || isHiddenWithMenu(video);
     }
 
     /**
@@ -1021,7 +1351,7 @@ public class VideoGroup {
     /**
      * In the account's Watch later, only in the sections picked in the Watch later setting.
      * Also marks the video when the setting marks instead of hiding, or its channel is excluded from the hiding. The list is read before the group is created (see HiddenVideoResolver).
-     * The card follows the changes made after (see syncWatchLater).
+     * The card follows the changes made after (see refilter and WatchLaterManager.OnChanged).
      */
     private boolean isHiddenWatchLater(Video video) {
         if (!isWatchLaterCard(video) || !WatchLaterManager.instance(GlobalPreferences.context()).contains(video.videoId)) {
@@ -1035,32 +1365,6 @@ public class VideoGroup {
         video.isInWatchLater = true;
 
         return false;
-    }
-
-    /**
-     * Watch later changed after the card was added (see WatchLaterManager.OnChanged): the card follows it as a new one would
-     * (see isHiddenWatchLater). One hidden already doesn't come back.
-     *
-     * @param isInWatchLater the video is in Watch later now
-     * @return {@link #WATCH_LATER_HIDDEN} when the card goes, {@link #WATCH_LATER_MARK_CHANGED} when it's marked or its mark is
-     * taken off, otherwise {@link #WATCH_LATER_UNCHANGED}
-     */
-    public int syncWatchLater(Video video, boolean isInWatchLater) {
-        if (!isWatchLaterCard(video)) {
-            return WATCH_LATER_UNCHANGED;
-        }
-
-        if (isInWatchLater && isHiddenInWatchLater(video)) {
-            return WATCH_LATER_HIDDEN;
-        }
-
-        if (video.isInWatchLater == isInWatchLater) {
-            return WATCH_LATER_UNCHANGED;
-        }
-
-        video.isInWatchLater = isInWatchLater;
-
-        return WATCH_LATER_MARK_CHANGED;
     }
 
     /**
@@ -1210,11 +1514,12 @@ public class VideoGroup {
     }
 
     /**
-     * A row of channels (e.g. Top channels you watch) or of topics (e.g. Explore more topics) that its setting hides.
-     * It isn't shown or continued.
+     * A row of channels (e.g. Top channels you watch) or of topics (e.g. Explore more topics) that its setting hides, or a row the
+     * categories hide (see hideCategoryRowIfNeeded). It isn't shown or continued.
      */
     public boolean isHiddenRow() {
-        return getTopChannelsMode() == SectionFilterData.MODE_HIDE || getExploreTopicsMode() == SectionFilterData.MODE_HIDE;
+        return getTopChannelsMode() == SectionFilterData.MODE_HIDE || getExploreTopicsMode() == SectionFilterData.MODE_HIDE
+                || mIsCategoryRowHidden;
     }
 
     /**

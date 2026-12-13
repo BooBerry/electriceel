@@ -13,6 +13,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.interfaces.VideoGroupPresenter;
+import com.liskovsoft.smartyoutubetv2.common.misc.ShownVideoFilter;
 import com.liskovsoft.smartyoutubetv2.common.misc.TickleManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.utils.LoadingManager;
@@ -176,8 +177,9 @@ public class VideoGridFragment extends GridFragment implements VideoSection {
             clear();
         } else if (action == VideoGroup.ACTION_REMOVE) {
             mGridAdapter.remove(group);
-            // Marked "Don't recommend channel": the channel's other videos too
-            mGridAdapter.removeNotInterested();
+            // Marked "Don't recommend channel", its channel blocked: the channel's other videos too, from the other screens as well, and
+            // they show again when the filters change
+            ShownVideoFilter.apply(getContext());
             return;
         } else if (action == VideoGroup.ACTION_REMOVE_AUTHOR) {
             mGridAdapter.removeAuthor(group);
@@ -187,13 +189,17 @@ public class VideoGridFragment extends GridFragment implements VideoSection {
             return;
         }
 
-        if (group.isEmpty()) {
+        // Its videos all hidden: added still, to show them when the filters change
+        if (group.isEmpty() && !group.hasHiddenCards()) {
             return;
         }
 
         mGridAdapter.add(group);
 
-        restorePosition();
+        // A page of hidden cards only has no card to look for the position by: the next page is asked for when the grid is short
+        if (!group.isEmpty()) {
+            restorePosition();
+        }
     }
 
     private void restorePosition() {

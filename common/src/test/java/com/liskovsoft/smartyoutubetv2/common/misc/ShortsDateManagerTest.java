@@ -383,6 +383,8 @@ public class ShortsDateManagerTest {
         values.put("getSecondTitle", info);
         values.put("isShorts", isShorts);
         values.put("isDateMissing", isDateMissing);
+        // No Hide content filter looked at it (see MediaItem.getContentFlags): not the -1 of the other numbers
+        values.put("getContentFlags", 0);
 
         return (MediaItem) Proxy.newProxyInstance(MediaItem.class.getClassLoader(), new Class<?>[] {MediaItem.class}, (proxy, method, args) -> {
             switch (method.getName()) {

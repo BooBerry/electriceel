@@ -15,6 +15,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.base.BasePresenter;
 import com.liskovsoft.smartyoutubetv2.common.misc.AiSListManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.OldVideoFilter;
+import com.liskovsoft.smartyoutubetv2.common.misc.ShownVideoFilter;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AiSListFilterData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.ChannelGroupFilterData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.CollaborationsData;
@@ -145,7 +146,7 @@ public class QuickTogglePresenter extends BasePresenter<Void> {
             int toggle = toggles.get(0);
             setHiding(toggle, !isHiding(toggle));
             MessageHelpers.showMessage(getContext(), getState(toggle));
-            refreshSection(toggles);
+            applyToSection(toggles);
         }
     }
 
@@ -210,7 +211,7 @@ public class QuickTogglePresenter extends BasePresenter<Void> {
     }
 
     /**
-     * A switch per filter. The section is reloaded when the panel closes, if a switch of it has changed.
+     * A switch per filter. The cards follow when the panel closes, if a switch of the section has changed (see applyToSection).
      */
     private void showToggles(List<Integer> toggles) {
         AppDialogPresenter presenter = AppDialogPresenter.instance(getContext());
@@ -234,14 +235,15 @@ public class QuickTogglePresenter extends BasePresenter<Void> {
                 }
             }
 
-            refreshSection(changed);
+            applyToSection(changed);
         });
     }
 
     /**
-     * Reloads the section if a filter that has changed applies to it. Keeps the focus on the button, so it can be pressed again.
+     * Applies the filters again to the cards shown, without a reload, if a filter that has changed applies to the section
+     * (see ShownVideoFilter). The other screens follow when they're back. Keeps the focus on the button, so it can be pressed again.
      */
-    private void refreshSection(List<Integer> changed) {
+    private void applyToSection(List<Integer> changed) {
         BrowsePresenter presenter = BrowsePresenter.instance(getContext());
         BrowseSection section = presenter.getCurrentSection();
 
@@ -251,7 +253,7 @@ public class QuickTogglePresenter extends BasePresenter<Void> {
 
         for (int toggle : changed) {
             if (appliesTo(toggle, section)) {
-                presenter.refresh(false);
+                presenter.onFiltersApplied(ShownVideoFilter.apply(getContext()));
                 return;
             }
         }

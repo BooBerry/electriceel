@@ -52,6 +52,12 @@ public class DeArrowProcessor implements OnDataChange, BrowseProcessor {
         }
 
         List<String> videoIds = getVideoIds(videoGroup);
+
+        // Each one asked already (e.g. processed again when the filters showed cards again, see BasePresenter.onFiltersApplied)
+        if (videoIds.isEmpty()) {
+            return;
+        }
+
         mResult = mItemService.getDeArrowDataObserve(videoIds)
                 .subscribe(deArrowData -> {
                     Video video = videoGroup.findVideoById(deArrowData.getVideoId());
