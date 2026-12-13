@@ -4,8 +4,6 @@
   <string name="title_search">Telusuri</string>
   <string name="header_subscriptions">Subscription</string>
   <string name="header_history">Histori</string>
-  <string name="history_videos">Histori video</string>
-  <string name="history_shorts">Histori Shorts</string>
   <string name="header_music">Musik</string>
   <string name="header_news">Berita</string>
   <string name="header_gaming">Game</string>
@@ -115,12 +113,12 @@
   <string name="open_channel">Buka channel</string>
   <string name="open_playlist">Buka playlist</string>
   <string name="search_in_playlist">Telusuri di playlist</string>
-  <string name="search_in_history">Telusuri di histori</string>
   <string name="search_box_playlists">Telusuri playlist</string>
   <string name="search_box_history">Telusuri histori</string>
   <string name="search_box_channels">Telusuri channel</string>
-  <string name="search_in_subscriptions">Telusuri di subscription</string>
   <string name="search_box_subscriptions">Telusuri subscription</string>
+  <string name="search_box_watch_later">Telusuri Tonton nanti</string>
+  <string name="search_box_my_videos">Telusuri video saya</string>
   <string name="not_interested">Tidak tertarik</string>
   <string name="not_recommend_channel">Jangan rekomendasikan channel</string>
   <string name="you_wont_see_this_video">Video telah dihapus dari rekomendasi</string>
@@ -1140,7 +1138,6 @@
   <string name="lb_playback_controls_closed_captioning_disable">Nonaktifkan Teks Tertutup</string>
   <string name="lb_playback_controls_closed_captioning_enable">Aktifkan Teks Tertutup</string>
   <string name="my_videos">Video saya</string>
-  <string name="my_shorts">Shorts saya</string>
   <string name="my_videos_shorts">Video saya - Shorts</string>
   <string name="player_audio_focus">Fokus audio (jeda jika pemutar lain terdeteksi)</string>
   <string name="paid_content_notification">Notifikasi konten berbayar</string>

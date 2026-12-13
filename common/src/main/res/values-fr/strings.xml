@@ -4,8 +4,6 @@
   <string name="title_search">Rechercher</string>
   <string name="header_subscriptions">Abonnements</string>
   <string name="header_history">Historique</string>
-  <string name="history_videos">Historique des vidéos</string>
-  <string name="history_shorts">Historique des Shorts</string>
   <string name="header_music">Musique</string>
   <string name="header_news">Actualités</string>
   <string name="header_gaming">Jeux vidéo</string>
@@ -113,12 +111,12 @@
   <string name="open_channel">Accéder à la chaîne</string>
   <string name="open_playlist">Ouvrir la playlist</string>
   <string name="search_in_playlist">Rechercher dans la playlist</string>
-  <string name="search_in_history">Rechercher dans l\'historique</string>
   <string name="search_box_playlists">Rechercher dans la playlist</string>
   <string name="search_box_history">Rechercher dans l\'historique</string>
   <string name="search_box_channels">Rechercher des chaînes</string>
-  <string name="search_in_subscriptions">Rechercher dans les abonnements</string>
   <string name="search_box_subscriptions">Rechercher dans les abonnements</string>
+  <string name="search_box_watch_later">Rechercher dans À regarder plus tard</string>
+  <string name="search_box_my_videos">Rechercher dans mes vidéos</string>
   <string name="not_interested">Pas intéressé</string>
   <string name="not_recommend_channel">Ne pas recommander cette chaîne</string>
   <string name="you_wont_see_this_video">La vidéo a été supprimée de vos recommandations</string>
@@ -1166,7 +1164,6 @@
   <string name="lb_playback_controls_closed_captioning_enable">Activer le sous-titrage codé</string>
   <string name="video_flip">Retournement (miroir)</string>
   <string name="my_videos">Mes vidéos</string>
-  <string name="my_shorts">Mes Shorts</string>
   <string name="my_videos_shorts">Mes vidéos - Shorts</string>
   <string name="player_audio_focus">Focus audio (pause si d\'autres lecteurs sont détectés)</string>
   <string name="paid_content_notification">Notification de contenu payant</string>

@@ -15,6 +15,10 @@
         <!-- Also on the channel screen, on the same pixels (see modern_channel) -->
         <include layout="@layout/modern_search_box" />
 
+        <!-- Watch later, History and My videos (Electric Eel): the Videos/Shorts toggle (see BrowsePresenter.toggleKind). Gone on
+             the other pages: the buttons after it sit next to the search box, spaced as the mic and the box. -->
+        <include layout="@layout/modern_kind_toggle" />
+
         <!-- Optional (top buttons setting): language and country -->
         <androidx.appcompat.widget.AppCompatImageView
             android:id="@+id/modern_top_bar_language"

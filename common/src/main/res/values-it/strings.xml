@@ -4,8 +4,6 @@
     <string name="title_search">Ricerca</string>
     <string name="header_subscriptions">Iscrizioni</string>
     <string name="header_history">Cronologia</string>
-    <string name="history_videos">Cronologia video</string>
-    <string name="history_shorts">Cronologia video brevi</string>
     <string name="header_music">Musica</string>
     <string name="header_news">Notizie</string>
     <string name="header_gaming">Videogiochi</string>
@@ -118,12 +116,12 @@
     <string name="open_channel">Apri canale</string>
     <string name="open_playlist">Apri playlist</string>
     <string name="search_in_playlist">Cerca nella playlist</string>
-    <string name="search_in_history">Cerca nella cronologia</string>
     <string name="search_box_playlists">Cerca nella playlist</string>
     <string name="search_box_history">Cerca nella cronologia</string>
     <string name="search_box_channels">Cerca canali</string>
-    <string name="search_in_subscriptions">Cerca nelle iscrizioni</string>
     <string name="search_box_subscriptions">Cerca nelle iscrizioni</string>
+    <string name="search_box_watch_later">Cerca in Guarda più tardi</string>
+    <string name="search_box_my_videos">Cerca nei miei video</string>
     <string name="not_interested">Non interessato</string>
     <string name="not_recommend_channel">Non consigliare il canale</string>
     <string name="you_wont_see_this_video">Il video è stato rimosso dai consigliati</string>
@@ -1214,7 +1212,6 @@
     <string name="lb_playback_controls_closed_captioning_disable">Disabilita i sottotitoli per non udenti</string>
     <string name="lb_playback_controls_closed_captioning_enable">Abilita i sottotitoli per non udenti</string>
     <string name="my_videos">I miei video</string>
-    <string name="my_shorts">I miei video brevi</string>
     <string name="my_videos_shorts">I miei video - Video brevi</string>
     <string name="player_audio_focus">Messa a fuoco audio (pausa se vengono rilevati altri lettori)</string>
     <string name="paid_content_notification">Notifica di contenuti a pagamento</string>

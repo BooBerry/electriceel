@@ -820,7 +820,7 @@ public class MainUIDataTest {
     }
 
     /**
-     * Of a card of the Subscriptions section: in the Subscriptions card menu only, on, right after Search in playlist (Search in history
+     * Of a card of the Subscriptions section: in the Subscriptions card menu only, on, right after Search in playlist (Search history
      * is between them in the default order, not in that menu)
      */
     @Test
@@ -861,6 +861,50 @@ public class MainUIDataTest {
         MainUIData.resetInstanceForTesting();
 
         assertFalse(getData().isMenuItemEnabled(MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_ITEM_SEARCH_SUBSCRIPTIONS));
+    }
+
+    /**
+     * Of a card of the My videos section (#197), whose cards have the Videos menu: in that menu only, on, right after Search in playlist
+     * (Search history and Search subscriptions are between them in the default order, not in that menu)
+     */
+    @Test
+    public void searchMyVideosIsInTheVideosMenuAfterSearchPlaylist() {
+        MainUIData data = getData();
+
+        assertMenus(MainUIData.MENU_ITEM_SEARCH_MY_VIDEOS, MainUIData.MENU_VIDEOS);
+        assertTrue(data.isMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SEARCH_MY_VIDEOS));
+        assertEquals(data.getMenuItemIndex(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SEARCH_PLAYLIST) + 1,
+                data.getMenuItemIndex(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SEARCH_MY_VIDEOS));
+    }
+
+    /**
+     * Saved before there was one: it's new to the Videos card menu, on there and right after Search in playlist
+     */
+    @Test
+    public void searchMyVideosIsAddedToTheSavedVideosMenuOn() {
+        SavedMenus saved = SavedMenus.oldDefaults();
+
+        for (int menu = 0; menu < MainUIData.MENU_COUNT; menu++) {
+            saved.orders.get(menu).remove((Long) MainUIData.MENU_ITEM_SEARCH_MY_VIDEOS);
+            saved.items[menu] &= ~MainUIData.MENU_ITEM_SEARCH_MY_VIDEOS;
+        }
+
+        saved.save();
+
+        MainUIData data = getData();
+
+        assertTrue(data.isMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SEARCH_MY_VIDEOS));
+        assertEquals(data.getMenuItemIndex(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SEARCH_PLAYLIST) + 1,
+                data.getMenuItemIndex(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SEARCH_MY_VIDEOS));
+    }
+
+    @Test
+    public void searchMyVideosTurnedOffStaysOff() {
+        getData().setMenuItemDisabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SEARCH_MY_VIDEOS);
+        ShadowLooper.shadowMainLooper().idle();
+        MainUIData.resetInstanceForTesting();
+
+        assertFalse(getData().isMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SEARCH_MY_VIDEOS));
     }
 
     @Test

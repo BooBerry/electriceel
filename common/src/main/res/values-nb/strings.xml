@@ -4,8 +4,6 @@
     <string name="title_search">Søk</string>
     <string name="header_subscriptions">Abonnementer</string>
     <string name="header_history">Historikk</string>
-    <string name="history_videos">Videohistorikk</string>
-    <string name="history_shorts">Shorts-historikk</string>
     <string name="header_music">Musikk</string>
     <string name="header_news">Nyheter</string>
     <string name="header_gaming">Spill</string>
@@ -353,12 +351,12 @@
     <string name="original_lang">Original</string>
     <string name="open_playlist">Åpne spilleliste</string>
     <string name="search_in_playlist">Søk i spilleliste</string>
-    <string name="search_in_history">Søk i historikk</string>
     <string name="search_box_playlists">Søk i spilleliste</string>
     <string name="search_box_history">Søk i historikk</string>
     <string name="search_box_channels">Søk etter kanaler</string>
-    <string name="search_in_subscriptions">Søk i abonnementer</string>
     <string name="search_box_subscriptions">Søk i abonnementer</string>
+    <string name="search_box_watch_later">Søk i Se senere</string>
+    <string name="search_box_my_videos">Søk i mine videoer</string>
     <string name="not_recommend_channel">Ikke anbefal kanal</string>
     <string name="you_wont_see_this_channel">Du vil ikke se denne kanalen i anbefalinger</string>
     <string name="repeat_mode_pause_alt">Spill kun av videoer i spillelisten kontinuerlig</string>
@@ -1168,7 +1166,6 @@
     <string name="lb_playback_controls_closed_captioning_disable">Deaktiver teksting for hørselshemmede</string>
     <string name="lb_playback_controls_closed_captioning_enable">Aktiver teksting for hørselshemmede</string>
     <string name="my_videos">Mine videoer</string>
-    <string name="my_shorts">Mine Shorts</string>
     <string name="my_videos_shorts">Mine videoer - Shorts</string>
     <string name="player_audio_focus">Lydfokus (pause hvis andre avspillere oppdages)</string>
     <string name="paid_content_notification">Varsel om betalt innhold</string>

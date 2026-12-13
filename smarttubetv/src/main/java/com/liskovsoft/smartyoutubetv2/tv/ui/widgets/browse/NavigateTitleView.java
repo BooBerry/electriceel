@@ -20,7 +20,9 @@ import com.bumptech.glide.request.target.SimpleTarget;
 import com.bumptech.glide.request.transition.Transition;
 import com.liskovsoft.mediaserviceinterfaces.oauth.Account;
 import com.liskovsoft.sharedutils.locale.LocaleUtility;
+import com.liskovsoft.smartyoutubetv2.common.app.models.data.BrowseSection;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.AccountSelectionPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.QuickTogglePresenter;
@@ -62,6 +64,10 @@ import static androidx.leanback.widget.TitleViewAdapter.SEARCH_VIEW_VISIBLE;
  */
 public class NavigateTitleView extends TitleView implements OnDataChange, AccountChangeListener {
     private LongClickSearchOrbView mAccountView;
+    // The Videos/Shorts toggle of Watch later, History and My videos (see setKindToggle)
+    private SearchOrbView mKindToggleView;
+    private boolean mIsKindToggleShown;
+    private boolean mIsShortsShown;
     private SearchOrbView mQuickToggleView;
     private SearchOrbView mLanguageView;
     private SearchOrbView mExitPip;
@@ -169,6 +175,9 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
             mAccountView.setVisibility(mSearchVisibility);
         }
 
+        // Gone on the other sections: the buttons after it sit next to the account button
+        mKindToggleView.setVisibility(mIsKindToggleShown ? mSearchVisibility : View.GONE);
+
         if (mIsQuickToggleViewEnabled) {
             mQuickToggleView.setVisibility(mSearchVisibility);
         }
@@ -228,6 +237,17 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
             return true;
         });
         TooltipCompatHandler.setTooltipText(mAccountView, getContext().getString(R.string.settings_accounts));
+
+        mKindToggleView = findViewById(R.id.kind_toggle_orb);
+        mKindToggleView.setOnOrbClickedListener(v -> {
+            BrowsePresenter presenter = BrowsePresenter.instance(getContext());
+            BrowseSection section = presenter.getCurrentSection();
+
+            if (section != null) {
+                presenter.toggleKind(section.getId());
+            }
+        });
+        updateKindToggleIcon();
 
         mQuickToggleView = findViewById(R.id.quick_toggle_orb);
         mQuickToggleView.setOnOrbClickedListener(v -> {
@@ -338,6 +358,32 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
     }
 
     /**
+     * The Videos/Shorts toggle of the section shown in the browse screen (see BrowsePresenter.hasKindToggle): the kind its grid shows,
+     * by its icon; OK shows the other (see BrowsePresenter.toggleKind). Right after the account button, spaced as the buttons before it.
+     * Gone elsewhere: the quick toggle takes its place next to the account button.
+     */
+    public void setKindToggle(boolean isShown, boolean isShorts) {
+        mIsKindToggleShown = isShown;
+        mIsShortsShown = isShorts;
+
+        if (mKindToggleView == null) {
+            return;
+        }
+
+        mKindToggleView.setVisibility(isShown ? mSearchVisibility : View.GONE);
+        updateKindToggleIcon();
+    }
+
+    /**
+     * By its icon alone, no tooltip. Its name only for what reads the screen aloud.
+     */
+    private void updateKindToggleIcon() {
+        mKindToggleView.setOrbIcon(ContextCompat.getDrawable(getContext(),
+                mIsShortsShown ? R.drawable.modern_ic_shorts : R.drawable.modern_ic_smart_display));
+        mKindToggleView.setContentDescription(getContext().getString(mIsShortsShown ? R.string.header_shorts : R.string.context_menu_videos));
+    }
+
+    /**
      * Shown while a filter has its quick toggle enabled
      */
     private void updateQuickToggle() {
@@ -365,7 +411,8 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
     }
 
     /**
-     * Same orb in all the states, only the icon changes: the state of its filter, or the panel with them all
+     * Same orb and icon in all the states, the three lines of the quick toggles: with a single filter it toggles it, its state in the
+     * tooltip; else it opens the panel with them all
      */
     private void updateQuickToggleIcon() {
         if (!mIsQuickToggleViewEnabled) {
@@ -374,41 +421,10 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
 
         QuickTogglePresenter presenter = QuickTogglePresenter.instance(getContext());
         int toggle = presenter.getSingleToggle();
-        int iconResId;
-        String tooltip;
 
-        if (toggle == -1) {
-            iconResId = R.drawable.browse_title_quick_toggles;
-            tooltip = getContext().getString(R.string.quick_toggles);
-        } else {
-            iconResId = getQuickToggleIcon(toggle, presenter.isHiding(toggle));
-            tooltip = presenter.getState(toggle);
-        }
-
-        mQuickToggleView.setOrbIcon(ContextCompat.getDrawable(getContext(), iconResId));
-        TooltipCompatHandler.setTooltipText(mQuickToggleView, tooltip);
-    }
-
-    /**
-     * The icon of the filter, crossed out while its videos are shown
-     */
-    public static int getQuickToggleIcon(int toggle, boolean isHiding) {
-        switch (toggle) {
-            case QuickTogglePresenter.TOGGLE_OLD_VIDEOS:
-                return isHiding ? R.drawable.browse_title_old_videos_on : R.drawable.browse_title_old_videos_off;
-            case QuickTogglePresenter.TOGGLE_SHORTS:
-                return isHiding ? R.drawable.browse_title_shorts_on : R.drawable.browse_title_shorts_off;
-            case QuickTogglePresenter.TOGGLE_WATCHED:
-                return isHiding ? R.drawable.browse_title_watched_on : R.drawable.browse_title_watched_off;
-            case QuickTogglePresenter.TOGGLE_WATCH_LATER:
-                return isHiding ? R.drawable.browse_title_watch_later_on : R.drawable.browse_title_watch_later_off;
-            case QuickTogglePresenter.TOGGLE_AI:
-                return isHiding ? R.drawable.browse_title_ai_on : R.drawable.browse_title_ai_off;
-            case QuickTogglePresenter.TOGGLE_STREAMED:
-                return isHiding ? R.drawable.browse_title_streamed_on : R.drawable.browse_title_streamed_off;
-            default:
-                return isHiding ? R.drawable.browse_title_collaborations_on : R.drawable.browse_title_collaborations_off;
-        }
+        mQuickToggleView.setOrbIcon(ContextCompat.getDrawable(getContext(), R.drawable.browse_title_quick_toggles));
+        TooltipCompatHandler.setTooltipText(mQuickToggleView,
+                toggle == -1 ? getContext().getString(R.string.quick_toggles) : presenter.getState(toggle));
     }
 
     private void updateLanguageIcon() {

@@ -4,8 +4,6 @@
     <string name="title_search">Axtarış</string>
     <string name="header_subscriptions">Abunəliklər</string>
     <string name="header_history">Tarixçə</string>
-    <string name="history_videos">Video tarixçəsi</string>
-    <string name="history_shorts">Shorts tarixçəsi</string>
     <string name="header_music">Musiqi</string>
     <string name="header_news">Xəbərlər</string>
     <string name="header_gaming">Oyunlar</string>
@@ -118,12 +116,12 @@
     <string name="open_channel">Kanalı aç</string>
     <string name="open_playlist">Pleylist aç</string>
     <string name="search_in_playlist">Pleylistdə axtar</string>
-    <string name="search_in_history">Tarixçədə axtar</string>
     <string name="search_box_playlists">Pleylistdə axtar</string>
     <string name="search_box_history">Tarixçədə axtar</string>
     <string name="search_box_channels">Kanalları axtar</string>
-    <string name="search_in_subscriptions">Abunəliklərdə axtar</string>
     <string name="search_box_subscriptions">Abunəliklərdə axtar</string>
+    <string name="search_box_watch_later">Sonra izlə siyahısında axtar</string>
+    <string name="search_box_my_videos">Videolarımda axtar</string>
     <string name="not_interested">Maraqlı deyil</string>
     <string name="not_recommend_channel">Kanalı tövsiyə etmə</string>
     <string name="you_wont_see_this_video">Video tövsiyələrdən silindi</string>
@@ -1214,7 +1212,6 @@
     <string name="lb_playback_controls_closed_captioning_disable">Subtitrləri söndür</string>
     <string name="lb_playback_controls_closed_captioning_enable">Subtitrləri yandır</string>
     <string name="my_videos">Mənim videolarım</string>
-    <string name="my_shorts">Mənim Shortslarım</string>
     <string name="my_videos_shorts">Mənim videolarım - Shorts</string>
     <string name="player_audio_focus">Audio fokus (başqa oynadıcılar aşkar edilərsə dayandır)</string>
     <string name="paid_content_notification">Ödənişli məzmun bildirişi</string>

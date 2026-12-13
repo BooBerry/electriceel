@@ -4,8 +4,6 @@
   <string name="header_home">Avaleht</string>
   <string name="header_subscriptions">Tellimused</string>
   <string name="header_history">Ajalugu</string>
-  <string name="history_videos">Videote ajalugu</string>
-  <string name="history_shorts">Lühivideote ajalugu</string>
   <string name="header_music">Muusika</string>
   <string name="header_news">Uudised</string>
   <string name="header_gaming">Mängud</string>
@@ -399,12 +397,12 @@
   <string name="video_buffer_size_none">Väljas</string>
   <string name="open_playlist">Ava esitusloend</string>
   <string name="search_in_playlist">Otsi esitusloendist</string>
-  <string name="search_in_history">Otsi ajaloost</string>
   <string name="search_box_playlists">Otsi esitusloendist</string>
   <string name="search_box_history">Otsi ajaloost</string>
   <string name="search_box_channels">Otsi kanaleid</string>
-  <string name="search_in_subscriptions">Otsi tellimustest</string>
   <string name="search_box_subscriptions">Otsi tellimustest</string>
+  <string name="search_box_watch_later">Otsi loendist Vaata hiljem</string>
+  <string name="search_box_my_videos">Otsi minu videotest</string>
   <string name="not_recommend_channel">Ära soovita kanalit</string>
   <string name="you_wont_see_this_channel">Seda kanalit ei soovitata enam</string>
   <string name="subtitle_white_transparent">Valge läbipaistval taustal</string>
@@ -1214,7 +1212,6 @@
   <string name="lb_playback_controls_closed_captioning_disable">Keela subtiitrid</string>
   <string name="lb_playback_controls_closed_captioning_enable">Luba subtiitrid</string>
   <string name="my_videos">Minu videod</string>
-  <string name="my_shorts">Minu lühivideod</string>
   <string name="my_videos_shorts">Minu videod - lühivideod</string>
   <string name="player_audio_focus">Heli fookus (peata, kui tuvastatakse teised mängijad)</string>
   <string name="paid_content_notification">Tasulise sisu teavitus</string>

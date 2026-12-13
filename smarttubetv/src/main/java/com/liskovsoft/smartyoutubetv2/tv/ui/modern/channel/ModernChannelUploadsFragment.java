@@ -27,6 +27,7 @@ import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.CardHold;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.browse.ModernGridView;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernColorScheme;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernKindToggle;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernSpinner;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.search.ModernVoiceMic;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.search.ModernVoiceSearch;
@@ -35,7 +36,8 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.modern.widgets.ModernCardPresenter;
 /**
  * Uploads of a channel opened from the channels section, or a playlist: grid of tiles. A playlist has the mic and the search box of
  * the main screen, on the same pixels as in its top bar (modern_top_bar), searching inside it (see ChannelUploadsPresenter): the
- * results take the place of its tiles, Back brings them back.
+ * results take the place of its tiles, Back brings them back. After them, its Videos/Shorts toggle, as Watch later's (see
+ * ChannelUploadsPresenter.toggleKind).
  */
 public class ModernChannelUploadsFragment extends Fragment implements ChannelUploadsView {
     private static final String SELECTED_ITEM_INDEX = "SelectedItemIndex";
@@ -44,6 +46,9 @@ public class ModernChannelUploadsFragment extends Fragment implements ChannelUpl
     private View mProgress;
     private View mSearchGroup;
     private TextView mSearchBox;
+    // The Videos/Shorts toggle of a playlist (see setKind), and the kind of the cards of the grid
+    private ImageView mKindToggle;
+    private boolean mIsShortsGrid;
     private ModernVoiceMic mVoiceMic;
     private ModernVoiceSearch mVoice;
     private boolean mIsFragmentCreated;
@@ -74,15 +79,7 @@ public class ModernChannelUploadsFragment extends Fragment implements ChannelUpl
         }
 
         Resources res = getResources();
-        ModernCardPresenter cardPresenter = new ModernCardPresenter();
-        // As the classic screens: the cards bound together show together, with their images (see CardHold)
-        cardPresenter.enableImageHold(new CardHold());
-        cardPresenter.setOnItemViewLongPressedListener((viewHolder, item) -> {
-            if (item instanceof Video) {
-                mPresenter.onVideoItemLongClicked((Video) item);
-            }
-        });
-        mGrid = new ModernGridView(requireContext(), mPresenter, new SinglePresenterSelector(cardPresenter));
+        mGrid = createGrid(false);
         FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
         params.topMargin = res.getDimensionPixelSize(R.dimen.modern_first_shelf_y);
         root.addView(mGrid, params);
@@ -99,8 +96,27 @@ public class ModernChannelUploadsFragment extends Fragment implements ChannelUpl
     }
 
     /**
-     * The mic and the search box, as on the channel screen (modern_channel). Above the grid, which starts below them: shown or not,
-     * nothing else moves. Hidden until a playlist that can be searched is shown (see setSearchEnabled).
+     * The grid of the playlist's cards: its videos, or its shorts as the Shorts section shows them (see setKind)
+     */
+    private ModernGridView createGrid(boolean isShorts) {
+        ModernCardPresenter cardPresenter = new ModernCardPresenter();
+        // As the classic screens: the cards bound together show together, with their images (see CardHold)
+        cardPresenter.enableImageHold(new CardHold());
+        cardPresenter.setOnItemViewLongPressedListener((viewHolder, item) -> {
+            if (item instanceof Video) {
+                mPresenter.onVideoItemLongClicked((Video) item);
+            }
+        });
+        ModernGridView grid = new ModernGridView(requireContext(), mPresenter, new SinglePresenterSelector(cardPresenter));
+        grid.setShorts(isShorts);
+        mIsShortsGrid = isShorts;
+
+        return grid;
+    }
+
+    /**
+     * The mic, the search box and the Videos/Shorts toggle, as on the main screen (modern_top_bar). Above the grid, which starts below
+     * them: shown or not, nothing else moves. Hidden until a playlist that can be searched is shown (see setSearchEnabled).
      */
     private void addSearchGroup(LayoutInflater inflater, FrameLayout root) {
         Resources res = getResources();
@@ -108,6 +124,10 @@ public class ModernChannelUploadsFragment extends Fragment implements ChannelUpl
         searchGroup.setOrientation(LinearLayout.HORIZONTAL);
         searchGroup.setClipChildren(false);
         inflater.inflate(R.layout.modern_search_box, searchGroup, true);
+        // After the search box, as on the main screen
+        mKindToggle = (ImageView) inflater.inflate(R.layout.modern_kind_toggle, searchGroup, false);
+        searchGroup.addView(mKindToggle);
+        mKindToggle.setOnClickListener(v -> mPresenter.toggleKind());
         searchGroup.setVisibility(View.INVISIBLE);
 
         FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
@@ -222,9 +242,10 @@ public class ModernChannelUploadsFragment extends Fragment implements ChannelUpl
     public void update(VideoGroup videoGroup) {
         mGrid.update(videoGroup);
         // On the search box, only the cards that take the place of the ones shown (the results, or the playlist back) take the focus,
-        // not the next page or a card changed meanwhile
+        // not the next page or a card changed meanwhile. Not from the Videos/Shorts toggle: it can be pressed again.
         boolean isSearchFocused = mSearchGroup != null && mSearchGroup.hasFocus();
-        if (!mGrid.hasFocus() && (!isSearchFocused || videoGroup.getAction() == VideoGroup.ACTION_REPLACE)) {
+        boolean isToggleFocused = mKindToggle != null && mKindToggle.hasFocus();
+        if (!mGrid.hasFocus() && !isToggleFocused && (!isSearchFocused || videoGroup.getAction() == VideoGroup.ACTION_REPLACE)) {
             mGrid.focusContent();
         }
     }
@@ -279,6 +300,44 @@ public class ModernChannelUploadsFragment extends Fragment implements ChannelUpl
         } else {
             mSearchBox.setText(R.string.search_box_playlists);
         }
+    }
+
+    /**
+     * The toggle shows the kind, gone without one, as on the main screen. The grid is made again for the cards of the other kind,
+     * empty: the presenter shows them (see ChannelUploadsPresenter.toggleKind).
+     */
+    @Override
+    public void setKind(boolean hasToggle, boolean isShorts) {
+        if (mKindToggle != null) {
+            ModernKindToggle.show(mKindToggle, isShorts);
+
+            if (!hasToggle && mKindToggle.hasFocus()) {
+                mGrid.focusContent();
+            }
+
+            mKindToggle.setVisibility(hasToggle ? View.VISIBLE : View.GONE);
+        }
+
+        boolean isShortsGrid = hasToggle && isShorts;
+
+        if (mGrid != null && isShortsGrid != mIsShortsGrid) {
+            replaceGrid(isShortsGrid);
+        }
+    }
+
+    private void replaceGrid(boolean isShorts) {
+        ViewGroup parent = (ViewGroup) mGrid.getParent();
+
+        if (parent == null) {
+            mGrid = createGrid(isShorts);
+            return;
+        }
+
+        int index = parent.indexOfChild(mGrid);
+        ViewGroup.LayoutParams params = mGrid.getLayoutParams();
+        parent.removeView(mGrid);
+        mGrid = createGrid(isShorts);
+        parent.addView(mGrid, index, params);
     }
 
     private void showSearchKeyboard() {

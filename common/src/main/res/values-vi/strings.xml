@@ -4,8 +4,6 @@
   <string name="title_search">Tìm kiếm</string>
   <string name="header_subscriptions">Kênh đăng ký</string>
   <string name="header_history">Lịch sử</string>
-  <string name="history_videos">Lịch sử video</string>
-  <string name="history_shorts">Lịch sử Shorts</string>
   <string name="header_music">Âm nhạc</string>
   <string name="header_news">Tin tức</string>
   <string name="header_gaming">Trò chơi</string>
@@ -461,12 +459,12 @@
   <string name="playback_queue_category_title">Hàng chờ phát lại</string>
   <string name="open_playlist">Mở danh sách phát</string>
   <string name="search_in_playlist">Tìm trong danh sách phát</string>
-  <string name="search_in_history">Tìm trong lịch sử</string>
   <string name="search_box_playlists">Tìm danh sách phát</string>
   <string name="search_box_history">Tìm trong lịch sử</string>
   <string name="search_box_channels">Tìm kênh</string>
-  <string name="search_in_subscriptions">Tìm trong kênh đăng ký</string>
   <string name="search_box_subscriptions">Tìm trong kênh đăng ký</string>
+  <string name="search_box_watch_later">Tìm trong Xem sau</string>
+  <string name="search_box_my_videos">Tìm trong video của bạn</string>
   <string name="player_show_ending_time">Hiển thị thời gian kết thúc ở thanh điều khiển</string>
   <string name="live_now_row_name">Trực tiếp bây giờ</string>
   <string name="run_in_background">Chạy trong nền</string>
@@ -1158,7 +1156,6 @@
   <string name="lb_playback_controls_closed_captioning_enable">Tắt phụ đề</string>
   <string name="import_subscriptions_group">Nhập</string>
   <string name="my_videos">Video của bạn</string>
-  <string name="my_shorts">Shorts của bạn</string>
   <string name="my_videos_shorts">Video của bạn - Shorts</string>
   <string name="paid_content_notification">Thông báo nội dung trả tiền</string>
   <string name="you_liked">đã thích</string>

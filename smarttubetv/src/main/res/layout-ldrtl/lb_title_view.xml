@@ -43,8 +43,25 @@
             android:transitionGroup="true"
             android:layout_marginStart="@dimen/search_bar_right_items_margin"
             android:nextFocusRight="@id/title_orb"
-            android:nextFocusLeft="@id/quick_toggle_orb"
+            android:nextFocusLeft="@id/kind_toggle_orb"
             app:searchOrbIcon="@drawable/browse_title_account"
+            app:searchOrbColor="@color/orb_color"
+            app:searchOrbBrightColor="@color/orb_bright_color"
+            app:searchOrbIconColor="@color/orb_icon_color"
+            android:visibility="gone" />
+
+        <!-- Watch later, History and My videos (Electric Eel): the kind of their grid, its videos or its shorts; OK shows the other (see
+             BrowsePresenter.toggleKind). Right after the account button, spaced as the search and account buttons. Gone on the other
+             sections: the toggles after it sit next to the account button. -->
+        <androidx.leanback.widget.SearchOrbView
+            android:id="@+id/kind_toggle_orb"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:transitionGroup="true"
+            android:layout_marginStart="@dimen/search_bar_right_items_margin"
+            android:nextFocusRight="@id/account_orb"
+            android:nextFocusLeft="@id/quick_toggle_orb"
+            app:searchOrbIcon="@drawable/modern_ic_smart_display"
             app:searchOrbColor="@color/orb_color"
             app:searchOrbBrightColor="@color/orb_bright_color"
             app:searchOrbIconColor="@color/orb_icon_color"
@@ -57,9 +74,9 @@
             android:layout_height="wrap_content"
             android:transitionGroup="true"
             android:layout_marginStart="@dimen/search_bar_right_items_margin"
-            android:nextFocusRight="@id/account_orb"
+            android:nextFocusRight="@id/kind_toggle_orb"
             android:nextFocusLeft="@id/language_orb"
-            app:searchOrbIcon="@drawable/browse_title_old_videos_off"
+            app:searchOrbIcon="@drawable/browse_title_quick_toggles"
             app:searchOrbColor="@color/orb_color"
             app:searchOrbBrightColor="@color/orb_bright_color"
             app:searchOrbIconColor="@color/orb_icon_color"

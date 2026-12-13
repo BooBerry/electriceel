@@ -4,8 +4,6 @@
   <string name="title_search">खोजे</string>
   <string name="header_subscriptions">सदस्यता</string>
   <string name="header_history">इतिहास</string>
-  <string name="history_videos">वीडियो इतिहास</string>
-  <string name="history_shorts">शॉर्ट्स इतिहास</string>
   <string name="header_music">संगीत</string>
   <string name="header_news">समाचार</string>
   <string name="header_gaming">गेमिंग</string>
@@ -169,12 +167,12 @@
   <string name="playback_queue_category_title">प्लेबैक सूची</string>
   <string name="open_playlist">प्लेलिस्ट खोलें</string>
   <string name="search_in_playlist">प्लेलिस्ट में खोजें</string>
-  <string name="search_in_history">इतिहास में खोजें</string>
   <string name="search_box_playlists">प्लेलिस्ट में खोजें</string>
   <string name="search_box_history">इतिहास में खोजें</string>
   <string name="search_box_channels">चैनल खोजें</string>
-  <string name="search_in_subscriptions">सदस्यता में खोजें</string>
   <string name="search_box_subscriptions">सदस्यता में खोजें</string>
+  <string name="search_box_watch_later">बाद में देखें में खोजें</string>
+  <string name="search_box_my_videos">मेरे वीडियो में खोजें</string>
   <string name="repeat_mode_pause_alt">केवल प्लेलिस्ट की वीडियो लगातार चलाये</string>
   <string name="card_auto_scrolled_title">शीर्षक स्वतः स्क्रॉल करें</string>
   <string name="share_link">लिंक साझा करे</string>
@@ -1214,7 +1212,6 @@
   <string name="lb_playback_controls_closed_captioning_disable">क्लोज़्ड कैप्शन अक्षम करें</string>
   <string name="lb_playback_controls_closed_captioning_enable">क्लोज़्ड कैप्शन सक्षम करें</string>
   <string name="my_videos">मेरे वीडियो</string>
-  <string name="my_shorts">मेरे शॉर्ट्स</string>
   <string name="my_videos_shorts">मेरे वीडियो - शॉर्ट्स</string>
   <string name="player_audio_focus">ऑडियो फ़ोकस (अन्य प्लेयर मिलने पर रोकें)</string>
   <string name="paid_content_notification">सशुल्क सामग्री की सूचना</string>

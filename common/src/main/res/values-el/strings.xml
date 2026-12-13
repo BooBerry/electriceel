@@ -4,8 +4,6 @@
   <string name="title_search">Αναζήτηση</string>
   <string name="header_subscriptions">Εγγραφές</string>
   <string name="header_history">Ιστορικό</string>
-  <string name="history_videos">Ιστορικό βίντεο</string>
-  <string name="history_shorts">Ιστορικό Shorts</string>
   <string name="header_music">Μουσική</string>
   <string name="header_news">Ειδήσεις</string>
   <string name="header_gaming">Παιχνίδια</string>
@@ -731,12 +729,12 @@
   <string name="playback_queue_category_title">Ουρά αναπαραγωγής</string>
   <string name="open_playlist">Άνοιγμα λίστας αναπαραγωγής</string>
   <string name="search_in_playlist">Αναζήτηση στη λίστα αναπαραγωγής</string>
-  <string name="search_in_history">Αναζήτηση στο ιστορικό</string>
   <string name="search_box_playlists">Αναζήτηση στη λίστα αναπαραγωγής</string>
   <string name="search_box_history">Αναζήτηση στο ιστορικό</string>
   <string name="search_box_channels">Αναζήτηση καναλιών</string>
-  <string name="search_in_subscriptions">Αναζήτηση στις εγγραφές</string>
   <string name="search_box_subscriptions">Αναζήτηση στις εγγραφές</string>
+  <string name="search_box_watch_later">Αναζήτηση στα «Παρακολούθηση αργότερα»</string>
+  <string name="search_box_my_videos">Αναζήτηση στα βίντεό μου</string>
   <string name="repeat_mode_pause_alt">Συνεχόμενη αναπαραγωγή μόνο στα βίντεο της λίστας αναπαραγωγής</string>
   <string name="subtitle_white_transparent">Λευκό σε διαφανές φόντο</string>
   <string name="player_show_ending_time">Εμφάνιση ώρας λήξης στη μπάρα ελέγχου</string>
@@ -1178,7 +1176,6 @@
   <string name="lb_playback_controls_closed_captioning_disable">Απενεργοποίηση Λεζάντων</string>
   <string name="lb_playback_controls_closed_captioning_enable">Ενεργοποίηση Λεζάντων</string>
   <string name="my_videos">Τα βίντεό μου</string>
-  <string name="my_shorts">Τα Shorts μου</string>
   <string name="my_videos_shorts">Τα βίντεό μου - Shorts</string>
   <string name="player_audio_focus">Εστίαση ήχου (παύση αν ανιχνευθούν άλλα προγράμματα αναπαραγωγής)</string>
   <string name="paid_content_notification">Ειδοποίηση περιεχομένου επί πληρωμή</string>

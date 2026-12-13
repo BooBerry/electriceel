@@ -4,8 +4,6 @@
   <string name="title_search">搜索</string>
   <string name="header_subscriptions">订阅</string>
   <string name="header_history">历史记录</string>
-  <string name="history_videos">视频历史记录</string>
-  <string name="history_shorts">短视频历史记录</string>
   <string name="header_music">音乐</string>
   <string name="header_news">新闻</string>
   <string name="header_gaming">游戏</string>
@@ -113,12 +111,12 @@
   <string name="open_channel">打开频道</string>
   <string name="open_playlist">打开播放列表</string>
   <string name="search_in_playlist">在播放列表中搜索</string>
-  <string name="search_in_history">在历史记录中搜索</string>
   <string name="search_box_playlists">搜索播放列表</string>
   <string name="search_box_history">在历史记录中搜索</string>
   <string name="search_box_channels">搜索频道</string>
-  <string name="search_in_subscriptions">在订阅中搜索</string>
   <string name="search_box_subscriptions">在订阅中搜索</string>
+  <string name="search_box_watch_later">在稍后观看中搜索</string>
+  <string name="search_box_my_videos">在我的视频中搜索</string>
   <string name="not_interested">不感兴趣</string>
   <string name="not_recommend_channel">不推荐此频道</string>
   <string name="you_wont_see_this_video">已从推荐中移除此视频</string>
@@ -1146,7 +1144,6 @@
   <string name="lb_playback_controls_closed_captioning_disable">禁用CC字幕</string>
   <string name="lb_playback_controls_closed_captioning_enable">启用CC字幕</string>
   <string name="my_videos">我的视频</string>
-  <string name="my_shorts">我的短视频</string>
   <string name="my_videos_shorts">我的视频 - 短视频</string>
   <string name="player_audio_focus">音频聚焦（检测到其他播放器时暂停）</string>
   <string name="card_unlocalized_titles">未本地化的视频标题</string>

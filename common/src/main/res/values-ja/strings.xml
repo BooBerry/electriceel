@@ -4,8 +4,6 @@
     <string name="title_search">検索</string>
     <string name="header_subscriptions">登録チャンネル</string>
     <string name="header_history">履歴</string>
-    <string name="history_videos">動画の履歴</string>
-    <string name="history_shorts">ショートの履歴</string>
     <string name="header_music">音楽</string>
     <string name="header_news">ニュース</string>
     <string name="header_gaming">ゲーム</string>
@@ -118,12 +116,12 @@
     <string name="open_channel">チャンネルを開く</string>
     <string name="open_playlist">再生リストを開く</string>
     <string name="search_in_playlist">再生リスト内を検索</string>
-    <string name="search_in_history">履歴内を検索</string>
     <string name="search_box_playlists">再生リストを検索</string>
     <string name="search_box_history">履歴を検索</string>
     <string name="search_box_channels">チャンネルを検索</string>
-    <string name="search_in_subscriptions">登録チャンネル内を検索</string>
     <string name="search_box_subscriptions">登録チャンネルを検索</string>
+    <string name="search_box_watch_later">後で見るを検索</string>
+    <string name="search_box_my_videos">作成した動画を検索</string>
     <string name="not_interested">興味なし</string>
     <string name="not_recommend_channel">チャンネルをおすすめに表示しない</string>
     <string name="you_wont_see_this_video">おすすめから動画が削除されました</string>
@@ -1207,7 +1205,6 @@
     <string name="lb_playback_controls_closed_captioning_disable">字幕を無効化</string>
     <string name="lb_playback_controls_closed_captioning_enable">字幕を有効化</string>
     <string name="my_videos">作成した動画</string>
-    <string name="my_shorts">作成したショート</string>
     <string name="my_videos_shorts">作成した動画 - ショート</string>
     <string name="player_audio_focus">オーディオフォーカス (他のプレーヤーが検出された場合に一時停止)</string>
     <string name="paid_content_notification">課金コンテンツの通知</string>

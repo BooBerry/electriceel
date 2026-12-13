@@ -4,8 +4,6 @@
   <string name="title_search">Haku</string>
   <string name="header_subscriptions">Tilaukset</string>
   <string name="header_history">Historia</string>
-  <string name="history_videos">Videohistoria</string>
-  <string name="history_shorts">Short-videoiden historia</string>
   <string name="header_music">Musiikki</string>
   <string name="header_news">Uutiset</string>
   <string name="header_gaming">Pelit</string>
@@ -378,12 +376,12 @@
   <string name="playback_queue_category_title">Toistojono</string>
   <string name="open_playlist">Avaa soittolista</string>
   <string name="search_in_playlist">Hae soittolistasta</string>
-  <string name="search_in_history">Hae historiasta</string>
   <string name="search_box_playlists">Hae soittolistasta</string>
   <string name="search_box_history">Hae historiasta</string>
   <string name="search_box_channels">Hae kanavia</string>
-  <string name="search_in_subscriptions">Hae tilauksista</string>
   <string name="search_box_subscriptions">Hae tilauksista</string>
+  <string name="search_box_watch_later">Hae Katso myöhemmin -listalta</string>
+  <string name="search_box_my_videos">Hae omista videoista</string>
   <string name="cancel_segment_skip">Peruuta osion ohitus</string>
   <string name="pin_unpin_from_sidebar">Pidä/poista sivuvalikosta</string>
   <string name="pinned_to_sidebar">Lisätty sivuvalikkoon</string>
@@ -1157,7 +1155,6 @@
   <string name="lb_playback_controls_closed_captioning_disable">Poista suljetut tekstitykset käytöstä</string>
   <string name="lb_playback_controls_closed_captioning_enable">Ota käyttöön suljettu tekstitykset</string>
   <string name="my_videos">Omat videoni</string>
-  <string name="my_shorts">Omat Short-videoni</string>
   <string name="my_videos_shorts">Omat videoni - Short-videot</string>
   <string name="player_audio_focus">Äänen tarkennus (tauko, jos muita soittimia havaitaan)</string>
   <string name="paid_content_notification">Maksullista sisältöä koskeva ilmoitus</string>

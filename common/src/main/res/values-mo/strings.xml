@@ -4,8 +4,6 @@
     <string name="title_search">Căutare</string>
     <string name="header_subscriptions">Abonamente</string>
     <string name="header_history">Istoric</string>
-    <string name="history_videos">Istoric videoclipuri</string>
-    <string name="history_shorts">Istoric Shorts</string>
     <string name="header_music">Muzică</string>
     <string name="header_news">Știri</string>
     <string name="header_gaming">Jocuri</string>
@@ -156,12 +154,12 @@
     <string name="player_toggle_speed">Activare/dezactivare viteză</string>
     <string name="open_playlist">Deschideți playlistul</string>
     <string name="search_in_playlist">Căutați în playlist</string>
-    <string name="search_in_history">Căutați în istoric</string>
     <string name="search_box_playlists">Căutați în lista de redare</string>
     <string name="search_box_history">Căutați în istoric</string>
     <string name="search_box_channels">Căutați canale</string>
-    <string name="search_in_subscriptions">Căutați în abonamente</string>
     <string name="search_box_subscriptions">Căutați în abonamente</string>
+    <string name="search_box_watch_later">Căutați în Vizionează mai târziu</string>
+    <string name="search_box_my_videos">Căutați în videoclipurile mele</string>
     <string name="not_recommend_channel">Nu recomanda acest canal</string>
     <string name="you_wont_see_this_channel">Nu vei vedea acest canal în recomandări</string>
     <string name="repeat_mode_pause_alt">Redă continuu numai videoclipuri playlist</string>
@@ -1225,7 +1223,6 @@
     <string name="lb_playback_controls_closed_captioning_disable">Dezactivați subtitrările</string>
     <string name="lb_playback_controls_closed_captioning_enable">Activați subtitrările</string>
     <string name="my_videos">Videoclipurile mele</string>
-    <string name="my_shorts">Shorts-urile mele</string>
     <string name="my_videos_shorts">Videoclipurile mele - Shorts</string>
     <string name="player_audio_focus">Focalizare audio (pauză dacă sunt detectate alte playere)</string>
     <string name="paid_content_notification">Notificare pentru conținut plătit</string>

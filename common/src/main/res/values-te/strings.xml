@@ -5,8 +5,6 @@
     <string name="title_search">వెతకండి</string>
     <string name="header_subscriptions">చందాలు</string>
     <string name="header_history">చరిత్ర</string>
-    <string name="history_videos">వీడియోల చరిత్ర</string>
-    <string name="history_shorts">షార్ట్స్ చరిత్ర</string>
     <string name="header_music">సంగీతం</string>
     <string name="header_news">వార్తలు</string>
     <string name="header_gaming">గేమింగ్</string>
@@ -394,12 +392,12 @@
     <string name="player_toggle_speed">వేగాన్ని ఆన్/ఆఫ్ చేయండి</string>
     <string name="open_playlist">ప్లేలిస్ట్‌ను తెరవండి</string>
     <string name="search_in_playlist">ప్లేలిస్ట్‌లో వెతకండి</string>
-    <string name="search_in_history">చరిత్రలో వెతకండి</string>
     <string name="search_box_playlists">ప్లేజాబితాలో వెతకండి</string>
     <string name="search_box_history">చరిత్రలో వెతకండి</string>
     <string name="search_box_channels">ఛానెల్‌లను వెతకండి</string>
-    <string name="search_in_subscriptions">చందాలలో వెతకండి</string>
     <string name="search_box_subscriptions">చందాలలో వెతకండి</string>
+    <string name="search_box_watch_later">తర్వాత చూడండి జాబితాలో వెతకండి</string>
+    <string name="search_box_my_videos">నా వీడియోలలో వెతకండి</string>
     <string name="not_recommend_channel">ఛానెల్‌ను సిఫార్సు చేయవద్దు</string>
     <string name="you_wont_see_this_channel">సిఫార్సులలో మీరు ఈ ఛానెల్‌ను చూడరు</string>
     <string name="subtitle_white_transparent">పారదర్శక నేపథ్యంపై తెలుపు</string>
@@ -1274,7 +1272,6 @@
     <string name="lb_playback_controls_closed_captioning_disable">క్లోజ్డ్ క్యాప్షనింగ్‌ను నిలిపివేయండి</string>
     <string name="lb_playback_controls_closed_captioning_enable">క్లోజ్డ్ క్యాప్షనింగ్‌ను ప్రారంభించండి</string>
     <string name="my_videos">నా వీడియోలు</string>
-    <string name="my_shorts">నా షార్ట్స్</string>
     <string name="my_videos_shorts">నా వీడియోలు - షార్ట్స్</string>
     <string name="player_audio_focus">ఆడియో ఫోకస్ (ఇతర ప్లేయర్‌లు గుర్తిస్తే పాజ్ చేయండి)</string>
     <string name="paid_content_notification">చెల్లింపు కంటెంట్ నోటిఫికేషన్</string>

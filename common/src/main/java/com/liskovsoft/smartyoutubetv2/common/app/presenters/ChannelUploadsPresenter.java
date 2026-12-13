@@ -5,6 +5,8 @@ import android.content.Context;
 import android.os.SystemClock;
 import android.text.TextUtils;
 
+import androidx.annotation.Nullable;
+
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItem;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemMetadata;
@@ -30,8 +32,8 @@ import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager.OnError;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager.OnMediaGroup;
 import com.liskovsoft.smartyoutubetv2.common.misc.PlaylistOrderKeeper;
 import com.liskovsoft.smartyoutubetv2.common.misc.PlaylistSearch;
+import com.liskovsoft.smartyoutubetv2.common.misc.SectionSearch;
 import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages;
-import com.liskovsoft.youtubeapi.service.data.YouTubeMediaGroup;
 
 import io.reactivex.Observable;
 import io.reactivex.android.schedulers.AndroidSchedulers;
@@ -39,7 +41,9 @@ import io.reactivex.disposables.Disposable;
 import io.reactivex.schedulers.Schedulers;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> implements VideoGroupPresenter {
     private static final String TAG = ChannelUploadsPresenter.class.getSimpleName();
@@ -63,6 +67,8 @@ public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> i
     private String mSearchQuery;
     // The card selected in the playlist before the results took its place
     private int mPlaylistPosition = -1;
+    // The playlists that show their shorts, not their videos (see toggleKind): each one's kind kept while the app runs
+    private final Set<String> mShortsPlaylists = new HashSet<>();
     // Search in playlist of a card of another screen (see searchPlaylist): run once its playlist is open here
     private String mPendingQuery;
     private String mPendingQueryPlaylistId;
@@ -296,6 +302,8 @@ public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> i
                             if (getView() != null) {
                                 getView().showProgressBar(false);
                             }
+
+                            continueGroupIfShort(group);
                         }
                 );
     }
@@ -338,6 +346,10 @@ public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> i
         }
 
         mBaseGroup = mBaseGroup != null ? VideoGroup.from(mBaseGroup, mediaGroup) : VideoGroup.from(mediaGroup);
+        // Of the kind the playlist shows (see toggleKind): its first page filtered once it's made, the next ones as they're added
+        if (mBaseGroup.setKind(getKind())) {
+            mBaseGroup.refilter(null);
+        }
         if (mChannel != null && TextUtils.isEmpty(mBaseGroup.getTitle())) {
             mBaseGroup.setTitle(mChannel.getTitle());
         }
@@ -364,6 +376,7 @@ public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> i
         // Hide loading as long as first group received
         if (!group.isEmpty()) {
             getView().showProgressBar(false);
+            continueGroupIfShort(group);
         } else if (group.hasHiddenVideos()) {
             // Each of its videos is hidden (e.g. a channel's members-only ones): its next page, if it has one, else the loading ends.
             // This load was let go above, its end doesn't hide the loading.
@@ -454,6 +467,105 @@ public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> i
     }
 
     /**
+     * The playlist shown has the Videos/Shorts toggle of Watch later (#196): a playlist that can be searched (see canSearch), not the
+     * uploads of a channel or a mix
+     */
+    public boolean hasKindToggle() {
+        return canSearch();
+    }
+
+    /**
+     * The playlist shown shows its shorts, not its videos (see toggleKind). Its videos at first, each playlist's kind kept while the
+     * app runs.
+     */
+    public boolean isShortsShown() {
+        String playlistId = PlaylistSearch.getSearchablePlaylistId(mChannel);
+
+        return playlistId != null && mShortsPlaylists.contains(playlistId);
+    }
+
+    /**
+     * The Videos/Shorts toggle of the playlist shown (see hasKindToggle): its cards of the other kind, of the pages read so far
+     * without reading them again, the shorts as the Shorts section shows them, then its next pages while the grid has few. The results
+     * of a search go: the next search looks in the kind shown.
+     */
+    public void toggleKind() {
+        String playlistId = PlaylistSearch.getSearchablePlaylistId(mChannel);
+
+        if (playlistId == null || getView() == null) {
+            return;
+        }
+
+        if (!mShortsPlaylists.remove(playlistId)) {
+            mShortsPlaylists.add(playlistId);
+        }
+
+        RxHelper.disposeActions(mSearchAction);
+        mSearchQuery = null;
+        mPlaylistPosition = -1;
+        // The grid of the kind, the search box without a query
+        updateSearchState();
+
+        // Not shown yet: its first page comes of the kind (see update(MediaGroup))
+        if (mBaseGroup == null) {
+            return;
+        }
+
+        if (mBaseGroup.setKind(getKind())) {
+            mBaseGroup.refilter(null);
+        }
+
+        mBaseGroup.setAction(VideoGroup.ACTION_REPLACE);
+        getView().update(mBaseGroup);
+        mBaseGroup.setAction(VideoGroup.ACTION_APPEND);
+        getView().setPosition(0);
+        mBrowseProcessor.process(mBaseGroup);
+        continueGroupIfShort(mBaseGroup);
+    }
+
+    /**
+     * The kind the playlist shows (see toggleKind), or null without the toggle: both
+     */
+    @Nullable
+    private Boolean getKind() {
+        return hasKindToggle() ? isShortsShown() : null;
+    }
+
+    /**
+     * The videos of the kind the playlist shows (see getKind), all of them without the toggle
+     */
+    private List<Video> filterKind(List<Video> videos) {
+        Boolean kind = getKind();
+
+        if (kind == null) {
+            return videos;
+        }
+
+        List<Video> result = new ArrayList<>();
+
+        for (Video video : videos) {
+            if (SectionSearch.isShort(video) == kind) {
+                result.add(video);
+            }
+        }
+
+        return result;
+    }
+
+    /**
+     * A playlist that shows one kind fills its grid: its next pages while it has few cards of that kind, a few pages at most (see
+     * MediaServiceManager.shouldContinueTheGroup). Scrolling to its end reads on. Not past its last page.
+     */
+    private void continueGroupIfShort(VideoGroup group) {
+        MediaGroup lastPage = group != null ? group.getMediaGroup() : null;
+
+        if (getKind() != null && getView() != null && mSearchQuery == null && lastPage != null && lastPage.getNextPageKey() != null
+                && MediaServiceManager.instance().shouldContinueTheGroup(getContext(), group, true)) {
+            continueGroup(group);
+        }
+    }
+
+    /**
      * The query whose results are shown, null while the playlist is
      */
     public String getSearchQuery() {
@@ -477,9 +589,11 @@ public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> i
 
         mSearchAction = getPlaylistVideos(playlistId)
                 .concatMap(playlist -> {
-                    List<Video> found = playlist.find(queryWords);
+                    // Of the kind the playlist shows (see toggleKind)
+                    List<Video> found = filterKind(playlist.find(queryWords));
+                    MediaGroup group = PlaylistSearch.toMediaGroup(found, MediaGroup.TYPE_CHANNEL_UPLOADS);
                     // What hides some of them after a lookup is known before the results are made (see VideoGroup.add)
-                    return mHiddenResolver.resolve(getContext(), Observable.just(toMediaGroup(found)))
+                    return mHiddenResolver.resolve(getContext(), Observable.just(group))
                             .map(resolved -> new Found(playlist, found));
                 })
                 .observeOn(AndroidSchedulers.mainThread())
@@ -636,21 +750,6 @@ public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> i
         return mPlaylistVideos;
     }
 
-    private static MediaGroup toMediaGroup(List<Video> videos) {
-        YouTubeMediaGroup group = new YouTubeMediaGroup(MediaGroup.TYPE_CHANNEL_UPLOADS);
-        List<MediaItem> items = new ArrayList<>();
-
-        for (Video video : videos) {
-            if (video.mediaItem != null) {
-                items.add(video.mediaItem);
-            }
-        }
-
-        group.setMediaItems(items);
-
-        return group;
-    }
-
     /**
      * Taken out of the playlist (e.g. Remove from playlist): out of what a search finds, and of the playlist the results close to
      */
@@ -685,6 +784,7 @@ public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> i
         if (getView() != null) {
             getView().setSearchEnabled(canSearch());
             getView().setSearchQuery(mSearchQuery);
+            getView().setKind(hasKindToggle(), isShortsShown());
         }
     }
 

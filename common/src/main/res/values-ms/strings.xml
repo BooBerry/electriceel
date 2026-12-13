@@ -4,8 +4,6 @@
     <string name="title_search">Cari</string>
     <string name="header_subscriptions">Langganan</string>
     <string name="header_history">Sejarah</string>
-    <string name="history_videos">Sejarah Video</string>
-    <string name="history_shorts">Sejarah Shorts</string>
     <string name="header_music">Muzik</string>
     <string name="header_news">Berita</string>
     <string name="header_gaming">Permainan</string>
@@ -118,12 +116,12 @@
     <string name="open_channel">Buka saluran</string>
     <string name="open_playlist">Buka senarai main</string>
     <string name="search_in_playlist">Cari dalam senarai main</string>
-    <string name="search_in_history">Cari dalam sejarah</string>
     <string name="search_box_playlists">Cari senarai main</string>
     <string name="search_box_history">Cari sejarah</string>
     <string name="search_box_channels">Cari saluran</string>
-    <string name="search_in_subscriptions">Cari dalam langganan</string>
     <string name="search_box_subscriptions">Cari langganan</string>
+    <string name="search_box_watch_later">Cari Tonton kemudian</string>
+    <string name="search_box_my_videos">Cari video saya</string>
     <string name="not_interested">Tidak berminat</string>
     <string name="not_recommend_channel">Jangan syorkan saluran</string>
     <string name="you_wont_see_this_video">Video telah dialih keluar daripada syor</string>
@@ -1214,7 +1212,6 @@
     <string name="lb_playback_controls_closed_captioning_disable">Lumpuhkan Kapsyen Tertutup</string>
     <string name="lb_playback_controls_closed_captioning_enable">Dayakan Kapsyen Tertutup</string>
     <string name="my_videos">Video saya</string>
-    <string name="my_shorts">Shorts saya</string>
     <string name="my_videos_shorts">Video saya - Shorts</string>
     <string name="player_audio_focus">Fokus audio (jeda jika pemain lain dikesan)</string>
     <string name="paid_content_notification">Pemberitahuan kandungan berbayar</string>

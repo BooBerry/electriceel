@@ -4,8 +4,6 @@
     <string name="title_search">Vyhledávání</string>
     <string name="header_subscriptions">Odběry</string>
     <string name="header_history">Historie</string>
-    <string name="history_videos">Historie videí</string>
-    <string name="history_shorts">Historie Shorts</string>
     <string name="header_music">Hudba</string>
     <string name="header_news">Zprávy</string>
     <string name="header_gaming">Hraní</string>
@@ -118,12 +116,12 @@
     <string name="open_channel">Otevřít kanál</string>
     <string name="open_playlist">Otevřít playlist</string>
     <string name="search_in_playlist">Hledat v playlistu</string>
-    <string name="search_in_history">Hledat v historii</string>
     <string name="search_box_playlists">Hledat v playlistu</string>
     <string name="search_box_history">Hledat v historii</string>
     <string name="search_box_channels">Hledat kanály</string>
-    <string name="search_in_subscriptions">Hledat v odběrech</string>
     <string name="search_box_subscriptions">Hledat v odběrech</string>
+    <string name="search_box_watch_later">Hledat v Přehrát později</string>
+    <string name="search_box_my_videos">Hledat v mých videích</string>
     <string name="not_interested">Nemám zájem</string>
     <string name="not_recommend_channel">Nedoporučovat kanál</string>
     <string name="you_wont_see_this_video">Video bylo odebráno z doporučení</string>
@@ -1228,7 +1226,6 @@
     <string name="lb_playback_controls_closed_captioning_disable">Zakázat titulky</string>
     <string name="lb_playback_controls_closed_captioning_enable">Povolit titulky</string>
     <string name="my_videos">Moje videa</string>
-    <string name="my_shorts">Moje Shorts</string>
     <string name="my_videos_shorts">Moje videa - Shorts</string>
     <string name="player_audio_focus">Audio fokus (pozastavit, pokud jsou detekovány jiné přehrávače)</string>
     <string name="paid_content_notification">Upozornění placeného obsahu</string>

@@ -342,5 +342,9 @@ public class ChannelUploadsPresenterSearchTest {
         public void setSearchQuery(@Nullable String query) {
             mQuery = query;
         }
+
+        @Override
+        public void setKind(boolean hasToggle, boolean isShorts) {
+        }
     }
 }

@@ -4,8 +4,6 @@
   <string name="title_search">Cerca</string>
   <string name="header_subscriptions">Subscripcions</string>
   <string name="header_history">Història</string>
-  <string name="history_videos">Història de vídeos</string>
-  <string name="history_shorts">Història de Shorts</string>
   <string name="header_music">Música</string>
   <string name="header_news">Notícies</string>
   <string name="header_gaming">Jocs</string>
@@ -113,12 +111,12 @@
   <string name="open_channel">Obrir Canal</string>
   <string name="open_playlist">Obre la llista de reproducció</string>
   <string name="search_in_playlist">Cerca a la llista de reproducció</string>
-  <string name="search_in_history">Cerca a l\'historial</string>
   <string name="search_box_playlists">Cerca a la llista de reproducció</string>
   <string name="search_box_history">Cerca a l\'historial</string>
   <string name="search_box_channels">Cerca canals</string>
-  <string name="search_in_subscriptions">Cerca a les subscripcions</string>
   <string name="search_box_subscriptions">Cerca a les subscripcions</string>
+  <string name="search_box_watch_later">Cerca a Mira-ho més tard</string>
+  <string name="search_box_my_videos">Cerca als meus vídeos</string>
   <string name="not_interested">No m\'interesa</string>
   <string name="you_wont_see_this_video">El vídeo s\'ha suprimit dels recomanats</string>
   <string name="settings_search">Cerca</string>
@@ -1213,7 +1211,6 @@
   <string name="lb_playback_controls_closed_captioning_disable">Desactiva els subtítols</string>
   <string name="lb_playback_controls_closed_captioning_enable">Activa els subtítols</string>
   <string name="my_videos">Els meus vídeos</string>
-  <string name="my_shorts">Els meus Shorts</string>
   <string name="my_videos_shorts">Els meus vídeos - Curts</string>
   <string name="player_audio_focus">Focus d\'àudio (pausa si es detecten altres reproductors)</string>
   <string name="paid_content_notification">Notificació de contingut de pagament</string>

@@ -26,6 +26,7 @@ import com.liskovsoft.smartyoutubetv2.common.misc.ShortsDateManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.VideoCategoryManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.MembersVideos;
 import com.liskovsoft.smartyoutubetv2.common.misc.StreamedManager;
+import com.liskovsoft.smartyoutubetv2.common.misc.SectionSearch;
 import com.liskovsoft.smartyoutubetv2.common.misc.WatchLaterManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AiSListFilterData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.BlockedChannelData;
@@ -78,6 +79,9 @@ public class VideoGroup {
      * without a reload. Null for a group made of a list of cards, which no filter looks at.
      */
     private List<Video> mAllVideos;
+    // Only the videos of one kind (see setKind): its shorts (true), its other videos (false), or both (null)
+    @Nullable
+    private Boolean mKind;
     // Left out as a video of a row above (see DuplicateFilter): decided once, when it's added
     private final Set<Video> mDuplicates = Collections.newSetFromMap(new IdentityHashMap<>());
     // The videos the service left out of the pages that didn't give them (see MediaGroup.getAllMediaItems)
@@ -907,7 +911,31 @@ public class VideoGroup {
                 || isHiddenWatchLater(video) || isHiddenShow(video) || isHiddenMembers(video) || isHiddenStreamed(video) || isHiddenTopChannel(video)
                 || isHiddenExploreTopic(video)
                 || hasHiddenKeyword(video) || isWatchedSuggestion(video) || isUnsubscribedChannel(video) || isHiddenChannelGroupChannel(video)
-                || isWatchedInChannelGroup(video) || isWatchedInAppHidden(video) || isHiddenOpened(video);
+                || isWatchedInChannelGroup(video) || isWatchedInAppHidden(video) || isHiddenOpened(video) || isOtherKind(video);
+    }
+
+    /**
+     * Only its shorts (true), only its other videos (false), or both (null, as at first), e.g. the Videos/Shorts toggle of a playlist
+     * (see ChannelUploadsPresenter.toggleKind). The ones of the other kind are hidden as by a filter, and show again when it changes:
+     * the group is to be filtered again then (see refilter). Told apart as the grids of a feed split by kind tell them (see
+     * SectionSearch.isShort).
+     * @return it changed
+     */
+    public synchronized boolean setKind(@Nullable Boolean isShorts) {
+        if (Helpers.equals(mKind, isShorts)) {
+            return false;
+        }
+
+        mKind = isShorts;
+
+        return true;
+    }
+
+    /**
+     * Not of the kind the group shows (see setKind). A card without a video is of none: it stays.
+     */
+    private boolean isOtherKind(Video video) {
+        return mKind != null && video.videoId != null && SectionSearch.isShort(video) != mKind;
     }
 
     /**
