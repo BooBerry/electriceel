@@ -189,8 +189,11 @@
   <string name="open_playlist">Odpri seznam predvajanja</string>
   <string name="search_in_playlist">Išči na seznamu predvajanja</string>
   <string name="search_in_history">Išči v zgodovini</string>
-  <string name="search_box_playlists">Išči po seznamih predvajanja</string>
+  <string name="search_box_playlists">Išči na seznamu predvajanja</string>
   <string name="search_box_history">Išči v zgodovini</string>
+  <string name="search_box_channels">Išči kanale</string>
+  <string name="search_in_subscriptions">Išči v naročninah</string>
+  <string name="search_box_subscriptions">Išči v naročninah</string>
   <string name="repeat_mode_pause_alt">Neprekinjeno predvajaj samo videoposnetke s seznama predvajanja</string>
   <string name="subtitle_white_transparent">Beli</string>
   <string name="player_show_ending_time">Prikaži čas zaključka v nadzorni vrstici</string>

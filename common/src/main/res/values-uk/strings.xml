@@ -119,8 +119,11 @@
     <string name="open_playlist">Відкрити плейлист</string>
     <string name="search_in_playlist">Пошук у плейлисті</string>
     <string name="search_in_history">Пошук в історії</string>
-    <string name="search_box_playlists">Пошук у плейлистах</string>
+    <string name="search_box_playlists">Пошук у плейлисті</string>
     <string name="search_box_history">Пошук в історії</string>
+    <string name="search_box_channels">Пошук каналів</string>
+    <string name="search_in_subscriptions">Пошук у підписках</string>
+    <string name="search_box_subscriptions">Пошук у підписках</string>
     <string name="not_interested">Більше не радити</string>
     <string name="not_recommend_channel">Більше не радити канал</string>
     <string name="you_wont_see_this_video">Це відео більше не з\`явиться серед рекомендацій</string>

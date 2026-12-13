@@ -115,6 +115,9 @@
     <string name="search_in_history">ค้นหาในประวัติการเข้าชม</string>
     <string name="search_box_playlists">ค้นหาเพลย์ลิสต์</string>
     <string name="search_box_history">ค้นหาประวัติการเข้าชม</string>
+    <string name="search_box_channels">ค้นหาช่อง</string>
+    <string name="search_in_subscriptions">ค้นหาในการติดตาม</string>
+    <string name="search_box_subscriptions">ค้นหาการติดตาม</string>
     <string name="not_interested">ไม่สนใจ</string>
     <string name="you_wont_see_this_video">วิดีโอถูกลบออกจากการแนะนำ</string>
     <string name="settings_search">ค้นหา</string>

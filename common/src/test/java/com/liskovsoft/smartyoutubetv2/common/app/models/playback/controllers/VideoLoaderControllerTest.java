@@ -567,6 +567,54 @@ public class VideoLoaderControllerTest {
     }
 
     /**
+     * DQCZYZHS #47: a 30 s wait's reload ran 14 s after the video played again, and restarted it. The reload at the end of a wait is
+     * dropped when the video plays before it; another reload isn't.
+     */
+    @Test
+    public void aWaitsReloadIsDroppedWhenTheVideoPlaysBeforeIt() {
+        Video video = video("_HIVkXSExo4");
+        int[] opened = {0};
+        PlaybackView player = stub(PlaybackView.class, Collections.<String, Object>singletonMap("isEngineInitialized", true));
+        TestController controller = new TestController(video) {
+            @Override
+            public PlaybackView getPlayer() {
+                return player;
+            }
+
+            @Override
+            protected PlayerEventListener getMainController() {
+                return (PlayerEventListener) Proxy.newProxyInstance(PlayerEventListener.class.getClassLoader(),
+                        new Class<?>[]{PlayerEventListener.class}, (proxy, method, args) -> {
+                            if ("onNewVideo".equals(method.getName())) {
+                                opened[0]++;
+                            }
+
+                            return method.getReturnType() == boolean.class ? false : null;
+                        });
+            }
+        };
+
+        controller.reloadVideoAfterWait(30_000, PlayerFailure.KIND_STALL);
+        idle(16_000);
+        assertTrue(controller.isFixPending());
+        assertTrue(controller.cancelWaitReload());
+        assertFalse(controller.isFixPending());
+        idle(30_000);
+        assertEquals(0, opened[0]);
+
+        controller.reloadVideo(5_000, PlayerFailure.KIND_STALL);
+        assertFalse("not a wait's", controller.cancelWaitReload());
+        idle(5_000);
+        assertEquals(1, opened[0]);
+
+        // Its time came: run
+        controller.reloadVideoAfterWait(5_000, PlayerFailure.KIND_STALL);
+        idle(5_000);
+        assertEquals(2, opened[0]);
+        assertFalse(controller.cancelWaitReload());
+    }
+
+    /**
      * A key pressed while the error fixer's engine restart waits puts it off till the keys stop (RESTART_AFTER_KEYS_MS), never sooner
      * than it was due, and it's still a fix pending meanwhile. Cancelled, the fixes that end in restart_engine never ran while the user
      * pressed keys (TZGYENAR #2, D5ZZKPFW #1 and #3, EQ82C19S #1; GJ60PAC4 #2 played on the dropping format 17 min after).

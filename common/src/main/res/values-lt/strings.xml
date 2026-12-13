@@ -112,8 +112,11 @@
     <string name="open_playlist">Atidaryti grojaraštį</string>
     <string name="search_in_playlist">Ieškoti grojaraštyje</string>
     <string name="search_in_history">Ieškoti istorijoje</string>
-    <string name="search_box_playlists">Ieškoti grojaraščiuose</string>
+    <string name="search_box_playlists">Ieškoti grojaraštyje</string>
     <string name="search_box_history">Ieškoti istorijoje</string>
+    <string name="search_box_channels">Ieškoti kanalų</string>
+    <string name="search_in_subscriptions">Ieškoti prenumeratose</string>
+    <string name="search_box_subscriptions">Ieškoti prenumeratose</string>
     <string name="not_interested">Nedomina</string>
     <string name="you_wont_see_this_video">Vaizdo įrašas pašalintas iš rekomenduojamų</string>
     <string name="settings_search">Paieška</string>

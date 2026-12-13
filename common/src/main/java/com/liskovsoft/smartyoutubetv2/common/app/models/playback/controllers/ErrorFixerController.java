@@ -128,6 +128,12 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
      */
     private static final long NETWORK_RELOAD_WINDOW_MS = 5 * 60_000;
     /**
+     * A stall that nothing tells the connections of is the network's this long after the video's loads failed on their connection
+     * (see #getNetworkErrorAgoMs)
+     */
+    @VisibleForTesting
+    static final long NETWORK_TROUBLE_MS = 5 * 60_000;
+    /**
      * The clients one video is moved to for its connection failing on each, before it waits for the network where it is (see
      * applyConnectionLapEnd): as a refused one's (see MAX_FORBIDDEN_PICKS)
      */
@@ -435,6 +441,12 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
     private int mNetworkErrorReloads;
     private long mNetworkErrorReloadMs;
     /**
+     * The video whose loads last failed on their connection or broke (see #applyNetworkErrorReload), and when (elapsed realtime, 0 for
+     * never): whether or not a reload was made for it
+     */
+    private String mConnectionErrorVideoId;
+    private long mConnectionErrorMs;
+    /**
      * The video moved from client to client for its connection failing on each before it played, and how many times (see
      * applyConnectionLapEnd); the video the user was told its servers can't be reached
      */
@@ -467,6 +479,10 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
      * The video reloaded once for a first segment that never came (see runLongBufferingAction)
      */
     private String mStuckLoadVideoId;
+    /**
+     * The video reloaded once for a crawl after a long fast play (see #isCrawlAfterFastPlay): lowered when it crawls again
+     */
+    private String mCrawlReloadVideoId;
     /**
      * A network wait's reload is to come: it runs as soon as a network comes back (see #waitForNetwork)
      */
@@ -532,6 +548,10 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
      */
     @Nullable
     private String mDecoderMemoryVideoId;
+    /**
+     * The video whose AVC decoder couldn't be made or started, the decoders released for it (see isDecoderUnavailable): once a video
+     */
+    private String mDecoderAvcVideoId;
     /**
      * A start that never played buffers with its loading held back and its video decoder showing nothing: its stall is called now
      * (see checkHeldLoad)
@@ -1032,6 +1052,14 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             mVideoLoaderController.reloadVideo(0, failure.getKind());
             return;
         }
+        // One load crawls after a long play on fast ones (see FormatAttempts#isFastOverLongPlay): reloaded on new requests first, not
+        // lowered to the crawl's speed (8PPXEJY1 #2: 1080p lowered to 360p, which loaded at 14.8 Mbps). Lowered if it crawls again.
+        if (isTooSlow && isCrawlAfterFastPlay()) {
+            failure.action("crawl_reload").action("reload_video");
+            mVideoLoaderController.reloadVideo(0, failure.getKind());
+            return;
+        }
+
         // Lowered in the player that plays, as #applyDisplaySizeLowering does, not by an engine restart: AX3FKJJ1 #5's restart for a
         // 5 s stall took a 2322 ms start of its own and dropped 17 s of buffered audio, and the user left 1.3 s into it
         FormatItem lower = isTooSlow ? lowerVideoFormatToThroughput() : isBeyondDecoder ? lowerVideoFormat(Integer.MAX_VALUE) : null;
@@ -1747,6 +1775,17 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
                     failure.action("too_slow_for_minimum");
                     tellTooSlowForMinimum();
                     delayMs = mStallRetries.next(getVideo().videoId);
+                } else if (lookup == Connections.Lookup.UNKNOWN && getNetworkErrorAgoMs() >= 0) {
+                    // Nothing tells of its connections (the default and Cronet engines tell nothing, see Connections#getLookup), and
+                    // the video's loads failed on their connection a short while ago: a hang of the network's, not the client's.
+                    // PEXG2QKG #10: on the default engine, 42 s after the video's network reload for a connect timeout, minutes after
+                    // five network waits, the stall moved it to VISIONOS, which stalled again 19 s later. The waits alone don't count:
+                    // a stall after an outage's end is the client's (see outage_end_reload).
+                    failure.action("network_wait");
+                    failure.detail("networkErrorAgoMs", getNetworkErrorAgoMs());
+                    undoStallClientSwitch(failure);
+                    waitForNetwork();
+                    delayMs = mStallRetries.next(getVideo().videoId);
                 } else {
                     // Also, some clients like ANDROID_REEL may just hang at start. The next client for this video only, as a SABR
                     // refusal's (see applySabrProtocolErrorAction): N888ND4C #4 switched the whole run off TV's SABR for a start that
@@ -1785,9 +1824,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
                 failure.action("network_wait");
                 undoStallClientSwitch(failure);
                 waitForNetwork();
-                long delayMs = mStallRetries.next(getVideo() != null ? getVideo().videoId : null);
-                failure.action(delayed("reload_video", delayMs));
-                mVideoLoaderController.reloadVideo((int) delayMs, failure.getKind());
+                reloadLater(failure, mStallRetries.next(getVideo() != null ? getVideo().videoId : null));
             } else if (lowerVideoQualityToThroughput()) {
                 // The connection can't keep up with this format right now. For this video only.
                 failure.action("lower_quality").action("restart_engine");
@@ -1796,6 +1833,12 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
                 failure.action("reload_video");
                 mVideoLoaderController.reloadVideo(failure.getKind());
             }
+        } else if (isOfflineVideo() && isConnectionTooSlow(failure) && isCrawlAfterFastPlay()) {
+            // The first stall, and one load crawls after a long play on fast ones (see FormatAttempts#isFastOverLongPlay): the
+            // connection's, reloaded on new requests. P7RH14PQ #1: 13m28s at 43.6 Mbps of an 18.6 Mbps 4K, then one load at 240 kbps,
+            // lowered to 360p; the user put 4K back and it played at 17 Mbps. Lowered below if it crawls again.
+            failure.action("crawl_reload").action("reload_video");
+            mVideoLoaderController.reloadVideo(0, failure.getKind());
         } else if (isOfflineVideo() && isConnectionTooSlow(failure) && lowerVideoQualityToThroughput()) {
             // The first stall, and its loads came slower than the format plays: a reload loads the same format as slowly (7QAT714C
             // #1: 4K at 9.9 Mbps of a 15.3 Mbps format, its reload didn't play in 5 s and the user left; #3: 4K at 15.4 of 26.0, the
@@ -2209,8 +2252,12 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         mBufferingDetector.onStopBuffering();
         stopBufferingChecks();
         endLiveHeadStand("played");
-        // It plays: no network to wait for
+        // It plays: no network to wait for, and no reload at the end of the wait (see reloadLater)
         stopNetworkWait();
+
+        if (mVideoLoaderController.cancelWaitReload()) {
+            Log.d(TAG, "Plays again: the reload at the end of the wait is dropped");
+        }
         // A source failure after this tells the loads that failed since (see addSourceErrorDetails)
         LoadErrors.onPlay();
         mSabrErrorFixAttempts = 0;
@@ -2326,6 +2373,8 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             mPickDropVideoId = null;
             mSessionReloadVideoId = null;
             mDecoderMemoryVideoId = null;
+            mDecoderAvcVideoId = null;
+            mCrawlReloadVideoId = null;
             // After its fallbacks are cleared: the line's cap is the video's starting limit
             applyLineCap(item);
         }
@@ -3325,6 +3374,8 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         }
 
         long nowMs = SystemClock.elapsedRealtime();
+        mConnectionErrorVideoId = video.videoId;
+        mConnectionErrorMs = nowMs;
 
         if (!Helpers.equals(video.videoId, mNetworkErrorVideoId) || nowMs - mNetworkErrorReloadMs > NETWORK_RELOAD_WINDOW_MS) {
             mNetworkErrorVideoId = video.videoId;
@@ -3442,6 +3493,22 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
 
         mIsNetworkWaiting = true;
         NetworkReturn.addListener(context, mNetworkReturnListener);
+    }
+
+    /**
+     * How long ago the video's loads last failed on their connection (see #applyNetworkErrorReload): -1 when longer than
+     * NETWORK_TROUBLE_MS, never, or another video's
+     */
+    private long getNetworkErrorAgoMs() {
+        Video video = getVideo();
+
+        if (video == null || mConnectionErrorMs <= 0 || !Helpers.equals(video.videoId, mConnectionErrorVideoId)) {
+            return -1;
+        }
+
+        long agoMs = SystemClock.elapsedRealtime() - mConnectionErrorMs;
+
+        return agoMs <= NETWORK_TROUBLE_MS ? agoMs : -1;
     }
 
     private void stopNetworkWait() {
@@ -3940,12 +4007,22 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             showMessage = false;
             tellSubtitlesOff(getVideo());
         } else if (type == PlayerEventListener.ERROR_TYPE_RENDERER && rendererIndex == PlayerEventListener.RENDERER_INDEX_VIDEO
-                && isDecoderOutOfMemory(error) && getVideo() != null && !Helpers.equals(getVideo().videoId, mDecoderMemoryVideoId)) {
-            // No memory for the decoder (CodecException 0xfffffff4), once a video: the player before still holds one (a reload keeps
-            // the decoders, see ExoPlayerController#resetPlayerState), and the engine's restart below releases them all. The same
-            // format again, before anything is given up. ZN893J9B #1, #45, #51, #54: 4K VP9 failed so right after a client or format
-            // change, and the video went on as AVC 1080p on a TV that had played 4K 187 times.
+                && isDecoderUnavailable(error) && getVideo() != null && !Helpers.equals(getVideo().videoId, mDecoderMemoryVideoId)) {
+            // No memory for the decoder (CodecException 0xfffffff4), or it failed to start ("start failed"), once a video: the player
+            // before still holds one (a reload keeps the decoders, see ExoPlayerController#resetPlayerState), and the engine's restart
+            // below releases them all. The same format again, before anything is given up. ZN893J9B #1, #45, #51, #54: 4K VP9 failed
+            // so right after a client or format change, and the video went on as AVC 1080p on a TV that had played 4K 187 times.
+            // 7QXAA7J8 #36: 4K VP9 failed to start after the user's audio picks, 38 s into its play.
             mDecoderMemoryVideoId = getVideo().videoId;
+            failure.action("release_decoders");
+            showMessage = false;
+        } else if (type == PlayerEventListener.ERROR_TYPE_RENDERER && rendererIndex == PlayerEventListener.RENDERER_INDEX_VIDEO
+                && isDecoderUnavailable(error) && isVideoAvc() && getVideo() != null
+                && !Helpers.equals(getVideo().videoId, mDecoderAvcVideoId)) {
+            // AVC, the fallback below, can't be made or started either, once a video: falling back to AVC from AVC reloads with the
+            // decoders kept, and it failed the same way. 7QXAA7J8 #37-#38: AVC 1080p failed to start 16 times in 17 s, a temp_video_avc
+            // reload each time, after the 4K VP9 that failed to start was left with its decoder. The engine's restart releases them.
+            mDecoderAvcVideoId = getVideo().videoId;
             failure.action("release_decoders");
             showMessage = false;
         } else if (type == PlayerEventListener.ERROR_TYPE_RENDERER && rendererIndex == PlayerEventListener.RENDERER_INDEX_VIDEO) {
@@ -4056,6 +4133,39 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             failure.action("reload_video");
             mVideoLoaderController.reloadVideo(failure.getKind());
         }
+    }
+
+    /**
+     * The decoder couldn't be made or started: no memory for it (see #isDecoderOutOfMemory), or "CodecException: start failed" in the
+     * error's causes, a hardware instance still held (7QXAA7J8 #36-#38)
+     */
+    @VisibleForTesting
+    static boolean isDecoderUnavailable(@Nullable Throwable error) {
+        if (isDecoderOutOfMemory(error)) {
+            return true;
+        }
+
+        int depth = 0;
+
+        for (Throwable cause = error; cause != null && depth < 10; cause = cause.getCause(), depth++) {
+            String text = cause.toString();
+
+            if (text.contains("CodecException") && text.contains("start failed")) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * The video format playing is AVC (H.264): the one the decoder fallback goes to (see temp_video_avc)
+     */
+    private boolean isVideoAvc() {
+        FormatItem video = getPlayer() != null ? getPlayer().getVideoFormat() : null;
+        Format format = video != null && video.getTrack() != null ? video.getTrack().format : null;
+
+        return format != null && (MimeTypes.VIDEO_H264.equals(format.sampleMimeType) || format.codecs != null && format.codecs.startsWith("avc"));
     }
 
     /**
@@ -4491,11 +4601,11 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
     }
 
     /**
-     * The video loaded again, after the wait (see RetryBackoff)
+     * The video loaded again, after the wait (see RetryBackoff), unless it plays before (see onPlay)
      */
     private void reloadLater(PlayerFailure failure, long delayMs) {
         failure.action(delayed("reload_video", delayMs));
-        mVideoLoaderController.reloadVideo((int) delayMs, failure.getKind());
+        mVideoLoaderController.reloadVideoAfterWait((int) delayMs, failure.getKind());
     }
 
     /**
@@ -5451,6 +5561,22 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         }
 
         return FormatAttempts.isTooSlow();
+    }
+
+    /**
+     * The video's loads crawl after a long play on fast ones (see FormatAttempts#isFastOverLongPlay), the first time for the video:
+     * reloaded rather than lowered. Counted when true.
+     */
+    private boolean isCrawlAfterFastPlay() {
+        Video video = getVideo();
+
+        if (video == null || Helpers.equals(video.videoId, mCrawlReloadVideoId) || !FormatAttempts.isFastOverLongPlay()) {
+            return false;
+        }
+
+        mCrawlReloadVideoId = video.videoId;
+
+        return true;
     }
 
     /**

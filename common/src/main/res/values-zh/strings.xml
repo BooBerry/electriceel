@@ -116,6 +116,9 @@
   <string name="search_in_history">在历史记录中搜索</string>
   <string name="search_box_playlists">搜索播放列表</string>
   <string name="search_box_history">在历史记录中搜索</string>
+  <string name="search_box_channels">搜索频道</string>
+  <string name="search_in_subscriptions">在订阅中搜索</string>
+  <string name="search_box_subscriptions">在订阅中搜索</string>
   <string name="not_interested">不感兴趣</string>
   <string name="not_recommend_channel">不推荐此频道</string>
   <string name="you_wont_see_this_video">已从推荐中移除此视频</string>

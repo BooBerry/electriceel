@@ -576,6 +576,36 @@ public class ErrorFixerControllerTest {
     }
 
     /**
+     * PEXG2QKG #10: on the default engine (nothing told of its connections), 42 s after the video's network reload for a timeout, the
+     * stall moved the video to VISIONOS, which stalled again 19 s later. The network's: waited for. Past NETWORK_TROUBLE_MS, the
+     * outage's end once, then the client's again.
+     */
+    @Test
+    public void aStallSoonAfterTheVideosConnectionFailedWaitsForTheNetwork() throws Exception {
+        getTweaks().setPreferredDnsType(PlayerTweaksData.DNS_TYPE_GOOGLE);
+        TestController controller = new TestController(video("KyJbRK5scK8"), "TV");
+        controller.mNextClient = "VISIONOS";
+        // Its start's connect timed out (#8)
+        controller.onEngineError(PlayerEventListener.ERROR_TYPE_SOURCE, PlayerEventListener.RENDERER_INDEX_UNKNOWN, unableToConnect());
+        assertEquals("network_reload 1/3", getActions(getLastEvent()).get(0));
+
+        org.robolectric.shadows.ShadowSystemClock.advanceBy(Duration.ofSeconds(42));
+        controller.onLongBuffering();
+
+        JSONObject event = getLastEvent();
+        assertEquals(Arrays.asList("network_wait", "reload_video"), getActions(event));
+        assertEquals(42_000, event.getJSONObject("details").getLong("networkErrorAgoMs"));
+
+        org.robolectric.shadows.ShadowSystemClock.advanceBy(Duration.ofMillis(ErrorFixerController.NETWORK_TROUBLE_MS));
+        controller.onLongBuffering();
+        assertEquals(Arrays.asList("outage_end_reload", "reload_video"), getActions(getLastEvent()));
+
+        org.robolectric.shadows.ShadowSystemClock.advanceBy(Duration.ofMinutes(1));
+        controller.onLongBuffering();
+        assertEquals(Arrays.asList("client_for_video:VISIONOS", "reload_video"), getActions(getLastEvent()));
+    }
+
+    /**
      * V5MZD2W1 #10: the video waited for the network, then stalled as it came back, its loads crawling: the outage's end, reloaded with
      * the same client once (the stall switched the client, and the next 27 starts went to TV_SAMSUNG). Its next stall is the client's.
      */
@@ -3795,6 +3825,43 @@ public class ErrorFixerControllerTest {
         assertFalse(ErrorFixerController.isDecoderOutOfMemory(new IllegalStateException("Decoder init failed",
                 new IllegalStateException("Error 0x80001001"))));
         assertFalse(ErrorFixerController.isDecoderOutOfMemory(null));
+    }
+
+    /**
+     * 7QXAA7J8 #36-#38: 4K VP9 failed to start ("CodecException: start failed"), fell back to AVC with the reload that keeps the
+     * decoders, and AVC 1080p failed to start 16 times in 17 s, each time falling back to AVC again. A start that failed is released as
+     * no memory is, once a video; AVC that fails so is released once too, before falling back to AVC from it.
+     */
+    @Test
+    public void aDecoderThatFailedToStartIsReleasedAndAvcIsntFallenBackToFromAvc() throws Exception {
+        Exception error = new IllegalStateException("Decoder init failed: c2.amlogic.vp9.decoder",
+                new IllegalStateException("android.media.MediaCodec$CodecException: start failed"));
+        TestController vp9 = new TestController(video("91zgVGZj06o"), "TV");
+
+        vp9.onEngineError(PlayerEventListener.ERROR_TYPE_RENDERER, PlayerEventListener.RENDERER_INDEX_VIDEO, error);
+        assertEquals(Arrays.asList("release_decoders", "restart_engine"), getActions(getLastEvent()));
+        vp9.onEngineError(PlayerEventListener.ERROR_TYPE_RENDERER, PlayerEventListener.RENDERER_INDEX_VIDEO, error);
+        assertEquals("temp_video_avc", getActions(getLastEvent()).get(0));
+
+        MediaTrack track = MediaTrack.forRendererIndex(TrackSelectorManager.RENDERER_INDEX_VIDEO);
+        track.format = Format.createVideoSampleFormat("137", MimeTypes.VIDEO_H264, "avc1.640028", 4_000_000, Format.NO_VALUE, 1920, 1080,
+                30, null, null);
+        FormatItem avc = ExoFormatItem.from(track);
+        TestController controller = new TestController(video("91zgVGZj06o"), Collections.singletonList(avc), avc);
+        Exception avcError = new IllegalStateException("Decoder init failed: c2.amlogic.avc.decoder",
+                new IllegalStateException("android.media.MediaCodec$CodecException: start failed"));
+
+        // The first is the video's memory release; then AVC's own, once
+        controller.onEngineError(PlayerEventListener.ERROR_TYPE_RENDERER, PlayerEventListener.RENDERER_INDEX_VIDEO, avcError);
+        assertEquals(Arrays.asList("release_decoders", "restart_engine"), getActions(getLastEvent()));
+        controller.onEngineError(PlayerEventListener.ERROR_TYPE_RENDERER, PlayerEventListener.RENDERER_INDEX_VIDEO, avcError);
+        assertEquals(Arrays.asList("release_decoders", "restart_engine"), getActions(getLastEvent()));
+        controller.onEngineError(PlayerEventListener.ERROR_TYPE_RENDERER, PlayerEventListener.RENDERER_INDEX_VIDEO, avcError);
+        assertEquals("temp_video_avc", getActions(getLastEvent()).get(0));
+
+        assertTrue(ErrorFixerController.isDecoderUnavailable(avcError));
+        assertFalse(ErrorFixerController.isDecoderUnavailable(new IllegalStateException("Decoder init failed",
+                new IllegalStateException("Error 0x80001001"))));
     }
 
     private void assertTunnelingOffWithoutARestart(String kind, PlayerFailure failure) throws Exception {

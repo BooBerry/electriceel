@@ -121,6 +121,9 @@
     <string name="search_in_history">Cari dalam sejarah</string>
     <string name="search_box_playlists">Cari senarai main</string>
     <string name="search_box_history">Cari sejarah</string>
+    <string name="search_box_channels">Cari saluran</string>
+    <string name="search_in_subscriptions">Cari dalam langganan</string>
+    <string name="search_box_subscriptions">Cari langganan</string>
     <string name="not_interested">Tidak berminat</string>
     <string name="not_recommend_channel">Jangan syorkan saluran</string>
     <string name="you_wont_see_this_video">Video telah dialih keluar daripada syor</string>

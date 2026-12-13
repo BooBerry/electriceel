@@ -561,10 +561,19 @@ public final class MainThreadHolds {
             sDispatching = line.substring(DISPATCHING.length());
         } else if (line.startsWith(FINISHED) && sDispatchMs >= 0) {
             long heldMs = sClock.now() - sDispatchMs;
+            boolean isRxTask = sDispatching != null && sDispatching.contains(MainThreadRxTasks.SCHEDULED_RUNNABLE);
 
             if (heldMs >= MIN_HOLD_MS) {
                 sRecentHolds.addLast(new long[]{sClock.now(), heldMs});
                 pruneRecentHolds(sClock.now());
+                // An Rx task's: which one, as the looper says only Rx's runnable (see MainThreadRxTasks). Only a hold's: it's looked up.
+                String rxTask = isRxTask ? MainThreadRxTasks.takeLast() : null;
+
+                if (rxTask != null) {
+                    sDispatching = sDispatching + " (" + rxTask + ")";
+                }
+            } else if (isRxTask) {
+                MainThreadRxTasks.clearLast();
             }
 
             if (sIsWatching && sDispatchMs >= sPreparedMs && heldMs > sLongestMs) {

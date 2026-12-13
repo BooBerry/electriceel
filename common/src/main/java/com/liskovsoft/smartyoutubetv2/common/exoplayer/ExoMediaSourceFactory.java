@@ -26,6 +26,7 @@ import com.google.android.exoplayer2.source.hls.HlsMediaSource;
 import com.google.android.exoplayer2.source.sabr.DefaultSabrChunkSource;
 import com.google.android.exoplayer2.source.sabr.SabrChunkSource;
 import com.google.android.exoplayer2.source.sabr.SabrMediaSource;
+import com.google.android.exoplayer2.source.sabr.parser.misc.SabrExtractorInput;
 import com.google.android.exoplayer2.source.sabr.manifest.SabrManifest;
 import com.google.android.exoplayer2.source.sabr.manifest.SabrManifestParser;
 import com.google.android.exoplayer2.source.smoothstreaming.DefaultSsChunkSource;
@@ -104,6 +105,12 @@ public class ExoMediaSourceFactory {
      */
     public static void installSabrLiveHead() {
         SabrLiveHeadFetcher.install();
+    }
+
+    static {
+        // The SABR init answer kept whole while new connections are slow: its connection is the first media chunk's then (see
+        // AdaptiveReadTimeout#isConnectSlow)
+        SabrExtractorInput.setInitReadPolicy(AdaptiveReadTimeout::isConnectSlow);
     }
 
     public ExoMediaSourceFactory(Context context) {

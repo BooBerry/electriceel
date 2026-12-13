@@ -46,6 +46,29 @@ public class AdaptiveReadTimeoutTest {
         AdaptiveReadTimeout.sClock = android.os.SystemClock::elapsedRealtime;
     }
 
+    /**
+     * Z6EFKABX 17:05:09: connects of 2.8-4.2 s at a start, then three answers cut at 4.0 s, each opened before the first of them timed
+     * out. A slow connect gives the long limit to the requests after it, and keeps the SABR init answer's connection (see
+     * SabrExtractorInput#setInitReadPolicy), for a while.
+     */
+    @Test
+    public void aSlowConnectGivesTheLongLimitAndKeepsTheInitConnectionForAWhile() throws Exception {
+        AdaptiveReadTimeout.onConnected(AdaptiveReadTimeout.SLOW_CONNECT_MS - 1);
+        assertFalse(AdaptiveReadTimeout.isStretched());
+        assertFalse(AdaptiveReadTimeout.isConnectSlow());
+
+        AdaptiveReadTimeout.onConnected(3_056);
+        assertTrue(AdaptiveReadTimeout.isStretched());
+        assertTrue(AdaptiveReadTimeout.isConnectSlow());
+        DataSource source = AdaptiveReadTimeout.wrap(() -> mShort, () -> mLong, 4_000).createDataSource();
+        source.open(SPEC);
+        assertEquals(1, mLong.mOpens);
+
+        mNow[0] += AdaptiveReadTimeout.KEEP_MS + 1;
+        assertFalse(AdaptiveReadTimeout.isStretched());
+        assertFalse(AdaptiveReadTimeout.isConnectSlow());
+    }
+
     @Test
     public void aTimeoutGivesTheLongLimitForAWhile() throws Exception {
         DataSource source = AdaptiveReadTimeout.wrap(() -> mShort, () -> mLong, 4_000).createDataSource();

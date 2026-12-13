@@ -12,9 +12,11 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.util.ArrayDeque;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * How a video's play went on from its start (see VideoStarts): how long it played, each time it was paused and what asked for it, and
@@ -85,6 +87,11 @@ public final class Plays {
      * video.
      */
     public static final String NEXT_WAIT_NONE = "none";
+    /**
+     * The next video was waited for: the metadata never came (asked again till none was due), and the card after the video in the row it
+     * was opened from opened instead (see VideoLoaderController#pollNextVideo)
+     */
+    public static final String NEXT_WAIT_ROW = "row";
     /**
      * A load of the video's comments (see CommentsController): the panel's first page
      */
@@ -1170,15 +1177,17 @@ public final class Plays {
     }
 
     /**
-     * {"count", "requests": [see NextRequests#toJson]}
+     * {"count", "requests": [see NextRequests#toJson]}. A body is whole the first time its start comes, its start only after that:
+     * YA5NJ51X's play got the same refusal page up to 5 times, and 100 plays of 20 such would be 6 MB.
      */
     private static JSONObject toJson(NextLog log) throws JSONException {
         JSONObject result = new JSONObject();
         result.put("count", log.count);
         JSONArray requests = new JSONArray();
+        Set<String> bodyStarts = new HashSet<>();
 
         for (NextRequests.Request request : log.requests) {
-            requests.put(NextRequests.toJson(request));
+            requests.put(NextRequests.toJson(request, request.body != null && bodyStarts.add(NextRequests.shortBody(request.body))));
         }
 
         result.put("requests", requests);

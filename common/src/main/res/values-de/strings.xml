@@ -119,8 +119,11 @@
     <string name="open_playlist">Wiedergabeliste öffnen</string>
     <string name="search_in_playlist">In Wiedergabeliste suchen</string>
     <string name="search_in_history">Im Verlauf suchen</string>
-    <string name="search_box_playlists">Wiedergabelisten durchsuchen</string>
+    <string name="search_box_playlists">Wiedergabeliste durchsuchen</string>
     <string name="search_box_history">Verlauf durchsuchen</string>
+    <string name="search_box_channels">Kanäle suchen</string>
+    <string name="search_in_subscriptions">In Abos suchen</string>
+    <string name="search_box_subscriptions">Abos durchsuchen</string>
     <string name="not_interested">Kein Interesse</string>
     <string name="not_recommend_channel">Kanal nicht empfehlen</string>
     <string name="you_wont_see_this_video">Video wurde aus den Empfehlungen entfernt</string>

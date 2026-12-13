@@ -119,8 +119,11 @@
   <string name="open_playlist">ფლეილისტის გახსნა</string>
   <string name="search_in_playlist">ძებნა ფლეილისტში</string>
   <string name="search_in_history">ძებნა ისტორიაში</string>
-  <string name="search_box_playlists">ძებნა ფლეილისტებში</string>
+  <string name="search_box_playlists">ძებნა ფლეილისტში</string>
   <string name="search_box_history">ძებნა ისტორიაში</string>
+  <string name="search_box_channels">არხების ძებნა</string>
+  <string name="search_in_subscriptions">ძებნა გამოწერებში</string>
+  <string name="search_box_subscriptions">ძებნა გამოწერებში</string>
   <string name="not_interested">არ მაინტერესებს</string>
   <string name="not_recommend_channel">არხი რეკომენდაირებული არ არის</string>
   <string name="you_wont_see_this_video">ვიდეო ამოღებულია რეკომენდებული სიიდან</string>

@@ -868,6 +868,46 @@ public class FormatAttemptsTest {
     }
 
     /**
+     * P7RH14PQ #1: 13m28s at 43.6 Mbps of an 18.6 Mbps 4K, then one load crawled and the video was lowered to 360p. Past 10 minutes on
+     * loads half again as fast as the format or more, a crawl is one connection's (see ErrorFixerController#isCrawlAfterFastPlay).
+     */
+    @Test
+    public void aLongPlayOnLoadsHalfAgainAsFastIsFastOverIt() {
+        long[] now = {1_000_000};
+        FormatAttempts.sClock = () -> now[0];
+        LoadsInFlight.reset();
+        FormatAttempts.onNewVideo(getContext(), "Wr4er9npv5c");
+        FormatAttempts.onPrepare();
+        FormatAttempts.onTracks(videoOfBitrate(18_600_000), FormatItem.AUDIO_HQ_MP4A);
+        FormatAttempts.onPlaying(true);
+        // 43,600 kbps of an 18,600 kbps format
+        FormatAttempts.onLoad(5_450_000, 1_000, true, false, -1, 5_000, true);
+
+        now[0] += 10 * 60_000 - 1;
+        assertFalse(FormatAttempts.isFastOverLongPlay());
+        now[0] += 1;
+        assertTrue(FormatAttempts.isFastOverLongPlay());
+    }
+
+    /**
+     * Under half again as fast (27,200 kbps of 18,600): the line may not keep up, lowered as before
+     */
+    @Test
+    public void aLongPlayOnLoadsLessThanHalfAgainAsFastIsntFastOverIt() {
+        long[] now = {1_000_000};
+        FormatAttempts.sClock = () -> now[0];
+        LoadsInFlight.reset();
+        FormatAttempts.onNewVideo(getContext(), "Wr4er9npv5c");
+        FormatAttempts.onPrepare();
+        FormatAttempts.onTracks(videoOfBitrate(18_600_000), FormatItem.AUDIO_HQ_MP4A);
+        FormatAttempts.onPlaying(true);
+        FormatAttempts.onLoad(3_400_000, 1_000, true, false, -1, 5_000, true);
+
+        now[0] += 20 * 60_000;
+        assertFalse(FormatAttempts.isFastOverLongPlay());
+    }
+
+    /**
      * The buffer doesn't wait for a subtitle's load: one that finished doesn't make the video's and the audio's that stopped go on
      */
     @Test

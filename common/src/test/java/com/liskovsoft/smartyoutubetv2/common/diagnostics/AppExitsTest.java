@@ -141,7 +141,8 @@ public class AppExitsTest {
     }
 
     /**
-     * Before Android 11 no exit is kept: the last state the process before saved, with how long ago. With none before this one, nothing.
+     * Before Android 11 no exit is kept: said so, with the last state the process before saved, how long ago and how long it had run
+     * (SVSS1QSG: a heap at 250 of 256 MB, and nothing told how its process ended). With none before this one, nothing.
      */
     @Test
     public void beforeAndroid11ThePreviousExitIsTheLastStateSaved() throws Exception {
@@ -160,9 +161,10 @@ public class AppExitsTest {
         AppExits.recordNew(getContext());
         JSONObject previous = AppExits.describePreviousExit(getContext());
 
-        assertFalse(previous.has("reason"));
+        assertEquals(AppExits.REASON_NOT_TOLD, previous.getString("reason"));
         assertTrue(previous.getJSONObject("lastState").getBoolean("playing"));
         assertAgo(13_000, previous.getJSONObject("lastState").getLong("savedAgoMs"));
+        assertTrue(previous.getJSONObject("lastState").getLong("upMs") >= 0);
     }
 
     /**

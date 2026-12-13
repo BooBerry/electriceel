@@ -23,6 +23,7 @@ import org.robolectric.shadows.ShadowLooper;
 import org.robolectric.shadows.ShadowToast;
 
 import java.io.File;
+import java.net.SocketTimeoutException;
 import java.net.UnknownHostException;
 import java.util.Collections;
 import java.time.Duration;
@@ -50,6 +51,8 @@ public class AppUpdatePresenterTest {
 
     @After
     public void tearDown() {
+        // Its retries and its network listener (see NetworkReturn), which are static
+        mPresenter.stopForceCheck();
         AppUpdatePresenter.unhold();
         PlayerFailureLog.useForTesting(null);
     }
@@ -186,6 +189,64 @@ public class AppUpdatePresenterTest {
     }
 
     /**
+     * 5CA221GC #1, W89EXT2C #1: the check at startup ran before the network reached the internet, and nothing checked again till the
+     * next start. Tried once more 5 minutes later (or as soon as the network comes back), recorded with that wait; its retry's failure
+     * isn't tried again.
+     */
+    @Test
+    public void startupCheck_failedRetriedOnce() throws Exception {
+        mPresenter.start(false);
+        assertEquals(1, mPresenter.mStartupChecks);
+        fail();
+
+        idle(AppUpdatePresenter.STARTUP_RETRY_MS - 1);
+        assertEquals(1, mPresenter.mStartupChecks);
+        idle(1);
+        assertEquals(2, mPresenter.mStartupChecks);
+        mPresenter.onUpdateError(new SocketTimeoutException("timeout"));
+
+        idle(2 * AppUpdatePresenter.STARTUP_RETRY_MS);
+        assertEquals(2, mPresenter.mStartupChecks);
+        assertEquals(0, mPresenter.mChecks);
+        assertNull(ShadowToast.getTextOfLatestToast());
+
+        List<JSONObject> failures = PlayerFailureLog.instance(mActivity).readAll();
+        assertEquals(2, failures.size());
+        JSONObject first = failures.get(0).getJSONObject("details");
+        assertEquals(1, first.getInt("attempt"));
+        assertEquals(AppUpdatePresenter.STARTUP_RETRY_MS, first.getLong("retryInMs"));
+        JSONObject retry = failures.get(1).getJSONObject("details");
+        assertEquals(UpdateErrors.TRIGGER_STARTUP, retry.getString("trigger"));
+        assertEquals(2, retry.getInt("attempt"));
+        assertFalse(retry.has("retryInMs"));
+    }
+
+    /**
+     * Up to date at startup, or the check skipped: not tried again
+     */
+    @Test
+    public void startupCheck_upToDateNotRetried() {
+        mPresenter.start(false);
+        mPresenter.onUpdateError(new IllegalStateException(AppUpdateCheckerListener.LATEST_VERSION));
+
+        idle(2 * AppUpdatePresenter.STARTUP_RETRY_MS);
+        assertEquals(1, mPresenter.mStartupChecks);
+    }
+
+    /**
+     * The app finished while the startup's retry waits: not tried
+     */
+    @Test
+    public void startupCheck_appFinishedBeforeTheRetry_noRetry() {
+        mPresenter.start(false);
+        fail();
+        mPresenter.stopForceCheck(); // by unhold()
+
+        idle(2 * AppUpdatePresenter.STARTUP_RETRY_MS);
+        assertEquals(1, mPresenter.mStartupChecks);
+    }
+
+    /**
      * Up to date isn't a failure
      */
     @Test
@@ -206,6 +267,7 @@ public class AppUpdatePresenterTest {
 
     private static class CountingPresenter extends AppUpdatePresenter {
         private int mChecks;
+        private int mStartupChecks;
 
         CountingPresenter(Context context) {
             super(context);
@@ -214,6 +276,11 @@ public class AppUpdatePresenterTest {
         @Override
         void forceCheck() {
             mChecks++;
+        }
+
+        @Override
+        void startupCheck() {
+            mStartupChecks++;
         }
     }
 }

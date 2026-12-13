@@ -170,8 +170,11 @@
   <string name="open_playlist">प्लेलिस्ट खोलें</string>
   <string name="search_in_playlist">प्लेलिस्ट में खोजें</string>
   <string name="search_in_history">इतिहास में खोजें</string>
-  <string name="search_box_playlists">प्लेलिस्टों में खोजें</string>
+  <string name="search_box_playlists">प्लेलिस्ट में खोजें</string>
   <string name="search_box_history">इतिहास में खोजें</string>
+  <string name="search_box_channels">चैनल खोजें</string>
+  <string name="search_in_subscriptions">सदस्यता में खोजें</string>
+  <string name="search_box_subscriptions">सदस्यता में खोजें</string>
   <string name="repeat_mode_pause_alt">केवल प्लेलिस्ट की वीडियो लगातार चलाये</string>
   <string name="card_auto_scrolled_title">शीर्षक स्वतः स्क्रॉल करें</string>
   <string name="share_link">लिंक साझा करे</string>

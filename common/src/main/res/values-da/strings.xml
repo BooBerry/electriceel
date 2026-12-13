@@ -143,8 +143,11 @@
   <string name="open_playlist">Åbn playliste</string>
   <string name="search_in_playlist">Søg i playliste</string>
   <string name="search_in_history">Søg i historik</string>
-  <string name="search_box_playlists">Søg i playlister</string>
+  <string name="search_box_playlists">Søg i playliste</string>
   <string name="search_box_history">Søg i historik</string>
+  <string name="search_box_channels">Søg efter kanaler</string>
+  <string name="search_in_subscriptions">Søg i abonnementer</string>
+  <string name="search_box_subscriptions">Søg i abonnementer</string>
   <string name="repeat_mode_pause_alt">Afspil kun playlistevideoer uafbrudt</string>
   <string name="player_pause_when_seek">Pause, når du spoler</string>
   <string name="playlists_style">Stil for Playlister-sektionen</string>

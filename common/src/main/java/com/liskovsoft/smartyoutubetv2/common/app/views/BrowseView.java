@@ -25,7 +25,8 @@ public interface BrowseView {
     boolean isEmpty();
     void updateBadge();
     /**
-     * The search of History whose results are shown in place of its cards, null when its cards are (see BrowsePresenter.searchHistory)
+     * The search of the section shown (History or Subscriptions) whose results are shown in place of its cards, null when its cards are
+     * (see BrowsePresenter.searchSection)
      */
-    void setHistorySearchQuery(@Nullable String query);
+    void setSectionSearchQuery(@Nullable String query);
 }

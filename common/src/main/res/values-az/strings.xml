@@ -119,8 +119,11 @@
     <string name="open_playlist">Pleylist aç</string>
     <string name="search_in_playlist">Pleylistdə axtar</string>
     <string name="search_in_history">Tarixçədə axtar</string>
-    <string name="search_box_playlists">Pleylistlərdə axtar</string>
+    <string name="search_box_playlists">Pleylistdə axtar</string>
     <string name="search_box_history">Tarixçədə axtar</string>
+    <string name="search_box_channels">Kanalları axtar</string>
+    <string name="search_in_subscriptions">Abunəliklərdə axtar</string>
+    <string name="search_box_subscriptions">Abunəliklərdə axtar</string>
     <string name="not_interested">Maraqlı deyil</string>
     <string name="not_recommend_channel">Kanalı tövsiyə etmə</string>
     <string name="you_wont_see_this_video">Video tövsiyələrdən silindi</string>

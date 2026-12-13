@@ -33,6 +33,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.FormatAttempts;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlayerFailure;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.Plays;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.RunClient;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStart;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStarts;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
@@ -258,6 +259,14 @@ public class VideoLoaderController extends BasePlayerController {
     private long mReloadDueMs = -1;
     private long mRestartDueMs = -1;
     /**
+     * The reload asked for ends a wait for the network or a stalled load (see reloadVideoAfterWait): not needed once the video plays
+     */
+    private boolean mIsReloadWait;
+    /**
+     * The reload asked for next is a wait's (see reloadVideoAfterWait), taken by #reloadVideo(int)
+     */
+    private boolean mIsNextReloadWait;
+    /**
      * Why the reload and the engine restart asked for last are done, for their start (see VideoStart#reason): the kind of failure the
      * error fixer acted on, or a VideoStart.REASON_ constant. Null when not told.
      */
@@ -281,6 +290,7 @@ public class VideoLoaderController extends BasePlayerController {
     private int mRestartDeferrals;
     private final Runnable mReloadVideo = () -> {
         mReloadDueMs = -1;
+        mIsReloadWait = false;
         Video video = getVideo();
 
         if (video != null) {
@@ -816,6 +826,16 @@ public class VideoLoaderController extends BasePlayerController {
             Utils.postDelayed(mMetadataSync, 1_000);
         } else {
             String error = mSuggestionsController.getMetadataError();
+            Video ofRow = getNextOfRow(current);
+
+            if (ofRow != null) {
+                // What YouTube plays next never came: the card after the video in the row it was opened from plays instead of nothing.
+                // YA5NJ51X: every /next refused for two days (Google's "automated queries" page), no autoplay, and Next did nothing.
+                Plays.onNextWaitEnd(Plays.NEXT_WAIT_ROW);
+                openVideoInt(ofRow, mNextWaitTrigger);
+                return;
+            }
+
             Plays.onNextWaitEnd(Plays.NEXT_WAIT_GAVE_UP);
             Context context = getContext();
 
@@ -824,6 +844,33 @@ public class VideoLoaderController extends BasePlayerController {
                         error != null ? error : context.getString(R.string.msg_next_video_unknown_error)));
             }
         }
+    }
+
+    /**
+     * The card after the video in the row it was opened from (see Video#getGroup), a video and not one to come: null for none (e.g. a
+     * video opened by a link)
+     */
+    @Nullable
+    private static Video getNextOfRow(Video current) {
+        VideoGroup group = current.getGroup();
+
+        if (group == null || group.isEmpty()) {
+            return null;
+        }
+
+        boolean isFound = false;
+
+        for (Video video : group.getVideos()) {
+            if (isFound && video.hasVideo() && !video.isUpcoming && !Helpers.equals(video.videoId, current.videoId)) {
+                return video;
+            }
+
+            if (video.equals(current)) {
+                isFound = true;
+            }
+        }
+
+        return null;
     }
 
     /**
@@ -1095,7 +1142,8 @@ public class VideoLoaderController extends BasePlayerController {
             }
         }
 
-        return failed.isEmpty() ? "the run's client" : "after " + TextUtils.join(", ", failed);
+        // Since when and how it is the run's: its failure is found by them
+        return failed.isEmpty() ? "the run's client" + RunClient.describe() : "after " + TextUtils.join(", ", failed);
     }
 
     /**
@@ -1591,6 +1639,10 @@ public class VideoLoaderController extends BasePlayerController {
     public void reloadVideo(int delayMs) {
         String reason = mNextReloadReason;
         mNextReloadReason = null;
+        // Another reload asked for takes its place (see Utils#postDelayed): a wait's only when asked as one, and posted
+        boolean isWait = mIsNextReloadWait;
+        mIsNextReloadWait = false;
+        mIsReloadWait = false;
 
         if (getPlayer() == null) {
             return;
@@ -1603,6 +1655,7 @@ public class VideoLoaderController extends BasePlayerController {
 
             if (delayMs >= 0) { // posted (see Utils#postDelayed)
                 mReloadDueMs = SystemClock.elapsedRealtime() + delayMs;
+                mIsReloadWait = isWait;
             }
         }
     }
@@ -1659,6 +1712,33 @@ public class VideoLoaderController extends BasePlayerController {
     }
 
     /**
+     * A reload at the end of a wait for the network or for a stalled load to go on (see ErrorFixerController#reloadLater): dropped when
+     * the video plays before it (see cancelWaitReload)
+     */
+    void reloadVideoAfterWait(int delayMs, @Nullable String reason) {
+        mIsNextReloadWait = true;
+        reloadVideo(delayMs, reason);
+    }
+
+    /**
+     * The video plays: the reload asked for at the end of a wait (see reloadVideoAfterWait) would only start it over. DQCZYZHS #47: a
+     * 30 s wait's reload ran 14 s after the video played again, and restarted it.
+     *
+     * @return whether one was dropped
+     */
+    boolean cancelWaitReload() {
+        if (!mIsReloadWait || mReloadDueMs < 0) {
+            return false;
+        }
+
+        Utils.removeCallbacks(mReloadVideo);
+        mReloadDueMs = -1;
+        mIsReloadWait = false;
+
+        return true;
+    }
+
+    /**
      * A reload asked for later (e.g. a network wait's, see ErrorFixerController#onNetworkReturned) runs now, its reason kept
      *
      * @return whether one was waiting
@@ -1683,6 +1763,7 @@ public class VideoLoaderController extends BasePlayerController {
     void cancelPendingFixes() {
         Utils.removeCallbacks(mReloadVideo, mRestartEngine);
         mReloadDueMs = -1;
+        mIsReloadWait = false;
         mRestartDueMs = -1;
         mRestartFirstDueMs = -1;
         mRestartDeferrals = 0;
@@ -1777,6 +1858,7 @@ public class VideoLoaderController extends BasePlayerController {
         RxHelper.disposeActions(mFormatInfoAction, mMusicAutoplayAction, mRefreshStreamsAction);
         Utils.removeCallbacks(mReloadVideo, mLoadNext, mRestartEngine, mMetadataSync, mPrefetchNext, mRefreshStreams, mStopEndedLive);
         mReloadDueMs = -1;
+        mIsReloadWait = false;
         mRestartDueMs = -1;
         mRestartFirstDueMs = -1;
         mRestartDeferrals = 0;

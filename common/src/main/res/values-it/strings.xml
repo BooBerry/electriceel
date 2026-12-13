@@ -119,8 +119,11 @@
     <string name="open_playlist">Apri playlist</string>
     <string name="search_in_playlist">Cerca nella playlist</string>
     <string name="search_in_history">Cerca nella cronologia</string>
-    <string name="search_box_playlists">Cerca nelle playlist</string>
+    <string name="search_box_playlists">Cerca nella playlist</string>
     <string name="search_box_history">Cerca nella cronologia</string>
+    <string name="search_box_channels">Cerca canali</string>
+    <string name="search_in_subscriptions">Cerca nelle iscrizioni</string>
+    <string name="search_box_subscriptions">Cerca nelle iscrizioni</string>
     <string name="not_interested">Non interessato</string>
     <string name="not_recommend_channel">Non consigliare il canale</string>
     <string name="you_wont_see_this_video">Il video è stato rimosso dai consigliati</string>

@@ -118,6 +118,9 @@
   <string name="search_in_history">Telusuri di histori</string>
   <string name="search_box_playlists">Telusuri playlist</string>
   <string name="search_box_history">Telusuri histori</string>
+  <string name="search_box_channels">Telusuri channel</string>
+  <string name="search_in_subscriptions">Telusuri di subscription</string>
+  <string name="search_box_subscriptions">Telusuri subscription</string>
   <string name="not_interested">Tidak tertarik</string>
   <string name="not_recommend_channel">Jangan rekomendasikan channel</string>
   <string name="you_wont_see_this_video">Video telah dihapus dari rekomendasi</string>
