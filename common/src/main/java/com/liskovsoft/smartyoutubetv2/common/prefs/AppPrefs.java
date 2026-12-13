@@ -19,8 +19,10 @@ import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager.AccountCha
 
 import java.io.File;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 public class AppPrefs extends SharedPreferencesBase implements AccountChangeListener {
@@ -72,6 +74,10 @@ public class AppPrefs extends SharedPreferencesBase implements AccountChangeList
             CategoryFilterData.SPORTS_KEY, CategoryFilterData.NEWS_KEY, CategoryFilterData.TECH_KEY
     };
     private String mBootResolution;
+    /**
+     * The selected profile had no settings of its own when it was selected (see isNewProfile)
+     */
+    private boolean mIsNewProfile;
     private final WeakHashSet<ProfileChangeListener> mListeners = new WeakHashSet<>();
 
     public interface ProfileChangeListener {
@@ -114,6 +120,8 @@ public class AppPrefs extends SharedPreferencesBase implements AccountChangeList
         initSharedSettingsProfile();
         MediaServiceManager.instance().addAccountListener(this);
         initAccountProfile();
+        // Before the owners of the settings read them: one that saves its defaults at once would make the profile look used
+        mIsNewProfile = !hasProfileData();
         migrateHiddenStreams();
     }
 
@@ -350,7 +358,8 @@ public class AppPrefs extends SharedPreferencesBase implements AccountChangeList
         return result;
     }
 
-    private static Set<String> getProfileKeys() {
+    @VisibleForTesting
+    static Set<String> getProfileKeys() {
         Set<String> result = new LinkedHashSet<>();
 
         result.add(STATE_UPDATER_DATA);
@@ -378,12 +387,134 @@ public class AppPrefs extends SharedPreferencesBase implements AccountChangeList
     @Override
     public void onAccountChanged(Account account) {
         copySharedProfiles(MediaServiceManager.instance().getAccounts());
-        // Before the account's profile is selected: the one left
-        String noneSidebar = account != null && isNoneProfile() ? getSidebarData() : null;
+        boolean isFromNone = account != null && isNoneProfile();
+
+        if (isFromNone || isUnnamedProfile()) {
+            // Before None's settings are copied: the ones still waiting to be saved are copied too
+            persistPendingData();
+        }
+
+        // Before the account's profile is selected: the ones left
+        String noneSidebar = isFromNone ? getSidebarData() : null;
+        Map<String, String> noneSettings = isFromNone ? getSettings() : null;
+        boolean isNoneNew = mIsNewProfile;
+        String profileName = getProfileName();
+        keepUnnamedProfile();
         selectProfile(account);
+
+        // Before anything is taken into it. The same profile again stays what it was: it may have saved its defaults since.
+        if (!getProfileName().equals(profileName)) {
+            mIsNewProfile = !hasProfileData();
+        }
+
         takeNoneSidebar(noneSidebar);
+        takeNoneSettings(noneSettings, isNoneNew);
         migrateHiddenStreams();
         onProfileChanged();
+    }
+
+    /**
+     * The selected profile had no settings of its own when it was selected: a new account, or the first start. Its look is the
+     * one of new users (see MainUIData.restoreState). An account signed in from None that took None's settings has None's.
+     */
+    public boolean isNewProfile() {
+        return mIsNewProfile;
+    }
+
+    /**
+     * The selected profile has settings of its own, or the shared ones it keeps (see getProfileData). Read from the files, not
+     * decoded: the history can be big.
+     */
+    private boolean hasProfileData() {
+        boolean isSharedSettingsProfile = isSharedSettingsProfile();
+
+        for (String key : getProfileKeys()) {
+            String profileKey = getProfileKey(key);
+
+            if (hasData(profileKey)
+                    || (isSharedSettingsProfile && isProfileDataKey(key) && !profileKey.equals(key) && hasData(key))) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Saved in its file, or still in the preferences it's moved from when first read (see getData)
+     */
+    private boolean hasData(String key) {
+        return getDataFile(key).length() > 0 || !TextUtils.isEmpty(getString(key, null));
+    }
+
+    /**
+     * No account (or None) was picked yet: the profile in use is the settings without a profile name
+     */
+    private boolean isUnnamedProfile() {
+        return TextUtils.isEmpty(getProfileName());
+    }
+
+    /**
+     * The settings of the selected profile, as it reads them (see getProfileData). Empty: the defaults.
+     */
+    private Map<String, String> getSettings() {
+        Map<String, String> result = new LinkedHashMap<>();
+
+        for (String key : PROFILE_DATA_KEYS) {
+            result.put(key, getProfileData(key));
+        }
+
+        return result;
+    }
+
+    /**
+     * The settings without a profile name, the ones set up before an account (or None) was first picked, are None's: once a
+     * profile is picked, None's are the ones of its own profile, so they're kept there. Picking None later shows them again,
+     * not the defaults. Only the ones None has none of: an account picked from None takes its settings too (see
+     * takeNoneSettings), and a profile is never unnamed again, so this happens once.
+     */
+    private void keepUnnamedProfile() {
+        if (!isUnnamedProfile()) {
+            return;
+        }
+
+        for (String key : getProfileKeys()) {
+            String noneKey = ANONYMOUS_PROFILE_NAME + "_" + key;
+
+            if (hasData(noneKey)) {
+                continue;
+            }
+
+            String data = getData(key);
+
+            if (!TextUtils.isEmpty(data)) {
+                setData(noneKey, data);
+            }
+        }
+    }
+
+    /**
+     * A new account picked while None was in use (e.g. the first one signed in) starts from None's settings, the ones set up
+     * before signing in, rather than the defaults: the app looks the same after signing in. Not the history, the channel groups
+     * or the hidden videos (and the sidebar is taken by takeNoneSidebar). An account that has settings of its own keeps them,
+     * and an account picked from another account starts from the defaults (see getProfileData).
+     *
+     * @param noneSettings the ones None has in use, null when the account isn't picked from None
+     * @param isNoneNew None had no settings of its own when it was picked: the ones it never saved are the defaults of new users
+     */
+    private void takeNoneSettings(@Nullable Map<String, String> noneSettings, boolean isNoneNew) {
+        if (noneSettings == null || !mIsNewProfile) {
+            return;
+        }
+
+        for (Map.Entry<String, String> setting : noneSettings.entrySet()) {
+            if (!TextUtils.isEmpty(setting.getValue())) {
+                setData(getProfileKey(setting.getKey()), setting.getValue());
+            }
+        }
+
+        // The ones None never saved are None's defaults too, e.g. its skin (see MainUIData.restoreState)
+        mIsNewProfile = isNoneNew;
     }
 
     /**
@@ -545,6 +676,8 @@ public class AppPrefs extends SharedPreferencesBase implements AccountChangeList
             putString(SHARED_SETTINGS_PROFILE_NAME, "");
         }
 
+        // The other account's settings: the ones it never saved are the defaults of an existing account, e.g. its skin
+        mIsNewProfile = false;
         migrateHiddenStreams();
         mListeners.forEach(ProfileChangeListener::onProfileDataCopied);
     }
@@ -602,6 +735,13 @@ public class AppPrefs extends SharedPreferencesBase implements AccountChangeList
      */
     void resetSharedSettingsProfileForTesting() {
         putString(SHARED_SETTINGS_PROFILE_NAME, null);
+    }
+
+    /**
+     * The selected profile is new (or not), as when it was picked without (or with) settings of its own (see isNewProfile)
+     */
+    void setNewProfileForTesting(boolean isNew) {
+        mIsNewProfile = isNew;
     }
 
     private void selectProfile(Account account) {
