@@ -114,10 +114,29 @@ public class FrameDropCodecsTest {
         assertEquals(1, FrameDropCodecs.count(getContext(), FrameDropCodecs.kindOf("vp9", 720, 30, 2.15f)));
         assertEquals(0, FrameDropCodecs.count(getContext(), FrameDropCodecs.kindOf("vp9", 720, 30, 1)));
         assertEquals(0, FrameDropCodecs.count(getContext(), FrameDropCodecs.kindOf("avc", 720, 30, 2.15f)));
-        assertEquals(0, FrameDropCodecs.count(getContext(), FrameDropCodecs.kindOf("vp9", 1080, 30, 2.15f)));
+        // A bigger size of the codec at a rate no lower drops too (see dropsAtARateCountAtBiggerSizesOfTheCodec)
+        assertEquals(1, FrameDropCodecs.count(getContext(), FrameDropCodecs.kindOf("vp9", 1080, 30, 2.15f)));
+        assertEquals(0, FrameDropCodecs.count(getContext(), FrameDropCodecs.kindOf("vp9", 480, 30, 2.15f)));
         // The same video at both counts once
         assertEquals(1, FrameDropCodecs.add(getContext(), FrameDropCodecs.kindOf("vp9", 720, 30, 2.15f), "NBePim5sHNQ"));
         assertEquals(2, FrameDropCodecs.add(getContext(), FrameDropCodecs.kindOf("vp9", 720, 30, 2.15f), "djYK6lMheNs"));
+    }
+
+    /**
+     * QERERR7C: AV1 720p dropped at 2x ("av1 720p120"), and the next run went straight to AV1 1440p at 2x ("av1 1440p120", no history).
+     * A bigger size of the codec doesn't keep up at a rate a smaller one dropped at; a smaller size may, and another codec is its own.
+     */
+    @Test
+    public void dropsAtARateCountAtBiggerSizesOfTheCodec() {
+        FrameDropCodecs.add(getContext(), FrameDropCodecs.kindOf("av1", 720, 60, 2), "A0pu-h9qjDc");
+
+        assertEquals(1, FrameDropCodecs.count(getContext(), FrameDropCodecs.kindOf("av1", 1440, 60, 2)));
+        assertEquals(1, FrameDropCodecs.count(getContext(), FrameDropCodecs.kindOf("av1", 2160, 60, 2.5f)));
+        assertEquals(0, FrameDropCodecs.count(getContext(), FrameDropCodecs.kindOf("av1", 480, 60, 2)));
+        assertEquals(0, FrameDropCodecs.count(getContext(), FrameDropCodecs.kindOf("av1", 1440, 60, 1)));
+        assertEquals(0, FrameDropCodecs.count(getContext(), FrameDropCodecs.kindOf("vp9", 1440, 60, 2)));
+        assertTrue(FrameDropCodecs.hasVideo(getContext(), FrameDropCodecs.kindOf("av1", 1440, 60, 2), "A0pu-h9qjDc"));
+        assertFalse(FrameDropCodecs.hasVideo(getContext(), FrameDropCodecs.kindOf("av1", 1440, 60, 2), "TIJtak4XU94"));
     }
 
     /**

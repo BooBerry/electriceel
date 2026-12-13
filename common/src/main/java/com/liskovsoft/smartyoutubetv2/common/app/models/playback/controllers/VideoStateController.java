@@ -288,8 +288,10 @@ public class VideoStateController extends BasePlayerController {
             return;
         }
 
-        // Oops. Error happens while playing (network lost etc).
-        if (getPlayer().getPositionMs() > 1_000) {
+        // Oops. Error happens while playing (network lost etc). At the start, before it played, a position of 0 isn't saved over the
+        // resume point; once it played, where it is now is (the user's seek to 0:00 too). EMSTDCVP #1: played 3 min, sent back to 0:00
+        // by the user and paused there, and the network reload restored 2:54.4, the place saved before the seek.
+        if (getPlayer().getPositionMs() > 1_000 || mIsStartPlayed) {
             saveState();
         }
     }

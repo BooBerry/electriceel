@@ -352,6 +352,8 @@
   <string name="msg_servers_unreachable">Tämän videon palvelimia ei tavoiteta tästä verkosta juuri nyt. Yritetään uudelleen…</string>
   <string name="msg_too_slow_for_format">Yhteys (%s) on liian hidas valitulle laadulle. Valitse pienempi toistaaksesi sen.</string>
   <string name="msg_too_slow_for_minimum">Yhteys (%1$s) on liian hidas pienimmälle resoluutiolle (%2$s). Laske sitä soittimen videoasetuksista toistaaksesi tämän videon.</string>
+  <string name="msg_drops_at_pick">Valittu laatu pudottaa ruutuja tällä laitteella (%s): sen sijaan toistetaan alempi. Valitse se uudelleen pitääksesi sen.</string>
+  <string name="msg_server_unreachable">Videopalvelimeen ei saada yhteyttä: %s. YouTube itse vastaa, joten verkkosi, välityspalvelin tai VPN saattaa estää sen. Yritetään uudelleen…</string>
   <string name="msg_attestation_wall">YouTube pysäytti tämän videon kaikissa asiakkaissa tarkistaakseen, ettet ole botti. Yritä myöhemmin uudelleen.</string>
   <string name="video_preset_disabled">Ei oletusasetusta</string>
   <string name="video_preset_enabled">Seuraavan videon formaatti asetetaan oletukseksi</string>

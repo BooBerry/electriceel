@@ -379,6 +379,8 @@
     <string name="msg_servers_unreachable">Servery tohto videa sú teraz z tejto siete nedostupné. Skúšam znova…</string>
     <string name="msg_too_slow_for_format">Pripojenie (%s) je pre zvolenú kvalitu príliš pomalé. Zvoľte nižšiu, aby ste ho prehrali.</string>
     <string name="msg_too_slow_for_minimum">Pripojenie (%1$s) je príliš pomalé pre minimálne rozlíšenie (%2$s). Znížte ho v nastaveniach videa prehrávača, aby ste toto video prehrali.</string>
+    <string name="msg_drops_at_pick">Zvolená kvalita na tomto zariadení zahadzuje snímky (%s): namiesto nej sa prehráva nižšia. Vyberte ju znova, ak ju chcete ponechať.</string>
+    <string name="msg_server_unreachable">Server videa je nedostupný: %s. Samotný YouTube odpovedá, takže ho môže blokovať vaša sieť, proxy alebo VPN. Skúša sa znova…</string>
     <string name="msg_attestation_wall">YouTube zastavil toto video na všetkých klientoch, aby overil, že nie ste bot. Skúste to neskôr.</string>
     <string name="video_preset_disabled">Bez video predvoľby</string>
     <string name="video_preset_enabled">Formát ďalšieho videa bude nastavený podľa video predvoľby</string>

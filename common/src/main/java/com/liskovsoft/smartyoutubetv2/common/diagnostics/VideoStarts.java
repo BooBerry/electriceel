@@ -290,6 +290,10 @@ public final class VideoStarts {
      */
     static final String STAGE_CLIENT_REASON = "client reason";
     /**
+     * A moment: the video starts no higher than a lowering for the line's speed went to a short while before (see #onLineCap)
+     */
+    static final String STAGE_LINE_CAP = "line cap";
+    /**
      * Moments: the user paused or played while it started, "not ready" when the player wasn't (see #onPlayerState)
      */
     static final String STAGE_PAUSE = "pause";
@@ -1201,6 +1205,21 @@ public final class VideoStarts {
             long now = sClock.now();
             formats.children.add(new VideoStart.Stage(STAGE_CLIENT_REASON, reason, 1, now, now));
         }
+    }
+
+    /**
+     * The video starts no higher than a lowering for the line's speed went to (see ErrorFixerController#applyLineCap), e.g. "1080p30
+     * vp9, lowered 3 min ago": a moment. 0X2AC3EJ: a capped start read as a lower format with no reason.
+     */
+    public static void onLineCap(@Nullable String videoId, String detail) {
+        Timer timer = getTimer(videoId);
+
+        if (timer == null) {
+            return;
+        }
+
+        long now = sClock.now();
+        timer.open(STAGE_LINE_CAP, detail, now).endMs = now;
     }
 
     /**

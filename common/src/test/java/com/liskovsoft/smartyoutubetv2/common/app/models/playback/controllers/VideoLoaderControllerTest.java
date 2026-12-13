@@ -18,6 +18,7 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.youtubeapi.common.helpers.AppClient;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
+import com.liskovsoft.youtubeapi.videoinfo.V2.ClientAttempts;
 import com.liskovsoft.youtubeapi.videoinfo.V2.VideoInfoService;
 
 import org.json.JSONObject;
@@ -159,6 +160,34 @@ public class VideoLoaderControllerTest {
         controller.addPickedClient(PlayerFailure.create(RuntimeEnvironment.getApplication(), PlayerFailure.KIND_EMPTY_FORMATS)).record();
 
         assertEquals("WEB", mLog.readAll().get(0).getJSONObject("details").getString("pickedClient"));
+    }
+
+    /**
+     * KZT4NKF7 #14, V621CS34 #2: moved to VISIONOS, the reload ran TV_SAMSUNG, and its failures didn't say why not VISIONOS. They say
+     * which client the video was moved to and what it answered.
+     */
+    @Test
+    public void aFailureAfterAMoveToAClientThatDidntRunSaysWhatItAnswered() throws Exception {
+        PlayingController controller = new PlayingController(video("--3Ga7i6XdE"));
+        ClientAttempts.clear("--3Ga7i6XdE");
+        ClientAttempts.record("--3Ga7i6XdE", ClientAttempts.Attempt.http("VISIONOS", 403));
+        ClientAttempts.record("--3Ga7i6XdE", ClientAttempts.Attempt.ok("TV_SAMSUNG"));
+        setField(controller, "mFormatVideoId", "--3Ga7i6XdE");
+        setField(controller, "mFormatClient", "TV_SAMSUNG");
+        setField(controller, "mPendingPick", "VISIONOS");
+        setField(controller, "mPendingPickVideoId", "--3Ga7i6XdE");
+
+        try {
+            controller.addPickedClient(PlayerFailure.create(RuntimeEnvironment.getApplication(), PlayerFailure.KIND_TRACK_LOAD_ERROR)).record();
+            // Where it was moved to ran: nothing more said
+            setField(controller, "mFormatClient", "VISIONOS");
+            controller.addPickedClient(PlayerFailure.create(RuntimeEnvironment.getApplication(), PlayerFailure.KIND_TRACK_LOAD_ERROR)).record();
+
+            assertEquals("VISIONOS http_403", mLog.readAll().get(0).getJSONObject("details").getString("movedClientFailed"));
+            assertFalse(mLog.readAll().get(1).has("details") && mLog.readAll().get(1).getJSONObject("details").has("movedClientFailed"));
+        } finally {
+            ClientAttempts.clear("--3Ga7i6XdE");
+        }
     }
 
     /**

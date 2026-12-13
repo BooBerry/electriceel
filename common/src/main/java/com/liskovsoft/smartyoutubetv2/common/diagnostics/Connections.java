@@ -19,6 +19,8 @@ import com.google.android.exoplayer2.upstream.Loader;
 import com.google.android.exoplayer2.upstream.ParsingLoadable;
 import com.google.android.exoplayer2.upstream.TransferListener;
 import com.google.android.exoplayer2.util.MimeTypes;
+import com.liskovsoft.googlecommon.common.helpers.ConnectionErrors;
+import com.liskovsoft.googlecommon.common.helpers.RetrofitHelper;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.AdaptiveReadTimeout;
 
 import java.io.IOException;
@@ -374,6 +376,12 @@ public final class Connections {
          * only then IPv4).
          */
         long tlsStartMs = -1;
+        /**
+         * Its TLS handshake began with the requests' long read limit (see AdaptiveReadTimeout#isStretched): a handshake that times out
+         * waits the read timeout, 4 s (the SABR loads' short one) or 12 s. DMSTNYZ2, XJHG3WD3: handshakes cut at 4 s and at 12 s, and
+         * which limit ended each wasn't told.
+         */
+        boolean isTlsLongLimit;
 
         Attempt(InetSocketAddress address, String family, long startMs) {
             this.address = address;
@@ -382,8 +390,9 @@ public final class Connections {
         }
 
         /**
-         * E.g. "IPv4 70 ms", "IPv6 timed out after 5000 ms", "IPv6 TLS timed out after 4026 ms", just "IPv4" for one going. With when
-         * it began, for one of several: "IPv6 (at 43 ms) TLS timed out after 4026 ms", "IPv4 (at 4069 ms) 1050 ms".
+         * E.g. "IPv4 70 ms", "IPv6 timed out after 5000 ms", "IPv6 TLS timed out after 4026 ms (short limit)", just "IPv4" for one
+         * going. With when it began, for one of several: "IPv6 (at 43 ms) TLS timed out after 4026 ms (short limit)", "IPv4 (at 4069 ms)
+         * 1050 ms".
          *
          * @param connectionStartMs of its connection, -1 to leave when it began out
          */
@@ -401,8 +410,11 @@ public final class Connections {
             }
 
             String failed = tlsStartMs >= 0 && !failure.startsWith("TLS") ? "TLS " + failure : failure;
+            // Which read limit the handshake waited out
+            String limit = tlsStartMs >= 0 && ConnectionErrors.TIMED_OUT.equals(failure)
+                    ? (isTlsLongLimit ? " (long limit)" : " (short limit)") : "";
 
-            return name + " " + failed + " after " + durationMs + " ms";
+            return name + " " + failed + " after " + durationMs + " ms" + limit;
         }
     }
 
@@ -504,7 +516,8 @@ public final class Connections {
             Connection connection = mConnection;
 
             if (connection != null) {
-                startTls(connection);
+                // Out of the lock: the read limit's own
+                startTls(connection, AdaptiveReadTimeout.isStretched());
             }
         }
 
@@ -622,6 +635,11 @@ public final class Connections {
     }
 
     /**
+     * How #getStuckConnection starts for a connection past its lookup, still connecting (its TLS handshake too)
+     */
+    public static final String STUCK_CONNECT = "connect ";
+
+    /**
      * Of the player's new connections since it was prepared, the oldest one still in its name's lookup or still connecting after
      * minMs, e.g. "DNS 9752 ms", "connect 5003 ms": null for none. A stall whose loads hang there is the network's, not the client's
      * (QYZPW0FN #3: lookups still going after 20 s, no load error yet, and the stall switched the client). Only OkHttp's are told.
@@ -648,7 +666,60 @@ public final class Connections {
 
         boolean isInLookup = stuck.isDnsStarted && stuck.dnsEndMs < 0;
 
-        return (isInLookup ? "DNS " : "connect ") + (now - stuck.startMs) + " ms";
+        return (isInLookup ? "DNS " : STUCK_CONNECT) + (now - stuck.startMs) + " ms";
+    }
+
+    /**
+     * Of the player's new connections since it was prepared, the oldest one still connecting (its TLS handshake too, not its lookup) after
+     * minMs, as the user is told of it: e.g. "timed out (rr1---sn-a.googlevideo.com)". Null for none, or its host not known.
+     */
+    @Nullable
+    public static synchronized String describeStuckConnect(long minMs) {
+        long now = sClock.now();
+        Connection stuck = null;
+
+        for (Connection connection : sConnections) {
+            if (connection.startMs < sPreparedMs || connection.endMs >= 0 || connection.isCancelled || isConnected(connection)
+                    || now - connection.startMs < minMs || connection.host == null || connection.isDnsStarted && connection.dnsEndMs < 0) {
+                continue;
+            }
+
+            if (stuck == null || connection.startMs < stuck.startMs) {
+                stuck = connection;
+            }
+        }
+
+        return stuck != null ? RetrofitHelper.withHost(ConnectionErrors.TIMED_OUT, stuck.host) : null;
+    }
+
+    /**
+     * Of the player's new connections since it was prepared, an address that timed out connecting (its TLS handshake too), or a
+     * connection still connecting past its lookup after minMs: a network that lets no connect through to the server (e.g. TLS to the
+     * media servers filtered), which every client streams from. Not a reset nor a refusal: a host's, which another client may not ask
+     * (V6Q9HA5D #3-#5).
+     */
+    public static synchronized boolean hasConnectTimeout(long minMs) {
+        long now = sClock.now();
+
+        for (Connection connection : sConnections) {
+            // One that connected after an address timed out (e.g. IPv6 broken, IPv4 then) got through
+            if (connection.startMs < sPreparedMs || connection.isCancelled || isConnected(connection)) {
+                continue;
+            }
+
+            for (Attempt attempt : connection.attempts) {
+                if (ConnectionErrors.TIMED_OUT.equals(attempt.failure)) {
+                    return true;
+                }
+            }
+
+            if (connection.endMs < 0 && !(connection.isDnsStarted && connection.dnsEndMs < 0)
+                    && !connection.attempts.isEmpty() && now - connection.startMs >= minMs) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static boolean isConnected(Connection connection) {
@@ -1111,7 +1182,7 @@ public final class Connections {
      * To the address going, when it's the only one: with several, which one's TCP connect won isn't told (OkHttp cancels the others
      * then, and may tell their end after)
      */
-    private static synchronized void startTls(Connection connection) {
+    private static synchronized void startTls(Connection connection, boolean isLongLimit) {
         Attempt going = null;
 
         for (Attempt attempt : connection.attempts) {
@@ -1126,6 +1197,7 @@ public final class Connections {
 
         if (going != null) {
             going.tlsStartMs = sClock.now();
+            going.isTlsLongLimit = isLongLimit;
         }
     }
 

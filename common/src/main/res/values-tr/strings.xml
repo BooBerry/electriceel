@@ -375,6 +375,8 @@
     <string name="msg_servers_unreachable">Bu videonun sunucularına şu anda bu ağdan ulaşılamıyor. Yeniden deneniyor…</string>
     <string name="msg_too_slow_for_format">Bağlantı (%s) seçilen kalite için çok yavaş. Oynatmak için daha düşük bir kalite seçin.</string>
     <string name="msg_too_slow_for_minimum">Bağlantı (%1$s) en düşük çözünürlük (%2$s) için çok yavaş. Bu videoyu oynatmak için oynatıcının video ayarlarından düşürün.</string>
+    <string name="msg_drops_at_pick">Seçilen kalite bu cihazda kare atlatıyor (%s): yerine daha düşük bir kalite oynatılıyor. Korumak için yeniden seçin.</string>
+    <string name="msg_server_unreachable">Video sunucusuna ulaşılamıyor: %s. YouTube\'un kendisi yanıt veriyor, bu yüzden ağınız, bir proxy ya da VPN onu engelliyor olabilir. Yeniden deneniyor…</string>
     <string name="msg_attestation_wall">YouTube, bot olmadığınızı doğrulamak için bu videoyu tüm istemcilerde durdurdu. Daha sonra yeniden deneyin.</string>
     <string name="video_preset_disabled">Ön ayar olmadan</string>
     <string name="video_preset_enabled">Bir sonraki videonun biçimi ön ayara göre ayarlanacaktır.</string>

@@ -375,6 +375,8 @@
   <string name="msg_servers_unreachable">Os servidores deste vídeo não podem ser acessados desta rede agora. Tentando de novo…</string>
   <string name="msg_too_slow_for_format">A conexão (%s) está lenta demais para a qualidade escolhida. Escolha uma mais baixa para reproduzi-lo.</string>
   <string name="msg_too_slow_for_minimum">A conexão (%1$s) está lenta demais para a resolução mínima (%2$s). Diminua-a nas configurações de vídeo do player para reproduzir este vídeo.</string>
+  <string name="msg_drops_at_pick">A qualidade escolhida perde quadros neste dispositivo (%s): uma inferior é reproduzida no lugar. Escolha-a de novo para mantê-la.</string>
+  <string name="msg_server_unreachable">Não é possível acessar o servidor do vídeo: %s. O próprio YouTube responde, então sua rede, um proxy ou uma VPN pode estar bloqueando-o. Tentando novamente…</string>
   <string name="msg_attestation_wall">O YouTube parou este vídeo em todos os clientes para verificar que você não é um robô. Tente de novo mais tarde.</string>
   <string name="video_preset_disabled">Sem predefinição</string>
   <string name="video_preset_enabled">O formato do próximo vídeo será definido de acordo com a predefinição</string>

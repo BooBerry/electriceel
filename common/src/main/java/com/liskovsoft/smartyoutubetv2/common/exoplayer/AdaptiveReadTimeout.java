@@ -131,7 +131,7 @@ public final class AdaptiveReadTimeout {
     }
 
     @VisibleForTesting
-    static synchronized void reset() {
+    public static synchronized void reset() {
         sOpenMs.clear();
         sSlowAtMs = -1;
         sSlowConnectAtMs = -1;

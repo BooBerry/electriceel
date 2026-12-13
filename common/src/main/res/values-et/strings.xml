@@ -352,6 +352,8 @@
   <string name="msg_servers_unreachable">Selle video servereid ei saa sellest võrgust praegu kätte. Proovitakse uuesti…</string>
   <string name="msg_too_slow_for_format">Ühendus (%s) on valitud kvaliteedi jaoks liiga aeglane. Selle esitamiseks vali madalam.</string>
   <string name="msg_too_slow_for_minimum">Ühendus (%1$s) on väikseima resolutsiooni (%2$s) jaoks liiga aeglane. Selle video esitamiseks langeta seda pleieri videoseadetes.</string>
+  <string name="msg_drops_at_pick">Valitud kvaliteet kaotab selles seadmes kaadreid (%s): selle asemel esitatakse madalam. Valige see uuesti, et see alles jätta.</string>
+  <string name="msg_server_unreachable">Videoserverit ei saa kätte: %s. YouTube ise vastab, seega võib seda blokeerida sinu võrk, puhverserver või VPN. Proovitakse uuesti…</string>
   <string name="msg_attestation_wall">YouTube peatas selle video kõigil klientidel, et kontrollida, et sa pole robot. Proovi hiljem uuesti.</string>
   <string name="video_preset_disabled">Eelistus puudub</string>
   <string name="video_preset_enabled">Järgmise video vorming määratakse vastavalt profiilile</string>

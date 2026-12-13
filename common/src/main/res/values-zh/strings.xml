@@ -367,6 +367,8 @@
   <string name="msg_servers_unreachable">目前无法从此网络访问此视频的服务器。正在重试…</string>
   <string name="msg_too_slow_for_format">连接（%s）对所选画质来说太慢。请选择更低的画质来播放。</string>
   <string name="msg_too_slow_for_minimum">连接（%1$s）对最低分辨率（%2$s）来说太慢。请在播放器的视频设置中调低它来播放此视频。</string>
+  <string name="msg_drops_at_pick">所选画质在此设备上会丢帧（%s），已改为播放较低画质。再次选择即可保留。</string>
+  <string name="msg_server_unreachable">无法连接视频服务器：%s。YouTube 本身有响应，可能是你的网络、代理或 VPN 拦截了它。正在重试…</string>
   <string name="msg_attestation_wall">YouTube 在所有客户端上停止了此视频，以确认你不是机器人。请稍后再试。</string>
   <string name="video_preset_disabled">无预设</string>
   <string name="video_preset_enabled">下一个视频的格式将根据预设值设置</string>

@@ -65,6 +65,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlayerCommands;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.Plays;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStart;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStarts;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.controller.ExoPlayerController;
@@ -136,6 +137,13 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     private static final String SPEECH_BALLOON = "\uD83D\uDCAC";
     private VideoPlayerGlue mPlayerGlue;
     private SimpleExoPlayer mPlayer;
+    /**
+     * Why the player was last let go, while its video plays on (see Plays#onPlayerRemade), and when (elapsed realtime): null when it
+     * was closed, or made again since
+     */
+    @Nullable
+    private String mReleasedWhy;
+    private long mReleasedAtMs;
     private PlaybackPresenter mPlaybackPresenter;
     private ArrayObjectAdapter mRowsAdapter;
     private CustomListRowPresenter mRowPresenter;
@@ -294,7 +302,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         super.onStop();
 
         if (Util.SDK_INT > 23) {
-            maybeReleasePlayer();
+            maybeReleasePlayer(Plays.REMADE_SCREEN_STOPPED);
         }
     }
 
@@ -322,7 +330,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         mPlaybackPresenter.onViewPaused();
 
         if (Util.SDK_INT <= 23) {
-            maybeReleasePlayer();
+            maybeReleasePlayer(Plays.REMADE_SCREEN_PAUSED);
         }
 
         showHideWidgets(false); // PIP mode fix
@@ -362,7 +370,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
     public void onFinish() {
         if (Util.SDK_INT > 23) {
-            maybeReleasePlayer();
+            maybeReleasePlayer(null);
         }
 
         mPlaybackPresenter.onFinish();
@@ -525,7 +533,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
             return;
         }
 
-        releasePlayer();
+        releasePlayer(Plays.REMADE_ENGINE_RESTART);
         // A start's restart tells its release apart from the player built after it
         VideoStarts.onEngineReleaseEnded();
         // Improve memory usage??? Player may hangs on a second after close
@@ -544,18 +552,26 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     /**
      * Internal method. Intended for enclosed Activity.
      */
-    public void maybeReleasePlayer() {
+    /**
+     * @param why let go (see Plays#onPlayerRemade), null when the player is closed
+     */
+    public void maybeReleasePlayer(@Nullable String why) {
         if (isEngineBlocked()) {
             Log.d(TAG, "releasePlayer: Playback activity is blocked. Exiting...");
             return;
         }
 
-        releasePlayer();
+        releasePlayer(why);
     }
 
-    private void releasePlayer() {
+    /**
+     * @param why let go (see Plays#onPlayerRemade), null when the player is closed
+     */
+    private void releasePlayer(@Nullable String why) {
         if (mPlayer != null) {
             Log.d(TAG, "releasePlayer: Start releasing player engine...");
+            mReleasedWhy = why;
+            mReleasedAtMs = SystemClock.elapsedRealtime();
             mPlaybackPresenter.onEngineReleased();
             destroyPlayerObjects();
         }
@@ -565,6 +581,12 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         if (mPlayer != null) {
             Log.d(TAG, "Skip player initialization.");
             return;
+        }
+
+        // Made again while its video plays: why it was let go, kept with the play (QNXHB8CA: three in a play, none told why)
+        if (mReleasedWhy != null) {
+            Plays.onPlayerRemade(mReleasedWhy, SystemClock.elapsedRealtime() - mReleasedAtMs);
+            mReleasedWhy = null;
         }
 
         createPlayerObjects();
@@ -1743,7 +1765,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
         // Fix situations when engine didn't properly destroyed.
         // E.g. after closing dialogs.
-        releasePlayer();
+        releasePlayer(null);
 
         if (mPlaybackPresenter.getView() == this) {
             mPlaybackPresenter.onViewDestroyed();

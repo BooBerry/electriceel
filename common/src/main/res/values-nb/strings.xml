@@ -447,6 +447,8 @@
     <string name="msg_servers_unreachable">Serverne til denne videoen kan ikke nås fra dette nettverket akkurat nå. Prøver igjen…</string>
     <string name="msg_too_slow_for_format">Tilkoblingen (%s) er for treg for den valgte kvaliteten. Velg en lavere for å spille den av.</string>
     <string name="msg_too_slow_for_minimum">Tilkoblingen (%1$s) er for treg for den laveste oppløsningen (%2$s). Senk den i avspillerens videoinnstillinger for å spille av denne videoen.</string>
+    <string name="msg_drops_at_pick">Den valgte kvaliteten mister bilder på denne enheten (%s): en lavere spilles av i stedet. Velg den igjen for å beholde den.</string>
+    <string name="msg_server_unreachable">Videoserveren kan ikke nås: %s. YouTube selv svarer, så nettverket ditt, en proxy eller et VPN blokkerer den kanskje. Prøver igjen…</string>
     <string name="msg_attestation_wall">YouTube stoppet denne videoen på alle klienter for å sjekke at du ikke er en bot. Prøv igjen senere.</string>
     <string name="video_preset_disabled">Uten forhåndsinnstilling</string>
     <string name="video_preset_enabled">Formatet på neste video vil bli satt i henhold til forhåndsinnstillingen</string>

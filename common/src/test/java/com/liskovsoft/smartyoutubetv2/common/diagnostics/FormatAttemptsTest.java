@@ -869,7 +869,8 @@ public class FormatAttemptsTest {
 
     /**
      * P7RH14PQ #1: 13m28s at 43.6 Mbps of an 18.6 Mbps 4K, then one load crawled and the video was lowered to 360p. Past 10 minutes on
-     * loads half again as fast as the format or more, a crawl is one connection's (see ErrorFixerController#isCrawlAfterFastPlay).
+     * loads half again as fast as the format or more (30 Mbps here, under the shorter play's 1.75 times), a crawl is one connection's
+     * (see ErrorFixerController#isCrawlAfterFastPlay).
      */
     @Test
     public void aLongPlayOnLoadsHalfAgainAsFastIsFastOverIt() {
@@ -880,13 +881,79 @@ public class FormatAttemptsTest {
         FormatAttempts.onPrepare();
         FormatAttempts.onTracks(videoOfBitrate(18_600_000), FormatItem.AUDIO_HQ_MP4A);
         FormatAttempts.onPlaying(true);
-        // 43,600 kbps of an 18,600 kbps format
-        FormatAttempts.onLoad(5_450_000, 1_000, true, false, -1, 5_000, true);
+        // 30,000 kbps of an 18,600 kbps format
+        FormatAttempts.onLoad(3_750_000, 1_000, true, false, -1, 5_000, true);
 
         now[0] += 10 * 60_000 - 1;
         assertFalse(FormatAttempts.isFastOverLongPlay());
         now[0] += 1;
         assertTrue(FormatAttempts.isFastOverLongPlay());
+    }
+
+    /**
+     * KQTV8EAX #2: 48 Mbps over 3.5 min of a 26.7 Mbps 4K60, then a crawl, lowered to 720p30 for 40 min. A minute on loads 1.75 times as
+     * fast as the format or more is fast over it too.
+     */
+    @Test
+    public void aMinutesPlayOnLoadsFarFasterIsFastOverIt() {
+        long[] now = {1_000_000};
+        FormatAttempts.sClock = () -> now[0];
+        LoadsInFlight.reset();
+        FormatAttempts.onNewVideo(getContext(), "4kQ3C3VtORw");
+        FormatAttempts.onPrepare();
+        FormatAttempts.onTracks(videoOfBitrate(26_700_000), FormatItem.AUDIO_HQ_MP4A);
+        FormatAttempts.onPlaying(true);
+        // 48,000 kbps
+        FormatAttempts.onLoad(6_000_000, 1_000, true, false, -1, 5_000, true);
+
+        now[0] += 60_000 - 1;
+        assertFalse(FormatAttempts.isFastOverLongPlay());
+        now[0] += 1;
+        assertTrue(FormatAttempts.isFastOverLongPlay());
+    }
+
+    /**
+     * KQTV8EAX #1: 90 s of a 17.9 Mbps 4K30 on loads of 19.7 Mbps, then two loads cut for crawling on a line proven at 36.4 Mbps: fast
+     * over it by the crawl cuts' proven speed, while they're recent
+     */
+    @Test
+    public void aMinutesPlayCutForCrawlingOnALineProvenFarFasterIsFastOverIt() {
+        long[] now = {1_000_000};
+        FormatAttempts.sClock = () -> now[0];
+        LoadsInFlight.reset();
+        FormatAttempts.onNewVideo(getContext(), "V1SjcAQOR54");
+        FormatAttempts.onPrepare();
+        FormatAttempts.onTracks(videoOfBitrate(17_900_000), FormatItem.AUDIO_HQ_MP4A);
+        FormatAttempts.onPlaying(true);
+        // 19,700 kbps
+        FormatAttempts.onLoad(2_462_500, 1_000, true, false, -1, 5_000, true);
+
+        now[0] += 90_000;
+        assertFalse(FormatAttempts.isFastOverLongPlay());
+
+        FormatAttempts.onCrawlCut("video chunk", 5_300, 36_423, "rr1---sn-a.googlevideo.com");
+        assertTrue(FormatAttempts.isFastOverLongPlay());
+
+        now[0] += 2 * 60_000 + 1;
+        assertFalse(FormatAttempts.isFastOverLongPlay());
+    }
+
+    /**
+     * Under 1.75 times as fast (30 Mbps of 18.6), a play shorter than 10 minutes isn't fast over it
+     */
+    @Test
+    public void aShortPlayOnLoadsUnder175TimesAsFastIsntFastOverIt() {
+        long[] now = {1_000_000};
+        FormatAttempts.sClock = () -> now[0];
+        LoadsInFlight.reset();
+        FormatAttempts.onNewVideo(getContext(), "Wr4er9npv5c");
+        FormatAttempts.onPrepare();
+        FormatAttempts.onTracks(videoOfBitrate(18_600_000), FormatItem.AUDIO_HQ_MP4A);
+        FormatAttempts.onPlaying(true);
+        FormatAttempts.onLoad(3_750_000, 1_000, true, false, -1, 5_000, true);
+
+        now[0] += 5 * 60_000;
+        assertFalse(FormatAttempts.isFastOverLongPlay());
     }
 
     /**

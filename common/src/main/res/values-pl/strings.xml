@@ -373,6 +373,8 @@
   <string name="msg_servers_unreachable">Serwery tego filmu są teraz nieosiągalne z tej sieci. Ponawianie…</string>
   <string name="msg_too_slow_for_format">Połączenie (%s) jest za wolne dla wybranej jakości. Wybierz niższą, aby go odtworzyć.</string>
   <string name="msg_too_slow_for_minimum">Połączenie (%1$s) jest za wolne dla minimalnej rozdzielczości (%2$s). Obniż ją w ustawieniach wideo odtwarzacza, aby odtworzyć ten film.</string>
+  <string name="msg_drops_at_pick">Wybrana jakość gubi klatki na tym urządzeniu (%s): zamiast niej odtwarzana jest niższa. Wybierz ją ponownie, aby ją zachować.</string>
+  <string name="msg_server_unreachable">Serwer filmu jest nieosiągalny: %s. Sam YouTube odpowiada, więc może go blokować Twoja sieć, serwer proxy lub VPN. Ponowna próba…</string>
   <string name="msg_attestation_wall">YouTube zatrzymał ten film na wszystkich klientach, by sprawdzić, czy nie jesteś botem. Spróbuj ponownie później.</string>
   <string name="video_preset_disabled">Bez ustawień wstępnych</string>
   <string name="video_preset_enabled">Format następnego wideo zostanie ustawiony zgodnie z ustawieniami wstępnymi</string>

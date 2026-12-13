@@ -541,6 +541,8 @@
   <string name="msg_servers_unreachable">Strežniki tega videoposnetka trenutno niso dosegljivi iz tega omrežja. Poskušam znova…</string>
   <string name="msg_too_slow_for_format">Povezava (%s) je prepočasna za izbrano kakovost. Izberite nižjo, da ga predvajate.</string>
   <string name="msg_too_slow_for_minimum">Povezava (%1$s) je prepočasna za najmanjšo ločljivost (%2$s). Znižajte jo v nastavitvah videa predvajalnika, da predvajate ta videoposnetek.</string>
+  <string name="msg_drops_at_pick">Izbrana kakovost na tej napravi izgublja sličice (%s): namesto nje se predvaja nižja. Izberite jo znova, da jo obdržite.</string>
+  <string name="msg_server_unreachable">Strežnik videoposnetka ni dosegljiv: %s. Sam YouTube odgovarja, zato ga morda blokira vaše omrežje, proxy ali VPN. Poskušam znova…</string>
   <string name="msg_attestation_wall">YouTube je ustavil ta videoposnetek na vseh odjemalcih, da preveri, da niste bot. Poskusite znova pozneje.</string>
   <string name="video_preset_disabled">Brez prednastavitve</string>
   <string name="video_preset_enabled">Oblika naslednjega videa bo nastavljena glede na prednastavitev</string>

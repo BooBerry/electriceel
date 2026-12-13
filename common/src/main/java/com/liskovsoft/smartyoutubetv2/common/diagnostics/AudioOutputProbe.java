@@ -142,6 +142,13 @@ public final class AudioOutputProbe {
         }
     }
 
+    /**
+     * How long ago an output last came or went (e.g. the TV's HDMI sink, off and on), -1 for none since they were watched (see #init)
+     */
+    public static synchronized long getOutputChangeMsAgo() {
+        return sChangedMs >= 0 ? SystemClock.elapsedRealtime() - sChangedMs : -1;
+    }
+
     private static synchronized void onOutputs(@Nullable AudioDeviceInfo[] devices, boolean isAdded) {
         if (devices == null) {
             return;
