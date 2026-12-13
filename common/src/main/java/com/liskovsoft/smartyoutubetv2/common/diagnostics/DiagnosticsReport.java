@@ -367,6 +367,15 @@ public final class DiagnosticsReport {
         autoFrameRate.put("fpsCorrection", playerData.isAfrFpsCorrectionEnabled());
         autoFrameRate.put("resolutionSwitch", playerData.isAfrResSwitchEnabled());
         autoFrameRate.put("pauseMs", playerData.getAfrPauseMs());
+        // What may skip the AFR for a video, or keep the display's mode after it: a report of no switch reads as the AFR on otherwise
+        autoFrameRate.put("pauseAuto", playerData.getAfrPauseMs() == PlayerData.AFR_PAUSE_AUTO);
+        autoFrameRate.put("doubleRefreshRate", playerData.isDoubleRefreshRateEnabled());
+        autoFrameRate.put("skip24", playerData.isSkip24RateEnabled());
+        autoFrameRate.put("skipShorts", playerData.isSkipShortsEnabled());
+        autoFrameRate.put("skipFrameRates", new JSONArray(playerData.getAfrSkipFrameRates()));
+        autoFrameRate.put("skipRefreshRates", new JSONArray(playerData.getAfrSkipRefreshRates()));
+        autoFrameRate.put("keepMode", playerData.isAfrKeepModeEnabled());
+        autoFrameRate.put("keepModeMinRate", playerData.getAfrKeepModeMinRate());
         settings.put("autoFrameRate", autoFrameRate);
 
         settings.put("subtitles", buildSubtitleSettings(playerData));

@@ -1,9 +1,13 @@
 package com.liskovsoft.smartyoutubetv2.common.exoplayer.other;
 
 import android.annotation.SuppressLint;
+import android.app.Activity;
+import android.annotation.TargetApi;
 import android.content.Context;
+import android.content.ContextWrapper;
 import android.os.SystemClock;
 import android.graphics.Color;
+import android.hardware.display.DisplayManager;
 import android.net.Uri;
 import android.os.Build.VERSION;
 import android.text.TextUtils;
@@ -12,9 +16,11 @@ import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowManager;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.util.Pair;
+import androidx.annotation.Nullable;
 import com.google.android.exoplayer2.C;
 import com.google.android.exoplayer2.ExoPlaybackException;
 import com.google.android.exoplayer2.Format;
@@ -28,6 +34,7 @@ import com.google.android.exoplayer2.source.TrackGroupArray;
 import com.google.android.exoplayer2.source.dash.manifest.DashManifest;
 import com.google.android.exoplayer2.source.sabr.manifest.SabrManifest;
 import com.google.android.exoplayer2.trackselection.TrackSelectionArray;
+import com.google.android.exoplayer2.video.MediaCodecVideoRenderer;
 import com.liskovsoft.sharedutils.helpers.AppInfoHelpers;
 import com.liskovsoft.sharedutils.helpers.DeviceHelpers;
 import com.liskovsoft.sharedutils.helpers.FileHelpers;
@@ -35,8 +42,10 @@ import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.sharedutils.querystringparser.UrlQueryStringFactory;
 import com.liskovsoft.smartyoutubetv2.common.R;
+import com.liskovsoft.smartyoutubetv2.common.autoframerate.AutoFrameRateHelper;
 import com.liskovsoft.smartyoutubetv2.common.autoframerate.internal.DisplayHolder.Mode;
 import com.liskovsoft.smartyoutubetv2.common.autoframerate.internal.UhdHelper;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.AfrStatus;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.versions.ExoUtils;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs;
@@ -65,6 +74,7 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
      */
     private static final long CACHE_SIZE_INTERVAL_MS = 30_000;
     private static final String NOT_AVAILABLE = "none";
+    private static final String DISABLED = "Disabled";
     private final float mTextSize;
 
     private final SimpleExoPlayer mPlayer;
@@ -82,6 +92,19 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
     private LinearLayout column1;
     private LinearLayout column2;
     private UhdHelper mUhdHelper;
+    @Nullable
+    private MediaCodecVideoRenderer mVideoRenderer;
+    /**
+     * Read once each time the overlay is shown (see create), not at each refresh: the user's "Match content frame rate" (-1 if not
+     * known), and whether a mode of the display has seamless rates (see UhdHelper#hasSeamlessRates). Android 12+.
+     */
+    private int mMatchContentPreference = -1;
+    private boolean mHasSeamlessRates;
+    /**
+     * The display's mode as the overlay read it last (see updateDisplayModeId), for the AFR status too: not read again for it
+     */
+    @Nullable
+    private Mode mCurrentMode;
     private final List<Pair<String, String>> mVideoInfo = new ArrayList<>();
     private final List<Pair<String, String>> mDisplayModeId = new ArrayList<>();
     private final List<Pair<String, String>> mDisplayInfo = new ArrayList<>();
@@ -110,6 +133,13 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
         column2 = mDebugViewGroup.findViewById(R.id.debug_view_column2);
     }
 
+    /**
+     * The video renderer of the player, for what its surface tells the display (see appendAfrInfo). Null when not known.
+     */
+    public void setVideoRenderer(@Nullable MediaCodecVideoRenderer renderer) {
+        mVideoRenderer = renderer;
+    }
+
     public void show(boolean show) {
         if (show) {
             create();
@@ -134,6 +164,11 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
         mStarted = true;
         mDebugViewGroup.setVisibility(View.VISIBLE);
         mUhdHelper = new UhdHelper(mContext);
+        // FIX: read from the system once, not each second while the overlay shows
+        if (VERSION.SDK_INT >= 31) {
+            mMatchContentPreference = getMatchContentFrameRatePreference();
+            mHasSeamlessRates = mUhdHelper.hasSeamlessRates();
+        }
         mPlayer.addListener(this);
         updateAndPost();
     }
@@ -152,6 +187,7 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
         mPlayer.removeListener(this);
         mDebugViewGroup.removeCallbacks(this);
         mUhdHelper = null;
+        mCurrentMode = null;
     }
 
     // Player.EventListener implementation.
@@ -226,6 +262,9 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
         appendWebClientInfo();
         appendPlayerVersion();
         appendAccountInfo();
+        // Last, its status first: turning the AFR on or off adds or takes away the rows under it only, the overlay's end. The rows above
+        // stay where they are.
+        appendAfrInfo();
 
         // Schedule next update
         mDebugViewGroup.removeCallbacks(this);
@@ -275,6 +314,9 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
         //mVideoInfo.add(new Pair<>("Aspect Ratio", par));
         String videoCodecName = getVideoDecoderNameV2();
         mVideoInfo.add(new Pair<>("Video decoder name", videoCodecName));
+        mVideoInfo.add(new Pair<>("Audio sample rate/channels", String.format(Locale.US, "%s/%s",
+                audio.sampleRate != Format.NO_VALUE ? audio.sampleRate + " Hz" : NOT_AVAILABLE,
+                audio.channelCount != Format.NO_VALUE ? String.valueOf(audio.channelCount) : NOT_AVAILABLE)));
         //mVideoInfo.add(new Pair<>("Hardware accelerated", String.valueOf(DeviceHelpers.isHardwareAccelerated(videoCodecName))));
         
         if (video.colorInfo != null) {
@@ -347,6 +389,7 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
         mDisplayModeId.clear();
 
         Mode currentMode = mUhdHelper.getCurrentMode();
+        mCurrentMode = currentMode;
         Mode[] supportedModes = mUhdHelper.getSupportedModes();
 
         String bootResolution = AppPrefs.instance(mContext).getBootResolution();
@@ -360,6 +403,140 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
         String modeId = currentMode != null ? String.valueOf(currentMode.getModeId()) : NOT_AVAILABLE;
         String modeLength = supportedModes != null ? String.valueOf(supportedModes.length) : NOT_AVAILABLE;
         mDisplayModeId.add(new Pair<>("Display mode (ID/Length)", modeId + "/" + modeLength));
+    }
+
+    /**
+     * The auto frame rate (AFR): the way the display is to follow the video (see AfrStatus), what the app's mode switching last did,
+     * what the video surface told the display, and whether the display follows the video now: its refresh rate a whole multiple of
+     * the frame rate the video plays at. With the AFR turned off its status alone: the app does nothing for the display then, nothing
+     * is worked out for the other rows. The status first, the rows the AFR adds under it (see updateAndPost).
+     */
+    private void appendAfrInfo() {
+        if (!PlayerData.instance(mContext).isAfrEnabled()) {
+            appendRow("AFR status", DISABLED);
+            return;
+        }
+
+        // First, where it is with the AFR off too
+        String match = getAfrMatch();
+        appendRow("AFR status", match != null ? match : NOT_AVAILABLE);
+
+        boolean isSurfaceFrameRateUsable = VERSION.SDK_INT < 31
+                || AfrStatus.isSurfaceFrameRateUsable(mMatchContentPreference, mHasSeamlessRates);
+        String backend = AfrStatus.describeBackend(AfrStatus.getBackend(), isSurfaceFrameRateUsable);
+        appendRow("AFR backend", backend != null ? backend : NOT_AVAILABLE);
+
+        if (VERSION.SDK_INT >= 31) {
+            appendRow("Match content frame rate", AfrStatus.describeMatchContentPreference(mMatchContentPreference));
+        }
+
+        // FIX: always there, as the rows below it: they moved down and back with each switch
+        String modeSwitch = AfrStatus.getModeSwitch();
+        appendRow("AFR mode switch", modeSwitch != null ? modeSwitch : "None");
+
+        // 59.94 or 60 fps: YouTube tells both as 60 (see FrameRateMeter)
+        String frameRate = getAfrFrameRate();
+        appendRow("AFR frame rate", frameRate != null ? frameRate : NOT_AVAILABLE);
+
+        MediaCodecVideoRenderer renderer = mVideoRenderer;
+
+        // The app tells the surface its frame rate on Android 12+ only (see AutoFrameRateController#getFrameRateHint). Only for a
+        // seamless switch, which can't be made without seamless rates or with "Match content frame rate" Never: "Not used" then.
+        if (VERSION.SDK_INT >= 31) {
+            String surfaceFrameRate;
+
+            if (!isSurfaceFrameRateUsable) {
+                // FIX: a call Android refused is told all the same: it was "Not used"
+                surfaceFrameRate = renderer != null && renderer.isSurfaceFrameRateFailed() ? AfrStatus.describeSurfaceFrameRate(
+                        renderer.getSurfaceFrameRate(), renderer.getSurfaceFrameRateStrategy(), true) : "Not used";
+            } else if (renderer != null) {
+                surfaceFrameRate = AfrStatus.describeSurfaceFrameRate(renderer.getSurfaceFrameRate(),
+                        renderer.getSurfaceFrameRateStrategy(), renderer.isSurfaceFrameRateFailed());
+            } else {
+                surfaceFrameRate = NOT_AVAILABLE;
+            }
+
+            appendRow("Surface frame rate", surfaceFrameRate);
+        }
+
+        // Android 14+ ignores the window's mode while a panel over the player closes: its refresh rate keeps the display's (see
+        // UhdHelper#syncPreferredRefreshRate)
+        Activity activity = VERSION.SDK_INT >= 34 ? getActivity(mContext) : null;
+
+        if (activity != null) {
+            WindowManager.LayoutParams params = activity.getWindow().getAttributes();
+            appendRow("Rate when panels close", AfrStatus.describePanelRefreshRate(params.preferredDisplayModeId,
+                    params.preferredRefreshRate));
+        }
+    }
+
+    /**
+     * The activity of the context (a view's may wrap it, e.g. for a theme), null if none
+     */
+    @Nullable
+    private static Activity getActivity(Context context) {
+        while (context instanceof ContextWrapper) {
+            if (context instanceof Activity) {
+                return (Activity) context;
+            }
+
+            context = ((ContextWrapper) context).getBaseContext();
+        }
+
+        return null;
+    }
+
+    /**
+     * The user's "Match content frame rate" (Android 12+), -1 if not known. Read as the overlay is shown, not on the playback path.
+     */
+    @TargetApi(31)
+    private int getMatchContentFrameRatePreference() {
+        try {
+            DisplayManager displayManager = (DisplayManager) mContext.getSystemService(Context.DISPLAY_SERVICE);
+            return displayManager != null ? displayManager.getMatchContentFrameRateUserPreference() : -1;
+        } catch (RuntimeException e) {
+            return -1;
+        }
+    }
+
+    /**
+     * See AfrStatus#describeFrameRate
+     */
+    @Nullable
+    private String getAfrFrameRate() {
+        Format video = mPlayer.getVideoFormat();
+
+        return video != null ? AfrStatus.describeFrameRate(video.frameRate, getMeasuredFrameRate(video),
+                PlayerData.instance(mContext).isAfrFpsCorrectionEnabled()) : null;
+    }
+
+    /**
+     * Timed from the video's frames (see FrameRateMeter): 0 if not known, -1 if not timed
+     */
+    private float getMeasuredFrameRate(Format video) {
+        FrameRateMeter meter = FrameRateMeter.of(mVideoRenderer);
+
+        return meter != null ? meter.getFrameRate(video.id, video.frameRate) : -1;
+    }
+
+    /**
+     * See AfrStatus#describeMatch. The frame rate as the AFR takes it (timed from the frames, or corrected if the user turned the fps
+     * correction on, see AutoFrameRateHelper#getPlayFrameRate), at the playback speed.<br/>
+     * FIX: the display's mode as read for the rows above (see mCurrentMode), not read from the system a second time each second
+     */
+    @Nullable
+    private String getAfrMatch() {
+        Format video = mPlayer.getVideoFormat();
+        Mode mode = mCurrentMode;
+
+        if (video == null || mode == null || !(video.frameRate > 0)) {
+            return null;
+        }
+
+        float frameRate = AutoFrameRateHelper.getPlayFrameRate(video.frameRate, getMeasuredFrameRate(video),
+                PlayerData.instance(mContext).isAfrFpsCorrectionEnabled()) * mPlayer.getPlaybackParameters().speed;
+
+        return AfrStatus.describeMatch(frameRate, mode.getRefreshRate());
     }
 
     private void appendDisplayInfo() {

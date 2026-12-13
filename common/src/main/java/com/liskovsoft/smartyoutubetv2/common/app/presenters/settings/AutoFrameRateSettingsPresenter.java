@@ -36,6 +36,9 @@ public class AutoFrameRateSettingsPresenter extends BasePresenter<Void> {
     public void appendRows(SettingsRows settingsPresenter) {
         appendAutoFrameRateCategory(settingsPresenter);
         appendAutoFrameRatePauseCategory(settingsPresenter);
+        settingsPresenter.appendCategory(AutoFrameRateController.createAutoFrameRateKeepModeCategory(getContext(), mPlayerData));
+        settingsPresenter.appendCategory(AutoFrameRateController.createAutoFrameRateSkipFrameRatesCategory(getContext(), mPlayerData));
+        settingsPresenter.appendCategory(AutoFrameRateController.createAutoFrameRateSkipRefreshRatesCategory(getContext(), mPlayerData));
         appendAutoFrameRateModesCategory(settingsPresenter);
     }
 

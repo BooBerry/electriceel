@@ -42,6 +42,7 @@ import com.github.vkay94.dtpv.youtube.YouTubeOverlay.PerformListener;
 import com.google.android.exoplayer2.ControlDispatcher;
 import com.google.android.exoplayer2.DefaultControlDispatcher;
 import com.google.android.exoplayer2.C;
+import com.google.android.exoplayer2.video.VideoFrameRateHint;
 import com.google.android.exoplayer2.Player;
 import com.google.android.exoplayer2.SimpleExoPlayer;
 import com.google.android.exoplayer2.ext.leanback.LeanbackPlayerAdapter;
@@ -61,6 +62,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerUI;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.ChatReceiver;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.SeekBarSegment;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.AutoFrameRateController;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
@@ -372,6 +374,21 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         if (!isInPIP) {
             // Fix partially disappeared buttons after exit from PIP???
             notifyPlaybackRowChanged();
+
+            // Full screen again: the display may switch to the video's mode (see AutoFrameRateController#onPlayerShown). FIX: not for
+            // a PIP window closed (it's out of PIP too, not resumed): the playback was held for a window going away.
+            AutoFrameRateController afrController = mPlaybackPresenter.getController(AutoFrameRateController.class);
+
+            if (afrController != null && isResumed()) {
+                afrController.onPlayerShown();
+            }
+        } else {
+            // FIX: into PIP: Android doesn't switch the display for it (see AutoFrameRateController#onPlayerHidden)
+            AutoFrameRateController afrController = mPlaybackPresenter.getController(AutoFrameRateController.class);
+
+            if (afrController != null) {
+                afrController.onPlayerHidden();
+            }
         }
 
         updateCards(isControlsOverlayVisible());
@@ -771,6 +788,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
         if (mDebugInfoManager == null) {
             mDebugInfoManager = new DebugInfoManager(getView().findViewById(R.id.debug_view_group), mPlayer, mPlayerInitializer);
+            mDebugInfoManager.setVideoRenderer(mExoPlayerController.getVideoRenderer());
         }
     }
 
@@ -1488,6 +1506,13 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     @Override
     public void openDash(MediaItemFormatInfo formatInfo) {
         mExoPlayerController.openDash(formatInfo);
+    }
+
+    @Override
+    public void setVideoFrameRateHint(@Nullable VideoFrameRateHint hint) {
+        if (mExoPlayerController != null) {
+            mExoPlayerController.setVideoFrameRateHint(hint);
+        }
     }
 
     @Override
