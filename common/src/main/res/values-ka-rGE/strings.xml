@@ -4,8 +4,6 @@
   <string name="header_home">მთავარი</string>
   <string name="header_subscriptions">გამოწერები</string>
   <string name="header_history">ისტორია</string>
-  <string name="history_videos">ვიდეოების ისტორია</string>
-  <string name="history_shorts">Shorts-ის ისტორია</string>
   <string name="header_music">მუსიკა</string>
   <string name="header_news">სიახლეები</string>
   <string name="header_gaming">თამაშები</string>
@@ -118,12 +116,12 @@
   <string name="open_channel">არხის გახსნა</string>
   <string name="open_playlist">ფლეილისტის გახსნა</string>
   <string name="search_in_playlist">ძებნა ფლეილისტში</string>
-  <string name="search_in_history">ძებნა ისტორიაში</string>
   <string name="search_box_playlists">ძებნა ფლეილისტში</string>
   <string name="search_box_history">ძებნა ისტორიაში</string>
   <string name="search_box_channels">არხების ძებნა</string>
-  <string name="search_in_subscriptions">ძებნა გამოწერებში</string>
   <string name="search_box_subscriptions">ძებნა გამოწერებში</string>
+  <string name="search_box_watch_later">ძებნა სიაში „მოგვიანებით ნახვა“</string>
+  <string name="search_box_my_videos">ძებნა ჩემს ვიდეოებში</string>
   <string name="not_interested">არ მაინტერესებს</string>
   <string name="not_recommend_channel">არხი რეკომენდაირებული არ არის</string>
   <string name="you_wont_see_this_video">ვიდეო ამოღებულია რეკომენდებული სიიდან</string>
@@ -1209,7 +1207,6 @@
   <string name="playlists_rows">ფლეილისტების განყოფილების სტრიქონების სახით ჩვენება</string>
   <string name="import_subscriptions_group">იმპორტი</string>
   <string name="my_videos">ჩემი ვიდეოები</string>
-  <string name="my_shorts">ჩემი Shorts</string>
   <string name="my_videos_shorts">ჩემი ვიდეოები - Shorts</string>
   <string name="player_audio_focus">აუდიოფოკუსი (პაუზა, თუ აღმოჩენილია სხვა ფლეიერი)</string>
   <string name="paid_content_notification">შეტყობინება ფასიანი შიგთავსის შესახებ</string>

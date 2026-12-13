@@ -4,8 +4,6 @@
   <string name="title_search">Išči</string>
   <string name="header_subscriptions">Naročnine</string>
   <string name="header_history">Zgodovina</string>
-  <string name="history_videos">Zgodovina videov</string>
-  <string name="history_shorts">Zgodovina Shorts</string>
   <string name="header_music">Glasba</string>
   <string name="header_news">Novice</string>
   <string name="header_gaming">Igre</string>
@@ -188,12 +186,12 @@
   <string name="playback_queue_category_title">Čakalna vrsta za predvajanje</string>
   <string name="open_playlist">Odpri seznam predvajanja</string>
   <string name="search_in_playlist">Išči na seznamu predvajanja</string>
-  <string name="search_in_history">Išči v zgodovini</string>
   <string name="search_box_playlists">Išči na seznamu predvajanja</string>
   <string name="search_box_history">Išči v zgodovini</string>
   <string name="search_box_channels">Išči kanale</string>
-  <string name="search_in_subscriptions">Išči v naročninah</string>
   <string name="search_box_subscriptions">Išči v naročninah</string>
+  <string name="search_box_watch_later">Išči v Za poznejši ogled</string>
+  <string name="search_box_my_videos">Išči v mojih videih</string>
   <string name="repeat_mode_pause_alt">Neprekinjeno predvajaj samo videoposnetke s seznama predvajanja</string>
   <string name="subtitle_white_transparent">Beli</string>
   <string name="player_show_ending_time">Prikaži čas zaključka v nadzorni vrstici</string>
@@ -1285,7 +1283,6 @@
     <string name="lb_playback_controls_closed_captioning_disable">Onemogoči podnapise</string>
     <string name="lb_playback_controls_closed_captioning_enable">Omogoči podnapise</string>
     <string name="my_videos">Moji videi</string>
-    <string name="my_shorts">Moji Shorts</string>
     <string name="my_videos_shorts">Moji videi - Shorts</string>
     <string name="player_audio_focus">Zvočni fokus (premor, če so zaznani drugi predvajalniki)</string>
     <string name="paid_content_notification">Obvestilo o plačljivi vsebini</string>

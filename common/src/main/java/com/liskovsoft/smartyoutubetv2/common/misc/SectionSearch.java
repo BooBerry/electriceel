@@ -6,15 +6,16 @@ import com.liskovsoft.googlecommon.common.helpers.YouTubeHelper;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItem;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
+import com.liskovsoft.youtubeapi.service.internal.MediaServiceData;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Search inside a section of the account, History (#187) or Subscriptions: the section is read a page at a time, and its videos are
- * matched here by their title and their channel's name, as the videos of a playlist are (see PlaylistSearch). YouTube's own search of
- * History isn't used: it left out videos whose title has the word (e.g. "'tis the season" for "season", every time) and found others that
- * don't. Subscriptions has none.<br/>
+ * Search inside a section of the account, History (#187), Subscriptions or My videos (#197): the section is read a page at a time, and its
+ * videos are matched here by their title and their channel's name, as the videos of a playlist are (see PlaylistSearch). YouTube's own
+ * search of History isn't used: it left out videos whose title has the word (e.g. "'tis the season" for "season", every time) and found
+ * others that don't. The others have none.<br/>
  * The pages read are kept for the next search of the same section: it matches them at once and reads on from where the last one stopped.
  */
 public final class SectionSearch {
@@ -27,8 +28,8 @@ public final class SectionSearch {
     private boolean mIsComplete;
 
     /**
-     * @param isShortsMarked the shorts are told apart as History's rows tell them (see isShort), for its row of shorts. Otherwise the
-     *                       cards are as the section's grid has them (e.g. Subscriptions).
+     * @param isShortsMarked the shorts are told apart as History's grids tell them (see isShort). Otherwise the cards are as the
+     *                       section's grid has them (e.g. Subscriptions).
      * @param isLegacyUI the shorts are told apart as with the legacy UI (see isShort)
      */
     public SectionSearch(boolean isShortsMarked, boolean isLegacyUI) {
@@ -56,8 +57,8 @@ public final class SectionSearch {
                     continue;
                 }
 
-                // As History's row of shorts marks them (see MediaGroupOptions.part): their cards are those of shorts
-                if (mIsShortsMarked && isShort(item)) {
+                // As History's grid of shorts marks them (see MediaGroupOptions.part): their cards are those of shorts
+                if (mIsShortsMarked && isShort(item, mIsLegacyUI)) {
                     video.isShorts = true;
                 }
 
@@ -114,9 +115,18 @@ public final class SectionSearch {
     }
 
     /**
-     * A short, as History's rows tell them apart: by its tile, or by its length or title (see YouTubeHelper.isShorts)
+     * A short, as the grids of a feed split by kind tell them apart (see MediaGroupOptions.part): by its tile, or by its length or title
+     * (see YouTubeHelper.isShorts)
      */
-    private boolean isShort(MediaItem item) {
-        return item.isShorts() || YouTubeHelper.isShorts(item, mIsLegacyUI);
+    public static boolean isShort(MediaItem item, boolean isLegacyUI) {
+        return item.isShorts() || YouTubeHelper.isShorts(item, isLegacyUI);
+    }
+
+    /**
+     * A card of a short, as the grids of a feed split by kind tell them apart (see isShort(MediaItem, boolean)): marked as one, or by
+     * its item
+     */
+    public static boolean isShort(Video video) {
+        return video.isShorts || (video.mediaItem != null && isShort(video.mediaItem, MediaServiceData.instance().isLegacyUIEnabled()));
     }
 }

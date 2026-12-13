@@ -8,6 +8,7 @@ import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItem;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
+import com.liskovsoft.youtubeapi.service.data.YouTubeMediaGroup;
 
 import java.text.Normalizer;
 import java.util.ArrayList;
@@ -100,6 +101,26 @@ public final class PlaylistSearch {
         }
 
         return true;
+    }
+
+    /**
+     * The videos a search found, as a group to look up what hides some of them before they're shown (see HiddenVideoResolver): the
+     * results only, not the thousands of videos of the playlist
+     * @param type the group's, as the cards' (e.g. MediaGroup.TYPE_WATCH_LATER in its section): the filters are of its section
+     */
+    public static MediaGroup toMediaGroup(List<Video> videos, int type) {
+        YouTubeMediaGroup group = new YouTubeMediaGroup(type);
+        List<MediaItem> items = new ArrayList<>();
+
+        for (Video video : videos) {
+            if (video.mediaItem != null) {
+                items.add(video.mediaItem);
+            }
+        }
+
+        group.setMediaItems(items);
+
+        return group;
     }
 
     /**

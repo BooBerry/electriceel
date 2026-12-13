@@ -3,8 +3,6 @@
     <string name="title_search">Paieška</string>
     <string name="header_subscriptions">Prenumeratos</string>
     <string name="header_history">Istorija</string>
-    <string name="history_videos">Vaizdo įrašų istorija</string>
-    <string name="history_shorts">Shorts istorija</string>
     <string name="header_music">Muzika</string>
     <string name="header_news">Naujienos</string>
     <string name="header_gaming">Žaidimai</string>
@@ -111,12 +109,12 @@
     <string name="open_channel">Atidaryti kanalą</string>
     <string name="open_playlist">Atidaryti grojaraštį</string>
     <string name="search_in_playlist">Ieškoti grojaraštyje</string>
-    <string name="search_in_history">Ieškoti istorijoje</string>
     <string name="search_box_playlists">Ieškoti grojaraštyje</string>
     <string name="search_box_history">Ieškoti istorijoje</string>
     <string name="search_box_channels">Ieškoti kanalų</string>
-    <string name="search_in_subscriptions">Ieškoti prenumeratose</string>
     <string name="search_box_subscriptions">Ieškoti prenumeratose</string>
+    <string name="search_box_watch_later">Ieškoti sąraše Žiūrėti vėliau</string>
+    <string name="search_box_my_videos">Ieškoti mano vaizdo įrašuose</string>
     <string name="not_interested">Nedomina</string>
     <string name="you_wont_see_this_video">Vaizdo įrašas pašalintas iš rekomenduojamų</string>
     <string name="settings_search">Paieška</string>
@@ -1284,7 +1282,6 @@
     <string name="lb_playback_controls_closed_captioning_disable">Išjungti subtitrus</string>
     <string name="lb_playback_controls_closed_captioning_enable">Įjungti subtitrus</string>
     <string name="my_videos">Mano vaizdo įrašai</string>
-    <string name="my_shorts">Mano Shorts</string>
     <string name="my_videos_shorts">Mano vaizdo įrašai - Shorts</string>
     <string name="player_audio_focus">Garso fokusas (pristabdyti, jei aptinkami kiti grotuvai)</string>
     <string name="paid_content_notification">Pranešimas apie mokamą turinį</string>

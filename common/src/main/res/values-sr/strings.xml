@@ -4,8 +4,6 @@
     <string name="title_search">Тражи</string>
     <string name="header_subscriptions">Претплате</string>
     <string name="header_history">Историја</string>
-    <string name="history_videos">Историја видеа</string>
-    <string name="history_shorts">Историја кратких видеа</string>
     <string name="header_music">Музика</string>
     <string name="header_news">Новости</string>
     <string name="header_gaming">Играње</string>
@@ -117,12 +115,12 @@
     <string name="open_channel">Отвори канал</string>
     <string name="open_playlist">Отвори листу пуштања</string>
     <string name="search_in_playlist">Тражи у листи пуштања</string>
-    <string name="search_in_history">Тражи у историјату</string>
     <string name="search_box_playlists">Тражи у листи пуштања</string>
     <string name="search_box_history">Тражи у историјату</string>
     <string name="search_box_channels">Тражи канале</string>
-    <string name="search_in_subscriptions">Тражи у претплатама</string>
     <string name="search_box_subscriptions">Тражи у претплатама</string>
+    <string name="search_box_watch_later">Тражи у Гледај касније</string>
+    <string name="search_box_my_videos">Тражи у мојим видеима</string>
     <string name="not_interested">Не интересује ме</string>
     <string name="not_recommend_channel">Не препоручуј канал</string>
     <string name="you_wont_see_this_video">Видео је уклоњен из препоручених</string>
@@ -1178,7 +1176,6 @@
     <string name="lb_playback_controls_closed_captioning_disable">Искључи титлове</string>
     <string name="lb_playback_controls_closed_captioning_enable">Укључи титлове</string>
     <string name="my_videos">Моји видеи</string>
-    <string name="my_shorts">Моји кратки видеи</string>
     <string name="my_videos_shorts">Моји видеи - Кратки</string>
     <string name="player_audio_focus">Фокус звука (паузирај ако се открију други плејери)</string>
     <string name="paid_content_notification">Обавештење о плаћеном садржају</string>

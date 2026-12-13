@@ -2,8 +2,6 @@ package com.liskovsoft.smartyoutubetv2.common.prefs;
 
 import android.app.Activity;
 import android.content.Context;
-import android.content.pm.PackageInfo;
-import android.content.pm.PackageManager;
 
 import com.liskovsoft.mediaserviceinterfaces.oauth.Account;
 import com.liskovsoft.sharedutils.helpers.Helpers;
@@ -21,7 +19,6 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
-import org.robolectric.Shadows;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowLooper;
 
@@ -43,18 +40,10 @@ public class MainUIDataTest {
             MainUIData.MENU_PLAYLISTS};
 
     /**
-     * The app updated since its install (the test package is a first install by default)
+     * The profile was used before (e.g. by a version before this one): it isn't new (each test starts with a new one)
      */
-    private static void setUpdated() {
-        Context context = RuntimeEnvironment.getApplication();
-        try {
-            PackageInfo info = context.getPackageManager().getPackageInfo(context.getPackageName(), 0);
-            info.firstInstallTime = 1_000;
-            info.lastUpdateTime = 2_000;
-            Shadows.shadowOf(context.getPackageManager()).installPackage(info);
-        } catch (PackageManager.NameNotFoundException e) {
-            throw new AssertionError(e);
-        }
+    private static void setUsed() {
+        getPrefs().setNewProfileForTesting(false);
     }
 
     @Before
@@ -93,6 +82,7 @@ public class MainUIDataTest {
      */
     @Test
     public void accountTheSharedSettingsWereMadeWithKeepsThem() {
+        setUsed(); // None too, by a version before this one: it has no settings of this version to give the account
         AppPrefs prefs = getPrefs();
         MainUIData data = getData();
         int defaultId = data.getColorScheme().id;
@@ -164,21 +154,21 @@ public class MainUIDataTest {
     }
 
     /**
-     * New users (a first install, no settings saved) get the hybrid skin, saved at once: an update keeps it
+     * New users (a new profile, no settings saved) get the hybrid skin, saved at once: it stays once the profile is used
      */
     @Test
     public void newUsersGetTheHybridSkin() {
         assertEquals(MainUIData.SKIN_HYBRID, getData().getSkinId());
 
         ShadowLooper.shadowMainLooper().idle();
-        setUpdated();
+        setUsed();
         MainUIData.resetInstanceForTesting();
 
         assertEquals(MainUIData.SKIN_HYBRID, getData().getSkinId());
     }
 
     /**
-     * New users (hybrid skin) get Electric Blue Gradient, saved at once: an update keeps it
+     * New users (hybrid skin) get Electric Blue Gradient, saved at once: it stays once the profile is used
      */
     @Test
     public void newUsersGetElectricBlueGradient() {
@@ -186,18 +176,18 @@ public class MainUIDataTest {
         assertEquals(MainUIData.COLOR_SCHEME_ELECTRIC_BLUE_GRADIENT, getData().getColorScheme().id);
 
         ShadowLooper.shadowMainLooper().idle();
-        setUpdated();
+        setUsed();
         MainUIData.resetInstanceForTesting();
 
         assertEquals(MainUIData.COLOR_SCHEME_ELECTRIC_BLUE_GRADIENT, getData().getColorScheme().id);
     }
 
     /**
-     * An updated install whose account never saved settings keeps the classic look, in Electric Blue
+     * A used profile that never saved these settings keeps the classic look, in Electric Blue
      */
     @Test
-    public void updatedInstallWithoutSettingsIsElectricBlue() {
-        setUpdated();
+    public void usedProfileWithoutSettingsIsElectricBlue() {
+        setUsed();
         MainUIData.resetInstanceForTesting();
 
         assertEquals(MainUIData.COLOR_SCHEME_ELECTRIC_BLUE, getData().getColorScheme().id);
@@ -280,11 +270,11 @@ public class MainUIDataTest {
     }
 
     /**
-     * An updated install whose account never saved settings (all defaults) keeps the classic look
+     * A used profile that never saved these settings (all defaults) keeps the classic look
      */
     @Test
-    public void updatedInstallWithoutSettingsIsClassic() {
-        setUpdated();
+    public void usedProfileWithoutSettingsIsClassic() {
+        setUsed();
         MainUIData.resetInstanceForTesting();
 
         assertEquals(MainUIData.SKIN_CLASSIC, getData().getSkinId());
@@ -438,6 +428,7 @@ public class MainUIDataTest {
 
     @Test
     public void copiedFromTheAccountTheSharedSettingsWereMadeWith() {
+        setUsed(); // None too, by a version before this one: it has no settings of this version to give the account
         AppPrefs prefs = getPrefs();
         MainUIData data = getData();
         ColorScheme picked = getOtherScheme(data, data.getColorScheme().id);
@@ -458,6 +449,7 @@ public class MainUIDataTest {
      */
     @Test
     public void copiedIntoTheAccountTheSharedSettingsWereMadeWith() {
+        setUsed(); // None too, by a version before this one: it has no settings of this version to give the account
         AppPrefs prefs = getPrefs();
         MainUIData data = getData();
         int defaultId = data.getColorScheme().id;
@@ -820,7 +812,7 @@ public class MainUIDataTest {
     }
 
     /**
-     * Of a card of the Subscriptions section: in the Subscriptions card menu only, on, right after Search in playlist (Search in history
+     * Of a card of the Subscriptions section: in the Subscriptions card menu only, on, right after Search in playlist (Search history
      * is between them in the default order, not in that menu)
      */
     @Test
@@ -861,6 +853,50 @@ public class MainUIDataTest {
         MainUIData.resetInstanceForTesting();
 
         assertFalse(getData().isMenuItemEnabled(MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_ITEM_SEARCH_SUBSCRIPTIONS));
+    }
+
+    /**
+     * Of a card of the My videos section (#197), whose cards have the Videos menu: in that menu only, on, right after Search in playlist
+     * (Search history and Search subscriptions are between them in the default order, not in that menu)
+     */
+    @Test
+    public void searchMyVideosIsInTheVideosMenuAfterSearchPlaylist() {
+        MainUIData data = getData();
+
+        assertMenus(MainUIData.MENU_ITEM_SEARCH_MY_VIDEOS, MainUIData.MENU_VIDEOS);
+        assertTrue(data.isMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SEARCH_MY_VIDEOS));
+        assertEquals(data.getMenuItemIndex(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SEARCH_PLAYLIST) + 1,
+                data.getMenuItemIndex(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SEARCH_MY_VIDEOS));
+    }
+
+    /**
+     * Saved before there was one: it's new to the Videos card menu, on there and right after Search in playlist
+     */
+    @Test
+    public void searchMyVideosIsAddedToTheSavedVideosMenuOn() {
+        SavedMenus saved = SavedMenus.oldDefaults();
+
+        for (int menu = 0; menu < MainUIData.MENU_COUNT; menu++) {
+            saved.orders.get(menu).remove((Long) MainUIData.MENU_ITEM_SEARCH_MY_VIDEOS);
+            saved.items[menu] &= ~MainUIData.MENU_ITEM_SEARCH_MY_VIDEOS;
+        }
+
+        saved.save();
+
+        MainUIData data = getData();
+
+        assertTrue(data.isMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SEARCH_MY_VIDEOS));
+        assertEquals(data.getMenuItemIndex(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SEARCH_PLAYLIST) + 1,
+                data.getMenuItemIndex(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SEARCH_MY_VIDEOS));
+    }
+
+    @Test
+    public void searchMyVideosTurnedOffStaysOff() {
+        getData().setMenuItemDisabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SEARCH_MY_VIDEOS);
+        ShadowLooper.shadowMainLooper().idle();
+        MainUIData.resetInstanceForTesting();
+
+        assertFalse(getData().isMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SEARCH_MY_VIDEOS));
     }
 
     @Test
@@ -1490,7 +1526,9 @@ public class MainUIDataTest {
     }
 
     private static void clearSaved() {
-        TestAccounts.clearSaved(getPrefs(), DATA_KEY);
+        TestAccounts.clearProfiles(getPrefs());
+        // As at the first start
+        getPrefs().setNewProfileForTesting(true);
         MainUIData.resetInstanceForTesting();
     }
 

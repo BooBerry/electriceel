@@ -4,8 +4,6 @@
   <string name="title_search">搜尋</string>
   <string name="header_subscriptions">訂閱內容</string>
   <string name="header_history">觀看紀錄</string>
-  <string name="history_videos">影片觀看紀錄</string>
-  <string name="history_shorts">Shorts 觀看紀錄</string>
   <string name="header_music">音樂</string>
   <string name="header_news">新聞</string>
   <string name="header_gaming">遊戲</string>
@@ -113,12 +111,12 @@
   <string name="open_channel">開啟頻道</string>
   <string name="open_playlist">開啟播放清單</string>
   <string name="search_in_playlist">在播放清單中搜尋</string>
-  <string name="search_in_history">在觀看紀錄中搜尋</string>
   <string name="search_box_playlists">搜尋播放清單</string>
   <string name="search_box_history">搜尋觀看紀錄</string>
   <string name="search_box_channels">搜尋頻道</string>
-  <string name="search_in_subscriptions">在訂閱內容中搜尋</string>
   <string name="search_box_subscriptions">搜尋訂閱內容</string>
+  <string name="search_box_watch_later">搜尋稍後觀看</string>
+  <string name="search_box_my_videos">搜尋我的影片</string>
   <string name="not_interested">沒興趣</string>
   <string name="you_wont_see_this_video">影片已經從推薦中刪除</string>
   <string name="settings_search">搜尋</string>
@@ -1128,7 +1126,6 @@
   <string name="long_press_for_settings">長按以進行設定</string>
   <string name="more_info">更多資訊</string>
   <string name="my_videos">我的影片</string>
-  <string name="my_shorts">我的 Shorts</string>
   <string name="my_videos_shorts">我的影片 - Shorts</string>
   <string name="new_subscriptions_group">新群組</string>
   <string name="subscription_group_channel_not_found">這個頻道不在你的訂閱內容中</string>

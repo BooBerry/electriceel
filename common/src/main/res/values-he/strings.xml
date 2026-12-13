@@ -8,8 +8,6 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="title_search">חיפוש</string>
     <string name="header_subscriptions">מינויים</string>
     <string name="header_history">היסטוריה</string>
-    <string name="history_videos">היסטוריית סרטונים</string>
-    <string name="history_shorts">היסטוריית Shorts</string>
     <string name="header_music">מוזיקה</string>
     <string name="header_news">חדשות</string>
     <string name="header_gaming">משחקים</string>
@@ -122,12 +120,12 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="open_channel">פתיחת ערוץ</string>
     <string name="open_playlist">פתיחת פלייליסט</string>
     <string name="search_in_playlist">חיפוש בפלייליסט</string>
-    <string name="search_in_history">חיפוש בהיסטוריה</string>
     <string name="search_box_playlists">חיפוש בפלייליסט</string>
     <string name="search_box_history">חיפוש בהיסטוריה</string>
     <string name="search_box_channels">חיפוש ערוצים</string>
-    <string name="search_in_subscriptions">חיפוש במינויים</string>
     <string name="search_box_subscriptions">חיפוש במינויים</string>
+    <string name="search_box_watch_later">חיפוש ב\'לצפייה בהמשך\'</string>
+    <string name="search_box_my_videos">חיפוש בסרטונים שלי</string>
     <string name="not_interested">לא מעניין</string>
     <string name="not_recommend_channel">לא להמליץ על הערוץ</string>
     <string name="you_wont_see_this_video">הסרטון הוסר ממומלצים</string>
@@ -1190,7 +1188,6 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="lb_playback_controls_closed_captioning_disable">השבתת כתוביות סמויות</string>
     <string name="lb_playback_controls_closed_captioning_enable">הפעלת כתוביות סמויות</string>
     <string name="my_videos">הסרטונים שלי</string>
-    <string name="my_shorts">ה-Shorts שלי</string>
     <string name="my_videos_shorts">הסרטונים שלי - Shorts</string>
     <string name="player_audio_focus">מיקוד שמע (הפסקה אם זוהו נגנים אחרים)</string>
     <string name="paid_content_notification">התראת תוכן בתשלום</string>

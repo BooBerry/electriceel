@@ -3,8 +3,6 @@ package com.liskovsoft.smartyoutubetv2.common.prefs;
 import android.annotation.SuppressLint;
 import com.liskovsoft.smartyoutubetv2.common.prefs.common.PendingSave;
 import android.content.Context;
-import android.content.pm.PackageInfo;
-import android.content.pm.PackageManager;
 import android.os.Build;
 import android.text.TextUtils;
 
@@ -116,12 +114,15 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
     // Search in playlist, of a card of a playlist (see VideoMenuPresenter.appendSearchPlaylistButton). From the top down: the bits from
     // 1L << 50 up are the ids of the menu providers (see ContextMenuProvider), the bits below it all taken.
     public static final long MENU_ITEM_SEARCH_PLAYLIST = 1L << 62;
-    // Search in history, of a card of the History section (see VideoMenuPresenter.appendSearchHistoryButton). The next bit down from
+    // Search history, of a card of the History section (see VideoMenuPresenter.appendSearchHistoryButton). The next bit down from
     // Search in playlist's.
     public static final long MENU_ITEM_SEARCH_HISTORY = 1L << 61;
-    // Search in subscriptions, of a card of the Subscriptions section (see VideoMenuPresenter.appendSearchSubscriptionsButton). The next
-    // bit down from Search in history's.
+    // Search subscriptions, of a card of the Subscriptions section (see VideoMenuPresenter.appendSearchSubscriptionsButton). The next
+    // bit down from Search history's.
     public static final long MENU_ITEM_SEARCH_SUBSCRIPTIONS = 1L << 60;
+    // Search My videos, of a card of the My videos section (see VideoMenuPresenter.appendSearchMyVideosButton). The next bit down from
+    // Search subscriptions'.
+    public static final long MENU_ITEM_SEARCH_MY_VIDEOS = 1L << 59;
     public static final int TOP_BUTTON_BROWSE_ACCOUNTS = 1;
     public static final int TOP_BUTTON_CHANGE_LANGUAGE = 1 << 1;
     public static final int TOP_BUTTON_SEARCH = 1 << 2;
@@ -136,7 +137,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
             | MENU_ITEM_CREATE_LOCAL_PLAYLIST | MENU_ITEM_ADD_TO_HOME_SCREEN | MENU_ITEM_REPORT_AI_CHANNEL | MENU_ITEM_ADD_TO_HOME_ROWS
             | MENU_ITEM_SHARE_QR_LINK | MENU_ITEM_MARK_AS_WATCHED | MENU_ITEM_EXCLUDE_CHANNEL_FROM_HIDING | MENU_ITEM_SUBSCRIPTION_GROUP
             | MENU_ITEM_REFRESH_SECTION | MENU_ITEM_MERGE_PLAYLIST | MENU_ITEM_SEARCH_PLAYLIST | MENU_ITEM_SEARCH_HISTORY
-            | MENU_ITEM_SEARCH_SUBSCRIPTIONS;
+            | MENU_ITEM_SEARCH_SUBSCRIPTIONS | MENU_ITEM_SEARCH_MY_VIDEOS;
     // Refresh section is the second item of each card menu (see CARD_MENU_ITEMS): Return to background video isn't one of theirs
     private static final Long[] MENU_ITEM_DEFAULT_ORDER = {
             MENU_ITEM_EXIT_FROM_PIP, MENU_ITEM_PLAY_VIDEO, MENU_ITEM_REFRESH_SECTION, MENU_ITEM_PLAY_VIDEO_INCOGNITO, MENU_ITEM_PLAY_FROM_START,
@@ -145,7 +146,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
             MENU_ITEM_CREATE_LOCAL_PLAYLIST, MENU_ITEM_RENAME_PLAYLIST, MENU_ITEM_SAVE_REMOVE_PLAYLIST, MENU_ITEM_COPY_PLAYLIST_TO_YOUTUBE, MENU_ITEM_MERGE_PLAYLIST, MENU_ITEM_ADD_TO_NEW_PLAYLIST, MENU_ITEM_NOT_INTERESTED, MENU_ITEM_NOT_RECOMMEND_CHANNEL, MENU_ITEM_BLOCK_CHANNEL, MENU_ITEM_REPORT_AI_CHANNEL, MENU_ITEM_HIDE_KEYWORDS,
             MENU_ITEM_EXCLUDE_CHANNEL_FROM_HIDING, MENU_ITEM_HIDE, MENU_ITEM_MARK_AS_WATCHED, MENU_ITEM_PLAYLIST_ORDER, MENU_ITEM_PLAY_NEXT, MENU_ITEM_ADD_TO_QUEUE,
             MENU_ITEM_SHOW_QUEUE, MENU_ITEM_OPEN_CHANNEL, MENU_ITEM_OPEN_PLAYLIST, MENU_ITEM_SEARCH_PLAYLIST, MENU_ITEM_SEARCH_HISTORY,
-            MENU_ITEM_SEARCH_SUBSCRIPTIONS, MENU_ITEM_SUBSCRIBE,
+            MENU_ITEM_SEARCH_SUBSCRIPTIONS, MENU_ITEM_SEARCH_MY_VIDEOS, MENU_ITEM_SUBSCRIBE,
             MENU_ITEM_EXCLUDE_FROM_CONTENT_BLOCK, MENU_ITEM_SUBSCRIPTION_GROUP, MENU_ITEM_PIN_TO_SIDEBAR, MENU_ITEM_ADD_TO_HOME_ROWS, MENU_ITEM_ADD_TO_HOME_SCREEN, MENU_ITEM_OPEN_DESCRIPTION, MENU_ITEM_OPEN_COMMENTS, MENU_ITEM_SHARE_LINK,
             MENU_ITEM_SHARE_EMBED_LINK, MENU_ITEM_SHARE_QR_LINK, MENU_ITEM_SELECT_ACCOUNT, MENU_ITEM_TOGGLE_HISTORY, MENU_ITEM_CLEAR_HISTORY,
             MENU_ITEM_MOVE_SECTION_UP, MENU_ITEM_MOVE_SECTION_DOWN, MENU_ITEM_RENAME_SECTION, MENU_ITEM_UPDATE_CHECK
@@ -784,10 +785,11 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
         mUiTweaks = Helpers.parseLong(split, 23, UI_TWEAK_DEFAULT);
         mIsShortsDateEnabled = Helpers.parseBoolean(split, 24, false);
         // 25 - 31: restoreMenus
-        // New users get the hybrid skin: an account without settings in an install that was never updated (saved at once below,
-        // so an update keeps it). An existing install keeps its look: classic for settings saved before there were skins and for
-        // the ones never saved (the defaults of an account that changed none).
-        boolean isNewUser = TextUtils.isEmpty(data) && isFirstInstall(mContext);
+        // New users get the hybrid skin: a new account, or a first start, without settings of its own (saved at once below, so an
+        // update keeps it). An existing account keeps its look: classic for settings saved before there were skins and for the
+        // ones never saved (the defaults of an account that changed none). An account signed in from None has None's look
+        // (see AppPrefs.isNewProfile).
+        boolean isNewUser = TextUtils.isEmpty(data) && mPrefs.isNewProfile();
         mSkinId = Helpers.parseInt(split, 32, isNewUser ? SKIN_HYBRID : SKIN_CLASSIC);
         mColorSchemeId = Helpers.parseInt(split, 3, getDefaultColorSchemeId(mSkinId));
         // 33: restoreMenus
@@ -839,18 +841,6 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
      */
     private static int getDefaultColorSchemeId(int skinId) {
         return skinId == SKIN_CLASSIC ? COLOR_SCHEME_ELECTRIC_BLUE : COLOR_SCHEME_ELECTRIC_BLUE_GRADIENT;
-    }
-
-    /**
-     * Installed and never updated since
-     */
-    private static boolean isFirstInstall(Context context) {
-        try {
-            PackageInfo info = context.getPackageManager().getPackageInfo(context.getPackageName(), 0);
-            return info.firstInstallTime == info.lastUpdateTime;
-        } catch (PackageManager.NameNotFoundException e) {
-            return false;
-        }
     }
 
     /**
@@ -975,7 +965,8 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
                 menuItems &= ~MENU_ITEM_HIDE;
                 break;
             default:
-                menuItems |= MENU_ITEM_NOT_INTERESTED | MENU_ITEM_NOT_RECOMMEND_CHANNEL;
+                // Search My videos: My videos' cards have this menu
+                menuItems |= MENU_ITEM_NOT_INTERESTED | MENU_ITEM_NOT_RECOMMEND_CHANNEL | MENU_ITEM_SEARCH_MY_VIDEOS;
                 break;
         }
 
@@ -1101,9 +1092,14 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
     }
 
     /**
-     * The next instance reads the saved values again
+     * The next instance reads the saved values again. This one stops following the profiles: it would read them again on each
+     * change and save its values into them before the account changes (see AppPrefs.persistPendingData).
      */
     static void resetInstanceForTesting() {
+        if (sInstance != null) {
+            sInstance.mPrefs.removeListener(sInstance);
+        }
+
         sInstance = null;
     }
 }

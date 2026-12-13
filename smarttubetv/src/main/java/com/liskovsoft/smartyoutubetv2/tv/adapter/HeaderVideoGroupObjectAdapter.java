@@ -80,6 +80,16 @@ public class HeaderVideoGroupObjectAdapter extends VideoGroupObjectAdapter {
         return mHeader;
     }
 
+    /**
+     * The header is bound again, e.g. the field that filters the channels shows a text set elsewhere
+     */
+    public void notifyHeaderChanged() {
+        if (mHeader != null) {
+            // Not this class's: it counts the items after the header
+            super.notifyItemRangeChanged(0, 1);
+        }
+    }
+
     public void filter(String text) {
         if (mAllItems == null) {
             mAllItems = new ArrayList<>(getAll());

@@ -4,8 +4,6 @@
   <string name="title_search">Kërko</string>
   <string name="header_subscriptions">Abonimet</string>
   <string name="header_history">Historiku</string>
-  <string name="history_videos">Historiku i videove</string>
-  <string name="history_shorts">Historiku i videove të shkurtra</string>
   <string name="header_music">Muzikë</string>
   <string name="header_news">Lajme</string>
   <string name="header_gaming">Video lojëra</string>
@@ -113,12 +111,12 @@
   <string name="open_channel">Hap kanalin</string>
   <string name="open_playlist">Hap listën e luajtjes</string>
   <string name="search_in_playlist">Kërko në listën e luajtjes</string>
-  <string name="search_in_history">Kërko në historik</string>
   <string name="search_box_playlists">Kërko në listën e luajtjes</string>
   <string name="search_box_history">Kërko në historik</string>
   <string name="search_box_channels">Kërko kanale</string>
-  <string name="search_in_subscriptions">Kërko në abonimet</string>
   <string name="search_box_subscriptions">Kërko në abonimet</string>
+  <string name="search_box_watch_later">Kërko në Shiko më vonë</string>
+  <string name="search_box_my_videos">Kërko në videot e mia</string>
   <string name="not_interested">Nuk më intereson</string>
   <string name="not_recommend_channel">Mos e këshillo kanalin</string>
   <string name="you_wont_see_this_video">Videoja është hequr nga këshillimet</string>
@@ -1165,7 +1163,6 @@
   <string name="lb_playback_controls_closed_captioning_disable">Çaktivizo Titrat</string>
   <string name="lb_playback_controls_closed_captioning_enable">Aktivizo Titrat</string>
   <string name="my_videos">Videot e mia</string>
-  <string name="my_shorts">Videot e mia të shkurtra</string>
   <string name="my_videos_shorts">Videot e mia - Video të shkurtra</string>
   <string name="paid_content_notification">Njoftim për përmbajtje me pagesë</string>
   <string name="player_audio_focus">Përqendrimi i zërit (pezullo nëse zbulohen luajtës të tjerë)</string>

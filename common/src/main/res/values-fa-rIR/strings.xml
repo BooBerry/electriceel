@@ -4,8 +4,6 @@
   <string name="title_search">جستجو</string>
   <string name="header_subscriptions">اشتراک‌ها</string>
   <string name="header_history">تاریخچه</string>
-  <string name="history_videos">تاریخچه ویدیوها</string>
-  <string name="history_shorts">تاریخچه کوته ویدیوها</string>
   <string name="header_music">موسیقی</string>
   <string name="header_news">اخبار</string>
   <string name="header_gaming">بازی‌ها</string>
@@ -111,12 +109,12 @@
   <string name="open_channel">باز کردن کانال</string>
   <string name="open_playlist">باز کردن فهرست پخش</string>
   <string name="search_in_playlist">جستجو در فهرست پخش</string>
-  <string name="search_in_history">جستجو در تاریخچه</string>
   <string name="search_box_playlists">جستجو در فهرست پخش</string>
   <string name="search_box_history">جستجو در تاریخچه</string>
   <string name="search_box_channels">جستجوی کانال‌ها</string>
-  <string name="search_in_subscriptions">جستجو در اشتراک‌ها</string>
   <string name="search_box_subscriptions">جستجو در اشتراک‌ها</string>
+  <string name="search_box_watch_later">جستجو در «تماشا در آینده»</string>
+  <string name="search_box_my_videos">جستجو در ویدیوهای من</string>
   <string name="not_interested">علاقه‌ای ندارم</string>
   <string name="you_wont_see_this_video">این ویدیو از پیشنهادها حذف شد</string>
   <string name="dialog_search">جستجو</string>
@@ -1155,7 +1153,6 @@
   <string name="lb_playback_controls_closed_captioning_disable">غیرفعال کردن زیرنویس</string>
   <string name="lb_playback_controls_closed_captioning_enable">فعال کردن زیرنویس</string>
   <string name="my_videos">ویدیوهای من</string>
-  <string name="my_shorts">کوته ویدیوهای من</string>
   <string name="my_videos_shorts">ویدیوهای من - کوته ویدیوها</string>
   <string name="hide_mixes">پنهان کردن میکس‌ها</string>
   <string name="hide_stations">پنهان کردن ایستگاه‌ها</string>

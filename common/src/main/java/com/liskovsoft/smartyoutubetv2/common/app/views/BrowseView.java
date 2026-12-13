@@ -25,8 +25,18 @@ public interface BrowseView {
     boolean isEmpty();
     void updateBadge();
     /**
-     * The search of the section shown (History or Subscriptions) whose results are shown in place of its cards, null when its cards are
-     * (see BrowsePresenter.searchSection)
+     * The search of the section shown (e.g. History or Subscriptions) whose results are shown in place of its cards, null when its cards
+     * are (see BrowsePresenter.searchSection)
      */
     void setSectionSearchQuery(@Nullable String query);
+    /**
+     * The section shown is made again for its type (e.g. the grid of shorts of the Videos/Shorts toggle, see BrowsePresenter.toggleKind),
+     * which loads it
+     */
+    void recreateSection(BrowseSection section);
+    /**
+     * The Videos/Shorts toggle of the section shown: the kind it shows, or its place kept on a section without it (see
+     * BrowsePresenter.hasKindToggle)
+     */
+    void updateKindToggle();
 }

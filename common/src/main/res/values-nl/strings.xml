@@ -4,8 +4,6 @@
   <string name="title_search">Zoeken</string>
   <string name="header_subscriptions">Abonnementen</string>
   <string name="header_history">Geschiedenis</string>
-  <string name="history_videos">Videogeschiedenis</string>
-  <string name="history_shorts">Shorts-geschiedenis</string>
   <string name="header_music">Muziek</string>
   <string name="header_news">Nieuws</string>
   <string name="header_gaming">Games</string>
@@ -115,12 +113,12 @@
   <string name="open_channel">Kanaal weergeven</string>
   <string name="open_playlist">Afspeellijst weergeven</string>
   <string name="search_in_playlist">Zoeken in afspeellijst</string>
-  <string name="search_in_history">Zoeken in geschiedenis</string>
   <string name="search_box_playlists">Afspeellijst doorzoeken</string>
   <string name="search_box_history">Geschiedenis doorzoeken</string>
   <string name="search_box_channels">Kanalen zoeken</string>
-  <string name="search_in_subscriptions">Zoeken in abonnementen</string>
   <string name="search_box_subscriptions">Abonnementen doorzoeken</string>
+  <string name="search_box_watch_later">Later bekijken doorzoeken</string>
+  <string name="search_box_my_videos">Mijn video\'s doorzoeken</string>
   <string name="not_interested">Geen interesse</string>
   <string name="not_recommend_channel">Kanaal niet aanraden</string>
   <string name="you_wont_see_this_video">De video is verwijderd uit je aanbevelingen</string>
@@ -1163,7 +1161,6 @@
   <string name="lb_playback_controls_closed_captioning_disable">Ondertiteling uitschakelen</string>
   <string name="lb_playback_controls_closed_captioning_enable">Ondertiteling inschakelen</string>
   <string name="my_videos">Mijn video\'s</string>
-  <string name="my_shorts">Mijn Shorts</string>
   <string name="my_videos_shorts">Mijn video\'s - Shorts</string>
   <string name="player_audio_focus">Audiofocus (pauzeren als andere spelers gedetecteerd worden)</string>
   <string name="paid_content_notification">Melding betaalde content</string>

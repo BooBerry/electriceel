@@ -4,8 +4,6 @@
   <string name="title_search">Търсене</string>
   <string name="header_subscriptions">Абонаменти</string>
   <string name="header_history">История</string>
-  <string name="history_videos">История на видеата</string>
-  <string name="history_shorts">История на кратките видеа</string>
   <string name="header_music">Музика</string>
   <string name="header_news">Новини</string>
   <string name="header_gaming">Игри</string>
@@ -371,12 +369,12 @@
   <string name="video_buffer_size_none">Няма</string>
   <string name="open_playlist">Отваряне на плейлист</string>
   <string name="search_in_playlist">Търсене в плейлиста</string>
-  <string name="search_in_history">Търсене в историята</string>
   <string name="search_box_playlists">Търсене в плейлиста</string>
   <string name="search_box_history">Търсене в историята</string>
   <string name="search_box_channels">Търсене на канали</string>
-  <string name="search_in_subscriptions">Търсене в абонаментите</string>
   <string name="search_box_subscriptions">Търсене в абонаментите</string>
+  <string name="search_box_watch_later">Търсене в Гледай по-късно</string>
+  <string name="search_box_my_videos">Търсене в моите видеа</string>
   <string name="not_recommend_channel">Не препоръчвай канала</string>
   <string name="you_wont_see_this_channel">Няма да виждате този канал в предложения</string>
   <string name="subtitle_white_transparent">Бяло на прозрачен фон</string>
@@ -1214,7 +1212,6 @@
   <string name="lb_playback_controls_closed_captioning_disable">Изключване на субтитрите</string>
   <string name="lb_playback_controls_closed_captioning_enable">Включване на субтитрите</string>
   <string name="my_videos">Моите видеа</string>
-  <string name="my_shorts">Моите кратки видеа</string>
   <string name="my_videos_shorts">Моите видеа - Кратки видеа</string>
   <string name="player_audio_focus">Аудио фокус (пауза, ако бъдат открити други плейъри)</string>
   <string name="paid_content_notification">Известие за платено съдържание</string>

@@ -4,8 +4,6 @@
   <string name="title_search">Buscar</string>
   <string name="header_subscriptions">Subscricións</string>
   <string name="header_history">Historial</string>
-  <string name="history_videos">Historial de vídeos</string>
-  <string name="history_shorts">Historial de curtos</string>
   <string name="header_music">Música</string>
   <string name="header_news">Noticias</string>
   <string name="header_gaming">Xogos</string>
@@ -113,12 +111,12 @@
   <string name="open_channel">Abrir canle</string>
   <string name="open_playlist">Abrir lista de reprodución</string>
   <string name="search_in_playlist">Buscar na lista de reprodución</string>
-  <string name="search_in_history">Buscar no historial</string>
   <string name="search_box_playlists">Buscar na lista de reprodución</string>
   <string name="search_box_history">Buscar no historial</string>
   <string name="search_box_channels">Buscar canles</string>
-  <string name="search_in_subscriptions">Buscar nas subscricións</string>
   <string name="search_box_subscriptions">Buscar nas subscricións</string>
+  <string name="search_box_watch_later">Buscar en Ver máis tarde</string>
+  <string name="search_box_my_videos">Buscar nos meus vídeos</string>
   <string name="not_interested">Non interesado</string>
   <string name="not_recommend_channel">Non recomendar a canle</string>
   <string name="you_wont_see_this_video">Eliminouse o vídeo dos recomendados</string>
@@ -1165,7 +1163,6 @@
   <string name="lb_playback_controls_closed_captioning_disable">Desactivar os subtítulos</string>
   <string name="lb_playback_controls_closed_captioning_enable">Activar os subtítulos</string>
   <string name="my_videos">Os meus vídeos</string>
-  <string name="my_shorts">Os meus curtos</string>
   <string name="my_videos_shorts">Os meus vídeos - Curtos</string>
   <string name="player_audio_focus">Foco de son (pausar se se detectan outros reprodutores)</string>
   <string name="paid_content_notification">Notificación de contido de pago</string>

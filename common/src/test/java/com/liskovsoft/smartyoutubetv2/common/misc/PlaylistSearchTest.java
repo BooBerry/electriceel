@@ -166,6 +166,26 @@ public class PlaylistSearchTest {
         assertEquals(Collections.singletonList("v2"), find(playlist, "minecraft"));
     }
 
+    /**
+     * The videos found, looked up before they're shown (see HiddenVideoResolver): their items in their order, in a group of the cards'
+     * type, as the filters of its section read it. Without an item, a video has nothing to look up.
+     */
+    @Test
+    public void theVideosFoundAreAGroupOfTheirItems() {
+        MediaItem first = item("v1", "Minecraft survival", "Builder");
+        MediaItem second = item("v2", "Minecraft cooking", "Chef");
+        Video withoutItem = new Video();
+        withoutItem.videoId = "v3";
+
+        MediaGroup group = PlaylistSearch.toMediaGroup(Arrays.asList(Video.from(first), withoutItem, Video.from(second)),
+                MediaGroup.TYPE_WATCH_LATER);
+
+        assertEquals(MediaGroup.TYPE_WATCH_LATER, group.getType());
+        assertEquals(2, group.getMediaItems().size());
+        assertSame(first, group.getMediaItems().get(0));
+        assertSame(second, group.getMediaItems().get(1));
+    }
+
     private static PlaylistSearch.Videos playlist(MediaItem... items) {
         YouTubeMediaGroup group = new YouTubeMediaGroup(MediaGroup.TYPE_CHANNEL_UPLOADS);
         group.setMediaItems(new ArrayList<>(Arrays.asList(items)));

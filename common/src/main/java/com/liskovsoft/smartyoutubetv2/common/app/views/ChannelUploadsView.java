@@ -24,4 +24,9 @@ public interface ChannelUploadsView {
      * The search whose results are shown, or null when the playlist is
      */
     void setSearchQuery(@Nullable String query);
+    /**
+     * The Videos/Shorts toggle of the playlist shown (see ChannelUploadsPresenter.hasKindToggle), and the kind it shows: its shorts
+     * as the Shorts section shows them. Without one (e.g. the uploads of a channel), its videos as they are.
+     */
+    void setKind(boolean hasToggle, boolean isShorts);
 }

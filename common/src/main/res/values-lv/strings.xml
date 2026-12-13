@@ -3,8 +3,6 @@
     <string name="title_search">Meklēt</string>
     <string name="header_subscriptions">Abonementi</string>
     <string name="header_history">Vēsture</string>
-    <string name="history_videos">Video vēsture</string>
-    <string name="history_shorts">Shorts vēsture</string>
     <string name="header_music">Mūzika</string>
     <string name="header_news">Ziņas</string>
     <string name="header_gaming">Spēles</string>
@@ -148,12 +146,12 @@
     <string name="player_toggle_speed">Ieslēgt/izslēgt ātrumu</string>
     <string name="open_playlist">Atvērt atskaņošanas sarakstu</string>
     <string name="search_in_playlist">Meklēt atskaņošanas sarakstā</string>
-    <string name="search_in_history">Meklēt vēsturē</string>
     <string name="search_box_playlists">Meklēt atskaņošanas sarakstā</string>
     <string name="search_box_history">Meklēt vēsturē</string>
     <string name="search_box_channels">Meklēt kanālus</string>
-    <string name="search_in_subscriptions">Meklēt abonementos</string>
     <string name="search_box_subscriptions">Meklēt abonementos</string>
+    <string name="search_box_watch_later">Meklēt sarakstā Skatīties vēlāk</string>
+    <string name="search_box_my_videos">Meklēt manos video</string>
     <string name="not_recommend_channel">Neieteikt kanālu</string>
     <string name="you_wont_see_this_channel">Jūs neredzēsiet šo kanālu ieteikumos</string>
     <string name="repeat_mode_pause_alt">Nepārtraukti atskaņot tikai atskaņošanas saraksta videoklipus</string>
@@ -1277,7 +1275,6 @@
     <string name="lb_playback_controls_closed_captioning_disable">Atspējot slēgtos titrus</string>
     <string name="lb_playback_controls_closed_captioning_enable">Iespējot slēgtos titrus</string>
     <string name="my_videos">Mani video</string>
-    <string name="my_shorts">Mani Shorts</string>
     <string name="my_videos_shorts">Mani video - Shorts</string>
     <string name="player_audio_focus">Audio fokuss (pauzēt, ja tiek atklāti citi atskaņotāji)</string>
     <string name="paid_content_notification">Paziņojums par maksas saturu</string>

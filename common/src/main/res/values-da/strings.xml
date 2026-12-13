@@ -4,8 +4,6 @@
   <string name="title_search">Søg</string>
   <string name="header_subscriptions">Abonnementer</string>
   <string name="header_history">Historik</string>
-  <string name="history_videos">Videohistorik</string>
-  <string name="history_shorts">Shorts-historik</string>
   <string name="header_music">Musik</string>
   <string name="header_news">Nyheder</string>
   <string name="header_gaming">Spil</string>
@@ -142,12 +140,12 @@
   <string name="playback_queue_category_title">Afspilningskø</string>
   <string name="open_playlist">Åbn playliste</string>
   <string name="search_in_playlist">Søg i playliste</string>
-  <string name="search_in_history">Søg i historik</string>
   <string name="search_box_playlists">Søg i playliste</string>
   <string name="search_box_history">Søg i historik</string>
   <string name="search_box_channels">Søg efter kanaler</string>
-  <string name="search_in_subscriptions">Søg i abonnementer</string>
   <string name="search_box_subscriptions">Søg i abonnementer</string>
+  <string name="search_box_watch_later">Søg i Se senere</string>
+  <string name="search_box_my_videos">Søg i mine videoer</string>
   <string name="repeat_mode_pause_alt">Afspil kun playlistevideoer uafbrudt</string>
   <string name="player_pause_when_seek">Pause, når du spoler</string>
   <string name="playlists_style">Stil for Playlister-sektionen</string>
@@ -1163,7 +1161,6 @@
   <string name="lb_playback_controls_closed_captioning_disable">Deaktiver undertekster</string>
   <string name="lb_playback_controls_closed_captioning_enable">Aktivér undertekster</string>
   <string name="my_videos">Mine videoer</string>
-  <string name="my_shorts">Mine Shorts</string>
   <string name="my_videos_shorts">Mine videoer - Shorts</string>
   <string name="player_extra_long_speed_list">Ekstra lang hastighedsliste</string>
   <string name="long_press_for_options">LANGT TRYK FOR VALGMULIGHEDER</string>

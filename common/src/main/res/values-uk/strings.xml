@@ -4,8 +4,6 @@
     <string name="title_search">Пошук</string>
     <string name="header_subscriptions">Підписки</string>
     <string name="header_history">Історія</string>
-    <string name="history_videos">Історія відео</string>
-    <string name="history_shorts">Історія Shorts</string>
     <string name="header_music">Музика</string>
     <string name="header_news">Новини</string>
     <string name="header_gaming">Ігри</string>
@@ -118,12 +116,12 @@
     <string name="open_channel">Перейти до каналу</string>
     <string name="open_playlist">Відкрити плейлист</string>
     <string name="search_in_playlist">Пошук у плейлисті</string>
-    <string name="search_in_history">Пошук в історії</string>
     <string name="search_box_playlists">Пошук у плейлисті</string>
     <string name="search_box_history">Пошук в історії</string>
     <string name="search_box_channels">Пошук каналів</string>
-    <string name="search_in_subscriptions">Пошук у підписках</string>
     <string name="search_box_subscriptions">Пошук у підписках</string>
+    <string name="search_box_watch_later">Пошук у «Переглянути пізніше»</string>
+    <string name="search_box_my_videos">Пошук у моїх відео</string>
     <string name="not_interested">Більше не радити</string>
     <string name="not_recommend_channel">Більше не радити канал</string>
     <string name="you_wont_see_this_video">Це відео більше не з\`явиться серед рекомендацій</string>
@@ -1219,7 +1217,6 @@
     <string name="playlists_rows">Відображати розділ Плейлисти у вигляді рядків</string>
     <string name="import_subscriptions_group">Імпорт</string>
     <string name="my_videos">Мої відео</string>
-    <string name="my_shorts">Мої Shorts</string>
     <string name="my_videos_shorts">Мої відео - Shorts</string>
     <string name="player_audio_focus">Аудіо фокус (пауза, якщо виявлено інші плеєри)</string>
     <string name="paid_content_notification">Повідомлення про платний вміст</string>

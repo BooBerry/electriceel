@@ -4,8 +4,6 @@
   <string name="title_search">Keresés</string>
   <string name="header_subscriptions">Feliratkozások</string>
   <string name="header_history">Előzmények</string>
-  <string name="history_videos">Videóelőzmények</string>
-  <string name="history_shorts">Rövid klipek előzményei</string>
   <string name="header_music">Zenevideók</string>
   <string name="header_news">Újdonságok</string>
   <string name="header_gaming">Játékvideók</string>
@@ -358,12 +356,12 @@
   <string name="msg_attestation_wall">A YouTube minden kliensen leállította ezt a videót, hogy ellenőrizze, nem robot-e. Próbálja újra később.</string>
   <string name="open_playlist">Videólista megnyitása</string>
   <string name="search_in_playlist">Keresés a videólistában</string>
-  <string name="search_in_history">Keresés az előzményekben</string>
   <string name="search_box_playlists">Keresés a videólistában</string>
   <string name="search_box_history">Keresés az előzményekben</string>
   <string name="search_box_channels">Csatornák keresése</string>
-  <string name="search_in_subscriptions">Keresés a feliratkozásokban</string>
   <string name="search_box_subscriptions">Keresés a feliratkozásokban</string>
+  <string name="search_box_watch_later">Keresés a Megnézendő listában</string>
+  <string name="search_box_my_videos">Keresés a saját videókban</string>
   <string name="playback_queue_category_title">Videólista</string>
   <string name="video_buffer_size_none">Nincs megadva</string>
   <string name="subtitle_white_transparent">Fehér, átlátszó háttérrel</string>
@@ -1167,7 +1165,6 @@
   <string name="lb_playback_controls_closed_captioning_disable">Feliratozás letiltása</string>
   <string name="lb_playback_controls_closed_captioning_enable">Feliratozás engedélyezése</string>
   <string name="my_videos">Saját videók</string>
-  <string name="my_shorts">Saját rövid klipek</string>
   <string name="my_videos_shorts">Saját videók - Rövid klipek</string>
   <string name="player_audio_focus">Hangfókusz (szünet, ha más lejátszók észlelték)</string>
   <string name="paid_content_notification">Fizetett tartalom értesítés</string>

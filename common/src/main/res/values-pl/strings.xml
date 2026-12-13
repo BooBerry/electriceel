@@ -4,8 +4,6 @@
   <string name="title_search">Szukaj</string>
   <string name="header_subscriptions">Subskrypcje</string>
   <string name="header_history">Historia</string>
-  <string name="history_videos">Historia filmów</string>
-  <string name="history_shorts">Historia Shorts</string>
   <string name="header_music">Muzyka</string>
   <string name="header_news">Wiadomości</string>
   <string name="header_gaming">Gry</string>
@@ -113,12 +111,12 @@
   <string name="open_channel">Otwórz Kanał</string>
   <string name="open_playlist">Otwórz listę odtwarzania</string>
   <string name="search_in_playlist">Szukaj w playliście</string>
-  <string name="search_in_history">Szukaj w historii</string>
   <string name="search_box_playlists">Szukaj w playliście</string>
   <string name="search_box_history">Szukaj w historii</string>
   <string name="search_box_channels">Szukaj kanałów</string>
-  <string name="search_in_subscriptions">Szukaj w subskrypcjach</string>
   <string name="search_box_subscriptions">Szukaj w subskrypcjach</string>
+  <string name="search_box_watch_later">Szukaj w Do obejrzenia</string>
+  <string name="search_box_my_videos">Szukaj w moich filmach</string>
   <string name="not_interested">Nie interesuje mnie</string>
   <string name="not_recommend_channel">Nie rekomenduj Kanału</string>
   <string name="you_wont_see_this_video">Wideo zostało usunięte z rekomendowanych</string>
@@ -1179,7 +1177,6 @@
   <string name="lb_playback_controls_closed_captioning_disable">Wyłącz napisy wkodowane</string>
   <string name="lb_playback_controls_closed_captioning_enable">Włącz napisy wkodowane</string>
   <string name="my_videos">Moje filmy</string>
-  <string name="my_shorts">Moje Shorts</string>
   <string name="my_videos_shorts">Moje filmy - Shorts</string>
   <string name="player_audio_focus">Automatyzacja audio (pauza w przypadku wykrycia innych odtwarzaczy)</string>
   <string name="paid_content_notification">Powiadomienia o płatnych treściach</string>

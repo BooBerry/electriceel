@@ -4,6 +4,7 @@ import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -33,13 +34,16 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.SearchPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.SplashPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.BrowseView;
 import com.liskovsoft.smartyoutubetv2.common.misc.CrashRestorer;
+import com.liskovsoft.smartyoutubetv2.common.utils.SimpleEditDialog;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.IconHeaderItemPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.ui.browse.dialog.ErrorDialogFragment;
+import com.liskovsoft.smartyoutubetv2.tv.ui.browse.video.MultiVideoGridFragment;
 import com.liskovsoft.smartyoutubetv2.tv.ui.browse.settings.SettingsGridFragment;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.headers.ExtendedHeadersSupportFragment;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.misc.ProgressBarManager;
+import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.browse.NavigateTitleView;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -51,6 +55,8 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
     private static final String TAG = BrowseFragment.class.getSimpleName();
     private ArrayObjectAdapter mSectionRowAdapter;
     private BrowsePresenter mBrowsePresenter;
+    // Made again on resume: its type changed while the state was saved (see recreateSection)
+    private BrowseSection mPendingSection;
     private Map<Integer, BrowseSection> mSections;
     private BrowseSectionFragmentFactory mSectionFragmentFactory;
     private Handler mHandler;
@@ -155,7 +161,44 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
                 }
         );
 
-        setOnSearchClickedListener(view -> SearchPresenter.instance(getContext()).startSearch(null));
+        setOnSearchClickedListener(view -> onSearchClicked());
+    }
+
+    /**
+     * The search button of the title searches the page shown, as the search box of the modern skins does (see
+     * ModernBrowseFragment.showSearchKeyboard): inside History, Subscriptions, Watch later or My videos (see
+     * BrowsePresenter.searchSection), the Channels page's channels by name while its filter field is shown (see
+     * MultiVideoGridFragment.setChannelsFilter). YouTube otherwise, as the remote's search button always does.
+     */
+    private void onSearchClicked() {
+        Fragment fragment = mSectionFragmentFactory != null ? mSectionFragmentFactory.getCurrentFragment() : null;
+
+        if (fragment instanceof MultiVideoGridFragment && ((MultiVideoGridFragment) fragment).isChannelsFilterShown()) {
+            MultiVideoGridFragment channels = (MultiVideoGridFragment) fragment;
+            // Empty: all the channels again
+            SimpleEditDialog.showSearch(getContext(), getString(R.string.search_box_channels), channels.getChannelsFilter(), text -> {
+                channels.setChannelsFilter(text);
+                return true;
+            }, true);
+            return;
+        }
+
+        BrowseSection section = mBrowsePresenter.getCurrentSection();
+        int sectionId = section != null ? section.getId() : -1;
+
+        if (mBrowsePresenter.isSearchable(sectionId)) {
+            // The query of the results shown, to change it
+            SimpleEditDialog.showSearch(getContext(), getString(BrowsePresenter.getSectionSearchName(sectionId)),
+                    mBrowsePresenter.getSectionSearchQuery(), query -> {
+                        if (!TextUtils.isEmpty(query)) {
+                            mBrowsePresenter.searchSection(query);
+                        }
+                        return true;
+                    });
+            return;
+        }
+
+        SearchPresenter.instance(getContext()).startSearch(null);
     }
 
     private void setupFragmentFactory() {
@@ -481,6 +524,11 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
         }
 
         mIsFragmentCreated = false;
+
+        // Asked for while the state was saved (see recreateSection)
+        if (mPendingSection != null) {
+            recreateSection(mPendingSection);
+        }
     }
 
     /**
@@ -562,11 +610,58 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
     }
 
     /**
-     * No search box of History or Subscriptions here: the search is the Search in history (or in subscriptions) item of its cards' menu
-     * (see VideoMenuPresenter). The search button of the title stays the search of YouTube.
+     * No search box of History, Subscriptions, Watch later or My videos here: the search is the search button of the title (see
+     * onSearchClicked) and the Search history (or subscriptions, My videos; Search in playlist) item of its cards' menu (see
+     * VideoMenuPresenter). The keyboard of both shows the query of the results.
      */
     @Override
     public void setSectionSearchQuery(String query) {
         // NOP
+    }
+
+    /**
+     * The fragment of the section's type in place of the one shown (e.g. the grid of shorts of the Videos/Shorts toggle), which loads
+     * it (see BrowseSectionFragmentFactory.createFragment). Its row is a new one: the browse fragment makes its fragment again as it
+     * does for another section (see BrowseSupportFragment.createMainFragment), with the host that hides the title as it scrolls.
+     * Not while the state is saved (e.g. the settings are on top): its transaction can't commit then, it's made on resume.
+     */
+    @Override
+    public void recreateSection(BrowseSection section) {
+        if (isStateSaved()) {
+            mPendingSection = section;
+            return;
+        }
+
+        mPendingSection = null;
+        int position = getSelectedPosition();
+
+        if (section == null || mSectionRowAdapter == null || position < 0 || position >= mSectionRowAdapter.size()) {
+            return;
+        }
+
+        Object row = mSectionRowAdapter.get(position);
+
+        if (!(row instanceof PageRow) || ((PageRow) row).getHeaderItem().getId() != section.getId()) {
+            return;
+        }
+
+        mSectionRowAdapter.replace(position, new PageRow(((PageRow) row).getHeaderItem()));
+        setSelectedPosition(position, false);
+    }
+
+    /**
+     * The orb right of the account button (see NavigateTitleView.setKindToggle)
+     */
+    @Override
+    public void updateKindToggle() {
+        if (!(getTitleView() instanceof NavigateTitleView)) {
+            return;
+        }
+
+        BrowseSection section = mBrowsePresenter.getCurrentSection();
+        int sectionId = section != null ? section.getId() : -1;
+
+        ((NavigateTitleView) getTitleView()).setKindToggle(mBrowsePresenter.hasKindToggle(sectionId),
+                mBrowsePresenter.isShortsShown(sectionId));
     }
 }

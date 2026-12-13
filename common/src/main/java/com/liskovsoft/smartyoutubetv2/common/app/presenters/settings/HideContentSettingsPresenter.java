@@ -117,12 +117,19 @@ public class HideContentSettingsPresenter extends BasePresenter<Void> {
         options.add(UiOptionItem.from(getContext().getString(R.string.hide_shorts_history),
                 option -> {
                     mHideContentData.setContentHidden(MediaServiceData.CONTENT_SHORTS_HISTORY_ROW, option.isSelected());
-                    BrowsePresenter.instance(getContext()).updateHistoryStyle();
+                    // History without its Videos/Shorts toggle, or with it again
+                    BrowsePresenter.instance(getContext()).updateKindSections();
                 },
                 mMediaServiceData.isContentHiddenInSettings(MediaServiceData.CONTENT_SHORTS_HISTORY_ROW)));
         options.add(createContentItem(R.string.hide_shorts_from_sports, MediaServiceData.CONTENT_SHORTS_SPORTS));
         options.add(createContentItem(R.string.hide_shorts_from_live, MediaServiceData.CONTENT_SHORTS_LIVE));
-        options.add(createContentItem(R.string.hide_shorts_from_my_videos, MediaServiceData.CONTENT_SHORTS_MY_VIDEOS));
+        options.add(UiOptionItem.from(getContext().getString(R.string.hide_shorts_from_my_videos),
+                option -> {
+                    mHideContentData.setContentHidden(MediaServiceData.CONTENT_SHORTS_MY_VIDEOS, option.isSelected());
+                    // My videos without its Videos/Shorts toggle, or with it again
+                    BrowsePresenter.instance(getContext()).updateKindSections();
+                },
+                mMediaServiceData.isContentHiddenInSettings(MediaServiceData.CONTENT_SHORTS_MY_VIDEOS)));
         options.add(createContentItem(R.string.hide_shorts_from_gaming, MediaServiceData.CONTENT_SHORTS_GAMING));
         options.add(createContentItem(R.string.hide_shorts_from_news, MediaServiceData.CONTENT_SHORTS_NEWS));
         options.add(createContentItem(R.string.hide_shorts_from_music, MediaServiceData.CONTENT_SHORTS_MUSIC));

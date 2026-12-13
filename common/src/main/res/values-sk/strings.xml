@@ -4,8 +4,6 @@
     <string name="title_search">Vyhľadávanie</string>
     <string name="header_subscriptions">Odbery</string>
     <string name="header_history">História</string>
-    <string name="history_videos">História videí</string>
-    <string name="history_shorts">História Shorts</string>
     <string name="header_music">Hudba</string>
     <string name="header_news">Správy</string>
     <string name="header_gaming">Hry</string>
@@ -118,12 +116,12 @@
     <string name="open_channel">Otvoriť kanál</string>
     <string name="open_playlist">Otvoriť knižnicu</string>
     <string name="search_in_playlist">Hľadať v playliste</string>
-    <string name="search_in_history">Hľadať v histórii</string>
     <string name="search_box_playlists">Hľadať v playliste</string>
     <string name="search_box_history">Hľadať v histórii</string>
     <string name="search_box_channels">Hľadať kanály</string>
-    <string name="search_in_subscriptions">Hľadať v odberoch</string>
     <string name="search_box_subscriptions">Hľadať v odberoch</string>
+    <string name="search_box_watch_later">Hľadať v Pozrieť neskôr</string>
+    <string name="search_box_my_videos">Hľadať v mojich videách</string>
     <string name="not_interested">Nemám záujem</string>
     <string name="not_recommend_channel">Neodporúčať kanál</string>
     <string name="you_wont_see_this_video">Video bolo odstránené z odporúčaných</string>
@@ -1192,7 +1190,6 @@
     <string name="lb_playback_controls_closed_captioning_disable">Vypnúť titulky</string>
     <string name="lb_playback_controls_closed_captioning_enable">Zapnúť titulky</string>
     <string name="my_videos">Moje videá</string>
-    <string name="my_shorts">Moje Shorts</string>
     <string name="my_videos_shorts">Moje videá - Shorts</string>
     <string name="player_audio_focus">Zameranie zvuku (pozastaviť ak boli detekované iné prehrávače)</string>
     <string name="paid_content_notification">Upozornenie na platený obsah</string>

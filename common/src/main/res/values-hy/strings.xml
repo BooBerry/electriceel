@@ -3,8 +3,6 @@
     <string name="title_search">Որոնում</string>
     <string name="header_subscriptions">Բաժանորդագրություններ</string>
     <string name="header_history">Պատմություն</string>
-    <string name="history_videos">Տեսանյութերի պատմություն</string>
-    <string name="history_shorts">Shorts-ի պատմություն</string>
     <string name="header_music">Երաժշտություն</string>
     <string name="header_news">Նորություններ</string>
     <string name="header_gaming">Խաղեր</string>
@@ -174,12 +172,12 @@
     <string name="player_toggle_speed">Միացնել/անջատել արագությունը</string>
     <string name="open_playlist">Բացել նվագացանկը</string>
     <string name="search_in_playlist">Որոնել նվագացանկում</string>
-    <string name="search_in_history">Որոնել պատմության մեջ</string>
     <string name="search_box_playlists">Որոնել նվագացանկում</string>
     <string name="search_box_history">Որոնել պատմության մեջ</string>
     <string name="search_box_channels">Որոնել ալիքներ</string>
-    <string name="search_in_subscriptions">Որոնել բաժանորդագրություններում</string>
     <string name="search_box_subscriptions">Որոնել բաժանորդագրություններում</string>
+    <string name="search_box_watch_later">Որոնել «Դիտել ավելի ուշ»-ում</string>
+    <string name="search_box_my_videos">Որոնել իմ տեսանյութերում</string>
     <string name="not_recommend_channel">Չառաջարկել ալիքը</string>
     <string name="you_wont_see_this_channel">Դուք այս ալիքը չեք տեսնի առաջարկներում</string>
     <string name="repeat_mode_pause_alt">Անընդհատ նվագարկել միայն նվագացանկի տեսանյութերը</string>
@@ -1270,7 +1268,6 @@
     <string name="lb_playback_controls_closed_captioning_disable">Անջատել ենթագրերը</string>
     <string name="lb_playback_controls_closed_captioning_enable">Միացնել ենթագրերը</string>
     <string name="my_videos">Իմ տեսանյութերը</string>
-    <string name="my_shorts">Իմ Shorts-երը</string>
     <string name="my_videos_shorts">Իմ տեսանյութերը - Shorts</string>
     <string name="player_audio_focus">Ձայնի ֆոկուս (դադար, եթե հայտնաբերվեն այլ նվագարկիչներ)</string>
     <string name="paid_content_notification">Վճարովի բովանդակության ծանուցում</string>

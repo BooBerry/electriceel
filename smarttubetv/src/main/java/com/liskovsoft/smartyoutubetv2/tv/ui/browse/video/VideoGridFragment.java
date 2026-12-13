@@ -41,6 +41,9 @@ public class VideoGridFragment extends GridFragment implements VideoSection {
     private UriBackgroundManager mBackgroundManager;
     private VideoGroupPresenter mMainPresenter;
     private VideoCardPresenter mCardPresenter;
+    private VerticalGridPresenter mVerticalGridPresenter;
+    // The cards are of shorts (see setShortsCards)
+    private boolean mIsShortsCards;
     private int mSelectedItemIndex = -1;
     private Video mSelectedItem;
     private float mVideoGridScale;
@@ -55,8 +58,8 @@ public class VideoGridFragment extends GridFragment implements VideoSection {
         }
 
         mMainPresenter = getMainPresenter();
-        mCardPresenter = isShorts() ? new ShortsCardPresenter() : new VideoCardPresenter();
-        mCardPresenter.enableImageHold();
+        mIsShortsCards = isShorts();
+        mCardPresenter = createCardPresenter();
         mBackgroundManager = ((LeanbackActivity) getActivity()).getBackgroundManager();
         mVideoGridScale = MainUIData.instance(getActivity()).getVideoGridScale();
 
@@ -92,16 +95,50 @@ public class VideoGridFragment extends GridFragment implements VideoSection {
 
     private void setupAdapter() {
         VerticalGridPresenter presenter = new CustomVerticalGridPresenter();
-        presenter.setNumberOfColumns(
-                GridFragmentHelper.getMaxColsNum(getContext(), isShorts() ? R.dimen.shorts_card_width : R.dimen.card_width, mVideoGridScale)
-        );
+        presenter.setNumberOfColumns(getColumnsNum());
         presenter.enableChildRoundedCorners(getMainUIData().isUiTweakEnabled(MainUIData.UI_TWEAK_ROUNDED_CORNERS));
         setGridPresenter(presenter);
+        mVerticalGridPresenter = presenter;
 
         if (mGridAdapter == null) {
             mGridAdapter = new VideoGroupObjectAdapter(mCardPresenter);
             setAdapter(mGridAdapter);
         }
+    }
+
+    private VideoCardPresenter createCardPresenter() {
+        VideoCardPresenter presenter = mIsShortsCards ? new ShortsCardPresenter() : new VideoCardPresenter();
+        presenter.enableImageHold();
+
+        return presenter;
+    }
+
+    private int getColumnsNum() {
+        return GridFragmentHelper.getMaxColsNum(getContext(), mIsShortsCards ? R.dimen.shorts_card_width : R.dimen.card_width, mVideoGridScale);
+    }
+
+    /**
+     * The cards of shorts as the Shorts section has them, or of videos, from now on (e.g. the Videos/Shorts toggle of a playlist, see
+     * ChannelUploadsFragment): the grid is emptied, its columns of their width
+     */
+    protected void setShortsCards(boolean isShorts) {
+        if (mGridAdapter == null || isShorts == mIsShortsCards) {
+            return;
+        }
+
+        mIsShortsCards = isShorts;
+        mCardPresenter = createCardPresenter();
+        mCardPresenter.setOnItemViewLongPressedListener(new ItemViewLongPressedListener());
+        int columns = getColumnsNum();
+        mVerticalGridPresenter.setNumberOfColumns(columns);
+
+        if (getBrowseGrid() != null) {
+            getBrowseGrid().setNumColumns(columns);
+        }
+
+        mPendingUpdates.clear();
+        mGridAdapter = new VideoGroupObjectAdapter(mCardPresenter);
+        setAdapter(mGridAdapter);
     }
 
     @Override
@@ -300,7 +337,7 @@ public class VideoGridFragment extends GridFragment implements VideoSection {
             int size = mGridAdapter.size();
             int index = mGridAdapter.indexOf(item);
 
-            if (index > (size - (isShorts() ? ViewUtil.GRID_SCROLL_CONTINUE_NUM * 2 : ViewUtil.GRID_SCROLL_CONTINUE_NUM))) {
+            if (index > (size - (mIsShortsCards ? ViewUtil.GRID_SCROLL_CONTINUE_NUM * 2 : ViewUtil.GRID_SCROLL_CONTINUE_NUM))) {
                 mMainPresenter.onScrollEnd((Video) mGridAdapter.get(size - 1));
             }
         }

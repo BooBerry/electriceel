@@ -4,8 +4,6 @@
   <string name="title_search">بحث</string>
   <string name="header_subscriptions">الاشتراكات</string>
   <string name="header_history">السجلّ</string>
-  <string name="history_videos">سجلّ الفيديوهات</string>
-  <string name="history_shorts">سجلّ Shorts</string>
   <string name="header_music">موسيقى</string>
   <string name="header_news">أخبار</string>
   <string name="header_gaming">ألعاب فيديو</string>
@@ -111,12 +109,12 @@
   <string name="open_channel">فتح القناة</string>
   <string name="open_playlist">فتح قائمة التشغيل</string>
   <string name="search_in_playlist">البحث في قائمة التشغيل</string>
-  <string name="search_in_history">البحث في السجلّ</string>
   <string name="search_box_playlists">البحث في قائمة التشغيل</string>
   <string name="search_box_history">البحث في السجلّ</string>
   <string name="search_box_channels">البحث عن القنوات</string>
-  <string name="search_in_subscriptions">البحث في الاشتراكات</string>
   <string name="search_box_subscriptions">البحث في الاشتراكات</string>
+  <string name="search_box_watch_later">البحث في المشاهدة لاحقًا</string>
+  <string name="search_box_my_videos">البحث في فيديوهاتي</string>
   <string name="not_interested">لا يهمني</string>
   <string name="you_wont_see_this_video">تمت إزالة الفيديو من الفيديوهات المقترحة</string>
   <string name="dialog_search">بحث</string>
@@ -1200,7 +1198,6 @@
   <string name="lb_playback_controls_closed_captioning_disable">إيقاف الترجمة والشرح</string>
   <string name="lb_playback_controls_closed_captioning_enable">تمكين الترجمة والشرح</string>
   <string name="my_videos">فيديوهاتي</string>
-  <string name="my_shorts">Shorts الخاصة بي</string>
   <string name="my_videos_shorts">فيديوهاتي - Shorts</string>
   <string name="player_audio_focus">التركيز الصوتي (إيقاف عند اكتشاف مشغلات أخرى)</string>
   <string name="paid_content_notification">إشعار المحتوى المدفوع</string>

@@ -4,8 +4,6 @@
     <string name="title_search">Arama</string>
     <string name="header_subscriptions">Abonelikler</string>
     <string name="header_history">Geçmiş</string>
-    <string name="history_videos">Video geçmişi</string>
-    <string name="history_shorts">Shorts geçmişi</string>
     <string name="header_music">Müzik</string>
     <string name="header_news">Haberler</string>
     <string name="header_gaming">Oyun</string>
@@ -118,12 +116,12 @@
     <string name="open_channel">Kanalı aç</string>
     <string name="open_playlist">Oynatma listesini aç</string>
     <string name="search_in_playlist">Oynatma listesinde ara</string>
-    <string name="search_in_history">Geçmişte ara</string>
     <string name="search_box_playlists">Oynatma listesinde ara</string>
     <string name="search_box_history">Geçmişte ara</string>
     <string name="search_box_channels">Kanal ara</string>
-    <string name="search_in_subscriptions">Aboneliklerde ara</string>
     <string name="search_box_subscriptions">Aboneliklerde ara</string>
+    <string name="search_box_watch_later">Daha sonra izle listesinde ara</string>
+    <string name="search_box_my_videos">Videolarımda ara</string>
     <string name="not_interested">İlgilenmiyorum</string>
     <string name="not_recommend_channel">Kanalı önerme</string>
     <string name="you_wont_see_this_video">Video önerilenlerden kaldırıldı</string>
@@ -1214,7 +1212,6 @@
     <string name="lb_playback_controls_closed_captioning_disable">Altyazıyı Devre Dışı Bırak</string>
     <string name="lb_playback_controls_closed_captioning_enable">Altyazıyı Aktifleştir</string>
     <string name="my_videos">Videolarım</string>
-    <string name="my_shorts">Shorts videolarım</string>
     <string name="my_videos_shorts">Videolarım - Shorts</string>
     <string name="player_audio_focus">Ses odaklama (diğer video oynatıcılar algılanırsa duraklatma)</string>
     <string name="paid_content_notification">Ücretli içerik bildirimleri</string>

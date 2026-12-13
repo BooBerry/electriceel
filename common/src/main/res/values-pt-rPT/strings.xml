@@ -4,8 +4,6 @@
     <string name="title_search">Pesquisar</string>
     <string name="header_subscriptions">Subscrições</string>
     <string name="header_history">Histórico</string>
-    <string name="history_videos">Histórico de vídeos</string>
-    <string name="history_shorts">Histórico de Shorts</string>
     <string name="header_music">Músicas</string>
     <string name="header_news">Notícias</string>
     <string name="header_gaming">Jogos</string>
@@ -118,12 +116,12 @@
     <string name="open_channel">Abrir canal</string>
     <string name="open_playlist">Abrir lista de reprodução</string>
     <string name="search_in_playlist">Pesquisar na lista de reprodução</string>
-    <string name="search_in_history">Pesquisar no histórico</string>
     <string name="search_box_playlists">Pesquisar na lista de reprodução</string>
     <string name="search_box_history">Pesquisar no histórico</string>
     <string name="search_box_channels">Pesquisar canais</string>
-    <string name="search_in_subscriptions">Pesquisar nas subscrições</string>
     <string name="search_box_subscriptions">Pesquisar nas subscrições</string>
+    <string name="search_box_watch_later">Pesquisar em Ver mais tarde</string>
+    <string name="search_box_my_videos">Pesquisar nos meus vídeos</string>
     <string name="not_interested">Não interessado</string>
     <string name="not_recommend_channel">Não recomendar canal</string>
     <string name="you_wont_see_this_video">O vídeo foi removido das recomendações</string>
@@ -1178,7 +1176,6 @@
     <string name="lb_playback_controls_closed_captioning_disable">Ativar legendas visíveis</string>
     <string name="lb_playback_controls_closed_captioning_enable">Desativar legendas visíveis</string>
     <string name="my_videos">Os meus vídeos</string>
-    <string name="my_shorts">Os meus Shorts</string>
     <string name="my_videos_shorts">Os meus vídeos - Shorts</string>
     <string name="player_audio_focus">Foco de áudio (pausa se forem detetados outros reprodutores)</string>
     <string name="paid_content_notification">Notificação de conteúdo pago</string>

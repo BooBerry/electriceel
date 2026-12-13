@@ -4,8 +4,6 @@
     <string name="title_search">ค้นหา</string>
     <string name="header_subscriptions">การติดตาม</string>
     <string name="header_history">ประวัติการเข้าชม</string>
-    <string name="history_videos">ประวัติการเข้าชมวิดีโอ</string>
-    <string name="history_shorts">ประวัติการเข้าชม Shorts</string>
     <string name="header_music">เพลง</string>
     <string name="header_news">ข่าวสาร</string>
     <string name="header_gaming">เกม</string>
@@ -112,12 +110,12 @@
     <string name="open_channel">ไปที่ช่อง</string>
     <string name="open_playlist">ไปที่เพลย์ลิสต์</string>
     <string name="search_in_playlist">ค้นหาในเพลย์ลิสต์</string>
-    <string name="search_in_history">ค้นหาในประวัติการเข้าชม</string>
     <string name="search_box_playlists">ค้นหาเพลย์ลิสต์</string>
     <string name="search_box_history">ค้นหาประวัติการเข้าชม</string>
     <string name="search_box_channels">ค้นหาช่อง</string>
-    <string name="search_in_subscriptions">ค้นหาในการติดตาม</string>
     <string name="search_box_subscriptions">ค้นหาการติดตาม</string>
+    <string name="search_box_watch_later">ค้นหาดูภายหลัง</string>
+    <string name="search_box_my_videos">ค้นหาวิดีโอของฉัน</string>
     <string name="not_interested">ไม่สนใจ</string>
     <string name="you_wont_see_this_video">วิดีโอถูกลบออกจากการแนะนำ</string>
     <string name="settings_search">ค้นหา</string>
@@ -1264,7 +1262,6 @@
     <string name="lb_playback_controls_closed_captioning_disable">ปิดคำบรรยาย</string>
     <string name="lb_playback_controls_closed_captioning_enable">เปิดคำบรรยาย</string>
     <string name="my_videos">วิดีโอของฉัน</string>
-    <string name="my_shorts">Shorts ของฉัน</string>
     <string name="my_videos_shorts">วิดีโอของฉัน - Shorts</string>
     <string name="player_audio_focus">โฟกัสเสียง (หยุดชั่วคราวหากตรวจพบเครื่องเล่นอื่น)</string>
     <string name="paid_content_notification">การแจ้งเตือนเนื้อหาแบบชำระเงิน</string>
