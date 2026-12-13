@@ -116,8 +116,11 @@
   <string name="open_playlist">Afspeellijst weergeven</string>
   <string name="search_in_playlist">Zoeken in afspeellijst</string>
   <string name="search_in_history">Zoeken in geschiedenis</string>
-  <string name="search_box_playlists">Afspeellijsten doorzoeken</string>
+  <string name="search_box_playlists">Afspeellijst doorzoeken</string>
   <string name="search_box_history">Geschiedenis doorzoeken</string>
+  <string name="search_box_channels">Kanalen zoeken</string>
+  <string name="search_in_subscriptions">Zoeken in abonnementen</string>
+  <string name="search_box_subscriptions">Abonnementen doorzoeken</string>
   <string name="not_interested">Geen interesse</string>
   <string name="not_recommend_channel">Kanaal niet aanraden</string>
   <string name="you_wont_see_this_video">De video is verwijderd uit je aanbevelingen</string>

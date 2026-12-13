@@ -19,7 +19,6 @@ import androidx.leanback.widget.VerticalGridView;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.interfaces.VideoGroupPresenter;
-import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 
 import org.junit.Test;
@@ -53,11 +52,10 @@ public class ModernChannelsFastScrollTest {
     private final List<Video> mClicked = new ArrayList<>();
     private ModernChannelsView mView;
     private VerticalGridView mList;
-    private int mFirst;
 
     @Test
     public void pageDown_aPageOfRows_focused() {
-        open(false);
+        open();
         int page = page();
         assertTrue("more than a row: " + page, page > 1);
 
@@ -68,7 +66,7 @@ public class ModernChannelsFastScrollTest {
 
     @Test
     public void channelDown_likePageDown() {
-        open(false);
+        open();
 
         pressAndRelease(KeyEvent.KEYCODE_CHANNEL_DOWN);
 
@@ -77,7 +75,7 @@ public class ModernChannelsFastScrollTest {
 
     @Test
     public void pageAndChannelUp_backAPageEach() {
-        open(false);
+        open();
         int page = page();
         for (int i = 0; i < 3; i++) {
             pressAndRelease(KeyEvent.KEYCODE_PAGE_DOWN);
@@ -93,7 +91,7 @@ public class ModernChannelsFastScrollTest {
 
     @Test
     public void pages_stopAtTheEnds() {
-        open(false);
+        open();
 
         pressAndRelease(KeyEvent.KEYCODE_PAGE_UP);
         assertSelected(0);
@@ -105,21 +103,8 @@ public class ModernChannelsFastScrollTest {
     }
 
     @Test
-    public void withTheFilter_pageUpReachesIt_likeUp() {
-        open(true);
-        assertEquals("the first channel, under the filter", 1, mFirst);
-        pressAndRelease(KeyEvent.KEYCODE_PAGE_DOWN);
-        assertSelected(1 + page());
-
-        pressAndRelease(KeyEvent.KEYCODE_PAGE_UP);
-        pressAndRelease(KeyEvent.KEYCODE_PAGE_UP);
-
-        assertSelected(0);
-    }
-
-    @Test
     public void pages_loadOnlyTheChannelLandedOn() {
-        open(false);
+        open();
         int page = page();
 
         pressAndRelease(KeyEvent.KEYCODE_PAGE_DOWN);
@@ -133,7 +118,7 @@ public class ModernChannelsFastScrollTest {
 
     @Test
     public void downHeld_aRowAtATime_then2_oneMoreEveryHalfSecond_upTo8() {
-        open(false);
+        open();
         long down = 100_000;
 
         hold(KeyEvent.KEYCODE_DPAD_DOWN, down, down, 0); // a row
@@ -157,7 +142,7 @@ public class ModernChannelsFastScrollTest {
 
     @Test
     public void upHeld_jumpsBack() {
-        open(false);
+        open();
         select(100);
         long down = 100_000;
 
@@ -174,7 +159,7 @@ public class ModernChannelsFastScrollTest {
 
     @Test
     public void held_fastAllTheWay_stopsAtTheEnd() {
-        open(false);
+        open();
         select(CHANNELS - 5);
         long down = 100_000;
 
@@ -191,7 +176,7 @@ public class ModernChannelsFastScrollTest {
      */
     @Test
     public void cecRepeats_heldTimedFromTheFirst() {
-        open(false);
+        open();
         long down = 100_000;
 
         hold(KeyEvent.KEYCODE_DPAD_DOWN, down, down, 0);
@@ -206,7 +191,7 @@ public class ModernChannelsFastScrollTest {
 
     @Test
     public void lettingGo_startsOver() {
-        open(false);
+        open();
         long down = 100_000;
         holdFor(KeyEvent.KEYCODE_DPAD_DOWN, down, 1_000);
         assertSelected(4);
@@ -219,7 +204,7 @@ public class ModernChannelsFastScrollTest {
 
     @Test
     public void aLongGapBetweenRepeats_startsOver() {
-        open(false);
+        open();
         long down = 100_000;
 
         hold(KeyEvent.KEYCODE_DPAD_DOWN, down, down, 0);
@@ -232,7 +217,7 @@ public class ModernChannelsFastScrollTest {
 
     @Test
     public void otherKeys_theListsOwn() {
-        open(false);
+        open();
         long down = 100_000;
         holdFor(KeyEvent.KEYCODE_DPAD_RIGHT, down, 3_000);
         assertEquals(0, mList.getSelectedPosition());
@@ -242,9 +227,8 @@ public class ModernChannelsFastScrollTest {
         assertEquals("OK opens the channel", Collections.singletonList(mChannels.get(0)), mClicked);
     }
 
-    private void open(boolean filter) {
+    private void open() {
         Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
-        MainUIData.instance(activity).setChannelsFilterEnabled(filter);
         VideoGroupPresenter presenter = (VideoGroupPresenter) Proxy.newProxyInstance(VideoGroupPresenter.class.getClassLoader(),
                 new Class<?>[] {VideoGroupPresenter.class}, (proxy, method, args) -> {
                     if (method.getName().equals("onVideoItemSelected")) {
@@ -270,14 +254,9 @@ public class ModernChannelsFastScrollTest {
         mList = findList(mView);
         assertTrue(mView.focusContent());
         idle();
-        mFirst = filter ? 1 : 0;
-        assertEquals(mFirst, mList.getSelectedPosition());
+        assertEquals(0, mList.getSelectedPosition());
         shadowOf(getMainLooper()).idleFor(Duration.ofSeconds(1));
         mLoaded.clear();
-        if (filter) {
-            // The channels shift by the filter row
-            mChannels.add(0, null);
-        }
     }
 
     /**

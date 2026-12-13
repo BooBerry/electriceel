@@ -123,8 +123,11 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="open_playlist">פתיחת פלייליסט</string>
     <string name="search_in_playlist">חיפוש בפלייליסט</string>
     <string name="search_in_history">חיפוש בהיסטוריה</string>
-    <string name="search_box_playlists">חיפוש בפלייליסטים</string>
+    <string name="search_box_playlists">חיפוש בפלייליסט</string>
     <string name="search_box_history">חיפוש בהיסטוריה</string>
+    <string name="search_box_channels">חיפוש ערוצים</string>
+    <string name="search_in_subscriptions">חיפוש במינויים</string>
+    <string name="search_box_subscriptions">חיפוש במינויים</string>
     <string name="not_interested">לא מעניין</string>
     <string name="not_recommend_channel">לא להמליץ על הערוץ</string>
     <string name="you_wont_see_this_video">הסרטון הוסר ממומלצים</string>

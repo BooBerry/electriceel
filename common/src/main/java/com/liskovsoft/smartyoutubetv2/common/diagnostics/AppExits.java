@@ -34,6 +34,10 @@ import java.util.regex.Pattern;
 public final class AppExits {
     public static final String KIND_CRASH = "crash";
     public static final String KIND_APP_EXIT = "app_exit";
+    /**
+     * How the process before ended, before Android 11: not told (see #describePreviousExit)
+     */
+    static final String REASON_NOT_TOLD = "not_told";
     private static final int MAX_EXITS = 16;
     /**
      * Apart at most: processes that went together
@@ -263,6 +267,9 @@ public final class AppExits {
                 result.put("description", exit.opt("description"));
                 result.put("agoMs", nowMs - exit.optLong("ts"));
                 result.put("importance", exit.optInt("importance"));
+            } else if (VERSION.SDK_INT < 30) {
+                // Android 10 and before keep no exit: its last state (when, its age, what it did) is all there is
+                result.put("reason", REASON_NOT_TOLD);
             }
 
             if (lastState != null) {

@@ -19,6 +19,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.base.BasePresenter;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.UpdateErrors;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages;
+import com.liskovsoft.smartyoutubetv2.common.utils.NetworkReturn;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
 import java.util.ArrayList;
@@ -30,6 +31,12 @@ public class AppUpdatePresenter extends BasePresenter<Void> implements AppUpdate
     private static AppUpdatePresenter sInstance;
     // Waits before the second and the third attempt of a forced check
     private static final long[] RETRY_DELAYS_MS = {10_000, 20_000};
+    /**
+     * A check at startup that failed is tried once more: when the network comes back (see NetworkReturn), or after this long if it
+     * doesn't. 5CA221GC #1 and W89EXT2C #1 checked before the network reached the internet (networkValidated false), DA5VWJ06 #14 and
+     * J6KE16NP #1 in an outage; nothing checked again till the app was started again.
+     */
+    static final long STARTUP_RETRY_MS = 5 * 60_000;
     /**
      * The user's check running, the waits of its retries included: the rows of its button show a spinner (see createCheckButton).
      * Of whichever instance runs it, so a button made before an instance is replaced (see unhold) still shows the one running.
@@ -44,6 +51,12 @@ public class AppUpdatePresenter extends BasePresenter<Void> implements AppUpdate
     private final Context mAppContext;
     private final Handler mHandler = new Handler(Looper.getMainLooper());
     private final Runnable mRetryCheck = this::forceCheck;
+    private final Runnable mStartupRetry = this::retryStartupCheck;
+    private final NetworkReturn.Listener mStartupNetworkReturn = this::retryStartupCheck;
+    /**
+     * Of the check at startup: 1, 2 for its retry (see #STARTUP_RETRY_MS)
+     */
+    private int mStartupAttempt = 1;
     private boolean mIsForceCheck;
     /**
      * Of the check last started, kept when the app finishes (see #stopForceCheck): an attempt still running then is the user's
@@ -96,6 +109,7 @@ public class AppUpdatePresenter extends BasePresenter<Void> implements AppUpdate
         mIsForceCheck = false;
         setForceCheckRunning(false);
         mHandler.removeCallbacks(mRetryCheck);
+        cancelStartupRetry();
     }
 
     private void setForceCheckRunning(boolean isRunning) {
@@ -121,14 +135,21 @@ public class AppUpdatePresenter extends BasePresenter<Void> implements AppUpdate
 
         mIsForceCheck = forceCheck;
         mTrigger = forceCheck ? UpdateErrors.TRIGGER_MANUAL : UpdateErrors.TRIGGER_STARTUP;
+        // A check now: the startup's retry would be another
+        cancelStartupRetry();
+        mStartupAttempt = 1;
 
         if (forceCheck) {
             setForceCheckRunning(true);
             mFailedAttempts = 0;
             forceCheck();
         } else {
-            mUpdateChecker.checkForUpdates(mUpdateManifestUrls);
+            startupCheck();
         }
+    }
+
+    void startupCheck() {
+        mUpdateChecker.checkForUpdates(mUpdateManifestUrls);
     }
 
     void forceCheck() {
@@ -196,11 +217,40 @@ public class AppUpdatePresenter extends BasePresenter<Void> implements AppUpdate
                 MessageHelpers.showMessage(context, String.format("%s: %s, %s", context.getString(R.string.update_error),
                         describeUpdateError(error), context.getString(R.string.update_try_again_later)));
             }
+        } else if (UpdateErrors.TRIGGER_STARTUP.equals(mTrigger)) {
+            boolean isRetried = mStartupAttempt == 1 && UpdateErrors.isFailure(error);
+            UpdateErrors.record(mAppContext, error, mTrigger, mStartupAttempt, isRetried ? STARTUP_RETRY_MS : -1);
+
+            if (isRetried) {
+                mHandler.postDelayed(mStartupRetry, STARTUP_RETRY_MS);
+                NetworkReturn.addListener(mAppContext, mStartupNetworkReturn);
+            }
         } else {
-            UpdateErrors.record(mAppContext, error, mTrigger, UpdateErrors.TRIGGER_MANUAL.equals(mTrigger) ? mFailedAttempts + 1 : 1, -1);
+            UpdateErrors.record(mAppContext, error, mTrigger, mFailedAttempts + 1, -1);
         }
 
         onFinish();
+    }
+
+    /**
+     * The check at startup that failed, once more (see #STARTUP_RETRY_MS): not while the user's runs
+     */
+    private void retryStartupCheck() {
+        cancelStartupRetry();
+
+        if (mIsForceCheckRunning) {
+            return;
+        }
+
+        mIsForceCheck = false;
+        mTrigger = UpdateErrors.TRIGGER_STARTUP;
+        mStartupAttempt = 2;
+        startupCheck();
+    }
+
+    private void cancelStartupRetry() {
+        mHandler.removeCallbacks(mStartupRetry);
+        NetworkReturn.removeListener(mStartupNetworkReturn);
     }
 
     private void showUpdateDialog(String versionName, List<String> changelog, String apkPath) {

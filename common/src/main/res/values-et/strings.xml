@@ -400,8 +400,11 @@
   <string name="open_playlist">Ava esitusloend</string>
   <string name="search_in_playlist">Otsi esitusloendist</string>
   <string name="search_in_history">Otsi ajaloost</string>
-  <string name="search_box_playlists">Otsi esitusloenditest</string>
+  <string name="search_box_playlists">Otsi esitusloendist</string>
   <string name="search_box_history">Otsi ajaloost</string>
+  <string name="search_box_channels">Otsi kanaleid</string>
+  <string name="search_in_subscriptions">Otsi tellimustest</string>
+  <string name="search_box_subscriptions">Otsi tellimustest</string>
   <string name="not_recommend_channel">Ära soovita kanalit</string>
   <string name="you_wont_see_this_channel">Seda kanalit ei soovitata enam</string>
   <string name="subtitle_white_transparent">Valge läbipaistval taustal</string>

@@ -562,11 +562,11 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
     }
 
     /**
-     * No search box of History here: the search is the Search in history item of its cards' menu (see VideoMenuPresenter). The search
-     * button of the title stays the search of YouTube.
+     * No search box of History or Subscriptions here: the search is the Search in history (or in subscriptions) item of its cards' menu
+     * (see VideoMenuPresenter). The search button of the title stays the search of YouTube.
      */
     @Override
-    public void setHistorySearchQuery(String query) {
+    public void setSectionSearchQuery(String query) {
         // NOP
     }
 }

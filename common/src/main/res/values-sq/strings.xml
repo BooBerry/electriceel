@@ -114,8 +114,11 @@
   <string name="open_playlist">Hap listën e luajtjes</string>
   <string name="search_in_playlist">Kërko në listën e luajtjes</string>
   <string name="search_in_history">Kërko në historik</string>
-  <string name="search_box_playlists">Kërko në listat e luajtjes</string>
+  <string name="search_box_playlists">Kërko në listën e luajtjes</string>
   <string name="search_box_history">Kërko në historik</string>
+  <string name="search_box_channels">Kërko kanale</string>
+  <string name="search_in_subscriptions">Kërko në abonimet</string>
+  <string name="search_box_subscriptions">Kërko në abonimet</string>
   <string name="not_interested">Nuk më intereson</string>
   <string name="not_recommend_channel">Mos e këshillo kanalin</string>
   <string name="you_wont_see_this_video">Videoja është hequr nga këshillimet</string>

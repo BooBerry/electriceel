@@ -70,7 +70,14 @@ public class SimpleEditDialog {
      * A search, e.g. inside a channel: the keyboard's corrections as the search setting has them (off by default)
      */
     public static void showSearch(Context context, String dialogTitle, String defaultValue, OnChange onChange) {
-        show(context, dialogTitle, dialogTitle, defaultValue, onChange, null, InputType.TYPE_NULL, null, null, false, true, null,
+        showSearch(context, dialogTitle, defaultValue, onChange, false);
+    }
+
+    /**
+     * @param isEmptyAllowed an empty field is a value too (e.g. a filter cleared), given to onChange as ""
+     */
+    public static void showSearch(Context context, String dialogTitle, String defaultValue, OnChange onChange, boolean isEmptyAllowed) {
+        show(context, dialogTitle, dialogTitle, defaultValue, onChange, null, InputType.TYPE_NULL, null, null, isEmptyAllowed, true, null,
                 LINE_SEPARATOR);
     }
 

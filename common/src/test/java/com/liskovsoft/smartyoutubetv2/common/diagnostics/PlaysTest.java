@@ -511,6 +511,38 @@ public class PlaysTest {
         assertEquals(WALL_OFFSET_MS + 2_001, requests.getJSONObject(1).getLong("ts"));
     }
 
+    /**
+     * A body is whole the first time its start comes in the play, its start only after that: YA5NJ51X's play got the same refusal
+     * page up to 5 times, and 100 plays of 20 whole pages would be 6 MB
+     */
+    @Test
+    public void aPlaysBodyIsWholeTheFirstTimeItsStartComes() throws Exception {
+        StringBuilder page = new StringBuilder("We're sorry...");
+
+        while (page.length() < NextRequests.MAX_BODY_CHARS + 100) {
+            page.append(" automated queries");
+        }
+
+        Plays.onStarted("video", START_TS, true);
+
+        // Like a "Sorry" page with its time in it: the same start, not the same end
+        for (int i = 0; i < 2; i++) {
+            NextRequests.Request refused = request(1_000 + i, "metadata", "video", NextRequests.RESULT_HTTP_ERROR);
+            refused.body = page + " Time: " + i;
+            Plays.onNextRequest(refused);
+        }
+
+        NextRequests.Request other = request(2_000, "comments", null, NextRequests.RESULT_HTTP_ERROR);
+        other.body = "{ \"error\": { \"code\": 429 } }";
+        Plays.onNextRequest(other);
+
+        JSONArray requests = mPlays.get(mPlays.size() - 1).getJSONObject("nextRequests").getJSONArray("requests");
+        assertEquals(page + " Time: 0", requests.getJSONObject(0).getString("body"));
+        assertEquals(NextRequests.shortBody(page + " Time: 1"), requests.getJSONObject(1).getString("body"));
+        assertTrue(requests.getJSONObject(1).getString("body").endsWith("…"));
+        assertEquals("{ \"error\": { \"code\": 429 } }", requests.getJSONObject(2).getString("body"));
+    }
+
     private static NextRequests.Request request(long ts, String purpose, String videoId, String result) {
         return new NextRequests.Request(WALL_OFFSET_MS + ts, purpose, videoId, result);
     }

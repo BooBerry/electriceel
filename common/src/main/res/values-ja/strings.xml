@@ -121,6 +121,9 @@
     <string name="search_in_history">履歴内を検索</string>
     <string name="search_box_playlists">再生リストを検索</string>
     <string name="search_box_history">履歴を検索</string>
+    <string name="search_box_channels">チャンネルを検索</string>
+    <string name="search_in_subscriptions">登録チャンネル内を検索</string>
+    <string name="search_box_subscriptions">登録チャンネルを検索</string>
     <string name="not_interested">興味なし</string>
     <string name="not_recommend_channel">チャンネルをおすすめに表示しない</string>
     <string name="you_wont_see_this_video">おすすめから動画が削除されました</string>

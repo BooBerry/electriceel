@@ -2,6 +2,8 @@ package com.liskovsoft.smartyoutubetv2.common.diagnostics;
 
 import androidx.annotation.Nullable;
 
+import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
+
 import com.liskovsoft.smartyoutubetv2.common.BuildConfig;
 
 import org.json.JSONArray;
@@ -494,6 +496,45 @@ public final class VideoStart {
                 : String.format(Locale.US, "%d:%02d", seconds / 60, seconds % 60);
     }
 
+    /**
+     * Of a start the user opened from a row or a grid: the kind of it, e.g. "home", "search", "subscriptions", "channel", "suggestions"
+     * (see #originOf). Null for another start (autoplay, a link), or when not known. YA5NJ51X: whether its videos came from the
+     * suggestions, which every /next refusal left empty, or from Home couldn't be told.
+     */
+    @Nullable
+    String origin;
+
+    /**
+     * The kind of a row or a grid a video is in (see MediaGroup's types, VideoGroup#getType), null for none known
+     */
+    @Nullable
+    public static String originOf(int groupType) {
+        switch (groupType) {
+            case MediaGroup.TYPE_HOME: return "home";
+            case MediaGroup.TYPE_SEARCH: return "search";
+            case MediaGroup.TYPE_RECOMMENDED: return "recommended";
+            case MediaGroup.TYPE_HISTORY: return "history";
+            case MediaGroup.TYPE_SUBSCRIPTIONS: return "subscriptions";
+            case MediaGroup.TYPE_MUSIC: return "music";
+            case MediaGroup.TYPE_NEWS: return "news";
+            case MediaGroup.TYPE_GAMING: return "gaming";
+            case MediaGroup.TYPE_USER_PLAYLISTS: return "playlists";
+            case MediaGroup.TYPE_SUGGESTIONS: return "suggestions";
+            case MediaGroup.TYPE_CHANNEL: return "channel";
+            case MediaGroup.TYPE_CHANNEL_UPLOADS: return "channel_uploads";
+            case MediaGroup.TYPE_KIDS_HOME: return "kids_home";
+            case MediaGroup.TYPE_SHORTS: return "shorts";
+            case MediaGroup.TYPE_NOTIFICATIONS: return "notifications";
+            case MediaGroup.TYPE_SPORTS: return "sports";
+            case MediaGroup.TYPE_MOVIES: return "movies";
+            case MediaGroup.TYPE_LIVE: return "live";
+            case MediaGroup.TYPE_MY_VIDEOS: return "my_videos";
+            case MediaGroup.TYPE_PLAYBACK_QUEUE: return "queue";
+            case MediaGroup.TYPE_WATCH_LATER: return "watch_later";
+            default: return groupType >= 0 ? "other" : null;
+        }
+    }
+
     public JSONObject toJson() {
         JSONObject result = new JSONObject();
 
@@ -502,6 +543,10 @@ public final class VideoStart {
             result.put("time", formatUtc(ts));
             result.put("videoId", videoId);
             result.put("trigger", trigger);
+
+            if (origin != null) {
+                result.put("origin", origin);
+            }
 
             if (reason != null) {
                 result.put("reason", reason);

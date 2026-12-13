@@ -5,6 +5,7 @@ import android.app.Activity;
 import android.annotation.TargetApi;
 import android.content.Context;
 import android.content.ContextWrapper;
+import android.os.SystemClock;
 import android.graphics.Color;
 import android.hardware.display.DisplayManager;
 import android.net.Uri;
@@ -38,6 +39,7 @@ import com.liskovsoft.sharedutils.helpers.AppInfoHelpers;
 import com.liskovsoft.sharedutils.helpers.DeviceHelpers;
 import com.liskovsoft.sharedutils.helpers.FileHelpers;
 import com.liskovsoft.sharedutils.helpers.Helpers;
+import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.sharedutils.querystringparser.UrlQueryStringFactory;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.autoframerate.AutoFrameRateHelper;
@@ -67,6 +69,10 @@ import java.util.Locale;
 public final class DebugInfoManager implements Runnable, Player.EventListener {
     private static final String TAG = DebugInfoManager.class.getSimpleName();
     private static final int REFRESH_INTERVAL_MS = 1000;
+    /**
+     * The disk cache's size is read at most this often, on a thread of the pool (see #readCacheSizeIfDue)
+     */
+    private static final long CACHE_SIZE_INTERVAL_MS = 30_000;
     private static final String NOT_AVAILABLE = "none";
     private static final String DISABLED = "Disabled";
     private final float mTextSize;
@@ -75,6 +81,12 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
     private final ViewGroup mDebugViewGroup;
     private final ExoPlayerInitializer mPlayerInitializer;
     private final Context mContext;
+    /**
+     * The disk cache's size, -1 till it's read (see #readCacheSizeIfDue)
+     */
+    private volatile long mCacheSizeMb = -1;
+    private volatile boolean mIsCacheSizeReading;
+    private long mCacheSizeReadMs = -1;
 
     private boolean mStarted;
     private LinearLayout column1;
@@ -576,10 +588,33 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
     private void appendDeviceNameSDKCache() {
         appendRow("Device name", Helpers.getDeviceName());
         appendRow("Android SDK", VERSION.SDK_INT);
-        appendRow("Disk cache size (MB)", String.valueOf(
-                (FileHelpers.getDirSize(FileHelpers.getCacheDir(mContext)) + FileHelpers.getDirSize(FileHelpers.getExternalCacheDir(mContext)))
-                        / 1024 / 1024
-        ));
+        appendRow("Disk cache size (MB)", mCacheSizeMb >= 0 ? String.valueOf(mCacheSizeMb) : "…");
+        readCacheSizeIfDue();
+    }
+
+    /**
+     * The cache's folders walked on a thread of the pool, at most every CACHE_SIZE_INTERVAL_MS: walked on the main thread at each
+     * refresh (every second), they held it 1.46 s (SJ94TT3N, 17 s before a 4K stall's report)
+     */
+    private void readCacheSizeIfDue() {
+        long nowMs = SystemClock.elapsedRealtime();
+
+        if (mIsCacheSizeReading || mCacheSizeReadMs >= 0 && nowMs - mCacheSizeReadMs < CACHE_SIZE_INTERVAL_MS) {
+            return;
+        }
+
+        mIsCacheSizeReading = true;
+        mCacheSizeReadMs = nowMs;
+        Context context = mContext;
+
+        RxHelper.runAsync(() -> {
+            try {
+                mCacheSizeMb = (FileHelpers.getDirSize(FileHelpers.getCacheDir(context)) + FileHelpers.getDirSize(FileHelpers.getExternalCacheDir(context)))
+                        / 1024 / 1024;
+            } finally {
+                mIsCacheSizeReading = false;
+            }
+        });
     }
 
     private void appendMemoryInfo() {

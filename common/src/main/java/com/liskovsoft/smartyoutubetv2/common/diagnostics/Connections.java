@@ -14,10 +14,12 @@ import com.google.android.exoplayer2.ext.cronet.CronetDataSource;
 import com.google.android.exoplayer2.source.chunk.Chunk;
 import com.google.android.exoplayer2.upstream.DataSource;
 import com.google.android.exoplayer2.upstream.DataSpec;
+import com.google.android.exoplayer2.upstream.DefaultHttpDataSource;
 import com.google.android.exoplayer2.upstream.Loader;
 import com.google.android.exoplayer2.upstream.ParsingLoadable;
 import com.google.android.exoplayer2.upstream.TransferListener;
 import com.google.android.exoplayer2.util.MimeTypes;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.AdaptiveReadTimeout;
 
 import java.io.IOException;
 import java.io.InterruptedIOException;
@@ -415,6 +417,10 @@ public final class Connections {
         private final String mLoad;
         private volatile Connection mConnection;
         private volatile TimedRequest mResponse;
+        /**
+         * When its first address was tried (elapsed realtime), -1 before: its dead ends count (see AdaptiveReadTimeout#onConnected)
+         */
+        private volatile long mConnectStartMs = -1;
 
         Listener(@Nullable String load) {
             mLoad = load;
@@ -474,6 +480,10 @@ public final class Connections {
         public void connectStart(@NonNull Call call, @NonNull InetSocketAddress inetSocketAddress, @NonNull Proxy proxy) {
             onStart(call);
             startAttempt(mConnection, inetSocketAddress);
+
+            if (mConnectStartMs < 0) {
+                mConnectStartMs = SystemClock.elapsedRealtime();
+            }
         }
 
         /**
@@ -505,6 +515,12 @@ public final class Connections {
             if (connection != null) {
                 setProtocol(connection, protocol);
                 endAttempt(connection, inetSocketAddress, null);
+            }
+
+            // A slow path's: the requests after it wait longer for their answers, and keep their connection (see AdaptiveReadTimeout)
+            if (mConnectStartMs >= 0) {
+                AdaptiveReadTimeout.onConnected(SystemClock.elapsedRealtime() - mConnectStartMs);
+                mConnectStartMs = -1;
             }
 
             onEnd();
@@ -763,6 +779,11 @@ public final class Connections {
             long lookupMs = opening != null && mIsLookedUpFirst ? lookUp(dataSpec.uri) : -1;
             long openStartMs = sClock.now();
 
+            if (lookupMs >= 0) {
+                // Of a request before on this thread: this one's is its own
+                DefaultHttpDataSource.takeLastConnectMs();
+            }
+
             try {
                 return mDataSource.open(dataSpec);
             } catch (IOException e) {
@@ -772,8 +793,18 @@ public final class Connections {
             } finally {
                 if (opening != null) {
                     if (lookupMs >= 0) {
-                        setOpeningTimings(opening, String.format(Locale.US, "DNS %d ms, connect and response %d ms", lookupMs,
-                                sClock.now() - openStartMs));
+                        long openMs = sClock.now() - openStartMs;
+                        // Its connect apart from the server's answer (see DefaultHttpDataSource#takeLastConnectMs), when told: DA5VWJ06,
+                        // J6KE16NP and PEXG2QKG's slow openings couldn't be put down to the connection or the server
+                        long connectMs = DefaultHttpDataSource.takeLastConnectMs();
+                        setOpeningTimings(opening, connectMs >= 0 && connectMs <= openMs
+                                ? String.format(Locale.US, "DNS %d ms, connect %d ms, response %d ms", lookupMs, connectMs, openMs - connectMs)
+                                : String.format(Locale.US, "DNS %d ms, connect and response %d ms", lookupMs, openMs));
+
+                        if (connectMs >= 0) {
+                            // A slow path's: the requests after it wait longer for their answers (see AdaptiveReadTimeout)
+                            AdaptiveReadTimeout.onConnected(connectMs);
+                        }
                     }
 
                     end(opening, failure);

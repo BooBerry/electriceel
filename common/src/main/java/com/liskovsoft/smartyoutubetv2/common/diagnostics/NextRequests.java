@@ -10,6 +10,9 @@ import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.util.ArrayDeque;
+import java.util.Iterator;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
@@ -37,9 +40,24 @@ public final class NextRequests {
      */
     public static final String RESULT_CANCELLED = "cancelled";
     /**
-     * Of a failed answer's body, at most: its text, an HTML page's without its markup
+     * Of a failed answer's body, at most: its text, an HTML page's without its markup. A body like one before it in the play keeps
+     * this much (see shortBody).
      */
     static final int MAX_BODY_CHARS = 200;
+    /**
+     * Of a body the first of its kind in the play, at most: the whole of a page in place of the answer. PEXG2QKG's "Sorry... automated
+     * queries" page (1103 B) was cut at its 200th character, after "See Google Help for more": the rest might have said why.
+     */
+    static final int MAX_WHOLE_BODY_CHARS = 3_000;
+    /**
+     * Pages of one playlist walk come back to back, each asked when the one before answered: one farther from the last is another's
+     */
+    static final long WALK_GAP_MS = 60_000;
+    /**
+     * Walks kept to tell which one began before a request (see putWalk): one lasts seconds, a request at most its timeouts
+     */
+    private static final int MAX_WALKS = 3;
+    private static final Pattern HTML_LINKS = Pattern.compile("(?is)<a\\b[^>]*?\\bhref\\s*=\\s*([\"'])(.*?)\\1[^>]*>");
     private static final Pattern HTML_SCRIPTS = Pattern.compile("(?is)<(script|style)\\b.*?</\\1\\s*>");
     private static final Pattern HTML_TAGS = Pattern.compile("(?s)<[^>]*>");
     private static final Pattern SPACES = Pattern.compile("\\s+");
@@ -82,8 +100,20 @@ public final class NextRequests {
         long unauthorizedMs = -1;
         long tokenMs = -1;
         boolean tokenMade;
+        /**
+         * Its text, the whole of it up to MAX_WHOLE_BODY_CHARS (see bodyText)
+         */
         @Nullable
         String body;
+        /**
+         * Of the last playlist walk begun before it (see onPlaylistWalkPage): the pages the walk asked for, -1 for none since the app
+         * started
+         */
+        int walkPages = -1;
+        /**
+         * From that walk's last page to its beginning: 0 when the walk was still going
+         */
+        long sinceWalkMs = -1;
 
         Request(long ts, String purpose, @Nullable String videoId, String result) {
             this.ts = ts;
@@ -97,7 +127,56 @@ public final class NextRequests {
         }
     }
 
+    /**
+     * The first suggestions row's pages asked one after another to find the playing video in its playlist (see
+     * SuggestionsController#focusAndContinueIfNeeded): up to 21 /next back to back. PEXG2QKG 2026-12-12: none of its 18 metadata
+     * /next was refused before its first walk (18 pages in 14 s), 4 of the 14 after it were. Each time in ms since the epoch, as a
+     * request's ts.
+     */
+    private static final class Walk {
+        final long firstTs;
+        long lastTs;
+        int pages;
+
+        Walk(long firstTs) {
+            this.firstTs = firstTs;
+            this.lastTs = firstTs;
+        }
+    }
+
+    /**
+     * The last walks, the newest last
+     */
+    private static final ArrayDeque<Walk> sWalks = new ArrayDeque<>();
+    @VisibleForTesting
+    static VideoStarts.Clock sWallClock = System::currentTimeMillis;
+
     private NextRequests() {
+    }
+
+    /**
+     * A playlist walk asks for a page of the first suggestions row (see Walk)
+     *
+     * @param isFirst its first page: another walk begins
+     */
+    public static void onPlaylistWalkPage(boolean isFirst) {
+        long nowTs = sWallClock.now();
+
+        synchronized (sWalks) {
+            Walk walk = sWalks.peekLast();
+
+            if (isFirst || walk == null || nowTs - walk.lastTs > WALK_GAP_MS) {
+                walk = new Walk(nowTs);
+                sWalks.addLast(walk);
+
+                if (sWalks.size() > MAX_WALKS) {
+                    sWalks.removeFirst();
+                }
+            }
+
+            walk.lastTs = nowTs;
+            walk.pages++;
+        }
     }
 
     /**
@@ -136,8 +215,27 @@ public final class NextRequests {
         }
 
         request.body = bodyText(exchange.getErrorBody(), exchange.getContentType());
+        putWalk(request);
 
         return request;
+    }
+
+    /**
+     * The last playlist walk begun before the request: its pages, and how long before the request its last page was
+     */
+    @VisibleForTesting
+    static void putWalk(Request request) {
+        synchronized (sWalks) {
+            for (Iterator<Walk> it = sWalks.descendingIterator(); it.hasNext(); ) {
+                Walk walk = it.next();
+
+                if (walk.firstTs <= request.ts) {
+                    request.walkPages = walk.pages;
+                    request.sinceWalkMs = Math.max(0, request.ts - walk.lastTs);
+                    return;
+                }
+            }
+        }
     }
 
     private static String resultOf(NextExchanges.Exchange exchange) {
@@ -155,8 +253,9 @@ public final class NextRequests {
     }
 
     /**
-     * Its first MAX_BODY_CHARS chars of text, an HTML page's without its markup, its spaces made one: e.g. the server's error
-     * ({"error": {"code": 403, "message": …}}), or a page in place of the answer. Null for none.
+     * Its text, up to MAX_WHOLE_BODY_CHARS: an HTML page's without its markup, its links' targets in brackets without their queries,
+     * its spaces made one. E.g. the server's error ({"error": {"code": 403, "message": …}}), or a page in place of the answer. Taken
+     * out before it's cut, so that no address is left in part. Null for none.
      */
     @VisibleForTesting
     @Nullable
@@ -168,29 +267,66 @@ public final class NextRequests {
         String text = body;
 
         if ((contentType != null && contentType.contains("html")) || text.trim().startsWith("<")) {
-            text = HTML_TAGS.matcher(HTML_SCRIPTS.matcher(text).replaceAll(" ")).replaceAll(" ")
+            text = HTML_TAGS.matcher(withLinkTargets(HTML_SCRIPTS.matcher(text).replaceAll(" "))).replaceAll(" ")
                     .replace("&nbsp;", " ").replace("&quot;", "\"").replace("&#39;", "'").replace("&lt;", "<").replace("&gt;", ">")
                     .replace("&amp;", "&");
         }
 
-        text = SPACES.matcher(text).replaceAll(" ").trim();
+        text = Scrubber.scrub(SPACES.matcher(text).replaceAll(" ").trim());
 
-        if (text.isEmpty()) {
+        if (text == null || text.isEmpty()) {
             return null;
         }
 
-        if (text.length() > MAX_BODY_CHARS) {
-            text = text.substring(0, MAX_BODY_CHARS) + "…";
+        return cut(text, MAX_WHOLE_BODY_CHARS);
+    }
+
+    /**
+     * Its first MAX_BODY_CHARS characters: a body like one before it in the play is kept so (see Plays#toJson(NextLog))
+     */
+    static String shortBody(String body) {
+        return cut(body, MAX_BODY_CHARS);
+    }
+
+    private static String cut(String text, int maxChars) {
+        return text.length() > maxChars ? text.substring(0, maxChars) + "…" : text;
+    }
+
+    /**
+     * Each link's target before its text, e.g. "See [https://support.google.com/websearch/answer/86640] Google Help": a page's help
+     * link may say why it came. Without its query, which may carry the request's URL with its key, or the user's address.
+     */
+    private static String withLinkTargets(String html) {
+        Matcher matcher = HTML_LINKS.matcher(html);
+        StringBuffer result = new StringBuffer();
+
+        while (matcher.find()) {
+            String target = matcher.group(2).replace("&amp;", "&");
+            int queryAt = indexOfAny(target, '?', '#');
+            target = (queryAt >= 0 ? target.substring(0, queryAt) : target).trim();
+            matcher.appendReplacement(result, Matcher.quoteReplacement(target.isEmpty() ? " " : " [" + target + "] "));
         }
 
-        return Scrubber.scrub(text);
+        matcher.appendTail(result);
+
+        return result.toString();
+    }
+
+    private static int indexOfAny(String text, char first, char second) {
+        int firstAt = text.indexOf(first);
+        int secondAt = text.indexOf(second);
+
+        return firstAt < 0 ? secondAt : secondAt < 0 ? firstAt : Math.min(firstAt, secondAt);
     }
 
     /**
      * {"ts", "purpose", "result", "ms", "code", "error", "protocol", "contentType", "bytes", "reused", "dnsMs", "connectMs", "tlsMs",
-     * "waitMs", "headersMs", "bodyMs", "unauthorizedMs", "tokenMs", "tokenMade", "body"}: what isn't known left out
+     * "waitMs", "headersMs", "bodyMs", "unauthorizedMs", "tokenMs", "tokenMade", "body", "walkPages", "sinceWalkMs"}: what isn't known
+     * left out
+     *
+     * @param isWholeBody its body whole, else its start only (see shortBody)
      */
-    static JSONObject toJson(Request request) throws JSONException {
+    static JSONObject toJson(Request request, boolean isWholeBody) throws JSONException {
         JSONObject item = new JSONObject();
         item.put("ts", request.ts);
         item.put("purpose", request.purpose);
@@ -233,7 +369,12 @@ public final class NextRequests {
         }
 
         if (request.body != null) {
-            item.put("body", request.body);
+            item.put("body", isWholeBody ? request.body : shortBody(request.body));
+        }
+
+        if (request.walkPages > 0) {
+            item.put("walkPages", request.walkPages);
+            item.put("sinceWalkMs", request.sinceWalkMs);
         }
 
         return item;
@@ -243,5 +384,14 @@ public final class NextRequests {
         if (value >= 0) {
             item.put(name, value);
         }
+    }
+
+    @VisibleForTesting
+    static void resetForTesting() {
+        synchronized (sWalks) {
+            sWalks.clear();
+        }
+
+        sWallClock = System::currentTimeMillis;
     }
 }

@@ -379,8 +379,11 @@
   <string name="open_playlist">Avaa soittolista</string>
   <string name="search_in_playlist">Hae soittolistasta</string>
   <string name="search_in_history">Hae historiasta</string>
-  <string name="search_box_playlists">Hae soittolistoista</string>
+  <string name="search_box_playlists">Hae soittolistasta</string>
   <string name="search_box_history">Hae historiasta</string>
+  <string name="search_box_channels">Hae kanavia</string>
+  <string name="search_in_subscriptions">Hae tilauksista</string>
+  <string name="search_box_subscriptions">Hae tilauksista</string>
   <string name="cancel_segment_skip">Peruuta osion ohitus</string>
   <string name="pin_unpin_from_sidebar">Pidä/poista sivuvalikosta</string>
   <string name="pinned_to_sidebar">Lisätty sivuvalikkoon</string>

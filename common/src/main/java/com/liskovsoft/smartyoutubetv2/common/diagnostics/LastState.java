@@ -165,6 +165,9 @@ public final class LastState {
                 state.put("startReason", sStartReason);
             }
 
+            // How long the process had run: before Android 11 its end isn't told (see AppExits#describePreviousExit), its age and what it
+            // did last are all there is (SVSS1QSG: a heap at 250 of 256 MB, and no end recorded)
+            state.put("upMs", Math.max(0, sClock.now() - Process.getStartElapsedRealtime()));
             Runtime runtime = Runtime.getRuntime();
             state.put("heapUsedMb", (runtime.totalMemory() - runtime.freeMemory()) / (1024 * 1024));
             ActivityManager activityManager = (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);

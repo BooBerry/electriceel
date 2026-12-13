@@ -359,8 +359,11 @@
   <string name="open_playlist">Videólista megnyitása</string>
   <string name="search_in_playlist">Keresés a videólistában</string>
   <string name="search_in_history">Keresés az előzményekben</string>
-  <string name="search_box_playlists">Keresés a videólistákban</string>
+  <string name="search_box_playlists">Keresés a videólistában</string>
   <string name="search_box_history">Keresés az előzményekben</string>
+  <string name="search_box_channels">Csatornák keresése</string>
+  <string name="search_in_subscriptions">Keresés a feliratkozásokban</string>
+  <string name="search_box_subscriptions">Keresés a feliratkozásokban</string>
   <string name="playback_queue_category_title">Videólista</string>
   <string name="video_buffer_size_none">Nincs megadva</string>
   <string name="subtitle_white_transparent">Fehér, átlátszó háttérrel</string>
