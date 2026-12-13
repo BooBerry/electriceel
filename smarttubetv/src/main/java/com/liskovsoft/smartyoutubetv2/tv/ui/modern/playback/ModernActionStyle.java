@@ -61,7 +61,8 @@ public final class ModernActionStyle {
         icon(R.id.action_sound_off, R.drawable.modern_ic_volume_off, R.drawable.modern_ic_volume_off_filled);
         // Audio only (Electric Eel): headphones, filled while the video is off
         icon(R.id.action_audio_only, R.drawable.modern_ic_headphones, R.drawable.modern_ic_headphones_filled);
-        icon(R.id.action_afr, R.drawable.modern_ic_hd, R.drawable.modern_ic_hd_filled);
+        // Its own sign, in the HQ one's frame: AFR on, struck out off
+        icon(R.id.action_afr, R.drawable.modern_ic_afr_off, R.drawable.modern_ic_afr);
         // SponsorBlock: the shield with a play sign of the classic player, filled when on
         icon(R.id.action_content_block, R.drawable.modern_ic_sponsor_block, R.drawable.modern_ic_sponsor_block_filled);
         // Stats for nerds: a bug, as the Debugging settings

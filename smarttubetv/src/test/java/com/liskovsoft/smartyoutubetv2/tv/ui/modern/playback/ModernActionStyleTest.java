@@ -44,6 +44,15 @@ public class ModernActionStyleTest {
         assertEquals(0, ModernActionStyle.labelOf(R.id.action_video_speed));
     }
 
+    /**
+     * The auto frame rate's button: its own AFR sign (was the HD one), struck out with the AFR off
+     */
+    @Test
+    public void afr_itsOwnSign_struckOutOff() {
+        assertEquals(R.drawable.modern_ic_afr, ModernActionStyle.iconOf(R.id.action_afr, true));
+        assertEquals(R.drawable.modern_ic_afr_off, ModernActionStyle.iconOf(R.id.action_afr, false));
+    }
+
     @Test
     public void icons_dependOnState() {
         assertEquals(R.drawable.modern_ic_thumb_up, ModernActionStyle.iconOf(R.id.action_thumbs_up, false));

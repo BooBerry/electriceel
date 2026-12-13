@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- AFR in the frame of Material Symbols Rounded's high_quality (Apache License 2.0), its letters' weight: auto frame rate on -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="960"
+    android:viewportHeight="960">
+  <path
+      android:fillColor="#FFFFFFFF"
+      android:fillType="evenOdd"
+      android:pathData="M160,800Q127,800 103.5,776.5Q80,753 80,720L80,240Q80,207 103.5,183.5Q127,160 160,160L800,160Q833,160 856.5,183.5Q880,207 880,240L880,720Q880,753 856.5,776.5Q833,800 800,800L160,800ZM160,720L800,720L800,240L160,240L160,720Z"/>
+  <path
+      android:strokeColor="#FFFFFFFF"
+      android:strokeWidth="60"
+      android:strokeLineCap="round"
+      android:strokeLineJoin="round"
+      android:pathData="M210,570L270,390L330,570M228,516L312,516M440,570L440,390L530,390M440,480L510,480M640,570L640,390L700,390A45,45 0 0 1 700,480L640,480M690,480L750,570"/>
+</vector>
