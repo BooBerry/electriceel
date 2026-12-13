@@ -248,19 +248,27 @@ public class AudioKeepAliveTest {
     }
 
     /**
-     * The setting is the account's: another account's is applied at once, not once an activity or a player changed
+     * The setting is the account's: another account's is applied at once, not once an activity or a player changed. An account
+     * with its own (a new one signed in from None takes None's, see AppPrefs.takeNoneSettings).
      */
     @Test
     public void anotherAccountsSettingIsAppliedAtOnce() {
         AudioKeepAlive.onActivityStarted();
+        AppPrefs prefs = AppPrefs.instance(getContext());
 
         try {
-            AppPrefs.instance(getContext()).onAccountChanged(account("AnotherOne")); // its own: off
+            prefs.onAccountChanged(account("AnotherOne"));
+            setEnabled(false); // its own: off
+            org.robolectric.shadows.ShadowLooper.idleMainLooper(); // saved
+            prefs.onAccountChanged(null); // None's: on
+            assertTrue(lastTrack().mIsPlaying);
+
+            prefs.onAccountChanged(account("AnotherOne"));
 
             assertTrue(lastTrack().mIsReleased);
             assertFalse(AudioKeepAlive.isPlaying());
         } finally {
-            AppPrefs.instance(getContext()).onAccountChanged(null);
+            prefs.onAccountChanged(null);
         }
     }
 

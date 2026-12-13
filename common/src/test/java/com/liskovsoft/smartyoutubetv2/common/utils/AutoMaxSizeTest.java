@@ -77,6 +77,17 @@ public class AutoMaxSizeTest {
         assertTrue(shared, Helpers.splitData(shared).length <= 68);
     }
 
+    /**
+     * Each account's own, so copied with the others: from None when signing in, or from another account
+     */
+    @Test
+    public void aSettingOfTheAccount() throws Exception {
+        java.lang.reflect.Field keys = AppPrefs.class.getDeclaredField("PROFILE_DATA_KEYS");
+        keys.setAccessible(true);
+
+        assertTrue(Arrays.asList((String[]) keys.get(null)).contains("auto_max_size_data"));
+    }
+
     @Test
     public void tenEightyPicked() {
         AppDialogUtil.createAutoMaxSizeCategory(mContext).options.get(3).onSelect(true);
