@@ -32,7 +32,7 @@ public class BrowseActivity extends LeanbackActivity {
 
     @Override
     public void onBackPressed() {
-        // The results of a search of History close first, wherever the focus is (see BrowsePresenter.onBack)
+        // The results of a search of History or Subscriptions close first, wherever the focus is (see BrowsePresenter.onBack)
         if (BrowsePresenter.instance(this).onBack()) {
             return;
         }

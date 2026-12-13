@@ -175,8 +175,11 @@
     <string name="open_playlist">Բացել նվագացանկը</string>
     <string name="search_in_playlist">Որոնել նվագացանկում</string>
     <string name="search_in_history">Որոնել պատմության մեջ</string>
-    <string name="search_box_playlists">Որոնել նվագացանկերում</string>
+    <string name="search_box_playlists">Որոնել նվագացանկում</string>
     <string name="search_box_history">Որոնել պատմության մեջ</string>
+    <string name="search_box_channels">Որոնել ալիքներ</string>
+    <string name="search_in_subscriptions">Որոնել բաժանորդագրություններում</string>
+    <string name="search_box_subscriptions">Որոնել բաժանորդագրություններում</string>
     <string name="not_recommend_channel">Չառաջարկել ալիքը</string>
     <string name="you_wont_see_this_channel">Դուք այս ալիքը չեք տեսնի առաջարկներում</string>
     <string name="repeat_mode_pause_alt">Անընդհատ նվագարկել միայն նվագացանկի տեսանյութերը</string>

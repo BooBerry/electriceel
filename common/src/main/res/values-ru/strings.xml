@@ -119,8 +119,11 @@
     <string name="open_playlist">Открыть плейлист</string>
     <string name="search_in_playlist">Поиск в плейлисте</string>
     <string name="search_in_history">Поиск в истории</string>
-    <string name="search_box_playlists">Поиск в плейлистах</string>
+    <string name="search_box_playlists">Поиск в плейлисте</string>
     <string name="search_box_history">Поиск в истории</string>
+    <string name="search_box_channels">Поиск каналов</string>
+    <string name="search_in_subscriptions">Поиск в подписках</string>
+    <string name="search_box_subscriptions">Поиск в подписках</string>
     <string name="not_interested">Не рекомендовать</string>
     <string name="not_recommend_channel">Не рекомендовать канал</string>
     <string name="you_wont_see_this_video">Это видео больше не появится в рекомендациях</string>

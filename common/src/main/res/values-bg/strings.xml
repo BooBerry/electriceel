@@ -372,8 +372,11 @@
   <string name="open_playlist">Отваряне на плейлист</string>
   <string name="search_in_playlist">Търсене в плейлиста</string>
   <string name="search_in_history">Търсене в историята</string>
-  <string name="search_box_playlists">Търсене в плейлисти</string>
+  <string name="search_box_playlists">Търсене в плейлиста</string>
   <string name="search_box_history">Търсене в историята</string>
+  <string name="search_box_channels">Търсене на канали</string>
+  <string name="search_in_subscriptions">Търсене в абонаментите</string>
+  <string name="search_box_subscriptions">Търсене в абонаментите</string>
   <string name="not_recommend_channel">Не препоръчвай канала</string>
   <string name="you_wont_see_this_channel">Няма да виждате този канал в предложения</string>
   <string name="subtitle_white_transparent">Бяло на прозрачен фон</string>

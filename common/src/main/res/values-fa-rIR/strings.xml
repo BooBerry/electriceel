@@ -112,8 +112,11 @@
   <string name="open_playlist">باز کردن فهرست پخش</string>
   <string name="search_in_playlist">جستجو در فهرست پخش</string>
   <string name="search_in_history">جستجو در تاریخچه</string>
-  <string name="search_box_playlists">جستجو در فهرست‌های پخش</string>
+  <string name="search_box_playlists">جستجو در فهرست پخش</string>
   <string name="search_box_history">جستجو در تاریخچه</string>
+  <string name="search_box_channels">جستجوی کانال‌ها</string>
+  <string name="search_in_subscriptions">جستجو در اشتراک‌ها</string>
+  <string name="search_box_subscriptions">جستجو در اشتراک‌ها</string>
   <string name="not_interested">علاقه‌ای ندارم</string>
   <string name="you_wont_see_this_video">این ویدیو از پیشنهادها حذف شد</string>
   <string name="dialog_search">جستجو</string>

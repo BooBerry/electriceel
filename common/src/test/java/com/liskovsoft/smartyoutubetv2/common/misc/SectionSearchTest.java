@@ -27,12 +27,12 @@ import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 /**
- * Search inside History (#187): History read a page at a time, its videos matched by their title and their channel's name, as a
- * playlist's are (see PlaylistSearchTest)
+ * Search inside History (#187) or Subscriptions: the section read a page at a time, its videos matched by their title and their channel's
+ * name, as a playlist's are (see PlaylistSearchTest)
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 28)
-public class HistorySearchTest {
+public class SectionSearchTest {
     @Before
     public void setUp() {
         GlobalPreferences.instance(RuntimeEnvironment.getApplication());
@@ -43,7 +43,7 @@ public class HistorySearchTest {
      */
     @Test
     public void findsEveryVideoWithTheWordInItsTitle() {
-        HistorySearch history = new HistorySearch(false);
+        SectionSearch history = new SectionSearch(true, false);
         history.addPage(page("next", item("v1", "Testing Illegal Blue Lasers", "styropyro", false),
                 item("v2", "Many pro mechanics don't know this.", "High Performance Academy", false),
                 item("s1", "Blue V7", "Nathan Grennan", true)));
@@ -53,7 +53,7 @@ public class HistorySearchTest {
 
     @Test
     public void readsHistoryAPageAtATimeTillItsLastPage() {
-        HistorySearch history = new HistorySearch(false);
+        SectionSearch history = new SectionSearch(true, false);
         MediaGroup first = page("next", item("v1", "Minecraft survival", "Builder", false));
         MediaGroup last = page(null, item("v2", "Minecraft cooking", "Chef Anna", false));
 
@@ -80,7 +80,7 @@ public class HistorySearchTest {
      */
     @Test
     public void matchesAsThePlaylistSearch() {
-        HistorySearch history = new HistorySearch(false);
+        SectionSearch history = new SectionSearch(true, false);
         history.addPage(page(null, item("v1", "Café de Paris", "Baker", false),
                 item("v2", "Minecraft cooking", "Chef Anna", false)));
 
@@ -91,7 +91,7 @@ public class HistorySearchTest {
 
     @Test
     public void aCardWithoutAVideoIsLeftOut() {
-        HistorySearch history = new HistorySearch(false);
+        SectionSearch history = new SectionSearch(true, false);
         history.addPage(page(null, item(null, "Minecraft deleted", "Builder", false), item("v2", "Minecraft", "Builder", false)));
 
         assertEquals(1, history.size());
@@ -103,7 +103,7 @@ public class HistorySearchTest {
      */
     @Test
     public void marksTheShortsAsHistorysRowsDo() {
-        HistorySearch history = new HistorySearch(false);
+        SectionSearch history = new SectionSearch(true, false);
         Video byThumbnail = video("s2", "Minecraft trees", "Builder");
         byThumbnail.cardImageUrl = "https://i.ytimg.com/vi/s2/oardefault.jpg?sqp=-oaymwEmCIAFEOAD8quKqQMa8AEB-AHOBYAC";
         history.addPage(page(null, item("v1", "Minecraft survival", "Builder", false), item("s1", "Minecraft houses", "Builder", true),
@@ -117,17 +117,36 @@ public class HistorySearchTest {
     }
 
     /**
+     * Subscriptions has one grid, its cards as the section has them: a short by its tile, not by what YouTubeHelper.isShorts reads
+     */
+    @Test
+    public void leavesTheCardsAsTheyAreWithoutMarkingTheShorts() {
+        SectionSearch subscriptions = new SectionSearch(false, false);
+        Video byThumbnail = video("s2", "Minecraft trees", "Builder");
+        byThumbnail.cardImageUrl = "https://i.ytimg.com/vi/s2/oardefault.jpg?sqp=-oaymwEmCIAFEOAD8quKqQMa8AEB-AHOBYAC";
+        subscriptions.addPage(page(null, item("v1", "Minecraft survival", "Builder", false), item("s1", "Minecraft houses", "Builder", true),
+                SimpleMediaItem.from(byThumbnail)));
+
+        List<Video> found = subscriptions.find(PlaylistSearch.getQueryWords("minecraft"), 0);
+
+        assertEquals(3, found.size());
+        assertFalse(found.get(0).isShorts);
+        assertTrue(found.get(1).isShorts);
+        assertFalse(found.get(2).isShorts);
+    }
+
+    /**
      * No next page to read (e.g. it came back empty), or none at all
      */
     @Test
     public void completeWithoutAPage() {
-        HistorySearch history = new HistorySearch(false);
+        SectionSearch history = new SectionSearch(true, false);
         history.addPage(null);
 
         assertTrue(history.isComplete());
         assertEquals(0, history.size());
 
-        HistorySearch other = new HistorySearch(false);
+        SectionSearch other = new SectionSearch(true, false);
         other.addPage(page("next", item("v1", "Minecraft", "Builder", false)));
         other.setComplete();
 
@@ -165,11 +184,11 @@ public class HistorySearchTest {
         return video;
     }
 
-    private static List<String> find(HistorySearch history, String query) {
+    private static List<String> find(SectionSearch history, String query) {
         return find(history, query, 0);
     }
 
-    private static List<String> find(HistorySearch history, String query, int from) {
+    private static List<String> find(SectionSearch history, String query, int from) {
         List<String> result = new ArrayList<>();
 
         for (Video video : history.find(PlaylistSearch.getQueryWords(query), from)) {

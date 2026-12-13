@@ -112,8 +112,11 @@
   <string name="open_playlist">فتح قائمة التشغيل</string>
   <string name="search_in_playlist">البحث في قائمة التشغيل</string>
   <string name="search_in_history">البحث في السجلّ</string>
-  <string name="search_box_playlists">البحث في قوائم التشغيل</string>
+  <string name="search_box_playlists">البحث في قائمة التشغيل</string>
   <string name="search_box_history">البحث في السجلّ</string>
+  <string name="search_box_channels">البحث عن القنوات</string>
+  <string name="search_in_subscriptions">البحث في الاشتراكات</string>
+  <string name="search_box_subscriptions">البحث في الاشتراكات</string>
   <string name="not_interested">لا يهمني</string>
   <string name="you_wont_see_this_video">تمت إزالة الفيديو من الفيديوهات المقترحة</string>
   <string name="dialog_search">بحث</string>

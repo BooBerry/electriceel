@@ -116,6 +116,9 @@
   <string name="search_in_history">시청 기록에서 검색</string>
   <string name="search_box_playlists">재생목록 검색</string>
   <string name="search_box_history">시청 기록 검색</string>
+  <string name="search_box_channels">채널 검색</string>
+  <string name="search_in_subscriptions">구독에서 검색</string>
+  <string name="search_box_subscriptions">구독 검색</string>
   <string name="not_interested">관심 없음</string>
   <string name="not_recommend_channel">채널 추천 안 함</string>
   <string name="you_wont_see_this_video">추천 목록에서 영상이 삭제되었습니다</string>

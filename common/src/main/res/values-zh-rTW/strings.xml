@@ -116,6 +116,9 @@
   <string name="search_in_history">在觀看紀錄中搜尋</string>
   <string name="search_box_playlists">搜尋播放清單</string>
   <string name="search_box_history">搜尋觀看紀錄</string>
+  <string name="search_box_channels">搜尋頻道</string>
+  <string name="search_in_subscriptions">在訂閱內容中搜尋</string>
+  <string name="search_box_subscriptions">搜尋訂閱內容</string>
   <string name="not_interested">沒興趣</string>
   <string name="you_wont_see_this_video">影片已經從推薦中刪除</string>
   <string name="settings_search">搜尋</string>

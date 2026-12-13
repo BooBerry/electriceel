@@ -119,8 +119,11 @@
     <string name="open_playlist">Abrir lista de reprodução</string>
     <string name="search_in_playlist">Pesquisar na lista de reprodução</string>
     <string name="search_in_history">Pesquisar no histórico</string>
-    <string name="search_box_playlists">Pesquisar listas de reprodução</string>
+    <string name="search_box_playlists">Pesquisar na lista de reprodução</string>
     <string name="search_box_history">Pesquisar no histórico</string>
+    <string name="search_box_channels">Pesquisar canais</string>
+    <string name="search_in_subscriptions">Pesquisar nas subscrições</string>
+    <string name="search_box_subscriptions">Pesquisar nas subscrições</string>
     <string name="not_interested">Não interessado</string>
     <string name="not_recommend_channel">Não recomendar canal</string>
     <string name="you_wont_see_this_video">O vídeo foi removido das recomendações</string>

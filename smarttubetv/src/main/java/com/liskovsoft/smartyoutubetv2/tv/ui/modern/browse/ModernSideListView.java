@@ -51,7 +51,8 @@ abstract class ModernSideListView extends FrameLayout implements ModernSection, 
         setClipChildren(false);
         Resources res = getResources();
 
-        // Content starts below the top bar: compensate the browse content offset
+        // Content starts below the top bar: compensate the browse content offset. The title is below the search group of the
+        // top bar too, shown or not (see ModernBrowseFragment.updateSearchGroup)
         int offsetTop = -res.getDimensionPixelSize(R.dimen.modern_first_shelf_y);
 
         TextView titleView = new TextView(context);

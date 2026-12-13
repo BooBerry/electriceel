@@ -114,8 +114,11 @@
   <string name="open_playlist">Deschideți playlistul</string>
   <string name="search_in_playlist">Căutați în playlist</string>
   <string name="search_in_history">Căutați în istoric</string>
-  <string name="search_box_playlists">Căutați în listele de redare</string>
+  <string name="search_box_playlists">Căutați în lista de redare</string>
   <string name="search_box_history">Căutați în istoric</string>
+  <string name="search_box_channels">Căutați canale</string>
+  <string name="search_in_subscriptions">Căutați în abonamente</string>
+  <string name="search_box_subscriptions">Căutați în abonamente</string>
   <string name="not_interested">Nu mă interesează</string>
   <string name="not_recommend_channel">Nu recomanda acest canal</string>
   <string name="you_wont_see_this_video">Videoclipul a fost eliminat din recomandate</string>

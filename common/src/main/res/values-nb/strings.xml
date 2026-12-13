@@ -354,8 +354,11 @@
     <string name="open_playlist">Åpne spilleliste</string>
     <string name="search_in_playlist">Søk i spilleliste</string>
     <string name="search_in_history">Søk i historikk</string>
-    <string name="search_box_playlists">Søk i spillelister</string>
+    <string name="search_box_playlists">Søk i spilleliste</string>
     <string name="search_box_history">Søk i historikk</string>
+    <string name="search_box_channels">Søk etter kanaler</string>
+    <string name="search_in_subscriptions">Søk i abonnementer</string>
+    <string name="search_box_subscriptions">Søk i abonnementer</string>
     <string name="not_recommend_channel">Ikke anbefal kanal</string>
     <string name="you_wont_see_this_channel">Du vil ikke se denne kanalen i anbefalinger</string>
     <string name="repeat_mode_pause_alt">Spill kun av videoer i spillelisten kontinuerlig</string>

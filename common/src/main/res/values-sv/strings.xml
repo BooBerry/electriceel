@@ -119,8 +119,11 @@
   <string name="open_playlist">Öppna spellistan</string>
   <string name="search_in_playlist">Sök i spellistan</string>
   <string name="search_in_history">Sök i historiken</string>
-  <string name="search_box_playlists">Sök i spellistor</string>
+  <string name="search_box_playlists">Sök i spellistan</string>
   <string name="search_box_history">Sök i historiken</string>
+  <string name="search_box_channels">Sök kanaler</string>
+  <string name="search_in_subscriptions">Sök i prenumerationerna</string>
+  <string name="search_box_subscriptions">Sök i prenumerationerna</string>
   <string name="not_interested">Inte intresserad</string>
   <string name="not_recommend_channel">Rekommendera inte kanalen</string>
   <string name="you_wont_see_this_video">Videon har tagits bort från rekommendationerna</string>

@@ -114,8 +114,11 @@
   <string name="open_playlist">Abrir lista de reprodución</string>
   <string name="search_in_playlist">Buscar na lista de reprodución</string>
   <string name="search_in_history">Buscar no historial</string>
-  <string name="search_box_playlists">Buscar listas de reprodución</string>
+  <string name="search_box_playlists">Buscar na lista de reprodución</string>
   <string name="search_box_history">Buscar no historial</string>
+  <string name="search_box_channels">Buscar canles</string>
+  <string name="search_in_subscriptions">Buscar nas subscricións</string>
+  <string name="search_box_subscriptions">Buscar nas subscricións</string>
   <string name="not_interested">Non interesado</string>
   <string name="not_recommend_channel">Non recomendar a canle</string>
   <string name="you_wont_see_this_video">Eliminouse o vídeo dos recomendados</string>

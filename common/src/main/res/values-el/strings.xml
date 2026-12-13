@@ -732,8 +732,11 @@
   <string name="open_playlist">Άνοιγμα λίστας αναπαραγωγής</string>
   <string name="search_in_playlist">Αναζήτηση στη λίστα αναπαραγωγής</string>
   <string name="search_in_history">Αναζήτηση στο ιστορικό</string>
-  <string name="search_box_playlists">Αναζήτηση στις λίστες</string>
+  <string name="search_box_playlists">Αναζήτηση στη λίστα αναπαραγωγής</string>
   <string name="search_box_history">Αναζήτηση στο ιστορικό</string>
+  <string name="search_box_channels">Αναζήτηση καναλιών</string>
+  <string name="search_in_subscriptions">Αναζήτηση στις εγγραφές</string>
+  <string name="search_box_subscriptions">Αναζήτηση στις εγγραφές</string>
   <string name="repeat_mode_pause_alt">Συνεχόμενη αναπαραγωγή μόνο στα βίντεο της λίστας αναπαραγωγής</string>
   <string name="subtitle_white_transparent">Λευκό σε διαφανές φόντο</string>
   <string name="player_show_ending_time">Εμφάνιση ώρας λήξης στη μπάρα ελέγχου</string>

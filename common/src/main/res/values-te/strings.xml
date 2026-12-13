@@ -395,8 +395,11 @@
     <string name="open_playlist">ప్లేలిస్ట్‌ను తెరవండి</string>
     <string name="search_in_playlist">ప్లేలిస్ట్‌లో వెతకండి</string>
     <string name="search_in_history">చరిత్రలో వెతకండి</string>
-    <string name="search_box_playlists">ప్లేజాబితాలలో వెతకండి</string>
+    <string name="search_box_playlists">ప్లేజాబితాలో వెతకండి</string>
     <string name="search_box_history">చరిత్రలో వెతకండి</string>
+    <string name="search_box_channels">ఛానెల్‌లను వెతకండి</string>
+    <string name="search_in_subscriptions">చందాలలో వెతకండి</string>
+    <string name="search_box_subscriptions">చందాలలో వెతకండి</string>
     <string name="not_recommend_channel">ఛానెల్‌ను సిఫార్సు చేయవద్దు</string>
     <string name="you_wont_see_this_channel">సిఫార్సులలో మీరు ఈ ఛానెల్‌ను చూడరు</string>
     <string name="subtitle_white_transparent">పారదర్శక నేపథ్యంపై తెలుపు</string>

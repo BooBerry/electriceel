@@ -464,6 +464,9 @@
   <string name="search_in_history">Tìm trong lịch sử</string>
   <string name="search_box_playlists">Tìm danh sách phát</string>
   <string name="search_box_history">Tìm trong lịch sử</string>
+  <string name="search_box_channels">Tìm kênh</string>
+  <string name="search_in_subscriptions">Tìm trong kênh đăng ký</string>
+  <string name="search_box_subscriptions">Tìm trong kênh đăng ký</string>
   <string name="player_show_ending_time">Hiển thị thời gian kết thúc ở thanh điều khiển</string>
   <string name="live_now_row_name">Trực tiếp bây giờ</string>
   <string name="run_in_background">Chạy trong nền</string>

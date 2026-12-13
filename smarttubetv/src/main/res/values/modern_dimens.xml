@@ -226,18 +226,20 @@
     <dimen name="modern_panel_summary_top">2dp</dimen>
     <dimen name="modern_panel_category_top">12dp</dimen>
 
-    <!-- Subscriptions -->
+    <!-- Subscriptions. The title is below the search group of the top bar (modern_top_bar), whose mic and box search the
+         channels (see ModernChannelsView): where the content of the other pages starts (modern_first_shelf_y), shown or not.
+         The list and the grid are 51dp below it. -->
     <dimen name="modern_subs_title_left">86dp</dimen>
-    <dimen name="modern_subs_title_top">45dp</dimen>
+    <dimen name="modern_subs_title_top">81dp</dimen>
     <dimen name="modern_subs_title_size">22sp</dimen>
     <dimen name="modern_subs_column_left">73dp</dimen>
-    <dimen name="modern_subs_column_top">96dp</dimen>
+    <dimen name="modern_subs_column_top">132dp</dimen>
     <dimen name="modern_subs_column_width">210dp</dimen>
     <dimen name="modern_subs_item_height">39dp</dimen>
     <dimen name="modern_subs_avatar">18dp</dimen>
     <dimen name="modern_subs_divider_left">295dp</dimen>
     <dimen name="modern_subs_grid_left">310dp</dimen>
-    <dimen name="modern_subs_grid_top">96dp</dimen>
+    <dimen name="modern_subs_grid_top">132dp</dimen>
 
     <!-- Shorts player -->
     <dimen name="modern_shorts_video_left">296dp</dimen>
