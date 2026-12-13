@@ -1,6 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.common.app.models.errors;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * Data of the pinned "Update" section: the new version and its changelog, and the install action.<br/>
@@ -19,19 +20,27 @@ public abstract class UpdateFoundData implements ErrorFragmentData {
     public abstract String getTitle();
 
     /**
-     * The changes of the new version, one entry each, never null
+     * The changes of each version newer than the installed one, under its name, the newest first, never null: each version is shown
+     * as its name, its changes under it, and an empty line before the next version
      */
-    public abstract List<String> getChanges();
+    public abstract Map<String, List<String>> getChangesByVersion();
 
     /**
-     * The heading and the changes as one text, a change a line
+     * The heading and the changes as one text: each version's name, then its changes a line each, an empty line between versions
      */
     @Override
     public String getMessage() {
         StringBuilder message = new StringBuilder(getTitle()).append(':');
 
-        for (String change : getChanges()) {
-            message.append('\n').append(CHANGE_PREFIX).append(change);
+        boolean isFirst = true;
+
+        for (Map.Entry<String, List<String>> version : getChangesByVersion().entrySet()) {
+            message.append(isFirst ? "\n" : "\n\n").append(version.getKey());
+            isFirst = false;
+
+            for (String change : version.getValue()) {
+                message.append('\n').append(CHANGE_PREFIX).append(change);
+            }
         }
 
         return message.toString();

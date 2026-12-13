@@ -2,6 +2,7 @@ package com.liskovsoft.smartyoutubetv2.tv.ui.common;
 
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
+import android.text.TextDirectionHeuristics;
 import android.text.style.LeadingMarginSpan;
 import android.view.KeyEvent;
 import android.view.View;
@@ -13,32 +14,44 @@ import androidx.annotation.Nullable;
 import com.liskovsoft.smartyoutubetv2.common.app.models.errors.UpdateFoundData;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * The changelog of the pinned Update section, the same in every skin (ModernStatePage, ErrorDialogFragment): Install update at the
- * top, the version and its changes under it, left-justified, the changes scrolled with Up and Down.
+ * top, the version and its changes under it, left-justified (also on a right-to-left page, along the column's right edge there), the
+ * changes scrolled with Up and Down.
  */
 public final class UpdateChangelog {
     private UpdateChangelog() {
     }
 
     /**
-     * The changes, a paragraph each after a dash: a change too long for one line goes on under its own text, not under the dash
+     * The changes by version, the newest first: each version's name on a line of its own, its changes under it, an empty line before
+     * the next version. A change is a paragraph after a dash: one too long for one line goes on under its own text, not under the dash.
      */
-    public static void setChanges(TextView view, List<String> changes) {
+    public static void setChanges(TextView view, Map<String, List<String>> changesByVersion) {
         int indent = (int) Math.ceil(view.getPaint().measureText(UpdateFoundData.CHANGE_PREFIX));
         SpannableStringBuilder text = new SpannableStringBuilder();
 
-        for (String change : changes) {
+        for (Map.Entry<String, List<String>> version : changesByVersion.entrySet()) {
             if (text.length() > 0) {
-                text.append('\n');
+                text.append("\n\n");
             }
 
-            int start = text.length();
-            text.append(UpdateFoundData.CHANGE_PREFIX).append(change);
-            text.setSpan(new LeadingMarginSpan.Standard(0, indent), start, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            text.append(version.getKey());
+
+            for (String change : version.getValue()) {
+                text.append('\n');
+                int start = text.length();
+                text.append(UpdateFoundData.CHANGE_PREFIX).append(change);
+                text.setSpan(new LeadingMarginSpan.Standard(0, indent), start, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            }
         }
 
+        // In the changelog's own direction, not the page's, all of it one way (a version's name has none of its own): English stays
+        // left-justified on a right-to-left page, its block at the column's start (the layouts' ShrinkWrapTextView, textStart)
+        view.setTextDirection(TextDirectionHeuristics.FIRSTSTRONG_LTR.isRtl(text, 0, text.length()) ?
+                View.TEXT_DIRECTION_RTL : View.TEXT_DIRECTION_LTR);
         view.setText(text);
     }
 
