@@ -4,6 +4,7 @@ import android.annotation.TargetApi;
 import android.app.PictureInPictureParams;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.view.InputDevice;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
@@ -22,9 +23,11 @@ import com.liskovsoft.smartyoutubetv2.common.misc.KeyTrace;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.ui.common.LeanbackActivity;
+import com.liskovsoft.smartyoutubetv2.tv.ui.playback.other.StatsHold;
 
 /**
  * Loads PlaybackFragment and delegates input from a game controller.
@@ -39,6 +42,42 @@ public class PlaybackActivity extends LeanbackActivity {
     private static final float GAMEPAD_TRIGGER_INTENSITY_OFF = 0.45f;
     private boolean gamepadTriggerPressed = false;
     private PlaybackFragment mPlaybackFragment;
+    /**
+     * A button held for the stats overlay (see PlayerTweaksData#getHoldStatsKey)
+     */
+    private final StatsHold mStatsHold = new StatsHold(new StatsHold.Callback() {
+        @Override
+        public int getHoldKey() {
+            return PlayerTweaksData.instance(PlaybackActivity.this).getHoldStatsKey();
+        }
+
+        @Override
+        public boolean isHoldEnabled(int holdKey) {
+            return mPlaybackFragment != null && StatsHold.isAllowed(holdKey, getGeneralData().isOkButtonLongPressDisabled(),
+                    mPlaybackFragment.containsMedia(), mPlaybackFragment.isOverlayShown(), mPlaybackFragment.isInPIPMode());
+        }
+
+        @Override
+        public void onHeld() {
+            if (mPlaybackFragment != null) {
+                mPlaybackFragment.toggleDebugInfo();
+            }
+        }
+
+        @Override
+        public void onTap(KeyEvent down, KeyEvent up) {
+            mIsHoldTapReplayed = true;
+
+            try {
+                long now = SystemClock.uptimeMillis();
+                dispatchKeyEvent(KeyEvent.changeTimeRepeat(down, now, 0));
+                dispatchKeyEvent(KeyEvent.changeTimeRepeat(up, now, 0));
+            } finally {
+                mIsHoldTapReplayed = false;
+            }
+        }
+    });
+    private boolean mIsHoldTapReplayed;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -69,6 +108,16 @@ public class PlaybackActivity extends LeanbackActivity {
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
         if (dispatchCardKey(event)) {
+            return true;
+        }
+
+        if (!mIsHoldTapReplayed && mStatsHold.onKeyEvent(event)) {
+            // A key like any other: the screen doesn't dim meanwhile (see MotherActivity#dispatchKeyEvent)
+            if (event.getAction() == KeyEvent.ACTION_DOWN) {
+                getScreensaverManager().enable();
+            }
+
+            KeyTrace.onTaken(this, event);
             return true;
         }
 
@@ -237,6 +286,9 @@ public class PlaybackActivity extends LeanbackActivity {
 
     @Override
     protected void onPause() {
+        // Held no more: e.g. a dialog or another app on top
+        mStatsHold.cancel();
+
         boolean hasDialogBug = AppDialogPresenter.instance(this).isDialogShown() && Build.VERSION.SDK_INT <= 23;
         boolean isScreenOff = getPlayerData().getBackgroundMode() != PlayerData.BACKGROUND_MODE_DEFAULT && Utils.isHardScreenOff(this);
 

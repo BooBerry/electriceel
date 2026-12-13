@@ -1983,6 +1983,16 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         }
     }
 
+    /**
+     * The stats overlay on or off, as its button (see PlayerUIController#onDebugInfoClicked): from what shows, so it toggles with the
+     * button hidden too
+     */
+    public void toggleDebugInfo() {
+        if (mPlaybackPresenter != null) {
+            mPlaybackPresenter.onButtonClicked(R.id.action_video_stats, isDebugInfoShown() ? PlayerUI.BUTTON_ON : PlayerUI.BUTTON_OFF);
+        }
+    }
+
     public boolean isDebugInfoShown() {
         createDebugManager();
         return mDebugInfoManager != null && mDebugInfoManager.isShown();

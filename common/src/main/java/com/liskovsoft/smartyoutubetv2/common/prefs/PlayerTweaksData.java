@@ -121,6 +121,17 @@ public class PlayerTweaksData implements ProfileChangeListener {
      */
     static final String SEEKBAR_FOCUS_DATA = "seekbar_focus_data";
     /**
+     * The button held for the stats overlay (see #getHoldStatsKey), Electric Eel's: kept apart from {@link #VIDEO_PLAYER_TWEAKS_DATA},
+     * where SmartTube adds its values at the end. The account's, synced as the other settings of the player (see SyncedSettings).
+     */
+    static final String HOLD_STATS_DATA = "hold_stats_data";
+    /**
+     * No button held for the stats overlay (the default), OK, or play/pause where OK's long presses don't work well
+     */
+    public static final int HOLD_STATS_OFF = 0;
+    public static final int HOLD_STATS_OK = 1;
+    public static final int HOLD_STATS_PLAY_PAUSE = 2;
+    /**
      * The controls open on play/pause (the default), on the progress bar, or on the control focused when they were shown last
      */
     public static final int CONTROLS_FOCUS_PLAY_PAUSE = 0;
@@ -162,6 +173,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
     private boolean mIsKeepAudioAliveEnabled;
     private boolean mIsRememberPositionOfShortsEnabled;
     private boolean mIsPlayerBadgesEnabled;
+    private int mHoldStatsKey;
     private int mControlsFocus;
     private int mLiveBufferMs;
     private boolean mIsKeepFinishedActivityEnabled;
@@ -586,6 +598,19 @@ public class PlayerTweaksData implements ProfileChangeListener {
 
     public void setPlayerBadgesEnabled(boolean enable) {
         mIsPlayerBadgesEnabled = enable;
+        persistData();
+    }
+
+    /**
+     * The button held for 2 seconds with the controls hidden that turns the stats overlay on or off (see StatsHold): one of the
+     * HOLD_STATS_ ones
+     */
+    public int getHoldStatsKey() {
+        return mHoldStatsKey;
+    }
+
+    public void setHoldStatsKey(int key) {
+        mHoldStatsKey = key;
         persistData();
     }
 
@@ -1148,6 +1173,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
         mIsKeepAudioAliveEnabled = Helpers.parseBoolean(Helpers.splitData(mPrefs.getProfileData(KEEP_AUDIO_ALIVE_DATA)), 0, false);
         mIsRememberPositionOfShortsEnabled = Helpers.parseBoolean(Helpers.splitData(mPrefs.getProfileData(SHORTS_POSITION_DATA)), 0, false);
         mIsPlayerBadgesEnabled = Helpers.parseBoolean(Helpers.splitData(mPrefs.getProfileData(PLAYER_BADGES_DATA)), 0, true);
+        mHoldStatsKey = Helpers.parseInt(Helpers.splitData(mPrefs.getProfileData(HOLD_STATS_DATA)), 0, HOLD_STATS_OFF);
         // The switch's before the choices: seekbar or play/pause
         String[] controlsFocus = Helpers.splitData(mPrefs.getProfileData(SEEKBAR_FOCUS_DATA));
         boolean isSeekbarFocus = Helpers.parseBoolean(controlsFocus, 0, false);
@@ -1198,6 +1224,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
         mPrefs.setProfileData(KEEP_AUDIO_ALIVE_DATA, Helpers.mergeData(mIsKeepAudioAliveEnabled));
         mPrefs.setProfileData(SHORTS_POSITION_DATA, Helpers.mergeData(mIsRememberPositionOfShortsEnabled));
         mPrefs.setProfileData(PLAYER_BADGES_DATA, Helpers.mergeData(mIsPlayerBadgesEnabled));
+        mPrefs.setProfileData(HOLD_STATS_DATA, Helpers.mergeData(mHoldStatsKey));
         mPrefs.setProfileData(SEEKBAR_FOCUS_DATA, Helpers.mergeData(mControlsFocus == CONTROLS_FOCUS_SEEKBAR, mControlsFocus));
         mPrefs.setProfileData(LIVE_BUFFER_DATA, Helpers.mergeData(mLiveBufferMs, true));
         mPrefs.setProfileData(PLAYER_BUTTONS_ORDER_DATA, mergePlayerButtonsOrder());
@@ -1259,7 +1286,8 @@ public class PlayerTweaksData implements ProfileChangeListener {
     @Override
     public void onProfileDataSynced(Set<String> keys) {
         if (keys.contains(VIDEO_PLAYER_TWEAKS_DATA) || keys.contains(PLAYER_BUTTONS2_DATA) || keys.contains(SHORTS_POSITION_DATA)
-                || keys.contains(PLAYER_BADGES_DATA) || keys.contains(SEEKBAR_FOCUS_DATA) || keys.contains(PLAYER_BUTTONS_ORDER_DATA)) {
+                || keys.contains(PLAYER_BADGES_DATA) || keys.contains(SEEKBAR_FOCUS_DATA) || keys.contains(PLAYER_BUTTONS_ORDER_DATA)
+                || keys.contains(HOLD_STATS_DATA)) {
             onProfileChanged();
         }
     }

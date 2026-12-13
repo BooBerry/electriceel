@@ -294,6 +294,9 @@ public final class SyncedSettings {
         section("Player tweaks", PlayerTweaksData.PLAYER_BADGES_DATA, true);
         add("tweaks.playerBadges", 0, Type.BOOL, "Badges in the player");
         // Electric Eel's
+        section("Player tweaks", PlayerTweaksData.HOLD_STATS_DATA, true);
+        add("tweaks.holdStats", 0, Type.INT, "Hold for stats (off, OK, play/pause)");
+        // Electric Eel's
         section("Player tweaks", PlayerTweaksData.SEEKBAR_FOCUS_DATA, true);
         add("tweaks.seekbarFocus", 0, Type.BOOL, "Controls open on the seekbar");
         add("tweaks.controlsFocus", 1, Type.INT, "Controls open on (play/pause, seekbar, last focused button)");
@@ -429,6 +432,8 @@ public final class SyncedSettings {
                 GeneralData.ACTION_SPEED_DOWN_UP, "Speed down / up");
         choices("general.channelUpDownAction", GeneralData.ACTION_UNDEFINED, "Off", GeneralData.ACTION_VOLUME_UP_DOWN, "Volume up / down",
                 GeneralData.ACTION_NEXT_PREVIOUS, "Next / previous video");
+        choices("tweaks.holdStats", PlayerTweaksData.HOLD_STATS_OFF, "Off", PlayerTweaksData.HOLD_STATS_OK, "OK",
+                PlayerTweaksData.HOLD_STATS_PLAY_PAUSE, "Play/pause");
         choices("player.okButtonBehavior", PlayerData.OK_ONLY_UI, "Only the controls", PlayerData.OK_UI_AND_PAUSE, "Controls and pause",
                 PlayerData.OK_ONLY_PAUSE, "Only pause", PlayerData.OK_TOGGLE_SPEED, "Speed on / off");
         choices("player.seekPreviewMode", PlayerData.SEEK_PREVIEW_NONE, "Off", PlayerData.SEEK_PREVIEW_SINGLE, "Single frame",

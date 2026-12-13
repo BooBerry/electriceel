@@ -855,6 +855,10 @@
     <string name="player_number_key_seek">Seek with number keys</string>
     <!-- Where the player's controls put the focus when they open -->
     <string name="seekbar_focus">Controls open on</string>
+    <string name="hold_stats">Hold for stats (2 seconds, controls hidden)</string>
+    <string name="hold_stats_off">Off</string>
+    <string name="hold_stats_ok">OK</string>
+    <string name="hold_stats_play_pause">Play/pause</string>
     <string name="controls_focus_play_pause">Play/pause</string>
     <string name="controls_focus_seekbar">Seekbar</string>
     <string name="controls_focus_last">Last focused button</string>
