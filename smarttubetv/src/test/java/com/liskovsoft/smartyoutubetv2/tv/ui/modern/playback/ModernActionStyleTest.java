@@ -31,6 +31,19 @@ public class ModernActionStyleTest {
         assertEquals(ModernActionStyle.SHAPE_ICON, ModernActionStyle.shapeOf(R.id.action_thumbs_up));
     }
 
+    /**
+     * The stats overlay's button: Stats for nerds, a bug (outlined off, filled on), in the modern player only
+     */
+    @Test
+    public void stats_forNerds_aBug() {
+        assertEquals(R.drawable.modern_ic_bug_report, ModernActionStyle.iconOf(R.id.action_video_stats, false));
+        assertEquals(R.drawable.modern_ic_bug_report_filled, ModernActionStyle.iconOf(R.id.action_video_stats, true));
+        assertEquals(R.string.stats_for_nerds, ModernActionStyle.labelOf(R.id.action_video_stats));
+        // The others keep their own
+        assertEquals(0, ModernActionStyle.labelOf(R.id.action_thumbs_up));
+        assertEquals(0, ModernActionStyle.labelOf(R.id.action_video_speed));
+    }
+
     @Test
     public void icons_dependOnState() {
         assertEquals(R.drawable.modern_ic_thumb_up, ModernActionStyle.iconOf(R.id.action_thumbs_up, false));

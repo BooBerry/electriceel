@@ -26,6 +26,7 @@ public final class ModernActionStyle {
     public static final int SHAPE_AVATAR = 1;
 
     private static final Map<Integer, int[]> ICONS = new HashMap<>();
+    private static final Map<Integer, Integer> LABELS = new HashMap<>();
     private static final Map<Integer, Integer> GROUPS = new HashMap<>();
     /** Auto-play button: the icon of each mode, the glyphs of the classic player (PlaybackModeAction) */
     private static final Map<Integer, Integer> PLAYBACK_MODE_ICONS = new HashMap<>();
@@ -63,7 +64,9 @@ public final class ModernActionStyle {
         icon(R.id.action_afr, R.drawable.modern_ic_hd, R.drawable.modern_ic_hd_filled);
         // SponsorBlock: the shield with a play sign of the classic player, filled when on
         icon(R.id.action_content_block, R.drawable.modern_ic_sponsor_block, R.drawable.modern_ic_sponsor_block_filled);
-        icon(R.id.action_video_stats, R.drawable.modern_ic_bar_chart, R.drawable.modern_ic_bar_chart_filled);
+        // Stats for nerds: a bug, as the Debugging settings
+        icon(R.id.action_video_stats, R.drawable.modern_ic_bug_report, R.drawable.modern_ic_bug_report_filled);
+        label(R.id.action_video_stats, R.string.stats_for_nerds);
         // Frame by frame (Electric Eel)
         icon(R.id.action_next_frame, R.drawable.modern_ic_next_frame, R.drawable.modern_ic_next_frame);
         // The time codes of the description (Electric Eel): a table of contents
@@ -116,6 +119,14 @@ public final class ModernActionStyle {
     }
 
     /**
+     * @return the label of the button in the modern player, or 0 to keep the action's own
+     */
+    public static int labelOf(int actionId) {
+        Integer label = LABELS.get(actionId);
+        return label != null ? label : 0;
+    }
+
+    /**
      * @return icon of the auto-play button for its mode (index of the action, a PlayerConstants.PLAYBACK_MODE_* value)
      */
     public static int playbackModeIconOf(int mode) {
@@ -131,5 +142,9 @@ public final class ModernActionStyle {
 
     private static void icon(int actionId, int normal, int active) {
         ICONS.put(actionId, new int[] {normal, active});
+    }
+
+    private static void label(int actionId, int label) {
+        LABELS.put(actionId, label);
     }
 }

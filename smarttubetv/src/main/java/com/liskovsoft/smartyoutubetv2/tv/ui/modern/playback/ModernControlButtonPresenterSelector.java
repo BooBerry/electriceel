@@ -96,7 +96,9 @@ public class ModernControlButtonPresenterSelector extends ControlButtonPresenter
             boolean transport = isTransport(action);
             int group = ModernActionStyle.groupOf(actionId, transport);
             int shape = ModernActionStyle.shapeOf(actionId);
-            CharSequence label = !TextUtils.isEmpty(action.getLabel1()) ? action.getLabel1() : action.getLabel2();
+            int labelRes = ModernActionStyle.labelOf(actionId);
+            CharSequence label = labelRes != 0 ? context.getString(labelRes)
+                    : !TextUtils.isEmpty(action.getLabel1()) ? action.getLabel1() : action.getLabel2();
 
             root.setTag(R.id.modern_action_id, actionId);
             root.setTag(R.id.modern_action_group, group);
