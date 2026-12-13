@@ -2,6 +2,7 @@ package com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers;
 
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoStateService;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoStateService.State;
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
@@ -118,6 +119,30 @@ public class LiveEndSeekTest {
         assertEquals(DURATION_MS - LiveEdge.getBufferMs(false), controller.player.positionMs);
     }
 
+    /**
+     * JKNY4QKW 19:27:52: a live restore 15.9 s before the end decoded 132 frames in 3.8 s to its place. Restored in the window, it's a
+     * resume from the keyframe before; joined at the live position, it goes to the start of a segment, a keyframe already.
+     */
+    @Test
+    public void aLiveRestoreInTheWindowIsAResumeAJoinIsnt() {
+        Video video = live();
+        getStateService().save(new State(video, 310_000, DURATION_MS, 1.0f));
+        TestStateController controller = new TestStateController();
+
+        controller.open(video);
+
+        assertEquals(310_000, controller.player.positionMs);
+        assertEquals(1, controller.player.resumes);
+
+        getStateService().clear();
+        TestStateController joined = new TestStateController();
+
+        joined.open(live());
+
+        assertEquals(0, joined.player.resumes);
+        assertEquals(1, joined.player.seeks);
+    }
+
     private static Video live() {
         Video video = new Video();
         video.videoId = LIVE_ID;
@@ -172,11 +197,17 @@ public class LiveEndSeekTest {
         private long positionMs;
         private long durationMs = DURATION_MS;
         private int seeks;
+        /**
+         * The seeks that were resumes (see ExoPlayerController#setResumePositionMs)
+         */
+        private int resumes;
         private final PlaybackView view = (PlaybackView) Proxy.newProxyInstance(PlaybackView.class.getClassLoader(),
                 new Class<?>[]{PlaybackView.class}, (proxy, method, args) -> {
                     switch (method.getName()) {
-                        case "setPositionMs":
                         case "setResumePositionMs": // a resume (see ExoPlayerController#setResumePositionMs)
+                            resumes++;
+                            // fall through
+                        case "setPositionMs":
                             positionMs = (Long) args[0];
                             seeks++;
                             return null;

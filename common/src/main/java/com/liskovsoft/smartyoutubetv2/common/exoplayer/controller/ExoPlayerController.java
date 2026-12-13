@@ -124,6 +124,11 @@ public class ExoPlayerController implements Player.EventListener {
      * The speed last asked of this player (see #setSpeed), -1 for none
      */
     private float mRequestedSpeed = -1;
+    /**
+     * The player's, for its tunneling (see #applyTunnelingForSpeed), null before it's set
+     */
+    @Nullable
+    private DefaultTrackSelector mTrackSelector;
     private final PlaybackHealth mHealth = new PlaybackHealth();
     @Nullable
     private AudioClockInfo mAudioClockInfo;
@@ -1593,14 +1598,42 @@ public class ExoPlayerController implements Player.EventListener {
     
     public void setTrackSelector(DefaultTrackSelector trackSelector) {
         mTrackSelectorManager.setTrackSelector(trackSelector);
+        mTrackSelector = trackSelector;
 
         // Not after it froze the picture or stalled the player in this run (see TunnelingFallback)
-        if (mContext != null && trackSelector != null && PlayerTweaksData.instance(mContext).isTunneledPlaybackEnabled()
-                && !TunnelingFallback.isOff(mContext)) {
+        if (isTunnelingAllowed()) {
             // Enable tunneling if supported by the current media and device configuration.
-            if (VERSION.SDK_INT >= 21) {
-                trackSelector.setParameters(trackSelector.buildUponParameters().setTunnelingAudioSessionId(C.generateAudioSessionIdV21(mContext)));
-            }
+            trackSelector.setParameters(trackSelector.buildUponParameters().setTunnelingAudioSessionId(C.generateAudioSessionIdV21(mContext)));
+        }
+    }
+
+    /**
+     * The setting is on, and it wasn't turned off in this run (see TunnelingFallback)
+     */
+    private boolean isTunnelingAllowed() {
+        return mContext != null && mTrackSelector != null && PlayerTweaksData.instance(mContext).isTunneledPlaybackEnabled()
+                && !TunnelingFallback.isOff(mContext);
+    }
+
+    /**
+     * Tunneled at 1x only, as it is again when 1x is set again: a tunneled decoder shows its frames on the audio's clock, and the audio
+     * can't change its speed while tunneled (see DefaultAudioSink, "speed adjustment is not possible while using tunneling").
+     * C80HM6HQ #1: 11 s after the user set 0.25x, the tunneled decoder showed no frame for 20 s while the position went on, and
+     * tunneling was turned off for the rest of the run (and counted toward suspending it on the device) for a freeze the speed made.
+     * The track selector's change takes the renderers through a new configuration: a short buffering, as a track change's.
+     */
+    private void applyTunnelingForSpeed(float speed) {
+        if (!isTunnelingAllowed()) {
+            return;
+        }
+
+        boolean isTunneled = mTrackSelector.getParameters().tunnelingAudioSessionId != C.AUDIO_SESSION_ID_UNSET;
+        boolean isTunneledSpeed = Math.abs(speed - 1f) < 0.001f;
+
+        if (isTunneled != isTunneledSpeed) {
+            Log.d(TAG, "Tunneling %s at the speed %s", isTunneledSpeed ? "on" : "off", speed);
+            mTrackSelector.setParameters(mTrackSelector.buildUponParameters()
+                    .setTunnelingAudioSessionId(isTunneledSpeed ? C.generateAudioSessionIdV21(mContext) : C.AUDIO_SESSION_ID_UNSET));
         }
     }
     
@@ -1805,6 +1838,8 @@ public class ExoPlayerController implements Player.EventListener {
             // Paused while it buffers: no pause is told the controllers (see ErrorFixerController#onLongBuffering), the stall going on
             // ends for the formats tried (RFH1606Q #100: its third stall counted on through a pause, 3 stalls of 209 s against 10.5 s)
             FormatAttempts.onPausedInBuffering();
+            // Its resume is a catch-up, as a seek's
+            mHealth.onBufferingInPause();
         } else if (Player.STATE_IDLE == playbackState && playWhenReady) {
             // Played with no media (e.g. a live stream that ended, stopped at its end, see VideoLoaderController#stopEndedLive): the
             // UI's play, the media keys', a remote's and a media session's all come here, none of them through the UI's listener
@@ -1868,6 +1903,7 @@ public class ExoPlayerController implements Player.EventListener {
     public void setSpeed(float speed) {
         if (mPlayer != null && speed > 0) {
             mRequestedSpeed = speed;
+            applyTunnelingForSpeed(speed);
             mPlayer.setPlaybackParameters(new PlaybackParameters(speed, toPlayerPitch(speed, getPitchEffect(), isTimeStretching())));
 
             mTrackFormatter.setSpeed(speed);

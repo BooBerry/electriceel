@@ -913,6 +913,17 @@ public class PlaybackHealthTest {
     }
 
     /**
+     * FC57NGEA #1: 74 frames dropped in the 0.5 s after a 2 s pause in which the player buffered, 14 in the 5847 before. Its renderers
+     * weren't ready: the resume's drops are a catch-up, as a seek's.
+     */
+    @Test
+    public void dropsOfAResumeAfterBufferingInAPauseAreItsCatchUp() {
+        resumeAfterAPause(-1, true);
+
+        assertTrue(mFound.toString(), mFound.isEmpty());
+    }
+
+    /**
      * Resumed long after the seek (e.g. paused there a while): not its catch-up
      */
     @Test
@@ -1057,6 +1068,13 @@ public class PlaybackHealthTest {
      * 44 dropped and 26 shown in 1.5 s, then none dropped
      */
     private void resumeAfterAPause(long seekBeforeMs) {
+        resumeAfterAPause(seekBeforeMs, false);
+    }
+
+    /**
+     * @param bufferedInPause it buffered while paused (see PlaybackHealth#onBufferingInPause)
+     */
+    private void resumeAfterAPause(long seekBeforeMs, boolean bufferedInPause) {
         mSample.isVideoRendered = true;
         playPastTheStart();
         tick(2_000, 2_000, 480, 12);
@@ -1064,6 +1082,10 @@ public class PlaybackHealthTest {
         mHealth.onInterrupted(PlaybackHealth.RESUMED_BY_PAUSE);
         mSample.isPlaying = false;
         long pausedMs = 7_500;
+
+        if (bufferedInPause) {
+            mHealth.onBufferingInPause();
+        }
 
         if (seekBeforeMs >= 0) {
             tick(pausedMs - seekBeforeMs, 0, 480, 12);

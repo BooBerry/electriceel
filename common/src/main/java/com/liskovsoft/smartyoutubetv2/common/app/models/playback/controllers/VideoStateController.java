@@ -689,11 +689,13 @@ public class VideoStateController extends BasePlayerController {
 
         // Do I need to check that item isn't live? (state != null && !item.isLive)
         if (state != null) {
-            if (item.isLive) {
-                getPlayer().setPositionMs(isLiveJoin ? getLiveJoinMs(item, state.positionMs) : state.positionMs);
+            if (isLiveJoin) {
+                // The start of a segment: a keyframe
+                getPlayer().setPositionMs(getLiveJoinMs(item, state.positionMs));
             } else {
-                // From the keyframe before it, without decoding every frame to it first
-                getPlayer().setResumePositionMs(getBeforeEndMs(state.positionMs));
+                // From the keyframe before it, without decoding every frame to it first. A live stream's place in its window too:
+                // JKNY4QKW 19:27:52 decoded 132 frames in 3.8 s to a live restore 15.9 s before the end, from a chunk 1.6 s before it.
+                getPlayer().setResumePositionMs(item.isLive ? state.positionMs : getBeforeEndMs(state.positionMs));
             }
         }
 

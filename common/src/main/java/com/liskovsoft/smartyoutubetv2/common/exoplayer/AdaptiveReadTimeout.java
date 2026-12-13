@@ -42,9 +42,18 @@ public final class AdaptiveReadTimeout {
     private static final long MAX_INIT_RETRY_MS = 8_000;
     private static final ArrayDeque<Long> sOpenMs = new ArrayDeque<>();
     /**
+     * A media request's connection this slow to connect, or slower, is a slow path's (see #onConnected): half the short limit
+     */
+    @VisibleForTesting
+    static final long SLOW_CONNECT_MS = 2_000;
+    /**
      * The elapsed realtime of the last slow answer or timeout, -1 for none
      */
     private static long sSlowAtMs = -1;
+    /**
+     * The elapsed realtime of the last slow connect (see #onConnected), -1 for none
+     */
+    private static long sSlowConnectAtMs = -1;
     @VisibleForTesting
     static Clock sClock = SystemClock::elapsedRealtime;
 
@@ -86,6 +95,26 @@ public final class AdaptiveReadTimeout {
     }
 
     /**
+     * A media request's connection connected this long after its first address was tried (see Connections): SLOW_CONNECT_MS or more is a
+     * slow path's, and the requests after it get the long limit. Z6EFKABX 17:05:09: connects of 2.8-4.2 s at a start, then three answers
+     * cut at 4.0 s, each opened before the first of them timed out, which alone gave the long limit.
+     */
+    public static synchronized void onConnected(long connectMs) {
+        if (connectMs >= SLOW_CONNECT_MS) {
+            sSlowAtMs = sClock.now();
+            sSlowConnectAtMs = sSlowAtMs;
+        }
+    }
+
+    /**
+     * A connection took SLOW_CONNECT_MS or more in the last KEEP_MS: a new one costs more than reading a segment (see
+     * SabrExtractorInput#setInitReadPolicy)
+     */
+    public static synchronized boolean isConnectSlow() {
+        return sSlowConnectAtMs >= 0 && sClock.now() - sSlowConnectAtMs <= KEEP_MS;
+    }
+
+    /**
      * How long a SABR init request's first try is waited for before it's sent again (see SabrInitRetryDataSource): the shortest given,
      * or twice the median of the last answers' times when that's longer, MAX_INIT_RETRY_MS at most
      */
@@ -105,6 +134,7 @@ public final class AdaptiveReadTimeout {
     static synchronized void reset() {
         sOpenMs.clear();
         sSlowAtMs = -1;
+        sSlowConnectAtMs = -1;
     }
 
     /**

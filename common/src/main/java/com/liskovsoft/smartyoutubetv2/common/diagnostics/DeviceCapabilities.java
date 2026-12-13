@@ -16,8 +16,11 @@ import android.media.MediaCodecList;
 import android.media.MediaRouter;
 import android.net.ConnectivityManager;
 import android.net.Network;
+import android.net.Uri;
+import android.net.ProxyInfo;
 import android.net.NetworkCapabilities;
 import android.os.Build.VERSION;
+import android.os.Debug;
 import android.os.PowerManager;
 import android.os.Process;
 import android.os.SystemClock;
@@ -81,6 +84,7 @@ public final class DeviceCapabilities {
         put(result, "network", ctx -> {
             JSONObject network = new JSONObject();
             network.put("transport", nullable(getNetworkTransport(ctx)));
+            network.put("proxy", nullable(getSystemProxy(ctx)));
             return network;
         }, context);
         put(result, "webView", ctx -> {
@@ -152,6 +156,13 @@ public final class DeviceCapabilities {
             }
 
             result.put("network", nullable(getNetworkTransport(context)));
+            // A heap near its limit collects again and again, the app's threads waiting on it: SVSS1QSG #1-#2, 250 of 256 MB, the main
+            // thread held 2.1-2.4 s, and nothing told whether it was the collector
+            JSONObject gc = getGcCounts();
+
+            if (gc != null) {
+                result.put("gc", gc);
+            }
 
             Display display = getDisplay(context);
             result.put("displayMode", display != null ? describeMode(display.getMode()) : JSONObject.NULL);
@@ -671,6 +682,69 @@ public final class DeviceCapabilities {
                 capabilities.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) ? "cellular" : "other";
 
         return capabilities.hasTransport(NetworkCapabilities.TRANSPORT_VPN) ? transport + "+vpn" : transport;
+    }
+
+    /**
+     * ART's garbage collections since the process began: all of them and the ones that blocked the app's threads, each with their time.
+     * Null when not told.
+     */
+    @Nullable
+    private static JSONObject getGcCounts() throws JSONException {
+        JSONObject gc = new JSONObject();
+        putRuntimeStat(gc, "count", "art.gc.gc-count");
+        putRuntimeStat(gc, "timeMs", "art.gc.gc-time");
+        putRuntimeStat(gc, "blockingCount", "art.gc.blocking-gc-count");
+        putRuntimeStat(gc, "blockingTimeMs", "art.gc.blocking-gc-time");
+
+        return gc.length() > 0 ? gc : null;
+    }
+
+    private static void putRuntimeStat(JSONObject json, String name, String stat) throws JSONException {
+        String value;
+
+        try {
+            value = Debug.getRuntimeStat(stat);
+        } catch (RuntimeException | LinkageError e) {
+            // A runtime without them (e.g. the tests' JVM)
+            return;
+        }
+
+        if (value == null) {
+            return;
+        }
+
+        try {
+            json.put(name, Long.parseLong(value.trim()));
+        } catch (NumberFormatException e) {
+            // Not told as a number
+        }
+    }
+
+    /**
+     * The system's HTTP proxy for the app's requests: "none", "host" (one set by its address, which isn't told: it may be a home's), or
+     * "pac" (a script picks it). Null when unknown. 5VMCHHND: Cronet's openings said "protocol unknown" and no connection was reused,
+     * which a proxy would explain, and nothing told whether there was one.
+     */
+    @Nullable
+    private static String getSystemProxy(Context context) {
+        ConnectivityManager connectivityManager = (ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE);
+
+        if (connectivityManager == null) {
+            return null;
+        }
+
+        // The global one too (Settings.Global.HTTP_PROXY), which the network's link properties don't have
+        ProxyInfo proxy = connectivityManager.getDefaultProxy();
+
+        if (proxy == null) {
+            return "none";
+        }
+
+        if (proxy.getPacFileUrl() != null && !Uri.EMPTY.equals(proxy.getPacFileUrl())) {
+            return "pac";
+        }
+
+        return proxy.getHost() != null && !proxy.getHost().isEmpty() ? "host" : "none";
     }
 
     /**

@@ -30,6 +30,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.SeekBarSegme
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.NextRequests;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.Plays;
 import com.liskovsoft.smartyoutubetv2.common.misc.BrowseProcessorManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.HiddenVideoResolver;
@@ -1208,7 +1209,8 @@ public class SuggestionsController extends BasePlayerController {
             mFocusCount = 0;
             onDone.run();
         } else {
-            // load more and repeat
+            // load more and repeat. Each page is a /next: the report tells how long before each /next the last walk was.
+            NextRequests.onPlaylistWalkPage(mFocusCount == 0);
             continueGroup(group, newGroup -> focusAndContinueIfNeeded(newGroup, onDone), getPlayer().isSuggestionsShown());
             mFocusCount++;
         }

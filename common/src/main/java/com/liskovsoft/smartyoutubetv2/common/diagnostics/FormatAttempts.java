@@ -162,6 +162,10 @@ public final class FormatAttempts {
     private static final long LONG_PLAY_MS = 10 * 60_000;
     private static final int LONG_PLAY_FAST_RATIO = 3;
     /**
+     * Of #isFastOverLongPlay: how many times faster than the format's average bitrate its loads came over its long play
+     */
+    private static final float LONG_PLAY_FAST_ENOUGH_RATIO = 1.5f;
+    /**
      * Buffering, a load in flight with no byte for this long has stopped (see #isLoadStopped)
      */
     @VisibleForTesting
@@ -1069,6 +1073,27 @@ public final class FormatAttempts {
         }
 
         return last.loadedBytes * 8 / last.loadMs >= (long) neededKbps * LONG_PLAY_FAST_RATIO;
+    }
+
+    /**
+     * The format tried has played LONG_PLAY_MS or more, its segments coming LONG_PLAY_FAST_ENOUGH_RATIO times faster than its average
+     * bitrate or more over all of that, at the playback's speed: a load that crawls now is one connection's, not the line's (see
+     * ErrorFixerController#isCrawlAfterFastPlay). P7RH14PQ #1: 43.6 Mbps over 13m28s of an 18.6 Mbps 4K, then one load at 240 kbps,
+     * lowered to 360p; the user put 4K back and it played at 17 Mbps. 8PPXEJY1 #2: 7.9 Mbps of a 1.8 Mbps 1080p, then one load of
+     * 2.67 MB in 15.5 s, lowered to 360p, which loaded at 14.8 Mbps. Unlike #isSlowedAfterLongPlay, not against the recent segments'
+     * bitrate, which a crawl's few segments make. False when unknown.
+     */
+    public static boolean isFastOverLongPlay() {
+        Attempt last = getLast();
+
+        if (last == null || last.loadMs <= 0 || getPlayedMs() < LONG_PLAY_MS) {
+            return false;
+        }
+
+        int averageKbps = last.videoAverageKbps > 0 ? last.videoAverageKbps : last.videoBitrateKbps;
+        float speed = PlaybackSpeed.get();
+
+        return averageKbps > 0 && last.loadedBytes * 8 / last.loadMs >= averageKbps * (speed > 0 ? speed : 1) * LONG_PLAY_FAST_ENOUGH_RATIO;
     }
 
     /**

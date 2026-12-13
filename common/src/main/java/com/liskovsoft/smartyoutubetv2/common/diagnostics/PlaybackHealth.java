@@ -311,6 +311,10 @@ public final class PlaybackHealth {
      * When it was last sent elsewhere, on the samples' clock (see #onSeek), -1 for not since the format was tried
      */
     private long mSeekMs = -1;
+    /**
+     * It buffered while paused since it last played (see #onBufferingInPause)
+     */
+    private boolean mBufferedInPause;
     private final ArrayDeque<long[]> mFrames = new ArrayDeque<>(); // {time, rendered, dropped, dropped to a keyframe}
     /**
      * Of the format tried, by the ticks
@@ -1090,6 +1094,7 @@ public final class PlaybackHealth {
         // The seeks and the catch up of the source before. Not when the format tried changes (see #reset): its first sample may come
         // after the start's seek, or after it played.
         mSeekMs = -1;
+        mBufferedInPause = false;
         mCatchUpEndMs = -1;
         mCatchUpDropped = -1;
         mCatchUpRendered = -1;
@@ -1109,6 +1114,7 @@ public final class PlaybackHealth {
      */
     public boolean onStarted(long nowMs) {
         mInterruption = null;
+        mBufferedInPause = false;
         endResume();
 
         if (mSeekMs >= 0) {
@@ -1136,10 +1142,21 @@ public final class PlaybackHealth {
         mResumeTrail.clear();
 
         // Its decoder catches up from the new position: what the renderer drops meanwhile isn't frames it can't keep up with. 1440p60
-        // VP9 dropped 44 of 76 frames in the 1.35 s after a seek's resume, 12 in the 47 s before.
-        if (mSeekMs >= 0 && nowMs - mSeekMs <= SEEK_RESUME_MS) {
+        // VP9 dropped 44 of 76 frames in the 1.35 s after a seek's resume, 12 in the 47 s before. So does one that buffered while
+        // paused: its renderers weren't ready, and start again from where they are. FC57NGEA #1: 74 frames dropped in the 0.5 s after
+        // a 2 s pause with buffering in it, 14 in the 5847 rendered before; reported, and a second such report lowers the format.
+        if (mSeekMs >= 0 && nowMs - mSeekMs <= SEEK_RESUME_MS || mBufferedInPause) {
             startCatchUp(nowMs);
         }
+
+        mBufferedInPause = false;
+    }
+
+    /**
+     * It buffers while paused: its renderers aren't ready, and its resume is a catch-up (see #onResumed)
+     */
+    public void onBufferingInPause() {
+        mBufferedInPause = true;
     }
 
     /**
