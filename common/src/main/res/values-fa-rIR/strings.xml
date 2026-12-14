@@ -23,6 +23,8 @@
   <string name="video_max_quality">خودکار (بالاترین کیفیت)</string>
   <string name="audio_max_quality">خودکار (بالاترین کیفیت)</string>
   <string name="subtitles_disabled">زیرنویس غیرفعال است</string>
+  <string name="subtitle_original">زبان اصلی · %s</string>
+  <string name="subtitle_auto_dub">%s (دوبله خودکار)</string>
   <string name="auto_frame_rate">نرخ فریم خودکار</string>
   <string name="frame_rate_correction">رفع fps:\n%s</string>
   <string name="category_background_playback">پخش در پس‌زمینه</string>

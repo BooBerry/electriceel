@@ -24,6 +24,8 @@
   <string name="video_max_quality">Auto (paras kuvanlaatu)</string>
   <string name="audio_max_quality">Auto (paras äänenlaatu)</string>
   <string name="subtitles_disabled">Tekstitykset pois</string>
+  <string name="subtitle_original">Alkuperäinen kieli · %s</string>
+  <string name="subtitle_auto_dub">%s (automaattinen jälkiäänitys)</string>
   <string name="auto_frame_rate">Automaattinen kuvataajuus</string>
   <string name="frame_rate_correction">Korjaa kuvataajuus:\n%s</string>
   <string name="category_background_playback">Taustatoisto</string>

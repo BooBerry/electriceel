@@ -25,6 +25,8 @@
     <string name="video_max_quality">ఆటో (గరిష్ట నాణ్యత)</string>
     <string name="audio_max_quality">ఆటో (గరిష్ట నాణ్యత)</string>
     <string name="subtitles_disabled">ఉపశీర్షికలు నిలిపివేయబడ్డాయి</string>
+    <string name="subtitle_original">అసలు భాష · %s</string>
+    <string name="subtitle_auto_dub">%s (స్వయంచాలక డబ్బింగ్)</string>
     <string name="auto_frame_rate">ఆటో ఫ్రేమ్ రేటు</string>
     <string name="frame_rate_correction">Fps ని పరిష్కరించండి:%s</string>
     <string name="category_background_playback">నేపథ్య ప్లేబ్యాక్</string>

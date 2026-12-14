@@ -72,6 +72,21 @@ public class UiOptionItem implements OptionItem {
     }
 
     /**
+     * A row of a format that isn't one of the player's tracks, titled and checked as given: e.g. "Original language" (see
+     * PlayerUIController#addOriginalOption). Its format is read back as a track's row's is (see #toFormat).
+     */
+    public static OptionItem from(FormatItem format, CharSequence title, boolean isChecked, OptionCallback callback) {
+        UiOptionItem uiOptionItem = new UiOptionItem();
+
+        uiOptionItem.mTitle = title;
+        uiOptionItem.mIsSelected = isChecked;
+        uiOptionItem.mFormat = format;
+        uiOptionItem.mCallback = callback;
+
+        return uiOptionItem;
+    }
+
+    /**
      * A row that opens a menu of its own (a list, a QR code, a text): shown with a chevron on the pages, as the rows of the lists
      * are (see OptionItem#setMenu)
      */

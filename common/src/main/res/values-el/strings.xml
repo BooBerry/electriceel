@@ -24,6 +24,8 @@
   <string name="video_max_quality">Αυτόματα (μεγ. ποιότητα)</string>
   <string name="audio_max_quality">Αυτόματα (μεγ. ποιότητα)</string>
   <string name="subtitles_disabled">Οι υπότιτλοι απενεργοποιήθηκαν</string>
+  <string name="subtitle_original">Αρχική γλώσσα · %s</string>
+  <string name="subtitle_auto_dub">%s (αυτόματη μεταγλώττιση)</string>
   <string name="auto_frame_rate">Αυτόματος Ρυθμός Καρέ</string>
   <string name="frame_rate_correction">Διόρθωση fps:\n%s</string>
   <string name="category_background_playback">Αναπαραγωγή στο παρασκήνιο</string>

@@ -25,6 +25,8 @@
     <string name="video_max_quality">Auto (najvyššia kvalita)</string>
     <string name="audio_max_quality">Auto (najvyššia kvalita)</string>
     <string name="subtitles_disabled">Vypnuté</string>
+    <string name="subtitle_original">Pôvodný jazyk · %s</string>
+    <string name="subtitle_auto_dub">%s (automatický dabing)</string>
     <string name="auto_frame_rate">Automatická snímková frekvencia</string>
     <string name="frame_rate_correction">Opraviť fps: \n%s</string>
     <string name="category_background_playback">Prehrávanie na pozadí</string>

@@ -25,6 +25,8 @@
   <string name="video_max_quality">Otomatis (kualitas tertinggi)</string>
   <string name="audio_max_quality">Otomatis (kualitas tertinggi)</string>
   <string name="subtitles_disabled">Subtitle dimatikan</string>
+  <string name="subtitle_original">Bahasa asli · %s</string>
+  <string name="subtitle_auto_dub">%s (sulih suara otomatis)</string>
   <string name="auto_frame_rate">Kecepatan Bingkai Otomatis</string>
   <string name="frame_rate_correction">Perbaiki fps:\n%s</string>
   <string name="category_background_playback">Pemutaran latar belakang</string>

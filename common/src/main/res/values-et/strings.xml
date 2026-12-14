@@ -23,6 +23,8 @@
   <string name="video_max_quality">Automaatne (parim kvaliteet)</string>
   <string name="audio_max_quality">Automaatne (parim kvaliteet)</string>
   <string name="subtitles_disabled">Väljas</string>
+  <string name="subtitle_original">Originaalkeel · %s</string>
+  <string name="subtitle_auto_dub">%s (automaatne dubleerimine)</string>
   <string name="auto_frame_rate">Automaatne kaadrisagedus</string>
   <string name="frame_rate_correction">Paranda kaadrisagedust:\n%s</string>
   <string name="category_background_playback">Taustesituse eelistus</string>

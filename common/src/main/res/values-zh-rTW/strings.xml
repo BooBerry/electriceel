@@ -25,6 +25,8 @@
   <string name="video_max_quality">自動（最高畫質）</string>
   <string name="audio_max_quality">自動（最高音質）</string>
   <string name="subtitles_disabled">字幕關閉</string>
+  <string name="subtitle_original">原始語言 · %s</string>
+  <string name="subtitle_auto_dub">%s (自動配音)</string>
   <string name="auto_frame_rate">自動畫面更新率</string>
   <string name="frame_rate_correction">修正 fps：\n%s</string>
   <string name="category_background_playback">背景播放</string>

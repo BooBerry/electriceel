@@ -24,6 +24,8 @@
   <string name="video_max_quality">Tự động (chất lượng cao nhất)</string>
   <string name="audio_max_quality">Tự động (chất lượng cao nhất)</string>
   <string name="subtitles_disabled">Tắt phụ đề</string>
+  <string name="subtitle_original">Ngôn ngữ gốc · %s</string>
+  <string name="subtitle_auto_dub">%s (lồng tiếng tự động)</string>
   <string name="auto_frame_rate">Tốc độ khung hình tự động</string>
   <string name="frame_rate_correction">Cố định fps:\n%s</string>
   <string name="category_background_playback">Phát lại trong nền</string>

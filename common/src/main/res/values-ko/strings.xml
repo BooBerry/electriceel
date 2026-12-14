@@ -25,6 +25,8 @@
   <string name="video_max_quality">자동 (최고 품질)</string>
   <string name="audio_max_quality">자동 (최고 품질)</string>
   <string name="subtitles_disabled">자막 끄기</string>
+  <string name="subtitle_original">원본 언어 · %s</string>
+  <string name="subtitle_auto_dub">%s (자동 더빙)</string>
   <string name="auto_frame_rate">자동 프레임레이트</string>
   <string name="frame_rate_correction">fps 고정:\n%s</string>
   <string name="category_background_playback">백그라운드 재생</string>

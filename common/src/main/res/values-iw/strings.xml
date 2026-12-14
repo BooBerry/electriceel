@@ -29,6 +29,8 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="video_max_quality">באופן אוטומטי (איכות מרבית)</string>
     <string name="audio_max_quality">באופן אוטומטי (איכות מרבית)</string>
     <string name="subtitles_disabled">כתוביות מושבתות</string>
+    <string name="subtitle_original">שפת המקור · %s</string>
+    <string name="subtitle_auto_dub">%s (דיבוב אוטומטי)</string>
     <string name="auto_frame_rate">קצב פריימים אוטומטי</string>
     <string name="frame_rate_correction">תיקון fps:\n%s</string>
     <string name="category_background_playback">הפעלה ברקע</string>
