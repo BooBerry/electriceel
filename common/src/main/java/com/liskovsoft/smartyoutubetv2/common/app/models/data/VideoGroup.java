@@ -981,11 +981,13 @@ public class VideoGroup {
     /**
      * Marked "Not interested", or its channel "Don't recommend channel", in the app (see NotInterestedManager).
      * In the sections that offer them and in the player's suggestions, but not in the playlist that plays there.
+     * In all of Kids: YouTube doesn't always take a video out of its Recommended, and keeps it in the other sections.
      */
     public boolean isNotInterested(Video video) {
         int type = getType();
 
-        if (!Video.isHomeLikeType(type) && type != MediaGroup.TYPE_SHORTS && type != MediaGroup.TYPE_SUGGESTIONS) {
+        if (!Video.isHomeLikeType(type) && type != MediaGroup.TYPE_SHORTS && type != MediaGroup.TYPE_SUGGESTIONS
+                && type != MediaGroup.TYPE_KIDS_HOME) {
             return false;
         }
 

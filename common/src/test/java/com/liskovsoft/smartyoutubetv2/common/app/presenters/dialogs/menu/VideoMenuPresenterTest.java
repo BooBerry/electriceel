@@ -2,6 +2,7 @@ package com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu;
 
 import android.content.Context;
 
+import com.liskovsoft.mediaserviceinterfaces.data.FeedbackEndpoint;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItem;
 import com.liskovsoft.sharedutils.prefs.GlobalPreferences;
@@ -22,6 +23,7 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 
+import java.lang.reflect.Proxy;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -153,6 +155,50 @@ public class VideoMenuPresenterTest {
     }
 
     /**
+     * The videos of Kids' Recommended have the Home feedback from the service: YouTube takes them out with it (SmartTube #4459)
+     */
+    @Test
+    public void kidsRecommendedVideoHasNotInterested() {
+        Video kids = createVideo(MediaGroup.TYPE_KIDS_HOME);
+        kids.mediaItem = mediaItem(new FeedbackEndpoint() {
+            @Override
+            public String getPanelId() {
+                return "PAcontext_menu";
+            }
+
+            @Override
+            public String getParams() {
+                return "params";
+            }
+        });
+
+        assertTrue(VideoMenuPresenter.hasNotInterested(kids, false));
+    }
+
+    /**
+     * The other sections of Kids are YouTube's picks, which keep a video marked "Not interested": no feedback, no button
+     */
+    @Test
+    public void otherKidsVideosHaveNoNotInterested() {
+        Video kids = createVideo(MediaGroup.TYPE_KIDS_HOME);
+
+        assertFalse(VideoMenuPresenter.hasNotInterested(kids, false));
+
+        kids.mediaItem = mediaItem(null);
+
+        assertFalse(VideoMenuPresenter.hasNotInterested(kids, false));
+    }
+
+    @Test
+    public void homeShortsAndSubscriptionsHaveNotInterested() {
+        assertTrue(VideoMenuPresenter.hasNotInterested(createVideo(MediaGroup.TYPE_HOME), false));
+        assertTrue(VideoMenuPresenter.hasNotInterested(createVideo(MediaGroup.TYPE_GAMING), false));
+        assertTrue(VideoMenuPresenter.hasNotInterested(createVideo(MediaGroup.TYPE_SHORTS), false));
+        assertTrue(VideoMenuPresenter.hasNotInterested(createVideo(MediaGroup.TYPE_SUBSCRIPTIONS), true));
+        assertFalse(VideoMenuPresenter.hasNotInterested(createVideo(MediaGroup.TYPE_SEARCH), false));
+    }
+
+    /**
      * Played as a regular video, a Short of the Shorts section or of Home's Shorts row is none: not a Short, not of its group
      * (issue #133)
      */
@@ -216,6 +262,31 @@ public class VideoMenuPresenterTest {
         video.setGroup(group);
         mHiddenIds.add(video.videoId);
         return video;
+    }
+
+    /**
+     * An item with the given feedback endpoint and the defaults (false, 0, null) for the rest
+     */
+    private static MediaItem mediaItem(FeedbackEndpoint feedbackEndpoint) {
+        return (MediaItem) Proxy.newProxyInstance(MediaItem.class.getClassLoader(), new Class<?>[] {MediaItem.class}, (proxy, method, args) -> {
+            if ("getFeedbackEndpoint".equals(method.getName())) {
+                return feedbackEndpoint;
+            }
+
+            Class<?> returned = method.getReturnType();
+
+            if (returned == boolean.class) {
+                return false;
+            } else if (returned == int.class) {
+                return 0;
+            } else if (returned == long.class) {
+                return 0L;
+            } else if (returned == float.class) {
+                return 0f;
+            }
+
+            return null;
+        });
     }
 
     /**
