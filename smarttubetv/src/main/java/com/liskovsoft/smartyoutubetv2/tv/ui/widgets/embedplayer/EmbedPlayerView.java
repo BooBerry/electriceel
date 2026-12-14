@@ -7,6 +7,7 @@ import android.util.AttributeSet;
 import androidx.annotation.Nullable;
 
 import com.google.android.exoplayer2.SimpleExoPlayer;
+import com.google.android.exoplayer2.text.Subtitle;
 import com.google.android.exoplayer2.trackselection.AdaptiveTrackSelection;
 import com.google.android.exoplayer2.trackselection.DefaultTrackSelector;
 import com.google.android.exoplayer2.ui.AspectRatioFrameLayout;
@@ -547,6 +548,13 @@ public class EmbedPlayerView extends PlayerView implements PlaybackView {
     public void setMuteRanges(List<Range> ranges) {
         if (mExoPlayerController != null) {
             mExoPlayerController.setMuteRanges(ranges);
+        }
+    }
+
+    @Override
+    public void setSecondSubtitles(@Nullable Subtitle subtitle) {
+        if (mExoPlayerController != null) {
+            mExoPlayerController.setSecondSubtitles(subtitle);
         }
     }
 

@@ -1435,6 +1435,8 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="mute_censored_words_desc">משתיק את המילים שהכתוביות האוטומטיות של YouTube מציגות כ-[ __ ], עם כתוביות או בלעדיהן. רק בסרטונים עם כתוביות אוטומטיות.</string>
     <string name="subtitle_sentences">משפט אחד בכל פעם</string>
     <string name="subtitle_sentences_desc">מציג כל משפט במלואו, מתחילתו ועד שהבא מתחיל. כתוביות אוטומטיות בלי פיסוק מחולקות בהפסקות. לא בשידורים חיים.</string>
+    <string name="second_subtitles">כתוביות שניות</string>
+    <string name="second_subtitles_failed">לא ניתן לטעון את הכתוביות השניות: %s</string>
     <string name="caption_styles">צבעים ומיקום הכתוביות</string>
     <string name="caption_styles_desc">מציג את הצבעים, הנטוי והמיקומים שניתנו לכתוביות, כמו צבע לכל דובר. מופעל מעצמו לכתוביות שיש להן אותם.</string>
     <string name="player_end_screen">הצגת כרטיסי מסך הסיום</string>

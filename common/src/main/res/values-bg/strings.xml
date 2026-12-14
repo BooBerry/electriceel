@@ -1410,6 +1410,8 @@
     <string name="mute_censored_words_desc">Заглушава думите, които автоматичните субтитри на YouTube показват като [ __ ], със или без включени субтитри. Само при видеоклипове с автоматични субтитри.</string>
     <string name="subtitle_sentences">По едно изречение</string>
     <string name="subtitle_sentences_desc">Показва всяко изречение цяло, от началото му до началото на следващото. Автоматичните субтитри без пунктуация се делят на паузите. Не при живо.</string>
+    <string name="second_subtitles">Втори субтитри</string>
+    <string name="second_subtitles_failed">Вторите субтитри не могат да се заредят: %s</string>
     <string name="caption_styles">Цветове и позиция на субтитрите</string>
     <string name="caption_styles_desc">Показва цветовете, курсива и позициите на субтитрите, например цвят за всеки говорещ. Включва се само за субтитри, които ги имат.</string>
     <string name="player_end_screen">Показване на картите на крайния екран</string>

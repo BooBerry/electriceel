@@ -1,0 +1,438 @@
+package com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers;
+
+import android.content.Context;
+import android.text.TextUtils;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.annotation.VisibleForTesting;
+
+import com.google.android.exoplayer2.text.Subtitle;
+import com.google.android.exoplayer2.util.Util;
+import com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo;
+import com.liskovsoft.mediaserviceinterfaces.data.MediaSubtitle;
+import com.liskovsoft.sharedutils.helpers.Helpers;
+import com.liskovsoft.sharedutils.helpers.MessageHelpers;
+import com.liskovsoft.sharedutils.mylogger.Log;
+import com.liskovsoft.sharedutils.querystringparser.UrlQueryString;
+import com.liskovsoft.sharedutils.querystringparser.UrlQueryStringFactory;
+import com.liskovsoft.sharedutils.rx.RxHelper;
+import com.liskovsoft.smartyoutubetv2.common.R;
+import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.BasePlayerController;
+import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.SecondSubtitles;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
+import com.liskovsoft.smartyoutubetv2.common.prefs.SecondSubtitlesData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.common.DataChangeBase.OnDataChange;
+import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages;
+
+import java.text.Collator;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.regex.Pattern;
+
+import io.reactivex.disposables.Disposable;
+
+/**
+ * Second subtitles, in another language, shown under the subtitles the player shows (see SecondSubtitles, SecondSubtitlesData):
+ * the video's own captions in that language, or YouTube's translation of the first subtitles into it. Not on live streams.
+ */
+public class SecondSubtitlesController extends BasePlayerController implements OnDataChange {
+    private static final String TAG = SecondSubtitlesController.class.getSimpleName();
+    private static final String TYPE_ASR = "asr"; // automatic speech recognition
+    // YouTube translates a caption track's file into the language of this parameter (see TranslatedCaptionTrack)
+    private static final String PARAM_TRANSLATED = "tlang";
+    // The caption track's own language
+    private static final String PARAM_LANGUAGE = "lang";
+    // E.g. " (auto-generated)" after the language of automatic captions
+    private static final Pattern AUTO_PATTERN = Pattern.compile(" \\(.*\\)$");
+    // After the name of automatic captions and translations (see TranslatedCaptionTrack#TRANSLATE_MARKER)
+    private static final String MARKER = "*";
+    private SecondSubtitlesData mData;
+    private String mVideoId;
+    // Of mVideoId, as the player has them
+    @Nullable
+    private List<MediaSubtitle> mSubtitles;
+    private boolean mIsLive;
+    // Of mVideoId's formats: sent with the request, as the player's (see SecondSubtitles#load)
+    @Nullable
+    private String mVisitorCookie;
+    // The subtitles the player shows, as their track names them (see Format#language), null when not known
+    @Nullable
+    private String mFirstLanguage;
+    // Of the second subtitles shown or loading: the first's language and theirs. Null for none.
+    @Nullable
+    private String mKey;
+    // Of mKey, null till loaded
+    @Nullable
+    private Subtitle mLoaded;
+    private Disposable mLoadAction;
+
+    /**
+     * A language the second subtitles can be shown in
+     */
+    public static final class Language {
+        /**
+         * YouTube's code, e.g. "de"
+         */
+        @NonNull
+        public final String code;
+        /**
+         * As YouTube names it, e.g. "German"
+         */
+        @NonNull
+        public final String name;
+
+        Language(@NonNull String code, @NonNull String name) {
+            this.code = code;
+            this.name = name;
+        }
+    }
+
+    /**
+     * What the second subtitles are loaded from
+     */
+    @VisibleForTesting
+    static final class Source {
+        final String url;
+        final String mimeType;
+
+        Source(String url, String mimeType) {
+            this.url = url;
+            this.mimeType = mimeType;
+        }
+    }
+
+    @Override
+    public void onInit() {
+        mData = SecondSubtitlesData.instance(getContext());
+        mData.setOnChange(this);
+    }
+
+    /**
+     * Call before the player opens the video, after the subtitles another client was asked for are in (see
+     * SubtitlesLookupController#onFormatInfo)
+     */
+    public void onFormatInfo(Video video, MediaItemFormatInfo formatInfo) {
+        if (!Helpers.equals(mVideoId, video.videoId)) {
+            reset(video.videoId);
+        }
+
+        mSubtitles = formatInfo.getSubtitles();
+        mIsLive = formatInfo.isLive();
+        mVisitorCookie = formatInfo.getVisitorCookie();
+        update(false);
+    }
+
+    @Override
+    public void onNewVideo(Video item) {
+        // Another video: the second subtitles of the one before aren't shown under its subtitles
+        if (item == null || !Helpers.equals(item.videoId, mVideoId)) {
+            reset(null);
+        }
+    }
+
+    @Override
+    public void onTrackChanged(FormatItem track) {
+        // Not a metadata track (e.g. emsg), taken for a subtitle one (see ExoFormatItem#getType): it has no language
+        if (track != null && track.getType() == FormatItem.TYPE_SUBTITLE && track.getLanguage() != null) {
+            mFirstLanguage = track.getLanguage();
+            update(false);
+        }
+    }
+
+    @Override
+    public void onEngineInitialized() {
+        // A new player view
+        apply();
+    }
+
+    @Override
+    public void onDataChange() {
+        // Picked again after they failed to load: loaded again
+        update(true);
+    }
+
+    /**
+     * The languages the video's second subtitles can be in, by name
+     */
+    public List<Language> getLanguages() {
+        return listLanguages(mSubtitles);
+    }
+
+    private void reset(@Nullable String videoId) {
+        RxHelper.disposeActions(mLoadAction);
+        mVideoId = videoId;
+        mSubtitles = null;
+        mIsLive = false;
+        mVisitorCookie = null;
+        mFirstLanguage = null;
+        mKey = null;
+        mLoaded = null;
+        apply();
+    }
+
+    /**
+     * @param retry second subtitles that failed to load are loaded again
+     */
+    private void update(boolean retry) {
+        String language = mData != null ? mData.getLanguage() : null;
+        Source source = mIsLive ? null : findSource(mSubtitles, mFirstLanguage, language);
+
+        if (source == null) {
+            if (mKey != null) {
+                RxHelper.disposeActions(mLoadAction);
+                mKey = null;
+                mLoaded = null;
+                apply();
+            }
+
+            return;
+        }
+
+        // The video's loaded again (e.g. the error fixer's reload): the second subtitles are the same, with other URLs
+        String key = mFirstLanguage + "|" + language;
+
+        if (key.equals(mKey) && (mLoaded != null || RxHelper.isAnyActionRunning(mLoadAction) || !retry)) {
+            return;
+        }
+
+        RxHelper.disposeActions(mLoadAction);
+
+        // Not under other first subtitles than theirs
+        if (!key.equals(mKey) && mLoaded != null) {
+            mLoaded = null;
+            apply();
+        }
+
+        mKey = key;
+        String videoId = mVideoId;
+        String visitorCookie = mVisitorCookie;
+        Context context = getContext();
+
+        mLoadAction = RxHelper.fromCallable(() -> SecondSubtitles.load(source.url, source.mimeType, visitorCookie))
+                .subscribe(subtitle -> {
+                    Log.d(TAG, "%s: %s second subtitle events", videoId, subtitle.getEventTimeCount());
+                    mLoaded = subtitle;
+                    apply();
+                }, error -> {
+                    // E.g. "HTTP 429 (www.youtube.com)": YouTube's rate limit of translated subtitles
+                    String reason = ErrorMessages.describe(error);
+                    Log.e(TAG, "%s: can't load the second subtitles: %s", videoId, reason);
+
+                    if (context != null) {
+                        MessageHelpers.showMessage(context, context.getString(R.string.second_subtitles_failed, reason));
+                    }
+                });
+    }
+
+    private void apply() {
+        PlaybackView player = getPlayer();
+
+        if (player != null) {
+            player.setSecondSubtitles(mLoaded);
+        }
+    }
+
+    /**
+     * Where the second subtitles in the language are loaded from, null for none
+     *
+     * @param firstLanguage the subtitles the player shows, as their track names them (see Format#language)
+     * @param language YouTube's code of the second subtitles' language, null when off
+     */
+    @VisibleForTesting
+    @Nullable
+    static Source findSource(@Nullable List<MediaSubtitle> subtitles, @Nullable String firstLanguage, @Nullable String language) {
+        if (subtitles == null || firstLanguage == null || language == null) {
+            return null;
+        }
+
+        MediaSubtitle first = findFirst(subtitles, firstLanguage);
+
+        // Shown already
+        if (first == null || first.getBaseUrl() == null || isSameLanguage(first.getLanguageCode(), language)) {
+            return null;
+        }
+
+        // The video's own in that language: written by people, not translated
+        for (MediaSubtitle subtitle : subtitles) {
+            if (subtitle != first && subtitle.getBaseUrl() != null && !isTranslation(subtitle) && !TYPE_ASR.equals(subtitle.getType())
+                    && language.equalsIgnoreCase(subtitle.getLanguageCode())) {
+                return new Source(subtitle.getBaseUrl(), subtitle.getMimeType());
+            }
+        }
+
+        // The first's translation: the same lines, at the same times
+        if (first.isTranslatable()) {
+            return new Source(translate(first.getBaseUrl(), language), first.getMimeType());
+        }
+
+        // Any other in that language, e.g. the translation of the automatic captions
+        for (MediaSubtitle subtitle : subtitles) {
+            if (subtitle != first && subtitle.getBaseUrl() != null && language.equalsIgnoreCase(subtitle.getLanguageCode())) {
+                return new Source(subtitle.getBaseUrl(), subtitle.getMimeType());
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * The languages of the subtitles, each once, by name: the translations' and those of the video's own captions. A translation's
+     * name is the language's alone (e.g. "German"), a caption track's may say more (e.g. "English (United Kingdom)"). Automatic
+     * captions only for a language none of the others is in: an auto-dubbed video has them for each dub (e.g. de-DE beside the
+     * translation's de, both "German").
+     */
+    @VisibleForTesting
+    static List<Language> listLanguages(@Nullable List<MediaSubtitle> subtitles) {
+        if (subtitles == null) {
+            return Collections.emptyList();
+        }
+
+        Map<String, Language> languages = new LinkedHashMap<>();
+        List<MediaSubtitle> automatic = new ArrayList<>();
+
+        for (MediaSubtitle subtitle : subtitles) {
+            if (TYPE_ASR.equals(subtitle.getType()) && !isTranslation(subtitle)) {
+                automatic.add(subtitle);
+            } else {
+                addLanguage(languages, subtitle);
+            }
+        }
+
+        for (MediaSubtitle subtitle : automatic) {
+            String code = subtitle.getLanguageCode();
+
+            if (code != null && !containsMainLanguage(languages, code)) {
+                addLanguage(languages, subtitle);
+            }
+        }
+
+        List<Language> result = new ArrayList<>(languages.values());
+        Collator collator = Collator.getInstance();
+        Collections.sort(result, (language1, language2) -> collator.compare(language1.name, language2.name));
+
+        return result;
+    }
+
+    /**
+     * A translation's name over a caption track's
+     */
+    private static void addLanguage(Map<String, Language> languages, MediaSubtitle subtitle) {
+        String code = subtitle.getLanguageCode();
+        String name = getName(subtitle);
+
+        if (TextUtils.isEmpty(code) || TextUtils.isEmpty(name)) {
+            return;
+        }
+
+        String key = code.toLowerCase(Locale.ROOT);
+
+        if (!languages.containsKey(key) || isTranslation(subtitle)) {
+            languages.put(key, new Language(code, name));
+        }
+    }
+
+    private static boolean containsMainLanguage(Map<String, Language> languages, String code) {
+        for (Language language : languages.values()) {
+            if (mainLanguageOf(language.code).equals(mainLanguageOf(code))) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * E.g. "de" of "de-DE"
+     */
+    private static String mainLanguageOf(String code) {
+        return code.replace('_', '-').toLowerCase(Locale.ROOT).split("-")[0];
+    }
+
+    /**
+     * The one the player shows: its track has its name (see YouTubeMPDBuilder, SabrManifestParser)
+     */
+    @Nullable
+    private static MediaSubtitle findFirst(List<MediaSubtitle> subtitles, String firstLanguage) {
+        for (MediaSubtitle subtitle : subtitles) {
+            String name = subtitle.getName() != null ? subtitle.getName() : subtitle.getLanguageCode();
+
+            if (firstLanguage.equals(Util.normalizeLanguageCode(name))) {
+                return subtitle;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * The track's file translated into the language. Not into its own language: that's a mess (see
+     * TranslatedCaptionTrack#getBaseUrl), it's the file itself.
+     */
+    private static String translate(String url, String language) {
+        UrlQueryString query = UrlQueryStringFactory.parse(url);
+        String ownLanguage = query.get(PARAM_LANGUAGE);
+        query.remove(PARAM_TRANSLATED);
+
+        if (!isSameLanguage(ownLanguage, language)) {
+            query.set(PARAM_TRANSLATED, language);
+        }
+
+        return query.toString();
+    }
+
+    private static boolean isTranslation(MediaSubtitle subtitle) {
+        String url = subtitle.getBaseUrl();
+        return url != null && url.contains(PARAM_TRANSLATED + "=");
+    }
+
+    /**
+     * The language without the marker of automatic captions and translations, or " (auto-generated)"
+     */
+    @Nullable
+    private static String getName(MediaSubtitle subtitle) {
+        String name = subtitle.getName();
+
+        if (name == null) {
+            return null;
+        }
+
+        if (name.endsWith(MARKER)) {
+            name = name.substring(0, name.length() - MARKER.length());
+        }
+
+        if (TYPE_ASR.equals(subtitle.getType()) && !isTranslation(subtitle)) {
+            name = AUTO_PATTERN.matcher(name).replaceFirst("");
+        }
+
+        return name.trim();
+    }
+
+    /**
+     * E.g. "en" and "en-GB" are, "zh-Hans" and "zh-Hant" aren't
+     */
+    @VisibleForTesting
+    static boolean isSameLanguage(@Nullable String language1, @Nullable String language2) {
+        if (language1 == null || language2 == null) {
+            return false;
+        }
+
+        String tag1 = language1.replace('_', '-').toLowerCase(Locale.ROOT);
+        String tag2 = language2.replace('_', '-').toLowerCase(Locale.ROOT);
+
+        if (tag1.equals(tag2)) {
+            return true;
+        }
+
+        String main1 = mainLanguageOf(tag1);
+        String main2 = mainLanguageOf(tag2);
+
+        return main1.equals(main2) && (tag1.equals(main1) || tag2.equals(main2));
+    }
+}

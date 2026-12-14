@@ -1500,6 +1500,8 @@
     <string name="mute_censored_words_desc">يكتم الكلمات التي تعرضها الترجمة التلقائية في YouTube بالشكل [ __ ]، سواء كانت الترجمة مفعّلة أم لا. فقط في الفيديوهات ذات الترجمة التلقائية.</string>
     <string name="subtitle_sentences">جملة واحدة في كل مرة</string>
     <string name="subtitle_sentences_desc">يعرض كل جملة كاملة، من بدايتها حتى تبدأ التالية. تُقسَّم الترجمة التلقائية بلا علامات ترقيم عند التوقفات. ليس في البث المباشر.</string>
+    <string name="second_subtitles">ترجمة ثانية</string>
+    <string name="second_subtitles_failed">تعذّر تحميل الترجمة الثانية: %s</string>
     <string name="caption_styles">ألوان الترجمة وموضعها</string>
     <string name="caption_styles_desc">يعرض الألوان والخط المائل والمواضع التي أُعطيت للترجمة، مثل لون لكل متحدث. يعمل تلقائيًا للترجمات التي تحتويها.</string>
     <string name="player_end_screen">عرض بطاقات الشاشة الختامية</string>

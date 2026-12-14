@@ -1431,6 +1431,8 @@
     <string name="mute_censored_words_desc">Dezactivează sunetul cuvintelor pe care subtitrările automate YouTube le afișează ca [ __ ], cu subtitrările activate sau nu. Doar la videoclipurile cu subtitrări automate.</string>
     <string name="subtitle_sentences">O propoziție pe rând</string>
     <string name="subtitle_sentences_desc">Afișează fiecare propoziție întreagă, de la început până începe următoarea. Subtitrările automate fără punctuație sunt împărțite la pauze. Nu la transmisiuni live.</string>
+    <string name="second_subtitles">Subtitrări secundare</string>
+    <string name="second_subtitles_failed">Subtitrările secundare nu pot fi încărcate: %s</string>
     <string name="caption_styles">Culorile și poziția subtitrărilor</string>
     <string name="caption_styles_desc">Afișează culorile, cursivele și pozițiile date subtitrărilor, ca o culoare pentru fiecare vorbitor. Activat singur pentru subtitrările care le au.</string>
     <string name="player_end_screen">Arată cardurile ecranului final</string>

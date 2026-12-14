@@ -1410,6 +1410,8 @@
     <string name="mute_censored_words_desc">YouTube के ऑटोमैटिक कैप्शन जिन शब्दों को [ __ ] के रूप में दिखाते हैं, उन्हें म्यूट करता है, चाहे सबटाइटल चालू हों या बंद। केवल ऑटोमैटिक कैप्शन वाले वीडियो पर।</string>
     <string name="subtitle_sentences">एक बार में एक वाक्य</string>
     <string name="subtitle_sentences_desc">हर वाक्य पूरा दिखाता है, उसके शुरू होने से अगले के शुरू होने तक। बिना विराम चिह्नों के स्वचालित उपशीर्षक रुकावटों पर बाँटे जाते हैं। लाइव स्ट्रीम में नहीं।</string>
+    <string name="second_subtitles">दूसरे उपशीर्षक</string>
+    <string name="second_subtitles_failed">दूसरे उपशीर्षक लोड नहीं हो सकते: %s</string>
     <string name="caption_styles">उपशीर्षकों के रंग और जगह</string>
     <string name="caption_styles_desc">उपशीर्षकों को दिए गए रंग, इटैलिक और जगहें दिखाता है, जैसे हर वक्ता का एक रंग। जिन उपशीर्षकों में ये हों, उनके लिए अपने आप चालू।</string>
     <string name="player_end_screen">एंड स्क्रीन कार्ड दिखाएँ</string>

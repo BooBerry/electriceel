@@ -1351,6 +1351,9 @@
     <string name="mute_censored_words_desc">Mutes the words YouTube\'s automatic captions show as [ __ ], with subtitles on or off. Only on videos with automatic captions.</string>
     <string name="subtitle_sentences">One sentence at a time</string>
     <string name="subtitle_sentences_desc">Shows each sentence whole, from when it starts until the next one does. Automatic captions without punctuation are split at the pauses. Not on live streams.</string>
+    <string name="second_subtitles">Second subtitles</string>
+    <!-- Why and the server's host, e.g. "HTTP 429 (www.youtube.com)" -->
+    <string name="second_subtitles_failed">Can\'t load the second subtitles: %s</string>
     <string name="caption_styles">Caption colors and placement</string>
     <string name="caption_styles_desc">Shows the colors, italics and places captions were given, such as a color per speaker. On by itself for captions that have them.</string>
     <string name="player_end_screen">Show end screen cards</string>

@@ -141,6 +141,7 @@ public class VideoLoaderController extends BasePlayerController {
     private SuggestionsController mSuggestionsController;
     private ErrorFixerController mErrorFixerController;
     private CensoredWordsController mCensoredWordsController;
+    private SecondSubtitlesController mSecondSubtitlesController;
     private EndScreenController mEndScreenController;
     private SubtitlesLookupController mSubtitlesLookupController;
     private VideoStateController mVideoStateController;
@@ -363,6 +364,7 @@ public class VideoLoaderController extends BasePlayerController {
         mSuggestionsController = getController(SuggestionsController.class);
         mErrorFixerController = getController(ErrorFixerController.class);
         mCensoredWordsController = getController(CensoredWordsController.class);
+        mSecondSubtitlesController = getController(SecondSubtitlesController.class);
         mEndScreenController = getController(EndScreenController.class);
         mVideoStateController = getController(VideoStateController.class);
         mSubtitlesLookupController = getController(SubtitlesLookupController.class);
@@ -996,6 +998,7 @@ public class VideoLoaderController extends BasePlayerController {
         // Before the others read the subtitles: the ones another client was asked for when the client's answer had none
         mSubtitlesLookupController.onFormatInfo(video, formatInfo, mFormatClient);
         VideoStarts.timeOpenStep(VideoStarts.STAGE_CENSORED_WORDS, null, () -> mCensoredWordsController.onFormatInfo(video, formatInfo));
+        mSecondSubtitlesController.onFormatInfo(video, formatInfo);
         VideoStarts.timeOpenStep(VideoStarts.STAGE_END_SCREEN, null, () -> mEndScreenController.onFormatInfo(video, formatInfo));
 
         // Fix stretched video for a couple milliseconds (before the onVideoSizeChanged gets called)
