@@ -1331,6 +1331,8 @@
   <string name="mute_censored_words_desc">ადუმებს სიტყვებს, რომლებსაც YouTube-ის ავტომატური სუბტიტრები აჩვენებს როგორც [ __ ], სუბტიტრები ჩართული იქნება თუ არა. მხოლოდ ავტომატური სუბტიტრების მქონე ვიდეოებზე.</string>
   <string name="subtitle_sentences">თითო წინადადება</string>
   <string name="subtitle_sentences_desc">აჩვენებს თითოეულ წინადადებას მთლიანად, მისი დაწყებიდან შემდეგის დაწყებამდე. პუნქტუაციის გარეშე ავტოსუბტიტრები პაუზებზე იყოფა. არა პირდაპირ ეთერში.</string>
+  <string name="second_subtitles">მეორე სუბტიტრები</string>
+  <string name="second_subtitles_failed">მეორე სუბტიტრების ჩატვირთვა ვერ ხერხდება: %s</string>
   <string name="caption_styles">სუბტიტრების ფერები და მდებარეობა</string>
   <string name="caption_styles_desc">აჩვენებს სუბტიტრების ფერებს, კურსივს და მდებარეობას, მაგ. ფერს თითოეული მოსაუბრისთვის. თავისით ირთვება, როცა სუბტიტრებს აქვს.</string>
   <string name="player_end_screen">დასასრულის ეკრანის ბარათების ჩვენება</string>

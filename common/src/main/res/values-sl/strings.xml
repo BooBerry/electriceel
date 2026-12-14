@@ -1022,6 +1022,8 @@
     <string name="mute_censored_words_desc">Utiša besede, ki jih samodejni podnapisi YouTuba prikažejo kot [ __ ], z vklopljenimi ali izklopljenimi podnapisi. Samo pri videoposnetkih s samodejnimi podnapisi.</string>
     <string name="subtitle_sentences">Ena poved naenkrat</string>
     <string name="subtitle_sentences_desc">Pokaže vsako poved celo, od njenega začetka do začetka naslednje. Samodejni podnapisi brez ločil se delijo ob premorih. Ne pri prenosih v živo.</string>
+    <string name="second_subtitles">Drugi podnapisi</string>
+    <string name="second_subtitles_failed">Drugih podnapisov ni mogoče naložiti: %s</string>
     <string name="caption_styles">Barve in položaj podnapisov</string>
     <string name="caption_styles_desc">Pokaže barve, ležeči tisk in položaje podnapisov, kot je barva za vsakega govorca. Vklopljeno samo od sebe za podnapise, ki jih imajo.</string>
     <string name="player_end_screen">Prikaži kartice končnega zaslona</string>

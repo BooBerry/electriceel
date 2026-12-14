@@ -1025,6 +1025,8 @@
     <string name="mute_censored_words_desc">Utišava riječi koje YouTubeovi automatski titlovi prikazuju kao [ __ ], s uključenim ili isključenim titlovima. Samo na videima s automatskim titlovima.</string>
     <string name="subtitle_sentences">Jedna rečenica odjednom</string>
     <string name="subtitle_sentences_desc">Prikazuje svaku rečenicu cijelu, od njezina početka do početka sljedeće. Automatski podnaslovi bez interpunkcije dijele se na stankama. Ne kod prijenosa uživo.</string>
+    <string name="second_subtitles">Drugi podnaslovi</string>
+    <string name="second_subtitles_failed">Drugi podnaslovi ne mogu se učitati: %s</string>
     <string name="caption_styles">Boje i položaj podnaslova</string>
     <string name="caption_styles_desc">Prikazuje boje, kurziv i položaje podnaslova, poput boje za svakog govornika. Uključeno samo od sebe za podnaslove koji ih imaju.</string>
     <string name="player_end_screen">Prikaži kartice završnog zaslona</string>

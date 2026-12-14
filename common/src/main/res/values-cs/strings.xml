@@ -1452,6 +1452,8 @@
     <string name="mute_censored_words_desc">Ztlumí slova, která automatické titulky YouTube zobrazují jako [ __ ], se zapnutými i vypnutými titulky. Jen u videí s automatickými titulky.</string>
     <string name="subtitle_sentences">Jedna věta najednou</string>
     <string name="subtitle_sentences_desc">Ukazuje každou větu celou, od jejího začátku do začátku další. Automatické titulky bez interpunkce se dělí v pauzách. Ne u živých přenosů.</string>
+    <string name="second_subtitles">Druhé titulky</string>
+    <string name="second_subtitles_failed">Druhé titulky nelze načíst: %s</string>
     <string name="caption_styles">Barvy a umístění titulků</string>
     <string name="caption_styles_desc">Ukazuje barvy, kurzívu a umístění titulků, třeba barvu pro každého mluvčího. Zapne se samo u titulků, které je mají.</string>
     <string name="player_end_screen">Zobrazit karty závěrečné obrazovky</string>

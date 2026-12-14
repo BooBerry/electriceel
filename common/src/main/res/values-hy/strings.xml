@@ -1007,6 +1007,8 @@
     <string name="mute_censored_words_desc">Խլացնում է այն բառերը, որոնք YouTube-ի ավտոմատ ենթագրերը ցույց են տալիս որպես [ __ ], ենթագրերը միացված լինեն, թե ոչ։ Միայն ավտոմատ ենթագրերով տեսանյութերում։</string>
     <string name="subtitle_sentences">Մեկ նախադասություն միանգամից</string>
     <string name="subtitle_sentences_desc">Ցույց է տալիս յուրաքանչյուր նախադասություն ամբողջությամբ՝ սկզբից մինչև հաջորդի սկիզբը։ Առանց կետադրության ավտոենթագրերը բաժանվում են դադարներում։ Ոչ ուղիղ եթերում։</string>
+    <string name="second_subtitles">Երկրորդ ենթագրեր</string>
+    <string name="second_subtitles_failed">Երկրորդ ենթագրերը հնարավոր չէ բեռնել: %s</string>
     <string name="caption_styles">Ենթագրերի գույները և դիրքը</string>
     <string name="caption_styles_desc">Ցույց է տալիս ենթագրերի գույները, շեղատառը և դիրքերը, օրինակ՝ մեկ գույն յուրաքանչյուր խոսողի համար։ Ինքն է միանում, երբ ենթագրերն ունեն դրանք։</string>
     <string name="player_end_screen">Ցույց տալ վերջնական էկրանի քարտերը</string>

@@ -1410,6 +1410,8 @@
     <string name="mute_censored_words_desc">Heq zërin e fjalëve që titrat automatike të YouTube i shfaqin si [ __ ], me titrat aktive ose jo. Vetëm te videot me titra automatike.</string>
     <string name="subtitle_sentences">Një fjali në një kohë</string>
     <string name="subtitle_sentences_desc">Shfaq çdo fjali të plotë, nga fillimi i saj deri te fillimi i tjetrës. Titrat automatike pa pikësim ndahen te pauzat. Jo në transmetime të drejtpërdrejta.</string>
+    <string name="second_subtitles">Titra të dyta</string>
+    <string name="second_subtitles_failed">Titrat e dyta nuk mund të ngarkohen: %s</string>
     <string name="caption_styles">Ngjyrat dhe vendi i titrave</string>
     <string name="caption_styles_desc">Shfaq ngjyrat, shkrimin e pjerrët dhe vendet e titrave, si një ngjyrë për çdo folës. Aktivizohet vetë për titrat që i kanë.</string>
     <string name="player_end_screen">Shfaq kartat e ekranit përfundimtar</string>
