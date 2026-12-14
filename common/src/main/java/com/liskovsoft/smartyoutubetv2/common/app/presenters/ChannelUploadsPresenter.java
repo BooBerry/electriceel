@@ -32,7 +32,6 @@ import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager.OnError;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager.OnMediaGroup;
 import com.liskovsoft.smartyoutubetv2.common.misc.PlaylistOrderKeeper;
 import com.liskovsoft.smartyoutubetv2.common.misc.PlaylistSearch;
-import com.liskovsoft.smartyoutubetv2.common.misc.SectionSearch;
 import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages;
 
 import io.reactivex.Observable;
@@ -283,7 +282,8 @@ public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> i
 
         Observable<MediaGroup> continuation;
 
-        continuation = HiddenVideoResolver.resolveGroup(getContext(), getContentService().continueGroupObserve(mediaGroup), group.getSection());
+        continuation = HiddenVideoResolver.resolveGroup(getContext(), markShorts(getContentService().continueGroupObserve(mediaGroup)),
+                group.getSection());
 
         mScrollAction = continuation
                 .subscribe(
@@ -325,7 +325,7 @@ public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> i
         getView().showProgressBar(true);
 
         // The uploads group has no sidebar section (see update(MediaGroup))
-        mUpdateAction = HiddenVideoResolver.resolveGroup(getContext(), group, null)
+        mUpdateAction = HiddenVideoResolver.resolveGroup(getContext(), markShorts(group), null)
                 .subscribe(
                         this::update,
                         error -> {
@@ -475,6 +475,18 @@ public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> i
     }
 
     /**
+     * The pages of a playlist with the Videos/Shorts toggle (see hasKindToggle) tell their shorts as the grids of Watch later do: the
+     * ones nothing marks too, as YouTube serves them (see ContentService.markShortsObserve). Not the others: they show both kinds.
+     */
+    private Observable<MediaGroup> markShorts(Observable<MediaGroup> pages) {
+        if (pages == null || !hasKindToggle()) {
+            return pages;
+        }
+
+        return pages.concatMap(page -> getContentService().markShortsObserve(page));
+    }
+
+    /**
      * The playlist shown shows its shorts, not its videos (see toggleKind). Its videos at first, each playlist's kind kept while the
      * app runs.
      */
@@ -544,7 +556,7 @@ public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> i
         List<Video> result = new ArrayList<>();
 
         for (Video video : videos) {
-            if (SectionSearch.isShort(video) == kind) {
+            if (video.isShorts == kind) {
                 result.add(video);
             }
         }

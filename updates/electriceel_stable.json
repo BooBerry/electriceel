@@ -1,16 +1,32 @@
 {
   "package": {
     "downloadUrlList_arm64-v8a": [
-      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.80.9.4/ElectricEel_stable_32.80.9.4_arm64-v8a.apk",
-      "https://updates.electric-eel.org/releases/download/32.80.9.4/ElectricEel_stable_32.80.9.4_arm64-v8a.apk"
+      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.80.9.5/ElectricEel_stable_32.80.9.5_arm64-v8a.apk",
+      "https://updates.electric-eel.org/releases/download/32.80.9.5/ElectricEel_stable_32.80.9.5_arm64-v8a.apk"
     ],
     "downloadUrlList_armeabi-v7a": [
-      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.80.9.4/ElectricEel_stable_32.80.9.4_armeabi-v7a.apk",
-      "https://updates.electric-eel.org/releases/download/32.80.9.4/ElectricEel_stable_32.80.9.4_armeabi-v7a.apk"
+      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.80.9.5/ElectricEel_stable_32.80.9.5_armeabi-v7a.apk",
+      "https://updates.electric-eel.org/releases/download/32.80.9.5/ElectricEel_stable_32.80.9.5_armeabi-v7a.apk"
     ],
     "downloadUrlList": [
-      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.80.9.4/ElectricEel_stable_32.80.9.4_armeabi-v7a.apk",
-      "https://updates.electric-eel.org/releases/download/32.80.9.4/ElectricEel_stable_32.80.9.4_armeabi-v7a.apk"
+      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.80.9.5/ElectricEel_stable_32.80.9.5_armeabi-v7a.apk",
+      "https://updates.electric-eel.org/releases/download/32.80.9.5/ElectricEel_stable_32.80.9.5_armeabi-v7a.apk"
+    ]
+  },
+  "32.80.9.5": {
+    "versionCode": 2461,
+    "changelog": [
+      "Merged Improve Auto Frame Rate and add seamless (QMS) frame rate support (PR #149)",
+      "Implemented Make Watched videos disappear instantly from the Home rows #193",
+      "Implemented Make everything instant hides #194",
+      "Implemented Add search to Channels and Subscriptions #195",
+      "Implemented Add search for Watch later #196",
+      "Implemented Add search for My videos #197",
+      "Implemented Change History and My videos from rows to a grid with a toggle #198",
+      "Implemented Add multiple connections to downloads that take more than 60s #199",
+      "Implemented Make the changelog per version instead of combined #200",
+      "Implemented High CPU usage and box overheating during playback (player screen keeps redrawing) #201",
+      "Fixed UI changed after login #202"
     ]
   },
   "32.80.9.4": {

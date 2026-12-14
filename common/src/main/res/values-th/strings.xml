@@ -1003,6 +1003,8 @@
     <string name="mute_censored_words_desc">ปิดเสียงคำที่คำบรรยายอัตโนมัติของ YouTube แสดงเป็น [ __ ] ไม่ว่าจะเปิดหรือปิดคำบรรยาย เฉพาะวิดีโอที่มีคำบรรยายอัตโนมัติ</string>
     <string name="subtitle_sentences">ทีละประโยค</string>
     <string name="subtitle_sentences_desc">แสดงแต่ละประโยคเต็ม ตั้งแต่เริ่มจนถึงประโยคถัดไปเริ่ม คำบรรยายอัตโนมัติที่ไม่มีเครื่องหมายวรรคตอนจะแบ่งตามช่วงหยุด ไม่ใช้กับไลฟ์สตรีม</string>
+    <string name="second_subtitles">คำบรรยายที่สอง</string>
+    <string name="second_subtitles_failed">โหลดคำบรรยายที่สองไม่ได้: %s</string>
     <string name="caption_styles">สีและตำแหน่งของคำบรรยาย</string>
     <string name="caption_styles_desc">แสดงสี ตัวเอียง และตำแหน่งที่กำหนดให้คำบรรยาย เช่น สีต่อผู้พูด เปิดเองสำหรับคำบรรยายที่มี</string>
     <string name="player_end_screen">แสดงการ์ดหน้าจอตอนจบ</string>

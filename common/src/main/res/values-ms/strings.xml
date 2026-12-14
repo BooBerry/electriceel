@@ -1324,6 +1324,8 @@
     <string name="mute_censored_words_desc">Menyenyapkan perkataan yang ditunjukkan oleh sari kata automatik YouTube sebagai [ __ ], dengan sari kata hidup atau mati. Hanya pada video dengan sari kata automatik.</string>
     <string name="subtitle_sentences">Satu ayat pada satu masa</string>
     <string name="subtitle_sentences_desc">Menunjukkan setiap ayat penuh, dari mula hingga ayat seterusnya bermula. Sari kata automatik tanpa tanda baca dipisahkan pada jeda. Bukan pada strim langsung.</string>
+    <string name="second_subtitles">Sari kata kedua</string>
+    <string name="second_subtitles_failed">Sari kata kedua tidak dapat dimuatkan: %s</string>
     <string name="caption_styles">Warna dan kedudukan sari kata</string>
     <string name="caption_styles_desc">Menunjukkan warna, huruf condong dan kedudukan yang diberi kepada sari kata, seperti warna bagi setiap penutur. Hidup sendiri untuk sari kata yang memilikinya.</string>
     <string name="player_end_screen">Tunjukkan kad skrin akhir</string>

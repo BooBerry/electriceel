@@ -1391,6 +1391,8 @@
     <string name="mute_censored_words_desc">無論字幕是否開啟，都會將 YouTube 自動字幕顯示為 [ __ ] 的字詞靜音。僅適用於有自動字幕的影片。</string>
     <string name="subtitle_sentences">一次一句</string>
     <string name="subtitle_sentences_desc">完整顯示每一句，從開始一直到下一句開始。沒有標點的自動字幕會在停頓處分句。直播中不適用。</string>
+    <string name="second_subtitles">第二字幕</string>
+    <string name="second_subtitles_failed">無法載入第二字幕：%s</string>
     <string name="caption_styles">字幕顏色和位置</string>
     <string name="caption_styles_desc">顯示字幕設定的顏色、斜體和位置，例如每位說話者一種顏色。字幕含有這些時會自動開啟。</string>
     <string name="player_end_screen">顯示片尾卡片</string>

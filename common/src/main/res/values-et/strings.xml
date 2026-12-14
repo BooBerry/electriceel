@@ -1412,6 +1412,8 @@
     <string name="mute_censored_words_desc">Vaigistab sõnad, mida YouTube\'i automaatsed subtiitrid näitavad kujul [ __ ], subtiitrid sees või väljas. Ainult automaatsete subtiitritega videotes.</string>
     <string name="subtitle_sentences">Üks lause korraga</string>
     <string name="subtitle_sentences_desc">Näitab iga lauset tervikuna selle algusest järgmise alguseni. Kirjavahemärkideta automaatsed subtiitrid jagatakse pausidest. Mitte otseülekannetes.</string>
+    <string name="second_subtitles">Teised subtiitrid</string>
+    <string name="second_subtitles_failed">Teisi subtiitreid ei saa laadida: %s</string>
     <string name="caption_styles">Subtiitrite värvid ja asukoht</string>
     <string name="caption_styles_desc">Näitab subtiitritele antud värve, kaldkirja ja asukohti, näiteks värvi iga kõneleja kohta. Ise sees, kui subtiitritel neid on.</string>
     <string name="player_end_screen">Näita lõpukuva kaarte</string>

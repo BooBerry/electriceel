@@ -1457,6 +1457,8 @@
     <string name="mute_censored_words_desc">Заглушає слова, які автоматичні субтитри YouTube показують як [ __ ], із субтитрами чи без. Лише для відео з автоматичними субтитрами.</string>
     <string name="subtitle_sentences">По одному реченню</string>
     <string name="subtitle_sentences_desc">Показує кожне речення повністю, від його початку до початку наступного. Автосубтитри без пунктуації діляться за паузами. Не для трансляцій.</string>
+    <string name="second_subtitles">Другі субтитри</string>
+    <string name="second_subtitles_failed">Не вдається завантажити другі субтитри: %s</string>
     <string name="caption_styles">Кольори й положення субтитрів</string>
     <string name="caption_styles_desc">Показує кольори, курсив і положення субтитрів, наприклад свій колір для кожного мовця. Вмикається само для субтитрів, де вони є.</string>
     <string name="player_end_screen">Показувати кінцеві заставки</string>

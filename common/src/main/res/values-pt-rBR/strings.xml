@@ -1320,6 +1320,8 @@
     <string name="mute_censored_words_desc">Silencia as palavras que as legendas automáticas do YouTube mostram como [ __ ], com as legendas ativadas ou não. Só em vídeos com legendas automáticas.</string>
     <string name="subtitle_sentences">Uma frase de cada vez</string>
     <string name="subtitle_sentences_desc">Mostra cada frase inteira, de quando começa até a próxima começar. Legendas automáticas sem pontuação são divididas nas pausas. Não em transmissões ao vivo.</string>
+    <string name="second_subtitles">Legendas secundárias</string>
+    <string name="second_subtitles_failed">Não é possível carregar as legendas secundárias: %s</string>
     <string name="caption_styles">Cores e posição das legendas</string>
     <string name="caption_styles_desc">Mostra as cores, o itálico e as posições das legendas, como uma cor por pessoa falando. Ativado sozinho nas legendas que os têm.</string>
     <string name="player_end_screen">Mostrar cards da tela final</string>

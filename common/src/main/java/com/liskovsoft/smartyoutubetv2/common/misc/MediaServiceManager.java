@@ -216,11 +216,11 @@ public class MediaServiceManager implements OnAccountChange {
                 );
     }
 
-    private void loadChannelRows(Video item, OnMediaGroupList onMediaGroupList) {
-        loadChannelRows(item, onMediaGroupList, null, null);
-    }
-
-    private void loadChannelRows(Video item, OnMediaGroupList onMediaGroupList, OnError onError, OnComplete onComplete) {
+    /**
+     * @param isShown the rows are shown (see loadChannelPresenter): the page of a playlist with the Videos/Shorts toggle tells its shorts,
+     *                which waits for YouTube's answers (see ContentService.markShortsObserve). Not for a look-up of the playlist's id.
+     */
+    private void loadChannelRows(Video item, OnMediaGroupList onMediaGroupList, OnError onError, OnComplete onComplete, boolean isShown) {
         if (item == null) {
             return;
         }
@@ -231,6 +231,12 @@ public class MediaServiceManager implements OnAccountChange {
                 mContentService.getChannelObserve(item.mediaItem) : mContentService.getChannelObserve(item.channelId);
         // A playlist opened as a channel, e.g. a card of the Playlists section
         Observable<List<MediaGroup>> observable = PlaylistOrderKeeper.beforeLoad(GlobalPreferences.context(), item.findPlaylistId(), channel);
+
+        // A playlist with the Videos/Shorts toggle: its page tells its shorts as its next pages do (see ChannelUploadsPresenter.markShorts)
+        if (isShown && PlaylistSearch.getSearchablePlaylistId(item) != null) {
+            observable = observable.concatMap(groups -> groups.isEmpty() || groups.get(0) == null ? Observable.just(groups) :
+                    mContentService.markShortsObserve(groups.get(0)).map(marked -> groups));
+        }
 
         // The rows are built without sidebar section (see ChannelPresenter, ChannelUploadsPresenter)
         mRowsAction = HiddenVideoResolver.resolveGroups(GlobalPreferences.context(), observable, null)
@@ -253,7 +259,10 @@ public class MediaServiceManager implements OnAccountChange {
     public void loadChannelPlaylist(Video item, OnMediaGroup callback) {
         loadChannelRows(
                 item,
-                mediaGroupList -> callback.onMediaGroup(mediaGroupList.get(0))
+                mediaGroupList -> callback.onMediaGroup(mediaGroupList.get(0)),
+                null,
+                null,
+                false
         );
     }
 
@@ -662,7 +671,7 @@ public class MediaServiceManager implements OnAccountChange {
             } else {
                 MessageHelpers.showMessage(context, "Unknown type of channel");
             }
-        }, error -> LoadingManager.showLoading(context, false), () -> LoadingManager.showLoading(context, false));
+        }, error -> LoadingManager.showLoading(context, false), () -> LoadingManager.showLoading(context, false), true);
     }
 
     private void setHistoryBroken(boolean isBroken) {

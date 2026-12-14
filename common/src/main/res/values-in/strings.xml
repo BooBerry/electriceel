@@ -1391,6 +1391,8 @@
     <string name="mute_censored_words_desc">Membisukan kata yang ditampilkan teks otomatis YouTube sebagai [ __ ], dengan teks aktif maupun nonaktif. Hanya pada video dengan teks otomatis.</string>
     <string name="subtitle_sentences">Satu kalimat sekaligus</string>
     <string name="subtitle_sentences_desc">Menampilkan setiap kalimat utuh, dari awal hingga kalimat berikutnya dimulai. Subtitle otomatis tanpa tanda baca dipisah di jeda. Tidak di siaran langsung.</string>
+    <string name="second_subtitles">Subtitle kedua</string>
+    <string name="second_subtitles_failed">Subtitle kedua tidak dapat dimuat: %s</string>
     <string name="caption_styles">Warna dan posisi subtitle</string>
     <string name="caption_styles_desc">Menampilkan warna, huruf miring, dan posisi yang diberikan pada subtitle, seperti warna per pembicara. Aktif sendiri untuk subtitle yang memilikinya.</string>
     <string name="player_end_screen">Tampilkan kartu layar akhir</string>

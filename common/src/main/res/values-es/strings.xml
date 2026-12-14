@@ -1241,6 +1241,8 @@
     <string name="mute_censored_words_desc">Silencia las palabras que los subtítulos automáticos de YouTube muestran como [ __ ], con los subtítulos activados o no. Solo en vídeos con subtítulos automáticos.</string>
     <string name="subtitle_sentences">Una frase cada vez</string>
     <string name="subtitle_sentences_desc">Muestra cada frase entera, desde que empieza hasta que empieza la siguiente. Los subtítulos automáticos sin puntuación se cortan en las pausas. No en directos.</string>
+    <string name="second_subtitles">Subtítulos secundarios</string>
+    <string name="second_subtitles_failed">No se pueden cargar los subtítulos secundarios: %s</string>
     <string name="caption_styles">Colores y posición de los subtítulos</string>
     <string name="caption_styles_desc">Muestra los colores, la cursiva y las posiciones de los subtítulos, como un color por hablante. Activado solo en los subtítulos que los tienen.</string>
     <string name="player_end_screen">Mostrar tarjetas de pantalla final</string>

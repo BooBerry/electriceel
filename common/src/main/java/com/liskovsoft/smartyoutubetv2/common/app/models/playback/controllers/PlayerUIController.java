@@ -62,6 +62,7 @@ import com.liskovsoft.smartyoutubetv2.common.misc.SubscriptionsManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerClockData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.SearchData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.SecondSubtitlesData;
 import com.liskovsoft.smartyoutubetv2.common.utils.AppDialogUtil;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages;
@@ -87,6 +88,7 @@ public class PlayerUIController extends BasePlayerController {
     private final MediaItemService mMediaItemService;
     private SuggestionsController mSuggestionsController;
     private SubtitlesLookupController mSubtitlesLookupController;
+    private SecondSubtitlesController mSecondSubtitlesController;
     /**
      * The subtitle list shown last (see showSubtitleList), and whether it's of the automatic ones: shown again when subtitles
      * come while it's shown (see onSubtitlesFound)
@@ -153,6 +155,7 @@ public class PlayerUIController extends BasePlayerController {
     public void onInit() {
         mSuggestionsController = getController(SuggestionsController.class);
         mSubtitlesLookupController = getController(SubtitlesLookupController.class);
+        mSecondSubtitlesController = getController(SecondSubtitlesController.class);
 
         if (getPlayer() != null) {
             // Could be set once per activity creation (view layout stuff)
@@ -306,6 +309,8 @@ public class PlayerUIController extends BasePlayerController {
 
         settingsPresenter.appendSingleButton(UiOptionItem.from(subtitlesOrigCategoryTitle, optionItem -> showSubtitleList(false)));
         settingsPresenter.appendSingleButton(UiOptionItem.from(subtitlesAutoCategoryTitle, optionItem -> showSubtitleList(true)));
+        settingsPresenter.appendSingleButton(UiOptionItem.from(getContext().getString(R.string.second_subtitles),
+                getSecondSubtitlesName(), this::showSecondSubtitleList));
 
         settingsPresenter.appendSingleSwitch(AppDialogUtil.createSubtitleChannelOption(getContext()));
         settingsPresenter.appendSingleSwitch(AppDialogUtil.createSentenceSubtitlesOption(getContext()));
@@ -346,6 +351,51 @@ public class PlayerUIController extends BasePlayerController {
         mIsShownSubtitleListAuto = isAuto;
         mShownSubtitleTitles = getTitles(options);
         mShownSubtitleChecked = getCheckedTitle(options);
+    }
+
+    /**
+     * The languages the second subtitles can be in, shown under the subtitles (see SecondSubtitlesController)
+     *
+     * @param button the button that shows the list: it says the language picked
+     */
+    private void showSecondSubtitleList(OptionItem button) {
+        SecondSubtitlesData data = SecondSubtitlesData.instance(getContext());
+        String picked = data.getLanguage();
+        List<OptionItem> options = new ArrayList<>();
+        options.add(UiOptionItem.from(getContext().getString(R.string.modern_off), option -> pickSecondSubtitles(null, null, button),
+                picked == null));
+        boolean isListed = false;
+
+        for (SecondSubtitlesController.Language language : mSecondSubtitlesController.getLanguages()) {
+            boolean isPicked = language.code.equals(picked);
+            isListed |= isPicked;
+            options.add(UiOptionItem.from(language.name, option -> pickSecondSubtitles(language.code, language.name, button), isPicked));
+        }
+
+        // Picked on a video that had it: still picked, for the videos that have it
+        if (picked != null && !isListed) {
+            String name = data.getName() != null ? data.getName() : picked;
+            options.add(1, UiOptionItem.from(name, option -> pickSecondSubtitles(picked, name, button), true));
+        }
+
+        AppDialogPresenter settingsPresenter = getAppDialogPresenter();
+        settingsPresenter.appendCategory(OptionCategory.radioList(getContext().getString(R.string.second_subtitles), options));
+        settingsPresenter.showDialog();
+    }
+
+    private void pickSecondSubtitles(@Nullable String language, @Nullable String name, OptionItem button) {
+        SecondSubtitlesData.instance(getContext()).setLanguage(language, name);
+        button.setDescription(getSecondSubtitlesName());
+    }
+
+    /**
+     * The language of the second subtitles, or "Off"
+     */
+    private String getSecondSubtitlesName() {
+        String name = SecondSubtitlesData.instance(getContext()).getName();
+        String language = SecondSubtitlesData.instance(getContext()).getLanguage();
+
+        return language == null ? getContext().getString(R.string.modern_off) : name != null ? name : language;
     }
 
     /**

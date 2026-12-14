@@ -43,7 +43,7 @@ public class SectionSearchTest {
      */
     @Test
     public void findsEveryVideoWithTheWordInItsTitle() {
-        SectionSearch history = new SectionSearch(true, false);
+        SectionSearch history = new SectionSearch();
         history.addPage(page("next", item("v1", "Testing Illegal Blue Lasers", "styropyro", false),
                 item("v2", "Many pro mechanics don't know this.", "High Performance Academy", false),
                 item("s1", "Blue V7", "Nathan Grennan", true)));
@@ -53,7 +53,7 @@ public class SectionSearchTest {
 
     @Test
     public void readsHistoryAPageAtATimeTillItsLastPage() {
-        SectionSearch history = new SectionSearch(true, false);
+        SectionSearch history = new SectionSearch();
         MediaGroup first = page("next", item("v1", "Minecraft survival", "Builder", false));
         MediaGroup last = page(null, item("v2", "Minecraft cooking", "Chef Anna", false));
 
@@ -80,7 +80,7 @@ public class SectionSearchTest {
      */
     @Test
     public void matchesAsThePlaylistSearch() {
-        SectionSearch history = new SectionSearch(true, false);
+        SectionSearch history = new SectionSearch();
         history.addPage(page(null, item("v1", "Café de Paris", "Baker", false),
                 item("v2", "Minecraft cooking", "Chef Anna", false)));
 
@@ -91,7 +91,7 @@ public class SectionSearchTest {
 
     @Test
     public void aCardWithoutAVideoIsLeftOut() {
-        SectionSearch history = new SectionSearch(true, false);
+        SectionSearch history = new SectionSearch();
         history.addPage(page(null, item(null, "Minecraft deleted", "Builder", false), item("v2", "Minecraft", "Builder", false)));
 
         assertEquals(1, history.size());
@@ -99,11 +99,11 @@ public class SectionSearchTest {
     }
 
     /**
-     * As History's row of shorts tells them: by their tile, or by what YouTubeHelper.isShorts reads (here the thumbnail of a short)
+     * As everything tells them (see YouTubeHelper.isShort): by their tile, or by how they look (here the thumbnail of a short)
      */
     @Test
-    public void marksTheShortsAsHistorysRowsDo() {
-        SectionSearch history = new SectionSearch(true, false);
+    public void marksTheShortsAsEverythingDoes() {
+        SectionSearch history = new SectionSearch();
         Video byThumbnail = video("s2", "Minecraft trees", "Builder");
         byThumbnail.cardImageUrl = "https://i.ytimg.com/vi/s2/oardefault.jpg?sqp=-oaymwEmCIAFEOAD8quKqQMa8AEB-AHOBYAC";
         history.addPage(page(null, item("v1", "Minecraft survival", "Builder", false), item("s1", "Minecraft houses", "Builder", true),
@@ -117,11 +117,12 @@ public class SectionSearchTest {
     }
 
     /**
-     * Subscriptions has one grid, its cards as the section has them: a short by its tile, not by what YouTubeHelper.isShorts reads
+     * Subscriptions tells its shorts as History does: one rule everywhere (see YouTubeHelper.isShort), a short that only looks like one
+     * too
      */
     @Test
-    public void leavesTheCardsAsTheyAreWithoutMarkingTheShorts() {
-        SectionSearch subscriptions = new SectionSearch(false, false);
+    public void subscriptionsMarksTheShortsAsHistoryDoes() {
+        SectionSearch subscriptions = new SectionSearch();
         Video byThumbnail = video("s2", "Minecraft trees", "Builder");
         byThumbnail.cardImageUrl = "https://i.ytimg.com/vi/s2/oardefault.jpg?sqp=-oaymwEmCIAFEOAD8quKqQMa8AEB-AHOBYAC";
         subscriptions.addPage(page(null, item("v1", "Minecraft survival", "Builder", false), item("s1", "Minecraft houses", "Builder", true),
@@ -132,7 +133,7 @@ public class SectionSearchTest {
         assertEquals(3, found.size());
         assertFalse(found.get(0).isShorts);
         assertTrue(found.get(1).isShorts);
-        assertFalse(found.get(2).isShorts);
+        assertTrue(found.get(2).isShorts);
     }
 
     /**
@@ -140,13 +141,13 @@ public class SectionSearchTest {
      */
     @Test
     public void completeWithoutAPage() {
-        SectionSearch history = new SectionSearch(true, false);
+        SectionSearch history = new SectionSearch();
         history.addPage(null);
 
         assertTrue(history.isComplete());
         assertEquals(0, history.size());
 
-        SectionSearch other = new SectionSearch(true, false);
+        SectionSearch other = new SectionSearch();
         other.addPage(page("next", item("v1", "Minecraft", "Builder", false)));
         other.setComplete();
 

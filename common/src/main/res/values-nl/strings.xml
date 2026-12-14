@@ -1412,6 +1412,8 @@
     <string name="mute_censored_words_desc">Dempt de woorden die de automatische ondertiteling van YouTube als [ __ ] toont, met ondertiteling aan of uit. Alleen bij video\'s met automatische ondertiteling.</string>
     <string name="subtitle_sentences">Eén zin tegelijk</string>
     <string name="subtitle_sentences_desc">Toont elke zin in zijn geheel, vanaf het begin tot de volgende begint. Automatische ondertiteling zonder leestekens wordt bij de pauzes gesplitst. Niet bij livestreams.</string>
+    <string name="second_subtitles">Tweede ondertiteling</string>
+    <string name="second_subtitles_failed">De tweede ondertiteling kan niet worden geladen: %s</string>
     <string name="caption_styles">Kleuren en plaats van ondertiteling</string>
     <string name="caption_styles_desc">Toont de kleuren, cursief en plaatsen van de ondertiteling, zoals een kleur per spreker. Vanzelf aan voor ondertiteling die ze heeft.</string>
     <string name="player_end_screen">Eindschermkaarten tonen</string>

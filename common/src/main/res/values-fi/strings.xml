@@ -1319,6 +1319,8 @@
     <string name="mute_censored_words_desc">Mykistää sanat, jotka YouTuben automaattiset tekstitykset näyttävät muodossa [ __ ], tekstitykset päällä tai pois. Vain videoissa, joissa on automaattiset tekstitykset.</string>
     <string name="subtitle_sentences">Yksi lause kerrallaan</string>
     <string name="subtitle_sentences_desc">Näyttää jokaisen lauseen kokonaan sen alusta seuraavan alkuun. Automaattiset tekstitykset ilman välimerkkejä jaetaan taukojen kohdalta. Ei livelähetyksissä.</string>
+    <string name="second_subtitles">Toiset tekstitykset</string>
+    <string name="second_subtitles_failed">Toisia tekstityksiä ei voi ladata: %s</string>
     <string name="caption_styles">Tekstitysten värit ja sijainti</string>
     <string name="caption_styles_desc">Näyttää tekstitysten värit, kursiivin ja sijainnit, kuten värin puhujaa kohden. Päällä itsestään, kun tekstityksissä niitä on.</string>
     <string name="player_end_screen">Näytä loppunäytön kortit</string>

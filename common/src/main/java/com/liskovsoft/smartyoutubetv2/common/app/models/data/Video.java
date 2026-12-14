@@ -213,7 +213,9 @@ public final class Video {
         video.reloadPageKey = item.getReloadPageKey();
         video.isLive = item.isLive();
         video.isUpcoming = item.isUpcoming();
-        video.isShorts = item.isShorts();
+        // As everything tells a short (see YouTubeHelper.isShort): its card, the row of shorts it makes and the player's Shorts behaviours.
+        // Not with the legacy UI's guess: the service marks the shorts of its tiles (see BaseMediaGroup), the others are modern tiles.
+        video.isShorts = YouTubeHelper.isShort(item, false);
         video.isMovie = item.isMovie();
         video.isShow = item.isShow();
         video.membersLabel = item.getMembersLabel();
@@ -851,6 +853,10 @@ public final class Video {
 
     public boolean belongsToShorts() {
         return belongsToGroup(MediaGroup.TYPE_SHORTS);
+    }
+
+    public boolean belongsToKids() {
+        return belongsToGroup(MediaGroup.TYPE_KIDS_HOME);
     }
 
     public boolean belongsToShortsGroup() {

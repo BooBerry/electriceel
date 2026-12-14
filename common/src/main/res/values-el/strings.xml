@@ -1412,6 +1412,8 @@
     <string name="mute_censored_words_desc">Κάνει σίγαση στις λέξεις που οι αυτόματοι υπότιτλοι του YouTube δείχνουν ως [ __ ], με τους υπότιτλους ενεργούς ή όχι. Μόνο σε βίντεο με αυτόματους υπότιτλους.</string>
     <string name="subtitle_sentences">Μία πρόταση κάθε φορά</string>
     <string name="subtitle_sentences_desc">Δείχνει κάθε πρόταση ολόκληρη, από την αρχή της ως την επόμενη. Οι αυτόματοι υπότιτλοι χωρίς στίξη χωρίζονται στις παύσεις. Όχι σε ζωντανές μεταδόσεις.</string>
+    <string name="second_subtitles">Δεύτεροι υπότιτλοι</string>
+    <string name="second_subtitles_failed">Δεν είναι δυνατή η φόρτωση των δεύτερων υποτίτλων: %s</string>
     <string name="caption_styles">Χρώματα και θέση υποτίτλων</string>
     <string name="caption_styles_desc">Δείχνει τα χρώματα, τα πλάγια και τις θέσεις των υποτίτλων, όπως ένα χρώμα ανά ομιλητή. Ενεργό από μόνο του όταν οι υπότιτλοι τα έχουν.</string>
     <string name="player_end_screen">Εμφάνιση καρτών τελικής οθόνης</string>

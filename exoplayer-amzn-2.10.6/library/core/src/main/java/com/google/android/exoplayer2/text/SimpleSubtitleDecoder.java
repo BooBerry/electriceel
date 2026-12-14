@@ -50,6 +50,18 @@ public abstract class SimpleSubtitleDecoder extends
     this.transformer = transformer;
   }
 
+  /**
+   * MOD: Decodes a whole subtitle file on the caller's thread, not through the input and output buffers: for a file loaded apart
+   * from the player (e.g. a second subtitle track shown under the first). Not transformed (see setTransformer).
+   *
+   * @param data The whole file.
+   * @return The decoded {@link Subtitle}.
+   * @throws SubtitleDecoderException If a decoding error occurs.
+   */
+  public Subtitle decodeFile(byte[] data) throws SubtitleDecoderException {
+    return decode(data, data.length, /* reset= */ true);
+  }
+
   @Override
   public final String getName() {
     return name;
