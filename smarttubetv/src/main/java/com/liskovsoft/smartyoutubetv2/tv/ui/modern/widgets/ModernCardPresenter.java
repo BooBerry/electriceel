@@ -2,7 +2,6 @@ package com.liskovsoft.smartyoutubetv2.tv.ui.modern.widgets;
 
 import android.app.Activity;
 import android.content.Context;
-import android.content.ContextWrapper;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.drawable.BitmapDrawable;
@@ -28,6 +27,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.utils.ClickbaitRemover;
 import com.liskovsoft.smartyoutubetv2.common.utils.ImageRefresh;
+import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernTheme;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.CardHold;
@@ -122,7 +122,7 @@ public class ModernCardPresenter extends LongClickPresenter {
             return;
         }
 
-        Activity activity = findActivity(context);
+        Activity activity = Utils.findActivity(context);
 
         if (activity != null && activity.isDestroyed()) {
             return;
@@ -142,7 +142,7 @@ public class ModernCardPresenter extends LongClickPresenter {
      * Its image changed at its url (see ImageRefresh): the new one, in place of the one it shows, which stays till it's in
      */
     private void refreshImage(ModernVideoCard card, Video video, String imageUrl) {
-        Activity activity = findActivity(card.getContext());
+        Activity activity = Utils.findActivity(card.getContext());
 
         // Not a card recycled for another video, nor one of a closed screen
         if (!isImageShown(card, imageUrl) || (activity != null && activity.isDestroyed())) {
@@ -204,22 +204,6 @@ public class ModernCardPresenter extends LongClickPresenter {
         }
 
         request.into(card.getThumbView());
-    }
-
-    /**
-     * The activity of a context, also through the wrappers (e.g. a theme overlay of a section)
-     */
-    private static Activity findActivity(Context context) {
-        Context current = context;
-
-        while (current instanceof ContextWrapper) {
-            if (current instanceof Activity) {
-                return (Activity) current;
-            }
-            current = ((ContextWrapper) current).getBaseContext();
-        }
-
-        return null;
     }
 
     private boolean isImageShown(ModernVideoCard card, String imageUrl) {

@@ -4,7 +4,6 @@ import android.Manifest;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
-import android.content.ContextWrapper;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
@@ -34,7 +33,9 @@ public final class MicPermission {
             return;
         }
 
-        MotherActivity activity = findActivity(context);
+        // A view's context can be a wrapper of its activity (e.g. a themed one)
+        Activity found = Utils.findActivity(context);
+        MotherActivity activity = found instanceof MotherActivity ? (MotherActivity) found : null;
 
         if (activity == null) {
             MessageHelpers.showLongMessage(context, R.string.mic_permission_needed);
@@ -61,21 +62,6 @@ public final class MicPermission {
             }
         });
         PermissionHelpers.verifyMicPermissions(activity);
-    }
-
-    /**
-     * A view's context can be a wrapper of its activity (e.g. a themed one)
-     */
-    private static MotherActivity findActivity(Context context) {
-        while (context instanceof ContextWrapper) {
-            if (context instanceof MotherActivity) {
-                return (MotherActivity) context;
-            }
-
-            context = ((ContextWrapper) context).getBaseContext();
-        }
-
-        return null;
     }
 
     private static void openAppSettings(Activity activity) {
