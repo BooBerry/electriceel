@@ -53,7 +53,7 @@ Electric Eel is a fork of [SmartTube](https://github.com/yuliskov/SmartTube), an
 - Ability to move local playlists to YouTube
 - Ability to autoplay music videos without autoplaying non-music videos
 - Ability to play audio-only
-- Ability to search playlists
+- Ability to search with channels, my videos, playlists, subscriptions, and watch later 
 - Working notifications
 - Working subscription groups
 - End of video cards
