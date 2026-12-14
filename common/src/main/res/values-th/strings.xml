@@ -25,6 +25,8 @@
     <string name="video_max_quality">อัตโนมัติ (คุณภาพวิดีโอสูงสุด)</string>
     <string name="audio_max_quality">อัตโนมัติ (คุณภาพเสียงสูงสุด)</string>
     <string name="subtitles_disabled">ปิด</string>
+    <string name="subtitle_original">ภาษาต้นฉบับ · %s</string>
+    <string name="subtitle_auto_dub">%s (พากย์อัตโนมัติ)</string>
     <string name="auto_frame_rate">อัตราเฟรมอัตโนมัติ</string>
     <string name="frame_rate_correction">กำหนดอัตราเฟรมต่อวินาที:\n%s</string>
     <string name="category_background_playback">การเล่นอยู่เบื้องหลัง</string>
@@ -361,6 +363,8 @@
     <string name="msg_servers_unreachable">เข้าถึงเซิร์ฟเวอร์ของวิดีโอนี้จากเครือข่ายนี้ไม่ได้ในขณะนี้ กำลังลองใหม่…</string>
     <string name="msg_too_slow_for_format">การเชื่อมต่อ (%s) ช้าเกินไปสำหรับคุณภาพที่เลือก เลือกคุณภาพที่ต่ำกว่าเพื่อเล่น</string>
     <string name="msg_too_slow_for_minimum">การเชื่อมต่อ (%1$s) ช้าเกินไปสำหรับความละเอียดต่ำสุด (%2$s) ลดลงในการตั้งค่าวิดีโอของเครื่องเล่นเพื่อเล่นวิดีโอนี้</string>
+    <string name="msg_drops_at_pick">คุณภาพที่เลือกทำให้เฟรมตกบนอุปกรณ์นี้ (%s): จึงเล่นคุณภาพที่ต่ำกว่าแทน เลือกอีกครั้งเพื่อคงไว้</string>
+    <string name="msg_server_unreachable">ไม่สามารถเข้าถึงเซิร์ฟเวอร์วิดีโอได้: %s YouTube เองตอบกลับอยู่ ดังนั้นเครือข่าย พร็อกซี หรือ VPN ของคุณอาจบล็อกไว้ กำลังลองอีกครั้ง…</string>
     <string name="msg_attestation_wall">YouTube หยุดวิดีโอนี้ในทุกไคลเอ็นต์เพื่อตรวจว่าคุณไม่ใช่บอท ลองใหม่ภายหลัง</string>
     <string name="video_preset_disabled">ไม่ได้ตั้งค่า</string>
     <string name="video_preset_enabled">รูปแบบของวิดีโอจะถูกตั้งค่าตามที่ตั้งไว้</string>
@@ -999,6 +1003,8 @@
     <string name="mute_censored_words_desc">ปิดเสียงคำที่คำบรรยายอัตโนมัติของ YouTube แสดงเป็น [ __ ] ไม่ว่าจะเปิดหรือปิดคำบรรยาย เฉพาะวิดีโอที่มีคำบรรยายอัตโนมัติ</string>
     <string name="subtitle_sentences">ทีละประโยค</string>
     <string name="subtitle_sentences_desc">แสดงแต่ละประโยคเต็ม ตั้งแต่เริ่มจนถึงประโยคถัดไปเริ่ม คำบรรยายอัตโนมัติที่ไม่มีเครื่องหมายวรรคตอนจะแบ่งตามช่วงหยุด ไม่ใช้กับไลฟ์สตรีม</string>
+    <string name="second_subtitles">คำบรรยายที่สอง</string>
+    <string name="second_subtitles_failed">โหลดคำบรรยายที่สองไม่ได้: %s</string>
     <string name="caption_styles">สีและตำแหน่งของคำบรรยาย</string>
     <string name="caption_styles_desc">แสดงสี ตัวเอียง และตำแหน่งที่กำหนดให้คำบรรยาย เช่น สีต่อผู้พูด เปิดเองสำหรับคำบรรยายที่มี</string>
     <string name="player_end_screen">แสดงการ์ดหน้าจอตอนจบ</string>

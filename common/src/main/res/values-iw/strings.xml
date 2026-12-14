@@ -29,6 +29,8 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="video_max_quality">באופן אוטומטי (איכות מרבית)</string>
     <string name="audio_max_quality">באופן אוטומטי (איכות מרבית)</string>
     <string name="subtitles_disabled">כתוביות מושבתות</string>
+    <string name="subtitle_original">שפת המקור · %s</string>
+    <string name="subtitle_auto_dub">%s (דיבוב אוטומטי)</string>
     <string name="auto_frame_rate">קצב פריימים אוטומטי</string>
     <string name="frame_rate_correction">תיקון fps:\n%s</string>
     <string name="category_background_playback">הפעלה ברקע</string>
@@ -381,6 +383,8 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="msg_servers_unreachable">השרתים של הסרטון הזה לא נגישים מהרשת הזו כרגע. מנסה שוב…</string>
     <string name="msg_too_slow_for_format">החיבור (%s) איטי מדי לאיכות שנבחרה. בחרו איכות נמוכה יותר כדי להפעיל אותו.</string>
     <string name="msg_too_slow_for_minimum">החיבור (%1$s) איטי מדי לרזולוציה המינימלית (%2$s). הורידו אותה בהגדרות הווידאו של הנגן כדי להפעיל את הסרטון הזה.</string>
+    <string name="msg_drops_at_pick">האיכות שנבחרה מאבדת פריימים במכשיר הזה (%s): במקומה מופעלת איכות נמוכה יותר. בחרו בה שוב כדי לשמור עליה.</string>
+    <string name="msg_server_unreachable">אי אפשר להגיע לשרת הסרטון: %s. YouTube עצמו עונה, כך שייתכן שהרשת שלך, שרת proxy או VPN חוסמים אותו. מנסה שוב…</string>
     <string name="msg_attestation_wall">YouTube עצר את הסרטון הזה בכל הלקוחות כדי לוודא שאינכם בוט. נסו שוב מאוחר יותר.</string>
     <string name="video_preset_disabled">ללא קביעה מוגדרת מראש</string>
     <string name="video_preset_enabled">פורמט הסרטון הבא יוגדר בהתאם לקביעה מוגדרת מראש</string>
@@ -1433,6 +1437,8 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="mute_censored_words_desc">משתיק את המילים שהכתוביות האוטומטיות של YouTube מציגות כ-[ __ ], עם כתוביות או בלעדיהן. רק בסרטונים עם כתוביות אוטומטיות.</string>
     <string name="subtitle_sentences">משפט אחד בכל פעם</string>
     <string name="subtitle_sentences_desc">מציג כל משפט במלואו, מתחילתו ועד שהבא מתחיל. כתוביות אוטומטיות בלי פיסוק מחולקות בהפסקות. לא בשידורים חיים.</string>
+    <string name="second_subtitles">כתוביות שניות</string>
+    <string name="second_subtitles_failed">לא ניתן לטעון את הכתוביות השניות: %s</string>
     <string name="caption_styles">צבעים ומיקום הכתוביות</string>
     <string name="caption_styles_desc">מציג את הצבעים, הנטוי והמיקומים שניתנו לכתוביות, כמו צבע לכל דובר. מופעל מעצמו לכתוביות שיש להן אותם.</string>
     <string name="player_end_screen">הצגת כרטיסי מסך הסיום</string>

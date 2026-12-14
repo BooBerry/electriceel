@@ -1778,6 +1778,22 @@ public class VideoStartsTest {
     }
 
     /**
+     * 0X2AC3EJ: a start capped by a lowering for the line's speed read as a lower format with no reason. It says so.
+     */
+    @Test
+    public void aStartCappedForTheLineSaysSo() {
+        mFixture.at(0);
+        VideoStarts.start(VIDEO_ID, VideoStart.TRIGGER_OPEN);
+        VideoStarts.onLineCap(VIDEO_ID, "720p30 vp9, lowered 3 min ago");
+        VideoStarts.onLineCap("anotherOne1", "1080p30 vp9, lowered 1 min ago");
+        VideoStarts.onFetch(VIDEO_ID);
+        VideoStarts.onFormats(VIDEO_ID, "TV");
+        finish();
+
+        assertEquals("720p30 vp9, lowered 3 min ago", find(last(), VideoStarts.STAGE_LINE_CAP).detail);
+    }
+
+    /**
      * A start's seek names the app's code that made it, past the methods that pass it on (0J159Z0Z: the freezes were the resumes with
      * one seek, what made the second one in the others wasn't known)
      */

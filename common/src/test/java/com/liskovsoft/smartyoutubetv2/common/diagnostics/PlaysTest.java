@@ -237,6 +237,30 @@ public class PlaysTest {
     }
 
     /**
+     * QNXHB8CA: the player was made again three times in a play, each followed by a seek to where it was, and nothing said why. A play
+     * keeps why each time and how long it was without one.
+     */
+    @Test
+    public void aPlaySaysWhyItsPlayerWasMadeAgain() throws Exception {
+        Plays.onStarted("zI9VYkPvXQc", START_TS, true);
+        Plays.onPlaying(true, 0);
+        mNow.addAndGet(90_000);
+        Plays.onPlaying(false, 90_000);
+        Plays.onPlayerRemade(Plays.REMADE_SCREEN_STOPPED, 4_200);
+        mNow.addAndGet(1_000);
+        Plays.onPlaying(true, 90_000);
+        Plays.onFinish(100_200);
+
+        JSONObject play = mPlays.get(mPlays.size() - 1);
+        assertEquals(1, play.getInt("remakeCount"));
+        JSONObject remake = play.getJSONArray("remakes").getJSONObject(0);
+        assertEquals(WALL_OFFSET_MS + 140_000, remake.getLong("ts"));
+        assertEquals("screen stopped", remake.getString("why"));
+        assertEquals(4_200, remake.getLong("goneMs"));
+        assertEquals(90_000, remake.getLong("positionMs"));
+    }
+
+    /**
      * XF9KYTK1 0zujjiTyeiA: a resume from 0:07 was left at 0:00.711, and nothing said what had sent it back. A play's seeks are kept with
      * it, the last ones one by one; one without any has none.
      */

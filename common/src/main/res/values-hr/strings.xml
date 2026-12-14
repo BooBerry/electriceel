@@ -25,6 +25,8 @@
     <string name="video_max_quality">Automatski (najveća kvaliteta)</string>
     <string name="audio_max_quality">Automatski (najveća kvaliteta)</string>
     <string name="subtitles_disabled">Podnaslovi onemogućeni</string>
+    <string name="subtitle_original">Izvorni jezik · %s</string>
+    <string name="subtitle_auto_dub">%s (automatska sinkronizacija)</string>
     <string name="auto_frame_rate">Automatsko osvježavanje sličica</string>
     <string name="frame_rate_correction">Popravi sl/sek:\n%s</string>
     <string name="category_background_playback">Pozadinska rapodukcija</string>
@@ -367,6 +369,8 @@
     <string name="msg_servers_unreachable">Poslužitelji ovog videozapisa trenutno nisu dostupni s ove mreže. Pokušavam ponovno…</string>
     <string name="msg_too_slow_for_format">Veza (%s) je prespora za odabranu kvalitetu. Odaberi nižu da ga reproduciraš.</string>
     <string name="msg_too_slow_for_minimum">Veza (%1$s) je prespora za najmanju razlučivost (%2$s). Smanji je u postavkama videozapisa reproduktora da reproduciraš ovaj videozapis.</string>
+    <string name="msg_drops_at_pick">Odabrana kvaliteta na ovom uređaju gubi sličice (%s): umjesto nje reproducira se niža. Odaberite je ponovno da biste je zadržali.</string>
+    <string name="msg_server_unreachable">Poslužitelj videozapisa nije dostupan: %s. Sam YouTube odgovara, pa ga možda blokira vaša mreža, proxy ili VPN. Ponovni pokušaj…</string>
     <string name="msg_attestation_wall">YouTube je zaustavio ovaj videozapis na svim klijentima da provjeri da nisi bot. Pokušaj ponovno kasnije.</string>
     <string name="video_preset_disabled">Bez predloška</string>
     <string name="video_preset_enabled">Format sljedećeg videa biti će postavljen po predlošku</string>
@@ -1023,6 +1027,8 @@
     <string name="mute_censored_words_desc">Utišava riječi koje YouTubeovi automatski titlovi prikazuju kao [ __ ], s uključenim ili isključenim titlovima. Samo na videima s automatskim titlovima.</string>
     <string name="subtitle_sentences">Jedna rečenica odjednom</string>
     <string name="subtitle_sentences_desc">Prikazuje svaku rečenicu cijelu, od njezina početka do početka sljedeće. Automatski podnaslovi bez interpunkcije dijele se na stankama. Ne kod prijenosa uživo.</string>
+    <string name="second_subtitles">Drugi podnaslovi</string>
+    <string name="second_subtitles_failed">Drugi podnaslovi ne mogu se učitati: %s</string>
     <string name="caption_styles">Boje i položaj podnaslova</string>
     <string name="caption_styles_desc">Prikazuje boje, kurziv i položaje podnaslova, poput boje za svakog govornika. Uključeno samo od sebe za podnaslove koji ih imaju.</string>
     <string name="player_end_screen">Prikaži kartice završnog zaslona</string>

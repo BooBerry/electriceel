@@ -25,6 +25,8 @@
   <string name="video_max_quality">Otomatis (kualitas tertinggi)</string>
   <string name="audio_max_quality">Otomatis (kualitas tertinggi)</string>
   <string name="subtitles_disabled">Subtitle dimatikan</string>
+  <string name="subtitle_original">Bahasa asli · %s</string>
+  <string name="subtitle_auto_dub">%s (sulih suara otomatis)</string>
   <string name="auto_frame_rate">Kecepatan Bingkai Otomatis</string>
   <string name="frame_rate_correction">Perbaiki fps:\n%s</string>
   <string name="category_background_playback">Pemutaran latar belakang</string>
@@ -369,6 +371,8 @@
   <string name="msg_servers_unreachable">Server video ini sedang tidak dapat dijangkau dari jaringan ini. Mencoba lagi…</string>
   <string name="msg_too_slow_for_format">Koneksi (%s) terlalu lambat untuk kualitas yang dipilih. Pilih yang lebih rendah untuk memutarnya.</string>
   <string name="msg_too_slow_for_minimum">Koneksi (%1$s) terlalu lambat untuk resolusi minimum (%2$s). Turunkan di setelan video pemutar untuk memutar video ini.</string>
+  <string name="msg_drops_at_pick">Kualitas yang dipilih menjatuhkan bingkai di perangkat ini (%s): kualitas yang lebih rendah diputar sebagai gantinya. Pilih lagi untuk mempertahankannya.</string>
+  <string name="msg_server_unreachable">Server video tidak dapat dijangkau: %s. YouTube sendiri menjawab, jadi jaringan Anda, proxy, atau VPN mungkin memblokirnya. Mencoba lagi…</string>
   <string name="msg_attestation_wall">YouTube menghentikan video ini di semua klien untuk memeriksa bahwa Anda bukan bot. Coba lagi nanti.</string>
   <string name="video_preset_disabled">Tanpa preset</string>
   <string name="video_preset_enabled">Format video selanjutnya akan diatur sesuai preset</string>
@@ -1387,6 +1391,8 @@
     <string name="mute_censored_words_desc">Membisukan kata yang ditampilkan teks otomatis YouTube sebagai [ __ ], dengan teks aktif maupun nonaktif. Hanya pada video dengan teks otomatis.</string>
     <string name="subtitle_sentences">Satu kalimat sekaligus</string>
     <string name="subtitle_sentences_desc">Menampilkan setiap kalimat utuh, dari awal hingga kalimat berikutnya dimulai. Subtitle otomatis tanpa tanda baca dipisah di jeda. Tidak di siaran langsung.</string>
+    <string name="second_subtitles">Subtitle kedua</string>
+    <string name="second_subtitles_failed">Subtitle kedua tidak dapat dimuat: %s</string>
     <string name="caption_styles">Warna dan posisi subtitle</string>
     <string name="caption_styles_desc">Menampilkan warna, huruf miring, dan posisi yang diberikan pada subtitle, seperti warna per pembicara. Aktif sendiri untuk subtitle yang memilikinya.</string>
     <string name="player_end_screen">Tampilkan kartu layar akhir</string>

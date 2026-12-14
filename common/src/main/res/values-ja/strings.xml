@@ -25,6 +25,8 @@
     <string name="video_max_quality">自動 (最高画質)</string>
     <string name="audio_max_quality">自動 (最高画質)</string>
     <string name="subtitles_disabled">字幕 OFF</string>
+    <string name="subtitle_original">元の言語 · %s</string>
+    <string name="subtitle_auto_dub">%s (自動吹き替え)</string>
     <string name="auto_frame_rate">自動フレームレート</string>
     <string name="frame_rate_correction">固定 FPS:\n%s</string>
     <string name="category_background_playback">バックグラウンド再生</string>
@@ -373,6 +375,8 @@
     <string name="msg_servers_unreachable">現在このネットワークからこの動画のサーバーに接続できません。再試行しています…</string>
     <string name="msg_too_slow_for_format">接続 (%s) が選択した画質には遅すぎます。再生するには低い画質を選んでください。</string>
     <string name="msg_too_slow_for_minimum">接続 (%1$s) が最低解像度 (%2$s) には遅すぎます。この動画を再生するには、プレーヤーの動画設定で下げてください。</string>
+    <string name="msg_drops_at_pick">選んだ画質はこの端末でフレーム落ちします（%s）。代わりに低い画質で再生します。維持するにはもう一度選んでください。</string>
+    <string name="msg_server_unreachable">動画サーバーに接続できません: %s。YouTube 自体は応答しているため、ネットワーク、プロキシ、または VPN がブロックしている可能性があります。再試行しています…</string>
     <string name="msg_attestation_wall">YouTube がボットでないことを確認するため、すべてのクライアントでこの動画を停止しました。しばらくしてからもう一度お試しください。</string>
     <string name="video_preset_disabled">プリセットなし</string>
     <string name="video_preset_enabled">次の動画の形式は、プリセットに従って設定されます</string>
@@ -1387,6 +1391,8 @@
     <string name="mute_censored_words_desc">YouTube の自動字幕で [ __ ] と表示される単語を、字幕のオン・オフにかかわらずミュートします。自動字幕のある動画のみ。</string>
     <string name="subtitle_sentences">1 文ずつ表示</string>
     <string name="subtitle_sentences_desc">各文を始まりから次の文が始まるまでまとめて表示します。句読点のない自動字幕は間で区切ります。ライブ配信では使えません。</string>
+    <string name="second_subtitles">第2字幕</string>
+    <string name="second_subtitles_failed">第2字幕を読み込めません: %s</string>
     <string name="caption_styles">字幕の色と位置</string>
     <string name="caption_styles_desc">話者ごとの色など、字幕に付けられた色、斜体、位置を表示します。それらを持つ字幕では自動でオンになります。</string>
     <string name="player_end_screen">終了画面のカードを表示</string>

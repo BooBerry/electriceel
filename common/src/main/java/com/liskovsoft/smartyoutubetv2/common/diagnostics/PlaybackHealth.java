@@ -67,10 +67,6 @@ public final class PlaybackHealth {
     @VisibleForTesting
     static final long START_MS = 10_000;
     /**
-     * Times frame drops let go for a hold are counted again, of a format tried (see #onDropsAtHold)
-     */
-    private static final int MAX_DROPS_AT_HOLD_RETRIES = 1;
-    /**
      * Times frame drops that got no fix are counted again, of a format tried (see #onDropsUnfixed)
      */
     private static final int MAX_DROPS_UNFIXED_RETRIES = 1;
@@ -239,9 +235,13 @@ public final class PlaybackHealth {
     private long mClockBackMs;
     private boolean mIsStartClockStill;
     /**
-     * Frame drops let go for a hold and counted again (see #onDropsAtHold), of the format tried
+     * When frame drops were last let go for a hold and counted again (see #onDropsAtHold), -1 for not since the format was tried
      */
-    private int mDropsAtHoldRetries;
+    private long mDropsAtHoldAtMs = -1;
+    /**
+     * When a let-go for a hold put off comes (see #onDropsAtHold), -1 for none
+     */
+    private long mDropsHoldRearmAtMs = -1;
     /**
      * Frame drops that got no fix and counted again (see #onDropsUnfixed), of the format tried
      */
@@ -864,6 +864,11 @@ public final class PlaybackHealth {
     }
 
     private void checkDrops(Sample sample, List<String> result) {
+        // A let-go for a hold put off (see #onDropsAtHold): counted again from now
+        if (mDropsHoldRearmAtMs >= 0 && sample.nowMs >= mDropsHoldRearmAtMs) {
+            countAgainAfterHold(sample.nowMs);
+        }
+
         if (mCatchUpEndMs >= 0) {
             // Till a sample that shows frames and drops none: the ones to come are counted from there. Not one that does neither, its
             // decoder hasn't put out a frame yet: MD8RQZM2 #1, a start resumed at 0:02, showed none and dropped none in its first
@@ -1221,16 +1226,44 @@ public final class PlaybackHealth {
         long fromMs = nowMs - getDropsWindowMs(nowMs);
 
         for (long[] late : mLateSamples) {
-            if (late[0] >= fromMs && late[1] >= HOLD_LATE_MS) {
+            if (late[0] >= fromMs && late[1] >= HOLD_LATE_MS && !isDropsBefore(late[0])) {
                 return true;
             }
         }
 
         // A still picture with the renderer skipping to a keyframe again and again is a decoder too slow for the format, not a hold: it
         // falls behind, skips, and shows nothing till the next keyframe each time. A hold is caught up with one skip.
-        boolean isPictureStillAtHold = mPictureStillAtMs >= 0 && mPictureStillAtMs >= fromMs && !isDropsRepeatedSkips();
+        boolean isPictureStillAtHold = mPictureStillAtMs >= 0 && mPictureStillAtMs >= fromMs && !isDropsRepeatedSkips()
+                && !isDropsBefore(mPictureStillAtMs);
 
-        return isPictureStillAtHold || isDropsAfterStillClock(nowMs);
+        return isPictureStillAtHold || isDropsAfterStillClock(nowMs) && !isDropsBefore(mClockStillAtMs);
+    }
+
+    /**
+     * The window's samples before the time dropped enough to be reported on their own (see DROPS_MIN, DROPS_RATIO): drops that went on
+     * before a hold there, not its catch-up. 0PH4WF62 #3: AV1 1080p60 at 2x dropped 572 of 763 frames over 5.3 s at a steady rate, then a
+     * sample ran 1079 ms late, and the window was let go as the hold's.
+     */
+    public boolean isDropsBefore(long atMs) {
+        long[] first = mFrames.peekFirst();
+        long[] before = null;
+
+        for (long[] row : mFrames) {
+            if (row[0] >= atMs) {
+                break;
+            }
+
+            before = row;
+        }
+
+        if (first == null || before == null || before == first) {
+            return false;
+        }
+
+        long dropped = before[2] - first[2];
+        long rendered = before[1] - first[1];
+
+        return dropped >= DROPS_MIN && dropped >= DROPS_RATIO * (dropped + rendered);
     }
 
     /**
@@ -1299,12 +1332,21 @@ public final class PlaybackHealth {
      * from now, the hold behind, and reported again if they go on, once for the format tried. 6XHEW4RN #1: a 2.56 s hold, then AVC
      * 1080p50 at 1.5x dropped 50 frames in 2 s; let go as the hold's, no drops of that format would have been reported again.
      */
-    public void onDropsAtHold() {
-        if (mDropsAtHoldRetries >= MAX_DROPS_AT_HOLD_RETRIES) {
+    public void onDropsAtHold(long nowMs) {
+        // Not more than once a window: another let-go sooner is put off till then (see #checkDrops), not dropped. Once a format before,
+        // QERERR7C #1-#2: let go twice 1.1 s apart for the start's catch-up after a hold, and the 45,214 frames AV1 1440p dropped at
+        // 2x after it, 72% of them, were never reported.
+        if (mDropsAtHoldAtMs >= 0 && nowMs - mDropsAtHoldAtMs < DROPS_WINDOW_MS) {
+            mDropsHoldRearmAtMs = mDropsAtHoldAtMs + DROPS_WINDOW_MS;
             return;
         }
 
-        mDropsAtHoldRetries++;
+        countAgainAfterHold(nowMs);
+    }
+
+    private void countAgainAfterHold(long nowMs) {
+        mDropsAtHoldAtMs = nowMs;
+        mDropsHoldRearmAtMs = -1;
         mReported.remove(KIND_FRAME_DROPS);
         mFrames.clear();
     }
@@ -1492,6 +1534,13 @@ public final class PlaybackHealth {
             return false;
         }
 
+        // A window of the skip's sample alone (two rows) says nothing of the samples around it: not one skip. 0PH4WF62 #1: AV1 1440p60
+        // at 2x, 228 dropped in the 2 s of a window that began at a speed change, read as one skip, and 28,007 dropped in the next 6 min
+        // with no fix.
+        if (mFrames.size() < 3) {
+            return false;
+        }
+
         // Of the sample the skip came in: its frames are the skip's, however many
         long skipDropped = 0;
         long skipRendered = 0;
@@ -1604,7 +1653,8 @@ public final class PlaybackHealth {
     private void reset(long attempt) {
         mAttempt = attempt;
         mReported.clear();
-        mDropsAtHoldRetries = 0;
+        mDropsAtHoldAtMs = -1;
+        mDropsHoldRearmAtMs = -1;
         mDropsUnfixedRetries = 0;
         mClockStillAtMs = -1;
         mPictureStillAtMs = -1;

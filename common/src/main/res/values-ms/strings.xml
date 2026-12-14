@@ -25,6 +25,8 @@
     <string name="video_max_quality">Auto (kualiti maksimum)</string>
     <string name="audio_max_quality">Auto (kualiti maksimum)</string>
     <string name="subtitles_disabled">Sari kata dimatikan</string>
+    <string name="subtitle_original">Bahasa asal · %s</string>
+    <string name="subtitle_auto_dub">%s (alih suara automatik)</string>
     <string name="auto_frame_rate">Kadar Bingkai Auto</string>
     <string name="frame_rate_correction">Betulkan fps:\n%s</string>
     <string name="category_background_playback">Main balik latar belakang</string>
@@ -373,6 +375,8 @@
     <string name="msg_servers_unreachable">Pelayan video ini tidak dapat dicapai dari rangkaian ini sekarang. Mencuba lagi…</string>
     <string name="msg_too_slow_for_format">Sambungan (%s) terlalu perlahan untuk kualiti yang dipilih. Pilih yang lebih rendah untuk memainkannya.</string>
     <string name="msg_too_slow_for_minimum">Sambungan (%1$s) terlalu perlahan untuk resolusi minimum (%2$s). Rendahkannya dalam tetapan video pemain untuk memainkan video ini.</string>
+    <string name="msg_drops_at_pick">Kualiti yang dipilih menggugurkan bingkai pada peranti ini (%s): kualiti yang lebih rendah dimainkan sebaliknya. Pilihnya sekali lagi untuk mengekalkannya.</string>
+    <string name="msg_server_unreachable">Pelayan video tidak dapat dicapai: %s. YouTube sendiri menjawab, jadi rangkaian anda, proksi atau VPN mungkin menyekatnya. Mencuba lagi…</string>
     <string name="msg_attestation_wall">YouTube menghentikan video ini pada setiap klien untuk menyemak bahawa anda bukan bot. Cuba lagi kemudian.</string>
     <string name="video_preset_disabled">Tanpa pratetap</string>
     <string name="video_preset_enabled">Format video seterusnya akan ditetapkan mengikut pratetap</string>
@@ -1320,6 +1324,8 @@
     <string name="mute_censored_words_desc">Menyenyapkan perkataan yang ditunjukkan oleh sari kata automatik YouTube sebagai [ __ ], dengan sari kata hidup atau mati. Hanya pada video dengan sari kata automatik.</string>
     <string name="subtitle_sentences">Satu ayat pada satu masa</string>
     <string name="subtitle_sentences_desc">Menunjukkan setiap ayat penuh, dari mula hingga ayat seterusnya bermula. Sari kata automatik tanpa tanda baca dipisahkan pada jeda. Bukan pada strim langsung.</string>
+    <string name="second_subtitles">Sari kata kedua</string>
+    <string name="second_subtitles_failed">Sari kata kedua tidak dapat dimuatkan: %s</string>
     <string name="caption_styles">Warna dan kedudukan sari kata</string>
     <string name="caption_styles_desc">Menunjukkan warna, huruf condong dan kedudukan yang diberi kepada sari kata, seperti warna bagi setiap penutur. Hidup sendiri untuk sari kata yang memilikinya.</string>
     <string name="player_end_screen">Tunjukkan kad skrin akhir</string>

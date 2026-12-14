@@ -25,6 +25,8 @@
     <string name="video_max_quality">Auto (najvyššia kvalita)</string>
     <string name="audio_max_quality">Auto (najvyššia kvalita)</string>
     <string name="subtitles_disabled">Vypnuté</string>
+    <string name="subtitle_original">Pôvodný jazyk · %s</string>
+    <string name="subtitle_auto_dub">%s (automatický dabing)</string>
     <string name="auto_frame_rate">Automatická snímková frekvencia</string>
     <string name="frame_rate_correction">Opraviť fps: \n%s</string>
     <string name="category_background_playback">Prehrávanie na pozadí</string>
@@ -379,6 +381,8 @@
     <string name="msg_servers_unreachable">Servery tohto videa sú teraz z tejto siete nedostupné. Skúšam znova…</string>
     <string name="msg_too_slow_for_format">Pripojenie (%s) je pre zvolenú kvalitu príliš pomalé. Zvoľte nižšiu, aby ste ho prehrali.</string>
     <string name="msg_too_slow_for_minimum">Pripojenie (%1$s) je príliš pomalé pre minimálne rozlíšenie (%2$s). Znížte ho v nastaveniach videa prehrávača, aby ste toto video prehrali.</string>
+    <string name="msg_drops_at_pick">Zvolená kvalita na tomto zariadení zahadzuje snímky (%s): namiesto nej sa prehráva nižšia. Vyberte ju znova, ak ju chcete ponechať.</string>
+    <string name="msg_server_unreachable">Server videa je nedostupný: %s. Samotný YouTube odpovedá, takže ho môže blokovať vaša sieť, proxy alebo VPN. Skúša sa znova…</string>
     <string name="msg_attestation_wall">YouTube zastavil toto video na všetkých klientoch, aby overil, že nie ste bot. Skúste to neskôr.</string>
     <string name="video_preset_disabled">Bez video predvoľby</string>
     <string name="video_preset_enabled">Formát ďalšieho videa bude nastavený podľa video predvoľby</string>
@@ -1450,6 +1454,8 @@
     <string name="mute_censored_words_desc">Stlmí slová, ktoré automatické titulky YouTube zobrazujú ako [ __ ], so zapnutými aj vypnutými titulkami. Len pri videách s automatickými titulkami.</string>
     <string name="subtitle_sentences">Jedna veta naraz</string>
     <string name="subtitle_sentences_desc">Ukazuje každú vetu celú, od jej začiatku po začiatok ďalšej. Automatické titulky bez interpunkcie sa delia v pauzách. Nie pri živých prenosoch.</string>
+    <string name="second_subtitles">Druhé titulky</string>
+    <string name="second_subtitles_failed">Druhé titulky sa nedajú načítať: %s</string>
     <string name="caption_styles">Farby a umiestnenie titulkov</string>
     <string name="caption_styles_desc">Ukazuje farby, kurzívu a umiestnenie titulkov, napríklad farbu pre každého hovoriaceho. Zapne sa samo pri titulkoch, ktoré ich majú.</string>
     <string name="player_end_screen">Zobraziť karty záverečnej obrazovky</string>

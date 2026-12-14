@@ -24,6 +24,8 @@
   <string name="video_max_quality">Auto (maks. kvalitet)</string>
   <string name="audio_max_quality">Auto (maks. kvalitet)</string>
   <string name="subtitles_disabled">Undertekster deaktiveret</string>
+  <string name="subtitle_original">Originalsprog · %s</string>
+  <string name="subtitle_auto_dub">%s (automatisk dubbing)</string>
   <string name="auto_frame_rate">Automatisk billedfrekvens</string>
   <string name="frame_rate_correction">Ret FPS:\n%s</string>
   <string name="category_background_playback">Afspil i baggrunden</string>
@@ -320,6 +322,8 @@
   <string name="msg_servers_unreachable">Denne videos servere kan ikke nås fra dette netværk lige nu. Prøver igen…</string>
   <string name="msg_too_slow_for_format">Forbindelsen (%s) er for langsom til den valgte kvalitet. Vælg en lavere for at afspille den.</string>
   <string name="msg_too_slow_for_minimum">Forbindelsen (%1$s) er for langsom til den mindste opløsning (%2$s). Sænk den i afspillerens videoindstillinger for at afspille denne video.</string>
+  <string name="msg_drops_at_pick">Den valgte kvalitet taber billeder på denne enhed (%s): en lavere afspilles i stedet. Vælg den igen for at beholde den.</string>
+  <string name="msg_server_unreachable">Videoserveren kan ikke nås: %s. YouTube selv svarer, så dit netværk, en proxy eller en VPN blokerer den måske. Prøver igen…</string>
   <string name="msg_attestation_wall">YouTube stoppede denne video på alle klienter for at tjekke, at du ikke er en bot. Prøv igen senere.</string>
   <string name="msg_mode_switch_error">Kan ikke skifte visningstilstand til \"%s</string>
   <string name="remote_session_closed">Fjernsession blev lukket</string>
@@ -1408,6 +1412,8 @@
     <string name="mute_censored_words_desc">Slår lyden fra for de ord, YouTubes automatiske undertekster viser som [ __ ], med undertekster til eller fra. Kun på videoer med automatiske undertekster.</string>
     <string name="subtitle_sentences">Én sætning ad gangen</string>
     <string name="subtitle_sentences_desc">Viser hver sætning hel, fra den begynder, til den næste gør. Automatiske undertekster uden tegnsætning deles ved pauserne. Ikke ved livestreams.</string>
+    <string name="second_subtitles">Sekundære undertekster</string>
+    <string name="second_subtitles_failed">De sekundære undertekster kan ikke indlæses: %s</string>
     <string name="caption_styles">Undertekstfarver og placering</string>
     <string name="caption_styles_desc">Viser de farver, den kursiv og de placeringer, underteksterne fik, som en farve pr. taler. Slået til af sig selv for undertekster, der har dem.</string>
     <string name="player_end_screen">Vis slutskærmskort</string>

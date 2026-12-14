@@ -558,8 +558,7 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
             return;
         }
 
-        if ((!mVideo.belongsToHomeLikeSection() && !mVideo.belongsToShorts() && !isSubscriptionsFeed)
-                || !mIsNotInterestedButtonEnabled) {
+        if (!hasNotInterested(mVideo, isSubscriptionsFeed) || !mIsNotInterestedButtonEnabled) {
             return;
         }
 
@@ -581,6 +580,19 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
                                 );
                     }
                 }));
+    }
+
+    /**
+     * The cards of Home and the sections loaded like it, of Shorts and of Subscriptions. In Kids, only the videos of Recommended:
+     * YouTube takes them out with the feedback of their Home context menu, which the service gives them, and keeps the videos of the
+     * other sections of Kids (SmartTube #4459).
+     */
+    static boolean hasNotInterested(Video video, boolean isSubscriptionsFeed) {
+        if (video.belongsToKids()) {
+            return video.mediaItem != null && video.mediaItem.getFeedbackEndpoint() != null;
+        }
+
+        return video.belongsToHomeLikeSection() || video.belongsToShorts() || isSubscriptionsFeed;
     }
 
     private void markAsNotInterested(String feedbackToken) {

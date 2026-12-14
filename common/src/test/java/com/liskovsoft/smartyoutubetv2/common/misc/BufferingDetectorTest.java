@@ -88,4 +88,51 @@ public class BufferingDetectorTest {
     private static void idle(Duration duration) {
         shadowOf(Looper.getMainLooper()).idleFor(duration);
     }
+
+    /**
+     * DMSTNYZ2 #1, WJC1078J #1: a start whose request hung waited 20 s, and its reload played in 0.8 s. Found hung, it's acted on from
+     * 10 s, checked every 2 s on; the stalls after it aren't checked so.
+     */
+    @Test
+    public void aHungStartIsActedOnFrom10Seconds() {
+        boolean[] isHung = {false};
+        long[] hungStartMs = {0};
+        BufferingDetector[] detectors = new BufferingDetector[1];
+        BufferingDetector detector = new BufferingDetector(new BufferingDetector.OnLongBuffering() {
+            @Override
+            public void onLongBuffering() {
+                mStalls++;
+                hungStartMs[0] = detectors[0].takeHungStartMs();
+            }
+
+            @Override
+            public boolean isStartHung() {
+                return isHung[0];
+            }
+        });
+        detectors[0] = detector;
+        detector.start();
+        detector.onStartBuffering();
+        idle(Duration.ofSeconds(11));
+        assertEquals(0, mStalls);
+
+        isHung[0] = true;
+        idle(Duration.ofMillis(999));
+        assertEquals(0, mStalls);
+        idle(Duration.ofMillis(1));
+        assertEquals(1, mStalls);
+        assertEquals(12_000, hungStartMs[0]);
+        // Read once, in the long buffering it came with
+        assertEquals(-1, detector.takeHungStartMs());
+
+        // Played: a stall after it is timed in full
+        detector.onStartBuffering();
+        detector.onStopBuffering();
+        detector.onStartBuffering();
+        idle(Duration.ofMillis(19_999));
+        assertEquals(1, mStalls);
+        idle(Duration.ofMillis(1));
+        assertEquals(2, mStalls);
+        assertEquals(-1, hungStartMs[0]);
+    }
 }

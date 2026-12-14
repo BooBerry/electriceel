@@ -569,7 +569,11 @@ public class SabrManifestParser {
     }
 
     private RepresentationInfo parseRepresentation(MediaSubtitle sub) {
-        int roleFlags = C.ROLE_FLAG_SUBTITLE;
+        // In the language the video was made in: the main role, the alternate one for the auto-generated subtitles, as
+        // DashManifestParser2's (see MediaSubtitle#isOriginal, MediaSubtitle#isOriginalAuto). Not a default selection: ExoPlayer would
+        // show it by itself when the app selects none. An auto-dub's transcript: the dub role (see MediaSubtitle#isAutoDub).
+        int roleFlags = C.ROLE_FLAG_SUBTITLE | (sub.isOriginal() ? C.ROLE_FLAG_MAIN : 0) | (sub.isOriginalAuto() ? C.ROLE_FLAG_ALTERNATE : 0)
+                | (sub.isAutoDub() ? C.ROLE_FLAG_DUB : 0);
         int selectionFlags = 0;
         //String id = String.valueOf(mId++);
         // keep mId incrementing, but use vssId as id to make it unique and more meaningful
@@ -584,7 +588,8 @@ public class SabrManifestParser {
         int audioSamplingRate = Format.NO_VALUE;
         String language = sub.getName() == null ? sub.getLanguageCode() : sub.getName();
         String baseUrl = sub.getBaseUrl();
-        String label = null;
+        // Its name as YouTube gives it, for the lists: the language is kept in lower case (see Util#normalizeLanguageCode)
+        String label = sub.getName();
         boolean isDrc = false;
         boolean isVb = false;
         long lastModified = Format.NO_VALUE;

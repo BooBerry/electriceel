@@ -1160,8 +1160,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
 
         // Of the kind shown: the other kind loads the section again, which starts the reading again (see resetSectionSearch)
         if (mSectionSearch == null || mSectionSearchId != mCurrentSection.getId()) {
-            // History's shorts are told apart as its grids tell them, Subscriptions' cards stay as its grid has them
-            mSectionSearch = new SectionSearch(isHistorySection(), MediaServiceData.instance().isLegacyUIEnabled());
+            mSectionSearch = new SectionSearch();
             mSectionSearchId = mCurrentSection.getId();
         }
 
@@ -1367,20 +1366,14 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
 
         /**
          * Of the kind the section shows. The pages of the others are of that kind (see getGridObservable). Watch later, read whole,
-         * has both: its shorts are told apart as its grids tell them (see MediaGroupOptions.part), and shown as shorts.
+         * has both: its shorts are told apart as everything tells them (see Video.isShorts, YouTubeHelper.isShort).
          */
         boolean isOfKind(Video video) {
             if (!isPlaylist) {
                 return true;
             }
 
-            boolean isShort = SectionSearch.isShort(video);
-
-            if (isShort && isShorts) {
-                video.isShorts = true;
-            }
-
-            return isShort == isShorts;
+            return video.isShorts == isShorts;
         }
     }
 

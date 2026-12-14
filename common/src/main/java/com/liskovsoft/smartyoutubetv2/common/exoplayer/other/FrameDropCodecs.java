@@ -28,6 +28,9 @@ import java.util.regex.Pattern;
  * <p>
  * A codec and size that dropped at one rate drops at every higher one: the videos of a kind are counted with those of the same codec and
  * size at lower rates. FBHSKBXY #1: VP9 720p dropped at 2.05x ("vp9 720p62"), then at 2.15x ("vp9 720p65") the kind had no history.
+ * Nor does a bigger size keep up at a rate a smaller one dropped at: they're counted with those of the same codec at smaller sizes too.
+ * QERERR7C: AV1 720p dropped at 2x ("av1 720p120"), and the next run went straight to AV1 1440p at 2x ("av1 1440p120", no history),
+ * 45,214 frames dropped.
  * <p>
  * Not the drops of a device that held (its main thread, a late sample, a still picture, see ErrorFixerController#onHealthFailure): a
  * start's burst at a 0.5-1.1 s hold put VP9 and AVC 720p60 here on the Proeletronic box and the HKC (A82ZMX0Z #9-#12, #15), AVC 1080p25
@@ -58,9 +61,9 @@ public final class FrameDropCodecs {
     @VisibleForTesting
     static Clock sClock = System::currentTimeMillis;
     /**
-     * Of kindOf: the codec and size ("vp9 720p"), then the rate
+     * Of kindOf: the codec ("vp9"), the size (720), then the rate
      */
-    private static final Pattern KIND = Pattern.compile("^(.+p)(\\d{1,4})$");
+    private static final Pattern CODEC_SIZE_RATE = Pattern.compile("^(.+) (\\d{1,4})p(\\d{1,4})$");
 
     @VisibleForTesting
     interface Clock {
@@ -134,31 +137,45 @@ public final class FrameDropCodecs {
 
     /**
      * How many videos dropped frames on the kind, within KEEP_MS (up to MAX_VIDEOS of each kind): at its rate, or a lower one of the same
-     * codec and size (a decoder that drops at 62 frames a second drops at 65)
+     * codec and size (a decoder that drops at 62 frames a second drops at 65), or at a rate no higher at a smaller size of the codec
      */
     public static synchronized int count(@Nullable Context context, @Nullable String kind) {
         return context != null && kind != null ? collect(getPrefs(context), kind, sClock.now()).size() : 0;
     }
 
     /**
-     * The videos of the kind and of the kinds of its codec and size at a lower rate
+     * The video itself dropped frames on the kind, within KEEP_MS, as #count counts it: what it dropped at is no one video's quirk for it
+     */
+    public static synchronized boolean hasVideo(@Nullable Context context, @Nullable String kind, @Nullable String videoId) {
+        return context != null && kind != null && videoId != null && collect(getPrefs(context), kind, sClock.now()).contains(videoId);
+    }
+
+    /**
+     * The videos of the kind, of the kinds of its codec and size at a lower rate, and of its codec at a smaller size and a rate no higher
      */
     private static Set<String> collect(SharedPreferences prefs, String kind, long now) {
         Set<String> videos = new HashSet<>(read(prefs.getString(kind, null), now).keySet());
-        Matcher matcher = KIND.matcher(kind);
+        Matcher matcher = CODEC_SIZE_RATE.matcher(kind);
 
         if (!matcher.matches()) {
             return videos;
         }
 
-        String codecAndSize = matcher.group(1);
-        int rate = Integer.parseInt(matcher.group(2));
+        String codec = matcher.group(1);
+        int size = Integer.parseInt(matcher.group(2));
+        int rate = Integer.parseInt(matcher.group(3));
 
         for (Map.Entry<String, ?> entry : prefs.getAll().entrySet()) {
-            Matcher other = KIND.matcher(entry.getKey());
+            Matcher other = CODEC_SIZE_RATE.matcher(entry.getKey());
 
-            if (other.matches() && codecAndSize.equals(other.group(1)) && Integer.parseInt(other.group(2)) < rate
-                    && entry.getValue() instanceof String) {
+            if (!other.matches() || !codec.equals(other.group(1)) || !(entry.getValue() instanceof String)) {
+                continue;
+            }
+
+            int otherSize = Integer.parseInt(other.group(2));
+            int otherRate = Integer.parseInt(other.group(3));
+
+            if (otherSize == size && otherRate < rate || otherSize < size && otherRate <= rate) {
                 videos.addAll(read((String) entry.getValue(), now).keySet());
             }
         }

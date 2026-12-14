@@ -26,7 +26,6 @@ import com.liskovsoft.smartyoutubetv2.common.misc.ShortsDateManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.VideoCategoryManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.MembersVideos;
 import com.liskovsoft.smartyoutubetv2.common.misc.StreamedManager;
-import com.liskovsoft.smartyoutubetv2.common.misc.SectionSearch;
 import com.liskovsoft.smartyoutubetv2.common.misc.WatchLaterManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AiSListFilterData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.BlockedChannelData;
@@ -917,8 +916,8 @@ public class VideoGroup {
     /**
      * Only its shorts (true), only its other videos (false), or both (null, as at first), e.g. the Videos/Shorts toggle of a playlist
      * (see ChannelUploadsPresenter.toggleKind). The ones of the other kind are hidden as by a filter, and show again when it changes:
-     * the group is to be filtered again then (see refilter). Told apart as the grids of a feed split by kind tell them (see
-     * SectionSearch.isShort).
+     * the group is to be filtered again then (see refilter). Told apart as everything tells them (see Video.isShorts,
+     * YouTubeHelper.isShort).
      * @return it changed
      */
     public synchronized boolean setKind(@Nullable Boolean isShorts) {
@@ -935,7 +934,7 @@ public class VideoGroup {
      * Not of the kind the group shows (see setKind). A card without a video is of none: it stays.
      */
     private boolean isOtherKind(Video video) {
-        return mKind != null && video.videoId != null && SectionSearch.isShort(video) != mKind;
+        return mKind != null && video.videoId != null && video.isShorts != mKind;
     }
 
     /**
@@ -982,11 +981,13 @@ public class VideoGroup {
     /**
      * Marked "Not interested", or its channel "Don't recommend channel", in the app (see NotInterestedManager).
      * In the sections that offer them and in the player's suggestions, but not in the playlist that plays there.
+     * In all of Kids: YouTube doesn't always take a video out of its Recommended, and keeps it in the other sections.
      */
     public boolean isNotInterested(Video video) {
         int type = getType();
 
-        if (!Video.isHomeLikeType(type) && type != MediaGroup.TYPE_SHORTS && type != MediaGroup.TYPE_SUGGESTIONS) {
+        if (!Video.isHomeLikeType(type) && type != MediaGroup.TYPE_SHORTS && type != MediaGroup.TYPE_SUGGESTIONS
+                && type != MediaGroup.TYPE_KIDS_HOME) {
             return false;
         }
 

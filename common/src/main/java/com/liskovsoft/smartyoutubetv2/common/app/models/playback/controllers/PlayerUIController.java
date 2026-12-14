@@ -13,12 +13,15 @@ import com.liskovsoft.mediaserviceinterfaces.ServiceManager;
 import com.liskovsoft.mediaserviceinterfaces.data.Collaborator;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItem;
+import com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemMetadata;
+import com.liskovsoft.mediaserviceinterfaces.data.MediaSubtitle;
 import com.liskovsoft.mediaserviceinterfaces.data.NotificationState;
 import com.liskovsoft.mediaserviceinterfaces.data.PlaylistInfo;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.KeyHelpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
+import com.liskovsoft.sharedutils.locale.LocaleUtility;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.R;
@@ -28,6 +31,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.BasePlayerContr
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerConstants;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerUI;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.BusyState;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionCallback;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionCategory;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem;
@@ -43,6 +47,7 @@ import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStart;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStarts;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.StyledCaptions;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.MediaTrack;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.SubtitleTrack;
 import com.liskovsoft.smartyoutubetv2.common.misc.ChildModeManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.DescriptionTimestamps;
@@ -57,6 +62,7 @@ import com.liskovsoft.smartyoutubetv2.common.misc.SubscriptionsManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerClockData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.SearchData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.SecondSubtitlesData;
 import com.liskovsoft.smartyoutubetv2.common.utils.AppDialogUtil;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages;
@@ -68,14 +74,21 @@ import io.reactivex.disposables.Disposable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
+import java.util.regex.Pattern;
 
 public class PlayerUIController extends BasePlayerController {
     private static final String TAG = PlayerUIController.class.getSimpleName();
     private static final long SUGGESTIONS_RESET_TIMEOUT_MS = 500;
+    /**
+     * Of "English (auto-generated)", YouTube's last parenthesis (half or full width, e.g. "英语（自动生成）"): the language's name left
+     */
+    private static final Pattern AUTO_NAME_SUFFIX = Pattern.compile("\\s*[(（][^()（）]*[)）]\\s*$");
     private final Handler mHandler;
     private final MediaItemService mMediaItemService;
     private SuggestionsController mSuggestionsController;
     private SubtitlesLookupController mSubtitlesLookupController;
+    private SecondSubtitlesController mSecondSubtitlesController;
     /**
      * The subtitle list shown last (see showSubtitleList), and whether it's of the automatic ones: shown again when subtitles
      * come while it's shown (see onSubtitlesFound)
@@ -88,6 +101,14 @@ public class PlayerUIController extends BasePlayerController {
     private List<String> mShownSubtitleTitles;
     @Nullable
     private String mShownSubtitleChecked;
+    /**
+     * Of mOriginalSubtitlesVideoId's formats, its subtitles in the language it was made in (see MediaSubtitle#isOriginal), null for
+     * none: the "Original language" row says their language (see getOriginalSubtitlesTitle)
+     */
+    @Nullable
+    private MediaSubtitle mOriginalSubtitles;
+    @Nullable
+    private String mOriginalSubtitlesVideoId;
     private List<PlaylistInfo> mPlaylistInfos;
     private Disposable mPlaylistInfosAction;
     private boolean mEngineReady;
@@ -134,6 +155,7 @@ public class PlayerUIController extends BasePlayerController {
     public void onInit() {
         mSuggestionsController = getController(SuggestionsController.class);
         mSubtitlesLookupController = getController(SubtitlesLookupController.class);
+        mSecondSubtitlesController = getController(SecondSubtitlesController.class);
 
         if (getPlayer() != null) {
             // Could be set once per activity creation (view layout stuff)
@@ -223,9 +245,10 @@ public class PlayerUIController extends BasePlayerController {
         }
 
         FormatItem matchedFormat = null;
+        List<FormatItem> formats = getPlayer().getSubtitleFormats();
 
         for (FormatItem item : getPlayerData().getLastSubtitleFormats()) {
-            if (getPlayer().getSubtitleFormats().contains(item)) {
+            if (isOffered(formats, item)) {
                 matchedFormat = item;
                 break;
             }
@@ -243,6 +266,19 @@ public class PlayerUIController extends BasePlayerController {
             // Match not found
             onSubtitleLongClicked();
         }
+    }
+
+    /**
+     * The video has the subtitles picked: "Original language" (see FormatItem#SUBTITLE_ORIGINAL) when it has subtitles in the language
+     * it was made in
+     */
+    private static boolean isOffered(@Nullable List<FormatItem> formats, @Nullable FormatItem format) {
+        if (formats == null || format == null) {
+            return false;
+        }
+
+        return SubtitleTrack.isOriginalChoice(format.getLanguage()) ? FormatItem.findOriginalSubtitles(formats, format) != null
+                : formats.contains(format);
     }
 
     /**
@@ -273,6 +309,8 @@ public class PlayerUIController extends BasePlayerController {
 
         settingsPresenter.appendSingleButton(UiOptionItem.from(subtitlesOrigCategoryTitle, optionItem -> showSubtitleList(false)));
         settingsPresenter.appendSingleButton(UiOptionItem.from(subtitlesAutoCategoryTitle, optionItem -> showSubtitleList(true)));
+        settingsPresenter.appendSingleButton(UiOptionItem.from(getContext().getString(R.string.second_subtitles),
+                getSecondSubtitlesName(), this::showSecondSubtitleList));
 
         settingsPresenter.appendSingleSwitch(AppDialogUtil.createSubtitleChannelOption(getContext()));
         settingsPresenter.appendSingleSwitch(AppDialogUtil.createSentenceSubtitlesOption(getContext()));
@@ -316,32 +354,201 @@ public class PlayerUIController extends BasePlayerController {
     }
 
     /**
+     * The languages the second subtitles can be in, shown under the subtitles (see SecondSubtitlesController)
+     *
+     * @param button the button that shows the list: it says the language picked
+     */
+    private void showSecondSubtitleList(OptionItem button) {
+        SecondSubtitlesData data = SecondSubtitlesData.instance(getContext());
+        String picked = data.getLanguage();
+        List<OptionItem> options = new ArrayList<>();
+        options.add(UiOptionItem.from(getContext().getString(R.string.modern_off), option -> pickSecondSubtitles(null, null, button),
+                picked == null));
+        boolean isListed = false;
+
+        for (SecondSubtitlesController.Language language : mSecondSubtitlesController.getLanguages()) {
+            boolean isPicked = language.code.equals(picked);
+            isListed |= isPicked;
+            options.add(UiOptionItem.from(language.name, option -> pickSecondSubtitles(language.code, language.name, button), isPicked));
+        }
+
+        // Picked on a video that had it: still picked, for the videos that have it
+        if (picked != null && !isListed) {
+            String name = data.getName() != null ? data.getName() : picked;
+            options.add(1, UiOptionItem.from(name, option -> pickSecondSubtitles(picked, name, button), true));
+        }
+
+        AppDialogPresenter settingsPresenter = getAppDialogPresenter();
+        settingsPresenter.appendCategory(OptionCategory.radioList(getContext().getString(R.string.second_subtitles), options));
+        settingsPresenter.showDialog();
+    }
+
+    private void pickSecondSubtitles(@Nullable String language, @Nullable String name, OptionItem button) {
+        SecondSubtitlesData.instance(getContext()).setLanguage(language, name);
+        button.setDescription(getSecondSubtitlesName());
+    }
+
+    /**
+     * The language of the second subtitles, or "Off"
+     */
+    private String getSecondSubtitlesName() {
+        String name = SecondSubtitlesData.instance(getContext()).getName();
+        String language = SecondSubtitlesData.instance(getContext()).getLanguage();
+
+        return language == null ? getContext().getString(R.string.modern_off) : name != null ? name : language;
+    }
+
+    /**
      * The rows of a subtitle list, as the player has the tracks now
      */
     private List<OptionItem> createSubtitleOptions(boolean isAuto) {
-        List<FormatItem> formats = Helpers.filter(getPlayer().getSubtitleFormats(),
+        List<FormatItem> allFormats = getPlayer().getSubtitleFormats();
+        List<FormatItem> formats = Helpers.filter(allFormats,
                 value -> value.isDefault() || SubtitleTrack.isAuto(value.getLanguage()) == isAuto);
         reorderSubtitles(formats);
-        List<OptionItem> options = UiOptionItem.from(formats,
-                option -> {
-                    FormatItem format = UiOptionItem.toFormat(option);
-                    onSubtitlesPicked(format);
-                    enableSubtitleForChannel(!format.isDefault());
+        OptionCallback onPicked = option -> {
+            FormatItem format = UiOptionItem.toFormat(option);
+            onSubtitlesPicked(format);
+            enableSubtitleForChannel(!format.isDefault());
 
-                    // The player's view gone meanwhile (the list is an activity of its own, see PlaybackPresenter#getPlayer): the pick is
-                    // still saved, for the next video
-                    if (getPlayer() != null) {
-                        getPlayer().setFormat(format);
-                    }
+            // The player's view gone meanwhile (the list is an activity of its own, see PlaybackPresenter#getPlayer): the pick is
+            // still saved, for the next video
+            if (getPlayer() != null) {
+                getPlayer().setFormat(format);
+            }
 
-                    getPlayerData().setFormat(format);
-                    // Checked in the list shown already: the player taking it isn't a change to show again (see refreshSubtitleList)
-                    mShownSubtitleChecked = String.valueOf(option.getTitle());
-                },
-                getContext().getString(R.string.subtitles_disabled));
+            getPlayerData().setFormat(format);
+            // Checked in the list shown already: the player taking it isn't a change to show again (see refreshSubtitleList)
+            mShownSubtitleChecked = String.valueOf(option.getTitle());
+        };
+        List<OptionItem> options = UiOptionItem.from(formats, onPicked, getContext().getString(R.string.subtitles_disabled));
+        retitleAutoDubs(options, onPicked);
+        addOriginalOption(options, allFormats, isAuto, onPicked);
         markTentative(options, mSubtitlesLookupController.getBusyState());
 
         return options;
+    }
+
+    /**
+     * "English (auto-dub)": the transcript of an auto-dubbed audio track (see SubtitleTrack#isAutoDub), which YouTube names "English
+     * (auto-generated)" as it does the video's own auto-generated subtitles
+     */
+    private void retitleAutoDubs(@Nullable List<OptionItem> options, OptionCallback onPicked) {
+        if (options == null) {
+            return;
+        }
+
+        for (int i = 0; i < options.size(); i++) {
+            FormatItem format = UiOptionItem.toFormat(options.get(i));
+            MediaTrack track = format != null ? format.getTrack() : null;
+
+            if (track == null || !SubtitleTrack.isAutoDub(track.format) || format.getTitle() == null) {
+                continue;
+            }
+
+            String language = AUTO_NAME_SUFFIX.matcher(format.getTitle()).replaceFirst("");
+            String title = getContext().getString(R.string.subtitle_auto_dub, language.isEmpty() ? format.getTitle() : language);
+            options.set(i, UiOptionItem.from(format, title, format.isSelected(), onPicked));
+        }
+    }
+
+    /**
+     * "Original language · Russian": of every video, its subtitles in the language it was made in, whichever video plays: in
+     * "Subtitles" the uploaded ones (see FormatItem#SUBTITLE_ORIGINAL), in "Subtitles (autogenerated)" the auto-generated ones (see
+     * FormatItem#SUBTITLE_ORIGINAL_AUTO). Under "Subtitles disabled", in place of the row of the subtitles it shows on this video (one
+     * row for them, not two "Russian"), checked when they play. Not for a video whose language isn't known, nor in a list without
+     * subtitles of its kind in it.
+     *
+     * @param isAuto the list is "Subtitles (autogenerated)" (see #showSubtitleList)
+     */
+    private void addOriginalOption(@Nullable List<OptionItem> options, @Nullable List<FormatItem> formats, boolean isAuto,
+                                   OptionCallback onPicked) {
+        FormatItem choice = isAuto ? FormatItem.SUBTITLE_ORIGINAL_AUTO : FormatItem.SUBTITLE_ORIGINAL;
+        FormatItem original = FormatItem.findOriginalSubtitles(formats, choice);
+        // Of the other kind when the video has none of this one (see MediaSubtitle#isOriginal): that list's row. Auto-generated ones are
+        // named with the translate marker (see CaptionTrack#toName), as the lists are split.
+        boolean isOfList = original != null && SubtitleTrack.isAuto(original.getLanguage()) == isAuto;
+        String title = isOfList ? getOriginalSubtitlesTitle() : null;
+
+        if (options == null || title == null) {
+            return;
+        }
+
+        // The very row of the track (the list's formats are the player's, see createSubtitleOptions): the fuzzy equals would take others
+        for (int i = 0; i < options.size(); i++) {
+            if (UiOptionItem.toFormat(options.get(i)) == original) {
+                options.remove(i);
+                break;
+            }
+        }
+
+        int index = 0;
+
+        for (int i = 0; i < options.size(); i++) {
+            FormatItem format = UiOptionItem.toFormat(options.get(i));
+
+            if (format != null && format.isDefault()) {
+                index = i + 1;
+                break;
+            }
+        }
+
+        options.add(index, UiOptionItem.from(choice, title, original.isSelected(), onPicked));
+    }
+
+    /**
+     * "Original language · Russian". Null while the video's formats with them aren't known (see onFormatInfo).
+     */
+    @Nullable
+    private String getOriginalSubtitlesTitle() {
+        Video video = getVideo();
+        MediaSubtitle subtitles = video != null && Helpers.equals(video.videoId, mOriginalSubtitlesVideoId) ? mOriginalSubtitles : null;
+        String languageCode = subtitles != null ? subtitles.getLanguageCode() : null;
+
+        if (languageCode == null || languageCode.isEmpty()) {
+            return null;
+        }
+
+        String language = toLanguageName(languageCode, LocaleUtility.getCurrentLocale(getContext()));
+
+        return getContext().getString(R.string.subtitle_original, language);
+    }
+
+    /**
+     * "Russian" of "ru", "English" of "en-GB": in the app's language, as the audio languages are (see
+     * AppDialogUtil#createAudioLanguageCategory). The code itself when the device doesn't know it.
+     */
+    private static String toLanguageName(String languageCode, Locale displayLocale) {
+        String primary = languageCode.split("[-_]")[0];
+        String name = new Locale(primary).getDisplayLanguage(displayLocale);
+
+        if (name == null || name.isEmpty() || name.equalsIgnoreCase(primary)) {
+            return languageCode;
+        }
+
+        return name.substring(0, 1).toUpperCase(displayLocale) + name.substring(1);
+    }
+
+    /**
+     * Call before the player opens the video, after SubtitlesLookupController's (the subtitles it found are in the format info then):
+     * the video's subtitles in the language it was made in, for the "Original language" row (see getOriginalSubtitlesTitle)
+     */
+    public void onFormatInfo(Video video, MediaItemFormatInfo formatInfo) {
+        mOriginalSubtitlesVideoId = video.videoId;
+        mOriginalSubtitles = null;
+        List<MediaSubtitle> subtitles = formatInfo.getSubtitles();
+
+        if (subtitles == null) {
+            return;
+        }
+
+        // Either: they're in one language (see VideoInfo#markOriginalTrack)
+        for (MediaSubtitle subtitle : subtitles) {
+            if (subtitle != null && (subtitle.isOriginal() || subtitle.isOriginalAuto())) {
+                mOriginalSubtitles = subtitle;
+                return;
+            }
+        }
     }
 
     /**

@@ -81,7 +81,7 @@ public class NotInterestedManagerTest {
         mManager.addVideo(createVideo("video1", "UC1", "Channel"));
 
         int[] hiding = {MediaGroup.TYPE_HOME, MediaGroup.TYPE_GAMING, MediaGroup.TYPE_MUSIC, MediaGroup.TYPE_NEWS, MediaGroup.TYPE_SPORTS,
-                MediaGroup.TYPE_LIVE, MediaGroup.TYPE_MOVIES, MediaGroup.TYPE_SHORTS, MediaGroup.TYPE_SUGGESTIONS};
+                MediaGroup.TYPE_LIVE, MediaGroup.TYPE_MOVIES, MediaGroup.TYPE_SHORTS, MediaGroup.TYPE_SUGGESTIONS, MediaGroup.TYPE_KIDS_HOME};
 
         for (int type : hiding) {
             VideoGroup group = createGroup(type);

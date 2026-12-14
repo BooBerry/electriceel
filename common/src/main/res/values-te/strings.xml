@@ -25,6 +25,8 @@
     <string name="video_max_quality">ఆటో (గరిష్ట నాణ్యత)</string>
     <string name="audio_max_quality">ఆటో (గరిష్ట నాణ్యత)</string>
     <string name="subtitles_disabled">ఉపశీర్షికలు నిలిపివేయబడ్డాయి</string>
+    <string name="subtitle_original">అసలు భాష · %s</string>
+    <string name="subtitle_auto_dub">%s (స్వయంచాలక డబ్బింగ్)</string>
     <string name="auto_frame_rate">ఆటో ఫ్రేమ్ రేటు</string>
     <string name="frame_rate_correction">Fps ని పరిష్కరించండి:%s</string>
     <string name="category_background_playback">నేపథ్య ప్లేబ్యాక్</string>
@@ -419,6 +421,8 @@
     <string name="msg_servers_unreachable">ఈ వీడియో సర్వర్‌లు ఇప్పుడు ఈ నెట్‌వర్క్ నుండి అందుబాటులో లేవు. మళ్లీ ప్రయత్నిస్తోంది…</string>
     <string name="msg_too_slow_for_format">కనెక్షన్ (%s) ఎంచుకున్న నాణ్యతకు చాలా నెమ్మదిగా ఉంది. ప్లే చేయడానికి తక్కువది ఎంచుకోండి.</string>
     <string name="msg_too_slow_for_minimum">కనెక్షన్ (%1$s) కనిష్ఠ రిజల్యూషన్ (%2$s) కు చాలా నెమ్మదిగా ఉంది. ఈ వీడియో ప్లే చేయడానికి ప్లేయర్ వీడియో సెట్టింగ్‌లలో దాన్ని తగ్గించండి.</string>
+    <string name="msg_drops_at_pick">ఎంచుకున్న నాణ్యత ఈ పరికరంలో ఫ్రేమ్‌లను వదిలేస్తుంది (%s): దానికి బదులుగా తక్కువ నాణ్యత ప్లే అవుతుంది. దాన్ని ఉంచడానికి మళ్లీ ఎంచుకోండి.</string>
+    <string name="msg_server_unreachable">వీడియో సర్వర్‌ను చేరుకోలేకపోతున్నాం: %s. YouTube స్వయంగా స్పందిస్తోంది, కాబట్టి మీ నెట్‌వర్క్, ప్రాక్సీ లేదా VPN దాన్ని అడ్డుకుంటూ ఉండవచ్చు. మళ్లీ ప్రయత్నిస్తోంది…</string>
     <string name="msg_attestation_wall">మీరు బాట్ కాదని తనిఖీ చేయడానికి YouTube ఈ వీడియోను అన్ని క్లయింట్‌లలో ఆపింది. తర్వాత మళ్లీ ప్రయత్నించండి.</string>
     <string name="msg_player_error_video_renderer">ఎంచుకున్న వీడియో ఫార్మాట్‌కు మద్దతు లేదు.\nప్లేయర్‌లో HQ బటన్‌ను నొక్కి మరొకదాన్ని ఎంచుకోండి.\nఇది సహాయపడకపోతే, పరికరాన్ని రీబూట్ చేయడానికి ప్రయత్నించండి.</string>
     <string name="msg_player_error_audio_renderer">ఎంచుకున్న ఆడియో ఫార్మాట్‌కు మద్దతు లేదు.\nప్లేయర్‌లో HQ బటన్‌ను నొక్కి మరొకదాన్ని ఎంచుకోండి.\nఇది సహాయపడకపోతే, పరికరాన్ని రీబూట్ చేయడానికి ప్రయత్నించండి.</string>
@@ -1009,6 +1013,8 @@
     <string name="mute_censored_words_desc">YouTube ఆటోమేటిక్ క్యాప్షన్‌లు [ __ ]గా చూపించే పదాలను, ఉపశీర్షికలు ఆన్‌లో ఉన్నా ఆఫ్‌లో ఉన్నా మ్యూట్ చేస్తుంది. ఆటోమేటిక్ క్యాప్షన్‌లు ఉన్న వీడియోలలో మాత్రమే.</string>
     <string name="subtitle_sentences">ఒకసారి ఒక వాక్యం</string>
     <string name="subtitle_sentences_desc">ప్రతి వాక్యాన్ని అది మొదలైనప్పటి నుండి తదుపరిది మొదలయ్యే వరకు పూర్తిగా చూపుతుంది. విరామ చిహ్నాలు లేని ఆటో ఉపశీర్షికలు విరామాల వద్ద విభజించబడతాయి. లైవ్‌లో కాదు.</string>
+    <string name="second_subtitles">రెండవ ఉపశీర్షికలు</string>
+    <string name="second_subtitles_failed">రెండవ ఉపశీర్షికలను లోడ్ చేయడం సాధ్యం కాదు: %s</string>
     <string name="caption_styles">ఉపశీర్షికల రంగులు, స్థానం</string>
     <string name="caption_styles_desc">ఉపశీర్షికలకు ఇచ్చిన రంగులు, ఇటాలిక్స్, స్థానాలను చూపుతుంది, ఉదా. ప్రతి వక్తకు ఒక రంగు. అవి ఉన్న ఉపశీర్షికలకు దానంతటదే ఆన్.</string>
     <string name="player_end_screen">ఎండ్ స్క్రీన్ కార్డ్‌లను చూపించు</string>

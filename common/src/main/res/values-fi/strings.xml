@@ -24,6 +24,8 @@
   <string name="video_max_quality">Auto (paras kuvanlaatu)</string>
   <string name="audio_max_quality">Auto (paras äänenlaatu)</string>
   <string name="subtitles_disabled">Tekstitykset pois</string>
+  <string name="subtitle_original">Alkuperäinen kieli · %s</string>
+  <string name="subtitle_auto_dub">%s (automaattinen jälkiäänitys)</string>
   <string name="auto_frame_rate">Automaattinen kuvataajuus</string>
   <string name="frame_rate_correction">Korjaa kuvataajuus:\n%s</string>
   <string name="category_background_playback">Taustatoisto</string>
@@ -352,6 +354,8 @@
   <string name="msg_servers_unreachable">Tämän videon palvelimia ei tavoiteta tästä verkosta juuri nyt. Yritetään uudelleen…</string>
   <string name="msg_too_slow_for_format">Yhteys (%s) on liian hidas valitulle laadulle. Valitse pienempi toistaaksesi sen.</string>
   <string name="msg_too_slow_for_minimum">Yhteys (%1$s) on liian hidas pienimmälle resoluutiolle (%2$s). Laske sitä soittimen videoasetuksista toistaaksesi tämän videon.</string>
+  <string name="msg_drops_at_pick">Valittu laatu pudottaa ruutuja tällä laitteella (%s): sen sijaan toistetaan alempi. Valitse se uudelleen pitääksesi sen.</string>
+  <string name="msg_server_unreachable">Videopalvelimeen ei saada yhteyttä: %s. YouTube itse vastaa, joten verkkosi, välityspalvelin tai VPN saattaa estää sen. Yritetään uudelleen…</string>
   <string name="msg_attestation_wall">YouTube pysäytti tämän videon kaikissa asiakkaissa tarkistaakseen, ettet ole botti. Yritä myöhemmin uudelleen.</string>
   <string name="video_preset_disabled">Ei oletusasetusta</string>
   <string name="video_preset_enabled">Seuraavan videon formaatti asetetaan oletukseksi</string>
@@ -1315,6 +1319,8 @@
     <string name="mute_censored_words_desc">Mykistää sanat, jotka YouTuben automaattiset tekstitykset näyttävät muodossa [ __ ], tekstitykset päällä tai pois. Vain videoissa, joissa on automaattiset tekstitykset.</string>
     <string name="subtitle_sentences">Yksi lause kerrallaan</string>
     <string name="subtitle_sentences_desc">Näyttää jokaisen lauseen kokonaan sen alusta seuraavan alkuun. Automaattiset tekstitykset ilman välimerkkejä jaetaan taukojen kohdalta. Ei livelähetyksissä.</string>
+    <string name="second_subtitles">Toiset tekstitykset</string>
+    <string name="second_subtitles_failed">Toisia tekstityksiä ei voi ladata: %s</string>
     <string name="caption_styles">Tekstitysten värit ja sijainti</string>
     <string name="caption_styles_desc">Näyttää tekstitysten värit, kursiivin ja sijainnit, kuten värin puhujaa kohden. Päällä itsestään, kun tekstityksissä niitä on.</string>
     <string name="player_end_screen">Näytä loppunäytön kortit</string>

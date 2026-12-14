@@ -244,6 +244,7 @@ public final class SyncedSettings {
         add("player.skipShorts", 59, Type.BOOL, "Skip Shorts");
         add("player.seekUiHideTimeoutMs", 65, Type.INT, "Hide the seek bar and preview after (ms)");
         whole("player.subtitleSentences", SentenceSubtitlesData.class.getSimpleName(), "Subtitles one sentence at a time");
+        whole("player.secondSubtitles", SecondSubtitlesData.class.getSimpleName(), "Second subtitles");
         whole("player.captionStyles", CaptionStylesData.class.getSimpleName(), "Caption colors and placement");
         // The corner clocks shown with the controls only (Electric Eel)
         section("Player", PlayerClockData.class.getSimpleName(), true);

@@ -141,6 +141,17 @@ public final class Plays {
      * The last ones are kept one by one: how many there were is in the count
      */
     static final int MAX_SEEKS = 10;
+    /**
+     * The last ones are kept one by one: how many there were is in the count
+     */
+    static final int MAX_REMAKES = 5;
+    /**
+     * Why the player was let go before it was made again (see #onPlayerRemade): its screen stopped (the TV off or switched to another
+     * input, the home screen), paused (Android 6 and older), or the engine restarted (a fix of the app's)
+     */
+    public static final String REMADE_SCREEN_STOPPED = "screen stopped";
+    public static final String REMADE_SCREEN_PAUSED = "screen paused";
+    public static final String REMADE_ENGINE_RESTART = "engine restart";
     @VisibleForTesting
     static VideoStarts.Clock sClock = SystemClock::elapsedRealtime;
     @VisibleForTesting
@@ -157,6 +168,14 @@ public final class Plays {
      */
     @Nullable
     private static Play sPlay;
+    /**
+     * The player made again while its video was away (see #onPlayerRemade), the last MAX_REMAKES, and the video: kept with its play
+     * once it's seen playing again, the one an engine restart's reload begins too, not when another video plays instead (the player
+     * screen left with the home key, then another video opened)
+     */
+    private static final ArrayDeque<Remake> sPendingRemakes = new ArrayDeque<>();
+    @Nullable
+    private static String sPendingRemakeVideoId;
     /**
      * The player's screen is behind another, or the app in the background (see #onViewPaused, #onViewResumed)
      */
@@ -215,6 +234,26 @@ public final class Plays {
             this.positionMs = positionMs;
             this.source = source;
             this.sender = sender;
+        }
+    }
+
+    private static final class Remake {
+        /**
+         * Wall clock
+         */
+        final long ts;
+        final String why;
+        /**
+         * How long it was without a player
+         */
+        final long goneMs;
+        final long positionMs;
+
+        Remake(long ts, String why, long goneMs, long positionMs) {
+            this.ts = ts;
+            this.why = why;
+            this.goneMs = goneMs;
+            this.positionMs = positionMs;
         }
     }
 
@@ -439,6 +478,8 @@ public final class Plays {
         Pause openPause;
         int seekCount;
         final ArrayDeque<Seek> seeks = new ArrayDeque<>();
+        int remakeCount;
+        final ArrayDeque<Remake> remakes = new ArrayDeque<>();
         /**
          * How it ended, or was last seen (see END_BACKGROUND), null while it goes on
          */
@@ -746,6 +787,8 @@ public final class Plays {
                 play.playingSinceMs = sClock.now();
             }
 
+            keepPendingRemakes(play);
+
             // Seen playing: it didn't end at its video's end (played again), nor where its screen went behind another
             play.end = null;
         } else {
@@ -833,6 +876,58 @@ public final class Plays {
         if (play.seeks.size() > MAX_SEEKS) {
             play.seeks.removeFirst();
         }
+    }
+
+    /**
+     * The player was made again while the video plays: why it was let go (one of the REMADE_ constants) and how long it was gone, kept
+     * with its video's play once it's seen playing again (see #keepPendingRemakes). QNXHB8CA: made again three times in a play, each followed by a seek to where it was, and nothing said why (the TV
+     * going off and on, as the dead AudioTrack after it suggested).
+     */
+    public static void onPlayerRemade(String why, long goneMs) {
+        Play play = sPlay;
+
+        if (play == null) {
+            return;
+        }
+
+        if (!play.videoId.equals(sPendingRemakeVideoId)) {
+            sPendingRemakes.clear();
+            sPendingRemakeVideoId = play.videoId;
+        }
+
+        sPendingRemakes.addLast(new Remake(sWallClock.now(), why, Math.max(0, goneMs), estimatePosition(play)));
+
+        if (sPendingRemakes.size() > MAX_REMAKES) {
+            sPendingRemakes.removeFirst();
+        }
+    }
+
+    /**
+     * The play is seen playing: the players made again for its video meanwhile are its (see #onPlayerRemade). QNXHB8CA-like on the
+     * emulator: the home key, then the player's return dropped frames and its engine restart's reload began a play of its own.
+     */
+    private static void keepPendingRemakes(Play play) {
+        if (sPendingRemakes.isEmpty()) {
+            return;
+        }
+
+        boolean isOfVideo = play.videoId.equals(sPendingRemakeVideoId);
+
+        for (Remake remake : sPendingRemakes) {
+            if (!isOfVideo) {
+                break;
+            }
+
+            play.remakeCount++;
+            play.remakes.addLast(remake);
+
+            if (play.remakes.size() > MAX_REMAKES) {
+                play.remakes.removeFirst();
+            }
+        }
+
+        sPendingRemakes.clear();
+        sPendingRemakeVideoId = null;
     }
 
     /**
@@ -1001,7 +1096,7 @@ public final class Plays {
     /**
      * {"playedMs", "speeds": [{"speed", "playedMs"}], "end", "endPositionMs", "pauseCounts": {source: count}, "pauses": [{"ts",
      * "positionMs", "source", "sender", "resumedAfterMs", "resumedBy"}], "seekCount", "seeks": [{"ts", "positionMs", "source",
-     * "caller"}], "metadata": {see #toJson(Metadata)}, "comments": {see #toJson(Comments)}, "nextRequests": {see
+     * "caller"}], "remakeCount", "remakes": [{"ts", "why", "goneMs", "positionMs"}], "metadata": {see #toJson(Metadata)}, "comments": {see #toJson(Comments)}, "nextRequests": {see
      * #toJson(NextLog)}, "nextWait": {"ts", "by", "waitedMs", "outcome", "count"}}: as it is now, its time played up to now
      */
     private static JSONObject toJson(Play play) {
@@ -1073,6 +1168,26 @@ public final class Plays {
                 }
 
                 result.put("seeks", seeks);
+            }
+
+            if (play.remakeCount > 0) {
+                result.put("remakeCount", play.remakeCount);
+                JSONArray remakes = new JSONArray();
+
+                for (Remake remake : play.remakes) {
+                    JSONObject item = new JSONObject();
+                    item.put("ts", remake.ts);
+                    item.put("why", remake.why);
+                    item.put("goneMs", remake.goneMs);
+
+                    if (remake.positionMs >= 0) {
+                        item.put("positionMs", remake.positionMs);
+                    }
+
+                    remakes.put(item);
+                }
+
+                result.put("remakes", remakes);
             }
 
             if (play.metadata != null && play.metadata.count > 0) {
@@ -1204,6 +1319,8 @@ public final class Plays {
     @VisibleForTesting
     static void resetForTesting() {
         sPlay = null;
+        sPendingRemakes.clear();
+        sPendingRemakeVideoId = null;
         sPendingMetadata = null;
         sPendingNext.clear();
         sClock = SystemClock::elapsedRealtime;

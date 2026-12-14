@@ -23,6 +23,8 @@
     <string name="video_max_quality">Auto (max kvalitāte)</string>
     <string name="audio_max_quality">Auto (max kvalitāte)</string>
     <string name="subtitles_disabled">Subtitri ir atspējoti</string>
+    <string name="subtitle_original">Oriģinālvaloda · %s</string>
+    <string name="subtitle_auto_dub">%s (automātiskais dublējums)</string>
     <string name="auto_frame_rate">Auto frame rate</string>
     <string name="frame_rate_correction">Fix fps:\n%s</string>
     <string name="category_background_playback">Atskaņošana fonā</string>
@@ -376,6 +378,8 @@
     <string name="msg_servers_unreachable">Šī video serveri pašlaik nav sasniedzami no šī tīkla. Mēģina vēlreiz…</string>
     <string name="msg_too_slow_for_format">Savienojums (%s) ir pārāk lēns izvēlētajai kvalitātei. Izvēlieties zemāku, lai to atskaņotu.</string>
     <string name="msg_too_slow_for_minimum">Savienojums (%1$s) ir pārāk lēns minimālajai izšķirtspējai (%2$s). Samaziniet to atskaņotāja video iestatījumos, lai atskaņotu šo video.</string>
+    <string name="msg_drops_at_pick">Izvēlētā kvalitāte šajā ierīcē zaudē kadrus (%s): tās vietā tiek atskaņota zemāka. Izvēlieties to vēlreiz, lai to paturētu.</string>
+    <string name="msg_server_unreachable">Video serveris nav sasniedzams: %s. Pats YouTube atbild, tāpēc to var bloķēt jūsu tīkls, starpniekserveris vai VPN. Mēģina vēlreiz…</string>
     <string name="msg_attestation_wall">YouTube apturēja šo video visos klientos, lai pārbaudītu, ka neesat robots. Mēģiniet vēlāk vēlreiz.</string>
     <string name="video_preset_disabled">Bez sagataves</string>
     <string name="video_preset_enabled">Nākamā video formāts tiks iestatīts atbilstoši sagatavei</string>
@@ -1012,6 +1016,8 @@
     <string name="mute_censored_words_desc">Izslēdz skaņu vārdiem, ko YouTube automātiskie subtitri rāda kā [ __ ], ar ieslēgtiem vai izslēgtiem subtitriem. Tikai video ar automātiskiem subtitriem.</string>
     <string name="subtitle_sentences">Pa vienam teikumam</string>
     <string name="subtitle_sentences_desc">Rāda katru teikumu pilnībā, no tā sākuma līdz nākamā sākumam. Automātiskie subtitri bez pieturzīmēm tiek dalīti pauzēs. Ne tiešraidēs.</string>
+    <string name="second_subtitles">Otrie subtitri</string>
+    <string name="second_subtitles_failed">Nevar ielādēt otros subtitrus: %s</string>
     <string name="caption_styles">Subtitru krāsas un novietojums</string>
     <string name="caption_styles_desc">Rāda subtitru krāsas, slīprakstu un novietojumu, piemēram, krāsu katram runātājam. Ieslēdzas pats subtitriem, kuriem tie ir.</string>
     <string name="player_end_screen">Rādīt beigu ekrāna kartītes</string>

@@ -25,6 +25,8 @@
     <string name="video_max_quality">Automatico (qualità massima)</string>
     <string name="audio_max_quality">Automatico (qualità massima)</string>
     <string name="subtitles_disabled">Sottotitoli disabilitati</string>
+    <string name="subtitle_original">Lingua originale · %s</string>
+    <string name="subtitle_auto_dub">%s (doppiaggio automatico)</string>
     <string name="auto_frame_rate">Frequenza fotogrammi automatica</string>
     <string name="frame_rate_correction">Correggi fps:\n%s</string>
     <string name="category_background_playback">Riproduzione in background</string>
@@ -375,6 +377,8 @@
     <string name="msg_servers_unreachable">I server di questo video non sono raggiungibili da questa rete in questo momento. Nuovo tentativo…</string>
     <string name="msg_too_slow_for_format">La connessione (%s) è troppo lenta per la qualità scelta. Scegline una più bassa per riprodurlo.</string>
     <string name="msg_too_slow_for_minimum">La connessione (%1$s) è troppo lenta per la risoluzione minima (%2$s). Abbassala nelle impostazioni video del lettore per riprodurre questo video.</string>
+    <string name="msg_drops_at_pick">La qualità scelta perde fotogrammi su questo dispositivo (%s): ne viene riprodotta una inferiore. Sceglila di nuovo per mantenerla.</string>
+    <string name="msg_server_unreachable">Il server del video non è raggiungibile: %s. YouTube stesso risponde, quindi la tua rete, un proxy o una VPN potrebbero bloccarlo. Nuovo tentativo…</string>
     <string name="msg_attestation_wall">YouTube ha fermato questo video su tutti i client per verificare che tu non sia un bot. Riprova più tardi.</string>
     <string name="video_preset_disabled">Senza preset</string>
     <string name="video_preset_enabled">Il formato del video successivo verrà impostato in base al preset</string>
@@ -1408,6 +1412,8 @@
     <string name="mute_censored_words_desc">Silenzia le parole che i sottotitoli automatici di YouTube mostrano come [ __ ], con i sottotitoli attivi o no. Solo sui video con sottotitoli automatici.</string>
     <string name="subtitle_sentences">Una frase alla volta</string>
     <string name="subtitle_sentences_desc">Mostra ogni frase intera, da quando inizia a quando inizia la successiva. I sottotitoli automatici senza punteggiatura sono divisi alle pause. Non nelle dirette.</string>
+    <string name="second_subtitles">Sottotitoli secondari</string>
+    <string name="second_subtitles_failed">Impossibile caricare i sottotitoli secondari: %s</string>
     <string name="caption_styles">Colori e posizione dei sottotitoli</string>
     <string name="caption_styles_desc">Mostra i colori, il corsivo e le posizioni dei sottotitoli, come un colore per chi parla. Attivo da solo per i sottotitoli che li hanno.</string>
     <string name="player_end_screen">Mostra le schede della schermata finale</string>

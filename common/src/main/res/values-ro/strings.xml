@@ -24,6 +24,8 @@
   <string name="video_max_quality">Auto (calitate maximă)</string>
   <string name="audio_max_quality">Auto (calitate maximă)</string>
   <string name="subtitles_disabled">Subtitrări oprite</string>
+  <string name="subtitle_original">Limba originală · %s</string>
+  <string name="subtitle_auto_dub">%s (dublaj automat)</string>
   <string name="auto_frame_rate">Frame rate automat</string>
   <string name="frame_rate_correction">Repară cps:\n%s</string>
   <string name="category_background_playback">Redare în fundal</string>
@@ -371,6 +373,8 @@
   <string name="msg_servers_unreachable">Serverele acestui videoclip nu pot fi accesate din această rețea acum. Se încearcă din nou…</string>
   <string name="msg_too_slow_for_format">Conexiunea (%s) este prea lentă pentru calitatea aleasă. Alegeți una mai mică pentru a-l reda.</string>
   <string name="msg_too_slow_for_minimum">Conexiunea (%1$s) este prea lentă pentru rezoluția minimă (%2$s). Micșorați-o în setările video ale playerului pentru a reda acest videoclip.</string>
+  <string name="msg_drops_at_pick">Calitatea aleasă pierde cadre pe acest dispozitiv (%s): se redă una mai mică în schimb. Alegeți-o din nou pentru a o păstra.</string>
+  <string name="msg_server_unreachable">Serverul videoclipului nu poate fi accesat: %s. YouTube însuși răspunde, deci rețeaua dvs., un proxy sau un VPN îl poate bloca. Se încearcă din nou…</string>
   <string name="msg_attestation_wall">YouTube a oprit acest videoclip pe toți clienții pentru a verifica dacă nu sunteți un robot. Încercați din nou mai târziu.</string>
   <string name="video_preset_disabled">Fără presetare</string>
   <string name="video_preset_enabled">Formatul următorului videoclip va fi setat conform presetării</string>
@@ -1429,6 +1433,8 @@
     <string name="mute_censored_words_desc">Dezactivează sunetul cuvintelor pe care subtitrările automate YouTube le afișează ca [ __ ], cu subtitrările activate sau nu. Doar la videoclipurile cu subtitrări automate.</string>
     <string name="subtitle_sentences">O propoziție pe rând</string>
     <string name="subtitle_sentences_desc">Afișează fiecare propoziție întreagă, de la început până începe următoarea. Subtitrările automate fără punctuație sunt împărțite la pauze. Nu la transmisiuni live.</string>
+    <string name="second_subtitles">Subtitrări secundare</string>
+    <string name="second_subtitles_failed">Subtitrările secundare nu pot fi încărcate: %s</string>
     <string name="caption_styles">Culorile și poziția subtitrărilor</string>
     <string name="caption_styles_desc">Afișează culorile, cursivele și pozițiile date subtitrărilor, ca o culoare pentru fiecare vorbitor. Activat singur pentru subtitrările care le au.</string>
     <string name="player_end_screen">Arată cardurile ecranului final</string>

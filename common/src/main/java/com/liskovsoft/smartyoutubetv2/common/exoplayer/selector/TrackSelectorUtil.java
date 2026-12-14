@@ -19,6 +19,7 @@ import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.SubtitleTr
 
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 
 public class TrackSelectorUtil {
     private static final String CODEC_PREFIX_AV1 = "av01";
@@ -75,7 +76,7 @@ public class TrackSelectorUtil {
             trackName = joinWithSeparator(buildLanguageString(format), buildAudioPropertyString(format), buildBitrateString(format),
                     extractCodec(format), buildChannels(format), buildDrcMark(format), buildVbMark(format));
         } else if (MimeTypes.isText(format.sampleMimeType)) {
-            trackName = buildLanguageString(format);
+            trackName = buildSubtitleName(format);
         } else {
             trackName = joinWithSeparator(buildLanguageString(format), buildBitrateString(format), extractCodec(format));
         }
@@ -130,6 +131,17 @@ public class TrackSelectorUtil {
     private static String buildAudioPropertyString(Format format) {
         return format.channelCount == Format.NO_VALUE || format.sampleRate == Format.NO_VALUE ? "" :
                 format.channelCount + "ch, " + format.sampleRate + "Hz";
+    }
+
+    /**
+     * A subtitle track's name as YouTube gives it, e.g. "German (Germany)", "Russian (auto-generated)": its label (see
+     * DashManifestParser2, SabrManifestParser), as its language is kept in lower case (see Util#normalizeLanguageCode). The language
+     * when it has none. Capitalized.
+     */
+    private static String buildSubtitleName(Format format) {
+        String name = !TextUtils.isEmpty(format.label) ? SubtitleTrack.trimIfAuto(format.label) : buildLanguageString(format);
+
+        return name.isEmpty() ? name : name.substring(0, 1).toUpperCase(Locale.getDefault()) + name.substring(1);
     }
 
     private static String buildLanguageString(Format format) {

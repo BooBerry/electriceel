@@ -24,6 +24,8 @@
     <string name="video_max_quality">Auto (høyeste kvalitet)</string>
     <string name="audio_max_quality">Auto (høyeste kvalitet)</string>
     <string name="subtitles_disabled">Undertekster deaktivert</string>
+    <string name="subtitle_original">Originalspråk · %s</string>
+    <string name="subtitle_auto_dub">%s (automatisk dubbing)</string>
     <string name="auto_frame_rate">Automatisk bildefrekvens</string>
     <string name="frame_rate_correction">Fiks fps:\n%s</string>
     <string name="category_background_playback">Bakgrunnsavspilling</string>
@@ -447,6 +449,8 @@
     <string name="msg_servers_unreachable">Serverne til denne videoen kan ikke nås fra dette nettverket akkurat nå. Prøver igjen…</string>
     <string name="msg_too_slow_for_format">Tilkoblingen (%s) er for treg for den valgte kvaliteten. Velg en lavere for å spille den av.</string>
     <string name="msg_too_slow_for_minimum">Tilkoblingen (%1$s) er for treg for den laveste oppløsningen (%2$s). Senk den i avspillerens videoinnstillinger for å spille av denne videoen.</string>
+    <string name="msg_drops_at_pick">Den valgte kvaliteten mister bilder på denne enheten (%s): en lavere spilles av i stedet. Velg den igjen for å beholde den.</string>
+    <string name="msg_server_unreachable">Videoserveren kan ikke nås: %s. YouTube selv svarer, så nettverket ditt, en proxy eller et VPN blokkerer den kanskje. Prøver igjen…</string>
     <string name="msg_attestation_wall">YouTube stoppet denne videoen på alle klienter for å sjekke at du ikke er en bot. Prøv igjen senere.</string>
     <string name="video_preset_disabled">Uten forhåndsinnstilling</string>
     <string name="video_preset_enabled">Formatet på neste video vil bli satt i henhold til forhåndsinnstillingen</string>
@@ -1408,6 +1412,8 @@
     <string name="mute_censored_words_desc">Demper ordene YouTubes automatiske teksting viser som [ __ ], med teksting på eller av. Bare på videoer med automatisk teksting.</string>
     <string name="subtitle_sentences">Én setning om gangen</string>
     <string name="subtitle_sentences_desc">Viser hver setning hel, fra den begynner til den neste gjør det. Automatiske undertekster uten tegnsetting deles ved pausene. Ikke i direktesendinger.</string>
+    <string name="second_subtitles">Sekundære undertekster</string>
+    <string name="second_subtitles_failed">Kan ikke laste inn de sekundære undertekstene: %s</string>
     <string name="caption_styles">Undertekstfarger og plassering</string>
     <string name="caption_styles_desc">Viser fargene, kursiven og plasseringene undertekstene fikk, som en farge per taler. På av seg selv for undertekster som har dem.</string>
     <string name="player_end_screen">Vis sluttskjermkort</string>

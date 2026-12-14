@@ -25,6 +25,8 @@
   <string name="video_max_quality">Automatike (cilësia maksimale)</string>
   <string name="audio_max_quality">Automatike (cilësia maksimale)</string>
   <string name="subtitles_disabled">Titrat janë çaktivizuar</string>
+  <string name="subtitle_original">Gjuha origjinale · %s</string>
+  <string name="subtitle_auto_dub">%s (dublim automatik)</string>
   <string name="auto_frame_rate">Frekuenca pamore automatike</string>
   <string name="frame_rate_correction">Rregullo fps:\n%s</string>
   <string name="category_background_playback">Luajtja në sfond</string>
@@ -369,6 +371,8 @@
   <string name="msg_servers_unreachable">Serverët e kësaj videoje nuk arrihen nga ky rrjet tani. Po provohet përsëri…</string>
   <string name="msg_too_slow_for_format">Lidhja (%s) është shumë e ngadaltë për cilësinë e zgjedhur. Zgjidh një më të ulët për ta luajtur.</string>
   <string name="msg_too_slow_for_minimum">Lidhja (%1$s) është shumë e ngadaltë për rezolucionin minimal (%2$s). Ule atë te cilësimet e videos së luajtësit për ta luajtur këtë video.</string>
+  <string name="msg_drops_at_pick">Cilësia e zgjedhur humb kuadro në këtë pajisje (%s): në vend të saj luhet një më e ulët. Zgjidheni përsëri për ta mbajtur.</string>
+  <string name="msg_server_unreachable">Serveri i videos nuk mund të arrihet: %s. Vetë YouTube përgjigjet, ndaj mund ta bllokojë rrjeti juaj, një proxy ose një VPN. Po provohet sërish…</string>
   <string name="msg_attestation_wall">YouTube e ndaloi këtë video në të gjithë klientët për të kontrolluar që nuk je robot. Provo përsëri më vonë.</string>
   <string name="video_preset_disabled">Pa paracaktim</string>
   <string name="video_preset_enabled">Formati i videos së ardhshme do të vendoset sipas paracaktimit</string>
@@ -1408,6 +1412,8 @@
     <string name="mute_censored_words_desc">Heq zërin e fjalëve që titrat automatike të YouTube i shfaqin si [ __ ], me titrat aktive ose jo. Vetëm te videot me titra automatike.</string>
     <string name="subtitle_sentences">Një fjali në një kohë</string>
     <string name="subtitle_sentences_desc">Shfaq çdo fjali të plotë, nga fillimi i saj deri te fillimi i tjetrës. Titrat automatike pa pikësim ndahen te pauzat. Jo në transmetime të drejtpërdrejta.</string>
+    <string name="second_subtitles">Titra të dyta</string>
+    <string name="second_subtitles_failed">Titrat e dyta nuk mund të ngarkohen: %s</string>
     <string name="caption_styles">Ngjyrat dhe vendi i titrave</string>
     <string name="caption_styles_desc">Shfaq ngjyrat, shkrimin e pjerrët dhe vendet e titrave, si një ngjyrë për çdo folës. Aktivizohet vetë për titrat që i kanë.</string>
     <string name="player_end_screen">Shfaq kartat e ekranit përfundimtar</string>

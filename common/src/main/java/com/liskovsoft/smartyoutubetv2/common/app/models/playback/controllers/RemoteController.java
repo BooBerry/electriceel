@@ -19,6 +19,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.BasePlayerContr
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerConstants;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerUI;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.SubtitleTrack;
 import com.liskovsoft.smartyoutubetv2.common.misc.MusicAutoplayManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.common.DataChangeBase.OnDataChange;
 import com.liskovsoft.smartyoutubetv2.common.prefs.RemoteControlData;
@@ -127,8 +128,20 @@ public class RemoteController extends BasePlayerController implements OnDataChan
                 return;
             }
             Log.d(TAG, "Subtitle track changed, %s", track);
+            FormatItem posted = track;
+
+            // "Original language" is no track: the one it shows on this video. Nothing told while that isn't known (e.g. the tracks
+            // aren't loaded yet as the video opens): "off" would be wrong once they are.
+            if (SubtitleTrack.isOriginalChoice(track.getLanguage())) {
+                posted = FormatItem.findOriginalSubtitles(getPlayer().getSubtitleFormats(), track);
+
+                if (posted == null) {
+                    return;
+                }
+            }
+
             // Post subtitle change immediately when user select subtitle track.
-            postSubtitleChange(track.getFormatId(), track.getLanguage());
+            postSubtitleChange(posted.getFormatId(), posted.getLanguage());
         }
     }
 

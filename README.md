@@ -72,7 +72,7 @@ This is a personal fork of [Electric Eel](https://github.com/cygnusx-1-org/elect
 - Ability to move local playlists to YouTube
 - Ability to autoplay music videos without autoplaying non-music videos
 - Ability to play audio-only
-- Ability to search playlists
+- Ability to search with channels, my videos, playlists, subscriptions, and watch later 
 - Working notifications
 - Working subscription groups
 - End of video cards
@@ -187,4 +187,4 @@ You can select which categories you want to skip in the settings. Unlike the bro
 
 ## Support
 
-You can report in our Discord group, using `Settings > Debugging > Submit data` in `Electric Eel`, or via [issue tracker on Github](https://github.com/cygnusx-1-org/electriceel/issues) (account required).
+You can report in our Discord group, Telegram group, using `Settings > Debugging > Submit data` in `Electric Eel`, or via [issue tracker on Github](https://github.com/cygnusx-1-org/electriceel/issues) (account required).

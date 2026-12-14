@@ -24,6 +24,8 @@
   <string name="video_max_quality">स्वत:(अधिकतम गुणवत्ता)</string>
   <string name="audio_max_quality">स्वत:(अधिकतम गुणवत्ता)</string>
   <string name="subtitles_disabled">उपशीर्षक चालू</string>
+  <string name="subtitle_original">मूल भाषा · %s</string>
+  <string name="subtitle_auto_dub">%s (स्वचालित डबिंग)</string>
   <string name="auto_frame_rate">स्वत: फ्रेम दर</string>
   <string name="frame_rate_correction">निश्चित एफपीएस:\n%s</string>
   <string name="category_background_playback">पृष्ठभूमि प्लेबैक</string>
@@ -357,6 +359,8 @@
   <string name="msg_servers_unreachable">इस वीडियो के सर्वर अभी इस नेटवर्क से नहीं मिल रहे। फिर से कोशिश की जा रही है…</string>
   <string name="msg_too_slow_for_format">कनेक्शन (%s) चुनी गई गुणवत्ता के लिए बहुत धीमा है। इसे चलाने के लिए कम गुणवत्ता चुनें।</string>
   <string name="msg_too_slow_for_minimum">कनेक्शन (%1$s) न्यूनतम रेज़ोल्यूशन (%2$s) के लिए बहुत धीमा है। यह वीडियो चलाने के लिए प्लेयर की वीडियो सेटिंग में इसे कम करें।</string>
+  <string name="msg_drops_at_pick">चुनी गई गुणवत्ता इस डिवाइस पर फ़्रेम छोड़ती है (%s): उसकी जगह कम गुणवत्ता चलती है। इसे रखने के लिए इसे फिर से चुनें।</string>
+  <string name="msg_server_unreachable">वीडियो सर्वर तक नहीं पहुँचा जा सकता: %s. YouTube खुद जवाब देता है, इसलिए आपका नेटवर्क, कोई प्रॉक्सी या VPN इसे रोक रहा हो सकता है. फिर से कोशिश हो रही है…</string>
   <string name="msg_attestation_wall">YouTube ने यह जाँचने के लिए कि आप बॉट नहीं हैं, यह वीडियो हर क्लाइंट पर रोक दिया। बाद में फिर कोशिश करें।</string>
   <string name="video_preset_disabled">बिना प्रीसेट के</string>
   <string name="video_preset_enabled">अगले वीडियो का फॉर्मेट प्रीसेट के अनुसार सेट किया जाएगा</string>
@@ -1408,6 +1412,8 @@
     <string name="mute_censored_words_desc">YouTube के ऑटोमैटिक कैप्शन जिन शब्दों को [ __ ] के रूप में दिखाते हैं, उन्हें म्यूट करता है, चाहे सबटाइटल चालू हों या बंद। केवल ऑटोमैटिक कैप्शन वाले वीडियो पर।</string>
     <string name="subtitle_sentences">एक बार में एक वाक्य</string>
     <string name="subtitle_sentences_desc">हर वाक्य पूरा दिखाता है, उसके शुरू होने से अगले के शुरू होने तक। बिना विराम चिह्नों के स्वचालित उपशीर्षक रुकावटों पर बाँटे जाते हैं। लाइव स्ट्रीम में नहीं।</string>
+    <string name="second_subtitles">दूसरे उपशीर्षक</string>
+    <string name="second_subtitles_failed">दूसरे उपशीर्षक लोड नहीं हो सकते: %s</string>
     <string name="caption_styles">उपशीर्षकों के रंग और जगह</string>
     <string name="caption_styles_desc">उपशीर्षकों को दिए गए रंग, इटैलिक और जगहें दिखाता है, जैसे हर वक्ता का एक रंग। जिन उपशीर्षकों में ये हों, उनके लिए अपने आप चालू।</string>
     <string name="player_end_screen">एंड स्क्रीन कार्ड दिखाएँ</string>

@@ -25,6 +25,8 @@
     <string name="video_max_quality">Auto (max quality)</string>
     <string name="audio_max_quality">Auto (max quality)</string>
     <string name="subtitles_disabled">Subtitles disabled</string>
+    <string name="subtitle_original">Original language · %s</string>
+    <string name="subtitle_auto_dub">%s (auto-dub)</string>
     <string name="auto_frame_rate">Auto Frame Rate</string>
     <string name="frame_rate_correction">Fix fps:\n%s</string>
     <string name="category_background_playback">Background playback</string>
@@ -396,6 +398,10 @@
     <string name="msg_too_slow_for_format">The connection (%s) is too slow for the quality picked. Pick a lower one to play it.</string>
     <!-- The connection's speed, e.g. "1.2 Mbps", and the minimum resolution set, e.g. "720p" -->
     <string name="msg_too_slow_for_minimum">The connection (%1$s) is too slow for the minimum resolution (%2$s). Lower it in the player\'s Video settings to play this video.</string>
+    <!-- The quality playing, e.g. "1080p60", and the playback's speed when faster than 1x, e.g. "1080p60 · 2x" -->
+    <string name="msg_drops_at_pick">The quality picked drops frames on this device (%s): a lower one plays instead. Pick it again to keep it.</string>
+    <!-- Why and the server's host, e.g. "timed out (www.youtube.com)" -->
+    <string name="msg_server_unreachable">The video server can\'t be reached: %s. YouTube itself answers, so your network, a proxy or a VPN may be blocking it. Trying again…</string>
     <string name="msg_attestation_wall">YouTube stopped this video on every client to check that you\'re not a bot. Try it again later.</string>
     <string name="video_preset_disabled">Without preset</string>
     <string name="video_preset_enabled">Format of the next video will be set according to preset</string>
@@ -1377,6 +1383,9 @@
     <string name="mute_censored_words_desc">Mutes the words YouTube\'s automatic captions show as [ __ ], with subtitles on or off. Only on videos with automatic captions.</string>
     <string name="subtitle_sentences">One sentence at a time</string>
     <string name="subtitle_sentences_desc">Shows each sentence whole, from when it starts until the next one does. Automatic captions without punctuation are split at the pauses. Not on live streams.</string>
+    <string name="second_subtitles">Second subtitles</string>
+    <!-- Why and the server's host, e.g. "HTTP 429 (www.youtube.com)" -->
+    <string name="second_subtitles_failed">Can\'t load the second subtitles: %s</string>
     <string name="caption_styles">Caption colors and placement</string>
     <string name="caption_styles_desc">Shows the colors, italics and places captions were given, such as a color per speaker. On by itself for captions that have them.</string>
     <string name="player_end_screen">Show end screen cards</string>

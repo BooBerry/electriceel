@@ -25,6 +25,8 @@
   <string name="video_max_quality">Automatisk (maximal kvalitet)</string>
   <string name="audio_max_quality">Automatisk (maximal kvalitet)</string>
   <string name="subtitles_disabled">Undertexter inaktiverade</string>
+  <string name="subtitle_original">Originalspråk · %s</string>
+  <string name="subtitle_auto_dub">%s (automatisk dubbning)</string>
   <string name="auto_frame_rate">Automatisk bildfrekvens</string>
   <string name="frame_rate_correction">Korrigera bildfrekvens:\n%s</string>
   <string name="category_background_playback">Bakgrundsuppspelning</string>
@@ -375,6 +377,8 @@
   <string name="msg_servers_unreachable">Den här videons servrar går inte att nå från det här nätverket just nu. Försöker igen…</string>
   <string name="msg_too_slow_for_format">Anslutningen (%s) är för långsam för den valda kvaliteten. Välj en lägre för att spela den.</string>
   <string name="msg_too_slow_for_minimum">Anslutningen (%1$s) är för långsam för den lägsta upplösningen (%2$s). Sänk den i spelarens videoinställningar för att spela den här videon.</string>
+  <string name="msg_drops_at_pick">Den valda kvaliteten tappar bildrutor på den här enheten (%s): en lägre spelas upp i stället. Välj den igen för att behålla den.</string>
+  <string name="msg_server_unreachable">Videoservern kan inte nås: %s. YouTube självt svarar, så ditt nätverk, en proxy eller ett VPN kanske blockerar den. Försöker igen…</string>
   <string name="msg_attestation_wall">YouTube stoppade den här videon på alla klienter för att kontrollera att du inte är en bot. Försök igen senare.</string>
   <string name="video_preset_disabled">Utan förinställning</string>
   <string name="video_preset_enabled">Formatet för nästa video ställs in enligt förinställningen</string>
@@ -1408,6 +1412,8 @@
     <string name="mute_censored_words_desc">Tystar orden som YouTubes automatiska textning visar som [ __ ], med textning på eller av. Bara på videor med automatisk textning.</string>
     <string name="subtitle_sentences">En mening i taget</string>
     <string name="subtitle_sentences_desc">Visar varje mening hel, från när den börjar tills nästa börjar. Automatiska undertexter utan skiljetecken delas vid pauserna. Inte i livesändningar.</string>
+    <string name="second_subtitles">Sekundära undertexter</string>
+    <string name="second_subtitles_failed">De sekundära undertexterna kan inte läsas in: %s</string>
     <string name="caption_styles">Undertexternas färger och placering</string>
     <string name="caption_styles_desc">Visar de färger, den kursiv och de platser undertexterna fått, som en färg per talare. På av sig själv för undertexter som har dem.</string>
     <string name="player_end_screen">Visa slutskärmskort</string>

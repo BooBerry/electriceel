@@ -25,6 +25,7 @@ import com.google.android.exoplayer2.source.MediaSourceEventListener.MediaLoadDa
 import com.google.android.exoplayer2.source.MediaSource;
 import com.google.android.exoplayer2.source.MergingMediaSource;
 import com.google.android.exoplayer2.source.TrackGroupArray;
+import com.google.android.exoplayer2.text.Subtitle;
 import com.google.android.exoplayer2.source.sabr.SabrInitParts;
 import com.google.android.exoplayer2.source.sabr.SabrMediaSource;
 import com.google.android.exoplayer2.source.sabr.SabrSegmentTimes;
@@ -47,6 +48,7 @@ import com.liskovsoft.smartyoutubetv2.common.diagnostics.LoadErrors;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.MainThreadHolds;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlaybackHealth;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlaybackSpeed;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlaybackThreadHolds;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlayerCommands;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlayerFailure;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.RendererWaits;
@@ -67,6 +69,7 @@ import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.FrameRateMeter;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.FrameStepper;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.KeyframeResume;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.RangeMuter;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.SentenceSubtitles;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.TunnelingFallback;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.VolumeBooster;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.ExoFormatItem;
@@ -196,6 +199,16 @@ public class ExoPlayerController implements Player.EventListener {
      */
     @Nullable
     private DebugInfoMediaCodecVideoRenderer mVideoRenderer;
+    /**
+     * Of the player set (see setSentenceSubtitles): its text renderer's decoders
+     */
+    @Nullable
+    private SentenceSubtitles mSentenceSubtitles;
+    /**
+     * Shown under the first subtitles (see #setSecondSubtitles), kept for the players created after
+     */
+    @Nullable
+    private Subtitle mSecondSubtitles;
     /**
      * What the video surface tells the display (see #setVideoFrameRateHint), till the player is released
      */
@@ -808,6 +821,12 @@ public class ExoPlayerController implements Player.EventListener {
         MainThreadHolds.addDetails(failure);
         addSamplingDetails(failure, sample);
 
+        // And the playback thread's, with the collections that ran, over the drops' window: a renderer that stood still while a chunk
+        // landed on its thread, or the collector, isn't a decoder that can't keep up (8GM3WZN2)
+        if (PlaybackHealth.KIND_FRAME_DROPS.equals(kind)) {
+            PlaybackThreadHolds.addDetails(failure, mHealth.getDropsWindowMs(sample.nowMs));
+        }
+
         // The clock crawled: how long, how far it moved meanwhile and the frames shown (see PlaybackHealth#KIND_CLOCK_CRAWL)
         if (PlaybackHealth.KIND_CLOCK_CRAWL.equals(kind)) {
             long crawlFrames = mHealth.getCrawlFrames();
@@ -889,7 +908,7 @@ public class ExoPlayerController implements Player.EventListener {
 
             // Let go as the hold's: counted again from now, reported again if they go on (see PlaybackHealth#onDropsAtHold)
             if (isDropsAtHold) {
-                mHealth.onDropsAtHold();
+                mHealth.onDropsAtHold(sample.nowMs);
             }
 
             // Reported once more after a report that got no fix: they went on in the same play (see PlaybackHealth#onDropsUnfixed)
@@ -925,10 +944,10 @@ public class ExoPlayerController implements Player.EventListener {
             // A fix, with its actions recorded (see ErrorFixerController#onHealthFailure)
             mEventListener.onHealthFailure(kind, failure);
 
-            // Drops that went on past any hold, and nothing was done about them: counted again, and lowered if they go on. Not one
-            // skip to a keyframe, a jump in the picture.
-            if (PlaybackHealth.KIND_FRAME_DROPS.equals(kind) && failure.getActions().isEmpty()
-                    && !Boolean.TRUE.equals(failure.getDetail("oneSkip"))) {
+            // Drops that went on past any hold, and nothing was done about them: counted again, and lowered if they go on. One skip to
+            // a keyframe too: a jump in the picture is let go, but drops that go on after it are reported again (0PH4WF62 #1: read as
+            // one skip, AV1 1440p60 at 2x went on to drop 28,007 frames in 6 min with nothing more said or done).
+            if (PlaybackHealth.KIND_FRAME_DROPS.equals(kind) && failure.getActions().isEmpty()) {
                 mHealth.onDropsUnfixed();
             }
         } finally {
@@ -990,8 +1009,16 @@ public class ExoPlayerController implements Player.EventListener {
         Object holdMs = failure.getDetail("mainThreadHoldMs");
         Object holdAgoMs = failure.getDetail("mainThreadHoldAgoMs");
 
-        return holdMs instanceof Number && ((Number) holdMs).longValue() >= DROPS_HOLD_MS && holdAgoMs instanceof Number
-                && ((Number) holdAgoMs).longValue() <= lookBackMs;
+        if (!(holdMs instanceof Number) || ((Number) holdMs).longValue() < DROPS_HOLD_MS || !(holdAgoMs instanceof Number)
+                || ((Number) holdAgoMs).longValue() > lookBackMs) {
+            return false;
+        }
+
+        // Not when the window dropped enough before the hold began: drops that went on, not its catch-up (see
+        // PlaybackHealth#isDropsBefore)
+        long holdStartMs = nowMs - ((Number) holdAgoMs).longValue() - ((Number) holdMs).longValue();
+
+        return !mHealth.isDropsBefore(holdStartMs);
     }
 
     /**
@@ -1568,6 +1595,10 @@ public class ExoPlayerController implements Player.EventListener {
         player.addAnalyticsListener(mDiagnosticsListener);
         postHealthCheck(mHealth.getTickMs());
         mRangeMuter.setPlayer(player);
+        // Its playback thread's holds, for frame drops (see PlaybackThreadHolds). Not a card's preview's: the player screen's is watched.
+        if (!mIsEmbed) {
+            PlaybackThreadHolds.start(player.getPlaybackLooper());
+        }
     }
 
     /**
@@ -1630,6 +1661,30 @@ public class ExoPlayerController implements Player.EventListener {
      */
     public void setAudioClockInfo(@Nullable AudioClockInfo audioClockInfo) {
         mAudioClockInfo = audioClockInfo;
+    }
+
+    /**
+     * The decoders of the text renderer of the player set with {@link #setPlayer(SimpleExoPlayer)} (see
+     * CustomOverridesRenderersFactory#getSentenceSubtitles): they show the second subtitles (see #setSecondSubtitles)
+     */
+    public void setSentenceSubtitles(@Nullable SentenceSubtitles sentenceSubtitles) {
+        mSentenceSubtitles = sentenceSubtitles;
+
+        if (sentenceSubtitles != null && mSecondSubtitles != null) {
+            sentenceSubtitles.setSecond(mSecondSubtitles);
+        }
+    }
+
+    /**
+     * A second subtitle file shown under the first subtitles, at once (see SecondSubtitles), null for none. Kept for the players
+     * created after.
+     */
+    public void setSecondSubtitles(@Nullable Subtitle subtitle) {
+        mSecondSubtitles = subtitle;
+
+        if (mSentenceSubtitles != null) {
+            mSentenceSubtitles.setSecond(subtitle);
+        }
     }
 
     /**
@@ -1920,7 +1975,10 @@ public class ExoPlayerController implements Player.EventListener {
         }
 
         if (isPlayPressed) {
-            VideoStarts.onPlaying(mHasSurface, getPositionMs());
+            // Audio only (video off, see PlayerData#setVideoOff): no frame comes, the start is timed to its sound. 0PH4WF62 10:46:44: an
+            // audio-only open ready in 3.5 s read as a 24 s start, timed to the first frame after the user turned the video on.
+            boolean isAudioOnly = !mIsEmbed && PlayerData.instance(mContext).isVideoOff();
+            VideoStarts.onPlaying(mHasSurface && !isAudioOnly, getPositionMs());
             onHealthPlaying();
             mEventListener.onPlay();
         } else if (isPausePressed) {
@@ -2196,6 +2254,7 @@ public class ExoPlayerController implements Player.EventListener {
         LastState.onPlayer(mContext, false, false);
         mFrameStepper.setPlayer(null, null);
         mVideoRenderer = null;
+        mSentenceSubtitles = null;
         // The next video's is given once it's known: till then the surface keeps the one it has, not switched back and forth
         mHasFrameRateHint = false;
         mFrameRateHint = null;
@@ -2213,6 +2272,10 @@ public class ExoPlayerController implements Player.EventListener {
         flushDroppedFrames();
 
         try {
+            if (!mIsEmbed) {
+                PlaybackThreadHolds.stop();
+            }
+
             mPlayer.removeListener(this);
             mPlayer.removeAnalyticsListener(mDiagnosticsListener);
             mPlayer.stop(true); // Cause input lags due to high cpu load?
