@@ -32,6 +32,7 @@ import androidx.core.graphics.ColorUtils;
 
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItem;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.VideoLoaderController;
+import com.liskovsoft.smartyoutubetv2.common.misc.ScreensaverManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.Skins;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AiSListFilterData;
@@ -53,7 +54,7 @@ import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
  * A tab is YouTube's tile: its icon and its name in it, nothing below.
  * The focus ring and the playlist stack are drawn outside of the thumbnail bounds.
  */
-public class ModernVideoCard extends LinearLayout {
+public class ModernVideoCard extends LinearLayout implements ScreensaverManager.DimListener {
     public static final int KIND_VIDEO = 0;
     public static final int KIND_PLAYLIST = 1;
     public static final int KIND_CHANNEL = 2;
@@ -353,7 +354,8 @@ public class ModernVideoCard extends LinearLayout {
     /**
      * A one line title scrolls while the card has the focus (card text auto scroll setting).<br/>
      * In the hybrid skin, as the classic cards: a title cut at the end of its lines scrolls on one line while the card has the
-     * focus, so it can be read. It keeps the height of its lines: nothing below it moves.
+     * focus, so it can be read. It keeps the height of its lines: nothing below it moves.<br/>
+     * Not under the dim of an idle screen (see onDimChanged).
      */
     private void setTitleScrolling(boolean scroll) {
         if (!mHybrid) {
@@ -377,7 +379,7 @@ public class ModernVideoCard extends LinearLayout {
         if (scroll && mTitleAutoScroll && mTitle.getLayout() == null) {
             // Not measured yet: whether it's cut is known after the layout
             mTitle.post(() -> {
-                if (isFocused() && mTitle.getLayout() != null) {
+                if (isFocused() && !ScreensaverManager.isDimmed() && mTitle.getLayout() != null) {
                     setTitleScrolling(true);
                 }
             });
@@ -415,7 +417,7 @@ public class ModernVideoCard extends LinearLayout {
         invalidate(); // the text area
         animateRing(gainFocus ? 1 : 0);
         // A tab has its name in the tile, the title below is hidden
-        setTitleScrolling(gainFocus && mKind != KIND_TAB);
+        setTitleScrolling(gainFocus && mKind != KIND_TAB && !ScreensaverManager.isDimmed());
 
         if (gainFocus) {
             if (mKind == KIND_VIDEO && mVideo != null && mVideo.videoId != null) {
@@ -430,6 +432,19 @@ public class ModernVideoCard extends LinearLayout {
             Utils.removeCallbacks(mPrefetch);
             VideoLoaderController.onFocusLeft(mVideo);
             stopPreview(false);
+        }
+    }
+
+    /**
+     * Under the dim of an idle screen the title of the focused card is the still one of the other cards (#203): its scrolling
+     * would stop wherever it was, on one line in the hybrid skin. It scrolls again from its first letter once the dim is gone.
+     * Only the title changes: the card keeps its focused look.
+     */
+    @Override
+    public void onDimChanged(boolean isDimmed) {
+        // Only the focused card's title scrolls
+        if (isFocused()) {
+            setTitleScrolling(!isDimmed && mKind != KIND_TAB);
         }
     }
 
