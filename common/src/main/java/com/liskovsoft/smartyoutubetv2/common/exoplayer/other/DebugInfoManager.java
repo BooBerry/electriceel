@@ -4,7 +4,6 @@ import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.annotation.TargetApi;
 import android.content.Context;
-import android.content.ContextWrapper;
 import android.os.SystemClock;
 import android.graphics.Color;
 import android.hardware.display.DisplayManager;
@@ -461,29 +460,13 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
 
         // Android 14+ ignores the window's mode while a panel over the player closes: its refresh rate keeps the display's (see
         // UhdHelper#syncPreferredRefreshRate)
-        Activity activity = VERSION.SDK_INT >= 34 ? getActivity(mContext) : null;
+        Activity activity = VERSION.SDK_INT >= 34 ? Utils.findActivity(mContext) : null;
 
         if (activity != null) {
             WindowManager.LayoutParams params = activity.getWindow().getAttributes();
             appendRow("Rate when panels close", AfrStatus.describePanelRefreshRate(params.preferredDisplayModeId,
                     params.preferredRefreshRate));
         }
-    }
-
-    /**
-     * The activity of the context (a view's may wrap it, e.g. for a theme), null if none
-     */
-    @Nullable
-    private static Activity getActivity(Context context) {
-        while (context instanceof ContextWrapper) {
-            if (context instanceof Activity) {
-                return (Activity) context;
-            }
-
-            context = ((ContextWrapper) context).getBaseContext();
-        }
-
-        return null;
     }
 
     /**
