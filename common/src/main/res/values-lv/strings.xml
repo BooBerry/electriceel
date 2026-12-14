@@ -376,6 +376,8 @@
     <string name="msg_servers_unreachable">Šī video serveri pašlaik nav sasniedzami no šī tīkla. Mēģina vēlreiz…</string>
     <string name="msg_too_slow_for_format">Savienojums (%s) ir pārāk lēns izvēlētajai kvalitātei. Izvēlieties zemāku, lai to atskaņotu.</string>
     <string name="msg_too_slow_for_minimum">Savienojums (%1$s) ir pārāk lēns minimālajai izšķirtspējai (%2$s). Samaziniet to atskaņotāja video iestatījumos, lai atskaņotu šo video.</string>
+    <string name="msg_drops_at_pick">Izvēlētā kvalitāte šajā ierīcē zaudē kadrus (%s): tās vietā tiek atskaņota zemāka. Izvēlieties to vēlreiz, lai to paturētu.</string>
+    <string name="msg_server_unreachable">Video serveris nav sasniedzams: %s. Pats YouTube atbild, tāpēc to var bloķēt jūsu tīkls, starpniekserveris vai VPN. Mēģina vēlreiz…</string>
     <string name="msg_attestation_wall">YouTube apturēja šo video visos klientos, lai pārbaudītu, ka neesat robots. Mēģiniet vēlāk vēlreiz.</string>
     <string name="video_preset_disabled">Bez sagataves</string>
     <string name="video_preset_enabled">Nākamā video formāts tiks iestatīts atbilstoši sagatavei</string>

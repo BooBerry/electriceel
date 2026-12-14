@@ -9,6 +9,7 @@ import com.google.android.exoplayer2.C;
 import com.google.android.exoplayer2.upstream.HttpDataSource.InvalidResponseCodeException;
 import com.liskovsoft.googlecommon.common.helpers.ConnectionErrors;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.CrawlCutException;
+import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -55,6 +56,11 @@ public final class LoadErrors {
         final String load;
         final String error;
         final boolean isConnection;
+        /**
+         * What the user is told of it, with its server's host, e.g. "timed out (rr1---sn-a.googlevideo.com)" (see ErrorMessages#describe)
+         */
+        @Nullable
+        String told;
 
         LoadError(long startMs, long endMs, @Nullable String load, String error, boolean isConnection) {
             this.startMs = startMs;
@@ -75,7 +81,9 @@ public final class LoadErrors {
      * @param trackType of the load, e.g. C#TRACK_TYPE_AUDIO
      */
     public static synchronized void onLoadError(long startMs, long endMs, int dataType, int trackType, IOException error) {
-        sErrors.addLast(new LoadError(startMs, endMs, describeLoad(dataType, trackType), describeError(error), isConnectionError(error)));
+        LoadError loadError = new LoadError(startMs, endMs, describeLoad(dataType, trackType), describeError(error), isConnectionError(error));
+        loadError.told = loadError.isConnection ? ErrorMessages.describe(error) : null;
+        sErrors.addLast(loadError);
 
         if (sErrors.size() > MAX_ERRORS) {
             sErrors.removeFirst();
@@ -158,6 +166,24 @@ public final class LoadErrors {
         }
 
         return false;
+    }
+
+    /**
+     * Of the last load of the video that failed on its connection this recently, what the user is told: why, and its server's host, e.g.
+     * "timed out (rr1---sn-a.googlevideo.com)". Null for none.
+     */
+    @Nullable
+    public static synchronized String describeLastConnectionError(long windowMs) {
+        long sinceMs = Math.max(sClock.now() - windowMs, sPreparedMs);
+        String result = null;
+
+        for (LoadError error : sErrors) {
+            if (error.isConnection && error.endMs >= sinceMs && error.told != null) {
+                result = error.told;
+            }
+        }
+
+        return result;
     }
 
     /**

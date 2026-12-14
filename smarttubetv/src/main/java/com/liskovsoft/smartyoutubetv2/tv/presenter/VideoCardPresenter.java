@@ -2,7 +2,6 @@ package com.liskovsoft.smartyoutubetv2.tv.presenter;
 
 import android.app.Activity;
 import android.content.Context;
-import android.content.ContextWrapper;
 import android.graphics.Bitmap;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
@@ -250,28 +249,15 @@ public class VideoCardPresenter extends LongClickPresenter {
      * Its image changed at its url (see ImageRefresh): the new one, in place of the one it shows, which stays till it's in
      */
     private void refreshImage(ComplexImageCardView cardView, Video video, String imageUrl) {
+        // Through the wrappers of the context (e.g. a theme's), as Glide finds it
+        Activity activity = Utils.findActivity(cardView.getContext());
+
         // Not a card recycled for another video, nor one of a closed screen (later than its bind: Glide can't load for it)
-        if (!isImageShown(cardView, imageUrl) || isActivityDestroyed(cardView.getContext())) {
+        if (!isImageShown(cardView, imageUrl) || (activity != null && activity.isDestroyed())) {
             return;
         }
 
         loadImage(cardView, video, imageUrl);
-    }
-
-    /**
-     * Also through the wrappers of the context (e.g. a theme's), as Glide finds it
-     */
-    private static boolean isActivityDestroyed(Context context) {
-        Context current = context;
-
-        while (current instanceof ContextWrapper) {
-            if (current instanceof Activity) {
-                return ((Activity) current).isDestroyed();
-            }
-            current = ((ContextWrapper) current).getBaseContext();
-        }
-
-        return false;
     }
 
     private void loadImage(ComplexImageCardView cardView, Video video, String imageUrl) {

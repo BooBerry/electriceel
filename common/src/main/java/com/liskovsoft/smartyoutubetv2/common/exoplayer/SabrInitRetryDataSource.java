@@ -42,9 +42,11 @@ import java.util.concurrent.TimeUnit;
  * (ZDE2XT95 wHkQTZDTu3A: both tries of each init on server 1 answered at the same instant, 4.05 s in; BPK85E69 phSAiVI8BNY: a body held
  * 3.6 s, the same host's second try 1.1 s), where the next host answered at once (ZDE2XT95 ENHyi5kZ_kE: server 3). On the same host
  * when the stream has no other.<br/>
- * The first media request after a seek is sent again the same way when its headers don't come in that while: the playback waits for it
- * as a start waits for the init (Q3MW53RV #1: both loads after a seek unopened for 6.8 s and 9.6 s, the stall called 21 s in). Its
- * answer is its headers: a media response's body takes long when it's large.<br/>
+ * The first media request after a seek, or at a start, is sent again the same way when its first bytes don't come in that while: the
+ * playback waits for it as a start waits for the init (Q3MW53RV #1: both loads after a seek unopened for 6.8 s and 9.6 s, the stall
+ * called 21 s in). Its first bytes, not all of it: a media response's body takes long when it's large, its start doesn't (8JH4YXGS
+ * fnM715jBiUg: a start's first audio and video chunks had their headers in 12-21 ms on HTTP/3, then "4.0 s for 0 KB", and the start
+ * never played).<br/>
  * A first try cut short that answered after all, before the second did, says the network is slow, not stuck: no try is cut short for a
  * while then (see #sCutsOffUntilMs).
  */
@@ -138,8 +140,8 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
 
         BlockingQueue<Attempt> finished = new LinkedBlockingQueue<>();
         Cut cut = new Cut();
-        // An init's answer is its first bytes, a media request's its headers (see the class's)
-        Attempt first = Attempt.start(mPrimary, dataSpec, finished, cut, /* peeks= */ isInit);
+        // Its answer is its first bytes, not its headers (see the class's)
+        Attempt first = Attempt.start(mPrimary, dataSpec, finished, cut, /* peeks= */ true);
         Attempt done;
 
         // Fitted to the path: twice its answers' time when that's longer (see AdaptiveReadTimeout#getInitRetryMs)
@@ -380,7 +382,7 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
     private static final class Attempt {
         final DataSource source;
         /**
-         * Its answer is its first bytes too, read ahead (an init's): else its headers alone (a media request's)
+         * Its answer is its first bytes too, read ahead: else its headers alone
          */
         final boolean peeks;
         private final Cut mCut;

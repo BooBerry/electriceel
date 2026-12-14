@@ -185,6 +185,10 @@ public final class DeviceCapabilities {
                 result.put("audioOutputs", buildAudioOutputs(audioManager));
                 // E.g. a Bluetooth speaker connected
                 result.put("mediaOutput", nullable(getMediaOutput(audioManager)));
+                // And since when: QNXHB8CA's dead AudioTrack had the built-in speaker as its output, the TV's HDMI gone, and nothing
+                // said how long before
+                long outputChangeMsAgo = AudioOutputProbe.getOutputChangeMsAgo();
+                result.put("outputChangeMsAgo", outputChangeMsAgo >= 0 ? outputChangeMsAgo : JSONObject.NULL);
             }
 
             // A refused AudioTrack: the ones the app holds, or the device's (FARAJV5R, 9M6NBWN7: refused till the device restarted)

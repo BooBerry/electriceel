@@ -154,7 +154,7 @@ public class PlaybackHealthTest {
     }
 
     /**
-     * 6XHEW4RN #1: drops let go for a hold in their window are counted again from there, and reported again if they go on, once
+     * 6XHEW4RN #1: drops let go for a hold in their window are counted again from there, and reported again if they go on
      */
     @Test
     public void dropsLetGoForAHoldAreReportedAgainIfTheyGoOn() {
@@ -164,20 +164,67 @@ public class PlaybackHealthTest {
         tick(2_000, 2_000, 140, 45);
         assertEquals(Collections.singletonList(PlaybackHealth.KIND_FRAME_DROPS), mFound);
 
-        mHealth.onDropsAtHold();
+        mHealth.onDropsAtHold(mSample.nowMs);
         // Counted from the hold's let-go: the drops before aren't in its window
         tick(2_000, 2_000, 180, 50);
         assertEquals(1, mFound.size());
         tick(2_000, 2_000, 220, 75);
         tick(2_000, 2_000, 260, 100);
         assertEquals(Arrays.asList(PlaybackHealth.KIND_FRAME_DROPS, PlaybackHealth.KIND_FRAME_DROPS), mFound);
+    }
 
-        // Once a format
-        mHealth.onDropsAtHold();
-        tick(2_000, 2_000, 300, 125);
-        tick(2_000, 2_000, 340, 150);
-        tick(2_000, 2_000, 380, 175);
+    /**
+     * QERERR7C #1-#2: let go twice 1.1 s apart at the start's catch-up, the only let-go a format was spent, and 45,214 frames dropped at
+     * 2x after it with nothing reported. Another let-go within the window is put off till its end, not dropped.
+     */
+    @Test
+    public void aSecondLetGoForAHoldSoonAfterIsPutOffNotDropped() {
+        mSample.isVideoRendered = true;
+        tick(500, 500, 10, 0);
+        tick(500, 500, 15, 40);
+        assertEquals(1, mFound.size());
+
+        long firstMs = mSample.nowMs;
+        mHealth.onDropsAtHold(firstMs);
+        tick(500, 500, 20, 80);
+        tick(500, 500, 25, 120);
         assertEquals(2, mFound.size());
+        // 1 s after the first: put off
+        mHealth.onDropsAtHold(mSample.nowMs);
+
+        // Still reported till the window's end: no third report
+        while (mSample.nowMs + 500 < firstMs + PlaybackHealth.DROPS_WINDOW_MS) {
+            tick(500, 500, mSample.renderedFrames + 5, mSample.droppedFrames + 40);
+        }
+
+        assertEquals(2, mFound.size());
+
+        // Counted again from the window's end, and reported as they go on
+        tick(500, 500, mSample.renderedFrames + 5, mSample.droppedFrames + 40);
+        tick(500, 500, mSample.renderedFrames + 5, mSample.droppedFrames + 40);
+        tick(500, 500, mSample.renderedFrames + 5, mSample.droppedFrames + 40);
+        assertEquals(3, mFound.size());
+    }
+
+    /**
+     * 0PH4WF62 #3: AV1 1080p60 at 2x dropped 572 of 763 frames over 5.3 s at a steady rate, then one sample ran 1079 ms late, and the
+     * window was let go as the hold's. Drops that went on before the hold aren't its catch-up.
+     */
+    @Test
+    public void dropsThatWentOnBeforeALateSampleArentTheHolds() {
+        mSample.isVideoRendered = true;
+        tick(500, 500, 5, 82);
+        tick(500, 500, 26, 253);
+        tick(500, 500, 47, 313);
+        tick(500, 500, 79, 351);
+        tick(500, 500, 103, 389);
+        mSample.tickLateMs = PlaybackHealth.HOLD_LATE_MS + 79;
+        tick(500 + mSample.tickLateMs, 500, 120, 444);
+        mSample.tickLateMs = 0;
+
+        assertTrue(mFound.contains(PlaybackHealth.KIND_FRAME_DROPS));
+        assertTrue(mHealth.isDropsBefore(mSample.nowMs));
+        assertFalse(mHealth.isDropsAtStillOrLate(mSample.nowMs));
     }
 
     /**
@@ -324,6 +371,23 @@ public class PlaybackHealthTest {
 
         assertEquals(Collections.singletonList(PlaybackHealth.KIND_FRAME_DROPS), mFound);
         assertTrue(mHealth.isDropsOneSkip());
+    }
+
+    /**
+     * 0PH4WF62 #1: a window of two samples, the second with the skip, after a speed change: nothing tells of the samples around it, not
+     * one skip (28,007 frames dropped in the next 6 min, with no fix)
+     */
+    @Test
+    public void aWindowOfTheSkipsSampleAloneIsntOneSkip() {
+        mSample.droppedToKeyframes = 0;
+        tick(2_000, 2_000, 1_000, 0);
+        mHealth.onSpeedChanged(2f);
+        tick(2_000, 4_000, 1_891, 279);
+        mSample.droppedToKeyframes = 1;
+        tick(2_000, 4_000, 1_909, 507);
+
+        assertEquals(Collections.singletonList(PlaybackHealth.KIND_FRAME_DROPS), mFound);
+        assertFalse(mHealth.isDropsOneSkip());
     }
 
     /**

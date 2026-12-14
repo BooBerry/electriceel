@@ -369,6 +369,8 @@
   <string name="msg_servers_unreachable">Serverët e kësaj videoje nuk arrihen nga ky rrjet tani. Po provohet përsëri…</string>
   <string name="msg_too_slow_for_format">Lidhja (%s) është shumë e ngadaltë për cilësinë e zgjedhur. Zgjidh një më të ulët për ta luajtur.</string>
   <string name="msg_too_slow_for_minimum">Lidhja (%1$s) është shumë e ngadaltë për rezolucionin minimal (%2$s). Ule atë te cilësimet e videos së luajtësit për ta luajtur këtë video.</string>
+  <string name="msg_drops_at_pick">Cilësia e zgjedhur humb kuadro në këtë pajisje (%s): në vend të saj luhet një më e ulët. Zgjidheni përsëri për ta mbajtur.</string>
+  <string name="msg_server_unreachable">Serveri i videos nuk mund të arrihet: %s. Vetë YouTube përgjigjet, ndaj mund ta bllokojë rrjeti juaj, një proxy ose një VPN. Po provohet sërish…</string>
   <string name="msg_attestation_wall">YouTube e ndaloi këtë video në të gjithë klientët për të kontrolluar që nuk je robot. Provo përsëri më vonë.</string>
   <string name="video_preset_disabled">Pa paracaktim</string>
   <string name="video_preset_enabled">Formati i videos së ardhshme do të vendoset sipas paracaktimit</string>

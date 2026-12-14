@@ -1136,6 +1136,12 @@ public class VideoLoaderController extends BasePlayerController {
             return "moved for the video";
         }
 
+        // Moved for the video to another client, whose fetch gave nothing: which, and what it answered. KZT4NKF7 #14, V621CS34 #2: moved
+        // to VISIONOS, the reload ran TV_SAMSUNG, and nothing said why not VISIONOS.
+        if (videoId.equals(mPendingPickVideoId) && mPendingPick != null) {
+            return "moved for the video to " + describeClientAttempt(videoId, mPendingPick);
+        }
+
         if (client.equals(VideoClientPicks.get(getContext(), videoId))) {
             return "remembered for the video";
         }
@@ -1629,7 +1635,35 @@ public class VideoLoaderController extends BasePlayerController {
     PlayerFailure addPickedClient(PlayerFailure failure) {
         String picked = getPickedClient();
 
-        return picked != null ? failure.detail("pickedClient", picked) : failure;
+        if (picked != null) {
+            failure.detail("pickedClient", picked);
+        }
+
+        // Moved for the video to a client that didn't run (its fetch gave nothing): which, and what it answered, e.g. "VISIONOS http_403"
+        // (KZT4NKF7 #14, V621CS34 #2: the failures after the move were TV_SAMSUNG's, and nothing said why not VISIONOS)
+        Video video = getVideo();
+
+        if (video != null && video.videoId != null && video.videoId.equals(mPendingPickVideoId) && mPendingPick != null
+                && isFormatOfVideo() && !mPendingPick.equals(mFormatClient)) {
+            failure.detail("movedClientFailed", describeClientAttempt(video.videoId, mPendingPick));
+        }
+
+        return failure;
+    }
+
+    /**
+     * The client's last attempt at the video, e.g. "VISIONOS http_403", "VISIONOS unplayable", "VISIONOS not asked" for none
+     */
+    private static String describeClientAttempt(String videoId, String client) {
+        String result = null;
+
+        for (ClientAttempts.Attempt attempt : ClientAttempts.get(videoId)) {
+            if (client.equals(attempt.client)) {
+                result = attempt.result;
+            }
+        }
+
+        return client + " " + (result != null ? result : "not asked");
     }
 
     /**

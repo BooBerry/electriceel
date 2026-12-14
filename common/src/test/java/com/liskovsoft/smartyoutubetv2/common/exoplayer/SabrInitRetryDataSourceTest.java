@@ -201,25 +201,42 @@ public class SabrInitRetryDataSourceTest {
     }
 
     /**
-     * Timed on a try of its own as an init is, its answer is its headers, not its first bytes: a media response's body takes long when
-     * it's large
+     * 8JH4YXGS fnM715jBiUg: a start's first audio and video chunks had their headers in 12-21 ms on HTTP/3, then "4.0 s for 0 KB", and
+     * the start never played. As an init's, its answer is its first bytes: a body held is sent again, on a try of its own.
      */
     @Test
-    public void theFirstMediaRequestAfterASeekIsAnsweredByItsHeaders() throws Exception {
+    public void theFirstMediaRequestWithItsBodyHeldIsSentAgain() throws Exception {
         FakeSource bodyHeld = new FakeSource(true);
-        FakeSource unused = new FakeSource(false);
-        DataSource source = SabrInitRetryDataSource.create(factory(bodyHeld, unused), 200);
+        FakeSource answering = new FakeSource(false);
+        DataSource source = SabrInitRetryDataSource.create(factory(bodyHeld, answering), 200);
 
         try {
             source.open(AFTER_SEEK);
 
             assertEquals(1, bodyHeld.mOpens);
             assertNotSame(Thread.currentThread(), bodyHeld.mOpenThread);
-            assertEquals(0, unused.mOpens);
+            assertEquals(1, answering.mOpens);
+            assertArrayEquals(BODY, readAll(source));
             source.close();
         } finally {
             bodyHeld.release();
         }
+    }
+
+    /**
+     * Its first bytes in time: read whole from the first try, as an init's
+     */
+    @Test
+    public void theFirstMediaRequestWhoseBodyComesIsReadWhole() throws Exception {
+        FakeSource answering = new FakeSource(false);
+        FakeSource unused = new FakeSource(false);
+        DataSource source = SabrInitRetryDataSource.create(factory(answering, unused), 200);
+
+        source.open(AFTER_SEEK);
+
+        assertArrayEquals(BODY, readAll(source));
+        assertEquals(0, unused.mOpens);
+        source.close();
     }
 
     /**

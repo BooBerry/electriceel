@@ -13,6 +13,7 @@ import com.google.android.exoplayer2.upstream.DataSpec;
 import com.google.android.exoplayer2.upstream.Loader;
 import com.google.android.exoplayer2.upstream.ParsingLoadable;
 import com.google.android.exoplayer2.upstream.TransferListener;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.AdaptiveReadTimeout;
 
 import org.junit.After;
 import org.junit.Before;
@@ -640,6 +641,7 @@ public class ConnectionsTest {
      */
     @Test
     public void aSequenceOfAddressesSaysWhenEachBeganAndWhereItHung() {
+        AdaptiveReadTimeout.reset();
         EventListener listener = Connections.LISTENER.create(mCall);
         mNow.set(1_000);
         listener.dnsStart(mCall, HOST);
@@ -656,8 +658,35 @@ public class ConnectionsTest {
         mNow.set(6_119);
         listener.connectEnd(mCall, new InetSocketAddress(IPV4, 443), Proxy.NO_PROXY, Protocol.HTTP_1_1);
 
-        assertEquals("DNS 43 ms, IPv6 (at 43 ms) TLS timed out after 4026 ms, IPv4 (at 4069 ms) 1050 ms, http/1.1",
+        assertEquals("DNS 43 ms, IPv6 (at 43 ms) TLS timed out after 4026 ms (short limit), IPv4 (at 4069 ms) 1050 ms, http/1.1",
                 Connections.take(500, 7_000).get(0).detail);
+    }
+
+    /**
+     * XJHG3WD3: handshakes cut at 12 s, the requests' long read limit after a slow path (see AdaptiveReadTimeout): said which
+     */
+    @Test
+    public void aHandshakeThatTimedOutSaysWhichReadLimitItWaited() {
+        AdaptiveReadTimeout.reset();
+        // A slow path's connect: the long limit
+        AdaptiveReadTimeout.onConnected(10_000);
+        EventListener listener = Connections.LISTENER.create(mCall);
+        mNow.set(1_000);
+        listener.dnsStart(mCall, HOST);
+        mNow.set(1_002);
+        listener.dnsEnd(mCall, HOST, Collections.singletonList(IPV4));
+        listener.connectStart(mCall, new InetSocketAddress(IPV4, 443), Proxy.NO_PROXY);
+        mNow.set(1_060);
+        listener.secureConnectStart(mCall);
+        mNow.set(13_060);
+        listener.connectFailed(mCall, new InetSocketAddress(IPV4, 443), Proxy.NO_PROXY, null, new SocketTimeoutException("Read timed out"));
+        listener.callFailed(mCall, new SocketTimeoutException("Read timed out"));
+
+        try {
+            assertEquals("DNS 2 ms, IPv4 TLS timed out after 12058 ms (long limit)", Connections.take(500, 14_000).get(0).detail);
+        } finally {
+            AdaptiveReadTimeout.reset();
+        }
     }
 
     /**
