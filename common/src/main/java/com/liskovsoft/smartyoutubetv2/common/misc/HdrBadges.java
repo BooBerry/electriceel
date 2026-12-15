@@ -47,6 +47,16 @@ public final class HdrBadges {
      */
     @VisibleForTesting
     static final int MAX_SAVED = 500;
+    /**
+     * The last HDR videos told, the ones saved (see save). FIX: their own, not taken from sHdr: a run of SDR videos pushed them out of
+     * it before they were saved, and their chips were gone after a restart.
+     */
+    private static final Map<String, Boolean> sSaved = new LinkedHashMap<String, Boolean>(16, 0.75f, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<String, Boolean> eldest) {
+            return size() > MAX_SAVED;
+        }
+    };
     private static final String FILE_NAME = "hdr_badges";
     // Off the main thread: a slow disk held it till the app was called not responding (see SharedPreferencesBase#writeInBackground)
     private static final ExecutorService sDisk = Executors.newSingleThreadExecutor(runnable -> {
@@ -76,25 +86,40 @@ public final class HdrBadges {
     }
 
     /**
-     * Its formats are known: whether it's HDR is told to the cards
+     * Its formats are known: whether it's HDR is told to the cards. FIX: none listed (a prefetch's that came back short) is not known,
+     * not "not HDR", and a video told not HDR is told again: one told HDR since, by the formats of its playback, shows the chip.
      */
     public static void onFormats(@Nullable Context context, @Nullable String videoId, @Nullable MediaItemFormatInfo formatInfo) {
         load(context);
 
-        if (videoId == null || formatInfo == null || formatInfo.isUnplayable() || sHdr.containsKey(videoId)) {
+        if (videoId == null || formatInfo == null || formatInfo.isUnplayable() || isHdr(videoId)) {
             return;
         }
 
-        onTold(context, videoId, isHdrPlayable(formatInfo.getAdaptiveFormats(), TrackSelectorUtil.isVP9HdrDecodable(),
-                TrackSelectorUtil.isAV1HdrDecodable()));
+        List<MediaFormat> formats = formatInfo.getAdaptiveFormats();
+
+        if (formats == null || formats.isEmpty()) {
+            return;
+        }
+
+        boolean isVP9 = sIsHdrDecodable != null ? sIsHdrDecodable : TrackSelectorUtil.isVP9HdrDecodable();
+        boolean isAV1 = sIsHdrDecodable != null ? sIsHdrDecodable : TrackSelectorUtil.isAV1HdrDecodable();
+        onTold(context, videoId, isHdrPlayable(formats, isVP9, isAV1));
     }
 
     @VisibleForTesting
     static void onTold(@Nullable Context context, String videoId, boolean isHdr) {
         load(context);
+
+        // Told HDR, it stays: formats that say less (a short prefetch's) don't take the chip away
+        if (!isHdr && isHdr(videoId)) {
+            return;
+        }
+
         sHdr.put(videoId, isHdr);
 
         if (isHdr) {
+            sSaved.put(videoId, true);
             save(context);
 
             for (Listener listener : new ArrayList<>(sListeners)) {
@@ -104,7 +129,7 @@ public final class HdrBadges {
     }
 
     public static boolean isHdr(@Nullable String videoId) {
-        return videoId != null && Boolean.TRUE.equals(sHdr.get(videoId));
+        return videoId != null && (Boolean.TRUE.equals(sHdr.get(videoId)) || sSaved.containsKey(videoId));
     }
 
     /**
@@ -173,7 +198,7 @@ public final class HdrBadges {
             for (String videoId : data.split("\n")) {
                 videoId = videoId.trim();
 
-                if (!videoId.isEmpty() && !sHdr.containsKey(videoId)) {
+                if (!videoId.isEmpty() && !sSaved.containsKey(videoId)) {
                     loaded.add(videoId);
                 }
             }
@@ -181,14 +206,14 @@ public final class HdrBadges {
 
         if (!loaded.isEmpty()) {
             // The ones read are the older: before those told this run
-            Map<String, Boolean> told = new LinkedHashMap<>(sHdr);
-            sHdr.clear();
+            Map<String, Boolean> told = new LinkedHashMap<>(sSaved);
+            sSaved.clear();
 
             for (String videoId : loaded) {
-                sHdr.put(videoId, true);
+                sSaved.put(videoId, true);
             }
 
-            sHdr.putAll(told);
+            sSaved.putAll(told);
 
             for (String videoId : loaded) {
                 for (Listener listener : new ArrayList<>(sListeners)) {
@@ -218,15 +243,7 @@ public final class HdrBadges {
             return;
         }
 
-        List<String> hdr = new ArrayList<>();
-
-        for (Map.Entry<String, Boolean> entry : sHdr.entrySet()) {
-            if (Boolean.TRUE.equals(entry.getValue())) {
-                hdr.add(entry.getKey());
-            }
-        }
-
-        String data = TextUtils.join("\n", hdr.subList(Math.max(0, hdr.size() - MAX_SAVED), hdr.size()));
+        String data = TextUtils.join("\n", new ArrayList<>(sSaved.keySet()));
         sDisk.execute(() -> FileHelpers.stringToFileAtomic(data, file));
     }
 
@@ -282,6 +299,7 @@ public final class HdrBadges {
     @VisibleForTesting
     static void reset() {
         sHdr.clear();
+        sSaved.clear();
         sListeners.clear();
         sFile = null;
         sIsLoadStarted = false;

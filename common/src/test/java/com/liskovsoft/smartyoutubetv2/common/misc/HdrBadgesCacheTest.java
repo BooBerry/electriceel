@@ -11,7 +11,13 @@ import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowLooper;
 
+import com.liskovsoft.mediaserviceinterfaces.data.MediaFormat;
+import com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo;
+
+import java.lang.reflect.Proxy;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 import static org.junit.Assert.assertEquals;
@@ -24,6 +30,8 @@ import static org.junit.Assert.assertTrue;
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 28)
 public class HdrBadgesCacheTest {
+    private static final MediaFormat VP9_SDR = format("313", "video/webm; codecs=\"vp9\"", "2160p");
+    private static final MediaFormat VP9_HDR = format("337", "video/webm; codecs=\"vp09.02.51.10.01.09.16.09.00\"", "2160p60 HDR");
     private final Context mContext = RuntimeEnvironment.getApplication();
 
     @Before
@@ -119,6 +127,107 @@ public class HdrBadgesCacheTest {
         load();
 
         assertFalse(HdrBadges.isHdr("hdr1"));
+    }
+
+    /**
+     * 500 HDR videos, then 1,000 SDR ones, then one HDR: the 500 last HDR ones are saved. The SDR ones pushed the HDR ones out of the
+     * videos kept before they were saved: one was left.
+     */
+    @Test
+    public void sdrVideosDontPushOutTheSavedHdrOnes() throws Exception {
+        load();
+
+        for (int i = 0; i < HdrBadges.MAX_SAVED; i++) {
+            HdrBadges.onTold(mContext, "hdr" + i, true);
+        }
+
+        for (int i = 0; i < 1_000; i++) {
+            HdrBadges.onTold(mContext, "sdr" + i, false);
+        }
+
+        HdrBadges.onTold(mContext, "last", true);
+        HdrBadges.awaitDisk();
+
+        restart();
+
+        assertTrue(HdrBadges.isHdr("last"));
+        assertFalse(HdrBadges.isHdr("hdr0"));
+
+        for (int i = 1; i < HdrBadges.MAX_SAVED; i++) {
+            assertTrue("hdr" + i, HdrBadges.isHdr("hdr" + i));
+        }
+    }
+
+    /**
+     * A focused card's prefetch came back without its formats: not known, not "not HDR". Its playback's formats then tell it HDR.
+     */
+    @Test
+    public void aShortPrefetchThenThePlaybacksFormatsShowTheChip() throws Exception {
+        load();
+
+        HdrBadges.onFormats(mContext, "video", formatInfo(Collections.emptyList()));
+        HdrBadges.onFormats(mContext, "video", formatInfo(Collections.singletonList(VP9_HDR)));
+
+        assertTrue(HdrBadges.isHdr("video"));
+    }
+
+    /**
+     * Told not HDR by the formats it had then, HDR by later ones: the chip shows. Told HDR, formats that say less don't take it away.
+     */
+    @Test
+    public void notHdrIsToldAgainHdrStays() throws Exception {
+        load();
+
+        HdrBadges.onFormats(mContext, "video", formatInfo(Collections.singletonList(VP9_SDR)));
+        assertFalse(HdrBadges.isHdr("video"));
+
+        HdrBadges.onFormats(mContext, "video", formatInfo(Arrays.asList(VP9_SDR, VP9_HDR)));
+        assertTrue(HdrBadges.isHdr("video"));
+
+        HdrBadges.onFormats(mContext, "video", formatInfo(Collections.singletonList(VP9_SDR)));
+        assertTrue(HdrBadges.isHdr("video"));
+    }
+
+    private static MediaItemFormatInfo formatInfo(List<MediaFormat> formats) {
+        return (MediaItemFormatInfo) Proxy.newProxyInstance(MediaItemFormatInfo.class.getClassLoader(),
+                new Class<?>[]{MediaItemFormatInfo.class}, (proxy, method, args) -> {
+                    switch (method.getName()) {
+                        case "getAdaptiveFormats":
+                            return formats;
+                        case "isUnplayable":
+                            return false;
+                        default:
+                            return defaultValue(method.getReturnType());
+                    }
+                });
+    }
+
+    private static MediaFormat format(String itag, String mimeType, String qualityLabel) {
+        return (MediaFormat) Proxy.newProxyInstance(MediaFormat.class.getClassLoader(), new Class<?>[]{MediaFormat.class},
+                (proxy, method, args) -> {
+                    switch (method.getName()) {
+                        case "getITag":
+                            return itag;
+                        case "getMimeType":
+                            return mimeType;
+                        case "getQualityLabel":
+                            return qualityLabel;
+                        default:
+                            return defaultValue(method.getReturnType());
+                    }
+                });
+    }
+
+    private static Object defaultValue(Class<?> type) {
+        if (type == boolean.class) {
+            return false;
+        }
+
+        if (type == int.class || type == long.class || type == float.class || type == double.class) {
+            return type == int.class ? (Object) 0 : type == long.class ? (Object) 0L : type == float.class ? (Object) 0f : (Object) 0d;
+        }
+
+        return null;
     }
 
     private void tell(String... videoIds) throws Exception {
