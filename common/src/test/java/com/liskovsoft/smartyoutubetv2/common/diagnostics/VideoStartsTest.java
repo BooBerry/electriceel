@@ -2436,6 +2436,32 @@ public class VideoStartsTest {
     }
 
     /**
+     * KZT4NKF7: a heap at 277 then 374 of 384 MB, told only by the stalls before and after a video that played. While the heap holds
+     * a lot, a start that played at once says where the device was at too, so the starts of a process date its heap; a look at one
+     * while it goes on doesn't ask.
+     */
+    @Test
+    public void aStartWithAHighHeapHasTheDevicesState() throws Exception {
+        mFixture.state = new JSONObject().put("heapUsedMb", 277).put("heap", new JSONObject().put("bufferMb", 12));
+        mFixture.isHeapHigh = true;
+        start(VIDEO_ID);
+
+        assertNull(VideoStarts.snapshot().state);
+
+        mFixture.at(1_000);
+        VideoStarts.onFirstFrame();
+        VideoStarts.onPlaying(true);
+
+        assertEquals(VideoStart.OUTCOME_PLAYED, last().outcome);
+        assertEquals(12, last().toJson().getJSONObject("state").getJSONObject("heap").getInt("bufferMb"));
+
+        mFixture.isHeapHigh = false;
+        play("quick", 1_000);
+
+        assertNull(last().state);
+    }
+
+    /**
      * A82ZMX0Z: the process restarted three times, 13-34 s after the user left a video, and nothing said why. The run's first start
      * says how the process before ended; a look at it while it goes on doesn't ask, nor do the next starts.
      */

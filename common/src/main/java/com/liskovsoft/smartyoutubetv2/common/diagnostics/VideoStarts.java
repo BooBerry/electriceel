@@ -427,6 +427,11 @@ public final class VideoStarts {
     @VisibleForTesting
     static StateSource sState = VideoStarts::getState;
     /**
+     * Whether the heap holds a lot (see HeapContents#isHigh): a start says where the device is at then too, however it went (see build)
+     */
+    @VisibleForTesting
+    static HeapSource sIsHeapHigh = HeapContents::isHigh;
+    /**
      * How the process before this one ended, for the run's first start (see AppExits#describePreviousExit)
      */
     @VisibleForTesting
@@ -619,6 +624,10 @@ public final class VideoStarts {
     interface StateSource {
         @Nullable
         JSONObject get();
+    }
+
+    interface HeapSource {
+        boolean isHigh();
     }
 
     interface TextSource {
@@ -2595,9 +2604,11 @@ public final class VideoStarts {
         if (warmUps != null) {
             sWarmUpFollowUps = !hasOpen(warmUps) ? 0 : timer.isFirstOfRun ? MAX_WARM_UP_FOLLOW_UPS : sWarmUpFollowUps - 1;
         }
-        // E.g. starved of memory: of one that never played, and of a slow one that played (see STATE_PLAYED_MIN_MS)
+        // E.g. starved of memory: of one that never played, and of a slow one that played (see STATE_PLAYED_MIN_MS). And of any one
+        // while the heap holds a lot, with what it holds (see HeapContents): KZT4NKF7's heap went from 277 to 374 of 384 MB over a
+        // video that played with no failure, and only the stalls before and after it said so. The starts of a process date it.
         boolean isSlowPlayed = VideoStart.OUTCOME_PLAYED.equals(outcome) && endMs - timer.t0 >= STATE_PLAYED_MIN_MS;
-        JSONObject state = (!isReady || isSlowPlayed) && !isLookedAt ? sState.get() : null;
+        JSONObject state = !isLookedAt && (!isReady || isSlowPlayed || sIsHeapHigh.isHigh()) ? sState.get() : null;
         // The run's first: how the process before ended (A82ZMX0Z's process restarted three times, 13-34 s after the user left a video,
         // and nothing said why)
         JSONObject previousExit = timer.isFirstOfRun && !isLookedAt ? getPreviousExitSafely() : null;
@@ -3010,6 +3021,7 @@ public final class VideoStarts {
         sWarmUps = WarmUps::snapshot;
         sWarmUpFollowUps = 0;
         sState = VideoStarts::getState;
+        sIsHeapHigh = HeapContents::isHigh;
         sPreviousExit = VideoStarts::getPreviousExit;
         sStartCheck = StartPlaybackCheck::describe;
         sCodecInit = CodecInitTimes::last;
