@@ -1503,11 +1503,14 @@ public class VideoLoaderController extends BasePlayerController {
     }
 
     /**
-     * A video frame shown, of the formats the player has (see getFormatClient)
+     * A video frame shown, of the formats the player has (see getFormatClient). Only a pick for no playable video waits for it: the
+     * others are confirmed as the video plays (see onPlay), not by a frame shown paused or buffering.
      */
     @Override
     public void onVideoFrameRendered() {
-        confirmClientPick(getVideo(), true);
+        if (mPendingPickNeedsFrame) {
+            confirmClientPick(getVideo(), true);
+        }
     }
 
     /**

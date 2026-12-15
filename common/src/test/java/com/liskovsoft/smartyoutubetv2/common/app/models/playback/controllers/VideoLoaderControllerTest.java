@@ -275,6 +275,28 @@ public class VideoLoaderControllerTest {
     }
 
     /**
+     * Moved for another reason (e.g. stalls): a frame shown before it plays (paused, buffering) doesn't confirm it, its play does, once
+     */
+    @Test
+    public void anOrdinaryClientPickIsntRememberedAtAFrameBeforeItPlays() throws Exception {
+        PlayingController controller = new PickingController(video("q3Rz7mXk2Lw"));
+        setField(controller, "mFormatVideoId", "q3Rz7mXk2Lw");
+        setField(controller, "mFormatClient", "TV_SAMSUNG");
+        setField(controller, "mPendingPick", "TV_SAMSUNG");
+        setField(controller, "mPendingPickVideoId", "q3Rz7mXk2Lw");
+
+        controller.onVideoFrameRendered();
+
+        assertNull(VideoClientPicks.get(RuntimeEnvironment.getApplication(), "q3Rz7mXk2Lw"));
+        assertTrue("still pending", controller.isMovedForVideo());
+
+        controller.onPlay();
+
+        assertEquals("TV_SAMSUNG", VideoClientPicks.get(RuntimeEnvironment.getApplication(), "q3Rz7mXk2Lw"));
+        assertFalse(controller.isMovedForVideo());
+    }
+
+    /**
      * Moved to a client that plays its video: remembered once it plays there, as before
      */
     @Test
