@@ -381,6 +381,7 @@
     <string name="msg_servers_unreachable">Серверы этого видео сейчас недоступны из этой сети. Повторная попытка…</string>
     <string name="msg_too_slow_for_format">Соединение (%s) слишком медленное для выбранного качества. Выберите качество ниже, чтобы воспроизвести видео.</string>
     <string name="msg_too_slow_for_minimum">Соединение (%1$s) слишком медленное для минимального разрешения (%2$s). Понизьте его в настройках видео плеера, чтобы воспроизвести это видео.</string>
+    <string name="msg_drops_at_minimum">%1$s на скорости %2$s пропускает кадры на этом устройстве. %3$s воспроизводилось бы плавно, но оно ниже минимального разрешения (%4$s): понизьте его в настройках видео плеера или уменьшите скорость.</string>
     <string name="msg_drops_at_pick">Выбранное качество теряет кадры на этом устройстве (%s): вместо него воспроизводится качество ниже. Выберите его снова, чтобы оставить.</string>
     <string name="msg_server_unreachable">Сервер видео недоступен: %s. Сам YouTube отвечает, поэтому его может блокировать ваша сеть, прокси или VPN. Повторная попытка…</string>
     <string name="msg_attestation_wall">YouTube остановил это видео на всех клиентах, чтобы проверить, что вы не бот. Попробуйте позже.</string>
@@ -735,6 +736,8 @@
     <string name="finish_on_disconnect">Завершать приложение после отключения телефона/планшета</string>
     <string name="update_error">Ошибка обновления</string>
     <string name="update_try_again_later">попробуйте позже</string>
+    <string name="update_not_enough_space">Мало места для обновления: свободно %1$s, нужно около %2$s. Освободите место и попробуйте снова.</string>
+    <string name="update_downloading">Загрузка обновления…</string>
     <string name="hide_shorts_from_search">Скрывать shorts из Поиска</string>
     <string name="hide_shorts_history">Скрывать историю Shorts</string>
     <string name="hide_shorts_from_sports">Скрывать Shorts из Спорта</string>
@@ -1124,6 +1127,7 @@
     <string name="hide_opened_videos_desc">Любое видео с прогрессом просмотра, даже самым малым, в лентах. Не в поиске, каналах, Истории, «Смотреть позже», Плейлистах и Ваших видео.</string>
     <string name="hide_unwanted_content">Скрывать содержимое</string>
     <string name="hide_watched_from_home">Скрывать просмотренные видео из Домашнего раздела</string>
+    <string name="remote_control_dial">Показывать в списке трансляции YouTube (DIAL)</string>
     <string name="remote_control_permission">Фоновое Дистанционное управление требует разрешения Перекрывать другие окна</string>
     <string name="login_from_browser">Войти через браузер</string>
     <string name="disable_remote_history">Отключить историю во время дистанционного управления</string>

@@ -398,6 +398,7 @@
     <string name="msg_too_slow_for_format">The connection (%s) is too slow for the quality picked. Pick a lower one to play it.</string>
     <!-- The connection's speed, e.g. "1.2 Mbps", and the minimum resolution set, e.g. "720p" -->
     <string name="msg_too_slow_for_minimum">The connection (%1$s) is too slow for the minimum resolution (%2$s). Lower it in the player\'s Video settings to play this video.</string>
+    <string name="msg_drops_at_minimum">%1$s at %2$s drops frames on this device. %3$s would play smoothly, but it\'s below the minimum resolution (%4$s): lower it in the player\'s Video settings, or the speed.</string>
     <!-- The quality playing, e.g. "1080p60", and the playback's speed when faster than 1x, e.g. "1080p60 · 2x" -->
     <string name="msg_drops_at_pick">The quality picked drops frames on this device (%s): a lower one plays instead. Pick it again to keep it.</string>
     <!-- Why and the server's host, e.g. "timed out (www.youtube.com)" -->
@@ -769,6 +770,9 @@
     <string name="finish_on_disconnect">Close the app after disconnecting the phone/tablet</string>
     <string name="update_error">Update error</string>
     <string name="update_try_again_later">try again later</string>
+    <!-- A toast: Android 12 and up show it in 2 lines at most, about 105 characters with the sizes on a 1080p TV -->
+    <string name="update_not_enough_space">Not enough storage for the update: %1$s free, about %2$s needed. Free up space and try again.</string>
+    <string name="update_downloading">Downloading the update…</string>
     <string name="hide_shorts_from_search">Hide shorts from the search result</string>
     <string name="hide_shorts_history">Hide Shorts History</string>
     <string name="hide_shorts_from_sports">Hide shorts from Sports</string>
@@ -1068,6 +1072,14 @@
     <string name="enable_voice_search_desc">The official app will be replaced with a so-called \"bridge\". A bridge helps to transfer global search requests to our app.</string>
     <string name="enable_master_password">Enable master password</string>
     <string name="enter_master_password">Enter master password</string>
+    <string name="password_style_keyboard">Keyboard</string>
+    <string name="password_style_remote">Arrow keys</string>
+    <string name="password_style_hint">The arrow keys show only a dot per press, so nobody watching the screen can read it. Back takes a press back.</string>
+    <string name="remote_pin_hint">Arrow keys or numbers, then OK</string>
+    <plurals name="remote_pin_too_short">
+        <item quantity="one">Press at least %d key</item>
+        <item quantity="other">Press at least %d keys</item>
+    </plurals>
     <string name="disable_stream_buffer">Disable buffer on streams</string>
     <string name="disable_stream_buffer_desc">Fix for situations when the stream too far behind. Note: the stream may start to lag.</string>
     <string name="live_stream_buffer">Live stream buffer</string>
@@ -1170,6 +1182,7 @@
     <string name="hide_opened_videos_desc">Any video with progress on it, however little, in the feeds. Not search, channels, History, Watch later, Playlists or My videos.</string>
     <string name="hide_unwanted_content">Hide content</string>
     <string name="hide_watched_from_home">Hide watched videos from Home</string>
+    <string name="remote_control_dial">Show in YouTube cast list (DIAL)</string>
     <string name="remote_control_permission">Background Remote control requires Overlay permission</string>
     <string name="login_from_browser">Login from browser</string>
     <string name="disable_remote_history">Disable history when using remote control</string>

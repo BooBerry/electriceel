@@ -18,6 +18,7 @@ import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.SubtitleTrack;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.Skins;
+import com.liskovsoft.smartyoutubetv2.common.misc.VideoCategoryManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.DebuggingData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
@@ -74,6 +75,31 @@ public final class DiagnosticsReport {
 
         return build(context, service.getSelectedAccount(), accounts != null ? accounts.size() : 0, failures, videoStarts,
                 System.currentTimeMillis());
+    }
+
+    /**
+     * With the YouTube Data API requests made with the user's own key, the ones that worked and the ones that didn't. Not on the main
+     * thread.
+     *
+     * @param dataApiCalls as read from their log (see DataApiCallLog#readAll), oldest first
+     */
+    public static JSONObject build(Context context, List<JSONObject> failures, List<JSONObject> videoStarts,
+                                   List<JSONObject> dataApiCalls) {
+        JSONObject result = build(context, failures, videoStarts);
+
+        try {
+            JSONArray callsJson = new JSONArray();
+
+            for (JSONObject call : dataApiCalls) {
+                callsJson.put(call);
+            }
+
+            result.put("dataApiCalls", callsJson);
+        } catch (JSONException | RuntimeException e) {
+            // Sent without them
+        }
+
+        return result;
     }
 
     @VisibleForTesting
@@ -389,6 +415,9 @@ public final class DiagnosticsReport {
         settings.put("mediaSession", !tweaksData.isPlaybackNotificationsDisabled());
         settings.put("youtubeClientsOrder", new JSONArray(serviceData.getClientOrder()));
         settings.put("currentClient", YouTubeServiceManager.getCurrentClientName());
+        // The user's own YouTube Data API key is set (see VideoCategoryManager#isAvailable): whether one is, never the key. The 591
+        // submissions analyzed by 2026-12-15 couldn't say how many users had one: its lookups aren't recorded anywhere else
+        settings.put("dataApiKey", VideoCategoryManager.isAvailable());
 
         // The skin and its card previews: a preview opens the focused card's video, its fetch holds the fetches' lock like a video
         // opened (CGHFJ3BZ: a start waited behind the fetch of a video no start was recorded for)

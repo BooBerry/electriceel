@@ -377,6 +377,7 @@
   <string name="msg_servers_unreachable">ამ ვიდეოს სერვერები ახლა ამ ქსელიდან მიუწვდომელია. ხელახლა ცდა…</string>
   <string name="msg_too_slow_for_format">კავშირი (%s) არჩეული ხარისხისთვის ძალიან ნელია. დასაკრავად აირჩიეთ უფრო დაბალი.</string>
   <string name="msg_too_slow_for_minimum">კავშირი (%1$s) მინიმალური გარჩევადობისთვის (%2$s) ძალიან ნელია. ამ ვიდეოს დასაკრავად შეამცირეთ ის ფლეიერის ვიდეოს პარამეტრებში.</string>
+  <string name="msg_drops_at_minimum">%1$s %2$s სიჩქარით ამ მოწყობილობაზე კადრებს ტოვებს. %3$s შეუფერხებლად დაიკრავდა, მაგრამ ის მინიმალურ გარჩევადობაზე (%4$s) დაბალია: შეამცირეთ ის ფლეიერის ვიდეოს პარამეტრებში ან შეამცირეთ სიჩქარე.</string>
   <string name="msg_drops_at_pick">არჩეული ხარისხი ამ მოწყობილობაზე კადრებს კარგავს (%s): ნაცვლად ამისა უფრო დაბალი ირთვება. შესანარჩუნებლად ისევ აირჩიეთ.</string>
   <string name="msg_server_unreachable">ვიდეოს სერვერი მიუწვდომელია: %s. თავად YouTube პასუხობს, ასე რომ, შესაძლოა მას თქვენი ქსელი, პროქსი ან VPN ბლოკავდეს. ხელახლა ცდა…</string>
   <string name="msg_attestation_wall">YouTube-მა ეს ვიდეო ყველა კლიენტზე შეაჩერა, რომ შეამოწმოს, რომ ბოტი არ ხართ. სცადეთ მოგვიანებით.</string>
@@ -734,6 +735,8 @@
   <string name="finish_on_disconnect">აპლიკაციის დასრულება ტელეფონის/პლანშეტის გათიშვის შემდეგ</string>
   <string name="update_error">განახლების შეცდომა</string>
   <string name="update_try_again_later">სცადეთ მოგვიანებით</string>
+  <string name="update_not_enough_space">განახლებას ადგილი არ ჰყოფნის: თავისუფალია %1$s, საჭიროა დაახლ. %2$s. გაათავისუფლეთ ადგილი.</string>
+  <string name="update_downloading">განახლება იტვირთება…</string>
   <string name="hide_shorts_from_search">shorts-ის დამალვა ძებნიდან</string>
   <string name="hide_shorts_history">Shorts-ის ისტორიის დამალვა</string>
   <string name="hide_shorts_from_sports">Shorts-ის დამალვა სპორტიდან</string>
@@ -1114,6 +1117,7 @@
   <string name="hide_opened_videos_desc">ნებისმიერი ვიდეო ყურების პროგრესით, რაც არ უნდა მცირე იყოს, ლენტებში. არა ძიებაში, არხებში, ისტორიაში, მოგვიანებით ნახვაში, ფლეილისტებში ან ჩემს ვიდეოებში.</string>
   <string name="hide_unwanted_content">კონტენტის დამალვა</string>
   <string name="hide_watched_from_home">ნანახი ვიდეოების დამალვა მთავარი გვერდიდან</string>
+  <string name="remote_control_dial">ჩვენება YouTube-ის გადაცემის სიაში (DIAL)</string>
   <string name="remote_control_permission">ფონური დისტანციური მართვისთვის საჭიროა გადაფარვის ნებართვა.</string>
   <string name="login_from_browser">ბრაუზერიდან შესვლა</string>
   <string name="disable_remote_history">დისტანციური მართვის გამოყენებისას ისტორიის გამორთვა</string>

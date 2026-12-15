@@ -371,6 +371,7 @@
   <string name="msg_servers_unreachable">Serverët e kësaj videoje nuk arrihen nga ky rrjet tani. Po provohet përsëri…</string>
   <string name="msg_too_slow_for_format">Lidhja (%s) është shumë e ngadaltë për cilësinë e zgjedhur. Zgjidh një më të ulët për ta luajtur.</string>
   <string name="msg_too_slow_for_minimum">Lidhja (%1$s) është shumë e ngadaltë për rezolucionin minimal (%2$s). Ule atë te cilësimet e videos së luajtësit për ta luajtur këtë video.</string>
+  <string name="msg_drops_at_minimum">%1$s me %2$s humb kuadro në këtë pajisje. %3$s do të luhej pa ndërprerje, por është nën rezolucionin minimal (%4$s): ule atë te cilësimet e videos së luajtësit ose ul shpejtësinë.</string>
   <string name="msg_drops_at_pick">Cilësia e zgjedhur humb kuadro në këtë pajisje (%s): në vend të saj luhet një më e ulët. Zgjidheni përsëri për ta mbajtur.</string>
   <string name="msg_server_unreachable">Serveri i videos nuk mund të arrihet: %s. Vetë YouTube përgjigjet, ndaj mund ta bllokojë rrjeti juaj, një proxy ose një VPN. Po provohet sërish…</string>
   <string name="msg_attestation_wall">YouTube e ndaloi këtë video në të gjithë klientët për të kontrolluar që nuk je robot. Provo përsëri më vonë.</string>
@@ -723,6 +724,8 @@
   <string name="finish_on_disconnect">Mbyll aplikacionin pasi të kesh shkëputur telefonin tënd</string>
   <string name="update_error">Gabim përditësimi</string>
   <string name="update_try_again_later">provo sërish më vonë</string>
+  <string name="update_not_enough_space">Nuk ka hapësirë për përditësimin: %1$s të lira, nevojiten rreth %2$s. Liro hapësirë dhe provo sërish.</string>
+  <string name="update_downloading">Po shkarkohet përditësimi…</string>
   <string name="disable_screensaver">Çaktivizo mbrojtësin e ekranit</string>
   <string name="description_not_found">Përshkrimi nuk u gjet</string>
   <string name="proxy_port_hint">Porta e ndërmjetësit</string>
@@ -1054,6 +1057,7 @@
   <string name="hide_opened_videos_desc">Çdo video me përparim, sado pak, në rrjedha. Jo te kërkimi, kanalet, Historiku, Shiko më vonë, Listat e luajtjes ose Videot e mia.</string>
   <string name="hide_unwanted_content">Fshih përmbajtjen e padëshiruar</string>
   <string name="hide_watched_from_home">Fshih videot e shikuara nga Kryefaqja</string>
+  <string name="remote_control_dial">Shfaq në listën e transmetimit të YouTube (DIAL)</string>
   <string name="remote_control_permission">Kontrolli në Largësi në sfond kërkon leje për Mbivendosjeje</string>
   <string name="login_from_browser">Hyr nga shfletuesi</string>
   <string name="disable_remote_history">Çaktivizo Historikun kur përdor telekomandën</string>

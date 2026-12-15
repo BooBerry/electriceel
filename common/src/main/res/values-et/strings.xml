@@ -354,6 +354,7 @@
   <string name="msg_servers_unreachable">Selle video servereid ei saa sellest võrgust praegu kätte. Proovitakse uuesti…</string>
   <string name="msg_too_slow_for_format">Ühendus (%s) on valitud kvaliteedi jaoks liiga aeglane. Selle esitamiseks vali madalam.</string>
   <string name="msg_too_slow_for_minimum">Ühendus (%1$s) on väikseima resolutsiooni (%2$s) jaoks liiga aeglane. Selle video esitamiseks langeta seda pleieri videoseadetes.</string>
+  <string name="msg_drops_at_minimum">%1$s kiirusel %2$s jätab selles seadmes kaadreid vahele. %3$s mängiks sujuvalt, kuid see on väikseimast resolutsioonist (%4$s) madalam: langeta seda pleieri videoseadetes või vähenda kiirust.</string>
   <string name="msg_drops_at_pick">Valitud kvaliteet kaotab selles seadmes kaadreid (%s): selle asemel esitatakse madalam. Valige see uuesti, et see alles jätta.</string>
   <string name="msg_server_unreachable">Videoserverit ei saa kätte: %s. YouTube ise vastab, seega võib seda blokeerida sinu võrk, puhverserver või VPN. Proovitakse uuesti…</string>
   <string name="msg_attestation_wall">YouTube peatas selle video kõigil klientidel, et kontrollida, et sa pole robot. Proovi hiljem uuesti.</string>
@@ -719,6 +720,8 @@
   <string name="finish_on_disconnect">Lülita äpp pärast seadme lahtiühenamist välja</string>
   <string name="update_error">Viga uuendamisel</string>
   <string name="update_try_again_later">proovi hiljem uuesti</string>
+  <string name="update_not_enough_space">Uuenduse jaoks pole piisavalt ruumi: vaba %1$s, vaja umbes %2$s. Vabasta ruumi ja proovi uuesti.</string>
+  <string name="update_downloading">Uuendust laaditakse alla…</string>
   <string name="disable_screensaver">Keela ekraanisäästja</string>
   <string name="description_not_found">Kirjeldust ei leitud</string>
   <string name="proxy_port_hint">Puhverserveri port</string>
@@ -1037,6 +1040,7 @@
   <string name="hide_watched_from_subscriptions">Peida vaadatud videod tellimustest</string>
   <string name="hide_unwanted_content">Soovimatu sisu eelistused</string>
   <string name="hide_watched_from_home">Peida vaadatud videod avalehelt</string>
+  <string name="remote_control_dial">Näita YouTube\'i ülekandeloendis (DIAL)</string>
   <string name="remote_control_permission">Taustesituse ajal kaugjuhtimine kasutamine nõuab Android TV ülekatte luba</string>
   <string name="login_from_browser">Logi sisse brauserist</string>
   <string name="disable_remote_history">Keela ajalugu kaugjuhtimise kasutamisel</string>

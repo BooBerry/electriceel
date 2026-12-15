@@ -377,6 +377,7 @@
     <string name="msg_servers_unreachable">Bu videonun sunucularına şu anda bu ağdan ulaşılamıyor. Yeniden deneniyor…</string>
     <string name="msg_too_slow_for_format">Bağlantı (%s) seçilen kalite için çok yavaş. Oynatmak için daha düşük bir kalite seçin.</string>
     <string name="msg_too_slow_for_minimum">Bağlantı (%1$s) en düşük çözünürlük (%2$s) için çok yavaş. Bu videoyu oynatmak için oynatıcının video ayarlarından düşürün.</string>
+    <string name="msg_drops_at_minimum">%1$s, %2$s hızda bu cihazda kare atlıyor. %3$s akıcı oynatılırdı ancak en düşük çözünürlüğün (%4$s) altında: oynatıcının video ayarlarından düşürün veya hızı düşürün.</string>
     <string name="msg_drops_at_pick">Seçilen kalite bu cihazda kare atlatıyor (%s): yerine daha düşük bir kalite oynatılıyor. Korumak için yeniden seçin.</string>
     <string name="msg_server_unreachable">Video sunucusuna ulaşılamıyor: %s. YouTube\'un kendisi yanıt veriyor, bu yüzden ağınız, bir proxy ya da VPN onu engelliyor olabilir. Yeniden deneniyor…</string>
     <string name="msg_attestation_wall">YouTube, bot olmadığınızı doğrulamak için bu videoyu tüm istemcilerde durdurdu. Daha sonra yeniden deneyin.</string>
@@ -731,6 +732,8 @@
     <string name="finish_on_disconnect">Telefon bağlantısı kesildiğinde uygulamayı sonlandır</string>
     <string name="update_error">Güncelleme hatası</string>
     <string name="update_try_again_later">daha sonra tekrar deneyin</string>
+    <string name="update_not_enough_space">Güncelleme için yeterli alan yok: %1$s boş, yaklaşık %2$s gerekli. Yer açın ve tekrar deneyin.</string>
+    <string name="update_downloading">Güncelleme indiriliyor…</string>
     <string name="hide_shorts_from_search">Shortsları Arama\'te gizle</string>
     <string name="hide_shorts_history">Shorts geçmişini gizle</string>
     <string name="hide_shorts_from_sports">Shorts\'ları Spor\'dan gizle</string>
@@ -1115,6 +1118,7 @@
     <string name="hide_opened_videos_desc">Akışlarda, ne kadar az olursa olsun ilerlemesi olan her video. Aramada, kanallarda, Geçmiş, Daha sonra izle, Oynatma Listeleri veya Videolarım\'da değil.</string>
     <string name="hide_unwanted_content">İstenmeyen içerik gizleme</string>
     <string name="hide_watched_from_home">İzlenen videoları Ana Sayfa\'da gizle</string>
+    <string name="remote_control_dial">YouTube yayın listesinde göster (DIAL)</string>
     <string name="remote_control_permission">Arka plan Uzaktan kontrol, Yer Paylaşımı izni gerektirir</string>
     <string name="login_from_browser">Tarayıcıdan giriş yap</string>
     <string name="disable_remote_history">Uzaktan kontrol kullanırken geçmişi devre dışı bırak</string>

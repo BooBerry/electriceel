@@ -377,6 +377,7 @@
     <string name="msg_servers_unreachable">Bu videonun serverlərinə hazırda bu şəbəkədən çatmaq olmur. Yenidən cəhd edilir…</string>
     <string name="msg_too_slow_for_format">Bağlantı (%s) seçilən keyfiyyət üçün çox yavaşdır. Oynatmaq üçün daha aşağısını seçin.</string>
     <string name="msg_too_slow_for_minimum">Bağlantı (%1$s) minimum görüntü imkanı (%2$s) üçün çox yavaşdır. Bu videonu oynatmaq üçün onu oynadıcının video ayarlarında azaldın.</string>
+    <string name="msg_drops_at_minimum">%1$s %2$s sürətlə bu cihazda kadrları atlayır. %3$s rəvan oynayardı, lakin minimum görüntü imkanından (%4$s) aşağıdır: onu oynadıcının video ayarlarında azaldın və ya sürəti azaldın.</string>
     <string name="msg_drops_at_pick">Seçilmiş keyfiyyət bu cihazda kadrlar itirir (%s): əvəzinə daha aşağısı oynadılır. Saxlamaq üçün onu yenidən seçin.</string>
     <string name="msg_server_unreachable">Video serverinə çatmaq mümkün deyil: %s. YouTube özü cavab verir, ona görə də şəbəkəniz, proksi və ya VPN onu bloklaya bilər. Yenidən cəhd edilir…</string>
     <string name="msg_attestation_wall">YouTube bot olmadığınızı yoxlamaq üçün bu videonu bütün klientlərdə dayandırdı. Sonra yenidən cəhd edin.</string>
@@ -731,6 +732,8 @@
     <string name="finish_on_disconnect">Telefonun/planşetin bağlantısı kəsildikdən sonra tətbiqi bağla</string>
     <string name="update_error">Yeniləmə xətası</string>
     <string name="update_try_again_later">sonra yenidən cəhd edin</string>
+    <string name="update_not_enough_space">Yeniləmə üçün yaddaş çatmır: %1$s boşdur, təxminən %2$s lazımdır. Yer boşaldın və yenidən cəhd edin.</string>
+    <string name="update_downloading">Yeniləmə endirilir…</string>
     <string name="hide_shorts_from_search">Axtarış nəticələrindən Shortsları gizlət</string>
     <string name="hide_shorts_history">Shorts tarixçəsini gizlət</string>
     <string name="hide_shorts_from_sports">Shorts-ları İdman bölməsindən gizlət</string>
@@ -1115,6 +1118,7 @@
     <string name="hide_opened_videos_desc">Lentlərdə nə qədər az olsa da irəliləyişi olan istənilən video. Axtarış, kanallar, Tarixçə, Sonra izlə, Pleylistlər və Mənim videolarım bölmələrində yox.</string>
     <string name="hide_unwanted_content">Məzmunu gizlət</string>
     <string name="hide_watched_from_home">Əsas səhifədən izlənilmiş videoları gizlət</string>
+    <string name="remote_control_dial">YouTube yayım siyahısında göstər (DIAL)</string>
     <string name="remote_control_permission">Arxa fonda uzaqdan idarəetmə, Üzərində Göstərmə icazəsi tələb edir</string>
     <string name="login_from_browser">Bələdçidən daxil ol</string>
     <string name="disable_remote_history">Uzaqdan idarəetmədən istifadə edərkən tarixçəni söndür</string>

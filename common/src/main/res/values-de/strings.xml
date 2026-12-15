@@ -377,6 +377,7 @@
     <string name="msg_servers_unreachable">Die Server dieses Videos sind von diesem Netzwerk aus gerade nicht erreichbar. Neuer Versuch…</string>
     <string name="msg_too_slow_for_format">Die Verbindung (%s) ist zu langsam für die gewählte Qualität. Wählen Sie eine niedrigere, um es abzuspielen.</string>
     <string name="msg_too_slow_for_minimum">Die Verbindung (%1$s) ist zu langsam für die Mindestauflösung (%2$s). Senken Sie sie in den Videoeinstellungen des Players, um dieses Video abzuspielen.</string>
+    <string name="msg_drops_at_minimum">%1$s bei %2$s verliert auf diesem Gerät Bilder. %3$s würde flüssig laufen, liegt aber unter der Mindestauflösung (%4$s): Senken Sie sie in den Videoeinstellungen des Players oder senken Sie die Geschwindigkeit.</string>
     <string name="msg_drops_at_pick">Die gewählte Qualität verliert auf diesem Gerät Bilder (%s): Stattdessen wird eine niedrigere abgespielt. Wählen Sie sie erneut, um sie beizubehalten.</string>
     <string name="msg_server_unreachable">Der Videoserver ist nicht erreichbar: %s. YouTube selbst antwortet, also blockiert ihn vielleicht Ihr Netzwerk, ein Proxy oder ein VPN. Neuer Versuch…</string>
     <string name="msg_attestation_wall">YouTube hat dieses Video auf allen Clients angehalten, um zu prüfen, dass Sie kein Bot sind. Versuchen Sie es später erneut.</string>
@@ -730,6 +731,8 @@
     <string name="finish_on_disconnect">App nach dem Trennen des Telefons/Tablets beenden</string>
     <string name="update_error">Update-Fehler</string>
     <string name="update_try_again_later">versuchen Sie es später erneut</string>
+    <string name="update_not_enough_space">Zu wenig Speicher für das Update: %1$s frei, etwa %2$s nötig. Speicher freigeben und neu versuchen.</string>
+    <string name="update_downloading">Update wird heruntergeladen…</string>
     <string name="hide_shorts_from_search">Shorts im Suchergebnis ausblenden</string>
     <string name="hide_shorts_history">Shorts-Verlauf ausblenden</string>
     <string name="hide_shorts_from_sports">Shorts in Sport ausblenden</string>
@@ -1079,6 +1082,7 @@
     <string name="hide_opened_videos_desc">Jedes Video mit Fortschritt, sei er noch so klein, in den Feeds. Nicht in Suche, Kanälen, Verlauf, Später ansehen, Wiedergabelisten oder Meine Videos.</string>
     <string name="hide_unwanted_content">Inhalte ausblenden</string>
     <string name="hide_watched_from_home">Gesehene Videos in Start ausblenden</string>
+    <string name="remote_control_dial">In der YouTube-Cast-Liste anzeigen (DIAL)</string>
     <string name="remote_control_permission">Hintergrund-Fernsteuerung benötigt Overlay-Berechtigung</string>
     <string name="login_from_browser">Anmeldung über Browser</string>
     <string name="disable_remote_history">Verlauf bei Verwendung der Fernsteuerung deaktivieren</string>

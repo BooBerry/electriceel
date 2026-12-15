@@ -74,6 +74,15 @@ public class ExoMediaSourceFactory {
      * request that hangs at the start was never retried before the error fixer changed the client or the DNS.
      */
     private static final int DASH_READ_TIMEOUT_MS = SABR_READ_TIMEOUT_MS;
+    /**
+     * Of the live streams', HLS's and progressive URLs' requests (see #getMediaDataSourceFactory): Cronet's opening limit, which they
+     * already play under (a live segment's server holds its answer till the segment exists, up to 5 s). OkHttp's TLS handshake waits on
+     * the read timeout: at the default 20 s, a handshake that never finished took the whole long buffering, and the player's own retry on
+     * a new connection never came before it (4MCWXHZB #1, #2, #6 and D4F2MAZ4 #2, #3: TLS timed out after 20.0-20.4 s on live HLS chunks,
+     * where the same network's SABR requests gave up at 4 s). Not adaptive (see AdaptiveReadTimeout): a live segment held 4-5 s is
+     * its server's usual, and would give every video's requests the long limit for minutes after.
+     */
+    private static final int LIVE_READ_TIMEOUT_MS = 8_000;
     private static final String USER_AGENT = DefaultHeaders.APP_USER_AGENT;
     @SuppressLint("StaticFieldLeak")
     private static final DefaultBandwidthMeter BANDWIDTH_METER = new DefaultBandwidthMeter();
@@ -149,17 +158,6 @@ public class ExoMediaSourceFactory {
 
         //return mediaSources.length == 1 ? mediaSources[0] : new ConcatenatingMediaSource(mediaSources); // or playlist
         return mediaSources[0]; // item with max resolution
-    }
-
-    /**
-     * Returns a new DataSource factory.
-     *
-     * @param useBandwidthMeter Whether to set {@link #BANDWIDTH_METER} as a listener to the new
-     *                          DataSource factory.
-     * @return A new DataSource factory.
-     */
-    private DataSource.Factory buildDataSourceFactory(boolean useBandwidthMeter) {
-        return buildDataSourceFactory(useBandwidthMeter, (int) OkHttpManager.getReadTimeoutMs());
     }
 
     private DataSource.Factory buildDataSourceFactory(boolean useBandwidthMeter, int readTimeoutMs) {
@@ -593,13 +591,15 @@ public class ExoMediaSourceFactory {
 
     /**
      * Of the live streams, HLS and progressive URLs. A host that doesn't answer is left as the formats' (see
-     * getDashMediaDataSourceFactory). Not SABR's (see getSabrMediaDataSourceFactory).
+     * getDashMediaDataSourceFactory). Not SABR's (see getSabrMediaDataSourceFactory). Their read timeout under the long buffering's 20 s
+     * (see #LIVE_READ_TIMEOUT_MS).
      */
     private DataSource.Factory getMediaDataSourceFactory() {
         releaseIfEngineChanged();
 
         if (mMediaDataSourceFactory == null) {
-            mMediaDataSourceFactory = GoogleVideoFallbackDataSource.wrap(buildDataSourceFactory(USE_BANDWIDTH_METER));
+            mMediaDataSourceFactory = GoogleVideoFallbackDataSource.wrap(
+                    buildDataSourceFactory(USE_BANDWIDTH_METER, LIVE_READ_TIMEOUT_MS));
         }
 
         return mMediaDataSourceFactory;

@@ -352,6 +352,7 @@
   <string name="msg_servers_unreachable">Hiện không thể kết nối tới máy chủ của video này từ mạng này. Đang thử lại…</string>
   <string name="msg_too_slow_for_format">Kết nối (%s) quá chậm cho chất lượng đã chọn. Hãy chọn mức thấp hơn để phát.</string>
   <string name="msg_too_slow_for_minimum">Kết nối (%1$s) quá chậm cho độ phân giải tối thiểu (%2$s). Hãy hạ mức này trong cài đặt video của trình phát để phát video này.</string>
+  <string name="msg_drops_at_minimum">%1$s ở tốc độ %2$s bị rớt khung hình trên thiết bị này. %3$s sẽ phát mượt mà, nhưng thấp hơn độ phân giải tối thiểu (%4$s): hãy hạ mức này trong cài đặt video của trình phát, hoặc giảm tốc độ.</string>
   <string name="msg_drops_at_pick">Chất lượng đã chọn bị rớt khung hình trên thiết bị này (%s): chất lượng thấp hơn được phát thay thế. Chọn lại để giữ nó.</string>
   <string name="msg_server_unreachable">Không thể kết nối tới máy chủ video: %s. Bản thân YouTube vẫn phản hồi, nên mạng của bạn, proxy hoặc VPN có thể đang chặn nó. Đang thử lại…</string>
   <string name="msg_attestation_wall">YouTube đã dừng video này trên mọi ứng dụng khách để kiểm tra bạn không phải là bot. Hãy thử lại sau.</string>
@@ -704,6 +705,8 @@
   <string name="data_api_key_fails">Khóa YouTube Data API không hoạt động: %s</string>
   <string name="update_error">Lỗi cập nhật</string>
   <string name="update_try_again_later">hãy thử lại sau</string>
+  <string name="update_not_enough_space">Không đủ dung lượng để cập nhật: còn trống %1$s, cần khoảng %2$s. Giải phóng dung lượng rồi thử lại.</string>
+  <string name="update_downloading">Đang tải bản cập nhật…</string>
   <string name="disable_screensaver">Tắt màn hình chờ</string>
   <string name="description_not_found">Không tìm thấy mô tả</string>
   <string name="finish_on_disconnect">Đóng ứng dụng sau khi ngắt kết nối điện thoại/máy tính bảng</string>
@@ -1145,6 +1148,7 @@
   <string name="amazon_frame_drop_fix">Sửa lỗi giảm khung hình #2</string>
   <string name="amazon_frame_drop_fix_desc">Dành cho các thiết bị Amazon Stick. Cũng có thể hoạt động ở một số thiết bị khác.</string>
   <string name="header_shorts">Shorts</string>
+  <string name="remote_control_dial">Hiển thị trong danh sách truyền của YouTube (DIAL)</string>
   <string name="remote_control_permission">Điều khiển trong nền yêu cầu quyền Vẽ trên ứng dụng khác</string>
   <string name="keyboard_fix">Ngăn việc nút OK vô tình mở bàn phím (G20s và các thiết bị khác)</string>
   <string name="auto_frame_rate_desc">Tùy chọn này loại bỏ hiện tượng giật hình trong các cảnh có chuyển động nhanh, ví dụ như ở các video phát trực tiếp về thể thao</string>

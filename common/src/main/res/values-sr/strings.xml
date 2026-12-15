@@ -376,6 +376,7 @@
     <string name="msg_servers_unreachable">Сервери овог видеа тренутно нису доступни са ове мреже. Покушавам поново…</string>
     <string name="msg_too_slow_for_format">Веза (%s) је преспора за изабрани квалитет. Изаберите нижи да бисте га пустили.</string>
     <string name="msg_too_slow_for_minimum">Веза (%1$s) је преспора за најмању резолуцију (%2$s). Смањите је у видео подешавањима плејера да бисте пустили овај видео.</string>
+    <string name="msg_drops_at_minimum">%1$s при %2$s испушта кадрове на овом уређају. %3$s би се пуштао глатко, али је испод најмање резолуције (%4$s): смањите је у видео подешавањима плејера или смањите брзину.</string>
     <string name="msg_drops_at_pick">Изабрани квалитет губи кадрове на овом уређају (%s): уместо њега се пушта нижи. Изаберите га поново да бисте га задржали.</string>
     <string name="msg_server_unreachable">Сервер видеа није доступан: %s. Сам YouTube одговара, па га можда блокира ваша мрежа, прокси или VPN. Нови покушај…</string>
     <string name="msg_attestation_wall">YouTube је зауставио овај видео на свим клијентима да провери да нисте бот. Покушајте поново касније.</string>
@@ -628,6 +629,8 @@
     <string name="finish_on_disconnect">Затвори апликацију при искључењу телефона/таблета</string>
     <string name="update_error">Грешка ажурирања</string>
     <string name="update_try_again_later">покушајте поново касније</string>
+    <string name="update_not_enough_space">Нема довољно простора за ажурирање: слободно %1$s, треба око %2$s. Ослободите простор.</string>
+    <string name="update_downloading">Преузимање ажурирања…</string>
     <string name="hide_shorts_from_search">Сакриј кратке са резултата претраге</string>
     <string name="hide_shorts_history">Сакриј историју кратких видеа</string>
     <string name="hide_shorts_from_sports">Сакриј кратке видее из Спортова</string>
@@ -1084,6 +1087,7 @@
     <string name="hide_opened_videos_desc">Сваки видео са напретком, ма колико малим, у фидовима. Не у претрази, каналима, Историји, Гледај касније, Листама ни Мојим видеима.</string>
     <string name="hide_unwanted_content">Сакриј видее</string>
     <string name="hide_watched_from_home">Сакриј одгледане видее са Почетне</string>
+    <string name="remote_control_dial">Прикажи на листи за пребацивање на YouTube (DIAL)</string>
     <string name="remote_control_permission">Даљинско управљање у позадини захтева дозволу за преклапање</string>
     <string name="login_from_browser">Пријави се преко прегледача</string>
     <string name="disable_remote_history">Искључи историју при коришћењу даљинског управљача</string>

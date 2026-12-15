@@ -367,6 +367,7 @@
   <string name="msg_servers_unreachable">Els servidors d\'aquest vídeo no són accessibles des d\'aquesta xarxa ara mateix. Tornant-ho a provar…</string>
   <string name="msg_too_slow_for_format">La connexió (%s) és massa lenta per a la qualitat triada. Tria\'n una de més baixa per reproduir-lo.</string>
   <string name="msg_too_slow_for_minimum">La connexió (%1$s) és massa lenta per a la resolució mínima (%2$s). Abaixa-la a la configuració de vídeo del reproductor per reproduir aquest vídeo.</string>
+  <string name="msg_drops_at_minimum">%1$s a %2$s perd fotogrames en aquest dispositiu. %3$s es reproduiria amb fluïdesa, però està per sota de la resolució mínima (%4$s): abaixa-la a la configuració de vídeo del reproductor, o abaixa la velocitat.</string>
   <string name="msg_drops_at_pick">La qualitat triada perd fotogrames en aquest dispositiu (%s): se\'n reprodueix una d\'inferior. Torneu-la a triar per mantenir-la.</string>
   <string name="msg_server_unreachable">No es pot accedir al servidor del vídeo: %s. YouTube sí que respon, així que la vostra xarxa, un servidor intermediari o una VPN el poden estar bloquejant. S\'està tornant a provar…</string>
   <string name="msg_attestation_wall">YouTube ha aturat aquest vídeo a tots els clients per comprovar que no ets un bot. Torna-ho a provar més tard.</string>
@@ -700,6 +701,8 @@
   <string name="finish_on_disconnect">Finalitzeu l\'aplicació després de desconnectar el telèfon/tauleta</string>
   <string name="update_error">	Error d\'actualització</string>
   <string name="update_try_again_later">torneu-ho a provar més tard</string>
+  <string name="update_not_enough_space">Falta espai per a l\'actualització: %1$s lliures, en calen uns %2$s. Allibereu espai i torneu-hi.</string>
+  <string name="update_downloading">S\'està baixant l\'actualització…</string>
   <string name="disable_screensaver">Desactiva l\'estalvi de pantalla</string>
   <string name="description_not_found">No s\'ha trobat la descripció</string>
   <string name="proxy_port_hint">Port proxy</string>
@@ -1114,6 +1117,7 @@
   <string name="hide_opened_videos_desc">Qualsevol vídeo amb progrés, per poc que sigui, als feeds. No a la cerca, els canals, Història, Mira-ho més tard, Llistes de reproducció ni Els meus vídeos.</string>
   <string name="hide_unwanted_content">Amaga contingut</string>
   <string name="hide_watched_from_home">Amaga els vídeos vistos de l\'inici</string>
+  <string name="remote_control_dial">Mostra a la llista d\'emissió de YouTube (DIAL)</string>
   <string name="remote_control_permission">El control remot en segon pla requereix el permís de superposició</string>
   <string name="login_from_browser">Inicia la sessió des del navegador</string>
   <string name="disable_remote_history">Desactiva l\'historial en usar el control remot</string>

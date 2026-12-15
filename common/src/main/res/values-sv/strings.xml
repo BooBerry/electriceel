@@ -377,6 +377,7 @@
   <string name="msg_servers_unreachable">Den här videons servrar går inte att nå från det här nätverket just nu. Försöker igen…</string>
   <string name="msg_too_slow_for_format">Anslutningen (%s) är för långsam för den valda kvaliteten. Välj en lägre för att spela den.</string>
   <string name="msg_too_slow_for_minimum">Anslutningen (%1$s) är för långsam för den lägsta upplösningen (%2$s). Sänk den i spelarens videoinställningar för att spela den här videon.</string>
+  <string name="msg_drops_at_minimum">%1$s i %2$s tappar bildrutor på den här enheten. %3$s skulle spelas upp jämnt, men ligger under den lägsta upplösningen (%4$s): sänk den i spelarens videoinställningar eller sänk hastigheten.</string>
   <string name="msg_drops_at_pick">Den valda kvaliteten tappar bildrutor på den här enheten (%s): en lägre spelas upp i stället. Välj den igen för att behålla den.</string>
   <string name="msg_server_unreachable">Videoservern kan inte nås: %s. YouTube självt svarar, så ditt nätverk, en proxy eller ett VPN kanske blockerar den. Försöker igen…</string>
   <string name="msg_attestation_wall">YouTube stoppade den här videon på alla klienter för att kontrollera att du inte är en bot. Försök igen senare.</string>
@@ -731,6 +732,8 @@
   <string name="finish_on_disconnect">Stäng appen efter att telefonen/surfplattan har frånkopplats</string>
   <string name="update_error">Uppdateringsfel</string>
   <string name="update_try_again_later">försök igen senare</string>
+  <string name="update_not_enough_space">För lite utrymme för uppdateringen: %1$s ledigt, ungefär %2$s behövs. Frigör utrymme och försök igen.</string>
+  <string name="update_downloading">Laddar ner uppdateringen…</string>
   <string name="hide_shorts_from_search">Dölj Shorts-videor i sökresultat</string>
   <string name="hide_shorts_history">Dölj Shorts-historik</string>
   <string name="hide_shorts_from_sports">Dölj Shorts i Sport</string>
@@ -1115,6 +1118,7 @@
   <string name="hide_opened_videos_desc">Varje video med förlopp, hur litet det än är, i flödena. Inte i sökningen, kanaler, Historik, Titta senare, Spellistor eller Mina videor.</string>
   <string name="hide_unwanted_content">Dölj innehåll</string>
   <string name="hide_watched_from_home">Dölj sedda videor i Hem</string>
+  <string name="remote_control_dial">Visa i YouTubes castlista (DIAL)</string>
   <string name="remote_control_permission">Fjärrstyrning i bakgrunden kräver behörighet för överlägg</string>
   <string name="login_from_browser">Logga in från webbläsare</string>
   <string name="disable_remote_history">Inaktivera historik när du använder fjärrstyrning</string>

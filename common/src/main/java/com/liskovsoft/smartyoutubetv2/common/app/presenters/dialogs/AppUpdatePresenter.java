@@ -4,10 +4,17 @@ import android.annotation.SuppressLint;
 import android.content.Context;
 import android.os.Handler;
 import android.os.Looper;
+import android.text.format.Formatter;
+
+import androidx.annotation.Nullable;
+
 import com.liskovsoft.appupdatechecker2.AppUpdateChecker;
 import com.liskovsoft.appupdatechecker2.AppUpdateCheckerListener;
+import com.liskovsoft.appupdatechecker2.InstallSpace;
+import com.liskovsoft.appupdatechecker2.NotEnoughSpaceException;
 import com.liskovsoft.appupdatechecker2.UpdateCheckException;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
+import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.errors.UpdateFoundData;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.BusyState;
@@ -65,6 +72,11 @@ public class AppUpdatePresenter extends BasePresenter<Void> implements AppUpdate
     private String mTrigger = UpdateErrors.TRIGGER_STARTUP;
     private boolean mIsForceCheckRunning;
     private int mFailedAttempts;
+    /**
+     * Install update found the apk gone and the user's check is downloading it again (see #downloadAgain): it's installed as it's
+     * back, not offered again
+     */
+    private boolean mInstallWhenFound;
 
     public AppUpdatePresenter(Context context) {
         super(context);
@@ -108,6 +120,7 @@ public class AppUpdatePresenter extends BasePresenter<Void> implements AppUpdate
      */
     void stopForceCheck() {
         mIsForceCheck = false;
+        mInstallWhenFound = false;
         setForceCheckRunning(false);
         mHandler.removeCallbacks(mRetryCheck);
         cancelStartupRetry();
@@ -178,7 +191,12 @@ public class AppUpdatePresenter extends BasePresenter<Void> implements AppUpdate
     @Override
     public void onUpdateFound(String versionName, List<String> changelog, Map<String, List<String>> changelogByVersion,
                               String apkPath) {
-        if (mIsForceCheck) {
+        if (mInstallWhenFound) {
+            // Downloaded again for the user's Install update (see #downloadAgain)
+            mInstallWhenFound = false;
+            finishForceCheck();
+            install(versionName, changelog, true);
+        } else if (mIsForceCheck) {
             finishForceCheck();
             showUpdateDialog(versionName, changelog, apkPath);
         } else if (GeneralData.instance(getContext()).isOldUpdateNotificationsEnabled()) {
@@ -206,10 +224,14 @@ public class AppUpdatePresenter extends BasePresenter<Void> implements AppUpdate
 
     @Override
     public void onUpdateError(Exception error) {
+        // The apk's download refused, no room for it (see AppDownloader): not tried again, it would be the same, and the user is told
+        // whichever check it was, or the update never shows and nothing says why
+        NotEnoughSpaceException noSpace = NotEnoughSpaceException.find(error);
+
         if (mIsForceCheck) {
             boolean isLatestVersion = AppUpdateCheckerListener.LATEST_VERSION.equals(error.getMessage());
 
-            if (!isLatestVersion && mFailedAttempts < RETRY_DELAYS_MS.length) {
+            if (!isLatestVersion && noSpace == null && mFailedAttempts < RETRY_DELAYS_MS.length) {
                 long retryInMs = RETRY_DELAYS_MS[mFailedAttempts];
                 UpdateErrors.record(mAppContext, error, UpdateErrors.TRIGGER_MANUAL, mFailedAttempts + 1, retryInMs);
                 mFailedAttempts++;
@@ -221,11 +243,15 @@ public class AppUpdatePresenter extends BasePresenter<Void> implements AppUpdate
             UpdateErrors.record(mAppContext, error, UpdateErrors.TRIGGER_MANUAL, mFailedAttempts + 1, -1);
 
             finishForceCheck();
+            // A download again for Install update ended here too: the user is told below
+            mInstallWhenFound = false;
 
             Context context = getContext();
 
             if (isLatestVersion) {
                 MessageHelpers.showMessage(context, R.string.update_not_found);
+            } else if (noSpace != null) {
+                showNotEnoughSpace(noSpace.getSpace());
             } else if (context != null) {
                 // Why, and the host of the server it failed with, e.g. "Update error: HTTP 404 (raw.githubusercontent.com), try again
                 // later": "Update error: try again later" said neither, which UpdateErrors kept for the diagnostics only
@@ -233,12 +259,16 @@ public class AppUpdatePresenter extends BasePresenter<Void> implements AppUpdate
                         describeUpdateError(error), context.getString(R.string.update_try_again_later)));
             }
         } else if (UpdateErrors.TRIGGER_STARTUP.equals(mTrigger)) {
-            boolean isRetried = mStartupAttempt == 1 && UpdateErrors.isFailure(error);
+            boolean isRetried = mStartupAttempt == 1 && UpdateErrors.isFailure(error) && noSpace == null;
             UpdateErrors.record(mAppContext, error, mTrigger, mStartupAttempt, isRetried ? STARTUP_RETRY_MS : -1);
 
             if (isRetried) {
                 mHandler.postDelayed(mStartupRetry, STARTUP_RETRY_MS);
                 NetworkReturn.addListener(mAppContext, mStartupNetworkReturn);
+            }
+
+            if (noSpace != null) {
+                showNotEnoughSpace(noSpace.getSpace());
             }
         } else {
             UpdateErrors.record(mAppContext, error, mTrigger, mFailedAttempts + 1, -1);
@@ -275,10 +305,7 @@ public class AppUpdatePresenter extends BasePresenter<Void> implements AppUpdate
         }
 
         mSettingsPresenter.appendSingleButton(
-                UiOptionItem.from(getContext().getString(R.string.install_update), optionItem -> {
-                    GeneralData.instance(getContext()).setChangelog(changelog, versionName);
-                    mUpdateChecker.installUpdate();
-                }, false));
+                UiOptionItem.from(getContext().getString(R.string.install_update), optionItem -> install(versionName, changelog), false));
         mSettingsPresenter.appendStringsCategory(getContext().getString(R.string.update_changelog), createChangelogOptions(changelog));
         //mSettingsPresenter.appendSingleSwitch(UiOptionItem.from(getContext().getString(R.string.show_again), optionItem -> {
         //    mUpdateChecker.enableUpdateCheck(optionItem.isSelected());
@@ -303,8 +330,7 @@ public class AppUpdatePresenter extends BasePresenter<Void> implements AppUpdate
         BrowsePresenter.instance(getContext()).pinItem(getContext().getString(R.string.update_found), R.drawable.action_info, new UpdateFoundData() {
             @Override
             public void onAction() {
-                GeneralData.instance(getContext()).setChangelog(changelog, versionName);
-                mUpdateChecker.installUpdate();
+                install(versionName, changelog);
             }
 
             @Override
@@ -323,6 +349,90 @@ public class AppUpdatePresenter extends BasePresenter<Void> implements AppUpdate
                 return getContext().getString(R.string.install_update);
             }
         });
+    }
+
+    /**
+     * Install update: the apk given to the system's installer when there's room for its copies (see InstallSpace), and when there
+     * isn't, the user told so instead: the installer only says "App not installed" (SmartTube #6654, a Shield with 37 MB free). The
+     * storage service is asked off the main thread (see AppUpdateChecker's constructor).
+     */
+    void install(String versionName, List<String> changelog) {
+        install(versionName, changelog, false);
+    }
+
+    /**
+     * @param isDownloadedAgain the apk was found gone and downloaded again for it (see #downloadAgain): gone again, the installer is
+     *                          asked anyway, as before, rather than downloading in a loop
+     */
+    private void install(String versionName, List<String> changelog, boolean isDownloadedAgain) {
+        boolean[] hasApk = {true};
+        InstallSpace[] space = new InstallSpace[1];
+        // Installed when it can't be told, as before
+        RxHelper.runAsyncUser(() -> {
+                    hasApk[0] = hasApk();
+                    space[0] = hasApk[0] ? getInstallSpace() : null;
+                }, error -> onInstallSpace(null, versionName, changelog),
+                () -> {
+                    if (!hasApk[0] && !isDownloadedAgain) {
+                        downloadAgain();
+                    } else {
+                        onInstallSpace(space[0], versionName, changelog);
+                    }
+                });
+    }
+
+    /**
+     * The apk downloaded is there (see AppUpdateChecker#hasApk). Reads it: not on the main thread.
+     */
+    boolean hasApk() {
+        return mUpdateChecker.hasApk();
+    }
+
+    /**
+     * Of the apk downloaded, null when it can't be told
+     */
+    @Nullable
+    InstallSpace getInstallSpace() {
+        return mUpdateChecker.getInstallSpace();
+    }
+
+    /**
+     * Install update with the apk gone, e.g. Clear storage, or the apk an older version kept in the cache, which Android clears when
+     * the storage runs low (see AppDownloader#APK_DIR): the installer would say "There was a problem parsing the package" (the onn 4K
+     * Pro, 2026-12-14). Downloaded again by a check of the user's, with the space checked before it (see AppDownloader), and installed
+     * as it's back (see #onUpdateFound); a failure is told as the check's.
+     */
+    private void downloadAgain() {
+        mInstallWhenFound = true;
+        MessageHelpers.showMessage(getContext() != null ? getContext() : mAppContext, R.string.update_downloading);
+        start(true);
+    }
+
+    void onInstallSpace(@Nullable InstallSpace space, String versionName, List<String> changelog) {
+        if (space != null && space.isShort()) {
+            UpdateErrors.record(mAppContext, new UpdateCheckException(UpdateCheckException.STAGE_INSTALL,
+                    "Not enough space to install the update", Collections.emptyList(), versionName, new NotEnoughSpaceException(space)),
+                    UpdateErrors.TRIGGER_INSTALL, 1, -1);
+            showNotEnoughSpace(space);
+            return;
+        }
+
+        GeneralData.instance(mAppContext).setChangelog(changelog, versionName);
+        installUpdate();
+    }
+
+    void installUpdate() {
+        mUpdateChecker.installUpdate();
+    }
+
+    /**
+     * E.g. "Not enough storage for the update: 39 MB free, about 590 MB needed. …": what to free, in the sizes Settings - Storage shows
+     */
+    private void showNotEnoughSpace(InstallSpace space) {
+        Context context = getContext() != null ? getContext() : mAppContext;
+
+        MessageHelpers.showLongMessage(context, context.getString(R.string.update_not_enough_space,
+                Formatter.formatShortFileSize(context, space.getFreeBytes()), Formatter.formatShortFileSize(context, space.getNeededBytes())));
     }
 
     private List<OptionItem> createChangelogOptions(List<String> changelog) {

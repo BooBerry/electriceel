@@ -369,6 +369,7 @@
     <string name="msg_servers_unreachable">Šio vaizdo įrašo serveriai dabar nepasiekiami iš šio tinklo. Bandoma iš naujo…</string>
     <string name="msg_too_slow_for_format">Ryšys (%s) per lėtas pasirinktai kokybei. Pasirinkite žemesnę, kad jį atkurtumėte.</string>
     <string name="msg_too_slow_for_minimum">Ryšys (%1$s) per lėtas mažiausiai skiriamajai gebai (%2$s). Sumažinkite ją grotuvo vaizdo nustatymuose, kad atkurtumėte šį vaizdo įrašą.</string>
+    <string name="msg_drops_at_minimum">%1$s esant %2$s šiame įrenginyje praleidžia kadrus. %3$s būtų atkuriamas sklandžiai, bet jis žemesnis už mažiausią skiriamąją gebą (%4$s): sumažinkite ją grotuvo vaizdo nustatymuose arba sumažinkite greitį.</string>
     <string name="msg_drops_at_pick">Pasirinkta kokybė šiame įrenginyje praranda kadrus (%s): vietoj jos atkuriama žemesnė. Pasirinkite ją dar kartą, kad ją išlaikytumėte.</string>
     <string name="msg_server_unreachable">Vaizdo įrašo serveris nepasiekiamas: %s. Pats YouTube atsako, todėl jį gali blokuoti jūsų tinklas, tarpinis serveris arba VPN. Bandoma dar kartą…</string>
     <string name="msg_attestation_wall">„YouTube“ sustabdė šį vaizdo įrašą visuose klientuose, kad patikrintų, ar nesate robotas. Bandykite vėliau.</string>
@@ -704,6 +705,8 @@
     <string name="finish_on_disconnect">Išjungti programą atjungus telefoną</string>
     <string name="update_error">Klaida vykdant atnaujinimą</string>
     <string name="update_try_again_later">bandykite vėliau</string>
+    <string name="update_not_enough_space">Atnaujinimui trūksta vietos: laisva %1$s, reikia apie %2$s. Atlaisvinkite vietos ir bandykite vėl.</string>
+    <string name="update_downloading">Atsisiunčiamas naujinys…</string>
     <string name="disable_screensaver">Išjungti ekrano užsklandą</string>
     <string name="description_not_found">Aprašymas nerastas</string>
     <string name="proxy_port_hint">Tarpinio serverio prievadas</string>
@@ -1187,6 +1190,7 @@
     <string name="hide_opened_videos_desc">Bet kuris vaizdo įrašas su pažanga, kad ir maža, srautuose. Ne paieškoje, kanaluose, Istorijoje, Žiūrėti vėliau, Grojaraščiuose ar Mano vaizdo įrašuose.</string>
     <string name="hide_unwanted_content">Slėpti turinį</string>
     <string name="hide_watched_from_home">Slėpti peržiūrėtus vaizdo įrašus iš pradžios</string>
+    <string name="remote_control_dial">Rodyti „YouTube“ transliavimo sąraše (DIAL)</string>
     <string name="remote_control_permission">Nuotolinis valdymas fone reikalauja perdangos leidimo</string>
     <string name="login_from_browser">Prisijungti per naršyklę</string>
     <string name="disable_remote_history">Išjungti istoriją naudojant nuotolinį valdymą</string>

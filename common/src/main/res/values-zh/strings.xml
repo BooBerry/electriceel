@@ -369,6 +369,7 @@
   <string name="msg_servers_unreachable">目前无法从此网络访问此视频的服务器。正在重试…</string>
   <string name="msg_too_slow_for_format">连接（%s）对所选画质来说太慢。请选择更低的画质来播放。</string>
   <string name="msg_too_slow_for_minimum">连接（%1$s）对最低分辨率（%2$s）来说太慢。请在播放器的视频设置中调低它来播放此视频。</string>
+  <string name="msg_drops_at_minimum">%1$s 在 %2$s 速度下在此设备上会丢帧。%3$s 可以流畅播放，但低于最低分辨率（%4$s）：请在播放器的视频设置中调低它，或降低速度。</string>
   <string name="msg_drops_at_pick">所选画质在此设备上会丢帧（%s），已改为播放较低画质。再次选择即可保留。</string>
   <string name="msg_server_unreachable">无法连接视频服务器：%s。YouTube 本身有响应，可能是你的网络、代理或 VPN 拦截了它。正在重试…</string>
   <string name="msg_attestation_wall">YouTube 在所有客户端上停止了此视频，以确认你不是机器人。请稍后再试。</string>
@@ -719,6 +720,8 @@
   <string name="finish_on_disconnect">手机/平板断开连接后关闭应用</string>
   <string name="update_error">更新错误</string>
   <string name="update_try_again_later">请稍后重试</string>
+  <string name="update_not_enough_space">存储空间不足，无法更新：可用 %1$s，约需 %2$s。请释放空间后重试。</string>
+  <string name="update_downloading">正在下载更新…</string>
   <string name="disable_screensaver">禁用屏保</string>
   <string name="description_not_found">未找到视频描述</string>
   <string name="proxy_port_hint">代理端口</string>
@@ -1043,6 +1046,7 @@
   <string name="hide_opened_videos_desc">动态中任何有观看进度的视频，哪怕只有一点。不包括搜索、频道、历史记录、稍后观看、播放列表和我的视频。</string>
   <string name="hide_unwanted_content">隐藏内容</string>
   <string name="hide_watched_from_home">隐藏首页中已观看的视频</string>
+  <string name="remote_control_dial">在 YouTube 投射列表中显示 (DIAL)</string>
   <string name="remote_control_permission">后台遥控需要悬浮窗权限</string>
   <string name="login_from_browser">从浏览器登录</string>
   <string name="disable_remote_history">使用遥控时禁用历史记录</string>

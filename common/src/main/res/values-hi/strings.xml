@@ -359,6 +359,7 @@
   <string name="msg_servers_unreachable">इस वीडियो के सर्वर अभी इस नेटवर्क से नहीं मिल रहे। फिर से कोशिश की जा रही है…</string>
   <string name="msg_too_slow_for_format">कनेक्शन (%s) चुनी गई गुणवत्ता के लिए बहुत धीमा है। इसे चलाने के लिए कम गुणवत्ता चुनें।</string>
   <string name="msg_too_slow_for_minimum">कनेक्शन (%1$s) न्यूनतम रेज़ोल्यूशन (%2$s) के लिए बहुत धीमा है। यह वीडियो चलाने के लिए प्लेयर की वीडियो सेटिंग में इसे कम करें।</string>
+  <string name="msg_drops_at_minimum">%2$s पर %1$s इस डिवाइस पर फ़्रेम छोड़ता है। %3$s सुचारू रूप से चलता, लेकिन यह न्यूनतम रेज़ोल्यूशन (%4$s) से कम है: प्लेयर की वीडियो सेटिंग में इसे कम करें, या गति कम करें।</string>
   <string name="msg_drops_at_pick">चुनी गई गुणवत्ता इस डिवाइस पर फ़्रेम छोड़ती है (%s): उसकी जगह कम गुणवत्ता चलती है। इसे रखने के लिए इसे फिर से चुनें।</string>
   <string name="msg_server_unreachable">वीडियो सर्वर तक नहीं पहुँचा जा सकता: %s. YouTube खुद जवाब देता है, इसलिए आपका नेटवर्क, कोई प्रॉक्सी या VPN इसे रोक रहा हो सकता है. फिर से कोशिश हो रही है…</string>
   <string name="msg_attestation_wall">YouTube ने यह जाँचने के लिए कि आप बॉट नहीं हैं, यह वीडियो हर क्लाइंट पर रोक दिया। बाद में फिर कोशिश करें।</string>
@@ -552,6 +553,8 @@
   <string name="disable_screensaver">स्क्रीन सेवर बंद</string>
   <string name="update_error">अद्यतन त्रुटि</string>
   <string name="update_try_again_later">बाद में फिर से कोशिश करें</string>
+  <string name="update_not_enough_space">अद्यतन के लिए पर्याप्त जगह नहीं है: %1$s खाली, लगभग %2$s चाहिए। जगह खाली करें और फिर से कोशिश करें।</string>
+  <string name="update_downloading">अद्यतन डाउनलोड हो रहा है…</string>
   <string name="finish_on_disconnect">फोन डिस्कनेक्ट होने पर एप बंद करे</string>
   <string name="hide_shorts_from_home">होम से शॉर्ट्स छुपाए</string>
   <string name="hide_non_gaming_from_gaming">गेमिंग से गैर-गेमिंग वीडियो छिपाएँ</string>
@@ -1115,6 +1118,7 @@
   <string name="hide_opened_videos_desc">फ़ीड में कोई भी वीडियो जिसमें प्रगति हो, चाहे कितनी भी कम। खोज, चैनल, इतिहास, बाद में देखें, प्लेलिस्ट या मेरे वीडियो में नहीं।</string>
   <string name="hide_unwanted_content">सामग्री छिपाएं</string>
   <string name="hide_watched_from_home">होम से देखे गए वीडियो छिपाएं</string>
+  <string name="remote_control_dial">YouTube कास्ट सूची में दिखाएं (DIAL)</string>
   <string name="remote_control_permission">बैकग्राउंड रिमोट कंट्रोल के लिए ओवरले अनुमति आवश्यक है</string>
   <string name="login_from_browser">ब्राउज़र से लॉगिन करें</string>
   <string name="disable_remote_history">रिमोट कंट्रोल का उपयोग करते समय इतिहास अक्षम करें</string>

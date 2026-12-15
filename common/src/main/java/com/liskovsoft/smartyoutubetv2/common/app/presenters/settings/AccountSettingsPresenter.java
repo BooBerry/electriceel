@@ -21,7 +21,7 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.AccountsData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs;
 import com.liskovsoft.smartyoutubetv2.common.utils.AppDialogUtil;
 import com.liskovsoft.smartyoutubetv2.common.utils.GlideIconFetcher;
-import com.liskovsoft.smartyoutubetv2.common.utils.SimpleEditDialog;
+import com.liskovsoft.smartyoutubetv2.common.utils.PasswordDialog;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
 import java.util.ArrayList;
@@ -231,10 +231,9 @@ public class AccountSettingsPresenter extends BasePresenter<Void> {
 
     private void showAddPasswordDialog(AppDialogPresenter settingsPresenter) {
         settingsPresenter.closeDialog();
-        SimpleEditDialog.showPassword(
+        PasswordDialog.showNew(
                 getContext(),
                 getContext().getString(R.string.enter_account_password),
-                null,
                 newValue -> {
                     AccountsData.instance(getContext()).setAccountPassword(newValue);
                     BrowsePresenter.instance(getContext()).updateSections();
@@ -251,10 +250,10 @@ public class AccountSettingsPresenter extends BasePresenter<Void> {
         }
 
         settingsPresenter.closeDialog();
-        SimpleEditDialog.showPassword(
+        PasswordDialog.showCheck(
                 getContext(),
                 getContext().getString(R.string.enter_account_password),
-                null,
+                password,
                 newValue -> {
                     if (Utils.passwordMatch(password, newValue)) {
                         AccountsData.instance(getContext()).setAccountPassword(null);
@@ -273,10 +272,10 @@ public class AccountSettingsPresenter extends BasePresenter<Void> {
             return;
         }
 
-        SimpleEditDialog.showPassword(
+        PasswordDialog.showCheck(
                 getContext(),
                 getContext().getString(R.string.enter_account_password),
-                null,
+                password,
                 newValue -> {
                     if (Utils.passwordMatch(password, newValue)) {
                         AccountsData.instance(getContext()).setPasswordAccepted(true);

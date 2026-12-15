@@ -12,6 +12,7 @@ import com.google.android.exoplayer2.upstream.TransferListener;
 import com.liskovsoft.googlecommon.common.helpers.ConnectionErrors;
 
 import java.io.IOException;
+import java.net.SocketTimeoutException;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -23,7 +24,9 @@ import java.util.Map;
  * the long buffering's 20 s (see ExoMediaSourceFactory#SABR_READ_TIMEOUT_MS). After a request timed out, or an answer came at half the
  * short limit or later, the requests get the long one for KEEP_MS: 8NH2G7GE's start took 57 s on a slow path, four answers cut at 4.0 s
  * where the next ones came at 3.8-4.0 s, each retry paying another 2-8 s connect. The SABR init retry's wait goes by the answers' times
- * too (see #getInitRetryMs): the China paths' answers came in 2-3 s, and the 2.5 s retry sent each init twice.
+ * too (see #getInitRetryMs): the China paths' answers came in 2-3 s, and the 2.5 s retry sent each init twice. Not a timeout of a
+ * connection never made (its connect or TLS handshake): a path that blocks some handshakes lets a new connection through, and a longer
+ * wait only makes each blocked one cost 12 s (see #onError).
  */
 public final class AdaptiveReadTimeout {
     /**
@@ -56,6 +59,17 @@ public final class AdaptiveReadTimeout {
     private static long sSlowConnectAtMs = -1;
     @VisibleForTesting
     static Clock sClock = SystemClock::elapsedRealtime;
+    /**
+     * Of the OkHttp call opening on this thread (see Connections' listener): false from its start, or a connect of its, till its request
+     * is sent, true once it is (a connection was made, and its answer is waited for). Null for a source whose engine tells neither (Cronet,
+     * the default one): its timeout is read from the exception (see #isConnectionNotMade).
+     */
+    private static final ThreadLocal<Boolean> sIsSent = new ThreadLocal<>();
+    /**
+     * Where a timeout before the connection was made came (see #getTimeoutPhase)
+     */
+    public static final String TIMEOUT_CONNECT = "connect";
+    public static final String TIMEOUT_TLS = "TLS handshake";
 
     @VisibleForTesting
     interface Clock {
@@ -88,10 +102,77 @@ public final class AdaptiveReadTimeout {
     }
 
     /**
-     * A request timed out: connecting, or waiting for its answer or its body
+     * A request timed out waiting for its answer or its body, on a connection that was made
      */
     static synchronized void onTimedOut() {
         sSlowAtMs = sClock.now();
+    }
+
+    /**
+     * An OkHttp call began on this thread, or began a connect: its request isn't sent yet (see Connections' listener)
+     */
+    public static void onCallConnecting() {
+        sIsSent.set(Boolean.FALSE);
+    }
+
+    /**
+     * The OkHttp call's request was sent on its connection: what's waited for from now is its answer (see Connections' listener)
+     */
+    public static void onRequestSent() {
+        sIsSent.set(Boolean.TRUE);
+    }
+
+    /**
+     * The timeout came before a connection was made: a connect or a TLS handshake that never finished. Of the OkHttp calls, the listener
+     * tells (see #sIsSent). Of the default engine's, its exception: "connect timed out", or a read timeout thrown inside the TLS handshake.
+     * 6F45BBA7: 14 handshakes timed out at 12.0-12.3 s under the long limit, where each one that went through took 61-493 ms; 7GQ6ESED's
+     * starts took 9.1 s under the short limit and 30-38 s under the long one, on the same network minutes apart; 02RM5P3H 6.7 s and 35 s.
+     *
+     * @param isSent the listener's (see #sIsSent), null for an engine that tells nothing
+     */
+    @VisibleForTesting
+    static boolean isConnectionNotMade(IOException e, @Nullable Boolean isSent) {
+        if (isSent != null) {
+            return !isSent;
+        }
+
+        return getTimeoutPhase(e) != null;
+    }
+
+    /**
+     * Of a timeout before its connection was made, as its exception tells it: TIMEOUT_CONNECT ("connect timed out", or one thrown in the
+     * socket's connect), TIMEOUT_TLS (a read timeout thrown in the TLS handshake). Null for another timeout (its answer's, its body's),
+     * and for an error that isn't one.
+     */
+    @Nullable
+    public static String getTimeoutPhase(IOException e) {
+        for (Throwable cause = e; cause != null; cause = cause.getCause()) {
+            if (cause instanceof SocketTimeoutException) {
+                String message = cause.getMessage();
+
+                if (message != null && (message.startsWith("connect timed out") || message.startsWith("failed to connect"))) {
+                    return TIMEOUT_CONNECT;
+                }
+
+                for (StackTraceElement frame : cause.getStackTrace()) {
+                    String method = frame.getMethodName();
+
+                    if (method.contains("Handshake") || method.equals("connectTls")) {
+                        return TIMEOUT_TLS;
+                    }
+
+                    if (method.equals("connectSocket")) {
+                        return TIMEOUT_CONNECT;
+                    }
+                }
+            }
+
+            if (cause.getCause() == cause) {
+                break;
+            }
+        }
+
+        return null;
     }
 
     /**
@@ -172,6 +253,7 @@ public final class AdaptiveReadTimeout {
             DataSource source = isStretched ? mLong : mShort;
             mOpened = source;
             long startMs = sClock.now();
+            sIsSent.set(null);
 
             try {
                 long length = source.open(dataSpec);
@@ -180,8 +262,10 @@ public final class AdaptiveReadTimeout {
 
                 return length;
             } catch (IOException e) {
-                onError(e);
+                onError(e, isConnectionNotMade(e, sIsSent.get()));
                 throw e;
+            } finally {
+                sIsSent.remove();
             }
         }
 
@@ -196,7 +280,8 @@ public final class AdaptiveReadTimeout {
             try {
                 return source.read(buffer, offset, readLength);
             } catch (IOException e) {
-                onError(e);
+                // Its body's: the connection was made
+                onError(e, false);
                 throw e;
             }
         }
@@ -224,8 +309,11 @@ public final class AdaptiveReadTimeout {
             }
         }
 
-        private static void onError(IOException e) {
-            if (ConnectionErrors.TIMED_OUT.equals(ConnectionErrors.describe(e))) {
+        /**
+         * @param isConnectionNotMade the timeout was its connect's or its TLS handshake's (see #isConnectionNotMade): the short limit stays
+         */
+        private static void onError(IOException e, boolean isConnectionNotMade) {
+            if (!isConnectionNotMade && ConnectionErrors.TIMED_OUT.equals(ConnectionErrors.describe(e))) {
                 onTimedOut();
             }
         }

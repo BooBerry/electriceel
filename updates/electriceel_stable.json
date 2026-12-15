@@ -1,16 +1,28 @@
 {
   "package": {
     "downloadUrlList_arm64-v8a": [
-      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.80.9.5/ElectricEel_stable_32.80.9.5_arm64-v8a.apk",
-      "https://updates.electric-eel.org/releases/download/32.80.9.5/ElectricEel_stable_32.80.9.5_arm64-v8a.apk"
+      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.97.1/ElectricEel_stable_32.97.1_arm64-v8a.apk",
+      "https://updates.electric-eel.org/releases/download/32.97.1/ElectricEel_stable_32.97.1_arm64-v8a.apk"
     ],
     "downloadUrlList_armeabi-v7a": [
-      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.80.9.5/ElectricEel_stable_32.80.9.5_armeabi-v7a.apk",
-      "https://updates.electric-eel.org/releases/download/32.80.9.5/ElectricEel_stable_32.80.9.5_armeabi-v7a.apk"
+      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.97.1/ElectricEel_stable_32.97.1_armeabi-v7a.apk",
+      "https://updates.electric-eel.org/releases/download/32.97.1/ElectricEel_stable_32.97.1_armeabi-v7a.apk"
     ],
     "downloadUrlList": [
-      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.80.9.5/ElectricEel_stable_32.80.9.5_armeabi-v7a.apk",
-      "https://updates.electric-eel.org/releases/download/32.80.9.5/ElectricEel_stable_32.80.9.5_armeabi-v7a.apk"
+      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.97.1/ElectricEel_stable_32.97.1_armeabi-v7a.apk",
+      "https://updates.electric-eel.org/releases/download/32.97.1/ElectricEel_stable_32.97.1_armeabi-v7a.apk"
+    ]
+  },
+  "32.97.1": {
+    "versionCode": 2487,
+    "changelog": [
+      "Updated to 32.97",
+      "Implemented Make cards marquee stoppage during dimming better #203",
+      "Implemented Enable multiple subtitles - original language and translated #204",
+      "Implemented Add \"Original\" to subtitle selection menu #205",
+      "Implemented Add \"Not Interested\" Functionality in Kids Section #206",
+      "Implemented More discreet way to use master password #207",
+      "Implemented Check free storage before installing an update #210"
     ]
   },
   "32.80.9.5": {

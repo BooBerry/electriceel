@@ -375,6 +375,7 @@
   <string name="msg_servers_unreachable">Serwery tego filmu są teraz nieosiągalne z tej sieci. Ponawianie…</string>
   <string name="msg_too_slow_for_format">Połączenie (%s) jest za wolne dla wybranej jakości. Wybierz niższą, aby go odtworzyć.</string>
   <string name="msg_too_slow_for_minimum">Połączenie (%1$s) jest za wolne dla minimalnej rozdzielczości (%2$s). Obniż ją w ustawieniach wideo odtwarzacza, aby odtworzyć ten film.</string>
+  <string name="msg_drops_at_minimum">%1$s przy %2$s gubi klatki na tym urządzeniu. %3$s odtwarzałby się płynnie, ale jest poniżej minimalnej rozdzielczości (%4$s): obniż ją w ustawieniach wideo odtwarzacza albo zmniejsz prędkość.</string>
   <string name="msg_drops_at_pick">Wybrana jakość gubi klatki na tym urządzeniu (%s): zamiast niej odtwarzana jest niższa. Wybierz ją ponownie, aby ją zachować.</string>
   <string name="msg_server_unreachable">Serwer filmu jest nieosiągalny: %s. Sam YouTube odpowiada, więc może go blokować Twoja sieć, serwer proxy lub VPN. Ponowna próba…</string>
   <string name="msg_attestation_wall">YouTube zatrzymał ten film na wszystkich klientach, by sprawdzić, czy nie jesteś botem. Spróbuj ponownie później.</string>
@@ -731,6 +732,8 @@
   <string name="finish_on_disconnect">Zamknij aplikację po odłączeniu urządzenia zdalnego sterowania (telefon/tablet)</string>
   <string name="update_error">Błąd aktualizacji</string>
   <string name="update_try_again_later">spróbuj ponownie później</string>
+  <string name="update_not_enough_space">Za mało miejsca na aktualizację: wolne %1$s, potrzeba około %2$s. Zwolnij miejsce i spróbuj ponownie.</string>
+  <string name="update_downloading">Pobieranie aktualizacji…</string>
   <string name="disable_screensaver">Wyłącz wygaszacz ekranu</string>
   <string name="description_not_found">Nie znaleziono opisu</string>
   <string name="proxy_port_hint">Port proxy</string>
@@ -1068,6 +1071,7 @@
   <string name="hide_opened_videos_desc">Każdy film z postępem, choćby najmniejszym, w feedach. Nie w wyszukiwaniu, kanałach, Historii, Do obejrzenia, Playlistach ani Moich filmach.</string>
   <string name="hide_unwanted_content">Ukryj niechciane treści</string>
   <string name="hide_watched_from_home">Ukryj obejrzane wideo w sekcji Główna</string>
+  <string name="remote_control_dial">Pokaż na liście przesyłania YouTube (DIAL)</string>
   <string name="remote_control_permission">Zdalne sterowanie w tle wymaga uprawnienia Wyświetlanie nad innymi aplikacjami</string>
   <string name="login_from_browser">Zaloguj przy użyciu przeglądarki</string>
   <string name="disable_remote_history">Wyłącz historię w trakcie korzystania ze zdalnego sterowania</string>

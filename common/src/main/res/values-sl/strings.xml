@@ -543,6 +543,7 @@
   <string name="msg_servers_unreachable">Strežniki tega videoposnetka trenutno niso dosegljivi iz tega omrežja. Poskušam znova…</string>
   <string name="msg_too_slow_for_format">Povezava (%s) je prepočasna za izbrano kakovost. Izberite nižjo, da ga predvajate.</string>
   <string name="msg_too_slow_for_minimum">Povezava (%1$s) je prepočasna za najmanjšo ločljivost (%2$s). Znižajte jo v nastavitvah videa predvajalnika, da predvajate ta videoposnetek.</string>
+  <string name="msg_drops_at_minimum">%1$s pri %2$s v tej napravi izpušča sličice. %3$s bi se predvajal tekoče, vendar je pod najmanjšo ločljivostjo (%4$s): znižajte jo v nastavitvah videa predvajalnika ali znižajte hitrost.</string>
   <string name="msg_drops_at_pick">Izbrana kakovost na tej napravi izgublja sličice (%s): namesto nje se predvaja nižja. Izberite jo znova, da jo obdržite.</string>
   <string name="msg_server_unreachable">Strežnik videoposnetka ni dosegljiv: %s. Sam YouTube odgovarja, zato ga morda blokira vaše omrežje, proxy ali VPN. Poskušam znova…</string>
   <string name="msg_attestation_wall">YouTube je ustavil ta videoposnetek na vseh odjemalcih, da preveri, da niste bot. Poskusite znova pozneje.</string>
@@ -792,6 +793,8 @@
   <string name="data_api_key_fails">Ključ YouTube Data API ne deluje: %s</string>
   <string name="update_error">Napaka pri posodobitvi</string>
   <string name="update_try_again_later">poskusi znova pozneje</string>
+  <string name="update_not_enough_space">Za posodobitev ni dovolj prostora: prosto %1$s, potrebno približno %2$s. Sprosti prostor in poskusi.</string>
+  <string name="update_downloading">Prenašanje posodobitve…</string>
   <string name="hide_shorts_from_search">Skrij Shorts iz rezultatov iskanja</string>
   <string name="hide_shorts_history">Skrij zgodovino Shorts</string>
   <string name="hide_shorts_from_sports">Skrij Shorts iz Športa</string>
@@ -1188,6 +1191,7 @@
     <string name="hide_opened_videos_desc">Vsak videoposnetek z napredkom, še tako majhnim, v virih. Ne v iskanju, kanalih, Zgodovini, Za poznejši ogled, Seznamih predvajanja ali Mojih videih.</string>
     <string name="hide_unwanted_content">Skrij vsebino</string>
     <string name="hide_watched_from_home">Skrij ogledane videe z domače strani</string>
+    <string name="remote_control_dial">Pokaži na seznamu za predvajanje YouTube (DIAL)</string>
     <string name="remote_control_permission">Daljinsko upravljanje v ozadju zahteva dovoljenje za prekrivanje</string>
     <string name="login_from_browser">Prijava iz brskalnika</string>
     <string name="disable_remote_history">Onemogoči zgodovino pri uporabi daljinskega upravljanja</string>

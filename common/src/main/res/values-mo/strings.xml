@@ -379,6 +379,7 @@
     <string name="msg_servers_unreachable">Serverele acestui videoclip nu pot fi accesate din această rețea acum. Se încearcă din nou…</string>
     <string name="msg_too_slow_for_format">Conexiunea (%s) este prea lentă pentru calitatea aleasă. Alegeți una mai mică pentru a-l reda.</string>
     <string name="msg_too_slow_for_minimum">Conexiunea (%1$s) este prea lentă pentru rezoluția minimă (%2$s). Micșorați-o în setările video ale playerului pentru a reda acest videoclip.</string>
+    <string name="msg_drops_at_minimum">%1$s la %2$s pierde cadre pe acest dispozitiv. %3$s ar rula fluent, dar este sub rezoluția minimă (%4$s): micșorați-o în setările video ale playerului sau micșorați viteza.</string>
     <string name="msg_drops_at_pick">Calitatea aleasă pierde cadre pe acest dispozitiv (%s): se redă una mai mică în schimb. Alegeți-o din nou pentru a o păstra.</string>
     <string name="msg_server_unreachable">Serverul videoclipului nu poate fi accesat: %s. YouTube însuși răspunde, deci rețeaua dvs., un proxy sau un VPN îl poate bloca. Se încearcă din nou…</string>
     <string name="msg_attestation_wall">YouTube a oprit acest videoclip pe toți clienții pentru a verifica dacă nu sunteți un robot. Încercați din nou mai târziu.</string>
@@ -742,6 +743,8 @@
     <string name="finish_on_disconnect">Închideți aplicația după deconectarea telefonului/tabletei</string>
     <string name="update_error">Eroare de actualizare</string>
     <string name="update_try_again_later">încercați din nou mai târziu</string>
+    <string name="update_not_enough_space">Spațiu insuficient pentru actualizare: %1$s liberi, necesari circa %2$s. Eliberați spațiu.</string>
+    <string name="update_downloading">Se descarcă actualizarea…</string>
     <string name="hide_shorts_from_search">Ascundeți shorts din rezultatele căutării</string>
     <string name="hide_shorts_history">Ascundeți istoricul Shorts</string>
     <string name="hide_shorts_from_sports">Ascunde Shorts din Sporturi</string>
@@ -1126,6 +1129,7 @@
     <string name="hide_opened_videos_desc">Orice videoclip cu progres, oricât de mic, în fluxuri. Nu în căutare, canale, Istoric, Vizionează mai târziu, Liste de redare sau Videoclipurile mele.</string>
     <string name="hide_unwanted_content">Ascundeți conținutul nedorit</string>
     <string name="hide_watched_from_home">Ascunde videoclipurile vizionate din Acasă</string>
+    <string name="remote_control_dial">Afișează în lista de proiectare YouTube (DIAL)</string>
     <string name="remote_control_permission">Telecomanda în fundal necesită permisiunea Suprapunere</string>
     <string name="login_from_browser">Conectează-te din browser</string>
     <string name="disable_remote_history">Dezactivați istoricul atunci când utilizați telecomanda</string>

@@ -322,6 +322,7 @@
   <string name="msg_servers_unreachable">Denne videos servere kan ikke nås fra dette netværk lige nu. Prøver igen…</string>
   <string name="msg_too_slow_for_format">Forbindelsen (%s) er for langsom til den valgte kvalitet. Vælg en lavere for at afspille den.</string>
   <string name="msg_too_slow_for_minimum">Forbindelsen (%1$s) er for langsom til den mindste opløsning (%2$s). Sænk den i afspillerens videoindstillinger for at afspille denne video.</string>
+  <string name="msg_drops_at_minimum">%1$s ved %2$s taber billeder på denne enhed. %3$s ville afspilles jævnt, men er under den mindste opløsning (%4$s): sænk den i afspillerens videoindstillinger, eller sænk hastigheden.</string>
   <string name="msg_drops_at_pick">Den valgte kvalitet taber billeder på denne enhed (%s): en lavere afspilles i stedet. Vælg den igen for at beholde den.</string>
   <string name="msg_server_unreachable">Videoserveren kan ikke nås: %s. YouTube selv svarer, så dit netværk, en proxy eller en VPN blokerer den måske. Prøver igen…</string>
   <string name="msg_attestation_wall">YouTube stoppede denne video på alle klienter for at tjekke, at du ikke er en bot. Prøv igen senere.</string>
@@ -695,6 +696,8 @@
   <string name="finish_on_disconnect">Luk Electric Eel efter at have afbrudt telefonen/tabletten</string>
   <string name="update_error">Opdateringsfejl</string>
   <string name="update_try_again_later">prøv igen senere</string>
+  <string name="update_not_enough_space">Ikke nok lagerplads til opdateringen: %1$s ledig, cirka %2$s kræves. Frigør plads, og prøv igen.</string>
+  <string name="update_downloading">Downloader opdateringen…</string>
   <string name="disable_screensaver">Deaktiver pauseskærm</string>
   <string name="color_scheme_blue">Blå</string>
   <string name="unlock_high_bitrate_audio_formats">Lås op for høj bitrate på mp4a-formater</string>
@@ -1070,6 +1073,7 @@
   <string name="hide_opened_videos_desc">Enhver video med fremskridt, uanset hvor lidt, i feedsene. Ikke i søgningen, kanaler, Historik, Se senere, Playlister eller Mine videoer.</string>
   <string name="hide_unwanted_content">Skjul uønsket indhold</string>
   <string name="hide_watched_from_home">Skjul sete videoer fra Hjem</string>
+  <string name="remote_control_dial">Vis i YouTube-castlisten (DIAL)</string>
   <string name="remote_control_permission">Baggrundsfjernbetjening kræver Overlay-tilladelse</string>
   <string name="login_from_browser">Log ind fra browser</string>
   <string name="disable_remote_history">Deaktiver historik ved brug af fjernbetjening</string>

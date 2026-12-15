@@ -536,13 +536,30 @@ public class PlaybackHealthTest {
         mSample.stalls = 1;
         mSample.stallMs = 12_799;
         mSample.longestStallMs = PlaybackHealth.LONG_STALL_MS - 1;
+        mSample.longestUnfailedStallMs = PlaybackHealth.LONG_STALL_MS - 1;
         tick(2_000, 2_000, 0, 0);
         assertTrue(mFound.isEmpty());
 
         mSample.longestStallMs = 12_799;
+        mSample.longestUnfailedStallMs = 12_799;
         tick(2_000, 2_000, 60, 0);
 
         assertEquals(PlaybackHealth.KIND_STALLS, mFound.get(0));
+    }
+
+    /**
+     * 0A4V80D1 #1-#2: a 21.7 s stall got a stall failure at its 20 s, and a "stalls" one 1.7 s later, once it played. One that got a
+     * failure of its own isn't reported again.
+     */
+    @Test
+    public void aLongStallThatGotItsOwnFailureIsntReportedAgain() {
+        mSample.stalls = 1;
+        mSample.stallMs = 21_742;
+        mSample.longestStallMs = 21_742;
+        mSample.longestUnfailedStallMs = 0;
+        tick(2_000, 2_000, 0, 0);
+
+        assertTrue(mFound.isEmpty());
     }
 
     /**

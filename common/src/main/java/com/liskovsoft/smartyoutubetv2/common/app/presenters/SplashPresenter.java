@@ -33,6 +33,7 @@ import com.liskovsoft.smartyoutubetv2.common.misc.AiSListManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.BlockedChannelResolver;
 import com.liskovsoft.smartyoutubetv2.common.misc.GDriveBackupWorker;
 import com.liskovsoft.smartyoutubetv2.common.misc.LocalDriveBackupWorker;
+import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.StreamReminderService;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AccountsData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
@@ -41,7 +42,7 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.LocaleData;
 import com.liskovsoft.smartyoutubetv2.common.proxy.ProxyManager;
 import com.liskovsoft.smartyoutubetv2.common.utils.IntentExtractor;
 import com.liskovsoft.smartyoutubetv2.common.storage.StorageSync;
-import com.liskovsoft.smartyoutubetv2.common.utils.SimpleEditDialog;
+import com.liskovsoft.smartyoutubetv2.common.utils.PasswordDialog;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
 
@@ -450,6 +451,9 @@ public class SplashPresenter extends BasePresenter<SplashView> {
                     return true;
                 }
 
+                // What the video's fetch waits for (the TV poToken, the player's data) is got ready from now, not once the player
+                // screen is up (see MediaServiceManager#warmUpPlaybackForLink)
+                MediaServiceManager.instance().warmUpPlaybackForLink(videoId);
                 boolean finishOnEnded = IntentExtractor.hasFinishOnEndedFlag(intent);
                 boolean incognito = IntentExtractor.isIncognitoIntent(intent);
                 // The intent the app was started with: the video's start is timed from the start of the process (see VideoStarts)
@@ -536,10 +540,10 @@ public class SplashPresenter extends BasePresenter<SplashView> {
             onSuccess.run();
             getView().finishView(); // critical part, fix black screen on app exit
         } else {
-            SimpleEditDialog.showPassword(
+            PasswordDialog.showCheck(
                     getContext(),
                     getContext().getString(R.string.enter_master_password),
-                    null,
+                    password,
                     newValue -> {
                         if (Utils.passwordMatch(password, newValue)) {
                             onSuccess.run();

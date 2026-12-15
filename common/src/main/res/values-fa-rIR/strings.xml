@@ -362,6 +362,7 @@
   <string name="msg_servers_unreachable">سرورهای این ویدیو در حال حاضر از این شبکه در دسترس نیستند. تلاش دوباره…</string>
   <string name="msg_too_slow_for_format">اتصال (%s) برای کیفیت انتخاب‌شده خیلی کند است. برای پخش، کیفیت پایین‌تری انتخاب کنید.</string>
   <string name="msg_too_slow_for_minimum">اتصال (%1$s) برای کمترین رزولوشن (%2$s) خیلی کند است. برای پخش این ویدیو، آن را در تنظیمات ویدیوی پخش‌کننده پایین بیاورید.</string>
+  <string name="msg_drops_at_minimum">%1$s با سرعت %2$s روی این دستگاه فریم از دست می‌دهد. %3$s روان پخش می‌شد، اما از کمترین رزولوشن (%4$s) پایین‌تر است: آن را در تنظیمات ویدیوی پخش‌کننده پایین بیاورید، یا سرعت را کم کنید.</string>
   <string name="msg_drops_at_pick">کیفیت انتخاب‌شده در این دستگاه فریم از دست می‌دهد (%s): به‌جای آن کیفیت پایین‌تری پخش می‌شود. برای نگه داشتن آن، دوباره انتخابش کنید.</string>
   <string name="msg_server_unreachable">دسترسی به سرور ویدیو ممکن نیست: %s. خود یوتیوب پاسخ می‌دهد، پس ممکن است شبکه، پروکسی یا VPN شما آن را مسدود کند. تلاش دوباره…</string>
   <string name="msg_attestation_wall">یوتیوب این ویدیو را روی همه کلاینت‌ها متوقف کرد تا بررسی کند که ربات نیستید. بعداً دوباره امتحان کنید.</string>
@@ -690,6 +691,8 @@
   <string name="finish_on_disconnect">بستن برنامه پس از قطع اتصال موبایل/تبلت</string>
   <string name="update_error">خطا در بروزرسانی</string>
   <string name="update_try_again_later">بعداً دوباره امتحان کنید</string>
+  <string name="update_not_enough_space">فضای کافی برای بروزرسانی نیست: %1$s آزاد، حدود %2$s لازم است. فضا را آزاد کنید و دوباره امتحان کنید.</string>
+  <string name="update_downloading">در حال دانلود بروزرسانی…</string>
   <string name="disable_screensaver">غیرفعال کردن محافظ صفحه</string>
   <string name="player_ok_button_behavior">رفتار دکمه OK</string>
   <string name="content_block_notify_toast">اعلان</string>
@@ -1063,6 +1066,7 @@
   <string name="hide_opened_videos_desc">هر ویدیویی که پیشرفت تماشا دارد، هرچند اندک، در فیدها. نه در جستجو، کانال‌ها، تاریخچه، تماشا در آینده، فهرست‌های پخش یا ویدیوهای من.</string>
   <string name="hide_unwanted_content">پنهان کردن محتوای ناخواسته</string>
   <string name="hide_watched_from_home">پنهان کردن ویدیوهای تماشا شده از صفحه اصلی</string>
+  <string name="remote_control_dial">نمایش در فهرست پخش یوتیوب (DIAL)</string>
   <string name="remote_control_permission">کنترل از راه دور در پس‌زمینه نیاز به مجوز Overlay دارد</string>
   <string name="login_from_browser">ورود از مرورگر</string>
   <string name="disable_remote_history">غیرفعال کردن تاریخچه هنگام استفاده از کنترل از راه دور</string>

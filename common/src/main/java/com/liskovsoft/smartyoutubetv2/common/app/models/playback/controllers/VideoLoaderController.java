@@ -70,6 +70,11 @@ public class VideoLoaderController extends BasePlayerController {
     private static final int MAX_LIVE_CLIENT_SWITCHES = 3;
     private static final int EMPTY_FORMATS_RELOAD_MS = 30_000;
     /**
+     * A client whose server refused the video is passed over by its next move this long (see isRefusedForVideo): as long as a client's
+     * refusal of another video tells it's the client's (see ErrorFixerController#FORBIDDEN_WINDOW_MS)
+     */
+    private static final long REFUSED_CLIENT_MS = 10 * 60_000;
+    /**
      * A premiere or a live stream that hasn't started: it has no formats yet, and that's no failure (see processFormatInfo)
      */
     private static final String STATUS_LIVE_STREAM_OFFLINE = "LIVE_STREAM_OFFLINE";
@@ -230,6 +235,12 @@ public class VideoLoaderController extends BasePlayerController {
      */
     private String mPendingPick;
     private String mPendingPickVideoId;
+    /**
+     * Of the video in mRefusedVideoId, the clients whose servers refused it and when, elapsed realtime (see onClientRefused)
+     */
+    private final Map<String, Long> mRefusedClients = new HashMap<>();
+    @Nullable
+    private String mRefusedVideoId;
     /**
      * The formats came from another client than the one picked, said once (see showPickedClientFallback)
      */
@@ -1164,8 +1175,13 @@ public class VideoLoaderController extends BasePlayerController {
             }
         }
 
-        // Since when and how it is the run's: its failure is found by them
-        return failed.isEmpty() ? "the run's client" + RunClient.describe() : "after " + TextUtils.join(", ", failed);
+        // Since when and how it is the run's: its failure is found by them. With the clients YouTube's bot check put after the others
+        // (see ServiceManager#describeClientsAtBotCheck): PQ34S8DM and GSBC0QCD read "the run's client" on VISIONOS and WEB, nothing
+        // telling that TV was at the bot check.
+        String botCheck = failed.isEmpty() ? YouTubeServiceManager.instance().describeClientsAtBotCheck() : null;
+        String runClient = "the run's client" + RunClient.describe() + (botCheck != null ? " (" + botCheck + ")" : "");
+
+        return failed.isEmpty() ? runClient : "after " + TextUtils.join(", ", failed);
     }
 
     /**
@@ -1330,7 +1346,8 @@ public class VideoLoaderController extends BasePlayerController {
             return null;
         }
 
-        String next = getNextClient(order, index, YouTubeServiceManager.instance()::isClientAtBotCheck);
+        String next = getNextClient(order, index, client -> YouTubeServiceManager.instance().isClientAtBotCheck(client)
+                || isRefusedForVideo(video.videoId, client));
         mPendingPick = next;
         mPendingPickVideoId = video.videoId;
         YouTubeServiceManager.instance().pickClient(video.videoId, next);
@@ -1397,9 +1414,40 @@ public class VideoLoaderController extends BasePlayerController {
     }
 
     /**
+     * The video's stream was refused by the client's server (HTTP 401/403, see ErrorFixerController): that client isn't the next one for
+     * it for a while (see isRefusedForVideo), whatever moves it next
+     */
+    public void onClientRefused(@Nullable String client) {
+        Video video = getVideo();
+
+        if (video == null || video.videoId == null || client == null) {
+            return;
+        }
+
+        if (!video.videoId.equals(mRefusedVideoId)) {
+            mRefusedVideoId = video.videoId;
+            mRefusedClients.clear();
+        }
+
+        mRefusedClients.put(client, SystemClock.elapsedRealtime());
+    }
+
+    /**
+     * The client's server refused the video in the last REFUSED_CLIENT_MS (see onClientRefused): a move of the video to the next client
+     * passes over it. D4F2MAZ4 #7, #11, #14: VISIONOS's live DASH answered 403 and the user's pick of it was dropped, then a 503 of TV's
+     * HLS 46 s later moved the video to VISIONOS again, which answered 403 again, 32 s on.
+     */
+    private boolean isRefusedForVideo(String videoId, String client) {
+        Long refusedMs = videoId.equals(mRefusedVideoId) ? mRefusedClients.get(client) : null;
+
+        return refusedMs != null && SystemClock.elapsedRealtime() - refusedMs <= REFUSED_CLIENT_MS;
+    }
+
+    /**
      * The order's client after the one at the index, past those at YouTube's bot check (see ServiceManager#isClientAtBotCheck): one would
      * ask for a sign-in, and the fetch would go on to the next anyway (N888ND4C #9-#15: TV_SAMSUNG's streams answered 403, each video was
-     * moved to VISIONOS, which asked for a sign-in every time, and TV_DOWNGRADED played). The next one when every other one is.
+     * moved to VISIONOS, which asked for a sign-in every time, and TV_DOWNGRADED played). Past those that refused the video lately too
+     * (see isRefusedForVideo). The next one when every other one is.
      */
     @VisibleForTesting
     static String getNextClient(List<String> order, int index, BotCheck botCheck) {
@@ -1415,7 +1463,7 @@ public class VideoLoaderController extends BasePlayerController {
     }
 
     /**
-     * Of a client, see ServiceManager#isClientAtBotCheck
+     * Of a client: it's passed over (see ServiceManager#isClientAtBotCheck, isRefusedForVideo)
      */
     @VisibleForTesting
     interface BotCheck {
@@ -1583,6 +1631,9 @@ public class VideoLoaderController extends BasePlayerController {
         }
 
         MessageHelpers.showLongMessage(getContext(), getContext().getString(R.string.msg_potoken_network_failure, failure));
+        // Told in the start's record too (see VideoStarts#onNotice)
+        Video video = getVideo();
+        VideoStarts.onNotice(video != null ? video.videoId : null, "poToken: " + failure);
     }
 
     /**

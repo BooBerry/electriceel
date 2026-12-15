@@ -377,6 +377,7 @@
     <string name="msg_servers_unreachable">Os servidores deste vídeo não estão acessíveis a partir desta rede neste momento. A tentar novamente…</string>
     <string name="msg_too_slow_for_format">A ligação (%s) é demasiado lenta para a qualidade escolhida. Escolha uma mais baixa para o reproduzir.</string>
     <string name="msg_too_slow_for_minimum">A ligação (%1$s) é demasiado lenta para a resolução mínima (%2$s). Baixe-a nas definições de vídeo do reprodutor para reproduzir este vídeo.</string>
+    <string name="msg_drops_at_minimum">%1$s a %2$s perde fotogramas neste dispositivo. %3$s seria reproduzido sem falhas, mas está abaixo da resolução mínima (%4$s): baixe-a nas definições de vídeo do reprodutor ou baixe a velocidade.</string>
     <string name="msg_drops_at_pick">A qualidade escolhida perde fotogramas neste dispositivo (%s): é reproduzida uma inferior em vez dela. Escolha-a novamente para a manter.</string>
     <string name="msg_server_unreachable">Não é possível aceder ao servidor do vídeo: %s. O próprio YouTube responde, por isso a sua rede, um proxy ou uma VPN pode estar a bloqueá-lo. A tentar novamente…</string>
     <string name="msg_attestation_wall">O YouTube parou este vídeo em todos os clientes para verificar que não é um robô. Tente novamente mais tarde.</string>
@@ -730,6 +731,8 @@
     <string name="finish_on_disconnect">Fechar aplicação ao desconectar o telefone/tablet</string>
     <string name="update_error">Erro ao atualizar</string>
     <string name="update_try_again_later">tente novamente mais tarde</string>
+    <string name="update_not_enough_space">Espaço insuficiente para a atualização: %1$s livres, cerca de %2$s necessários. Liberte espaço.</string>
+    <string name="update_downloading">A transferir a atualização…</string>
     <string name="hide_shorts_from_search">Ocultar \'Shorts\' dos resultados de pesquisa</string>
     <string name="hide_shorts_history">Ocultar o histórico de Shorts</string>
     <string name="hide_shorts_from_sports">Ocultar Shorts em Desporto</string>
@@ -1079,6 +1082,7 @@
     <string name="hide_opened_videos_desc">Qualquer vídeo com progresso, por pouco que seja, nos feeds. Não na pesquisa, nos canais, no Histórico, Ver mais tarde, Listas de reprodução ou Os meus vídeos.</string>
     <string name="hide_unwanted_content">Ocultar conteúdo indesejado</string>
     <string name="hide_watched_from_home">Ocultar, de Início, os vídeos visualizados</string>
+    <string name="remote_control_dial">Mostrar na lista de transmissão do YouTube (DIAL)</string>
     <string name="remote_control_permission">Controlo remoto em segundo plano necessita da permissão \'Sobreposição\'</string>
     <string name="login_from_browser">Iniciar sessão no navegador</string>
     <string name="disable_remote_history">Desativar histórico ao utilizar um controlo remoto</string>

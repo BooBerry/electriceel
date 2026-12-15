@@ -376,6 +376,7 @@
     <string name="msg_servers_unreachable">Այս տեսանյութի սերվերները հիմա հասանելի չեն այս ցանցից։ Նոր փորձ…</string>
     <string name="msg_too_slow_for_format">Կապը (%s) չափազանց դանդաղ է ընտրված որակի համար։ Ընտրեք ավելի ցածրը՝ այն նվագարկելու համար։</string>
     <string name="msg_too_slow_for_minimum">Կապը (%1$s) չափազանց դանդաղ է նվազագույն կետայնության (%2$s) համար։ Իջեցրեք այն նվագարկիչի տեսանյութի կարգավորումներում՝ այս տեսանյութը նվագարկելու համար։</string>
+    <string name="msg_drops_at_minimum">%1$s-ը %2$s արագությամբ այս սարքում կադրեր է բաց թողնում։ %3$s-ը սահուն կնվագարկվեր, բայց այն նվազագույն կետայնությունից (%4$s) ցածր է․ իջեցրեք այն նվագարկիչի տեսանյութի կարգավորումներում կամ իջեցրեք արագությունը։</string>
     <string name="msg_drops_at_pick">Ընտրված որակը այս սարքում կադրեր է կորցնում (%s)․ փոխարենը ավելի ցածրն է նվագարկվում։ Ընտրեք այն կրկին՝ այն պահելու համար։</string>
     <string name="msg_server_unreachable">Տեսանյութի սերվերը հասանելի չէ՝ %s։ YouTube-ն ինքը պատասխանում է, ուստի այն կարող է արգելափակել ձեր ցանցը, պրոքսին կամ VPN-ը։ Նորից փորձում ենք…</string>
     <string name="msg_attestation_wall">YouTube-ը կանգնեցրեց այս տեսանյութը բոլոր կլիենտներում՝ ստուգելու, որ դուք բոտ չեք։ Փորձեք ավելի ուշ։</string>
@@ -730,6 +731,8 @@
     <string name="finish_on_disconnect">Փակել հավելվածը հեռախոսն/պլանշետն անջատելուց հետո</string>
     <string name="update_error">Թարմացման սխալ</string>
     <string name="update_try_again_later">փորձեք ավելի ուշ</string>
+    <string name="update_not_enough_space">Թարմացման համար տեղ չկա: ազատ է %1$s, անհրաժեշտ է մոտ %2$s։ Ազատեք տեղ և փորձեք կրկին։</string>
+    <string name="update_downloading">Թարմացումը ներբեռնվում է…</string>
     <string name="hide_shorts_from_search">Թաքցնել Shorts-ը որոնման արդյունքներից</string>
     <string name="hide_shorts_history">Թաքցնել Shorts-ի պատմությունը</string>
     <string name="hide_shorts_from_sports">Թաքցնել Shorts-ը Սպորտից</string>
@@ -1173,6 +1176,7 @@
     <string name="hide_opened_videos_desc">Ցանկացած տեսանյութ, որն ունի դիտման առաջընթաց, որքան էլ փոքր, լրահոսերում։ Ոչ որոնման, ալիքների, Պատմության, Դիտել ավելի ուշ, Նվագացանկերի կամ Իմ տեսանյութերի մեջ։</string>
     <string name="hide_unwanted_content">Թաքցնել բովանդակությունը</string>
     <string name="hide_watched_from_home">Թաքցնել դիտված տեսանյութերը գլխավոր էջից</string>
+    <string name="remote_control_dial">Ցուցադրել YouTube-ի հեռարձակման ցանկում (DIAL)</string>
     <string name="remote_control_permission">Հետին պլանի հեռակառավարումը պահանջում է վերադրման թույլտվություն</string>
     <string name="login_from_browser">Մուտք գործել դիտարկիչից</string>
     <string name="disable_remote_history">Անջատել պատմությունը հեռակառավարում օգտագործելիս</string>

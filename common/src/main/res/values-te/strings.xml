@@ -421,6 +421,7 @@
     <string name="msg_servers_unreachable">ఈ వీడియో సర్వర్‌లు ఇప్పుడు ఈ నెట్‌వర్క్ నుండి అందుబాటులో లేవు. మళ్లీ ప్రయత్నిస్తోంది…</string>
     <string name="msg_too_slow_for_format">కనెక్షన్ (%s) ఎంచుకున్న నాణ్యతకు చాలా నెమ్మదిగా ఉంది. ప్లే చేయడానికి తక్కువది ఎంచుకోండి.</string>
     <string name="msg_too_slow_for_minimum">కనెక్షన్ (%1$s) కనిష్ఠ రిజల్యూషన్ (%2$s) కు చాలా నెమ్మదిగా ఉంది. ఈ వీడియో ప్లే చేయడానికి ప్లేయర్ వీడియో సెట్టింగ్‌లలో దాన్ని తగ్గించండి.</string>
+    <string name="msg_drops_at_minimum">%2$s వద్ద %1$s ఈ పరికరంలో ఫ్రేమ్‌లను వదిలేస్తుంది. %3$s సాఫీగా ప్లే అవుతుంది, కానీ అది కనిష్ఠ రిజల్యూషన్ (%4$s) కంటే తక్కువ: ప్లేయర్ వీడియో సెట్టింగ్‌లలో దాన్ని తగ్గించండి, లేదా వేగాన్ని తగ్గించండి.</string>
     <string name="msg_drops_at_pick">ఎంచుకున్న నాణ్యత ఈ పరికరంలో ఫ్రేమ్‌లను వదిలేస్తుంది (%s): దానికి బదులుగా తక్కువ నాణ్యత ప్లే అవుతుంది. దాన్ని ఉంచడానికి మళ్లీ ఎంచుకోండి.</string>
     <string name="msg_server_unreachable">వీడియో సర్వర్‌ను చేరుకోలేకపోతున్నాం: %s. YouTube స్వయంగా స్పందిస్తోంది, కాబట్టి మీ నెట్‌వర్క్, ప్రాక్సీ లేదా VPN దాన్ని అడ్డుకుంటూ ఉండవచ్చు. మళ్లీ ప్రయత్నిస్తోంది…</string>
     <string name="msg_attestation_wall">మీరు బాట్ కాదని తనిఖీ చేయడానికి YouTube ఈ వీడియోను అన్ని క్లయింట్‌లలో ఆపింది. తర్వాత మళ్లీ ప్రయత్నించండి.</string>
@@ -732,6 +733,8 @@
     <string name="finish_on_disconnect">ఫోన్/టాబ్లెట్ డిస్‌కనెక్ట్ చేసిన తర్వాత యాప్‌ను మూసివేయండి</string>
     <string name="update_error">నవీకరణ లోపం</string>
     <string name="update_try_again_later">తర్వాత మళ్లీ ప్రయత్నించండి</string>
+    <string name="update_not_enough_space">నవీకరణకు తగినంత స్థలం లేదు: %1$s ఖాళీ, సుమారు %2$s అవసరం. స్థలం ఖాళీ చేసి మళ్లీ ప్రయత్నించండి.</string>
+    <string name="update_downloading">నవీకరణ డౌన్‌లోడ్ అవుతోంది…</string>
     <string name="hide_shorts_from_search">శోధన ఫలితాల నుండి షార్ట్స్‌ను దాచండి</string>
     <string name="hide_shorts_history">షార్ట్స్ చరిత్రను దాచండి</string>
     <string name="hide_shorts_from_sports">క్రీడల నుండి షార్ట్స్‌ను దాచండి</string>
@@ -1177,6 +1180,7 @@
     <string name="hide_opened_videos_desc">ఫీడ్‌లలో ఎంత కొంచెమైనా పురోగతి ఉన్న ఏ వీడియో అయినా. శోధన, ఛానెల్‌లు, చరిత్ర, తర్వాత చూడండి, ప్లేజాబితాలు లేదా నా వీడియోలలో కాదు.</string>
     <string name="hide_unwanted_content">కంటెంట్‌ను దాచండి</string>
     <string name="hide_watched_from_home">హోమ్ నుండి చూసిన వీడియోలను దాచండి</string>
+    <string name="remote_control_dial">YouTube కాస్ట్ జాబితాలో చూపండి (DIAL)</string>
     <string name="remote_control_permission">బ్యాక్‌గ్రౌండ్ రిమోట్ కంట్రోల్‌కు ఓవర్‌లే అనుమతి అవసరం</string>
     <string name="login_from_browser">బ్రౌజర్ నుండి లాగిన్ చేయండి</string>
     <string name="disable_remote_history">రిమోట్ కంట్రోల్ ఉపయోగిస్తున్నప్పుడు చరిత్రను నిలిపివేయండి</string>

@@ -365,6 +365,7 @@
   <string name="msg_servers_unreachable">目前無法從此網路連上這部影片的伺服器。正在重試…</string>
   <string name="msg_too_slow_for_format">連線（%s）對所選畫質來說太慢。請選擇較低的畫質來播放。</string>
   <string name="msg_too_slow_for_minimum">連線（%1$s）對最低解析度（%2$s）來說太慢。請在播放器的影片設定中調低，才能播放這部影片。</string>
+  <string name="msg_drops_at_minimum">%1$s 在 %2$s 速度下在此裝置上會掉格。%3$s 可以流暢播放，但低於最低解析度（%4$s）：請在播放器的影片設定中調低，或降低速度。</string>
   <string name="msg_drops_at_pick">所選畫質在此裝置上會掉格（%s），已改為播放較低畫質。再次選擇即可保留。</string>
   <string name="msg_server_unreachable">無法連線到影片伺服器：%s。YouTube 本身有回應，可能是你的網路、Proxy 或 VPN 封鎖了它。正在重試…</string>
   <string name="msg_attestation_wall">YouTube 在所有用戶端停止了這部影片，以確認你不是機器人。請稍後再試。</string>
@@ -695,6 +696,8 @@
   <string name="finish_on_disconnect">手機 / 平板電腦中斷連線後，關閉應用程式</string>
   <string name="update_error">更新錯誤</string>
   <string name="update_try_again_later">請稍後再試</string>
+  <string name="update_not_enough_space">儲存空間不足，無法更新：可用 %1$s，約需 %2$s。請釋放空間後再試一次。</string>
+  <string name="update_downloading">正在下載更新…</string>
   <string name="disable_screensaver">關閉螢幕保護程式</string>
   <string name="description_not_found">沒有找到影片描述</string>
   <string name="proxy_port_hint">Proxy 連接埠</string>
@@ -1014,6 +1017,7 @@
   <string name="hide_watched_from_subscriptions">從訂閱頻道中隱藏已觀看的影片</string>
   <string name="hide_unwanted_content">隱藏內容</string>
   <string name="hide_watched_from_home">從首頁隱藏已觀看的影片</string>
+  <string name="remote_control_dial">在 YouTube 投放清單中顯示 (DIAL)</string>
   <string name="remote_control_permission">背景遙控功能需要「顯示在其他應用程式上層」的權限。</string>
   <string name="login_from_browser">從瀏覽器登入</string>
   <string name="disable_remote_history">使用遙控器時停用觀看紀錄</string>

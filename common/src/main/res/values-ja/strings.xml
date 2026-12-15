@@ -375,6 +375,7 @@
     <string name="msg_servers_unreachable">現在このネットワークからこの動画のサーバーに接続できません。再試行しています…</string>
     <string name="msg_too_slow_for_format">接続 (%s) が選択した画質には遅すぎます。再生するには低い画質を選んでください。</string>
     <string name="msg_too_slow_for_minimum">接続 (%1$s) が最低解像度 (%2$s) には遅すぎます。この動画を再生するには、プレーヤーの動画設定で下げてください。</string>
+    <string name="msg_drops_at_minimum">%1$s を %2$s で再生すると、このデバイスではコマ落ちします。%3$s ならスムーズに再生できますが、最低解像度 (%4$s) を下回ります。プレーヤーの動画設定で最低解像度を下げるか、速度を下げてください。</string>
     <string name="msg_drops_at_pick">選んだ画質はこの端末でフレーム落ちします（%s）。代わりに低い画質で再生します。維持するにはもう一度選んでください。</string>
     <string name="msg_server_unreachable">動画サーバーに接続できません: %s。YouTube 自体は応答しているため、ネットワーク、プロキシ、または VPN がブロックしている可能性があります。再試行しています…</string>
     <string name="msg_attestation_wall">YouTube がボットでないことを確認するため、すべてのクライアントでこの動画を停止しました。しばらくしてからもう一度お試しください。</string>
@@ -727,6 +728,8 @@
     <string name="finish_on_disconnect">スマートフォンまたはタブレットから切断時にアプリを終了</string>
     <string name="update_error">更新エラー</string>
     <string name="update_try_again_later">後でもう一度お試しください</string>
+    <string name="update_not_enough_space">空き容量が不足しています（空き %1$s、必要 約 %2$s）。容量を空けてから再度お試しください。</string>
+    <string name="update_downloading">更新をダウンロードしています…</string>
     <string name="hide_shorts_from_search">検索結果からショートを非表示</string>
     <string name="hide_shorts_history">ショートの履歴を非表示</string>
     <string name="hide_shorts_from_sports">スポーツからショートを非表示</string>
@@ -1108,6 +1111,7 @@
     <string name="hide_opened_videos_desc">フィードで、少しでも視聴の進捗がある動画。検索、チャンネル、履歴、後で見る、再生リスト、作成した動画は対象外です。</string>
     <string name="hide_unwanted_content">非表示にする動画</string>
     <string name="hide_watched_from_home">ホームから視聴済みの動画を非表示</string>
+    <string name="remote_control_dial">YouTubeのキャストリストに表示 (DIAL)</string>
     <string name="remote_control_permission">バックグラウンドリモコンはオーバーレイ権限の許可が必要です</string>
     <string name="login_from_browser">ブラウザからログインする</string>
     <string name="disable_remote_history">リモコン使用時の履歴を無効化する</string>

@@ -381,6 +381,7 @@
     <string name="msg_servers_unreachable">Servery tohto videa sú teraz z tejto siete nedostupné. Skúšam znova…</string>
     <string name="msg_too_slow_for_format">Pripojenie (%s) je pre zvolenú kvalitu príliš pomalé. Zvoľte nižšiu, aby ste ho prehrali.</string>
     <string name="msg_too_slow_for_minimum">Pripojenie (%1$s) je príliš pomalé pre minimálne rozlíšenie (%2$s). Znížte ho v nastaveniach videa prehrávača, aby ste toto video prehrali.</string>
+    <string name="msg_drops_at_minimum">%1$s pri %2$s na tomto zariadení vynecháva snímky. %3$s by sa prehrávalo plynulo, ale je pod minimálnym rozlíšením (%4$s): znížte ho v nastaveniach videa prehrávača alebo znížte rýchlosť.</string>
     <string name="msg_drops_at_pick">Zvolená kvalita na tomto zariadení zahadzuje snímky (%s): namiesto nej sa prehráva nižšia. Vyberte ju znova, ak ju chcete ponechať.</string>
     <string name="msg_server_unreachable">Server videa je nedostupný: %s. Samotný YouTube odpovedá, takže ho môže blokovať vaša sieť, proxy alebo VPN. Skúša sa znova…</string>
     <string name="msg_attestation_wall">YouTube zastavil toto video na všetkých klientoch, aby overil, že nie ste bot. Skúste to neskôr.</string>
@@ -738,6 +739,8 @@
     <string name="finish_on_disconnect">Ukončiť aplikáciu po odpojení telefónu/tabletu</string>
     <string name="update_error">Chyba aktualizácie</string>
     <string name="update_try_again_later">skúste to neskôr</string>
+    <string name="update_not_enough_space">Na aktualizáciu chýba miesto: voľných %1$s, treba približne %2$s. Uvoľnite miesto a skúste to znova.</string>
+    <string name="update_downloading">Sťahuje sa aktualizácia…</string>
     <string name="hide_shorts_from_search">Skryť Shorts z výsledkov vyhľadávania</string>
     <string name="hide_shorts_history">Skryť históriu Shorts</string>
     <string name="hide_shorts_from_sports">Skryť Shorts zo Športu</string>
@@ -1093,6 +1096,7 @@
     <string name="hide_opened_videos_desc">Akékoľvek video s postupom, aj tým najmenším, vo feedoch. Nie vo vyhľadávaní, na kanáloch, v Histórii, Pozrieť neskôr, Playlistoch ani Mojich videách.</string>
     <string name="hide_unwanted_content">Skryť videá</string>
     <string name="hide_watched_from_home">Skryť videné videá v Domov</string>
+    <string name="remote_control_dial">Zobraziť v zozname zariadení na prenos YouTube (DIAL)</string>
     <string name="remote_control_permission">Diaľkové ovládanie na pozadí vyžaduje povolenie na prekrytie cez okná</string>
     <string name="login_from_browser">Prihlásenie z prehliadača</string>
     <string name="disable_remote_history">Zakázanť históriu pri používaní diaľkového ovládania</string>

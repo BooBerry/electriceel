@@ -378,6 +378,7 @@
     <string name="msg_servers_unreachable">Šī video serveri pašlaik nav sasniedzami no šī tīkla. Mēģina vēlreiz…</string>
     <string name="msg_too_slow_for_format">Savienojums (%s) ir pārāk lēns izvēlētajai kvalitātei. Izvēlieties zemāku, lai to atskaņotu.</string>
     <string name="msg_too_slow_for_minimum">Savienojums (%1$s) ir pārāk lēns minimālajai izšķirtspējai (%2$s). Samaziniet to atskaņotāja video iestatījumos, lai atskaņotu šo video.</string>
+    <string name="msg_drops_at_minimum">%1$s ar %2$s šajā ierīcē izlaiž kadrus. %3$s tiktu atskaņots vienmērīgi, bet tas ir zem minimālās izšķirtspējas (%4$s): samaziniet to atskaņotāja video iestatījumos vai samaziniet ātrumu.</string>
     <string name="msg_drops_at_pick">Izvēlētā kvalitāte šajā ierīcē zaudē kadrus (%s): tās vietā tiek atskaņota zemāka. Izvēlieties to vēlreiz, lai to paturētu.</string>
     <string name="msg_server_unreachable">Video serveris nav sasniedzams: %s. Pats YouTube atbild, tāpēc to var bloķēt jūsu tīkls, starpniekserveris vai VPN. Mēģina vēlreiz…</string>
     <string name="msg_attestation_wall">YouTube apturēja šo video visos klientos, lai pārbaudītu, ka neesat robots. Mēģiniet vēlāk vēlreiz.</string>
@@ -734,6 +735,8 @@
     <string name="finish_on_disconnect">Aizvērt lietotni pēc tālruņa/planšetdatora atvienošanas</string>
     <string name="update_error">Atjaunināšanas kļūda</string>
     <string name="update_try_again_later">mēģiniet vēlreiz vēlāk</string>
+    <string name="update_not_enough_space">Atjauninājumam trūkst vietas: brīvi %1$s, vajag aptuveni %2$s. Atbrīvojiet vietu un mēģiniet vēlreiz.</string>
+    <string name="update_downloading">Lejupielādē atjauninājumu…</string>
     <string name="hide_shorts_from_search">Paslēpt Shorts no meklēšanas rezultātiem</string>
     <string name="hide_shorts_history">Paslēpt Shorts vēsturi</string>
     <string name="hide_shorts_from_sports">Paslēpt Shorts sadaļā Sports</string>
@@ -1180,6 +1183,7 @@
     <string name="hide_opened_videos_desc">Jebkurš video ar progresu, lai cik mazu, plūsmās. Ne meklēšanā, kanālos, sadaļās Vēsture, Skatīties vēlāk, Atskaņošanas saraksti vai Mani video.</string>
     <string name="hide_unwanted_content">Paslēpt saturu</string>
     <string name="hide_watched_from_home">Paslēpt skatītos video no sākuma</string>
+    <string name="remote_control_dial">Rādīt YouTube pārraides sarakstā (DIAL)</string>
     <string name="remote_control_permission">Tālvadībai fonā nepieciešama pārklājuma atļauja</string>
     <string name="login_from_browser">Pierakstīties no pārlūka</string>
     <string name="disable_remote_history">Atspējot vēsturi, izmantojot tālvadību</string>

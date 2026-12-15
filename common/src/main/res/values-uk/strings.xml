@@ -381,6 +381,7 @@
     <string name="msg_servers_unreachable">Сервери цього відео зараз недоступні з цієї мережі. Повторна спроба…</string>
     <string name="msg_too_slow_for_format">З\'єднання (%s) надто повільне для вибраної якості. Виберіть нижчу, щоб відтворити відео.</string>
     <string name="msg_too_slow_for_minimum">З\'єднання (%1$s) надто повільне для мінімальної роздільної здатності (%2$s). Зменште її в налаштуваннях відео плеєра, щоб відтворити це відео.</string>
+    <string name="msg_drops_at_minimum">%1$s на швидкості %2$s пропускає кадри на цьому пристрої. %3$s відтворювалося б плавно, але воно нижче за мінімальну роздільну здатність (%4$s): зменште її в налаштуваннях відео плеєра або зменште швидкість.</string>
     <string name="msg_drops_at_pick">Вибрана якість втрачає кадри на цьому пристрої (%s): замість неї відтворюється нижча. Виберіть її знову, щоб залишити.</string>
     <string name="msg_server_unreachable">Сервер відео недоступний: %s. Сам YouTube відповідає, тож його може блокувати ваша мережа, проксі або VPN. Повторна спроба…</string>
     <string name="msg_attestation_wall">YouTube зупинив це відео на всіх клієнтах, щоб перевірити, що ви не бот. Спробуйте пізніше.</string>
@@ -735,6 +736,8 @@
     <string name="finish_on_disconnect">Завершувати застосунок після відключення телефону/планшету</string>
     <string name="update_error">Помилка оновлення</string>
     <string name="update_try_again_later">спробуйте пізніше</string>
+    <string name="update_not_enough_space">Мало місця для оновлення: вільно %1$s, потрібно близько %2$s. Звільніть місце й спробуйте ще раз.</string>
+    <string name="update_downloading">Завантаження оновлення…</string>
     <string name="hide_shorts_from_search">Приховувати короткі відео з Пошуку</string>
     <string name="hide_shorts_history">Приховувати історію Shorts</string>
     <string name="hide_shorts_from_sports">Приховувати Shorts зі Спорту</string>
@@ -1124,6 +1127,7 @@
     <string name="hide_opened_videos_desc">Будь-яке відео з прогресом перегляду, навіть найменшим, у стрічках. Не в пошуку, каналах, Історії, «Переглянути пізніше», Плейлистах і Моїх відео.</string>
     <string name="hide_unwanted_content">Приховати вміст</string>
     <string name="hide_watched_from_home">Приховати переглянуті відео з Головного розділу</string>
+    <string name="remote_control_dial">Показувати в списку трансляції YouTube (DIAL)</string>
     <string name="remote_control_permission">Фонове Дистанційне керування вимагає дозволу на Перекривання інших вікон</string>
     <string name="login_from_browser">Увійти з браузера</string>
     <string name="disable_remote_history">Вимкнути історію під час дистанційного керування</string>

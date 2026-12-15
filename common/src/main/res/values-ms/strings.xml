@@ -375,6 +375,7 @@
     <string name="msg_servers_unreachable">Pelayan video ini tidak dapat dicapai dari rangkaian ini sekarang. Mencuba lagi…</string>
     <string name="msg_too_slow_for_format">Sambungan (%s) terlalu perlahan untuk kualiti yang dipilih. Pilih yang lebih rendah untuk memainkannya.</string>
     <string name="msg_too_slow_for_minimum">Sambungan (%1$s) terlalu perlahan untuk resolusi minimum (%2$s). Rendahkannya dalam tetapan video pemain untuk memainkan video ini.</string>
+    <string name="msg_drops_at_minimum">%1$s pada %2$s menggugurkan bingkai pada peranti ini. %3$s akan dimainkan dengan lancar, tetapi ia di bawah resolusi minimum (%4$s): rendahkannya dalam tetapan video pemain, atau rendahkan kelajuan.</string>
     <string name="msg_drops_at_pick">Kualiti yang dipilih menggugurkan bingkai pada peranti ini (%s): kualiti yang lebih rendah dimainkan sebaliknya. Pilihnya sekali lagi untuk mengekalkannya.</string>
     <string name="msg_server_unreachable">Pelayan video tidak dapat dicapai: %s. YouTube sendiri menjawab, jadi rangkaian anda, proksi atau VPN mungkin menyekatnya. Mencuba lagi…</string>
     <string name="msg_attestation_wall">YouTube menghentikan video ini pada setiap klien untuk menyemak bahawa anda bukan bot. Cuba lagi kemudian.</string>
@@ -734,6 +735,8 @@
     <string name="finish_on_disconnect">Tutup aplikasi selepas memutuskan sambungan telefon/tablet</string>
     <string name="update_error">Ralat kemas kini</string>
     <string name="update_try_again_later">cuba lagi nanti</string>
+    <string name="update_not_enough_space">Storan tidak cukup untuk kemas kini: %1$s kosong, perlu kira-kira %2$s. Kosongkan ruang.</string>
+    <string name="update_downloading">Memuat turun kemas kini…</string>
     <string name="hide_shorts_from_search">Sembunyikan Shorts daripada hasil carian</string>
     <string name="hide_shorts_history">Sembunyikan Sejarah Shorts</string>
     <string name="hide_shorts_from_sports">Sembunyikan Shorts daripada Sukan</string>
@@ -1115,6 +1118,7 @@
     <string name="hide_opened_videos_desc">Sebarang video yang ada kemajuan, walau sedikit, dalam suapan. Bukan dalam carian, saluran, Sejarah, Tonton kemudian, Senarai main atau Video saya.</string>
     <string name="hide_unwanted_content">Sembunyikan kandungan</string>
     <string name="hide_watched_from_home">Sembunyikan video yang ditonton daripada Laman Utama</string>
+    <string name="remote_control_dial">Tunjukkan dalam senarai cast YouTube (DIAL)</string>
     <string name="remote_control_permission">Kawalan jauh latar belakang memerlukan kebenaran Overlay</string>
     <string name="login_from_browser">Log masuk dari pelayar</string>
     <string name="disable_remote_history">Lumpuhkan sejarah semasa menggunakan kawalan jauh</string>

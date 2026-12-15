@@ -371,6 +371,7 @@
   <string name="msg_servers_unreachable">Os servidores deste vídeo non son accesibles desde esta rede agora mesmo. Tentándoo de novo…</string>
   <string name="msg_too_slow_for_format">A conexión (%s) é lenta de máis para a calidade escollida. Escolle unha máis baixa para reproducilo.</string>
   <string name="msg_too_slow_for_minimum">A conexión (%1$s) é lenta de máis para a resolución mínima (%2$s). Báixaa na configuración de vídeo do reprodutor para reproducir este vídeo.</string>
+  <string name="msg_drops_at_minimum">%1$s a %2$s perde fotogramas neste dispositivo. %3$s reproduciríase con fluidez, pero está por debaixo da resolución mínima (%4$s): báixaa na configuración de vídeo do reprodutor ou baixa a velocidade.</string>
   <string name="msg_drops_at_pick">A calidade escollida perde fotogramas neste dispositivo (%s): reprodúcese unha inferior. Escóllea de novo para mantela.</string>
   <string name="msg_server_unreachable">Non se pode acceder ao servidor do vídeo: %s. YouTube si responde, así que a túa rede, un proxy ou unha VPN pode estar bloqueándoo. Tentando de novo…</string>
   <string name="msg_attestation_wall">YouTube detivo este vídeo en todos os clientes para comprobar que non es un bot. Téntao de novo máis tarde.</string>
@@ -723,6 +724,8 @@
   <string name="finish_on_disconnect">Pecha a aplicación despois de desconectar o teléfono/tableta</string>
   <string name="update_error">Erro de actualización</string>
   <string name="update_try_again_later">téntao de novo máis tarde</string>
+  <string name="update_not_enough_space">Falta espazo para a actualización: %1$s libres, precísanse uns %2$s. Libera espazo e téntao de novo.</string>
+  <string name="update_downloading">Descargando a actualización…</string>
   <string name="disable_screensaver">Desactivar o protector de pantalla</string>
   <string name="description_not_found">Non se atopou a descrición</string>
   <string name="proxy_port_hint">Porto proxy</string>
@@ -1057,6 +1060,7 @@
   <string name="hide_opened_videos_desc">Calquera vídeo con progreso, por pouco que sexa, nos feeds. Non na busca, nas canles, Historial, Ver máis tarde, Listas de reprodución nin Os meus vídeos.</string>
   <string name="hide_unwanted_content">Ocultar contido non desexado</string>
   <string name="hide_watched_from_home">Ocultar os vídeos vistos de Inicio</string>
+  <string name="remote_control_dial">Mostrar na lista de emisión de YouTube (DIAL)</string>
   <string name="remote_control_permission">O control remoto en segundo plano require permiso de superposición</string>
   <string name="login_from_browser">Comezar sesión desde o navegador</string>
   <string name="disable_remote_history">Desactivar o historial ao usar o control remoto</string>

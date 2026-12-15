@@ -369,6 +369,7 @@
   <string name="msg_servers_unreachable">Les serveurs de cette vidéo sont injoignables depuis ce réseau pour le moment. Nouvelle tentative…</string>
   <string name="msg_too_slow_for_format">La connexion (%s) est trop lente pour la qualité choisie. Choisissez-en une plus basse pour la lire.</string>
   <string name="msg_too_slow_for_minimum">La connexion (%1$s) est trop lente pour la résolution minimale (%2$s). Baissez-la dans les paramètres vidéo du lecteur pour lire cette vidéo.</string>
+  <string name="msg_drops_at_minimum">%1$s à %2$s perd des images sur cet appareil. %3$s serait fluide, mais se situe sous la résolution minimale (%4$s) : baissez-la dans les paramètres vidéo du lecteur, ou baissez la vitesse.</string>
   <string name="msg_drops_at_pick">La qualité choisie perd des images sur cet appareil (%s) : une qualité inférieure est lue à la place. Choisissez-la à nouveau pour la garder.</string>
   <string name="msg_server_unreachable">Le serveur de la vidéo est injoignable : %s. YouTube lui-même répond, votre réseau, un proxy ou un VPN le bloque peut-être. Nouvel essai…</string>
   <string name="msg_attestation_wall">YouTube a arrêté cette vidéo sur tous les clients pour vérifier que vous n\'êtes pas un robot. Réessayez plus tard.</string>
@@ -709,6 +710,8 @@
   <string name="finish_on_disconnect">Fermer l\'application lorsque le téléphone est déconnecté</string>
   <string name="update_error">Erreur de mise à jour</string>
   <string name="update_try_again_later">réessayez plus tard</string>
+  <string name="update_not_enough_space">Espace insuffisant pour la mise à jour : %1$s libres, environ %2$s requis. Libérez de la place.</string>
+  <string name="update_downloading">Téléchargement de la mise à jour…</string>
   <string name="disable_screensaver">Désactiver l\'économiseur d\'écran</string>
   <string name="description_not_found">Description introuvable</string>
   <string name="proxy_port_hint">Port du proxy</string>
@@ -1037,6 +1040,7 @@
   <string name="hide_watched_from_subscriptions">Masquer les vidéos regardées des abonnements</string>
   <string name="hide_unwanted_content">Masquer le contenu indésirable</string>
   <string name="hide_watched_from_home">Masquer les vidéos regardées depuis l\'accueil</string>
+  <string name="remote_control_dial">Afficher dans la liste de diffusion YouTube (DIAL)</string>
   <string name="remote_control_permission">Le contrôle à distance en arrière-plan nécessite l’autorisation de superposition</string>
   <string name="login_from_browser">Se connecter à partir du navigateur</string>
   <string name="disable_remote_history">Désactiver l’historique lors de l’utilisation de la télécommande</string>

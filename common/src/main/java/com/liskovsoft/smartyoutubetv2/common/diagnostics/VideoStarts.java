@@ -294,6 +294,10 @@ public final class VideoStarts {
      */
     static final String STAGE_LINE_CAP = "line cap";
     /**
+     * A notice the user was shown as the video started, e.g. "poToken: TLS failed (www.google.com)" (see #onNotice): a moment
+     */
+    static final String STAGE_NOTICE = "notice";
+    /**
      * Moments: the user paused or played while it started, "not ready" when the player wasn't (see #onPlayerState)
      */
     static final String STAGE_PAUSE = "pause";
@@ -426,6 +430,11 @@ public final class VideoStarts {
      */
     @VisibleForTesting
     static StateSource sState = VideoStarts::getState;
+    /**
+     * Whether the heap holds a lot (see HeapContents#isHigh): a start says where the device is at then too, however it went (see build)
+     */
+    @VisibleForTesting
+    static HeapSource sIsHeapHigh = HeapContents::isHigh;
     /**
      * How the process before this one ended, for the run's first start (see AppExits#describePreviousExit)
      */
@@ -619,6 +628,10 @@ public final class VideoStarts {
     interface StateSource {
         @Nullable
         JSONObject get();
+    }
+
+    interface HeapSource {
+        boolean isHigh();
     }
 
     interface TextSource {
@@ -1117,6 +1130,9 @@ public final class VideoStarts {
         Group replaced = timer.findOpen(STAGE_FORMATS);
 
         if (replaced != null) {
+            // What its fetch was at when it was replaced, its stages so far (see getFetchSoFar): 4MCWXHZB 19:26:07, a formats stage of
+            // 42 s "replaced" with nothing in it, the retry then waiting 4.7 s for the lock that fetch still held
+            replaced.children.addAll(getFetchSoFar(timer, now));
             replaced.endMs = now;
             replaced.detail = "replaced";
         }
@@ -1209,6 +1225,22 @@ public final class VideoStarts {
             long now = sClock.now();
             formats.children.add(new VideoStart.Stage(STAGE_CLIENT_REASON, reason, 1, now, now));
         }
+    }
+
+    /**
+     * The user was shown a notice as the video started, e.g. "poToken: TLS failed (www.google.com)" (see
+     * VideoLoaderController#showPoTokenNetworkFailure): a moment. 7R8WXK5J: BotGuard's www.google.com was refused, and nothing told
+     * whether the user was told so.
+     */
+    public static void onNotice(@Nullable String videoId, String detail) {
+        Timer timer = getTimer(videoId);
+
+        if (timer == null) {
+            return;
+        }
+
+        long now = sClock.now();
+        timer.open(STAGE_NOTICE, detail, now).endMs = now;
     }
 
     /**
@@ -2595,9 +2627,11 @@ public final class VideoStarts {
         if (warmUps != null) {
             sWarmUpFollowUps = !hasOpen(warmUps) ? 0 : timer.isFirstOfRun ? MAX_WARM_UP_FOLLOW_UPS : sWarmUpFollowUps - 1;
         }
-        // E.g. starved of memory: of one that never played, and of a slow one that played (see STATE_PLAYED_MIN_MS)
+        // E.g. starved of memory: of one that never played, and of a slow one that played (see STATE_PLAYED_MIN_MS). And of any one
+        // while the heap holds a lot, with what it holds (see HeapContents): KZT4NKF7's heap went from 277 to 374 of 384 MB over a
+        // video that played with no failure, and only the stalls before and after it said so. The starts of a process date it.
         boolean isSlowPlayed = VideoStart.OUTCOME_PLAYED.equals(outcome) && endMs - timer.t0 >= STATE_PLAYED_MIN_MS;
-        JSONObject state = (!isReady || isSlowPlayed) && !isLookedAt ? sState.get() : null;
+        JSONObject state = !isLookedAt && (!isReady || isSlowPlayed || sIsHeapHigh.isHigh()) ? sState.get() : null;
         // The run's first: how the process before ended (A82ZMX0Z's process restarted three times, 13-34 s after the user left a video,
         // and nothing said why)
         JSONObject previousExit = timer.isFirstOfRun && !isLookedAt ? getPreviousExitSafely() : null;
@@ -3010,6 +3044,7 @@ public final class VideoStarts {
         sWarmUps = WarmUps::snapshot;
         sWarmUpFollowUps = 0;
         sState = VideoStarts::getState;
+        sIsHeapHigh = HeapContents::isHigh;
         sPreviousExit = VideoStarts::getPreviousExit;
         sStartCheck = StartPlaybackCheck::describe;
         sCodecInit = CodecInitTimes::last;

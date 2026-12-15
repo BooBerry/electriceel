@@ -3,7 +3,7 @@ package com.liskovsoft.smartyoutubetv2.tv.ui.settingscards;
 import android.content.Context;
 
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
-import com.liskovsoft.smartyoutubetv2.common.utils.SimpleEditDialog;
+import com.liskovsoft.smartyoutubetv2.common.utils.PasswordDialog;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 
@@ -26,10 +26,10 @@ public final class SettingsPassword {
             return;
         }
 
-        SimpleEditDialog.showPassword(
+        PasswordDialog.showCheck(
                 context,
                 context.getString(R.string.enter_settings_password),
-                null,
+                password,
                 newValue -> {
                     if (Utils.passwordMatch(password, newValue)) {
                         open.run();

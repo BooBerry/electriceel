@@ -13,4 +13,8 @@ public interface PlayerManager extends PlayerEngine, PlayerUI {
     void showBackgroundColor(int colorResId);
     void resetPlayerState();
     boolean isEmbed();
+    /**
+     * A card's preview played without its sound: it doesn't keep the screen on. One with its sound does, as the player does.
+     */
+    boolean isEmbedMuted();
 }

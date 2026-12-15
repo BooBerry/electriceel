@@ -355,6 +355,7 @@
   <string name="msg_servers_unreachable">A videó szerverei most nem érhetők el erről a hálózatról. Újrapróbálás…</string>
   <string name="msg_too_slow_for_format">A kapcsolat (%s) túl lassú a választott minőséghez. A lejátszáshoz válasszon alacsonyabbat.</string>
   <string name="msg_too_slow_for_minimum">A kapcsolat (%1$s) túl lassú a minimális felbontáshoz (%2$s). A videó lejátszásához csökkentse a lejátszó videóbeállításaiban.</string>
+  <string name="msg_drops_at_minimum">A(z) %1$s %2$s sebességnél képkockákat ejt ki ezen az eszközön. A(z) %3$s akadásmentesen menne, de a minimális felbontás (%4$s) alatt van: csökkentse a lejátszó videóbeállításaiban, vagy csökkentse a sebességet.</string>
   <string name="msg_drops_at_pick">A választott minőség képkockákat dob el ezen az eszközön (%s): helyette alacsonyabb játszódik le. Válassza ki újra a megtartásához.</string>
   <string name="msg_server_unreachable">A videó szervere nem érhető el: %s. Maga a YouTube válaszol, így talán a hálózata, egy proxy vagy egy VPN blokkolja. Újrapróbálkozás…</string>
   <string name="msg_attestation_wall">A YouTube minden kliensen leállította ezt a videót, hogy ellenőrizze, nem robot-e. Próbálja újra később.</string>
@@ -701,6 +702,8 @@
   <string name="finish_on_disconnect">Az alkalmazás bezárása a telefon/táblagép leválasztása után</string>
   <string name="update_error">Frissítési hiba!</string>
   <string name="update_try_again_later">próbálja újra később</string>
+  <string name="update_not_enough_space">Kevés a tárhely a frissítéshez: %1$s szabad, kb. %2$s kell. Szabadítson fel helyet, és próbálja újra.</string>
+  <string name="update_downloading">A frissítés letöltése…</string>
   <string name="disable_screensaver">Képernyővédő tiltása</string>
   <string name="description_not_found">Leírás nem található</string>
   <string name="proxy_port_hint">Proxy portja</string>
@@ -1039,6 +1042,7 @@
   <string name="hide_watched_from_home">Megnézett videók elrejtése a Főoldalról</string>
   <string name="login_from_browser">Bejelentkezés böngészőből</string>
   <string name="disable_remote_history">Előzmények kikapcsolása távvezérlő használatakor</string>
+  <string name="remote_control_dial">Megjelenítés a YouTube-casting listában (DIAL)</string>
   <string name="remote_control_permission">A háttérben való távvezérléshez átfedés-engedély szükséges</string>
   <string name="keyboard_fix">Megakadályozza a billentyűzet megjelenítését az OK gomb megnyomásával (G20s és egyebek)</string>
   <string name="hide_shorts_channel">Rövid klipek elrejtése a Csatornák menüből</string>

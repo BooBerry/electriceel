@@ -369,6 +369,7 @@
   <string name="msg_servers_unreachable">Los servidores de este vídeo no son accesibles desde esta red ahora mismo. Volviendo a intentarlo…</string>
   <string name="msg_too_slow_for_format">La conexión (%s) es demasiado lenta para la calidad elegida. Elige una más baja para reproducirlo.</string>
   <string name="msg_too_slow_for_minimum">La conexión (%1$s) es demasiado lenta para la resolución mínima (%2$s). Bájala en los ajustes de vídeo del reproductor para reproducir este vídeo.</string>
+  <string name="msg_drops_at_minimum">%1$s a %2$s pierde fotogramas en este dispositivo. %3$s se reproduciría con fluidez, pero está por debajo de la resolución mínima (%4$s): bájala en los ajustes de vídeo del reproductor o baja la velocidad.</string>
   <string name="msg_drops_at_pick">La calidad elegida pierde fotogramas en este dispositivo (%s): se reproduce una inferior. Vuelve a elegirla para mantenerla.</string>
   <string name="msg_server_unreachable">No se puede acceder al servidor del vídeo: %s. YouTube sí responde, así que tu red, un proxy o una VPN puede estar bloqueándolo. Reintentando…</string>
   <string name="msg_attestation_wall">YouTube detuvo este vídeo en todos los clientes para comprobar que no eres un bot. Vuelve a intentarlo más tarde.</string>
@@ -703,6 +704,8 @@
   <string name="finish_on_disconnect">Finalizar la aplicación después de desconectar el teléfono/tableta</string>
   <string name="update_error">Error de actualización</string>
   <string name="update_try_again_later">inténtalo más tarde</string>
+  <string name="update_not_enough_space">Falta espacio para la actualización: %1$s libres, se necesitan unos %2$s. Libera espacio.</string>
+  <string name="update_downloading">Descargando la actualización…</string>
   <string name="disable_screensaver">Desactivar salvapantallas</string>
   <string name="description_not_found">Descripción no encontrada</string>
   <string name="proxy_port_hint">Puerto Proxy</string>
@@ -1028,6 +1031,7 @@
   <string name="hide_watched_from_subscriptions">Ocultar vídeos vistos de Suscripciones</string>
   <string name="hide_unwanted_content">Ocultar contenido no deseado</string>
   <string name="hide_watched_from_home">Ocultar vídeos vistos de Inicio</string>
+  <string name="remote_control_dial">Mostrar en la lista de transmisión de YouTube (DIAL)</string>
   <string name="remote_control_permission">El control remoto requiere permiso de superposición</string>
   <string name="login_from_browser">Iniciar sesión desde el navegador</string>
   <string name="disable_remote_history">Desactivar el historial al utilizar el control remoto</string>

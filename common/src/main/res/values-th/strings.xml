@@ -363,6 +363,7 @@
     <string name="msg_servers_unreachable">เข้าถึงเซิร์ฟเวอร์ของวิดีโอนี้จากเครือข่ายนี้ไม่ได้ในขณะนี้ กำลังลองใหม่…</string>
     <string name="msg_too_slow_for_format">การเชื่อมต่อ (%s) ช้าเกินไปสำหรับคุณภาพที่เลือก เลือกคุณภาพที่ต่ำกว่าเพื่อเล่น</string>
     <string name="msg_too_slow_for_minimum">การเชื่อมต่อ (%1$s) ช้าเกินไปสำหรับความละเอียดต่ำสุด (%2$s) ลดลงในการตั้งค่าวิดีโอของเครื่องเล่นเพื่อเล่นวิดีโอนี้</string>
+    <string name="msg_drops_at_minimum">%1$s ที่ %2$s ทำให้เฟรมตกบนอุปกรณ์นี้ %3$s จะเล่นได้ลื่นไหล แต่ต่ำกว่าความละเอียดต่ำสุด (%4$s) ลดค่านี้ในการตั้งค่าวิดีโอของเครื่องเล่น หรือลดความเร็ว</string>
     <string name="msg_drops_at_pick">คุณภาพที่เลือกทำให้เฟรมตกบนอุปกรณ์นี้ (%s): จึงเล่นคุณภาพที่ต่ำกว่าแทน เลือกอีกครั้งเพื่อคงไว้</string>
     <string name="msg_server_unreachable">ไม่สามารถเข้าถึงเซิร์ฟเวอร์วิดีโอได้: %s YouTube เองตอบกลับอยู่ ดังนั้นเครือข่าย พร็อกซี หรือ VPN ของคุณอาจบล็อกไว้ กำลังลองอีกครั้ง…</string>
     <string name="msg_attestation_wall">YouTube หยุดวิดีโอนี้ในทุกไคลเอ็นต์เพื่อตรวจว่าคุณไม่ใช่บอท ลองใหม่ภายหลัง</string>
@@ -691,6 +692,8 @@
     <string name="finish_on_disconnect">ปิดแอปเมื่อยกเลิกการเชื่อมโยงกับโทรศัพท์</string>
     <string name="update_error">อัปเดตข้อผิดพลาด</string>
     <string name="update_try_again_later">ลองอีกครั้งในภายหลัง</string>
+    <string name="update_not_enough_space">พื้นที่ไม่พอสำหรับการอัปเดต: ว่าง %1$s ต้องการประมาณ %2$s เพิ่มพื้นที่ว่างแล้วลองอีกครั้ง</string>
+    <string name="update_downloading">กำลังดาวน์โหลดการอัปเดต…</string>
     <string name="disable_screensaver">ปิดภาพพักหน้าจอ</string>
     <string name="not_supported_by_device">อุปกรณ์ไม่รองรับฟีเจอร์นี้</string>
     <string name="video_buffer_size_none">ไม่มี</string>
@@ -1167,6 +1170,7 @@
     <string name="hide_opened_videos_desc">วิดีโอใดก็ตามที่มีความคืบหน้า แม้เพียงเล็กน้อย ในฟีด ไม่รวมการค้นหา ช่อง ประวัติการเข้าชม ดูภายหลัง เพลย์ลิสต์ หรือวิดีโอของฉัน</string>
     <string name="hide_unwanted_content">ซ่อนเนื้อหา</string>
     <string name="hide_watched_from_home">ซ่อนวิดีโอที่ดูแล้วจากหน้าหลัก</string>
+    <string name="remote_control_dial">แสดงในรายการแคสต์ของ YouTube (DIAL)</string>
     <string name="remote_control_permission">การควบคุมระยะไกลในเบื้องหลังต้องใช้สิทธิ์การแสดงทับ</string>
     <string name="login_from_browser">เข้าสู่ระบบจากเบราว์เซอร์</string>
     <string name="disable_remote_history">ปิดประวัติเมื่อใช้การควบคุมระยะไกล</string>

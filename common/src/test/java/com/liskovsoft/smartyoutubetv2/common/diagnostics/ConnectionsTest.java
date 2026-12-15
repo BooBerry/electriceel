@@ -1227,6 +1227,22 @@ public class ConnectionsTest {
         }
     }
 
+    /**
+     * N3DNK9GZ #6: redirector.googlevideo.com resolved to localhost and was refused 5 times. An address that isn't a public one is told
+     * with its kind; a public one isn't.
+     */
+    @Test
+    public void anAddressThatIsntPublicIsToldWithItsKind() {
+        assertEquals("loopback", Connections.describeAddressKind(address(new byte[] {127, 0, 0, 1})));
+        assertEquals("private", Connections.describeAddressKind(address(new byte[] {10, 0, 0, 7})));
+        assertEquals("private", Connections.describeAddressKind(address(new byte[] {(byte) 192, (byte) 168, 1, 2})));
+        assertEquals("unspecified", Connections.describeAddressKind(address(new byte[] {0, 0, 0, 0})));
+        assertEquals("private", Connections.describeAddressKind(address(new byte[] {(byte) 0xfd, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+                1})));
+        assertEquals(null, Connections.describeAddressKind(IPV4));
+        assertEquals(null, Connections.describeAddressKind(IPV6));
+    }
+
     private static InetAddress address(byte[] bytes) {
         try {
             return InetAddress.getByAddress(bytes);

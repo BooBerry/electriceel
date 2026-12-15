@@ -449,6 +449,7 @@
     <string name="msg_servers_unreachable">Serverne til denne videoen kan ikke nås fra dette nettverket akkurat nå. Prøver igjen…</string>
     <string name="msg_too_slow_for_format">Tilkoblingen (%s) er for treg for den valgte kvaliteten. Velg en lavere for å spille den av.</string>
     <string name="msg_too_slow_for_minimum">Tilkoblingen (%1$s) er for treg for den laveste oppløsningen (%2$s). Senk den i avspillerens videoinnstillinger for å spille av denne videoen.</string>
+    <string name="msg_drops_at_minimum">%1$s ved %2$s mister bilder på denne enheten. %3$s ville spilt jevnt, men er under den laveste oppløsningen (%4$s): senk den i avspillerens videoinnstillinger, eller senk hastigheten.</string>
     <string name="msg_drops_at_pick">Den valgte kvaliteten mister bilder på denne enheten (%s): en lavere spilles av i stedet. Velg den igjen for å beholde den.</string>
     <string name="msg_server_unreachable">Videoserveren kan ikke nås: %s. YouTube selv svarer, så nettverket ditt, en proxy eller et VPN blokkerer den kanskje. Prøver igjen…</string>
     <string name="msg_attestation_wall">YouTube stoppet denne videoen på alle klienter for å sjekke at du ikke er en bot. Prøv igjen senere.</string>
@@ -744,6 +745,8 @@
     <string name="finish_on_disconnect">Lukk appen etter å ha koblet fra telefonen/nettbrettet</string>
     <string name="update_error">Oppdateringsfeil</string>
     <string name="update_try_again_later">prøv igjen senere</string>
+    <string name="update_not_enough_space">Ikke nok plass til oppdateringen: %1$s ledig, omtrent %2$s trengs. Frigjør plass og prøv igjen.</string>
+    <string name="update_downloading">Laster ned oppdateringen…</string>
     <string name="hide_shorts_from_search">Skjul Shorts fra søkeresultatet</string>
     <string name="hide_shorts_history">Skjul Shorts-historikk</string>
     <string name="hide_shorts_from_sports">Skjul Shorts i Sport</string>
@@ -1074,6 +1077,7 @@
     <string name="hide_opened_videos_desc">Enhver video med fremdrift, uansett hvor lite, i feedene. Ikke i søket, kanaler, Historikk, Se senere, Spillelister eller Mine videoer.</string>
     <string name="hide_unwanted_content">Skjul videoer</string>
     <string name="hide_watched_from_home">Skjul sette videoer fra Hjem</string>
+    <string name="remote_control_dial">Vis i YouTubes cast-liste (DIAL)</string>
     <string name="remote_control_permission">Fjernkontroll i bakgrunnen krever tillatelse til å vises over andre apper</string>
     <string name="login_from_browser">Logg inn fra nettleser</string>
     <string name="disable_remote_history">Deaktiver historikk ved bruk av fjernkontroll</string>

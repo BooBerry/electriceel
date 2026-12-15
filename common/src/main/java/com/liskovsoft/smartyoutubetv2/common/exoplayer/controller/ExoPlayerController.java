@@ -43,6 +43,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.LiveEdge;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.Connections;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.FormatAttempts;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.HeapContents;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.LastState;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.LoadErrors;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.MainThreadHolds;
@@ -626,6 +627,7 @@ public class ExoPlayerController implements Player.EventListener {
             sample.stalls = FormatAttempts.getStalls();
             sample.stallMs = FormatAttempts.getStallMs();
             sample.longestStallMs = FormatAttempts.getLongestStallMs();
+            sample.longestUnfailedStallMs = FormatAttempts.getLongestUnfailedStallMs();
             sample.playedMs = FormatAttempts.getPlayedMs();
 
             if (mAudioClockInfo != null) {
@@ -2281,6 +2283,7 @@ public class ExoPlayerController implements Player.EventListener {
             mPlayer.stop(true); // Cause input lags due to high cpu load?
             mPlayer.clearVideoSurface();
             mPlayer.release();
+            HeapContents.onPlayerReleased(mPlayer);
         } catch (ArrayIndexOutOfBoundsException e) { // thrown on stop()
             e.printStackTrace();
         } finally {

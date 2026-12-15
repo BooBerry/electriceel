@@ -369,6 +369,7 @@
   <string name="msg_servers_unreachable">지금 이 네트워크에서 이 동영상의 서버에 연결할 수 없습니다. 다시 시도하는 중…</string>
   <string name="msg_too_slow_for_format">연결(%s)이 선택한 화질에 비해 너무 느립니다. 재생하려면 더 낮은 화질을 선택하세요.</string>
   <string name="msg_too_slow_for_minimum">연결(%1$s)이 최소 해상도(%2$s)에 비해 너무 느립니다. 이 동영상을 재생하려면 플레이어의 동영상 설정에서 낮추세요.</string>
+  <string name="msg_drops_at_minimum">%2$s에서 %1$s은(는) 이 기기에서 프레임이 끊깁니다. %3$s은(는) 부드럽게 재생되지만 최소 해상도(%4$s)보다 낮습니다. 플레이어의 동영상 설정에서 최소 해상도를 낮추거나 속도를 낮추세요.</string>
   <string name="msg_drops_at_pick">선택한 화질은 이 기기에서 프레임이 끊깁니다(%s). 대신 더 낮은 화질로 재생합니다. 유지하려면 다시 선택하세요.</string>
   <string name="msg_server_unreachable">동영상 서버에 연결할 수 없습니다: %s. YouTube 자체는 응답하므로 네트워크, 프록시 또는 VPN이 차단하고 있을 수 있습니다. 다시 시도하는 중…</string>
   <string name="msg_attestation_wall">YouTube가 봇이 아닌지 확인하려고 모든 클라이언트에서 이 동영상을 중지했습니다. 나중에 다시 시도하세요.</string>
@@ -719,6 +720,8 @@
   <string name="finish_on_disconnect">휴대폰/태블릿 연결을 해제한 후 앱 종료</string>
   <string name="update_error">업데이트 오류</string>
   <string name="update_try_again_later">나중에 다시 시도하세요</string>
+  <string name="update_not_enough_space">업데이트할 공간이 부족합니다: 여유 %1$s, 필요 약 %2$s. 공간을 확보한 후 다시 시도하세요.</string>
+  <string name="update_downloading">업데이트를 다운로드하는 중…</string>
   <string name="disable_screensaver">화면 보호기 비활성화</string>
   <string name="description_not_found">설명을 찾을 수 없음</string>
   <string name="proxy_port_hint">프록시 포트</string>
@@ -1047,6 +1050,7 @@
   <string name="hide_opened_videos_desc">피드에서 조금이라도 시청 진행률이 있는 모든 동영상. 검색, 채널, 시청 기록, 나중에 볼 동영상, 재생목록, 내 동영상은 제외됩니다.</string>
   <string name="hide_unwanted_content">원치 않는 콘텐츠 숨기기</string>
   <string name="hide_watched_from_home">홈에서 시청한 동영상 숨기기</string>
+  <string name="remote_control_dial">YouTube 전송 목록에 표시 (DIAL)</string>
   <string name="remote_control_permission">백그라운드 원격 제어에는 오버레이 권한이 필요</string>
   <string name="login_from_browser">브라우저에서 로그인</string>
   <string name="disable_remote_history">원격 제어 사용 시 기록 비활성화</string>

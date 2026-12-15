@@ -377,6 +377,7 @@
     <string name="msg_servers_unreachable">I server di questo video non sono raggiungibili da questa rete in questo momento. Nuovo tentativo…</string>
     <string name="msg_too_slow_for_format">La connessione (%s) è troppo lenta per la qualità scelta. Scegline una più bassa per riprodurlo.</string>
     <string name="msg_too_slow_for_minimum">La connessione (%1$s) è troppo lenta per la risoluzione minima (%2$s). Abbassala nelle impostazioni video del lettore per riprodurre questo video.</string>
+    <string name="msg_drops_at_minimum">%1$s a %2$s perde fotogrammi su questo dispositivo. %3$s verrebbe riprodotto in modo fluido, ma è sotto la risoluzione minima (%4$s): abbassala nelle impostazioni video del lettore o abbassa la velocità.</string>
     <string name="msg_drops_at_pick">La qualità scelta perde fotogrammi su questo dispositivo (%s): ne viene riprodotta una inferiore. Sceglila di nuovo per mantenerla.</string>
     <string name="msg_server_unreachable">Il server del video non è raggiungibile: %s. YouTube stesso risponde, quindi la tua rete, un proxy o una VPN potrebbero bloccarlo. Nuovo tentativo…</string>
     <string name="msg_attestation_wall">YouTube ha fermato questo video su tutti i client per verificare che tu non sia un bot. Riprova più tardi.</string>
@@ -731,6 +732,8 @@
     <string name="finish_on_disconnect">Chiudi l\'app dopo aver scollegato il telefono/tablet</string>
     <string name="update_error">Errore di aggiornamento</string>
     <string name="update_try_again_later">riprova più tardi</string>
+    <string name="update_not_enough_space">Spazio insufficiente per l\'aggiornamento: %1$s liberi, servono circa %2$s. Libera spazio e riprova.</string>
+    <string name="update_downloading">Download dell\'aggiornamento in corso…</string>
     <string name="hide_shorts_from_search">Nascondi i video brevi dal risultato della ricerca</string>
     <string name="hide_shorts_history">Nascondi la cronologia dei video brevi</string>
     <string name="hide_shorts_from_sports">Nascondi i video brevi da Sport</string>
@@ -1115,6 +1118,7 @@
     <string name="hide_opened_videos_desc">Qualsiasi video con un avanzamento, anche minimo, nei feed. Non nella ricerca, nei canali, Cronologia, Guarda più tardi, Playlist o I miei video.</string>
     <string name="hide_unwanted_content">Nascondi il contenuto</string>
     <string name="hide_watched_from_home">Nascondi i video già visti dalla Home</string>
+    <string name="remote_control_dial">Mostra nell\'elenco di trasmissione di YouTube (DIAL)</string>
     <string name="remote_control_permission">Il controllo remoto in background richiede l\'autorizzazione alla sovrapposizione</string>
     <string name="login_from_browser">Accedi dal browser</string>
     <string name="disable_remote_history">Disabilita la Cronologia quando si usa il controllo remoto</string>

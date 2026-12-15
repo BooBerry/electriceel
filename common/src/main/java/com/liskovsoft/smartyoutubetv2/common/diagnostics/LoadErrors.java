@@ -18,7 +18,9 @@ import org.json.JSONObject;
 import java.io.IOException;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * The player's loads that failed (see AnalyticsListener#onLoadError), whatever its engine. Shown in a start's buffering (see
@@ -166,6 +168,37 @@ public final class LoadErrors {
         }
 
         return false;
+    }
+
+    /**
+     * The servers whose loads failed for that reason this recently, e.g. ConnectionErrors#NO_ADDRESS: how many, told by host (see
+     * LoadError#told). Over the reloads too, not only the source's last one: a reload's host is the one that failed after the last.
+     *
+     * @param why as ConnectionErrors#describe gives it
+     */
+    public static synchronized int countHostsFailedWithin(String why, long windowMs) {
+        long sinceMs = sClock.now() - windowMs;
+        Set<String> hosts = new HashSet<>();
+
+        for (LoadError error : sErrors) {
+            String host = error.endMs >= sinceMs && why.equals(error.error) ? hostOf(error.told) : null;
+
+            if (host != null) {
+                hosts.add(host);
+            }
+        }
+
+        return hosts.size();
+    }
+
+    /**
+     * Of what the user is told of a load's failure, e.g. "name not resolved (rr1---sn-a.googlevideo.com)": its host, null for none
+     */
+    @Nullable
+    private static String hostOf(@Nullable String told) {
+        int open = told != null && told.endsWith(")") ? told.lastIndexOf('(') : -1;
+
+        return open >= 0 ? told.substring(open + 1, told.length() - 1) : null;
     }
 
     /**

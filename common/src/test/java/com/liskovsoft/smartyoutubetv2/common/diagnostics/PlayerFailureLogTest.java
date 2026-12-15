@@ -374,7 +374,24 @@ public class PlayerFailureLogTest {
         assertEquals(2, vp9.getInt("videoWorked"));
         assertEquals(1, vp9.getInt("audioWorked"));
         assertEquals(1, vp9.getInt("audioFailed"));
+        assertEquals(0, vp9.getInt("audioSilent"));
         assertEquals(61_000, vp9.getLong("playedMs"));
+    }
+
+    /**
+     * P9TR7YGS: 1351 of ~2900 plays "audio failed" on a Shield whose recorded failures were silent intros. A silence is counted apart.
+     */
+    @Test
+    public void aSilentAudioIsCountedApartFromAFailedOne() throws Exception {
+        PlayerFailureLog log = newLog("1.0", 10);
+
+        log.countPlayback("vp9 720p30", "mp4a", FormatAttempts.STATUS_WORKED, FormatAttempts.STATUS_SILENT, 60_000);
+        log.countPlayback("vp9 720p30", "mp4a", FormatAttempts.STATUS_WORKED, FormatAttempts.STATUS_FAILED, 1_000);
+
+        JSONObject format = log.readStats().getJSONArray("formats").getJSONObject(0);
+        assertEquals(1, format.getInt("audioSilent"));
+        assertEquals(1, format.getInt("audioFailed"));
+        assertEquals(0, format.getInt("audioWorked"));
     }
 
     @Test
