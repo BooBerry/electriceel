@@ -47,6 +47,7 @@ import com.google.android.exoplayer2.Player;
 import com.google.android.exoplayer2.SimpleExoPlayer;
 import com.google.android.exoplayer2.ext.leanback.LeanbackPlayerAdapter;
 import com.google.android.exoplayer2.ext.mediasession.MediaSessionConnector;
+import com.google.android.exoplayer2.text.Subtitle;
 import com.google.android.exoplayer2.trackselection.AdaptiveTrackSelection;
 import com.google.android.exoplayer2.trackselection.DefaultTrackSelector;
 import com.google.android.exoplayer2.util.Util;
@@ -157,6 +158,10 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     private ExoPlayerController mExoPlayerController;
     private ExoPlayerInitializer mPlayerInitializer;
     private SubtitleManager mSubtitleManager;
+    /**
+     * The player let go had shown subtitles (see showSubtitles): the one made after it shows them at once (see createPlayerObjects)
+     */
+    private boolean mHadSubtitleManager;
     private DebugInfoManager mDebugInfoManager;
     private UriBackgroundManager mBackgroundManager;
     private RowsSupportFragment mRowsSupportFragment;
@@ -658,6 +663,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         // Fix access calls when player isn't initialized
         mExoPlayerController.release();
         mPlayer = null;
+        mHadSubtitleManager = mSubtitleManager != null;
         mSubtitleManager = null;
         if (mYouTubeOverlay != null) {
             mYouTubeOverlay
@@ -675,7 +681,11 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
         createPlayerGlue();
 
-        //createSubtitleManager();
+        // Made when subtitles are first shown (see showSubtitles), which a restart of the engine doesn't do: onViewResumed doesn't
+        // come, and the subtitles stayed gone until a dialog closed
+        if (mHadSubtitleManager) {
+            createSubtitleManager();
+        }
 
         //createDebugManager();
 
@@ -712,6 +722,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         mExoPlayerController.setVideoRenderer(renderersFactory.getVideoRenderer());
         mExoPlayerController.setAudioClockInfo(renderersFactory.getAudioClockInfo());
         renderersFactory.getSentenceSubtitles().setPlayer(mPlayer);
+        mExoPlayerController.setSentenceSubtitles(renderersFactory.getSentenceSubtitles());
     }
 
     /**
@@ -1743,6 +1754,11 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     @Override
     public void setMuteRanges(List<Range> ranges) {
         mExoPlayerController.setMuteRanges(ranges);
+    }
+
+    @Override
+    public void setSecondSubtitles(@Nullable Subtitle subtitle) {
+        mExoPlayerController.setSecondSubtitles(subtitle);
     }
 
     @Override

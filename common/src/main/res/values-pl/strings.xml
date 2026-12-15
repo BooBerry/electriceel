@@ -25,6 +25,8 @@
   <string name="video_max_quality">Automatycznie (maks. jakość)</string>
   <string name="audio_max_quality">Automatycznie (maks. jakość)</string>
   <string name="subtitles_disabled">Napisy wyłączone</string>
+  <string name="subtitle_original">Język oryginału · %s</string>
+  <string name="subtitle_auto_dub">%s (automatyczny dubbing)</string>
   <string name="auto_frame_rate">Auto Frame Rate (prędkość klatkowa)</string>
   <string name="frame_rate_correction">Włącz korekty prędkości klatkowej:\n%s</string>
   <string name="category_background_playback">Odtwarzanie w tle</string>
@@ -1452,6 +1454,8 @@
     <string name="mute_censored_words_desc">Wycisza słowa, które automatyczne napisy YouTube pokazują jako [ __ ], przy włączonych lub wyłączonych napisach. Tylko w filmach z automatycznymi napisami.</string>
     <string name="subtitle_sentences">Jedno zdanie naraz</string>
     <string name="subtitle_sentences_desc">Pokazuje każde zdanie w całości, od jego początku do początku następnego. Automatyczne napisy bez interpunkcji są dzielone na pauzach. Nie w transmisjach na żywo.</string>
+    <string name="second_subtitles">Drugie napisy</string>
+    <string name="second_subtitles_failed">Nie można wczytać drugich napisów: %s</string>
     <string name="caption_styles">Kolory i położenie napisów</string>
     <string name="caption_styles_desc">Pokazuje kolory, kursywę i położenie napisów, np. kolor dla każdego mówcy. Włączone samo dla napisów, które je mają.</string>
     <string name="player_end_screen">Pokazuj karty ekranu końcowego</string>

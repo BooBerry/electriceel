@@ -24,6 +24,8 @@
   <string name="video_max_quality">Tự động (chất lượng cao nhất)</string>
   <string name="audio_max_quality">Tự động (chất lượng cao nhất)</string>
   <string name="subtitles_disabled">Tắt phụ đề</string>
+  <string name="subtitle_original">Ngôn ngữ gốc · %s</string>
+  <string name="subtitle_auto_dub">%s (lồng tiếng tự động)</string>
   <string name="auto_frame_rate">Tốc độ khung hình tự động</string>
   <string name="frame_rate_correction">Cố định fps:\n%s</string>
   <string name="category_background_playback">Phát lại trong nền</string>
@@ -1389,6 +1391,8 @@
     <string name="mute_censored_words_desc">Tắt tiếng những từ mà phụ đề tự động của YouTube hiển thị là [ __ ], dù bật hay tắt phụ đề. Chỉ với video có phụ đề tự động.</string>
     <string name="subtitle_sentences">Mỗi lần một câu</string>
     <string name="subtitle_sentences_desc">Hiện trọn mỗi câu, từ khi bắt đầu cho đến khi câu tiếp theo bắt đầu. Phụ đề tự động không có dấu câu được chia ở các chỗ ngắt. Không áp dụng cho phát trực tiếp.</string>
+    <string name="second_subtitles">Phụ đề thứ hai</string>
+    <string name="second_subtitles_failed">Không thể tải phụ đề thứ hai: %s</string>
     <string name="caption_styles">Màu và vị trí phụ đề</string>
     <string name="caption_styles_desc">Hiện màu, chữ nghiêng và vị trí được đặt cho phụ đề, như mỗi người nói một màu. Tự bật cho phụ đề có các thông tin này.</string>
     <string name="player_end_screen">Hiện thẻ màn hình kết thúc</string>

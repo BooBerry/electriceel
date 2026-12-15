@@ -25,6 +25,8 @@
     <string name="video_max_quality">Авто (макс. якість)</string>
     <string name="audio_max_quality">Авто (макс. якість)</string>
     <string name="subtitles_disabled">Субтитри відключені</string>
+    <string name="subtitle_original">Мова оригіналу · %s</string>
+    <string name="subtitle_auto_dub">%s (автодубляж)</string>
     <string name="auto_frame_rate">Auto Frame Rate</string>
     <string name="frame_rate_correction">Виправляти fps:\n%s</string>
     <string name="category_background_playback">Фонове відтворення</string>
@@ -1455,6 +1457,8 @@
     <string name="mute_censored_words_desc">Заглушає слова, які автоматичні субтитри YouTube показують як [ __ ], із субтитрами чи без. Лише для відео з автоматичними субтитрами.</string>
     <string name="subtitle_sentences">По одному реченню</string>
     <string name="subtitle_sentences_desc">Показує кожне речення повністю, від його початку до початку наступного. Автосубтитри без пунктуації діляться за паузами. Не для трансляцій.</string>
+    <string name="second_subtitles">Другі субтитри</string>
+    <string name="second_subtitles_failed">Не вдається завантажити другі субтитри: %s</string>
     <string name="caption_styles">Кольори й положення субтитрів</string>
     <string name="caption_styles_desc">Показує кольори, курсив і положення субтитрів, наприклад свій колір для кожного мовця. Вмикається само для субтитрів, де вони є.</string>
     <string name="player_end_screen">Показувати кінцеві заставки</string>

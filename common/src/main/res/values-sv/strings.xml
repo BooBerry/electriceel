@@ -25,6 +25,8 @@
   <string name="video_max_quality">Automatisk (maximal kvalitet)</string>
   <string name="audio_max_quality">Automatisk (maximal kvalitet)</string>
   <string name="subtitles_disabled">Undertexter inaktiverade</string>
+  <string name="subtitle_original">Originalspråk · %s</string>
+  <string name="subtitle_auto_dub">%s (automatisk dubbning)</string>
   <string name="auto_frame_rate">Automatisk bildfrekvens</string>
   <string name="frame_rate_correction">Korrigera bildfrekvens:\n%s</string>
   <string name="category_background_playback">Bakgrundsuppspelning</string>
@@ -1410,6 +1412,8 @@
     <string name="mute_censored_words_desc">Tystar orden som YouTubes automatiska textning visar som [ __ ], med textning på eller av. Bara på videor med automatisk textning.</string>
     <string name="subtitle_sentences">En mening i taget</string>
     <string name="subtitle_sentences_desc">Visar varje mening hel, från när den börjar tills nästa börjar. Automatiska undertexter utan skiljetecken delas vid pauserna. Inte i livesändningar.</string>
+    <string name="second_subtitles">Sekundära undertexter</string>
+    <string name="second_subtitles_failed">De sekundära undertexterna kan inte läsas in: %s</string>
     <string name="caption_styles">Undertexternas färger och placering</string>
     <string name="caption_styles_desc">Visar de färger, den kursiv och de platser undertexterna fått, som en färg per talare. På av sig själv för undertexter som har dem.</string>
     <string name="player_end_screen">Visa slutskärmskort</string>

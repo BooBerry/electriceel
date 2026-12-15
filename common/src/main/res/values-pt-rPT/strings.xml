@@ -25,6 +25,8 @@
     <string name="video_max_quality">Automático (qualidade máxima)</string>
     <string name="audio_max_quality">Automático (qualidade máxima)</string>
     <string name="subtitles_disabled">Legendas desativadas</string>
+    <string name="subtitle_original">Idioma original · %s</string>
+    <string name="subtitle_auto_dub">%s (dobragem automática)</string>
     <string name="auto_frame_rate">Taxa de fotogramas automática</string>
     <string name="frame_rate_correction">Corrigir FPS:\n%s</string>
     <string name="category_background_playback">Reprodução em segundo plano</string>
@@ -1410,6 +1412,8 @@
     <string name="mute_censored_words_desc">Silencia as palavras que as legendas automáticas do YouTube mostram como [ __ ], com as legendas ativadas ou não. Só em vídeos com legendas automáticas.</string>
     <string name="subtitle_sentences">Uma frase de cada vez</string>
     <string name="subtitle_sentences_desc">Mostra cada frase inteira, desde que começa até começar a seguinte. As legendas automáticas sem pontuação são divididas nas pausas. Não em emissões em direto.</string>
+    <string name="second_subtitles">Legendas secundárias</string>
+    <string name="second_subtitles_failed">Não é possível carregar as legendas secundárias: %s</string>
     <string name="caption_styles">Cores e posição das legendas</string>
     <string name="caption_styles_desc">Mostra as cores, o itálico e as posições das legendas, como uma cor por orador. Ligado por si só nas legendas que os têm.</string>
     <string name="player_end_screen">Mostrar cartões do ecrã final</string>

@@ -2,11 +2,9 @@ package com.liskovsoft.smartyoutubetv2.common.misc;
 
 import androidx.annotation.Nullable;
 
-import com.liskovsoft.googlecommon.common.helpers.YouTubeHelper;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItem;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
-import com.liskovsoft.youtubeapi.service.internal.MediaServiceData;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -21,21 +19,9 @@ import java.util.List;
 public final class SectionSearch {
     private final List<Video> mVideos = new ArrayList<>();
     private final List<String> mSearchTexts = new ArrayList<>();
-    private final boolean mIsShortsMarked;
-    private final boolean mIsLegacyUI;
     // The last page read, the next one is read from it. Null before the first.
     private MediaGroup mLastPage;
     private boolean mIsComplete;
-
-    /**
-     * @param isShortsMarked the shorts are told apart as History's grids tell them (see isShort). Otherwise the cards are as the
-     *                       section's grid has them (e.g. Subscriptions).
-     * @param isLegacyUI the shorts are told apart as with the legacy UI (see isShort)
-     */
-    public SectionSearch(boolean isShortsMarked, boolean isLegacyUI) {
-        mIsShortsMarked = isShortsMarked;
-        mIsLegacyUI = isLegacyUI;
-    }
 
     /**
      * The next page of the section, in its order. The section is all read after its last page (one without a next page).
@@ -55,11 +41,6 @@ public final class SectionSearch {
                 // Without a video, a card has nothing to play (e.g. a deleted one)
                 if (video == null || video.videoId == null) {
                     continue;
-                }
-
-                // As History's grid of shorts marks them (see MediaGroupOptions.part): their cards are those of shorts
-                if (mIsShortsMarked && isShort(item, mIsLegacyUI)) {
-                    video.isShorts = true;
                 }
 
                 mVideos.add(video);
@@ -112,21 +93,5 @@ public final class SectionSearch {
         }
 
         return result;
-    }
-
-    /**
-     * A short, as the grids of a feed split by kind tell them apart (see MediaGroupOptions.part): by its tile, or by its length or title
-     * (see YouTubeHelper.isShorts)
-     */
-    public static boolean isShort(MediaItem item, boolean isLegacyUI) {
-        return item.isShorts() || YouTubeHelper.isShorts(item, isLegacyUI);
-    }
-
-    /**
-     * A card of a short, as the grids of a feed split by kind tell them apart (see isShort(MediaItem, boolean)): marked as one, or by
-     * its item
-     */
-    public static boolean isShort(Video video) {
-        return video.isShorts || (video.mediaItem != null && isShort(video.mediaItem, MediaServiceData.instance().isLegacyUIEnabled()));
     }
 }

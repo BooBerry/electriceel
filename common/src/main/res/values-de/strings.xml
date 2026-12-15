@@ -25,6 +25,8 @@
     <string name="video_max_quality">Auto (maximale Qualität)</string>
     <string name="audio_max_quality">Auto (maximale Qualität)</string>
     <string name="subtitles_disabled">Untertitel deaktiviert</string>
+    <string name="subtitle_original">Originalsprache · %s</string>
+    <string name="subtitle_auto_dub">%s (automatisch synchronisiert)</string>
     <string name="auto_frame_rate">Automatische Bildrate</string>
     <string name="frame_rate_correction">Bildrate korrigieren:\n%s</string>
     <string name="category_background_playback">Hintergrund-Wiedergabe</string>
@@ -1410,6 +1412,8 @@
     <string name="mute_censored_words_desc">Schaltet die Wörter stumm, die YouTubes automatische Untertitel als [ __ ] zeigen, mit oder ohne eingeschaltete Untertitel. Nur bei Videos mit automatischen Untertiteln.</string>
     <string name="subtitle_sentences">Ein Satz nach dem anderen</string>
     <string name="subtitle_sentences_desc">Zeigt jeden Satz ganz, von seinem Beginn bis zum nächsten. Automatische Untertitel ohne Satzzeichen werden an Pausen getrennt. Nicht bei Livestreams.</string>
+    <string name="second_subtitles">Zweite Untertitel</string>
+    <string name="second_subtitles_failed">Die zweiten Untertitel können nicht geladen werden: %s</string>
     <string name="caption_styles">Farben und Position der Untertitel</string>
     <string name="caption_styles_desc">Zeigt die Farben, Kursivschrift und Positionen der Untertitel, etwa eine Farbe pro Sprecher. Von selbst an, wenn Untertitel sie haben.</string>
     <string name="player_end_screen">Abspannkarten anzeigen</string>

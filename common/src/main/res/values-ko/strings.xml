@@ -25,6 +25,8 @@
   <string name="video_max_quality">자동 (최고 품질)</string>
   <string name="audio_max_quality">자동 (최고 품질)</string>
   <string name="subtitles_disabled">자막 끄기</string>
+  <string name="subtitle_original">원본 언어 · %s</string>
+  <string name="subtitle_auto_dub">%s (자동 더빙)</string>
   <string name="auto_frame_rate">자동 프레임레이트</string>
   <string name="frame_rate_correction">fps 고정:\n%s</string>
   <string name="category_background_playback">백그라운드 재생</string>
@@ -1389,6 +1391,8 @@
     <string name="mute_censored_words_desc">YouTube 자동 자막이 [ __ ]로 표시하는 단어를 자막을 켜든 끄든 음소거합니다. 자동 자막이 있는 동영상에만 적용됩니다.</string>
     <string name="subtitle_sentences">한 번에 한 문장</string>
     <string name="subtitle_sentences_desc">각 문장을 시작부터 다음 문장이 시작될 때까지 통째로 보여줍니다. 문장 부호 없는 자동 자막은 쉬는 부분에서 나눕니다. 실시간 스트림에서는 사용되지 않습니다.</string>
+    <string name="second_subtitles">두 번째 자막</string>
+    <string name="second_subtitles_failed">두 번째 자막을 불러올 수 없습니다: %s</string>
     <string name="caption_styles">자막 색상 및 위치</string>
     <string name="caption_styles_desc">화자별 색상처럼 자막에 지정된 색상, 기울임꼴, 위치를 보여줍니다. 이를 가진 자막에서는 자동으로 켜집니다.</string>
     <string name="player_end_screen">최종 화면 카드 표시</string>

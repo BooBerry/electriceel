@@ -23,6 +23,8 @@
   <string name="video_max_quality">تلقائي (أقصى جودة)</string>
   <string name="audio_max_quality">تلقائي (أقصى جودة)</string>
   <string name="subtitles_disabled">تم تعطيل الترجمة</string>
+  <string name="subtitle_original">اللغة الأصلية · %s</string>
+  <string name="subtitle_auto_dub">%s (دبلجة تلقائية)</string>
   <string name="auto_frame_rate">معدل الإطارات التلقائي</string>
   <string name="frame_rate_correction">إصلاح fps:\n%s</string>
   <string name="category_background_playback">التشغيل في الخلفية</string>
@@ -1500,6 +1502,8 @@
     <string name="mute_censored_words_desc">يكتم الكلمات التي تعرضها الترجمة التلقائية في YouTube بالشكل [ __ ]، سواء كانت الترجمة مفعّلة أم لا. فقط في الفيديوهات ذات الترجمة التلقائية.</string>
     <string name="subtitle_sentences">جملة واحدة في كل مرة</string>
     <string name="subtitle_sentences_desc">يعرض كل جملة كاملة، من بدايتها حتى تبدأ التالية. تُقسَّم الترجمة التلقائية بلا علامات ترقيم عند التوقفات. ليس في البث المباشر.</string>
+    <string name="second_subtitles">ترجمة ثانية</string>
+    <string name="second_subtitles_failed">تعذّر تحميل الترجمة الثانية: %s</string>
     <string name="caption_styles">ألوان الترجمة وموضعها</string>
     <string name="caption_styles_desc">يعرض الألوان والخط المائل والمواضع التي أُعطيت للترجمة، مثل لون لكل متحدث. يعمل تلقائيًا للترجمات التي تحتويها.</string>
     <string name="player_end_screen">عرض بطاقات الشاشة الختامية</string>

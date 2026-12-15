@@ -150,7 +150,7 @@ public final class StyledCaptions {
 
     /**
      * The cues as one, their lines one under the other in their order, where a cue without a place of its own is shown: for cues that
-     * would be drawn over each other there, e.g. all in the middle at the bottom (see SubtitleManager#forceCenterAlignment), as
+     * would be drawn over each other there, e.g. all in the middle at the bottom (see SubtitleManager.Lane#align), as
      * WebvttSubtitle#getCues puts those of a WebVTT file without a place together. A cue without text has nothing to show.
      */
     static List<Cue> together(@NonNull List<Cue> cues) {
@@ -177,8 +177,32 @@ public final class StyledCaptions {
     }
 
     /**
+     * The cues placed (see #place) with others under those at the bottom: a second track's (see SecondSubtitles), in the middle at
+     * the bottom. Put together with those at the bottom, not to be drawn over them.
+     */
+    static List<Cue> withUnder(@NonNull List<Cue> placed, @NonNull List<Cue> under) {
+        if (under.isEmpty()) {
+            return placed;
+        }
+
+        List<Cue> result = new ArrayList<>(placed);
+        List<Cue> bottom = new ArrayList<>();
+        int last = result.size() - 1;
+
+        // The one at the top has the line it was placed at
+        if (last >= 0 && result.get(last).line == Cue.DIMEN_UNSET) {
+            bottom.add(result.remove(last));
+        }
+
+        bottom.addAll(under);
+        result.addAll(together(bottom));
+
+        return result;
+    }
+
+    /**
      * The cues as they were shown before they had their styles, when they aren't: a cue with styles keeps its lines now (see
-     * WebvttCueParser), which were joined, and SubtitleManager#forceCenterAlignment takes a line break for one of automatic captions
+     * WebvttCueParser), which were joined, and SubtitleManager.Lane#align takes a line break for one of automatic captions
      */
     static List<Cue> withJoinedLines(@NonNull List<Cue> cues) {
         List<Cue> result = null;

@@ -24,6 +24,8 @@
     <string name="video_max_quality">Automatinis (aukščiausia kokybė)</string>
     <string name="audio_max_quality">Automatinis (aukščiausia kokybė)</string>
     <string name="subtitles_disabled">Subtitrai išjungti</string>
+    <string name="subtitle_original">Originalo kalba · %s</string>
+    <string name="subtitle_auto_dub">%s (automatinis dubliavimas)</string>
     <string name="auto_frame_rate">Automatinis kadrų dažnis</string>
     <string name="frame_rate_correction">Pataisykite fps:\n%s</string>
     <string name="category_background_playback">Foninis atkūrimas</string>
@@ -1021,6 +1023,8 @@
     <string name="mute_censored_words_desc">Nutildo žodžius, kuriuos YouTube automatiniai subtitrai rodo kaip [ __ ], su įjungtais ar išjungtais subtitrais. Tik vaizdo įrašuose su automatiniais subtitrais.</string>
     <string name="subtitle_sentences">Po vieną sakinį</string>
     <string name="subtitle_sentences_desc">Rodo kiekvieną sakinį visą, nuo jo pradžios iki kito pradžios. Automatiniai subtitrai be skyrybos skaidomi ties pauzėmis. Ne tiesioginėse transliacijose.</string>
+    <string name="second_subtitles">Antrieji subtitrai</string>
+    <string name="second_subtitles_failed">Nepavyksta įkelti antrųjų subtitrų: %s</string>
     <string name="caption_styles">Subtitrų spalvos ir vieta</string>
     <string name="caption_styles_desc">Rodo subtitrų spalvas, kursyvą ir vietas, pvz., spalvą kiekvienam kalbėtojui. Įsijungia savaime subtitrams, kurie jų turi.</string>
     <string name="player_end_screen">Rodyti pabaigos ekrano korteles</string>

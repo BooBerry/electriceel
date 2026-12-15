@@ -24,6 +24,8 @@
   <string name="video_max_quality">Auto (max minőség)</string>
   <string name="audio_max_quality">Auto (max minőség)</string>
   <string name="subtitles_disabled">Feliratok letiltva</string>
+  <string name="subtitle_original">Eredeti nyelv · %s</string>
+  <string name="subtitle_auto_dub">%s (automatikus szinkron)</string>
   <string name="auto_frame_rate">Képkockasebesség</string>
   <string name="frame_rate_correction">FPS javítása:\n%s</string>
   <string name="category_background_playback">Lejátszás a háttérben</string>
@@ -1410,6 +1412,8 @@
     <string name="mute_censored_words_desc">Elnémítja a YouTube automatikus feliratában [ __ ] alakban látható szavakat, akár be van kapcsolva a felirat, akár nem. Csak automatikus feliratú videóknál.</string>
     <string name="subtitle_sentences">Egyszerre egy mondat</string>
     <string name="subtitle_sentences_desc">Minden mondatot egészben mutat, a kezdetétől a következő kezdetéig. A központozás nélküli automatikus feliratok a szüneteknél tagolódnak. Élőben nem.</string>
+    <string name="second_subtitles">Második feliratok</string>
+    <string name="second_subtitles_failed">A második feliratok nem tölthetők be: %s</string>
     <string name="caption_styles">Feliratok színe és helye</string>
     <string name="caption_styles_desc">Mutatja a feliratok színeit, dőlt betűit és helyeit, például beszélőnként egy színt. Magától bekapcsol, ha a feliratokban vannak ilyenek.</string>
     <string name="player_end_screen">Zárókártyák megjelenítése</string>

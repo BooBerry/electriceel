@@ -24,6 +24,8 @@
     <string name="video_max_quality">Auto (høyeste kvalitet)</string>
     <string name="audio_max_quality">Auto (høyeste kvalitet)</string>
     <string name="subtitles_disabled">Undertekster deaktivert</string>
+    <string name="subtitle_original">Originalspråk · %s</string>
+    <string name="subtitle_auto_dub">%s (automatisk dubbing)</string>
     <string name="auto_frame_rate">Automatisk bildefrekvens</string>
     <string name="frame_rate_correction">Fiks fps:\n%s</string>
     <string name="category_background_playback">Bakgrunnsavspilling</string>
@@ -1410,6 +1412,8 @@
     <string name="mute_censored_words_desc">Demper ordene YouTubes automatiske teksting viser som [ __ ], med teksting på eller av. Bare på videoer med automatisk teksting.</string>
     <string name="subtitle_sentences">Én setning om gangen</string>
     <string name="subtitle_sentences_desc">Viser hver setning hel, fra den begynner til den neste gjør det. Automatiske undertekster uten tegnsetting deles ved pausene. Ikke i direktesendinger.</string>
+    <string name="second_subtitles">Sekundære undertekster</string>
+    <string name="second_subtitles_failed">Kan ikke laste inn de sekundære undertekstene: %s</string>
     <string name="caption_styles">Undertekstfarger og plassering</string>
     <string name="caption_styles_desc">Viser fargene, kursiven og plasseringene undertekstene fikk, som en farge per taler. På av seg selv for undertekster som har dem.</string>
     <string name="player_end_screen">Vis sluttskjermkort</string>

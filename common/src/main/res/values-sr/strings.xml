@@ -25,6 +25,8 @@
     <string name="video_max_quality">Ауто (макс. квалитет)</string>
     <string name="audio_max_quality">Ауто (макс. квалитет)</string>
     <string name="subtitles_disabled">Титлови искључени</string>
+    <string name="subtitle_original">Изворни језик · %s</string>
+    <string name="subtitle_auto_dub">%s (аутоматска синхронизација)</string>
     <string name="auto_frame_rate">Аутоматска брзина кадрова</string>
     <string name="frame_rate_correction">Фиксна:\n%s</string>
     <string name="category_background_playback">Пуштање у позадини</string>
@@ -1431,6 +1433,8 @@
     <string name="mute_censored_words_desc">Утишава речи које YouTube аутоматски титлови приказују као [ __ ], са укљученим или искљученим титловима. Само на видеима са аутоматским титловима.</string>
     <string name="subtitle_sentences">Једна реченица одједном</string>
     <string name="subtitle_sentences_desc">Приказује сваку реченицу целу, од њеног почетка до почетка следеће. Аутоматски титлови без интерпункције деле се на паузама. Не код преноса уживо.</string>
+    <string name="second_subtitles">Други титлови</string>
+    <string name="second_subtitles_failed">Други титлови не могу да се учитају: %s</string>
     <string name="caption_styles">Боје и положај титлова</string>
     <string name="caption_styles_desc">Приказује боје, курзив и положаје титлова, попут боје за сваког говорника. Укључено само од себе за титлове који их имају.</string>
     <string name="player_end_screen">Прикажи картице завршног екрана</string>

@@ -23,6 +23,8 @@
   <string name="video_max_quality">خودکار (بالاترین کیفیت)</string>
   <string name="audio_max_quality">خودکار (بالاترین کیفیت)</string>
   <string name="subtitles_disabled">زیرنویس غیرفعال است</string>
+  <string name="subtitle_original">زبان اصلی · %s</string>
+  <string name="subtitle_auto_dub">%s (دوبله خودکار)</string>
   <string name="auto_frame_rate">نرخ فریم خودکار</string>
   <string name="frame_rate_correction">رفع fps:\n%s</string>
   <string name="category_background_playback">پخش در پس‌زمینه</string>
@@ -1410,6 +1412,8 @@
     <string name="mute_censored_words_desc">واژه‌هایی را که زیرنویس خودکار YouTube به‌صورت [ __ ] نشان می‌دهد بی‌صدا می‌کند، چه زیرنویس روشن باشد چه خاموش. فقط در ویدیوهای دارای زیرنویس خودکار.</string>
     <string name="subtitle_sentences">هر بار یک جمله</string>
     <string name="subtitle_sentences_desc">هر جمله را کامل، از شروعش تا شروع جمله بعد نشان می‌دهد. زیرنویس‌های خودکار بدون نشانه‌گذاری در مکث‌ها تقسیم می‌شوند. نه در پخش زنده.</string>
+    <string name="second_subtitles">زیرنویس دوم</string>
+    <string name="second_subtitles_failed">زیرنویس دوم بارگیری نمی‌شود: %s</string>
     <string name="caption_styles">رنگ‌ها و جای زیرنویس</string>
     <string name="caption_styles_desc">رنگ‌ها، حروف کج و جاهایی که به زیرنویس داده شده را نشان می‌دهد، مثل یک رنگ برای هر گوینده. برای زیرنویس‌هایی که آن‌ها را دارند خودبه‌خود روشن است.</string>
     <string name="player_end_screen">نمایش کارت‌های صفحه پایانی</string>

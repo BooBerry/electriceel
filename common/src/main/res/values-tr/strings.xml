@@ -25,6 +25,8 @@
     <string name="video_max_quality">Otomatik (en iyi kalite)</string>
     <string name="audio_max_quality">Otomatik (en iyi kalite)</string>
     <string name="subtitles_disabled">Kapalı</string>
+    <string name="subtitle_original">Orijinal dil · %s</string>
+    <string name="subtitle_auto_dub">%s (otomatik dublaj)</string>
     <string name="auto_frame_rate">Otomatik kare hızı</string>
     <string name="frame_rate_correction">Fps düzeltme:\n%s</string>
     <string name="category_background_playback">Arka planda oynatma</string>
@@ -1410,6 +1412,8 @@
     <string name="mute_censored_words_desc">YouTube\'un otomatik altyazılarının [ __ ] olarak gösterdiği kelimelerin sesini, altyazılar açık veya kapalıyken kapatır. Yalnızca otomatik altyazılı videolarda.</string>
     <string name="subtitle_sentences">Bir seferde bir cümle</string>
     <string name="subtitle_sentences_desc">Her cümleyi başladığı andan bir sonraki başlayana kadar bütün olarak gösterir. Noktalamasız otomatik altyazılar duraklamalarda bölünür. Canlı yayınlarda değil.</string>
+    <string name="second_subtitles">İkinci altyazılar</string>
+    <string name="second_subtitles_failed">İkinci altyazılar yüklenemiyor: %s</string>
     <string name="caption_styles">Altyazı renkleri ve konumu</string>
     <string name="caption_styles_desc">Altyazılara verilen renkleri, italikleri ve konumları gösterir; örneğin konuşmacı başına bir renk. Bunlara sahip altyazılarda kendiliğinden açık.</string>
     <string name="player_end_screen">Bitiş ekranı kartlarını göster</string>

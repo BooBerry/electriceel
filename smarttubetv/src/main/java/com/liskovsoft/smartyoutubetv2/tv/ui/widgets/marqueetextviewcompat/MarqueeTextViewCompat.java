@@ -101,6 +101,10 @@ public class MarqueeTextViewCompat extends TextView implements ScreensaverManage
     private boolean mAttached;
     private boolean mLaidOut;
     private boolean mIsMarqueeEnabled;
+    /**
+     * The dim of an idle screen covers the view (see ScreensaverManager#isDimmed)
+     */
+    private boolean mIsDimmed;
 
     public MarqueeTextViewCompat(Context context) {
         super(context);
@@ -505,7 +509,10 @@ public class MarqueeTextViewCompat extends TextView implements ScreensaverManage
                 || !(isFocused() || isSelected())
                 || (!mAttached || !mLaidOut || !isShown())
                 // E.g. the player is open: nothing draws the text, so it shouldn't keep scrolling
-                || getWindowVisibility() != VISIBLE;
+                || getWindowVisibility() != VISIBLE
+                // Under the dim: the still text, as on the other cards, not one stopped mid-scroll (#203). It starts again from its
+                // first letter once the dim is gone, and nothing redraws the screen for it till then (#201).
+                || mIsDimmed;
     }
 
     private boolean isTextFullyVisible() {
@@ -520,9 +527,6 @@ public class MarqueeTextViewCompat extends TextView implements ScreensaverManage
         if (isStaticMode()) {
             mLeftX = 0f;
             stopScroll();
-        } else if (ScreensaverManager.isDimmed()) {
-            // Paused where it is under the dim: nothing redraws the screen for it, and it goes on from there once the dim is gone
-            stopScroll();
         } else {
             restartScroll();
         }
@@ -533,13 +537,26 @@ public class MarqueeTextViewCompat extends TextView implements ScreensaverManage
      */
     @Override
     public void onDimChanged(boolean isDimmed) {
+        if (mIsDimmed == isDimmed) {
+            return;
+        }
+
+        boolean wasScrolling = !isStaticMode();
+        mIsDimmed = isDimmed;
         applyMarquee();
+
+        if (wasScrolling) {
+            // The still text in place of the scrolling one. Back from the dim, the scrolling redraws it.
+            invalidate();
+        }
     }
     
     @Override
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
         mAttached = true;
+        // Not told of a dim that already shows (see ScreensaverManager.DimListener)
+        mIsDimmed = ScreensaverManager.isDimmed();
     }
 
     @Override

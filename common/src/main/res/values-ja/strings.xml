@@ -25,6 +25,8 @@
     <string name="video_max_quality">自動 (最高画質)</string>
     <string name="audio_max_quality">自動 (最高画質)</string>
     <string name="subtitles_disabled">字幕 OFF</string>
+    <string name="subtitle_original">元の言語 · %s</string>
+    <string name="subtitle_auto_dub">%s (自動吹き替え)</string>
     <string name="auto_frame_rate">自動フレームレート</string>
     <string name="frame_rate_correction">固定 FPS:\n%s</string>
     <string name="category_background_playback">バックグラウンド再生</string>
@@ -1389,6 +1391,8 @@
     <string name="mute_censored_words_desc">YouTube の自動字幕で [ __ ] と表示される単語を、字幕のオン・オフにかかわらずミュートします。自動字幕のある動画のみ。</string>
     <string name="subtitle_sentences">1 文ずつ表示</string>
     <string name="subtitle_sentences_desc">各文を始まりから次の文が始まるまでまとめて表示します。句読点のない自動字幕は間で区切ります。ライブ配信では使えません。</string>
+    <string name="second_subtitles">第2字幕</string>
+    <string name="second_subtitles_failed">第2字幕を読み込めません: %s</string>
     <string name="caption_styles">字幕の色と位置</string>
     <string name="caption_styles_desc">話者ごとの色など、字幕に付けられた色、斜体、位置を表示します。それらを持つ字幕では自動でオンになります。</string>
     <string name="player_end_screen">終了画面のカードを表示</string>

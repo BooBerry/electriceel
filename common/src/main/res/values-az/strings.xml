@@ -25,6 +25,8 @@
     <string name="video_max_quality">Avtomatik (maksimum keyfiyyət)</string>
     <string name="audio_max_quality">Avtomatik (maksimum keyfiyyət)</string>
     <string name="subtitles_disabled">Subtitrlər söndürülüb</string>
+    <string name="subtitle_original">Orijinal dil · %s</string>
+    <string name="subtitle_auto_dub">%s (avtomatik dublyaj)</string>
     <string name="auto_frame_rate">Avtomatik kadr tezliyi</string>
     <string name="frame_rate_correction">FPS-i düzəlt:\n%s</string>
     <string name="category_background_playback">Fonda oynatma</string>
@@ -1292,6 +1294,8 @@
     <string name="mute_censored_words_desc">YouTube-un avtomatik altyazılarının [ __ ] kimi göstərdiyi sözlərin səsini altyazılar açıq və ya bağlı olarkən kəsir. Yalnız avtomatik altyazılı videolarda.</string>
     <string name="subtitle_sentences">Bir dəfəyə bir cümlə</string>
     <string name="subtitle_sentences_desc">Hər cümləni başladığı andan növbəti başlayana qədər tam göstərir. Durğu işarəsiz avtomatik subtitrlər fasilələrdə bölünür. Canlı yayımlarda yox.</string>
+    <string name="second_subtitles">İkinci subtitrlər</string>
+    <string name="second_subtitles_failed">İkinci subtitrlər yüklənə bilmir: %s</string>
     <string name="caption_styles">Subtitr rəngləri və yeri</string>
     <string name="caption_styles_desc">Subtitrlərə verilən rəngləri, kursivi və yerləri göstərir, məsələn, hər danışan üçün bir rəng. Onlar olan subtitrlərdə özü aktivdir.</string>
     <string name="player_end_screen">Son ekran kartlarını göstər</string>
