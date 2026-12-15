@@ -377,6 +377,7 @@
     <string name="msg_servers_unreachable">Die Server dieses Videos sind von diesem Netzwerk aus gerade nicht erreichbar. Neuer Versuch…</string>
     <string name="msg_too_slow_for_format">Die Verbindung (%s) ist zu langsam für die gewählte Qualität. Wählen Sie eine niedrigere, um es abzuspielen.</string>
     <string name="msg_too_slow_for_minimum">Die Verbindung (%1$s) ist zu langsam für die Mindestauflösung (%2$s). Senken Sie sie in den Videoeinstellungen des Players, um dieses Video abzuspielen.</string>
+    <string name="msg_drops_at_minimum">%1$s bei %2$s verliert auf diesem Gerät Bilder. %3$s würde flüssig laufen, liegt aber unter der Mindestauflösung (%4$s): Senken Sie sie in den Videoeinstellungen des Players oder senken Sie die Geschwindigkeit.</string>
     <string name="msg_drops_at_pick">Die gewählte Qualität verliert auf diesem Gerät Bilder (%s): Stattdessen wird eine niedrigere abgespielt. Wählen Sie sie erneut, um sie beizubehalten.</string>
     <string name="msg_server_unreachable">Der Videoserver ist nicht erreichbar: %s. YouTube selbst antwortet, also blockiert ihn vielleicht Ihr Netzwerk, ein Proxy oder ein VPN. Neuer Versuch…</string>
     <string name="msg_attestation_wall">YouTube hat dieses Video auf allen Clients angehalten, um zu prüfen, dass Sie kein Bot sind. Versuchen Sie es später erneut.</string>

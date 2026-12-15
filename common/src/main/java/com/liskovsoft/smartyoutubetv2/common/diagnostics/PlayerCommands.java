@@ -6,6 +6,7 @@ import androidx.annotation.Nullable;
 
 import com.google.android.exoplayer2.Player;
 import com.liskovsoft.sharedutils.helpers.Helpers;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -46,6 +47,11 @@ public final class PlayerCommands {
         @Nullable
         final String sender;
         final long positionMs;
+        /**
+         * Of a format's: what it changed to, and why, e.g. "lowered 1280x720 avc1 50fps" (see #onFormat). Null for the others.
+         */
+        @Nullable
+        String detail;
 
         Command(String event, String source, @Nullable String sender, long positionMs) {
             this.event = event;
@@ -125,7 +131,35 @@ public final class PlayerCommands {
      * reason the next attempt has). A change of formats had no command before it, and read as a fallback or a guess (0HCC641V #1, #2).
      */
     public static void onFormat(String source, long positionMs) {
+        onFormat(source, null, null, positionMs);
+    }
+
+    /**
+     * As onFormat, with the format it changed to and why, e.g. "user_selected 1920x1080 avc1 50fps": NNF0PYTN #1, #4 had 7-8 "format app"
+     * commands in 1.3 s that couldn't be told apart, a held key re-applying the menu's pick, or the app's.
+     *
+     * @param reason e.g. FormatAttempts#REASON_USER_SELECTED, REASON_LOWERED
+     */
+    public static void onFormat(String source, @Nullable String reason, @Nullable FormatItem format, long positionMs) {
+        String described = format == null ? null
+                : format.getType() == FormatItem.TYPE_AUDIO ? PlayerFailure.describeAudio(format) : PlayerFailure.describeVideo(format);
+        String detail = reason != null && described != null ? reason + " " + described : reason != null ? reason : described;
         add("format", source, null, positionMs);
+
+        if (detail != null) {
+            setLastDetail(detail);
+        }
+    }
+
+    /**
+     * The user picked the player's network engine (see AppDialogUtil#createNetworkEngineCategory), e.g. "engine:cronet": the engine
+     * restart after it and its failures' engineSelected flipping had nothing saying who did it (J7THN2M9: Cronet, OkHttp, Cronet in
+     * 6 minutes; D4F2MAZ4, N3DNK9GZ)
+     *
+     * @param engine e.g. "okhttp" (see Utils#getNetworkEngineId)
+     */
+    public static void onEngine(String engine, String source, long positionMs) {
+        add("engine:" + engine, source, null, positionMs);
     }
 
     /**
@@ -180,6 +214,10 @@ public final class PlayerCommands {
                     item.put("sender", command.sender);
                 }
 
+                if (command.detail != null) {
+                    item.put("detail", command.detail);
+                }
+
                 item.put("positionMs", command.positionMs);
                 result.put(item);
             }
@@ -194,6 +232,14 @@ public final class PlayerCommands {
         sVideoId = null;
         sCommands.clear();
         sLastState = -1;
+    }
+
+    private static synchronized void setLastDetail(String detail) {
+        Command last = sCommands.peekLast();
+
+        if (last != null) {
+            last.detail = detail;
+        }
     }
 
     private static synchronized void add(String event, String source, @Nullable String sender, long positionMs) {

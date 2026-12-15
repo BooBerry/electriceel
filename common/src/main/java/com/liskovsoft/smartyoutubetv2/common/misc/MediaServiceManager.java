@@ -283,6 +283,22 @@ public class MediaServiceManager implements OnAccountChange {
     }
 
     /**
+     * Once per run and account, as a link opens a video (see SplashPresenter): the warm-up starts as the link comes, not once the player
+     * screen's fetch waits for it. A link that opens the app cold has no section load before it to start one (see warmUpPlaybackOnLoad).
+     * 27P3799C: five cold links of 11-35 s on a 1.4 GB TV, "Warm-up: none ran before it", each start waiting 4.0-9.0 s for the TV poToken
+     * made at the click, behind a player screen that took up to 5 s to come.
+     */
+    public void warmUpPlaybackForLink(String videoId) {
+        if (mIsPlaybackWarmUpStarted || mIsPlaybackWarmedUp) {
+            return;
+        }
+
+        mIsPlaybackWarmUpStarted = true;
+        mWarmUpTimeMs = SystemClock.elapsedRealtime();
+        YouTubeServiceManager.instance().warmUpPlayback(videoId);
+    }
+
+    /**
      * Once per run and account, when the first videos are shown: the first one opened needn't wait for what the formats of the run's first
      * video wait for (see ServiceManager#warmUpPlayback). With the one started by the section's load still running, only the video's
      * subtitle languages are checked.
@@ -306,7 +322,8 @@ public class MediaServiceManager implements OnAccountChange {
 
     /**
      * Back after a long time (the poToken lives some hours, and is only made again by a fetch; the player's data is refreshed by a
-     * fetch too): the next video needn't wait for them. Not sooner than WARM_UP_AGAIN_MS after the last time: it may fail again, and the
+     * fetch too): the next video needn't wait for them. As the browse screen or the player comes back (YBVDMEDF 15:36:02: a video opened
+     * after 41 h waited 1.6 s for its TV poToken, made at the click). Not sooner than WARM_UP_AGAIN_MS after the last time: it may fail again, and the
      * poToken's runs on the main thread mostly.
      */
     public void warmUpPlaybackIfExpired() {
@@ -315,6 +332,9 @@ public class MediaServiceManager implements OnAccountChange {
 
         if (!mIsPlaybackWarmedUp && !mIsPlaybackWarmUpStarted || nowMs - mWarmUpTimeMs < WARM_UP_AGAIN_MS
                 || !service.isPoTokenToMake() && !service.isPlayerDataToRefresh()) {
+            // No warm-up now: one that expires soon (or BotGuard's cooldown is up) is made again in the background, as after a fetch (see
+            // ServiceManager#refreshPoTokenIfDue), not by the next video's fetch. Not with a warm-up, which makes one itself.
+            service.refreshPoTokenIfDue();
             return;
         }
 

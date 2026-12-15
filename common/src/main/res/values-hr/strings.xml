@@ -369,6 +369,7 @@
     <string name="msg_servers_unreachable">Poslužitelji ovog videozapisa trenutno nisu dostupni s ove mreže. Pokušavam ponovno…</string>
     <string name="msg_too_slow_for_format">Veza (%s) je prespora za odabranu kvalitetu. Odaberi nižu da ga reproduciraš.</string>
     <string name="msg_too_slow_for_minimum">Veza (%1$s) je prespora za najmanju razlučivost (%2$s). Smanji je u postavkama videozapisa reproduktora da reproduciraš ovaj videozapis.</string>
+    <string name="msg_drops_at_minimum">%1$s pri %2$s ispušta sličice na ovom uređaju. %3$s bi se reproducirao glatko, ali je ispod najmanje razlučivosti (%4$s): smanji je u postavkama videozapisa reproduktora ili smanji brzinu.</string>
     <string name="msg_drops_at_pick">Odabrana kvaliteta na ovom uređaju gubi sličice (%s): umjesto nje reproducira se niža. Odaberite je ponovno da biste je zadržali.</string>
     <string name="msg_server_unreachable">Poslužitelj videozapisa nije dostupan: %s. Sam YouTube odgovara, pa ga možda blokira vaša mreža, proxy ili VPN. Ponovni pokušaj…</string>
     <string name="msg_attestation_wall">YouTube je zaustavio ovaj videozapis na svim klijentima da provjeri da nisi bot. Pokušaj ponovno kasnije.</string>

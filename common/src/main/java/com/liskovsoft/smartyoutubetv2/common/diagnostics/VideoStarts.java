@@ -294,6 +294,10 @@ public final class VideoStarts {
      */
     static final String STAGE_LINE_CAP = "line cap";
     /**
+     * A notice the user was shown as the video started, e.g. "poToken: TLS failed (www.google.com)" (see #onNotice): a moment
+     */
+    static final String STAGE_NOTICE = "notice";
+    /**
      * Moments: the user paused or played while it started, "not ready" when the player wasn't (see #onPlayerState)
      */
     static final String STAGE_PAUSE = "pause";
@@ -1126,6 +1130,9 @@ public final class VideoStarts {
         Group replaced = timer.findOpen(STAGE_FORMATS);
 
         if (replaced != null) {
+            // What its fetch was at when it was replaced, its stages so far (see getFetchSoFar): 4MCWXHZB 19:26:07, a formats stage of
+            // 42 s "replaced" with nothing in it, the retry then waiting 4.7 s for the lock that fetch still held
+            replaced.children.addAll(getFetchSoFar(timer, now));
             replaced.endMs = now;
             replaced.detail = "replaced";
         }
@@ -1218,6 +1225,22 @@ public final class VideoStarts {
             long now = sClock.now();
             formats.children.add(new VideoStart.Stage(STAGE_CLIENT_REASON, reason, 1, now, now));
         }
+    }
+
+    /**
+     * The user was shown a notice as the video started, e.g. "poToken: TLS failed (www.google.com)" (see
+     * VideoLoaderController#showPoTokenNetworkFailure): a moment. 7R8WXK5J: BotGuard's www.google.com was refused, and nothing told
+     * whether the user was told so.
+     */
+    public static void onNotice(@Nullable String videoId, String detail) {
+        Timer timer = getTimer(videoId);
+
+        if (timer == null) {
+            return;
+        }
+
+        long now = sClock.now();
+        timer.open(STAGE_NOTICE, detail, now).endMs = now;
     }
 
     /**

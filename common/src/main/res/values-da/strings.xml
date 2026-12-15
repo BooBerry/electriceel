@@ -322,6 +322,7 @@
   <string name="msg_servers_unreachable">Denne videos servere kan ikke nås fra dette netværk lige nu. Prøver igen…</string>
   <string name="msg_too_slow_for_format">Forbindelsen (%s) er for langsom til den valgte kvalitet. Vælg en lavere for at afspille den.</string>
   <string name="msg_too_slow_for_minimum">Forbindelsen (%1$s) er for langsom til den mindste opløsning (%2$s). Sænk den i afspillerens videoindstillinger for at afspille denne video.</string>
+  <string name="msg_drops_at_minimum">%1$s ved %2$s taber billeder på denne enhed. %3$s ville afspilles jævnt, men er under den mindste opløsning (%4$s): sænk den i afspillerens videoindstillinger, eller sænk hastigheden.</string>
   <string name="msg_drops_at_pick">Den valgte kvalitet taber billeder på denne enhed (%s): en lavere afspilles i stedet. Vælg den igen for at beholde den.</string>
   <string name="msg_server_unreachable">Videoserveren kan ikke nås: %s. YouTube selv svarer, så dit netværk, en proxy eller en VPN blokerer den måske. Prøver igen…</string>
   <string name="msg_attestation_wall">YouTube stoppede denne video på alle klienter for at tjekke, at du ikke er en bot. Prøv igen senere.</string>

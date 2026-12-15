@@ -383,6 +383,7 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="msg_servers_unreachable">השרתים של הסרטון הזה לא נגישים מהרשת הזו כרגע. מנסה שוב…</string>
     <string name="msg_too_slow_for_format">החיבור (%s) איטי מדי לאיכות שנבחרה. בחרו איכות נמוכה יותר כדי להפעיל אותו.</string>
     <string name="msg_too_slow_for_minimum">החיבור (%1$s) איטי מדי לרזולוציה המינימלית (%2$s). הורידו אותה בהגדרות הווידאו של הנגן כדי להפעיל את הסרטון הזה.</string>
+    <string name="msg_drops_at_minimum">%1$s במהירות %2$s מפיל פריימים במכשיר הזה. %3$s היה מתנגן בצורה חלקה, אבל הוא מתחת לרזולוציה המינימלית (%4$s): הורידו אותה בהגדרות הווידאו של הנגן, או הורידו את המהירות.</string>
     <string name="msg_drops_at_pick">האיכות שנבחרה מאבדת פריימים במכשיר הזה (%s): במקומה מופעלת איכות נמוכה יותר. בחרו בה שוב כדי לשמור עליה.</string>
     <string name="msg_server_unreachable">אי אפשר להגיע לשרת הסרטון: %s. YouTube עצמו עונה, כך שייתכן שהרשת שלך, שרת proxy או VPN חוסמים אותו. מנסה שוב…</string>
     <string name="msg_attestation_wall">YouTube עצר את הסרטון הזה בכל הלקוחות כדי לוודא שאינכם בוט. נסו שוב מאוחר יותר.</string>
