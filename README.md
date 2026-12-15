@@ -5,6 +5,25 @@
 <a href="https://t.me/electric_eel_en"><picture><source height="24px" media="(prefers-color-scheme: dark)" srcset="/assets/icons/telegram.png" /><img height="24px" src="/assets/icons/telegram.png" /></picture></a>
 <hr style="display: inline-block; width: 100%; border: 1px dotted #ff00cc;">
   
+## Additional features in this fork
+- Keep audio alive: plays silence while the app is open so a soundbar or receiver doesn't go idle (Settings > Player > Audio, off by default)
+- Auto video preset like YouTube's Auto: the best quality the device and display play (resolution, then frame rate, then HDR on HDR displays, then the codec preferred), one size lower for the rest of a video that keeps buffering (Settings > Player > Video > Video presets, with Auto: codec preference and Auto: max resolution, greyed out unless Auto is chosen). Auto goes no higher than the display modes Android lists, or 4K, 1440p or 1080p for a box set to a lower output than the TV. The presets' former "Disabled" is now "Default"
+- A message when the quality is lowered for buffering, e.g. "Buffering: lowered to 1440p for this video"
+- The controls bar can show the ending time and the remaining time together, "Ends at 12:15 PM • Remaining: 2:35 • 10:00", a "•" before the total time in the Modern skin (on a live stream, "Behind live: 0:05" instead) (Settings > Player > Time options)
+- The player can show the date ("Sat Dec 12") under the top right corner clock, off by default (Settings > Player > Time options > Top right corner date)
+- Live stream buffer: 60, 30, 15, 10, 5, 2 or 1 seconds behind live, or no buffer (Settings > Player > Video, 5 seconds by default)
+- Live indicator as a button (Setup player buttons, off by default)
+- Shorts start from their beginning like YouTube, with Remember position of Shorts to resume them (Settings > Player > Misc options, off by default)
+- Modern and Hybrid skins: YouTube's badges as chips on the cards ("New", "4K"), can be turned off (Settings > User interface > Card options)
+- Modern and Hybrid skins: an optional "HDR" chip on the cards of HDR videos, shown about a second after a card is focused (from the formats the app fetches ahead anyway, no extra requests) or once the video was played. The last 500 HDR videos are remembered, so their cards show the chip again right after the app restarts. Only for HDR the device plays as HDR, on a TV that shows HDR: the option is hidden where none plays (e.g. a Shield) (Settings > User interface > Card options, off by default)
+- Modern skin: the channel page header like YouTube's: the channel's avatar, @handle and subscribers, and a shortened description that opens in full in a side panel
+- Modern skin: badges in the player for the playing tracks: resolution, HDR, frame rate, video codec and audio codec, can be turned off (Settings > Player > Show options)
+- Modern and Hybrid skins: fast scrolling in the Channels list: hold Up or Down to speed up, Page Up/Down or Channel Up/Down to move a page
+- Modern and Hybrid skins: choose where the player's controls open: play/pause (default), the seekbar, or the last button you focused (Settings > Player > Seek options > Controls open on)
+- Hold OK, or play/pause, for 2 seconds during a video with the player's controls hidden to turn the stats overlay on or off; a tap still does what the button does (Settings > Player > Button options > Hold for stats: Off, OK or Play/pause, off by default)
+- Modern skin: the stats overlay's player button is "Stats for nerds" with a bug icon (outlined off, filled on), in place of "Developer options" and a bar chart
+- Modern skin: the auto frame rate button shows "AFR" in the frame of the HQ one (was an HD sign), struck out while the AFR is off
+
 ## Screenshots
 ![The app collage 1](./images/collage14.png)
 ![The app collage 2](./images/collage15.png)
@@ -42,25 +61,6 @@
 
 ## Description
 This is a personal fork of [Electric Eel](https://github.com/cygnusx-1-org/electriceel) with additional features, on the `forbidden-fruit` branch. Electric Eel is a fork of [SmartTube](https://github.com/yuliskov/SmartTube), and is a free and open-source media client for Android TVs and TV boxes.
-
-### Additional features in this fork
-- Keep audio alive: plays silence while the app is open so a soundbar or receiver doesn't go idle (Settings > Player > Audio, off by default)
-- Auto video preset like YouTube's Auto: the best quality the device and display play (resolution, then frame rate, then HDR on HDR displays, then the codec preferred), one size lower for the rest of a video that keeps buffering (Settings > Player > Video > Video presets, with Auto: codec preference and Auto: max resolution, greyed out unless Auto is chosen). Auto goes no higher than the display modes Android lists, or 4K, 1440p or 1080p for a box set to a lower output than the TV. The presets' former "Disabled" is now "Default"
-- A message when the quality is lowered for buffering, e.g. "Buffering: lowered to 1440p for this video"
-- The controls bar can show the ending time and the remaining time together, "Ends at 12:15 PM • Remaining: 2:35 • 10:00", a "•" before the total time in the Modern skin (on a live stream, "Behind live: 0:05" instead) (Settings > Player > Time options)
-- The player can show the date ("Sat Dec 12") under the top right corner clock, off by default (Settings > Player > Time options > Top right corner date)
-- Live stream buffer: 60, 30, 15, 10, 5, 2 or 1 seconds behind live, or no buffer (Settings > Player > Video, 5 seconds by default)
-- Live indicator as a button (Setup player buttons, off by default)
-- Shorts start from their beginning like YouTube, with Remember position of Shorts to resume them (Settings > Player > Misc options, off by default)
-- Modern and Hybrid skins: YouTube's badges as chips on the cards ("New", "4K"), can be turned off (Settings > User interface > Card options)
-- Modern and Hybrid skins: an optional "HDR" chip on the cards of HDR videos, shown about a second after a card is focused (from the formats the app fetches ahead anyway, no extra requests) or once the video was played. The last 500 HDR videos are remembered, so their cards show the chip again right after the app restarts. Only for HDR the device plays as HDR, on a TV that shows HDR: the option is hidden where none plays (e.g. a Shield) (Settings > User interface > Card options, off by default)
-- Modern skin: the channel page header like YouTube's: the channel's avatar, @handle and subscribers, and a shortened description that opens in full in a side panel
-- Modern skin: badges in the player for the playing tracks: resolution, HDR, frame rate, video codec and audio codec, can be turned off (Settings > Player > Show options)
-- Modern and Hybrid skins: fast scrolling in the Channels list: hold Up or Down to speed up, Page Up/Down or Channel Up/Down to move a page
-- Modern and Hybrid skins: choose where the player's controls open: play/pause (default), the seekbar, or the last button you focused (Settings > Player > Seek options > Controls open on)
-- Hold OK, or play/pause, for 2 seconds during a video with the player's controls hidden to turn the stats overlay on or off; a tap still does what the button does (Settings > Player > Button options > Hold for stats: Off, OK or Play/pause, off by default)
-- Modern skin: the stats overlay's player button is "Stats for nerds" with a bug icon (outlined off, filled on), in place of "Developer options" and a bar chart
-- Modern skin: the auto frame rate button shows "AFR" in the frame of the HQ one (was an HD sign), struck out while the AFR is off
 
 ## Features
 - Hybrid, Modern, and Classic skins
