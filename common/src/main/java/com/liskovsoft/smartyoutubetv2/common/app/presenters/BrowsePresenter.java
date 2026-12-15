@@ -1013,15 +1013,20 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         }
     }
 
-    public void pinItem(String title, int resId, ErrorFragmentData data) {
+    /**
+     * @return false when it isn't pinned: there's no Browse screen
+     */
+    public boolean pinItem(String title, int resId, ErrorFragmentData data) {
         if (getView() == null) {
-            return;
+            return false;
         }
 
         BrowseSection newSection = new BrowseSection(title.hashCode(), title, BrowseSection.TYPE_ERROR, resId, false, data);
         Helpers.removeIf(mErrorSections, section -> section.getId() == newSection.getId());
         mErrorSections.add(newSection);
         getView().addSection(0, newSection);
+
+        return true;
     }
 
     private void appendToSections(String title, int resId, ErrorFragmentData data) {
