@@ -995,7 +995,7 @@ public class VideoLoaderController extends BasePlayerController {
                 VideoStarts.describeLiveState(formatInfo.isLive(), formatInfo.isLiveContent(), getVideo().isLive));
         VideoStarts.onClientReason(getVideo().videoId, describeClientReason(getVideo().videoId, getClientName(formatInfo)));
         getVideo().sync(formatInfo);
-        HdrBadges.onFormats(getVideo().videoId, formatInfo);
+        HdrBadges.onFormats(getContext(), getVideo().videoId, formatInfo);
 
         // Of the formats before, the same video's (e.g. a reload's) or another's
         String previousClient = getFormatClient();
@@ -2326,7 +2326,7 @@ public class VideoLoaderController extends BasePlayerController {
                 },
                 () -> {
                     // The card's "HDR" chip (see HdrBadges): of the formats fetched, no request of its own
-                    HdrBadges.onFormats(videoId, YouTubeServiceManager.instance().getMediaItemService().peekFormatInfo(videoId));
+                    HdrBadges.onFormats(null, videoId, YouTubeServiceManager.instance().getMediaItemService().peekFormatInfo(videoId));
                     onFocusPrefetchEnded();
                 });
     }
