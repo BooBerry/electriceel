@@ -51,6 +51,53 @@ public class SecondSubtitlesControllerTest {
         assertEquals(VTT, source.mimeType);
     }
 
+    /**
+     * A translation is put in step with the first (see SubtitleAligner): the first's file is loaded too
+     */
+    @Test
+    public void aTranslation_isAlignedWithTheFirst() {
+        Source source = SecondSubtitlesController.findSource(SUBTITLES, firstLanguageOf(ENGLISH_AUTO), "de");
+
+        assertNotNull(source);
+        assertEquals(ENGLISH_AUTO.getBaseUrl(), source.firstUrl);
+        assertEquals(VTT, source.firstMimeType);
+        // Automatic captions roll
+        assertTrue(source.isFirstRolling);
+
+        Source underSpanish = SecondSubtitlesController.findSource(SUBTITLES, firstLanguageOf(SPANISH), "de");
+        assertNotNull(underSpanish);
+        assertEquals(SPANISH.getBaseUrl(), underSpanish.firstUrl);
+        assertFalse(underSpanish.isFirstRolling);
+    }
+
+    /**
+     * The video's own captions under automatic captions, and the original under its translation, are timed as made: shown as they
+     * come
+     */
+    @Test
+    public void notATranslation_isntAligned() {
+        assertNull(SecondSubtitlesController.findSource(SUBTITLES, firstLanguageOf(ENGLISH_AUTO), "es").firstUrl);
+        assertNull(SecondSubtitlesController.findSource(SUBTITLES, firstLanguageOf(GERMAN), "en").firstUrl);
+    }
+
+    /**
+     * The video's own captions under a caption track: shifted into step with it when they're off by one time (see
+     * SubtitleAligner#shift), not paired by sentences
+     */
+    @Test
+    public void theVideosOwn_underACaptionTrack_shiftedIntoStep() {
+        Subtitle english = new Subtitle(BASE + "&lang=en&name=&fmt=vtt", "en", "English", null, true);
+        Source source = SecondSubtitlesController.findSource(Arrays.asList(english, SPANISH), firstLanguageOf(english), "es");
+
+        assertNotNull(source);
+        assertEquals(SPANISH.getBaseUrl(), source.url);
+        assertEquals(english.getBaseUrl(), source.firstUrl);
+        assertTrue(source.isOwn);
+        assertFalse(source.isFirstRolling);
+        assertTrue(SecondSubtitlesController.findSource(SUBTITLES, firstLanguageOf(ENGLISH_AUTO), "es").isOwn);
+        assertFalse(SecondSubtitlesController.findSource(SUBTITLES, firstLanguageOf(ENGLISH_AUTO), "de").isOwn);
+    }
+
     @Test
     public void theVideosOwn_overATranslation() {
         Source source = SecondSubtitlesController.findSource(SUBTITLES, firstLanguageOf(ENGLISH_AUTO), "es");
