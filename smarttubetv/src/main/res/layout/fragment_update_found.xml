@@ -13,11 +13,15 @@
     android:paddingEnd="?attr/browsePaddingEnd"
     android:paddingBottom="?attr/browsePaddingBottom">
 
+    <!-- Focused, it takes a focused card's colors (classic_button_tint, classic_button_text): only the colors change, so its bounds
+         and its text stay on the same pixels -->
     <Button
         android:id="@+id/update_found_install"
         style="?android:attr/buttonStyle"
         android:layout_width="wrap_content"
-        android:layout_height="wrap_content" />
+        android:layout_height="wrap_content"
+        android:backgroundTint="@color/classic_button_tint"
+        android:textColor="@color/classic_button_text" />
 
     <TextView
         android:id="@+id/update_found_title"
