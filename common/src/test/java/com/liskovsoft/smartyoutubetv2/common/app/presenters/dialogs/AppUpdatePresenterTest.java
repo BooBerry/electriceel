@@ -25,6 +25,7 @@ import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowLooper;
+import org.robolectric.shadows.ShadowSystemClock;
 import org.robolectric.shadows.ShadowToast;
 
 import java.io.File;
@@ -33,6 +34,7 @@ import java.net.UnknownHostException;
 import java.util.Collections;
 import java.time.Duration;
 import java.util.List;
+import java.util.Map;
 import java.util.function.BooleanSupplier;
 
 import static org.junit.Assert.assertEquals;
@@ -53,6 +55,11 @@ public class AppUpdatePresenterTest {
     private static final long DATA = 6_240_665_600L;
     @Rule
     public TemporaryFolder mFolder = new TemporaryFolder();
+    /**
+     * Two screens of the app, as the presenter is told of them (see AppUpdatePresenter#onScreenShown)
+     */
+    private final Object mScreen = new Object();
+    private final Object mOtherScreen = new Object();
     private Activity mActivity;
     private CountingPresenter mPresenter;
 
@@ -61,6 +68,8 @@ public class AppUpdatePresenterTest {
         PlayerFailureLog.useForTesting(mFolder.getRoot());
         mActivity = Robolectric.buildActivity(Activity.class).setup().get();
         mPresenter = new CountingPresenter(mActivity);
+        // The one the screens tell
+        AppUpdatePresenter.useForTesting(mPresenter);
     }
 
     @After
@@ -68,6 +77,8 @@ public class AppUpdatePresenterTest {
         // Its retries and its network listener (see NetworkReturn), which are static
         mPresenter.stopForceCheck();
         AppUpdatePresenter.unhold();
+        AppUpdatePresenter.onScreenHidden(mScreen);
+        AppUpdatePresenter.onScreenHidden(mOtherScreen);
         PlayerFailureLog.useForTesting(null);
         InstallSpace.useForTesting(null);
     }
@@ -425,6 +436,310 @@ public class AppUpdatePresenterTest {
     }
 
     /**
+     * A TV left on the app for hours, never started again (the check at startup was the only one of the app's own): checked again
+     * each hour after the last check
+     */
+    @Test
+    public void periodicCheck_screenShown_checkedEachHour() {
+        startShownAndUpToDate();
+
+        idle(AppUpdatePresenter.CHECK_PERIOD_MS - 1);
+        assertEquals(1, mPresenter.mStartupChecks);
+        idle(1);
+        assertEquals(2, mPresenter.mStartupChecks);
+        upToDate();
+
+        idle(AppUpdatePresenter.CHECK_PERIOD_MS);
+        assertEquals(3, mPresenter.mStartupChecks);
+        // The app's own: nothing said
+        assertEquals(0, mPresenter.mChecks);
+        assertNull(ShadowToast.getTextOfLatestToast());
+    }
+
+    /**
+     * No screen shown (the app in the background): not checked. Checked 20 s after a screen comes back, then an hour after that.
+     */
+    @Test
+    public void periodicCheck_hidden_notChecked_thenCheckedAsAScreenComesBack() {
+        startShownAndUpToDate();
+        AppUpdatePresenter.onScreenHidden(mScreen);
+
+        idle(3 * AppUpdatePresenter.CHECK_PERIOD_MS);
+        assertEquals(1, mPresenter.mStartupChecks);
+
+        AppUpdatePresenter.onScreenShown(mScreen);
+        idle(AppUpdatePresenter.SCREEN_BACK_DELAY_MS - 1);
+        assertEquals(1, mPresenter.mStartupChecks);
+        idle(1);
+        assertEquals(2, mPresenter.mStartupChecks);
+        upToDate();
+
+        idle(AppUpdatePresenter.CHECK_PERIOD_MS - 1);
+        assertEquals(2, mPresenter.mStartupChecks);
+        idle(1);
+        assertEquals(3, mPresenter.mStartupChecks);
+    }
+
+    /**
+     * A TV that sleeps with the app on its screen and wakes with it: the timer's clock stopped with the TV, so the timer hasn't
+     * fired, and it's checked 20 s after the screen is back all the same
+     */
+    @Test
+    public void periodicCheck_tvSlept_checkedAsItWakes() {
+        startShownAndUpToDate();
+        AppUpdatePresenter.onScreenHidden(mScreen);
+        ShadowSystemClock.simulateDeepSleep(Duration.ofHours(8));
+        idle(0);
+        assertEquals(1, mPresenter.mStartupChecks);
+
+        AppUpdatePresenter.onScreenShown(mScreen);
+        idle(AppUpdatePresenter.SCREEN_BACK_DELAY_MS - 1);
+        assertEquals(1, mPresenter.mStartupChecks);
+        idle(1);
+        assertEquals(2, mPresenter.mStartupChecks);
+    }
+
+    /**
+     * Asleep for a part of the hour: checked an hour after the last check, not later by the time it slept
+     */
+    @Test
+    public void periodicCheck_tvSleptAPartOfTheHour_checkedOnTheHour() {
+        startShownAndUpToDate();
+        idle(10 * 60_000);
+        AppUpdatePresenter.onScreenHidden(mScreen);
+        ShadowSystemClock.simulateDeepSleep(Duration.ofMinutes(30));
+        AppUpdatePresenter.onScreenShown(mScreen);
+
+        idle(20 * 60_000 - 1);
+        assertEquals(1, mPresenter.mStartupChecks);
+        idle(1);
+        assertEquals(2, mPresenter.mStartupChecks);
+    }
+
+    /**
+     * A screen back before the hour is over: not checked for it
+     */
+    @Test
+    public void screenBack_hourNotOver_notChecked() {
+        startShownAndUpToDate();
+        AppUpdatePresenter.onScreenHidden(mScreen);
+        idle(AppUpdatePresenter.CHECK_PERIOD_MS / 2);
+
+        AppUpdatePresenter.onScreenShown(mScreen);
+        idle(AppUpdatePresenter.SCREEN_BACK_DELAY_MS);
+        assertEquals(1, mPresenter.mStartupChecks);
+
+        // On the hour
+        idle(AppUpdatePresenter.CHECK_PERIOD_MS / 2 - AppUpdatePresenter.SCREEN_BACK_DELAY_MS);
+        assertEquals(2, mPresenter.mStartupChecks);
+    }
+
+    /**
+     * The app started again with the hour over, which shows a screen too: the start's own check, 10 s after it, is the only one
+     */
+    @Test
+    public void screenBack_appStartedAgain_checkedOnce() {
+        startShownAndUpToDate();
+        AppUpdatePresenter.onScreenHidden(mScreen);
+        idle(2 * AppUpdatePresenter.CHECK_PERIOD_MS);
+
+        AppUpdatePresenter.onScreenShown(mScreen);
+        idle(10_000);
+        mPresenter.start(false); // by SplashPresenter
+        assertEquals(2, mPresenter.mStartupChecks);
+        upToDate();
+
+        idle(AppUpdatePresenter.SCREEN_BACK_DELAY_MS);
+        assertEquals(2, mPresenter.mStartupChecks);
+    }
+
+    /**
+     * A move to another screen while the check of a screen that came back waits: not put off
+     */
+    @Test
+    public void screenBack_anotherScreenShownMeanwhile_notPutOff() {
+        startShownAndUpToDate();
+        AppUpdatePresenter.onScreenHidden(mScreen);
+        idle(2 * AppUpdatePresenter.CHECK_PERIOD_MS);
+
+        AppUpdatePresenter.onScreenShown(mScreen);
+        idle(AppUpdatePresenter.SCREEN_BACK_DELAY_MS - 1_000);
+        AppUpdatePresenter.onScreenHidden(mScreen);
+        AppUpdatePresenter.onScreenShown(mOtherScreen);
+
+        idle(999);
+        assertEquals(1, mPresenter.mStartupChecks);
+        idle(1);
+        assertEquals(2, mPresenter.mStartupChecks);
+    }
+
+    /**
+     * The next screen shown before the one before it is hidden: a screen is still shown
+     */
+    @Test
+    public void periodicCheck_nextScreenShownBeforeTheOtherIsHidden_stillChecked() {
+        startShownAndUpToDate();
+        AppUpdatePresenter.onScreenShown(mOtherScreen);
+        AppUpdatePresenter.onScreenHidden(mScreen);
+
+        idle(AppUpdatePresenter.CHECK_PERIOD_MS);
+        assertEquals(2, mPresenter.mStartupChecks);
+    }
+
+    /**
+     * An hour after the user's check too
+     */
+    @Test
+    public void periodicCheck_anHourAfterTheUsersCheck() {
+        startShownAndUpToDate();
+        idle(AppUpdatePresenter.CHECK_PERIOD_MS / 2);
+        mPresenter.start(true);
+        upToDate();
+
+        idle(AppUpdatePresenter.CHECK_PERIOD_MS - 1);
+        assertEquals(1, mPresenter.mStartupChecks);
+        idle(1);
+        assertEquals(2, mPresenter.mStartupChecks);
+    }
+
+    /**
+     * An update found and shown: the timer checks no more (each check would download its apk again), nor a screen that comes back
+     */
+    @Test
+    public void periodicCheck_updateShown_noMoreChecks() {
+        startShownAndUpToDate();
+        idle(AppUpdatePresenter.CHECK_PERIOD_MS);
+        assertEquals(2, mPresenter.mStartupChecks);
+        mPresenter.onUpdateFound("32.98", Collections.singletonList("New"), null, "/data/update.apk");
+        assertEquals(1, mPresenter.mShowTries);
+
+        idle(3 * AppUpdatePresenter.CHECK_PERIOD_MS);
+        AppUpdatePresenter.onScreenHidden(mScreen);
+        AppUpdatePresenter.onScreenShown(mScreen);
+        idle(AppUpdatePresenter.SCREEN_BACK_DELAY_MS);
+
+        assertEquals(2, mPresenter.mStartupChecks);
+        assertEquals(1, mPresenter.mShowTries);
+    }
+
+    /**
+     * Found and not shown (e.g. the dialog of the old notifications with the player in front): the timer shows it, with no check, till
+     * it's shown
+     */
+    @Test
+    public void periodicCheck_updateNotShown_shownByTheTimer_notCheckedAgain() {
+        AppUpdatePresenter.onScreenShown(mScreen);
+        mPresenter.start(false);
+        mPresenter.mCanShow = false;
+        mPresenter.onUpdateFound("32.98", Collections.singletonList("New"), null, "/data/update.apk");
+        assertEquals(1, mPresenter.mShowTries);
+
+        idle(AppUpdatePresenter.CHECK_PERIOD_MS);
+        assertEquals(2, mPresenter.mShowTries);
+
+        mPresenter.mCanShow = true;
+        idle(AppUpdatePresenter.CHECK_PERIOD_MS);
+        assertEquals(3, mPresenter.mShowTries);
+        assertEquals("32.98", mPresenter.mShownVersion);
+
+        idle(3 * AppUpdatePresenter.CHECK_PERIOD_MS);
+        assertEquals(3, mPresenter.mShowTries);
+        assertEquals(1, mPresenter.mStartupChecks);
+    }
+
+    /**
+     * Up to date after an update was shown (e.g. a release taken back): the timer checks again
+     */
+    @Test
+    public void periodicCheck_upToDateAfterAnUpdateWasShown_checkedAgain() {
+        AppUpdatePresenter.onScreenShown(mScreen);
+        mPresenter.start(false);
+        mPresenter.onUpdateFound("32.98", Collections.singletonList("New"), null, "/data/update.apk");
+        mPresenter.start(true);
+        upToDate();
+
+        idle(AppUpdatePresenter.CHECK_PERIOD_MS);
+        assertEquals(2, mPresenter.mStartupChecks);
+    }
+
+    /**
+     * Failing, e.g. the network of a TV just woken up not back yet: tried once more as the one at startup, and recorded as the timer's
+     */
+    @Test
+    public void periodicCheck_failed_retriedOnce_recordedAsPeriodic() throws Exception {
+        startShownAndUpToDate();
+        idle(AppUpdatePresenter.CHECK_PERIOD_MS);
+        assertEquals(2, mPresenter.mStartupChecks);
+        fail();
+
+        idle(AppUpdatePresenter.STARTUP_RETRY_MS - 1);
+        assertEquals(2, mPresenter.mStartupChecks);
+        idle(1);
+        assertEquals(3, mPresenter.mStartupChecks);
+        mPresenter.onUpdateError(new SocketTimeoutException("timeout"));
+
+        idle(2 * AppUpdatePresenter.STARTUP_RETRY_MS);
+        assertEquals(3, mPresenter.mStartupChecks);
+        assertNull(ShadowToast.getTextOfLatestToast());
+
+        List<JSONObject> failures = PlayerFailureLog.instance(mActivity).readAll();
+        assertEquals(2, failures.size());
+        JSONObject first = failures.get(0).getJSONObject("details");
+        assertEquals(UpdateErrors.TRIGGER_PERIODIC, first.getString("trigger"));
+        assertEquals(1, first.getInt("attempt"));
+        assertEquals(AppUpdatePresenter.STARTUP_RETRY_MS, first.getLong("retryInMs"));
+        JSONObject retry = failures.get(1).getJSONObject("details");
+        assertEquals(UpdateErrors.TRIGGER_PERIODIC, retry.getString("trigger"));
+        assertEquals(2, retry.getInt("attempt"));
+        assertFalse(retry.has("retryInMs"));
+
+        // The next one is an hour after the check that failed
+        idle(AppUpdatePresenter.CHECK_PERIOD_MS - 3 * AppUpdatePresenter.STARTUP_RETRY_MS);
+        assertEquals(4, mPresenter.mStartupChecks);
+    }
+
+    /**
+     * No room for the update's apk: the user is told once, not by each of the timer's checks
+     */
+    @Test
+    public void periodicCheck_notEnoughSpace_toldOnce() {
+        startShownAndUpToDate();
+        idle(AppUpdatePresenter.CHECK_PERIOD_MS);
+        InstallSpace space = shortSpace();
+        mPresenter.onUpdateError(notEnoughSpaceToDownload(space));
+        assertEquals(notEnoughSpaceMessage(space), ShadowToast.getTextOfLatestToast());
+
+        idle(3 * AppUpdatePresenter.CHECK_PERIOD_MS);
+        assertEquals(2, mPresenter.mStartupChecks);
+    }
+
+    /**
+     * The app finished: the timer checks no more
+     */
+    @Test
+    public void periodicCheck_appFinished_noCheck() {
+        startShownAndUpToDate();
+        mPresenter.stopForceCheck(); // by unhold()
+
+        idle(2 * AppUpdatePresenter.CHECK_PERIOD_MS);
+        assertEquals(1, mPresenter.mStartupChecks);
+    }
+
+    /**
+     * A screen shown, the check at startup made, and the app up to date
+     */
+    private void startShownAndUpToDate() {
+        AppUpdatePresenter.onScreenShown(mScreen);
+        mPresenter.start(false);
+        assertEquals(1, mPresenter.mStartupChecks);
+        upToDate();
+    }
+
+    private void upToDate() {
+        mPresenter.onUpdateError(new IllegalStateException(AppUpdateCheckerListener.LATEST_VERSION));
+    }
+
+    /**
      * Until it holds, at most 10 s: the space is asked on another thread, the answer acted on on the main one
      */
     private static void await(BooleanSupplier condition) throws InterruptedException {
@@ -479,6 +794,12 @@ public class AppUpdatePresenterTest {
         private InstallSpace mSpace;
         private volatile Thread mSpaceThread;
         private volatile boolean mHasApk = true;
+        /**
+         * The found updates the app's own checks tried to show, whether they can be, and the last one shown
+         */
+        private int mShowTries;
+        private boolean mCanShow = true;
+        private String mShownVersion;
 
         CountingPresenter(Context context) {
             super(context);
@@ -508,6 +829,17 @@ public class AppUpdatePresenterTest {
         @Override
         void startupCheck() {
             mStartupChecks++;
+        }
+
+        @Override
+        boolean showFoundUpdate(String versionName, List<String> changelog, Map<String, List<String>> changelogByVersion, String apkPath) {
+            mShowTries++;
+
+            if (mCanShow) {
+                mShownVersion = versionName;
+            }
+
+            return mCanShow;
         }
     }
 }
