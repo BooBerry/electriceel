@@ -9,6 +9,7 @@ import android.os.Environment;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.sharedutils.helpers.PermissionHelpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
+import com.liskovsoft.sharedutils.prefs.SharedPreferencesBase;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
@@ -196,7 +197,13 @@ public class SmartTubeRestorePresenter extends BasePresenter<Void> {
         Context context = getContext().getApplicationContext();
         RxHelper.disposeActions(mAction);
         mAction = RxHelper.execute(
-                RxHelper.fromCallable(() -> SmartTubeBackupImporter.extract(zip, root, SmartTubeBackupImporter.getStagingDir(context))),
+                RxHelper.fromCallable(() -> {
+                    File backupDir = SmartTubeBackupImporter.extract(zip, root, SmartTubeBackupImporter.getStagingDir(context));
+                    // The settings still being written (see PendingSave): waited for here, not on the main thread (see
+                    // BackupAndRestoreManager#restoreFromDir)
+                    SharedPreferencesBase.awaitWrites();
+                    return backupDir;
+                }),
                 this::restore, this::showError);
     }
 

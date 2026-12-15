@@ -26,6 +26,8 @@ import org.json.JSONObject;
 
 import java.util.LinkedHashSet;
 import java.util.Set;
+import java.util.concurrent.Executor;
+import java.util.concurrent.Executors;
 
 /**
  * What the app was doing, kept for an app exit found on the next start to tell (see AppExits): a kill leaves no record of its own.
@@ -33,7 +35,7 @@ import java.util.Set;
  * picture-in-picture, when a foreground service (e.g. the remote control's) starts or stops, when the player starts or stops playing,
  * and at most every 30 s while a video is loaded. A process killed before any activity showed (e.g. started for a job) says "none".
  * No video id: the exit's record is sent without one. The process before's is kept too: an exit is of a process before this one.
- * Used on the main thread.
+ * Used on the main thread, written on a thread of its own (see sWriter).
  */
 public final class LastState {
     public static final String SERVICE_REMOTE_CONTROL = "remote_control";
@@ -68,6 +70,13 @@ public final class LastState {
     static VideoStarts.Clock sWallClock = System::currentTimeMillis;
     @VisibleForTesting
     static PidSource sPid = Process::myPid;
+    /**
+     * The saves, in turn, each committed on its thread. Not applied on the main thread: an activity's stop waits for the writes applied
+     * till then (Android's QueuedWork), and each stop saves (see ActivityCallbacks). The player's screen stopping waited for a box's
+     * slow storage to sync one till the app was called not responding: W1PJ6SBR #32, an ANR. The caller's thread after resetForTesting.
+     */
+    @VisibleForTesting
+    static Executor sWriter = newWriter();
 
     interface PidSource {
         int get();
@@ -183,19 +192,44 @@ public final class LastState {
             ActivityManager.getMyMemoryState(process);
             state.put("importance", process.importance);
 
-            SharedPreferences prefs = getPrefs(context);
-            SharedPreferences.Editor editor = prefs.edit();
-            JSONObject current = parse(prefs.getString(KEY_CURRENT, null));
-
-            if (current != null && current.optInt("pid") != sPid.get()) {
-                editor.putString(KEY_PREVIOUS, current.toString());
-            }
-
-            editor.putString(KEY_CURRENT, state.toString()).apply();
+            Context app = context.getApplicationContext();
+            String json = state.toString();
+            int pid = sPid.get();
+            sWriter.execute(() -> write(app, json, pid));
             sSavedMs = sClock.now();
         } catch (JSONException | RuntimeException e) {
             android.util.Log.e("LastState", "Can't save: " + e);
         }
+    }
+
+    /**
+     * On the writer's thread (see sWriter): the current state becomes the previous one when it's another process's
+     */
+    private static void write(Context context, String state, int pid) {
+        try {
+            SharedPreferences prefs = getPrefs(context);
+            SharedPreferences.Editor editor = prefs.edit();
+            JSONObject current = parse(prefs.getString(KEY_CURRENT, null));
+
+            if (current != null && current.optInt("pid") != pid) {
+                editor.putString(KEY_PREVIOUS, current.toString());
+            }
+
+            // Written here and now: the only writer of these prefs, so no write is left for an activity's stop to wait for
+            if (!editor.putString(KEY_CURRENT, state).commit()) {
+                android.util.Log.e("LastState", "Can't save: not written");
+            }
+        } catch (RuntimeException e) {
+            android.util.Log.e("LastState", "Can't save: " + e);
+        }
+    }
+
+    private static Executor newWriter() {
+        return Executors.newSingleThreadExecutor(runnable -> {
+            Thread thread = new Thread(runnable, "last-state");
+            thread.setDaemon(true);
+            return thread;
+        });
     }
 
     /**
@@ -391,6 +425,8 @@ public final class LastState {
         sClock = SystemClock::elapsedRealtime;
         sWallClock = System::currentTimeMillis;
         sPid = Process::myPid;
+        // A test reads what was saved right after
+        sWriter = Runnable::run;
         getPrefs(context).edit().clear().commit();
     }
 }

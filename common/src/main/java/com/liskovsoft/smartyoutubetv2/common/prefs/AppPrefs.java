@@ -442,10 +442,11 @@ public class AppPrefs extends SharedPreferencesBase implements AccountChangeList
     }
 
     /**
-     * Saved in its file, or still in the preferences it's moved from when first read (see getData)
+     * Saved in its file, or still being written to it (see PendingSave), or still in the preferences it's moved from when first read
+     * (see getData)
      */
     private boolean hasData(String key) {
-        return getDataFile(key).length() > 0 || !TextUtils.isEmpty(getString(key, null));
+        return getDataFile(key).length() > 0 || hasPendingData(key) || !TextUtils.isEmpty(getString(key, null));
     }
 
     /**

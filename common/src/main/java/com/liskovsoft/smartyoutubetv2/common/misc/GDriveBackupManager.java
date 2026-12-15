@@ -11,6 +11,7 @@ import com.liskovsoft.googleapi.oauth2.impl.GoogleSignInService;
 import com.liskovsoft.sharedutils.helpers.FileHelpers;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
+import com.liskovsoft.sharedutils.prefs.SharedPreferencesBase;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
@@ -129,14 +130,20 @@ public class GDriveBackupManager {
         startBackup(backupDir);
     }
 
+    /**
+     * Copied and zipped on the thread of the upload, not the main thread: the copy waits for the settings still being written (see
+     * BackupAndRestoreManager#backupToDir), and with a slow disk the app was called not responding meanwhile
+     */
     private void startBackup(String backupDir) {
-        // First, copy to the backup dir
-        File source = new File(FileHelpers.getExternalMediaDirectory(mContext), "data");
-        new BackupAndRestoreManager(mContext).backupToDir(source);
-        File zipFile = new File(mContext.getCacheDir(), BACKUP_NAME);
-        ZipHelper.zipFolder(source, zipFile, null);
+        Observable<Void> uploadFile = Observable.defer(() -> {
+            // First, copy to the backup dir
+            File source = new File(FileHelpers.getExternalMediaDirectory(mContext), "data");
+            new BackupAndRestoreManager(mContext).backupToDir(source);
+            File zipFile = new File(mContext.getCacheDir(), BACKUP_NAME);
+            ZipHelper.zipFolder(source, zipFile, null);
 
-        Observable<Void> uploadFile = DriveService.uploadFile(zipFile, Uri.parse(String.format("%s/%s", backupDir, BACKUP_NAME)));
+            return DriveService.uploadFile(zipFile, Uri.parse(String.format("%s/%s", backupDir, BACKUP_NAME)));
+        });
 
         if (mIsBlocking) {
             RxHelper.runBlocking(uploadFile);
@@ -173,6 +180,8 @@ public class GDriveBackupManager {
 
                     // A backup without accounts doesn't sign the user out
                     RestoredAccounts accounts = RestoredAccounts.takeOut(mContext);
+                    // The settings saved before, still being written (see PendingSave): landing after the restore, they'd undo it
+                    SharedPreferencesBase.awaitWrites();
 
                     // remove old data
                     for (String dataDir : mDataDirs) {
@@ -205,6 +214,10 @@ public class GDriveBackupManager {
         MessageHelpers.showLongMessage(mContext, mContext.getString(R.string.app_restore));
         mRestoreAction = DriveService.getFile(Uri.parse(String.format("%s/%s", backupDir, BACKUP_NAME)))
                 .subscribeOn(Schedulers.io())
+                // The settings saved before, still being written (see PendingSave): waited for on a thread of the pool, not on the main
+                // thread (where DriveService gives the file), where a slow disk held the app till it was called not responding
+                .observeOn(Schedulers.io())
+                .doOnNext(unused -> SharedPreferencesBase.awaitWrites())
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(inputStream -> {
                     File zipFile = new File(mContext.getCacheDir(), BACKUP_NAME);
@@ -213,6 +226,8 @@ public class GDriveBackupManager {
                     File sharedPrefs = new File(mSharedPrefs);
                     // A backup without accounts doesn't sign the user out
                     RestoredAccounts accounts = RestoredAccounts.takeOut(mContext);
+                    // The settings saved since, still being written: landing after the restore, they'd undo it. None, mostly (see above).
+                    SharedPreferencesBase.awaitWrites();
 
                     // remove old data
                     for (String dataDir : mDataDirs) {
