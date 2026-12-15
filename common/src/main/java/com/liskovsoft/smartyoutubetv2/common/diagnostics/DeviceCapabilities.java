@@ -103,8 +103,8 @@ public final class DeviceCapabilities {
     }
 
     /**
-     * Of a video start that never played, or played slowly (see VideoStart#state): the memory, of the app and the device, and the heat.
-     * On the main thread: nothing slow.
+     * Of a video start that never played, played slowly, or played with a heap that holds a lot (see VideoStart#state): the memory, of
+     * the app and the device, what the heap holds (see HeapContents), and the heat. On the main thread: nothing slow.
      */
     public static JSONObject buildStartState(Context context) {
         JSONObject result = new JSONObject();
@@ -113,6 +113,7 @@ public final class DeviceCapabilities {
             Runtime runtime = Runtime.getRuntime();
             result.put("heapUsedMb", (runtime.totalMemory() - runtime.freeMemory()) / (1024 * 1024));
             result.put("heapMaxMb", runtime.maxMemory() / (1024 * 1024));
+            result.put("heap", HeapContents.build());
 
             ActivityManager activityManager = (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
 
@@ -145,6 +146,8 @@ public final class DeviceCapabilities {
             Runtime runtime = Runtime.getRuntime();
             result.put("heapUsedMb", (runtime.totalMemory() - runtime.freeMemory()) / (1024 * 1024));
             result.put("heapMaxMb", runtime.maxMemory() / (1024 * 1024));
+            // And what of: KZT4NKF7 #44's 374 of 384 MB had nothing buffered, and nothing said what the heap held
+            result.put("heap", HeapContents.build());
 
             ActivityManager activityManager = (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
 
@@ -689,8 +692,10 @@ public final class DeviceCapabilities {
     }
 
     /**
-     * ART's garbage collections since the process began: all of them and the ones that blocked the app's threads, each with their time.
-     * Null when not told.
+     * ART's garbage collections since the process began: all of them and the ones that blocked the app's threads, each with their time,
+     * and what the app allocated and the collections freed since then (allocatedMb, freedMb): two states of a process tell how fast it
+     * allocates, and whether what it allocates stays. The counts alone said a box collected 105 times in the 5.7 min of a SABR play
+     * (02RM5P3H #1) and 3 times over the 4 min of a DASH one (7GQ6ESED #5-#6), not how much either allocated. Null when not told.
      */
     @Nullable
     private static JSONObject getGcCounts() throws JSONException {
@@ -699,8 +704,22 @@ public final class DeviceCapabilities {
         putRuntimeStat(gc, "timeMs", "art.gc.gc-time");
         putRuntimeStat(gc, "blockingCount", "art.gc.blocking-gc-count");
         putRuntimeStat(gc, "blockingTimeMs", "art.gc.blocking-gc-time");
+        putRuntimeStatMb(gc, "allocatedMb", "art.gc.bytes-allocated");
+        putRuntimeStatMb(gc, "freedMb", "art.gc.bytes-freed");
 
         return gc.length() > 0 ? gc : null;
+    }
+
+    /**
+     * A stat told in bytes, as megabytes
+     */
+    private static void putRuntimeStatMb(JSONObject json, String name, String stat) throws JSONException {
+        JSONObject bytes = new JSONObject();
+        putRuntimeStat(bytes, name, stat);
+
+        if (bytes.has(name)) {
+            json.put(name, bytes.getLong(name) / (1024 * 1024));
+        }
     }
 
     private static void putRuntimeStat(JSONObject json, String name, String stat) throws JSONException {

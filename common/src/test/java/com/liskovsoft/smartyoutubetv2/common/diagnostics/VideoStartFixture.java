@@ -48,6 +48,10 @@ final class VideoStartFixture {
      * Where the device is at (see VideoStarts#sState)
      */
     JSONObject state;
+    /**
+     * Whether the heap holds a lot (see VideoStarts#sIsHeapHigh): not the test JVM's own
+     */
+    boolean isHeapHigh;
 
     /**
      * VideoStarts reset to it: its clock, the player's engine, fetch stages, recorder and listener
@@ -122,6 +126,7 @@ final class VideoStartFixture {
         VideoStarts.sRecorder = recorded::add;
         VideoStarts.sWarmUps = () -> new ArrayList<>(warmUps);
         VideoStarts.sState = () -> state;
+        VideoStarts.sIsHeapHigh = () -> isHeapHigh;
         VideoStarts.setListener(new VideoStarts.Listener() {
             @Override
             public void onStart() {

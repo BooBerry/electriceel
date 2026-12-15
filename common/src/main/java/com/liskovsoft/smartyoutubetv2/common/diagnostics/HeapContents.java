@@ -1,0 +1,323 @@
+package com.liskovsoft.smartyoutubetv2.common.diagnostics;
+
+import androidx.annotation.Nullable;
+import androidx.annotation.VisibleForTesting;
+
+import com.google.android.exoplayer2.upstream.Allocator;
+import com.google.android.exoplayer2.upstream.DefaultAllocator;
+
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.lang.ref.WeakReference;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * What the app's heap holds, as far as the app can count it, for a failure's and a start's state (see DeviceCapabilities#buildState):
+ * the players' buffers, the players and the threads alive, and the rows of videos its screens keep.<br/>
+ * A heap that fills said how full it was and nothing of what with: KZT4NKF7 #43-#44 had 277 then 374 of 384 MB four minutes apart
+ * with nothing buffered, on videos of 2 Mbit/s whose whole buffer is 25 MB (SmartTube #6630 grows the same 24 MB a minute). The buffers
+ * are the one big thing known to be there: with them counted, a heap they don't explain is something else's, and the players, threads
+ * and rows are what could be left behind.<br/>
+ * Told on the main thread (a player made or released), read on the thread that writes a failure.
+ */
+public final class HeapContents {
+    /**
+     * The thread names with the most threads, told with a state (see #buildThreads)
+     */
+    static final int MAX_THREAD_GROUPS = 8;
+    /**
+     * A thread's name is told up to this length
+     */
+    static final int MAX_THREAD_NAME_LENGTH = 40;
+    /**
+     * A heap that holds this much is told with a start that played too (see #isHigh): about what the buffer of a 4K video and the
+     * rest of the app come to, 137 MB at the 95th percentile of the failures of December 2026
+     */
+    private static final long HIGH_BYTES = 150 * 1024 * 1024L;
+    private static final int MEGABYTE = 1024 * 1024;
+    /**
+     * Of a thread with no name
+     */
+    private static final String UNNAMED = "unnamed";
+    private static final List<PlayerRef> sPlayers = new ArrayList<>();
+    private static int sMade;
+    private static int sReleased;
+    @Nullable
+    private static volatile Rows sRows;
+    @VisibleForTesting
+    static Threads sThreads = HeapContents::getThreadNames;
+    @VisibleForTesting
+    static Memory sMemory = HeapContents::getMemory;
+
+    /**
+     * The rows of videos the app's screens keep (a section's, the player's suggestions, a search's)
+     */
+    public interface Rows {
+        /**
+         * @return the rows alive, and the videos in them
+         */
+        int[] count();
+    }
+
+    @VisibleForTesting
+    interface Threads {
+        List<String> getNames();
+    }
+
+    @VisibleForTesting
+    interface Memory {
+        /**
+         * @return the heap's bytes in use, and the most it may grow to
+         */
+        long[] get();
+    }
+
+    /**
+     * A player made, weakly: one the collector took isn't alive
+     */
+    private static final class PlayerRef {
+        final WeakReference<Object> player;
+        final WeakReference<Allocator> allocator;
+        boolean isReleased;
+
+        PlayerRef(Object player, Allocator allocator) {
+            this.player = new WeakReference<>(player);
+            this.allocator = new WeakReference<>(allocator);
+        }
+
+        /**
+         * The player, or its buffer: a load that goes on after its release keeps the buffer
+         */
+        boolean isAlive() {
+            return player.get() != null || allocator.get() != null;
+        }
+    }
+
+    private HeapContents() {
+    }
+
+    /**
+     * @param allocator of the player's buffer (see LoadControl#getAllocator)
+     */
+    public static synchronized void onPlayerMade(Object player, Allocator allocator) {
+        prune();
+        sMade++;
+        sPlayers.add(new PlayerRef(player, allocator));
+    }
+
+    /**
+     * The player was released: its buffer is let go of (see DefaultLoadControl#onReleased)
+     */
+    public static synchronized void onPlayerReleased(Object player) {
+        for (PlayerRef ref : sPlayers) {
+            if (ref.player.get() == player && !ref.isReleased) {
+                ref.isReleased = true;
+                sReleased++;
+                return;
+            }
+        }
+    }
+
+    /**
+     * @param rows null for none
+     */
+    public static void setRows(@Nullable Rows rows) {
+        sRows = rows;
+    }
+
+    /**
+     * Whether the heap holds a lot (see HIGH_BYTES), or half of what it may grow to when that's less: its contents are worth telling
+     * with a start that played (see VideoStarts#build), which has no state otherwise
+     */
+    static boolean isHigh() {
+        long[] memory = sMemory.get();
+
+        return memory[0] >= Math.min(HIGH_BYTES, memory[1] / 2);
+    }
+
+    /**
+     * bufferMb, what the players' buffers hold of media (see Allocator#getTotalBytesAllocated), and pooledMb, what they keep to hold
+     * the next (see DefaultAllocator#getTotalBytesPooled): both are the heap's. players: made since the process started, open (made
+     * and not released), and alive (not collected yet, released or not: a released one stays till the collector comes, one that
+     * stays for good is kept by something). threads, and threadGroups, the names with the most of them (see #buildThreads). rows and
+     * rowVideos: the rows of videos the screens keep and the videos in them, left out before the first row is made.
+     */
+    public static JSONObject build() throws JSONException {
+        JSONObject result = new JSONObject();
+        long allocatedBytes = 0;
+        long pooledBytes = 0;
+        int alive = 0;
+        int made;
+        int open;
+
+        synchronized (HeapContents.class) {
+            prune();
+            made = sMade;
+            open = sMade - sReleased;
+
+            for (PlayerRef ref : sPlayers) {
+                alive++;
+                Allocator allocator = ref.allocator.get();
+
+                if (allocator != null) {
+                    allocatedBytes += allocator.getTotalBytesAllocated();
+                    pooledBytes += allocator instanceof DefaultAllocator ? ((DefaultAllocator) allocator).getTotalBytesPooled() : 0;
+                }
+            }
+        }
+
+        result.put("bufferMb", allocatedBytes / MEGABYTE);
+        result.put("pooledMb", pooledBytes / MEGABYTE);
+
+        JSONObject players = new JSONObject();
+        players.put("made", made);
+        players.put("open", open);
+        players.put("alive", alive);
+        result.put("players", players);
+
+        buildThreads(result);
+
+        Rows rows = sRows;
+        int[] counts = rows != null ? rows.count() : null;
+
+        if (counts != null && counts.length == 2) {
+            result.put("rows", counts[0]);
+            result.put("rowVideos", counts[1]);
+        }
+
+        return result;
+    }
+
+    /**
+     * threads, how many the process has, and threadGroups, the MAX_THREAD_GROUPS names with the most as {name, count}, most first: a
+     * name is told up to its first space with its numbers as # (see #groupName), so the threads of a pool are one group. Threads left
+     * behind (a player's, a load's, a connection's) are many of one name. Only the names told are scrubbed as an error's text is (see
+     * Scrubber): a few, where the process has hundreds of threads and this runs on the main thread.
+     */
+    private static void buildThreads(JSONObject result) throws JSONException {
+        List<String> names = sThreads.getNames();
+        Map<String, Integer> counts = new HashMap<>();
+
+        for (String name : names) {
+            String group = groupName(name);
+            Integer count = counts.get(group);
+            counts.put(group, count != null ? count + 1 : 1);
+        }
+
+        List<Map.Entry<String, Integer>> groups = new ArrayList<>(counts.entrySet());
+        // The most first, the ones of as many by name: the same threads give the same list
+        Collections.sort(groups, (a, b) -> !a.getValue().equals(b.getValue())
+                ? b.getValue() - a.getValue() : a.getKey().compareTo(b.getKey()));
+
+        JSONArray threadGroups = new JSONArray();
+
+        for (int i = 0; i < groups.size() && i < MAX_THREAD_GROUPS; i++) {
+            String name = Scrubber.scrub(groups.get(i).getKey());
+            JSONObject group = new JSONObject();
+            group.put("name", name != null && !name.isEmpty() ? name : UNNAMED);
+            group.put("count", groups.get(i).getValue());
+            threadGroups.put(group);
+        }
+
+        result.put("threads", names.size());
+        result.put("threadGroups", threadGroups);
+    }
+
+    /**
+     * A thread's name without what tells its threads apart, or where it connects to: up to its first space ("OkHttp
+     * https://host/..." and "OkHttp ConnectionPool" are OkHttp's), its numbers as # ("pool-3-thread-1" is "pool-#-thread-#"), cut to
+     * MAX_THREAD_NAME_LENGTH. Read a character at a time: once for each of the process's threads.
+     */
+    @VisibleForTesting
+    static String groupName(@Nullable String name) {
+        String trimmed = name != null ? name.trim() : "";
+        StringBuilder result = new StringBuilder();
+        boolean isInNumber = false;
+
+        for (int i = 0; i < trimmed.length() && result.length() < MAX_THREAD_NAME_LENGTH; i++) {
+            char c = trimmed.charAt(i);
+
+            if (c == ' ') {
+                break;
+            }
+
+            boolean isDigit = c >= '0' && c <= '9';
+
+            if (!isDigit) {
+                result.append(c);
+            } else if (!isInNumber) {
+                result.append('#');
+            }
+
+            isInNumber = isDigit;
+        }
+
+        return result.length() > 0 ? result.toString() : UNNAMED;
+    }
+
+    /**
+     * Of every thread of the process, from its topmost group down
+     */
+    private static List<String> getThreadNames() {
+        ThreadGroup group = Thread.currentThread().getThreadGroup();
+
+        while (group != null && group.getParent() != null) {
+            group = group.getParent();
+        }
+
+        List<String> result = new ArrayList<>();
+
+        if (group == null) {
+            return result;
+        }
+
+        Thread[] threads = new Thread[group.activeCount() + 16];
+        int count = group.enumerate(threads, true);
+
+        // Some started meanwhile: they filled the array, and the rest was left out
+        while (count >= threads.length) {
+            threads = new Thread[threads.length * 2];
+            count = group.enumerate(threads, true);
+        }
+
+        for (int i = 0; i < count; i++) {
+            result.add(threads[i].getName());
+        }
+
+        return result;
+    }
+
+    private static long[] getMemory() {
+        Runtime runtime = Runtime.getRuntime();
+
+        return new long[]{runtime.totalMemory() - runtime.freeMemory(), runtime.maxMemory()};
+    }
+
+    /**
+     * The players the collector took are gone, released or not
+     */
+    private static void prune() {
+        for (Iterator<PlayerRef> it = sPlayers.iterator(); it.hasNext(); ) {
+            if (!it.next().isAlive()) {
+                it.remove();
+            }
+        }
+    }
+
+    @VisibleForTesting
+    static synchronized void resetForTesting() {
+        sPlayers.clear();
+        sMade = 0;
+        sReleased = 0;
+        sRows = null;
+        sThreads = HeapContents::getThreadNames;
+        sMemory = HeapContents::getMemory;
+    }
+}
