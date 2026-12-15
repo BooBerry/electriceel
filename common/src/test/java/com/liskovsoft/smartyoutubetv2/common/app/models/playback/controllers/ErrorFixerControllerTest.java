@@ -268,6 +268,33 @@ public class ErrorFixerControllerTest {
         assertEquals(RuntimeEnvironment.getApplication().getString(R.string.msg_no_playable_video), ShadowToast.getTextOfLatestToast());
     }
 
+    /**
+     * A asked the next client, its reload told the user, B played, A opened again: the next client asked again, once
+     */
+    @Test
+    public void noPlayableVideoOpenedAgainAfterAnotherTriesTheNextClientAgain() throws Exception {
+        Video a = video("U_wV-sB0d7s");
+        TestController controller = new TestController(a, "TV");
+        controller.mNextClient = "TV_SAMSUNG";
+
+        controller.onNewVideo(a);
+        noPlayableVideo(controller);
+        assertEquals(1, controller.mReloads.size());
+        controller.onNewVideo(a); // its reload
+        noPlayableVideo(controller);
+        assertEquals("the reload's: the user told", 1, controller.mReloads.size());
+
+        Video b = video("o8AoTn6F8As");
+        controller.mVideo = b;
+        controller.onNewVideo(b);
+        controller.mVideo = a;
+        controller.onNewVideo(a);
+        noPlayableVideo(controller);
+        assertEquals("opened again: the next client asked again", 2, controller.mReloads.size());
+        noPlayableVideo(controller);
+        assertEquals("once", 2, controller.mReloads.size());
+    }
+
     private static void noPlayableVideo(TestController controller) {
         PlayerFailure failure = PlayerFailure.create(RuntimeEnvironment.getApplication(), PlayerFailure.KIND_NO_PLAYABLE_VIDEO);
         controller.onHealthFailure(PlayerFailure.KIND_NO_PLAYABLE_VIDEO, failure);

@@ -2919,6 +2919,11 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         Utils.removeCallbacks(mCheckLoadsAfterPause);
         // Before the formats tried are another video's: the stand's record has the ones it stood with
         endLiveHeadStand(item != null && Helpers.equals(item.videoId, mLiveHeadStandVideoId) ? "reload" : "other_video");
+        // FIX: another video asks the next client again, the reload of the same one doesn't (see applyNoPlayableVideo)
+        if (item == null || !Helpers.equals(item.videoId, mNoPlayableVideoId)) {
+            mNoPlayableVideoId = null;
+        }
+
         // The format left is of the video before
         mTrackedVideoFormat = null;
         FormatAttempts.onNewVideo(getContext(), item != null ? item.videoId : null);
