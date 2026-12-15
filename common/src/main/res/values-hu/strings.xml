@@ -24,6 +24,8 @@
   <string name="video_max_quality">Auto (max minőség)</string>
   <string name="audio_max_quality">Auto (max minőség)</string>
   <string name="subtitles_disabled">Feliratok letiltva</string>
+  <string name="subtitle_original">Eredeti nyelv · %s</string>
+  <string name="subtitle_auto_dub">%s (automatikus szinkron)</string>
   <string name="auto_frame_rate">Képkockasebesség</string>
   <string name="frame_rate_correction">FPS javítása:\n%s</string>
   <string name="category_background_playback">Lejátszás a háttérben</string>

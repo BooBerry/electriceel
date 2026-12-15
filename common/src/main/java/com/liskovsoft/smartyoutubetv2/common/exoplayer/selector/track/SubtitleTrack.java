@@ -1,11 +1,27 @@
 package com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track;
 
+import androidx.annotation.Nullable;
+
+import com.google.android.exoplayer2.C;
+import com.google.android.exoplayer2.Format;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.youtubeapi.videoinfo.models.TranslatedCaptionTrack;
 
 import java.util.regex.Pattern;
 
 public class SubtitleTrack extends MediaTrack {
+    /**
+     * The language of the "Original language" pick (see FormatItem#SUBTITLE_ORIGINAL), which is no track's name: of every video, its
+     * subtitles in the language it was made in (see #isOriginal), whatever their name. Lower case and no language tag: the player
+     * keeps a format's language so (see Util#normalizeLanguageCode).
+     */
+    public static final String ORIGINAL = "#original";
+    /**
+     * The language of the "Original language" pick of the auto-generated subtitles (see FormatItem#SUBTITLE_ORIGINAL_AUTO): as #ORIGINAL,
+     * the auto-generated ones first (see #isOriginalAuto). Kept as it is by the player: no language tag of a well-formed one, so not
+     * rewritten (see Util#normalizeLanguageCode).
+     */
+    public static final String ORIGINAL_AUTO = "#original-auto";
     private static final Pattern AUTO_PATTERN = Pattern.compile(" \\(.*\\)$"); // May have mismatches e.g. 'English (United Kingdom)'
     private static final Pattern TRIM_PATTERN1 = Pattern.compile(" \\(.*\\) - .*");
     private static final Pattern TRIM_PATTERN2 = Pattern.compile(" - .*");
@@ -19,6 +35,12 @@ public class SubtitleTrack extends MediaTrack {
     public int inBounds(MediaTrack track2) {
         if (format == null) {
             return -1;
+        }
+
+        // "Original language": the video's subtitles in its language, none when it has none
+        if (isOriginalChoice(format.language)) {
+            Format format2 = track2 != null ? track2.format : null;
+            return (ORIGINAL_AUTO.equals(format.language) ? isOriginalAuto(format2) : isOriginal(format2)) ? 0 : -1;
         }
 
         if (track2 == null || track2.format == null) {
@@ -114,6 +136,37 @@ public class SubtitleTrack extends MediaTrack {
 
     public static boolean isAuto(String language) {
         return hasMarker(language);
+    }
+
+    /**
+     * An "Original language" pick (see #ORIGINAL, #ORIGINAL_AUTO), not a track's name
+     */
+    public static boolean isOriginalChoice(@Nullable String language) {
+        return ORIGINAL.equals(language) || ORIGINAL_AUTO.equals(language);
+    }
+
+    /**
+     * The video's subtitles in the language it was made in, the uploaded ones first (see MediaSubtitle#isOriginal): of the main role
+     * (see DashManifestParser2, SabrManifestParser, YouTubeMPDBuilder). One of a video's at most.
+     */
+    public static boolean isOriginal(@Nullable Format format) {
+        return format != null && (format.roleFlags & C.ROLE_FLAG_MAIN) != 0;
+    }
+
+    /**
+     * The video's subtitles in the language it was made in, the auto-generated ones first (see MediaSubtitle#isOriginalAuto): of the
+     * alternate role (see DashManifestParser2, SabrManifestParser, YouTubeMPDBuilder). One of a video's at most.
+     */
+    public static boolean isOriginalAuto(@Nullable Format format) {
+        return format != null && (format.roleFlags & C.ROLE_FLAG_ALTERNATE) != 0;
+    }
+
+    /**
+     * The transcript of an auto-dubbed audio track (see MediaSubtitle#isAutoDub): of the dub role (see DashManifestParser2,
+     * SabrManifestParser, YouTubeMPDBuilder)
+     */
+    public static boolean isAutoDub(@Nullable Format format) {
+        return format != null && (format.roleFlags & C.ROLE_FLAG_DUB) != 0;
     }
 
     private static boolean hasMarker(String language) {

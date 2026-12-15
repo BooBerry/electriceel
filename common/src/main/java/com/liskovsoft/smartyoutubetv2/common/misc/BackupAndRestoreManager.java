@@ -14,6 +14,7 @@ import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.sharedutils.helpers.PermissionHelpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
+import com.liskovsoft.sharedutils.prefs.SharedPreferencesBase;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.prefs.DebuggingData;
@@ -43,6 +44,7 @@ public class BackupAndRestoreManager implements MotherActivity.OnPermissions {
     private Runnable mPendingDeniedHandler;
     private Disposable mZipAction;
     private Disposable mBackupAction;
+    private Disposable mRestoreAction;
 
     public interface OnBackupNames {
         void onBackupNames(List<String> backupNames);
@@ -214,7 +216,13 @@ public class BackupAndRestoreManager implements MotherActivity.OnPermissions {
         }
     }
 
+    /**
+     * Copies the data: of this backup, of the one to Google Drive and of its scheduled one (see GDriveBackupManager)
+     */
     public void backupToDir(File target) {
+        // The settings saved and still being written (see PendingSave): in the files copied
+        SharedPreferencesBase.awaitWrites();
+
         if (target.isDirectory()) { // plain sdcard storage
             // remove old backup <app_id>/Backup
             FileHelpers.delete(target);
@@ -234,10 +242,16 @@ public class BackupAndRestoreManager implements MotherActivity.OnPermissions {
         }
     }
 
+    /**
+     * The settings still being written (see PendingSave) are waited for off the main thread first: with a slow disk, the app was
+     * called not responding meanwhile. The wait in restoreFromDir is then for the ones saved since: none, mostly.
+     */
     private void restoreData(String backupName) {
         Log.d(TAG, "App just updated. Restoring data...");
 
-        restoreFromDir(getBackupCheck(backupName));
+        RxHelper.disposeActions(mRestoreAction);
+        mRestoreAction = RxHelper.execute(RxHelper.fromRunnable(SharedPreferencesBase::awaitWrites),
+                () -> restoreFromDir(getBackupCheck(backupName)));
     }
 
     /**
@@ -262,6 +276,8 @@ public class BackupAndRestoreManager implements MotherActivity.OnPermissions {
         DebuggingData debuggingData = DebuggingData.instance(mContext);
         // A backup without accounts doesn't sign the user out
         RestoredAccounts accounts = RestoredAccounts.takeOut(mContext);
+        // The settings saved before, still being written (see PendingSave): landing after the copy, they'd undo it
+        SharedPreferencesBase.awaitWrites();
 
         if (mSharedPrefsDir.isDirectory()) {
             // remove old data

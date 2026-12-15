@@ -25,6 +25,8 @@
     <string name="video_max_quality">Otomatik (en iyi kalite)</string>
     <string name="audio_max_quality">Otomatik (en iyi kalite)</string>
     <string name="subtitles_disabled">Kapalı</string>
+    <string name="subtitle_original">Orijinal dil · %s</string>
+    <string name="subtitle_auto_dub">%s (otomatik dublaj)</string>
     <string name="auto_frame_rate">Otomatik kare hızı</string>
     <string name="frame_rate_correction">Fps düzeltme:\n%s</string>
     <string name="category_background_playback">Arka planda oynatma</string>

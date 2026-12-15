@@ -25,6 +25,8 @@
   <string name="video_max_quality">Automatycznie (maks. jakość)</string>
   <string name="audio_max_quality">Automatycznie (maks. jakość)</string>
   <string name="subtitles_disabled">Napisy wyłączone</string>
+  <string name="subtitle_original">Język oryginału · %s</string>
+  <string name="subtitle_auto_dub">%s (automatyczny dubbing)</string>
   <string name="auto_frame_rate">Auto Frame Rate (prędkość klatkowa)</string>
   <string name="frame_rate_correction">Włącz korekty prędkości klatkowej:\n%s</string>
   <string name="category_background_playback">Odtwarzanie w tle</string>

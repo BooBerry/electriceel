@@ -1,5 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.common.prefs.common;
 
+import com.liskovsoft.sharedutils.prefs.SharedPreferencesBase;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
 /**
@@ -43,9 +44,13 @@ public final class PendingSave implements Runnable {
         }
     }
 
+    /**
+     * Its files written on another thread: a slow disk syncing one held the main thread, where this runs, till the app was called not
+     * responding (see SharedPreferencesBase.writeInBackground). A flush writes them on the caller's thread.
+     */
     @Override
     public void run() {
         mIsPending = false;
-        mSave.run();
+        SharedPreferencesBase.writeInBackground(mSave);
     }
 }

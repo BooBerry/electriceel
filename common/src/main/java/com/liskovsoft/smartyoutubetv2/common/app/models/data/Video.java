@@ -855,6 +855,10 @@ public final class Video {
         return belongsToGroup(MediaGroup.TYPE_SHORTS);
     }
 
+    public boolean belongsToKids() {
+        return belongsToGroup(MediaGroup.TYPE_KIDS_HOME);
+    }
+
     public boolean belongsToShortsGroup() {
         return isShorts && (belongsToShorts() || belongsToHome());
     }

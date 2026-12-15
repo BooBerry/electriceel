@@ -24,6 +24,8 @@
   <string name="video_max_quality">Avto (maks. kvaliteta)</string>
   <string name="audio_max_quality">Avto (maks. kvaliteta)</string>
   <string name="subtitles_disabled">Podnapisi so onemogočeni</string>
+  <string name="subtitle_original">Izvirni jezik · %s</string>
+  <string name="subtitle_auto_dub">%s (samodejna sinhronizacija)</string>
   <string name="auto_frame_rate">Samodejna frekvenca osveževanja</string>
   <string name="frame_rate_correction">Popravi fps:\n%s</string>
   <string name="category_background_playback">Predvajanje v ozadju</string>

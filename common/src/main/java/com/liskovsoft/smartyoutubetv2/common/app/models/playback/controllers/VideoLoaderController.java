@@ -144,6 +144,7 @@ public class VideoLoaderController extends BasePlayerController {
     private SecondSubtitlesController mSecondSubtitlesController;
     private EndScreenController mEndScreenController;
     private SubtitlesLookupController mSubtitlesLookupController;
+    private PlayerUIController mPlayerUIController;
     private VideoStateController mVideoStateController;
     private SponsorBlockController mSponsorBlockController;
     private Disposable mFormatInfoAction;
@@ -369,6 +370,7 @@ public class VideoLoaderController extends BasePlayerController {
         mVideoStateController = getController(VideoStateController.class);
         mSubtitlesLookupController = getController(SubtitlesLookupController.class);
         mSponsorBlockController = getController(SponsorBlockController.class);
+        mPlayerUIController = getController(PlayerUIController.class);
     }
 
     @Override
@@ -997,6 +999,10 @@ public class VideoLoaderController extends BasePlayerController {
         Video video = getVideo();
         // Before the others read the subtitles: the ones another client was asked for when the client's answer had none
         mSubtitlesLookupController.onFormatInfo(video, formatInfo, mFormatClient);
+        // The "Original language" subtitle row's language (see PlayerUIController#addOriginalOption)
+        if (mPlayerUIController != null) {
+            mPlayerUIController.onFormatInfo(video, formatInfo);
+        }
         VideoStarts.timeOpenStep(VideoStarts.STAGE_CENSORED_WORDS, null, () -> mCensoredWordsController.onFormatInfo(video, formatInfo));
         mSecondSubtitlesController.onFormatInfo(video, formatInfo);
         VideoStarts.timeOpenStep(VideoStarts.STAGE_END_SCREEN, null, () -> mEndScreenController.onFormatInfo(video, formatInfo));

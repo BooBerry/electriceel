@@ -25,6 +25,8 @@
     <string name="video_max_quality">อัตโนมัติ (คุณภาพวิดีโอสูงสุด)</string>
     <string name="audio_max_quality">อัตโนมัติ (คุณภาพเสียงสูงสุด)</string>
     <string name="subtitles_disabled">ปิด</string>
+    <string name="subtitle_original">ภาษาต้นฉบับ · %s</string>
+    <string name="subtitle_auto_dub">%s (พากย์อัตโนมัติ)</string>
     <string name="auto_frame_rate">อัตราเฟรมอัตโนมัติ</string>
     <string name="frame_rate_correction">กำหนดอัตราเฟรมต่อวินาที:\n%s</string>
     <string name="category_background_playback">การเล่นอยู่เบื้องหลัง</string>

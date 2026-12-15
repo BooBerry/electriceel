@@ -23,6 +23,8 @@
   <string name="video_max_quality">تلقائي (أقصى جودة)</string>
   <string name="audio_max_quality">تلقائي (أقصى جودة)</string>
   <string name="subtitles_disabled">تم تعطيل الترجمة</string>
+  <string name="subtitle_original">اللغة الأصلية · %s</string>
+  <string name="subtitle_auto_dub">%s (دبلجة تلقائية)</string>
   <string name="auto_frame_rate">معدل الإطارات التلقائي</string>
   <string name="frame_rate_correction">إصلاح fps:\n%s</string>
   <string name="category_background_playback">التشغيل في الخلفية</string>

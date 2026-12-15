@@ -25,6 +25,8 @@
     <string name="video_max_quality">Ауто (макс. квалитет)</string>
     <string name="audio_max_quality">Ауто (макс. квалитет)</string>
     <string name="subtitles_disabled">Титлови искључени</string>
+    <string name="subtitle_original">Изворни језик · %s</string>
+    <string name="subtitle_auto_dub">%s (аутоматска синхронизација)</string>
     <string name="auto_frame_rate">Аутоматска брзина кадрова</string>
     <string name="frame_rate_correction">Фиксна:\n%s</string>
     <string name="category_background_playback">Пуштање у позадини</string>

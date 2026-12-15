@@ -25,6 +25,8 @@
   <string name="video_max_quality">Automàtic (qualitat màxima)</string>
   <string name="audio_max_quality">Automàtic (qualitat màxima)</string>
   <string name="subtitles_disabled">Subtítols desactivats</string>
+  <string name="subtitle_original">Idioma original · %s</string>
+  <string name="subtitle_auto_dub">%s (doblatge automàtic)</string>
   <string name="auto_frame_rate">Velocitat de fotogrames automàtica</string>
   <string name="frame_rate_correction">Corregir fps: \n %s</string>
   <string name="category_background_playback">Reproducció de fons</string>

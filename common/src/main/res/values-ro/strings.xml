@@ -24,6 +24,8 @@
   <string name="video_max_quality">Auto (calitate maximă)</string>
   <string name="audio_max_quality">Auto (calitate maximă)</string>
   <string name="subtitles_disabled">Subtitrări oprite</string>
+  <string name="subtitle_original">Limba originală · %s</string>
+  <string name="subtitle_auto_dub">%s (dublaj automat)</string>
   <string name="auto_frame_rate">Frame rate automat</string>
   <string name="frame_rate_correction">Repară cps:\n%s</string>
   <string name="category_background_playback">Redare în fundal</string>

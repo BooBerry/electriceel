@@ -23,6 +23,8 @@
     <string name="video_max_quality">Ավտոմատ (առավելագույն որակ)</string>
     <string name="audio_max_quality">Ավտոմատ (առավելագույն որակ)</string>
     <string name="subtitles_disabled">Ենթագրերն անջատված են</string>
+    <string name="subtitle_original">Բնօրինակ լեզու · %s</string>
+    <string name="subtitle_auto_dub">%s (ավտոմատ կրկնօրինակում)</string>
     <string name="auto_frame_rate">Ավտոֆրեյմրեյթ</string>
     <string name="frame_rate_correction">Ուղղել + fps:\n%s</string>
     <string name="category_background_playback">Նվագարկում ետին պլանում</string>

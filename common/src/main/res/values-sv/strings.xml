@@ -25,6 +25,8 @@
   <string name="video_max_quality">Automatisk (maximal kvalitet)</string>
   <string name="audio_max_quality">Automatisk (maximal kvalitet)</string>
   <string name="subtitles_disabled">Undertexter inaktiverade</string>
+  <string name="subtitle_original">Originalspråk · %s</string>
+  <string name="subtitle_auto_dub">%s (automatisk dubbning)</string>
   <string name="auto_frame_rate">Automatisk bildfrekvens</string>
   <string name="frame_rate_correction">Korrigera bildfrekvens:\n%s</string>
   <string name="category_background_playback">Bakgrundsuppspelning</string>
