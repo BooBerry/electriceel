@@ -352,6 +352,7 @@
   <string name="msg_servers_unreachable">Hiện không thể kết nối tới máy chủ của video này từ mạng này. Đang thử lại…</string>
   <string name="msg_too_slow_for_format">Kết nối (%s) quá chậm cho chất lượng đã chọn. Hãy chọn mức thấp hơn để phát.</string>
   <string name="msg_too_slow_for_minimum">Kết nối (%1$s) quá chậm cho độ phân giải tối thiểu (%2$s). Hãy hạ mức này trong cài đặt video của trình phát để phát video này.</string>
+  <string name="msg_drops_at_minimum">%1$s ở tốc độ %2$s bị rớt khung hình trên thiết bị này. %3$s sẽ phát mượt mà, nhưng thấp hơn độ phân giải tối thiểu (%4$s): hãy hạ mức này trong cài đặt video của trình phát, hoặc giảm tốc độ.</string>
   <string name="msg_drops_at_pick">Chất lượng đã chọn bị rớt khung hình trên thiết bị này (%s): chất lượng thấp hơn được phát thay thế. Chọn lại để giữ nó.</string>
   <string name="msg_server_unreachable">Không thể kết nối tới máy chủ video: %s. Bản thân YouTube vẫn phản hồi, nên mạng của bạn, proxy hoặc VPN có thể đang chặn nó. Đang thử lại…</string>
   <string name="msg_attestation_wall">YouTube đã dừng video này trên mọi ứng dụng khách để kiểm tra bạn không phải là bot. Hãy thử lại sau.</string>

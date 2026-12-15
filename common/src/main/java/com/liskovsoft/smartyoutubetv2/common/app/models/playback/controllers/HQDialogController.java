@@ -109,7 +109,7 @@ public class HQDialogController extends BasePlayerController {
         FormatItem formatItem = UiOptionItem.toFormat(option);
         // The user's pick: the formats it changes to aren't a fallback of the app's (see FormatAttempts#REASON_USER_SELECTED)
         FormatAttempts.onSelected(FormatAttempts.REASON_USER_SELECTED);
-        PlayerCommands.onFormat(PlayerCommands.SOURCE_APP, getPlayer().getPositionMs());
+        PlayerCommands.onFormat(PlayerCommands.SOURCE_APP, FormatAttempts.REASON_USER_SELECTED, formatItem, getPlayer().getPositionMs());
         getPlayer().setFormat(formatItem);
         persistFormat(formatItem);
 

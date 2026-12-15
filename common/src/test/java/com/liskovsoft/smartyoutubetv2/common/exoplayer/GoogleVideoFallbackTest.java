@@ -49,7 +49,14 @@ public class GoogleVideoFallbackTest {
         assertEquals(GIVEN, requested[1]);
         assertEquals(FALLBACK, requested[2]);
         assertEquals(REDIRECTOR, requested[3]);
-        assertEquals(REDIRECTOR, mFallback.resolve(GIVEN, GET)); // the last resort is kept
+        // N3DNK9GZ #6: the redirector resolved to localhost and was refused 5 times over 46 s. Failing too, it gives the given host back,
+        // its network left or not.
+        assertEquals(GIVEN, mFallback.resolve(GIVEN, GET));
+        assertTrue(GoogleVideoHosts.isNetworkFailed(GIVEN));
+
+        mFallback.onHostFailure(GIVEN, QUICK, GET);
+        mFallback.onHostFailure(GIVEN, QUICK, GET);
+        assertEquals(FALLBACK, mFallback.resolve(GIVEN, GET));
     }
 
     @Test

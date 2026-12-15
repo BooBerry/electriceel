@@ -377,6 +377,7 @@
     <string name="msg_servers_unreachable">Bu videonun serverlərinə hazırda bu şəbəkədən çatmaq olmur. Yenidən cəhd edilir…</string>
     <string name="msg_too_slow_for_format">Bağlantı (%s) seçilən keyfiyyət üçün çox yavaşdır. Oynatmaq üçün daha aşağısını seçin.</string>
     <string name="msg_too_slow_for_minimum">Bağlantı (%1$s) minimum görüntü imkanı (%2$s) üçün çox yavaşdır. Bu videonu oynatmaq üçün onu oynadıcının video ayarlarında azaldın.</string>
+    <string name="msg_drops_at_minimum">%1$s %2$s sürətlə bu cihazda kadrları atlayır. %3$s rəvan oynayardı, lakin minimum görüntü imkanından (%4$s) aşağıdır: onu oynadıcının video ayarlarında azaldın və ya sürəti azaldın.</string>
     <string name="msg_drops_at_pick">Seçilmiş keyfiyyət bu cihazda kadrlar itirir (%s): əvəzinə daha aşağısı oynadılır. Saxlamaq üçün onu yenidən seçin.</string>
     <string name="msg_server_unreachable">Video serverinə çatmaq mümkün deyil: %s. YouTube özü cavab verir, ona görə də şəbəkəniz, proksi və ya VPN onu bloklaya bilər. Yenidən cəhd edilir…</string>
     <string name="msg_attestation_wall">YouTube bot olmadığınızı yoxlamaq üçün bu videonu bütün klientlərdə dayandırdı. Sonra yenidən cəhd edin.</string>

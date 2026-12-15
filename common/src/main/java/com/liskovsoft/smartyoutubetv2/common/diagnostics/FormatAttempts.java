@@ -49,9 +49,20 @@ public final class FormatAttempts {
      */
     public static final String STATUS_UNKNOWN = "unknown";
     /**
+     * Of the counts only (see #countPlayback): audio failed for a silence from its start (see #onAudioSilent), counted apart from a
+     * stream's failure. P9TR7YGS: 1351 of ~2900 plays "audio failed" on a Shield whose recorded failures were silent intros, so the
+     * counts couldn't say whether a format's audio failed there.
+     */
+    static final String STATUS_SILENT = "silent";
+    /**
      * Why an attempt began: the video's first formats
      */
     static final String REASON_FIRST = "first";
+    /**
+     * A card's preview (the embedded player), not the video's player: P48M563T's "640x360 avc1 30fps, first, played 0ms/4s" was a
+     * muted preview, listed as the video's first attempt
+     */
+    static final String REASON_PREVIEW = "preview";
     /**
      * Other formats than the last attempt's (e.g. another quality, or a fallback)
      */
@@ -385,6 +396,15 @@ public final class FormatAttempts {
          */
         long longestStallMs;
         /**
+         * Of its stalls that ended with no stall failure of their own (see #onStallFailure), the longest: a stall's report goes by it
+         * (see PlaybackHealth#LONG_STALL_MS)
+         */
+        long longestUnfailedStallMs;
+        /**
+         * Its stall going on got a failure of its own: the long buffering's (see #onStallFailure)
+         */
+        boolean isStallFailed;
+        /**
          * The numbers of the servers its segments were asked of (see sHosts)
          */
         final List<Integer> hosts = new ArrayList<>();
@@ -465,6 +485,13 @@ public final class FormatAttempts {
      * The player selected these for the video
      */
     public static void onTracks(@Nullable FormatItem video, @Nullable FormatItem audio) {
+        onTracks(video, audio, false);
+    }
+
+    /**
+     * @param isPreview of a card's preview, the embedded player (see #REASON_PREVIEW)
+     */
+    public static void onTracks(@Nullable FormatItem video, @Nullable FormatItem audio, boolean isPreview) {
         if (sVideoId == null) {
             return;
         }
@@ -491,6 +518,10 @@ public final class FormatAttempts {
             // (ZZ56RGVF #4, #5: VP9 720p60 picked again after its drops read as after_failure)
             String selected = takeSelectedReason();
             attempt.reason = selected != null ? selected : last.isSameFormats(attempt) ? REASON_AFTER_FAILURE : REASON_FORMATS_CHANGED;
+        }
+
+        if (isPreview) {
+            attempt.reason = REASON_PREVIEW;
         }
 
         sLeftAttempt = last;
@@ -1471,7 +1502,26 @@ public final class FormatAttempts {
         long stallMs = now - attempt.stallSince;
         attempt.stallMs += stallMs;
         attempt.longestStallMs = Math.max(attempt.longestStallMs, stallMs);
+
+        if (!attempt.isStallFailed) {
+            attempt.longestUnfailedStallMs = Math.max(attempt.longestUnfailedStallMs, stallMs);
+        }
+
+        attempt.isStallFailed = false;
         attempt.stallSince = -1;
+    }
+
+    /**
+     * The stall going on got a failure of its own (the long buffering's, see ErrorFixerController#onLongBuffering): once it ends, it isn't
+     * reported again as a long one (see #getLongestUnfailedStallMs). 0A4V80D1 #2: a 21.7 s stall, a stall failure at its 20 s, and a
+     * "stalls" one 1.7 s later for the same stall, once it played again.
+     */
+    public static void onStallFailure() {
+        Attempt last = getLast();
+
+        if (last != null && last.stallSince >= 0) {
+            last.isStallFailed = true;
+        }
     }
 
     /**
@@ -1516,6 +1566,15 @@ public final class FormatAttempts {
         Attempt last = getLast();
 
         return last != null ? last.longestStallMs : 0;
+    }
+
+    /**
+     * As getLongestStallMs, of the stalls that ended with no failure of their own (see #onStallFailure)
+     */
+    public static long getLongestUnfailedStallMs() {
+        Attempt last = getLast();
+
+        return last != null ? last.longestUnfailedStallMs : 0;
     }
 
     /**
@@ -1832,6 +1891,12 @@ public final class FormatAttempts {
     private static boolean countPlayed(Attempt attempt, long playedMs) {
         String videoStatus = attempt.video != null ? known(attempt.videoStatus, attempt.countedVideoStatus) : null;
         String audioStatus = attempt.audio != null ? known(attempt.audioStatus, attempt.countedAudioStatus) : null;
+
+        // A silence from its start: counted as such, not as the stream's failure (see #STATUS_SILENT)
+        if (STATUS_FAILED.equals(audioStatus) && attempt.isAudioFailedSilent) {
+            audioStatus = STATUS_SILENT;
+        }
+
         boolean isFirst = attempt.countedMs < 0;
         boolean hasFailed = STATUS_FAILED.equals(attempt.videoStatus) || STATUS_FAILED.equals(attempt.audioStatus);
 
@@ -1844,17 +1909,18 @@ public final class FormatAttempts {
         int videoFailed = PlayerFailureLog.is(videoStatus, STATUS_FAILED) - PlayerFailureLog.is(attempt.countedVideoStatus, STATUS_FAILED);
         int audioWorked = PlayerFailureLog.is(audioStatus, STATUS_WORKED) - PlayerFailureLog.is(attempt.countedAudioStatus, STATUS_WORKED);
         int audioFailed = PlayerFailureLog.is(audioStatus, STATUS_FAILED) - PlayerFailureLog.is(attempt.countedAudioStatus, STATUS_FAILED);
+        int audioSilent = PlayerFailureLog.is(audioStatus, STATUS_SILENT) - PlayerFailureLog.is(attempt.countedAudioStatus, STATUS_SILENT);
         attempt.countedMs = playedMs;
         attempt.countedVideoStatus = videoStatus;
         attempt.countedAudioStatus = audioStatus;
 
-        if (!isFirst && addedMs == 0 && videoWorked == 0 && videoFailed == 0 && audioWorked == 0 && audioFailed == 0) {
+        if (!isFirst && addedMs == 0 && videoWorked == 0 && videoFailed == 0 && audioWorked == 0 && audioFailed == 0 && audioSilent == 0) {
             return true; // nothing new
         }
 
         try {
             PlayerFailureLog.instance(sContext).countPlayback(getStatsVideo(attempt.video), getStatsAudio(attempt.audio),
-                    isFirst ? 1 : 0, addedMs, videoWorked, videoFailed, audioWorked, audioFailed);
+                    isFirst ? 1 : 0, addedMs, videoWorked, videoFailed, audioWorked, audioFailed, audioSilent);
         } catch (RuntimeException e) {
             // Not counted
         }

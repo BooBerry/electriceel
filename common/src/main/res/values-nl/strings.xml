@@ -373,6 +373,7 @@
   <string name="msg_servers_unreachable">De servers van deze video zijn nu niet bereikbaar vanaf dit netwerk. Opnieuw proberen…</string>
   <string name="msg_too_slow_for_format">De verbinding (%s) is te traag voor de gekozen kwaliteit. Kies een lagere om hem af te spelen.</string>
   <string name="msg_too_slow_for_minimum">De verbinding (%1$s) is te traag voor de minimale resolutie (%2$s). Verlaag die in de video-instellingen van de speler om deze video af te spelen.</string>
+  <string name="msg_drops_at_minimum">%1$s op %2$s laat beelden vallen op dit apparaat. %3$s zou soepel spelen, maar ligt onder de minimale resolutie (%4$s): verlaag die in de video-instellingen van de speler, of verlaag de snelheid.</string>
   <string name="msg_drops_at_pick">De gekozen kwaliteit verliest beelden op dit apparaat (%s): er wordt een lagere afgespeeld. Kies hem opnieuw om hem te houden.</string>
   <string name="msg_server_unreachable">De videoserver is niet bereikbaar: %s. YouTube zelf antwoordt, dus je netwerk, een proxy of een VPN blokkeert hem misschien. Opnieuw proberen…</string>
   <string name="msg_attestation_wall">YouTube heeft deze video op elke client gestopt om te controleren dat je geen bot bent. Probeer het later opnieuw.</string>
