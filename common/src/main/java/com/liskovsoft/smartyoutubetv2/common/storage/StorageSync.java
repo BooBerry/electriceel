@@ -722,6 +722,8 @@ public final class StorageSync {
      * cursors to pull from.
      */
     private Map<String, Long> prepare(StorageClient client) throws IOException {
+        // FIX: the files are read as files below (Child mode, the changes made here): the saves still being written land first
+        SharedPreferencesBase.awaitWrites();
         mTargets = targets();
         settlePending();
         Map<String, Long> cursors = new LinkedHashMap<>();
