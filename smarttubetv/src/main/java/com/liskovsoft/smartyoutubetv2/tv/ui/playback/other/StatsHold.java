@@ -113,7 +113,9 @@ public class StatsHold {
 
         if (event.getAction() == KeyEvent.ACTION_UP && isHeldKey) {
             KeyEvent down = mDown;
-            boolean isTap = !mIsDone && event.getEventTime() - down.getDownTime() < ViewConfiguration.getLongPressTimeout();
+            // FIX: not a canceled one (e.g. the focus moved): the press is dropped, its toggle too
+            boolean isTap = !mIsDone && !event.isCanceled()
+                    && event.getEventTime() - down.getDownTime() < ViewConfiguration.getLongPressTimeout();
             cancel();
 
             if (isTap) {

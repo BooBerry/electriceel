@@ -295,6 +295,27 @@ public class StatsHoldTest {
         assertTrue(mTaps.isEmpty());
     }
 
+    /**
+     * A release Android canceled (OK and play/pause): no tap, and no toggle later
+     */
+    @Test
+    public void aCanceledRelease_noTapNoToggle() {
+        for (int keyCode : new int[]{KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE}) {
+            mKeyCode = keyCode;
+            mHoldKey = keyCode == KeyEvent.KEYCODE_DPAD_CENTER ? PlayerTweaksData.HOLD_STATS_OK : PlayerTweaksData.HOLD_STATS_PLAY_PAUSE;
+            long downTime = down();
+            ShadowLooper.idleMainLooper(100, java.util.concurrent.TimeUnit.MILLISECONDS);
+
+            KeyEvent canceled = new KeyEvent(downTime, SystemClock.uptimeMillis(), KeyEvent.ACTION_UP, mKeyCode, 0, 0, 0, 0,
+                    KeyEvent.FLAG_CANCELED);
+            assertTrue(mStatsHold.onKeyEvent(canceled));
+            ShadowLooper.idleMainLooper(StatsHold.HOLD_MS, java.util.concurrent.TimeUnit.MILLISECONDS);
+
+            assertTrue(mTaps.isEmpty());
+            assertEquals(0, mToggles);
+        }
+    }
+
     private long down() {
         long downTime = SystemClock.uptimeMillis();
         assertTrue(mStatsHold.onKeyEvent(new KeyEvent(downTime, downTime, KeyEvent.ACTION_DOWN, mKeyCode, 0)));
