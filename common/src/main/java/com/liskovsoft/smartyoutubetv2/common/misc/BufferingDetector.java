@@ -18,13 +18,29 @@ public class BufferingDetector {
     @VisibleForTesting
     static final long HUNG_START_MS = 10_000;
     private static final long HUNG_START_CHECK_MS = 2_000;
+    /**
+     * A stall of a video that played whose loads can't keep up (see OnLongBuffering#isStallHopeless) is acted on from this far into it,
+     * checked every HUNG_START_CHECK_MS till the long buffering's time. 0A4V80D1 #1: a 4K60 at 35.6 Mbps of a 50 Mbps need stalled 21.7 s
+     * on a load that came at a quarter of real time, then the long buffering's lowering played 1440p with no stall.
+     */
+    @VisibleForTesting
+    static final long HOPELESS_STALL_MS = 10_000;
+    /**
+     * A start that showed a frame, then seeks to its keyframe (a resume's, see ErrorFixerController#onSeekEnd), has at least this long
+     * left before its long buffering: YBVDMEDF #14, the 20 s ran out 0.3 s after the first frame, during that seek, and the reload played
+     * in 0.22 s. Not its whole 20 s again: PB228QS1's keyframe seek came 9.8 s into a start that never played.
+     */
+    @VisibleForTesting
+    static final long AFTER_FIRST_FRAME_MS = 5_000;
     
     private long mBeginTimeMs;
     private long mStartTimeMs;
     private long mTotalDurationMs;
     private long mHungStartMs = -1;
+    private long mHopelessStallMs = -1;
     private final Runnable mOnLongBuffering = this::onLongBuffering;
     private final Runnable mCheckHungStart = this::checkHungStart;
+    private final Runnable mCheckHopelessStall = this::checkHopelessStall;
     private final OnLongBuffering mCallback;
     private boolean mIsPlayable;
 
@@ -35,6 +51,14 @@ public class BufferingDetector {
          * The start hangs where waiting longer doesn't help (e.g. a request stuck in its connect): its long buffering comes now
          */
         default boolean isStartHung() {
+            return false;
+        }
+
+        /**
+         * A stall of a video that played, whose loads come slower than it plays and aren't failing on their connection: waiting longer
+         * doesn't help, its long buffering comes now
+         */
+        default boolean isStallHopeless() {
             return false;
         }
     }
@@ -62,12 +86,13 @@ public class BufferingDetector {
 
         if (!mIsPlayable) {
             Utils.postDelayed(mCheckHungStart, HUNG_START_MS);
+        } else {
+            Utils.postDelayed(mCheckHopelessStall, HOPELESS_STALL_MS);
         }
     }
 
     public void onStopBuffering() {
-        Utils.removeCallbacks(mOnLongBuffering);
-        Utils.removeCallbacks(mCheckHungStart);
+        Utils.removeCallbacks(mOnLongBuffering, mCheckHungStart, mCheckHopelessStall);
         if (!mIsPlayable) {
             // The start's own loading: it had its own timer, and the stalls after it are added up from here. XH499Y5E #2: a 29.8 s
             // start's 18 s of loading counted, and a format switch's 1.2 s rebuffer 15 s later was called a stall and reloaded.
@@ -90,8 +115,7 @@ public class BufferingDetector {
      */
     public void reset() {
         mBeginTimeMs = mStartTimeMs = mTotalDurationMs = 0;
-        Utils.removeCallbacks(mOnLongBuffering);
-        Utils.removeCallbacks(mCheckHungStart);
+        Utils.removeCallbacks(mOnLongBuffering, mCheckHungStart, mCheckHopelessStall);
     }
 
     public boolean isPlayable() {
@@ -106,6 +130,23 @@ public class BufferingDetector {
     }
 
     /**
+     * The start showed a frame and seeks on (see AFTER_FIRST_FRAME_MS): its long buffering comes no sooner than AFTER_FIRST_FRAME_MS
+     * from now
+     */
+    public void onStartSeekAfterFrame() {
+        if (!isStartBuffering()) {
+            return;
+        }
+
+        long leftMs = BUFFERING_DURATION_MS - (SystemClock.elapsedRealtime() - mStartTimeMs);
+
+        if (leftMs < AFTER_FIRST_FRAME_MS) {
+            Utils.removeCallbacks(mOnLongBuffering);
+            Utils.postDelayed(mOnLongBuffering, AFTER_FIRST_FRAME_MS);
+        }
+    }
+
+    /**
      * How long the start had loaded when it was found hung (see OnLongBuffering#isStartHung), -1 for a long buffering of its full time.
      * Read once, in the long buffering it came with.
      */
@@ -114,6 +155,33 @@ public class BufferingDetector {
         mHungStartMs = -1;
 
         return result;
+    }
+
+    /**
+     * How long the stall had gone on when its loads were found too slow for it (see OnLongBuffering#isStallHopeless), -1 for a long
+     * buffering of its full time. Read once, in the long buffering it came with.
+     */
+    public long takeHopelessStallMs() {
+        long result = mHopelessStallMs;
+        mHopelessStallMs = -1;
+
+        return result;
+    }
+
+    private void checkHopelessStall() {
+        if (!mIsPlayable || mStartTimeMs <= 0) {
+            return;
+        }
+
+        long stallMs = SystemClock.elapsedRealtime() - mStartTimeMs;
+
+        if (mCallback.isStallHopeless()) {
+            mHopelessStallMs = stallMs;
+            onLongBuffering();
+            mHopelessStallMs = -1;
+        } else if (mTotalDurationMs + stallMs + HUNG_START_CHECK_MS < BUFFERING_DURATION_MS) {
+            Utils.postDelayed(mCheckHopelessStall, HUNG_START_CHECK_MS);
+        }
     }
 
     private void checkHungStart() {

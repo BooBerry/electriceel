@@ -38,6 +38,7 @@ import com.liskovsoft.smartyoutubetv2.common.diagnostics.Plays;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStart;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStarts;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
+import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils.ChainProcessor;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils.Processor;
@@ -324,6 +325,9 @@ public class PlaybackPresenter extends BasePresenter<PlaybackView> implements Pl
         super.onViewResumed();
 
         process(ViewEventListener::onViewResumed);
+        // Back after a long time, the next video needn't wait for the poToken or the player's data (see
+        // MediaServiceManager#warmUpPlaybackIfExpired), as from the browse screen
+        MediaServiceManager.instance().warmUpPlaybackIfExpired();
     }
 
     // End common events

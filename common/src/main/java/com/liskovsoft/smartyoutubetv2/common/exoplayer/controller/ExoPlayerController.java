@@ -614,6 +614,7 @@ public class ExoPlayerController implements Player.EventListener {
             sample.stalls = FormatAttempts.getStalls();
             sample.stallMs = FormatAttempts.getStallMs();
             sample.longestStallMs = FormatAttempts.getLongestStallMs();
+            sample.longestUnfailedStallMs = FormatAttempts.getLongestUnfailedStallMs();
             sample.playedMs = FormatAttempts.getPlayedMs();
 
             if (mAudioClockInfo != null) {

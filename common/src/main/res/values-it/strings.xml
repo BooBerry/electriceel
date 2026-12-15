@@ -377,6 +377,7 @@
     <string name="msg_servers_unreachable">I server di questo video non sono raggiungibili da questa rete in questo momento. Nuovo tentativo…</string>
     <string name="msg_too_slow_for_format">La connessione (%s) è troppo lenta per la qualità scelta. Scegline una più bassa per riprodurlo.</string>
     <string name="msg_too_slow_for_minimum">La connessione (%1$s) è troppo lenta per la risoluzione minima (%2$s). Abbassala nelle impostazioni video del lettore per riprodurre questo video.</string>
+    <string name="msg_drops_at_minimum">%1$s a %2$s perde fotogrammi su questo dispositivo. %3$s verrebbe riprodotto in modo fluido, ma è sotto la risoluzione minima (%4$s): abbassala nelle impostazioni video del lettore o abbassa la velocità.</string>
     <string name="msg_drops_at_pick">La qualità scelta perde fotogrammi su questo dispositivo (%s): ne viene riprodotta una inferiore. Sceglila di nuovo per mantenerla.</string>
     <string name="msg_server_unreachable">Il server del video non è raggiungibile: %s. YouTube stesso risponde, quindi la tua rete, un proxy o una VPN potrebbero bloccarlo. Nuovo tentativo…</string>
     <string name="msg_attestation_wall">YouTube ha fermato questo video su tutti i client per verificare che tu non sia un bot. Riprova più tardi.</string>

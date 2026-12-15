@@ -222,15 +222,17 @@ public final class PlayerFailureLog {
                        long playedMs) {
         countPlayback(video, audio, 1, playedMs,
                 is(videoStatus, FormatAttempts.STATUS_WORKED), is(videoStatus, FormatAttempts.STATUS_FAILED),
-                is(audioStatus, FormatAttempts.STATUS_WORKED), is(audioStatus, FormatAttempts.STATUS_FAILED));
+                is(audioStatus, FormatAttempts.STATUS_WORKED), is(audioStatus, FormatAttempts.STATUS_FAILED),
+                is(audioStatus, FormatAttempts.STATUS_SILENT));
     }
 
     /**
      * Added to the counts of the video and audio as given: a playback counted before (see FormatAttempts#flush) adds what changed
-     * since, with no play more (0), and its statuses moved (-1 for the one it had)
+     * since, with no play more (0), and its statuses moved (-1 for the one it had). A silent audio (see FormatAttempts#STATUS_SILENT)
+     * is counted as audioSilent, apart from audioFailed.
      */
     void countPlayback(@Nullable String video, @Nullable String audio, int plays, long playedMs, int videoWorked, int videoFailed,
-                       int audioWorked, int audioFailed) {
+                       int audioWorked, int audioFailed, int audioSilent) {
         mExecutor.execute(() -> {
             try {
                 JSONObject stats = getStats();
@@ -256,6 +258,7 @@ public final class PlayerFailureLog {
                 increment(entry, "videoFailed", videoFailed);
                 increment(entry, "audioWorked", audioWorked);
                 increment(entry, "audioFailed", audioFailed);
+                increment(entry, "audioSilent", audioSilent);
 
                 writeStats(stats);
             } catch (JSONException e) {

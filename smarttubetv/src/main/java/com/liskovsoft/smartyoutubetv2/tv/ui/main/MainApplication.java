@@ -32,6 +32,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.views.WebBrowserView;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.AppExits;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.AudioOutputProbe;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.AudioTracksSinceBoot;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.DataApiCallLog;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.HostRecency;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.LastState;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.MediaNetworks;
@@ -124,6 +125,8 @@ public class MainApplication extends MultiDexApplication implements Configuratio
         HostRecency.init(this);
         // When each media network last failed or redirected, told on a start's rows; its failures skipped by a new process too
         MediaNetworks.init(this);
+        // Each YouTube Data API request made with the user's own key, kept for Submit data: Home's lookups come before any video
+        DataApiCallLog.init(this);
         // The versions of the images that changed, read off the main thread before a card needs them (see ImageRefresh)
         ImageRefresh.init(this);
         setupViewManager();

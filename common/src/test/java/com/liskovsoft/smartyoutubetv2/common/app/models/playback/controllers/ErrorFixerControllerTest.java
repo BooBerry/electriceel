@@ -2487,6 +2487,31 @@ public class ErrorFixerControllerTest {
     }
 
     /**
+     * 7GQ6ESED #2: a 19.5 s stall of TLS handshakes that timed out, told 35 ms after it was over, read as a slow line (the time with
+     * nothing that came), and 1080p was lowered to 720p. A stall whose loads failed on their connection lately isn't lowered.
+     */
+    @Test
+    public void aStallOfLoadsThatFailedOnTheirConnectionIsntLowered() throws Exception {
+        FormatItem[] playing = {BITRATES.get(0)};
+        int height = playing[0].getHeight();
+        TestController controller = new TestController(video("0N4ujc0HJus"), null, playingPlayerStub(BITRATES, playing));
+
+        try {
+            playingAt(18_000_000, 2_500);
+            controller.onPlay();
+            long now = SystemClock.elapsedRealtime();
+            LoadErrors.onLoadError(now - 12_000, now, C.DATA_TYPE_MEDIA, C.TRACK_TYPE_VIDEO, new SocketTimeoutException("timeout"));
+            PlayerFailure failure = PlayerFailure.create(RuntimeEnvironment.getApplication(), PlaybackHealth.KIND_STALLS);
+            controller.onHealthFailure(PlaybackHealth.KIND_STALLS, failure);
+
+            assertEquals(height, playing[0].getHeight());
+            assertEquals(Boolean.TRUE, failure.getDetail("loadConnectionError"));
+        } finally {
+            FormatAttempts.end(RuntimeEnvironment.getApplication());
+        }
+    }
+
+    /**
      * Its loads lately at the throughput, none of the loads before (they count for 30 s: of the wall clock, not the shadowed one)
      */
     private static void loadsLatelyAt(int bitrate, long throughputKbps) {
@@ -2916,6 +2941,83 @@ public class ErrorFixerControllerTest {
         assertEquals(30, Math.round(limit.getFrameRate()));
         // Of the codec playing
         assertEquals("vp9", TrackSelectorUtil.codecNameShort(limit.getTrack().format.codecs));
+    }
+
+    /**
+     * NNF0PYTN #1, #4, FZC0NPQA #1: at 1.5x every 1080p50 (75 frames a second) dropped 30-40 %, and AVC 720p50 played 15 min twice with
+     * 0.2 % dropped. Under 90 frames a second the size goes down first, the rate first only once the next size down at the same rate
+     * dropped frames on the device at it.
+     */
+    @Test
+    public void dropsAtOneAndAHalfTimesLowerTheSizeFirstWhereItKeptUp() throws Exception {
+        List<FormatItem> formats = Arrays.asList(
+                ExoFormatItem.fromVideoSpec("1920,1080,50,avc", false),
+                ExoFormatItem.fromVideoSpec("1280,720,50,avc", false),
+                ExoFormatItem.fromVideoSpec("1280,720,25,avc", false),
+                ExoFormatItem.fromVideoSpec("854,480,25,avc", false));
+        FormatItem[] playing = {formats.get(0)};
+        TestController controller = new TestController(video("Cs5NAZ3ssVY"), null, switchingPlayerStub(formats, playing, 1.5f));
+        controller.onPlay();
+        PlayerFailure failure = PlayerFailure.create(RuntimeEnvironment.getApplication(), PlaybackHealth.KIND_FRAME_DROPS)
+                .detail("dropsAgain", true);
+
+        controller.onHealthFailure(PlaybackHealth.KIND_FRAME_DROPS, failure);
+        failure.record();
+
+        assertEquals(Collections.singletonList("lower_quality"), getActions(mLog.readAll().get(0)));
+        assertEquals(720, playing[0].getHeight());
+        assertEquals(50, Math.round(playing[0].getFrameRate()));
+    }
+
+    @Test
+    public void dropsAtOneAndAHalfTimesLowerTheRateFirstWhereTheSmallerSizeDropped() throws Exception {
+        List<FormatItem> formats = Arrays.asList(
+                ExoFormatItem.fromVideoSpec("1920,1080,50,avc", false),
+                ExoFormatItem.fromVideoSpec("1280,720,50,avc", false),
+                ExoFormatItem.fromVideoSpec("1280,720,25,avc", false),
+                ExoFormatItem.fromVideoSpec("854,480,25,avc", false));
+        FrameDropCodecs.add(RuntimeEnvironment.getApplication(), FrameDropCodecs.kindOf("avc", 720, 50, 1.5f), "b5RkeRUGjFU");
+        FormatItem[] playing = {formats.get(0)};
+        TestController controller = new TestController(video("Cs5NAZ3ssVY"), null, switchingPlayerStub(formats, playing, 1.5f));
+        controller.onPlay();
+        PlayerFailure failure = PlayerFailure.create(RuntimeEnvironment.getApplication(), PlaybackHealth.KIND_FRAME_DROPS)
+                .detail("dropsAgain", true);
+
+        controller.onHealthFailure(PlaybackHealth.KIND_FRAME_DROPS, failure);
+        failure.record();
+
+        assertEquals(Collections.singletonList("lower_fps:25"), getActions(mLog.readAll().get(0)));
+        assertEquals(720, playing[0].getHeight());
+        assertEquals(25, Math.round(playing[0].getFrameRate()));
+    }
+
+    /**
+     * P48M563T: after 18 lowerings at 2x the user set the minimum to 1080, and the videos offer 1080p at 60 fps only. Nothing the minimum
+     * allows keeps up at 2x: not lowered past it, the user told once a video what would play smoothly below it.
+     */
+    @Test
+    public void dropsAtASpeedTheMinimumLeavesNoFixForAreTold() throws Exception {
+        getPlayerData().setMinVideoHeight(1080);
+        List<FormatItem> formats = Arrays.asList(
+                ExoFormatItem.fromVideoSpec("1920,1080,60,avc", false),
+                ExoFormatItem.fromVideoSpec("1280,720,60,avc", false),
+                ExoFormatItem.fromVideoSpec("1280,720,30,avc", false));
+        FormatItem[] playing = {formats.get(0)};
+        TestController controller = new TestController(video("IaAnzishGOU"), null, switchingPlayerStub(formats, playing, 2f));
+        controller.onPlay();
+
+        for (int i = 0; i < 2; i++) {
+            PlayerFailure failure = PlayerFailure.create(RuntimeEnvironment.getApplication(), PlaybackHealth.KIND_FRAME_DROPS)
+                    .detail("dropsAgain", true);
+            controller.onHealthFailure(PlaybackHealth.KIND_FRAME_DROPS, failure);
+            failure.record();
+        }
+
+        assertEquals(Collections.singletonList("drops_at_minimum"), getActions(mLog.readAll().get(0)));
+        assertEquals(Collections.emptyList(), getActions(mLog.readAll().get(1)));
+        assertEquals(1080, playing[0].getHeight());
+        assertEquals(1, ShadowToast.shownToastCount());
+        assertTrue(ShadowToast.getTextOfLatestToast().contains("720p30"));
     }
 
     /**
@@ -4590,7 +4692,8 @@ public class ErrorFixerControllerTest {
 
     /**
      * 2M97DBJ5: 26 stalls lowered 4K VP9 on a slow line, each for its video, and the next video started at 4K again (11 in 45 min).
-     * The next videos start no higher than the lowering for 10 minutes, in the codec asked for; not one asked for lower already.
+     * The next videos start no higher than the lowering for 10 minutes, in the codec asked for; not one asked for lower already. On a
+     * line far below the format (here 2.5 Mbps of 18), for an hour: the Hisense of B9RHP23Z and HAHBEMM7 was capped no more 22 min on.
      */
     @Test
     public void aLoweringForTheLineCapsTheNextVideosForAWhile() throws Exception {
@@ -4620,10 +4723,17 @@ public class ErrorFixerControllerTest {
             controller.onNewVideo(controller.mVideo);
             assertNull(getPlayerData().getTempVideoFormat());
 
-            // Over
+            // A line far below the format: held past 10 minutes
             getPlayerData().setFormat(ExoFormatItem.fromVideoSpec("3840,2160,60,vp9", false));
             org.robolectric.shadows.ShadowSystemClock.advanceBy(Duration.ofMinutes(11));
             controller.mVideo = video("o8AoTn6F8As");
+            controller.onNewVideo(controller.mVideo);
+            assertEquals(720, getPlayerData().getTempVideoFormat().getHeight());
+
+            // Over after the hour
+            getPlayerData().setTempVideoFormat(null);
+            org.robolectric.shadows.ShadowSystemClock.advanceBy(Duration.ofMinutes(50));
+            controller.mVideo = video("9bZkp7q19f0");
             controller.onNewVideo(controller.mVideo);
             assertNull(getPlayerData().getTempVideoFormat());
         } finally {
