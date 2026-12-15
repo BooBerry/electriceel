@@ -41,7 +41,7 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.LocaleData;
 import com.liskovsoft.smartyoutubetv2.common.proxy.ProxyManager;
 import com.liskovsoft.smartyoutubetv2.common.utils.IntentExtractor;
 import com.liskovsoft.smartyoutubetv2.common.storage.StorageSync;
-import com.liskovsoft.smartyoutubetv2.common.utils.SimpleEditDialog;
+import com.liskovsoft.smartyoutubetv2.common.utils.PasswordDialog;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
 
@@ -536,10 +536,10 @@ public class SplashPresenter extends BasePresenter<SplashView> {
             onSuccess.run();
             getView().finishView(); // critical part, fix black screen on app exit
         } else {
-            SimpleEditDialog.showPassword(
+            PasswordDialog.showCheck(
                     getContext(),
                     getContext().getString(R.string.enter_master_password),
-                    null,
+                    password,
                     newValue -> {
                         if (Utils.passwordMatch(password, newValue)) {
                             onSuccess.run();

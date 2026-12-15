@@ -43,6 +43,7 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.SearchData;
 import com.liskovsoft.smartyoutubetv2.common.proxy.ProxyManager;
 import com.liskovsoft.smartyoutubetv2.common.proxy.WebProxyDialog;
 import com.liskovsoft.smartyoutubetv2.common.utils.AppDialogUtil;
+import com.liskovsoft.smartyoutubetv2.common.utils.PasswordDialog;
 import com.liskovsoft.smartyoutubetv2.common.utils.SimpleEditDialog;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.youtubeapi.service.internal.MediaServiceData;
@@ -1279,10 +1280,9 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
         }
 
         settingsPresenter.closeDialog();
-        SimpleEditDialog.showPassword(
+        PasswordDialog.showNew(
                 getContext(),
                 getContext().getString(R.string.protect_settings_with_password),
-                null,
                 newValue -> {
                     mGeneralData.setSettingsPassword(newValue);
                     if (onSuccess != null) {
@@ -1328,10 +1328,9 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
         }
 
         settingsPresenter.closeDialog();
-        SimpleEditDialog.showPassword(
+        PasswordDialog.showNew(
                 getContext(),
                 getContext().getString(R.string.enable_master_password),
-                null,
                 newValue -> {
                     mGeneralData.setMasterPassword(newValue);
                     if (onSuccess != null) {
