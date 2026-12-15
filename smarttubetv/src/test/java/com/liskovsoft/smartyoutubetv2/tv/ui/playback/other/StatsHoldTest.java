@@ -260,6 +260,41 @@ public class StatsHoldTest {
         assertFalse(up(downTime)); // its release isn't the hold's anymore
     }
 
+    /**
+     * Android reuses a key event once dispatched: the tap is played from the press as it was, not from what the event became
+     */
+    @Test
+    public void theTapIsOfThePressAsItWas() throws Exception {
+        long downTime = SystemClock.uptimeMillis();
+        KeyEvent down = new KeyEvent(downTime, downTime, KeyEvent.ACTION_DOWN, mKeyCode, 0);
+        assertTrue(mStatsHold.onKeyEvent(down));
+        // Reused for another key
+        java.lang.reflect.Field keyCode = KeyEvent.class.getDeclaredField("mKeyCode");
+        keyCode.setAccessible(true);
+        keyCode.setInt(down, KeyEvent.KEYCODE_BACK);
+
+        ShadowLooper.idleMainLooper(100, java.util.concurrent.TimeUnit.MILLISECONDS);
+        assertTrue(up(downTime));
+
+        assertEquals(2, mTaps.size());
+        assertEquals(mKeyCode, mTaps.get(0).getKeyCode());
+    }
+
+    /**
+     * The controls came up (or the video ended, or PiP) within the 2 seconds: no toggle, and the press isn't a tap
+     */
+    @Test
+    public void noLongerAllowedWithinTheHold_noToggle() {
+        long downTime = down();
+        mIsEnabled = false;
+        held(2_000, downTime);
+
+        assertEquals(0, mToggles);
+        assertFalse(mIsStatsShown);
+        assertTrue(up(downTime));
+        assertTrue(mTaps.isEmpty());
+    }
+
     private long down() {
         long downTime = SystemClock.uptimeMillis();
         assertTrue(mStatsHold.onKeyEvent(new KeyEvent(downTime, downTime, KeyEvent.ACTION_DOWN, mKeyCode, 0)));

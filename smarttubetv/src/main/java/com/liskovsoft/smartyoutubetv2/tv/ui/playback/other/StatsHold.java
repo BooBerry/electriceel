@@ -105,7 +105,8 @@ public class StatsHold {
                 return false;
             }
 
-            mDown = event;
+            // FIX: a copy: Android reuses the event it dispatched, and the tap is played from it later
+            mDown = new KeyEvent(event);
             mHandler.postDelayed(mOnHeld, HOLD_MS);
             return true;
         }
@@ -140,6 +141,10 @@ public class StatsHold {
         }
 
         mIsDone = true;
-        mCallback.onHeld();
+
+        // FIX: looked at again: the video ended, the controls came up or the player went into PiP within the hold
+        if (mCallback.isHoldEnabled(mCallback.getHoldKey())) {
+            mCallback.onHeld();
+        }
     }
 }
