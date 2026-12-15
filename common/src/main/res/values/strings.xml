@@ -1039,6 +1039,14 @@
     <string name="enable_voice_search_desc">The official app will be replaced with a so-called \"bridge\". A bridge helps to transfer global search requests to our app.</string>
     <string name="enable_master_password">Enable master password</string>
     <string name="enter_master_password">Enter master password</string>
+    <string name="password_style_keyboard">Keyboard</string>
+    <string name="password_style_remote">Arrow keys</string>
+    <string name="password_style_hint">The arrow keys show only a dot per press, so nobody watching the screen can read it. Back takes a press back.</string>
+    <string name="remote_pin_hint">Arrow keys or numbers, then OK</string>
+    <plurals name="remote_pin_too_short">
+        <item quantity="one">Press at least %d key</item>
+        <item quantity="other">Press at least %d keys</item>
+    </plurals>
     <string name="disable_stream_buffer">Disable buffer on streams</string>
     <string name="disable_stream_buffer_desc">Fix for situations when the stream too far behind. Note: the stream may start to lag.</string>
     <string name="sony_frame_drop_fix">Frame drop fix #1</string>
