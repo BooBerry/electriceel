@@ -704,6 +704,8 @@
     <string name="finish_on_disconnect">Zatvori aplikaciju nakon prekida povezivanje s telefonom/tabletom</string>
     <string name="update_error">Greška ažuriranja</string>
     <string name="update_try_again_later">pokušajte ponovno kasnije</string>
+    <string name="update_not_enough_space">Premalo prostora za ažuriranje: slobodno %1$s, treba oko %2$s. Oslobodite prostor i pokušajte opet.</string>
+    <string name="update_downloading">Preuzimanje ažuriranja…</string>
     <string name="disable_screensaver">Onemogući čuvara zaslona</string>
     <string name="description_not_found">Opis nije pronađen</string>
     <string name="proxy_port_hint">Proxy ulaz</string>

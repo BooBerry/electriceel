@@ -719,6 +719,8 @@
   <string name="finish_on_disconnect">Tutup aplikasi saat terputus dengan ponsel/tablet</string>
   <string name="update_error">Update eror</string>
   <string name="update_try_again_later">coba lagi nanti</string>
+  <string name="update_not_enough_space">Ruang tidak cukup untuk update: %1$s kosong, perlu sekitar %2$s. Kosongkan ruang lalu coba lagi.</string>
+  <string name="update_downloading">Mengunduh update…</string>
   <string name="hide_shorts_from_search">Sembunyikan Shorts dari hasil penelusuran</string>
   <string name="hide_shorts_history">Sembunyikan Histori Shorts</string>
   <string name="hide_shorts_from_sports">Sembunyikan Shorts dari Olahraga</string>

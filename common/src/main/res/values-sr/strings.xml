@@ -628,6 +628,8 @@
     <string name="finish_on_disconnect">Затвори апликацију при искључењу телефона/таблета</string>
     <string name="update_error">Грешка ажурирања</string>
     <string name="update_try_again_later">покушајте поново касније</string>
+    <string name="update_not_enough_space">Нема довољно простора за ажурирање: слободно %1$s, треба око %2$s. Ослободите простор.</string>
+    <string name="update_downloading">Преузимање ажурирања…</string>
     <string name="hide_shorts_from_search">Сакриј кратке са резултата претраге</string>
     <string name="hide_shorts_history">Сакриј историју кратких видеа</string>
     <string name="hide_shorts_from_sports">Сакриј кратке видее из Спортова</string>

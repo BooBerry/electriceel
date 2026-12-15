@@ -735,6 +735,8 @@
     <string name="finish_on_disconnect">Завершувати застосунок після відключення телефону/планшету</string>
     <string name="update_error">Помилка оновлення</string>
     <string name="update_try_again_later">спробуйте пізніше</string>
+    <string name="update_not_enough_space">Мало місця для оновлення: вільно %1$s, потрібно близько %2$s. Звільніть місце й спробуйте ще раз.</string>
+    <string name="update_downloading">Завантаження оновлення…</string>
     <string name="hide_shorts_from_search">Приховувати короткі відео з Пошуку</string>
     <string name="hide_shorts_history">Приховувати історію Shorts</string>
     <string name="hide_shorts_from_sports">Приховувати Shorts зі Спорту</string>

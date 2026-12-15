@@ -730,6 +730,8 @@
     <string name="finish_on_disconnect">Fechar aplicação ao desconectar o telefone/tablet</string>
     <string name="update_error">Erro ao atualizar</string>
     <string name="update_try_again_later">tente novamente mais tarde</string>
+    <string name="update_not_enough_space">Espaço insuficiente para a atualização: %1$s livres, cerca de %2$s necessários. Liberte espaço.</string>
+    <string name="update_downloading">A transferir a atualização…</string>
     <string name="hide_shorts_from_search">Ocultar \'Shorts\' dos resultados de pesquisa</string>
     <string name="hide_shorts_history">Ocultar o histórico de Shorts</string>
     <string name="hide_shorts_from_sports">Ocultar Shorts em Desporto</string>

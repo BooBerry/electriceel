@@ -738,6 +738,8 @@
     <string name="finish_on_disconnect">Ukončiť aplikáciu po odpojení telefónu/tabletu</string>
     <string name="update_error">Chyba aktualizácie</string>
     <string name="update_try_again_later">skúste to neskôr</string>
+    <string name="update_not_enough_space">Na aktualizáciu chýba miesto: voľných %1$s, treba približne %2$s. Uvoľnite miesto a skúste to znova.</string>
+    <string name="update_downloading">Sťahuje sa aktualizácia…</string>
     <string name="hide_shorts_from_search">Skryť Shorts z výsledkov vyhľadávania</string>
     <string name="hide_shorts_history">Skryť históriu Shorts</string>
     <string name="hide_shorts_from_sports">Skryť Shorts zo Športu</string>

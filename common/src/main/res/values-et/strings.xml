@@ -719,6 +719,8 @@
   <string name="finish_on_disconnect">Lülita äpp pärast seadme lahtiühenamist välja</string>
   <string name="update_error">Viga uuendamisel</string>
   <string name="update_try_again_later">proovi hiljem uuesti</string>
+  <string name="update_not_enough_space">Uuenduse jaoks pole piisavalt ruumi: vaba %1$s, vaja umbes %2$s. Vabasta ruumi ja proovi uuesti.</string>
+  <string name="update_downloading">Uuendust laaditakse alla…</string>
   <string name="disable_screensaver">Keela ekraanisäästja</string>
   <string name="description_not_found">Kirjeldust ei leitud</string>
   <string name="proxy_port_hint">Puhverserveri port</string>

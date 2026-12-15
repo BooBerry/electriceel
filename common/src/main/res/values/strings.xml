@@ -756,6 +756,9 @@
     <string name="finish_on_disconnect">Close the app after disconnecting the phone/tablet</string>
     <string name="update_error">Update error</string>
     <string name="update_try_again_later">try again later</string>
+    <!-- A toast: Android 12 and up show it in 2 lines at most, about 105 characters with the sizes on a 1080p TV -->
+    <string name="update_not_enough_space">Not enough storage for the update: %1$s free, about %2$s needed. Free up space and try again.</string>
+    <string name="update_downloading">Downloading the update…</string>
     <string name="hide_shorts_from_search">Hide shorts from the search result</string>
     <string name="hide_shorts_history">Hide Shorts History</string>
     <string name="hide_shorts_from_sports">Hide shorts from Sports</string>

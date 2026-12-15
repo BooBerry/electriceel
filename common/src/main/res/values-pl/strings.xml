@@ -731,6 +731,8 @@
   <string name="finish_on_disconnect">Zamknij aplikację po odłączeniu urządzenia zdalnego sterowania (telefon/tablet)</string>
   <string name="update_error">Błąd aktualizacji</string>
   <string name="update_try_again_later">spróbuj ponownie później</string>
+  <string name="update_not_enough_space">Za mało miejsca na aktualizację: wolne %1$s, potrzeba około %2$s. Zwolnij miejsce i spróbuj ponownie.</string>
+  <string name="update_downloading">Pobieranie aktualizacji…</string>
   <string name="disable_screensaver">Wyłącz wygaszacz ekranu</string>
   <string name="description_not_found">Nie znaleziono opisu</string>
   <string name="proxy_port_hint">Port proxy</string>

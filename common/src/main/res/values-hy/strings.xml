@@ -730,6 +730,8 @@
     <string name="finish_on_disconnect">Փակել հավելվածը հեռախոսն/պլանշետն անջատելուց հետո</string>
     <string name="update_error">Թարմացման սխալ</string>
     <string name="update_try_again_later">փորձեք ավելի ուշ</string>
+    <string name="update_not_enough_space">Թարմացման համար տեղ չկա: ազատ է %1$s, անհրաժեշտ է մոտ %2$s։ Ազատեք տեղ և փորձեք կրկին։</string>
+    <string name="update_downloading">Թարմացումը ներբեռնվում է…</string>
     <string name="hide_shorts_from_search">Թաքցնել Shorts-ը որոնման արդյունքներից</string>
     <string name="hide_shorts_history">Թաքցնել Shorts-ի պատմությունը</string>
     <string name="hide_shorts_from_sports">Թաքցնել Shorts-ը Սպորտից</string>

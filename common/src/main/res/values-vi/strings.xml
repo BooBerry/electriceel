@@ -704,6 +704,8 @@
   <string name="data_api_key_fails">Khóa YouTube Data API không hoạt động: %s</string>
   <string name="update_error">Lỗi cập nhật</string>
   <string name="update_try_again_later">hãy thử lại sau</string>
+  <string name="update_not_enough_space">Không đủ dung lượng để cập nhật: còn trống %1$s, cần khoảng %2$s. Giải phóng dung lượng rồi thử lại.</string>
+  <string name="update_downloading">Đang tải bản cập nhật…</string>
   <string name="disable_screensaver">Tắt màn hình chờ</string>
   <string name="description_not_found">Không tìm thấy mô tả</string>
   <string name="finish_on_disconnect">Đóng ứng dụng sau khi ngắt kết nối điện thoại/máy tính bảng</string>

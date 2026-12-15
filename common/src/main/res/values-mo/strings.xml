@@ -742,6 +742,8 @@
     <string name="finish_on_disconnect">Închideți aplicația după deconectarea telefonului/tabletei</string>
     <string name="update_error">Eroare de actualizare</string>
     <string name="update_try_again_later">încercați din nou mai târziu</string>
+    <string name="update_not_enough_space">Spațiu insuficient pentru actualizare: %1$s liberi, necesari circa %2$s. Eliberați spațiu.</string>
+    <string name="update_downloading">Se descarcă actualizarea…</string>
     <string name="hide_shorts_from_search">Ascundeți shorts din rezultatele căutării</string>
     <string name="hide_shorts_history">Ascundeți istoricul Shorts</string>
     <string name="hide_shorts_from_sports">Ascunde Shorts din Sporturi</string>

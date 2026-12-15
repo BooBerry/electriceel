@@ -691,6 +691,8 @@
   <string name="finish_on_disconnect">Lopeta sovellus kun laite irroitetaan</string>
   <string name="update_error">Päivitys ei onnistunut</string>
   <string name="update_try_again_later">yritä myöhemmin uudelleen</string>
+  <string name="update_not_enough_space">Päivitykselle ei ole tilaa: vapaana %1$s, tarvitaan noin %2$s. Vapauta tilaa ja yritä uudelleen.</string>
+  <string name="update_downloading">Ladataan päivitystä…</string>
   <string name="unpin_from_sidebar">Poista sivuvalikosta</string>
   <string name="player_show_ending_time">Näytä loppuaika</string>
   <string name="disable_screensaver">Älä käytä näytönsäästäjää</string>

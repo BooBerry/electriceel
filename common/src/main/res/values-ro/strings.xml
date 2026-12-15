@@ -727,6 +727,8 @@
   <string name="finish_on_disconnect">Închideți aplicația după deconectarea telefonului/tabletei</string>
   <string name="update_error">Eroare de actualizare</string>
   <string name="update_try_again_later">încercați din nou mai târziu</string>
+  <string name="update_not_enough_space">Spațiu insuficient pentru actualizare: %1$s liberi, necesari circa %2$s. Eliberați spațiu.</string>
+  <string name="update_downloading">Se descarcă actualizarea…</string>
   <string name="disable_screensaver">Dezactivați economizatorul de ecran</string>
   <string name="description_not_found">Descrierea nu a fost găsită</string>
   <string name="proxy_port_hint">Port proxy</string>

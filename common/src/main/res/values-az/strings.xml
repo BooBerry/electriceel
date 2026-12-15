@@ -731,6 +731,8 @@
     <string name="finish_on_disconnect">Telefonun/planşetin bağlantısı kəsildikdən sonra tətbiqi bağla</string>
     <string name="update_error">Yeniləmə xətası</string>
     <string name="update_try_again_later">sonra yenidən cəhd edin</string>
+    <string name="update_not_enough_space">Yeniləmə üçün yaddaş çatmır: %1$s boşdur, təxminən %2$s lazımdır. Yer boşaldın və yenidən cəhd edin.</string>
+    <string name="update_downloading">Yeniləmə endirilir…</string>
     <string name="hide_shorts_from_search">Axtarış nəticələrindən Shortsları gizlət</string>
     <string name="hide_shorts_history">Shorts tarixçəsini gizlət</string>
     <string name="hide_shorts_from_sports">Shorts-ları İdman bölməsindən gizlət</string>

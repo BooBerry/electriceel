@@ -3,6 +3,8 @@ package com.liskovsoft.smartyoutubetv2.common.diagnostics;
 import android.content.Context;
 
 import com.google.android.exoplayer2.source.sabr.parser.parts.PoTokenStatusSabrPart.PoTokenStatus;
+import com.liskovsoft.appupdatechecker2.InstallSpace;
+import com.liskovsoft.appupdatechecker2.NotEnoughSpaceException;
 import com.liskovsoft.appupdatechecker2.UpdateCheckException;
 import com.liskovsoft.googlecommon.common.helpers.ConnectionErrors;
 import com.liskovsoft.mediaserviceinterfaces.oauth.Account;
@@ -199,6 +201,9 @@ public class DiagnosticsContractTest {
         assertTrue(failures.toString().contains("\"connectionError\":\"" + ConnectionErrors.NO_ADDRESS + "\""));
         assertTrue(failures.toString().contains("\"retryInMs\":20000"));
         assertTrue(failures.toString().contains("\"version\":\"32.90.1\""));
+        // An install refused for want of storage: the storage's numbers
+        assertTrue(failures.toString().contains("\"trigger\":\"" + UpdateErrors.TRIGGER_INSTALL + "\""));
+        assertTrue(failures.toString().contains("\"space\":{\"apkBytes\":43095571"));
     }
 
     /**
@@ -568,6 +573,12 @@ public class DiagnosticsContractTest {
                 Collections.singletonList(new UpdateCheckException.Try("https://github.com/app.apk", 60_000, 200,
                         "application/vnd.android.package-archive", 5_000_000, null, new IllegalStateException("Cut after 60 s"))), "32.90.1"),
                 UpdateErrors.TRIGGER_MANUAL, 2, 20_000, true).record();
+        // Install update refused: 37 MiB free, all of it in the system's reserve
+        InstallSpace.useForTesting(new InstallSpace.Disk(37L * 1024 * 1024, 6_240_665_600L, 0));
+        InstallSpace space = InstallSpace.forInstall(getContext(), 43_095_571, 21_068_332);
+        InstallSpace.useForTesting(null);
+        UpdateErrors.create(getContext(), new UpdateCheckException(UpdateCheckException.STAGE_INSTALL, "Not enough space to install the update",
+                Collections.emptyList(), "32.97", new NotEnoughSpaceException(space)), UpdateErrors.TRIGGER_INSTALL, 1, -1, true).record();
 
         FormatAttempts.end(getContext());
     }

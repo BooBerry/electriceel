@@ -712,6 +712,8 @@
   <string name="finish_on_disconnect">Затваряне на приложението след изключване на телефона/таблета</string>
   <string name="update_error">Грешка при актуализиране</string>
   <string name="update_try_again_later">опитайте отново по-късно</string>
+  <string name="update_not_enough_space">Няма място за актуализацията: свободни %1$s, нужни около %2$s. Освободете място и опитайте отново.</string>
+  <string name="update_downloading">Изтегля се актуализацията…</string>
   <string name="proxy_test_btn">Тест</string>
   <string name="disable_screensaver">Изключване на скрийнсейвъра</string>
   <string name="description_not_found">Описание не е намерено</string>

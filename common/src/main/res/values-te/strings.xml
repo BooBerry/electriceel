@@ -732,6 +732,8 @@
     <string name="finish_on_disconnect">ఫోన్/టాబ్లెట్ డిస్‌కనెక్ట్ చేసిన తర్వాత యాప్‌ను మూసివేయండి</string>
     <string name="update_error">నవీకరణ లోపం</string>
     <string name="update_try_again_later">తర్వాత మళ్లీ ప్రయత్నించండి</string>
+    <string name="update_not_enough_space">నవీకరణకు తగినంత స్థలం లేదు: %1$s ఖాళీ, సుమారు %2$s అవసరం. స్థలం ఖాళీ చేసి మళ్లీ ప్రయత్నించండి.</string>
+    <string name="update_downloading">నవీకరణ డౌన్‌లోడ్ అవుతోంది…</string>
     <string name="hide_shorts_from_search">శోధన ఫలితాల నుండి షార్ట్స్‌ను దాచండి</string>
     <string name="hide_shorts_history">షార్ట్స్ చరిత్రను దాచండి</string>
     <string name="hide_shorts_from_sports">క్రీడల నుండి షార్ట్స్‌ను దాచండి</string>

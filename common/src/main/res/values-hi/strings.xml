@@ -552,6 +552,8 @@
   <string name="disable_screensaver">स्क्रीन सेवर बंद</string>
   <string name="update_error">अद्यतन त्रुटि</string>
   <string name="update_try_again_later">बाद में फिर से कोशिश करें</string>
+  <string name="update_not_enough_space">अद्यतन के लिए पर्याप्त जगह नहीं है: %1$s खाली, लगभग %2$s चाहिए। जगह खाली करें और फिर से कोशिश करें।</string>
+  <string name="update_downloading">अद्यतन डाउनलोड हो रहा है…</string>
   <string name="finish_on_disconnect">फोन डिस्कनेक्ट होने पर एप बंद करे</string>
   <string name="hide_shorts_from_home">होम से शॉर्ट्स छुपाए</string>
   <string name="hide_non_gaming_from_gaming">गेमिंग से गैर-गेमिंग वीडियो छिपाएँ</string>

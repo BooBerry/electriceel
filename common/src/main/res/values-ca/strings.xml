@@ -700,6 +700,8 @@
   <string name="finish_on_disconnect">Finalitzeu l\'aplicació després de desconnectar el telèfon/tauleta</string>
   <string name="update_error">	Error d\'actualització</string>
   <string name="update_try_again_later">torneu-ho a provar més tard</string>
+  <string name="update_not_enough_space">Falta espai per a l\'actualització: %1$s lliures, en calen uns %2$s. Allibereu espai i torneu-hi.</string>
+  <string name="update_downloading">S\'està baixant l\'actualització…</string>
   <string name="disable_screensaver">Desactiva l\'estalvi de pantalla</string>
   <string name="description_not_found">No s\'ha trobat la descripció</string>
   <string name="proxy_port_hint">Port proxy</string>

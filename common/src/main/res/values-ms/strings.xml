@@ -734,6 +734,8 @@
     <string name="finish_on_disconnect">Tutup aplikasi selepas memutuskan sambungan telefon/tablet</string>
     <string name="update_error">Ralat kemas kini</string>
     <string name="update_try_again_later">cuba lagi nanti</string>
+    <string name="update_not_enough_space">Storan tidak cukup untuk kemas kini: %1$s kosong, perlu kira-kira %2$s. Kosongkan ruang.</string>
+    <string name="update_downloading">Memuat turun kemas kini…</string>
     <string name="hide_shorts_from_search">Sembunyikan Shorts daripada hasil carian</string>
     <string name="hide_shorts_history">Sembunyikan Sejarah Shorts</string>
     <string name="hide_shorts_from_sports">Sembunyikan Shorts daripada Sukan</string>

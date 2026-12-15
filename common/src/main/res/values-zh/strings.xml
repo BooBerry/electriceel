@@ -719,6 +719,8 @@
   <string name="finish_on_disconnect">手机/平板断开连接后关闭应用</string>
   <string name="update_error">更新错误</string>
   <string name="update_try_again_later">请稍后重试</string>
+  <string name="update_not_enough_space">存储空间不足，无法更新：可用 %1$s，约需 %2$s。请释放空间后重试。</string>
+  <string name="update_downloading">正在下载更新…</string>
   <string name="disable_screensaver">禁用屏保</string>
   <string name="description_not_found">未找到视频描述</string>
   <string name="proxy_port_hint">代理端口</string>

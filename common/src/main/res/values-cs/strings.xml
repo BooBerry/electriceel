@@ -739,6 +739,8 @@
     <string name="finish_on_disconnect">Ukončit aplikaci, když se telefon/tablet odpojí</string>
     <string name="update_error">Chyba aktualizace</string>
     <string name="update_try_again_later">zkuste to později</string>
+    <string name="update_not_enough_space">Pro aktualizaci není dost místa: volno %1$s, potřeba asi %2$s. Uvolněte místo a zkuste to znovu.</string>
+    <string name="update_downloading">Stahuje se aktualizace…</string>
     <string name="hide_shorts_from_search">Skrýt Shorts z výsledků vyhledávání</string>
     <string name="hide_shorts_history">Skrýt historii Shorts</string>
     <string name="hide_shorts_from_sports">Skrýt Shorts ze Sportů</string>

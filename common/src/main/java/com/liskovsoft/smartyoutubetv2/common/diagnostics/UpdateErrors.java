@@ -9,6 +9,8 @@ import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 
 import com.liskovsoft.appupdatechecker2.AppUpdateCheckerListener;
+import com.liskovsoft.appupdatechecker2.InstallSpace;
+import com.liskovsoft.appupdatechecker2.NotEnoughSpaceException;
 import com.liskovsoft.appupdatechecker2.UpdateCheckException;
 import com.liskovsoft.googlecommon.common.helpers.ConnectionErrors;
 
@@ -23,7 +25,8 @@ import org.json.JSONObject;
  * Its details have each URL tried and what came back from it: the server's answer (HTTP code, content type, bytes, and the start of a
  * body that wasn't what was asked for, e.g. a captive portal's page), or the exception, with whether it was the connection's (see
  * ConnectionErrors). The device's state at the time has its network and how long it had been up: a check at startup on a TV box that
- * just booted can run before its network is up.
+ * just booted can run before its network is up.<br/>
+ * An update refused for want of storage, its download or its install (see InstallSpace), has the storage's numbers (space).
  */
 public final class UpdateErrors {
     public static final String KIND_UPDATE_ERROR = "update_error";
@@ -35,6 +38,11 @@ public final class UpdateErrors {
      * The user's Check for updates: tried again twice, then the user is told it failed
      */
     public static final String TRIGGER_MANUAL = "manual";
+    /**
+     * The user's Install update, refused before the installer was asked: no room for its copies of the apk (see InstallSpace). The
+     * user is told.
+     */
+    public static final String TRIGGER_INSTALL = "install";
     /**
      * Of an exception's causes, as a failure's (see PlayerFailure#error)
      */
@@ -56,8 +64,8 @@ public final class UpdateErrors {
     /**
      * When it's a failure (see #isFailure). Never throws: it's recorded while the check's error is handled.
      *
-     * @param trigger TRIGGER_STARTUP or TRIGGER_MANUAL
-     * @param attempt of a manual check, 1 for its first, 2 and 3 for its retries; 1 for a check at startup
+     * @param trigger TRIGGER_STARTUP, TRIGGER_MANUAL or TRIGGER_INSTALL
+     * @param attempt of a manual check, 1 for its first, 2 and 3 for its retries; 1 for a check at startup and an install
      * @param retryInMs when it's tried again, -1 when it isn't: a manual check's last attempt is told to the user
      */
     public static void record(Context context, @Nullable Exception error, String trigger, int attempt, long retryInMs) {
@@ -106,7 +114,40 @@ public final class UpdateErrors {
             failure.detail("tries", buildTries(((UpdateCheckException) error)));
         }
 
+        NotEnoughSpaceException noSpace = NotEnoughSpaceException.find(error);
+
+        if (noSpace != null) {
+            failure.detail("space", buildSpace(noSpace.getSpace()));
+        }
+
         return failure;
+    }
+
+    /**
+     * Of /data, as the update was refused (see InstallSpace), in bytes: the apk, the copies of it to be written, its native libraries
+     * the install counts (0 before its download), what was free, the system's sum of what could be written (Android 8+), the free
+     * space needed and the storage's size
+     */
+    private static JSONObject buildSpace(InstallSpace space) {
+        JSONObject result = new JSONObject();
+
+        try {
+            result.put("apkBytes", space.getApkBytes());
+            result.put("copies", space.getCopies());
+            result.put("libBytes", space.getLibBytes());
+            result.put("freeBytes", space.getFreeBytes());
+
+            if (space.getAllocatableBytes() >= 0) {
+                result.put("allocatableBytes", space.getAllocatableBytes());
+            }
+
+            result.put("neededBytes", space.getNeededBytes());
+            result.put("totalBytes", space.getTotalBytes());
+        } catch (JSONException e) {
+            throw new IllegalStateException(e);
+        }
+
+        return result;
     }
 
     private static JSONArray buildTries(UpdateCheckException error) {

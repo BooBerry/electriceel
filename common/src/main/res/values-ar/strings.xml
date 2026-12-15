@@ -706,6 +706,8 @@
   <string name="finish_on_disconnect">أغلق التطبيق بعد فصل الجوّال/الجهاز اللوحي</string>
   <string name="update_error">خطأ في التحديث</string>
   <string name="update_try_again_later">حاول مرة أخرى لاحقًا</string>
+  <string name="update_not_enough_space">لا توجد مساحة كافية للتحديث: %1$s متاحة، والمطلوب نحو %2$s. أفرغ بعض المساحة وحاول مرة أخرى.</string>
+  <string name="update_downloading">جارٍ تنزيل التحديث…</string>
   <string name="disable_screensaver">تعطيل شاشة التوقف</string>
   <string name="player_ok_button_behavior">وظيفة زر OK</string>
   <string name="content_block_notify_toast">الإشعار</string>

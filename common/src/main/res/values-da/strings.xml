@@ -695,6 +695,8 @@
   <string name="finish_on_disconnect">Luk Electric Eel efter at have afbrudt telefonen/tabletten</string>
   <string name="update_error">Opdateringsfejl</string>
   <string name="update_try_again_later">prøv igen senere</string>
+  <string name="update_not_enough_space">Ikke nok lagerplads til opdateringen: %1$s ledig, cirka %2$s kræves. Frigør plads, og prøv igen.</string>
+  <string name="update_downloading">Downloader opdateringen…</string>
   <string name="disable_screensaver">Deaktiver pauseskærm</string>
   <string name="color_scheme_blue">Blå</string>
   <string name="unlock_high_bitrate_audio_formats">Lås op for høj bitrate på mp4a-formater</string>

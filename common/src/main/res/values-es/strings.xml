@@ -703,6 +703,8 @@
   <string name="finish_on_disconnect">Finalizar la aplicación después de desconectar el teléfono/tableta</string>
   <string name="update_error">Error de actualización</string>
   <string name="update_try_again_later">inténtalo más tarde</string>
+  <string name="update_not_enough_space">Falta espacio para la actualización: %1$s libres, se necesitan unos %2$s. Libera espacio.</string>
+  <string name="update_downloading">Descargando la actualización…</string>
   <string name="disable_screensaver">Desactivar salvapantallas</string>
   <string name="description_not_found">Descripción no encontrada</string>
   <string name="proxy_port_hint">Puerto Proxy</string>

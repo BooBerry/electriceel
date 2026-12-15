@@ -726,6 +726,8 @@
   <string name="finish_on_disconnect">Voltooi de app nadat de telefoon/tablet is losgekoppeld</string>
   <string name="update_error">Update fout</string>
   <string name="update_try_again_later">probeer het later opnieuw</string>
+  <string name="update_not_enough_space">Te weinig ruimte voor de update: %1$s vrij, ongeveer %2$s nodig. Maak ruimte vrij en probeer opnieuw.</string>
+  <string name="update_downloading">Update downloaden…</string>
   <string name="disable_screensaver">Schermbeveiliging uitschakelen</string>
   <string name="description_not_found">Beschrijving niet gevonden</string>
   <string name="proxy_port_hint">Proxy poort</string>

@@ -744,6 +744,8 @@
     <string name="finish_on_disconnect">Lukk appen etter å ha koblet fra telefonen/nettbrettet</string>
     <string name="update_error">Oppdateringsfeil</string>
     <string name="update_try_again_later">prøv igjen senere</string>
+    <string name="update_not_enough_space">Ikke nok plass til oppdateringen: %1$s ledig, omtrent %2$s trengs. Frigjør plass og prøv igjen.</string>
+    <string name="update_downloading">Laster ned oppdateringen…</string>
     <string name="hide_shorts_from_search">Skjul Shorts fra søkeresultatet</string>
     <string name="hide_shorts_history">Skjul Shorts-historikk</string>
     <string name="hide_shorts_from_sports">Skjul Shorts i Sport</string>

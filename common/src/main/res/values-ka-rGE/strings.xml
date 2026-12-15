@@ -734,6 +734,8 @@
   <string name="finish_on_disconnect">აპლიკაციის დასრულება ტელეფონის/პლანშეტის გათიშვის შემდეგ</string>
   <string name="update_error">განახლების შეცდომა</string>
   <string name="update_try_again_later">სცადეთ მოგვიანებით</string>
+  <string name="update_not_enough_space">განახლებას ადგილი არ ჰყოფნის: თავისუფალია %1$s, საჭიროა დაახლ. %2$s. გაათავისუფლეთ ადგილი.</string>
+  <string name="update_downloading">განახლება იტვირთება…</string>
   <string name="hide_shorts_from_search">shorts-ის დამალვა ძებნიდან</string>
   <string name="hide_shorts_history">Shorts-ის ისტორიის დამალვა</string>
   <string name="hide_shorts_from_sports">Shorts-ის დამალვა სპორტიდან</string>

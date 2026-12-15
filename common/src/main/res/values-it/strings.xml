@@ -731,6 +731,8 @@
     <string name="finish_on_disconnect">Chiudi l\'app dopo aver scollegato il telefono/tablet</string>
     <string name="update_error">Errore di aggiornamento</string>
     <string name="update_try_again_later">riprova più tardi</string>
+    <string name="update_not_enough_space">Spazio insufficiente per l\'aggiornamento: %1$s liberi, servono circa %2$s. Libera spazio e riprova.</string>
+    <string name="update_downloading">Download dell\'aggiornamento in corso…</string>
     <string name="hide_shorts_from_search">Nascondi i video brevi dal risultato della ricerca</string>
     <string name="hide_shorts_history">Nascondi la cronologia dei video brevi</string>
     <string name="hide_shorts_from_sports">Nascondi i video brevi da Sport</string>

@@ -727,6 +727,8 @@
     <string name="finish_on_disconnect">スマートフォンまたはタブレットから切断時にアプリを終了</string>
     <string name="update_error">更新エラー</string>
     <string name="update_try_again_later">後でもう一度お試しください</string>
+    <string name="update_not_enough_space">空き容量が不足しています（空き %1$s、必要 約 %2$s）。容量を空けてから再度お試しください。</string>
+    <string name="update_downloading">更新をダウンロードしています…</string>
     <string name="hide_shorts_from_search">検索結果からショートを非表示</string>
     <string name="hide_shorts_history">ショートの履歴を非表示</string>
     <string name="hide_shorts_from_sports">スポーツからショートを非表示</string>

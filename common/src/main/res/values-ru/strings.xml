@@ -735,6 +735,8 @@
     <string name="finish_on_disconnect">Завершать приложение после отключения телефона/планшета</string>
     <string name="update_error">Ошибка обновления</string>
     <string name="update_try_again_later">попробуйте позже</string>
+    <string name="update_not_enough_space">Мало места для обновления: свободно %1$s, нужно около %2$s. Освободите место и попробуйте снова.</string>
+    <string name="update_downloading">Загрузка обновления…</string>
     <string name="hide_shorts_from_search">Скрывать shorts из Поиска</string>
     <string name="hide_shorts_history">Скрывать историю Shorts</string>
     <string name="hide_shorts_from_sports">Скрывать Shorts из Спорта</string>

@@ -723,6 +723,8 @@
   <string name="finish_on_disconnect">Mbyll aplikacionin pasi të kesh shkëputur telefonin tënd</string>
   <string name="update_error">Gabim përditësimi</string>
   <string name="update_try_again_later">provo sërish më vonë</string>
+  <string name="update_not_enough_space">Nuk ka hapësirë për përditësimin: %1$s të lira, nevojiten rreth %2$s. Liro hapësirë dhe provo sërish.</string>
+  <string name="update_downloading">Po shkarkohet përditësimi…</string>
   <string name="disable_screensaver">Çaktivizo mbrojtësin e ekranit</string>
   <string name="description_not_found">Përshkrimi nuk u gjet</string>
   <string name="proxy_port_hint">Porta e ndërmjetësit</string>

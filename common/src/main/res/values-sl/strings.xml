@@ -792,6 +792,8 @@
   <string name="data_api_key_fails">Ključ YouTube Data API ne deluje: %s</string>
   <string name="update_error">Napaka pri posodobitvi</string>
   <string name="update_try_again_later">poskusi znova pozneje</string>
+  <string name="update_not_enough_space">Za posodobitev ni dovolj prostora: prosto %1$s, potrebno približno %2$s. Sprosti prostor in poskusi.</string>
+  <string name="update_downloading">Prenašanje posodobitve…</string>
   <string name="hide_shorts_from_search">Skrij Shorts iz rezultatov iskanja</string>
   <string name="hide_shorts_history">Skrij zgodovino Shorts</string>
   <string name="hide_shorts_from_sports">Skrij Shorts iz Športa</string>

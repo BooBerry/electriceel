@@ -4,6 +4,7 @@ import android.content.Context;
 
 import com.liskovsoft.appupdatechecker2.AppUpdateChecker;
 import com.liskovsoft.appupdatechecker2.AppUpdateCheckerListener;
+import com.liskovsoft.appupdatechecker2.InstallSpace;
 import com.liskovsoft.appupdatechecker2.UpdateCheckException;
 import com.liskovsoft.googlecommon.common.helpers.ConnectionErrors;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
@@ -22,6 +23,7 @@ import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowLooper;
 
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -45,6 +47,11 @@ import static org.junit.Assert.assertTrue;
 @Config(sdk = 28)
 public class UpdateErrorsTest {
     private static final String MANIFEST_URL = "https://raw.githubusercontent.com/cygnusx-1-org/electriceel/master/updates/electriceel_stable.json";
+    private static final long MIB = 1024 * 1024;
+    /**
+     * Of Android_TV_11, where the room an update needs was measured (see InstallSpace): 5 % of it is the system's reserve
+     */
+    private static final long DATA = 6_240_665_600L;
     @Rule
     public TemporaryFolder mFolder = new TemporaryFolder();
     private int mSavedEngine;
@@ -57,6 +64,8 @@ public class UpdateErrorsTest {
         mSavedEngine = PlayerTweaksData.instance(getContext()).getPlayerDataSource();
         PlayerTweaksData.instance(getContext()).setPlayerDataSource(PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP);
         mServer = new Server();
+        // Room for the apks: the download asks the storage before it begins (see AppDownloader), and Robolectric's isn't a device's
+        InstallSpace.useForTesting(new InstallSpace.Disk(32L * 1024 * MIB, 64L * 1024 * MIB, 16L * 1024 * MIB));
     }
 
     @After
@@ -65,6 +74,7 @@ public class UpdateErrorsTest {
         Scrubber.setProxyHost(null);
         PlayerFailureLog.useForTesting(null);
         PlayerTweaksData.instance(getContext()).setPlayerDataSource(mSavedEngine);
+        InstallSpace.useForTesting(null);
     }
 
     @Test
@@ -317,6 +327,53 @@ public class UpdateErrorsTest {
         JSONObject aTry = details.getJSONArray("tries").getJSONObject(0);
         assertEquals(1_100_000, aTry.getLong("bytes"));
         assertEquals(Collections.singletonList("IllegalStateException: not an apk: 1100000 bytes"), strings(aTry.getJSONArray("error")));
+    }
+
+    /**
+     * No room for the apk and the installer's copies of it (SmartTube #6654): refused before its body is read, nothing written, and the
+     * other server not asked (it's the same storage). The details have the storage's numbers.
+     */
+    @Test
+    public void anApkWithoutRoomIsntDownloaded() throws Exception {
+        // Where it's downloaded to (see AppDownloader#APK_DIR)
+        File apkFile = new File(new File(getContext().getNoBackupFilesDir(), "updates"), "update.apk");
+        apkFile.delete();
+        // 37 MiB free, all of it in the system's reserve: the system says 0 can be written
+        InstallSpace.useForTesting(new InstallSpace.Disk(37 * MIB, DATA, 0));
+        byte[] apk = new byte[1_100_000];
+        mServer.respond("/m.json", 200, "application/json", "{\"package\": {\"downloadUrlList\": [\"" + mServer.url("/a.apk") + "\", \"" +
+                mServer.url("/b.apk") + "\"]}, \"999.0.0\": {\"versionCode\": 9999, \"changelog\": [\"New\"]}}");
+        mServer.respond("/a.apk", 200, "application/vnd.android.package-archive", apk);
+        mServer.respond("/b.apk", 200, "application/vnd.android.package-archive", apk);
+
+        UpdateCheckException error = check(mServer.url("/m.json"));
+        JSONObject details = UpdateErrors.create(getContext(), error, UpdateErrors.TRIGGER_MANUAL, 1, -1, true)
+                .toJson(1_000, "1", 1, 1).getJSONObject("details");
+
+        assertEquals("Not enough space for the update", error.getMessage());
+        assertEquals(UpdateCheckException.STAGE_APK, details.getString("stage"));
+        assertEquals("999.0.0", details.getString("version"));
+        JSONArray tries = details.getJSONArray("tries");
+        assertEquals(1, tries.length());
+        JSONObject aTry = tries.getJSONObject(0);
+        assertEquals(mServer.scrubbedUrl("/a.apk"), aTry.getString("url"));
+        assertEquals(200, aTry.getInt("httpCode"));
+        assertFalse(aTry.has("bytes"));
+        assertTrue(aTry.getJSONArray("error").getString(0),
+                aTry.getJSONArray("error").getString(0).startsWith("NotEnoughSpaceException: Not enough space: "));
+        assertFalse(apkFile.exists());
+
+        JSONObject space = details.getJSONObject("space");
+        assertEquals(1_100_000, space.getLong("apkBytes"));
+        // The download and the installer's 2 (Android 8 to 13)
+        assertEquals(3, space.getInt("copies"));
+        // Not known before the download: the check before the install counts them
+        assertEquals(0, space.getLong("libBytes"));
+        assertEquals(37 * MIB, space.getLong("freeBytes"));
+        assertEquals(0, space.getLong("allocatableBytes"));
+        // The copies and the reserve, 5 % of DATA
+        assertEquals(3 * 1_100_000 + 312_033_280, space.getLong("neededBytes"));
+        assertEquals(DATA, space.getLong("totalBytes"));
     }
 
     /**

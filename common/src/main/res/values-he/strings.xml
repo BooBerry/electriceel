@@ -738,6 +738,8 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="finish_on_disconnect">סגירת היישום לאחר ניתוק הטלפון/טאבלט</string>
     <string name="update_error">שגיאת עדכון</string>
     <string name="update_try_again_later">יש לנסות שוב מאוחר יותר</string>
+    <string name="update_not_enough_space">אין מספיק מקום לעדכון: %1$s פנויים, נדרשים בערך %2$s. יש לפנות מקום ולנסות שוב.</string>
+    <string name="update_downloading">העדכון בהורדה…</string>
     <string name="hide_shorts_from_search">הסתרת Shorts מתוצאת החיפוש</string>
     <string name="hide_shorts_history">הסתרת היסטוריית Shorts</string>
     <string name="hide_shorts_from_sports">הסתרת Shorts מספורט</string>

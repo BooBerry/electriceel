@@ -730,6 +730,8 @@
     <string name="finish_on_disconnect">App nach dem Trennen des Telefons/Tablets beenden</string>
     <string name="update_error">Update-Fehler</string>
     <string name="update_try_again_later">versuchen Sie es später erneut</string>
+    <string name="update_not_enough_space">Zu wenig Speicher für das Update: %1$s frei, etwa %2$s nötig. Speicher freigeben und neu versuchen.</string>
+    <string name="update_downloading">Update wird heruntergeladen…</string>
     <string name="hide_shorts_from_search">Shorts im Suchergebnis ausblenden</string>
     <string name="hide_shorts_history">Shorts-Verlauf ausblenden</string>
     <string name="hide_shorts_from_sports">Shorts in Sport ausblenden</string>

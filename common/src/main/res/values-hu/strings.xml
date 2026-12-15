@@ -701,6 +701,8 @@
   <string name="finish_on_disconnect">Az alkalmazás bezárása a telefon/táblagép leválasztása után</string>
   <string name="update_error">Frissítési hiba!</string>
   <string name="update_try_again_later">próbálja újra később</string>
+  <string name="update_not_enough_space">Kevés a tárhely a frissítéshez: %1$s szabad, kb. %2$s kell. Szabadítson fel helyet, és próbálja újra.</string>
+  <string name="update_downloading">A frissítés letöltése…</string>
   <string name="disable_screensaver">Képernyővédő tiltása</string>
   <string name="description_not_found">Leírás nem található</string>
   <string name="proxy_port_hint">Proxy portja</string>

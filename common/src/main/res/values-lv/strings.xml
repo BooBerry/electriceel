@@ -734,6 +734,8 @@
     <string name="finish_on_disconnect">Aizvērt lietotni pēc tālruņa/planšetdatora atvienošanas</string>
     <string name="update_error">Atjaunināšanas kļūda</string>
     <string name="update_try_again_later">mēģiniet vēlreiz vēlāk</string>
+    <string name="update_not_enough_space">Atjauninājumam trūkst vietas: brīvi %1$s, vajag aptuveni %2$s. Atbrīvojiet vietu un mēģiniet vēlreiz.</string>
+    <string name="update_downloading">Lejupielādē atjauninājumu…</string>
     <string name="hide_shorts_from_search">Paslēpt Shorts no meklēšanas rezultātiem</string>
     <string name="hide_shorts_history">Paslēpt Shorts vēsturi</string>
     <string name="hide_shorts_from_sports">Paslēpt Shorts sadaļā Sports</string>

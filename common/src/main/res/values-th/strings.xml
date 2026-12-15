@@ -691,6 +691,8 @@
     <string name="finish_on_disconnect">ปิดแอปเมื่อยกเลิกการเชื่อมโยงกับโทรศัพท์</string>
     <string name="update_error">อัปเดตข้อผิดพลาด</string>
     <string name="update_try_again_later">ลองอีกครั้งในภายหลัง</string>
+    <string name="update_not_enough_space">พื้นที่ไม่พอสำหรับการอัปเดต: ว่าง %1$s ต้องการประมาณ %2$s เพิ่มพื้นที่ว่างแล้วลองอีกครั้ง</string>
+    <string name="update_downloading">กำลังดาวน์โหลดการอัปเดต…</string>
     <string name="disable_screensaver">ปิดภาพพักหน้าจอ</string>
     <string name="not_supported_by_device">อุปกรณ์ไม่รองรับฟีเจอร์นี้</string>
     <string name="video_buffer_size_none">ไม่มี</string>

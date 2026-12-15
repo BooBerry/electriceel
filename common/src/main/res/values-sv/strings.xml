@@ -731,6 +731,8 @@
   <string name="finish_on_disconnect">Stäng appen efter att telefonen/surfplattan har frånkopplats</string>
   <string name="update_error">Uppdateringsfel</string>
   <string name="update_try_again_later">försök igen senare</string>
+  <string name="update_not_enough_space">För lite utrymme för uppdateringen: %1$s ledigt, ungefär %2$s behövs. Frigör utrymme och försök igen.</string>
+  <string name="update_downloading">Laddar ner uppdateringen…</string>
   <string name="hide_shorts_from_search">Dölj Shorts-videor i sökresultat</string>
   <string name="hide_shorts_history">Dölj Shorts-historik</string>
   <string name="hide_shorts_from_sports">Dölj Shorts i Sport</string>
