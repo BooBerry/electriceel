@@ -1014,6 +1014,7 @@
   <string name="hide_watched_from_subscriptions">從訂閱頻道中隱藏已觀看的影片</string>
   <string name="hide_unwanted_content">隱藏內容</string>
   <string name="hide_watched_from_home">從首頁隱藏已觀看的影片</string>
+  <string name="remote_control_dial">在 YouTube 投放清單中顯示 (DIAL)</string>
   <string name="remote_control_permission">背景遙控功能需要「顯示在其他應用程式上層」的權限。</string>
   <string name="login_from_browser">從瀏覽器登入</string>
   <string name="disable_remote_history">使用遙控器時停用觀看紀錄</string>

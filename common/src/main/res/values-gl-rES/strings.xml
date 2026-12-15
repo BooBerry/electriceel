@@ -1057,6 +1057,7 @@
   <string name="hide_opened_videos_desc">Calquera vídeo con progreso, por pouco que sexa, nos feeds. Non na busca, nas canles, Historial, Ver máis tarde, Listas de reprodución nin Os meus vídeos.</string>
   <string name="hide_unwanted_content">Ocultar contido non desexado</string>
   <string name="hide_watched_from_home">Ocultar os vídeos vistos de Inicio</string>
+  <string name="remote_control_dial">Mostrar na lista de emisión de YouTube (DIAL)</string>
   <string name="remote_control_permission">O control remoto en segundo plano require permiso de superposición</string>
   <string name="login_from_browser">Comezar sesión desde o navegador</string>
   <string name="disable_remote_history">Desactivar o historial ao usar o control remoto</string>

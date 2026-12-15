@@ -1115,6 +1115,7 @@
     <string name="hide_opened_videos_desc">Lentlərdə nə qədər az olsa da irəliləyişi olan istənilən video. Axtarış, kanallar, Tarixçə, Sonra izlə, Pleylistlər və Mənim videolarım bölmələrində yox.</string>
     <string name="hide_unwanted_content">Məzmunu gizlət</string>
     <string name="hide_watched_from_home">Əsas səhifədən izlənilmiş videoları gizlət</string>
+    <string name="remote_control_dial">YouTube yayım siyahısında göstər (DIAL)</string>
     <string name="remote_control_permission">Arxa fonda uzaqdan idarəetmə, Üzərində Göstərmə icazəsi tələb edir</string>
     <string name="login_from_browser">Bələdçidən daxil ol</string>
     <string name="disable_remote_history">Uzaqdan idarəetmədən istifadə edərkən tarixçəni söndür</string>

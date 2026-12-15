@@ -1008,6 +1008,7 @@
   <string name="hide_watched_from_subscriptions">Απόκρυψη βίντεο που παρακολουθήσατε από τις Συνδρομές</string>
   <string name="hide_unwanted_content">Απόκρυψη ανεπιθύμητου περιεχομένου</string>
   <string name="hide_watched_from_home">Απόκρυψη βίντεο από την Αρχική</string>
+  <string name="remote_control_dial">Εμφάνιση στη λίστα μετάδοσης του YouTube (DIAL)</string>
   <string name="remote_control_permission">Το τηλεχειριστήριο παρασκηνίου απαιτεί άδεια επικάλυψης</string>
   <string name="login_from_browser">Είσοδος από το πρόγραμμα περιήγησης</string>
   <string name="disable_remote_history">Απενεργοποιήστε το ιστορικό όταν χρησιμοποιείτε τηλεχειριστήριο</string>

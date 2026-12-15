@@ -1063,6 +1063,7 @@
   <string name="hide_opened_videos_desc">هر ویدیویی که پیشرفت تماشا دارد، هرچند اندک، در فیدها. نه در جستجو، کانال‌ها، تاریخچه، تماشا در آینده، فهرست‌های پخش یا ویدیوهای من.</string>
   <string name="hide_unwanted_content">پنهان کردن محتوای ناخواسته</string>
   <string name="hide_watched_from_home">پنهان کردن ویدیوهای تماشا شده از صفحه اصلی</string>
+  <string name="remote_control_dial">نمایش در فهرست پخش یوتیوب (DIAL)</string>
   <string name="remote_control_permission">کنترل از راه دور در پس‌زمینه نیاز به مجوز Overlay دارد</string>
   <string name="login_from_browser">ورود از مرورگر</string>
   <string name="disable_remote_history">غیرفعال کردن تاریخچه هنگام استفاده از کنترل از راه دور</string>

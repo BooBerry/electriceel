@@ -88,6 +88,10 @@ public class VideoStateController extends BasePlayerController {
      */
     private boolean mIsSleepTimerFired;
     /**
+     * A card's preview with its sound keeps the screen on (see showHideScreensaver, releasePreviewScreenHold)
+     */
+    private boolean mIsPreviewHoldingScreen;
+    /**
      * Of the live stream in mLiveSegmentsVideoId: how long its segments are on its timeline (see setLiveSegmentDurationUs), -1 when not
      * known
      */
@@ -201,6 +205,8 @@ public class VideoStateController extends BasePlayerController {
     @Override
     public void onEngineReleased() {
         mIsPlayStatePending = false;
+        releasePreviewScreenHold();
+
         if (getPlayer() == null) {
             return;
         }
@@ -330,8 +336,9 @@ public class VideoStateController extends BasePlayerController {
         mIsStartPlayed = true;
         setPlayEnabled(true);
 
-        // Played again after the sleep timer, e.g. from the phone: the screen is kept on as before
-        if (!isEmbedPlayer()) {
+        // Played again after the sleep timer, e.g. from the phone: the screen is kept on as before. Not by a card's preview without
+        // its sound, which doesn't keep it on (see showHideScreensaver)
+        if (!isEmbedMuted()) {
             allowSleep(false);
         }
 
@@ -930,15 +937,35 @@ public class VideoStateController extends BasePlayerController {
     private void showHideScreensaver(boolean show) {
         ScreensaverManager screensaverManager = getScreensaverManager();
 
-        // Card previews shouldn't keep the screen on
-        if (screensaverManager == null || isEmbedPlayer()) {
+        // Card previews without their sound shouldn't keep the screen on. One with its sound is watched as the player is
+        if (screensaverManager == null || isEmbedMuted()) {
             return;
         }
 
         if (show) {
             screensaverManager.enableChecked();
+            mIsPreviewHoldingScreen = false;
         } else {
             screensaverManager.disableChecked();
+            mIsPreviewHoldingScreen = isEmbedPlayer();
+        }
+    }
+
+    /**
+     * A card's preview with its sound held the screen on while it played (see showHideScreensaver). Stopped before its end with no
+     * key pressed (e.g. its row is loaded again), nothing lets go of it: no pause or end comes, and its card mutes it first (see
+     * ModernVideoCard#stopPreview), so those wouldn't be taken for one that holds it. The screen stayed on till the next key press.
+     */
+    private void releasePreviewScreenHold() {
+        if (!mIsPreviewHoldingScreen) {
+            return;
+        }
+
+        mIsPreviewHoldingScreen = false;
+        ScreensaverManager screensaverManager = getScreensaverManager();
+
+        if (screensaverManager != null) {
+            screensaverManager.enableChecked();
         }
     }
 

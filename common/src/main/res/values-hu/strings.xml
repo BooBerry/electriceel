@@ -1039,6 +1039,7 @@
   <string name="hide_watched_from_home">Megnézett videók elrejtése a Főoldalról</string>
   <string name="login_from_browser">Bejelentkezés böngészőből</string>
   <string name="disable_remote_history">Előzmények kikapcsolása távvezérlő használatakor</string>
+  <string name="remote_control_dial">Megjelenítés a YouTube-casting listában (DIAL)</string>
   <string name="remote_control_permission">A háttérben való távvezérléshez átfedés-engedély szükséges</string>
   <string name="keyboard_fix">Megakadályozza a billentyűzet megjelenítését az OK gomb megnyomásával (G20s és egyebek)</string>
   <string name="hide_shorts_channel">Rövid klipek elrejtése a Csatornák menüből</string>
