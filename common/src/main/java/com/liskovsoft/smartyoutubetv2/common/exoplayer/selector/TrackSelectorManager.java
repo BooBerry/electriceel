@@ -671,6 +671,7 @@ public class TrackSelectorManager implements TrackSelectorCallback {
     @Nullable
     private MediaTrack findAutoQuality(Renderer renderer) {
         List<MediaTrack> tracks = new ArrayList<>();
+        List<MediaTrack> all = new ArrayList<>();
 
         for (MediaTrack[] group : renderer.mediaTracks) {
             if (group == null) {
@@ -678,14 +679,25 @@ public class TrackSelectorManager implements TrackSelectorCallback {
             }
 
             for (MediaTrack track : group) {
-                if (track != null && track.format != null && !hasPlaybackGlitch(track) && Utils.isFormatSupported(track)) {
+                if (track == null || track.format == null) {
+                    continue;
+                }
+
+                all.add(track);
+
+                if (!hasPlaybackGlitch(track) && Utils.isFormatSupported(track)) {
                     tracks.add(track);
                 }
             }
         }
 
-        return AutoQuality.pick(tracks, AutoQuality.getMaxSize(mContext), DeviceCapabilities.isHdrDisplay(mContext),
-                PlayerData.instance(mContext).getAutoCodecOrder());
+        int maxSize = AutoQuality.getMaxSize(mContext);
+        boolean isHdrDisplay = DeviceCapabilities.isHdrDisplay(mContext);
+        int codecOrder = PlayerData.instance(mContext).getAutoCodecOrder();
+        MediaTrack auto = AutoQuality.pick(tracks, maxSize, isHdrDisplay, codecOrder);
+
+        // FIX: none the device is known to play: the best of them all, not none (no video: sound over a black screen)
+        return auto != null ? auto : AutoQuality.pick(all, maxSize, isHdrDisplay, codecOrder);
     }
 
     private void applyOverride(int rendererIndex) {

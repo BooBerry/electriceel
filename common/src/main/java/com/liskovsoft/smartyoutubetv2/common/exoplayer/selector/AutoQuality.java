@@ -52,7 +52,8 @@ public final class AutoQuality {
 
     /**
      * @param maxSize the longest side the display shows, -1 for no limit
-     * @return the best of the tracks, the smallest when none fits the display, null for none
+     * @return the best of the tracks, the smallest when none fits the display, one of unknown size when none has one (FIX: none left
+     * the video renderer without a track: sound over a black screen), null for none
      */
     @Nullable
     public static MediaTrack pick(@Nullable Iterable<MediaTrack> tracks, int maxSize, boolean isHdrDisplay, int codecOrder) {
@@ -62,9 +63,18 @@ public final class AutoQuality {
 
         MediaTrack best = null;
         MediaTrack smallest = null;
+        MediaTrack unsized = null;
 
         for (MediaTrack track : tracks) {
-            if (track == null || track.format == null || getSize(track.format) <= 0) {
+            if (track == null || track.format == null) {
+                continue;
+            }
+
+            if (getSize(track.format) <= 0) {
+                if (unsized == null) {
+                    unsized = track;
+                }
+
                 continue;
             }
 
@@ -81,7 +91,7 @@ public final class AutoQuality {
             }
         }
 
-        return best != null ? best : smallest;
+        return best != null ? best : smallest != null ? smallest : unsized;
     }
 
     /**

@@ -77,6 +77,17 @@ public class AutoQualityTest {
         assertFalse(AutoQuality.isAuto(FormatItem.VIDEO_4K_VP9_60));
     }
 
+    /**
+     * No size known of any: one of them, not none (none left the video without a track: sound over a black screen)
+     */
+    @Test
+    public void oneOfUnknownSizeRatherThanNone() {
+        MediaTrack unsized = track("999", "vp09.00.51.08", Format.NO_VALUE, Format.NO_VALUE, 30, 5_000_000);
+        assertSame(unsized, pick(Collections.singletonList(unsized), -1, false, AutoQuality.ORDER_AV1_VP9_AVC));
+        // A known size first
+        assertSame(VP9_1080P60, pick(Arrays.asList(unsized, VP9_1080P60), -1, false, AutoQuality.ORDER_AV1_VP9_AVC));
+    }
+
     private static MediaTrack pick(List<MediaTrack> tracks, int maxSize, boolean isHdrDisplay, int order) {
         return AutoQuality.pick(tracks, maxSize, isHdrDisplay, order);
     }
