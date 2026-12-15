@@ -9,6 +9,7 @@ import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.misc.WeakHashSet;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.HeapContents;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -20,6 +21,12 @@ import java.util.concurrent.CopyOnWriteArrayList;
 
 public class VideoGroupObjectAdapter extends ObjectAdapter {
     private static final WeakHashSet<VideoGroupObjectAdapter> sAdapterRegistry = new WeakHashSet<>();
+
+    static {
+        // The rows alive are part of what the heap holds: told with a failure (see HeapContents)
+        HeapContents.setRows(VideoGroupObjectAdapter::countRows);
+    }
+
     private final List<Video> mVideoItems = new ArrayList<>();
     // CopyOnWriteArrayList to fix Fatal Exception: java.lang.ArrayIndexOutOfBoundsException: length=10; index=-1
     private final List<VideoGroup> mVideoGroups = new CopyOnWriteArrayList<>(); // keep groups from being garbage collected
@@ -52,6 +59,20 @@ public class VideoGroupObjectAdapter extends ObjectAdapter {
 
     public VideoGroupObjectAdapter(PresenterSelector presenter) {
         this(null, presenter);
+    }
+
+    /**
+     * The rows of every screen that are still alive, and the videos in them (see HeapContents.Rows). On any thread.
+     */
+    private static int[] countRows() {
+        List<VideoGroupObjectAdapter> adapters = sAdapterRegistry.asList();
+        int videos = 0;
+
+        for (VideoGroupObjectAdapter adapter : adapters) {
+            videos += adapter.size();
+        }
+
+        return new int[]{adapters.size(), videos};
     }
 
     private void initData(VideoGroup videoGroup) {

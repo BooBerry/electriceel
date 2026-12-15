@@ -1147,6 +1147,7 @@
   <string name="amazon_frame_drop_fix">Sửa lỗi giảm khung hình #2</string>
   <string name="amazon_frame_drop_fix_desc">Dành cho các thiết bị Amazon Stick. Cũng có thể hoạt động ở một số thiết bị khác.</string>
   <string name="header_shorts">Shorts</string>
+  <string name="remote_control_dial">Hiển thị trong danh sách truyền của YouTube (DIAL)</string>
   <string name="remote_control_permission">Điều khiển trong nền yêu cầu quyền Vẽ trên ứng dụng khác</string>
   <string name="keyboard_fix">Ngăn việc nút OK vô tình mở bàn phím (G20s và các thiết bị khác)</string>
   <string name="auto_frame_rate_desc">Tùy chọn này loại bỏ hiện tượng giật hình trong các cảnh có chuyển động nhanh, ví dụ như ở các video phát trực tiếp về thể thao</string>

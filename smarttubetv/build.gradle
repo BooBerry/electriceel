@@ -59,8 +59,8 @@ android {
         applicationId "org.cygnusx1.electriceel"
         minSdkVersion project.properties.minSdkVersion
         targetSdkVersion project.properties.targetSdkVersion
-        versionCode 2461
-        versionName "32.80.9.5"
+        versionCode 2487
+        versionName "32.97.1"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField "long", "TIMESTAMP", System.currentTimeMillis() + "L"
 

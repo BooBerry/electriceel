@@ -334,7 +334,8 @@ public class ScreensaverManager {
         }
 
         PlaybackView playbackView = PlaybackPresenter.instance(activity).getView();
-        return playbackView != null && !playbackView.isEmbed() && playbackView.isPlaying();
+        // Not a card's preview without its sound: the screen dims over it, and it doesn't hold the system's screensaver off
+        return playbackView != null && !playbackView.isEmbedMuted() && playbackView.isPlaying();
     }
 
     private long getPosition() {

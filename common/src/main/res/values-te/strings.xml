@@ -1179,6 +1179,7 @@
     <string name="hide_opened_videos_desc">ఫీడ్‌లలో ఎంత కొంచెమైనా పురోగతి ఉన్న ఏ వీడియో అయినా. శోధన, ఛానెల్‌లు, చరిత్ర, తర్వాత చూడండి, ప్లేజాబితాలు లేదా నా వీడియోలలో కాదు.</string>
     <string name="hide_unwanted_content">కంటెంట్‌ను దాచండి</string>
     <string name="hide_watched_from_home">హోమ్ నుండి చూసిన వీడియోలను దాచండి</string>
+    <string name="remote_control_dial">YouTube కాస్ట్ జాబితాలో చూపండి (DIAL)</string>
     <string name="remote_control_permission">బ్యాక్‌గ్రౌండ్ రిమోట్ కంట్రోల్‌కు ఓవర్‌లే అనుమతి అవసరం</string>
     <string name="login_from_browser">బ్రౌజర్ నుండి లాగిన్ చేయండి</string>
     <string name="disable_remote_history">రిమోట్ కంట్రోల్ ఉపయోగిస్తున్నప్పుడు చరిత్రను నిలిపివేయండి</string>

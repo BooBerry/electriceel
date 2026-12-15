@@ -1128,6 +1128,7 @@
     <string name="hide_opened_videos_desc">Orice videoclip cu progres, oricât de mic, în fluxuri. Nu în căutare, canale, Istoric, Vizionează mai târziu, Liste de redare sau Videoclipurile mele.</string>
     <string name="hide_unwanted_content">Ascundeți conținutul nedorit</string>
     <string name="hide_watched_from_home">Ascunde videoclipurile vizionate din Acasă</string>
+    <string name="remote_control_dial">Afișează în lista de proiectare YouTube (DIAL)</string>
     <string name="remote_control_permission">Telecomanda în fundal necesită permisiunea Suprapunere</string>
     <string name="login_from_browser">Conectează-te din browser</string>
     <string name="disable_remote_history">Dezactivați istoricul atunci când utilizați telecomanda</string>
