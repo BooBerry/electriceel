@@ -252,6 +252,29 @@ public class ErrorFixerControllerTest {
         assertEquals(Collections.singletonList("no_playable_video_message"), getActions(events.get(1)));
         assertEquals(1, controller.mReloads.size());
         assertEquals(RuntimeEnvironment.getApplication().getString(R.string.msg_no_playable_video), ShadowToast.getTextOfLatestToast());
+        assertEquals("the client moved to isn't kept for it", 1, controller.mForgottenNoVideoPicks);
+    }
+
+    /**
+     * The next video is loading, the player's formats still the one before's: not this one's failure, nothing retried or told
+     */
+    @Test
+    public void noPlayableVideoOfTheFormatsBeforeIsIgnored() throws Exception {
+        TestController controller = new TestController(video("U_wV-sB0d7s"), "TV");
+        controller.mNextClient = "TV_SAMSUNG";
+        controller.mIsFormatOfVideo = false;
+
+        noPlayableVideo(controller);
+
+        assertEquals(0, controller.mReloads.size());
+        assertNull(ShadowToast.getTextOfLatestToast());
+        assertEquals(0, controller.mForgottenNoVideoPicks);
+
+        // Its own formats came: its first failure asks the next client
+        controller.mIsFormatOfVideo = true;
+        noPlayableVideo(controller);
+
+        assertEquals(1, controller.mReloads.size());
     }
 
     /**
@@ -6624,6 +6647,14 @@ public class ErrorFixerControllerTest {
          */
         private String mNextClient;
         /**
+         * The player's formats are the video's (see VideoLoaderController#isFormatOfVideo)
+         */
+        private boolean mIsFormatOfVideo = true;
+        /**
+         * See VideoLoaderController#forgetNoPlayableVideoClientPick
+         */
+        private int mForgottenNoVideoPicks;
+        /**
          * The client of the video's formats is one a fix moved it to in this opening (see VideoLoaderController#isMovedForVideo)
          */
         private boolean mIsMovedForVideo;
@@ -6715,6 +6746,16 @@ public class ErrorFixerControllerTest {
                 @Override
                 boolean isMovedForVideo() {
                     return mIsMovedForVideo;
+                }
+
+                @Override
+                public boolean isFormatOfVideo() {
+                    return mIsFormatOfVideo;
+                }
+
+                @Override
+                void forgetNoPlayableVideoClientPick() {
+                    mForgottenNoVideoPicks++;
                 }
 
                 @Override

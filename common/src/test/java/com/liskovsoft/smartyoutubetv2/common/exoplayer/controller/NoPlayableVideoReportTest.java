@@ -1,13 +1,15 @@
 package com.liskovsoft.smartyoutubetv2.common.exoplayer.controller;
 
 import static org.junit.Assert.assertEquals;
-import static org.robolectric.Shadows.shadowOf;
 
-import android.os.Looper;
-
+import com.google.android.exoplayer2.Format;
+import com.google.android.exoplayer2.source.TrackGroup;
+import com.google.android.exoplayer2.source.TrackGroupArray;
+import com.google.android.exoplayer2.util.MimeTypes;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.listener.PlayerEventListener;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlayerFailure;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlayerFailureLog;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.TrackSelectorManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 
 import org.junit.After;
@@ -18,18 +20,17 @@ import org.junit.rules.TemporaryFolder;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
-import org.robolectric.annotation.LooperMode;
 
+import java.lang.reflect.Field;
 import java.lang.reflect.Proxy;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The selector's report of no playable video, queued for the main thread, told of the source it was of only (see
- * ExoPlayerController#postNoPlayableVideo)
+ * The selector's report of no playable video told once the player has the tracks it was of, and only then (see
+ * ExoPlayerController#onNoPlayableVideoTracks)
  */
 @RunWith(RobolectricTestRunner.class)
-@LooperMode(LooperMode.Mode.PAUSED)
 public class NoPlayableVideoReportTest {
     private ExoPlayerController mController;
     private final List<String> mTold = new ArrayList<>();
@@ -61,44 +62,76 @@ public class NoPlayableVideoReportTest {
     }
 
     @Test
-    public void reportOfThisSource_toldOnce() {
-        mController.postNoPlayableVideo();
-        mController.postNoPlayableVideo();
-        idle();
+    public void reportOfTheTracksThePlayerHas_toldOnce() throws Exception {
+        TrackGroup a = video();
+
+        report(a);
+        mController.onNoPlayableVideoTracks(new TrackGroupArray(a, audio()));
+        report(a); // selected again, e.g. a setting changed
+        mController.onNoPlayableVideoTracks(new TrackGroupArray(a, audio()));
 
         assertEquals(1, mTold.size());
         assertEquals(PlayerFailure.KIND_NO_PLAYABLE_VIDEO, mTold.get(0));
     }
 
     @Test
-    public void queuedThenAnotherSourceOpened_dropped_itsOwnStillTold() {
-        mController.postNoPlayableVideo(); // A's
-        mController.onSourceGone(); // B opened (or A reloaded)
-        idle();
+    public void lateReportOfASourceReplaced_dropped_itsOwnStillTold() throws Exception {
+        TrackGroup b = video();
+
+        report(video()); // A's selection, done after B opened
+        mController.onNoPlayableVideoTracks(new TrackGroupArray(b, audio()));
 
         assertEquals("A's isn't told as B's", 0, mTold.size());
 
-        mController.postNoPlayableVideo(); // B's own
-        idle();
+        report(b); // B's own
+        mController.onNoPlayableVideoTracks(new TrackGroupArray(b, audio()));
 
         assertEquals(1, mTold.size());
     }
 
     @Test
-    public void queuedThenReleased_dropped() {
-        mController.postNoPlayableVideo();
-        mController.release();
-        idle();
+    public void reportOfTheSameVideoBeforeItsReload_dropped() throws Exception {
+        report(video());
+        // The reload's manifest: tracks equal to those before, not the same
+        mController.onNoPlayableVideoTracks(new TrackGroupArray(video(), audio()));
 
         assertEquals(0, mTold.size());
     }
 
-    private static PlayerTweaksData getTweaks() {
-        return PlayerTweaksData.instance(RuntimeEnvironment.getApplication());
+    @Test
+    public void reportThenReleased_dropped() throws Exception {
+        TrackGroup a = video();
+
+        report(a);
+        mController.release();
+        mController.onNoPlayableVideoTracks(new TrackGroupArray(a, audio()));
+
+        assertEquals(0, mTold.size());
     }
 
-    private static void idle() {
-        shadowOf(Looper.getMainLooper()).idle();
+    /**
+     * As the selector tells it, on the player's thread (see TrackSelectorManager#setOnNoPlayableVideo)
+     */
+    private void report(TrackGroup videoGroup) throws Exception {
+        Field manager = ExoPlayerController.class.getDeclaredField("mTrackSelectorManager");
+        manager.setAccessible(true);
+        Field listener = TrackSelectorManager.class.getDeclaredField("mOnNoPlayableVideo");
+        listener.setAccessible(true);
+        ((TrackSelectorManager.OnNoPlayableVideo) listener.get(manager.get(mController))).onNoPlayableVideo(new TrackGroupArray(videoGroup));
+    }
+
+    private static TrackGroup video() {
+        return new TrackGroup(Format.createVideoSampleFormat("399", MimeTypes.VIDEO_AV1, "av01.0.08M.08", Format.NO_VALUE,
+                Format.NO_VALUE, 1920, 1080, 30, null, null));
+    }
+
+    private static TrackGroup audio() {
+        return new TrackGroup(Format.createAudioSampleFormat("251", MimeTypes.AUDIO_OPUS, "opus", Format.NO_VALUE, Format.NO_VALUE, 2,
+                48_000, null, null, 0, null));
+    }
+
+    private static PlayerTweaksData getTweaks() {
+        return PlayerTweaksData.instance(RuntimeEnvironment.getApplication());
     }
 
     private static Object defaultValue(Class<?> type) {

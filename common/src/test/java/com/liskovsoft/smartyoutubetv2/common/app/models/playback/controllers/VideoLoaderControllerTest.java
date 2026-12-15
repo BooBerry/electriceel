@@ -219,6 +219,48 @@ public class VideoLoaderControllerTest {
     }
 
     /**
+     * Moved to TV_SAMSUNG for no playable video, and it has none either: its sound alone played, before the user was told or after. Not
+     * asked first when it's opened again either way.
+     */
+    @Test
+    public void aClientPickWithNoPlayableVideoEitherIsntRemembered() throws Exception {
+        PlayingController controller = new PickingController(video("Gp_c7blMwZE"));
+        setField(controller, "mFormatVideoId", "Gp_c7blMwZE");
+        setField(controller, "mFormatClient", "TV_SAMSUNG");
+
+        // Told, then the sound plays (READY)
+        setField(controller, "mPendingPick", "TV_SAMSUNG");
+        setField(controller, "mPendingPickVideoId", "Gp_c7blMwZE");
+        controller.forgetNoPlayableVideoClientPick();
+        controller.onPlay();
+        assertNull(VideoClientPicks.get(RuntimeEnvironment.getApplication(), "Gp_c7blMwZE"));
+
+        // The sound plays first, then it's told
+        setField(controller, "mPendingPick", "TV_SAMSUNG");
+        setField(controller, "mPendingPickVideoId", "Gp_c7blMwZE");
+        controller.onPlay();
+        assertEquals("confirmed as it played", "TV_SAMSUNG", VideoClientPicks.get(RuntimeEnvironment.getApplication(), "Gp_c7blMwZE"));
+        controller.forgetNoPlayableVideoClientPick();
+        assertNull(VideoClientPicks.get(RuntimeEnvironment.getApplication(), "Gp_c7blMwZE"));
+    }
+
+    /**
+     * Moved to a client that plays its video: remembered once it plays there, as before
+     */
+    @Test
+    public void aClientPickThatPlaysIsRemembered() throws Exception {
+        PlayingController controller = new PickingController(video("Gp_c7blMwZE"));
+        setField(controller, "mFormatVideoId", "Gp_c7blMwZE");
+        setField(controller, "mFormatClient", "TV_SAMSUNG");
+        setField(controller, "mPendingPick", "TV_SAMSUNG");
+        setField(controller, "mPendingPickVideoId", "Gp_c7blMwZE");
+
+        controller.onPlay();
+
+        assertEquals("TV_SAMSUNG", VideoClientPicks.get(RuntimeEnvironment.getApplication(), "Gp_c7blMwZE"));
+    }
+
+    /**
      * The clients after it are tried, a few: then it's only reloaded, as before
      */
     @Test

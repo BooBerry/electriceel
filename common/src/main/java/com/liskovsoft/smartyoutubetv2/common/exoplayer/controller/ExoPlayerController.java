@@ -125,9 +125,10 @@ public class ExoPlayerController implements Player.EventListener {
     private SimpleExoPlayer mPlayer;
     // The source's video was told to have no track this device plays (see onNoPlayableVideo)
     private boolean mIsNoPlayableVideoTold;
-    // FIX: the source the selector's reports are of: another one opened, or released, and those still queued are dropped (see
-    // onNoPlayableVideo). Written on the main thread only.
-    private volatile int mSourceGeneration;
+    // FIX: the video tracks the selector found none to play of, told once the player has them (see onNoPlayableVideoTracks): a
+    // selection of a source replaced or released meanwhile never reaches it
+    @Nullable
+    private volatile TrackGroupArray mNoPlayableVideoGroups;
     private PlayerView mPlayerView;
     private VolumeBooster mVolumeBooster;
     private boolean mIsEnded;
@@ -498,7 +499,7 @@ public class ExoPlayerController implements Player.EventListener {
         mMediaSourceFactory = new ExoMediaSourceFactory(context);
         mTrackSelectorManager = new TrackSelectorManager(context);
         // On the player's thread: told on the main one
-        mTrackSelectorManager.setOnNoPlayableVideo(this::postNoPlayableVideo);
+        mTrackSelectorManager.setOnNoPlayableVideo(groups -> mNoPlayableVideoGroups = groups);
         mTrackFormatter = new TrackInfoFormatter2();
         mTrackFormatter.enableBitrate(PlayerTweaksData.instance(context).isQualityInfoBitrateEnabled());
         mTrackErrorFixer = new TrackErrorFixer(mTrackSelectorManager);
@@ -797,31 +798,27 @@ public class ExoPlayerController implements Player.EventListener {
     }
 
     /**
+     * The tracks the player has now (see onTracksChanged): of the selector's report, it's told. Its groups' tracks are the same objects
+     * only in the source they were selected for: a reload of the same video has its own.
+     */
+    @VisibleForTesting
+    void onNoPlayableVideoTracks(TrackGroupArray trackGroups) {
+        TrackGroupArray reported = mNoPlayableVideoGroups;
+
+        if (reported == null || reported.length == 0 || trackGroups.indexOf(reported.get(0)) < 0) {
+            return;
+        }
+
+        mNoPlayableVideoGroups = null;
+        onNoPlayableVideo();
+    }
+
+    /**
      * The stream's video has no track this device plays (see TrackSelectorManager#isNoPlayableVideo): told once a source, the fix
      * recorded with it (see ErrorFixerController#applyNoPlayableVideo)
      */
-    /**
-     * On the player's thread: the source it's of taken now. A selection of the source before still running as the next one opens is
-     * taken as the next one's: a window of that selection only, not of the post too.
-     */
-    @VisibleForTesting
-    void postNoPlayableVideo() {
-        int generation = mSourceGeneration;
-        Utils.post(() -> onNoPlayableVideo(generation));
-    }
-
-    /**
-     * The source the reports are of is gone (another opened, or released): those still queued are dropped
-     */
-    @VisibleForTesting
-    void onSourceGone() {
-        mSourceGeneration++;
-        mIsNoPlayableVideoTold = false;
-    }
-
-    private void onNoPlayableVideo(int generation) {
-        // FIX: not of another source, nor of none (released): its video reloaded or told of in the place of this one's
-        if (generation != mSourceGeneration || mIsNoPlayableVideoTold) {
+    private void onNoPlayableVideo() {
+        if (mIsNoPlayableVideoTold) {
             return;
         }
 
@@ -1241,7 +1238,7 @@ public class ExoPlayerController implements Player.EventListener {
 
         mTrackSelectorManager.setMergedSource(mediaSource instanceof MergingMediaSource);
         mTrackSelectorManager.invalidate();
-        onSourceGone();
+        mIsNoPlayableVideoTold = false;
         mOnSourceChanged = true;
         Video video = getVideo();
         // Each controller's part, of those that take long (see PlaybackPresenter#onSourceChanged)
@@ -1625,7 +1622,7 @@ public class ExoPlayerController implements Player.EventListener {
     }
     
     public void release() {
-        onSourceGone();
+        mNoPlayableVideoGroups = null;
         mTrackSelectorManager.release();
         mMediaSourceFactory.release();
         releasePlayer();
@@ -1926,6 +1923,7 @@ public class ExoPlayerController implements Player.EventListener {
         }
 
         notifyOnVideoLoad();
+        onNoPlayableVideoTracks(trackGroups);
 
         // The tracks played now: none of a kind, its badges left out (e.g. audio only)
         Format videoFormat = null;

@@ -1066,7 +1066,9 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
     private void applyNoPlayableVideo(PlayerFailure failure) {
         Video video = getVideo();
 
-        if (video == null) {
+        // FIX: the formats the player has are another video's (the next one is loading): not this one's to retry or tell of
+        if (video == null || !mVideoLoaderController.isFormatOfVideo()) {
+            failure.action("ignored_formats_of_other_video");
             return;
         }
 
@@ -1082,6 +1084,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             }
         }
 
+        mVideoLoaderController.forgetNoPlayableVideoClientPick();
         failure.action("no_playable_video_message");
         MessageHelpers.showLongMessage(getContext(), R.string.msg_no_playable_video);
     }

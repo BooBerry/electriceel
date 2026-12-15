@@ -118,7 +118,7 @@ public class AutoQualitySelectionTest {
     @Test
     public void nothingPlayable_told() {
         AtomicInteger told = new AtomicInteger();
-        mManager.setOnNoPlayableVideo(told::incrementAndGet);
+        mManager.setOnNoPlayableVideo(groups -> told.incrementAndGet());
 
         Pair<Definition, MediaTrack> selection = select(new TrackGroupArray(new TrackGroup(hdr())));
 
@@ -134,7 +134,7 @@ public class AutoQualitySelectionTest {
         unlocked(() -> {
             gazelle();
             AtomicInteger told = new AtomicInteger();
-            mManager.setOnNoPlayableVideo(told::incrementAndGet);
+            mManager.setOnNoPlayableVideo(groups -> told.incrementAndGet());
 
             select(new TrackGroupArray(new TrackGroup(portraitAv1())));
 
@@ -148,7 +148,7 @@ public class AutoQualitySelectionTest {
     @Test
     public void videoOff_notTold() {
         AtomicInteger told = new AtomicInteger();
-        mManager.setOnNoPlayableVideo(told::incrementAndGet);
+        mManager.setOnNoPlayableVideo(groups -> told.incrementAndGet());
         mManager.selectTrack(FormatItem.NO_VIDEO.getTrack());
 
         select(new TrackGroupArray(new TrackGroup(hdr())));
@@ -162,7 +162,7 @@ public class AutoQualitySelectionTest {
     @Test
     public void somethingPlayable_notTold() {
         AtomicInteger told = new AtomicInteger();
-        mManager.setOnNoPlayableVideo(told::incrementAndGet);
+        mManager.setOnNoPlayableVideo(groups -> told.incrementAndGet());
         Format usable = Format.createVideoSampleFormat("136", MimeTypes.VIDEO_H264, "avc1.4d401f", 2_000_000, Format.NO_VALUE, 1280,
                 720, 30, null, null);
 

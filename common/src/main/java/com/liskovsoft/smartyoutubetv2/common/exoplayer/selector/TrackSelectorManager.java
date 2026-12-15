@@ -57,7 +57,7 @@ public class TrackSelectorManager implements TrackSelectorCallback {
     private final Renderer[] mRenderers = new Renderer[3];
     private final MediaTrack[] mSelectedTracks = new MediaTrack[3];
     @Nullable
-    private volatile Runnable mOnNoPlayableVideo;
+    private volatile OnNoPlayableVideo mOnNoPlayableVideo;
     private boolean mIsMergedSource;
 
     public TrackSelectorManager(Context context) {
@@ -417,7 +417,7 @@ public class TrackSelectorManager implements TrackSelectorCallback {
 
         // FIX: the stream has video, and none of it plays here (see initMediaTracks): told, not left as sound over a black screen
         if (rendererIndex == RENDERER_INDEX_VIDEO && mOnNoPlayableVideo != null && isNoPlayableVideo(groups)) {
-            mOnNoPlayableVideo.run();
+            mOnNoPlayableVideo.onNoPlayableVideo(groups);
         }
 
         Pair<Definition, MediaTrack> selection = createSelection(groups, mSelectedTracks[rendererIndex]);
@@ -558,10 +558,17 @@ public class TrackSelectorManager implements TrackSelectorCallback {
         invalidate();
     }
 
+    public interface OnNoPlayableVideo {
+        /**
+         * @param videoGroups the video renderer's groups selected for: their tracks, once the player has them, are the source's
+         */
+        void onNoPlayableVideo(TrackGroupArray videoGroups);
+    }
+
     /**
      * Told on the player's thread when a stream's video has no track this device plays (see isNoPlayableVideo), each time it's selected
      */
-    public void setOnNoPlayableVideo(@Nullable Runnable onNoPlayableVideo) {
+    public void setOnNoPlayableVideo(@Nullable OnNoPlayableVideo onNoPlayableVideo) {
         mOnNoPlayableVideo = onNoPlayableVideo;
     }
 

@@ -1492,6 +1492,18 @@ public class VideoLoaderController extends BasePlayerController {
      * stopped at the wall, none come: it would be asked first for a week, signed in too (97Z1YWD3).
      */
     void forgetWallClientPick() {
+        forgetClientPickOfFormats("stopped at the attestation wall");
+    }
+
+    /**
+     * FIX: the client the video was moved to has no video this device plays either (see ErrorFixerController#applyNoPlayableVideo):
+     * its sound alone played on it, and would confirm it (see onPlay), asked first for a week. Not remembered, nor kept if it was.
+     */
+    void forgetNoPlayableVideoClientPick() {
+        forgetClientPickOfFormats("no playable video");
+    }
+
+    private void forgetClientPickOfFormats(String why) {
         Video video = getVideo();
         String client = getFormatClient();
 
@@ -1505,7 +1517,7 @@ public class VideoLoaderController extends BasePlayerController {
         }
 
         if (client.equals(VideoClientPicks.get(getContext(), video.videoId))) {
-            Log.d(TAG, "%s stopped at the attestation wall on %s: not asked first again", video.videoId, client);
+            Log.d(TAG, "%s %s on %s: not asked first again", video.videoId, why, client);
             VideoClientPicks.forget(getContext(), video.videoId);
         }
     }
