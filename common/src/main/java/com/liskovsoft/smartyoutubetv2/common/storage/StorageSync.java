@@ -1488,6 +1488,8 @@ public final class StorageSync {
         }
 
         try {
+            // FIX: the files are read as files below, as in prepare: the saves still being written land first
+            SharedPreferencesBase.awaitWrites();
             mTargets = targets();
             // Before the loop's first round at a start, maybe: a write a kill cut short isn't sent back as a change made here
             settlePending();
