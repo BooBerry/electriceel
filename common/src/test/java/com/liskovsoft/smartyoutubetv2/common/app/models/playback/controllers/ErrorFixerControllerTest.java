@@ -253,6 +253,7 @@ public class ErrorFixerControllerTest {
         assertEquals(1, controller.mReloads.size());
         assertEquals(RuntimeEnvironment.getApplication().getString(R.string.msg_no_playable_video), ShadowToast.getTextOfLatestToast());
         assertEquals("the client moved to isn't kept for it", 1, controller.mForgottenNoVideoPicks);
+        assertEquals("confirmed by a video frame only", 1, controller.mMarkedPicks);
     }
 
     /**
@@ -6655,6 +6656,10 @@ public class ErrorFixerControllerTest {
          */
         private int mForgottenNoVideoPicks;
         /**
+         * See VideoLoaderController#markPickNeedsVideoFrame
+         */
+        private int mMarkedPicks;
+        /**
          * The client of the video's formats is one a fix moved it to in this opening (see VideoLoaderController#isMovedForVideo)
          */
         private boolean mIsMovedForVideo;
@@ -6751,6 +6756,11 @@ public class ErrorFixerControllerTest {
                 @Override
                 public boolean isFormatOfVideo() {
                     return mIsFormatOfVideo;
+                }
+
+                @Override
+                void markPickNeedsVideoFrame() {
+                    mMarkedPicks++;
                 }
 
                 @Override

@@ -245,6 +245,36 @@ public class VideoLoaderControllerTest {
     }
 
     /**
+     * Moved for no playable video to a client that gives sound alone (no video tracks: nothing told): its sound playing doesn't
+     * confirm it, its first video frame does. A frame of another client's formats, or of another video's, doesn't.
+     */
+    @Test
+    public void aClientPickForNoPlayableVideoIsRememberedAtAVideoFrameOnly() throws Exception {
+        PlayingController controller = new PickingController(video("q3Rz7mXk2Lw"));
+        setField(controller, "mFormatVideoId", "q3Rz7mXk2Lw");
+        setField(controller, "mFormatClient", "TV_SAMSUNG");
+        setField(controller, "mPendingPick", "TV_SAMSUNG");
+        setField(controller, "mPendingPickVideoId", "q3Rz7mXk2Lw");
+        controller.markPickNeedsVideoFrame();
+
+        controller.onPlay(); // the sound alone READY
+        assertNull("sound alone", VideoClientPicks.get(RuntimeEnvironment.getApplication(), "q3Rz7mXk2Lw"));
+
+        setField(controller, "mFormatClient", "TV");
+        controller.onVideoFrameRendered();
+        assertNull("another client's formats", VideoClientPicks.get(RuntimeEnvironment.getApplication(), "q3Rz7mXk2Lw"));
+
+        setField(controller, "mFormatClient", "TV_SAMSUNG");
+        setField(controller, "mFormatVideoId", "8aJEcMj1AOg");
+        controller.onVideoFrameRendered();
+        assertNull("another video's formats", VideoClientPicks.get(RuntimeEnvironment.getApplication(), "q3Rz7mXk2Lw"));
+
+        setField(controller, "mFormatVideoId", "q3Rz7mXk2Lw");
+        controller.onVideoFrameRendered();
+        assertEquals("TV_SAMSUNG", VideoClientPicks.get(RuntimeEnvironment.getApplication(), "q3Rz7mXk2Lw"));
+    }
+
+    /**
      * Moved to a client that plays its video: remembered once it plays there, as before
      */
     @Test

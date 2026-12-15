@@ -236,6 +236,11 @@ public class VideoLoaderController extends BasePlayerController {
     private String mPendingPick;
     private String mPendingPickVideoId;
     /**
+     * FIX: the pending pick was for no playable video (see markPickNeedsVideoFrame): its sound alone playing doesn't confirm it, a
+     * video frame does (see onVideoFrameRendered)
+     */
+    private boolean mPendingPickNeedsFrame;
+    /**
      * Of the video in mRefusedVideoId, the clients whose servers refused it and when, elapsed realtime (see onClientRefused)
      */
     private final Map<String, Long> mRefusedClients = new HashMap<>();
@@ -522,7 +527,7 @@ public class VideoLoaderController extends BasePlayerController {
     @Override
     public void onPlay() {
         Video video = getVideo();
-        confirmClientPick(video);
+        confirmClientPick(video, false);
 
         // Streams given for no longer than that: the ones fetched again would be as close to expiring, fetched again at their start, and
         // so on. Only their last minutes then, as before.
@@ -1350,6 +1355,7 @@ public class VideoLoaderController extends BasePlayerController {
                 || isRefusedForVideo(video.videoId, client));
         mPendingPick = next;
         mPendingPickVideoId = video.videoId;
+        mPendingPickNeedsFrame = false;
         YouTubeServiceManager.instance().pickClient(video.videoId, next);
         mKnownPickVideoId = video.videoId;
         mKnownPickClient = null;
@@ -1474,15 +1480,34 @@ public class VideoLoaderController extends BasePlayerController {
      * The video plays on the client it was moved to (see pickNextClientForVideo): remembered for it now, not as it was picked, when it
      * may fail it too (H8ZP1GPV: TV_SAMSUNG answered 503 to every segment, and was asked first again when the video was reopened)
      */
-    private void confirmClientPick(@Nullable Video video) {
+    private void confirmClientPick(@Nullable Video video, boolean isVideoFrame) {
         if (video == null || mPendingPick == null || !Helpers.equals(video.videoId, mPendingPickVideoId)
-                || !mPendingPick.equals(getFormatClient())) {
+                || !mPendingPick.equals(getFormatClient()) || (mPendingPickNeedsFrame && !isVideoFrame)) {
             return;
         }
 
         VideoClientPicks.remember(getContext(), video.videoId, mPendingPick);
         mPendingPick = null;
         mPendingPickVideoId = null;
+        mPendingPickNeedsFrame = false;
+    }
+
+    /**
+     * The pick just made (see pickNextClientForVideo) is for no playable video (see ErrorFixerController#applyNoPlayableVideo): the
+     * client may give sound alone (no video tracks at all), which plays and isn't told of. Confirmed by a video frame only.
+     */
+    void markPickNeedsVideoFrame() {
+        if (mPendingPick != null) {
+            mPendingPickNeedsFrame = true;
+        }
+    }
+
+    /**
+     * A video frame shown, of the formats the player has (see getFormatClient)
+     */
+    @Override
+    public void onVideoFrameRendered() {
+        confirmClientPick(getVideo(), true);
     }
 
     /**
@@ -1514,6 +1539,7 @@ public class VideoLoaderController extends BasePlayerController {
         if (client.equals(mPendingPick) && video.videoId.equals(mPendingPickVideoId)) {
             mPendingPick = null;
             mPendingPickVideoId = null;
+            mPendingPickNeedsFrame = false;
         }
 
         if (client.equals(VideoClientPicks.get(getContext(), video.videoId))) {

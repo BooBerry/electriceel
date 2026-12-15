@@ -56,6 +56,12 @@ public interface PlayerEngineEventListener {
         // NOP
     }
     /**
+     * The first video frame of the tracks played is shown (see AnalyticsListener#onRenderedFirstFrame). Nothing by default.
+     */
+    default void onVideoFrameRendered() {
+        // NOP
+    }
+    /**
      * A live stream's segments answer 404 on both tracks, and none loaded since, for a while (see LiveSegmentsGone): a fix adds its
      * actions to the 404's failure, recorded after (see ErrorFixerController#onLiveSegmentsGone). Nothing by default.
      */

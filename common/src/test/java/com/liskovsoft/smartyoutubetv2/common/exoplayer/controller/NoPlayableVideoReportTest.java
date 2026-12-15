@@ -3,6 +3,7 @@ package com.liskovsoft.smartyoutubetv2.common.exoplayer.controller;
 import static org.junit.Assert.assertEquals;
 
 import com.google.android.exoplayer2.Format;
+import com.google.android.exoplayer2.analytics.AnalyticsListener;
 import com.google.android.exoplayer2.source.TrackGroup;
 import com.google.android.exoplayer2.source.TrackGroupArray;
 import com.google.android.exoplayer2.util.MimeTypes;
@@ -34,6 +35,7 @@ import java.util.List;
 public class NoPlayableVideoReportTest {
     private ExoPlayerController mController;
     private final List<String> mTold = new ArrayList<>();
+    private int mFrames;
     @Rule
     public TemporaryFolder mFolder = new TemporaryFolder();
     private int mSavedEngine;
@@ -48,6 +50,10 @@ public class NoPlayableVideoReportTest {
                 new Class<?>[] {PlayerEventListener.class}, (proxy, method, args) -> {
                     if ("onHealthFailure".equals(method.getName())) {
                         mTold.add((String) args[0]);
+                    }
+
+                    if ("onVideoFrameRendered".equals(method.getName())) {
+                        mFrames++;
                     }
 
                     return defaultValue(method.getReturnType());
@@ -107,6 +113,19 @@ public class NoPlayableVideoReportTest {
         mController.onNoPlayableVideoTracks(new TrackGroupArray(a, audio()));
 
         assertEquals(0, mTold.size());
+    }
+
+    /**
+     * A video frame shown is told on (see VideoLoaderController#onVideoFrameRendered: a pick for no playable video confirmed by it)
+     */
+    @Test
+    public void aVideoFrameShownIsTold() throws Exception {
+        Field diagnostics = ExoPlayerController.class.getDeclaredField("mDiagnosticsListener");
+        diagnostics.setAccessible(true);
+
+        ((AnalyticsListener) diagnostics.get(mController)).onRenderedFirstFrame(null, null);
+
+        assertEquals(1, mFrames);
     }
 
     /**

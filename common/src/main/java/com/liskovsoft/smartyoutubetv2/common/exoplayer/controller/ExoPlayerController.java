@@ -264,6 +264,7 @@ public class ExoPlayerController implements Player.EventListener {
         public void onRenderedFirstFrame(EventTime eventTime, @Nullable Surface surface) {
             FormatAttempts.onVideoRendered();
             VideoStarts.onFirstFrame(getFirstFrame());
+            mEventListener.onVideoFrameRendered();
         }
 
         @Override

@@ -371,6 +371,11 @@ public class PlaybackPresenter extends BasePresenter<PlaybackView> implements Pl
     }
 
     @Override
+    public void onVideoFrameRendered() {
+        process(listener -> listener.onVideoFrameRendered());
+    }
+
+    @Override
     public void onLiveSegmentsGone(PlayerFailure failure) {
         process(listener -> listener.onLiveSegmentsGone(failure));
     }

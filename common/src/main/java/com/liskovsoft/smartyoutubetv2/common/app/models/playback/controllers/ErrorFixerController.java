@@ -1077,6 +1077,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             String picked = mVideoLoaderController.pickNextClientForVideo();
 
             if (picked != null) {
+                mVideoLoaderController.markPickNeedsVideoFrame();
                 failure.action("client_for_video:" + picked);
                 failure.action("reload_video");
                 mVideoLoaderController.reloadVideo(failure.getKind());
