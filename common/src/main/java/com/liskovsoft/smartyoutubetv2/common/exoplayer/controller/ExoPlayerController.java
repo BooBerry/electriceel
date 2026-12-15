@@ -123,6 +123,9 @@ public class ExoPlayerController implements Player.EventListener {
     private WeakReference<Video> mVideo;
     private final PlayerEventListener mEventListener;
     private SimpleExoPlayer mPlayer;
+    private final Runnable mNoPlayableVideo = this::onNoPlayableVideo;
+    // The source's video was told to have no track this device plays (see onNoPlayableVideo)
+    private boolean mIsNoPlayableVideoTold;
     private PlayerView mPlayerView;
     private VolumeBooster mVolumeBooster;
     private boolean mIsEnded;
@@ -492,6 +495,8 @@ public class ExoPlayerController implements Player.EventListener {
         mContext = context.getApplicationContext();
         mMediaSourceFactory = new ExoMediaSourceFactory(context);
         mTrackSelectorManager = new TrackSelectorManager(context);
+        // On the player's thread: told on the main one
+        mTrackSelectorManager.setOnNoPlayableVideo(() -> Utils.post(mNoPlayableVideo));
         mTrackFormatter = new TrackInfoFormatter2();
         mTrackFormatter.enableBitrate(PlayerTweaksData.instance(context).isQualityInfoBitrateEnabled());
         mTrackErrorFixer = new TrackErrorFixer(mTrackSelectorManager);
@@ -787,6 +792,28 @@ public class ExoPlayerController implements Player.EventListener {
 
         // Behind the position is none ahead
         return aheadUs != C.TIME_UNSET ? Math.max(0, aheadUs / 1_000) : -1;
+    }
+
+    /**
+     * The stream's video has no track this device plays (see TrackSelectorManager#isNoPlayableVideo): told once a source, the fix
+     * recorded with it (see ErrorFixerController#applyNoPlayableVideo)
+     */
+    private void onNoPlayableVideo() {
+        if (mIsNoPlayableVideoTold) {
+            return;
+        }
+
+        mIsNoPlayableVideoTold = true;
+        PlayerFailure failure = PlayerFailure.create(mContext, PlayerFailure.KIND_NO_PLAYABLE_VIDEO)
+                .video(getVideo())
+                .embed(mIsEmbed)
+                .source(FormatAttempts.getClient(), FormatAttempts.getProtocol());
+
+        try {
+            mEventListener.onHealthFailure(PlayerFailure.KIND_NO_PLAYABLE_VIDEO, failure);
+        } finally {
+            failure.record();
+        }
     }
 
     private void recordHealthFailure(String kind, PlaybackHealth.Sample sample) {
@@ -1192,6 +1219,7 @@ public class ExoPlayerController implements Player.EventListener {
 
         mTrackSelectorManager.setMergedSource(mediaSource instanceof MergingMediaSource);
         mTrackSelectorManager.invalidate();
+        mIsNoPlayableVideoTold = false;
         mOnSourceChanged = true;
         Video video = getVideo();
         // Each controller's part, of those that take long (see PlaybackPresenter#onSourceChanged)

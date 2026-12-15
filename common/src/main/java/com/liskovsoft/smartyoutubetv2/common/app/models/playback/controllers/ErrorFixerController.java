@@ -456,6 +456,8 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
     /**
      * The live stream the user was told its head stands still (see runLongBufferingAction): once a video
      */
+    // The video whose formats were asked of the next client for having no video this device plays (see applyNoPlayableVideo)
+    private String mNoPlayableVideoId;
     private String mLiveHeadWaitVideoId;
     /**
      * The first stall of a live head stand (see holdLiveHeadStand), recorded once the stand ends with how many checks found it standing
@@ -1057,6 +1059,34 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
     }
 
     /**
+     * FIX: the stream's video has no track this device plays (see TrackSelectorManager#isNoPlayableVideo), whatever the preset: it
+     * played as sound over a black screen. Its formats asked of the next client once a video (another client's may be others), else
+     * the user told.
+     */
+    private void applyNoPlayableVideo(PlayerFailure failure) {
+        Video video = getVideo();
+
+        if (video == null) {
+            return;
+        }
+
+        if (!Helpers.equals(video.videoId, mNoPlayableVideoId)) {
+            mNoPlayableVideoId = video.videoId;
+            String picked = mVideoLoaderController.pickNextClientForVideo();
+
+            if (picked != null) {
+                failure.action("client_for_video:" + picked);
+                failure.action("reload_video");
+                mVideoLoaderController.reloadVideo(failure.getKind());
+                return;
+            }
+        }
+
+        failure.action("no_playable_video_message");
+        MessageHelpers.showLongMessage(getContext(), R.string.msg_no_playable_video);
+    }
+
+    /**
      * The playback goes wrong without an error (see PlaybackHealth), before its failure is recorded: it stalls again and again on a
      * connection slower than the format plays (J9T6DZWN #3, #4, #6: 4K60, 3 stalls in a minute each time, with no fix), or drops frames
      * at a frame rate no decoder declares for its size (J7VJY9TH #1: 4K60 on a decoder that declares 2160p30, 215 frames dropped).
@@ -1066,6 +1096,11 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
      */
     @Override
     public void onHealthFailure(String kind, PlayerFailure failure) {
+        if (PlayerFailure.KIND_NO_PLAYABLE_VIDEO.equals(kind)) {
+            applyNoPlayableVideo(failure);
+            return;
+        }
+
         if (PlaybackHealth.KIND_STALLS.equals(kind)) {
             // A raise waits for the line to play without them (see #checkRaise)
             mRaiseAfterMs = SystemClock.elapsedRealtime() + RAISE_WAIT_MS;

@@ -234,6 +234,7 @@
     <string name="msg_applying">Applying %s…</string>
     <string name="msg_done">Done</string>
     <string name="msg_live_no_media">%s has nothing to play this live stream from. Trying another client…</string>
+    <string name="msg_no_playable_video">This video has no format this device can play. Only its sound plays.</string>
     <string name="msg_live_head_wait">The live stream isn\'t sending video right now. Waiting for it…</string>
     <string name="msg_live_no_rewind">This live stream can\'t be rewound</string>
     <string name="msg_subtitles_original_for_video">The translated subtitles didn\'t load, so the original ones are shown for this video.</string>

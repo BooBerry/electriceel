@@ -236,6 +236,45 @@ public class ErrorFixerControllerTest {
     }
 
     /**
+     * The stream's video has no track this device plays (see TrackSelectorManager#isNoPlayableVideo): its formats asked of the next
+     * client, which may have others. Still none there: the user told, not reloaded again.
+     */
+    @Test
+    public void noPlayableVideoTriesTheNextClientThenTellsTheUser() throws Exception {
+        TestController controller = new TestController(video("U_wV-sB0d7s"), "TV");
+        controller.mNextClient = "TV_SAMSUNG";
+
+        noPlayableVideo(controller);
+        noPlayableVideo(controller);
+
+        List<JSONObject> events = mLog.readAll();
+        assertEquals(Arrays.asList("client_for_video:TV_SAMSUNG", "reload_video"), getActions(events.get(0)));
+        assertEquals(Collections.singletonList("no_playable_video_message"), getActions(events.get(1)));
+        assertEquals(1, controller.mReloads.size());
+        assertEquals(RuntimeEnvironment.getApplication().getString(R.string.msg_no_playable_video), ShadowToast.getTextOfLatestToast());
+    }
+
+    /**
+     * No other client to ask: the user told at once
+     */
+    @Test
+    public void noPlayableVideoWithNoOtherClientTellsTheUser() throws Exception {
+        TestController controller = new TestController(video("U_wV-sB0d7s"), "TV");
+
+        noPlayableVideo(controller);
+
+        assertEquals(Collections.singletonList("no_playable_video_message"), getActions(mLog.readAll().get(0)));
+        assertEquals(0, controller.mReloads.size());
+        assertEquals(RuntimeEnvironment.getApplication().getString(R.string.msg_no_playable_video), ShadowToast.getTextOfLatestToast());
+    }
+
+    private static void noPlayableVideo(TestController controller) {
+        PlayerFailure failure = PlayerFailure.create(RuntimeEnvironment.getApplication(), PlayerFailure.KIND_NO_PLAYABLE_VIDEO);
+        controller.onHealthFailure(PlayerFailure.KIND_NO_PLAYABLE_VIDEO, failure);
+        failure.record();
+    }
+
+    /**
      * The same client refused another video too, soon after: its own (e.g. its n param), the next client for every video as before
      */
     @Test

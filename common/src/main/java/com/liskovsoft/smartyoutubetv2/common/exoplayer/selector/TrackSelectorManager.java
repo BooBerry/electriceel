@@ -6,6 +6,7 @@ import android.text.TextUtils;
 import android.util.Pair;
 
 import androidx.annotation.Nullable;
+import androidx.annotation.VisibleForTesting;
 
 import com.google.android.exoplayer2.Format;
 import com.google.android.exoplayer2.source.TrackGroup;
@@ -55,6 +56,8 @@ public class TrackSelectorManager implements TrackSelectorCallback {
 
     private final Renderer[] mRenderers = new Renderer[3];
     private final MediaTrack[] mSelectedTracks = new MediaTrack[3];
+    @Nullable
+    private volatile Runnable mOnNoPlayableVideo;
     private boolean mIsMergedSource;
 
     public TrackSelectorManager(Context context) {
@@ -411,6 +414,12 @@ public class TrackSelectorManager implements TrackSelectorCallback {
 
         initRenderer(rendererIndex, groups, params);
         Renderer renderer = mRenderers[rendererIndex];
+
+        // FIX: the stream has video, and none of it plays here (see initMediaTracks): told, not left as sound over a black screen
+        if (rendererIndex == RENDERER_INDEX_VIDEO && mOnNoPlayableVideo != null && isNoPlayableVideo(groups)) {
+            mOnNoPlayableVideo.run();
+        }
+
         Pair<Definition, MediaTrack> selection = createSelection(groups, mSelectedTracks[rendererIndex]);
 
         // The main thread dropped or rebuilt the renderer meanwhile (see #findBestMatch): made again for these groups and matched once
@@ -549,6 +558,42 @@ public class TrackSelectorManager implements TrackSelectorCallback {
         invalidate();
     }
 
+    /**
+     * Told on the player's thread when a stream's video has no track this device plays (see isNoPlayableVideo), each time it's selected
+     */
+    public void setOnNoPlayableVideo(@Nullable Runnable onNoPlayableVideo) {
+        mOnNoPlayableVideo = onNoPlayableVideo;
+    }
+
+    /**
+     * The stream has video tracks, video is asked for (not turned off: no format), and none of them is left to play (see initMediaTracks),
+     * or none this device doesn't glitch on (see hasPlaybackGlitch)
+     */
+    @VisibleForTesting
+    boolean isNoPlayableVideo(@Nullable TrackGroupArray groups) {
+        MediaTrack selected = mSelectedTracks[RENDERER_INDEX_VIDEO];
+        Renderer renderer = mRenderers[RENDERER_INDEX_VIDEO];
+
+        if (groups == null || groups.length == 0 || selected == null || selected.format == null || renderer == null
+                || renderer.mediaTracks == null) {
+            return false;
+        }
+
+        for (MediaTrack[] group : renderer.mediaTracks) {
+            if (group == null) {
+                continue;
+            }
+
+            for (MediaTrack track : group) {
+                if (track != null && !hasPlaybackGlitch(track)) {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
     public void setMergedSource(boolean mergedSource) {
         mIsMergedSource = mergedSource;
     }
@@ -683,9 +728,14 @@ public class TrackSelectorManager implements TrackSelectorCallback {
                     continue;
                 }
 
+                // FIX: never one this device glitches or crashes on (see hasPlaybackGlitch), not even as the last resort
+                if (hasPlaybackGlitch(track)) {
+                    continue;
+                }
+
                 all.add(track);
 
-                if (!hasPlaybackGlitch(track) && Utils.isFormatSupported(track)) {
+                if (Utils.isFormatSupported(track)) {
                     tracks.add(track);
                 }
             }
@@ -696,7 +746,8 @@ public class TrackSelectorManager implements TrackSelectorCallback {
         int codecOrder = PlayerData.instance(mContext).getAutoCodecOrder();
         MediaTrack auto = AutoQuality.pick(tracks, maxSize, isHdrDisplay, codecOrder);
 
-        // FIX: none the device is known to play: the best of them all, not none (no video: sound over a black screen)
+        // FIX: none the device is known to play: the best of the rest, not none (no video: sound over a black screen). Those are here only
+        // with all the formats unlocked (see initMediaTracks): the user's choice, as the presets play them then too.
         return auto != null ? auto : AutoQuality.pick(all, maxSize, isHdrDisplay, codecOrder);
     }
 
