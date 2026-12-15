@@ -109,4 +109,27 @@ public class LiveEdgeTest {
         assertFalse(LiveEdge.isBehind(-1, 0, LiveEdge.DEFAULT_BUFFER_MS));
         assertFalse(LiveEdge.isBehind(-1, 0, 60_000));
     }
+
+    /**
+     * The stall checks' distances (see ErrorFixerController#getLiveHeadNearMs): as they were for 15 s and less, farther by as much as a
+     * buffer above 15 s is played farther behind, as far as the window lets it (see getBufferMs)
+     */
+    @Test
+    public void theStallChecksMoveWithTheBuffer() {
+        long tenMinutes = 10 * 60 * 1_000;
+
+        for (int bufferMs : LiveEdge.BUFFER_CHOICES_MS) {
+            long expected = 30_000 + Math.max(0, bufferMs - 15_000);
+            assertEquals(expected, LiveEdge.getPastBufferMs(30_000, bufferMs, tenMinutes));
+            assertEquals(expected + 30_000, LiveEdge.getPastBufferMs(60_000, bufferMs, tenMinutes));
+            // Past the buffer and the stand of a stall at the head (as LIVE_HEAD_NEAR_MS is past 15 s)
+            assertTrue(LiveEdge.getPastBufferMs(30_000, bufferMs, tenMinutes) >= LiveEdge.getBufferMs(bufferMs, tenMinutes) + 15_000);
+        }
+
+        // A short window: no farther than the buffer it lets
+        assertEquals(30_000, LiveEdge.getPastBufferMs(30_000, 60_000, 30_000));
+        assertEquals(60_000, LiveEdge.getPastBufferMs(30_000, 60_000, 90_000));
+        // Not known
+        assertEquals(75_000, LiveEdge.getPastBufferMs(30_000, 60_000, -1));
+    }
 }

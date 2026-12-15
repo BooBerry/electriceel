@@ -48,6 +48,17 @@ public final class LiveEdge {
     }
 
     /**
+     * A distance from the end of the window the stall checks tell the head by (see ErrorFixerController#isLiveHeadStill): set for a
+     * stream played 15 s behind, farther by as much as it's played farther behind. A 60 s buffer stands 60 s behind at its head.
+     * @param ms the distance for a stream played 15 s behind or less
+     * @param bufferMs Live stream buffer (see PlayerTweaksData#getLiveBufferMs)
+     * @param windowMs the stream's window, the end of it; 0 or less when not known
+     */
+    public static long getPastBufferMs(long ms, long bufferMs, long windowMs) {
+        return ms + Math.max(0, getBufferMs(bufferMs, windowMs) - OLD_DEFAULT_BUFFER_MS);
+    }
+
+    /**
      * The position is behind the live one (only meaningful on a live stream)
      * @param durationMs the end of the stream's window
      * @param bufferMs Live stream buffer (see PlayerTweaksData#getLiveBufferMs)

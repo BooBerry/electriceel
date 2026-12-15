@@ -2364,7 +2364,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
 
         long gapMs = getLiveStandGapMs(getBufferingMs());
 
-        return gapMs < 0 || gapMs <= LIVE_HEAD_NEAR_MS || isLiveEndSeekSpent();
+        return gapMs < 0 || gapMs <= getLiveHeadNearMs() || isLiveEndSeekSpent();
     }
 
     /**
@@ -2374,7 +2374,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
      * @param stoodMs how long its position has stood, -1 when not known: then it isn't
      */
     private boolean isLiveHeadFarBehind(long stoodMs) {
-        return stoodMs >= 0 && isLiveHeadWaiting() && getLiveStandGapMs(stoodMs) > LIVE_HEAD_NEAR_MS;
+        return stoodMs >= 0 && isLiveHeadWaiting() && getLiveStandGapMs(stoodMs) > getLiveHeadNearMs();
     }
 
     /**
@@ -2388,6 +2388,25 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
                 && LiveHeadWaits.countWithin(LIVE_HEAD_WAIT_WINDOW_MS) > 0
                 && !LoadErrors.hasConnectionErrorWithin(CONNECTION_ERROR_WINDOW_MS)
                 && Connections.getStuckConnection(STUCK_CONNECTION_MS) == null;
+    }
+
+    /**
+     * LIVE_HEAD_NEAR_MS, farther for a stream played farther behind (FIX: a 60 s Live stream buffer stands 60 s behind at its head, and
+     * a wait for the next segment there was taken for a stand far behind: sought to the end, or reloaded)
+     */
+    private long getLiveHeadNearMs() {
+        return LiveEdge.getPastBufferMs(LIVE_HEAD_NEAR_MS, getPlayerTweaksData().getLiveBufferMs(), getLiveWindowMs());
+    }
+
+    /**
+     * LIVE_BEHIND_HEAD_MS, farther for a stream played farther behind (see getLiveHeadNearMs)
+     */
+    private long getLiveBehindHeadMs() {
+        return LiveEdge.getPastBufferMs(LIVE_BEHIND_HEAD_MS, getPlayerTweaksData().getLiveBufferMs(), getLiveWindowMs());
+    }
+
+    private long getLiveWindowMs() {
+        return getPlayer() != null ? getPlayer().getDurationMs() : -1;
     }
 
     /**
@@ -2694,7 +2713,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         long nowMs = SystemClock.elapsedRealtime();
         boolean isRefetchedLately = Helpers.equals(video.videoId, mLiveRefetchVideoId) && nowMs - mLiveRefetchMs < LIVE_REFETCH_MS;
 
-        if (durationMs <= 0 || positionMs < 0 || durationMs - positionMs < LIVE_BEHIND_HEAD_MS || isRefetchedLately) {
+        if (durationMs <= 0 || positionMs < 0 || durationMs - positionMs < getLiveBehindHeadMs() || isRefetchedLately) {
             return false;
         }
 
@@ -5777,7 +5796,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         long durationMs = getPlayer().getDurationMs();
         long positionMs = getPlayer().getPositionMs();
 
-        return durationMs > 0 && positionMs >= 0 && durationMs - positionMs >= LIVE_BEHIND_HEAD_MS
+        return durationMs > 0 && positionMs >= 0 && durationMs - positionMs >= getLiveBehindHeadMs()
                 && LiveHeadWaits.countWithin(LIVE_HEAD_WAIT_WINDOW_MS) == 0;
     }
 

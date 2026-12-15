@@ -5567,6 +5567,57 @@ public class ErrorFixerControllerTest {
     }
 
     /**
+     * Live stream buffer of 60 s, a 10 min window: played 60 s behind, a stall there waiting for the next segment is the head's, held
+     * in place. It was taken for a stand far behind (past 30 s): sent to the end, or its formats fetched again.
+     */
+    @Test
+    public void aLiveStallAtTheHeadOfASixtySecondBufferWaitsInPlace() throws Exception {
+        int savedBufferMs = getTweaks().getLiveBufferMs();
+        getTweaks().setLiveBufferMs(60_000);
+
+        try {
+            Video live = video("pfsI290BV4U");
+            live.isLive = true;
+            List<Long> sought = new ArrayList<>();
+            TestController controller = new TestController(live, null, livePlayerStub(atMs(600_000 - 62_000, 600_000), sought));
+            controller.onPlay();
+
+            stallAtHead(controller);
+
+            assertEquals(Collections.emptyList(), sought);
+            assertEquals(0, controller.mReloads.size());
+            assertTrue(mLog.readAll().isEmpty());
+            assertEquals(RuntimeEnvironment.getApplication().getString(R.string.msg_live_head_wait), ShadowToast.getTextOfLatestToast());
+        } finally {
+            getTweaks().setLiveBufferMs(savedBufferMs);
+        }
+    }
+
+    /**
+     * Live stream buffer of 60 s: a stand far behind the end (SQYN4WQX's) is still sent to 60 s behind it
+     */
+    @Test
+    public void aLiveStallFarBehindWithASixtySecondBufferIsStillSentToItsBuffer() throws Exception {
+        int savedBufferMs = getTweaks().getLiveBufferMs();
+        getTweaks().setLiveBufferMs(60_000);
+
+        try {
+            Video live = video("SQYN4WQXl1v");
+            live.isLive = true;
+            List<Long> sought = new ArrayList<>();
+            TestController controller = new TestController(live, null, farBehindLivePlayerStub(sought));
+            controller.onPlay();
+
+            stallAtHead(controller);
+
+            assertEquals(Collections.singletonList("seek_live_end"), getActions(mLog.readAll().get(0)));
+            assertEquals(Collections.singletonList(9_189_000L - 60_000), sought);
+        } finally {
+            getTweaks().setLiveBufferMs(savedBufferMs);
+        }
+    }
+
+    /**
      * Sent to the end, it stood as far behind: its formats fetched again and reloaded. Far behind after that too, the gap is the
      * stream's own: it waits in place, not sought, refetched and reloaded every stall (as GWS5HG2H's reloads went round).
      */
@@ -5734,7 +5785,11 @@ public class ErrorFixerControllerTest {
      * SQYN4WQX #3: at 1:25:59.9 of a 2:33:09 timeline. The positions it's sent to go to sought.
      */
     private static PlaybackView farBehindLivePlayerStub(List<Long> sought) {
-        PlaybackView stub = playerStub(atMs(5_159_900, 9_189_000));
+        return livePlayerStub(atMs(5_159_900, 9_189_000), sought);
+    }
+
+    private static PlaybackView livePlayerStub(Map<String, Object> state, List<Long> sought) {
+        PlaybackView stub = playerStub(state);
 
         return (PlaybackView) Proxy.newProxyInstance(PlaybackView.class.getClassLoader(), new Class<?>[]{PlaybackView.class},
                 (proxy, method, args) -> {
