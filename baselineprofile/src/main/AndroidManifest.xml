@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- The app under test (targetAppId) is found and started by its package name -->
+    <queries>
+        <package android:name="org.cygnusx1.electriceel.stable.baselineprofile" />
+    </queries>
+</manifest>
