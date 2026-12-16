@@ -954,6 +954,7 @@ public class SuggestionsController extends BasePlayerController {
 
         Video video = getVideo();
         if (videoGroup.isQueue) {
+            videoGroup.stripPlaylistInfo(video.remotePlaylistId);
             markAsQueued(videoGroup.getVideos(), video);
             Playlist.instance().addAll(videoGroup.getVideos());
             Playlist.instance().setCurrent(video);
@@ -995,7 +996,7 @@ public class SuggestionsController extends BasePlayerController {
             return;
 
         remoteGroup.removeAllBefore(video);
-        remoteGroup.stripPlaylistInfo(); // prefer user queue even when a phone disconnected
+        remoteGroup.stripPlaylistInfo(video.remotePlaylistId);
 
         if (remoteGroup.contains(video)) {
             Playlist playlist = Playlist.instance();
@@ -1003,6 +1004,8 @@ public class SuggestionsController extends BasePlayerController {
             markAsQueued(remoteGroup.getVideos(), video);
             playlist.addAll(remoteGroup.getVideos());
             playlist.setCurrent(video);
+            getPlayer().setNextTitle(getNext());
+            Log.d(TAG, "Cast queue refreshed, items including current: %s", remoteGroup.getSize());
         }
 
         remoteGroup.setTitle(getContext().getString(R.string.action_playback_queue));
