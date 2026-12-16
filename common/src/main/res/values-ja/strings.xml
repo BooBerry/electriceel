@@ -605,7 +605,7 @@
     <string name="quick_toggle_watch_later">後で見るの動画を非表示</string>
     <string name="quick_toggle_watch_later_on">後で見るの動画を非表示中</string>
     <string name="quick_toggle_watch_later_off">後で見るの動画をマーク中</string>
-    <string name="quick_toggle_ai">AI 動画を非表示 (AiSList)</string>
+    <string name="quick_toggle_ai">AI 動画を非表示</string>
     <string name="quick_toggle_ai_on">AI 動画を非表示中</string>
     <string name="quick_toggle_ai_off">AI 動画をマーク中</string>
     <string name="quick_toggle_streamed">配信済み・ライブ配信中の動画を非表示</string>
@@ -1391,6 +1391,10 @@
     <string name="aislist_report_as_account_name_desc">各報告にはログイン中のアカウント名が含まれ、AiSList の公開ランキングに表示されることがあります。ログアウト中は匿名です。</string>
     <string name="aislist_block_on_report">報告時にチャンネルをブロック</string>
     <string name="aislist_block_on_report_desc">AiSList が報告を受け付けたら、「チャンネルをブロック」と同じようにブロックします</string>
+    <string name="ai_filtering">AI フィルタリング</string>
+    <string name="youtube_ai_label">YouTube の AI ラベル</string>
+    <string name="youtube_ai_label_desc">YouTube が AI 生成とラベル付けした動画を非表示にするか印を付けます。各動画は表示前に確認されます。</string>
+    <string name="ai_label_notification">プレーヤーでの YouTube AI ラベルのトースト通知</string>
     <string name="mute_censored_words">伏せ字の単語をミュート</string>
     <string name="mute_censored_words_desc">YouTube の自動字幕で [ __ ] と表示される単語を、字幕のオン・オフにかかわらずミュートします。自動字幕のある動画のみ。</string>
     <string name="subtitle_sentences">1 文ずつ表示</string>
@@ -1422,6 +1426,7 @@
     <string name="card_desc_hide_content">ショート、ミックス、視聴済み・近日公開・重複・古い・キーワードに一致する動画を非表示にします</string>
     <string name="card_desc_sponsorblock">コミュニティが指定したスポンサー、イントロ、自己宣伝などの動画の部分をスキップします</string>
     <string name="card_desc_aislist">コミュニティのリストが AI 生成コンテンツを投稿しているとするチャンネルの動画を非表示にするか印を付けます</string>
+    <string name="card_desc_ai_filtering">AI 動画を非表示にするか印を付けます: コミュニティのリストが指定するチャンネルの動画と、YouTube が AI 生成とラベル付けした動画</string>
     <string name="card_desc_auto_frame_rate">テレビのリフレッシュレートを動画に合わせて切り替え、速いカメラの動きがカクつかないようにします</string>
     <string name="card_desc_network_engine">動画を読み込むネットワーク ライブラリを選びます。動画がバッファリングしたり読み込まれない場合は別のものを試してください。</string>
     <string name="card_desc_client_order">動画のストリームを取得するためにアプリが YouTube のクライアントを試す順序（いずれかで再生できるまで）</string>

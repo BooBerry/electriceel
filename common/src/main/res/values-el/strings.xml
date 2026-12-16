@@ -564,7 +564,7 @@
   <string name="quick_toggle_watch_later">Απόκρυψη βίντεο Παρακολούθησης αργότερα</string>
   <string name="quick_toggle_watch_later_on">Απόκρυψη βίντεο Παρακολούθησης αργότερα</string>
   <string name="quick_toggle_watch_later_off">Σήμανση βίντεο Παρακολούθησης αργότερα</string>
-  <string name="quick_toggle_ai">Απόκρυψη βίντεο ΤΝ (AiSList)</string>
+  <string name="quick_toggle_ai">Απόκρυψη βίντεο ΤΝ</string>
   <string name="quick_toggle_ai_on">Απόκρυψη βίντεο ΤΝ</string>
   <string name="quick_toggle_ai_off">Σήμανση βίντεο ΤΝ</string>
   <string name="quick_toggle_streamed">Απόκρυψη μεταδοθέντων και ζωντανών βίντεο</string>
@@ -1412,6 +1412,10 @@
     <string name="aislist_report_as_account_name_desc">Κάθε αναφορά φέρει το όνομα του συνδεδεμένου λογαριασμού, το οποίο το AiSList μπορεί να δείξει στον δημόσιο πίνακα κατάταξής του. Ανώνυμα όταν είστε αποσυνδεδεμένοι.</string>
     <string name="aislist_block_on_report">Αποκλεισμός του καναλιού κατά την αναφορά</string>
     <string name="aislist_block_on_report_desc">Μόλις το AiSList δεχτεί την αναφορά, όπως κάνει ο Αποκλεισμός καναλιού</string>
+    <string name="ai_filtering">Φιλτράρισμα ΤΝ</string>
+    <string name="youtube_ai_label">Ετικέτα ΤΝ του YouTube</string>
+    <string name="youtube_ai_label_desc">Κρύβει ή επισημαίνει τα βίντεο που το YouTube χαρακτηρίζει ως φτιαγμένα με ΤΝ. Κάθε βίντεο ελέγχεται πριν εμφανιστεί.</string>
+    <string name="ai_label_notification">Μήνυμα ειδοποίησης για την ετικέτα ΤΝ του YouTube στο πρόγραμμα αναπαραγωγής</string>
     <string name="mute_censored_words">Σίγαση λογοκριμένων λέξεων</string>
     <string name="mute_censored_words_desc">Κάνει σίγαση στις λέξεις που οι αυτόματοι υπότιτλοι του YouTube δείχνουν ως [ __ ], με τους υπότιτλους ενεργούς ή όχι. Μόνο σε βίντεο με αυτόματους υπότιτλους.</string>
     <string name="subtitle_sentences">Μία πρόταση κάθε φορά</string>
@@ -1443,6 +1447,7 @@
     <string name="card_desc_hide_content">Κρύβει τα Shorts, τις μίξεις και τα βίντεο που έχετε δει, τα επερχόμενα, τα διπλότυπα, τα παλιά ή όσα ταιριάζουν με λέξεις-κλειδιά</string>
     <string name="card_desc_sponsorblock">Παραλείπει χορηγίες, εισαγωγές, αυτοπροβολή και άλλα τμήματα βίντεο που έχει επισημάνει η κοινότητα</string>
     <string name="card_desc_aislist">Κρύβει ή επισημαίνει βίντεο από κανάλια που μια λίστα της κοινότητας χαρακτηρίζει ότι δημοσιεύουν περιεχόμενο από τεχνητή νοημοσύνη</string>
+    <string name="card_desc_ai_filtering">Κρύβει ή επισημαίνει βίντεο ΤΝ: όσα προέρχονται από κανάλια που επισημαίνει μια λίστα της κοινότητας και όσα το YouTube χαρακτηρίζει ως φτιαγμένα με ΤΝ</string>
     <string name="card_desc_auto_frame_rate">Αλλάζει τον ρυθμό ανανέωσης της τηλεόρασης ώστε να ταιριάζει με το βίντεο, για να μην κολλάνε οι γρήγορες κινήσεις της κάμερας</string>
     <string name="card_desc_network_engine">Επιλέγει τη βιβλιοθήκη δικτύου που φορτώνει τα βίντεο. Δοκιμάστε άλλη αν τα βίντεο κολλάνε στη φόρτωση ή δεν φορτώνουν.</string>
     <string name="card_desc_client_order">Η σειρά με την οποία η εφαρμογή δοκιμάζει τους πελάτες του YouTube για να πάρει τις ροές ενός βίντεο, μέχρι να το παίξει κάποιος</string>

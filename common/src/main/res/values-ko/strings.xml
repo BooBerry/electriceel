@@ -597,7 +597,7 @@
   <string name="quick_toggle_watch_later">나중에 볼 동영상 숨기기</string>
   <string name="quick_toggle_watch_later_on">나중에 볼 동영상 숨기는 중</string>
   <string name="quick_toggle_watch_later_off">나중에 볼 동영상 표시 중</string>
-  <string name="quick_toggle_ai">AI 동영상 숨기기 (AiSList)</string>
+  <string name="quick_toggle_ai">AI 동영상 숨기기</string>
   <string name="quick_toggle_ai_on">AI 동영상 숨기는 중</string>
   <string name="quick_toggle_ai_off">AI 동영상 표시 중</string>
   <string name="quick_toggle_streamed">스트리밍된 동영상과 실시간 동영상 숨기기</string>
@@ -1391,6 +1391,10 @@
     <string name="aislist_report_as_account_name_desc">각 신고에는 로그인한 계정의 이름이 포함되며, AiSList가 공개 순위표에 표시할 수 있습니다. 로그아웃 상태에서는 익명입니다.</string>
     <string name="aislist_block_on_report">신고할 때 채널 차단</string>
     <string name="aislist_block_on_report_desc">AiSList가 신고를 받으면 채널 차단과 같은 방식으로 차단합니다</string>
+    <string name="ai_filtering">AI 필터링</string>
+    <string name="youtube_ai_label">YouTube의 AI 라벨</string>
+    <string name="youtube_ai_label_desc">YouTube가 AI로 제작되었다고 라벨을 붙인 동영상을 숨기거나 표시합니다. 각 동영상은 표시되기 전에 확인됩니다.</string>
+    <string name="ai_label_notification">플레이어의 YouTube AI 라벨 토스트 팝업</string>
     <string name="mute_censored_words">검열된 단어 음소거</string>
     <string name="mute_censored_words_desc">YouTube 자동 자막이 [ __ ]로 표시하는 단어를 자막을 켜든 끄든 음소거합니다. 자동 자막이 있는 동영상에만 적용됩니다.</string>
     <string name="subtitle_sentences">한 번에 한 문장</string>
@@ -1422,6 +1426,7 @@
     <string name="card_desc_hide_content">쇼츠, 믹스, 시청한 동영상, 예정된 동영상, 중복 동영상, 오래된 동영상, 키워드와 일치하는 동영상을 숨깁니다</string>
     <string name="card_desc_sponsorblock">커뮤니티가 표시한 스폰서, 인트로, 자체 홍보 등 동영상의 일부를 건너뜁니다</string>
     <string name="card_desc_aislist">커뮤니티 목록에서 AI 생성 콘텐츠를 올린다고 지정한 채널의 동영상을 숨기거나 표시합니다</string>
+    <string name="card_desc_ai_filtering">AI 동영상을 숨기거나 표시합니다: 커뮤니티 목록에서 지정한 채널의 동영상과 YouTube가 AI로 제작되었다고 라벨을 붙인 동영상</string>
     <string name="card_desc_auto_frame_rate">TV 화면 주사율을 동영상에 맞게 바꿔 빠른 카메라 움직임이 끊기지 않게 합니다</string>
     <string name="card_desc_network_engine">동영상을 불러오는 네트워크 라이브러리를 선택합니다. 동영상이 버퍼링되거나 로드되지 않으면 다른 것을 사용해 보세요.</string>
     <string name="card_desc_client_order">앱이 동영상 스트림을 가져오기 위해 YouTube 클라이언트를 시도하는 순서(하나가 재생될 때까지)</string>

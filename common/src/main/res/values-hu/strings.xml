@@ -578,7 +578,7 @@
   <string name="quick_toggle_watch_later">Megnézendő videók elrejtése</string>
   <string name="quick_toggle_watch_later_on">Megnézendő videók elrejtve</string>
   <string name="quick_toggle_watch_later_off">Megnézendő videók megjelölve</string>
-  <string name="quick_toggle_ai">MI-videók elrejtése (AiSList)</string>
+  <string name="quick_toggle_ai">MI-videók elrejtése</string>
   <string name="quick_toggle_ai_on">MI-videók elrejtve</string>
   <string name="quick_toggle_ai_off">MI-videók megjelölve</string>
   <string name="quick_toggle_streamed">Közvetített és élő videók elrejtése</string>
@@ -1412,6 +1412,10 @@
     <string name="aislist_report_as_account_name_desc">Minden bejelentés tartalmazza a bejelentkezett fiók nevét, amelyet az AiSList megjeleníthet a nyilvános ranglistáján. Kijelentkezve névtelen.</string>
     <string name="aislist_block_on_report">Csatorna blokkolása bejelentéskor</string>
     <string name="aislist_block_on_report_desc">Amint az AiSList elfogadja a bejelentést, ahogy a Csatorna blokkolása teszi</string>
+    <string name="ai_filtering">MI-szűrés</string>
+    <string name="youtube_ai_label">A YouTube MI-címkéje</string>
+    <string name="youtube_ai_label_desc">Elrejti vagy megjelöli azokat a videókat, amelyeket a YouTube MI-vel készültként címkéz. Minden videót megjelenítés előtt ellenőriz.</string>
+    <string name="ai_label_notification">A YouTube MI-címkéjének felugró értesítése a lejátszóban</string>
     <string name="mute_censored_words">Cenzúrázott szavak némítása</string>
     <string name="mute_censored_words_desc">Elnémítja a YouTube automatikus feliratában [ __ ] alakban látható szavakat, akár be van kapcsolva a felirat, akár nem. Csak automatikus feliratú videóknál.</string>
     <string name="subtitle_sentences">Egyszerre egy mondat</string>
@@ -1443,6 +1447,7 @@
     <string name="card_desc_hide_content">Elrejti a rövid klipeket, a mixeket, valamint a megnézett, közelgő, ismétlődő, régi vagy kulcsszavakra illeszkedő videókat</string>
     <string name="card_desc_sponsorblock">Átugorja a szponzorokat, bevezetőket, önreklámot és a videók más, a közösség által megjelölt részeit</string>
     <string name="card_desc_aislist">Elrejti vagy megjelöli azon csatornák videóit, amelyeket egy közösségi lista MI által generált tartalom közzétevőjeként jelöl meg</string>
+    <string name="card_desc_ai_filtering">Elrejti vagy megjelöli az MI-videókat: a közösségi listán megjelölt csatornák videóit, valamint azokat, amelyeket a YouTube MI-vel készültként címkéz</string>
     <string name="card_desc_auto_frame_rate">A tévé képfrissítési gyakoriságát a videóhoz igazítja, hogy a gyors kameramozgások ne akadozzanak</string>
     <string name="card_desc_network_engine">Kiválasztja a videókat betöltő hálózati könyvtárat. Próbáljon ki egy másikat, ha a videók pufferelnek vagy nem töltődnek be.</string>
     <string name="card_desc_client_order">Az a sorrend, amelyben az alkalmazás kipróbálja a YouTube klienseit egy videó streamjeinek lekéréséhez, amíg valamelyik le nem játssza</string>

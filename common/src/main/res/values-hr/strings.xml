@@ -580,7 +580,7 @@
     <string name="quick_toggle_watch_later">Sakrij videe iz Pogledaj kasnije</string>
     <string name="quick_toggle_watch_later_on">Videi iz Pogledaj kasnije su skriveni</string>
     <string name="quick_toggle_watch_later_off">Videi iz Pogledaj kasnije su označeni</string>
-    <string name="quick_toggle_ai">Sakrij UI videe (AiSList)</string>
+    <string name="quick_toggle_ai">Sakrij UI videe</string>
     <string name="quick_toggle_ai_on">UI videi su skriveni</string>
     <string name="quick_toggle_ai_off">UI videi su označeni</string>
     <string name="quick_toggle_streamed">Sakrij emitirane videe i videe uživo</string>
@@ -1026,6 +1026,10 @@
     <string name="aislist_report_as_account_name_desc">Svaka prijava nosi naziv prijavljenog računa, koji AiSList može prikazati na svojoj javnoj ljestvici. Anonimno kad niste prijavljeni.</string>
     <string name="aislist_block_on_report">Blokiraj kanal pri prijavi</string>
     <string name="aislist_block_on_report_desc">Čim AiSList prihvati prijavu, kao što to čini Blokiraj kanal</string>
+    <string name="ai_filtering">Filtriranje UI-ja</string>
+    <string name="youtube_ai_label">YouTubeova oznaka UI-ja</string>
+    <string name="youtube_ai_label_desc">Skriva ili označava videozapise koje YouTube označava kao izrađene pomoću umjetne inteligencije. Svaki se videozapis provjerava prije prikaza.</string>
+    <string name="ai_label_notification">Plivajuća obavijest o YouTubeovoj oznaci UI-ja u reproduktoru</string>
     <string name="mute_censored_words">Utišaj cenzurirane riječi</string>
     <string name="mute_censored_words_desc">Utišava riječi koje YouTubeovi automatski titlovi prikazuju kao [ __ ], s uključenim ili isključenim titlovima. Samo na videima s automatskim titlovima.</string>
     <string name="subtitle_sentences">Jedna rečenica odjednom</string>
@@ -1466,6 +1470,7 @@
     <string name="card_desc_hide_content">Skriva Shorts, mikseve te pogledane, nadolazeće, duplicirane, stare ili videozapise koji odgovaraju ključnim riječima</string>
     <string name="card_desc_sponsorblock">Preskače sponzore, uvode, samopromociju i druge dijelove videozapisa koje je označila zajednica</string>
     <string name="card_desc_aislist">Skriva ili označava videozapise s kanala koje popis zajednice označava kao objavljivače sadržaja generiranog umjetnom inteligencijom</string>
+    <string name="card_desc_ai_filtering">Skriva ili označava UI videe: one s kanala koje označava popis zajednice i one koje YouTube označava kao izrađene pomoću umjetne inteligencije</string>
     <string name="card_desc_auto_frame_rate">Mijenja frekvenciju osvježavanja televizora prema videozapisu, kako brzi pokreti kamere ne bi trzali</string>
     <string name="card_desc_network_engine">Bira mrežnu biblioteku koja učitava videozapise. Pokušajte drugu ako se videozapisi stalno međuspremaju ili se ne učitavaju.</string>
     <string name="card_desc_client_order">Redoslijed kojim aplikacija isprobava YouTubeove klijente kako bi dobila streamove videozapisa, dok ga jedan ne reproducira</string>

@@ -353,7 +353,7 @@ public final class SyncedSettings {
 
         // Small settings groups, each synced as a whole
         section("Content filters", null, true);
-        whole("filters.aisList", AiSListFilterData.class.getSimpleName(), "AiSList filter");
+        whole("filters.aisList", AiSListFilterData.class.getSimpleName(), "AI filtering (AiSList, YouTube's AI label)");
         whole("filters.censoredWords", CensoredWordsData.class.getSimpleName(), "Censored words");
         whole("filters.channelGroups", ChannelGroupFilterData.class.getSimpleName(), "Channel group filter");
         whole("filters.deArrow", DeArrowData.class.getSimpleName(), "DeArrow");

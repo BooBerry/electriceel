@@ -577,7 +577,7 @@
   <string name="quick_toggle_watch_later">Amaga els vídeos de Mira-ho més tard</string>
   <string name="quick_toggle_watch_later_on">S\'amaguen els vídeos de Mira-ho més tard</string>
   <string name="quick_toggle_watch_later_off">Es marquen els vídeos de Mira-ho més tard</string>
-  <string name="quick_toggle_ai">Amaga els vídeos d\'IA (AiSList)</string>
+  <string name="quick_toggle_ai">Amaga els vídeos d\'IA</string>
   <string name="quick_toggle_ai_on">S\'amaguen els vídeos d\'IA</string>
   <string name="quick_toggle_ai_off">Es marquen els vídeos d\'IA</string>
   <string name="quick_toggle_streamed">Amaga els vídeos emesos i en directe</string>
@@ -1411,6 +1411,10 @@
     <string name="aislist_report_as_account_name_desc">Cada informe porta el nom del compte amb la sessió iniciada, que AiSList pot mostrar a la seva classificació pública. Anònim si no heu iniciat la sessió.</string>
     <string name="aislist_block_on_report">Bloqueja el canal en informar-ne</string>
     <string name="aislist_block_on_report_desc">Tan bon punt AiSList accepta l\'informe, com fa Bloqueja el canal</string>
+    <string name="ai_filtering">Filtratge d\'IA</string>
+    <string name="youtube_ai_label">Etiqueta d\'IA de YouTube</string>
+    <string name="youtube_ai_label_desc">Amaga o marca els vídeos que YouTube etiqueta com a fets amb IA. Cada vídeo es consulta abans de mostrar-lo.</string>
+    <string name="ai_label_notification">Torrada de l\'etiqueta d\'IA de YouTube al reproductor</string>
     <string name="mute_censored_words">Silencia les paraules censurades</string>
     <string name="mute_censored_words_desc">Silencia les paraules que els subtítols automàtics de YouTube mostren com a [ __ ], amb els subtítols activats o no. Només en vídeos amb subtítols automàtics.</string>
     <string name="subtitle_sentences">Una frase cada vegada</string>
@@ -1443,6 +1447,7 @@
     <string name="card_desc_hide_content">Amaga els Shorts, les mescles i els vídeos vistos, propers, duplicats, antics o que coincideixen amb paraules clau</string>
     <string name="card_desc_sponsorblock">Omet patrocinis, introduccions, autopromoció i altres parts dels vídeos que la comunitat ha marcat</string>
     <string name="card_desc_aislist">Amaga o marca els vídeos de canals que una llista de la comunitat assenyala com a publicadors de contingut generat per IA</string>
+    <string name="card_desc_ai_filtering">Amaga o marca els vídeos d\'IA: els de canals que una llista de la comunitat assenyala i els que YouTube etiqueta com a fets amb IA</string>
     <string name="card_desc_auto_frame_rate">Canvia la freqüència de refresc del televisor perquè coincideixi amb el vídeo i els moviments ràpids de càmera no tremolin</string>
     <string name="card_desc_network_engine">Tria la biblioteca de xarxa que carrega els vídeos. Proveu-ne una altra si els vídeos s\'aturen a carregar o no es carreguen.</string>
     <string name="card_desc_client_order">L\'ordre en què l\'aplicació prova els clients de YouTube per obtenir els fluxos d\'un vídeo, fins que un el reprodueix</string>

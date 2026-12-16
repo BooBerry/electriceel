@@ -614,7 +614,7 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="quick_toggle_watch_later">הסתרת סרטוני לצפייה בהמשך</string>
     <string name="quick_toggle_watch_later_on">סרטוני לצפייה בהמשך מוסתרים</string>
     <string name="quick_toggle_watch_later_off">סרטוני לצפייה בהמשך מסומנים</string>
-    <string name="quick_toggle_ai">הסתרת סרטוני AI ‏(AiSList)</string>
+    <string name="quick_toggle_ai">הסתרת סרטוני AI</string>
     <string name="quick_toggle_ai_on">סרטוני AI מוסתרים</string>
     <string name="quick_toggle_ai_off">סרטוני AI מסומנים</string>
     <string name="quick_toggle_streamed">הסתרת סרטונים ששודרו ושידורים חיים</string>
@@ -1437,6 +1437,10 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="aislist_report_as_account_name_desc">כל דיווח נושא את שם החשבון המחובר, ש-AiSList עשוי להציג בטבלת המובילים הציבורית שלו. אנונימי כשאין חשבון מחובר.</string>
     <string name="aislist_block_on_report">חסימת הערוץ בעת הדיווח</string>
     <string name="aislist_block_on_report_desc">ברגע ש-AiSList מקבל את הדיווח, כמו \"חסימת הערוץ\"</string>
+    <string name="ai_filtering">סינון AI</string>
+    <string name="youtube_ai_label">תווית ה-AI של YouTube</string>
+    <string name="youtube_ai_label_desc">מסתיר או מסמן סרטונים ש-YouTube מתייג כסרטונים שנוצרו באמצעות AI. כל סרטון נבדק לפני שהוא מוצג.</string>
+    <string name="ai_label_notification">הודעה קופצת על תווית ה-AI של YouTube בנגן</string>
     <string name="mute_censored_words">השתקת מילים מצונזרות</string>
     <string name="mute_censored_words_desc">משתיק את המילים שהכתוביות האוטומטיות של YouTube מציגות כ-[ __ ], עם כתוביות או בלעדיהן. רק בסרטונים עם כתוביות אוטומטיות.</string>
     <string name="subtitle_sentences">משפט אחד בכל פעם</string>
@@ -1468,6 +1472,7 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="card_desc_hide_content">מסתיר את Shorts, מיקסים וסרטונים שנצפו, עתידיים, כפולים, ישנים או כאלה שתואמים מילות מפתח</string>
     <string name="card_desc_sponsorblock">מדלג על חסויות, פתיחים, קידום עצמי וחלקים אחרים של סרטונים שהקהילה סימנה</string>
     <string name="card_desc_aislist">מסתיר או מסמן סרטונים מערוצים שרשימה קהילתית מסמנת כמפרסמים תוכן שנוצר בבינה מלאכותית</string>
+    <string name="card_desc_ai_filtering">מסתיר או מסמן סרטוני AI: סרטונים מערוצים שרשימה קהילתית מסמנת, וסרטונים ש-YouTube מתייג כסרטונים שנוצרו באמצעות AI</string>
     <string name="card_desc_auto_frame_rate">מחליף את קצב הרענון של הטלוויזיה כך שיתאים לסרטון, כדי שתנועות מצלמה מהירות לא יקפצו</string>
     <string name="card_desc_network_engine">בוחר את ספריית הרשת שטוענת את הסרטונים. נסה אחרת אם הסרטונים נתקעים בטעינה או לא נטענים.</string>
     <string name="card_desc_client_order">הסדר שבו האפליקציה מנסה את לקוחות YouTube כדי לקבל את הזרמים של סרטון, עד שאחד מהם מנגן</string>

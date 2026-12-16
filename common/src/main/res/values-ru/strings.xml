@@ -610,7 +610,7 @@
     <string name="quick_toggle_watch_later">Скрывать видео из «Смотреть позже»</string>
     <string name="quick_toggle_watch_later_on">Видео из «Смотреть позже» скрыты</string>
     <string name="quick_toggle_watch_later_off">Видео из «Смотреть позже» помечены</string>
-    <string name="quick_toggle_ai">Скрывать ИИ-видео (AiSList)</string>
+    <string name="quick_toggle_ai">Скрывать ИИ-видео</string>
     <string name="quick_toggle_ai_on">ИИ-видео скрыты</string>
     <string name="quick_toggle_ai_off">ИИ-видео помечены</string>
     <string name="quick_toggle_streamed">Скрывать прошедшие и текущие трансляции</string>
@@ -1457,6 +1457,10 @@
     <string name="aislist_report_as_account_name_desc">Каждая жалоба содержит имя аккаунта, в который выполнен вход; AiSList может показать его в своём публичном рейтинге. Анонимно, если вход не выполнен.</string>
     <string name="aislist_block_on_report">Блокировать канал при жалобе</string>
     <string name="aislist_block_on_report_desc">Как только AiSList примет жалобу — так же, как «Заблокировать канал»</string>
+    <string name="ai_filtering">Фильтрация ИИ</string>
+    <string name="youtube_ai_label">Метка ИИ от YouTube</string>
+    <string name="youtube_ai_label_desc">Скрывает или помечает видео, которые YouTube отмечает как созданные с помощью ИИ. Каждое видео проверяется перед показом.</string>
+    <string name="ai_label_notification">Всплывающее сообщение о метке ИИ от YouTube в плеере</string>
     <string name="mute_censored_words">Заглушать цензурированные слова</string>
     <string name="mute_censored_words_desc">Заглушает слова, которые автоматические субтитры YouTube показывают как [ __ ], с субтитрами и без. Только для видео с автоматическими субтитрами.</string>
     <string name="subtitle_sentences">По одному предложению</string>
@@ -1488,6 +1492,7 @@
     <string name="card_desc_hide_content">Скрывает Shorts, миксы, а также просмотренные, предстоящие, повторяющиеся, старые или подходящие под ключевые слова видео</string>
     <string name="card_desc_sponsorblock">Пропускает спонсоров, вступления, самопиар и другие части видео, отмеченные сообществом</string>
     <string name="card_desc_aislist">Скрывает или помечает видео с каналов, которые список сообщества отмечает как публикующие контент, созданный ИИ</string>
+    <string name="card_desc_ai_filtering">Скрывает или помечает ИИ-видео: с каналов, которые отмечает список сообщества, и те, которые YouTube отмечает как созданные с помощью ИИ</string>
     <string name="card_desc_auto_frame_rate">Переключает частоту обновления телевизора под видео, чтобы быстрые движения камеры не дёргались</string>
     <string name="card_desc_network_engine">Выбирает сетевую библиотеку, которая загружает видео. Попробуйте другую, если видео буферизуется или не загружается.</string>
     <string name="card_desc_client_order">Порядок, в котором приложение пробует клиенты YouTube, чтобы получить потоки видео, пока один из них не воспроизведёт его</string>

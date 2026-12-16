@@ -7,6 +7,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.base.BasePresenter;
+import com.liskovsoft.smartyoutubetv2.common.prefs.AiSListFilterData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.CollaborationsData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.FilterExclusionData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.SectionFilterData;
@@ -18,7 +19,7 @@ import java.util.List;
 
 /**
  * The Hide or mark content filters set to hide that a channel is excluded from, picked in the video context menu.
- * The videos of the channel are marked instead (see FilterExclusionData).
+ * Also YouTube's AI label of AI filtering. The videos of the channel are marked instead (see FilterExclusionData).
  */
 public class FilterExclusionSettingsPresenter extends BasePresenter<Void> {
     private final FilterExclusionData mData;
@@ -39,12 +40,20 @@ public class FilterExclusionSettingsPresenter extends BasePresenter<Void> {
         List<Integer> filters = new ArrayList<>();
 
         for (int filter : FilterExclusionData.FILTERS) {
-            if (getFilterData(context, filter).getMode() == SectionFilterData.MODE_HIDE) {
+            if (isSetToHide(context, filter)) {
                 filters.add(filter);
             }
         }
 
         return filters;
+    }
+
+    private static boolean isSetToHide(Context context, int filter) {
+        if (filter == FilterExclusionData.FILTER_AI_LABEL) {
+            return AiSListFilterData.instance(context).isSetToHide(AiSListFilterData.LIST_YOUTUBE_LABEL);
+        }
+
+        return getFilterData(context, filter).getMode() == SectionFilterData.MODE_HIDE;
     }
 
     private static SectionFilterData getFilterData(Context context, int filter) {
@@ -64,6 +73,8 @@ public class FilterExclusionSettingsPresenter extends BasePresenter<Void> {
                 return R.string.collaborations;
             case FilterExclusionData.FILTER_WATCH_LATER:
                 return R.string.watch_later;
+            case FilterExclusionData.FILTER_AI_LABEL:
+                return R.string.youtube_ai_label;
             default:
                 return R.string.streamed;
         }

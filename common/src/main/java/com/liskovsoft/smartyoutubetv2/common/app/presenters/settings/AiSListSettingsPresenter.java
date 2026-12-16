@@ -1,6 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.common.app.presenters.settings;
 
 import android.content.Context;
+import android.util.Pair;
 
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.SettingsRows;
@@ -10,11 +11,19 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.base.BasePresenter;
 import com.liskovsoft.smartyoutubetv2.common.misc.AiSListManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AiSListFilterData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.FilterExclusionData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * AiSList of AI filtering (see AiFilteringSettingsPresenter): its two lists, the reports and the state of the lists.
+ * Also the menu of a list, which YouTube's AI label has too: where it applies, whether it marks instead of hiding, the marker color.
+ * The label's menu also has the channels excluded from its hiding.<br/>
+ * A list's menu has lists only, no switch: the modern and hybrid skins show a page of menus as cards, and one with a switch as
+ * rows (see ModernDialogPageView.isMenus), so a switch in the label's menu made it look unlike the menus of AiSList's lists.
+ */
 public class AiSListSettingsPresenter extends BasePresenter<Void> {
     private static final int[][] SECTIONS = {
             {AiSListFilterData.SECTION_HOME, R.string.header_home},
@@ -68,9 +77,8 @@ public class AiSListSettingsPresenter extends BasePresenter<Void> {
      * The rows of the panel show shows (see SettingsPanel)
      */
     public void appendRows(SettingsRows settingsPresenter) {
-        appendListMenu(settingsPresenter, AiSListFilterData.LIST_BLOCKLIST, R.string.aislist_blocklist);
-        appendListMenu(settingsPresenter, AiSListFilterData.LIST_WARNLIST, R.string.aislist_warnlist);
-        appendQuickToggleSwitch(settingsPresenter);
+        appendListMenu(settingsPresenter, AiSListFilterData.LIST_BLOCKLIST, R.string.aislist_blocklist, null);
+        appendListMenu(settingsPresenter, AiSListFilterData.LIST_WARNLIST, R.string.aislist_warnlist, null);
         appendReportsMenu(settingsPresenter);
         appendStatus(settingsPresenter);
         appendLinks(settingsPresenter);
@@ -82,10 +90,12 @@ public class AiSListSettingsPresenter extends BasePresenter<Void> {
 
     /**
      * A list's own menu: where it applies, whether it marks instead of hiding, and the marker color
+     * @param list one of AiSListFilterData.LIST_*
+     * @param description what the list is, under its title, or null
      */
-    private void appendListMenu(SettingsRows settingsPresenter, int list, int titleResId) {
+    void appendListMenu(SettingsRows settingsPresenter, int list, int titleResId, CharSequence description) {
         String title = getContext().getString(titleResId);
-        OptionItem listMenu = UiOptionItem.from(title, option -> showListMenu(list, title));
+        OptionItem listMenu = UiOptionItem.from(title, description, option -> showListMenu(list, title));
         // Opens a list: its rows are found by the settings search (see setPanel)
         listMenu.setMenu(true);
         listMenu.setPanel(rows -> appendListMenuRows(rows, list));
@@ -93,10 +103,10 @@ public class AiSListSettingsPresenter extends BasePresenter<Void> {
     }
 
     /**
-     * The button on the main screen that turns the hiding of both lists off and on (see QuickTogglePresenter).
+     * The button on the main screen that turns the hiding of every list off and on (see QuickTogglePresenter).
      * Shown there while a list is set to hide.
      */
-    private void appendQuickToggleSwitch(SettingsRows settingsPresenter) {
+    void appendQuickToggleSwitch(SettingsRows settingsPresenter) {
         settingsPresenter.appendSingleSwitch(UiOptionItem.from(getContext().getString(R.string.quick_toggle),
                 option -> {
                     if (option.isSelected()) {
@@ -122,6 +132,46 @@ public class AiSListSettingsPresenter extends BasePresenter<Void> {
         appendSectionsCategory(settingsPresenter, list);
         OptionItem[] markModes = appendMarkMode(settingsPresenter, list);
         appendMarkColor(settingsPresenter, list, markModes);
+
+        if (list == AiSListFilterData.LIST_YOUTUBE_LABEL) {
+            appendExcludedChannelsCategory(settingsPresenter);
+        }
+    }
+
+    /**
+     * The player says a video is labelled when it starts, in a toast (see SuggestionsController), while the label is on somewhere.
+     * Off until turned on.
+     * AiSList's lists have none: a channel's listing isn't said in the player.<br/>
+     * Next to the label's menu (see AiFilteringSettingsPresenter), not in it: a list's menu has lists only.
+     */
+    void appendLabelNoticeSwitch(SettingsRows settingsPresenter) {
+        settingsPresenter.appendSingleSwitch(UiOptionItem.from(getContext().getString(R.string.ai_label_notification),
+                optionItem -> mFilterData.setLabelNoticeEnabled(optionItem.isSelected()),
+                mFilterData.isLabelNoticeEnabled()));
+    }
+
+    /**
+     * The channels excluded from the hiding of YouTube's AI label in the video context menu (see FilterExclusionSettingsPresenter),
+     * only when there's one. Unchecking includes a channel again. It stays in the list until the list is opened again, so it can be
+     * checked back. AiSList's lists have none: they're lists of channels.
+     */
+    private void appendExcludedChannelsCategory(SettingsRows settingsPresenter) {
+        FilterExclusionData data = FilterExclusionData.instance(getContext());
+        List<Pair<String, String>> channels = data.getChannels(FilterExclusionData.FILTER_AI_LABEL);
+
+        if (channels.isEmpty()) {
+            return;
+        }
+
+        List<OptionItem> options = new ArrayList<>();
+
+        for (Pair<String, String> channel : channels) {
+            options.add(UiOptionItem.from(channel.second != null ? channel.second : channel.first,
+                    option -> data.setExcluded(FilterExclusionData.FILTER_AI_LABEL, channel.first, channel.second, option.isSelected()),
+                    true));
+        }
+
+        settingsPresenter.appendCheckedCategory(getContext().getString(R.string.excluded_channels), options);
     }
 
     private void appendSectionsCategory(SettingsRows settingsPresenter, int list) {
@@ -158,7 +208,9 @@ public class AiSListSettingsPresenter extends BasePresenter<Void> {
         List<OptionItem> markingModes = new ArrayList<>();
 
         for (int[] pair : MARK_MODES) {
-            String description = pair[1] == AiSListFilterData.MARK_MODE_ALL ? getContext().getString(R.string.aislist_mark_instead_of_hide_desc) : null;
+            // Blocked AI Channels has the channels of AiSList's lists only
+            String description = pair[1] == AiSListFilterData.MARK_MODE_ALL && list != AiSListFilterData.LIST_YOUTUBE_LABEL ?
+                    getContext().getString(R.string.aislist_mark_instead_of_hide_desc) : null;
             OptionItem option = UiOptionItem.from(getContext().getString(pair[0]), description,
                     optionItem -> mFilterData.setMarkMode(list, pair[1]),
                     mFilterData.getMarkMode(list) == pair[1]);

@@ -633,7 +633,7 @@
     <string name="quick_toggle_watch_later">Hide Watch later videos</string>
     <string name="quick_toggle_watch_later_on">Hiding Watch later videos</string>
     <string name="quick_toggle_watch_later_off">Marking Watch later videos</string>
-    <string name="quick_toggle_ai">Hide AI videos (AiSList)</string>
+    <string name="quick_toggle_ai">Hide AI videos</string>
     <string name="quick_toggle_ai_on">Hiding AI videos</string>
     <string name="quick_toggle_ai_off">Marking AI videos</string>
     <string name="quick_toggle_streamed">Hide streamed and live videos</string>
@@ -1362,6 +1362,10 @@
     <string name="aislist_report_as_account_name_desc">Each report carries the name of the signed-in account, which AiSList can show on its public leaderboard. Anonymous while signed out.</string>
     <string name="aislist_block_on_report">Block the channel when reporting</string>
     <string name="aislist_block_on_report_desc">Once AiSList takes the report, as Block the channel does</string>
+    <string name="ai_filtering">AI filtering</string>
+    <string name="youtube_ai_label">YouTube\'s AI label</string>
+    <string name="youtube_ai_label_desc">Hides or marks the videos YouTube labels as made with AI. Each video is looked up before it\'s shown.</string>
+    <string name="ai_label_notification">YouTube AI label toast in Player</string>
     <string name="mute_censored_words">Mute censored words</string>
     <string name="mute_censored_words_desc">Mutes the words YouTube\'s automatic captions show as [ __ ], with subtitles on or off. Only on videos with automatic captions.</string>
     <string name="subtitle_sentences">One sentence at a time</string>
@@ -1476,6 +1480,7 @@
     <string name="card_desc_hide_content">Hides Shorts, mixes, and watched, upcoming, duplicate, old or keyword-matched videos</string>
     <string name="card_desc_sponsorblock">Skips sponsors, intros, self-promotion and other parts of videos that the community has marked</string>
     <string name="card_desc_aislist">Hides or marks videos from channels that a community list flags as posting AI-generated content</string>
+    <string name="card_desc_ai_filtering">Hides or marks AI videos: the ones from channels a community list flags, and the ones YouTube labels as made with AI</string>
     <string name="card_desc_auto_frame_rate">Switches the TV\'s refresh rate to match the video, so fast camera moves don\'t judder</string>
     <string name="card_desc_network_engine">Picks the network library that loads videos. Try another if videos buffer or won\'t load.</string>
     <string name="card_desc_client_order">The order the app tries YouTube\'s clients in to get the streams of a video, until one plays</string>

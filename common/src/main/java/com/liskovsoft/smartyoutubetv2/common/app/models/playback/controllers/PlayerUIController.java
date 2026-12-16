@@ -1004,7 +1004,8 @@ public class PlayerUIController extends BasePlayerController {
             return;
         }
 
-        String description = video.description;
+        // With YouTube's "How this was made" of it, e.g. "Made with AI"
+        String description = video.getFullDescription();
 
         if (description == null || description.isEmpty()) {
             MessageHelpers.showMessage(getContext(), R.string.description_not_found);

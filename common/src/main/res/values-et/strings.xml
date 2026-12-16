@@ -596,7 +596,7 @@
   <string name="quick_toggle_watch_later">Peida loendi Vaata hiljem videod</string>
   <string name="quick_toggle_watch_later_on">Loendi Vaata hiljem videod peidetakse</string>
   <string name="quick_toggle_watch_later_off">Loendi Vaata hiljem videod märgistatakse</string>
-  <string name="quick_toggle_ai">Peida TI-videod (AiSList)</string>
+  <string name="quick_toggle_ai">Peida TI-videod</string>
   <string name="quick_toggle_ai_on">TI-videod peidetakse</string>
   <string name="quick_toggle_ai_off">TI-videod märgistatakse</string>
   <string name="quick_toggle_streamed">Peida voogesitatud ja otsevideod</string>
@@ -1412,6 +1412,10 @@
     <string name="aislist_report_as_account_name_desc">Iga teade sisaldab sisselogitud konto nime, mida AiSList võib näidata oma avalikus edetabelis. Väljalogituna anonüümne.</string>
     <string name="aislist_block_on_report">Blokeeri kanal teatamisel</string>
     <string name="aislist_block_on_report_desc">Kui AiSList teate vastu võtab, nagu teeb Blokeeri kanal</string>
+    <string name="ai_filtering">TI filtreerimine</string>
+    <string name="youtube_ai_label">YouTube\'i TI-silt</string>
+    <string name="youtube_ai_label_desc">Peidab või märgib videod, mille YouTube märgistab tehisintellektiga loodud videoteks. Iga videot kontrollitakse enne kuvamist.</string>
+    <string name="ai_label_notification">YouTube\'i TI-sildi ujuv teavitus pleieris</string>
     <string name="mute_censored_words">Vaigista tsenseeritud sõnad</string>
     <string name="mute_censored_words_desc">Vaigistab sõnad, mida YouTube\'i automaatsed subtiitrid näitavad kujul [ __ ], subtiitrid sees või väljas. Ainult automaatsete subtiitritega videotes.</string>
     <string name="subtitle_sentences">Üks lause korraga</string>
@@ -1443,6 +1447,7 @@
     <string name="card_desc_hide_content">Peidab lühivideod, miksid ning vaadatud, tulevased, korduvad, vanad või märksõnadele vastavad videod</string>
     <string name="card_desc_sponsorblock">Jätab vahele sponsorid, sissejuhatused, enesereklaami ja muud videoosad, mille kogukond on märkinud</string>
     <string name="card_desc_aislist">Peidab või märgib videod kanalitelt, mille kogukonna loend märgib tehisintellektiga loodud sisu postitajateks</string>
+    <string name="card_desc_ai_filtering">Peidab või märgib TI-videod: kogukonna loendis märgitud kanalite videod ja need, mille YouTube märgistab tehisintellektiga loodud videoteks</string>
     <string name="card_desc_auto_frame_rate">Lülitab teleri värskendussageduse videoga sobivaks, et kiired kaameraliikumised ei hakiks</string>
     <string name="card_desc_network_engine">Valib võrguteegi, mis videod laadib. Proovi teist, kui videod puhverdavad või ei laadi.</string>
     <string name="card_desc_client_order">Järjekord, milles rakendus proovib YouTube\'i kliente video voogude saamiseks, kuni üks neist mängib</string>

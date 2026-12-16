@@ -621,7 +621,7 @@
     <string name="quick_toggle_watch_later">Хаваць відэа з «Глядзець пазней»</string>
     <string name="quick_toggle_watch_later_on">Відэа з «Глядзець пазней» схаваны</string>
     <string name="quick_toggle_watch_later_off">Відэа з «Глядзець пазней» пазначаны</string>
-    <string name="quick_toggle_ai">Хаваць ШІ-відэа (AiSList)</string>
+    <string name="quick_toggle_ai">Хаваць ШІ-відэа</string>
     <string name="quick_toggle_ai_on">ШІ-відэа схаваны</string>
     <string name="quick_toggle_ai_off">ШІ-відэа пазначаны</string>
     <string name="quick_toggle_streamed">Хаваць мінулыя і бягучыя трансляцыі</string>
@@ -1349,6 +1349,10 @@
     <string name="aislist_report_as_account_name_desc">Кожная скарга змяшчае імя ўліковага запісу, у які выкананы ўваход; AiSList можа паказаць яго ў сваім публічным рэйтынгу. Ананімна, калі ўваход не выкананы.</string>
     <string name="aislist_block_on_report">Блакіраваць канал пры скарзе</string>
     <string name="aislist_block_on_report_desc">Як толькі AiSList прыме скаргу — гэтак жа, як «Заблакіраваць канал»</string>
+    <string name="ai_filtering">Фільтрацыя ШІ</string>
+    <string name="youtube_ai_label">Пазнака ШІ ад YouTube</string>
+    <string name="youtube_ai_label_desc">Хавае або пазначае відэа, якія YouTube пазначае як створаныя з дапамогай ШІ. Кожнае відэа правяраецца перад паказам.</string>
+    <string name="ai_label_notification">Усплывальнае акно пазнакі ШІ YouTube у прайгравальніку</string>
     <string name="mute_censored_words">Заглушаць цэнзураваныя словы</string>
     <string name="mute_censored_words_desc">Заглушае словы, якія аўтаматычныя субцітры YouTube паказваюць як [ __ ], з субцітрамі і без іх. Толькі для відэа з аўтаматычнымі субцітрамі.</string>
     <string name="subtitle_sentences">Па адным сказе</string>
@@ -1483,6 +1487,7 @@
     <string name="card_desc_hide_content">Хавае Shorts, міксы, а таксама прагледжаныя, будучыя, паўторныя, старыя відэа або відэа з ключавымі словамі</string>
     <string name="card_desc_sponsorblock">Прапускае спонсараў, уступы, самарэкламу і іншыя часткі відэа, адзначаныя супольнасцю</string>
     <string name="card_desc_aislist">Хавае або пазначае відэа з каналаў, якія спіс супольнасці адзначае як тыя, што публікуюць змесціва, створанае ШІ</string>
+    <string name="card_desc_ai_filtering">Хавае або пазначае ШІ-відэа: з каналаў, якія адзначае спіс супольнасці, і тыя, якія YouTube пазначае як створаныя з дапамогай ШІ</string>
     <string name="card_desc_auto_frame_rate">Пераключае частату абнаўлення тэлевізара пад відэа, каб хуткія рухі камеры не торгаліся</string>
     <string name="card_desc_network_engine">Выбірае сеткавую бібліятэку, якая загружае відэа. Паспрабуйце іншую, калі відэа буферызуецца або не загружаецца.</string>
     <string name="card_desc_client_order">Парадак, у якім праграма спрабуе кліенты YouTube, каб атрымаць патокі відэа, пакуль адзін з іх не прайграе яго</string>

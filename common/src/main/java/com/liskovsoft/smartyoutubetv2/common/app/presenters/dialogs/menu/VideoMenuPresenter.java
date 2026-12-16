@@ -1059,7 +1059,8 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
                         optionItem -> {
                             MessageHelpers.showMessage(getContext(), R.string.wait_data_loading);
                             mServiceManager.loadMetadata(mVideo, metadata -> {
-                                String description = metadata.getDescription();
+                                // With YouTube's "How this was made" of it, e.g. "Made with AI"
+                                String description = Video.joinDescription(metadata.getDescription(), metadata.getHowThisWasMade());
                                 if (description != null) {
                                     showLongTextDialog(description);
                                 } else {

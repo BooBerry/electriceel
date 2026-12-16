@@ -571,7 +571,7 @@
   <string name="quick_toggle_watch_later">बाद में देखें के वीडियो छिपाएँ</string>
   <string name="quick_toggle_watch_later_on">बाद में देखें के वीडियो छिपाए जा रहे हैं</string>
   <string name="quick_toggle_watch_later_off">बाद में देखें के वीडियो चिह्नित किए जा रहे हैं</string>
-  <string name="quick_toggle_ai">AI वीडियो छिपाएँ (AiSList)</string>
+  <string name="quick_toggle_ai">AI वीडियो छिपाएँ</string>
   <string name="quick_toggle_ai_on">AI वीडियो छिपाए जा रहे हैं</string>
   <string name="quick_toggle_ai_off">AI वीडियो चिह्नित किए जा रहे हैं</string>
   <string name="quick_toggle_streamed">स्ट्रीम हो चुके और लाइव वीडियो छिपाएँ</string>
@@ -1412,6 +1412,10 @@
     <string name="aislist_report_as_account_name_desc">हर रिपोर्ट में साइन इन किए गए खाते का नाम होता है, जिसे AiSList अपने सार्वजनिक लीडरबोर्ड पर दिखा सकता है। साइन आउट होने पर गुमनाम।</string>
     <string name="aislist_block_on_report">रिपोर्ट करते समय चैनल ब्लॉक करें</string>
     <string name="aislist_block_on_report_desc">AiSList के रिपोर्ट स्वीकार करते ही, जैसा \"चैनल को ब्लॉक करें\" करता है</string>
+    <string name="ai_filtering">AI फ़िल्टरिंग</string>
+    <string name="youtube_ai_label">YouTube का AI लेबल</string>
+    <string name="youtube_ai_label_desc">उन वीडियो को छिपाता या चिह्नित करता है जिन्हें YouTube AI से बना हुआ बताता है। हर वीडियो को दिखाने से पहले जाँचा जाता है।</string>
+    <string name="ai_label_notification">प्लेयर में YouTube AI लेबल की टोस्ट सूचना</string>
     <string name="mute_censored_words">सेंसर किए गए शब्द म्यूट करें</string>
     <string name="mute_censored_words_desc">YouTube के ऑटोमैटिक कैप्शन जिन शब्दों को [ __ ] के रूप में दिखाते हैं, उन्हें म्यूट करता है, चाहे सबटाइटल चालू हों या बंद। केवल ऑटोमैटिक कैप्शन वाले वीडियो पर।</string>
     <string name="subtitle_sentences">एक बार में एक वाक्य</string>
@@ -1443,6 +1447,7 @@
     <string name="card_desc_hide_content">शॉर्ट्स, मिक्स और देखे गए, आगामी, दोहराए गए, पुराने या कीवर्ड से मेल खाने वाले वीडियो छिपाता है</string>
     <string name="card_desc_sponsorblock">प्रायोजक, इंट्रो, स्व-प्रचार और वीडियो के अन्य हिस्से छोड़ देता है जिन्हें समुदाय ने चिह्नित किया है</string>
     <string name="card_desc_aislist">उन चैनलों के वीडियो छिपाता या चिह्नित करता है जिन्हें एक सामुदायिक सूची AI से बनी सामग्री पोस्ट करने वाला बताती है</string>
+    <string name="card_desc_ai_filtering">AI वीडियो छिपाता या चिह्नित करता है: सामुदायिक सूची में बताए गए चैनलों के वीडियो, और वे वीडियो जिन्हें YouTube AI से बना हुआ बताता है</string>
     <string name="card_desc_auto_frame_rate">टीवी की रिफ़्रेश दर को वीडियो के अनुसार बदलता है, ताकि कैमरे की तेज़ हलचल झटके न खाए</string>
     <string name="card_desc_network_engine">वीडियो लोड करने वाली नेटवर्क लाइब्रेरी चुनता है। अगर वीडियो बफ़र होते हैं या लोड नहीं होते, तो दूसरी आज़माएँ।</string>
     <string name="card_desc_client_order">वह क्रम जिसमें ऐप किसी वीडियो की स्ट्रीम पाने के लिए YouTube क्लाइंट आज़माता है, जब तक कोई चल न जाए</string>

@@ -607,7 +607,7 @@
     <string name="quick_toggle_watch_later">Թաքցնել Դիտել ավելի ուշ տեսանյութերը</string>
     <string name="quick_toggle_watch_later_on">Դիտել ավելի ուշ տեսանյութերը թաքցվում են</string>
     <string name="quick_toggle_watch_later_off">Դիտել ավելի ուշ տեսանյութերը նշվում են</string>
-    <string name="quick_toggle_ai">Թաքցնել AI տեսանյութերը (AiSList)</string>
+    <string name="quick_toggle_ai">Թաքցնել AI տեսանյութերը</string>
     <string name="quick_toggle_ai_on">AI տեսանյութերը թաքցվում են</string>
     <string name="quick_toggle_ai_off">AI տեսանյութերը նշվում են</string>
     <string name="quick_toggle_streamed">Թաքցնել հեռարձակված և ուղիղ տեսանյութերը</string>
@@ -1008,6 +1008,10 @@
     <string name="aislist_report_as_account_name_desc">Յուրաքանչյուր հաղորդում պարունակում է մուտք գործած հաշվի անունը, որը AiSList-ը կարող է ցույց տալ իր հանրային առաջատարների աղյուսակում։ Անանուն՝ երբ դուրս եք եկել։</string>
     <string name="aislist_block_on_report">Արգելափակել ալիքը հաղորդելիս</string>
     <string name="aislist_block_on_report_desc">Հենց որ AiSList-ն ընդունի հաղորդումը, ինչպես անում է Արգելափակել ալիքը</string>
+    <string name="ai_filtering">AI զտում</string>
+    <string name="youtube_ai_label">YouTube-ի AI պիտակ</string>
+    <string name="youtube_ai_label_desc">Թաքցնում կամ նշում է այն տեսանյութերը, որոնք YouTube-ը պիտակում է որպես AI-ով ստեղծված։ Յուրաքանչյուր տեսանյութ ստուգվում է ցուցադրելուց առաջ։</string>
+    <string name="ai_label_notification">YouTube-ի AI պիտակի կարճ ծանուցում նվագարկիչում</string>
     <string name="mute_censored_words">Խլացնել գրաքննված բառերը</string>
     <string name="mute_censored_words_desc">Խլացնում է այն բառերը, որոնք YouTube-ի ավտոմատ ենթագրերը ցույց են տալիս որպես [ __ ], ենթագրերը միացված լինեն, թե ոչ։ Միայն ավտոմատ ենթագրերով տեսանյութերում։</string>
     <string name="subtitle_sentences">Մեկ նախադասություն միանգամից</string>
@@ -1442,6 +1446,7 @@
     <string name="card_desc_hide_content">Թաքցնում է Shorts-ը, միքսերը և դիտված, սպասվող, կրկնվող, հին կամ բանալի բառերին համապատասխանող տեսանյութերը</string>
     <string name="card_desc_sponsorblock">Բաց է թողնում հովանավորությունները, ներածությունները, ինքնագովազդը և տեսանյութերի այլ մասեր, որոնք նշել է համայնքը</string>
     <string name="card_desc_aislist">Թաքցնում կամ նշում է այն ալիքների տեսանյութերը, որոնք համայնքային ցանկը նշում է որպես արհեստական բանականությամբ ստեղծված բովանդակություն հրապարակող</string>
+    <string name="card_desc_ai_filtering">Թաքցնում կամ նշում է AI տեսանյութերը՝ համայնքային ցանկում նշված ալիքների տեսանյութերը և նրանք, որոնք YouTube-ը պիտակում է որպես AI-ով ստեղծված</string>
     <string name="card_desc_auto_frame_rate">Փոխում է հեռուստացույցի թարմացման հաճախականությունը՝ տեսանյութին համապատասխան, որպեսզի տեսախցիկի արագ շարժումները չցնցվեն</string>
     <string name="card_desc_network_engine">Ընտրում է ցանցային գրադարանը, որը բեռնում է տեսանյութերը։ Փորձեք մեկ այլը, եթե տեսանյութերը բուֆերացվում են կամ չեն բեռնվում։</string>
     <string name="card_desc_client_order">Այն հերթականությունը, որով հավելվածը փորձում է YouTube-ի հաճախորդները տեսանյութի հոսքերը ստանալու համար, մինչև մեկը նվագարկի</string>

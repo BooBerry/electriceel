@@ -614,7 +614,7 @@
     <string name="quick_toggle_watch_later">Skrýt videa z Přehrát později</string>
     <string name="quick_toggle_watch_later_on">Videa z Přehrát později skryta</string>
     <string name="quick_toggle_watch_later_off">Videa z Přehrát později označena</string>
-    <string name="quick_toggle_ai">Skrýt AI videa (AiSList)</string>
+    <string name="quick_toggle_ai">Skrýt AI videa</string>
     <string name="quick_toggle_ai_on">AI videa skryta</string>
     <string name="quick_toggle_ai_off">AI videa označena</string>
     <string name="quick_toggle_streamed">Skrýt odvysílaná a živá videa</string>
@@ -1454,6 +1454,10 @@
     <string name="aislist_report_as_account_name_desc">Každé hlášení nese název přihlášeného účtu, který může AiSList zobrazit ve svém veřejném žebříčku. Anonymně, když nejste přihlášeni.</string>
     <string name="aislist_block_on_report">Při nahlášení zablokovat kanál</string>
     <string name="aislist_block_on_report_desc">Jakmile AiSList hlášení přijme, stejně jako \"Blokovat kanál\"</string>
+    <string name="ai_filtering">Filtrování AI</string>
+    <string name="youtube_ai_label">Štítek AI od YouTube</string>
+    <string name="youtube_ai_label_desc">Skrývá nebo označuje videa, která YouTube označuje jako vytvořená pomocí AI. Každé video se ověří před zobrazením.</string>
+    <string name="ai_label_notification">Toast se štítkem AI od YouTube v přehrávači</string>
     <string name="mute_censored_words">Ztlumit cenzurovaná slova</string>
     <string name="mute_censored_words_desc">Ztlumí slova, která automatické titulky YouTube zobrazují jako [ __ ], se zapnutými i vypnutými titulky. Jen u videí s automatickými titulky.</string>
     <string name="subtitle_sentences">Jedna věta najednou</string>
@@ -1485,6 +1489,7 @@
     <string name="card_desc_hide_content">Skrývá Shorts, mixy a zhlédnutá, nadcházející, duplicitní, stará nebo klíčovým slovům odpovídající videa</string>
     <string name="card_desc_sponsorblock">Přeskakuje sponzory, úvody, sebepropagaci a další části videí, které komunita označila</string>
     <string name="card_desc_aislist">Skrývá nebo označuje videa z kanálů, které komunitní seznam označuje za zveřejňující obsah vytvořený umělou inteligencí</string>
+    <string name="card_desc_ai_filtering">Skrývá nebo označuje AI videa: z kanálů, které označuje komunitní seznam, a ta, která YouTube označuje jako vytvořená pomocí AI</string>
     <string name="card_desc_auto_frame_rate">Přepíná obnovovací frekvenci televizoru podle videa, aby rychlé pohyby kamery necukaly</string>
     <string name="card_desc_network_engine">Vybírá síťovou knihovnu, která načítá videa. Pokud se videa stále načítají do vyrovnávací paměti nebo se nenačtou, zkuste jinou.</string>
     <string name="card_desc_client_order">Pořadí, ve kterém aplikace zkouší klienty YouTube, aby získala streamy videa, dokud jeden video nepřehraje</string>

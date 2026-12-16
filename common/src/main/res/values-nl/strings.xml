@@ -603,7 +603,7 @@
   <string name="quick_toggle_watch_later">Video\'s in Later bekijken verbergen</string>
   <string name="quick_toggle_watch_later_on">Video\'s in Later bekijken worden verborgen</string>
   <string name="quick_toggle_watch_later_off">Video\'s in Later bekijken worden gemarkeerd</string>
-  <string name="quick_toggle_ai">AI-video\'s verbergen (AiSList)</string>
+  <string name="quick_toggle_ai">AI-video\'s verbergen</string>
   <string name="quick_toggle_ai_on">AI-video\'s worden verborgen</string>
   <string name="quick_toggle_ai_off">AI-video\'s worden gemarkeerd</string>
   <string name="quick_toggle_streamed">Gestreamde en live video\'s verbergen</string>
@@ -1412,6 +1412,10 @@
     <string name="aislist_report_as_account_name_desc">Elke melding bevat de naam van het ingelogde account, die AiSList op zijn openbare ranglijst kan tonen. Anoniem als je bent uitgelogd.</string>
     <string name="aislist_block_on_report">Kanaal blokkeren bij melden</string>
     <string name="aislist_block_on_report_desc">Zodra AiSList de melding aanneemt, zoals \"Blokkeer kanaal\" doet</string>
+    <string name="ai_filtering">AI-filter</string>
+    <string name="youtube_ai_label">AI-label van YouTube</string>
+    <string name="youtube_ai_label_desc">Verbergt of markeert de video\'s die YouTube labelt als gemaakt met AI. Elke video wordt opgezocht voordat die wordt getoond.</string>
+    <string name="ai_label_notification">Toast-melding van het AI-label van YouTube in de speler</string>
     <string name="mute_censored_words">Gecensureerde woorden dempen</string>
     <string name="mute_censored_words_desc">Dempt de woorden die de automatische ondertiteling van YouTube als [ __ ] toont, met ondertiteling aan of uit. Alleen bij video\'s met automatische ondertiteling.</string>
     <string name="subtitle_sentences">Eén zin tegelijk</string>
@@ -1443,6 +1447,7 @@
     <string name="card_desc_hide_content">Verbergt Shorts, mixen en bekeken, aankomende, dubbele, oude of op trefwoorden passende video\'s</string>
     <string name="card_desc_sponsorblock">Slaat sponsors, intro\'s, zelfpromotie en andere delen van video\'s over die de community heeft gemarkeerd</string>
     <string name="card_desc_aislist">Verbergt of markeert video\'s van kanalen die een communitylijst aanmerkt als plaatsers van door AI gegenereerde content</string>
+    <string name="card_desc_ai_filtering">Verbergt of markeert AI-video\'s: die van kanalen die een communitylijst aanmerkt, en die YouTube labelt als gemaakt met AI</string>
     <string name="card_desc_auto_frame_rate">Schakelt de verversingssnelheid van de tv naar die van de video, zodat snelle camerabewegingen niet haperen</string>
     <string name="card_desc_network_engine">Kiest de netwerkbibliotheek die video\'s laadt. Probeer een andere als video\'s bufferen of niet laden.</string>
     <string name="card_desc_client_order">De volgorde waarin de app de YouTube-clients probeert om de streams van een video te krijgen, totdat er één afspeelt</string>

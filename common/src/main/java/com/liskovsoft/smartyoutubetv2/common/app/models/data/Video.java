@@ -22,9 +22,11 @@ import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.sharedutils.prefs.GlobalPreferences;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoStateService;
+import com.liskovsoft.smartyoutubetv2.common.misc.AiLabelManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.AiSListManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.BlockedChannelManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AiSListFilterData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.FilterExclusionData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.BlockedChannelData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.googlecommon.common.helpers.ServiceHelper;
@@ -58,11 +60,12 @@ public final class Video {
     private String metadataTitle;
     private CharSequence metadataSecondTitle;
     public String description;
+    public String howThisWasMade; // YouTube's section of the description, e.g. "Made with AI" (see MediaItemMetadata)
     public String category;
     public int itemType = -1;
     public String channelId;
     public String channelHandle;
-    public int aiMarkList = -1; // AiSListFilterData.LIST_* the channel is marked for, or -1
+    public int aiMarkList = -1; // AiSListFilterData.LIST_* the card is marked for (its channel's list, or YouTube's label of the video), or -1
     public boolean isCollaboration; // marked as a collaboration (see CollaborationManager)
     public boolean isInWatchLater; // marked as in Watch later (see WatchLaterManager)
     public boolean isShowMarked; // marked as a show (see ShowsData)
@@ -964,6 +967,7 @@ public final class Video {
         if (metadata.getDescription() != null) {
             description = metadata.getDescription();
         }
+        howThisWasMade = metadata.getHowThisWasMade();
         channelId = metadata.getChannelId();
         nextMediaItem = findNextVideo(metadata);
         shuffleMediaItem = metadata.getShuffleVideo();
@@ -1091,6 +1095,25 @@ public final class Video {
         return video;
     }
 
+    /**
+     * The description, then YouTube's "How this was made" of it (e.g. "Made with AI", "Auto-dubbed"), as its own app shows them
+     * @return null or empty without either
+     */
+    public String getFullDescription() {
+        return joinDescription(description, howThisWasMade);
+    }
+
+    /**
+     * @param howThisWasMade YouTube's section of the description (see MediaItemMetadata.getHowThisWasMade) or null
+     */
+    public static String joinDescription(String description, String howThisWasMade) {
+        if (howThisWasMade == null || howThisWasMade.isEmpty()) {
+            return description;
+        }
+
+        return description == null || description.isEmpty() ? howThisWasMade : description + "\n\n" + howThisWasMade;
+    }
+
     private MediaItem findNextVideo(MediaItemMetadata metadata) {
         if (metadata == null) {
             return null;
@@ -1106,6 +1129,10 @@ public final class Video {
                 List<MediaItem> mediaItems = suggestions.get(1).getMediaItems();
                 BlockedChannelData blockedChannelData = BlockedChannelData.instance(GlobalPreferences.context());
                 AiSListManager aiSListManager = AiSListManager.instance(GlobalPreferences.context());
+                AiLabelManager aiLabelManager = AiLabelManager.instance(GlobalPreferences.context());
+                FilterExclusionData exclusionData = FilterExclusionData.instance(GlobalPreferences.context());
+                boolean isLabelHidden =
+                        aiSListManager.isHiddenList(AiSListFilterData.LIST_YOUTUBE_LABEL, AiSListFilterData.SECTION_SUGGESTIONS);
                 nextVideo = Helpers.findFirst(mediaItems,
                         item -> {
                             // TV cards carry only the channel name: its handle was looked up with the suggestions (see HiddenVideoResolver)
@@ -1116,11 +1143,18 @@ public final class Video {
                                 return false;
                             }
 
+                            Video video = Video.from(item);
+
+                            // One YouTube labels as made with AI, where its list hides it from the suggestions (see VideoGroup)
+                            if (video != null && isLabelHidden && aiLabelManager.isLabelled(video.videoId)
+                                    && !exclusionData.isExcluded(FilterExclusionData.FILTER_AI_LABEL, video.channelId, video.getAuthor())) {
+                                return false;
+                            }
+
                             if (blockedChannelData.isEmpty()) {
                                 return item.getVideoId() != null;
                             }
 
-                            Video video = Video.from(item);
                             return video != null && video.videoId != null
                                     && !BlockedChannelManager.instance(GlobalPreferences.context()).isBlocked(video);
                         });

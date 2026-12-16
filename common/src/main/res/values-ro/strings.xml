@@ -603,7 +603,7 @@
   <string name="quick_toggle_watch_later">Ascunde videoclipurile din Vizionează mai târziu</string>
   <string name="quick_toggle_watch_later_on">Se ascund videoclipurile din Vizionează mai târziu</string>
   <string name="quick_toggle_watch_later_off">Se marchează videoclipurile din Vizionează mai târziu</string>
-  <string name="quick_toggle_ai">Ascunde videoclipurile IA (AiSList)</string>
+  <string name="quick_toggle_ai">Ascunde videoclipurile IA</string>
   <string name="quick_toggle_ai_on">Se ascund videoclipurile IA</string>
   <string name="quick_toggle_ai_off">Se marchează videoclipurile IA</string>
   <string name="quick_toggle_streamed">Ascunde videoclipurile transmise și în direct</string>
@@ -1433,6 +1433,10 @@
     <string name="aislist_report_as_account_name_desc">Fiecare raportare poartă numele contului conectat, pe care AiSList îl poate afișa în clasamentul său public. Anonim când nu sunteți conectat.</string>
     <string name="aislist_block_on_report">Blochează canalul la raportare</string>
     <string name="aislist_block_on_report_desc">Imediat ce AiSList acceptă raportarea, așa cum face \"Blocați canalul\"</string>
+    <string name="ai_filtering">Filtrare IA</string>
+    <string name="youtube_ai_label">Eticheta IA a YouTube</string>
+    <string name="youtube_ai_label_desc">Ascunde sau marchează videoclipurile pe care YouTube le etichetează ca fiind create cu IA. Fiecare videoclip este verificat înainte de a fi afișat.</string>
+    <string name="ai_label_notification">Notificare toast pentru eticheta IA a YouTube în player</string>
     <string name="mute_censored_words">Dezactivează sunetul cuvintelor cenzurate</string>
     <string name="mute_censored_words_desc">Dezactivează sunetul cuvintelor pe care subtitrările automate YouTube le afișează ca [ __ ], cu subtitrările activate sau nu. Doar la videoclipurile cu subtitrări automate.</string>
     <string name="subtitle_sentences">O propoziție pe rând</string>
@@ -1464,6 +1468,7 @@
     <string name="card_desc_hide_content">Ascunde Shorts, mixurile și videoclipurile vizionate, viitoare, duplicate, vechi sau potrivite cu cuvinte cheie</string>
     <string name="card_desc_sponsorblock">Sare peste sponsori, introduceri, autopromovare și alte părți ale videoclipurilor marcate de comunitate</string>
     <string name="card_desc_aislist">Ascunde sau marchează videoclipurile de pe canalele pe care o listă a comunității le semnalează că publică conținut generat de IA</string>
+    <string name="card_desc_ai_filtering">Ascunde sau marchează videoclipurile IA: cele de pe canalele semnalate de o listă a comunității și cele pe care YouTube le etichetează ca fiind create cu IA</string>
     <string name="card_desc_auto_frame_rate">Schimbă rata de reîmprospătare a televizorului după videoclip, astfel încât mișcările rapide ale camerei să nu sacadeze</string>
     <string name="card_desc_network_engine">Alege biblioteca de rețea care încarcă videoclipurile. Încercați alta dacă videoclipurile se încarcă în buffer sau nu se încarcă.</string>
     <string name="card_desc_client_order">Ordinea în care aplicația încearcă clienții YouTube pentru a obține fluxurile unui videoclip, până când unul îl redă</string>

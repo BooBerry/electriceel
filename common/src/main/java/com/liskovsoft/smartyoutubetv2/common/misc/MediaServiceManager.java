@@ -162,7 +162,16 @@ public class MediaServiceManager implements OnAccountChange {
 
         mMetadataAction = observable
                 .subscribe(
-                        onMetadata::onMetadata,
+                        metadata -> {
+                            Context context = GlobalPreferences.context();
+
+                            // The video's own data says whether YouTube labels it as made with AI
+                            if (context != null) {
+                                AiLabelManager.instance(context).onMetadata(metadata);
+                            }
+
+                            onMetadata.onMetadata(metadata);
+                        },
                         error -> {
                             Log.e(TAG, "loadMetadata error: %s", error.getMessage());
                             if (onError != null) {

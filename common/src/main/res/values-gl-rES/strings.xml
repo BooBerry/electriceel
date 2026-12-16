@@ -600,7 +600,7 @@
   <string name="quick_toggle_watch_later">Ocultar os vídeos de Ver máis tarde</string>
   <string name="quick_toggle_watch_later_on">Ocultando os vídeos de Ver máis tarde</string>
   <string name="quick_toggle_watch_later_off">Marcando os vídeos de Ver máis tarde</string>
-  <string name="quick_toggle_ai">Ocultar os vídeos de IA (AiSList)</string>
+  <string name="quick_toggle_ai">Ocultar os vídeos de IA</string>
   <string name="quick_toggle_ai_on">Ocultando os vídeos de IA</string>
   <string name="quick_toggle_ai_off">Marcando os vídeos de IA</string>
   <string name="quick_toggle_streamed">Ocultar os vídeos emitidos e ao vivo</string>
@@ -1412,6 +1412,10 @@
     <string name="aislist_report_as_account_name_desc">Cada denuncia leva o nome da conta con sesión iniciada, que AiSList pode mostrar na súa clasificación pública. Anónimo se pechaches a sesión.</string>
     <string name="aislist_block_on_report">Bloquear a canle ao denunciala</string>
     <string name="aislist_block_on_report_desc">En canto AiSList acepta a denuncia, como fai \"Bloquear a canle\"</string>
+    <string name="ai_filtering">Filtrado de IA</string>
+    <string name="youtube_ai_label">Etiqueta de IA de YouTube</string>
+    <string name="youtube_ai_label_desc">Oculta ou marca os vídeos que YouTube etiqueta como feitos con IA. Cada vídeo consúltase antes de mostralo.</string>
+    <string name="ai_label_notification">Mensaxe emerxente da etiqueta de IA de YouTube no reprodutor</string>
     <string name="mute_censored_words">Silenciar as palabras censuradas</string>
     <string name="mute_censored_words_desc">Silencia as palabras que os subtítulos automáticos de YouTube mostran como [ __ ], cos subtítulos activados ou non. Só en vídeos con subtítulos automáticos.</string>
     <string name="subtitle_sentences">Unha frase de cada vez</string>
@@ -1443,6 +1447,7 @@
     <string name="card_desc_hide_content">Oculta os Curtos, as mesturas e os vídeos vistos, próximos, duplicados, antigos ou que coinciden con palabras clave</string>
     <string name="card_desc_sponsorblock">Salta patrocinios, introducións, autopromoción e outras partes dos vídeos que marcou a comunidade</string>
     <string name="card_desc_aislist">Oculta ou marca os vídeos de canles que unha lista da comunidade sinala por publicar contido xerado por IA</string>
+    <string name="card_desc_ai_filtering">Oculta ou marca os vídeos de IA: os de canles que sinala unha lista da comunidade e os que YouTube etiqueta como feitos con IA</string>
     <string name="card_desc_auto_frame_rate">Cambia a frecuencia de actualización do televisor para que coincida co vídeo e os movementos rápidos de cámara non tremen</string>
     <string name="card_desc_network_engine">Escolle a biblioteca de rede que carga os vídeos. Proba outra se os vídeos se deteñen a cargar ou non cargan.</string>
     <string name="card_desc_client_order">A orde na que a aplicación proba os clientes de YouTube para obter as emisións dun vídeo, ata que un o reproduce</string>

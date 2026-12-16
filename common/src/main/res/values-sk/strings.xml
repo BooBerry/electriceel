@@ -613,7 +613,7 @@
     <string name="quick_toggle_watch_later">Skryť videá z Pozrieť neskôr</string>
     <string name="quick_toggle_watch_later_on">Videá z Pozrieť neskôr sú skryté</string>
     <string name="quick_toggle_watch_later_off">Videá z Pozrieť neskôr sú označené</string>
-    <string name="quick_toggle_ai">Skryť AI videá (AiSList)</string>
+    <string name="quick_toggle_ai">Skryť AI videá</string>
     <string name="quick_toggle_ai_on">AI videá sú skryté</string>
     <string name="quick_toggle_ai_off">AI videá sú označené</string>
     <string name="quick_toggle_streamed">Skryť odvysielané a živé videá</string>
@@ -1454,6 +1454,10 @@
     <string name="aislist_report_as_account_name_desc">Každé hlásenie nesie názov prihláseného účtu, ktorý môže AiSList zobraziť vo svojom verejnom rebríčku. Anonymne, keď nie ste prihlásení.</string>
     <string name="aislist_block_on_report">Pri nahlásení zablokovať kanál</string>
     <string name="aislist_block_on_report_desc">Hneď ako AiSList hlásenie prijme, rovnako ako Zablokovať kanál</string>
+    <string name="ai_filtering">Filtrovanie AI</string>
+    <string name="youtube_ai_label">Štítok AI od YouTube</string>
+    <string name="youtube_ai_label_desc">Skrýva alebo označuje videá, ktoré YouTube označuje ako vytvorené pomocou AI. Každé video sa overí pred zobrazením.</string>
+    <string name="ai_label_notification">Toast so štítkom AI od YouTube v prehrávači</string>
     <string name="mute_censored_words">Stlmiť cenzurované slová</string>
     <string name="mute_censored_words_desc">Stlmí slová, ktoré automatické titulky YouTube zobrazujú ako [ __ ], so zapnutými aj vypnutými titulkami. Len pri videách s automatickými titulkami.</string>
     <string name="subtitle_sentences">Jedna veta naraz</string>
@@ -1485,6 +1489,7 @@
     <string name="card_desc_hide_content">Skrýva Shorts, mixy a pozreté, pripravované, duplicitné, staré alebo kľúčovým slovám zodpovedajúce videá</string>
     <string name="card_desc_sponsorblock">Preskakuje sponzorov, úvody, sebapropagáciu a ďalšie časti videí, ktoré označila komunita</string>
     <string name="card_desc_aislist">Skrýva alebo označuje videá z kanálov, ktoré komunitný zoznam označuje ako zverejňujúce obsah vytvorený umelou inteligenciou</string>
+    <string name="card_desc_ai_filtering">Skrýva alebo označuje AI videá: z kanálov, ktoré označuje komunitný zoznam, a tie, ktoré YouTube označuje ako vytvorené pomocou AI</string>
     <string name="card_desc_auto_frame_rate">Prepína obnovovaciu frekvenciu televízora podľa videa, aby rýchle pohyby kamery nesekali</string>
     <string name="card_desc_network_engine">Vyberá sieťovú knižnicu, ktorá načítava videá. Ak sa videá stále načítavajú do vyrovnávacej pamäte alebo sa nenačítajú, skúste inú.</string>
     <string name="card_desc_client_order">Poradie, v ktorom aplikácia skúša klientov YouTube, aby získala streamy videa, kým ho jeden neprehrá</string>

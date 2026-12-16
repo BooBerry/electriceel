@@ -611,7 +611,7 @@
   <string name="quick_toggle_watch_later">მოგვიანებით სანახავი ვიდეოების დამალვა</string>
   <string name="quick_toggle_watch_later_on">მოგვიანებით სანახავი ვიდეოები იმალება</string>
   <string name="quick_toggle_watch_later_off">მოგვიანებით სანახავი ვიდეოები ინიშნება</string>
-  <string name="quick_toggle_ai">AI ვიდეოების დამალვა (AiSList)</string>
+  <string name="quick_toggle_ai">AI ვიდეოების დამალვა</string>
   <string name="quick_toggle_ai_on">AI ვიდეოები იმალება</string>
   <string name="quick_toggle_ai_off">AI ვიდეოები ინიშნება</string>
   <string name="quick_toggle_streamed">ნატრანსლირები და პირდაპირი ვიდეოების დამალვა</string>
@@ -1333,6 +1333,10 @@
   <string name="aislist_report_as_account_name_desc">ყოველი შეტყობინება შეიცავს შესული ანგარიშის სახელს, რომელიც AiSList-მა შეიძლება აჩვენოს თავის საჯარო ლიდერბორდზე. გასვლის შემდეგ ანონიმურად.</string>
   <string name="aislist_block_on_report">არხის დაბლოკვა შეტყობინებისას</string>
   <string name="aislist_block_on_report_desc">როგორც კი AiSList მიიღებს შეტყობინებას, ისე, როგორც არხის დაბლოკვა აკეთებს</string>
+  <string name="ai_filtering">AI ფილტრაცია</string>
+  <string name="youtube_ai_label">YouTube-ის AI ნიშანი</string>
+  <string name="youtube_ai_label_desc">მალავს ან მონიშნავს ვიდეოებს, რომლებსაც YouTube AI-ით შექმნილად მიიჩნევს. თითოეული ვიდეო ჩვენებამდე მოწმდება.</string>
+  <string name="ai_label_notification">YouTube-ის AI ნიშნის ამოვარდნილი შეტყობინება ფლეიერში</string>
   <string name="mute_censored_words">ცენზურირებული სიტყვების დადუმება</string>
   <string name="mute_censored_words_desc">ადუმებს სიტყვებს, რომლებსაც YouTube-ის ავტომატური სუბტიტრები აჩვენებს როგორც [ __ ], სუბტიტრები ჩართული იქნება თუ არა. მხოლოდ ავტომატური სუბტიტრების მქონე ვიდეოებზე.</string>
   <string name="subtitle_sentences">თითო წინადადება</string>
@@ -1443,6 +1447,7 @@
     <string name="card_desc_hide_content">მალავს Shorts-ს, მიქსებს და ნანახ, მომავალ, დუბლირებულ, ძველ ან საკვანძო სიტყვების შესაბამის ვიდეოებს</string>
     <string name="card_desc_sponsorblock">გამოტოვებს სპონსორებს, შესავლებს, თვითრეკლამას და ვიდეოს სხვა ნაწილებს, რომლებიც საზოგადოებამ მონიშნა</string>
     <string name="card_desc_aislist">მალავს ან მონიშნავს ვიდეოებს იმ არხებიდან, რომლებსაც საზოგადოების სია ხელოვნური ინტელექტით შექმნილი კონტენტის გამომქვეყნებლად მიიჩნევს</string>
+    <string name="card_desc_ai_filtering">მალავს ან მონიშნავს AI ვიდეოებს: საზოგადოების სიაში მითითებული არხების ვიდეოებს და მათ, რომლებსაც YouTube AI-ით შექმნილად მიიჩნევს</string>
     <string name="card_desc_auto_frame_rate">ცვლის ტელევიზორის განახლების სიხშირეს ვიდეოს შესაბამისად, რომ კამერის სწრაფი მოძრაობა არ ხტუნავდეს</string>
     <string name="card_desc_network_engine">ირჩევს ქსელის ბიბლიოთეკას, რომელიც ვიდეოებს ტვირთავს. სცადეთ სხვა, თუ ვიდეოები ბუფერდება ან არ იტვირთება.</string>
     <string name="card_desc_client_order">თანმიმდევრობა, რომლითაც აპი ცდის YouTube-ის კლიენტებს ვიდეოს ნაკადების მისაღებად, სანამ რომელიმე არ დაუკრავს</string>

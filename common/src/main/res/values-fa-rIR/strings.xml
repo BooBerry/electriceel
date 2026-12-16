@@ -567,7 +567,7 @@
   <string name="quick_toggle_watch_later">پنهان کردن ویدیوهای تماشا در آینده</string>
   <string name="quick_toggle_watch_later_on">ویدیوهای تماشا در آینده پنهان می‌شوند</string>
   <string name="quick_toggle_watch_later_off">ویدیوهای تماشا در آینده علامت‌گذاری می‌شوند</string>
-  <string name="quick_toggle_ai">پنهان کردن ویدیوهای هوش مصنوعی (AiSList)</string>
+  <string name="quick_toggle_ai">پنهان کردن ویدیوهای هوش مصنوعی</string>
   <string name="quick_toggle_ai_on">ویدیوهای هوش مصنوعی پنهان می‌شوند</string>
   <string name="quick_toggle_ai_off">ویدیوهای هوش مصنوعی علامت‌گذاری می‌شوند</string>
   <string name="quick_toggle_streamed">پنهان کردن ویدیوهای پخش‌شده و زنده</string>
@@ -1412,6 +1412,10 @@
     <string name="aislist_report_as_account_name_desc">هر گزارش نام حساب واردشده را دارد که AiSList ممکن است در جدول امتیازات عمومی خود نشان دهد. هنگام خروج، ناشناس.</string>
     <string name="aislist_block_on_report">مسدود کردن کانال هنگام گزارش</string>
     <string name="aislist_block_on_report_desc">به محض پذیرش گزارش از سوی AiSList، همان کاری که مسدود کردن کانال می‌کند</string>
+    <string name="ai_filtering">فیلتر هوش مصنوعی</string>
+    <string name="youtube_ai_label">برچسب هوش مصنوعی YouTube</string>
+    <string name="youtube_ai_label_desc">ویدیوهایی را که YouTube با برچسب «ساخته‌شده با هوش مصنوعی» مشخص کرده پنهان یا علامت‌گذاری می‌کند. هر ویدیو پیش از نمایش بررسی می‌شود.</string>
+    <string name="ai_label_notification">اعلان برچسب هوش مصنوعی YouTube در پخش کننده</string>
     <string name="mute_censored_words">بی‌صدا کردن واژه‌های سانسورشده</string>
     <string name="mute_censored_words_desc">واژه‌هایی را که زیرنویس خودکار YouTube به‌صورت [ __ ] نشان می‌دهد بی‌صدا می‌کند، چه زیرنویس روشن باشد چه خاموش. فقط در ویدیوهای دارای زیرنویس خودکار.</string>
     <string name="subtitle_sentences">هر بار یک جمله</string>
@@ -1443,6 +1447,7 @@
     <string name="card_desc_hide_content">کوته ویدیوها، میکس‌ها و ویدیوهای دیده‌شده، آینده، تکراری، قدیمی یا منطبق با کلیدواژه‌ها را پنهان می‌کند</string>
     <string name="card_desc_sponsorblock">از اسپانسرها، مقدمه‌ها، تبلیغ شخصی و بخش‌های دیگری از ویدیوها که جامعه علامت زده است رد می‌شود</string>
     <string name="card_desc_aislist">ویدیوهای کانال‌هایی را که یک فهرست جامعه به‌عنوان منتشرکنندهٔ محتوای ساخته‌شده با هوش مصنوعی علامت زده پنهان یا علامت‌گذاری می‌کند</string>
+    <string name="card_desc_ai_filtering">ویدیوهای هوش مصنوعی را پنهان یا علامت‌گذاری می‌کند: ویدیوهای کانال‌هایی که یک فهرست جامعه علامت زده و ویدیوهایی که YouTube با برچسب «ساخته‌شده با هوش مصنوعی» مشخص کرده</string>
     <string name="card_desc_auto_frame_rate">نرخ تازه‌سازی تلویزیون را با ویدیو هماهنگ می‌کند تا حرکت‌های سریع دوربین لرزش نداشته باشند</string>
     <string name="card_desc_network_engine">کتابخانهٔ شبکه‌ای را که ویدیوها را بارگیری می‌کند انتخاب می‌کند. اگر ویدیوها مدام بافر می‌شوند یا بارگیری نمی‌شوند، دیگری را امتحان کنید.</string>
     <string name="card_desc_client_order">ترتیبی که برنامه کلاینت‌های YouTube را برای دریافت جریان‌های یک ویدیو امتحان می‌کند، تا یکی پخش شود</string>

@@ -608,7 +608,7 @@
   <string name="quick_toggle_watch_later">Dölj videor i Titta senare</string>
   <string name="quick_toggle_watch_later_on">Döljer videor i Titta senare</string>
   <string name="quick_toggle_watch_later_off">Markerar videor i Titta senare</string>
-  <string name="quick_toggle_ai">Dölj AI-videor (AiSList)</string>
+  <string name="quick_toggle_ai">Dölj AI-videor</string>
   <string name="quick_toggle_ai_on">Döljer AI-videor</string>
   <string name="quick_toggle_ai_off">Markerar AI-videor</string>
   <string name="quick_toggle_streamed">Dölj streamade videor och livevideor</string>
@@ -1412,6 +1412,10 @@
     <string name="aislist_report_as_account_name_desc">Varje rapport innehåller namnet på det inloggade kontot, som AiSList kan visa på sin offentliga topplista. Anonym när du är utloggad.</string>
     <string name="aislist_block_on_report">Blockera kanalen vid rapportering</string>
     <string name="aislist_block_on_report_desc">När AiSList tar emot rapporten, som Blockera kanalen gör</string>
+    <string name="ai_filtering">AI-filtrering</string>
+    <string name="youtube_ai_label">YouTubes AI-etikett</string>
+    <string name="youtube_ai_label_desc">Döljer eller markerar de videor som YouTube märker som gjorda med AI. Varje video slås upp innan den visas.</string>
+    <string name="ai_label_notification">Popup-meddelande om YouTubes AI-etikett i spelaren</string>
     <string name="mute_censored_words">Tysta censurerade ord</string>
     <string name="mute_censored_words_desc">Tystar orden som YouTubes automatiska textning visar som [ __ ], med textning på eller av. Bara på videor med automatisk textning.</string>
     <string name="subtitle_sentences">En mening i taget</string>
@@ -1443,6 +1447,7 @@
     <string name="card_desc_hide_content">Döljer Shorts, mixar och sedda, kommande, dubblerade, gamla eller sökordsmatchande videor</string>
     <string name="card_desc_sponsorblock">Hoppar över sponsorer, intron, egenreklam och andra delar av videor som communityn har markerat</string>
     <string name="card_desc_aislist">Döljer eller markerar videor från kanaler som en communitylista anger publicerar AI-genererat innehåll</string>
+    <string name="card_desc_ai_filtering">Döljer eller markerar AI-videor: de från kanaler som en communitylista anger, och de som YouTube märker som gjorda med AI</string>
     <string name="card_desc_auto_frame_rate">Byter tv:ns uppdateringsfrekvens efter videon, så att snabba kamerarörelser inte hackar</string>
     <string name="card_desc_network_engine">Väljer nätverksbiblioteket som läser in videor. Prova ett annat om videor buffrar eller inte läses in.</string>
     <string name="card_desc_client_order">Ordningen som appen provar YouTubes klienter i för att hämta en videos strömmar, tills en spelar upp den</string>

@@ -579,7 +579,7 @@
   <string name="quick_toggle_watch_later">إخفاء فيديوهات المشاهدة لاحقًا</string>
   <string name="quick_toggle_watch_later_on">جارٍ إخفاء فيديوهات المشاهدة لاحقًا</string>
   <string name="quick_toggle_watch_later_off">جارٍ تمييز فيديوهات المشاهدة لاحقًا</string>
-  <string name="quick_toggle_ai">إخفاء فيديوهات الذكاء الاصطناعي (AiSList)</string>
+  <string name="quick_toggle_ai">إخفاء فيديوهات الذكاء الاصطناعي</string>
   <string name="quick_toggle_ai_on">جارٍ إخفاء فيديوهات الذكاء الاصطناعي</string>
   <string name="quick_toggle_ai_off">جارٍ تمييز فيديوهات الذكاء الاصطناعي</string>
   <string name="quick_toggle_streamed">إخفاء الفيديوهات المبثوثة والمباشرة</string>
@@ -1502,6 +1502,10 @@
     <string name="aislist_report_as_account_name_desc">يحمل كل بلاغ اسم الحساب المسجّل الدخول، وقد يعرضه AiSList في لوحة المتصدرين العامة. مجهول عند تسجيل الخروج.</string>
     <string name="aislist_block_on_report">حظر القناة عند الإبلاغ</string>
     <string name="aislist_block_on_report_desc">بمجرد أن يقبل AiSList البلاغ، كما يفعل حظر القناة</string>
+    <string name="ai_filtering">تصفية فيديوهات الذكاء الاصطناعي</string>
+    <string name="youtube_ai_label">تصنيف YouTube للذكاء الاصطناعي</string>
+    <string name="youtube_ai_label_desc">يخفي أو يميّز الفيديوهات التي يصنّفها YouTube بأنها من إنشاء الذكاء الاصطناعي. يُبحث عن كل فيديو قبل عرضه.</string>
+    <string name="ai_label_notification">إشعار منبثق لتصنيف YouTube للذكاء الاصطناعي في المشغل</string>
     <string name="mute_censored_words">كتم الكلمات المحجوبة</string>
     <string name="mute_censored_words_desc">يكتم الكلمات التي تعرضها الترجمة التلقائية في YouTube بالشكل [ __ ]، سواء كانت الترجمة مفعّلة أم لا. فقط في الفيديوهات ذات الترجمة التلقائية.</string>
     <string name="subtitle_sentences">جملة واحدة في كل مرة</string>
@@ -1527,6 +1531,7 @@
     <string name="card_desc_hide_content">يخفي Shorts والمزيجات والفيديوهات التي تمت مشاهدتها أو القادمة أو المكرّرة أو القديمة أو المطابقة لكلمات مفتاحية</string>
     <string name="card_desc_sponsorblock">يتخطى الرعايات والمقدمات والترويج الذاتي وأجزاء أخرى من الفيديوهات حدّدها المجتمع</string>
     <string name="card_desc_aislist">يخفي أو يميّز فيديوهات القنوات التي تصنّفها قائمة مجتمعية بأنها تنشر محتوى مولَّدًا بالذكاء الاصطناعي</string>
+    <string name="card_desc_ai_filtering">يخفي أو يميّز فيديوهات الذكاء الاصطناعي: فيديوهات القنوات التي تصنّفها قائمة مجتمعية، والفيديوهات التي يصنّفها YouTube بأنها من إنشاء الذكاء الاصطناعي</string>
     <string name="card_desc_auto_frame_rate">يغيّر معدل تحديث التلفزيون ليطابق الفيديو، فلا تتقطع حركات الكاميرا السريعة</string>
     <string name="card_desc_network_engine">يختار مكتبة الشبكة التي تحمّل الفيديوهات. جرّب أخرى إذا كانت الفيديوهات تتوقف للتحميل أو لا تعمل.</string>
     <string name="card_desc_client_order">الترتيب الذي يجرّب به التطبيق عملاء YouTube للحصول على بثوث الفيديو، حتى يعمل أحدها</string>

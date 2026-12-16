@@ -583,7 +583,7 @@
   <string name="quick_toggle_watch_later">Ẩn video trong Xem sau</string>
   <string name="quick_toggle_watch_later_on">Đang ẩn video trong Xem sau</string>
   <string name="quick_toggle_watch_later_off">Đang đánh dấu video trong Xem sau</string>
-  <string name="quick_toggle_ai">Ẩn video AI (AiSList)</string>
+  <string name="quick_toggle_ai">Ẩn video AI</string>
   <string name="quick_toggle_ai_on">Đang ẩn video AI</string>
   <string name="quick_toggle_ai_off">Đang đánh dấu video AI</string>
   <string name="quick_toggle_streamed">Ẩn video đã phát trực tiếp và đang trực tiếp</string>
@@ -1391,6 +1391,10 @@
     <string name="aislist_report_as_account_name_desc">Mỗi báo cáo kèm tên của tài khoản đã đăng nhập, AiSList có thể hiển thị tên này trên bảng xếp hạng công khai. Ẩn danh khi đã đăng xuất.</string>
     <string name="aislist_block_on_report">Chặn kênh khi báo cáo</string>
     <string name="aislist_block_on_report_desc">Ngay khi AiSList nhận báo cáo, như Chặn kênh vẫn làm</string>
+    <string name="ai_filtering">Lọc AI</string>
+    <string name="youtube_ai_label">Nhãn AI của YouTube</string>
+    <string name="youtube_ai_label_desc">Ẩn hoặc đánh dấu các video mà YouTube gắn nhãn là được tạo bằng AI. Mỗi video được kiểm tra trước khi hiển thị.</string>
+    <string name="ai_label_notification">Thông báo nhanh về nhãn AI của YouTube trong trình phát</string>
     <string name="mute_censored_words">Tắt tiếng từ bị kiểm duyệt</string>
     <string name="mute_censored_words_desc">Tắt tiếng những từ mà phụ đề tự động của YouTube hiển thị là [ __ ], dù bật hay tắt phụ đề. Chỉ với video có phụ đề tự động.</string>
     <string name="subtitle_sentences">Mỗi lần một câu</string>
@@ -1422,6 +1426,7 @@
     <string name="card_desc_hide_content">Ẩn Shorts, danh sách kết hợp và video đã xem, sắp ra mắt, trùng lặp, cũ hoặc khớp từ khóa</string>
     <string name="card_desc_sponsorblock">Bỏ qua nhà tài trợ, đoạn giới thiệu, tự quảng cáo và các phần khác của video mà cộng đồng đã đánh dấu</string>
     <string name="card_desc_aislist">Ẩn hoặc đánh dấu video từ các kênh mà một danh sách cộng đồng cho là đăng nội dung do AI tạo</string>
+    <string name="card_desc_ai_filtering">Ẩn hoặc đánh dấu video AI: video từ các kênh mà một danh sách cộng đồng chỉ ra, và video mà YouTube gắn nhãn là được tạo bằng AI</string>
     <string name="card_desc_auto_frame_rate">Chuyển tần số quét của TV cho khớp với video để các chuyển động máy quay nhanh không bị giật</string>
     <string name="card_desc_network_engine">Chọn thư viện mạng tải video. Hãy thử thư viện khác nếu video bị tải chậm hoặc không tải được.</string>
     <string name="card_desc_client_order">Thứ tự ứng dụng thử các client của YouTube để lấy luồng của video, cho đến khi một client phát được</string>
