@@ -375,6 +375,7 @@
     <string name="msg_servers_unreachable">Pelayan video ini tidak dapat dicapai dari rangkaian ini sekarang. Mencuba lagi…</string>
     <string name="msg_too_slow_for_format">Sambungan (%s) terlalu perlahan untuk kualiti yang dipilih. Pilih yang lebih rendah untuk memainkannya.</string>
     <string name="msg_too_slow_for_minimum">Sambungan (%1$s) terlalu perlahan untuk resolusi minimum (%2$s). Rendahkannya dalam tetapan video pemain untuk memainkan video ini.</string>
+    <string name="msg_drops_at_minimum">%1$s pada %2$s menggugurkan bingkai pada peranti ini. %3$s akan dimainkan dengan lancar, tetapi ia di bawah resolusi minimum (%4$s): rendahkannya dalam tetapan video pemain, atau rendahkan kelajuan.</string>
     <string name="msg_drops_at_pick">Kualiti yang dipilih menggugurkan bingkai pada peranti ini (%s): kualiti yang lebih rendah dimainkan sebaliknya. Pilihnya sekali lagi untuk mengekalkannya.</string>
     <string name="msg_server_unreachable">Pelayan video tidak dapat dicapai: %s. YouTube sendiri menjawab, jadi rangkaian anda, proksi atau VPN mungkin menyekatnya. Mencuba lagi…</string>
     <string name="msg_attestation_wall">YouTube menghentikan video ini pada setiap klien untuk menyemak bahawa anda bukan bot. Cuba lagi kemudian.</string>

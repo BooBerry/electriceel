@@ -141,6 +141,29 @@ public class LoadErrorsTest {
     }
 
     /**
+     * YBVDMEDF #3-#4: the video's host didn't resolve, then the reload's fallback host didn't either: two servers, the network's DNS (see
+     * ErrorFixerController#applyNoAddressWait). Counted over the reload, by host, this recently.
+     */
+    @Test
+    public void theHostsWhoseNamesDidntResolveAreCounted() {
+        LoadErrors.onLoadError(60_000, 60_100, C.DATA_TYPE_MEDIA, C.TRACK_TYPE_VIDEO, noAddress("r2---sn-q4fl6nds.googlevideo.com"));
+        LoadErrors.onLoadError(70_000, 70_100, C.DATA_TYPE_MEDIA, C.TRACK_TYPE_VIDEO, noAddress("r2---sn-q4fl6nds.googlevideo.com"));
+        assertEquals(1, LoadErrors.countHostsFailedWithin("name not resolved", 60_000));
+
+        LoadErrors.onPrepare();
+        LoadErrors.onLoadError(90_000, 90_030, C.DATA_TYPE_MEDIA_INITIALIZATION, C.TRACK_TYPE_VIDEO,
+                noAddress("rr1---sn-bvvbaxivnuxq5uu-q4fl.googlevideo.com"));
+        assertEquals(2, LoadErrors.countHostsFailedWithin("name not resolved", 60_000));
+        assertEquals(1, LoadErrors.countHostsFailedWithin("name not resolved", 20_000));
+        assertEquals(0, LoadErrors.countHostsFailedWithin("refused", 60_000));
+    }
+
+    private static IOException noAddress(String host) {
+        return new HttpDataSourceException(new UnknownHostException("Unable to resolve host \"" + host + "\""),
+                new DataSpec(Uri.parse("https://" + host + "/videoplayback")), HttpDataSourceException.TYPE_OPEN);
+    }
+
+    /**
      * The connection is what fails a hang only when a load failed on it lately
      */
     @Test

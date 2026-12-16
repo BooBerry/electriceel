@@ -404,7 +404,7 @@ public class DiagnosticsContractTest {
         assertEquals(new HashSet<>(Arrays.asList(FormatAttempts.REASON_FIRST, FormatAttempts.REASON_FORMATS_CHANGED,
                 FormatAttempts.REASON_AFTER_FAILURE, FormatAttempts.REASON_USER_SELECTED, FormatAttempts.REASON_SPEED_CODEC,
                 FormatAttempts.REASON_SPEED_QUALITY, FormatAttempts.REASON_DISPLAY_SIZE, FormatAttempts.REASON_LOWERED,
-                FormatAttempts.REASON_RAISED)),
+                FormatAttempts.REASON_RAISED, FormatAttempts.REASON_PREVIEW)),
                 schemaReasons);
     }
 
@@ -491,8 +491,9 @@ public class DiagnosticsContractTest {
         PlayerCommands.onState(com.google.android.exoplayer2.Player.STATE_BUFFERING, 211_000);
         PlayerCommands.onState(com.google.android.exoplayer2.Player.STATE_ENDED, 212_000);
         PlayerCommands.onPlayWhenReady(true, PlayerCommands.SOURCE_MEDIA_SESSION, "com.android.bluetooth", 212_000);
-        // Told to play other formats (the user's pick in the quality menu)
-        PlayerCommands.onFormat(PlayerCommands.SOURCE_APP, 212_000);
+        // Told to play other formats (the user's pick in the quality menu), with what and why; the user picked the player's engine
+        PlayerCommands.onFormat(PlayerCommands.SOURCE_APP, FormatAttempts.REASON_USER_SELECTED, VP9_4K, 212_000);
+        PlayerCommands.onEngine("cronet", PlayerCommands.SOURCE_APP, 212_000);
         // Streamed by SABR: the server took the poToken, then wanted it again
         ProtectionStatuses.onStatus("video", PoTokenStatus.OK);
         ProtectionStatuses.onStatus("video", PoTokenStatus.PENDING);

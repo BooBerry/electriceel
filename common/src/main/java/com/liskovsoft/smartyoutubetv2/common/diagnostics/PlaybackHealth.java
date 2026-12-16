@@ -482,6 +482,10 @@ public final class PlaybackHealth {
          */
         public long longestStallMs;
         /**
+         * As longestStallMs, of the stalls with no failure of their own (see FormatAttempts#getLongestUnfailedStallMs)
+         */
+        public long longestUnfailedStallMs;
+        /**
          * Of the format tried (see FormatAttempts)
          */
         public long playedMs;
@@ -698,7 +702,9 @@ public final class PlaybackHealth {
             mPictureStillMs = 0;
         }
 
-        if (sample.stalls >= STALLS && sample.stallMs >= STALLS_MIN_MS || sample.longestStallMs >= LONG_STALL_MS) {
+        // A long one that got its own stall failure (the long buffering's) isn't reported again (0A4V80D1 #2, see
+        // FormatAttempts#onStallFailure)
+        if (sample.stalls >= STALLS && sample.stallMs >= STALLS_MIN_MS || sample.longestUnfailedStallMs >= LONG_STALL_MS) {
             report(result, KIND_STALLS);
         }
 

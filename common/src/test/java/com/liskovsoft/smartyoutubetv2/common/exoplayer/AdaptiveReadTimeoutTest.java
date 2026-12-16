@@ -113,6 +113,100 @@ public class AdaptiveReadTimeoutTest {
     }
 
     /**
+     * 6F45BBA7, 7GQ6ESED, 02RM5P3H: TLS handshakes to some googlevideo servers never finished, next to ones that connected in 61-493 ms.
+     * Under the long limit each one cost 12 s (starts of 30-38 s, against 6.7-9.1 s under the short one on the same network). An OkHttp
+     * call that timed out before its request was sent keeps the short limit; one that timed out waiting for its answer gives the long one.
+     */
+    @Test
+    public void anOkHttpConnectOrHandshakeTimeoutKeepsTheShortLimit() throws Exception {
+        DataSource source = AdaptiveReadTimeout.wrap(() -> mShort, () -> mLong, 4_000).createDataSource();
+        mShort.mError = new SocketTimeoutException("timeout");
+        mShort.mOnOpen = AdaptiveReadTimeout::onCallConnecting;
+        openFailing(source);
+        assertFalse(AdaptiveReadTimeout.isStretched());
+
+        mShort.mOnOpen = () -> {
+            AdaptiveReadTimeout.onCallConnecting();
+            AdaptiveReadTimeout.onRequestSent();
+        };
+        openFailing(source);
+        assertTrue(AdaptiveReadTimeout.isStretched());
+    }
+
+    /**
+     * A retry of the call on a new connection, after its request was sent on a pooled one that broke: its handshake's timeout keeps the
+     * short limit
+     */
+    @Test
+    public void aRetryOnANewConnectionThatTimesOutKeepsTheShortLimit() throws Exception {
+        DataSource source = AdaptiveReadTimeout.wrap(() -> mShort, () -> mLong, 4_000).createDataSource();
+        mShort.mError = new SocketTimeoutException("timeout");
+        mShort.mOnOpen = () -> {
+            AdaptiveReadTimeout.onCallConnecting();
+            AdaptiveReadTimeout.onRequestSent();
+            AdaptiveReadTimeout.onCallConnecting();
+        };
+        openFailing(source);
+        assertFalse(AdaptiveReadTimeout.isStretched());
+    }
+
+    /**
+     * The default engine tells nothing of its connects: its exception does. "connect timed out", or a read timeout thrown in the TLS
+     * handshake (9SPH83NE: "connect and response 12083 ms, timed out" under the long limit), keep the short limit; a timeout waiting for
+     * the headers gives the long one.
+     */
+    @Test
+    public void theDefaultEnginesConnectOrHandshakeTimeoutKeepsTheShortLimit() throws Exception {
+        assertTrue(AdaptiveReadTimeout.isConnectionNotMade(new SocketTimeoutException("connect timed out"), null));
+        assertTrue(AdaptiveReadTimeout.isConnectionNotMade(new SocketTimeoutException("failed to connect to /192.0.2.1 (port 443)"),
+                null));
+
+        SocketTimeoutException handshake = new SocketTimeoutException("Read timed out");
+        handshake.setStackTrace(new StackTraceElement[] {
+                new StackTraceElement("com.android.org.conscrypt.NativeCrypto", "SSL_do_handshake", "NativeCrypto.java", -2),
+                new StackTraceElement("com.android.org.conscrypt.ConscryptFileDescriptorSocket", "startHandshake", "x.java", 1)});
+        assertTrue(AdaptiveReadTimeout.isConnectionNotMade(new IOException(handshake), null));
+
+        SocketTimeoutException headers = new SocketTimeoutException("Read timed out");
+        headers.setStackTrace(new StackTraceElement[] {
+                new StackTraceElement("com.android.okhttp.internal.http.Http1xStream", "readResponse", "x.java", 1)});
+        assertFalse(AdaptiveReadTimeout.isConnectionNotMade(headers, null));
+
+        DataSource source = AdaptiveReadTimeout.wrap(() -> mShort, () -> mLong, 4_000).createDataSource();
+        mShort.mError = new SocketTimeoutException("connect timed out");
+        openFailing(source);
+        assertFalse(AdaptiveReadTimeout.isStretched());
+    }
+
+    /**
+     * A body that times out: its connection was made, the long limit
+     */
+    @Test
+    public void aBodyTimeoutGivesTheLongLimit() throws Exception {
+        DataSource source = AdaptiveReadTimeout.wrap(() -> mShort, () -> mLong, 4_000).createDataSource();
+        source.open(SPEC);
+        mShort.mReadError = new SocketTimeoutException("timeout");
+
+        try {
+            source.read(new byte[1], 0, 1);
+            fail("Timed out");
+        } catch (IOException e) {
+            // As the request's
+        }
+
+        assertTrue(AdaptiveReadTimeout.isStretched());
+    }
+
+    private static void openFailing(DataSource source) {
+        try {
+            source.open(SPEC);
+            fail("Timed out");
+        } catch (IOException e) {
+            // As the request's
+        }
+    }
+
+    /**
      * The SABR init retry waits twice the answers' median when that's longer than its shortest, 8 s at most
      */
     @Test
@@ -143,6 +237,8 @@ public class AdaptiveReadTimeoutTest {
      */
     private final class FakeSource implements DataSource {
         private IOException mError;
+        private IOException mReadError;
+        private Runnable mOnOpen;
         private long mOpenMs;
         private int mOpens;
 
@@ -154,6 +250,11 @@ public class AdaptiveReadTimeoutTest {
         public long open(DataSpec dataSpec) throws IOException {
             mNow[0] += mOpenMs;
 
+            // As Connections' listener tells it on the call's thread
+            if (mOnOpen != null) {
+                mOnOpen.run();
+            }
+
             if (mError != null) {
                 throw mError;
             }
@@ -164,7 +265,11 @@ public class AdaptiveReadTimeoutTest {
         }
 
         @Override
-        public int read(byte[] buffer, int offset, int readLength) {
+        public int read(byte[] buffer, int offset, int readLength) throws IOException {
+            if (mReadError != null) {
+                throw mReadError;
+            }
+
             return C.RESULT_END_OF_INPUT;
         }
 

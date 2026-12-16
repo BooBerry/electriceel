@@ -135,4 +135,71 @@ public class BufferingDetectorTest {
         assertEquals(2, mStalls);
         assertEquals(-1, hungStartMs[0]);
     }
+
+    /**
+     * 0A4V80D1 #1: a 4K60 stalled 21.7 s on a load that came at a quarter of real time, lowered only at 20 s. A stall whose loads can't
+     * keep up is acted on from 10 s, checked every 2 s on; a start isn't checked so.
+     */
+    @Test
+    public void aHopelessStallIsActedOnFrom10Seconds() {
+        boolean[] isHopeless = {true};
+        long[] stallMs = {0};
+        BufferingDetector[] detectors = new BufferingDetector[1];
+        BufferingDetector detector = new BufferingDetector(new BufferingDetector.OnLongBuffering() {
+            @Override
+            public void onLongBuffering() {
+                mStalls++;
+                stallMs[0] = detectors[0].takeHopelessStallMs();
+            }
+
+            @Override
+            public boolean isStallHopeless() {
+                return isHopeless[0];
+            }
+        });
+        detectors[0] = detector;
+        detector.start();
+        detector.onStartBuffering();
+        idle(Duration.ofSeconds(19));
+        // The start's: not checked so
+        assertEquals(0, mStalls);
+        detector.onStopBuffering();
+
+        isHopeless[0] = false;
+        detector.onStartBuffering();
+        idle(Duration.ofSeconds(11));
+        assertEquals(0, mStalls);
+
+        isHopeless[0] = true;
+        idle(Duration.ofMillis(999));
+        assertEquals(0, mStalls);
+        idle(Duration.ofMillis(1));
+        assertEquals(1, mStalls);
+        assertEquals(12_000, stallMs[0]);
+        // Read once, in the long buffering it came with
+        assertEquals(-1, detector.takeHopelessStallMs());
+    }
+
+    /**
+     * YBVDMEDF #14: a start's 20 s ran out 0.3 s after its first frame, as it sought to its keyframe, and the reload played in 0.22 s.
+     * Seeking on after a frame, it has at least 5 s left; one with more left keeps its time (PB228QS1: a keyframe seek 9.8 s in).
+     */
+    @Test
+    public void aStartSeekingOnAfterAFrameHasSomeTimeLeft() {
+        mDetector.start();
+        mDetector.onStartBuffering();
+        idle(Duration.ofMillis(19_700));
+        mDetector.onStartSeekAfterFrame();
+        idle(Duration.ofMillis(4_999));
+        assertEquals(0, mStalls);
+        idle(Duration.ofMillis(1));
+        assertEquals(1, mStalls);
+
+        mDetector.start();
+        mDetector.onStartBuffering();
+        idle(Duration.ofMillis(9_800));
+        mDetector.onStartSeekAfterFrame();
+        idle(Duration.ofMillis(10_200));
+        assertEquals(2, mStalls);
+    }
 }

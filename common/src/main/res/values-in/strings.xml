@@ -371,6 +371,7 @@
   <string name="msg_servers_unreachable">Server video ini sedang tidak dapat dijangkau dari jaringan ini. Mencoba lagi…</string>
   <string name="msg_too_slow_for_format">Koneksi (%s) terlalu lambat untuk kualitas yang dipilih. Pilih yang lebih rendah untuk memutarnya.</string>
   <string name="msg_too_slow_for_minimum">Koneksi (%1$s) terlalu lambat untuk resolusi minimum (%2$s). Turunkan di setelan video pemutar untuk memutar video ini.</string>
+  <string name="msg_drops_at_minimum">%1$s pada %2$s melewatkan frame di perangkat ini. %3$s akan diputar dengan lancar, tetapi di bawah resolusi minimum (%4$s): turunkan di setelan video pemutar, atau turunkan kecepatannya.</string>
   <string name="msg_drops_at_pick">Kualitas yang dipilih menjatuhkan bingkai di perangkat ini (%s): kualitas yang lebih rendah diputar sebagai gantinya. Pilih lagi untuk mempertahankannya.</string>
   <string name="msg_server_unreachable">Server video tidak dapat dijangkau: %s. YouTube sendiri menjawab, jadi jaringan Anda, proxy, atau VPN mungkin memblokirnya. Mencoba lagi…</string>
   <string name="msg_attestation_wall">YouTube menghentikan video ini di semua klien untuk memeriksa bahwa Anda bukan bot. Coba lagi nanti.</string>

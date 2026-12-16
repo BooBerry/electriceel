@@ -52,6 +52,9 @@ import okhttp3.Call;
 import okhttp3.EventListener;
 import okhttp3.Protocol;
 
+import org.chromium.net.CronetException;
+import org.chromium.net.NetworkException;
+import org.chromium.net.QuicException;
 import org.chromium.net.RequestFinishedInfo;
 import org.chromium.net.UrlResponseInfo;
 
@@ -472,6 +475,15 @@ public final class Connections {
             }
         }
 
+        /**
+         * On the thread that opens the request (see AdaptiveReadTimeout#onCallConnecting): a timeout from now till its request is sent is
+         * a connection's that wasn't made
+         */
+        @Override
+        public void callStart(@NonNull Call call) {
+            AdaptiveReadTimeout.onCallConnecting();
+        }
+
         @Override
         public void dnsStart(@NonNull Call call, @NonNull String domainName) {
             onStart(call);
@@ -492,6 +504,8 @@ public final class Connections {
         public void connectStart(@NonNull Call call, @NonNull InetSocketAddress inetSocketAddress, @NonNull Proxy proxy) {
             onStart(call);
             startAttempt(mConnection, inetSocketAddress);
+            // A retry of the call on a new connection after a request sent on a pooled one that broke
+            AdaptiveReadTimeout.onCallConnecting();
 
             if (mConnectStartMs < 0) {
                 mConnectStartMs = SystemClock.elapsedRealtime();
@@ -560,6 +574,8 @@ public final class Connections {
          */
         @Override
         public void requestHeadersStart(@NonNull Call call) {
+            // Its connection was made: a timeout from now is its answer's (see AdaptiveReadTimeout#onRequestSent)
+            AdaptiveReadTimeout.onRequestSent();
             onResponseEnd();
             mResponse = addResponse(sClock.now(), -1, mLoad);
         }
@@ -847,7 +863,9 @@ public final class Connections {
                     : null;
             mOpening = opening;
             IOException failure = null;
-            long lookupMs = opening != null && mIsLookedUpFirst ? lookUp(dataSpec.uri) : -1;
+            // What the name was looked up to, when it isn't a public address (see describeAddressKind)
+            String[] addressKind = new String[1];
+            long lookupMs = opening != null && mIsLookedUpFirst ? lookUp(dataSpec.uri, addressKind) : -1;
             long openStartMs = sClock.now();
 
             if (lookupMs >= 0) {
@@ -868,9 +886,11 @@ public final class Connections {
                         // Its connect apart from the server's answer (see DefaultHttpDataSource#takeLastConnectMs), when told: DA5VWJ06,
                         // J6KE16NP and PEXG2QKG's slow openings couldn't be put down to the connection or the server
                         long connectMs = DefaultHttpDataSource.takeLastConnectMs();
-                        setOpeningTimings(opening, connectMs >= 0 && connectMs <= openMs
-                                ? String.format(Locale.US, "DNS %d ms, connect %d ms, response %d ms", lookupMs, connectMs, openMs - connectMs)
-                                : String.format(Locale.US, "DNS %d ms, connect and response %d ms", lookupMs, openMs));
+                        String dns = addressKind[0] != null ? String.format(Locale.US, "DNS %d ms (%s)", lookupMs, addressKind[0])
+                                : String.format(Locale.US, "DNS %d ms", lookupMs);
+                        setOpeningTimings(opening, (connectMs >= 0 && connectMs <= openMs
+                                ? String.format(Locale.US, "%s, connect %d ms, response %d ms", dns, connectMs, openMs - connectMs)
+                                : String.format(Locale.US, "%s, connect and response %d ms", dns, openMs)) + describeTimeoutPhase(failure));
 
                         if (connectMs >= 0) {
                             // A slow path's: the requests after it wait longer for their answers (see AdaptiveReadTimeout)
@@ -925,7 +945,7 @@ public final class Connections {
          * network whose own lookups fail or hang, the proxy's reason, would wait for one before every request). One that fails is the
          * request's to fail on its own.
          */
-        private static long lookUp(Uri uri) {
+        private static long lookUp(Uri uri, String[] addressKind) {
             String host = uri.getHost();
 
             if (host == null || isProxied(uri)) {
@@ -935,12 +955,28 @@ public final class Connections {
             long startMs = sClock.now();
 
             try {
-                InetAddress.getAllByName(host);
+                InetAddress[] addresses = InetAddress.getAllByName(host);
+                addressKind[0] = addresses.length > 0 ? describeAddressKind(addresses[0]) : null;
             } catch (UnknownHostException | SecurityException e) {
                 // The request fails on its own
             }
 
             return sClock.now() - startMs;
+        }
+
+        /**
+         * Of the default engine's opening that timed out, where (see AdaptiveReadTimeout#getTimeoutPhase), e.g. ", timed out in its TLS
+         * handshake": its rows said "connect and response 12083 ms" (YBVDMEDF #1-#2, 9SPH83NE), a connect that didn't answer and a
+         * server that held its answer alike. Empty for none.
+         */
+        private static String describeTimeoutPhase(@Nullable IOException failure) {
+            if (failure == null || !"timed out".equals(describeFailure(failure))) {
+                return "";
+            }
+
+            String phase = AdaptiveReadTimeout.getTimeoutPhase(failure);
+
+            return phase != null ? ", timed out in its " + phase : ", timed out waiting for its answer";
         }
 
         /**
@@ -1021,6 +1057,12 @@ public final class Connections {
         String recency = dnsMs >= 0 ? HostRecency.onLookup(Uri.parse(url).getHost()) : null;
         String timings = describeTimings(metrics, response != null ? response.getNegotiatedProtocol() : null,
                 dnsMs >= HOST_RECENCY_DNS_MS ? recency : null);
+        // A failed one: why, and whether it was QUIC's (see describeCronetFailure)
+        String failure = info.getException() != null ? describeCronetFailure(info.getException()) : null;
+
+        if (failure != null) {
+            timings = timings != null ? timings + ", " + failure : failure;
+        }
         Date madeAt = metrics.getRequestStart();
 
         if (timings != null) {
@@ -1068,8 +1110,9 @@ public final class Connections {
                 long connectMs = between(metrics.getConnectStart(), metrics.getConnectEnd());
                 long tlsMs = between(metrics.getSslStart(), metrics.getSslEnd());
 
-                parts.add(connectMs < 0 ? "connect" : tlsMs >= 0 ? "connect " + connectMs + " ms (TLS " + tlsMs + " ms)"
-                        : "connect " + connectMs + " ms");
+                // One that didn't connect: whether its TLS handshake began (ZCBK8EGT's openings said "timed out" only)
+                parts.add(connectMs < 0 ? (metrics.getSslStart() != null ? "connect, TLS began" : "connect")
+                        : tlsMs >= 0 ? "connect " + connectMs + " ms (TLS " + tlsMs + " ms)" : "connect " + connectMs + " ms");
             }
         }
 
@@ -1084,6 +1127,26 @@ public final class Connections {
         }
 
         return parts.isEmpty() ? null : TextUtils.join(", ", parts);
+    }
+
+    /**
+     * Of a request of Cronet's that failed, e.g. "failed: refused", "failed: QUIC protocol error": a network that blocks QUIC fails
+     * Cronet's QUIC requests and not the others' TCP ones, and its openings said only "timed out" (ZCBK8EGT, N3DNK9GZ #1-#3). Cronet
+     * doesn't tell the address of a request that failed.
+     */
+    @VisibleForTesting
+    static String describeCronetFailure(CronetException exception) {
+        if (exception instanceof QuicException) {
+            String connection = ConnectionErrors.describe(exception);
+            return "failed: QUIC" + (connection != null ? " " + connection : " protocol error");
+        }
+
+        if (exception instanceof NetworkException) {
+            String connection = ConnectionErrors.describe(exception);
+            return "failed: " + (connection != null ? connection : "error " + ((NetworkException) exception).getErrorCode());
+        }
+
+        return "failed: " + exception.getClass().getSimpleName();
     }
 
     /**
@@ -1250,12 +1313,43 @@ public final class Connections {
     }
 
     /**
-     * IPv4 or IPv6, "address" for one not resolved (e.g. behind a proxy)
+     * IPv4 or IPv6, "address" for one not resolved (e.g. behind a proxy), with its kind when it isn't a public one (see
+     * describeAddressKind), e.g. "IPv4 loopback"
      */
     private static String familyOf(InetSocketAddress socketAddress) {
         InetAddress address = socketAddress.getAddress();
+        String family = address instanceof Inet6Address ? "IPv6" : address instanceof Inet4Address ? "IPv4" : "address";
+        String kind = address != null ? describeAddressKind(address) : null;
 
-        return address instanceof Inet6Address ? "IPv6" : address instanceof Inet4Address ? "IPv4" : "address";
+        return kind != null ? family + " " + kind : family;
+    }
+
+    /**
+     * Of an address that isn't a public one, what it is, e.g. "loopback": a server's name looked up to it is the network's DNS answering
+     * for the server (a filter's sinkhole), not the server refusing. N3DNK9GZ #6: redirector.googlevideo.com resolved to localhost, and
+     * its requests were refused 5 times over 46 s; #1-#3, Cronet's openings refused in 4-24 ms, couldn't be told apart. Null for a
+     * public one.
+     */
+    @Nullable
+    static String describeAddressKind(InetAddress address) {
+        if (address.isLoopbackAddress()) {
+            return "loopback";
+        }
+
+        if (address.isAnyLocalAddress()) {
+            return "unspecified";
+        }
+
+        if (address.isLinkLocalAddress()) {
+            return "link-local";
+        }
+
+        // fc00::/7, IPv6's private range, isn't site-local to Java
+        if (address.isSiteLocalAddress() || address instanceof Inet6Address && (address.getAddress()[0] & 0xfe) == 0xfc) {
+            return "private";
+        }
+
+        return null;
     }
 
     /**

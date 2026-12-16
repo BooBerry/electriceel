@@ -670,7 +670,7 @@ public final class DeviceCapabilities {
      * Ethernet, wifi, cellular or none: the one the app's requests go over
      */
     @Nullable
-    private static String getNetworkTransport(Context context) {
+    public static String getNetworkTransport(Context context) {
         ConnectivityManager connectivityManager = (ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE);
 
         if (connectivityManager == null) {

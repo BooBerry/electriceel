@@ -373,6 +373,7 @@
   <string name="msg_servers_unreachable">Serverele acestui videoclip nu pot fi accesate din această rețea acum. Se încearcă din nou…</string>
   <string name="msg_too_slow_for_format">Conexiunea (%s) este prea lentă pentru calitatea aleasă. Alegeți una mai mică pentru a-l reda.</string>
   <string name="msg_too_slow_for_minimum">Conexiunea (%1$s) este prea lentă pentru rezoluția minimă (%2$s). Micșorați-o în setările video ale playerului pentru a reda acest videoclip.</string>
+  <string name="msg_drops_at_minimum">%1$s la %2$s pierde cadre pe acest dispozitiv. %3$s ar rula fluent, dar este sub rezoluția minimă (%4$s): micșorați-o în setările video ale playerului sau micșorați viteza.</string>
   <string name="msg_drops_at_pick">Calitatea aleasă pierde cadre pe acest dispozitiv (%s): se redă una mai mică în schimb. Alegeți-o din nou pentru a o păstra.</string>
   <string name="msg_server_unreachable">Serverul videoclipului nu poate fi accesat: %s. YouTube însuși răspunde, deci rețeaua dvs., un proxy sau un VPN îl poate bloca. Se încearcă din nou…</string>
   <string name="msg_attestation_wall">YouTube a oprit acest videoclip pe toți clienții pentru a verifica dacă nu sunteți un robot. Încercați din nou mai târziu.</string>
