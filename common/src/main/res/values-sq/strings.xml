@@ -150,7 +150,7 @@
   <string name="channels_section_sorting">Renditja e kategorive të kanaleve</string>
   <string name="sorting_by_new_content">Përmbajtje e re</string>
   <string name="sorting_alphabetically">Sipas rendit alfabetik</string>
-  <string name="sorting_last_viewed">Parë për herë të fundit</string>
+  <string name="sorting_most_relevant">Më të rëndësishmit</string>
   <string name="add_to_playlist_sorting">Renditja e Shto/Hiq nga lista e luajtjes</string>
   <string name="playlists_section_sorting">Renditja e kategorisë të listave të luajtjes</string>
   <string name="sorting_last_edited">Redaktuar së fundmi (si në YouTube)</string>

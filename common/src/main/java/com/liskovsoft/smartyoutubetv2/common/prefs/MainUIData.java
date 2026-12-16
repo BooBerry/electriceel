@@ -31,7 +31,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
     public static final int CHANNEL_SORTING_NEW_CONTENT = 0;
     public static final int CHANNEL_SORTING_NAME = 1;
     public static final int CHANNEL_SORTING_DEFAULT = 2;
-    public static final int CHANNEL_SORTING_LAST_VIEWED = 3;
+    public static final int CHANNEL_SORTING_MOST_RELEVANT = 3;
     public static final int CHANNEL_SORTING_NAME2 = 4;
     /**
      * The playlists of Add/Remove from playlist by title, so that they don't move around
@@ -732,7 +732,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
         mUIScale = Helpers.parseFloat(split, 2, 1.0f);
         // 3: below, its default is the skin's
         mIsCardMultilineTitleEnabled = Helpers.parseBoolean(split, 4, true);
-        mChannelCategorySorting = Helpers.parseInt(split, 5, CHANNEL_SORTING_LAST_VIEWED);
+        mChannelCategorySorting = Helpers.parseInt(split, 5, CHANNEL_SORTING_MOST_RELEVANT);
         mPlaylistsStyle = Helpers.parseInt(split, 6, PLAYLISTS_STYLE_GRID);
         mCardTitleLinesNum = Helpers.parseInt(split, 7, 1);
         mIsCardTextAutoScrollEnabled = Helpers.parseBoolean(split, 8, true);
@@ -1030,7 +1030,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
         }
 
         if (mChannelCategorySorting == CHANNEL_SORTING_DEFAULT) {
-            mChannelCategorySorting = CHANNEL_SORTING_LAST_VIEWED;
+            mChannelCategorySorting = CHANNEL_SORTING_MOST_RELEVANT;
         }
     }
 

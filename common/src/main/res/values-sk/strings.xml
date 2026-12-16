@@ -155,7 +155,7 @@
     <string name="channels_section_sorting">Zoradenie sekcie kanálov</string>
     <string name="sorting_by_new_content">Nový obsah</string>
     <string name="sorting_alphabetically">Abecedne</string>
-    <string name="sorting_last_viewed">Posledné videné</string>
+    <string name="sorting_most_relevant">Najrelevantnejšie</string>
     <string name="add_to_playlist_sorting">Zoradenie v „Uložiť do zoznamu“</string>
     <string name="playlists_section_sorting">Zoradenie sekcie Knižnica</string>
     <string name="sorting_last_edited">Naposledy upravené (ako na YouTube)</string>

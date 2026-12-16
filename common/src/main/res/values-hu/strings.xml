@@ -138,7 +138,7 @@
   <string name="channels_section_sorting">Csatornák rendezése</string>
   <string name="sorting_by_new_content">Új tartalom</string>
   <string name="sorting_alphabetically">Abc szerint</string>
-  <string name="sorting_last_viewed">Utoljára nézett</string>
+  <string name="sorting_most_relevant">Legrelevánsabbak</string>
   <string name="add_to_playlist_sorting">Videólistához adás rendezése</string>
   <string name="playlists_section_sorting">Videólisták rendezése</string>
   <string name="sorting_last_edited">Utoljára szerkesztett (mint a YouTube-on)</string>

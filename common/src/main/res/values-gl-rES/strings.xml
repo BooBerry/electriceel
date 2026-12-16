@@ -150,7 +150,7 @@
   <string name="channels_section_sorting">ordenación das seccións de canles</string>
   <string name="sorting_by_new_content">Novo contido</string>
   <string name="sorting_alphabetically">Alfabéticamente</string>
-  <string name="sorting_last_viewed">Derradeira visualización</string>
+  <string name="sorting_most_relevant">Máis relevantes</string>
   <string name="add_to_playlist_sorting">Ordenación de Engadir/Eliminar da lista de reprodución</string>
   <string name="playlists_section_sorting">Ordenación da sección de listaxes de reprodución</string>
   <string name="sorting_last_edited">Última edición (como en YouTube)</string>

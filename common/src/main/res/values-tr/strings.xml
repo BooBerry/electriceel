@@ -155,7 +155,7 @@
     <string name="channels_section_sorting">Kanallar bölümü sıralaması</string>
     <string name="sorting_by_new_content">Yeni içerik</string>
     <string name="sorting_alphabetically">Alfabetik</string>
-    <string name="sorting_last_viewed">Son görüntülenen</string>
+    <string name="sorting_most_relevant">En alakalı</string>
     <string name="add_to_playlist_sorting">Oynatma listesine Ekle/Kaldır sıralaması</string>
     <string name="playlists_section_sorting">Oynatma Listeleri bölümü sıralaması</string>
     <string name="sorting_last_edited">Son düzenlenen (YouTube\'daki gibi)</string>

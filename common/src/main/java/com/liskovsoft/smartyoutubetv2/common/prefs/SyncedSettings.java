@@ -438,7 +438,7 @@ public final class SyncedSettings {
                 37, "Citrus Sherbet", 38, "Retro Raincloud", 39, "Hanami", 40, "Sunrise", 41, "Cotton Candy", 42, "Lofi Vibes",
                 43, "Desert Khaki", 44, "Memory Lane", 45, "Custom");
         choices("ui.channelCategorySorting", MainUIData.CHANNEL_SORTING_NEW_CONTENT, "New content", MainUIData.CHANNEL_SORTING_NAME,
-                "Alphabetically", MainUIData.CHANNEL_SORTING_LAST_VIEWED, "Last viewed", MainUIData.CHANNEL_SORTING_DEFAULT, "Default");
+                "Alphabetically", MainUIData.CHANNEL_SORTING_MOST_RELEVANT, "Most relevant", MainUIData.CHANNEL_SORTING_DEFAULT, "Default");
         choices("ui.addToPlaylistSorting", MainUIData.ADD_TO_PLAYLIST_SORTING_NAME, "Alphabetically",
                 MainUIData.ADD_TO_PLAYLIST_SORTING_LAST_EDITED, "Last edited");
         choices("ui.playlistsSorting", MainUIData.PLAYLISTS_SORTING_NAME, "Alphabetically", MainUIData.PLAYLISTS_SORTING_LAST_EDITED,

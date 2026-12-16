@@ -138,7 +138,7 @@
     <string name="channels_section_sorting">ఛానెల్స్ విభాగం సార్టింగ్</string>
     <string name="sorting_by_new_content">క్రొత్త కంటెంట్</string>
     <string name="sorting_alphabetically">అక్షరక్రమంలో</string>
-    <string name="sorting_last_viewed">చివరిగా వీక్షించారు</string>
+    <string name="sorting_most_relevant">అత్యంత సంబంధితమైనవి</string>
     <string name="add_to_playlist_sorting">ప్లేజాబితా నుండి జోడించండి/తీసివేయండి సార్టింగ్</string>
     <string name="playlists_section_sorting">ప్లేజాబితాల విభాగం సార్టింగ్</string>
     <string name="sorting_last_edited">చివరిగా సవరించినవి (YouTubeలో లాగా)</string>

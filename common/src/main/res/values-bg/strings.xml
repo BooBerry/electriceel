@@ -137,7 +137,7 @@
   <string name="channels_section_sorting">Сортиране на видеоклиповете</string>
   <string name="sorting_by_new_content">Ново съдържание</string>
   <string name="sorting_alphabetically">Азбучен ред</string>
-  <string name="sorting_last_viewed">Последно гледани</string>
+  <string name="sorting_most_relevant">Най-подходящи</string>
   <string name="add_to_playlist_sorting">Сортиране в „Добави към плейлист“</string>
   <string name="playlists_section_sorting">Сортиране на плейлистите</string>
   <string name="sorting_last_edited">Последно редактирани (както в YouTube)</string>

@@ -156,7 +156,7 @@
     <string name="channels_section_sorting">Channels section sorting</string>
     <string name="sorting_by_new_content">New content</string>
     <string name="sorting_alphabetically">Alphabetically</string>
-    <string name="sorting_last_viewed">Last viewed</string>
+    <string name="sorting_most_relevant">Most relevant</string>
     <string name="add_to_playlist_sorting">Add/Remove from playlist sorting</string>
     <string name="playlists_section_sorting">Playlists section sorting</string>
     <string name="sorting_last_edited">Last edited (as on YouTube)</string>

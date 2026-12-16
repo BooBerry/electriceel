@@ -155,7 +155,7 @@
   <string name="channels_section_sorting">არხების სექციის დახარისხება</string>
   <string name="sorting_by_new_content">ახალი კონტენტი</string>
   <string name="sorting_alphabetically">ანბანის მიხედვით</string>
-  <string name="sorting_last_viewed">ბოლო ნანახი</string>
+  <string name="sorting_most_relevant">ყველაზე შესაბამისი</string>
   <string name="add_to_playlist_sorting">დასაკრავ სიაში დამატება/წაშლის დახარისხება</string>
   <string name="playlists_section_sorting">ფლეილისტების განყოფილების დახარისხება</string>
   <string name="sorting_last_edited">ბოლოს რედაქტირებული (როგორც YouTube-ზე)</string>

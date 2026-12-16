@@ -155,7 +155,7 @@
     <string name="channels_section_sorting">Сортировка раздела Каналы</string>
     <string name="sorting_by_new_content">Новый контент</string>
     <string name="sorting_alphabetically">По алфавиту</string>
-    <string name="sorting_last_viewed">Последние просмотренные</string>
+    <string name="sorting_most_relevant">Наиболее релевантные</string>
     <string name="add_to_playlist_sorting">Сортировка в «Добавить/Удалить из плейлиста»</string>
     <string name="playlists_section_sorting">Сортировка раздела Плейлисты</string>
     <string name="sorting_last_edited">Последние изменённые (как на YouTube)</string>

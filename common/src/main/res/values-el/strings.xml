@@ -136,7 +136,7 @@
   <string name="channels_section_sorting">Ταξινόμηση ενότητας καναλιού</string>
   <string name="sorting_by_new_content">Νέο περιεχόμενο</string>
   <string name="sorting_alphabetically">Αλφαβητικά</string>
-  <string name="sorting_last_viewed">Τελευταίες προβολές</string>
+  <string name="sorting_most_relevant">Πιο σχετικά</string>
   <string name="add_to_playlist_sorting">Ταξινόμηση Προσθήκης/Αφαίρεσης από λίστα αναπαραγωγής</string>
   <string name="playlists_section_sorting">Ταξινόμηση ενότητας λιστών αναπαραγωγής</string>
   <string name="sorting_last_edited">Τελευταία επεξεργασία (όπως στο YouTube)</string>

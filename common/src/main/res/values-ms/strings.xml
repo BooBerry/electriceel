@@ -155,7 +155,7 @@
     <string name="channels_section_sorting">Pengisihan bahagian Saluran</string>
     <string name="sorting_by_new_content">Kandungan baharu</string>
     <string name="sorting_alphabetically">Mengikut abjad</string>
-    <string name="sorting_last_viewed">Terakhir ditonton</string>
+    <string name="sorting_most_relevant">Paling relevan</string>
     <string name="add_to_playlist_sorting">Pengisihan Tambah/Alih keluar dari senarai main</string>
     <string name="playlists_section_sorting">Pengisihan bahagian Senarai main</string>
     <string name="sorting_last_edited">Terakhir disunting (seperti di YouTube)</string>

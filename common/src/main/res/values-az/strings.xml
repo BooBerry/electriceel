@@ -155,7 +155,7 @@
     <string name="channels_section_sorting">Kanallar bölməsinin çeşidlənməsi</string>
     <string name="sorting_by_new_content">Yeni məzmun</string>
     <string name="sorting_alphabetically">Əlifba sırası ilə</string>
-    <string name="sorting_last_viewed">Son baxılan</string>
+    <string name="sorting_most_relevant">Ən uyğun</string>
     <string name="add_to_playlist_sorting">Pleylistə əlavə et / sil çeşidlənməsi</string>
     <string name="playlists_section_sorting">Pleylistlər bölməsinin çeşidlənməsi</string>
     <string name="sorting_last_edited">Son redaktə edilən (YouTube-dakı kimi)</string>

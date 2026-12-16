@@ -155,7 +155,7 @@
     <string name="channels_section_sorting">Řazení sekce kanálu</string>
     <string name="sorting_by_new_content">Nový obsah</string>
     <string name="sorting_alphabetically">Abecedně</string>
-    <string name="sorting_last_viewed">Poslední zhlédnuté</string>
+    <string name="sorting_most_relevant">Nejrelevantnější</string>
     <string name="add_to_playlist_sorting">Řazení v „Přidat do playlistu“</string>
     <string name="playlists_section_sorting">Řazení sekce playlistů</string>
     <string name="sorting_last_edited">Naposledy upravené (jako na YouTube)</string>

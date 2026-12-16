@@ -146,7 +146,7 @@
     <string name="channels_section_sorting">Kanalų skyrių rūšiavimas</string>
     <string name="sorting_by_new_content">Naujas turinys</string>
     <string name="sorting_alphabetically">Abėcėlės tvarka</string>
-    <string name="sorting_last_viewed">Paskutinį kartą peržiūrėta</string>
+    <string name="sorting_most_relevant">Aktualiausi</string>
     <string name="add_to_playlist_sorting">Pridėjimo prie grojaraščio rūšiavimas</string>
     <string name="playlists_section_sorting">Grojaraščių skyriaus rūšiavimas</string>
     <string name="sorting_last_edited">Paskutiniai redaguoti (kaip YouTube)</string>

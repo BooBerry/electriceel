@@ -135,7 +135,7 @@
     <string name="channels_section_sorting">Ալիքի բաժնի դասավորությունը</string>
     <string name="sorting_by_new_content">Նոր կոնտենտ</string>
     <string name="sorting_alphabetically">Այբբենական կարգով</string>
-    <string name="sorting_last_viewed">Վերջին դիտվածը</string>
+    <string name="sorting_most_relevant">Ամենահամապատասխանները</string>
     <string name="add_to_playlist_sorting">Երգացանկին ավելացնելու դասավորությունը</string>
     <string name="playlists_section_sorting">Երգացանկերի բաժնի դասավորությունը</string>
     <string name="sorting_last_edited">Վերջին խմբագրվածը (ինչպես YouTube-ում)</string>
