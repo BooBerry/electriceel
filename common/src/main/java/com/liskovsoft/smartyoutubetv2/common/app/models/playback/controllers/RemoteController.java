@@ -1,6 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers;
 
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.database.ContentObserver;
 import android.os.Handler;
 import android.os.Looper;
@@ -9,7 +10,6 @@ import androidx.annotation.Nullable;
 import com.liskovsoft.mediaserviceinterfaces.ServiceManager;
 import com.liskovsoft.mediaserviceinterfaces.RemoteControlService;
 import com.liskovsoft.mediaserviceinterfaces.data.Command;
-import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.sharedutils.rx.RxHelper;
@@ -41,6 +41,13 @@ public class RemoteController extends BasePlayerController implements OnDataChan
     private Disposable mPostStateAction;
     private Disposable mPostVolumeAction;
     private boolean mConnected;
+    /**
+     * The phone's video being played, saved every 10 s: after the app restarts, it's reported paused there, not as still playing, and
+     * the phone's Play goes on with it (see recentCast)
+     */
+    private final SharedPreferences mResume;
+    private final Runnable mSaveResume = this::saveResume;
+    private final Runnable mConfirmPause = this::confirmPause;
     private long mNewVideoPositionMs;
     private Disposable mActionDown;
     private Disposable mActionUp;
@@ -51,6 +58,7 @@ public class RemoteController extends BasePlayerController implements OnDataChan
         // Start receiving a commands as early as possible
         ServiceManager service = YouTubeServiceManager.instance();
         mRemoteControlService = service.getRemoteControlService();
+        mResume = context.getSharedPreferences("cast_resume", Context.MODE_PRIVATE);
         mRemoteControlData = RemoteControlData.instance(context);
         mRemoteControlData.setOnChange(this);
         tryListening();
@@ -93,21 +101,25 @@ public class RemoteController extends BasePlayerController implements OnDataChan
         postStartPlaying(item, getPlayer().getPlayWhenReady() ? RemoteControlService.STATE_PLAYING : RemoteControlService.STATE_PAUSED);
         if (mConnected) {
             mRemoteControlData.setLastVideo(item);
+            saveResume();
         }
     }
 
     @Override
     public void onPlay() {
+        saveResume();
         postPlayState(RemoteControlService.STATE_PLAYING);
     }
 
     @Override
     public void onPause() {
+        saveResume();
         postPlayState(RemoteControlService.STATE_PAUSED);
     }
 
     @Override
     public void onPlayEnd() {
+        clearResume();
         switch (MusicAutoplayManager.getPlaybackMode(getContext(), getVideo())) {
             // The IDLE state just hangs phone's current video (spinning circle)
             case PlayerConstants.PLAYBACK_MODE_CLOSE:
@@ -147,14 +159,15 @@ public class RemoteController extends BasePlayerController implements OnDataChan
 
     @Override
     public void onEngineReleased() {
-        // The IDLE state just hangs phone's current video (spinning circle)
-        postPlayState(RemoteControlService.STATE_PAUSED);
-        // Below doesn't work on Vanced
-        //postStartPlaying(null);
+        Utils.removeCallbacks(mSaveResume);
+        // The player may already be detached when the release event arrives.
+        // Not IDLE: it just hangs phone's current video (spinning circle)
+        reportPaused();
     }
 
     @Override
     public void onFinish() {
+        reportPaused();
         // User action detected. Hide remote playlist.
         mConnected = false;
     }
@@ -236,8 +249,98 @@ public class RemoteController extends BasePlayerController implements OnDataChan
         postState(positionMs, getPlayer().getDurationMs(), getPlayer().isPlaying() ? RemoteControlService.STATE_PLAYING : RemoteControlService.STATE_PAUSED);
     }
 
-    private void postIdle() {
-        postState(-1, -1, RemoteControlService.STATE_IDLE);
+    private void clearResume() {
+        Utils.removeCallbacks(mSaveResume, mConfirmPause);
+        if (mResume.contains("id")) {
+            mResume.edit().clear().apply();
+        }
+    }
+
+    private void saveResume() {
+        Utils.removeCallbacks(mSaveResume);
+        Video video = getVideo();
+        if (!mConnected || getPlayer() == null || video == null || !video.isRemote ||
+                video.isLive || video.videoId == null || isRemoteDisabled()) {
+            return;
+        }
+        long duration = getPlayer().getDurationMs();
+        long position = getPlayer().getPositionMs();
+        if (duration > 0 && position >= 0 && position < duration) {
+            mResume.edit().putString("id", video.videoId).putString("list", video.remotePlaylistId)
+                    .putInt("index", video.playlistIndex).putLong("position", position)
+                    .putLong("duration", duration).putLong("saved", System.currentTimeMillis()).apply();
+        }
+        if (getPlayer().getPlayWhenReady()) {
+            Utils.postDelayed(mSaveResume, 10_000);
+        }
+    }
+
+    @Override
+    public void onSeekPositionChanged(long positionMs) {
+        if (mConnected) {
+            Utils.removeCallbacks(mSaveResume);
+            Utils.postDelayed(mSaveResume, 500);
+        }
+    }
+
+    /**
+     * The saved video is the one given, saved under 15 minutes ago, short of its end
+     */
+    static boolean canResume(String videoId, String savedId, long age, long position, long duration) {
+        return videoId != null && videoId.equals(savedId) && age >= 0 && age < 15 * 60_000L &&
+                position >= 0 && position < duration;
+    }
+
+    /**
+     * The phone's last video, when it was being played here less than 15 minutes ago and not to its end: what the phone still shows
+     */
+    private Video recentCast() {
+        Video last = mRemoteControlData.getLastVideo();
+        if (last == null || !mRemoteControlData.isConnectedBefore()) {
+            return null;
+        }
+        return canResume(last.videoId, mResume.getString("id", null),
+                System.currentTimeMillis() - mResume.getLong("saved", 0),
+                mResume.getLong("position", -1), mResume.getLong("duration", 0)) ? last : null;
+    }
+
+    /**
+     * Paused: the player's video, or with none the phone's recent one where it was (see recentCast), or else nothing playing
+     */
+    private void reportPaused() {
+        if (getPlayer() != null && getVideo() != null && getPlayer().getDurationMs() > 0) {
+            postPlayState(RemoteControlService.STATE_PAUSED);
+            return;
+        }
+        Video last = recentCast();
+        if (last != null) {
+            postStartPlaying(last.videoId, mResume.getLong("position", 0),
+                    mResume.getLong("duration", 0), RemoteControlService.STATE_PAUSED);
+            // A sender already displaying this ID can ignore the state in nowPlaying.
+            Utils.removeCallbacks(mConfirmPause);
+            Utils.postDelayed(mConfirmPause, 750);
+        } else {
+            postStartPlaying(null, RemoteControlService.STATE_PAUSED);
+        }
+    }
+
+    private void confirmPause() {
+        if (getPlayer() == null && recentCast() != null) {
+            postState(mResume.getLong("position", 0), mResume.getLong("duration", 0),
+                    RemoteControlService.STATE_PAUSED);
+        }
+    }
+
+    /**
+     * What plays here, for the lounge's getNowPlaying
+     */
+    private void reportPlayback() {
+        if (getPlayer() == null || getVideo() == null || getVideo().videoId == null) {
+            reportPaused();
+        } else {
+            postStartPlaying(getVideo(), getPlayer().isPlaying()
+                    ? RemoteControlService.STATE_PLAYING : RemoteControlService.STATE_PAUSED);
+        }
     }
 
     private void tryListening() {
@@ -279,6 +382,7 @@ public class RemoteController extends BasePlayerController implements OnDataChan
     }
 
     private void stopListening() {
+        clearResume();
         RxHelper.disposeActions(mListeningAction, mPostStartPlayAction, mPostStateAction, mPostVolumeAction);
         unregisterVolumeObserver();
         Utils.removeCallbacks(mStartListeningInt);
@@ -286,12 +390,14 @@ public class RemoteController extends BasePlayerController implements OnDataChan
 
     private void processCommand(Command command) {
         switch (command.getType()) {
+            case Command.TYPE_GET_STATE: // asked as a session opens too: no sign of a phone (see LoungeService#notifySessionReady)
             case Command.TYPE_IDLE:
             case Command.TYPE_UNDEFINED:
             case Command.TYPE_UPDATE_PLAYLIST:
                 break;
             case Command.TYPE_STOP:
             case Command.TYPE_DISCONNECTED:
+                clearResume();
                 mConnected = false;
                 break;
             default:
@@ -302,6 +408,9 @@ public class RemoteController extends BasePlayerController implements OnDataChan
 
         switch (command.getType()) {
             case Command.TYPE_OPEN_VIDEO:
+                if (!mRemoteControlData.isConnectedBefore()) {
+                    mRemoteControlData.setConnectedBefore(true);
+                }
                 if (getPlayer() != null) {
                     getPlayer().showOverlay(false);
                 }
@@ -314,18 +423,11 @@ public class RemoteController extends BasePlayerController implements OnDataChan
                 openNewVideo(newVideo);
                 break;
             case Command.TYPE_SUBTITLES:
-                if (getPlayer() != null) {
-                    getPlayer().showOverlay(false);
+                // Ignore late subtitle messages for the previous item.
+                if (getPlayer() == null || getVideo() == null || getVideo().videoId == null ||
+                        !getVideo().videoId.equals(command.getVideoId())) {
+                    break;
                 }
-                movePlayerToForeground();
-                Video subsVideo = Video.from(command.getVideoId());
-                if (Helpers.equals(getVideo(), subsVideo)) {
-                    subsVideo = getVideo();
-                }
-                subsVideo.remotePlaylistId = command.getPlaylistId();
-                subsVideo.playlistIndex = command.getPlaylistIndex();
-                subsVideo.isRemote = true;
-                mNewVideoPositionMs = command.getCurrentTimeMs();
 
                 String langCode = command.getSubLanguageCode();
                 if (langCode != null && !langCode.trim().isEmpty() && getPlayer() != null) {
@@ -353,14 +455,17 @@ public class RemoteController extends BasePlayerController implements OnDataChan
                     getPlayer().setButtonState(R.id.lb_control_closed_captioning, PlayerUI.BUTTON_OFF);
                     //getMainController().onButtonClicked(R.id.lb_control_closed_captioning, PlayerUI.BUTTON_ON);
                  }
-                 openNewVideo(subsVideo);
                  break;
             case Command.TYPE_UPDATE_PLAYLIST:
-                if (getPlayer() != null && mConnected) {
+                if (getPlayer() != null && isConnectedBefore()) {
                     Video video = getVideo();
                     // Ensure that remote playlist already playing
                     if (video != null && video.remotePlaylistId != null) {
-                        video.remotePlaylistId = command.getPlaylistId();
+                        mConnected = true;
+                        if (command.getPlaylistId() != null && !command.getPlaylistId().isEmpty()) {
+                            video.remotePlaylistId = command.getPlaylistId();
+                        }
+                        Log.d(TAG, "Cast queue refresh requested");
                         video.playlistParams = null;
                         video.isRemote = true;
                         getController(SuggestionsController.class).loadSuggestions(video);
@@ -374,7 +479,8 @@ public class RemoteController extends BasePlayerController implements OnDataChan
                     getPlayer().setPositionMs(command.getCurrentTimeMs());
                     postSeek(command.getCurrentTimeMs());
                 } else {
-                    openNewVideo(getVideo());
+                    // No player: a seek doesn't open a video
+                    reportPaused();
                 }
                 break;
             case Command.TYPE_PLAY:
@@ -384,20 +490,25 @@ public class RemoteController extends BasePlayerController implements OnDataChan
                     //postStartPlaying(getController().getVideo(), true);
                     postPlayState(RemoteControlService.STATE_PLAYING);
                 } else {
-                    // Already connected
-                    openNewVideo(getVideo() != null ? getVideo() : mRemoteControlData.getLastVideo());
+                    // The phone's video, where it was, when it played here a moment ago (the app restarted)
+                    Video last = recentCast();
+                    if (last != null) {
+                        mNewVideoPositionMs = mResume.getLong("position", 0);
+                        last.remotePlaylistId = mResume.getString("list", null);
+                        last.playlistIndex = mResume.getInt("index", -1);
+                        movePlayerToForeground();
+                        openNewVideo(last);
+                    } else {
+                        reportPaused();
+                    }
                 }
                 break;
             case Command.TYPE_PAUSE:
                 if (getPlayer() != null) {
-                    movePlayerToForeground();
                     getPlayer().setPlayWhenReady(false);
-                    //postStartPlaying(getController().getVideo(), false);
-                    postPlayState(RemoteControlService.STATE_PAUSED);
-                } else {
-                    // Already connected
-                    openNewVideo(getVideo() != null ? getVideo() : mRemoteControlData.getLastVideo());
                 }
+                // No player: a pause doesn't open a video
+                reportPaused();
                 break;
             case Command.TYPE_NEXT:
                 if (getMainController() != null) {
@@ -417,11 +528,10 @@ public class RemoteController extends BasePlayerController implements OnDataChan
                 }
                 break;
             case Command.TYPE_GET_STATE:
-                if (getPlayer() != null) {
-                    getViewManager().moveAppToForeground();
-                    postStartPlaying(getVideo(), getPlayer().isPlaying() ? RemoteControlService.STATE_PLAYING : RemoteControlService.STATE_PAUSED);
-                } else {
-                    postStartPlaying(null, RemoteControlService.STATE_PAUSED);
+                Log.d(TAG, "State asked, connected before: %s", isConnectedBefore());
+                // A transport reconnect alone is not evidence of a connected phone. Answered where it plays, not by bringing the app up.
+                if (isConnectedBefore()) {
+                    reportPlayback();
                 }
                 break;
             case Command.TYPE_VOLUME:
@@ -441,6 +551,7 @@ public class RemoteController extends BasePlayerController implements OnDataChan
                 }
                 break;
             case Command.TYPE_STOP:
+                reportPaused();
                 // Close player
                 if (getPlayer() != null) {
                     getPlayer().finish();
@@ -534,7 +645,17 @@ public class RemoteController extends BasePlayerController implements OnDataChan
     }
 
     private void openNewVideo(Video newVideo) {
+        Utils.removeCallbacks(mConfirmPause);
         if (Video.equals(getVideo(), newVideo) && getViewManager().isPlayerInForeground() && getPlayer() != null) { // same video already playing
+            // A new setPlaylist may target the video already on screen.
+            if (newVideo != getVideo() && newVideo.remotePlaylistId != null) {
+                Video current = getVideo();
+                current.remotePlaylistId = newVideo.remotePlaylistId;
+                current.playlistIndex = newVideo.playlistIndex;
+                current.playlistParams = null;
+                current.isRemote = true;
+                getController(SuggestionsController.class).loadSuggestions(current);
+            }
             if (mNewVideoPositionMs > 0) {
                 getPlayer().setPositionMs(mNewVideoPositionMs);
                 mNewVideoPositionMs = 0;

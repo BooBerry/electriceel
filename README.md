@@ -117,7 +117,7 @@ A method of installation the first time is to use [LocalSend](https://localsend.
 
 ## Updating
 
-The app has a built-in updater. You only need to follow the installation procedure **once**. A few seconds after launching Electric Eel, it will notify you if there is any update and also show a changelog. You can disable automatic update checks or manually update in the settings under `Settings | Updates`.
+The app has a built-in updater. You only need to follow the installation procedure **once**. A few seconds after launching Electric Eel, it will notify you if there is any update and also show a changelog. It checks again once an hour while it's on the screen, and when it comes back to the screen after more than an hour, e.g. when the TV wakes up. You can disable automatic update checks or manually update in the settings under `Settings | Updates`.
 
 If the installation fails, either your **disk space is full** or the update didn't download correctly; clear up space and try updating again (_Settings > Updates > Check for updates_).
 

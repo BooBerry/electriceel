@@ -150,7 +150,7 @@
   <string name="channels_section_sorting">频道分区排序</string>
   <string name="sorting_by_new_content">新内容</string>
   <string name="sorting_alphabetically">字母顺序</string>
-  <string name="sorting_last_viewed">最近观看</string>
+  <string name="sorting_most_relevant">最相关</string>
   <string name="add_to_playlist_sorting">添加至播放列表或从中移除的排序</string>
   <string name="playlists_section_sorting">播放列表分区排序</string>
   <string name="sorting_last_edited">最近编辑（与 YouTube 相同）</string>

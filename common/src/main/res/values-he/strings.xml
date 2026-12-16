@@ -159,7 +159,7 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="channels_section_sorting">מיון מדור ערוצים</string>
     <string name="sorting_by_new_content">תוכן חדש</string>
     <string name="sorting_alphabetically">בסדר אלפביתי</string>
-    <string name="sorting_last_viewed">נצפה לאחרונה</string>
+    <string name="sorting_most_relevant">הרלוונטיים ביותר</string>
     <string name="add_to_playlist_sorting">מיון הוספה/הסרה מפלייליסט</string>
     <string name="playlists_section_sorting">מיון מדור פלייליסטים</string>
     <string name="sorting_last_edited">נערך לאחרונה (כמו ב-YouTube)</string>

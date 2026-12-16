@@ -150,7 +150,7 @@
   <string name="channels_section_sorting">채널 섹션의 정렬</string>
   <string name="sorting_by_new_content">새 콘텐츠순</string>
   <string name="sorting_alphabetically">알파벳순</string>
-  <string name="sorting_last_viewed">마지막으로 본 항목순</string>
+  <string name="sorting_most_relevant">관련성 높은 순</string>
   <string name="add_to_playlist_sorting">재생 목록에서 추가/제거의 정렬</string>
   <string name="playlists_section_sorting">재생 목록 섹션의 정렬</string>
   <string name="sorting_last_edited">최근 수정순 (YouTube와 동일)</string>

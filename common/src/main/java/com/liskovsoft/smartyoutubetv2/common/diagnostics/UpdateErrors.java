@@ -39,6 +39,11 @@ public final class UpdateErrors {
      */
     public static final String TRIGGER_MANUAL = "manual";
     /**
+     * The check the app makes again an hour after its last one while one of its screens is shown, or as a screen comes back with the
+     * hour over, e.g. the TV woken up (see AppUpdatePresenter#CHECK_PERIOD_MS): as the one at startup, the user isn't told it failed
+     */
+    public static final String TRIGGER_PERIODIC = "periodic";
+    /**
      * The user's Install update, refused before the installer was asked: no room for its copies of the apk (see InstallSpace). The
      * user is told.
      */
@@ -64,8 +69,9 @@ public final class UpdateErrors {
     /**
      * When it's a failure (see #isFailure). Never throws: it's recorded while the check's error is handled.
      *
-     * @param trigger TRIGGER_STARTUP, TRIGGER_MANUAL or TRIGGER_INSTALL
-     * @param attempt of a manual check, 1 for its first, 2 and 3 for its retries; 1 for a check at startup and an install
+     * @param trigger TRIGGER_STARTUP, TRIGGER_PERIODIC, TRIGGER_MANUAL or TRIGGER_INSTALL
+     * @param attempt of a manual check, 1 for its first, 2 and 3 for its retries; of a check at startup and a periodic one, 1 and 2 for
+     *                its retry; 1 for an install
      * @param retryInMs when it's tried again, -1 when it isn't: a manual check's last attempt is told to the user
      */
     public static void record(Context context, @Nullable Exception error, String trigger, int attempt, long retryInMs) {

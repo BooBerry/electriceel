@@ -155,7 +155,7 @@
   <string name="channels_section_sorting">Sortera avsnittet Kanaler</string>
   <string name="sorting_by_new_content">Nytt innehåll</string>
   <string name="sorting_alphabetically">Alfabetiskt</string>
-  <string name="sorting_last_viewed">Senast tittat på</string>
+  <string name="sorting_most_relevant">Mest relevanta</string>
   <string name="add_to_playlist_sorting">Sortering i Lägg till/ta bort från spellista</string>
   <string name="playlists_section_sorting">Sortera avsnittet Spellistor</string>
   <string name="sorting_last_edited">Senast redigerad (som på YouTube)</string>

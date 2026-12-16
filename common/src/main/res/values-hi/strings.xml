@@ -136,7 +136,7 @@
   <string name="channels_section_sorting">चैनल अनुभाग छँटाई</string>
   <string name="sorting_by_new_content">नई सामग्री</string>
   <string name="sorting_alphabetically">वर्णक्रमानुसार</string>
-  <string name="sorting_last_viewed">अंतिम बार देखा गया</string>
+  <string name="sorting_most_relevant">सबसे प्रासंगिक</string>
   <string name="add_to_playlist_sorting">प्लेलिस्ट में जोड़ें/हटाएँ की छँटाई</string>
   <string name="playlists_section_sorting">प्लेलिस्ट अनुभाग छँटाई</string>
   <string name="sorting_last_edited">अंतिम बार संपादित (YouTube की तरह)</string>

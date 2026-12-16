@@ -137,7 +137,7 @@
   <string name="channels_section_sorting">Kanavien lajittelu</string>
   <string name="sorting_by_new_content">Uusi sisältö</string>
   <string name="sorting_alphabetically">Aakkosittain</string>
-  <string name="sorting_last_viewed">Viimeksi katsotut</string>
+  <string name="sorting_most_relevant">Osuvimmat</string>
   <string name="add_to_playlist_sorting">Lisää/poista soittolistasta -lajittelu</string>
   <string name="playlists_section_sorting">Soittolistojen lajittelu</string>
   <string name="sorting_last_edited">Viimeksi muokatut (kuten YouTubessa)</string>

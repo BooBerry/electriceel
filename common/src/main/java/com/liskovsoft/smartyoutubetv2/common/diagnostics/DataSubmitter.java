@@ -20,6 +20,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.zip.GZIPOutputStream;
 
@@ -49,8 +50,8 @@ public final class DataSubmitter {
     }
 
     /**
-     * The player failures and the video starts recorded since the last submission: the ones sent before stay in the logs, but
-     * aren't sent again
+     * The player failures, the video starts and the YouTube Data API requests recorded since the last submission: the ones sent before
+     * stay in the logs, but aren't sent again
      */
     public static final class Unsent {
         /**
@@ -58,17 +59,22 @@ public final class DataSubmitter {
          */
         public final List<JSONObject> failures;
         public final List<JSONObject> videoStarts;
+        public final List<JSONObject> dataApiCalls;
         /**
          * Of the newest of each, the last submission's when none is newer: where the next submission starts from
          */
         final long newestFailureTs;
         final long newestStartTs;
+        final long newestDataApiCallTs;
 
-        private Unsent(List<JSONObject> failures, List<JSONObject> videoStarts, long newestFailureTs, long newestStartTs) {
+        private Unsent(List<JSONObject> failures, List<JSONObject> videoStarts, List<JSONObject> dataApiCalls, long newestFailureTs,
+                       long newestStartTs, long newestDataApiCallTs) {
             this.failures = failures;
             this.videoStarts = videoStarts;
+            this.dataApiCalls = dataApiCalls;
             this.newestFailureTs = newestFailureTs;
             this.newestStartTs = newestStartTs;
+            this.newestDataApiCallTs = newestDataApiCallTs;
         }
 
         /**
@@ -78,16 +84,27 @@ public final class DataSubmitter {
             DebuggingData debuggingData = DebuggingData.instance(context);
 
             return read(PlayerFailureLog.instance(context).readAll(), debuggingData.getLastSubmittedFailureTs(),
-                    VideoStartLog.instance(context).readAll(), debuggingData.getLastSubmittedStartTs(), System.currentTimeMillis());
+                    VideoStartLog.instance(context).readAll(), debuggingData.getLastSubmittedStartTs(),
+                    DataApiCallLog.instance(context).readAll(), debuggingData.getLastSubmittedDataApiCallTs(), System.currentTimeMillis());
+        }
+
+        /**
+         * With no Data API requests
+         */
+        @VisibleForTesting
+        static Unsent read(List<JSONObject> allFailures, long lastFailureTs, List<JSONObject> allStarts, long lastStartTs, long nowMs) {
+            return read(allFailures, lastFailureTs, allStarts, lastStartTs, Collections.emptyList(), 0, nowMs);
         }
 
         @VisibleForTesting
-        static Unsent read(List<JSONObject> allFailures, long lastFailureTs, List<JSONObject> allStarts, long lastStartTs, long nowMs) {
+        static Unsent read(List<JSONObject> allFailures, long lastFailureTs, List<JSONObject> allStarts, long lastStartTs,
+                           List<JSONObject> allCalls, long lastCallTs, long nowMs) {
             List<JSONObject> failures = new ArrayList<>();
             List<JSONObject> starts = new ArrayList<>();
+            List<JSONObject> calls = new ArrayList<>();
 
-            return new Unsent(failures, starts, after(allFailures, lastFailureTs, nowMs, failures),
-                    after(allStarts, lastStartTs, nowMs, starts));
+            return new Unsent(failures, starts, calls, after(allFailures, lastFailureTs, nowMs, failures),
+                    after(allStarts, lastStartTs, nowMs, starts), after(allCalls, lastCallTs, nowMs, calls));
         }
 
         /**
@@ -145,7 +162,7 @@ public final class DataSubmitter {
 
         return RxHelper.fromCallable(() -> {
             Unsent unsent = Unsent.read(appContext);
-            JSONObject report = DiagnosticsReport.build(appContext, unsent.failures, unsent.videoStarts);
+            JSONObject report = DiagnosticsReport.build(appContext, unsent.failures, unsent.videoStarts, unsent.dataApiCalls);
             return report.toString(1);
         });
     }
@@ -184,6 +201,7 @@ public final class DataSubmitter {
      * Nothing is sent, and null returned, when neither a failure nor a video start was recorded since the last submission: sent again,
      * the same device data made a submission with nothing else in it (96SN9J99, 1 s after J9T6DZWN). The first one is always sent:
      * the device and its settings are what it has to tell. With the clock set back since the last submission, they're all unsent.
+     * Data API requests alone don't make one: a key's Home lookups would send one on every start. They go with the next.
      */
     @Nullable
     static synchronized String submitIfAnyRecorded(Context context) throws IOException {
@@ -198,8 +216,10 @@ public final class DataSubmitter {
 
     private static String send(Context context, Unsent unsent) throws IOException {
         String id = submit(context.getString(R.string.submit_data_url),
-                DiagnosticsReport.build(context, unsent.failures, unsent.videoStarts));
-        DebuggingData.instance(context).setLastSubmission(id, unsent.newestFailureTs, unsent.newestStartTs, System.currentTimeMillis());
+                DiagnosticsReport.build(context, unsent.failures, unsent.videoStarts, unsent.dataApiCalls));
+        DebuggingData debuggingData = DebuggingData.instance(context);
+        debuggingData.setLastSubmission(id, unsent.newestFailureTs, unsent.newestStartTs, System.currentTimeMillis());
+        debuggingData.setLastSubmittedDataApiCallTs(unsent.newestDataApiCallTs);
 
         return id;
     }

@@ -150,7 +150,7 @@
   <string name="channels_section_sorting">Sortowanie sekcji Kanały</string>
   <string name="sorting_by_new_content">Nowe treści</string>
   <string name="sorting_alphabetically">Alfabetycznie</string>
-  <string name="sorting_last_viewed">Ostatnio oglądane</string>
+  <string name="sorting_most_relevant">Najtrafniejsze</string>
   <string name="add_to_playlist_sorting">Sortowanie w „Dodaj/Usuń z listy odtwarzania”</string>
   <string name="playlists_section_sorting">Sortowanie sekcji Playlisty</string>
   <string name="sorting_last_edited">Ostatnio edytowane (jak w YouTube)</string>

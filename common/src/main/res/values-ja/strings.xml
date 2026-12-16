@@ -155,7 +155,7 @@
     <string name="channels_section_sorting">チャンネルセクションの並べ替え</string>
     <string name="sorting_by_new_content">投稿順</string>
     <string name="sorting_alphabetically">アルファベット順</string>
-    <string name="sorting_last_viewed">視聴順</string>
+    <string name="sorting_most_relevant">関連度順</string>
     <string name="add_to_playlist_sorting">再生リストへの追加または削除の並べ替え</string>
     <string name="playlists_section_sorting">再生リストセクションの並べ替え</string>
     <string name="sorting_last_edited">最終編集順（YouTube と同じ）</string>

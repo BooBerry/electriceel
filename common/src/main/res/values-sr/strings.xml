@@ -153,7 +153,7 @@
     <string name="channels_section_sorting">Ређање у одељку канала</string>
     <string name="sorting_by_new_content">Нови садржај</string>
     <string name="sorting_alphabetically">Абецедно</string>
-    <string name="sorting_last_viewed">Последње гледано</string>
+    <string name="sorting_most_relevant">Најрелевантнији</string>
     <string name="add_to_playlist_sorting">Ређање у „Додај/уклони са листе”</string>
     <string name="playlists_section_sorting">Ређање у одељку листе пуштања</string>
     <string name="sorting_last_edited">Последње уређено (као на YouTube-у)</string>

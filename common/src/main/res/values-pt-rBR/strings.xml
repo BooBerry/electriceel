@@ -155,7 +155,7 @@
   <string name="channels_section_sorting">Ordenação da seção \"Canais\"</string>
   <string name="sorting_by_new_content">Novos conteúdos primeiro</string>
   <string name="sorting_alphabetically">Por ordem alfabética</string>
-  <string name="sorting_last_viewed">Visualizados recentemente primeiro</string>
+  <string name="sorting_most_relevant">Mais relevantes</string>
   <string name="add_to_playlist_sorting">Ordenação de \"Adicionar/Remover da playlist\"</string>
   <string name="playlists_section_sorting">Ordenação da seção \"Playlists\"</string>
   <string name="sorting_last_edited">Editadas recentemente (como no YouTube)</string>

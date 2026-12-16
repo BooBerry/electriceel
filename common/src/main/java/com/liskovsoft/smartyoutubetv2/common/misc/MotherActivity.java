@@ -31,6 +31,7 @@ import com.liskovsoft.sharedutils.locale.LocaleUpdater;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.AppUpdatePresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.ViewManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs.ProfileChangeListener;
@@ -418,6 +419,9 @@ public class MotherActivity extends FragmentActivity {
         // Restore this activity's screensaver policy after returning to the foreground.
         mScreensaverManager.resume();
 
+        // Back on the screen, e.g. the TV woken up: checked for an update when the last check was over an hour ago
+        AppUpdatePresenter.onScreenShown(this);
+
         recreateIfThemeOrLocaleChanged(true);
 
         // Up to date: not one left, nor one replaced or recreated for a picked skin or theme
@@ -658,6 +662,8 @@ public class MotherActivity extends FragmentActivity {
 
         // Stop managing the screensaver so a paused activity cannot keep the display awake.
         mScreensaverManager.suspend();
+
+        AppUpdatePresenter.onScreenHidden(this);
 
         // onResume checks the scheme and the locale again
         AppPrefs.instance(this).removeListener(mOnProfileChanged);

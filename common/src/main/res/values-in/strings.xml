@@ -152,7 +152,7 @@
   <string name="channels_section_sorting">Penyortiran channel</string>
   <string name="sorting_by_new_content">Konten baru</string>
   <string name="sorting_alphabetically">Menurut abjad</string>
-  <string name="sorting_last_viewed">Terakhir dilihat</string>
+  <string name="sorting_most_relevant">Paling relevan</string>
   <string name="add_to_playlist_sorting">Penyortiran Tambah/Hapus dari playlist</string>
   <string name="playlists_section_sorting">Penyortiran playlist</string>
   <string name="sorting_last_edited">Terakhir diedit (seperti di YouTube)</string>
