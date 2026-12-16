@@ -486,9 +486,11 @@ public class VideoGroup {
     }
 
     /**
-     * Remove playlist id from all videos
+     * Remove the playlist from all videos, but the phone's (remotePlaylistId, used only while a phone plays them: see
+     * Video#getPlaylistId): autoplay goes on in it, and the phone's queue changes, which name it, still apply (see
+     * RemoteController's TYPE_UPDATE_PLAYLIST)
      */
-    public synchronized void stripPlaylistInfo() {
+    public synchronized void stripPlaylistInfo(String remotePlaylistId) {
         if (mVideos == null) {
             return;
         }
@@ -496,7 +498,8 @@ public class VideoGroup {
         // The hidden ones too: they can show again (see refilter)
         for (Video video : mAllVideos != null ? mAllVideos : mVideos) {
             video.playlistId = null;
-            video.remotePlaylistId = null;
+            video.remotePlaylistId = remotePlaylistId;
+            video.playlistParams = null;
         }
     }
 
