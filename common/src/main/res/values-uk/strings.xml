@@ -155,7 +155,7 @@
     <string name="channels_section_sorting">Сортування розділу Канали</string>
     <string name="sorting_by_new_content">Новий контент</string>
     <string name="sorting_alphabetically">За абеткою</string>
-    <string name="sorting_last_viewed">Останні переглянуті</string>
+    <string name="sorting_most_relevant">Найрелевантніші</string>
     <string name="add_to_playlist_sorting">Сортування в «Додати/Видалити із плейлиста»</string>
     <string name="playlists_section_sorting">Сортування розділу Плейлисти</string>
     <string name="sorting_last_edited">Останні змінені (як на YouTube)</string>
@@ -610,7 +610,7 @@
     <string name="quick_toggle_watch_later">Приховувати відео з «Переглянути пізніше»</string>
     <string name="quick_toggle_watch_later_on">Відео з «Переглянути пізніше» приховано</string>
     <string name="quick_toggle_watch_later_off">Відео з «Переглянути пізніше» позначено</string>
-    <string name="quick_toggle_ai">Приховувати ШІ-відео (AiSList)</string>
+    <string name="quick_toggle_ai">Приховувати ШІ-відео</string>
     <string name="quick_toggle_ai_on">ШІ-відео приховано</string>
     <string name="quick_toggle_ai_off">ШІ-відео позначено</string>
     <string name="quick_toggle_streamed">Приховувати минулі й поточні трансляції</string>
@@ -1457,6 +1457,10 @@
     <string name="aislist_report_as_account_name_desc">Кожна скарга містить ім\'я облікового запису, у який виконано вхід; AiSList може показати його у своєму публічному рейтингу. Анонімно, якщо вхід не виконано.</string>
     <string name="aislist_block_on_report">Блокувати канал під час скарги</string>
     <string name="aislist_block_on_report_desc">Щойно AiSList прийме скаргу — так само, як «Заблокувати канал»</string>
+    <string name="ai_filtering">Фільтрування ШІ</string>
+    <string name="youtube_ai_label">Позначка ШІ від YouTube</string>
+    <string name="youtube_ai_label_desc">Приховує або позначає відео, які YouTube позначає як створені за допомогою ШІ. Кожне відео перевіряється перед показом.</string>
+    <string name="ai_label_notification">Спливаюче повідомлення про позначку ШІ від YouTube у плеєрі</string>
     <string name="mute_censored_words">Заглушати цензуровані слова</string>
     <string name="mute_censored_words_desc">Заглушає слова, які автоматичні субтитри YouTube показують як [ __ ], із субтитрами чи без. Лише для відео з автоматичними субтитрами.</string>
     <string name="subtitle_sentences">По одному реченню</string>
@@ -1488,6 +1492,7 @@
     <string name="card_desc_hide_content">Приховує Shorts, мікси, а також переглянуті, майбутні, повторювані, старі або відповідні ключовим словам відео</string>
     <string name="card_desc_sponsorblock">Пропускає спонсорів, вступи, самопіар та інші частини відео, позначені спільнотою</string>
     <string name="card_desc_aislist">Приховує або позначає відео з каналів, які список спільноти позначає як такі, що публікують контент, створений ШІ</string>
+    <string name="card_desc_ai_filtering">Приховує або позначає ШІ-відео: з каналів, які позначає список спільноти, і ті, які YouTube позначає як створені за допомогою ШІ</string>
     <string name="card_desc_auto_frame_rate">Перемикає частоту оновлення телевізора відповідно до відео, щоб швидкі рухи камери не смикалися</string>
     <string name="card_desc_network_engine">Вибирає мережеву бібліотеку, яка завантажує відео. Спробуйте іншу, якщо відео буферизується або не завантажується.</string>
     <string name="card_desc_client_order">Порядок, у якому застосунок пробує клієнти YouTube, щоб отримати потоки відео, доки один із них його не відтворить</string>

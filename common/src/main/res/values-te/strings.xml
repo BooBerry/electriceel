@@ -138,7 +138,7 @@
     <string name="channels_section_sorting">ఛానెల్స్ విభాగం సార్టింగ్</string>
     <string name="sorting_by_new_content">క్రొత్త కంటెంట్</string>
     <string name="sorting_alphabetically">అక్షరక్రమంలో</string>
-    <string name="sorting_last_viewed">చివరిగా వీక్షించారు</string>
+    <string name="sorting_most_relevant">అత్యంత సంబంధితమైనవి</string>
     <string name="add_to_playlist_sorting">ప్లేజాబితా నుండి జోడించండి/తీసివేయండి సార్టింగ్</string>
     <string name="playlists_section_sorting">ప్లేజాబితాల విభాగం సార్టింగ్</string>
     <string name="sorting_last_edited">చివరిగా సవరించినవి (YouTubeలో లాగా)</string>
@@ -609,7 +609,7 @@
     <string name="quick_toggle_watch_later">తర్వాత చూడండి వీడియోలను దాచండి</string>
     <string name="quick_toggle_watch_later_on">తర్వాత చూడండి వీడియోలు దాచబడుతున్నాయి</string>
     <string name="quick_toggle_watch_later_off">తర్వాత చూడండి వీడియోలు గుర్తించబడుతున్నాయి</string>
-    <string name="quick_toggle_ai">AI వీడియోలను దాచండి (AiSList)</string>
+    <string name="quick_toggle_ai">AI వీడియోలను దాచండి</string>
     <string name="quick_toggle_ai_on">AI వీడియోలు దాచబడుతున్నాయి</string>
     <string name="quick_toggle_ai_off">AI వీడియోలు గుర్తించబడుతున్నాయి</string>
     <string name="quick_toggle_streamed">స్ట్రీమ్ అయిన మరియు లైవ్ వీడియోలను దాచండి</string>
@@ -1012,6 +1012,10 @@
     <string name="aislist_report_as_account_name_desc">ప్రతి నివేదికలో సైన్ ఇన్ చేసిన ఖాతా పేరు ఉంటుంది, దాన్ని AiSList తన పబ్లిక్ లీడర్‌బోర్డ్‌లో చూపించవచ్చు. సైన్ అవుట్ అయినప్పుడు అనామకం.</string>
     <string name="aislist_block_on_report">నివేదించేటప్పుడు ఛానెల్‌ను బ్లాక్ చేయండి</string>
     <string name="aislist_block_on_report_desc">AiSList నివేదికను స్వీకరించిన వెంటనే, \"ఛానెల్‌ను బ్లాక్ చేయండి\" చేసినట్లుగా</string>
+    <string name="ai_filtering">AI ఫిల్టరింగ్</string>
+    <string name="youtube_ai_label">YouTube AI లేబుల్</string>
+    <string name="youtube_ai_label_desc">YouTube AIతో రూపొందించినవిగా లేబుల్ చేసిన వీడియోలను దాచుతుంది లేదా గుర్తిస్తుంది. ప్రతి వీడియోను చూపించే ముందు తనిఖీ చేస్తుంది.</string>
+    <string name="ai_label_notification">ప్లేయర్‌లో YouTube AI లేబుల్ టోస్ట్ సందేశం</string>
     <string name="mute_censored_words">సెన్సార్ చేసిన పదాలను మ్యూట్ చేయండి</string>
     <string name="mute_censored_words_desc">YouTube ఆటోమేటిక్ క్యాప్షన్‌లు [ __ ]గా చూపించే పదాలను, ఉపశీర్షికలు ఆన్‌లో ఉన్నా ఆఫ్‌లో ఉన్నా మ్యూట్ చేస్తుంది. ఆటోమేటిక్ క్యాప్షన్‌లు ఉన్న వీడియోలలో మాత్రమే.</string>
     <string name="subtitle_sentences">ఒకసారి ఒక వాక్యం</string>
@@ -1446,6 +1450,7 @@
     <string name="card_desc_hide_content">షార్ట్స్, మిక్స్‌లు మరియు చూసిన, రాబోయే, నకిలీ, పాత లేదా కీవర్డ్‌లకు సరిపోలే వీడియోలను దాచుతుంది</string>
     <string name="card_desc_sponsorblock">సంఘం గుర్తించిన స్పాన్సర్‌లు, ఇంట్రోలు, స్వీయ ప్రచారం మరియు వీడియోలలోని ఇతర భాగాలను దాటవేస్తుంది</string>
     <string name="card_desc_aislist">AI రూపొందించిన కంటెంట్‌ను పోస్ట్ చేస్తున్నట్లు సంఘ జాబితా గుర్తించిన ఛానెల్‌ల వీడియోలను దాచుతుంది లేదా గుర్తిస్తుంది</string>
+    <string name="card_desc_ai_filtering">AI వీడియోలను దాచుతుంది లేదా గుర్తిస్తుంది: సంఘ జాబితా గుర్తించిన ఛానెల్‌ల వీడియోలు, మరియు YouTube AIతో రూపొందించినవిగా లేబుల్ చేసిన వీడియోలు</string>
     <string name="card_desc_auto_frame_rate">వేగవంతమైన కెమెరా కదలికలు తడబడకుండా ఉండేలా టీవీ రిఫ్రెష్ రేట్‌ను వీడియోకు సరిపోయేలా మారుస్తుంది</string>
     <string name="card_desc_network_engine">వీడియోలను లోడ్ చేసే నెట్‌వర్క్ లైబ్రరీని ఎంచుకుంటుంది. వీడియోలు బఫర్ అవుతుంటే లేదా లోడ్ కాకపోతే మరొకటి ప్రయత్నించండి.</string>
     <string name="card_desc_client_order">వీడియో స్ట్రీమ్‌లను పొందడానికి యాప్ YouTube క్లయింట్‌లను ప్రయత్నించే క్రమం, ఒకటి ప్లే అయ్యే వరకు</string>

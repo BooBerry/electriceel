@@ -35,8 +35,8 @@ import java.util.List;
 /**
  * The quick toggle button on the main screen, next to the account button. It toggles the filters that have their quick toggle enabled:
  * Hide videos older than (Content Filtering | Hide content), the Shorts and the watched options (Content Filtering | Hide content |
- * Shorts, Watched), and the hiding of Watch later, AiSList, Streamed or Live and Collaborations (Content Filtering | Hide or mark
- * content, AiSList).
+ * Shorts, Watched), and the hiding of Watch later, AI videos, Streamed or Live and Collaborations (Content Filtering | Hide or mark
+ * content, AI filtering). The AI one is for AiSList's lists and YouTube's AI label together.
  * With one enabled, the button toggles it. With more, it opens a panel with a switch for each.
  */
 public class QuickTogglePresenter extends BasePresenter<Void> {
@@ -60,7 +60,7 @@ public class QuickTogglePresenter extends BasePresenter<Void> {
     }
 
     /**
-     * The quick toggle of the filter is enabled. The hiding of Hide or mark content and AiSList also has to be set to hide, and
+     * The quick toggle of the filter is enabled. The hiding of Hide or mark content and AI filtering also has to be set to hide, and
      * a watched option has to be on: the toggle would change nothing otherwise.
      */
     public boolean isToggleEnabled(int toggle) {

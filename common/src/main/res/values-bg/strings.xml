@@ -137,7 +137,7 @@
   <string name="channels_section_sorting">Сортиране на видеоклиповете</string>
   <string name="sorting_by_new_content">Ново съдържание</string>
   <string name="sorting_alphabetically">Азбучен ред</string>
-  <string name="sorting_last_viewed">Последно гледани</string>
+  <string name="sorting_most_relevant">Най-подходящи</string>
   <string name="add_to_playlist_sorting">Сортиране в „Добави към плейлист“</string>
   <string name="playlists_section_sorting">Сортиране на плейлистите</string>
   <string name="sorting_last_edited">Последно редактирани (както в YouTube)</string>
@@ -589,7 +589,7 @@
   <string name="quick_toggle_watch_later">Скриване на видеоклиповете от Гледай по-късно</string>
   <string name="quick_toggle_watch_later_on">Видеоклиповете от Гледай по-късно се скриват</string>
   <string name="quick_toggle_watch_later_off">Видеоклиповете от Гледай по-късно се отбелязват</string>
-  <string name="quick_toggle_ai">Скриване на ИИ видеоклипове (AiSList)</string>
+  <string name="quick_toggle_ai">Скриване на ИИ видеоклипове</string>
   <string name="quick_toggle_ai_on">ИИ видеоклиповете се скриват</string>
   <string name="quick_toggle_ai_off">ИИ видеоклиповете се отбелязват</string>
   <string name="quick_toggle_streamed">Скриване на излъчени видеоклипове и такива на живо</string>
@@ -1412,6 +1412,10 @@
     <string name="aislist_report_as_account_name_desc">Всеки доклад носи името на вписания профил, което AiSList може да покаже в публичната си класация. Анонимно, когато не сте вписани.</string>
     <string name="aislist_block_on_report">Блокиране на канала при докладване</string>
     <string name="aislist_block_on_report_desc">Щом AiSList приеме доклада, както прави Блокиране на канала</string>
+    <string name="ai_filtering">Филтриране на ИИ</string>
+    <string name="youtube_ai_label">Етикет за ИИ на YouTube</string>
+    <string name="youtube_ai_label_desc">Скрива или отбелязва видеата, които YouTube обозначава като създадени с ИИ. Всяко видео се проверява, преди да бъде показано.</string>
+    <string name="ai_label_notification">Тост за етикета за ИИ на YouTube в плейъра</string>
     <string name="mute_censored_words">Заглушаване на цензурирани думи</string>
     <string name="mute_censored_words_desc">Заглушава думите, които автоматичните субтитри на YouTube показват като [ __ ], със или без включени субтитри. Само при видеоклипове с автоматични субтитри.</string>
     <string name="subtitle_sentences">По едно изречение</string>
@@ -1443,6 +1447,7 @@
     <string name="card_desc_hide_content">Скрива кратките видеа, миксовете и гледаните, предстоящите, повтарящите се, старите или съвпадащите с ключови думи видеа</string>
     <string name="card_desc_sponsorblock">Пропуска спонсори, въведения, самореклама и други части от видеата, отбелязани от общността</string>
     <string name="card_desc_aislist">Скрива или отбелязва видеа от канали, които общностен списък посочва като публикуващи генерирано от ИИ съдържание</string>
+    <string name="card_desc_ai_filtering">Скрива или отбелязва ИИ видеа: от канали, посочени в общностен списък, и тези, които YouTube обозначава като създадени с ИИ</string>
     <string name="card_desc_auto_frame_rate">Превключва честотата на опресняване на телевизора според видеото, така че бързите движения на камерата да не накъсват</string>
     <string name="card_desc_network_engine">Избира мрежовата библиотека, която зарежда видеата. Опитайте друга, ако видеата буферират или не се зареждат.</string>
     <string name="card_desc_client_order">Редът, в който приложението опитва клиентите на YouTube, за да получи потоците на видеото, докато някой проработи</string>

@@ -137,7 +137,7 @@
   <string name="channels_section_sorting">Kanavien lajittelu</string>
   <string name="sorting_by_new_content">Uusi sisältö</string>
   <string name="sorting_alphabetically">Aakkosittain</string>
-  <string name="sorting_last_viewed">Viimeksi katsotut</string>
+  <string name="sorting_most_relevant">Osuvimmat</string>
   <string name="add_to_playlist_sorting">Lisää/poista soittolistasta -lajittelu</string>
   <string name="playlists_section_sorting">Soittolistojen lajittelu</string>
   <string name="sorting_last_edited">Viimeksi muokatut (kuten YouTubessa)</string>
@@ -568,7 +568,7 @@
   <string name="quick_toggle_watch_later">Piilota Katso myöhemmin -videot</string>
   <string name="quick_toggle_watch_later_on">Katso myöhemmin -videot piilotetaan</string>
   <string name="quick_toggle_watch_later_off">Katso myöhemmin -videot merkitään</string>
-  <string name="quick_toggle_ai">Piilota tekoälyvideot (AiSList)</string>
+  <string name="quick_toggle_ai">Piilota tekoälyvideot</string>
   <string name="quick_toggle_ai_on">Tekoälyvideot piilotetaan</string>
   <string name="quick_toggle_ai_off">Tekoälyvideot merkitään</string>
   <string name="quick_toggle_streamed">Piilota striimatut ja suorat videot</string>
@@ -1319,6 +1319,10 @@
     <string name="aislist_report_as_account_name_desc">Jokaisessa ilmoituksessa on kirjautuneen tilin nimi, jonka AiSList voi näyttää julkisella tulostaulullaan. Anonyymi, kun olet kirjautunut ulos.</string>
     <string name="aislist_block_on_report">Estä kanava ilmoitettaessa</string>
     <string name="aislist_block_on_report_desc">Kun AiSList hyväksyy ilmoituksen, kuten Estä kanava tekee</string>
+    <string name="ai_filtering">Tekoälysuodatus</string>
+    <string name="youtube_ai_label">YouTuben tekoälymerkintä</string>
+    <string name="youtube_ai_label_desc">Piilottaa tai merkitsee videot, jotka YouTube merkitsee tekoälyllä tehdyiksi. Jokainen video tarkistetaan ennen kuin se näytetään.</string>
+    <string name="ai_label_notification">YouTuben tekoälymerkinnän ponnahdusilmoitus soittimessa</string>
     <string name="mute_censored_words">Mykistä sensuroidut sanat</string>
     <string name="mute_censored_words_desc">Mykistää sanat, jotka YouTuben automaattiset tekstitykset näyttävät muodossa [ __ ], tekstitykset päällä tai pois. Vain videoissa, joissa on automaattiset tekstitykset.</string>
     <string name="subtitle_sentences">Yksi lause kerrallaan</string>
@@ -1443,6 +1447,7 @@
     <string name="card_desc_hide_content">Piilottaa Short-videot, miksaukset sekä katsotut, tulevat, kaksoiskappaleet, vanhat tai avainsanoja vastaavat videot</string>
     <string name="card_desc_sponsorblock">Ohittaa sponsorit, introt, oman mainonnan ja muut videoiden osat, jotka yhteisö on merkinnyt</string>
     <string name="card_desc_aislist">Piilottaa tai merkitsee videot kanavilta, jotka yhteisön lista merkitsee tekoälyllä tuotetun sisällön julkaisijoiksi</string>
+    <string name="card_desc_ai_filtering">Piilottaa tai merkitsee tekoälyvideot: yhteisön listan merkitsemien kanavien videot ja ne, jotka YouTube merkitsee tekoälyllä tehdyiksi</string>
     <string name="card_desc_auto_frame_rate">Vaihtaa television virkistystaajuuden videon mukaiseksi, jotta nopeat kameranliikkeet eivät nyi</string>
     <string name="card_desc_network_engine">Valitsee verkkokirjaston, joka lataa videot. Kokeile toista, jos videot puskuroivat tai eivät lataudu.</string>
     <string name="card_desc_client_order">Järjestys, jossa sovellus kokeilee YouTuben asiakasohjelmia videon striimien saamiseksi, kunnes yksi toistaa sen</string>

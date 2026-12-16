@@ -152,7 +152,7 @@
   <string name="channels_section_sorting">Penyortiran channel</string>
   <string name="sorting_by_new_content">Konten baru</string>
   <string name="sorting_alphabetically">Menurut abjad</string>
-  <string name="sorting_last_viewed">Terakhir dilihat</string>
+  <string name="sorting_most_relevant">Paling relevan</string>
   <string name="add_to_playlist_sorting">Penyortiran Tambah/Hapus dari playlist</string>
   <string name="playlists_section_sorting">Penyortiran playlist</string>
   <string name="sorting_last_edited">Terakhir diedit (seperti di YouTube)</string>
@@ -597,7 +597,7 @@
   <string name="quick_toggle_watch_later">Sembunyikan video Tonton nanti</string>
   <string name="quick_toggle_watch_later_on">Menyembunyikan video Tonton nanti</string>
   <string name="quick_toggle_watch_later_off">Menandai video Tonton nanti</string>
-  <string name="quick_toggle_ai">Sembunyikan video AI (AiSList)</string>
+  <string name="quick_toggle_ai">Sembunyikan video AI</string>
   <string name="quick_toggle_ai_on">Menyembunyikan video AI</string>
   <string name="quick_toggle_ai_off">Menandai video AI</string>
   <string name="quick_toggle_streamed">Sembunyikan video yang sudah disiarkan dan live</string>
@@ -1391,6 +1391,10 @@
     <string name="aislist_report_as_account_name_desc">Setiap laporan membawa nama akun yang sedang login, yang dapat ditampilkan AiSList di papan peringkat publiknya. Anonim saat logout.</string>
     <string name="aislist_block_on_report">Blokir channel saat melapor</string>
     <string name="aislist_block_on_report_desc">Begitu AiSList menerima laporan, seperti yang dilakukan Blokir channel</string>
+    <string name="ai_filtering">Pemfilteran AI</string>
+    <string name="youtube_ai_label">Label AI YouTube</string>
+    <string name="youtube_ai_label_desc">Menyembunyikan atau menandai video yang diberi label buatan AI oleh YouTube. Setiap video diperiksa sebelum ditampilkan.</string>
+    <string name="ai_label_notification">Pop-up label AI YouTube di pemutar</string>
     <string name="mute_censored_words">Bisukan kata yang disensor</string>
     <string name="mute_censored_words_desc">Membisukan kata yang ditampilkan teks otomatis YouTube sebagai [ __ ], dengan teks aktif maupun nonaktif. Hanya pada video dengan teks otomatis.</string>
     <string name="subtitle_sentences">Satu kalimat sekaligus</string>
@@ -1422,6 +1426,7 @@
     <string name="card_desc_hide_content">Menyembunyikan Shorts, mix, serta video yang sudah ditonton, akan datang, duplikat, lama, atau cocok dengan kata kunci</string>
     <string name="card_desc_sponsorblock">Melewati sponsor, intro, promosi diri, dan bagian video lain yang telah ditandai komunitas</string>
     <string name="card_desc_aislist">Menyembunyikan atau menandai video dari saluran yang ditandai oleh daftar komunitas sebagai pengunggah konten buatan AI</string>
+    <string name="card_desc_ai_filtering">Menyembunyikan atau menandai video AI: video dari saluran yang ditandai daftar komunitas, dan video yang diberi label buatan AI oleh YouTube</string>
     <string name="card_desc_auto_frame_rate">Mengubah kecepatan refresh TV agar sesuai dengan video, sehingga gerakan kamera yang cepat tidak tersendat</string>
     <string name="card_desc_network_engine">Memilih pustaka jaringan yang memuat video. Coba yang lain jika video terus buffering atau tidak dimuat.</string>
     <string name="card_desc_client_order">Urutan aplikasi mencoba klien YouTube untuk mendapatkan stream video, hingga salah satunya berhasil memutarnya</string>

@@ -150,7 +150,7 @@
   <string name="channels_section_sorting">频道分区排序</string>
   <string name="sorting_by_new_content">新内容</string>
   <string name="sorting_alphabetically">字母顺序</string>
-  <string name="sorting_last_viewed">最近观看</string>
+  <string name="sorting_most_relevant">最相关</string>
   <string name="add_to_playlist_sorting">添加至播放列表或从中移除的排序</string>
   <string name="playlists_section_sorting">播放列表分区排序</string>
   <string name="sorting_last_edited">最近编辑（与 YouTube 相同）</string>
@@ -597,7 +597,7 @@
   <string name="quick_toggle_watch_later">隐藏稍后观看中的视频</string>
   <string name="quick_toggle_watch_later_on">正在隐藏稍后观看中的视频</string>
   <string name="quick_toggle_watch_later_off">正在标记稍后观看中的视频</string>
-  <string name="quick_toggle_ai">隐藏 AI 视频（AiSList）</string>
+  <string name="quick_toggle_ai">隐藏 AI 视频</string>
   <string name="quick_toggle_ai_on">正在隐藏 AI 视频</string>
   <string name="quick_toggle_ai_off">正在标记 AI 视频</string>
   <string name="quick_toggle_streamed">隐藏直播过的视频和直播</string>
@@ -1391,6 +1391,10 @@
     <string name="aislist_report_as_account_name_desc">每次举报都带有已登录帐号的名称，AiSList 可能会在其公开排行榜上显示。未登录时为匿名。</string>
     <string name="aislist_block_on_report">举报时屏蔽频道</string>
     <string name="aislist_block_on_report_desc">AiSList 接受举报后，像“屏蔽频道”一样屏蔽</string>
+    <string name="ai_filtering">AI 过滤</string>
+    <string name="youtube_ai_label">YouTube 的 AI 标签</string>
+    <string name="youtube_ai_label_desc">隐藏或标记 YouTube 标为 AI 制作的视频。每个视频会在显示前查询。</string>
+    <string name="ai_label_notification">播放器中的 YouTube AI 标签消息框</string>
     <string name="mute_censored_words">静音被审查的词</string>
     <string name="mute_censored_words_desc">无论字幕是否开启，都将 YouTube 自动字幕显示为 [ __ ] 的词静音。仅适用于有自动字幕的视频。</string>
     <string name="subtitle_sentences">一次一句</string>
@@ -1422,6 +1426,7 @@
     <string name="card_desc_hide_content">隐藏短视频、合辑，以及已观看、即将推出、重复、过旧或与关键词匹配的视频</string>
     <string name="card_desc_sponsorblock">跳过社区标记的赞助、片头、自我推广及视频的其他部分</string>
     <string name="card_desc_aislist">隐藏或标记社区列表认定发布 AI 生成内容的频道的视频</string>
+    <string name="card_desc_ai_filtering">隐藏或标记 AI 视频：社区列表认定的频道的视频，以及 YouTube 标为 AI 制作的视频</string>
     <string name="card_desc_auto_frame_rate">根据视频切换电视的刷新率，使快速的镜头移动不再卡顿</string>
     <string name="card_desc_network_engine">选择加载视频的网络库。如果视频一直缓冲或无法加载，请换一个试试。</string>
     <string name="card_desc_client_order">应用依次尝试各个 YouTube 客户端以获取视频流的顺序，直到有一个能播放</string>

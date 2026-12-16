@@ -153,7 +153,7 @@
     <string name="channels_section_sorting">Ређање у одељку канала</string>
     <string name="sorting_by_new_content">Нови садржај</string>
     <string name="sorting_alphabetically">Абецедно</string>
-    <string name="sorting_last_viewed">Последње гледано</string>
+    <string name="sorting_most_relevant">Најрелевантнији</string>
     <string name="add_to_playlist_sorting">Ређање у „Додај/уклони са листе”</string>
     <string name="playlists_section_sorting">Ређање у одељку листе пуштања</string>
     <string name="sorting_last_edited">Последње уређено (као на YouTube-у)</string>
@@ -504,7 +504,7 @@
     <string name="quick_toggle_watch_later">Сакриј видее из Гледај касније</string>
     <string name="quick_toggle_watch_later_on">Видеи из Гледај касније су скривени</string>
     <string name="quick_toggle_watch_later_off">Видеи из Гледај касније су означени</string>
-    <string name="quick_toggle_ai">Сакриј ВИ видее (AiSList)</string>
+    <string name="quick_toggle_ai">Сакриј ВИ видее</string>
     <string name="quick_toggle_ai_on">ВИ видеи су скривени</string>
     <string name="quick_toggle_ai_off">ВИ видеи су означени</string>
     <string name="quick_toggle_streamed">Сакриј емитоване видее и видее уживо</string>
@@ -1433,6 +1433,10 @@
     <string name="aislist_report_as_account_name_desc">Свака пријава носи назив пријављеног налога, који AiSList може да прикаже на својој јавној табели. Анонимно када нисте пријављени.</string>
     <string name="aislist_block_on_report">Блокирај канал при пријави</string>
     <string name="aislist_block_on_report_desc">Чим AiSList прихвати пријаву, као што то ради Блокирај канал</string>
+    <string name="ai_filtering">Филтрирање ВИ</string>
+    <string name="youtube_ai_label">YouTube ознака ВИ</string>
+    <string name="youtube_ai_label_desc">Скрива или означава видео снимке које YouTube означава као направљене помоћу вештачке интелигенције. Сваки видео се проверава пре приказа.</string>
+    <string name="ai_label_notification">Пливајуће обавештење о YouTube ознаци ВИ у плејеру</string>
     <string name="mute_censored_words">Утишај цензурисане речи</string>
     <string name="mute_censored_words_desc">Утишава речи које YouTube аутоматски титлови приказују као [ __ ], са укљученим или искљученим титловима. Само на видеима са аутоматским титловима.</string>
     <string name="subtitle_sentences">Једна реченица одједном</string>
@@ -1464,6 +1468,7 @@
     <string name="card_desc_hide_content">Скрива кратке снимке, миксеве и одгледане, предстојеће, дуплиране, старе или кључним речима одговарајуће видео снимке</string>
     <string name="card_desc_sponsorblock">Прескаче спонзоре, уводе, самопромоцију и друге делове видео снимака које је означила заједница</string>
     <string name="card_desc_aislist">Скрива или означава видео снимке са канала које списак заједнице означава као објављиваче садржаја генерисаног вештачком интелигенцијом</string>
+    <string name="card_desc_ai_filtering">Скрива или означава ВИ видее: оне са канала које означава списак заједнице и оне које YouTube означава као направљене помоћу вештачке интелигенције</string>
     <string name="card_desc_auto_frame_rate">Мења учесталост освежавања телевизора према видео снимку, да брзи покрети камере не би трзали</string>
     <string name="card_desc_network_engine">Бира мрежну библиотеку која учитава видео снимке. Пробајте другу ако се видео снимци баферују или се не учитавају.</string>
     <string name="card_desc_client_order">Редослед којим апликација испробава YouTube клијенте да би добила токове видео снимка, док га један не пусти</string>

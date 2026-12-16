@@ -148,7 +148,7 @@
   <string name="channels_section_sorting">頻道區塊排序</string>
   <string name="sorting_by_new_content">新內容</string>
   <string name="sorting_alphabetically">字母排序</string>
-  <string name="sorting_last_viewed">上次觀看</string>
+  <string name="sorting_most_relevant">最相關</string>
   <string name="add_to_playlist_sorting">新增/刪除播放清單排序</string>
   <string name="playlists_section_sorting">播放清單區塊排序</string>
   <string name="sorting_last_edited">最近編輯（同 YouTube）</string>
@@ -573,7 +573,7 @@
   <string name="quick_toggle_watch_later">隱藏稍後觀看中的影片</string>
   <string name="quick_toggle_watch_later_on">正在隱藏稍後觀看中的影片</string>
   <string name="quick_toggle_watch_later_off">正在標記稍後觀看中的影片</string>
-  <string name="quick_toggle_ai">隱藏 AI 影片（AiSList）</string>
+  <string name="quick_toggle_ai">隱藏 AI 影片</string>
   <string name="quick_toggle_ai_on">正在隱藏 AI 影片</string>
   <string name="quick_toggle_ai_off">正在標記 AI 影片</string>
   <string name="quick_toggle_streamed">隱藏直播過的影片和直播</string>
@@ -1391,6 +1391,10 @@
     <string name="aislist_report_as_account_name_desc">每次檢舉都會附上已登入帳戶的名稱，AiSList 可能會顯示在公開排行榜上。未登入時為匿名。</string>
     <string name="aislist_block_on_report">檢舉時封鎖頻道</string>
     <string name="aislist_block_on_report_desc">AiSList 接受檢舉後，會像「封鎖頻道」一樣封鎖</string>
+    <string name="ai_filtering">AI 篩選</string>
+    <string name="youtube_ai_label">YouTube 的 AI 標籤</string>
+    <string name="youtube_ai_label_desc">隱藏或標示 YouTube 標示為 AI 製作的影片。每部影片會在顯示前查詢。</string>
+    <string name="ai_label_notification">播放器中的 YouTube AI 標籤 Toast</string>
     <string name="mute_censored_words">將遭審查的字詞靜音</string>
     <string name="mute_censored_words_desc">無論字幕是否開啟，都會將 YouTube 自動字幕顯示為 [ __ ] 的字詞靜音。僅適用於有自動字幕的影片。</string>
     <string name="subtitle_sentences">一次一句</string>
@@ -1422,6 +1426,7 @@
     <string name="card_desc_hide_content">隱藏 Shorts、合輯，以及已觀看、即將推出、重複、過舊或符合關鍵字的影片</string>
     <string name="card_desc_sponsorblock">略過社群標示的贊助、片頭、自我宣傳及影片的其他部分</string>
     <string name="card_desc_aislist">隱藏或標示社群清單認定發布 AI 生成內容之頻道的影片</string>
+    <string name="card_desc_ai_filtering">隱藏或標示 AI 影片：社群清單認定之頻道的影片，以及 YouTube 標示為 AI 製作的影片</string>
     <string name="card_desc_auto_frame_rate">依影片切換電視的更新頻率，讓快速的鏡頭移動不再卡頓</string>
     <string name="card_desc_network_engine">選擇載入影片的網路程式庫。如果影片一直緩衝或無法載入，請換一個試試。</string>
     <string name="card_desc_client_order">應用程式依序嘗試各個 YouTube 用戶端以取得影片串流的順序，直到有一個能播放</string>

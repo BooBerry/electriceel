@@ -32,6 +32,7 @@ import io.reactivex.schedulers.Schedulers;
  * so a hidden video never appears first and vanishes after. The categories of Home are held the same way (see VideoCategoryManager).<br/>
  * The dates of shorts are held too (see ShortsDateManager): the card never gets its date after it's shown, and Hide old videos reads it.
  * So are the live streams that ended in History (see StreamedManager): its cards come without the date that tells them.
+ * So are the videos YouTube labels as made with AI, where its list applies (see AiLabelManager): no card tells it.
  * So are the channels of the cards that have their name alone, everywhere, while a channel is blocked with its id (see BlockedChannelManager).<br/>
  * So are the cards with a members' video while Member videos hides them, until the account's memberships are read (see MembershipManager).<br/>
  * So are the cards of a section that hides the subscribed channels or the channels of the subscription groups, until the subscriptions
@@ -53,6 +54,7 @@ public class HiddenVideoResolver {
     private static final int LOOKUP_MEMBERSHIPS = 1 << 6;
     private static final int LOOKUP_SHORTS_DATES = 1 << 7;
     private static final int LOOKUP_CATEGORIES = 1 << 8;
+    private static final int LOOKUP_AI_LABELS = 1 << 9;
 
     /**
      * @param section the sidebar section of the groups built from the emission or null (e.g. search, a channel)
@@ -87,12 +89,14 @@ public class HiddenVideoResolver {
         CollaborationManager collaborationManager = CollaborationManager.instance(context);
         WatchLaterManager watchLaterManager = WatchLaterManager.instance(context);
         StreamedManager streamedManager = StreamedManager.instance(context);
+        AiLabelManager aiLabelManager = AiLabelManager.instance(context);
         BlockedChannelManager blockedChannelManager = BlockedChannelManager.instance(context);
         // Blocked channels are hidden from every group
         boolean isBlockedChannelLookedUp = blockedChannelManager.isEnabled();
         Map<String, String> videoIdByKey = new LinkedHashMap<>();
         Set<String> authors = new LinkedHashSet<>();
         Set<String> streamedIds = new LinkedHashSet<>();
+        Set<String> aiLabelIds = new LinkedHashSet<>();
         List<Video> blockedCandidates = new ArrayList<>();
         boolean isAiSListUsed = false;
         boolean isWatchLaterEnabled = false;
@@ -109,8 +113,10 @@ public class HiddenVideoResolver {
             boolean isCollaborationEnabled = filterSectionId != -1 && collaborationManager.isEnabled(filterSectionId);
             isWatchLaterEnabled |= filterSectionId != -1 && watchLaterManager.isEnabled(filterSectionId);
             boolean isStreamedLookedUp = filterSectionId != -1 && streamedManager.isLookedUp(filterSectionId);
+            // YouTube's label is the video's own: every video of the group is asked, not one per channel
+            boolean isAiLabelLookedUp = aiSListManager.isLabelEnabled(aiSListSection);
 
-            if (!isAiSListEnabled && !isCollaborationEnabled && !isStreamedLookedUp && !isBlockedChannelLookedUp) {
+            if (!isAiSListEnabled && !isCollaborationEnabled && !isStreamedLookedUp && !isBlockedChannelLookedUp && !isAiLabelLookedUp) {
                 continue;
             }
 
@@ -151,11 +157,16 @@ public class HiddenVideoResolver {
                 if (isStreamedLookedUp && StreamedManager.isCandidate(video)) {
                     streamedIds.add(video.videoId);
                 }
+
+                if (isAiLabelLookedUp && AiLabelManager.isCandidate(video)) {
+                    aiLabelIds.add(video.videoId);
+                }
             }
         }
 
         Observable<Boolean> shortsDates = ShortsDateManager.instance(context).resolve(mediaGroups);
         Observable<Boolean> streamed = streamedManager.resolve(streamedIds);
+        Observable<Boolean> aiLabels = aiLabelManager.resolve(aiLabelIds);
         MembershipManager membershipManager = MembershipManager.instance(context);
         // Hidden members' videos appear when the account is a member (see MembersData.onMembershipsRead)
         Observable<Boolean> memberships = membershipManager.isNeededFor(mediaGroups) ? membershipManager.resolve() : Observable.just(true);
@@ -163,7 +174,8 @@ public class HiddenVideoResolver {
                 SubscriptionsManager.instance(context).resolve() : Observable.just(true);
 
         if (!isAiSListUsed && authors.isEmpty() && !isWatchLaterEnabled && blockedCandidates.isEmpty()) {
-            return Observable.zip(shortsDates, streamed, memberships, subscriptions, (dates, streams, members, subscribed) -> true);
+            return Observable.zip(shortsDates, streamed, aiLabels, memberships, subscriptions,
+                    (dates, streams, labels, members, subscribed) -> true);
         }
 
         return Observable.zip(
@@ -175,9 +187,10 @@ public class HiddenVideoResolver {
                 isWatchLaterEnabled ? watchLaterManager.resolve() : Observable.just(true),
                 shortsDates,
                 streamed,
+                aiLabels,
                 memberships,
                 subscriptions,
-                (lists, handles, collaborations, watchLater, dates, streams, members, subscribed) -> true)
+                (lists, handles, collaborations, watchLater, dates, streams, labels, members, subscribed) -> true)
                 // Show the videos rather than nothing
                 .onErrorReturn(error -> {
                     Log.e(TAG, "Can't resolve the hidden videos: %s", error.getMessage());
@@ -208,6 +221,10 @@ public class HiddenVideoResolver {
 
         if (filterSectionId != -1 && StreamedManager.instance(context).isLookedUp(filterSectionId)) {
             lookups |= LOOKUP_STREAMED;
+        }
+
+        if (AiSListManager.instance(context).isLabelEnabled(aiSListSection)) {
+            lookups |= LOOKUP_AI_LABELS;
         }
 
         if (BlockedChannelManager.instance(context).isEnabled()) {

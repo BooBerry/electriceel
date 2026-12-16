@@ -32,10 +32,12 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.NextRequests;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.Plays;
+import com.liskovsoft.smartyoutubetv2.common.misc.AiLabelManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.BrowseProcessorManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.HiddenVideoResolver;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.MembersVideos;
+import com.liskovsoft.smartyoutubetv2.common.prefs.AiSListFilterData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
@@ -92,6 +94,7 @@ public class SuggestionsController extends BasePlayerController {
      */
     @Nullable
     private String mMetadataVideoId;
+    private String mAiLabelNoticeVideoId; // the video the AI label was said of (see showAiLabelNotice)
     private boolean mIsMetadataLoading;
     private boolean mIsMetadataRetryDue;
     /**
@@ -428,6 +431,8 @@ public class SuggestionsController extends BasePlayerController {
                                 onMetadataLoaded(video);
                             }
 
+                            // The video's own data says whether YouTube labels it as made with AI
+                            AiLabelManager.instance(getContext()).onMetadata(metadata);
                             callback.onMetadata(metadata);
                         },
                         error -> {
@@ -837,10 +842,32 @@ public class SuggestionsController extends BasePlayerController {
             return;
         }
 
+        showAiLabelNotice(mediaItemMetadata, video);
         appendSuggestions(video, mediaItemMetadata);
 
         // After video suggestions
         callListener(mediaItemMetadata);
+    }
+
+    /**
+     * Says that YouTube labels the video as made with AI, in YouTube's own words (e.g. "Made with AI"), as its TV app does when the
+     * video starts. Once per video, while YouTube's AI label is on somewhere (AI filtering) and its toast is turned on (off by default).
+     * The paid promotion of a video is said the same way (see VideoLoaderController).
+     */
+    private void showAiLabelNotice(MediaItemMetadata metadata, Video video) {
+        // The suggestions of one video are loaded more than once, e.g. as a playlist goes on
+        boolean isSameVideo = Helpers.equals(video.videoId, mAiLabelNoticeVideoId);
+        mAiLabelNoticeVideoId = video.videoId;
+        String notice = metadata.getAiLabelNotice();
+        AiSListFilterData filterData = AiSListFilterData.instance(getContext());
+
+        // Not over a card's preview
+        if (isSameVideo || notice == null || isEmbedPlayer()
+                || !filterData.isUsed(AiSListFilterData.LIST_YOUTUBE_LABEL) || !filterData.isLabelNoticeEnabled()) {
+            return;
+        }
+
+        MessageHelpers.showMessage(getContext(), notice);
     }
 
     private void appendSuggestions(Video video, MediaItemMetadata mediaItemMetadata) {
@@ -954,6 +981,7 @@ public class SuggestionsController extends BasePlayerController {
 
         Video video = getVideo();
         if (videoGroup.isQueue) {
+            videoGroup.stripPlaylistInfo(video.remotePlaylistId);
             markAsQueued(videoGroup.getVideos(), video);
             Playlist.instance().addAll(videoGroup.getVideos());
             Playlist.instance().setCurrent(video);
@@ -995,7 +1023,7 @@ public class SuggestionsController extends BasePlayerController {
             return;
 
         remoteGroup.removeAllBefore(video);
-        remoteGroup.stripPlaylistInfo(); // prefer user queue even when a phone disconnected
+        remoteGroup.stripPlaylistInfo(video.remotePlaylistId);
 
         if (remoteGroup.contains(video)) {
             Playlist playlist = Playlist.instance();
@@ -1003,6 +1031,8 @@ public class SuggestionsController extends BasePlayerController {
             markAsQueued(remoteGroup.getVideos(), video);
             playlist.addAll(remoteGroup.getVideos());
             playlist.setCurrent(video);
+            getPlayer().setNextTitle(getNext());
+            Log.d(TAG, "Cast queue refreshed, items including current: %s", remoteGroup.getSize());
         }
 
         remoteGroup.setTitle(getContext().getString(R.string.action_playback_queue));

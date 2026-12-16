@@ -90,6 +90,31 @@ public class QuickTogglePresenterTest {
     }
 
     /**
+     * The one toggle is for AiSList's lists and YouTube's AI label together: the label alone shows it, where the label hides
+     */
+    @Test
+    public void aiToggleCountsYouTubeLabel() {
+        AiSListFilterData data = AiSListFilterData.instance(getContext());
+        data.setQuickToggleEnabled(true);
+        BrowseSection home = new BrowseSection(MediaGroup.TYPE_HOME, "Home", BrowseSection.TYPE_ROW, 0);
+        BrowseSection history = new BrowseSection(MediaGroup.TYPE_HISTORY, "History", BrowseSection.TYPE_GRID, 0);
+
+        data.setHideEnabled(AiSListFilterData.LIST_YOUTUBE_LABEL, AiSListFilterData.SECTION_HOME, true);
+        data.setHideEnabled(AiSListFilterData.LIST_YOUTUBE_LABEL, AiSListFilterData.SECTION_HISTORY, true);
+
+        assertTrue(getPresenter().isToggleEnabled(QuickTogglePresenter.TOGGLE_AI));
+        assertEquals(QuickTogglePresenter.TOGGLE_AI, getPresenter().getSingleToggle());
+        assertTrue(getPresenter().appliesTo(QuickTogglePresenter.TOGGLE_AI, home));
+        // Only marked there
+        assertFalse(getPresenter().appliesTo(QuickTogglePresenter.TOGGLE_AI, history));
+
+        // Marked everywhere: the toggle would change nothing
+        data.setMarkMode(AiSListFilterData.LIST_YOUTUBE_LABEL, AiSListFilterData.MARK_MODE_ALL);
+
+        assertFalse(getPresenter().isToggleEnabled(QuickTogglePresenter.TOGGLE_AI));
+    }
+
+    /**
      * Without a watched option on, the toggle would change nothing
      */
     @Test
@@ -249,7 +274,7 @@ public class QuickTogglePresenterTest {
         AiSListFilterData aiData = AiSListFilterData.instance(context);
         aiData.setQuickToggleEnabled(false);
         aiData.setQuickToggleHiding(true);
-        for (int list : new int[] {AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.LIST_WARNLIST}) {
+        for (int list = 0; list < AiSListFilterData.LIST_COUNT; list++) {
             aiData.setMarkMode(list, AiSListFilterData.MARK_MODE_OFF);
             aiData.setEverythingEnabled(list, false);
             for (int section = 0; section < AiSListFilterData.SECTION_COUNT; section++) {

@@ -30,7 +30,7 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * The checked lists of the settings are switches, one per setting, but for the lists of what to hide (Content Filtering: Hide
- * content, Hide or mark content, AiSList) and Home rows: there a checkbox picks where or what, and only the quick toggles are switches.
+ * content, Hide or mark content, AI filtering) and Home rows: there a checkbox picks where or what, and only the quick toggles are switches.
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 28)
@@ -53,7 +53,7 @@ public class SettingsTogglesTest {
     public void checkedLists_areSwitches_butTheHideLists() {
         Application app = RuntimeEnvironment.getApplication();
         Set<String> hideCards = new HashSet<>(Arrays.asList(app.getString(R.string.hide_unwanted_content),
-                app.getString(R.string.content_filtering_filtering), app.getString(R.string.aislist_provider)));
+                app.getString(R.string.content_filtering_filtering), app.getString(R.string.ai_filtering)));
         // Picked from what can be in Home: checkboxes too
         Set<String> checkboxLists = new HashSet<>(Arrays.asList(app.getString(R.string.home_rows)));
         Walk walk = new Walk(app.getString(R.string.quick_toggle), hideCards, checkboxLists);

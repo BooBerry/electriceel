@@ -12,6 +12,7 @@ import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.sharedutils.prefs.GlobalPreferences;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoStateService;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoStateService.State;
+import com.liskovsoft.smartyoutubetv2.common.misc.AiLabelManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.AiSListManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.BlockedChannelManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.ChannelGroupFilter;
@@ -486,9 +487,11 @@ public class VideoGroup {
     }
 
     /**
-     * Remove playlist id from all videos
+     * Remove the playlist from all videos, but the phone's (remotePlaylistId, used only while a phone plays them: see
+     * Video#getPlaylistId): autoplay goes on in it, and the phone's queue changes, which name it, still apply (see
+     * RemoteController's TYPE_UPDATE_PLAYLIST)
      */
-    public synchronized void stripPlaylistInfo() {
+    public synchronized void stripPlaylistInfo(String remotePlaylistId) {
         if (mVideos == null) {
             return;
         }
@@ -496,7 +499,8 @@ public class VideoGroup {
         // The hidden ones too: they can show again (see refilter)
         for (Video video : mAllVideos != null ? mAllVideos : mVideos) {
             video.playlistId = null;
-            video.remotePlaylistId = null;
+            video.remotePlaylistId = remotePlaylistId;
+            video.playlistParams = null;
         }
     }
 
@@ -1060,7 +1064,9 @@ public class VideoGroup {
     }
 
     /**
-     * Also marks the video when the marking is enabled instead of hiding. A channel card is only marked.
+     * A video of a channel listed by AiSList, or one YouTube labels as made with AI (see AiLabelManager), in the sections each list
+     * applies to. Hidden when one of its lists hides there. Else it's marked for the surest list that marks: the blocklist, then
+     * YouTube's label, then the warnlist. A channel card is only marked, and only for AiSList: the label is a video's.
      */
     private boolean isAiListed(Video video) {
         boolean isChannel = isChannelCard(video);
@@ -1072,32 +1078,52 @@ public class VideoGroup {
 
         int section = getAiSListSection();
         AiSListManager manager = AiSListManager.instance(GlobalPreferences.context());
+        boolean isAiSListEnabled = manager.isSectionEnabled(section);
+        boolean isLabelEnabled = !isChannel && manager.isLabelEnabled(section);
 
-        if (!manager.isSectionEnabled(section)) {
+        if (!isAiSListEnabled && !isLabelEnabled) {
             return false;
         }
 
-        if (video.channelHandle == null) {
+        if (isAiSListEnabled && video.channelHandle == null) {
             // Most TV cards have only the channel name, a collaboration the names of its channels. The handles are looked up
             // by a video before the group is created (see HiddenVideoResolver). A channel card has no video: its name was seen on one.
             video.channelHandle = manager.getCachedHandle(AiSListManager.getLookupKey(video), section);
         }
 
-        if (video.channelHandle == null) {
-            return false;
-        }
-
         if (isChannel) {
-            video.aiMarkList = manager.getChannelMarkedList(video.channelHandle, section);
+            if (video.channelHandle != null) {
+                video.aiMarkList = manager.getChannelMarkedList(video.channelHandle, section);
+            }
+
             return false;
         }
 
-        if (manager.isHidden(video.channelHandle, section)) {
+        // The list of AiSList the channel is on (-1 without a handle), and YouTube's label of the video itself
+        int channelList = manager.getListedIn(video.channelHandle, section);
+        boolean isLabelled = isLabelEnabled && AiLabelManager.instance(GlobalPreferences.context()).isLabelled(video.videoId);
+
+        if (manager.isHiddenList(channelList, section)) {
             manager.onHidden(video);
             return true;
         }
 
-        video.aiMarkList = manager.getMarkedList(video.channelHandle, section);
+        // The channel is excluded from the hiding of YouTube's label (see FilterExclusionData): the video is marked instead
+        boolean isLabelHidden = isLabelled && manager.isHiddenList(AiSListFilterData.LIST_YOUTUBE_LABEL, section);
+        boolean isLabelExcluded = isLabelHidden && isExcludedChannel(FilterExclusionData.FILTER_AI_LABEL, video);
+
+        if (isLabelHidden && !isLabelExcluded) {
+            return true;
+        }
+
+        boolean isLabelMarked = isLabelExcluded || (isLabelled && manager.isMarkedList(AiSListFilterData.LIST_YOUTUBE_LABEL, section));
+
+        // A list of AiSList that doesn't hide its channel here marks it
+        if (isLabelMarked && channelList != AiSListFilterData.LIST_BLOCKLIST) {
+            video.aiMarkList = AiSListFilterData.LIST_YOUTUBE_LABEL;
+        } else {
+            video.aiMarkList = manager.isMarkedList(channelList, section) ? channelList : -1;
+        }
 
         return false;
     }

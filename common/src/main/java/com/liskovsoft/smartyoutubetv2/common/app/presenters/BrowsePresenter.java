@@ -619,8 +619,8 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
             case MainUIData.CHANNEL_SORTING_NEW_CONTENT:
                 mGridMapping.put(MediaGroup.TYPE_CHANNEL_UPLOADS, getContentService().getSubscribedChannelsByNewContentObserve());
                 break;
-            case MainUIData.CHANNEL_SORTING_LAST_VIEWED:
-                mGridMapping.put(MediaGroup.TYPE_CHANNEL_UPLOADS, getContentService().getSubscribedChannelsByLastViewedObserve());
+            case MainUIData.CHANNEL_SORTING_MOST_RELEVANT:
+                mGridMapping.put(MediaGroup.TYPE_CHANNEL_UPLOADS, getContentService().getSubscribedChannelsByRelevanceObserve());
                 break;
         }
     }

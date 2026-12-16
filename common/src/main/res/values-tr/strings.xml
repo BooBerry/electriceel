@@ -155,7 +155,7 @@
     <string name="channels_section_sorting">Kanallar bölümü sıralaması</string>
     <string name="sorting_by_new_content">Yeni içerik</string>
     <string name="sorting_alphabetically">Alfabetik</string>
-    <string name="sorting_last_viewed">Son görüntülenen</string>
+    <string name="sorting_most_relevant">En alakalı</string>
     <string name="add_to_playlist_sorting">Oynatma listesine Ekle/Kaldır sıralaması</string>
     <string name="playlists_section_sorting">Oynatma Listeleri bölümü sıralaması</string>
     <string name="sorting_last_edited">Son düzenlenen (YouTube\'daki gibi)</string>
@@ -608,7 +608,7 @@
     <string name="quick_toggle_watch_later">Daha sonra izle videolarını gizle</string>
     <string name="quick_toggle_watch_later_on">Daha sonra izle videoları gizleniyor</string>
     <string name="quick_toggle_watch_later_off">Daha sonra izle videoları işaretleniyor</string>
-    <string name="quick_toggle_ai">YZ videolarını gizle (AiSList)</string>
+    <string name="quick_toggle_ai">YZ videolarını gizle</string>
     <string name="quick_toggle_ai_on">YZ videoları gizleniyor</string>
     <string name="quick_toggle_ai_off">YZ videoları işaretleniyor</string>
     <string name="quick_toggle_streamed">Yayınlanmış ve canlı videoları gizle</string>
@@ -1412,6 +1412,10 @@
     <string name="aislist_report_as_account_name_desc">Her bildirim, AiSList\'in herkese açık sıralamasında gösterebileceği, oturum açılmış hesabın adını taşır. Oturum kapalıyken anonim.</string>
     <string name="aislist_block_on_report">Bildirirken kanalı engelle</string>
     <string name="aislist_block_on_report_desc">AiSList bildirimi kabul eder etmez, Kanalı engelle\'nin yaptığı gibi</string>
+    <string name="ai_filtering">YZ filtreleme</string>
+    <string name="youtube_ai_label">YouTube\'un YZ etiketi</string>
+    <string name="youtube_ai_label_desc">YouTube\'un yapay zekâ ile yapılmış olarak etiketlediği videoları gizler veya işaretler. Her video gösterilmeden önce sorgulanır.</string>
+    <string name="ai_label_notification">Oynatıcıda YouTube YZ etiketi anlık bildirimi</string>
     <string name="mute_censored_words">Sansürlü kelimelerin sesini kapat</string>
     <string name="mute_censored_words_desc">YouTube\'un otomatik altyazılarının [ __ ] olarak gösterdiği kelimelerin sesini, altyazılar açık veya kapalıyken kapatır. Yalnızca otomatik altyazılı videolarda.</string>
     <string name="subtitle_sentences">Bir seferde bir cümle</string>
@@ -1443,6 +1447,7 @@
     <string name="card_desc_hide_content">Shorts\'ları, miksleri ve izlenmiş, yaklaşan, yinelenen, eski veya anahtar kelimelerle eşleşen videoları gizler</string>
     <string name="card_desc_sponsorblock">Topluluğun işaretlediği sponsorları, girişleri, kendi tanıtımları ve videoların diğer bölümlerini atlar</string>
     <string name="card_desc_aislist">Bir topluluk listesinin yapay zekâ ile üretilmiş içerik paylaştığını belirttiği kanalların videolarını gizler veya işaretler</string>
+    <string name="card_desc_ai_filtering">YZ videolarını gizler veya işaretler: bir topluluk listesinin belirttiği kanalların videolarını ve YouTube\'un yapay zekâ ile yapılmış olarak etiketlediği videoları</string>
     <string name="card_desc_auto_frame_rate">Hızlı kamera hareketleri takılmasın diye TV\'nin yenileme hızını videoya göre değiştirir</string>
     <string name="card_desc_network_engine">Videoları yükleyen ağ kitaplığını seçer. Videolar arabelleğe alınıyor veya yüklenmiyorsa başka birini deneyin.</string>
     <string name="card_desc_client_order">Uygulamanın bir videonun akışlarını almak için YouTube istemcilerini denediği sıra, biri oynatana kadar</string>

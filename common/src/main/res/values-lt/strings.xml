@@ -146,7 +146,7 @@
     <string name="channels_section_sorting">Kanalų skyrių rūšiavimas</string>
     <string name="sorting_by_new_content">Naujas turinys</string>
     <string name="sorting_alphabetically">Abėcėlės tvarka</string>
-    <string name="sorting_last_viewed">Paskutinį kartą peržiūrėta</string>
+    <string name="sorting_most_relevant">Aktualiausi</string>
     <string name="add_to_playlist_sorting">Pridėjimo prie grojaraščio rūšiavimas</string>
     <string name="playlists_section_sorting">Grojaraščių skyriaus rūšiavimas</string>
     <string name="sorting_last_edited">Paskutiniai redaguoti (kaip YouTube)</string>
@@ -579,7 +579,7 @@
     <string name="quick_toggle_watch_later">Slėpti vaizdo įrašus iš Žiūrėti vėliau</string>
     <string name="quick_toggle_watch_later_on">Vaizdo įrašai iš Žiūrėti vėliau slepiami</string>
     <string name="quick_toggle_watch_later_off">Vaizdo įrašai iš Žiūrėti vėliau žymimi</string>
-    <string name="quick_toggle_ai">Slėpti DI vaizdo įrašus (AiSList)</string>
+    <string name="quick_toggle_ai">Slėpti DI vaizdo įrašus</string>
     <string name="quick_toggle_ai_on">DI vaizdo įrašai slepiami</string>
     <string name="quick_toggle_ai_off">DI vaizdo įrašai žymimi</string>
     <string name="quick_toggle_streamed">Slėpti transliuotus ir tiesioginius vaizdo įrašus</string>
@@ -1022,6 +1022,10 @@
     <string name="aislist_report_as_account_name_desc">Kiekviename pranešime yra prisijungusios paskyros pavadinimas, kurį AiSList gali rodyti savo viešoje lyderių lentelėje. Anonimiškai, kai neprisijungę.</string>
     <string name="aislist_block_on_report">Blokuoti kanalą pranešant</string>
     <string name="aislist_block_on_report_desc">Kai tik AiSList priima pranešimą, kaip tai daro Blokuoti kanalą</string>
+    <string name="ai_filtering">DI filtravimas</string>
+    <string name="youtube_ai_label">YouTube DI žyma</string>
+    <string name="youtube_ai_label_desc">Slepia arba pažymi vaizdo įrašus, kuriuos YouTube žymi kaip sukurtus naudojant DI. Kiekvienas vaizdo įrašas patikrinamas prieš jį rodant.</string>
+    <string name="ai_label_notification">YouTube DI žymos informacinis pranešimas grotuve</string>
     <string name="mute_censored_words">Nutildyti cenzūruotus žodžius</string>
     <string name="mute_censored_words_desc">Nutildo žodžius, kuriuos YouTube automatiniai subtitrai rodo kaip [ __ ], su įjungtais ar išjungtais subtitrais. Tik vaizdo įrašuose su automatiniais subtitrais.</string>
     <string name="subtitle_sentences">Po vieną sakinį</string>
@@ -1484,6 +1488,7 @@
     <string name="card_desc_hide_content">Slepia Shorts, miksus ir peržiūrėtus, būsimus, pasikartojančius, senus ar raktažodžius atitinkančius vaizdo įrašus</string>
     <string name="card_desc_sponsorblock">Praleidžia rėmėjus, įžangas, savireklamą ir kitas vaizdo įrašų dalis, kurias pažymėjo bendruomenė</string>
     <string name="card_desc_aislist">Slepia arba pažymi vaizdo įrašus iš kanalų, kuriuos bendruomenės sąrašas nurodo kaip skelbiančius DI sukurtą turinį</string>
+    <string name="card_desc_ai_filtering">Slepia arba pažymi DI vaizdo įrašus: iš kanalų, kuriuos nurodo bendruomenės sąrašas, ir tuos, kuriuos YouTube žymi kaip sukurtus naudojant DI</string>
     <string name="card_desc_auto_frame_rate">Pakeičia televizoriaus atnaujinimo dažnį pagal vaizdo įrašą, kad greiti kameros judesiai nestrigtų</string>
     <string name="card_desc_network_engine">Pasirenka tinklo biblioteką, kuri įkelia vaizdo įrašus. Išbandykite kitą, jei vaizdo įrašai buferizuojami arba neįsikelia.</string>
     <string name="card_desc_client_order">Tvarka, kuria programa bando YouTube klientus, kad gautų vaizdo įrašo srautus, kol vienas jį paleidžia</string>

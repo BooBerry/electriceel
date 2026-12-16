@@ -135,7 +135,7 @@
     <string name="channels_section_sorting">Kanalseksjonssortering</string>
     <string name="sorting_by_new_content">Nytt innhold</string>
     <string name="sorting_alphabetically">Alfabetisk</string>
-    <string name="sorting_last_viewed">Sist sett</string>
+    <string name="sorting_most_relevant">Mest relevant</string>
     <string name="add_to_playlist_sorting">Sortering i «Legg til i spilleliste»</string>
     <string name="playlists_section_sorting">Sortering av spillelister</string>
     <string name="sorting_last_edited">Sist redigert (som på YouTube)</string>
@@ -621,7 +621,7 @@
     <string name="quick_toggle_watch_later">Skjul videoer i Se senere</string>
     <string name="quick_toggle_watch_later_on">Skjuler videoer i Se senere</string>
     <string name="quick_toggle_watch_later_off">Merker videoer i Se senere</string>
-    <string name="quick_toggle_ai">Skjul KI-videoer (AiSList)</string>
+    <string name="quick_toggle_ai">Skjul KI-videoer</string>
     <string name="quick_toggle_ai_on">Skjuler KI-videoer</string>
     <string name="quick_toggle_ai_off">Merker KI-videoer</string>
     <string name="quick_toggle_streamed">Skjul strømmede videoer og direktevideoer</string>
@@ -1412,6 +1412,10 @@
     <string name="aislist_report_as_account_name_desc">Hver rapport inneholder navnet på den påloggede kontoen, som AiSList kan vise på sin offentlige toppliste. Anonym når du er logget av.</string>
     <string name="aislist_block_on_report">Blokker kanalen ved rapportering</string>
     <string name="aislist_block_on_report_desc">Når AiSList tar imot rapporten, slik \"Blokker kanalen\" gjør</string>
+    <string name="ai_filtering">KI-filtrering</string>
+    <string name="youtube_ai_label">YouTubes KI-merke</string>
+    <string name="youtube_ai_label_desc">Skjuler eller markerer videoene som YouTube merker som laget med KI. Hver video slås opp før den vises.</string>
+    <string name="ai_label_notification">Toast-varsling om YouTubes KI-merke i avspilleren</string>
     <string name="mute_censored_words">Demp sensurerte ord</string>
     <string name="mute_censored_words_desc">Demper ordene YouTubes automatiske teksting viser som [ __ ], med teksting på eller av. Bare på videoer med automatisk teksting.</string>
     <string name="subtitle_sentences">Én setning om gangen</string>
@@ -1443,6 +1447,7 @@
     <string name="card_desc_hide_content">Skjuler Shorts, mikser og sette, kommende, dupliserte, gamle eller søkeordtreffende videoer</string>
     <string name="card_desc_sponsorblock">Hopper over sponsorer, intro, selvpromotering og andre deler av videoer som fellesskapet har markert</string>
     <string name="card_desc_aislist">Skjuler eller markerer videoer fra kanaler som en fellesskapsliste oppgir som utgivere av KI-generert innhold</string>
+    <string name="card_desc_ai_filtering">Skjuler eller markerer KI-videoer: de fra kanaler som en fellesskapsliste oppgir, og de som YouTube merker som laget med KI</string>
     <string name="card_desc_auto_frame_rate">Bytter oppdateringsfrekvensen til TV-en etter videoen, så raske kamerabevegelser ikke hakker</string>
     <string name="card_desc_network_engine">Velger nettverksbiblioteket som laster inn videoer. Prøv et annet hvis videoer bufrer eller ikke lastes inn.</string>
     <string name="card_desc_client_order">Rekkefølgen appen prøver YouTube-klientene i for å hente strømmene til en video, til én spiller den av</string>

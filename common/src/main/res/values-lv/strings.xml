@@ -135,7 +135,7 @@
     <string name="channels_section_sorting">Kanālu sadaļu šķirošana</string>
     <string name="sorting_by_new_content">Jauns saturs</string>
     <string name="sorting_alphabetically">Alfabētiski</string>
-    <string name="sorting_last_viewed">Pēdējais skatītais</string>
+    <string name="sorting_most_relevant">Visatbilstošākie</string>
     <string name="add_to_playlist_sorting">Pievienošanas atskaņošanas sarakstam šķirošana</string>
     <string name="playlists_section_sorting">Atskaņošanas sarakstu sadaļas šķirošana</string>
     <string name="sorting_last_edited">Pēdējie rediģētie (kā YouTube)</string>
@@ -610,7 +610,7 @@
     <string name="quick_toggle_watch_later">Paslēpt video no Skatīties vēlāk</string>
     <string name="quick_toggle_watch_later_on">Video no Skatīties vēlāk tiek slēpti</string>
     <string name="quick_toggle_watch_later_off">Video no Skatīties vēlāk tiek atzīmēti</string>
-    <string name="quick_toggle_ai">Paslēpt MI video (AiSList)</string>
+    <string name="quick_toggle_ai">Paslēpt MI video</string>
     <string name="quick_toggle_ai_on">MI video tiek slēpti</string>
     <string name="quick_toggle_ai_off">MI video tiek atzīmēti</string>
     <string name="quick_toggle_streamed">Paslēpt straumētos un tiešraides video</string>
@@ -1015,6 +1015,10 @@
     <string name="aislist_report_as_account_name_desc">Katrā ziņojumā ir pierakstītā konta nosaukums, ko AiSList var rādīt savā publiskajā līderu sarakstā. Anonīmi, ja neesat pierakstījies.</string>
     <string name="aislist_block_on_report">Bloķēt kanālu, ziņojot</string>
     <string name="aislist_block_on_report_desc">Tiklīdz AiSList pieņem ziņojumu, tāpat kā Bloķēt kanālu</string>
+    <string name="ai_filtering">MI filtrēšana</string>
+    <string name="youtube_ai_label">YouTube MI iezīme</string>
+    <string name="youtube_ai_label_desc">Paslēpj vai atzīmē videoklipus, kurus YouTube iezīmē kā veidotus ar MI. Katrs video tiek pārbaudīts pirms rādīšanas.</string>
+    <string name="ai_label_notification">YouTube MI iezīmes īss paziņojums atskaņotājā</string>
     <string name="mute_censored_words">Izslēgt skaņu cenzētiem vārdiem</string>
     <string name="mute_censored_words_desc">Izslēdz skaņu vārdiem, ko YouTube automātiskie subtitri rāda kā [ __ ], ar ieslēgtiem vai izslēgtiem subtitriem. Tikai video ar automātiskiem subtitriem.</string>
     <string name="subtitle_sentences">Pa vienam teikumam</string>
@@ -1463,6 +1467,7 @@
     <string name="card_desc_hide_content">Paslēpj Shorts, miksus un skatītos, gaidāmos, dublētos, vecos vai atslēgvārdiem atbilstošos videoklipus</string>
     <string name="card_desc_sponsorblock">Izlaiž sponsorus, ievadus, pašreklāmu un citas videoklipu daļas, ko atzīmējusi kopiena</string>
     <string name="card_desc_aislist">Paslēpj vai atzīmē videoklipus no kanāliem, kurus kopienas saraksts norāda kā MI ģenerēta satura publicētājus</string>
+    <string name="card_desc_ai_filtering">Paslēpj vai atzīmē MI video: no kanāliem, kurus norāda kopienas saraksts, un tos, kurus YouTube iezīmē kā veidotus ar MI</string>
     <string name="card_desc_auto_frame_rate">Pārslēdz televizora atsvaidzes intensitāti atbilstoši videoklipam, lai ātras kameras kustības neraustītos</string>
     <string name="card_desc_network_engine">Izvēlas tīkla bibliotēku, kas ielādē videoklipus. Izmēģiniet citu, ja videoklipi buferējas vai neielādējas.</string>
     <string name="card_desc_client_order">Secība, kādā lietotne izmēģina YouTube klientus, lai iegūtu videoklipa straumes, līdz kāds to atskaņo</string>

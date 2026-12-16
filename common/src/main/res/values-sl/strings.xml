@@ -136,7 +136,7 @@
   <string name="channels_section_sorting">Sortiranje v kategoriji kanalov</string>
   <string name="sorting_by_new_content">Nova vsebina</string>
   <string name="sorting_alphabetically">Po abecedi</string>
-  <string name="sorting_last_viewed">Nazadnje gledano</string>
+  <string name="sorting_most_relevant">Najustreznejši</string>
   <string name="add_to_playlist_sorting">Razvrščanje v »Dodaj na seznam predvajanja«</string>
   <string name="playlists_section_sorting">Sortiranje seznamov predvajanja</string>
   <string name="sorting_last_edited">Nazadnje urejeno (kot na YouTubu)</string>
@@ -668,7 +668,7 @@
   <string name="quick_toggle_watch_later">Skrij videoposnetke iz Za poznejši ogled</string>
   <string name="quick_toggle_watch_later_on">Videoposnetki iz Za poznejši ogled so skriti</string>
   <string name="quick_toggle_watch_later_off">Videoposnetki iz Za poznejši ogled so označeni</string>
-  <string name="quick_toggle_ai">Skrij videoposnetke UI (AiSList)</string>
+  <string name="quick_toggle_ai">Skrij videoposnetke UI</string>
   <string name="quick_toggle_ai_on">Videoposnetki UI so skriti</string>
   <string name="quick_toggle_ai_off">Videoposnetki UI so označeni</string>
   <string name="quick_toggle_streamed">Skrij predvajane prenose in prenose v živo</string>
@@ -1023,6 +1023,10 @@
     <string name="aislist_report_as_account_name_desc">Vsaka prijava nosi ime prijavljenega računa, ki ga AiSList lahko pokaže na svoji javni lestvici. Anonimno, ko nisi prijavljen.</string>
     <string name="aislist_block_on_report">Ob prijavi blokiraj kanal</string>
     <string name="aislist_block_on_report_desc">Takoj ko AiSList sprejme prijavo, tako kot to stori Blokiraj kanal</string>
+    <string name="ai_filtering">Filtriranje UI</string>
+    <string name="youtube_ai_label">Oznaka UI storitve YouTube</string>
+    <string name="youtube_ai_label_desc">Skrije ali označi videoposnetke, ki jih YouTube označi kot ustvarjene z UI. Vsak videoposnetek se preveri pred prikazom.</string>
+    <string name="ai_label_notification">Obvestilo toast o oznaki UI storitve YouTube v predvajalniku</string>
     <string name="mute_censored_words">Utišaj cenzurirane besede</string>
     <string name="mute_censored_words_desc">Utiša besede, ki jih samodejni podnapisi YouTuba prikažejo kot [ __ ], z vklopljenimi ali izklopljenimi podnapisi. Samo pri videoposnetkih s samodejnimi podnapisi.</string>
     <string name="subtitle_sentences">Ena poved naenkrat</string>
@@ -1485,6 +1489,7 @@
     <string name="card_desc_hide_content">Skrije Shorts, mikse ter ogledane, prihajajoče, podvojene, stare ali s ključnimi besedami ujemajoče se videoposnetke</string>
     <string name="card_desc_sponsorblock">Preskoči sponzorje, uvode, samopromocijo in druge dele videoposnetkov, ki jih je označila skupnost</string>
     <string name="card_desc_aislist">Skrije ali označi videoposnetke s kanalov, ki jih seznam skupnosti označuje kot objavljalce vsebine, ustvarjene z UI</string>
+    <string name="card_desc_ai_filtering">Skrije ali označi videoposnetke UI: tiste s kanalov, ki jih označuje seznam skupnosti, in tiste, ki jih YouTube označi kot ustvarjene z UI</string>
     <string name="card_desc_auto_frame_rate">Preklopi hitrost osveževanja televizorja glede na videoposnetek, da se hitri premiki kamere ne zatikajo</string>
     <string name="card_desc_network_engine">Izbere omrežno knjižnico, ki nalaga videoposnetke. Poskusi drugo, če se videoposnetki medpomnijo ali ne naložijo.</string>
     <string name="card_desc_client_order">Vrstni red, v katerem aplikacija preizkuša odjemalce YouTube, da dobi tokove videoposnetka, dokler ga eden ne predvaja</string>

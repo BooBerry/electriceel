@@ -150,7 +150,7 @@
   <string name="channels_section_sorting">Tri des sections de chaînes</string>
   <string name="sorting_by_new_content">Nouveau contenu</string>
   <string name="sorting_alphabetically">Ordre alphabétique</string>
-  <string name="sorting_last_viewed">Dernier visionnage</string>
+  <string name="sorting_most_relevant">Les plus pertinentes</string>
   <string name="add_to_playlist_sorting">Tri dans Ajouter/Retirer d\'une playlist</string>
   <string name="playlists_section_sorting">Tri de la section des playlists</string>
   <string name="sorting_last_edited">Dernière modification (comme sur YouTube)</string>
@@ -586,7 +586,7 @@
   <string name="quick_toggle_watch_later">Masquer les vidéos À regarder plus tard</string>
   <string name="quick_toggle_watch_later_on">Vidéos À regarder plus tard masquées</string>
   <string name="quick_toggle_watch_later_off">Vidéos À regarder plus tard marquées</string>
-  <string name="quick_toggle_ai">Masquer les vidéos IA (AiSList)</string>
+  <string name="quick_toggle_ai">Masquer les vidéos IA</string>
   <string name="quick_toggle_ai_on">Vidéos IA masquées</string>
   <string name="quick_toggle_ai_off">Vidéos IA marquées</string>
   <string name="quick_toggle_streamed">Masquer les vidéos diffusées et en direct</string>
@@ -1412,6 +1412,10 @@
     <string name="aislist_report_as_account_name_desc">Chaque signalement porte le nom du compte connecté, qu\'AiSList peut afficher dans son classement public. Anonyme si vous êtes déconnecté.</string>
     <string name="aislist_block_on_report">Bloquer la chaîne lors du signalement</string>
     <string name="aislist_block_on_report_desc">Dès qu\'AiSList accepte le signalement, comme le fait \"Mettre sur liste noire\"</string>
+    <string name="ai_filtering">Filtrage de l\'IA</string>
+    <string name="youtube_ai_label">Étiquette IA de YouTube</string>
+    <string name="youtube_ai_label_desc">Masque ou marque les vidéos que YouTube étiquette comme créées avec l\'IA. Chaque vidéo est vérifiée avant d\'être affichée.</string>
+    <string name="ai_label_notification">Bulle de notification de l\'étiquette IA de YouTube dans le lecteur</string>
     <string name="mute_censored_words">Couper le son des mots censurés</string>
     <string name="mute_censored_words_desc">Coupe le son des mots que les sous-titres automatiques de YouTube affichent comme [ __ ], sous-titres activés ou non. Seulement sur les vidéos avec sous-titres automatiques.</string>
     <string name="subtitle_sentences">Une phrase à la fois</string>
@@ -1443,6 +1447,7 @@
     <string name="card_desc_hide_content">Masque les Shorts, les mix et les vidéos regardées, à venir, en double, anciennes ou correspondant à des mots-clés</string>
     <string name="card_desc_sponsorblock">Saute les sponsors, les intros, l\'autopromotion et les autres parties des vidéos signalées par la communauté</string>
     <string name="card_desc_aislist">Masque ou marque les vidéos des chaînes qu\'une liste communautaire signale comme publiant du contenu généré par IA</string>
+    <string name="card_desc_ai_filtering">Masque ou marque les vidéos IA : celles des chaînes signalées par une liste communautaire et celles que YouTube étiquette comme créées avec l\'IA</string>
     <string name="card_desc_auto_frame_rate">Change la fréquence de rafraîchissement du téléviseur selon la vidéo, pour que les mouvements rapides de caméra ne saccadent pas</string>
     <string name="card_desc_network_engine">Choisit la bibliothèque réseau qui charge les vidéos. Essayez-en une autre si les vidéos se mettent en mémoire tampon ou ne se chargent pas.</string>
     <string name="card_desc_client_order">L\'ordre dans lequel l\'application essaie les clients YouTube pour obtenir les flux d\'une vidéo, jusqu\'à ce que l\'un d\'eux la lise</string>

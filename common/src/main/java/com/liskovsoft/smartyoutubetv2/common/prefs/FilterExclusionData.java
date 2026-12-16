@@ -25,11 +25,13 @@ public class FilterExclusionData implements ProfileChangeListener {
     public static final int FILTER_COLLABORATIONS = 1;
     public static final int FILTER_WATCH_LATER = 1 << 1;
     public static final int FILTER_STREAMED = 1 << 2;
+    public static final int FILTER_AI_LABEL = 1 << 3; // YouTube's AI label of AI filtering (see AiSListFilterData.LIST_YOUTUBE_LABEL)
     /**
-     * The filters a channel can be excluded from, in the order of the Hide or mark content settings.
+     * The filters a channel can be excluded from, in the order of the Hide or mark content settings, then YouTube's AI label.
      * Not Shows: a show card has the show, not its channel. Not Top channels and Explore topics: they hide whole rows.
+     * Not AiSList's lists: they're lists of channels.
      */
-    public static final int[] FILTERS = {FILTER_COLLABORATIONS, FILTER_WATCH_LATER, FILTER_STREAMED};
+    public static final int[] FILTERS = {FILTER_COLLABORATIONS, FILTER_WATCH_LATER, FILTER_STREAMED, FILTER_AI_LABEL};
     @SuppressLint("StaticFieldLeak")
     private static FilterExclusionData sInstance;
     private final AppPrefs mPrefs;

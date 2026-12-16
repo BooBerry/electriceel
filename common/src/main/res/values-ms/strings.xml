@@ -155,7 +155,7 @@
     <string name="channels_section_sorting">Pengisihan bahagian Saluran</string>
     <string name="sorting_by_new_content">Kandungan baharu</string>
     <string name="sorting_alphabetically">Mengikut abjad</string>
-    <string name="sorting_last_viewed">Terakhir ditonton</string>
+    <string name="sorting_most_relevant">Paling relevan</string>
     <string name="add_to_playlist_sorting">Pengisihan Tambah/Alih keluar dari senarai main</string>
     <string name="playlists_section_sorting">Pengisihan bahagian Senarai main</string>
     <string name="sorting_last_edited">Terakhir disunting (seperti di YouTube)</string>
@@ -612,7 +612,7 @@
     <string name="quick_toggle_watch_later">Sembunyikan video Tonton kemudian</string>
     <string name="quick_toggle_watch_later_on">Menyembunyikan video Tonton kemudian</string>
     <string name="quick_toggle_watch_later_off">Menandakan video Tonton kemudian</string>
-    <string name="quick_toggle_ai">Sembunyikan video AI (AiSList)</string>
+    <string name="quick_toggle_ai">Sembunyikan video AI</string>
     <string name="quick_toggle_ai_on">Menyembunyikan video AI</string>
     <string name="quick_toggle_ai_off">Menandakan video AI</string>
     <string name="quick_toggle_streamed">Sembunyikan video yang telah distrim dan langsung</string>
@@ -1324,6 +1324,10 @@
     <string name="aislist_report_as_account_name_desc">Setiap laporan membawa nama akaun yang log masuk, yang boleh ditunjukkan AiSList pada papan pendahulu awamnya. Tanpa nama apabila log keluar.</string>
     <string name="aislist_block_on_report">Sekat saluran semasa melaporkan</string>
     <string name="aislist_block_on_report_desc">Sebaik sahaja AiSList menerima laporan, seperti yang dilakukan Sekat saluran</string>
+    <string name="ai_filtering">Penapisan AI</string>
+    <string name="youtube_ai_label">Label AI YouTube</string>
+    <string name="youtube_ai_label_desc">Menyembunyikan atau menandakan video yang dilabelkan oleh YouTube sebagai dibuat dengan AI. Setiap video disemak sebelum dipaparkan.</string>
+    <string name="ai_label_notification">Toast label AI YouTube dalam pemain</string>
     <string name="mute_censored_words">Senyapkan perkataan yang ditapis</string>
     <string name="mute_censored_words_desc">Menyenyapkan perkataan yang ditunjukkan oleh sari kata automatik YouTube sebagai [ __ ], dengan sari kata hidup atau mati. Hanya pada video dengan sari kata automatik.</string>
     <string name="subtitle_sentences">Satu ayat pada satu masa</string>
@@ -1422,6 +1426,7 @@
     <string name="card_desc_hide_content">Menyembunyikan Shorts, mix, dan video yang telah ditonton, akan datang, pendua, lama atau sepadan dengan kata kunci</string>
     <string name="card_desc_sponsorblock">Melangkau penaja, intro, promosi diri dan bahagian video lain yang telah ditandakan oleh komuniti</string>
     <string name="card_desc_aislist">Menyembunyikan atau menandakan video daripada saluran yang ditandakan oleh senarai komuniti sebagai menyiarkan kandungan janaan AI</string>
+    <string name="card_desc_ai_filtering">Menyembunyikan atau menandakan video AI: video daripada saluran yang ditandakan oleh senarai komuniti, dan video yang dilabelkan oleh YouTube sebagai dibuat dengan AI</string>
     <string name="card_desc_auto_frame_rate">Menukar kadar segar semula TV agar sepadan dengan video, supaya pergerakan kamera yang pantas tidak tersentak</string>
     <string name="card_desc_network_engine">Memilih pustaka rangkaian yang memuatkan video. Cuba yang lain jika video menimbal atau tidak dimuatkan.</string>
     <string name="card_desc_client_order">Susunan apl mencuba klien YouTube untuk mendapatkan strim video, sehingga salah satunya memainkannya</string>

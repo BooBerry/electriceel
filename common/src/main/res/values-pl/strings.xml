@@ -150,7 +150,7 @@
   <string name="channels_section_sorting">Sortowanie sekcji Kanały</string>
   <string name="sorting_by_new_content">Nowe treści</string>
   <string name="sorting_alphabetically">Alfabetycznie</string>
-  <string name="sorting_last_viewed">Ostatnio oglądane</string>
+  <string name="sorting_most_relevant">Najtrafniejsze</string>
   <string name="add_to_playlist_sorting">Sortowanie w „Dodaj/Usuń z listy odtwarzania”</string>
   <string name="playlists_section_sorting">Sortowanie sekcji Playlisty</string>
   <string name="sorting_last_edited">Ostatnio edytowane (jak w YouTube)</string>
@@ -606,7 +606,7 @@
   <string name="quick_toggle_watch_later">Ukryj filmy z Do obejrzenia</string>
   <string name="quick_toggle_watch_later_on">Ukryto filmy z Do obejrzenia</string>
   <string name="quick_toggle_watch_later_off">Oznaczono filmy z Do obejrzenia</string>
-  <string name="quick_toggle_ai">Ukryj filmy AI (AiSList)</string>
+  <string name="quick_toggle_ai">Ukryj filmy AI</string>
   <string name="quick_toggle_ai_on">Ukryto filmy AI</string>
   <string name="quick_toggle_ai_off">Oznaczono filmy AI</string>
   <string name="quick_toggle_streamed">Ukryj transmitowane filmy i transmisje na żywo</string>
@@ -1454,6 +1454,10 @@
     <string name="aislist_report_as_account_name_desc">Każde zgłoszenie zawiera nazwę zalogowanego konta, którą AiSList może pokazać w swoim publicznym rankingu. Anonimowo po wylogowaniu.</string>
     <string name="aislist_block_on_report">Blokuj kanał przy zgłaszaniu</string>
     <string name="aislist_block_on_report_desc">Gdy AiSList przyjmie zgłoszenie, tak jak robi to \"Zablokuj Kanał\"</string>
+    <string name="ai_filtering">Filtrowanie AI</string>
+    <string name="youtube_ai_label">Etykieta AI w YouTube</string>
+    <string name="youtube_ai_label_desc">Ukrywa lub oznacza filmy, które YouTube oznacza jako stworzone przy użyciu AI. Każdy film jest sprawdzany przed wyświetleniem.</string>
+    <string name="ai_label_notification">Powiadomienie typu Toast o etykiecie AI YouTube w odtwarzaczu</string>
     <string name="mute_censored_words">Wyciszaj ocenzurowane słowa</string>
     <string name="mute_censored_words_desc">Wycisza słowa, które automatyczne napisy YouTube pokazują jako [ __ ], przy włączonych lub wyłączonych napisach. Tylko w filmach z automatycznymi napisami.</string>
     <string name="subtitle_sentences">Jedno zdanie naraz</string>
@@ -1485,6 +1489,7 @@
     <string name="card_desc_hide_content">Ukrywa Shorts, składanki oraz obejrzane, nadchodzące, powtórzone, stare lub pasujące do słów kluczowych filmy</string>
     <string name="card_desc_sponsorblock">Pomija sponsorów, wstępy, autopromocję i inne fragmenty filmów oznaczone przez społeczność</string>
     <string name="card_desc_aislist">Ukrywa lub oznacza filmy z kanałów, które lista społeczności wskazuje jako publikujące treści generowane przez AI</string>
+    <string name="card_desc_ai_filtering">Ukrywa lub oznacza filmy AI: z kanałów wskazanych przez listę społeczności oraz te, które YouTube oznacza jako stworzone przy użyciu AI</string>
     <string name="card_desc_auto_frame_rate">Przełącza częstotliwość odświeżania telewizora zgodnie z filmem, aby szybkie ruchy kamery nie szarpały</string>
     <string name="card_desc_network_engine">Wybiera bibliotekę sieciową, która wczytuje filmy. Wypróbuj inną, jeśli filmy się buforują lub nie wczytują.</string>
     <string name="card_desc_client_order">Kolejność, w jakiej aplikacja próbuje klientów YouTube, aby uzyskać strumienie filmu, aż któryś go odtworzy</string>

@@ -155,7 +155,7 @@
     <string name="channels_section_sorting">Kanäle-Kategorie sortieren</string>
     <string name="sorting_by_new_content">Neue Inhalte</string>
     <string name="sorting_alphabetically">Alphabetisch</string>
-    <string name="sorting_last_viewed">Zuletzt angesehen</string>
+    <string name="sorting_most_relevant">Relevanteste</string>
     <string name="add_to_playlist_sorting">Hinzufügen/Entfernen aus Wiedergabeliste sortieren</string>
     <string name="playlists_section_sorting">Wiedergabelisten-Kategorie sortieren</string>
     <string name="sorting_last_edited">Zuletzt bearbeitet (wie auf YouTube)</string>
@@ -607,7 +607,7 @@
     <string name="quick_toggle_watch_later">Videos aus „Später ansehen“ ausblenden</string>
     <string name="quick_toggle_watch_later_on">Videos aus „Später ansehen“ werden ausgeblendet</string>
     <string name="quick_toggle_watch_later_off">Videos aus „Später ansehen“ werden markiert</string>
-    <string name="quick_toggle_ai">KI-Videos ausblenden (AiSList)</string>
+    <string name="quick_toggle_ai">KI-Videos ausblenden</string>
     <string name="quick_toggle_ai_on">KI-Videos werden ausgeblendet</string>
     <string name="quick_toggle_ai_off">KI-Videos werden markiert</string>
     <string name="quick_toggle_streamed">Gestreamte und Live-Videos ausblenden</string>
@@ -1412,6 +1412,10 @@
     <string name="aislist_report_as_account_name_desc">Jede Meldung enthält den Namen des angemeldeten Kontos, den AiSList in seiner öffentlichen Rangliste zeigen kann. Anonym, wenn Sie abgemeldet sind.</string>
     <string name="aislist_block_on_report">Kanal beim Melden blockieren</string>
     <string name="aislist_block_on_report_desc">Sobald AiSList die Meldung annimmt, wie es „Kanal blockieren“ tut</string>
+    <string name="ai_filtering">KI-Filter</string>
+    <string name="youtube_ai_label">KI-Kennzeichnung von YouTube</string>
+    <string name="youtube_ai_label_desc">Blendet Videos aus oder markiert sie, die YouTube als mit KI erstellt kennzeichnet. Jedes Video wird vor der Anzeige abgefragt.</string>
+    <string name="ai_label_notification">Toast-Meldung zur KI-Kennzeichnung von YouTube im Player</string>
     <string name="mute_censored_words">Zensierte Wörter stummschalten</string>
     <string name="mute_censored_words_desc">Schaltet die Wörter stumm, die YouTubes automatische Untertitel als [ __ ] zeigen, mit oder ohne eingeschaltete Untertitel. Nur bei Videos mit automatischen Untertiteln.</string>
     <string name="subtitle_sentences">Ein Satz nach dem anderen</string>
@@ -1443,6 +1447,7 @@
     <string name="card_desc_hide_content">Blendet Shorts, Mixe sowie angesehene, bevorstehende, doppelte, alte oder zu Stichwörtern passende Videos aus</string>
     <string name="card_desc_sponsorblock">Überspringt Sponsoren, Intros, Eigenwerbung und andere Teile von Videos, die die Community markiert hat</string>
     <string name="card_desc_aislist">Blendet Videos von Kanälen aus oder markiert sie, die eine Community-Liste als Verbreiter KI-generierter Inhalte führt</string>
+    <string name="card_desc_ai_filtering">Blendet KI-Videos aus oder markiert sie: Videos von Kanälen, die eine Community-Liste führt, und Videos, die YouTube als mit KI erstellt kennzeichnet</string>
     <string name="card_desc_auto_frame_rate">Stellt die Bildwiederholrate des Fernsehers auf das Video ein, damit schnelle Kamerabewegungen nicht ruckeln</string>
     <string name="card_desc_network_engine">Wählt die Netzwerkbibliothek, die Videos lädt. Probieren Sie eine andere, wenn Videos puffern oder nicht laden.</string>
     <string name="card_desc_client_order">Die Reihenfolge, in der die App die YouTube-Clients ausprobiert, um die Streams eines Videos zu erhalten, bis einer abspielt</string>

@@ -146,7 +146,7 @@
     <string name="channels_section_sorting">การเรียงลำดับรายชื่อช่อง</string>
     <string name="sorting_by_new_content">เนื้อหาใหม่</string>
     <string name="sorting_alphabetically">ตามตัวอักษร</string>
-    <string name="sorting_last_viewed">ดูล่าสุด</string>
+    <string name="sorting_most_relevant">เกี่ยวข้องที่สุด</string>
     <string name="add_to_playlist_sorting">การเรียงลำดับใน บันทึกไปยังเพลย์ลิสต์</string>
     <string name="playlists_section_sorting">การเรียงลำดับส่วนเพลย์ลิสต์</string>
     <string name="sorting_last_edited">แก้ไขล่าสุด (เหมือนใน YouTube)</string>
@@ -569,7 +569,7 @@
     <string name="quick_toggle_watch_later">ซ่อนวิดีโอในดูภายหลัง</string>
     <string name="quick_toggle_watch_later_on">กำลังซ่อนวิดีโอในดูภายหลัง</string>
     <string name="quick_toggle_watch_later_off">กำลังทำเครื่องหมายวิดีโอในดูภายหลัง</string>
-    <string name="quick_toggle_ai">ซ่อนวิดีโอ AI (AiSList)</string>
+    <string name="quick_toggle_ai">ซ่อนวิดีโอ AI</string>
     <string name="quick_toggle_ai_on">กำลังซ่อนวิดีโอ AI</string>
     <string name="quick_toggle_ai_off">กำลังทำเครื่องหมายวิดีโอ AI</string>
     <string name="quick_toggle_streamed">ซ่อนวิดีโอที่สตรีมแล้วและวิดีโอสด</string>
@@ -1002,6 +1002,10 @@
     <string name="aislist_report_as_account_name_desc">ทุกรายงานจะมีชื่อของบัญชีที่ลงชื่อเข้าใช้ ซึ่ง AiSList อาจแสดงบนกระดานผู้นำสาธารณะ ไม่ระบุชื่อเมื่อออกจากระบบ</string>
     <string name="aislist_block_on_report">บล็อกช่องเมื่อรายงาน</string>
     <string name="aislist_block_on_report_desc">ทันทีที่ AiSList รับรายงาน เหมือนกับที่ บล็อกช่อง ทำ</string>
+    <string name="ai_filtering">การกรอง AI</string>
+    <string name="youtube_ai_label">ป้ายกำกับ AI ของ YouTube</string>
+    <string name="youtube_ai_label_desc">ซ่อนหรือทำเครื่องหมายวิดีโอที่ YouTube ติดป้ายกำกับว่าสร้างด้วย AI วิดีโอแต่ละรายการจะถูกตรวจสอบก่อนแสดง</string>
+    <string name="ai_label_notification">ข้อความสั้นของป้ายกำกับ AI ของ YouTube ในเครื่องเล่น</string>
     <string name="mute_censored_words">ปิดเสียงคำที่ถูกเซ็นเซอร์</string>
     <string name="mute_censored_words_desc">ปิดเสียงคำที่คำบรรยายอัตโนมัติของ YouTube แสดงเป็น [ __ ] ไม่ว่าจะเปิดหรือปิดคำบรรยาย เฉพาะวิดีโอที่มีคำบรรยายอัตโนมัติ</string>
     <string name="subtitle_sentences">ทีละประโยค</string>
@@ -1422,6 +1426,7 @@
     <string name="card_desc_hide_content">ซ่อน Shorts มิกซ์ และวิดีโอที่ดูแล้ว ที่กำลังจะมา ที่ซ้ำ ที่เก่า หรือที่ตรงกับคีย์เวิร์ด</string>
     <string name="card_desc_sponsorblock">ข้ามสปอนเซอร์ อินโทร การโปรโมตตัวเอง และส่วนอื่นๆ ของวิดีโอที่ชุมชนทำเครื่องหมายไว้</string>
     <string name="card_desc_aislist">ซ่อนหรือทำเครื่องหมายวิดีโอจากช่องที่รายชื่อของชุมชนระบุว่าโพสต์เนื้อหาที่สร้างโดย AI</string>
+    <string name="card_desc_ai_filtering">ซ่อนหรือทำเครื่องหมายวิดีโอ AI: วิดีโอจากช่องที่รายชื่อของชุมชนระบุ และวิดีโอที่ YouTube ติดป้ายกำกับว่าสร้างด้วย AI</string>
     <string name="card_desc_auto_frame_rate">สลับอัตรารีเฟรชของทีวีให้ตรงกับวิดีโอ เพื่อให้การเคลื่อนกล้องเร็วๆ ไม่กระตุก</string>
     <string name="card_desc_network_engine">เลือกไลบรารีเครือข่ายที่ใช้โหลดวิดีโอ ลองตัวอื่นหากวิดีโอบัฟเฟอร์หรือโหลดไม่ขึ้น</string>
     <string name="card_desc_client_order">ลำดับที่แอปลองใช้ไคลเอ็นต์ของ YouTube เพื่อรับสตรีมของวิดีโอ จนกว่าจะมีตัวหนึ่งเล่นได้</string>
