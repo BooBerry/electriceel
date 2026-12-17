@@ -255,6 +255,8 @@
   <string name="submit_data_on_startup_desc">应用启动时，如果自上次提交以来记录了播放器故障，则在后台发送数据</string>
   <string name="start_graph">显示视频启动情况</string>
   <string name="start_graph_desc">播放器中的错误按钮会显示视频启动期间时间花在哪里的图表</string>
+  <string name="super_logging">超级日志</string>
+  <string name="super_logging_desc">每 2 秒记录一次应用正在做什么以及使用了多少内存，让数据显示应用自行关闭前的最后几秒。会稍微增加设备的工作量</string>
   <string name="start_graph_title">%1$d 毫秒后开始 · %2$s</string>
   <string name="start_graph_title_waiting">已过 %1$d 毫秒，仍未播放 · %2$s</string>
   <string name="start_graph_title_never">%1$d 毫秒后仍未播放 · %2$s</string>

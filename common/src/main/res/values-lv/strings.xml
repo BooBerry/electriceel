@@ -262,6 +262,8 @@
     <string name="submit_data_on_startup_desc">Kad lietotne startē, fonā nosūta datus, ja kopš pēdējā sūtījuma ir reģistrētas atskaņotāja kļūmes</string>
     <string name="start_graph">Rādīt video palaišanas</string>
     <string name="start_graph_desc">Atskaņotāja kļūdu poga parāda grafiku par to, kur pagāja laiks, kamēr video startēja</string>
+    <string name="super_logging">Superreģistrēšana</string>
+    <string name="super_logging_desc">Ik pēc 2 sekundēm reģistrē, ko lietotne dara un cik daudz atmiņas tā izmanto, lai dati parādītu pēdējās sekundes, pirms lietotne aizveras pati. Nedaudz vairāk darba ierīcei</string>
     <string name="start_graph_title">%1$d ms līdz startam · %2$s</string>
     <string name="start_graph_title_waiting">%1$d ms, un vēl netiek atskaņots · %2$s</string>
     <string name="start_graph_title_never">Netiek atskaņots pēc %1$d ms · %2$s</string>

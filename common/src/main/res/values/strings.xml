@@ -271,6 +271,8 @@
     <string name="submit_data_on_startup_desc">When the app starts, sends the data in the background if player failures were recorded since the last submission</string>
     <string name="start_graph">Show video starts</string>
     <string name="start_graph_desc">The bug button in the player shows a graph of where the time went while the video started</string>
+    <string name="super_logging">Super logging</string>
+    <string name="super_logging_desc">Records what the app is doing and the memory it uses every 2 seconds, so the data shows the last seconds before the app closes by itself. A little more work for the device</string>
     <string name="start_graph_title">%1$d ms to start · %2$s</string>
     <string name="start_graph_title_waiting">%1$d ms and not playing yet · %2$s</string>
     <string name="start_graph_title_never">Not playing after %1$d ms · %2$s</string>

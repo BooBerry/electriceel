@@ -252,6 +252,8 @@
     <string name="submit_data_on_startup_desc">Paleidus programą, duomenys siunčiami fone, jei nuo paskutinio siuntimo buvo užfiksuota grotuvo gedimų</string>
     <string name="start_graph">Rodyti vaizdo įrašų paleidimus</string>
     <string name="start_graph_desc">Grotuvo klaidos mygtukas rodo grafiką, kur dingo laikas, kol vaizdo įrašas pasileido</string>
+    <string name="super_logging">Superregistravimas</string>
+    <string name="super_logging_desc">Kas 2 sekundes įrašo, ką daro programa ir kiek atminties ji naudoja, kad duomenys rodytų paskutines sekundes prieš programai užsidarant savaime. Šiek tiek daugiau darbo įrenginiui</string>
     <string name="start_graph_title">%1$d ms iki paleidimo · %2$s</string>
     <string name="start_graph_title_waiting">%1$d ms ir vis dar negroja · %2$s</string>
     <string name="start_graph_title_never">Negroja po %1$d ms · %2$s</string>

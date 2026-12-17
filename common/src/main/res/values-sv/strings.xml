@@ -262,6 +262,8 @@
   <string name="submit_data_on_startup_desc">När appen startar skickas data i bakgrunden om spelarfel har registrerats sedan senaste sändningen</string>
   <string name="start_graph">Visa videostarter</string>
   <string name="start_graph_desc">Buggknappen i spelaren visar ett diagram över vart tiden tog vägen medan videon startade</string>
+  <string name="super_logging">Superloggning</string>
+  <string name="super_logging_desc">Registrerar varannan sekund vad appen gör och hur mycket minne den använder, så att data visar de sista sekunderna innan appen stängs av sig själv. Lite mer arbete för enheten</string>
   <string name="start_graph_title">%1$d ms till start · %2$s</string>
   <string name="start_graph_title_waiting">%1$d ms och spelar inte än · %2$s</string>
   <string name="start_graph_title_never">Spelar inte efter %1$d ms · %2$s</string>

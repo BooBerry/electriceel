@@ -238,6 +238,8 @@
     <string name="submit_data_on_startup_desc">యాప్ ప్రారంభమైనప్పుడు, చివరి సమర్పణ తర్వాత ప్లేయర్ వైఫల్యాలు నమోదైతే నేపథ్యంలో డేటాను పంపుతుంది</string>
     <string name="start_graph">వీడియో ప్రారంభాలను చూపించు</string>
     <string name="start_graph_desc">వీడియో ప్రారంభమవుతున్నప్పుడు సమయం ఎక్కడ గడిచిందో ప్లేయర్‌లోని బగ్ బటన్ గ్రాఫ్‌గా చూపిస్తుంది</string>
+    <string name="super_logging">సూపర్ లాగింగ్</string>
+    <string name="super_logging_desc">యాప్ ఏమి చేస్తోందో, ఎంత మెమరీ వాడుతోందో ప్రతి 2 సెకన్లకు నమోదు చేస్తుంది, తద్వారా యాప్ దానంతట అదే మూసుకుపోయే ముందు చివరి సెకన్లను డేటా చూపిస్తుంది. పరికరానికి కొంచెం ఎక్కువ పని</string>
     <string name="start_graph_title">ప్రారంభానికి %1$d ms · %2$s</string>
     <string name="start_graph_title_waiting">%1$d ms, ఇంకా ప్లే కావడం లేదు · %2$s</string>
     <string name="start_graph_title_never">%1$d ms తర్వాత కూడా ప్లే కావడం లేదు · %2$s</string>
