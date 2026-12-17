@@ -214,6 +214,7 @@
     <string name="msg_applying">A aplicar %s…</string>
     <string name="msg_done">Concluído</string>
     <string name="msg_live_no_media">%s não tem nada para reproduzir esta transmissão em direto. A tentar outro cliente…</string>
+    <string name="msg_live_head_switch">O servidor da transmissão em direto não respondeu: %s. A tentar outro cliente…</string>
     <string name="msg_live_head_wait">A emissão em direto não está a enviar vídeo neste momento. A aguardar…</string>
     <string name="msg_live_no_rewind">Esta emissão em direto não pode ser recuada</string>
     <string name="msg_subtitles_original_for_video">As legendas traduzidas não carregaram, por isso são mostradas as originais neste vídeo.</string>
@@ -373,6 +374,7 @@
     <string name="msg_player_error">Erro %s. A reiniciar reprodução…</string>
     <string name="msg_device_refuses_audio">O dispositivo recusa-se a reproduzir som. Reinicie o dispositivo para corrigir.</string>
     <string name="msg_attestation_sign_in">O YouTube parou este vídeo em todos os clientes para verificar que não é um robô. Inicie sessão para o reproduzir.</string>
+    <string name="msg_protected_media">Este vídeo está protegido por DRM e não pode ser reproduzido nesta aplicação.</string>
     <string name="msg_refused_on_every_client">O YouTube recusou este vídeo em todos os clientes experimentados: %s. Tente novamente mais tarde.</string>
     <string name="msg_servers_unreachable">Os servidores deste vídeo não estão acessíveis a partir desta rede neste momento. A tentar novamente…</string>
     <string name="msg_too_slow_for_format">A ligação (%s) é demasiado lenta para a qualidade escolhida. Escolha uma mais baixa para o reproduzir.</string>

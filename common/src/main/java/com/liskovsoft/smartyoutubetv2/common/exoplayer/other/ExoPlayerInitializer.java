@@ -23,6 +23,7 @@ import com.google.android.exoplayer2.upstream.BandwidthMeter;
 import com.google.android.exoplayer2.upstream.TransferListener;
 import com.liskovsoft.sharedutils.helpers.DeviceHelpers;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.HeapContents;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.LoadHolds;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 
@@ -60,8 +61,10 @@ public class ExoPlayerInitializer {
         //trackSelector.setParameters(trackSelector.buildUponParameters().setTunnelingAudioSessionId(C.generateAudioSessionIdV21(context)));
 
         // Old initializer. Its decisions not to load are timed in video starts (see VideoStarts).
-        SimpleExoPlayer player = ExoPlayerFactory.newSimpleInstance(context, renderersFactory, trackSelector,
-                new TimedLoadControl(loadControl));
+        TimedLoadControl timedLoadControl = new TimedLoadControl(loadControl, mMaxBufferBytes);
+        SimpleExoPlayer player = ExoPlayerFactory.newSimpleInstance(context, renderersFactory, trackSelector, timedLoadControl);
+        // Told when the player buffers with play asked: a hold is let through then (see TimedLoadControl#isStarvedLoad)
+        player.addListener(timedLoadControl);
         // Its buffer is the heap's: counted with what else the heap holds (see HeapContents)
         HeapContents.onPlayerMade(player, loadControl.getAllocator());
 
@@ -146,7 +149,12 @@ public class ExoPlayerInitializer {
                 break;
             case PlayerData.BUFFER_LOW:
                 minBufferMs = 5_000; // LIVE fix
-                maxBufferMs = 5_000; // LIVE fix
+                // A segment above the minimum (it was 5 s too). A SABR chunk's times are its request's guess, one segment long: with
+                // min = max, an answer with no media read as 5 s buffered, the loading was held on it at once, and nothing asked the
+                // source again till the position ran into it (KWBGDHPX's 47 held stalls, see TimedLoadControl#isStarvedLoad). With a
+                // segment's room the load goes on after such an answer whenever under 5 s of media are ahead, and the same request
+                // is made again while it still plays. The rest are let through when a renderer starves.
+                maxBufferMs = 10_000;
                 //bufferForPlaybackMs = 1_000;
                 //bufferForPlaybackAfterRebufferMs = 1_000;
                 break;
@@ -154,6 +162,10 @@ public class ExoPlayerInitializer {
 
         baseBuilder
                 .setBufferDurationsMs(minBufferMs, maxBufferMs, bufferForPlaybackMs, bufferForPlaybackAfterRebufferMs);
+        // Told with a stall while the loading is held (see LoadHolds#addDetails)
+        LoadHolds.onLimits(minBufferMs, maxBufferMs);
+        // A live stream's start at its head needs a segment more than these (see LiveStartBuffer)
+        LiveStartBuffer.onLimits(bufferForPlaybackMs, bufferForPlaybackAfterRebufferMs);
 
         // Decrease buffer size?
         //baseBuilder.setAllocator(new DefaultAllocator(true, 16 * 1024));

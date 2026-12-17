@@ -206,6 +206,7 @@
   <string name="msg_applying">Application %s…</string>
   <string name="msg_done">Terminé</string>
   <string name="msg_live_no_media">%s n\'a rien pour lire ce direct. Essai d\'un autre client…</string>
+  <string name="msg_live_head_switch">Le serveur du direct n\'a pas répondu : %s. Essai d\'un autre client…</string>
   <string name="msg_live_head_wait">Le direct n\'envoie pas de vidéo pour le moment. En attente…</string>
   <string name="msg_live_no_rewind">Ce direct ne peut pas être rembobiné</string>
   <string name="msg_subtitles_original_for_video">Les sous-titres traduits n\'ont pas été chargés : les sous-titres d\'origine sont affichés pour cette vidéo.</string>
@@ -365,6 +366,7 @@
   <string name="msg_player_error">Une erreur s\'est produite durant la lecture %s. Redémarrage du lecteur…</string>
   <string name="msg_device_refuses_audio">L\'appareil refuse de lire le son. Redémarrez l\'appareil pour corriger cela.</string>
   <string name="msg_attestation_sign_in">YouTube a arrêté cette vidéo sur tous les clients pour vérifier que vous n\'êtes pas un robot. Connectez-vous pour la lire.</string>
+  <string name="msg_protected_media">Cette vidéo est protégée par DRM et ne peut pas être lue dans cette application.</string>
   <string name="msg_refused_on_every_client">YouTube a refusé cette vidéo sur tous les clients essayés : %s. Réessayez plus tard.</string>
   <string name="msg_servers_unreachable">Les serveurs de cette vidéo sont injoignables depuis ce réseau pour le moment. Nouvelle tentative…</string>
   <string name="msg_too_slow_for_format">La connexion (%s) est trop lente pour la qualité choisie. Choisissez-en une plus basse pour la lire.</string>

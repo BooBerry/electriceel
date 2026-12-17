@@ -45,6 +45,17 @@ public final class AdaptiveReadTimeout {
     private static final long MAX_INIT_RETRY_MS = 8_000;
     private static final ArrayDeque<Long> sOpenMs = new ArrayDeque<>();
     /**
+     * After a first try cut short answered before the try sent again (see #onInitRetryTooSoon), the first tries are waited for longer
+     * this long
+     */
+    @VisibleForTesting
+    static final long INIT_RETRY_FLOOR_KEEP_MS = 10 * 60 * 1_000;
+    /**
+     * The wait such an answer asked for (see #onInitRetryTooSoon), and the elapsed realtime of the last one, -1 for none
+     */
+    private static long sInitRetryFloorMs;
+    private static long sInitRetryFloorAtMs = -1;
+    /**
      * A media request's connection this slow to connect, or slower, is a slow path's (see #onConnected): half the short limit
      */
     @VisibleForTesting
@@ -197,18 +208,49 @@ public final class AdaptiveReadTimeout {
 
     /**
      * How long a SABR init request's first try is waited for before it's sent again (see SabrInitRetryDataSource): the shortest given,
-     * or twice the median of the last answers' times when that's longer, MAX_INIT_RETRY_MS at most
+     * or twice the median of the last answers' times when that's longer, or what a first try that was cut too soon asked for lately
+     * (see #onInitRetryTooSoon), MAX_INIT_RETRY_MS at most
      */
     public static synchronized long getInitRetryMs(long shortestMs) {
-        if (sOpenMs.isEmpty()) {
-            return shortestMs;
+        long waitMs = shortestMs;
+
+        if (!sOpenMs.isEmpty()) {
+            List<Long> sorted = new ArrayList<>(sOpenMs);
+            Collections.sort(sorted);
+            long medianMs = sorted.get(sorted.size() / 2);
+            waitMs = Math.max(waitMs, Math.min(MAX_INIT_RETRY_MS, medianMs * 2));
         }
 
-        List<Long> sorted = new ArrayList<>(sOpenMs);
-        Collections.sort(sorted);
-        long medianMs = sorted.get(sorted.size() / 2);
+        if (isInitRetryFloorKept()) {
+            waitMs = Math.max(waitMs, sInitRetryFloorMs);
+        }
 
-        return Math.max(shortestMs, Math.min(MAX_INIT_RETRY_MS, medianMs * 2));
+        return waitMs;
+    }
+
+    /**
+     * A first try that was sent again answered, before the try sent again did, this long after it was made: the path is slow, not
+     * stuck, and its answers take about that. The first tries are waited for half as long again from now on, MAX_INIT_RETRY_MS at most,
+     * for INIT_RETRY_FLOOR_KEEP_MS, so the next one that slow isn't sent twice. Before, no first try was cut short for 10 minutes after
+     * it, and a request that then went unanswered waited the engine's whole timeout: WE0VWJ64 sat 8.0 s on one request four times
+     * (12-12 14:36:22, 12-16 12:54:20, 12:55:02, 13:44:22), none sent again, and two inits that took 2.8 s weren't either.
+     */
+    static synchronized void onInitRetryTooSoon(long answeredMs) {
+        long waitMs = Math.min(MAX_INIT_RETRY_MS, answeredMs + answeredMs / 2);
+
+        // The longest asked for lately: a quicker answer after a slow one doesn't shorten it
+        if (!isInitRetryFloorKept() || waitMs > sInitRetryFloorMs) {
+            sInitRetryFloorMs = waitMs;
+        }
+
+        sInitRetryFloorAtMs = sClock.now();
+    }
+
+    /**
+     * Under the class's lock
+     */
+    private static boolean isInitRetryFloorKept() {
+        return sInitRetryFloorAtMs >= 0 && sClock.now() - sInitRetryFloorAtMs <= INIT_RETRY_FLOOR_KEEP_MS;
     }
 
     @VisibleForTesting
@@ -216,6 +258,8 @@ public final class AdaptiveReadTimeout {
         sOpenMs.clear();
         sSlowAtMs = -1;
         sSlowConnectAtMs = -1;
+        sInitRetryFloorMs = 0;
+        sInitRetryFloorAtMs = -1;
     }
 
     /**

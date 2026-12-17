@@ -334,6 +334,7 @@
   <string name="content_filtering_filtering">Skrij ali označi vsebino</string>
   <string name="msg_done">Končano</string>
   <string name="msg_live_no_media">%s nima ničesar za predvajanje tega prenosa v živo. Poskušam z drugim odjemalcem…</string>
+  <string name="msg_live_head_switch">Strežnik prenosa v živo ni odgovoril: %s. Poskušam z drugim odjemalcem…</string>
   <string name="msg_live_head_wait">Prenos v živo trenutno ne pošilja videa. Čakam…</string>
   <string name="msg_live_no_rewind">Tega prenosa v živo ni mogoče previti nazaj</string>
   <string name="msg_subtitles_original_for_video">Prevedeni podnapisi se niso naložili, zato so za ta videoposnetek prikazani izvirni.</string>
@@ -539,6 +540,7 @@
   <string name="msg_player_error">Prišlo je do napake predvajalnika %s. Ponovni zagon predvajanja…</string>
   <string name="msg_device_refuses_audio">Naprava zavrača predvajanje zvoka. Za odpravo težave znova zaženite napravo.</string>
   <string name="msg_attestation_sign_in">YouTube je ustavil ta videoposnetek na vseh odjemalcih, da preveri, da niste bot. Prijavite se, da ga predvajate.</string>
+  <string name="msg_protected_media">Ta videoposnetek je zaščiten z DRM in ga v tej aplikaciji ni mogoče predvajati.</string>
   <string name="msg_refused_on_every_client">YouTube je zavrnil ta videoposnetek na vseh preizkušenih odjemalcih: %s. Poskusite znova pozneje.</string>
   <string name="msg_servers_unreachable">Strežniki tega videoposnetka trenutno niso dosegljivi iz tega omrežja. Poskušam znova…</string>
   <string name="msg_too_slow_for_format">Povezava (%s) je prepočasna za izbrano kakovost. Izberite nižjo, da ga predvajate.</string>

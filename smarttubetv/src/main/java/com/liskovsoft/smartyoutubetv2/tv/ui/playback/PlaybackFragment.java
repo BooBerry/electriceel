@@ -2260,6 +2260,11 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         return (LeanbackActivity) getActivity();
     }
 
+    @Override
+    public void releaseVideoDecoderOnReset() {
+        mExoPlayerController.releaseVideoDecoderOnReset();
+    }
+
     /**
      * Simply recreates exoplayer objects (silently) if prev track (current from this perspective) isn't empty<br/>
      * Fixes video artifacts when switching to the next video.<br/>

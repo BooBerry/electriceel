@@ -174,6 +174,115 @@ public class MainThreadHoldsTest {
         assertEquals(1_628L, failure.getDetail("mainThreadHoldMs"));
     }
 
+    /**
+     * HSF08C05: 10-13 messages ran ahead of an open's ready formats, 150 ms more since 32.80.9.5, and the count and the longest one
+     * didn't say what they were. Each is told in the order it ran with its time, after what was left of the message the engine came
+     * up in.
+     */
+    @Test
+    public void eachMessageAheadOfTheFormatsIsTold() {
+        MainThreadHolds.sClock = () -> mNow[0];
+        MainThreadHolds.onFormatsWaiting();
+        // The message the watch began in goes on for 12 ms: no message of the queue
+        mNow[0] += 12;
+        MainThreadHolds.onLine("<<<<< Finished to Handler (android.app.ActivityThread$H) {7a8b9c} null: 159");
+
+        dispatch("Handler (android.app.ActivityThread$H) {7a8b9c} null: 114", 3);
+        dispatch("Handler (android.view.Choreographer$FrameHandler) {1a2b3c} android.view.Choreographer$FrameDisplayEventReceiver@4d5e6f: 0",
+                86);
+        dispatch("Handler (android.os.Handler) {aabbcc} com.example.Ticker@1f: 0", 4);
+
+        assertEquals("3 messages before, the longest 86 ms by Handler (android.view.Choreographer$FrameHandler) "
+                + "android.view.Choreographer$FrameDisplayEventReceiver: 0; 12 ms left of the engine's message, then ActivityThread$H 114 "
+                + "3 ms, Choreographer$FrameHandler Choreographer$FrameDisplayEventReceiver 86 ms, Handler Ticker 4 ms",
+                MainThreadHolds.takeFormatsWait());
+        // Taken: not watched till the next engine
+        assertEquals(null, MainThreadHolds.takeFormatsWait());
+    }
+
+    /**
+     * Brought at the front of the queue (see VideoLoaderController#takeFormatInfoObserve), nothing runs ahead of the formats but the
+     * rest of the engine's own message: that's told, so a start says the wait was that message's
+     */
+    @Test
+    public void formatsBroughtNextTellWhatWasLeftOfTheEnginesMessage() {
+        MainThreadHolds.sClock = () -> mNow[0];
+        MainThreadHolds.onFormatsWaiting();
+        mNow[0] += 35;
+        MainThreadHolds.onLine("<<<<< Finished to Handler (android.app.ActivityThread$H) {7a8b9c} null: 159");
+        // The message that brings them, going on
+        MainThreadHolds.onLine(">>>>> Dispatching to Handler (android.os.Handler) {aabbcc} "
+                + "com.liskovsoft.smartyoutubetv2.common.utils.MainFrontHandlerScheduler$ScheduledRunnable@1f: 0");
+        mNow[0] += 2;
+
+        assertEquals("no messages before, 35 ms left of the engine's message", MainThreadHolds.takeFormatsWait());
+    }
+
+    /**
+     * Brought inside the message the watch began in: nothing to tell
+     */
+    @Test
+    public void formatsBroughtInsideTheEnginesMessageTellNothing() {
+        MainThreadHolds.sClock = () -> mNow[0];
+        MainThreadHolds.onFormatsWaiting();
+        mNow[0] += 5;
+
+        assertEquals(null, MainThreadHolds.takeFormatsWait());
+    }
+
+    /**
+     * A message another watch saw begin (the source's, going on since a video before) is the engine's own too, not one of the queue
+     */
+    @Test
+    public void aMessageBegunBeforeTheFormatsWatchIsTheEnginesOwn() {
+        MainThreadHolds.sClock = () -> mNow[0];
+        MainThreadHolds.onPrepare();
+        MainThreadHolds.onLine(">>>>> Dispatching to Handler (android.app.ActivityThread$H) {7a8b9c} null: 159");
+        mNow[0] += 200;
+        MainThreadHolds.onFormatsWaiting();
+        mNow[0] += 20;
+        MainThreadHolds.onLine("<<<<< Finished to Handler (android.app.ActivityThread$H) {7a8b9c} null: 159");
+        dispatch("Handler (android.os.Handler) {aabbcc} com.example.Ticker@1f: 0", 4);
+
+        assertEquals("1 message before, the longest 4 ms by Handler (android.os.Handler) com.example.Ticker: 0; 20 ms left of the "
+                + "engine's message, then Handler Ticker 4 ms", MainThreadHolds.takeFormatsWait());
+    }
+
+    /**
+     * The first FORMATS_EACH_MAX are told, the rest counted: a start's row stays a line
+     */
+    @Test
+    public void theMessagesAheadOfTheFormatsAreToldUpToALimit() {
+        MainThreadHolds.sClock = () -> mNow[0];
+        MainThreadHolds.onFormatsWaiting();
+
+        for (int i = 0; i < MainThreadHolds.FORMATS_EACH_MAX + 7; i++) {
+            dispatch("Handler (android.os.Handler) {aabbcc} com.example.Ticker@1f: 0", 1);
+        }
+
+        String wait = MainThreadHolds.takeFormatsWait();
+
+        assertEquals(true, wait.startsWith((MainThreadHolds.FORMATS_EACH_MAX + 7) + " messages before, the longest 1 ms by "));
+        assertEquals(true, wait.endsWith("Handler Ticker 1 ms, 7 more"));
+        assertEquals(MainThreadHolds.FORMATS_EACH_MAX, wait.split("Handler Ticker 1 ms", -1).length - 1);
+    }
+
+    /**
+     * A message by its handler and what it runs: the what of one without a callback, an Rx task's subscriber, and the looper's own
+     * words for one that reads as neither
+     */
+    @Test
+    public void aMessageIsToldByItsHandlerAndWhatItRuns() {
+        assertEquals("ActivityThread$H 159", MainThreadHolds.brief("Handler (android.app.ActivityThread$H) {7a8b9c} null: 159"));
+        assertEquals("Choreographer$FrameHandler Choreographer$FrameDisplayEventReceiver", MainThreadHolds.brief(
+                "Handler (android.view.Choreographer$FrameHandler) {1a2b3c} android.view.Choreographer$FrameDisplayEventReceiver@4d5e6f: 0"));
+        assertEquals("Handler HandlerScheduler$ScheduledRunnable (PlaybackPresenter$$ExternalSyntheticLambda3)", MainThreadHolds.brief(
+                "Handler (android.os.Handler) {aabbcc} io.reactivex.android.schedulers.HandlerScheduler$ScheduledRunnable@1f: 0 "
+                        + "(com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter$$ExternalSyntheticLambda3)"));
+        assertEquals("something else", MainThreadHolds.brief("something else"));
+        assertEquals("a message not known", MainThreadHolds.brief(null));
+    }
+
     private void dispatch(String message, long heldMs) {
         MainThreadHolds.onLine(">>>>> Dispatching to " + message);
         mNow[0] += heldMs;

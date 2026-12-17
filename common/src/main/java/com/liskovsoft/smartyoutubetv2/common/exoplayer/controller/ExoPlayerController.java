@@ -211,6 +211,10 @@ public class ExoPlayerController implements Player.EventListener {
      * What the video surface tells the display (see #setVideoFrameRateHint), till the player is released
      */
     private boolean mHasFrameRateHint;
+    /**
+     * The next reset releases the video decoder (see #releaseVideoDecoderOnReset)
+     */
+    private boolean mIsVideoDecoderReleaseAsked;
     @Nullable
     private VideoFrameRateHint mFrameRateHint;
     /**
@@ -219,7 +223,13 @@ public class ExoPlayerController implements Player.EventListener {
      */
     private long mResumePositionMs = -1;
     /**
-     * An audio segment finished loading since the resume's seek (see #maybeResumeFromKeyframe). Main thread only.
+     * Where a seek sent the source before it first played, not a resume's (e.g. a timecode's start, see
+     * VideoStateController#restorePendingPosition), till its keyframe is told: tunneled, it goes back to it as a tunneled resume does
+     * (see #maybeResumeFromKeyframe). -1 for none. Main thread only.
+     */
+    private long mStartSeekMs = -1;
+    /**
+     * An audio segment finished loading since the resume's seek, or a start's (see #maybeResumeFromKeyframe). Main thread only.
      */
     private boolean mIsAudioLoadedSinceResume;
     /**
@@ -241,6 +251,20 @@ public class ExoPlayerController implements Player.EventListener {
     private int mKeyframeRechecks;
     @Nullable
     private String mKeyframeDecision;
+    /**
+     * Of the resume going on, as its keyframe was last asked about (see #isKeyframeWorthGoingBack): the frames its decoder had decoded
+     * on the way to the position, how long since the first of them, and when that one was (SystemClock#elapsedRealtime, -1 for none).
+     * Told with each decision (see #tellKeyframeDecision): read after the seek back, they'd be the renderer's new ones.
+     */
+    private int mKeyframeDecodedFrames;
+    private long mKeyframeDecodingMs;
+    private long mKeyframeSkipStartMs = -1;
+    /**
+     * The keyframe of the resume going on was told by a tunneled decoder, as it was given it (see #maybeResumeFromKeyframe), and how
+     * far before the position it is. Main thread only.
+     */
+    private boolean mIsTunneledKeyframe;
+    private long mTunneledKeyframeBehindMs;
     private final Runnable mKeyframeRecheck = this::recheckKeyframe;
     /**
      * A live stream's segments answer 404 on both tracks, none loaded since (see #onHttpError). Main thread only.
@@ -280,6 +304,11 @@ public class ExoPlayerController implements Player.EventListener {
             // What the decoder plays, when the tracks didn't tell it (see FormatAttempts#onTracks)
             if (trackType == C.TRACK_TYPE_VIDEO) {
                 FormatAttempts.onVideoFormat(format);
+
+                // The decoder it had before is given this source's format: kept, unless one is made after (see onDecoderInitialized)
+                if (!mIsEmbed) {
+                    VideoStarts.onVideoFormat(FormatAttempts.getKeptVideoDecoder(format));
+                }
             }
         }
 
@@ -544,6 +573,11 @@ public class ExoPlayerController implements Player.EventListener {
                 // A fix when it happens, with its actions recorded (see ErrorFixerController#onSubtitleLoadError): ExoPlayer retries the
                 // subtitle every 5.4 s till a seek or a pick makes it fatal (EQ82C19S: 219 requests; 5BNBH1NN: 108, 5 reloads)
                 mEventListener.onSubtitleLoadError(failure, responseCode);
+            } else if ((responseCode == 401 || responseCode == 403) && !switched
+                    && (PlayerFailure.TRACK_AUDIO.equals(track) || PlayerFailure.TRACK_VIDEO.equals(track))) {
+                // Final (see DashDefaultLoadErrorHandlingPolicy): the fix is picked now, its actions recorded, not once the buffer
+                // has played out (see ErrorFixerController#onMediaRefused)
+                mEventListener.onMediaRefused(failure);
             }
         } finally {
             failure.record();
@@ -613,6 +647,9 @@ public class ExoPlayerController implements Player.EventListener {
             sample.isSoundInAttempt = sample.soundBuffers > mSoundBuffersAtAttempt;
             sample.stalls = FormatAttempts.getStalls();
             sample.stallMs = FormatAttempts.getStallMs();
+            // What the stalls' report goes by: the ones of the last minutes played, not all since the format began
+            sample.recentStalls = FormatAttempts.getStallsWithin(PlaybackHealth.STALLS_WINDOW_MS);
+            sample.recentStallMs = FormatAttempts.getStallMsWithin(PlaybackHealth.STALLS_WINDOW_MS);
             sample.longestStallMs = FormatAttempts.getLongestStallMs();
             sample.longestUnfailedStallMs = FormatAttempts.getLongestUnfailedStallMs();
             sample.playedMs = FormatAttempts.getPlayedMs();
@@ -650,7 +687,11 @@ public class ExoPlayerController implements Player.EventListener {
             long durationMs = mPlayer.getDuration();
             sample.durationMs = durationMs != C.TIME_UNSET && !sample.isLive ? durationMs : -1;
             boolean isTunneling = renderer != null && renderer.isTunneling();
-            VideoDecoderState.onSample(sample.inputBuffers, sample.renderedFrames, isTunneling,
+            // What came out of the decoder, the frames decoded only to reach a position too: one that stands with its input taken
+            // gives nothing out, one on its way to a position does (see VideoDecoderState#getNoOutputMs)
+            long outputBuffers = counters != null
+                    ? (long) counters.renderedOutputBufferCount + counters.skippedOutputBufferCount + counters.droppedBufferCount : -1;
+            VideoDecoderState.onSample(sample.inputBuffers, sample.renderedFrames, outputBuffers, sample.videoBufferedAheadMs, isTunneling,
                     renderer != null ? renderer.getTunneledFrames() : null);
 
             // The renderer goes on with the same video when only the audio is switched: its first frame isn't rendered again.
@@ -793,6 +834,13 @@ public class ExoPlayerController implements Player.EventListener {
                 .detail("stallMs", sample.stallMs)
                 .detail("longestStallMs", sample.longestStallMs)
                 .detail("playedMs", sample.playedMs);
+
+        // What a stalls report went by: the ones of the format's last minutes played (see PlaybackHealth#STALLS_WINDOW_MS), next to
+        // all it had since it began above
+        if (PlaybackHealth.KIND_STALLS.equals(kind)) {
+            failure.detail("recentStalls", sample.recentStalls)
+                    .detail("recentStallMs", sample.recentStallMs);
+        }
 
         if (PlaybackHealth.KIND_START_FROZEN.equals(kind)) {
             failure.detail("frozenMs", mHealth.getStartFrozenMs());
@@ -938,6 +986,11 @@ public class ExoPlayerController implements Player.EventListener {
             // one skip, AV1 1440p60 at 2x went on to drop 28,007 frames in 6 min with nothing more said or done).
             if (PlaybackHealth.KIND_FRAME_DROPS.equals(kind) && failure.getActions().isEmpty()) {
                 mHealth.onDropsUnfixed();
+            }
+
+            // Its decoder flushed: a freeze after it is reported again, its fix the engine's restart (see PlaybackHealth#onDecoderFlushed)
+            if (PlaybackHealth.KIND_VIDEO_FROZEN.equals(kind) && failure.getActions().contains("flush_decoder")) {
+                mHealth.onDecoderFlushed();
             }
         } finally {
             // Recorded as before whatever the fix did
@@ -1167,6 +1220,7 @@ public class ExoPlayerController implements Player.EventListener {
 
     private void openMediaSource(MediaSource mediaSource) {
         mResumePositionMs = -1; // the previous source's
+        mStartSeekMs = -1;
         mPendingKeyframeMs = -1;
         cancelKeyframeRecheck();
         mFrameStepper.reset();
@@ -1188,6 +1242,7 @@ public class ExoPlayerController implements Player.EventListener {
         // The same video again (a reload) goes on with the loads that failed before it
         LoadErrors.onPrepare(video != null ? video.videoId : null);
         RendererWaits.onPrepare();
+        VideoDecoderState.onPrepare();
         Connections.onPrepare();
         mHealth.onPrepare();
         // What holds the main thread while it starts (see MainThreadHolds#addDetails)
@@ -1229,6 +1284,7 @@ public class ExoPlayerController implements Player.EventListener {
         }
 
         mResumePositionMs = -1; // another seek: the resume's is done with
+        mStartSeekMs = -1;
         mPendingKeyframeMs = -1;
         cancelKeyframeRecheck();
 
@@ -1250,6 +1306,14 @@ public class ExoPlayerController implements Player.EventListener {
 
             VideoStarts.onSeek(positionMs, isLive ? mPlayer.getCurrentPosition() : -1, liveEndMs,
                     isLive ? getLiveWindowEndAgoMs() : C.TIME_UNSET);
+
+            // Before the source first played: a start sent to a position (see #maybeResumeFromKeyframe). Not SponsorBlock's skips,
+            // made while it plays.
+            if (!mHasPlayedSource) {
+                mStartSeekMs = positionMs;
+                mIsAudioLoadedSinceResume = false;
+            }
+
             mPlayer.seekTo(positionMs);
         }
     }
@@ -1294,7 +1358,9 @@ public class ExoPlayerController implements Player.EventListener {
      * Before, every frame from that keyframe to the position was decoded unseen first (AWHPECZK zTkEMVxv6F8: 1661 ms for 210 frames
      * of a 4K stream on a Shield). Its keyframes aren't known before the seek (SABR has no segment index, DASH loads it later), so
      * SeekParameters.PREVIOUS_SYNC can't do it, and a global one would make SponsorBlock skip again and again. Only when the decoder
-     * would take longer to get to the position than going back costs (see #maybeResumeFromKeyframe).
+     * would take longer to get to the position than going back costs (see #maybeResumeFromKeyframe). Tunneled, the decoder shows no
+     * frame on its way to the position and the picture stands still meanwhile: gone back to when the keyframe is
+     * KeyframeResume#TUNNELED_MIN_GAP_MS or more before it, as a tunneled start sent to a position is (see #mStartSeekMs).
      */
     public void setResumePositionMs(long positionMs) {
         // Not made (see #setPositionMs, which says so): no resume begins
@@ -1306,8 +1372,21 @@ public class ExoPlayerController implements Player.EventListener {
         mIsAudioLoadedSinceResume = false;
         setPositionMs(positionMs);
         mResumePositionMs = canSeekTo(positionMs) ? positionMs : -1;
+        // A resume's own decision, not a start's
+        mStartSeekMs = -1;
+        startKeyframeDecision();
+    }
+
+    /**
+     * Of a resume, or a tunneled start sent to a position (see #maybeResumeFromKeyframe): nothing told or asked of its keyframe yet
+     */
+    private void startKeyframeDecision() {
         mKeyframeRechecks = 0;
         mKeyframeDecision = null;
+        mKeyframeDecodedFrames = 0;
+        mKeyframeDecodingMs = 0;
+        mKeyframeSkipStartMs = -1;
+        mIsTunneledKeyframe = false;
     }
 
     private boolean canSeekTo(long positionMs) {
@@ -1316,34 +1395,69 @@ public class ExoPlayerController implements Player.EventListener {
 
     /**
      * On the playback thread: the decoder started from this keyframe to reach the position (see DebugInfoMediaCodecVideoRenderer)
+     *
+     * @param isTunneled told as a tunneled decoder was given the keyframe, of every position it's sent to
      */
-    private void onDecodedFromKeyframe(long keyframeUs, long positionUs) {
-        Utils.post(() -> maybeResumeFromKeyframe(keyframeUs, positionUs));
+    private void onDecodedFromKeyframe(long keyframeUs, long positionUs, boolean isTunneled) {
+        Utils.post(() -> maybeResumeFromKeyframe(keyframeUs, positionUs, isTunneled));
     }
 
     /**
      * The resume goes back to the keyframe: its frames are shown from there at once. Inside the buffer: the samples from the keyframe
      * before the position are kept (see ExoPlayerInitializer#createLoadControl).
+     * <p>
+     * Tunneled, the start tells how far before the position its keyframe is, whatever is made of it (see
+     * VideoStarts#onTunneledKeyframe): not of a start from 0:00, which is sent nowhere.
+     * <p>
+     * A tunneled start sent to a position that isn't a resume (e.g. a timecode's, see #mStartSeekMs) goes back as a tunneled resume
+     * does: its picture stood still as the decoder got there unseen, and the freeze turned the user's tunneling off for it. It plays
+     * from up to a keyframe interval before the time asked.
      */
-    private void maybeResumeFromKeyframe(long keyframeUs, long positionUs) {
+    private void maybeResumeFromKeyframe(long keyframeUs, long positionUs, boolean isTunneled) {
         long resumeMs = mResumePositionMs;
+        long behindMs = (positionUs - keyframeUs) / 1_000;
+
+        // Not a resume, a tunneled start sent to a position: its keyframe as a resume's
+        if (resumeMs < 0 && isTunneledStartKeyframe(isTunneled, mStartSeekMs, positionUs)) {
+            resumeMs = mStartSeekMs;
+            mStartSeekMs = -1;
+            startKeyframeDecision();
+        }
 
         if (resumeMs < 0) {
+            // Not a resume's, nor a tunneled start's (e.g. a start that isn't tunneled, which stays exact, a seek once it played, or the
+            // keyframe a resume went back to): nothing is made of it
+            if (isTunneled && positionUs > 0) {
+                VideoStarts.onTunneledKeyframe(behindMs, null);
+            }
+
             return;
         }
 
         // Decoded to another position: not the resume's (e.g. the video track enabled later, where a resume had none). Its start says
         // so: a resume's decision went to the log only (see VideoStarts#onKeyframeResume).
         if (Math.abs(positionUs / 1_000 - resumeMs) > 1) {
-            VideoStarts.onKeyframeResume(VideoStarts.KEYFRAME_OTHER_POSITION);
+            if (isTunneled) {
+                VideoStarts.onTunneledKeyframe(behindMs, VideoStarts.KEYFRAME_OTHER_POSITION);
+            } else {
+                VideoStarts.onKeyframeResume(VideoStarts.KEYFRAME_OTHER_POSITION);
+            }
+
             return;
         }
 
         mResumePositionMs = -1;
+        mIsTunneledKeyframe = isTunneled;
+        mTunneledKeyframeBehindMs = behindMs;
         // At or just past it, in ms: a seek before it would find no keyframe in the buffer, and load the segment again
         long keyframeMs = (keyframeUs + 999) / 1_000;
 
         if (mPlayer == null || keyframeUs < 0 || resumeMs <= keyframeMs) {
+            // At its keyframe: nothing to go back to, said all the same
+            if (isTunneled) {
+                VideoStarts.onTunneledKeyframe(behindMs, null);
+            }
+
             return;
         }
 
@@ -1354,7 +1468,10 @@ public class ExoPlayerController implements Player.EventListener {
         // The audio's first segment still loading: the seek back drops it and asks for the audio again (CX17FXZW 18:04:16: 1.65 s more
         // for it, the start took 4.6 s, where the other resumes played 54-116 ms after their seek). The decoder goes on to the position.
         // A segment's times don't tell where the audio starts: SABR's are of the segment before, or none, till one comes.
-        if (!mIsAudioLoadedSinceResume) {
+        // Not tunneled: its renderer is ready with no frame shown, so the player can play before the audio's load is done, and the wait
+        // would end with its picture standing still (see #maybeResumeFromPendingKeyframe, which leaves a player that's ready alone).
+        // The audio asked for again costs less than the picture still for the keyframe's distance and the user's tunneling turned off.
+        if (!mIsAudioLoadedSinceResume && !mIsTunneledKeyframe) {
             // Gone back to once it's in, if the decoder hasn't reached the position by then (V9H5DRS0 20:21:31: the audio came 333 ms
             // later, then 1.9 s more went to 228 4K frames; F0SVV9N8 18:32:49: 4 ms later, then 1.5 s)
             Log.d(TAG, "Resume at %s ms, not from the keyframe at %s ms yet: its audio is still loading", resumeMs, keyframeMs);
@@ -1369,7 +1486,19 @@ public class ExoPlayerController implements Player.EventListener {
         VideoStarts.onSeek(keyframeMs);
         mPlayer.seekTo(keyframeMs);
         // After its seek, which ends the decision before
-        tellKeyframeDecision(VideoStarts.KEYFRAME_GONE_BACK, false);
+        tellKeyframeDecision(VideoStarts.KEYFRAME_GONE_BACK, false, true);
+    }
+
+    /**
+     * The keyframe a tunneled decoder was given is of the start's seek (see #mStartSeekMs): to its position, not to 0:00, which is sent
+     * nowhere
+     *
+     * @param startSeekMs -1 for none
+     * @param positionUs where the decoder was sent
+     */
+    @VisibleForTesting
+    static boolean isTunneledStartKeyframe(boolean isTunneled, long startSeekMs, long positionUs) {
+        return isTunneled && startSeekMs > 0 && Math.abs(positionUs / 1_000 - startSeekMs) <= 1;
     }
 
     /**
@@ -1410,18 +1539,37 @@ public class ExoPlayerController implements Player.EventListener {
         VideoStarts.onSeek(keyframeMs);
         mPlayer.seekTo(keyframeMs);
         mKeyframeDecision = before;
-        tellKeyframeDecision(VideoStarts.KEYFRAME_GONE_BACK, true);
+        tellKeyframeDecision(VideoStarts.KEYFRAME_GONE_BACK, true, true);
+    }
+
+    private void tellKeyframeDecision(String decision, boolean isRecheck) {
+        tellKeyframeDecision(decision, isRecheck, false);
     }
 
     /**
-     * To the start (see VideoStarts#onKeyframeResume): a re-check's after the decision before it
+     * To the start (see VideoStarts#onKeyframeResume): a re-check's after the decision before it, each with the frames the decoder
+     * had decoded on the way and how long it had (see VideoStarts#describeKeyframeProgress). A resume told "162 ms to go" that took
+     * 608 ms didn't tell what its decoder had done by then (PQY6RA3A). Tunneled, on the start's "tunneled keyframe" rows: no frame on
+     * the way is seen.
      *
      * @param isRecheck made again once the time told left was up (see #recheckKeyframe)
+     * @param isGoneBack the resume went back to its keyframe, its seek made: the frames decoded before it get their row now (see
+     *                   VideoStarts#onKeyframeGoneBack), the first frame's has none of them. A re-check that went back left the seek's
+     *                   row alone, the decision before it lost.
      */
-    private void tellKeyframeDecision(String decision, boolean isRecheck) {
-        String told = isRecheck ? VideoStarts.describeKeyframeRecheck(mKeyframeDecision, decision) : decision;
+    private void tellKeyframeDecision(String decision, boolean isRecheck, boolean isGoneBack) {
+        String said = mIsTunneledKeyframe ? decision
+                : VideoStarts.describeKeyframeProgress(decision, mKeyframeDecodedFrames, mKeyframeDecodingMs);
+        String told = isRecheck ? VideoStarts.describeKeyframeRecheck(mKeyframeDecision, said) : said;
         mKeyframeDecision = told;
-        VideoStarts.onKeyframeResume(told);
+
+        if (mIsTunneledKeyframe) {
+            VideoStarts.onTunneledKeyframe(mTunneledKeyframeBehindMs, told);
+        } else if (isGoneBack) {
+            VideoStarts.onKeyframeGoneBack(told, mKeyframeDecodedFrames, mKeyframeSkipStartMs);
+        } else {
+            VideoStarts.onKeyframeResume(told);
+        }
     }
 
     private void cancelKeyframeRecheck() {
@@ -1459,7 +1607,7 @@ public class ExoPlayerController implements Player.EventListener {
         VideoStarts.onSeek(keyframeMs);
         mPlayer.seekTo(keyframeMs);
         mKeyframeDecision = before;
-        tellKeyframeDecision(VideoStarts.describeKeyframeDecision(VideoStarts.KEYFRAME_GONE_BACK, true), isRecheck);
+        tellKeyframeDecision(VideoStarts.describeKeyframeDecision(VideoStarts.KEYFRAME_GONE_BACK, true), isRecheck, true);
     }
 
     /**
@@ -1475,19 +1623,39 @@ public class ExoPlayerController implements Player.EventListener {
 
         // This runs after the main thread's other work, and the decoder went on meanwhile: 292 ms later, the 58 frames to the position
         // were decoded and its frame shown. Going back then threw it away, showed 1:19 after 1:20, and played 282 ms later (6EZTNXBF).
+        long skipStartMs = renderer != null ? renderer.getSkipStartMs() : -1;
+        int decodedFrames = renderer != null ? renderer.getSkippedToPosition() : 0;
+        long decodingMs = skipStartMs >= 0 ? SystemClock.elapsedRealtime() - skipStartMs : 0;
+        // As it's asked, for its decision's telling (see #tellKeyframeDecision)
+        mKeyframeDecodedFrames = decodedFrames;
+        mKeyframeDecodingMs = decodingMs;
+        mKeyframeSkipStartMs = skipStartMs;
+
         if (renderer != null && renderer.hasReachedPosition()) {
             Log.d(TAG, "Resume at %s ms, not from the keyframe at %s ms: the decoder is there", resumeMs, keyframeMs);
             tellKeyframeDecision(VideoStarts.describeKeyframeDecision(VideoStarts.KEYFRAME_DECODER_THERE, isAfterAudio), isRecheck);
             return false;
         }
 
-        Format format = mPlayer.getVideoFormat();
-        long skipStartMs = renderer != null ? renderer.getSkipStartMs() : -1;
         long gapMs = resumeMs - keyframeMs;
+
+        // Tunneled, the decoder shows the frames itself: none on its way to the position is seen, so no pace tells how long it takes,
+        // and the picture stands still meanwhile with the sound on (3ZDV41CQ #1: the keyframe 4.5 s before, 2.5 s still, and tunneling
+        // turned off for it). By the distance alone, and not asked again: nothing tells how far it got.
+        if (mIsTunneledKeyframe) {
+            if (KeyframeResume.isTunneledWorthIt(gapMs)) {
+                return true;
+            }
+
+            Log.d(TAG, "Tunneled resume at %s ms, not from the keyframe at %s ms: too near", resumeMs, keyframeMs);
+            tellKeyframeDecision(VideoStarts.describeKeyframeDecision(VideoStarts.KEYFRAME_NOT_WORTH_IT, isAfterAudio), isRecheck);
+
+            return false;
+        }
+
+        Format format = mPlayer.getVideoFormat();
         float frameRate = format != null ? format.frameRate : Format.NO_VALUE;
         int height = format != null ? format.height : Format.NO_VALUE;
-        int decodedFrames = renderer != null ? renderer.getSkippedToPosition() : 0;
-        long decodingMs = skipStartMs >= 0 ? SystemClock.elapsedRealtime() - skipStartMs : 0;
 
         // A keyframe the decoder gets to the position from sooner than going back costs isn't gone back to (see KeyframeResume). Asked
         // again once that time is up.
@@ -2130,6 +2298,9 @@ public class ExoPlayerController implements Player.EventListener {
      * the one the user opens may want it.
      */
     public void resetPlayerState() {
+        boolean isVideoDecoderReleased = mIsVideoDecoderReleaseAsked;
+        mIsVideoDecoderReleaseAsked = false;
+
         // FIX: the hint is the video before's (see setVideoFrameRateHint): a surface made again before the next video's hint was told the
         // rate of before. The surface there keeps it, not switched back and forth.
         if (mHasFrameRateHint && mPlayer != null && mVideoRenderer != null) {
@@ -2145,10 +2316,26 @@ public class ExoPlayerController implements Player.EventListener {
             } else {
                 // Before the stop, which the playback thread takes after it
                 mPlayer.setForegroundMode(true);
+
+                if (isVideoDecoderReleased && mVideoRenderer != null) {
+                    // Released as the stop disables it (see DebugInfoMediaCodecVideoRenderer#MSG_RELEASE_CODEC), on the playback thread:
+                    // leaving foreground mode would wait for that thread on this one
+                    mPlayer.createMessage(mVideoRenderer).setType(DebugInfoMediaCodecVideoRenderer.MSG_RELEASE_CODEC).send();
+                    FormatAttempts.onVideoDecoderReleased();
+                }
             }
 
             mPlayer.stop(true);
         }
+    }
+
+    /**
+     * The next reset releases the video decoder (see #resetPlayerState), the audio's kept: a reload after a stall. The decoder kept
+     * from before the stall may be what stalled: YB67TAES #3, the reload kept its AV1 decoder, which took 16 buffers and showed
+     * nothing till the engine's restart 10.2 s in. A new one costs 0.1-0.7 s there.
+     */
+    public void releaseVideoDecoderOnReset() {
+        mIsVideoDecoderReleaseAsked = true;
     }
     
     public void setOnVideoLoaded(Runnable onVideoLoaded) {

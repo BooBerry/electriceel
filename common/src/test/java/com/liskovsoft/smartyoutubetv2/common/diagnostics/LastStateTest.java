@@ -186,6 +186,121 @@ public class LastStateTest {
         assertNull(LastState.findPrevious(getContext()));
     }
 
+    /**
+     * 9XMZ646Y #1: killed for memory at 391 MB of PSS with a 53 MB Java heap, 0.7 s after its browse screen stopped, and nothing said
+     * what the other 340 MB were. The state saved as the screen stops has the process's memory by kind, read then.
+     */
+    @Test
+    public void aStoppedScreensStateHasTheProcesssMemoryByKind() throws Exception {
+        int[] reads = {0};
+        LastState.sMemoryReader = () -> memory(53 + reads[0]++, 210);
+
+        LastState.onActivity(getContext(), "ModernBrowseActivity", "resumed", false);
+        mNow[0] += 5_000;
+        LastState.onActivity(getContext(), "ModernBrowseActivity", "stopped", true);
+
+        JSONObject memory = LastState.find(getContext(), 100, T0 + mNow[0] + 747).getJSONObject("memory");
+
+        // Read anew for the stop, 5 s after the one before
+        assertEquals(2, reads[0]);
+        assertEquals(54, memory.getInt("javaHeapMb"));
+        assertEquals(210, memory.getInt("nativeHeapMb"));
+        assertEquals(0, memory.getLong("agoMs"));
+    }
+
+    /**
+     * Reading it walks the process's memory map: while the app shows, a reading under 30 s old is saved again with its age, and none
+     * is taken while a video is loaded
+     */
+    @Test
+    public void theMemoryIsntReadForEverySaveNorWhileAVideoIsLoaded() throws Exception {
+        int[] reads = {0};
+        LastState.sMemoryReader = () -> memory(53 + reads[0]++, 210);
+
+        LastState.onActivity(getContext(), "ModernBrowseActivity", "resumed", false);
+        mNow[0] += 10_000;
+        LastState.onActivity(getContext(), "ModernBrowseActivity", "paused", true);
+
+        assertEquals(1, reads[0]);
+        assertEquals(10_000, LastState.find(getContext(), 100, T0 + mNow[0]).getJSONObject("memory").getLong("agoMs"));
+
+        mNow[0] += LastState.MEMORY_INTERVAL_MS;
+        LastState.onActivity(getContext(), "ModernPlaybackActivity", "resumed", false);
+        assertEquals(2, reads[0]);
+
+        // A video loaded: the reading from before it, however old
+        LastState.onPlayer(getContext(), true, true);
+        mNow[0] += 10 * LastState.MEMORY_INTERVAL_MS;
+        LastState.onPlayer(getContext(), true, false);
+
+        JSONObject memory = LastState.find(getContext(), 100, T0 + mNow[0]).getJSONObject("memory");
+        assertEquals(2, reads[0]);
+        assertEquals(54, memory.getInt("javaHeapMb"));
+        assertEquals(10 * LastState.MEMORY_INTERVAL_MS, memory.getLong("agoMs"));
+    }
+
+    /**
+     * Where it can't be read (e.g. a test's runtime reads nothing), the state is saved without it
+     */
+    @Test
+    public void aStateIsSavedWithoutAMemoryThatCantBeRead() throws Exception {
+        LastState.sMemoryReader = () -> null;
+
+        LastState.onActivity(getContext(), "ModernBrowseActivity", "stopped", false);
+
+        JSONObject state = LastState.find(getContext(), 100, T0 + 1_000);
+        assertNotNull(state);
+        assertFalse(state.has("memory"));
+    }
+
+    /**
+     * 3VJH4Y29 #1: a process with no screen died 38 minutes after it started, and nothing said what it was started for or what ran
+     * in it. Its state has the first component it ran, the workers running and the last one's heap.
+     */
+    @Test
+    public void aProcessWithNoScreenTellsWhatItRan() throws Exception {
+        BackgroundWork.sClock = () -> mNow[0];
+        BackgroundWork.sProcessStart = () -> -420;
+        BackgroundWork.sHeap = () -> new long[]{48, 384};
+
+        BackgroundWork.Run run = BackgroundWork.start(null, "UpdateChannelsWorker");
+        mNow[0] += 90_000;
+        LastState.onBackgroundWork(getContext());
+
+        JSONObject running = LastState.find(getContext(), 100, T0 + mNow[0]);
+        assertEquals("none", running.getString("activity"));
+        assertEquals("worker UpdateChannelsWorker", running.getString("startedBy"));
+        assertEquals(420, running.getLong("startedByAfterMs"));
+        assertEquals("UpdateChannelsWorker", running.getJSONArray("workers").getJSONObject(0).getString("name"));
+        assertEquals(90_000, running.getJSONArray("workers").getJSONObject(0).getLong("ms"));
+        assertFalse(running.has("lastWork"));
+
+        BackgroundWork.sHeap = () -> new long[]{352, 384};
+        run.end("time_limit", 7);
+        mNow[0] += 2_000;
+        LastState.onBackgroundWork(getContext());
+
+        JSONObject ended = LastState.find(getContext(), 100, T0 + mNow[0]);
+        JSONObject lastWork = ended.getJSONObject("lastWork");
+        assertFalse(ended.has("workers"));
+        assertEquals("UpdateChannelsWorker", lastWork.getString("name"));
+        assertEquals("time_limit", lastWork.getString("ended"));
+        assertEquals(90_000, lastWork.getLong("tookMs"));
+        assertEquals(7, lastWork.getInt("rows"));
+        assertEquals(48, lastWork.getLong("heapBeforeMb"));
+        assertEquals(352, lastWork.getLong("heapUsedMb"));
+        assertEquals(384, lastWork.getLong("heapMaxMb"));
+        assertEquals(2_000, lastWork.getLong("agoMs"));
+    }
+
+    private static JSONObject memory(int javaHeapMb, int nativeHeapMb) {
+        try {
+            return new JSONObject().put("javaHeapMb", javaHeapMb).put("nativeHeapMb", nativeHeapMb);
+        } catch (org.json.JSONException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
     private static Context getContext() {
         return RuntimeEnvironment.getApplication();
     }

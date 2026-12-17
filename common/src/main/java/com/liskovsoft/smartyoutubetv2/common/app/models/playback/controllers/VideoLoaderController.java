@@ -7,6 +7,7 @@ import android.text.TextUtils;
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 
+import com.google.android.exoplayer2.source.sabr.GoogleVideoHosts;
 import com.google.android.exoplayer2.source.sabr.ValidatedNetwork;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaFormat;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
@@ -31,6 +32,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.VideoActionPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.FormatAttempts;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlaybackHealth;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlayerFailure;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.Plays;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.RunClient;
@@ -41,6 +43,7 @@ import com.liskovsoft.smartyoutubetv2.common.misc.MusicAutoplayManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.VideoCategoryManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.VideoClientPicks;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
+import com.liskovsoft.smartyoutubetv2.common.utils.MainFrontHandlerScheduler;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
 import com.liskovsoft.youtubeapi.service.internal.MediaServiceData;
@@ -56,7 +59,6 @@ import java.util.Random;
 import java.util.Set;
 
 import io.reactivex.Observable;
-import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.disposables.Disposable;
 
 public class VideoLoaderController extends BasePlayerController {
@@ -69,8 +71,7 @@ public class VideoLoaderController extends BasePlayerController {
     private static final int MAX_LIVE_CLIENT_SWITCHES = 3;
     private static final int EMPTY_FORMATS_RELOAD_MS = 30_000;
     /**
-     * A client whose server refused the video is passed over by its next move this long (see isRefusedForVideo): as long as a client's
-     * refusal of another video tells it's the client's (see ErrorFixerController#FORBIDDEN_WINDOW_MS)
+     * A client whose server refused the video is passed over by its next move this long (see isRefusedForVideo)
      */
     private static final long REFUSED_CLIENT_MS = 10 * 60_000;
     /**
@@ -168,6 +169,21 @@ public class VideoLoaderController extends BasePlayerController {
      */
     private long mPrefetchAskedMs;
     private long mFormatsAskedMs;
+    /**
+     * Fetched while the video still plays what it has buffered, for the reload its fix asks for at the stop (see prefetchForReload):
+     * of the video in mReloadPrefetchVideoId, asked at mReloadPrefetchAskedMs on the wall clock. Taken by that reload only (see
+     * reloadWithPrefetch); any other load of a video drops it.
+     */
+    @Nullable
+    private Observable<MediaItemFormatInfo> mReloadPrefetch;
+    @Nullable
+    private String mReloadPrefetchVideoId;
+    private long mReloadPrefetchAskedMs;
+    /**
+     * The formats in mPrefetchedFormatInfo were fetched before the start that takes them began (see reloadWithPrefetch): its formats
+     * stage begins at its load (see loadFormatInfo)
+     */
+    private boolean mIsPrefetchBeforeStart;
     /**
      * The fetch of the formats of the video the end opens, ahead of it (see prefetchNext): one at a time, never disposed (that would
      * cancel its request, and its client would be thought to fail). Its video, once per load of the video playing.
@@ -311,6 +327,12 @@ public class VideoLoaderController extends BasePlayerController {
             VideoStarts.onReload(video.videoId, mReloadReason);
         }
 
+        // A stall's: the video decoder is made anew, not the one kept from before the stall, which may be what stalled (see
+        // PlayerManager#releaseVideoDecoderOnReset)
+        if (getPlayer() != null && isStallReason(mReloadReason)) {
+            getPlayer().releaseVideoDecoderOnReset();
+        }
+
         getMainController().onNewVideo(video);
     };
     private final Runnable mLoadNext = () -> loadNext(VideoStart.TRIGGER_AUTOPLAY);
@@ -359,7 +381,13 @@ public class VideoLoaderController extends BasePlayerController {
             applyPlaybackMode(getPlaybackMode());
         }
     };
+    /**
+     * The load's show of the progress bar hasn't run yet (see loadFormatInfo, showQueuedProgressBar)
+     */
+    private boolean mIsProgressBarQueued;
     private final Runnable mShowProgressBar = () -> {
+        mIsProgressBarQueued = false;
+
         if (getPlayer() != null) {
             getPlayer().showProgressBar(true);
         }
@@ -910,6 +938,7 @@ public class VideoLoaderController extends BasePlayerController {
         applyKnownClientPick(video);
         // Fix no progress on next video (the engine may still buffering a bit)
         //getPlayer().showProgressBar(true);
+        mIsProgressBarQueued = true;
         Utils.post(mShowProgressBar);
         disposeActions();
         // Its own next video, or the same one fetched again (e.g. a reload dropped it, see FormatInfoWrapper#invalidateCache)
@@ -921,6 +950,17 @@ public class VideoLoaderController extends BasePlayerController {
         } else {
             mFormatsAskedMs = mPrefetchAskedMs;
         }
+
+        // Fetched before this start began (see reloadWithPrefetch): its formats stage begins here, and says how old they are (see
+        // VideoStarts#onFormats). Without it the start would have no formats stage at all.
+        if (mIsPrefetchBeforeStart) {
+            mIsPrefetchBeforeStart = false;
+            VideoStarts.onFetch(video.videoId);
+        }
+
+        // Not taken by the reload they were fetched for (another one came first, or another video): whoever is asked may have changed
+        mReloadPrefetch = null;
+        mReloadPrefetchVideoId = null;
 
         mFormatInfoAction = takeFormatInfoObserve(video)
                 .subscribe(this::processFormatInfo,
@@ -952,10 +992,57 @@ public class VideoLoaderController extends BasePlayerController {
 
         VideoStarts.onFetch(video.videoId);
         mPrefetchAskedMs = System.currentTimeMillis();
-        // Cached: its fetch isn't disposed with the load, which waits for it rather than fetching again
-        mPrefetchedFormatInfo = getFormatInfoObserve(video.videoId).cache();
+        // Cached: its fetch isn't disposed with the load, which waits for it rather than fetching again. Given on the fetch's thread:
+        // the load brings them to the main thread (see takeFormatInfoObserve)
+        mPrefetchedFormatInfo = fetchFormatInfo(video.videoId).cache();
         mPrefetchVideoId = video.videoId;
         RxHelper.execute(mPrefetchedFormatInfo, error -> {}); // the load handles the error
+    }
+
+    /**
+     * The formats of the video playing are fetched now, while it plays what it has buffered, for the reload its fix asks for once that
+     * has played out (see ErrorFixerController#onMediaRefused, reloadWithPrefetch). Asked after the fix picked who's asked (the next
+     * client, a pick dropped), which dropped the formats kept (see FormatInfoWrapper#invalidateCache). 901AMFKK #3: the reload after a
+     * 403's stop spent 7.0 s on the next client's formats (a sign-in asked, a poToken made, the request, the decipher), 18.5 s after
+     * the segment was refused. The player and its source aren't touched.
+     */
+    void prefetchForReload() {
+        Video video = getVideo();
+
+        if (video == null || video.videoId == null || getPlayer() == null) {
+            return;
+        }
+
+        mReloadPrefetchAskedMs = System.currentTimeMillis();
+        // Cached: the reload waits for it rather than fetching again (see prefetchFormatInfo)
+        mReloadPrefetch = getFormatInfoObserve(video.videoId).cache();
+        mReloadPrefetchVideoId = video.videoId;
+        RxHelper.execute(mReloadPrefetch, error -> {}); // the load handles the error
+    }
+
+    /**
+     * The video is reloaded at once with the formats fetched ahead for it (see prefetchForReload), or the ones still being fetched:
+     * its load takes them as a start takes the ones fetched while its engine started (see takeFormatInfoObserve).
+     *
+     * @param reason why, for the start it makes (see #reloadVideo(int, String))
+     * @return false when none were fetched ahead for the video playing: reloaded all the same, its formats fetched then
+     */
+    boolean reloadWithPrefetch(@Nullable String reason) {
+        Video video = getVideo();
+        boolean isPrefetched = video != null && mReloadPrefetch != null && Helpers.equals(video.videoId, mReloadPrefetchVideoId);
+
+        if (isPrefetched) {
+            mPrefetchedFormatInfo = mReloadPrefetch;
+            mPrefetchVideoId = mReloadPrefetchVideoId;
+            mPrefetchAskedMs = mReloadPrefetchAskedMs;
+            mIsPrefetchBeforeStart = true;
+        }
+
+        mReloadPrefetch = null;
+        mReloadPrefetchVideoId = null;
+        reloadVideo(0, reason);
+
+        return isPrefetched;
     }
 
     /**
@@ -967,9 +1054,40 @@ public class VideoLoaderController extends BasePlayerController {
         mPrefetchedFormatInfo = null;
         mPrefetchVideoId = null;
 
+        Observable<MediaItemFormatInfo> formats = prefetched != null ? prefetched : fetchFormatInfo(video.videoId);
+
         // Delivered after the load returns, like a fetch: a prefetch that's done (e.g. its formats were cached) would otherwise reach
-        // the player inside onEngineInitialized, before the other controllers have had theirs
-        return prefetched != null ? prefetched.observeOn(AndroidSchedulers.mainThread()) : getFormatInfoObserve(video.videoId);
+        // the player inside onEngineInitialized, before the other controllers have had theirs. At the front of the main thread's
+        // queue: the message going on (the screen's start and resume, the controllers' onEngineInitialized) returns, and they're
+        // next. At the queue's end the ready formats of an open that starts the player screen waited behind the screen's first
+        // frames, 8-13 messages and 120-250 ms after the engine was up, on every device (XZ10DNFN 7 opens, HSF08C05 87). A fetch's,
+        // and a prefetch's still on its way, come straight from the fetch's thread (see fetchFormatInfo), not through the end first.
+        return formats.observeOn(MainFrontHandlerScheduler.instance())
+                .doOnNext(formatInfo -> showQueuedProgressBar())
+                .doOnError(error -> showQueuedProgressBar());
+    }
+
+    /**
+     * The progress bar's show queued by the load (see loadFormatInfo) runs now: formats brought at the queue's front come ahead of
+     * it, and it would show the bar again over what they hide it for (an unplayable video's reason, a failed fetch). Not when it ran
+     * already (formats that took a while): the bar isn't shown again over a hide since (e.g. at the end of the suggestions' load).
+     */
+    private void showQueuedProgressBar() {
+        if (!mIsProgressBarQueued) {
+            return;
+        }
+
+        Utils.removeCallbacks(mShowProgressBar);
+        mShowProgressBar.run();
+    }
+
+    /**
+     * The formats of the video the player opens, given on the fetch's own thread: the load brings them to the front of the main
+     * thread's queue (see takeFormatInfoObserve), rather than through its end
+     */
+    @VisibleForTesting
+    Observable<MediaItemFormatInfo> fetchFormatInfo(String videoId) {
+        return MediaServiceManager.getFormatInfoObserveNow(videoId, null);
     }
 
     /**
@@ -990,8 +1108,7 @@ public class VideoLoaderController extends BasePlayerController {
 
         VideoStarts.onFormats(getVideo().videoId, getClientName(formatInfo), formatInfo.getCreatedTimeMs());
         // Before the video takes its formats' live state (see Video#sync): whether it was listed live
-        VideoStarts.onLiveState(getVideo().videoId,
-                VideoStarts.describeLiveState(formatInfo.isLive(), formatInfo.isLiveContent(), getVideo().isLive));
+        VideoStarts.onLiveState(getVideo().videoId, VideoStarts.describeLiveState(formatInfo, getVideo().isLive));
         VideoStarts.onClientReason(getVideo().videoId, describeClientReason(getVideo().videoId, getClientName(formatInfo)));
         getVideo().sync(formatInfo);
 
@@ -1000,6 +1117,7 @@ public class VideoLoaderController extends BasePlayerController {
         mFormatVideoId = getVideo().videoId;
         mFormatClient = getClientName(formatInfo);
         forgetFailedClientPick(getVideo(), previousClient, mFormatClient);
+        noteUnplayableClients(getVideo().videoId);
         mFormatProtocol = null;
         setStreamsExpireTime(formatInfo);
         showPickedClientFallback(formatInfo);
@@ -1080,13 +1198,17 @@ public class VideoLoaderController extends BasePlayerController {
             Log.d(TAG, "Empty format info received. Seems future live translation. No video data to pass to the player.");
             PlayerFailure failure = newFailure(PlayerFailure.KIND_EMPTY_FORMATS, formatInfo);
             addMediaDetails(failure, formatInfo);
+            String headFailure = getLiveHeadFailure(formatInfo);
 
             if (isLiveClientToSwitch(formatInfo)) {
                 // The client says the live stream plays and has nothing to play it from (e.g. TV for some music channels): the same
-                // client again would say the same
+                // client again would say the same. Or the probe of its head got no answer from its server in time, so its formats
+                // can't be played (VCKH1W13 #1, Z16EV9TS #1): told as that, with the server, not as a client with nothing to play.
+                // Another client's stream is on other servers.
                 failure.action("switch_next_client_now").action("reload_video").record();
-                MessageHelpers.showLongMessage(getContext(), getContext().getString(R.string.msg_live_no_media,
-                        mFormatClient != null ? mFormatClient : "YouTube"));
+                MessageHelpers.showLongMessage(getContext(), headFailure != null
+                        ? getContext().getString(R.string.msg_live_head_switch, headFailure)
+                        : getContext().getString(R.string.msg_live_no_media, mFormatClient != null ? mFormatClient : "YouTube"));
                 YouTubeServiceManager.instance().switchNextClientNow();
                 reloadVideo(0, failure.getKind());
                 isRefetched = true;
@@ -1270,9 +1392,25 @@ public class VideoLoaderController extends BasePlayerController {
 
         boolean isToSwitch = ++mLiveClientSwitches <= MAX_LIVE_CLIENT_SWITCHES;
         rememberLiveSwitches(video.videoId, isToSwitch);
-        rememberLiveSwitches(formatInfo.getChannelId(), isToSwitch);
+
+        // Not for the channel's other streams when its head's server didn't answer (see getLiveHeadFailure): the network's failure, not
+        // a client with nothing for the channel, which would send them past the first client without a probe
+        if (getLiveHeadFailure(formatInfo) == null) {
+            rememberLiveSwitches(formatInfo.getChannelId(), isToSwitch);
+        }
 
         return isToSwitch;
+    }
+
+    /**
+     * Of a live stream the client says plays, whose formats can't be played for want of its head: why, when the probe of the head got
+     * no answer from its server in time, with that server, e.g. "timed out (rr5---sn-4g5e6nzl.googlevideo.com)" (see
+     * MediaItemFormatInfo#getLiveHeadFailure). Null for another answer with nothing to play.
+     */
+    @VisibleForTesting
+    @Nullable
+    static String getLiveHeadFailure(MediaItemFormatInfo formatInfo) {
+        return formatInfo.isLive() && "OK".equals(formatInfo.getPlayabilityStatus()) ? formatInfo.getLiveHeadFailure() : null;
     }
 
     private void rememberLiveSwitches(@Nullable String id, boolean isToSwitch) {
@@ -1300,6 +1438,28 @@ public class VideoLoaderController extends BasePlayerController {
                 .detail("dashManifest", formatInfo.containsDashUrl())
                 .detail("urlFormats", formatInfo.containsUrlFormats())
                 .detail("serverAbrUrl", formatInfo.getServerAbrStreamingUrl() != null);
+
+        String headProbe = describeHeadProbe(formatInfo.getLiveHeadFailure(), formatInfo.isLiveHeadProbed());
+
+        if (headProbe != null) {
+            failure.detail("headProbe", headProbe);
+        }
+    }
+
+    /**
+     * Of a failure's formats with no live head (see addMediaDetails): why its probe got none, with its server, e.g. "timed out
+     * (rr5---sn-4g5e6nzl.googlevideo.com)"; "not asked: timed out (rr5---sn-4g5e6nzl.googlevideo.com)" for a probe left out because
+     * that server had just timed out before. Null when the probe didn't time out: the formats' kinds alone read as a client with
+     * nothing to play (VCKH1W13 #1, Z16EV9TS #1).
+     */
+    @VisibleForTesting
+    @Nullable
+    static String describeHeadProbe(@Nullable String headFailure, boolean isProbed) {
+        if (headFailure == null) {
+            return null;
+        }
+
+        return isProbed ? headFailure : "not asked: " + headFailure;
     }
 
     /**
@@ -1344,8 +1504,7 @@ public class VideoLoaderController extends BasePlayerController {
             return null;
         }
 
-        String next = getNextClient(order, index, client -> YouTubeServiceManager.instance().isClientAtBotCheck(client)
-                || isRefusedForVideo(video.videoId, client));
+        String next = getNextClient(order, index, client -> isPassedOver(video.videoId, client));
         mPendingPick = next;
         mPendingPickVideoId = video.videoId;
         YouTubeServiceManager.instance().pickClient(video.videoId, next);
@@ -1413,7 +1572,10 @@ public class VideoLoaderController extends BasePlayerController {
 
     /**
      * The video's stream was refused by the client's server (HTTP 401/403, see ErrorFixerController): that client isn't the next one for
-     * it for a while (see isRefusedForVideo), whatever moves it next
+     * it for a while (see isRefusedForVideo), whatever moves it next. So is a client the video stopped on at the attestation wall, or
+     * whose SABR session was refused for it (see ErrorFixerController#countWallSwitch, #countSabrRefusal): a client of its own lap.
+     * 901AMFKK #5-#13: WEB, WEB_SAFARI and MWEB each stopped the video at the wall, then VISIONOS's 403 moved it to WEB again, the
+     * order's next, for 6.7 s more of the same wall.
      */
     public void onClientRefused(@Nullable String client) {
         Video video = getVideo();
@@ -1422,12 +1584,35 @@ public class VideoLoaderController extends BasePlayerController {
             return;
         }
 
-        if (!video.videoId.equals(mRefusedVideoId)) {
-            mRefusedVideoId = video.videoId;
+        markRefused(video.videoId, client);
+    }
+
+    private void markRefused(String videoId, String client) {
+        if (!videoId.equals(mRefusedVideoId)) {
+            mRefusedVideoId = videoId;
             mRefusedClients.clear();
         }
 
         mRefusedClients.put(client, SystemClock.elapsedRealtime());
+    }
+
+    /**
+     * The video's formats came, and its fetch asked clients on the way that said they can't play it (see
+     * ClientAttempts#RESULT_UNPLAYABLE): passed over by its next moves as one that refused its stream is (see isRefusedForVideo).
+     * Picked, each would say so again, and the fetch would go on along the order to whichever client follows, one of the video's own
+     * lap perhaps. 901AMFKK #6, #8: WEB_EMBED and GEO said the video isn't available, and its fetches went on to WEB_SAFARI and MWEB,
+     * which stopped it at the wall. The attempts are of one fetch (see ClientAttempts#clear): kept here across the video's fetches.
+     */
+    private void noteUnplayableClients(@Nullable String videoId) {
+        if (videoId == null) {
+            return;
+        }
+
+        for (ClientAttempts.Attempt attempt : ClientAttempts.get(videoId)) {
+            if (ClientAttempts.RESULT_UNPLAYABLE.equals(attempt.result) && attempt.client != null) {
+                markRefused(videoId, attempt.client);
+            }
+        }
     }
 
     /**
@@ -1439,6 +1624,48 @@ public class VideoLoaderController extends BasePlayerController {
         Long refusedMs = videoId.equals(mRefusedVideoId) ? mRefusedClients.get(client) : null;
 
         return refusedMs != null && SystemClock.elapsedRealtime() - refusedMs <= REFUSED_CLIENT_MS;
+    }
+
+    /**
+     * A move of the video to the next client passes over this one: it's at YouTube's bot check (see ServiceManager#isClientAtBotCheck),
+     * or it refused the video or couldn't play it lately (see isRefusedForVideo)
+     */
+    private boolean isPassedOver(String videoId, String client) {
+        return YouTubeServiceManager.instance().isClientAtBotCheck(client) || isRefusedForVideo(videoId, client);
+    }
+
+    /**
+     * Of the video playing: every other client of the order is passed over by a move of it (see isPassedOver). There's none left to
+     * move it to: the next one would be one that failed it already (see getNextClient). For the error fixer, which stops a video at
+     * the attestation wall there rather than going round once more (see ErrorFixerController#applyWallLapEnd). False with no other
+     * client in the order, or when the formats' client isn't one of it: nothing is known of the others then.
+     */
+    boolean isNoClientLeftForVideo() {
+        Video video = getVideo();
+
+        if (video == null || video.videoId == null) {
+            return false;
+        }
+
+        List<String> order = MediaServiceData.instance().getClientOrder();
+        int index = order.indexOf(getFormatClient());
+
+        return order.size() >= 2 && index >= 0 && !hasClientLeft(order, index, client -> isPassedOver(video.videoId, client));
+    }
+
+    /**
+     * One of the order's clients other than the one at the index isn't passed over (see getNextClient, which gives the next one all
+     * the same when none is)
+     */
+    @VisibleForTesting
+    static boolean hasClientLeft(List<String> order, int index, BotCheck botCheck) {
+        for (int step = 1; step < order.size(); step++) {
+            if (!botCheck.isAt(order.get((index + step) % order.size()))) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -1710,14 +1937,24 @@ public class VideoLoaderController extends BasePlayerController {
     }
 
     /**
-     * The client's last attempt at the video, e.g. "VISIONOS http_403", "VISIONOS unplayable", "VISIONOS not asked" for none
+     * The client's last attempt at the video, e.g. "VISIONOS http_403", "VISIONOS unplayable LOGIN_REQUIRED: Sign in to confirm
+     * you're not a bot", "VISIONOS exception: timed out", "VISIONOS not asked" for none
      */
     private static String describeClientAttempt(String videoId, String client) {
+        return describeClientAttempt(client, ClientAttempts.get(videoId));
+    }
+
+    /**
+     * With the status and the reason of an unplayable answer, and why a request couldn't connect (see ClientAttempts.Attempt#describe):
+     * "VISIONOS unplayable" didn't tell a bot check from a stream the client doesn't have (CVA62TES #3, #4)
+     */
+    @VisibleForTesting
+    static String describeClientAttempt(String client, List<ClientAttempts.Attempt> attempts) {
         String result = null;
 
-        for (ClientAttempts.Attempt attempt : ClientAttempts.get(videoId)) {
+        for (ClientAttempts.Attempt attempt : attempts) {
             if (client.equals(attempt.client)) {
-                result = attempt.result;
+                result = attempt.describe();
             }
         }
 
@@ -1730,6 +1967,72 @@ public class VideoLoaderController extends BasePlayerController {
     public void reloadVideo(int delayMs, @Nullable String reason) {
         mNextReloadReason = reason;
         reloadVideo(delayMs);
+    }
+
+    /**
+     * A reload's reason (see #reloadVideo(int, String)) is a stall's: one long stall, or stalls again and again
+     */
+    @VisibleForTesting
+    static boolean isStallReason(@Nullable String reason) {
+        return PlayerFailure.KIND_STALL.equals(reason) || PlaybackHealth.KIND_STALLS.equals(reason);
+    }
+
+    /**
+     * How #leaveCrawlingServer left the server: its network is skipped, so the reload's stream starts on its next host; or the formats
+     * kept were dropped as well, so the reload asks for them again and the server assigns its hosts anew
+     */
+    static final String LEFT_BY_NEXT_HOST = "next_host";
+    static final String LEFT_BY_REFETCH = "refetch_formats";
+    /**
+     * The video last reloaded off a server (see #leaveCrawlingServer), and that server's host: null for none
+     */
+    @Nullable
+    private String mLeftServerVideoId;
+    @Nullable
+    private String mLeftServerHost;
+
+    /**
+     * Before a reload for a stall whose loads crawled, or hung on a server that answers its other track (see ErrorFixerController's
+     * stall fixes): the reload doesn't go to the server the video's last segments were asked of. A reload opens from the formats kept
+     * (see FormatInfoWrapper), whose stream starts on its first host again: F5D7BVNY's 20 stall reloads all did, the 14 on TV on the
+     * same first server, at 83-640 kbps (#2, #45, #54-#57), where another client's server gave 8-39 Mbps the same minute.<br/>
+     * The server's media network is skipped for a while, as one that didn't answer (see GoogleVideoHosts#markNetworkFailed): the
+     * reload's stream starts on its next host (see SabrCdnSelector, GoogleVideoFallback#resolve). When that can't move it (the video
+     * was asked of another server already, so this one is its next host, a redirect's, or a reload's; or this one was skipped
+     * already and is asked again, every host having failed; or the video was reloaded off this very server before and came back to
+     * it, its URL naming no other), the formats kept are dropped instead, and the reload's are fetched again: the server assigns its
+     * hosts anew, with a new session.
+     *
+     * @return how it was left (see LEFT_BY_NEXT_HOST), null when it wasn't: no segment asked yet, or not of a media server
+     */
+    @Nullable
+    String leaveCrawlingServer() {
+        String host = FormatAttempts.getLastHost();
+        Video video = getVideo();
+
+        if (host == null || GoogleVideoHosts.getNetwork(host) == null) {
+            return null;
+        }
+
+        String url = "https://" + host + "/";
+        String videoId = video != null ? video.videoId : null;
+        boolean isLeftBefore = videoId != null && videoId.equals(mLeftServerVideoId) && host.equalsIgnoreCase(mLeftServerHost);
+        boolean isLastResort = FormatAttempts.getHostCount() > 1 || GoogleVideoHosts.isNetworkFailed(url) || isLeftBefore;
+        mLeftServerVideoId = videoId;
+        mLeftServerHost = host;
+
+        if (!isLastResort) {
+            GoogleVideoHosts.markNetworkFailed(url);
+            Log.d(TAG, "The video's loads crawled on %s: its reload starts on its next host", host);
+            return LEFT_BY_NEXT_HOST;
+        }
+
+        // Not marked: with its other host marked too (e.g. by a crawl cut's move), every host of the URL would be, and the next stream
+        // would forget them all and start on the first (see SabrCdnSelector#forgetFailuresIfAllFailed)
+        Log.d(TAG, "The video's loads crawled on %s, not its first server: its reload fetches the formats again", host);
+        YouTubeServiceManager.instance().invalidateFormatCache();
+
+        return LEFT_BY_REFETCH;
     }
 
     /**

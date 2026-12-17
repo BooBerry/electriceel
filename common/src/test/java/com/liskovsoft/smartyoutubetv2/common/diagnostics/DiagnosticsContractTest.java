@@ -7,6 +7,7 @@ import com.liskovsoft.appupdatechecker2.InstallSpace;
 import com.liskovsoft.appupdatechecker2.NotEnoughSpaceException;
 import com.liskovsoft.appupdatechecker2.UpdateCheckException;
 import com.liskovsoft.googlecommon.common.helpers.ConnectionErrors;
+import com.liskovsoft.leanbackassistant.channels.UpdateRunLimit;
 import com.liskovsoft.mediaserviceinterfaces.oauth.Account;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.listener.PlayerEventListener;
@@ -101,6 +102,8 @@ public class DiagnosticsContractTest {
         VideoStartLog.useForTesting(null);
         VideoStarts.resetForTesting();
         AudioTracksSinceBoot.resetForTesting();
+        // And the workers told with it (see BackgroundWork)
+        LastState.resetForTesting(getContext());
         PlayerTweaksData.instance(getContext()).setPlayerDataSource(mSavedEngine);
         DebuggingData.instance(getContext()).setLastSubmission(mSavedLastId, mSavedLastFailureTs, mSavedLastStartTs, mSavedLastTime);
     }
@@ -114,6 +117,8 @@ public class DiagnosticsContractTest {
         // The failures have their process's age
         VideoStarts.sProcessStart = () -> 4_000;
         VideoStarts.sClock = () -> 94_000;
+        // Before the failures: the crash among them tells the same workers
+        saveLastStateOfTheProcessBefore();
         recordEveryKind();
         recordVideoStarts();
         // One was sent before: the submission it follows
@@ -204,6 +209,63 @@ public class DiagnosticsContractTest {
         // An install refused for want of storage: the storage's numbers
         assertTrue(failures.toString().contains("\"trigger\":\"" + UpdateErrors.TRIGGER_INSTALL + "\""));
         assertTrue(failures.toString().contains("\"space\":{\"apkBytes\":43095571"));
+        // A crash's process: what it was started for, the worker running, the last one's heap, and its other threads
+        JSONObject crash = null;
+
+        for (int i = 0; i < failures.length(); i++) {
+            if (AppExits.KIND_CRASH.equals(failures.getJSONObject(i).getString("kind"))) {
+                crash = failures.getJSONObject(i).getJSONObject("details");
+            }
+        }
+
+        assertEquals("worker UpdateChannelsWorker", crash.getString("startedBy"));
+        assertEquals("GDriveBackupWorker", crash.getJSONArray("workers").getJSONObject(0).getString("name"));
+        assertEquals(UpdateRunLimit.REACHED_TIME_LIMIT, crash.getJSONObject("lastWork").getString("ended"));
+        assertEquals(352, crash.getJSONObject("lastWork").getInt("heapUsedMb"));
+        // The test's own thread runs code that isn't the platform's
+        assertTrue(crash.getJSONArray("threads").length() > 0);
+        assertTrue(crash.getJSONArray("threads").getJSONObject(0).getJSONArray("frames").length() > 0);
+        assertTrue(crash.has("threadsIdle"));
+        // The process before's last state, with the run's first start: what ran in it and its memory by kind, checked against the
+        // schema (a field of it not declared there fails, see aFieldNotInTheContractFails)
+        JSONObject lastState = null;
+        JSONArray videoStarts = report.getJSONArray("videoStarts");
+
+        for (int i = 0; i < videoStarts.length(); i++) {
+            JSONObject previousExit = videoStarts.getJSONObject(i).optJSONObject("previousExit");
+
+            if (previousExit != null) {
+                lastState = previousExit.getJSONObject("lastState");
+            }
+        }
+
+        assertEquals("worker UpdateChannelsWorker", lastState.getString("startedBy"));
+        assertTrue(lastState.has("startedByAfterMs"));
+        assertEquals("GDriveBackupWorker", lastState.getJSONArray("workers").getJSONObject(0).getString("name"));
+        assertEquals(7, lastState.getJSONObject("lastWork").getInt("rows"));
+        assertEquals(384, lastState.getJSONObject("lastWork").getInt("heapMaxMb"));
+        assertEquals(53, lastState.getJSONObject("memory").getInt("javaHeapMb"));
+        assertEquals(41, lastState.getJSONObject("memory").getInt("graphicsMb"));
+        assertEquals(0, lastState.getJSONObject("memory").getInt("agoMs"));
+        assertTrue(lastState.has("savedAgoMs"));
+    }
+
+    /**
+     * A process before this one with no screen (3VJH4Y29 #1): one worker ended at its time limit, another runs, and its last state is
+     * saved with them and its memory by kind (9XMZ646Y #1). The run's first start tells it (see AppExits#describePreviousExit).
+     */
+    private void saveLastStateOfTheProcessBefore() throws JSONException {
+        LastState.resetForTesting(getContext());
+        LastState.sPid = () -> 4242;
+        JSONObject memory = new JSONObject().put("javaHeapMb", 53).put("nativeHeapMb", 210).put("codeMb", 62).put("stackMb", 1)
+                .put("graphicsMb", 41).put("privateOtherMb", 14).put("systemMb", 10).put("totalPssMb", 391).put("totalSwapMb", 0);
+        LastState.sMemoryReader = () -> memory;
+        BackgroundWork.sHeap = () -> new long[]{352, 384};
+        BackgroundWork.start(null, "UpdateChannelsWorker").end(UpdateRunLimit.REACHED_TIME_LIMIT, 7);
+        BackgroundWork.start(null, "GDriveBackupWorker");
+        LastState.onBackgroundWork(getContext());
+        // This process's from here
+        LastState.sPid = android.os.Process::myPid;
     }
 
     /**
@@ -299,6 +361,8 @@ public class DiagnosticsContractTest {
                 new WarmUps.Step("translation languages", VideoStartFixture.T0 + 100, WarmUps.OPEN, null))));
         // The device's, as a start that never played has it
         VideoStarts.sState = () -> DeviceCapabilities.buildStartState(getContext());
+        // The process before's last state, as the run's first start has it (see #saveLastStateOfTheProcessBefore)
+        VideoStarts.sPreviousExit = () -> AppExits.describePreviousExit(getContext());
         fixture.slowStart();
         VideoStarts.sProtection = (videoId, fromMs, toMs) -> Collections.emptyList();
         VideoStarts.onFrames(new PlaybackHealth.StartFrames(VideoStartFixture.VIDEO_ID, 10_000, 40, 120, 1, 4_500,

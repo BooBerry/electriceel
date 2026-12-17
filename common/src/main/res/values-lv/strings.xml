@@ -213,6 +213,7 @@
     <string name="msg_applying">Tiek lietots %s…</string>
     <string name="msg_done">Gatavs</string>
     <string name="msg_live_no_media">%s nav nekā, ar ko atskaņot šo tiešraidi. Tiek mēģināts cits klients…</string>
+    <string name="msg_live_head_switch">Tiešraides serveris neatbildēja: %s. Tiek mēģināts cits klients…</string>
     <string name="msg_live_head_wait">Tiešraide pašlaik nesūta video. Gaida…</string>
     <string name="msg_live_no_rewind">Šo tiešraidi nevar attīt atpakaļ</string>
     <string name="msg_subtitles_original_for_video">Tulkotie subtitri netika ielādēti, tāpēc šim video tiek rādīti oriģinālie.</string>
@@ -374,6 +375,7 @@
     <string name="msg_player_error">Radās atskaņotāja kļūda %s. Atskaņošana tiek restartēta…</string>
     <string name="msg_device_refuses_audio">Ierīce atsakās atskaņot skaņu. Lai to novērstu, restartējiet ierīci.</string>
     <string name="msg_attestation_sign_in">YouTube apturēja šo video visos klientos, lai pārbaudītu, ka neesat robots. Pierakstieties, lai to atskaņotu.</string>
+    <string name="msg_protected_media">Šis video ir aizsargāts ar DRM, un šajā lietotnē to nevar atskaņot.</string>
     <string name="msg_refused_on_every_client">YouTube noraidīja šo video visos izmēģinātajos klientos: %s. Mēģiniet vēlāk vēlreiz.</string>
     <string name="msg_servers_unreachable">Šī video serveri pašlaik nav sasniedzami no šī tīkla. Mēģina vēlreiz…</string>
     <string name="msg_too_slow_for_format">Savienojums (%s) ir pārāk lēns izvēlētajai kvalitātei. Izvēlieties zemāku, lai to atskaņotu.</string>

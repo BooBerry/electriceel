@@ -191,6 +191,7 @@
   <string name="msg_applying">Εφαρμογή %s</string>
   <string name="msg_done">Έτοιμο</string>
   <string name="msg_live_no_media">Το %s δεν έχει τίποτα για να παίξει αυτή τη ζωντανή μετάδοση. Δοκιμή άλλου προγράμματος-πελάτη…</string>
+  <string name="msg_live_head_switch">Ο διακομιστής της ζωντανής μετάδοσης δεν απάντησε: %s. Δοκιμή άλλου προγράμματος-πελάτη…</string>
   <string name="msg_live_head_wait">Η ζωντανή μετάδοση δεν στέλνει βίντεο αυτή τη στιγμή. Αναμονή…</string>
   <string name="msg_live_no_rewind">Αυτή η ζωντανή μετάδοση δεν μπορεί να γυρίσει πίσω</string>
   <string name="msg_subtitles_original_for_video">Οι μεταφρασμένοι υπότιτλοι δεν φορτώθηκαν, οπότε σε αυτό το βίντεο εμφανίζονται οι αρχικοί.</string>
@@ -350,6 +351,7 @@
   <string name="msg_player_error">Προκλήθηκε σφάλμα αναπαραγωγής %s. Επανεκκίνηση αναπαραγωγής…</string>
   <string name="msg_device_refuses_audio">Η συσκευή αρνείται να αναπαράγει ήχο. Επανεκκινήστε τη συσκευή για να το διορθώσετε.</string>
   <string name="msg_attestation_sign_in">Το YouTube σταμάτησε αυτό το βίντεο σε όλα τα προγράμματα-πελάτες για να ελέγξει ότι δεν είστε bot. Συνδεθείτε για να το αναπαράγετε.</string>
+  <string name="msg_protected_media">Αυτό το βίντεο προστατεύεται με DRM και δεν μπορεί να αναπαραχθεί σε αυτήν την εφαρμογή.</string>
   <string name="msg_refused_on_every_client">Το YouTube απέρριψε αυτό το βίντεο σε όλα τα προγράμματα-πελάτες που δοκιμάστηκαν: %s. Δοκιμάστε ξανά αργότερα.</string>
   <string name="msg_servers_unreachable">Οι διακομιστές αυτού του βίντεο δεν είναι προσβάσιμοι από αυτό το δίκτυο αυτή τη στιγμή. Νέα προσπάθεια…</string>
   <string name="msg_too_slow_for_format">Η σύνδεση (%s) είναι πολύ αργή για την ποιότητα που επιλέξατε. Επιλέξτε χαμηλότερη για να το αναπαράγετε.</string>

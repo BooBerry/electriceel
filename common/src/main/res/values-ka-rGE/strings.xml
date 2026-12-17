@@ -214,6 +214,7 @@
   <string name="msg_applying">მზადდება %s…</string>
   <string name="msg_done">მზადაა</string>
   <string name="msg_live_no_media">%s-ს არაფერი აქვს ამ პირდაპირი ტრანსლაციის დასაკრავად. ცდილობს სხვა კლიენტს…</string>
+  <string name="msg_live_head_switch">პირდაპირი ტრანსლაციის სერვერმა არ უპასუხა: %s. ცდილობს სხვა კლიენტს…</string>
   <string name="msg_live_head_wait">პირდაპირი ეთერი ახლა ვიდეოს არ აგზავნის. ლოდინი…</string>
   <string name="msg_live_no_rewind">ამ პირდაპირი ეთერის უკან გადახვევა შეუძლებელია</string>
   <string name="msg_subtitles_original_for_video">თარგმნილი სუბტიტრები ვერ ჩაიტვირთა, ამიტომ ამ ვიდეოსთვის ორიგინალი ნაჩვენებია.</string>
@@ -373,6 +374,7 @@
   <string name="msg_player_error">ფლეიერში წარმოიშვა შეცდომა %s. ვაჩერებ და ვრთავ ხელახლა…</string>
   <string name="msg_device_refuses_audio">მოწყობილობა უარს ამბობს ხმის დაკვრაზე. გამოსასწორებლად გადატვირთეთ მოწყობილობა.</string>
   <string name="msg_attestation_sign_in">YouTube-მა ეს ვიდეო ყველა კლიენტზე შეაჩერა, რომ შეამოწმოს, რომ ბოტი არ ხართ. დასაკრავად შედით ანგარიშში.</string>
+  <string name="msg_protected_media">ეს ვიდეო დაცულია DRM-ით და ამ აპში მისი დაკვრა შეუძლებელია.</string>
   <string name="msg_refused_on_every_client">YouTube-მა ეს ვიდეო ყველა ნაცად კლიენტზე უარყო: %s. სცადეთ მოგვიანებით.</string>
   <string name="msg_servers_unreachable">ამ ვიდეოს სერვერები ახლა ამ ქსელიდან მიუწვდომელია. ხელახლა ცდა…</string>
   <string name="msg_too_slow_for_format">კავშირი (%s) არჩეული ხარისხისთვის ძალიან ნელია. დასაკრავად აირჩიეთ უფრო დაბალი.</string>

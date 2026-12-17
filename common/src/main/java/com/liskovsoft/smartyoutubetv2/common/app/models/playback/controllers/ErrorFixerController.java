@@ -63,6 +63,7 @@ import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlaybackSpeed;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.ProtectionStatuses;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.RendererWaits;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.SilenceDetector;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoBuffer;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoDecoderState;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStarts;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.errors.DecoderErrorFallback;
@@ -102,9 +103,11 @@ import org.json.JSONObject;
 import java.io.EOFException;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.regex.Pattern;
 import java.util.regex.Matcher;
 
@@ -154,6 +157,11 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
      */
     private static final String LASTING_MEMBERS = "members";
     private static final String LASTING_AGE_GATED = "age_gated";
+    /**
+     * Not played in the request's country (see ClientAttempts.Attempt#regionBlocked): told apart from another "unplayable" or "gone",
+     * and named with the age gate when it's both (21ex9zU6iWg: age_gated_region_blocked)
+     */
+    private static final String LASTING_REGION_BLOCKED = "region_blocked";
     private static final String LASTING_GONE = "gone";
     private static final String LASTING_UNPLAYABLE = "unplayable";
     private static final String LASTING_SIGN_IN = "sign_in";
@@ -201,11 +209,25 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
      */
     private static final long LOAD_HELD_STALL_MS = 5_000;
     /**
-     * A start that buffers is first checked for a decoder stuck behind a held load this long after it began, and again as often (see
-     * checkHeldLoad)
+     * A start's video decoder that has given nothing out this long, with input taken, the video loaded seconds past the position and
+     * the audio ready, is stuck: fixed then, not once the loading is held LOAD_HELD_STALL_MS (see #isStartDecoderStuck). YB67TAES #3:
+     * a reload's kept AV1 decoder had 16 buffers from 1.7 s and showed nothing, the audio was in at 4.0 s, 30 s buffered at 4.4 s;
+     * the loading was held 5 s only at 10.2 s, where the engine's restart played 2.4 s later.
      */
-    private static final long HELD_LOAD_CHECK_MS = LOAD_HELD_STALL_MS + 1_000;
-    private static final long HELD_LOAD_RECHECK_MS = 2_000;
+    @VisibleForTesting
+    static final long DECODER_STUCK_MS = 3_000;
+    /**
+     * A start that buffers is first checked for a stuck decoder this long after it began (no sooner can it be told, see
+     * DECODER_STUCK_MS), and again every HELD_LOAD_RECHECK_MS (see checkHeldLoad)
+     */
+    private static final long HELD_LOAD_CHECK_MS = DECODER_STUCK_MS;
+    private static final long HELD_LOAD_RECHECK_MS = 1_000;
+    /**
+     * A picture that stands still while it plays with its decoder taking no sample this long is the decoder's: flushed (see
+     * #applyDecoderFlush). Short of a freeze's 5 s by more than the 2 s between two samples of the decoder (see VideoDecoderState).
+     */
+    @VisibleForTesting
+    static final long DECODER_NO_INPUT_MS = 3_000;
     /**
      * A new connection of the player still in its lookup or connecting after this long (the connect timeout): the network's (see
      * Connections#getStuckConnection)
@@ -258,14 +280,13 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
      */
     private static final long LIVE_REFETCH_MS = 60_000;
     /**
-     * A client whose stream refused another video that never played this soon before refuses them all (e.g. its n param is wrong): the
-     * next client for every video, as before (see applyForbiddenClientPick)
-     */
-    private static final long FORBIDDEN_WINDOW_MS = 10 * 60_000;
-    /**
      * The clients tried for one video whose stream refused it before it played, before the next client for all is the fix
      */
     private static final int MAX_FORBIDDEN_PICKS = 3;
+    /**
+     * A renderer's error of media that's protected (DRM), which the player has no keys for (see isProtectedMedia)
+     */
+    private static final String PROTECTED_MEDIA_ERROR = "Media requires a DrmSessionManager";
     /**
      * Played this far past where the attestation wall stopped it, a client got past it: its lap starts over (see countWallSwitch)
      */
@@ -495,6 +516,16 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
     @Nullable
     private String mStuckDecoderVideoId;
     /**
+     * The video whose decoder was flushed for a picture that stood still with no input taken (see applyDecoderFlush): once a video
+     */
+    @Nullable
+    private String mDecoderFlushVideoId;
+    /**
+     * The video whose engine was restarted for a decoder that stood again after its flush (see applyFlushedDecoderRestart): once a video
+     */
+    @Nullable
+    private String mDecoderRestartVideoId;
+    /**
      * The video whose subtitles the user was told were turned off (see tellSubtitlesOff): once a video
      */
     @Nullable
@@ -567,15 +598,17 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
      */
     private final MainThreadHolds.UiDescriber mUiDescriber = this::describeUi;
     /**
-     * The client whose stream last refused a video that never played (403), the video, when, and how many clients that video was moved
-     * to (see applyForbiddenClientPick)
+     * The video whose stream was last refused before it played (403), and how many clients it was moved to (see
+     * applyForbiddenClientPick)
      */
     @Nullable
-    private String mForbiddenClient;
-    @Nullable
     private String mForbiddenVideoId;
-    private long mForbiddenMs;
     private int mForbiddenPicks;
+    /**
+     * By client: the video its stream last refused before it played, with no video played on the client since (see onPlay). Another
+     * video refused next is the client's, whenever that is (see applyForbiddenClientPick).
+     */
+    private final Map<String, String> mRefusedNeverPlayed = new HashMap<>();
     /**
      * The video a stall switched the client for, as a client that hangs at start (see runLongBufferingAction): undone if its next
      * failure is the network's (see undoStallClientSwitch)
@@ -681,11 +714,17 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
     @Nullable
     private String mPlayAfterPauseVideoId;
     /**
-     * Since when the video is paused (elapsed realtime), -1 when it isn't; when a pause of LONG_PAUSE_MS or more ended, -1 for none; the
-     * video refreshed for a poToken error after one (see applySabrPoTokenAction)
+     * Since when the video is paused (elapsed realtime), -1 when it isn't; when a pause of LONG_PAUSE_MS or more ended, and when it
+     * began (see isPendingSinceLongPause), -1 for none; the video refreshed for a poToken error after one (see applySabrPoTokenAction)
      */
     private long mPausedSinceMs = -1;
     private long mLongPauseEndMs = -1;
+    private long mLongPauseStartMs = -1;
+    /**
+     * Since when the video's player is gone with the video not paused (elapsed realtime, see onEngineReleased), -1 when it isn't: the
+     * same video played again LONG_PAUSE_MS or more later is resumed as after a pause that long (see onPlay)
+     */
+    private long mReleasedSinceMs = -1;
     @Nullable
     private String mResumeRefreshVideoId;
     /**
@@ -761,6 +800,15 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
      */
     @Nullable
     private String mPickDropVideoId;
+    /**
+     * The video whose fix was picked when a segment of it was refused, its buffer still playing (see onMediaRefused): of the source
+     * opened at mRefusalFixSourceMs, picked at mRefusalFixMs (elapsed realtime). Its engine error only reloads it (see
+     * applyPreparedRefusalFix). Null for none.
+     */
+    @Nullable
+    private String mRefusalFixVideoId;
+    private long mRefusalFixSourceMs;
+    private long mRefusalFixMs;
     /**
      * The decoded buffers with sound in them when it last played (see SilenceDetector#getSoundBuffers): more by the check, its codec was
      * heard (see SoundCodecs)
@@ -1002,6 +1050,8 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         LoadHolds.addDetails(failure);
         VideoDecoderState.addDetails(failure);
         RendererWaits.addDetails(failure);
+        // A live stream's: how far behind its end it stalled, and what its loads still in flight brought (see addLiveStallDetails)
+        addLiveStallDetails(failure, positionMs);
         boolean isHeld = false;
 
         try {
@@ -1022,17 +1072,22 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
      * see #isFirstStuckLoad: DMSTNYZ2 #1, WJC1078J #1, the reload after 20 s played in 0.8 s), or, with neither come, a connection
      * still connects HUNG_CONNECT_MS on (a network wait's reload on new connections: XJHG3WD3 #1-#3, TLS handshakes that hung 12 s). Not
      * a lookup that hangs: the DNS fix goes by the 20 s as before.
+     * <p>
+     * A live stream's start too, for its connections (see #applyLiveUnreachableWait): Z16EV9TS #2, #3, eight segment openings that
+     * timed out in TLS at 8 s each, 46 s and 24 s of spinner. Not for one of its tracks loaded and the other not: at its head, a
+     * track's request is held by its server till the segment exists.
      */
     @Override
     public boolean isStartHung() {
         Video video = getVideo();
+        boolean isLive = isLiveStream();
 
-        if (!isOfflineVideo() || video == null || !getPlayer().getPlayWhenReady() || getPlayer().isPlaying()
+        if (!(isOfflineVideo() || isLive) || video == null || !getPlayer().getPlayWhenReady() || getPlayer().isPlaying()
                 || mVideoLoaderController.isFixPending()) {
             return false;
         }
 
-        if (VideoStarts.isOneTrackStuck()) {
+        if (!isLive && VideoStarts.isOneTrackStuck()) {
             return !Helpers.equals(video.videoId, mStuckLoadVideoId);
         }
 
@@ -1074,6 +1129,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         // connection (93HXRTB5 #1: 3 stalls of a 4K VP9 at 8.3 Mbps, lowered to 1440p, which played 48 min). As a long stall's.
         if (PlaybackHealth.KIND_STALLS.equals(kind) && getPlayer() != null) {
             FormatAttempts.addStallDetails(failure, getPlayer().getPositionMs());
+            addLiveStallDetails(failure, getPlayer().getPositionMs());
         }
 
         // What the screen showed as the frames dropped: the main thread's hold tells what it showed then (see MainThreadHolds)
@@ -1133,12 +1189,25 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         // the connection's, as a video's are. QPQQ7BYA #1: 3.4 h behind, 1.66 Mbps for a 2.9 Mbps stream, 8 stalls in 36 min and no
         // fix. Not at its head: its loads come as fast as the stream is made (61AE6ETQ #1: 367 kbps of a 373 kbps stream). Lowered in
         // the player that plays, as #applyDisplaySizeLowering does.
-        if (!isOfflineVideo() && PlaybackHealth.KIND_STALLS.equals(kind) && isLiveBehindHead() && isTooSlowToKeepUp()) {
+        // Nearer its end too, when its video is loaded no further than the playhead (see isLiveLoadedBehindPlayhead): 6J5HH7NN #1, 15 s
+        // behind its end, 609 kbps of a 2.9 Mbps stream with the video 8.4 s behind the playhead, 35.9 s of stalls in 41 s and no fix,
+        // 720p offered; #2 (1355 of 2056 kbps) and XZ10DNFN #1 (16 s behind, one response at 563 kbps of 2056) the same.
+        // Over a format the user picked in the player too, unlike a video's (see below): a live stream can't wait for its loads.
+        if (!isOfflineVideo() && PlaybackHealth.KIND_STALLS.equals(kind) && (isLiveBehindHead() || isLiveLoadedBehindPlayhead(failure))
+                && isTooSlowToKeepUp()) {
             FormatItem lower = lowerVideoFormatToThroughput();
 
             if (lower != null) {
                 failure.action("lower_quality");
                 setLowerFormat(lower);
+                return;
+            }
+
+            // Only sizes below the user's minimum are lower (see PlayerData#getMinVideoHeight): told why it stalls, as a start too slow
+            // for the minimum is (see runLongBufferingAction)
+            if (isBelowMinimumOffered()) {
+                failure.action("too_slow_for_minimum");
+                tellTooSlowForMinimum();
                 return;
             }
         }
@@ -1212,6 +1281,14 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             return;
         }
 
+        // The picture stands still while the sound plays on, and its decoder, not tunneled, takes no sample: flushed, once a video, and
+        // the engine restarted if it stands again (see applyDecoderFlush). After the stuck decoder's other codec above: a video
+        // restarted for its decoder already gets that.
+        if (PlaybackHealth.KIND_VIDEO_FROZEN.equals(kind) && !isClockStill && !isEndedByPause && !VideoDecoderState.isTunneling()
+                && applyDecoderFlush(failure)) {
+            return;
+        }
+
         // Silent for all it played: the stream's. A sound that came and went is the video's.
         if (PlaybackHealth.KIND_AUDIO_SILENT.equals(kind)) {
             if (Boolean.TRUE.equals(failure.getDetail("silentFromStart"))) {
@@ -1247,6 +1324,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         // lowered to the crawl's speed (8PPXEJY1 #2: 1080p lowered to 360p, which loaded at 14.8 Mbps). Lowered if it crawls again.
         if (isTooSlow && isCrawlAfterFastPlay()) {
             failure.action("crawl_reload").action("reload_video");
+            leaveCrawlingServer(failure);
             mVideoLoaderController.reloadVideo(0, failure.getKind());
             return;
         }
@@ -1978,6 +2056,96 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
     }
 
     /**
+     * Of a start that never played, told from what its decoder has, not from the loading being held (see LOAD_HELD_STALL_MS): the
+     * audio renderer is ready, the video's isn't, and its decoder, not tunneled, has taken input and shown no frame, with nothing out
+     * of it for DECODER_STUCK_MS while seconds of the video were loaded past the position (see VideoDecoderState#getNoOutputMs).
+     * Nothing it waits for comes later. Not a decoder on its way to a position: the frames it decodes to get there come out, however
+     * slowly. Nor one with nothing to take: its media isn't loaded.
+     *
+     * @param failure with the decoder's and the renderers' details (see VideoDecoderState#addDetails, RendererWaits#addDetails)
+     */
+    @VisibleForTesting
+    static boolean isStartDecoderStuck(PlayerFailure failure) {
+        return isVideoDecoderStuck(failure)
+                && Boolean.TRUE.equals(failure.getDetail("audioRendererReady"))
+                && !Boolean.TRUE.equals(failure.getDetail("tunneled"))
+                && getLongDetail(failure, "videoRenderedFrames") == 0
+                && getLongDetail(failure, "videoNoOutputMs") >= DECODER_STUCK_MS;
+    }
+
+    /**
+     * The picture stands still while the sound plays on, and the video decoder, not tunneled, has taken no sample for
+     * DECODER_NO_INPUT_MS (see VideoDecoderState#getInputStillMs): the player plays, so its media is there to take, and the decoder
+     * stands. Sent 1 ms on: the decoder is flushed and fed again from the keyframe before, inside the buffer (a seek to where it is
+     * does nothing, see restartDecoderAfterPause). KWBGDHPX #39-#41, #48: OMX.realtek.video.decoder showed 8-11 frames of four AVC
+     * starts, then its input stood at 54, 76, 102 and 25 buffers for 8 s with 5-9 s buffered and the sound on, and nothing was done;
+     * #48 came back by itself 9.5 s in, with 132 frames dropped. Once for the video: a decoder that stands again after its flush isn't
+     * helped by another, the engine is restarted then (see applyFlushedDecoderRestart). How long its input stood is recorded with the
+     * freeze (videoInputStillMs), flushed or not.
+     *
+     * @return whether it was flushed, or the engine restarted
+     */
+    private boolean applyDecoderFlush(PlayerFailure failure) {
+        long inputStillMs = VideoDecoderState.getInputStillMs();
+
+        if (inputStillMs >= 0) {
+            failure.detail("videoInputStillMs", inputStillMs);
+        }
+
+        Video video = getVideo();
+        boolean isFlushedBefore = video != null && video.videoId != null && video.videoId.equals(mDecoderFlushVideoId);
+
+        // Stood again after the flush, whatever its input did since
+        if (isFlushedBefore) {
+            failure.detail("afterDecoderFlush", true);
+        }
+
+        if (inputStillMs < DECODER_NO_INPUT_MS || getPlayer() == null || video == null || video.videoId == null) {
+            return false;
+        }
+
+        if (isFlushedBefore) {
+            return applyFlushedDecoderRestart(failure, video);
+        }
+
+        long positionMs = getPlayer().getPositionMs();
+        long durationMs = getPlayer().getDurationMs();
+
+        if (positionMs < 0 || (durationMs > 0 && positionMs + 1 >= durationMs)) {
+            return false;
+        }
+
+        mDecoderFlushVideoId = video.videoId;
+        failure.action("flush_decoder");
+        Log.d(TAG, "The picture stands still, its decoder took no sample for %s ms: fed again from %s ms", inputStillMs, positionMs);
+        getPlayer().setPositionMs(positionMs + 1);
+
+        return true;
+    }
+
+    /**
+     * The picture stood still again after its decoder was flushed (see applyDecoderFlush), the decoder taking no sample again: the
+     * engine's restart releases it, as for a start's stuck decoder (see runLongBufferingAction). A freeze is reported once more after
+     * the flush (see PlaybackHealth#onDecoderFlushed): a freeze is reported once for the format tried, and the flush's seek keeps it,
+     * so one after the flush was never reported and nothing more was done. Its freeze has afterDecoderFlush. Once for the video. Not a
+     * card's preview: it has no engine restart (see EmbedPlayerView).
+     *
+     * @return whether the engine was restarted
+     */
+    private boolean applyFlushedDecoderRestart(PlayerFailure failure, Video video) {
+        if (video.videoId.equals(mDecoderRestartVideoId) || isEmbedPlayer()) {
+            return false;
+        }
+
+        mDecoderRestartVideoId = video.videoId;
+        failure.action("restart_engine");
+        Log.d(TAG, "The picture stands still again after its decoder's flush, no sample taken: the engine is restarted");
+        mVideoLoaderController.restartEngine(failure.getKind());
+
+        return true;
+    }
+
+    /**
      * This video was reloaded for its video decoder taking input and showing nothing (see runLongBufferingAction), not in a card's
      * preview
      */
@@ -2081,6 +2249,77 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
     }
 
     /**
+     * A media segment of a video that plays was refused (HTTP 401 or 403), and isn't asked again (see
+     * DashDefaultLoadErrorHandlingPolicy): the player plays what it has buffered, then fails with the refusal, and only then was the
+     * fix picked and its formats fetched. 901AMFKK #1-#3: VISIONOS's DASH refused an audio and a video segment 8 s into a play, the
+     * video played on 18.5 s to 0:59.9, and the reload after its engine error spent 7.0 s on the next client's formats. The fix that
+     * error gets is picked now (see applyEngineErrorAction: the video's own client dropped, else the next client or the client's
+     * poToken made again), and the formats it leads to are fetched while the buffer plays out (see
+     * VideoLoaderController#prefetchForReload): the reload at the stop opens with them (see applyPreparedRefusalFix).<br/>
+     * Once a source: the other track's refusal follows the first. Not a video that never played (its error comes at once, and has
+     * fixes of its own), a live stream, a card's preview, one whose end is buffered (it ends, see runEngineErrorAction), nor over a fix
+     * asked for already. Only the video formats' DASH: its 401 and 403 aren't sent again (see DashDefaultLoadErrorHandlingPolicy), the
+     * stop is sure to come. SABR's refusals have fixes of their own (a refetch, the wall), and the HLS of a merged source and a URL
+     * list's progressive loads are asked again after a 403 (ExoPlayer's default policy), which may answer.
+     */
+    @Override
+    public void onMediaRefused(PlayerFailure failure) {
+        Video video = getVideo();
+        PlaybackView player = getPlayer();
+
+        if (video == null || video.videoId == null || video.isLive || video.isLiveEnd || player == null || isEmbedPlayer()
+                || !mBufferingDetector.isPlayable() || mVideoLoaderController.isFixPending()
+                || !PlayerFailure.PROTOCOL_DASH.equals(mVideoLoaderController.getFormatProtocol()) || isRefusalFixPrepared(video)) {
+            return;
+        }
+
+        long durationMs = player.getDurationMs();
+
+        if (durationMs > 0 && player.getBufferedPositionMs() >= durationMs - VIDEO_END_ERROR_THRESHOLD_MS) {
+            return;
+        }
+
+        if (!applyClientPickDrop(failure)) {
+            failure.action(switchNextClient());
+        }
+
+        mRefusalFixVideoId = video.videoId;
+        mRefusalFixSourceMs = mSourceChangedMs;
+        mRefusalFixMs = SystemClock.elapsedRealtime();
+        failure.action("prefetch_formats");
+        mVideoLoaderController.prefetchForReload();
+    }
+
+    /**
+     * The video's fix was picked when a segment of the source playing was refused (see onMediaRefused), and no source opened since
+     */
+    private boolean isRefusalFixPrepared(@Nullable Video video) {
+        return video != null && video.videoId != null && video.videoId.equals(mRefusalFixVideoId)
+                && mRefusalFixSourceMs == mSourceChangedMs;
+    }
+
+    /**
+     * The refusal the player fails with, its buffer played out, had its fix picked when the segment was refused (see onMediaRefused):
+     * nothing more is switched, the video is reloaded at once with the formats fetched since (see
+     * VideoLoaderController#reloadWithPrefetch). The picture stands still till then: no second's wait.
+     *
+     * @return whether it was: the caller neither switches nor reloads
+     */
+    private boolean applyPreparedRefusalFix(Throwable error, PlayerFailure failure) {
+        if (!isRefused(error) || !isRefusalFixPrepared(getVideo())) {
+            return false;
+        }
+
+        mRefusalFixVideoId = null;
+        // How long the formats' fetch had before the stop
+        failure.detail("fixPreparedMsAgo", SystemClock.elapsedRealtime() - mRefusalFixMs);
+        failure.action("prepared_fix").action("reload_video");
+        mVideoLoaderController.reloadWithPrefetch(failure.getKind());
+
+        return true;
+    }
+
+    /**
      * @return the failure is held as a live head stand's, or counted on the stand's first (see holdLiveHeadStand): not recorded now
      */
     private boolean runLongBufferingAction(PlayerFailure failure) {
@@ -2094,8 +2333,11 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         } else if (isOfflineVideo() && isAttestationPending()) {
             // Past its grace period, the server withholds the media while the poToken's attestation is pending: stalled at 0:59,
             // the same client's reload froze there (51AQC7FS). The SABR stream tells it as a PoTokenError (see
-            // applySabrPoTokenAction): this is a stall it didn't tell.
-            applyAttestationWallSwitch(failure);
+            // applySabrPoTokenAction): this is a stall it didn't tell. The same client once more first, where that error gets it too
+            // (see applyStallPoTokenRefresh).
+            if (!applyStallPoTokenRefresh(failure)) {
+                applyAttestationWallSwitch(failure);
+            }
         } else if (isOfflineVideo() && isSubtitlesEnabled() && LoadsInFlight.isLoading(Connections.TRACK_SUBTITLE)) {
             // Long loading subtitles cause hangs: their file or chunk still loading holds the start (see Connections#LOAD_SUBTITLE). Only then, and
             // off for the video only: with any subtitles on, every stall turned them off in the settings for good, whatever it waited
@@ -2104,12 +2346,15 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             disableSubtitlesForVideo();
             tellSubtitlesOff(getVideo());
             mVideoLoaderController.reloadVideo(failure.getKind());
-        } else if (isOfflineVideo() && LoadHolds.getHeldMs() >= LOAD_HELD_STALL_MS) {
+        } else if (isOfflineVideo() && (LoadHolds.getHeldMs() >= LOAD_HELD_STALL_MS
+                || !mBufferingDetector.isPlayable() && isStartDecoderStuck(failure))) {
             // The player holds its loading back, its buffer full, and waits all the same: what's buffered is past what a renderer has
             // to play. Not the connection, a wait doesn't help (96YV3AK4: 30-35 s buffered and nothing loaded for 20 s, a network wait
             // and a reload played 2 s more each time, six times), likely a tunneled decoder given all of it. It's given no more than
             // 2 s ahead now (see DebugInfoMediaCodecVideoRenderer#shouldFeedInput); should it happen anyway, the engine plays without
             // tunneling from now on.
+            // Or a start that never played, whose decoder, not tunneled, stands with its media loaded and the audio ready, the loading
+            // held or not (see isStartDecoderStuck, checkHeldLoad): the same fix, by what the decoder has.
             boolean isDecoderStuck = isVideoDecoderStuck(failure);
 
             if (VideoDecoderState.isTunneling()) {
@@ -2125,8 +2370,9 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
 
                 if (isDecoderStuck && !isEmbedPlayer()) {
                     // A reload keeps the decoders (see ExoPlayerController#resetPlayerState): only flushed, the stuck codec would play
-                    // again. The engine's restart releases it, as a reload did before. Not a card's preview: its reload releases them
-                    // (its player isn't in foreground mode), and it has no engine restart (see EmbedPlayerView).
+                    // again. A stall's reload makes the video's anew (see VideoLoaderController#isStallReason), but the engine's restart
+                    // releases the audio's too, as a reload did before. Not a card's preview: its reload releases them (its player isn't
+                    // in foreground mode), and it has no engine restart (see EmbedPlayerView).
                     failure.action("restart_engine");
                     mVideoLoaderController.restartEngine(failure.getKind());
                 } else {
@@ -2145,6 +2391,9 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
                 mVideoLoaderController.restartEngine(failure.getKind());
             } else {
                 failure.action("stuck_load_reload").action("reload_video");
+                // Not onto the server whose request hangs or crawls (F5D7BVNY #2: 4K at 549 kbps, the reload on the same server at
+                // 348 kbps, and the user's pick a minute later at 21.6 Mbps on another)
+                leaveCrawlingServer(failure);
                 mVideoLoaderController.reloadVideo(failure.getKind());
             }
         } else if (isOfflineVideo() && !mBufferingDetector.isPlayable()) {
@@ -2292,13 +2541,17 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
                 // The user picked the format in the player for this video: not lowered, told why, as a start too slow for it is
                 failure.action("too_slow_for_pick").action("reload_video");
                 tellTooSlowForPick();
+                leaveCrawlingServer(failure);
                 mVideoLoaderController.reloadVideo(failure.getKind());
             } else if (lowerVideoQualityToThroughput()) {
                 // The connection can't keep up with this format right now. For this video only.
                 failure.action("lower_quality").action("restart_engine");
                 mVideoLoaderController.restartEngine(failure.getKind());
             } else {
+                // Its loads crawl, and nothing lower is left to play: not onto the server that crawled (F5D7BVNY #54-#57: four
+                // attempts of one video on server 1 at 276-640 kbps, and the user's pick of another client at 39 Mbps on another)
                 failure.action("reload_video");
+                leaveCrawlingServer(failure);
                 mVideoLoaderController.reloadVideo(failure.getKind());
             }
         } else if (isOfflineVideo() && isConnectionTooSlow(failure) && isCrawlAfterFastPlay()) {
@@ -2306,6 +2559,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             // connection's, reloaded on new requests. P7RH14PQ #1: 13m28s at 43.6 Mbps of an 18.6 Mbps 4K, then one load at 240 kbps,
             // lowered to 360p; the user put 4K back and it played at 17 Mbps. Lowered below if it crawls again.
             failure.action("crawl_reload").action("reload_video");
+            leaveCrawlingServer(failure);
             mVideoLoaderController.reloadVideo(0, failure.getKind());
         } else if (isOfflineVideo() && isFormatPickedForVideo() && isConnectionTooSlow(failure)) {
             // The user picked the format in the player for this video: not lowered, told why, reloaded, as a start too slow for it is.
@@ -2313,6 +2567,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             // again, it played 42 min at 14.1 Mbps.
             failure.action("too_slow_for_pick").action("reload_video");
             tellTooSlowForPick();
+            leaveCrawlingServer(failure);
             mVideoLoaderController.reloadVideo(failure.getKind());
         } else if (isOfflineVideo() && isConnectionTooSlow(failure) && lowerVideoQualityToThroughput()) {
             // The first stall, and its loads came slower than the format plays: a reload loads the same format as slowly (7QAT714C
@@ -2320,6 +2575,8 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             // reload stalled again, and two lowerings later it played at 1080p, three minutes on). For this video only.
             failure.action("lower_quality").action("restart_engine");
             mVideoLoaderController.restartEngine(failure.getKind());
+        } else if (applyLiveUnreachableWait(failure)) {
+            Log.d(TAG, "A live stream's start can't reach its server: waiting for the network");
         } else if (isLiveHeadFarBehind(getBufferingMs()) && !isLiveEndSeekSpent()) {
             // The server's "head" is far behind the end of the window: waited there, it stood 18 min (SQYN4WQX #1-#3, reloaded to the
             // same place twice first). Sent to the end of the window instead (see applyLiveEndSeek).
@@ -2348,6 +2605,43 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         }
 
         return isHeld;
+    }
+
+    /**
+     * A live stream that hasn't played since it was opened, its loads failing on their connection (they didn't connect, or no answer
+     * came) or still connecting STUCK_CONNECTION_MS on: the network's, as a video's start that hangs so is (see runLongBufferingAction),
+     * and a reload at once meets the same connections. Waited for, each wait longer, reloaded on new connections, and the user told
+     * which server, `<why> (<host>)`, once a stream (see tellServerUnreachable). Z16EV9TS #2, #3: eight segment openings of a live
+     * stream timed out in TLS at 8 s each while others to the same servers connected in 0.1 s; two reloads met the same handshakes, and
+     * 46 s and 24 s of spinner said nothing of the server. Not one that played: its stall is reloaded as before.
+     *
+     * @return whether it waits: nothing more to do for the stall
+     */
+    private boolean applyLiveUnreachableWait(PlayerFailure failure) {
+        Video video = getVideo();
+
+        if (video == null || !isLiveStream() || mBufferingDetector.isPlayable()) {
+            return false;
+        }
+
+        boolean hasConnectionError = LoadErrors.hasConnectionErrorWithin(CONNECTION_ERROR_WINDOW_MS);
+        String stuckConnection = Connections.getStuckConnection(STUCK_CONNECTION_MS);
+
+        if (!hasConnectionError && stuckConnection == null) {
+            return false;
+        }
+
+        Connections.Lookup lookup = Connections.getLookup();
+        failure.detail("lookup", lookup.name().toLowerCase(Locale.US));
+        failure.detail("loadConnectionError", hasConnectionError);
+        failure.detail("stuckConnection", stuckConnection);
+        failure.action("network_wait");
+        undoStallClientSwitch(failure);
+        waitForNetwork();
+        tellServerUnreachable(failure, lookup);
+        reloadLater(failure, mStallRetries.next(video.videoId));
+
+        return true;
     }
 
     /**
@@ -2568,6 +2862,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         failure.detail("atStallStart", true);
         onCrawlReload(video);
         failure.action("crawl_reload").action("reload_video");
+        leaveCrawlingServer(failure);
         mVideoLoaderController.reloadVideo(0, failure.getKind());
         failure.record();
     }
@@ -2620,6 +2915,10 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
      * runLongBufferingAction), not at its 20 s. Nothing it waits for comes later. D5K48RVN #2: an Allwinner VP9 decoder took 875
      * buffers and showed no frame, the loading held from 6.0 s with 35 s buffered; the engine's restart at 20 s played 0.9 s later.
      * Asked again while it buffers: the hold may begin later.
+     * <p>
+     * Sooner, by what the decoder has, whether the loading is held or not (see isStartDecoderStuck): the hold only begins once the
+     * buffer is full, which a slow server puts off, and then has to last LOAD_HELD_STALL_MS. YB67TAES #3: restarted 10.2 s in, with all
+     * of it true from 4.4 s.
      */
     private void checkHeldLoad() {
         if (getPlayer() == null || !getPlayer().getPlayWhenReady() || getPlayer().isPlaying() || mBufferingSinceMs < 0
@@ -2628,14 +2927,16 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         }
 
         boolean isDecoderStuck = false;
+        boolean isLoadHeld = LoadHolds.getHeldMs() >= LOAD_HELD_STALL_MS;
 
-        // The decoder's state is read only once the loading is held: the failure it's read into reads the settings and the engine in
-        // use as it's made, on the main thread, and this runs every HELD_LOAD_RECHECK_MS of a start that buffers
-        if (LoadHolds.getHeldMs() >= LOAD_HELD_STALL_MS) {
+        // The renderers' state is read only once the loading is held, or the decoder has stood long enough: the failure it's read into
+        // reads the settings and the engine in use as it's made, on the main thread, and this runs every HELD_LOAD_RECHECK_MS of a
+        // start that buffers
+        if (isLoadHeld || VideoDecoderState.getNoOutputMs() >= DECODER_STUCK_MS) {
             PlayerFailure probe = newFailure(PlayerFailure.KIND_STALL);
             VideoDecoderState.addDetails(probe);
             RendererWaits.addDetails(probe);
-            isDecoderStuck = isVideoDecoderStuck(probe);
+            isDecoderStuck = isLoadHeld ? isVideoDecoderStuck(probe) : isStartDecoderStuck(probe);
         }
 
         if (!isDecoderStuck) {
@@ -2753,10 +3054,19 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         long pausedMs = mPausedSinceMs >= 0 ? nowMs - mPausedSinceMs : -1;
 
         if (pausedMs >= LONG_PAUSE_MS) {
+            mLongPauseStartMs = mPausedSinceMs;
             mLongPauseEndMs = nowMs;
             mPausedSinceMs = -1;
             restartDecoderAfterPause();
+        } else if (mReleasedSinceMs >= 0 && nowMs - mReleasedSinceMs >= LONG_PAUSE_MS) {
+            // Its player went while it played (e.g. the TV slept) and it plays again hours later in a new one: no pause was told, and
+            // the poToken is as old as after one (see isAfterLongPause). The decoder is new: not fed again. KWBGDHPX #85, #122, #147:
+            // woken after 32 h, 11 h and 19 h with no pause before, PENDING_MISSING on the reload, and the run left TV each time.
+            mLongPauseStartMs = mReleasedSinceMs;
+            mLongPauseEndMs = nowMs;
         }
+
+        mReleasedSinceMs = -1;
 
         if (pausedMs >= PAUSE_LOADS_CHECK_MS) {
             mPlayAfterPauseMs = nowMs;
@@ -2818,6 +3128,8 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             mPlayedVideoId = videoId;
             mPlayedClient = client;
             mPlayedMs = SystemClock.elapsedRealtime();
+            // It plays a video: the one it refused before isn't followed by another (see applyForbiddenClientPick)
+            mRefusedNeverPlayed.remove(client);
         }
 
         if (getPlayer() != null) {
@@ -2881,6 +3193,8 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             releaseStopTitle();
             mPausedSinceMs = -1;
             mLongPauseEndMs = -1;
+            mLongPauseStartMs = -1;
+            mReleasedSinceMs = -1;
             mOutageEndVideoId = null;
             mNetworkWaitVideoId = null;
             mDecoderErrorCount = 0;
@@ -2889,6 +3203,8 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             mAudioFallback = null;
             mSpeedCodecVideoId = null;
             mStuckDecoderVideoId = null;
+            mDecoderFlushVideoId = null;
+            mDecoderRestartVideoId = null;
             mLiveEndSeekSpentVideoId = null;
             mSabrRefusedVideoId = null;
             mSabrRefusedClients.clear();
@@ -3065,6 +3381,11 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         FormatAttempts.onPlaying(false);
         // Still there: where the video was when its player went (see PlaybackFragment#releasePlayer)
         Plays.onPlaying(false, getPositionMs());
+
+        // Not paused: gone with its player from now (see onPlay). A pause before it counts from when it began.
+        if (mPausedSinceMs < 0 && mReleasedSinceMs < 0 && getVideo() != null) {
+            mReleasedSinceMs = SystemClock.elapsedRealtime();
+        }
     }
 
     /**
@@ -3076,7 +3397,9 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
      * #isAudioOutputGone): QNXHB8CA #1 marked Opus failed for a TV that dropped its HDMI sink.
      */
     private static void markFailedStream(int type, int rendererIndex, Throwable error) {
-        if (error instanceof AudioSink.InitializationException || isAudioOutputGone(error)) {
+        // Nor protected media (see isProtectedMedia): the video's, every format of it fails so, and the format plays other videos.
+        // KWBGDHPX #1, #2, #67, #68 marked VP9 1080p24 and AVC 1080p24 failed for two films.
+        if (error instanceof AudioSink.InitializationException || isAudioOutputGone(error) || isProtectedMedia(error)) {
             return;
         }
 
@@ -3280,33 +3603,103 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         if (status == PoTokenStatus.INVALID && YouTubeServiceManager.instance().rejectPoToken(mVideoLoaderController.getFormatClient())) {
             failure.action("reject_potoken").action("reload_video");
             mVideoLoaderController.reloadVideo(failure.getKind());
-        } else if (isAfterLongPause() && !Helpers.equals(getVideo().videoId, mResumeRefreshVideoId)) {
-            // Resumed after hours: the session and poToken the video began with are hours old, not the client's. Once a video, the same
-            // client with its poToken made again and the formats fetched anew, a new session (one same-client reload fixed every session
-            // expiry seen), before the wall's switches. 20TP218P #3: paused 4h58m, PENDING_MISSING on resuming, switched to TV_SAMSUNG,
-            // where nothing played again.
-            mResumeRefreshVideoId = getVideo().videoId;
-            failure.action("resume_refresh").action(switchNextClient()).action("reload_video");
-            mVideoLoaderController.reloadVideo(failure.getKind());
-        } else if (status == PoTokenStatus.PENDING_MISSING && !isMakeUnreachable
-                && isOrderFirstClient(mVideoLoaderController.getFormatClient()) && isPoTokenClient(mVideoLoaderController.getFormatClient())
-                && !Helpers.equals(getVideo().videoId, mResumeRefreshVideoId)) {
-            // The order's first client sent no poToken where it sends one: it had none (its make failed or backed off, or the one it
-            // began with went with a stop the pause's timer never saw), not the wall. Once a video, the token made again and the formats
-            // fetched anew on the same client, as after a long pause. Not a client that makes none (e.g. IOS, always PENDING_MISSING):
-            // there's no token to make again, the switch would be the wall's without its count, and the client wouldn't be asked
-            // after the others in the next runs (see applyAttestationWallSwitch). JP3QJBR5 #1 and Z80AQZR9 #1: TV's first make failed
-            // while the box was busy after its start ("none: PoTokenException", "backed off, timeout"), and the run left TV for
-            // TV_SAMSUNG on its first video; the next run made it in 3-4 s and TV played. B4R9NVFV #2: resumed after the box slept 20 h
-            // with the video stopped, the run went TV > TV_SAMSUNG (403) > TV_DOWNGRADED.
-            mResumeRefreshVideoId = getVideo().videoId;
-            failure.action("potoken_refresh").action(switchNextClient()).action("reload_video");
-            mVideoLoaderController.reloadVideo(failure.getKind());
-        } else {
+        } else if (!applyPoTokenRefresh(failure, isAfterLongPause(), status == PoTokenStatus.PENDING_MISSING && !isMakeUnreachable)) {
             applyAttestationWallSwitch(failure);
         }
 
         return true;
+    }
+
+    /**
+     * The same client once more before the wall's switches (see applyAttestationWallSwitch), its poToken made again and the formats
+     * fetched anew, a new session: once a video, for a PoTokenError (see applySabrPoTokenAction) and for a stall the stream told none of
+     * (see applyStallPoTokenRefresh).<br/>
+     * Resumed after hours (resume_refresh): the session and poToken the video began with are hours old, not the client's. One
+     * same-client reload fixed every session expiry seen. 20TP218P #3: paused 4h58m, PENDING_MISSING on resuming, switched to
+     * TV_SAMSUNG, where nothing played again.<br/>
+     * Or the order's first client sent no poToken where it sends one (potoken_refresh): it had none (its make failed or backed off, or
+     * the one it began with went with a stop the pause's timer never saw), not the wall. Not a client that makes none (e.g. IOS, always
+     * PENDING_MISSING): there's no token to make again, the switch would be the wall's without its count, and the client wouldn't be
+     * asked after the others in the next runs (see applyAttestationWallSwitch). JP3QJBR5 #1 and Z80AQZR9 #1: TV's first make failed
+     * while the box was busy after its start ("none: PoTokenException", "backed off, timeout"), and the run left TV for TV_SAMSUNG on
+     * its first video; the next run made it in 3-4 s and TV played. B4R9NVFV #2: resumed after the box slept 20 h with the video
+     * stopped, the run went TV > TV_SAMSUNG (403) > TV_DOWNGRADED.
+     *
+     * @param isAfterLongPause the failure is a long pause's (see isAfterLongPause, isPendingSinceLongPause)
+     * @param isTokenMissing the server's word is that it wants a poToken and none was sent (PENDING_MISSING), and the token's make
+     *                       isn't known to fail on its connection (see YouTubeServiceManager#isPoTokenMakeUnreachable)
+     * @return whether the video is reloaded on the same client: false leaves it to the wall's switch
+     */
+    private boolean applyPoTokenRefresh(PlayerFailure failure, boolean isAfterLongPause, boolean isTokenMissing) {
+        Video video = getVideo();
+
+        if (video == null || Helpers.equals(video.videoId, mResumeRefreshVideoId)) {
+            return false;
+        }
+
+        String client = mVideoLoaderController.getFormatClient();
+        String refresh = isAfterLongPause ? "resume_refresh"
+                : isTokenMissing && isOrderFirstClient(client) && isPoTokenClient(client) ? "potoken_refresh" : null;
+
+        if (refresh == null) {
+            return false;
+        }
+
+        mResumeRefreshVideoId = video.videoId;
+        failure.action(refresh).action(switchNextClient()).action("reload_video");
+        mVideoLoaderController.reloadVideo(failure.getKind());
+
+        return true;
+    }
+
+    /**
+     * A stall with the poToken's attestation pending, which the stream told no PoTokenError of (see runLongBufferingAction): the same
+     * client once more first, as that error gets (see applyPoTokenRefresh), not the wall's switch at once. KWBGDHPX #122, #147: woken
+     * after 11 h and 19 h, PENDING_MISSING at the resume, stalled 40 s on, and the run was switched to TV_SAMSUNG (whose DASH then refused
+     * every video) and to VISIONOS (the next day's 92 starts), with a token 19 h old and the client fine. FQDZE97J #1, the same after six
+     * days but told as a PoTokenError, played 3.7 s after waking on the same client. KWBGDHPX #103: PENDING_MISSING from the start of
+     * the first video after boot, stalled at the wall at 0:59.9, and the run left TV.<br/>
+     * Not over a fix asked for already, nor for a card's preview: the wall's switch answers those (see applyAttestationWallSwitch).
+     *
+     * @return whether the video is reloaded on the same client
+     */
+    private boolean applyStallPoTokenRefresh(PlayerFailure failure) {
+        Video video = getVideo();
+
+        if (video == null || mVideoLoaderController.isFixPending() || isEmbedPlayer()) {
+            return false;
+        }
+
+        // The stream's last word, where a PoTokenError has its own status
+        boolean isTokenMissing = ProtectionStatuses.isTokenMissing(video.videoId, mSourceChangedMs);
+        boolean isMakeUnreachable = isTokenMissing && YouTubeServiceManager.instance().isPoTokenMakeUnreachable();
+        failure.detail("poTokenMakeUnreachable", isMakeUnreachable ? true : null);
+
+        return applyPoTokenRefresh(failure, isPendingSinceLongPause(), isTokenMissing && !isMakeUnreachable);
+    }
+
+    /**
+     * The attestation pending now is a long pause's: the video is paused LONG_PAUSE_MS or more, or played again within RESUME_WINDOW_MS
+     * (see isAfterLongPause), or the server's word turned to pending between such a pause's start and RESUME_WINDOW_MS after its end,
+     * whenever the stall of it comes. The server sends on for its grace period, and what's buffered plays out, before it stalls: a
+     * minute and more after the resume, 20 s more till it's told. Not one pending since before the pause (e.g. IOS, always
+     * PENDING_MISSING): that's the client's.
+     */
+    private boolean isPendingSinceLongPause() {
+        if (isAfterLongPause()) {
+            return true;
+        }
+
+        Video video = getVideo();
+
+        if (video == null || mLongPauseEndMs < 0) {
+            return false;
+        }
+
+        long pendingMs = ProtectionStatuses.getPendingMs(video.videoId, mSourceChangedMs);
+        long pendingSinceMs = SystemClock.elapsedRealtime() - pendingMs;
+
+        return pendingMs >= 0 && pendingSinceMs >= mLongPauseStartMs && pendingSinceMs <= mLongPauseEndMs + RESUME_WINDOW_MS;
     }
 
     /**
@@ -3494,6 +3887,12 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         // Asked after the others for a while, in the runs after this one too: the DuneHD's WEB never got its attestation, and each open
         // began at it again (0VE934JH #1, EZTWPPQ3 #1, 5VDGKNSN #1, see VideoInfoService#onAttestationWall)
         YouTubeServiceManager.instance().onAttestationWall(mVideoLoaderController.getFormatClient());
+
+        // Moved by a fix, with no client left to move it to: every one had its try, before the lap comes round (see applyWallLapEnd)
+        if (isMovedForVideo && applyWallLapEnd(failure)) {
+            return;
+        }
+
         // A client the video was moved to by a fix (see VideoLoaderController#pickNextClientForVideo): the next one for the video too,
         // the lap counted the same, and the run's client stays. JAWT8HYC #11, #13: a lap for a connection that failed on every client
         // reached WEB_SAFARI and MWEB, whose walls switched the run's client twice, signed in, with TV at no wall.
@@ -3582,6 +3981,9 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
 
             if (client != null) {
                 mWallClients.add(client);
+                // Not the client another fix moves the video to next (see VideoLoaderController#onClientRefused): a 403 or a stall on
+                // a client after it would pick by the order alone, and go back to one of its own lap
+                mVideoLoaderController.onClientRefused(client);
             }
         }
 
@@ -3589,6 +3991,33 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         failure.detail("wallClients", new JSONArray(mWallClients));
 
         return !isLapDone;
+    }
+
+    /**
+     * The video's wall lap goes on (see countWallSwitch), a fix is about to move it to the next client, and there's none left to move
+     * it to: every other client of the order stopped it at the wall, refused it, couldn't play it or is at the bot check (see
+     * VideoLoaderController#isNoClientLeftForVideo). The next one would be a client of its own lap: it stops here, told as when the lap
+     * comes round (see stopAtAttestationWall). 901AMFKK #5-#13, signed out: WEB, WEB_SAFARI and MWEB at the wall, the TV clients at the
+     * bot check, WEB_EMBED and GEO unplayable, IOS's session and ANDROID_VR's stream refused; VISIONOS's 403 then moved the video to
+     * WEB again (#12), and the sign-in message came 6.7 s later (#13), 34 s after the lap began.
+     *
+     * @return whether it stopped: the caller neither switches nor reloads
+     */
+    private boolean applyWallLapEnd(PlayerFailure failure) {
+        Video video = getVideo();
+
+        if (video == null || video.videoId == null || !video.videoId.equals(mWallVideoId)
+                || SystemClock.elapsedRealtime() - mWallSwitchMs > WALL_LAP_GAP_MS || mVideoLoaderController.isFixPending()
+                || !mVideoLoaderController.isNoClientLeftForVideo()) {
+            return false;
+        }
+
+        mIsWallSignInAsked |= isSignInAsked(ClientAttempts.get(video.videoId));
+        failure.detail("wallClients", new JSONArray(mWallClients));
+        failure.detail("noClientLeft", true);
+        stopAtAttestationWall(failure);
+
+        return true;
     }
 
     /**
@@ -3788,6 +4217,8 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
 
         if (client != null && !isLapDone) {
             mSabrRefusedClients.add(client);
+            // Not the client another fix moves the video to next, as one that stopped it at the wall (see countWallSwitch)
+            mVideoLoaderController.onClientRefused(client);
         }
 
         failure.detail("sabrRefusedClients", new JSONArray(mSabrRefusedClients));
@@ -4513,10 +4944,15 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
 
     /**
      * The stream refused a video that never played (a 403): the next client for this video only. The next client for all of them, as
-     * before, once the client refused another video in the last FORBIDDEN_WINDOW_MS (its n param, say, wrong for every video), the video
-     * was moved MAX_FORBIDDEN_PICKS times, or there's no client to move it to. 35D4G55J #2: one 403 of TV's SABR on a fallback host moved
-     * every video after it to TV_SAMSUNG, then VISIONOS, whose DASH refused 9 more (#3-#14), their starts 3.2-10.6 s where TV's were
-     * 2.6-3.7 s.
+     * before, once the client refused another video before this one with no video played on it between (its n param, say, wrong for
+     * every video), the video was moved MAX_FORBIDDEN_PICKS times, or there's no client to move it to. 35D4G55J #2: one 403 of TV's
+     * SABR on a fallback host moved every video after it to TV_SAMSUNG, then VISIONOS, whose DASH refused 9 more (#3-#14), their starts
+     * 3.2-10.6 s where TV's were 2.6-3.7 s.<br/>
+     * Whenever the refusal before was: only one in the last 10 min counted, and a client that refused every video it was given stayed
+     * the run's while the videos came farther apart. KWBGDHPX #86-#98, #123-#127: TV_SAMSUNG's DASH refused five videos in 4 h, three
+     * of them 70 min apart, each moved alone after 3.3 s, and the run left it only at two within 6 min (#99-#101, #128-#130). A video
+     * that plays on the client ends its row (see onPlay). Not a client the video was moved to by a fix (see
+     * VideoLoaderController#isMovedForVideo): the run's client didn't refuse it, and stays; the video moves on.
      *
      * @return whether a client was picked for the video
      */
@@ -4528,13 +4964,17 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             return false;
         }
 
-        long nowMs = SystemClock.elapsedRealtime();
         boolean isSameVideo = video.videoId.equals(mForbiddenVideoId);
-        boolean isOtherVideoRefused = !isSameVideo && client.equals(mForbiddenClient) && nowMs - mForbiddenMs <= FORBIDDEN_WINDOW_MS;
+        String refusedBefore = mRefusedNeverPlayed.put(client, video.videoId);
+        boolean isOtherVideoRefused = refusedBefore != null && !refusedBefore.equals(video.videoId)
+                && !mVideoLoaderController.isMovedForVideo();
         mForbiddenPicks = isSameVideo ? mForbiddenPicks + 1 : 1;
-        mForbiddenClient = client;
         mForbiddenVideoId = video.videoId;
-        mForbiddenMs = nowMs;
+
+        if (isOtherVideoRefused) {
+            // Why the run's client moves: the video it refused before this one
+            failure.detail("clientRefusedBefore", refusedBefore);
+        }
 
         if (isOtherVideoRefused || mForbiddenPicks > MAX_FORBIDDEN_PICKS) {
             return false;
@@ -4563,7 +5003,15 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         failure.action("forbidden_stop");
         mForbiddenPicks = 0;
         mForbiddenVideoId = null;
-        mForbiddenClient = null;
+        // The video's, not its clients': their refusals of it say nothing of the next video's (see applyForbiddenClientPick)
+        Video refused = getVideo();
+
+        for (Iterator<String> it = mRefusedNeverPlayed.values().iterator(); refused != null && it.hasNext(); ) {
+            if (it.next().equals(refused.videoId)) {
+                it.remove();
+            }
+        }
+
         Context context = getContext();
 
         if (context == null) {
@@ -4577,6 +5025,61 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             getPlayer().setPlayWhenReady(false);
             // In place of the error's title: what the user can do about it, kept when the video's details come again (see
             // releaseStopTitle)
+            holdStopTitle(message);
+            getPlayer().showProgressBar(false);
+            // The title is seen only with the controls
+            getPlayer().showOverlay(true);
+        }
+    }
+
+    /**
+     * The media is protected (DRM): "Media requires a DrmSessionManager", thrown by a renderer given a format with DRM data and no
+     * keys to play it with (see MediaCodecRenderer#onInputFormatChanged). By its text, in the error or its causes.
+     */
+    @VisibleForTesting
+    static boolean isProtectedMedia(@Nullable Throwable error) {
+        int depth = 0;
+
+        for (Throwable cause = error; cause != null && depth < 10; cause = cause.getCause(), depth++) {
+            String message = cause.getMessage();
+
+            if (message != null && message.contains(PROTECTED_MEDIA_ERROR)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * The video's media is protected (see isProtectedMedia), e.g. a film to rent or buy: the app has no keys for it, on any client and
+     * in any format, its AVC too. No fallback format, no reload, nothing more is tried for it: the user is told it can't be played
+     * here, as a video stopped at the attestation wall is told (see stopAtAttestationWall). KWBGDHPX #1, #2, #67, #68: two films went
+     * temp_video_avc > reload_video 11 times in 15 s and 14 times in 17 s, till the user left. A card's preview ends without a word.
+     */
+    private void stopProtectedMedia(PlayerFailure failure) {
+        failure.action("protected_stop");
+        // One asked for before this (e.g. the reload of its first failure) would only fail the same way
+        mVideoLoaderController.cancelPendingFixes();
+
+        if (isEmbedPlayer() && getPlayer() != null) {
+            failure.action("finish_embed");
+            getPlayer().finish();
+            return;
+        }
+
+        Context context = getContext();
+
+        if (context == null) {
+            return;
+        }
+
+        String message = context.getString(R.string.msg_protected_media);
+        MessageHelpers.showLongMessage(context, message);
+
+        if (getPlayer() != null) {
+            getPlayer().setPlayWhenReady(false);
+            // In place of the error's title, kept when the video's details come again (see releaseStopTitle)
             holdStopTitle(message);
             getPlayer().showProgressBar(false);
             // The title is seen only with the controls
@@ -4722,6 +5225,12 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         String errorMessage = errorTitle + "\n" + errorShown;
         Log.e(TAG, errorTitle + "\n" + errorContent);
 
+        // Protected media: the video's, whatever its format or client. Before anything is tried for it (see stopProtectedMedia).
+        if (isProtectedMedia(error)) {
+            stopProtectedMedia(failure);
+            return;
+        }
+
         if (applyNetworkDownWait(error, failure)) {
             return;
         }
@@ -4819,6 +5328,11 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
                     mVideoLoaderController.onClientRefused(mVideoLoaderController.getFormatClient());
                 }
 
+                // Its wall lap goes on, and there's no client left to move it to: it stops here (see applyWallLapEnd)
+                if (applyWallLapEnd(failure)) {
+                    return;
+                }
+
                 // The stream fails instantly if nParam isn't correct.
                 // Note, nParam generation strictly tied to the client but some reported that OkHttp could help.
                 // The next client for this video first: one refusal moved every video after it (see applyForbiddenClientPick). The
@@ -4834,6 +5348,9 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
                 }
 
                 showMessage = true;
+            } else if (applyPreparedRefusalFix(error, failure)) {
+                // Its fix was picked when the segment was refused, and its formats fetched since: reloaded with them there
+                return;
             } else if (applySabrRefusedRefetch(error, failure)) {
                 // Response code: 401, 403 of SABR
                 Log.d(TAG, "SABR refused a request of a video that played: its player response fetched again");
@@ -5173,6 +5690,10 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
      * 30 s); or each one asked for a sign-in, the client a video played on minutes ago too (see isSignInRefusedByPlayingClient). A bot
      * check (a sign-in asked for not for the age, of every video) or an upcoming stream isn't one of them, nor an UNPLAYABLE while a
      * client tried didn't answer (e.g. it couldn't connect, N888ND4C #25-#36): that one may play it.
+     * <p>
+     * One not played in the request's country (see ClientAttempts.Attempt#regionBlocked) is told so: region_blocked for an unplayable or
+     * gone one, age_gated_region_blocked when it's age gated too (21ex9zU6iWg: WEB_EMBED's age gate, ten clients' "not available in
+     * your country", read as age_gated only). Whether it's lasting is decided as without it.
      *
      * @param playedClient the client a video played on lately (see getPlayedClient), null for none
      */
@@ -5185,6 +5706,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
 
         boolean isAgeGated = false;
         boolean isLoginRequired = false;
+        boolean isRegionBlocked = false;
 
         for (ClientAttempts.Attempt attempt : attempts) {
             if (attempt.members) {
@@ -5193,12 +5715,30 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
 
             isAgeGated |= attempt.ageGated;
             isLoginRequired |= !attempt.ageGated && STATUS_LOGIN_REQUIRED.equals(attempt.status);
+            isRegionBlocked |= attempt.regionBlocked;
         }
 
         if (isAgeGated) {
-            return isLoginRequired ? null : LASTING_AGE_GATED;
+            if (isLoginRequired) {
+                return null;
+            }
+
+            return isRegionBlocked ? LASTING_AGE_GATED + "_" + LASTING_REGION_BLOCKED : LASTING_AGE_GATED;
         }
 
+        String cause = getLastingRefusal(attempts, playedClient, isLoginRequired);
+
+        return isRegionBlocked && (LASTING_UNPLAYABLE.equals(cause) || LASTING_GONE.equals(cause)) ? LASTING_REGION_BLOCKED : cause;
+    }
+
+    /**
+     * Of one not age gated nor a members' one (see getLastingCause): sign_in, unplayable or gone, null when it may play
+     *
+     * @param isLoginRequired a client asked for a sign-in not for the age
+     */
+    @Nullable
+    private static String getLastingRefusal(List<ClientAttempts.Attempt> attempts, @Nullable String playedClient,
+                                            boolean isLoginRequired) {
         if (isLoginRequired && isSignInRefusedByPlayingClient(attempts, playedClient)) {
             return LASTING_SIGN_IN;
         }
@@ -5763,6 +6303,52 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
     }
 
     /**
+     * Of a live stream's stall, after FormatAttempts#addStallDetails: how far behind the end of its window the playback is
+     * (liveEndBehindMs), how far behind it its video is loaded to (liveLoadBehindMs: where its last segment loaded ends), and how much
+     * video the loads still in flight have brought past that (inFlightVideoMs: what the video track has buffered past the position, see
+     * VideoBuffer, less what its loads that finished cover). A request held at the stream's head and one that crawls behind it read
+     * alike by their bytes: XZ10DNFN #1's response, 16.8 s in flight at 563 kbps, was 16 s behind the end with 12 s of media there
+     * to send, PTVE2AZS #1's 6.2 s in flight was 4 s behind it, and neither record said so. The health failure's own durationMs is the
+     * player's window (48 h of SABR), not the stream's end.
+     */
+    private void addLiveStallDetails(PlayerFailure failure, long positionMs) {
+        if (!isLiveStream()) {
+            return;
+        }
+
+        long liveEndMs = getPlayer().getDurationMs();
+
+        if (liveEndMs <= 0 || positionMs < 0) {
+            return;
+        }
+
+        long behindMs = liveEndMs - positionMs;
+        failure.detail("liveEndBehindMs", behindMs);
+        Object loadedAhead = failure.getDetail("videoLoadedAheadMs");
+
+        if (!(loadedAhead instanceof Number)) {
+            return;
+        }
+
+        long loadedAheadMs = ((Number) loadedAhead).longValue();
+        failure.detail("liveLoadBehindMs", behindMs - loadedAheadMs);
+        long bufferedAheadMs = VideoBuffer.getAheadMs();
+
+        if (bufferedAheadMs >= 0) {
+            failure.detail("inFlightVideoMs", Math.max(0, bufferedAheadMs - Math.max(0, loadedAheadMs)));
+        }
+    }
+
+    /**
+     * A live stream that goes on, in a player: not one that ended
+     */
+    private boolean isLiveStream() {
+        Video video = getVideo();
+
+        return getPlayer() != null && video != null && video.isLive && !video.isLiveEnd;
+    }
+
+    /**
      * A live stream played LIVE_BEHIND_HEAD_MS or more behind the end of its window, its server not telling of a wait for the head lately
      * (see LiveHeadWaits): what it loads is there already
      */
@@ -5777,6 +6363,27 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         long positionMs = getPlayer().getPositionMs();
 
         return durationMs > 0 && positionMs >= 0 && durationMs - positionMs >= LIVE_BEHIND_HEAD_MS
+                && LiveHeadWaits.countWithin(LIVE_HEAD_WAIT_WINDOW_MS) == 0;
+    }
+
+    /**
+     * A live stream whose video is loaded no further than the playhead (the stall's videoLoadedAheadMs, see
+     * FormatAttempts#addStallDetails: where its last segment loaded ends), its server not telling of a wait for the head lately (see
+     * LiveHeadWaits). The playhead is behind the end of the stream, so what it waits for was made already, however near the end it
+     * plays: its loads aren't paced by the stream, and ones slower than it plays are the connection's (see onHealthFailure). Not one
+     * loaded past the playhead: PTVE2AZS #1, played 4 s behind its end with 1.7 s of video loaded ahead, waited for the stream itself,
+     * and nothing lower comes sooner. False when where the video is loaded to isn't known.
+     */
+    private boolean isLiveLoadedBehindPlayhead(PlayerFailure failure) {
+        Video video = getVideo();
+
+        if (getPlayer() == null || video == null || !video.isLive || video.isLiveEnd) {
+            return false;
+        }
+
+        Object loadedAheadMs = failure.getDetail("videoLoadedAheadMs");
+
+        return loadedAheadMs instanceof Number && ((Number) loadedAheadMs).longValue() <= 0
                 && LiveHeadWaits.countWithin(LIVE_HEAD_WAIT_WINDOW_MS) == 0;
     }
 
@@ -6506,6 +7113,23 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
     private void onCrawlReload(Video video) {
         mCrawlReloadVideoId = video.videoId;
         mCrawlReloadMs = SystemClock.elapsedRealtime();
+    }
+
+    /**
+     * Before a stall's reload of a video whose loads crawled, or whose one track's request hangs while the other loads: the reload
+     * doesn't go to the server they were asked of (see VideoLoaderController#leaveCrawlingServer). F5D7BVNY: all 20 of its stalls'
+     * reloads opened from the cached formats, the 14 on TV on the same first server (#2, #45, #54-#57), at 83-640 kbps, while the
+     * user's own client picks got servers that answered at 8-39 Mbps the same minute. Told with the stall: leftServer, the number of
+     * the server left, and leftServerBy, how (see VideoLoaderController#LEFT_BY_NEXT_HOST).
+     */
+    private void leaveCrawlingServer(PlayerFailure failure) {
+        int server = FormatAttempts.getHostNumber(FormatAttempts.getLastHost());
+        String leftBy = mVideoLoaderController.leaveCrawlingServer();
+
+        if (leftBy != null) {
+            failure.detail("leftServer", server > 0 ? server : null);
+            failure.detail("leftServerBy", leftBy);
+        }
     }
 
     /**

@@ -214,6 +214,7 @@
   <string name="msg_applying">Tillämpar %s …</string>
   <string name="msg_done">Klart</string>
   <string name="msg_live_no_media">%s har inget att spela upp den här livesändningen med. Provar en annan klient…</string>
+  <string name="msg_live_head_switch">Livesändningens server svarade inte: %s. Provar en annan klient…</string>
   <string name="msg_live_head_wait">Livesändningen skickar ingen video just nu. Väntar…</string>
   <string name="msg_live_no_rewind">Den här livesändningen kan inte spolas tillbaka</string>
   <string name="msg_subtitles_original_for_video">De översatta undertexterna lästes inte in, så originalundertexterna visas för den här videon.</string>
@@ -373,6 +374,7 @@
   <string name="msg_player_error">Ett spelarfel uppstod: %s. Uppspelningen startas om …</string>
   <string name="msg_device_refuses_audio">Enheten vägrar spela upp ljud. Starta om enheten för att åtgärda det.</string>
   <string name="msg_attestation_sign_in">YouTube stoppade den här videon på alla klienter för att kontrollera att du inte är en bot. Logga in för att spela den.</string>
+  <string name="msg_protected_media">Den här videon är DRM-skyddad och kan inte spelas upp i den här appen.</string>
   <string name="msg_refused_on_every_client">YouTube nekade den här videon på alla klienter som provades: %s. Försök igen senare.</string>
   <string name="msg_servers_unreachable">Den här videons servrar går inte att nå från det här nätverket just nu. Försöker igen…</string>
   <string name="msg_too_slow_for_format">Anslutningen (%s) är för långsam för den valda kvaliteten. Välj en lägre för att spela den.</string>

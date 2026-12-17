@@ -192,6 +192,7 @@
   <string name="msg_applying">Прилагане %s…</string>
   <string name="msg_done">Завършен</string>
   <string name="msg_live_no_media">%s няма с какво да пусне това предаване на живо. Опитва се друг клиент…</string>
+  <string name="msg_live_head_switch">Сървърът на предаването на живо не отговори: %s. Опитва се друг клиент…</string>
   <string name="msg_live_head_wait">Предаването на живо не изпраща видео в момента. Изчакване…</string>
   <string name="msg_live_no_rewind">Това предаване на живо не може да се превърта назад</string>
   <string name="msg_subtitles_original_for_video">Преведените субтитри не се заредиха, затова за това видео са показани оригиналните.</string>
@@ -350,6 +351,7 @@
   <string name="msg_player_error">Възникна грешка в плеъра %s. Рестартиране на възпроизвеждането…</string>
   <string name="msg_device_refuses_audio">Устройството отказва да възпроизвежда звук. Рестартирайте устройството, за да го поправите.</string>
   <string name="msg_attestation_sign_in">YouTube спря това видео на всички клиенти, за да провери, че не сте бот. Влезте в профила си, за да го пуснете.</string>
+  <string name="msg_protected_media">Това видео е защитено с DRM и не може да се възпроизведе в това приложение.</string>
   <string name="msg_refused_on_every_client">YouTube отказа това видео на всички изпробвани клиенти: %s. Опитайте отново по-късно.</string>
   <string name="msg_servers_unreachable">Сървърите на това видео не са достъпни от тази мрежа в момента. Нов опит…</string>
   <string name="msg_too_slow_for_format">Връзката (%s) е твърде бавна за избраното качество. Изберете по-ниско, за да го пуснете.</string>

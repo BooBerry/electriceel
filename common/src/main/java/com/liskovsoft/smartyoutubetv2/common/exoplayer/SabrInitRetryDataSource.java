@@ -13,6 +13,7 @@ import com.google.android.exoplayer2.upstream.DataSource;
 import com.google.android.exoplayer2.upstream.DataSpec;
 import com.google.android.exoplayer2.upstream.Loader;
 import com.google.android.exoplayer2.upstream.TransferListener;
+import com.liskovsoft.googlecommon.common.helpers.ConnectionErrors;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.InitResends;
 
@@ -28,14 +29,15 @@ import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
 
 /**
- * A SABR init request whose first try hasn't answered in a while is sent again at once on another connection, and the first one is left
- * to end on its own, closed unread. A3SA0W4B: 11 of 21 starts waited for both init chunks of a first connection that never answered
- * till it timed out (8 s, Cronet's open timeout), where the try after it answered in 2.7 s and the next connections in 0.25 s. Answered
- * is its first bytes, not its headers: on Cronet's HTTP/3 the headers came in 13 ms and the body was held 8 s (98JSRGK2 H99ONpx4W68,
- * 63PNQNKW Mw8c9XSM7Iw: "response 13 ms, then 8.0 s for 0 KB"), so the first try reads them ahead (see Attempt#run).<br/>
- * Not a hedge (see HedgedDataSource): SABR's requests carry the stream's state, so one answer is read, never two. The second try is the
- * one the loader makes after a timeout, made sooner, and not counted as a failure of the load. Only a request's first try is cut short:
- * the second has the engine's timeouts.<br/>
+ * A SABR init request whose first try hasn't answered in a while is sent again at once on another connection, and the one of the two
+ * that answers first is read: the other is left to end on its own, closed unread. A3SA0W4B: 11 of 21 starts waited for both init chunks
+ * of a first connection that never answered till it timed out (8 s, Cronet's open timeout), where the try after it answered in 2.7 s
+ * and the next connections in 0.25 s. Answered is its first bytes, not its headers: on Cronet's HTTP/3 the headers came in 13 ms and
+ * the body was held 8 s (98JSRGK2 H99ONpx4W68, 63PNQNKW Mw8c9XSM7Iw: "response 13 ms, then 8.0 s for 0 KB"), so each try reads them
+ * ahead (see Attempt#run).<br/>
+ * SABR's requests carry the stream's state, so one answer is read, never two: both tries ask the same, and the one not read is dropped
+ * whole. The second try is the one the loader makes after a timeout, made sooner, and not counted as a failure of the load. Only a
+ * request's first try is cut short: the second has the engine's timeouts.<br/>
  * A first try with no headers, no connection or one stuck in TLS, is sent again on the stream's next host (see SabrNextHost), which the
  * stream's next requests go to as well: on the same host it hung as the first did (GCGHXXNM lU4CBJN8QJc and F9roB6vIFBw: server 1 dead,
  * server 2 answered in 92-137 ms). So is an init whose headers came and its body was held: the same host held the try after it too
@@ -47,8 +49,13 @@ import java.util.concurrent.TimeUnit;
  * called 21 s in). Its first bytes, not all of it: a media response's body takes long when it's large, its start doesn't (8JH4YXGS
  * fnM715jBiUg: a start's first audio and video chunks had their headers in 12-21 ms on HTTP/3, then "4.0 s for 0 KB", and the start
  * never played).<br/>
- * A first try cut short that answered after all, before the second did, says the network is slow, not stuck: no try is cut short for a
- * while then (see #sCutsOffUntilMs).
+ * A first try sent again that answers after all, before the second does, is the one read, and says the network is slow, not stuck: the
+ * first tries are waited for longer for a while (see AdaptiveReadTimeout#onInitRetryTooSoon). Before, its answer was dropped and the
+ * second waited for, and no try was cut short for 10 minutes after: WE0VWJ64 12-16 13:44:22 had a video init's first try answer 0.9 s
+ * after it was sent again, and the start waited 8.0 s for the second, which never answered; four of its starts sat 8.0 s on a request
+ * that wasn't sent again at all.<br/>
+ * A request that times out and wasn't sent again says why in the start's record, and an init request's host gets a spare connection
+ * for the track's first media request (see #openSpare).
  */
 final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver {
     private static final String TAG = SabrInitRetryDataSource.class.getSimpleName();
@@ -60,24 +67,27 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
      * Read ahead of a first try's body, for its first bytes to have come: the init responses are 2-3 KB
      */
     private static final int PEEK_BYTES = 4_096;
-    /**
-     * How long no first try is cut short once one that was cut answered before the try after it (see Cut#onFirstEnded)
-     */
-    static final long CUTS_OFF_MS = 10 * 60_000;
     private static final ExecutorService sExecutor = Executors.newCachedThreadPool(runnable -> {
         Thread thread = new Thread(runnable, "SabrInitOpen");
         thread.setDaemon(true);
         return thread;
     });
-    /**
-     * Elapsed realtime till which no first try is cut short, 0 for none
-     */
-    private static volatile long sCutsOffUntilMs;
     private final DataSource.Factory mFactory;
     private final long mFirstTryMs;
+    /**
+     * Makes the spare connections (see #openSpare), null for none
+     */
+    @Nullable
+    private final SpareConnection mSpare;
+    /**
+     * The host the last spare connection was made to, null for none yet
+     */
+    @Nullable
+    private String mSpareHost;
     private final List<TransferListener> mListeners = new ArrayList<>();
     /**
-     * Opened for every request: replaced when a first try cut short is still opening on its thread (see #replacePrimary)
+     * Opened for every request: the second try's source once that's the one read, and a new one when a cancelled load's tries are
+     * still opening on their threads (see #replacePrimary)
      */
     private DataSource mPrimary;
     /**
@@ -86,7 +96,7 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
     @Nullable
     private DataSource mOpened;
     /**
-     * The first try opened, with the first bytes of its body read ahead, till they're read: null for none
+     * The try that's read, with the first bytes of its body read ahead, till they're read: null for none
      */
     @Nullable
     private Attempt mPeeked;
@@ -98,24 +108,45 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
     @Nullable
     private volatile SabrNextHost mNextHost;
 
-    private SabrInitRetryDataSource(DataSource.Factory factory, long firstTryMs) {
+    /**
+     * Makes a connection to a host ahead of the request that will want one (see #openSpare)
+     */
+    interface SpareConnection {
+        /**
+         * Never blocks, never throws for what the network does. On the load's thread.
+         *
+         * @param requestUri of the init request it's made beside: its host is the one to connect to
+         */
+        void open(Uri requestUri);
+    }
+
+    private SabrInitRetryDataSource(DataSource.Factory factory, long firstTryMs, @Nullable SpareConnection spare) {
         mFactory = factory;
         mFirstTryMs = firstTryMs;
+        mSpare = spare;
         mPrimary = factory.createDataSource();
     }
 
     static DataSource.Factory wrap(DataSource.Factory factory) {
-        return () -> new SabrInitRetryDataSource(factory, FIRST_TRY_MS);
+        return wrap(factory, null);
+    }
+
+    /**
+     * @param spare makes a spare connection beside each init request (see #openSpare), null for none: an engine whose connection
+     * survives an answer cut short, or whose pool isn't known
+     */
+    static DataSource.Factory wrap(DataSource.Factory factory, @Nullable SpareConnection spare) {
+        return () -> new SabrInitRetryDataSource(factory, FIRST_TRY_MS, spare);
     }
 
     @VisibleForTesting
     static DataSource create(DataSource.Factory factory, long firstTryMs) {
-        return new SabrInitRetryDataSource(factory, firstTryMs);
+        return new SabrInitRetryDataSource(factory, firstTryMs, null);
     }
 
     @VisibleForTesting
-    static void resetCutsOff() {
-        sCutsOffUntilMs = 0;
+    static DataSource create(DataSource.Factory factory, long firstTryMs, @Nullable SpareConnection spare) {
+        return new SabrInitRetryDataSource(factory, firstTryMs, spare);
     }
 
     @Override
@@ -133,30 +164,39 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
     public long open(DataSpec dataSpec) throws IOException {
         boolean isInit = isInitRequest(dataSpec);
 
-        if (!(isInit || isAfterSeekRequest(dataSpec)) || SystemClock.elapsedRealtime() < sCutsOffUntilMs) {
+        if (!(isInit || isAfterSeekRequest(dataSpec))) {
             mOpened = mPrimary;
-            return mPrimary.open(dataSpec);
+            long sentMs = SystemClock.elapsedRealtime();
+
+            try {
+                return mPrimary.open(dataSpec);
+            } catch (IOException e) {
+                // Not one that's sent again: said with its timeout, which otherwise reads as one that should have been
+                tellNotResent(e, sentMs, InitResends.REASON_NOT_FIRST);
+                throw e;
+            }
+        }
+
+        if (isInit) {
+            tellRedirectFollowed(dataSpec);
+            openSpare(dataSpec);
         }
 
         BlockingQueue<Attempt> finished = new LinkedBlockingQueue<>();
-        Cut cut = new Cut();
         // Its answer is its first bytes, not its headers (see the class's)
-        Attempt first = Attempt.start(mPrimary, dataSpec, finished, cut, /* peeks= */ true);
+        Attempt first = Attempt.start(mPrimary, dataSpec, finished);
         Attempt done;
 
-        // Fitted to the path: twice its answers' time when that's longer (see AdaptiveReadTimeout#getInitRetryMs)
+        // Fitted to the path: twice its answers' time when that's longer, or what a first try cut too soon asked for (see
+        // AdaptiveReadTimeout#getInitRetryMs)
         long firstTryMs = AdaptiveReadTimeout.getInitRetryMs(mFirstTryMs);
 
         try {
             done = finished.poll(firstTryMs, TimeUnit.MILLISECONDS);
         } catch (InterruptedException e) {
             // The load was cancelled (e.g. a seek): the first try closes when it ends, and its answer says nothing of the network
-            cut.onCancelled();
             first.cancel();
-            replacePrimary();
-            mOpened = null;
-            Thread.currentThread().interrupt();
-            throw new InterruptedIOException();
+            throw onCancelled();
         }
 
         // Its answer, or its failure (e.g. a 403), in time: as the source's own open. Its source is closed by the caller either way.
@@ -168,10 +208,12 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
             }
 
             if (done.error != null) {
+                // The engine gave up on it before the wait for it ended (e.g. its 4 s against a wait fitted to a slow path)
+                tellNotResent(done.error, first.startMs, "timed out before its wait of " + firstTryMs + " ms");
                 throw done.error;
             }
 
-            mPeeked = done.peeks ? done : null;
+            mPeeked = done;
             mPeekedOffset = 0;
 
             return done.length;
@@ -185,35 +227,144 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
                 isOpened ? "headers came, no body" : "no headers",
                 nextUrl != null ? "on the next host, " + secondSpec.uri.getHost() : "on another connection");
 
-        if (nextUrl != null) {
-            cut.onMoved(dataSpec.uri.toString());
-        }
-
         // A row of the start's (see InitResends): on the load's thread, which names the load
         String nextHost = nextUrl != null ? secondSpec.uri.getHost() : null;
-        cut.onResent(InitResends.onResent(Loader.getCurrentLoadable(), firstTryMs, isOpened, nextHost));
+        InitResends.Resend resend = InitResends.onResent(Loader.getCurrentLoadable(), firstTryMs, isOpened, nextHost);
 
-        first.abandon();
-        replacePrimary();
-        mOpened = mPrimary;
-        long length;
+        // Both go on from here, each on a source and a thread of its own, and the one that answers first is read (see the class's)
+        Attempt second = Attempt.start(newSource(), secondSpec, finished);
+        Attempt answered;
 
         try {
-            length = mPrimary.open(secondSpec);
-        } catch (IOException | RuntimeException e) {
-            // The load cancelled meanwhile (e.g. a seek, the loader interrupts its thread): the first try's answer says nothing either,
-            // and its open, still waiting, is ended as on a cancel before (see Attempt#cancel)
-            if (Thread.currentThread().isInterrupted()) {
-                cut.onCancelled();
-                first.cancel();
-            }
-
-            throw e;
+            answered = awaitAnswer(second, finished);
+        } catch (InterruptedException e) {
+            // The load cancelled meanwhile (e.g. a seek, the loader interrupts its thread): neither answer says anything, and their
+            // opens, still waiting, are ended (see Attempt#cancel)
+            first.cancel();
+            second.cancel();
+            throw onCancelled();
         }
 
-        cut.onSecondOpened();
+        if (answered == first) {
+            // Slow, not stuck: its answer is the one there is. The try sent again ends on its own, closed unread.
+            second.abandon();
+            mOpened = mPrimary;
+            long answeredMs = first.getEndedAfterMs();
+            Log.d(TAG, "The first try answered after %s ms, before the one sent again: read, and the next ones are waited for longer",
+                    answeredMs);
+            AdaptiveReadTimeout.onInitRetryTooSoon(answeredMs);
+            resend.onFirstAnswered();
 
-        return length;
+            if (nextUrl != null) {
+                // Its host answers, slowly: the move marked its media network failed (see SabrCdnSelector#maybeAdvance), and the next
+                // playbacks of this run don't skip it for half an hour (the stream stays where it moved)
+                GoogleVideoHosts.clearNetworkFailed(dataSpec.uri.toString());
+            }
+
+            mPeeked = first;
+            mPeekedOffset = 0;
+
+            return first.length;
+        }
+
+        // The second's answer, or its failure, as its source's own open. The first ends on its own, closed unread: the next requests go
+        // to the second's source, which no other thread uses any more.
+        first.abandon();
+        mPrimary = second.source;
+        mOpened = mPrimary;
+
+        if (second.runtimeError != null) {
+            throw second.runtimeError;
+        }
+
+        if (second.error != null) {
+            throw second.error;
+        }
+
+        mPeeked = second;
+        mPeekedOffset = 0;
+
+        return second.length;
+    }
+
+    /**
+     * Of a request sent again: the first try when it answers before the second ends, else the second, answered or failed. A first try
+     * that fails meanwhile says nothing more: it's closed, and the second is waited for.
+     */
+    private static Attempt awaitAnswer(Attempt second, BlockingQueue<Attempt> finished) throws InterruptedException {
+        while (true) {
+            Attempt ended = finished.take();
+
+            if (ended == second || ended.isAnswered()) {
+                return ended;
+            }
+
+            ended.abandon();
+        }
+    }
+
+    /**
+     * The load was cancelled while its tries went on: their sources close when they end (see Attempt#cancel), and the next request gets
+     * one of its own
+     */
+    private InterruptedIOException onCancelled() {
+        replacePrimary();
+        mOpened = null;
+        Thread.currentThread().interrupt();
+
+        return new InterruptedIOException();
+    }
+
+    /**
+     * A request that timed out and wasn't sent again, told to the start's record with why (see InitResends#onNotResent): WE0VWJ64's four
+     * starts that sat 8.0 s on one request had only "timed out" in their rows, and nothing told whether it wasn't one that's sent again,
+     * or the re-sends were off. Only a load's own (not e.g. a segment asked for ahead, see SabrLivePrefetcher).
+     *
+     * @param sentMs when it was made (elapsed realtime)
+     */
+    private static void tellNotResent(IOException e, long sentMs, String reason) {
+        Loader.Loadable loadable = Loader.getCurrentLoadable();
+
+        if (loadable != null && ConnectionErrors.TIMED_OUT.equals(ConnectionErrors.describe(e))) {
+            InitResends.onNotResent(loadable, SystemClock.elapsedRealtime() - sentMs, reason);
+        }
+    }
+
+    /**
+     * The stream was started on its other host for the redirects its first network made lately (see SabrCdnSelector): told with its
+     * first request, a row of the start's
+     */
+    private static void tellRedirectFollowed(DataSpec dataSpec) {
+        GoogleVideoHosts.Redirected followed = GoogleVideoHosts.pollRedirectFollowed(dataSpec.uri.toString());
+
+        if (followed != null) {
+            InitResends.onRedirectFollowed(Loader.getCurrentLoadable(), dataSpec.uri.getHost(), followed.fromNetwork, followed.agoMs);
+        }
+    }
+
+    /**
+     * A spare connection to the init request's host, made while the request goes on: the track's first media request finds it in the
+     * pool. The init answer is cut at its init segment (see SabrExtractorInput), and an HTTP/1.1 connection whose answer isn't read to
+     * its end is dropped (OkHttp reads on for 100 ms at most), so the first media request made a new one: 84-340 ms a track on
+     * 4PPT8PRE's VPN (starts 16:54:46, 16:55:59, 23:32:55, 23:46:47), 83-86 ms on PQY6RA3A's, each start. Once a host: this source is
+     * one track's of one playback. Not while new connections are slow: the init answer is read whole then, and its connection kept
+     * (see AdaptiveReadTimeout#isConnectSlow).
+     */
+    private void openSpare(DataSpec dataSpec) {
+        String host = dataSpec.uri.getHost();
+
+        if (mSpare == null || host == null || host.equalsIgnoreCase(mSpareHost) || AdaptiveReadTimeout.isConnectSlow()) {
+            return;
+        }
+
+        mSpareHost = host;
+
+        try {
+            mSpare.open(dataSpec.uri);
+        } catch (RuntimeException e) {
+            // The first media request makes its own, as before
+            Log.e(TAG, "No spare connection to %s: %s", host, e.getMessage());
+        }
     }
 
     @Override
@@ -277,11 +428,20 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
      * threads (it closes itself when it ends, see Attempt#abandon)
      */
     private void replacePrimary() {
-        mPrimary = mFactory.createDataSource();
+        mPrimary = newSource();
+    }
+
+    /**
+     * A source of its own for a try, told what the first one is (see #addTransferListener)
+     */
+    private DataSource newSource() {
+        DataSource source = mFactory.createDataSource();
 
         for (TransferListener listener : mListeners) {
-            mPrimary.addTransferListener(listener);
+            source.addTransferListener(listener);
         }
+
+        return source;
     }
 
     /**
@@ -319,73 +479,15 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
     }
 
     /**
-     * A first try cut short, and the second's open: when the first answers before the second, cutting it was the wrong call
-     */
-    private static final class Cut {
-        private boolean mIsSecondOpened;
-        private boolean mIsCancelled;
-        /**
-         * The first try's URL, when the second went to the stream's next host: the move marked its media network failed (see
-         * SabrCdnSelector#maybeAdvance)
-         */
-        @Nullable
-        private String mMovedFromUrl;
-        /**
-         * The start's row of it (see InitResends), told when the first answered first
-         */
-        @Nullable
-        private InitResends.Resend mResend;
-
-        synchronized void onMoved(String firstUrl) {
-            mMovedFromUrl = firstUrl;
-        }
-
-        synchronized void onResent(InitResends.Resend resend) {
-            mResend = resend;
-        }
-
-        synchronized void onSecondOpened() {
-            mIsSecondOpened = true;
-        }
-
-        synchronized void onCancelled() {
-            mIsCancelled = true;
-        }
-
-        /**
-         * On the first try's thread, once it ended, cut short or not
-         */
-        synchronized void onFirstEnded(boolean isAnswered, boolean isAbandoned) {
-            if (!isAnswered || !isAbandoned || mIsSecondOpened || mIsCancelled) {
-                return;
-            }
-
-            Log.d(TAG, "A request cut short answered before the one sent again: none cut short for %s ms", CUTS_OFF_MS);
-            sCutsOffUntilMs = SystemClock.elapsedRealtime() + CUTS_OFF_MS;
-
-            if (mResend != null) {
-                mResend.onFirstAnswered();
-            }
-
-            if (mMovedFromUrl != null) {
-                // Its host answers, slowly: the next playbacks of this run don't skip it for half an hour (the stream stays where it
-                // moved)
-                GoogleVideoHosts.clearNetworkFailed(mMovedFromUrl);
-            }
-        }
-    }
-
-    /**
      * A source's open on a thread of its own, told as the load's (see Loader#getCurrentLoadable: the connections and openings of a start
-     * name their load by it): told to the queue when it ends
+     * name their load by it): told to the queue when it ends. Its answer is its first bytes too, read ahead.
      */
     private static final class Attempt {
         final DataSource source;
         /**
-         * Its answer is its first bytes too, read ahead: else its headers alone
+         * When it was made (elapsed realtime)
          */
-        final boolean peeks;
-        private final Cut mCut;
+        final long startMs;
         @Nullable
         private final Loader.Loadable mLoadable;
         @Nullable
@@ -407,6 +509,10 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
         @Nullable
         IOException peekError;
         private volatile boolean mIsOpened;
+        /**
+         * When it ended (elapsed realtime), told before it's given to the queue
+         */
+        private long mEndedMs;
         private boolean mIsEnded;
         private boolean mIsAbandoned;
         /**
@@ -415,10 +521,9 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
         @Nullable
         private Thread mThread;
 
-        private Attempt(DataSource source, boolean peeks, Cut cut, @Nullable Loader.Loadable loadable, @Nullable Thread loadThread) {
+        private Attempt(DataSource source, @Nullable Loader.Loadable loadable, @Nullable Thread loadThread) {
             this.source = source;
-            this.peeks = peeks;
-            mCut = cut;
+            startMs = SystemClock.elapsedRealtime();
             mLoadable = loadable;
             mLoadThread = loadThread;
         }
@@ -427,8 +532,8 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
          * On the load's thread: its request is the load's, found by its thread when the load is canceled (e.g. OkHttp's call, see
          * CancelableCalls)
          */
-        static Attempt start(DataSource source, DataSpec dataSpec, BlockingQueue<Attempt> finished, Cut cut, boolean peeks) {
-            Attempt attempt = new Attempt(source, peeks, cut, Loader.getCurrentLoadable(), Loader.getCurrentLoadThread());
+        static Attempt start(DataSource source, DataSpec dataSpec, BlockingQueue<Attempt> finished) {
+            Attempt attempt = new Attempt(source, Loader.getCurrentLoadable(), Loader.getCurrentLoadThread());
             sExecutor.execute(() -> attempt.run(dataSpec, finished));
 
             return attempt;
@@ -452,12 +557,10 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
                 mIsOpened = true;
 
                 // Answered is its first bytes too: its headers may come at once and its body be held (see the class's)
-                if (peeks) {
-                    try {
-                        peekLength = source.read(peekBuffer, 0, peekBuffer.length);
-                    } catch (IOException e) {
-                        peekError = e;
-                    }
+                try {
+                    peekLength = source.read(peekBuffer, 0, peekBuffer.length);
+                } catch (IOException e) {
+                    peekError = e;
                 }
             } catch (IOException e) {
                 error = e;
@@ -478,19 +581,17 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
                 Loader.setCurrentLoad(null, null);
             }
 
-            boolean isAbandoned;
+            mEndedMs = SystemClock.elapsedRealtime();
 
             synchronized (this) {
                 mIsEnded = true;
                 mThread = null;
-                isAbandoned = mIsAbandoned;
 
-                if (isAbandoned) {
+                if (mIsAbandoned) {
                     closeQuietly();
                 }
             }
 
-            mCut.onFirstEnded(error == null && runtimeError == null && peekError == null, isAbandoned);
             finished.add(this);
         }
 
@@ -499,6 +600,20 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
          */
         boolean isOpened() {
             return mIsOpened;
+        }
+
+        /**
+         * Of one that ended (taken from the queue): its headers and its first bytes came
+         */
+        boolean isAnswered() {
+            return error == null && runtimeError == null && peekError == null;
+        }
+
+        /**
+         * Of one that ended (taken from the queue): how long after it was made
+         */
+        long getEndedAfterMs() {
+            return Math.max(0, mEndedMs - startMs);
         }
 
         /**

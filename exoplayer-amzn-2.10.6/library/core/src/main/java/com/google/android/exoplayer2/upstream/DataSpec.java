@@ -88,9 +88,10 @@ public final class DataSpec {
    */
   public static final int FLAG_AFTER_SEEK = 1 << 5; // 32
   /**
-   * MOD: a media request whose answer the server sends as fast as the connection goes: a video's, not a live stream's, which its server
-   * may hold at its head (see DefaultSabrChunkSource#maybeWaitForLiveSegment). A source may end one that crawls where it got to, for the
-   * rest to be asked for again (see the app's CrawlCutDataSource).
+   * MOD: a media request whose answer the server sends as fast as the connection goes: a video's, and a SABR live stream's that is
+   * behind its head (see DefaultSabrChunkSource#getMediaRequestFlags). Not a live stream's at its head, which its server may hold (see
+   * DefaultSabrChunkSource#maybeWaitForLiveSegment). A source may end one that crawls where it got to, for the rest to be asked for
+   * again (see the app's CrawlCutDataSource).
    */
   public static final int FLAG_MEDIA_AT_LINE_SPEED = 1 << 6; // 64
 

@@ -13,8 +13,11 @@ import androidx.annotation.VisibleForTesting;
 
 import java.lang.ref.WeakReference;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * What held the main thread longest while a source started: the message the main looper dispatched (its handler and callback) and how
@@ -98,6 +101,24 @@ public final class MainThreadHolds {
     private static long sFormatsLongestMs;
     @Nullable
     private static String sFormatsLongest;
+    /**
+     * Each of those messages in the order they ran, the first FORMATS_EACH_MAX: what it was (see #brief) and its time, e.g.
+     * "Choreographer$FrameHandler Choreographer$FrameDisplayEventReceiver 86 ms". HSF08C05's opens had 10-13 messages ahead of their
+     * formats, 150 ms more since 32.80.9.5, and the count and the longest one didn't say which code posted them.
+     */
+    @VisibleForTesting
+    static final int FORMATS_EACH_MAX = 16;
+    private static final ArrayList<String> sFormatsEach = new ArrayList<>();
+    /**
+     * How long the message the watch began in (the one the engine came up in: the screen's start and resume) ran on from there, -1
+     * while it runs: no message of the queue, and the first part of the formats' wait
+     */
+    private static long sFormatsOwnMs = -1;
+    /**
+     * A message as the looper tells it, its hash codes gone (see #shorten): the handler's class, the callback, the message's what, and
+     * the Rx task found for it (see #onLine)
+     */
+    private static final Pattern MESSAGE = Pattern.compile("^Handler \\((\\S+)\\) (.*): (-?\\d+)( \\((.*)\\))?$", Pattern.DOTALL);
     /**
      * The holds of MIN_HOLD_MS and more that ended this long ago at most are kept (see #getLongestHoldSince): a start's first 10 s of
      * play and the second before them, read once they've played (see ExoPlayerController#maybeAddSpeedDrops), with its buffering and
@@ -428,6 +449,8 @@ public final class MainThreadHolds {
         sFormatsMessages = 0;
         sFormatsLongestMs = 0;
         sFormatsLongest = null;
+        sFormatsEach.clear();
+        sFormatsOwnMs = -1;
         sFormatsFromMs = sClock.now();
 
         try {
@@ -456,8 +479,12 @@ public final class MainThreadHolds {
 
     /**
      * The formats reached the player (told from inside the message that brought them, not counted): the messages that ran before it since
-     * #onFormatsWaiting, e.g. "4 messages before, the longest 85 ms by Handler (android.view.Choreographer$FrameHandler)…". Null when
-     * not watched, or none ran.
+     * #onFormatsWaiting, e.g. "4 messages before, the longest 85 ms by Handler (android.view.Choreographer$FrameHandler)…", then each
+     * one in the order they ran with its time (see sFormatsEach), after how long the message the engine came up in ran on: "; 12 ms
+     * left of the engine's message, then ActivityThread$H 159 3 ms, Choreographer$FrameHandler
+     * Choreographer$FrameDisplayEventReceiver 85 ms, …, 2 more". With none ahead (brought at the queue's front, see
+     * VideoLoaderController#takeFormatInfoObserve): "no messages before, 12 ms left of the engine's message". Null when not watched,
+     * or brought inside the message the watch began in.
      */
     @Nullable
     public static String takeFormatsWait() {
@@ -468,14 +495,55 @@ public final class MainThreadHolds {
         int messages = sFormatsMessages;
         long longestMs = sFormatsLongestMs;
         String longest = sFormatsLongest;
+        long ownMs = sFormatsOwnMs;
+        StringBuilder each = new StringBuilder();
+
+        for (String message : sFormatsEach) {
+            each.append(each.length() > 0 ? ", " : "").append(message);
+        }
+
+        if (messages > sFormatsEach.size()) {
+            each.append(", ").append(messages - sFormatsEach.size()).append(" more");
+        }
+
         stopFormats();
 
         if (messages == 0) {
-            return null;
+            return ownMs >= 0 ? String.format(Locale.US, "no messages before, %d ms left of the engine's message", ownMs) : null;
         }
 
-        return String.format(java.util.Locale.US, "%d message%s before, the longest %d ms by %s", messages, messages == 1 ? "" : "s",
-                longestMs, shorten(longest));
+        return String.format(java.util.Locale.US, "%d message%s before, the longest %d ms by %s; %s%s", messages, messages == 1 ? "" : "s",
+                longestMs, shorten(longest),
+                ownMs >= 0 ? String.format(Locale.US, "%d ms left of the engine's message, then ", ownMs) : "", each);
+    }
+
+    /**
+     * A message by its handler and what it runs, their packages gone: "Choreographer$FrameHandler
+     * Choreographer$FrameDisplayEventReceiver", "ActivityThread$H 159" (no callback: the message's what), "Handler
+     * HandlerScheduler$ScheduledRunnable (VideoLoaderController$$ExternalSyntheticLambda3)" (an Rx task: what it delivers to). As the
+     * looper tells it, without the hash codes, when it reads as neither.
+     */
+    @VisibleForTesting
+    static String brief(@Nullable String message) {
+        String text = shorten(message);
+        Matcher matcher = MESSAGE.matcher(text);
+
+        if (!matcher.matches()) {
+            return text;
+        }
+
+        String callback = matcher.group(2);
+        String rxTask = matcher.group(5);
+
+        return simpleName(matcher.group(1)) + " " + ("null".equals(callback) ? matcher.group(3) : simpleName(callback))
+                + (rxTask != null ? " (" + simpleName(rxTask) + ")" : "");
+    }
+
+    /**
+     * Of a class's name, what follows its package
+     */
+    private static String simpleName(String name) {
+        return name.substring(name.lastIndexOf('.') + 1);
     }
 
     /**
@@ -505,6 +573,8 @@ public final class MainThreadHolds {
         sFormatsMessages = 0;
         sFormatsLongestMs = 0;
         sFormatsLongest = null;
+        sFormatsEach.clear();
+        sFormatsOwnMs = -1;
 
         if (sHandler != null) {
             sHandler.removeCallbacks(sStopFormats);
@@ -559,21 +629,29 @@ public final class MainThreadHolds {
         if (line.startsWith(DISPATCHING)) {
             sDispatchMs = sClock.now();
             sDispatching = line.substring(DISPATCHING.length());
-        } else if (line.startsWith(FINISHED) && sDispatchMs >= 0) {
+        } else if (line.startsWith(FINISHED) && sDispatchMs < 0) {
+            // Of the message a watch began in: the formats' wait begins with what's left of it
+            onFormatsOwnMessageEnded();
+        } else if (line.startsWith(FINISHED)) {
             long heldMs = sClock.now() - sDispatchMs;
             boolean isRxTask = sDispatching != null && sDispatching.contains(MainThreadRxTasks.SCHEDULED_RUNNABLE);
+            boolean isFormatsMessage = sIsFormatsWatching && sDispatchMs >= sFormatsFromMs;
 
             if (heldMs >= MIN_HOLD_MS) {
                 sRecentHolds.addLast(new long[]{sClock.now(), heldMs});
                 pruneRecentHolds(sClock.now());
-                // An Rx task's: which one, as the looper says only Rx's runnable (see MainThreadRxTasks). Only a hold's: it's looked up.
-                String rxTask = isRxTask ? MainThreadRxTasks.takeLast() : null;
+            }
+
+            if (isRxTask) {
+                // An Rx task's: which one, as the looper says only Rx's runnable (see MainThreadRxTasks). Only a hold's and a message's
+                // ahead of the formats (each of those is told, see #takeFormatsWait): it's looked up.
+                String rxTask = heldMs >= MIN_HOLD_MS || isFormatsMessage ? MainThreadRxTasks.takeLast() : null;
 
                 if (rxTask != null) {
                     sDispatching = sDispatching + " (" + rxTask + ")";
+                } else {
+                    MainThreadRxTasks.clearLast();
                 }
-            } else if (isRxTask) {
-                MainThreadRxTasks.clearLast();
             }
 
             if (sIsWatching && sDispatchMs >= sPreparedMs && heldMs > sLongestMs) {
@@ -589,17 +667,33 @@ public final class MainThreadHolds {
                 sScreenLongest = sDispatching;
             }
 
-            if (sIsFormatsWatching && sDispatchMs >= sFormatsFromMs) {
+            if (isFormatsMessage) {
                 sFormatsMessages++;
+
+                if (sFormatsEach.size() < FORMATS_EACH_MAX) {
+                    sFormatsEach.add(brief(sDispatching) + " " + heldMs + " ms");
+                }
 
                 if (heldMs >= sFormatsLongestMs) {
                     sFormatsLongestMs = heldMs;
                     sFormatsLongest = sDispatching;
                 }
+            } else {
+                // Began before the formats' watch (another watch saw it begin)
+                onFormatsOwnMessageEnded();
             }
 
             sDispatchMs = -1;
             sDispatching = null;
+        }
+    }
+
+    /**
+     * The message the formats' watch began in ended (see sFormatsOwnMs): how long it ran on from there, told once
+     */
+    private static void onFormatsOwnMessageEnded() {
+        if (sIsFormatsWatching && sFormatsOwnMs < 0 && sFormatsMessages == 0) {
+            sFormatsOwnMs = Math.max(0, sClock.now() - sFormatsFromMs);
         }
     }
 

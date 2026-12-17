@@ -201,6 +201,7 @@
   <string name="msg_applying">در حال اعمال%s</string>
   <string name="msg_done">انجام شد</string>
   <string name="msg_live_no_media">%s چیزی برای پخش این پخش زنده ندارد. در حال امتحان کلاینت دیگر…</string>
+  <string name="msg_live_head_switch">سرور پخش زنده پاسخ نداد: %s. در حال امتحان کلاینت دیگر…</string>
   <string name="msg_live_head_wait">پخش زنده در حال حاضر ویدیو نمی‌فرستد. در انتظار…</string>
   <string name="msg_live_no_rewind">این پخش زنده را نمی‌توان به عقب برگرداند</string>
   <string name="msg_subtitles_original_for_video">زیرنویس‌های ترجمه‌شده بارگیری نشدند، برای همین زیرنویس‌های اصلی برای این ویدیو نشان داده می‌شوند.</string>
@@ -358,6 +359,7 @@
   <string name="msg_player_error">خطایی در پخش کننده%s رخ داده است. در حال راه‌اندازی مجدد…</string>
   <string name="msg_device_refuses_audio">دستگاه از پخش صدا خودداری می‌کند. برای رفع آن، دستگاه را مجددا راه‌اندازی کنید.</string>
   <string name="msg_attestation_sign_in">یوتیوب این ویدیو را روی همه کلاینت‌ها متوقف کرد تا بررسی کند که ربات نیستید. برای پخش آن وارد شوید.</string>
+  <string name="msg_protected_media">این ویدیو با DRM محافظت شده است و در این برنامه قابل پخش نیست.</string>
   <string name="msg_refused_on_every_client">یوتیوب این ویدیو را روی همه کلاینت‌های امتحان‌شده رد کرد: %s. بعداً دوباره امتحان کنید.</string>
   <string name="msg_servers_unreachable">سرورهای این ویدیو در حال حاضر از این شبکه در دسترس نیستند. تلاش دوباره…</string>
   <string name="msg_too_slow_for_format">اتصال (%s) برای کیفیت انتخاب‌شده خیلی کند است. برای پخش، کیفیت پایین‌تری انتخاب کنید.</string>

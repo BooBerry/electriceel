@@ -197,6 +197,7 @@
   <string name="msg_applying">%s सहेज रहे है</string>
   <string name="msg_done">सफल</string>
   <string name="msg_live_no_media">%s के पास इस लाइव स्ट्रीम को चलाने के लिए कुछ नहीं है। दूसरा क्लाइंट आज़माया जा रहा है…</string>
+  <string name="msg_live_head_switch">लाइव स्ट्रीम के सर्वर ने जवाब नहीं दिया: %s। दूसरा क्लाइंट आज़माया जा रहा है…</string>
   <string name="msg_live_head_wait">लाइव स्ट्रीम अभी वीडियो नहीं भेज रही। इंतज़ार किया जा रहा है…</string>
   <string name="msg_live_no_rewind">इस लाइव स्ट्रीम को पीछे नहीं किया जा सकता</string>
   <string name="msg_subtitles_original_for_video">अनुवादित उपशीर्षक लोड नहीं हुए, इसलिए इस वीडियो के लिए मूल उपशीर्षक दिखाए जा रहे हैं।</string>
@@ -355,6 +356,7 @@
   <string name="msg_player_error">प्लेयर त्रुटि %s हुई,पुनः आरम्भ हो रहा है… </string>
   <string name="msg_device_refuses_audio">डिवाइस ध्वनि चलाने से इनकार कर रहा है। इसे ठीक करने के लिए डिवाइस को पुनः आरंभ करें।</string>
   <string name="msg_attestation_sign_in">YouTube ने यह जाँचने के लिए कि आप बॉट नहीं हैं, यह वीडियो हर क्लाइंट पर रोक दिया। इसे चलाने के लिए साइन इन करें।</string>
+  <string name="msg_protected_media">यह वीडियो DRM से सुरक्षित है और इस ऐप में नहीं चलाया जा सकता।</string>
   <string name="msg_refused_on_every_client">YouTube ने यह वीडियो आज़माए गए हर क्लाइंट पर अस्वीकार किया: %s. बाद में फिर कोशिश करें।</string>
   <string name="msg_servers_unreachable">इस वीडियो के सर्वर अभी इस नेटवर्क से नहीं मिल रहे। फिर से कोशिश की जा रही है…</string>
   <string name="msg_too_slow_for_format">कनेक्शन (%s) चुनी गई गुणवत्ता के लिए बहुत धीमा है। इसे चलाने के लिए कम गुणवत्ता चुनें।</string>

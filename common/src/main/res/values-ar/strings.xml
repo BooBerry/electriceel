@@ -201,6 +201,7 @@
   <string name="msg_applying">جارٍ تطبيق %s</string>
   <string name="msg_done">تم</string>
   <string name="msg_live_no_media">لا يملك %s ما يشغّل به هذا البث المباشر. جارٍ تجربة عميل آخر…</string>
+  <string name="msg_live_head_switch">لم يستجب خادم البث المباشر: %s. جارٍ تجربة عميل آخر…</string>
   <string name="msg_live_head_wait">البث المباشر لا يرسل فيديو الآن. جارٍ الانتظار…</string>
   <string name="msg_live_no_rewind">لا يمكن إرجاع هذا البث المباشر للخلف</string>
   <string name="msg_subtitles_original_for_video">لم يتم تحميل الترجمة المترجمة، لذا تُعرض الترجمة الأصلية لهذا الفيديو.</string>
@@ -366,6 +367,7 @@
   <string name="msg_player_error">حدث خطأ في المشغل %s. جارٍ إعادة التشغيل…</string>
   <string name="msg_device_refuses_audio">الجهاز يرفض تشغيل الصوت. أعد تشغيل الجهاز لإصلاح ذلك.</string>
   <string name="msg_attestation_sign_in">أوقف YouTube هذا الفيديو على كل العملاء للتحقق من أنك لست روبوتًا. سجّل الدخول لتشغيله.</string>
+  <string name="msg_protected_media">هذا الفيديو محمي بتقنية DRM ولا يمكن تشغيله في هذا التطبيق.</string>
   <string name="msg_refused_on_every_client">رفض YouTube هذا الفيديو على كل العملاء الذين تمت تجربتهم: %s. حاول مرة أخرى لاحقًا.</string>
   <string name="msg_servers_unreachable">لا يمكن الوصول إلى خوادم هذا الفيديو من هذه الشبكة الآن. جارٍ إعادة المحاولة…</string>
   <string name="msg_too_slow_for_format">الاتصال (%s) بطيء جدًا للجودة المختارة. اختر جودة أقل لتشغيله.</string>

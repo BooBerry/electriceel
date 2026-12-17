@@ -214,6 +214,7 @@
     <string name="msg_applying">Uygulanıyor: %s…</string>
     <string name="msg_done">Tamamlandı</string>
     <string name="msg_live_no_media">%s bu canlı yayını oynatacak bir şey bulamadı. Başka bir istemci deneniyor…</string>
+    <string name="msg_live_head_switch">Canlı yayının sunucusu yanıt vermedi: %s. Başka bir istemci deneniyor…</string>
     <string name="msg_live_head_wait">Canlı yayın şu anda video göndermiyor. Bekleniyor…</string>
     <string name="msg_live_no_rewind">Bu canlı yayın geri sarılamaz</string>
     <string name="msg_subtitles_original_for_video">Çevrilmiş altyazılar yüklenmedi, bu yüzden bu videoda orijinal altyazılar gösteriliyor.</string>
@@ -373,6 +374,7 @@
     <string name="msg_player_error">Oynatıcı hatası oluştu %s. Oynatma yeniden başlatılıyor…</string>
     <string name="msg_device_refuses_audio">Cihaz ses çalmayı reddediyor. Düzeltmek için cihazı yeniden başlatın.</string>
     <string name="msg_attestation_sign_in">YouTube, bot olmadığınızı doğrulamak için bu videoyu tüm istemcilerde durdurdu. Oynatmak için oturum açın.</string>
+    <string name="msg_protected_media">Bu video DRM korumalıdır ve bu uygulamada oynatılamaz.</string>
     <string name="msg_refused_on_every_client">YouTube bu videoyu denenen tüm istemcilerde reddetti: %s. Daha sonra yeniden deneyin.</string>
     <string name="msg_servers_unreachable">Bu videonun sunucularına şu anda bu ağdan ulaşılamıyor. Yeniden deneniyor…</string>
     <string name="msg_too_slow_for_format">Bağlantı (%s) seçilen kalite için çok yavaş. Oynatmak için daha düşük bir kalite seçin.</string>

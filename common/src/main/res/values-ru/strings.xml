@@ -214,6 +214,7 @@
     <string name="msg_applying">Применяется %s…</string>
     <string name="msg_done">Готово</string>
     <string name="msg_live_no_media">У %s нет ничего для воспроизведения этой трансляции. Пробуем другой клиент…</string>
+    <string name="msg_live_head_switch">Сервер трансляции не ответил: %s. Пробуем другой клиент…</string>
     <string name="msg_live_head_wait">Трансляция сейчас не передаёт видео. Ожидание…</string>
     <string name="msg_live_no_rewind">Эту трансляцию нельзя перемотать назад</string>
     <string name="msg_subtitles_original_for_video">Переведённые субтитры не загрузились, поэтому для этого видео показаны оригинальные.</string>
@@ -377,6 +378,7 @@
     <string name="msg_player_error">В плеере возникла ошибка %s. Перезапускаю воспроизведение…</string>
     <string name="msg_device_refuses_audio">Устройство отказывается воспроизводить звук. Перезагрузите устройство, чтобы это исправить.</string>
     <string name="msg_attestation_sign_in">YouTube остановил это видео на всех клиентах, чтобы проверить, что вы не бот. Войдите в аккаунт, чтобы его воспроизвести.</string>
+    <string name="msg_protected_media">Это видео защищено DRM и не может быть воспроизведено в этом приложении.</string>
     <string name="msg_refused_on_every_client">YouTube отклонил это видео на всех опробованных клиентах: %s. Попробуйте позже.</string>
     <string name="msg_servers_unreachable">Серверы этого видео сейчас недоступны из этой сети. Повторная попытка…</string>
     <string name="msg_too_slow_for_format">Соединение (%s) слишком медленное для выбранного качества. Выберите качество ниже, чтобы воспроизвести видео.</string>

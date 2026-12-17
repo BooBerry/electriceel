@@ -55,6 +55,31 @@ public class PlaybackHealthTest {
     }
 
     /**
+     * KWBGDHPX #89: 146 frames shown and none dropped 7 s into a play, reported as no video: the format tried hadn't been told its
+     * first frame (none was tracked), while the decoder's count of frames shown went up. A count that rises is a picture. One that
+     * stands at what it was is none, and still reported.
+     */
+    @Test
+    public void framesShownMeanwhileAreNotNoVideo() {
+        for (int i = 1; i <= 5; i++) {
+            tick(2_000, 2_000, i * 30, 0);
+        }
+
+        assertTrue(mFound.toString(), mFound.isEmpty());
+
+        // It stops showing any: no video from there
+        for (int i = 0; i < 2; i++) {
+            tick(2_000, 2_000, 150, 0);
+        }
+
+        assertTrue(mFound.toString(), mFound.isEmpty());
+
+        tick(2_000, 2_000, 150, 0);
+
+        assertEquals(Collections.singletonList(PlaybackHealth.KIND_NO_VIDEO), mFound);
+    }
+
+    /**
      * 7ZBXTZ05: a video format played 2m28s with no surface, the player's screen in front: no picture, and nothing reported it
      */
     @Test
@@ -111,6 +136,37 @@ public class PlaybackHealthTest {
         tick(2_000, 2_000, 360, 0);
 
         assertEquals(PlaybackHealth.KIND_VIDEO_FROZEN, mFound.get(0));
+    }
+
+    /**
+     * Its decoder flushed for the freeze (see ErrorFixerController#applyDecoderFlush): the flush's seek keeps the format, and a freeze
+     * after it is reported again all the same, counted from the flush, once
+     */
+    @Test
+    public void aFreezeAfterItsDecodersFlushIsReportedAgainOnce() {
+        mSample.isVideoRendered = true;
+        playPastTheStart();
+
+        for (int i = 0; i < 3; i++) {
+            tick(2_000, 2_000, 360, 0);
+        }
+
+        assertEquals(Collections.singletonList(PlaybackHealth.KIND_VIDEO_FROZEN), mFound);
+
+        mHealth.onDecoderFlushed();
+        // Not the freeze before it, counted on
+        tick(2_000, 2_000, 360, 0);
+        tick(2_000, 2_000, 360, 0);
+        assertEquals(1, mFound.size());
+        tick(2_000, 2_000, 360, 0);
+
+        assertEquals(Arrays.asList(PlaybackHealth.KIND_VIDEO_FROZEN, PlaybackHealth.KIND_VIDEO_FROZEN), mFound);
+
+        for (int i = 0; i < 5; i++) {
+            tick(2_000, 2_000, 360, 0);
+        }
+
+        assertEquals(2, mFound.size());
     }
 
     @Test
@@ -522,9 +578,38 @@ public class PlaybackHealthTest {
     public void stallsAgainAndAgainAreReported() {
         mSample.stalls = PlaybackHealth.STALLS;
         mSample.stallMs = PlaybackHealth.STALLS_MIN_MS;
+        mSample.recentStalls = PlaybackHealth.STALLS;
+        mSample.recentStallMs = PlaybackHealth.STALLS_MIN_MS;
         tick(2_000, 2_000, 0, 0);
 
         assertTrue(mFound.contains(PlaybackHealth.KIND_STALLS));
+    }
+
+    /**
+     * 2B79Y46J #2: 3 stalls of 3.1 s in all over 16m29s played, one of them in the last minutes, lowered the video a size. The ones
+     * counted are the ones of the last minutes played (see PlaybackHealth#STALLS_WINDOW_MS), not all the format had.
+     */
+    @Test
+    public void stallsFarApartAreNotReported() {
+        mSample.playedMs = 989_330;
+        mSample.stalls = 3;
+        mSample.stallMs = 3_066;
+        mSample.longestStallMs = 1_749;
+        mSample.longestUnfailedStallMs = 1_749;
+        mSample.recentStalls = 1;
+        mSample.recentStallMs = 1_749;
+        tick(2_000, 2_000, 0, 0);
+
+        assertTrue(mFound.toString(), mFound.isEmpty());
+
+        // Two more within the window: a line that doesn't keep up
+        mSample.stalls = 5;
+        mSample.stallMs = 5_200;
+        mSample.recentStalls = 3;
+        mSample.recentStallMs = 3_883;
+        tick(2_000, 2_000, 0, 0);
+
+        assertEquals(Collections.singletonList(PlaybackHealth.KIND_STALLS), mFound);
     }
 
     /**
@@ -569,6 +654,8 @@ public class PlaybackHealthTest {
     public void stallsTooShortToSeeAreNotReported() {
         mSample.stalls = PlaybackHealth.STALLS;
         mSample.stallMs = 9;
+        mSample.recentStalls = PlaybackHealth.STALLS;
+        mSample.recentStallMs = 9;
         tick(2_000, 2_000, 0, 0);
 
         assertTrue(mFound.isEmpty());
@@ -591,6 +678,8 @@ public class PlaybackHealthTest {
     public void anotherFormatIsCheckedAgain() {
         mSample.stalls = PlaybackHealth.STALLS;
         mSample.stallMs = PlaybackHealth.STALLS_MIN_MS;
+        mSample.recentStalls = PlaybackHealth.STALLS;
+        mSample.recentStallMs = PlaybackHealth.STALLS_MIN_MS;
         tick(2_000, 2_000, 0, 0);
         mSample.attempt = 2;
         tick(2_000, 2_000, 0, 0);

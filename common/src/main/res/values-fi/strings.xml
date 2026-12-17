@@ -192,6 +192,7 @@
   <string name="msg_applying">Muutetaan %s…</string>
   <string name="msg_done">Valmis</string>
   <string name="msg_live_no_media">%s ei pysty toistamaan tätä suoraa lähetystä. Kokeillaan toista asiakasta…</string>
+  <string name="msg_live_head_switch">Suoran lähetyksen palvelin ei vastannut: %s. Kokeillaan toista asiakasta…</string>
   <string name="msg_live_head_wait">Livelähetys ei lähetä videota juuri nyt. Odotetaan…</string>
   <string name="msg_live_no_rewind">Tätä livelähetystä ei voi kelata taaksepäin</string>
   <string name="msg_subtitles_original_for_video">Käännetyt tekstitykset eivät latautuneet, joten tälle videolle näytetään alkuperäiset.</string>
@@ -350,6 +351,7 @@
   <string name="msg_player_error">Soittimen virhe %s. Uudelleen käynnistetään toistoa…</string>
   <string name="msg_device_refuses_audio">Laite kieltäytyy toistamasta ääntä. Korjaa tämä käynnistämällä laite uudelleen.</string>
   <string name="msg_attestation_sign_in">YouTube pysäytti tämän videon kaikissa asiakkaissa tarkistaakseen, ettet ole botti. Kirjaudu sisään toistaaksesi sen.</string>
+  <string name="msg_protected_media">Tämä video on DRM-suojattu, eikä sitä voi toistaa tässä sovelluksessa.</string>
   <string name="msg_refused_on_every_client">YouTube hylkäsi tämän videon kaikissa kokeilluissa asiakkaissa: %s. Yritä myöhemmin uudelleen.</string>
   <string name="msg_servers_unreachable">Tämän videon palvelimia ei tavoiteta tästä verkosta juuri nyt. Yritetään uudelleen…</string>
   <string name="msg_too_slow_for_format">Yhteys (%s) on liian hidas valitulle laadulle. Valitse pienempi toistaaksesi sen.</string>

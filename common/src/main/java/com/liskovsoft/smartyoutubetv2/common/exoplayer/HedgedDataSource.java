@@ -10,6 +10,7 @@ import com.google.android.exoplayer2.upstream.DataSpec;
 import com.google.android.exoplayer2.upstream.Loader;
 import com.google.android.exoplayer2.upstream.TransferListener;
 import com.liskovsoft.sharedutils.mylogger.Log;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.FormatAttempts;
 
 import java.io.IOException;
 import java.io.InterruptedIOException;
@@ -25,9 +26,18 @@ import java.util.concurrent.TimeUnit;
 /**
  * A DASH init chunk that hasn't answered in a while is asked for again on another connection, and the first answer is read
  * (F0SVV9N8: two DASH starts waited 4 s, the read timeout, for a 3 KB init chunk the retry got in 95-298 ms). The first request isn't
- * cancelled: its answer may still come first, and the later one is closed. Only the requests flagged
- * {@link DataSpec#FLAG_INITIALIZATION}: small GETs a start waits for. Not SABR's: its requests carry the stream's state, and one sent
- * twice may put the stream out of step.
+ * cancelled: its answer may still come first, and the later one is closed. The requests flagged
+ * {@link DataSpec#FLAG_INITIALIZATION}, always: small GETs a start waits for. Not SABR's: its requests carry the stream's state, and
+ * one sent twice may put the stream out of step.
+ * <p>
+ * A media segment's GET too, while the player has nothing to play (it buffers to play: a start, a seek or a stall, see
+ * FormatAttempts#isBuffering): the user waits for that one request, and a second connection costs one more of it. Z16EV9TS #2, #3: a
+ * live stream's segment openings timed out in TLS at 8.0 s each, eight of them, while handshakes to the same servers a second later
+ * took 0.1 s, and the stream never played; CVA62TES #4: one segment's connect took 8064 ms beside five at 120-166 ms, the start
+ * waiting on it. Not while it plays from its buffer: a live segment's server holds its answer till the segment exists, and that wait
+ * costs nothing. A video's segment is raced when the player had nothing to play as it was asked for (any first segment is); a live
+ * stream's, an HLS or a progressive URL's also once the player runs out while it's still opening (see #wrapWatched), their buffer
+ * being a few seconds.
  */
 final class HedgedDataSource implements DataSource {
     private static final String TAG = HedgedDataSource.class.getSimpleName();
@@ -35,6 +45,20 @@ final class HedgedDataSource implements DataSource {
      * The init chunks of the starts that answered took 60-450 ms, the slow server's 3 s (F0SVV9N8)
      */
     static final long HEDGE_AFTER_MS = 1_500;
+    /**
+     * A media request past HEDGE_AFTER_MS with the player still playing from its buffer is looked at again this often (see #open)
+     */
+    static final long STARVED_CHECK_MS = 250;
+
+    /**
+     * Whether the player has nothing to play and waits for its loads (see FormatAttempts#isBuffering). Asked on the loaders' threads.
+     */
+    interface Starved {
+        boolean isStarved();
+    }
+
+    private static final Starved PLAYER = FormatAttempts::isBuffering;
+    private static final Starved NEVER = () -> false;
     private static final ExecutorService sExecutor = Executors.newCachedThreadPool(runnable -> {
         Thread thread = new Thread(runnable, "HedgedOpen");
         thread.setDaemon(true);
@@ -42,6 +66,11 @@ final class HedgedDataSource implements DataSource {
     });
     private final DataSource.Factory mFactory;
     private final long mHedgeAfterMs;
+    private final Starved mStarved;
+    /**
+     * A media request is opened where it can be asked for again later, whatever the player has as it's asked for (see #wrapWatched)
+     */
+    private final boolean mIsMediaWatched;
     private final List<TransferListener> mListeners = new ArrayList<>();
     /**
      * Opened first, for every request: a source keeps the state of its host (see GoogleVideoFallbackDataSource)
@@ -53,19 +82,40 @@ final class HedgedDataSource implements DataSource {
     @Nullable
     private DataSource mOpened;
 
-    private HedgedDataSource(DataSource.Factory factory, long hedgeAfterMs) {
+    private HedgedDataSource(DataSource.Factory factory, long hedgeAfterMs, Starved starved, boolean isMediaWatched) {
         mFactory = factory;
         mHedgeAfterMs = hedgeAfterMs;
+        mStarved = starved;
+        mIsMediaWatched = isMediaWatched;
         mPrimary = factory.createDataSource();
     }
 
+    /**
+     * Of a video's formats: its init chunks, and a media segment asked for while the player has nothing to play
+     */
     static DataSource.Factory wrap(DataSource.Factory factory) {
-        return () -> new HedgedDataSource(factory, HEDGE_AFTER_MS);
+        return () -> new HedgedDataSource(factory, HEDGE_AFTER_MS, PLAYER, false);
+    }
+
+    /**
+     * Of a live stream's, an HLS's or a progressive URL's requests: as #wrap, and a media request asked for while the player played is
+     * raced too once the player runs out with it still opening. Each of them opens on a thread of its own for that (see Attempt).
+     */
+    static DataSource.Factory wrapWatched(DataSource.Factory factory) {
+        return () -> new HedgedDataSource(factory, HEDGE_AFTER_MS, PLAYER, true);
+    }
+
+    /**
+     * Its init chunks only: the player never has nothing to play
+     */
+    @VisibleForTesting
+    static DataSource create(DataSource.Factory factory, long hedgeAfterMs) {
+        return new HedgedDataSource(factory, hedgeAfterMs, NEVER, false);
     }
 
     @VisibleForTesting
-    static DataSource create(DataSource.Factory factory, long hedgeAfterMs) {
-        return new HedgedDataSource(factory, hedgeAfterMs);
+    static DataSource create(DataSource.Factory factory, long hedgeAfterMs, Starved starved, boolean isMediaWatched) {
+        return new HedgedDataSource(factory, hedgeAfterMs, starved, isMediaWatched);
     }
 
     /**
@@ -79,7 +129,9 @@ final class HedgedDataSource implements DataSource {
 
     @Override
     public long open(DataSpec dataSpec) throws IOException {
-        if (!isHedged(dataSpec)) {
+        boolean isInit = isInit(dataSpec);
+
+        if (!isInit && !isMediaHedged(dataSpec)) {
             mOpened = mPrimary;
             return mPrimary.open(dataSpec);
         }
@@ -92,8 +144,14 @@ final class HedgedDataSource implements DataSource {
         try {
             Attempt done = finished.poll(mHedgeAfterMs, TimeUnit.MILLISECONDS);
 
+            // A media segment is asked for again only while the player has nothing to play: playing from its buffer, the opening may
+            // be its server's hold (a live segment not made yet), and waiting for it costs nothing. Asked again once it runs out.
+            while (done == null && !isInit && !mStarved.isStarved()) {
+                done = finished.poll(STARVED_CHECK_MS, TimeUnit.MILLISECONDS);
+            }
+
             if (done == null) {
-                Log.d(TAG, "No answer in %s ms: asking again on another connection", mHedgeAfterMs);
+                Log.d(TAG, "No answer in %s ms or more: asking again on another connection", mHedgeAfterMs);
                 second = Attempt.start(mFactory.createDataSource(), dataSpec, finished);
             }
 
@@ -204,8 +262,17 @@ final class HedgedDataSource implements DataSource {
         }
     }
 
-    private static boolean isHedged(DataSpec dataSpec) {
+    private static boolean isInit(DataSpec dataSpec) {
         return dataSpec.isFlagSet(DataSpec.FLAG_INITIALIZATION) && dataSpec.httpMethod == DataSpec.HTTP_METHOD_GET;
+    }
+
+    /**
+     * A media segment's GET (stateless: the same bytes whichever connection asks) that may be asked for again: the player has nothing
+     * to play as it's asked for, or the source watches for that while it opens (see #wrapWatched)
+     */
+    private boolean isMediaHedged(DataSpec dataSpec) {
+        return dataSpec.httpMethod == DataSpec.HTTP_METHOD_GET && !dataSpec.isFlagSet(DataSpec.FLAG_INITIALIZATION)
+                && (mIsMediaWatched || mStarved.isStarved());
     }
 
     /**

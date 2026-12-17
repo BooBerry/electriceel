@@ -204,6 +204,7 @@
     <string name="msg_applying">Primijenjujem %s…</string>
     <string name="msg_done">Završeno</string>
     <string name="msg_live_no_media">%s nema ništa za reprodukciju ovog prijenosa uživo. Pokušava se drugi klijent…</string>
+    <string name="msg_live_head_switch">Poslužitelj prijenosa uživo nije odgovorio: %s. Pokušava se drugi klijent…</string>
     <string name="msg_live_head_wait">Prijenos uživo trenutno ne šalje video. Čekam…</string>
     <string name="msg_live_no_rewind">Ovaj prijenos uživo ne može se premotati unatrag</string>
     <string name="msg_subtitles_original_for_video">Prevedeni podnaslovi nisu se učitali, pa se za ovaj videozapis prikazuju izvorni.</string>
@@ -365,6 +366,7 @@
     <string name="msg_player_error">Greška reproduktora %s. Ponovno pokretanje reprodukcije…</string>
     <string name="msg_device_refuses_audio">Uređaj odbija reproducirati zvuk. Ponovno pokrenite uređaj da biste to popravili.</string>
     <string name="msg_attestation_sign_in">YouTube je zaustavio ovaj videozapis na svim klijentima da provjeri da nisi bot. Prijavi se da ga reproduciraš.</string>
+    <string name="msg_protected_media">Ovaj je videozapis zaštićen DRM-om i ne može se reproducirati u ovoj aplikaciji.</string>
     <string name="msg_refused_on_every_client">YouTube je odbio ovaj videozapis na svim isprobanim klijentima: %s. Pokušaj ponovno kasnije.</string>
     <string name="msg_servers_unreachable">Poslužitelji ovog videozapisa trenutno nisu dostupni s ove mreže. Pokušavam ponovno…</string>
     <string name="msg_too_slow_for_format">Veza (%s) je prespora za odabranu kvalitetu. Odaberi nižu da ga reproduciraš.</string>

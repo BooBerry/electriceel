@@ -318,6 +318,7 @@
   <string name="msg_player_error">Afpillerfejl opstod %s. Genstarter afspilning…</string>
   <string name="msg_device_refuses_audio">Enheden nægter at afspille lyd. Genstart enheden for at løse det.</string>
   <string name="msg_attestation_sign_in">YouTube stoppede denne video på alle klienter for at tjekke, at du ikke er en bot. Log ind for at afspille den.</string>
+  <string name="msg_protected_media">Denne video er DRM-beskyttet og kan ikke afspilles i denne app.</string>
   <string name="msg_refused_on_every_client">YouTube afviste denne video på alle de prøvede klienter: %s. Prøv igen senere.</string>
   <string name="msg_servers_unreachable">Denne videos servere kan ikke nås fra dette netværk lige nu. Prøver igen…</string>
   <string name="msg_too_slow_for_format">Forbindelsen (%s) er for langsom til den valgte kvalitet. Vælg en lavere for at afspille den.</string>
@@ -477,6 +478,7 @@
   <string name="content_filtering_filtering">Skjul eller markér indhold</string>
   <string name="msg_done">Færdig</string>
   <string name="msg_live_no_media">%s har intet at afspille denne livestream med. Prøver en anden klient…</string>
+  <string name="msg_live_head_switch">Livestreamens server svarede ikke: %s. Prøver en anden klient…</string>
   <string name="msg_live_head_wait">Livestreamen sender ikke video lige nu. Venter…</string>
   <string name="msg_live_no_rewind">Denne livestream kan ikke spoles tilbage</string>
   <string name="msg_subtitles_original_for_video">De oversatte undertekster blev ikke indlæst, så de originale vises for denne video.</string>

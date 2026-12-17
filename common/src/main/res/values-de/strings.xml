@@ -214,6 +214,7 @@
     <string name="msg_applying">%s aktiv</string>
     <string name="msg_done">Fertig</string>
     <string name="msg_live_no_media">%s hat nichts, um diesen Livestream abzuspielen. Ein anderer Client wird versucht…</string>
+    <string name="msg_live_head_switch">Der Server des Livestreams hat nicht geantwortet: %s. Ein anderer Client wird versucht…</string>
     <string name="msg_live_head_wait">Der Livestream sendet gerade kein Video. Es wird darauf gewartet…</string>
     <string name="msg_live_no_rewind">Dieser Livestream kann nicht zurückgespult werden</string>
     <string name="msg_subtitles_original_for_video">Die übersetzten Untertitel wurden nicht geladen, daher werden für dieses Video die Originaluntertitel angezeigt.</string>
@@ -373,6 +374,7 @@
     <string name="msg_player_error">Wiedergabefehler %s. Neu starten…</string>
     <string name="msg_device_refuses_audio">Das Gerät verweigert die Tonwiedergabe. Starten Sie das Gerät neu, um das zu beheben.</string>
     <string name="msg_attestation_sign_in">YouTube hat dieses Video auf allen Clients angehalten, um zu prüfen, dass Sie kein Bot sind. Melden Sie sich an, um es abzuspielen.</string>
+    <string name="msg_protected_media">Dieses Video ist DRM-geschützt und kann in dieser App nicht abgespielt werden.</string>
     <string name="msg_refused_on_every_client">YouTube hat dieses Video auf allen versuchten Clients abgelehnt: %s. Versuchen Sie es später erneut.</string>
     <string name="msg_servers_unreachable">Die Server dieses Videos sind von diesem Netzwerk aus gerade nicht erreichbar. Neuer Versuch…</string>
     <string name="msg_too_slow_for_format">Die Verbindung (%s) ist zu langsam für die gewählte Qualität. Wählen Sie eine niedrigere, um es abzuspielen.</string>

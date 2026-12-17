@@ -9,6 +9,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Build.VERSION;
 import android.os.Bundle;
+import android.os.Debug;
 import android.os.Process;
 import android.os.SystemClock;
 
@@ -77,9 +78,53 @@ public final class LastState {
      */
     @VisibleForTesting
     static Executor sWriter = newWriter();
+    /**
+     * The process's memory by kind (see #readMemory) is read anew for a save when the last reading is this old. Not while a video is
+     * loaded: reading it walks the process's memory map, tens of ms and more of a core on a slow box, so the reading from before the
+     * player opened is saved again with its age. 9XMZ646Y #1: killed for memory at 391 MB of PSS with a 53 MB Java heap, 0.7 s after
+     * its browse screen stopped, and nothing said what the other 340 MB were (2KRA5BFN: 610 MB with a 32 MB heap).
+     */
+    @VisibleForTesting
+    static final long MEMORY_INTERVAL_MS = 30_000;
+    /**
+     * And this old at least when the UI was hidden or a background worker began or ended: the save an exit after it is told with
+     */
+    @VisibleForTesting
+    static final long MEMORY_HIDDEN_INTERVAL_MS = 2_000;
+    /**
+     * Each kind of Debug.MemoryInfo's summary, by the name it's saved under (in MB)
+     */
+    private static final String[][] MEMORY_STATS = {
+            {"javaHeapMb", "summary.java-heap"},
+            {"nativeHeapMb", "summary.native-heap"},
+            {"codeMb", "summary.code"},
+            {"stackMb", "summary.stack"},
+            {"graphicsMb", "summary.graphics"},
+            {"privateOtherMb", "summary.private-other"},
+            {"systemMb", "summary.system"},
+            {"totalPssMb", "summary.total-pss"},
+            {"totalSwapMb", "summary.total-swap"},
+    };
+    /**
+     * The last reading and when it was taken (on sClock), on the writer's thread (see #addMemory)
+     */
+    @Nullable
+    private static JSONObject sMemory;
+    private static long sMemoryMs = -1;
+    @VisibleForTesting
+    static MemoryReader sMemoryReader = LastState::readMemory;
 
     interface PidSource {
         int get();
+    }
+
+    /**
+     * The process's memory by kind, in MB, null when it can't be read
+     */
+    @VisibleForTesting
+    interface MemoryReader {
+        @Nullable
+        JSONObject read();
     }
 
     private LastState() {
@@ -90,6 +135,7 @@ public final class LastState {
      */
     public static void onProcessStart(Application app) {
         app.registerActivityLifecycleCallbacks(new ActivityCallbacks(app));
+        BackgroundWork.install(app);
         save(app);
 
         if (VERSION.SDK_INT >= 35) {
@@ -132,8 +178,17 @@ public final class LastState {
     }
 
     public static void onServiceStarted(Context context, String service) {
+        BackgroundWork.onComponent("service " + service);
         sServices.add(service);
         save(context);
+    }
+
+    /**
+     * A background worker began or ended (see BackgroundWork): saved with the ones running and the last one's heap, so an exit of a
+     * process that showed no screen tells what ran in it. On the main thread.
+     */
+    static void onBackgroundWork(Context context) {
+        save(context, true);
     }
 
     public static void onServiceStopped(Context context, String service) {
@@ -157,6 +212,14 @@ public final class LastState {
     }
 
     private static void save(Context context) {
+        // The UI hidden (the activity on top stopped or gone, or none yet): the save a kill in the background is told with
+        save(context, sActivity == null || sActivity.endsWith(" stopped") || sActivity.endsWith(" destroyed"));
+    }
+
+    /**
+     * @param isMemoryDue the process's memory is read anew when its last reading is MEMORY_HIDDEN_INTERVAL_MS old (see #addMemory)
+     */
+    private static void save(Context context, boolean isMemoryDue) {
         try {
             JSONObject state = new JSONObject();
             state.put("ts", sWallClock.now());
@@ -191,14 +254,77 @@ public final class LastState {
             RunningAppProcessInfo process = new RunningAppProcessInfo();
             ActivityManager.getMyMemoryState(process);
             state.put("importance", process.importance);
+            // What started the process, the workers running and the last one's heap: a process with no screen has nothing else to tell
+            BackgroundWork.addTo(state);
 
             Context app = context.getApplicationContext();
-            String json = state.toString();
             int pid = sPid.get();
-            sWriter.execute(() -> write(app, json, pid));
-            sSavedMs = sClock.now();
+            long nowMs = sClock.now();
+            // No reading taken while a video is loaded (see MEMORY_INTERVAL_MS)
+            long memoryMaxAgeMs = sHasPlayer ? Long.MAX_VALUE : isMemoryDue ? MEMORY_HIDDEN_INTERVAL_MS : MEMORY_INTERVAL_MS;
+            sWriter.execute(() -> write(app, addMemory(state, nowMs, memoryMaxAgeMs), pid));
+            sSavedMs = nowMs;
         } catch (JSONException | RuntimeException e) {
             android.util.Log.e("LastState", "Can't save: " + e);
+        }
+    }
+
+    /**
+     * On the writer's thread: the state with the process's memory by kind (memory: javaHeapMb, nativeHeapMb, codeMb, stackMb,
+     * graphicsMb, privateOtherMb, systemMb, totalPssMb, totalSwapMb, and agoMs, how long before the save it was read), read anew when
+     * the last reading is older than maxAgeMs. Left out when it can't be read.
+     *
+     * @param savedMs when the state was saved, on sClock
+     */
+    private static String addMemory(JSONObject state, long savedMs, long maxAgeMs) {
+        try {
+            if (sMemory == null || savedMs - sMemoryMs >= maxAgeMs) {
+                JSONObject memory = sMemoryReader.read();
+
+                if (memory != null) {
+                    sMemory = memory;
+                    sMemoryMs = Math.max(savedMs, sClock.now());
+                }
+            }
+
+            if (sMemory != null) {
+                JSONObject memory = new JSONObject(sMemory.toString());
+                memory.put("agoMs", Math.max(0, savedMs - sMemoryMs));
+                state.put("memory", memory);
+            }
+        } catch (JSONException | RuntimeException e) {
+            // Saved without it
+        }
+
+        return state.toString();
+    }
+
+    /**
+     * Debug.MemoryInfo's summary of the process, as dumpsys meminfo's App Summary: where a large process's memory is (the Java heap,
+     * native allocations, code, the graphics buffers and textures). Walks the process's memory map: not on the main thread. Null when
+     * nothing is read (e.g. a test's runtime).
+     */
+    @Nullable
+    private static JSONObject readMemory() {
+        try {
+            Debug.MemoryInfo info = new Debug.MemoryInfo();
+            Debug.getMemoryInfo(info);
+            JSONObject memory = new JSONObject();
+            long totalKb = 0;
+
+            for (String[] stat : MEMORY_STATS) {
+                String value = info.getMemoryStat(stat[1]);
+
+                if (value != null) {
+                    long kb = Long.parseLong(value);
+                    memory.put(stat[0], kb / 1024);
+                    totalKb += kb;
+                }
+            }
+
+            return totalKb > 0 ? memory : null;
+        } catch (JSONException | RuntimeException e) {
+            return null;
         }
     }
 
@@ -378,6 +504,8 @@ public final class LastState {
 
         @Override
         public void onActivityCreated(@NonNull Activity activity, @Nullable Bundle savedInstanceState) {
+            // The process's first component is what it was started for (see BackgroundWork#onComponent)
+            BackgroundWork.onComponent("activity " + activity.getClass().getSimpleName());
         }
 
         @Override
@@ -425,6 +553,10 @@ public final class LastState {
         sClock = SystemClock::elapsedRealtime;
         sWallClock = System::currentTimeMillis;
         sPid = Process::myPid;
+        sMemory = null;
+        sMemoryMs = -1;
+        sMemoryReader = LastState::readMemory;
+        BackgroundWork.resetForTesting();
         // A test reads what was saved right after
         sWriter = Runnable::run;
         getPrefs(context).edit().clear().commit();

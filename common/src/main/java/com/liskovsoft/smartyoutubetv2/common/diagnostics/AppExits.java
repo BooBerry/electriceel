@@ -23,7 +23,9 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -50,6 +52,23 @@ public final class AppExits {
     static final int MAX_TRACE_LINES = 100;
     static final int TRACE_TAIL_LINES = 30;
     private static final int MAX_TRACE_BYTES = 256 * 1024;
+    /**
+     * Of a crash's other threads (see #describeThreads): how many are told, and of each its top frames and the ones from its first
+     * frame of the app's code on
+     */
+    @VisibleForTesting
+    static final int MAX_CRASH_THREADS = 12;
+    @VisibleForTesting
+    static final int CRASH_THREAD_TOP_FRAMES = 3;
+    @VisibleForTesting
+    static final int CRASH_THREAD_OWN_FRAMES = 6;
+    /**
+     * The classes whose frames aren't the app's or a library's it brings: the platform, the runtime, and what only carries the work
+     * (the pools and schedulers of Java, Kotlin's coroutines and Rx, OkHttp's own threads). A thread with only such frames waits for
+     * work, or does the system's.
+     */
+    private static final String[] NOT_OWN_FRAMES = {"java.", "javax.", "sun.", "jdk.", "libcore.", "dalvik.", "android.", "com.android.",
+            "androidx.", "kotlin.", "kotlinx.", "io.reactivex.", "okhttp3.", "okio."};
     /**
      * "- waiting to lock <0x053c914c> (a java.lang.Object) held by thread 37": the thread's tid
      */
@@ -84,14 +103,150 @@ public final class AppExits {
     public static void recordCrash(Context context, Thread thread, Throwable error) {
         try {
             FormatAttempts.flush(context, true);
-            PlayerFailure.create(context, KIND_CRASH)
+            PlayerFailure failure = PlayerFailure.create(context, KIND_CRASH)
                     .videoId(FormatAttempts.getVideoId())
                     .error(error)
-                    .detail("thread", thread.getName())
-                    .recordNow();
+                    .detail("thread", thread.getName());
+            addProcessDetails(failure, thread);
+            failure.recordNow();
         } catch (Throwable e) {
             // The crash goes on as it would
         }
+    }
+
+    /**
+     * What else the process ran as it crashed: what it was started for, its background workers (see BackgroundWork#addDetails), and
+     * its other threads that ran the app's code (see #describeThreads). A crash on a thread of the runtime's (3VJH4Y29 #1: the
+     * finalizer watchdog's timeout, in a process with no screen and no player) had that thread's stack only, and nothing said what
+     * filled the heap. Never throws: the crash is recorded without them.
+     */
+    private static void addProcessDetails(PlayerFailure failure, Thread crashed) {
+        try {
+            BackgroundWork.addDetails(failure);
+            JSONObject threads = describeThreads(crashed, Thread.getAllStackTraces());
+            failure.detail("threads", threads.opt("threads"));
+            failure.detail("threadsIdle", threads.opt("idle"));
+
+            if (threads.has("more")) {
+                failure.detail("threadsMore", threads.opt("more"));
+            }
+        } catch (Throwable e) {
+            // E.g. no memory left for the stacks
+        }
+    }
+
+    /**
+     * The threads that run code of the app's or of a library it brings (anything but the platform's, the runtime's and the pools' own
+     * frames), each as {name, state, frames}: the first MAX_CRASH_THREADS, the running ones first. The frames are the top
+     * CRASH_THREAD_TOP_FRAMES, then from the first frame of such code on, CRASH_THREAD_OWN_FRAMES more, with "... N more" for what's
+     * between. The others (a pool's thread waiting for work, the system's daemons, a looper waiting for a message) are counted: idle.
+     *
+     * @param crashed left out: its stack is the error's
+     * @return threads, idle, and more (the ones past the limit) when there are any
+     */
+    @VisibleForTesting
+    static JSONObject describeThreads(@Nullable Thread crashed, Map<Thread, StackTraceElement[]> traces) throws JSONException {
+        List<ThreadTrace> busy = new ArrayList<>();
+        int idle = 0;
+
+        for (Map.Entry<Thread, StackTraceElement[]> entry : traces.entrySet()) {
+            if (entry.getKey() == crashed || entry.getValue() == null) {
+                continue;
+            }
+
+            if (findOwnFrame(entry.getValue()) < 0) {
+                idle++;
+            } else {
+                // Its state and name as they are now: the threads run on, and a sort by a state that changes under it throws
+                busy.add(new ThreadTrace(entry.getKey(), entry.getValue()));
+            }
+        }
+
+        Collections.sort(busy, (first, second) -> first.isRunning != second.isRunning ? (first.isRunning ? -1 : 1)
+                : first.name.compareTo(second.name));
+
+        JSONArray threads = new JSONArray();
+
+        for (ThreadTrace trace : busy) {
+            if (threads.length() >= MAX_CRASH_THREADS) {
+                break;
+            }
+
+            StackTraceElement[] stack = trace.stack;
+            int own = findOwnFrame(stack);
+            JSONArray frames = new JSONArray();
+
+            for (int i = 0; i < stack.length && i < CRASH_THREAD_TOP_FRAMES; i++) {
+                frames.put(stack[i].toString());
+            }
+
+            if (own > CRASH_THREAD_TOP_FRAMES) {
+                frames.put("... " + (own - CRASH_THREAD_TOP_FRAMES) + " more");
+            }
+
+            for (int i = Math.max(own, CRASH_THREAD_TOP_FRAMES); i < stack.length && i < own + CRASH_THREAD_OWN_FRAMES; i++) {
+                frames.put(stack[i].toString());
+            }
+
+            JSONObject thread = new JSONObject();
+            thread.put("name", Scrubber.scrub(trace.name));
+            thread.put("state", trace.state);
+            thread.put("frames", frames);
+            threads.put(thread);
+        }
+
+        JSONObject result = new JSONObject();
+        result.put("threads", threads);
+        result.put("idle", idle);
+
+        if (busy.size() > threads.length()) {
+            result.put("more", busy.size() - threads.length());
+        }
+
+        return result;
+    }
+
+    /**
+     * A thread of a crash's (see #describeThreads): its name and state read once, with its stack
+     */
+    private static final class ThreadTrace {
+        final String name;
+        final String state;
+        final boolean isRunning;
+        final StackTraceElement[] stack;
+
+        ThreadTrace(Thread thread, StackTraceElement[] stack) {
+            Thread.State state = thread.getState();
+            String name = thread.getName();
+            this.name = name != null ? name : "";
+            this.state = state != null ? state.name() : "UNKNOWN";
+            this.isRunning = state == Thread.State.RUNNABLE;
+            this.stack = stack;
+        }
+    }
+
+    /**
+     * The first frame of a stack that isn't the platform's, the runtime's or a pool's own, -1 when all are: a thread with none waits
+     * for work, or does the system's
+     */
+    private static int findOwnFrame(StackTraceElement[] stack) {
+        for (int i = 0; i < stack.length; i++) {
+            String name = stack[i].getClassName();
+            boolean isOwn = true;
+
+            for (String prefix : NOT_OWN_FRAMES) {
+                if (name.startsWith(prefix)) {
+                    isOwn = false;
+                    break;
+                }
+            }
+
+            if (isOwn) {
+                return i;
+            }
+        }
+
+        return -1;
     }
 
     /**

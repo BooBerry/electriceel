@@ -210,6 +210,7 @@
   <string name="msg_applying">Bezig met toepassen van %s</string>
   <string name="msg_done">Voltooid</string>
   <string name="msg_live_no_media">%s heeft niets om deze livestream af te spelen. Een andere client wordt geprobeerd…</string>
+  <string name="msg_live_head_switch">De server van de livestream antwoordde niet: %s. Een andere client wordt geprobeerd…</string>
   <string name="msg_live_head_wait">De livestream stuurt nu geen video. Wachten…</string>
   <string name="msg_live_no_rewind">Deze livestream kan niet worden teruggespoeld</string>
   <string name="msg_subtitles_original_for_video">De vertaalde ondertiteling is niet geladen, dus de originele wordt getoond voor deze video.</string>
@@ -369,6 +370,7 @@
   <string name="msg_player_error">\‘%s\’ kan niet worden afgespeeld - er wordt opnieuw gestart</string>
   <string name="msg_device_refuses_audio">Het apparaat weigert geluid af te spelen. Start het apparaat opnieuw op om dit op te lossen.</string>
   <string name="msg_attestation_sign_in">YouTube heeft deze video op elke client gestopt om te controleren dat je geen bot bent. Log in om hem af te spelen.</string>
+  <string name="msg_protected_media">Deze video is beveiligd met DRM en kan niet worden afgespeeld in deze app.</string>
   <string name="msg_refused_on_every_client">YouTube heeft deze video op elke geprobeerde client geweigerd: %s. Probeer het later opnieuw.</string>
   <string name="msg_servers_unreachable">De servers van deze video zijn nu niet bereikbaar vanaf dit netwerk. Opnieuw proberen…</string>
   <string name="msg_too_slow_for_format">De verbinding (%s) is te traag voor de gekozen kwaliteit. Kies een lagere om hem af te spelen.</string>

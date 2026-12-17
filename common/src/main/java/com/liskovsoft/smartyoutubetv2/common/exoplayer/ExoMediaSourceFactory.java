@@ -43,6 +43,7 @@ import com.liskovsoft.sharedutils.helpers.FileHelpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.sharedutils.okhttp.OkHttpManager;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.Connections;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.FormatAttempts;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.LoadsInFlight;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.errors.DashDefaultLoadErrorHandlingPolicy;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.errors.SabrDefaultLoadErrorHandlingPolicy;
@@ -52,6 +53,7 @@ import com.liskovsoft.smartyoutubetv2.common.utils.NetworkEngineFallback;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.googlecommon.common.helpers.DefaultHeaders;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.CancelableCalls;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.LiveStartBuffer;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.SabrLiveHeadFetcher;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.SabrSessionRefresher;
 
@@ -120,6 +122,9 @@ public class ExoMediaSourceFactory {
         // The SABR init answer kept whole while new connections are slow: its connection is the first media chunk's then (see
         // AdaptiveReadTimeout#isConnectSlow)
         SabrExtractorInput.setInitReadPolicy(AdaptiveReadTimeout::isConnectSlow);
+        // Why a session a crawl cut asked for wasn't swapped in, told with that cut (see FormatAttempts#onSessionRenewalFailed): from
+        // the thread its answer came on to the player's
+        SabrManifest.setSessionRenewalListener(reason -> Utils.post(() -> FormatAttempts.onSessionRenewalFailed(reason)));
     }
 
     public ExoMediaSourceFactory(Context context) {
@@ -249,6 +254,8 @@ public class ExoMediaSourceFactory {
 
     @SuppressWarnings("deprecation")
     private MediaSource buildMediaSource(Uri uri, String overrideExtension) {
+        // A URL's segments aren't known: its start buffers as the player's own does (see LiveStartBuffer)
+        LiveStartBuffer.onSource(C.TIME_UNSET, false);
         int type = TextUtils.isEmpty(overrideExtension) ? Util.inferContentType(uri) : Util.inferContentType("." + overrideExtension);
         switch (type) {
             case C.TYPE_SS:
@@ -297,6 +304,9 @@ public class ExoMediaSourceFactory {
 
     private MediaSource buildSabrMediaSource(MediaItemFormatInfo formatInfo) {
         SabrManifest manifest = getSabrManifest(formatInfo);
+        // A live stream's start buffers a segment more when its server plays it at one position only (see LiveStartBuffer)
+        LiveStartBuffer.onSource(manifest.isLive() ? manifest.liveSegmentTargetDurationSec * C.MICROS_PER_SECOND : C.TIME_UNSET,
+                manifest.isPinnedToLiveEdge());
 
         // The server asks for the player response again, e.g. as the session expires about 6 h into a video: a new one is swapped in
         // while the video plays
@@ -318,6 +328,9 @@ public class ExoMediaSourceFactory {
     }
 
     private MediaSource buildDashMediaSource(MediaItemFormatInfo formatInfo) {
+        // A live stream's start buffers a segment more when its first media came from its head (see LiveStartBuffer). Its format URLs
+        // give the segment asked for, with its DVR off too (see MediaItemFormatInfo#isLiveDvrDisabled): not its head only.
+        LiveStartBuffer.onSource(formatInfo.isLive() ? formatInfo.getSegmentDurationUs() : C.TIME_UNSET, false);
         // Are you using FrameworkSampleSource or ExtractorSampleSource when you build your player?
         DashChunkSource.Factory chunkSourceFactory;
         // A stream that ended and isn't processed yet: asked for by segment number as it was live, 1 s segments too
@@ -344,6 +357,7 @@ public class ExoMediaSourceFactory {
     }
 
     private MediaSource buildMPDMediaSource(Uri uri, InputStream mpdContent) {
+        LiveStartBuffer.onSource(C.TIME_UNSET, false); // a video's manifest
         // Are you using FrameworkSampleSource or ExtractorSampleSource when you build your player?
         DashMediaSource dashSource = new DashMediaSource.Factory(
                 getDashChunkSourceFactory(),
@@ -362,6 +376,8 @@ public class ExoMediaSourceFactory {
             Log.e(TAG, "Can't build media source. MpdContent is null or empty. " + mpdContent);
             return null;
         }
+
+        LiveStartBuffer.onSource(C.TIME_UNSET, false); // a video's manifest
 
         // Are you using FrameworkSampleSource or ExtractorSampleSource when you build your player?
         DashMediaSource dashSource = new DashMediaSource.Factory(
@@ -534,14 +550,18 @@ public class ExoMediaSourceFactory {
      * switches to the alternate network before the buffer runs dry. An init request whose first
      * try hasn't answered in a while is sent again at once (see SabrInitRetryDataSource). A video's
      * media response that crawls is ended where it got to, for the rest to be asked for again (see
-     * CrawlCutDataSource).
+     * CrawlCutDataSource). OkHttp's init requests each get a spare connection for the track's first
+     * media request (see SabrSpareConnection).
      */
     private DataSource.Factory getSabrMediaDataSourceFactory() {
         releaseIfEngineChanged();
 
         if (mSabrMediaDataSourceFactory == null) {
-            mSabrMediaDataSourceFactory = CrawlCutDataSource.wrap(
-                    SabrInitRetryDataSource.wrap(buildAdaptiveDataSourceFactory(SABR_READ_TIMEOUT_MS)));
+            DataSource.Factory factory = buildAdaptiveDataSourceFactory(SABR_READ_TIMEOUT_MS);
+            // The engine built just above (see #buildHttpDataSourceFactory): the spare connection is made in OkHttp's pool
+            SabrInitRetryDataSource.SpareConnection spare =
+                    Utils.NETWORK_ENGINE_OKHTTP.equals(mBuiltEngine) ? new SabrSpareConnection() : null;
+            mSabrMediaDataSourceFactory = CrawlCutDataSource.wrap(SabrInitRetryDataSource.wrap(factory, spare));
         }
 
         return mSabrMediaDataSourceFactory;
@@ -575,8 +595,9 @@ public class ExoMediaSourceFactory {
 
     /**
      * A host that doesn't answer is left for the ones the YouTube app falls back to (see GoogleVideoFallback). An init chunk that hasn't
-     * answered in a while is asked for again on another connection (see HedgedDataSource). A segment that crawls is ended where it got
-     * to and tried again from there, under the fallback, which takes its cut for its host's failure (see CrawlCutDataSource).
+     * answered in a while is asked for again on another connection, and so is a media segment asked for while the player has nothing to
+     * play, a first segment among them (see HedgedDataSource). A segment that crawls is ended where it got to and tried again from
+     * there, under the fallback, which takes its cut for its host's failure (see CrawlCutDataSource).
      */
     private DataSource.Factory getDashMediaDataSourceFactory() {
         releaseIfEngineChanged();
@@ -592,14 +613,16 @@ public class ExoMediaSourceFactory {
     /**
      * Of the live streams, HLS and progressive URLs. A host that doesn't answer is left as the formats' (see
      * getDashMediaDataSourceFactory). Not SABR's (see getSabrMediaDataSourceFactory). Their read timeout under the long buffering's 20 s
-     * (see #LIVE_READ_TIMEOUT_MS).
+     * (see #LIVE_READ_TIMEOUT_MS). A request whose opening hangs while the player has nothing to play is asked for again on another
+     * connection, the first answer read (see HedgedDataSource#wrapWatched): Z16EV9TS #2, #3 and CVA62TES #4, a live stream's segment
+     * openings that hung 8 s each in their handshake while others to the same servers took 0.1 s.
      */
     private DataSource.Factory getMediaDataSourceFactory() {
         releaseIfEngineChanged();
 
         if (mMediaDataSourceFactory == null) {
-            mMediaDataSourceFactory = GoogleVideoFallbackDataSource.wrap(
-                    buildDataSourceFactory(USE_BANDWIDTH_METER, LIVE_READ_TIMEOUT_MS));
+            mMediaDataSourceFactory = HedgedDataSource.wrapWatched(GoogleVideoFallbackDataSource.wrap(
+                    buildDataSourceFactory(USE_BANDWIDTH_METER, LIVE_READ_TIMEOUT_MS)));
         }
 
         return mMediaDataSourceFactory;

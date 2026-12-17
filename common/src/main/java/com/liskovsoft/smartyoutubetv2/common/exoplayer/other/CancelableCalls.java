@@ -21,9 +21,13 @@ import okhttp3.Request;
  */
 public final class CancelableCalls implements Call.Factory {
     /**
-     * The newest call of each loader's thread, kept until the thread is gone
+     * The newest two calls of each loader's thread, the newest first, kept until the thread is gone. Two: a request sent again goes on
+     * beside its first try, each on a thread of its own for the load (see SabrInitRetryDataSource, HedgedDataSource), and the one that
+     * answers first is the one the load reads, which may be the older. With the newest alone, a seek while the first try's answer was
+     * read canceled the try sent again, and the load's read stayed blocked on its socket. Canceling the one before too is harmless
+     * when it's an earlier request's: it's over.
      */
-    private static final Map<Thread, Call> sCalls = Collections.synchronizedMap(new WeakHashMap<>());
+    private static final Map<Thread, Call[]> sCalls = Collections.synchronizedMap(new WeakHashMap<>());
     private final Call.Factory mDelegate;
 
     public CancelableCalls(Call.Factory delegate) {
@@ -46,28 +50,45 @@ public final class CancelableCalls implements Call.Factory {
         // Not a prefetch's (see SabrLivePrefetcher), which no load waits for.
         if (Loader.getCurrentLoadable() != null) {
             Thread loadThread = Loader.getCurrentLoadThread();
-            sCalls.put(loadThread != null ? loadThread : Thread.currentThread(), call);
+            Thread key = loadThread != null ? loadThread : Thread.currentThread();
+
+            // A load's two tries are made on two threads: one after the other all the same
+            synchronized (sCalls) {
+                Call[] before = sCalls.get(key);
+                sCalls.put(key, new Call[] {call, before != null ? before[0] : null});
+            }
         }
 
         return call;
     }
 
     /**
-     * The canceled load's call, if it made one: cancel() ends a read blocked on its socket at once. A call that's over already isn't
-     * affected. One the load makes after the cancel isn't canceled: it runs its course, as every call did before.
+     * The canceled load's calls, if it made any (see #sCalls): cancel() ends a read blocked on its socket at once. A call that's over
+     * already isn't affected. One the load makes after the cancel isn't canceled: it runs its course, as every call did before.
      */
     @VisibleForTesting
     static void onLoadCanceled(Thread loadThread) {
-        Call call = sCalls.remove(loadThread);
+        Call[] calls = sCalls.remove(loadThread);
 
-        if (call != null) {
-            call.cancel();
+        if (calls == null) {
+            return;
+        }
+
+        for (Call call : calls) {
+            if (call != null) {
+                call.cancel();
+            }
         }
     }
 
+    /**
+     * The thread's newest call, null for none
+     */
     @Nullable
     @VisibleForTesting
     static Call getCall(Thread thread) {
-        return sCalls.get(thread);
+        Call[] calls = sCalls.get(thread);
+
+        return calls != null ? calls[0] : null;
     }
 }

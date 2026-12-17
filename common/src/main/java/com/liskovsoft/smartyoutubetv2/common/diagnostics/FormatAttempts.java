@@ -154,6 +154,10 @@ public final class FormatAttempts {
      * Buffering this soon after a seek is the seek's, not a stall
      */
     private static final long SEEK_BUFFERING_MS = 2_000;
+    /**
+     * Of an attempt's stalls, the last ones kept with when they began (see Attempt#recentStalls)
+     */
+    private static final int MAX_RECENT_STALLS = 32;
     @VisibleForTesting
     static Clock sClock = System::currentTimeMillis;
     private static final long RECENT_LOADS_MS = 30_000;
@@ -205,9 +209,15 @@ public final class FormatAttempts {
     static final int MAX_HOSTS = 4;
     /**
      * The servers the video's segments were asked of, in the order first asked: a server's number is its place + 1. Of the video, not
-     * of an attempt: the reload's server is told apart from the one before's. Only their numbers are recorded, not their names.
+     * of an attempt: the reload's server is told apart from the one before's. An attempt, a connection or a crawl cut tells a server's
+     * number; a stall tells which host each number is (see #describeServers).
      */
     private static final List<String> sHosts = new ArrayList<>();
+    /**
+     * The server the video's last segment was asked of, null for none yet: where its stream is now (see #getLastHost)
+     */
+    @Nullable
+    private static String sLastHost;
     /**
      * The servers of the video left (see #reset), till the next one asks its first: a start that never played is written up once it's
      * left, after its video ended here, and its connections were told with no server number (FE3H8Z7Z: two starts left after init
@@ -228,6 +238,10 @@ public final class FormatAttempts {
     private static final Set<String> sOfferedVideo = new LinkedHashSet<>();
     private static final Set<String> sOfferedAudio = new LinkedHashSet<>();
     private static long sLastSeekMs = -1;
+    /**
+     * It hasn't played since its last seek (see #onSeek, #onPlaying): a buffering told meanwhile is still the seek's (see #onBuffering)
+     */
+    private static boolean sIsSeekUnplayed;
     /**
      * Another for each format tried (see #getAttemptId)
      */
@@ -259,6 +273,10 @@ public final class FormatAttempts {
      */
     public static final String LOAD_VIDEO_CHUNK = "video chunk";
     /**
+     * A crawl cut's sessionRenewal when it asked for a new session (see CrawlCutDataSource#SESSION_RENEWAL_ASKED)
+     */
+    private static final String SESSION_RENEWAL_ASKED = "asked";
+    /**
      * Why the next other formats are played (see #onSelected), and when it was told: null for none
      */
     @Nullable
@@ -270,9 +288,10 @@ public final class FormatAttempts {
     private static Attempt sLeftAttempt;
     private static long sSelectedAt;
     /**
-     * Since when the player buffers to play (see #onBuffering), -1 while it doesn't (playing, paused, stopped): see #isLoadStopped
+     * Since when the player buffers to play (see #onBuffering), -1 while it doesn't (playing, paused, stopped): see #isLoadStopped.
+     * Read on the loaders' threads too (see #isBuffering).
      */
-    private static long sBufferingSince = -1;
+    private static volatile long sBufferingSince = -1;
     /**
      * When a segment last finished loading, with media or not (see #onLoad), and when the source was last prepared: -1 for not since
      * the video began
@@ -345,6 +364,11 @@ public final class FormatAttempts {
         boolean isAudioFailedSilent;
         int stalls;
         long stallMs;
+        /**
+         * Its last MAX_RECENT_STALLS stalls, oldest first: {how long it had played when the stall began, how long the stall lasted
+         * (once it ended, see #endStall)}. A health check counts the ones of the last minutes played (see #getStallsWithin).
+         */
+        final ArrayDeque<long[]> recentStalls = new ArrayDeque<>();
         /**
          * Paused in a stall (see #onPausedInBuffering): played again while it still buffers, the stall goes on, it isn't another
          */
@@ -452,6 +476,31 @@ public final class FormatAttempts {
          */
         @Nullable
         final String sessionRenewal;
+        /**
+         * Found over the long window, whatever the gaps between its bytes (see CrawlCutDataSource#isTrickling), not the short one
+         */
+        boolean isTrickle;
+        /**
+         * Its provenKbps is the line's, of the process's last responses whatever their source (see CrawlCutDataSource#getLineKbps),
+         * not of its own source's: e.g. a video's first response
+         */
+        boolean isLineProven;
+        /**
+         * Of a cut past its session's limit (see CrawlCutDataSource#LOW_BUFFER_MS): what the player had left of the video, -1 for
+         * another
+         */
+        long bufferAheadMs = -1;
+        /**
+         * Of one that asked for a new session: how long after the ask the new one was first seen in use (see #onSessionRenewed), -1
+         * for none so far
+         */
+        long sessionCameMs = -1;
+        /**
+         * Of one that asked for a new session: why the one asked for wasn't swapped in (see #onSessionRenewalFailed), null while none
+         * failed
+         */
+        @Nullable
+        String sessionFailure;
 
         CrawlCut(long atMs, @Nullable String load, long kbps, long provenKbps, int server, @Nullable String sessionRenewal) {
             this.atMs = atMs;
@@ -659,6 +708,7 @@ public final class FormatAttempts {
             index = sHosts.size() - 1;
         }
 
+        sLastHost = host;
         addHost(sSourceHosts, index + 1);
         Attempt last = getLast();
 
@@ -680,6 +730,17 @@ public final class FormatAttempts {
      */
     public static void onCrawlCut(@Nullable String load, long kbps, long provenKbps, @Nullable String host,
                                   @Nullable String sessionRenewal) {
+        onCrawlCut(load, kbps, provenKbps, host, sessionRenewal, false, false, -1);
+    }
+
+    /**
+     * @param sessionRenewal as above, or "not_asked": a new session was to be asked for and wasn't (one asked for lately or under way)
+     * @param isTrickle found over the long window, whatever the gaps between its bytes (see CrawlCutDataSource#isTrickling)
+     * @param isLineProven provenKbps is the line's, of the process's last responses whatever their source, not its own source's
+     * @param bufferAheadMs of a cut past its session's limit: what the player had left of the video, -1 for another
+     */
+    public static void onCrawlCut(@Nullable String load, long kbps, long provenKbps, @Nullable String host,
+                                  @Nullable String sessionRenewal, boolean isTrickle, boolean isLineProven, long bufferAheadMs) {
         if (sVideoId == null) {
             return;
         }
@@ -690,10 +751,57 @@ public final class FormatAttempts {
             last.crawlCuts++;
         }
 
-        sCrawlCuts.addLast(new CrawlCut(sClock.now(), load, kbps, provenKbps, getHostNumber(host), sessionRenewal));
+        CrawlCut cut = new CrawlCut(sClock.now(), load, kbps, provenKbps, getHostNumber(host), sessionRenewal);
+        cut.isTrickle = isTrickle;
+        cut.isLineProven = isLineProven;
+        cut.bufferAheadMs = bufferAheadMs;
+        sCrawlCuts.addLast(cut);
 
         while (sCrawlCuts.size() > MAX_CRAWL_CUTS_KEPT) {
             sCrawlCuts.removeFirst();
+        }
+    }
+
+    /**
+     * The new session a crawl cut asked for (its sessionRenewal is "asked") is in use: told with that cut, the last one that asked and
+     * has none yet. YB67TAES #2: "sessionRenewal: asked" 20.5 s before the stall, and nothing said whether a session ever came. On the
+     * player's thread.
+     *
+     * @param afterMs how long after the ask it was first seen in use (see CrawlCutDataSource#checkRenewal)
+     */
+    public static void onSessionRenewed(long afterMs) {
+        CrawlCut asked = null;
+
+        for (CrawlCut cut : sCrawlCuts) {
+            // Not one whose session failed (see #onSessionRenewalFailed): a session in use after that is another ask's
+            if (SESSION_RENEWAL_ASKED.equals(cut.sessionRenewal) && cut.sessionCameMs < 0 && cut.sessionFailure == null) {
+                asked = cut;
+            }
+        }
+
+        if (asked != null) {
+            asked.sessionCameMs = Math.max(0, afterMs);
+        }
+    }
+
+    /**
+     * The new session a crawl cut asked for (its sessionRenewal is "asked") wasn't swapped in: told with that cut, the last one that
+     * asked and has neither a session nor a failure yet. YB67TAES #2's record said a session was asked for, and nothing said why none
+     * came. On the player's thread.
+     *
+     * @param reason as the stream said it (see SabrManifest.SessionRenewalListener), e.g. "none came", "without the format 248"
+     */
+    public static void onSessionRenewalFailed(@Nullable String reason) {
+        CrawlCut asked = null;
+
+        for (CrawlCut cut : sCrawlCuts) {
+            if (SESSION_RENEWAL_ASKED.equals(cut.sessionRenewal) && cut.sessionCameMs < 0 && cut.sessionFailure == null) {
+                asked = cut;
+            }
+        }
+
+        if (asked != null) {
+            asked.sessionFailure = reason;
         }
     }
 
@@ -722,6 +830,23 @@ public final class FormatAttempts {
         }
 
         return index >= 0 ? index + 1 : -1;
+    }
+
+    /**
+     * The server the video's last segment was asked of, null for none: the one a stall's loads crawl or hang on (see
+     * VideoLoaderController#leaveCrawlingServer). On the player's thread.
+     */
+    @Nullable
+    public static String getLastHost() {
+        return sLastHost;
+    }
+
+    /**
+     * How many servers the video's segments were asked of so far (see sHosts): more than one, its stream moved, or was reloaded onto
+     * another, or sent elsewhere by a redirect
+     */
+    public static int getHostCount() {
+        return sHosts.size();
     }
 
     private static void useSource(Attempt attempt) {
@@ -788,6 +913,23 @@ public final class FormatAttempts {
         sVideoDecoderFamily = null;
         sAudioDecoderInUse = null;
         sAudioDecoderFamily = null;
+    }
+
+    /**
+     * The video decoder alone was released (see ExoPlayerController#releaseVideoDecoderOnReset): the next attempt's is made anew
+     */
+    public static void onVideoDecoderReleased() {
+        sVideoDecoderInUse = null;
+        sVideoDecoderFamily = null;
+    }
+
+    /**
+     * The video decoder the player has for the codec of a source's format (see #getKeptDecoder), null for none: given the format,
+     * it's kept unless another is made for it (see VideoStarts#onVideoFormat). One of another codec is replaced.
+     */
+    @Nullable
+    public static String getKeptVideoDecoder(@Nullable Format format) {
+        return format != null ? getKeptDecoder(true, PlayerFailure.describeVideo(format)) : null;
     }
 
     /**
@@ -949,6 +1091,8 @@ public final class FormatAttempts {
      * ErrorFixerController#onHealthFailure, #addSourceErrorDetails).
      */
     public static void addStallDetails(PlayerFailure failure, long positionMs) {
+        // Of the source, whether its tracks are known or not: a start hung on its first segment has no attempt yet
+        addServerDetails(failure);
         Attempt last = getLast();
 
         if (last == null) {
@@ -992,8 +1136,56 @@ public final class FormatAttempts {
     }
 
     /**
+     * Of a stall (see #addStallDetails): servers, loadErrors and the media connects' times (see Connections#addMediaConnectDetails)
+     */
+    private static void addServerDetails(PlayerFailure failure) {
+        // Which servers the numbers are of (an attempt's hosts, a connection's, a load error's, a crawl cut's): F5D7BVNY's 55 stalls
+        // said "server 1" of each video's first, and not whether the ones that crawled were the same from video to video
+        JSONArray servers = describeServers();
+
+        if (servers != null) {
+            failure.detail("servers", servers);
+        }
+
+        // The loads that failed since it last played, each with its server: Z16EV9TS #2, #3 had the unopened loads, and neither their
+        // errors nor their hosts
+        JSONArray loadErrors = LoadErrors.describeSincePlay();
+
+        if (loadErrors != null) {
+            failure.detail("loadErrors", loadErrors);
+        }
+
+        // How long its first new connection to a media server took, against the device's usual
+        Connections.addMediaConnectDetails(failure);
+    }
+
+    /**
+     * The hosts of the servers the video's segments were asked of, in the order first asked: a server's number is its place + 1 (see
+     * #getHostNumber). The video left's while the next one has asked none. Null for none.
+     */
+    @Nullable
+    private static JSONArray describeServers() {
+        List<String> hosts = sHosts.isEmpty() ? sLeftHosts : sHosts;
+
+        if (hosts.isEmpty()) {
+            return null;
+        }
+
+        JSONArray result = new JSONArray();
+
+        for (String host : hosts) {
+            result.put(host);
+        }
+
+        return result;
+    }
+
+    /**
      * The responses ended for crawling in the last CRAWL_CUTS_TOLD_MS, oldest first, as {load, agoMs, kbps, provenKbps, server}: null for
-     * none
+     * none. With sessionRenewal for one that asked for a new session, was to and wasn't given one, or was ended for one swapped in
+     * (sessionCameMs: how long after its ask the new one was first seen in use, null for none so far); trickle for one found over the
+     * long window; lineProven when provenKbps is the line's, not its own source's; bufferAheadMs for the one more past its session's
+     * limit, what the player had left of the video (see CrawlCutDataSource).
      */
     @Nullable
     private static JSONArray describeCrawlCuts(long now) {
@@ -1014,6 +1206,28 @@ public final class FormatAttempts {
 
                 if (cut.sessionRenewal != null) {
                     item.put("sessionRenewal", cut.sessionRenewal);
+                }
+
+                // Of one that asked for a new session: when it was first seen in use, after the ask. None so far: not come in agoMs.
+                if (SESSION_RENEWAL_ASKED.equals(cut.sessionRenewal)) {
+                    item.put("sessionCameMs", cut.sessionCameMs >= 0 ? cut.sessionCameMs : JSONObject.NULL);
+                }
+
+                // Why the one it asked for wasn't swapped in (see #onSessionRenewalFailed): left out while none failed
+                if (cut.sessionFailure != null) {
+                    item.put("sessionFailure", cut.sessionFailure);
+                }
+
+                if (cut.isTrickle) {
+                    item.put("trickle", true);
+                }
+
+                if (cut.isLineProven) {
+                    item.put("lineProven", true);
+                }
+
+                if (cut.bufferAheadMs >= 0) {
+                    item.put("bufferAheadMs", cut.bufferAheadMs);
                 }
 
                 result.put(item);
@@ -1125,6 +1339,14 @@ public final class FormatAttempts {
         long throughputKbps = getRecentThroughputKbps(last, sClock.now());
 
         return throughputKbps >= 0 && throughputKbps * FAR_TOO_SLOW_RATIO < neededKbps;
+    }
+
+    /**
+     * The player buffers to play now (see #onBuffering): a start, a seek or a stall, with nothing to play till its loads come. A
+     * request that hangs then is waited for by the user (see HedgedDataSource). Read on any thread.
+     */
+    public static boolean isBuffering() {
+        return sBufferingSince >= 0;
     }
 
     /**
@@ -1342,6 +1564,11 @@ public final class FormatAttempts {
         onStretch(isPlaying, now);
         // Not buffering either way (see #onBuffering)
         sBufferingSince = -1;
+
+        if (isPlaying) {
+            sIsSeekUnplayed = false; // its seek's buffering is over
+        }
+
         Attempt last = getLast();
 
         if (last == null) {
@@ -1453,6 +1680,9 @@ public final class FormatAttempts {
     public static void onBuffering() {
         long now = sClock.now();
         long bufferingSince = sBufferingSince;
+        Attempt playing = getLast();
+        // It played till now: this buffering cut it off. Told when it didn't (paused in a buffering and played again), it goes on.
+        boolean wasPlaying = playing != null && playing.playingSince >= 0;
         onPlaying(false);
         // Since it began, if it goes on (e.g. told again)
         sBufferingSince = bufferingSince >= 0 ? bufferingSince : now;
@@ -1470,17 +1700,29 @@ public final class FormatAttempts {
             return;
         }
 
-        if (!last.hasPlayed || last.stallSince >= 0 || (sLastSeekMs >= 0 && now - sLastSeekMs < SEEK_BUFFERING_MS)) {
+        // A seek's buffering goes on till it plays again, however long: paused and played in it, it's told again, and past
+        // SEEK_BUFFERING_MS it was counted as a stall. 2B79Y46J #2: a skip of +90 s, paused and played twice while it buffered, was the
+        // third "stall" of a 16 min play, which was lowered a size for it.
+        boolean isSeekBuffering = sLastSeekMs >= 0 && (now - sLastSeekMs < SEEK_BUFFERING_MS || sIsSeekUnplayed && !wasPlaying);
+
+        if (!last.hasPlayed || last.stallSince >= 0 || isSeekBuffering) {
             return;
         }
 
         last.stalls++;
         last.stallSince = now;
+        last.recentStalls.addLast(new long[]{last.playedMs, 0});
+
+        if (last.recentStalls.size() > MAX_RECENT_STALLS) {
+            last.recentStalls.removeFirst();
+        }
+
         sIsChangedSinceFailure = true;
     }
 
     public static void onSeek() {
         sLastSeekMs = sClock.now();
+        sIsSeekUnplayed = true;
         Attempt last = getLast();
 
         if (last == null) {
@@ -1509,6 +1751,58 @@ public final class FormatAttempts {
 
         attempt.isStallFailed = false;
         attempt.stallSince = -1;
+        // Of the stall counted last: one paused in and played again goes on as the same one (see #onBuffering)
+        long[] recent = attempt.recentStalls.peekLast();
+
+        if (recent != null) {
+            recent[1] += stallMs;
+        }
+    }
+
+    /**
+     * Of the format tried, the stalls that began in its last playedWindowMs of playing (see PlaybackHealth#STALLS_WINDOW_MS): the time
+     * it didn't play (paused, stalled) isn't in the window. Of its last MAX_RECENT_STALLS at most.
+     */
+    public static int getStallsWithin(long playedWindowMs) {
+        Attempt last = getLast();
+
+        if (last == null) {
+            return 0;
+        }
+
+        long fromMs = getPlayedMs() - playedWindowMs;
+        int stalls = 0;
+
+        for (long[] recent : last.recentStalls) {
+            if (recent[0] >= fromMs) {
+                stalls++;
+            }
+        }
+
+        return stalls;
+    }
+
+    /**
+     * How long the stalls of getStallsWithin lasted, up to now
+     */
+    public static long getStallMsWithin(long playedWindowMs) {
+        Attempt last = getLast();
+
+        if (last == null) {
+            return 0;
+        }
+
+        long fromMs = getPlayedMs() - playedWindowMs;
+        long stallMs = 0;
+
+        for (long[] recent : last.recentStalls) {
+            if (recent[0] >= fromMs) {
+                stallMs += recent[1];
+            }
+        }
+
+        // The one going on is the last counted: it began with all it has played
+        return stallMs + (last.stallSince >= 0 ? sClock.now() - last.stallSince : 0);
     }
 
     /**
@@ -1798,6 +2092,7 @@ public final class FormatAttempts {
         sOfferedVideo.clear();
         sOfferedAudio.clear();
         sLastSeekMs = -1;
+        sIsSeekUnplayed = false;
         sAttemptId++;
         sVideoId = null;
         sStretchStart = -1;
@@ -1816,6 +2111,7 @@ public final class FormatAttempts {
         }
 
         sHosts.clear();
+        sLastHost = null;
         sSourceHosts = new ArrayList<>();
         sCrawlCuts.clear();
         sHasFailed = false;

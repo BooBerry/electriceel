@@ -37,12 +37,18 @@ public class DebugInfoMediaCodecVideoRenderer extends MediaCodecVideoRenderer {
         /**
          * @param keyframeUs its time, as a seek's (the period's)
          * @param positionUs the position it's decoded to, as a seek's
+         * @param isTunneled told as the keyframe is given to a tunneled decoder, which shows no frame on its way to the position:
+         *                   of every position it's sent to, however near its keyframe is (see #onQueueInputBuffer)
          */
-        void onDecodedFromKeyframe(long keyframeUs, long positionUs);
+        void onDecodedFromKeyframe(long keyframeUs, long positionUs, boolean isTunneled);
     }
 
     @Nullable
     private volatile KeyframeListener mKeyframeListener;
+    /**
+     * The codec goes when the renderer is disabled next (see MSG_RELEASE_CODEC). On the playback thread.
+     */
+    private boolean mIsCodecReleaseAsked;
     private static final String TAG = DebugInfoMediaCodecVideoRenderer.class.getSimpleName();
     /**
      * Shows the next decoded frame while paused. Payload: the request number, see {@link #getLastFrameStepRequest()}.
@@ -52,6 +58,11 @@ public class DebugInfoMediaCodecVideoRenderer extends MediaCodecVideoRenderer {
      * Does nothing, but wakes the paused playback loop, which otherwise renders once a second.
      */
     public static final int MSG_FRAME_STEP_WAKE = C.MSG_CUSTOM_BASE + 2;
+    /**
+     * Releases the codec as the renderer is disabled next (a stop, see ExoPlayerController#releaseVideoDecoderOnReset), or now when it
+     * is already: not kept for the next source, as foreground mode keeps it.
+     */
+    public static final int MSG_RELEASE_CODEC = C.MSG_CUSTOM_BASE + 3;
     /**
      * The tunneled decoders that reported a frame past the first (see {@link #isRenderedCountKnown()})
      */
@@ -237,6 +248,12 @@ public class DebugInfoMediaCodecVideoRenderer extends MediaCodecVideoRenderer {
                 setPendingFrameSteps(mPendingFrameSteps + 1);
             }
             mLastFrameStepRequest = (Integer) message;
+        } else if (messageType == MSG_RELEASE_CODEC) {
+            if (getState() == STATE_DISABLED) {
+                releaseCodec();
+            } else {
+                mIsCodecReleaseAsked = true;
+            }
         } else if (messageType != MSG_FRAME_STEP_WAKE) {
             super.handleMessage(messageType, message);
         }
@@ -325,6 +342,15 @@ public class DebugInfoMediaCodecVideoRenderer extends MediaCodecVideoRenderer {
             // starts sent to a position froze, and how far each had to decode couldn't be told (H5B64KBE, Y1D66CNW).
             if (mKeyframeBehindUs == C.TIME_UNSET && mResetPositionUs != C.TIME_UNSET) {
                 mKeyframeBehindUs = mResetPositionUs - buffer.timeUs;
+                // Told here, the only place a tunneled decoder's keyframe is known: a resume goes back to it (see
+                // ExoPlayerController#setResumePositionMs). 3ZDV41CQ #1: sent to 0:32 with its keyframe 4.5 s before, the picture
+                // stood still 2.5 s with the sound on, and tunneling was turned off for it. The sample's time is the stream's and
+                // its offset (see BaseRenderer#readSource), the position the renderer's: both less the offset are the period's.
+                KeyframeListener listener = mKeyframeListener;
+
+                if (listener != null) {
+                    listener.onDecodedFromKeyframe(buffer.timeUs - mStreamOffsetUs, mResetPositionUs - mStreamOffsetUs, true);
+                }
             }
         }
     }
@@ -366,6 +392,12 @@ public class DebugInfoMediaCodecVideoRenderer extends MediaCodecVideoRenderer {
         mLastShownUs = presentationTimeUs;
         mLastShownAtMs = SystemClock.elapsedRealtime();
 
+        // A frame at or past the position it was sent to: it got there (see #hasReachedPosition). One before it isn't: the decoder
+        // showed the frames from its keyframe on while the player buffered, then none till it caught up (3ZDV41CQ #1).
+        if (mResetPositionUs != C.TIME_UNSET && presentationTimeUs >= mResetPositionUs) {
+            mHasReachedPosition = true;
+        }
+
         // Counted once the decoder has reported a frame past the first: it reports the frames it shows
         if (!mIsRenderedCountKnown && decoderCounters.renderedOutputBufferCount > 1) {
             if (mDecoderName != null) {
@@ -397,6 +429,13 @@ public class DebugInfoMediaCodecVideoRenderer extends MediaCodecVideoRenderer {
     @Override
     protected void onDisabled() {
         super.onDisabled();
+
+        // Asked to go with this stop (see MSG_RELEASE_CODEC): the flush that keeps it is undone
+        if (mIsCodecReleaseAsked) {
+            mIsCodecReleaseAsked = false;
+            releaseCodec();
+        }
+
         setPendingFrameSteps(0);
         mPositionUs = C.TIME_UNSET;
         mLastQueuedUs = C.TIME_UNSET;
@@ -419,7 +458,7 @@ public class DebugInfoMediaCodecVideoRenderer extends MediaCodecVideoRenderer {
 
                 if (listener != null) {
                     long offsetUs = getOutputStreamOffsetUs();
-                    listener.onDecodedFromKeyframe(bufferPresentationTimeUs - offsetUs, positionUs - offsetUs);
+                    listener.onDecodedFromKeyframe(bufferPresentationTimeUs - offsetUs, positionUs - offsetUs, false);
                 }
             }
 
@@ -532,8 +571,8 @@ public class DebugInfoMediaCodecVideoRenderer extends MediaCodecVideoRenderer {
     }
 
     /**
-     * E.g. a resume goes back to the keyframe (see ExoPlayerController#setResumePositionMs). Not told in tunneling, where the decoder
-     * shows the frames itself.
+     * E.g. a resume goes back to the keyframe (see ExoPlayerController#setResumePositionMs). In tunneling, where the decoder shows the
+     * frames itself, it's told as the keyframe is given to the decoder (see #onQueueInputBuffer).
      */
     public void setKeyframeListener(@Nullable KeyframeListener listener) {
         mKeyframeListener = listener;
@@ -556,7 +595,7 @@ public class DebugInfoMediaCodecVideoRenderer extends MediaCodecVideoRenderer {
     /**
      * The decoder got to the position it was sent to (e.g. a resume's): a frame there came out of it, and is shown as the playback
      * reaches it, at once for the first one. Going back to the keyframe before it then (see ExoPlayerController#setResumePositionMs)
-     * saves nothing.
+     * saves nothing. Tunneled, a frame at or past the position was shown (see #onProcessedTunneledBuffer).
      */
     public boolean hasReachedPosition() {
         return mHasReachedPosition;

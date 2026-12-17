@@ -16,6 +16,7 @@ import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.BackupSettingsPresenter;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.BackgroundWork;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
@@ -113,6 +114,11 @@ public class GDriveBackupWorker extends Worker {
     @NonNull
     @Override
     public Result doWork() {
+        // Told while it runs, with a crash or the process's last state (see BackgroundWork)
+        return BackgroundWork.run(getApplicationContext(), "GDriveBackupWorker", this::backupIfDue);
+    }
+
+    private Result backupIfDue() {
         if (BackupSettingsPresenter.hasInstance()) {
             return Result.retry();
         }

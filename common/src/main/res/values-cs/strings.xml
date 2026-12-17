@@ -214,6 +214,7 @@
     <string name="msg_applying">Aplikuji %s…</string>
     <string name="msg_done">Hotovo</string>
     <string name="msg_live_no_media">%s nemá nic, čím by tento živý přenos přehrál. Zkouší se jiný klient…</string>
+    <string name="msg_live_head_switch">Server živého přenosu neodpověděl: %s. Zkouší se jiný klient…</string>
     <string name="msg_live_head_wait">Živý přenos teď neposílá obraz. Čekám…</string>
     <string name="msg_live_no_rewind">Tento živý přenos nelze přetočit zpět</string>
     <string name="msg_subtitles_original_for_video">Přeložené titulky se nenačetly, proto se u tohoto videa zobrazují původní.</string>
@@ -377,6 +378,7 @@
     <string name="msg_player_error">Došlo k chybě přehrávače %s. Restartuji přehrávání…</string>
     <string name="msg_device_refuses_audio">Zařízení odmítá přehrávat zvuk. Opravíte to restartováním zařízení.</string>
     <string name="msg_attestation_sign_in">YouTube zastavil toto video na všech klientech, aby ověřil, že nejste bot. Přihlaste se, abyste ho přehráli.</string>
+    <string name="msg_protected_media">Toto video je chráněno pomocí DRM a v této aplikaci ho nelze přehrát.</string>
     <string name="msg_refused_on_every_client">YouTube toto video odmítl na všech vyzkoušených klientech: %s. Zkuste to později.</string>
     <string name="msg_servers_unreachable">Servery tohoto videa jsou teď z této sítě nedostupné. Zkouším znovu…</string>
     <string name="msg_too_slow_for_format">Připojení (%s) je pro zvolenou kvalitu příliš pomalé. Zvolte nižší, abyste ho přehráli.</string>

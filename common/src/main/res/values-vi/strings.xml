@@ -192,6 +192,7 @@
   <string name="msg_applying">Đang thiết lập %s</string>
   <string name="msg_done">Hoàn thành</string>
   <string name="msg_live_no_media">%s không có gì để phát buổi phát trực tiếp này. Đang thử ứng dụng khách khác…</string>
+  <string name="msg_live_head_switch">Máy chủ của buổi phát trực tiếp không phản hồi: %s. Đang thử ứng dụng khách khác…</string>
   <string name="msg_live_head_wait">Buổi phát trực tiếp hiện không gửi video. Đang chờ…</string>
   <string name="msg_live_no_rewind">Không thể tua lại buổi phát trực tiếp này</string>
   <string name="msg_subtitles_original_for_video">Phụ đề đã dịch không tải được, nên phụ đề gốc được hiển thị cho video này.</string>
@@ -348,6 +349,7 @@
   <string name="msg_player_error">Đã xảy ra lỗi trình phát %s. Bắt đầu phát lại…</string>
   <string name="msg_device_refuses_audio">Thiết bị từ chối phát âm thanh. Khởi động lại thiết bị để khắc phục.</string>
   <string name="msg_attestation_sign_in">YouTube đã dừng video này trên mọi ứng dụng khách để kiểm tra bạn không phải là bot. Hãy đăng nhập để phát.</string>
+  <string name="msg_protected_media">Video này được bảo vệ bằng DRM và không thể phát trong ứng dụng này.</string>
   <string name="msg_refused_on_every_client">YouTube đã từ chối video này trên mọi ứng dụng khách đã thử: %s. Hãy thử lại sau.</string>
   <string name="msg_servers_unreachable">Hiện không thể kết nối tới máy chủ của video này từ mạng này. Đang thử lại…</string>
   <string name="msg_too_slow_for_format">Kết nối (%s) quá chậm cho chất lượng đã chọn. Hãy chọn mức thấp hơn để phát.</string>

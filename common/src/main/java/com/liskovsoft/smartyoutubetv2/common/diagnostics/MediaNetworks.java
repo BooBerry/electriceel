@@ -9,6 +9,7 @@ import androidx.annotation.VisibleForTesting;
 
 import com.google.android.exoplayer2.source.sabr.GoogleVideoHosts;
 import com.google.android.exoplayer2.source.sabr.parser.SabrStream;
+import com.google.android.exoplayer2.upstream.Loader;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -24,7 +25,10 @@ import java.util.Map;
  * "network failed 6 min ago", "network redirected 40 s ago": 7FK3424J, 3MQRCX39 and FE3H8Z7Z had 4 s hangs of an init chunk on a video's
  * first server, some in a new process, and eleven redirects from it, and nothing told whether it was the same network each time. The
  * failures are also given back to GoogleVideoHosts by a new process, which skipped none of them before (see GoogleVideoHosts.Store).
- * The names are kept on the device only: a row tells how long ago, not which network.
+ * The names are kept on the device only: a row tells how long ago, not which network. Where a redirect sent its stream is told on a
+ * row of the start it came in (see InitResends#onRedirect), and kept for the next streams by GoogleVideoHosts, for this run (see
+ * GoogleVideoHosts#markNetworkRedirected: one whose first network just redirected is started where the last one ended up, when it can
+ * be).
  */
 public final class MediaNetworks {
     private static final String PREFS = "media_networks";
@@ -71,7 +75,11 @@ public final class MediaNetworks {
                 return MediaNetworks.getFailedAgoMs();
             }
         });
-        SabrStream.setRedirectListener((fromUrl, toUrl) -> onRedirected(fromUrl));
+        SabrStream.setRedirectListener((fromUrl, toUrl) -> {
+            onRedirected(fromUrl);
+            // Where to, a row of the start's: on the load's thread, which names the load whose answer said so
+            InitResends.onRedirect(Loader.getCurrentLoadable(), fromUrl, toUrl);
+        });
     }
 
     /**

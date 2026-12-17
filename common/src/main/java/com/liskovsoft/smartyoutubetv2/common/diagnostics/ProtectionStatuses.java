@@ -118,6 +118,18 @@ public final class ProtectionStatuses {
     }
 
     /**
+     * The video's last told, at or after the time (in the clock's time), is that the server wants a poToken and none was sent
+     * (PENDING_MISSING). For a stall of a pending attestation, which has no PoTokenError to say so (see
+     * ErrorFixerController#applyStallPoTokenRefresh).
+     */
+    public static synchronized boolean isTokenMissing(@Nullable String videoId, long sinceMs) {
+        ArrayDeque<Told> statuses = videoId != null ? sStatuses.get(videoId) : null;
+        Told last = statuses != null ? statuses.peekLast() : null;
+
+        return last != null && last.ms >= sinceMs && PoTokenStatus.PENDING_MISSING.name().equals(last.status);
+    }
+
+    /**
      * The video's told between the times (in the clock's time), as moments of a start's buffering: the first, then each change. One
      * told before is of the stream before.
      */

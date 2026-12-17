@@ -190,6 +190,7 @@
     <string name="settings_block">కంటెంట్ నిరోధించడం</string>
     <string name="msg_done">పూర్తి</string>
     <string name="msg_live_no_media">ఈ లైవ్ స్ట్రీమ్‌ను ప్లే చేయడానికి %s వద్ద ఏమీ లేదు. మరో క్లయింట్‌ను ప్రయత్నిస్తోంది…</string>
+    <string name="msg_live_head_switch">లైవ్ స్ట్రీమ్ సర్వర్ స్పందించలేదు: %s. మరో క్లయింట్‌ను ప్రయత్నిస్తోంది…</string>
     <string name="msg_live_head_wait">లైవ్ స్ట్రీమ్ ఇప్పుడు వీడియో పంపడం లేదు. వేచి ఉంది…</string>
     <string name="msg_live_no_rewind">ఈ లైవ్ స్ట్రీమ్‌ను వెనక్కి తిప్పలేరు</string>
     <string name="msg_subtitles_original_for_video">అనువదించిన ఉపశీర్షికలు లోడ్ కాలేదు, కాబట్టి ఈ వీడియోకు అసలు ఉపశీర్షికలు చూపబడుతున్నాయి.</string>
@@ -417,6 +418,7 @@
     <string name="msg_player_error">ప్లేయర్ లోపం సంభవించింది %s. ప్లేబ్యాక్ మళ్లీ ప్రారంభమవుతోంది…</string>
     <string name="msg_device_refuses_audio">పరికరం ధ్వనిని ప్లే చేయడానికి నిరాకరిస్తోంది. దీన్ని సరిచేయడానికి పరికరాన్ని పునఃప్రారంభించండి.</string>
     <string name="msg_attestation_sign_in">మీరు బాట్ కాదని తనిఖీ చేయడానికి YouTube ఈ వీడియోను అన్ని క్లయింట్‌లలో ఆపింది. ప్లే చేయడానికి సైన్ ఇన్ చేయండి.</string>
+    <string name="msg_protected_media">ఈ వీడియో DRM ద్వారా రక్షించబడింది, ఈ యాప్‌లో దీన్ని ప్లే చేయడం సాధ్యం కాదు.</string>
     <string name="msg_refused_on_every_client">ప్రయత్నించిన అన్ని క్లయింట్‌లలో YouTube ఈ వీడియోను తిరస్కరించింది: %s. తర్వాత మళ్లీ ప్రయత్నించండి.</string>
     <string name="msg_servers_unreachable">ఈ వీడియో సర్వర్‌లు ఇప్పుడు ఈ నెట్‌వర్క్ నుండి అందుబాటులో లేవు. మళ్లీ ప్రయత్నిస్తోంది…</string>
     <string name="msg_too_slow_for_format">కనెక్షన్ (%s) ఎంచుకున్న నాణ్యతకు చాలా నెమ్మదిగా ఉంది. ప్లే చేయడానికి తక్కువది ఎంచుకోండి.</string>

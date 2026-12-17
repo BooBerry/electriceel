@@ -208,6 +208,7 @@
   <string name="msg_applying">正在应用 %s</string>
   <string name="msg_done">完成</string>
   <string name="msg_live_no_media">%s 没有可用于播放此直播的内容。正在尝试其他客户端…</string>
+  <string name="msg_live_head_switch">直播服务器没有响应：%s。正在尝试其他客户端…</string>
   <string name="msg_live_head_wait">直播目前没有发送视频。正在等待…</string>
   <string name="msg_live_no_rewind">此直播无法回退</string>
   <string name="msg_subtitles_original_for_video">翻译字幕未能加载，因此此视频显示原始字幕。</string>
@@ -365,6 +366,7 @@
   <string name="msg_player_error">播放器发生错误 %s。正在重新播放……</string>
   <string name="msg_device_refuses_audio">设备拒绝播放声音。重启设备即可修复。</string>
   <string name="msg_attestation_sign_in">YouTube 在所有客户端上停止了此视频，以确认你不是机器人。请登录后播放。</string>
+  <string name="msg_protected_media">此视频受 DRM 保护，无法在此应用中播放。</string>
   <string name="msg_refused_on_every_client">YouTube 在尝试过的所有客户端上拒绝了此视频：%s。请稍后再试。</string>
   <string name="msg_servers_unreachable">目前无法从此网络访问此视频的服务器。正在重试…</string>
   <string name="msg_too_slow_for_format">连接（%s）对所选画质来说太慢。请选择更低的画质来播放。</string>

@@ -193,6 +193,7 @@
   <string name="msg_applying">Alkalmazás %s…</string>
   <string name="msg_done">Kész</string>
   <string name="msg_live_no_media">%s: nincs mivel lejátszani ezt az élő közvetítést. Másik kliens kipróbálása…</string>
+  <string name="msg_live_head_switch">Az élő közvetítés szervere nem válaszolt: %s. Másik kliens kipróbálása…</string>
   <string name="msg_live_head_wait">Az élő közvetítés most nem küld videót. Várakozás…</string>
   <string name="msg_live_no_rewind">Ez az élő közvetítés nem tekerhető vissza</string>
   <string name="msg_subtitles_original_for_video">A lefordított feliratok nem töltődtek be, ezért ennél a videónál az eredetiek láthatók.</string>
@@ -351,6 +352,7 @@
   <string name="msg_player_error">Lejátszási hiba történt %s. A lejátszás újraindítása..</string>
   <string name="msg_device_refuses_audio">Az eszköz nem hajlandó hangot lejátszani. A javításhoz indítsa újra az eszközt.</string>
   <string name="msg_attestation_sign_in">A YouTube minden kliensen leállította ezt a videót, hogy ellenőrizze, nem robot-e. A lejátszáshoz jelentkezzen be.</string>
+  <string name="msg_protected_media">Ez a videó DRM-védelemmel van ellátva, és ebben az alkalmazásban nem játszható le.</string>
   <string name="msg_refused_on_every_client">A YouTube minden kipróbált kliensen elutasította ezt a videót: %s. Próbálja újra később.</string>
   <string name="msg_servers_unreachable">A videó szerverei most nem érhetők el erről a hálózatról. Újrapróbálás…</string>
   <string name="msg_too_slow_for_format">A kapcsolat (%s) túl lassú a választott minőséghez. A lejátszáshoz válasszon alacsonyabbat.</string>

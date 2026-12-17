@@ -9,6 +9,7 @@ import androidx.annotation.VisibleForTesting;
 import com.google.android.exoplayer2.C;
 import com.google.android.exoplayer2.Format;
 import com.google.android.exoplayer2.source.chunk.Chunk;
+import com.google.android.exoplayer2.source.sabr.GoogleVideoHosts;
 import com.google.android.exoplayer2.source.sabr.SabrNextHost;
 import com.google.android.exoplayer2.source.sabr.SabrSessionRenewal;
 import com.google.android.exoplayer2.upstream.DataSource;
@@ -18,8 +19,10 @@ import com.google.android.exoplayer2.upstream.Loader;
 import com.google.android.exoplayer2.upstream.TransferListener;
 import com.google.android.exoplayer2.util.MimeTypes;
 import com.liskovsoft.sharedutils.mylogger.Log;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.Connections;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.FormatAttempts;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlaybackSpeed;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoBuffer;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
 import java.io.IOException;
@@ -42,14 +45,30 @@ import java.util.Map;
  * plays (the format's average bitrate times the speed) and CRAWL_RATIO times slower than this source's responses came before (at least
  * MIN_PROVEN_RESPONSES of them). A line slower than the format isn't cut: its responses all come that slowly, and the stall's fixes are
  * for it. A body held before its first byte is left to the read timeout.<br/>
- * Only the requests flagged FLAG_MEDIA_AT_LINE_SPEED (a video's, not a live stream's: its server may hold a request at its head).<br/>
+ * Trickles: over its last TRICKLE_WINDOW_MS it brought as little, whatever the gaps between its bytes, unless it goes on at the format's
+ * speed now (see #isTrickling). YB67TAES #2: after two cuts, a video response brought 295 KB in 20.5 s (115 kbps on a line proven at
+ * 23.9 Mbps), its bytes more than MAX_WINDOW_GAP_MS apart and never the read timeout's 4 s, uncut, and the buffer ran out.<br/>
+ * The line's speed: a source with too few responses of its own goes by the process's last ones, whatever source they came by (see
+ * #getLineKbps), when they came as fast as the format plays or faster. Each video's sources begin with none of their own, so a crawl at
+ * a video's start was never cut: F5D7BVNY, 41 of 55 stalls in a video's first minute at 0.1-1.5 Mbps (#43-#47, #54-#57, #2), on a line
+ * that carried 8-39 Mbps on another server the same minute. A line slow on every request has no such speed to go by (WE0VWJ64: a VPN's
+ * 0.8 Mbps under its 1080p's 1.3 Mbps), and one that slowed for good loses it to its own slow responses, which are told once the cuts
+ * are spent.<br/>
+ * Only the requests flagged FLAG_MEDIA_AT_LINE_SPEED: a video's, and a live stream's whose segment asked for is 3 or more segments
+ * before its head (see DefaultSabrChunkSource#newMediaChunk); never one at its head, which its server may hold. A live stream has no
+ * session renewal (its cuts move it to its next host only), and one that plays at its head has no responses of its own to go by till
+ * it falls behind: the line's speed is what it's measured against then.<br/>
  * Crawling again after a cut, its next host crawling too, a SABR stream asks for a new session as well (see SabrSessionRenewal), swapped
  * in while the player plays what it buffered: before the buffer runs out, not after. KQTV8EAX #2: 4K60 at 48 Mbps for 3m32s, then a
  * response crawled at 5.5 Mbps on server 1, the next host's at 1.85 Mbps, and the next one at 280 kbps for 29 s, uncut; the buffer ran
  * out, and the reload 26 s into the stall, on other servers, played at once. A response that crawls with a session older than the one
  * in use is ended for its rest to be asked with the new one.<br/>
  * At most MAX_CUTS of a session in CUTS_WINDOW_MS: a line that slowed for good crawls on every host and with every session, and the
- * stall's fixes take over (see ErrorFixerController#onBuffering).
+ * stall's fixes take over (see ErrorFixerController#onBuffering). One more of a video response when what the player has buffered of the
+ * video is about to run out (see LOW_BUFFER_MS): the session's third crawl went on uncut for 20.5 s (YB67TAES #2) and 24.7-38.6 s
+ * (F5D7BVNY #51-#53, #63, #64) into a stall.<br/>
+ * A new session asked for is told when it's first seen in use (see FormatAttempts#onSessionRenewed): YB67TAES #2's record said "asked"
+ * and not whether one ever came.
  */
 final class CrawlCutDataSource implements DataSource, SabrNextHost.Receiver, SabrSessionRenewal.Receiver {
     private static final String TAG = CrawlCutDataSource.class.getSimpleName();
@@ -83,16 +102,46 @@ final class CrawlCutDataSource implements DataSource, SabrNextHost.Receiver, Sab
      */
     @VisibleForTesting
     static final long MAX_WINDOW_GAP_MS = 1_000;
+    /**
+     * How long a response that trickles is measured over, whatever the gaps between its bytes (see #isTrickling): under the read timeout
+     * of a slow path (see AdaptiveReadTimeout#STRETCHED_MS), which never ends one whose bytes come a second or three apart
+     */
+    @VisibleForTesting
+    static final long TRICKLE_WINDOW_MS = 8_000;
+    /**
+     * A response slow over TRICKLE_WINDOW_MS that has come at the format's speed for this long, since its last gap, goes on: not cut as
+     * it recovers
+     */
+    @VisibleForTesting
+    static final long RECOVERED_MS = 1_000;
     @VisibleForTesting
     static final int MAX_CUTS = 2;
     @VisibleForTesting
     static final long CUTS_WINDOW_MS = 10 * 60_000;
     /**
-     * What a cut did of the stream's session (see FormatAttempts#onCrawlCut): asked for a new one, its next host having crawled too, or
-     * ended a response of the session before the one swapped in
+     * Past its session's MAX_CUTS, a video response that crawls is ended once more when the player has this much of the video left
+     * ahead of the position, or less: the time a new request has to bring the next of it
+     */
+    @VisibleForTesting
+    static final long LOW_BUFFER_MS = 5_000;
+    /**
+     * The line's speed is of the process's last responses told, this many at most (see #getLineKbps): the newest say what it does now
+     */
+    @VisibleForTesting
+    static final int LINE_RESPONSES = 8;
+    /**
+     * And of the ones that ended this long ago at most: an older one says nothing of the line now (e.g. a VPN that slowed since)
+     */
+    @VisibleForTesting
+    static final long LINE_RECENT_MS = 10 * 60_000;
+    /**
+     * What a cut did of the stream's session (see FormatAttempts#onCrawlCut): asked for a new one, its next host having crawled too,
+     * ended a response of the session before the one swapped in, or wasn't given one it asked for (one asked for lately or under way,
+     * see SabrManifest#requestSessionRenewal)
      */
     static final String SESSION_RENEWAL_ASKED = "asked";
     static final String SESSION_RENEWAL_MOVED = "moved";
+    static final String SESSION_RENEWAL_NOT_ASKED = "not_asked";
 
     interface Clock {
         long now();
@@ -105,10 +154,52 @@ final class CrawlCutDataSource implements DataSource, SabrNextHost.Receiver, Sab
         int getAverageKbps(@Nullable String id);
     }
 
+    interface BufferAhead {
+        /**
+         * How far past the position the player has the video loaded (see VideoBuffer#getAheadMs), -1 when not known
+         *
+         * @param now the clock's (see sClock)
+         */
+        long getVideoAheadMs(long now);
+    }
+
+    interface SlowConnects {
+        /**
+         * Of a new connection to the host that took several times the device's usual to connect, once: how long, -1 for none (see
+         * Connections#takeSlowConnectMs)
+         */
+        long takeSlowConnectMs(@Nullable String host);
+
+        /**
+         * The host's network was slow to connect to before that one too, lately (see Connections#isSlowConnectRepeated)
+         */
+        boolean isRepeated(@Nullable String host);
+    }
+
     @VisibleForTesting
     static Clock sClock = SystemClock::elapsedRealtime;
     @VisibleForTesting
     static AverageBitrates sAverageBitrates = FormatAttempts::getFormatAverageKbps;
+    @VisibleForTesting
+    static BufferAhead sBufferAhead = VideoBuffer::getAheadMs;
+    @VisibleForTesting
+    static SlowConnects sSlowConnects = new SlowConnects() {
+        @Override
+        public long takeSlowConnectMs(@Nullable String host) {
+            return Connections.takeSlowConnectMs(host);
+        }
+
+        @Override
+        public boolean isRepeated(@Nullable String host) {
+            return Connections.isSlowConnectRepeated(host);
+        }
+    };
+    /**
+     * Of the process's last responses told, whatever source they came by (see #close), oldest first, as {when they ended, their bytes,
+     * the time from their headers to their last byte}: the line's speed for a source with too few of its own (see #getLineKbps). Under
+     * the class's lock: each track's loads have a thread of their own.
+     */
+    private static final ArrayDeque<long[]> sLineResponses = new ArrayDeque<>();
     private final DataSource mUpstream;
     /**
      * Of this source's responses, the ones told (see #close): their bytes, and the time from their headers to their last byte
@@ -127,6 +218,12 @@ final class CrawlCutDataSource implements DataSource, SabrNextHost.Receiver, Sab
     @Nullable
     private volatile SabrSessionRenewal mSessionRenewal;
     /**
+     * Of the SABR stream whose requests it makes, null for none (DASH's): moves it off a host slow to connect to (see #leaveSlowHost).
+     * Set before its loads, read on their thread.
+     */
+    @Nullable
+    private volatile SabrNextHost mNextHost;
+    /**
      * Of the response open: null for none
      */
     @Nullable
@@ -142,11 +239,31 @@ final class CrawlCutDataSource implements DataSource, SabrNextHost.Receiver, Sab
      */
     private int mSessionId = -1;
     private boolean mIsRenewalAsked;
+    /**
+     * The new session this source asked for and hasn't seen in use yet (see #checkRenewal): when it asked, -1 for none, and the session
+     * it asked with
+     */
+    private long mRenewalAskedAt = -1;
+    private int mRenewalAskedSessionId = -1;
     @Nullable
     private String mLoad;
     /**
-     * Its progress as {when, bytes so far}, the first at its first byte, oldest first: the first is the last at or before the window's
-     * start once it's that old
+     * How fast the responses before it came: this source's own, or the line's for one with too few (see #setProven). -1 for neither.
+     */
+    private long mProvenKbps = -1;
+    private boolean mIsLineProven;
+    /**
+     * When its first byte came, -1 for none yet
+     */
+    private long mFirstByteAt = -1;
+    /**
+     * Of the crawl found (see #isCrawling): how fast it came over the window it was found in, and whether that's the trickle's
+     */
+    private long mCrawlKbps = -1;
+    private boolean mIsTrickle;
+    /**
+     * Its progress as {when, bytes so far}, the first at its first byte, oldest first: the first is the last at or before the start of
+     * the longest window (see TRICKLE_WINDOW_MS) once it's that old
      */
     private final List<long[]> mSamples = new ArrayList<>();
 
@@ -170,6 +287,8 @@ final class CrawlCutDataSource implements DataSource, SabrNextHost.Receiver, Sab
 
     @Override
     public void setNextHost(@Nullable SabrNextHost nextHost) {
+        mNextHost = nextHost;
+
         if (mUpstream instanceof SabrNextHost.Receiver) {
             ((SabrNextHost.Receiver) mUpstream).setNextHost(nextHost);
         }
@@ -193,16 +312,82 @@ final class CrawlCutDataSource implements DataSource, SabrNextHost.Receiver, Sab
         mIsRenewalAsked = false;
         mOpenedAt = sClock.now();
         mLastByteAt = -1;
+        mFirstByteAt = -1;
         mBytes = 0;
+        mCrawlKbps = -1;
+        mIsTrickle = false;
         mSamples.clear();
 
         // The format it's of, as the load's chunk says: what it plays at
         Loader.Loadable loadable = Loader.getCurrentLoadable();
         Format format = loadable instanceof Chunk ? ((Chunk) loadable).trackFormat : null;
         mAverageKbps = format != null ? sAverageBitrates.getAverageKbps(format.id) : -1;
+
+        // One with no average known (a live stream's: its formats have no size) plays at its stream's bitrate, about. XZ10DNFN #1: a
+        // live response at 563 kbps of a 2056 kbps format for 16.8 s.
+        if (mAverageKbps <= 0 && format != null && format.bitrate > 0) {
+            mAverageKbps = format.bitrate / 1_000;
+        }
+
         mLoad = describeLoad(format);
 
+        if (mIsWatched) {
+            setProven(mOpenedAt);
+        }
+
+        checkRenewal(mOpenedAt);
+        leaveSlowHost(dataSpec);
+
         return length;
+    }
+
+    /**
+     * The connection its request was sent on was a new one that took several times the device's usual to connect (see
+     * Connections#takeSlowConnectMs): the stream's next requests go to its next host, this one's answer read where it is. F5D7BVNY: the
+     * servers that crawled took 211-646 ms to connect to against 25-130 ms, and 13 of the 14 starts with such a connect took 2 s or
+     * more (median 5.2 s). A SABR stream moves as for a request with no answer (see SabrNextHost); one a redirect sent elsewhere has
+     * no next host to move to.<br/>
+     * The network left stays skipped by the next videos (see GoogleVideoHosts#markNetworkFailed) only when it was slow to connect to
+     * before as well, lately: a first slow connect may be a lost packet's, and its mark is taken back, this stream alone moved. A
+     * DASH stream moves by that mark alone (the fallback above this source asks its next request on the next host for it, see
+     * GoogleVideoFallback#resolve, when the URL names one): on its network's second slow connect.
+     */
+    private void leaveSlowHost(DataSpec dataSpec) {
+        String host = dataSpec.uri.getHost();
+        long slowMs = sSlowConnects.takeSlowConnectMs(host);
+
+        if (slowMs < 0) {
+            return;
+        }
+
+        String url = dataSpec.uri.toString();
+        SabrNextHost nextHost = mNextHost;
+        boolean isRepeated = sSlowConnects.isRepeated(host);
+        // Left already for a request that had no answer (see SabrInitRetryDataSource): its mark isn't this one's to take back
+        boolean wasFailed = GoogleVideoHosts.isNetworkFailed(url);
+        boolean isMoved = false;
+
+        try {
+            if (nextHost != null) {
+                isMoved = nextHost.moveToNextHost(url) != null;
+
+                // Moved or not: a stream on its last host has none to go to, and is marked all the same (see SabrCdnSelector#maybeAdvance)
+                if (!isRepeated && !wasFailed) {
+                    GoogleVideoHosts.clearNetworkFailed(url);
+                }
+            } else if (isRepeated && GoogleVideoHosts.toFallbackUrl(url) != null) {
+                GoogleVideoHosts.markNetworkFailed(url);
+                isMoved = true;
+            }
+        } catch (RuntimeException e) {
+            // Its next requests go where they went, as before
+            Log.e(TAG, "No next host: %s", e.getMessage());
+        }
+
+        Log.d(TAG, "The connection to %s took %s ms: %s", host, slowMs,
+                isMoved ? "the stream's next requests go to its next host" : "its stream stays");
+        boolean isMovedNow = isMoved;
+        Utils.post(() -> Connections.onSlowConnectMove(host, slowMs, isMovedNow));
     }
 
     @Override
@@ -236,11 +421,16 @@ final class CrawlCutDataSource implements DataSource, SabrNextHost.Receiver, Sab
 
     @Override
     public void close() throws IOException {
-        // Told as one before the next: how fast the line went (a cut one is how it crawled)
+        // Told as one before the next: how fast the line went (a cut one is how it crawled). The next source's too (see #getLineKbps).
         if (mDataSpec != null && mIsWatched && !mIsCut && mBytes >= MIN_PROVEN_BYTES && mLastByteAt > mOpenedAt) {
             mProvenBytes += mBytes;
             mProvenMs += mLastByteAt - mOpenedAt;
             mProvenResponses++;
+            addLineResponse(mLastByteAt, mBytes, mLastByteAt - mOpenedAt);
+        }
+
+        if (mDataSpec != null) {
+            checkRenewal(sClock.now());
         }
 
         mDataSpec = null;
@@ -253,27 +443,108 @@ final class CrawlCutDataSource implements DataSource, SabrNextHost.Receiver, Sab
         mBytes += read;
         mLastByteAt = now;
 
+        if (mSamples.isEmpty()) {
+            mFirstByteAt = now;
+        }
+
         if (mSamples.isEmpty() || now - mSamples.get(mSamples.size() - 1)[0] >= SAMPLE_MS) {
             mSamples.add(new long[] {now, mBytes});
         }
 
-        while (mSamples.size() > 1 && mSamples.get(1)[0] <= now - CRAWL_WINDOW_MS) {
+        while (mSamples.size() > 1 && mSamples.get(1)[0] <= now - TRICKLE_WINDOW_MS) {
             mSamples.remove(0);
         }
     }
 
     /**
+     * How fast the responses before this one came: this source's own, MIN_PROVEN_RESPONSES of them or more, else the line's (see
+     * #getLineKbps)
+     */
+    private void setProven(long now) {
+        if (mProvenResponses >= MIN_PROVEN_RESPONSES && mProvenMs > 0) {
+            mProvenKbps = mProvenBytes * 8 / mProvenMs;
+            mIsLineProven = false;
+        } else {
+            mProvenKbps = getLineKbps(now);
+            mIsLineProven = mProvenKbps > 0;
+        }
+    }
+
+    /**
+     * A response of any source was told (see #close)
+     */
+    private static synchronized void addLineResponse(long endedAt, long bytes, long ms) {
+        sLineResponses.addLast(new long[] {endedAt, bytes, ms});
+
+        while (sLineResponses.size() > LINE_RESPONSES) {
+            sLineResponses.removeFirst();
+        }
+    }
+
+    /**
+     * How fast the process's last responses came, whatever source they came by: the LINE_RESPONSES last told that ended in the last
+     * LINE_RECENT_MS, MIN_PROVEN_RESPONSES of them or more. -1 for fewer: nothing recent tells the line's speed.
+     */
+    @VisibleForTesting
+    static synchronized long getLineKbps(long now) {
+        while (!sLineResponses.isEmpty() && now - sLineResponses.peekFirst()[0] > LINE_RECENT_MS) {
+            sLineResponses.removeFirst();
+        }
+
+        if (sLineResponses.size() < MIN_PROVEN_RESPONSES) {
+            return -1;
+        }
+
+        long bytes = 0;
+        long ms = 0;
+
+        for (long[] response : sLineResponses) {
+            bytes += response[1];
+            ms += response[2];
+        }
+
+        return ms > 0 ? bytes * 8 / ms : -1;
+    }
+
+    /**
+     * The state of a test, or of a run before it
+     */
+    @VisibleForTesting
+    static synchronized void resetLine() {
+        sLineResponses.clear();
+    }
+
+    /**
+     * The new session this source asked for is in use (the stream's next requests are made with another than the one it asked with):
+     * told once, with how long after the ask it was first seen. One that never came stays asked for.
+     */
+    private void checkRenewal(long now) {
+        SabrSessionRenewal renewal = mSessionRenewal;
+
+        if (mRenewalAskedAt < 0 || renewal == null || renewal.getSessionId() == mRenewalAskedSessionId) {
+            return;
+        }
+
+        long afterMs = Math.max(0, now - mRenewalAskedAt);
+        mRenewalAskedAt = -1;
+        Log.d(TAG, "The new session asked for is in use, seen %s ms after the ask", afterMs);
+        Utils.post(() -> FormatAttempts.onSessionRenewed(afterMs));
+    }
+
+    /**
      * It crawls (see #isCrawling): ended for its rest to be asked for again, on the stream's next host, or with the session swapped in
      * since it was asked. Crawling with a session that had a cut already (its next host crawls too), a new session is asked for as well.
-     * At most MAX_CUTS of a session in CUTS_WINDOW_MS.
+     * At most MAX_CUTS of a session in CUTS_WINDOW_MS, and one more of a video response when the player's buffer is about to run out
+     * (see LOW_BUFFER_MS).
      */
     private void onCrawl(long now) throws IOException {
         SabrSessionRenewal renewal = mSessionRenewal;
+        checkRenewal(now);
 
         // A new session came while it crawled (asked for by this track's crawl or the other's): its rest is asked with it. Not counted
         // toward the new one's cuts.
         if (renewal != null && mSessionId >= 0 && renewal.getSessionId() != mSessionId) {
-            cut(now, SESSION_RENEWAL_MOVED);
+            cut(now, SESSION_RENEWAL_MOVED, -1);
             return;
         }
 
@@ -286,11 +557,24 @@ final class CrawlCutDataSource implements DataSource, SabrNextHost.Receiver, Sab
 
             if (renewal.renewSession(mSessionId)) {
                 sessionRenewal = SESSION_RENEWAL_ASKED;
+                mRenewalAskedAt = now;
+                mRenewalAskedSessionId = mSessionId;
+            } else {
+                sessionRenewal = SESSION_RENEWAL_NOT_ASKED;
             }
         }
 
         if (cuts < MAX_CUTS) {
-            cut(now, sessionRenewal);
+            cut(now, sessionRenewal, -1);
+            return;
+        }
+
+        // The session's cuts are spent, and it crawls on: once more when the video's buffer is about to run out, the last try before
+        // the stall (YB67TAES #2: 20.5 s of a third response at 115 kbps, uncut, into it)
+        long aheadMs = cuts == MAX_CUTS && FormatAttempts.LOAD_VIDEO_CHUNK.equals(mLoad) ? sBufferAhead.getVideoAheadMs(now) : -1;
+
+        if (aheadMs >= 0 && aheadMs <= LOW_BUFFER_MS) {
+            cut(now, sessionRenewal, aheadMs);
         }
     }
 
@@ -317,22 +601,66 @@ final class CrawlCutDataSource implements DataSource, SabrNextHost.Receiver, Sab
      * See the class's
      */
     private boolean isCrawling(long now) {
-        if (mAverageKbps <= 0 || mProvenResponses < MIN_PROVEN_RESPONSES || mProvenMs <= 0 || mSamples.isEmpty()) {
-            return false;
-        }
+        long provenKbps = mProvenKbps;
 
-        long[] from = mSamples.get(0);
-        long windowMs = now - from[0];
-
-        if (windowMs < CRAWL_WINDOW_MS || getLongestGapMs(now) > MAX_WINDOW_GAP_MS) {
+        // Fast ones end before the window is over: nothing more is looked at till then
+        if (mAverageKbps <= 0 || provenKbps <= 0 || mFirstByteAt < 0 || now - mFirstByteAt < CRAWL_WINDOW_MS) {
             return false;
         }
 
         float speed = PlaybackSpeed.get();
         long neededKbps = Math.round(mAverageKbps * (speed > 0 ? speed : 1));
-        long kbps = getKbps(windowMs, from);
 
-        return kbps < neededKbps && kbps * CRAWL_RATIO < getProvenKbps();
+        // The line's speed, not this source's own: only one the format plays at. A line that carries less on every request has no host
+        // that does better (WE0VWJ64: 0.8 Mbps through a VPN, under its 1080p's 1.3 Mbps), and the stall's fixes lower the format.
+        if (mIsLineProven && provenKbps < neededKbps) {
+            return false;
+        }
+
+        int from = getWindowStart(now, CRAWL_WINDOW_MS);
+        long kbps = getKbps(now, from);
+
+        if (isSlow(kbps, neededKbps, provenKbps) && getLongestGapMs(now, from) <= MAX_WINDOW_GAP_MS) {
+            mCrawlKbps = kbps;
+            mIsTrickle = false;
+            return true;
+        }
+
+        if (isTrickling(now, neededKbps, provenKbps)) {
+            mCrawlKbps = getKbps(now, getWindowStart(now, TRICKLE_WINDOW_MS));
+            mIsTrickle = true;
+            return true;
+        }
+
+        return false;
+    }
+
+    /**
+     * Over its last TRICKLE_WINDOW_MS, from its first byte on, it came slower than its format plays and CRAWL_RATIO times slower than
+     * the responses before, whatever the gaps between its bytes: with gaps over MAX_WINDOW_GAP_MS it isn't a crawl of the short window,
+     * and with none of the read timeout's length it's never ended (YB67TAES #2: 295 KB in 20.5 s). Not one that goes on now: since its
+     * last gap, or over the short window when that's less far back, it has come at the format's speed for RECOVERED_MS or more. Cut as
+     * it went on, it would be cut as it recovered.
+     */
+    private boolean isTrickling(long now, long neededKbps, long provenKbps) {
+        if (now - mFirstByteAt < TRICKLE_WINDOW_MS) {
+            return false;
+        }
+
+        int from = getWindowStart(now, TRICKLE_WINDOW_MS);
+
+        if (!isSlow(getKbps(now, from), neededKbps, provenKbps)) {
+            return false;
+        }
+
+        // Where it last went on from: the note after its last gap, or the short window's start
+        int recent = Math.max(getWindowStart(now, CRAWL_WINDOW_MS), getStretchStart(from));
+
+        return now - mSamples.get(recent)[0] < RECOVERED_MS || getKbps(now, recent) < neededKbps;
+    }
+
+    private static boolean isSlow(long kbps, long neededKbps, long provenKbps) {
+        return kbps >= 0 && kbps < neededKbps && kbps * CRAWL_RATIO < provenKbps;
     }
 
     /**
@@ -340,32 +668,64 @@ final class CrawlCutDataSource implements DataSource, SabrNextHost.Receiver, Sab
      * stream asks for the rest on its next host
      *
      * @param sessionRenewal what it did of the stream's session (see SESSION_RENEWAL_ASKED), null for nothing
+     * @param bufferAheadMs of a cut past the session's MAX_CUTS (see #onCrawl): what the player had left of the video, -1 for another
      */
-    private void cut(long now, @Nullable String sessionRenewal) throws IOException {
+    private void cut(long now, @Nullable String sessionRenewal, long bufferAheadMs) throws IOException {
         DataSpec dataSpec = mDataSpec;
-        long[] from = mSamples.get(0);
-        long kbps = getKbps(now - from[0], from);
-        long provenKbps = getProvenKbps();
+        long kbps = mCrawlKbps;
+        long provenKbps = mProvenKbps;
+        boolean isTrickle = mIsTrickle;
+        boolean isLineProven = mIsLineProven;
         String host = dataSpec != null ? dataSpec.uri.getHost() : null;
         String load = mLoad;
         mIsCut = true;
         mCutTimes.addLast(new long[] {now, mSessionId});
-        Log.d(TAG, "%s crawled at %s kbps after %s KB, the responses before at %s kbps: ended for the rest to be asked again (session %s)",
-                load, kbps, mBytes / 1024, provenKbps, sessionRenewal);
-        Utils.post(() -> FormatAttempts.onCrawlCut(load, kbps, provenKbps, host, sessionRenewal));
+        Log.d(TAG, "%s %s at %s kbps after %s KB, %s at %s kbps: ended for the rest to be asked again (session %s, buffer %s ms)",
+                load, isTrickle ? "trickled" : "crawled", kbps, mBytes / 1024, isLineProven ? "the line's responses before" : "the responses before",
+                provenKbps, sessionRenewal, bufferAheadMs);
+        Utils.post(() -> FormatAttempts.onCrawlCut(load, kbps, provenKbps, host, sessionRenewal, isTrickle, isLineProven, bufferAheadMs));
 
         throw new HttpDataSourceException(new CrawlCutException(String.format(Locale.US, "crawled at %d kbps (%s)", kbps, host)),
                 dataSpec, HttpDataSourceException.TYPE_READ);
     }
 
     /**
-     * Of the window's notes of its progress, and the last of them to now: the longest time between two
+     * Of its notes, the one a window of this length begins at: the last at or before its start, the first for a response not that old
      */
-    private long getLongestGapMs(long now) {
-        long longest = 0;
-        long previous = mSamples.get(0)[0];
+    private int getWindowStart(long now, long windowMs) {
+        int start = 0;
 
-        for (int i = 1; i < mSamples.size(); i++) {
+        for (int i = 1; i < mSamples.size() && mSamples.get(i)[0] <= now - windowMs; i++) {
+            start = i;
+        }
+
+        return start;
+    }
+
+    /**
+     * Of its notes from the one given, the one it last went on at: the first after its last gap over MAX_WINDOW_GAP_MS, the one given
+     * with no such gap
+     */
+    private int getStretchStart(int from) {
+        int start = from;
+
+        for (int i = from + 1; i < mSamples.size(); i++) {
+            if (mSamples.get(i)[0] - mSamples.get(i - 1)[0] > MAX_WINDOW_GAP_MS) {
+                start = i;
+            }
+        }
+
+        return start;
+    }
+
+    /**
+     * Of its notes from the one given, and the last of them to now: the longest time between two
+     */
+    private long getLongestGapMs(long now, int from) {
+        long longest = 0;
+        long previous = mSamples.get(from)[0];
+
+        for (int i = from + 1; i < mSamples.size(); i++) {
             long at = mSamples.get(i)[0];
             longest = Math.max(longest, at - previous);
             previous = at;
@@ -374,13 +734,15 @@ final class CrawlCutDataSource implements DataSource, SabrNextHost.Receiver, Sab
         return Math.max(longest, now - previous);
     }
 
-    private long getKbps(long windowMs, long[] from) {
-        // Bytes per ms * 8 is kbit/s
-        return windowMs > 0 ? (mBytes - from[1]) * 8 / windowMs : -1;
-    }
+    /**
+     * How fast it came from the note given to now
+     */
+    private long getKbps(long now, int from) {
+        long[] sample = mSamples.get(from);
+        long windowMs = now - sample[0];
 
-    private long getProvenKbps() {
-        return mProvenMs > 0 ? mProvenBytes * 8 / mProvenMs : -1;
+        // Bytes per ms * 8 is kbit/s
+        return windowMs > 0 ? (mBytes - sample[1]) * 8 / windowMs : -1;
     }
 
     /**

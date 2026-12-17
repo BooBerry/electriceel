@@ -192,6 +192,7 @@
   <string name="msg_applying">Kasutatakse %s</string>
   <string name="msg_done">Valmis</string>
   <string name="msg_live_no_media">Kliendil %s pole midagi, millega seda otseülekannet esitada. Proovitakse teist klienti…</string>
+  <string name="msg_live_head_switch">Otseülekande server ei vastanud: %s. Proovitakse teist klienti…</string>
   <string name="msg_live_head_wait">Otseülekanne ei saada praegu videot. Ootan…</string>
   <string name="msg_live_no_rewind">Seda otseülekannet ei saa tagasi kerida</string>
   <string name="msg_subtitles_original_for_video">Tõlgitud subtiitrid ei laadinud, seega kuvatakse selle video jaoks originaalsed.</string>
@@ -350,6 +351,7 @@
   <string name="msg_player_error">Viga %s. Uuesti laadimine…</string>
   <string name="msg_device_refuses_audio">Seade keeldub heli esitamast. Parandamiseks taaskäivitage seade.</string>
   <string name="msg_attestation_sign_in">YouTube peatas selle video kõigil klientidel, et kontrollida, et sa pole robot. Selle esitamiseks logi sisse.</string>
+  <string name="msg_protected_media">See video on DRM-kaitsega ja seda ei saa selles rakenduses esitada.</string>
   <string name="msg_refused_on_every_client">YouTube keeldus seda videot esitamast kõigil proovitud klientidel: %s. Proovi hiljem uuesti.</string>
   <string name="msg_servers_unreachable">Selle video servereid ei saa sellest võrgust praegu kätte. Proovitakse uuesti…</string>
   <string name="msg_too_slow_for_format">Ühendus (%s) on valitud kvaliteedi jaoks liiga aeglane. Selle esitamiseks vali madalam.</string>

@@ -72,6 +72,14 @@ public interface PlayerEngineEventListener {
     default void onSubtitleLoadError(PlayerFailure failure, int responseCode) {
         // NOP
     }
+    /**
+     * A media segment's server refused it (HTTP 401 or 403), and it isn't asked again (see DashDefaultLoadErrorHandlingPolicy): the
+     * player plays what it has buffered, then fails with it. A fix picked now adds its actions to the failure, recorded after (see
+     * ErrorFixerController#onMediaRefused). Nothing by default.
+     */
+    default void onMediaRefused(PlayerFailure failure) {
+        // NOP
+    }
     void onTrackChanged(FormatItem track);
     void onTrackSelected(FormatItem track);
 }
