@@ -16,6 +16,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.KeyTesterPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.base.BasePresenter;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.BlackBox;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.DataSubmitter;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.JsonHighlighter;
 import com.liskovsoft.smartyoutubetv2.common.prefs.DebuggingData;
@@ -139,6 +140,14 @@ public class DebuggingSettingsPresenter extends BasePresenter<Void> {
                 context.getString(R.string.start_graph_desc),
                 option -> mDebuggingData.setStartGraphShown(option.isSelected()),
                 mDebuggingData.isStartGraphShown()));
+
+        settingsPresenter.appendSingleSwitch(UiOptionItem.from(context.getString(R.string.super_logging),
+                context.getString(R.string.super_logging_desc),
+                option -> {
+                    mDebuggingData.setSuperLoggingEnabled(option.isSelected());
+                    BlackBox.setEnabled(context, option.isSelected());
+                },
+                mDebuggingData.isSuperLoggingEnabled()));
 
         KeyTesterPresenter.appendRows(context, settingsPresenter);
 

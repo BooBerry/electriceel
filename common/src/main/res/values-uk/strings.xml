@@ -264,6 +264,8 @@
     <string name="submit_data_on_startup_desc">Під час запуску застосунку надсилає дані у фоні, якщо з останнього надсилання були записані збої плеєра</string>
     <string name="start_graph">Показувати запуски відео</string>
     <string name="start_graph_desc">Кнопка з жуком у плеєрі показує графік того, на що пішов час під час запуску відео</string>
+    <string name="super_logging">Суперлогування</string>
+    <string name="super_logging_desc">Кожні 2 секунди записує, що робить застосунок і скільки пам\'яті він використовує, щоб дані показували останні секунди перед тим, як застосунок сам закриється. Трохи більше навантаження на пристрій</string>
     <string name="start_graph_title">%1$d мс до старту · %2$s</string>
     <string name="start_graph_title_waiting">%1$d мс, і ще не грає · %2$s</string>
     <string name="start_graph_title_never">Не грає через %1$d мс · %2$s</string>
