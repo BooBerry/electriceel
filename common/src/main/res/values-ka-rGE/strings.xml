@@ -263,6 +263,8 @@
   <string name="submit_data_on_startup_desc">აპის გაშვებისას ფონურად აგზავნის მონაცემებს, თუ ბოლო გაგზავნის შემდეგ ფლეიერის შეფერხებები დაფიქსირდა</string>
   <string name="start_graph">ვიდეოს გაშვებების ჩვენება</string>
   <string name="start_graph_desc">ფლეიერის ხარვეზის ღილაკი აჩვენებს გრაფიკს, თუ სად დაიხარჯა დრო ვიდეოს გაშვებისას</string>
+  <string name="super_logging">სუპერ ჟურნალი</string>
+  <string name="super_logging_desc">ყოველ 2 წამში იწერს, რას აკეთებს აპი და რამდენ მეხსიერებას იყენებს, რათა მონაცემებმა აჩვენოს ბოლო წამები, სანამ აპი თავისით დაიხურება. ცოტა მეტი სამუშაო მოწყობილობისთვის</string>
   <string name="start_graph_title">%1$d მწმ დაწყებამდე · %2$s</string>
   <string name="start_graph_title_waiting">%1$d მწმ და ჯერ არ უკრავს · %2$s</string>
   <string name="start_graph_title_never">არ უკრავს %1$d მწმ-ის შემდეგ · %2$s</string>

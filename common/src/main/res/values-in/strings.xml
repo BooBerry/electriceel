@@ -259,6 +259,8 @@
   <string name="submit_data_on_startup_desc">Saat aplikasi dimulai, mengirim data di latar belakang jika ada kegagalan pemutar yang tercatat sejak kiriman terakhir</string>
   <string name="start_graph">Tampilkan awal pemutaran video</string>
   <string name="start_graph_desc">Tombol bug di pemutar menampilkan grafik ke mana waktu habis saat video dimulai</string>
+  <string name="super_logging">Pencatatan super</string>
+  <string name="super_logging_desc">Setiap 2 detik mencatat apa yang dilakukan aplikasi dan berapa banyak memori yang digunakannya, agar data menunjukkan detik-detik terakhir sebelum aplikasi tertutup sendiri. Sedikit lebih banyak kerja bagi perangkat</string>
   <string name="start_graph_title">%1$d md untuk mulai · %2$s</string>
   <string name="start_graph_title_waiting">%1$d md dan belum diputar · %2$s</string>
   <string name="start_graph_title_never">Tidak diputar setelah %1$d md · %2$s</string>

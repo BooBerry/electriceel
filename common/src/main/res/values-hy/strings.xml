@@ -262,6 +262,8 @@
     <string name="submit_data_on_startup_desc">Հավելվածի մեկնարկին ֆոնային ռեժիմում ուղարկում է տվյալները, եթե վերջին ուղարկումից հետո նվագարկչի խափանումներ են գրանցվել</string>
     <string name="start_graph">Ցույց տալ տեսանյութերի մեկնարկները</string>
     <string name="start_graph_desc">Նվագարկչի սխալների կոճակը ցույց է տալիս գրաֆիկ, թե ուր գնաց ժամանակը տեսանյութի մեկնարկի ընթացքում</string>
+    <string name="super_logging">Սուպեր գրանցում</string>
+    <string name="super_logging_desc">Յուրաքանչյուր 2 վայրկյանը մեկ գրանցում է, թե ինչ է անում հավելվածը և որքան հիշողություն է օգտագործում, որպեսզի տվյալները ցույց տան վերջին վայրկյանները՝ նախքան հավելվածի ինքնաբերաբար փակվելը։ Մի փոքր ավելի շատ աշխատանք սարքի համար</string>
     <string name="start_graph_title">%1$d մվ մինչև մեկնարկ · %2$s</string>
     <string name="start_graph_title_waiting">%1$d մվ և դեռ չի նվագարկվում · %2$s</string>
     <string name="start_graph_title_never">Չի նվագարկվում %1$d մվ անց · %2$s</string>

@@ -263,6 +263,8 @@
     <string name="submit_data_on_startup_desc">Sendet beim App-Start die Daten im Hintergrund, wenn seit der letzten Sendung Player-Fehler aufgezeichnet wurden</string>
     <string name="start_graph">Videostarts anzeigen</string>
     <string name="start_graph_desc">Die Fehler-Taste im Player zeigt eine Grafik, wofür beim Videostart die Zeit gebraucht wurde</string>
+    <string name="super_logging">Super-Protokollierung</string>
+    <string name="super_logging_desc">Zeichnet alle 2 Sekunden auf, was die App tut und wie viel Speicher sie belegt, damit die Daten die letzten Sekunden zeigen, bevor sich die App von selbst schließt. Etwas mehr Arbeit für das Gerät</string>
     <string name="start_graph_title">%1$d ms bis zum Start · %2$s</string>
     <string name="start_graph_title_waiting">%1$d ms und noch keine Wiedergabe · %2$s</string>
     <string name="start_graph_title_never">Keine Wiedergabe nach %1$d ms · %2$s</string>

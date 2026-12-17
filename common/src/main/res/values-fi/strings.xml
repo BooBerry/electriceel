@@ -241,6 +241,8 @@
   <string name="submit_data_on_startup_desc">Kun sovellus käynnistyy, lähettää tiedot taustalla, jos soittimen virheitä on tallennettu edellisen lähetyksen jälkeen</string>
   <string name="start_graph">Näytä videoiden käynnistykset</string>
   <string name="start_graph_desc">Soittimen bugipainike näyttää kaavion siitä, mihin aika kului videon käynnistyessä</string>
+  <string name="super_logging">Superlokitus</string>
+  <string name="super_logging_desc">Tallentaa 2 sekunnin välein, mitä sovellus tekee ja kuinka paljon muistia se käyttää, jotta tiedot näyttävät viimeiset sekunnit ennen kuin sovellus sulkeutuu itsestään. Hieman enemmän työtä laitteelle</string>
   <string name="start_graph_title">%1$d ms käynnistykseen · %2$s</string>
   <string name="start_graph_title_waiting">%1$d ms eikä vielä toistu · %2$s</string>
   <string name="start_graph_title_never">Ei toistu %1$d ms:n jälkeen · %2$s</string>

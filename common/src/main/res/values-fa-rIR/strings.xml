@@ -250,6 +250,8 @@
   <string name="submit_data_on_startup_desc">هنگام شروع برنامه، اگر از آخرین ارسال خطاهای پخش‌کننده ثبت شده باشد، داده‌ها را در پس‌زمینه می‌فرستد</string>
   <string name="start_graph">نمایش شروع ویدیوها</string>
   <string name="start_graph_desc">دکمه اشکال در پخش‌کننده نموداری نشان می‌دهد که هنگام شروع ویدیو زمان صرف چه شد</string>
+  <string name="super_logging">ثبت فوق‌العاده</string>
+  <string name="super_logging_desc">هر ۲ ثانیه ثبت می‌کند برنامه چه می‌کند و چه مقدار حافظه مصرف می‌کند، تا داده‌ها آخرین ثانیه‌ها پیش از بسته شدن خودبه‌خودی برنامه را نشان دهند. کمی کار بیشتر برای دستگاه</string>
   <string name="start_graph_title">%1$d میلی‌ثانیه تا شروع · %2$s</string>
   <string name="start_graph_title_waiting">%1$d میلی‌ثانیه و هنوز پخش نشده · %2$s</string>
   <string name="start_graph_title_never">پس از %1$d میلی‌ثانیه پخش نشد · %2$s</string>

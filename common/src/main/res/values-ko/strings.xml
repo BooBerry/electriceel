@@ -256,6 +256,8 @@
   <string name="submit_data_on_startup_desc">앱이 시작될 때, 마지막 전송 이후 플레이어 오류가 기록되었으면 백그라운드에서 데이터를 보냅니다</string>
   <string name="start_graph">동영상 시작 표시</string>
   <string name="start_graph_desc">플레이어의 버그 버튼으로 동영상이 시작되는 동안 시간이 어디에 쓰였는지 그래프를 보여줍니다</string>
+  <string name="super_logging">슈퍼 로깅</string>
+  <string name="super_logging_desc">앱이 하는 일과 사용하는 메모리를 2초마다 기록해, 앱이 저절로 닫히기 직전 몇 초를 데이터로 볼 수 있게 합니다. 기기의 작업이 조금 늘어납니다</string>
   <string name="start_graph_title">시작까지 %1$d ms · %2$s</string>
   <string name="start_graph_title_waiting">%1$d ms, 아직 재생되지 않음 · %2$s</string>
   <string name="start_graph_title_never">%1$d ms 후에도 재생되지 않음 · %2$s</string>

@@ -39,8 +39,8 @@ public class SurfacePlaybackFragment extends PlaybackSupportFragment {
         if (root == null) {
             throw new IllegalStateException("Can't create root of SurfacePlaybackFragment");
         }
-        mVideoSurfaceWrapper = (PlayerTweaksData.instance(getContext()).isTextureViewEnabled() ||
-                PlayerData.instance(getContext()).getRotationAngle() != 0) ?
+        // The mirror too: applied when the player opens (see PlayerUIController#onInit), as a rotation is, with no swap of the surface
+        mVideoSurfaceWrapper = PlayerData.instance(getContext()).isTextureViewNeeded() ?
                 new TextureViewWrapper(getContext(), root) : new SurfaceViewWrapper(getContext(), root);
         mVideoSurfaceRoot = root.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.surface_root);
         mVideoSurfaceRoot.addView(mVideoSurfaceWrapper.getSurfaceView(), 0);
@@ -71,6 +71,13 @@ public class SurfacePlaybackFragment extends PlaybackSupportFragment {
      */
     public View getSurfaceView() {
         return mVideoSurfaceWrapper.getSurfaceView();
+    }
+
+    /**
+     * The video is in a TextureView (the mirror, a rotation, the "Ambilight ratio fix" setting), not a SurfaceView
+     */
+    protected boolean isTextureView() {
+        return mVideoSurfaceWrapper instanceof TextureViewWrapper;
     }
 
     /**
@@ -120,32 +127,53 @@ public class SurfacePlaybackFragment extends PlaybackSupportFragment {
         if (mVideoSurfaceWrapper instanceof TextureViewWrapper) {
             mVideoSurfaceRoot.setRotation(angle);
         } else {
-            mVideoSurfaceRoot.removeView(mVideoSurfaceWrapper.getSurfaceView());
-            mVideoSurfaceWrapper = new TextureViewWrapper(getContext(), (ViewGroup) getView());
-            mVideoSurfaceRoot.addView(mVideoSurfaceWrapper.getSurfaceView(), 0);
+            replaceSurface(new TextureViewWrapper(getContext(), (ViewGroup) getView()));
             mVideoSurfaceRoot.setRotation(angle);
 
             ((PlayerEngine) this).restartEngine();
         }
     }
 
+    /**
+     * Mirrored by the scale of a TextureView (a SurfaceView can't be turned): the mirror swaps the SurfaceView for one, and swaps it back
+     * when it's turned off, unless a rotation or the "Ambilight ratio fix" setting keeps the TextureView. The video stayed in the
+     * TextureView after the mirror was off before, and VP9 on an onn 2K, which breaks up in one, went on breaking up till the player was
+     * opened again.
+     */
     protected void setFlipEnabled(boolean enabled) {
-        float scaleX = enabled ? -1f : 1f;
-
-        if (Helpers.floatEquals(mVideoSurfaceRoot.getScaleX(), scaleX) || mVideoSurfaceWrapper == null) {
+        if (mVideoSurfaceWrapper == null) {
             return;
         }
 
-        if (mVideoSurfaceWrapper instanceof TextureViewWrapper) {
-            mVideoSurfaceRoot.setScaleX(scaleX);
-        } else {
-            mVideoSurfaceRoot.removeView(mVideoSurfaceWrapper.getSurfaceView());
-            mVideoSurfaceWrapper = new TextureViewWrapper(getContext(), (ViewGroup) getView());
-            mVideoSurfaceRoot.addView(mVideoSurfaceWrapper.getSurfaceView(), 0);
-            mVideoSurfaceRoot.setScaleX(scaleX);
+        float scaleX = enabled ? -1f : 1f;
+        boolean isTextureView = mVideoSurfaceWrapper instanceof TextureViewWrapper;
 
-            ((PlayerEngine) this).restartEngine();
+        if (enabled == isTextureView || (isTextureView && isTextureViewKept())) {
+            mVideoSurfaceRoot.setScaleX(scaleX);
+            return;
         }
+
+        replaceSurface(enabled ? new TextureViewWrapper(getContext(), (ViewGroup) getView())
+                : new SurfaceViewWrapper(getContext(), (ViewGroup) getView()));
+        mVideoSurfaceRoot.setScaleX(scaleX);
+
+        ((PlayerEngine) this).restartEngine();
+    }
+
+    /**
+     * The TextureView stays with the mirror off: the "Ambilight ratio fix" setting or a rotation needs it
+     */
+    private boolean isTextureViewKept() {
+        return PlayerTweaksData.instance(getContext()).isTextureViewEnabled() || !Helpers.floatEquals(mVideoSurfaceRoot.getRotation(), 0);
+    }
+
+    /**
+     * The video goes to the given surface. The caller makes the player again, for it (see PlayerEngine#restartEngine).
+     */
+    private void replaceSurface(SurfaceWrapper surfaceWrapper) {
+        mVideoSurfaceRoot.removeView(mVideoSurfaceWrapper.getSurfaceView());
+        mVideoSurfaceWrapper = surfaceWrapper;
+        mVideoSurfaceRoot.addView(mVideoSurfaceWrapper.getSurfaceView(), 0);
     }
 
     private void scaleIfNeeded() {

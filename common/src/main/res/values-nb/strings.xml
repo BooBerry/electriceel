@@ -180,6 +180,8 @@
     <string name="submit_data_on_startup_desc">Når appen starter, sendes dataene i bakgrunnen hvis avspillerfeil er registrert siden forrige sending</string>
     <string name="start_graph">Vis videostarter</string>
     <string name="start_graph_desc">Feilknappen i avspilleren viser et diagram over hvor tiden gikk mens videoen startet</string>
+    <string name="super_logging">Superlogging</string>
+    <string name="super_logging_desc">Registrerer hvert 2. sekund hva appen gjør og hvor mye minne den bruker, slik at dataene viser de siste sekundene før appen lukker seg selv. Litt mer arbeid for enheten</string>
     <string name="start_graph_title">%1$d ms til start · %2$s</string>
     <string name="start_graph_title_waiting">%1$d ms og spiller ikke ennå · %2$s</string>
     <string name="start_graph_title_never">Spiller ikke etter %1$d ms · %2$s</string>

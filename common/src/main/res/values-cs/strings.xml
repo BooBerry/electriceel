@@ -265,6 +265,8 @@
     <string name="submit_data_on_startup_desc">Při spuštění aplikace odešle data na pozadí, pokud se od posledního odeslání zaznamenala selhání přehrávače</string>
     <string name="start_graph">Zobrazit spuštění videí</string>
     <string name="start_graph_desc">Tlačítko s broukem v přehrávači ukáže graf toho, kde se při spouštění videa ztratil čas</string>
+    <string name="super_logging">Super protokolování</string>
+    <string name="super_logging_desc">Každé 2 sekundy zaznamenává, co aplikace dělá a kolik paměti používá, aby data ukázala poslední sekundy před tím, než se aplikace sama zavře. Pro zařízení trochu více práce</string>
     <string name="start_graph_title">%1$d ms do spuštění · %2$s</string>
     <string name="start_graph_title_waiting">%1$d ms a stále nehraje · %2$s</string>
     <string name="start_graph_title_never">Nehraje ani po %1$d ms · %2$s</string>

@@ -258,6 +258,8 @@
   <string name="submit_data_on_startup_desc">La pornirea aplicației, trimite datele în fundal dacă de la ultima trimitere au fost înregistrate erori ale playerului</string>
   <string name="start_graph">Arată pornirile videoclipurilor</string>
   <string name="start_graph_desc">Butonul de erori din player arată un grafic cu timpul consumat cât a pornit videoclipul</string>
+  <string name="super_logging">Super jurnalizare</string>
+  <string name="super_logging_desc">La fiecare 2 secunde înregistrează ce face aplicația și câtă memorie folosește, ca datele să arate ultimele secunde înainte ca aplicația să se închidă singură. Puțin mai multă muncă pentru dispozitiv</string>
   <string name="start_graph_title">%1$d ms până la pornire · %2$s</string>
   <string name="start_graph_title_waiting">%1$d ms și încă nu rulează · %2$s</string>
   <string name="start_graph_title_never">Nu rulează după %1$d ms · %2$s</string>

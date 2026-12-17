@@ -255,6 +255,8 @@
   <string name="submit_data_on_startup_desc">Au démarrage de l\'appli, envoie les données en arrière-plan si des échecs du lecteur ont été enregistrés depuis le dernier envoi</string>
   <string name="start_graph">Afficher les démarrages de vidéo</string>
   <string name="start_graph_desc">Le bouton bogue du lecteur affiche un graphique du temps passé à chaque étape du démarrage de la vidéo</string>
+  <string name="super_logging">Super journalisation</string>
+  <string name="super_logging_desc">Enregistre toutes les 2 secondes ce que fait l\'application et la mémoire qu\'elle utilise, pour que les données montrent les dernières secondes avant que l\'application se ferme d\'elle-même. Un peu plus de travail pour l\'appareil</string>
   <string name="start_graph_title">%1$d ms pour démarrer · %2$s</string>
   <string name="start_graph_title_waiting">%1$d ms et toujours pas de lecture · %2$s</string>
   <string name="start_graph_title_never">Pas de lecture après %1$d ms · %2$s</string>

@@ -254,6 +254,8 @@
   <string name="submit_data_on_startup_desc">عند بدء التطبيق، يرسل البيانات في الخلفية إذا سُجّلت أعطال في المشغل منذ آخر إرسال</string>
   <string name="start_graph">عرض بدء تشغيل الفيديو</string>
   <string name="start_graph_desc">يعرض زر الأخطاء في المشغل رسمًا بيانيًا لأين ذهب الوقت أثناء بدء الفيديو</string>
+  <string name="super_logging">التسجيل الفائق</string>
+  <string name="super_logging_desc">يسجّل ما يفعله التطبيق والذاكرة التي يستخدمها كل ثانيتين، لتُظهر البيانات آخر الثواني قبل أن يُغلق التطبيق من تلقاء نفسه. يزيد العمل على الجهاز قليلًا</string>
   <string name="start_graph_title">%1$d م.ث حتى البدء · %2$s</string>
   <string name="start_graph_title_waiting">%1$d م.ث ولم يبدأ التشغيل بعد · %2$s</string>
   <string name="start_graph_title_never">لم يبدأ التشغيل بعد %1$d م.ث · %2$s</string>

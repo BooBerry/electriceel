@@ -263,6 +263,8 @@
     <string name="submit_data_on_startup_desc">Uygulama başladığında, son gönderimden bu yana oynatıcı hataları kaydedildiyse verileri arka planda gönderir</string>
     <string name="start_graph">Video başlatmalarını göster</string>
     <string name="start_graph_desc">Oynatıcıdaki hata düğmesi, video başlarken zamanın nereye gittiğini gösteren bir grafik açar</string>
+    <string name="super_logging">Süper günlük kaydı</string>
+    <string name="super_logging_desc">Uygulamanın ne yaptığını ve ne kadar bellek kullandığını her 2 saniyede bir kaydeder; böylece veriler, uygulama kendiliğinden kapanmadan önceki son saniyeleri gösterir. Cihaz için biraz daha fazla iş</string>
     <string name="start_graph_title">Başlamaya %1$d ms · %2$s</string>
     <string name="start_graph_title_waiting">%1$d ms ve hâlâ oynatılmıyor · %2$s</string>
     <string name="start_graph_title_never">%1$d ms sonra hâlâ oynatılmıyor · %2$s</string>

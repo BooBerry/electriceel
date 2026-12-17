@@ -237,7 +237,16 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
 
     private boolean isButtonShown(long button) {
         // The clocks only while there's a corner clock to hide
-        return mPlayerTweaksData.isPlayerButtonEnabled(button) && (button != PlayerTweaksData.PLAYER_BUTTON_CLOCKS || hasCornerClocks());
+        return (mPlayerTweaksData.isPlayerButtonEnabled(button) || isVideoOffButton(button))
+                && (button != PlayerTweaksData.PLAYER_BUTTON_CLOCKS || hasCornerClocks());
+    }
+
+    /**
+     * Audio only while the video is off, set up or not: else nothing in the player said so, a black picture for every video, and the
+     * video came on again only from the video formats of the HQ menu (D0NKKXXQ)
+     */
+    private boolean isVideoOffButton(long button) {
+        return button == PlayerTweaksData.PLAYER_BUTTON_AUDIO_ONLY && PlayerData.instance(getContext()).isVideoOff();
     }
 
     private boolean hasCornerClocks() {

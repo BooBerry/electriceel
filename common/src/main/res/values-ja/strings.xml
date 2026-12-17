@@ -262,6 +262,8 @@
     <string name="submit_data_on_startup_desc">アプリの起動時、前回の送信以降にプレーヤーのエラーが記録されていれば、バックグラウンドでデータを送信します</string>
     <string name="start_graph">動画の開始を表示</string>
     <string name="start_graph_desc">プレーヤーのバグボタンで、動画の開始中にどこで時間がかかったかのグラフを表示します</string>
+    <string name="super_logging">スーパーログ</string>
+    <string name="super_logging_desc">アプリの動作と使用メモリを2秒ごとに記録し、アプリが勝手に閉じる直前の数秒をデータで確認できるようにします。デバイスの負荷が少し増えます</string>
     <string name="start_graph_title">開始まで %1$d ms · %2$s</string>
     <string name="start_graph_title_waiting">%1$d ms 経過、まだ再生されていません · %2$s</string>
     <string name="start_graph_title_never">%1$d ms 経過しても再生されません · %2$s</string>

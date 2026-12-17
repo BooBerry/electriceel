@@ -5,7 +5,9 @@ import android.app.ActivityManager.RunningAppProcessInfo;
 import android.app.ApplicationExitInfo;
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.os.Build.VERSION;
+import android.os.SystemClock;
 
 import androidx.annotation.Nullable;
 import androidx.annotation.RequiresApi;
@@ -24,14 +26,16 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * The app dying, to the player failure log: a crash when it happens, and on Android 11+ the ANRs, native crashes and kills for
- * memory Android kept, found on the next start
+ * The app dying, to the player failure log: a crash when it happens, and on the next start the ANRs, native crashes and kills for
+ * memory Android 11+ kept, or before Android 11 a process that ended while in use, found from its last state (see #recordExitBefore30)
  */
 public final class AppExits {
     public static final String KIND_CRASH = "crash";
@@ -40,6 +44,32 @@ public final class AppExits {
      * How the process before ended, before Android 11: not told (see #describePreviousExit)
      */
     static final String REASON_NOT_TOLD = "not_told";
+    /**
+     * Of a native crash: before Android 11, found in the crash log (see #readCrashLog)
+     */
+    static final String REASON_CRASH_NATIVE = "crash_native";
+    /**
+     * Of the crash log's lines of a native crash told (see #selectCrashLines): its signal, abort message and backtrace
+     */
+    static final int MAX_CRASH_LOG_LINES = 64;
+    /**
+     * Of logcat's lines read: its fatal ones only, since the last state was saved
+     */
+    private static final int MAX_CRASH_LOG_READ_LINES = 2_000;
+    private static final long CRASH_LOG_TIMEOUT_MS = 2_000;
+    /**
+     * Before the last state was saved: the clocks of the app and of logcat's lines
+     */
+    private static final long CRASH_LOG_SINCE_MARGIN_MS = 1_000;
+    /**
+     * "F/libc    ( 1234): Fatal signal 11 (SIGSEGV)…": the priority, the tag, the writer's pid and the message (logcat -v brief)
+     */
+    private static final Pattern BRIEF_LINE = Pattern.compile("^([VDIWEFA])/(.+?)\\(\\s*(\\d+)\\): (.*)$");
+    /**
+     * A line of registers in a tombstone, e.g. "    x0  0000007b8c1e2000  x1  0000000000000000": two names and values at least, the
+     * line's last ones too (arm64's x28 and x29)
+     */
+    private static final Pattern REGISTERS = Pattern.compile("^\\s*(?:[a-z]{1,3}\\d{0,2}\\s+[0-9a-f]{8,16}(?:\\s+|$)){2}");
     private static final int MAX_EXITS = 16;
     /**
      * Apart at most: processes that went together
@@ -112,6 +142,9 @@ public final class AppExits {
         } catch (Throwable e) {
             // The crash goes on as it would
         }
+
+        // Recorded: the next start doesn't tell it again as an exit (see #recordExitBefore30)
+        LastState.onEnding(context, LastState.END_CRASH);
     }
 
     /**
@@ -250,18 +283,169 @@ public final class AppExits {
     }
 
     /**
-     * The exits since the last start (Android 11+), each once. Not on the main thread: an ANR's traces are read.
+     * The exits since the last start, each once: the ones Android 11+ kept, or before it the one the last state tells (see
+     * #recordExitBefore30). Not on the main thread: an ANR's traces, or the crash log, are read.
      */
     public static synchronized void recordNew(Context context) {
-        if (VERSION.SDK_INT < 30) {
-            return;
-        }
-
         try {
-            recordNewExits(context);
+            if (VERSION.SDK_INT >= 30) {
+                recordNewExits(context);
+            } else {
+                recordExitBefore30(context);
+            }
         } catch (RuntimeException e) {
             android.util.Log.e("PlayerFailure", "Can't read the app exits: " + e);
         }
+    }
+
+    /**
+     * Android 10 and before keep no exits: the process before's last state tells one (see LastState#findPrevious). One that ended
+     * while in use (see #isInUse), with no crash recorded and no exit of the app's own (see LastState#onEnding), was killed (the low
+     * memory killer's SIGKILL leaves nothing; its last state tells the memory and the last trim level) or crashed in native code, which
+     * the crash log tells (see #readCrashLog). Before, only the next run's first video start told it, as its previous exit: one followed
+     * by no video was never told, and the Onn 2k stick's process died in front of the user twice in half an hour (8HZX9306, 12PSY2W4).
+     * The exit's own time isn't known: its last state tells how long before this start it was saved (savedAgoMs).
+     */
+    private static void recordExitBefore30(Context context) {
+        JSONObject lastState = LastState.findPrevious(context);
+
+        if (lastState == null) {
+            return;
+        }
+
+        long savedTs = lastState.optLong("ts", 0);
+        int pid = lastState.optInt("pid", 0);
+
+        if (savedTs <= 0 || pid <= 0 || savedTs <= getLastSeenTs(context)) {
+            return;
+        }
+
+        setLastSeenTs(context, savedTs);
+
+        // Android ended it, nothing went wrong: the device restarted since (a TV stick powered by the TV's USB loses its power with the
+        // TV, a video playing), or the app was updated
+        if (lastState.has("end") || !isInUse(lastState) || isRestartedSince(savedTs) || isUpdatedSince(context, savedTs)) {
+            return;
+        }
+
+        // Its lines are scrubbed as they're read: the proxy's host first (see PlayerFailure#createOfApp)
+        Scrubber.update(context);
+        List<String> crashLog = readCrashLog(pid, savedTs);
+        lastState.remove("ts");
+        lastState.remove("pid");
+        int importance = lastState.optInt("importance", RunningAppProcessInfo.IMPORTANCE_FOREGROUND);
+
+        try {
+            lastState.put("savedAgoMs", Math.max(0, System.currentTimeMillis() - savedTs));
+        } catch (JSONException e) {
+            throw new IllegalStateException(e);
+        }
+
+        // Now, not at the save: a failure the process submitted after its last save would be newer, and one older than the last
+        // submission's newest is never sent (see DataSubmitter.Unsent#after)
+        PlayerFailure failure = PlayerFailure.create(context, KIND_APP_EXIT)
+                .withoutState()
+                .detail("reason", crashLog.isEmpty() ? REASON_NOT_TOLD : REASON_CRASH_NATIVE)
+                .detail("foreground", importance <= RunningAppProcessInfo.IMPORTANCE_FOREGROUND_SERVICE)
+                .detail("importance", importance)
+                .detail("lastState", lastState);
+
+        if (!crashLog.isEmpty()) {
+            failure.detail("crashLog", new JSONArray(crashLog));
+        }
+
+        failure.record();
+    }
+
+    /**
+     * The device booted after the time
+     *
+     * @param wallMs wall clock
+     */
+    private static boolean isRestartedSince(long wallMs) {
+        return System.currentTimeMillis() - SystemClock.elapsedRealtime() > wallMs;
+    }
+
+    /**
+     * The app was installed again (an update) after the time
+     *
+     * @param wallMs wall clock
+     */
+    private static boolean isUpdatedSince(Context context, long wallMs) {
+        try {
+            return context.getPackageManager().getPackageInfo(context.getPackageName(), 0).lastUpdateTime > wallMs;
+        } catch (PackageManager.NameNotFoundException | RuntimeException e) {
+            return false;
+        }
+    }
+
+    /**
+     * The crash log's lines of the process's native crash (see #selectCrashLines), from the main and the crash buffers: the main one
+     * fills in minutes (SabrStream's lines: 2 min on shield1), the crash one keeps them. Both are of the app's uid, so the app reads
+     * them without a permission (see OwnLog). Empty for none: a kill leaves nothing, or the lines are gone.
+     *
+     * @param sinceWallMs when the process's last state was saved: it ended after
+     */
+    private static List<String> readCrashLog(int pid, long sinceWallMs) {
+        try {
+            List<String> lines = OwnLog.read(CRASH_LOG_TIMEOUT_MS, MAX_CRASH_LOG_READ_LINES, "-d", "-b", "main", "-b", "crash", "-v", "brief",
+                    "-t", OwnLog.formatSince(sinceWallMs - CRASH_LOG_SINCE_MARGIN_MS), "*:F");
+
+            return selectCrashLines(lines, pid);
+        } catch (IOException | RuntimeException e) {
+            return Collections.emptyList();
+        }
+    }
+
+    /**
+     * Of the process's native crash, scrubbed: its own fatal lines (libc's "Fatal signal 11 (SIGSEGV)…", the runtime's abort), and the
+     * tombstone's summary crash_dump wrote, its lines of its own pid (the header naming the process, "pid: 1234, tid: 1240…", the
+     * signal, the abort message, the backtrace), without the registers. At most MAX_CRASH_LOG_LINES.
+     *
+     * @param lines as logcat -v brief writes them
+     */
+    @VisibleForTesting
+    static List<String> selectCrashLines(List<String> lines, int pid) {
+        String ownPid = String.valueOf(pid);
+        String header = "pid: " + pid + ", tid: ";
+        Set<String> dumpPids = new HashSet<>();
+
+        for (String line : lines) {
+            Matcher matcher = BRIEF_LINE.matcher(line);
+
+            if (matcher.matches() && !ownPid.equals(matcher.group(3)) && matcher.group(4).contains(header)) {
+                dumpPids.add(matcher.group(3));
+            }
+        }
+
+        List<String> result = new ArrayList<>();
+
+        for (String line : lines) {
+            Matcher matcher = BRIEF_LINE.matcher(line);
+
+            if (!matcher.matches()) {
+                continue;
+            }
+
+            String message = matcher.group(4);
+            boolean isOfCrash = ownPid.equals(matcher.group(3)) || dumpPids.contains(matcher.group(3));
+
+            if (!isOfCrash || message.trim().isEmpty() || REGISTERS.matcher(message).find()) {
+                continue;
+            }
+
+            String scrubbed = Scrubber.scrub(matcher.group(2).trim() + ": " + message);
+
+            if (scrubbed != null) {
+                result.add(scrubbed);
+            }
+
+            if (result.size() == MAX_CRASH_LOG_LINES) {
+                break;
+            }
+        }
+
+        return result;
     }
 
     @RequiresApi(30)
@@ -538,15 +722,19 @@ public final class AppExits {
             return false;
         }
 
-        if (lastState == null) {
-            return true;
-        }
+        return lastState == null || !isInUse(lastState);
+    }
 
+    /**
+     * It did what the user would miss: a video loaded, a service running, an activity in front or in picture-in-picture (see LastState)
+     */
+    @VisibleForTesting
+    static boolean isInUse(JSONObject lastState) {
         JSONArray services = lastState.optJSONArray("services");
         String activity = lastState.optString("activity", "none");
         boolean isActivityShown = activity.endsWith(" resumed") || activity.endsWith(" paused") || lastState.optBoolean("pip");
 
-        return !lastState.optBoolean("player") && (services == null || services.length() == 0) && !isActivityShown;
+        return lastState.optBoolean("player") || (services != null && services.length() > 0) || isActivityShown;
     }
 
     /**

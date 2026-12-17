@@ -265,6 +265,8 @@
     <string name="submit_data_on_startup_desc">При запуске приложения отправляет данные в фоне, если со времени последней отправки были записаны сбои плеера</string>
     <string name="start_graph">Показывать запуски видео</string>
     <string name="start_graph_desc">Кнопка с жуком в плеере показывает график того, на что ушло время при запуске видео</string>
+    <string name="super_logging">Суперлогирование</string>
+    <string name="super_logging_desc">Каждые 2 секунды записывает, что делает приложение и сколько памяти оно использует, чтобы данные показывали последние секунды перед тем, как приложение само закроется. Немного больше нагрузки на устройство</string>
     <string name="start_graph_title">%1$d мс до старта · %2$s</string>
     <string name="start_graph_title_waiting">%1$d мс, и ещё не играет · %2$s</string>
     <string name="start_graph_title_never">Не играет через %1$d мс · %2$s</string>

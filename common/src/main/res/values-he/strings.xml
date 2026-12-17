@@ -268,6 +268,8 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="submit_data_on_startup_desc">כשהאפליקציה מופעלת, שולח את הנתונים ברקע אם נרשמו תקלות נגן מאז השליחה האחרונה</string>
     <string name="start_graph">הצגת הפעלות סרטונים</string>
     <string name="start_graph_desc">כפתור הבאגים בנגן מציג גרף של לאן הלך הזמן בזמן שהסרטון התחיל</string>
+    <string name="super_logging">רישום־על</string>
+    <string name="super_logging_desc">מתעד כל 2 שניות מה האפליקציה עושה וכמה זיכרון היא משתמשת, כדי שהנתונים יראו את השניות האחרונות לפני שהאפליקציה נסגרת מעצמה. קצת יותר עבודה למכשיר</string>
     <string name="start_graph_title">%1$d אלפ׳ שנ׳ עד ההתחלה · %2$s</string>
     <string name="start_graph_title_waiting">%1$d אלפ׳ שנ׳ ועדיין לא מתנגן · %2$s</string>
     <string name="start_graph_title_never">לא מתנגן אחרי %1$d אלפ׳ שנ׳ · %2$s</string>

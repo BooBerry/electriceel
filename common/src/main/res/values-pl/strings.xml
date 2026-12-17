@@ -259,6 +259,8 @@
   <string name="submit_data_on_startup_desc">Przy uruchomieniu aplikacji wysyła dane w tle, jeśli od ostatniego wysłania zapisano błędy odtwarzacza</string>
   <string name="start_graph">Pokazuj uruchomienia filmów</string>
   <string name="start_graph_desc">Przycisk błędu w odtwarzaczu pokazuje wykres tego, na co poszedł czas podczas uruchamiania filmu</string>
+  <string name="super_logging">Superrejestrowanie</string>
+  <string name="super_logging_desc">Co 2 sekundy zapisuje, co robi aplikacja i ile pamięci używa, aby dane pokazały ostatnie sekundy przed samoczynnym zamknięciem aplikacji. Nieco więcej pracy dla urządzenia</string>
   <string name="start_graph_title">%1$d ms do startu · %2$s</string>
   <string name="start_graph_title_waiting">%1$d ms i wciąż nie odtwarza · %2$s</string>
   <string name="start_graph_title_never">Nie odtwarza po %1$d ms · %2$s</string>

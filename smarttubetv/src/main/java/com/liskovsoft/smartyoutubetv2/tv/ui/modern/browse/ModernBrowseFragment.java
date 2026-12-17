@@ -487,6 +487,16 @@ public class ModernBrowseFragment extends Fragment implements BrowseView, Modern
     }
 
     /**
+     * The uploads beside the channels of the Channels page (see ModernSideListView.setShorts)
+     */
+    @Override
+    public void setChannelUploadsKind(boolean isShorts) {
+        if (mSection instanceof ModernChannelsView) {
+            ((ModernChannelsView) mSection).setShorts(isShorts);
+        }
+    }
+
+    /**
      * The kind of the grid of the page shown, its videos or its shorts, with its icon: OK shows the other (see BrowsePresenter.toggleKind).
      * Gone on the pages without one: the quick toggle after it sits next to the search box, spaced as the mic and the box.
      */
@@ -549,6 +559,8 @@ public class ModernBrowseFragment extends Fragment implements BrowseView, Modern
     /**
      * The search group of the top bar. On the Channels page, while its filter is on: the mic and the box filtering the channels, whatever
      * the search button. Hidden on the pages that don't search, its space kept: their title stays where it is (see ModernSideListView).
+     * On the Channels page without its filter, its Videos/Shorts toggle alone, on the pixels it has on the other pages: the mic and the
+     * box keep their place, the buttons after it are gone (see isKindToggleOnly).
      */
     private void updateSearchGroup() {
         if (mTopBar == null || getContext() == null) {
@@ -557,11 +569,43 @@ public class ModernBrowseFragment extends Fragment implements BrowseView, Modern
 
         boolean isChannelsSearch = isChannelsSearch();
         boolean isShown = isChannelsSearch || !(mSection instanceof ModernSideListView || mSection instanceof ModernSettingsView);
-        mTopBar.findViewById(R.id.modern_top_bar_search_group).setVisibility(isShown ? View.VISIBLE : View.INVISIBLE);
+        boolean isKindToggleOnly = isKindToggleOnly();
+        mTopBar.findViewById(R.id.modern_top_bar_search_group).setVisibility(isShown || isKindToggleOnly ? View.VISIBLE : View.INVISIBLE);
 
         boolean search = isChannelsSearch || MainUIData.instance(getContext()).isTopButtonEnabled(MainUIData.TOP_BUTTON_SEARCH);
-        mTopBar.findViewById(R.id.modern_top_bar_mic).setVisibility(search ? View.VISIBLE : View.GONE);
-        mTopBar.findViewById(R.id.modern_top_bar_search).setVisibility(search ? View.VISIBLE : View.GONE);
+        int searchVisibility = !search ? View.GONE : isKindToggleOnly ? View.INVISIBLE : View.VISIBLE;
+        mTopBar.findViewById(R.id.modern_top_bar_mic).setVisibility(searchVisibility);
+        mTopBar.findViewById(R.id.modern_top_bar_search).setVisibility(searchVisibility);
+        updateTopButtons();
+    }
+
+    /**
+     * The Channels page without its filter (see isChannelsSearch), with the uploads beside the channels: the top bar has its
+     * Videos/Shorts toggle alone, as the page has its title there and the box would search YouTube (see BrowsePresenter.hasKindToggle)
+     */
+    private boolean isKindToggleOnly() {
+        return mSection instanceof ModernSideListView && !isChannelsSearch() && mPresenter != null && mPresenter.hasKindToggle(mSectionId);
+    }
+
+    /**
+     * The buttons after the Videos/Shorts toggle: the language, the quick toggle and the video playing in the background. None with the
+     * toggle alone (see isKindToggleOnly).
+     */
+    private void updateTopButtons() {
+        if (mTopBar == null || getContext() == null) {
+            return;
+        }
+
+        boolean isShown = !isKindToggleOnly();
+        mTopBar.findViewById(R.id.modern_top_bar_language).setVisibility(
+                isShown && MainUIData.instance(getContext()).isTopButtonEnabled(MainUIData.TOP_BUTTON_CHANGE_LANGUAGE) ? View.VISIBLE : View.GONE);
+        updateQuickToggle();
+
+        TextView backgroundVideo = mTopBar.findViewById(R.id.modern_top_bar_background_video);
+        PlaybackPresenter playback = PlaybackPresenter.instance(getContext());
+        Video video = isShown && playback.isRunningInBackground() ? playback.getVideo() : null;
+        backgroundVideo.setVisibility(video != null ? View.VISIBLE : View.GONE);
+        backgroundVideo.setText(video != null ? video.getTitle() : null);
     }
 
     /**
@@ -698,10 +742,13 @@ public class ModernBrowseFragment extends Fragment implements BrowseView, Modern
         }
 
         if (keyCode == KeyEvent.KEYCODE_DPAD_UP && mContent.hasFocus() && isAtTopEdge()) {
-            // Pages without the top bar (or with the search button off) keep the focus where it is
+            // The Videos/Shorts toggle without the box before it (e.g. the toggle alone on the Channels page, see isKindToggleOnly).
+            // Pages without the top bar (or with the search button off and no toggle) keep the focus where it is.
             View search = mTopBar.findViewById(R.id.modern_top_bar_search);
             if (search.isShown()) {
                 search.requestFocus();
+            } else if (mKindToggle != null && mKindToggle.isShown()) {
+                mKindToggle.requestFocus();
             }
             return true;
         }
@@ -950,7 +997,10 @@ public class ModernBrowseFragment extends Fragment implements BrowseView, Modern
                 return grid;
             case BrowseSection.TYPE_MULTI_GRID:
                 if (section.getId() == MediaGroup.TYPE_CHANNEL_UPLOADS) {
-                    return new ModernChannelsView(context, section.getTitle(), mPresenter, mCardPresenter);
+                    ModernChannelsView channels = new ModernChannelsView(context, section.getTitle(), mPresenter, mCardPresenter);
+                    // Its uploads of the kind of its Videos/Shorts toggle (see setChannelUploadsKind)
+                    channels.setShorts(mPresenter.isShortsShown(section.getId()));
+                    return channels;
                 }
                 return new ModernGridView(context, mPresenter, mCardPresenter);
             case BrowseSection.TYPE_SHORTS_GRID:
@@ -1053,24 +1103,16 @@ public class ModernBrowseFragment extends Fragment implements BrowseView, Modern
         }
 
         MainUIData mainUIData = MainUIData.instance(getContext());
-        // The channels filter may have been switched in the settings
+        // The channels filter may have been switched in the settings. The language, the quick toggle and the video playing in the
+        // background too (see updateTopButtons).
         updateSearchGroup();
         updateSearchBox();
-        mTopBar.findViewById(R.id.modern_top_bar_language).setVisibility(
-                mainUIData.isTopButtonEnabled(MainUIData.TOP_BUTTON_CHANGE_LANGUAGE) ? View.VISIBLE : View.GONE);
         // As the classic title bar: not in Child mode, the account is set by the parent
         mRail.setAccountVisible(!isChildMode() && mainUIData.isTopButtonEnabled(MainUIData.TOP_BUTTON_BROWSE_ACCOUNTS));
-        updateQuickToggle();
 
         int clock = GeneralData.instance(getContext()).isGlobalClockEnabled() ? View.VISIBLE : View.GONE;
         mTopBar.findViewById(R.id.modern_top_bar_clock).setVisibility(clock);
         mTopBar.findViewById(R.id.modern_top_bar_date).setVisibility(clock);
-
-        TextView backgroundVideo = mTopBar.findViewById(R.id.modern_top_bar_background_video);
-        PlaybackPresenter playback = PlaybackPresenter.instance(getContext());
-        Video video = playback.isRunningInBackground() ? playback.getVideo() : null;
-        backgroundVideo.setVisibility(video != null ? View.VISIBLE : View.GONE);
-        backgroundVideo.setText(video != null ? video.getTitle() : null);
     }
 
     private boolean isChildMode() {
@@ -1089,7 +1131,8 @@ public class ModernBrowseFragment extends Fragment implements BrowseView, Modern
 
         ImageView button = mTopBar.findViewById(R.id.modern_top_bar_quick_toggle);
         QuickTogglePresenter presenter = QuickTogglePresenter.instance(getContext());
-        boolean isShown = !isChildMode() && presenter.isEnabled();
+        // Not with the Videos/Shorts toggle alone (see isKindToggleOnly)
+        boolean isShown = !isChildMode() && presenter.isEnabled() && !isKindToggleOnly();
 
         if (!isShown && button.hasFocus()) {
             focusOnContent();

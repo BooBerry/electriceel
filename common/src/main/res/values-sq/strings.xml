@@ -257,6 +257,8 @@
   <string name="submit_data_on_startup_desc">Kur niset aplikacioni, dërgon të dhënat në sfond nëse janë regjistruar dështime të luajtësit që nga dërgimi i fundit</string>
   <string name="start_graph">Shfaq nisjet e videove</string>
   <string name="start_graph_desc">Butoni i defekteve në luajtës shfaq një grafik se ku shkoi koha ndërsa nisej videoja</string>
+  <string name="super_logging">Super regjistrim</string>
+  <string name="super_logging_desc">Çdo 2 sekonda regjistron se çfarë bën aplikacioni dhe sa memorie përdor, që të dhënat të tregojnë sekondat e fundit para se aplikacioni të mbyllet vetë. Pak më shumë punë për pajisjen</string>
   <string name="start_graph_title">%1$d ms deri në nisje · %2$s</string>
   <string name="start_graph_title_waiting">%1$d ms dhe ende nuk luhet · %2$s</string>
   <string name="start_graph_title_never">Nuk luhet pas %1$d ms · %2$s</string>

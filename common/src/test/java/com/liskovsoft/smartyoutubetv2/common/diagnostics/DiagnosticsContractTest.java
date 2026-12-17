@@ -244,22 +244,23 @@ public class DiagnosticsContractTest {
         assertEquals("GDriveBackupWorker", lastState.getJSONArray("workers").getJSONObject(0).getString("name"));
         assertEquals(7, lastState.getJSONObject("lastWork").getInt("rows"));
         assertEquals(384, lastState.getJSONObject("lastWork").getInt("heapMaxMb"));
-        assertEquals(53, lastState.getJSONObject("memory").getInt("javaHeapMb"));
+        assertEquals(391, lastState.getJSONObject("memory").getInt("pssMb"));
+        assertEquals(53, lastState.getJSONObject("memory").getInt("javaMb"));
         assertEquals(41, lastState.getJSONObject("memory").getInt("graphicsMb"));
-        assertEquals(0, lastState.getJSONObject("memory").getInt("agoMs"));
         assertTrue(lastState.has("savedAgoMs"));
     }
 
     /**
      * A process before this one with no screen (3VJH4Y29 #1): one worker ended at its time limit, another runs, and its last state is
-     * saved with them and its memory by kind (9XMZ646Y #1). The run's first start tells it (see AppExits#describePreviousExit).
+     * saved with them and its memory by kind (9XMZ646Y #1), taken for the worker's start or end. The run's first start tells it (see
+     * AppExits#describePreviousExit).
      */
     private void saveLastStateOfTheProcessBefore() throws JSONException {
         LastState.resetForTesting(getContext());
         LastState.sPid = () -> 4242;
-        JSONObject memory = new JSONObject().put("javaHeapMb", 53).put("nativeHeapMb", 210).put("codeMb", 62).put("stackMb", 1)
-                .put("graphicsMb", 41).put("privateOtherMb", 14).put("systemMb", 10).put("totalPssMb", 391).put("totalSwapMb", 0);
-        LastState.sMemoryReader = () -> memory;
+        JSONObject memory = new JSONObject().put("pssMb", 391).put("javaMb", 53).put("nativeMb", 210).put("codeMb", 62)
+                .put("stackMb", 1).put("graphicsMb", 41).put("privateOtherMb", 14).put("systemMb", 10);
+        LastState.sMemorySummary = () -> memory;
         BackgroundWork.sHeap = () -> new long[]{352, 384};
         BackgroundWork.start(null, "UpdateChannelsWorker").end(UpdateRunLimit.REACHED_TIME_LIMIT, 7);
         BackgroundWork.start(null, "GDriveBackupWorker");

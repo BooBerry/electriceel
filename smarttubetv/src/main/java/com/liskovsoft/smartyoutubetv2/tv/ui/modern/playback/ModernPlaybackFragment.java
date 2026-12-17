@@ -31,6 +31,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.VideoLoaderController;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.VideoMenuPresenter;
 import com.liskovsoft.smartyoutubetv2.common.misc.Skins;
+import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.tv.R;
@@ -304,6 +305,8 @@ public class ModernPlaybackFragment extends PlaybackFragment {
      * Arrow keys that behave like the reference:<br/>
      * up shows the controls too (the base one only moves the focus), unless up is set to skip to the previous video. The
      * focus lands on the progress bar, the control up leads to, in one press (#166);<br/>
+     * down shows them in one press too, with the focus on play/pause (#218), unless it's set to change the speed or the volume
+     * or to skip to the next video: the key remapping and the player controller have it then, as in the classic player;<br/>
      * down from the progress bar goes back to play/pause (not to the button that happens to be below the knob).<br/>
      * Only the press: the release goes on to the player like any other. Its controller drops a press while the release of
      * the previous one is missing (see VideoPlayerGlue#isSingleKeyDown), and the release of the up that closes the controls
@@ -329,17 +332,40 @@ public class ModernPlaybackFragment extends PlaybackFragment {
             return true;
         }
 
+        // While they're hidden the progress bar has the focus (see focusProgress): moving it to play/pause alone left them hidden
+        // until a second press (#218)
+        if (event.getKeyCode() == KeyEvent.KEYCODE_DPAD_DOWN && !isControlsOverlayVisible() && !isDpadDownRemapped()) {
+            notifyKey(event);
+            // Not this class' showControlsOverlay: it moves the focus to play/pause a frame later, this does it before the first
+            // frame of the controls
+            super.showControlsOverlay(true);
+            focusPlayPause();
+            return true;
+        }
+
         View focus = getView().findFocus();
         View thumbs = getView().findViewById(R.id.thumbs_row_wrapper);
         boolean inSeek = thumbs != null && thumbs.getVisibility() == View.VISIBLE;
 
-        if (event.getKeyCode() == KeyEvent.KEYCODE_DPAD_DOWN && focus != null && focus.getId() == R.id.playback_progress && !inSeek) {
+        if (event.getKeyCode() == KeyEvent.KEYCODE_DPAD_DOWN && isControlsOverlayVisible() && focus != null
+                && focus.getId() == R.id.playback_progress && !inSeek) {
             notifyKey(event);
             focusPlayPause();
             return true;
         }
 
         return false;
+    }
+
+    /**
+     * Down with the controls hidden skips to the next video (see PlayerUIController#handleUpDownSkip), or changes the speed or
+     * the volume: only while a video plays, like the key remapping (see KeyTranslator#checkEvent). Paused, it shows the controls.
+     */
+    private boolean isDpadDownRemapped() {
+        int action = GeneralData.instance(getContext()).getDpadUpDownAction();
+        boolean isSpeedOrVolume = action == GeneralData.ACTION_SPEED_UP_DOWN || action == GeneralData.ACTION_VOLUME_UP_DOWN;
+
+        return PlayerTweaksData.instance(getContext()).isQuickSkipVideosAltEnabled() || (isSpeedOrVolume && isPlaying());
     }
 
     /**

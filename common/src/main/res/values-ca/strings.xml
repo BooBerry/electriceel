@@ -253,6 +253,8 @@
   <string name="submit_data_on_startup_desc">Quan s\'inicia l\'aplicació, envia les dades en segon pla si s\'han registrat fallades del reproductor des de l\'últim enviament</string>
   <string name="start_graph">Mostra els inicis de vídeo</string>
   <string name="start_graph_desc">El botó d\'errors del reproductor mostra un gràfic d\'on ha anat el temps mentre començava el vídeo</string>
+  <string name="super_logging">Superregistre</string>
+  <string name="super_logging_desc">Cada 2 segons enregistra què fa l\'aplicació i la memòria que fa servir, perquè les dades mostrin els últims segons abans que l\'aplicació es tanqui sola. Una mica més de feina per al dispositiu</string>
   <string name="start_graph_title">%1$d ms fins a començar · %2$s</string>
   <string name="start_graph_title_waiting">%1$d ms i encara no es reprodueix · %2$s</string>
   <string name="start_graph_title_never">No es reprodueix després de %1$d ms · %2$s</string>

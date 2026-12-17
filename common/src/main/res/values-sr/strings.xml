@@ -261,6 +261,8 @@
     <string name="submit_data_on_startup_desc">При покретању апликације шаље податке у позадини ако су од последњег слања забележене грешке плејера</string>
     <string name="start_graph">Прикажи покретања видеа</string>
     <string name="start_graph_desc">Дугме са бубом у плејеру приказује графикон на шта је отишло време док се видео покретао</string>
+    <string name="super_logging">Супер бележење</string>
+    <string name="super_logging_desc">Сваке 2 секунде бележи шта апликација ради и колико меморије користи, како би подаци показали последње секунде пре него што се апликација сама затвори. Мало више посла за уређај</string>
     <string name="start_graph_title">%1$d ms до покретања · %2$s</string>
     <string name="start_graph_title_waiting">%1$d ms и још не свира · %2$s</string>
     <string name="start_graph_title_never">Не свира после %1$d ms · %2$s</string>

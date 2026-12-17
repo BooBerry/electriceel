@@ -32,7 +32,8 @@ abstract class ModernSideListView extends FrameLayout implements ModernSection, 
      * Short loads don't show the spinner at all.
      */
     private static final long SPINNER_DELAY_MS = 500;
-    protected final ModernGridView mGrid;
+    // Replaced by one of the other kind's tiles (see setShorts)
+    protected ModernGridView mGrid;
     private final FrameLayout mColumn;
     private final View mDivider;
     private final ProgressBar mSpinner;
@@ -40,7 +41,11 @@ abstract class ModernSideListView extends FrameLayout implements ModernSection, 
     private final int mColumnShift;
     private final int mGridLeft;
     private final int mGridTop;
-    private final int mColumnsWidth;
+    private final VideoGroupPresenter mGridPresenter;
+    private final PresenterSelector mGridCardPresenter;
+    // The width of the grid's columns, of the kind of its tiles (see setShorts)
+    private int mColumnsWidth;
+    private boolean mIsShorts;
     private View mState;
     private boolean mColumnReady;
     private boolean mCollapsed;
@@ -83,15 +88,17 @@ abstract class ModernSideListView extends FrameLayout implements ModernSection, 
 
         int gridLeft = res.getDimensionPixelSize(R.dimen.modern_subs_grid_left);
         int gridTop = offsetTop + res.getDimensionPixelSize(R.dimen.modern_subs_grid_top);
+        mGridLeft = gridLeft;
+        mGridTop = gridTop;
+        mGridPresenter = presenter;
+        mGridCardPresenter = cardPresenter;
 
-        mGrid = new ModernGridView(context, presenter, cardPresenter);
-        mGrid.setContentLeft(gridLeft);
-        mGrid.setSoftReplace(true);
+        mGrid = createGrid(false);
         // While the grid has the focus the list slides out and the grid takes the content start: every column is fully visible
         mGridShift = res.getDimensionPixelSize(R.dimen.modern_content_left) - gridLeft;
         mColumnShift = -res.getDimensionPixelSize(R.dimen.modern_subs_divider_left);
-        int gridWidth = gridLeft + mGrid.getColumnsWidth() + res.getDimensionPixelSize(R.dimen.modern_tile_gap);
-        LayoutParams gridParams = new LayoutParams(gridWidth, LayoutParams.MATCH_PARENT);
+        mColumnsWidth = mGrid.getColumnsWidth();
+        LayoutParams gridParams = new LayoutParams(getGridWidth(), LayoutParams.MATCH_PARENT);
         gridParams.topMargin = gridTop;
         addView(mGrid, gridParams);
 
@@ -100,13 +107,71 @@ abstract class ModernSideListView extends FrameLayout implements ModernSection, 
         mSpinner.setVisibility(View.GONE);
         int spinnerSize = res.getDimensionPixelSize(R.dimen.modern_spinner_size);
         LayoutParams spinnerParams = new LayoutParams(spinnerSize, spinnerSize, Gravity.CENTER_VERTICAL | Gravity.START);
-        int columnsWidth = gridWidth - gridLeft - res.getDimensionPixelSize(R.dimen.modern_tile_gap);
-        spinnerParams.setMarginStart(gridLeft + (columnsWidth - spinnerSize) / 2);
+        spinnerParams.setMarginStart(getSpinnerStart());
         addView(mSpinner, spinnerParams);
+    }
 
-        mGridLeft = gridLeft;
-        mGridTop = gridTop;
-        mColumnsWidth = columnsWidth;
+    /**
+     * The grid of the videos, its tiles of shorts as the Shorts section has them, or of videos
+     */
+    private ModernGridView createGrid(boolean isShorts) {
+        ModernGridView grid = new ModernGridView(getContext(), mGridPresenter, mGridCardPresenter);
+        grid.setShorts(isShorts);
+        grid.setContentLeft(mGridLeft);
+        grid.setSoftReplace(true);
+
+        return grid;
+    }
+
+    /**
+     * From the page's start to the end of the grid's columns, the space after them: the grid's start stays at the grid left
+     */
+    private int getGridWidth() {
+        return mGridLeft + mColumnsWidth + getResources().getDimensionPixelSize(R.dimen.modern_tile_gap);
+    }
+
+    /**
+     * The spinner centered on the grid's columns
+     */
+    private int getSpinnerStart() {
+        return mGridLeft + (mColumnsWidth - getResources().getDimensionPixelSize(R.dimen.modern_spinner_size)) / 2;
+    }
+
+    /**
+     * The tiles of the grid of videos are shorts, as the Shorts section has them, or videos, from now on (e.g. the Videos/Shorts toggle
+     * of Channels, see BrowsePresenter.toggleKind): an empty grid of their size takes its place, its start, its top and its shift where
+     * they were. The title and the list stay as they are. The empty or error state of the other kind goes.
+     */
+    public void setShorts(boolean isShorts) {
+        if (isShorts == mIsShorts) {
+            return;
+        }
+
+        mIsShorts = isShorts;
+        boolean hadFocus = mGrid.hasFocus();
+        clearState();
+        showLoading(false);
+
+        ModernGridView old = mGrid;
+        int index = indexOfChild(old);
+        LayoutParams params = (LayoutParams) old.getLayoutParams();
+        old.animate().cancel();
+        removeView(old);
+
+        mGrid = createGrid(isShorts);
+        mColumnsWidth = mGrid.getColumnsWidth();
+        // Where the shift of the list's state puts it (see setCollapsed)
+        mGrid.setTranslationX(ModernRtl.towardEnd(this, mCollapsed ? mGridShift : 0));
+        params.width = getGridWidth();
+        addView(mGrid, index, params);
+
+        LayoutParams spinnerParams = (LayoutParams) mSpinner.getLayoutParams();
+        spinnerParams.setMarginStart(getSpinnerStart());
+        mSpinner.setLayoutParams(spinnerParams);
+
+        if (hadFocus) {
+            focusColumn();
+        }
     }
 
     /**

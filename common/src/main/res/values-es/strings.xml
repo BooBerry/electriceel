@@ -255,6 +255,8 @@
   <string name="submit_data_on_startup_desc">Al iniciar la app, envía los datos en segundo plano si se registraron fallos del reproductor desde el último envío</string>
   <string name="start_graph">Mostrar inicios de vídeo</string>
   <string name="start_graph_desc">El botón de errores del reproductor muestra un gráfico de en qué se fue el tiempo mientras empezaba el vídeo</string>
+  <string name="super_logging">Superregistro</string>
+  <string name="super_logging_desc">Cada 2 segundos registra lo que hace la aplicación y la memoria que usa, para que los datos muestren los últimos segundos antes de que la aplicación se cierre sola. Un poco más de trabajo para el dispositivo</string>
   <string name="start_graph_title">%1$d ms hasta empezar · %2$s</string>
   <string name="start_graph_title_waiting">%1$d ms y aún sin reproducir · %2$s</string>
   <string name="start_graph_title_never">Sin reproducir tras %1$d ms · %2$s</string>

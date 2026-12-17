@@ -262,6 +262,8 @@
     <string name="submit_data_on_startup_desc">Apabila apl dimulakan, menghantar data di latar belakang jika kegagalan pemain direkodkan sejak penghantaran terakhir</string>
     <string name="start_graph">Tunjukkan permulaan video</string>
     <string name="start_graph_desc">Butang pepijat dalam pemain menunjukkan graf ke mana masa pergi semasa video dimulakan</string>
+    <string name="super_logging">Pengelogan super</string>
+    <string name="super_logging_desc">Setiap 2 saat merekodkan apa yang dilakukan apl dan berapa banyak memori yang digunakannya, supaya data menunjukkan saat-saat terakhir sebelum apl tertutup sendiri. Sedikit lagi kerja untuk peranti</string>
     <string name="start_graph_title">%1$d ms untuk bermula · %2$s</string>
     <string name="start_graph_title_waiting">%1$d ms dan masih belum dimainkan · %2$s</string>
     <string name="start_graph_title_never">Tidak dimainkan selepas %1$d ms · %2$s</string>

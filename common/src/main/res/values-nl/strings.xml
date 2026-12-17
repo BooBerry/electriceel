@@ -259,6 +259,8 @@
   <string name="submit_data_on_startup_desc">Verstuurt bij het starten van de app de gegevens op de achtergrond als er sinds de laatste verzending spelerfouten zijn vastgelegd</string>
   <string name="start_graph">Videostarts tonen</string>
   <string name="start_graph_desc">De bugknop in de speler toont een grafiek van waar de tijd bleef terwijl de video startte</string>
+  <string name="super_logging">Superlogboek</string>
+  <string name="super_logging_desc">Legt elke 2 seconden vast wat de app doet en hoeveel geheugen hij gebruikt, zodat de gegevens de laatste seconden tonen voordat de app vanzelf sluit. Iets meer werk voor het apparaat</string>
   <string name="start_graph_title">%1$d ms tot start · %2$s</string>
   <string name="start_graph_title_waiting">%1$d ms en speelt nog niet · %2$s</string>
   <string name="start_graph_title_never">Speelt niet na %1$d ms · %2$s</string>

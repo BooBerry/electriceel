@@ -241,6 +241,8 @@
   <string name="submit_data_on_startup_desc">Rakenduse käivitamisel saadab andmed taustal, kui pärast viimast saatmist on salvestatud pleieri tõrkeid</string>
   <string name="start_graph">Näita video käivitusi</string>
   <string name="start_graph_desc">Pleieri veanupp näitab graafikut sellest, kuhu aeg video käivitumise ajal kulus</string>
+  <string name="super_logging">Superlogimine</string>
+  <string name="super_logging_desc">Salvestab iga 2 sekundi järel, mida rakendus teeb ja kui palju mälu see kasutab, et andmed näitaksid viimaseid sekundeid enne, kui rakendus ise sulgub. Seadmele veidi rohkem tööd</string>
   <string name="start_graph_title">%1$d ms käivitumiseni · %2$s</string>
   <string name="start_graph_title_waiting">%1$d ms ja ikka ei mängi · %2$s</string>
   <string name="start_graph_title_never">Ei mängi ka %1$d ms järel · %2$s</string>

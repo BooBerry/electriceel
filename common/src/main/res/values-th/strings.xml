@@ -250,6 +250,8 @@
     <string name="submit_data_on_startup_desc">เมื่อแอปเริ่มทำงาน จะส่งข้อมูลในเบื้องหลังหากมีความล้มเหลวของเครื่องเล่นถูกบันทึกตั้งแต่การส่งครั้งล่าสุด</string>
     <string name="start_graph">แสดงการเริ่มวิดีโอ</string>
     <string name="start_graph_desc">ปุ่มบั๊กในเครื่องเล่นจะแสดงกราฟว่าเวลาถูกใช้ไปกับอะไรบ้างขณะที่วิดีโอเริ่มเล่น</string>
+    <string name="super_logging">การบันทึกขั้นสูงสุด</string>
+    <string name="super_logging_desc">บันทึกทุก 2 วินาทีว่าแอปกำลังทำอะไรและใช้หน่วยความจำเท่าใด เพื่อให้ข้อมูลแสดงวินาทีสุดท้ายก่อนที่แอปจะปิดไปเอง ทำให้อุปกรณ์ทำงานมากขึ้นเล็กน้อย</string>
     <string name="start_graph_title">%1$d ms กว่าจะเริ่ม · %2$s</string>
     <string name="start_graph_title_waiting">%1$d ms และยังไม่เล่น · %2$s</string>
     <string name="start_graph_title_never">ไม่เล่นหลังจาก %1$d ms · %2$s</string>

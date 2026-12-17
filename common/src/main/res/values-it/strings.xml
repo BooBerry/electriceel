@@ -263,6 +263,8 @@
     <string name="submit_data_on_startup_desc">All\'avvio dell\'app, invia i dati in background se dall\'ultimo invio sono stati registrati errori del lettore</string>
     <string name="start_graph">Mostra gli avvii dei video</string>
     <string name="start_graph_desc">Il pulsante bug nel lettore mostra un grafico di come è stato speso il tempo durante l\'avvio del video</string>
+    <string name="super_logging">Super registrazione</string>
+    <string name="super_logging_desc">Ogni 2 secondi registra cosa fa l\'app e quanta memoria usa, così i dati mostrano gli ultimi secondi prima che l\'app si chiuda da sola. Un po\' più di lavoro per il dispositivo</string>
     <string name="start_graph_title">%1$d ms per avviare · %2$s</string>
     <string name="start_graph_title_waiting">%1$d ms e ancora non in riproduzione · %2$s</string>
     <string name="start_graph_title_never">Non in riproduzione dopo %1$d ms · %2$s</string>

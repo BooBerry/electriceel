@@ -246,6 +246,8 @@
   <string name="submit_data_on_startup_desc">ऐप शुरू होने पर, यदि पिछली बार भेजने के बाद प्लेयर की विफलताएँ दर्ज हुई हैं तो बैकग्राउंड में डेटा भेजता है</string>
   <string name="start_graph">वीडियो शुरुआतें दिखाएँ</string>
   <string name="start_graph_desc">प्लेयर का बग बटन एक ग्राफ़ दिखाता है कि वीडियो शुरू होते समय समय कहाँ लगा</string>
+  <string name="super_logging">सुपर लॉगिंग</string>
+  <string name="super_logging_desc">हर 2 सेकंड में दर्ज करता है कि ऐप क्या कर रहा है और कितनी मेमोरी इस्तेमाल कर रहा है, ताकि डेटा ऐप के अपने-आप बंद होने से पहले के आख़िरी सेकंड दिखाए। डिवाइस पर थोड़ा ज़्यादा काम</string>
   <string name="start_graph_title">शुरू होने में %1$d ms · %2$s</string>
   <string name="start_graph_title_waiting">%1$d ms और अभी तक नहीं चल रहा · %2$s</string>
   <string name="start_graph_title_never">%1$d ms बाद भी नहीं चल रहा · %2$s</string>
