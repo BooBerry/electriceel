@@ -239,6 +239,8 @@
   <string name="submit_data_on_startup_desc">Όταν ξεκινά η εφαρμογή, στέλνει τα δεδομένα στο παρασκήνιο αν καταγράφηκαν αποτυχίες της συσκευής αναπαραγωγής από την τελευταία αποστολή</string>
   <string name="start_graph">Εμφάνιση εκκινήσεων βίντεο</string>
   <string name="start_graph_desc">Το κουμπί σφάλματος στη συσκευή αναπαραγωγής δείχνει ένα γράφημα με το πού πήγε ο χρόνος κατά την εκκίνηση του βίντεο</string>
+  <string name="super_logging">Υπερ-καταγραφή</string>
+  <string name="super_logging_desc">Καταγράφει κάθε 2 δευτερόλεπτα τι κάνει η εφαρμογή και πόση μνήμη χρησιμοποιεί, ώστε τα δεδομένα να δείχνουν τα τελευταία δευτερόλεπτα πριν η εφαρμογή κλείσει μόνη της. Λίγη περισσότερη δουλειά για τη συσκευή</string>
   <string name="start_graph_title">%1$d ms για εκκίνηση · %2$s</string>
   <string name="start_graph_title_waiting">%1$d ms και δεν παίζει ακόμη · %2$s</string>
   <string name="start_graph_title_never">Δεν παίζει μετά από %1$d ms · %2$s</string>

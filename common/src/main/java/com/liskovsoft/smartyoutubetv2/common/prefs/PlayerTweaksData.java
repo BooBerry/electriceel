@@ -63,7 +63,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
     public static final long PLAYER_BUTTON_CLOCKS = 1L << 33;
     /**
      * Turns the video track off and on (see PlayerUIController#applyAudioOnly): its formats aren't downloaded while it's off. Not on by
-     * default.
+     * default, but shown while the video is off (see VideoPlayerGlue#isButtonShown).
      */
     public static final long PLAYER_BUTTON_AUDIO_ONLY = 1L << 34;
     /**

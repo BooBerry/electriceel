@@ -39,4 +39,10 @@ public interface BrowseView {
      * BrowsePresenter.hasKindToggle)
      */
     void updateKindToggle();
+    /**
+     * The uploads beside the channels of Channels are of the kind of its Videos/Shorts toggle (see BrowsePresenter.toggleKind): the
+     * cards of shorts as the Shorts section has them, or of videos, from now on and when the section is made again. Emptied: the
+     * presenter loads the uploads of the kind. The channels stay as they are.
+     */
+    void setChannelUploadsKind(boolean isShorts);
 }

@@ -153,6 +153,9 @@ public class MainApplication extends MultiDexApplication implements Configuratio
     public void onTrimMemory(int level) {
         super.onTrimMemory(level);
 
+        // With the whole process's memory: a kill for memory that follows is told with it (see AppExits)
+        LastState.onTrimMemory(this, level);
+
         if (level >= TRIM_MEMORY_UI_HIDDEN) {
             Glide.get(this).clearMemory();
         }

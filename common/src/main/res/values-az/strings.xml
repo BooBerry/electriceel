@@ -262,6 +262,8 @@
     <string name="submit_data_on_startup_desc">Tətbiq başlayanda, son göndərişdən bəri oynadıcı xətaları qeydə alınıbsa, məlumatları arxa fonda göndərir</string>
     <string name="start_graph">Video başlatmalarını göstər</string>
     <string name="start_graph_desc">Oynadıcıdakı xəta düyməsi video başlayarkən vaxtın hara getdiyini göstərən qrafik açır</string>
+    <string name="super_logging">Super qeydiyyat</string>
+    <string name="super_logging_desc">Hər 2 saniyədən bir tətbiqin nə etdiyini və istifadə etdiyi yaddaşı qeyd edir ki, məlumatlar tətbiq özbaşına bağlanmazdan əvvəlki son saniyələri göstərsin. Cihaza bir az əlavə iş düşür</string>
     <string name="start_graph_title">Başlamağa %1$d ms · %2$s</string>
     <string name="start_graph_title_waiting">%1$d ms və hələ oynamır · %2$s</string>
     <string name="start_graph_title_never">%1$d ms sonra da oynamır · %2$s</string>

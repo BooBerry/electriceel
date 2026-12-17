@@ -1735,6 +1735,10 @@ public class VideoGroup {
         return true;
     }
 
+    /**
+     * Watched past 95% (or at Video.MIN_WATCHED_PERCENT), in the top row of Home or among the player's suggestions, while Hide watched
+     * videos from Home is on. Not while the watched quick toggle is off (see MediaServiceData.isContentHidden).
+     */
     private boolean isWatchedSuggestion(Video video) {
         if (video == null) {
             return false;
@@ -1747,6 +1751,10 @@ public class VideoGroup {
         }
 
         if (type == MediaGroup.TYPE_HOME && getPosition() > 0) {
+            return false;
+        }
+
+        if (!MediaServiceData.instance().isContentHidden(MediaServiceData.CONTENT_WATCHED_HOME)) {
             return false;
         }
 

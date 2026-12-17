@@ -38,6 +38,7 @@ public class DebuggingData extends DataSaverBase {
     private static final int START_GRAPH = 7;
     private static final int LAST_SUBMITTED_START_TS = 8;
     private static final int LAST_SUBMITTED_DATA_API_CALL_TS = 9;
+    private static final int SUPER_LOGGING = 10;
     /**
      * This install's history of submissions: never another install's (see #onBackupRestored)
      */
@@ -93,6 +94,18 @@ public class DebuggingData extends DataSaverBase {
 
     public synchronized void setStartGraphShown(boolean show) {
         setBoolean(START_GRAPH, show);
+    }
+
+    /**
+     * Super logging: the app's state and memory are recorded every 2 s, so an exit the next start finds tells its last seconds (see
+     * BlackBox)
+     */
+    public synchronized boolean isSuperLoggingEnabled() {
+        return getBoolean(SUPER_LOGGING, false);
+    }
+
+    public synchronized void setSuperLoggingEnabled(boolean enable) {
+        setBoolean(SUPER_LOGGING, enable);
     }
 
     /**

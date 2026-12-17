@@ -264,6 +264,8 @@
     <string name="submit_data_on_startup_desc">Pri spustení aplikácie odošle údaje na pozadí, ak sa od posledného odoslania zaznamenali zlyhania prehrávača</string>
     <string name="start_graph">Zobraziť spustenia videí</string>
     <string name="start_graph_desc">Tlačidlo s chrobákom v prehrávači ukáže graf toho, kde sa pri spúšťaní videa minul čas</string>
+    <string name="super_logging">Super protokolovanie</string>
+    <string name="super_logging_desc">Každé 2 sekundy zaznamenáva, čo aplikácia robí a koľko pamäte používa, aby údaje ukázali posledné sekundy pred tým, ako sa aplikácia sama zatvorí. Trochu viac práce pre zariadenie</string>
     <string name="start_graph_title">%1$d ms do spustenia · %2$s</string>
     <string name="start_graph_title_waiting">%1$d ms a stále nehrá · %2$s</string>
     <string name="start_graph_title_never">Nehrá ani po %1$d ms · %2$s</string>

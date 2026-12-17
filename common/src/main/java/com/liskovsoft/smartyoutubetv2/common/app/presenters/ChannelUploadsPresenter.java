@@ -245,6 +245,23 @@ public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> i
         return PlaylistOrderKeeper.beforeLoad(getContext(), item.findPlaylistId(), uploads);
     }
 
+    /**
+     * The shorts of the card's channel, newest first, a page at a time, in place of its uploads (see obtainUploadsObservable): from its
+     * playlist of shorts, as its uploads have none (see ContentService.getChannelShortsObserve). A card of Channels too, which has no
+     * channel id. The Videos/Shorts toggle of Channels (see BrowsePresenter.toggleKind).
+     */
+    public Observable<MediaGroup> obtainShortsObservable(Video item) {
+        if (item == null) {
+            return null;
+        }
+
+        if (item.mediaItem == null) {
+            item.mediaItem = SimpleMediaItem.from(item);
+        }
+
+        return getContentService().getChannelShortsObserve(item.mediaItem);
+    }
+
     public Video getChannel() {
         return mChannel;
     }

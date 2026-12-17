@@ -264,6 +264,8 @@
     <string name="submit_data_on_startup_desc">Пры запуску праграмы адпраўляе даныя ў фоне, калі з часу апошняй адпраўкі былі запісаны збоі прайгравальніка</string>
     <string name="start_graph">Паказваць запускі відэа</string>
     <string name="start_graph_desc">Кнопка з жуком у прайгравальніку паказвае графік таго, на што пайшоў час пры запуску відэа</string>
+    <string name="super_logging">Суперлагаванне</string>
+    <string name="super_logging_desc">Кожныя 2 секунды запісвае, што робіць праграма і колькі памяці яна выкарыстоўвае, каб даныя паказвалі апошнія секунды перад тым, як праграма закрыецца сама. Крыху больш нагрузкі на прыладу</string>
     <string name="start_graph_title">%1$d мс да старту · %2$s</string>
     <string name="start_graph_title_waiting">%1$d мс, і яшчэ не прайграецца · %2$s</string>
     <string name="start_graph_title_never">Не прайграецца праз %1$d мс · %2$s</string>

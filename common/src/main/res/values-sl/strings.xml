@@ -244,6 +244,8 @@
   <string name="submit_data_on_startup_desc">Ob zagonu aplikacije pošlje podatke v ozadju, če so bile od zadnjega pošiljanja zabeležene napake predvajalnika</string>
   <string name="start_graph">Prikaži zagone videoposnetkov</string>
   <string name="start_graph_desc">Gumb s hroščem v predvajalniku pokaže graf, kam je šel čas med zagonom videoposnetka</string>
+  <string name="super_logging">Super beleženje</string>
+  <string name="super_logging_desc">Vsaki 2 sekundi zabeleži, kaj aplikacija počne in koliko pomnilnika uporablja, da podatki pokažejo zadnje sekunde, preden se aplikacija sama zapre. Malo več dela za napravo</string>
   <string name="start_graph_title">%1$d ms do zagona · %2$s</string>
   <string name="start_graph_title_waiting">%1$d ms in se še ne predvaja · %2$s</string>
   <string name="start_graph_title_never">Se ne predvaja po %1$d ms · %2$s</string>

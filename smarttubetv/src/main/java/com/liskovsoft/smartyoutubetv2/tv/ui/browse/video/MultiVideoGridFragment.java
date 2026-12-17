@@ -14,6 +14,7 @@ import androidx.leanback.widget.RowPresenter;
 import androidx.leanback.widget.VerticalGridPresenter;
 import androidx.leanback.widget.VerticalGridView;
 
+import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter;
@@ -27,6 +28,7 @@ import com.liskovsoft.smartyoutubetv2.tv.presenter.ChannelCardPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.CustomVerticalGridPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.SearchFieldPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.SearchFieldPresenter.SearchFieldCallback;
+import com.liskovsoft.smartyoutubetv2.tv.presenter.ShortsCardPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.VideoCardPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.base.LongClickPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.base.OnItemLongPressedListener;
@@ -49,6 +51,9 @@ public class MultiVideoGridFragment extends MultiGridFragment implements VideoSe
     private VideoGroupPresenter mMainPresenter;
     private LongClickPresenter mCardPresenter1;
     private LongClickPresenter mCardPresenter2;
+    private VerticalGridPresenter mGridPresenter2;
+    // The uploads are shorts, as the Shorts section has them (the Videos/Shorts toggle of Channels, see setShortsCards)
+    private boolean mIsShortsCards2;
     private int mSelectedItemIndex1 = -1;
     private int mSelectedItemIndex2 = -1;
     private Video mSelectedItem1;
@@ -61,9 +66,10 @@ public class MultiVideoGridFragment extends MultiGridFragment implements VideoSe
 
         mMainPresenter = getMainPresenter();
         mCardPresenter1 = new ChannelCardPresenter();
-        VideoCardPresenter cardPresenter2 = new VideoCardPresenter();
-        cardPresenter2.enableImageHold();
-        mCardPresenter2 = cardPresenter2;
+        // Of the kind of the Videos/Shorts toggle of Channels, made again (e.g. after another section)
+        mIsShortsCards2 = mMainPresenter instanceof BrowsePresenter
+                && ((BrowsePresenter) mMainPresenter).isShortsShown(MediaGroup.TYPE_CHANNEL_UPLOADS);
+        mCardPresenter2 = createCardPresenter2();
         mBackgroundManager = ((LeanbackActivity) getActivity()).getBackgroundManager();
         mVideoGridScale = MainUIData.instance(getActivity()).getVideoGridScale();
 
@@ -223,8 +229,8 @@ public class MultiVideoGridFragment extends MultiGridFragment implements VideoSe
         // Right grid of channel's content
         VerticalGridPresenter presenter2 = new CustomVerticalGridPresenter(R.layout.lb_vertical_grid2, R.id.browse_grid2);
         presenter2.enableChildRoundedCorners(getMainUIData().isUiTweakEnabled(MainUIData.UI_TWEAK_ROUNDED_CORNERS));
-        int maxColsNum = GridFragmentHelper.getMaxColsNum(getContext(), R.dimen.card_width, mVideoGridScale);
-        presenter2.setNumberOfColumns(Math.max(maxColsNum, 1) - 1);
+        presenter2.setNumberOfColumns(getColumnsNum2());
+        mGridPresenter2 = presenter2;
 
         setGridPresenter1(presenter1);
         setGridPresenter2(presenter2);
@@ -242,6 +248,51 @@ public class MultiVideoGridFragment extends MultiGridFragment implements VideoSe
             mGridAdapter2 = new VideoGroupObjectAdapter(mCardPresenter2);
             setAdapter2(mGridAdapter2);
         }
+    }
+
+    private LongClickPresenter createCardPresenter2() {
+        VideoCardPresenter presenter = mIsShortsCards2 ? new ShortsCardPresenter() : new VideoCardPresenter();
+        presenter.enableImageHold();
+
+        return presenter;
+    }
+
+    /**
+     * As many cards of the uploads' kind as fit beside the channels, whose column is as wide as a card of a video
+     */
+    private int getColumnsNum2() {
+        return Math.max(GridFragmentHelper.getMaxColsNumBesideColumn(
+                getContext(), mIsShortsCards2 ? R.dimen.shorts_card_width : R.dimen.card_width, mVideoGridScale), 1);
+    }
+
+    /**
+     * The uploads' cards of shorts as the Shorts section has them, or of videos, from now on (the Videos/Shorts toggle of Channels, see
+     * BrowsePresenter.toggleKind): their grid is emptied, its columns of their width. The channels stay as they are.
+     */
+    public void setShortsCards(boolean isShorts) {
+        if (isShorts == mIsShortsCards2) {
+            return;
+        }
+
+        mIsShortsCards2 = isShorts;
+
+        // Not created yet: made of the kind (see onCreate)
+        if (mGridAdapter2 == null || mGridPresenter2 == null) {
+            return;
+        }
+
+        mCardPresenter2 = createCardPresenter2();
+        mCardPresenter2.setOnItemViewLongPressedListener(new ItemViewLongPressedListener());
+        int columns = getColumnsNum2();
+        mGridPresenter2.setNumberOfColumns(columns);
+
+        if (getBrowseGrid2() != null) {
+            getBrowseGrid2().setNumColumns(columns);
+        }
+
+        mPendingUpdates2.clear();
+        mGridAdapter2 = new VideoGroupObjectAdapter(mCardPresenter2);
+        setAdapter2(mGridAdapter2);
     }
 
     private void updateGroup1(VideoGroup group) {

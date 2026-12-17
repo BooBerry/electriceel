@@ -253,6 +253,8 @@
     <string name="submit_data_on_startup_desc">Pri pokretanju aplikacije šalje podatke u pozadini ako su od zadnjeg slanja zabilježene greške reproduktora</string>
     <string name="start_graph">Prikaži pokretanja videa</string>
     <string name="start_graph_desc">Gumb s bubom u reproduktoru prikazuje grafikon na što je otišlo vrijeme dok se video pokretao</string>
+    <string name="super_logging">Super zapisivanje</string>
+    <string name="super_logging_desc">Svake 2 sekunde bilježi što aplikacija radi i koliko memorije koristi, kako bi podaci pokazali posljednje sekunde prije nego što se aplikacija sama zatvori. Malo više posla za uređaj</string>
     <string name="start_graph_title">%1$d ms do pokretanja · %2$s</string>
     <string name="start_graph_title_waiting">%1$d ms i još ne svira · %2$s</string>
     <string name="start_graph_title_never">Ne svira nakon %1$d ms · %2$s</string>
