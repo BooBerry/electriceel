@@ -33,12 +33,23 @@ import java.util.concurrent.Executors;
  * What the app was doing, kept for an app exit found on the next start to tell (see AppExits): a kill leaves no record of its own.
  * Saved when the process starts (with what started it, Android 15+), when the activity on top changes its state or goes in or out of
  * picture-in-picture, when a foreground service (e.g. the remote control's) starts or stops, when the player starts or stops playing,
- * and at most every 30 s while a video is loaded. A process killed before any activity showed (e.g. started for a job) says "none".
- * No video id: the exit's record is sent without one. The process before's is kept too: an exit is of a process before this one.
- * Used on the main thread, written on a thread of its own (see sWriter).
+ * and at most every 30 s while a video is loaded, and when Android asks for memory back (see #onTrimMemory). A process killed before any
+ * activity showed (e.g. started for a job) says "none". With the memory of the whole process, not only the Java heap (see
+ * ProcessMemory), and how it ended when the app knows (see #onEnding). No video id: the exit's record is sent without one. The process
+ * before's is kept too: an exit is of a process before this one. With Super logging, the black box's record of it is taken when it's
+ * newer (see BlackBox). Used on the main thread, written on a thread of its own (see sWriter).
  */
 public final class LastState {
     public static final String SERVICE_REMOTE_CONTROL = "remote_control";
+    /**
+     * Of #onEnding: the app's uncaught exception handler recorded a crash
+     */
+    public static final String END_CRASH = "crash";
+    /**
+     * Of #onEnding: the app closed itself (e.g. a restart after a restore), which runs the shutdown hooks a kill or a crash doesn't
+     */
+    public static final String END_EXIT = "exit";
+    private static final int MEGABYTE = 1024 * 1024;
     private static final String PREFS = "diagnostics_last_state";
     private static final String KEY_CURRENT = "current";
     private static final String KEY_PREVIOUS = "previous";
@@ -64,6 +75,23 @@ public final class LastState {
     @Nullable
     private static String sStartReason;
     private static long sSavedMs = -1;
+    /**
+     * The last memory trim level Android told (see #onTrimMemory), 0 for none, and when (elapsed realtime)
+     */
+    private static volatile int sTrimLevel;
+    private static volatile long sTrimMs;
+    /**
+     * The state saved last, without what's read anew each time (see #putDynamic): of the main thread's, for the black box's thread and
+     * the end's (see #buildNow). Null before the first save.
+     */
+    @Nullable
+    private static volatile String sBase;
+    /**
+     * How the process is ending, once it's told (see #onEnding): a save still queued is older, and isn't written over it
+     */
+    @Nullable
+    private static volatile String sEnd;
+    private static final Object sCommitLock = new Object();
     @VisibleForTesting
     static VideoStarts.Clock sClock = SystemClock::elapsedRealtime;
     @VisibleForTesting
@@ -91,6 +119,10 @@ public final class LastState {
     public static void onProcessStart(Application app) {
         app.registerActivityLifecycleCallbacks(new ActivityCallbacks(app));
         save(app);
+        // The process before's last record is read before this one writes its own
+        BlackBox.init(app);
+        // The app's own exits (Runtime.exit): a kill or a crash runs no hook
+        Runtime.getRuntime().addShutdownHook(new Thread(() -> onEnding(app, END_EXIT), "last-state-exit"));
 
         if (VERSION.SDK_INT >= 35) {
             // A binder call, not on the main thread
@@ -156,7 +188,61 @@ public final class LastState {
         }
     }
 
+    /**
+     * Android asked the app to give memory back (see MainApplication#onTrimMemory): saved at once, with the memory's summary (see
+     * ProcessMemory#summarize). A foreground app is told RUNNING_LOW or RUNNING_CRITICAL as the cached ones are killed, before it is:
+     * that told with an exit that has no crash is as near as Android 10 comes to saying it was killed for memory (8HZX9306, 12PSY2W4).
+     */
+    public static void onTrimMemory(Context context, int level) {
+        sTrimLevel = level;
+        sTrimMs = sClock.now();
+        save(context, true);
+    }
+
+    /**
+     * The process is ending in a way the app knows (see END_CRASH, END_EXIT): saved now, on the caller's thread, with how, and to the
+     * black box with Super logging. A save still queued isn't written after it. An exit the next start finds is then told apart from a
+     * kill or a native crash: Android 10 and before keep no reason (see AppExits). The first end told is kept. Never throws.
+     */
+    public static void onEnding(Context context, String end) {
+        if (sEnd != null) {
+            return;
+        }
+
+        sEnd = end;
+
+        try {
+            JSONObject state = buildNow(context);
+            state.put("end", end);
+            commit(context, state.toString(), sPid.get(), true);
+            BlackBox.recordNow(state);
+        } catch (Throwable e) {
+            // The process is ending
+        }
+    }
+
+    /**
+     * The state as it is now: the one saved last (see sBase) with what's read anew (see #putDynamic), and the whole process's memory
+     * (see ProcessMemory#putUsage). Any thread but the main one: /proc is read.
+     */
+    static JSONObject buildNow(Context context) throws JSONException {
+        String base = sBase;
+        JSONObject state = base != null ? new JSONObject(base) : new JSONObject();
+        state.put("pid", sPid.get());
+        putDynamic(context, state);
+        ProcessMemory.putUsage(state);
+
+        return state;
+    }
+
     private static void save(Context context) {
+        save(context, false);
+    }
+
+    /**
+     * @param isSummarized with the memory's summary, slow (see ProcessMemory#summarize): taken on the writer's thread
+     */
+    private static void save(Context context, boolean isSummarized) {
         try {
             JSONObject state = new JSONObject();
             state.put("ts", sWallClock.now());
@@ -174,28 +260,11 @@ public final class LastState {
                 state.put("startReason", sStartReason);
             }
 
-            // How long the process had run: before Android 11 its end isn't told (see AppExits#describePreviousExit), its age and what it
-            // did last are all there is (SVSS1QSG: a heap at 250 of 256 MB, and no end recorded)
-            state.put("upMs", Math.max(0, sClock.now() - Process.getStartElapsedRealtime()));
-            Runtime runtime = Runtime.getRuntime();
-            state.put("heapUsedMb", (runtime.totalMemory() - runtime.freeMemory()) / (1024 * 1024));
-            ActivityManager activityManager = (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
-
-            if (activityManager != null) {
-                ActivityManager.MemoryInfo memory = new ActivityManager.MemoryInfo();
-                activityManager.getMemoryInfo(memory);
-                state.put("availMemMb", memory.availMem / (1024 * 1024));
-            }
-
-            // E.g. 125 a foreground service (the remote control), 400 cached
-            RunningAppProcessInfo process = new RunningAppProcessInfo();
-            ActivityManager.getMyMemoryState(process);
-            state.put("importance", process.importance);
-
+            sBase = state.toString();
+            putDynamic(context, state);
             Context app = context.getApplicationContext();
-            String json = state.toString();
             int pid = sPid.get();
-            sWriter.execute(() -> write(app, json, pid));
+            sWriter.execute(() -> write(app, state, pid, isSummarized));
             sSavedMs = sClock.now();
         } catch (JSONException | RuntimeException e) {
             android.util.Log.e("LastState", "Can't save: " + e);
@@ -203,24 +272,87 @@ public final class LastState {
     }
 
     /**
-     * On the writer's thread (see sWriter): the current state becomes the previous one when it's another process's
+     * What changes without a save: the time, the process's age, its Java heap, the device's memory, its importance, the last trim level
      */
-    private static void write(Context context, String state, int pid) {
+    private static void putDynamic(Context context, JSONObject state) throws JSONException {
+        state.put("ts", sWallClock.now());
+        // How long the process had run: before Android 11 its end isn't told (see AppExits#describePreviousExit), its age and what it
+        // did last are all there is (SVSS1QSG: a heap at 250 of 256 MB, and no end recorded)
+        state.put("upMs", Math.max(0, sClock.now() - Process.getStartElapsedRealtime()));
+        Runtime runtime = Runtime.getRuntime();
+        state.put("heapUsedMb", (runtime.totalMemory() - runtime.freeMemory()) / MEGABYTE);
+        ActivityManager activityManager = (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
+
+        if (activityManager != null) {
+            ActivityManager.MemoryInfo memory = new ActivityManager.MemoryInfo();
+            activityManager.getMemoryInfo(memory);
+            state.put("availMemMb", memory.availMem / MEGABYTE);
+            // Below it, Android kills background processes (lowMemory)
+            state.put("thresholdMb", memory.threshold / MEGABYTE);
+            state.put("lowMemory", memory.lowMemory);
+        }
+
+        // E.g. 125 a foreground service (the remote control), 400 cached
+        RunningAppProcessInfo process = new RunningAppProcessInfo();
+        ActivityManager.getMyMemoryState(process);
+        state.put("importance", process.importance);
+        int trimLevel = sTrimLevel;
+
+        if (trimLevel > 0) {
+            // E.g. 10 RUNNING_LOW, 15 RUNNING_CRITICAL, 20 UI_HIDDEN, 80 COMPLETE (see ComponentCallbacks2)
+            state.put("trimLevel", trimLevel);
+            state.put("trimAgoMs", Math.max(0, sClock.now() - sTrimMs));
+        }
+    }
+
+    /**
+     * On the writer's thread (see sWriter): with the whole process's memory, read here (see ProcessMemory)
+     */
+    private static void write(Context context, JSONObject state, int pid, boolean isSummarized) {
         try {
-            SharedPreferences prefs = getPrefs(context);
-            SharedPreferences.Editor editor = prefs.edit();
-            JSONObject current = parse(prefs.getString(KEY_CURRENT, null));
+            ProcessMemory.putUsage(state);
 
-            if (current != null && current.optInt("pid") != pid) {
-                editor.putString(KEY_PREVIOUS, current.toString());
+            if (isSummarized) {
+                JSONObject memory = ProcessMemory.summarize();
+
+                if (memory != null) {
+                    state.put("memory", memory);
+                }
+            }
+        } catch (JSONException | RuntimeException e) {
+            // Saved without it
+        }
+
+        commit(context, state.toString(), pid, false);
+    }
+
+    /**
+     * The current state becomes the previous one when it's another process's
+     *
+     * @param isEnd of #onEnding: the saves after it are older, and aren't written
+     */
+    private static void commit(Context context, String state, int pid, boolean isEnd) {
+        synchronized (sCommitLock) {
+            if (!isEnd && sEnd != null) {
+                return;
             }
 
-            // Written here and now: the only writer of these prefs, so no write is left for an activity's stop to wait for
-            if (!editor.putString(KEY_CURRENT, state).commit()) {
-                android.util.Log.e("LastState", "Can't save: not written");
+            try {
+                SharedPreferences prefs = getPrefs(context);
+                SharedPreferences.Editor editor = prefs.edit();
+                JSONObject current = parse(prefs.getString(KEY_CURRENT, null));
+
+                if (current != null && current.optInt("pid") != pid) {
+                    editor.putString(KEY_PREVIOUS, current.toString());
+                }
+
+                // Written here and now: the only writer of these prefs, so no write is left for an activity's stop to wait for
+                if (!editor.putString(KEY_CURRENT, state).commit()) {
+                    android.util.Log.e("LastState", "Can't save: not written");
+                }
+            } catch (RuntimeException e) {
+                android.util.Log.e("LastState", "Can't save: " + e);
             }
-        } catch (RuntimeException e) {
-            android.util.Log.e("LastState", "Can't save: " + e);
         }
     }
 
@@ -241,54 +373,78 @@ public final class LastState {
     @Nullable
     static JSONObject find(Context context, int pid, long exitTs) {
         SharedPreferences prefs = getPrefs(context);
+        JSONObject found = null;
 
         for (String key : new String[]{KEY_CURRENT, KEY_PREVIOUS}) {
             JSONObject state = parse(prefs.getString(key, null));
 
-            if (state == null || state.optInt("pid", -1) != pid) {
-                continue;
+            if (state != null && state.optInt("pid", -1) == pid && state.optLong("ts") <= exitTs) {
+                found = state;
+                break;
             }
-
-            long agoMs = exitTs - state.optLong("ts");
-
-            if (agoMs < 0) {
-                continue;
-            }
-
-            state.remove("ts");
-            state.remove("pid");
-
-            try {
-                state.put("agoMs", agoMs);
-            } catch (JSONException e) {
-                throw new IllegalStateException(e);
-            }
-
-            return state;
         }
 
-        return null;
+        JSONObject recorded = BlackBox.getPrevious();
+
+        // Of the same process, before its exit
+        if (recorded != null && recorded.optInt("pid", -1) == pid && recorded.optLong("ts") <= exitTs) {
+            found = newer(found, recorded);
+        }
+
+        if (found == null) {
+            return null;
+        }
+
+        long agoMs = exitTs - found.optLong("ts");
+        found.remove("ts");
+        found.remove("pid");
+
+        try {
+            found.put("agoMs", agoMs);
+        } catch (JSONException e) {
+            throw new IllegalStateException(e);
+        }
+
+        return found;
     }
 
     /**
-     * The last state the process before this one saved, with its "ts" (wall clock) and "pid" (see AppExits#describePreviousExit). Null
-     * when none was. Any thread.
+     * The last state the process before this one saved, with its "ts" (wall clock) and "pid" (see AppExits#describePreviousExit), or
+     * the black box's record of it when that's newer (see BlackBox). Null when none was. Any thread.
      */
     @Nullable
     static JSONObject findPrevious(Context context) {
         SharedPreferences prefs = getPrefs(context);
         int pid = sPid.get();
+        JSONObject found = null;
 
         // The current one is this process's once it saved: the one before moved to the previous one then (see #save)
         for (String key : new String[]{KEY_CURRENT, KEY_PREVIOUS}) {
             JSONObject state = parse(prefs.getString(key, null));
 
             if (state != null && state.optInt("pid", -1) != pid) {
-                return state;
+                found = state;
+                break;
             }
         }
 
-        return null;
+        JSONObject recorded = BlackBox.getPrevious();
+
+        // Of the same process as the one saved: an older process's is the black box's when Super logging was off since
+        if (recorded != null && recorded.optInt("pid", -1) != pid
+                && (found == null || recorded.optInt("pid", -1) == found.optInt("pid", -1))) {
+            found = newer(found, recorded);
+        }
+
+        return found;
+    }
+
+    /**
+     * The one saved later (by its "ts"), the saved one when they're of the same time
+     */
+    @Nullable
+    private static JSONObject newer(@Nullable JSONObject saved, JSONObject recorded) {
+        return saved == null || recorded.optLong("ts") > saved.optLong("ts") ? recorded : saved;
     }
 
     @Nullable
@@ -422,6 +578,10 @@ public final class LastState {
         sIsPip = false;
         sStartReason = null;
         sSavedMs = -1;
+        sTrimLevel = 0;
+        sTrimMs = 0;
+        sBase = null;
+        sEnd = null;
         sClock = SystemClock::elapsedRealtime;
         sWallClock = System::currentTimeMillis;
         sPid = Process::myPid;

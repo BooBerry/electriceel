@@ -125,6 +125,63 @@ public class VideoGroupHideWatchedTest {
     }
 
     /**
+     * Watched past 95% on YouTube's card, in the top row of Home or among the player's suggestions: shown while Hide watched videos
+     * from Home is off
+     */
+    @Test
+    public void watchedSuggestionIsShownByDefault() {
+        assertEquals(1, createHomeRow(0, createVideo(100)).getSize());
+        assertEquals(1, createSection(MediaGroup.TYPE_SUGGESTIONS, createVideo(100)).getSize());
+    }
+
+    @Test
+    public void watchedSuggestionIsHiddenWithHideWatchedFromHome() {
+        mMediaServiceData.setContentHidden(MediaServiceData.CONTENT_WATCHED_HOME, true);
+
+        assertEquals(0, createHomeRow(0, createVideo(100)).getSize());
+        assertEquals(0, createSection(MediaGroup.TYPE_SUGGESTIONS, createVideo(100)).getSize());
+    }
+
+    /**
+     * Only the top row of Home, as before
+     */
+    @Test
+    public void watchedSuggestionIsShownBelowTheTopRowOfHome() {
+        mMediaServiceData.setContentHidden(MediaServiceData.CONTENT_WATCHED_HOME, true);
+
+        assertEquals(1, createHomeRow(1, createVideo(100)).getSize());
+    }
+
+    /**
+     * Hide watched videos from Subscriptions alone doesn't hide them
+     */
+    @Test
+    public void watchedSuggestionGoesByHome() {
+        mMediaServiceData.setContentHidden(MediaServiceData.CONTENT_WATCHED_SUBSCRIPTIONS, true);
+
+        assertEquals(1, createHomeRow(0, createVideo(100)).getSize());
+        assertEquals(1, createSection(MediaGroup.TYPE_SUGGESTIONS, createVideo(100)).getSize());
+    }
+
+    /**
+     * Played to the end in the player and back on Home (see VideoStateController.savePosition, ShownVideoFilter): the card stays
+     * while Hide watched videos from Home is off, and goes when it's on
+     */
+    @Test
+    public void videoPlayedToTheEndStaysInTheTopRowOfHome() {
+        VideoGroup home = createHomeRow(0, createVideo(-1));
+        home.get(0).markFullyViewed();
+        home.refilter(null);
+
+        assertEquals(1, home.getSize());
+
+        mMediaServiceData.setContentHidden(MediaServiceData.CONTENT_WATCHED_HOME, true);
+        home.refilter(null);
+
+        assertEquals(0, home.getSize());
+    }
+
+    /**
      * A live stream, a chapter, and a card without a video (e.g. a channel or a playlist) are left alone
      */
     @Test
@@ -169,6 +226,13 @@ public class VideoGroupHideWatchedTest {
         }
 
         return group;
+    }
+
+    /**
+     * A row of YouTube's Home, at its place among the rows (0: the top one)
+     */
+    private static VideoGroup createHomeRow(int position, Video... videos) {
+        return VideoGroup.from(new TestMediaGroup(MediaGroup.TYPE_HOME, videos), HOME, position, null, null);
     }
 
     /**

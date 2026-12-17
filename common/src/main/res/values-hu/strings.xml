@@ -241,6 +241,8 @@
   <string name="submit_data_on_startup_desc">Az alkalmazás indulásakor a háttérben elküldi az adatokat, ha az utolsó küldés óta lejátszóhibák kerültek rögzítésre</string>
   <string name="start_graph">Videóindítások megjelenítése</string>
   <string name="start_graph_desc">A lejátszó hibagombja grafikonon mutatja, mire ment el az idő a videó indulása közben</string>
+  <string name="super_logging">Szuper naplózás</string>
+  <string name="super_logging_desc">2 másodpercenként rögzíti, mit csinál az alkalmazás és mennyi memóriát használ, hogy az adatok megmutassák az utolsó másodperceket, mielőtt az alkalmazás magától bezárul. Kicsit több munka az eszköznek</string>
   <string name="start_graph_title">%1$d ms az indulásig · %2$s</string>
   <string name="start_graph_title_waiting">%1$d ms, és még nem játszik · %2$s</string>
   <string name="start_graph_title_never">%1$d ms után sem játszik · %2$s</string>

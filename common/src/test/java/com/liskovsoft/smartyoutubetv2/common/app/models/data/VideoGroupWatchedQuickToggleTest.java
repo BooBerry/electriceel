@@ -26,8 +26,8 @@ import java.util.List;
 import static org.junit.Assert.assertEquals;
 
 /**
- * The watched quick toggle (see QuickTogglePresenter.TOGGLE_WATCHED): off, the watched options don't apply. Home and Subscriptions
- * go by MediaServiceData.isContentHidden, the subscription groups and the opened videos are the app's own.
+ * The watched quick toggle (see QuickTogglePresenter.TOGGLE_WATCHED): off, the watched options don't apply. Home, Subscriptions and
+ * the player's suggestions go by MediaServiceData.isContentHidden, the subscription groups and the opened videos are the app's own.
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 28)
@@ -95,6 +95,9 @@ public class VideoGroupWatchedQuickToggleTest {
         assertEquals(1, createSection(MediaGroup.TYPE_SUBSCRIPTIONS, createWatchedInApp()).getSize());
         assertEquals(1, createGroupGrid("Climbing", createVideo(100)).getSize());
         assertEquals(1, createSection(MediaGroup.TYPE_NOTIFICATIONS, createVideo(50)).getSize());
+        // Watched past 95% on YouTube's card (see VideoGroup.isWatchedSuggestion)
+        assertEquals(1, createSection(MediaGroup.TYPE_HOME, createVideo(100)).getSize());
+        assertEquals(1, createSection(MediaGroup.TYPE_SUGGESTIONS, createVideo(100)).getSize());
     }
 
     /**
@@ -122,6 +125,9 @@ public class VideoGroupWatchedQuickToggleTest {
         assertEquals(0, createGroupGrid("Climbing", createVideo(100)).getSize());
         // Only the opened videos hide videos from Notifications in VideoGroup
         assertEquals(0, createSection(MediaGroup.TYPE_NOTIFICATIONS, createVideo(50)).getSize());
+        // Watched past 95% on YouTube's card: only Hide watched videos from Home hides it among the suggestions
+        // (see VideoGroup.isWatchedSuggestion)
+        assertEquals(0, createSection(MediaGroup.TYPE_SUGGESTIONS, createVideo(100)).getSize());
     }
 
     private static VideoGroup createSection(int sectionId, Video... videos) {

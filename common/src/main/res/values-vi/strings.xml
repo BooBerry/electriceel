@@ -239,6 +239,8 @@
   <string name="submit_data_on_startup_desc">Khi ứng dụng khởi động, gửi dữ liệu ở chế độ nền nếu có lỗi trình phát được ghi lại kể từ lần gửi trước</string>
   <string name="start_graph">Hiện lượt khởi động video</string>
   <string name="start_graph_desc">Nút lỗi trong trình phát hiện biểu đồ thời gian đã dùng vào đâu trong lúc video khởi động</string>
+  <string name="super_logging">Ghi nhật ký siêu chi tiết</string>
+  <string name="super_logging_desc">Cứ 2 giây ghi lại ứng dụng đang làm gì và dùng bao nhiêu bộ nhớ, để dữ liệu cho thấy những giây cuối trước khi ứng dụng tự đóng. Thiết bị phải làm thêm một chút</string>
   <string name="start_graph_title">%1$d ms để bắt đầu · %2$s</string>
   <string name="start_graph_title_waiting">%1$d ms và vẫn chưa phát · %2$s</string>
   <string name="start_graph_title_never">Không phát sau %1$d ms · %2$s</string>

@@ -262,6 +262,8 @@
   <string name="submit_data_on_startup_desc">Quando o app inicia, envia os dados em segundo plano se falhas do player foram registradas desde o último envio</string>
   <string name="start_graph">Mostrar inícios de vídeo</string>
   <string name="start_graph_desc">O botão de bug no player mostra um gráfico de onde o tempo foi gasto enquanto o vídeo iniciava</string>
+  <string name="super_logging">Super registro</string>
+  <string name="super_logging_desc">A cada 2 segundos registra o que o app está fazendo e quanta memória usa, para que os dados mostrem os últimos segundos antes de o app fechar sozinho. Um pouco mais de trabalho para o dispositivo</string>
   <string name="start_graph_title">%1$d ms para iniciar · %2$s</string>
   <string name="start_graph_title_waiting">%1$d ms e ainda sem reproduzir · %2$s</string>
   <string name="start_graph_title_never">Sem reproduzir após %1$d ms · %2$s</string>
