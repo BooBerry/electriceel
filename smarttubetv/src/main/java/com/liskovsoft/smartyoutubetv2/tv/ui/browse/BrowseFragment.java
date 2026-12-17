@@ -650,6 +650,18 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
     }
 
     /**
+     * The uploads beside the channels of Channels (see MultiVideoGridFragment.setShortsCards)
+     */
+    @Override
+    public void setChannelUploadsKind(boolean isShorts) {
+        Fragment fragment = mSectionFragmentFactory != null ? mSectionFragmentFactory.getCurrentFragment() : null;
+
+        if (fragment instanceof MultiVideoGridFragment) {
+            ((MultiVideoGridFragment) fragment).setShortsCards(isShorts);
+        }
+    }
+
+    /**
      * The orb right of the account button (see NavigateTitleView.setKindToggle)
      */
     @Override

@@ -93,8 +93,10 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
     private static final String TAG = BrowsePresenter.class.getSimpleName();
     // A row whose next pages have only videos the rows above have (see DuplicateFilter) stops looking after these
     private static final int MAX_DUPLICATE_PAGES = 5;
-    // The sections with the Videos/Shorts toggle (see hasKindToggle)
-    private static final int[] KIND_SECTIONS = {MediaGroup.TYPE_WATCH_LATER, MediaGroup.TYPE_HISTORY, MediaGroup.TYPE_MY_VIDEOS};
+    // The sections with the Videos/Shorts toggle that are grids of one kind (see hasKindToggle). Not Channels: its uploads beside its
+    // channels switch (see toggleKind). Not the pinned channel groups: their sections are made with their kind (see createPinnedSection).
+    private static final int[] KIND_SECTIONS =
+            {MediaGroup.TYPE_WATCH_LATER, MediaGroup.TYPE_HISTORY, MediaGroup.TYPE_MY_VIDEOS, MediaGroup.TYPE_SUBSCRIPTIONS};
     @SuppressLint("StaticFieldLeak")
     private static BrowsePresenter sInstance;
     private final List<BrowseSection> mSections;
@@ -138,6 +140,9 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
     private PlaylistSearch.Videos mPlaylistVideos;
     // The sections with the Videos/Shorts toggle that show their shorts (see isShortsShown)
     private final Set<Integer> mShortsSections = new HashSet<>();
+    // The channel whose uploads Channels shows beside its channels, null while none is (see updateChannelUploadsMultiGrid): loaded
+    // again of the other kind by the Videos/Shorts toggle (see toggleKind)
+    private Video mUploadsChannel;
     // The last search of the section, and whether its reading of the section waits for the screen (see onViewPaused)
     private SectionResults mSearchResults;
     private boolean mIsSearchPaused;
@@ -265,6 +270,12 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
             return;
         }
 
+        // A card of its shorts (see toggleKind): the one kept is of its videos, as its grid of videos is read page after page until the
+        // card kept is found (see VideoGridFragment.restorePosition)
+        if (video != null && video.isShorts && mCurrentSection != null && hasKindToggle(mCurrentSection.getId())) {
+            return;
+        }
+
         if ((isSubscriptionsSection() && getGeneralData().isRememberSubscriptionsPositionEnabled()) ||
                 (isPinnedSection() && getGeneralData().isRememberPinnedPositionEnabled())) {
             getGeneralData().setSelectedItem(mCurrentSection.getId(), video);
@@ -272,7 +283,8 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
     }
 
     private void restoreSelectedItems() {
-        if (getView() == null) {
+        // Its shorts are shown: the card kept is one of its videos (see saveSelectedItems)
+        if (getView() == null || (mCurrentSection != null && isShortsShown(mCurrentSection.getId()))) {
             return;
         }
 
@@ -309,7 +321,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         }
         mSectionsMapping.put(MediaGroup.TYPE_MUSIC, new BrowseSection(MediaGroup.TYPE_MUSIC, getContext().getString(R.string.header_music), BrowseSection.TYPE_ROW, R.drawable.icon_music));
         mSectionsMapping.put(MediaGroup.TYPE_CHANNEL_UPLOADS, new BrowseSection(MediaGroup.TYPE_CHANNEL_UPLOADS, getContext().getString(R.string.header_channels), uploadsType, R.drawable.icon_channels, false));
-        mSectionsMapping.put(MediaGroup.TYPE_SUBSCRIPTIONS, new BrowseSection(MediaGroup.TYPE_SUBSCRIPTIONS, getContext().getString(R.string.header_subscriptions), BrowseSection.TYPE_GRID, R.drawable.icon_subscriptions, false));
+        mSectionsMapping.put(MediaGroup.TYPE_SUBSCRIPTIONS, new BrowseSection(MediaGroup.TYPE_SUBSCRIPTIONS, getContext().getString(R.string.header_subscriptions), getKindType(MediaGroup.TYPE_SUBSCRIPTIONS), R.drawable.icon_subscriptions, false));
         mSectionsMapping.put(MediaGroup.TYPE_HISTORY, new BrowseSection(MediaGroup.TYPE_HISTORY, getContext().getString(R.string.header_history), getKindType(MediaGroup.TYPE_HISTORY), R.drawable.icon_history, true));
         mSectionsMapping.put(MediaGroup.TYPE_WATCH_LATER, new BrowseSection(MediaGroup.TYPE_WATCH_LATER, getContext().getString(R.string.watch_later), getKindType(MediaGroup.TYPE_WATCH_LATER), R.drawable.icon_watch_later, true));
         mSectionsMapping.put(MediaGroup.TYPE_BLOCKED_CHANNELS,
@@ -673,22 +685,45 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
     }
 
     /**
-     * Watch later, History and My videos are grids of one kind, their videos or their shorts (#196): the Videos/Shorts toggle next to
-     * the search box of the modern skins, and next to the account button of the classic one, switches the section shown (see
-     * toggleKind). Not History with Hide Shorts History, nor My videos while Hide content hides its shorts: their videos only.
+     * Watch later, History, My videos and Subscriptions are grids of one kind, their videos or their shorts (#196, #211), as are the
+     * pinned channel groups: the Videos/Shorts toggle next to the search box of the modern skins, and next to the account button of the
+     * classic one, switches the section shown (see toggleKind). Not History with Hide Shorts History, nor My videos while Hide content
+     * hides its shorts: their videos only. Hide content's shorts of Subscriptions don't take it away: its grid of videos has none, its
+     * grid of shorts shows them all the same (see ContentService.getSubscriptionsShortsObserve).<br/>
+     * Channels with the uploads beside the channels (not its old look, a grid of the channels): the uploads of the channel shown.
      */
     public boolean hasKindToggle(int sectionId) {
         switch (sectionId) {
             case MediaGroup.TYPE_WATCH_LATER:
+            case MediaGroup.TYPE_SUBSCRIPTIONS:
                 return true;
             case MediaGroup.TYPE_HISTORY:
                 return !isShortsHistoryHidden();
             case MediaGroup.TYPE_MY_VIDEOS:
                 // As its shorts are read (see MediaGroupOptions): the Shorts quick toggle shows them while the settings hide them
                 return !MediaServiceData.instance().isContentHidden(MediaServiceData.CONTENT_SHORTS_MY_VIDEOS);
+            case MediaGroup.TYPE_CHANNEL_UPLOADS:
+                BrowseSection channels = mSectionsMapping.get(MediaGroup.TYPE_CHANNEL_UPLOADS);
+                return channels != null && channels.getType() == BrowseSection.TYPE_MULTI_GRID;
             default:
-                return false;
+                return findChannelGroup(sectionId) != null;
         }
+    }
+
+    /**
+     * The channel group of a pinned section that shows it as a grid (see createPinnedSection), null for any other section
+     */
+    @Nullable
+    private Video findChannelGroup(int sectionId) {
+        if (!isPinnedId(sectionId)) {
+            return null;
+        }
+
+        BrowseSection section = findSectionById(sectionId);
+        Object data = section != null ? section.getData() : null;
+
+        return data instanceof Video && ((Video) data).channelGroupId != null && section.getType() != BrowseSection.TYPE_ROW ?
+                (Video) data : null;
     }
 
     /**
@@ -712,6 +747,19 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
 
         if (!mShortsSections.remove(sectionId)) {
             mShortsSections.add(sectionId);
+        }
+
+        // Channels: its channels stay, and the uploads of the one shown load again of the kind beside them (see
+        // updateChannelUploadsMultiGrid), in a grid of the kind's cards
+        if (sectionId == MediaGroup.TYPE_CHANNEL_UPLOADS) {
+            getView().setChannelUploadsKind(isShortsShown(sectionId));
+            getView().updateKindToggle();
+
+            if (mUploadsChannel != null && isMultiGridChannelUploadsSection()) {
+                updateChannelUploadsMultiGrid(mUploadsChannel);
+            }
+
+            return;
         }
 
         updateCategoryType(sectionId, getKindType(sectionId));
@@ -744,7 +792,17 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
             case MediaGroup.TYPE_WATCH_LATER:
                 return PlaylistOrderKeeper.beforeLoad(getContext(), WatchLaterManager.WATCH_LATER_PLAYLIST_ID,
                         isShorts ? getContentService().getWatchLaterShortsObserve() : getContentService().getWatchLaterVideosObserve());
+            case MediaGroup.TYPE_SUBSCRIPTIONS:
+                return isShorts ? getContentService().getSubscriptionsShortsObserve() : mGridMapping.get(sectionId);
             default:
+                // A pinned channel group: the shorts of its channels, its channels as they are now
+                Video channelGroup = isShorts ? findChannelGroup(sectionId) : null;
+
+                if (channelGroup != null) {
+                    return getContentService().getChannelFeedShortsObserve(
+                            ChannelGroupServiceWrapper.instance(getContext()).findChannelIdsForGroup(channelGroup.channelGroupId));
+                }
+
                 return mGridMapping.get(sectionId);
         }
     }
@@ -1079,6 +1137,11 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
     }
 
     public void refresh(boolean focusOnContent) {
+        // Loaded again from YouTube: its shorts too, not the ones kept (see ContentService.getSubscriptionsShortsObserve)
+        if (mCurrentSection != null && mCurrentSection.getId() == MediaGroup.TYPE_SUBSCRIPTIONS) {
+            getContentService().clearSubscriptionsShorts();
+        }
+
         updateCurrentSection();
         if (focusOnContent && getView() != null) {
             getView().focusOnContent();
@@ -1139,7 +1202,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
     /**
      * Search inside the section shown, History (#187), Subscriptions, Watch later (#196) or My videos (#197): its videos whose title or
      * channel has each word of the query (see SectionSearch), in place of its cards, in its grid. Of the kind the section shows, its
-     * videos or its shorts (see isShortsShown); Subscriptions' grid has both. The section is read a page at a time, the grid of the kind
+     * videos or its shorts (see isShortsShown), Subscriptions' too (#211). The section is read a page at a time, the grid of the kind
      * it shows, and the ones found show as their pages come, the first of them in place of its cards; Watch later is read whole (see
      * readPlaylist). The section all read without one stays as it is and says so, as Search in playlist does (see
      * ChannelUploadsPresenter.onSearchSubmit). Back brings the section back (see onBack).
@@ -1345,8 +1408,8 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
 
     /**
      * The results of one search of a section, in its grid: its videos or its shorts, the kind the section shows (see isShortsShown).
-     * Subscriptions' grid has its shorts among its videos, unless Hide content hides them (its pages have none then, see
-     * MediaGroupOptions).
+     * Subscriptions' grid of videos has no shorts: YouTube's Subscriptions has its shorts on a shelf of their own, which its grid leaves
+     * out; its grid of shorts is read from its channels (see ContentService.getSubscriptionsShortsObserve).
      */
     private final class SectionResults {
         final BrowseSection section;
@@ -1403,10 +1466,12 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
 
         Video selected = mSearchVideo;
 
-        // Loaded again: a result watched meanwhile is on top now
-        refresh(true);
+        // Loaded again: a result watched meanwhile is on top now. Not refreshed (see refresh): the shorts of Subscriptions kept are
+        // still its shorts, read again they'd take long.
+        updateCurrentSection();
 
         if (getView() != null) {
+            getView().focusOnContent();
             getView().selectSectionItem(selected);
         }
 
@@ -1475,6 +1540,8 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
                 updateSettingsGrid(section, items);
                 break;
             case BrowseSection.TYPE_MULTI_GRID:
+                // The channels load again: the uploads beside them go with them
+                mUploadsChannel = null;
                 Observable<MediaGroup> group2 = mGridMapping.get(section.getId());
                 updateVideoGrid(section, group2, 0, section.isAuthOnly());
                 break;
@@ -1800,13 +1867,13 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         Disposable updateAction = HiddenVideoResolver.resolveGroup(getContext(), VideoCategoryManager.instance(getContext()).resolveGroup(group), section)
                 .subscribe(
                         mediaGroup -> {
-                            getView().showProgressBar(false);
-
                             if (getView() == null) {
                                 Log.e(TAG, "Browse view has been unloaded from the memory. Low RAM?");
                                 getViewManager().startView(BrowseView.class);
                                 return;
                             }
+
+                            getView().showProgressBar(false);
 
                             VideoGroup videoGroup = VideoGroup.from(baseGroup, mediaGroup);
                             markKeptOnDevice(section, videoGroup);
@@ -1817,6 +1884,14 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
                             getView().updateSection(videoGroup);
                             mBrowseProcessor.process(videoGroup);
                             MediaServiceManager.instance().warmUpPlaybackIfNeeded(videoGroup);
+
+                            // The uploads beside the channels of Channels with none to show and no next page (e.g. a channel without
+                            // shorts, see toggleKind): its empty state takes their place, the channels stay (see mIsChannelContent).
+                            // The view isn't empty, it has the channels: nothing else says so, and a next page can't be read.
+                            if (mIsChannelContent && column == 1 && videoGroup.isEmpty() && mediaGroup.getNextPageKey() == null) {
+                                getView().showError(new CategoryEmptyError(getContext(), null));
+                                return;
+                            }
 
                             isReadOn.set(continueGroupIfNeeded(videoGroup) && videoGroup.isEmpty());
                         },
@@ -1984,13 +2059,20 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         mBrowseProcessor.dispose();
     }
 
+    /**
+     * The uploads of the channel beside the channels of Channels, of the kind of its Videos/Shorts toggle (see toggleKind): its videos,
+     * or its shorts. Cleared without a channel.
+     */
     private void updateChannelUploadsMultiGrid(Video item) {
         if (mCurrentSection == null) {
             return;
         }
 
+        mUploadsChannel = item;
         mIsChannelContent = Skins.getTraits().keepsSectionOnChannelError();
-        updateVideoGrid(mCurrentSection, ChannelUploadsPresenter.instance(getContext()).obtainUploadsObservable(item), 1, false);
+        ChannelUploadsPresenter uploads = ChannelUploadsPresenter.instance(getContext());
+        updateVideoGrid(mCurrentSection, item != null && isShortsShown(MediaGroup.TYPE_CHANNEL_UPLOADS) ?
+                uploads.obtainShortsObservable(item) : uploads.obtainUploadsObservable(item), 1, false);
     }
 
     private boolean belongsToChannelUploadsMultiGrid(Video item) {
@@ -2305,9 +2387,14 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         }
     }
 
+    /**
+     * A channel group's grid of the kind of its Videos/Shorts toggle (see isShortsShown): made again for the sidebar, it keeps it
+     */
     private BrowseSection createPinnedSection(Video item) {
-        return new BrowseSection(
-                item.getId(), item.getTitle(), enableRows(item) ? BrowseSection.TYPE_ROW : BrowseSection.TYPE_GRID, R.drawable.icon_pin, item.getCardImageUrl(), false, item);
+        int type = enableRows(item) ? BrowseSection.TYPE_ROW :
+                item.channelGroupId != null && mShortsSections.contains(item.getId()) ? BrowseSection.TYPE_SHORTS_GRID : BrowseSection.TYPE_GRID;
+
+        return new BrowseSection(item.getId(), item.getTitle(), type, R.drawable.icon_pin, item.getCardImageUrl(), false, item);
     }
 
     private boolean enableRows(Video item) {

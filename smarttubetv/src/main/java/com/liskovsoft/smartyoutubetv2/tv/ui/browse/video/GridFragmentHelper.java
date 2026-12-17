@@ -49,6 +49,19 @@ public class GridFragmentHelper {
         return (int) getMaxColsNumFloat(context, cardWidthResId, cardScale);
     }
 
+    /**
+     * Max number of cards that could fit horizontally beside a column as wide as a card of a video (e.g. the uploads beside the channels
+     * of Channels, see MultiVideoGridFragment): one card of a video fewer, or the cards of shorts that fit in its place fewer
+     */
+    public static int getMaxColsNumBesideColumn(Context context, int cardWidthResId, float cardScale) {
+        Resources res = context.getResources();
+        float cardSpacingPx = res.getDimensionPixelSize(R.dimen.grid_item_horizontal_spacing);
+        float columnPx = res.getDimensionPixelSize(R.dimen.card_width) * cardScale + cardSpacingPx;
+        float cardPx = res.getDimensionPixelSize(cardWidthResId) * cardScale + cardSpacingPx;
+
+        return (int) (getMaxColsNumFloat(context, cardWidthResId, cardScale) - columnPx / cardPx);
+    }
+
     private static float getMaxColsNumFloat(Context context, int cardWidthResId, float cardScale) {
         Float maxColsNum = sMaxColsNum.get(cardWidthResId);
 
