@@ -847,6 +847,14 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         persistState();
     }
 
+    /**
+     * The player opens with its video in a TextureView, not a SurfaceView: the "Ambilight ratio fix" setting, a rotation or the mirror
+     * (a SurfaceView can't be turned)
+     */
+    public boolean isTextureViewNeeded() {
+        return PlayerTweaksData.instance(mPrefs.getContext()).isTextureViewEnabled() || mRotationAngle != 0 || mIsVideoFlipEnabled;
+    }
+
     public float getSpeed() {
         return getSpeed(null);
     }

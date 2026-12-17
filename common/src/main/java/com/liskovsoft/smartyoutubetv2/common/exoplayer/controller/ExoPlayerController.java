@@ -136,6 +136,10 @@ public class ExoPlayerController implements Player.EventListener {
      */
     @Nullable
     private DefaultTrackSelector mTrackSelector;
+    /**
+     * The video is in a TextureView, which can't show it tunneled (see #setTextureView)
+     */
+    private boolean mIsTextureView;
     private final PlaybackHealth mHealth = new PlaybackHealth();
     @Nullable
     private AudioClockInfo mAudioClockInfo;
@@ -1707,11 +1711,20 @@ public class ExoPlayerController implements Player.EventListener {
     }
 
     /**
-     * The setting is on, and it wasn't turned off in this run (see TunnelingFallback)
+     * The player's video is in a TextureView (the mirror, a rotation, the "Ambilight ratio fix" setting), not a SurfaceView: set before
+     * the track selector (see #isTunnelingAllowed)
+     */
+    public void setTextureView(boolean isTextureView) {
+        mIsTextureView = isTextureView;
+    }
+
+    /**
+     * The setting is on, and it wasn't turned off in this run (see TunnelingFallback). Not for a video in a TextureView (see
+     * #setTextureView): a tunneled decoder shows its frames on a SurfaceView only.
      */
     private boolean isTunnelingAllowed() {
         return mContext != null && mTrackSelector != null && PlayerTweaksData.instance(mContext).isTunneledPlaybackEnabled()
-                && !TunnelingFallback.isOff(mContext);
+                && !TunnelingFallback.isOff(mContext) && !mIsTextureView;
     }
 
     /**
