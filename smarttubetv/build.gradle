@@ -22,6 +22,8 @@ buildscript {
 }
 
 apply plugin: 'com.android.application'
+// Baseline profile: the classes and methods of the start, Browse and the player, compiled ahead of time at install (see :baselineprofile)
+apply plugin: 'androidx.baselineprofile'
 
 def keystorePropertiesFile = rootProject.file("keystore.properties")
 def keystoreProperties = new Properties()
@@ -170,6 +172,17 @@ android {
     }
 }
 
+// The baseline profile plugin adds the nonMinifiedRelease (the profile's generation) and benchmarkRelease (benchmarks) build types.
+// Their builds are installed by Gradle's device tests, which uninstall them afterwards: a package of their own, so the installed app
+// and its settings and accounts are never replaced or removed.
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        if (variant.buildType.startsWith('nonMinified') || variant.buildType.startsWith('benchmark')) {
+            variant.applicationId.set(variant.applicationId.get() + '.baselineprofile')
+        }
+    }
+}
+
 dependencies {
     implementation fileTree(include: ['*.jar'], dir: 'libs')
 
@@ -246,4 +259,15 @@ dependencies {
     implementation 'org.conscrypt:conscrypt-android:' + conscryptVersion
 
     implementation 'androidx.work:work-runtime:' + workVersion
+
+    // Installs the baseline profile on devices without Play (sideloads, Discoverium, the in-app updater): Android compiles it in the
+    // background dexopt. Pulled in at 1.3.0 by other libraries before.
+    implementation 'androidx.profileinstaller:profileinstaller:1.4.1'
+    baselineProfile project(':baselineprofile')
+}
+
+baselineProfile {
+    // One profile for both flavors (stbeta and ststable are the same code): src/main/generated/baselineProfiles/baseline-prof.txt.
+    // Generated on demand, on one device: ANDROID_SERIAL=emulator-5554 ./gradlew :smarttubetv:generateBaselineProfile
+    mergeIntoMain = true
 }
