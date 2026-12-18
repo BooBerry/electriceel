@@ -1,6 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.common.exoplayer.controller;
 
 import android.content.Context;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Build.VERSION;
 import android.os.SystemClock;
@@ -56,6 +57,7 @@ import com.liskovsoft.smartyoutubetv2.common.diagnostics.RendererWaits;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.SilenceDetector;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.Plays;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.SilentVideos;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.SubtitleLoads;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.SoundCodecs;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoDecoderState;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStarts;
@@ -407,6 +409,11 @@ public class ExoPlayerController implements Player.EventListener {
                 if (mediaLoadData.trackType == C.TRACK_TYPE_AUDIO || mediaLoadData.trackType == C.TRACK_TYPE_DEFAULT) {
                     mLiveSegmentsGone.onLoaded(false);
                 }
+
+                // A subtitle file came: told with the subtitle failures, whether YouTube's translations worked before (#214)
+                if (mediaLoadData.trackType == C.TRACK_TYPE_TEXT) {
+                    SubtitleLoads.onLoaded(SubtitleLoads.isTranslated(loadEventInfo.dataSpec.uri));
+                }
             }
 
             if (isTimedLoad(mediaLoadData)) {
@@ -538,17 +545,32 @@ public class ExoPlayerController implements Player.EventListener {
     /**
      * To the player failure log: ExoPlayer retries the segment, a fatal one comes again as an engine error
      */
-    private void onHttpError(int responseCode, String track, @Nullable String host, @Nullable Format failed, boolean switched) {
-        // Where the formats came from, as for the other failures: a SABR stream's HTTP 401s told neither (CX17FXZW #1-#4)
+    private void onHttpError(int responseCode, String track, @Nullable String host, @Nullable Format failed, @Nullable Uri uri,
+                             boolean switched) {
+        boolean isText = PlayerFailure.TRACK_TEXT.equals(track);
+
+        // Each request refused, the retries too (see SubtitleLoads): before the failure tells the counts
+        if (isText) {
+            SubtitleLoads.onRefused(SubtitleLoads.isTranslated(uri));
+        }
+
+        // Where the formats came from, as for the other failures: a SABR stream's HTTP 401s told neither (CX17FXZW #1-#4). Of subtitles,
+        // which ones (e.g. "en asr to sk": YouTube's translation): #214's refusals told none.
         PlayerFailure failure = PlayerFailure.create(mContext, PlayerFailure.KIND_TRACK_LOAD_ERROR)
                 .video(getVideo())
                 .embed(mIsEmbed)
                 .source(FormatAttempts.getClient(), FormatAttempts.getProtocol())
-                .http(responseCode, track, host, failed);
+                .http(responseCode, track, host, failed, isText ? SubtitleLoads.describe(uri) : null);
 
         if (mPlayer != null) {
             failure.position(mPlayer.getCurrentPosition(), mPlayer.getDuration())
                     .formats(getVideoFormat(), getAudioFormat());
+        }
+
+        // How old the subtitles' URL was, and whether any subtitles worked on this network before (#214)
+        if (isText) {
+            FormatAttempts.addFormatsAge(failure);
+            SubtitleLoads.addDetails(failure);
         }
 
         // A card's preview refused: how old its formats were, whether cached, and its fetch's answers (3FE9JHPQ, see FormatAttempts)

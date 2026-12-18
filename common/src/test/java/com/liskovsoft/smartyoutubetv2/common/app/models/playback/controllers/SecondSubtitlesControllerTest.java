@@ -6,11 +6,18 @@ import com.liskovsoft.sharedutils.querystringparser.UrlQueryString;
 import com.liskovsoft.sharedutils.querystringparser.UrlQueryStringFactory;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.SecondSubtitlesController.Language;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.SecondSubtitlesController.Source;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlayerFailure;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.SecondSubtitles;
+
+import org.json.JSONObject;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
+
+import java.io.IOException;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -38,6 +45,49 @@ public class SecondSubtitlesControllerTest {
     private static final Subtitle ENGLISH = translation(ENGLISH_AUTO, "en", "English");
     private static final Subtitle FRENCH = translation(ENGLISH_AUTO, "fr", "French");
     private static final List<MediaSubtitle> SUBTITLES = Arrays.asList(ENGLISH_AUTO, SPANISH, ENGLISH, FRENCH, GERMAN);
+
+    /**
+     * Refused, it's recorded as the player's subtitle failures are: the server's code and domain, and which subtitles, here YouTube's
+     * translation (#214: only a toast told "HTTP 429 (www.youtube.com)")
+     */
+    @Test
+    public void aRefusedFile_isRecorded() throws Exception {
+        PlayerFailure failure = SecondSubtitlesController.createFailure(RuntimeEnvironment.getApplication(), "dQw4w9WgXcQ",
+                GERMAN.getBaseUrl(), new SecondSubtitles.HttpError(429, "www.youtube.com"));
+
+        JSONObject http = failure.getHttp();
+        assertNotNull(http);
+        assertEquals(429, http.getInt("code"));
+        assertEquals(PlayerFailure.TRACK_TEXT, http.getString("track"));
+        assertEquals("youtube.com", http.getString("host"));
+        assertEquals("en asr to de", http.getString("format"));
+        assertEquals(PlayerFailure.KIND_TRACK_LOAD_ERROR, failure.getKind());
+        assertEquals(true, failure.getDetail("secondSubtitles"));
+        assertNotNull(failure.getDetail("translatedRefused"));
+        assertNotNull(failure.getDetail("translatedLoadedAgoMs"));
+        assertEquals(Arrays.asList("second_subtitles_off"), failure.getActions());
+    }
+
+    /**
+     * Not the server's answer (e.g. a timeout): the error as it was, naming the server, and which subtitles
+     */
+    @Test
+    public void aFailedRequest_isRecordedWithItsError() {
+        PlayerFailure failure = SecondSubtitlesController.createFailure(RuntimeEnvironment.getApplication(), "dQw4w9WgXcQ",
+                SPANISH.getBaseUrl(), new IOException("timed out (www.youtube.com)"));
+
+        assertNull(failure.getHttp());
+        assertEquals("es", failure.getDetail("subtitles"));
+        assertEquals(true, failure.getDetail("secondSubtitles"));
+    }
+
+    /**
+     * The message the user is shown stays as it was, the server named (see ErrorMessages)
+     */
+    @Test
+    public void aRefusal_namesItsServer() {
+        assertEquals("HTTP 429 (www.youtube.com)", new SecondSubtitles.HttpError(429, "www.youtube.com").getMessage());
+    }
 
     @Test
     public void translation_ofTheFirst() {

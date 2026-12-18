@@ -1,5 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.common.exoplayer.errors;
 
+import android.net.Uri;
+
 import androidx.annotation.Nullable;
 import com.google.android.exoplayer2.C;
 import com.google.android.exoplayer2.ExoPlaybackException;
@@ -62,9 +64,11 @@ public class TrackErrorFixer extends DefaultMediaSourceEventListener {
          * @param track audio, video, text (subtitles) or other (see #trackOf)
          * @param host the server's domain (see PlayerFailure#describeHost), null when not known
          * @param failed the format of the track in use, when it's audio or video
+         * @param uri the failed request's, null when not known: of a subtitle file, its languages (see SubtitleLoads#describe)
          * @param switched another codec is selected instead
          */
-        void onHttpError(int responseCode, String track, @Nullable String host, @Nullable Format failed, boolean switched);
+        void onHttpError(int responseCode, String track, @Nullable String host, @Nullable Format failed, @Nullable Uri uri,
+                         boolean switched);
     }
 
     public TrackErrorFixer(TrackSelectorManager trackSelectorManager) {
@@ -414,7 +418,7 @@ public class TrackErrorFixer extends DefaultMediaSourceEventListener {
         }
 
         mOnHttpError.onHttpError(ex.responseCode, track, PlayerFailure.describeHost(ex.dataSpec.uri.getHost()),
-                failed != null ? failed.format : null, switched);
+                failed != null ? failed.format : null, ex.dataSpec.uri, switched);
     }
 
     /**

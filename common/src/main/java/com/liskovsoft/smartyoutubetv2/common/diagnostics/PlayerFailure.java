@@ -3,6 +3,7 @@ package com.liskovsoft.smartyoutubetv2.common.diagnostics;
 import android.content.Context;
 
 import androidx.annotation.Nullable;
+import androidx.annotation.VisibleForTesting;
 
 import com.google.android.exoplayer2.Format;
 import com.liskovsoft.smartyoutubetv2.common.BuildConfig;
@@ -85,6 +86,9 @@ public final class PlayerFailure {
     private JSONObject mPlayability;
     private JSONObject mHttp;
     private Integer mHttpCode;
+    // Of a text track's failure, which subtitle file (see #http): part of its signature
+    @Nullable
+    private String mHttpSubtitles;
     private String mEngineSelected;
     private String mEngineEffective;
     private String mClient;
@@ -358,14 +362,25 @@ public final class PlayerFailure {
      * @param host of the server's name, only its domain (see #describeHost): null when not known
      */
     public PlayerFailure http(int code, String track, @Nullable String host, @Nullable Format failed) {
+        return http(code, track, host, failed, null);
+    }
+
+    /**
+     * @param host of the server's name, only its domain (see #describeHost): null when not known
+     * @param subtitles of a text track's failure, the file's languages (see SubtitleLoads#describe), e.g. "en asr to sk": which
+     *                  subtitles failed, and whether they were YouTube's translation. Null for another track or when not known.
+     */
+    public PlayerFailure http(int code, String track, @Nullable String host, @Nullable Format failed, @Nullable String subtitles) {
         mHttp = new JSONObject();
         mHttpCode = code;
+        mHttpSubtitles = TRACK_TEXT.equals(track) ? subtitles : null;
 
         try {
             mHttp.put("code", code);
             mHttp.put("track", track);
             putOpt(mHttp, "host", host);
-            putOpt(mHttp, "format", "audio".equals(track) ? describeAudio(failed) : "video".equals(track) ? describeVideo(failed) : null);
+            putOpt(mHttp, "format", TRACK_AUDIO.equals(track) ? describeAudio(failed) : TRACK_VIDEO.equals(track) ? describeVideo(failed) :
+                    TRACK_TEXT.equals(track) ? subtitles : null);
         } catch (JSONException e) {
             throw new IllegalStateException(e);
         }
@@ -405,6 +420,15 @@ public final class PlayerFailure {
     @Nullable
     public Object getDetail(String name) {
         return mDetails != null ? mDetails.opt(name) : null;
+    }
+
+    /**
+     * The HTTP failure as recorded (see #http): code, track, host and format. Null for none.
+     */
+    @VisibleForTesting
+    @Nullable
+    public JSONObject getHttp() {
+        return mHttp;
     }
 
     /**
@@ -493,10 +517,11 @@ public final class PlayerFailure {
     /**
      * The same failure again: its repeats within a minute are counted, not written (see PlayerFailureLog). On another client it's
      * another: the line of the repeats has the last one's client only, and a round of the clients at the attestation wall read as
-     * WEB repeated 8 times, the WEB_SAFARI and MWEB failures between them unseen (EENAQFZF #3).
+     * WEB repeated 8 times, the WEB_SAFARI and MWEB failures between them unseen (EENAQFZF #3). Of subtitles, another file's is another
+     * too: the second subtitles' 429 within a minute of the player's would read as its repeat, which subtitles it was lost.
      */
     String getSignature() {
-        return mKind + "|" + mVideoId + "|" + mClient + "|" + mErrorClass + "|" + mErrorMessage + "|" + mHttpCode;
+        return mKind + "|" + mVideoId + "|" + mClient + "|" + mErrorClass + "|" + mErrorMessage + "|" + mHttpCode + "|" + mHttpSubtitles;
     }
 
     JSONObject toJson(long ts, String appVersion, int appVersionCode, int account) {

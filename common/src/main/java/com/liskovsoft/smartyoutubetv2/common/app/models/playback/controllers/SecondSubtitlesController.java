@@ -22,6 +22,9 @@ import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.BasePlayerController;
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.FormatAttempts;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlayerFailure;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.SubtitleLoads;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.SecondSubtitles;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.SubtitleAligner;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
@@ -257,9 +260,51 @@ public class SecondSubtitlesController extends BasePlayerController implements O
                     Log.e(TAG, "%s: can't load the second subtitles: %s", videoId, reason);
 
                     if (context != null) {
+                        createFailure(context, videoId, source.url, error).record();
                         MessageHelpers.showMessage(context, context.getString(R.string.second_subtitles_failed, reason));
                     }
                 });
+    }
+
+    /**
+     * For the player failure log, as the player's subtitle failures are (see ExoPlayerController#onHttpError): the second subtitles'
+     * file is loaded apart from the player, and its failures were only told to the user (#214: "Can't load the second subtitle: HTTP
+     * 429 (www.youtube.com)", and nothing in the report). They stay off for the video till they're picked again.
+     *
+     * @param url the second subtitles' file's (see Source#url)
+     */
+    @VisibleForTesting
+    static PlayerFailure createFailure(Context context, @Nullable String videoId, @Nullable String url, Throwable error) {
+        PlayerFailure failure = PlayerFailure.create(context, PlayerFailure.KIND_TRACK_LOAD_ERROR)
+                .videoId(videoId)
+                .source(FormatAttempts.getClient(), FormatAttempts.getProtocol())
+                .detail("secondSubtitles", true);
+        SecondSubtitles.HttpError http = findHttpError(error);
+        // E.g. "en asr to sk": which subtitles, and whether they were YouTube's translation
+        String subtitles = SubtitleLoads.describe(url);
+
+        if (http != null) {
+            failure.http(http.code, PlayerFailure.TRACK_TEXT, PlayerFailure.describeHost(http.host), null, subtitles);
+        } else {
+            // E.g. "timed out (www.youtube.com)", or a file that isn't subtitles
+            failure.error(error).detail("subtitles", subtitles);
+        }
+
+        FormatAttempts.addFormatsAge(failure);
+        SubtitleLoads.addDetails(failure);
+
+        return failure.action("second_subtitles_off");
+    }
+
+    @Nullable
+    private static SecondSubtitles.HttpError findHttpError(@Nullable Throwable error) {
+        for (Throwable cause = error; cause != null; cause = cause.getCause()) {
+            if (cause instanceof SecondSubtitles.HttpError) {
+                return (SecondSubtitles.HttpError) cause;
+            }
+        }
+
+        return null;
     }
 
     /**

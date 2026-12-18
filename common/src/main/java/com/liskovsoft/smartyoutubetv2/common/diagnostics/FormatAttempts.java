@@ -1926,16 +1926,25 @@ public final class FormatAttempts {
      * DASH was refused, one video's formats then reused by the player were refused too (#8, #9), and nothing told why.
      */
     public static void addRefusedPreviewDetails(PlayerFailure failure, @Nullable String videoId) {
+        addFormatsAge(failure);
+
+        if (videoId != null) {
+            failure.clientAttempts(ClientAttempts.get(videoId));
+        }
+    }
+
+    /**
+     * How old the video's formats were (formatsAgeMs), and whether they were made before the load asked for them (formatsReused: cached
+     * or prefetched). Nothing when not known. A subtitle file's URL comes with them: yt-dlp found YouTube refused its translations
+     * asked for soon after the formats came and served them about a minute later (yt-dlp#13831).
+     */
+    public static void addFormatsAge(PlayerFailure failure) {
         if (sFormatsCreatedMs > 0) {
             failure.detail("formatsAgeMs", Math.max(0, System.currentTimeMillis() - sFormatsCreatedMs));
 
             if (sFormatsAskedMs > 0) {
                 failure.detail("formatsReused", sFormatsCreatedMs < sFormatsAskedMs);
             }
-        }
-
-        if (videoId != null) {
-            failure.clientAttempts(ClientAttempts.get(videoId));
         }
     }
 
