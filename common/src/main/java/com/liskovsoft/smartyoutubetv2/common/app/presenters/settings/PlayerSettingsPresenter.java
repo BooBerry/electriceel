@@ -1035,12 +1035,13 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
     }
 
     /**
-     * The clients put in order with the remote (see OptionCategory.reorderList). Read again each time it's opened.
+     * The clients put in order with the remote (see OptionCategory.reorderList). Read again each time it's opened. The order chosen, the
+     * VR clients where they were put even when they aren't asked for want of their sign-in (see MediaServiceData#getChosenClientOrder).
      */
     private void appendClientOrderCategory(SettingsRows settingsPresenter) {
         List<OptionItem> options = new ArrayList<>();
 
-        for (String client : mMediaServiceData.getClientOrder()) {
+        for (String client : mMediaServiceData.getChosenClientOrder()) {
             options.add(UiOptionItem.from(AppDialogUtil.getClientTitle(getContext(), client), null, false, client));
         }
 

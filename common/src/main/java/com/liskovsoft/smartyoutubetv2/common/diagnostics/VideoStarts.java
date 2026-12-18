@@ -854,6 +854,11 @@ public final class VideoStarts {
         String client;
         String protocol;
         /**
+         * See VideoStart#signedIn
+         */
+        @Nullable
+        Boolean signedIn;
+        /**
          * Of the player, when it was prepared
          */
         @Nullable
@@ -1296,6 +1301,17 @@ public final class VideoStarts {
      * Why the formats came from another client than the order's first, e.g. "moved for the video", "after TV http_403": a moment of the
      * formats' stage. Y82PWJXE's videos started on TV_SAMSUNG, whose DASH refused them, and nothing said why not on TV.
      */
+    /**
+     * Its formats were asked with the account or not (see VideoStart#signedIn), after #onFormats
+     */
+    public static void onSignedIn(String videoId, boolean signedIn) {
+        Timer timer = getTimer(videoId);
+
+        if (timer != null) {
+            timer.signedIn = signedIn;
+        }
+    }
+
     public static void onClientReason(String videoId, @Nullable String reason) {
         Timer timer = getTimer(videoId);
 
@@ -2870,6 +2886,7 @@ public final class VideoStarts {
                 timer.client, timer.protocol, timer.engine, timer.isCached, outcome, endMs - timer.t0, stages, timer.positionMs, timer.video,
                 timer.videoBitrateKbps, warmUps, state, timer.reason, previousExit);
         start.origin = timer.origin;
+        start.signedIn = timer.signedIn;
         // The first one recorded since an install or an update: its code wasn't compiled yet
         start.afterUpdate = !isLookedAt ? getAfterUpdateSafely() : null;
 

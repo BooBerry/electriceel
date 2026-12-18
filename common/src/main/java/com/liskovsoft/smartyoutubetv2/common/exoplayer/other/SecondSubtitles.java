@@ -15,6 +15,7 @@ import com.google.android.exoplayer2.util.Util;
 import com.liskovsoft.googlecommon.common.helpers.DefaultHeaders;
 import com.liskovsoft.googlecommon.common.helpers.RetrofitHelper;
 import com.liskovsoft.sharedutils.okhttp.OkHttpManager;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.SubtitleLoads;
 import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages;
 
 import java.io.IOException;
@@ -43,7 +44,7 @@ public final class SecondSubtitles {
      *
      * @param mimeType the file's, e.g. text/vtt (see MediaSubtitle#getMimeType)
      * @param visitorCookie the video's (see MediaItemFormatInfo#getVisitorCookie), null for none
-     * @throws IOException its request failed, naming the server, e.g. "HTTP 429 (www.youtube.com)"
+     * @throws IOException its request failed, naming the server: "HTTP 429 (www.youtube.com)" is an HttpError
      * @throws SubtitleDecoderException the file isn't one
      */
     public static Subtitle load(String url, String mimeType, @Nullable String visitorCookie) throws IOException, SubtitleDecoderException {
@@ -71,16 +72,37 @@ public final class SecondSubtitles {
             throw ErrorMessages.withRequest(e, request.url());
         }
 
+        boolean isTranslated = SubtitleLoads.isTranslated(url);
+
         if (code < 200 || code >= 300) {
             // E.g. "HTTP 429 (www.youtube.com)": YouTube's rate limit of translated subtitles
-            throw new IOException(RetrofitHelper.withHost("HTTP " + code, request.url().host()));
+            SubtitleLoads.onRefused(isTranslated);
+            throw new HttpError(code, request.url().host());
         }
 
         if (data.length == 0) {
             throw new IOException(RetrofitHelper.withHost("empty answer", request.url().host()));
         }
 
+        SubtitleLoads.onLoaded(isTranslated);
+
         return decode(data, mimeType);
+    }
+
+    /**
+     * The server's error answer, e.g. "HTTP 429 (www.youtube.com)", its code and server apart: recorded as a failure (see
+     * SecondSubtitlesController#createFailure)
+     */
+    public static final class HttpError extends IOException {
+        public final int code;
+        @NonNull
+        public final String host;
+
+        public HttpError(int code, @NonNull String host) {
+            super(RetrofitHelper.withHost("HTTP " + code, host));
+            this.code = code;
+            this.host = host;
+        }
     }
 
     /**

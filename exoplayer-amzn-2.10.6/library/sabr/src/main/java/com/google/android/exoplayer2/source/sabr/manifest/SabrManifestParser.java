@@ -916,12 +916,26 @@ public class SabrManifestParser {
      * Of the SABR requests (see StreamerContext)
      */
     public static ClientInfo createClientInfo(MediaItemFormatInfo.ClientInfo clientInfo) {
-        return ClientInfo.newBuilder()
+        ClientInfo.Builder builder = ClientInfo.newBuilder()
                 .setClientName(ClientName.valueOf(clientInfo.getClientName().toUpperCase(Locale.ROOT)))
                 .setClientVersion(clientInfo.getClientVersion())
                 .setOsName(clientInfo.getOsName())
-                .setOsVersion(clientInfo.getOsVersion())
-                .build();
+                .setOsVersion(clientInfo.getOsVersion());
+
+        // The device its player request said it runs on (e.g. ANDROID_VR's Pico 4): the stream is asked as the same one
+        if (clientInfo.getDeviceMake() != null) {
+            builder.setDeviceMake(clientInfo.getDeviceMake());
+        }
+
+        if (clientInfo.getDeviceModel() != null) {
+            builder.setDeviceModel(clientInfo.getDeviceModel());
+        }
+
+        if (clientInfo.getAndroidSdkVersion() > 0) {
+            builder.setAndroidSdkVersion(clientInfo.getAndroidSdkVersion());
+        }
+
+        return builder.build();
     }
 
     /** A parsed Representation element. */

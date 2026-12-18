@@ -72,9 +72,16 @@ public final class DiagnosticsReport {
     public static JSONObject build(Context context, List<JSONObject> failures, List<JSONObject> videoStarts) {
         MediaServiceManager service = MediaServiceManager.instance();
         List<Account> accounts = service.getAccounts();
+        int vrSignedInAccounts = 0;
 
-        return build(context, service.getSelectedAccount(), accounts != null ? accounts.size() : 0, failures, videoStarts,
-                System.currentTimeMillis());
+        if (accounts != null) {
+            for (Account account : accounts) {
+                vrSignedInAccounts += account.isVrSignedIn() ? 1 : 0;
+            }
+        }
+
+        return build(context, service.getSelectedAccount(), accounts != null ? accounts.size() : 0, vrSignedInAccounts,
+                YouTubeServiceManager.instance().getSignInService().getVrSignInError(), failures, videoStarts, System.currentTimeMillis());
     }
 
     /**
@@ -105,6 +112,17 @@ public final class DiagnosticsReport {
     @VisibleForTesting
     static JSONObject build(Context context, @Nullable Account selectedAccount, int signedInAccounts, List<JSONObject> failures,
                             List<JSONObject> videoStarts, long nowMs) {
+        return build(context, selectedAccount, signedInAccounts, 0, null, failures, videoStarts, nowMs);
+    }
+
+    /**
+     * @param vrSignedInAccounts of the accounts, the ones signed in to the YouTube VR app too (see SignInService#vrSignInObserve)
+     * @param vrSignInError why the VR clients' authorization couldn't be made last, null when it could since (see
+     *                      SignInService#getVrSignInError)
+     */
+    @VisibleForTesting
+    static JSONObject build(Context context, @Nullable Account selectedAccount, int signedInAccounts, int vrSignedInAccounts,
+                            @Nullable String vrSignInError, List<JSONObject> failures, List<JSONObject> videoStarts, long nowMs) {
         Scrubber.update(context);
         DebuggingData debuggingData = DebuggingData.instance(context);
         JSONObject result = new JSONObject();
@@ -140,6 +158,13 @@ public final class DiagnosticsReport {
             JSONObject accountsJson = new JSONObject();
             accountsJson.put("signedIn", signedInAccounts);
             accountsJson.put("active", debuggingData.getAccountNumber(selectedAccount));
+            // The ANDROID_VR clients go with the VR sign-in of the account in use, and aren't asked without it
+            accountsJson.put("vrSignedIn", vrSignedInAccounts);
+            accountsJson.put("activeVrSignedIn", selectedAccount != null && selectedAccount.isVrSignedIn());
+
+            if (vrSignInError != null) {
+                accountsJson.put("vrSignInError", Scrubber.scrub(vrSignInError));
+            }
             app.put("accounts", accountsJson);
             result.put("app", app);
 

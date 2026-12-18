@@ -514,6 +514,12 @@ public final class VideoStart {
      */
     @Nullable
     JSONObject afterUpdate;
+    /**
+     * Its formats were asked with the account: the TV sign-in's, or a VR client's own (see MediaItemFormatInfo#isSignedIn). Null when it
+     * got none.
+     */
+    @Nullable
+    Boolean signedIn;
 
     /**
      * The kind of a row or a grid a video is in (see MediaGroup's types, VideoGroup#getType), null for none known
@@ -574,6 +580,10 @@ public final class VideoStart {
 
             if (protocol != null) {
                 result.put("protocol", protocol);
+            }
+
+            if (signedIn != null) {
+                result.put("signedIn", signedIn);
             }
 
             if (engine != null) {
