@@ -1,16 +1,28 @@
 {
   "package": {
     "downloadUrlList_arm64-v8a": [
-      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.97.1/ElectricEel_stable_32.97.1_arm64-v8a.apk",
-      "https://updates.electric-eel.org/releases/download/32.97.1/ElectricEel_stable_32.97.1_arm64-v8a.apk"
+      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.97.2/ElectricEel_stable_32.97.2_arm64-v8a.apk",
+      "https://updates.electric-eel.org/releases/download/32.97.2/ElectricEel_stable_32.97.2_arm64-v8a.apk"
     ],
     "downloadUrlList_armeabi-v7a": [
-      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.97.1/ElectricEel_stable_32.97.1_armeabi-v7a.apk",
-      "https://updates.electric-eel.org/releases/download/32.97.1/ElectricEel_stable_32.97.1_armeabi-v7a.apk"
+      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.97.2/ElectricEel_stable_32.97.2_armeabi-v7a.apk",
+      "https://updates.electric-eel.org/releases/download/32.97.2/ElectricEel_stable_32.97.2_armeabi-v7a.apk"
     ],
     "downloadUrlList": [
-      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.97.1/ElectricEel_stable_32.97.1_armeabi-v7a.apk",
-      "https://updates.electric-eel.org/releases/download/32.97.1/ElectricEel_stable_32.97.1_armeabi-v7a.apk"
+      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.97.2/ElectricEel_stable_32.97.2_armeabi-v7a.apk",
+      "https://updates.electric-eel.org/releases/download/32.97.2/ElectricEel_stable_32.97.2_armeabi-v7a.apk"
+    ]
+  },
+  "32.97.2": {
+    "versionCode": 2487,
+    "changelog": [
+      "Implemented Add the videos/shorts toggle to Channels and Subscriptions #211",
+      "Implemented Check for updates on wake and hourly #212",
+      "Implemeneted Mark or hide videos based on YouTube's own AIness data #213",
+      "Fixed Couldn't get the pairing code #215",
+      "Implemented Full subscription list doesn’t show in recently watched order in the channels section like on Desktop and mobile #216",
+      "Implemented Double press down remote bring up ui #218",
+      "Implemented Improve the application's baseline profile #221"
     ]
   },
   "32.97.1": {
