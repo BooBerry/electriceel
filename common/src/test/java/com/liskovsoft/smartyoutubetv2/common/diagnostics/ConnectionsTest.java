@@ -1,5 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.common.diagnostics;
 
+import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import android.net.Uri;
 
 import androidx.annotation.Nullable;
@@ -86,16 +87,23 @@ public class ConnectionsTest {
      */
     private final Call mCall = new OkHttpClient().newCall(new Request.Builder().url("https://example.com/videoplayback").build());
 
+    private int mSavedEngine;
+
     @Before
     public void setUp() {
         Connections.resetForTesting();
         Connections.sClock = mNow::get;
+        // FIX: Cronet can't load under Robolectric (a failure created reads the engine, see Utils.getEffectiveNetworkEngine)
+        PlayerTweaksData tweaks = PlayerTweaksData.instance(RuntimeEnvironment.getApplication());
+        mSavedEngine = tweaks.getPlayerDataSource();
+        tweaks.setPlayerDataSource(PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP);
     }
 
     @After
     public void tearDown() {
         Connections.resetForTesting();
         Connections.sClock = android.os.SystemClock::elapsedRealtime;
+        PlayerTweaksData.instance(RuntimeEnvironment.getApplication()).setPlayerDataSource(mSavedEngine);
     }
 
     /**

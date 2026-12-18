@@ -8,9 +8,12 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.Sec
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.SecondSubtitlesController.Source;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlayerFailure;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.SecondSubtitles;
+import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 
 import org.json.JSONObject;
 
+import org.junit.After;
+import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
@@ -45,6 +48,20 @@ public class SecondSubtitlesControllerTest {
     private static final Subtitle ENGLISH = translation(ENGLISH_AUTO, "en", "English");
     private static final Subtitle FRENCH = translation(ENGLISH_AUTO, "fr", "French");
     private static final List<MediaSubtitle> SUBTITLES = Arrays.asList(ENGLISH_AUTO, SPANISH, ENGLISH, FRENCH, GERMAN);
+    private int mSavedEngine;
+
+    // FIX: Cronet can't load under Robolectric (a failure created reads the engine, see Utils.getEffectiveNetworkEngine)
+    @Before
+    public void useOkHttp() {
+        PlayerTweaksData tweaks = PlayerTweaksData.instance(RuntimeEnvironment.getApplication());
+        mSavedEngine = tweaks.getPlayerDataSource();
+        tweaks.setPlayerDataSource(PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP);
+    }
+
+    @After
+    public void restoreEngine() {
+        PlayerTweaksData.instance(RuntimeEnvironment.getApplication()).setPlayerDataSource(mSavedEngine);
+    }
 
     /**
      * Refused, it's recorded as the player's subtitle failures are: the server's code and domain, and which subtitles, here YouTube's
