@@ -77,6 +77,9 @@ public class SecondSubtitlesController extends BasePlayerController implements O
     // Of mKey, null till loaded
     @Nullable
     private Subtitle mLoaded;
+    // Of mLoaded, its file's languages and format, e.g. English to Slovak (vtt) (see SubtitleLoads#describeFile): for the stats overlay
+    @Nullable
+    private String mLoadedDescription;
     private Disposable mLoadAction;
 
     /**
@@ -199,6 +202,15 @@ public class SecondSubtitlesController extends BasePlayerController implements O
         return listLanguages(mSubtitles);
     }
 
+    /**
+     * The second subtitles shown, for the stats overlay (see DebugInfoManager#appendSubtitles): their file's languages and format, e.g.
+     * English to Slovak (vtt). Null while none show (off, loading or failed).
+     */
+    @Nullable
+    public String getShownSubtitles() {
+        return mLoaded != null ? mLoadedDescription : null;
+    }
+
     private void reset(@Nullable String videoId) {
         RxHelper.disposeActions(mLoadAction);
         mVideoId = videoId;
@@ -248,11 +260,14 @@ public class SecondSubtitlesController extends BasePlayerController implements O
         String videoId = mVideoId;
         String visitorCookie = mVisitorCookie;
         Context context = getContext();
+        // E.g. English to Slovak (vtt), for the stats overlay (see #getShownSubtitles)
+        String description = SubtitleLoads.describeFile(source.url, source.mimeType);
 
         mLoadAction = RxHelper.fromCallable(() -> load(source, visitorCookie))
                 .subscribe(subtitle -> {
                     Log.d(TAG, "%s: %s second subtitle events", videoId, subtitle.getEventTimeCount());
                     mLoaded = subtitle;
+                    mLoadedDescription = description;
                     apply();
                 }, error -> {
                     // E.g. "HTTP 429 (www.youtube.com)": YouTube's rate limit of translated subtitles
