@@ -60,6 +60,26 @@ public class HomeRowsDataTest {
     }
 
     /**
+     * Set up before signing in (None): the first account signed in has them too, like the other settings (see
+     * AppPrefs.takeNoneSettings). Another account picked from that one starts from YouTube's rows.
+     */
+    @Test
+    public void rowsSetUpBeforeSigningInAreTheNewAccounts() {
+        TestAccounts.clearProfiles(getPrefs());
+        getPrefs().onAccountChanged(null);
+        HomeRowsData data = getData();
+        data.addChannel("UCfirst", "First");
+
+        getPrefs().onAccountChanged(TestAccounts.FIRST);
+
+        assertEquals(Arrays.asList(Row.channel("UCfirst", null), Row.youTube()), getData().getRows());
+
+        getPrefs().onAccountChanged(TestAccounts.SECOND);
+
+        assertEquals(Collections.singletonList(Row.youTube()), getData().getRows());
+    }
+
+    /**
      * At the top, after the ones added before, in the order added
      */
     @Test
