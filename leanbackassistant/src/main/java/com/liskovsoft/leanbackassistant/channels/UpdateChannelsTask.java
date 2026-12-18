@@ -2,7 +2,9 @@ package com.liskovsoft.leanbackassistant.channels;
 
 import android.content.Context;
 
+import androidx.annotation.Nullable;
 import androidx.annotation.RequiresApi;
+import androidx.annotation.VisibleForTesting;
 
 import com.liskovsoft.leanbackassistant.media.AccountChannels;
 import com.liskovsoft.leanbackassistant.media.ClipService;
@@ -15,11 +17,29 @@ import com.liskovsoft.sharedutils.prefs.GlobalPreferences;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.locks.ReentrantLock;
 
 @RequiresApi(21)
 public class UpdateChannelsTask {
     private static final String TAG = UpdateChannelsTask.class.getSimpleName();
-    private static final Object RUN_LOCK = new Object();
+    /**
+     * How a run ended (see #run): every row come to; given up waiting for the run before it; or thrown out of
+     */
+    public static final String ENDED_DONE = "done";
+    public static final String ENDED_BUSY = "busy";
+    public static final String ENDED_FAILED = "failed";
+    /**
+     * The name a run is told by (see RunListener)
+     */
+    public static final String RUN_NAME = "UpdateChannelsWorker";
+    private static final ReentrantLock RUN_LOCK = new ReentrantLock();
+    /**
+     * How often a run that waits for the one before it looks at its limit
+     */
+    private static final long LOCK_POLL_MS = 1_000;
+    @Nullable
+    private static volatile RunListener sRunListener;
     private final Context mContext;
     private final GlobalPreferences mPrefs;
     private final ClipService mService;
@@ -33,55 +53,216 @@ public class UpdateChannelsTask {
     }
 
     /**
-     * One run at a time: rescheduling (see UpdateChannelsWorker.schedule) starts a run while the last one is still going,
-     * and two runs would both publish a new channel
+     * A run with no one to stop it but its own time limit (see #run(UpdateRunLimit.StopCheck))
      */
     public void run() {
-        synchronized (RUN_LOCK) {
-            updateChannels();
-            updateRecommendations();
+        run(() -> false);
+    }
+
+    /**
+     * One run at a time: rescheduling (see UpdateChannelsWorker.schedule) starts a run while the last one is still going,
+     * and two runs would both publish a new channel.
+     * <p>
+     * Bounded (see UpdateRunLimit): it looks at its limit before each row and ends there, and one that waits for the run before it
+     * gives up at the same limit. Each run is told to the app (see RunListener), with how it ended and its rows, for the heap it left.
+     *
+     * @param stop the worker's (see ListenableWorker#isStopped)
+     * @return how it ended: ENDED_DONE, ENDED_BUSY, or the limit it came to (see UpdateRunLimit#getReached)
+     */
+    public String run(UpdateRunLimit.StopCheck stop) {
+        UpdateRunLimit limit = new UpdateRunLimit(stop);
+        RunListener listener = sRunListener;
+        Object told = listener != null ? listener.onRunStarted(RUN_NAME) : null;
+        String ended = ENDED_FAILED;
+        int rows = 0;
+
+        try {
+            if (!lock(limit)) {
+                ended = ENDED_BUSY;
+                return ended;
+            }
+
+            try {
+                rows = updateChannels(limit);
+
+                if (!limit.isReached()) {
+                    updateRecommendations();
+                }
+            } finally {
+                RUN_LOCK.unlock();
+            }
+
+            ended = limit.getReached() != null ? limit.getReached() : ENDED_DONE;
+
+            if (limit.getReached() != null) {
+                Log.e(TAG, "The update ended at its limit (" + ended + ") after " + rows + " rows");
+            }
+
+            return ended;
+        } finally {
+            if (listener != null) {
+                listener.onRunEnded(told, ended, rows);
+            }
+        }
+    }
+
+    /**
+     * Waits for the run going on, till the limit at most
+     */
+    private static boolean lock(UpdateRunLimit limit) {
+        try {
+            while (!RUN_LOCK.tryLock(LOCK_POLL_MS, TimeUnit.MILLISECONDS)) {
+                if (limit.isReached()) {
+                    return false;
+                }
+            }
+
+            return true;
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return false;
         }
     }
 
     /**
      * The channels every account chose, each with the videos of its account. The rest are deleted: the ones not chosen
      * anymore, and the ones of an account signed out of.
+     *
+     * @return the rows updated
      */
-    private void updateChannels() {
+    private int updateChannels(UpdateRunLimit limit) {
         if (!Helpers.isATVChannelsSupported(mContext)) {
-            return;
+            return 0;
         }
 
         List<AccountChannels> accounts = mService.getAccountChannels();
 
         if (accounts == null) { // not known yet: left as they are
-            return;
+            return 0;
         }
 
-        Set<String> providerIds = new HashSet<>();
+        RowsResult result = updateRows(accounts, new Rows() {
+            @Override
+            public List<Playlist> getChannels(AccountChannels account) {
+                return mService.getChannels(account);
+            }
+
+            @Override
+            public void update(AccountChannels account, Playlist playlist) throws Exception {
+                mService.call(account, () -> {
+                    updateOrPublishChannel(playlist);
+                    return null;
+                });
+            }
+        }, limit);
+
+        // Not of a run that ended at its limit: the channels it didn't come to would be deleted with the ones not chosen
+        if (result.isComplete) {
+            try {
+                ChannelsProvider.deleteChannelsExcept(mContext, result.providerIds);
+            } catch (Exception e) {
+                Log.e(TAG, e.getMessage());
+                e.printStackTrace();
+            }
+        }
+
+        return result.rows;
+    }
+
+    /**
+     * Each account's rows in turn, the limit looked at before each: a run ends between two rows, not inside one
+     */
+    @VisibleForTesting
+    static RowsResult updateRows(List<AccountChannels> accounts, Rows rows, UpdateRunLimit limit) {
+        RowsResult result = new RowsResult();
 
         for (AccountChannels account : accounts) {
-            for (Playlist playlist : mService.getChannels(account)) {
+            if (limit.isReached()) {
+                return result;
+            }
+
+            for (Playlist playlist : rows.getChannels(account)) {
+                if (limit.isReached()) {
+                    return result;
+                }
+
                 // Kept even when it can't be updated now (e.g. offline)
-                providerIds.add(playlist.getPlaylistId());
+                result.providerIds.add(playlist.getPlaylistId());
 
                 try {
-                    mService.call(account, () -> {
-                        updateOrPublishChannel(playlist);
-                        return null;
-                    });
+                    rows.update(account, playlist);
                 } catch (Exception e) { // the next channel is updated anyway
                     Log.e(TAG, e.getMessage());
                     e.printStackTrace();
                 }
+
+                result.rows++;
             }
         }
 
-        try {
-            ChannelsProvider.deleteChannelsExcept(mContext, providerIds);
-        } catch (Exception e) {
-            Log.e(TAG, e.getMessage());
-            e.printStackTrace();
+        result.isComplete = true;
+
+        return result;
+    }
+
+    /**
+     * What a run reads and writes its rows with (see #updateChannels)
+     */
+    @VisibleForTesting
+    interface Rows {
+        List<Playlist> getChannels(AccountChannels account);
+
+        void update(AccountChannels account, Playlist playlist) throws Exception;
+    }
+
+    @VisibleForTesting
+    static final class RowsResult {
+        /**
+         * Of the rows come to, updated or not
+         */
+        final Set<String> providerIds = new HashSet<>();
+        int rows;
+        /**
+         * Every row of every account was come to: the limit wasn't reached before
+         */
+        boolean isComplete;
+    }
+
+    /**
+     * Told of each run (see #run), by the app's diagnostics: what runs in a process with no screen, and the heap a run left
+     */
+    public interface RunListener {
+        /**
+         * @return its own note of the run, given back when it ends
+         */
+        @Nullable
+        Object onRunStarted(String name);
+
+        /**
+         * @param ended ENDED_DONE, ENDED_BUSY, ENDED_FAILED, or the limit it came to (see UpdateRunLimit)
+         * @param rows the rows it updated
+         */
+        void onRunEnded(@Nullable Object run, String ended, int rows);
+
+        /**
+         * A component of this module was called by the system, e.g. "receiver UpdateChannelsReceiver": what the process may have been
+         * started for
+         */
+        void onComponent(String component);
+    }
+
+    public static void setRunListener(@Nullable RunListener listener) {
+        sRunListener = listener;
+    }
+
+    /**
+     * See RunListener#onComponent
+     */
+    static void onComponent(String component) {
+        RunListener listener = sRunListener;
+
+        if (listener != null) {
+            listener.onComponent(component);
         }
     }
 

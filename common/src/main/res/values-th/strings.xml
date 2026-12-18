@@ -202,6 +202,7 @@
     <string name="msg_applying">กำลังใช้ %s…</string>
     <string name="msg_done">เสร็จแล้ว</string>
     <string name="msg_live_no_media">%s ไม่มีอะไรให้เล่นไลฟ์สตรีมนี้ กำลังลองไคลเอนต์อื่น…</string>
+    <string name="msg_live_head_switch">เซิร์ฟเวอร์ของไลฟ์สตรีมไม่ตอบกลับ: %s กำลังลองไคลเอนต์อื่น…</string>
     <string name="msg_live_head_wait">ไลฟ์สตรีมไม่ได้ส่งวิดีโอในขณะนี้ กำลังรอ…</string>
     <string name="msg_live_no_rewind">ไลฟ์สตรีมนี้ย้อนกลับไม่ได้</string>
     <string name="msg_subtitles_original_for_video">คำบรรยายที่แปลแล้วโหลดไม่ได้ จึงแสดงคำบรรยายต้นฉบับสำหรับวิดีโอนี้</string>
@@ -361,6 +362,7 @@
     <string name="msg_player_error">เกิดข้อผิดพลาดของเครื่องเล่น %s กำลังเริ่มเล่นใหม่…</string>
     <string name="msg_device_refuses_audio">อุปกรณ์ปฏิเสธการเล่นเสียง รีสตาร์ทอุปกรณ์เพื่อแก้ไข</string>
     <string name="msg_attestation_sign_in">YouTube หยุดวิดีโอนี้ในทุกไคลเอ็นต์เพื่อตรวจว่าคุณไม่ใช่บอท ลงชื่อเข้าใช้เพื่อเล่น</string>
+    <string name="msg_protected_media">วิดีโอนี้ได้รับการป้องกันด้วย DRM และไม่สามารถเล่นในแอปนี้ได้</string>
     <string name="msg_refused_on_every_client">YouTube ปฏิเสธวิดีโอนี้ในทุกไคลเอ็นต์ที่ลอง: %s ลองใหม่ภายหลัง</string>
     <string name="msg_servers_unreachable">เข้าถึงเซิร์ฟเวอร์ของวิดีโอนี้จากเครือข่ายนี้ไม่ได้ในขณะนี้ กำลังลองใหม่…</string>
     <string name="msg_too_slow_for_format">การเชื่อมต่อ (%s) ช้าเกินไปสำหรับคุณภาพที่เลือก เลือกคุณภาพที่ต่ำกว่าเพื่อเล่น</string>

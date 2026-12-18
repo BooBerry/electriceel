@@ -6,6 +6,7 @@ import android.content.Context;
 import android.content.Intent;
 
 import com.liskovsoft.sharedutils.mylogger.Log;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.BackgroundWork;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
 public class RemoteControlReceiver extends BroadcastReceiver {
@@ -15,6 +16,8 @@ public class RemoteControlReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context context, Intent intent) {
         Log.d(TAG, "Initializing remote control listener...");
+        // The process's first component is what it was started for (see BackgroundWork#onComponent)
+        BackgroundWork.onComponent("receiver RemoteControlReceiver");
 
         // Fix unload from the memory on some devices?
         // NOTE: Starting from Android 12 (api 31) foreground service with type 'connectedDevice' not supported

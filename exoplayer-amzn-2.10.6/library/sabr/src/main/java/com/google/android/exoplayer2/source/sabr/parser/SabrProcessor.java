@@ -816,6 +816,24 @@ public class SabrProcessor {
         initializeFormatSelector();
     }
 
+    /**
+     * The sequence number of the format's last segment, as its server said (FormatInitializationMetadata's end_segment_number), of the
+     * format whose segment was read last for the itag: -1 when not told, or before a segment of it. A video's segments are numbered
+     * from 1, so it's their count too (fix6370, fix56 logs: 26 formats loaded to their end, the last sequence number each time equal
+     * to it, none past it). A live stream's is its head's (see processLiveMetadata), not its end.
+     */
+    public long getEndSegmentNumber(int iTag) {
+        MediaHeader mediaHeader = initializedFormats.get(iTag);
+
+        if (mediaHeader == null || !mediaHeader.hasFormatId()) {
+            return -1;
+        }
+
+        SelectedFormat format = selectedFormats.get(mediaHeader.getFormatId().toString());
+
+        return format != null && format.totalSegments > 0 ? format.totalSegments : -1;
+    }
+
     public @NonNull Map<Integer, MediaHeader> getInitializedFormats() {
         return initializedFormats;
     }

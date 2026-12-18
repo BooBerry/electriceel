@@ -15,6 +15,7 @@ import com.google.android.exoplayer2.upstream.ParsingLoadable;
 import com.google.android.exoplayer2.upstream.TransferListener;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.AdaptiveReadTimeout;
 
+import org.json.JSONObject;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Rule;
@@ -56,6 +57,7 @@ import org.chromium.net.UrlRequest;
 import org.chromium.net.UrlResponseInfo;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
@@ -605,6 +607,155 @@ public class ConnectionsTest {
         listener.connectEnd(mCall, new InetSocketAddress(IPV4, 443), Proxy.NO_PROXY, Protocol.HTTP_2);
 
         assertEquals("IPv4 50 ms, h2", Connections.take(500, 3_000).get(0).detail);
+    }
+
+    /**
+     * F5D7BVNY: the servers that crawled took 211-646 ms to connect to, the fast ones 25-130 ms. A new connection to a media server
+     * that takes 3 times the device's usual or more is a slow one: its row says so, and the request made on it takes it, once.
+     */
+    @Test
+    public void aMediaConnectSeveralTimesTheUsualIsSlow() throws IOException {
+        Call call = new OkHttpClient().newCall(new Request.Builder().url("https://" + HOST + "/videoplayback?sabr=1").build());
+
+        for (long connectMs : new long[] {48, 62, 55, 130, 70}) {
+            assertEquals(-1, Connections.onMediaConnect("rr2---sn-other.googlevideo.com", connectMs, mNow.get()));
+        }
+
+        assertEquals(62, Connections.getUsualConnectMs());
+        EventListener listener = Connections.LISTENER.create(call);
+        mNow.set(1_000);
+        listener.connectStart(call, new InetSocketAddress(IPV4, 443), Proxy.NO_PROXY);
+        mNow.set(1_480);
+        listener.connectEnd(call, new InetSocketAddress(IPV4, 443), Proxy.NO_PROXY, Protocol.HTTP_1_1);
+
+        assertEquals("IPv4 480 ms, slow (usual 62 ms), http/1.1", Connections.take(500, 3_000).get(0).detail);
+        assertEquals(-1, Connections.takeSlowConnectMs("rr2---sn-other.googlevideo.com"));
+        assertEquals(480, Connections.takeSlowConnectMs(HOST));
+        assertEquals("taken twice", -1, Connections.takeSlowConnectMs(HOST));
+        // Its network's first: a lost packet's, maybe
+        assertFalse(Connections.isSlowConnectRepeated(HOST));
+
+        // Again within half an hour: slow for now. The usual is of the six before it, the slow one among them.
+        mNow.set(60_000);
+        assertEquals(70, Connections.onMediaConnect(HOST, 300, mNow.get()));
+        assertTrue(Connections.isSlowConnectRepeated(HOST));
+    }
+
+    /**
+     * Too few connects to tell the device's usual one, one under 200 ms, one to another server than a media one, and one taken too
+     * late for the request to be its own: none is a slow one's
+     */
+    @Test
+    public void aConnectIsntSlowWithoutAUsualOneToSetItAgainst() {
+        assertEquals(-1, Connections.onMediaConnect(HOST, 600, mNow.get()));
+        assertEquals(-1, Connections.getUsualConnectMs());
+
+        for (long connectMs : new long[] {20, 25, 30, 22}) {
+            Connections.onMediaConnect(HOST, connectMs, mNow.get());
+        }
+
+        // 7 times the usual 25 ms, and under 200 ms
+        assertEquals(-1, Connections.onMediaConnect(HOST, 180, mNow.get()));
+        // The API's
+        assertEquals(-1, Connections.onMediaConnect("www.youtube.com", 900, mNow.get()));
+        assertEquals(-1, Connections.takeSlowConnectMs(HOST));
+
+        // Of 20, 22, 25, 30, 180 and 600
+        assertEquals(30, Connections.onMediaConnect(HOST, 400, mNow.get()));
+        mNow.addAndGet(Connections.SLOW_CONNECT_TAKEN_MS + 1);
+        assertEquals(-1, Connections.takeSlowConnectMs(HOST));
+    }
+
+    /**
+     * A VPN's connects are all several hundred ms (4PPT8PRE: 165-586 ms): none of them is slow for it
+     */
+    @Test
+    public void aSlowPathsUsualConnectsArentSlow() {
+        for (long connectMs : new long[] {310, 420, 290, 586, 350, 165, 480}) {
+            assertEquals(-1, Connections.onMediaConnect(HOST, connectMs, mNow.get()));
+        }
+    }
+
+    /**
+     * With a stall: how long the player's first new connection to a media server took, against the device's usual, and the slow one
+     * its stream left a host for
+     */
+    @Test
+    public void aStallTellsItsFirstMediaConnectAndASlowOne() throws Exception {
+        PlayerFailureLog log = PlayerFailureLog.useForTesting(mFolder.getRoot());
+        FormatAttempts.resetForTesting();
+        FormatAttempts.onNewVideo(RuntimeEnvironment.getApplication(), "_j-RYVVmVxs");
+        FormatAttempts.onRequest(HOST);
+
+        try {
+            for (long connectMs : new long[] {48, 62, 55, 130, 70}) {
+                Connections.onMediaConnect("rr2---sn-other.googlevideo.com", connectMs, mNow.get());
+            }
+
+            mNow.set(5_000);
+            Connections.onPrepare();
+            mNow.set(5_300);
+            Connections.onMediaConnect(HOST, 283, mNow.get());
+            Connections.onSlowConnectMove(HOST, 283, true);
+            mNow.set(9_300);
+            PlayerFailure failure = PlayerFailure.create(RuntimeEnvironment.getApplication(), PlayerFailure.KIND_STALL);
+            Connections.addMediaConnectDetails(failure);
+            failure.record();
+
+            JSONObject details = log.readAll().get(0).getJSONObject("details");
+            assertEquals(283, details.getLong("firstMediaConnectMs"));
+            // Of the six so far, the slow one among them; the slow one's own is the five's before it
+            assertEquals(70, details.getLong("usualMediaConnectMs"));
+            JSONObject slow = details.getJSONObject("slowConnect");
+            assertEquals(283, slow.getLong("ms"));
+            assertEquals(62, slow.getLong("usualMs"));
+            assertEquals(1, slow.getInt("server"));
+            assertEquals(4_000, slow.getLong("agoMs"));
+            assertFalse(slow.getBoolean("repeated"));
+            assertTrue(slow.getBoolean("moved"));
+
+            // The next source's requests go on connections kept: no first connect, no slow one of its own
+            Connections.onPrepare();
+            PlayerFailure next = PlayerFailure.create(RuntimeEnvironment.getApplication(), PlayerFailure.KIND_STALL);
+            Connections.addMediaConnectDetails(next);
+            next.record();
+            JSONObject nextDetails = log.readAll().get(1).getJSONObject("details");
+            assertFalse(nextDetails.has("firstMediaConnectMs"));
+            assertFalse(nextDetails.has("slowConnect"));
+            assertEquals(70, nextDetails.getLong("usualMediaConnectMs"));
+        } finally {
+            FormatAttempts.resetForTesting();
+            PlayerFailureLog.useForTesting(null);
+        }
+    }
+
+    /**
+     * CVA62TES, Z16EV9TS: Cronet's "chunk, timed out" rows didn't say on which server. An opening says its server's number, as a
+     * connect's row does.
+     */
+    @Test
+    public void anOpeningSaysItsServer() throws IOException {
+        PlayerFailureLog.useForTesting(mFolder.getRoot());
+        FormatAttempts.resetForTesting();
+        FormatAttempts.onNewVideo(RuntimeEnvironment.getApplication(), "fuNriNPLr9o");
+        FormatAttempts.onRequest("rr2---sn-other.googlevideo.com");
+        FormatAttempts.onRequest(HOST);
+
+        try {
+            DataSource source = Connections.timeOpenings(new FakeDataSource(8_000, new SocketTimeoutException("timeout")));
+            mNow.set(1_000);
+
+            try {
+                source.open(new DataSpec(Uri.parse(URL)));
+            } catch (IOException e) {
+                // Timed out
+            }
+
+            assertEquals("server 2, timed out", Connections.take(500, 10_000).get(0).detail);
+        } finally {
+            FormatAttempts.resetForTesting();
+            PlayerFailureLog.useForTesting(null);
+        }
     }
 
     /**

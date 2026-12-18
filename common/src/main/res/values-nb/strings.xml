@@ -415,6 +415,7 @@
     <string name="msg_applying">Bruker %s …</string>
     <string name="msg_done">Ferdig</string>
     <string name="msg_live_no_media">%s har ingenting å spille av denne direktesendingen med. Prøver en annen klient…</string>
+    <string name="msg_live_head_switch">Direktesendingens server svarte ikke: %s. Prøver en annen klient…</string>
     <string name="msg_live_head_wait">Direktesendingen sender ikke video akkurat nå. Venter…</string>
     <string name="msg_live_no_rewind">Denne direktesendingen kan ikke spoles tilbake</string>
     <string name="msg_subtitles_original_for_video">De oversatte undertekstene ble ikke lastet inn, så de originale vises for denne videoen.</string>
@@ -447,6 +448,7 @@
     <string name="msg_player_error">Avspillerfeil %s. Starter avspilling på nytt …</string>
     <string name="msg_device_refuses_audio">Enheten nekter å spille av lyd. Start enheten på nytt for å fikse det.</string>
     <string name="msg_attestation_sign_in">YouTube stoppet denne videoen på alle klienter for å sjekke at du ikke er en bot. Logg på for å spille den av.</string>
+    <string name="msg_protected_media">Denne videoen er DRM-beskyttet og kan ikke spilles av i denne appen.</string>
     <string name="msg_refused_on_every_client">YouTube avviste denne videoen på alle klientene som ble prøvd: %s. Prøv igjen senere.</string>
     <string name="msg_servers_unreachable">Serverne til denne videoen kan ikke nås fra dette nettverket akkurat nå. Prøver igjen…</string>
     <string name="msg_too_slow_for_format">Tilkoblingen (%s) er for treg for den valgte kvaliteten. Velg en lavere for å spille den av.</string>

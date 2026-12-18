@@ -151,6 +151,12 @@ public final class PlaybackHealth {
     @VisibleForTesting
     static final long STALLS_MIN_MS = 1_000;
     /**
+     * The stalls counted are the ones of the format's last minutes of playing (see Sample#recentStalls), not all it had since it
+     * began: STALLS of them that close are a line that doesn't keep up. 2B79Y46J #2: 3 stalls of 3.1 s in all over 16m29s played
+     * lowered the video a size, a stall every five and a half minutes.
+     */
+    public static final long STALLS_WINDOW_MS = 5 * 60_000;
+    /**
      * One stall that ended after this long is reported as well: ZB3SENJ6's 1p2uV5xZOac stalled 12.8 s once, under the long buffering's
      * 20 s (see BufferingDetector), and nothing but the attempt's totals told it
      */
@@ -478,6 +484,12 @@ public final class PlaybackHealth {
         public int stalls;
         public long stallMs;
         /**
+         * Of the format tried, its stalls that began in its last STALLS_WINDOW_MS of playing, and how long they lasted (see
+         * FormatAttempts#getStallsWithin): what the stalls' report goes by
+         */
+        public int recentStalls;
+        public long recentStallMs;
+        /**
          * Of the format tried, its longest stall that ended (see FormatAttempts#getLongestStallMs)
          */
         public long longestStallMs;
@@ -644,6 +656,10 @@ public final class PlaybackHealth {
      * The kinds found, once each per format tried
      */
     public List<String> onSample(Sample sample) {
+        // For the loads' threads: a crawling response past its session's cuts is ended once more as the video's buffer runs out (see
+        // VideoBuffer, the app's CrawlCutDataSource)
+        VideoBuffer.onSample(sample.nowMs, sample.videoBufferedAheadMs, sample.isPlaying);
+
         if (sample.attempt != mAttempt) {
             // The video before ended in its start (e.g. the next one started): what it played of it. So did the start's format when
             // the app switched another in the player (see #onFormatSwitched): its start was of the format it opened with, and the next
@@ -703,8 +719,8 @@ public final class PlaybackHealth {
         }
 
         // A long one that got its own stall failure (the long buffering's) isn't reported again (0A4V80D1 #2, see
-        // FormatAttempts#onStallFailure)
-        if (sample.stalls >= STALLS && sample.stallMs >= STALLS_MIN_MS || sample.longestUnfailedStallMs >= LONG_STALL_MS) {
+        // FormatAttempts#onStallFailure). The count is of the last minutes played (see STALLS_WINDOW_MS).
+        if (sample.recentStalls >= STALLS && sample.recentStallMs >= STALLS_MIN_MS || sample.longestUnfailedStallMs >= LONG_STALL_MS) {
             report(result, KIND_STALLS);
         }
 
@@ -758,7 +774,14 @@ public final class PlaybackHealth {
             mResumeTrail.add(toTrailRow(Math.max(0, sample.nowMs - mResumedAtMs), sample));
         }
 
-        if (sample.hasVideo && !sample.isVideoRendered && wasPlaying) {
+        // The decoder's count of frames shown went up since the sample before: a picture is shown, whatever the format tried says
+        // of its first frame (see Sample#isVideoRendered, which is the attempt's: with none tracked it stays false). KWBGDHPX #89:
+        // 146 frames shown and none dropped 7 s into a play, reported as no video.
+        boolean isRendering = mLastRendered >= 0 && sample.renderedFrames > mLastRendered;
+
+        if (sample.hasVideo && !sample.isVideoRendered && wasPlaying && isRendering) {
+            mNoFrameMs = 0;
+        } else if (sample.hasVideo && !sample.isVideoRendered && wasPlaying) {
             mNoFrameMs += elapsedMs;
 
             if (mNoFrameMs >= NO_VIDEO_MS) {
@@ -1378,6 +1401,17 @@ public final class PlaybackHealth {
      */
     public boolean isDropsReportedAgain() {
         return mDropsUnfixedRetries > 0;
+    }
+
+    /**
+     * The decoder of the picture just reported frozen was flushed (see ErrorFixerController#applyDecoderFlush): a freeze from now on is
+     * reported again, once more for the format tried, counted from here. The flush's seek keeps the format, and a freeze is reported
+     * once a format: a decoder that stood again after it got nothing more, said or done (see
+     * ErrorFixerController#applyFlushedDecoderRestart).
+     */
+    public void onDecoderFlushed() {
+        mReported.remove(KIND_VIDEO_FROZEN);
+        mFrozenMs = 0;
     }
 
     /**

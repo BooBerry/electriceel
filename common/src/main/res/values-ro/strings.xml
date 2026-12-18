@@ -208,6 +208,7 @@
   <string name="msg_applying">Se aplică %s</string>
   <string name="msg_done">Terminat</string>
   <string name="msg_live_no_media">%s nu are cu ce reda această transmisiune în direct. Se încearcă alt client…</string>
+  <string name="msg_live_head_switch">Serverul transmisiunii în direct nu a răspuns: %s. Se încearcă alt client…</string>
   <string name="msg_live_head_wait">Transmisiunea live nu trimite video acum. Se așteaptă…</string>
   <string name="msg_live_no_rewind">Această transmisiune live nu poate fi derulată înapoi</string>
   <string name="msg_subtitles_original_for_video">Subtitrările traduse nu s-au încărcat, așa că pentru acest videoclip se afișează cele originale.</string>
@@ -371,6 +372,7 @@
   <string name="msg_player_error">A apărut eroarea %s la player. Se repornește redării..</string>
   <string name="msg_device_refuses_audio">Dispozitivul refuză să redea sunetul. Reporniți dispozitivul pentru a remedia problema.</string>
   <string name="msg_attestation_sign_in">YouTube a oprit acest videoclip pe toți clienții pentru a verifica dacă nu sunteți un robot. Conectați-vă pentru a-l reda.</string>
+  <string name="msg_protected_media">Acest videoclip este protejat prin DRM și nu poate fi redat în această aplicație.</string>
   <string name="msg_refused_on_every_client">YouTube a refuzat acest videoclip pe toți clienții încercați: %s. Încercați din nou mai târziu.</string>
   <string name="msg_servers_unreachable">Serverele acestui videoclip nu pot fi accesate din această rețea acum. Se încearcă din nou…</string>
   <string name="msg_too_slow_for_format">Conexiunea (%s) este prea lentă pentru calitatea aleasă. Alegeți una mai mică pentru a-l reda.</string>

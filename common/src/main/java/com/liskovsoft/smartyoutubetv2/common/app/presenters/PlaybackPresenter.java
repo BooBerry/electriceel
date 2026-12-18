@@ -386,6 +386,11 @@ public class PlaybackPresenter extends BasePresenter<PlaybackView> implements Pl
     }
 
     @Override
+    public void onMediaRefused(PlayerFailure failure) {
+        process(listener -> listener.onMediaRefused(failure));
+    }
+
+    @Override
     public void onPlay() {
         process(PlayerEventListener::onPlay);
     }

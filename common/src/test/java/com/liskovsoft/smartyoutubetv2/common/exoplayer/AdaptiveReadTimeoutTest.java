@@ -233,6 +233,49 @@ public class AdaptiveReadTimeoutTest {
     }
 
     /**
+     * WE0VWJ64 12-16 13:44:22: a video init's first try answered 3.4 s after it was made, 0.9 s after it was sent again. The next first
+     * tries are waited for half as long again, not left uncut for 10 minutes as before (four of its starts then sat 8.0 s on a request
+     * that wasn't sent again).
+     */
+    @Test
+    public void aFirstTryThatAnsweredAfterAllLengthensTheWaitForAWhile() {
+        AdaptiveReadTimeout.onInitRetryTooSoon(3_433);
+
+        assertEquals(5_149, AdaptiveReadTimeout.getInitRetryMs(2_500));
+
+        // A quicker one after it doesn't shorten the wait, and keeps it for longer
+        mNow[0] += AdaptiveReadTimeout.INIT_RETRY_FLOOR_KEEP_MS - 1;
+        AdaptiveReadTimeout.onInitRetryTooSoon(2_600);
+        assertEquals(5_149, AdaptiveReadTimeout.getInitRetryMs(2_500));
+
+        mNow[0] += AdaptiveReadTimeout.INIT_RETRY_FLOOR_KEEP_MS;
+        assertEquals(5_149, AdaptiveReadTimeout.getInitRetryMs(2_500));
+
+        mNow[0] += 1;
+        assertEquals(2_500, AdaptiveReadTimeout.getInitRetryMs(2_500));
+
+        // After it ran out, a new one counts by itself
+        AdaptiveReadTimeout.onInitRetryTooSoon(2_600);
+        assertEquals(3_900, AdaptiveReadTimeout.getInitRetryMs(2_500));
+    }
+
+    /**
+     * Never past the longest wait: at the engine's timeout nothing would be sent again
+     */
+    @Test
+    public void theLengthenedWaitIsAsLongAsTheFittedOneAtMost() {
+        AdaptiveReadTimeout.onInitRetryTooSoon(7_000);
+
+        assertEquals(8_000, AdaptiveReadTimeout.getInitRetryMs(2_500));
+
+        AdaptiveReadTimeout.reset();
+        AdaptiveReadTimeout.onInitRetryTooSoon(1_000);
+
+        // Under the shortest: the shortest
+        assertEquals(2_500, AdaptiveReadTimeout.getInitRetryMs(2_500));
+    }
+
+    /**
      * Opens in the time given (the test's clock), or fails with the error given
      */
     private final class FakeSource implements DataSource {

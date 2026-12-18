@@ -69,6 +69,11 @@ public class AutoSubmitWorker extends Worker {
     @NonNull
     @Override
     public Result doWork() {
+        // Told while it runs, with a crash or the process's last state (see BackgroundWork)
+        return BackgroundWork.run(getApplicationContext(), "AutoSubmitWorker", this::submit);
+    }
+
+    private Result submit() {
         Context context = getApplicationContext();
 
         if (!DebuggingData.instance(context).isAutoSubmitEnabled()) {

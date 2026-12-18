@@ -211,6 +211,7 @@
     <string name="msg_applying">Примењујем „%s“</string>
     <string name="msg_done">Завршено</string>
     <string name="msg_live_no_media">%s нема ништа за пуштање овог преноса уживо. Покушава се други клијент…</string>
+    <string name="msg_live_head_switch">Сервер преноса уживо није одговорио: %s. Покушава се други клијент…</string>
     <string name="msg_live_head_wait">Пренос уживо тренутно не шаље видео. Чекам…</string>
     <string name="msg_live_no_rewind">Овај пренос уживо не може да се премота уназад</string>
     <string name="msg_subtitles_original_for_video">Преведени титлови се нису учитали, па се за овај видео приказују оригинални.</string>
@@ -374,6 +375,7 @@
     <string name="msg_player_error">Дошло је до грешке %s. Поново покрећем …</string>
     <string name="msg_device_refuses_audio">Уређај одбија да репродукује звук. Поново покрените уређај да бисте то поправили.</string>
     <string name="msg_attestation_sign_in">YouTube је зауставио овај видео на свим клијентима да провери да нисте бот. Пријавите се да бисте га пустили.</string>
+    <string name="msg_protected_media">Овај видео је заштићен DRM-ом и не може да се репродукује у овој апликацији.</string>
     <string name="msg_refused_on_every_client">YouTube је одбио овај видео на свим испробаним клијентима: %s. Покушајте поново касније.</string>
     <string name="msg_servers_unreachable">Сервери овог видеа тренутно нису доступни са ове мреже. Покушавам поново…</string>
     <string name="msg_too_slow_for_format">Веза (%s) је преспора за изабрани квалитет. Изаберите нижи да бисте га пустили.</string>

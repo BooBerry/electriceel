@@ -88,6 +88,34 @@ public class ExoPlayerInitializerTest {
         assertEquals(30_000_000L, getField(control, "maxBufferUs"));
     }
 
+    /**
+     * KWBGDHPX: with min = max = 5 s, a SABR answer with no media read as 5 s buffered and the loading was held on it at once (47
+     * stalls). Low still loads below 5 s, and holds from a segment more: the load goes on after such an answer with under 5 s of media
+     * ahead.
+     */
+    @Test
+    public void lowHasASegmentsRoomAboveItsMinimum() throws Exception {
+        getPlayerData().setVideoBufferType(PlayerData.BUFFER_LOW);
+        ExoPlayerInitializer initializer = new ExoPlayerInitializer(RuntimeEnvironment.getApplication());
+
+        DefaultLoadControl control = createLoadControl(initializer);
+
+        assertEquals(5_000_000L, getField(control, "minBufferVideoUs"));
+        assertEquals(10_000_000L, getField(control, "maxBufferUs"));
+        assertTrue((Boolean) getField(control, "prioritizeTimeOverSizeThresholds"));
+        // As with its tracks selected: their byte target isn't reached (it's 0 with none, reached at once)
+        Field targetBufferSize = DefaultLoadControl.class.getDeclaredField("targetBufferSize");
+        targetBufferSize.setAccessible(true);
+        targetBufferSize.setInt(control, 16_000_000);
+        // Loading, an answer with no media adds a segment's guess to 4.9 s: still under the 10 s, the same is asked again
+        assertTrue(control.shouldContinueLoading(4_900_000L, 1f));
+        assertTrue(control.shouldContinueLoading(9_900_000L, 1f));
+        assertFalse(control.shouldContinueLoading(10_000_000L, 1f));
+        // Held till under the minimum again
+        assertFalse(control.shouldContinueLoading(5_000_000L, 1f));
+        assertTrue(control.shouldContinueLoading(4_999_000L, 1f));
+    }
+
     private static PlayerData getPlayerData() {
         return PlayerData.instance(RuntimeEnvironment.getApplication());
     }

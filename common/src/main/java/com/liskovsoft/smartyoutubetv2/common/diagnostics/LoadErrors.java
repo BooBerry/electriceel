@@ -6,6 +6,9 @@ import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 
 import com.google.android.exoplayer2.C;
+import com.google.android.exoplayer2.source.sabr.parser.exceptions.SabrStreamError;
+import com.google.android.exoplayer2.upstream.DataSpec;
+import com.google.android.exoplayer2.upstream.HttpDataSource.HttpDataSourceException;
 import com.google.android.exoplayer2.upstream.HttpDataSource.InvalidResponseCodeException;
 import com.liskovsoft.googlecommon.common.helpers.ConnectionErrors;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.CrawlCutException;
@@ -63,6 +66,11 @@ public final class LoadErrors {
          */
         @Nullable
         String told;
+        /**
+         * Of the server its request went to, whatever it failed on (see #serverOf), null when not known
+         */
+        @Nullable
+        String host;
 
         LoadError(long startMs, long endMs, @Nullable String load, String error, boolean isConnection) {
             this.startMs = startMs;
@@ -85,6 +93,8 @@ public final class LoadErrors {
     public static synchronized void onLoadError(long startMs, long endMs, int dataType, int trackType, IOException error) {
         LoadError loadError = new LoadError(startMs, endMs, describeLoad(dataType, trackType), describeError(error), isConnectionError(error));
         loadError.told = loadError.isConnection ? ErrorMessages.describe(error) : null;
+        String host = serverOf(error);
+        loadError.host = host != null ? host : hostOf(loadError.told);
         sErrors.addLast(loadError);
 
         if (sErrors.size() > MAX_ERRORS) {
@@ -123,10 +133,12 @@ public final class LoadErrors {
     }
 
     /**
-     * For a failure of the player's source: each try of a load that failed since the video last played, or since it was prepared when it
-     * hasn't, oldest first, as {load, error, ms (how long the try took), endAgoMs (how long before now it ended)}. ExoPlayer tries a load
-     * again after a while: each try is one. R71TW3F4 #1-#13: a read that timed out every 40 s, 13 times, and nothing told which load
-     * hung nor how its tries went. Null for none.
+     * For a failure of the player's source, and a stall (see FormatAttempts#addStallDetails): each try of a load that failed since the
+     * video last played, or since it was prepared when it hasn't, oldest first, as {load, error, ms (how long the try took), endAgoMs
+     * (how long before now it ended), host (its server's, when known), server (that host's number among the video's, when it has one)}.
+     * ExoPlayer tries a load again after a while: each try is one. R71TW3F4 #1-#13: a read that timed out every 40 s, 13 times, and
+     * nothing told which load hung nor how its tries went. Z16EV9TS #2, #3: eight segment openings timed out in TLS at 8.0 s each, and
+     * the stalls' records had neither the errors nor their servers. Null for none. On the player's thread.
      */
     @Nullable
     public static synchronized JSONArray describeSincePlay() {
@@ -145,6 +157,16 @@ public final class LoadErrors {
                 item.put("error", error.error);
                 item.put("ms", Math.max(0, error.endMs - error.startMs));
                 item.put("endAgoMs", Math.max(0, now - error.endMs));
+
+                if (error.host != null) {
+                    int server = FormatAttempts.getHostNumber(error.host);
+                    item.put("host", error.host);
+
+                    if (server > 0) {
+                        item.put("server", server);
+                    }
+                }
+
                 result.put(item);
             }
         } catch (JSONException e) {
@@ -199,6 +221,33 @@ public final class LoadErrors {
         int open = told != null && told.endsWith(")") ? told.lastIndexOf('(') : -1;
 
         return open >= 0 ? told.substring(open + 1, told.length() - 1) : null;
+    }
+
+    /**
+     * Of a load's failure, the host of the server its request went to: the request's own (see HttpDataSourceException#dataSpec), or
+     * the one a SABR server's message was told with (see SabrStreamError#getHost). Null for neither. Never the query: the host alone.
+     */
+    @Nullable
+    private static String serverOf(@Nullable Throwable error) {
+        for (Throwable cause = error; cause != null; cause = cause.getCause()) {
+            if (cause instanceof HttpDataSourceException) {
+                DataSpec dataSpec = ((HttpDataSourceException) cause).dataSpec;
+
+                if (dataSpec != null && dataSpec.uri != null && dataSpec.uri.getHost() != null) {
+                    return dataSpec.uri.getHost();
+                }
+            }
+
+            if (cause instanceof SabrStreamError && ((SabrStreamError) cause).getHost() != null) {
+                return ((SabrStreamError) cause).getHost();
+            }
+
+            if (cause.getCause() == cause) {
+                break;
+            }
+        }
+
+        return null;
     }
 
     /**

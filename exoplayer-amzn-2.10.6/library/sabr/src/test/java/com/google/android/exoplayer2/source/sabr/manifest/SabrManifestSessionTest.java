@@ -100,6 +100,52 @@ public class SabrManifestSessionTest {
         assertEquals(1, manifest.getSessionId());
     }
 
+    /**
+     * YB67TAES #2: a crawl's record said a session was asked for, and nothing said why none came. The reason is told (see
+     * SabrManifest.SessionRenewalListener), not for one that's swapped in.
+     */
+    @Test
+    public void aRenewalThatIsntSwappedInTellsWhy() {
+        java.util.List<String> told = new java.util.ArrayList<>();
+        SabrManifest.setSessionRenewalListener(told::add);
+
+        try {
+            SabrManifest noSession = new SabrManifestParser().parse(formatInfo());
+            noSession.setSessionRefresher((token, callback) -> callback.onSession(null));
+            assertTrue(noSession.requestSessionRenewal(0));
+            assertEquals(Collections.singletonList(SabrManifest.RENEWAL_NONE_CAME), told);
+
+            // The fetch couldn't be started: none came either, and none was asked for
+            told.clear();
+            SabrManifest noStart = new SabrManifestParser().parse(formatInfo());
+            noStart.setSessionRefresher((token, callback) -> {
+                throw new IllegalStateException("test");
+            });
+            assertFalse(noStart.requestSessionRenewal(0));
+            assertEquals(Collections.singletonList(SabrManifest.RENEWAL_NONE_CAME), told);
+
+            // Another session was swapped in before the one asked for came
+            told.clear();
+            SabrManifest late = new SabrManifestParser().parse(formatInfo());
+            SabrManifest.SessionCallback[] pending = new SabrManifest.SessionCallback[1];
+            late.setSessionRefresher((token, callback) -> pending[0] = callback);
+            assertTrue(late.requestSessionRenewal(0));
+            late.refreshSession("https://media.example/videoplayback?n=3", "Cg==", null);
+            assertFalse(pending[0].onSession(new SabrSession("https://media.example/videoplayback?n=2", "Cg==", null,
+                    late.getClientInfo(), Collections.emptySet())));
+            assertEquals(Collections.singletonList(SabrManifest.RENEWAL_CAME_LATE), told);
+
+            told.clear();
+            SabrManifest renewed = new SabrManifestParser().parse(formatInfo());
+            renewed.setSessionRefresher((token, callback) -> callback.onSession(new SabrSession(
+                    "https://media.example/videoplayback?n=2", "Cg==", null, renewed.getClientInfo(), Collections.emptySet())));
+            assertTrue(renewed.requestSessionRenewal(0));
+            assertEquals(Collections.emptyList(), told);
+        } finally {
+            SabrManifest.setSessionRenewalListener(null);
+        }
+    }
+
     @Test
     public void theRequestSaysHowItsSessionCame() {
         assertEquals("init, video none, audio none, selected none, session 2 (server-asked)",

@@ -105,6 +105,20 @@ public final class LastState {
      */
     @VisibleForTesting
     static Executor sWriter = newWriter();
+    /**
+     * The memory's summary (see ProcessMemory#summarize), taken on the writer's thread for a summarized save (see #write)
+     */
+    @VisibleForTesting
+    static MemorySummary sMemorySummary = ProcessMemory::summarize;
+
+    /**
+     * The process's memory by kind, in MB, null when it can't be read
+     */
+    @VisibleForTesting
+    interface MemorySummary {
+        @Nullable
+        JSONObject summarize();
+    }
 
     interface PidSource {
         int get();
@@ -118,6 +132,7 @@ public final class LastState {
      */
     public static void onProcessStart(Application app) {
         app.registerActivityLifecycleCallbacks(new ActivityCallbacks(app));
+        BackgroundWork.install(app);
         save(app);
         // The process before's last record is read before this one writes its own
         BlackBox.init(app);
@@ -164,8 +179,18 @@ public final class LastState {
     }
 
     public static void onServiceStarted(Context context, String service) {
+        BackgroundWork.onComponent("service " + service);
         sServices.add(service);
         save(context);
+    }
+
+    /**
+     * A background worker began or ended (see BackgroundWork): saved with the ones running and the last one's heap, and the memory's
+     * summary (see ProcessMemory#summarize), so an exit of a process that showed no screen tells what ran in it and where its memory
+     * was. On the main thread.
+     */
+    static void onBackgroundWork(Context context) {
+        save(context, true);
     }
 
     public static void onServiceStopped(Context context, String service) {
@@ -260,6 +285,8 @@ public final class LastState {
                 state.put("startReason", sStartReason);
             }
 
+            // What started the process, the workers running and the last one's heap: a process with no screen has nothing else to tell
+            BackgroundWork.addTo(state);
             sBase = state.toString();
             putDynamic(context, state);
             Context app = context.getApplicationContext();
@@ -313,7 +340,7 @@ public final class LastState {
             ProcessMemory.putUsage(state);
 
             if (isSummarized) {
-                JSONObject memory = ProcessMemory.summarize();
+                JSONObject memory = sMemorySummary.summarize();
 
                 if (memory != null) {
                     state.put("memory", memory);
@@ -534,6 +561,8 @@ public final class LastState {
 
         @Override
         public void onActivityCreated(@NonNull Activity activity, @Nullable Bundle savedInstanceState) {
+            // The process's first component is what it was started for (see BackgroundWork#onComponent)
+            BackgroundWork.onComponent("activity " + activity.getClass().getSimpleName());
         }
 
         @Override
@@ -585,6 +614,8 @@ public final class LastState {
         sClock = SystemClock::elapsedRealtime;
         sWallClock = System::currentTimeMillis;
         sPid = Process::myPid;
+        sMemorySummary = ProcessMemory::summarize;
+        BackgroundWork.resetForTesting();
         // A test reads what was saved right after
         sWriter = Runnable::run;
         getPrefs(context).edit().clear().commit();

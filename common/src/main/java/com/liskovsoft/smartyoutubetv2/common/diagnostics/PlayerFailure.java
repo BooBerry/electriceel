@@ -559,6 +559,13 @@ public final class PlayerFailure {
                     putOpt(item, "error", scrub(attempt.error));
                     // It couldn't connect, e.g. "refused": the network's, not the client's
                     putOpt(item, "connectionError", attempt.connectionError);
+                    // Refused for the viewer's age (see ErrorFixerController#getLastingCause, age_gated_*): which client said so. Of
+                    // 21ex9zU6iWg, ten clients said it isn't available in the country and WEB_EMBED that it's age-restricted, and the
+                    // record didn't tell where the age gate came from.
+                    putOpt(item, "ageGated", attempt.ageGated ? true : null);
+                    // Not played in the request's country (see ErrorFixerController#getLastingCause, region_blocked_*, and
+                    // age_gated_region_blocked_* when both): which client's answer said so
+                    putOpt(item, "regionBlocked", attempt.regionBlocked ? true : null);
                     attempts.put(item);
                 }
 

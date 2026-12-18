@@ -82,12 +82,14 @@ public final class StartPlaybackCheck {
   }
 
   /**
-   * The load control was asked (see DefaultLoadControl#shouldStartPlayback).
+   * The load control was asked (see DefaultLoadControl#shouldStartPlayback). Told again by a load
+   * control that wraps it and needs another duration (the app's, for a live stream's start): the
+   * last one told is the check's.
    *
    * @param playoutBufferedUs the buffered duration at the playback speed.
    * @param neededUs the duration it needs to start.
    */
-  /* package */ static void onLoadControl(long playoutBufferedUs, long neededUs) {
+  public static void onLoadControl(long playoutBufferedUs, long neededUs) {
     pendingPlayoutBufferedUs = playoutBufferedUs;
     pendingNeededUs = neededUs;
   }

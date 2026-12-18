@@ -707,6 +707,8 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     private void createPlayer() {
         // Use default or pass your bandwidthMeter here: bandwidthMeter = new DefaultBandwidthMeter.Builder(getContext()).build()
         DefaultTrackSelector trackSelector = new RestoreTrackSelector(new AdaptiveTrackSelection.Factory());
+        // The surface this player is made for (made again when the mirror or a rotation swaps it): no tunneling in a TextureView
+        mExoPlayerController.setTextureView(isTextureView());
         mExoPlayerController.setTrackSelector(trackSelector);
 
         CustomOverridesRenderersFactory renderersFactory = new CustomOverridesRenderersFactory(getContext());
@@ -2273,6 +2275,11 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
     private LeanbackActivity getLeanbackActivity() {
         return (LeanbackActivity) getActivity();
+    }
+
+    @Override
+    public void releaseVideoDecoderOnReset() {
+        mExoPlayerController.releaseVideoDecoderOnReset();
     }
 
     /**

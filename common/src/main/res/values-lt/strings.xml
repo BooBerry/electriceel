@@ -202,6 +202,7 @@
     <string name="msg_applying">Pritaikoma %s…</string>
     <string name="msg_done">Atlikta</string>
     <string name="msg_live_no_media">%s neturi kuo paleisti šios tiesioginės transliacijos. Bandomas kitas klientas…</string>
+    <string name="msg_live_head_switch">Tiesioginės transliacijos serveris neatsakė: %s. Bandomas kitas klientas…</string>
     <string name="msg_live_head_wait">Tiesioginė transliacija dabar nesiunčia vaizdo. Laukiama…</string>
     <string name="msg_live_no_rewind">Šios tiesioginės transliacijos negalima atsukti atgal</string>
     <string name="msg_subtitles_original_for_video">Išversti subtitrai neįsikėlė, todėl šiam vaizdo įrašui rodomi originalūs.</string>
@@ -367,6 +368,7 @@
     <string name="msg_player_error">Įvyko grotuvo klaida \„%s\“. Atkūrimas paleidžiamas iš naujo…</string>
     <string name="msg_device_refuses_audio">Įrenginys atsisako leisti garsą. Norėdami tai ištaisyti, paleiskite įrenginį iš naujo.</string>
     <string name="msg_attestation_sign_in">„YouTube“ sustabdė šį vaizdo įrašą visuose klientuose, kad patikrintų, ar nesate robotas. Prisijunkite, kad jį atkurtumėte.</string>
+    <string name="msg_protected_media">Šis vaizdo įrašas apsaugotas DRM ir šioje programėlėje jo atkurti negalima.</string>
     <string name="msg_refused_on_every_client">„YouTube“ atmetė šį vaizdo įrašą visuose išbandytuose klientuose: %s. Bandykite vėliau.</string>
     <string name="msg_servers_unreachable">Šio vaizdo įrašo serveriai dabar nepasiekiami iš šio tinklo. Bandoma iš naujo…</string>
     <string name="msg_too_slow_for_format">Ryšys (%s) per lėtas pasirinktai kokybei. Pasirinkite žemesnę, kad jį atkurtumėte.</string>

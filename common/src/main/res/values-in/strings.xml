@@ -211,6 +211,7 @@
   <string name="msg_applying">Menerapkan %s…</string>
   <string name="msg_done">Selesai</string>
   <string name="msg_live_no_media">%s tidak punya apa pun untuk memutar live stream ini. Mencoba klien lain…</string>
+  <string name="msg_live_head_switch">Server live stream tidak menjawab: %s. Mencoba klien lain…</string>
   <string name="msg_live_head_wait">Siaran langsung sedang tidak mengirim video. Menunggu…</string>
   <string name="msg_live_no_rewind">Siaran langsung ini tidak bisa diputar mundur</string>
   <string name="msg_subtitles_original_for_video">Subtitle terjemahan tidak termuat, jadi subtitle asli ditampilkan untuk video ini.</string>
@@ -369,6 +370,7 @@
   <string name="msg_player_error">Terjadi eror pemutar %s. Memulai ulang pemutaran…</string>
   <string name="msg_device_refuses_audio">Perangkat menolak memutar suara. Mulai ulang perangkat untuk memperbaikinya.</string>
   <string name="msg_attestation_sign_in">YouTube menghentikan video ini di semua klien untuk memeriksa bahwa Anda bukan bot. Masuk untuk memutarnya.</string>
+  <string name="msg_protected_media">Video ini dilindungi DRM dan tidak dapat diputar di aplikasi ini.</string>
   <string name="msg_refused_on_every_client">YouTube menolak video ini di semua klien yang dicoba: %s. Coba lagi nanti.</string>
   <string name="msg_servers_unreachable">Server video ini sedang tidak dapat dijangkau dari jaringan ini. Mencoba lagi…</string>
   <string name="msg_too_slow_for_format">Koneksi (%s) terlalu lambat untuk kualitas yang dipilih. Pilih yang lebih rendah untuk memutarnya.</string>

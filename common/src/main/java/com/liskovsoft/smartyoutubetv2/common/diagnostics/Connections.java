@@ -12,6 +12,7 @@ import com.google.android.exoplayer2.C;
 import com.google.android.exoplayer2.Format;
 import com.google.android.exoplayer2.ext.cronet.CronetDataSource;
 import com.google.android.exoplayer2.source.chunk.Chunk;
+import com.google.android.exoplayer2.source.sabr.GoogleVideoHosts;
 import com.google.android.exoplayer2.upstream.DataSource;
 import com.google.android.exoplayer2.upstream.DataSpec;
 import com.google.android.exoplayer2.upstream.DefaultHttpDataSource;
@@ -41,7 +42,9 @@ import java.net.UnknownHostException;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -51,6 +54,9 @@ import javax.net.ssl.SSLException;
 import okhttp3.Call;
 import okhttp3.EventListener;
 import okhttp3.Protocol;
+
+import org.json.JSONException;
+import org.json.JSONObject;
 
 import org.chromium.net.CronetException;
 import org.chromium.net.NetworkException;
@@ -152,6 +158,84 @@ public final class Connections {
      * When the player was last prepared with a source, in the clock's time, -1 for not yet (see getLookup)
      */
     private static long sPreparedMs = -1;
+    /**
+     * A new connection to a media server that took this many times the device's usual connect or more, and SLOW_CONNECT_MIN_MS or
+     * more, is a slow one (see #onMediaConnect): its stream goes to its next host (see the app's CrawlCutDataSource#leaveSlowHost).
+     * F5D7BVNY: the servers that crawled in the evenings took 211-646 ms to connect to, the fast ones 25-130 ms the same minute, and
+     * 13 of the 14 starts with such a connect took 2 s or more (median 5.2 s, up to 19.0 s).
+     */
+    @VisibleForTesting
+    static final int SLOW_CONNECT_RATIO = 3;
+    @VisibleForTesting
+    static final long SLOW_CONNECT_MIN_MS = 200;
+    /**
+     * The device's usual connect is the median of its last media connects, this many at most, and none with fewer than
+     * MIN_USUAL_CONNECTS: a VPN's are all several hundred ms (4PPT8PRE: 165-586 ms), and none of them is slow for it
+     */
+    @VisibleForTesting
+    static final int MAX_USUAL_CONNECTS = 16;
+    @VisibleForTesting
+    static final int MIN_USUAL_CONNECTS = 5;
+    /**
+     * A slow connect is taken by a request made on it this long after it at most (see #takeSlowConnectMs): later, it's of a
+     * connection whose requests are over
+     */
+    @VisibleForTesting
+    static final long SLOW_CONNECT_TAKEN_MS = 10_000;
+    /**
+     * A media network slow to connect to again this long after its last slow connect at most is slow for now, not once (see
+     * #isSlowConnectRepeated): as long as a network left stays skipped (see GoogleVideoHosts)
+     */
+    @VisibleForTesting
+    static final long SLOW_NETWORK_WINDOW_MS = 30 * 60_000;
+    /**
+     * By media network (see GoogleVideoHosts#getNetwork), when a new connection to it was last slow to connect, in the clock's time
+     */
+    private static final Map<String, Long> sSlowNetworks = new HashMap<>();
+    /**
+     * How long the last new connections to media servers took to connect, oldest first (see MAX_USUAL_CONNECTS), in this process
+     */
+    private static final ArrayDeque<Long> sMediaConnects = new ArrayDeque<>();
+    /**
+     * Of the first new connection to a media server since the player was prepared: how long it took to connect, -1 for none yet (the
+     * requests went on connections kept, or none connected)
+     */
+    private static long sFirstMediaConnectMs = -1;
+    /**
+     * The last slow connect, not taken yet (see #takeSlowConnectMs), and the last one since the player was prepared, for a stall's
+     * record (see #addMediaConnectDetails): null for none
+     */
+    @Nullable
+    private static SlowConnect sSlowConnect;
+    @Nullable
+    private static SlowConnect sToldSlowConnect;
+
+    /**
+     * A new connection to a media server that was slow to connect (see SLOW_CONNECT_RATIO)
+     */
+    private static final class SlowConnect {
+        final String host;
+        final long connectMs;
+        final long usualMs;
+        final long atMs;
+        /**
+         * Its network was slow to connect to before, in the last SLOW_NETWORK_WINDOW_MS: slow for now, not once
+         */
+        final boolean isRepeated;
+        /**
+         * Whether its stream went to its next host for it, null till a request on it says (see #onSlowConnectMove)
+         */
+        @Nullable
+        Boolean isMoved;
+
+        SlowConnect(String host, long connectMs, long usualMs, long atMs, boolean isRepeated) {
+            this.host = host;
+            this.connectMs = connectMs;
+            this.usualMs = usualMs;
+            this.atMs = atMs;
+            this.isRepeated = isRepeated;
+        }
+    }
 
     /**
      * What the player's new connections since it was prepared say of their name's lookup (see getLookup)
@@ -218,6 +302,10 @@ public final class Connections {
          */
         @Nullable
         String networkHistory;
+        /**
+         * Of one to a media server that was slow to connect (see #onMediaConnect): the device's usual connect then, -1 for another
+         */
+        long slowUsualMs = -1;
         /**
          * What it agreed on with the server, once connected: e.g. HTTP/1.1, where a response closed before its end loses the connection
          */
@@ -286,6 +374,11 @@ public final class Connections {
 
             if (isPooled) {
                 parts.add(POOLED);
+            }
+
+            // Several times the device's usual connect (see #onMediaConnect): its stream goes to its next host for it
+            if (slowUsualMs >= 0) {
+                parts.add("slow (usual " + slowUsualMs + " ms)");
             }
 
             if (protocol != null) {
@@ -542,6 +635,8 @@ public final class Connections {
             if (connection != null) {
                 setProtocol(connection, protocol);
                 endAttempt(connection, inetSocketAddress, null);
+                // Its dead ends count: from its first address tried to this one connected
+                onMediaConnect(connection, call.request().url().host());
             }
 
             // A slow path's: the requests after it wait longer for their answers, and keep their connection (see AdaptiveReadTimeout)
@@ -625,6 +720,158 @@ public final class Connections {
      */
     public static synchronized void onPrepare() {
         sPreparedMs = sClock.now();
+        sFirstMediaConnectMs = -1;
+        sToldSlowConnect = null;
+    }
+
+    /**
+     * A new connection of OkHttp's connected: from its first address tried to now
+     */
+    private static synchronized void onMediaConnect(Connection connection, @Nullable String host) {
+        if (connection.attempts.isEmpty()) {
+            return;
+        }
+
+        long nowMs = sClock.now();
+        long usualMs = onMediaConnect(host, nowMs - connection.attempts.get(0).startMs, nowMs);
+
+        if (usualMs >= 0) {
+            connection.slowUsualMs = usualMs;
+        }
+    }
+
+    /**
+     * A new connection to the host connected (its TLS handshake too), whatever the engine: counted toward the device's usual connect
+     * when it's a media server's (a googlevideo one's), the first since the player was prepared kept for a stall's record, and a
+     * slow one kept for the request made on it (see #takeSlowConnectMs).
+     *
+     * @return the device's usual connect when this one is slow against it (see SLOW_CONNECT_RATIO), -1 when it isn't
+     */
+    @VisibleForTesting
+    static synchronized long onMediaConnect(@Nullable String host, long connectMs, long nowMs) {
+        String network = GoogleVideoHosts.getNetwork(host);
+
+        if (host == null || connectMs < 0 || network == null) {
+            return -1;
+        }
+
+        // Before this one is counted: what it's set against
+        long usualMs = getUsualConnectMs();
+        sMediaConnects.addLast(connectMs);
+
+        if (sMediaConnects.size() > MAX_USUAL_CONNECTS) {
+            sMediaConnects.removeFirst();
+        }
+
+        if (sFirstMediaConnectMs < 0) {
+            sFirstMediaConnectMs = connectMs;
+        }
+
+        if (usualMs < 0 || connectMs < SLOW_CONNECT_MIN_MS || connectMs < usualMs * SLOW_CONNECT_RATIO) {
+            return -1;
+        }
+
+        Long lastSlowMs = sSlowNetworks.put(network, nowMs);
+        sSlowConnect = new SlowConnect(host, connectMs, usualMs, nowMs, lastSlowMs != null && nowMs - lastSlowMs <= SLOW_NETWORK_WINDOW_MS);
+        sToldSlowConnect = sSlowConnect;
+
+        return usualMs;
+    }
+
+    /**
+     * How long a new connection to a media server takes to connect on this device: the median of the last ones (see
+     * MAX_USUAL_CONNECTS), -1 with fewer than MIN_USUAL_CONNECTS
+     */
+    @VisibleForTesting
+    static synchronized long getUsualConnectMs() {
+        if (sMediaConnects.size() < MIN_USUAL_CONNECTS) {
+            return -1;
+        }
+
+        List<Long> sorted = new ArrayList<>(sMediaConnects);
+        Collections.sort(sorted);
+
+        return sorted.get(sorted.size() / 2);
+    }
+
+    /**
+     * A request was made to the host (see the app's CrawlCutDataSource#leaveSlowHost): the new connection to it that was slow to
+     * connect in the last SLOW_CONNECT_TAKEN_MS, how long it took. Once: the next request to the host has none. -1 for none.
+     */
+    public static synchronized long takeSlowConnectMs(@Nullable String host) {
+        SlowConnect slow = sSlowConnect;
+
+        if (slow == null || host == null || !slow.host.equalsIgnoreCase(host)) {
+            return -1;
+        }
+
+        sSlowConnect = null;
+
+        return sClock.now() - slow.atMs <= SLOW_CONNECT_TAKEN_MS ? slow.connectMs : -1;
+    }
+
+    /**
+     * The last slow connect was to the host, and its network had been slow to connect to before, in the SLOW_NETWORK_WINDOW_MS before
+     * it: its server is slow for now, and is left for the next videos too (see the app's CrawlCutDataSource#leaveSlowHost). A first one
+     * may be a lost packet's: only the stream it was of leaves the host.
+     */
+    public static synchronized boolean isSlowConnectRepeated(@Nullable String host) {
+        SlowConnect told = sToldSlowConnect;
+
+        return told != null && host != null && told.host.equalsIgnoreCase(host) && told.isRepeated;
+    }
+
+    /**
+     * The stream of a request made on a connection slow to connect went to its next host, or had none to go to (see the app's
+     * CrawlCutDataSource#leaveSlowHost): told with the slow connect in a stall's record
+     */
+    public static synchronized void onSlowConnectMove(@Nullable String host, long connectMs, boolean isMoved) {
+        SlowConnect told = sToldSlowConnect;
+
+        if (told != null && told.host.equalsIgnoreCase(String.valueOf(host)) && told.connectMs == connectMs) {
+            told.isMoved = isMoved;
+        }
+    }
+
+    /**
+     * For a stall (see FormatAttempts#addStallDetails): firstMediaConnectMs, how long the first new connection to a media server took
+     * to connect since the player was prepared; usualMediaConnectMs, the device's usual one (see #getUsualConnectMs); and slowConnect,
+     * the last one since then that took several times the usual, as {ms, usualMs, server (its number among the video's, null when not
+     * known), agoMs, repeated (its network was slow to connect to before, in the last SLOW_NETWORK_WINDOW_MS), moved (whether its
+     * stream went to its next host for it, null when no request said)}. Each only when known: a
+     * player whose requests went on connections kept has no first connect. F5D7BVNY's stalls couldn't be set against its servers'
+     * connects (211-646 ms on the slow ones), which only its starts' rows had. On the player's thread.
+     */
+    public static synchronized void addMediaConnectDetails(PlayerFailure failure) {
+        long usualMs = getUsualConnectMs();
+
+        if (sFirstMediaConnectMs >= 0) {
+            failure.detail("firstMediaConnectMs", sFirstMediaConnectMs);
+        }
+
+        if (usualMs >= 0) {
+            failure.detail("usualMediaConnectMs", usualMs);
+        }
+
+        SlowConnect slow = sToldSlowConnect;
+
+        if (slow == null) {
+            return;
+        }
+
+        try {
+            int server = FormatAttempts.getHostNumber(slow.host);
+            JSONObject item = new JSONObject();
+            item.put("ms", slow.connectMs);
+            item.put("usualMs", slow.usualMs);
+            item.put("server", server > 0 ? server : JSONObject.NULL);
+            item.put("agoMs", Math.max(0, sClock.now() - slow.atMs));
+            item.put("repeated", slow.isRepeated);
+            item.put("moved", slow.isMoved != null ? slow.isMoved : JSONObject.NULL);
+            failure.detail("slowConnect", item);
+        } catch (JSONException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     /**
@@ -895,6 +1142,8 @@ public final class Connections {
                         if (connectMs >= 0) {
                             // A slow path's: the requests after it wait longer for their answers (see AdaptiveReadTimeout)
                             AdaptiveReadTimeout.onConnected(connectMs);
+                            // Counted against its server when it's several times the device's usual (see #takeSlowConnectMs)
+                            onMediaConnect(dataSpec.uri.getHost(), connectMs, sClock.now());
                         }
                     }
 
@@ -1063,6 +1312,15 @@ public final class Connections {
         if (failure != null) {
             timings = timings != null ? timings + ", " + failure : failure;
         }
+
+        // A new connection of its own, connected: counted against its server when it's several times the device's usual (see
+        // #takeSlowConnectMs). Told once the request ended: its stream's next request takes it.
+        long connectMs = metrics.getSocketReused() ? -1 : between(metrics.getConnectStart(), metrics.getConnectEnd());
+
+        if (connectMs >= 0) {
+            onMediaConnect(Uri.parse(url).getHost(), connectMs, sClock.now());
+        }
+
         Date madeAt = metrics.getRequestStart();
 
         if (timings != null) {
@@ -1437,8 +1695,11 @@ public final class Connections {
             String held = describeHeldBody(request, toMs);
 
             if (endMs - request.startMs >= MIN_RESPONSE_MS || isFailed && endMs >= request.startMs || held != null) {
-                String detail = describeRequest(request.load, request.networkHistory, request.timings, isGoing,
-                        isGoing ? null : request.failure);
+                // Of an opening: its server's number among the video's, as a connection's row has (CVA62TES, Z16EV9TS: Cronet's
+                // "chunk, timed out" rows didn't say on which server). A response's connection has a row of its own.
+                String host = request.url != null ? Uri.parse(request.url).getHost() : null;
+                String detail = describeRequest(request.load, FormatAttempts.getHostNumber(host), request.networkHistory, request.timings,
+                        isGoing, isGoing ? null : request.failure);
                 result.add(new VideoStart.Stage(name, held == null ? detail : detail != null ? detail + ", " + held : held, 1,
                         request.startMs, held != null ? Math.min(request.bodyEndMs, toMs) : endMs));
             }
@@ -1467,19 +1728,25 @@ public final class Connections {
 
     /**
      * E.g. "audio init chunk", "audio init chunk, still going", "video chunk, timed out", "video chunk, cancelled", "still going" (its
-     * load not known), "audio init chunk, DNS 2 ms, connect 70 ms (TLS 45 ms), h2, response 230 ms" (Cronet's). Null for nothing known.
+     * load not known), "audio init chunk, DNS 2 ms, connect 70 ms (TLS 45 ms), h2, response 230 ms" (Cronet's), "video chunk, server 2,
+     * timed out". Null for nothing known.
      *
+     * @param hostNumber of its server among the video's (see FormatAttempts#getHostNumber), -1 for one not known
      * @param networkHistory what its server's media network did before (see MediaNetworks), null for nothing kept
      * @param timings where its time went (see describeTimings), null for not known
      * @param failure why its answer didn't come, e.g. "timed out", null for one that came or waits
      */
     @Nullable
-    private static String describeRequest(@Nullable String load, @Nullable String networkHistory, @Nullable String timings,
-                                          boolean isGoing, @Nullable String failure) {
-        List<String> parts = new ArrayList<>(4);
+    private static String describeRequest(@Nullable String load, int hostNumber, @Nullable String networkHistory,
+                                          @Nullable String timings, boolean isGoing, @Nullable String failure) {
+        List<String> parts = new ArrayList<>(5);
 
         if (load != null) {
             parts.add(load);
+        }
+
+        if (hostNumber > 0) {
+            parts.add("server " + hostNumber);
         }
 
         if (networkHistory != null) {
@@ -1556,6 +1823,11 @@ public final class Connections {
     @VisibleForTesting
     public static synchronized void resetForTesting() {
         sPreparedMs = -1;
+        sMediaConnects.clear();
+        sSlowNetworks.clear();
+        sFirstMediaConnectMs = -1;
+        sSlowConnect = null;
+        sToldSlowConnect = null;
         sConnections.clear();
         sResponses.clear();
         sOpenings.clear();

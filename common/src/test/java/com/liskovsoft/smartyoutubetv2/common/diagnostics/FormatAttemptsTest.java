@@ -785,6 +785,131 @@ public class FormatAttemptsTest {
     }
 
     /**
+     * 2B79Y46J #2: 3 stalls of 3.1 s in all over 16m29s played lowered the video a size. The stalls a health check counts are the ones
+     * that began in the format's last minutes of playing: the time it didn't play (stalled, paused) isn't in the window.
+     */
+    @Test
+    public void stallsAreCountedOverTheLastMinutesPlayed() {
+        long[] now = {1_000_000};
+        FormatAttempts.sClock = () -> now[0];
+        FormatAttempts.onNewVideo(getContext(), "SHH5nJxzF9s");
+        FormatAttempts.onTracks(VP9_4K, FormatItem.AUDIO_HQ_MP4A);
+        FormatAttempts.onPlaying(true);
+        now[0] += 60_000;
+
+        // Stalled 1 s after 1 min played, and 1.7 s after 7 min
+        FormatAttempts.onBuffering();
+        now[0] += 1_000;
+        FormatAttempts.onPlaying(true);
+        now[0] += 360_000;
+        FormatAttempts.onBuffering();
+        now[0] += 1_700;
+        FormatAttempts.onPlaying(true);
+        // Paused an hour: not time played
+        now[0] += 120_000;
+        FormatAttempts.onPaused();
+        now[0] += 3_600_000;
+        FormatAttempts.onPlaying(true);
+        now[0] += 120_000;
+
+        // 11 min played: the first stall is 10 min back, the second 4 min
+        assertEquals(2, FormatAttempts.getStalls());
+        assertEquals(1, FormatAttempts.getStallsWithin(5 * 60_000));
+        assertEquals(1_700, FormatAttempts.getStallMsWithin(5 * 60_000));
+        assertEquals(2, FormatAttempts.getStallsWithin(15 * 60_000));
+        assertEquals(2_700, FormatAttempts.getStallMsWithin(15 * 60_000));
+
+        // One going on counts with what it has lasted
+        FormatAttempts.onBuffering();
+        now[0] += 400;
+
+        assertEquals(2, FormatAttempts.getStallsWithin(5 * 60_000));
+        assertEquals(2_100, FormatAttempts.getStallMsWithin(5 * 60_000));
+    }
+
+    /**
+     * A stall paused in and played again while it still buffers is one stall of the window, with all it lasted
+     */
+    @Test
+    public void aStallPausedInIsOneOfTheWindow() {
+        long[] now = {1_000_000};
+        FormatAttempts.sClock = () -> now[0];
+        FormatAttempts.onNewVideo(getContext(), "video");
+        FormatAttempts.onTracks(VP9_4K, FormatItem.AUDIO_HQ_MP4A);
+        FormatAttempts.onPlaying(true);
+        now[0] += 10_000;
+
+        FormatAttempts.onBuffering();
+        now[0] += 500;
+        FormatAttempts.onPausedInBuffering();
+        now[0] += 800;
+        FormatAttempts.onBuffering();
+        now[0] += 2_300;
+        FormatAttempts.onPlaying(true);
+
+        assertEquals(1, FormatAttempts.getStallsWithin(5 * 60_000));
+        assertEquals(2_800, FormatAttempts.getStallMsWithin(5 * 60_000));
+    }
+
+    /**
+     * 2B79Y46J #2: the user skipped +90 s, then paused and played twice while it buffered, the last time 4.1 s after the skip: told
+     * buffering again past the 2 s a seek's buffering was given, it was counted as the play's third stall. A seek's buffering goes on
+     * till it plays again. A buffering that cuts off the playing after that is a stall.
+     */
+    @Test
+    public void aSeeksBufferingPausedAndPlayedInIsNotAStall() {
+        long[] now = {1_000_000};
+        FormatAttempts.sClock = () -> now[0];
+        FormatAttempts.onNewVideo(getContext(), "SHH5nJxzF9s");
+        FormatAttempts.onTracks(VP9_4K, FormatItem.AUDIO_HQ_MP4A);
+        FormatAttempts.onPlaying(true);
+        now[0] += 60_000;
+
+        FormatAttempts.onSeek();
+        FormatAttempts.onBuffering();
+        now[0] += 600;
+        FormatAttempts.onPausedInBuffering();
+        now[0] += 900;
+        FormatAttempts.onBuffering(); // played again 1.5 s after the seek
+        now[0] += 1_700;
+        FormatAttempts.onPausedInBuffering();
+        now[0] += 900;
+        FormatAttempts.onBuffering(); // and 4.1 s after it
+
+        assertFalse(FormatAttempts.isStalling());
+        assertEquals(0, FormatAttempts.getStalls());
+
+        now[0] += 700;
+        FormatAttempts.onPlaying(true);
+        now[0] += 30_000;
+        FormatAttempts.onBuffering();
+
+        assertTrue(FormatAttempts.isStalling());
+        assertEquals(1, FormatAttempts.getStalls());
+    }
+
+    /**
+     * Sent elsewhere inside what's buffered, it plays on and nothing tells it plays again: a buffering that cuts it off later is a
+     * stall all the same
+     */
+    @Test
+    public void aStallAfterASeekThatPlayedOnIsCounted() {
+        long[] now = {1_000_000};
+        FormatAttempts.sClock = () -> now[0];
+        FormatAttempts.onNewVideo(getContext(), "video");
+        FormatAttempts.onTracks(VP9_4K, FormatItem.AUDIO_HQ_MP4A);
+        FormatAttempts.onPlaying(true);
+        now[0] += 60_000;
+
+        FormatAttempts.onSeek();
+        now[0] += 30_000;
+        FormatAttempts.onBuffering();
+
+        assertTrue(FormatAttempts.isStalling());
+        assertEquals(1, FormatAttempts.getStalls());
+    }
+
+    /**
      * 6BX0H5B1 kdzde6WEifE: a SABR live stream's head waits brought no media, each with the bounds its request guessed, and its stall
      * read "loaded 5000 ahead" on both tracks with 0 video input buffers. Each track's last load with media is told, and the head waits
      * since.
@@ -887,6 +1012,127 @@ public class FormatAttemptsTest {
 
         JSONObject cut = mLog.readAll().get(0).getJSONObject("details").getJSONArray("crawlCuts").getJSONObject(0);
         assertEquals("asked", cut.getString("sessionRenewal"));
+    }
+
+    /**
+     * YB67TAES #2: "sessionRenewal: asked" 20.5 s before its stall, and nothing said whether the new session ever came. The cut that
+     * asked tells when it was first seen in use, and none so far till then.
+     */
+    @Test
+    public void aCrawlCutThatAskedTellsWhenTheNewSessionCame() throws Exception {
+        long[] now = {1_000_000};
+        FormatAttempts.sClock = () -> now[0];
+        FormatAttempts.onNewVideo(getContext(), "Jut4AoC40F4");
+        FormatAttempts.onTracks(VP9_4K, FormatItem.AUDIO_HQ_MP4A);
+        FormatAttempts.onRequest("rr3---sn-test.googlevideo.com");
+        FormatAttempts.onCrawlCut("video chunk", 338, 23_900, "rr3---sn-test.googlevideo.com", null);
+        FormatAttempts.onCrawlCut("video chunk", 1_110, 23_900, "rr3---sn-test.googlevideo.com", "asked");
+        now[0] += 20_500;
+
+        PlayerFailure pending = PlayerFailure.create(getContext(), PlayerFailure.KIND_STALL);
+        FormatAttempts.addStallDetails(pending, 479_100);
+        pending.record();
+        JSONArray cuts = mLog.readAll().get(0).getJSONObject("details").getJSONArray("crawlCuts");
+        // The first cut asked for none
+        assertFalse(cuts.getJSONObject(0).has("sessionCameMs"));
+        assertTrue("none so far", cuts.getJSONObject(1).isNull("sessionCameMs"));
+        assertEquals(20_500, cuts.getJSONObject(1).getLong("agoMs"));
+
+        FormatAttempts.onSessionRenewed(21_300);
+        PlayerFailure came = PlayerFailure.create(getContext(), PlayerFailure.KIND_STALL);
+        FormatAttempts.addStallDetails(came, 479_100);
+        came.record();
+        cuts = mLog.readAll().get(1).getJSONObject("details").getJSONArray("crawlCuts");
+        assertEquals(21_300, cuts.getJSONObject(1).getLong("sessionCameMs"));
+        assertFalse(cuts.getJSONObject(0).has("sessionCameMs"));
+    }
+
+    /**
+     * YB67TAES #2: a session was asked for 20.5 s before the stall, and nothing said why none came. The stream's reason is told with the
+     * cut that asked (see SabrManifest.SessionRenewalListener).
+     */
+    @Test
+    public void aCrawlCutThatAskedTellsWhyNoSessionCame() throws Exception {
+        FormatAttempts.onNewVideo(getContext(), "Jut4AoC40F4");
+        FormatAttempts.onTracks(VP9_4K, FormatItem.AUDIO_HQ_MP4A);
+        FormatAttempts.onRequest("rr3---sn-test.googlevideo.com");
+        FormatAttempts.onCrawlCut("video chunk", 338, 23_900, "rr3---sn-test.googlevideo.com", null);
+        FormatAttempts.onCrawlCut("video chunk", 1_110, 23_900, "rr3---sn-test.googlevideo.com", "asked");
+
+        FormatAttempts.onSessionRenewalFailed("none came");
+        // Another failure with no cut left that waits for one: nothing to tell it with
+        FormatAttempts.onSessionRenewalFailed("without the format 313");
+
+        PlayerFailure failure = PlayerFailure.create(getContext(), PlayerFailure.KIND_STALL);
+        FormatAttempts.addStallDetails(failure, 479_100);
+        failure.record();
+        JSONArray cuts = mLog.readAll().get(0).getJSONObject("details").getJSONArray("crawlCuts");
+        // The first cut asked for none
+        assertFalse(cuts.getJSONObject(0).has("sessionFailure"));
+        assertEquals("none came", cuts.getJSONObject(1).getString("sessionFailure"));
+        assertTrue(cuts.getJSONObject(1).isNull("sessionCameMs"));
+    }
+
+    /**
+     * What a cut was found by: over the long window whatever its gaps (a trickle), against the line's speed and not its own source's
+     * (a video's first response), and past its session's limit as the buffer ran out
+     */
+    @Test
+    public void aCrawlCutTellsHowItWasFound() throws Exception {
+        FormatAttempts.onNewVideo(getContext(), "_j-RYVVmVxs");
+        FormatAttempts.onTracks(VP9_4K, FormatItem.AUDIO_HQ_MP4A);
+        FormatAttempts.onRequest("rr1---sn-test.googlevideo.com");
+        FormatAttempts.onCrawlCut("video chunk", 640, 39_000, "rr1---sn-test.googlevideo.com", null, false, true, -1);
+        FormatAttempts.onCrawlCut("video chunk", 276, 39_000, "rr1---sn-test.googlevideo.com", "not_asked", false, true, -1);
+        FormatAttempts.onCrawlCut("video chunk", 115, 39_000, "rr1---sn-test.googlevideo.com", null, true, false, 4_200);
+
+        PlayerFailure failure = PlayerFailure.create(getContext(), PlayerFailure.KIND_STALL);
+        FormatAttempts.addStallDetails(failure, 4_000);
+        failure.record();
+
+        JSONArray cuts = mLog.readAll().get(0).getJSONObject("details").getJSONArray("crawlCuts");
+        JSONObject first = cuts.getJSONObject(0);
+        assertTrue(first.getBoolean("lineProven"));
+        assertFalse(first.has("trickle"));
+        assertFalse(first.has("bufferAheadMs"));
+        assertFalse(first.has("sessionRenewal"));
+        assertEquals("not_asked", cuts.getJSONObject(1).getString("sessionRenewal"));
+        // No session was asked for: none to come
+        assertFalse(cuts.getJSONObject(1).has("sessionCameMs"));
+        JSONObject last = cuts.getJSONObject(2);
+        assertTrue(last.getBoolean("trickle"));
+        assertFalse(last.has("lineProven"));
+        assertEquals(4_200, last.getLong("bufferAheadMs"));
+    }
+
+    /**
+     * F5D7BVNY: 55 stalls said "server 1" of each video's first, and not whether the servers that crawled were the same from video to
+     * video. A stall tells the host of each number, and the server its last segment was asked of is the one it's reloaded off.
+     */
+    @Test
+    public void aStallTellsItsServersByNumber() throws Exception {
+        FormatAttempts.onNewVideo(getContext(), "nQ4R9j_cp8Y");
+        FormatAttempts.onTracks(VP9_4K, FormatItem.AUDIO_HQ_MP4A);
+        assertEquals(null, FormatAttempts.getLastHost());
+        FormatAttempts.onRequest("rr1---sn-first.googlevideo.com");
+        FormatAttempts.onRequest("rr5---sn-second.googlevideo.com");
+        FormatAttempts.onRequest("rr1---sn-first.googlevideo.com");
+
+        PlayerFailure failure = PlayerFailure.create(getContext(), PlayerFailure.KIND_STALL);
+        FormatAttempts.addStallDetails(failure, 12_000);
+        failure.record();
+
+        JSONArray servers = mLog.readAll().get(0).getJSONObject("details").getJSONArray("servers");
+        assertEquals(2, servers.length());
+        assertEquals("rr1---sn-first.googlevideo.com", servers.getString(0));
+        assertEquals("rr5---sn-second.googlevideo.com", servers.getString(1));
+        assertEquals("rr1---sn-first.googlevideo.com", FormatAttempts.getLastHost());
+        assertEquals(2, FormatAttempts.getHostCount());
+
+        // Another video: none asked yet
+        FormatAttempts.onNewVideo(getContext(), "_j-RYVVmVxs");
+        assertEquals(null, FormatAttempts.getLastHost());
+        assertEquals(0, FormatAttempts.getHostCount());
     }
 
     /**

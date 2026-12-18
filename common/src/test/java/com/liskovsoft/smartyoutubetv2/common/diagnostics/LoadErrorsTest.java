@@ -243,6 +243,36 @@ public class LoadErrorsTest {
     }
 
     /**
+     * Z16EV9TS #2, #3: eight segment openings timed out in TLS at 8.0 s each, and the stalls' records had neither the errors nor their
+     * servers. Each try says the host its request went to, a refusal's too, and never its query.
+     */
+    @Test
+    public void aLoadErrorTellsItsHost() throws Exception {
+        FormatAttempts.resetForTesting();
+        LoadErrors.onPrepare("fuNriNPLr9o");
+        DataSpec request = new DataSpec(Uri.parse("https://rr4---sn-test.googlevideo.com/videoplayback?sig=secret&id=fuNriNPLr9o"));
+        LoadErrors.onLoadError(101_000, 109_009, C.DATA_TYPE_MEDIA, C.TRACK_TYPE_VIDEO,
+                new HttpDataSourceException(new SocketTimeoutException("timeout"), request, HttpDataSourceException.TYPE_OPEN));
+        LoadErrors.onLoadError(110_000, 110_100, C.DATA_TYPE_MEDIA, C.TRACK_TYPE_AUDIO,
+                new InvalidResponseCodeException(403, null, Collections.emptyMap(), request));
+        // No request of its own to tell a host by
+        LoadErrors.onLoadError(111_000, 111_001, C.DATA_TYPE_MEDIA, C.TRACK_TYPE_AUDIO, new IOException("parse"));
+        mNow.set(112_000);
+
+        org.json.JSONArray errors = LoadErrors.describeSincePlay();
+
+        assertEquals(3, errors.length());
+        assertEquals("timed out", errors.getJSONObject(0).getString("error"));
+        assertEquals("rr4---sn-test.googlevideo.com", errors.getJSONObject(0).getString("host"));
+        assertEquals("response code 403", errors.getJSONObject(1).getString("error"));
+        assertEquals("rr4---sn-test.googlevideo.com", errors.getJSONObject(1).getString("host"));
+        assertFalse(errors.getJSONObject(2).has("host"));
+        assertFalse(errors.toString(), errors.toString().contains("secret"));
+        // Not a server the video's segments were told asked of: no number
+        assertFalse(errors.getJSONObject(0).has("server"));
+    }
+
+    /**
      * None since: nothing to tell
      */
     @Test

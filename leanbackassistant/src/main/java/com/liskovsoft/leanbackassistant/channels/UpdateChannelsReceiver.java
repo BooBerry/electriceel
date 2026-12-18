@@ -25,6 +25,8 @@ public class UpdateChannelsReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context context, Intent intent) {
         Log.d(TAG, "Synchronizing database");
+        // What the process may have been started for (see UpdateChannelsTask.RunListener)
+        UpdateChannelsTask.onComponent("receiver UpdateChannelsReceiver");
 
         if (VERSION.SDK_INT < 21) {
             return;

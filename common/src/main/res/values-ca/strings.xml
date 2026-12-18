@@ -204,6 +204,7 @@
   <string name="msg_applying">S\'està aplicant %s</string>
   <string name="msg_done">Fet</string>
   <string name="msg_live_no_media">%s no té res per reproduir aquesta emissió en directe. S\'està provant un altre client…</string>
+  <string name="msg_live_head_switch">El servidor de l\'emissió en directe no ha respost: %s. S\'està provant un altre client…</string>
   <string name="msg_live_head_wait">L\'emissió en directe no envia vídeo ara mateix. Esperant…</string>
   <string name="msg_live_no_rewind">Aquesta emissió en directe no es pot rebobinar</string>
   <string name="msg_subtitles_original_for_video">Els subtítols traduïts no s\'han carregat, així que es mostren els originals en aquest vídeo.</string>
@@ -365,6 +366,7 @@
   <string name="msg_player_error">S\'ha produït un error del jugador %s . S\'està reiniciant la reproducció…</string>
   <string name="msg_device_refuses_audio">El dispositiu es nega a reproduir so. Reinicieu el dispositiu per solucionar-ho.</string>
   <string name="msg_attestation_sign_in">YouTube ha aturat aquest vídeo a tots els clients per comprovar que no ets un bot. Inicia la sessió per reproduir-lo.</string>
+  <string name="msg_protected_media">Aquest vídeo està protegit amb DRM i no es pot reproduir en aquesta aplicació.</string>
   <string name="msg_refused_on_every_client">YouTube ha rebutjat aquest vídeo a tots els clients provats: %s. Torna-ho a provar més tard.</string>
   <string name="msg_servers_unreachable">Els servidors d\'aquest vídeo no són accessibles des d\'aquesta xarxa ara mateix. Tornant-ho a provar…</string>
   <string name="msg_too_slow_for_format">La connexió (%s) és massa lenta per a la qualitat triada. Tria\'n una de més baixa per reproduir-lo.</string>

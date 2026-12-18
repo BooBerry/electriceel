@@ -53,6 +53,10 @@ public class SplashPresenter extends BasePresenter<SplashView> {
     private static final String TAG = SplashPresenter.class.getSimpleName();
     private static final long APP_INIT_DELAY_MS = 10_000;
     /**
+     * After the start's background tasks (see APP_INIT_DELAY_MS), not with them: they don't all run at once
+     */
+    private static final long UPDATES_CHECK_DELAY_MS = 20_000;
+    /**
      * The longest wait for the frame that lays out the player's window (see runPerViewTasksAfterLayout): it took up to 0.4 s on a
      * Shield and 0.75 s on an onn 4K Pro, while the display switched modes
      */
@@ -104,7 +108,7 @@ public class SplashPresenter extends BasePresenter<SplashView> {
 
     public static void unhold() {
         if (sInstance != null) {
-            Utils.removeCallbacks(sInstance.mRunBackgroundTasks, sInstance.mRunPendingPerViewTasks);
+            Utils.removeCallbacks(sInstance.mRunBackgroundTasks, sInstance.mCheckForUpdates, sInstance.mRunPendingPerViewTasks);
         }
         sInstance = null;
     }
@@ -256,7 +260,7 @@ public class SplashPresenter extends BasePresenter<SplashView> {
     }
 
     private void runPerViewTasks() {
-        Utils.postDelayed(mCheckForUpdates, APP_INIT_DELAY_MS);
+        Utils.postDelayed(mCheckForUpdates, UPDATES_CHECK_DELAY_MS);
         Utils.updateRemoteControlService(getContext());
 
         checkMasterPassword(() -> applyNewIntent(getView().getNewIntent()));

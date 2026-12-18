@@ -2,6 +2,8 @@ package com.liskovsoft.smartyoutubetv2.common.misc;
 
 import android.content.Context;
 
+import androidx.annotation.Nullable;
+
 import com.liskovsoft.mediaserviceinterfaces.ContentService;
 import com.liskovsoft.mediaserviceinterfaces.MediaItemService;
 import com.liskovsoft.mediaserviceinterfaces.ServiceManager;
@@ -37,6 +39,8 @@ import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
 
 import io.reactivex.Observable;
+import io.reactivex.Scheduler;
+import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.disposables.Disposable;
 
 import java.util.List;
@@ -369,6 +373,13 @@ public class MediaServiceManager implements OnAccountChange {
      * the pool (see RxHelper#fromCallableNow). Disposed, the fetch gives up once it gets the lock, not fetching (see FormatInfoWrapper).
      */
     public static Observable<MediaItemFormatInfo> getFormatInfoObserveNow(String videoId) {
+        return getFormatInfoObserveNow(videoId, AndroidSchedulers.mainThread());
+    }
+
+    /**
+     * @param deliverOn where they're given, null: on the fetch's thread (see RxHelper#fromCallableNow(Callable, Scheduler))
+     */
+    public static Observable<MediaItemFormatInfo> getFormatInfoObserveNow(String videoId, @Nullable Scheduler deliverOn) {
         ServiceManager service = YouTubeServiceManager.instance();
         Context context = GlobalPreferences.context();
 
@@ -379,7 +390,7 @@ public class MediaServiceManager implements OnAccountChange {
             // A long queue says whether it waited for its thread or on it (see VideoStarts#getQueueDetail)
             VideoStarts.onFetchRunning(videoId);
             return itemService.getFormatInfo(videoId);
-        });
+        }, deliverOn);
     }
 
     public void loadFormatInfo(Video item, OnFormatInfo onFormatInfo) {

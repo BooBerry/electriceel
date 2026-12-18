@@ -213,6 +213,7 @@
     <string name="msg_applying">Կիրառվում է %s…</string>
     <string name="msg_done">Պատրաստ է</string>
     <string name="msg_live_no_media">%s-ը չունի ոչինչ այս ուղիղ հեռարձակումը նվագարկելու համար։ Փորձվում է մեկ այլ սպասառու…</string>
+    <string name="msg_live_head_switch">Ուղիղ հեռարձակման սերվերը չպատասխանեց՝ %s։ Փորձվում է մեկ այլ սպասառու…</string>
     <string name="msg_live_head_wait">Ուղիղ եթերը հիմա տեսանյութ չի ուղարկում։ Սպասում…</string>
     <string name="msg_live_no_rewind">Այս ուղիղ եթերը հնարավոր չէ ետ տալ</string>
     <string name="msg_subtitles_original_for_video">Թարգմանված ենթագրերը չբեռնվեցին, ուստի այս տեսանյութի համար ցուցադրվում են բնօրինակները։</string>
@@ -374,6 +375,7 @@
     <string name="msg_player_error">Տեղի ունեցավ նվագարկիչի սխալ %s: Նվագարկումը վերսկսվում է…</string>
     <string name="msg_device_refuses_audio">Սարքը հրաժարվում է ձայն նվագարկել։ Ուղղելու համար վերագործարկեք սարքը։</string>
     <string name="msg_attestation_sign_in">YouTube-ը կանգնեցրեց այս տեսանյութը բոլոր կլիենտներում՝ ստուգելու, որ դուք բոտ չեք։ Մուտք գործեք՝ այն նվագարկելու համար։</string>
+    <string name="msg_protected_media">Այս տեսանյութը պաշտպանված է DRM-ով և չի կարող նվագարկվել այս հավելվածում։</string>
     <string name="msg_refused_on_every_client">YouTube-ը մերժեց այս տեսանյութը բոլոր փորձված կլիենտներում․ %s։ Փորձեք ավելի ուշ։</string>
     <string name="msg_servers_unreachable">Այս տեսանյութի սերվերները հիմա հասանելի չեն այս ցանցից։ Նոր փորձ…</string>
     <string name="msg_too_slow_for_format">Կապը (%s) չափազանց դանդաղ է ընտրված որակի համար։ Ընտրեք ավելի ցածրը՝ այն նվագարկելու համար։</string>

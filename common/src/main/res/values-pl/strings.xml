@@ -208,6 +208,7 @@
   <string name="msg_applying">Stosuję %s…</string>
   <string name="msg_done">Zrobione</string>
   <string name="msg_live_no_media">%s nie ma nic do odtworzenia tej transmisji na żywo. Próba z innym klientem…</string>
+  <string name="msg_live_head_switch">Serwer transmisji na żywo nie odpowiedział: %s. Próba z innym klientem…</string>
   <string name="msg_live_head_wait">Transmisja na żywo nie wysyła teraz obrazu. Czekam…</string>
   <string name="msg_live_no_rewind">Tej transmisji na żywo nie można przewinąć do tyłu</string>
   <string name="msg_subtitles_original_for_video">Przetłumaczone napisy się nie wczytały, więc dla tego filmu pokazane są oryginalne.</string>
@@ -373,6 +374,7 @@
   <string name="msg_player_error">Wystąpił błąd odtwarzacza %s. Wznawiam odtwarzanie…</string>
   <string name="msg_device_refuses_audio">Urządzenie odmawia odtwarzania dźwięku. Uruchom ponownie urządzenie, aby to naprawić.</string>
   <string name="msg_attestation_sign_in">YouTube zatrzymał ten film na wszystkich klientach, by sprawdzić, czy nie jesteś botem. Zaloguj się, aby go odtworzyć.</string>
+  <string name="msg_protected_media">Ten film jest chroniony przez DRM i nie można go odtworzyć w tej aplikacji.</string>
   <string name="msg_refused_on_every_client">YouTube odrzucił ten film na wszystkich wypróbowanych klientach: %s. Spróbuj ponownie później.</string>
   <string name="msg_servers_unreachable">Serwery tego filmu są teraz nieosiągalne z tej sieci. Ponawianie…</string>
   <string name="msg_too_slow_for_format">Połączenie (%s) jest za wolne dla wybranej jakości. Wybierz niższą, aby go odtworzyć.</string>

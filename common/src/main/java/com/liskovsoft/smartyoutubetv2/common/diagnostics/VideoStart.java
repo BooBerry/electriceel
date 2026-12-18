@@ -462,6 +462,10 @@ public final class VideoStart {
             result.append(", first of run");
         }
 
+        if (afterUpdate != null) {
+            result.append(", first after ").append(afterUpdate.optString("kind", "update"));
+        }
+
         if (isCached) {
             result.append(", cached");
         }
@@ -503,6 +507,13 @@ public final class VideoStart {
      */
     @Nullable
     String origin;
+    /**
+     * Of the first start recorded since the app was installed or updated (see AppUpdates#takeFirstStart): {"kind": "install" or
+     * "update", "agoMs": how long before the start}. Null for the other starts. Its code isn't compiled yet then: KWBGDHPX's first
+     * start after an update took 21.5 s, 4.9 s of it parsing a 31 KB answer, and nothing marked it as that one.
+     */
+    @Nullable
+    JSONObject afterUpdate;
 
     /**
      * The kind of a row or a grid a video is in (see MediaGroup's types, VideoGroup#getType), null for none known
@@ -615,6 +626,10 @@ public final class VideoStart {
             if (previousExit != null) {
                 result.put("previousExit", previousExit);
             }
+
+            if (afterUpdate != null) {
+                result.put("afterUpdate", afterUpdate);
+            }
         } catch (JSONException e) {
             throw new IllegalStateException(e);
         }
@@ -626,6 +641,7 @@ public final class VideoStart {
         switch (name) {
             case VideoStarts.STAGE_APP_START:
             case VideoStarts.STAGE_PLAYER_SCREEN:
+            case VideoStarts.STAGE_BEFORE_FORMATS:
             case VideoStarts.STAGE_ENGINE_RESTART:
             case VideoStarts.STAGE_TO_PLAYER:
             case VideoStarts.STAGE_OPEN:
@@ -688,6 +704,7 @@ public final class VideoStart {
             case VideoStarts.STAGE_RECOVERY:
             case VideoStarts.STAGE_RESTART_PUT_OFF:
             case VideoStarts.STAGE_DECODER_KEPT:
+            case VideoStarts.STAGE_TUNNELED_KEYFRAME:
             case "cached":
             case "player stand-in":
                 return Category.MARK;

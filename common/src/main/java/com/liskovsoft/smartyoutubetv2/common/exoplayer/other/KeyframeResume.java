@@ -27,6 +27,21 @@ public final class KeyframeResume {
     static final int MIN_PACED_FRAMES = 15;
     static final long MIN_PACED_MS = 20;
     /**
+     * The decoder's own pace is gone by alone only once it has decoded this long. Before, the slower of its pace and the usual one is
+     * (see #getFrameMs): the frames that come out together at its start (see MIN_PACED_FRAMES) can be more than MIN_PACED_FRAMES. An
+     * Amlogic box's AVC decoder gave the first frames of four 1080p30 resumes at 2-3 ms each, then 7-8.6 ms each: told "162 ms to go"
+     * one took 608 ms, told "328 ms to go" another took 989 ms, and one went back to its keyframe only on its re-check, 816 ms in
+     * (PQY6RA3A JjqlD2ilHPY).
+     */
+    static final long MIN_SETTLED_MS = 300;
+    /**
+     * Tunneled, a resume goes back to a keyframe this far or more before its position (see ExoPlayerController#setResumePositionMs):
+     * the decoder shows the frames itself and none on its way to the position, so no pace tells how long it takes. The picture stood
+     * still for it meanwhile, with the sound on: 2.5 s with the keyframe 4.5 s before, and tunneling was turned off for it (3ZDV41CQ #1).
+     * So does a start sent to a position that isn't a resume, e.g. a timecode's (see ExoPlayerController#maybeResumeFromKeyframe).
+     */
+    public static final long TUNNELED_MIN_GAP_MS = 1_000;
+    /**
      * A resume not gone back to is asked again once the time it was told left is up, and this much more (see #getRecheckDelayMs): the
      * decoder short of the position then took longer than it was told. At most this many times.
      */
@@ -39,7 +54,7 @@ public final class KeyframeResume {
     /**
      * What a frame decoded only to get to the position took on this device of late, up to 1080p and above it (see #onReached): the
      * least of the resumes that got there, 0 for none yet. In place of FRAME_MS and LARGE_FRAME_MS till the decoder has shown its pace,
-     * for LEARNED_KEEP_MS.
+     * for LEARNED_KEEP_MS, and against the decoder's own while that may be its opening burst (see MIN_SETTLED_MS).
      * MR5Y9GWG: an HKC 720p TV's AVC decoder took 19-21 ms a 1080p frame, and six resumes told "319-393 ms to go" took 1.07-1.45 s,
      * 40-50 % of their starts.
      */
@@ -133,10 +148,6 @@ public final class KeyframeResume {
     }
 
     /**
-     * How long the decoder still takes to get to the position, as far as can be told: at its own pace once it has shown one, at the
-     * usual one before (see #getUsualFrameMs)
-     */
-    /**
      * When a resume not gone back to is asked again (see MAX_RECHECKS), from now: the remaining time it was told, and a margin
      *
      * @param remainingMs as getRemainingMs told it
@@ -145,11 +156,38 @@ public final class KeyframeResume {
         return Math.max(0, remainingMs) + RECHECK_MARGIN_MS;
     }
 
+    /**
+     * How long the decoder still takes to get to the position, as far as can be told (see #getFrameMs)
+     */
     public static long getRemainingMs(long gapMs, float frameRate, int height, int decodedFrames, long decodingMs) {
         float remainingFrames = Math.max(0, gapMs * (frameRate > 0 ? frameRate : DEFAULT_FRAME_RATE) / 1_000 - decodedFrames);
-        boolean isPaced = decodedFrames >= MIN_PACED_FRAMES && decodingMs >= MIN_PACED_MS;
-        float frameMs = isPaced ? (float) decodingMs / decodedFrames : getUsualFrameMs(height);
 
-        return Math.round(remainingFrames * frameMs);
+        return Math.round(remainingFrames * getFrameMs(height, decodedFrames, decodingMs));
+    }
+
+    /**
+     * What a frame on the way to the position is taken to cost: the usual one's till the decoder has shown a pace (see MIN_PACED_FRAMES,
+     * #getUsualFrameMs), then the slower of its own and the usual one till it has decoded MIN_SETTLED_MS, its own from there. A pace
+     * slower than the usual one counts as soon as it's shown: only a faster one may be its opening burst.
+     */
+    static float getFrameMs(int height, int decodedFrames, long decodingMs) {
+        float usualMs = getUsualFrameMs(height);
+
+        if (decodedFrames < MIN_PACED_FRAMES || decodingMs < MIN_PACED_MS) {
+            return usualMs;
+        }
+
+        float ownMs = (float) decodingMs / decodedFrames;
+
+        return decodingMs < MIN_SETTLED_MS ? Math.max(ownMs, usualMs) : ownMs;
+    }
+
+    /**
+     * Tunneled (see TUNNELED_MIN_GAP_MS): the keyframe is far enough before the position to go back to
+     *
+     * @param gapMs from the keyframe to the resume's position
+     */
+    public static boolean isTunneledWorthIt(long gapMs) {
+        return gapMs >= TUNNELED_MIN_GAP_MS;
     }
 }

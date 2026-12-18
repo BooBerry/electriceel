@@ -208,6 +208,7 @@
   <string name="msg_applying">Po zbatohet %s…</string>
   <string name="msg_done">U krye</string>
   <string name="msg_live_no_media">%s nuk ka asgjë për të luajtur këtë transmetim të drejtpërdrejtë. Po provohet një klient tjetër…</string>
+  <string name="msg_live_head_switch">Serveri i transmetimit të drejtpërdrejtë nuk u përgjigj: %s. Po provohet një klient tjetër…</string>
   <string name="msg_live_head_wait">Transmetimi i drejtpërdrejtë nuk po dërgon video tani. Në pritje…</string>
   <string name="msg_live_no_rewind">Ky transmetim i drejtpërdrejtë nuk mund të kthehet pas</string>
   <string name="msg_subtitles_original_for_video">Titrat e përkthyera nuk u ngarkuan, prandaj për këtë video shfaqen ato origjinale.</string>
@@ -369,6 +370,7 @@
   <string name="msg_player_error">Ndodhi një gabim i luajtësit %s. Po niset përsëri luajtja…</string>
   <string name="msg_device_refuses_audio">Pajisja refuzon të luajë zë. Rinisni pajisjen për ta rregulluar.</string>
   <string name="msg_attestation_sign_in">YouTube e ndaloi këtë video në të gjithë klientët për të kontrolluar që nuk je robot. Identifikohu për ta luajtur.</string>
+  <string name="msg_protected_media">Kjo video mbrohet me DRM dhe nuk mund të luhet në këtë aplikacion.</string>
   <string name="msg_refused_on_every_client">YouTube e refuzoi këtë video në të gjithë klientët e provuar: %s. Provo përsëri më vonë.</string>
   <string name="msg_servers_unreachable">Serverët e kësaj videoje nuk arrihen nga ky rrjet tani. Po provohet përsëri…</string>
   <string name="msg_too_slow_for_format">Lidhja (%s) është shumë e ngadaltë për cilësinë e zgjedhur. Zgjidh një më të ulët për ta luajtur.</string>

@@ -214,6 +214,7 @@
     <string name="msg_applying">「%s」を適用中…</string>
     <string name="msg_done">完了</string>
     <string name="msg_live_no_media">%s にはこのライブ配信を再生できるものがありません。別のクライアントを試しています…</string>
+    <string name="msg_live_head_switch">ライブ配信のサーバーから応答がありませんでした: %s。別のクライアントを試しています…</string>
     <string name="msg_live_head_wait">ライブ配信は現在映像を送信していません。待機中…</string>
     <string name="msg_live_no_rewind">このライブ配信は巻き戻せません</string>
     <string name="msg_subtitles_original_for_video">翻訳された字幕を読み込めなかったため、この動画では元の字幕を表示しています。</string>
@@ -373,6 +374,7 @@
     <string name="msg_player_error">プレーヤーエラー %s が発生しました。再生を再開します…</string>
     <string name="msg_device_refuses_audio">デバイスが音声の再生を拒否しています。デバイスを再起動すると直ります。</string>
     <string name="msg_attestation_sign_in">YouTube がボットでないことを確認するため、すべてのクライアントでこの動画を停止しました。再生するにはログインしてください。</string>
+    <string name="msg_protected_media">この動画は DRM で保護されているため、このアプリでは再生できません。</string>
     <string name="msg_refused_on_every_client">YouTube が試したすべてのクライアントでこの動画を拒否しました: %s。しばらくしてからもう一度お試しください。</string>
     <string name="msg_servers_unreachable">現在このネットワークからこの動画のサーバーに接続できません。再試行しています…</string>
     <string name="msg_too_slow_for_format">接続 (%s) が選択した画質には遅すぎます。再生するには低い画質を選んでください。</string>
