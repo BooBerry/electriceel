@@ -268,8 +268,61 @@ public final class PlayerFailureLog {
     }
 
     /**
-     * {"since": ms, "formats": [{"video", "audio", "plays", "playedMs", "videoWorked", …}, …]}, most played first. Blocks: not on
-     * the main thread.
+     * A format tried played (see #countPlayback), counted by the client its formats came from: how much each client is played, over SABR
+     * or not, and with the account or not (e.g. a VR client with its own sign-in, see MediaItemFormatInfo#isSignedIn)
+     *
+     * @param client e.g. ANDROID_VR_PICO, null when not known: not counted
+     * @param protocol e.g. sabr (see PlayerFailure#PROTOCOL_SABR)
+     * @param plays 1 the first time it's counted, 0 after (see #countPlayback)
+     */
+    void countClientPlayback(@Nullable String client, @Nullable String protocol, boolean isSignedIn, int plays, long playedMs) {
+        if (client == null) {
+            return;
+        }
+
+        mExecutor.execute(() -> {
+            try {
+                JSONObject stats = getStats();
+                JSONObject clients = stats.optJSONObject("clients");
+
+                if (clients == null) {
+                    // Counted from now: the formats' counts may be older (see "since")
+                    clients = new JSONObject();
+                    stats.put("clients", clients);
+                    stats.put("clientsSince", mClock.now());
+                }
+
+                JSONObject entry = clients.optJSONObject(client);
+
+                if (entry == null) {
+                    if (plays <= 0) {
+                        return; // of a play not counted at first: nothing to add to
+                    }
+
+                    entry = new JSONObject();
+                    entry.put("client", client);
+                    clients.put(client, entry);
+                }
+
+                boolean isSabr = PlayerFailure.PROTOCOL_SABR.equals(protocol);
+
+                increment(entry, "plays", plays);
+                increment(entry, "playedMs", playedMs);
+                increment(entry, "sabrPlays", isSabr ? plays : 0);
+                increment(entry, "sabrPlayedMs", isSabr ? playedMs : 0);
+                increment(entry, "signedInPlays", isSignedIn ? plays : 0);
+                increment(entry, "signedInPlayedMs", isSignedIn ? playedMs : 0);
+
+                writeStats(stats);
+            } catch (JSONException e) {
+                android.util.Log.e(TAG, "Can't count the client's playback: " + e.getMessage());
+            }
+        });
+    }
+
+    /**
+     * {"since": ms, "formats": [{"video", "audio", "plays", "playedMs", "videoWorked", …}, …], "clientsSince": ms, "clients": [{"client",
+     * "plays", "playedMs", "sabrPlays", …}, …]}, most played first. Blocks: not on the main thread.
      */
     public JSONObject readStats() {
         try {
@@ -287,6 +340,22 @@ public final class PlayerFailureLog {
                 JSONObject result = new JSONObject();
                 result.put("since", stats.optLong("since"));
                 result.put("formats", new org.json.JSONArray(formats));
+
+                JSONObject byClient = stats.optJSONObject("clients");
+
+                if (byClient != null) {
+                    List<JSONObject> clients = new ArrayList<>();
+
+                    for (java.util.Iterator<String> keys = byClient.keys(); keys.hasNext(); ) {
+                        clients.add(new JSONObject(byClient.getJSONObject(keys.next()).toString()));
+                    }
+
+                    Collections.sort(clients, (a, b) -> Long.compare(b.optLong("plays"), a.optLong("plays")));
+
+                    result.put("clientsSince", stats.optLong("clientsSince"));
+                    result.put("clients", new org.json.JSONArray(clients));
+                }
+
                 return result;
             }).get();
         } catch (ExecutionException e) {

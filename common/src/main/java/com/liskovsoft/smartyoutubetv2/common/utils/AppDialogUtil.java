@@ -62,6 +62,7 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.youtubeapi.common.helpers.AppClient;
+import com.liskovsoft.youtubeapi.service.internal.MediaServiceData;
 import com.liskovsoft.youtubeapi.service.YouTubeMediaItemService;
 import com.liskovsoft.youtubeapi.playlist.impl.YouTubePlaylistInfo;
 
@@ -1035,12 +1036,17 @@ public class AppDialogUtil {
     }
 
     /**
-     * The YouTube client's name, as the clients' order shows it: the ones that are signed in (TV, TV_SAMSUNG and TV_DOWNGRADED) say so
+     * The YouTube client's name, as the clients' order shows it: the ones that are signed in (TV, TV_SAMSUNG and TV_DOWNGRADED) say so,
+     * and the VR clients with their own sign-in (see MediaServiceData#isSignedInClient)
      *
      * @param client e.g. TV, one of the order's (see MediaServiceData#getClientOrder)
      */
     public static String getClientTitle(Context context, String client) {
-        return AppClient.valueOf(client).isAuthSupported() ? context.getString(R.string.client_signed_in, client) : client;
+        if (AppClient.valueOf(client).isAuthSupported()) {
+            return context.getString(R.string.client_signed_in, client);
+        }
+
+        return MediaServiceData.instance().isSignedInClient(client) ? context.getString(R.string.vr_signed_in, client) : client;
     }
 
     /**

@@ -1107,6 +1107,7 @@ public class VideoLoaderController extends BasePlayerController {
         String bgImageUrl = null;
 
         VideoStarts.onFormats(getVideo().videoId, getClientName(formatInfo), formatInfo.getCreatedTimeMs());
+        VideoStarts.onSignedIn(getVideo().videoId, formatInfo.isSignedIn());
         // Before the video takes its formats' live state (see Video#sync): whether it was listed live
         VideoStarts.onLiveState(getVideo().videoId, VideoStarts.describeLiveState(formatInfo, getVideo().isLive));
         VideoStarts.onClientReason(getVideo().videoId, describeClientReason(getVideo().videoId, getClientName(formatInfo)));
@@ -1251,7 +1252,7 @@ public class VideoLoaderController extends BasePlayerController {
 
         // Their average bitrates, before the player's tracks are known (see FormatAttempts#onTracks)
         FormatAttempts.onFormats(mFormatProtocol != null ? formatInfo.getAdaptiveFormats() : null);
-        FormatAttempts.onSource(mFormatClient, mFormatProtocol);
+        FormatAttempts.onSource(mFormatClient, mFormatProtocol, formatInfo.isSignedIn());
         FormatAttempts.onFormatsMade(formatInfo.getCreatedTimeMs(), mFormatsAskedMs);
         player.showBackground(bgImageUrl); // remove bg (if video playing) or set another bg
     }

@@ -5761,11 +5761,11 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
 
             if (STATUS_ERROR.equals(attempt.status)) {
                 isGone = true;
-                isRefusedWithAccount |= isAccountClient(attempt.client);
+                isRefusedWithAccount |= isAccountAttempt(attempt);
             } else if (STATUS_UNPLAYABLE.equals(attempt.status)) {
                 isUnplayable = true;
-                isRefusedWithAccount |= isAccountClient(attempt.client);
-            } else if (STATUS_LOGIN_REQUIRED.equals(attempt.status) && !isAccountClient(attempt.client)) {
+                isRefusedWithAccount |= isAccountAttempt(attempt);
+            } else if (STATUS_LOGIN_REQUIRED.equals(attempt.status) && !isAccountAttempt(attempt)) {
                 isSignInAsked = true;
             } else {
                 return null;
@@ -5781,6 +5781,14 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         }
 
         return isGone ? LASTING_GONE : null;
+    }
+
+    /**
+     * The attempt's request went with the account: a TV client's (see isAccountClient), or a VR client's with its own sign-in (see
+     * ClientAttempts.Attempt#signedIn)
+     */
+    private static boolean isAccountAttempt(ClientAttempts.Attempt attempt) {
+        return attempt.signedIn || isAccountClient(attempt.client);
     }
 
     /**

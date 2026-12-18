@@ -559,6 +559,7 @@ public class DiagnosticsReportTest {
                 case "hasChannel":
                     return true;
                 case "isEmpty":
+                case "isVrSignedIn":
                     return false;
                 case "hashCode":
                     return System.identityHashCode(proxy);

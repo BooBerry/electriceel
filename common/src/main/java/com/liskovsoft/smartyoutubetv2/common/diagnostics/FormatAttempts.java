@@ -121,6 +121,10 @@ public final class FormatAttempts {
     private static String sVideoId;
     private static String sClient;
     private static String sProtocol;
+    /**
+     * The formats were asked with the account (see MediaItemFormatInfo#isSignedIn)
+     */
+    private static boolean sIsSignedIn;
     private static long sSessionStart;
     /**
      * The application's (no activity kept), for the counts of how the formats played (see #count)
@@ -340,6 +344,10 @@ public final class FormatAttempts {
         @Nullable
         final String protocol;
         /**
+         * Its formats were asked with the account, when it was tried (see #onSource)
+         */
+        final boolean isSignedIn;
+        /**
          * Of the video format, as the stream gives it: -1 when it doesn't
          */
         int videoBitrateKbps = -1;
@@ -451,6 +459,7 @@ public final class FormatAttempts {
             this.audio = audio;
             client = sClient;
             protocol = sProtocol;
+            isSignedIn = sIsSignedIn;
         }
 
         boolean isSameFormats(Attempt other) {
@@ -1952,8 +1961,16 @@ public final class FormatAttempts {
      * Where the formats of the video are from, and how they're played (see PlayerFailure#source)
      */
     public static void onSource(@Nullable String client, @Nullable String protocol) {
+        onSource(client, protocol, false);
+    }
+
+    /**
+     * @param isSignedIn the formats were asked with the account: the TV sign-in's, or a VR client's own (see MediaItemFormatInfo#isSignedIn)
+     */
+    public static void onSource(@Nullable String client, @Nullable String protocol, boolean isSignedIn) {
         sClient = client;
         sProtocol = protocol;
+        sIsSignedIn = isSignedIn;
     }
 
     @Nullable
@@ -2111,6 +2128,7 @@ public final class FormatAttempts {
         sFormatsCreatedMs = 0;
         sFormatsAskedMs = 0;
         sProtocol = null;
+        sIsSignedIn = false;
         sAttempts.clear();
         sLeftAttempt = null;
 
@@ -2226,6 +2244,8 @@ public final class FormatAttempts {
         try {
             PlayerFailureLog.instance(sContext).countPlayback(getStatsVideo(attempt.video), getStatsAudio(attempt.audio),
                     isFirst ? 1 : 0, addedMs, videoWorked, videoFailed, audioWorked, audioFailed, audioSilent);
+            PlayerFailureLog.instance(sContext).countClientPlayback(attempt.client, attempt.protocol, attempt.isSignedIn,
+                    isFirst ? 1 : 0, addedMs);
         } catch (RuntimeException e) {
             // Not counted
         }

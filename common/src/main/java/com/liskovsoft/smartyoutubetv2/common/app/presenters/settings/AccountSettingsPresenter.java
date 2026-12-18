@@ -13,6 +13,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.VRSignInPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.YTSignInPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.base.BasePresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.AccountSelectionPresenter;
@@ -68,6 +69,7 @@ public class AccountSettingsPresenter extends BasePresenter<Void> {
         appendSelectAccountSection(accounts, icons, settingsPresenter);
         appendSignInButton(settingsPresenter);
         appendSignOutSection(accounts, icons, settingsPresenter);
+        appendVrSignInButton(settingsPresenter);
         appendProtectAccountWithPassword(settingsPresenter);
         appendCopySettingsSection(accounts, icons, settingsPresenter);
         appendSelectAccountOnBoot(settingsPresenter);
@@ -146,6 +148,36 @@ public class AccountSettingsPresenter extends BasePresenter<Void> {
         }
 
         settingsPresenter.appendStringsCategory(getContext().getString(R.string.dialog_remove_account), optionItems);
+    }
+
+    /**
+     * The account in use signed in to the YouTube VR app, or not (see SignInService#vrSignInObserve): the ANDROID_VR clients go with its
+     * sign-in, as they refuse the TV one's. Greyed out with no account in use: there's none to sign in.
+     */
+    private void appendVrSignInButton(AppDialogPresenter settingsPresenter) {
+        Account account = getSignInService().getSelectedAccount();
+        String title = getContext().getString(R.string.vr_sign_in);
+
+        OptionItem item = UiOptionItem.from(account != null && account.isVrSignedIn() ? getContext().getString(R.string.vr_signed_in, title)
+                : title, option -> {
+            if (account == null) {
+                return;
+            }
+
+            if (account.isVrSignedIn()) {
+                AppDialogUtil.showConfirmationDialog(getContext(), getContext().getString(R.string.vr_sign_out), () -> {
+                    getSignInService().removeVrSignIn(account);
+                    settingsPresenter.closeDialog();
+                    MessageHelpers.showMessage(getContext(), R.string.msg_done);
+                });
+            } else {
+                settingsPresenter.closeDialog();
+                VRSignInPresenter.instance(getContext()).start(account, () -> MessageHelpers.showMessage(getContext(), R.string.msg_done));
+            }
+        });
+        item.setEnabled(account != null);
+
+        settingsPresenter.appendSingleButton(item);
     }
 
     private void appendSignInButton(AppDialogPresenter settingsPresenter) {

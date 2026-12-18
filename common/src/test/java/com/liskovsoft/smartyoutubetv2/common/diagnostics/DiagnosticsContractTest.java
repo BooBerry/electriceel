@@ -124,8 +124,9 @@ public class DiagnosticsContractTest {
         // One was sent before: the submission it follows
         DebuggingData.instance(getContext()).setLastSubmission("Q447CKS5", 0, 0, System.currentTimeMillis() - 60_000);
 
-        JSONObject report = DiagnosticsReport.build(getContext(), account(), 2, mLog.readAll(), mVideoStarts.readAll(),
-                System.currentTimeMillis());
+        // One signed in to the VR app too, whose authorization failed last
+        JSONObject report = DiagnosticsReport.build(getContext(), account(), 2, 1, "AuthError: invalid_grant (www.youtube.com)",
+                mLog.readAll(), mVideoStarts.readAll(), System.currentTimeMillis());
 
         assertEquals(Collections.emptyList(), validator.validate(report));
 
@@ -169,6 +170,16 @@ public class DiagnosticsContractTest {
                 AppExits.KIND_APP_EXIT, UpdateErrors.KIND_UPDATE_ERROR)), kinds);
         // The E-AC3 that failed and the AAC that played
         assertEquals(2, report.getJSONObject("playbackStats").getJSONArray("formats").length());
+        // Counted by the client too: TV's, over SABR, signed in
+        JSONObject clientPlays = report.getJSONObject("playbackStats").getJSONArray("clients").getJSONObject(0);
+        assertEquals("TV", clientPlays.getString("client"));
+        assertEquals(clientPlays.getLong("plays"), clientPlays.getLong("sabrPlays"));
+        assertEquals(clientPlays.getLong("plays"), clientPlays.getLong("signedInPlays"));
+        JSONObject accounts = report.getJSONObject("app").getJSONObject("accounts");
+        assertEquals(1, accounts.getInt("vrSignedIn"));
+        assertEquals("AuthError: invalid_grant (www.youtube.com)", accounts.getString("vrSignInError"));
+        assertTrue(report.getJSONArray("videoStarts").toString().contains("\"signedIn\":true"));
+        assertTrue(failures.toString().contains("\"signedIn\":true"));
         assertEquals(5, report.getJSONArray("videoStarts").length());
         // The run's first start's warm-ups, where a start that never played had the device, one paused: checked too
         String starts = report.getJSONArray("videoStarts").toString();
@@ -425,6 +436,7 @@ public class DiagnosticsContractTest {
         VideoStarts.onFetch("resumed");
         fixture.at(50_200);
         VideoStarts.onFormats("resumed", "TV");
+        VideoStarts.onSignedIn("resumed", true);
         VideoStarts.onPrepare();
         fixture.at(52_700);
         VideoStarts.onFirstFrame(new VideoStarts.FirstFrame(41_200, "3840x2160 vp09 60fps", 25_000, 297, VideoStartFixture.T0 + 51_000));
@@ -532,7 +544,7 @@ public class DiagnosticsContractTest {
         // A video playing: formats tried, offered, decoders, frames, a stall, segments loaded
         FormatAttempts.onNewVideo(getContext(), "video");
         FormatAttempts.onPrepare();
-        FormatAttempts.onSource("TV", PlayerFailure.PROTOCOL_SABR);
+        FormatAttempts.onSource("TV", PlayerFailure.PROTOCOL_SABR, true);
         FormatAttempts.onRequest("rr1---sn-a.googlevideo.com");
         FormatAttempts.onTracks(VP9_4K, FormatItem.AUDIO_51_EC3);
         FormatAttempts.onOffered(Arrays.asList(VP9_4K, AVC_FHD), Collections.singletonList(FormatItem.AUDIO_HQ_MP4A));
@@ -612,7 +624,7 @@ public class DiagnosticsContractTest {
                 ClientAttempts.Attempt.unplayable("WEB", "LOGIN_REQUIRED", "Sign in to confirm your age"),
                 ClientAttempts.Attempt.exception("IOS", new IllegalStateException("timeout")),
                 ClientAttempts.Attempt.nullResponse("INNERTUBE"), ClientAttempts.Attempt.noRegularFormats("MWEB"),
-                ClientAttempts.Attempt.ok("ANDROID_VR"));
+                ClientAttempts.Attempt.ok("ANDROID_VR_PICO").withSignedIn(true));
         PlayerFailure.create(getContext(), PlayerFailure.KIND_FORMAT_ERROR).video(other).playback(0, 0, false)
                 .error(new IllegalStateException("fromNullable result is null")).clientAttempts(attempts).action("reload_video").record();
         PlayerFailure.create(getContext(), PlayerFailure.KIND_UNPLAYABLE).video(other).playability("LOGIN_REQUIRED", "Sign in")

@@ -67,6 +67,9 @@
     <string name="dialog_account_none">None</string>
     <string name="dialog_remove_account">Sign out</string>
     <string name="dialog_add_account">Sign in</string>
+    <string name="vr_sign_in">VR client sign-in</string>
+    <string name="vr_signed_in">%s (signed in)</string>
+    <string name="vr_sign_out">Sign out of the VR client</string>
     <string name="default_lang">Default</string>
     <string name="original_lang">Original</string>
     <string name="dialog_select_language">Language</string>

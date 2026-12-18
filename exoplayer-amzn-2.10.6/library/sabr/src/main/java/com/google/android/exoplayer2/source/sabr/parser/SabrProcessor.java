@@ -336,11 +336,29 @@ public class SabrProcessor {
 
         if (!segment.mediaHeader.getIsInitSeg()) {
             MediaHeader mediaHeader = segment.mediaHeader;
+            TimeRange timeRange = mediaHeader.hasTimeRange() ? mediaHeader.getTimeRange() : null;
+            // Its start given as a time range only (see processMediaHeader). A live header with no start keeps none: the buffered range
+            // goes by the segment numbers then (see SabrManifest#createPartialBufferRange).
+            boolean isStartInRange = !mediaHeader.hasStartMs() && timeRange != null && timeRange.hasStartTicks() && timeRange.hasTimescale();
+            // A live segment's header has no duration: the estimate is kept (see processMediaHeader)
+            boolean isDurationMissing = !mediaHeader.hasDurationMs() && segment.durationMs > 0;
 
-            // A live segment's header has no duration: the estimate is kept (see processMediaHeader), or the next request asks for the
-            // time this segment starts at (see getSegmentStartTimeMs)
-            if (isLive() && !mediaHeader.hasDurationMs() && segment.durationMs > 0) {
-                mediaHeader = mediaHeader.toBuilder().setDurationMs(segment.durationMs).build();
+            // Kept with the start and the duration worked out for it: the next request asks for the time it ends at (see
+            // getSegmentStartTimeMs), its start plus its duration. ANDROID_VR's headers give both only as a time range (start_ticks,
+            // duration_ticks, timescale), and each request asked for 0 + 0: the server sent segment 1 again every time, the buffer never
+            // grew past the first answer's 35 s, and the video stalled and reloaded every 35-40 s (ANDROID_VR_PICO, 2026-12-18).
+            if (isStartInRange || isDurationMissing) {
+                MediaHeader.Builder builder = mediaHeader.toBuilder();
+
+                if (isStartInRange) {
+                    builder.setStartMs(segment.startMs);
+                }
+
+                if (isDurationMissing) {
+                    builder.setDurationMs(segment.durationMs);
+                }
+
+                mediaHeader = builder.build();
             }
 
             initializedFormats.put(mediaHeader.getItag(), mediaHeader);

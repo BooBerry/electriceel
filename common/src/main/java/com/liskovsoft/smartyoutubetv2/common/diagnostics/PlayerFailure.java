@@ -587,6 +587,9 @@ public final class PlayerFailure {
                     // Not played in the request's country (see ErrorFixerController#getLastingCause, region_blocked_*, and
                     // age_gated_region_blocked_* when both): which client's answer said so
                     putOpt(item, "regionBlocked", attempt.regionBlocked ? true : null);
+                    // Its request went with the account, the TV sign-in's or a VR client's own: a sign-in asked for then isn't a bot
+                    // check of a session without one
+                    putOpt(item, "signedIn", attempt.signedIn ? true : null);
                     attempts.put(item);
                 }
 
