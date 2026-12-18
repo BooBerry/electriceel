@@ -75,10 +75,7 @@ public class AppPrefs extends SharedPreferencesBase implements AccountChangeList
             SecondSubtitlesData.class.getSimpleName(),
             CaptionStylesData.class.getSimpleName(), ChannelGroupFilterData.class.getSimpleName(),
             OpenedVideosData.class.getSimpleName(), CategoryFilterData.MUSIC_KEY, CategoryFilterData.GAMING_KEY,
-            CategoryFilterData.SPORTS_KEY, CategoryFilterData.NEWS_KEY, CategoryFilterData.TECH_KEY,
-            // FIX (fork): Home rows are a setting too, missing upstream: taken from None at sign-in, copied with the others (#202).
-            // Drop it here if upstream lists it.
-            HomeRowsData.HOME_ROWS_DATA
+            CategoryFilterData.SPORTS_KEY, CategoryFilterData.NEWS_KEY, CategoryFilterData.TECH_KEY
     };
     private String mBootResolution;
     /**
