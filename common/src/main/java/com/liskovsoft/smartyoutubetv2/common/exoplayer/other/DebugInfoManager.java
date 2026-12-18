@@ -2,13 +2,21 @@ package com.liskovsoft.smartyoutubetv2.common.exoplayer.other;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.app.ActivityManager;
 import android.annotation.TargetApi;
 import android.content.Context;
+import android.net.ConnectivityManager;
+import android.net.LinkAddress;
+import android.net.LinkProperties;
+import android.net.Network;
+import android.os.Build;
 import android.os.SystemClock;
 import android.graphics.Color;
+import android.graphics.Paint;
 import android.hardware.display.DisplayManager;
 import android.net.Uri;
 import android.os.Build.VERSION;
+import android.text.TextPaint;
 import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -32,19 +40,25 @@ import com.google.android.exoplayer2.mediacodec.MediaCodecInfo;
 import com.google.android.exoplayer2.source.TrackGroupArray;
 import com.google.android.exoplayer2.source.dash.manifest.DashManifest;
 import com.google.android.exoplayer2.source.sabr.manifest.SabrManifest;
+import com.google.android.exoplayer2.trackselection.TrackSelection;
 import com.google.android.exoplayer2.trackselection.TrackSelectionArray;
 import com.google.android.exoplayer2.video.MediaCodecVideoRenderer;
 import com.liskovsoft.sharedutils.helpers.AppInfoHelpers;
 import com.liskovsoft.sharedutils.helpers.DeviceHelpers;
 import com.liskovsoft.sharedutils.helpers.FileHelpers;
 import com.liskovsoft.sharedutils.helpers.Helpers;
+import com.liskovsoft.sharedutils.okhttp.OkHttpManager;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.sharedutils.querystringparser.UrlQueryStringFactory;
 import com.liskovsoft.smartyoutubetv2.common.R;
+import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.SecondSubtitlesController;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter;
 import com.liskovsoft.smartyoutubetv2.common.autoframerate.AutoFrameRateHelper;
 import com.liskovsoft.smartyoutubetv2.common.autoframerate.internal.DisplayHolder.Mode;
 import com.liskovsoft.smartyoutubetv2.common.autoframerate.internal.UhdHelper;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.AfrStatus;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.controller.ExoPlayerController;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.versions.ExoUtils;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs;
@@ -54,6 +68,9 @@ import com.liskovsoft.youtubeapi.app.models.AppInfo;
 import com.liskovsoft.youtubeapi.common.helpers.AppClient;
 import com.liskovsoft.youtubeapi.service.internal.MediaServiceData;
 
+import java.net.Inet4Address;
+import java.net.Inet6Address;
+import java.net.InetAddress;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -74,6 +91,15 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
     private static final long CACHE_SIZE_INTERVAL_MS = 30_000;
     private static final String NOT_AVAILABLE = "none";
     private static final String DISABLED = "Disabled";
+    private static final long MB = 1024 * 1024;
+    private static final double GB = 1024.0 * 1024 * 1024;
+    /**
+     * How much smaller the text is made each try till the rows fit the screen (see fitTextSize), in pixels
+     */
+    private static final float TEXT_SIZE_STEP_PX = 0.5f;
+    /**
+     * The text's size when the rows fit (see R.dimen.debug_text_size), in pixels: made smaller when they don't (see fitTextSize)
+     */
     private final float mTextSize;
 
     private final SimpleExoPlayer mPlayer;
@@ -93,6 +119,11 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
     private UhdHelper mUhdHelper;
     @Nullable
     private MediaCodecVideoRenderer mVideoRenderer;
+    /**
+     * Of the player: its video and its subtitles (see setPlayerController). Null when not known.
+     */
+    @Nullable
+    private ExoPlayerController mPlayerController;
     /**
      * Read once each time the overlay is shown (see create), not at each refresh: the user's "Match content frame rate" (-1 if not
      * known), and whether a mode of the display has seamless rates (see UhdHelper#hasSeamlessRates). Android 12+.
@@ -137,6 +168,14 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
      */
     public void setVideoRenderer(@Nullable MediaCodecVideoRenderer renderer) {
         mVideoRenderer = renderer;
+    }
+
+    /**
+     * The controller of the player, for its video's id and the subtitles it shows (see appendVideoId, appendSubtitles). Null when not
+     * known.
+     */
+    public void setPlayerController(@Nullable ExoPlayerController controller) {
+        mPlayerController = controller;
     }
 
     public void show(boolean show) {
@@ -247,6 +286,9 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
 
         updateRareChangedValues();
 
+        // Each row is there in every state, "none" when its value isn't known (e.g. no formats while the next video loads): rows that came
+        // and went moved the ones under them
+        appendVideoId();
         appendVideoInfo();
         appendRuntimeInfo();
         appendPlayerState();
@@ -261,9 +303,13 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
         appendWebClientInfo();
         appendPlayerVersion();
         appendAccountInfo();
-        // Last, its status first: turning the AFR on or off adds or takes away the rows under it only, the overlay's end. The rows above
-        // stay where they are.
+        // Near the end, its status first: turning the AFR on or off adds or takes away the rows under it only. The rows above stay where
+        // they are.
         appendAfrInfo();
+        // Last: they're there only while subtitles show, and turning them on or off moves no other row
+        appendSubtitles();
+        // E.g. the AFR's rows on Android 14 with subtitles: 35 rows, where 32 fit
+        fitTextSize();
 
         // Schedule next update
         mDebugViewGroup.removeCallbacks(this);
@@ -276,73 +322,91 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
         updateDisplayInfo();
     }
 
+    /**
+     * The video's id, e.g. dQw4w9WgXcQ, as the player has it (see ExoPlayerController#getVideo)
+     */
+    private void appendVideoId() {
+        Video video = mPlayerController != null ? mPlayerController.getVideo() : null;
+        appendRow("Video id", video != null && video.videoId != null ? video.videoId : NOT_AVAILABLE);
+    }
+
     private void appendVideoInfo() {
         for (Pair<String, String> pair : mVideoInfo) {
             appendRow(pair.first, pair.second);
         }
     }
 
+    /**
+     * Each row there without formats too (e.g. while the next video loads, or a start buffers): "none" for what isn't known. The rows
+     * went when the video's or the audio's format wasn't known, and the rows under them moved up.
+     */
     private void updateVideoInfo() {
         mVideoInfo.clear();
 
         Format video = mPlayer.getVideoFormat();
         Format audio = mPlayer.getAudioFormat();
-        if (video == null || audio == null) {
-            return;
-        }
 
-        String videoRes = getVideoResolution(video);
-
-        mVideoInfo.add(new Pair<>("Video resolution", videoRes));
-        mVideoInfo.add(new Pair<>("Video/Audio codecs", String.format(
-                "%s(%s)/%s(%s)",
-                getFormatMimeType(video),
-                getFormatId(video),
-                getFormatMimeType(audio),
-                getFormatId(audio)
-        )));
-        mVideoInfo.add(new Pair<>("Video/Audio bitrate", String.format(
-                "%s/%s",
-                toHumanReadable(video.bitrate),
-                toHumanReadable(audio.bitrate)
+        mVideoInfo.add(new Pair<>("Video resolution", video != null ? getVideoResolution(video) : NOT_AVAILABLE));
+        mVideoInfo.add(new Pair<>("Video / Audio codecs", describeCodec(video) + " / " + describeCodec(audio)));
+        mVideoInfo.add(new Pair<>("Video / Audio bitrate", String.format(
+                "%s / %s",
+                video != null ? toHumanReadable(video.bitrate) : NOT_AVAILABLE,
+                audio != null ? toHumanReadable(audio.bitrate) : NOT_AVAILABLE
         )));
         // Aspect info is not valid since we're using custom views
         //String par = video.pixelWidthHeightRatio == Format.NO_VALUE ||
         //        video.pixelWidthHeightRatio == 1f ?
         //        DEFAULT : String.format(Locale.US, "%.02f", video.pixelWidthHeightRatio);
         //mVideoInfo.add(new Pair<>("Aspect Ratio", par));
-        String videoCodecName = getVideoDecoderNameV2();
-        mVideoInfo.add(new Pair<>("Video decoder name", videoCodecName));
-        mVideoInfo.add(new Pair<>("Audio sample rate/channels", String.format(Locale.US, "%s/%s",
-                audio.sampleRate != Format.NO_VALUE ? audio.sampleRate + " Hz" : NOT_AVAILABLE,
-                audio.channelCount != Format.NO_VALUE ? String.valueOf(audio.channelCount) : NOT_AVAILABLE)));
+        String videoCodecName = video != null ? getVideoDecoderNameV2() : null;
+        mVideoInfo.add(new Pair<>("Video decoder name", videoCodecName != null ? videoCodecName : NOT_AVAILABLE));
+        mVideoInfo.add(new Pair<>("Audio sample rate / channels", String.format(Locale.US, "%s / %s",
+                audio != null && audio.sampleRate != Format.NO_VALUE ? audio.sampleRate + " Hz" : NOT_AVAILABLE,
+                audio != null && audio.channelCount != Format.NO_VALUE ? String.valueOf(audio.channelCount) : NOT_AVAILABLE)));
         //mVideoInfo.add(new Pair<>("Hardware accelerated", String.valueOf(DeviceHelpers.isHardwareAccelerated(videoCodecName))));
-        
-        if (video.colorInfo != null) {
-            //String transferFunction = getColorTransferString(video.colorInfo.colorTransfer);
-            //if (!transferFunction.equals(NOT_AVAILABLE)) {
-            //    mVideoInfo.add(new Pair<>("Transfer function", transferFunction));
-            //}
-            //String colorSpace = getColorSpaceString(video.colorInfo.colorSpace);
-            //if (!colorSpace.equals(NOT_AVAILABLE)) {
-            //    mVideoInfo.add(new Pair<>("Color space", colorSpace));
-            //}
 
+        //String transferFunction = getColorTransferString(video.colorInfo.colorTransfer);
+        //if (!transferFunction.equals(NOT_AVAILABLE)) {
+        //    mVideoInfo.add(new Pair<>("Transfer function", transferFunction));
+        //}
+        //String colorSpace = getColorSpaceString(video.colorInfo.colorSpace);
+        //if (!colorSpace.equals(NOT_AVAILABLE)) {
+        //    mVideoInfo.add(new Pair<>("Color space", colorSpace));
+        //}
+
+        String colors = NOT_AVAILABLE;
+
+        // A format without color info: "none", not a row less
+        if (video != null && video.colorInfo != null) {
             String transferFunction = getColorTransferString(video.colorInfo.colorTransfer);
             String colorSpace = getColorSpaceString(video.colorInfo.colorSpace);
             String colorRange = getColorRangeString(video.colorInfo.hdrStaticInfo);
-
-            mVideoInfo.add(new Pair<>("Transfer/Space/Range", transferFunction + "/" + colorSpace + "/" + colorRange));
+            colors = transferFunction + " / " + colorSpace + " / " + colorRange;
         }
+
+        mVideoInfo.add(new Pair<>("Transfer / Space / Range", colors));
     }
 
+    /**
+     * E.g. "x-vnd.on2.vp9(315)", "opus(251)": "none" without a format
+     */
+    private String describeCodec(@Nullable Format format) {
+        return format != null ? getFormatMimeType(format) + "(" + getFormatId(format) + ")" : NOT_AVAILABLE;
+    }
+
+    /**
+     * Both rows without a video renderer's counters too (e.g. while the next video loads): its frames "none" then
+     */
     private void appendRuntimeInfo() {
         DecoderCounters counters = mPlayer.getVideoDecoderCounters();
-        if (counters == null)
-            return;
+        String frames = NOT_AVAILABLE;
 
-        counters.ensureUpdated();
-        appendRow("Dropped/Rendered frames", counters.droppedBufferCount + "/" + counters.renderedOutputBufferCount);
+        if (counters != null) {
+            counters.ensureUpdated();
+            frames = counters.droppedBufferCount + " / " + counters.renderedOutputBufferCount;
+        }
+
+        appendRow("Dropped / Rendered frames", frames);
         appendRow("Buffer size (seconds)", (int)(mPlayer.getBufferedPosition() - mPlayer.getCurrentPosition()) / 1_000);
     }
 
@@ -369,9 +433,9 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
         }
         //appendRow("Playback state", state);
         float boost = mPlayerInitializer.getVolumeBoost();
-        appendRow("Playback info", String.format("paused=%s;state=%s", !mPlayer.getPlayWhenReady(), state));
+        appendRow("Playback info", String.format("paused=%s, state=%s", !mPlayer.getPlayWhenReady(), state));
         appendRow("Volume",
-                String.format("original=%s;normalized=%s", PlayerData.instance(mContext).getPlayerVolume(), Helpers.formatFloat(boost * mPlayer.getVolume())));
+                String.format("original=%s, normalized=%s", PlayerData.instance(mContext).getPlayerVolume(), Helpers.formatFloat(boost * mPlayer.getVolume())));
     }
 
     private void appendDisplayModeId() {
@@ -401,7 +465,7 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
         //mDisplayModeId.add(new Pair<>("Display modes length", supportedModes != null ? String.valueOf(supportedModes.length) : NOT_AVAILABLE));
         String modeId = currentMode != null ? String.valueOf(currentMode.getModeId()) : NOT_AVAILABLE;
         String modeLength = supportedModes != null ? String.valueOf(supportedModes.length) : NOT_AVAILABLE;
-        mDisplayModeId.add(new Pair<>("Display mode (ID/Length)", modeId + "/" + modeLength));
+        mDisplayModeId.add(new Pair<>("Display mode (ID / Length)", modeId + " / " + modeLength));
     }
 
     /**
@@ -552,16 +616,19 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
         } else {
             protocol = "HLS";
         }
-        appendRow("ExoPlayer", "engine=" + engine + ";protocol=" + protocol);
+        appendRow("ExoPlayer", "engine=" + engine + ", protocol=" + protocol);
+        appendRow("Network", getNetworkType());
         //appendRow("Cronet version", ApiVersion.getCronetVersion());
         //appendRow("OkHttp version", Version.userAgent());
         appendRow(mAppVersion, AppInfoHelpers.getAppVersionName(mContext));
     }
 
+    /**
+     * Without IPv6 the engine is OkHttp too: that IPv6 is off is told by the Network row (see getNetworkType), not after the engine's name
+     */
     private static String getEngineLabel(String engineId) {
         switch (engineId) {
             case Utils.NETWORK_ENGINE_OKHTTP_NO_IPV6:
-                return "OkHttp (no IPv6)";
             case Utils.NETWORK_ENGINE_OKHTTP:
                 return "OkHttp";
             case Utils.NETWORK_ENGINE_CRONET:
@@ -571,11 +638,88 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
         }
     }
 
+    /**
+     * IPv4, IPv6 or IPv4/IPv6: the kinds of address the device has on its network (a VPN's while it's on), not counting loopback and
+     * link-local ones. IPv4 only when IPv6 didn't connect this app run (see OkHttpManager#isIpv6Disabled): the app's lookups give IPv4
+     * only then. "none" without a network.
+     */
+    private String getNetworkType() {
+        LinkProperties properties = getActiveLinkProperties();
+
+        if (properties == null) {
+            return NOT_AVAILABLE;
+        }
+
+        boolean hasIpv4 = false;
+        boolean hasIpv6 = false;
+
+        for (LinkAddress linkAddress : properties.getLinkAddresses()) {
+            InetAddress address = linkAddress.getAddress();
+
+            if (address == null || address.isLoopbackAddress() || address.isLinkLocalAddress()) {
+                continue;
+            }
+
+            hasIpv4 |= address instanceof Inet4Address;
+            hasIpv6 |= address instanceof Inet6Address;
+        }
+
+        if (OkHttpManager.isIpv6Disabled()) {
+            return "IPv4";
+        }
+
+        return describeNetworkType(hasIpv4, hasIpv6);
+    }
+
+    static String describeNetworkType(boolean hasIpv4, boolean hasIpv6) {
+        if (hasIpv4 && hasIpv6) {
+            return "IPv4/IPv6";
+        }
+
+        return hasIpv4 ? "IPv4" : hasIpv6 ? "IPv6" : NOT_AVAILABLE;
+    }
+
+    /**
+     * Of the network the device is on (a VPN's while it's on): null without a network
+     */
+    @Nullable
+    private LinkProperties getActiveLinkProperties() {
+        try {
+            ConnectivityManager manager = (ConnectivityManager) mContext.getSystemService(Context.CONNECTIVITY_SERVICE);
+            Network network = manager != null ? manager.getActiveNetwork() : null;
+            return network != null ? manager.getLinkProperties(network) : null;
+        } catch (RuntimeException e) {
+            // E.g. a SecurityException of a firmware that asks for more than ACCESS_NETWORK_STATE
+            return null;
+        }
+    }
+
     private void appendDeviceNameSDKCache() {
-        appendRow("Device name", Helpers.getDeviceName());
-        appendRow("Android SDK", VERSION.SDK_INT);
-        appendRow("Disk cache size (MB)", mCacheSizeMb >= 0 ? String.valueOf(mCacheSizeMb) : "…");
+        appendRow("Device name", getDeviceName());
+        // E.g. 11 / 30
+        appendRow("Android (Version / SDK)", VERSION.RELEASE + " / " + VERSION.SDK_INT);
+        appendRow("Disk cache", mCacheSizeMb >= 0 ? mCacheSizeMb + "mb" : "…");
         readCacheSizeIfDue();
+    }
+
+    /**
+     * The device's brand, then its model and product (see Helpers#getDeviceName), e.g. NVIDIA SHIELD Android TV (darcy). The brand once
+     * when the model starts with it. Here only: Helpers#getDeviceName tells devices apart elsewhere (e.g. Utils#isOculusQuest).
+     */
+    private static String getDeviceName() {
+        return describeDeviceName(Build.BRAND, Build.MODEL, Helpers.getDeviceName());
+    }
+
+    static String describeDeviceName(@Nullable String brand, @Nullable String model, String deviceName) {
+        if (brand == null || brand.trim().isEmpty()) {
+            return deviceName;
+        }
+
+        if (model != null && model.toLowerCase(Locale.ROOT).startsWith(brand.toLowerCase(Locale.ROOT))) {
+            return deviceName;
+        }
+
+        return brand + " " + deviceName;
     }
 
     /**
@@ -603,10 +747,45 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
         });
     }
 
+    /**
+     * The app's heap in use and its limit, e.g. 166mb / 512mb, and the device's memory free and its whole, e.g. 1.1gb / 2.9gb. The heap in
+     * use, not its size (see DeviceHelpers#getAllocatedHeapMemoryMB), whose free part counted too.
+     */
     private void appendMemoryInfo() {
         //appendRow("Max heap memory (MB)", DeviceHelpers.getMaxHeapMemoryMB()); // Growth Limit
         //appendRow("Allocated heap memory (MB)", DeviceHelpers.getAllocatedHeapMemoryMB());
-        appendRow("Memory (Alloc/Max, MB)", DeviceHelpers.getAllocatedHeapMemoryMB() + "/" + DeviceHelpers.getMaxHeapMemoryMB());
+        Runtime runtime = Runtime.getRuntime();
+        long usedMb = (runtime.totalMemory() - runtime.freeMemory()) / MB;
+        appendRow("Memory (Use / Max)", usedMb + "mb / " + DeviceHelpers.getMaxHeapMemoryMB() + "mb");
+        appendRow("System memory (Free / Total)", getSystemMemory());
+    }
+
+    /**
+     * E.g. 1.1gb / 2.9gb: "none" when not known
+     */
+    private String getSystemMemory() {
+        try {
+            ActivityManager manager = (ActivityManager) mContext.getSystemService(Context.ACTIVITY_SERVICE);
+
+            if (manager == null) {
+                return NOT_AVAILABLE;
+            }
+
+            ActivityManager.MemoryInfo info = new ActivityManager.MemoryInfo();
+            manager.getMemoryInfo(info);
+
+            return describeSystemMemory(info.availMem, info.totalMem);
+        } catch (RuntimeException e) {
+            return NOT_AVAILABLE;
+        }
+    }
+
+    static String describeSystemMemory(long availBytes, long totalBytes) {
+        if (totalBytes <= 0) {
+            return NOT_AVAILABLE;
+        }
+
+        return String.format(Locale.US, "%.1fgb / %.1fgb", availBytes / GB, totalBytes / GB);
     }
 
     private void appendWebViewInfo() {
@@ -631,22 +810,172 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
             //appendRow("Player url", isFailed ? Utils.color(shortPlayerUrl, Color.RED) : shortPlayerUrl);
 
             shortPlayerUrl = shortPlayerUrl != null ? shortPlayerUrl.split("/")[1] : null;
-            CharSequence coloredVersion = isFailed ? Utils.color(playerVersion, Color.RED) : playerVersion;
-            CharSequence coloredType = isFailed ? Utils.color(shortPlayerUrl, Color.RED) : shortPlayerUrl;
-            appendRow("Web player (Version/Type)", TextUtils.concat(coloredVersion, "/", coloredType));
+            // A URL without its player's version or type: "none" for it. Colored as null, it threw at each refresh (see SpannableString).
+            String version = playerVersion != null ? playerVersion : NOT_AVAILABLE;
+            String type = shortPlayerUrl != null ? shortPlayerUrl : NOT_AVAILABLE;
+            CharSequence coloredVersion = isFailed ? Utils.color(version, Color.RED) : version;
+            CharSequence coloredType = isFailed ? Utils.color(type, Color.RED) : type;
+            appendRow("Web player (Version / Type)", TextUtils.concat(coloredVersion, " / ", coloredType));
+        } else {
+            // Not known yet: the row's there all the same, the ones under it don't move
+            appendRow("Web player (Version / Type)", NOT_AVAILABLE);
         }
     }
 
+    /**
+     * The client and its place in the order the clients are tried (see MediaServiceData#getClientOrder), e.g. client=TV (1 / 11), and
+     * whether the device can make a web poToken (see PoTokenGate#isPotSupported)
+     */
     private void appendWebClientInfo() {
         String clientType = getClientType();
         //CharSequence playerVersion = getPlayerVersion();
         boolean potSupported = MediaServiceData.instance().isPotSupported();
 
-        appendRow("Web info", "client=" + clientType + ";pot=" + potSupported);
+        appendRow("Web info", "client=" + describeClient(clientType, MediaServiceData.instance().getClientOrder()) + ", poToken="
+                + potSupported);
+    }
+
+    /**
+     * E.g. TV (1 / 11): the client alone when it isn't in the order (e.g. "default")
+     */
+    static String describeClient(String client, @Nullable List<String> order) {
+        if (order == null) {
+            return client;
+        }
+
+        int index = order.indexOf(client);
+
+        return index >= 0 ? client + " (" + (index + 1) + " / " + order.size() + ")" : client;
     }
 
     private void appendAccountInfo() {
         appendRow("Account info", MediaServiceManager.instance().printAccountDebugInfo());
+    }
+
+    /**
+     * Only while subtitles show: the player's, e.g. English autogenerated to Slovak (vtt) of the file it loaded (see
+     * ExoPlayerController#getLoadedSubtitles), their track's name till then; and the second ones under them, e.g. English to Slovak (vtt)
+     * (see SecondSubtitlesController#getShownSubtitles)
+     */
+    private void appendSubtitles() {
+        Format subtitles = getSelectedTextFormat();
+
+        if (subtitles == null) {
+            return;
+        }
+
+        String loaded = mPlayerController != null ? mPlayerController.getLoadedSubtitles(subtitles) : null;
+        appendRow("Subtitles", loaded != null ? loaded : subtitles.language != null ? subtitles.language : "…");
+
+        SecondSubtitlesController secondSubtitles = PlaybackPresenter.instance(mContext).getController(SecondSubtitlesController.class);
+        String second = secondSubtitles != null ? secondSubtitles.getShownSubtitles() : null;
+
+        if (second != null) {
+            appendRow("Second subtitles", second);
+        }
+    }
+
+    /**
+     * The text track the player plays, null when subtitles are off (their renderer is disabled then, see TrackSelectorManager). Read
+     * from the player: asked of the track selector (see ExoPlayerController#getSubtitleFormat), each refresh could set its renderers up
+     * from the source before's tracks while the next one prepares.
+     */
+    @Nullable
+    private Format getSelectedTextFormat() {
+        TrackSelectionArray selections = mPlayer.getCurrentTrackSelections();
+
+        for (int i = 0; i < selections.length && i < mPlayer.getRendererCount(); i++) {
+            TrackSelection selection = selections.get(i);
+
+            if (selection != null && mPlayer.getRendererType(i) == C.TRACK_TYPE_TEXT) {
+                return selection.getSelectedFormat();
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * The text of every row made smaller, the same size for all, when the rows at mTextSize are taller than the screen: they went off its
+     * bottom (e.g. 33 rows with the AFR on Android 14, where 32 fit). At each refresh, from the rows' count: a row more or less (e.g.
+     * subtitles on or off) makes them all smaller or larger.
+     */
+    private void fitTextSize() {
+        int rows = column1.getChildCount();
+        int availableHeight = getAvailableHeight();
+
+        if (rows == 0 || availableHeight <= 0) {
+            return;
+        }
+
+        TextPaint paint = ((TextView) column1.getChildAt(0)).getPaint();
+        float size = fitTextSize(textSize -> getRowHeight(paint, textSize), mTextSize, rows, availableHeight);
+
+        if (size < mTextSize) {
+            setTextSize(column1, size);
+            setTextSize(column2, size);
+        }
+    }
+
+    /**
+     * A row's height in pixels at a text size in pixels (see getRowHeight)
+     */
+    interface RowHeight {
+        int at(float textSize);
+    }
+
+    /**
+     * A size at which the rows fit the height: maxSize when they fit at it, else the size in step with the height, made smaller in
+     * TEXT_SIZE_STEP_PX steps till they fit. One TEXT_SIZE_STEP_PX at least.
+     */
+    static float fitTextSize(RowHeight rowHeight, float maxSize, int rows, int availableHeight) {
+        int maxRowHeight = rowHeight.at(maxSize);
+
+        if (maxRowHeight <= 0 || rows * maxRowHeight <= availableHeight) {
+            return maxSize;
+        }
+
+        // A row's height is about in step with its text's size: from there, smaller till they fit (the font's heights are whole pixels)
+        float size = Math.min(maxSize, maxSize * availableHeight / (rows * maxRowHeight));
+
+        while (size > TEXT_SIZE_STEP_PX && rows * rowHeight.at(size) > availableHeight) {
+            size -= TEXT_SIZE_STEP_PX;
+        }
+
+        return Math.max(size, TEXT_SIZE_STEP_PX);
+    }
+
+    /**
+     * A row's height at the size: a line of a TextView with its font's padding (TextView#setIncludeFontPadding is on), from the top of
+     * its font's highest glyph to the bottom of its lowest
+     */
+    static int getRowHeight(TextPaint paint, float size) {
+        TextPaint sized = new TextPaint(paint);
+        sized.setTextSize(size);
+        Paint.FontMetricsInt metrics = sized.getFontMetricsInt();
+
+        return metrics.bottom - metrics.top;
+    }
+
+    /**
+     * The height the rows have: the screen's (the player's whole view), without the overlay's padding
+     */
+    private int getAvailableHeight() {
+        View parent = mDebugViewGroup.getParent() instanceof View ? (View) mDebugViewGroup.getParent() : null;
+        int height = parent != null && parent.getHeight() > 0
+                ? parent.getHeight() : mContext.getResources().getDisplayMetrics().heightPixels;
+
+        return height - mDebugViewGroup.getPaddingTop() - mDebugViewGroup.getPaddingBottom();
+    }
+
+    private static void setTextSize(LinearLayout column, float size) {
+        for (int i = 0; i < column.getChildCount(); i++) {
+            View child = column.getChildAt(i);
+
+            if (child instanceof TextView) {
+                ((TextView) child).setTextSize(TypedValue.COMPLEX_UNIT_PX, size);
+            }
+        }
     }
 
     private void appendRow(String name, boolean val) {
