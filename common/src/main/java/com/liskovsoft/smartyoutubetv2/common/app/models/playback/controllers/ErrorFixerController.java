@@ -138,6 +138,11 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
     @VisibleForTesting
     static final long NETWORK_TROUBLE_MS = 5 * 60_000;
     /**
+     * How long after a stall's or a failure's network wait the video's connection failures wait with it (see applyOutageWait): two of
+     * its reloads at most, MAX_RETRY_MS apart
+     */
+    private static final long OUTAGE_WAIT_MS = 60_000;
+    /**
      * The clients one video is moved to for its connection failing on each, before it waits for the network where it is (see
      * applyConnectionLapEnd): as a refused one's (see MAX_FORBIDDEN_PICKS)
      */
@@ -747,6 +752,10 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
     @Nullable
     private String mNetworkWaitVideoId;
     /**
+     * When a stall or a failure last asked for a network wait (see waitForNetwork), not an outage wait itself (see applyOutageWait)
+     */
+    private long mNetworkWaitAtMs;
+    /**
      * The last long stall (see isRepeatedStall)
      */
     private String mStallVideoId;
@@ -1222,6 +1231,30 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             return;
         }
 
+        // A live stream's frame drops that went on after a report with no fix (dropsAgain): the next size down, or the same size at a
+        // lower frame rate, in the player that plays, as a video's are (see applyDropsLowering). No engine restart for another codec:
+        // a live stream's reload starts again from its head. 0HSR38HD #8, #9: VP9 4K60 live at 1.5x, 87% of its frames dropped in 6.6 s
+        // and nothing done; GKYQP9J5 #1, #2: the same 4K60 live at 2x, then at the user's 1x, 906 of 993 dropped in 14 s, with 1440p60
+        // and 1080p60 offered (a live stream got no fix of its drops past here).
+        if (getPlayer() != null && getVideo() != null && !isOfflineVideo() && PlaybackHealth.KIND_FRAME_DROPS.equals(kind)
+                && !isEmbedPlayer() && Boolean.TRUE.equals(failure.getDetail("dropsAgain"))) {
+            FormatItem playing = getPlayer().getVideoFormat();
+
+            if (allowDropsFixOverPick(failure, playing)) {
+                List<String> dropKinds = new ArrayList<>();
+
+                try {
+                    applyDropsLowering(playing, failure, dropKinds);
+                } finally {
+                    if (!dropKinds.isEmpty()) {
+                        failure.detail("frameDropKinds", TextUtils.join(", ", dropKinds));
+                    }
+                }
+            }
+
+            return;
+        }
+
         if (!isOfflineVideo()) {
             return;
         }
@@ -1248,6 +1281,16 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         // decoder whose frames are counted (see VideoDecoderState#isRenderedCountKnown): one that reports none of the frames it shows
         // has no first frame told either, on every play, and tunneling that works would be turned off for it.
         if (PlaybackHealth.KIND_NO_VIDEO.equals(kind) && VideoDecoderState.isTunneling() && VideoDecoderState.isRenderedCountKnown()) {
+            applyTunnelingOff(failure, true, TunnelingFallback.turnOff(getContext()));
+            return;
+        }
+
+        // A tunneled decoder whose frames aren't counted took no sample for DECODER_NO_INPUT_MS while it played: it stands, as a decoder
+        // that takes nothing does (see applyDecoderFlush, not tunneled). By its input, not its frames, which such a decoder never tells:
+        // one that works takes its samples as it plays. NSY5ACZ7 #7: AV1 720x1280 tunneled, 8 input buffers after 6.4 s played with the
+        // sound on, its input 6.1 s behind the playhead, and nothing done till the user replaced it 27.5 s in.
+        if (PlaybackHealth.KIND_NO_VIDEO.equals(kind) && VideoDecoderState.isTunneling() && !VideoDecoderState.isRenderedCountKnown()
+                && VideoDecoderState.getInputStillMs() >= DECODER_NO_INPUT_MS) {
             applyTunnelingOff(failure, true, TunnelingFallback.turnOff(getContext()));
             return;
         }
@@ -1348,6 +1391,15 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         if (lower != null) {
             failure.action("lower_quality");
             setLowerFormat(lower);
+            return;
+        }
+
+        // Too slow for it, and only sizes below the user's minimum are lower (see PlayerData#getMinVideoHeight): told why it stalls, as
+        // a format the user picked is above. TT9GX87Y #2: VP9 1080p60 at 3.96 Mbps on a 2.3 Mbps line with a 1080 minimum, nothing done
+        // and nothing said; NSY5ACZ7 #19, 4K at its 2160 minimum on 12.5 Mbps, the same.
+        if (isTooSlow && isBelowMinimumOffered()) {
+            failure.action("too_slow_for_minimum");
+            tellTooSlowForMinimum();
             return;
         }
 
@@ -1663,6 +1715,37 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
     }
 
     /**
+     * The format, or of its size the one at the next frame rate down that hasn't dropped frames on the device at its rate (see
+     * FrameDropCodecs), of its codec first: the format itself when none of them hasn't
+     *
+     * @param dropKinds the kinds that blocked an option are added to it, and the one chosen instead
+     */
+    private FormatItem findNotDroppingRate(FormatItem format, List<String> dropKinds) {
+        List<FormatItem> videoFormats = getPlayer() != null ? getPlayer().getVideoFormats() : null;
+        float speed = getPlayer() != null ? getPlayer().getSpeed() : 1;
+        String codec = getCodecName(format);
+        FormatItem candidate = format;
+
+        while (candidate != null && videoFormats != null) {
+            String kind = getFrameDropKind(candidate, getCodecName(candidate), speed);
+            int dropped = kind != null ? FrameDropCodecs.count(getContext(), kind) : 0;
+
+            if (dropped <= 0) {
+                if (candidate != format) {
+                    addFrameDropKind(dropKinds, kind, "chosen");
+                }
+
+                return candidate;
+            }
+
+            addFrameDropKind(dropKinds, kind, "dropped " + dropped);
+            candidate = findSlowerOfSize(videoFormats, candidate, codec);
+        }
+
+        return format;
+    }
+
+    /**
      * For the failure's frameDropKinds: a kind of FrameDropCodecs consulted for a fix of frame drops, e.g. "vp9 720p30 dropped 2" for one
      * that blocked an option (on 2 videos), "avc 720p30 chosen"
      */
@@ -1683,7 +1766,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
      * was still buffering at 9.1 s, and the user left. Not for drops after the clock stood still (see PlaybackHealth#isDropsAfterStillClock):
      * the device held, not the decoder (CQ4YADYT #1 too).
      *
-     * @return whether it was lowered
+     * @return whether it was lowered, or left at the user's pick in the player (see allowDropsFixOverPick): no other fix is made
      */
     private boolean applyDisplaySizeLowering(String kind, PlayerFailure failure) {
         if (!PlaybackHealth.KIND_FRAME_DROPS.equals(kind) || getPlayer() == null || getVideo() == null || isEmbedPlayer()
@@ -1698,6 +1781,23 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
 
         if (lower == null) {
             return false;
+        }
+
+        // Over the user's pick in the player for the video once, told why, as the other drop fixes are (see allowDropsFixOverPick): the
+        // user's pick again after it stays. H83C8Z9R #2 and SV499798 #6: 1080p picked again after a lowering to the display's 720p was
+        // lowered again within a second, each time. Handled: no other fix goes over it either.
+        if (!allowDropsFixOverPick(failure, video)) {
+            return true;
+        }
+
+        // Not to a rate that dropped frames on the device at that size: the same size at a lower one that hasn't (see FrameDropCodecs),
+        // as the other drop fixes never go to one that has (S1AVSRBN, see findOtherVideoCodec). SV499798 #4, #6: lowered to AVC 720p60,
+        // listed before 720p30, right after #5 had found it dropping and lowered it to 720p30, which played 2m18s with 4 drops.
+        List<String> dropKinds = new ArrayList<>();
+        lower = findNotDroppingRate(lower, dropKinds);
+
+        if (!dropKinds.isEmpty()) {
+            failure.detail("frameDropKinds", TextUtils.join(", ", dropKinds));
         }
 
         failure.action("lower_to_display");
@@ -2549,7 +2649,14 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
                 mVideoLoaderController.restartEngine(failure.getKind());
             } else {
                 // Its loads crawl, and nothing lower is left to play: not onto the server that crawled (F5D7BVNY #54-#57: four
-                // attempts of one video on server 1 at 276-640 kbps, and the user's pick of another client at 39 Mbps on another)
+                // attempts of one video on server 1 at 276-640 kbps, and the user's pick of another client at 39 Mbps on another).
+                // Only sizes below the user's minimum are lower: told why, as a format the user picked is above (TT9GX87Y #3: a
+                // 1080 minimum on a 2.3 Mbps line, reloaded at 1080p again without a word).
+                if (isBelowMinimumOffered()) {
+                    failure.action("too_slow_for_minimum");
+                    tellTooSlowForMinimum();
+                }
+
                 failure.action("reload_video");
                 leaveCrawlingServer(failure);
                 mVideoLoaderController.reloadVideo(failure.getKind());
@@ -2575,6 +2682,15 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             // reload stalled again, and two lowerings later it played at 1080p, three minutes on). For this video only.
             failure.action("lower_quality").action("restart_engine");
             mVideoLoaderController.restartEngine(failure.getKind());
+        } else if (isOfflineVideo() && isConnectionTooSlow(failure) && isBelowMinimumOffered()) {
+            // Too slow for it, and only sizes below the user's minimum are lower (see PlayerData#getMinVideoHeight): told why, not
+            // onto the server that crawled, and reloaded, as a format the user picked is above. TT9GX87Y #1: VP9 1080p60 at 3.96 Mbps
+            // on a line giving 1.7 Mbps, with a 1080 minimum and 720p offered, fell to the plain reload below and was told nothing;
+            // NSY5ACZ7 #20, #21: 4K at the user's 2160 minimum on a 12.5 Mbps line, the same.
+            failure.action("too_slow_for_minimum").action("reload_video");
+            tellTooSlowForMinimum();
+            leaveCrawlingServer(failure);
+            mVideoLoaderController.reloadVideo(failure.getKind());
         } else if (applyLiveUnreachableWait(failure)) {
             Log.d(TAG, "A live stream's start can't reach its server: waiting for the network");
         } else if (isLiveHeadFarBehind(getBufferingMs()) && !isLiveEndSeekSpent()) {
@@ -4655,6 +4771,32 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
     }
 
     /**
+     * The video waits for the network now (a stall's or a failure's network wait, see waitForNetwork), and its connection failed again
+     * before it played: the outage's, not its client's. It waits again rather than move to another client, as a stall's client switch
+     * made in an outage is undone (QYZPW0FN, see undoStallClientSwitch). BWA1P6Z1 #21: 8 minutes into an outage, after 18 network waits
+     * of the video, its connection's failure moved it to TV_DOWNGRADED, a second before www.youtube.com stopped resolving.
+     * Within OUTAGE_WAIT_MS of the wait's last ask only, which its own waits don't renew: a wait on a network that never changes (e.g. a
+     * proxy refusing one client's servers) ends in no return, and the video would wait on that client for good, never moved.
+     *
+     * @return whether it waits: nothing more to do for the failure
+     */
+    private boolean applyOutageWait(PlayerFailure failure) {
+        Video video = getVideo();
+
+        if (video == null || video.videoId == null || !mIsNetworkWaiting || !video.videoId.equals(mNetworkWaitVideoId)
+                || SystemClock.elapsedRealtime() - mNetworkWaitAtMs > OUTAGE_WAIT_MS) {
+            return false;
+        }
+
+        // Waiting already (see waitForNetwork), not asked again
+        failure.action("network_wait");
+        tellServerUnreachable(failure, Connections.getLookup());
+        reloadLater(failure, mStallRetries.next(video.videoId));
+
+        return true;
+    }
+
+    /**
      * The video was moved to MAX_CONNECTION_PICKS clients for its connection failing, and failed on each before it played: the clients
      * stream from the same servers, and the ones left would fail the same way. It waits for the network where it is, each wait longer,
      * as a start that hangs on its connection does (see runLongBufferingAction), and the user is told why, once. Q8RKTFP7 #16-#24:
@@ -4757,6 +4899,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         // Its video waited for the network, till it plays (see runLongBufferingAction's outage_end_reload)
         Video video = getVideo();
         mNetworkWaitVideoId = video != null ? video.videoId : null;
+        mNetworkWaitAtMs = SystemClock.elapsedRealtime();
 
         if (context == null || mIsNetworkWaiting) {
             return;
@@ -5056,8 +5199,9 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
      * in any format, its AVC too. No fallback format, no reload, nothing more is tried for it: the user is told it can't be played
      * here, as a video stopped at the attestation wall is told (see stopAtAttestationWall). KWBGDHPX #1, #2, #67, #68: two films went
      * temp_video_avc > reload_video 11 times in 15 s and 14 times in 17 s, till the user left. A card's preview ends without a word.
+     * Also when its formats came all protected, before the player is given them (see VideoLoaderController#processFormatInfo).
      */
-    private void stopProtectedMedia(PlayerFailure failure) {
+    void stopProtectedMedia(PlayerFailure failure) {
         failure.action("protected_stop");
         // One asked for before this (e.g. the reload of its first failure) would only fail the same way
         mVideoLoaderController.cancelPendingFixes();
@@ -5252,7 +5396,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             showMessage = false;
 
             if (!applyNetworkErrorReload(error, failure, true)) {
-                if (applyConnectionLapEnd(failure) || applyNoAddressWait(error, failure)) {
+                if (applyOutageWait(failure) || applyConnectionLapEnd(failure) || applyNoAddressWait(error, failure)) {
                     return;
                 }
 
@@ -5354,10 +5498,20 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             } else if (applySabrRefusedRefetch(error, failure)) {
                 // Response code: 401, 403 of SABR
                 Log.d(TAG, "SABR refused a request of a video that played: its player response fetched again");
-            } else if (!applyNetworkErrorReload(error, failure) && !applyClientPickDrop(failure)) {
-                // A broken connection (e.g. a read timeout) or response (see isBrokenResponse) is only reloaded, with the same client.
-                // The video's own client that refused it after it played is dropped for the order's (see applyClientPickDrop).
-                failure.action(switchNextClient()); // Response code: 403
+            } else {
+                // Refused after it played: not the client the video moves to next either, as one that refused it before it played isn't
+                // (see VideoLoaderController#isRefusedForVideo). G0FRXNDH #2: VISIONOS's 403 9 s into the video dropped its pick and
+                // marked nothing, and TV's 403 two seconds later walked the video back to VISIONOS, which refused it again (#5, #6).
+                if (isRefused(error)) {
+                    mVideoLoaderController.onClientRefused(mVideoLoaderController.getFormatClient());
+                }
+
+                if (!applyNetworkErrorReload(error, failure) && !applyClientPickDrop(failure)) {
+                    // A broken connection (e.g. a read timeout) or response (see isBrokenResponse) is only reloaded, with the same
+                    // client. The video's own client that refused it after it played is dropped for the order's (see
+                    // applyClientPickDrop).
+                    failure.action(switchNextClient()); // Response code: 403
+                }
             }
         } else if (type == PlayerEventListener.ERROR_TYPE_RENDERER && rendererIndex == PlayerEventListener.RENDERER_INDEX_SUBTITLE) {
             // "Response code: 429" (subtitle error)
@@ -6456,8 +6610,11 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         }
 
         if (getPlayer() != null && getContext() != null) {
-            // In place of the error's title: what the user can do about it
-            getPlayer().setTitle(getContext().getString(R.string.msg_device_refuses_audio));
+            // In place of the error's title: what the user can do about it. Held, till it plays again or another video opens (see
+            // releaseStopTitle): set as a plain title, each engine restart's metadata put the video's title back a second or two
+            // after it (14KKKM13 12:28:12, its metadata loaded at 12:28:14), and the toast is once a process. The user restarted the
+            // app, not the device, 4 and 10 minutes after being told (5P95ZQRE, 9XQKDDTC's process).
+            holdStopTitle(getContext().getString(R.string.msg_device_refuses_audio));
         }
 
         return mDeviceAudioRetries.next(DEVICE_AUDIO_RETRY_KEY);

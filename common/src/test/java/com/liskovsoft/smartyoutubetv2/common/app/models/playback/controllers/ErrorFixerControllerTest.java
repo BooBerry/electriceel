@@ -5760,7 +5760,8 @@ public class ErrorFixerControllerTest {
             controller.onHealthFailure(PlaybackHealth.KIND_STALLS, failure);
             failure.record();
 
-            assertEquals(Collections.emptyList(), getActions(mLog.readAll().get(0)));
+            // Told why instead (TT9GX87Y #2): 480p is offered below the minimum
+            assertEquals(Collections.singletonList("too_slow_for_minimum"), getActions(mLog.readAll().get(0)));
             assertNull(getPlayerData().getTempVideoFormat());
         } finally {
             FormatAttempts.end(RuntimeEnvironment.getApplication());
@@ -7506,6 +7507,8 @@ public class ErrorFixerControllerTest {
         VideoStarts.onLoad(true, false, true, now, now + 300, 2_000);
         VideoStarts.onLoadStarted(false, false, true, now + 300);
         VideoStarts.onLoad(false, false, true, now + 300, now + 500, 145_000);
+        // The video's init hangs: asked VideoStarts#MIN_STUCK_LOAD_MS before, not just asked
+        SystemClock.sleep(3_000);
     }
 
     private static DataSpec dataSpec() {

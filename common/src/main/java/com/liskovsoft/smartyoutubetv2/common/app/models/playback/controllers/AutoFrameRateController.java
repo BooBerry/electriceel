@@ -40,6 +40,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 
 public class AutoFrameRateController extends BasePlayerController implements AutoFrameRateListener {
     private static final String TAG = AutoFrameRateController.class.getSimpleName();
@@ -136,6 +137,13 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
      * The AFR is applied once the video's frame rate is timed (see isFrameRateAwaited)
      */
     private boolean mIsFrameRateAwaited;
+    /**
+     * The display mode the app last switched the display to in this run, as DeviceCapabilities#describeCurrentMode tells one, and when
+     * (elapsed realtime): null and -1 for none (see describeModeOwner)
+     */
+    @Nullable
+    private static String sLastAppMode;
+    private static long sLastAppModeAtMs = -1;
     /**
      * The video's frame rate was timed while held or paused (see onFrameRateMeasured): looked at again once let go (see
      * checkFrameRateAgain)
@@ -577,6 +585,35 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         return mAutoFrameRateHelper.isPlayedEvenly(format);
     }
 
+    /**
+     * The display's mode a start's switch is made from, with who set it: the app (its last switch in this run), or not, e.g.
+     * "3840x2160@50.00, not the app's (it set 3840x2160@60.00 340 s before)". F1WH5PF5: seven reopenings of one video each switched
+     * from 50 Hz with keep mode on, and nothing told whether the app's keep mode failed or the system took the mode back between them.
+     * Null when the display's mode isn't known.
+     */
+    @Nullable
+    private static String describeModeOwner(@Nullable String currentMode) {
+        if (currentMode == null) {
+            return null;
+        }
+
+        if (sLastAppMode == null) {
+            return currentMode + ", none set by the app in this run";
+        }
+
+        long agoS = (SystemClock.elapsedRealtime() - sLastAppModeAtMs) / 1_000;
+
+        return currentMode.equals(sLastAppMode) ? currentMode + ", the app's (" + agoS + " s before)"
+                : currentMode + ", not the app's (it set " + sLastAppMode + " " + agoS + " s before)";
+    }
+
+    /**
+     * As DeviceCapabilities#describeCurrentMode tells one, e.g. "3840x2160@60.00"
+     */
+    private static String describeMode(Mode mode) {
+        return mode.getPhysicalWidth() + "x" + mode.getPhysicalHeight() + "@" + String.format(Locale.US, "%.2f", mode.getRefreshRate());
+    }
+
     @Override
     public void onModeStart(Mode newMode, boolean seamless) {
         if (getContext() == null || getPlayerData() == null) {
@@ -617,7 +654,10 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
             restorePlayback("player hidden");
             releasePlayback("player hidden");
         }
-        VideoStarts.onModeSwitchRequested(UhdHelper.toResolution(newMode), DeviceCapabilities.describeCurrentMode(getContext()));
+        VideoStarts.onModeSwitchRequested(UhdHelper.toResolution(newMode),
+                describeModeOwner(DeviceCapabilities.describeCurrentMode(getContext())));
+        sLastAppMode = describeMode(newMode);
+        sLastAppModeAtMs = SystemClock.elapsedRealtime();
         getPlayerData().setAfrSwitchTimeMs(System.currentTimeMillis());
     }
 

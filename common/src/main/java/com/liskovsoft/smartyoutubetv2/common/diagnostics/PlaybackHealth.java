@@ -682,13 +682,23 @@ public final class PlaybackHealth {
             if (!isSameVideo || RESUMED_BY_PREPARE.equals(mResumedBy)) {
                 endResume();
             }
+
+            // A switch's catch-up still due (it never played after it) is the video before's: another one's start from where the
+            // player was has nothing to catch up on, its drops are the codec's (EY23XNK9, see ErrorFixerController#onHealthFailure)
+            if (!isSameVideo) {
+                mIsSwitchCatchUpDue = false;
+            }
         }
 
         mVideoId = sample.videoId;
         mPauseFrozenMs = -1;
 
-        // A format switched in the player: its catch-up, the frames counted from its end (see #onFormatSwitched)
-        if (mIsSwitchCatchUpDue) {
+        // A format switched in the player: its catch-up, the frames counted from its end (see #onFormatSwitched). From the first sample
+        // that plays, as a seek's is (see #onResumed): begun at the sample after the switch, its time went by in the switch's own
+        // rebuffer, and the decoder's catch-up once it played was counted as frame drops. H83C8Z9R #1, #2 and SV499798 #4, #6: 3.1-5.3 s
+        // of rebuffer, then 31-52 frames dropped in the half second after "ready", each counted from the first sample that played,
+        // and lowered to the display's size; the stick's AVC 1080p60 had played 16 s with none dropped before.
+        if (mIsSwitchCatchUpDue && sample.isPlaying) {
             mIsSwitchCatchUpDue = false;
             mFrames.clear();
             startCatchUp(sample.nowMs);

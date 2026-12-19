@@ -175,7 +175,7 @@ public class HQDialogController extends BasePlayerController {
             return;
         }
         addCategoryInt(AppDialogUtil.createVideoBufferCategory(getContext(),
-                () -> getPlayer().restartEngine()));
+                () -> restartEngineFor("video buffer")));
     }
 
     private void addAudioDelayCategory() {
@@ -183,7 +183,7 @@ public class HQDialogController extends BasePlayerController {
             return;
         }
         addCategoryInt(AppDialogUtil.createAudioDelayCategory(getContext(),
-                () -> getPlayer().restartEngine()));
+                () -> restartEngineFor("audio delay")));
     }
 
     private void addPitchEffectCategory() {
@@ -206,9 +206,7 @@ public class HQDialogController extends BasePlayerController {
                         track.isSaved = true;
                     }
 
-                    if (getPlayer() != null) {
-                        getPlayer().restartEngine();
-                    }
+                    restartEngineFor("audio language");
                 }));
     }
 
@@ -217,7 +215,20 @@ public class HQDialogController extends BasePlayerController {
             return;
         }
         addCategoryInt(AppDialogUtil.createNetworkEngineCategory(getContext(),
-                () -> getPlayer().restartEngine()));
+                () -> restartEngineFor("network engine")));
+    }
+
+    /**
+     * The player made again for a setting changed in its menu, timed as a reload with the setting as its reason (see
+     * VideoLoaderController#restartEngine(int, String), VideoStarts#onReload). P15NCQBS: four engine restarts 20 s apart showed only as
+     * "restorePosition, resume" seeks with a metadata load each, nothing saying what made them, and none was timed.
+     */
+    private void restartEngineFor(String setting) {
+        if (mVideoLoaderController != null) {
+            mVideoLoaderController.restartEngine(0, "settings: " + setting);
+        } else if (getPlayer() != null) {
+            getPlayer().restartEngine();
+        }
     }
 
     /**

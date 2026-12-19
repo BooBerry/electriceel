@@ -77,14 +77,20 @@ public final class InitResends {
         final boolean isHeadersIn;
         @Nullable
         final String nextHost;
+        /**
+         * Why it was sent again before its first try's wait ended, e.g. "the video init answered 1.0 s before", null for its wait's end
+         */
+        @Nullable
+        final String early;
         volatile boolean isFirstAnsweredFirst;
 
-        Resend(long sentMs, long resentMs, @Nullable String load, boolean isHeadersIn, @Nullable String nextHost) {
+        Resend(long sentMs, long resentMs, @Nullable String load, boolean isHeadersIn, @Nullable String nextHost, @Nullable String early) {
             this.sentMs = sentMs;
             this.resentMs = resentMs;
             this.load = load;
             this.isHeadersIn = isHeadersIn;
             this.nextHost = nextHost;
+            this.early = early;
         }
 
         /**
@@ -104,8 +110,18 @@ public final class InitResends {
      */
     public static synchronized Resend onResent(@Nullable Loader.Loadable loadable, long waitedMs, boolean isHeadersIn,
                                                @Nullable String nextHost) {
+        return onResent(loadable, waitedMs, isHeadersIn, nextHost, null);
+    }
+
+    /**
+     * @param early why it was sent again before its first try's wait ended (see SabrInitRetryDataSource#getEarlyResend), e.g. "its
+     *              connect late (940 ms, usual 90 ms)", null for its wait's end
+     */
+    public static synchronized Resend onResent(@Nullable Loader.Loadable loadable, long waitedMs, boolean isHeadersIn,
+                                               @Nullable String nextHost, @Nullable String early) {
         long nowMs = sClock.now();
-        Resend result = new Resend(nowMs - Math.max(0, waitedMs), nowMs, Connections.describeLoad(loadable), isHeadersIn, nextHost);
+        Resend result = new Resend(nowMs - Math.max(0, waitedMs), nowMs, Connections.describeLoad(loadable), isHeadersIn, nextHost,
+                early);
         sResends.addLast(result);
 
         if (sResends.size() > MAX_KEPT) {
@@ -287,6 +303,10 @@ public final class InitResends {
 
             detail.append(resend.isHeadersIn ? "body held" : "no headers")
                     .append(resend.nextHost != null ? ", on the next host " + resend.nextHost : ", on another connection");
+
+            if (resend.early != null) {
+                detail.append(", ").append(resend.early);
+            }
 
             if (resend.isFirstAnsweredFirst) {
                 detail.append(", the first answered first");

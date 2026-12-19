@@ -479,10 +479,12 @@ public class VideoStartsTest {
 
         VideoStarts.onLoadStarted(false, false, true, T0 + 300);
         VideoStarts.onLoad(false, false, true, T0 + 300, T0 + 500, 145_000);
+        // The video's init asked MIN_STUCK_LOAD_MS ago: it hangs, not just asked
+        mFixture.at(VideoStarts.MIN_STUCK_LOAD_MS);
         assertTrue(VideoStarts.isOneTrackStuck());
 
         // Prepared again (e.g. reloaded): nothing loading
-        mFixture.at(1_000);
+        mFixture.at(VideoStarts.MIN_STUCK_LOAD_MS + 1_000);
         VideoStarts.onPrepare();
         assertFalse(VideoStarts.isOneTrackStuck());
     }
@@ -498,6 +500,7 @@ public class VideoStartsTest {
         VideoStarts.onLoadStarted(false, true, false, T0 + 300);
         VideoStarts.onLoad(false, true, false, T0 + 300, T0 + 500, 900_000);
         VideoStarts.onLoadStarted(true, false, true, T0);
+        mFixture.at(VideoStarts.MIN_STUCK_LOAD_MS);
 
         assertTrue(VideoStarts.isOneTrackStuck());
     }
@@ -516,6 +519,8 @@ public class VideoStartsTest {
         VideoStarts.onLoadStarted(true, false, true, T0);
         VideoStarts.onLoad(true, false, true, T0, T0 + 37, 185);
         VideoStarts.onLoadStarted(true, false, true, T0 + 37);
+        // Of its first ask (T0): asked again, it keeps that time
+        mFixture.at(VideoStarts.MIN_STUCK_LOAD_MS);
 
         assertTrue(VideoStarts.isOneTrackStuck());
     }

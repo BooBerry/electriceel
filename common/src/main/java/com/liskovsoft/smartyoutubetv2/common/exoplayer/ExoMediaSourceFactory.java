@@ -42,6 +42,7 @@ import com.liskovsoft.sharedutils.cronet.CronetManager;
 import com.liskovsoft.sharedutils.helpers.FileHelpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.sharedutils.okhttp.OkHttpManager;
+import com.liskovsoft.sharedutils.prefs.GlobalPreferences;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.Connections;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.FormatAttempts;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.LoadsInFlight;
@@ -65,6 +66,9 @@ import java.util.concurrent.TimeUnit;
 
 import okhttp3.OkHttpClient;
 
+import javax.net.ssl.HttpsURLConnection;
+import javax.net.ssl.SSLSocketFactory;
+
 public class ExoMediaSourceFactory {
     private static final String TAG = ExoMediaSourceFactory.class.getSimpleName();
     @SuppressLint("StaticFieldLeak")
@@ -76,6 +80,11 @@ public class ExoMediaSourceFactory {
      * request that hangs at the start was never retried before the error fixer changed the client or the DNS.
      */
     private static final int DASH_READ_TIMEOUT_MS = SABR_READ_TIMEOUT_MS;
+    /**
+     * See #getMediaSslSocketFactory
+     */
+    @Nullable
+    private static SSLSocketFactory sMediaSslSocketFactory;
     /**
      * Of the live streams', HLS's and progressive URLs' requests (see #getMediaDataSourceFactory): Cronet's opening limit, which they
      * already play under (a live segment's server holds its answer till the segment exists, up to 5 s). OkHttp's TLS handshake waits on
@@ -424,14 +433,36 @@ public class ExoMediaSourceFactory {
     }
 
     /**
+     * The addresses tried in the order the DNS setting gives them: with "IPv4 first" (OkHttpDNSSelector's IPV4_FIRST, see PreferredDns in
+     * SharedModules), one after the other, IPv4's first, as before OkHttp 5. Its fast fallback (on by default since the upgrade to 5.5.1)
+     * reorders them IPv6 first and races the next one 250 ms later (RouteSelector, reorderForHappyEyeballs), whatever the lookup's order:
+     * TT9GX87Y's connects all went over IPv6 (169-923 ms) with "IPv4 first" set, and the Changhong's (0HSR38HD, C407H0FY) to the "::" a
+     * filtering DNS answered first, its refusal named in the errors where IPv4 had timed out. Read when the source is built: a DNS switch
+     * applies at the next player.
+     */
+    static OkHttpClient.Builder keepAddressOrder(OkHttpClient.Builder builder) {
+        GlobalPreferences prefs = GlobalPreferences.sInstance;
+        boolean isIpv4First = prefs != null && prefs.getPreferredDnsType() == GlobalPreferences.DNS_TYPE_IPV4;
+
+        return builder.fastFallback(!isIpv4First);
+    }
+
+    /**
      * Use OkHttp for networking
      */
     private HttpDataSource.Factory buildOkHttpDataSourceFactory(DefaultBandwidthMeter bandwidthMeter, int readTimeoutMs) {
         // Shares the connection pool
-        OkHttpClient client = OkHttpManager.instance().getClient().newBuilder()
+        OkHttpClient.Builder builder = keepAddressOrder(OkHttpManager.instance().getClient().newBuilder())
                 .readTimeout(readTimeoutMs, TimeUnit.MILLISECONDS)
-                .eventListenerFactory(Connections.LISTENER)
-                .build();
+                .eventListenerFactory(Connections.LISTENER);
+
+        // The long limit's: its new connections' TLS handshakes under the short one (see HandshakeTimeout). Its pool is the same: OkHttp
+        // keeps a connection for any client of it whatever its socket factory (Address#equalsNonHost).
+        if (readTimeoutMs > SABR_READ_TIMEOUT_MS) {
+            builder.socketFactory(HandshakeTimeout.socketFactory(SABR_READ_TIMEOUT_MS));
+        }
+
+        OkHttpClient client = builder.build();
         OkHttpDataSourceFactory dataSourceFactory = new OkHttpDataSourceFactory(new CancelableCalls(client), USER_AGENT,
                 bandwidthMeter);
         addCommonHeaders(dataSourceFactory);
@@ -467,9 +498,26 @@ public class ExoMediaSourceFactory {
         DefaultHttpDataSourceFactory dataSourceFactory = new DefaultHttpDataSourceFactory(
                 USER_AGENT, bandwidthMeter, (int) OkHttpManager.getConnectTimeoutMs(),
                 readTimeoutMs, true); // allowCrossProtocolRedirects = true
+        // TLS handshakes under the short limit whatever the requests' (see HandshakeTimeout): one factory for the short and the long
+        // sources, whose connections the engine keeps for each other's requests only with the same one
+        dataSourceFactory.setSslSocketFactory(getMediaSslSocketFactory());
 
         addCommonHeaders(dataSourceFactory); // cause troubles for some users
         return dataSourceFactory;
+    }
+
+    /**
+     * The default engine's TLS sockets for the media's requests, the device's own with their handshake under the short limit (see
+     * HandshakeTimeout), null when none can be had
+     */
+    @Nullable
+    private static synchronized SSLSocketFactory getMediaSslSocketFactory() {
+        if (sMediaSslSocketFactory == null) {
+            SSLSocketFactory platform = HttpsURLConnection.getDefaultSSLSocketFactory();
+            sMediaSslSocketFactory = platform != null ? HandshakeTimeout.sslSocketFactory(platform, SABR_READ_TIMEOUT_MS) : null;
+        }
+
+        return sMediaSslSocketFactory;
     }
 
     private static void addCommonHeaders(HttpDataSource.Factory dataSourceFactory) {
@@ -559,8 +607,10 @@ public class ExoMediaSourceFactory {
         if (mSabrMediaDataSourceFactory == null) {
             DataSource.Factory factory = buildAdaptiveDataSourceFactory(SABR_READ_TIMEOUT_MS);
             // The engine built just above (see #buildHttpDataSourceFactory): the spare connection is made in OkHttp's pool
-            SabrInitRetryDataSource.SpareConnection spare =
-                    Utils.NETWORK_ENGINE_OKHTTP.equals(mBuiltEngine) ? new SabrSpareConnection() : null;
+            // The default engine's as well, in its own pool (see DefaultEngineSpareConnection). Not Cronet's: it keeps its own pool,
+            // warmed up when a video's formats come (see CronetHostWarmUp).
+            SabrInitRetryDataSource.SpareConnection spare = Utils.NETWORK_ENGINE_OKHTTP.equals(mBuiltEngine) ? new SabrSpareConnection()
+                    : Utils.NETWORK_ENGINE_DEFAULT.equals(mBuiltEngine) ? new DefaultEngineSpareConnection(getMediaSslSocketFactory()) : null;
             mSabrMediaDataSourceFactory = CrawlCutDataSource.wrap(SabrInitRetryDataSource.wrap(factory, spare));
         }
 

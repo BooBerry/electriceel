@@ -26,6 +26,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.models.errors.CategoryEmptyError;
 import com.liskovsoft.smartyoutubetv2.common.app.models.errors.ErrorFragmentData;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.BrowseErrors;
 import com.liskovsoft.smartyoutubetv2.common.app.models.errors.PasswordError;
 import com.liskovsoft.smartyoutubetv2.common.app.models.errors.SignInError;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoStateService;
@@ -2407,6 +2408,12 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         }
 
         getView().showProgressBar(false);
+
+        // In the submission too (see BrowseErrors): one sent before any video played said nothing of what failed. Not a section that's
+        // just empty.
+        if (error != null && !ErrorMessages.isEmptyResult(error)) {
+            BrowseErrors.record(getContext(), error, mCurrentSection);
+        }
 
         if (getView().isEmpty() || error != null) {
             ErrorFragmentData errorFragmentData;

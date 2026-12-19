@@ -1430,6 +1430,13 @@ public class ExoPlayerController implements Player.EventListener {
         mIsTunneledKeyframe = false;
     }
 
+    /**
+     * Where a decoder went against the resume's position, e.g. "148 ms after the resume's"
+     */
+    private static String describeOffBy(long offMs) {
+        return Math.abs(offMs) + (offMs >= 0 ? " ms after the resume's" : " ms before the resume's");
+    }
+
     private boolean canSeekTo(long positionMs) {
         return mPlayer != null && positionMs >= 0 && positionMs <= getDurationMs();
     }
@@ -1478,10 +1485,14 @@ public class ExoPlayerController implements Player.EventListener {
         // Decoded to another position: not the resume's (e.g. the video track enabled later, where a resume had none). Its start says
         // so: a resume's decision went to the log only (see VideoStarts#onKeyframeResume).
         if (Math.abs(positionUs / 1_000 - resumeMs) > 1) {
+            // By how much, e.g. "decoded to another position, 148 ms after the resume's": 8HZX9306's said nothing more, and its audio
+            // delay of 148 ms behind it went unseen
+            String decision = VideoStarts.KEYFRAME_OTHER_POSITION + ", " + describeOffBy(positionUs / 1_000 - resumeMs);
+
             if (isTunneled) {
-                VideoStarts.onTunneledKeyframe(behindMs, VideoStarts.KEYFRAME_OTHER_POSITION);
+                VideoStarts.onTunneledKeyframe(behindMs, decision);
             } else {
-                VideoStarts.onKeyframeResume(VideoStarts.KEYFRAME_OTHER_POSITION);
+                VideoStarts.onKeyframeResume(decision);
             }
 
             return;
@@ -1734,7 +1745,10 @@ public class ExoPlayerController implements Player.EventListener {
     public void setPlayWhenReady(boolean play) {
         if (mPlayer != null) {
             if (mPlayer.getPlayWhenReady() != play) {
-                PlayerCommands.onPlayWhenReady(play, PlayerCommands.SOURCE_APP, mPlayer.getCurrentPosition());
+                // With the app's code that told it (see VideoStarts#describeCommandCaller): a seek's own pause from the user's or the
+                // app's pausing
+                PlayerCommands.onPlayWhenReady(play, PlayerCommands.SOURCE_APP,
+                        VideoStarts.describeCommandCaller(Thread.currentThread().getStackTrace()), mPlayer.getCurrentPosition());
             }
 
             mPlayer.setPlayWhenReady(play);

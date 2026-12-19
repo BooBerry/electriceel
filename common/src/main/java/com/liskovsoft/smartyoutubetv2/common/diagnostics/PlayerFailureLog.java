@@ -50,6 +50,12 @@ public final class PlayerFailureLog {
     static final long MAX_FILE_BYTES = 512 * 1024;
     static final long REPEAT_WINDOW_MS = 60_000;
     /**
+     * The window of a failure that waits for the network (its first action network_wait or fix_pending, see #getRepeatWindowMs): an
+     * outage's come every 30-50 s, each the only repeat of its minute, and each took a line. BWA1P6Z1: 44 records of 15 KB in 21
+     * minutes of an outage, and its first 20 minutes, how it began, rotated out of the two files.
+     */
+    static final long OUTAGE_REPEAT_WINDOW_MS = 10 * 60_000;
+    /**
      * Not a failure: the formats tried for a video after its last failure (see FormatAttempts), merged into its failures when read
      */
     static final String KIND_FORMATS = "formats";
@@ -96,6 +102,10 @@ public final class PlayerFailureLog {
      */
     private static final class Repeat {
         long writtenTs;
+        /**
+         * How long its repeats are counted after the line written (see #getRepeatWindowMs)
+         */
+        final long windowMs;
         int count;
         JSONObject last;
         /**
@@ -104,8 +114,9 @@ public final class PlayerFailureLog {
         @Nullable
         JSONObject lastState;
 
-        Repeat(long writtenTs) {
+        Repeat(long writtenTs, long windowMs) {
             this.writtenTs = writtenTs;
+            this.windowMs = windowMs;
         }
     }
 
@@ -158,8 +169,9 @@ public final class PlayerFailureLog {
         JSONObject json = failure.toJson(ts, mAppVersion, mAppVersionCode, mAccountSource.getAccountNumber());
         String signature = failure.getSignature();
         StateSource state = failure.getStateSource();
+        long windowMs = getRepeatWindowMs(failure);
 
-        mExecutor.execute(() -> write(signature, ts, json, state));
+        mExecutor.execute(() -> write(signature, ts, json, state, windowMs));
     }
 
     /**
@@ -449,7 +461,22 @@ public final class PlayerFailureLog {
         }
     }
 
-    private synchronized void write(String signature, long ts, JSONObject json, @Nullable StateSource state) {
+    /**
+     * How long the failure's repeats are counted, not written, after its line: an outage's longer (see OUTAGE_REPEAT_WINDOW_MS), and a
+     * home screen section's, whose load is tried again every 30 s while it fails (see BrowsePresenter#handleLoadError): a night's outage
+     * on the home screen would have filled the file with them, and rotated the player's failures out.
+     */
+    @VisibleForTesting
+    static long getRepeatWindowMs(PlayerFailure failure) {
+        List<String> actions = failure.getActions();
+        String first = actions.isEmpty() ? null : actions.get(0);
+        boolean isOutage = "network_wait".equals(first) || "fix_pending".equals(first)
+                || BrowseErrors.KIND_BROWSE_ERROR.equals(failure.getKind());
+
+        return isOutage ? OUTAGE_REPEAT_WINDOW_MS : REPEAT_WINDOW_MS;
+    }
+
+    private synchronized void write(String signature, long ts, JSONObject json, @Nullable StateSource state, long windowMs) {
         flushRepeats(ts, false);
 
         Repeat repeat = mRepeats.get(signature);
@@ -465,7 +492,7 @@ public final class PlayerFailureLog {
 
         addState(json, state);
         append(json);
-        mRepeats.put(signature, new Repeat(ts));
+        mRepeats.put(signature, new Repeat(ts, windowMs));
     }
 
     private static void addState(JSONObject json, @Nullable StateSource state) {
@@ -509,7 +536,7 @@ public final class PlayerFailureLog {
 
         while (iterator.hasNext()) {
             Repeat repeat = iterator.next();
-            boolean isOver = now - repeat.writtenTs >= REPEAT_WINDOW_MS;
+            boolean isOver = now - repeat.writtenTs >= repeat.windowMs;
 
             if (!isOver && !force) {
                 continue;

@@ -780,7 +780,7 @@ public final class Plays {
             return;
         }
 
-        setPosition(play, positionMs);
+        setToldPosition(play, positionMs);
 
         if (isPlaying) {
             if (play.playingSinceMs < 0) {
@@ -808,7 +808,7 @@ public final class Plays {
         }
 
         long nowMs = sClock.now();
-        setPosition(play, positionMs);
+        setToldPosition(play, positionMs);
 
         if (playWhenReady) {
             Pause paused = play.openPause;
@@ -984,7 +984,7 @@ public final class Plays {
             return;
         }
 
-        setPosition(play, positionMs);
+        setToldPosition(play, positionMs);
 
         // One that reached its end ended there
         if (play.end == null) {
@@ -1057,6 +1057,20 @@ public final class Plays {
         long addedMs = Math.max(0, playedMs);
         play.playedMs += addedMs;
         play.speeds.add(PlaybackSpeed.get(), addedMs);
+    }
+
+    /**
+     * A position the player's state told (playing or not, a command, the screen behind), not a seek: 0 from a player already released
+     * isn't where the play got to, and the end took it (TT9GX87Y LjceVuYC8Eg: played 1m10s, last sent to 2:48.5, "left at 0:00.0";
+     * 0HSR38HD: a live play paused at 1:58:49.9, "ended at 0:00.0"; 11 plays so in 6 submissions on 32.97.1, which had the end's own
+     * fix, c4f0d59a3). Kept from the one known then (see #estimatePosition). A seek to 0:00 sets 0 itself (see #onSeek).
+     */
+    private static void setToldPosition(Play play, long positionMs) {
+        if (positionMs == 0 && play.positionMs > 0) {
+            return;
+        }
+
+        setPosition(play, positionMs);
     }
 
     private static void setPosition(Play play, long positionMs) {

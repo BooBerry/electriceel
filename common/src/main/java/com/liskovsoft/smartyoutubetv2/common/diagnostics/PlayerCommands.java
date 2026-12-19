@@ -89,9 +89,9 @@ public final class PlayerCommands {
      * what a video "stopping at random" is.
      *
      * @param sender of the media session's: the package of the app that told it (see MediaSessionCompat#getCurrentControllerInfo),
-     *               e.g. "android" for the system (HDMI-CEC, a media key it dispatched) or "com.android.bluetooth"; null when not
-     *               known, and for the other sources. Six pauses came from the media session about every 64.5 s with nothing to
-     *               say from what (QYZPW0FN).
+     *               e.g. "android" for the system (HDMI-CEC, a media key it dispatched) or "com.android.bluetooth"; of the app's, its
+     *               code that told it (see VideoStarts#describeCommandCaller); null when not known, and for the other sources. Six
+     *               pauses came from the media session about every 64.5 s with nothing to say from what (QYZPW0FN).
      */
     public static void onPlayWhenReady(boolean playWhenReady, String source, @Nullable String sender, long positionMs) {
         add(playWhenReady ? "play" : "pause", source, sender, positionMs);

@@ -933,6 +933,49 @@ public final class Connections {
     }
 
     /**
+     * Of the player's new connections since it was prepared made for the load (see #describeLoad), how long the oldest one still
+     * connecting past its lookup (its TLS handshake too) has been at it, when that's SLOW_CONNECT_RATIO times the device's usual connect
+     * or more, minMs at least: e.g. a first packet lost, its resend a second away (14KKKM13: 41 of 181 connects took 1.1 s or 3.1 s where
+     * the usual was 60-90 ms). -1 for none, or the usual connect not known yet (see getUsualConnectMs).
+     */
+    public static synchronized long getLateConnectMs(@Nullable Loader.Loadable loadable, long minMs) {
+        String load = describeLoad(loadable);
+        long usualMs = getUsualConnectMs();
+
+        if (load == null || usualMs < 0) {
+            return -1;
+        }
+
+        long now = sClock.now();
+        long lateMs = Math.max(minMs, usualMs * SLOW_CONNECT_RATIO);
+        long result = -1;
+
+        for (Connection connection : sConnections) {
+            if (connection.startMs < sPreparedMs || connection.endMs >= 0 || connection.isCancelled || isConnected(connection)
+                    || !load.equals(connection.load) || connection.isDnsStarted && connection.dnsEndMs < 0 || connection.attempts.isEmpty()) {
+                continue;
+            }
+
+            // From its first address tried, as the usual connect is counted (see #onMediaConnect): its lookup isn't its connect, and a
+            // slow one made a connect just begun late
+            long connectingMs = now - connection.attempts.get(0).startMs;
+
+            if (connectingMs >= lateMs) {
+                result = Math.max(result, connectingMs);
+            }
+        }
+
+        return result;
+    }
+
+    /**
+     * The device's usual connect to a media server (see #getUsualConnectMs), -1 when not known yet
+     */
+    public static synchronized long getUsualMediaConnectMs() {
+        return getUsualConnectMs();
+    }
+
+    /**
      * Of the player's new connections since it was prepared, the oldest one still connecting (its TLS handshake too, not its lookup) after
      * minMs, as the user is told of it: e.g. "timed out (rr1---sn-a.googlevideo.com)". Null for none, or its host not known.
      */
