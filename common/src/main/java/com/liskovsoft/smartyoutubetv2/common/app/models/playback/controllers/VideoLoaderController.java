@@ -38,6 +38,7 @@ import com.liskovsoft.smartyoutubetv2.common.diagnostics.Plays;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.RunClient;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStart;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStarts;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.TrackSelectorUtil;
 import com.liskovsoft.smartyoutubetv2.common.misc.HdrBadges;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.MusicAutoplayManager;
@@ -1198,7 +1199,8 @@ public class VideoLoaderController extends BasePlayerController {
         } else if (acceptAdaptiveFormats(formatInfo) && formatInfo.containsDashFormats()) {
             Log.d(TAG, "Loading regular video in dash format...");
 
-            if (getPlayerTweaksData().isHighBitrateFormatsEnabled() && formatInfo.hasExtendedHlsFormats() && isHlsMergeAllowed()) {
+            if (isHlsMergeWanted(getPlayerTweaksData().isHighBitrateFormatsEnabled(), formatInfo.hasExtendedHlsFormats(),
+                    isHlsMergeAllowed(), formatInfo.getAdaptiveFormats())) {
                 mFormatProtocol = PlayerFailure.PROTOCOL_DASH + "+" + PlayerFailure.PROTOCOL_HLS;
                 player.openMerged(formatInfo, formatInfo.getHlsManifestUrl());
             } else {
@@ -1337,6 +1339,30 @@ public class VideoLoaderController extends BasePlayerController {
      * reached by a client switch each time, where its plain DASH played. 20TP218P's were held by the load control (see
      * TimedLoadControl#shouldContinueLoading), 2M97DBJ5's had a load that never opened.
      */
+    /**
+     * FIX (fork): not when the DASH formats carry YouTube's own Premium ones (see TrackSelectorUtil#isHighBitrateITag): nothing for the
+     * HLS merge to add then
+     */
+    @VisibleForTesting
+    static boolean isHlsMergeWanted(boolean isHighBitrateEnabled, boolean hasExtendedHls, boolean isMergeAllowed,
+                                    @Nullable List<MediaFormat> adaptiveFormats) {
+        return isHighBitrateEnabled && hasExtendedHls && isMergeAllowed && !hasNativePremiumFormats(adaptiveFormats);
+    }
+
+    private static boolean hasNativePremiumFormats(@Nullable List<MediaFormat> adaptiveFormats) {
+        if (adaptiveFormats == null) {
+            return false;
+        }
+
+        for (MediaFormat format : adaptiveFormats) {
+            if (format != null && TrackSelectorUtil.isHighBitrateITag(format.getITag())) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     private boolean isHlsMergeAllowed() {
         String client = mFormatClient;
         List<String> order = MediaServiceData.instance().getClientOrder();

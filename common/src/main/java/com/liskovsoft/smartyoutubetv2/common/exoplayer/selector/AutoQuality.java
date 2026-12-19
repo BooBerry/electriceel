@@ -104,6 +104,13 @@ public final class AutoQuality {
             return result;
         }
 
+        // FIX (fork): of the same size, the real one over YouTube's AI upscale (see TrackSelectorUtil#isSuperResolution)
+        result = Boolean.compare(TrackSelectorUtil.isSuperResolution(b.format), TrackSelectorUtil.isSuperResolution(a.format));
+
+        if (result != 0) {
+            return result;
+        }
+
         result = Integer.compare(getFps(a.format), getFps(b.format));
 
         if (result != 0) {

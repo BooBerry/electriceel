@@ -52,7 +52,8 @@ public class CustomOverridesRenderersFactory extends CustomRenderersFactoryBase 
         mSentenceSubtitles = new SentenceSubtitles(activity);
 
         setExtensionRendererMode(EXTENSION_RENDERER_MODE_ON);
-        // setEnableDecoderFallback(true); // Exo 2.10 and up
+        // FIX (fork): off by default (see PlayerTweaksData#isDecoderFallbackEnabled)
+        setEnableDecoderFallback(mPlayerTweaksData.isDecoderFallbackEnabled());
 
         if (mPlayerTweaksData.isSWDecoderForced()) {
             setMediaCodecSelector(new BlacklistMediaCodecSelector());

@@ -103,6 +103,12 @@ public class PlayerTweaksData implements ProfileChangeListener {
      */
     static final String KEEP_AUDIO_ALIVE_DATA = "keep_audio_alive_data";
     /**
+     * The next decoder tried when one can't start (see #isDecoderFallbackEnabled), Electric Eel's: kept apart from
+     * {@link #VIDEO_PLAYER_TWEAKS_DATA}, where SmartTube adds its values at the end. The account's, as the other settings (see
+     * AppPrefs#PROFILE_DATA_KEYS), but not synced to its other devices (see SyncedSettings): it's for this one's decoders.
+     */
+    static final String DECODER_FALLBACK_DATA = "decoder_fallback_data";
+    /**
      * The position of Shorts remembered (see #isRememberPositionOfShortsEnabled), Electric Eel's: kept apart from
      * {@link #VIDEO_PLAYER_TWEAKS_DATA}, where SmartTube adds its values at the end. The account's, synced as the other settings of
      * the player (see SyncedSettings).
@@ -171,6 +177,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
     private boolean mIsSetOutputSurfaceWorkaroundEnabled;
     private boolean mIsAudioSyncFixEnabled;
     private boolean mIsKeepAudioAliveEnabled;
+    private boolean mIsDecoderFallbackEnabled;
     private boolean mIsRememberPositionOfShortsEnabled;
     private boolean mIsPlayerBadgesEnabled;
     private int mHoldStatsKey;
@@ -344,6 +351,19 @@ public class PlayerTweaksData implements ProfileChangeListener {
 
     public void setKeepAudioAliveEnabled(boolean enable) {
         mIsKeepAudioAliveEnabled = enable;
+        persistData();
+    }
+
+    /**
+     * A decoder that can't start makes the player try the format's next one, usually the software decoder, instead of failing (see
+     * CustomOverridesRenderersFactory). Off by default: a software decoder may stutter at sizes the hardware one plays.
+     */
+    public boolean isDecoderFallbackEnabled() {
+        return mIsDecoderFallbackEnabled;
+    }
+
+    public void setDecoderFallbackEnabled(boolean enable) {
+        mIsDecoderFallbackEnabled = enable;
         persistData();
     }
 
@@ -1171,6 +1191,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
         mIsQuickSkipChaptersEnabled = Helpers.parseBoolean(split, 63, false);
 
         mIsKeepAudioAliveEnabled = Helpers.parseBoolean(Helpers.splitData(mPrefs.getProfileData(KEEP_AUDIO_ALIVE_DATA)), 0, false);
+        mIsDecoderFallbackEnabled = Helpers.parseBoolean(Helpers.splitData(mPrefs.getProfileData(DECODER_FALLBACK_DATA)), 0, false);
         mIsRememberPositionOfShortsEnabled = Helpers.parseBoolean(Helpers.splitData(mPrefs.getProfileData(SHORTS_POSITION_DATA)), 0, false);
         mIsPlayerBadgesEnabled = Helpers.parseBoolean(Helpers.splitData(mPrefs.getProfileData(PLAYER_BADGES_DATA)), 0, true);
         mHoldStatsKey = Helpers.parseInt(Helpers.splitData(mPrefs.getProfileData(HOLD_STATS_DATA)), 0, HOLD_STATS_OFF);
@@ -1222,6 +1243,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
                 ));
         mPrefs.setProfileData(PLAYER_BUTTONS2_DATA, Helpers.mergeData(mPlayerButtons2));
         mPrefs.setProfileData(KEEP_AUDIO_ALIVE_DATA, Helpers.mergeData(mIsKeepAudioAliveEnabled));
+        mPrefs.setProfileData(DECODER_FALLBACK_DATA, Helpers.mergeData(mIsDecoderFallbackEnabled));
         mPrefs.setProfileData(SHORTS_POSITION_DATA, Helpers.mergeData(mIsRememberPositionOfShortsEnabled));
         mPrefs.setProfileData(PLAYER_BADGES_DATA, Helpers.mergeData(mIsPlayerBadgesEnabled));
         mPrefs.setProfileData(HOLD_STATS_DATA, Helpers.mergeData(mHoldStatsKey));

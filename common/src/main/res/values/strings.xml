@@ -957,6 +957,8 @@
     <string name="skip_codec_profile_check_desc">Don\'t check codec support when starting a video. Could be helpful on buggy firmware.</string>
     <string name="force_sw_codec">Force SW video decoder</string>
     <string name="force_sw_codec_desc">Could play almost any video, but performance is very poor.</string>
+    <string name="decoder_fallback">Try the next decoder when one fails</string>
+    <string name="decoder_fallback_desc">A video whose decoder can\'t start plays on the next one, usually the software decoder, which may stutter at large sizes.</string>
     <string name="playlist_order">Sort playlist</string>
     <string name="playlist_order_added_date_newer_first">Added date (newer first)</string>
     <string name="playlist_order_added_date_older_first">Added date (older first)</string>

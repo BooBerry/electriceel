@@ -180,6 +180,7 @@ public class ModernCardPresenter extends LongClickPresenter {
         DrawableTransitionOptions transition = isHeld ? new DrawableTransitionOptions().dontTransition() :
                 DrawableTransitionOptions.withCrossFade(ModernTheme.ANIM_FAST_MS);
         RequestBuilder<Drawable> request = null;
+        int[] size = bucketSize(card.getThumbWidth(), card.getThumbHeight());
 
         for (int i = urls.size() - 1; i >= 0; i--) {
             String url = urls.get(i);
@@ -196,6 +197,10 @@ public class ModernCardPresenter extends LongClickPresenter {
                     .signature(ImageRefresh.getSignature(version))
                     .listener(new ImageListener(card, video, imageUrl, version, isHeld, fallback == null));
 
+            if (size != null) {
+                request = request.override(size[0], size[1]);
+            }
+
             if (card.getKind() == ModernVideoCard.KIND_PLAYLIST) {
                 request = request.addListener(new StackColorListener(card));
             }
@@ -206,6 +211,29 @@ public class ModernCardPresenter extends LongClickPresenter {
         }
 
         request.into(card.getThumbView());
+    }
+
+    // FIX (fork): the widths thumbnails are decoded at, rounded up to
+    private static final int[] SIZE_BUCKETS = {360, 720, 1080, 1440, 1920, 2560};
+
+    /**
+     * FIX (fork): the size a thumbnail is decoded at, the card's rounded up to a bucket (its shape kept): one cached copy of an image,
+     * whether its card was in the focused shelf (enlarged) or not, not one per card size. Wider than the largest bucket: the card's
+     * own. Null when the card's size isn't set: the view's measured size, as before.
+     */
+    @Nullable
+    static int[] bucketSize(int width, int height) {
+        if (width <= 0 || height <= 0) {
+            return null;
+        }
+
+        for (int bucket : SIZE_BUCKETS) {
+            if (width <= bucket) {
+                return new int[] {bucket, Math.max(1, Math.round(bucket * (float) height / width))};
+            }
+        }
+
+        return new int[] {width, height};
     }
 
     private boolean isImageShown(ModernVideoCard card, String imageUrl) {

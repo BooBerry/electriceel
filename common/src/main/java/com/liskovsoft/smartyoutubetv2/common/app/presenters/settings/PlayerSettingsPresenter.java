@@ -1205,6 +1205,11 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
                 option -> mPlayerTweaksData.setSWDecoderForced(option.isSelected()),
                 mPlayerTweaksData.isSWDecoderForced()));
 
+        options.add(UiOptionItem.from(getContext().getString(R.string.decoder_fallback),
+                getContext().getString(R.string.decoder_fallback_desc),
+                option -> mPlayerTweaksData.setDecoderFallbackEnabled(option.isSelected()),
+                mPlayerTweaksData.isDecoderFallbackEnabled()));
+
         options.add(UiOptionItem.from(getContext().getString(R.string.keep_finished_activities),
                 option -> mPlayerTweaksData.setKeepFinishedActivityEnabled(option.isSelected()),
                 mPlayerTweaksData.isKeepFinishedActivityEnabled()));
