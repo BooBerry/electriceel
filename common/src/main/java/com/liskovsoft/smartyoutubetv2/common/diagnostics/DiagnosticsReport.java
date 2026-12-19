@@ -28,6 +28,7 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
 import com.liskovsoft.youtubeapi.service.internal.MediaServiceData;
+import com.liskovsoft.youtubeapi.videoinfo.V2.WarmUps;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -208,7 +209,54 @@ public final class DiagnosticsReport {
             // Sent without them
         }
 
+        try {
+            // This run's warm-ups (see WarmUps), whether a video started or not: how each step ended (the player data ready or not, the
+            // poToken got or none) was told on a start's record only, and a submission sent before any play had nothing of them
+            // (TWPE0NDR, GN82ZFXA, C4PF4VP6)
+            result.put("warmUps", buildWarmUps(android.os.SystemClock.elapsedRealtime()));
+        } catch (JSONException | RuntimeException e) {
+            // Sent without them
+        }
+
         return result;
+    }
+
+    /**
+     * [{"agoMs", "ms" (null while it runs), "steps": [{"name", "ms", "result", "detail"}]}], the oldest first (see WarmUps#snapshot)
+     *
+     * @param nowMs elapsed realtime, as the warm-ups' times are
+     */
+    @VisibleForTesting
+    static JSONArray buildWarmUps(long nowMs) throws JSONException {
+        JSONArray runs = new JSONArray();
+
+        for (WarmUps.Run run : WarmUps.snapshot()) {
+            JSONObject item = new JSONObject();
+            item.put("agoMs", Math.max(0, nowMs - run.startMs));
+            item.put("ms", run.isOpen() ? JSONObject.NULL : run.endMs - run.startMs);
+            JSONArray steps = new JSONArray();
+
+            for (WarmUps.Step step : run.steps) {
+                JSONObject stepJson = new JSONObject();
+                stepJson.put("name", step.name);
+                stepJson.put("ms", step.isOpen() ? JSONObject.NULL : step.endMs - step.startMs);
+
+                if (step.result != null) {
+                    stepJson.put("result", step.result);
+                }
+
+                if (step.detail != null) {
+                    stepJson.put("detail", step.detail);
+                }
+
+                steps.put(stepJson);
+            }
+
+            item.put("steps", steps);
+            runs.put(item);
+        }
+
+        return runs;
     }
 
     /**

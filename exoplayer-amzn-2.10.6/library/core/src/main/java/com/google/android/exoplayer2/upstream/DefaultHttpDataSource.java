@@ -82,6 +82,8 @@ public class DefaultHttpDataSource extends BaseDataSource implements HttpDataSou
   private final boolean allowCrossProtocolRedirects;
   private final int connectTimeoutMillis;
   private final int readTimeoutMillis;
+  // MOD: the TLS sockets of its HTTPS connections, null for the default ones (see #setSslSocketFactory)
+  @Nullable private javax.net.ssl.SSLSocketFactory sslSocketFactory;
   private final String userAgent;
   private final @Nullable Predicate<String> contentTypePredicate;
   private final @Nullable RequestProperties defaultRequestProperties;
@@ -270,6 +272,14 @@ public class DefaultHttpDataSource extends BaseDataSource implements HttpDataSou
   @Override
   public Map<String, List<String>> getResponseHeaders() {
     return connection == null ? Collections.emptyMap() : connection.getHeaderFields();
+  }
+
+  /**
+   * MOD: the TLS sockets of its HTTPS connections, null for the default ones. One instance for every source of a pool: the engine keeps
+   * a connection for the requests of the same one.
+   */
+  public void setSslSocketFactory(@Nullable javax.net.ssl.SSLSocketFactory sslSocketFactory) {
+    this.sslSocketFactory = sslSocketFactory;
   }
 
   @Override
@@ -535,6 +545,10 @@ public class DefaultHttpDataSource extends BaseDataSource implements HttpDataSou
     HttpURLConnection connection = (HttpURLConnection) url.openConnection();
     // TODO: Exceptions on API 34 (maybe lowers too). Enable for old api or at least switch to Cronet on error
     //HttpURLConnection connection = NetworkHelpers.getHttpsURLConnection(url);
+    // MOD: the TLS sockets given (e.g. a handshake under a read timeout of its own, see the app's HandshakeTimeout)
+    if (sslSocketFactory != null && connection instanceof javax.net.ssl.HttpsURLConnection) {
+      ((javax.net.ssl.HttpsURLConnection) connection).setSSLSocketFactory(sslSocketFactory);
+    }
     connection.setConnectTimeout(connectTimeoutMillis);
     connection.setReadTimeout(readTimeoutMillis);
     if (defaultRequestProperties != null) {

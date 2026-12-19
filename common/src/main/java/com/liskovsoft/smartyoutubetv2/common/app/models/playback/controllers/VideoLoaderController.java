@@ -1151,6 +1151,25 @@ public class VideoLoaderController extends BasePlayerController {
             MessageHelpers.showMessage(getContext(), formatInfo.getPaidContentText());
         }
 
+        // Protected (DRM) in every format its answer has: stopped here, told, before any client, format or reload is tried for it (see
+        // ErrorFixerController#stopProtectedMedia). NSY5ACZ7 slSgbbS1XCo: VISIONOS's formats were all protected, and three clients and
+        // five reloads went by before the player said so.
+        if (formatInfo.isProtected() && mErrorFixerController != null) {
+            PlayerFailure failure = newFailure(PlayerFailure.KIND_UNPLAYABLE, formatInfo).detail("protected", true);
+            mErrorFixerController.stopProtectedMedia(failure);
+            failure.record();
+            VideoStarts.onProtocol(null); // none: the video isn't played
+
+            if (!isEmbedPlayer()) {
+                // As an unplayable video's: the player isn't given the formats, so its suggestions don't load with it (see
+                // SuggestionsController#onVideoLoaded), and the video before stays on the screen behind the title
+                mSuggestionsController.loadSuggestions(video);
+                player.showBackground(video.getBackgroundUrl());
+            }
+
+            return;
+        }
+
         if (formatInfo.isUnplayable()) {
             PlayerFailure failure = newFailure(PlayerFailure.KIND_UNPLAYABLE, formatInfo);
 

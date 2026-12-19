@@ -383,6 +383,14 @@ public class AppPreferenceManager {
                 pref.setNote(item.toString());
             }
 
+            if (item.isLabel()) {
+                pref.setLabel(item.toString());
+            }
+
+            if (item.isSeparator()) {
+                pref.setSeparator(item.toString());
+            }
+
             if (item.getBusyState() != null) {
                 pref.setBusyState(item.toString(), item.getBusyState());
             }

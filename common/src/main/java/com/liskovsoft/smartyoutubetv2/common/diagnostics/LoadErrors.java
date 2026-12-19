@@ -23,6 +23,8 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -36,6 +38,10 @@ public final class LoadErrors {
      * The last ones: a start only needs the ones since it was prepared
      */
     static final int MAX_ERRORS = 8;
+    /**
+     * The longest a refused answer's header value is kept (see #describeRefusal)
+     */
+    private static final int MAX_REFUSAL_VALUE = 60;
     private static final ArrayDeque<LoadError> sErrors = new ArrayDeque<>();
     @VisibleForTesting
     static VideoStarts.Clock sClock = SystemClock::elapsedRealtime;
@@ -71,6 +77,11 @@ public final class LoadErrors {
          */
         @Nullable
         String host;
+        /**
+         * Of a request refused with HTTP 401 or 403: what its answer said beside its code (see #describeRefusal), null for none
+         */
+        @Nullable
+        String refusal;
 
         LoadError(long startMs, long endMs, @Nullable String load, String error, boolean isConnection) {
             this.startMs = startMs;
@@ -95,6 +106,7 @@ public final class LoadErrors {
         loadError.told = loadError.isConnection ? ErrorMessages.describe(error) : null;
         String host = serverOf(error);
         loadError.host = host != null ? host : hostOf(loadError.told);
+        loadError.refusal = describeRefusal(error);
         sErrors.addLast(loadError);
 
         if (sErrors.size() > MAX_ERRORS) {
@@ -157,6 +169,10 @@ public final class LoadErrors {
                 item.put("error", error.error);
                 item.put("ms", Math.max(0, error.endMs - error.startMs));
                 item.put("endAgoMs", Math.max(0, now - error.endMs));
+
+                if (error.refusal != null) {
+                    item.put("refusal", error.refusal);
+                }
 
                 if (error.host != null) {
                     int server = FormatAttempts.getHostNumber(error.host);
@@ -345,6 +361,64 @@ public final class LoadErrors {
         String connection = ConnectionErrors.describe(error);
 
         return connection != null ? connection : last.getClass().getSimpleName();
+    }
+
+    /**
+     * Of a request refused with HTTP 401 or 403, what its answer said beside its code: its status text and the headers the server
+     * added (its x- ones), with their values cut at MAX_REFUSAL_VALUE, e.g. "Forbidden; content-type text/plain; x-content-type-options
+     * nosniff". G0FRXNDH #1-#16: TV, VISIONOS and TV_SAMSUNG were refused at once (18-39 ms) for two videos, and nothing kept told why
+     * TV_DOWNGRADED alone played them. Not the body: the engines don't keep it. Null for another error.
+     */
+    @VisibleForTesting
+    @Nullable
+    static String describeRefusal(@Nullable Throwable error) {
+        for (Throwable cause = error; cause != null; cause = cause.getCause()) {
+            if (cause instanceof InvalidResponseCodeException) {
+                InvalidResponseCodeException refused = (InvalidResponseCodeException) cause;
+
+                if (refused.responseCode != 401 && refused.responseCode != 403) {
+                    return null;
+                }
+
+                List<String> parts = new ArrayList<>();
+
+                if (refused.responseMessage != null && !refused.responseMessage.isEmpty()) {
+                    parts.add(refused.responseMessage);
+                }
+
+                if (refused.headerFields != null) {
+                    for (Map.Entry<String, List<String>> header : refused.headerFields.entrySet()) {
+                        String name = header.getKey() != null ? header.getKey().toLowerCase(Locale.ROOT) : null;
+
+                        if (name == null || !(name.startsWith("x-") || name.equals("content-type") || name.equals("content-length"))) {
+                            continue;
+                        }
+
+                        List<String> values = header.getValue();
+                        String value = values != null && !values.isEmpty() ? String.valueOf(values.get(0)) : "";
+                        parts.add(name + " " + (value.length() > MAX_REFUSAL_VALUE ? value.substring(0, MAX_REFUSAL_VALUE) + "…" : value));
+                    }
+                }
+
+                if (parts.isEmpty()) {
+                    return null;
+                }
+
+                StringBuilder result = new StringBuilder();
+
+                for (String part : parts) {
+                    result.append(result.length() > 0 ? "; " : "").append(part);
+                }
+
+                return result.toString();
+            }
+
+            if (cause.getCause() == cause) {
+                break;
+            }
+        }
+
+        return null;
     }
 
     /**

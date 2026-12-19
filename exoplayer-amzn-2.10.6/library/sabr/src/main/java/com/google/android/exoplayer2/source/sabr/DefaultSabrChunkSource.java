@@ -113,6 +113,10 @@ public class DefaultSabrChunkSource implements SabrChunkSource {
     }
 
     private static final String TAG = DefaultSabrChunkSource.class.getSimpleName();
+    /**
+     * The SabrError of a stream's config the server found malformed (see #onChunkLoadError)
+     */
+    private static final String MALFORMED_CONFIG = "sabr.malformed_config";
     private static final long END_OF_STREAM_SEEK_TOLERANCE_US = 500_000L; // 0.5 seconds
     private static final long NEAR_END_TOLERANCE_US = 700_000L; // 0.7 seconds
     /**
@@ -892,6 +896,18 @@ public class DefaultSabrChunkSource implements SabrChunkSource {
         if (cause instanceof SabrReloadPlayerError && cancelable && sabrStream != null
                 && manifest.requestSessionRefresh(chunkSessionId, ((SabrReloadPlayerError) cause).reloadPlaybackToken)) {
             Log.w(TAG, "Loading the chunk again with a new SABR session");
+            resetSampleDeduplicator(); // the chunk is discarded with its samples
+            return true;
+        }
+
+        // The server found the stream's config malformed: the same, with a new session asked for (the player response again, its config
+        // with it), while the player plays what it buffered. The error was made fatal, and it surfaced only as the playback ran out of
+        // its buffer, then the app reloaded the video with a fresh player response, which played on (XHQ422KW #1, #2: 43.6 s and 39.9 s
+        // after the refused chunk). Not another protocol error: a fresh session was refused sabr.no_video_selected at once (C407H0FY
+        // #6). One asked for too soon after the last is taken as one that didn't help (see SabrManifest#requestSessionRefresh).
+        if (cause instanceof SabrProtocolError && MALFORMED_CONFIG.equals(((SabrProtocolError) cause).type) && cancelable
+                && sabrStream != null && manifest.requestSessionRefresh(chunkSessionId, null)) {
+            Log.w(TAG, "Malformed config: loading the chunk again with a new SABR session");
             resetSampleDeduplicator(); // the chunk is discarded with its samples
             return true;
         }

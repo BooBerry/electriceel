@@ -10,6 +10,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.FormatAttempts;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlayerCommands;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.VideoFormatStep;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.MediaTrack;
 import com.liskovsoft.smartyoutubetv2.common.utils.AppDialogUtil;
 import com.liskovsoft.youtubeapi.service.internal.MediaServiceData;
@@ -106,7 +107,49 @@ public class HQDialogController extends BasePlayerController {
             return;
         }
 
-        FormatItem formatItem = UiOptionItem.toFormat(option);
+        if (selectFormat(UiOptionItem.toFormat(option))) {
+            // Preset currently active. Show warning about format reset.
+            MessageHelpers.showMessage(getContext(), R.string.video_preset_enabled);
+        }
+    }
+
+    /**
+     * Channel Up/Down as Video format up/down (see PlayerKeyTranslator, #161): the next higher or lower resolution in the codec
+     * that plays (see VideoFormatStep), taken as a pick in the formats dialog is. It tells the format, or that there's none
+     * higher (lower) in the codec. Nothing while no video plays (e.g. audio only), nor for a card's preview (e.g. a dialog over
+     * Browse): it takes no format (see EmbedPlayerView#setFormat), and the pick would be kept for every video.
+     */
+    public void stepVideoFormat(boolean up) {
+        if (getPlayer() == null || isEmbedPlayer()) {
+            return;
+        }
+
+        FormatItem current = getPlayer().getVideoFormat();
+        FormatItem next = VideoFormatStep.pick(getPlayer().getVideoFormats(), current, up);
+
+        if (next == null) {
+            String codec = VideoFormatStep.getCodec(current);
+
+            if (codec != null) {
+                MessageHelpers.showMessage(getContext(), up ? R.string.video_format_none_higher : R.string.video_format_none_lower, codec);
+            }
+
+            return;
+        }
+
+        String title = String.valueOf(next.getTitle());
+
+        // One message: the next would take the place of the first
+        MessageHelpers.showMessage(getContext(),
+                selectFormat(next) ? title + "\n" + getContext().getString(R.string.video_preset_enabled) : title);
+    }
+
+    /**
+     * The user's pick of a format: in the formats dialog, or by a key (see #stepVideoFormat)
+     *
+     * @return a preset is active: the format of the next video is the preset's
+     */
+    private boolean selectFormat(FormatItem formatItem) {
         // The user's pick: the formats it changes to aren't a fallback of the app's (see FormatAttempts#REASON_USER_SELECTED)
         FormatAttempts.onSelected(FormatAttempts.REASON_USER_SELECTED);
         PlayerCommands.onFormat(PlayerCommands.SOURCE_APP, FormatAttempts.REASON_USER_SELECTED, formatItem, getPlayer().getPositionMs());
@@ -117,10 +160,7 @@ public class HQDialogController extends BasePlayerController {
             onVideoFormatPicked();
         }
 
-        if (getPlayerData().getFormat(formatItem.getType()).isPreset()) {
-            // Preset currently active. Show warning about format reset.
-            MessageHelpers.showMessage(getContext(), R.string.video_preset_enabled);
-        }
+        boolean isPreset = getPlayerData().getFormat(formatItem.getType()).isPreset();
 
         if (!getPlayer().containsMedia()) {
             getPlayer().reloadPlayback();
@@ -130,6 +170,8 @@ public class HQDialogController extends BasePlayerController {
         if (formatItem.getType() == FormatItem.TYPE_VIDEO) {
             getPlayer().showOverlay(false);
         }
+
+        return isPreset;
     }
 
     /**
@@ -175,7 +217,7 @@ public class HQDialogController extends BasePlayerController {
             return;
         }
         addCategoryInt(AppDialogUtil.createVideoBufferCategory(getContext(),
-                () -> getPlayer().restartEngine()));
+                () -> restartEngineFor("video buffer")));
     }
 
     private void addAudioDelayCategory() {
@@ -183,7 +225,7 @@ public class HQDialogController extends BasePlayerController {
             return;
         }
         addCategoryInt(AppDialogUtil.createAudioDelayCategory(getContext(),
-                () -> getPlayer().restartEngine()));
+                () -> restartEngineFor("audio delay")));
     }
 
     private void addPitchEffectCategory() {
@@ -206,9 +248,7 @@ public class HQDialogController extends BasePlayerController {
                         track.isSaved = true;
                     }
 
-                    if (getPlayer() != null) {
-                        getPlayer().restartEngine();
-                    }
+                    restartEngineFor("audio language");
                 }));
     }
 
@@ -217,7 +257,20 @@ public class HQDialogController extends BasePlayerController {
             return;
         }
         addCategoryInt(AppDialogUtil.createNetworkEngineCategory(getContext(),
-                () -> getPlayer().restartEngine()));
+                () -> restartEngineFor("network engine")));
+    }
+
+    /**
+     * The player made again for a setting changed in its menu, timed as a reload with the setting as its reason (see
+     * VideoLoaderController#restartEngine(int, String), VideoStarts#onReload). P15NCQBS: four engine restarts 20 s apart showed only as
+     * "restorePosition, resume" seeks with a metadata load each, nothing saying what made them, and none was timed.
+     */
+    private void restartEngineFor(String setting) {
+        if (mVideoLoaderController != null) {
+            mVideoLoaderController.restartEngine(0, "settings: " + setting);
+        } else if (getPlayer() != null) {
+            getPlayer().restartEngine();
+        }
     }
 
     /**

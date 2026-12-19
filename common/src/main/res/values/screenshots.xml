@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Settings → System → Screenshots: Imgur's name, the same in every language -->
+    <string name="screenshots_imgur" translatable="false">Imgur</string>
+    <!-- The Imgur client ID sent with each upload and delete. Imgur stopped registering new API apps (its addclient page redirects to
+         imgur.com), so this is the one imgur.com's own web uploader uses: the apiClientId in its main JS bundle
+         (s.imgur.com/desktop-assets/js/main.*.js), checked 2026-12-18. It isn't issued to us: Imgur can rotate or block it at any
+         time, and its daily limit (12,500 requests) is shared with everyone using it. Rotated: the new one is in that bundle.
+         Empty: Imgur isn't offered (see ImgurClient#isConfigured). -->
+    <string name="imgur_client_id" translatable="false">d70305e7c3ac5c6</string>
+</resources>

@@ -65,6 +65,11 @@ public final class MainThreadHolds {
      */
     @Nullable
     private static String sLongestUi;
+    /**
+     * Where the main thread was in the longest hold, sampled while it ran (see MainThreadSampler), null for not sampled
+     */
+    @Nullable
+    private static String sLongestAt;
     @Nullable
     private static java.lang.ref.WeakReference<UiDescriber> sUiDescriber;
     /**
@@ -232,6 +237,7 @@ public final class MainThreadHolds {
         sLongest = null;
         sLongestAtMs = -1;
         sLongestUi = null;
+        sLongestAt = null;
         sPreparedMs = sClock.now();
 
         synchronized (sFrameLock) {
@@ -255,6 +261,7 @@ public final class MainThreadHolds {
             sHandler.removeCallbacks(sStop);
             sHandler.postDelayed(sStop, WATCH_MS);
             looper.setMessageLogging(sPrinter);
+            MainThreadSampler.start();
             sIsWatching = true;
         } catch (RuntimeException e) {
             // Diagnostics only
@@ -412,6 +419,7 @@ public final class MainThreadHolds {
             }
 
             looper.setMessageLogging(sPrinter);
+            MainThreadSampler.start();
             sIsScreenWatching = true;
         } catch (RuntimeException e) {
             // Diagnostics only
@@ -470,6 +478,7 @@ public final class MainThreadHolds {
             }
 
             looper.setMessageLogging(sPrinter);
+            MainThreadSampler.start();
             sIsFormatsWatching = true;
         } catch (RuntimeException e) {
             // Diagnostics only
@@ -609,6 +618,7 @@ public final class MainThreadHolds {
 
         sDispatchMs = -1;
         sDispatching = null;
+        MainThreadSampler.stop();
 
         try {
             Looper.getMainLooper().setMessageLogging(null);
@@ -629,11 +639,14 @@ public final class MainThreadHolds {
         if (line.startsWith(DISPATCHING)) {
             sDispatchMs = sClock.now();
             sDispatching = line.substring(DISPATCHING.length());
+            MainThreadSampler.onDispatch(sDispatchMs);
         } else if (line.startsWith(FINISHED) && sDispatchMs < 0) {
             // Of the message a watch began in: the formats' wait begins with what's left of it
             onFormatsOwnMessageEnded();
         } else if (line.startsWith(FINISHED)) {
             long heldMs = sClock.now() - sDispatchMs;
+            // Where it was as it ran, for a hold's (see MainThreadSampler)
+            String heldAt = MainThreadSampler.onFinished();
             boolean isRxTask = sDispatching != null && sDispatching.contains(MainThreadRxTasks.SCHEDULED_RUNNABLE);
             boolean isFormatsMessage = sIsFormatsWatching && sDispatchMs >= sFormatsFromMs;
 
@@ -658,6 +671,7 @@ public final class MainThreadHolds {
                 sLongestMs = heldMs;
                 sLongest = sDispatching;
                 sLongestAtMs = sClock.now();
+                sLongestAt = heldMs >= MIN_HOLD_MS ? heldAt : null;
                 // What it drew, as it ends: only of a hold that's told
                 sLongestUi = heldMs >= MIN_HOLD_MS ? describeUi() : null;
             }
@@ -749,6 +763,8 @@ public final class MainThreadHolds {
         // When it ended (0 for one going on), and what the screen showed then
         failure.detail("mainThreadHoldAgoMs", isGoing ? 0 : sLongestAtMs >= 0 ? sClock.now() - sLongestAtMs : null);
         failure.detail("mainThreadHoldUi", isGoing ? describeUi() : sLongestUi);
+        // Where the main thread was in it, the app's frames (see MainThreadSampler): its message names a lambda's class, not its code
+        failure.detail("mainThreadHeldAt", isGoing ? null : sLongestAt);
         // A Choreographer frame's: what the frame did, e.g. "input 0 ms, animation 12 ms, layout 1412 ms, draw 230 ms, sync 4 ms"
         String frame = describeHoldFrame(heldBy, isGoing ? sClock.now() : sLongestAtMs);
 
@@ -782,6 +798,7 @@ public final class MainThreadHolds {
         sLongest = null;
         sLongestAtMs = -1;
         sLongestUi = null;
+        sLongestAt = null;
         sUiDescriber = null;
         sPreparedMs = -1;
         sScreenFromMs = -1;

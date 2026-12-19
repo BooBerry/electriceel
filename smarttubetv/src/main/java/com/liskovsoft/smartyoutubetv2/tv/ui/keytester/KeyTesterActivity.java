@@ -43,4 +43,10 @@ public class KeyTesterActivity extends LeanbackActivity {
         // It shows the keys itself: not the panel of Show key presses as well
         return false;
     }
+
+    @Override
+    protected boolean isScreenshotKeysAllowed() {
+        // Back and Up are keys to test here: they come as they are
+        return false;
+    }
 }

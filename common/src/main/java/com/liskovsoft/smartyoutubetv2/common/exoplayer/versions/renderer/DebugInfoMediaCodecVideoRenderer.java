@@ -458,7 +458,12 @@ public class DebugInfoMediaCodecVideoRenderer extends MediaCodecVideoRenderer {
 
                 if (listener != null) {
                     long offsetUs = getOutputStreamOffsetUs();
-                    listener.onDecodedFromKeyframe(bufferPresentationTimeUs - offsetUs, positionUs - offsetUs, false);
+                    // The position it was sent to, as the tunneled path tells it, not the clock's: an audio delay moves the clock (see
+                    // DelayMediaCodecAudioRenderer#getPositionUs), and every resume read as "decoded to another position" and never
+                    // went back to its keyframe. 8HZX9306, H83C8Z9R: with a 148 ms delay, 9 resumes decoded 1.1-4.1 s to the position
+                    // (14.5 s in one hour), where 36 resumes on devices with no delay went back.
+                    long sentToUs = mResetPositionUs != C.TIME_UNSET ? mResetPositionUs : positionUs;
+                    listener.onDecodedFromKeyframe(bufferPresentationTimeUs - offsetUs, sentToUs - offsetUs, false);
                 }
             }
 

@@ -525,7 +525,19 @@ public final class PlayerFailure {
      * too: the second subtitles' 429 within a minute of the player's would read as its repeat, which subtitles it was lost.
      */
     String getSignature() {
-        return mKind + "|" + mVideoId + "|" + mClient + "|" + mErrorClass + "|" + mErrorMessage + "|" + mHttpCode + "|" + mHttpSubtitles;
+        return mKind + "|" + mVideoId + "|" + mClient + "|" + mErrorClass + "|" + toSignatureText(mErrorMessage) + "|" + mHttpCode + "|"
+                + mHttpSubtitles;
+    }
+
+    /**
+     * Its message as the same failure has it again: no URL query, no numbers. Each request's own (a query's signature, a socket's local
+     * port) made every repeat another failure: BWA1P6Z1's outage wrote "Unable to connect to https://r1---…/videoplayback?…" and
+     * "failed to connect to www.youtube.com/<ip> (port 443) from /<ip> (port 42916)" once each, 44 lines in 21 minutes.
+     */
+    @VisibleForTesting
+    @Nullable
+    static String toSignatureText(@Nullable String message) {
+        return message != null ? message.replaceAll("\\?\\S*", "").replaceAll("\\d+", "#") : null;
     }
 
     JSONObject toJson(long ts, String appVersion, int appVersionCode, int account) {

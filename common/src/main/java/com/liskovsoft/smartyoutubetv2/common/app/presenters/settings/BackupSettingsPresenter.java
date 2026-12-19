@@ -10,7 +10,6 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.data.SettingsRows;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
-import com.liskovsoft.smartyoutubetv2.common.app.presenters.GoogleSignInPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.base.BasePresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.service.SidebarService;
 import com.liskovsoft.smartyoutubetv2.common.misc.BackupAndRestoreManager;
@@ -174,8 +173,8 @@ public class BackupSettingsPresenter extends BasePresenter<Void> {
                 mGeneralData.isDeviceSpecificBackupEnabled()
         ));
 
-        settingsPresenter.appendSingleButton(UiOptionItem.from(
-                getContext().getString(R.string.dialog_add_account), option2 -> GoogleSignInPresenter.instance(getContext()).start()));
+        // The account in use's own Drive (see AccountSettingsPresenter#appendDriveSignInButton)
+        AccountSettingsPresenter.appendDriveSignInButton(getContext(), settingsPresenter);
     }
 
     private void appendLocalBackupCategory(SettingsRows settingsPresenter) {

@@ -442,10 +442,15 @@
   <string name="key_tester_while_playing">%s, kun video toistuu säätimet piilotettuina</string>
   <string name="key_tester_unknown">Laitteesi ei anna tälle näppäimelle nimeä: sovellukset saavat sen tuntemattomana näppäimenä</string>
   <string name="key_tester_unknown_remapping">Mikään näppäinten uudelleenohjelmointi ei voi käyttää sitä</string>
+  <string name="key_tester_read_as">luetaan näppäinkoodista: %s</string>
   <string name="key_action_volume_up">Äänenvoimakkuus ylös</string>
   <string name="key_action_volume_down">Äänenvoimakkuus alas</string>
   <string name="key_action_speed_up">Nopeammin</string>
   <string name="key_action_speed_down">Hitaammin</string>
+  <string name="key_action_format_up">Videoformaatti ylös</string>
+  <string name="key_action_format_down">Videoformaatti alas</string>
+  <string name="video_format_none_higher">Ei korkeampaa %s-formaattia</string>
+  <string name="video_format_none_lower">Ei matalampaa %s-formaattia</string>
   <string name="key_trace">Näytä näppäinpainallukset</string>
   <string name="key_trace_desc">Sovelluksen uudelleenkäynnistykseen asti jokaisen näkymän yläreuna näyttää viimeksi painetut näppäimet ja mitä sovellus teki niille</string>
   <string name="key_trace_waiting">Näppäinpainallukset näkyvät tässä</string>
@@ -996,7 +1001,7 @@
   <string name="player_auto_volume">Automaattinen äänenvoimakkuuden säätö</string>
   <string name="header_shorts">Short-videot</string>
   <string name="amazon_frame_drop_fix">Frame drop korjaus #2</string>
-  <string name="player_global_focus">Saumaton navigointi soittimen painikerivien välillä</string>
+  <string name="player_global_focus">Saumaton navigointi soittimen painikerivien välillä (vain klassinen soitin)</string>
   <string name="dialog_notification">Ilmoita päivityksestä ponnahdusikkunassa</string>
   <string name="open_comments">Näytä kommentit</string>
   <string name="msg_player_error_video_source">Videon URL-osoite ei toimi tai laitteen aika on väärä.\nYleensä sovellusongelma.</string>

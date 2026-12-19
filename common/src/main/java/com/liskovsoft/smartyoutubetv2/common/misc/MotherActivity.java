@@ -17,6 +17,7 @@ import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.Window;
 import android.widget.FrameLayout;
 import android.widget.TextView;
 
@@ -39,6 +40,8 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
+import com.liskovsoft.smartyoutubetv2.common.screenshots.ScreenshotWindowCallback;
+import com.liskovsoft.smartyoutubetv2.common.screenshots.Screenshots;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.youtubeapi.service.internal.MediaServiceData;
 import com.r0adkll.slidr.Slidr;
@@ -67,6 +70,8 @@ public class MotherActivity extends FragmentActivity {
     private static final Set<MotherActivity> sInstances = Collections.newSetFromMap(new WeakHashMap<>());
     // See runWhenScreenBack
     private static Runnable sWhenScreenBack;
+    // Resumes counted: the order the activities came on top in (see getShownInstances)
+    private static long sResumeCount;
     private static List<OnPermissions> mOnPermissions;
     private static List<OnResult> mOnResults;
     private long mLastKeyDownTime;
@@ -84,6 +89,10 @@ public class MotherActivity extends FragmentActivity {
      * Stopped (hidden) since it was last resumed: false while it was only paused, visible behind the settings panel
      */
     private boolean mWasHidden;
+    /**
+     * When it last came on top (see getShownInstances)
+     */
+    private long mResumeOrder;
     // Posted, so the data classes have restored the new profile's settings before the check.
     // A field, because AppPrefs holds its listeners weakly.
     private final ProfileChangeListener mOnProfileChanged = () -> Utils.post(mRecreateIfThemeOrLocaleChanged);
@@ -112,6 +121,12 @@ public class MotherActivity extends FragmentActivity {
         mIsFullscreenModeEnabled = GeneralData.instance(this).isFullscreenModeEnabled();
 
         sInstances.add(this);
+
+        // The screenshot keys, on every screen (see ScreenshotChord): before the activity's own dispatch of the keys
+        if (isScreenshotKeysAllowed()) {
+            Window window = getWindow();
+            window.setCallback(new ScreenshotWindowCallback(window, () -> Screenshots.take(this)));
+        }
 
         initDpi();
         mSkinId = Skins.getAppliedSkinId();
@@ -299,6 +314,49 @@ public class MotherActivity extends FragmentActivity {
         return true;
     }
 
+    /**
+     * A screen that takes every key as it comes (e.g. the key tester) leaves out the screenshot keys, Back and Up (see
+     * ScreenshotChord). Read once, as the activity is created.
+     */
+    protected boolean isScreenshotKeysAllowed() {
+        return true;
+    }
+
+    /**
+     * The activities whose windows are shown, from the bottom up: the one on top (e.g. a settings panel, an activity of its own) over
+     * the ones visible behind it, and the player in picture-in-picture over them all (see ScreenCapture)
+     */
+    public static List<MotherActivity> getShownInstances() {
+        List<MotherActivity> result = new ArrayList<>();
+
+        for (MotherActivity activity : new ArrayList<>(sInstances)) {
+            if (activity == null || activity.isFinishing()
+                    || !activity.getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.STARTED)) {
+                continue;
+            }
+
+            View decor = activity.getWindow().getDecorView();
+
+            // Stopped, or not on the display yet
+            if (decor.getVisibility() == View.VISIBLE && decor.isAttachedToWindow()) {
+                result.add(activity);
+            }
+        }
+
+        Collections.sort(result, (a, b) -> {
+            boolean isPipA = a.isInPictureInPictureMode();
+            boolean isPipB = b.isInPictureInPictureMode();
+
+            if (isPipA != isPipB) {
+                return isPipA ? 1 : -1;
+            }
+
+            return Long.compare(a.mResumeOrder, b.mResumeOrder);
+        });
+
+        return result;
+    }
+
     @Override
     public void onPictureInPictureModeChanged(boolean isInPictureInPictureMode) {
         super.onPictureInPictureModeChanged(isInPictureInPictureMode);
@@ -405,6 +463,7 @@ public class MotherActivity extends FragmentActivity {
     @Override
     protected void onResume() {
         mIsBackPressed = false;
+        mResumeOrder = ++sResumeCount;
         try {
             super.onResume();
         } catch (IllegalArgumentException e) {

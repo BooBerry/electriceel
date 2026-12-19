@@ -7,15 +7,20 @@ import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 
 import com.google.android.exoplayer2.C;
+import com.google.android.exoplayer2.Format;
 import com.google.android.exoplayer2.source.sabr.GoogleVideoHosts;
 import com.google.android.exoplayer2.source.sabr.SabrNextHost;
+import com.google.android.exoplayer2.source.chunk.Chunk;
 import com.google.android.exoplayer2.upstream.DataSource;
 import com.google.android.exoplayer2.upstream.DataSpec;
 import com.google.android.exoplayer2.upstream.Loader;
 import com.google.android.exoplayer2.upstream.TransferListener;
+import com.google.android.exoplayer2.util.MimeTypes;
 import com.liskovsoft.googlecommon.common.helpers.ConnectionErrors;
 import com.liskovsoft.sharedutils.mylogger.Log;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.Connections;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.InitResends;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStarts;
 
 import java.io.IOException;
 import java.io.InterruptedIOException;
@@ -63,6 +68,27 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
      * The init requests of the starts that answered took 50-500 ms, 1-1.4 s on slow networks (4S77V21F, XA3TBZEF)
      */
     static final long FIRST_TRY_MS = 2_500;
+    /**
+     * While a first try waits, how often it's looked at for a reason to send it again sooner (see #getEarlyResend)
+     */
+    private static final long EARLY_CHECK_MS = 100;
+    /**
+     * A first try whose connection is still connecting past its lookup this long, and several times the device's usual connect, is sent
+     * again then (see Connections#getLateConnectMs)
+     */
+    @VisibleForTesting
+    static final long MIN_LATE_CONNECT_MS = 300;
+    /**
+     * An init's first try unanswered this long after the other track's init of the same start answered is sent again then: the path
+     * answers, its server holds this one (see #getEarlyResend)
+     */
+    @VisibleForTesting
+    static final long OTHER_TRACK_WAIT_MS = 1_000;
+    /**
+     * The other track's init answered no earlier than this before the first try was made: of the same start (an init asked for alone,
+     * e.g. at a format switch, has no other one with it)
+     */
+    private static final long SAME_START_MS = 1_000;
     /**
      * Read ahead of a first try's body, for its first bytes to have come: the init responses are 2-3 KB
      */
@@ -185,14 +211,39 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
         BlockingQueue<Attempt> finished = new LinkedBlockingQueue<>();
         // Its answer is its first bytes, not its headers (see the class's)
         Attempt first = Attempt.start(mPrimary, dataSpec, finished);
-        Attempt done;
+        Attempt done = null;
 
         // Fitted to the path: twice its answers' time when that's longer, or what a first try cut too soon asked for (see
         // AdaptiveReadTimeout#getInitRetryMs)
         long firstTryMs = AdaptiveReadTimeout.getInitRetryMs(mFirstTryMs);
+        // Sent again sooner for a reason of its own (see #getEarlyResend): not on a path whose answers take longer than the shortest
+        // wait, whose first tries are waited for longer (the China paths, WE0VWJ64)
+        boolean isEarlyAllowed = firstTryMs <= mFirstTryMs;
+        Boolean isVideo = isInit ? isVideoLoad(Loader.getCurrentLoadable()) : null;
+        String early = null;
+        // The wait's own time, as the queue's poll counts it: not the system's clock, which a test's runner holds still
+        long waitStartNs = System.nanoTime();
 
         try {
-            done = finished.poll(firstTryMs, TimeUnit.MILLISECONDS);
+            while (true) {
+                long leftMs = firstTryMs - TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - waitStartNs);
+
+                if (leftMs <= 0) {
+                    break;
+                }
+
+                done = finished.poll(isEarlyAllowed ? Math.min(leftMs, EARLY_CHECK_MS) : leftMs, TimeUnit.MILLISECONDS);
+
+                if (done != null) {
+                    break;
+                }
+
+                early = isEarlyAllowed ? getEarlyResend(first, isVideo) : null;
+
+                if (early != null) {
+                    break;
+                }
+            }
         } catch (InterruptedException e) {
             // The load was cancelled (e.g. a seek): the first try closes when it ends, and its answer says nothing of the network
             first.cancel();
@@ -223,13 +274,15 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
         boolean isOpened = first.isOpened();
         String nextUrl = getNextHostUrl(dataSpec);
         DataSpec secondSpec = nextUrl != null ? dataSpec.withUri(Uri.parse(nextUrl)) : dataSpec;
-        Log.d(TAG, "%s not answered in %s ms (%s): sent again %s", isInit ? "Init request" : "Media request after a seek", firstTryMs,
+        long waitedMs = early != null ? TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - waitStartNs) : firstTryMs;
+        Log.d(TAG, "%s not answered in %s ms (%s): sent again %s%s", isInit ? "Init request" : "Media request after a seek", waitedMs,
                 isOpened ? "headers came, no body" : "no headers",
-                nextUrl != null ? "on the next host, " + secondSpec.uri.getHost() : "on another connection");
+                nextUrl != null ? "on the next host, " + secondSpec.uri.getHost() : "on another connection",
+                early != null ? ", " + early : "");
 
         // A row of the start's (see InitResends): on the load's thread, which names the load
         String nextHost = nextUrl != null ? secondSpec.uri.getHost() : null;
-        InitResends.Resend resend = InitResends.onResent(Loader.getCurrentLoadable(), firstTryMs, isOpened, nextHost);
+        InitResends.Resend resend = InitResends.onResent(Loader.getCurrentLoadable(), waitedMs, isOpened, nextHost, early);
 
         // Both go on from here, each on a source and a thread of its own, and the one that answers first is read (see the class's)
         Attempt second = Attempt.start(newSource(), secondSpec, finished);
@@ -301,6 +354,63 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
 
             ended.abandon();
         }
+    }
+
+    /**
+     * Why a first try still unanswered is sent again before its wait ends, null for none yet. On the load's thread.
+     * <ul>
+     *     <li>Its own new connection is late connecting (see Connections#getLateConnectMs): its first packet was most likely lost, and
+     *     the resend is a second or three away, where another connection gets through at once. 14KKKM13: 41 of 181 connects took 1.1 s
+     *     or 3.1 s where the usual one took 60-90 ms, most of its 33 slow starts; the re-send came at 2.5 s, often after them.</li>
+     *     <li>An init whose other track's init of the same start answered OTHER_TRACK_WAIT_MS before: the path answers, and the server
+     *     holds this one. G4G8F6R7 GrPhOEsAHEE: the video's init answered at 1.07 s, the audio's was sent again at 2.5 s and answered
+     *     on the next host at 3.37 s; JENX1QHQ 1Tpd-gJv3pk: the video's at 0.47 s, the audio's sent again at 2.5 s, in at 3.11 s.</li>
+     * </ul>
+     *
+     * @param isVideo of an init's track, null for a request that isn't an init, or a track not known
+     */
+    @Nullable
+    private static String getEarlyResend(Attempt first, @Nullable Boolean isVideo) {
+        if (!first.isOpened()) {
+            long lateMs = Connections.getLateConnectMs(Loader.getCurrentLoadable(), MIN_LATE_CONNECT_MS);
+
+            if (lateMs >= 0) {
+                return "its connect late (" + lateMs + " ms, usual " + Connections.getUsualMediaConnectMs() + " ms)";
+            }
+        }
+
+        if (isVideo == null) {
+            return null;
+        }
+
+        long otherMs = VideoStarts.getInitLoadedAtMs(!isVideo);
+        long nowMs = SystemClock.elapsedRealtime();
+
+        if (otherMs < 0 || otherMs < first.startMs - SAME_START_MS || nowMs - Math.max(otherMs, first.startMs) < OTHER_TRACK_WAIT_MS) {
+            return null;
+        }
+
+        return "the " + (isVideo ? "audio" : "video") + " init answered " + (nowMs - otherMs) + " ms before";
+    }
+
+    /**
+     * Of a load's chunk, whether it's the video track's (false: the audio's), null when not known
+     */
+    @Nullable
+    private static Boolean isVideoLoad(@Nullable Loader.Loadable loadable) {
+        Format format = loadable instanceof Chunk ? ((Chunk) loadable).trackFormat : null;
+
+        if (format == null) {
+            return null;
+        }
+
+        String mimeType = format.sampleMimeType != null ? format.sampleMimeType : format.containerMimeType;
+
+        if (MimeTypes.isVideo(mimeType)) {
+            return true;
+        }
+
+        return MimeTypes.isAudio(mimeType) ? false : null;
     }
 
     /**

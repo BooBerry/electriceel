@@ -52,7 +52,9 @@ final class SabrSpareConnection implements SabrInitRetryDataSource.SpareConnecti
     private final Clients mClients;
 
     SabrSpareConnection() {
-        this(() -> OkHttpManager.instance().getClient());
+        // Connected in the order the player's requests connect in (see ExoMediaSourceFactory#keepAddressOrder): the first media request
+        // takes this connection, and with "IPv4 first" it would otherwise go over the IPv6 one OkHttp's fast fallback tried first
+        this(() -> ExoMediaSourceFactory.keepAddressOrder(OkHttpManager.instance().getClient().newBuilder()).build());
     }
 
     @VisibleForTesting
