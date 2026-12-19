@@ -499,10 +499,6 @@ public class ModernVideoCard extends LinearLayout implements HdrBadges.Listener,
         return mThumbFrame.getLayoutParams().height;
     }
 
-    public int getThumbWidth() {
-        return mThumbFrame.getLayoutParams().width;
-    }
-
     @Override
     protected void onFocusChanged(boolean gainFocus, int direction, @Nullable android.graphics.Rect previouslyFocusedRect) {
         super.onFocusChanged(gainFocus, direction, previouslyFocusedRect);

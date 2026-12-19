@@ -21,7 +21,6 @@ import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.SubtitleTrack;
 
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
@@ -648,8 +647,8 @@ public class TrackSelectorUtil {
      * and not 2160p60 (J7VJY9TH, a HiSilicon Hi3798MV200: 4K60 dropped 215 frames and stalled 11.4 s, then 1080p60 played clean).
      * Not when no decoder declares the size: the height checks cover that, and some TVs declare their screen's only (see
      * DeviceHelpers#isVP9ResolutionSupported). The decoders' list is ExoPlayer's, read once (see MediaCodecUtil#getDecoderInfos).
-     * FIX: Dolby Vision's plays on its HEVC base layer's decoders, checked too: most devices list no video/dolby-vision decoder, so
-     * the check found no size and let a DV format beyond the HEVC decoder's rate through (see #hasNoDecoder)
+     * Of the video's own type only, Dolby Vision's too: ExoPlayer 2.10's renderer takes no other (see
+     * MediaCodecVideoRenderer#getDecoderInfos), not the HEVC ones Media3 falls back to for its base layer.
      */
     public static boolean isFrameRateBeyondDecoder(@Nullable Format format) {
         if (format == null || !MimeTypes.isVideo(format.sampleMimeType) || format.width <= 0 || format.height <= 0
@@ -658,26 +657,17 @@ public class TrackSelectorUtil {
         }
 
         try {
-            List<MediaCodecInfo> baseLayerDecoders = MimeTypes.VIDEO_DOLBY_VISION.equals(format.sampleMimeType)
-                    ? MediaCodecUtil.getDecoderInfos(MimeTypes.VIDEO_H265, false, false) : null;
-
-            return isFrameRateBeyondDecoder(format, MediaCodecUtil.getDecoderInfos(format.sampleMimeType, false, false), baseLayerDecoders);
+            return isFrameRateBeyondDecoder(format, MediaCodecUtil.getDecoderInfos(format.sampleMimeType, false, false));
         } catch (DecoderQueryException e) {
             return false;
         }
     }
 
     @VisibleForTesting
-    static boolean isFrameRateBeyondDecoder(Format format, List<MediaCodecInfo> decoders, @Nullable List<MediaCodecInfo> baseLayerDecoders) {
-        List<MediaCodecInfo> all = new ArrayList<>(decoders);
-
-        if (baseLayerDecoders != null) {
-            all.addAll(baseLayerDecoders);
-        }
-
+    static boolean isFrameRateBeyondDecoder(Format format, List<MediaCodecInfo> decoders) {
         boolean isSizeSupported = false;
 
-        for (MediaCodecInfo decoder : all) {
+        for (MediaCodecInfo decoder : decoders) {
             if (decoder.isVideoSizeAndRateSupportedV21(format.width, format.height, format.frameRate)) {
                 return false;
             }
