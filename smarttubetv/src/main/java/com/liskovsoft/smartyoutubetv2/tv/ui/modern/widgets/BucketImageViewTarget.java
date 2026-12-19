@@ -1,5 +1,9 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.modern.widgets;
 
+import android.os.Handler;
+import android.os.Looper;
+import android.view.View;
+import android.view.ViewGroup;
 import android.widget.ImageView;
 
 import androidx.annotation.NonNull;
@@ -11,31 +15,49 @@ import java.util.IdentityHashMap;
 import java.util.Map;
 
 /**
- * FIX (fork): the image is decoded at the view's size as Glide measures it, once the host has sized the card (see ModernRowsView's
- * adapter listener, called after the presenter binds), rounded up to a bucket (see ModernCardPresenter#bucketSize). Not the card's
- * size at bind time: a fresh card's is the default landscape one, a recycled card's its last item's, and a Short's portrait image was
- * cropped to it.
+ * FIX (fork): the image is decoded at the size the host gives the card, rounded up to a bucket (see ModernCardPresenter#bucketSize).
+ * The load starts while the presenter binds, before the host's adapter listener sizes the card (see ModernRowsView), and a recycled
+ * card's image view still has its last size then, which Glide would take at once: a Short's portrait image was cropped to a video's
+ * landscape card, or the reverse. So the size is read after the bind, from the frame the host sizes. A frame the host doesn't size:
+ * Glide's measure of the view.
  */
 public class BucketImageViewTarget extends DrawableImageViewTarget {
+    private static final Handler sHandler = new Handler(Looper.getMainLooper());
+    private final View mSizedFrame;
     private final Map<SizeReadyCallback, SizeReadyCallback> mWrappers = new IdentityHashMap<>();
 
-    public BucketImageViewTarget(ImageView view) {
+    /**
+     * @param sizedFrame the view whose layout size the host sets (the card's thumbnail frame)
+     */
+    public BucketImageViewTarget(ImageView view, View sizedFrame) {
         super(view);
+        mSizedFrame = sizedFrame;
     }
 
     @Override
     public void getSize(@NonNull SizeReadyCallback cb) {
-        SizeReadyCallback wrapper = new SizeReadyCallback() {
-            @Override
-            public void onSizeReady(int width, int height) {
-                mWrappers.remove(cb);
-                int[] size = ModernCardPresenter.bucketSize(width, height);
-                cb.onSizeReady(size != null ? size[0] : width, size != null ? size[1] : height);
-            }
+        SizeReadyCallback wrapper = (width, height) -> {
+            mWrappers.remove(cb);
+            int[] size = ModernCardPresenter.bucketSize(width, height);
+            cb.onSizeReady(size != null ? size[0] : width, size != null ? size[1] : height);
         };
 
         mWrappers.put(cb, wrapper);
-        super.getSize(wrapper);
+
+        // After the bind: the host's listener has sized the frame
+        sHandler.post(() -> {
+            if (mWrappers.get(cb) != wrapper) {
+                return; // cleared meanwhile
+            }
+
+            ViewGroup.LayoutParams params = mSizedFrame.getLayoutParams();
+
+            if (params != null && params.width > 0 && params.height > 0) {
+                wrapper.onSizeReady(params.width, params.height);
+            } else {
+                super.getSize(wrapper);
+            }
+        });
     }
 
     @Override
