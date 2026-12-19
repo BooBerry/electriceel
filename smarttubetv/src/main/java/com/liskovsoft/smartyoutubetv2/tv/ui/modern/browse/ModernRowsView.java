@@ -232,6 +232,15 @@ public class ModernRowsView extends FrameLayout implements ModernSection, ShelfL
         }
     }
 
+    /**
+     * FIX (fork): the size a card's image is decoded at: a shelf of videos that grows on focus, the grown size, focused or not, so its
+     * images are decoded and cached once (the regular and grown sizes, of the grid scale, round apart: e.g. 720x405 and 720x406).
+     * A Shorts shelf, and one that doesn't grow: the card's.
+     */
+    static int[] getDecodeSize(boolean shorts, boolean enlargeFocusedShelf, int width, int height, int focusedWidth, int focusedHeight) {
+        return !shorts && enlargeFocusedShelf ? new int[] {focusedWidth, focusedHeight} : new int[] {width, height};
+    }
+
     private void applyCardSize(View view, boolean focusedShelf, boolean shorts) {
         focusedShelf = focusedShelf && mEnlargeFocusedShelf;
 
@@ -239,7 +248,8 @@ public class ModernRowsView extends FrameLayout implements ModernSection, ShelfL
             ModernVideoCard card = (ModernVideoCard) view;
             int width = shorts ? mShortsWidth : focusedShelf ? mFocusedWidth : mWidth;
             int thumbHeight = shorts ? mShortsHeight : focusedShelf ? mFocusedThumbHeight : mThumbHeight;
-            card.setThumbSize(width, thumbHeight);
+            int[] decodeSize = getDecodeSize(shorts, mEnlargeFocusedShelf, width, thumbHeight, mFocusedWidth, mFocusedThumbHeight);
+            card.setThumbSize(width, thumbHeight, decodeSize[0], decodeSize[1]);
             ViewGroup.LayoutParams params = card.getLayoutParams();
             if (params != null) {
                 // A tab of a channel's page has its name in the tile

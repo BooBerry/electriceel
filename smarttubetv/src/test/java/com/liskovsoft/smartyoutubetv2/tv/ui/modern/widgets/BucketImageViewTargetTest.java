@@ -86,6 +86,24 @@ public class BucketImageViewTargetTest {
     }
 
     /**
+     * A host that gives no size: Glide's measure of the view
+     */
+    @Test
+    public void noSizeGiven_measured() {
+        FrameLayout frame = new FrameLayout(RuntimeEnvironment.getApplication());
+        ImageView view = new ImageView(RuntimeEnvironment.getApplication());
+        frame.addView(view, new FrameLayout.LayoutParams(528, 297));
+        BucketImageViewTarget target = new BucketImageViewTarget(view, () -> null);
+        List<int[]> sizes = new ArrayList<>();
+
+        target.getSize((width, height) -> sizes.add(new int[] {width, height}));
+        ShadowLooper.shadowMainLooper().idle();
+
+        assertEquals(1, sizes.size());
+        assertArrayEquals(new int[] {720, 405}, sizes.get(0));
+    }
+
+    /**
      * A card's frame laid out at a size, its image view match_parent in it, as modern_video_card.xml
      */
     private static class Card {
@@ -99,7 +117,8 @@ public class BucketImageViewTargetTest {
             frame.addView(view, new FrameLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
             frame.setLayoutParams(new LayoutParams(width, height));
             layout();
-            target = new BucketImageViewTarget(view, frame);
+            // As a card's: the size its host gave it (see ModernVideoCard#getThumbDecodeSize)
+            target = new BucketImageViewTarget(view, () -> new int[] {frame.getLayoutParams().width, frame.getLayoutParams().height});
         }
 
         void sizeFrame(int width, int height) {

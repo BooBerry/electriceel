@@ -111,6 +111,8 @@ public class ModernVideoCard extends LinearLayout implements HdrBadges.Listener,
     private final boolean mHybrid = ModernStyle.isHybrid();
     private float mProgress;
     private int mKind = KIND_VIDEO;
+    private int mDecodeWidth;
+    private int mDecodeHeight;
     private int mChannelSize;
     private int mTabWidth;
     private int mTabHeight;
@@ -422,6 +424,17 @@ public class ModernVideoCard extends LinearLayout implements HdrBadges.Listener,
      * Card size depends on the focus state of its shelf. Channels and tabs keep a fixed size.
      */
     public void setThumbSize(int width, int height) {
+        setThumbSize(width, height, width, height);
+    }
+
+    /**
+     * FIX (fork): its image decoded at a size of its own (see #getThumbDecodeSize): a shelf's cards at the enlarged size the focus
+     * gives them, focused or not, so the shelf's images are decoded and cached once
+     */
+    public void setThumbSize(int width, int height, int decodeWidth, int decodeHeight) {
+        mDecodeWidth = decodeWidth;
+        mDecodeHeight = decodeHeight;
+
         if (mKind == KIND_CHANNEL) {
             width = mChannelSize;
             height = mChannelSize;
@@ -497,6 +510,20 @@ public class ModernVideoCard extends LinearLayout implements HdrBadges.Listener,
 
     public int getThumbHeight() {
         return mThumbFrame.getLayoutParams().height;
+    }
+
+    /**
+     * FIX (fork): the size its image is decoded at (see BucketImageViewTarget): the one its host gave for it (see #setThumbSize), but
+     * a channel's and a tab's fixed size. Null when the host gave none: the image view's.
+     */
+    @Nullable
+    public int[] getThumbDecodeSize() {
+        if (mKind == KIND_CHANNEL || mKind == KIND_TAB) {
+            ViewGroup.LayoutParams params = mThumbFrame.getLayoutParams();
+            return params.width > 0 && params.height > 0 ? new int[] {params.width, params.height} : null;
+        }
+
+        return mDecodeWidth > 0 && mDecodeHeight > 0 ? new int[] {mDecodeWidth, mDecodeHeight} : null;
     }
 
     @Override

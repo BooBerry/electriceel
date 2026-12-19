@@ -205,8 +205,8 @@ public class ModernCardPresenter extends LongClickPresenter {
             }
         }
 
-        // At the size the host gives the card's frame, in a bucket (see BucketImageViewTarget)
-        request.into(new BucketImageViewTarget(card.getThumbView(), (View) card.getThumbView().getParent()));
+        // At the size the host gives the card's image, in a bucket (see BucketImageViewTarget)
+        request.into(new BucketImageViewTarget(card.getThumbView(), card::getThumbDecodeSize));
     }
 
     // FIX (fork): the widths thumbnails are decoded at, rounded up to

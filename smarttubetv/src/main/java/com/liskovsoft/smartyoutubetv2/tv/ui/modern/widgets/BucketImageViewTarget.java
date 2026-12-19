@@ -2,11 +2,10 @@ package com.liskovsoft.smartyoutubetv2.tv.ui.modern.widgets;
 
 import android.os.Handler;
 import android.os.Looper;
-import android.view.View;
-import android.view.ViewGroup;
 import android.widget.ImageView;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 
 import com.bumptech.glide.request.target.DrawableImageViewTarget;
 import com.bumptech.glide.request.target.SizeReadyCallback;
@@ -18,20 +17,25 @@ import java.util.Map;
  * FIX (fork): the image is decoded at the size the host gives the card, rounded up to a bucket (see ModernCardPresenter#bucketSize).
  * The load starts while the presenter binds, before the host's adapter listener sizes the card (see ModernRowsView), and a recycled
  * card's image view still has its last size then, which Glide would take at once: a Short's portrait image was cropped to a video's
- * landscape card, or the reverse. So the size is read after the bind, from the frame the host sizes. A frame the host doesn't size:
- * Glide's measure of the view.
+ * landscape card, or the reverse. So the size is read after the bind, from the host's (see ModernVideoCard#getThumbDecodeSize). None
+ * given: Glide's measure of the view.
  */
 public class BucketImageViewTarget extends DrawableImageViewTarget {
     private static final Handler sHandler = new Handler(Looper.getMainLooper());
-    private final View mSizedFrame;
+    private final SizeSource mSizeSource;
     private final Map<SizeReadyCallback, SizeReadyCallback> mWrappers = new IdentityHashMap<>();
 
     /**
-     * @param sizedFrame the view whose layout size the host sets (the card's thumbnail frame)
+     * The size the host gives the image, read after the bind: null for none
      */
-    public BucketImageViewTarget(ImageView view, View sizedFrame) {
+    public interface SizeSource {
+        @Nullable
+        int[] getSize();
+    }
+
+    public BucketImageViewTarget(ImageView view, SizeSource sizeSource) {
         super(view);
-        mSizedFrame = sizedFrame;
+        mSizeSource = sizeSource;
     }
 
     @Override
@@ -50,10 +54,10 @@ public class BucketImageViewTarget extends DrawableImageViewTarget {
                 return; // cleared meanwhile
             }
 
-            ViewGroup.LayoutParams params = mSizedFrame.getLayoutParams();
+            int[] size = mSizeSource.getSize();
 
-            if (params != null && params.width > 0 && params.height > 0) {
-                wrapper.onSizeReady(params.width, params.height);
+            if (size != null && size[0] > 0 && size[1] > 0) {
+                wrapper.onSizeReady(size[0], size[1]);
             } else {
                 super.getSize(wrapper);
             }
