@@ -478,10 +478,15 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="key_tester_while_playing">%s, בזמן שסרטון מתנגן עם פקדים מוסתרים</string>
     <string name="key_tester_unknown">המכשיר לא נותן שם למקש הזה: אפליקציות מקבלות אותו כמקש לא ידוע</string>
     <string name="key_tester_unknown_remapping">אף מיפוי מקשים מחדש לא יכול להשתמש בו</string>
+    <string name="key_tester_read_as">נקרא כ-%s לפי קוד הסריקה</string>
     <string name="key_action_volume_up">הגברת עוצמה</string>
     <string name="key_action_volume_down">הנמכת עוצמה</string>
     <string name="key_action_speed_up">מהר יותר</string>
     <string name="key_action_speed_down">לאט יותר</string>
+    <string name="key_action_format_up">פורמט סרטון למעלה</string>
+    <string name="key_action_format_down">פורמט סרטון למטה</string>
+    <string name="video_format_none_higher">אין פורמט %s גבוה יותר</string>
+    <string name="video_format_none_lower">אין פורמט %s נמוך יותר</string>
     <string name="key_trace">הצגת לחיצות מקשים</string>
     <string name="key_trace_desc">עד שהאפליקציה מופעלת מחדש, בראש כל מסך מוצגים המקשים האחרונים שנלחצו ומה האפליקציה עשתה איתם</string>
     <string name="key_trace_waiting">לחיצות מקשים יופיעו כאן</string>

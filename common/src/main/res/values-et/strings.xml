@@ -461,10 +461,15 @@
   <string name="key_tester_while_playing">%s, kui video mängib peidetud nuppudega</string>
   <string name="key_tester_unknown">Seade ei anna sellele nupule nime: rakendused saavad selle tundmatu nupuna</string>
   <string name="key_tester_unknown_remapping">Ükski nuppude ümbermääramine ei saa seda kasutada</string>
+  <string name="key_tester_read_as">loetakse skaneerimiskoodist kui %s</string>
   <string name="key_action_volume_up">Helitugevus üles</string>
   <string name="key_action_volume_down">Helitugevus alla</string>
   <string name="key_action_speed_up">Kiiremini</string>
   <string name="key_action_speed_down">Aeglasemalt</string>
+  <string name="key_action_format_up">Videovorming üles</string>
+  <string name="key_action_format_down">Videovorming alla</string>
+  <string name="video_format_none_higher">Kõrgemat %s-vormingut pole</string>
+  <string name="video_format_none_lower">Madalamat %s-vormingut pole</string>
   <string name="key_trace">Näita nupuvajutusi</string>
   <string name="key_trace_desc">Kuni rakenduse taaskäivitumiseni näitab iga ekraani ülaosa viimaseid vajutatud nuppe ja mida rakendus nendega tegi</string>
   <string name="key_trace_waiting">Nupuvajutused ilmuvad siia</string>

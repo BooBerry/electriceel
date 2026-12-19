@@ -469,10 +469,15 @@
     <string name="key_tester_while_playing">%s (コントロールを隠して動画を再生中)</string>
     <string name="key_tester_unknown">デバイスがこのキーに名前を付けていないため、アプリには不明なキーとして届きます</string>
     <string name="key_tester_unknown_remapping">どのキーリマップでも使えません</string>
+    <string name="key_tester_read_as">スキャンコードから %s として読み取り</string>
     <string name="key_action_volume_up">音量を上げる</string>
     <string name="key_action_volume_down">音量を下げる</string>
     <string name="key_action_speed_up">速くする</string>
     <string name="key_action_speed_down">遅くする</string>
+    <string name="key_action_format_up">動画フォーマットを上げる</string>
+    <string name="key_action_format_down">動画フォーマットを下げる</string>
+    <string name="video_format_none_higher">これより高い %s フォーマットはありません</string>
+    <string name="video_format_none_lower">これより低い %s フォーマットはありません</string>
     <string name="key_trace">キー入力を表示</string>
     <string name="key_trace_desc">アプリを再起動するまで、すべての画面の上部に最後に押したキーとアプリの処理内容を表示します</string>
     <string name="key_trace_waiting">キー入力がここに表示されます</string>

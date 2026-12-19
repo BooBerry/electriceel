@@ -472,10 +472,15 @@
     <string name="key_tester_while_playing">%s, mentre un video è in riproduzione con i controlli nascosti</string>
     <string name="key_tester_unknown">Il dispositivo non dà un nome a questo tasto: le app lo ricevono come tasto sconosciuto</string>
     <string name="key_tester_unknown_remapping">Nessuna rimappatura dei tasti può usarlo</string>
+    <string name="key_tester_read_as">letto come %s dal suo codice di scansione</string>
     <string name="key_action_volume_up">Volume su</string>
     <string name="key_action_volume_down">Volume giù</string>
     <string name="key_action_speed_up">Più veloce</string>
     <string name="key_action_speed_down">Più lento</string>
+    <string name="key_action_format_up">Formato video superiore</string>
+    <string name="key_action_format_down">Formato video inferiore</string>
+    <string name="video_format_none_higher">Nessun formato %s superiore</string>
+    <string name="video_format_none_lower">Nessun formato %s inferiore</string>
     <string name="key_trace">Mostra i tasti premuti</string>
     <string name="key_trace_desc">Finché l\'app non si riavvia, in cima a ogni schermata compaiono gli ultimi tasti premuti e cosa ne ha fatto l\'app</string>
     <string name="key_trace_waiting">I tasti premuti compaiono qui</string>

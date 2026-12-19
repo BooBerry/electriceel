@@ -472,10 +472,15 @@
   <string name="key_tester_while_playing">%s, medan en video spelas med kontrollerna dolda</string>
   <string name="key_tester_unknown">Enheten ger den här knappen inget namn: appar får den som en okänd knapp</string>
   <string name="key_tester_unknown_remapping">Ingen knappkonfiguration kan använda den</string>
+  <string name="key_tester_read_as">läses som %s utifrån skanningskoden</string>
   <string name="key_action_volume_up">Höj volymen</string>
   <string name="key_action_volume_down">Sänk volymen</string>
   <string name="key_action_speed_up">Snabbare</string>
   <string name="key_action_speed_down">Långsammare</string>
+  <string name="key_action_format_up">Videoformat upp</string>
+  <string name="key_action_format_down">Videoformat ned</string>
+  <string name="video_format_none_higher">Inget högre %s-format</string>
+  <string name="video_format_none_lower">Inget lägre %s-format</string>
   <string name="key_trace">Visa knapptryckningar</string>
   <string name="key_trace_desc">Tills appen startas om visar varje skärm överst de senaste knapparna du tryckte på och vad appen gjorde med dem</string>
   <string name="key_trace_waiting">Knapptryckningar visas här</string>

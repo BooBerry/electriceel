@@ -454,10 +454,15 @@
   <string name="key_tester_while_playing">%s, pendant la lecture d\'une vidéo avec les commandes masquées</string>
   <string name="key_tester_unknown">Votre appareil ne donne aucun nom à cette touche : les applications la reçoivent comme une touche inconnue</string>
   <string name="key_tester_unknown_remapping">Aucune réaffectation des touches ne peut l\'utiliser</string>
+  <string name="key_tester_read_as">lu comme %s d\'après son code de balayage</string>
   <string name="key_action_volume_up">Volume +</string>
   <string name="key_action_volume_down">Volume −</string>
   <string name="key_action_speed_up">Accélérer</string>
   <string name="key_action_speed_down">Ralentir</string>
+  <string name="key_action_format_up">Format vidéo supérieur</string>
+  <string name="key_action_format_down">Format vidéo inférieur</string>
+  <string name="video_format_none_higher">Aucun format %s supérieur</string>
+  <string name="video_format_none_lower">Aucun format %s inférieur</string>
   <string name="key_trace">Afficher les touches pressées</string>
   <string name="key_trace_desc">Jusqu\'au redémarrage de l\'application, le haut de chaque écran affiche les dernières touches pressées et ce que l\'application en a fait</string>
   <string name="key_trace_waiting">Les touches pressées s\'affichent ici</string>

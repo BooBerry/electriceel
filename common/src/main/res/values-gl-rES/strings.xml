@@ -464,10 +464,15 @@
   <string name="key_tester_while_playing">%s, mentres se reproduce un vídeo cos controis ocultos</string>
   <string name="key_tester_unknown">O dispositivo non lle dá nome a esta tecla: as aplicacións recíbena como unha tecla descoñecida</string>
   <string name="key_tester_unknown_remapping">Ningunha reasignación de teclas pode usala</string>
+  <string name="key_tester_read_as">lido como %s polo seu código de escaneo</string>
   <string name="key_action_volume_up">Subir o volume</string>
   <string name="key_action_volume_down">Baixar o volume</string>
   <string name="key_action_speed_up">Máis rápido</string>
   <string name="key_action_speed_down">Máis lento</string>
+  <string name="key_action_format_up">Formato de vídeo superior</string>
+  <string name="key_action_format_down">Formato de vídeo inferior</string>
+  <string name="video_format_none_higher">Non hai un formato %s superior</string>
+  <string name="video_format_none_lower">Non hai un formato %s inferior</string>
   <string name="key_trace">Amosar as teclas premidas</string>
   <string name="key_trace_desc">Ata que a aplicación se reinicie, a parte superior de cada pantalla amosa as últimas teclas premidas e que fixo con elas a aplicación</string>
   <string name="key_trace_waiting">As teclas premidas aparecen aquí</string>

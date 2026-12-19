@@ -501,10 +501,18 @@
     <string name="key_tester_while_playing">%s, while a video plays with the controls hidden</string>
     <string name="key_tester_unknown">Your device gives this key no name: apps get it as an unknown key</string>
     <string name="key_tester_unknown_remapping">No key remapping can use it</string>
+    <!-- A key the device gives no Android key code, that the app names from its scan code, e.g. "UNKNOWN · 0 · read as CHANNEL_UP from its scan code" -->
+    <string name="key_tester_read_as">read as %s from its scan code</string>
     <string name="key_action_volume_up">Volume up</string>
     <string name="key_action_volume_down">Volume down</string>
     <string name="key_action_speed_up">Speed up</string>
     <string name="key_action_speed_down">Speed down</string>
+    <!-- Channel Up/Down as Video format Up/Down (Key remapping): the video's format a resolution up or down, in the codec that plays -->
+    <string name="key_action_format_up">Video format up</string>
+    <string name="key_action_format_down">Video format down</string>
+    <!-- Video format up (down) by a key, at the highest (lowest) resolution of the codec that plays, e.g. "No higher vp9 format" -->
+    <string name="video_format_none_higher">No higher %s format</string>
+    <string name="video_format_none_lower">No lower %s format</string>
     <!-- Show key presses (Key remapping, Debugging): the last keys, at the top of every screen, until the app restarts -->
     <string name="key_trace">Show key presses</string>
     <string name="key_trace_desc">Until the app restarts, the top of every screen shows the last keys you pressed and what the app did with them</string>

@@ -103,6 +103,9 @@ public abstract class KeyTranslator {
     }
 
     public final KeyEvent translate(KeyEvent event) {
+        // A key the device gives no Android key code, as its scan code names it: else no mapping can match it (see ScanCodeKeys)
+        event = ScanCodeKeys.read(event);
+
         KeyAction action = mActionMapping.get(event.getKeyCode());
         if (action != null && checkEvent(event)) {
             if (event.getAction() == KeyEvent.ACTION_DOWN) {
