@@ -1028,6 +1028,10 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
                 option -> mGeneralData.setChannelUpDownAction(option.isSelected() ? GeneralData.ACTION_SEARCH : GeneralData.ACTION_UNDEFINED),
                 mGeneralData.getChannelUpDownAction() == GeneralData.ACTION_SEARCH));
 
+        options.add(UiOptionItem.from("Channel Up/Down -> Video format Up/Down",
+                option -> mGeneralData.setChannelUpDownAction(option.isSelected() ? GeneralData.ACTION_FORMAT_UP_DOWN : GeneralData.ACTION_UNDEFINED),
+                mGeneralData.getChannelUpDownAction() == GeneralData.ACTION_FORMAT_UP_DOWN));
+
         settingsPresenter.appendToggleCategory(getContext().getString(R.string.key_remapping), options);
     }
 

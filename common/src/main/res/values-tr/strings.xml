@@ -472,10 +472,15 @@
     <string name="key_tester_while_playing">%s, kontroller gizliyken video oynatılırken</string>
     <string name="key_tester_unknown">Cihazınız bu tuşa bir ad vermiyor: uygulamalar onu bilinmeyen bir tuş olarak alır</string>
     <string name="key_tester_unknown_remapping">Hiçbir tuş yeniden ataması onu kullanamaz</string>
+    <string name="key_tester_read_as">tarama kodundan %s olarak okunur</string>
     <string name="key_action_volume_up">Sesi aç</string>
     <string name="key_action_volume_down">Sesi kıs</string>
     <string name="key_action_speed_up">Hızlandır</string>
     <string name="key_action_speed_down">Yavaşlat</string>
+    <string name="key_action_format_up">Video biçimi yukarı</string>
+    <string name="key_action_format_down">Video biçimi aşağı</string>
+    <string name="video_format_none_higher">Daha yüksek %s biçimi yok</string>
+    <string name="video_format_none_lower">Daha düşük %s biçimi yok</string>
     <string name="key_trace">Tuş basmalarını göster</string>
     <string name="key_trace_desc">Uygulama yeniden başlayana kadar her ekranın üstünde son bastığınız tuşlar ve uygulamanın onlarla ne yaptığı gösterilir</string>
     <string name="key_trace_waiting">Tuş basmaları burada görünür</string>

@@ -485,10 +485,15 @@
     <string name="key_tester_while_playing">%s, калі відэа прайграецца са схаванымі элементамі кіравання</string>
     <string name="key_tester_unknown">Прылада не дае гэтай клавішы назвы: праграмы атрымліваюць яе як невядомую клавішу</string>
     <string name="key_tester_unknown_remapping">Ніякае перапрызначэнне клавіш не можа яе выкарыстаць</string>
+    <string name="key_tester_read_as">чытаецца як %s па скан-кодзе</string>
     <string name="key_action_volume_up">Гучней</string>
     <string name="key_action_volume_down">Цішэй</string>
     <string name="key_action_speed_up">Хутчэй</string>
     <string name="key_action_speed_down">Павольней</string>
+    <string name="key_action_format_up">Фармат відэа вышэй</string>
+    <string name="key_action_format_down">Фармат відэа ніжэй</string>
+    <string name="video_format_none_higher">Няма вышэйшага фармату %s</string>
+    <string name="video_format_none_lower">Няма ніжэйшага фармату %s</string>
     <string name="key_trace">Паказваць націсканні клавіш</string>
     <string name="key_trace_desc">Да перазапуску праграмы ўверсе кожнага экрана відаць апошнія націснутыя клавішы і што з імі зрабіла праграма</string>
     <string name="key_trace_waiting">Тут будуць паказвацца націсканні клавіш</string>

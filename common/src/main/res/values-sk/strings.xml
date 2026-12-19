@@ -477,10 +477,15 @@
     <string name="key_tester_while_playing">%s, keď hrá video so skrytým ovládaním</string>
     <string name="key_tester_unknown">Zariadenie tomuto tlačidlu nedáva názov: aplikácie ho dostávajú ako neznáme tlačidlo</string>
     <string name="key_tester_unknown_remapping">Žiadne prednastavenie tlačidiel ho nemôže použiť</string>
+    <string name="key_tester_read_as">čítané ako %s podľa scan kódu</string>
     <string name="key_action_volume_up">Zosilniť</string>
     <string name="key_action_volume_down">Zoslabiť</string>
     <string name="key_action_speed_up">Zrýchliť</string>
     <string name="key_action_speed_down">Spomaliť</string>
+    <string name="key_action_format_up">Video formát vyššie</string>
+    <string name="key_action_format_down">Video formát nižšie</string>
+    <string name="video_format_none_higher">Žiadny vyšší formát %s</string>
+    <string name="video_format_none_lower">Žiadny nižší formát %s</string>
     <string name="key_trace">Zobrazovať stlačenia tlačidiel</string>
     <string name="key_trace_desc">Do reštartu aplikácie ukazuje horná časť každej obrazovky posledné stlačené tlačidlá a čo s nimi aplikácia urobila</string>
     <string name="key_trace_waiting">Stlačenia tlačidiel sa zobrazia tu</string>

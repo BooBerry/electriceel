@@ -431,10 +431,15 @@
   <string name="key_tester_while_playing">%s, khi video đang phát với các nút điều khiển bị ẩn</string>
   <string name="key_tester_unknown">Thiết bị không đặt tên cho phím này: ứng dụng nhận nó là phím không xác định</string>
   <string name="key_tester_unknown_remapping">Không thay đổi nút nào có thể dùng nó</string>
+  <string name="key_tester_read_as">được đọc là %s từ mã quét</string>
   <string name="key_action_volume_up">Tăng âm lượng</string>
   <string name="key_action_volume_down">Giảm âm lượng</string>
   <string name="key_action_speed_up">Nhanh hơn</string>
   <string name="key_action_speed_down">Chậm hơn</string>
+  <string name="key_action_format_up">Định dạng video cao hơn</string>
+  <string name="key_action_format_down">Định dạng video thấp hơn</string>
+  <string name="video_format_none_higher">Không có định dạng %s cao hơn</string>
+  <string name="video_format_none_lower">Không có định dạng %s thấp hơn</string>
   <string name="key_trace">Hiện các lần nhấn phím</string>
   <string name="key_trace_desc">Cho đến khi ứng dụng khởi động lại, phía trên mỗi màn hình hiện các phím bạn vừa nhấn và ứng dụng đã làm gì với chúng</string>
   <string name="key_trace_waiting">Các lần nhấn phím hiện ở đây</string>

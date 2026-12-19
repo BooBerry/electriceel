@@ -256,10 +256,15 @@
   <string name="key_tester_while_playing">%s, mens en video afspilles med knapperne skjult</string>
   <string name="key_tester_unknown">Enheden giver ikke denne tast et navn: apps får den som en ukendt tast</string>
   <string name="key_tester_unknown_remapping">Ingen omlægning af taster kan bruge den</string>
+  <string name="key_tester_read_as">læses som %s ud fra scankoden</string>
   <string name="key_action_volume_up">Lydstyrke op</string>
   <string name="key_action_volume_down">Lydstyrke ned</string>
   <string name="key_action_speed_up">Hurtigere</string>
   <string name="key_action_speed_down">Langsommere</string>
+  <string name="key_action_format_up">Videoformat op</string>
+  <string name="key_action_format_down">Videoformat ned</string>
+  <string name="video_format_none_higher">Intet højere %s-format</string>
+  <string name="video_format_none_lower">Intet lavere %s-format</string>
   <string name="key_trace">Vis tastetryk</string>
   <string name="key_trace_desc">Indtil appen genstarter, viser toppen af hver skærm de sidste taster, du trykkede på, og hvad appen gjorde med dem</string>
   <string name="key_trace_waiting">Tastetryk vises her</string>

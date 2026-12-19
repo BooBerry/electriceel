@@ -471,10 +471,15 @@
     <string name="key_tester_while_playing">%s, enquanto um vídeo é reproduzido com os controlos ocultos</string>
     <string name="key_tester_unknown">O seu dispositivo não dá nome a esta tecla: as aplicações recebem-na como uma tecla desconhecida</string>
     <string name="key_tester_unknown_remapping">Nenhum mapeamento de teclas a pode usar</string>
+    <string name="key_tester_read_as">lido como %s pelo código de leitura</string>
     <string name="key_action_volume_up">Aumentar volume</string>
     <string name="key_action_volume_down">Diminuir volume</string>
     <string name="key_action_speed_up">Mais rápido</string>
     <string name="key_action_speed_down">Mais lento</string>
+    <string name="key_action_format_up">Formato de vídeo acima</string>
+    <string name="key_action_format_down">Formato de vídeo abaixo</string>
+    <string name="video_format_none_higher">Nenhum formato %s superior</string>
+    <string name="video_format_none_lower">Nenhum formato %s inferior</string>
     <string name="key_trace">Mostrar teclas premidas</string>
     <string name="key_trace_desc">Até a aplicação reiniciar, o topo de cada ecrã mostra as últimas teclas premidas e o que a aplicação fez com elas</string>
     <string name="key_trace_waiting">As teclas premidas aparecem aqui</string>

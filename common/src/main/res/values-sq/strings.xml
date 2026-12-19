@@ -464,10 +464,15 @@
   <string name="key_tester_while_playing">%s, ndërsa një video luhet me kontrollet e fshehura</string>
   <string name="key_tester_unknown">Pajisja nuk i jep emër këtij butoni: aplikacionet e marrin si buton të panjohur</string>
   <string name="key_tester_unknown_remapping">Asnjë ndryshim i butonave nuk mund ta përdorë</string>
+  <string name="key_tester_read_as">lexohet si %s nga kodi i skanimit</string>
   <string name="key_action_volume_up">Rrit volumin</string>
   <string name="key_action_volume_down">Ul volumin</string>
   <string name="key_action_speed_up">Më shpejt</string>
   <string name="key_action_speed_down">Më ngadalë</string>
+  <string name="key_action_format_up">Formati i videos lart</string>
+  <string name="key_action_format_down">Formati i videos poshtë</string>
+  <string name="video_format_none_higher">Asnjë format %s më i lartë</string>
+  <string name="video_format_none_lower">Asnjë format %s më i ulët</string>
   <string name="key_trace">Shfaq shtypjet e butonave</string>
   <string name="key_trace_desc">Deri në rinisjen e aplikacionit, pjesa e sipërme e çdo ekrani shfaq butonat e fundit të shtypur dhe çfarë bëri aplikacioni me to</string>
   <string name="key_trace_waiting">Shtypjet e butonave shfaqen këtu</string>

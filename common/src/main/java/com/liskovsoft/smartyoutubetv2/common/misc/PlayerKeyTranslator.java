@@ -4,6 +4,7 @@ import android.content.Context;
 import android.view.KeyEvent;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.smartyoutubetv2.common.R;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.HQDialogController;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerUI;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
@@ -25,6 +26,8 @@ public class PlayerKeyTranslator extends GlobalKeyTranslator {
     private final KeyAction speedDownAction = new KeyAction(R.string.key_action_speed_down, () -> speedUp(false));
     private final KeyAction volumeUpAction = new KeyAction(R.string.key_action_volume_up, () -> volumeUp(true));
     private final KeyAction volumeDownAction = new KeyAction(R.string.key_action_volume_down, () -> volumeUp(false));
+    private final KeyAction formatUpAction = new KeyAction(R.string.key_action_format_up, () -> stepVideoFormat(true));
+    private final KeyAction formatDownAction = new KeyAction(R.string.key_action_format_down, () -> stepVideoFormat(false));
     private final KeyAction speedToggleAction = new KeyAction(R.string.player_toggle_speed, () -> {
         PlaybackPresenter playbackPresenter = getPlaybackPresenter();
         if (playbackPresenter != null && playbackPresenter.getView() != null) {
@@ -116,6 +119,9 @@ public class PlayerKeyTranslator extends GlobalKeyTranslator {
         } else if (mGeneralData.getChannelUpDownAction() == GeneralData.ACTION_SPEED_TOGGLE) {
             actionMapping.put(KeyEvent.KEYCODE_CHANNEL_UP, speedToggleAction);
             actionMapping.put(KeyEvent.KEYCODE_CHANNEL_DOWN, speedToggleAction);
+        } else if (mGeneralData.getChannelUpDownAction() == GeneralData.ACTION_FORMAT_UP_DOWN) {
+            actionMapping.put(KeyEvent.KEYCODE_CHANNEL_UP, formatUpAction);
+            actionMapping.put(KeyEvent.KEYCODE_CHANNEL_DOWN, formatDownAction);
         }
 
         if (mGeneralData.getFastForwardRewindAction() == GeneralData.ACTION_SPEED_TOGGLE) {
@@ -172,6 +178,18 @@ public class PlayerKeyTranslator extends GlobalKeyTranslator {
             PlayerData.instance(mContext).setSpeed(speed);
             playbackPresenter.getView().setSpeed(speed);
             MessageHelpers.showMessage(mContext, String.format("%sx", speed));
+        }
+    }
+
+    /**
+     * The video's format a resolution up or down, in the codec that plays (see HQDialogController#stepVideoFormat). Nothing without
+     * the player.
+     */
+    private void stepVideoFormat(boolean up) {
+        HQDialogController controller = getPlaybackPresenter().getController(HQDialogController.class);
+
+        if (controller != null) {
+            controller.stepVideoFormat(up);
         }
     }
 

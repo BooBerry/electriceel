@@ -467,10 +467,15 @@
   <string name="key_tester_while_playing">%s, cât timp un videoclip rulează cu comenzile ascunse</string>
   <string name="key_tester_unknown">Dispozitivul nu dă niciun nume acestei taste: aplicațiile o primesc ca tastă necunoscută</string>
   <string name="key_tester_unknown_remapping">Nicio remapare a tastelor nu o poate folosi</string>
+  <string name="key_tester_read_as">citit ca %s din codul de scanare</string>
   <string name="key_action_volume_up">Volum mai tare</string>
   <string name="key_action_volume_down">Volum mai încet</string>
   <string name="key_action_speed_up">Mai repede</string>
   <string name="key_action_speed_down">Mai încet</string>
+  <string name="key_action_format_up">Format video în sus</string>
+  <string name="key_action_format_down">Format video în jos</string>
+  <string name="video_format_none_higher">Niciun format %s mai înalt</string>
+  <string name="video_format_none_lower">Niciun format %s mai scăzut</string>
   <string name="key_trace">Afișați tastele apăsate</string>
   <string name="key_trace_desc">Până la repornirea aplicației, partea de sus a fiecărui ecran arată ultimele taste apăsate și ce a făcut aplicația cu ele</string>
   <string name="key_trace_waiting">Tastele apăsate apar aici</string>

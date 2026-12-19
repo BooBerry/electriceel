@@ -478,10 +478,15 @@
     <string name="key_tester_while_playing">%s, когда видео воспроизводится со скрытыми элементами управления</string>
     <string name="key_tester_unknown">Устройство не даёт этой клавише имени: приложения получают её как неизвестную клавишу</string>
     <string name="key_tester_unknown_remapping">Никакое переопределение клавиш не может её использовать</string>
+    <string name="key_tester_read_as">читается как %s по скан-коду</string>
     <string name="key_action_volume_up">Громче</string>
     <string name="key_action_volume_down">Тише</string>
     <string name="key_action_speed_up">Быстрее</string>
     <string name="key_action_speed_down">Медленнее</string>
+    <string name="key_action_format_up">Видеоформат выше</string>
+    <string name="key_action_format_down">Видеоформат ниже</string>
+    <string name="video_format_none_higher">Нет формата %s выше</string>
+    <string name="video_format_none_lower">Нет формата %s ниже</string>
     <string name="key_trace">Показывать нажатия клавиш</string>
     <string name="key_trace_desc">До перезапуска приложения вверху каждого экрана видны последние нажатые клавиши и что с ними сделало приложение</string>
     <string name="key_trace_waiting">Здесь появятся нажатия клавиш</string>

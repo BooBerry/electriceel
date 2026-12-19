@@ -15,6 +15,7 @@ import com.liskovsoft.smartyoutubetv2.common.misc.KeyDescriber;
 import com.liskovsoft.smartyoutubetv2.common.misc.KeyTrace;
 import com.liskovsoft.smartyoutubetv2.common.misc.KeyTranslator;
 import com.liskovsoft.smartyoutubetv2.common.misc.PlayerKeyTranslator;
+import com.liskovsoft.smartyoutubetv2.common.misc.ScanCodeKeys;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -23,7 +24,8 @@ import java.util.List;
  * Key remapping → Key tester (also in Debugging): each key pressed, on a screen that keeps every key, so none does anything
  * there. It tells what the key is (its name and code), where it came from (the input device, the remote's scan code, and a
  * remote, a gamepad, HDMI-CEC or software), and what the key remapping does with it in the player and elsewhere: from the
- * same tables the keys go through (see KeyTranslator#describe). A key the device takes before the app (e.g. Home) never shows
+ * same tables the keys go through (see KeyTranslator#describe). A key with no Android key code is told as the app reads it from
+ * its scan code, if it can (see ScanCodeKeys). A key the device takes before the app (e.g. Home) never shows
  * up: the screen says so. Back twice in a row leaves.
  */
 public class KeyTesterPresenter extends BasePresenter<KeyTesterView> {
@@ -76,16 +78,27 @@ public class KeyTesterPresenter extends BasePresenter<KeyTesterView> {
             mKeyCode = event.getKeyCode();
             mDeviceId = event.getDeviceId();
             mDownTime = event.getDownTime();
-            mKey = KeyDescriber.getKey(context, mKeyCode);
             mOrigin = KeyDescriber.getOrigin(context, event);
+            // A key the device gives no Android key code: the app reads it from its scan code, as the remapping gets it (see
+            // ScanCodeKeys)
+            int readKeyCode = ScanCodeKeys.getReadKeyCode(event);
+            int keyCode = mKeyCode;
 
-            if (mKeyCode == KeyEvent.KEYCODE_UNKNOWN) {
-                // The device's key layout gives it no name: every key it doesn't know is the same key to apps
+            if (readKeyCode != KeyEvent.KEYCODE_UNKNOWN) {
+                keyCode = readKeyCode;
+                mKey = KeyDescriber.getKey(context, mKeyCode) + KeyDescriber.SEPARATOR
+                        + context.getString(R.string.key_tester_read_as, KeyDescriber.getKeyNameOrCode(readKeyCode));
+            } else {
+                mKey = KeyDescriber.getKey(context, mKeyCode);
+            }
+
+            if (keyCode == KeyEvent.KEYCODE_UNKNOWN) {
+                // The device's key layout gives it no name, nor its scan code one: every key it doesn't know is the same key to apps
                 mInPlayer = context.getString(R.string.key_tester_unknown);
                 mElsewhere = context.getString(R.string.key_tester_unknown_remapping);
             } else {
-                mInPlayer = context.getString(R.string.key_tester_in_player, describe(context, playerTranslator, mKeyCode));
-                mElsewhere = context.getString(R.string.key_tester_elsewhere, describe(context, globalTranslator, mKeyCode));
+                mInPlayer = context.getString(R.string.key_tester_in_player, describe(context, playerTranslator, keyCode));
+                mElsewhere = context.getString(R.string.key_tester_elsewhere, describe(context, globalTranslator, keyCode));
             }
         }
 
@@ -156,7 +169,8 @@ public class KeyTesterPresenter extends BasePresenter<KeyTesterView> {
      * screen's)
      */
     public boolean onKey(KeyEvent event) {
-        boolean isExitKey = isExitKey(event.getKeyCode());
+        // As the app reads it: a Back the device gives no key code leaves here too, as it goes back everywhere else (see ScanCodeKeys)
+        boolean isExitKey = isExitKey(ScanCodeKeys.read(event).getKeyCode());
 
         if (event.getAction() == KeyEvent.ACTION_UP) {
             if (mIsLeaving && isExitKey) {

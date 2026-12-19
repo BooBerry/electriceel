@@ -449,10 +449,15 @@
   <string name="key_tester_while_playing">%s, mentre es reprodueix un vídeo amb els controls amagats</string>
   <string name="key_tester_unknown">El dispositiu no dona nom a aquesta tecla: les aplicacions la reben com una tecla desconeguda</string>
   <string name="key_tester_unknown_remapping">Cap reassignació de tecles la pot fer servir</string>
+  <string name="key_tester_read_as">llegit com a %s pel seu codi d\'escaneig</string>
   <string name="key_action_volume_up">Apuja el volum</string>
   <string name="key_action_volume_down">Abaixa el volum</string>
   <string name="key_action_speed_up">Més ràpid</string>
   <string name="key_action_speed_down">Més lent</string>
+  <string name="key_action_format_up">Format de vídeo superior</string>
+  <string name="key_action_format_down">Format de vídeo inferior</string>
+  <string name="video_format_none_higher">Cap format %s superior</string>
+  <string name="video_format_none_lower">Cap format %s inferior</string>
   <string name="key_trace">Mostra les tecles premudes</string>
   <string name="key_trace_desc">Fins que l\'aplicació es reiniciï, la part superior de cada pantalla mostra les darreres tecles premudes i què n\'ha fet l\'aplicació</string>
   <string name="key_trace_waiting">Les tecles premudes apareixen aquí</string>

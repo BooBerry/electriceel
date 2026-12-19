@@ -479,10 +479,15 @@
   <string name="key_tester_while_playing">%s, როცა ვიდეო უკრავს დამალული მართვის ღილაკებით</string>
   <string name="key_tester_unknown">მოწყობილობა ამ კლავიშს სახელს არ აძლევს: აპები მას უცნობ კლავიშად იღებენ</string>
   <string name="key_tester_unknown_remapping">კლავიშების ვერცერთი ხელახლა მინიჭება ვერ გამოიყენებს მას</string>
+  <string name="key_tester_read_as">სკანირების კოდით იკითხება როგორც %s</string>
   <string name="key_action_volume_up">ხმის აწევა</string>
   <string name="key_action_volume_down">ხმის დაწევა</string>
   <string name="key_action_speed_up">აჩქარება</string>
   <string name="key_action_speed_down">შენელება</string>
+  <string name="key_action_format_up">ვიდეოფორმატი ზემოთ</string>
+  <string name="key_action_format_down">ვიდეოფორმატი ქვემოთ</string>
+  <string name="video_format_none_higher">უფრო მაღალი %s ფორმატი არ არის</string>
+  <string name="video_format_none_lower">უფრო დაბალი %s ფორმატი არ არის</string>
   <string name="key_trace">კლავიშების დაჭერის ჩვენება</string>
   <string name="key_trace_desc">აპის გადატვირთვამდე ყოველი ეკრანის ზედა ნაწილში ჩანს ბოლოს დაჭერილი კლავიშები და რა გააკეთა მათთან აპმა</string>
   <string name="key_trace_waiting">კლავიშების დაჭერა აქ გამოჩნდება</string>
