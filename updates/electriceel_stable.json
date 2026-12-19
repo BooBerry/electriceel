@@ -1,16 +1,26 @@
 {
   "package": {
     "downloadUrlList_arm64-v8a": [
-      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.97.2/ElectricEel_stable_32.97.2_arm64-v8a.apk",
-      "https://updates.electric-eel.org/releases/download/32.97.2/ElectricEel_stable_32.97.2_arm64-v8a.apk"
+      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.97.3/ElectricEel_stable_32.97.3_arm64-v8a.apk",
+      "https://updates.electric-eel.org/releases/download/32.97.3/ElectricEel_stable_32.97.3_arm64-v8a.apk"
     ],
     "downloadUrlList_armeabi-v7a": [
-      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.97.2/ElectricEel_stable_32.97.2_armeabi-v7a.apk",
-      "https://updates.electric-eel.org/releases/download/32.97.2/ElectricEel_stable_32.97.2_armeabi-v7a.apk"
+      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.97.3/ElectricEel_stable_32.97.3_armeabi-v7a.apk",
+      "https://updates.electric-eel.org/releases/download/32.97.3/ElectricEel_stable_32.97.3_armeabi-v7a.apk"
     ],
     "downloadUrlList": [
-      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.97.2/ElectricEel_stable_32.97.2_armeabi-v7a.apk",
-      "https://updates.electric-eel.org/releases/download/32.97.2/ElectricEel_stable_32.97.2_armeabi-v7a.apk"
+      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.97.3/ElectricEel_stable_32.97.3_armeabi-v7a.apk",
+      "https://updates.electric-eel.org/releases/download/32.97.3/ElectricEel_stable_32.97.3_armeabi-v7a.apk"
+    ]
+  },
+  "32.97.3": {
+    "versionCode": 2487,
+    "changelog": [
+      "Implemented make key mapping work for more devices? #161",
+      "Implemented Improve Developer Options overlay #222",
+      "Implemented Enhance the Android VR client #223",
+      "Implemented Add a way to take a screenshot, and publish it #224",
+      "Made the Google Drive sign-in per YouTube account"
     ]
   },
   "32.97.2": {
