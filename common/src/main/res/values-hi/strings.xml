@@ -437,10 +437,15 @@
   <string name="key_tester_while_playing">%s, जब वीडियो छिपे नियंत्रणों के साथ चल रहा हो</string>
   <string name="key_tester_unknown">आपका डिवाइस इस कुंजी को कोई नाम नहीं देता: ऐप इसे अज्ञात कुंजी के रूप में पाते हैं</string>
   <string name="key_tester_unknown_remapping">कोई भी कुंजी बदलाव इसका उपयोग नहीं कर सकता</string>
+  <string name="key_tester_read_as">स्कैन कोड से %s के रूप में पढ़ी गई</string>
   <string name="key_action_volume_up">आवाज़ बढ़ाएँ</string>
   <string name="key_action_volume_down">आवाज़ घटाएँ</string>
   <string name="key_action_speed_up">तेज़</string>
   <string name="key_action_speed_down">धीमा</string>
+  <string name="key_action_format_up">वीडियो प्रारूप ऊपर</string>
+  <string name="key_action_format_down">वीडियो प्रारूप नीचे</string>
+  <string name="video_format_none_higher">इससे ऊँचा %s प्रारूप नहीं</string>
+  <string name="video_format_none_lower">इससे नीचा %s प्रारूप नहीं</string>
   <string name="key_trace">कुंजी दबाना दिखाएँ</string>
   <string name="key_trace_desc">ऐप के फिर से शुरू होने तक हर स्क्रीन के ऊपर आपकी आखिरी दबाई कुंजियाँ और ऐप ने उनके साथ क्या किया, दिखता है</string>
   <string name="key_trace_waiting">कुंजी दबाना यहाँ दिखेगा</string>
@@ -1071,7 +1076,7 @@
   <string name="screensaver_timout">स्क्रीनसेवर का समय</string>
   <string name="screensaver_dimming">स्क्रीनसेवर मंद करने की मात्रा</string>
   <string name="player_ui_on_next">अगले वीडियो पर जाते समय प्लेयर UI दिखाएं</string>
-  <string name="player_global_focus">प्लेयर बटन पंक्तियों के बीच फ़ोकस सिंक करें</string>
+  <string name="player_global_focus">प्लेयर बटन पंक्तियों के बीच फ़ोकस सिंक करें (केवल क्लासिक प्लेयर)</string>
   <string name="remember_position_subscriptions">सदस्यताओं में अंतिम देखी गई स्थिति याद रखें</string>
   <string name="remember_position_pinned">पिन की गई प्लेलिस्ट में अंतिम देखी गई स्थिति याद रखें</string>
   <string name="unknown_source_error">अज्ञात स्रोत त्रुटि</string>

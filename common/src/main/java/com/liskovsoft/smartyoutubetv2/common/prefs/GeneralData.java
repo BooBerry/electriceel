@@ -51,6 +51,11 @@ public class GeneralData implements ProfileChangeListener {
     public static final int ACTION_SPEED_TOGGLE = 5;
     public static final int ACTION_FAST_FORWARD_REWIND = 6;
     public static final int ACTION_SEARCH = 7;
+    /**
+     * The video's format a resolution up or down (see HQDialogController#stepVideoFormat). Apart from upstream's numbers: a SmartTube
+     * backup keeps its values as they are (see SmartTubeBackupImporter), and its next action would be 8.
+     */
+    public static final int ACTION_FORMAT_UP_DOWN = 100;
     private static GeneralData sInstance;
     private final AppPrefs mPrefs;
     private String mBackupZipName;

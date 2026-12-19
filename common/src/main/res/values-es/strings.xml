@@ -451,10 +451,15 @@
   <string name="key_tester_while_playing">%s, mientras se reproduce un vídeo con los controles ocultos</string>
   <string name="key_tester_unknown">Tu dispositivo no da nombre a esta tecla: las apps la reciben como una tecla desconocida</string>
   <string name="key_tester_unknown_remapping">Ningún remapeo de teclas puede usarla</string>
+  <string name="key_tester_read_as">leído como %s por su código de escaneo</string>
   <string name="key_action_volume_up">Subir volumen</string>
   <string name="key_action_volume_down">Bajar volumen</string>
   <string name="key_action_speed_up">Más rápido</string>
   <string name="key_action_speed_down">Más lento</string>
+  <string name="key_action_format_up">Formato de vídeo superior</string>
+  <string name="key_action_format_down">Formato de vídeo inferior</string>
+  <string name="video_format_none_higher">No hay un formato %s superior</string>
+  <string name="video_format_none_lower">No hay un formato %s inferior</string>
   <string name="key_trace">Mostrar las pulsaciones</string>
   <string name="key_trace_desc">Hasta que la app se reinicie, la parte superior de cada pantalla muestra las últimas teclas pulsadas y qué hizo la app con ellas</string>
   <string name="key_trace_waiting">Las pulsaciones aparecen aquí</string>
@@ -1015,7 +1020,7 @@
   <string name="auto_history">Auto (usar configuración de cuenta)</string>
   <string name="remember_position_subscriptions">Recordar la última posición vista en Suscripciones</string>
   <string name="msg_player_unknown_error">Error desconocido</string>
-  <string name="player_global_focus">Navegación fluida entre las filas de botones del reproductor</string>
+  <string name="player_global_focus">Navegación fluida entre las filas de botones del reproductor (solo reproductor clásico)</string>
   <string name="player_volume">Volumen</string>
   <string name="header_notifications">Notificaciones</string>
   <string name="disable_search_history">Desactivar historial de búsqueda</string>

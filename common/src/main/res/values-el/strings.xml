@@ -436,10 +436,15 @@
   <string name="key_tester_while_playing">%s, ενώ παίζει βίντεο με κρυμμένα τα χειριστήρια</string>
   <string name="key_tester_unknown">Η συσκευή δεν δίνει όνομα σε αυτό το πλήκτρο: οι εφαρμογές το λαμβάνουν ως άγνωστο πλήκτρο</string>
   <string name="key_tester_unknown_remapping">Κανένας επαναπροσδιορισμός πλήκτρων δεν μπορεί να το χρησιμοποιήσει</string>
+  <string name="key_tester_read_as">διαβάζεται ως %s από τον κωδικό σάρωσης</string>
   <string name="key_action_volume_up">Αύξηση έντασης</string>
   <string name="key_action_volume_down">Μείωση έντασης</string>
   <string name="key_action_speed_up">Πιο γρήγορα</string>
   <string name="key_action_speed_down">Πιο αργά</string>
+  <string name="key_action_format_up">Μορφή βίντεο πάνω</string>
+  <string name="key_action_format_down">Μορφή βίντεο κάτω</string>
+  <string name="video_format_none_higher">Καμία υψηλότερη μορφή %s</string>
+  <string name="video_format_none_lower">Καμία χαμηλότερη μορφή %s</string>
   <string name="key_trace">Εμφάνιση πατημάτων πλήκτρων</string>
   <string name="key_trace_desc">Μέχρι την επανεκκίνηση της εφαρμογής, το πάνω μέρος κάθε οθόνης δείχνει τα τελευταία πλήκτρα που πατήσατε και τι έκανε η εφαρμογή με αυτά</string>
   <string name="key_trace_waiting">Τα πατήματα πλήκτρων εμφανίζονται εδώ</string>
@@ -993,7 +998,7 @@
   <string name="header_shorts">Shorts</string>
   <string name="player_auto_volume">Αυτόματη ρύθμιση έντασης</string>
   <string name="player_ui_on_next">Εμφάνιση της διεπαφής χρήστη του προγράμματος αναπαραγωγής κατά τη μετάβαση στο επόμενο βίντεο</string>
-  <string name="player_global_focus">Απρόσκοπτη πλοήγηση μεταξύ σειρών κουμπιών αναπαραγωγής</string>
+  <string name="player_global_focus">Απρόσκοπτη πλοήγηση μεταξύ σειρών κουμπιών αναπαραγωγής (μόνο κλασική αναπαραγωγή)</string>
   <string name="auto_history">Αυτόματα (χρήση ρυθμίσεων λογαριασμού)</string>
   <string name="remember_position_subscriptions">Να θυμάται τη θέση της τελευταίας προβολής στις Συνδρομές</string>
   <string name="msg_player_unknown_error">Άγνωστο σφάλμα</string>

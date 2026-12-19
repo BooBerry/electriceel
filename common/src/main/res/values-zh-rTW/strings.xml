@@ -446,10 +446,15 @@
   <string name="key_tester_while_playing">%s，在隱藏控制項播放影片時</string>
   <string name="key_tester_unknown">你的裝置沒有為此按鍵命名：應用程式會將它視為不明按鍵</string>
   <string name="key_tester_unknown_remapping">任何按鍵重新對應都無法使用它</string>
+  <string name="key_tester_read_as">依掃描碼識別為 %s</string>
   <string name="key_action_volume_up">調高音量</string>
   <string name="key_action_volume_down">調低音量</string>
   <string name="key_action_speed_up">加快</string>
   <string name="key_action_speed_down">放慢</string>
+  <string name="key_action_format_up">影片格式升高</string>
+  <string name="key_action_format_down">影片格式降低</string>
+  <string name="video_format_none_higher">沒有更高的 %s 格式</string>
+  <string name="video_format_none_lower">沒有更低的 %s 格式</string>
   <string name="key_trace">顯示按鍵操作</string>
   <string name="key_trace_desc">在應用程式重新啟動前，每個畫面頂端都會顯示你最近按下的按鍵，以及應用程式如何處理它們</string>
   <string name="key_trace_waiting">按鍵操作會顯示在這裡</string>
@@ -989,7 +994,7 @@
   <string name="enable_history">啟用歷史紀錄</string>
   <string name="dialog_notification">彈出對話框通知更新</string>
   <string name="header_shorts">Shorts</string>
-  <string name="player_global_focus">在播放器按鈕行之間無縫切換</string>
+  <string name="player_global_focus">在播放器按鈕行之間無縫切換（僅限經典播放器）</string>
   <string name="auto_history">自動（使用帳戶設定）</string>
   <string name="remember_position_subscriptions">於訂閱頻道中記住上次觀看位置</string>
   <string name="msg_player_unknown_error">未知錯誤</string>
