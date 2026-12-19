@@ -53,6 +53,10 @@ public class SystemSectionSettingsPresenter extends BasePresenter<Void> implemen
                 () -> StorageSettingsPresenter.instance(context).show(), R.drawable.settings_storage_sync)
                 .setPanel(rows -> StorageSettingsPresenter.instance(context).appendRows(rows))
                 .setDescription(context.getString(R.string.storage_sync_desc)));
+        items.add(new SettingsItem(context.getString(R.string.screenshots),
+                () -> ScreenshotsSettingsPresenter.instance(context).show(), R.drawable.settings_screenshots)
+                .setPanel(rows -> ScreenshotsSettingsPresenter.appendRows(context, rows))
+                .setDescription(context.getString(R.string.screenshots_desc)));
 
         return items;
     }

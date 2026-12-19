@@ -5,14 +5,17 @@ import android.content.Context;
 import android.graphics.drawable.Drawable;
 import android.text.TextUtils;
 
+import com.liskovsoft.googleapi.oauth2.impl.GoogleSignInService;
 import com.liskovsoft.mediaserviceinterfaces.oauth.Account;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.smartyoutubetv2.common.R;
+import com.liskovsoft.smartyoutubetv2.common.app.models.data.SettingsRows;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.GoogleSignInPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.VRSignInPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.YTSignInPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.base.BasePresenter;
@@ -70,6 +73,7 @@ public class AccountSettingsPresenter extends BasePresenter<Void> {
         appendSignInButton(settingsPresenter);
         appendSignOutSection(accounts, icons, settingsPresenter);
         appendVrSignInButton(settingsPresenter);
+        appendDriveSignInButton(getContext(), settingsPresenter);
         appendProtectAccountWithPassword(settingsPresenter);
         appendCopySettingsSection(accounts, icons, settingsPresenter);
         appendSelectAccountOnBoot(settingsPresenter);
@@ -178,6 +182,37 @@ public class AccountSettingsPresenter extends BasePresenter<Void> {
         item.setEnabled(account != null);
 
         settingsPresenter.appendSingleButton(item);
+    }
+
+    /**
+     * The account in use signed in to Google Drive, or not (see GoogleSignInPresenter): its backups and screenshots go to its own Drive,
+     * not to another member of the household's. Greyed out with no account in use: there's none to sign in. Here, as the VR sign-in, and
+     * with the Google Drive backup.
+     */
+    public static void appendDriveSignInButton(Context context, SettingsRows rows) {
+        Account account = MediaServiceManager.instance().getSelectedAccount();
+        String title = context.getString(R.string.drive_sign_in);
+
+        OptionItem item = UiOptionItem.from(account != null && account.isDriveSignedIn() ? context.getString(R.string.drive_signed_in, title)
+                : title, option -> {
+            if (account == null) {
+                return;
+            }
+
+            if (account.isDriveSignedIn()) {
+                AppDialogUtil.showConfirmationDialog(context, context.getString(R.string.drive_sign_out), () -> {
+                    GoogleSignInService.instance().removeAccount(account);
+                    AppDialogPresenter.instance(context).closeDialog();
+                    MessageHelpers.showMessage(context, R.string.msg_done);
+                });
+            } else {
+                AppDialogPresenter.instance(context).closeDialog();
+                GoogleSignInPresenter.instance(context).start(() -> MessageHelpers.showMessage(context, R.string.msg_done));
+            }
+        });
+        item.setEnabled(account != null);
+
+        rows.appendSingleButton(item);
     }
 
     private void appendSignInButton(AppDialogPresenter settingsPresenter) {

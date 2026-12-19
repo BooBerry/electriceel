@@ -72,13 +72,18 @@ public class RadioListPreferenceDialogFragment extends LeanbackListPreferenceDia
             }
         }
 
-        // None chosen (e.g. a saved HDR preset now hidden): the first entry that takes focus. A note above it can't, and the
-        // grid gives focus to the one at this position only (see GridLayoutManager#gridOnRequestFocusInDescendantsAligned).
+        // None chosen (e.g. a saved HDR preset now hidden): the first entry that takes focus. A note, a label or a separator above
+        // it can't, and the grid gives focus to the one at this position only (see
+        // GridLayoutManager#gridOnRequestFocusInDescendantsAligned).
         DialogPreference preference = getPreference();
 
         if (preference instanceof RadioListPreference) {
+            RadioListPreference radioPreference = (RadioListPreference) preference;
+
             for (int i = 0; i < mEntryValues.length; i++) {
-                if (!((RadioListPreference) preference).isNote(mEntryValues[i].toString())) {
+                String value = mEntryValues[i].toString();
+
+                if (!radioPreference.isNote(value) && !radioPreference.isLabel(value) && !radioPreference.isSeparator(value)) {
                     return i;
                 }
             }
@@ -98,7 +103,7 @@ public class RadioListPreferenceDialogFragment extends LeanbackListPreferenceDia
         @Override
         public void onItemClick(ViewHolder viewHolder) {
             final int index = viewHolder.getAdapterPosition();
-            if (index == RecyclerView.NO_POSITION || isDisabled(index) || isNote(index)) {
+            if (index == RecyclerView.NO_POSITION || isDisabled(index) || isNote(index) || isLabel(index) || isSeparator(index)) {
                 return;
             }
             final CharSequence entry = mEntryValues[index];

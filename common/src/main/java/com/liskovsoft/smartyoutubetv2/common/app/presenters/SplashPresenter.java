@@ -7,6 +7,7 @@ import android.view.Choreographer;
 
 import androidx.annotation.Nullable;
 
+import com.liskovsoft.googleapi.oauth2.impl.GoogleSignInService;
 import com.liskovsoft.mediaserviceinterfaces.oauth.Account;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.sharedutils.helpers.DeviceHelpers;
@@ -273,6 +274,9 @@ public class SplashPresenter extends BasePresenter<SplashView> {
         YouTubeServiceManager.instance().refreshCacheIfNeeded(); // warm up player engine
         Utils.updateChannels(getContext());
         GDriveBackupWorker.schedule(getContext());
+        // The Drive sign-in of before each account had its own goes to its accounts now, on a thread of its own (see
+        // OAuth2AccountManager#moveSharedSignIns): not once Settings are opened, which would show those accounts not signed in to Drive
+        GoogleSignInService.instance();
         LocalDriveBackupWorker.schedule(getContext());
         if (getContext() != null) {
             Context context = getContext().getApplicationContext();

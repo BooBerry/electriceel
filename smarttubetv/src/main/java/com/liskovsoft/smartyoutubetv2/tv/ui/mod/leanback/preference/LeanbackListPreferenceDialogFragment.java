@@ -346,20 +346,59 @@ public class LeanbackListPreferenceDialogFragment extends LeanbackPreferenceDial
         @Override
         public ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
             final LayoutInflater inflater = LayoutInflater.from(parent.getContext());
-            // MOD: note rows (see RadioListPreference)
-            final View view = inflater.inflate(viewType == VIEW_TYPE_NOTE ? R.layout.dialog_list_preference_item_radio_note
-                            : viewType == VIEW_TYPE_RADIO_BUSY ? R.layout.dialog_list_preference_item_radio_busy
-                            : androidx.leanback.preference.R.layout.leanback_list_preference_item_single, parent, false);
+            // MOD: note, label and separator rows (see RadioListPreference). A label and a separator are a checked list's rows: the
+            // same on the screen in either list.
+            final int layoutResId;
+            switch (viewType) {
+                case VIEW_TYPE_NOTE:
+                    layoutResId = R.layout.dialog_list_preference_item_radio_note;
+                    break;
+                case VIEW_TYPE_LABEL:
+                    layoutResId = R.layout.dialog_list_preference_item_label;
+                    break;
+                case VIEW_TYPE_SEPARATOR:
+                    layoutResId = R.layout.dialog_list_preference_item_separator;
+                    break;
+                case VIEW_TYPE_RADIO_BUSY:
+                    layoutResId = R.layout.dialog_list_preference_item_radio_busy;
+                    break;
+                default:
+                    layoutResId = androidx.leanback.preference.R.layout.leanback_list_preference_item_single;
+                    break;
+            }
+            final View view = inflater.inflate(layoutResId, parent, false);
             return new ViewHolder(view, this);
         }
 
         @Override
         public int getItemViewType(int position) {
-            return isNote(position) ? VIEW_TYPE_NOTE : getBusyState(position) != null ? VIEW_TYPE_RADIO_BUSY : VIEW_TYPE_RADIO;
+            if (isNote(position)) {
+                return VIEW_TYPE_NOTE;
+            }
+
+            if (isLabel(position)) {
+                return VIEW_TYPE_LABEL;
+            }
+
+            if (isSeparator(position)) {
+                return VIEW_TYPE_SEPARATOR;
+            }
+
+            return getBusyState(position) != null ? VIEW_TYPE_RADIO_BUSY : VIEW_TYPE_RADIO;
         }
 
         @Override
         public void onBindViewHolder(ViewHolder holder, int position) {
+            // MOD: a separator is only a line, a label only a title: neither has a radio button
+            if (isSeparator(position)) {
+                return;
+            }
+
+            if (isLabel(position)) {
+                holder.getTitleView().setText(mEntries[position]);
+                return;
+            }
+
             holder.getWidgetView().setChecked(mEntryValues[position].equals(mSelectedValue));
             holder.getTitleView().setText(mEntries[position]);
             holder.itemView.setAlpha(isDisabled(position) ? DISABLED_ALPHA : 1f);
@@ -430,6 +469,26 @@ public class LeanbackListPreferenceDialogFragment extends LeanbackPreferenceDial
             return preference instanceof RadioListPreference && ((RadioListPreference) preference).isNote(mEntryValues[position].toString());
         }
 
+        /**
+         * MOD: the title of the entries below it, it can't be chosen (see RadioListPreference#setLabel)
+         */
+        protected boolean isLabel(int position) {
+            final DialogPreference preference = getPreference();
+
+            return preference instanceof RadioListPreference
+                    && ((RadioListPreference) preference).isLabel(mEntryValues[position].toString());
+        }
+
+        /**
+         * MOD: a line between entries, it can't be chosen (see RadioListPreference#setSeparator)
+         */
+        protected boolean isSeparator(int position) {
+            final DialogPreference preference = getPreference();
+
+            return preference instanceof RadioListPreference
+                    && ((RadioListPreference) preference).isSeparator(mEntryValues[position].toString());
+        }
+
         @Override
         public int getItemCount() {
             return mEntries.length;
@@ -438,7 +497,7 @@ public class LeanbackListPreferenceDialogFragment extends LeanbackPreferenceDial
         @Override
         public void onItemClick(ViewHolder viewHolder) {
             final int index = viewHolder.getAdapterPosition();
-            if (index == RecyclerView.NO_POSITION || isDisabled(index) || isNote(index)) {
+            if (index == RecyclerView.NO_POSITION || isDisabled(index) || isNote(index) || isLabel(index) || isSeparator(index)) {
                 return;
             }
             final CharSequence entry = mEntryValues[index];

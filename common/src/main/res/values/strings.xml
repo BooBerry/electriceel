@@ -70,6 +70,10 @@
     <string name="vr_sign_in">VR client sign-in</string>
     <string name="vr_signed_in">%s (signed in)</string>
     <string name="vr_sign_out">Sign out of the VR client</string>
+    <string name="drive_sign_in">Google Drive sign-in</string>
+    <string name="drive_signed_in">%s (signed in)</string>
+    <string name="drive_sign_out">Sign out of Google Drive</string>
+    <string name="drive_needs_account">Sign in to a YouTube account first: each one has its own Google Drive</string>
     <string name="default_lang">Default</string>
     <string name="original_lang">Original</string>
     <string name="dialog_select_language">Language</string>
@@ -1435,6 +1439,39 @@
         <item quantity="one">%s year ago</item>
         <item quantity="other">%s years ago</item>
     </plurals>
+    <!-- Screenshots (Settings → System → Screenshots): Back and Up at once take one, on any screen -->
+    <string name="screenshots">Screenshots</string>
+    <string name="screenshots_desc">Hold Back, then press Up, on any screen</string>
+    <string name="screenshots_save_to">Save screenshots to</string>
+    <string name="screenshots_local">Local</string>
+    <string name="screenshots_remote">Remote</string>
+    <string name="screenshots_pictures">Pictures</string>
+    <string name="screenshots_pictures_desc">%s on this device</string>
+    <string name="screenshots_google_drive">Google Drive</string>
+    <string name="screenshots_google_drive_desc">%s in your Drive. Only you can see them.</string>
+    <string name="screenshots_imgur_desc">A hidden link: anyone who has it can open it</string>
+    <string name="screenshots_upload">Upload a screenshot</string>
+    <string name="screenshots_upload_desc">From %s</string>
+    <string name="screenshots_upload_to">Upload to %s</string>
+    <string name="screenshots_none">No screenshots in %s</string>
+    <string name="screenshots_delete">Delete</string>
+    <string name="screenshots_delete_confirm">Delete %s?</string>
+    <string name="screenshots_delete_from">Delete from %s</string>
+    <string name="screenshots_remove_from_list">Remove from the list</string>
+    <string name="screenshots_uploads">Uploads</string>
+    <string name="screenshots_uploads_desc">Their links as QR codes, to open on a phone</string>
+    <string name="screenshots_link_qr">Scan to open it on a phone</string>
+    <string name="screenshots_copy_link">Copy link</string>
+    <string name="screenshots_link_copied">Copied %s</string>
+    <string name="screenshot_saved">Screenshot saved to %s</string>
+    <string name="screenshot_saved_upload_failed">Saved to %1$s. Couldn\'t upload it to %2$s</string>
+    <string name="screenshot_uploading">Uploading the screenshot to %s…</string>
+    <string name="screenshot_uploaded">Screenshot uploaded to %1$s: %2$s</string>
+    <string name="screenshot_upload_failed">Couldn\'t upload the screenshot to %1$s: %2$s</string>
+    <string name="screenshot_not_signed_in">not signed in</string>
+    <string name="screenshot_failed">Couldn\'t take the screenshot: %s</string>
+    <string name="screenshot_not_saved_permission">Screenshot not saved: the storage permission was refused</string>
+    <string name="screenshot_delete_failed">Couldn\'t delete it: %s</string>
     <!-- Storage sync (Settings → System → Storage sync): the settings shared through an electriceel-storage server -->
     <string name="storage_sync">Storage sync</string>
     <string name="storage_sync_desc">Shares the settings with your other devices through an electriceel-storage server</string>
