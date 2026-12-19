@@ -1015,7 +1015,7 @@
   <string name="auto_history">Auto (usar configuración de cuenta)</string>
   <string name="remember_position_subscriptions">Recordar la última posición vista en Suscripciones</string>
   <string name="msg_player_unknown_error">Error desconocido</string>
-  <string name="player_global_focus">Navegación fluida entre las filas de botones del reproductor</string>
+  <string name="player_global_focus">Navegación fluida entre las filas de botones del reproductor (solo reproductor clásico)</string>
   <string name="player_volume">Volumen</string>
   <string name="header_notifications">Notificaciones</string>
   <string name="disable_search_history">Desactivar historial de búsqueda</string>

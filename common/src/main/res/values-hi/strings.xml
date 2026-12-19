@@ -1071,7 +1071,7 @@
   <string name="screensaver_timout">स्क्रीनसेवर का समय</string>
   <string name="screensaver_dimming">स्क्रीनसेवर मंद करने की मात्रा</string>
   <string name="player_ui_on_next">अगले वीडियो पर जाते समय प्लेयर UI दिखाएं</string>
-  <string name="player_global_focus">प्लेयर बटन पंक्तियों के बीच फ़ोकस सिंक करें</string>
+  <string name="player_global_focus">प्लेयर बटन पंक्तियों के बीच फ़ोकस सिंक करें (केवल क्लासिक प्लेयर)</string>
   <string name="remember_position_subscriptions">सदस्यताओं में अंतिम देखी गई स्थिति याद रखें</string>
   <string name="remember_position_pinned">पिन की गई प्लेलिस्ट में अंतिम देखी गई स्थिति याद रखें</string>
   <string name="unknown_source_error">अज्ञात स्रोत त्रुटि</string>

@@ -993,7 +993,7 @@
   <string name="header_shorts">Shorts</string>
   <string name="player_auto_volume">Αυτόματη ρύθμιση έντασης</string>
   <string name="player_ui_on_next">Εμφάνιση της διεπαφής χρήστη του προγράμματος αναπαραγωγής κατά τη μετάβαση στο επόμενο βίντεο</string>
-  <string name="player_global_focus">Απρόσκοπτη πλοήγηση μεταξύ σειρών κουμπιών αναπαραγωγής</string>
+  <string name="player_global_focus">Απρόσκοπτη πλοήγηση μεταξύ σειρών κουμπιών αναπαραγωγής (μόνο κλασική αναπαραγωγή)</string>
   <string name="auto_history">Αυτόματα (χρήση ρυθμίσεων λογαριασμού)</string>
   <string name="remember_position_subscriptions">Να θυμάται τη θέση της τελευταίας προβολής στις Συνδρομές</string>
   <string name="msg_player_unknown_error">Άγνωστο σφάλμα</string>

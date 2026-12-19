@@ -989,7 +989,7 @@
   <string name="enable_history">啟用歷史紀錄</string>
   <string name="dialog_notification">彈出對話框通知更新</string>
   <string name="header_shorts">Shorts</string>
-  <string name="player_global_focus">在播放器按鈕行之間無縫切換</string>
+  <string name="player_global_focus">在播放器按鈕行之間無縫切換（僅限經典播放器）</string>
   <string name="auto_history">自動（使用帳戶設定）</string>
   <string name="remember_position_subscriptions">於訂閱頻道中記住上次觀看位置</string>
   <string name="msg_player_unknown_error">未知錯誤</string>

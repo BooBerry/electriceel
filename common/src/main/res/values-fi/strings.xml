@@ -996,7 +996,7 @@
   <string name="player_auto_volume">Automaattinen äänenvoimakkuuden säätö</string>
   <string name="header_shorts">Short-videot</string>
   <string name="amazon_frame_drop_fix">Frame drop korjaus #2</string>
-  <string name="player_global_focus">Saumaton navigointi soittimen painikerivien välillä</string>
+  <string name="player_global_focus">Saumaton navigointi soittimen painikerivien välillä (vain klassinen soitin)</string>
   <string name="dialog_notification">Ilmoita päivityksestä ponnahdusikkunassa</string>
   <string name="open_comments">Näytä kommentit</string>
   <string name="msg_player_error_video_source">Videon URL-osoite ei toimi tai laitteen aika on väärä.\nYleensä sovellusongelma.</string>
