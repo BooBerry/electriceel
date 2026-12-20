@@ -89,4 +89,6 @@
     <color name="preference_avatar_placeholder">#80808080</color>
     <!-- The key tester's lesser lines (see key_tester.xml) -->
     <color name="key_tester_text_secondary">#B3FFFFFF</color>
+    <!-- The most replayed graph over the seek bar (see SeekBar#setHeatmap) -->
+    <color name="player_heatmap">#61F1F1F1</color>
 </resources>

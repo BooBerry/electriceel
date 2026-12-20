@@ -27,6 +27,10 @@ public class SponsorBlockData implements ProfileChangeListener {
     public static final int ACTION_SKIP_WITH_TOAST = 1;
     public static final int ACTION_SHOW_DIALOG = 2;
     public static final int ACTION_DO_NOTHING = 3;
+    /**
+     * Skips, then a button goes back to where the skip began, for a few seconds (see SponsorBlockController#undoableSkip)
+     */
+    public static final int ACTION_SKIP_WITH_UNDO = 4;
     static final String SPONSOR_BLOCK_DATA = "content_block_data";
     @SuppressLint("StaticFieldLeak")
     private static SponsorBlockData sInstance;
@@ -70,6 +74,7 @@ public class SponsorBlockData implements ProfileChangeListener {
         mSegmentLocalizedMapping.put(SponsorSegment.CATEGORY_PREVIEW_RECAP, R.string.content_block_preview_recap);
         mSegmentLocalizedMapping.put(SponsorSegment.CATEGORY_POI_HIGHLIGHT, R.string.content_block_highlight);
         mSegmentLocalizedMapping.put(SponsorSegment.CATEGORY_FILLER, R.string.content_block_filler);
+        mSegmentLocalizedMapping.put(SponsorSegment.CATEGORY_HOOK, R.string.content_block_hook);
     }
 
     private void initColorMapping() {
@@ -83,6 +88,7 @@ public class SponsorBlockData implements ProfileChangeListener {
         mSegmentColorMapping.put(SponsorSegment.CATEGORY_PREVIEW_RECAP, R.color.light_blue);
         mSegmentColorMapping.put(SponsorSegment.CATEGORY_POI_HIGHLIGHT, R.color.light_pink);
         mSegmentColorMapping.put(SponsorSegment.CATEGORY_FILLER, R.color.electric_violet);
+        mSegmentColorMapping.put(SponsorSegment.CATEGORY_HOOK, R.color.sponsor_hook);
     }
 
     private void initAllCategories() {
@@ -94,6 +100,7 @@ public class SponsorBlockData implements ProfileChangeListener {
         mAllCategories.add(SponsorSegment.CATEGORY_SELF_PROMO);
         mAllCategories.add(SponsorSegment.CATEGORY_MUSIC_OFF_TOPIC);
         mAllCategories.add(SponsorSegment.CATEGORY_PREVIEW_RECAP);
+        mAllCategories.add(SponsorSegment.CATEGORY_HOOK);
         mAllCategories.add(SponsorSegment.CATEGORY_POI_HIGHLIGHT);
         mAllCategories.add(SponsorSegment.CATEGORY_FILLER);
     }
@@ -301,7 +308,8 @@ public class SponsorBlockData implements ProfileChangeListener {
             if (getAction(segmentCategory) == ACTION_UNDEFINED) {
                 // Disable filler category by default
                 // This category is very extreme and is recommended to be disabled by default because of that.
-                if (SponsorSegment.CATEGORY_FILLER.equals(segmentCategory)) {
+                // Hooks and greetings too: nothing was skipped as one before, and Bolli leaves them off by default as well.
+                if (SponsorSegment.CATEGORY_FILLER.equals(segmentCategory) || SponsorSegment.CATEGORY_HOOK.equals(segmentCategory)) {
                     mActions.add(SegmentAction.from(segmentCategory, ACTION_DO_NOTHING));
                 } else {
                     mActions.add(SegmentAction.from(segmentCategory, ACTION_SKIP_WITH_TOAST));

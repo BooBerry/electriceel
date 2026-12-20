@@ -174,6 +174,7 @@
   <string name="wait_data_loading">Моля, изчакайте, докато данните се зареждат…</string>
   <string name="msg_next_video_retry">Следващото видео не може да се зареди: %s. Нов опит…</string>
   <string name="msg_next_video_failed">Следващото видео не може да се зареди: %s. Натиснете Напред, за да опитате отново</string>
+  <string name="msg_video_data_failed">Данните на видеото не могат да се заредят: %s</string>
   <string name="msg_next_video_unknown_error">няма отговор</string>
   <string name="auto_frame_rate_pause">Автоматично паузиране при смяна на честота на кадрите</string>
   <string name="auto_frame_rate_applying">Прилагане на авто,атична честота на кадрите %1$sx%2$s\@%3$s</string>
@@ -339,6 +340,7 @@
   <string name="content_block_self_promo">Неплатени / саморекламиране</string>
   <string name="content_block_music_off_topic">Не-музикална секция на видеоклип</string>
   <string name="confirm_segment_skip">Пропусни сегмент \"%s\"\?</string>
+  <string name="undo_segment_skip">Отмени пропускането на \"%s\"</string>
   <string name="msg_skipping_segment">Пропускане на сегмент \"%s\"…</string>
   <string name="content_block_notification_type">Тип известие</string>
   <string name="content_block_notify_none">Без известие</string>
@@ -570,7 +572,9 @@
   <string name="content_block_action_only_skip">Само пропусни</string>
   <string name="content_block_action_toast">Пропусни с известие</string>
   <string name="content_block_action_dialog">Показване на диалогов прозорец за потвърждение</string>
+  <string name="content_block_action_undo">Пропусни с бутон за отмяна</string>
   <string name="content_block_filler">Извън темата (пълнеж)</string>
+  <string name="content_block_hook">Кукичка/поздрави</string>
   <string name="keyboard_auto_show">Покажи автоматично клавиатурата</string>
   <string name="cancel_dialog">Отказ</string>
   <string name="msg_player_error_source2">URL адресът не работи или има неправилно време на устройството.\nОбикновено това е проблем на приложението.</string>
@@ -876,6 +880,19 @@
   <string name="set_stream_reminder">Задаване на напомняне за поток</string>
   <string name="playback_starts_shortly">Възпроизвеждането ще започне автоматично, когато потокът е готов</string>
   <string name="starting_stream">Стартиране на потока…</string>
+  <string name="upcoming_starts_in_time">Започва след %s</string>
+  <plurals name="upcoming_starts_in_hours">
+    <item quantity="one">Започва след %d час</item>
+    <item quantity="other">Започва след %d часа</item>
+  </plurals>
+  <plurals name="upcoming_starts_in_days">
+    <item quantity="one">Започва след %d ден</item>
+    <item quantity="other">Започва след %d дни</item>
+  </plurals>
+  <string name="upcoming_today_at">днес в %s</string>
+  <string name="upcoming_tomorrow_at">утре в %s</string>
+  <string name="upcoming_date_at">%1$s в %2$s</string>
+  <string name="upcoming_starting_soon">Започва скоро</string>
   <string name="action_playlist_remove">Премахване от списъка за възпроизвеждане</string>
   <string name="signin_view_title">Потребителският код се зарежда…</string>
   <string name="signin_view_description">За да влезете в системата, въведете този код на страница %s\nЗабележка. Работи само с браузъри Firefox или Chrome.</string>
@@ -1437,6 +1454,8 @@
     <string name="player_end_screen_desc">Видеоклиповете, плейлистите, каналите и връзките, които авторът поставя върху края на видеоклипа. Натиснете нагоре, за да изберете.</string>
     <string name="player_info_cards">Показване на карти по време на видео</string>
     <string name="player_info_cards_desc">Видеата, плейлистите, каналите и връзките, които автор слага по време на видео, за няколко секунди в горния ъгъл. Натиснете нагоре, за да изберете.</string>
+    <string name="player_most_replayed">Графика на най-гледаното отново</string>
+    <string name="player_most_replayed_desc">Графика над лентата за превъртане с частите от видеото, които хората гледат отново най-често, от YouTube. Популярните видеоклипове имат такава.</string>
     <string name="add_remove_from_home_rows">Добавяне/премахване от Начало</string>
     <string name="add_channel_to_home">Добавяне на канала в Начало</string>
     <string name="remove_channel_from_home">Премахване на канала от Начало</string>

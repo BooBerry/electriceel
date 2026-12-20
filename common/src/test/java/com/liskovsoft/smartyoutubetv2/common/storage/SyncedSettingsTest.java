@@ -7,6 +7,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.service.SidebarServi
 import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.MostReplayedData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerClockData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
@@ -85,6 +86,8 @@ public class SyncedSettingsTest {
         remote.setConnectedBefore(remote.isConnectedBefore());
         PlayerClockData clocks = PlayerClockData.instance(mContext);
         clocks.setAutoHideEnabled(clocks.isAutoHideEnabled());
+        MostReplayedData mostReplayed = MostReplayedData.instance(mContext);
+        mostReplayed.setShowEnabled(mostReplayed.isShowEnabled());
         mPrefs.persistPendingData();
 
         Set<String> keys = new HashSet<>();

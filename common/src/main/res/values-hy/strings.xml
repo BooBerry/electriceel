@@ -195,6 +195,7 @@
     <string name="wait_data_loading">Խնդրում ենք սպասել, տվյալները բեռնվում են…</string>
     <string name="msg_next_video_retry">Չհաջողվեց բեռնել հաջորդ տեսանյութը․ %s։ Նոր փորձ…</string>
     <string name="msg_next_video_failed">Չհաջողվեց բեռնել հաջորդ տեսանյութը․ %s։ Սեղմեք «Հաջորդը»՝ նորից փորձելու համար</string>
+    <string name="msg_video_data_failed">Չհաջողվեց բեռնել տեսանյութի տվյալները․ %s</string>
     <string name="msg_next_video_unknown_error">պատասխան չկա</string>
     <string name="auto_frame_rate_pause">Ավտոմատ կադրերի հաճախականություն (դադար փոխարկելիս)</string>
     <string name="auto_frame_rate_applying">Կիրառվում է ավտոմատ կադրերի հաճախականությունը %1$sx%2$s\@%3$s</string>
@@ -360,6 +361,7 @@
     <string name="content_block_self_promo">Չվճարվող/ինքնագովազդ</string>
     <string name="content_block_music_off_topic">Կլիպի ոչ երաժշտական հատված</string>
     <string name="confirm_segment_skip">Բաց թողնե՞լ «%s» հատվածը</string>
+    <string name="undo_segment_skip">Չեղարկել «%s»-ի բաց թողնումը</string>
     <string name="cancel_segment_skip">Չեղարկել հատվածի բաց թողնումը</string>
     <string name="msg_skipping_segment">Բաց է թողնվում «%s» հատվածը…</string>
     <string name="content_block_notification_type">Ծանուցման տեսակ</string>
@@ -586,7 +588,9 @@
     <string name="content_block_action_only_skip">Միայն բաց թողնել</string>
     <string name="content_block_action_toast">Բաց թողնել ծանուցմամբ</string>
     <string name="content_block_action_dialog">Ցուցադրել հաստատման երկխոսություն</string>
+    <string name="content_block_action_undo">Բաց թողնել չեղարկման կոճակով</string>
     <string name="content_block_filler">Թեմայից դուրս (լցանյութ)</string>
+    <string name="content_block_hook">Գրավիչ ներածություն/ողջույններ</string>
     <string name="keyboard_auto_show">Ավտոմատ ցուցադրել ստեղնաշարը</string>
     <string name="cancel_dialog">Չեղարկել</string>
     <string name="msg_player_error_source2">URL-ը չի աշխատում կամ սարքի ժամանակը սխալ է։\nՍովորաբար սա հավելվածի սխալ է։</string>
@@ -907,6 +911,19 @@
     <string name="set_stream_reminder">Սահմանել հեռարձակման հիշեցում</string>
     <string name="playback_starts_shortly">Նվագարկումը ավտոմատ կսկսվի, երբ հեռարձակումը պատրաստ լինի</string>
     <string name="starting_stream">Հեռարձակումը սկսվում է…</string>
+    <string name="upcoming_starts_in_time">Կսկսվի %s հետո</string>
+    <plurals name="upcoming_starts_in_hours">
+        <item quantity="one">Կսկսվի %d ժամից</item>
+        <item quantity="other">Կսկսվի %d ժամից</item>
+    </plurals>
+    <plurals name="upcoming_starts_in_days">
+        <item quantity="one">Կսկսվի %d օրից</item>
+        <item quantity="other">Կսկսվի %d օրից</item>
+    </plurals>
+    <string name="upcoming_today_at">այսօր ժամը %s-ին</string>
+    <string name="upcoming_tomorrow_at">վաղը ժամը %s-ին</string>
+    <string name="upcoming_date_at">%1$s, ժամը %2$s-ին</string>
+    <string name="upcoming_starting_soon">Շուտով կսկսվի</string>
     <string name="action_playlist_remove">Հեռացնել նվագացանկից</string>
     <string name="signin_view_title">Օգտատիրոջ կոդը բեռնվում է…</string>
     <string name="signin_view_description">Մուտք գործելու համար մուտքագրեք այս կոդը %s էջում\nՆՇՈՒՄ. աշխատում է միայն Firefox կամ Chrome դիտարկիչներով։</string>
@@ -1033,6 +1050,8 @@
     <string name="player_end_screen_desc">Տեսանյութերը, նվագացանկերը, ալիքները և հղումները, որոնք հեղինակը դնում է տեսանյութի ավարտի վրա։ Սեղմեք վերև՝ դրանցից մեկն ընտրելու համար։</string>
     <string name="player_info_cards">Ցույց տալ քարտերը տեսանյութի մեջտեղում</string>
     <string name="player_info_cards_desc">Տեսանյութեր, նվագացանկեր, ալիքներ և հղումներ, որոնք հեղինակը դնում է տեսանյութի ընթացքում, մի քանի վայրկյան վերին անկյունում։ Սեղմեք վերև՝ ընտրելու համար։</string>
+    <string name="player_most_replayed">Ամենաշատ վերադիտված մասերի գրաֆիկ</string>
+    <string name="player_most_replayed_desc">Գրաֆիկ առաջխաղացման գոտու վրա՝ տեսանյութի այն մասերով, որոնք մարդիկ ամենաշատն են վերադիտում, YouTube-ից։ Հայտնի տեսանյութերն ունեն այն։</string>
     <string name="add_remove_from_home_rows">Ավելացնել/Հեռացնել Գլխավոր էջից</string>
     <string name="add_channel_to_home">Ավելացնել ալիքը Գլխավոր էջին</string>
     <string name="remove_channel_from_home">Հեռացնել ալիքը Գլխավոր էջից</string>

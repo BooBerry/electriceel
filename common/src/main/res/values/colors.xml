@@ -36,6 +36,8 @@
     <color name="magenta">#FF00FF</color>
     <color name="brown">#964B00</color>
     <color name="light_pink">#FF1684</color>
+    <!-- SponsorBlock's hooks and greetings, in SponsorBlock's own color for them -->
+    <color name="sponsor_hook">#395699</color>
     <!-- Settings → Debugging → Preview data: the JSON's parts, on the dialog's dark grey (see JsonHighlighter) -->
     <color name="json_key">#9CDCFE</color>
     <color name="json_string">#CE9178</color>

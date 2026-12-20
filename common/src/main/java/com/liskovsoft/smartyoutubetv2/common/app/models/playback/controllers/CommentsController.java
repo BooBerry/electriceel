@@ -190,9 +190,9 @@ public class CommentsController extends BasePlayerController {
     @Override
     public void onButtonClicked(int buttonId, int buttonState) {
         if (buttonId == R.id.action_chat) {
-            // As the like buttons do (see PlayerUIController)
+            // The comments' key comes with the metadata: till then it's told why it isn't there (see SuggestionsController)
             if (!mIsMetadataLoaded) {
-                MessageHelpers.showMessage(getContext(), R.string.wait_data_loading);
+                SuggestionsController.showNoMetadataMessage(getContext(), getController(SuggestionsController.class));
                 return;
             }
 

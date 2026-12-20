@@ -196,6 +196,7 @@
     <string name="wait_data_loading">Lütfen veriler yüklenirken bekleyin…</string>
     <string name="msg_next_video_retry">Sonraki video yüklenemiyor: %s. Yeniden deneniyor…</string>
     <string name="msg_next_video_failed">Sonraki video yüklenemiyor: %s. Yeniden denemek için Sonraki\'ye basın</string>
+    <string name="msg_video_data_failed">Videonun verileri yüklenemiyor: %s</string>
     <string name="msg_next_video_unknown_error">yanıt yok</string>
     <string name="auto_frame_rate_pause">Otomatik kare hızı değişim duraklaması</string>
     <string name="auto_frame_rate_applying">Otomatik kare hızı uygulanıyor: %1$sx%2$s\@%3$s</string>
@@ -361,6 +362,7 @@
     <string name="content_block_self_promo">Tanıtımlar</string>
     <string name="content_block_music_off_topic">Klibin müzik dışı yeri</string>
     <string name="confirm_segment_skip">\"%s\" bölümü atlansın mı\?</string>
+    <string name="undo_segment_skip">\"%s\" atlamasını geri al</string>
     <string name="cancel_segment_skip">Bölüm atlamayı iptal et</string>
     <string name="msg_skipping_segment">\"%s\" bölümü atlanıyor…</string>
     <string name="content_block_notification_type">Bildirim türü</string>
@@ -587,7 +589,9 @@
     <string name="content_block_action_only_skip">Sadece atla</string>
     <string name="content_block_action_toast">Bildirimle atla</string>
     <string name="content_block_action_dialog">Onay mesajı göster</string>
+    <string name="content_block_action_undo">Geri alma düğmesiyle atla</string>
     <string name="content_block_filler">Konu dışı (boşluk doldurma)</string>
+    <string name="content_block_hook">Kanca/selamlaşmalar</string>
     <string name="keyboard_auto_show">Klavyeyi otomatik olarak göster</string>
     <string name="cancel_dialog">İptal et</string>
     <string name="msg_player_error_source2">URL çalışmıyor ya da yanlış cihaz saati.\nGenellikle bu, uygulama sorunudur.</string>
@@ -908,6 +912,19 @@
     <string name="set_stream_reminder">Canlı yayın hatırlatıcısını ayarla</string>
     <string name="playback_starts_shortly">Canlı yayın başladığında otomatik olarak oynatılacaktır.</string>
     <string name="starting_stream">Canlı yayın başlatılıyor…</string>
+    <string name="upcoming_starts_in_time">%s sonra başlıyor</string>
+    <plurals name="upcoming_starts_in_hours">
+        <item quantity="one">%d saat sonra başlıyor</item>
+        <item quantity="other">%d saat sonra başlıyor</item>
+    </plurals>
+    <plurals name="upcoming_starts_in_days">
+        <item quantity="one">%d gün sonra başlıyor</item>
+        <item quantity="other">%d gün sonra başlıyor</item>
+    </plurals>
+    <string name="upcoming_today_at">bugün %s</string>
+    <string name="upcoming_tomorrow_at">yarın %s</string>
+    <string name="upcoming_date_at">%1$s %2$s</string>
+    <string name="upcoming_starting_soon">Birazdan başlıyor</string>
     <string name="action_playlist_remove">Oynatma listesinden kaldır</string>
     <string name="signin_view_title">Kullanıcı Kodu yükleniyor…</string>
     <string name="signin_view_description">Oturum açmak için bu kodu sayfaya girin %s\nNOT: Yalnızca Firefox ya da Chrome tarayıcılarla çalışır.</string>
@@ -1437,6 +1454,8 @@
     <string name="player_end_screen_desc">Bir içerik üreticisinin videonun sonuna yerleştirdiği videolar, oynatma listeleri, kanallar ve bağlantılar. Birini seçmek için yukarı basın.</string>
     <string name="player_info_cards">Video ortasındaki kartları göster</string>
     <string name="player_info_cards_desc">Bir içerik üreticinin video ortasına koyduğu videolar, listeler, kanallar ve bağlantılar, üst köşede birkaç saniye gösterilir. Birini seçmek için yukarı basın.</string>
+    <string name="player_most_replayed">En çok tekrar izlenenler grafiği</string>
+    <string name="player_most_replayed_desc">Arama çubuğunun üzerinde, videonun en çok tekrar izlenen bölümlerini gösteren grafik, YouTube\'dan. Popüler videolarda bulunur.</string>
     <string name="add_remove_from_home_rows">Ana Sayfaya Ekle/Kaldır</string>
     <string name="add_channel_to_home">Kanalı Ana Sayfa\'ya ekle</string>
     <string name="remove_channel_from_home">Kanalı Ana Sayfa\'dan kaldır</string>

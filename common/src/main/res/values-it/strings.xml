@@ -196,6 +196,7 @@
     <string name="wait_data_loading">Attendi il caricamento dei dati…</string>
     <string name="msg_next_video_retry">Impossibile caricare il video successivo: %s. Nuovo tentativo…</string>
     <string name="msg_next_video_failed">Impossibile caricare il video successivo: %s. Premi Avanti per riprovare</string>
+    <string name="msg_video_data_failed">Impossibile caricare i dati del video: %s</string>
     <string name="msg_next_video_unknown_error">nessuna risposta</string>
     <string name="auto_frame_rate_pause">Frequenza fotogrammi automatica (pausa durante il passaggio)</string>
     <string name="auto_frame_rate_applying">Applica frequenza automatica fotogrammi %1$sx%2$s\@%3$s</string>
@@ -361,6 +362,7 @@
     <string name="content_block_self_promo">Autopromozione non retribuita</string>
     <string name="content_block_music_off_topic">Sezione non musicale della clip</string>
     <string name="confirm_segment_skip">Salto il segmento\n\"%s\"\?</string>
+    <string name="undo_segment_skip">Annulla il salto di \"%s\"</string>
     <string name="cancel_segment_skip">Annulla il salto del segmento</string>
     <string name="msg_skipping_segment">sto saltando il segmento\n\"%s\"…</string>
     <string name="content_block_notification_type">Tipo di notifica</string>
@@ -587,7 +589,9 @@
     <string name="content_block_action_only_skip">Salta direttamente</string>
     <string name="content_block_action_toast">Salta con notifica</string>
     <string name="content_block_action_dialog">Mostra finestra di conferma</string>
+    <string name="content_block_action_undo">Salta con pulsante per annullare</string>
     <string name="content_block_filler">Fuori tema (riempitivo)</string>
+    <string name="content_block_hook">Gancio/saluti</string>
     <string name="keyboard_auto_show">Mostra automaticamente la tastiera</string>
     <string name="cancel_dialog">Annulla</string>
     <string name="msg_player_error_source2">L\'URL non funziona o l\'ora del dispositivo non è corretta.\nDi solito si tratta di un bug nell\'app.</string>
@@ -908,6 +912,19 @@
     <string name="set_stream_reminder">Imposta promemoria trasmissione</string>
     <string name="playback_starts_shortly">La riproduzione inizierà automaticamente quando la trasmissione sarà pronto</string>
     <string name="starting_stream">Sto avviando lo stream…</string>
+    <string name="upcoming_starts_in_time">Inizia tra %s</string>
+    <plurals name="upcoming_starts_in_hours">
+        <item quantity="one">Inizia tra %d ora</item>
+        <item quantity="other">Inizia tra %d ore</item>
+    </plurals>
+    <plurals name="upcoming_starts_in_days">
+        <item quantity="one">Inizia tra %d giorno</item>
+        <item quantity="other">Inizia tra %d giorni</item>
+    </plurals>
+    <string name="upcoming_today_at">oggi alle %s</string>
+    <string name="upcoming_tomorrow_at">domani alle %s</string>
+    <string name="upcoming_date_at">%1$s alle %2$s</string>
+    <string name="upcoming_starting_soon">Inizia a breve</string>
     <string name="action_playlist_remove">Rimuovi dalla playlist</string>
     <string name="signin_view_title">Sto caricando il codice utente…</string>
     <string name="signin_view_description">Per accedere inserisci questo codice nella pagina %s\nNOTA. Funziona solo con browser Firefox o Chrome.</string>
@@ -1437,6 +1454,8 @@
     <string name="player_end_screen_desc">I video, le playlist, i canali e i link che un creator mette sopra la fine di un video. Premi su per sceglierne uno.</string>
     <string name="player_info_cards">Mostra le schede a metà video</string>
     <string name="player_info_cards_desc">I video, le playlist, i canali e i link che un creator inserisce a metà video, mostrati per pochi secondi nell\'angolo in alto. Premi su per sceglierne uno.</string>
+    <string name="player_most_replayed">Grafico dei momenti più rivisti</string>
+    <string name="player_most_replayed_desc">Un grafico sopra la barra di avanzamento con le parti del video che le persone riguardano di più, da YouTube. I video popolari ne hanno uno.</string>
     <string name="add_remove_from_home_rows">Aggiungi/Rimuovi dalla Home</string>
     <string name="add_channel_to_home">Aggiungi canale alla Home</string>
     <string name="remove_channel_from_home">Rimuovi canale dalla Home</string>

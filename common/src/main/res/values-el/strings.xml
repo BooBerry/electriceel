@@ -173,6 +173,7 @@
   <string name="wait_data_loading">Παρακαλώ περιμένετε μέχρι να φορτωθούν τα δεδομένα…</string>
   <string name="msg_next_video_retry">Δεν είναι δυνατή η φόρτωση του επόμενου βίντεο: %s. Νέα προσπάθεια…</string>
   <string name="msg_next_video_failed">Δεν είναι δυνατή η φόρτωση του επόμενου βίντεο: %s. Πατήστε Επόμενο για να δοκιμάσετε ξανά</string>
+  <string name="msg_video_data_failed">Δεν είναι δυνατή η φόρτωση των δεδομένων του βίντεο: %s</string>
   <string name="msg_next_video_unknown_error">καμία απάντηση</string>
   <string name="auto_frame_rate_pause">Παύση αυτόματου ρυθμού frame</string>
   <string name="auto_frame_rate_applying">Εφαρμογή αυτόματου ρυθμού frame %1$sx%2$s\@%3$s</string>
@@ -338,6 +339,7 @@
   <string name="content_block_self_promo">Αφιλοκερδώς/αυτοπροώθηση</string>
   <string name="content_block_music_off_topic">Τμήμα χωρίς μουσική</string>
   <string name="confirm_segment_skip">Παράλειψη τμήματος \"%s\";</string>
+  <string name="undo_segment_skip">Αναίρεση παράλειψης \"%s\"</string>
   <string name="cancel_segment_skip">Ακύρωση παράλειψης τμήματος</string>
   <string name="msg_skipping_segment">Παράλειψη τμήματος \"%s\"…</string>
   <string name="content_block_notification_type">Τύπος ειδοποίησης</string>
@@ -548,7 +550,9 @@
   <string name="content_block_action_only_skip">Μόνο παράλειψη</string>
   <string name="content_block_action_toast">Παράλειψη με ειδοποίηση</string>
   <string name="content_block_action_dialog">Εμφάνιση διαλόγου επιβεβαίωσης</string>
+  <string name="content_block_action_undo">Παράλειψη με κουμπί αναίρεσης</string>
   <string name="content_block_filler">Εκτός θέματος (filler)</string>
+  <string name="content_block_hook">Άγκιστρο/χαιρετισμοί</string>
   <string name="keyboard_auto_show">Εμφάνιση πληκτρολογίου αυτόματα</string>
   <string name="cancel_dialog">Ακύρωση</string>
   <string name="msg_player_error_source2">Η πηγή του βίντεο δε λειτουργεί ή έχει λάθος ώρα</string>
@@ -878,6 +882,19 @@
   <string name="signin_view_title">Φόρτωση Κωδικού Χρήστη…</string>
   <string name="action_playlist_remove">Αφαίρεση από λίστα αναπαραγωγής</string>
   <string name="starting_stream">Εκκίνηση της ροής…</string>
+  <string name="upcoming_starts_in_time">Ξεκινά σε %s</string>
+  <plurals name="upcoming_starts_in_hours">
+    <item quantity="one">Ξεκινά σε %d ώρα</item>
+    <item quantity="other">Ξεκινά σε %d ώρες</item>
+  </plurals>
+  <plurals name="upcoming_starts_in_days">
+    <item quantity="one">Ξεκινά σε %d ημέρα</item>
+    <item quantity="other">Ξεκινά σε %d ημέρες</item>
+  </plurals>
+  <string name="upcoming_today_at">σήμερα στις %s</string>
+  <string name="upcoming_tomorrow_at">αύριο στις %s</string>
+  <string name="upcoming_date_at">%1$s στις %2$s</string>
+  <string name="upcoming_starting_soon">Ξεκινά σύντομα</string>
   <string name="playback_starts_shortly">Η αναπαραγωγή θα ξεκινά αυτόματα όταν η ροή είναι έτοιμη</string>
   <string name="set_stream_reminder">Ορισμός υπενθύμισης ροής</string>
   <string name="unset_stream_reminder">Διαγραφή υπενθύμισης ροής</string>
@@ -1437,6 +1454,8 @@
     <string name="player_end_screen_desc">Τα βίντεο, οι λίστες αναπαραγωγής, τα κανάλια και οι σύνδεσμοι που βάζει ένας δημιουργός πάνω στο τέλος ενός βίντεο. Πατήστε πάνω για να επιλέξετε ένα.</string>
     <string name="player_info_cards">Εμφάνιση καρτών στη μέση του βίντεο</string>
     <string name="player_info_cards_desc">Βίντεο, λίστες, κανάλια και σύνδεσμοι που βάζει ο δημιουργός στη μέση του βίντεο, για λίγα δευτερόλεπτα στην πάνω γωνία. Πατήστε πάνω για να επιλέξετε.</string>
+    <string name="player_most_replayed">Γράφημα των πιο επαναλαμβανόμενων</string>
+    <string name="player_most_replayed_desc">Ένα γράφημα πάνω από τη γραμμή αναζήτησης με τα σημεία του βίντεο που ξαναβλέπονται περισσότερο, από το YouTube. Τα δημοφιλή βίντεο έχουν.</string>
     <string name="add_remove_from_home_rows">Προσθήκη/Αφαίρεση από την Αρχική</string>
     <string name="add_channel_to_home">Προσθήκη καναλιού στην Αρχική</string>
     <string name="remove_channel_from_home">Αφαίρεση καναλιού από την Αρχική</string>

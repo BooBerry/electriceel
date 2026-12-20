@@ -196,6 +196,7 @@
   <string name="wait_data_loading">გთხოვთ მოიცადოთ, სანამ მონაცემები იტვირთება…</string>
   <string name="msg_next_video_retry">შემდეგი ვიდეო ვერ ჩაიტვირთა: %s. ხელახლა ცდა…</string>
   <string name="msg_next_video_failed">შემდეგი ვიდეო ვერ ჩაიტვირთა: %s. ხელახლა საცდელად დააჭირეთ „შემდეგს“</string>
+  <string name="msg_video_data_failed">ვიდეოს მონაცემები ვერ ჩაიტვირთა: %s</string>
   <string name="msg_next_video_unknown_error">პასუხი არ არის</string>
   <string name="auto_frame_rate_pause">ავტომატური კადრების სიხშირე (გადართვისას პაუზა)</string>
   <string name="auto_frame_rate_applying">ავტომატური კადრების სიხშირის გამოყენება %1$sx%2$s\@%3$s</string>
@@ -361,6 +362,7 @@
   <string name="content_block_self_promo">თვითრეკლამა</string>
   <string name="content_block_music_off_topic">კლიპის არამუსიკალური სექცია</string>
   <string name="confirm_segment_skip">გამოვტოვო სეგმენტი \"%s\"\?</string>
+  <string name="undo_segment_skip">გაუქმდეს \"%s\"-ის გამოტოვება</string>
   <string name="cancel_segment_skip">სეგმენტის გამოტოვების გაუქმება</string>
   <string name="msg_skipping_segment">სეგმენტის გამოტოვება \"%s\"…</string>
   <string name="content_block_notification_type">შეტყობინების ტიპი</string>
@@ -590,7 +592,9 @@
   <string name="content_block_action_only_skip">მხოლოდ გამოტოვება</string>
   <string name="content_block_action_toast">გამოტოვება შეტყობინებით</string>
   <string name="content_block_action_dialog">დადასტურების დიალოგის ჩვენება</string>
+  <string name="content_block_action_undo">გამოტოვება გაუქმების ღილაკით</string>
   <string name="content_block_filler">თემასთან შეუსაბამო (შემავსებელი)</string>
+  <string name="content_block_hook">მისაზიდი/მისალმებები</string>
   <string name="keyboard_auto_show">კლავიატურის ავტომატურად ჩვენება</string>
   <string name="cancel_dialog">გაუქმება</string>
   <string name="msg_player_error_source2">ბმული არ მუშაობს ან არასწორი დროა მოწყობილობაზე.\nსავარაუდოდ, პრობლემა აპლიკაციაშია.</string>
@@ -911,6 +915,19 @@
   <string name="set_stream_reminder">ტრანსლაციის შეხსენების დაყენება</string>
   <string name="playback_starts_shortly">ჩვენება ავტომატურად დაიწყება, როდესაც ტრანსლაცია მზად იქნება</string>
   <string name="starting_stream">სტრიმინგის დაწყება…</string>
+  <string name="upcoming_starts_in_time">დაიწყება %s-ში</string>
+  <plurals name="upcoming_starts_in_hours">
+    <item quantity="one">დაიწყება %d საათში</item>
+    <item quantity="other">დაიწყება %d საათში</item>
+  </plurals>
+  <plurals name="upcoming_starts_in_days">
+    <item quantity="one">დაიწყება %d დღეში</item>
+    <item quantity="other">დაიწყება %d დღეში</item>
+  </plurals>
+  <string name="upcoming_today_at">დღეს %s-ზე</string>
+  <string name="upcoming_tomorrow_at">ხვალ %s-ზე</string>
+  <string name="upcoming_date_at">%1$s, %2$s-ზე</string>
+  <string name="upcoming_starting_soon">მალე დაიწყება</string>
   <string name="action_playlist_remove">ფლეილისტიდან წაშლა</string>
   <string name="signin_view_title">მომხმარებლის კოდი იტვირთება…</string>
   <string name="signin_view_description">ანგარიშში შესასვლელად შეიყვანეთ ეს კოდი %s გვერდზე\nშენიშვნა. მუშაობს მხოლოდ Firefox ან Chrome ბრაუზერებით.</string>
@@ -1358,6 +1375,8 @@
   <string name="player_end_screen_desc">ვიდეოები, ფლეილისტები, არხები და ბმულები, რომლებსაც ავტორი ვიდეოს დასასრულზე ათავსებს. დააჭირეთ ზემოთ ერთის ასარჩევად.</string>
   <string name="player_info_cards">ბარათების ჩვენება ვიდეოს შუაში</string>
   <string name="player_info_cards_desc">ვიდეოები, ფლეილისტები, არხები და ბმულები, რომლებსაც ავტორი ვიდეოს შუაში სვამს, რამდენიმე წამით ზედა კუთხეში. ასარჩევად დააჭირეთ ზემოთ.</string>
+  <string name="player_most_replayed">ყველაზე ხშირად გადახედილი ნაწილების გრაფიკი</string>
+  <string name="player_most_replayed_desc">გრაფიკი გადახვევის ზოლის ზემოთ ვიდეოს იმ ნაწილებით, რომლებსაც ხალხი ყველაზე ხშირად ხელახლა უყურებს, YouTube-დან. პოპულარულ ვიდეოებს აქვთ.</string>
   <plurals name="seconds">
         <item quantity="one">%s წამი</item>
         <item quantity="other">%s წამი</item>

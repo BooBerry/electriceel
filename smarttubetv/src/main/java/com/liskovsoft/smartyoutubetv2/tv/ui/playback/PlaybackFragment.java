@@ -62,6 +62,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerUI;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.ChatReceiver;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.SeekBarHeatmap;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.SeekBarSegment;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.AutoFrameRateController;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
@@ -132,6 +133,13 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
      */
     @Nullable
     private String mHeldTitle;
+    /**
+     * Before the video's second line while it's yet to start (see #setWaitingText), null for none. Of that video only.
+     */
+    @Nullable
+    private CharSequence mWaitingText;
+    @Nullable
+    private String mWaitingVideoId;
     private static final String TAG = PlaybackFragment.class.getSimpleName();
     private static final String SELECTED_VIDEO_ID = "SelectedVideoId";
     private static final int UPDATE_DELAY_MS = 100;
@@ -1371,8 +1379,32 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         if (mPlayerGlue != null && video != null) {
             // Preserve player formatting. A title held (see #holdTitle) stays.
             mPlayerGlue.setTitle(mHeldTitle != null ? mHeldTitle : getVideoTitle(video));
-            mPlayerGlue.setSubtitle(video.getSecondTitleFull() != null ? createSubtitle(video) : "...");
+            mPlayerGlue.setSubtitle(createFullSubtitle(video));
             mPlayerGlue.setVideo(video);
+        }
+    }
+
+    /**
+     * The second line, after the waiting text of a video yet to start (see #setWaitingText)
+     */
+    private CharSequence createFullSubtitle(Video video) {
+        CharSequence subtitle = video.getSecondTitleFull() != null ? createSubtitle(video) : null;
+
+        if (mWaitingText == null || !Helpers.equals(mWaitingVideoId, video.videoId)) {
+            return subtitle != null ? subtitle : "...";
+        }
+
+        return subtitle != null ? TextUtils.concat(mWaitingText, " ", Video.TERTIARY_TEXT_DELIM, " ", subtitle) : mWaitingText;
+    }
+
+    @Override
+    public void setWaitingText(@Nullable CharSequence text) {
+        Video video = getVideo();
+        mWaitingText = text;
+        mWaitingVideoId = video != null ? video.videoId : null;
+
+        if (mPlayerGlue != null && video != null) {
+            mPlayerGlue.setSubtitle(createFullSubtitle(video));
         }
     }
 
@@ -1487,6 +1519,13 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     public void setSeekBarSegments(List<SeekBarSegment> segments) {
         if (mPlayerGlue != null) {
             mPlayerGlue.setSeekBarSegments(segments);
+        }
+    }
+
+    @Override
+    public void setSeekBarHeatmap(@Nullable SeekBarHeatmap heatmap) {
+        if (mPlayerGlue != null) {
+            mPlayerGlue.setSeekBarHeatmap(heatmap);
         }
     }
 

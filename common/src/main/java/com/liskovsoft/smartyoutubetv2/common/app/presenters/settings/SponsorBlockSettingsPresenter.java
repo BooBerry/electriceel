@@ -100,6 +100,9 @@ public class SponsorBlockSettingsPresenter extends BasePresenter<Void> {
                         nestedOptions.add(UiOptionItem.from(getContext().getString(R.string.content_block_action_toast),
                                 optionItem1 -> mSponsorBlockData.setAction(action.segmentCategory, SponsorBlockData.ACTION_SKIP_WITH_TOAST),
                                 action.actionType == SponsorBlockData.ACTION_SKIP_WITH_TOAST));
+                        nestedOptions.add(UiOptionItem.from(getContext().getString(R.string.content_block_action_undo),
+                                optionItem1 -> mSponsorBlockData.setAction(action.segmentCategory, SponsorBlockData.ACTION_SKIP_WITH_UNDO),
+                                action.actionType == SponsorBlockData.ACTION_SKIP_WITH_UNDO));
                         nestedOptions.add(UiOptionItem.from(getContext().getString(R.string.content_block_action_dialog),
                                 optionItem1 -> mSponsorBlockData.setAction(action.segmentCategory, SponsorBlockData.ACTION_SHOW_DIALOG),
                                 action.actionType == SponsorBlockData.ACTION_SHOW_DIALOG));

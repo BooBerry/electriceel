@@ -155,6 +155,10 @@ public class VideoLoaderController extends BasePlayerController {
     private PlayerUIController mPlayerUIController;
     private VideoStateController mVideoStateController;
     private SponsorBlockController mSponsorBlockController;
+    /**
+     * Of a premiere or a live stream yet to start, till its formats come (see processFormatInfo)
+     */
+    private final UpcomingCountdown mUpcomingCountdown = new UpcomingCountdown(this);
     private Disposable mFormatInfoAction;
     /**
      * The streams of the SABR video playing, fetched again to play on with (see refreshStreams)
@@ -428,6 +432,11 @@ public class VideoLoaderController extends BasePlayerController {
         // Loaded (again): it has media to play (see stopEndedLive)
         mStoppedLiveVideoId = null;
 
+        // A reload of the one yet to start keeps it till its formats say (see processFormatInfo)
+        if (!Helpers.equals(item.videoId, mUpcomingCountdown.getVideoId())) {
+            mUpcomingCountdown.stop();
+        }
+
         // Not started by openVideoInt (a card, a link, the queue): it didn't come next. A reload is of the same video.
         if (item != mStartVideo) {
             mStartVideo = null;
@@ -474,6 +483,7 @@ public class VideoLoaderController extends BasePlayerController {
     @Override
     public void onEngineReleased() {
         disposeActions();
+        mUpcomingCountdown.stop();
         // The player closed (or restarts): the cards' fetches ahead go on
         sNextPrefetchVideoId = null;
     }
@@ -860,7 +870,7 @@ public class VideoLoaderController extends BasePlayerController {
 
     /**
      * Waiting for the next video (see waitMetadataSync): opened once its metadata says what it is, waited for while a load of it goes on
-     * or is due, the user told why when none is (asked again till it gave up, see SuggestionsController#METADATA_RETRY_MS)
+     * or is due, the user told why when none is (asked again till it gave up, see SuggestionsController#onMetadataFailed)
      */
     private void pollNextVideo() {
         Video current = getVideo();
@@ -1120,6 +1130,8 @@ public class VideoLoaderController extends BasePlayerController {
         VideoStarts.onClientReason(getVideo().videoId, describeClientReason(getVideo().videoId, getClientName(formatInfo)));
         getVideo().sync(formatInfo);
         HdrBadges.onFormats(getContext(), getVideo().videoId, formatInfo);
+        // Started, or not upcoming: no countdown. Still to start: counted down again below, in the same turn (nothing drawn between).
+        mUpcomingCountdown.stop();
 
         // Of the formats before, the same video's (e.g. a reload's) or another's
         String previousClient = getFormatClient();
@@ -1247,6 +1259,7 @@ public class VideoLoaderController extends BasePlayerController {
                     failure.action("reload_video").record();
                 } else {
                     VideoStarts.onUpcoming(getVideo().videoId);
+                    startCountdown(formatInfo);
                 }
 
                 String reason = formatInfo.getPlayabilityReason();
@@ -1402,6 +1415,18 @@ public class VideoLoaderController extends BasePlayerController {
         }
 
         return client instanceof Enum ? ((Enum<?>) client).name() : client.getClientName();
+    }
+
+    /**
+     * How far off the start of the premiere or live stream is, before the video's second line, till its formats come. None when its start
+     * isn't told: YouTube's reason alone then, as the title. None over a card's preview: it has no second line to show it in.
+     */
+    private void startCountdown(MediaItemFormatInfo formatInfo) {
+        long startMs = DateHelper.toUnixTimeMs(formatInfo.getStartTimestamp());
+
+        if (startMs > 0 && !isEmbedPlayer() && getVideo() != null && getVideo().videoId != null) {
+            mUpcomingCountdown.start(getVideo().videoId, startMs);
+        }
     }
 
     /**

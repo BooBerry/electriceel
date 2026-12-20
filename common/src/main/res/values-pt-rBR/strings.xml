@@ -196,6 +196,7 @@
   <string name="wait_data_loading">Por favor, aguarde enquanto os dados são carregados…</string>
   <string name="msg_next_video_retry">Não foi possível carregar o próximo vídeo: %s. Tentando de novo…</string>
   <string name="msg_next_video_failed">Não foi possível carregar o próximo vídeo: %s. Aperte Próximo para tentar de novo</string>
+  <string name="msg_video_data_failed">Não foi possível carregar os dados do vídeo: %s</string>
   <string name="msg_next_video_unknown_error">sem resposta</string>
   <string name="auto_frame_rate_pause">Taxa de Quadros Automática (pausar ao trocar)</string>
   <string name="auto_frame_rate_applying">Aplicando taxa de quadros automática %1$sx%2$s\@%3$s</string>
@@ -361,6 +362,7 @@
   <string name="content_block_self_promo">Não-pago/Autopromoção</string>
   <string name="content_block_music_off_topic">Música: Seção sem música</string>
   <string name="confirm_segment_skip">Pular segmento \"%s\"\?</string>
+  <string name="undo_segment_skip">Desfazer pulo de \"%s\"</string>
   <string name="cancel_segment_skip">Cancelar pulo do segmento</string>
   <string name="msg_skipping_segment">Pulando segmento \"%s\"…</string>
   <string name="content_block_notification_type">Tipo de notificação</string>
@@ -586,7 +588,9 @@
   <string name="content_block_action_only_skip">Somente pular</string>
   <string name="content_block_action_toast">Pular com notificação</string>
   <string name="content_block_action_dialog">Mostrar diálogo de confirmação</string>
+  <string name="content_block_action_undo">Pular com botão de desfazer</string>
   <string name="content_block_filler">Enrolação/Piadas</string>
+  <string name="content_block_hook">Gancho/saudações</string>
   <string name="keyboard_auto_show">Mostrar teclado automaticamente</string>
   <string name="cancel_dialog">Cancelar</string>
   <string name="msg_player_error_source2">Este endereço (URL) não está funcionando ou a hora do dispositivo está incorreta.\nNormalmente, é um problema no aplicativo.</string>
@@ -907,6 +911,19 @@
   <string name="set_stream_reminder">Adicionar lembrete para não perder a transmissão ao vivo</string>
   <string name="playback_starts_shortly">A reprodução será iniciada automaticamente quando a transmissão ao vivo estiver pronta</string>
   <string name="starting_stream">Iniciando a transmissão ao vivo…</string>
+  <string name="upcoming_starts_in_time">Começa em %s</string>
+  <plurals name="upcoming_starts_in_hours">
+    <item quantity="one">Começa em %d hora</item>
+    <item quantity="other">Começa em %d horas</item>
+  </plurals>
+  <plurals name="upcoming_starts_in_days">
+    <item quantity="one">Começa em %d dia</item>
+    <item quantity="other">Começa em %d dias</item>
+  </plurals>
+  <string name="upcoming_today_at">hoje às %s</string>
+  <string name="upcoming_tomorrow_at">amanhã às %s</string>
+  <string name="upcoming_date_at">%1$s às %2$s</string>
+  <string name="upcoming_starting_soon">Começa em breve</string>
   <string name="action_playlist_remove">Remover da playlist</string>
   <string name="signin_view_title">O código do usuário está carregando…</string>
   <string name="signin_view_description">Para fazer o login, digite esse código na página %s\nObservação: funciona apenas nos navegadores Firefox e Chrome.</string>
@@ -1345,6 +1362,8 @@
     <string name="player_end_screen_desc">Os vídeos, playlists, canais e links que um criador coloca sobre o final de um vídeo. Pressione para cima para escolher um.</string>
     <string name="player_info_cards">Mostrar cards no meio do vídeo</string>
     <string name="player_info_cards_desc">Os vídeos, playlists, canais e links que um criador coloca no meio do vídeo, mostrados por alguns segundos no canto superior. Aperte para cima para escolher um.</string>
+    <string name="player_most_replayed">Gráfico dos trechos mais repetidos</string>
+    <string name="player_most_replayed_desc">Um gráfico sobre a barra de progresso com as partes do vídeo que as pessoas mais assistem de novo, do YouTube. Vídeos populares têm um.</string>
     <string name="add_remove_from_home_rows">Adicionar/Remover do Início</string>
     <string name="add_channel_to_home">Adicionar canal ao Início</string>
     <string name="remove_channel_from_home">Remover canal do Início</string>

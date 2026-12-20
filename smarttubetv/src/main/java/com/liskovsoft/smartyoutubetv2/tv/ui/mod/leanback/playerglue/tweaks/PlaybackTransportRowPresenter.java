@@ -50,6 +50,7 @@ import androidx.leanback.widget.RowPresenter;
 
 import com.liskovsoft.sharedutils.helpers.DateHelper;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.SeekBarHeatmap;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.SeekBarSegment;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
@@ -1206,6 +1207,10 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
 
         void setSeekBarSegments(List<SeekBarSegment> segments) {
             mProgressBar.setSegments(segments);
+        }
+
+        void setSeekBarHeatmap(SeekBarHeatmap heatmap) {
+            mProgressBar.setHeatmap(heatmap);
         }
 
         void setPlay(boolean play) {

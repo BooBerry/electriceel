@@ -196,6 +196,7 @@
     <string name="wait_data_loading">Prosím počkajte, kým sa načítajú dáta…</string>
     <string name="msg_next_video_retry">Ďalšie video sa nedá načítať: %s. Skúšam znova…</string>
     <string name="msg_next_video_failed">Ďalšie video sa nedá načítať: %s. Stlačte Ďalšie a skúste to znova</string>
+    <string name="msg_video_data_failed">Údaje videa sa nedajú načítať: %s</string>
     <string name="msg_next_video_unknown_error">žiadna odpoveď</string>
     <string name="auto_frame_rate_pause">Pozastavenie prepínača automatickej snímkovej frekvencie</string>
     <string name="auto_frame_rate_applying">Aplikovanie automatickej snímkovej frekvencie %1$sx%2$s\@%3$s</string>
@@ -365,6 +366,7 @@
     <string name="content_block_self_promo">Neplatená/vlastná propagácia</string>
     <string name="content_block_music_off_topic">Tichá časť klipu</string>
     <string name="confirm_segment_skip">Preskočiť segment \"%s\"\?</string>
+    <string name="undo_segment_skip">Vrátiť preskočenie \"%s\"</string>
     <string name="cancel_segment_skip">Zrušiť preskočenie segmentu</string>
     <string name="msg_skipping_segment">Preskakujem segment \"%s\"…</string>
     <string name="content_block_notification_type">Typ notifikácie</string>
@@ -592,7 +594,9 @@
     <string name="content_block_action_only_skip">Preskakovať</string>
     <string name="content_block_action_toast">Preskakovať s upozornením</string>
     <string name="content_block_action_dialog">Ukázať potvrdzovací dialóg</string>
+    <string name="content_block_action_undo">Preskakovať s tlačidlom Späť</string>
     <string name="content_block_filler">Mimo témy (výplň)</string>
+    <string name="content_block_hook">Háčik/pozdravy</string>
     <string name="keyboard_auto_show">Zobraziť klávesnicu automaticky</string>
     <string name="cancel_dialog">Zrušiť</string>
     <string name="msg_player_error_source2">URL nefunguje alebo je na zariadení nesprávny čas.\nZvyčajne je to chyba v aplikácii.</string>
@@ -921,6 +925,23 @@
     <string name="set_stream_reminder">Nastaviť pripomenutie na živé vysielanie</string>
     <string name="playback_starts_shortly">Prehrávanie začne automaticky pri začatí živého vysielania</string>
     <string name="starting_stream">Začína živé vysielanie…</string>
+    <string name="upcoming_starts_in_time">Začne o %s</string>
+    <plurals name="upcoming_starts_in_hours">
+        <item quantity="one">Začne o %d hodinu</item>
+        <item quantity="few">Začne o %d hodiny</item>
+        <item quantity="many">Začne o %d hodiny</item>
+        <item quantity="other">Začne o %d hodín</item>
+    </plurals>
+    <plurals name="upcoming_starts_in_days">
+        <item quantity="one">Začne o %d deň</item>
+        <item quantity="few">Začne o %d dni</item>
+        <item quantity="many">Začne o %d dňa</item>
+        <item quantity="other">Začne o %d dní</item>
+    </plurals>
+    <string name="upcoming_today_at">dnes o %s</string>
+    <string name="upcoming_tomorrow_at">zajtra o %s</string>
+    <string name="upcoming_date_at">%1$s o %2$s</string>
+    <string name="upcoming_starting_soon">Čoskoro začne</string>
     <string name="action_playlist_remove">Odobrať z playlistu</string>
     <string name="signin_view_title">Načítavanie Používateľského Kódu…</string>
     <string name="signin_view_description">Pre prihlásenie vložte kód zo stránky %s\nPOZNÁMKA. Funguje len na prehliadačoch Firefox alebo Chrome.</string>
@@ -1479,6 +1500,8 @@
     <string name="player_end_screen_desc">Videá, playlisty, kanály a odkazy, ktoré autor umiestni na koniec videa. Stlačením nahor jeden vyberiete.</string>
     <string name="player_info_cards">Zobrazovať karty v strede videa</string>
     <string name="player_info_cards_desc">Videá, playlisty, kanály a odkazy, ktoré autor vloží do videa, na pár sekúnd v hornom rohu. Stlačte hore a jeden vyberte.</string>
+    <string name="player_most_replayed">Graf najčastejšie prehrávaných častí</string>
+    <string name="player_most_replayed_desc">Graf nad posuvníkom s časťami videa, ktoré si ľudia najčastejšie pozrú znova, z YouTube. Majú ho obľúbené videá.</string>
     <string name="add_remove_from_home_rows">Pridať/Odstrániť z Domova</string>
     <string name="add_channel_to_home">Pridať kanál na Domov</string>
     <string name="remove_channel_from_home">Odstrániť kanál z Domov</string>

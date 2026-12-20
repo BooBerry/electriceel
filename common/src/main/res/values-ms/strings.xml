@@ -196,6 +196,7 @@
     <string name="wait_data_loading">Sila tunggu semasa data sedang dimuatkan…</string>
     <string name="msg_next_video_retry">Tidak dapat memuatkan video seterusnya: %s. Mencuba lagi…</string>
     <string name="msg_next_video_failed">Tidak dapat memuatkan video seterusnya: %s. Tekan Seterusnya untuk mencuba lagi</string>
+    <string name="msg_video_data_failed">Tidak dapat memuatkan data video: %s</string>
     <string name="msg_next_video_unknown_error">tiada jawapan</string>
     <string name="auto_frame_rate_pause">Kadar Bingkai Auto (jeda semasa bertukar)</string>
     <string name="auto_frame_rate_applying">Menggunakan kadar bingkai auto %1$sx%2$s\@%3$s</string>
@@ -359,6 +360,7 @@
     <string name="content_block_self_promo">Promosi tidak berbayar/promosi diri</string>
     <string name="content_block_music_off_topic">Bahagian bukan muzik dalam klip</string>
     <string name="confirm_segment_skip">Langkau segmen \"%s\"\?</string>
+    <string name="undo_segment_skip">Buat asal langkau \"%s\"</string>
     <string name="cancel_segment_skip">Batalkan langkauan segmen</string>
     <string name="msg_skipping_segment">Melangkau segmen \"%s\"…</string>
     <string name="content_block_notification_type">Jenis pemberitahuan</string>
@@ -591,7 +593,9 @@
     <string name="content_block_action_only_skip">Langkau sahaja</string>
     <string name="content_block_action_toast">Langkau dengan pemberitahuan</string>
     <string name="content_block_action_dialog">Tunjukkan dialog pengesahan</string>
+    <string name="content_block_action_undo">Langkau dengan butang buat asal</string>
     <string name="content_block_filler">Luar topik (pengisi)</string>
+    <string name="content_block_hook">Cangkuk/ucapan salam</string>
     <string name="keyboard_auto_show">Tunjukkan papan kekunci secara automatik</string>
     <string name="cancel_dialog">Batal</string>
     <string name="msg_player_error_source2">URL tidak berfungsi atau masa peranti tidak tepat.\nBiasanya, ia pepijat dalam aplikasi.</string>
@@ -908,6 +912,17 @@
     <string name="set_stream_reminder">Set peringatan strim</string>
     <string name="playback_starts_shortly">Main semula akan bermula secara automatik apabila strim sedia</string>
     <string name="starting_stream">Memulakan strim…</string>
+    <string name="upcoming_starts_in_time">Bermula dalam %s</string>
+    <plurals name="upcoming_starts_in_hours">
+        <item quantity="other">Bermula dalam %d jam</item>
+    </plurals>
+    <plurals name="upcoming_starts_in_days">
+        <item quantity="other">Bermula dalam %d hari</item>
+    </plurals>
+    <string name="upcoming_today_at">hari ini pada %s</string>
+    <string name="upcoming_tomorrow_at">esok pada %s</string>
+    <string name="upcoming_date_at">%1$s pada %2$s</string>
+    <string name="upcoming_starting_soon">Akan bermula</string>
     <string name="action_playlist_remove">Alih keluar daripada senarai main</string>
     <string name="signin_view_title">Kod Pengguna sedang dimuatkan…</string>
     <string name="signin_view_description">Untuk log masuk masukkan kod ini pada halaman %s\nNOTA. Hanya berfungsi dengan pelayar Firefox atau Chrome.</string>
@@ -1349,6 +1364,8 @@
     <string name="player_end_screen_desc">Video, senarai main, saluran dan pautan yang diletakkan oleh pencipta di atas penghujung video. Tekan atas untuk memilih satu.</string>
     <string name="player_info_cards">Tunjukkan kad di tengah video</string>
     <string name="player_info_cards_desc">Video, senarai main, saluran dan pautan yang diletakkan pencipta di tengah video, ditunjukkan beberapa saat di penjuru atas. Tekan atas untuk memilih.</string>
+    <string name="player_most_replayed">Graf paling banyak dimainkan semula</string>
+    <string name="player_most_replayed_desc">Graf di atas bar carian bagi bahagian video yang paling kerap ditonton semula, daripada YouTube. Video popular mempunyainya.</string>
     <plurals name="seconds">
         <item quantity="other">%s saat</item>
     </plurals>

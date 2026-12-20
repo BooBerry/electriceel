@@ -183,6 +183,7 @@
   <string name="wait_data_loading">الرجاء الانتظار بينما يتم تحميل البيانات …</string>
   <string name="msg_next_video_retry">تعذّر تحميل الفيديو التالي: %s. جارٍ إعادة المحاولة…</string>
   <string name="msg_next_video_failed">تعذّر تحميل الفيديو التالي: %s. اضغط التالي لإعادة المحاولة</string>
+  <string name="msg_video_data_failed">تعذّر تحميل بيانات الفيديو: %s</string>
   <string name="msg_next_video_unknown_error">لا يوجد رد</string>
   <string name="auto_frame_rate_pause">معدل الإطارات التلقائي (إيقاف عند التبديل)</string>
   <string name="auto_frame_rate_applying">تطبيق معدل الإطارات التلقائي%1$sx%2$s\@%3$s</string>
@@ -356,6 +357,7 @@
   <string name="content_block_self_promo">ترويج شخصي/غير مدفوع الأجر</string>
   <string name="content_block_music_off_topic">قسم غير الموسيقى في المقطع</string>
   <string name="confirm_segment_skip">هل تريد تخطي المقطع%s\"\?</string>
+  <string name="undo_segment_skip">تراجع عن تخطي \"%s\"</string>
   <string name="cancel_segment_skip">إلغاء تخطي المقطع</string>
   <string name="msg_skipping_segment">تخطي المقطع\"%s\"…</string>
   <string name="content_block_notification_type">نوع الإشعار</string>
@@ -563,7 +565,9 @@
   <string name="content_block_action_only_skip">تخطي فقط</string>
   <string name="content_block_action_toast">تخطي مع الإشعار</string>
   <string name="content_block_action_dialog">عرض مربع تأكيد التخطي</string>
+  <string name="content_block_action_undo">تخطي مع زر للتراجع</string>
   <string name="content_block_filler">خارج الموضوع (حشو)</string>
+  <string name="content_block_hook">التشويق/التحيات</string>
   <string name="keyboard_auto_show">عرض لوحة المفاتيح تلقائيًا</string>
   <string name="cancel_dialog">إلغاء</string>
   <string name="msg_player_error_source2">عنوان URL لا يعمل أو وقت الجهاز غير صحيح.\nعادةً ما يكون ذلك خطأً في التطبيق.</string>
@@ -888,6 +892,27 @@
   <string name="set_stream_reminder">تعيين تذكير البث المباشر</string>
   <string name="playback_starts_shortly">سيبدأ التشغيل تلقائيًا عندما يصبح البث جاهزًا</string>
   <string name="starting_stream">جارٍ بدء البث …</string>
+  <string name="upcoming_starts_in_time">يبدأ خلال %s</string>
+  <plurals name="upcoming_starts_in_hours">
+    <item quantity="zero">يبدأ خلال %d ساعة</item>
+    <item quantity="one">يبدأ خلال %d ساعة</item>
+    <item quantity="two">يبدأ خلال %d ساعتين</item>
+    <item quantity="few">يبدأ خلال %d ساعات</item>
+    <item quantity="many">يبدأ خلال %d ساعة</item>
+    <item quantity="other">يبدأ خلال %d ساعة</item>
+  </plurals>
+  <plurals name="upcoming_starts_in_days">
+    <item quantity="zero">يبدأ خلال %d يوم</item>
+    <item quantity="one">يبدأ خلال %d يوم</item>
+    <item quantity="two">يبدأ خلال %d يومين</item>
+    <item quantity="few">يبدأ خلال %d أيام</item>
+    <item quantity="many">يبدأ خلال %d يومًا</item>
+    <item quantity="other">يبدأ خلال %d يوم</item>
+  </plurals>
+  <string name="upcoming_today_at">اليوم في %s</string>
+  <string name="upcoming_tomorrow_at">غدًا في %s</string>
+  <string name="upcoming_date_at">%1$s في %2$s</string>
+  <string name="upcoming_starting_soon">يبدأ قريبًا</string>
   <string name="action_playlist_remove">إزالة من قائمة التشغيل</string>
   <string name="signin_view_title">يتم تحميل رمز المستخدم …</string>
   <string name="signin_view_description">لتسجيل الدخول ، أدخل هذا الرمز في الصفحة%s\n ملاحظة: يعمل فقط مع متصفح Firefox أو Chrome.</string>
@@ -1527,6 +1552,8 @@
     <string name="player_end_screen_desc">الفيديوهات وقوائم التشغيل والقنوات والروابط التي يضعها صانع المحتوى فوق نهاية الفيديو. اضغط لأعلى لاختيار أحدها.</string>
     <string name="player_info_cards">إظهار البطاقات في منتصف الفيديو</string>
     <string name="player_info_cards_desc">الفيديوهات وقوائم التشغيل والقنوات والروابط التي يضعها صانع المحتوى أثناء الفيديو، تظهر لثوانٍ في الزاوية العلوية. اضغط لأعلى لاختيار واحدة.</string>
+    <string name="player_most_replayed">رسم الأجزاء الأكثر إعادة للمشاهدة</string>
+    <string name="player_most_replayed_desc">رسم فوق شريط التقديم يبيّن أجزاء الفيديو التي يعيد الناس مشاهدتها أكثر، من YouTube. للفيديوهات الرائجة رسم كهذا.</string>
     <string name="add_remove_from_home_rows">إضافة/إزالة من الصفحة الرئيسية</string>
     <string name="add_channel_to_home">إضافة القناة إلى الصفحة الرئيسية</string>
     <string name="remove_channel_from_home">إزالة القناة من الصفحة الرئيسية</string>

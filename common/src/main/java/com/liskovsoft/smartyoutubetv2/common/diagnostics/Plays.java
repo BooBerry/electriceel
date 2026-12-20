@@ -53,7 +53,7 @@ public final class Plays {
      */
     public static final String METADATA_START = "start";
     /**
-     * Asked again after a failed load (see SuggestionsController#METADATA_RETRY_MS)
+     * Asked again after a failed load (see SuggestionsController#onMetadataFailed)
      */
     public static final String METADATA_RETRY = "retry";
     /**

@@ -249,6 +249,9 @@ public final class SyncedSettings {
         // The corner clocks shown with the controls only (Electric Eel)
         section("Player", PlayerClockData.class.getSimpleName(), true);
         add("player.clocksAutoHide", PlayerClockData.AUTO_HIDE_INDEX, Type.BOOL, "Clock and ending time hidden with the controls");
+        // YouTube's most replayed graph over the seek bar (Electric Eel)
+        section("Player", MostReplayedData.class.getSimpleName(), true);
+        add("player.mostReplayed", MostReplayedData.SHOW_INDEX, Type.BOOL, "Most replayed graph");
 
         section("Player tweaks", PlayerTweaksData.VIDEO_PLAYER_TWEAKS_DATA, true);
         // Not the workarounds of hardware, decoders, streams and audio output: 0-5, 7-10, 12, 18, 21, 26-30, 34, 38, 42, 47, 51, 54, 59

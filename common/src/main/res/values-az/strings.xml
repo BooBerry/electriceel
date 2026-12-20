@@ -196,6 +196,7 @@
     <string name="wait_data_loading">Məlumat yüklənənə qədər gözləyin…</string>
     <string name="msg_next_video_retry">Növbəti video yüklənə bilmir: %s. Yenidən cəhd edilir…</string>
     <string name="msg_next_video_failed">Növbəti video yüklənə bilmir: %s. Yenidən cəhd etmək üçün Növbəti düyməsini basın</string>
+    <string name="msg_video_data_failed">Videonun məlumatları yüklənə bilmir: %s</string>
     <string name="msg_next_video_unknown_error">cavab yoxdur</string>
     <string name="auto_frame_rate_pause">Avtomatik kadr tezliyi (dəyişərkən pauza)</string>
     <string name="auto_frame_rate_applying">Avtomatik kadr tezliyi tətbiq edilir %1$sx%2$s\@%3$s</string>
@@ -361,6 +362,7 @@
     <string name="content_block_self_promo">Ödənişsiz / şəxsi reklam</string>
     <string name="content_block_music_off_topic">Klipin musiqiyə aid olmayan hissəsi</string>
     <string name="confirm_segment_skip">\"%s\" segmenti keçilsin\?</string>
+    <string name="undo_segment_skip">\"%s\" keçidini geri al</string>
     <string name="cancel_segment_skip">Segmentin keçilməsini ləğv et</string>
     <string name="msg_skipping_segment">\"%s\" segmenti keçilir…</string>
     <string name="content_block_notification_type">Bildiriş növü</string>
@@ -587,7 +589,9 @@
     <string name="content_block_action_only_skip">Yalnız keç</string>
     <string name="content_block_action_toast">Bildirişlə keç</string>
     <string name="content_block_action_dialog">Təsdiq dialoqunu göstər</string>
+    <string name="content_block_action_undo">Geri alma düyməsi ilə keç</string>
     <string name="content_block_filler">Mövzuya aid olmayan (doldurucu)</string>
+    <string name="content_block_hook">Cəlbedici giriş/salamlaşma</string>
     <string name="keyboard_auto_show">Klaviaturanı avtomatik göstər</string>
     <string name="cancel_dialog">Ləğv et</string>
     <string name="msg_player_error_source2">URL işləmir və ya cihazın vaxtı səhvdir.\nAdətən, bu, tətbiqdəki xətadır.</string>
@@ -908,6 +912,19 @@
     <string name="set_stream_reminder">Yayım xatırlatması təyin et</string>
     <string name="playback_starts_shortly">Yayım hazır olanda oynatma avtomatik başlayacaq</string>
     <string name="starting_stream">Yayım başladılır…</string>
+    <string name="upcoming_starts_in_time">%s sonra başlayır</string>
+    <plurals name="upcoming_starts_in_hours">
+        <item quantity="one">%d saat sonra başlayır</item>
+        <item quantity="other">%d saat sonra başlayır</item>
+    </plurals>
+    <plurals name="upcoming_starts_in_days">
+        <item quantity="one">%d gün sonra başlayır</item>
+        <item quantity="other">%d gün sonra başlayır</item>
+    </plurals>
+    <string name="upcoming_today_at">bu gün saat %s</string>
+    <string name="upcoming_tomorrow_at">sabah saat %s</string>
+    <string name="upcoming_date_at">%1$s, saat %2$s</string>
+    <string name="upcoming_starting_soon">Tezliklə başlayır</string>
     <string name="action_playlist_remove">Pleylistdən sil</string>
     <string name="signin_view_title">İstifadəçi kodu yüklənilir…</string>
     <string name="signin_view_description">Daxil olmaq üçün bu kodu %s səhifəsində daxil edin\nQEYD. Yalnız Firefox və ya Chrome bələdçiləri ilə işləyir.</string>
@@ -1319,6 +1336,8 @@
     <string name="player_end_screen_desc">Müəllifin videonun sonuna qoyduğu videolar, pleylistlər, kanallar və keçidlər. Birini seçmək üçün yuxarı basın.</string>
     <string name="player_info_cards">Videonun ortasındakı kartları göstər</string>
     <string name="player_info_cards_desc">Yaradıcının videonun ortasına qoyduğu videolar, pleylistlər, kanallar və linklər yuxarı küncdə bir neçə saniyə göstərilir. Birini seçmək üçün yuxarı basın.</string>
+    <string name="player_most_replayed">Ən çox təkrar izlənilənlər qrafiki</string>
+    <string name="player_most_replayed_desc">Axtarış zolağının üzərində videonun ən çox təkrar izlənilən hissələrini göstərən qrafik, YouTube-dan. Populyar videolarda olur.</string>
     <string name="add_remove_from_home_rows">Ev bölməsinə əlavə et/çıxar</string>
     <string name="add_channel_to_home">Kanalı Ev bölməsinə əlavə et</string>
     <string name="remove_channel_from_home">Kanalı Ev bölməsindən sil</string>

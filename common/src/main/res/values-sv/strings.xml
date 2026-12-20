@@ -196,6 +196,7 @@
   <string name="wait_data_loading">Vänta medan data läses in …</string>
   <string name="msg_next_video_retry">Kan inte läsa in nästa video: %s. Försöker igen…</string>
   <string name="msg_next_video_failed">Kan inte läsa in nästa video: %s. Tryck på Nästa för att försöka igen</string>
+  <string name="msg_video_data_failed">Kan inte läsa in videons data: %s</string>
   <string name="msg_next_video_unknown_error">inget svar</string>
   <string name="auto_frame_rate_pause">Automatisk bildfrekvens (paus vid växling)</string>
   <string name="auto_frame_rate_applying">Tillämpar automatisk bildfrekvens %1$sx%2$s\@%3$s</string>
@@ -361,6 +362,7 @@
   <string name="content_block_self_promo">Obetald reklam/egenreklam</string>
   <string name="content_block_music_off_topic">Icke-musikavsnitt av klipp</string>
   <string name="confirm_segment_skip">Hoppa över segmentet \"%s\"\?</string>
+  <string name="undo_segment_skip">Ångra överhoppning av \"%s\"</string>
   <string name="cancel_segment_skip">Avbryt överhoppning av segment</string>
   <string name="msg_skipping_segment">Hoppar över segmentet \"%s\" …</string>
   <string name="content_block_notification_type">Aviseringstyp</string>
@@ -587,7 +589,9 @@
   <string name="content_block_action_only_skip">Endast hoppa över</string>
   <string name="content_block_action_toast">Hoppa över med avisering</string>
   <string name="content_block_action_dialog">Visa dialogruta för att bekräfta</string>
+  <string name="content_block_action_undo">Hoppa över med ångra-knapp</string>
   <string name="content_block_filler">Ämnesavvikelse (utfyllnad)</string>
+  <string name="content_block_hook">Krok/hälsningar</string>
   <string name="keyboard_auto_show">Visa tangentbordet automatiskt</string>
   <string name="cancel_dialog">Avbryt</string>
   <string name="msg_player_error_source2">Webbadressen fungerar inte, eller så är enhetens tid fel.\nVanligtvis är det ett fel i appen.</string>
@@ -908,6 +912,19 @@
   <string name="set_stream_reminder">Ställ in påminnelse om livesändningen</string>
   <string name="playback_starts_shortly">Uppspelningen startar automatiskt när livesändningen är redo</string>
   <string name="starting_stream">Startar livesändningen…</string>
+  <string name="upcoming_starts_in_time">Börjar om %s</string>
+  <plurals name="upcoming_starts_in_hours">
+    <item quantity="one">Börjar om %d timme</item>
+    <item quantity="other">Börjar om %d timmar</item>
+  </plurals>
+  <plurals name="upcoming_starts_in_days">
+    <item quantity="one">Börjar om %d dag</item>
+    <item quantity="other">Börjar om %d dagar</item>
+  </plurals>
+  <string name="upcoming_today_at">i dag kl. %s</string>
+  <string name="upcoming_tomorrow_at">i morgon kl. %s</string>
+  <string name="upcoming_date_at">%1$s kl. %2$s</string>
+  <string name="upcoming_starting_soon">Börjar snart</string>
   <string name="action_playlist_remove">Ta bort från spellistan</string>
   <string name="signin_view_title">Användarkod läses in …</string>
   <string name="signin_view_description">Om du vill logga in, ange den här koden på sidan %s\nOBS! Fungerar endast med webbläsarna Firefox och Chrome.</string>
@@ -1437,6 +1454,8 @@
     <string name="player_end_screen_desc">Videorna, spellistorna, kanalerna och länkarna som en kreatör lägger över slutet av en video. Tryck uppåt för att välja en.</string>
     <string name="player_info_cards">Visa kort mitt i videon</string>
     <string name="player_info_cards_desc">De videor, spellistor, kanaler och länkar som en kreatör lägger in mitt i en video, visade några sekunder i det övre hörnet. Tryck upp för att välja en.</string>
+    <string name="player_most_replayed">Graf över mest omspelade delar</string>
+    <string name="player_most_replayed_desc">En graf ovanför sökfältet med de delar av videon som folk tittar på igen mest, från YouTube. Populära videor har en.</string>
     <string name="add_remove_from_home_rows">Lägg till/ta bort från Hem</string>
     <string name="add_channel_to_home">Lägg till kanalen i Hem</string>
     <string name="remove_channel_from_home">Ta bort kanalen från Hem</string>

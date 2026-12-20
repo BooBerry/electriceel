@@ -196,6 +196,7 @@
     <string name="wait_data_loading">データが読み込まれるまでお待ちください…</string>
     <string name="msg_next_video_retry">次の動画を読み込めません: %s。再試行しています…</string>
     <string name="msg_next_video_failed">次の動画を読み込めません: %s。もう一度試すには「次へ」を押してください</string>
+    <string name="msg_video_data_failed">動画のデータを読み込めません: %s</string>
     <string name="msg_next_video_unknown_error">応答なし</string>
     <string name="auto_frame_rate_pause">自動フレームレート (切り替え中に一時停止)</string>
     <string name="auto_frame_rate_applying">自動フレームレート %1$sx%2$s\@%3$s を適用しています</string>
@@ -359,6 +360,7 @@
     <string name="content_block_self_promo">無報酬の宣伝 / 自己宣伝</string>
     <string name="content_block_music_off_topic">音楽以外の部分</string>
     <string name="confirm_segment_skip">「%s」のセグメントをスキップしますか\?</string>
+    <string name="undo_segment_skip">「%s」のスキップを取り消す</string>
     <string name="cancel_segment_skip">セグメントのスキップをキャンセル</string>
     <string name="msg_skipping_segment">「%s」のセグメントをスキップしています…</string>
     <string name="content_block_notification_type">通知方法</string>
@@ -584,7 +586,9 @@
     <string name="content_block_action_only_skip">スキップのみ</string>
     <string name="content_block_action_toast">スキップの通知を表示する</string>
     <string name="content_block_action_dialog">確認ダイアログを表示する</string>
+    <string name="content_block_action_undo">取り消しボタン付きでスキップする</string>
     <string name="content_block_filler">余談 / 冗談</string>
+    <string name="content_block_hook">フック / あいさつ</string>
     <string name="keyboard_auto_show">自動でキーボードを表示する</string>
     <string name="cancel_dialog">キャンセル</string>
     <string name="msg_player_error_source2">URL が動作していないか、デバイスの日時が不正です。\n通常はアプリ側の不具合です。</string>
@@ -901,6 +905,17 @@
     <string name="set_stream_reminder">ライブ配信のリマインダーを設定</string>
     <string name="playback_starts_shortly">ライブ配信の開始時に自動で再生を開始します</string>
     <string name="starting_stream">ライブ配信が開始しました…</string>
+    <string name="upcoming_starts_in_time">%s後に開始</string>
+    <plurals name="upcoming_starts_in_hours">
+        <item quantity="other">%d時間後に開始</item>
+    </plurals>
+    <plurals name="upcoming_starts_in_days">
+        <item quantity="other">%d日後に開始</item>
+    </plurals>
+    <string name="upcoming_today_at">今日 %s</string>
+    <string name="upcoming_tomorrow_at">明日 %s</string>
+    <string name="upcoming_date_at">%1$s %2$s</string>
+    <string name="upcoming_starting_soon">まもなく開始</string>
     <string name="action_playlist_remove">再生リストから削除</string>
     <string name="signin_view_title">ユーザーコードを読み込んでいます…</string>
     <string name="signin_view_description">このページにコードを入力してログインしてください: %s\n注意: Firefox か Chrome でのみ動作します。</string>
@@ -1416,6 +1431,8 @@
     <string name="player_end_screen_desc">クリエイターが動画の終わりに重ねて表示する動画、再生リスト、チャンネル、リンク。上を押して選択します。</string>
     <string name="player_info_cards">動画内のカードを表示</string>
     <string name="player_info_cards_desc">クリエイターが動画の途中に置いた動画、再生リスト、チャンネル、リンクを上隅に数秒間表示します。上を押して選択します。</string>
+    <string name="player_most_replayed">繰り返し再生された部分のグラフ</string>
+    <string name="player_most_replayed_desc">シークバーの上に、動画の中で特に繰り返し再生されている部分をグラフで表示します（YouTube のデータ）。人気の動画にあります。</string>
     <string name="add_remove_from_home_rows">ホームに追加または削除</string>
     <string name="add_channel_to_home">チャンネルをホームに追加</string>
     <string name="remove_channel_from_home">チャンネルをホームから削除</string>

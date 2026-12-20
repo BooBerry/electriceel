@@ -24,6 +24,7 @@ import com.liskovsoft.smartyoutubetv2.common.misc.VideoCategoryManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.EndScreenData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.InfoCardData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.MostReplayedData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MusicAutoplayData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerButtons;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerClockData;
@@ -286,6 +287,13 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
                 getContext().getString(R.string.player_info_cards_desc),
                 option -> infoCardData.setShowEnabled(option.isSelected()),
                 infoCardData.isShowEnabled()));
+
+        // Taken by the next video
+        MostReplayedData mostReplayedData = MostReplayedData.instance(getContext());
+        options.add(UiOptionItem.from(getContext().getString(R.string.player_most_replayed),
+                getContext().getString(R.string.player_most_replayed_desc),
+                option -> mostReplayedData.setShowEnabled(option.isSelected()),
+                mostReplayedData.isShowEnabled()));
 
         settingsPresenter.appendToggleCategory(getContext().getString(R.string.settings_show_options), options);
     }
