@@ -350,6 +350,7 @@
   <string name="content_block_self_promo">無償 / 自我推廣</string>
   <string name="content_block_music_off_topic">非音樂片段</string>
   <string name="confirm_segment_skip">要跳過片段「%s」嗎？</string>
+  <string name="undo_segment_skip">復原跳過「%s」</string>
   <string name="cancel_segment_skip">取消跳過片段</string>
   <string name="msg_skipping_segment">正在跳過片段「%s」…</string>
   <string name="content_block_notification_type">通知類型</string>
@@ -558,7 +559,9 @@
   <string name="content_block_action_only_skip">直接跳過片段</string>
   <string name="content_block_action_toast">跳過並通知</string>
   <string name="content_block_action_dialog">顯示確認對話框</string>
+  <string name="content_block_action_undo">跳過並顯示復原按鈕</string>
   <string name="content_block_filler">離題（充數內容）</string>
+  <string name="content_block_hook">開場鉤子/問候</string>
   <string name="keyboard_auto_show">自動顯示鍵盤</string>
   <string name="cancel_dialog">取消</string>
   <string name="msg_player_error_source2">網址錯誤或裝置時間不正確。\n通常是應用程式的問題。</string>
@@ -841,6 +844,17 @@
   <string name="set_stream_reminder">設定直播提醒</string>
   <string name="playback_starts_shortly">當直播準備好時會自動開始播放</string>
   <string name="starting_stream">即將開始直播…</string>
+  <string name="upcoming_starts_in_time">%s後開始</string>
+  <plurals name="upcoming_starts_in_hours">
+    <item quantity="other">%d 小時後開始</item>
+  </plurals>
+  <plurals name="upcoming_starts_in_days">
+    <item quantity="other">%d 天後開始</item>
+  </plurals>
+  <string name="upcoming_today_at">今天 %s</string>
+  <string name="upcoming_tomorrow_at">明天 %s</string>
+  <string name="upcoming_date_at">%1$s %2$s</string>
+  <string name="upcoming_starting_soon">即將開始</string>
   <string name="action_playlist_remove">從播放清單中刪除</string>
   <string name="signin_view_title">正在載入使用者代碼…</string>
   <string name="signin_view_description">若要登入，請在頁面 %s 輸入此代碼\n註：僅對 Firefox 或 Chrome 瀏覽器有效。</string>
@@ -1417,6 +1431,8 @@
     <string name="player_end_screen_desc">創作者放在影片結尾的影片、播放清單、頻道和連結。按上鍵選擇其中一項。</string>
     <string name="player_info_cards">顯示影片中段的資訊卡</string>
     <string name="player_info_cards_desc">創作者在影片中段放置的影片、播放清單、頻道和連結，會在上方角落顯示幾秒鐘。按上鍵即可選取。</string>
+    <string name="player_most_replayed">最常重播圖表</string>
+    <string name="player_most_replayed_desc">在進度列上方顯示影片中最常被重看的部分的圖表，資料來自 YouTube。熱門影片會有這個圖表。</string>
     <string name="add_remove_from_home_rows">新增至首頁或從中移除</string>
     <string name="add_channel_to_home">將頻道新增至首頁</string>
     <string name="remove_channel_from_home">從首頁移除頻道</string>

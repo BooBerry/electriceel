@@ -415,6 +415,7 @@
     <string name="device_disconnected">పరికరం \"%s\" డిస్‌కనెక్ట్ చేయబడింది</string>
     <string name="msg_applying">%s వర్తింపజేయబడుతోంది…</string>
     <string name="confirm_segment_skip">\"%s\" విభాగాన్ని దాటవేయాలా\?</string>
+    <string name="undo_segment_skip">\"%s\" దాటవేతను రద్దు చేయండి</string>
     <string name="cancel_segment_skip">విభాగం దాటవేయడాన్ని రద్దు చేయండి</string>
     <string name="msg_skipping_segment">\"%s\" విభాగాన్ని దాటవేస్తోంది…</string>
     <string name="msg_mode_switch_error">డిస్‌ప్లే మోడ్‌ను \"%s\" కు మార్చలేరు</string>
@@ -589,7 +590,9 @@
     <string name="content_block_action_only_skip">దాటవేయండి మాత్రమే</string>
     <string name="content_block_action_toast">నోటిఫికేషన్‌తో దాటవేయండి</string>
     <string name="content_block_action_dialog">నిర్ధారణ డైలాగ్‌ను చూపండి</string>
+    <string name="content_block_action_undo">రద్దు బటన్‌తో దాటవేయండి</string>
     <string name="content_block_filler">అంశానికి సంబంధం లేనిది (పూరక)</string>
+    <string name="content_block_hook">హుక్/శుభాకాంక్షలు</string>
     <string name="keyboard_auto_show">కీబోర్డ్‌ను స్వయంచాలకంగా చూపండి</string>
     <string name="cancel_dialog">రద్దు చేయండి</string>
     <string name="msg_player_error_source2">URL పని చేయడం లేదు లేదా పరికర సమయం తప్పు.\nసాధారణంగా ఇది యాప్‌లోని బగ్.</string>
@@ -910,6 +913,19 @@
     <string name="set_stream_reminder">స్ట్రీమ్ రిమైండర్‌ను సెట్ చేయండి</string>
     <string name="playback_starts_shortly">స్ట్రీమ్ సిద్ధంగా ఉన్నప్పుడు ప్లేబ్యాక్ స్వయంచాలకంగా ప్రారంభమవుతుంది</string>
     <string name="starting_stream">స్ట్రీమ్ ప్రారంభమవుతోంది…</string>
+    <string name="upcoming_starts_in_time">%sలో ప్రారంభమవుతుంది</string>
+    <plurals name="upcoming_starts_in_hours">
+        <item quantity="one">%d గంటలో ప్రారంభమవుతుంది</item>
+        <item quantity="other">%d గంటల్లో ప్రారంభమవుతుంది</item>
+    </plurals>
+    <plurals name="upcoming_starts_in_days">
+        <item quantity="one">%d రోజులో ప్రారంభమవుతుంది</item>
+        <item quantity="other">%d రోజుల్లో ప్రారంభమవుతుంది</item>
+    </plurals>
+    <string name="upcoming_today_at">ఈరోజు %sకి</string>
+    <string name="upcoming_tomorrow_at">రేపు %sకి</string>
+    <string name="upcoming_date_at">%1$s %2$sకి</string>
+    <string name="upcoming_starting_soon">త్వరలో ప్రారంభమవుతుంది</string>
     <string name="action_playlist_remove">ప్లేలిస్ట్ నుండి తీసివేయండి</string>
     <string name="signin_view_title">వినియోగదారు కోడ్ లోడ్ అవుతోంది…</string>
     <string name="signin_view_description">సైన్ ఇన్ చేయడానికి, %s పేజీలో ఈ కోడ్‌ను నమోదు చేయండి\nగమనిక. Firefox లేదా Chrome బ్రౌజర్‌లతో మాత్రమే పని చేస్తుంది.</string>
@@ -1038,6 +1054,8 @@
     <string name="player_end_screen_desc">సృష్టికర్త వీడియో చివరలో ఉంచే వీడియోలు, ప్లేజాబితాలు, ఛానెల్‌లు మరియు లింక్‌లు. ఒకదాన్ని ఎంచుకోవడానికి పైకి నొక్కండి.</string>
     <string name="player_info_cards">వీడియో మధ్యలోని కార్డ్‌లను చూపు</string>
     <string name="player_info_cards_desc">సృష్టికర్త వీడియో మధ్యలో ఉంచే వీడియోలు, ప్లేలిస్ట్‌లు, ఛానెల్‌లు, లింక్‌లు పై మూలలో కొన్ని సెకన్లు కనిపిస్తాయి. ఒకటి ఎంచుకోవడానికి పైకి నొక్కండి.</string>
+    <string name="player_most_replayed">ఎక్కువగా మళ్లీ చూసిన భాగాల గ్రాఫ్</string>
+    <string name="player_most_replayed_desc">సీక్ బార్ పైన, వీడియోలో ప్రజలు ఎక్కువగా మళ్లీ చూసే భాగాల గ్రాఫ్, YouTube నుండి. ప్రజాదరణ పొందిన వీడియోలకు ఇది ఉంటుంది.</string>
     <string name="add_remove_from_home_rows">హోమ్‌కు జోడించు/తీసివేయి</string>
     <string name="add_channel_to_home">ఛానెల్‌ను హోమ్‌కు జోడించండి</string>
     <string name="remove_channel_from_home">ఛానెల్‌ను హోమ్ నుండి తీసివేయండి</string>

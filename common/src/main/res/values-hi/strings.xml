@@ -345,6 +345,7 @@
   <string name="content_block_self_promo">प्रमोशन </string>
   <string name="content_block_music_off_topic">संगीत का मूक भाग</string>
   <string name="confirm_segment_skip">\"%s\" भाग छोड़े\?</string>
+  <string name="undo_segment_skip">\"%s\" छोड़ना पूर्ववत करें</string>
   <string name="msg_skipping_segment">\"%s\" भाग छोड़ा गया</string>
   <string name="content_block_notification_type">अधिसूचना का प्रकार</string>
   <string name="content_block_notify_none">अधिसूचना के बिना </string>
@@ -555,10 +556,12 @@
   <string name="content_block_action_only_skip">केवल छोड़े</string>
   <string name="content_block_action_toast">अधिसूचना के साथ छोड़े</string>
   <string name="content_block_action_dialog">पुष्टिकरण सूचना</string>
+  <string name="content_block_action_undo">पूर्ववत बटन के साथ छोड़ें</string>
   <string name="keyboard_auto_show">स्वत: कीबोर्ड दिखाए</string>
   <string name="cancel_dialog">निरस्त</string>
   <string name="msg_player_error_source2">वीडियो स्त्रोत कार्य नहीं कर रहा है</string>
   <string name="content_block_filler">असंबंधित (फिल्टर)</string>
+  <string name="content_block_hook">हुक/अभिवादन</string>
   <string name="search_background_playback">खोजते समय PIP चालू करे </string>
   <string name="disable_screensaver">स्क्रीन सेवर बंद</string>
   <string name="update_error">अद्यतन त्रुटि</string>
@@ -779,6 +782,19 @@
   <string name="signin_view_title">उपयोगकर्ता कोड लोड हो रहा है…</string>
   <string name="action_playlist_remove">प्लेलिस्ट से हटाएं</string>
   <string name="starting_stream">स्ट्रीम शुरू हो रही है…</string>
+  <string name="upcoming_starts_in_time">%s में शुरू होगा</string>
+  <plurals name="upcoming_starts_in_hours">
+    <item quantity="one">%d घंटे में शुरू होगा</item>
+    <item quantity="other">%d घंटे में शुरू होगा</item>
+  </plurals>
+  <plurals name="upcoming_starts_in_days">
+    <item quantity="one">%d दिन में शुरू होगा</item>
+    <item quantity="other">%d दिन में शुरू होगा</item>
+  </plurals>
+  <string name="upcoming_today_at">आज %s बजे</string>
+  <string name="upcoming_tomorrow_at">कल %s बजे</string>
+  <string name="upcoming_date_at">%1$s को %2$s बजे</string>
+  <string name="upcoming_starting_soon">जल्द शुरू होगा</string>
   <string name="playback_starts_shortly">स्ट्रीम होने पर प्लेबैक शुरू हो जाएगा</string>
   <string name="set_stream_reminder">स्ट्रीम अनुस्मारक सेट करें</string>
   <string name="unset_stream_reminder">स्ट्रीम अनुस्मारक हटाये</string>
@@ -1438,6 +1454,8 @@
     <string name="player_end_screen_desc">वीडियो, प्लेलिस्ट, चैनल और लिंक जिन्हें क्रिएटर वीडियो के अंत पर रखता है। किसी एक को चुनने के लिए ऊपर दबाएँ।</string>
     <string name="player_info_cards">वीडियो के बीच के कार्ड दिखाएँ</string>
     <string name="player_info_cards_desc">वीडियो, प्लेलिस्ट, चैनल और लिंक जो क्रिएटर वीडियो के बीच डालता है, ऊपर के कोने में कुछ सेकंड दिखते हैं। एक चुनने के लिए ऊपर दबाएँ।</string>
+    <string name="player_most_replayed">सबसे ज़्यादा दोबारा देखे गए हिस्सों का ग्राफ़</string>
+    <string name="player_most_replayed_desc">सीक बार के ऊपर एक ग्राफ़, जो दिखाता है कि लोग वीडियो के कौन से हिस्से सबसे ज़्यादा दोबारा देखते हैं, YouTube से। लोकप्रिय वीडियो में यह होता है।</string>
     <string name="add_remove_from_home_rows">होम में जोड़ें/होम से हटाएँ</string>
     <string name="add_channel_to_home">चैनल को होम में जोड़ें</string>
     <string name="remove_channel_from_home">चैनल को होम से हटाएँ</string>

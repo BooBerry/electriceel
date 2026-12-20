@@ -354,6 +354,7 @@
     <string name="content_block_self_promo">Neplaćena/Samopromocija</string>
     <string name="content_block_music_off_topic">Ne-glazbeni odsječak videa</string>
     <string name="confirm_segment_skip">Preskoči odsječak \"%s\"?</string>
+    <string name="undo_segment_skip">Poništi preskakanje \"%s\"</string>
     <string name="cancel_segment_skip">Prekini preskok odsječka</string>
     <string name="msg_skipping_segment">Preskakanje odsječka \"%s\"…</string>
     <string name="content_block_notification_type">Vrsta obavijesti</string>
@@ -565,7 +566,9 @@
     <string name="content_block_action_only_skip">Samo preskoči</string>
     <string name="content_block_action_toast">Preskoči uz obavijest</string>
     <string name="content_block_action_dialog">Prikaži dijalog potvrde</string>
+    <string name="content_block_action_undo">Preskoči uz gumb za poništavanje</string>
     <string name="content_block_filler">Izvan teme (dopuna)</string>
+    <string name="content_block_hook">Udica/pozdravi</string>
     <string name="keyboard_auto_show">Automatski prikaži tipkovnicu</string>
     <string name="cancel_dialog">Odustani</string>
     <string name="msg_player_error_source2">Video izvor ne radi ili je vrijeme netočno</string>
@@ -868,6 +871,21 @@
     <string name="set_stream_reminder">Usključi podsjetnik za emisiju</string>
     <string name="playback_starts_shortly">Reprodukcija će se automatski pokrenuti kada započne emitiranje</string>
     <string name="starting_stream">Emisija započinje…</string>
+    <string name="upcoming_starts_in_time">Počinje za %s</string>
+    <plurals name="upcoming_starts_in_hours">
+        <item quantity="one">Počinje za %d sat</item>
+        <item quantity="few">Počinje za %d sata</item>
+        <item quantity="other">Počinje za %d sati</item>
+    </plurals>
+    <plurals name="upcoming_starts_in_days">
+        <item quantity="one">Počinje za %d dan</item>
+        <item quantity="few">Počinje za %d dana</item>
+        <item quantity="other">Počinje za %d dana</item>
+    </plurals>
+    <string name="upcoming_today_at">danas u %s</string>
+    <string name="upcoming_tomorrow_at">sutra u %s</string>
+    <string name="upcoming_date_at">%1$s u %2$s</string>
+    <string name="upcoming_starting_soon">Uskoro počinje</string>
     <string name="action_playlist_remove">Ukloni iz popisa izvođenja</string>
     <!-- BEGIN Moved strings -->
     <string name="signin_view_title">Kôd korisnika se učitava…</string>
@@ -1052,6 +1070,8 @@
     <string name="player_end_screen_desc">Videi, popisi izvođenja, kanali i poveznice koje autor stavi preko kraja videa. Pritisnite gore da odaberete jedan.</string>
     <string name="player_info_cards">Prikaži kartice usred videozapisa</string>
     <string name="player_info_cards_desc">Videozapisi, popisi, kanali i poveznice koje autor stavi usred videozapisa, prikazani nekoliko sekundi u gornjem kutu. Pritisni gore za odabir.</string>
+    <string name="player_most_replayed">Grafikon najčešće ponovno gledanog</string>
+    <string name="player_most_replayed_desc">Grafikon iznad trake za premotavanje s dijelovima videa koje ljudi najčešće ponovno gledaju, s YouTubea. Popularni videozapisi ga imaju.</string>
     <string name="add_remove_from_home_rows">Dodaj/Ukloni s Početne</string>
     <string name="add_channel_to_home">Dodaj kanal na Početnu</string>
     <string name="remove_channel_from_home">Ukloni kanal s Početne</string>

@@ -348,6 +348,7 @@
     <string name="content_block_self_promo">โปรโมตตัวเอง/ไม่ได้รับค่าตอบแทน</string>
     <string name="content_block_music_off_topic">ช่วงที่ไม่ใช่เพลงในคลิป</string>
     <string name="confirm_segment_skip">Skip segment \"%s\"?</string>
+    <string name="undo_segment_skip">เลิกทำการข้าม \"%s\"</string>
     <string name="cancel_segment_skip">ยกเลิกการข้ามช่วง</string>
     <string name="msg_skipping_segment">กำลังข้ามช่วง \"%s\"…</string>
     <string name="content_block_notification_type">ประเภทการแจ้งเตือน</string>
@@ -554,7 +555,9 @@
     <string name="content_block_action_only_skip">ข้ามเท่านั้น</string>
     <string name="content_block_action_toast">ข้ามพร้อมแจ้งเตือน</string>
     <string name="content_block_action_dialog">แสดงกล่องยืนยัน</string>
+    <string name="content_block_action_undo">ข้ามพร้อมปุ่มเลิกทำ</string>
     <string name="content_block_filler">นอกเรื่อง (เนื้อหาเสริม)</string>
+    <string name="content_block_hook">ฮุก/คำทักทาย</string>
     <string name="keyboard_auto_show">แสดงแป้นพิมพ์โดยอัตโนมัติ</string>
     <string name="cancel_dialog">ยกเลิก</string>
     <string name="msg_player_error_source2">Video source isn\'t working or incorrect time</string>
@@ -902,6 +905,17 @@
     <string name="set_stream_reminder">ตั้งการเตือนสตรีม</string>
     <string name="playback_starts_shortly">การเล่นจะเริ่มโดยอัตโนมัติเมื่อสตรีมพร้อม</string>
     <string name="starting_stream">กำลังเริ่มสตรีม…</string>
+    <string name="upcoming_starts_in_time">เริ่มในอีก %s</string>
+    <plurals name="upcoming_starts_in_hours">
+        <item quantity="other">เริ่มในอีก %d ชั่วโมง</item>
+    </plurals>
+    <plurals name="upcoming_starts_in_days">
+        <item quantity="other">เริ่มในอีก %d วัน</item>
+    </plurals>
+    <string name="upcoming_today_at">วันนี้ เวลา %s</string>
+    <string name="upcoming_tomorrow_at">พรุ่งนี้ เวลา %s</string>
+    <string name="upcoming_date_at">%1$s เวลา %2$s</string>
+    <string name="upcoming_starting_soon">กำลังจะเริ่ม</string>
     <string name="action_playlist_remove">ลบออกจากเพลย์ลิสต์</string>
     <string name="signin_view_title">กำลังโหลดรหัสผู้ใช้…</string>
     <string name="signin_view_description">หากต้องการลงชื่อเข้าใช้ ให้ป้อนรหัสนี้ในหน้า %s\nหมายเหตุ ใช้ได้เฉพาะกับเบราว์เซอร์ Firefox หรือ Chrome</string>
@@ -1028,6 +1042,8 @@
     <string name="player_end_screen_desc">วิดีโอ เพลย์ลิสต์ ช่อง และลิงก์ที่ครีเอเตอร์วางไว้บนช่วงท้ายของวิดีโอ กดขึ้นเพื่อเลือก</string>
     <string name="player_info_cards">แสดงการ์ดระหว่างวิดีโอ</string>
     <string name="player_info_cards_desc">วิดีโอ เพลย์ลิสต์ ช่อง และลิงก์ที่ครีเอเตอร์ใส่ระหว่างวิดีโอ แสดงไม่กี่วินาทีที่มุมบน กดขึ้นเพื่อเลือก</string>
+    <string name="player_most_replayed">กราฟส่วนที่เล่นซ้ำมากที่สุด</string>
+    <string name="player_most_replayed_desc">กราฟเหนือแถบค้นหาที่แสดงส่วนของวิดีโอที่ผู้คนดูซ้ำมากที่สุด จาก YouTube วิดีโอยอดนิยมจะมีกราฟนี้</string>
     <string name="add_remove_from_home_rows">เพิ่ม/ลบจากหน้าแรก</string>
     <string name="add_channel_to_home">เพิ่มช่องลงในหน้าแรก</string>
     <string name="remove_channel_from_home">นำช่องออกจากหน้าแรก</string>

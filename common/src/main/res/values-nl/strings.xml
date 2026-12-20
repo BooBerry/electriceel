@@ -358,6 +358,7 @@
   <string name="content_block_self_promo">Zelfpromotie/Onbetaalde promotie</string>
   <string name="content_block_music_off_topic">Intro-/Outrofilmpje van muziekvideo\'s</string>
   <string name="confirm_segment_skip">Wil je\‘%s\’ overslaan \?</string>
+  <string name="undo_segment_skip">Overslaan van ‘%s’ ongedaan maken</string>
   <string name="cancel_segment_skip">Niet overslaan</string>
   <string name="msg_skipping_segment">\‘%s\’ wordt overgeslagen…</string>
   <string name="content_block_notification_type">Meldingen</string>
@@ -583,7 +584,9 @@
   <string name="content_block_action_only_skip">Alleen overslaan</string>
   <string name="content_block_action_toast">Overslaan met melding</string>
   <string name="content_block_action_dialog">Bevestigingsdialoogvenster tonen</string>
+  <string name="content_block_action_undo">Overslaan met knop om ongedaan te maken</string>
   <string name="content_block_filler">Off-topic (vuller)</string>
+  <string name="content_block_hook">Haakje/begroetingen</string>
   <string name="keyboard_auto_show">Toetsenbord automatisch weergeven</string>
   <string name="cancel_dialog">Annuleren</string>
   <string name="msg_player_error_source2">Videobron werkt niet of verkeerde tijd</string>
@@ -893,6 +896,19 @@
   <string name="set_stream_reminder">Streamherinnering instellen</string>
   <string name="playback_starts_shortly">Het afspelen start automatisch wanneer de stream klaar is</string>
   <string name="starting_stream">De stream starten…</string>
+  <string name="upcoming_starts_in_time">Begint over %s</string>
+  <plurals name="upcoming_starts_in_hours">
+    <item quantity="one">Begint over %d uur</item>
+    <item quantity="other">Begint over %d uur</item>
+  </plurals>
+  <plurals name="upcoming_starts_in_days">
+    <item quantity="one">Begint over %d dag</item>
+    <item quantity="other">Begint over %d dagen</item>
+  </plurals>
+  <string name="upcoming_today_at">vandaag om %s</string>
+  <string name="upcoming_tomorrow_at">morgen om %s</string>
+  <string name="upcoming_date_at">%1$s om %2$s</string>
+  <string name="upcoming_starting_soon">Begint binnenkort</string>
   <string name="action_playlist_remove">Verwijderen uit afspeellijst</string>
   <string name="signin_view_title">Gebruikerscode wordt geladen…</string>
   <string name="signin_view_description">Voer deze code in op pagina %s\n om in te loggen. Opmerking: Werkt alleen met Firefox- of Chrome-browsers.</string>
@@ -1438,6 +1454,8 @@
     <string name="player_end_screen_desc">De video\'s, afspeellijsten, kanalen en links die een maker over het einde van een video legt. Druk omhoog om er een te kiezen.</string>
     <string name="player_info_cards">Kaarten halverwege de video tonen</string>
     <string name="player_info_cards_desc">De video\'s, afspeellijsten, kanalen en links die een maker halverwege een video plaatst, een paar seconden in de bovenhoek. Druk omhoog om er een te kiezen.</string>
+    <string name="player_most_replayed">Grafiek van meest herbekeken delen</string>
+    <string name="player_most_replayed_desc">Een grafiek boven de zoekbalk met de delen van de video die mensen het vaakst opnieuw bekijken, van YouTube. Populaire video’s hebben er een.</string>
     <string name="add_remove_from_home_rows">Toevoegen aan/verwijderen uit Home</string>
     <string name="add_channel_to_home">Kanaal aan Home toevoegen</string>
     <string name="remove_channel_from_home">Kanaal uit Home verwijderen</string>

@@ -354,6 +354,7 @@
     <string name="content_block_self_promo">Savireklama/neapmokama reklama</string>
     <string name="content_block_music_off_topic">Nemuzikinė klipo dalis</string>
     <string name="confirm_segment_skip">Praleisti segmentą \„%s\“?</string>
+    <string name="undo_segment_skip">Atšaukti „%s“ praleidimą</string>
     <string name="cancel_segment_skip">Atšaukti segmento praleidimą</string>
     <string name="msg_skipping_segment">Praleidžiamas segmentas \„%s\“…</string>
     <string name="content_block_notification_type">Pranešimo tipas</string>
@@ -564,7 +565,9 @@
     <string name="content_block_action_only_skip">Tik praleisti segmentą</string>
     <string name="content_block_action_toast">Praleisti segmentą parodant pranešimą</string>
     <string name="content_block_action_dialog">Rodyti patvirtinimo dialogą</string>
+    <string name="content_block_action_undo">Praleisti su atšaukimo mygtuku</string>
     <string name="content_block_filler">Ne į temą (laiko užpildymui)</string>
+    <string name="content_block_hook">Kabliukas/pasisveikinimai</string>
     <string name="keyboard_auto_show">Automatiškai rodyti klaviatūrą</string>
     <string name="cancel_dialog">Atšaukti</string>
     <string name="msg_player_error_source2">Vaizdo įrašo šaltinis neveikia arba laikas neteisingas</string>
@@ -922,6 +925,23 @@
     <string name="set_stream_reminder">Nustatyti transliacijos priminimą</string>
     <string name="playback_starts_shortly">Atkūrimas prasidės automatiškai, kai transliacija bus paruošta</string>
     <string name="starting_stream">Paleidžiama transliacija…</string>
+    <string name="upcoming_starts_in_time">Prasidės po %s</string>
+    <plurals name="upcoming_starts_in_hours">
+        <item quantity="one">Prasidės po %d valandos</item>
+        <item quantity="few">Prasidės po %d valandų</item>
+        <item quantity="many">Prasidės po %d valandos</item>
+        <item quantity="other">Prasidės po %d valandų</item>
+    </plurals>
+    <plurals name="upcoming_starts_in_days">
+        <item quantity="one">Prasidės po %d dienos</item>
+        <item quantity="few">Prasidės po %d dienų</item>
+        <item quantity="many">Prasidės po %d dienos</item>
+        <item quantity="other">Prasidės po %d dienų</item>
+    </plurals>
+    <string name="upcoming_today_at">šiandien %s</string>
+    <string name="upcoming_tomorrow_at">rytoj %s</string>
+    <string name="upcoming_date_at">%1$s %2$s</string>
+    <string name="upcoming_starting_soon">Netrukus prasidės</string>
     <string name="action_playlist_remove">Pašalinti iš grojaraščio</string>
     <string name="signin_view_title">Įkeliamas vartotojo kodas…</string>
     <string name="signin_view_description">Norėdami prisijungti, įveskite šį kodą puslapyje %s\nPASTABA. Veikia tik su Firefox arba Chrome naršyklėmis.</string>
@@ -1048,6 +1068,8 @@
     <string name="player_end_screen_desc">Vaizdo įrašai, grojaraščiai, kanalai ir nuorodos, kuriuos kūrėjas uždeda ant vaizdo įrašo pabaigos. Paspauskite aukštyn, kad pasirinktumėte vieną.</string>
     <string name="player_info_cards">Rodyti korteles vaizdo įrašo viduryje</string>
     <string name="player_info_cards_desc">Vaizdo įrašai, grojaraščiai, kanalai ir nuorodos, kuriuos kūrėjas įdeda vaizdo įraše, kelias sekundes rodomi viršutiniame kampe. Paspauskite aukštyn, kad pasirinktumėte.</string>
+    <string name="player_most_replayed">Dažniausiai peržiūrimų dalių grafikas</string>
+    <string name="player_most_replayed_desc">Grafikas virš slinkties juostos su vaizdo įrašo dalimis, kurias žmonės dažniausiai peržiūri iš naujo, iš YouTube. Populiarūs vaizdo įrašai jį turi.</string>
     <string name="add_remove_from_home_rows">Pridėti/pašalinti iš Pagrindinio</string>
     <string name="add_channel_to_home">Pridėti kanalą į Pagrindinį</string>
     <string name="remove_channel_from_home">Pašalinti kanalą iš Pagrindinio</string>

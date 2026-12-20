@@ -338,6 +338,7 @@
   <string name="content_block_self_promo">Quảng cáo bản thân/không được trả tiền</string>
   <string name="content_block_music_off_topic">Phần không phải âm nhạc của clip</string>
   <string name="confirm_segment_skip">Bỏ qua phân đoạn \"%s\"\?</string>
+  <string name="undo_segment_skip">Hoàn tác bỏ qua \"%s\"</string>
   <string name="msg_skipping_segment">Đang bỏ qua phân đoạn \"%s\"…</string>
   <string name="content_block_notification_type">Loại thông báo</string>
   <string name="content_block_notify_none">Không có thông báo</string>
@@ -783,6 +784,7 @@
   <string name="content_block_action_only_skip">Chỉ bỏ qua</string>
   <string name="content_block_action_toast">Bỏ qua với thông báo</string>
   <string name="content_block_action_dialog">Hiển thị hộp thoại xác nhận</string>
+  <string name="content_block_action_undo">Bỏ qua với nút hoàn tác</string>
   <string name="subtitle_white_transparent">Chữ trắng trên nền trong suốt</string>
   <string name="various_buttons">Các nút ở phía trên của cửa sổ chính</string>
   <string name="content_block_action_type">Chọn hành động</string>
@@ -836,6 +838,7 @@
   <string name="lb_playback_controls_skip_previous">Chuyển sang phần trước/Tua lại về vị trí bắt đầu</string>
   <string name="proxy_application_aborted">Vui lòng sửa lại cài đặt proxy trước.</string>
   <string name="content_block_filler">Chủ đề ngoài lề</string>
+  <string name="content_block_hook">Móc câu/lời chào</string>
   <string name="disable_vsync">Tắt V-Sync</string>
   <string name="add_to_playback_queue">Thêm vào hàng chờ phát lại</string>
   <string name="remove_from_playback_queue">Xoá khỏi hàng chờ phát lại</string>
@@ -853,6 +856,17 @@
   <string name="unset_stream_reminder">Bỏ đặt lịch phát trực tiếp</string>
   <string name="set_stream_reminder">Đặt lịch phát trực tiếp</string>
   <string name="starting_stream">Đang bắt đầu buổi phát trực tiếp…</string>
+  <string name="upcoming_starts_in_time">Bắt đầu sau %s</string>
+  <plurals name="upcoming_starts_in_hours">
+    <item quantity="other">Bắt đầu sau %d giờ</item>
+  </plurals>
+  <plurals name="upcoming_starts_in_days">
+    <item quantity="other">Bắt đầu sau %d ngày</item>
+  </plurals>
+  <string name="upcoming_today_at">hôm nay lúc %s</string>
+  <string name="upcoming_tomorrow_at">ngày mai lúc %s</string>
+  <string name="upcoming_date_at">%1$s lúc %2$s</string>
+  <string name="upcoming_starting_soon">Sắp bắt đầu</string>
   <string name="action_playlist_remove">Loại bỏ khỏi danh sách phát</string>
   <string name="signin_view_title">Đang tải mã đăng nhập…</string>
   <string name="signin_view_description">Để đăng nhập, nhập mã được hiển thị trên màn hình vào trang web %s\nLưu ý: Chỉ hoạt động với trình duyệt Chrome và Firefox.</string>
@@ -1417,6 +1431,8 @@
     <string name="player_end_screen_desc">Các video, danh sách phát, kênh và đường liên kết mà nhà sáng tạo đặt lên phần cuối video. Nhấn lên để chọn một mục.</string>
     <string name="player_info_cards">Hiện thẻ giữa video</string>
     <string name="player_info_cards_desc">Video, danh sách phát, kênh và liên kết mà nhà sáng tạo đặt giữa video, hiện vài giây ở góc trên. Nhấn lên để chọn.</string>
+    <string name="player_most_replayed">Biểu đồ phần được xem lại nhiều nhất</string>
+    <string name="player_most_replayed_desc">Biểu đồ phía trên thanh tua cho thấy những phần của video được mọi người xem lại nhiều nhất, từ YouTube. Video phổ biến có biểu đồ này.</string>
     <string name="add_remove_from_home_rows">Thêm/Xóa khỏi Trang chủ</string>
     <string name="add_channel_to_home">Thêm kênh vào Trang chủ</string>
     <string name="remove_channel_from_home">Xóa kênh khỏi Trang chủ</string>

@@ -356,6 +356,7 @@
   <string name="content_block_self_promo">Vetëreklamim i papaguar</string>
   <string name="content_block_music_off_topic">Pjesë jo muzikore e videos</string>
   <string name="confirm_segment_skip">Të kapërcehet pjesa \"%s\"\?</string>
+  <string name="undo_segment_skip">Zhbëje kapërcimin e \"%s\"</string>
   <string name="cancel_segment_skip">Zhbëj kapërcimin e pjesës</string>
   <string name="msg_skipping_segment">Po kapërcehet pjesa \"%s\"…</string>
   <string name="content_block_notification_type">Lloji i njoftimit</string>
@@ -580,7 +581,9 @@
   <string name="content_block_action_only_skip">Vetëm kapërce</string>
   <string name="content_block_action_toast">Kapërce me njoftim</string>
   <string name="content_block_action_dialog">Shfaq dialog për pranim</string>
+  <string name="content_block_action_undo">Kapërce me buton zhbërjeje</string>
   <string name="content_block_filler">Jashtë temës (mbushës)</string>
+  <string name="content_block_hook">Grep/përshëndetje</string>
   <string name="keyboard_auto_show">Shfaq automatikisht tastierën</string>
   <string name="cancel_dialog">Anulo</string>
   <string name="msg_player_error_source2">URL-ja nuk punon ose koha e pajisjes është e pasaktë.\nZakonisht, është një defekt i aplikacionit.</string>
@@ -892,6 +895,19 @@
   <string name="set_stream_reminder">Cakto njoftuesin për transmetimin</string>
   <string name="playback_starts_shortly">Luajtja do të fillojë automatikisht kur transmetimi të jetë gati</string>
   <string name="starting_stream">Po fillon transmetimi…</string>
+  <string name="upcoming_starts_in_time">Fillon pas %s</string>
+  <plurals name="upcoming_starts_in_hours">
+    <item quantity="one">Fillon pas %d ore</item>
+    <item quantity="other">Fillon pas %d orësh</item>
+  </plurals>
+  <plurals name="upcoming_starts_in_days">
+    <item quantity="one">Fillon pas %d dite</item>
+    <item quantity="other">Fillon pas %d ditësh</item>
+  </plurals>
+  <string name="upcoming_today_at">sot në %s</string>
+  <string name="upcoming_tomorrow_at">nesër në %s</string>
+  <string name="upcoming_date_at">%1$s në %2$s</string>
+  <string name="upcoming_starting_soon">Fillon së shpejti</string>
   <string name="action_playlist_remove">Hiq nga lista e luajtjes</string>
   <string name="signin_view_title">Po ngarkohet Kodi i Përdoruesit…</string>
   <string name="signin_view_description">Për të hyrë, futeni këtë kod në faqen %s\nSHËNIM. Punon vetëm me shfletuesin Firefox ose Chrome.</string>
@@ -1438,6 +1454,8 @@
     <string name="player_end_screen_desc">Videot, listat e luajtjes, kanalet dhe lidhjet që një krijues vendos mbi fundin e një videoje. Shtyp lart për të zgjedhur një.</string>
     <string name="player_info_cards">Shfaq kartat në mes të videos</string>
     <string name="player_info_cards_desc">Videot, listat, kanalet dhe lidhjet që një krijues vendos në mes të videos, të shfaqura disa sekonda në cepin e sipërm. Shtyp lart për të zgjedhur.</string>
+    <string name="player_most_replayed">Grafiku i pjesëve më të rishikuara</string>
+    <string name="player_most_replayed_desc">Një grafik mbi shiritin e kërkimit me pjesët e videos që njerëzit i rishikojnë më shumë, nga YouTube. Videot e njohura e kanë.</string>
     <string name="add_remove_from_home_rows">Shto/Hiq nga Kryefaqja</string>
     <string name="add_channel_to_home">Shto kanalin në Kryefaqe</string>
     <string name="remove_channel_from_home">Hiq kanalin nga Kryefaqja</string>

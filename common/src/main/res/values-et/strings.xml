@@ -340,6 +340,7 @@
   <string name="content_block_self_promo">Enesereklaam</string>
   <string name="content_block_music_off_topic">Mittemusikaalne osa</string>
   <string name="confirm_segment_skip">Jäta %s vahele\?</string>
+  <string name="undo_segment_skip">Võta \"%s\" vahelejätmine tagasi</string>
   <string name="msg_skipping_segment">%s vahele jätmine…</string>
   <string name="content_block_notification_type">Teavituse tüüp</string>
   <string name="content_block_notify_none">Ilma teavituseta</string>
@@ -576,7 +577,9 @@
   <string name="content_block_action_only_skip">Jäta vahele</string>
   <string name="content_block_action_toast">Jäta vahele (teavitusega)</string>
   <string name="content_block_action_dialog">Kuva kinnitusdialoog</string>
+  <string name="content_block_action_undo">Jäta vahele (tagasivõtmise nupuga)</string>
   <string name="content_block_filler">Teemaväline (täide)</string>
+  <string name="content_block_hook">Konks/tervitused</string>
   <string name="keyboard_auto_show">Kuva klaviatuur automaatselt</string>
   <string name="cancel_dialog">Tühista</string>
   <string name="msg_player_error_source2">URL ei tööta või seadme kellaaeg on vale.</string>
@@ -884,6 +887,19 @@
   <string name="set_stream_reminder">Sea otseülekande meeldetuletus</string>
   <string name="playback_starts_shortly">Taasesitus algab automaatselt, kui otseülekanne algab</string>
   <string name="starting_stream">Otseülekande alustamine…</string>
+  <string name="upcoming_starts_in_time">Algab %s pärast</string>
+  <plurals name="upcoming_starts_in_hours">
+    <item quantity="one">Algab %d tunni pärast</item>
+    <item quantity="other">Algab %d tunni pärast</item>
+  </plurals>
+  <plurals name="upcoming_starts_in_days">
+    <item quantity="one">Algab %d päeva pärast</item>
+    <item quantity="other">Algab %d päeva pärast</item>
+  </plurals>
+  <string name="upcoming_today_at">täna kell %s</string>
+  <string name="upcoming_tomorrow_at">homme kell %s</string>
+  <string name="upcoming_date_at">%1$s kell %2$s</string>
+  <string name="upcoming_starting_soon">Algab peagi</string>
   <string name="action_playlist_remove">Eemalda esitusloendist</string>
   <string name="signin_view_title">Kasutaja kood laeb…</string>
   <string name="signin_view_description">Sisselogimiseks sisesta see kood lehel %s</string>
@@ -1438,6 +1454,8 @@
     <string name="player_end_screen_desc">Videod, esitusloendid, kanalid ja lingid, mille autor paneb video lõpu peale. Vajuta üles, et ühe valida.</string>
     <string name="player_info_cards">Näita kaarte video keskel</string>
     <string name="player_info_cards_desc">Videod, esitusloendid, kanalid ja lingid, mille looja video keskele lisab, kuvatakse mõne sekundi ülanurgas. Ühe valimiseks vajuta üles.</string>
+    <string name="player_most_replayed">Enim uuesti vaadatud osade graafik</string>
+    <string name="player_most_replayed_desc">Graafik kerimisriba kohal video osadest, mida inimesed kõige rohkem uuesti vaatavad, YouTube\'ist. Populaarsetel videotel on see olemas.</string>
     <string name="add_remove_from_home_rows">Lisa/Eemalda Avalehelt</string>
     <string name="add_channel_to_home">Lisa kanal avalehele</string>
     <string name="remove_channel_from_home">Eemalda kanal avalehelt</string>

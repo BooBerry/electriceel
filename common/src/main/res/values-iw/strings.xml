@@ -368,6 +368,7 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="content_block_self_promo">קידום לא משולם/עצמי</string>
     <string name="content_block_music_off_topic">מקטע שאינו מוזיקה של קליפ</string>
     <string name="confirm_segment_skip">לדלג על מקטע \"%s\"?</string>
+    <string name="undo_segment_skip">ביטול הדילוג על \"%s\"</string>
     <string name="cancel_segment_skip">ביטול דילוג על מקטע</string>
     <string name="msg_skipping_segment">מתבצע דילוג על מקטע \"%s\"…</string>
     <string name="content_block_notification_type">סוג התראה</string>
@@ -594,7 +595,9 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="content_block_action_only_skip">רק לדלג</string>
     <string name="content_block_action_toast">לדלג עם התראה</string>
     <string name="content_block_action_dialog">להציג דו-שיח לאישור</string>
+    <string name="content_block_action_undo">לדלג עם כפתור ביטול</string>
     <string name="content_block_filler">מחוץ לנושא (פילר)</string>
+    <string name="content_block_hook">פתיח מושך/ברכות</string>
     <string name="keyboard_auto_show">הצגת מקלדת באופן אוטומטי</string>
     <string name="cancel_dialog">ביטול</string>
     <string name="msg_player_error_source2">כתובת URL לא עובדת או זמן מכשיר שגוי.\nבדרך כלל, זה באג ביישום.</string>
@@ -919,6 +922,21 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="set_stream_reminder">קביעת תזכורת שידור</string>
     <string name="playback_starts_shortly">ההפעלה תתחיל באופן אוטומטי כאשר השידור יהיה מוכן</string>
     <string name="starting_stream">מתחיל את השידור…</string>
+    <string name="upcoming_starts_in_time">מתחיל בעוד %s</string>
+    <plurals name="upcoming_starts_in_hours">
+        <item quantity="one">מתחיל בעוד %d שעה</item>
+        <item quantity="two">מתחיל בעוד %d שעות</item>
+        <item quantity="other">מתחיל בעוד %d שעות</item>
+    </plurals>
+    <plurals name="upcoming_starts_in_days">
+        <item quantity="one">מתחיל בעוד %d יום</item>
+        <item quantity="two">מתחיל בעוד %d ימים</item>
+        <item quantity="other">מתחיל בעוד %d ימים</item>
+    </plurals>
+    <string name="upcoming_today_at">היום ב-%s</string>
+    <string name="upcoming_tomorrow_at">מחר ב-%s</string>
+    <string name="upcoming_date_at">%1$s ב-%2$s</string>
+    <string name="upcoming_starting_soon">מתחיל בקרוב</string>
     <string name="action_playlist_remove">הסרה מפלייליסט</string>
     <string name="signin_view_title">קוד המשתמש נטען…</string>
     <string name="signin_view_description">כדי להיכנס, יש להזין את הקוד הזה בעמוד %s\nהערה: הכניסה עובדת רק עם דפדפני Firefox או Chrome.</string>
@@ -1463,6 +1481,8 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="player_end_screen_desc">הסרטונים, הפלייליסטים, הערוצים והקישורים שיוצר שם מעל סוף הסרטון. יש ללחוץ למעלה כדי לבחור אחד.</string>
     <string name="player_info_cards">הצגת כרטיסים באמצע הסרטון</string>
     <string name="player_info_cards_desc">הסרטונים, הפלייליסטים, הערוצים והקישורים שיוצר מוסיף באמצע סרטון, מוצגים לכמה שניות בפינה העליונה. לחצו למעלה כדי לבחור אחד.</string>
+    <string name="player_most_replayed">גרף הקטעים הנצפים שוב ביותר</string>
+    <string name="player_most_replayed_desc">גרף מעל סרגל ההתקדמות של חלקי הסרטון שאנשים צופים בהם שוב הכי הרבה, מ-YouTube. לסרטונים פופולריים יש גרף כזה.</string>
     <string name="add_remove_from_home_rows">הוספה/הסרה מדף הבית</string>
     <string name="add_channel_to_home">הוספת הערוץ לבית</string>
     <string name="remove_channel_from_home">הסרת הערוץ מהבית</string>

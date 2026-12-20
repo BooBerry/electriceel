@@ -340,6 +340,7 @@
   <string name="content_block_self_promo">Kanavan mainostus</string>
   <string name="content_block_music_off_topic">Musiikittomien kohtien skippaus</string>
   <string name="confirm_segment_skip">Skippaa kohta \"%s\"\?</string>
+  <string name="undo_segment_skip">Kumoa kohdan \"%s\" ohitus</string>
   <string name="msg_skipping_segment">Skipataan kohta \"%s\"…</string>
   <string name="content_block_notification_type">Ilmoituksen tyyppi</string>
   <string name="content_block_notify_none">Ei ilmoitusta</string>
@@ -553,7 +554,9 @@
   <string name="content_block_action_only_skip">Ohita</string>
   <string name="content_block_action_toast">Ohita ilmoituksella</string>
   <string name="content_block_action_dialog">Näytä vahvistusikkuna</string>
+  <string name="content_block_action_undo">Ohita kumoamispainikkeella</string>
   <string name="content_block_filler">Aiheen ohi</string>
+  <string name="content_block_hook">Koukku/tervehdykset</string>
   <string name="keyboard_auto_show">Näytä näppäimistö automaattisesti</string>
   <string name="cancel_dialog">Peruuta</string>
   <string name="msg_player_error_source2">Videolähde ei toimi tai kellon aika on väärä</string>
@@ -850,6 +853,19 @@
   <string name="set_stream_reminder">Lisää striimi-muistutus</string>
   <string name="playback_starts_shortly">Toisto alkaa automaattisesti kun striimi alkaa</string>
   <string name="starting_stream">Videostriimiä aloitetaan</string>
+  <string name="upcoming_starts_in_time">Alkaa %s kuluttua</string>
+  <plurals name="upcoming_starts_in_hours">
+    <item quantity="one">Alkaa %d tunnin kuluttua</item>
+    <item quantity="other">Alkaa %d tunnin kuluttua</item>
+  </plurals>
+  <plurals name="upcoming_starts_in_days">
+    <item quantity="one">Alkaa %d päivän kuluttua</item>
+    <item quantity="other">Alkaa %d päivän kuluttua</item>
+  </plurals>
+  <string name="upcoming_today_at">tänään klo %s</string>
+  <string name="upcoming_tomorrow_at">huomenna klo %s</string>
+  <string name="upcoming_date_at">%1$s klo %2$s</string>
+  <string name="upcoming_starting_soon">Alkaa pian</string>
   <string name="action_playlist_remove">Poista soittolistatsta</string>
   <string name="signin_view_title">Käyttäjäkoodi latautuu</string>
   <string name="signin_view_description">Kirjaudu sisään antamalla tämä koodi sivulla %s (Firefox tai Chrome)</string>
@@ -1345,6 +1361,8 @@
     <string name="player_end_screen_desc">Videot, soittolistat, kanavat ja linkit, jotka tekijä asettaa videon lopun päälle. Paina ylös valitaksesi yhden.</string>
     <string name="player_info_cards">Näytä kortit videon aikana</string>
     <string name="player_info_cards_desc">Videot, soittolistat, kanavat ja linkit, jotka tekijä lisää kesken videon, näkyvät muutaman sekunnin yläkulmassa. Valitse yksi painamalla ylös.</string>
+    <string name="player_most_replayed">Eniten uudelleen katsottujen kaavio</string>
+    <string name="player_most_replayed_desc">Kaavio hakupalkin yllä videon kohdista, joita katsotaan uudelleen eniten, YouTubelta. Suosituissa videoissa on sellainen.</string>
     <string name="add_remove_from_home_rows">Lisää/poista Kodista</string>
     <string name="add_channel_to_home">Lisää kanava Kotiin</string>
     <string name="remove_channel_from_home">Poista kanava Kodista</string>

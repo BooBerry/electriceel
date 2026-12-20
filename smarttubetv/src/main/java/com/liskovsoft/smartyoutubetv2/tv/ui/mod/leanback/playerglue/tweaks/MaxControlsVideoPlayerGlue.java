@@ -12,6 +12,7 @@ import androidx.leanback.widget.RowPresenter;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.LiveEdge;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.SeekBarHeatmap;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.SeekBarSegment;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.controller.PlayerView;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
@@ -32,6 +33,10 @@ public abstract class MaxControlsVideoPlayerGlue<T extends PlayerAdapter>
     private String mQualityInfo;
     private Video mVideo;
     private long mFramePositionMs = -1;
+    /**
+     * Kept for the controls row made later (e.g. the player opened again, see onBindRowViewHolder)
+     */
+    private SeekBarHeatmap mHeatmap;
     private WeakReference<PlaybackTransportRowPresenter.ViewHolder> mTransportViewHolder;
     private WeakReference<AbstractDetailsDescriptionPresenter.ViewHolder> mDescriptionViewHolder;
 
@@ -106,6 +111,7 @@ public abstract class MaxControlsVideoPlayerGlue<T extends PlayerAdapter>
                 viewHolder.setDateVisibility(isControlsVisible());
                 viewHolder.setPlayerPlaying(isPlaying());
                 viewHolder.setLiveState(getLiveState());
+                viewHolder.setSeekBarHeatmap(mHeatmap);
                 // Don't uncomment
                 // Reset to defaults
                 //viewHolder.setSeekPreviewTitle(null);
@@ -224,6 +230,14 @@ public abstract class MaxControlsVideoPlayerGlue<T extends PlayerAdapter>
     public void setSeekBarSegments(List<SeekBarSegment> segments) {
         if (getTransportViewHolder() != null) {
             getTransportViewHolder().setSeekBarSegments(segments);
+        }
+    }
+
+    public void setSeekBarHeatmap(SeekBarHeatmap heatmap) {
+        mHeatmap = heatmap;
+
+        if (getTransportViewHolder() != null) {
+            getTransportViewHolder().setSeekBarHeatmap(heatmap);
         }
     }
 

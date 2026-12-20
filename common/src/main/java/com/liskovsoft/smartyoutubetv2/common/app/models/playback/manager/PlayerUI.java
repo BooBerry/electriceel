@@ -6,6 +6,7 @@ import com.liskovsoft.mediaserviceinterfaces.data.EndScreenItem;
 import com.liskovsoft.mediaserviceinterfaces.data.InfoCardItem;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.SeekBarHeatmap;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.SeekBarSegment;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.ChatReceiver;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStart;
@@ -64,8 +65,19 @@ public interface PlayerUI {
             setTitle(title);
         }
     }
+    /**
+     * The line of a video yet to start (e.g. "Starts in 5 hours · today at 21:15"), before its own second line, kept when the video's
+     * details are set again (see PlaybackView#setVideo), till it's let go with null (see UpcomingCountdown)
+     */
+    default void setWaitingText(@Nullable CharSequence text) {
+    }
     void showProgressBar(boolean show);
     void setSeekBarSegments(List<SeekBarSegment> segments);
+    /**
+     * YouTube's "Most replayed" graph over the seek bar of the video playing (see SeekBarHeatmap). Null takes it away.
+     */
+    default void setSeekBarHeatmap(@Nullable SeekBarHeatmap heatmap) {
+    }
     /**
      * The cards of the end screen on the screen now (see EndScreenController). Null hides them.
      */

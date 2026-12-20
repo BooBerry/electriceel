@@ -352,6 +352,7 @@
   <string name="content_block_self_promo">Promoció no remunerada/autopromoció</string>
   <string name="content_block_music_off_topic">Secció no musical del clip</string>
   <string name="confirm_segment_skip">Ometeu el segment \" %s \"\?</string>
+  <string name="undo_segment_skip">Desfés l\'omissió de \"%s\"</string>
   <string name="cancel_segment_skip">Cancel·la l\'omissió de segment</string>
   <string name="msg_skipping_segment">S\'està saltant el segment \" %s \"…</string>
   <string name="content_block_notification_type">Tipus de notificació</string>
@@ -562,7 +563,9 @@
   <string name="content_block_action_only_skip">Només saltar</string>
   <string name="content_block_action_toast">Omet amb notificació</string>
   <string name="content_block_action_dialog">Mostra el diàleg de confirmació</string>
+  <string name="content_block_action_undo">Omet amb botó per desfer</string>
   <string name="content_block_filler">Fora de tema (emplenament)</string>
+  <string name="content_block_hook">Ganxo/salutacions</string>
   <string name="keyboard_auto_show">Mostra el teclat automàticament</string>
   <string name="cancel_dialog">Cancel · lar</string>
   <string name="msg_player_error_source2">	La font del vídeo no funciona o l\'hora és incorrecta</string>
@@ -861,6 +864,19 @@
   <string name="set_stream_reminder">Estableix un recordatori de reproducció</string>
   <string name="playback_starts_shortly">La reproducció s\'iniciarà automàticament quan la reproducció estigui a punt</string>
   <string name="starting_stream">S\'està iniciant la reproducció…</string>
+  <string name="upcoming_starts_in_time">Comença d\'aquí a %s</string>
+  <plurals name="upcoming_starts_in_hours">
+    <item quantity="one">Comença d\'aquí a %d hora</item>
+    <item quantity="other">Comença d\'aquí a %d hores</item>
+  </plurals>
+  <plurals name="upcoming_starts_in_days">
+    <item quantity="one">Comença d\'aquí a %d dia</item>
+    <item quantity="other">Comença d\'aquí a %d dies</item>
+  </plurals>
+  <string name="upcoming_today_at">avui a les %s</string>
+  <string name="upcoming_tomorrow_at">demà a les %s</string>
+  <string name="upcoming_date_at">%1$s a les %2$s</string>
+  <string name="upcoming_starting_soon">Començarà aviat</string>
   <string name="action_playlist_remove">Elimina de la llista de reproducció</string>
   <string name="signin_view_title">S\'està carregant el codi d\'usuari…</string>
   <string name="signin_view_description">Per iniciar la sessió, introduïu aquest codi a la pàgina %s \n NOTA. Només funciona amb els navegadors Firefox o Chrome.</string>
@@ -1437,6 +1453,8 @@
     <string name="player_end_screen_desc">Els vídeos, llistes, canals i enllaços que un creador posa sobre el final d\'un vídeo. Premeu amunt per triar-ne un.</string>
     <string name="player_info_cards">Mostra les targetes durant el vídeo</string>
     <string name="player_info_cards_desc">Els vídeos, llistes, canals i enllaços que un creador posa a mig vídeo, mostrats uns segons a la cantonada superior. Prem amunt per triar-ne un.</string>
+    <string name="player_most_replayed">Gràfic dels moments més tornats a veure</string>
+    <string name="player_most_replayed_desc">Un gràfic sobre la barra de cerca amb les parts del vídeo que la gent torna a veure més, de YouTube. Els vídeos populars en tenen.</string>
     <string name="add_remove_from_home_rows">Afegeix/Treu d\'Inici</string>
     <string name="add_channel_to_home">Afegeix el canal a Inici</string>
     <string name="remove_channel_from_home">Elimina el canal d\'Inici</string>

@@ -27,7 +27,8 @@ import java.util.List;
  * Transport bar (previous, play/pause, next) is laid out exactly centered on the row.<br/>
  * Secondary bar spans the whole row: left group buttons from the start, social and other groups from the end. Each side
  * is one pill, its buttons side by side, so the bar is symmetric around the transport bar. The social group goes to the
- * side that keeps the two pills closest in width (when it fits there). The label of the focused button is drawn below it.
+ * side that keeps the two pills closest in width, however many buttons are on. The label of the focused button is drawn
+ * below it.
  */
 public class ModernControlBar extends ControlBar {
     private final Paint mPillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -121,26 +122,29 @@ public class ModernControlBar extends ControlBar {
 
     /**
      * Many enabled buttons: the buttons of both pills get closer (all the same size).
-     * The transport bar stays exactly centered whenever one of these arrangements fits, the pills never overlap it.
+     * The transport bar stays exactly centered whenever the pills fit on both sides of it, the pills never overlap it.
      */
     private void fitGroups(int width) {
         for (boolean compact : new boolean[] {false, true}) {
             applyCompact(compact);
 
-            if (fitsCentered(width)) {
+            if (balanceGroups(width)) {
                 return;
             }
         }
 
-        // No room for a centered transport bar: it moves to the middle of the free space (placeTransport)
-        mSocialAtStart = false;
+        // No room for a centered transport bar even so: it moves to the middle of the free space (placeTransport), off the
+        // center by half the difference of the pills, the least it can be with the pills balanced
     }
 
     /**
-     * @return true if the pills fit on both sides of the centered transport bar (sets where the social group goes: the
-     * side that keeps the two pills closest in width, the end one when even)
+     * Puts the social group on the side that keeps the two pills closest in width, the end one when even. The two pills
+     * always hold all the buttons between them, so the widest pill is then the narrowest it can be: the arrangement that
+     * fits best on both sides of the centered transport bar, and the one that moves it least when nothing fits.
+     *
+     * @return true if the pills fit on both sides of the centered transport bar
      */
-    private boolean fitsCentered(int width) {
+    private boolean balanceGroups(int width) {
         int start = 0;
         int social = 0;
         int other = 0;
@@ -161,23 +165,13 @@ public class ModernControlBar extends ControlBar {
             }
         }
 
+        mSocialAtStart = social > 0 && Math.abs(start + social - other) < Math.abs(start - social - other);
+        int widest = mSocialAtStart ? Math.max(start + social, other) : Math.max(start, social + other);
+
         // Room on each side of the centered transport bar
         int side = (width - mTransportWidth) / 2 - mTransportGap;
 
-        boolean fitsAtEnd = start <= side && social + other <= side;
-        boolean fitsAtStart = social > 0 && start + social <= side && other <= side;
-
-        if (fitsAtEnd && fitsAtStart) {
-            mSocialAtStart = Math.abs(start + social - other) < Math.abs(start - social - other);
-            return true;
-        }
-
-        if (fitsAtEnd || fitsAtStart) {
-            mSocialAtStart = fitsAtStart;
-            return true;
-        }
-
-        return false;
+        return widest <= side;
     }
 
     private void applyCompact(boolean compact) {

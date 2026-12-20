@@ -354,6 +354,7 @@
   <string name="content_block_self_promo">Autopromoción</string>
   <string name="content_block_music_off_topic">Sección no musical del clip</string>
   <string name="confirm_segment_skip">Saltar segmento \"%s\"\?</string>
+  <string name="undo_segment_skip">Deshacer salto de \"%s\"</string>
   <string name="cancel_segment_skip">Cancelar salto de segmento</string>
   <string name="msg_skipping_segment">Saltando segmento \"%s\"…</string>
   <string name="content_block_notification_type">Tipo de notificación</string>
@@ -565,7 +566,9 @@
   <string name="content_block_action_only_skip">Solo omitir</string>
   <string name="content_block_action_toast">Omitir con notificación</string>
   <string name="content_block_action_dialog">Mostar diálogo de confirmación</string>
+  <string name="content_block_action_undo">Omitir con botón para deshacer</string>
   <string name="content_block_filler">Off-topic (relleno)</string>
+  <string name="content_block_hook">Gancho/saludos</string>
   <string name="keyboard_auto_show">Mostrar teclado automáticamente</string>
   <string name="cancel_dialog">Cancelar</string>
   <string name="msg_player_error_source2">La fuente de vídeo no funciona o la hora es incorrecta</string>
@@ -867,6 +870,19 @@
   <string name="set_stream_reminder">Crear recordatorio de stream</string>
   <string name="playback_starts_shortly">La reproducción se iniciará automáticamente cuando el stream esté listo</string>
   <string name="starting_stream">Iniciando el stream…</string>
+  <string name="upcoming_starts_in_time">Empieza en %s</string>
+  <plurals name="upcoming_starts_in_hours">
+    <item quantity="one">Empieza en %d hora</item>
+    <item quantity="other">Empieza en %d horas</item>
+  </plurals>
+  <plurals name="upcoming_starts_in_days">
+    <item quantity="one">Empieza en %d día</item>
+    <item quantity="other">Empieza en %d días</item>
+  </plurals>
+  <string name="upcoming_today_at">hoy a las %s</string>
+  <string name="upcoming_tomorrow_at">mañana a las %s</string>
+  <string name="upcoming_date_at">%1$s a las %2$s</string>
+  <string name="upcoming_starting_soon">Empieza pronto</string>
   <string name="action_playlist_remove">Eliminar de lista</string>
   <string name="signin_view_title">El código de usuario se está cargando…</string>
   <string name="signin_view_description">Para iniciar sesión introduzca este código en la página %s\nNOTA. Sólo funciona con los navegadores Firefox o Chrome.</string>
@@ -1267,6 +1283,8 @@
     <string name="player_end_screen_desc">Los vídeos, listas, canales y enlaces que un creador pone sobre el final de un vídeo. Pulsa arriba para elegir uno.</string>
     <string name="player_info_cards">Mostrar tarjetas durante el vídeo</string>
     <string name="player_info_cards_desc">Los vídeos, listas, canales y enlaces que un creador pone a mitad del vídeo, mostrados unos segundos en la esquina superior. Pulsa arriba para elegir uno.</string>
+    <string name="player_most_replayed">Gráfico de lo más repetido</string>
+    <string name="player_most_replayed_desc">Un gráfico sobre la barra de búsqueda con las partes del vídeo que la gente vuelve a ver más, de YouTube. Los vídeos populares lo tienen.</string>
     <string name="add_remove_from_home_rows">Añadir/quitar de Inicio</string>
     <string name="add_channel_to_home">Añadir canal a Inicio</string>
     <string name="remove_channel_from_home">Quitar canal de Inicio</string>

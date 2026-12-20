@@ -28,6 +28,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.BasePlayerController;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerConstants;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.SeekBarHeatmap;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.SeekBarSegment;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
@@ -41,6 +42,7 @@ import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.MembersVideos;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AiSListFilterData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.MostReplayedData;
 import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
@@ -105,6 +107,7 @@ public class SuggestionsController extends BasePlayerController {
     @Nullable
     private String mMetadataVideoId;
     private String mAiLabelNoticeVideoId; // the video the AI label was said of (see showAiLabelNotice)
+    private String mHeatmapVideoId; // the video the most replayed graph on the seek bar is of (see applyHeatmap)
     private boolean mIsMetadataLoading;
     private boolean mIsMetadataRetryDue;
     /**
@@ -145,6 +148,15 @@ public class SuggestionsController extends BasePlayerController {
         // Remote control fix. Slow network fix. Suggestions may still be loading.
         // This could lead to changing current video info (title, id etc) to wrong one.
         disposeActions();
+
+        // Another video's graph. A reload of the same video keeps it till its metadata comes again (see applyHeatmap).
+        if (video == null || !Helpers.equals(video.videoId, mHeatmapVideoId)) {
+            mHeatmapVideoId = null;
+
+            if (getPlayer() != null) {
+                getPlayer().setSeekBarHeatmap(null);
+            }
+        }
         //mCurrentGroup = video.getGroup(); // disable garbage collected
         //appendNextSectionVideoIfNeeded(video); // ConcurrentModificationException error
     }
@@ -891,6 +903,7 @@ public class SuggestionsController extends BasePlayerController {
         }
 
         showAiLabelNotice(mediaItemMetadata, video);
+        applyHeatmap(mediaItemMetadata, video);
         appendSuggestions(video, mediaItemMetadata);
 
         // After video suggestions
@@ -916,6 +929,20 @@ public class SuggestionsController extends BasePlayerController {
         }
 
         MessageHelpers.showMessage(getContext(), notice);
+    }
+
+    /**
+     * YouTube's "Most replayed" graph over the seek bar, while it's turned on (Show, Player settings). Before the suggestions: set even
+     * while they're open (see appendSuggestions). Taken away for a video without one.
+     */
+    private void applyHeatmap(MediaItemMetadata metadata, Video video) {
+        if (getPlayer() == null) {
+            return;
+        }
+
+        boolean isShown = MostReplayedData.instance(getContext()).isShowEnabled() && !isEmbedPlayer();
+        mHeatmapVideoId = video.videoId;
+        getPlayer().setSeekBarHeatmap(isShown ? SeekBarHeatmap.from(metadata.getHeatmap()) : null);
     }
 
     private void appendSuggestions(Video video, MediaItemMetadata mediaItemMetadata) {

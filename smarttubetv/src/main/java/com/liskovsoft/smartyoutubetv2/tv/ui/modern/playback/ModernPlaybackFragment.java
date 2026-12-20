@@ -794,6 +794,7 @@ public class ModernPlaybackFragment extends PlaybackFragment {
         seekBar.setBarHeight(getResources().getDimensionPixelSize(R.dimen.modern_player_bar_height));
         seekBar.setActiveBarHeight(getResources().getDimensionPixelSize(R.dimen.modern_player_bar_active_height));
         seekBar.setActiveRadius(getResources().getDimensionPixelSize(R.dimen.modern_player_knob_radius));
+        seekBar.setHeatmapHeight(getResources().getDimensionPixelSize(R.dimen.modern_player_heatmap_height));
         seekBar.setTrackColor(ContextCompat.getColor(requireContext(), R.color.modern_white_30));
         // The played part in the color of the scheme (as the classic player), focused or not: the focus shows as the taller
         // bar and its knob
