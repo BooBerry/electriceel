@@ -355,6 +355,7 @@
   <string name="content_block_self_promo">Promosi non-komersial/mandiri</string>
   <string name="content_block_music_off_topic">Bagian diam/tanpa musik</string>
   <string name="confirm_segment_skip">Lewati segmen \"%s\"\?</string>
+  <string name="undo_segment_skip">Urungkan lewati \"%s\"</string>
   <string name="cancel_segment_skip">Batal lewati segmen</string>
   <string name="msg_skipping_segment">Melewati segmen \"%s\"…</string>
   <string name="content_block_notification_type">Jenis pemberitahuan</string>
@@ -576,7 +577,9 @@
   <string name="content_block_action_only_skip">Lewati saja</string>
   <string name="content_block_action_toast">Lewati dengan pemberitahuan</string>
   <string name="content_block_action_dialog">Tampilkan dialog konfirmasi</string>
+  <string name="content_block_action_undo">Lewati dengan tombol urungkan</string>
   <string name="content_block_filler">Di luar topik (filler)</string>
+  <string name="content_block_hook">Pengait/sapaan</string>
   <string name="keyboard_auto_show">Tampilkan keyboard secara otomatis</string>
   <string name="cancel_dialog">Batalkan</string>
   <string name="msg_player_error_source2">URL tidak berfungsi atau waktu perangkat yang salah.\nBiasanya, ini adalah bug dalam aplikasi.</string>
@@ -887,6 +890,17 @@
   <string name="set_stream_reminder">Setel pengingat stream</string>
   <string name="playback_starts_shortly">Pemutaran akan dimulai secara otomatis saat stream sudah siap</string>
   <string name="starting_stream">Memulai stream…</string>
+  <string name="upcoming_starts_in_time">Dimulai dalam %s</string>
+  <plurals name="upcoming_starts_in_hours">
+    <item quantity="other">Dimulai dalam %d jam</item>
+  </plurals>
+  <plurals name="upcoming_starts_in_days">
+    <item quantity="other">Dimulai dalam %d hari</item>
+  </plurals>
+  <string name="upcoming_today_at">hari ini pukul %s</string>
+  <string name="upcoming_tomorrow_at">besok pukul %s</string>
+  <string name="upcoming_date_at">%1$s pukul %2$s</string>
+  <string name="upcoming_starting_soon">Segera dimulai</string>
   <string name="action_playlist_remove">Hapus dari playlist</string>
   <string name="signin_view_title">User Code sedang dimuat…</string>
   <string name="signin_view_description">Untuk masuk, masukkan kode ini di halaman %s\nCatatan: Hanya berfungsi dengan browser Firefox atau Chrome.</string>
@@ -1416,6 +1430,8 @@
     <string name="player_end_screen_desc">Video, playlist, channel, dan link yang dipasang kreator di bagian akhir video. Tekan atas untuk memilih salah satunya.</string>
     <string name="player_info_cards">Tampilkan kartu di tengah video</string>
     <string name="player_info_cards_desc">Video, playlist, channel, dan tautan yang dipasang kreator di tengah video, tampil beberapa detik di sudut atas. Tekan atas untuk memilih.</string>
+    <string name="player_most_replayed">Grafik paling sering diputar ulang</string>
+    <string name="player_most_replayed_desc">Grafik di atas bilah pencarian berisi bagian video yang paling sering ditonton ulang, dari YouTube. Video populer memilikinya.</string>
     <string name="add_remove_from_home_rows">Tambah/Hapus dari Beranda</string>
     <string name="add_channel_to_home">Tambahkan channel ke Beranda</string>
     <string name="remove_channel_from_home">Hapus channel dari Beranda</string>

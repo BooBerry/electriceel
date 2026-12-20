@@ -345,6 +345,7 @@
   <string name="msg_skipping_segment">Springer segmentet \"%s\" over…</string>
   <string name="cancel_segment_skip">Annuller overspring af segment</string>
   <string name="confirm_segment_skip">Spring segmentet \"%s\" over\?</string>
+  <string name="undo_segment_skip">Fortryd overspringning af \"%s\"</string>
   <string name="content_block_music_off_topic">Afsnit uden musik i klip</string>
   <string name="content_block_self_promo">Ubetalt/selvpromovering</string>
   <string name="content_block_interaction">Interaktionspåmindelse (abonner)</string>
@@ -554,7 +555,9 @@
   <string name="content_block_action_only_skip">Spring kun over</string>
   <string name="content_block_action_toast">Spring over med notifikation</string>
   <string name="content_block_action_dialog">Vis bekræftelsesdialog</string>
+  <string name="content_block_action_undo">Spring over med fortryd-knap</string>
   <string name="content_block_filler">Uden for emnet (fyld)</string>
+  <string name="content_block_hook">Teaser/hilsner</string>
   <string name="cancel_dialog">Annuller</string>
   <string name="keyboard_auto_show">Vis tastatur automatisk</string>
   <string name="pin_unpin_playlist">Tilføj/fjern playliste fra sidepanelet</string>
@@ -922,6 +925,19 @@
   <string name="set_stream_reminder">Indstil stream-påmindelse</string>
   <string name="playback_starts_shortly">Afspilning starter automatisk, når streamen er klar</string>
   <string name="starting_stream">Starter stream…</string>
+  <string name="upcoming_starts_in_time">Starter om %s</string>
+  <plurals name="upcoming_starts_in_hours">
+    <item quantity="one">Starter om %d time</item>
+    <item quantity="other">Starter om %d timer</item>
+  </plurals>
+  <plurals name="upcoming_starts_in_days">
+    <item quantity="one">Starter om %d dag</item>
+    <item quantity="other">Starter om %d dage</item>
+  </plurals>
+  <string name="upcoming_today_at">i dag kl. %s</string>
+  <string name="upcoming_tomorrow_at">i morgen kl. %s</string>
+  <string name="upcoming_date_at">%1$s kl. %2$s</string>
+  <string name="upcoming_starting_soon">Starter snart</string>
   <string name="action_playlist_remove">Fjern fra playliste</string>
   <string name="signin_view_title">Brugerkode indlæser…</string>
   <string name="signin_view_description">Indtast denne kode for at logge ind på siden %s.\nBEMÆRK: Virker kun på Firefox- og Chrome-browsere.</string>
@@ -1437,6 +1453,8 @@
     <string name="player_end_screen_desc">De videoer, playlister, kanaler og links, en skaber lægger over slutningen af en video. Tryk op for at vælge en.</string>
     <string name="player_info_cards">Vis kort midt i videoen</string>
     <string name="player_info_cards_desc">De videoer, playlister, kanaler og links, en skaber sætter ind midt i en video, vist et par sekunder i det øverste hjørne. Tryk op for at vælge et.</string>
+    <string name="player_most_replayed">Graf over mest genafspillede dele</string>
+    <string name="player_most_replayed_desc">En graf over søgebjælken med de dele af videoen, folk ser igen mest, fra YouTube. Populære videoer har en.</string>
     <string name="add_remove_from_home_rows">Tilføj/fjern fra Hjem</string>
     <string name="add_channel_to_home">Føj kanalen til Hjem</string>
     <string name="remove_channel_from_home">Fjern kanalen fra Hjem</string>

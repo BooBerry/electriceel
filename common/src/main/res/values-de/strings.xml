@@ -361,6 +361,7 @@
     <string name="content_block_self_promo">Unbezahlt/Eigenwerbung</string>
     <string name="content_block_music_off_topic">Nicht-Musik-Abschnitt</string>
     <string name="confirm_segment_skip">Überspringe Segment \"%s\"\?</string>
+    <string name="undo_segment_skip">Überspringen von \"%s\" rückgängig machen</string>
     <string name="cancel_segment_skip">Segment nicht überspringen</string>
     <string name="msg_skipping_segment">Überspringe Segment \"%s\"…</string>
     <string name="content_block_notification_type">Benachrichtigungstyp</string>
@@ -586,7 +587,9 @@
     <string name="content_block_action_only_skip">Nur Überspringen</string>
     <string name="content_block_action_toast">Überspringen mit Benachrichtigung</string>
     <string name="content_block_action_dialog">Bestätigungsdialog anzeigen</string>
+    <string name="content_block_action_undo">Überspringen mit Rückgängig-Taste</string>
     <string name="content_block_filler">Füller/Witze</string>
+    <string name="content_block_hook">Teaser/Begrüßungen</string>
     <string name="keyboard_auto_show">Tastatur automatisch anzeigen</string>
     <string name="cancel_dialog">Abbrechen</string>
     <string name="msg_player_error_source2">URL funktioniert nicht oder falsche Geräte-Uhrzeit.\nNormalerweise ist es ein Fehler in der App.</string>
@@ -907,6 +910,19 @@
     <string name="set_stream_reminder">Stream-Erinnerung aktivieren</string>
     <string name="playback_starts_shortly">Die Wiedergabe wird automatisch gestartet, sobald der Stream bereit ist</string>
     <string name="starting_stream">Starten des Streams…</string>
+    <string name="upcoming_starts_in_time">Beginnt in %s</string>
+    <plurals name="upcoming_starts_in_hours">
+        <item quantity="one">Beginnt in %d Stunde</item>
+        <item quantity="other">Beginnt in %d Stunden</item>
+    </plurals>
+    <plurals name="upcoming_starts_in_days">
+        <item quantity="one">Beginnt in %d Tag</item>
+        <item quantity="other">Beginnt in %d Tagen</item>
+    </plurals>
+    <string name="upcoming_today_at">heute um %s</string>
+    <string name="upcoming_tomorrow_at">morgen um %s</string>
+    <string name="upcoming_date_at">%1$s um %2$s</string>
+    <string name="upcoming_starting_soon">Beginnt in Kürze</string>
     <string name="action_playlist_remove">Aus Wiedergabeliste entfernen</string>
     <string name="signin_view_title">Benutzercode wird geladen…</string>
     <string name="signin_view_description">Um sich anzumelden, geben Sie diesen Code auf Seite %s ein.\nHINWEIS: Funktioniert nur mit Firefox- oder Chrome-Browsern.</string>
@@ -1437,6 +1453,8 @@
     <string name="player_end_screen_desc">Die Videos, Playlists, Kanäle und Links, die ein Creator über das Ende eines Videos legt. Drücken Sie nach oben, um eines auszuwählen.</string>
     <string name="player_info_cards">Infokarten im Video anzeigen</string>
     <string name="player_info_cards_desc">Videos, Playlists, Kanäle und Links, die ein Creator mitten im Video einblendet, einige Sekunden oben in der Ecke. Nach oben drücken, um eines zu wählen.</string>
+    <string name="player_most_replayed">Grafik der meistwiederholten Stellen</string>
+    <string name="player_most_replayed_desc">Eine Grafik über der Suchleiste mit den Stellen des Videos, die am häufigsten erneut angesehen werden, von YouTube. Beliebte Videos haben eine.</string>
     <string name="add_remove_from_home_rows">Hinzufügen/Entfernen aus Start</string>
     <string name="add_channel_to_home">Kanal zu Start hinzufügen</string>
     <string name="remove_channel_from_home">Kanal aus Start entfernen</string>

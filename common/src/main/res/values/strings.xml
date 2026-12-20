@@ -377,6 +377,8 @@
     <string name="content_block_self_promo">Unpaid/self promotion</string>
     <string name="content_block_music_off_topic">Non-music section of clip</string>
     <string name="confirm_segment_skip">Skip segment \"%s\"\?</string>
+    <!-- The button shown for a few seconds after a SponsorBlock skip (Skip with undo button): back to where the skip began, e.g. "Undo skip \"Sponsor\"" -->
+    <string name="undo_segment_skip">Undo skip \"%s\"</string>
     <string name="cancel_segment_skip">Cancel segment skip</string>
     <string name="msg_skipping_segment">Skipping segment \"%s\"…</string>
     <string name="content_block_notification_type">Notification type</string>
@@ -622,7 +624,11 @@
     <string name="content_block_action_only_skip">Only skip</string>
     <string name="content_block_action_toast">Skip with notification</string>
     <string name="content_block_action_dialog">Show confirmation dialog</string>
+    <!-- A SponsorBlock action: skips, then a button goes back to where the skip began, for a few seconds -->
+    <string name="content_block_action_undo">Skip with undo button</string>
     <string name="content_block_filler">Off-topic (filler)</string>
+    <!-- SponsorBlock's "hook" category: a teaser of what comes later in the video, a greeting or a goodbye -->
+    <string name="content_block_hook">Hook/greetings</string>
     <string name="keyboard_auto_show">Show keyboard automatically</string>
     <string name="cancel_dialog">Cancel</string>
     <string name="msg_player_error_source2">URL isn\'t working or incorrect device time.\nUsually, it\'s a bug in the app.</string>
@@ -944,6 +950,25 @@
     <string name="set_stream_reminder">Set stream reminder</string>
     <string name="playback_starts_shortly">Playback will start automatically when the stream will be ready</string>
     <string name="starting_stream">Starting the stream…</string>
+    <!-- Before the second line of a premiere or live stream yet to start, in the player. Its last two hours counted down, e.g. "Starts in 1:23:45" -->
+    <string name="upcoming_starts_in_time">Starts in %s</string>
+    <!-- From two hours to two days before the start, e.g. "Starts in 5 hours • today at 9:15 PM" -->
+    <plurals name="upcoming_starts_in_hours">
+        <item quantity="one">Starts in %d hour</item>
+        <item quantity="other">Starts in %d hours</item>
+    </plurals>
+    <!-- Two days or more before the start, e.g. "Starts in 3 days • Tue Dec 22 at 9:15 PM" -->
+    <plurals name="upcoming_starts_in_days">
+        <item quantity="one">Starts in %d day</item>
+        <item quantity="other">Starts in %d days</item>
+    </plurals>
+    <!-- When it starts, after how far off it is, e.g. "today at 9:15 PM" -->
+    <string name="upcoming_today_at">today at %s</string>
+    <string name="upcoming_tomorrow_at">tomorrow at %s</string>
+    <!-- A day and a time, e.g. "Tue Dec 22 at 9:15 PM" -->
+    <string name="upcoming_date_at">%1$s at %2$s</string>
+    <!-- Past the time it was to start, till it does: the player plays it then -->
+    <string name="upcoming_starting_soon">Starting soon</string>
     <string name="action_playlist_remove">Remove from playlist</string>
     <string name="signin_view_title">User Code is loading…</string>
     <string name="signin_view_description">To sign-in enter this code on page %s\nNOTE. Works only with Firefox or Chrome browsers.</string>
@@ -1398,6 +1423,8 @@
     <string name="player_end_screen_desc">The videos, playlists, channels and links a creator puts over the end of a video. Press up to pick one.</string>
     <string name="player_info_cards">Show mid-video cards</string>
     <string name="player_info_cards_desc">The videos, playlists, channels and links a creator puts partway through a video, shown for a few seconds in the top corner. Press up to pick one.</string>
+    <string name="player_most_replayed">Most replayed graph</string>
+    <string name="player_most_replayed_desc">A graph over the seek bar of the parts of the video people watch again the most, from YouTube. Popular videos have one.</string>
     <plurals name="seconds">
         <item quantity="one">%s second</item>
         <item quantity="other">%s seconds</item>

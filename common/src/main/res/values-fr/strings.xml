@@ -353,6 +353,7 @@
   <string name="content_block_self_promo">Non rémunéré/autopromotion</string>
   <string name="content_block_music_off_topic">Segment non musical du clip</string>
   <string name="confirm_segment_skip">Sauter le segment \"%s\" \?</string>
+  <string name="undo_segment_skip">Annuler le saut de \"%s\"</string>
   <string name="cancel_segment_skip">Annuler le saut du segment</string>
   <string name="msg_skipping_segment">Saut du segment \"%s\"…</string>
   <string name="content_block_notification_type">Type de notification</string>
@@ -567,7 +568,9 @@
   <string name="content_block_action_only_skip">Sauter le segment</string>
   <string name="content_block_action_toast">Sauter le segment avec notification</string>
   <string name="content_block_action_dialog">Demander confirmation avant de sauter le segment</string>
+  <string name="content_block_action_undo">Sauter avec un bouton d\'annulation</string>
   <string name="content_block_filler">Hors sujet (remplissage)</string>
+  <string name="content_block_hook">Accroche/salutations</string>
   <string name="keyboard_auto_show">Afficher le clavier automatiquement</string>
   <string name="cancel_dialog">Annuler</string>
   <string name="msg_player_error_source2">La source (URL) ne fonctionne pas ou la date et l\'heure de votre appareil sont incorrectes. Il s\'agit généralement d\'un problème lié à l\'application.</string>
@@ -873,6 +876,19 @@
   <string name="set_stream_reminder">Désactiver le rappel pour cette diffusion</string>
   <string name="playback_starts_shortly">La lecture démarrera automatiquement lorsque la diffusion commencera</string>
   <string name="starting_stream">Démarrage de la diffusion…</string>
+  <string name="upcoming_starts_in_time">Commence dans %s</string>
+  <plurals name="upcoming_starts_in_hours">
+    <item quantity="one">Commence dans %d heure</item>
+    <item quantity="other">Commence dans %d heures</item>
+  </plurals>
+  <plurals name="upcoming_starts_in_days">
+    <item quantity="one">Commence dans %d jour</item>
+    <item quantity="other">Commence dans %d jours</item>
+  </plurals>
+  <string name="upcoming_today_at">aujourd\'hui à %s</string>
+  <string name="upcoming_tomorrow_at">demain à %s</string>
+  <string name="upcoming_date_at">%1$s à %2$s</string>
+  <string name="upcoming_starting_soon">Commence bientôt</string>
   <string name="action_playlist_remove">Supprimer de la playlist</string>
   <string name="signin_view_title">Le code est en cours de chargement…</string>
   <string name="signin_view_description">Pour vous connecter, entrez ce code sur la page %s. Fonctionne uniquement sur les navigateurs Firefox ou Chrome.</string>
@@ -1437,6 +1453,8 @@
     <string name="player_end_screen_desc">Les vidéos, playlists, chaînes et liens qu\'un créateur place sur la fin d\'une vidéo. Appuyez sur haut pour en choisir un.</string>
     <string name="player_info_cards">Afficher les fiches en cours de vidéo</string>
     <string name="player_info_cards_desc">Les vidéos, playlists, chaînes et liens qu\'un créateur place en cours de vidéo, affichés quelques secondes dans le coin supérieur. Appuyez sur haut pour en choisir un.</string>
+    <string name="player_most_replayed">Graphique des passages les plus revus</string>
+    <string name="player_most_replayed_desc">Un graphique au-dessus de la barre de progression des passages de la vidéo les plus revus, fourni par YouTube. Les vidéos populaires en ont un.</string>
     <string name="add_remove_from_home_rows">Ajouter/Retirer de l\'Accueil</string>
     <string name="add_channel_to_home">Ajouter la chaîne à l\'Accueil</string>
     <string name="remove_channel_from_home">Retirer la chaîne de l\'Accueil</string>

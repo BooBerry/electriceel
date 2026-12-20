@@ -365,6 +365,7 @@
     <string name="content_block_self_promo">Неаплатнае/уласнае прасоўванне</string>
     <string name="content_block_music_off_topic">Немузычны раздзел кліпа</string>
     <string name="confirm_segment_skip">Прапусціць сегмент «%s»\?</string>
+    <string name="undo_segment_skip">Адмяніць пропуск «%s»</string>
     <string name="cancel_segment_skip">Скасаваць прапусканне сегмента</string>
     <string name="msg_skipping_segment">Прапусканне сегмента «%s»…</string>
     <string name="content_block_notification_type">Тып апавяшчэння</string>
@@ -600,7 +601,9 @@
     <string name="content_block_action_only_skip">Толькі прапускаць</string>
     <string name="content_block_action_toast">Прапускаць з апавяшчэннем</string>
     <string name="content_block_action_dialog">Паказваць дыялогавае акно пацвярджэння</string>
+    <string name="content_block_action_undo">Прапускаць з кнопкай адмены</string>
     <string name="content_block_filler">Не па тэме (філер)</string>
+    <string name="content_block_hook">Зачэпка/прывітанні</string>
     <string name="keyboard_auto_show">Паказваць клавіятуру аўтаматычна</string>
     <string name="cancel_dialog">Скасаваць</string>
     <string name="msg_player_error_source2">URL-адрас не працуе або ў сістэме зададзены няправільны час.\nЗвычайна гэта памылка праграмы.</string>
@@ -927,6 +930,23 @@
     <string name="set_stream_reminder">Задаць напамін пра трансляцыю</string>
     <string name="playback_starts_shortly">Прайграванне пачнецца аўтаматычна, калі трансляцыя будзе гатовая</string>
     <string name="starting_stream">Запуск трансляцыі…</string>
+    <string name="upcoming_starts_in_time">Пачнецца праз %s</string>
+    <plurals name="upcoming_starts_in_hours">
+        <item quantity="one">Пачнецца праз %d гадзіну</item>
+        <item quantity="few">Пачнецца праз %d гадзіны</item>
+        <item quantity="many">Пачнецца праз %d гадзін</item>
+        <item quantity="other">Пачнецца праз %d гадзіны</item>
+    </plurals>
+    <plurals name="upcoming_starts_in_days">
+        <item quantity="one">Пачнецца праз %d дзень</item>
+        <item quantity="few">Пачнецца праз %d дні</item>
+        <item quantity="many">Пачнецца праз %d дзён</item>
+        <item quantity="other">Пачнецца праз %d дня</item>
+    </plurals>
+    <string name="upcoming_today_at">сёння а %s</string>
+    <string name="upcoming_tomorrow_at">заўтра а %s</string>
+    <string name="upcoming_date_at">%1$s а %2$s</string>
+    <string name="upcoming_starting_soon">Хутка пачнецца</string>
     <string name="action_playlist_remove">Выдаліць з плэй-ліста</string>
     <string name="signin_view_title">Загрузка кода карыстальніка…</string>
     <string name="signin_view_description">Каб увайсці, увядзіце гэты код на старонцы %s\nЗАЎВАГА. Працуе толькі ў браўзерах Firefox або Chrome.</string>
@@ -1374,6 +1394,8 @@
     <string name="player_end_screen_desc">Відэа, плэй-лісты, каналы і спасылкі, якія аўтар размяшчае паверх канца відэа. Націсніце ўверх, каб выбраць.</string>
     <string name="player_info_cards">Паказваць карткі ў сярэдзіне відэа</string>
     <string name="player_info_cards_desc">Відэа, плэй-лісты, каналы і спасылкі, якія аўтар дадае па ходзе відэа, на некалькі секунд у верхнім куце. Націсніце ўверх, каб выбраць.</string>
+    <string name="player_most_replayed">Графік найчасцей пераглядаемага</string>
+    <string name="player_most_replayed_desc">Графік над паласой перамоткі: якія часткі відэа людзі пераглядаюць найчасцей, ад YouTube. Ёсць у папулярных відэа.</string>
     <plurals name="seconds">
         <item quantity="one">%s секунда</item>
         <item quantity="few">%s секунды</item>

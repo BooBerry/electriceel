@@ -363,6 +363,7 @@
     <string name="content_block_self_promo">Neplătită/autopromovare</string>
     <string name="content_block_music_off_topic">Secțiune non-muzicală a clipului</string>
     <string name="confirm_segment_skip">Omiteți segmentul \"%s\"\?</string>
+    <string name="undo_segment_skip">Anulați omiterea \"%s\"</string>
     <string name="cancel_segment_skip">Anulați omiterea segmentului</string>
     <string name="msg_skipping_segment">Se omite segmentul \"%s\"…</string>
     <string name="content_block_notification_type">Tipul notificării</string>
@@ -597,7 +598,9 @@
     <string name="content_block_action_only_skip">Doar omiteți</string>
     <string name="content_block_action_toast">Omiteți cu notificarea</string>
     <string name="content_block_action_dialog">Afișați dialogul de confirmare</string>
+    <string name="content_block_action_undo">Omiteți cu buton de anulare</string>
     <string name="content_block_filler">În afara subiectului</string>
+    <string name="content_block_hook">Cârlig/salutări</string>
     <string name="keyboard_auto_show">Afișarea automată a tastaturii</string>
     <string name="cancel_dialog">Anulați</string>
     <string name="msg_player_error_source2">URL-ul nu funcționează sau ora dispozitivului este incorectă.\nDe obicei, este o eroare în aplicație.</string>
@@ -922,6 +925,21 @@
     <string name="set_stream_reminder">Memento de flux setat</string>
     <string name="playback_starts_shortly">Redarea va începe automat când fluxul va fi gata</string>
     <string name="starting_stream">Se pornește fluxul…</string>
+    <string name="upcoming_starts_in_time">Începe în %s</string>
+    <plurals name="upcoming_starts_in_hours">
+        <item quantity="one">Începe în %d oră</item>
+        <item quantity="few">Începe în %d ore</item>
+        <item quantity="other">Începe în %d de ore</item>
+    </plurals>
+    <plurals name="upcoming_starts_in_days">
+        <item quantity="one">Începe în %d zi</item>
+        <item quantity="few">Începe în %d zile</item>
+        <item quantity="other">Începe în %d de zile</item>
+    </plurals>
+    <string name="upcoming_today_at">astăzi la %s</string>
+    <string name="upcoming_tomorrow_at">mâine la %s</string>
+    <string name="upcoming_date_at">%1$s la %2$s</string>
+    <string name="upcoming_starting_soon">Începe în curând</string>
     <string name="action_playlist_remove">Elimina din lista de redare</string>
     <string name="signin_view_title">Codul utilizatorului se încarcă…</string>
     <string name="signin_view_description">Pentru a vă conecta, introduceți acest cod în pagina %s\nNOTĂ. Funcționează numai cu browserele Firefox sau Chrome.</string>
@@ -1364,6 +1382,8 @@
     <string name="player_end_screen_desc">Videoclipurile, listele de redare, canalele și linkurile pe care un creator le pune peste finalul unui videoclip. Apăsați sus pentru a alege unul.</string>
     <string name="player_info_cards">Afișați cardurile din mijlocul videoclipului</string>
     <string name="player_info_cards_desc">Videoclipurile, playlisturile, canalele și linkurile puse de un creator în timpul videoclipului, afișate câteva secunde în colțul de sus. Apăsați sus pentru a alege unul.</string>
+    <string name="player_most_replayed">Graficul celor mai revăzute momente</string>
+    <string name="player_most_replayed_desc">Un grafic deasupra barei de derulare cu părțile videoclipului pe care oamenii le revăd cel mai des, de la YouTube. Videoclipurile populare au unul.</string>
     <plurals name="seconds">
         <item quantity="one">%s secundă</item>
         <item quantity="few">%s secunde</item>

@@ -352,6 +352,7 @@
   <string name="content_block_self_promo">Neplačano/samopromocija</string>
   <string name="content_block_music_off_topic">Ne-glasbeni del posnetka</string>
   <string name="confirm_segment_skip">Preskoči odsek \"%s\"\?</string>
+  <string name="undo_segment_skip">Razveljavi preskok \"%s\"</string>
   <string name="cancel_segment_skip">Prekliči preskok odseka</string>
   <string name="msg_skipping_segment">Preskakovanje odseka \"%s\"…</string>
   <string name="content_block_notification_type">Vrsta obvestil</string>
@@ -463,6 +464,7 @@
   <string name="content_block_action_only_skip">Samo preskoči</string>
   <string name="content_block_action_toast">Preskoči z obvestilom</string>
   <string name="content_block_action_dialog">Prikaži okno za potrditev</string>
+  <string name="content_block_action_undo">Preskoči z gumbom za razveljavitev</string>
   <string name="cancel_dialog">Prekliči</string>
   <string name="finish_on_disconnect">Zaprite aplikacijo, ko odklopite telefon/tablico</string>
   <string name="play_video">Predvajaj</string>
@@ -650,6 +652,7 @@
   <string name="action_pip">PIP</string>
   <string name="action_sound_off">Izklopi zvok</string>
   <string name="content_block_filler">Ni v temi (polnilo)</string>
+  <string name="content_block_hook">Vaba/pozdravi</string>
   <string name="msg_player_error_source2">URL ne deluje ali čas naprave ni pravilen.\nNavadno gre za napako v aplikaciji.</string>
   <string name="msg_player_error_video_source">URL VIDEA ne deluje ali čas naprave ni pravilen.\nNavadno gre za napako v aplikaciji.</string>
   <string name="msg_player_error_audio_source">URL ZVOKA ne deluje ali čas naprave ni pravilen.\nNavadno gre za napako v aplikaciji.</string>
@@ -927,6 +930,23 @@
   <string name="set_stream_reminder">Nastavi opomnik za pretok</string>
   <string name="playback_starts_shortly">Predvajanje se bo samodejno začelo, ko bo pretok pripravljen</string>
   <string name="starting_stream">Zagon pretoka…</string>
+  <string name="upcoming_starts_in_time">Začne se čez %s</string>
+  <plurals name="upcoming_starts_in_hours">
+    <item quantity="one">Začne se čez %d uro</item>
+    <item quantity="two">Začne se čez %d uri</item>
+    <item quantity="few">Začne se čez %d ure</item>
+    <item quantity="other">Začne se čez %d ur</item>
+  </plurals>
+  <plurals name="upcoming_starts_in_days">
+    <item quantity="one">Začne se čez %d dan</item>
+    <item quantity="two">Začne se čez %d dni</item>
+    <item quantity="few">Začne se čez %d dni</item>
+    <item quantity="other">Začne se čez %d dni</item>
+  </plurals>
+  <string name="upcoming_today_at">danes ob %s</string>
+  <string name="upcoming_tomorrow_at">jutri ob %s</string>
+  <string name="upcoming_date_at">%1$s ob %2$s</string>
+  <string name="upcoming_starting_soon">Kmalu se začne</string>
   <string name="signin_view_title">Nalaganje uporabniške kode…</string>
   <string name="signin_view_description">Za prijavo vnesite to kodo na strani %s\nOPOMBA. Deluje samo z brskalnikoma Firefox ali Chrome.</string>
   <string name="require_checked">Zahteva »%s«</string>
@@ -1048,6 +1068,8 @@
     <string name="player_end_screen_desc">Videoposnetki, seznami predvajanja, kanali in povezave, ki jih ustvarjalec postavi čez konec videoposnetka. Pritisni gor, da izbereš enega.</string>
     <string name="player_info_cards">Prikaži kartice sredi videa</string>
     <string name="player_info_cards_desc">Videoposnetki, seznami, kanali in povezave, ki jih ustvarjalec doda sredi videa, prikazani nekaj sekund v zgornjem kotu. Pritisnite gor za izbiro.</string>
+    <string name="player_most_replayed">Graf najpogosteje znova ogledanega</string>
+    <string name="player_most_replayed_desc">Graf nad vrstico za iskanje z deli videoposnetka, ki si jih ljudje najpogosteje znova ogledajo, iz YouTuba. Priljubljeni videoposnetki ga imajo.</string>
     <string name="add_remove_from_home_rows">Dodaj/odstrani iz razdelka Domov</string>
     <string name="add_channel_to_home">Dodaj kanal v Domov</string>
     <string name="remove_channel_from_home">Odstrani kanal iz Domov</string>

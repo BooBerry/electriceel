@@ -340,6 +340,7 @@
   <string name="content_block_self_promo">Fizetetlen / önreklám</string>
   <string name="content_block_music_off_topic">A klip nem zenei része</string>
   <string name="confirm_segment_skip">Szegmens kihagyása \"%s\"\?</string>
+  <string name="undo_segment_skip">\"%s\" kihagyásának visszavonása</string>
   <string name="msg_skipping_segment">Szegmens kihagyva \"%s\"…</string>
   <string name="content_block_notification_type">Értesítés típusa</string>
   <string name="content_block_notify_none">Értesítés nélkül</string>
@@ -562,7 +563,9 @@
   <string name="content_block_action_only_skip">Kihagyás</string>
   <string name="content_block_action_toast">Kihagyás értesítéssel</string>
   <string name="content_block_action_dialog">Megerősítő párbeszédpanel megjelenítése</string>
+  <string name="content_block_action_undo">Kihagyás visszavonás gombbal</string>
   <string name="content_block_filler">Téma nélkül/Kitöltés</string>
+  <string name="content_block_hook">Figyelemfelkeltő/köszöntések</string>
   <string name="keyboard_auto_show">A billentyűzet automatikus megjelenítése</string>
   <string name="cancel_dialog">Mégsem</string>
   <string name="msg_player_error_source2">A videoforrás nem működik, vagy helytelen az idő.\nÁltalában az alkalmazással van a probléma.</string>
@@ -861,6 +864,19 @@
   <string name="set_stream_reminder">Stream emlékeztető beállítása</string>
   <string name="playback_starts_shortly">A lejátszás automatikusan elindul, amikor az adatfolyam készen áll</string>
   <string name="starting_stream">A stream indítása…</string>
+  <string name="upcoming_starts_in_time">%s múlva kezdődik</string>
+  <plurals name="upcoming_starts_in_hours">
+    <item quantity="one">%d óra múlva kezdődik</item>
+    <item quantity="other">%d óra múlva kezdődik</item>
+  </plurals>
+  <plurals name="upcoming_starts_in_days">
+    <item quantity="one">%d nap múlva kezdődik</item>
+    <item quantity="other">%d nap múlva kezdődik</item>
+  </plurals>
+  <string name="upcoming_today_at">ma %s-kor</string>
+  <string name="upcoming_tomorrow_at">holnap %s-kor</string>
+  <string name="upcoming_date_at">%1$s %2$s-kor</string>
+  <string name="upcoming_starting_soon">Hamarosan kezdődik</string>
   <string name="action_playlist_remove">Eltávolítás a videólistáról</string>
   <string name="signin_view_description">A bejelentkezéshez írja be ezt a kódot a %s oldalon \n MEGJEGYZÉS. Csak Firefox vagy Chrome böngészőkkel működik.</string>
   <string name="signin_view_title">A felhasználói kód betöltődik…</string>
@@ -1437,6 +1453,8 @@
     <string name="player_end_screen_desc">A videók, videólisták, csatornák és linkek, amelyeket egy alkotó a videó végére helyez. Nyomja meg a felfelé gombot az egyik kiválasztásához.</string>
     <string name="player_info_cards">Videó közbeni kártyák mutatása</string>
     <string name="player_info_cards_desc">A videók, listák, csatornák és hivatkozások, amelyeket egy alkotó a videó közepén elhelyez, néhány másodpercig a felső sarokban. Válasszon egyet felfelé nyomva.</string>
+    <string name="player_most_replayed">A legtöbbször újranézett részek grafikonja</string>
+    <string name="player_most_replayed_desc">Grafikon a keresősáv felett a videó azon részeiről, amelyeket a legtöbben néznek meg újra, a YouTube-tól. A népszerű videóknál van ilyen.</string>
     <string name="add_remove_from_home_rows">Hozzáadás/eltávolítás a Főoldalról</string>
     <string name="add_channel_to_home">Csatorna hozzáadása a Főoldalhoz</string>
     <string name="remove_channel_from_home">Csatorna eltávolítása a Főoldalról</string>

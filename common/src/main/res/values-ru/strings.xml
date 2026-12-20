@@ -365,6 +365,7 @@
     <string name="content_block_self_promo">Самореклама</string>
     <string name="content_block_music_off_topic">Немузыкальная секция клипа</string>
     <string name="confirm_segment_skip">Пропустить сегмент \"%s\"?</string>
+    <string name="undo_segment_skip">Отменить пропуск \"%s\"</string>
     <string name="cancel_segment_skip">Отменить пропуск сегмента</string>
     <string name="msg_skipping_segment">Пропуск сегмента \"%s\"…</string>
     <string name="content_block_notification_type">Тип уведомлений</string>
@@ -589,7 +590,9 @@
     <string name="content_block_action_only_skip">Только пропуск</string>
     <string name="content_block_action_toast">Пропуск с уведомлением</string>
     <string name="content_block_action_dialog">Диалог подтверждения</string>
+    <string name="content_block_action_undo">Пропуск с кнопкой отмены</string>
     <string name="content_block_filler">Отход от темы (оффтопик)</string>
+    <string name="content_block_hook">Зацепка/приветствия</string>
     <string name="keyboard_auto_show">Показывать клавиатуру автоматически</string>
     <string name="cancel_dialog">Отменить</string>
     <string name="msg_player_error_source2">Ссылка не работает или неправильное время на устройстве.\nСкорее всего проблема в приложении.</string>
@@ -918,6 +921,23 @@
     <string name="set_stream_reminder">Установить напоминание о трансляции</string>
     <string name="playback_starts_shortly">Воспроизведение начнется автоматически, когда трансляция будет готова</string>
     <string name="starting_stream">Трансляция началась…</string>
+    <string name="upcoming_starts_in_time">Начнётся через %s</string>
+    <plurals name="upcoming_starts_in_hours">
+        <item quantity="one">Начнётся через %d час</item>
+        <item quantity="few">Начнётся через %d часа</item>
+        <item quantity="many">Начнётся через %d часов</item>
+        <item quantity="other">Начнётся через %d часа</item>
+    </plurals>
+    <plurals name="upcoming_starts_in_days">
+        <item quantity="one">Начнётся через %d день</item>
+        <item quantity="few">Начнётся через %d дня</item>
+        <item quantity="many">Начнётся через %d дней</item>
+        <item quantity="other">Начнётся через %d дня</item>
+    </plurals>
+    <string name="upcoming_today_at">сегодня в %s</string>
+    <string name="upcoming_tomorrow_at">завтра в %s</string>
+    <string name="upcoming_date_at">%1$s в %2$s</string>
+    <string name="upcoming_starting_soon">Скоро начнётся</string>
     <string name="action_playlist_remove">Удалить из плейлиста</string>
     <!-- BEGIN Moved strings -->
     <string name="signin_view_title">Код загружается…</string>
@@ -1482,6 +1502,8 @@
     <string name="player_end_screen_desc">Видео, плейлисты, каналы и ссылки, которые автор размещает поверх конца видео. Нажмите вверх, чтобы выбрать.</string>
     <string name="player_info_cards">Показывать карточки в середине видео</string>
     <string name="player_info_cards_desc">Видео, плейлисты, каналы и ссылки, которые автор добавляет по ходу видео, на несколько секунд в верхнем углу. Нажмите вверх, чтобы выбрать.</string>
+    <string name="player_most_replayed">График самых пересматриваемых моментов</string>
+    <string name="player_most_replayed_desc">График над полосой перемотки: какие части видео пересматривают чаще всего, по данным YouTube. Есть у популярных видео.</string>
     <string name="add_remove_from_home_rows">Добавить/Удалить с Главной</string>
     <string name="add_channel_to_home">Добавить канал на Главную</string>
     <string name="remove_channel_from_home">Удалить канал с Главной</string>

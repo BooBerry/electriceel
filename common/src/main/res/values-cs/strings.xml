@@ -365,6 +365,7 @@
     <string name="content_block_self_promo">Neplacená/vlastní propagace</string>
     <string name="content_block_music_off_topic">Hudba - nehudební sekce klipu</string>
     <string name="confirm_segment_skip">Přeskočit segment \"%s\"\?</string>
+    <string name="undo_segment_skip">Vrátit přeskočení \"%s\"</string>
     <string name="cancel_segment_skip">Zrušit přeskočení segmentu</string>
     <string name="msg_skipping_segment">Přeskakuji segment \"%s\"…</string>
     <string name="content_block_notification_type">Typ oznámení</string>
@@ -593,7 +594,9 @@
     <string name="content_block_action_only_skip">Přeskakovat</string>
     <string name="content_block_action_toast">Přeskakovat s upozorněním</string>
     <string name="content_block_action_dialog">Ukaž dialog k potvrzení</string>
+    <string name="content_block_action_undo">Přeskakovat s tlačítkem Zpět</string>
     <string name="content_block_filler">Mimo téma (výplň)</string>
+    <string name="content_block_hook">Háček/pozdravy</string>
     <string name="keyboard_auto_show">Zobraz klávesnici automaticky</string>
     <string name="cancel_dialog">Zrušit</string>
     <string name="msg_player_error_source2">URL nefunguje nebo je na zařízení nesprávný čas.\nNejspíše je to bug aplikace.</string>
@@ -922,6 +925,23 @@
     <string name="set_stream_reminder">Nastavit připomenutí živého vysílání</string>
     <string name="playback_starts_shortly">Přehrávání se spustí automaticky, jakmile bude živé vysílání připraveno</string>
     <string name="starting_stream">Živé vysílání začíná…</string>
+    <string name="upcoming_starts_in_time">Začne za %s</string>
+    <plurals name="upcoming_starts_in_hours">
+        <item quantity="one">Začne za %d hodinu</item>
+        <item quantity="few">Začne za %d hodiny</item>
+        <item quantity="many">Začne za %d hodiny</item>
+        <item quantity="other">Začne za %d hodin</item>
+    </plurals>
+    <plurals name="upcoming_starts_in_days">
+        <item quantity="one">Začne za %d den</item>
+        <item quantity="few">Začne za %d dny</item>
+        <item quantity="many">Začne za %d dne</item>
+        <item quantity="other">Začne za %d dní</item>
+    </plurals>
+    <string name="upcoming_today_at">dnes v %s</string>
+    <string name="upcoming_tomorrow_at">zítra v %s</string>
+    <string name="upcoming_date_at">%1$s v %2$s</string>
+    <string name="upcoming_starting_soon">Brzy začne</string>
     <string name="action_playlist_remove">Odstranit z playlistu</string>
     <string name="signin_view_title">Uživatelský kód se načítá…</string>
     <string name="signin_view_description">Pro přihlášení zadejte tento kód na stránce %s\nPOZNÁMKA. Funguje pouze s Chrome nebo Firefox prohlížečem.</string>
@@ -1479,6 +1499,8 @@
     <string name="player_end_screen_desc">Videa, playlisty, kanály a odkazy, které autor umístí přes konec videa. Stisknutím nahoru jeden vyberete.</string>
     <string name="player_info_cards">Zobrazovat karty uprostřed videa</string>
     <string name="player_info_cards_desc">Videa, playlisty, kanály a odkazy, které autor vloží do videa, na pár sekund v horním rohu. Stiskněte nahoru a jeden vyberte.</string>
+    <string name="player_most_replayed">Graf nejčastěji přehrávaných částí</string>
+    <string name="player_most_replayed_desc">Graf nad posuvníkem s částmi videa, které si lidé nejčastěji pouštějí znovu, z YouTube. Mají ho oblíbená videa.</string>
     <string name="add_remove_from_home_rows">Přidat/Odebrat ze sekce Domů</string>
     <string name="add_channel_to_home">Přidat kanál na Domů</string>
     <string name="remove_channel_from_home">Odebrat kanál z Domů</string>

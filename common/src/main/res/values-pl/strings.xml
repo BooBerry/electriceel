@@ -359,6 +359,7 @@
   <string name="content_block_self_promo">Bezpłatna reklama/Promocja własna</string>
   <string name="content_block_music_off_topic">Część klipu nie zawierająca muzyki</string>
   <string name="confirm_segment_skip">Pomiń segment \"%s\"\?</string>
+  <string name="undo_segment_skip">Cofnij pominięcie \"%s\"</string>
   <string name="cancel_segment_skip">Anuluj pomijanie segmentu</string>
   <string name="msg_skipping_segment">Pomijanie segmentu \"%s\"…</string>
   <string name="content_block_notification_type">Typ powiadomienia</string>
@@ -585,7 +586,9 @@
   <string name="content_block_action_only_skip">Tylko pomiń</string>
   <string name="content_block_action_toast">Pomiń z powiadomieniem</string>
   <string name="content_block_action_dialog">Pokaż pole potwierdzenia</string>
+  <string name="content_block_action_undo">Pomiń z przyciskiem cofania</string>
   <string name="content_block_filler">Nie na temat (wypełniacz)</string>
+  <string name="content_block_hook">Haczyk/powitania</string>
   <string name="keyboard_auto_show">Pokaż klawiaturę automatycznie</string>
   <string name="cancel_dialog">Anuluj</string>
   <string name="msg_player_error_source2">Źródło URL nie działa lub nieprawidłowo ustawiony zegar urządzenia.\nZazwyczaj jest to wina aplikacji</string>
@@ -905,6 +908,23 @@
   <string name="set_stream_reminder">Ustaw przypomnienie o transmisji na żywo</string>
   <string name="playback_starts_shortly">Odtwarzanie rozpocznie się automatycznie, gdy strumień będzie gotowy</string>
   <string name="starting_stream">Rozpoczynam transmisję…</string>
+  <string name="upcoming_starts_in_time">Zaczyna się za %s</string>
+  <plurals name="upcoming_starts_in_hours">
+    <item quantity="one">Zaczyna się za %d godzinę</item>
+    <item quantity="few">Zaczyna się za %d godziny</item>
+    <item quantity="many">Zaczyna się za %d godzin</item>
+    <item quantity="other">Zaczyna się za %d godziny</item>
+  </plurals>
+  <plurals name="upcoming_starts_in_days">
+    <item quantity="one">Zaczyna się za %d dzień</item>
+    <item quantity="few">Zaczyna się za %d dni</item>
+    <item quantity="many">Zaczyna się za %d dni</item>
+    <item quantity="other">Zaczyna się za %d dnia</item>
+  </plurals>
+  <string name="upcoming_today_at">dziś o %s</string>
+  <string name="upcoming_tomorrow_at">jutro o %s</string>
+  <string name="upcoming_date_at">%1$s o %2$s</string>
+  <string name="upcoming_starting_soon">Zaraz się zacznie</string>
   <string name="action_playlist_remove">Usuń z listy odtwarzania</string>
   <string name="signin_view_title">Wczytuję kod użytkownika…</string>
   <string name="signin_view_description">Aby się zalogować, wprowadź podany kod na stronie %s\nUWAGA: działa tylko z przeglądarkami Firefox lub Chrome</string>
@@ -1479,6 +1499,8 @@
     <string name="player_end_screen_desc">Filmy, playlisty, kanały i linki, które twórca umieszcza na końcu filmu. Naciśnij w górę, aby wybrać jeden.</string>
     <string name="player_info_cards">Pokazuj karty w trakcie filmu</string>
     <string name="player_info_cards_desc">Filmy, playlisty, kanały i linki, które twórca dodaje w trakcie filmu, przez kilka sekund w górnym rogu. Naciśnij w górę, aby wybrać.</string>
+    <string name="player_most_replayed">Wykres najczęściej oglądanych ponownie</string>
+    <string name="player_most_replayed_desc">Wykres nad paskiem przewijania z fragmentami filmu, które ludzie najczęściej oglądają ponownie, z YouTube. Mają go popularne filmy.</string>
     <string name="add_remove_from_home_rows">Dodaj/Usuń ze strony głównej</string>
     <string name="add_channel_to_home">Dodaj kanał do Strony głównej</string>
     <string name="remove_channel_from_home">Usuń kanał ze Strony głównej</string>

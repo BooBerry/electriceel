@@ -355,6 +355,7 @@
   <string name="content_block_self_promo">Autopromoción non remunerada</string>
   <string name="content_block_music_off_topic">Sección non musical do clip</string>
   <string name="confirm_segment_skip">Omitir o segmento \"%s\"\?</string>
+  <string name="undo_segment_skip">Desfacer a omisión de \"%s\"</string>
   <string name="cancel_segment_skip">Cancelar o salto de segmento</string>
   <string name="msg_skipping_segment">Saltando o segmento \"%s\"…</string>
   <string name="content_block_notification_type">Tipo de notificación</string>
@@ -579,7 +580,9 @@
   <string name="content_block_action_only_skip">Só saltar</string>
   <string name="content_block_action_toast">Saltar con notificación</string>
   <string name="content_block_action_dialog">Amosar o diálogo de confirmación</string>
+  <string name="content_block_action_undo">Saltar con botón para desfacer</string>
   <string name="content_block_filler">Fóra de tema (recheo)</string>
+  <string name="content_block_hook">Gancho/saúdos</string>
   <string name="keyboard_auto_show">Amosa o teclado automaticamente</string>
   <string name="cancel_dialog">Cancelar</string>
   <string name="msg_player_error_source2">O URL non funciona ou a hora do dispositivo é incorrecta.\nNormalmente, é un erro na aplicación.</string>
@@ -891,6 +894,19 @@
   <string name="set_stream_reminder">Establecer un recordatorio de emisión</string>
   <string name="playback_starts_shortly">A reprodución comezará automaticamente cando a emisión estea lista</string>
   <string name="starting_stream">Comezando a emisión…</string>
+  <string name="upcoming_starts_in_time">Comeza en %s</string>
+  <plurals name="upcoming_starts_in_hours">
+    <item quantity="one">Comeza en %d hora</item>
+    <item quantity="other">Comeza en %d horas</item>
+  </plurals>
+  <plurals name="upcoming_starts_in_days">
+    <item quantity="one">Comeza en %d día</item>
+    <item quantity="other">Comeza en %d días</item>
+  </plurals>
+  <string name="upcoming_today_at">hoxe ás %s</string>
+  <string name="upcoming_tomorrow_at">mañá ás %s</string>
+  <string name="upcoming_date_at">%1$s ás %2$s</string>
+  <string name="upcoming_starting_soon">Comeza en breve</string>
   <string name="action_playlist_remove">Eliminar da lista de reprodución</string>
   <string name="signin_view_title">O código de usuario estase cargando…</string>
   <string name="signin_view_description">Para iniciar sesión, introduce este código na páxina %s\nNOTA. Funciona só cos navegadores Firefox ou Chrome.</string>
@@ -1437,6 +1453,8 @@
     <string name="player_end_screen_desc">Os vídeos, listas, canles e ligazóns que un creador pon sobre o final dun vídeo. Preme arriba para escoller un.</string>
     <string name="player_info_cards">Amosar tarxetas durante o vídeo</string>
     <string name="player_info_cards_desc">Os vídeos, listas, canles e ligazóns que un creador pon a metade do vídeo, amosados uns segundos na esquina superior. Preme arriba para escoller un.</string>
+    <string name="player_most_replayed">Gráfico do máis repetido</string>
+    <string name="player_most_replayed_desc">Un gráfico sobre a barra de busca coas partes do vídeo que a xente volve ver máis, de YouTube. Os vídeos populares teñen un.</string>
     <string name="add_remove_from_home_rows">Engadir/Eliminar de Inicio</string>
     <string name="add_channel_to_home">Engadir a canle a Inicio</string>
     <string name="remove_channel_from_home">Quitar a canle de Inicio</string>

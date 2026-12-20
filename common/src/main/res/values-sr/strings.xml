@@ -360,6 +360,7 @@
     <string name="content_block_self_promo">неплаћено/само-рекламирање</string>
     <string name="content_block_music_off_topic">не-музички део</string>
     <string name="confirm_segment_skip">Прескочити део „%s“\?</string>
+    <string name="undo_segment_skip">Опозови прескок „%s“</string>
     <string name="cancel_segment_skip">Откажи прескакање дела</string>
     <string name="msg_skipping_segment">Прескачем део „%s“…</string>
     <string name="content_block_notification_type">Врста обавештења</string>
@@ -488,6 +489,7 @@
     <string name="content_block_action_only_skip">само прескочи</string>
     <string name="content_block_action_toast">прескок уз обавештење</string>
     <string name="content_block_action_dialog">приказ дијалога за потврду</string>
+    <string name="content_block_action_undo">Прескок уз дугме за опозив</string>
     <string name="cancel_dialog">Откажи</string>
     <string name="player_seek_type">Понашање премотавања</string>
     <string name="player_seek_regular">Обично</string>
@@ -863,6 +865,7 @@
     <string name="add_remove_from_recent_playlist">Додај уклони са недавне листе</string>
     <string name="hide_settings_section">Сакриј одељак Поставке (опасно!)</string>
     <string name="content_block_filler">Ван теме (попуна)</string>
+    <string name="content_block_hook">Удица/поздрави</string>
     <string name="keyboard_auto_show">Аутоматски прикажи тастатуру</string>
     <string name="msg_player_error_source2">Видео извор не ради или време није тачно</string>
     <string name="msg_player_error_video_source">Извор за видео не ради или време није тачно.\nУглавном је грешка у апликацији.</string>
@@ -942,6 +945,21 @@
     <string name="set_stream_reminder">Укључи подсетник за емисију</string>
     <string name="playback_starts_shortly">Репродукција ће почети чим почне емитовање</string>
     <string name="starting_stream">Покрећем емисију…</string>
+    <string name="upcoming_starts_in_time">Почиње за %s</string>
+    <plurals name="upcoming_starts_in_hours">
+        <item quantity="one">Почиње за %d сат</item>
+        <item quantity="few">Почиње за %d сата</item>
+        <item quantity="other">Почиње за %d сати</item>
+    </plurals>
+    <plurals name="upcoming_starts_in_days">
+        <item quantity="one">Почиње за %d дан</item>
+        <item quantity="few">Почиње за %d дана</item>
+        <item quantity="other">Почиње за %d дана</item>
+    </plurals>
+    <string name="upcoming_today_at">данас у %s</string>
+    <string name="upcoming_tomorrow_at">сутра у %s</string>
+    <string name="upcoming_date_at">%1$s у %2$s</string>
+    <string name="upcoming_starting_soon">Ускоро почиње</string>
     <string name="signin_view_title">Кориснички код се учитава…</string>
     <string name="signin_view_description">Да се пријавите, унесите овај код на страни %s\nПАЖЊА Ради само са Фајерфокс или Хром прегледачима.</string>
     <string name="require_checked">Захтева %s</string>
@@ -1458,6 +1476,8 @@
     <string name="player_end_screen_desc">Видеи, листе, канали и линкови које аутор постави преко краја видеа. Притисните горе да изаберете један.</string>
     <string name="player_info_cards">Прикажи картице усред видеа</string>
     <string name="player_info_cards_desc">Видео снимци, листе, канали и линкови које аутор стави усред видеа, приказани неколико секунди у горњем углу. Притисните горе за избор.</string>
+    <string name="player_most_replayed">Графикон најчешће поново гледаног</string>
+    <string name="player_most_replayed_desc">Графикон изнад траке за премотавање са деловима видеа које људи најчешће поново гледају, са YouTube-а. Популарни видео снимци га имају.</string>
     <string name="add_remove_from_home_rows">Додај/уклони са Почетне</string>
     <string name="add_channel_to_home">Додај канал на Почетну</string>
     <string name="remove_channel_from_home">Уклони канал са Почетне</string>

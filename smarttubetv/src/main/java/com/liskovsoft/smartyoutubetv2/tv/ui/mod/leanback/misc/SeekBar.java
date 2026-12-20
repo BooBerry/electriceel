@@ -20,6 +20,7 @@ import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
+import android.graphics.Path;
 import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.drawable.Drawable;
@@ -28,9 +29,12 @@ import android.os.Bundle;
 import android.util.AttributeSet;
 import android.view.MotionEvent;
 import android.view.View;
+import androidx.annotation.Nullable;
 import androidx.annotation.RestrictTo;
+import androidx.core.content.ContextCompat;
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
 import androidx.leanback.R;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.SeekBarHeatmap;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.SeekBarSegment;
 
 import java.util.ArrayList;
@@ -86,6 +90,15 @@ public final class SeekBar extends View {
     private int mBarHeight;
     private int mActiveBarHeight;
     private final List<SeekBarRectangle> mSeekBarRectangles = new ArrayList<>();
+    /**
+     * How sharp the curve of the most replayed graph is between its points (a cardinal spline's): a peak dips a little on either side
+     */
+    private static final float HEATMAP_TENSION = 0.2f;
+    private final Paint mHeatmapPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Path mHeatmapPath = new Path();
+    @Nullable
+    private SeekBarHeatmap mHeatmap;
+    private int mHeatmapHeight;
 
     private AccessibilitySeekListener mAccessibilitySeekListener;
 
@@ -102,6 +115,28 @@ public final class SeekBar extends View {
                 R.dimen.lb_playback_transport_progressbar_active_bar_height);
         mActiveRadius = context.getResources().getDimensionPixelSize(
                 R.dimen.lb_playback_transport_progressbar_active_radius);
+        mHeatmapPaint.setColor(ContextCompat.getColor(context, com.liskovsoft.smartyoutubetv2.tv.R.color.player_heatmap));
+        mHeatmapHeight = context.getResources().getDimensionPixelSize(com.liskovsoft.smartyoutubetv2.tv.R.dimen.player_heatmap_height);
+    }
+
+    /**
+     * YouTube's "Most replayed" graph above the bar, from its middle (where it stays, focused or not) up, under the bar, the knob and
+     * the segments. Null takes it away.
+     */
+    public void setHeatmap(@Nullable SeekBarHeatmap heatmap) {
+        mHeatmap = heatmap;
+        calculateHeatmap();
+        invalidate();
+    }
+
+    /**
+     * Set the height in pixels of the most replayed graph's highest point above the middle of the bar. It may reach past the top of the
+     * view: its parents don't clip it.
+     */
+    public void setHeatmapHeight(int height) {
+        mHeatmapHeight = height;
+        calculateHeatmap();
+        invalidate();
     }
 
     /**
@@ -110,6 +145,7 @@ public final class SeekBar extends View {
     public void setActiveRadius(int radius) {
         mActiveRadius = radius;
         calculate();
+        calculateHeatmap();
     }
 
     /**
@@ -148,12 +184,20 @@ public final class SeekBar extends View {
     protected void onSizeChanged(final int w, final int h, final int oldw, final int oldh) {
         super.onSizeChanged(w, h, oldw, oldh);
         calculate();
+        calculateHeatmap();
     }
 
     @Override
     protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
         final int radius = isFocused() ? mActiveRadius : mBarHeight / 2;
+        // Down to the top of the bar: the bar (translucent in the modern player) doesn't show it through
+        if (mHeatmap != null && mBackgroundRect.top > getHeight() / 2f - mHeatmapHeight) {
+            canvas.save();
+            canvas.clipRect(mBackgroundRect.left, getHeight() / 2f - mHeatmapHeight, mBackgroundRect.right, mBackgroundRect.top);
+            canvas.drawPath(mHeatmapPath, mHeatmapPaint);
+            canvas.restore();
+        }
         canvas.drawRoundRect(mBackgroundRect, radius, radius, mBackgroundPaint);
         if (mSecondProgressRect.right > mSecondProgressRect.left) {
             canvas.drawRoundRect(mSecondProgressRect, radius, radius, mSecondProgressPaint);
@@ -304,6 +348,52 @@ public final class SeekBar extends View {
 
     public void setSegments(List<SeekBarSegment> segments) {
         calculateSegments(segments);
+    }
+
+    /**
+     * The outline of the most replayed graph: from the start, at the middle of the bar, through a point at the middle of each part of
+     * the video, as high as the part is watched again, to the end. Joined by a smooth curve (a cardinal spline, as YouTube draws it),
+     * filled down to the middle of the bar. Along the path of the focused knob (see #calculate): a part is under the knob seeking to it.
+     * The same whether focused or not: the graph stays where it is.
+     */
+    private void calculateHeatmap() {
+        mHeatmapPath.reset();
+
+        SeekBarHeatmap heatmap = mHeatmap;
+        int width = getWidth();
+
+        if (heatmap == null || width <= 0 || mHeatmapHeight <= 0) {
+            return;
+        }
+
+        int count = heatmap.x.length + 2;
+        float left = mActiveRadius;
+        float right = width - mActiveRadius;
+        float baseline = getHeight() / 2f;
+        float[] x = new float[count];
+        float[] y = new float[count];
+        x[0] = left;
+        y[0] = baseline;
+        x[count - 1] = right;
+        y[count - 1] = baseline;
+
+        for (int i = 0; i < heatmap.x.length; i++) {
+            x[i + 1] = left + heatmap.x[i] * (right - left);
+            y[i + 1] = baseline - heatmap.y[i] * mHeatmapHeight;
+        }
+
+        mHeatmapPath.moveTo(x[0], y[0]);
+
+        for (int i = 0; i + 1 < count; i++) {
+            int before = Math.max(0, i - 1);
+            int after = Math.min(count - 1, i + 2);
+            mHeatmapPath.cubicTo(
+                    x[i] + (x[i + 1] - x[before]) * HEATMAP_TENSION, y[i] + (y[i + 1] - y[before]) * HEATMAP_TENSION,
+                    x[i + 1] - (x[after] - x[i]) * HEATMAP_TENSION, y[i + 1] - (y[after] - y[i]) * HEATMAP_TENSION,
+                    x[i + 1], y[i + 1]);
+        }
+
+        mHeatmapPath.close();
     }
 
     private void calculateSegments(List<SeekBarSegment> segments) {

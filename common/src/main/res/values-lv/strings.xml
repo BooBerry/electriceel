@@ -362,6 +362,7 @@
     <string name="content_block_self_promo">Neapmaksāta/pašreklāma</string>
     <string name="content_block_music_off_topic">Klipa daļa bez mūzikas</string>
     <string name="confirm_segment_skip">Izlaist segmentu \"%s\"\?</string>
+    <string name="undo_segment_skip">Atsaukt \"%s\" izlaišanu</string>
     <string name="cancel_segment_skip">Atcelt segmenta izlaišanu</string>
     <string name="msg_skipping_segment">Tiek izlaists segments \"%s\"…</string>
     <string name="content_block_notification_type">Paziņojuma veids</string>
@@ -589,7 +590,9 @@
     <string name="content_block_action_only_skip">Tikai izlaist</string>
     <string name="content_block_action_toast">Izlaist ar paziņojumu</string>
     <string name="content_block_action_dialog">Rādīt apstiprinājuma dialoglodziņu</string>
+    <string name="content_block_action_undo">Izlaist ar atsaukšanas pogu</string>
     <string name="content_block_filler">Ārpus tēmas (pildviela)</string>
+    <string name="content_block_hook">Āķis/sveicieni</string>
     <string name="keyboard_auto_show">Rādīt tastatūru automātiski</string>
     <string name="cancel_dialog">Atcelt</string>
     <string name="msg_player_error_source2">URL nedarbojas vai ierīces laiks ir nepareizs.\nParasti tā ir lietotnes kļūda.</string>
@@ -914,6 +917,21 @@
     <string name="set_stream_reminder">Iestatīt straumes atgādinājumu</string>
     <string name="playback_starts_shortly">Atskaņošana sāksies automātiski, kad straume būs gatava</string>
     <string name="starting_stream">Tiek sākta straume…</string>
+    <string name="upcoming_starts_in_time">Sāksies pēc %s</string>
+    <plurals name="upcoming_starts_in_hours">
+        <item quantity="zero">Sāksies pēc %d stundām</item>
+        <item quantity="one">Sāksies pēc %d stundas</item>
+        <item quantity="other">Sāksies pēc %d stundām</item>
+    </plurals>
+    <plurals name="upcoming_starts_in_days">
+        <item quantity="zero">Sāksies pēc %d dienām</item>
+        <item quantity="one">Sāksies pēc %d dienas</item>
+        <item quantity="other">Sāksies pēc %d dienām</item>
+    </plurals>
+    <string name="upcoming_today_at">šodien plkst. %s</string>
+    <string name="upcoming_tomorrow_at">rīt plkst. %s</string>
+    <string name="upcoming_date_at">%1$s plkst. %2$s</string>
+    <string name="upcoming_starting_soon">Drīz sāksies</string>
     <string name="action_playlist_remove">Noņemt no atskaņošanas saraksta</string>
     <string name="signin_view_title">Tiek ielādēts lietotāja kods…</string>
     <string name="signin_view_description">Lai pierakstītos, ievadiet šo kodu lapā %s\nPIEZĪME. Darbojas tikai ar Firefox vai Chrome pārlūkiem.</string>
@@ -1040,6 +1058,8 @@
     <string name="player_end_screen_desc">Video, atskaņošanas saraksti, kanāli un saites, ko autors novieto pāri video beigām. Nospiediet uz augšu, lai izvēlētos vienu.</string>
     <string name="player_info_cards">Rādīt kartītes video vidū</string>
     <string name="player_info_cards_desc">Video, saraksti, kanāli un saites, ko autors ievieto video vidū, dažas sekundes augšējā stūrī. Nospiediet uz augšu, lai izvēlētos.</string>
+    <string name="player_most_replayed">Visvairāk atkārtoti skatīto daļu grafiks</string>
+    <string name="player_most_replayed_desc">Grafiks virs meklēšanas joslas ar video daļām, kuras cilvēki visvairāk skatās atkārtoti, no YouTube. Populāriem video tāds ir.</string>
     <string name="add_remove_from_home_rows">Pievienot/noņemt no Sākuma</string>
     <string name="add_channel_to_home">Pievienot kanālu sadaļai Sākums</string>
     <string name="remove_channel_from_home">Noņemt kanālu no sadaļas Sākums</string>

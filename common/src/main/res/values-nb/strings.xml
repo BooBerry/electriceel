@@ -438,6 +438,7 @@
     <string name="content_block_self_promo">Ubetalt/egenpromotering</string>
     <string name="content_block_music_off_topic">Ikke-musikkdel av klippet</string>
     <string name="confirm_segment_skip">Hoppe over segmentet «%s»?</string>
+    <string name="undo_segment_skip">Angre overhopping av «%s»</string>
     <string name="cancel_segment_skip">Avbryt hopping over segment</string>
     <string name="msg_skipping_segment">Hopper over segmentet «%s» …</string>
     <string name="content_block_notification_type">Varslingstype</string>
@@ -600,7 +601,9 @@
     <string name="content_block_action_only_skip">Hopp kun over</string>
     <string name="content_block_action_toast">Hopp over med varsling</string>
     <string name="content_block_action_dialog">Vis bekreftelsesdialog</string>
+    <string name="content_block_action_undo">Hopp over med angreknapp</string>
     <string name="content_block_filler">Utenfor tema (fyll)</string>
+    <string name="content_block_hook">Krok/hilsener</string>
     <string name="keyboard_auto_show">Vis tastatur automatisk</string>
     <string name="cancel_dialog">Avbryt</string>
     <string name="msg_player_error_source2">URL-en fungerer ikke eller enhetstiden er feil.\nVanligvis er det en feil i appen.</string>
@@ -908,6 +911,19 @@
     <string name="content_block_alt_server_desc">Aktiver dette alternativet hvis SponsorBlock nekter å fungere av ulike årsaker.</string>
     <string name="playback_starts_shortly">Avspillingen starter automatisk når strømmingen er klar</string>
     <string name="starting_stream">Starter strømming …</string>
+    <string name="upcoming_starts_in_time">Starter om %s</string>
+    <plurals name="upcoming_starts_in_hours">
+        <item quantity="one">Starter om %d time</item>
+        <item quantity="other">Starter om %d timer</item>
+    </plurals>
+    <plurals name="upcoming_starts_in_days">
+        <item quantity="one">Starter om %d dag</item>
+        <item quantity="other">Starter om %d dager</item>
+    </plurals>
+    <string name="upcoming_today_at">i dag kl. %s</string>
+    <string name="upcoming_tomorrow_at">i morgen kl. %s</string>
+    <string name="upcoming_date_at">%1$s kl. %2$s</string>
+    <string name="upcoming_starting_soon">Starter snart</string>
     <string name="action_playlist_remove">Fjern fra spilleliste</string>
     <string name="signin_view_title">Brukerkode lastes inn …</string>
     <string name="signin_view_description">For å logge inn, skriv inn denne koden på siden %s\nMERK. Fungerer kun med Firefox- eller Chrome-nettlesere.</string>
@@ -1437,6 +1453,8 @@
     <string name="player_end_screen_desc">Videoene, spillelistene, kanalene og lenkene en skaper legger over slutten av en video. Trykk opp for å velge en.</string>
     <string name="player_info_cards">Vis kort midt i videoen</string>
     <string name="player_info_cards_desc">Videoene, spillelistene, kanalene og lenkene en skaper legger inn midt i en video, vist noen sekunder i det øvre hjørnet. Trykk opp for å velge ett.</string>
+    <string name="player_most_replayed">Graf over mest gjensette deler</string>
+    <string name="player_most_replayed_desc">En graf over søkefeltet med delene av videoen folk ser på nytt mest, fra YouTube. Populære videoer har en.</string>
     <string name="add_remove_from_home_rows">Legg til/Fjern fra Startside</string>
     <string name="add_channel_to_home">Legg til kanalen på Startside</string>
     <string name="remove_channel_from_home">Fjern kanalen fra Startside</string>

@@ -353,6 +353,7 @@
   <string name="content_block_self_promo">자체 홍보 구간</string>
   <string name="content_block_music_off_topic">음악이 아닌 구간</string>
   <string name="confirm_segment_skip">구간 \"%s\"을(를) 건너뛰겠습니까\?</string>
+  <string name="undo_segment_skip">\"%s\" 건너뛰기 취소</string>
   <string name="cancel_segment_skip">구간 건너뛰기 취소</string>
   <string name="msg_skipping_segment">구간 \"%s\"을(를) 건너뛰는 중…</string>
   <string name="content_block_notification_type">알림 유형</string>
@@ -576,7 +577,9 @@
   <string name="content_block_action_only_skip">건너뛰기만</string>
   <string name="content_block_action_toast">알림과 함께 건너뛰기</string>
   <string name="content_block_action_dialog">확인 대화상자 표시</string>
+  <string name="content_block_action_undo">취소 버튼과 함께 건너뛰기</string>
   <string name="content_block_filler">주제에서 벗어남 (필터)</string>
+  <string name="content_block_hook">훅/인사</string>
   <string name="keyboard_auto_show">자동으로 키보드 표시</string>
   <string name="cancel_dialog">취소</string>
   <string name="msg_player_error_source2">동영상 소스가 작동하지 않거나 잘못된 시간</string>
@@ -884,6 +887,17 @@
   <string name="set_stream_reminder">스트리밍 알림 설정</string>
   <string name="playback_starts_shortly">스트리밍이 준비되면 재생이 자동으로 시작됩니다.</string>
   <string name="starting_stream">스트리밍 시작 중…</string>
+  <string name="upcoming_starts_in_time">%s 후 시작</string>
+  <plurals name="upcoming_starts_in_hours">
+    <item quantity="other">%d시간 후 시작</item>
+  </plurals>
+  <plurals name="upcoming_starts_in_days">
+    <item quantity="other">%d일 후 시작</item>
+  </plurals>
+  <string name="upcoming_today_at">오늘 %s</string>
+  <string name="upcoming_tomorrow_at">내일 %s</string>
+  <string name="upcoming_date_at">%1$s %2$s</string>
+  <string name="upcoming_starting_soon">곧 시작</string>
   <string name="action_playlist_remove">재생목록에서 삭제</string>
   <string name="signin_view_title">사용자 코드 불러오는 중…</string>
   <string name="signin_view_description">로그인하려면 %s페이지에 이 코드를 입력하세요.\n참고. 파이어폭스 또는 크롬 브라우저에서만 작동합니다.</string>
@@ -1416,6 +1430,8 @@
     <string name="player_end_screen_desc">크리에이터가 동영상 끝부분에 표시하는 동영상, 재생목록, 채널, 링크. 위쪽 버튼을 눌러 선택하세요.</string>
     <string name="player_info_cards">동영상 중간 카드 표시</string>
     <string name="player_info_cards_desc">크리에이터가 동영상 중간에 넣은 동영상, 재생목록, 채널, 링크를 위쪽 모서리에 몇 초 동안 표시합니다. 위를 눌러 선택하세요.</string>
+    <string name="player_most_replayed">가장 많이 다시 본 구간 그래프</string>
+    <string name="player_most_replayed_desc">탐색 바 위에 사람들이 가장 많이 다시 보는 동영상 부분을 보여 주는 그래프입니다(YouTube 제공). 인기 동영상에 있습니다.</string>
     <string name="add_remove_from_home_rows">홈에 추가/제거</string>
     <string name="add_channel_to_home">채널을 홈에 추가</string>
     <string name="remove_channel_from_home">채널을 홈에서 제거</string>

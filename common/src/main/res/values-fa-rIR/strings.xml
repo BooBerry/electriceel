@@ -348,6 +348,7 @@
   <string name="content_block_self_promo">تبلیغ شخصی/غیرپولی</string>
   <string name="content_block_music_off_topic">بخش غیرموسیقی در ویدیو</string>
   <string name="confirm_segment_skip">آیا می‌خواهید بخش%s\"\? را رد کنید</string>
+  <string name="undo_segment_skip">لغو رد کردن «%s»</string>
   <string name="cancel_segment_skip">لغو رد کردن بخش</string>
   <string name="msg_skipping_segment">در حال رد کردن بخش\"%s\"…</string>
   <string name="content_block_notification_type">نوع اعلان</string>
@@ -551,7 +552,9 @@
   <string name="content_block_action_only_skip">فقط رد کردن</string>
   <string name="content_block_action_toast">رد کردن با اعلان</string>
   <string name="content_block_action_dialog">نمایش دکمه رد کردن</string>
+  <string name="content_block_action_undo">رد کردن با دکمه لغو</string>
   <string name="content_block_filler">خارج از موضوع (پرکننده)</string>
+  <string name="content_block_hook">قلاب/خوشامدگویی</string>
   <string name="keyboard_auto_show">نمایش خودکار صفحه کلید</string>
   <string name="cancel_dialog">لغو</string>
   <string name="msg_player_error_source2">آدرس URL کار نمی‌کند یا زمان دستگاه نادرست است.\nمعمولا این یک خطای برنامه است.</string>
@@ -859,6 +862,19 @@
   <string name="set_stream_reminder">تنظیم یادآوری پخش زنده</string>
   <string name="playback_starts_shortly">پخش به طور خودکار شروع می‌شود وقتی پخش زنده آماده است</string>
   <string name="starting_stream">در حال شروع پخش زنده…</string>
+  <string name="upcoming_starts_in_time">شروع تا %s دیگر</string>
+  <plurals name="upcoming_starts_in_hours">
+    <item quantity="one">شروع تا %d ساعت دیگر</item>
+    <item quantity="other">شروع تا %d ساعت دیگر</item>
+  </plurals>
+  <plurals name="upcoming_starts_in_days">
+    <item quantity="one">شروع تا %d روز دیگر</item>
+    <item quantity="other">شروع تا %d روز دیگر</item>
+  </plurals>
+  <string name="upcoming_today_at">امروز ساعت %s</string>
+  <string name="upcoming_tomorrow_at">فردا ساعت %s</string>
+  <string name="upcoming_date_at">%1$s ساعت %2$s</string>
+  <string name="upcoming_starting_soon">به‌زودی شروع می‌شود</string>
   <string name="action_playlist_remove">حذف از فهرست پخش</string>
   <string name="signin_view_title">در حال بارگیری کد کاربر…</string>
   <string name="signin_view_description">برای ورود، این کد را در صفحه%s وارد کنید\nتوجه: فقط با مرورگر Firefox یا Chrome کار می‌کند.</string>
@@ -1437,6 +1453,8 @@
     <string name="player_end_screen_desc">ویدیوها، فهرست‌های پخش، کانال‌ها و پیوندهایی که سازنده روی پایان ویدیو می‌گذارد. برای انتخاب یکی، بالا را فشار دهید.</string>
     <string name="player_info_cards">نمایش کارت‌ها در میانه ویدیو</string>
     <string name="player_info_cards_desc">ویدیوها، فهرست‌ها، کانال‌ها و پیوندهایی که سازنده در میانه ویدیو می‌گذارد، چند ثانیه در گوشه بالا. برای انتخاب بالا را بزنید.</string>
+    <string name="player_most_replayed">نمودار بیشترین بازپخش</string>
+    <string name="player_most_replayed_desc">نموداری روی نوار پیمایش از بخش‌هایی از ویدیو که مردم بیشتر دوباره تماشا می‌کنند، از YouTube. ویدیوهای پرطرفدار آن را دارند.</string>
     <string name="add_remove_from_home_rows">افزودن/حذف از خانه</string>
     <string name="add_channel_to_home">افزودن کانال به خانه</string>
     <string name="remove_channel_from_home">حذف کانال از خانه</string>
