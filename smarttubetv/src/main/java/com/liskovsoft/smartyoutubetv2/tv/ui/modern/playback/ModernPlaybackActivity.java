@@ -34,7 +34,15 @@ public class ModernPlaybackActivity extends PlaybackActivity {
             return true;
         }
 
-        return super.dispatchKeyEvent(event);
+        boolean isTaken = super.dispatchKeyEvent(event);
+
+        // The release has clicked the view that has the focus: the move to play/pause that waited for it comes now (see
+        // ModernPlaybackFragment#postFocusPlayPause)
+        if (fragment instanceof ModernPlaybackFragment && event.getAction() == KeyEvent.ACTION_UP) {
+            ((ModernPlaybackFragment) fragment).settleFocusPlayPause();
+        }
+
+        return isTaken;
     }
 
     @Override

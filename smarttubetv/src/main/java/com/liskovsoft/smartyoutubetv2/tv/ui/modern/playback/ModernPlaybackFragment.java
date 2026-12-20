@@ -70,6 +70,11 @@ public class ModernPlaybackFragment extends PlaybackFragment {
     private boolean mFocusPlayOnShow;
     private final Runnable mEndFocusPlayOnShow = () -> mFocusPlayOnShow = false;
     /**
+     * Play/pause is still to get the focus (see postFocusPlayPause)
+     */
+    private boolean mIsFocusPlayPending;
+    private final Runnable mFocusPlayPending = this::onFocusPlayPending;
+    /**
      * After the Short's first frame, once its start is likely over: a start going on isn't fetched ahead of (see
      * VideoLoaderController#prefetchFocused)
      */
@@ -154,12 +159,12 @@ public class ModernPlaybackFragment extends PlaybackFragment {
         super.showControlsOverlay(runAnimation);
 
         // Like the reference, the controls appear with the focus on play/pause (after the key that showed them has been
-        // handled). Up is the exception: it goes to the progress bar (see dispatchNavigationKey)
+        // handled, see postFocusPlayPause). Up is the exception: it goes to the progress bar (see dispatchNavigationKey)
         if (!wasVisible && !mIsShortsMode && getView() != null) {
             mFocusPlayOnShow = true;
             getView().removeCallbacks(mEndFocusPlayOnShow);
             getView().postDelayed(mEndFocusPlayOnShow, FOCUS_PLAY_ON_SHOW_MS);
-            getView().post(this::focusPlayPause);
+            postFocusPlayPause();
         }
     }
 
@@ -168,13 +173,62 @@ public class ModernPlaybackFragment extends PlaybackFragment {
 
         if (onProgress && mFocusPlayOnShow) {
             mFocusPlayOnShow = false;
-            newFocus.post(this::focusPlayPause);
+            postFocusPlayPause();
             return;
         }
     }
 
+    /**
+     * Play/pause gets the focus a frame later, but never between the press and the release of a key: a press goes to the view
+     * that has the focus, and its release clicks that view only if it still has it. So the move comes before the next press, even
+     * one quicker than the first frame of the controls (else the OK that pauses after the one that showed them went to the
+     * progress bar, and lost its release to the move), and waits for the release of a press it would break (the OK that shows the
+     * controls and pauses: the progress bar pauses on its release). See dispatchNavigationKey and settleFocusPlayPause.
+     */
+    private void postFocusPlayPause() {
+        View root = getView();
+
+        if (root == null) {
+            return;
+        }
+
+        mIsFocusPlayPending = true;
+        root.removeCallbacks(mFocusPlayPending);
+        root.post(mFocusPlayPending);
+    }
+
+    private void onFocusPlayPending() {
+        View focus = getView() != null ? getView().findFocus() : null;
+
+        // A press of OK goes on: its release clicks this view first, then play/pause gets the focus (see settleFocusPlayPause)
+        if (focus != null && focus.isPressed()) {
+            return;
+        }
+
+        settleFocusPlayPause();
+    }
+
+    /**
+     * Play/pause gets the focus it's still to get (see postFocusPlayPause). Also after the release of every key, once the screen
+     * has handled it (see ModernPlaybackActivity#dispatchKeyEvent).
+     */
+    public void settleFocusPlayPause() {
+        if (!mIsFocusPlayPending) {
+            return;
+        }
+
+        mIsFocusPlayPending = false;
+
+        if (getView() != null) {
+            getView().removeCallbacks(mFocusPlayPending);
+        }
+
+        focusPlayPause();
+    }
+
     private void focusPlayPause() {
-        if (isSuggestionsShown()) {
+        // Hidden meanwhile: the progress bar keeps the focus, as always while they're hidden (see focusProgress)
+        if (!isControlsOverlayVisible() || isSuggestionsShown()) {
             return;
         }
 
@@ -311,7 +365,9 @@ public class ModernPlaybackFragment extends PlaybackFragment {
      * Only the press: the release goes on to the player like any other. Its controller drops a press while the release of
      * the previous one is missing (see VideoPlayerGlue#isSingleKeyDown), and the release of the up that closes the controls
      * through the top edge comes once they're hidden: consumed here, the next OK only showed the controls again instead of
-     * pausing (#78).
+     * pausing (#78).<br/>
+     * Every press, before it's handled: play/pause gets the focus the controls that just appeared are still to give it (see
+     * postFocusPlayPause).
      * @return true if consumed
      */
     public boolean dispatchNavigationKey(KeyEvent event) {
@@ -322,6 +378,12 @@ public class ModernPlaybackFragment extends PlaybackFragment {
         // From the next press on the user moves the focus: only the presenter's own move to the progress bar is taken back,
         // a quick up to the progress bar stays there (#166)
         mFocusPlayOnShow = false;
+        // The press goes where the focus will be: the OK quicker than the first frame of the controls that pauses after the one
+        // that showed them went to the progress bar, and the move to play/pause took its release. Not the repeats of a held key:
+        // the move waits for its release (see onFocusPlayPending)
+        if (event.getRepeatCount() == 0) {
+            settleFocusPlayPause();
+        }
 
         if (event.getKeyCode() == KeyEvent.KEYCODE_DPAD_UP && !isControlsOverlayVisible()
                 && !PlayerTweaksData.instance(getContext()).isQuickSkipVideosAltEnabled() && !isDpadUpNextChapter()) {
@@ -544,7 +606,9 @@ public class ModernPlaybackFragment extends PlaybackFragment {
             getView().getViewTreeObserver().removeOnGlobalLayoutListener(mStyleProgress);
             getView().getViewTreeObserver().removeOnGlobalFocusChangeListener(mFocusChanged);
             getView().removeCallbacks(mEndFocusPlayOnShow);
+            getView().removeCallbacks(mFocusPlayPending);
         }
+        mIsFocusPlayPending = false;
         Utils.removeCallbacks(mPrefetchNextShort);
         super.onDestroyView();
     }
