@@ -5397,7 +5397,9 @@ public class ErrorFixerControllerTest {
     }
 
     /**
-     * 3TKGJY3Z #4: with no network, the default engine's name that didn't resolve switched the engine to OkHttp, saved. Waited out.
+     * 3TKGJY3Z #4: with no network, the default engine's name that didn't resolve switched the engine to OkHttp, saved. Waited out: for
+     * a network to come back, its reload at the longest wait otherwise (see ErrorFixerController#getNetworkWaitMs). PEXQ65WF #1-#6: a
+     * reload at once met no network 3 s later, and recorded a second failure each night.
      */
     @Test
     public void aRequestThatCouldntConnectWithNoNetworkKeepsTheEngine() throws Exception {
@@ -5411,9 +5413,10 @@ public class ErrorFixerControllerTest {
                         new UnknownHostException("Unable to resolve host \"www.youtube.com\""), dataSpec(),
                         HttpDataSourceException.TYPE_OPEN));
 
-        assertEquals(Arrays.asList("network_wait", "reload_video"), getActions(mLog.readAll().get(0)));
+        assertEquals(Arrays.asList("network_wait", "reload_video_30s"), getActions(mLog.readAll().get(0)));
         assertEquals(PlayerTweaksData.PLAYER_DATA_SOURCE_DEFAULT, getTweaks().getPlayerDataSource());
         assertEquals(0, controller.mRestarts.size());
+        assertEquals(Collections.singletonList(30_000), controller.mReloads);
     }
 
     /**

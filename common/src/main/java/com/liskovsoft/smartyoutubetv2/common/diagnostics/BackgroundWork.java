@@ -45,6 +45,11 @@ public final class BackgroundWork {
     @Nullable
     private static String sStartedBy;
     private static long sStartedByAfterMs = -1;
+    /**
+     * When the Application's onCreate reached the diagnostics (see #install, from LastState#onProcessStart), on sClock: -1 for not yet.
+     * Its part of a cold start's "app start" (see VideoStarts#addAppStartParts).
+     */
+    private static long sAppCreatedMs = -1;
     @VisibleForTesting
     static VideoStarts.Clock sClock = SystemClock::elapsedRealtime;
     @VisibleForTesting
@@ -124,6 +129,7 @@ public final class BackgroundWork {
      */
     static void install(Context context) {
         Context app = context.getApplicationContext();
+        onApplicationCreated();
 
         UpdateChannelsTask.setRunListener(new UpdateChannelsTask.RunListener() {
             @Override
@@ -217,6 +223,34 @@ public final class BackgroundWork {
         }
     }
 
+    /**
+     * The Application's onCreate reached the diagnostics (see #install): a cold start's "app start" tells the system's part before it
+     * apart (see VideoStarts#addAppStartParts)
+     */
+    @VisibleForTesting
+    static synchronized void onApplicationCreated() {
+        sAppCreatedMs = sClock.now();
+    }
+
+    /**
+     * {when the Application's onCreate reached the diagnostics (see #install), when the process's first component ran (see
+     * #onComponent)} on sClock, each -1 when not known
+     */
+    static synchronized long[] getStartTimes() {
+        long processStart = sProcessStart.now();
+        long componentMs = sStartedByAfterMs >= 0 && processStart > 0 ? processStart + sStartedByAfterMs : -1;
+
+        return new long[]{sAppCreatedMs, componentMs};
+    }
+
+    /**
+     * The process's first component (see #onComponent), e.g. "activity SplashActivity"; null for none yet
+     */
+    @Nullable
+    static synchronized String getStartedBy() {
+        return sStartedBy;
+    }
+
     private static long[] readHeap() {
         try {
             return sHeap.read();
@@ -305,6 +339,7 @@ public final class BackgroundWork {
             sLast = null;
             sStartedBy = null;
             sStartedByAfterMs = -1;
+            sAppCreatedMs = -1;
             sClock = SystemClock::elapsedRealtime;
             sProcessStart = Process::getStartElapsedRealtime;
             sHeap = () -> {

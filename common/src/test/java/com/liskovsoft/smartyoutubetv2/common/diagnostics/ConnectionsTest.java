@@ -739,7 +739,7 @@ public class ConnectionsTest {
 
     /**
      * CVA62TES, Z16EV9TS: Cronet's "chunk, timed out" rows didn't say on which server. An opening says its server's number, as a
-     * connect's row does.
+     * connect's row does, and one that failed its host too (C07Y4AGE: 12 s hangs on "server 1", the host not told).
      */
     @Test
     public void anOpeningSaysItsServer() throws IOException {
@@ -759,7 +759,7 @@ public class ConnectionsTest {
                 // Timed out
             }
 
-            assertEquals("server 2, timed out", Connections.take(500, 10_000).get(0).detail);
+            assertEquals("server 2 " + HOST + ", timed out", Connections.take(500, 10_000).get(0).detail);
         } finally {
             FormatAttempts.resetForTesting();
             PlayerFailureLog.useForTesting(null);

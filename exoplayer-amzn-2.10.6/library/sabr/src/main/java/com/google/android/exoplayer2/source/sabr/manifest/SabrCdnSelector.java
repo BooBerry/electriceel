@@ -49,8 +49,9 @@ final class SabrCdnSelector {
         String otherUrl = candidateUrls.get(1);
         GoogleVideoHosts.Redirected redirected = GoogleVideoHosts.getRedirectEnd(firstUrl);
 
+        // Nor onto a network a stall's reload just left for its crawl (see GoogleVideoHosts#markNetworkAvoided): PEXQ65WF #18, #19
         if (redirected == null || !redirected.network.equals(GoogleVideoHosts.getNetwork(GoogleVideoHosts.getHost(otherUrl)))
-                || GoogleVideoHosts.isNetworkFailed(otherUrl)) {
+                || GoogleVideoHosts.isNetworkFailed(otherUrl) || GoogleVideoHosts.isNetworkAvoided(otherUrl)) {
             return;
         }
 

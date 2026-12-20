@@ -85,6 +85,28 @@ public class RendererWaitsTest {
     /**
      * Of a start that never played: what it still waits for
      */
+    /**
+     * 7EKQMRRX: two starts played from elsewhere than their seek, and nothing said whether the sound ran ahead of the picture. Which
+     * renderer got ready last is told.
+     */
+    @Test
+    public void whichRendererGotReadyLastIsTold() {
+        assertNull(RendererWaits.describeReadyOrder());
+
+        mNow.set(1_000);
+        RendererWaits.onReadiness(C.TRACK_TYPE_AUDIO, true);
+        // Not both ready yet
+        assertNull(RendererWaits.describeReadyOrder());
+        mNow.set(2_400);
+        RendererWaits.onReadiness(C.TRACK_TYPE_VIDEO, true);
+
+        assertEquals("video ready 1.4 s after audio", RendererWaits.describeReadyOrder());
+
+        // Another source: not known again
+        RendererWaits.onPrepare();
+        assertNull(RendererWaits.describeReadyOrder());
+    }
+
     @Test
     public void oneStillGoingSaysSo() {
         mNow.set(1_100);

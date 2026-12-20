@@ -81,6 +81,14 @@ public final class VideoStarts {
     static final long MAX_COLD_START_MS = 30_000;
     static final String STAGE_APP_START = "app start";
     /**
+     * Of a cold start's "app start" (see #addAppStartParts): the process's start till the Application's onCreate reached the diagnostics
+     * (the system's part: the process forked and bound, its content providers made), from there to the process's first component (the
+     * rest of the onCreate and the component's own start, its detail which component), and from that to the video's start
+     */
+    static final String STAGE_BEFORE_APPLICATION = "before the application";
+    static final String STAGE_FIRST_COMPONENT = "to the first component";
+    static final String STAGE_TO_VIDEO = "to the video";
+    /**
      * A moment at the start of a reload that played after one gave up (see onReload): how many reloads it took, and since when
      */
     static final String STAGE_RECOVERY = "recovery";
@@ -186,6 +194,16 @@ public final class VideoStarts {
      * Of a start: a seek cancels a load of each track at most (see MAX_SEEKS)
      */
     static final int MAX_CANCELLED_LOADS = 20;
+    /**
+     * What the player did that cancels its loads, told on a cancelled load's row when it came within CANCELLER_MS before (see
+     * #onLoadCanceller): a seek, another format selected, a source prepared (the one before's loads go), the player stopped
+     */
+    public static final String CANCELLED_BY_SEEK = "seek";
+    public static final String CANCELLED_BY_SELECTION = "format selected";
+    public static final String CANCELLED_BY_SOURCE = "source prepared";
+    public static final String CANCELLED_BY_STOP = "player stopped";
+    @VisibleForTesting
+    static final long CANCELLER_MS = 1_000;
     /**
      * A moment of the formats stage: the formats the player got were made before this start's fetch began (e.g. cached, or the ones a
      * reload took), its detail how long before, e.g. "made 11h36m ago" (see #onFormats)
@@ -411,6 +429,13 @@ public final class VideoStarts {
      */
     @VisibleForTesting
     static Clock sProcessStart = Process::getStartElapsedRealtime;
+    /**
+     * What last cancelled the player's loads, and when on sClock (see #onLoadCanceller). Under CANCELLER_LOCK.
+     */
+    private static final Object CANCELLER_LOCK = new Object();
+    @Nullable
+    private static String sCanceller;
+    private static long sCancellerMs = -1;
     @VisibleForTesting
     static FetchStageSource sFetchStages = new FetchStageSource() {
         @Override
@@ -575,6 +600,15 @@ public final class VideoStarts {
      */
     @VisibleForTesting
     static final long MIN_STUCK_LOAD_MS = 3_000;
+    /**
+     * A byte of a stuck chunk's answer this recent: it reads, it doesn't hang (see #isStuckLoadReading)
+     */
+    static final long READING_BYTE_MS = 1_000;
+    /**
+     * Of each of CHUNK_STAGES, its requests' load as LoadsInFlight tells them (see Connections#describeLoad)
+     */
+    private static final String[] CHUNK_LOADS = {"video " + Connections.LOAD_INIT_CHUNK, "audio " + Connections.LOAD_INIT_CHUNK,
+            "video " + Connections.LOAD_CHUNK, "audio " + Connections.LOAD_CHUNK};
     /**
      * When the player was prepared, in the clock's time: a load of the source before is told after it
      */
@@ -1051,7 +1085,10 @@ public final class VideoStarts {
         updateStartInProgress();
 
         if (t0 != now) {
-            sTimer.open(STAGE_APP_START, null, t0).endMs = now;
+            String startedBy = BackgroundWork.getStartedBy();
+            Group appStart = sTimer.open(STAGE_APP_START, startedBy != null ? "started by " + startedBy : null, t0);
+            appStart.endMs = now;
+            addAppStartParts(appStart, BackgroundWork.getStartTimes(), startedBy, t0, now);
         }
 
         sScheduler.cancel(sGiveUp);
@@ -1059,6 +1096,38 @@ public final class VideoStarts {
 
         if (sListener != null) {
             sListener.onStart();
+        }
+    }
+
+    /**
+     * Where a cold start's "app start" went, each part that's known, in order: before the Application's onCreate reached the diagnostics,
+     * from there to the process's first component, and from that to the video's start. PEXQ65WF 12-18T20:10:06: 14.2 s of "app start"
+     * before the video was asked for, and nothing said where.
+     *
+     * @param times {the Application's onCreate reached the diagnostics, the first component ran}, -1 for one not known (see
+     *              BackgroundWork#getStartTimes)
+     * @param startedBy the first component, e.g. "activity SplashActivity", null when not known
+     * @param t0 the process's start
+     */
+    @VisibleForTesting
+    static void addAppStartParts(Group appStart, long[] times, @Nullable String startedBy, long t0, long now) {
+        long fromMs = t0;
+        String[] names = {STAGE_BEFORE_APPLICATION, STAGE_FIRST_COMPONENT};
+        String[] details = {null, startedBy};
+
+        for (int i = 0; i < names.length && i < times.length; i++) {
+            long atMs = times[i];
+
+            if (atMs < fromMs || atMs > now) {
+                continue;
+            }
+
+            appStart.children.add(new VideoStart.Stage(names[i], details[i], 1, fromMs, atMs));
+            fromMs = atMs;
+        }
+
+        if (!appStart.children.isEmpty() && fromMs < now) {
+            appStart.children.add(new VideoStart.Stage(STAGE_TO_VIDEO, null, 1, fromMs, now));
         }
     }
 
@@ -1407,7 +1476,8 @@ public final class VideoStarts {
         String state = describeLiveState(formatInfo.isLive(), formatInfo.isLiveContent(), wasListedLive);
 
         if (!formatInfo.isLive()) {
-            return state;
+            // Not ended: one yet to start. RSYE1W4J 11:52: a premiere opened an hour before it began read "ended".
+            return "ended".equals(state) && isUpcoming(formatInfo.getStartTimestamp(), System.currentTimeMillis()) ? "upcoming" : state;
         }
 
         StringBuilder result = new StringBuilder(state);
@@ -1423,6 +1493,28 @@ public final class VideoStarts {
         }
 
         return result.toString();
+    }
+
+    /**
+     * The stream's start time (UTC, e.g. "2026-12-21T07:00:00+00:00", see MediaItemFormatInfo#getStartTimestamp) is after now: it's yet
+     * to start. False when not known.
+     */
+    @VisibleForTesting
+    static boolean isUpcoming(@Nullable String startTimestamp, long nowMs) {
+        if (startTimestamp == null || startTimestamp.length() < 20) {
+            return false;
+        }
+
+        // Its offset without its colon, as SimpleDateFormat's Z reads it: XXX is Android 7's
+        String text = startTimestamp.endsWith("Z") ? startTimestamp.substring(0, startTimestamp.length() - 1) + "+0000"
+                : startTimestamp.replaceFirst("([+-]\\d\\d):(\\d\\d)$", "$1$2");
+
+        try {
+            java.util.Date start = new java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssZ", Locale.US).parse(text);
+            return start != null && start.getTime() > nowMs;
+        } catch (java.text.ParseException | RuntimeException e) {
+            return false;
+        }
     }
 
     /**
@@ -1818,6 +1910,35 @@ public final class VideoStarts {
      *
      * @param isInit its initialization (the format's header), not its media
      */
+    /**
+     * The player did something that cancels its loads (see the CANCELLED_BY_ constants): a load cancelled within CANCELLER_MS after
+     * says so (see #onLoadCanceled). Any thread.
+     */
+    public static void onLoadCanceller(String cause) {
+        synchronized (CANCELLER_LOCK) {
+            sCanceller = cause;
+            sCancellerMs = sClock.now();
+        }
+    }
+
+    /**
+     * Of a load cancelled at endMs: e.g. "after a seek 12 ms before", "cause not known" (e.g. the player's own: an upswitch that discards
+     * what it loaded). PHWFHRH5's start fq3nH9pkJcI lost 2.5 MB with no seek, and 4B89N758's loads were cancelled ten times in four
+     * seconds, and nothing told why.
+     */
+    @VisibleForTesting
+    static String describeCanceller(long endMs) {
+        synchronized (CANCELLER_LOCK) {
+            long agoMs = endMs - sCancellerMs;
+
+            if (sCanceller == null || sCancellerMs < 0 || agoMs < 0 || agoMs > CANCELLER_MS) {
+                return "cause not known";
+            }
+
+            return "after " + (CANCELLED_BY_SEEK.equals(sCanceller) ? "a " : "") + sCanceller + " " + agoMs + " ms before";
+        }
+    }
+
     public static void onLoadCanceled(boolean isInit, boolean isVideo, boolean isAudio, long startMs, long endMs, long bytes) {
         Timer timer = getTimer();
         int chunk = chunkOf(isInit, isVideo, isAudio);
@@ -1834,7 +1955,7 @@ public final class VideoStarts {
 
         if (timer.cancelledLoads++ < MAX_CANCELLED_LOADS) {
             String load = (isVideo ? "video " : "audio ") + (isInit ? Connections.LOAD_INIT_CHUNK : Connections.LOAD_CHUNK);
-            addToBuffering(timer, STAGE_LOAD_CANCELLED, load + ", " + formatBytes(bytes), startMs, endMs);
+            addToBuffering(timer, STAGE_LOAD_CANCELLED, load + ", " + formatBytes(bytes) + ", " + describeCanceller(endMs), startMs, endMs);
         }
     }
 
@@ -1879,6 +2000,32 @@ public final class VideoStarts {
     public static boolean isOneTrackStuck() {
         return isTrackStuck(true) && sIsChunkDone[chunkOf(false, false, true)]
                 || isTrackStuck(false) && sIsChunkDone[chunkOf(false, true, false)];
+    }
+
+    /**
+     * Each chunk found stuck (see #isOneTrackStuck) is answered, and a byte of its answer came within READING_BYTE_MS: it reads (a big
+     * first segment, a slow line), it doesn't hang, and a reload throws away what it loaded for new connections (see
+     * ErrorFixerController#isStartHung). C07Y4AGE #3: the video's first chunk had opened in 331 ms and was reading (229 KB, the last
+     * byte 23 ms before) when the start was reloaded at 10 s, on a network whose connects then took 4-5 s; PEXQ65WF #7: 921 KB read in
+     * 9.4 s, the last byte 57 ms before. False with none stuck.
+     */
+    public static boolean isStuckLoadReading() {
+        long nowMs = sClock.now();
+        boolean isStuck = false;
+
+        for (int chunk = 0; chunk < CHUNK_LOADS.length; chunk++) {
+            if (!isChunkStuck(chunk, nowMs)) {
+                continue;
+            }
+
+            if (!LoadsInFlight.isReading(CHUNK_LOADS[chunk], READING_BYTE_MS)) {
+                return false;
+            }
+
+            isStuck = true;
+        }
+
+        return isStuck;
     }
 
     private static boolean isTrackStuck(boolean isVideo) {
@@ -1949,6 +2096,14 @@ public final class VideoStarts {
      * Its decoder took that long to get ready, till now
      */
     public static void onDecoder(boolean isVideo, String name, long initializationMs) {
+        onDecoder(isVideo, name, initializationMs, null);
+    }
+
+    /**
+     * @param wrongType its track's type, when the decoder doesn't take it (see DecoderTypes), e.g. "video/avc": its row says so, e.g.
+     *                  "OMX.MS.VP9.Decoder, takes no video/avc, create 27 ms, …" (MJVAAQGF #2, #4)
+     */
+    public static void onDecoder(boolean isVideo, String name, long initializationMs, @Nullable String wrongType) {
         Timer timer = getTimer();
 
         if (timer == null || timer.prepareMs < 0 || !isVideo || timer.hasVideoDecoder) {
@@ -1957,8 +2112,15 @@ public final class VideoStarts {
 
         long now = sClock.now();
         timer.hasVideoDecoder = true;
-        addToBuffering(timer, STAGE_VIDEO_DECODER, describeDecoder(name, initializationMs),
-                Math.max(timer.prepareMs, now - Math.max(0, initializationMs)), now);
+        String described = describeDecoder(name, initializationMs);
+
+        if (wrongType != null) {
+            String takesNo = "takes no " + wrongType;
+            described = described == null ? takesNo : name != null && described.startsWith(name)
+                    ? name + ", " + takesNo + described.substring(name.length()) : takesNo + ", " + described;
+        }
+
+        addToBuffering(timer, STAGE_VIDEO_DECODER, described, Math.max(timer.prepareMs, now - Math.max(0, initializationMs)), now);
     }
 
     /**
@@ -2530,7 +2692,10 @@ public final class VideoStarts {
 
             // Not where its seek sent it: a track's samples from before the position were played, or a live one's moved (KR3PR5X5 #1)
             if (positionMs >= 0 && timer.seekToMs >= 0 && Math.abs(positionMs - timer.seekToMs) >= POSITION_MOVED_MIN_MS) {
-                addToBuffering(timer, STAGE_POSITION_MOVED, describePositionMoved(positionMs, timer.seekToMs), now, now);
+                // Which renderer got ready first: whether the sound ran ahead of the picture (see RendererWaits#describeReadyOrder)
+                String readyOrder = RendererWaits.describeReadyOrder();
+                String moved = describePositionMoved(positionMs, timer.seekToMs);
+                addToBuffering(timer, STAGE_POSITION_MOVED, readyOrder != null ? moved + ", " + readyOrder : moved, now, now);
             }
         }
 
@@ -3338,6 +3503,12 @@ public final class VideoStarts {
     @VisibleForTesting
     static void resetForTesting() {
         sTimer = null;
+
+        synchronized (CANCELLER_LOCK) {
+            sCanceller = null;
+            sCancellerMs = -1;
+        }
+
         sFetchThread = null;
         sOpenStepDepth = 0;
         sPlayed.clear();

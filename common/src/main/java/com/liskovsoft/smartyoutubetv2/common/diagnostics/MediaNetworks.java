@@ -34,6 +34,12 @@ public final class MediaNetworks {
     private static final String PREFS = "media_networks";
     private static final String KEY_FAILED = "failed:";
     private static final String KEY_REDIRECTED = "redirected:";
+    private static final String KEY_LEFT = "left:";
+    /**
+     * How long a network that failed was skipped for at that failure (see GoogleVideoHosts#markNetworkFailed): a network that fails
+     * again is skipped longer, across runs too
+     */
+    private static final String KEY_SKIP = "skip:";
     /**
      * The networks kept of each, the ones told longest ago dropped past it
      */
@@ -50,6 +56,14 @@ public final class MediaNetworks {
      */
     private static final LinkedHashMap<String, Long> sFailed = new LinkedHashMap<>();
     private static final LinkedHashMap<String, Long> sRedirected = new LinkedHashMap<>();
+    /**
+     * By network, when a stall's reload last left it for its loads crawling there (see #onLeft), the longest ago first
+     */
+    private static final LinkedHashMap<String, Long> sLeft = new LinkedHashMap<>();
+    /**
+     * By network of sFailed, how long it was skipped for at that failure
+     */
+    private static final Map<String, Long> sSkipMs = new HashMap<>();
 
     private MediaNetworks() {
     }
@@ -71,8 +85,18 @@ public final class MediaNetworks {
             }
 
             @Override
+            public void onNetworkFailed(String network, long skipMs) {
+                MediaNetworks.onFailed(network, skipMs);
+            }
+
+            @Override
             public Map<String, Long> getFailedAgoMs() {
                 return MediaNetworks.getFailedAgoMs();
+            }
+
+            @Override
+            public Map<String, Long> getSkipMs() {
+                return MediaNetworks.getSkipMs();
             }
         });
         SabrStream.setRedirectListener((fromUrl, toUrl) -> {
@@ -91,6 +115,23 @@ public final class MediaNetworks {
     }
 
     /**
+     * As #onFailed(String), skipped for skipMs (see GoogleVideoHosts.Store#getSkipMs)
+     */
+    @VisibleForTesting
+    static synchronized void onFailed(@Nullable String network, long skipMs) {
+        put(sFailed, KEY_FAILED, network);
+        SharedPreferences prefs = sPrefs;
+
+        // Of a network still kept: put drops the ones told longest ago past MAX_NETWORKS
+        if (prefs == null || network == null || !sFailed.containsKey(network)) {
+            return;
+        }
+
+        sSkipMs.put(network, skipMs);
+        prefs.edit().putLong(KEY_SKIP + network, skipMs).apply();
+    }
+
+    /**
      * A SABR request to the URL was sent elsewhere now: its network's (see SabrStream.RedirectListener)
      */
     @VisibleForTesting
@@ -99,8 +140,18 @@ public final class MediaNetworks {
     }
 
     /**
+     * A stall's reload left the host's network for its loads crawling there, with the formats fetched again (see the app's
+     * VideoLoaderController#leaveCrawlingServer): told on the rows of the starts that come back to it (see #describe). PEXQ65WF #18,
+     * #19: both reloads' streams went straight back to the server left, and their rows said only "network redirected 0 s ago".
+     */
+    public static synchronized void onLeft(@Nullable String host) {
+        put(sLeft, KEY_LEFT, GoogleVideoHosts.getNetwork(host));
+    }
+
+    /**
      * Of the host's network, what it did before, e.g. "network failed 6 min ago", "network redirected 40 s ago", "network failed 2 h
-     * ago, redirected 6 min ago". Null for one with nothing kept, another server than a googlevideo one, or none known (see #init).
+     * ago, redirected 6 min ago", "network left for a crawl 20 s ago". Null for one with nothing kept, another server than a googlevideo
+     * one, or none known (see #init).
      */
     @Nullable
     public static synchronized String describe(@Nullable String host) {
@@ -114,7 +165,8 @@ public final class MediaNetworks {
         long now = sClock.now();
         Long failedMs = sFailed.get(network);
         Long redirectedMs = sRedirected.get(network);
-        List<String> parts = new ArrayList<>(2);
+        Long leftMs = sLeft.get(network);
+        List<String> parts = new ArrayList<>(3);
 
         if (failedMs != null) {
             parts.add("failed " + HostRecency.describeAgo(Math.max(0, now - failedMs)) + " ago");
@@ -122,6 +174,10 @@ public final class MediaNetworks {
 
         if (redirectedMs != null) {
             parts.add("redirected " + HostRecency.describeAgo(Math.max(0, now - redirectedMs)) + " ago");
+        }
+
+        if (leftMs != null) {
+            parts.add("left for a crawl " + HostRecency.describeAgo(Math.max(0, now - leftMs)) + " ago");
         }
 
         return parts.isEmpty() ? null : "network " + TextUtils.join(", ", parts);
@@ -143,6 +199,15 @@ public final class MediaNetworks {
     }
 
     /**
+     * Of each network of #getFailedAgoMs whose skip was kept, how long it was skipped for (see GoogleVideoHosts.Store#getSkipMs)
+     */
+    private static synchronized Map<String, Long> getSkipMs() {
+        load();
+
+        return new HashMap<>(sSkipMs);
+    }
+
+    /**
      * Under the class's lock
      */
     private static void put(LinkedHashMap<String, Long> networks, String keyPrefix, @Nullable String network) {
@@ -160,8 +225,15 @@ public final class MediaNetworks {
         Iterator<String> oldest = networks.keySet().iterator();
 
         while (networks.size() > MAX_NETWORKS && oldest.hasNext()) {
-            editor.remove(keyPrefix + oldest.next());
+            String dropped = oldest.next();
+            editor.remove(keyPrefix + dropped);
             oldest.remove();
+
+            // A failure's skip goes with it
+            if (networks == sFailed) {
+                sSkipMs.remove(dropped);
+                editor.remove(KEY_SKIP + dropped);
+            }
         }
 
         editor.apply();
@@ -182,6 +254,8 @@ public final class MediaNetworks {
         Collections.sort(entries, (a, b) -> Long.compare(toLong(a.getValue()), toLong(b.getValue())));
         sFailed.clear();
         sRedirected.clear();
+        sLeft.clear();
+        sSkipMs.clear();
 
         for (Map.Entry<String, ?> entry : entries) {
             String key = entry.getKey();
@@ -190,6 +264,10 @@ public final class MediaNetworks {
                 sFailed.put(key.substring(KEY_FAILED.length()), toLong(entry.getValue()));
             } else if (key.startsWith(KEY_REDIRECTED)) {
                 sRedirected.put(key.substring(KEY_REDIRECTED.length()), toLong(entry.getValue()));
+            } else if (key.startsWith(KEY_LEFT)) {
+                sLeft.put(key.substring(KEY_LEFT.length()), toLong(entry.getValue()));
+            } else if (key.startsWith(KEY_SKIP)) {
+                sSkipMs.put(key.substring(KEY_SKIP.length()), toLong(entry.getValue()));
             }
         }
     }
@@ -216,6 +294,8 @@ public final class MediaNetworks {
             sContext = null;
             sFailed.clear();
             sRedirected.clear();
+            sLeft.clear();
+            sSkipMs.clear();
             sClock = System::currentTimeMillis;
         }
     }

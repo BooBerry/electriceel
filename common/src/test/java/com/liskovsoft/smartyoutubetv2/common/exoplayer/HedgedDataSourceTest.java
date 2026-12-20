@@ -81,24 +81,57 @@ public class HedgedDataSourceTest {
     }
 
     /**
-     * The first, still opening, closes itself when it ends; the next request goes to another source than it
+     * The first, still opening, closes itself when it ends; the next request goes to the source that answered, which holds the host it
+     * went to (see HedgedDataSource#adoptAsPrimary), not to the first nor to a fresh one
      */
     @Test
-    public void theFirstStillOpeningIsClosedWhenItEndsAndNotUsedAgain() throws Exception {
+    public void theFirstStillOpeningIsClosedWhenItEndsAndTheNextRequestGoesToTheOneThatAnswered() throws Exception {
         CountDownLatch release = new CountDownLatch(1);
         FakeSource hung = willAnswerOn(release, 3_000);
-        willAnswerAfter(0, 3_000);
-        FakeSource next = willAnswerAfter(0, 500_000);
+        FakeSource again = willAnswerAfter(0, 3_000);
         DataSource source = HedgedDataSource.create(this::next, HEDGE_MS);
 
         source.open(INIT);
         source.close();
         source.open(MEDIA);
 
-        assertEquals(1, next.opens);
+        assertEquals(1, hung.opens);
+        assertEquals(2, again.opens);
+        assertEquals(2, mMade.size());
 
         release.countDown();
         assertTrue(hung.closed.await(2, TimeUnit.SECONDS));
+    }
+
+    /**
+     * C07Y4AGE #4, #6: the second request went to the host the first hung on, a fresh source resolving to it again. A factory that
+     * knows another host gives the second request's source (see HedgedDataSource.HedgeFactory).
+     */
+    @Test
+    public void theRequestAskedForAgainOpensOnTheFactorysHedgeSource() throws Exception {
+        FakeSource hung = willAnswerAfter(5_000, 3_000);
+        FakeSource hedge = new FakeSource(0, 3_000, null, null);
+        HedgedDataSource.HedgeFactory factory = new HedgedDataSource.HedgeFactory() {
+            @Override
+            public DataSource createDataSource() {
+                return next();
+            }
+
+            @Override
+            public DataSource createHedgeDataSource() {
+                mMade.add(hedge);
+                return hedge;
+            }
+        };
+        DataSource source = HedgedDataSource.create(factory, HEDGE_MS);
+
+        source.open(INIT);
+        byte[] buffer = new byte[16];
+        source.read(buffer, 0, buffer.length);
+
+        assertEquals(1, hung.opens);
+        assertEquals(1, hedge.opens);
+        assertEquals(1, hedge.reads);
     }
 
     /**
@@ -163,6 +196,10 @@ public class HedgedDataSourceTest {
 
         assertEquals(1, hung.listeners);
         assertEquals(0, again.listeners);
+
+        // Closed, it's the next requests' source (see HedgedDataSource#adoptAsPrimary): counted from its next request
+        source.close();
+        assertEquals(1, again.listeners);
     }
 
     /**
@@ -228,12 +265,11 @@ public class HedgedDataSourceTest {
         // Not at the hedge's time, the player still playing; once it ran out
         assertTrue(tookMs >= 150);
         assertTrue(tookMs < 2_000);
-        // Asked for twice. A third source is made and not opened: the next requests', the first still opening on its own thread (see
-        // HedgedDataSource#replacePrimaryIfOpening)
+        // Asked for twice, and no third source made: the next requests go to the one that answered once it's closed (see
+        // HedgedDataSource#adoptAsPrimary), the first still opening on its own thread
         assertEquals(1, hung.opens);
         assertEquals(1, again.opens);
-        assertEquals(3, mMade.size());
-        assertEquals(0, mMade.get(2).opens);
+        assertEquals(2, mMade.size());
         byte[] buffer = new byte[16];
         source.read(buffer, 0, buffer.length);
         assertEquals(1, again.reads);

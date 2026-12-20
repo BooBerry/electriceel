@@ -63,6 +63,28 @@ final class GoogleVideoFallback {
         return result != null ? result : url;
     }
 
+    /**
+     * As #resolve, one host further on from where this media is: the host a request asked for again goes to while the one asked first
+     * hasn't answered (see HedgedDataSource, GoogleVideoFallbackDataSource#mIsHedge). Held for the track's next requests of the same
+     * media, as a step after a failure is. What #resolve gives when there's no host further on (e.g. a POST on the fallback host).
+     * C07Y4AGE #4, #6: the second request went to the host that hung 12 s, a fresh source resolving to it as the first had, while the
+     * next host answered in 126-284 ms.
+     */
+    String resolveNext(String url, boolean isGet) {
+        String result = resolve(url, isGet);
+        int nextStep = getNextStep(url, mStep, isGet);
+
+        if (nextStep == mStep) {
+            return result;
+        }
+
+        mStep = nextStep;
+        mFailures = 0;
+        mIsBackFromRedirector = false;
+
+        return resolve(url, isGet);
+    }
+
     void onSuccess() {
         mFailures = 0;
     }

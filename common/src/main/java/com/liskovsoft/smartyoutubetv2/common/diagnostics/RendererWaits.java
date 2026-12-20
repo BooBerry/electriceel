@@ -10,6 +10,7 @@ import com.google.android.exoplayer2.C;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * When the player's video or audio renderer couldn't play from where it was (see RendererReadiness in the player): the player is ready
@@ -58,6 +59,10 @@ public final class RendererWaits {
          */
         volatile boolean isKnown;
         volatile boolean isReady;
+        /**
+         * When it last got ready since the player was prepared, -1 for not yet (see #describeReadyOrder). Under the class's lock.
+         */
+        long readyAtMs = -1;
 
         Track(String stage) {
             this.stage = stage;
@@ -88,6 +93,7 @@ public final class RendererWaits {
         track.isKnown = true;
 
         if (isReady) {
+            track.readyAtMs = nowMs;
             end(track, nowMs);
         } else if (track.open == null) {
             track.open = new Wait(nowMs);
@@ -108,7 +114,25 @@ public final class RendererWaits {
             track.waits.clear();
             track.open = null;
             track.isKnown = false;
+            track.readyAtMs = -1;
         }
+    }
+
+    /**
+     * Both renderers can play now: which got ready last, and how long after the other, e.g. "video ready 1.4 s after audio". A start that
+     * played from elsewhere than its seek (see VideoStarts#STAGE_POSITION_MOVED) says whether its sound ran ahead of its picture
+     * (7EKQMRRX: two such starts, and nothing told). Null when not both are ready, or not known.
+     */
+    @Nullable
+    static synchronized String describeReadyOrder() {
+        if (!sVideo.isReady || !sAudio.isReady || sVideo.readyAtMs < 0 || sAudio.readyAtMs < 0) {
+            return null;
+        }
+
+        long videoAfterMs = sVideo.readyAtMs - sAudio.readyAtMs;
+
+        return String.format(Locale.US, "%s ready %.1f s after %s", videoAfterMs >= 0 ? "video" : "audio", Math.abs(videoAfterMs) / 1_000f,
+                videoAfterMs >= 0 ? "audio" : "video");
     }
 
     /**

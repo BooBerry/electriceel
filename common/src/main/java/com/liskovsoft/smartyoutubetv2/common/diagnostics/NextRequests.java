@@ -61,6 +61,13 @@ public final class NextRequests {
     private static final Pattern HTML_SCRIPTS = Pattern.compile("(?is)<(script|style)\\b.*?</\\1\\s*>");
     private static final Pattern HTML_TAGS = Pattern.compile("(?s)<[^>]*>");
     private static final Pattern SPACES = Pattern.compile("\\s+");
+    /**
+     * The last /next that ended, of a play or of none: a browse row's (a pinned playlist's metadata, see the service's
+     * YouTubeMediaItemService#getMetadataObserve) isn't kept with any play, and its browse error said only "empty answer
+     * (www.youtube.com)" (7EKQMRRX #1). See BrowseErrors.
+     */
+    @Nullable
+    private static volatile Request sLast;
 
     /**
      * One /next: each time in ms, -1 for none or not known
@@ -186,8 +193,22 @@ public final class NextRequests {
         NextExchanges.setListener(exchange -> {
             // Made into text here, on the request's thread: the main thread only keeps it
             Request request = from(exchange);
+            sLast = request;
             Utils.post(() -> Plays.onNextRequest(request));
         });
+    }
+
+    /**
+     * The last /next that ended (see sLast), null for none
+     */
+    @Nullable
+    static Request getLast() {
+        return sLast;
+    }
+
+    @VisibleForTesting
+    static void setLastForTesting(@Nullable Request request) {
+        sLast = request;
     }
 
     @VisibleForTesting

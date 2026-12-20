@@ -58,6 +58,16 @@ final class HedgedDataSource implements DataSource {
     }
 
     private static final Starved PLAYER = FormatAttempts::isBuffering;
+
+    /**
+     * Its sources know where a request asked for again goes: another host than the first request's (see GoogleVideoFallbackDataSource)
+     */
+    interface HedgeFactory extends DataSource.Factory {
+        /**
+         * A source whose first request goes one host further on than one of #createDataSource would
+         */
+        DataSource createHedgeDataSource();
+    }
     private static final Starved NEVER = () -> false;
     private static final ExecutorService sExecutor = Executors.newCachedThreadPool(runnable -> {
         Thread thread = new Thread(runnable, "HedgedOpen");
@@ -81,6 +91,11 @@ final class HedgedDataSource implements DataSource {
      */
     @Nullable
     private DataSource mOpened;
+    /**
+     * The source of a request asked for again that answered while the first still opened: the primary once it's closed (see #onAnswer)
+     */
+    @Nullable
+    private DataSource mAdoptOnClose;
 
     private HedgedDataSource(DataSource.Factory factory, long hedgeAfterMs, Starved starved, boolean isMediaWatched) {
         mFactory = factory;
@@ -152,7 +167,7 @@ final class HedgedDataSource implements DataSource {
 
             if (done == null) {
                 Log.d(TAG, "No answer in %s ms or more: asking again on another connection", mHedgeAfterMs);
-                second = Attempt.start(mFactory.createDataSource(), dataSpec, finished);
+                second = Attempt.start(createHedge(), dataSpec, finished);
             }
 
             int pending = second != null ? 2 : 1;
@@ -224,8 +239,27 @@ final class HedgedDataSource implements DataSource {
         DataSource opened = mOpened;
         mOpened = null;
 
-        if (opened != null) {
-            opened.close();
+        try {
+            if (opened != null) {
+                opened.close();
+            }
+        } finally {
+            if (opened != null && opened == mAdoptOnClose) {
+                adoptAsPrimary(opened);
+            }
+        }
+    }
+
+    /**
+     * The source of the request asked for again that answered first (see #onAnswer), closed: the next requests open on it. Counted from
+     * now (its answer wasn't, see #addTransferListener): given the listeners between its requests, not in the middle of one.
+     */
+    private void adoptAsPrimary(DataSource source) {
+        mAdoptOnClose = null;
+        mPrimary = source;
+
+        for (TransferListener listener : mListeners) {
+            source.addTransferListener(listener);
         }
     }
 
@@ -238,12 +272,26 @@ final class HedgedDataSource implements DataSource {
 
         if (winner != first) {
             Log.d(TAG, "The request asked again answered first");
-            replacePrimaryIfOpening(first);
+
+            // The first still opening: its source isn't safe to use from two threads. The next requests go to the one that answered,
+            // once it's closed (see #close): it holds the host it went to (see HedgeFactory), not the one still opening.
+            if (!first.isEnded()) {
+                mAdoptOnClose = winner.source;
+            }
         }
 
         mOpened = winner.source;
 
         return winner.length;
+    }
+
+    /**
+     * The source a request asked for again opens on: on another host than the first request's when the factory knows one (see
+     * HedgeFactory). C07Y4AGE #4, #6 and 7EKQMRRX's start at 08:31: a fresh source resolved to the host the first request hung on, and
+     * the second hung there too, 12 s each, while the next host answered in 126-284 ms.
+     */
+    private DataSource createHedge() {
+        return mFactory instanceof HedgeFactory ? ((HedgeFactory) mFactory).createHedgeDataSource() : mFactory.createDataSource();
     }
 
     /**

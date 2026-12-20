@@ -89,6 +89,11 @@ public class SabrProcessor {
      */
     private final Map<Integer, MediaHeader> responseFirstHeaders = new java.util.concurrent.ConcurrentHashMap<>();
     private final FormatSelector emptySelector;
+    /**
+     * The lines of each part, segment and response are logged (see SabrStream#logDetail). Off unless asked for, read when the processor
+     * is made (a video's track): adb shell setprop log.tag.SabrProcessor D
+     */
+    private final boolean logDetail;
 
     public SabrProcessor(
             @NonNull String videoPlaybackUstreamerConfig,
@@ -118,6 +123,7 @@ public class SabrProcessor {
         isLive = false;
         this.videoId = videoId;
         this.durationMs = durationMs;
+        logDetail = android.util.Log.isLoggable(TAG, android.util.Log.DEBUG);
 
         //audioFormatSelector = audioSelection;
         //videoFormatSelector = videoSelection;
@@ -288,8 +294,10 @@ public class SabrProcessor {
             );
         }
 
-        Log.d(TAG, "Initialized Media Header %s for sequence %s. Segment: %s",
-                Utils.toLong(mediaHeader.getHeaderId()), sequenceNumber, segment);
+        if (logDetail) {
+            Log.d(TAG, "Initialized Media Header %s for sequence %s. Segment: %s",
+                    Utils.toLong(mediaHeader.getHeaderId()), sequenceNumber, segment);
+        }
 
         return result;
     }
@@ -307,7 +315,10 @@ public class SabrProcessor {
         ProcessMediaResult result = new ProcessMediaResult();
 
         if (!segment.discard) {
-            Log.d(TAG, "processMedia: part created. contentLength: %s", contentLength);
+            if (logDetail) {
+                Log.d(TAG, "processMedia: part created. contentLength: %s", contentLength);
+            }
+
             result.sabrPart = new MediaSegmentDataSabrPart(
                     segment.initializedFormat.formatSelector,
                     segment.formatId,
@@ -320,7 +331,10 @@ public class SabrProcessor {
                     segmentStartBytes
             );
         } else {
-            Log.d(TAG, "processMedia: part discarded. contentLength: %s, itag: %s", contentLength, segment.formatId.getItag());
+            if (logDetail) {
+                Log.d(TAG, "processMedia: part discarded. contentLength: %s, itag: %s", contentLength, segment.formatId.getItag());
+            }
+
             data.skipFully(contentLength);
         }
 
@@ -368,8 +382,10 @@ public class SabrProcessor {
             }
         }
 
-        Log.d(TAG, "MediaEnd for %s (sequence %s, data length = %s)",
-                segment.formatId, segment.sequenceNumber, segment.receivedDataLength);
+        if (logDetail) {
+            Log.d(TAG, "MediaEnd for %s (sequence %s, data length = %s)",
+                    segment.formatId, segment.sequenceNumber, segment.receivedDataLength);
+        }
 
         // MOD: remove. receivedDataLength != segment.contentLength
         //if (segment.contentLength != -1 && segment.receivedDataLength != segment.contentLength) {
@@ -407,7 +423,7 @@ public class SabrProcessor {
                     segment.startMs,
                     segment.durationMs
             );
-        } else {
+        } else if (logDetail) {
             Log.d(TAG, "Discarding media for %s", segment.initializedFormat.formatId);
         }
 
@@ -417,7 +433,7 @@ public class SabrProcessor {
             return result;
         }
 
-        if (segment.initializedFormat.currentSegment != null && isLive()) {
+        if (logDetail && segment.initializedFormat.currentSegment != null && isLive()) {
             Segment previousSegment = segment.initializedFormat.currentSegment;
             Log.d(TAG, "Previous segment %s for format %s " +
                     "estimated duration difference from this segment (%s): %sms",
@@ -431,8 +447,11 @@ public class SabrProcessor {
             // Segment is already consumed, do not create a new consumed range. It was probably discarded.
             // This can be expected to happen in the case of video-only, where we discard the audio track (and mark it as entirely buffered)
             // We still want to create/update consumed range for discarded media IF it is not already consumed
-            Log.d(TAG, "%s} segment %s already consumed, not creating or updating consumed range (discard=%s)",
-                    segment.formatId, segment.sequenceNumber, segment.discard);
+            if (logDetail) {
+                Log.d(TAG, "%s} segment %s already consumed, not creating or updating consumed range (discard=%s)",
+                        segment.formatId, segment.sequenceNumber, segment.discard);
+            }
+
             return result;
         }
 
@@ -491,7 +510,10 @@ public class SabrProcessor {
         ProcessFormatInitializationMetadataResult result = new ProcessFormatInitializationMetadataResult();
 
         if (formatInitMetadata.hasFormatId() && selectedFormats.containsKey(formatInitMetadata.getFormatId().toString())) {
-            Log.d(TAG, "Format %s already initialized", formatInitMetadata.getFormatId());
+            if (logDetail) {
+                Log.d(TAG, "Format %s already initialized", formatInitMetadata.getFormatId());
+            }
+
             return result;
         }
 
@@ -577,7 +599,10 @@ public class SabrProcessor {
 
     public void processNextRequestPolicy(NextRequestPolicy nextRequestPolicy) {
         this.nextRequestPolicy = nextRequestPolicy;
-        Log.d(TAG, "Registered new NextRequestPolicy: %s", nextRequestPolicy);
+
+        if (logDetail) {
+            Log.d(TAG, "Registered new NextRequestPolicy: %s", nextRequestPolicy);
+        }
     }
 
     public ProcessLiveMetadataResult processLiveMetadata(LiveMetadata liveMetadata) {

@@ -47,6 +47,12 @@ public class VideoStateController extends BasePlayerController {
      */
     private static final long LIVE_END_MS = 1_000;
     /**
+     * Within this of the end of its window, a live stream plays no faster than it's made (see restoreSpeedAndPositionIfNeeded): past
+     * LiveEdge's 20 s margin, a start that took more than a few seconds is behind that margin by its first metadata load. Farther behind
+     * (the DVR), the saved speed catches up, and is capped at the next load once it's this near.
+     */
+    private static final long LIVE_NEAR_HEAD_MS = 60_000;
+    /**
      * A live stream joined at its live position is played from the start of the segment that has it, when that's this far back at most
      * (see getLiveJoinMs): inside LiveEdge's margin behind its buffer (5 s), with room left for the time the start takes
      */
@@ -82,6 +88,11 @@ public class VideoStateController extends BasePlayerController {
      * The start has played (onPlay since onSourceChanged): before, the position is the one restorePosition placed
      */
     private boolean mIsStartPlayed;
+    /**
+     * The speed set now is the app's for this video (a live stream near its head, a music video, the live end), not the user's: it isn't
+     * saved as theirs (see onSpeedChanged)
+     */
+    private boolean mIsSpeedForced;
     private long mSleepTimerStartMs;
     /**
      * The sleep timer paused the video since the last key press (see checkSleepTimer)
@@ -422,7 +433,9 @@ public class VideoStateController extends BasePlayerController {
 
     @Override
     public void onSpeedChanged(float speed) {
-        if (getVideo() == null) {
+        // The app's own for this video (see setForcedSpeed): saved, it was the speed of every video after it. On the emulator
+        // (2026-12-20) a saved 1.75x became 1x after one live stream played at its head, and after one music video.
+        if (getVideo() == null || mIsSpeedForced) {
             return;
         }
 
@@ -852,14 +865,38 @@ public class VideoStateController extends BasePlayerController {
 
         // Speed
         if (liveEnd || isMusicVideo()) {
-            getPlayer().setSpeed(1.0f);
+            setForcedSpeed(1.0f);
         } else {
             State state = getStateService().getByVideoId(item.videoId);
             float speed = getPlayerData().getSpeed(item.channelId);
-            getPlayer().setSpeed(
-                    state != null && getPlayerData().isSpeedPerVideoEnabled() ? state.speed :
-                            getPlayerData().isAllSpeedEnabled() || item.channelId != null ? speed : 1.0f
-            );
+            float restored = state != null && getPlayerData().isSpeedPerVideoEnabled() ? state.speed :
+                    getPlayerData().isAllSpeedEnabled() || item.channelId != null ? speed : 1.0f;
+
+            // A live stream near its head (see LIVE_NEAR_HEAD_MS) plays no faster than it's made: faster, it reaches its head in seconds
+            // and stalls there, at the bitrate times the speed meanwhile. W19QGGWQ #1: a 4K60 live stream opened 15 s behind its head
+            // played at the saved 1.75x (456 of 540 frames dropped, 31.5 Mbps on a 5-12 Mbps line) and stalled 33 s behind its end; this
+            // restore runs again at each of its minute-by-minute metadata loads. Played farther behind, it keeps its speed. Not saved as
+            // the user's speed (see setForcedSpeed).
+            boolean isNearHead = item.isLive && getPlayer().getDurationMs() - getPlayer().getPositionMs() < LIVE_NEAR_HEAD_MS;
+
+            if (restored > 1.0f && isNearHead) {
+                setForcedSpeed(1.0f);
+            } else {
+                getPlayer().setSpeed(restored);
+            }
+        }
+    }
+
+    /**
+     * The player's speed for this video, the app's choice and not the user's: the speed they saved stays (see onSpeedChanged)
+     */
+    private void setForcedSpeed(float speed) {
+        mIsSpeedForced = true;
+
+        try {
+            getPlayer().setSpeed(speed);
+        } finally {
+            mIsSpeedForced = false;
         }
     }
 

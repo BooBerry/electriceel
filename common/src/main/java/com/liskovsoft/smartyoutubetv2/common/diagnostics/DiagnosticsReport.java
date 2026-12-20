@@ -28,6 +28,7 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
 import com.liskovsoft.youtubeapi.service.internal.MediaServiceData;
+import com.liskovsoft.youtubeapi.videoinfo.V2.BotChecks;
 import com.liskovsoft.youtubeapi.videoinfo.V2.WarmUps;
 
 import org.json.JSONArray;
@@ -218,7 +219,48 @@ public final class DiagnosticsReport {
             // Sent without them
         }
 
+        try {
+            // The bot checks that set clients aside (see BotChecks): a start on another client said only "TV at the bot check 2 s ago"
+            result.put("botChecks", buildBotChecks(android.os.SystemClock.elapsedRealtime(), debuggingData.isVideoIdsIncluded()));
+        } catch (JSONException | RuntimeException e) {
+            // Sent without them
+        }
+
         return result;
+    }
+
+    /**
+     * [{"agoMs", "client", "playedOn", "videoId" (when video ids are included), "status", "reason"}], the oldest first (see
+     * BotChecks#snapshot)
+     *
+     * @param nowMs elapsed realtime, as the checks' times are
+     */
+    @VisibleForTesting
+    static JSONArray buildBotChecks(long nowMs, boolean includeVideoIds) throws JSONException {
+        JSONArray checks = new JSONArray();
+
+        for (BotChecks.Check check : BotChecks.snapshot()) {
+            JSONObject item = new JSONObject();
+            item.put("agoMs", Math.max(0, nowMs - check.atMs));
+            item.put("client", check.client);
+            item.put("playedOn", check.playedOn);
+
+            if (includeVideoIds && check.videoId != null) {
+                item.put("videoId", check.videoId);
+            }
+
+            if (check.status != null) {
+                item.put("status", check.status);
+            }
+
+            if (check.reason != null) {
+                item.put("reason", Scrubber.scrub(check.reason));
+            }
+
+            checks.put(item);
+        }
+
+        return checks;
     }
 
     /**

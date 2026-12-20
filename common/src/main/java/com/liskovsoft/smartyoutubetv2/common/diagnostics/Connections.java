@@ -1739,10 +1739,12 @@ public final class Connections {
 
             if (endMs - request.startMs >= MIN_RESPONSE_MS || isFailed && endMs >= request.startMs || held != null) {
                 // Of an opening: its server's number among the video's, as a connection's row has (CVA62TES, Z16EV9TS: Cronet's
-                // "chunk, timed out" rows didn't say on which server). A response's connection has a row of its own.
+                // "chunk, timed out" rows didn't say on which server). A response's connection has a row of its own. One that failed or
+                // still waits names its server too, as the errors do: C07Y4AGE's starts at 02:14:01 and 06:17:52 hung 12 s on "server 1",
+                // and nothing said which host, nor whether the hedge's went to the same one.
                 String host = request.url != null ? Uri.parse(request.url).getHost() : null;
-                String detail = describeRequest(request.load, FormatAttempts.getHostNumber(host), request.networkHistory, request.timings,
-                        isGoing, isGoing ? null : request.failure);
+                String detail = describeRequest(request.load, FormatAttempts.getHostNumber(host), isFailed || isGoing ? host : null,
+                        request.networkHistory, request.timings, isGoing, isGoing ? null : request.failure);
                 result.add(new VideoStart.Stage(name, held == null ? detail : detail != null ? detail + ", " + held : held, 1,
                         request.startMs, held != null ? Math.min(request.bodyEndMs, toMs) : endMs));
             }
@@ -1775,12 +1777,14 @@ public final class Connections {
      * timed out". Null for nothing known.
      *
      * @param hostNumber of its server among the video's (see FormatAttempts#getHostNumber), -1 for one not known
+     * @param host its server's, after its number, e.g. "server 1 rr2---sn-p5qlsnd6.googlevideo.com"; null to leave it out. Not told
+     *             without a number (not one of the video's servers).
      * @param networkHistory what its server's media network did before (see MediaNetworks), null for nothing kept
      * @param timings where its time went (see describeTimings), null for not known
      * @param failure why its answer didn't come, e.g. "timed out", null for one that came or waits
      */
     @Nullable
-    private static String describeRequest(@Nullable String load, int hostNumber, @Nullable String networkHistory,
+    private static String describeRequest(@Nullable String load, int hostNumber, @Nullable String host, @Nullable String networkHistory,
                                           @Nullable String timings, boolean isGoing, @Nullable String failure) {
         List<String> parts = new ArrayList<>(5);
 
@@ -1789,7 +1793,7 @@ public final class Connections {
         }
 
         if (hostNumber > 0) {
-            parts.add("server " + hostNumber);
+            parts.add("server " + hostNumber + (host != null ? " " + host : ""));
         }
 
         if (networkHistory != null) {
