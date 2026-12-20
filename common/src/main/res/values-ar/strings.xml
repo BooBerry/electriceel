@@ -183,6 +183,7 @@
   <string name="wait_data_loading">الرجاء الانتظار بينما يتم تحميل البيانات …</string>
   <string name="msg_next_video_retry">تعذّر تحميل الفيديو التالي: %s. جارٍ إعادة المحاولة…</string>
   <string name="msg_next_video_failed">تعذّر تحميل الفيديو التالي: %s. اضغط التالي لإعادة المحاولة</string>
+  <string name="msg_video_data_failed">تعذّر تحميل بيانات الفيديو: %s</string>
   <string name="msg_next_video_unknown_error">لا يوجد رد</string>
   <string name="auto_frame_rate_pause">معدل الإطارات التلقائي (إيقاف عند التبديل)</string>
   <string name="auto_frame_rate_applying">تطبيق معدل الإطارات التلقائي%1$sx%2$s\@%3$s</string>

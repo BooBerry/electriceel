@@ -195,6 +195,7 @@
     <string name="wait_data_loading">Խնդրում ենք սպասել, տվյալները բեռնվում են…</string>
     <string name="msg_next_video_retry">Չհաջողվեց բեռնել հաջորդ տեսանյութը․ %s։ Նոր փորձ…</string>
     <string name="msg_next_video_failed">Չհաջողվեց բեռնել հաջորդ տեսանյութը․ %s։ Սեղմեք «Հաջորդը»՝ նորից փորձելու համար</string>
+    <string name="msg_video_data_failed">Չհաջողվեց բեռնել տեսանյութի տվյալները․ %s</string>
     <string name="msg_next_video_unknown_error">պատասխան չկա</string>
     <string name="auto_frame_rate_pause">Ավտոմատ կադրերի հաճախականություն (դադար փոխարկելիս)</string>
     <string name="auto_frame_rate_applying">Կիրառվում է ավտոմատ կադրերի հաճախականությունը %1$sx%2$s\@%3$s</string>

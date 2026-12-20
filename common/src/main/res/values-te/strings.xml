@@ -175,6 +175,7 @@
     <string name="wait_data_loading">డేటా లోడ్ అవుతున్నప్పుడు వేచి ఉండండి…</string>
     <string name="msg_next_video_retry">తదుపరి వీడియో లోడ్ కాలేదు: %s. మళ్లీ ప్రయత్నిస్తోంది…</string>
     <string name="msg_next_video_failed">తదుపరి వీడియో లోడ్ కాలేదు: %s. మళ్లీ ప్రయత్నించడానికి తదుపరి నొక్కండి</string>
+    <string name="msg_video_data_failed">వీడియో డేటా లోడ్ కాలేదు: %s</string>
     <string name="msg_next_video_unknown_error">సమాధానం లేదు</string>
     <string name="auto_frame_rate_pause">ఆటో ఫ్రేమ్ రేటు విరామం</string>
     <string name="auto_frame_rate_applying">ఆటో ఫ్రేమ్ రేటు %1$sx %2$s @ %3$s ను వర్తింపజేస్తోంది</string>

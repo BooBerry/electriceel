@@ -196,6 +196,7 @@
     <string name="wait_data_loading">データが読み込まれるまでお待ちください…</string>
     <string name="msg_next_video_retry">次の動画を読み込めません: %s。再試行しています…</string>
     <string name="msg_next_video_failed">次の動画を読み込めません: %s。もう一度試すには「次へ」を押してください</string>
+    <string name="msg_video_data_failed">動画のデータを読み込めません: %s</string>
     <string name="msg_next_video_unknown_error">応答なし</string>
     <string name="auto_frame_rate_pause">自動フレームレート (切り替え中に一時停止)</string>
     <string name="auto_frame_rate_applying">自動フレームレート %1$sx%2$s\@%3$s を適用しています</string>

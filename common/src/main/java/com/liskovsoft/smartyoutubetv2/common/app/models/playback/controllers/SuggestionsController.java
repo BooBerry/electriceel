@@ -1,5 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers;
 
+import android.content.Context;
 import android.text.TextUtils;
 import android.util.Pair;
 
@@ -14,6 +15,7 @@ import com.liskovsoft.mediaserviceinterfaces.data.DislikeData;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemMetadata;
 import com.liskovsoft.googlecommon.common.helpers.ConnectionErrors;
+import com.liskovsoft.googlecommon.common.helpers.NextExchanges;
 import com.liskovsoft.googlecommon.common.helpers.NoAnswerException;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
@@ -89,6 +91,14 @@ public class SuggestionsController extends BasePlayerController {
      */
     @VisibleForTesting
     static final long[] METADATA_RETRY_MS = {2_000, 5_000, 15_000};
+    /**
+     * In place of METADATA_RETRY_MS after a load refused as automated queries (Google's "Sorry" page, see
+     * NextExchanges#REFUSED_AS_AUTOMATED). ECARW981 2026-12-19 (a VPN): 114 of 117 /next refused in 70 min, each held 5-10 s, and a
+     * round of METADATA_RETRY_MS kept the end of each video waiting 84 s for an answer that never came. One is kept: PEXG2QKG had a
+     * plain retry 11 s after a refusal pass.
+     */
+    @VisibleForTesting
+    static final long[] METADATA_RETRY_REFUSED_MS = {15_000};
     /**
      * Of the last load of the metadata (see loadSuggestions): going on, failed or asked again soon
      */
@@ -398,6 +408,27 @@ public class SuggestionsController extends BasePlayerController {
         return video != null && Helpers.equals(video.videoId, mMetadataVideoId) ? mMetadataError : null;
     }
 
+    /**
+     * Tells why an action that needs the metadata of the video playing (its comments, its description, ...) can't be done yet: why its
+     * load failed, with the host of the server it failed with (see getMetadataError), else that it's loading. "Please wait while data is
+     * loading…" alone was said for good while every load of it was refused (ECARW981, electriceel#228).
+     *
+     * @param controller the player's, null when there's none: it's loading
+     */
+    public static void showNoMetadataMessage(@Nullable Context context, @Nullable SuggestionsController controller) {
+        if (context == null) {
+            return;
+        }
+
+        String error = controller != null ? controller.getMetadataError() : null;
+
+        if (error != null) {
+            MessageHelpers.showLongMessage(context, context.getString(R.string.msg_video_data_failed, error));
+        } else {
+            MessageHelpers.showMessage(context, R.string.wait_data_loading);
+        }
+    }
+
     private boolean isMetadataLoading(Video video) {
         return mIsMetadataLoading && Helpers.equals(video.videoId, mMetadataVideoId);
     }
@@ -479,12 +510,29 @@ public class SuggestionsController extends BasePlayerController {
         mMetadataError = reason;
         Plays.onMetadataDone(video.videoId, Plays.METADATA_FAILED, reason);
 
-        if (mMetadataFailures < METADATA_RETRY_MS.length) {
+        long[] retryMs = isRefusedAsAutomated(reason) ? METADATA_RETRY_REFUSED_MS : METADATA_RETRY_MS;
+
+        if (mMetadataFailures < retryMs.length) {
             mIsMetadataRetryDue = true;
-            Utils.postDelayed(mRetryMetadata, METADATA_RETRY_MS[mMetadataFailures]);
+            Utils.postDelayed(mRetryMetadata, retryMs[mMetadataFailures]);
         }
 
         mMetadataFailures++;
+
+        // The buttons that work without it (the rating, Subscribe) are let work, and show what the app knows
+        PlayerUIController uiController = getController(PlayerUIController.class);
+
+        if (uiController != null) {
+            uiController.onMetadataFailed(video);
+        }
+    }
+
+    /**
+     * Google's "Sorry... automated queries" page (see NextExchanges#REFUSED_AS_AUTOMATED), as describeMetadataError says it: e.g.
+     * "HTTP 403 automated queries (www.youtube.com)"
+     */
+    private static boolean isRefusedAsAutomated(@Nullable String reason) {
+        return reason != null && reason.contains(NextExchanges.REFUSED_AS_AUTOMATED);
     }
 
     /**

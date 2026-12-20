@@ -186,6 +186,7 @@
   <string name="wait_data_loading">資料正在讀取中，請稍候…</string>
   <string name="msg_next_video_retry">無法載入下一部影片：%s。正在重試…</string>
   <string name="msg_next_video_failed">無法載入下一部影片：%s。按「下一部」即可重試</string>
+  <string name="msg_video_data_failed">無法載入影片資料：%s</string>
   <string name="msg_next_video_unknown_error">沒有回應</string>
   <string name="auto_frame_rate_pause">暫停自動畫面更新率切換</string>
   <string name="auto_frame_rate_applying">套用自動畫面更新率 %1$sx%2$s\@%3$s</string>

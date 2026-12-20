@@ -192,6 +192,7 @@
   <string name="wait_data_loading">Bezig met laden van gegevens…</string>
   <string name="msg_next_video_retry">Kan de volgende video niet laden: %s. Opnieuw proberen…</string>
   <string name="msg_next_video_failed">Kan de volgende video niet laden: %s. Druk op Volgende om het opnieuw te proberen</string>
+  <string name="msg_video_data_failed">Kan de gegevens van de video niet laden: %s</string>
   <string name="msg_next_video_unknown_error">geen antwoord</string>
   <string name="auto_frame_rate_pause">Automatische framerate (pauze)</string>
   <string name="auto_frame_rate_applying">Bezig met toepassen van automatische framerate \‘%1$sx%2$s\@%3$s\’</string>

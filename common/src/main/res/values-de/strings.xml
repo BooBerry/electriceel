@@ -196,6 +196,7 @@
     <string name="wait_data_loading">Bitte warten, während die Daten geladen werden…</string>
     <string name="msg_next_video_retry">Das nächste Video kann nicht geladen werden: %s. Neuer Versuch…</string>
     <string name="msg_next_video_failed">Das nächste Video kann nicht geladen werden: %s. Drücken Sie „Weiter“, um es erneut zu versuchen</string>
+    <string name="msg_video_data_failed">Die Daten des Videos können nicht geladen werden: %s</string>
     <string name="msg_next_video_unknown_error">keine Antwort</string>
     <string name="auto_frame_rate_pause">Automatische Bildrate (Pause beim Umschalten)</string>
     <string name="auto_frame_rate_applying">Automatische Bildrate wird angewendet %1$sx%2$s\@%3$s</string>

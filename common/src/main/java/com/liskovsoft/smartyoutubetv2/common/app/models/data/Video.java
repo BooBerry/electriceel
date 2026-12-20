@@ -476,7 +476,8 @@ public final class Video {
     }
 
     public int getPositionInsideGroup() {
-        return getGroup() != null && !getGroup().isEmpty() ? getGroup().getVideos().indexOf(this) : -1;
+        VideoGroup group = getGroup(); // read once: a weak reference, cleared between two reads it threw an NPE
+        return group != null && !group.isEmpty() ? group.getVideos().indexOf(this) : -1;
     }
 
     private String extractAuthor(CharSequence secondTitle) {
@@ -743,7 +744,8 @@ public final class Video {
     }
 
     public String getGroupTitle() {
-        return getGroup() != null ? getGroup().getTitle() : null;
+        VideoGroup group = getGroup(); // read once: a weak reference
+        return group != null ? group.getTitle() : null;
     }
 
     /**
@@ -755,7 +757,8 @@ public final class Video {
     }
 
     public String getNextPageKey() {
-        return getGroup() != null ? getGroup().getNextPageKey() : null;
+        VideoGroup group = getGroup(); // read once: a weak reference
+        return group != null ? group.getNextPageKey() : null;
     }
 
     public String getBackgroundUrl() {
@@ -763,12 +766,14 @@ public final class Video {
     }
 
     public boolean belongsToSameAuthorGroup() {
-        if (getGroup() == null || getGroup().getSize() < 2) {
+        VideoGroup group = getGroup(); // read once: a weak reference
+
+        if (group == null || group.getSize() < 2) {
             return false;
         }
 
-        Video first = getGroup().get(0);
-        Video last = getGroup().get(getGroup().getSize() - 1);
+        Video first = group.get(0);
+        Video last = group.get(group.getSize() - 1);
 
         String author1 = extractAuthor(first.getSecondTitle());
         String author2 = extractAuthor(last.getSecondTitle());
@@ -777,12 +782,14 @@ public final class Video {
     }
 
     public boolean belongsToSamePlaylistGroup() {
-        if (getGroup() == null || getGroup().getSize() < 2) {
+        VideoGroup group = getGroup(); // read once: a weak reference
+
+        if (group == null || group.getSize() < 2) {
             return false;
         }
 
         // Some items may not have a playlistId (e.g. movies)
-        List<Video> filtered = Helpers.filter(getGroup().getVideos(), item -> item.getPlaylistId() != null || item.playlistParams != null, 2);
+        List<Video> filtered = Helpers.filter(group.getVideos(), item -> item.getPlaylistId() != null || item.playlistParams != null, 2);
 
         if (filtered == null || filtered.size() < 2) {
             return false;
@@ -798,11 +805,13 @@ public final class Video {
     }
 
     private boolean checkAllVideosHasPlaylist() {
-        if (getGroup() == null || getGroup().getSize() < 2) {
+        VideoGroup group = getGroup(); // read once: a weak reference
+
+        if (group == null || group.getSize() < 2) {
             return false;
         }
 
-        return playlistId != null && getGroup().get(0).playlistId != null && getGroup().get(1).playlistId != null && getGroup().get(getGroup().getSize() - 1).playlistId != null;
+        return playlistId != null && group.get(0).playlistId != null && group.get(1).playlistId != null && group.get(group.getSize() - 1).playlistId != null;
     }
 
     public boolean belongsToHome() {
@@ -813,7 +822,8 @@ public final class Video {
      * Home and the sections loaded by the same API, which get the Home feedback ("Not interested", "Don't recommend channel")
      */
     public boolean belongsToHomeLikeSection() {
-        return getGroup() != null && isHomeLikeType(getGroup().getType());
+        VideoGroup group = getGroup(); // read once: a weak reference
+        return group != null && isHomeLikeType(group.getType());
     }
 
     /**
@@ -919,11 +929,13 @@ public final class Video {
     }
 
     private boolean belongsToGroup(int groupId) {
-        return getGroup() != null && getGroup().getType() == groupId;
+        VideoGroup group = getGroup(); // read once: a weak reference
+        return group != null && group.getType() == groupId;
     }
 
     public boolean belongsToSection() {
-        return getGroup() != null && getGroup().getSection() != null;
+        VideoGroup group = getGroup(); // read once: a weak reference
+        return group != null && group.getSection() != null;
     }
 
     public void sync(Video video) {

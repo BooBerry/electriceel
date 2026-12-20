@@ -853,7 +853,7 @@ public class VideoLoaderController extends BasePlayerController {
 
     /**
      * Waiting for the next video (see waitMetadataSync): opened once its metadata says what it is, waited for while a load of it goes on
-     * or is due, the user told why when none is (asked again till it gave up, see SuggestionsController#METADATA_RETRY_MS)
+     * or is due, the user told why when none is (asked again till it gave up, see SuggestionsController#onMetadataFailed)
      */
     private void pollNextVideo() {
         Video current = getVideo();

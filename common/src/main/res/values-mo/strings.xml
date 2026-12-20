@@ -196,6 +196,7 @@
     <string name="wait_data_loading">Vă rugăm să așteptați până ce se încarcă datele…</string>
     <string name="msg_next_video_retry">Nu se poate încărca videoclipul următor: %s. Se încearcă din nou…</string>
     <string name="msg_next_video_failed">Nu se poate încărca videoclipul următor: %s. Apăsați Următorul pentru a încerca din nou</string>
+    <string name="msg_video_data_failed">Nu se pot încărca datele videoclipului: %s</string>
     <string name="msg_next_video_unknown_error">niciun răspuns</string>
     <string name="auto_frame_rate_pause">Rată Auto de Cadre (pauză la comutare)</string>
     <string name="auto_frame_rate_applying">Aplicați rata auto de cadre %1$sx%2$s\@%3$s</string>

@@ -196,6 +196,7 @@
   <string name="wait_data_loading">Vänta medan data läses in …</string>
   <string name="msg_next_video_retry">Kan inte läsa in nästa video: %s. Försöker igen…</string>
   <string name="msg_next_video_failed">Kan inte läsa in nästa video: %s. Tryck på Nästa för att försöka igen</string>
+  <string name="msg_video_data_failed">Kan inte läsa in videons data: %s</string>
   <string name="msg_next_video_unknown_error">inget svar</string>
   <string name="auto_frame_rate_pause">Automatisk bildfrekvens (paus vid växling)</string>
   <string name="auto_frame_rate_applying">Tillämpar automatisk bildfrekvens %1$sx%2$s\@%3$s</string>

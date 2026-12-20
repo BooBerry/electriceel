@@ -190,6 +190,7 @@
   <string name="wait_data_loading">데이터 로드 중…</string>
   <string name="msg_next_video_retry">다음 동영상을 불러올 수 없습니다: %s. 다시 시도하는 중…</string>
   <string name="msg_next_video_failed">다음 동영상을 불러올 수 없습니다: %s. 다시 시도하려면 다음을 누르세요</string>
+  <string name="msg_video_data_failed">동영상 데이터를 불러올 수 없습니다: %s</string>
   <string name="msg_next_video_unknown_error">응답 없음</string>
   <string name="auto_frame_rate_pause">자동 프레임속도 (전환 시 일시정지)</string>
   <string name="auto_frame_rate_applying">자동 프레임속도 %1$sx%2$s\@%3$s를 적용하는 중</string>

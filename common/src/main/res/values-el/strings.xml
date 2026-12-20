@@ -173,6 +173,7 @@
   <string name="wait_data_loading">Παρακαλώ περιμένετε μέχρι να φορτωθούν τα δεδομένα…</string>
   <string name="msg_next_video_retry">Δεν είναι δυνατή η φόρτωση του επόμενου βίντεο: %s. Νέα προσπάθεια…</string>
   <string name="msg_next_video_failed">Δεν είναι δυνατή η φόρτωση του επόμενου βίντεο: %s. Πατήστε Επόμενο για να δοκιμάσετε ξανά</string>
+  <string name="msg_video_data_failed">Δεν είναι δυνατή η φόρτωση των δεδομένων του βίντεο: %s</string>
   <string name="msg_next_video_unknown_error">καμία απάντηση</string>
   <string name="auto_frame_rate_pause">Παύση αυτόματου ρυθμού frame</string>
   <string name="auto_frame_rate_applying">Εφαρμογή αυτόματου ρυθμού frame %1$sx%2$s\@%3$s</string>

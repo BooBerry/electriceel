@@ -183,6 +183,7 @@
   <string name="wait_data_loading">لطفا منتظر بمانید تا داده‌ها بارگیری شوند…</string>
   <string name="msg_next_video_retry">ویدیوی بعدی بارگیری نمی‌شود: %s. تلاش دوباره…</string>
   <string name="msg_next_video_failed">ویدیوی بعدی بارگیری نمی‌شود: %s. برای تلاش دوباره بعدی را بزنید</string>
+  <string name="msg_video_data_failed">داده‌های ویدیو بارگیری نمی‌شود: %s</string>
   <string name="msg_next_video_unknown_error">بدون پاسخ</string>
   <string name="auto_frame_rate_pause">نرخ فریم خودکار (توقف هنگام تغییر)</string>
   <string name="auto_frame_rate_applying">اعمال نرخ فریم خودکار%1$sx%2$s\@%3$s</string>

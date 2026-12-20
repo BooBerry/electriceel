@@ -196,6 +196,7 @@
     <string name="wait_data_loading">Os dados estão a ser carregados…</string>
     <string name="msg_next_video_retry">Não é possível carregar o vídeo seguinte: %s. A tentar novamente…</string>
     <string name="msg_next_video_failed">Não é possível carregar o vídeo seguinte: %s. Prima Seguinte para tentar novamente</string>
+    <string name="msg_video_data_failed">Não é possível carregar os dados do vídeo: %s</string>
     <string name="msg_next_video_unknown_error">sem resposta</string>
     <string name="auto_frame_rate_pause">Taxa de fotogramas automática (pausa ao trocar)</string>
     <string name="auto_frame_rate_applying">A aplicar FPS automáticos %1$sx%2$s\@%3$s</string>

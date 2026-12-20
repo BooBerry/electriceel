@@ -402,6 +402,7 @@
     <string name="wait_data_loading">Vennligst vent mens data lastes inn …</string>
     <string name="msg_next_video_retry">Kan ikke laste inn neste video: %s. Prøver igjen…</string>
     <string name="msg_next_video_failed">Kan ikke laste inn neste video: %s. Trykk på Neste for å prøve igjen</string>
+    <string name="msg_video_data_failed">Kan ikke laste inn videoens data: %s</string>
     <string name="msg_next_video_unknown_error">ingen svar</string>
     <string name="auto_frame_rate_pause">Automatisk bildefrekvens (pause ved bytte)</string>
     <string name="auto_frame_rate_applying">Bruker automatisk bildefrekvens %1$sx%2$s\@%3$s</string>

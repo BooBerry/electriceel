@@ -174,6 +174,7 @@
   <string name="wait_data_loading">Vui lòng đợi trong khi dữ liệu đang tải…</string>
   <string name="msg_next_video_retry">Không tải được video tiếp theo: %s. Đang thử lại…</string>
   <string name="msg_next_video_failed">Không tải được video tiếp theo: %s. Nhấn Tiếp theo để thử lại</string>
+  <string name="msg_video_data_failed">Không tải được dữ liệu của video: %s</string>
   <string name="msg_next_video_unknown_error">không có phản hồi</string>
   <string name="auto_frame_rate_pause">Tốc độ khung hình tự động (tạm dừng khi chuyển đổi)</string>
   <string name="auto_frame_rate_applying">Áp dụng tốc độ khung hình tự động %1$sx%2$s\@%3$s</string>
