@@ -32,6 +32,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.VideoActionPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.FormatAttempts;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.MediaNetworks;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlaybackHealth;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlayerFailure;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.Plays;
@@ -1571,6 +1572,34 @@ public class VideoLoaderController extends BasePlayerController {
     }
 
     /**
+     * The client the video's formats came from was asked only because the ones before it gave nothing for this video (see
+     * describeClientReason: "after TV unplayable OK post_live_sabr_only"), not because the run moved to it. Its failure is the video's,
+     * and moves the video on (see ErrorFixerController#applyFallbackClientPick), not the run: the run's client plays the other videos.
+     * K420W0RT #1: a live stream that had just ended went to VISIONOS's DASH after TV's answer, VISIONOS's segments answered 403 at
+     * 34 s, and the client switch moved the next four videos, which TV's SABR had been playing, to TV_SAMSUNG.
+     */
+    boolean isFallbackForVideo() {
+        Video video = getVideo();
+        String client = getFormatClient();
+
+        if (video == null || video.videoId == null || client == null) {
+            return false;
+        }
+
+        for (ClientAttempts.Attempt attempt : ClientAttempts.get(video.videoId)) {
+            if (client.equals(attempt.client)) {
+                return false;
+            }
+
+            if (!ClientAttempts.RESULT_OK.equals(attempt.result)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * The client the video's formats came from is the video's own, not the order's first: picked for it in the player (see pickClient),
      * or remembered from a run or an opening before and asked first at this one (see applyKnownClientPick). It failed the video (see
      * ErrorFixerController#applyClientPickDrop): the pick is dropped, and its next formats are asked of the order's clients, from the
@@ -2073,8 +2102,13 @@ public class VideoLoaderController extends BasePlayerController {
         }
 
         // Not marked: with its other host marked too (e.g. by a crawl cut's move), every host of the URL would be, and the next stream
-        // would forget them all and start on the first (see SabrCdnSelector#forgetFailuresIfAllFailed)
+        // would forget them all and start on the first (see SabrCdnSelector#forgetFailuresIfAllFailed). Avoided instead, for a few
+        // minutes: the new formats' stream isn't started on it for a redirect remembered, nor moved onto it by SABR's redirect when
+        // the redirect's URL names another network (see GoogleVideoHosts#markNetworkAvoided). PEXQ65WF #18, #19: both reloads went
+        // straight back to the server that crawled. Told on the start's rows (see MediaNetworks#describe: "left for a crawl").
         Log.d(TAG, "The video's loads crawled on %s, not its first server: its reload fetches the formats again", host);
+        GoogleVideoHosts.markNetworkAvoided(url);
+        MediaNetworks.onLeft(host);
         YouTubeServiceManager.instance().invalidateFormatCache();
 
         return LEFT_BY_REFETCH;

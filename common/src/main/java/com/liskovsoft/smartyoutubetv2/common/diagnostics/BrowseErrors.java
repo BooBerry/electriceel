@@ -5,8 +5,11 @@ import android.content.Context;
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 
+import com.liskovsoft.googlecommon.common.helpers.ErrorAnswers;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.BrowseSection;
 import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages;
+
+import org.json.JSONException;
 
 /**
  * The home screen's sections that failed to load (see BrowsePresenter#handleLoadError), recorded as a failure of their own kind, as the
@@ -18,6 +21,11 @@ import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages;
  */
 public final class BrowseErrors {
     public static final String KIND_BROWSE_ERROR = "browse_error";
+    /**
+     * The last /next ended this long before the error at most: told with it (see #create), likely the error's own
+     */
+    @VisibleForTesting
+    static final long LAST_NEXT_MS = 10_000;
 
     private BrowseErrors() {
     }
@@ -41,13 +49,86 @@ public final class BrowseErrors {
     static PlayerFailure create(Context context, Throwable error, @Nullable BrowseSection section) {
         // The sections are loaded with the app's OkHttp client (see OkHttpManager), not the player's engine
         PlayerFailure failure = PlayerFailure.createOfApp(context, KIND_BROWSE_ERROR).error(error);
-        failure.detail("told", ErrorMessages.describe(error));
+        String told = ErrorMessages.describe(error);
+        failure.detail("told", told);
+        // How the told host's server answered (see ErrorAnswers): its code alone said nothing of the answer, nor of whether a 401's
+        // authorization was made again (835A3C7V #2)
+        failure.detail("answer", Scrubber.scrub(getAnswer(told)));
 
         if (section != null) {
             failure.detail("section", section.getData() != null ? "pinned" : section.getTitle());
             failure.detail("sectionId", section.getId());
         }
 
+        // A pinned row's own /next (its playlist's metadata), which no play keeps: another section's error isn't of one
+        if (section != null && section.getData() != null) {
+            addLastNext(failure, System.currentTimeMillis());
+        }
+
         return failure;
+    }
+
+    /**
+     * The last /next, ended within LAST_NEXT_MS of now (see NextRequests#getLast): a browse row's own, which no play keeps. 7EKQMRRX #1:
+     * a pinned row's /next gave nothing ("empty answer (www.youtube.com)"), and nothing told what it answered. lastNextAgoMs says how
+     * long before the error it ended, its purpose what it was made for.
+     */
+    @VisibleForTesting
+    static void addLastNext(PlayerFailure failure, long nowTs) {
+        NextRequests.Request next = NextRequests.getLast();
+
+        if (next == null) {
+            return;
+        }
+
+        long endedTs = next.ts + Math.max(0, next.ms);
+
+        if (nowTs - endedTs > LAST_NEXT_MS || nowTs < next.ts) {
+            return;
+        }
+
+        try {
+            failure.detail("lastNext", NextRequests.toJson(next, false));
+            failure.detail("lastNextAgoMs", Math.max(0, nowTs - endedTs));
+        } catch (JSONException | RuntimeException e) {
+            // Recorded without it
+        }
+    }
+
+    /**
+     * The told host's last error answer (see ErrorAnswers#getRecent), when the told error is that answer: its HTTP code ("HTTP 401
+     * (www.youtube.com)" and an answer "HTTP 401, …"), or the error the server's JSON body gave ("ErrorResponse: …", "AuthError: …",
+     * see RetrofitHelper#handleResponseErrors). Null for another error (e.g. "timed out (www.youtube.com)"): the host's last error
+     * answer was another request's.
+     */
+    @VisibleForTesting
+    @Nullable
+    static String getAnswer(@Nullable String told) {
+        String answer = told != null ? ErrorAnswers.getRecent(hostOfTold(told)) : null;
+
+        if (answer == null) {
+            return null;
+        }
+
+        int comma = answer.indexOf(',');
+        String code = comma > 0 ? answer.substring(0, comma) : answer;
+
+        return told.startsWith(code + " ") || told.startsWith("ErrorResponse:") || told.startsWith("AuthError:") ? answer : null;
+    }
+
+    /**
+     * Of a told error, the host it ends with: "HTTP 401 (www.youtube.com)" is www.youtube.com. Null for none.
+     */
+    @VisibleForTesting
+    @Nullable
+    static String hostOfTold(@Nullable String told) {
+        if (told == null || !told.endsWith(")")) {
+            return null;
+        }
+
+        int open = told.lastIndexOf(" (");
+        String host = open >= 0 ? told.substring(open + 2, told.length() - 1) : null;
+
+        return host != null && host.matches("[A-Za-z0-9.-]+\\.[A-Za-z]{2,}") ? host : null;
     }
 }

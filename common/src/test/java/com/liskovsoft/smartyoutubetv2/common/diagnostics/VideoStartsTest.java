@@ -35,11 +35,16 @@ public class VideoStartsTest {
     @Before
     public void setUp() {
         mFixture = new VideoStartFixture();
+        // Of a test before: its renderers' readiness (see RendererWaits#describeReadyOrder) and its process's start (see
+        // VideoStarts#addAppStartParts) aren't this one's
+        RendererWaits.onPrepare();
+        BackgroundWork.resetForTesting();
     }
 
     @After
     public void tearDown() {
         VideoStarts.resetForTesting();
+        BackgroundWork.resetForTesting();
     }
 
     /**
@@ -1429,6 +1434,31 @@ public class VideoStartsTest {
         assertStage(start.stages.get(0), "app start", null, 0, 0, 6000);
     }
 
+    /**
+     * PEXQ65WF 12-18T20:10:06: 14.2 s of "app start" before the video was asked for, and nothing said where. Its parts: before the
+     * Application's onCreate, to the process's first component (which), and from it to the video's start.
+     */
+    @Test
+    public void aColdStartsAppStartSaysWhereItWent() {
+        // The process started at 4000: 6 s before
+        BackgroundWork.sProcessStart = () -> 4_000;
+        BackgroundWork.sClock = () -> 5_200;
+        BackgroundWork.onApplicationCreated();
+        BackgroundWork.sClock = () -> 8_500;
+        BackgroundWork.onComponent("activity SplashActivity");
+        VideoStarts.start(VIDEO_ID, VideoStart.TRIGGER_COLD_INTENT);
+        VideoStarts.onEngineWait(VIDEO_ID);
+        VideoStarts.onFetch(VIDEO_ID);
+        playOn(1000);
+
+        VideoStart start = last();
+        assertStage(start.stages.get(0), "app start", "started by activity SplashActivity", 0, 0, 6000);
+        assertStage(find(start, VideoStarts.STAGE_BEFORE_APPLICATION), VideoStarts.STAGE_BEFORE_APPLICATION, null, 1, 0, 1200);
+        assertStage(find(start, VideoStarts.STAGE_FIRST_COMPONENT), VideoStarts.STAGE_FIRST_COMPONENT, "activity SplashActivity", 1, 1200,
+                4500);
+        assertStage(find(start, VideoStarts.STAGE_TO_VIDEO), VideoStarts.STAGE_TO_VIDEO, null, 1, 4500, 6000);
+    }
+
     @Test
     public void aLinkProcessedLongAfterTheProcessStartedIsTimedFromItself() {
         mFixture.at(VideoStarts.MAX_COLD_START_MS);
@@ -1761,6 +1791,22 @@ public class VideoStartsTest {
     }
 
     /**
+     * RSYE1W4J 11:52: a premiere opened an hour before it began read "ended". One whose start time is after now is yet to start.
+     */
+    @Test
+    public void aStreamWhoseStartIsAheadIsUpcoming() {
+        // 2026-12-21T07:00:00Z
+        long startMs = 1_797_836_400_000L;
+
+        assertTrue(VideoStarts.isUpcoming("2026-12-21T07:00:00+00:00", startMs - 60_000));
+        assertTrue(VideoStarts.isUpcoming("2026-12-21T08:00:00+01:00", startMs - 60_000));
+        assertTrue(VideoStarts.isUpcoming("2026-12-21T07:00:00Z", startMs - 60_000));
+        assertFalse(VideoStarts.isUpcoming("2026-12-21T07:00:00+00:00", startMs + 60_000));
+        assertFalse(VideoStarts.isUpcoming(null, startMs));
+        assertFalse(VideoStarts.isUpcoming("yesterday", startMs));
+    }
+
+    /**
      * KZQW70NM: nothing said whether a DVR start's formats were still a live stream's. Of a stream that was live, its formats say.
      */
     @Test
@@ -1825,6 +1871,9 @@ public class VideoStartsTest {
                             return isLive && isDvrOff;
                         case "getLiveLatencyClass":
                             return latencyClass;
+                        // Not known: an ended stream isn't taken for one yet to start (see VideoStarts#isUpcoming)
+                        case "getStartTimestamp":
+                            return null;
                         default:
                             throw new UnsupportedOperationException(method.getName());
                     }
@@ -1953,6 +2002,9 @@ public class VideoStartsTest {
     public void aLoadCancelledWhileItStartsIsARow() {
         start(VIDEO_ID);
         VideoStarts.onLoadStarted(false, true, false, T0 + 960);
+        // What cancelled it, when it came just before (PHWFHRH5: 2.5 MB lost, nothing told why)
+        mFixture.at(1_750);
+        VideoStarts.onLoadCanceller(VideoStarts.CANCELLED_BY_SEEK);
         mFixture.at(1_763);
         VideoStarts.onLoadCanceled(false, true, false, T0 + 960, T0 + 1_763, 36_000);
         VideoStarts.onLoadStarted(false, true, false, T0 + 1_790);
@@ -1962,8 +2014,10 @@ public class VideoStartsTest {
 
         VideoStart start = last();
 
-        assertStage(find(start, VideoStarts.STAGE_LOAD_CANCELLED), VideoStarts.STAGE_LOAD_CANCELLED, "video chunk, 36 KB", 1, 960,
-                1_763);
+        assertStage(find(start, VideoStarts.STAGE_LOAD_CANCELLED), VideoStarts.STAGE_LOAD_CANCELLED,
+                "video chunk, 36 KB, after a seek 13 ms before", 1, 960, 1_763);
+        // None within CANCELLER_MS: not known
+        assertEquals("cause not known", VideoStarts.describeCanceller(T0 + 1_750 + VideoStarts.CANCELLER_MS + 1));
         assertStage(find(start, VideoStarts.STAGE_FIRST_VIDEO_CHUNK), VideoStarts.STAGE_FIRST_VIDEO_CHUNK, "still loading", 1, 1_790,
                 4_300);
     }

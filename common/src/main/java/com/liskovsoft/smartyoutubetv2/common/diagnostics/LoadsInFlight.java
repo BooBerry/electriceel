@@ -111,6 +111,24 @@ public final class LoadsInFlight {
         return false;
     }
 
+    /**
+     * A request of the load (e.g. "video chunk", see Connections#describeLoad) being loaded now has its answer, and a byte of it came
+     * within the last ms given: it reads, it doesn't hang (see VideoStarts#isStuckLoadReading)
+     */
+    public static synchronized boolean isReading(String load, long withinMs) {
+        long now = sClock.now();
+
+        for (Load item : sLoads) {
+            long lastByteMs = item.lastByteMs;
+
+            if (load.equals(item.load) && item.openedMs >= 0 && lastByteMs >= 0 && now - lastByteMs <= withinMs) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     @VisibleForTesting
     static synchronized void reset() {
         sLoads.clear();
