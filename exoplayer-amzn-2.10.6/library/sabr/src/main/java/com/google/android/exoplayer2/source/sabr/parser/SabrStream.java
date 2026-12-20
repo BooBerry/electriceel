@@ -107,7 +107,16 @@ public class SabrStream {
     private final UMPDecoder decoder;
     private final SabrProcessor processor;
     private final NoSegmentsTracker noNewSegmentsTracker;
+    /**
+     * The parts not known that were told (see #nextKnownUMPPart): each once a stream, as it comes in each response (e.g. 69)
+     */
     private final Set<Integer> unknownPartTypes;
+    /**
+     * The lines of each part, segment and response are logged: 2 for each 16 KB of media, 85 a second of a 1080p60 live stream, kept
+     * logd at 45% of a slow box's core (#233). Off unless asked for, read when the stream is made (a video's track):
+     * adb shell setprop log.tag.SabrStream D
+     */
+    private final boolean logDetail;
     private int sqMismatchForwardCount;
     private int sqMismatchBacktrackCount;
     private boolean receivedNewSegments;
@@ -266,6 +275,7 @@ public class SabrStream {
         // Whether we got any new (not consumed) segments in the request
         noNewSegmentsTracker = new NoSegmentsTracker();
         unknownPartTypes = new HashSet<>();
+        logDetail = android.util.Log.isLoggable(TAG, android.util.Log.DEBUG);
 
         sqMismatchBacktrackCount = 0;
         sqMismatchForwardCount = 0;
@@ -706,7 +716,10 @@ public class SabrStream {
     private MediaSegmentEndSabrPart processMediaEnd(UMPPart part) {
         try {
             long headerId = decoder.readVarInt(part.data);
-            Log.d(TAG, "Header ID: %s", headerId);
+
+            if (logDetail) {
+                Log.d(TAG, "Header ID: %s", headerId);
+            }
 
             ProcessMediaEndResult result = processor.processMediaEnd(headerId);
 
@@ -729,7 +742,10 @@ public class SabrStream {
             throw partError(e);
         }
 
-        Log.d(TAG, "Process StreamProtectionStatus: %s", sps);
+        if (logDetail) {
+            Log.d(TAG, "Process StreamProtectionStatus: %s", sps);
+        }
+
         ProcessStreamProtectionStatusResult result = processor.processStreamProtectionStatus(sps);
         PoTokenStatusSabrPart sabrPart = result.sabrPart;
         ProtectionStatusListener listener = protectionStatusListener;
@@ -818,7 +834,11 @@ public class SabrStream {
             throw partError(e);
         }
 
-        Log.d(TAG, "Process FormatInitializationMetadata: %s", fmtInitMetadata);
+        // Each response has it: the processor tells a format's first (Initialized Format)
+        if (logDetail) {
+            Log.d(TAG, "Process FormatInitializationMetadata: %s", fmtInitMetadata);
+        }
+
         ProcessFormatInitializationMetadataResult result = processor.processFormatInitializationMetadata(fmtInitMetadata);
 
         return result.sabrPart;
@@ -833,7 +853,10 @@ public class SabrStream {
             throw partError(e);
         }
 
-        Log.d(TAG, "Process NextRequestPolicy: %s", nextRequestPolicy);
+        if (logDetail) {
+            Log.d(TAG, "Process NextRequestPolicy: %s", nextRequestPolicy);
+        }
+
         processor.processNextRequestPolicy(nextRequestPolicy);
         nextRequestPolicyCount++;
         BackoffListener listener = backoffListener;
@@ -921,7 +944,10 @@ public class SabrStream {
             throw partError(e);
         }
 
-        Log.d(TAG, "Process LiveMetadata: %s", liveMetadata);
+        if (logDetail) {
+            Log.d(TAG, "Process LiveMetadata: %s", liveMetadata);
+        }
+
         return processor.processLiveMetadata(liveMetadata).seekSabrParts;
     }
 
@@ -954,7 +980,10 @@ public class SabrStream {
             part = decoder.decode(extractorInput);
 
             if (part == null) {
-                Log.d(TAG, "The UMP stream is ended.");
+                if (logDetail) {
+                    Log.d(TAG, "The UMP stream is ended.");
+                }
+
                 break;
             }
 
@@ -962,16 +991,29 @@ public class SabrStream {
 
             // Normal reading: 47, 58. 52, 53, 42, 35, 20, 21, 22, 20...
             if (contains(KNOWN_PARTS, part.partId)) {
-                Log.d(TAG, "Found known part: id=%s, size=%s, position=%s", part.partId, part.size, part.data.getPosition());
-                break;
-            } else {
-                String msg = String.format("Unknown part encountered: id=%s, size=%s, position=%s", part.partId, part.size, part.data.getPosition());
-                if (part.partId > 100) {
-                    // With what came after its header: a UMP part's, or another kind of response's (e.g. a page)
-                    throw new UnknownPartError(msg + ", then " + peekHex(part));
+                if (logDetail) {
+                    Log.d(TAG, "Found known part: id=%s, size=%s, position=%s", part.partId, part.size, part.data.getPosition());
                 }
 
-                Log.e(TAG, msg);
+                break;
+            } else {
+                if (part.partId > 100) {
+                    // With what came after its header: a UMP part's, or another kind of response's (e.g. a page)
+                    throw new UnknownPartError(String.format("Unknown part encountered: id=%s, size=%s, position=%s, then %s",
+                            part.partId, part.size, part.data.getPosition(), peekHex(part)));
+                }
+
+                // Not needed (e.g. 53, in each response): not told. Not known (e.g. 69, in each response too): told once a stream.
+                boolean ignored = contains(IGNORED_PARTS, part.partId);
+
+                if (!ignored && unknownPartTypes.add(part.partId)) {
+                    Log.w(TAG, "Unknown part encountered: id=%s, size=%s, position=%s, skipped (told once)",
+                            part.partId, part.size, part.data.getPosition());
+                } else if (logDetail) {
+                    Log.d(TAG, "%s part skipped: id=%s, size=%s, position=%s", ignored ? "Ignored" : "Unknown", part.partId, part.size,
+                            part.data.getPosition());
+                }
+
                 part.skip(); // an essential part to continue reading
             }
 
