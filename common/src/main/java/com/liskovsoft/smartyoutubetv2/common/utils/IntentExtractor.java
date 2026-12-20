@@ -40,6 +40,8 @@ public class IntentExtractor {
     private static final String PLAYLIST_KEY = "list";
     private static final String VND_SCHEME = "vnd.youtube"; // vnd.youtube://8kKDjRmHp0g or vnd.youtube:8kKDjRmHp0g (see extractUri)
     private static final String ACTIVATE_PATH_SEGMENT = "activate";
+    private static final String GOOGLE_ACCOUNTS_HOST = "accounts.google.com";
+    private static final String DEVICE_PATH_SEGMENT = "device"; // https://accounts.google.com/device?user_code=<code>
     private static final Pattern timePattern = Pattern.compile("(\\d+)([A-Za-z]{0,2})");
     private static final Pattern voiceQueryPattern = Pattern.compile(":\\{\"query\":\"([^\"]*)\"");
 
@@ -219,16 +221,24 @@ public class IntentExtractor {
     }
 
     /**
-     * A page to sign in a device with its code: the activation page (https://yt.be/activate, youtube.com/tv/activate), or the app's
-     * own sign-in QR code, https://youtube.com/qr/activate/&lt;code&gt; (see YTSignInPresenter). Not a video: its code, e.g.
-     * NWF-WSH-NVF, is 11 characters, and was played as one (4Z0TV6X2 #1, #2).
+     * A page to sign in a device with its code: the activation page (https://yt.be/activate, youtube.com/tv/activate), the app's
+     * own sign-in QR code, https://accounts.google.com/device?enable_delegation=1&amp;user_code=&lt;code&gt; (see YTSignInPresenter),
+     * or the one it showed before, https://youtube.com/qr/activate/&lt;code&gt;. Not a video: its code, e.g. NWF-WSH-NVF, is 11
+     * characters, and was played as one (4Z0TV6X2 #1, #2).
      */
     public static boolean isSignInUrl(Intent intent) {
         return !isEmptyIntent(intent) && isSignInUri(extractUri(intent));
     }
 
     private static boolean isSignInUri(@Nullable Uri uri) {
-        return uri != null && uri.getPathSegments() != null && uri.getPathSegments().contains(ACTIVATE_PATH_SEGMENT);
+        if (uri == null) {
+            return false;
+        }
+
+        List<String> segments = uri.getPathSegments();
+
+        return segments != null && (segments.contains(ACTIVATE_PATH_SEGMENT)
+                || (GOOGLE_ACCOUNTS_HOST.equalsIgnoreCase(uri.getHost()) && segments.contains(DEVICE_PATH_SEGMENT)));
     }
 
     private static boolean isValid(String videoId) {
