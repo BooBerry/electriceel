@@ -247,6 +247,33 @@ public class ModernSeekbarFocusTest {
         assertTrue(mPlayPause.isFocused());
     }
 
+    /**
+     * The row bound late while OK is held, pressed before the retry: play/pause keeps the focus through the release
+     */
+    @Test
+    public void lastFocused_theRowBoundLateDuringAPress() throws Exception {
+        tweaks().setControlsFocus(PlayerTweaksData.CONTROLS_FOCUS_LAST);
+        userMovesTo(mSubtitles);
+        hidden(true);
+        set(ModernPlaybackFragment.class, "mLastControl", null);
+        mRoot.removeView(mSubtitlesItem);
+
+        show();
+        assertTrue(mPlayPause.isFocused());
+
+        mFragment.dispatchNavigationKey(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_CENTER));
+        mPlayPause.setPressed(true);
+        mRoot.addView(item(mRoot.getContext()));
+        ShadowLooper.shadowMainLooper().idleFor(Duration.ofMillis(100));
+        assertTrue(mPlayPause.isFocused());
+
+        mPlayPause.setPressed(false);
+        mFragment.settleFocusPlayPause();
+        idle();
+
+        assertTrue(mPlayPause.isFocused());
+    }
+
     private static FrameLayout item(android.content.Context context) {
         FrameLayout item = new FrameLayout(context);
         item.setTag(R.id.modern_play_pause, false);

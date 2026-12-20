@@ -877,7 +877,9 @@ public class VideoStateController extends BasePlayerController {
             // played at the saved 1.75x (456 of 540 frames dropped, 31.5 Mbps on a 5-12 Mbps line) and stalled 33 s behind its end; this
             // restore runs again at each of its minute-by-minute metadata loads. Played farther behind, it keeps its speed. Not saved as
             // the user's speed (see setForcedSpeed).
-            boolean isNearHead = item.isLive && getPlayer().getDurationMs() - getPlayer().getPositionMs() < LIVE_NEAR_HEAD_MS;
+            // FIX (fork): with a 60 s buffer the join itself is past LIVE_NEAR_HEAD_MS
+            boolean isNearHead = item.isLive && LiveEdge.isNearHead(getPlayer().getDurationMs(), getPlayer().getPositionMs(),
+                    getPlayerTweaksData().getLiveBufferMs(), LIVE_NEAR_HEAD_MS);
 
             if (restored > 1.0f && isNearHead) {
                 setForcedSpeed(1.0f);

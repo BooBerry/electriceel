@@ -76,7 +76,7 @@ public class ModernPlaybackFragment extends PlaybackFragment {
      */
     private boolean mFocusPlayOnShow;
     private final Runnable mEndFocusPlayOnShow = () -> mFocusPlayOnShow = false;
-    private final Runnable mFocusOnShow = this::focusOnShow;
+    private final Runnable mFocusOnShow = this::retryFocusOnShow;
     private static final long FOCUS_RETRY_MS = 50;
     /**
      * The control the user moved the focus to last, for the controls to open on it (see PlayerTweaksData#CONTROLS_FOCUS_LAST). Null
@@ -272,6 +272,16 @@ public class ModernPlaybackFragment extends PlaybackFragment {
                 && getView() != null) {
             getView().removeCallbacks(mFocusOnShow);
             getView().postDelayed(mFocusOnShow, FOCUS_RETRY_MS);
+        }
+    }
+
+    /**
+     * FIX (fork): the retry of a row bound late (see focusOnShow) only while the controls are opening, through the pending move: not
+     * between the press of a key and its release (see onFocusPlayPending)
+     */
+    private void retryFocusOnShow() {
+        if (mFocusPlayOnShow) {
+            postFocusPlayPause();
         }
     }
 
@@ -551,6 +561,7 @@ public class ModernPlaybackFragment extends PlaybackFragment {
         // From the next press on the user moves the focus: only the presenter's own move to the progress bar is taken back,
         // a quick up to the progress bar stays there (#166)
         mFocusPlayOnShow = false;
+        getView().removeCallbacks(mFocusOnShow);
         // The press goes where the focus will be: the OK quicker than the first frame of the controls that pauses after the one
         // that showed them went to the progress bar, and the move to play/pause took its release. Not the repeats of a held key:
         // the move waits for its release (see onFocusPlayPending)
@@ -786,6 +797,7 @@ public class ModernPlaybackFragment extends PlaybackFragment {
             getView().getViewTreeObserver().removeOnGlobalFocusChangeListener(mFocusChanged);
             getView().removeCallbacks(mEndFocusPlayOnShow);
             getView().removeCallbacks(mFocusPlayPending);
+            getView().removeCallbacks(mFocusOnShow);
         }
         mIsFocusPlayPending = false;
         Utils.removeCallbacks(mPrefetchNextShort);

@@ -132,4 +132,29 @@ public class LiveEdgeTest {
         // Not known
         assertEquals(75_000, LiveEdge.getPastBufferMs(30_000, 60_000, -1));
     }
+
+    /**
+     * A saved speed above 1x isn't played near the head: with a 60 s buffer the join (60 s behind, or the segment start before it)
+     * counts as near too, a DVR position past the live one doesn't
+     */
+    @Test
+    public void nearTheHeadReachesTheBufferJoin() {
+        long hour = 60 * 60 * 1_000;
+        long near = 60_000;
+
+        for (int bufferMs : LiveEdge.BUFFER_CHOICES_MS) {
+            assertTrue(LiveEdge.isNearHead(hour, hour - bufferMs, bufferMs, near));
+        }
+
+        assertTrue(LiveEdge.isNearHead(hour, hour - 59_999, 60_000, near));
+        assertTrue(LiveEdge.isNearHead(hour, hour - 60_000, 60_000, near));
+        // Segment-aligned join
+        assertTrue(LiveEdge.isNearHead(hour, hour - 62_000, 60_000, near));
+        // DVR, behind the live position
+        assertFalse(LiveEdge.isNearHead(hour, hour - 90_000, 60_000, near));
+        assertTrue(LiveEdge.isBehind(hour, hour - 90_000, 60_000));
+        // Smaller buffers keep the old 60 s reach
+        assertTrue(LiveEdge.isNearHead(hour, hour - 59_999, LiveEdge.DEFAULT_BUFFER_MS, near));
+        assertFalse(LiveEdge.isNearHead(hour, hour - 60_000, LiveEdge.DEFAULT_BUFFER_MS, near));
+    }
 }

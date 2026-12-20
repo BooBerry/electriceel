@@ -59,6 +59,15 @@ public final class LiveEdge {
     }
 
     /**
+     * Near enough the head of a live stream to play no faster than 1x (see VideoStateController#restoreSpeed): within nearHeadMs, or
+     * within the live position's own reach when the buffer is farther (a 60 s buffer joins 60 s behind or more, see getLiveJoinMs)
+     * @param bufferMs Live stream buffer (see PlayerTweaksData#getLiveBufferMs)
+     */
+    public static boolean isNearHead(long durationMs, long positionMs, long bufferMs, long nearHeadMs) {
+        return durationMs - positionMs < Math.max(nearHeadMs, getThresholdMs(bufferMs, durationMs));
+    }
+
+    /**
      * The position is behind the live one (only meaningful on a live stream)
      * @param durationMs the end of the stream's window
      * @param bufferMs Live stream buffer (see PlayerTweaksData#getLiveBufferMs)
