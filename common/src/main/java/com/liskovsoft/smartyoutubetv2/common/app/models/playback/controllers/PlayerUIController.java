@@ -1,5 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers;
 
+import android.content.Context;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.KeyEvent;
@@ -66,6 +67,7 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.SecondSubtitlesData;
 import com.liskovsoft.smartyoutubetv2.common.utils.AppDialogUtil;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages;
+import com.liskovsoft.youtubeapi.actions.ActionsServiceWrapper;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
 import com.liskovsoft.youtubeapi.service.YouTubeSignInService;
 import io.reactivex.Observable;
@@ -114,10 +116,16 @@ public class PlayerUIController extends BasePlayerController {
     private boolean mEngineReady;
     private boolean mDebugViewEnabled;
     private boolean mIsMetadataLoaded;
+    /**
+     * The player video, once a load of its metadata failed and none answered: the rating and Subscribe work without it (see
+     * onMetadataFailed)
+     */
+    @Nullable
+    private String mMetadataFailedVideoId;
     private int mRatingCount; // the like and dislike presses
     private int mFailedRating; // the latest of the presses that failed
     private MediaItemMetadata mMetadata; // the player video's
-    private int mConfirmedLikeStatus = -1; // the last rating YouTube took since the metadata came, -1 none
+    private int mConfirmedLikeStatus = -1; // the last rating YouTube took of the player video, -1 none
     private long mOverlayHideTimeMs;
     private final Runnable mSuggestionsResetHandler = () -> {
         if (getPlayer() == null) {
@@ -174,6 +182,9 @@ public class PlayerUIController extends BasePlayerController {
 
         if (item != null && !item.equals(getVideo())) {
             mIsMetadataLoaded = false; // metadata isn't loaded yet at this point
+            mMetadataFailedVideoId = null;
+            // Of the video before: a press of this one that fails, without the metadata, would show it (see setYouTubeLikeButtons)
+            mConfirmedLikeStatus = -1;
             resetButtonStates();
         }
     }
@@ -874,9 +885,10 @@ public class PlayerUIController extends BasePlayerController {
 
         boolean dislike = buttonState == PlayerUI.BUTTON_ON;
 
-        // The button changes only with a rating sent: else it showed one YouTube never got (see PlayerKeyTranslator)
-        if (!mIsMetadataLoaded) {
-            MessageHelpers.showMessage(getContext(), R.string.wait_data_loading);
+        // The button changes only with a rating sent: else it showed one YouTube never got (see PlayerKeyTranslator). Sent without the
+        // metadata once its load failed: the rating needs only the video (see onMetadataFailed).
+        if (!mIsMetadataLoaded && !isMetadataFailed()) {
+            SuggestionsController.showNoMetadataMessage(getContext(), mSuggestionsController);
             return;
         }
 
@@ -901,9 +913,10 @@ public class PlayerUIController extends BasePlayerController {
 
         boolean like = buttonState == PlayerUI.BUTTON_ON;
 
-        // The button changes only with a rating sent: else it showed one YouTube never got (see PlayerKeyTranslator)
-        if (!mIsMetadataLoaded) {
-            MessageHelpers.showMessage(getContext(), R.string.wait_data_loading);
+        // The button changes only with a rating sent: else it showed one YouTube never got (see PlayerKeyTranslator). Sent without the
+        // metadata once its load failed: the rating needs only the video (see onMetadataFailed).
+        if (!mIsMetadataLoaded && !isMetadataFailed()) {
+            SuggestionsController.showNoMetadataMessage(getContext(), mSuggestionsController);
             return;
         }
 
@@ -965,13 +978,66 @@ public class PlayerUIController extends BasePlayerController {
     /**
      * The rating YouTube has: the last one it took since the metadata came, otherwise the metadata's. That one has the ratings
      * still sent and none that failed (see MediaItemMetadataImpl of MediaServiceCore), even when it came while one was sent.
+     * Without the metadata (see onMetadataFailed), the last one it took of the video, otherwise the one the app knows.
      */
     private void setYouTubeLikeButtons(String videoId) {
         if (mConfirmedLikeStatus != -1) {
             setLikeButtons(mConfirmedLikeStatus);
         } else if (mMetadata != null && Helpers.equals(mMetadata.getVideoId(), videoId)) {
             setLikeButtons(mMetadata.getLikeStatus());
+        } else {
+            setLikeButtons(getKnownLikeStatus(videoId));
         }
+    }
+
+    /**
+     * Without the metadata: the rating sent in the app in the last minutes, as the metadata would have it (see
+     * ActionsServiceWrapper#getRecentLikeStatus), otherwise none. A failed one is already taken back by the time it's told.
+     */
+    private static int getKnownLikeStatus(String videoId) {
+        Integer recentLikeStatus = ActionsServiceWrapper.getRecentLikeStatus(videoId);
+
+        return recentLikeStatus != null ? recentLikeStatus : MediaItemMetadata.LIKE_STATUS_INDIFFERENT;
+    }
+
+    /**
+     * A load of the player video's metadata failed (see SuggestionsController#onMetadataFailed). At the first, the rating buttons and
+     * Subscribe work without it, as they need only the video and its channel (see onLikeClicked, onSubscribe): till then they wait for
+     * it, which says what they are. They show what the app knows: the rating it sent in the last minutes, the channel subscribed to as
+     * far as the card and the subscriptions list tell. ECARW981 (electriceel#228): every /next refused on a VPN, and Like said
+     * "Please wait while data is loading…" for good.
+     */
+    public void onMetadataFailed(Video video) {
+        if (getPlayer() == null || video == null || mIsMetadataLoaded || !isPlayerVideo(video.videoId)
+                || Helpers.equals(mMetadataFailedVideoId, video.videoId)) {
+            return;
+        }
+
+        mMetadataFailedVideoId = video.videoId;
+        setLikeButtons(getKnownLikeStatus(video.videoId));
+        getPlayer().setButtonState(R.id.action_subscribe, isKnownSubscribed(video) ? PlayerUI.BUTTON_ON : PlayerUI.BUTTON_OFF);
+    }
+
+    /**
+     * The player video's metadata didn't come, and a load of it failed (see onMetadataFailed)
+     */
+    private boolean isMetadataFailed() {
+        Video video = getVideo();
+
+        return video != null && video.videoId != null && video.videoId.equals(mMetadataFailedVideoId);
+    }
+
+    /**
+     * Without the metadata: the video's channel is subscribed to as far as the app knows. The card says it, it's a card of the
+     * Subscriptions or of the Channels section (a subscribed channel's uploads, but not a playlist's, as the video's menu has it: see
+     * VideoMenuPresenter.appendSubscribeButton), or the account's subscriptions list has it (see SubscriptionsManager, read only for
+     * the filters that need it). Shown off on a Channels card, the first press sent a subscribe and the second an unsubscribe.
+     */
+    private boolean isKnownSubscribed(Video video) {
+        Context context = getContext();
+
+        return video.isSubscribed || video.belongsToSubscriptions() || (video.belongsToChannelUploads() && !video.hasPlaylist())
+                || (context != null && SubscriptionsManager.instance(context).contains(video.channelId, video.getAuthor()));
     }
 
     private boolean isPlayerVideo(String videoId) {
@@ -997,7 +1063,7 @@ public class PlayerUIController extends BasePlayerController {
         fitVideoIntoDialog();
 
         if (!mIsMetadataLoaded) {
-            MessageHelpers.showMessage(getContext(), R.string.wait_data_loading);
+            SuggestionsController.showNoMetadataMessage(getContext(), mSuggestionsController);
             return;
         }
 
@@ -1029,7 +1095,7 @@ public class PlayerUIController extends BasePlayerController {
      */
     private void onTimestampsClicked() {
         if (!mIsMetadataLoaded) {
-            MessageHelpers.showMessage(getContext(), R.string.wait_data_loading);
+            SuggestionsController.showNoMetadataMessage(getContext(), mSuggestionsController);
             return;
         }
 
@@ -1076,7 +1142,7 @@ public class PlayerUIController extends BasePlayerController {
      */
     private void onVideoLinksClicked() {
         if (!mIsMetadataLoaded) {
-            MessageHelpers.showMessage(getContext(), R.string.wait_data_loading);
+            SuggestionsController.showNoMetadataMessage(getContext(), mSuggestionsController);
             return;
         }
 
@@ -1677,25 +1743,37 @@ public class PlayerUIController extends BasePlayerController {
     }
 
     private void onSubscribe(int buttonState) {
-        if (getPlayer() == null || getVideo() == null) {
+        Video video = getVideo();
+
+        if (getPlayer() == null || video == null) {
             return;
         }
 
-        if (!mIsMetadataLoaded) {
-            MessageHelpers.showMessage(getContext(), R.string.wait_data_loading);
+        // Without the metadata once its load failed, by the channel of the card (see onMetadataFailed). A video opened by a link may
+        // have none: then it's told why the metadata isn't there.
+        if (!mIsMetadataLoaded && (!isMetadataFailed() || video.channelId == null)) {
+            SuggestionsController.showNoMetadataMessage(getContext(), mSuggestionsController);
             return;
         }
 
-        if (buttonState == PlayerUI.BUTTON_OFF) {
-            callMediaItemObservable(mMediaItemService::subscribeObserve);
+        boolean subscribe = buttonState == PlayerUI.BUTTON_OFF;
+
+        if (mIsMetadataLoaded) {
+            if (subscribe) {
+                callMediaItemObservable(mMediaItemService::subscribeObserve);
+            } else {
+                callMediaItemObservable(mMediaItemService::unsubscribeObserve);
+            }
         } else {
-            callMediaItemObservable(mMediaItemService::unsubscribeObserve);
+            // By the channel id alone, as the channel's page and its menu do: the card's item would send its own params along (see
+            // Video#sync)
+            RxHelper.execute(subscribe ? mMediaItemService.subscribeObserve(video.channelId) : mMediaItemService.unsubscribeObserve(video.channelId));
         }
 
-        getVideo().isSubscribed = buttonState == PlayerUI.BUTTON_OFF;
-        SubscriptionsManager.instance(getContext()).onSubscriptionChanged(getVideo().channelId, getVideo().getAuthor(), getVideo().isSubscribed);
-        syncCollaboratorSubscription(getVideo());
-        getPlayer().setButtonState(R.id.action_subscribe, buttonState == PlayerUI.BUTTON_OFF ? PlayerUI.BUTTON_ON : PlayerUI.BUTTON_OFF);
+        video.isSubscribed = subscribe;
+        SubscriptionsManager.instance(getContext()).onSubscriptionChanged(video.channelId, video.getAuthor(), video.isSubscribed);
+        syncCollaboratorSubscription(video);
+        getPlayer().setButtonState(R.id.action_subscribe, subscribe ? PlayerUI.BUTTON_ON : PlayerUI.BUTTON_OFF);
     }
 
     private void applySoundOff(int buttonState) {

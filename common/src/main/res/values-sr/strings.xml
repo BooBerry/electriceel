@@ -194,6 +194,7 @@
     <string name="wait_data_loading">Сачекајте док се подаци учитавају…</string>
     <string name="msg_next_video_retry">Не могу да учитам следећи видео: %s. Покушавам поново…</string>
     <string name="msg_next_video_failed">Не могу да учитам следећи видео: %s. Притисните Следеће за нови покушај</string>
+    <string name="msg_video_data_failed">Не могу да учитам податке видеа: %s</string>
     <string name="msg_next_video_unknown_error">нема одговора</string>
     <string name="auto_frame_rate_pause">Аутоматска брзина кадрова (пауза при промени)</string>
     <string name="audio_shift">Померај звука</string>

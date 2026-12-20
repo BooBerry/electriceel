@@ -196,6 +196,7 @@
     <string name="wait_data_loading">Sila tunggu semasa data sedang dimuatkan…</string>
     <string name="msg_next_video_retry">Tidak dapat memuatkan video seterusnya: %s. Mencuba lagi…</string>
     <string name="msg_next_video_failed">Tidak dapat memuatkan video seterusnya: %s. Tekan Seterusnya untuk mencuba lagi</string>
+    <string name="msg_video_data_failed">Tidak dapat memuatkan data video: %s</string>
     <string name="msg_next_video_unknown_error">tiada jawapan</string>
     <string name="auto_frame_rate_pause">Kadar Bingkai Auto (jeda semasa bertukar)</string>
     <string name="auto_frame_rate_applying">Menggunakan kadar bingkai auto %1$sx%2$s\@%3$s</string>

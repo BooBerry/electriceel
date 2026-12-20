@@ -196,6 +196,7 @@
     <string name="wait_data_loading">Lütfen veriler yüklenirken bekleyin…</string>
     <string name="msg_next_video_retry">Sonraki video yüklenemiyor: %s. Yeniden deneniyor…</string>
     <string name="msg_next_video_failed">Sonraki video yüklenemiyor: %s. Yeniden denemek için Sonraki\'ye basın</string>
+    <string name="msg_video_data_failed">Videonun verileri yüklenemiyor: %s</string>
     <string name="msg_next_video_unknown_error">yanıt yok</string>
     <string name="auto_frame_rate_pause">Otomatik kare hızı değişim duraklaması</string>
     <string name="auto_frame_rate_applying">Otomatik kare hızı uygulanıyor: %1$sx%2$s\@%3$s</string>

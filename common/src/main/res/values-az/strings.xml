@@ -196,6 +196,7 @@
     <string name="wait_data_loading">Məlumat yüklənənə qədər gözləyin…</string>
     <string name="msg_next_video_retry">Növbəti video yüklənə bilmir: %s. Yenidən cəhd edilir…</string>
     <string name="msg_next_video_failed">Növbəti video yüklənə bilmir: %s. Yenidən cəhd etmək üçün Növbəti düyməsini basın</string>
+    <string name="msg_video_data_failed">Videonun məlumatları yüklənə bilmir: %s</string>
     <string name="msg_next_video_unknown_error">cavab yoxdur</string>
     <string name="auto_frame_rate_pause">Avtomatik kadr tezliyi (dəyişərkən pauza)</string>
     <string name="auto_frame_rate_applying">Avtomatik kadr tezliyi tətbiq edilir %1$sx%2$s\@%3$s</string>

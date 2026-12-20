@@ -196,6 +196,7 @@
     <string name="wait_data_loading">Подождите пока загружаются данные…</string>
     <string name="msg_next_video_retry">Не удаётся загрузить следующее видео: %s. Повторная попытка…</string>
     <string name="msg_next_video_failed">Не удаётся загрузить следующее видео: %s. Нажмите «Далее», чтобы попробовать снова</string>
+    <string name="msg_video_data_failed">Не удаётся загрузить данные видео: %s</string>
     <string name="msg_next_video_unknown_error">нет ответа</string>
     <string name="auto_frame_rate_pause">Auto Frame Rate (пауза при переключении)</string>
     <string name="auto_frame_rate_applying">Применяется автофреймрейт %1$sx%2$s@%3$s</string>

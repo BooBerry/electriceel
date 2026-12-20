@@ -190,6 +190,7 @@
   <string name="wait_data_loading">Prit që të dhënat të ngarkohen…</string>
   <string name="msg_next_video_retry">Videoja e radhës nuk mund të ngarkohet: %s. Po provohet përsëri…</string>
   <string name="msg_next_video_failed">Videoja e radhës nuk mund të ngarkohet: %s. Shtyp Tjetra për të provuar përsëri</string>
+  <string name="msg_video_data_failed">Të dhënat e videos nuk mund të ngarkohen: %s</string>
   <string name="msg_next_video_unknown_error">asnjë përgjigje</string>
   <string name="auto_frame_rate_pause">Frekuenca pamore automatike (pezullo gjatë ndryshimit)</string>
   <string name="auto_frame_rate_applying">Apliko frekuencën pamore automatike %1$sx%2$s\@%3$s</string>

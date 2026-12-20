@@ -184,6 +184,7 @@
     <string name="wait_data_loading">Duomenys įkeliami, palaukite…</string>
     <string name="msg_next_video_retry">Nepavyksta įkelti kito vaizdo įrašo: %s. Bandoma iš naujo…</string>
     <string name="msg_next_video_failed">Nepavyksta įkelti kito vaizdo įrašo: %s. Paspauskite Kitas, kad bandytumėte dar kartą</string>
+    <string name="msg_video_data_failed">Nepavyksta įkelti vaizdo įrašo duomenų: %s</string>
     <string name="msg_next_video_unknown_error">atsakymo nėra</string>
     <string name="auto_frame_rate_pause">Automatinis kadrų dažnis (perjungiant pristabdyti)</string>
     <string name="auto_frame_rate_applying">Pritaikomas automatinis kadrų dažnis %1$sx%2$s@%3$s</string>

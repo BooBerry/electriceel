@@ -196,6 +196,7 @@
   <string name="wait_data_loading">გთხოვთ მოიცადოთ, სანამ მონაცემები იტვირთება…</string>
   <string name="msg_next_video_retry">შემდეგი ვიდეო ვერ ჩაიტვირთა: %s. ხელახლა ცდა…</string>
   <string name="msg_next_video_failed">შემდეგი ვიდეო ვერ ჩაიტვირთა: %s. ხელახლა საცდელად დააჭირეთ „შემდეგს“</string>
+  <string name="msg_video_data_failed">ვიდეოს მონაცემები ვერ ჩაიტვირთა: %s</string>
   <string name="msg_next_video_unknown_error">პასუხი არ არის</string>
   <string name="auto_frame_rate_pause">ავტომატური კადრების სიხშირე (გადართვისას პაუზა)</string>
   <string name="auto_frame_rate_applying">ავტომატური კადრების სიხშირის გამოყენება %1$sx%2$s\@%3$s</string>

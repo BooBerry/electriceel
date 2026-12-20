@@ -182,6 +182,7 @@
   <string name="wait_data_loading">जानकारी लोड होने तक इंतजार करें</string>
   <string name="msg_next_video_retry">अगला वीडियो लोड नहीं हो सका: %s. फिर से कोशिश की जा रही है…</string>
   <string name="msg_next_video_failed">अगला वीडियो लोड नहीं हो सका: %s. फिर से कोशिश करने के लिए अगला दबाएँ</string>
+  <string name="msg_video_data_failed">वीडियो का डेटा लोड नहीं हो सका: %s</string>
   <string name="msg_next_video_unknown_error">कोई जवाब नहीं</string>
   <string name="player_remember_speed">गति याद रखें</string>
   <string name="mark_channel_as_watched">देखा हुआ चिन्हित करे</string>

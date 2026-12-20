@@ -512,6 +512,7 @@
   <string name="wait_data_loading">Vent venligst, mens data indlæses…</string>
   <string name="msg_next_video_retry">Kan ikke indlæse næste video: %s. Prøver igen…</string>
   <string name="msg_next_video_failed">Kan ikke indlæse næste video: %s. Tryk på Næste for at prøve igen</string>
+  <string name="msg_video_data_failed">Kan ikke indlæse videoens data: %s</string>
   <string name="msg_next_video_unknown_error">intet svar</string>
   <string name="subscribe_to_channel">Abonner på kanalen</string>
   <string name="share_link">Del link</string>

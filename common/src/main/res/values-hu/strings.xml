@@ -175,6 +175,7 @@
   <string name="wait_data_loading">Várjon, amíg az adatok betöltődnek..</string>
   <string name="msg_next_video_retry">A következő videó nem tölthető be: %s. Újrapróbálás…</string>
   <string name="msg_next_video_failed">A következő videó nem tölthető be: %s. Az újrapróbáláshoz nyomja meg a Következőt</string>
+  <string name="msg_video_data_failed">A videó adatai nem tölthetők be: %s</string>
   <string name="msg_next_video_unknown_error">nincs válasz</string>
   <string name="auto_frame_rate_pause">Automatikus képkockasebesség (szünet kapcsoláskor)</string>
   <string name="auto_frame_rate_applying">Automatikus képkockasebesség alkalmazása %1$sx%2$s\@%3$s</string>

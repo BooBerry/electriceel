@@ -188,6 +188,7 @@
   <string name="wait_data_loading">Por favor, espera mientras se cargan datos…</string>
   <string name="msg_next_video_retry">No se puede cargar el siguiente vídeo: %s. Volviendo a intentarlo…</string>
   <string name="msg_next_video_failed">No se puede cargar el siguiente vídeo: %s. Pulsa Siguiente para volver a intentarlo</string>
+  <string name="msg_video_data_failed">No se pueden cargar los datos del vídeo: %s</string>
   <string name="msg_next_video_unknown_error">sin respuesta</string>
   <string name="auto_frame_rate_pause">Velocidad de fotogramas automática (pausa al cambiar)</string>
   <string name="auto_frame_rate_applying">Aplicando pausa automática del frame rate %1$sx%2$s\@%3$s</string>

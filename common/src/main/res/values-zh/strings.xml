@@ -190,6 +190,7 @@
   <string name="wait_data_loading">数据正在加载，请稍等……</string>
   <string name="msg_next_video_retry">无法加载下一个视频：%s。正在重试…</string>
   <string name="msg_next_video_failed">无法加载下一个视频：%s。按“下一个”重试</string>
+  <string name="msg_video_data_failed">无法加载视频数据：%s</string>
   <string name="msg_next_video_unknown_error">无响应</string>
   <string name="auto_frame_rate_pause">自动帧率（切换时暂停）</string>
   <string name="auto_frame_rate_applying">应用自动帧率 %1$sx%2$s\@%3$s</string>

@@ -196,6 +196,7 @@
     <string name="wait_data_loading">Attendi il caricamento dei dati…</string>
     <string name="msg_next_video_retry">Impossibile caricare il video successivo: %s. Nuovo tentativo…</string>
     <string name="msg_next_video_failed">Impossibile caricare il video successivo: %s. Premi Avanti per riprovare</string>
+    <string name="msg_video_data_failed">Impossibile caricare i dati del video: %s</string>
     <string name="msg_next_video_unknown_error">nessuna risposta</string>
     <string name="auto_frame_rate_pause">Frequenza fotogrammi automatica (pausa durante il passaggio)</string>
     <string name="auto_frame_rate_applying">Applica frequenza automatica fotogrammi %1$sx%2$s\@%3$s</string>

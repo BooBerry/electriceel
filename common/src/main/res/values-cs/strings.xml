@@ -196,6 +196,7 @@
     <string name="wait_data_loading">Prosím počkejte, než se načtou data…</string>
     <string name="msg_next_video_retry">Další video nelze načíst: %s. Zkouším znovu…</string>
     <string name="msg_next_video_failed">Další video nelze načíst: %s. Stiskněte Další a zkuste to znovu</string>
+    <string name="msg_video_data_failed">Data videa nelze načíst: %s</string>
     <string name="msg_next_video_unknown_error">žádná odpověď</string>
     <string name="auto_frame_rate_pause">Automatická snímková frekvence (pozastav při přepnutí)</string>
     <string name="auto_frame_rate_applying">Aplikování automatické snímkové frekvence %1$sx%2$s\@%3$s</string>

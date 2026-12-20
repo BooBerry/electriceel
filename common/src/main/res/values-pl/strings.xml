@@ -190,6 +190,7 @@
   <string name="wait_data_loading">Proszę czekać, trwa ładowanie danych…</string>
   <string name="msg_next_video_retry">Nie można wczytać następnego filmu: %s. Ponawianie…</string>
   <string name="msg_next_video_failed">Nie można wczytać następnego filmu: %s. Naciśnij Dalej, aby spróbować ponownie</string>
+  <string name="msg_video_data_failed">Nie można wczytać danych filmu: %s</string>
   <string name="msg_next_video_unknown_error">brak odpowiedzi</string>
   <string name="auto_frame_rate_pause">Automatyczna liczba klatek na sekundę (wstrzymaj podczas przełączania)</string>
   <string name="auto_frame_rate_applying">Stosowanie automatycznej liczby klatek na sekundę %1$sx%2$s\@%3$s</string>

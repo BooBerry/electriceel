@@ -195,6 +195,7 @@
     <string name="wait_data_loading">Lūdzu, uzgaidiet, kamēr tiek ielādēti dati…</string>
     <string name="msg_next_video_retry">Nevar ielādēt nākamo video: %s. Mēģina vēlreiz…</string>
     <string name="msg_next_video_failed">Nevar ielādēt nākamo video: %s. Nospiediet Nākamais, lai mēģinātu vēlreiz</string>
+    <string name="msg_video_data_failed">Nevar ielādēt video datus: %s</string>
     <string name="msg_next_video_unknown_error">nav atbildes</string>
     <string name="auto_frame_rate_pause">Automātiskais kadru ātrums (pauze pārslēdzot)</string>
     <string name="auto_frame_rate_applying">Tiek lietots automātiskais kadru ātrums %1$sx%2$s\@%3$s</string>

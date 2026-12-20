@@ -184,6 +184,7 @@
     <string name="wait_data_loading">โปรดรอในขณะที่โหลดข้อมูล…</string>
     <string name="msg_next_video_retry">โหลดวิดีโอถัดไปไม่ได้: %s กำลังลองใหม่…</string>
     <string name="msg_next_video_failed">โหลดวิดีโอถัดไปไม่ได้: %s กดถัดไปเพื่อลองใหม่</string>
+    <string name="msg_video_data_failed">โหลดข้อมูลของวิดีโอไม่ได้: %s</string>
     <string name="msg_next_video_unknown_error">ไม่มีการตอบกลับ</string>
     <string name="auto_frame_rate_pause">อัตราเฟรมอัตโนมัติ (หยุดชั่วคราวเมื่อเปลี่ยน)</string>
     <string name="auto_frame_rate_applying">ใช้อัตราเฟรมอัตโนมัติ %1$sx%2$s@%3$s</string>

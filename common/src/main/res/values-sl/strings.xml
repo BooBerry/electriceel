@@ -173,6 +173,7 @@
   <string name="wait_data_loading">Prosim počakaj, da se naložijo podatki…</string>
   <string name="msg_next_video_retry">Naslednjega videoposnetka ni mogoče naložiti: %s. Poskušam znova…</string>
   <string name="msg_next_video_failed">Naslednjega videoposnetka ni mogoče naložiti: %s. Pritisnite Naprej za ponovni poskus</string>
+  <string name="msg_video_data_failed">Podatkov videoposnetka ni mogoče naložiti: %s</string>
   <string name="msg_next_video_unknown_error">ni odgovora</string>
   <string name="auto_frame_rate_pause">Pavziraj ob samodejne hitrosti osveževanje</string>
   <string name="auto_frame_rate_applying">Uveljavi samodejno hitrost osveževanja %1$sx%2$s\@%3$s</string>
