@@ -298,11 +298,18 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
     }
 
     /**
-     * A DNS of the app's own is OkHttp's only: the player is switched to it, and to the faster engine for the system's DNS. The DNS
-     * is read at each lookup (see PreferredDns in SharedModules): only a switch of the engine asks for a restart.
+     * A DNS of the app's own is OkHttp's only: the player is switched to it, and to the faster engine for the system's DNS, but while
+     * Use Web Proxy needs OkHttp (see appendProxyManager). The DNS is read at each lookup (see PreferredDns in SharedModules): only a
+     * switch of the engine asks for a restart.
      */
     private void setDnsType(int dnsType) {
-        int dataSource = dnsType == PlayerTweaksData.DNS_TYPE_SYSTEM ? Utils.getFasterDataSource() : PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP;
+        int dnsDataSource = dnsType == PlayerTweaksData.DNS_TYPE_SYSTEM ? Utils.getFasterDataSource() : PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP;
+        int dataSource = mGeneralData.isProxyEnabled() ? PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP : dnsDataSource;
+
+        // The proxy's on: its engine is given back as it's turned off, the one this DNS gives (as it does without the proxy)
+        if (mGeneralData.isProxyEnabled() && mPlayerTweaksData.getPreferredDnsType() != dnsType) {
+            mPlayerTweaksData.setEngineBeforeProxy(dnsDataSource);
+        }
 
         if (mPlayerTweaksData.getPreferredDnsType() != dnsType && mPlayerTweaksData.getPlayerDataSource() != dataSource) {
             mPlayerTweaksData.setPlayerDataSource(dataSource);
@@ -893,77 +900,67 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
                 option -> mPlayerData.setOKButtonBehavior(option.isSelected() ? PlayerData.OK_TOGGLE_SPEED : PlayerData.OK_ONLY_UI),
                 mPlayerData.getOKButtonBehavior() == PlayerData.OK_TOGGLE_SPEED));
 
-        options.add(UiOptionItem.from(getContext().getString(R.string.player_quick_shorts_skip_alt),
-                option -> {
-                    mPlayerTweaksData.setQuickSkipShortsAltEnabled(option.isSelected());
-                    mGeneralData.setDpadUpDownAction(GeneralData.ACTION_UNDEFINED);
-                },
-                mPlayerTweaksData.isQuickSkipShortsAltEnabled()));
+        OptionItem shortsUpDown = UiOptionItem.from(getContext().getString(R.string.player_quick_shorts_skip_alt),
+                option -> mPlayerTweaksData.setQuickSkipShortsAltEnabled(option.isSelected()),
+                mPlayerTweaksData.isQuickSkipShortsAltEnabled());
+        options.add(shortsUpDown);
 
-        options.add(UiOptionItem.from(getContext().getString(R.string.player_quick_shorts_skip),
-                option -> {
-                    mPlayerTweaksData.setQuickSkipShortsEnabled(option.isSelected());
-                    mGeneralData.resetDpadLeftRightSettings();
-                },
-                mPlayerTweaksData.isQuickSkipShortsEnabled()));
+        OptionItem shortsLeftRight = UiOptionItem.from(getContext().getString(R.string.player_quick_shorts_skip),
+                option -> mPlayerTweaksData.setQuickSkipShortsEnabled(option.isSelected()),
+                mPlayerTweaksData.isQuickSkipShortsEnabled());
+        options.add(shortsLeftRight);
 
-        options.add(UiOptionItem.from(getContext().getString(R.string.player_quick_skip_videos_alt),
-                option -> {
-                    mPlayerTweaksData.setQuickSkipVideosAltEnabled(option.isSelected());
-                    mGeneralData.setDpadUpDownAction(GeneralData.ACTION_UNDEFINED);
-                },
-                mPlayerTweaksData.isQuickSkipVideosAltEnabled()));
+        OptionItem videosUpDown = UiOptionItem.from(getContext().getString(R.string.player_quick_skip_videos_alt),
+                option -> mPlayerTweaksData.setQuickSkipVideosAltEnabled(option.isSelected()),
+                mPlayerTweaksData.isQuickSkipVideosAltEnabled());
+        options.add(videosUpDown);
 
-        options.add(UiOptionItem.from(getContext().getString(R.string.player_quick_skip_chapters),
-                option -> {
-                    mPlayerTweaksData.setQuickSkipChaptersEnabled(option.isSelected());
-                    // Unchecked: up/down may be set to volume or speed since (the list doesn't uncheck this one)
-                    if (option.isSelected()) {
-                        mGeneralData.setDpadUpDownAction(GeneralData.ACTION_UNDEFINED);
-                    }
-                },
-                mPlayerTweaksData.isQuickSkipChaptersEnabled()));
+        OptionItem chaptersUp = UiOptionItem.from(getContext().getString(R.string.player_quick_skip_chapters),
+                option -> mPlayerTweaksData.setQuickSkipChaptersEnabled(option.isSelected()),
+                mPlayerTweaksData.isQuickSkipChaptersEnabled());
+        options.add(chaptersUp);
 
-        options.add(UiOptionItem.from(getContext().getString(R.string.player_quick_skip_videos),
-                option -> {
-                    mPlayerTweaksData.setQuickSkipVideosEnabled(option.isSelected());
-                    mGeneralData.resetDpadLeftRightSettings();
-                },
-                mPlayerTweaksData.isQuickSkipVideosEnabled()));
+        OptionItem videosLeftRight = UiOptionItem.from(getContext().getString(R.string.player_quick_skip_videos),
+                option -> mPlayerTweaksData.setQuickSkipVideosEnabled(option.isSelected()),
+                mPlayerTweaksData.isQuickSkipVideosEnabled());
+        options.add(videosLeftRight);
 
         options.add(UiOptionItem.from("Play/Pause -> OK",
                 option -> mGeneralData.setRemapPlayToOKEnabled(option.isSelected()),
                 mGeneralData.isRemapPlayToOKEnabled()));
 
-        options.add(UiOptionItem.from("DPAD RIGHT/LEFT -> Volume Up/Down",
-                option -> {
-                    mGeneralData.setRemapDpadLeftToVolumeEnabled(option.isSelected());
-                    mPlayerTweaksData.resetDpadLeftRightSettings();
-                },
-                mGeneralData.isRemapDpadLeftToVolumeEnabled()));
+        OptionItem volumeLeftRight = UiOptionItem.from("DPAD RIGHT/LEFT -> Volume Up/Down",
+                option -> mGeneralData.setRemapDpadLeftToVolumeEnabled(option.isSelected()),
+                mGeneralData.isRemapDpadLeftToVolumeEnabled());
+        options.add(volumeLeftRight);
 
-        options.add(UiOptionItem.from("DPAD UP/DOWN -> Volume Up/Down",
-                option -> {
-                    mGeneralData.setDpadUpDownAction(option.isSelected() ? GeneralData.ACTION_VOLUME_UP_DOWN : GeneralData.ACTION_UNDEFINED);
-                    if (option.isSelected()) {
-                        mPlayerTweaksData.resetDpadUpDownSettings();
-                    }
-                },
-                mGeneralData.getDpadUpDownAction() == GeneralData.ACTION_VOLUME_UP_DOWN));
+        OptionItem volumeUpDown = UiOptionItem.from("DPAD UP/DOWN -> Volume Up/Down",
+                option -> mGeneralData.setDpadUpDownAction(option.isSelected() ? GeneralData.ACTION_VOLUME_UP_DOWN : GeneralData.ACTION_UNDEFINED),
+                mGeneralData.getDpadUpDownAction() == GeneralData.ACTION_VOLUME_UP_DOWN);
+        options.add(volumeUpDown);
 
-        options.add(UiOptionItem.from("DPAD UP/DOWN -> Speed Up/Down",
-                option -> {
-                    mGeneralData.setDpadUpDownAction(option.isSelected() ? GeneralData.ACTION_SPEED_UP_DOWN : GeneralData.ACTION_UNDEFINED);
-                    if (option.isSelected()) {
-                        mPlayerTweaksData.resetDpadUpDownSettings();
-                    }
-                },
-                mGeneralData.getDpadUpDownAction() == GeneralData.ACTION_SPEED_UP_DOWN));
+        OptionItem speedUpDown = UiOptionItem.from("DPAD UP/DOWN -> Speed Up/Down",
+                option -> mGeneralData.setDpadUpDownAction(option.isSelected() ? GeneralData.ACTION_SPEED_UP_DOWN : GeneralData.ACTION_UNDEFINED),
+                mGeneralData.getDpadUpDownAction() == GeneralData.ACTION_SPEED_UP_DOWN);
+        options.add(speedUpDown);
+
+        // What the D-pad's up and down do, and its left and right: checked, a row unchecks the ones it can't be on with, on the screen
+        // too (see setRadioGroup). Shorts and videos are skipped with up and down or with left and right, and up skips to the previous
+        // video or to the next chapter (see PlayerTweaksData#setQuickSkipShortsEnabled). Skipping Shorts and videos go together.
+        volumeUpDown.setRadio(speedUpDown, shortsUpDown, videosUpDown, chaptersUp);
+        speedUpDown.setRadio(volumeUpDown, shortsUpDown, videosUpDown, chaptersUp);
+        shortsUpDown.setRadio(volumeUpDown, speedUpDown, shortsLeftRight);
+        videosUpDown.setRadio(volumeUpDown, speedUpDown, videosLeftRight, chaptersUp);
+        chaptersUp.setRadio(volumeUpDown, speedUpDown, videosUpDown);
+        volumeLeftRight.setRadio(shortsLeftRight, videosLeftRight);
+        shortsLeftRight.setRadio(volumeLeftRight, shortsUpDown);
+        videosLeftRight.setRadio(volumeLeftRight, videosUpDown);
 
         options.add(UiOptionItem.from("Numbers 3/1 -> Speed Up/Down",
                 option -> mGeneralData.setRemapNumbersToSpeedEnabled(option.isSelected()),
                 mGeneralData.isRemapNumbersToSpeedEnabled()));
 
+        int nextPrevious = options.size();
         options.add(UiOptionItem.from("Next/Previous -> Fast Forward/Rewind",
                 option -> mGeneralData.setNextPreviousAction(option.isSelected() ? GeneralData.ACTION_FAST_FORWARD_REWIND : GeneralData.ACTION_UNDEFINED),
                 mGeneralData.getNextPreviousAction() == GeneralData.ACTION_FAST_FORWARD_REWIND));
@@ -971,7 +968,9 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
         options.add(UiOptionItem.from("Next/Previous -> Speed Up/Down",
                 option -> mGeneralData.setNextPreviousAction(option.isSelected() ? GeneralData.ACTION_SPEED_UP_DOWN : GeneralData.ACTION_UNDEFINED),
                 mGeneralData.getNextPreviousAction() == GeneralData.ACTION_SPEED_UP_DOWN));
+        setRadioGroup(options.subList(nextPrevious, options.size()));
 
+        int fastForwardRewind = options.size();
         options.add(UiOptionItem.from("Fast Forward/Rewind -> Next/Previous",
                 option -> mGeneralData.setFastForwardRewindAction(option.isSelected() ? GeneralData.ACTION_NEXT_PREVIOUS : GeneralData.ACTION_UNDEFINED),
                 mGeneralData.getFastForwardRewindAction() == GeneralData.ACTION_NEXT_PREVIOUS));
@@ -983,11 +982,13 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
         options.add(UiOptionItem.from("Fast Forward/Rewind -> Speed Toggle",
                 option -> mGeneralData.setFastForwardRewindAction(option.isSelected() ? GeneralData.ACTION_SPEED_TOGGLE : GeneralData.ACTION_UNDEFINED),
                 mGeneralData.getFastForwardRewindAction() == GeneralData.ACTION_SPEED_TOGGLE));
+        setRadioGroup(options.subList(fastForwardRewind, options.size()));
 
         options.add(UiOptionItem.from("S -> Speed Toggle",
                 option -> mGeneralData.setRemapSToSpeedToggleEnabled(option.isSelected()),
                 mGeneralData.isRemapSToSpeedToggleEnabled()));
 
+        int pageUpDown = options.size();
         options.add(UiOptionItem.from("Page Up/Down -> Next/Previous",
                 option -> mGeneralData.setPageUpDownAction(option.isSelected() ? GeneralData.ACTION_NEXT_PREVIOUS : GeneralData.ACTION_UNDEFINED),
                 mGeneralData.getPageUpDownAction() == GeneralData.ACTION_NEXT_PREVIOUS));
@@ -1003,7 +1004,9 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
         options.add(UiOptionItem.from("Page Up/Down -> Speed Down/Up",
                 option -> mGeneralData.setPageUpDownAction(option.isSelected() ? GeneralData.ACTION_SPEED_DOWN_UP : GeneralData.ACTION_UNDEFINED),
                 mGeneralData.getPageUpDownAction() == GeneralData.ACTION_SPEED_DOWN_UP));
+        setRadioGroup(options.subList(pageUpDown, options.size()));
 
+        int channelUpDown = options.size();
         options.add(UiOptionItem.from("Channel Up/Down -> Volume Up/Down",
                 option -> mGeneralData.setChannelUpDownAction(option.isSelected() ? GeneralData.ACTION_VOLUME_UP_DOWN : GeneralData.ACTION_UNDEFINED),
                 mGeneralData.getChannelUpDownAction() == GeneralData.ACTION_VOLUME_UP_DOWN));
@@ -1031,8 +1034,22 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
         options.add(UiOptionItem.from("Channel Up/Down -> Video format Up/Down",
                 option -> mGeneralData.setChannelUpDownAction(option.isSelected() ? GeneralData.ACTION_FORMAT_UP_DOWN : GeneralData.ACTION_UNDEFINED),
                 mGeneralData.getChannelUpDownAction() == GeneralData.ACTION_FORMAT_UP_DOWN));
+        setRadioGroup(options.subList(channelUpDown, options.size()));
 
         settingsPresenter.appendToggleCategory(getContext().getString(R.string.key_remapping), options);
+    }
+
+    /**
+     * Rows that are values of one setting (e.g. what Page Up/Down do): checked, one unchecks the others, on the screen too (see
+     * OptionItem#setRadio), and none checked is the setting off. As switches, a row checked set its value over the one still shown
+     * checked, which then, unchecked, cleared it (SmartTube #6693).
+     */
+    private static void setRadioGroup(List<OptionItem> rows) {
+        for (OptionItem row : rows) {
+            List<OptionItem> others = new ArrayList<>(rows);
+            others.remove(row);
+            row.setRadio(others.toArray(new OptionItem[0]));
+        }
     }
 
     private void appendScreenDimmingAmountCategory(SettingsRows settingsPresenter) {
@@ -1198,10 +1215,25 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
         if (proxyManager.isProxySupported()) {
             options.add(UiOptionItem.from(getContext().getString(R.string.enable_web_proxy),
                     option -> {
-                        // Proxy with authentication supported only by OkHttp. Off again, the device's own engine: Cronet isn't
-                        // every device's (see Utils#getFasterDataSource), e.g. a Shield's is OkHttp
-                        mPlayerTweaksData.setPlayerDataSource(
-                                option.isSelected() ? PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP : Utils.getFasterDataSource());
+                        // Proxy with authentication supported only by OkHttp: on, the player is switched to it, and the other engines
+                        // are greyed out till it's off (see AppDialogUtil#createNetworkEngineCategory). Off again, the engine picked
+                        // before is given back. It was the device's own engine, unseen (SmartTube #6693): that one still when none is
+                        // kept (Cronet isn't every device's, see Utils#getFasterDataSource), and OkHttp while the app's own DNS needs it
+                        // (see setDnsType).
+                        if (option.isSelected()) {
+                            if (!mGeneralData.isProxyEnabled()) {
+                                mPlayerTweaksData.setEngineBeforeProxy(mPlayerTweaksData.getPlayerDataSource());
+                            }
+
+                            mPlayerTweaksData.setPlayerDataSource(PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP);
+                        } else {
+                            int engineBefore = mPlayerTweaksData.getEngineBeforeProxy();
+                            mPlayerTweaksData.setPlayerDataSource(
+                                    mPlayerTweaksData.getPreferredDnsType() != PlayerTweaksData.DNS_TYPE_SYSTEM ? PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP
+                                    : engineBefore >= 0 ? engineBefore : Utils.getFasterDataSource());
+                            mPlayerTweaksData.setEngineBeforeProxy(-1);
+                        }
+
                         mGeneralData.setProxyEnabled(option.isSelected());
                         new WebProxyDialog(getContext()).enable(option.isSelected());
                         if (option.isSelected()) {
