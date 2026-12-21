@@ -1,5 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.common.diagnostics;
 
+import android.os.SystemClock;
+
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 
@@ -37,6 +39,25 @@ public final class HeapContents {
      */
     static final int MAX_THREAD_NAME_LENGTH = 40;
     /**
+     * The task pool's threads (RxJava's io scheduler, see RxHelper): this many or more, what they wait on is told (see #buildRxPoolWaits)
+     */
+    static final String RX_POOL_NAME = "RxCachedThreadScheduler";
+    @VisibleForTesting
+    static final int RX_POOL_TOLD = 40;
+    /**
+     * The places the pool's threads wait in, the most told (see #buildRxPoolWaits)
+     */
+    static final int MAX_RX_POOL_WAITS = 5;
+    /**
+     * The pool's threads whose stacks are read, at most, and how long what they're at is kept: this runs on the main thread (see
+     * DeviceCapabilities#buildStartState), and a stack is read by suspending its thread
+     */
+    static final int MAX_RX_POOL_SAMPLED = 16;
+    private static final long RX_POOL_SAMPLE_MS = 30_000;
+    @Nullable
+    private static List<String> sRxPoolSample;
+    private static long sRxPoolSampledMs = -1;
+    /**
      * A heap that holds this much is told with a start that played too (see #isHigh): about what the buffer of a 4K video and the
      * rest of the app come to, 137 MB at the 95th percentile of the failures of December 2026
      */
@@ -53,6 +74,12 @@ public final class HeapContents {
     private static volatile Rows sRows;
     @VisibleForTesting
     static Threads sThreads = HeapContents::getThreadNames;
+    /**
+     * Of each of the task pool's threads, where it is, e.g. "WAITING at FormatInfoWrapper.takeLock < FormatInfoWrapper.getFormatInfo"
+     * (see #describePoolThreads)
+     */
+    @VisibleForTesting
+    static Threads sRxPoolThreads = HeapContents::describePoolThreads;
     @VisibleForTesting
     static Memory sMemory = HeapContents::getMemory;
 
@@ -228,6 +255,140 @@ public final class HeapContents {
 
         result.put("threads", names.size());
         result.put("threadGroups", threadGroups);
+        Integer poolCount = counts.get(groupName(RX_POOL_NAME + "-1"));
+
+        if (poolCount != null && poolCount >= RX_POOL_TOLD) {
+            buildRxPoolWaits(result);
+        }
+    }
+
+    /**
+     * rxPoolWaits, of RX_POOL_TOLD of the task pool's threads or more: the MAX_RX_POOL_WAITS places the most of them are at, as {at (its
+     * state and the app's first two frames, or the first frame for a thread with none of the app's, e.g. one idle in the pool), count},
+     * most first. 7M7S5ZEG #1: 78 RxCachedThreadScheduler threads at a browse screen with no player, KPPJA1QV #2: 68, RD8B8MR7: 46, and
+     * nothing told what they waited on.
+     */
+    private static void buildRxPoolWaits(JSONObject result) throws JSONException {
+        Map<String, Integer> counts = new HashMap<>();
+
+        for (String at : sRxPoolThreads.getNames()) {
+            Integer count = counts.get(at);
+            counts.put(at, count != null ? count + 1 : 1);
+        }
+
+        List<Map.Entry<String, Integer>> places = new ArrayList<>(counts.entrySet());
+        Collections.sort(places, (a, b) -> !a.getValue().equals(b.getValue())
+                ? b.getValue() - a.getValue() : a.getKey().compareTo(b.getKey()));
+        JSONArray waits = new JSONArray();
+
+        for (int i = 0; i < places.size() && i < MAX_RX_POOL_WAITS; i++) {
+            JSONObject place = new JSONObject();
+            place.put("at", Scrubber.scrub(places.get(i).getKey()));
+            place.put("count", places.get(i).getValue());
+            waits.put(place);
+        }
+
+        result.put("rxPoolWaits", waits);
+    }
+
+    /**
+     * Of the task pool's threads (see RX_POOL_NAME), MAX_RX_POOL_SAMPLED at most, where each is: its state, then the app's first two
+     * frames (see #describeFrames), e.g. "WAITING at FormatInfoWrapper.takeLock < FormatInfoWrapper.getFormatInfo". Read only with many
+     * of them, and kept RX_POOL_SAMPLE_MS: only their stacks are read, not every thread's.
+     */
+    private static synchronized List<String> describePoolThreads() {
+        long nowMs = SystemClock.elapsedRealtime();
+
+        if (sRxPoolSample != null && nowMs - sRxPoolSampledMs < RX_POOL_SAMPLE_MS) {
+            return sRxPoolSample;
+        }
+
+        List<String> result = new ArrayList<>();
+
+        for (Thread thread : getThreads()) {
+            if (thread.getName() != null && thread.getName().startsWith(RX_POOL_NAME)) {
+                result.add(thread.getState() + " at " + describeFrames(thread.getStackTrace()));
+
+                if (result.size() >= MAX_RX_POOL_SAMPLED) {
+                    break;
+                }
+            }
+        }
+
+        sRxPoolSample = result;
+        sRxPoolSampledMs = nowMs;
+
+        return result;
+    }
+
+    /**
+     * Every thread of the process, from its topmost group down
+     */
+    private static List<Thread> getThreads() {
+        ThreadGroup group = Thread.currentThread().getThreadGroup();
+
+        while (group != null && group.getParent() != null) {
+            group = group.getParent();
+        }
+
+        List<Thread> result = new ArrayList<>();
+
+        if (group == null) {
+            return result;
+        }
+
+        Thread[] threads = new Thread[group.activeCount() + 16];
+        int count = group.enumerate(threads, true);
+
+        while (count >= threads.length) {
+            threads = new Thread[threads.length * 2];
+            count = group.enumerate(threads, true);
+        }
+
+        for (int i = 0; i < count; i++) {
+            result.add(threads[i]);
+        }
+
+        return result;
+    }
+
+    /**
+     * The app's first two frames (com.liskovsoft's, not RxJava's helpers), e.g. "FormatInfoWrapper.takeLock < FormatInfoWrapper
+     * .getFormatInfo"; the first frame of all when none is the app's (e.g. a thread idle in the pool)
+     */
+    @VisibleForTesting
+    static String describeFrames(StackTraceElement[] stack) {
+        StringBuilder result = new StringBuilder();
+        int found = 0;
+
+        for (StackTraceElement frame : stack) {
+            String className = frame.getClassName();
+
+            if (!className.startsWith("com.liskovsoft.") || className.startsWith("com.liskovsoft.sharedutils.rx.")) {
+                continue;
+            }
+
+            String simpleName = className.substring(className.lastIndexOf('.') + 1);
+            int inner = simpleName.indexOf('$');
+            simpleName = inner > 0 ? simpleName.substring(0, inner) : simpleName;
+            result.append(found > 0 ? " < " : "").append(simpleName).append('.').append(frame.getMethodName());
+
+            if (++found == 2) {
+                break;
+            }
+        }
+
+        if (found > 0) {
+            return result.toString();
+        }
+
+        if (stack.length == 0) {
+            return "no frame";
+        }
+
+        String className = stack[0].getClassName();
+
+        return className.substring(className.lastIndexOf('.') + 1) + "." + stack[0].getMethodName();
     }
 
     /**
@@ -318,6 +479,9 @@ public final class HeapContents {
         sReleased = 0;
         sRows = null;
         sThreads = HeapContents::getThreadNames;
+        sRxPoolThreads = HeapContents::describePoolThreads;
+        sRxPoolSample = null;
+        sRxPoolSampledMs = -1;
         sMemory = HeapContents::getMemory;
     }
 }

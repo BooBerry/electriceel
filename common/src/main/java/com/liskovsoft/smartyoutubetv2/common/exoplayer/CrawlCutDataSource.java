@@ -427,6 +427,8 @@ final class CrawlCutDataSource implements DataSource, SabrNextHost.Receiver, Sab
             mProvenMs += mLastByteAt - mOpenedAt;
             mProvenResponses++;
             addLineResponse(mLastByteAt, mBytes, mLastByteAt - mOpenedAt);
+            // Kept longer, for a start's crawl after a pause (see FormatAttempts#getProvenLineKbps)
+            FormatAttempts.onLineResponse(mBytes, mLastByteAt - mOpenedAt);
         }
 
         if (mDataSpec != null) {

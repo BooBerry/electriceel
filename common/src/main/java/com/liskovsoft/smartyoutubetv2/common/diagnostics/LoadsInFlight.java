@@ -37,6 +37,11 @@ public final class LoadsInFlight {
      * The most kept: every request is closed when it ends (see DataSource#close), this keeps one that wasn't from piling up
      */
     private static final int MAX_KEPT = 16;
+    /**
+     * A request's read speed is told after it has read this long (see #getReadKbps)
+     */
+    @VisibleForTesting
+    static final long READ_RATE_MIN_MS = 2_000;
     private static final List<Load> sLoads = new ArrayList<>();
     @VisibleForTesting
     static VideoStarts.Clock sClock = SystemClock::elapsedRealtime;
@@ -127,6 +132,26 @@ public final class LoadsInFlight {
         }
 
         return false;
+    }
+
+    /**
+     * How fast the requests of the load (e.g. "video chunk") being loaded now read, from their answer's headers to now: the fastest's
+     * kbps (a load sent again beside its first try is read from the one that answers, see HedgedDataSource), of the ones answered
+     * READ_RATE_MIN_MS ago or more (one just answered reads slowly at first); -1 for none (see VideoStarts#getStuckLoadReadKbps)
+     */
+    public static synchronized long getReadKbps(String load) {
+        long now = sClock.now();
+        long result = -1;
+
+        for (Load item : sLoads) {
+            long openedMs = item.openedMs;
+
+            if (load.equals(item.load) && openedMs >= 0 && now - openedMs >= READ_RATE_MIN_MS) {
+                result = Math.max(result, item.bytes * 8 / (now - openedMs));
+            }
+        }
+
+        return result;
     }
 
     @VisibleForTesting

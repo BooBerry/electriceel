@@ -2,6 +2,7 @@ package com.liskovsoft.smartyoutubetv2.common.diagnostics;
 
 import android.net.Uri;
 import android.os.SystemClock;
+import android.text.TextUtils;
 
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
@@ -12,6 +13,7 @@ import com.google.android.exoplayer2.upstream.Loader;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * SABR requests whose first try didn't answer in time and were sent again (see SabrInitRetryDataSource): a start's init or first
@@ -82,15 +84,42 @@ public final class InitResends {
          */
         @Nullable
         final String early;
+        /**
+         * Of one sent again at its wait's end, why not sooner (see Connections#describeOwnConnect), e.g. "its connect 900 ms, under the
+         * late 1000 ms", null for none told
+         */
+        @Nullable
+        final String waitReason;
         volatile boolean isFirstAnsweredFirst;
+        /**
+         * The tries made after the one sent again, each when its own connect was late too, e.g. "+0.4 s on r5---sn-b.googlevideo.com"
+         * (see #onRaced)
+         */
+        private final List<String> mRaced = new ArrayList<>();
 
-        Resend(long sentMs, long resentMs, @Nullable String load, boolean isHeadersIn, @Nullable String nextHost, @Nullable String early) {
+        Resend(long sentMs, long resentMs, @Nullable String load, boolean isHeadersIn, @Nullable String nextHost, @Nullable String early,
+               @Nullable String waitReason) {
             this.sentMs = sentMs;
             this.resentMs = resentMs;
             this.load = load;
             this.isHeadersIn = isHeadersIn;
             this.nextHost = nextHost;
             this.early = early;
+            this.waitReason = waitReason;
+        }
+
+        /**
+         * Another try was made beside the ones going, its connect late too (see SabrInitRetryDataSource#awaitAnswer)
+         *
+         * @param host where it went
+         */
+        public synchronized void onRaced(@Nullable String host) {
+            mRaced.add(String.format(Locale.US, "+%.1f s on %s", Math.max(0, sClock.now() - resentMs) / 1_000f,
+                    host != null ? host : "the same host"));
+        }
+
+        synchronized List<String> getRaced() {
+            return new ArrayList<>(mRaced);
         }
 
         /**
@@ -117,11 +146,19 @@ public final class InitResends {
      * @param early why it was sent again before its first try's wait ended (see SabrInitRetryDataSource#getEarlyResend), e.g. "its
      *              connect late (940 ms, usual 90 ms)", null for its wait's end
      */
+    public static Resend onResent(@Nullable Loader.Loadable loadable, long waitedMs, boolean isHeadersIn,
+                                  @Nullable String nextHost, @Nullable String early) {
+        return onResent(loadable, waitedMs, isHeadersIn, nextHost, early, null);
+    }
+
+    /**
+     * @param waitReason of one sent again at its wait's end, why not sooner (see Connections#describeOwnConnect), null for none told
+     */
     public static synchronized Resend onResent(@Nullable Loader.Loadable loadable, long waitedMs, boolean isHeadersIn,
-                                               @Nullable String nextHost, @Nullable String early) {
+                                               @Nullable String nextHost, @Nullable String early, @Nullable String waitReason) {
         long nowMs = sClock.now();
         Resend result = new Resend(nowMs - Math.max(0, waitedMs), nowMs, Connections.describeLoad(loadable), isHeadersIn, nextHost,
-                early);
+                early, waitReason);
         sResends.addLast(result);
 
         if (sResends.size() > MAX_KEPT) {
@@ -187,8 +224,8 @@ public final class InitResends {
      * @param loadable of the load whose answer said so
      */
     public static void onRedirect(@Nullable Loader.Loadable loadable, @Nullable String fromUrl, @Nullable String toUrl) {
-        String fromHost = GoogleVideoHosts.getHost(fromUrl);
-        String toHost = GoogleVideoHosts.getHost(toUrl);
+        String fromHost = getHost(fromUrl);
+        String toHost = getHost(toUrl);
 
         if (fromHost == null || toHost == null) {
             return;
@@ -234,6 +271,26 @@ public final class InitResends {
 
         if (sNotes.size() > MAX_KEPT) {
             sNotes.removeFirst();
+        }
+    }
+
+    /**
+     * The URL's host, read leniently: GoogleVideoHosts#getHost reads it as a java.net.URI, which refuses a URL with a character it
+     * doesn't allow unescaped, and a redirect's row was lost for it. RD8B8MR7 SbyB07Iaq3o: the first chunks went to server 2 with
+     * "network redirected 0 s ago", the network marked by the same redirect, and the start had no redirect row. Null for none.
+     */
+    @Nullable
+    private static String getHost(@Nullable String url) {
+        String host = GoogleVideoHosts.getHost(url);
+
+        if (host != null || url == null) {
+            return host;
+        }
+
+        try {
+            return Uri.parse(url).getHost();
+        } catch (RuntimeException e) {
+            return null;
         }
     }
 
@@ -306,6 +363,14 @@ public final class InitResends {
 
             if (resend.early != null) {
                 detail.append(", ").append(resend.early);
+            } else if (resend.waitReason != null) {
+                detail.append(", not sooner: ").append(resend.waitReason);
+            }
+
+            List<String> raced = resend.getRaced();
+
+            if (!raced.isEmpty()) {
+                detail.append(", more tries ").append(TextUtils.join(", ", raced));
             }
 
             if (resend.isFirstAnsweredFirst) {

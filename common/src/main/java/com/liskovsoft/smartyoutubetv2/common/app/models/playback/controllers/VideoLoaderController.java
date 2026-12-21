@@ -7,6 +7,7 @@ import android.text.TextUtils;
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 
+import com.google.android.exoplayer2.Format;
 import com.google.android.exoplayer2.source.sabr.GoogleVideoHosts;
 import com.google.android.exoplayer2.source.sabr.ValidatedNetwork;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaFormat;
@@ -37,8 +38,11 @@ import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlaybackHealth;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlayerFailure;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.Plays;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.RunClient;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.StreamRefreshes;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStart;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStarts;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.TrackSelectorUtil;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.MusicAutoplayManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.VideoCategoryManager;
@@ -60,6 +64,7 @@ import java.util.Random;
 import java.util.Set;
 
 import io.reactivex.Observable;
+import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.disposables.Disposable;
 
 public class VideoLoaderController extends BasePlayerController {
@@ -105,6 +110,13 @@ public class VideoLoaderController extends BasePlayerController {
      */
     @VisibleForTesting
     static final long STREAMS_REFRESH_BEFORE_EXPIRY_MS = MediaItemFormatInfo.STREAMS_EXPIRE_MARGIN_MS;
+    /**
+     * Why its formats are fetched, told by the fetch to another that waits for its lock (see MediaServiceManager#getFormatInfoObserveNow):
+     * the player's load (a start or a reload), the streams fetched again while it plays, a reload's formats fetched ahead
+     */
+    private static final String FETCH_LOAD = "load";
+    private static final String FETCH_STREAMS_REFRESH = "streams refresh";
+    private static final String FETCH_RELOAD_PREFETCH = "reload prefetch";
     /**
      * With less left, the streams fetched again might come after the ones in use expired: the video is reloaded instead (see onPlay)
      */
@@ -580,6 +592,7 @@ public class VideoLoaderController extends BasePlayerController {
 
         if (PlayerFailure.PROTOCOL_SABR.equals(mFormatProtocol) && leftMs >= MIN_REFRESH_WHILE_PLAYING_MS) {
             Log.d(TAG, "The streams expire in " + leftMs / 1_000 + " s: fetching them again while it plays on");
+            StreamRefreshes.onStart(video.videoId, mFormatClient, StreamRefreshes.TRIGGER_RESUME);
             refreshStreams(video, true);
             return;
         }
@@ -619,6 +632,7 @@ public class VideoLoaderController extends BasePlayerController {
         }
 
         Log.d(TAG, "The streams expire soon: fetching them again while it plays");
+        StreamRefreshes.onStart(video.videoId, mFormatClient, StreamRefreshes.TRIGGER_EXPIRY);
         refreshStreams(video, false);
     }
 
@@ -686,7 +700,7 @@ public class VideoLoaderController extends BasePlayerController {
 
     @VisibleForTesting
     Observable<MediaItemFormatInfo> fetchStreams(String videoId) {
-        return getFormatInfoObserve(videoId);
+        return getFormatInfoObserve(videoId, FETCH_STREAMS_REFRESH);
     }
 
     /**
@@ -703,13 +717,19 @@ public class VideoLoaderController extends BasePlayerController {
         }
 
         String newClient = formatInfo != null ? getClientName(formatInfo) : null;
+        boolean isSameClient = formatInfo != null && Helpers.equals(client, newClient);
 
-        if (formatInfo != null && Helpers.equals(client, newClient) && player.refreshSabr(formatInfo)) {
+        if (isSameClient && player.refreshSabr(formatInfo)) {
             Log.d(TAG, "Playing on with the streams fetched again");
+            // Told in the failures after it (see StreamRefreshes#addDetails): 3YX0TGGG #3 couldn't tell whether it had run
+            StreamRefreshes.onEnd(videoId, StreamRefreshes.OUTCOME_PLAYED_ON);
             setStreamsExpireTime(formatInfo);
             scheduleStreamsRefresh();
             return;
         }
+
+        StreamRefreshes.onEnd(videoId, formatInfo == null ? StreamRefreshes.OUTCOME_NOT_FETCHED
+                : isSameClient ? StreamRefreshes.OUTCOME_REFUSED : StreamRefreshes.OUTCOME_OTHER_CLIENT + ", " + newClient);
 
         if (formatInfo != null) {
             Log.w(TAG, "The streams fetched again don't fit the ones in use: " + client + " → " + newClient);
@@ -1026,7 +1046,7 @@ public class VideoLoaderController extends BasePlayerController {
 
         mReloadPrefetchAskedMs = System.currentTimeMillis();
         // Cached: the reload waits for it rather than fetching again (see prefetchFormatInfo)
-        mReloadPrefetch = getFormatInfoObserve(video.videoId).cache();
+        mReloadPrefetch = getFormatInfoObserve(video.videoId, FETCH_RELOAD_PREFETCH).cache();
         mReloadPrefetchVideoId = video.videoId;
         RxHelper.execute(mReloadPrefetch, error -> {}); // the load handles the error
     }
@@ -1098,14 +1118,14 @@ public class VideoLoaderController extends BasePlayerController {
      */
     @VisibleForTesting
     Observable<MediaItemFormatInfo> fetchFormatInfo(String videoId) {
-        return MediaServiceManager.getFormatInfoObserveNow(videoId, null);
+        return MediaServiceManager.getFormatInfoObserveNow(videoId, null, FETCH_LOAD);
     }
 
     /**
      * The player waits for them: not queued behind the pool's other tasks (see MediaServiceManager#getFormatInfoObserveNow)
      */
-    private static Observable<MediaItemFormatInfo> getFormatInfoObserve(String videoId) {
-        return MediaServiceManager.getFormatInfoObserveNow(videoId);
+    private static Observable<MediaItemFormatInfo> getFormatInfoObserve(String videoId, String trigger) {
+        return MediaServiceManager.getFormatInfoObserveNow(videoId, AndroidSchedulers.mainThread(), trigger);
     }
 
     private void processFormatInfo(MediaItemFormatInfo formatInfo) {
@@ -1204,7 +1224,8 @@ public class VideoLoaderController extends BasePlayerController {
         } else if (acceptAdaptiveFormats(formatInfo) && formatInfo.containsDashFormats()) {
             Log.d(TAG, "Loading regular video in dash format...");
 
-            if (getPlayerTweaksData().isHighBitrateFormatsEnabled() && formatInfo.hasExtendedHlsFormats() && isHlsMergeAllowed()) {
+            if (getPlayerTweaksData().isHighBitrateFormatsEnabled() && formatInfo.hasExtendedHlsFormats() && isHlsMergeAllowed()
+                    && isHlsMergeWorthIt(formatInfo)) {
                 mFormatProtocol = PlayerFailure.PROTOCOL_DASH + "+" + PlayerFailure.PROTOCOL_HLS;
                 player.openMerged(formatInfo, formatInfo.getHlsManifestUrl());
             } else {
@@ -1344,6 +1365,46 @@ public class VideoLoaderController extends BasePlayerController {
      * reached by a client switch each time, where its plain DASH played. 20TP218P's were held by the load control (see
      * TimedLoadControl#shouldContinueLoading), 2M97DBJ5's had a load that never opened.
      */
+    /**
+     * The high-bitrate HLS formats are worth merging in only when the player may pick one of them: not when AV1 is asked for (the video
+     * format's setting), which they don't have, and the DASH formats have it at their top size. An HLS source loads its first segments
+     * to tell its tracks before any DASH init is asked for (see TimedLoadControl#shouldContinueLoading), and the player then played
+     * the DASH format anyway. DC36KVQY: seven dash+hls starts took 2.0-3.7 s (three left before they played) against 0.9-2.2 s for
+     * plain DASH, ~1.3-1.8 s of HLS segments first; CLh2ACdXNbc played AV1 1080p30, the user asking for 8K AV1.
+     */
+    private boolean isHlsMergeWorthIt(MediaItemFormatInfo formatInfo) {
+        FormatItem requested = getPlayerData().getFormat(FormatItem.TYPE_VIDEO);
+        Format track = requested != null && requested.getTrack() != null ? requested.getTrack().format : null;
+        String codec = track != null && track.codecs != null ? TrackSelectorUtil.codecNameShort(track.codecs) : null;
+        List<MediaFormat> formats = formatInfo.getAdaptiveFormats();
+
+        if (!TrackSelectorUtil.isAv1Codec(codec) || formats == null) {
+            return true;
+        }
+
+        int topHeight = 0;
+        boolean isAv1AtTop = false;
+
+        for (MediaFormat format : formats) {
+            String mimeType = format.getMimeType();
+
+            if (mimeType == null || !mimeType.startsWith("video/")) {
+                continue;
+            }
+
+            boolean isAv1 = TrackSelectorUtil.isAv1Codec(TrackSelectorUtil.codecNameShort(mimeType));
+
+            if (format.getHeight() > topHeight) {
+                topHeight = format.getHeight();
+                isAv1AtTop = isAv1;
+            } else if (format.getHeight() == topHeight && isAv1) {
+                isAv1AtTop = true;
+            }
+        }
+
+        return !isAv1AtTop;
+    }
+
     private boolean isHlsMergeAllowed() {
         String client = mFormatClient;
         List<String> order = MediaServiceData.instance().getClientOrder();

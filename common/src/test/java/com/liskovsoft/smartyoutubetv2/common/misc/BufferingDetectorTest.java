@@ -202,4 +202,44 @@ public class BufferingDetectorTest {
         idle(Duration.ofMillis(10_200));
         assertEquals(2, mStalls);
     }
+
+    /**
+     * DC36KVQY #1: the user's five skips in a start's first 7 s, and the start was taken for hung 2.7 s after the last one. The user's
+     * seek times the start's wait again from it, the hang's check and the long buffering both.
+     */
+    @Test
+    public void aUsersSeekDuringTheStartTimesItsWaitAgain() {
+        boolean[] isHung = {true};
+        BufferingDetector detector = new BufferingDetector(new BufferingDetector.OnLongBuffering() {
+            @Override
+            public void onLongBuffering() {
+                mStalls++;
+            }
+
+            @Override
+            public boolean isStartHung() {
+                return isHung[0];
+            }
+        });
+        detector.start();
+        detector.onStartBuffering();
+        idle(Duration.ofSeconds(7));
+        detector.onStartUserSeek();
+
+        idle(Duration.ofMillis(9_999));
+        assertEquals(0, mStalls);
+        idle(Duration.ofMillis(1));
+        assertEquals(1, mStalls);
+
+        // Not hung: the long buffering comes 20 s after the seek
+        isHung[0] = false;
+        detector.start();
+        detector.onStartBuffering();
+        idle(Duration.ofSeconds(15));
+        detector.onStartUserSeek();
+        idle(Duration.ofMillis(19_999));
+        assertEquals(1, mStalls);
+        idle(Duration.ofMillis(1));
+        assertEquals(2, mStalls);
+    }
 }

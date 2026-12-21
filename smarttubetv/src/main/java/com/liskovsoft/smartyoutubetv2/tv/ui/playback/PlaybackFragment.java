@@ -784,6 +784,8 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
                 // E.g. a play of an ended video goes to its start (C.TIME_UNSET: the default position)
                 PlayerCommands.onSeek(PlayerCommands.SOURCE_APP, positionMs != C.TIME_UNSET ? positionMs : 0);
+                // The controls' seek is the user's: a start's wait begins again from it (see ErrorFixerController#onSeekEnd)
+                PlayerCommands.onUserSeek();
                 // And for a start: the user's skips while it loads (e.g. 4 of 10 s to 0:40) told nothing, its only seek row said 0:00
                 // (0HCC641V qydG9Ntm-zM, kaPymkALErM)
                 VideoStarts.onSeek(positionMs != C.TIME_UNSET ? positionMs : 0);
@@ -1057,6 +1059,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
                 // E.g. a play of an ended video goes to its start (C.TIME_UNSET: the default position)
                 PlayerCommands.onSeek(PlayerCommands.SOURCE_MEDIA_SESSION, positionMs != C.TIME_UNSET ? positionMs : 0);
+                PlayerCommands.onUserSeek();
                 VideoStarts.onSeek(positionMs != C.TIME_UNSET ? positionMs : 0);
 
                 return super.dispatchSeekTo(player, windowIndex, positionMs);

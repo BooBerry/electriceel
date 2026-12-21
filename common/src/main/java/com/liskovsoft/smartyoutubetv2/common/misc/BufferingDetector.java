@@ -147,6 +147,24 @@ public class BufferingDetector {
     }
 
     /**
+     * The user sought while the start loads (the player's controls or the media session, see PlayerCommands#onUserSeek): its loads
+     * were cancelled for new ones, and its wait is timed again from now, the hang's check and the long buffering both. Not the app's
+     * own seeks (see #onStartBuffering). DC36KVQY #1: the user skipped forward five times in a start's first 7 s, each cancelling its
+     * loads, and 2.7 s after the last, with its video chunk reading at 9.2 Mbps, the start was taken for hung and reloaded; the user
+     * left 6 s later.
+     */
+    public void onStartUserSeek() {
+        if (!isStartBuffering()) {
+            return;
+        }
+
+        Utils.removeCallbacks(mOnLongBuffering, mCheckHungStart);
+        mStartTimeMs = SystemClock.elapsedRealtime();
+        Utils.postDelayed(mOnLongBuffering, BUFFERING_DURATION_MS);
+        Utils.postDelayed(mCheckHungStart, HUNG_START_MS);
+    }
+
+    /**
      * How long the start had loaded when it was found hung (see OnLongBuffering#isStartHung), -1 for a long buffering of its full time.
      * Read once, in the long buffering it came with.
      */

@@ -224,6 +224,13 @@ public class TrackSelectorUtil {
         return format.bitrate == Format.NO_VALUE || bitrateMB == 0 ? "" : Helpers.formatFloat(bitrateMB);
     }
 
+    /**
+     * Of a short codec name (see #codecNameShort): AV1's
+     */
+    public static boolean isAv1Codec(@Nullable String codecNameShort) {
+        return CODEC_SHORT_AV1.equals(codecNameShort);
+    }
+
     public static String codecNameShort(String codecNameFull) {
         if (codecNameFull == null) {
             return null;

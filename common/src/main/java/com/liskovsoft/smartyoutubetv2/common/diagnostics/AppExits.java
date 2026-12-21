@@ -331,12 +331,14 @@ public final class AppExits {
         // Its lines are scrubbed as they're read: the proxy's host first (see PlayerFailure#createOfApp)
         Scrubber.update(context);
         List<String> crashLog = readCrashLog(pid, savedTs);
+        // By the boot's clock when it's this boot's (see LastState#getAgeMs)
+        long savedAgoMs = LastState.getAgeMs(context, lastState, System.currentTimeMillis());
         lastState.remove("ts");
         lastState.remove("pid");
         int importance = lastState.optInt("importance", RunningAppProcessInfo.IMPORTANCE_FOREGROUND);
 
         try {
-            lastState.put("savedAgoMs", Math.max(0, System.currentTimeMillis() - savedTs));
+            lastState.put("savedAgoMs", Math.max(0, savedAgoMs));
         } catch (JSONException e) {
             throw new IllegalStateException(e);
         }
@@ -612,12 +614,13 @@ public final class AppExits {
             }
 
             if (lastState != null) {
-                long savedTs = lastState.optLong("ts", 0);
+                // By the boot's clock when it's this boot's: the wall clock may be set since (see LastState#getAgeMs)
+                long savedAgoMs = LastState.getAgeMs(context, lastState, nowMs);
                 lastState.remove("ts");
                 lastState.remove("pid");
 
-                if (savedTs > 0) {
-                    lastState.put("savedAgoMs", nowMs - savedTs);
+                if (savedAgoMs >= 0) {
+                    lastState.put("savedAgoMs", savedAgoMs);
                 }
 
                 result.put("lastState", lastState);

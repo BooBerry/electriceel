@@ -167,4 +167,27 @@ public class NextRequestsTest {
 
         return NextRequests.toJson(request, true);
     }
+
+    /**
+     * XDTX0R74 #1-#9: every /next to www.youtube.com timed out through a 15-minute outage of the googlevideo servers too. The last /next
+     * failed on its connection lately tells the whole connection is down; one that answered since, or long ago, doesn't.
+     */
+    @Test
+    public void aRecentConnectionFailureOfTheLastNextIsTold() {
+        java.util.concurrent.atomic.AtomicLong now = new java.util.concurrent.atomic.AtomicLong(1_792_000_000_000L);
+        NextRequests.sWallClock = now::get;
+        NextRequests.Request failed = new NextRequests.Request(now.get() - 7_000, "metadata", "NhBzcb6HlQk", NextRequests.RESULT_FAILED);
+        failed.ms = 6_000;
+        failed.error = "timed out (www.youtube.com)";
+        failed.isConnectionFailure = true;
+        NextRequests.setLastForTesting(failed);
+
+        assertEquals("timed out (www.youtube.com)", NextRequests.describeConnectionFailureWithin(90_000));
+
+        now.addAndGet(90_000);
+        assertNull(NextRequests.describeConnectionFailureWithin(90_000));
+
+        NextRequests.setLastForTesting(new NextRequests.Request(now.get(), "metadata", "NhBzcb6HlQk", NextRequests.RESULT_OK));
+        assertNull(NextRequests.describeConnectionFailureWithin(90_000));
+    }
 }

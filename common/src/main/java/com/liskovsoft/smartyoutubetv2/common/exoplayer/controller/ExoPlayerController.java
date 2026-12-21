@@ -90,6 +90,8 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
 import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -271,6 +273,10 @@ public class ExoPlayerController implements Player.EventListener {
      * VideoStarts#onKeyframeResume): a re-check's says it after it
      */
     private int mKeyframeRechecks;
+    /**
+     * The keyframe was found worth going back to because the video isn't loaded to the position (see #isKeyframeWorthGoingBack)
+     */
+    private boolean mIsKeyframeMediaShort;
     @Nullable
     private String mKeyframeDecision;
     /**
@@ -573,6 +579,36 @@ public class ExoPlayerController implements Player.EventListener {
     }
 
     /**
+     * Of a media request refused with 401 or 403: refusedUrl, {itag, poToken (whether the URL carried a PO token: its pot parameter)},
+     * of a format's own URL only (one with its itag): a SABR request's token goes in its body, its URL would say "none" for a token sent.
+     * With it, how old the formats were (formatsAgeMs, see FormatAttempts#addFormatsAge). Never the token, nor any other part of the
+     * query. 2APHBAMF #1-#3, 6NBS9ZSE #1-#3: VISIONOS DASH's media was refused ~1 min into the play on URLs fetched just before, signed
+     * in, where DC36KVQY's VISIONOS played 37 min, and nothing told whether those URLs carried a token.
+     */
+    private static void addRefusedUrlDetails(PlayerFailure failure, @Nullable Uri uri) {
+        FormatAttempts.addFormatsAge(failure);
+
+        if (uri == null || uri.getQuery() == null) {
+            return;
+        }
+
+        try {
+            String itag = uri.getQueryParameter("itag");
+
+            if (itag == null) {
+                return;
+            }
+
+            JSONObject refused = new JSONObject();
+            refused.put("itag", itag);
+            refused.put("poToken", uri.getQueryParameter("pot") != null);
+            failure.detail("refusedUrl", refused);
+        } catch (JSONException | UnsupportedOperationException e) {
+            // Not a hierarchical URL: told without it
+        }
+    }
+
+    /**
      * To the player failure log: ExoPlayer retries the segment, a fatal one comes again as an engine error
      */
     private void onHttpError(int responseCode, String track, @Nullable String host, @Nullable Format failed, @Nullable Uri uri,
@@ -601,6 +637,11 @@ public class ExoPlayerController implements Player.EventListener {
         if (isText) {
             FormatAttempts.addFormatsAge(failure);
             SubtitleLoads.addDetails(failure);
+        }
+
+        // A track's media refused: what the refused URL was, and how old the formats were (see addRefusedUrlDetails)
+        if (!isText && (responseCode == 401 || responseCode == 403)) {
+            addRefusedUrlDetails(failure, uri);
         }
 
         // A card's preview refused: how old its formats were, whether cached, and its fetch's answers (3FE9JHPQ, see FormatAttempts)
@@ -1641,11 +1682,13 @@ public class ExoPlayerController implements Player.EventListener {
 
         Log.d(TAG, "Resume from the keyframe at %s ms, not %s ms, on its re-check", keyframeMs, resumeMs);
         String before = mKeyframeDecision;
+        boolean isMediaShort = mIsKeyframeMediaShort;
         PlayerCommands.onSeek(PlayerCommands.SOURCE_APP, keyframeMs);
         VideoStarts.onSeek(keyframeMs);
         mPlayer.seekTo(keyframeMs);
         mKeyframeDecision = before;
-        tellKeyframeDecision(VideoStarts.KEYFRAME_GONE_BACK, true, true);
+        tellKeyframeDecision(isMediaShort ? VideoStarts.KEYFRAME_GONE_BACK + ", " + VideoStarts.KEYFRAME_MEDIA_SHORT
+                : VideoStarts.KEYFRAME_GONE_BACK, true, true);
     }
 
     private void tellKeyframeDecision(String decision, boolean isRecheck) {
@@ -1726,6 +1769,7 @@ public class ExoPlayerController implements Player.EventListener {
      */
     private boolean isKeyframeWorthGoingBack(long resumeMs, long keyframeMs, boolean isAfterAudio, boolean isRecheck) {
         DebugInfoMediaCodecVideoRenderer renderer = mVideoRenderer;
+        mIsKeyframeMediaShort = false;
 
         // This runs after the main thread's other work, and the decoder went on meanwhile: 292 ms later, the 58 frames to the position
         // were decoded and its frame shown. Going back then threw it away, showed 1:19 after 1:20, and played 282 ms later (6EZTNXBF).
@@ -1757,6 +1801,17 @@ public class ExoPlayerController implements Player.EventListener {
             tellKeyframeDecision(VideoStarts.describeKeyframeDecision(VideoStarts.KEYFRAME_NOT_WORTH_IT, isAfterAudio), isRecheck);
 
             return false;
+        }
+
+        // Asked again, and the video isn't loaded to the position: the decoder's way there waits for its media, not for its decoding,
+        // and the time left it was told by its pace is wrong each time. Gone back, the start needs the media from the keyframe on, which
+        // it loads now; at the position, that and as much again past it. S0Z1AEYR YIkUbtNvSh8: 13.25 s to the position, told "444 ms…
+        // 414 ms… 390 ms to go" at its three re-checks, 10 frames in 1.6 s, its video chunks 3.6-4.0 s each on a slow line.
+        if (isRecheck && renderer != null && getVideoBufferedAheadMs(renderer, resumeMs) == 0) {
+            Log.d(TAG, "Resume at %s ms, its video not loaded to it on a re-check: back to the keyframe at %s ms", resumeMs, keyframeMs);
+            mIsKeyframeMediaShort = true;
+
+            return true;
         }
 
         Format format = mPlayer.getVideoFormat();

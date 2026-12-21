@@ -177,6 +177,15 @@ public final class Connections {
     @VisibleForTesting
     static final int MIN_USUAL_CONNECTS = 5;
     /**
+     * A connect is late after this while the device's usual one isn't known yet (see #getLateConnectMs): one stuck in its handshake
+     * waited the first try's whole 2.5 s before. 07GRPCHC 7h-qPDLZfNk (both inits' TCP connects unanswered 3.8 s) and KPPJA1QV 17:25:31
+     * (both TLS-stuck 4 s), each a process's second start: the usual connect counts only the player's own new connections, and the
+     * first start's were mostly spare ones (see SabrSpareConnection), so fewer than MIN_USUAL_CONNECTS were counted. A VPN's connects
+     * take several hundred ms: a second is late on most.
+     */
+    @VisibleForTesting
+    static final long UNKNOWN_USUAL_LATE_MS = 1_000;
+    /**
      * A slow connect is taken by a request made on it this long after it at most (see #takeSlowConnectMs): later, it's of a
      * connection whose requests are over
      */
@@ -822,6 +831,14 @@ public final class Connections {
     }
 
     /**
+     * A new connection to a media server was slow to connect since the player was prepared (see #onMediaConnect): a load that crawls
+     * then may be the network's (C07Y4AGE: connects of 4-5 s), not its server's
+     */
+    public static synchronized boolean isSlowConnectSincePrepared() {
+        return sToldSlowConnect != null;
+    }
+
+    /**
      * The stream of a request made on a connection slow to connect went to its next host, or had none to go to (see the app's
      * CrawlCutDataSource#leaveSlowHost): told with the slow connect in a stall's record
      */
@@ -936,22 +953,30 @@ public final class Connections {
      * Of the player's new connections since it was prepared made for the load (see #describeLoad), how long the oldest one still
      * connecting past its lookup (its TLS handshake too) has been at it, when that's SLOW_CONNECT_RATIO times the device's usual connect
      * or more, minMs at least: e.g. a first packet lost, its resend a second away (14KKKM13: 41 of 181 connects took 1.1 s or 3.1 s where
-     * the usual was 60-90 ms). -1 for none, or the usual connect not known yet (see getUsualConnectMs).
+     * the usual was 60-90 ms). With the usual connect not known yet (see getUsualConnectMs), UNKNOWN_USUAL_LATE_MS. -1 for none.
      */
-    public static synchronized long getLateConnectMs(@Nullable Loader.Loadable loadable, long minMs) {
-        String load = describeLoad(loadable);
-        long usualMs = getUsualConnectMs();
+    public static long getLateConnectMs(@Nullable Loader.Loadable loadable, long minMs) {
+        return getLateConnectMs(loadable, minMs, Long.MIN_VALUE);
+    }
 
-        if (load == null || usualMs < 0) {
+    /**
+     * Of the load's connections made at sinceMs or after (in the clock's time, e.g. a try sent again's own, see the app's
+     * SabrInitRetryDataSource), as #getLateConnectMs
+     */
+    public static synchronized long getLateConnectMs(@Nullable Loader.Loadable loadable, long minMs, long sinceMs) {
+        String load = describeLoad(loadable);
+
+        if (load == null) {
             return -1;
         }
 
         long now = sClock.now();
-        long lateMs = Math.max(minMs, usualMs * SLOW_CONNECT_RATIO);
+        long lateMs = getLateLimitMs(minMs);
         long result = -1;
 
         for (Connection connection : sConnections) {
-            if (connection.startMs < sPreparedMs || connection.endMs >= 0 || connection.isCancelled || isConnected(connection)
+            if (connection.startMs < sPreparedMs || connection.startMs < sinceMs || connection.endMs >= 0 || connection.isCancelled
+                    || isConnected(connection)
                     || !load.equals(connection.load) || connection.isDnsStarted && connection.dnsEndMs < 0 || connection.attempts.isEmpty()) {
                 continue;
             }
@@ -969,10 +994,66 @@ public final class Connections {
     }
 
     /**
+     * How long a connect goes on before it's late (see #getLateConnectMs): SLOW_CONNECT_RATIO times the device's usual one, minMs at
+     * least; UNKNOWN_USUAL_LATE_MS, minMs at least, while the usual one isn't known
+     */
+    private static long getLateLimitMs(long minMs) {
+        long usualMs = getUsualConnectMs();
+
+        return Math.max(minMs, usualMs >= 0 ? usualMs * SLOW_CONNECT_RATIO : UNKNOWN_USUAL_LATE_MS);
+    }
+
+    /**
      * The device's usual connect to a media server (see #getUsualConnectMs), -1 when not known yet
      */
     public static synchronized long getUsualMediaConnectMs() {
         return getUsualConnectMs();
+    }
+
+    /**
+     * Of a request whose first try wasn't sent again before its wait ended (see the app's SabrInitRetryDataSource), why its connection
+     * didn't make it: e.g. "its connection made in 84 ms, no answer", "its connect 900 ms, under the late 1000 ms (usual not known yet:
+     * 3 of 5 connects)", "no new connection of its own (reused, or the engine's own)". 07GRPCHC 7h-qPDLZfNk and KPPJA1QV 17:25:31: both
+     * inits' connects were stuck and sent again only at 2.5 s, and the record didn't say why; fewer than MIN_USUAL_CONNECTS had been
+     * counted (spare connections aren't, see SabrSpareConnection). Null for no load known.
+     *
+     * @param sinceMs when the first try was made, in the clock's time
+     */
+    @Nullable
+    public static synchronized String describeOwnConnect(@Nullable Loader.Loadable loadable, long sinceMs) {
+        String load = describeLoad(loadable);
+
+        if (load == null) {
+            return null;
+        }
+
+        Connection own = null;
+
+        for (Connection connection : sConnections) {
+            if (connection.startMs >= sinceMs && connection.startMs >= sPreparedMs && load.equals(connection.load)
+                    && !connection.attempts.isEmpty() && (own == null || connection.startMs < own.startMs)) {
+                own = connection;
+            }
+        }
+
+        if (own == null) {
+            return "no new connection of its own (reused, or the engine's own)";
+        }
+
+        long connectStartMs = own.attempts.get(0).startMs;
+
+        for (Attempt attempt : own.attempts) {
+            if (attempt.endMs >= 0 && attempt.failure == null) {
+                return "its connection made in " + (attempt.endMs - connectStartMs) + " ms, no answer";
+            }
+        }
+
+        long now = sClock.now();
+        long usualMs = getUsualConnectMs();
+        String limit = "under the late " + getLateLimitMs(0) + " ms" + (usualMs >= 0 ? "" : " (usual not known yet: "
+                + sMediaConnects.size() + " of " + MIN_USUAL_CONNECTS + " connects)");
+
+        return own.endMs >= 0 ? "its connect ended unconnected" : "its connect " + (now - connectStartMs) + " ms, " + limit;
     }
 
     /**

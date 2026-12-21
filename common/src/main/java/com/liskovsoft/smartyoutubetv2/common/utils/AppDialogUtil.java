@@ -1080,20 +1080,35 @@ public class AppDialogUtil {
                 },
                 playerTweaksData.getPlayerDataSource() == PlayerTweaksData.PLAYER_DATA_SOURCE_CRONET));
 
-        options.add(UiOptionItem.from("OkHttp",
+        OptionItem okHttp = UiOptionItem.from("OkHttp",
                 context.getString(R.string.okhttp_desc),
                 option -> {
                     playerTweaksData.setPlayerDataSource(PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP);
                     onEnginePicked(context, PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP);
                     onModeSelected.run();
                 },
-                playerTweaksData.getPlayerDataSource() == PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP));
+                playerTweaksData.getPlayerDataSource() == PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP);
+        options.add(okHttp);
 
         // IPv6 doesn't connect: the player uses OkHttp whatever is chosen, till the app restarts (see ExoMediaSourceFactory)
         if (OkHttpManager.isIpv6Disabled()) {
             for (OptionItem option : options) {
                 option.setEnabled(false);
             }
+        } else if (GeneralData.instance(context).isProxyEnabled()) {
+            // A proxy with a login works over OkHttp only: Use Web Proxy switched to it (see GeneralSettingsPresenter#appendProxyManager),
+            // the others are greyed out till it's off, and the note says where it is. They switched the engine unseen (SmartTube #6693).
+            for (OptionItem option : options) {
+                if (option != okHttp) {
+                    option.setEnabled(false);
+                }
+            }
+
+            OptionItem note = UiOptionItem.from(context.getString(R.string.setting_needs_other_off, context.getString(R.string.enable_web_proxy),
+                    settingsPath(context, R.string.settings_system, R.string.settings_general, R.string.network_settings),
+                    context.getString(R.string.player_network_stack)));
+            note.setNote(true);
+            options.add(note);
         }
 
         return OptionCategory.from(
@@ -1102,6 +1117,45 @@ public class AppDialogUtil {
                 context.getString(R.string.player_network_stack),
                 options
         );
+    }
+
+    /**
+     * An item greyed out while another setting is on, that it can't be on with, and a note at the end of its list that says which to
+     * turn off, and where (see R.string.setting_needs_other_off). They used to turn each other off unseen, the other often in another
+     * panel (SmartTube #6693). A panel is built as it's opened: the other's state is read then. The note is last in the list: the rows
+     * above stay where they are (as FilteringSettingsPresenter#appendCategoriesKeyNote). Checked, the item stays enabled, to be turned
+     * off: both on, from before they were kept apart.
+     *
+     * @param otherPath where the other is (see settingsPath)
+     * @param options the item's list, the note is added to its end
+     */
+    public static void lockWhileOtherIsOn(Context context, OptionItem item, boolean isOtherOn, CharSequence otherTitle, CharSequence otherPath,
+                                          List<OptionItem> options) {
+        if (!isOtherOn || item.isSelected()) {
+            return;
+        }
+
+        item.setEnabled(false);
+        OptionItem note = UiOptionItem.from(context.getString(R.string.setting_needs_other_off, otherTitle, otherPath, item.getTitle()));
+        note.setNote(true);
+        options.add(note);
+    }
+
+    /**
+     * Where a setting is, from the settings' first page: its section, card... "Player > General > Fix options"
+     */
+    public static String settingsPath(Context context, int... titleIds) {
+        StringBuilder path = new StringBuilder();
+
+        for (int titleId : titleIds) {
+            if (path.length() > 0) {
+                path.append(" > ");
+            }
+
+            path.append(context.getString(titleId));
+        }
+
+        return path.toString();
     }
 
     public static OptionCategory createIgnoreShortSegmentsCategory(Context context) {

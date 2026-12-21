@@ -9,6 +9,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.FormatAttempts;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlayerCommands;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlayerFailure;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.VideoFormatStep;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.MediaTrack;
@@ -27,6 +28,10 @@ public class HQDialogController extends BasePlayerController {
     private static final int VIDEO_FORMATS_ID = 132;
     private static final int AUDIO_FORMATS_ID = 133;
     private static final int CLIENT_ID = 153;
+    /**
+     * Not offered for a SABR video (see #addClientCategory)
+     */
+    private static final String CLIENT_IOS = "IOS";
     // NOTE: using map, because same item could be changed time to time
     private final Map<Integer, OptionCategory> mCategories = new LinkedHashMap<>();
     private final Map<Integer, OptionCategory> mCategoriesInt = new LinkedHashMap<>();
@@ -285,7 +290,16 @@ public class HQDialogController extends BasePlayerController {
         String current = mVideoLoaderController.getFormatClient();
         List<OptionItem> options = new ArrayList<>();
 
+        // A SABR video's formats: not IOS, whose requests send no poToken, which SABR's server wants. 3YX0TGGG #2: IOS picked on a
+        // SABR video was refused at once (sabr.no_video_selected, protection PENDING_MISSING) and the pick dropped; no IOS session
+        // played in the 69 submissions before it.
+        boolean isSabr = PlayerFailure.PROTOCOL_SABR.equals(mVideoLoaderController.getFormatProtocol());
+
         for (String client : MediaServiceData.instance().getClientOrder()) {
+            if (isSabr && CLIENT_IOS.equals(client) && !client.equals(current)) {
+                continue;
+            }
+
             options.add(UiOptionItem.from(AppDialogUtil.getClientTitle(getContext(), client),
                     option -> pickClient(client), client.equals(current)));
         }

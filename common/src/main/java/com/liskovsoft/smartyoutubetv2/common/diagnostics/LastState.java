@@ -11,6 +11,7 @@ import android.os.Build.VERSION;
 import android.os.Bundle;
 import android.os.Process;
 import android.os.SystemClock;
+import android.provider.Settings;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -96,6 +97,11 @@ public final class LastState {
     static VideoStarts.Clock sClock = SystemClock::elapsedRealtime;
     @VisibleForTesting
     static VideoStarts.Clock sWallClock = System::currentTimeMillis;
+    /**
+     * Of a state saved: when, on the boot's clock, and the boot it was of (see #getAgeMs). Not told: read and taken out by its reader.
+     */
+    private static final String KEY_SAVED_ELAPSED = "savedElapsedMs";
+    private static final String KEY_BOOT = "boot";
     @VisibleForTesting
     static PidSource sPid = Process::myPid;
     /**
@@ -289,6 +295,14 @@ public final class LastState {
             BackgroundWork.addTo(state);
             sBase = state.toString();
             putDynamic(context, state);
+            // Its age by the boot's clock, the wall clock may be set since (see #getAgeMs)
+            state.put(KEY_SAVED_ELAPSED, sClock.now());
+            int boot = getBootCount(context);
+
+            if (boot >= 0) {
+                state.put(KEY_BOOT, boot);
+            }
+
             Context app = context.getApplicationContext();
             int pid = sPid.get();
             sWriter.execute(() -> write(app, state, pid, isSummarized));
@@ -425,6 +439,8 @@ public final class LastState {
         long agoMs = exitTs - found.optLong("ts");
         found.remove("ts");
         found.remove("pid");
+        found.remove(KEY_SAVED_ELAPSED);
+        found.remove(KEY_BOOT);
 
         try {
             found.put("agoMs", agoMs);
@@ -433,6 +449,40 @@ public final class LastState {
         }
 
         return found;
+    }
+
+    /**
+     * How long ago the state was saved (see #findPrevious): by the boot's clock when it was saved in this boot, the wall clock having
+     * maybe been set since; by the wall clock else. 24HGQG0D: a Mi Box 3 with no clock of its own starts at 2017-01-01, its last state
+     * was told "87158h48m before" once the clock was set. Takes out the keys it reads, not ts. -1 for not known.
+     *
+     * @param nowWallMs now, on the wall clock
+     */
+    static long getAgeMs(Context context, JSONObject state, long nowWallMs) {
+        long savedElapsedMs = state.optLong(KEY_SAVED_ELAPSED, -1);
+        int boot = state.optInt(KEY_BOOT, -1);
+        state.remove(KEY_SAVED_ELAPSED);
+        state.remove(KEY_BOOT);
+        long nowElapsedMs = sClock.now();
+
+        if (savedElapsedMs >= 0 && boot >= 0 && boot == getBootCount(context) && nowElapsedMs >= savedElapsedMs) {
+            return nowElapsedMs - savedElapsedMs;
+        }
+
+        long savedTs = state.optLong("ts", 0);
+
+        return savedTs > 0 ? Math.max(0, nowWallMs - savedTs) : -1;
+    }
+
+    /**
+     * The device's boots so far (Settings.Global#BOOT_COUNT), -1 for not known
+     */
+    private static int getBootCount(Context context) {
+        try {
+            return Settings.Global.getInt(context.getContentResolver(), Settings.Global.BOOT_COUNT, -1);
+        } catch (RuntimeException e) {
+            return -1;
+        }
     }
 
     /**
