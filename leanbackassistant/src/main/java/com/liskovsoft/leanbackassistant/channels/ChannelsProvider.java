@@ -12,6 +12,7 @@ import android.media.tv.TvContract;
 import android.net.Uri;
 import android.provider.BaseColumns;
 import androidx.annotation.DrawableRes;
+import androidx.annotation.Nullable;
 import androidx.annotation.WorkerThread;
 import androidx.tvprovider.media.tv.Channel;
 import androidx.tvprovider.media.tv.Channel.Builder;
@@ -24,6 +25,8 @@ import android.text.TextUtils;
 
 import com.liskovsoft.leanbackassistant.media.Clip;
 import com.liskovsoft.leanbackassistant.media.Playlist;
+import com.liskovsoft.leanbackassistant.media.ThumbnailCheck;
+import com.liskovsoft.leanbackassistant.media.WidescreenThumbnail;
 import com.liskovsoft.leanbackassistant.media.scheduler.ClipData;
 import com.liskovsoft.leanbackassistant.utils.AppUtil;
 import com.liskovsoft.sharedutils.helpers.Helpers;
@@ -300,13 +303,23 @@ public class ChannelsProvider {
             return;
         }
 
+        // Before the row is emptied: its hq720s are asked of i.ytimg.com (see WidescreenThumbnail#ofHighRes), and the launcher would
+        // show it part empty meanwhile
+        List<String> cardUrls = new ArrayList<>(clips.size());
+
+        for (Clip clip : clips) {
+            cardUrls.add(clip.getCardImageUrl());
+        }
+
+        cardUrls = WidescreenThumbnail.ofHighRes(cardUrls, ThumbnailCheck.INSTANCE);
+
         cleanupChannel(context, channelId);
 
         int weight = clips.size();
         for (int i = 0; i < clips.size(); ++i, --weight) {
             Clip clip = clips.get(i);
 
-            publishProgram(context, clip, channelId, weight);
+            publishProgram(context, clip, cardUrls.get(i), channelId, weight);
         }
     }
 
@@ -390,7 +403,10 @@ public class ChannelsProvider {
         }
     }
 
-    private static void publishProgram(Context context, Clip clip, long channelId, int weight) {
+    /**
+     * @param cardUrl the clip's, or a sharper one (see WidescreenThumbnail#ofHighRes)
+     */
+    private static void publishProgram(Context context, Clip clip, @Nullable String cardUrl, long channelId, int weight) {
         if (clip.getProgramId() != -1) {
             Log.e(TAG, "Clip already published. Skipping...");
             return;
@@ -403,7 +419,7 @@ public class ChannelsProvider {
         }
 
         PreviewProgram.Builder builder =
-                createProgramBuilder(context, clip)
+                createProgramBuilder(context, clip, cardUrl)
                         .setWeight(weight)
                         .setChannelId(channelId);
 
@@ -455,13 +471,14 @@ public class ChannelsProvider {
         }
     }
 
-    private static PreviewProgram.Builder createProgramBuilder(Context context, Clip clip) {
-        return createProgramBuilder(new PreviewProgram.Builder(), context, clip);
+    private static PreviewProgram.Builder createProgramBuilder(Context context, Clip clip, @Nullable String cardUrl) {
+        return createProgramBuilder(new PreviewProgram.Builder(), context, clip, cardUrl);
     }
 
-    private static PreviewProgram.Builder createProgramBuilder(PreviewProgram.Builder baseBuilder, Context context, Clip clip) {
+    private static PreviewProgram.Builder createProgramBuilder(PreviewProgram.Builder baseBuilder, Context context, Clip clip,
+                                                               @Nullable String cardUrl) {
         Uri previewUri = clip.getPreviewVideoUrl() == null ? null : Uri.parse(clip.getPreviewVideoUrl());
-        Uri cardUri = clip.getCardImageUrl() == null ? null : Uri.parse(clip.getCardImageUrl());
+        Uri cardUri = cardUrl == null ? null : Uri.parse(cardUrl);
 
         baseBuilder
             .setTitle(clip.getTitle())
