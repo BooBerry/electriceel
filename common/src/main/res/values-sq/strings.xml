@@ -1094,6 +1094,8 @@
   <string name="hide_watched_from_subscription_groups">Fshih videot e shikuara nga grupet e abonimeve</string>
   <string name="hide_opened_videos">Fshih videot që ke hapur</string>
   <string name="hide_opened_videos_desc">Çdo video me përparim, sado pak, në rrjedha. Jo te kërkimi, kanalet, Historiku, Shiko më vonë, Listat e luajtjes ose Videot e mia.</string>
+  <string name="hide_watched_from_shorts">Fshih videot e shikuara nga Videot e shkurtra</string>
+  <string name="hide_watched_from_shorts_desc">Çdo video e shkurtër që ke luajtur në këtë aplikacion, sado pak. YouTube nuk shënon videot e shkurtra të shikuara diku tjetër.</string>
   <string name="hide_unwanted_content">Fshih përmbajtjen e padëshiruar</string>
   <string name="hide_watched_from_home">Fshih videot e shikuara nga Kryefaqja</string>
   <string name="remote_control_dial">Shfaq në listën e transmetimit të YouTube (DIAL)</string>

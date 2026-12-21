@@ -1168,6 +1168,8 @@
     <string name="hide_watched_from_subscription_groups">Скрывать просмотренные видео из групп подписок</string>
     <string name="hide_opened_videos">Скрывать открытые вами видео</string>
     <string name="hide_opened_videos_desc">Любое видео с прогрессом просмотра, даже самым малым, в лентах. Не в поиске, каналах, Истории, «Смотреть позже», Плейлистах и Ваших видео.</string>
+    <string name="hide_watched_from_shorts">Скрывать просмотренные видео из Shorts</string>
+    <string name="hide_watched_from_shorts_desc">Любое Shorts-видео, воспроизведённое в этом приложении, хотя бы немного. YouTube не отмечает Shorts, просмотренные в другом месте.</string>
     <string name="hide_unwanted_content">Скрывать содержимое</string>
     <string name="hide_watched_from_home">Скрывать просмотренные видео из Домашнего раздела</string>
     <string name="remote_control_dial">Показывать в списке трансляции YouTube (DIAL)</string>

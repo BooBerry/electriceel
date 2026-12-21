@@ -1168,6 +1168,8 @@
     <string name="hide_watched_from_subscription_groups">Приховувати переглянуті відео з груп підписок</string>
     <string name="hide_opened_videos">Приховувати відкриті вами відео</string>
     <string name="hide_opened_videos_desc">Будь-яке відео з прогресом перегляду, навіть найменшим, у стрічках. Не в пошуку, каналах, Історії, «Переглянути пізніше», Плейлистах і Моїх відео.</string>
+    <string name="hide_watched_from_shorts">Приховати переглянуті відео з Shorts</string>
+    <string name="hide_watched_from_shorts_desc">Будь-яке Shorts-відео, відтворене в цьому застосунку, хоч трохи. YouTube не позначає Shorts, переглянуті деінде.</string>
     <string name="hide_unwanted_content">Приховати вміст</string>
     <string name="hide_watched_from_home">Приховати переглянуті відео з Головного розділу</string>
     <string name="remote_control_dial">Показувати в списку трансляції YouTube (DIAL)</string>

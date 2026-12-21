@@ -1155,6 +1155,8 @@
     <string name="hide_watched_from_subscription_groups">Nascondi i video guardati dai gruppi di iscrizioni</string>
     <string name="hide_opened_videos">Nascondi i video che hai aperto</string>
     <string name="hide_opened_videos_desc">Qualsiasi video con un avanzamento, anche minimo, nei feed. Non nella ricerca, nei canali, Cronologia, Guarda più tardi, Playlist o I miei video.</string>
+    <string name="hide_watched_from_shorts">Nascondi i video già visti dai Video brevi</string>
+    <string name="hide_watched_from_shorts_desc">Qualsiasi video breve riprodotto in questa app, anche solo per poco. YouTube non segna i video brevi visti altrove.</string>
     <string name="hide_unwanted_content">Nascondi il contenuto</string>
     <string name="hide_watched_from_home">Nascondi i video già visti dalla Home</string>
     <string name="remote_control_dial">Mostra nell\'elenco di trasmissione di YouTube (DIAL)</string>

@@ -1155,6 +1155,8 @@
     <string name="hide_watched_from_subscription_groups">Baxılmış videoları abunəlik qruplarından gizlət</string>
     <string name="hide_opened_videos">Açdığınız videoları gizlət</string>
     <string name="hide_opened_videos_desc">Lentlərdə nə qədər az olsa da irəliləyişi olan istənilən video. Axtarış, kanallar, Tarixçə, Sonra izlə, Pleylistlər və Mənim videolarım bölmələrində yox.</string>
+    <string name="hide_watched_from_shorts">Shorts bölməsindən izlənilmiş videoları gizlət</string>
+    <string name="hide_watched_from_shorts_desc">Bu tətbiqdə nə qədər az olsa da oynatdığınız istənilən Shorts. YouTube başqa yerdə izlənilmiş Shorts-ları qeyd etmir.</string>
     <string name="hide_unwanted_content">Məzmunu gizlət</string>
     <string name="hide_watched_from_home">Əsas səhifədən izlənilmiş videoları gizlət</string>
     <string name="remote_control_dial">YouTube yayım siyahısında göstər (DIAL)</string>
