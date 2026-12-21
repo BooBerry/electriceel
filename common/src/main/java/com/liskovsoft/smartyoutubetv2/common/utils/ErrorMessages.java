@@ -108,7 +108,8 @@ public final class ErrorMessages {
      */
     public static String describe(@Nullable Throwable error, @Nullable String url, int httpCode) {
         String host = hostOf(url);
-        String connection = ConnectionErrors.describe(error);
+        // Whose certificate answered, when it isn't the server's (see ConnectionErrors#describeForPerson)
+        String connection = ConnectionErrors.describeForPerson(error);
 
         if (connection != null) {
             return RetrofitHelper.withHost(connection, host);
@@ -182,7 +183,7 @@ public final class ErrorMessages {
             return RetrofitHelper.withHost("HTTP " + ((HttpDataSource.InvalidResponseCodeException) request).responseCode, host);
         }
 
-        String connection = ConnectionErrors.describe(request);
+        String connection = ConnectionErrors.describeForPerson(request);
 
         if (connection != null) {
             return RetrofitHelper.withHost(connection, host);

@@ -1462,6 +1462,11 @@ public abstract class MediaCodecRenderer extends BaseRenderer {
     }
 
     if (codec == null) {
+      // MOD: as later ExoPlayer versions do (legacyKeepAvailableCodecInfosWithoutCodec): the codec list
+      // belongs to the old format. maybeInitCodecWithFallback fills it and returns without a codec while
+      // shouldInitCodec is false (no surface), so a list made for a VP9 format played behind the screen
+      // configured the next AVC format on the VP9 decoder.
+      availableCodecInfos = null;
       maybeInitCodec();
       return;
     }

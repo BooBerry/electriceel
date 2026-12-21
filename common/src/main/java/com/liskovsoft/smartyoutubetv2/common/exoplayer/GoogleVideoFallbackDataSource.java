@@ -28,16 +28,43 @@ final class GoogleVideoFallbackDataSource implements DataSource {
     private static final String TAG = GoogleVideoFallbackDataSource.class.getSimpleName();
     private final DataSource mUpstream;
     private final GoogleVideoFallback mFallback = new GoogleVideoFallback();
+    /**
+     * Made for a request asked for again (see HedgedDataSource.HedgeFactory): its first request goes one host further on than a
+     * fresh source's would (see GoogleVideoFallback#resolveNext), not to the one the first request waits on
+     */
+    private boolean mIsHedge;
     @Nullable
     private String mRequestedUrl;
     private boolean mIsGet;
 
-    private GoogleVideoFallbackDataSource(DataSource upstream) {
+    private GoogleVideoFallbackDataSource(DataSource upstream, boolean isHedge) {
         mUpstream = upstream;
+        mIsHedge = isHedge;
     }
 
     static DataSource.Factory wrap(DataSource.Factory factory) {
-        return () -> new GoogleVideoFallbackDataSource(factory.createDataSource());
+        return new Factory(factory);
+    }
+
+    /**
+     * Its sources, and the ones a request asked for again opens on (see HedgedDataSource#createHedge)
+     */
+    private static final class Factory implements HedgedDataSource.HedgeFactory {
+        private final DataSource.Factory mUpstream;
+
+        Factory(DataSource.Factory upstream) {
+            mUpstream = upstream;
+        }
+
+        @Override
+        public DataSource createDataSource() {
+            return new GoogleVideoFallbackDataSource(mUpstream.createDataSource(), false);
+        }
+
+        @Override
+        public DataSource createHedgeDataSource() {
+            return new GoogleVideoFallbackDataSource(mUpstream.createDataSource(), true);
+        }
     }
 
     @Override
@@ -49,7 +76,9 @@ final class GoogleVideoFallbackDataSource implements DataSource {
     public long open(DataSpec dataSpec) throws IOException {
         String url = dataSpec.uri.toString();
         mIsGet = dataSpec.httpMethod == DataSpec.HTTP_METHOD_GET;
-        mRequestedUrl = mFallback.resolve(url, mIsGet);
+        mRequestedUrl = mIsHedge ? mFallback.resolveNext(url, mIsGet) : mFallback.resolve(url, mIsGet);
+        // Its next requests of the same media stay on that host (see GoogleVideoFallback#resolve)
+        mIsHedge = false;
         DataSpec requested = mRequestedUrl.equals(url) ? dataSpec : dataSpec.withUri(Uri.parse(mRequestedUrl));
 
         try {

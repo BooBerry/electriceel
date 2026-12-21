@@ -390,8 +390,33 @@ public final class MainThreadHolds {
         }
 
         synchronized (sFrameLock) {
-            return sLongestFrame != null && Math.abs(sLongestFrameAtMs - heldAtMs) <= FRAME_MATCH_MS ? sLongestFrame : null;
+            if (sLongestFrame != null && Math.abs(sLongestFrameAtMs - heldAtMs) <= FRAME_MATCH_MS) {
+                return sLongestFrame;
+            }
+
+            // Why it can't say: 9NVXJQCW #1's 8.5 s "Choreographer frame" came with nothing of what the frame did (see
+            // #describeUntimedFrame)
+            return describeUntimedFrame(sLongestFrame != null ? sLongestFrameAtMs - heldAtMs : null, sTimedWindow != null
+                    && sTimedWindow.get() != null);
         }
+    }
+
+    /**
+     * Of a hold by a Choreographer frame whose times weren't found: e.g. "not timed: no frame that long of the window timed (another
+     * window's, e.g. a dialog)", "not timed: no window timed"
+     *
+     * @param longestFromHoldMs how long after the hold the longest frame timed came (before it, negative), null for none timed
+     * @param isWindowTimed a window's frames are timed now (see #timeFrames)
+     */
+    @VisibleForTesting
+    static String describeUntimedFrame(@Nullable Long longestFromHoldMs, boolean isWindowTimed) {
+        if (longestFromHoldMs != null) {
+            return String.format(Locale.US, "not timed: the longest frame timed came %.1f s %s it", Math.abs(longestFromHoldMs) / 1_000f,
+                    longestFromHoldMs < 0 ? "before" : "after");
+        }
+
+        return isWindowTimed ? "not timed: no frame that long of the window timed (another window's, e.g. a dialog)"
+                : "not timed: no window timed";
     }
 
     /**

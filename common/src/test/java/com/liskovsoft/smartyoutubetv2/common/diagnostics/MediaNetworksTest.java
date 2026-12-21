@@ -59,6 +59,30 @@ public class MediaNetworksTest {
     }
 
     /**
+     * PEXQ65WF #18, #19: both crawl reloads went back to the server left, and the rows said only "network redirected 0 s ago"
+     */
+    @Test
+    public void aNetworkLeftForItsCrawlSaysWhen() {
+        MediaNetworks.onLeft(HOST);
+        mNow[0] += 20_000L;
+
+        assertEquals("network left for a crawl 20 s ago", MediaNetworks.describe(HOST));
+    }
+
+    /**
+     * W19QGGWQ: a network that failed two days running. Its longer skip is kept across runs (see GoogleVideoHosts.Store#getSkipMs).
+     */
+    @Test
+    public void aLongerSkipIsKeptAcrossRuns() throws Exception {
+        MediaNetworks.onFailed("sn-4gxb5u-qo3l", 4 * 60 * 60_000L);
+        anotherRun();
+        mNow[0] += 3 * 60 * 60_000L;
+
+        // 3 h into a 4 h skip
+        assertTrue(GoogleVideoHosts.isNetworkFailed(URL));
+    }
+
+    /**
      * A new process: the network that failed 6 min before is skipped, and still told
      */
     @Test

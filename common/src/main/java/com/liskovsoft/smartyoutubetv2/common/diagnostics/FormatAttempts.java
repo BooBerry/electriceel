@@ -392,6 +392,17 @@ public final class FormatAttempts {
          */
         final ArrayDeque<long[]> recentVideoLoads = new ArrayDeque<>();
         /**
+         * The most its recent video segments came at, as the bitrate of the video they held (see #getRecentVideoKbps): -1 till that's
+         * known (see #getShownKbps)
+         */
+        long shownVideoKbps = -1;
+        /**
+         * Its video track's type, when its last video decoder made doesn't take it (see DecoderTypes, #onDecoder): null for one that
+         * does, or not known. MJVAAQGF #2, #4: AVC on OMX.MS.VP9.Decoder.
+         */
+        @Nullable
+        String videoDecoderWrongType;
+        /**
          * Of each track's last load that brought media (see #onLoad): when it finished and where it ends in the video
          */
         long videoLoadedAt = -1;
@@ -888,7 +899,19 @@ public final class FormatAttempts {
      * The decoder that took the stream of the one tried last (or failed to)
      */
     public static void onDecoder(boolean isVideo, @Nullable String name) {
+        onDecoder(isVideo, name, null);
+    }
+
+    /**
+     * @param wrongType the track's type, when the decoder doesn't take it (see DecoderTypes): a video attempt says so
+     *                  (videoDecoderWrongType)
+     */
+    public static void onDecoder(boolean isVideo, @Nullable String name, @Nullable String wrongType) {
         Attempt last = getLast();
+
+        if (isVideo && last != null && name != null) {
+            last.videoDecoderWrongType = wrongType;
+        }
 
         if (name == null) {
             return;
@@ -1086,6 +1109,8 @@ public final class FormatAttempts {
                 while (now - last.recentVideoLoads.peekFirst()[0] > RECENT_LOADS_MS) {
                     last.recentVideoLoads.removeFirst();
                 }
+
+                last.shownVideoKbps = Math.max(last.shownVideoKbps, getRecentVideoKbps(last, now));
             }
         } else if (isAudio) {
             last.audioLoadedAt = sClock.now();
@@ -1351,6 +1376,38 @@ public final class FormatAttempts {
     }
 
     /**
+     * The crawl cuts of the last CRAWL_CUTS_TOLD_MS, one or more, were all of responses on a line that had proven at least as fast as
+     * the format tried plays (their provenKbps): a crawl far too slow for it then is its servers' or a moment's, not the line's, and a
+     * lower size waits on the same servers (see ErrorFixerController#runLongBufferingAction: the server is left instead). C07Y4AGE #1:
+     * the video crawled at 380 kbps and the audio at 69 kbps on two servers, both cut on a line proven at 4364 kbps for a 4341 kbps
+     * format; lowered to 720p, every start kept the cap for 41 min. False with no cut.
+     */
+    public static boolean isCrawlBeatenByLine() {
+        int neededKbps = getNeededKbps(getLast());
+
+        if (neededKbps <= 0) {
+            return false;
+        }
+
+        long now = sClock.now();
+        boolean hasCut = false;
+
+        for (CrawlCut cut : sCrawlCuts) {
+            if (now - cut.atMs > CRAWL_CUTS_TOLD_MS) {
+                continue;
+            }
+
+            if (cut.provenKbps < neededKbps) {
+                return false;
+            }
+
+            hasCut = true;
+        }
+
+        return hasCut;
+    }
+
+    /**
      * The player buffers to play now (see #onBuffering): a start, a seek or a stall, with nothing to play till its loads come. A
      * request that hangs then is waited for by the user (see HedgedDataSource). Read on any thread.
      */
@@ -1484,6 +1541,30 @@ public final class FormatAttempts {
         float speed = PlaybackSpeed.get();
 
         return throughputKbps > 0 ? Math.round(throughputKbps / (speed > 0 ? speed : 1)) : -1;
+    }
+
+    /**
+     * The most the video segments of the format came at in this video's plays of it, as the bitrate of the video they held (see
+     * #getRecentVideoKbps): what it takes, where its declared bitrate may say much less. PEXQ65WF #12: a live stream's 1080p60 declared
+     * at 2056 kbps ran 11.2 Mbps, and was raised to on a line that kept up with 7.5 Mbps (see ErrorFixerController#checkRaise). -1 when
+     * it wasn't played, or not long enough to tell. On the main thread (the player's loads are counted on it, see #onLoad).
+     */
+    public static int getShownKbps(@Nullable FormatItem format) {
+        String described = PlayerFailure.describeVideo(format);
+
+        if (described == null) {
+            return -1;
+        }
+
+        long result = -1;
+
+        for (Attempt attempt : sAttempts) {
+            if (described.equals(attempt.trackVideo) && attempt.shownVideoKbps > result) {
+                result = attempt.shownVideoKbps;
+            }
+        }
+
+        return (int) result;
     }
 
     /**
@@ -2387,6 +2468,10 @@ public final class FormatAttempts {
         result.put("video", nullable(attempt.video));
         result.put("videoStatus", attempt.video != null ? attempt.videoStatus : JSONObject.NULL);
         result.put("videoDecoder", nullable(attempt.videoDecoder));
+
+        if (attempt.videoDecoderWrongType != null) {
+            result.put("videoDecoderWrongType", attempt.videoDecoderWrongType);
+        }
         result.put("audio", nullable(attempt.audio));
         result.put("audioStatus", attempt.audio != null ? attempt.audioStatus : JSONObject.NULL);
         result.put("audioDecoder", nullable(attempt.audioDecoder));
