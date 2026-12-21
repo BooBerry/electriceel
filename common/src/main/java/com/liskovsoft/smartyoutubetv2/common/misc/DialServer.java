@@ -46,7 +46,8 @@ public class DialServer {
     private static final int SSDP_PORT = 1900;
     private static final String DIAL_ST = "urn:dial-multiscreen-org:service:dial:1";
     private static final String APP_NAME = "YouTube";
-    private static final int HTTP_PORT = 8090;
+    // A port few other apps listen on, as SmartTube's since 35e610d5d: the server can't start while another app holds it
+    private static final int HTTP_PORT = 8765;
     private static final int MAX_BODY_SIZE = 16 * 1024;
     /**
      * Of a request's line and of each of its headers, and how many headers: a sender's are a few short ones. What goes past them isn't
