@@ -1037,7 +1037,9 @@ public final class Video {
             return;
         }
 
-        metadataTitle = formatInfo.getPlayabilityReason(); // null if has media formats
+        // The reason is the title only of what won't play: one that plays may still carry a reason, e.g. "OK" (SmartTube #6675)
+        boolean playable = formatInfo.containsMedia() && !formatInfo.isUnplayable();
+        metadataTitle = playable ? null : formatInfo.getPlayabilityReason();
 
         isLive = formatInfo.isLive();
         if (isLive) {

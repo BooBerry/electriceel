@@ -117,6 +117,7 @@ import com.liskovsoft.smartyoutubetv2.tv.util.RowContinuation;
 import com.liskovsoft.googlecommon.common.helpers.YouTubeHelper;
 
 import java.io.InputStream;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -186,6 +187,10 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     private boolean mIsEngineBlocked;
     private MediaSessionCompat mMediaSession;
     private MediaSessionConnector mMediaSessionConnector;
+    /**
+     * What the media session was last given of its video (see #getSessionText), null for none
+     */
+    private String[] mSessionText;
     /**
      * A command of the media session this soon after a media key it was given came from that key (see #getMediaSessionSender)
      */
@@ -995,9 +1000,11 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         // NOTE: Don't set to null. This won't disable a notifications but makes them empty.
         mMediaSessionConnector.setMediaMetadataProvider(player -> {
             if (getVideo() == null) {
+                mSessionText = null;
                 return null;
             }
 
+            mSessionText = getSessionText(getVideo());
             MediaMetadataCompat.Builder metadataBuilder = new MediaMetadataCompat.Builder();
 
             metadataBuilder.putString(MediaMetadataCompat.METADATA_KEY_MEDIA_ID, getVideo().videoId);
@@ -1380,6 +1387,20 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
             mPlayerGlue.setSubtitle(createFullSubtitle(video));
             mPlayerGlue.setVideo(video);
         }
+
+        // The session takes its title only when the media's timeline changes: else it keeps the one from before the video's
+        // metadata came (SmartTube #6675). Only when it changed: this comes on each key press too (see VideoStateController#onKeyDown).
+        if (mMediaSessionConnector != null && video != null && !Arrays.equals(getSessionText(video), mSessionText)) {
+            mMediaSessionConnector.invalidateMediaSessionMetadata();
+        }
+    }
+
+    /**
+     * Of the media session's metadata (see #createMediaSession), the video's text and picture
+     */
+    private static String[] getSessionText(Video video) {
+        return new String[] {video.videoId, video.getTitleFull(), video.getAuthor(), Helpers.toString(video.getSecondTitleFull()),
+                video.getCardImageUrl()};
     }
 
     /**

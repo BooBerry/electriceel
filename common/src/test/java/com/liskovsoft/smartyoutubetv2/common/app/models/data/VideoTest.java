@@ -115,6 +115,24 @@ public class VideoTest {
     }
 
     /**
+     * A video that plays with a reason anyway (SmartTube #6675): the reason isn't its title, before its metadata comes either (the
+     * media session's title is taken then)
+     */
+    @Test
+    public void playableVideoWithReasonDoesNotTakeItAsTitle() {
+        Video video = createVideo(createGroup(MediaGroup.TYPE_HOME));
+        video.title = "Video";
+
+        video.sync(playableFormatInfo("OK"));
+
+        assertEquals("Video", video.getTitleFull());
+
+        video.sync(metadata("Title of the video"));
+
+        assertEquals("Title of the video", video.getTitleFull());
+    }
+
+    /**
      * Unplayable without a reason: nothing to keep
      */
     @Test
@@ -198,6 +216,14 @@ public class VideoTest {
     private static MediaItemFormatInfo formatInfo(boolean isUnplayable, String reason) {
         Map<String, Object> values = new HashMap<>();
         values.put("isUnplayable", isUnplayable);
+        values.put("getPlayabilityReason", reason);
+
+        return stub(MediaItemFormatInfo.class, values);
+    }
+
+    private static MediaItemFormatInfo playableFormatInfo(String reason) {
+        Map<String, Object> values = new HashMap<>();
+        values.put("containsMedia", true);
         values.put("getPlayabilityReason", reason);
 
         return stub(MediaItemFormatInfo.class, values);
