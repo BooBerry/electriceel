@@ -236,6 +236,34 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
         return result;
     }
 
+    /**
+     * The adapter of the controls row a button of the player is in (see onCreatePrimaryActions, onCreateSecondaryActions)
+     */
+    @Nullable
+    protected ArrayObjectAdapter getActionsAdapter(long button) {
+        PlaybackControlsRow controlsRow = getControlsRow();
+
+        if (controlsRow == null) {
+            return null;
+        }
+
+        ObjectAdapter adapter = isClassicTopRow(button) ? controlsRow.getPrimaryActionsAdapter() : controlsRow.getSecondaryActionsAdapter();
+
+        return adapter instanceof ArrayObjectAdapter ? (ArrayObjectAdapter) adapter : null;
+    }
+
+    /**
+     * The buttons that are on in the adapter a button of the player is in, in its order (see getActionsAdapter)
+     */
+    protected List<Action> getShownActionsWith(long button) {
+        return getShownActions(PlayerButtons.PLAYER_CLASSIC,
+                isClassicTopRow(button) ? PlayerButtons.CLASSIC_TOP_ROW : PlayerButtons.CLASSIC_BOTTOM_ROW);
+    }
+
+    private static boolean isClassicTopRow(long button) {
+        return PlayerButtons.getRows(PlayerButtons.PLAYER_CLASSIC).get(PlayerButtons.CLASSIC_TOP_ROW).buttons.contains(button);
+    }
+
     private boolean isButtonShown(long button) {
         // The clocks only while there's a corner clock to hide
         return (mPlayerTweaksData.isPlayerButtonEnabled(button) || isVideoOffButton(button))
@@ -326,7 +354,42 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
     }
 
     public void setButtonState(int buttonId, int buttonState) {
+        if (buttonId == R.id.action_audio_only) {
+            maybeAddVideoOffButton();
+        }
+
         setActionIndex(mActions.get(buttonId), buttonState);
+    }
+
+    /**
+     * FIX: Audio only turned on after the row was made (e.g. by the background playback Only audio, see
+     * PlayerUIController#onBackgroundPlayback): its button, shown while the video is off whether it's set up or not (see
+     * isVideoOffButton), wasn't in the row, and no button of the player turned the video on again. Put in its place in the row, and kept
+     * there once the video is on again, as in a row made with the video off: the button pressed doesn't go from under the focus.
+     */
+    private void maybeAddVideoOffButton() {
+        long button = PlayerTweaksData.PLAYER_BUTTON_AUDIO_ONLY;
+        Action action = mActions.get(R.id.action_audio_only);
+        ArrayObjectAdapter adapter = getActionsAdapter(button);
+
+        if (action == null || adapter == null || adapter.indexOf(action) != -1 || !isButtonShown(button)) {
+            return;
+        }
+
+        // Before the first button after it in the order that's in the row, else at the end
+        List<Action> shown = getShownActionsWith(button);
+        int position = adapter.size();
+
+        for (int i = shown.indexOf(action) + 1; i < shown.size(); i++) {
+            int index = adapter.indexOf(shown.get(i));
+
+            if (index != -1) {
+                position = index;
+                break;
+            }
+        }
+
+        adapter.add(position, action);
     }
 
     /**

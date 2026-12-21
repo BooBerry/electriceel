@@ -2,11 +2,13 @@ package com.liskovsoft.smartyoutubetv2.tv.ui.modern.playback;
 
 import android.content.Context;
 
+import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.leanback.media.PlayerAdapter;
 import androidx.leanback.widget.Action;
 import androidx.leanback.widget.ArrayObjectAdapter;
 import androidx.leanback.widget.ItemAlignmentFacet;
+import androidx.leanback.widget.ObjectAdapter;
 import androidx.leanback.widget.PlaybackRowPresenter;
 
 import com.liskovsoft.smartyoutubetv2.common.misc.Skins;
@@ -17,6 +19,8 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernColorScheme;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tooltips.ControlButtonPresenterSelector;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks.PlaybackTransportRowPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.other.VideoPlayerGlue;
+
+import java.util.List;
 
 /**
  * Player glue of the modern interface: single controls row with modern layouts.<br/>
@@ -126,5 +130,21 @@ public class ModernVideoPlayerGlue extends VideoPlayerGlue {
     @Override
     protected void onCreateSecondaryActions(ArrayObjectAdapter adapter) {
         adapter.addAll(adapter.size(), getShownActions(PlayerButtons.PLAYER_MODERN));
+    }
+
+    /**
+     * Every button but previous, play/pause and next is in the secondary adapter (see onCreateSecondaryActions)
+     */
+    @Nullable
+    @Override
+    protected ArrayObjectAdapter getActionsAdapter(long button) {
+        ObjectAdapter adapter = getControlsRow() != null ? getControlsRow().getSecondaryActionsAdapter() : null;
+
+        return adapter instanceof ArrayObjectAdapter ? (ArrayObjectAdapter) adapter : null;
+    }
+
+    @Override
+    protected List<Action> getShownActionsWith(long button) {
+        return getShownActions(PlayerButtons.PLAYER_MODERN);
     }
 }

@@ -65,6 +65,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.ChatReceiver
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.SeekBarHeatmap;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.SeekBarSegment;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.AutoFrameRateController;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.PlayerUIController;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
@@ -117,6 +118,7 @@ import com.liskovsoft.smartyoutubetv2.tv.util.RowContinuation;
 import com.liskovsoft.googlecommon.common.helpers.YouTubeHelper;
 
 import java.io.InputStream;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -186,6 +188,10 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     private boolean mIsEngineBlocked;
     private MediaSessionCompat mMediaSession;
     private MediaSessionConnector mMediaSessionConnector;
+    /**
+     * What the media session was last given of its video (see #getSessionText), null for none
+     */
+    private String[] mSessionText;
     /**
      * A command of the media session this soon after a media key it was given came from that key (see #getMediaSessionSender)
      */
@@ -318,6 +324,18 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
         if (Util.SDK_INT > 23) {
             maybeReleasePlayer(Plays.REMADE_SCREEN_STOPPED);
+        }
+
+        // Kept, it plays on out of sight (e.g. background playback, see PlaybackActivity#onUserLeaveHint): with Only audio, audio only
+        // (see PlayerUIController#onBackgroundPlayback). Not in PIP: its video is seen. Not when kept for a dialog over the player (see
+        // PlaybackActivity#onPause): the player comes back with the dialog closed.
+        if (isEngineBlocked() && isEngineInitialized() && !isInPIPMode() && mPlaybackPresenter.getPlayer() == this
+                && !AppDialogPresenter.instance(getContext()).isDialogShown()) {
+            PlayerUIController uiController = mPlaybackPresenter.getController(PlayerUIController.class);
+
+            if (uiController != null) {
+                uiController.onBackgroundPlayback();
+            }
         }
     }
 
@@ -740,7 +758,9 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
      * (see #resetPlayerState)
      */
     protected void onRenderedFirstFrame() {
-        if (mBackgroundManager != null) {
+        // Not with Audio only turned on meanwhile (a frame on its way as the video went off): it stays covered (see
+        // SurfacePlaybackFragment#setSurfaceVisible)
+        if (mBackgroundManager != null && !getPlayerData().isVideoOff()) {
             mBackgroundManager.uncoverSurface();
         }
     }
@@ -1000,9 +1020,11 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         // NOTE: Don't set to null. This won't disable a notifications but makes them empty.
         mMediaSessionConnector.setMediaMetadataProvider(player -> {
             if (getVideo() == null) {
+                mSessionText = null;
                 return null;
             }
 
+            mSessionText = getSessionText(getVideo());
             MediaMetadataCompat.Builder metadataBuilder = new MediaMetadataCompat.Builder();
 
             metadataBuilder.putString(MediaMetadataCompat.METADATA_KEY_MEDIA_ID, getVideo().videoId);
@@ -1385,6 +1407,20 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
             mPlayerGlue.setSubtitle(createFullSubtitle(video));
             mPlayerGlue.setVideo(video);
         }
+
+        // The session takes its title only when the media's timeline changes: else it keeps the one from before the video's
+        // metadata came (SmartTube #6675). Only when it changed: this comes on each key press too (see VideoStateController#onKeyDown).
+        if (mMediaSessionConnector != null && video != null && !Arrays.equals(getSessionText(video), mSessionText)) {
+            mMediaSessionConnector.invalidateMediaSessionMetadata();
+        }
+    }
+
+    /**
+     * Of the media session's metadata (see #createMediaSession), the video's text and picture
+     */
+    private static String[] getSessionText(Video video) {
+        return new String[] {video.videoId, video.getTitleFull(), video.getAuthor(), Helpers.toString(video.getSecondTitleFull()),
+                video.getCardImageUrl()};
     }
 
     /**
