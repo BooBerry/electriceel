@@ -3,6 +3,7 @@ package com.liskovsoft.smartyoutubetv2.common.app.presenters;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
+import com.liskovsoft.mediaserviceinterfaces.data.MediaItem;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
@@ -29,7 +30,9 @@ import com.liskovsoft.smartyoutubetv2.common.utils.LoadingManager;
 import io.reactivex.Observable;
 import io.reactivex.disposables.Disposable;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.List;
 
 public class ChannelPresenter extends BasePresenter<ChannelView> implements VideoGroupPresenter {
@@ -45,6 +48,12 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
     private Disposable mPreloadAction;
     // The pages of a row read on past while each of their videos is hidden
     private final HiddenPageSkipper mHiddenPages = new HiddenPageSkipper();
+    // The rows whose first page is all hidden, to read on, one at a time (see continueHiddenRows). Apart: they never hold up a scroll.
+    private final Deque<VideoGroup> mHiddenRows = new ArrayDeque<>();
+    private VideoGroup mLoadingHiddenRow;
+    private Disposable mHiddenRowAction;
+    // Holds a page of them until what hides its videos after a lookup is known (see HiddenVideoResolver). Replaced in tests.
+    ChannelUploadsPresenter.HiddenResolver mHiddenResolver = (context, page) -> HiddenVideoResolver.resolveGroup(context, page, null);
     private int mSortIdx;
     private Video mChannel;
     // Whether the account is subscribed to the channel: as its page has it, or as it was changed here. Null until then.
@@ -281,6 +290,7 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
 
     private void disposeActions() {
         RxHelper.disposeActions(mUpdateAction, mScrollAction, mPreloadAction);
+        stopHiddenRows();
         getServiceManager().disposeActions();
         mSortIdx = 0;
         mBrowseProcessor.dispose();
@@ -338,9 +348,101 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
             VideoGroup group = VideoGroup.from(mediaGroup);
             getView().update(group);
             mBrowseProcessor.process(group);
+
+            if (isHiddenPage(group)) {
+                mHiddenRows.add(group);
+            }
         }
 
         getView().showProgressBar(false);
+
+        continueHiddenRows();
+    }
+
+    /**
+     * Each video of the row is hidden, and it has a next page. Not a row hidden as a whole, nor one of shorts with Hide shorts: its
+     * next pages are hidden too.
+     */
+    private static boolean isHiddenPage(VideoGroup group) {
+        return (group.isEmpty() || group.hasOnlyHiddenVideos()) && group.hasHiddenVideos() && !group.isHiddenRow()
+                && HiddenPageSkipper.getNextPageKey(group) != null && !isHiddenShorts(group.getMediaGroup());
+    }
+
+    /**
+     * The service left out each item of the page as a short (see MediaItem.getContentFlags)
+     */
+    static boolean isHiddenShorts(MediaGroup page) {
+        List<MediaItem> all = page.getAllMediaItems();
+
+        if (all == null || all.isEmpty() || (page.getMediaItems() != null && !page.getMediaItems().isEmpty())) {
+            return false;
+        }
+
+        for (MediaItem item : all) {
+            if (item != null && (item.getContentFlags() & MediaItem.CONTENT_FLAG_SHORTS) == 0) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * FIX (fork): a row whose first page is all hidden (e.g. members-only videos) isn't shown, so no card of it asks for the next page:
+     * its pages are read till one shows a card (see HiddenPageSkipper), one row after another
+     */
+    private void continueHiddenRows() {
+        if (RxHelper.isAnyActionRunning(mHiddenRowAction)) {
+            return;
+        }
+
+        mLoadingHiddenRow = null;
+
+        while (getView() != null && !mHiddenRows.isEmpty()) {
+            VideoGroup group = mHiddenRows.poll();
+
+            // The filters changed meanwhile: its cards ask for the next page now
+            if (isHiddenPage(group)) {
+                continueHiddenRow(group);
+                return;
+            }
+        }
+    }
+
+    private void continueHiddenRow(VideoGroup group) {
+        mLoadingHiddenRow = group;
+        int shownBefore = HiddenPageSkipper.getShownCount(group);
+        String keyBefore = HiddenPageSkipper.getNextPageKey(group);
+
+        mHiddenRowAction = mHiddenResolver.resolve(getContext(), getContentService().continueGroupObserve(group.getMediaGroup()))
+                .subscribe(
+                        continueMediaGroup -> {
+                            if (getView() == null) {
+                                return;
+                            }
+
+                            VideoGroup newGroup = VideoGroup.from(group, continueMediaGroup);
+                            getView().update(newGroup);
+                            mBrowseProcessor.process(newGroup);
+                        },
+                        error -> {
+                            Log.e(TAG, "continueHiddenRow error: %s", error.getMessage());
+                            continueHiddenRows();
+                        },
+                        () -> {
+                            if (getView() != null && mHiddenPages.shouldContinue(group, shownBefore, keyBefore)) {
+                                continueHiddenRow(group);
+                            } else {
+                                continueHiddenRows();
+                            }
+                        }
+                );
+    }
+
+    private void stopHiddenRows() {
+        mHiddenRows.clear();
+        mLoadingHiddenRow = null;
+        RxHelper.disposeActions(mHiddenRowAction);
     }
 
     private void continueGroup(VideoGroup group) {
@@ -362,6 +464,11 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
 
         if (group == null) {
             Log.e(TAG, "Can't continue group. The group is null.");
+            return;
+        }
+
+        // Its next page is on its way (see continueHiddenRows)
+        if (group == mLoadingHiddenRow) {
             return;
         }
 
@@ -435,6 +542,8 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
     }
 
     public void clear() {
+        // Another channel's rows come next (see MediaServiceManager)
+        stopHiddenRows();
         mIsSubscribed = null;
         if (getView() != null) {
             getView().clear();
