@@ -1845,6 +1845,20 @@ public class PlayerUIController extends BasePlayerController {
     }
 
     /**
+     * The player plays on out of sight, not in PIP (e.g. Home pressed, see PlaybackFragment#onStop). With the background playback Only
+     * audio, the video goes off as the player's Audio only button turns it off (see #applyAudioOnly): its formats aren't downloaded or
+     * decoded, and it stays off, saved, till the button turns it on again. FIX: the video's track played on to a surface nobody saw.
+     */
+    public void onBackgroundPlayback() {
+        if (getPlayer() == null || getPlayerData().getBackgroundMode() != PlayerData.BACKGROUND_MODE_SOUND
+                || getPlayerData().isVideoOff()) {
+            return;
+        }
+
+        applyAudioOnly(PlayerUI.BUTTON_OFF);
+    }
+
+    /**
      * On (highlighted) while the video is off. Read from the settings, not from the track playing: the player's video track is none too
      * before its tracks are known.
      */

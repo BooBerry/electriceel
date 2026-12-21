@@ -8,6 +8,7 @@ import android.view.SurfaceView;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
+import androidx.core.content.ContextCompat;
 import androidx.leanback.app.PlaybackSupportFragment;
 import com.google.android.exoplayer2.ui.AspectRatioFrameLayout;
 import com.google.android.exoplayer2.ui.AspectRatioFrameLayout.ResizeMode;
@@ -25,6 +26,10 @@ import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
 public class SurfacePlaybackFragment extends PlaybackSupportFragment {
     private SurfaceWrapper mVideoSurfaceWrapper;
     private AspectRatioFrameLayout mVideoSurfaceRoot;
+    /**
+     * Over the surface (see lb_playback_fragment): null in a layout without one
+     */
+    private View mVideoSurfaceCover;
     private SubtitleView mLeanbackSubtitles;
     private int mSubtitlesPadding;
     private int mBackgroundResId;
@@ -44,6 +49,7 @@ public class SurfacePlaybackFragment extends PlaybackSupportFragment {
                 new TextureViewWrapper(getContext(), root) : new SurfaceViewWrapper(getContext(), root);
         mVideoSurfaceRoot = root.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.surface_root);
         mVideoSurfaceRoot.addView(mVideoSurfaceWrapper.getSurfaceView(), 0);
+        mVideoSurfaceCover = root.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.video_surface_cover);
         mVideoSurfaceRoot.setAspectRatioListener((targetAspectRatio, naturalAspectRatio, aspectRatioMismatch) -> scaleIfNeeded());
         mLeanbackSubtitles = root.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.leanback_subtitles);
         mSubtitlesPadding = mLeanbackSubtitles.getPaddingLeft();
@@ -81,18 +87,32 @@ public class SurfacePlaybackFragment extends PlaybackSupportFragment {
     }
 
     /**
-     * Hidden with no video track (audio only, see PlayerData#setVideoOff): a surface keeps its last frame on the screen otherwise, a
-     * still picture for as long as the audio plays
+     * Covered with no video track (audio only, see PlayerData#setVideoOff): a surface keeps its last frame on the screen otherwise, a
+     * still picture for as long as the audio plays. Uncovered by the video's first frame once it's on again (see
+     * PlaybackFragment#onRenderedFirstFrame), not by the video turned on: the frame from before isn't shown meanwhile. FIX: covered,
+     * not hidden: a hidden surface is destroyed, and the player isn't prepared without one (see LeanbackPlayerAdapter#isPrepared): the
+     * time read "-- / --" and the progress bar stood still, for as long as the video was off.
      */
     protected void setSurfaceVisible(boolean visible) {
-        if (mVideoSurfaceWrapper != null) {
-            mVideoSurfaceWrapper.getSurfaceView().setVisibility(visible ? View.VISIBLE : View.INVISIBLE);
+        if (mVideoSurfaceWrapper == null) {
+            return;
+        }
+
+        if (visible) {
+            mVideoSurfaceWrapper.getSurfaceView().setVisibility(View.VISIBLE);
+        } else if (mVideoSurfaceCover != null) {
+            mVideoSurfaceCover.setBackgroundColor(
+                    ContextCompat.getColor(mVideoSurfaceCover.getContext(), com.liskovsoft.smartyoutubetv2.tv.R.color.player_background));
+            mVideoSurfaceCover.setVisibility(View.VISIBLE);
+        } else {
+            mVideoSurfaceWrapper.getSurfaceView().setVisibility(View.INVISIBLE);
         }
     }
 
     @Override
     public void onDestroyView() {
         mVideoSurfaceWrapper = null;
+        mVideoSurfaceCover = null;
         super.onDestroyView();
     }
 

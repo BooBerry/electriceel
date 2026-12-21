@@ -65,6 +65,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.ChatReceiver
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.SeekBarHeatmap;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.SeekBarSegment;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.AutoFrameRateController;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.PlayerUIController;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
@@ -318,6 +319,18 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
         if (Util.SDK_INT > 23) {
             maybeReleasePlayer(Plays.REMADE_SCREEN_STOPPED);
+        }
+
+        // Kept, it plays on out of sight (e.g. background playback, see PlaybackActivity#onUserLeaveHint): with Only audio, audio only
+        // (see PlayerUIController#onBackgroundPlayback). Not in PIP: its video is seen. Not when kept for a dialog over the player (see
+        // PlaybackActivity#onPause): the player comes back with the dialog closed.
+        if (isEngineBlocked() && isEngineInitialized() && !isInPIPMode() && mPlaybackPresenter.getPlayer() == this
+                && !AppDialogPresenter.instance(getContext()).isDialogShown()) {
+            PlayerUIController uiController = mPlaybackPresenter.getController(PlayerUIController.class);
+
+            if (uiController != null) {
+                uiController.onBackgroundPlayback();
+            }
         }
     }
 
@@ -740,7 +753,9 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
      * (see #resetPlayerState)
      */
     protected void onRenderedFirstFrame() {
-        if (mBackgroundManager != null) {
+        // Not with Audio only turned on meanwhile (a frame on its way as the video went off): it stays covered (see
+        // SurfacePlaybackFragment#setSurfaceVisible)
+        if (mBackgroundManager != null && !getPlayerData().isVideoOff()) {
             mBackgroundManager.uncoverSurface();
         }
     }
