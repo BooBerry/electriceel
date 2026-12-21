@@ -614,6 +614,18 @@
   <string name="hide_old_videos_on">Döljer videor äldre än %s</string>
   <string name="hide_old_videos_off">Visar videor i alla åldrar</string>
   <string name="hide_old_videos_period">Dölj videor äldre än %s</string>
+  <string name="hide_videos_by_duration">Dölj videor efter längd</string>
+  <string name="hide_videos_shorter_than">Kortare än %s</string>
+  <string name="hide_videos_longer_than">Längre än %s</string>
+  <string name="hide_videos_by_duration_on">Döljer videor efter längd</string>
+  <string name="hide_videos_by_duration_off">Visar videor av alla längder</string>
+  <string name="hide_videos_by_duration_desc">Live- och kommande videor, Shorts, mixar och spellistor visas alltid, liksom videor utan längd.</string>
+  <string name="hide_videos_by_views">Dölj videor efter antal visningar</string>
+  <string name="hide_videos_fewer_views">Färre än %s visningar</string>
+  <string name="hide_videos_more_views">Fler än %s visningar</string>
+  <string name="hide_videos_by_views_on">Döljer videor efter antal visningar</string>
+  <string name="hide_videos_by_views_off">Visar videor med alla antal visningar</string>
+  <string name="hide_videos_by_views_desc">Läser bara antal visningar på engelska. Live- och kommande videor, Shorts, mixar och spellistor visas alltid, liksom videor utan antal visningar.</string>
   <string name="hide_shorts_on">Döljer Shorts</string>
   <string name="hide_shorts_off">Visar Shorts</string>
   <string name="enable_hide_shorts_options">Aktivera alternativ för att dölja Shorts</string>
@@ -815,6 +827,7 @@
   <string name="msg_tunneling_off">Tunnlad videouppspelning stoppade videon, så den är av tills appen startas om. Stäng av den i Utvecklaralternativ för att hålla den av.</string>
   <string name="msg_tunneling_suspended">Tunnlad videouppspelning stoppade videon igen, så den är av på den här enheten från och med nu. Stäng av och slå på den i Utvecklaralternativ för att prova igen.</string>
   <string name="tunneled_video_playback_suspended_desc">Pausad: den stoppade videon mer än en gång på den här enheten, så videor spelas utan den. Stäng av och slå på den för att prova igen.</string>
+  <string name="setting_needs_other_off">Stäng av \"%1$s\" under %2$s för att låsa upp \"%3$s\"</string>
   <string name="master_volume">Huvudvolym</string>
   <string name="volume_limit">Volymgräns</string>
   <string name="player_volume">Volym</string>
@@ -1306,6 +1319,10 @@
   <plurals name="hours">
     <item quantity="one">%s timme</item>
     <item quantity="other">%s timmar</item>
+  </plurals>
+  <plurals name="minutes">
+      <item quantity="one">%s minut</item>
+      <item quantity="other">%s minuter</item>
   </plurals>
   <plurals name="seconds">
     <item quantity="one">%s sekund</item>

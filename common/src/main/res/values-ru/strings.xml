@@ -616,6 +616,18 @@
     <string name="hide_old_videos_on">Скрыты видео возрастом %s и более</string>
     <string name="hide_old_videos_off">Показаны видео любого возраста</string>
     <string name="hide_old_videos_period">Скрывать видео возрастом %s и более</string>
+    <string name="hide_videos_by_duration">Скрывать видео по длительности</string>
+    <string name="hide_videos_shorter_than">Короче, чем %s</string>
+    <string name="hide_videos_longer_than">Длиннее, чем %s</string>
+    <string name="hide_videos_by_duration_on">Скрыты видео по длительности</string>
+    <string name="hide_videos_by_duration_off">Показаны видео любой длительности</string>
+    <string name="hide_videos_by_duration_desc">Трансляции, анонсы, Shorts, миксы и плейлисты показываются всегда, как и видео без длительности.</string>
+    <string name="hide_videos_by_views">Скрывать видео по числу просмотров</string>
+    <string name="hide_videos_fewer_views">Меньше %s просмотров</string>
+    <string name="hide_videos_more_views">Больше %s просмотров</string>
+    <string name="hide_videos_by_views_on">Скрыты видео по числу просмотров</string>
+    <string name="hide_videos_by_views_off">Показаны видео с любым числом просмотров</string>
+    <string name="hide_videos_by_views_desc">Число просмотров читается только на английском. Трансляции, анонсы, Shorts, миксы и плейлисты показываются всегда, как и видео без числа просмотров.</string>
     <string name="hide_shorts_on">Shorts скрыты</string>
     <string name="hide_shorts_off">Shorts показаны</string>
     <string name="enable_hide_shorts_options">Включить параметры скрытия Shorts</string>
@@ -819,6 +831,7 @@
     <string name="msg_tunneling_off">Туннельное воспроизведение остановило видео, поэтому оно выключено до перезапуска приложения. Чтобы оно оставалось выключенным, выключите его в разделе «Для разработчиков».</string>
     <string name="msg_tunneling_suspended">Туннельное воспроизведение снова остановило видео, поэтому теперь оно выключено на этом устройстве. Чтобы попробовать снова, выключите и включите его в разделе «Для разработчиков».</string>
     <string name="tunneled_video_playback_suspended_desc">Приостановлено: оно останавливало видео на этом устройстве больше одного раза, поэтому видео воспроизводятся без него. Выключите и включите, чтобы попробовать снова.</string>
+    <string name="setting_needs_other_off">Выключите \"%1$s\" в %2$s, чтобы открыть \"%3$s\"</string>
     <string name="master_volume">Основная громкость</string>
     <string name="volume_limit">Ограничение громкости</string>
     <string name="player_volume">Громкость</string>
@@ -1331,6 +1344,12 @@
         <item quantity="few">%s часа</item>
         <item quantity="many">%s часов</item>
         <item quantity="other">%s часа</item>
+    </plurals>
+    <plurals name="minutes">
+        <item quantity="one">%s минута</item>
+        <item quantity="few">%s минуты</item>
+        <item quantity="many">%s минут</item>
+        <item quantity="other">%s минуты</item>
     </plurals>
     <plurals name="seconds">
         <item quantity="one">%s секунда</item>

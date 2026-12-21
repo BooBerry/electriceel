@@ -606,6 +606,18 @@
   <string name="hide_old_videos_on">Po fshihen videot me moshë %s ose më shumë</string>
   <string name="hide_old_videos_off">Po shfaqen videot e çdo moshe</string>
   <string name="hide_old_videos_period">Fshih videot me moshë %s ose më shumë</string>
+  <string name="hide_videos_by_duration">Fshih videot sipas kohëzgjatjes</string>
+  <string name="hide_videos_shorter_than">Më të shkurtra se %s</string>
+  <string name="hide_videos_longer_than">Më të gjata se %s</string>
+  <string name="hide_videos_by_duration_on">Po fshihen videot sipas kohëzgjatjes</string>
+  <string name="hide_videos_by_duration_off">Po shfaqen videot e çdo kohëzgjatjeje</string>
+  <string name="hide_videos_by_duration_desc">Videot e drejtpërdrejta dhe të ardhshme, videot e shkurtra, përzierjet dhe listat e luajtjes shfaqen gjithmonë, ashtu si edhe videot pa kohëzgjatje.</string>
+  <string name="hide_videos_by_views">Fshih videot sipas numrit të shikimeve</string>
+  <string name="hide_videos_fewer_views">Më pak se %s shikime</string>
+  <string name="hide_videos_more_views">Më shumë se %s shikime</string>
+  <string name="hide_videos_by_views_on">Po fshihen videot sipas numrit të shikimeve</string>
+  <string name="hide_videos_by_views_off">Po shfaqen videot me çdo numër shikimesh</string>
+  <string name="hide_videos_by_views_desc">Lexon numrin e shikimeve vetëm në anglisht. Videot e drejtpërdrejta dhe të ardhshme, videot e shkurtra, përzierjet dhe listat e luajtjes shfaqen gjithmonë, ashtu si edhe videot pa numër shikimesh.</string>
   <string name="hide_shorts_on">Po fshihen videot e shkurtra</string>
   <string name="hide_shorts_off">Po shfaqen videot e shkurtra</string>
   <string name="enable_hide_shorts_options">Aktivizo opsionet e fshehjes së videove të shkurtra</string>
@@ -799,6 +811,7 @@
   <string name="msg_tunneling_off">Luajtja e videos në tunel e ndaloi videon, prandaj është e çaktivizuar deri në rinisjen e aplikacionit. Për ta mbajtur të çaktivizuar, çaktivizoje te Rregullimet për zhvilluesit.</string>
   <string name="msg_tunneling_suspended">Luajtja e videos në tunel e ndaloi sërish videon, prandaj tani e tutje është e çaktivizuar në këtë pajisje. Për ta provuar përsëri, çaktivizoje dhe aktivizoje te Rregullimet për zhvilluesit.</string>
   <string name="tunneled_video_playback_suspended_desc">E pezulluar: e ndaloi videon më shumë se një herë në këtë pajisje, prandaj videot luhen pa të. Çaktivizoje dhe aktivizoje për ta provuar përsëri.</string>
+  <string name="setting_needs_other_off">Çaktivizo \"%1$s\" te %2$s për të zhbllokuar \"%3$s\"</string>
   <string name="master_volume">Vëllimi kryesor i zërit</string>
   <string name="volume_limit">Kufiri i vëllimit të zërit</string>
   <string name="player_volume">Vëllimi i zërit</string>
@@ -1307,6 +1320,10 @@
         <item quantity="one">%s orë</item>
         <item quantity="other">%s orë</item>
     </plurals>
+  <plurals name="minutes">
+      <item quantity="one">%s minutë</item>
+      <item quantity="other">%s minuta</item>
+  </plurals>
   <plurals name="seconds">
         <item quantity="one">%s sekondë</item>
         <item quantity="other">%s sekonda</item>

@@ -117,6 +117,10 @@ public class SponsorBlockData implements ProfileChangeListener {
         return Collections.unmodifiableSet(mAllCategories);
     }
 
+    /**
+     * Of the categories this version knows only (see #getActions): a segment of another has no color here, and its seek bar markers
+     * threw (SponsorBlockController#toSeekBarSegments), which left the video's segments unskipped
+     */
     public Set<String> getEnabledCategories() {
         Set<String> enabledCategories = new HashSet<>();
 
@@ -127,6 +131,7 @@ public class SponsorBlockData implements ProfileChangeListener {
         }
 
         enabledCategories.addAll(mColorCategories);
+        enabledCategories.retainAll(mAllCategories);
 
         return Collections.unmodifiableSet(enabledCategories);
     }
@@ -175,8 +180,20 @@ public class SponsorBlockData implements ProfileChangeListener {
         }
     }
 
+    /**
+     * Of the categories this version knows: the storage sync may bring another's from a newer version, which has no name or color
+     * here, and the settings crashed showing it. Its action is kept, saved and synced back as it came.
+     */
     public Set<SegmentAction> getActions() {
-        return Collections.unmodifiableSet(mActions);
+        Set<SegmentAction> result = new LinkedHashSet<>();
+
+        for (SegmentAction action : mActions) {
+            if (mAllCategories.contains(action.segmentCategory)) {
+                result.add(action);
+            }
+        }
+
+        return Collections.unmodifiableSet(result);
     }
 
     public int getAction(String segmentCategory) {
@@ -299,7 +316,13 @@ public class SponsorBlockData implements ProfileChangeListener {
             String[] actionsArr = Helpers.splitArray(actions);
 
             for (String action : actionsArr) {
-                mActions.add(SegmentAction.from(action));
+                SegmentAction segmentAction = SegmentAction.from(action);
+
+                // Not "category,action" (e.g. a synced value edited by hand): the loop below threw on it, at the start of the app or as
+                // the sync brought it
+                if (segmentAction != null) {
+                    mActions.add(segmentAction);
+                }
             }
         }
 

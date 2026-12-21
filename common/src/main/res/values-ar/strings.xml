@@ -585,6 +585,18 @@
   <string name="hide_old_videos_on">جارٍ إخفاء الفيديوهات التي عمرها %s أو أكثر</string>
   <string name="hide_old_videos_off">جارٍ عرض الفيديوهات بأي عمر</string>
   <string name="hide_old_videos_period">إخفاء الفيديوهات التي عمرها %s أو أكثر</string>
+  <string name="hide_videos_by_duration">إخفاء الفيديوهات حسب المدة</string>
+  <string name="hide_videos_shorter_than">أقصر من %s</string>
+  <string name="hide_videos_longer_than">أطول من %s</string>
+  <string name="hide_videos_by_duration_on">جارٍ إخفاء الفيديوهات حسب المدة</string>
+  <string name="hide_videos_by_duration_off">جارٍ عرض الفيديوهات بأي مدة</string>
+  <string name="hide_videos_by_duration_desc">تُعرض دائمًا الفيديوهات المباشرة والقادمة وShorts والمزيج وقوائم التشغيل، وكذلك الفيديوهات التي ليست لها مدة.</string>
+  <string name="hide_videos_by_views">إخفاء الفيديوهات حسب عدد المشاهدات</string>
+  <string name="hide_videos_fewer_views">أقل من %s مشاهدة</string>
+  <string name="hide_videos_more_views">أكثر من %s مشاهدة</string>
+  <string name="hide_videos_by_views_on">جارٍ إخفاء الفيديوهات حسب عدد المشاهدات</string>
+  <string name="hide_videos_by_views_off">جارٍ عرض الفيديوهات بأي عدد من المشاهدات</string>
+  <string name="hide_videos_by_views_desc">يقرأ أعداد المشاهدات بالإنجليزية فقط. تُعرض دائمًا الفيديوهات المباشرة والقادمة وShorts والمزيج وقوائم التشغيل، وكذلك الفيديوهات التي ليس لها عدد مشاهدات.</string>
   <string name="hide_shorts_on">جارٍ إخفاء Shorts</string>
   <string name="hide_shorts_off">جارٍ عرض Shorts</string>
   <string name="enable_hide_shorts_options">تفعيل خيارات إخفاء Shorts</string>
@@ -787,6 +799,7 @@
   <string name="msg_tunneling_off">أوقف Tunneled Video Playback الفيديو، لذا هو متوقف حتى إعادة تشغيل التطبيق. لإبقائه متوقفًا، أوقفه في خيارات المطور.</string>
   <string name="msg_tunneling_suspended">أوقف Tunneled Video Playback الفيديو مرة أخرى، لذا هو متوقف على هذا الجهاز من الآن. لتجربته مرة أخرى، أوقفه وشغّله في خيارات المطور.</string>
   <string name="tunneled_video_playback_suspended_desc">معلّق: أوقف الفيديو أكثر من مرة على هذا الجهاز، لذا تعمل الفيديوهات بدونه. أوقفه وشغّله لتجربته مرة أخرى.</string>
+  <string name="setting_needs_other_off">أوقف تشغيل \"%1$s\" في %2$s لفتح \"%3$s\"</string>
   <string name="master_volume">الصوت الرئيسي</string>
   <string name="volume_limit">حد الصوت</string>
   <string name="play_video">تشغيل</string>
@@ -1350,6 +1363,14 @@
     <item quantity="few">%s ساعات</item>
     <item quantity="many">%s ساعة</item>
     <item quantity="other">%s ساعة</item>
+  </plurals>
+  <plurals name="minutes">
+      <item quantity="zero">%s دقيقة</item>
+      <item quantity="one">%s دقيقة</item>
+      <item quantity="two">%s دقيقتان</item>
+      <item quantity="few">%s دقائق</item>
+      <item quantity="many">%s دقيقة</item>
+      <item quantity="other">%s دقيقة</item>
   </plurals>
     <string name="modern_who_is_watching">من يشاهد؟</string>
     <string name="modern_add_account">إضافة حساب</string>

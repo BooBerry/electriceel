@@ -587,6 +587,18 @@
   <string name="hide_old_videos_on">Đang ẩn video đã đăng từ %s trở lên</string>
   <string name="hide_old_videos_off">Đang hiện video ở mọi độ tuổi</string>
   <string name="hide_old_videos_period">Ẩn video đã đăng từ %s trở lên</string>
+  <string name="hide_videos_by_duration">Ẩn video theo thời lượng</string>
+  <string name="hide_videos_shorter_than">Ngắn hơn %s</string>
+  <string name="hide_videos_longer_than">Dài hơn %s</string>
+  <string name="hide_videos_by_duration_on">Đang ẩn video theo thời lượng</string>
+  <string name="hide_videos_by_duration_off">Đang hiện video ở mọi thời lượng</string>
+  <string name="hide_videos_by_duration_desc">Video trực tiếp và sắp ra mắt, Shorts, danh sách kết hợp và danh sách phát luôn được hiện, cũng như video không có thời lượng.</string>
+  <string name="hide_videos_by_views">Ẩn video theo lượt xem</string>
+  <string name="hide_videos_fewer_views">Dưới %s lượt xem</string>
+  <string name="hide_videos_more_views">Trên %s lượt xem</string>
+  <string name="hide_videos_by_views_on">Đang ẩn video theo lượt xem</string>
+  <string name="hide_videos_by_views_off">Đang hiện video với mọi lượt xem</string>
+  <string name="hide_videos_by_views_desc">Chỉ đọc lượt xem bằng tiếng Anh. Video trực tiếp và sắp ra mắt, Shorts, danh sách kết hợp và danh sách phát luôn được hiện, cũng như video không có lượt xem.</string>
   <string name="hide_shorts_on">Đang ẩn Shorts</string>
   <string name="hide_shorts_off">Đang hiện Shorts</string>
   <string name="enable_hide_shorts_options">Bật tùy chọn ẩn Shorts</string>
@@ -833,6 +845,7 @@
   <string name="msg_tunneling_off">Phát video theo kiểu đường hầm đã dừng video, nên tính năng này tắt cho đến khi ứng dụng khởi động lại. Để giữ tắt, hãy tắt trong Tùy chọn nhà phát triển.</string>
   <string name="msg_tunneling_suspended">Phát video theo kiểu đường hầm lại dừng video, nên từ giờ tính năng này tắt trên thiết bị này. Để thử lại, hãy tắt rồi bật trong Tùy chọn nhà phát triển.</string>
   <string name="tunneled_video_playback_suspended_desc">Tạm ngưng: tính năng này đã dừng video hơn một lần trên thiết bị này, nên video phát mà không dùng nó. Tắt rồi bật để thử lại.</string>
+  <string name="setting_needs_other_off">Tắt \"%1$s\" trong %2$s để mở khóa \"%3$s\"</string>
   <string name="tunneled_video_playback_desc">LƯU Ý: Tính năng tạm dừng video có thể không hoạt động đúng cách! Kiểu phát video đường hầm sẽ có một số lợi ích như đồng bộ hoá âm thanh/hình ảnh tốt hơn, và phát video mượt mà hơn. Yêu cầu Android 5+</string>
   <string name="subtitle_system">Kiểu hệ thống (Cài đặt Android &gt; Trợ năng)</string>
   <string name="lb_playback_controls_skip_previous">Chuyển sang phần trước/Tua lại về vị trí bắt đầu</string>
@@ -1296,6 +1309,9 @@
   <plurals name="hours">
         <item quantity="other">%s giờ</item>
     </plurals>
+  <plurals name="minutes">
+      <item quantity="other">%s phút</item>
+  </plurals>
   <plurals name="seconds">
         <item quantity="other">%s giây</item>
     </plurals>

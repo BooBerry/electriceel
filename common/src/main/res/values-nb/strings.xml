@@ -627,6 +627,18 @@
     <string name="hide_old_videos_on">Skjuler videoer eldre enn %s</string>
     <string name="hide_old_videos_off">Viser videoer i alle aldre</string>
     <string name="hide_old_videos_period">Skjul videoer eldre enn %s</string>
+    <string name="hide_videos_by_duration">Skjul videoer etter varighet</string>
+    <string name="hide_videos_shorter_than">Kortere enn %s</string>
+    <string name="hide_videos_longer_than">Lengre enn %s</string>
+    <string name="hide_videos_by_duration_on">Skjuler videoer etter varighet</string>
+    <string name="hide_videos_by_duration_off">Viser videoer av alle varigheter</string>
+    <string name="hide_videos_by_duration_desc">Direkte- og kommende videoer, Shorts, mikser og spillelister vises alltid, og det samme gjør videoer uten varighet.</string>
+    <string name="hide_videos_by_views">Skjul videoer etter antall visninger</string>
+    <string name="hide_videos_fewer_views">Færre enn %s visninger</string>
+    <string name="hide_videos_more_views">Flere enn %s visninger</string>
+    <string name="hide_videos_by_views_on">Skjuler videoer etter antall visninger</string>
+    <string name="hide_videos_by_views_off">Viser videoer med alle antall visninger</string>
+    <string name="hide_videos_by_views_desc">Leser bare antall visninger på engelsk. Direkte- og kommende videoer, Shorts, mikser og spillelister vises alltid, og det samme gjør videoer uten antall visninger.</string>
     <string name="hide_shorts_on">Skjuler Shorts</string>
     <string name="hide_shorts_off">Viser Shorts</string>
     <string name="enable_hide_shorts_options">Aktiver valg for å skjule Shorts</string>
@@ -825,6 +837,7 @@
     <string name="msg_tunneling_off">Tunnelert videoavspilling stoppet videoen, så den er av til appen startes på nytt. Slå den av i Utvikleralternativer for å holde den av.</string>
     <string name="msg_tunneling_suspended">Tunnelert videoavspilling stoppet videoen igjen, så den er av på denne enheten fra nå av. Slå den av og på i Utvikleralternativer for å prøve igjen.</string>
     <string name="tunneled_video_playback_suspended_desc">Satt på vent: den stoppet videoen mer enn én gang på denne enheten, så videoer spilles av uten den. Slå den av og på for å prøve igjen.</string>
+    <string name="setting_needs_other_off">Slå av \"%1$s\" under %2$s for å låse opp \"%3$s\"</string>
     <string name="master_volume">Hovedvolum</string>
     <string name="volume_limit">Volumgrense</string>
     <string name="player_volume">Volum</string>
@@ -1306,6 +1319,10 @@
     <plurals name="hours">
         <item quantity="one">%s time</item>
         <item quantity="other">%s timer</item>
+    </plurals>
+    <plurals name="minutes">
+        <item quantity="one">%s minutt</item>
+        <item quantity="other">%s minutter</item>
     </plurals>
     <plurals name="seconds">
         <item quantity="one">%s sekund</item>

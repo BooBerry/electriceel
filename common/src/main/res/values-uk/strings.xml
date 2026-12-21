@@ -616,6 +616,18 @@
     <string name="hide_old_videos_on">Приховано відео віком %s і більше</string>
     <string name="hide_old_videos_off">Показано відео будь-якого віку</string>
     <string name="hide_old_videos_period">Приховувати відео віком %s і більше</string>
+    <string name="hide_videos_by_duration">Приховувати відео за тривалістю</string>
+    <string name="hide_videos_shorter_than">Коротші, ніж %s</string>
+    <string name="hide_videos_longer_than">Довші, ніж %s</string>
+    <string name="hide_videos_by_duration_on">Приховано відео за тривалістю</string>
+    <string name="hide_videos_by_duration_off">Показано відео будь-якої тривалості</string>
+    <string name="hide_videos_by_duration_desc">Трансляції, анонси, Shorts, мікси та плейлисти показуються завжди, як і відео без тривалості.</string>
+    <string name="hide_videos_by_views">Приховувати відео за кількістю переглядів</string>
+    <string name="hide_videos_fewer_views">Менше %s переглядів</string>
+    <string name="hide_videos_more_views">Більше %s переглядів</string>
+    <string name="hide_videos_by_views_on">Приховано відео за кількістю переглядів</string>
+    <string name="hide_videos_by_views_off">Показано відео з будь-якою кількістю переглядів</string>
+    <string name="hide_videos_by_views_desc">Кількість переглядів читається лише англійською. Трансляції, анонси, Shorts, мікси та плейлисти показуються завжди, як і відео без кількості переглядів.</string>
     <string name="hide_shorts_on">Shorts приховано</string>
     <string name="hide_shorts_off">Shorts показано</string>
     <string name="enable_hide_shorts_options">Увімкнути параметри приховування Shorts</string>
@@ -819,6 +831,7 @@
     <string name="msg_tunneling_off">Тунельне відтворення зупинило відео, тому воно вимкнене до перезапуску застосунку. Щоб воно залишалося вимкненим, вимкніть його в розділі «Для розробників».</string>
     <string name="msg_tunneling_suspended">Тунельне відтворення знову зупинило відео, тому тепер воно вимкнене на цьому пристрої. Щоб спробувати знову, вимкніть і ввімкніть його в розділі «Для розробників».</string>
     <string name="tunneled_video_playback_suspended_desc">Призупинено: воно зупиняло відео на цьому пристрої більше одного разу, тому відео відтворюються без нього. Вимкніть і ввімкніть, щоб спробувати знову.</string>
+    <string name="setting_needs_other_off">Вимкніть \"%1$s\" у %2$s, щоб відкрити \"%3$s\"</string>
     <string name="master_volume">Основна гучність</string>
     <string name="volume_limit">Обмеження гучності</string>
     <string name="player_volume">Гучність</string>
@@ -1331,6 +1344,12 @@
         <item quantity="few">%s години</item>
         <item quantity="many">%s годин</item>
         <item quantity="other">%s години</item>
+    </plurals>
+    <plurals name="minutes">
+        <item quantity="one">%s хвилина</item>
+        <item quantity="few">%s хвилини</item>
+        <item quantity="many">%s хвилин</item>
+        <item quantity="other">%s хвилини</item>
     </plurals>
     <plurals name="seconds">
         <item quantity="one">%s секунда</item>

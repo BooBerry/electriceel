@@ -609,6 +609,18 @@
   <string name="hide_old_videos_on">Se ascund videoclipurile cu vechimea de %s sau mai mult</string>
   <string name="hide_old_videos_off">Se arată videoclipuri de orice vechime</string>
   <string name="hide_old_videos_period">Ascunde videoclipurile cu vechimea de %s sau mai mult</string>
+  <string name="hide_videos_by_duration">Ascunde videoclipurile după durată</string>
+  <string name="hide_videos_shorter_than">Mai scurte de %s</string>
+  <string name="hide_videos_longer_than">Mai lungi de %s</string>
+  <string name="hide_videos_by_duration_on">Se ascund videoclipurile după durată</string>
+  <string name="hide_videos_by_duration_off">Se arată videoclipuri de orice durată</string>
+  <string name="hide_videos_by_duration_desc">Videoclipurile în direct și cele viitoare, Shorts, mixurile și listele de redare se arată mereu, la fel ca videoclipurile fără durată.</string>
+  <string name="hide_videos_by_views">Ascunde videoclipurile după numărul de vizualizări</string>
+  <string name="hide_videos_fewer_views">Sub %s de vizualizări</string>
+  <string name="hide_videos_more_views">Peste %s de vizualizări</string>
+  <string name="hide_videos_by_views_on">Se ascund videoclipurile după numărul de vizualizări</string>
+  <string name="hide_videos_by_views_off">Se arată videoclipuri cu orice număr de vizualizări</string>
+  <string name="hide_videos_by_views_desc">Citește numărul de vizualizări doar în engleză. Videoclipurile în direct și cele viitoare, Shorts, mixurile și listele de redare se arată mereu, la fel ca videoclipurile fără număr de vizualizări.</string>
   <string name="hide_shorts_on">Se ascund Shorts</string>
   <string name="hide_shorts_off">Se arată Shorts</string>
   <string name="enable_hide_shorts_options">Activează opțiunile de ascundere a Shorts</string>
@@ -803,6 +815,7 @@
   <string name="msg_tunneling_off">Redarea video tunelată a oprit videoclipul, așa că este dezactivată până la repornirea aplicației. Pentru a o ține dezactivată, dezactivați-o în Opțiuni pentru dezvoltatori.</string>
   <string name="msg_tunneling_suspended">Redarea video tunelată a oprit din nou videoclipul, așa că de acum este dezactivată pe acest dispozitiv. Pentru a o încerca din nou, dezactivați-o și activați-o în Opțiuni pentru dezvoltatori.</string>
   <string name="tunneled_video_playback_suspended_desc">Suspendată: a oprit videoclipul de mai multe ori pe acest dispozitiv, așa că videoclipurile rulează fără ea. Dezactivați-o și activați-o pentru a o încerca din nou.</string>
+  <string name="setting_needs_other_off">Dezactivați \"%1$s\" în %2$s pentru a debloca \"%3$s\"</string>
   <string name="master_volume">Volumul principal</string>
   <string name="volume_limit">Limita de volum</string>
   <string name="player_volume">Volum</string>
@@ -1318,6 +1331,11 @@
         <item quantity="few">%s ore</item>
         <item quantity="other">%s de ore</item>
     </plurals>
+  <plurals name="minutes">
+      <item quantity="one">%s minut</item>
+      <item quantity="few">%s minute</item>
+      <item quantity="other">%s de minute</item>
+  </plurals>
   <plurals name="seconds">
         <item quantity="one">%s secundă</item>
         <item quantity="few">%s secunde</item>

@@ -613,6 +613,18 @@
     <string name="hide_old_videos_on">Videos älter als %s werden ausgeblendet</string>
     <string name="hide_old_videos_off">Videos jeden Alters werden angezeigt</string>
     <string name="hide_old_videos_period">Videos älter als %s ausblenden</string>
+    <string name="hide_videos_by_duration">Videos nach Dauer ausblenden</string>
+    <string name="hide_videos_shorter_than">Kürzer als %s</string>
+    <string name="hide_videos_longer_than">Länger als %s</string>
+    <string name="hide_videos_by_duration_on">Videos werden nach Dauer ausgeblendet</string>
+    <string name="hide_videos_by_duration_off">Videos jeder Dauer werden angezeigt</string>
+    <string name="hide_videos_by_duration_desc">Live- und anstehende Videos, Shorts, Mixe und Wiedergabelisten werden immer angezeigt, ebenso Videos ohne Dauer.</string>
+    <string name="hide_videos_by_views">Videos nach Anzahl der Aufrufe ausblenden</string>
+    <string name="hide_videos_fewer_views">Weniger als %s Aufrufe</string>
+    <string name="hide_videos_more_views">Mehr als %s Aufrufe</string>
+    <string name="hide_videos_by_views_on">Videos werden nach Anzahl der Aufrufe ausgeblendet</string>
+    <string name="hide_videos_by_views_off">Videos mit beliebig vielen Aufrufen werden angezeigt</string>
+    <string name="hide_videos_by_views_desc">Liest die Aufrufe nur auf Englisch. Live- und anstehende Videos, Shorts, Mixe und Wiedergabelisten werden immer angezeigt, ebenso Videos ohne Aufrufzahl.</string>
     <string name="hide_shorts_on">Shorts werden ausgeblendet</string>
     <string name="hide_shorts_off">Shorts werden angezeigt</string>
     <string name="enable_hide_shorts_options">Optionen zum Ausblenden von Shorts aktivieren</string>
@@ -814,6 +826,7 @@
     <string name="msg_tunneling_off">Die getunnelte Video-Wiedergabe hat das Video angehalten, daher ist sie bis zum Neustart der App aus. Um sie dauerhaft auszuschalten, schalten Sie sie in den Entwickleroptionen aus.</string>
     <string name="msg_tunneling_suspended">Die getunnelte Video-Wiedergabe hat das Video erneut angehalten, daher ist sie auf diesem Gerät ab jetzt aus. Um sie erneut zu testen, schalten Sie sie in den Entwickleroptionen aus und wieder ein.</string>
     <string name="tunneled_video_playback_suspended_desc">Ausgesetzt: Sie hat das Video auf diesem Gerät mehrmals angehalten, daher laufen Videos ohne sie. Aus- und wieder einschalten, um sie erneut zu testen.</string>
+    <string name="setting_needs_other_off">Schalten Sie \"%1$s\" unter %2$s aus, um \"%3$s\" freizuschalten</string>
     <string name="master_volume">Gesamtlautstärke</string>
     <string name="volume_limit">Lautstärkebegrenzung</string>
     <string name="player_volume">Lautstärke</string>
@@ -1270,6 +1283,10 @@
     <plurals name="hours">
         <item quantity="one">%s Stunde</item>
         <item quantity="other">%s Stunden</item>
+    </plurals>
+    <plurals name="minutes">
+        <item quantity="one">%s Minute</item>
+        <item quantity="other">%s Minuten</item>
     </plurals>
     <plurals name="seconds">
         <item quantity="one">%s Sekunde</item>

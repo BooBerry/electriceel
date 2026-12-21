@@ -16,7 +16,8 @@ import java.util.Set;
 
 /**
  * The channels excluded from the hiding of the Hide or mark content filters, each from the ones picked
- * (Collaborations, Watch later, Streamed): their videos are marked instead (see VideoGroup).<br/>
+ * (Collaborations, Watch later, Streamed): their videos are marked instead (see VideoGroup). Also from the duration and views
+ * filters of Hide content: their videos are shown, the duration and the views are on the card.<br/>
  * A channel is known by its id, or by its name when a card has no id (most TV cards). Each account has its own channels.
  */
 public class FilterExclusionData implements ProfileChangeListener {
@@ -26,12 +27,15 @@ public class FilterExclusionData implements ProfileChangeListener {
     public static final int FILTER_WATCH_LATER = 1 << 1;
     public static final int FILTER_STREAMED = 1 << 2;
     public static final int FILTER_AI_LABEL = 1 << 3; // YouTube's AI label of AI filtering (see AiSListFilterData.LIST_YOUTUBE_LABEL)
+    public static final int FILTER_DURATION = 1 << 4; // Hide videos by duration of Hide content (see DurationData)
+    public static final int FILTER_VIEWS = 1 << 5; // Hide videos by view count of Hide content (see ViewsData)
     /**
-     * The filters a channel can be excluded from, in the order of the Hide or mark content settings, then YouTube's AI label.
-     * Not Shows: a show card has the show, not its channel. Not Top channels and Explore topics: they hide whole rows.
-     * Not AiSList's lists: they're lists of channels.
+     * The filters a channel can be excluded from, in the order of the Content Filtering settings: Hide or mark content's, Hide
+     * content's, then YouTube's AI label. Not Shows: a show card has the show, not its channel. Not Top channels and Explore topics:
+     * they hide whole rows. Not AiSList's lists: they're lists of channels.
      */
-    public static final int[] FILTERS = {FILTER_COLLABORATIONS, FILTER_WATCH_LATER, FILTER_STREAMED, FILTER_AI_LABEL};
+    public static final int[] FILTERS = {FILTER_COLLABORATIONS, FILTER_WATCH_LATER, FILTER_STREAMED, FILTER_DURATION, FILTER_VIEWS,
+            FILTER_AI_LABEL};
     @SuppressLint("StaticFieldLeak")
     private static FilterExclusionData sInstance;
     private final AppPrefs mPrefs;

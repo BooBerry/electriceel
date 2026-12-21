@@ -612,6 +612,18 @@
   <string name="hide_old_videos_on">Ukryto filmy w wieku %s i więcej</string>
   <string name="hide_old_videos_off">Pokazywane są filmy w każdym wieku</string>
   <string name="hide_old_videos_period">Ukryj filmy w wieku %s i więcej</string>
+  <string name="hide_videos_by_duration">Ukryj filmy według długości</string>
+  <string name="hide_videos_shorter_than">Krótsze niż %s</string>
+  <string name="hide_videos_longer_than">Dłuższe niż %s</string>
+  <string name="hide_videos_by_duration_on">Ukryto filmy według długości</string>
+  <string name="hide_videos_by_duration_off">Pokazywane są filmy o dowolnej długości</string>
+  <string name="hide_videos_by_duration_desc">Filmy na żywo i nadchodzące, Shorts, składanki i playlisty są zawsze pokazywane, podobnie jak filmy bez długości.</string>
+  <string name="hide_videos_by_views">Ukryj filmy według liczby wyświetleń</string>
+  <string name="hide_videos_fewer_views">Mniej niż %s wyświetleń</string>
+  <string name="hide_videos_more_views">Więcej niż %s wyświetleń</string>
+  <string name="hide_videos_by_views_on">Ukryto filmy według liczby wyświetleń</string>
+  <string name="hide_videos_by_views_off">Pokazywane są filmy o dowolnej liczbie wyświetleń</string>
+  <string name="hide_videos_by_views_desc">Odczytuje liczbę wyświetleń tylko po angielsku. Filmy na żywo i nadchodzące, Shorts, składanki i playlisty są zawsze pokazywane, podobnie jak filmy bez liczby wyświetleń.</string>
   <string name="hide_shorts_on">Ukryto Shorts</string>
   <string name="hide_shorts_off">Pokazywane są Shorts</string>
   <string name="enable_hide_shorts_options">Włącz opcje ukrywania Shorts</string>
@@ -807,6 +819,7 @@
   <string name="msg_tunneling_off">Tunelowane odtwarzanie wideo zatrzymało film, więc jest wyłączone do ponownego uruchomienia aplikacji. Aby pozostało wyłączone, wyłącz je w Opcjach programistycznych.</string>
   <string name="msg_tunneling_suspended">Tunelowane odtwarzanie wideo znów zatrzymało film, więc od teraz jest wyłączone na tym urządzeniu. Aby spróbować ponownie, wyłącz je i włącz w Opcjach programistycznych.</string>
   <string name="tunneled_video_playback_suspended_desc">Wstrzymane: więcej niż raz zatrzymało film na tym urządzeniu, więc filmy grają bez niego. Wyłącz je i włącz, aby spróbować ponownie.</string>
+  <string name="setting_needs_other_off">Wyłącz \"%1$s\" w %2$s, aby odblokować \"%3$s\"</string>
   <string name="master_volume">Głośność główna</string>
   <string name="volume_limit">Limit głośności</string>
   <string name="player_volume">Głośność</string>
@@ -1329,6 +1342,12 @@
         <item quantity="many">%s godzin</item>
         <item quantity="other">%s godziny</item>
     </plurals>
+  <plurals name="minutes">
+      <item quantity="one">%s minuta</item>
+      <item quantity="few">%s minuty</item>
+      <item quantity="many">%s minut</item>
+      <item quantity="other">%s minuty</item>
+  </plurals>
   <plurals name="seconds">
         <item quantity="one">%s sekunda</item>
         <item quantity="few">%s sekundy</item>

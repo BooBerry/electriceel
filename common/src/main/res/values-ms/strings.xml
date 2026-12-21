@@ -618,6 +618,18 @@
     <string name="hide_old_videos_on">Menyembunyikan video berusia %s atau lebih</string>
     <string name="hide_old_videos_off">Menunjukkan video pada sebarang usia</string>
     <string name="hide_old_videos_period">Sembunyikan video berusia %s atau lebih</string>
+    <string name="hide_videos_by_duration">Sembunyikan video mengikut tempoh</string>
+    <string name="hide_videos_shorter_than">Lebih pendek daripada %s</string>
+    <string name="hide_videos_longer_than">Lebih panjang daripada %s</string>
+    <string name="hide_videos_by_duration_on">Menyembunyikan video mengikut tempoh</string>
+    <string name="hide_videos_by_duration_off">Menunjukkan video pada sebarang tempoh</string>
+    <string name="hide_videos_by_duration_desc">Video langsung dan akan datang, Shorts, campuran dan senarai main sentiasa ditunjukkan, begitu juga video tanpa tempoh.</string>
+    <string name="hide_videos_by_views">Sembunyikan video mengikut bilangan tontonan</string>
+    <string name="hide_videos_fewer_views">Kurang daripada %s tontonan</string>
+    <string name="hide_videos_more_views">Lebih daripada %s tontonan</string>
+    <string name="hide_videos_by_views_on">Menyembunyikan video mengikut bilangan tontonan</string>
+    <string name="hide_videos_by_views_off">Menunjukkan video dengan sebarang bilangan tontonan</string>
+    <string name="hide_videos_by_views_desc">Hanya membaca bilangan tontonan dalam bahasa Inggeris. Video langsung dan akan datang, Shorts, campuran dan senarai main sentiasa ditunjukkan, begitu juga video tanpa bilangan tontonan.</string>
     <string name="hide_shorts_on">Menyembunyikan Shorts</string>
     <string name="hide_shorts_off">Menunjukkan Shorts</string>
     <string name="enable_hide_shorts_options">Dayakan pilihan sembunyikan Shorts</string>
@@ -818,6 +830,7 @@
     <string name="msg_tunneling_off">Main balik video terowong menghentikan video, jadi ia dimatikan sehingga apl dimulakan semula. Untuk mengekalkannya mati, matikan dalam Pilihan pembangun.</string>
     <string name="msg_tunneling_suspended">Main balik video terowong menghentikan video sekali lagi, jadi mulai sekarang ia dimatikan pada peranti ini. Untuk mencubanya lagi, matikan dan hidupkan dalam Pilihan pembangun.</string>
     <string name="tunneled_video_playback_suspended_desc">Digantung: ia menghentikan video lebih sekali pada peranti ini, jadi video dimainkan tanpanya. Matikan dan hidupkan untuk mencubanya lagi.</string>
+    <string name="setting_needs_other_off">Matikan \"%1$s\" dalam %2$s untuk membuka kunci \"%3$s\"</string>
     <string name="master_volume">Kelantangan utama</string>
     <string name="volume_limit">Had kelantangan</string>
     <string name="player_volume">Kelantangan</string>
@@ -1302,6 +1315,9 @@
     </plurals>
     <plurals name="hours">
         <item quantity="other">%s jam</item>
+    </plurals>
+    <plurals name="minutes">
+        <item quantity="other">%s minit</item>
     </plurals>
     <string name="header_blocked_ai_channels">Saluran AI Disekat</string>
     <string name="blocked_ai_channels_message">Saluran yang videonya disembunyikan oleh AiSList daripada suapan anda sejak apl dimulakan, bukan keseluruhan senarai</string>

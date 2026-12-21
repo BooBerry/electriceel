@@ -613,6 +613,18 @@
   <string name="hide_old_videos_on">Ocultando vídeos com mais de %s</string>
   <string name="hide_old_videos_off">Mostrando vídeos de qualquer idade</string>
   <string name="hide_old_videos_period">Ocultar vídeos com mais de %s</string>
+  <string name="hide_videos_by_duration">Ocultar vídeos por duração</string>
+  <string name="hide_videos_shorter_than">Mais curtos que %s</string>
+  <string name="hide_videos_longer_than">Mais longos que %s</string>
+  <string name="hide_videos_by_duration_on">Ocultando vídeos por duração</string>
+  <string name="hide_videos_by_duration_off">Mostrando vídeos de qualquer duração</string>
+  <string name="hide_videos_by_duration_desc">Vídeos ao vivo e em breve, Shorts, mixes e playlists são sempre mostrados, assim como vídeos sem duração.</string>
+  <string name="hide_videos_by_views">Ocultar vídeos por número de visualizações</string>
+  <string name="hide_videos_fewer_views">Menos de %s visualizações</string>
+  <string name="hide_videos_more_views">Mais de %s visualizações</string>
+  <string name="hide_videos_by_views_on">Ocultando vídeos por número de visualizações</string>
+  <string name="hide_videos_by_views_off">Mostrando vídeos com qualquer número de visualizações</string>
+  <string name="hide_videos_by_views_desc">Lê o número de visualizações apenas em inglês. Vídeos ao vivo e em breve, Shorts, mixes e playlists são sempre mostrados, assim como vídeos sem número de visualizações.</string>
   <string name="hide_shorts_on">Ocultando Shorts</string>
   <string name="hide_shorts_off">Mostrando Shorts</string>
   <string name="enable_hide_shorts_options">Ativar opções para ocultar Shorts</string>
@@ -814,6 +826,7 @@
   <string name="msg_tunneling_off">A reprodução de vídeo em túnel parou o vídeo, então ela está desativada até o app reiniciar. Para mantê-la desativada, desative-a em Opções de desenvolvedor.</string>
   <string name="msg_tunneling_suspended">A reprodução de vídeo em túnel parou o vídeo de novo, então ela fica desativada neste dispositivo daqui em diante. Para testá-la de novo, desative e ative em Opções de desenvolvedor.</string>
   <string name="tunneled_video_playback_suspended_desc">Suspensa: ela parou o vídeo mais de uma vez neste dispositivo, então os vídeos tocam sem ela. Desative e ative para testá-la de novo.</string>
+  <string name="setting_needs_other_off">Desative \"%1$s\" em %2$s para liberar \"%3$s\"</string>
   <string name="master_volume">Volume mestre</string>
   <string name="volume_limit">Limite de volume</string>
   <string name="player_volume">Volume do reprodutor (player)</string>
@@ -1377,6 +1390,10 @@
         <item quantity="one">%s hora</item>
         <item quantity="other">%s horas</item>
     </plurals>
+  <plurals name="minutes">
+      <item quantity="one">%s minuto</item>
+      <item quantity="other">%s minutos</item>
+  </plurals>
   <plurals name="seconds">
         <item quantity="one">%s segundo</item>
         <item quantity="other">%s segundos</item>

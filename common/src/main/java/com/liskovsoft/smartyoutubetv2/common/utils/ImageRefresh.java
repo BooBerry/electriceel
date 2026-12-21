@@ -16,6 +16,7 @@ import com.bumptech.glide.load.engine.cache.DiskCache;
 import com.bumptech.glide.request.FutureTarget;
 import com.bumptech.glide.signature.EmptySignature;
 import com.bumptech.glide.signature.ObjectKey;
+import com.liskovsoft.googlecommon.common.helpers.YouTubeHelper;
 import com.liskovsoft.sharedutils.mylogger.Log;
 
 import java.io.BufferedReader;
@@ -251,11 +252,13 @@ public final class ImageRefresh {
 
     /**
      * Its ETag and how long it's fresh. No ETag when it can't be told by it: the server gives none (e.g. another one than YouTube's),
-     * or an error (e.g. 404, a thumbnail removed). Null when it couldn't be asked (e.g. no network): asked again sooner.
+     * or an error (e.g. 404, a thumbnail removed). Null when it couldn't be asked (e.g. no network): asked again sooner.<br/>
+     * Asked of the host the image comes from: not one that some regions block (see Ipv6AwareUrlLoader). Its notes stay under the url.
      */
     @Nullable
     private static Head head(String url) {
-        Request request = new Request.Builder().url(url).head().build();
+        String unblockedUrl = YouTubeHelper.avatarBlockFix(url);
+        Request request = new Request.Builder().url(unblockedUrl).head().build();
 
         try (Response response = getClient().newCall(request).execute()) {
             int maxAgeSec = response.cacheControl().maxAgeSeconds();
@@ -263,7 +266,7 @@ public final class ImageRefresh {
 
             return new Head(response.isSuccessful() ? response.header("ETag") : null, System.currentTimeMillis() + freshMs);
         } catch (IOException | IllegalArgumentException e) { // e.g. no network, a url OkHttp doesn't take
-            Log.e(TAG, "HEAD of %s failed: %s", url, e);
+            Log.e(TAG, "HEAD of %s failed: %s", unblockedUrl, e);
             return null;
         }
     }

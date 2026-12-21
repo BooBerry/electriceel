@@ -51,11 +51,13 @@ import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager.AccountCha
 import com.liskovsoft.smartyoutubetv2.common.prefs.AiSListFilterData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.ChannelGroupFilterData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.CollaborationsData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.DurationData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.HideContentData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.OldVideosData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.OpenedVideosData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.StreamedData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.ViewsData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.WatchLaterData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.common.DataChangeBase.OnDataChange;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
@@ -229,6 +231,8 @@ public class ModernBrowseFragment extends Fragment implements BrowseView, Modern
         });
         // The quick toggles are changed in the settings and in the panel of the button too
         OldVideosData.instance(getContext()).setOnChange(mOnQuickToggleChange);
+        DurationData.instance(getContext()).setOnChange(mOnQuickToggleChange);
+        ViewsData.instance(getContext()).setOnChange(mOnQuickToggleChange);
         HideContentData.instance(getContext()).setOnChange(mOnQuickToggleChange);
         WatchLaterData.instance(getContext()).setOnChange(mOnQuickToggleChange);
         AiSListFilterData.instance(getContext()).setOnChange(mOnQuickToggleChange);

@@ -25,6 +25,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.VideoMe
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.interfaces.VideoGroupPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.ChannelUploadsView;
 import com.liskovsoft.smartyoutubetv2.common.misc.BrowseProcessorManager;
+import com.liskovsoft.smartyoutubetv2.common.misc.HiddenPageSkipper;
 import com.liskovsoft.smartyoutubetv2.common.misc.HiddenVideoResolver;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager.OnComplete;
@@ -57,6 +58,8 @@ public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> i
     private Video mChannel;
     private MediaGroup mPendingGroup;
     private VideoGroup mBaseGroup;
+    // The pages read on past while each of their videos is hidden (see continueHiddenPage)
+    private final HiddenPageSkipper mHiddenPages = new HiddenPageSkipper();
     // Search inside the playlist (see PlaylistSearch). The playlist is read whole once, for each search while it's open.
     private Disposable mSearchAction;
     private String mSearchPlaylistId;
@@ -296,6 +299,8 @@ public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> i
         getView().showProgressBar(true);
 
         MediaGroup mediaGroup = group.getMediaGroup();
+        int shownBefore = HiddenPageSkipper.getShownCount(group);
+        String keyBefore = HiddenPageSkipper.getNextPageKey(group);
 
         Observable<MediaGroup> continuation;
 
@@ -316,13 +321,38 @@ public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> i
                             }
                         },
                         () -> {
+                            // The loading stays shown
+                            if (continueHiddenPage(group, shownBefore, keyBefore)) {
+                                return;
+                            }
+
                             if (getView() != null) {
                                 getView().showProgressBar(false);
                             }
 
-                            continueGroupIfShort(group);
+                            // Not after a page that showed nothing and wasn't read on past (e.g. MAX_PAGES of HiddenPageSkipper)
+                            if (HiddenPageSkipper.getShownCount(group) > shownBefore) {
+                                continueGroupIfShort(group);
+                            }
                         }
                 );
+    }
+
+    /**
+     * Loads the group's next page at once when the one just added showed no card, each of its videos hidden: the focus can't move
+     * onto a card that isn't there, so the grid looked like it ended, or stayed empty (see HiddenPageSkipper)
+     * @return the next page is loading
+     */
+    private boolean continueHiddenPage(VideoGroup group, int shownBefore, String keyBefore) {
+        if (getView() == null || mSearchQuery != null || !mHiddenPages.shouldContinue(group, shownBefore, keyBefore)) {
+            return false;
+        }
+
+        Log.d(TAG, "continueHiddenPage: each video of the page is hidden, the next one: " + group.getTitle());
+
+        continueGroup(group);
+
+        return true;
     }
 
     private void update(Video item) {
@@ -395,7 +425,8 @@ public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> i
             getView().showProgressBar(false);
             continueGroupIfShort(group);
         } else if (group.hasHiddenVideos()) {
-            // Each of its videos is hidden (e.g. a channel's members-only ones): its next page, if it has one, else the loading ends.
+            // Each of its videos is hidden (e.g. a channel's members-only ones): its next pages till one shows a card (see
+            // continueHiddenPage), if it has them, else the loading ends.
             // This load was let go above, its end doesn't hide the loading.
             continueGroup(group);
         }

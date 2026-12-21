@@ -586,6 +586,18 @@
     <string name="hide_old_videos_on">Skrivaju se videi stari %s i više</string>
     <string name="hide_old_videos_off">Prikazuju se videi bilo koje starosti</string>
     <string name="hide_old_videos_period">Sakrij videe stare %s i više</string>
+    <string name="hide_videos_by_duration">Sakrij videe prema trajanju</string>
+    <string name="hide_videos_shorter_than">Kraći od %s</string>
+    <string name="hide_videos_longer_than">Dulji od %s</string>
+    <string name="hide_videos_by_duration_on">Skrivaju se videi prema trajanju</string>
+    <string name="hide_videos_by_duration_off">Prikazuju se videi bilo kojeg trajanja</string>
+    <string name="hide_videos_by_duration_desc">Videi uživo i najavljeni videi, Shorts, miksevi i popisi za reprodukciju uvijek se prikazuju, kao i videi bez trajanja.</string>
+    <string name="hide_videos_by_views">Sakrij videe prema broju pregleda</string>
+    <string name="hide_videos_fewer_views">Manje od %s pregleda</string>
+    <string name="hide_videos_more_views">Više od %s pregleda</string>
+    <string name="hide_videos_by_views_on">Skrivaju se videi prema broju pregleda</string>
+    <string name="hide_videos_by_views_off">Prikazuju se videi s bilo kojim brojem pregleda</string>
+    <string name="hide_videos_by_views_desc">Broj pregleda čita samo na engleskom. Videi uživo i najavljeni videi, Shorts, miksevi i popisi za reprodukciju uvijek se prikazuju, kao i videi bez broja pregleda.</string>
     <string name="hide_shorts_on">Shorts su skriveni</string>
     <string name="hide_shorts_off">Shorts su prikazani</string>
     <string name="enable_hide_shorts_options">Omogući opcije skrivanja Shorts</string>
@@ -778,6 +790,7 @@
     <string name="msg_tunneling_off">Tunelirana video reprodukcija zaustavila je video, pa je isključena do ponovnog pokretanja aplikacije. Da ostane isključena, isključi je u Razvojnim mogućnostima.</string>
     <string name="msg_tunneling_suspended">Tunelirana video reprodukcija ponovno je zaustavila video, pa je od sada isključena na ovom uređaju. Za ponovni pokušaj isključi je i uključi u Razvojnim mogućnostima.</string>
     <string name="tunneled_video_playback_suspended_desc">Obustavljeno: više je puta zaustavila video na ovom uređaju, pa se videozapisi reproduciraju bez nje. Isključi je i uključi za ponovni pokušaj.</string>
+    <string name="setting_needs_other_off">Isključite \"%1$s\" u %2$s da biste otključali \"%3$s\"</string>
     <string name="master_volume">Glavna glasnoća</string>
     <string name="volume_limit">Ograničenje glasnoće</string>
     <string name="play_video">Reprodukcija</string>
@@ -1387,6 +1400,11 @@
         <item quantity="one">%s sat</item>
         <item quantity="few">%s sata</item>
         <item quantity="other">%s sati</item>
+    </plurals>
+    <plurals name="minutes">
+        <item quantity="one">%s minuta</item>
+        <item quantity="few">%s minute</item>
+        <item quantity="other">%s minuta</item>
     </plurals>
     <plurals name="seconds">
         <item quantity="one">%s sekunda</item>

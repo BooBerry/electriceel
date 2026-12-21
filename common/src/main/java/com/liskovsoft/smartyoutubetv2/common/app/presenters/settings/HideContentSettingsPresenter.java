@@ -65,6 +65,10 @@ public class HideContentSettingsPresenter extends BasePresenter<Void> {
         options.add(createMenuItem(R.string.subscription_groups, this::showChannelGroupsMenu, this::appendChannelGroupsMenuRows));
         options.add(createMenuItem(R.string.hide_old_videos, () -> OldVideosSettingsPresenter.instance(getContext()).show(),
                 rows -> OldVideosSettingsPresenter.instance(getContext()).appendRows(rows)));
+        options.add(createMenuItem(R.string.hide_videos_by_duration, () -> RangeFilterSettingsPresenter.duration(getContext()).show(),
+                rows -> RangeFilterSettingsPresenter.duration(getContext()).appendRows(rows)));
+        options.add(createMenuItem(R.string.hide_videos_by_views, () -> RangeFilterSettingsPresenter.views(getContext()).show(),
+                rows -> RangeFilterSettingsPresenter.views(getContext()).appendRows(rows)));
         options.add(createMenuItem(R.string.keyword_filtering, () -> KeywordFilterSettingsPresenter.instance(getContext()).show(),
                 rows -> KeywordFilterSettingsPresenter.instance(getContext()).appendRows(rows)));
 

@@ -575,6 +575,18 @@
     <string name="hide_old_videos_on">กำลังซ่อนวิดีโอที่มีอายุ %s ขึ้นไป</string>
     <string name="hide_old_videos_off">กำลังแสดงวิดีโอทุกช่วงอายุ</string>
     <string name="hide_old_videos_period">ซ่อนวิดีโอที่มีอายุ %s ขึ้นไป</string>
+    <string name="hide_videos_by_duration">ซ่อนวิดีโอตามความยาว</string>
+    <string name="hide_videos_shorter_than">สั้นกว่า %s</string>
+    <string name="hide_videos_longer_than">ยาวกว่า %s</string>
+    <string name="hide_videos_by_duration_on">กำลังซ่อนวิดีโอตามความยาว</string>
+    <string name="hide_videos_by_duration_off">กำลังแสดงวิดีโอทุกความยาว</string>
+    <string name="hide_videos_by_duration_desc">วิดีโอสดและวิดีโอที่กำลังจะมา Shorts มิกซ์ และเพลย์ลิสต์จะแสดงเสมอ รวมถึงวิดีโอที่ไม่มีความยาว</string>
+    <string name="hide_videos_by_views">ซ่อนวิดีโอตามจำนวนการดู</string>
+    <string name="hide_videos_fewer_views">ยอดดูน้อยกว่า %s ครั้ง</string>
+    <string name="hide_videos_more_views">ยอดดูมากกว่า %s ครั้ง</string>
+    <string name="hide_videos_by_views_on">กำลังซ่อนวิดีโอตามจำนวนการดู</string>
+    <string name="hide_videos_by_views_off">กำลังแสดงวิดีโอทุกจำนวนการดู</string>
+    <string name="hide_videos_by_views_desc">อ่านจำนวนการดูเป็นภาษาอังกฤษเท่านั้น วิดีโอสดและวิดีโอที่กำลังจะมา Shorts มิกซ์ และเพลย์ลิสต์จะแสดงเสมอ รวมถึงวิดีโอที่ไม่มีจำนวนการดู</string>
     <string name="hide_shorts_on">กำลังซ่อน Shorts</string>
     <string name="hide_shorts_off">กำลังแสดง Shorts</string>
     <string name="enable_hide_shorts_options">เปิดใช้ตัวเลือกการซ่อน Shorts</string>
@@ -811,6 +823,7 @@
     <string name="msg_tunneling_off">การเล่นวิดีโอแบบ Tunneled หยุดวิดีโอ จึงปิดไว้จนกว่าแอปจะรีสตาร์ต หากต้องการให้ปิดต่อไป ให้ปิดในตัวเลือกนักพัฒนา</string>
     <string name="msg_tunneling_suspended">การเล่นวิดีโอแบบ Tunneled หยุดวิดีโออีกครั้ง จึงปิดไว้ในอุปกรณ์นี้นับจากนี้ หากต้องการลองใหม่ ให้ปิดแล้วเปิดในตัวเลือกนักพัฒนา</string>
     <string name="tunneled_video_playback_suspended_desc">ระงับแล้ว: หยุดวิดีโอในอุปกรณ์นี้มากกว่าหนึ่งครั้ง วิดีโอจึงเล่นโดยไม่ใช้ ปิดแล้วเปิดเพื่อลองใหม่</string>
+    <string name="setting_needs_other_off">ปิด \"%1$s\" ใน %2$s เพื่อปลดล็อก \"%3$s\"</string>
     <string name="master_volume">ระดับเสียงหลัก</string>
     <string name="volume_limit">ขีดจำกัดระดับเสียง</string>
     <string name="player_volume">ระดับเสียง</string>
@@ -1360,6 +1373,9 @@
     </plurals>
     <plurals name="hours">
         <item quantity="other">%s ชั่วโมง</item>
+    </plurals>
+    <plurals name="minutes">
+        <item quantity="other">%s นาที</item>
     </plurals>
     <plurals name="seconds">
         <item quantity="other">%s วินาที</item>

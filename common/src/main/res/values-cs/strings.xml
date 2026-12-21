@@ -620,6 +620,18 @@
     <string name="hide_old_videos_on">Skrývají se videa stará %s a více</string>
     <string name="hide_old_videos_off">Zobrazena videa jakéhokoli stáří</string>
     <string name="hide_old_videos_period">Skrýt videa stará %s a více</string>
+    <string name="hide_videos_by_duration">Skrýt videa podle délky</string>
+    <string name="hide_videos_shorter_than">Kratší než %s</string>
+    <string name="hide_videos_longer_than">Delší než %s</string>
+    <string name="hide_videos_by_duration_on">Skrývají se videa podle délky</string>
+    <string name="hide_videos_by_duration_off">Zobrazena videa jakékoli délky</string>
+    <string name="hide_videos_by_duration_desc">Živá a nadcházející videa, Shorts, mixy a playlisty se zobrazují vždy, stejně jako videa bez délky.</string>
+    <string name="hide_videos_by_views">Skrýt videa podle počtu zhlédnutí</string>
+    <string name="hide_videos_fewer_views">Méně než %s zhlédnutí</string>
+    <string name="hide_videos_more_views">Více než %s zhlédnutí</string>
+    <string name="hide_videos_by_views_on">Skrývají se videa podle počtu zhlédnutí</string>
+    <string name="hide_videos_by_views_off">Zobrazena videa s jakýmkoli počtem zhlédnutí</string>
+    <string name="hide_videos_by_views_desc">Počty zhlédnutí čte jen v angličtině. Živá a nadcházející videa, Shorts, mixy a playlisty se zobrazují vždy, stejně jako videa bez počtu zhlédnutí.</string>
     <string name="hide_shorts_on">Shorts skryty</string>
     <string name="hide_shorts_off">Shorts zobrazeny</string>
     <string name="enable_hide_shorts_options">Povolit možnosti skrytí Shorts</string>
@@ -823,6 +835,7 @@
     <string name="msg_tunneling_off">Tunelované přehrávání videa zastavilo video, proto je do restartu aplikace vypnuté. Chcete-li ho mít vypnuté natrvalo, vypněte ho ve Vývojářských možnostech.</string>
     <string name="msg_tunneling_suspended">Tunelované přehrávání videa znovu zastavilo video, proto je na tomto zařízení od teď vypnuté. Chcete-li ho zkusit znovu, vypněte a zapněte ho ve Vývojářských možnostech.</string>
     <string name="tunneled_video_playback_suspended_desc">Pozastaveno: na tomto zařízení zastavilo video víckrát, proto videa hrají bez něj. Vypněte a zapněte ho, chcete-li ho zkusit znovu.</string>
+    <string name="setting_needs_other_off">Vypněte \"%1$s\" v %2$s, abyste odemkli \"%3$s\"</string>
     <string name="master_volume">Hlavní hlasitost</string>
     <string name="volume_limit">Omezení hlasitosti</string>
     <string name="player_volume">Hlasitost</string>
@@ -1328,6 +1341,12 @@
         <item quantity="few">%s hodiny</item>
         <item quantity="many">%s hodiny</item>
         <item quantity="other">%s hodin</item>
+    </plurals>
+    <plurals name="minutes">
+        <item quantity="one">%s minuta</item>
+        <item quantity="few">%s minuty</item>
+        <item quantity="many">%s minuty</item>
+        <item quantity="other">%s minut</item>
     </plurals>
     <plurals name="seconds">
         <item quantity="one">%s sekunda</item>

@@ -21,6 +21,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.views.ChannelView;
 import com.liskovsoft.smartyoutubetv2.common.misc.BrowseProcessorManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.ChannelUploadsResolver;
 import com.liskovsoft.smartyoutubetv2.common.misc.ChildModeManager;
+import com.liskovsoft.smartyoutubetv2.common.misc.HiddenPageSkipper;
 import com.liskovsoft.smartyoutubetv2.common.misc.HiddenVideoResolver;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.misc.SubscriptionsManager;
@@ -42,6 +43,8 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
     private Disposable mScrollAction;
     // Loads a row's next page before it's needed. Apart, so it never holds up the one the user waits for.
     private Disposable mPreloadAction;
+    // The pages of a row read on past while each of their videos is hidden
+    private final HiddenPageSkipper mHiddenPages = new HiddenPageSkipper();
     private int mSortIdx;
     private Video mChannel;
     // Whether the account is subscribed to the channel: as its page has it, or as it was changed here. Null until then.
@@ -369,6 +372,8 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
         }
 
         MediaGroup mediaGroup = group.getMediaGroup();
+        int shownBefore = HiddenPageSkipper.getShownCount(group);
+        String keyBefore = HiddenPageSkipper.getNextPageKey(group);
 
         Disposable action = HiddenVideoResolver.resolveGroup(getContext(), getContentService().continueGroupObserve(mediaGroup), group.getSection())
                 .subscribe(
@@ -384,6 +389,14 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
                             }
                         },
                         () -> {
+                            // Each video of the page hidden: the next one at once, as the focus can't move onto a card that isn't
+                            // there (see HiddenPageSkipper). The loading stays shown.
+                            if (getView() != null && mHiddenPages.shouldContinue(group, shownBefore, keyBefore)) {
+                                Log.d(TAG, "continueGroup: each video of the page is hidden, the next one: " + group.getTitle());
+                                continueGroup(group, showLoading);
+                                return;
+                            }
+
                             if (showLoading && getView() != null) {
                                 getView().showProgressBar(false);
                             }

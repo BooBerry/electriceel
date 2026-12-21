@@ -380,6 +380,8 @@ public final class SyncedSettings {
         whole("filters.duplicates", DuplicatesData.class.getSimpleName(), "Duplicates");
         whole("filters.musicAutoplay", MusicAutoplayData.class.getSimpleName(), "Music autoplay");
         whole("filters.oldVideos", OldVideosData.class.getSimpleName(), "Old videos");
+        whole("filters.duration", DurationData.class.getSimpleName(), "Videos by duration");
+        whole("filters.views", ViewsData.class.getSimpleName(), "Videos by view count");
         whole("filters.openedVideos", OpenedVideosData.class.getSimpleName(), "Opened videos");
         whole("filters.collaborations", CollaborationsData.class.getSimpleName(), "Collaborations");
         whole("filters.shows", ShowsData.class.getSimpleName(), "Shows");

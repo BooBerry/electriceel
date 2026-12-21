@@ -578,6 +578,18 @@
   <string name="hide_old_videos_on">Skjuler videoer ældre end %s</string>
   <string name="hide_old_videos_off">Viser videoer af alle aldre</string>
   <string name="hide_old_videos_period">Skjul videoer ældre end %s</string>
+  <string name="hide_videos_by_duration">Skjul videoer efter længde</string>
+  <string name="hide_videos_shorter_than">Kortere end %s</string>
+  <string name="hide_videos_longer_than">Længere end %s</string>
+  <string name="hide_videos_by_duration_on">Skjuler videoer efter længde</string>
+  <string name="hide_videos_by_duration_off">Viser videoer af enhver længde</string>
+  <string name="hide_videos_by_duration_desc">Live- og kommende videoer, Shorts, mix og playlister vises altid, ligesom videoer uden længde.</string>
+  <string name="hide_videos_by_views">Skjul videoer efter antal visninger</string>
+  <string name="hide_videos_fewer_views">Færre end %s visninger</string>
+  <string name="hide_videos_more_views">Flere end %s visninger</string>
+  <string name="hide_videos_by_views_on">Skjuler videoer efter antal visninger</string>
+  <string name="hide_videos_by_views_off">Viser videoer med ethvert antal visninger</string>
+  <string name="hide_videos_by_views_desc">Læser kun antal visninger på engelsk. Live- og kommende videoer, Shorts, mix og playlister vises altid, ligesom videoer uden antal visninger.</string>
   <string name="hide_shorts_on">Skjuler Shorts</string>
   <string name="hide_shorts_off">Viser Shorts</string>
   <string name="enable_hide_shorts_options">Aktivér indstillinger for at skjule Shorts</string>
@@ -823,6 +835,7 @@
   <string name="msg_tunneling_off">Tunnelet videoafspilning stoppede videoen, så den er slået fra, indtil appen genstarter. Slå den fra i Udviklerindstillinger for at holde den slået fra.</string>
   <string name="msg_tunneling_suspended">Tunnelet videoafspilning stoppede videoen igen, så den er slået fra på denne enhed fra nu af. Slå den fra og til i Udviklerindstillinger for at prøve igen.</string>
   <string name="tunneled_video_playback_suspended_desc">Sat på pause: den stoppede videoen mere end én gang på denne enhed, så videoer afspilles uden den. Slå den fra og til for at prøve igen.</string>
+  <string name="setting_needs_other_off">Slå \"%1$s\" fra under %2$s for at låse op for \"%3$s\"</string>
   <string name="master_volume">Global lydstyrke</string>
   <string name="action_video_info">Videobeskrivelse</string>
   <string name="disable_ok_long_press_desc">Beregnet til defekte fjernbetjeninger, hvor OK-knappen ikke fungerer ordentligt</string>
@@ -1307,6 +1320,10 @@
         <item quantity="one">%s time</item>
         <item quantity="other">%s timer</item>
     </plurals>
+  <plurals name="minutes">
+      <item quantity="one">%s minut</item>
+      <item quantity="other">%s minutter</item>
+  </plurals>
   <plurals name="seconds">
         <item quantity="one">%s sekund</item>
         <item quantity="other">%s sekunder</item>

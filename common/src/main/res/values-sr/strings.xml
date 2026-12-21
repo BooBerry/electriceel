@@ -504,6 +504,18 @@
     <string name="hide_old_videos_on">Скривају се видеи стари %s и више</string>
     <string name="hide_old_videos_off">Приказују се видеи било које старости</string>
     <string name="hide_old_videos_period">Сакриј видее старе %s и више</string>
+    <string name="hide_videos_by_duration">Сакриј видее према трајању</string>
+    <string name="hide_videos_shorter_than">Краћи од %s</string>
+    <string name="hide_videos_longer_than">Дужи од %s</string>
+    <string name="hide_videos_by_duration_on">Скривају се видеи према трајању</string>
+    <string name="hide_videos_by_duration_off">Приказују се видеи било ког трајања</string>
+    <string name="hide_videos_by_duration_desc">Видеи уживо и најављени видеи, кратки видеи, миксеви и листе увек се приказују, као и видеи без трајања.</string>
+    <string name="hide_videos_by_views">Сакриј видее према броју прегледа</string>
+    <string name="hide_videos_fewer_views">Мање од %s прегледа</string>
+    <string name="hide_videos_more_views">Више од %s прегледа</string>
+    <string name="hide_videos_by_views_on">Скривају се видеи према броју прегледа</string>
+    <string name="hide_videos_by_views_off">Приказују се видеи са било којим бројем прегледа</string>
+    <string name="hide_videos_by_views_desc">Број прегледа чита само на енглеском. Видеи уживо и најављени видеи, кратки видеи, миксеви и листе увек се приказују, као и видеи без броја прегледа.</string>
     <string name="hide_shorts_on">Кратки видеи су скривени</string>
     <string name="hide_shorts_off">Кратки видеи су приказани</string>
     <string name="enable_hide_shorts_options">Омогући опције скривања кратких видеа</string>
@@ -914,6 +926,7 @@
     <string name="msg_tunneling_off">Тунелована видео репродукција је зауставила видео, па је искључена до поновног покретања апликације. Да би остала искључена, искључите је у Програмерским опцијама.</string>
     <string name="msg_tunneling_suspended">Тунелована видео репродукција је поново зауставила видео, па је од сада искључена на овом уређају. Да бисте је поново испробали, искључите је и укључите у Програмерским опцијама.</string>
     <string name="tunneled_video_playback_suspended_desc">Обустављено: више пута је зауставила видео на овом уређају, па се видео снимци пуштају без ње. Искључите је и укључите да бисте је поново испробали.</string>
+    <string name="setting_needs_other_off">Искључите \"%1$s\" у %2$s да бисте откључали \"%3$s\"</string>
     <string name="tunneled_video_playback_desc">НАПОМЕНА: пауза можда неће радити! Тунелована репродукција обећава бољу синхронизацију и глаткију репродукцију. Захтева Андроид 5+</string>
     <string name="remember_position_of_short_videos">Памти позицију кратких видеа (&lt; 5 мин)</string>
     <string name="remember_position_of_live_videos">Памти позицију живог емитовања</string>
@@ -1317,6 +1330,11 @@
         <item quantity="one">%s сат</item>
         <item quantity="few">%s сата</item>
         <item quantity="other">%s сати</item>
+    </plurals>
+    <plurals name="minutes">
+        <item quantity="one">%s минут</item>
+        <item quantity="few">%s минута</item>
+        <item quantity="other">%s минута</item>
     </plurals>
     <plurals name="seconds">
         <item quantity="one">%s секунда</item>

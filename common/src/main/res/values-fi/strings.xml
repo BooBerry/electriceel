@@ -574,6 +574,18 @@
   <string name="hide_old_videos_on">Piilotetaan videot, joiden ikä on %s tai enemmän</string>
   <string name="hide_old_videos_off">Näytetään kaikenikäiset videot</string>
   <string name="hide_old_videos_period">Piilota videot, joiden ikä on %s tai enemmän</string>
+  <string name="hide_videos_by_duration">Piilota videot keston mukaan</string>
+  <string name="hide_videos_shorter_than">Lyhyemmät kuin %s</string>
+  <string name="hide_videos_longer_than">Pidemmät kuin %s</string>
+  <string name="hide_videos_by_duration_on">Videot piilotetaan keston mukaan</string>
+  <string name="hide_videos_by_duration_off">Näytetään kaikenpituiset videot</string>
+  <string name="hide_videos_by_duration_desc">Suorat ja tulevat videot, Short-videot, miksit ja soittolistat näytetään aina, kuten myös videot, joilla ei ole kestoa.</string>
+  <string name="hide_videos_by_views">Piilota videot katselukertojen mukaan</string>
+  <string name="hide_videos_fewer_views">Alle %s katselukertaa</string>
+  <string name="hide_videos_more_views">Yli %s katselukertaa</string>
+  <string name="hide_videos_by_views_on">Videot piilotetaan katselukertojen mukaan</string>
+  <string name="hide_videos_by_views_off">Näytetään videot katselukerroista riippumatta</string>
+  <string name="hide_videos_by_views_desc">Lukee katselukerrat vain englanniksi. Suorat ja tulevat videot, Short-videot, miksit ja soittolistat näytetään aina, kuten myös videot, joilla ei ole katselukertoja.</string>
   <string name="hide_shorts_on">Short-videot piilotetaan</string>
   <string name="hide_shorts_off">Short-videot näytetään</string>
   <string name="enable_hide_shorts_options">Ota Short-videoiden piilotusasetukset käyttöön</string>
@@ -763,6 +775,7 @@
   <string name="msg_tunneling_off">Tunneloitu videotoisto pysäytti videon, joten se on pois päältä sovelluksen uudelleenkäynnistykseen asti. Pidä se pois päältä kytkemällä se pois Kehittäjäasetuksista.</string>
   <string name="msg_tunneling_suspended">Tunneloitu videotoisto pysäytti videon taas, joten se on tästä lähtien pois päältä tällä laitteella. Kokeile uudelleen kytkemällä se pois ja päälle Kehittäjäasetuksista.</string>
   <string name="tunneled_video_playback_suspended_desc">Keskeytetty: se pysäytti videon useammin kuin kerran tällä laitteella, joten videot toistetaan ilman sitä. Kokeile uudelleen kytkemällä se pois ja päälle.</string>
+  <string name="setting_needs_other_off">Poista \"%1$s\" käytöstä kohdassa %2$s avataksesi \"%3$s\"</string>
   <string name="master_volume">Äänenvoimakkuus</string>
   <string name="volume_limit">Äänenvoimakkuuden raja</string>
   <string name="play_video">Toista</string>
@@ -1377,6 +1390,10 @@
         <item quantity="one">%s tunti</item>
         <item quantity="other">%s tuntia</item>
     </plurals>
+  <plurals name="minutes">
+      <item quantity="one">%s minuutti</item>
+      <item quantity="other">%s minuuttia</item>
+  </plurals>
   <plurals name="seconds">
         <item quantity="one">%s sekunti</item>
         <item quantity="other">%s sekuntia</item>

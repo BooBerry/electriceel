@@ -606,6 +606,18 @@
   <string name="hide_old_videos_on">Ocultando os vídeos de %s ou máis</string>
   <string name="hide_old_videos_off">Mostrando vídeos de calquera antigüidade</string>
   <string name="hide_old_videos_period">Ocultar os vídeos de %s ou máis</string>
+  <string name="hide_videos_by_duration">Ocultar os vídeos pola duración</string>
+  <string name="hide_videos_shorter_than">Máis curtos de %s</string>
+  <string name="hide_videos_longer_than">Máis longos de %s</string>
+  <string name="hide_videos_by_duration_on">Ocultando os vídeos pola duración</string>
+  <string name="hide_videos_by_duration_off">Mostrando vídeos de calquera duración</string>
+  <string name="hide_videos_by_duration_desc">Os vídeos ao vivo e próximos, os curtos, as mesturas e as listaxes de reprodución móstranse sempre, igual que os vídeos sen duración.</string>
+  <string name="hide_videos_by_views">Ocultar os vídeos polo número de visualizacións</string>
+  <string name="hide_videos_fewer_views">Menos de %s visualizacións</string>
+  <string name="hide_videos_more_views">Máis de %s visualizacións</string>
+  <string name="hide_videos_by_views_on">Ocultando os vídeos polo número de visualizacións</string>
+  <string name="hide_videos_by_views_off">Mostrando vídeos con calquera número de visualizacións</string>
+  <string name="hide_videos_by_views_desc">Só le o número de visualizacións en inglés. Os vídeos ao vivo e próximos, os curtos, as mesturas e as listaxes de reprodución móstranse sempre, igual que os vídeos sen número de visualizacións.</string>
   <string name="hide_shorts_on">Ocultando os curtos</string>
   <string name="hide_shorts_off">Mostrando os curtos</string>
   <string name="enable_hide_shorts_options">Activar as opcións para ocultar os curtos</string>
@@ -799,6 +811,7 @@
   <string name="msg_tunneling_off">A reprodución de vídeo tunelizado detivo o vídeo, así que está desactivada ata que a aplicación se reinicie. Para mantela desactivada, desactívaa en Opcións de programador.</string>
   <string name="msg_tunneling_suspended">A reprodución de vídeo tunelizado volveu deter o vídeo, así que desde agora está desactivada neste dispositivo. Para probala de novo, desactívaa e actívaa en Opcións de programador.</string>
   <string name="tunneled_video_playback_suspended_desc">Suspendida: detivo o vídeo máis dunha vez neste dispositivo, así que os vídeos se reproducen sen ela. Desactívaa e actívaa para probala de novo.</string>
+  <string name="setting_needs_other_off">Desactiva \"%1$s\" en %2$s para desbloquear \"%3$s\"</string>
   <string name="master_volume">Volume mestre</string>
   <string name="volume_limit">Límite de volume</string>
   <string name="player_volume">Volume</string>
@@ -1307,6 +1320,10 @@
         <item quantity="one">%s hora</item>
         <item quantity="other">%s horas</item>
     </plurals>
+  <plurals name="minutes">
+      <item quantity="one">%s minuto</item>
+      <item quantity="other">%s minutos</item>
+  </plurals>
   <plurals name="seconds">
         <item quantity="one">%s segundo</item>
         <item quantity="other">%s segundos</item>

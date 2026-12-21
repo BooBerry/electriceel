@@ -1,6 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.common.app.presenters.settings;
 
 import android.content.Context;
+import android.util.Pair;
 
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
@@ -9,9 +10,11 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.base.BasePresenter;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AiSListFilterData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.CollaborationsData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.DurationData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.FilterExclusionData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.SectionFilterData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.StreamedData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.ViewsData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.WatchLaterData;
 
 import java.util.ArrayList;
@@ -19,7 +22,8 @@ import java.util.List;
 
 /**
  * The Hide or mark content filters set to hide that a channel is excluded from, picked in the video context menu.
- * Also YouTube's AI label of AI filtering. The videos of the channel are marked instead (see FilterExclusionData).
+ * Also the duration and views filters of Hide content, and YouTube's AI label of AI filtering. The videos of the channel are marked
+ * instead, or shown for the duration and views (see FilterExclusionData).
  */
 public class FilterExclusionSettingsPresenter extends BasePresenter<Void> {
     private final FilterExclusionData mData;
@@ -49,11 +53,16 @@ public class FilterExclusionSettingsPresenter extends BasePresenter<Void> {
     }
 
     private static boolean isSetToHide(Context context, int filter) {
-        if (filter == FilterExclusionData.FILTER_AI_LABEL) {
-            return AiSListFilterData.instance(context).isSetToHide(AiSListFilterData.LIST_YOUTUBE_LABEL);
+        switch (filter) {
+            case FilterExclusionData.FILTER_AI_LABEL:
+                return AiSListFilterData.instance(context).isSetToHide(AiSListFilterData.LIST_YOUTUBE_LABEL);
+            case FilterExclusionData.FILTER_DURATION:
+                return DurationData.instance(context).isSet();
+            case FilterExclusionData.FILTER_VIEWS:
+                return ViewsData.instance(context).isSet();
+            default:
+                return getFilterData(context, filter).getMode() == SectionFilterData.MODE_HIDE;
         }
-
-        return getFilterData(context, filter).getMode() == SectionFilterData.MODE_HIDE;
     }
 
     private static SectionFilterData getFilterData(Context context, int filter) {
@@ -75,9 +84,30 @@ public class FilterExclusionSettingsPresenter extends BasePresenter<Void> {
                 return R.string.watch_later;
             case FilterExclusionData.FILTER_AI_LABEL:
                 return R.string.youtube_ai_label;
+            case FilterExclusionData.FILTER_DURATION:
+                return R.string.hide_videos_by_duration;
+            case FilterExclusionData.FILTER_VIEWS:
+                return R.string.hide_videos_by_views;
             default:
                 return R.string.streamed;
         }
+    }
+
+    /**
+     * A checked row per channel excluded from the filter, by name. Unchecking one includes the channel again.
+     * @param filter one of FilterExclusionData.FILTER_*
+     */
+    public static List<OptionItem> createExcludedChannelItems(Context context, int filter) {
+        FilterExclusionData data = FilterExclusionData.instance(context);
+        List<OptionItem> options = new ArrayList<>();
+
+        for (Pair<String, String> channel : data.getChannels(filter)) {
+            options.add(UiOptionItem.from(channel.second != null ? channel.second : channel.first,
+                    option -> data.setExcluded(filter, channel.first, channel.second, option.isSelected()),
+                    true));
+        }
+
+        return options;
     }
 
     /**

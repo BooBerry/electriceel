@@ -614,6 +614,18 @@
     <string name="hide_old_videos_on">Video più vecchi di %s nascosti</string>
     <string name="hide_old_videos_off">Video di qualsiasi età mostrati</string>
     <string name="hide_old_videos_period">Nascondi i video più vecchi di %s</string>
+    <string name="hide_videos_by_duration">Nascondi i video in base alla durata</string>
+    <string name="hide_videos_shorter_than">Più brevi di %s</string>
+    <string name="hide_videos_longer_than">Più lunghi di %s</string>
+    <string name="hide_videos_by_duration_on">Video nascosti in base alla durata</string>
+    <string name="hide_videos_by_duration_off">Video di qualsiasi durata mostrati</string>
+    <string name="hide_videos_by_duration_desc">I video in diretta e in arrivo, i video brevi, i mix e le playlist sono sempre mostrati, così come i video senza durata.</string>
+    <string name="hide_videos_by_views">Nascondi i video in base alle visualizzazioni</string>
+    <string name="hide_videos_fewer_views">Meno di %s visualizzazioni</string>
+    <string name="hide_videos_more_views">Più di %s visualizzazioni</string>
+    <string name="hide_videos_by_views_on">Video nascosti in base alle visualizzazioni</string>
+    <string name="hide_videos_by_views_off">Video con qualsiasi numero di visualizzazioni mostrati</string>
+    <string name="hide_videos_by_views_desc">Legge il numero di visualizzazioni solo in inglese. I video in diretta e in arrivo, i video brevi, i mix e le playlist sono sempre mostrati, così come i video senza numero di visualizzazioni.</string>
     <string name="hide_shorts_on">Video brevi nascosti</string>
     <string name="hide_shorts_off">Video brevi mostrati</string>
     <string name="enable_hide_shorts_options">Abilita le opzioni per nascondere i video brevi</string>
@@ -815,6 +827,7 @@
     <string name="msg_tunneling_off">La riproduzione video con tunnel ha fermato il video, quindi è disattivata fino al riavvio dell\'app. Per tenerla disattivata, disattivala nelle Opzioni per sviluppatori.</string>
     <string name="msg_tunneling_suspended">La riproduzione video con tunnel ha di nuovo fermato il video, quindi d\'ora in poi è disattivata su questo dispositivo. Per riprovarla, disattivala e riattivala nelle Opzioni per sviluppatori.</string>
     <string name="tunneled_video_playback_suspended_desc">Sospesa: ha fermato il video più di una volta su questo dispositivo, quindi i video sono riprodotti senza. Disattivala e riattivala per riprovarla.</string>
+    <string name="setting_needs_other_off">Disattiva \"%1$s\" in %2$s per sbloccare \"%3$s\"</string>
     <string name="master_volume">Volume principale</string>
     <string name="volume_limit">Limite volume</string>
     <string name="player_volume">Volume</string>
@@ -1306,6 +1319,10 @@
     <plurals name="hours">
         <item quantity="one">%s ora</item>
         <item quantity="other">%s ore</item>
+    </plurals>
+    <plurals name="minutes">
+        <item quantity="one">%s minuto</item>
+        <item quantity="other">%s minuti</item>
     </plurals>
     <plurals name="seconds">
         <item quantity="one">%s secondo</item>

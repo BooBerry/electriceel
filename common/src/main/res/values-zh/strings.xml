@@ -603,6 +603,18 @@
   <string name="hide_old_videos_on">正在隐藏发布 %s 及以上的视频</string>
   <string name="hide_old_videos_off">正在显示任何时间的视频</string>
   <string name="hide_old_videos_period">隐藏发布 %s 及以上的视频</string>
+  <string name="hide_videos_by_duration">按时长隐藏视频</string>
+  <string name="hide_videos_shorter_than">短于 %s</string>
+  <string name="hide_videos_longer_than">长于 %s</string>
+  <string name="hide_videos_by_duration_on">正在按时长隐藏视频</string>
+  <string name="hide_videos_by_duration_off">正在显示任何时长的视频</string>
+  <string name="hide_videos_by_duration_desc">直播中和即将上线的视频、短视频、合辑和播放列表始终显示，没有时长的视频也是。</string>
+  <string name="hide_videos_by_views">按观看次数隐藏视频</string>
+  <string name="hide_videos_fewer_views">观看次数少于 %s 次</string>
+  <string name="hide_videos_more_views">观看次数多于 %s 次</string>
+  <string name="hide_videos_by_views_on">正在按观看次数隐藏视频</string>
+  <string name="hide_videos_by_views_off">正在显示任何观看次数的视频</string>
+  <string name="hide_videos_by_views_desc">只读取英文的观看次数。直播中和即将上线的视频、短视频、合辑和播放列表始终显示，没有观看次数的视频也是。</string>
   <string name="hide_shorts_on">正在隐藏短视频</string>
   <string name="hide_shorts_off">正在显示短视频</string>
   <string name="enable_hide_shorts_options">启用隐藏短视频的选项</string>
@@ -795,6 +807,7 @@
   <string name="msg_tunneling_off">隧道模式视频播放导致视频停止，因此在应用重启前已关闭。要保持关闭，请在开发者选项中关闭它。</string>
   <string name="msg_tunneling_suspended">隧道模式视频播放再次导致视频停止，因此从现在起在此设备上关闭。要再试一次，请在开发者选项中关闭后再打开。</string>
   <string name="tunneled_video_playback_suspended_desc">已暂停：它在此设备上多次导致视频停止，因此视频不使用它播放。关闭后再打开即可再试一次。</string>
+  <string name="setting_needs_other_off">在 %2$s 中关闭“%1$s”以解锁“%3$s”</string>
   <string name="master_volume">主音量</string>
   <string name="volume_limit">音量限制</string>
   <string name="player_volume">音量</string>
@@ -1296,6 +1309,9 @@
   <plurals name="hours">
         <item quantity="other">%s 小时</item>
     </plurals>
+  <plurals name="minutes">
+      <item quantity="other">%s 分钟</item>
+  </plurals>
   <plurals name="seconds">
         <item quantity="other">%s 秒</item>
     </plurals>

@@ -613,6 +613,18 @@
     <string name="hide_old_videos_on">Թաքցվում են %s և ավելի հին տեսանյութերը</string>
     <string name="hide_old_videos_off">Ցուցադրվում են ցանկացած տարիքի տեսանյութեր</string>
     <string name="hide_old_videos_period">Թաքցնել %s և ավելի հին տեսանյութերը</string>
+    <string name="hide_videos_by_duration">Թաքցնել տեսանյութերն ըստ տևողության</string>
+    <string name="hide_videos_shorter_than">Ավելի կարճ, քան %s</string>
+    <string name="hide_videos_longer_than">Ավելի երկար, քան %s</string>
+    <string name="hide_videos_by_duration_on">Տեսանյութերը թաքցվում են ըստ տևողության</string>
+    <string name="hide_videos_by_duration_off">Ցուցադրվում են ցանկացած տևողության տեսանյութեր</string>
+    <string name="hide_videos_by_duration_desc">Ուղիղ և առաջիկա տեսանյութերը, Shorts-ը, միքսերը և երգացանկերը միշտ ցուցադրվում են, ինչպես նաև առանց տևողության տեսանյութերը։</string>
+    <string name="hide_videos_by_views">Թաքցնել տեսանյութերն ըստ դիտումների քանակի</string>
+    <string name="hide_videos_fewer_views">Ավելի քիչ, քան %s դիտում</string>
+    <string name="hide_videos_more_views">Ավելի շատ, քան %s դիտում</string>
+    <string name="hide_videos_by_views_on">Տեսանյութերը թաքցվում են ըստ դիտումների քանակի</string>
+    <string name="hide_videos_by_views_off">Ցուցադրվում են դիտումների ցանկացած քանակով տեսանյութեր</string>
+    <string name="hide_videos_by_views_desc">Դիտումների քանակը կարդում է միայն անգլերենով։ Ուղիղ և առաջիկա տեսանյութերը, Shorts-ը, միքսերը և երգացանկերը միշտ ցուցադրվում են, ինչպես նաև առանց դիտումների քանակի տեսանյութերը։</string>
     <string name="hide_shorts_on">Shorts-ը թաքցվում են</string>
     <string name="hide_shorts_off">Shorts-ը ցուցադրվում են</string>
     <string name="enable_hide_shorts_options">Միացնել Shorts-ի թաքցման ընտրանքները</string>
@@ -814,6 +826,7 @@
     <string name="msg_tunneling_off">Թունելային տեսանյութի նվագարկումը կանգնեցրեց տեսանյութը, ուստի այն անջատված է մինչև հավելվածի վերագործարկումը։ Որպեսզի անջատված մնա, անջատեք այն Մշակողի ընտրանքներում։</string>
     <string name="msg_tunneling_suspended">Թունելային տեսանյութի նվագարկումը նորից կանգնեցրեց տեսանյութը, ուստի այսուհետ այն անջատված է այս սարքում։ Նորից փորձելու համար անջատեք և միացրեք այն Մշակողի ընտրանքներում։</string>
     <string name="tunneled_video_playback_suspended_desc">Կասեցված է․ այս սարքում այն մեկից ավելի անգամ կանգնեցրել է տեսանյութը, ուստի տեսանյութերը նվագում են առանց դրա։ Անջատեք և միացրեք՝ նորից փորձելու համար։</string>
+    <string name="setting_needs_other_off">Անջատեք \"%1$s\"-ը %2$s բաժնում՝ \"%3$s\"-ը բացելու համար</string>
     <string name="master_volume">Հիմնական ձայնի ուժգնություն</string>
     <string name="volume_limit">Ձայնի ուժգնության սահման</string>
     <string name="player_volume">Ձայնի ուժգնություն</string>
@@ -1370,6 +1383,10 @@
     <plurals name="hours">
         <item quantity="one">%s ժամ</item>
         <item quantity="other">%s ժամ</item>
+    </plurals>
+    <plurals name="minutes">
+        <item quantity="one">%s րոպե</item>
+        <item quantity="other">%s րոպե</item>
     </plurals>
     <plurals name="seconds">
         <item quantity="one">%s վայրկյան</item>

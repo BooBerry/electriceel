@@ -603,6 +603,18 @@
   <string name="hide_old_videos_on">%s 이상 지난 동영상 숨기는 중</string>
   <string name="hide_old_videos_off">모든 기간의 동영상 표시 중</string>
   <string name="hide_old_videos_period">%s 이상 지난 동영상 숨기기</string>
+  <string name="hide_videos_by_duration">길이에 따라 동영상 숨기기</string>
+  <string name="hide_videos_shorter_than">%s보다 짧음</string>
+  <string name="hide_videos_longer_than">%s보다 김</string>
+  <string name="hide_videos_by_duration_on">길이에 따라 동영상 숨기는 중</string>
+  <string name="hide_videos_by_duration_off">모든 길이의 동영상 표시 중</string>
+  <string name="hide_videos_by_duration_desc">실시간 및 예정 동영상, 쇼츠, 믹스, 재생목록은 항상 표시되며 길이가 없는 동영상도 마찬가지입니다.</string>
+  <string name="hide_videos_by_views">조회수에 따라 동영상 숨기기</string>
+  <string name="hide_videos_fewer_views">조회수 %s회 미만</string>
+  <string name="hide_videos_more_views">조회수 %s회 초과</string>
+  <string name="hide_videos_by_views_on">조회수에 따라 동영상 숨기는 중</string>
+  <string name="hide_videos_by_views_off">모든 조회수의 동영상 표시 중</string>
+  <string name="hide_videos_by_views_desc">조회수는 영어로만 읽습니다. 실시간 및 예정 동영상, 쇼츠, 믹스, 재생목록은 항상 표시되며 조회수가 없는 동영상도 마찬가지입니다.</string>
   <string name="hide_shorts_on">쇼츠 숨기는 중</string>
   <string name="hide_shorts_off">쇼츠 표시 중</string>
   <string name="enable_hide_shorts_options">쇼츠 숨기기 옵션 사용</string>
@@ -795,6 +807,7 @@
   <string name="msg_tunneling_off">터널링된 동영상 재생이 동영상을 멈춰서 앱을 다시 시작할 때까지 꺼 두었습니다. 계속 끄려면 개발자 옵션에서 끄세요.</string>
   <string name="msg_tunneling_suspended">터널링된 동영상 재생이 다시 동영상을 멈춰서 이제부터 이 기기에서는 꺼 둡니다. 다시 시도하려면 개발자 옵션에서 껐다가 켜세요.</string>
   <string name="tunneled_video_playback_suspended_desc">일시 중지됨: 이 기기에서 동영상을 두 번 이상 멈춰서 동영상이 이 기능 없이 재생됩니다. 다시 시도하려면 껐다가 켜세요.</string>
+  <string name="setting_needs_other_off">\"%3$s\"을(를) 사용하려면 %2$s에서 \"%1$s\"을(를) 끄세요</string>
   <string name="master_volume">마스터 볼륨</string>
   <string name="volume_limit">볼륨 제한</string>
   <string name="player_volume">볼륨</string>
@@ -1296,6 +1309,9 @@
   <plurals name="hours">
         <item quantity="other">%s 시간</item>
     </plurals>
+  <plurals name="minutes">
+      <item quantity="other">%s 분</item>
+  </plurals>
   <plurals name="seconds">
         <item quantity="other">%s 초</item>
     </plurals>
