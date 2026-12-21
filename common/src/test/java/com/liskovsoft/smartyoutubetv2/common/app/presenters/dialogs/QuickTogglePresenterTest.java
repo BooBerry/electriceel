@@ -138,6 +138,7 @@ public class QuickTogglePresenterTest {
         MediaServiceData.instance().setWatchedQuickToggleEnabled(true);
         Runnable[] options = {
                 () -> MediaServiceData.instance().setContentHidden(MediaServiceData.CONTENT_WATCHED_HOME, true),
+                () -> MediaServiceData.instance().setContentHidden(MediaServiceData.CONTENT_WATCHED_SHORTS, true),
                 () -> MediaServiceData.instance().setContentHidden(MediaServiceData.CONTENT_WATCHED_SUBSCRIPTIONS, true),
                 () -> ChannelGroupFilterData.instance(getContext()).setWatchedHidden(true),
                 () -> OpenedVideosData.instance(getContext()).setHidden(true)
@@ -149,6 +150,19 @@ public class QuickTogglePresenterTest {
 
             assertTrue("option " + i, getPresenter().isToggleEnabled(QuickTogglePresenter.TOGGLE_WATCHED));
         }
+    }
+
+    /**
+     * Hide watched videos from Shorts filters the Shorts section: the watched toggle is there to show them again
+     */
+    @Test
+    public void watchedToggleAppliesToTheShortsSection() {
+        MediaServiceData.instance().setWatchedQuickToggleEnabled(true);
+        MediaServiceData.instance().setContentHidden(MediaServiceData.CONTENT_WATCHED_SHORTS, true);
+        BrowseSection shorts = new BrowseSection(MediaGroup.TYPE_SHORTS, "Shorts", BrowseSection.TYPE_SHORTS_GRID, 0);
+
+        assertTrue(getPresenter().isToggleEnabled(QuickTogglePresenter.TOGGLE_WATCHED));
+        assertTrue(getPresenter().appliesTo(QuickTogglePresenter.TOGGLE_WATCHED, shorts));
     }
 
     /**

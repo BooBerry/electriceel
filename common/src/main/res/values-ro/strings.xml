@@ -1106,6 +1106,8 @@
   <string name="hide_watched_from_subscription_groups">Ascunde videoclipurile vizionate din grupurile de abonamente</string>
   <string name="hide_opened_videos">Ascunde videoclipurile pe care le-ați deschis</string>
   <string name="hide_opened_videos_desc">Orice videoclip cu progres, oricât de mic, în fluxuri. Nu în căutare, canale, Istoric, Vizionează mai târziu, Liste de redare sau Videoclipurile mele.</string>
+  <string name="hide_watched_from_shorts">Ascunde videoclipurile vizionate din Shorts</string>
+  <string name="hide_watched_from_shorts_desc">Orice Short redat în această aplicație, oricât de puțin. YouTube nu marchează Shorts vizionate în altă parte.</string>
   <string name="hide_unwanted_content">Ascundeți conținutul nedorit</string>
   <string name="hide_watched_from_home">Ascunde videoclipurile vizionate din Acasă</string>
   <string name="remote_control_dial">Afișează în lista de proiectare YouTube (DIAL)</string>

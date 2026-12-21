@@ -1081,6 +1081,8 @@
   <string name="hide_watched_from_subscription_groups">在订阅分组中隐藏已观看的视频</string>
   <string name="hide_opened_videos">隐藏你打开过的视频</string>
   <string name="hide_opened_videos_desc">动态中任何有观看进度的视频，哪怕只有一点。不包括搜索、频道、历史记录、稍后观看、播放列表和我的视频。</string>
+  <string name="hide_watched_from_shorts">隐藏短视频中已观看的视频</string>
+  <string name="hide_watched_from_shorts_desc">在此应用中播放过的任何短视频，哪怕只有一点。YouTube 不会标记在其他地方观看过的短视频。</string>
   <string name="hide_unwanted_content">隐藏内容</string>
   <string name="hide_watched_from_home">隐藏首页中已观看的视频</string>
   <string name="remote_control_dial">在 YouTube 投射列表中显示 (DIAL)</string>

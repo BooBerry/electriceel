@@ -212,7 +212,7 @@ public class UriBackgroundManager {
 
         // The surface shown (a video's): covered in the color, not hidden. A hidden surface is destroyed, and the player's decoder with
         // it, which a stop keeps for the next video (see ExoPlayerController#resetPlayerState): every next video made its video decoder
-        // anew. One hidden already (no video track, a background image) stays so.
+        // anew. One hidden already (a background image) stays so.
         if (videoView != null && videoView.getVisibility() == View.VISIBLE && !setSurfaceCovered(true, color)) {
             videoView.setVisibility(View.INVISIBLE);
         }

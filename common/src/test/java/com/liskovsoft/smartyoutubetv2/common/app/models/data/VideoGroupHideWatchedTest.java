@@ -28,13 +28,15 @@ import static org.junit.Assert.assertTrue;
 /**
  * Hide watched from Home or Subscriptions (see MediaServiceData.CONTENT_WATCHED_*) also hides the videos watched in the app.
  * YouTube's progress is filtered in MediaServiceCore (see MediaGroupOptions), but YouTube may still have a video played to the
- * end in the app as barely watched.
+ * end in the app as barely watched. Hide watched from Shorts goes by the app alone: YouTube's tiles of shorts have no progress.
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 28)
 public class VideoGroupHideWatchedTest {
     private static final BrowseSection HOME = new BrowseSection(MediaGroup.TYPE_HOME, "Home", BrowseSection.TYPE_ROW, 0);
+    private static final BrowseSection SHORTS = new BrowseSection(MediaGroup.TYPE_SHORTS, "Shorts", BrowseSection.TYPE_SHORTS_GRID, 0);
     private static final long DURATION_MS = 600_000;
+    private static final long SHORT_DURATION_MS = 30_000;
     private MediaServiceData mMediaServiceData;
     private VideoStateService mStateService;
     private final List<String> mPlayedIds = new ArrayList<>();
@@ -52,6 +54,8 @@ public class VideoGroupHideWatchedTest {
     public void tearDown() {
         // As in the other tests: MediaServiceData doesn't read its saved values in them
         mMediaServiceData.setHiddenContentInSettings(0);
+        mMediaServiceData.setWatchedQuickToggleEnabled(false);
+        mMediaServiceData.setWatchedQuickToggleHiding(false);
 
         for (String videoId : mPlayedIds) {
             mStateService.removeByVideoId(videoId);
@@ -117,7 +121,7 @@ public class VideoGroupHideWatchedTest {
         mMediaServiceData.setContentHidden(MediaServiceData.CONTENT_WATCHED_SUBSCRIPTIONS, true);
 
         int[] sections = {MediaGroup.TYPE_HISTORY, MediaGroup.TYPE_WATCH_LATER, MediaGroup.TYPE_USER_PLAYLISTS, MediaGroup.TYPE_GAMING,
-                MediaGroup.TYPE_CHANNEL, MediaGroup.TYPE_SEARCH, MediaGroup.TYPE_SUGGESTIONS};
+                MediaGroup.TYPE_CHANNEL, MediaGroup.TYPE_SEARCH, MediaGroup.TYPE_SUGGESTIONS, MediaGroup.TYPE_SHORTS};
 
         for (int sectionId : sections) {
             assertEquals("section " + sectionId, 1, createSection(sectionId, createWatchedInApp()).getSize());
@@ -218,6 +222,115 @@ public class VideoGroupHideWatchedTest {
         assertTrue(home.hasOnlyHiddenVideos());
     }
 
+    @Test
+    public void shortPlayedInTheAppIsShownByDefault() {
+        assertEquals(1, createShortsSection(createPlayedShort()).getSize());
+    }
+
+    /**
+     * Played however little: skipped after a moment, or left anywhere in its loop (see VideoStateController.savePosition). One whose
+     * position was reset (see VideoStateController.resetPosition) and one never played stay.
+     */
+    @Test
+    public void shortPlayedInTheAppIsHiddenFromShorts() {
+        mMediaServiceData.setContentHidden(MediaServiceData.CONTENT_WATCHED_SHORTS, true);
+
+        Video skipped = createShort();
+        savePlayed(skipped, 2_000, SHORT_DURATION_MS);
+        Video ended = createShort();
+        savePlayed(ended, SHORT_DURATION_MS, SHORT_DURATION_MS);
+        Video reset = createShort();
+        savePlayed(reset, 0, SHORT_DURATION_MS);
+        Video notPlayed = createShort();
+
+        VideoGroup shorts = createShortsSection(skipped, ended, reset, notPlayed);
+
+        assertEquals(2, shorts.getSize());
+        assertEquals(reset.videoId, shorts.get(0).videoId);
+        assertEquals(notPlayed.videoId, shorts.get(1).videoId);
+    }
+
+    /**
+     * The feed of the Shorts section goes by its type, as MediaServiceCore makes it (see BrowseService2.getShorts)
+     */
+    @Test
+    public void shortsFeedGoesByItsType() {
+        mMediaServiceData.setContentHidden(MediaServiceData.CONTENT_WATCHED_SHORTS, true);
+
+        VideoGroup feed = VideoGroup.from(new TestMediaGroup(MediaGroup.TYPE_SHORTS, createPlayedShort(), createShort()), SHORTS, 0,
+                null, null);
+
+        assertEquals(1, feed.getSize());
+    }
+
+    /**
+     * Only the Shorts section: a video watched in the app stays in Home and Subscriptions
+     */
+    @Test
+    public void hideWatchedFromShortsLeavesTheOtherSectionsAlone() {
+        mMediaServiceData.setContentHidden(MediaServiceData.CONTENT_WATCHED_SHORTS, true);
+
+        assertEquals(1, createSection(MediaGroup.TYPE_HOME, createWatchedInApp()).getSize());
+        assertEquals(1, createSection(MediaGroup.TYPE_SUBSCRIPTIONS, createWatchedInApp()).getSize());
+    }
+
+    /**
+     * Played in the player and back on the Shorts section (see ShownVideoFilter): the card goes without a reload
+     */
+    @Test
+    public void shortPlayedInThePlayerGoesFromTheShownCards() {
+        mMediaServiceData.setContentHidden(MediaServiceData.CONTENT_WATCHED_SHORTS, true);
+        Video shortVideo = createShort();
+        VideoGroup shorts = createShortsSection(shortVideo);
+
+        assertEquals(1, shorts.getSize());
+
+        savePlayed(shortVideo, 2_000, SHORT_DURATION_MS);
+        shorts.refilter(null);
+
+        assertEquals(0, shorts.getSize());
+    }
+
+    /**
+     * Off, the watched quick toggle shows them, as the other watched options (see MediaServiceData.CONTENT_WATCHED_ALL)
+     */
+    @Test
+    public void watchedQuickToggleOffShowsThePlayedShorts() {
+        mMediaServiceData.setContentHidden(MediaServiceData.CONTENT_WATCHED_SHORTS, true);
+        mMediaServiceData.setWatchedQuickToggleEnabled(true);
+
+        assertEquals(1, createShortsSection(createPlayedShort()).getSize());
+
+        mMediaServiceData.setWatchedQuickToggleHiding(true);
+
+        assertEquals(0, createShortsSection(createPlayedShort()).getSize());
+    }
+
+    private static VideoGroup createShortsSection(Video... videos) {
+        VideoGroup group = VideoGroup.from(SHORTS);
+
+        for (Video video : videos) {
+            group.add(video);
+        }
+
+        return group;
+    }
+
+    /**
+     * Skipped after 2 seconds in the app, nothing on YouTube's tile
+     */
+    private Video createPlayedShort() {
+        Video video = createShort();
+        savePlayed(video, 2_000, SHORT_DURATION_MS);
+        return video;
+    }
+
+    private Video createShort() {
+        Video video = createVideo(-1);
+        video.isShorts = true;
+        return video;
+    }
+
     private static VideoGroup createSection(int sectionId, Video... videos) {
         VideoGroup group = VideoGroup.from(new BrowseSection(sectionId, "Section", BrowseSection.TYPE_GRID, 0));
 
@@ -245,7 +358,11 @@ public class VideoGroupHideWatchedTest {
     }
 
     private void savePlayed(Video video, long positionMs) {
-        mStateService.save(new State(video, positionMs, DURATION_MS));
+        savePlayed(video, positionMs, DURATION_MS);
+    }
+
+    private void savePlayed(Video video, long positionMs, long durationMs) {
+        mStateService.save(new State(video, positionMs, durationMs));
         mPlayedIds.add(video.videoId);
     }
 
