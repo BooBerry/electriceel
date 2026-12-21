@@ -1158,27 +1158,15 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
     }
 
     /**
-     * The Ambilight fix (the video in a TextureView) and Tunneled video playback (shown on a SurfaceView only) aren't on together:
-     * while the other is on, the item is greyed out, and a note at the end of its list says which to turn off, and where. They used to
-     * turn each other off unseen (SmartTube #6693), in two panels. Each panel is built as it's opened, so the other's state is read
-     * then. The note is last in the list: the rows above stay where they are (as FilteringSettingsPresenter#appendCategoriesKeyNote).
-     * Checked, the item stays enabled, to be turned off: both on, from before, the video isn't tunneled (see
-     * ExoPlayerController#isTunnelingAllowed).
+     * The Ambilight fix (the video in a TextureView) and Tunneled video playback (shown on a SurfaceView only) aren't on together: the
+     * one off is greyed out while the other is on (see AppDialogUtil#lockWhileOtherIsOn), in two panels. Both on, from before, the
+     * video isn't tunneled (see ExoPlayerController#isTunnelingAllowed).
      *
      * @param otherTitleId the other's title
      * @param otherCardId the title of the card of Player > General that has the other (see PlayerGeneralSettingsPresenter)
      */
     private void lockWhileOtherIsOn(OptionItem item, boolean isOtherOn, int otherTitleId, int otherCardId, List<OptionItem> options) {
-        if (!isOtherOn || item.isSelected()) {
-            return;
-        }
-
-        item.setEnabled(false);
-        String otherPath = getContext().getString(R.string.settings_player) + " > " + getContext().getString(R.string.settings_general)
-                + " > " + getContext().getString(otherCardId);
-        OptionItem note = UiOptionItem.from(getContext().getString(R.string.setting_needs_other_off,
-                getContext().getString(otherTitleId), otherPath, item.getTitle()));
-        note.setNote(true);
-        options.add(note);
+        AppDialogUtil.lockWhileOtherIsOn(getContext(), item, isOtherOn, getContext().getString(otherTitleId),
+                AppDialogUtil.settingsPath(getContext(), R.string.settings_player, R.string.settings_general, otherCardId), options);
     }
 }

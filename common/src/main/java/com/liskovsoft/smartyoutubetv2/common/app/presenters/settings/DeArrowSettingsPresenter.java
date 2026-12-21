@@ -68,19 +68,23 @@ public class DeArrowSettingsPresenter extends BasePresenter<Void> {
     private void appendSwitches(SettingsRows settingsPresenter) {
         List<OptionItem> options = new ArrayList<>();
 
-        options.add(UiOptionItem.from(getContext().getString(R.string.card_unlocalized_titles),
-                option -> {
-                    mMainUIData.setUnlocalizedTitlesEnabled(option.isSelected());
-                    mDeArrowData.setReplaceTitlesEnabled(false);
-                },
-                mMainUIData.isUnlocalizedTitlesEnabled()));
+        OptionItem unlocalizedTitles = UiOptionItem.from(getContext().getString(R.string.card_unlocalized_titles),
+                option -> mMainUIData.setUnlocalizedTitlesEnabled(option.isSelected()),
+                mMainUIData.isUnlocalizedTitlesEnabled());
+        options.add(unlocalizedTitles);
 
-        options.add(UiOptionItem.from(getContext().getString(R.string.crowdsoursed_titles),
-                optionItem -> {
-                    mDeArrowData.setReplaceTitlesEnabled(optionItem.isSelected());
-                    mMainUIData.setUnlocalizedTitlesEnabled(false);
-                },
-                mDeArrowData.isReplaceTitlesEnabled()));
+        OptionItem crowdsourcedTitles = UiOptionItem.from(getContext().getString(R.string.crowdsoursed_titles),
+                optionItem -> mDeArrowData.setReplaceTitlesEnabled(optionItem.isSelected()),
+                mDeArrowData.isReplaceTitlesEnabled());
+        options.add(crowdsourcedTitles);
+
+        // Two sources of the titles: the one off is greyed out while the other is on, here as the other is changed. They turned each
+        // other off unseen (SmartTube #6693), and the unlocalized titles do in other panels too (see
+        // MainUISettingsPresenter#lockUnlocalizedTitles). Both on, from before: neither is, to be turned off.
+        if (!unlocalizedTitles.isSelected() || !crowdsourcedTitles.isSelected()) {
+            unlocalizedTitles.setDisabledBy(crowdsourcedTitles);
+            crowdsourcedTitles.setDisabledBy(unlocalizedTitles);
+        }
 
         options.add(UiOptionItem.from(getContext().getString(R.string.crowdsourced_thumbnails),
                 optionItem -> mDeArrowData.setReplaceThumbnailsEnabled(optionItem.isSelected()),
