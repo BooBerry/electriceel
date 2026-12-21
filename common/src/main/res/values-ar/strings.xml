@@ -799,6 +799,7 @@
   <string name="msg_tunneling_off">أوقف Tunneled Video Playback الفيديو، لذا هو متوقف حتى إعادة تشغيل التطبيق. لإبقائه متوقفًا، أوقفه في خيارات المطور.</string>
   <string name="msg_tunneling_suspended">أوقف Tunneled Video Playback الفيديو مرة أخرى، لذا هو متوقف على هذا الجهاز من الآن. لتجربته مرة أخرى، أوقفه وشغّله في خيارات المطور.</string>
   <string name="tunneled_video_playback_suspended_desc">معلّق: أوقف الفيديو أكثر من مرة على هذا الجهاز، لذا تعمل الفيديوهات بدونه. أوقفه وشغّله لتجربته مرة أخرى.</string>
+  <string name="setting_needs_other_off">أوقف تشغيل \"%1$s\" في %2$s لفتح \"%3$s\"</string>
   <string name="master_volume">الصوت الرئيسي</string>
   <string name="volume_limit">حد الصوت</string>
   <string name="play_video">تشغيل</string>

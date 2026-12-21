@@ -813,6 +813,7 @@
   <string name="msg_tunneling_off">Getunnelde videoweergave heeft de video gestopt, dus die staat uit tot de app herstart. Zet hem uit in Ontwikkelaarsopties om hem uit te houden.</string>
   <string name="msg_tunneling_suspended">Getunnelde videoweergave heeft de video opnieuw gestopt, dus die staat vanaf nu uit op dit apparaat. Zet hem uit en weer aan in Ontwikkelaarsopties om het opnieuw te proberen.</string>
   <string name="tunneled_video_playback_suspended_desc">Opgeschort: hij heeft de video meer dan eens gestopt op dit apparaat, dus video\'s spelen zonder. Zet hem uit en aan om het opnieuw te proberen.</string>
+  <string name="setting_needs_other_off">Schakel \"%1$s\" uit bij %2$s om \"%3$s\" te ontgrendelen</string>
   <string name="master_volume">Hoofd volume</string>
   <string name="volume_limit">Volume limiet</string>
   <string name="player_volume">Volume</string>

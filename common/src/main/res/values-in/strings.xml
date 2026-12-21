@@ -811,6 +811,7 @@
   <string name="msg_tunneling_off">Pemutaran tunneled video menghentikan video, jadi dimatikan sampai aplikasi dimulai ulang. Agar tetap mati, matikan di Opsi pengembang.</string>
   <string name="msg_tunneling_suspended">Pemutaran tunneled video menghentikan video lagi, jadi mulai sekarang dimatikan di perangkat ini. Untuk mencobanya lagi, matikan lalu nyalakan di Opsi pengembang.</string>
   <string name="tunneled_video_playback_suspended_desc">Ditangguhkan: menghentikan video lebih dari sekali di perangkat ini, jadi video diputar tanpanya. Matikan lalu nyalakan untuk mencoba lagi.</string>
+  <string name="setting_needs_other_off">Matikan \"%1$s\" di %2$s untuk membuka \"%3$s\"</string>
   <string name="master_volume">Volume utama</string>
   <string name="volume_limit">Batas volume</string>
   <string name="play_video">Putar</string>

@@ -811,6 +811,7 @@
   <string name="msg_tunneling_off">A reprodución de vídeo tunelizado detivo o vídeo, así que está desactivada ata que a aplicación se reinicie. Para mantela desactivada, desactívaa en Opcións de programador.</string>
   <string name="msg_tunneling_suspended">A reprodución de vídeo tunelizado volveu deter o vídeo, así que desde agora está desactivada neste dispositivo. Para probala de novo, desactívaa e actívaa en Opcións de programador.</string>
   <string name="tunneled_video_playback_suspended_desc">Suspendida: detivo o vídeo máis dunha vez neste dispositivo, así que os vídeos se reproducen sen ela. Desactívaa e actívaa para probala de novo.</string>
+  <string name="setting_needs_other_off">Desactiva \"%1$s\" en %2$s para desbloquear \"%3$s\"</string>
   <string name="master_volume">Volume mestre</string>
   <string name="volume_limit">Límite de volume</string>
   <string name="player_volume">Volume</string>

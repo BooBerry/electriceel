@@ -827,6 +827,7 @@
     <string name="msg_tunneling_off">Tünelli video oynatma videoyu durdurdu, bu yüzden uygulama yeniden başlayana kadar kapalı. Kapalı tutmak için Geliştirici seçenekleri\'nden kapatın.</string>
     <string name="msg_tunneling_suspended">Tünelli video oynatma videoyu yine durdurdu, bu yüzden bu cihazda artık kapalı. Yeniden denemek için Geliştirici seçenekleri\'nden kapatıp açın.</string>
     <string name="tunneled_video_playback_suspended_desc">Askıya alındı: bu cihazda videoyu birden fazla kez durdurdu, bu yüzden videolar onsuz oynatılıyor. Yeniden denemek için kapatıp açın.</string>
+    <string name="setting_needs_other_off">\"%3$s\" kilidini açmak için %2$s bölümünde \"%1$s\" seçeneğini kapatın</string>
     <string name="master_volume">Ana ses</string>
     <string name="volume_limit">Ses sınırı</string>
     <string name="player_volume">Ses</string>

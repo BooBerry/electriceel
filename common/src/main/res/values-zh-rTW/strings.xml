@@ -775,6 +775,7 @@
   <string name="msg_tunneling_off">隧道式播放讓影片停止，因此在應用程式重新啟動前已關閉。若要維持關閉，請在開發人員選項中將它關閉。</string>
   <string name="msg_tunneling_suspended">隧道式播放再次讓影片停止，因此從現在起在此裝置上關閉。若要再試一次，請在開發人員選項中將它關閉後再開啟。</string>
   <string name="tunneled_video_playback_suspended_desc">已暫停：它在此裝置上多次讓影片停止，因此影片不使用它播放。關閉後再開啟即可再試一次。</string>
+  <string name="setting_needs_other_off">在「%2$s」中關閉「%1$s」，即可解鎖「%3$s」</string>
   <string name="master_volume">主音量</string>
   <string name="volume_limit">音量限制</string>
   <string name="play_video">播放</string>

@@ -834,6 +834,7 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="msg_tunneling_off">הפעלת סרטון במנהרה עצרה את הסרטון, לכן היא כבויה עד שהאפליקציה תופעל מחדש. כדי שתישאר כבויה, כבו אותה באפשרויות מפתח.</string>
     <string name="msg_tunneling_suspended">הפעלת סרטון במנהרה עצרה שוב את הסרטון, לכן מעכשיו היא כבויה במכשיר הזה. כדי לנסות שוב, כבו והפעילו אותה באפשרויות מפתח.</string>
     <string name="tunneled_video_playback_suspended_desc">מושעה: היא עצרה את הסרטון יותר מפעם אחת במכשיר הזה, לכן סרטונים מתנגנים בלעדיה. כבו והפעילו אותה כדי לנסות שוב.</string>
+    <string name="setting_needs_other_off">יש לכבות את \"%1$s\" ב-%2$s כדי לפתוח את \"%3$s\"</string>
     <string name="master_volume">עוצמת קול ראשית</string>
     <string name="volume_limit">מגבלת עוצמת קול</string>
     <string name="player_volume">עוצמת קול</string>

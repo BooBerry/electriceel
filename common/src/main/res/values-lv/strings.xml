@@ -830,6 +830,7 @@
     <string name="msg_tunneling_off">Tuneļa video atskaņošana apturēja video, tāpēc tā ir izslēgta līdz lietotnes restartēšanai. Lai tā paliktu izslēgta, izslēdziet to sadaļā Izstrādātāja opcijas.</string>
     <string name="msg_tunneling_suspended">Tuneļa video atskaņošana atkal apturēja video, tāpēc turpmāk tā šajā ierīcē ir izslēgta. Lai mēģinātu vēlreiz, izslēdziet un ieslēdziet to sadaļā Izstrādātāja opcijas.</string>
     <string name="tunneled_video_playback_suspended_desc">Apturēta: šajā ierīcē tā apturēja video vairāk nekā vienreiz, tāpēc video tiek atskaņoti bez tās. Izslēdziet un ieslēdziet, lai mēģinātu vēlreiz.</string>
+    <string name="setting_needs_other_off">Izslēdziet \"%1$s\" sadaļā %2$s, lai atbloķētu \"%3$s\"</string>
     <string name="master_volume">Galvenais skaļums</string>
     <string name="volume_limit">Skaļuma ierobežojums</string>
     <string name="player_volume">Skaļums</string>

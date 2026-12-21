@@ -835,6 +835,7 @@
     <string name="msg_tunneling_off">Tunelované přehrávání videa zastavilo video, proto je do restartu aplikace vypnuté. Chcete-li ho mít vypnuté natrvalo, vypněte ho ve Vývojářských možnostech.</string>
     <string name="msg_tunneling_suspended">Tunelované přehrávání videa znovu zastavilo video, proto je na tomto zařízení od teď vypnuté. Chcete-li ho zkusit znovu, vypněte a zapněte ho ve Vývojářských možnostech.</string>
     <string name="tunneled_video_playback_suspended_desc">Pozastaveno: na tomto zařízení zastavilo video víckrát, proto videa hrají bez něj. Vypněte a zapněte ho, chcete-li ho zkusit znovu.</string>
+    <string name="setting_needs_other_off">Vypněte \"%1$s\" v %2$s, abyste odemkli \"%3$s\"</string>
     <string name="master_volume">Hlavní hlasitost</string>
     <string name="volume_limit">Omezení hlasitosti</string>
     <string name="player_volume">Hlasitost</string>

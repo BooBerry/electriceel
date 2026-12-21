@@ -807,6 +807,7 @@
   <string name="msg_tunneling_off">Tunneldatud video taasesitus peatas video, seega on see rakenduse taaskäivituseni väljas. Selle väljas hoidmiseks lülita see Arendaja valikutes välja.</string>
   <string name="msg_tunneling_suspended">Tunneldatud video taasesitus peatas video uuesti, seega on see sellel seadmel nüüdsest väljas. Uuesti proovimiseks lülita see Arendaja valikutes välja ja sisse.</string>
   <string name="tunneled_video_playback_suspended_desc">Peatatud: see peatas sellel seadmel video rohkem kui korra, seega esitatakse videod ilma selleta. Uuesti proovimiseks lülita see välja ja sisse.</string>
+  <string name="setting_needs_other_off">Lülita jaotises %2$s välja \"%1$s\", et avada \"%3$s\"</string>
   <string name="master_volume">Peamine helitugevus</string>
   <string name="volume_limit">Helitugevuse piirang</string>
   <string name="player_volume">Helitugevus</string>

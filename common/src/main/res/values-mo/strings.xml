@@ -838,6 +838,7 @@
     <string name="msg_tunneling_off">Redarea video tunelată a oprit videoclipul, așa că este dezactivată până la repornirea aplicației. Pentru a o ține dezactivată, dezactivați-o în Opțiuni pentru dezvoltatori.</string>
     <string name="msg_tunneling_suspended">Redarea video tunelată a oprit din nou videoclipul, așa că de acum este dezactivată pe acest dispozitiv. Pentru a o încerca din nou, dezactivați-o și activați-o în Opțiuni pentru dezvoltatori.</string>
     <string name="tunneled_video_playback_suspended_desc">Suspendată: a oprit videoclipul de mai multe ori pe acest dispozitiv, așa că videoclipurile rulează fără ea. Dezactivați-o și activați-o pentru a o încerca din nou.</string>
+    <string name="setting_needs_other_off">Dezactivați \"%1$s\" în %2$s pentru a debloca \"%3$s\"</string>
     <string name="master_volume">Volumul principal</string>
     <string name="volume_limit">Limita de volum</string>
     <string name="player_volume">Volum</string>

@@ -797,6 +797,7 @@
   <string name="msg_tunneling_off">La lecture vidéo en tunnel a arrêté la vidéo : elle est désactivée jusqu\'au redémarrage de l\'application. Pour la garder désactivée, désactivez-la dans les Options développeur.</string>
   <string name="msg_tunneling_suspended">La lecture vidéo en tunnel a de nouveau arrêté la vidéo : elle est désormais désactivée sur cet appareil. Pour la réessayer, désactivez-la puis réactivez-la dans les Options développeur.</string>
   <string name="tunneled_video_playback_suspended_desc">Suspendue : elle a arrêté la vidéo plusieurs fois sur cet appareil, les vidéos sont donc lues sans elle. Désactivez-la puis réactivez-la pour la réessayer.</string>
+  <string name="setting_needs_other_off">Désactivez \"%1$s\" dans %2$s pour débloquer \"%3$s\"</string>
   <string name="master_volume">Volume principal</string>
   <string name="volume_limit">Limitation du volume</string>
   <string name="player_volume">Volume</string>

@@ -437,16 +437,12 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
                 },
                 mPlayerTweaksData.isOculusQuestFixEnabled()));
 
-        options.add(UiOptionItem.from(getContext().getString(R.string.ambilight_ratio_fix),
+        // Greyed out while Tunneled video playback is on (see lockWhileOtherIsOn)
+        OptionItem ambilightFix = UiOptionItem.from(getContext().getString(R.string.ambilight_ratio_fix),
                 getContext().getString(R.string.ambilight_ratio_fix_desc),
-                option -> {
-                    mPlayerTweaksData.setTextureViewEnabled(option.isSelected());
-                    if (option.isSelected()) {
-                        // Tunneled playback works only with SurfaceView
-                        mPlayerTweaksData.setTunneledPlaybackEnabled(false);
-                    }
-                },
-                mPlayerTweaksData.isTextureViewEnabled()));
+                option -> mPlayerTweaksData.setTextureViewEnabled(option.isSelected()),
+                mPlayerTweaksData.isTextureViewEnabled());
+        options.add(ambilightFix);
 
         options.add(UiOptionItem.from(getContext().getString(R.string.live_stream_fix),
                 getContext().getString(R.string.live_stream_fix_desc),
@@ -465,6 +461,9 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
         options.add(UiOptionItem.from(getContext().getString(R.string.fix_empty_subs_and_channels),
                 option -> mMediaServiceData.setLegacyUIEnabled(option.isSelected()),
                 mMediaServiceData.isLegacyUIEnabled()));
+
+        lockWhileOtherIsOn(ambilightFix, mPlayerTweaksData.isTunneledPlaybackEnabled(), R.string.tunneled_video_playback,
+                R.string.player_tweaks, options);
 
         rows.appendToggleCategory(getContext().getString(R.string.settings_fix_options), options);
     }
@@ -1105,18 +1104,16 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
         // On, but suspended on the device after it froze the picture in two runs (see TunnelingFallback): said, and set again, tried again
         // till it freezes once more (see TunnelingFallback#reset, which keeps when)
         boolean isTunnelingSuspended = mPlayerTweaksData.isTunneledPlaybackEnabled() && TunnelingFallback.isSuspended(getContext());
-        options.add(UiOptionItem.from(getContext().getString(R.string.tunneled_video_playback),
+        // Greyed out while the Ambilight fix is on (see lockWhileOtherIsOn)
+        OptionItem tunneling = UiOptionItem.from(getContext().getString(R.string.tunneled_video_playback),
                 getContext().getString(isTunnelingSuspended ? R.string.tunneled_video_playback_suspended_desc
                         : R.string.tunneled_video_playback_desc),
                 option -> {
                     mPlayerTweaksData.setTunneledPlaybackEnabled(option.isSelected());
                     TunnelingFallback.reset(getContext());
-                    if (option.isSelected()) {
-                        // Tunneled playback works only with SurfaceView
-                        mPlayerTweaksData.setTextureViewEnabled(false);
-                    }
                 },
-                mPlayerTweaksData.isTunneledPlaybackEnabled()));
+                mPlayerTweaksData.isTunneledPlaybackEnabled());
+        options.add(tunneling);
 
         options.add(UiOptionItem.from(getContext().getString(R.string.skip_codec_profile_check),
                 getContext().getString(R.string.skip_codec_profile_check_desc),
@@ -1154,6 +1151,34 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
         //        option -> mPlayerTweaksData.enableSetOutputSurfaceWorkaround(option.isSelected()),
         //        mPlayerTweaksData.isSetOutputSurfaceWorkaroundEnabled()));
 
+        lockWhileOtherIsOn(tunneling, mPlayerTweaksData.isTextureViewEnabled(), R.string.ambilight_ratio_fix,
+                R.string.settings_fix_options, options);
+
         settingsPresenter.appendToggleCategory(getContext().getString(R.string.player_tweaks), options);
+    }
+
+    /**
+     * The Ambilight fix (the video in a TextureView) and Tunneled video playback (shown on a SurfaceView only) aren't on together:
+     * while the other is on, the item is greyed out, and a note at the end of its list says which to turn off, and where. They used to
+     * turn each other off unseen (SmartTube #6693), in two panels. Each panel is built as it's opened, so the other's state is read
+     * then. The note is last in the list: the rows above stay where they are (as FilteringSettingsPresenter#appendCategoriesKeyNote).
+     * Checked, the item stays enabled, to be turned off: both on, from before, the video isn't tunneled (see
+     * ExoPlayerController#isTunnelingAllowed).
+     *
+     * @param otherTitleId the other's title
+     * @param otherCardId the title of the card of Player > General that has the other (see PlayerGeneralSettingsPresenter)
+     */
+    private void lockWhileOtherIsOn(OptionItem item, boolean isOtherOn, int otherTitleId, int otherCardId, List<OptionItem> options) {
+        if (!isOtherOn || item.isSelected()) {
+            return;
+        }
+
+        item.setEnabled(false);
+        String otherPath = getContext().getString(R.string.settings_player) + " > " + getContext().getString(R.string.settings_general)
+                + " > " + getContext().getString(otherCardId);
+        OptionItem note = UiOptionItem.from(getContext().getString(R.string.setting_needs_other_off,
+                getContext().getString(otherTitleId), otherPath, item.getTitle()));
+        note.setNote(true);
+        options.add(note);
     }
 }

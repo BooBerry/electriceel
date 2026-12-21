@@ -811,6 +811,7 @@
   <string name="msg_tunneling_off">Luajtja e videos në tunel e ndaloi videon, prandaj është e çaktivizuar deri në rinisjen e aplikacionit. Për ta mbajtur të çaktivizuar, çaktivizoje te Rregullimet për zhvilluesit.</string>
   <string name="msg_tunneling_suspended">Luajtja e videos në tunel e ndaloi sërish videon, prandaj tani e tutje është e çaktivizuar në këtë pajisje. Për ta provuar përsëri, çaktivizoje dhe aktivizoje te Rregullimet për zhvilluesit.</string>
   <string name="tunneled_video_playback_suspended_desc">E pezulluar: e ndaloi videon më shumë se një herë në këtë pajisje, prandaj videot luhen pa të. Çaktivizoje dhe aktivizoje për ta provuar përsëri.</string>
+  <string name="setting_needs_other_off">Çaktivizo \"%1$s\" te %2$s për të zhbllokuar \"%3$s\"</string>
   <string name="master_volume">Vëllimi kryesor i zërit</string>
   <string name="volume_limit">Kufiri i vëllimit të zërit</string>
   <string name="player_volume">Vëllimi i zërit</string>

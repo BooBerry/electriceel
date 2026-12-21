@@ -791,6 +791,7 @@
   <string name="msg_tunneling_off">La reproducción de vídeo en túnel detuvo el vídeo, así que está desactivada hasta que la app se reinicie. Para mantenerla desactivada, desactívala en Opciones de desarrollo.</string>
   <string name="msg_tunneling_suspended">La reproducción de vídeo en túnel volvió a detener el vídeo, así que queda desactivada en este dispositivo. Para probarla de nuevo, desactívala y actívala en Opciones de desarrollo.</string>
   <string name="tunneled_video_playback_suspended_desc">Suspendida: detuvo el vídeo más de una vez en este dispositivo, así que los vídeos se reproducen sin ella. Desactívala y actívala para probarla de nuevo.</string>
+  <string name="setting_needs_other_off">Desactiva \"%1$s\" en %2$s para desbloquear \"%3$s\"</string>
   <string name="master_volume">Volumen principal</string>
   <string name="volume_limit">Límite de volumen</string>
   <string name="play_video">Reproducir</string>

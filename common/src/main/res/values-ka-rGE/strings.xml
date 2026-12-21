@@ -830,6 +830,7 @@
   <string name="msg_tunneling_off">გვირაბიანმა ჩვენებამ ვიდეო შეაჩერა, ამიტომ აპის გადატვირთვამდე გამორთულია. რომ გამორთული დარჩეს, გამორთეთ ის დეველოპერებისთვის პარამეტრებში.</string>
   <string name="msg_tunneling_suspended">გვირაბიანმა ჩვენებამ ვიდეო ისევ შეაჩერა, ამიტომ ამიერიდან ამ მოწყობილობაზე გამორთულია. ხელახლა საცდელად გამორთეთ და ჩართეთ ის დეველოპერებისთვის პარამეტრებში.</string>
   <string name="tunneled_video_playback_suspended_desc">შეჩერებულია: ამ მოწყობილობაზე ვიდეო ერთზე მეტჯერ შეაჩერა, ამიტომ ვიდეოები მის გარეშე უკრავს. ხელახლა საცდელად გამორთეთ და ჩართეთ.</string>
+  <string name="setting_needs_other_off">\"%3$s\"-ის გასახსნელად გამორთეთ \"%1$s\" აქ: %2$s</string>
   <string name="master_volume">ძირითადი ხმა</string>
   <string name="volume_limit">ხმის შეზღუდვა</string>
   <string name="player_volume">ხმა</string>

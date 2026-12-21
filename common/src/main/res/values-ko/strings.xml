@@ -807,6 +807,7 @@
   <string name="msg_tunneling_off">터널링된 동영상 재생이 동영상을 멈춰서 앱을 다시 시작할 때까지 꺼 두었습니다. 계속 끄려면 개발자 옵션에서 끄세요.</string>
   <string name="msg_tunneling_suspended">터널링된 동영상 재생이 다시 동영상을 멈춰서 이제부터 이 기기에서는 꺼 둡니다. 다시 시도하려면 개발자 옵션에서 껐다가 켜세요.</string>
   <string name="tunneled_video_playback_suspended_desc">일시 중지됨: 이 기기에서 동영상을 두 번 이상 멈춰서 동영상이 이 기능 없이 재생됩니다. 다시 시도하려면 껐다가 켜세요.</string>
+  <string name="setting_needs_other_off">\"%3$s\"을(를) 사용하려면 %2$s에서 \"%1$s\"을(를) 끄세요</string>
   <string name="master_volume">마스터 볼륨</string>
   <string name="volume_limit">볼륨 제한</string>
   <string name="player_volume">볼륨</string>

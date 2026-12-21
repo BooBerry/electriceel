@@ -837,6 +837,7 @@
     <string name="msg_tunneling_off">Tunnelert videoavspilling stoppet videoen, så den er av til appen startes på nytt. Slå den av i Utvikleralternativer for å holde den av.</string>
     <string name="msg_tunneling_suspended">Tunnelert videoavspilling stoppet videoen igjen, så den er av på denne enheten fra nå av. Slå den av og på i Utvikleralternativer for å prøve igjen.</string>
     <string name="tunneled_video_playback_suspended_desc">Satt på vent: den stoppet videoen mer enn én gang på denne enheten, så videoer spilles av uten den. Slå den av og på for å prøve igjen.</string>
+    <string name="setting_needs_other_off">Slå av \"%1$s\" under %2$s for å låse opp \"%3$s\"</string>
     <string name="master_volume">Hovedvolum</string>
     <string name="volume_limit">Volumgrense</string>
     <string name="player_volume">Volum</string>
