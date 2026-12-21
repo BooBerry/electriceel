@@ -339,13 +339,14 @@ public class QuickTogglePresenter extends BasePresenter<Void> {
     }
 
     /**
-     * A watched option the quick toggle turns off and on is on: Home, Subscriptions, the subscription groups or the opened videos.
-     * Not Notifications: the notifications it removes on YouTube can't be brought back.
+     * A watched option the quick toggle turns off and on is on: Home, Shorts, Subscriptions, the subscription groups or the opened
+     * videos. Not Notifications: the notifications it removes on YouTube can't be brought back.
      */
     private boolean isWatchedHidden() {
         MediaServiceData data = MediaServiceData.instance();
 
         return data.isContentHiddenInSettings(MediaServiceData.CONTENT_WATCHED_HOME)
+                || data.isContentHiddenInSettings(MediaServiceData.CONTENT_WATCHED_SHORTS)
                 || data.isContentHiddenInSettings(MediaServiceData.CONTENT_WATCHED_SUBSCRIPTIONS)
                 || ChannelGroupFilterData.instance(getContext()).isWatchedHidden()
                 || OpenedVideosData.instance(getContext()).isHidden();

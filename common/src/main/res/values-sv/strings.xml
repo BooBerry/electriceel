@@ -1155,6 +1155,8 @@
   <string name="hide_watched_from_subscription_groups">Dölj visade videor i prenumerationsgrupper</string>
   <string name="hide_opened_videos">Dölj videor du har öppnat</string>
   <string name="hide_opened_videos_desc">Varje video med förlopp, hur litet det än är, i flödena. Inte i sökningen, kanaler, Historik, Titta senare, Spellistor eller Mina videor.</string>
+  <string name="hide_watched_from_shorts">Dölj sedda videor i Shorts</string>
+  <string name="hide_watched_from_shorts_desc">Varje Short du har spelat upp i den här appen, hur lite som helst. YouTube markerar inte Shorts som setts någon annanstans.</string>
   <string name="hide_unwanted_content">Dölj innehåll</string>
   <string name="hide_watched_from_home">Dölj sedda videor i Hem</string>
   <string name="remote_control_dial">Visa i YouTubes castlista (DIAL)</string>

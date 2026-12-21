@@ -205,6 +205,10 @@ public class HideContentSettingsPresenter extends BasePresenter<Void> {
         options.add(quickToggle);
 
         options.add(createContentItem(R.string.hide_watched_from_home, MediaServiceData.CONTENT_WATCHED_HOME));
+        options.add(UiOptionItem.from(getContext().getString(R.string.hide_watched_from_shorts),
+                getContext().getString(R.string.hide_watched_from_shorts_desc),
+                option -> mHideContentData.setContentHidden(MediaServiceData.CONTENT_WATCHED_SHORTS, option.isSelected()),
+                mMediaServiceData.isContentHiddenInSettings(MediaServiceData.CONTENT_WATCHED_SHORTS)));
         options.add(createContentItem(R.string.hide_watched_from_subscriptions, MediaServiceData.CONTENT_WATCHED_SUBSCRIPTIONS));
         options.add(UiOptionItem.from(getContext().getString(R.string.hide_watched_from_notifications),
                 option -> mGeneralData.setHideWatchedFromNotificationsEnabled(option.isSelected()),

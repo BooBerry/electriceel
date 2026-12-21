@@ -1119,6 +1119,8 @@
     <string name="hide_watched_from_subscription_groups">Angesehene Videos in Abo-Gruppen ausblenden</string>
     <string name="hide_opened_videos">Geöffnete Videos ausblenden</string>
     <string name="hide_opened_videos_desc">Jedes Video mit Fortschritt, sei er noch so klein, in den Feeds. Nicht in Suche, Kanälen, Verlauf, Später ansehen, Wiedergabelisten oder Meine Videos.</string>
+    <string name="hide_watched_from_shorts">Gesehene Videos in Shorts ausblenden</string>
+    <string name="hide_watched_from_shorts_desc">Alle Shorts, die Sie in dieser App abgespielt haben, sei es noch so kurz. YouTube markiert anderswo gesehene Shorts nicht.</string>
     <string name="hide_unwanted_content">Inhalte ausblenden</string>
     <string name="hide_watched_from_home">Gesehene Videos in Start ausblenden</string>
     <string name="remote_control_dial">In der YouTube-Cast-Liste anzeigen (DIAL)</string>
