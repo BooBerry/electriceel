@@ -30,6 +30,7 @@ import com.google.android.exoplayer2.upstream.HttpDataSource.HttpDataSourceExcep
 import com.google.android.exoplayer2.upstream.HttpDataSource.InvalidResponseCodeException;
 import com.google.android.exoplayer2.util.MimeTypes;
 import com.liskovsoft.googlecommon.common.helpers.ConnectionErrors;
+import com.liskovsoft.googlecommon.common.helpers.RetrofitHelper;
 import com.liskovsoft.mediaserviceinterfaces.MediaItemService;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemMetadata;
 import com.liskovsoft.sharedutils.helpers.Helpers;
@@ -54,6 +55,7 @@ import com.liskovsoft.smartyoutubetv2.common.diagnostics.LiveHeadWaits;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.LoadErrors;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.LoadHolds;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.MainThreadHolds;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.NextRequests;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlayerCommands;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlayerFailure;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlayerFailureLog;
@@ -63,6 +65,7 @@ import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlaybackSpeed;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.ProtectionStatuses;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.RendererWaits;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.SilenceDetector;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.StreamRefreshes;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.SurfaceChanges;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoBuffer;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoDecoderState;
@@ -103,6 +106,7 @@ import org.json.JSONObject;
 
 import java.io.EOFException;
 import java.io.IOException;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -205,6 +209,17 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
      * A load failed on its connection this recently: the connection is what fails a start that hangs (see LoadErrors)
      */
     private static final long CONNECTION_ERROR_WINDOW_MS = 30_000;
+    /**
+     * The video's own subtitles refused with HTTP 429 this many times within SUBTITLE_REFUSALS_MS are the network's (see
+     * isOwnSubtitlesRefusedOften)
+     */
+    private static final int SUBTITLE_REFUSALS = 3;
+    private static final long SUBTITLE_REFUSALS_MS = 30 * 60_000;
+    /**
+     * A /next that failed on its connection this recently, with a video server's own failures, is the whole connection's (see
+     * tellServerUnreachable): one is asked about every 50 s while a video waits (XDTX0R74)
+     */
+    private static final long API_FAILURE_WINDOW_MS = 90_000;
     /**
      * Servers whose names didn't resolve this recently are the network's DNS failing (see applyNoAddressWait)
      */
@@ -537,6 +552,16 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
     @Nullable
     private String mSubtitlesOffToldVideoId;
     /**
+     * When the video's own subtitles (not a translation) were refused with HTTP 429 lately, elapsed realtime, oldest first (see
+     * onSubtitleLoadError)
+     */
+    private final ArrayDeque<Long> mOwnSubtitleRefusals = new ArrayDeque<>();
+    /**
+     * When the user was told YouTube refuses the network's subtitles (see tellSubtitlesRefusedToNetwork), elapsed realtime, -1 for not
+     * yet
+     */
+    private long mSubtitlesRefusedToldMs = -1;
+    /**
      * The video the reloads on a broken connection are counted for (see applyNetworkErrorReload)
      */
     private String mNetworkErrorVideoId;
@@ -557,6 +582,11 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
     private int mConnectionPicks;
     @Nullable
     private String mUnreachableToldVideoId;
+    /**
+     * The video the user was told the whole connection is down for, YouTube's API failing too (see tellServerUnreachable)
+     */
+    @Nullable
+    private String mInternetDownToldVideoId;
     /**
      * The last SabrError fixed, and when (see applySabrProtocolErrorAction)
      */
@@ -1101,14 +1131,26 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             return false;
         }
 
-        // Not a stuck chunk that reads (see VideoStarts#isStuckLoadReading): it's still coming, and the start has its full 20 s
-        if (!isLive && VideoStarts.isOneTrackStuck() && !VideoStarts.isStuckLoadReading()) {
+        // Not a stuck chunk that reads (see VideoStarts#isStuckLoadReading): it's still coming, and the start has its full 20 s. Unless
+        // it crawls on its server (see #isStuckLoadCrawling).
+        if (!isLive && VideoStarts.isOneTrackStuck() && (!VideoStarts.isStuckLoadReading() || isStuckLoadCrawling())) {
             return !Helpers.equals(video.videoId, mStuckLoadVideoId);
         }
 
         String stuckConnection = Connections.getStuckConnection(HUNG_CONNECT_MS);
 
         return stuckConnection != null && stuckConnection.startsWith(Connections.STUCK_CONNECT);
+    }
+
+    /**
+     * A start's stuck chunk reads, slower than its format plays and at a quarter or less of what the line has proven in the last hours
+     * (see FormatAttempts#isReadCrawlOnProvenLine), with no slow connect since the player was prepared: its server crawls, and the
+     * reload that leaves it at 10 s beats a wait for the 20 s (see #runLongBufferingAction). WJTBS6E6 #2: a 4K30 start's first video
+     * chunk read at 5.6 Mbps for 10 s, the next server then loaded at 35.9 Mbps; the reading rule (see VideoStarts#isStuckLoadReading)
+     * would have waited 20 s. Not DC36KVQY #1 (9.2 Mbps against a 6.2 Mbps format), nor C07Y4AGE #3 (connects of 4-5 s: the network).
+     */
+    private static boolean isStuckLoadCrawling() {
+        return !Connections.isSlowConnectSincePrepared() && FormatAttempts.isReadCrawlOnProvenLine(VideoStarts.getStuckLoadReadKbps());
     }
 
     /**
@@ -1389,6 +1431,26 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
 
         if (isBeyondDecoder && !allowDropsFixOverPick(failure, video)) {
             return;
+        }
+
+        // Beyond the decoder at a speed that makes the frame rate too many (see #isRateFirst): a lower frame rate first, as the drops'
+        // own lowering does (see applyDropsLowering). KPPJA1QV #5: AVC 1080p60 at 1.5x (90 frames a second) went to 720p60, still 90
+        // at 1.5x, which dropped 553 frames in 15 min, where 720p30 was offered (and was the user's pick before a reload).
+        if (isBeyondDecoder && isRateFirst(video)) {
+            List<String> rateKinds = new ArrayList<>();
+            FormatItem keptRate = findKeptRateFormat(video, rateKinds);
+
+            if (keptRate != null) {
+                applyLowerFrameRateLimit(keptRate, rateKinds);
+                failure.action("lower_fps:" + Math.round(keptRate.getFrameRate()));
+
+                if (!rateKinds.isEmpty()) {
+                    failure.detail("frameDropKinds", TextUtils.join(", ", rateKinds));
+                }
+
+                setLowerFormat(keptRate);
+                return;
+            }
         }
 
         // Lowered in the player that plays, as #applyDisplaySizeLowering does, not by an engine restart: AX3FKJJ1 #5's restart for a
@@ -2494,8 +2556,10 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             // at 1.1 Mbps of 26.5 Mbps, the reload's first video chunk still loading 14.7 s in, the user left at 37 s). A load that
             // stopped (see FormatAttempts#isLoadStopped) hangs, it doesn't crawl. Nor when its crawls were cut on a line proven fast
             // enough for the format (see FormatAttempts#isCrawlBeatenByLine): the servers', left below, not the line's (C07Y4AGE #1).
+            // Nor when the line proved fast enough in the last hours, with no cut since (see FormatAttempts#isCrawlBeatenByProvenLine:
+            // WJTBS6E6 #4, lowered to 720p for a server's crawl, which then loaded at 46 Mbps).
             if (FormatAttempts.isFarTooSlow() && !FormatAttempts.isLoadStopped() && !FormatAttempts.isCrawlBeatenByLine()
-                    && lowerVideoQualityToThroughput()) {
+                    && !FormatAttempts.isCrawlBeatenByProvenLine() && lowerVideoQualityToThroughput()) {
                 failure.action("lower_quality").action("restart_engine");
                 mVideoLoaderController.restartEngine(failure.getKind());
             } else {
@@ -3147,10 +3211,14 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
 
     @Override
     public void onSeekEnd() {
+        boolean isUserSeek = PlayerCommands.takeUserSeek();
+
         // Not a start's that hasn't played yet: its loading is timed from where it began (see BufferingDetector#onStartBuffering), the
-        // resume's seek and its keyframe's are part of it
+        // resume's seek and its keyframe's are part of it. The user's is a wait begun again (see BufferingDetector#onStartUserSeek).
         if (!mBufferingDetector.isStartBuffering()) {
             mBufferingDetector.reset();
+        } else if (isUserSeek) {
+            mBufferingDetector.onStartUserSeek();
         } else if (FormatAttempts.isVideoRendered()) {
             // It showed a frame, and seeks to its keyframe: some time is left for it (see BufferingDetector#AFTER_FIRST_FRAME_MS)
             mBufferingDetector.onStartSeekAfterFrame();
@@ -4667,6 +4735,22 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         }
 
         failure.detail("serverUnreachable", reason);
+        // YouTube's API failing on its connection too (see NextRequests#describeConnectionFailureWithin): the whole connection is down,
+        // not the video's server. XDTX0R74 #1-#9: every /next to www.youtube.com timed out through a 15-minute outage, and the user was
+        // told only the video server's host, and that YouTube answers. Told once more when it comes after the video server's message.
+        String apiFailure = NextRequests.describeConnectionFailureWithin(API_FAILURE_WINDOW_MS);
+
+        if (apiFailure != null) {
+            failure.detail("apiUnreachable", apiFailure);
+
+            if (!Helpers.equals(video.videoId, mInternetDownToldVideoId)) {
+                mInternetDownToldVideoId = video.videoId;
+                mUnreachableToldVideoId = video.videoId;
+                MessageHelpers.showLongMessage(context, context.getString(R.string.msg_internet_unreachable, reason + ", " + apiFailure));
+            }
+
+            return;
+        }
 
         if (Helpers.equals(video.videoId, mUnreachableToldVideoId)) {
             return;
@@ -6323,7 +6407,50 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
 
         failure.action("disable_subtitles_for_video");
         disableSubtitlesForVideo();
-        tellSubtitlesOff(video);
+
+        // The video's own captions refused again and again: the network's, told once for all its videos (see
+        // tellSubtitlesRefusedToNetwork), not once a video
+        if (responseCode == 429 && !isTranslated && isOwnSubtitlesRefusedOften(failure)) {
+            tellSubtitlesRefusedToNetwork(failure);
+        } else {
+            tellSubtitlesOff(video);
+        }
+    }
+
+    /**
+     * The video's own subtitles were refused with HTTP 429 now, and SUBTITLE_REFUSALS times or more in the last SUBTITLE_REFUSALS_MS
+     * with it: YouTube refuses the network's captions for now, not the video's. Told in the failure as ownSubtitleRefusals.
+     */
+    private boolean isOwnSubtitlesRefusedOften(PlayerFailure failure) {
+        long nowMs = SystemClock.elapsedRealtime();
+        mOwnSubtitleRefusals.addLast(nowMs);
+
+        while (!mOwnSubtitleRefusals.isEmpty() && nowMs - mOwnSubtitleRefusals.peekFirst() > SUBTITLE_REFUSALS_MS) {
+            mOwnSubtitleRefusals.removeFirst();
+        }
+
+        failure.detail("ownSubtitleRefusals", mOwnSubtitleRefusals.size());
+
+        return mOwnSubtitleRefusals.size() >= SUBTITLE_REFUSALS;
+    }
+
+    /**
+     * The user is told YouTube refuses the network's subtitles for now, with the answer and its host (e.g. "HTTP 429
+     * (www.youtube.com)"), once in SUBTITLE_REFUSALS_MS: off for each video they're refused on. AE7JK8ER #6-#14, #17: a signed-out LTE
+     * network's own captions refused on five videos in 27 min, the user turning them on again five times on one, a message each video.
+     */
+    private void tellSubtitlesRefusedToNetwork(PlayerFailure failure) {
+        long nowMs = SystemClock.elapsedRealtime();
+        Context context = getContext();
+
+        if (context == null || isEmbedPlayer() || mSubtitlesRefusedToldMs >= 0 && nowMs - mSubtitlesRefusedToldMs <= SUBTITLE_REFUSALS_MS) {
+            return;
+        }
+
+        mSubtitlesRefusedToldMs = nowMs;
+        String host = failure.getHttpHost();
+        MessageHelpers.showLongMessage(context, context.getString(R.string.msg_subtitles_refused_network,
+                host != null ? RetrofitHelper.withHost("HTTP 429", host) : "HTTP 429"));
     }
 
     /**
@@ -6789,6 +6916,9 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             failure.source(mVideoLoaderController.getFormatClient(), mVideoLoaderController.getFormatProtocol());
             mVideoLoaderController.addPickedClient(failure);
         }
+
+        // Its streams fetched again while it played, lately (see StreamRefreshes)
+        StreamRefreshes.addDetails(failure, video != null ? video.videoId : FormatAttempts.getVideoId());
 
         if (getPlayer() != null) {
             failure.playback(getPlayer().getPositionMs(), getPlayer().getDurationMs(), mBufferingDetector.isPlayable());

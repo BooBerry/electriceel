@@ -228,4 +228,53 @@ public class HeapContentsTest {
 
         return allocations;
     }
+
+    /**
+     * 7M7S5ZEG #1: 78 RxCachedThreadScheduler threads at a browse screen with no player, and nothing told what they waited on. With
+     * RX_POOL_TOLD of them or more, the places the most wait at are told.
+     */
+    @Test
+    public void manyPoolThreadsTellWhereTheyWait() throws Exception {
+        java.util.List<String> names = new java.util.ArrayList<>();
+
+        for (int i = 0; i < HeapContents.RX_POOL_TOLD; i++) {
+            names.add("RxCachedThreadScheduler-" + i);
+        }
+
+        HeapContents.sThreads = () -> names;
+        java.util.List<String> places = new java.util.ArrayList<>();
+
+        for (int i = 0; i < 30; i++) {
+            places.add("WAITING at FormatInfoWrapper.takeLock < FormatInfoWrapper.getFormatInfo");
+        }
+
+        for (int i = 0; i < 10; i++) {
+            places.add("TIMED_WAITING at Unsafe.park");
+        }
+
+        HeapContents.sRxPoolThreads = () -> places;
+        JSONArray waits = HeapContents.build().getJSONArray("rxPoolWaits");
+
+        assertEquals(2, waits.length());
+        assertEquals("WAITING at FormatInfoWrapper.takeLock < FormatInfoWrapper.getFormatInfo", waits.getJSONObject(0).getString("at"));
+        assertEquals(30, waits.getJSONObject(0).getInt("count"));
+        assertEquals(10, waits.getJSONObject(1).getInt("count"));
+
+        // Fewer: not told
+        names.remove(0);
+        assertFalse(HeapContents.build().has("rxPoolWaits"));
+    }
+
+    @Test
+    public void framesAreTheAppsFirstTwo() {
+        StackTraceElement[] stack = {
+                new StackTraceElement("sun.misc.Unsafe", "park", null, -1),
+                new StackTraceElement("com.liskovsoft.sharedutils.rx.RxHelper", "lambda$create$0", null, -1),
+                new StackTraceElement("com.liskovsoft.youtubeapi.service.internal.FormatInfoWrapper", "takeLock", null, -1),
+                new StackTraceElement("com.liskovsoft.youtubeapi.service.internal.FormatInfoWrapper$1", "getFormatInfo", null, -1),
+                new StackTraceElement("com.liskovsoft.app.Other", "run", null, -1)};
+
+        assertEquals("FormatInfoWrapper.takeLock < FormatInfoWrapper.getFormatInfo", HeapContents.describeFrames(stack));
+        assertEquals("Unsafe.park", HeapContents.describeFrames(new StackTraceElement[]{stack[0]}));
+    }
 }

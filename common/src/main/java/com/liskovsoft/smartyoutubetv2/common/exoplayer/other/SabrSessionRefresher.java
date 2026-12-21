@@ -49,6 +49,8 @@ public final class SabrSessionRefresher implements SabrManifest.SessionRefresher
         // The cached formats are dropped, and the next player request of the video has the server's token (see ReloadPlaybackGate):
         // without it, the server keeps asking for it
         YouTubeServiceManager.instance().reloadPlayerResponse(mVideoId, reloadPlaybackToken);
+        // Told to a fetch that waits for its lock (see MediaServiceManager#setFormatFetchTrigger)
+        MediaServiceManager.setFormatFetchTrigger(mVideoId, "session refresh");
         RxHelper.execute(MediaServiceManager.getFormatInfoObserve(mVideoId),
                 formatInfo -> onFormatInfo(formatInfo, callback),
                 error -> {

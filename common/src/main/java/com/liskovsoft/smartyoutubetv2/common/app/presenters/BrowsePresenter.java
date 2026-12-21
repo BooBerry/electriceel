@@ -1,12 +1,16 @@
 package com.liskovsoft.smartyoutubetv2.common.app.presenters;
 
 import android.annotation.SuppressLint;
+import android.content.BroadcastReceiver;
 import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
 import android.text.TextUtils;
 import android.util.Pair;
 
 import androidx.annotation.Nullable;
 
+import com.liskovsoft.googlecommon.common.helpers.ConnectionErrors;
 import com.liskovsoft.mediaserviceinterfaces.oauth.Account;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItem;
@@ -115,6 +119,21 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
     // The rows of channels of the last load of Home, with the channel: their cards don't name it (see findAddedHomeRowChannelId)
     private final Map<VideoGroup, String> mAddedHomeRowChannelIds = Collections.synchronizedMap(new IdentityHashMap<>());
     private final Runnable mRefreshSection = this::refresh;
+    /**
+     * Waits for the device's clock to be set after a section failed on its date (see #waitForClock), null when none waits
+     */
+    @Nullable
+    private BroadcastReceiver mClockReceiver;
+    /**
+     * The context mClockReceiver is registered with: the view's may be gone when it's let go (see #stopWaitingForClock)
+     */
+    @Nullable
+    private Context mClockContext;
+    /**
+     * A clock not set in this long isn't waited for any more: the 30 s retries go on (see #handleLoadError)
+     */
+    private static final long CLOCK_WAIT_MS = 10 * 60_000;
+    private final Runnable mStopWaitingForClock = this::stopWaitingForClock;
     private final Runnable mUpdateSections = this::updateSections;
     /**
      * The section shows the videos of one of its channels: a load error doesn't reload the whole section, in a skin that keeps
@@ -839,6 +858,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
 
     @Override
     public void onViewDestroyed() {
+        stopWaitingForClock();
         super.onViewDestroyed();
         disposeActions();
         RxHelper.disposeActions(mSearchAction);
@@ -2405,6 +2425,56 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         return getMainUIData().isPinnedChannelRowsEnabled() && item.hasChannel() && !item.isPlaylistAsChannel();
     }
 
+    /**
+     * A section failed for the device's date (a certificate not valid yet, see ConnectionErrors#isDeviceDateWrong): loaded again once
+     * the clock is set (ACTION_TIME_CHANGED), once. 24HGQG0D #1: a Mi Box 3's Home failed 54 s after a boot, its date 2017-01-01, and
+     * waited for its 30 s retry after the clock was set.
+     */
+    private void waitForClock() {
+        Context context = getContext();
+
+        if (context == null || mClockReceiver != null) {
+            return;
+        }
+
+        mClockReceiver = new BroadcastReceiver() {
+            @Override
+            public void onReceive(Context receiverContext, Intent intent) {
+                stopWaitingForClock();
+                Utils.removeCallbacks(mRefreshSection);
+                refresh(false);
+            }
+        };
+        mClockContext = context.getApplicationContext();
+
+        try {
+            mClockContext.registerReceiver(mClockReceiver, new IntentFilter(Intent.ACTION_TIME_CHANGED));
+            Utils.postDelayed(mStopWaitingForClock, CLOCK_WAIT_MS);
+        } catch (RuntimeException e) {
+            // The 30 s retry, as before
+            mClockReceiver = null;
+            mClockContext = null;
+        }
+    }
+
+    private void stopWaitingForClock() {
+        BroadcastReceiver receiver = mClockReceiver;
+        Context context = mClockContext;
+        mClockReceiver = null;
+        mClockContext = null;
+        Utils.removeCallbacks(mStopWaitingForClock);
+
+        if (receiver == null || context == null) {
+            return;
+        }
+
+        try {
+            context.unregisterReceiver(receiver);
+        } catch (RuntimeException e) {
+            // Not registered: nothing to undo
+        }
+    }
+
     private void handleLoadError(Throwable error) {
         if (getView() == null) {
             return;
@@ -2439,6 +2509,11 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
 
             if (mIsChannelContent) {
                 return;
+            }
+
+            // Its date wrong (see ConnectionErrors#isDeviceDateWrong): loaded again as soon as the clock is set, not 30 s on
+            if (ConnectionErrors.isDeviceDateWrong(error)) {
+                waitForClock();
             }
 
             Utils.postDelayed(mRefreshSection, 30_000);

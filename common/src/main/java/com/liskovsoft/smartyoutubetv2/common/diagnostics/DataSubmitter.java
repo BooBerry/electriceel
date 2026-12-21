@@ -36,6 +36,10 @@ import okhttp3.ResponseBody;
  */
 public final class DataSubmitter {
     private static final MediaType JSON = MediaType.get("application/json; charset=utf-8");
+    /**
+     * The header a submission's window key goes in (see #submit): the server answers a key it has stored with the ID it gave
+     */
+    static final String IDEMPOTENCY_KEY = "Idempotency-Key";
 
     /**
      * Refused by the server: why, e.g. "HTTP 413"
@@ -215,9 +219,12 @@ public final class DataSubmitter {
     }
 
     private static String send(Context context, Unsent unsent) throws IOException {
-        String id = submit(context.getString(R.string.submit_data_url),
-                DiagnosticsReport.build(context, unsent.failures, unsent.videoStarts, unsent.dataApiCalls));
         DebuggingData debuggingData = DebuggingData.instance(context);
+        // The same window sent again gets the ID it was given, its answer lost (see DebuggingData#getSubmissionKey)
+        String key = debuggingData.getSubmissionKey(unsent.newestFailureTs + "," + unsent.newestStartTs + "," + unsent.newestDataApiCallTs
+                + "," + debuggingData.getLastSubmissionId());
+        String id = submit(context.getString(R.string.submit_data_url),
+                DiagnosticsReport.build(context, unsent.failures, unsent.videoStarts, unsent.dataApiCalls), key);
         debuggingData.setLastSubmission(id, unsent.newestFailureTs, unsent.newestStartTs, System.currentTimeMillis());
         debuggingData.setLastSubmittedDataApiCallTs(unsent.newestDataApiCallTs);
 
@@ -225,11 +232,24 @@ public final class DataSubmitter {
     }
 
     static String submit(String url, JSONObject report) throws IOException {
-        Request request = new Request.Builder()
+        return submit(url, report, null);
+    }
+
+    /**
+     * @param key the window's (see DebuggingData#getSubmissionKey), sent as its Idempotency-Key: the server answers a key it has with
+     *            the ID it gave it. Null for none.
+     */
+    static String submit(String url, JSONObject report, @Nullable String key) throws IOException {
+        Request.Builder builder = new Request.Builder()
                 .url(url)
                 .header("Content-Encoding", "gzip")
-                .post(RequestBody.create(gzip(report.toString()), JSON))
-                .build();
+                .post(RequestBody.create(gzip(report.toString()), JSON));
+
+        if (key != null) {
+            builder.header(IDEMPOTENCY_KEY, key);
+        }
+
+        Request request = builder.build();
 
         int code;
         String text;

@@ -169,6 +169,38 @@ public class FormatAttemptsTest {
     }
 
     /**
+     * WJTBS6E6 #2, #4: 4K starts whose first video chunk read at 5.6 and 3.75 Mbps on one server, on a line that had carried 26-46 Mbps
+     * hours before, which the crawl cuts' 10-minute line speed no longer knew. The line's speed is kept for hours, as a median.
+     */
+    @Test
+    public void aCrawlOnALineProvenHoursAgoIsTheServers() {
+        long[] now = {1_000_000};
+        FormatAttempts.sClock = () -> now[0];
+        FormatAttempts.onNewVideo(getContext(), "fL2jPDkS8eY");
+        FormatAttempts.onTracks(videoOfBitrate(17_800_000), FormatItem.AUDIO_HQ_MP4A);
+
+        assertEquals(-1, FormatAttempts.getProvenLineKbps());
+        assertFalse(FormatAttempts.isReadCrawlOnProvenLine(5_600));
+
+        FormatAttempts.onLineResponse(4_000_000, 1_000); // 32 Mbps
+        FormatAttempts.onLineResponse(4_000_000, 700); // 45.7 Mbps
+        FormatAttempts.onLineResponse(4_000_000, 1_200); // 26.7 Mbps
+        now[0] += 3 * 60 * 60_000;
+
+        assertEquals(32_000, FormatAttempts.getProvenLineKbps());
+        // Slower than the format plays and a quarter of the line: its server's
+        assertTrue(FormatAttempts.isReadCrawlOnProvenLine(5_600));
+        // DC36KVQY #1: faster than the format plays, it keeps up
+        assertFalse(FormatAttempts.isReadCrawlOnProvenLine(18_000));
+        // Slower than the format, but not a quarter of the line: the line's moment
+        assertFalse(FormatAttempts.isReadCrawlOnProvenLine(9_000));
+
+        now[0] += FormatAttempts.PROVEN_LINE_MEMORY_MS;
+        assertEquals(-1, FormatAttempts.getProvenLineKbps());
+        assertFalse(FormatAttempts.isReadCrawlOnProvenLine(5_600));
+    }
+
+    /**
      * PEXQ65WF #12: a live 1080p60 declared at 2056 kbps had run 11.2 Mbps. What a format's segments came at in the video is kept for
      * a raise to it (see ErrorFixerController#checkRaise).
      */

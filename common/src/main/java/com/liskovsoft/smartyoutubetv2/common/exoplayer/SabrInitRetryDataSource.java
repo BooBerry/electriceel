@@ -60,7 +60,10 @@ import java.util.concurrent.TimeUnit;
  * after it was sent again, and the start waited 8.0 s for the second, which never answered; four of its starts sat 8.0 s on a request
  * that wasn't sent again at all.<br/>
  * A request that times out and wasn't sent again says why in the start's record, and an init request's host gets a spare connection
- * for the track's first media request (see #openSpare).
+ * for the track's first media request (see #openSpare).<br/>
+ * While the newest try's own connect is late too, another is made beside the ones going, up to MAX_TRIES (see #awaitAnswer): on a line
+ * that drops about half the TLS handshakes, a try sent again met a dropped one as often, and waited out the handshake's 4 s limit with
+ * the first (07GRPCHC #1: three rounds of two 4 s TLS timeouts, the start reloaded at 10 s; -M8xVAKq_iY 10.2 s; M90SRQ58 #1, #3, #4).
  */
 final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver {
     private static final String TAG = SabrInitRetryDataSource.class.getSimpleName();
@@ -84,6 +87,11 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
      */
     @VisibleForTesting
     static final long OTHER_TRACK_WAIT_MS = 1_000;
+    /**
+     * A request's tries at most, the first one with them (see #awaitAnswer)
+     */
+    @VisibleForTesting
+    static final int MAX_TRIES = 4;
     /**
      * The other track's init answered no earlier than this before the first try was made: of the same start (an init asked for alone,
      * e.g. at a format switch, has no other one with it)
@@ -216,10 +224,12 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
         // Fitted to the path: twice its answers' time when that's longer, or what a first try cut too soon asked for (see
         // AdaptiveReadTimeout#getInitRetryMs)
         long firstTryMs = AdaptiveReadTimeout.getInitRetryMs(mFirstTryMs);
-        // Sent again sooner for a reason of its own (see #getEarlyResend): not on a path whose answers take longer than the shortest
-        // wait, whose first tries are waited for longer (the China paths, WE0VWJ64)
-        boolean isEarlyAllowed = firstTryMs <= mFirstTryMs;
-        Boolean isVideo = isInit ? isVideoLoad(Loader.getCurrentLoadable()) : null;
+        // Sent again sooner for a reason of its own (see #getEarlyResend). The other track's answer isn't one on a path whose answers
+        // take longer than the shortest wait, whose first tries are waited for longer (the China paths, WE0VWJ64). A connect of its own
+        // that's late is, whatever the wait: it isn't a slow answer. AE7JK8ER 3A6OspZ12hA: a wait fitted to 6.5 s turned every early
+        // reason off, and each round waited it out while its openings hung; the start gave up at 60 s.
+        boolean isOtherTrackAllowed = firstTryMs <= mFirstTryMs;
+        Boolean isVideo = isInit && isOtherTrackAllowed ? isVideoLoad(Loader.getCurrentLoadable()) : null;
         String early = null;
         // The wait's own time, as the queue's poll counts it: not the system's clock, which a test's runner holds still
         long waitStartNs = System.nanoTime();
@@ -232,13 +242,13 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
                     break;
                 }
 
-                done = finished.poll(isEarlyAllowed ? Math.min(leftMs, EARLY_CHECK_MS) : leftMs, TimeUnit.MILLISECONDS);
+                done = finished.poll(Math.min(leftMs, EARLY_CHECK_MS), TimeUnit.MILLISECONDS);
 
                 if (done != null) {
                     break;
                 }
 
-                early = isEarlyAllowed ? getEarlyResend(first, isVideo) : null;
+                early = getEarlyResend(first, isVideo);
 
                 if (early != null) {
                     break;
@@ -280,27 +290,40 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
                 nextUrl != null ? "on the next host, " + secondSpec.uri.getHost() : "on another connection",
                 early != null ? ", " + early : "");
 
-        // A row of the start's (see InitResends): on the load's thread, which names the load
+        // A row of the start's (see InitResends): on the load's thread, which names the load. Sent again at its wait's end with no
+        // headers: why not sooner, as its connection went (07GRPCHC 7h-qPDLZfNk, KPPJA1QV 17:25:31 had to be worked out)
         String nextHost = nextUrl != null ? secondSpec.uri.getHost() : null;
-        InitResends.Resend resend = InitResends.onResent(Loader.getCurrentLoadable(), waitedMs, isOpened, nextHost, early);
+        String waitReason = early == null && !isOpened ? Connections.describeOwnConnect(Loader.getCurrentLoadable(), first.startMs) : null;
+        InitResends.Resend resend = InitResends.onResent(Loader.getCurrentLoadable(), waitedMs, isOpened, nextHost, early, waitReason);
 
         // Both go on from here, each on a source and a thread of its own, and the one that answers first is read (see the class's)
         Attempt second = Attempt.start(newSource(), secondSpec, finished);
+        List<Attempt> tries = new ArrayList<>();
+        tries.add(first);
+        tries.add(second);
         Attempt answered;
 
         try {
-            answered = awaitAnswer(second, finished);
+            answered = awaitAnswer(tries, dataSpec, secondSpec, finished, resend);
         } catch (InterruptedException e) {
-            // The load cancelled meanwhile (e.g. a seek, the loader interrupts its thread): neither answer says anything, and their
-            // opens, still waiting, are ended (see Attempt#cancel)
-            first.cancel();
-            second.cancel();
+            // The load cancelled meanwhile (e.g. a seek, the loader interrupts its thread): no answer says anything, and their opens,
+            // still waiting, are ended (see Attempt#cancel)
+            for (Attempt attempt : tries) {
+                attempt.cancel();
+            }
+
             throw onCancelled();
         }
 
+        // The others end on their own, closed unread
+        for (Attempt attempt : tries) {
+            if (attempt != answered) {
+                attempt.abandon();
+            }
+        }
+
         if (answered == first) {
-            // Slow, not stuck: its answer is the one there is. The try sent again ends on its own, closed unread.
-            second.abandon();
+            // Slow, not stuck: its answer is the one there is
             mOpened = mPrimary;
             long answeredMs = first.getEndedAfterMs();
             Log.d(TAG, "The first try answered after %s ms, before the one sent again: read, and the next ones are waited for longer",
@@ -320,40 +343,78 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
             return first.length;
         }
 
-        // The second's answer, or its failure, as its source's own open. The first ends on its own, closed unread: the next requests go
-        // to the second's source, which no other thread uses any more.
-        first.abandon();
-        mPrimary = second.source;
+        // A try made beside them on the first try's host answered (see #awaitAnswer): its host answers, as above
+        if (nextUrl != null && answered != second && answered.isAnswered() && isSameHost(answered.dataSpec, dataSpec)) {
+            GoogleVideoHosts.clearNetworkFailed(dataSpec.uri.toString());
+        }
+
+        // Its answer, or its failure, as its source's own open: the next requests go to its source, which no other thread uses any more
+        mPrimary = answered.source;
         mOpened = mPrimary;
 
-        if (second.runtimeError != null) {
-            throw second.runtimeError;
+        if (answered.runtimeError != null) {
+            throw answered.runtimeError;
         }
 
-        if (second.error != null) {
-            throw second.error;
+        if (answered.error != null) {
+            throw answered.error;
         }
 
-        mPeeked = second;
+        mPeeked = answered;
         mPeekedOffset = 0;
 
-        return second.length;
+        return answered.length;
     }
 
     /**
-     * Of a request sent again: the first try when it answers before the second ends, else the second, answered or failed. A first try
-     * that fails meanwhile says nothing more: it's closed, and the second is waited for.
+     * Of a request sent again: the first of its tries that answers. One that fails meanwhile says nothing more: it's closed, and the
+     * others are waited for; when none but the first try is left going, the failure is the load's (the first one isn't waited for, as
+     * before). While the newest try's own connect is late too (see Connections#getLateConnectMs), another try is made beside them, up
+     * to MAX_TRIES, on the first try's host and the second's in turn, each on a new connection: on a line that drops about half the TLS
+     * handshakes and answers the rest in ~110 ms (07GRPCHC: 15 of 31 handshakes timed out at 4 s), a dropped one costs ~0.4 s, not 4.
+     * On the load's thread.
+     *
+     * @param tries the first try and the second, which the ones made are added to
      */
-    private static Attempt awaitAnswer(Attempt second, BlockingQueue<Attempt> finished) throws InterruptedException {
-        while (true) {
-            Attempt ended = finished.take();
+    private Attempt awaitAnswer(List<Attempt> tries, DataSpec firstSpec, DataSpec secondSpec, BlockingQueue<Attempt> finished,
+                                InitResends.Resend resend) throws InterruptedException {
+        Loader.Loadable loadable = Loader.getCurrentLoadable();
+        Attempt first = tries.get(0);
+        Attempt newest = tries.get(tries.size() - 1);
+        int goingAfterFirst = tries.size() - 1;
 
-            if (ended == second || ended.isAnswered()) {
+        while (true) {
+            Attempt ended = tries.size() < MAX_TRIES ? finished.poll(EARLY_CHECK_MS, TimeUnit.MILLISECONDS) : finished.take();
+
+            if (ended == null) {
+                if (!newest.isOpened() && Connections.getLateConnectMs(loadable, MIN_LATE_CONNECT_MS, newest.startMs) >= 0) {
+                    DataSpec spec = tries.size() % 2 == 0 ? firstSpec : secondSpec;
+                    Log.d(TAG, "The newest try's connect is late too: another on %s", spec.uri.getHost());
+                    newest = Attempt.start(newSource(), spec, finished);
+                    tries.add(newest);
+                    goingAfterFirst++;
+                    resend.onRaced(spec.uri.getHost());
+                }
+
+                continue;
+            }
+
+            if (ended.isAnswered()) {
+                return ended;
+            }
+
+            if (ended != first && --goingAfterFirst == 0) {
                 return ended;
             }
 
             ended.abandon();
         }
+    }
+
+    private static boolean isSameHost(DataSpec spec, DataSpec other) {
+        String host = spec.uri.getHost();
+
+        return host != null && host.equalsIgnoreCase(other.uri.getHost());
     }
 
     /**
@@ -375,7 +436,9 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
             long lateMs = Connections.getLateConnectMs(Loader.getCurrentLoadable(), MIN_LATE_CONNECT_MS);
 
             if (lateMs >= 0) {
-                return "its connect late (" + lateMs + " ms, usual " + Connections.getUsualMediaConnectMs() + " ms)";
+                long usualMs = Connections.getUsualMediaConnectMs();
+
+                return "its connect late (" + lateMs + " ms, " + (usualMs >= 0 ? "usual " + usualMs + " ms" : "usual not known yet") + ")";
             }
         }
 
@@ -595,6 +658,10 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
     private static final class Attempt {
         final DataSource source;
         /**
+         * What it asks for, on its host
+         */
+        final DataSpec dataSpec;
+        /**
          * When it was made (elapsed realtime)
          */
         final long startMs;
@@ -631,8 +698,9 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
         @Nullable
         private Thread mThread;
 
-        private Attempt(DataSource source, @Nullable Loader.Loadable loadable, @Nullable Thread loadThread) {
+        private Attempt(DataSource source, DataSpec dataSpec, @Nullable Loader.Loadable loadable, @Nullable Thread loadThread) {
             this.source = source;
+            this.dataSpec = dataSpec;
             startMs = SystemClock.elapsedRealtime();
             mLoadable = loadable;
             mLoadThread = loadThread;
@@ -643,7 +711,7 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
          * CancelableCalls)
          */
         static Attempt start(DataSource source, DataSpec dataSpec, BlockingQueue<Attempt> finished) {
-            Attempt attempt = new Attempt(source, Loader.getCurrentLoadable(), Loader.getCurrentLoadThread());
+            Attempt attempt = new Attempt(source, dataSpec, Loader.getCurrentLoadable(), Loader.getCurrentLoadThread());
             sExecutor.execute(() -> attempt.run(dataSpec, finished));
 
             return attempt;

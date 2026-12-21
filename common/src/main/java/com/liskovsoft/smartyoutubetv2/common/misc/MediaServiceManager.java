@@ -380,6 +380,15 @@ public class MediaServiceManager implements OnAccountChange {
      * @param deliverOn where they're given, null: on the fetch's thread (see RxHelper#fromCallableNow(Callable, Scheduler))
      */
     public static Observable<MediaItemFormatInfo> getFormatInfoObserveNow(String videoId, @Nullable Scheduler deliverOn) {
+        return getFormatInfoObserveNow(videoId, deliverOn, null);
+    }
+
+    /**
+     * @param trigger why it's fetched, e.g. "load", "streams refresh": told by the fetch to another that waits for its lock (see
+     *                YouTubeServiceManager#setFormatFetchTrigger). Null for none told.
+     */
+    public static Observable<MediaItemFormatInfo> getFormatInfoObserveNow(String videoId, @Nullable Scheduler deliverOn,
+                                                                          @Nullable String trigger) {
         ServiceManager service = YouTubeServiceManager.instance();
         Context context = GlobalPreferences.context();
 
@@ -389,8 +398,17 @@ public class MediaServiceManager implements OnAccountChange {
         return RxHelper.fromCallableNow(() -> {
             // A long queue says whether it waited for its thread or on it (see VideoStarts#getQueueDetail)
             VideoStarts.onFetchRunning(videoId);
+            YouTubeServiceManager.instance().setFormatFetchTrigger(videoId, trigger);
             return itemService.getFormatInfo(videoId);
         }, deliverOn);
+    }
+
+    /**
+     * Why the next fetch of the video's formats is made, when it's fetched by another way than #getFormatInfoObserveNow (see
+     * YouTubeServiceManager#setFormatFetchTrigger)
+     */
+    public static void setFormatFetchTrigger(String videoId, String trigger) {
+        YouTubeServiceManager.instance().setFormatFetchTrigger(videoId, trigger);
     }
 
     public void loadFormatInfo(Video item, OnFormatInfo onFormatInfo) {

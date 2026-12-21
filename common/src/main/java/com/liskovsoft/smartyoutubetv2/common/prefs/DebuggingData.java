@@ -17,6 +17,7 @@ import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.UUID;
 
 /**
  * Settings → Debugging. The same for every account.<br/>
@@ -40,10 +41,14 @@ public class DebuggingData extends DataSaverBase {
     private static final int LAST_SUBMITTED_DATA_API_CALL_TS = 9;
     private static final int SUPER_LOGGING = 10;
     /**
+     * The window being sent and its key, "<window>|<key>" (see #getSubmissionKey), empty when none is pending
+     */
+    private static final int PENDING_SUBMISSION = 11;
+    /**
      * This install's history of submissions: never another install's (see #onBackupRestored)
      */
     private static final int[] HISTORY = {LAST_SUBMITTED_FAILURE_TS, LAST_SUBMISSION_ID, LAST_SUBMISSION_TIME, LAST_APP_EXIT_TS,
-            LAST_SUBMITTED_START_TS, LAST_SUBMITTED_DATA_API_CALL_TS};
+            LAST_SUBMITTED_START_TS, LAST_SUBMITTED_DATA_API_CALL_TS, PENDING_SUBMISSION};
     private static final String KEYS_DELIM = ",";
     private static DebuggingData sInstance;
 
@@ -150,6 +155,30 @@ public class DebuggingData extends DataSaverBase {
         setString(LAST_SUBMITTED_START_TS, String.valueOf(newestStartTs));
         setString(LAST_SUBMISSION_ID, id);
         setString(LAST_SUBMISSION_TIME, String.valueOf(time));
+        // Stored: the next window is another
+        setString(PENDING_SUBMISSION, "");
+    }
+
+    /**
+     * The key a submission of the window is sent with (see DataSubmitter#send): the same window sent again has the same one, and the
+     * server answers it with the ID it gave it, its answer lost the first time. YXRBF971 was M90SRQ58 byte for byte: the answer to
+     * M90SRQ58 never reached the device on a line that dropped connections to Google, both named 07GRPCHC as their previous, and the
+     * window was stored twice. Another window (more recorded since, or the last submission another) gets a new key.
+     *
+     * @param window what's unsent, e.g. its newest times and the last submission's ID
+     */
+    public synchronized String getSubmissionKey(String window) {
+        String pending = getString(PENDING_SUBMISSION, null);
+        int split = pending != null ? pending.lastIndexOf('|') : -1;
+
+        if (split > 0 && pending.substring(0, split).equals(window) && split + 1 < pending.length()) {
+            return pending.substring(split + 1);
+        }
+
+        String key = UUID.randomUUID().toString();
+        setString(PENDING_SUBMISSION, window + "|" + key);
+
+        return key;
     }
 
     /**

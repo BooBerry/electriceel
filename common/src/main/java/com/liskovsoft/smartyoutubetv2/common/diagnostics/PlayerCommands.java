@@ -33,6 +33,15 @@ public final class PlayerCommands {
     static final String SOURCE_PLAYER = "player";
     static final int MAX_COMMANDS = 20;
     private static final ArrayDeque<Command> sCommands = new ArrayDeque<>();
+    /**
+     * A seek told by the player's controls ends within this after it (see #takeUserSeek)
+     */
+    private static final long USER_SEEK_END_MS = 3_000;
+    /**
+     * When the last seek of the player's controls or the media session was told (see #onUserSeek), elapsed realtime; -1 for none
+     * pending
+     */
+    private static volatile long sUserSeekMs = -1;
     @Nullable
     private static String sVideoId;
     private static int sLastState = -1;
@@ -106,6 +115,24 @@ public final class PlayerCommands {
         Plays.onSeek(source, positionMs);
         // What holds the main thread after it (see MainThreadHolds#addDetails)
         MainThreadHolds.onSeek();
+    }
+
+    /**
+     * The user sought: the player's controls (its seek bar, the skip keys) or the media session (e.g. a remote's), which seek by the
+     * player's dispatcher (see PlaybackFragment), where the app's own seeks don't (see ExoPlayerController#setPositionMs)
+     */
+    public static void onUserSeek() {
+        sUserSeekMs = SystemClock.elapsedRealtime();
+    }
+
+    /**
+     * Of a seek that ended (see ErrorFixerController#onSeekEnd): whether it was the user's (see #onUserSeek). Once.
+     */
+    public static boolean takeUserSeek() {
+        long seekMs = sUserSeekMs;
+        sUserSeekMs = -1;
+
+        return seekMs >= 0 && SystemClock.elapsedRealtime() - seekMs <= USER_SEEK_END_MS;
     }
 
     /**
