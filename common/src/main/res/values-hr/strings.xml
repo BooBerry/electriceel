@@ -1234,6 +1234,8 @@
     <string name="hide_watched_from_subscription_groups">Sakrij pogledane videe iz grupa pretplata</string>
     <string name="hide_opened_videos">Sakrij videe koje ste otvorili</string>
     <string name="hide_opened_videos_desc">Svaki video s napretkom, koliko god malim, u feedovima. Ne u pretraživanju, kanalima, Povijesti, Pogledaj kasnije, popisima izvođenja ni Mojim videima.</string>
+    <string name="hide_watched_from_shorts">Sakrij pogledane videe iz Shortsa</string>
+    <string name="hide_watched_from_shorts_desc">Svaki Short koji ste pustili u ovoj aplikaciji, koliko god malo. YouTube ne označava Shortse pogledane drugdje.</string>
     <string name="hide_unwanted_content">Sakrij sadržaj</string>
     <string name="hide_watched_from_home">Sakrij pogledane videe s početne</string>
     <string name="remote_control_dial">Prikaži na YouTube popisu za emitiranje (DIAL)</string>

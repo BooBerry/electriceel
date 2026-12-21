@@ -1237,6 +1237,8 @@
     <string name="hide_watched_from_subscription_groups">Slėpti peržiūrėtus vaizdo įrašus prenumeratų grupėse</string>
     <string name="hide_opened_videos">Slėpti atidarytus vaizdo įrašus</string>
     <string name="hide_opened_videos_desc">Bet kuris vaizdo įrašas su pažanga, kad ir maža, srautuose. Ne paieškoje, kanaluose, Istorijoje, Žiūrėti vėliau, Grojaraščiuose ar Mano vaizdo įrašuose.</string>
+    <string name="hide_watched_from_shorts">Slėpti peržiūrėtus vaizdo įrašus iš Shorts</string>
+    <string name="hide_watched_from_shorts_desc">Bet kuris Shorts įrašas, kurį leidote šioje programoje, kad ir trumpai. „YouTube“ nežymi kitur peržiūrėtų Shorts.</string>
     <string name="hide_unwanted_content">Slėpti turinį</string>
     <string name="hide_watched_from_home">Slėpti peržiūrėtus vaizdo įrašus iš pradžios</string>
     <string name="remote_control_dial">Rodyti „YouTube“ transliavimo sąraše (DIAL)</string>

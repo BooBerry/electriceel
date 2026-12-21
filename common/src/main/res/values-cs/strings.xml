@@ -1173,6 +1173,8 @@
     <string name="hide_watched_from_subscription_groups">Skrýt zhlédnutá videa ze skupin odběrů</string>
     <string name="hide_opened_videos">Skrýt videa, která jste otevřeli</string>
     <string name="hide_opened_videos_desc">Jakékoli video s postupem, i sebemenším, ve feedech. Ne ve vyhledávání, na kanálech, v Historii, Přehrát později, Playlistech ani Mých videích.</string>
+    <string name="hide_watched_from_shorts">Skrýt zhlédnutá videa ze sekce Shorts</string>
+    <string name="hide_watched_from_shorts_desc">Jakékoli video Shorts přehrané v této aplikaci, i sebeméně. YouTube neoznačuje Shorts zhlédnutá jinde.</string>
     <string name="hide_unwanted_content">Skrýt obsah</string>
     <string name="hide_watched_from_home">Skrýt zhlédnutá videa ze sekce Domů</string>
     <string name="remote_control_dial">Zobrazit v seznamu zařízení pro přenos YouTube (DIAL)</string>

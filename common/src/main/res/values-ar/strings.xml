@@ -1140,6 +1140,8 @@
   <string name="hide_watched_from_subscription_groups">إخفاء الفيديوهات التي تمت مشاهدتها من مجموعات الاشتراكات</string>
   <string name="hide_opened_videos">إخفاء الفيديوهات التي فتحتها</string>
   <string name="hide_opened_videos_desc">أي فيديو فيه تقدّم مشاهدة، مهما كان قليلًا، في الخلاصات. ليس في البحث أو القنوات أو السجلّ أو المشاهدة لاحقًا أو قوائم التشغيل أو فيديوهاتي.</string>
+  <string name="hide_watched_from_shorts">إخفاء الفيديوهات التي تمت مشاهدتها من Shorts</string>
+  <string name="hide_watched_from_shorts_desc">أي فيديو Shorts شغّلته في هذا التطبيق، مهما كان قليلًا. لا يحدّد YouTube مقاطع Shorts التي شوهدت في مكان آخر.</string>
   <string name="hide_unwanted_content">إخفاء المحتوى غير المرغوب فيه</string>
   <string name="hide_watched_from_home">إخفاء الفيديوهات التي تمت مشاهدتها من الصفحة الرئيسية</string>
   <string name="remote_control_dial">عرض في قائمة البث في يوتيوب (DIAL)</string>

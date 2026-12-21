@@ -1092,6 +1092,8 @@
   <string name="hide_watched_from_subscription_groups">Masquer les vidéos regardées des groupes d\'abonnements</string>
   <string name="hide_opened_videos">Masquer les vidéos que vous avez ouvertes</string>
   <string name="hide_opened_videos_desc">Toute vidéo avec une progression, même minime, dans les flux. Pas dans la recherche, les chaînes, Historique, À regarder plus tard, Playlists ou Mes vidéos.</string>
+  <string name="hide_watched_from_shorts">Masquer les vidéos regardées des Shorts</string>
+  <string name="hide_watched_from_shorts_desc">Tout Short lu dans cette application, même brièvement. YouTube ne marque pas les Shorts regardés ailleurs.</string>
   <string name="remember_position_of_live_videos">Mémoriser la position de la diffusion en direct</string>
   <string name="pin_channel">Ajouter une chaîne à la barre latérale</string>
   <string name="pin_playlist">Ajouter une playlist à la barre latérale</string>

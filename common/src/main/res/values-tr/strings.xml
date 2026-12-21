@@ -1155,6 +1155,8 @@
     <string name="hide_watched_from_subscription_groups">İzlenen videoları abonelik gruplarından gizle</string>
     <string name="hide_opened_videos">Açtığınız videoları gizle</string>
     <string name="hide_opened_videos_desc">Akışlarda, ne kadar az olursa olsun ilerlemesi olan her video. Aramada, kanallarda, Geçmiş, Daha sonra izle, Oynatma Listeleri veya Videolarım\'da değil.</string>
+    <string name="hide_watched_from_shorts">İzlenen videoları Shorts\'ta gizle</string>
+    <string name="hide_watched_from_shorts_desc">Bu uygulamada oynattığınız her Shorts, ne kadar az olursa olsun. YouTube başka yerde izlenen Shorts\'ları işaretlemez.</string>
     <string name="hide_unwanted_content">İstenmeyen içerik gizleme</string>
     <string name="hide_watched_from_home">İzlenen videoları Ana Sayfa\'da gizle</string>
     <string name="remote_control_dial">YouTube yayın listesinde göster (DIAL)</string>
