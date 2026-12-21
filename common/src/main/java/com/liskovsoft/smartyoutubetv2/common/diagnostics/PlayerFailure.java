@@ -93,6 +93,10 @@ public final class PlayerFailure {
     // Of a text track's failure, which subtitle file (see #http): part of its signature
     @Nullable
     private String mHttpSubtitles;
+    /**
+     * Its HTTP failure was a text track's (see #http)
+     */
+    private boolean mIsHttpText;
     private String mEngineSelected;
     private String mEngineEffective;
     private String mClient;
@@ -378,6 +382,7 @@ public final class PlayerFailure {
         mHttp = new JSONObject();
         mHttpCode = code;
         mHttpSubtitles = TRACK_TEXT.equals(track) ? subtitles : null;
+        mIsHttpText = TRACK_TEXT.equals(track);
 
         try {
             mHttp.put("code", code);
@@ -525,8 +530,31 @@ public final class PlayerFailure {
      * too: the second subtitles' 429 within a minute of the player's would read as its repeat, which subtitles it was lost.
      */
     String getSignature() {
+        // YouTube's rate limit of the network's subtitles, whatever the video: AE7JK8ER #6-#14, #17 wrote 10 lines of HTTP 429 in 27 min
+        // over five videos, the user turning them on again five times on one. Each subtitles file's kind stays apart, as above.
+        if (isSubtitleRateLimit()) {
+            return mKind + "|subtitles 429|" + mHttpSubtitles;
+        }
+
         return mKind + "|" + mVideoId + "|" + mClient + "|" + mErrorClass + "|" + toSignatureText(mErrorMessage) + "|" + mHttpCode + "|"
                 + mHttpSubtitles;
+    }
+
+    /**
+     * A subtitle file refused with HTTP 429: its repeats are counted longer, whatever the video (see PlayerFailureLog#getRepeatWindowMs)
+     */
+    boolean isSubtitleRateLimit() {
+        return mIsHttpText && mHttpCode != null && mHttpCode == 429;
+    }
+
+    /**
+     * Of its HTTP failure (see #http), the server's host, null for none or not known
+     */
+    @Nullable
+    public String getHttpHost() {
+        String host = mHttp != null ? mHttp.optString("host", "") : "";
+
+        return host.isEmpty() ? null : host;
     }
 
     /**

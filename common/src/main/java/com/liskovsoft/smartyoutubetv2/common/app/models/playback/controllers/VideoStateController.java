@@ -140,10 +140,12 @@ public class VideoStateController extends BasePlayerController {
         mIsPlayStatePending = false;
         setPlayEnabled(true); // video just added
 
-        getPlayerData().setTempVideoFormat(null);
-
-        // The audio format picked in the player is for that video only. Kept when it's reloaded.
+        // The formats picked in the player are for that video only. Kept when it's reloaded, the video's as the audio's: a reload dropped
+        // the picked video format, and the reload played what the settings ask for. KPPJA1QV #3: the user's 720p30 at 1.5x became
+        // 1080p60 after a network reload, which dropped 10 % of its frames (#5); 2APHBAMF #3: the user's VP9 became AV1 after a 403's
+        // reload. The fixes' own limits are put back for a reload anyway (see ErrorFixerController#reapplyDecoderErrorFallback).
         if (item == null || getVideo() == null || !Helpers.equals(item.videoId, getVideo().videoId)) {
+            getPlayerData().setTempVideoFormat(null);
             getPlayerData().setTempAudioFormat(null);
         }
 

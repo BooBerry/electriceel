@@ -40,6 +40,8 @@ public class AppPreferenceManager {
     private final Map<OptionItem, List<Preference>> mDependents = new HashMap<>();
     // A preference -> the items it requires, any one of them enables it
     private final Map<Preference, OptionItem[]> mRequirements = new HashMap<>();
+    // A switch -> its item, greyed out while the one it's disabled by is on, or while it isn't enabled (see bindDisabledSwitch)
+    private final Map<Preference, OptionItem> mDisabledSwitches = new HashMap<>();
     // The current value of a list under its title, in a skin that shows it (see SkinTraits)
     private final boolean mShowValues;
     // The preferences whose summary is their value, not a summary of their own
@@ -76,6 +78,7 @@ public class AppPreferenceManager {
     public Preference createPreference(OptionCategory category) {
         Preference pref = createPreferenceInt(category);
         bindRequiredSwitch(category, pref);
+        bindDisabledSwitch(category, pref);
 
         if (pref != null) {
             mBuilt.put(category, pref);
@@ -120,8 +123,11 @@ public class AppPreferenceManager {
             }
         }
 
-        for (Map.Entry<Preference, OptionItem[]> requirement : mRequirements.entrySet()) {
-            requirement.getKey().setEnabled(isAnySelected(requirement.getValue(), null, null));
+        Set<Preference> greyable = new HashSet<>(mRequirements.keySet());
+        greyable.addAll(mDisabledSwitches.keySet());
+
+        for (Preference pref : greyable) {
+            pref.setEnabled(isEnabled(pref, null, null));
         }
     }
 
@@ -156,7 +162,42 @@ public class AppPreferenceManager {
     }
 
     /**
-     * Re-check the preferences that require the changed items
+     * Grey out a switch while the item its item is disabled by is on (see OptionItem.setDisabledBy), or while its item isn't enabled,
+     * as the modern skin does (see ModernDialogPageView#isDisabled) and a list does for its items (see
+     * DependentListPreference#isDisabled). Again when that item changes (see updateDependents), e.g. the other of two switches of a
+     * panel that can't be on together (see DeArrowSettingsPresenter).
+     */
+    private void bindDisabledSwitch(OptionCategory category, Preference pref) {
+        if (!(pref instanceof TwoStatePreference) || category.options == null || category.options.size() != 1) {
+            return;
+        }
+
+        OptionItem item = category.options.get(0);
+        OptionItem master = item.getDisabledBy();
+
+        if (master == null && item.isEnabled()) {
+            return;
+        }
+
+        mDisabledSwitches.put(pref, item);
+        pref.setEnabled(isEnabled(pref, null, null));
+
+        if (master == null) {
+            return;
+        }
+
+        List<Preference> dependents = mDependents.get(master);
+
+        if (dependents == null) {
+            dependents = new ArrayList<>();
+            mDependents.put(master, dependents);
+        }
+
+        dependents.add(pref);
+    }
+
+    /**
+     * Re-check the preferences that require the changed items, or are greyed out by them
      * @param radioOptions the radio list the change came from (its options keep a stale selection) or null
      * @param radioValue the newly selected radio option
      */
@@ -169,9 +210,24 @@ public class AppPreferenceManager {
             }
 
             for (Preference dependent : dependents) {
-                dependent.setEnabled(isAnySelected(mRequirements.get(dependent), radioOptions, radioValue));
+                dependent.setEnabled(isEnabled(dependent, radioOptions, radioValue));
             }
         }
+    }
+
+    /**
+     * Neither greyed out by its switch's item (see bindDisabledSwitch) nor by the items it requires, none of them on (see
+     * bindRequiredSwitch)
+     */
+    private boolean isEnabled(Preference pref, List<OptionItem> radioOptions, Object radioValue) {
+        OptionItem item = mDisabledSwitches.get(pref);
+
+        if (item != null && (!item.isEnabled()
+                || (item.getDisabledBy() != null && isAnySelected(new OptionItem[] {item.getDisabledBy()}, radioOptions, radioValue)))) {
+            return false;
+        }
+
+        return isAnySelected(mRequirements.get(pref), radioOptions, radioValue);
     }
 
     private static boolean isAnySelected(OptionItem[] items, List<OptionItem> radioOptions, Object radioValue) {

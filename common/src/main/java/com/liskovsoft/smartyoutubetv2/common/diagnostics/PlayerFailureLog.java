@@ -56,6 +56,11 @@ public final class PlayerFailureLog {
      */
     static final long OUTAGE_REPEAT_WINDOW_MS = 10 * 60_000;
     /**
+     * The window of a subtitle file refused with HTTP 429 (see PlayerFailure#isSubtitleRateLimit): YouTube's limit of the network's
+     * captions lasts, and each video and each time the user turns them on again is refused again
+     */
+    static final long SUBTITLE_RATE_LIMIT_REPEAT_WINDOW_MS = 30 * 60_000;
+    /**
      * Not a failure: the formats tried for a video after its last failure (see FormatAttempts), merged into its failures when read
      */
     static final String KIND_FORMATS = "formats";
@@ -472,6 +477,10 @@ public final class PlayerFailureLog {
         String first = actions.isEmpty() ? null : actions.get(0);
         boolean isOutage = "network_wait".equals(first) || "fix_pending".equals(first)
                 || BrowseErrors.KIND_BROWSE_ERROR.equals(failure.getKind());
+
+        if (failure.isSubtitleRateLimit()) {
+            return SUBTITLE_RATE_LIMIT_REPEAT_WINDOW_MS;
+        }
 
         return isOutage ? OUTAGE_REPEAT_WINDOW_MS : REPEAT_WINDOW_MS;
     }

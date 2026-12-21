@@ -155,6 +155,11 @@ public class PlayerTweaksData implements ProfileChangeListener {
      * changed
      */
     static final String PLAYER_BUTTONS_ORDER_DATA = "player_buttons_order_data";
+    /**
+     * The engine picked before Use Web Proxy switched the player to OkHttp (see #getEngineBeforeProxy). Not in
+     * {@link #VIDEO_PLAYER_TWEAKS_DATA}: SmartTube adds its values at the end of that one.
+     */
+    static final String ENGINE_BEFORE_PROXY_DATA = "engine_before_proxy_data";
     public static final int DNS_TYPE_SYSTEM = GlobalPreferences.DNS_TYPE_SYSTEM;
     public static final int DNS_TYPE_IPV4 = GlobalPreferences.DNS_TYPE_IPV4;
     public static final int DNS_TYPE_GOOGLE = GlobalPreferences.DNS_TYPE_GOOGLE;
@@ -577,6 +582,21 @@ public class PlayerTweaksData implements ProfileChangeListener {
         persistData();
     }
 
+    /**
+     * The engine picked before Use Web Proxy switched the player to OkHttp, the only one a proxy with a login works over: given back
+     * when it's turned off (see GeneralSettingsPresenter#appendProxyManager). -1 when none is kept, e.g. it was on before this was.
+     */
+    public int getEngineBeforeProxy() {
+        return Helpers.parseInt(mPrefs.getProfileData(ENGINE_BEFORE_PROXY_DATA), -1);
+    }
+
+    /**
+     * @param dataSource -1 for none
+     */
+    public void setEngineBeforeProxy(int dataSource) {
+        mPrefs.setProfileData(ENGINE_BEFORE_PROXY_DATA, dataSource < 0 ? "" : String.valueOf(dataSource));
+    }
+
     public boolean isAltPresetsEnabled() {
         return mIsAltPresetsEnabled;
     }
@@ -931,8 +951,14 @@ public class PlayerTweaksData implements ProfileChangeListener {
         return mIsQuickSkipShortsEnabled;
     }
 
+    /**
+     * On, it turns off the Shorts' up and down: off, it leaves them. The key remapping list unchecks a row as another one is checked
+     * (see GeneralSettingsPresenter#appendKeyRemappingCategory): turned off then, it turned off those too, unseen.
+     */
     public void setQuickSkipShortsEnabled(boolean enable) {
-        resetSkipShortsSettings();
+        if (enable) {
+            resetSkipShortsSettings();
+        }
         mIsQuickSkipShortsEnabled = enable;
         persistData();
     }
@@ -941,8 +967,13 @@ public class PlayerTweaksData implements ProfileChangeListener {
         return mIsQuickSkipShortsAltEnabled;
     }
 
+    /**
+     * As {@link #setQuickSkipShortsEnabled}: on, it turns off the Shorts' left and right
+     */
     public void setQuickSkipShortsAltEnabled(boolean enable) {
-        resetSkipShortsSettings();
+        if (enable) {
+            resetSkipShortsSettings();
+        }
         mIsQuickSkipShortsAltEnabled = enable;
         persistData();
     }
@@ -956,8 +987,13 @@ public class PlayerTweaksData implements ProfileChangeListener {
         return mIsQuickSkipVideosEnabled;
     }
 
+    /**
+     * As {@link #setQuickSkipShortsEnabled}: on, it turns off the videos' up and down
+     */
     public void setQuickSkipVideosEnabled(boolean enable) {
-        resetQuickSkipVideosSettings();
+        if (enable) {
+            resetQuickSkipVideosSettings();
+        }
         mIsQuickSkipVideosEnabled = enable;
         persistData();
     }
@@ -966,9 +1002,12 @@ public class PlayerTweaksData implements ProfileChangeListener {
         return mIsQuickSkipVideosAltEnabled;
     }
 
+    /**
+     * As {@link #setQuickSkipShortsEnabled}: on, it turns off the videos' left and right, and the next chapter
+     */
     public void setQuickSkipVideosAltEnabled(boolean enable) {
-        resetQuickSkipVideosSettings();
         if (enable) {
+            resetQuickSkipVideosSettings();
             mIsQuickSkipChaptersEnabled = false; // up skips to the next chapter with it
         }
         mIsQuickSkipVideosAltEnabled = enable;
@@ -983,8 +1022,8 @@ public class PlayerTweaksData implements ProfileChangeListener {
     }
 
     /**
-     * Only turning it on turns off the other one: the settings list still shows that one checked, unchecking it (or this one)
-     * doesn't turn off the one turned on instead
+     * Only turning it on turns off the other one: the key remapping list unchecks that one too (see
+     * GeneralSettingsPresenter#appendKeyRemappingCategory)
      */
     public void setQuickSkipChaptersEnabled(boolean enable) {
         if (enable) {

@@ -186,6 +186,12 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
      */
     private boolean mIsSwitchComing;
     /**
+     * The switch foreseen (see mIsSwitchComing), for the start's afr pause row (see VideoStarts#onAfrPauseStart): e.g.
+     * "1920x1080@60.0 to 1920x1080@25.0", "back to the original mode", "applied again"; null for none told
+     */
+    @Nullable
+    private String mSwitchComingDetail;
+    /**
      * The mode the display switched to for the video (see onModeEnd), null if none: a cancel while it's in it doesn't undo it on the
      * overlay (see onModeCancel)
      */
@@ -316,6 +322,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         cancelPendingSwitch();
         mSystemSwitchMode = null; // not the load's
         mIsSwitchComing = true;
+        mSwitchComingDetail = "applied again";
         savePlayback();
         maybeHoldPlayback();
         applyAfrDelayed();
@@ -401,6 +408,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         // FIX: not with the player hidden (e.g. background playback after Home): Android doesn't switch the display for it, so each video
         // start was paused till the hold's timeout (5 s), and counted as a switch not reported, which cut the hold short after
         mIsSwitchComing = isPlayerShown() && isModeSwitchComing(targetMode);
+        mSwitchComingDetail = mIsSwitchComing ? describeSwitchComing(targetMode) : null;
 
         // FIX: keep the player's play blocks until maybeHoldPlayback() / updatePlayBlock() below: if a new block is taken,
         // the pending play state isn't restored between blocks; if none is taken, updatePlayBlock() lets go and restores the
@@ -1218,7 +1226,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
                 mIsPlay = mIsHeld ? mIsHeldPlay : mStateController.isPlayEnabled();
                 mIsPlayBlocked = true;
                 updatePlayBlock();
-                VideoStarts.onAfrPauseStart(getPlayerData().getAfrPauseMs());
+                VideoStarts.onAfrPauseStart(getPlayerData().getAfrPauseMs(), "not foreseen");
             }
             getPlayer().setPlayWhenReady(false);
             // FIX: from the switch's start: Amazon's overlay shown first took its 2 s from it (see UhdHelper#getSwitchStartDelayMs)
@@ -1253,6 +1261,28 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
      * @param targetMode the display's mode for the video, worked out at its load (see updateHintAndBackend)
      */
     @VisibleForTesting
+    /**
+     * The switch coming for the video (see isModeSwitchComing): from the display's mode to the one it's asked for, or back to the
+     * original mode for a video the AFR skips (e.g. a Short)
+     */
+    @Nullable
+    private String describeSwitchComing(@Nullable Mode targetMode) {
+        if (skipAfr()) {
+            return "back to the original mode";
+        }
+
+        try {
+            Mode current = mAutoFrameRateHelper.getCurrentMode();
+            String from = UhdHelper.toResolution(current);
+            String to = UhdHelper.toResolution(targetMode);
+
+            return to == null ? null : (from != null ? from + " to " + to : "to " + to);
+        } catch (RuntimeException e) {
+            // Told without it
+            return null;
+        }
+    }
+
     boolean isModeSwitchComing(@Nullable Mode targetMode) {
         // FIX: not with Audio only: nothing to see, the sound isn't stopped for the display's switch (see onModeStart)
         if (getPlayer() == null || !getPlayerData().isAfrEnabled() || isEmbedPreviewWithAfr() || getPlayerData().isVideoOff()) {
@@ -1487,7 +1517,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
             updatePlayBlock();
             // The start waits for it: a row of its own. Starts ready with their first frame up and a full buffer played seconds later,
             // and no row said why (6PYNS53T, 1P5GQ87Z, G58H8T4Y).
-            VideoStarts.onAfrPauseStart(getPlayerData().getAfrPauseMs());
+            VideoStarts.onAfrPauseStart(getPlayerData().getAfrPauseMs(), mSwitchComingDetail);
             // FIX: the play state was restored before (see VideoStateController#restorePosition): the video played till the AFR was
             // applied, up to half a second on, and that part, its sound with it, was lost to the switch, whatever the pause chosen
             getPlayer().setPlayWhenReady(false);

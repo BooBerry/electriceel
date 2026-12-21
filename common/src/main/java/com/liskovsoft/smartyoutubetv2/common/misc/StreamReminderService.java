@@ -128,6 +128,8 @@ public class StreamReminderService implements TickleListener {
         List<Observable<Pair<Video, MediaItemFormatInfo>>> result = new ArrayList<>();
 
         for (Video item : mGeneralData.getPendingStreams()) {
+            // Told to a fetch that waits for its lock (see MediaServiceManager#setFormatFetchTrigger)
+            MediaServiceManager.setFormatFetchTrigger(item.videoId, "stream reminder");
             result.add(mMediaItemService.getFormatInfoObserve(item.videoId)
                     .map(info -> new Pair<>(item, info)));
         }

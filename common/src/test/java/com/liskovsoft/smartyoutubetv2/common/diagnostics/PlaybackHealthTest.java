@@ -793,6 +793,45 @@ public class PlaybackHealthTest {
     }
 
     /**
+     * FDM7WJN5 #1: 13 frames at the start, then the picture stood 8.5 s while the sound played, its decoder taking no sample with 33 s
+     * loaded; flushed at 8.8 s, the user gone at 9.2 s. A decoder that takes nothing with plenty loaded stands from 3 s.
+     */
+    @Test
+    public void aStartFreezeWhoseDecoderTakesNothingIsReportedAt3Seconds() {
+        mSample.isVideoRendered = true;
+        mSample.videoBufferedAheadMs = 33_000;
+        mSample.inputBuffers = 40;
+        tick(500, 500, 13, 0);
+
+        // Still 3 s, its decoder's count the same from the second sample on: 2.5 s of it
+        for (int i = 0; i < 6; i++) {
+            tick(500, 500, 13, 0);
+        }
+
+        assertTrue(mFound.isEmpty());
+        tick(500, 500, 13, 0);
+        assertEquals(Collections.singletonList(PlaybackHealth.KIND_VIDEO_FROZEN), mFound);
+    }
+
+    /**
+     * Its decoder takes its samples (e.g. on its way to a keyframe): the start's freeze has its 8 s, as before
+     */
+    @Test
+    public void aStartFreezeWhoseDecoderTakesSamplesHasItsEightSeconds() {
+        mSample.isVideoRendered = true;
+        mSample.videoBufferedAheadMs = 33_000;
+        mSample.inputBuffers = 40;
+        tick(500, 500, 13, 0);
+
+        for (int i = 0; i < 14; i++) {
+            mSample.inputBuffers += 3;
+            tick(500, 500, 13, 0);
+        }
+
+        assertTrue(mFound.isEmpty());
+    }
+
+    /**
      * As a SHIELD's: the first frame, the sound goes on, about 5 s later the renderer drops all it's late for and goes on
      */
     @Test

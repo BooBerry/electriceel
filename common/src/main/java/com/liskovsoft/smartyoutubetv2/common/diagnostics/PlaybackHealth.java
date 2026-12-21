@@ -85,6 +85,16 @@ public final class PlaybackHealth {
     @VisibleForTesting
     static final long START_STUCK_MS = 8_000;
     /**
+     * A freeze of the start whose video decoder has taken no sample this long, with START_NO_INPUT_BUFFERED_MS or more of the video
+     * loaded past the position, isn't one that ends by itself either (see #getStartStuckMs): nothing waits for media or for a
+     * keyframe, the decoder stands. FDM7WJN5 #1: 13 frames, then 8.5 s of still picture after a display mode switch, 40 buffers
+     * taken and no more with 33 s loaded; its decoder was flushed at 8.8 s, and the user had left by 9.2 s.
+     */
+    @VisibleForTesting
+    static final long START_NO_INPUT_MS = 3_000;
+    @VisibleForTesting
+    static final long START_NO_INPUT_BUFFERED_MS = 5_000;
+    /**
      * After the position stood still and jumped, or a seek, the renderer drops what it's now late for: at most this long
      */
     @VisibleForTesting
@@ -231,6 +241,12 @@ public final class PlaybackHealth {
     private long mLastRendered = -1;
     private long mNoFrameMs;
     private long mFrozenMs;
+    /**
+     * How long the video decoder has taken no sample (see Sample#inputBuffers) while the picture stands, and the count it stood at, -1
+     * for none yet
+     */
+    private long mInputStillMs;
+    private long mLastInputBuffers = -1;
     /**
      * The position and the frames stood still this long, while it's playing (the audio clock, see AudioClockInfo)
      */
@@ -724,6 +740,7 @@ public final class PlaybackHealth {
 
         if (isTickGap) {
             mFrozenMs = 0;
+            mInputStillMs = 0;
             mClockStillMs = 0;
             mPictureStillMs = 0;
         }
@@ -747,6 +764,7 @@ public final class PlaybackHealth {
             mLastTickMs = sample.nowMs;
             mLastPositionMs = -1;
             mFrozenMs = 0;
+            mInputStillMs = 0;
             mClockStillMs = 0;
             mPictureStillMs = 0;
             endCrawl();
@@ -827,6 +845,8 @@ public final class PlaybackHealth {
             boolean isClockStill = !hasMoved && isStill;
             mClockStillHadAudio = isClockStill && (clockStillMs > 0 && mClockStillHadAudio || sample.audioPlayheadMs > 0);
             mFrozenMs = hasMoved && isStill && isFrameDue ? mFrozenMs + elapsedMs : 0;
+            mInputStillMs = isStill && sample.inputBuffers >= 0 && sample.inputBuffers == mLastInputBuffers ? mInputStillMs + elapsedMs : 0;
+            mLastInputBuffers = sample.inputBuffers;
             mClockStillMs = isClockStill ? mClockStillMs + elapsedMs : 0;
             mPictureStillMs = isStill ? mPictureStillMs + elapsedMs : 0;
 
@@ -840,7 +860,7 @@ public final class PlaybackHealth {
             mLongestFrozenMs = Math.max(mLongestFrozenMs, Math.max(mFrozenMs, mClockStillMs));
             boolean isOfStart = isFreezeOfStart(Math.max(frozenMs, mFrozenMs));
 
-            if (mFrozenMs >= (isOfStart ? START_STUCK_MS : FROZEN_MS)) {
+            if (mFrozenMs >= (isOfStart ? getStartStuckMs(sample) : FROZEN_MS)) {
                 report(result, KIND_VIDEO_FROZEN);
             } else if (isOfStart && !isStill && frozenMs >= START_FROZEN_MS && !mReported.contains(KIND_VIDEO_FROZEN)) {
                 mStartFrozenMs = frozenMs;
@@ -955,6 +975,16 @@ public final class PlaybackHealth {
         if (!isFrozen && dropped >= DROPS_MIN && dropped >= DROPS_RATIO * (dropped + rendered)) {
             report(result, KIND_FRAME_DROPS);
         }
+    }
+
+    /**
+     * How long a freeze of the start goes before it's taken for one that doesn't end by itself: START_NO_INPUT_MS when its decoder has
+     * taken nothing that long with START_NO_INPUT_BUFFERED_MS loaded, START_STUCK_MS else (a renderer waiting for its next keyframe
+     * takes its samples)
+     */
+    private long getStartStuckMs(Sample sample) {
+        return mInputStillMs >= START_NO_INPUT_MS && sample.videoBufferedAheadMs >= START_NO_INPUT_BUFFERED_MS ? START_NO_INPUT_MS
+                : START_STUCK_MS;
     }
 
     /**
@@ -1132,6 +1162,8 @@ public final class PlaybackHealth {
         mNoFrameMs = 0;
         mNoSurfaceMs = 0;
         mFrozenMs = 0;
+        mInputStillMs = 0;
+        mLastInputBuffers = -1;
         mClockStillMs = 0;
         mPictureStillMs = 0;
         endCrawl();
@@ -1422,6 +1454,7 @@ public final class PlaybackHealth {
     public void onDecoderFlushed() {
         mReported.remove(KIND_VIDEO_FROZEN);
         mFrozenMs = 0;
+        mInputStillMs = 0;
     }
 
     /**
@@ -1717,6 +1750,8 @@ public final class PlaybackHealth {
         mNoFrameMs = 0;
         mNoSurfaceMs = 0;
         mFrozenMs = 0;
+        mInputStillMs = 0;
+        mLastInputBuffers = -1;
         mClockStillMs = 0;
         mClockBackMs = 0;
         mIsStartClockStill = false;

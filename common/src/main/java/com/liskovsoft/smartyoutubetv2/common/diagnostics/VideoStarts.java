@@ -283,6 +283,10 @@ public final class VideoStarts {
      * 11-24 22:43:55).
      */
     public static final String KEYFRAME_GONE_BACK = "gone back to the keyframe";
+    /**
+     * Why a re-check went back: the video wasn't loaded to the position (see ExoPlayerController#isKeyframeWorthGoingBack)
+     */
+    public static final String KEYFRAME_MEDIA_SHORT = "its video not loaded to the position";
     public static final String KEYFRAME_DECODER_THERE = "decoder there already";
     public static final String KEYFRAME_AUDIO_LOADING = "audio still loading";
     public static final String KEYFRAME_OTHER_POSITION = "decoded to another position";
@@ -2028,6 +2032,24 @@ public final class VideoStarts {
         return isStuck;
     }
 
+    /**
+     * Of the chunks found stuck (see #isOneTrackStuck), how fast the slowest reads (see LoadsInFlight#getReadKbps): -1 for none read
+     */
+    public static long getStuckLoadReadKbps() {
+        long nowMs = sClock.now();
+        long result = -1;
+
+        for (int chunk = 0; chunk < CHUNK_LOADS.length; chunk++) {
+            long kbps = isChunkStuck(chunk, nowMs) ? LoadsInFlight.getReadKbps(CHUNK_LOADS[chunk]) : -1;
+
+            if (kbps >= 0) {
+                result = result < 0 ? kbps : Math.min(result, kbps);
+            }
+        }
+
+        return result;
+    }
+
     private static boolean isTrackStuck(boolean isVideo) {
         int init = chunkOf(true, isVideo, !isVideo);
         int media = chunkOf(false, isVideo, !isVideo);
@@ -2200,11 +2222,21 @@ public final class VideoStarts {
      * @param pauseMs of the setting
      */
     public static void onAfrPauseStart(long pauseMs) {
+        onAfrPauseStart(pauseMs, null);
+    }
+
+    /**
+     * @param switchDetail the switch it pauses for, e.g. "1920x1080@60.0 to 1920x1080@25.0", "back to the original mode", "not
+     *                     foreseen", null for not told. 24HGQG0D q2CtSx4kvyA: an autoplay at 25 fps after one at 25 fps was paused 2.5 s,
+     *                     and nothing told what switch was coming; 83YXA33T 14:15:00: a 1.9 s switch with AFR off.
+     */
+    public static void onAfrPauseStart(long pauseMs, @Nullable String switchDetail) {
         Timer timer = getTimer();
 
         if (timer != null && timer.afrPauseMs < 0) {
             timer.afrPauseMs = sClock.now();
-            timer.afrPauseDetail = String.format(Locale.US, "setting %.2f s", pauseMs / 1_000f);
+            timer.afrPauseDetail = String.format(Locale.US, "setting %.2f s", pauseMs / 1_000f)
+                    + (switchDetail != null ? ", " + switchDetail : "");
         }
     }
 

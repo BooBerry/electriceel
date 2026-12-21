@@ -41,6 +41,7 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData.ColorScheme;
 import com.liskovsoft.smartyoutubetv2.common.misc.HdrBadges;
 import com.liskovsoft.smartyoutubetv2.common.misc.MotherActivity;
 import com.liskovsoft.smartyoutubetv2.common.misc.Skins;
+import com.liskovsoft.smartyoutubetv2.common.utils.AppDialogUtil;
 import com.liskovsoft.smartyoutubetv2.common.utils.ClickbaitRemover;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
@@ -1212,7 +1213,20 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
         }
         options.add(roundedCardCorners);
 
+        lockUnlocalizedTitles(unlocalizedTitle, options);
+
         settingsPresenter.appendToggleCategory(getContext().getString(R.string.cards_style), options);
+    }
+
+    /**
+     * The unlocalized titles and DeArrow's crowdsourced ones aren't on together: off, the item is greyed out while those are on, with a
+     * note that says where they are (see AppDialogUtil#lockWhileOtherIsOn). In this panel and in DeArrow's (see
+     * DeArrowSettingsPresenter#appendSwitches): this one turned DeArrow's off unseen (SmartTube #6693), another turned on both.
+     */
+    private void lockUnlocalizedTitles(OptionItem unlocalizedTitles, List<OptionItem> options) {
+        AppDialogUtil.lockWhileOtherIsOn(getContext(), unlocalizedTitles, mDeArrowData.isReplaceTitlesEnabled(),
+                getContext().getString(R.string.crowdsoursed_titles),
+                AppDialogUtil.settingsPath(getContext(), R.string.settings_main_ui, R.string.dearrow_provider), options);
     }
 
     private void appendCardTitleLines(SettingsRows settingsPresenter) {
@@ -1375,13 +1389,11 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
 
     private void appendMiscCategory(SettingsRows settingsPresenter) {
         List<OptionItem> options = new ArrayList<>();
-        
-        options.add(UiOptionItem.from(getContext().getString(R.string.card_unlocalized_titles),
-                option -> {
-                    mMainUIData.setUnlocalizedTitlesEnabled(option.isSelected());
-                    mDeArrowData.setReplaceTitlesEnabled(false);
-                },
-                mMainUIData.isUnlocalizedTitlesEnabled()));
+
+        OptionItem unlocalizedTitles = UiOptionItem.from(getContext().getString(R.string.card_unlocalized_titles),
+                option -> mMainUIData.setUnlocalizedTitlesEnabled(option.isSelected()),
+                mMainUIData.isUnlocalizedTitlesEnabled());
+        options.add(unlocalizedTitles);
 
         options.add(UiOptionItem.from(getContext().getString(R.string.fullscreen_mode),
                 option -> {
@@ -1403,6 +1415,8 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
                     BrowsePresenter.instance(getContext()).updatePlaylistsStyle();
                 },
                 mMainUIData.getPlaylistsStyle() == MainUIData.PLAYLISTS_STYLE_ROWS));
+
+        lockUnlocalizedTitles(unlocalizedTitles, options);
 
         settingsPresenter.appendToggleCategory(getContext().getString(R.string.settings_misc_options), options);
     }
