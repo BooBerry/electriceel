@@ -283,7 +283,7 @@ public final class PlayerFailureLog {
      * A format tried played (see #countPlayback), counted by the client its formats came from: how much each client is played, over SABR
      * or not, and with the account or not (e.g. a VR client with its own sign-in, see MediaItemFormatInfo#isSignedIn)
      *
-     * @param client e.g. ANDROID_VR_PICO, null when not known: not counted
+     * @param client e.g. ANDROID_XR, null when not known: not counted
      * @param protocol e.g. sabr (see PlayerFailure#PROTOCOL_SABR)
      * @param plays 1 the first time it's counted, 0 after (see #countPlayback)
      */

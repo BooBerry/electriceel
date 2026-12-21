@@ -584,6 +584,18 @@
   <string name="hide_old_videos_on">Elrejtve a legalább ennyi idős videók: %s</string>
   <string name="hide_old_videos_off">Bármilyen korú videó látható</string>
   <string name="hide_old_videos_period">Legalább ennyi idős videók elrejtése: %s</string>
+  <string name="hide_videos_by_duration">Videók elrejtése hossz szerint</string>
+  <string name="hide_videos_shorter_than">Rövidebb, mint %s</string>
+  <string name="hide_videos_longer_than">Hosszabb, mint %s</string>
+  <string name="hide_videos_by_duration_on">Videók elrejtve hossz szerint</string>
+  <string name="hide_videos_by_duration_off">Bármilyen hosszú videó látható</string>
+  <string name="hide_videos_by_duration_desc">Az élő és közelgő videók, a rövid klipek, a mixek és a videólisták mindig láthatók, ahogy a hossz nélküli videók is.</string>
+  <string name="hide_videos_by_views">Videók elrejtése megtekintések száma szerint</string>
+  <string name="hide_videos_fewer_views">Kevesebb mint %s megtekintés</string>
+  <string name="hide_videos_more_views">Több mint %s megtekintés</string>
+  <string name="hide_videos_by_views_on">Videók elrejtve megtekintések száma szerint</string>
+  <string name="hide_videos_by_views_off">Bármennyi megtekintésű videó látható</string>
+  <string name="hide_videos_by_views_desc">A megtekintések számát csak angolul olvassa. Az élő és közelgő videók, a rövid klipek, a mixek és a videólisták mindig láthatók, ahogy a megtekintésszám nélküli videók is.</string>
   <string name="hide_shorts_on">Rövid klipek elrejtve</string>
   <string name="hide_shorts_off">Rövid klipek láthatók</string>
   <string name="enable_hide_shorts_options">Rövid klipek elrejtési beállításainak engedélyezése</string>
@@ -1307,6 +1319,10 @@
         <item quantity="one">%s óra</item>
         <item quantity="other">%s óra</item>
     </plurals>
+  <plurals name="minutes">
+      <item quantity="one">%s perc</item>
+      <item quantity="other">%s perc</item>
+  </plurals>
   <plurals name="seconds">
         <item quantity="one">%s másodperc</item>
         <item quantity="other">%s másodperc</item>

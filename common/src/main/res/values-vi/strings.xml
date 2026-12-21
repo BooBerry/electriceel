@@ -587,6 +587,18 @@
   <string name="hide_old_videos_on">Đang ẩn video đã đăng từ %s trở lên</string>
   <string name="hide_old_videos_off">Đang hiện video ở mọi độ tuổi</string>
   <string name="hide_old_videos_period">Ẩn video đã đăng từ %s trở lên</string>
+  <string name="hide_videos_by_duration">Ẩn video theo thời lượng</string>
+  <string name="hide_videos_shorter_than">Ngắn hơn %s</string>
+  <string name="hide_videos_longer_than">Dài hơn %s</string>
+  <string name="hide_videos_by_duration_on">Đang ẩn video theo thời lượng</string>
+  <string name="hide_videos_by_duration_off">Đang hiện video ở mọi thời lượng</string>
+  <string name="hide_videos_by_duration_desc">Video trực tiếp và sắp ra mắt, Shorts, danh sách kết hợp và danh sách phát luôn được hiện, cũng như video không có thời lượng.</string>
+  <string name="hide_videos_by_views">Ẩn video theo lượt xem</string>
+  <string name="hide_videos_fewer_views">Dưới %s lượt xem</string>
+  <string name="hide_videos_more_views">Trên %s lượt xem</string>
+  <string name="hide_videos_by_views_on">Đang ẩn video theo lượt xem</string>
+  <string name="hide_videos_by_views_off">Đang hiện video với mọi lượt xem</string>
+  <string name="hide_videos_by_views_desc">Chỉ đọc lượt xem bằng tiếng Anh. Video trực tiếp và sắp ra mắt, Shorts, danh sách kết hợp và danh sách phát luôn được hiện, cũng như video không có lượt xem.</string>
   <string name="hide_shorts_on">Đang ẩn Shorts</string>
   <string name="hide_shorts_off">Đang hiện Shorts</string>
   <string name="enable_hide_shorts_options">Bật tùy chọn ẩn Shorts</string>
@@ -1296,6 +1308,9 @@
   <plurals name="hours">
         <item quantity="other">%s giờ</item>
     </plurals>
+  <plurals name="minutes">
+      <item quantity="other">%s phút</item>
+  </plurals>
   <plurals name="seconds">
         <item quantity="other">%s giây</item>
     </plurals>

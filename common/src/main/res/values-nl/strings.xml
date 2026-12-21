@@ -609,6 +609,18 @@
   <string name="hide_old_videos_on">Video\'s ouder dan %s worden verborgen</string>
   <string name="hide_old_videos_off">Video\'s van elke leeftijd worden getoond</string>
   <string name="hide_old_videos_period">Video\'s ouder dan %s verbergen</string>
+  <string name="hide_videos_by_duration">Video\'s verbergen op duur</string>
+  <string name="hide_videos_shorter_than">Korter dan %s</string>
+  <string name="hide_videos_longer_than">Langer dan %s</string>
+  <string name="hide_videos_by_duration_on">Video\'s worden verborgen op duur</string>
+  <string name="hide_videos_by_duration_off">Video\'s van elke duur worden getoond</string>
+  <string name="hide_videos_by_duration_desc">Live en binnenkort verschijnende video\'s, Shorts, mixen en afspeellijsten worden altijd getoond, net als video\'s zonder duur.</string>
+  <string name="hide_videos_by_views">Video\'s verbergen op aantal weergaven</string>
+  <string name="hide_videos_fewer_views">Minder dan %s weergaven</string>
+  <string name="hide_videos_more_views">Meer dan %s weergaven</string>
+  <string name="hide_videos_by_views_on">Video\'s worden verborgen op aantal weergaven</string>
+  <string name="hide_videos_by_views_off">Video\'s met elk aantal weergaven worden getoond</string>
+  <string name="hide_videos_by_views_desc">Leest het aantal weergaven alleen in het Engels. Live en binnenkort verschijnende video\'s, Shorts, mixen en afspeellijsten worden altijd getoond, net als video\'s zonder aantal weergaven.</string>
   <string name="hide_shorts_on">Shorts worden verborgen</string>
   <string name="hide_shorts_off">Shorts worden getoond</string>
   <string name="enable_hide_shorts_options">Opties voor Shorts verbergen inschakelen</string>
@@ -1307,6 +1319,10 @@
         <item quantity="one">%s uur</item>
         <item quantity="other">%s uur</item>
     </plurals>
+  <plurals name="minutes">
+      <item quantity="one">%s minuut</item>
+      <item quantity="other">%s minuten</item>
+  </plurals>
   <plurals name="seconds">
         <item quantity="one">%s seconde</item>
         <item quantity="other">%s seconden</item>

@@ -883,8 +883,9 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
     }
 
     /**
-     * The filters of Hide or mark content set to hide that the channel is excluded from: its videos are marked instead.
-     * On any card of the channel: its hidden videos have none (see FilterExclusionSettingsPresenter).
+     * The filters of Hide or mark content set to hide that the channel is excluded from: its videos are marked instead. Also the
+     * duration and views filters of Hide content that are on: its videos are shown. On any card of the channel: its hidden videos
+     * have none (see FilterExclusionSettingsPresenter).
      */
     private void appendExcludeChannelFromHidingButton() {
         if (mVideo == null || mVideo.isChapter || mVideo.isShow || !mIsExcludeChannelFromHidingEnabled) {

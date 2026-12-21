@@ -616,6 +616,18 @@
     <string name="hide_old_videos_on">Tiek slēpti video, kuru vecums ir %s vai vairāk</string>
     <string name="hide_old_videos_off">Tiek rādīti jebkura vecuma video</string>
     <string name="hide_old_videos_period">Paslēpt video, kuru vecums ir %s vai vairāk</string>
+    <string name="hide_videos_by_duration">Paslēpt video pēc ilguma</string>
+    <string name="hide_videos_shorter_than">Īsāki nekā %s</string>
+    <string name="hide_videos_longer_than">Garāki nekā %s</string>
+    <string name="hide_videos_by_duration_on">Tiek slēpti video pēc ilguma</string>
+    <string name="hide_videos_by_duration_off">Tiek rādīti jebkura ilguma video</string>
+    <string name="hide_videos_by_duration_desc">Tiešraides un gaidāmie video, Shorts, miksi un atskaņošanas saraksti vienmēr tiek rādīti, tāpat kā video bez ilguma.</string>
+    <string name="hide_videos_by_views">Paslēpt video pēc skatījumu skaita</string>
+    <string name="hide_videos_fewer_views">Mazāk nekā %s skatījumu</string>
+    <string name="hide_videos_more_views">Vairāk nekā %s skatījumu</string>
+    <string name="hide_videos_by_views_on">Tiek slēpti video pēc skatījumu skaita</string>
+    <string name="hide_videos_by_views_off">Tiek rādīti video ar jebkuru skatījumu skaitu</string>
+    <string name="hide_videos_by_views_desc">Skatījumu skaitu nolasa tikai angļu valodā. Tiešraides un gaidāmie video, Shorts, miksi un atskaņošanas saraksti vienmēr tiek rādīti, tāpat kā video bez skatījumu skaita.</string>
     <string name="hide_shorts_on">Shorts tiek slēpti</string>
     <string name="hide_shorts_off">Shorts tiek rādīti</string>
     <string name="enable_hide_shorts_options">Iespējot Shorts slēpšanas opcijas</string>
@@ -1381,6 +1393,11 @@
         <item quantity="zero">%s stundu</item>
         <item quantity="one">%s stunda</item>
         <item quantity="other">%s stundas</item>
+    </plurals>
+    <plurals name="minutes">
+        <item quantity="zero">%s minūšu</item>
+        <item quantity="one">%s minūte</item>
+        <item quantity="other">%s minūtes</item>
     </plurals>
     <plurals name="seconds">
         <item quantity="zero">%s sekunžu</item>

@@ -579,6 +579,18 @@
   <string name="hide_old_videos_on">正在隱藏發布 %s 以上的影片</string>
   <string name="hide_old_videos_off">正在顯示任何時間的影片</string>
   <string name="hide_old_videos_period">隱藏發布 %s 以上的影片</string>
+  <string name="hide_videos_by_duration">依長度隱藏影片</string>
+  <string name="hide_videos_shorter_than">短於 %s</string>
+  <string name="hide_videos_longer_than">長於 %s</string>
+  <string name="hide_videos_by_duration_on">正在依長度隱藏影片</string>
+  <string name="hide_videos_by_duration_off">正在顯示任何長度的影片</string>
+  <string name="hide_videos_by_duration_desc">直播中與即將播出的影片、Shorts、合輯和播放清單一律顯示，沒有長度的影片也是。</string>
+  <string name="hide_videos_by_views">依觀看次數隱藏影片</string>
+  <string name="hide_videos_fewer_views">觀看次數少於 %s 次</string>
+  <string name="hide_videos_more_views">觀看次數多於 %s 次</string>
+  <string name="hide_videos_by_views_on">正在依觀看次數隱藏影片</string>
+  <string name="hide_videos_by_views_off">正在顯示任何觀看次數的影片</string>
+  <string name="hide_videos_by_views_desc">只讀取英文的觀看次數。直播中與即將播出的影片、Shorts、合輯和播放清單一律顯示，沒有觀看次數的影片也是。</string>
   <string name="hide_shorts_on">正在隱藏 Shorts</string>
   <string name="hide_shorts_off">正在顯示 Shorts</string>
   <string name="enable_hide_shorts_options">啟用隱藏 Shorts 的選項</string>
@@ -1296,6 +1308,9 @@
   <plurals name="hours">
         <item quantity="other">%s 小時</item>
     </plurals>
+  <plurals name="minutes">
+      <item quantity="other">%s 分鐘</item>
+  </plurals>
   <plurals name="seconds">
         <item quantity="other">%s 秒</item>
     </plurals>

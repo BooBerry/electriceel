@@ -674,6 +674,18 @@
   <string name="hide_old_videos_on">Skriti so videoposnetki, stari %s ali več</string>
   <string name="hide_old_videos_off">Prikazani so videoposnetki vseh starosti</string>
   <string name="hide_old_videos_period">Skrij videoposnetke, stare %s ali več</string>
+    <string name="hide_videos_by_duration">Skrij videoposnetke po trajanju</string>
+    <string name="hide_videos_shorter_than">Krajši od %s</string>
+    <string name="hide_videos_longer_than">Daljši od %s</string>
+    <string name="hide_videos_by_duration_on">Videoposnetki so skriti po trajanju</string>
+    <string name="hide_videos_by_duration_off">Prikazani so videoposnetki poljubnega trajanja</string>
+    <string name="hide_videos_by_duration_desc">Videoposnetki v živo in prihajajoči, Shorts, miksi in seznami predvajanja so vedno prikazani, prav tako videoposnetki brez trajanja.</string>
+    <string name="hide_videos_by_views">Skrij videoposnetke po številu ogledov</string>
+    <string name="hide_videos_fewer_views">Manj kot %s ogledov</string>
+    <string name="hide_videos_more_views">Več kot %s ogledov</string>
+    <string name="hide_videos_by_views_on">Videoposnetki so skriti po številu ogledov</string>
+    <string name="hide_videos_by_views_off">Prikazani so videoposnetki s poljubnim številom ogledov</string>
+    <string name="hide_videos_by_views_desc">Število ogledov bere samo v angleščini. Videoposnetki v živo in prihajajoči, Shorts, miksi in seznami predvajanja so vedno prikazani, prav tako videoposnetki brez števila ogledov.</string>
   <string name="hide_shorts_on">Shorts so skriti</string>
   <string name="hide_shorts_off">Shorts so prikazani</string>
   <string name="enable_hide_shorts_options">Omogoči možnosti skrivanja Shorts</string>
@@ -1393,6 +1405,12 @@
         <item quantity="two">%s uri</item>
         <item quantity="few">%s ure</item>
         <item quantity="other">%s ur</item>
+    </plurals>
+    <plurals name="minutes">
+        <item quantity="one">%s minuta</item>
+        <item quantity="two">%s minuti</item>
+        <item quantity="few">%s minute</item>
+        <item quantity="other">%s minut</item>
     </plurals>
     <plurals name="seconds">
         <item quantity="one">%s sekunda</item>

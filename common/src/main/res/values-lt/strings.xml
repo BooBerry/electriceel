@@ -585,6 +585,18 @@
     <string name="hide_old_videos_on">Slepiami vaizdo įrašai, kurių amžius %s ar daugiau</string>
     <string name="hide_old_videos_off">Rodomi bet kokio amžiaus vaizdo įrašai</string>
     <string name="hide_old_videos_period">Slėpti vaizdo įrašus, kurių amžius %s ar daugiau</string>
+    <string name="hide_videos_by_duration">Slėpti vaizdo įrašus pagal trukmę</string>
+    <string name="hide_videos_shorter_than">Trumpesni nei %s</string>
+    <string name="hide_videos_longer_than">Ilgesni nei %s</string>
+    <string name="hide_videos_by_duration_on">Vaizdo įrašai slepiami pagal trukmę</string>
+    <string name="hide_videos_by_duration_off">Rodomi bet kokios trukmės vaizdo įrašai</string>
+    <string name="hide_videos_by_duration_desc">Tiesioginiai ir būsimi vaizdo įrašai, Shorts, rinkiniai ir grojaraščiai visada rodomi, kaip ir vaizdo įrašai be trukmės.</string>
+    <string name="hide_videos_by_views">Slėpti vaizdo įrašus pagal peržiūrų skaičių</string>
+    <string name="hide_videos_fewer_views">Mažiau nei %s peržiūrų</string>
+    <string name="hide_videos_more_views">Daugiau nei %s peržiūrų</string>
+    <string name="hide_videos_by_views_on">Vaizdo įrašai slepiami pagal peržiūrų skaičių</string>
+    <string name="hide_videos_by_views_off">Rodomi vaizdo įrašai su bet kokiu peržiūrų skaičiumi</string>
+    <string name="hide_videos_by_views_desc">Peržiūrų skaičius skaitomas tik anglų kalba. Tiesioginiai ir būsimi vaizdo įrašai, Shorts, rinkiniai ir grojaraščiai visada rodomi, kaip ir vaizdo įrašai be peržiūrų skaičiaus.</string>
     <string name="hide_shorts_on">Shorts slepiami</string>
     <string name="hide_shorts_off">Shorts rodomi</string>
     <string name="enable_hide_shorts_options">Įjungti Shorts slėpimo parinktis</string>
@@ -1392,6 +1404,12 @@
         <item quantity="few">%s valandos</item>
         <item quantity="many">%s valandos</item>
         <item quantity="other">%s valandų</item>
+    </plurals>
+    <plurals name="minutes">
+        <item quantity="one">%s minutė</item>
+        <item quantity="few">%s minutės</item>
+        <item quantity="many">%s minutės</item>
+        <item quantity="other">%s minučių</item>
     </plurals>
     <plurals name="seconds">
         <item quantity="one">%s sekundė</item>

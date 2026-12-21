@@ -615,6 +615,18 @@
     <string name="hide_old_videos_on">%s లేదా అంతకంటే పాత వీడియోలు దాచబడుతున్నాయి</string>
     <string name="hide_old_videos_off">ఏ వయస్సు వీడియోలైనా చూపబడుతున్నాయి</string>
     <string name="hide_old_videos_period">%s లేదా అంతకంటే పాత వీడియోలను దాచండి</string>
+    <string name="hide_videos_by_duration">వ్యవధి ప్రకారం వీడియోలను దాచండి</string>
+    <string name="hide_videos_shorter_than">దీని కంటే చిన్నవి: %s</string>
+    <string name="hide_videos_longer_than">దీని కంటే పొడవైనవి: %s</string>
+    <string name="hide_videos_by_duration_on">వ్యవధి ప్రకారం వీడియోలు దాచబడుతున్నాయి</string>
+    <string name="hide_videos_by_duration_off">ఏ వ్యవధి వీడియోలైనా చూపబడుతున్నాయి</string>
+    <string name="hide_videos_by_duration_desc">లైవ్ మరియు రాబోయే వీడియోలు, షార్ట్స్, మిక్స్‌లు మరియు ప్లేజాబితాలు ఎల్లప్పుడూ చూపబడతాయి, వ్యవధి లేని వీడియోలు కూడా.</string>
+    <string name="hide_videos_by_views">వీక్షణల సంఖ్య ప్రకారం వీడియోలను దాచండి</string>
+    <string name="hide_videos_fewer_views">%s కంటే తక్కువ వీక్షణలు</string>
+    <string name="hide_videos_more_views">%s కంటే ఎక్కువ వీక్షణలు</string>
+    <string name="hide_videos_by_views_on">వీక్షణల సంఖ్య ప్రకారం వీడియోలు దాచబడుతున్నాయి</string>
+    <string name="hide_videos_by_views_off">ఎన్ని వీక్షణలు ఉన్న వీడియోలైనా చూపబడుతున్నాయి</string>
+    <string name="hide_videos_by_views_desc">వీక్షణల సంఖ్యను ఇంగ్లీష్‌లో మాత్రమే చదువుతుంది. లైవ్ మరియు రాబోయే వీడియోలు, షార్ట్స్, మిక్స్‌లు మరియు ప్లేజాబితాలు ఎల్లప్పుడూ చూపబడతాయి, వీక్షణల సంఖ్య లేని వీడియోలు కూడా.</string>
     <string name="hide_shorts_on">షార్ట్స్ దాచబడుతున్నాయి</string>
     <string name="hide_shorts_off">షార్ట్స్ చూపబడుతున్నాయి</string>
     <string name="enable_hide_shorts_options">షార్ట్స్‌ను దాచే ఎంపికలను ప్రారంభించండి</string>
@@ -1374,6 +1386,10 @@
     <plurals name="hours">
         <item quantity="one">%s గంట</item>
         <item quantity="other">%s గంటలు</item>
+    </plurals>
+    <plurals name="minutes">
+        <item quantity="one">%s నిమిషం</item>
+        <item quantity="other">%s నిమిషాలు</item>
     </plurals>
     <plurals name="seconds">
         <item quantity="one">%s సెకను</item>

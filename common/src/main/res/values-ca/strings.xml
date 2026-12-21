@@ -583,6 +583,18 @@
   <string name="hide_old_videos_on">S\'amaguen els vídeos de %s o més</string>
   <string name="hide_old_videos_off">Es mostren vídeos de qualsevol antiguitat</string>
   <string name="hide_old_videos_period">Amaga els vídeos de %s o més</string>
+  <string name="hide_videos_by_duration">Amaga els vídeos per durada</string>
+  <string name="hide_videos_shorter_than">Més curts que %s</string>
+  <string name="hide_videos_longer_than">Més llargs que %s</string>
+  <string name="hide_videos_by_duration_on">S\'amaguen els vídeos per durada</string>
+  <string name="hide_videos_by_duration_off">Es mostren vídeos de qualsevol durada</string>
+  <string name="hide_videos_by_duration_desc">Els vídeos en directe i propers, els Shorts, els mixos i les llistes de reproducció sempre es mostren, igual que els vídeos sense durada.</string>
+  <string name="hide_videos_by_views">Amaga els vídeos per nombre de visualitzacions</string>
+  <string name="hide_videos_fewer_views">Menys de %s visualitzacions</string>
+  <string name="hide_videos_more_views">Més de %s visualitzacions</string>
+  <string name="hide_videos_by_views_on">S\'amaguen els vídeos per nombre de visualitzacions</string>
+  <string name="hide_videos_by_views_off">Es mostren vídeos amb qualsevol nombre de visualitzacions</string>
+  <string name="hide_videos_by_views_desc">Només llegeix el nombre de visualitzacions en anglès. Els vídeos en directe i propers, els Shorts, els mixos i les llistes de reproducció sempre es mostren, igual que els vídeos sense nombre de visualitzacions.</string>
   <string name="hide_shorts_on">S\'amaguen els curts</string>
   <string name="hide_shorts_off">Es mostren els curts</string>
   <string name="enable_hide_shorts_options">Activa les opcions per amagar els curts</string>
@@ -1306,6 +1318,10 @@
         <item quantity="one">%s hora</item>
         <item quantity="other">%s hores</item>
     </plurals>
+  <plurals name="minutes">
+      <item quantity="one">%s minut</item>
+      <item quantity="other">%s minuts</item>
+  </plurals>
   <plurals name="seconds">
         <item quantity="one">%s segon</item>
         <item quantity="other">%s segons</item>

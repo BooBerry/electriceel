@@ -592,6 +592,18 @@
   <string name="hide_old_videos_on">Vidéos de plus de %s masquées</string>
   <string name="hide_old_videos_off">Vidéos de tout âge affichées</string>
   <string name="hide_old_videos_period">Masquer les vidéos de plus de %s</string>
+  <string name="hide_videos_by_duration">Masquer les vidéos selon leur durée</string>
+  <string name="hide_videos_shorter_than">Plus courtes que %s</string>
+  <string name="hide_videos_longer_than">Plus longues que %s</string>
+  <string name="hide_videos_by_duration_on">Vidéos masquées selon leur durée</string>
+  <string name="hide_videos_by_duration_off">Vidéos de toute durée affichées</string>
+  <string name="hide_videos_by_duration_desc">Les vidéos en direct et à venir, les Shorts, les mix et les playlists sont toujours affichés, tout comme les vidéos sans durée.</string>
+  <string name="hide_videos_by_views">Masquer les vidéos selon leur nombre de vues</string>
+  <string name="hide_videos_fewer_views">Moins de %s vues</string>
+  <string name="hide_videos_more_views">Plus de %s vues</string>
+  <string name="hide_videos_by_views_on">Vidéos masquées selon leur nombre de vues</string>
+  <string name="hide_videos_by_views_off">Vidéos affichées quel que soit leur nombre de vues</string>
+  <string name="hide_videos_by_views_desc">Ne lit le nombre de vues qu\'en anglais. Les vidéos en direct et à venir, les Shorts, les mix et les playlists sont toujours affichés, tout comme les vidéos sans nombre de vues.</string>
   <string name="hide_shorts_on">Shorts masqués</string>
   <string name="hide_shorts_off">Shorts affichés</string>
   <string name="enable_hide_shorts_options">Activer les options de masquage des shorts</string>
@@ -1307,6 +1319,10 @@
         <item quantity="one">%s heure</item>
         <item quantity="other">%s heures</item>
     </plurals>
+  <plurals name="minutes">
+      <item quantity="one">%s minute</item>
+      <item quantity="other">%s minutes</item>
+  </plurals>
   <plurals name="seconds">
         <item quantity="one">%s seconde</item>
         <item quantity="other">%s secondes</item>

@@ -619,6 +619,18 @@
     <string name="hide_old_videos_on">Skrývajú sa videá staré %s a viac</string>
     <string name="hide_old_videos_off">Zobrazujú sa videá akéhokoľvek veku</string>
     <string name="hide_old_videos_period">Skryť videá staré %s a viac</string>
+    <string name="hide_videos_by_duration">Skryť videá podľa dĺžky</string>
+    <string name="hide_videos_shorter_than">Kratšie ako %s</string>
+    <string name="hide_videos_longer_than">Dlhšie ako %s</string>
+    <string name="hide_videos_by_duration_on">Skrývajú sa videá podľa dĺžky</string>
+    <string name="hide_videos_by_duration_off">Zobrazujú sa videá akejkoľvek dĺžky</string>
+    <string name="hide_videos_by_duration_desc">Živé a nadchádzajúce videá, Shorts, mixy a playlisty sa zobrazujú vždy, rovnako ako videá bez dĺžky.</string>
+    <string name="hide_videos_by_views">Skryť videá podľa počtu zhliadnutí</string>
+    <string name="hide_videos_fewer_views">Menej ako %s zhliadnutí</string>
+    <string name="hide_videos_more_views">Viac ako %s zhliadnutí</string>
+    <string name="hide_videos_by_views_on">Skrývajú sa videá podľa počtu zhliadnutí</string>
+    <string name="hide_videos_by_views_off">Zobrazujú sa videá s akýmkoľvek počtom zhliadnutí</string>
+    <string name="hide_videos_by_views_desc">Počty zhliadnutí číta len v angličtine. Živé a nadchádzajúce videá, Shorts, mixy a playlisty sa zobrazujú vždy, rovnako ako videá bez počtu zhliadnutí.</string>
     <string name="hide_shorts_on">Shorts sú skryté</string>
     <string name="hide_shorts_off">Shorts sú zobrazené</string>
     <string name="enable_hide_shorts_options">Povoliť možnosti skrytia Shorts</string>
@@ -1328,6 +1340,12 @@
         <item quantity="few">%s hodiny</item>
         <item quantity="many">%s hodiny</item>
         <item quantity="other">%s hodín</item>
+    </plurals>
+    <plurals name="minutes">
+        <item quantity="one">%s minúta</item>
+        <item quantity="few">%s minúty</item>
+        <item quantity="many">%s minúty</item>
+        <item quantity="other">%s minút</item>
     </plurals>
     <plurals name="seconds">
         <item quantity="one">%s sekunda</item>

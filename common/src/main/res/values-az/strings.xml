@@ -614,6 +614,18 @@
     <string name="hide_old_videos_on">Yaşı ən azı %s olan videolar gizlədilir</string>
     <string name="hide_old_videos_off">İstənilən yaşda videolar göstərilir</string>
     <string name="hide_old_videos_period">Yaşı ən azı %s olan videoları gizlət</string>
+    <string name="hide_videos_by_duration">Videoları müddətə görə gizlət</string>
+    <string name="hide_videos_shorter_than">Bundan qısa: %s</string>
+    <string name="hide_videos_longer_than">Bundan uzun: %s</string>
+    <string name="hide_videos_by_duration_on">Videolar müddətə görə gizlədilir</string>
+    <string name="hide_videos_by_duration_off">İstənilən müddətdə videolar göstərilir</string>
+    <string name="hide_videos_by_duration_desc">Canlı və qarşıdakı videolar, Shorts, mikslər və pleylistlər, eləcə də müddəti olmayan videolar həmişə göstərilir.</string>
+    <string name="hide_videos_by_views">Videoları baxış sayına görə gizlət</string>
+    <string name="hide_videos_fewer_views">%s baxışdan az</string>
+    <string name="hide_videos_more_views">%s baxışdan çox</string>
+    <string name="hide_videos_by_views_on">Videolar baxış sayına görə gizlədilir</string>
+    <string name="hide_videos_by_views_off">İstənilən baxış sayında videolar göstərilir</string>
+    <string name="hide_videos_by_views_desc">Baxış sayları yalnız ingilis dilində oxunur. Canlı və qarşıdakı videolar, Shorts, mikslər və pleylistlər, eləcə də baxış sayı olmayan videolar həmişə göstərilir.</string>
     <string name="hide_shorts_on">Shorts gizlədilir</string>
     <string name="hide_shorts_off">Shorts göstərilir</string>
     <string name="enable_hide_shorts_options">Shorts gizlətmə seçimlərini aktiv et</string>
@@ -1376,6 +1388,10 @@
     <plurals name="hours">
         <item quantity="one">%s saat</item>
         <item quantity="other">%s saat</item>
+    </plurals>
+    <plurals name="minutes">
+        <item quantity="one">%s dəqiqə</item>
+        <item quantity="other">%s dəqiqə</item>
     </plurals>
     <plurals name="seconds">
         <item quantity="one">%s saniyə</item>

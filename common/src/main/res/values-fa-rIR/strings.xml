@@ -573,6 +573,18 @@
   <string name="hide_old_videos_on">ویدیوهایی با عمر %s یا بیشتر پنهان می‌شوند</string>
   <string name="hide_old_videos_off">ویدیوهای هر عمری نشان داده می‌شوند</string>
   <string name="hide_old_videos_period">پنهان کردن ویدیوهایی با عمر %s یا بیشتر</string>
+  <string name="hide_videos_by_duration">پنهان کردن ویدیوها بر اساس مدت</string>
+  <string name="hide_videos_shorter_than">کوتاه‌تر از %s</string>
+  <string name="hide_videos_longer_than">طولانی‌تر از %s</string>
+  <string name="hide_videos_by_duration_on">ویدیوها بر اساس مدت پنهان می‌شوند</string>
+  <string name="hide_videos_by_duration_off">ویدیوهای هر مدتی نشان داده می‌شوند</string>
+  <string name="hide_videos_by_duration_desc">ویدیوهای زنده و آینده، کوته ویدیوها، میکس‌ها و فهرست‌های پخش همیشه نشان داده می‌شوند، همین‌طور ویدیوهای بدون مدت.</string>
+  <string name="hide_videos_by_views">پنهان کردن ویدیوها بر اساس تعداد بازدید</string>
+  <string name="hide_videos_fewer_views">کمتر از %s بازدید</string>
+  <string name="hide_videos_more_views">بیشتر از %s بازدید</string>
+  <string name="hide_videos_by_views_on">ویدیوها بر اساس تعداد بازدید پنهان می‌شوند</string>
+  <string name="hide_videos_by_views_off">ویدیوهای با هر تعداد بازدیدی نشان داده می‌شوند</string>
+  <string name="hide_videos_by_views_desc">تعداد بازدیدها فقط به انگلیسی خوانده می‌شود. ویدیوهای زنده و آینده، کوته ویدیوها، میکس‌ها و فهرست‌های پخش همیشه نشان داده می‌شوند، همین‌طور ویدیوهای بدون تعداد بازدید.</string>
   <string name="hide_shorts_on">کوته ویدیوها پنهان می‌شوند</string>
   <string name="hide_shorts_off">کوته ویدیوها نشان داده می‌شوند</string>
   <string name="enable_hide_shorts_options">فعال کردن گزینه‌های پنهان کردن کوته ویدیوها</string>
@@ -1307,6 +1319,10 @@
         <item quantity="one">%s ساعت</item>
         <item quantity="other">%s ساعت</item>
     </plurals>
+  <plurals name="minutes">
+      <item quantity="one">%s دقیقه</item>
+      <item quantity="other">%s دقیقه</item>
+  </plurals>
   <plurals name="seconds">
         <item quantity="one">%s ثانیه</item>
         <item quantity="other">%s ثانیه</item>

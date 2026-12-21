@@ -603,6 +603,18 @@
   <string name="hide_old_videos_on">Menyembunyikan video berusia %s atau lebih</string>
   <string name="hide_old_videos_off">Menampilkan video dari segala usia</string>
   <string name="hide_old_videos_period">Sembunyikan video berusia %s atau lebih</string>
+  <string name="hide_videos_by_duration">Sembunyikan video berdasarkan durasi</string>
+  <string name="hide_videos_shorter_than">Lebih pendek dari %s</string>
+  <string name="hide_videos_longer_than">Lebih panjang dari %s</string>
+  <string name="hide_videos_by_duration_on">Menyembunyikan video berdasarkan durasi</string>
+  <string name="hide_videos_by_duration_off">Menampilkan video dengan durasi apa pun</string>
+  <string name="hide_videos_by_duration_desc">Video live dan yang akan datang, Shorts, mix, dan playlist selalu ditampilkan, begitu juga video tanpa durasi.</string>
+  <string name="hide_videos_by_views">Sembunyikan video berdasarkan jumlah ditonton</string>
+  <string name="hide_videos_fewer_views">Kurang dari %s kali ditonton</string>
+  <string name="hide_videos_more_views">Lebih dari %s kali ditonton</string>
+  <string name="hide_videos_by_views_on">Menyembunyikan video berdasarkan jumlah ditonton</string>
+  <string name="hide_videos_by_views_off">Menampilkan video dengan jumlah ditonton berapa pun</string>
+  <string name="hide_videos_by_views_desc">Hanya membaca jumlah ditonton dalam bahasa Inggris. Video live dan yang akan datang, Shorts, mix, dan playlist selalu ditampilkan, begitu juga video tanpa jumlah ditonton.</string>
   <string name="hide_shorts_on">Menyembunyikan Shorts</string>
   <string name="hide_shorts_off">Menampilkan Shorts</string>
   <string name="enable_hide_shorts_options">Aktifkan opsi sembunyikan Shorts</string>
@@ -1296,6 +1308,9 @@
   <plurals name="hours">
         <item quantity="other">%s jam</item>
     </plurals>
+  <plurals name="minutes">
+      <item quantity="other">%s menit</item>
+  </plurals>
   <plurals name="seconds">
         <item quantity="other">%s detik</item>
     </plurals>

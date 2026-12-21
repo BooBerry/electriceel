@@ -36,12 +36,14 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.common.DataChangeBase.OnDataC
 import com.liskovsoft.smartyoutubetv2.common.prefs.AiSListFilterData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.ChannelGroupFilterData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.CollaborationsData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.DurationData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.HideContentData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.OldVideosData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.OpenedVideosData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.StreamedData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.ViewsData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.WatchLaterData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.tv.R;
@@ -213,6 +215,8 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
         mainUIData.setOnChange(this);
 
         OldVideosData.instance(getContext()).setOnChange(mOnQuickToggleChange);
+        DurationData.instance(getContext()).setOnChange(mOnQuickToggleChange);
+        ViewsData.instance(getContext()).setOnChange(mOnQuickToggleChange);
         HideContentData.instance(getContext()).setOnChange(mOnQuickToggleChange);
         WatchLaterData.instance(getContext()).setOnChange(mOnQuickToggleChange);
         AiSListFilterData.instance(getContext()).setOnChange(mOnQuickToggleChange);

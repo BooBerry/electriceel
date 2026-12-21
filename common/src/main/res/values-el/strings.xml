@@ -570,6 +570,18 @@
   <string name="hide_old_videos_on">Απόκρυψη βίντεο ηλικίας %s ή περισσότερο</string>
   <string name="hide_old_videos_off">Εμφάνιση βίντεο κάθε ηλικίας</string>
   <string name="hide_old_videos_period">Απόκρυψη βίντεο ηλικίας %s ή περισσότερο</string>
+  <string name="hide_videos_by_duration">Απόκρυψη βίντεο κατά διάρκεια</string>
+  <string name="hide_videos_shorter_than">Μικρότερα από %s</string>
+  <string name="hide_videos_longer_than">Μεγαλύτερα από %s</string>
+  <string name="hide_videos_by_duration_on">Γίνεται απόκρυψη βίντεο κατά διάρκεια</string>
+  <string name="hide_videos_by_duration_off">Εμφάνιση βίντεο κάθε διάρκειας</string>
+  <string name="hide_videos_by_duration_desc">Τα ζωντανά και τα επερχόμενα βίντεο, τα Shorts, οι μίξεις και οι λίστες αναπαραγωγής εμφανίζονται πάντα, όπως και τα βίντεο χωρίς διάρκεια.</string>
+  <string name="hide_videos_by_views">Απόκρυψη βίντεο κατά πλήθος προβολών</string>
+  <string name="hide_videos_fewer_views">Λιγότερες από %s προβολές</string>
+  <string name="hide_videos_more_views">Περισσότερες από %s προβολές</string>
+  <string name="hide_videos_by_views_on">Γίνεται απόκρυψη βίντεο κατά πλήθος προβολών</string>
+  <string name="hide_videos_by_views_off">Εμφάνιση βίντεο με οποιοδήποτε πλήθος προβολών</string>
+  <string name="hide_videos_by_views_desc">Διαβάζει το πλήθος προβολών μόνο στα αγγλικά. Τα ζωντανά και τα επερχόμενα βίντεο, τα Shorts, οι μίξεις και οι λίστες αναπαραγωγής εμφανίζονται πάντα, όπως και τα βίντεο χωρίς πλήθος προβολών.</string>
   <string name="hide_shorts_on">Απόκρυψη Shorts</string>
   <string name="hide_shorts_off">Εμφάνιση Shorts</string>
   <string name="enable_hide_shorts_options">Ενεργοποίηση επιλογών απόκρυψης Shorts</string>
@@ -1307,6 +1319,10 @@
         <item quantity="one">%s ώρα</item>
         <item quantity="other">%s ώρες</item>
     </plurals>
+  <plurals name="minutes">
+      <item quantity="one">%s λεπτό</item>
+      <item quantity="other">%s λεπτά</item>
+  </plurals>
   <plurals name="seconds">
         <item quantity="one">%s δευτερόλεπτο</item>
         <item quantity="other">%s δευτερόλεπτα</item>

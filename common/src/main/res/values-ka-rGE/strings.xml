@@ -617,6 +617,18 @@
   <string name="hide_old_videos_on">იმალება %s და მეტი ხნის ვიდეოები</string>
   <string name="hide_old_videos_off">ჩანს ნებისმიერი ასაკის ვიდეოები</string>
   <string name="hide_old_videos_period">%s და მეტი ხნის ვიდეოების დამალვა</string>
+  <string name="hide_videos_by_duration">ვიდეოების დამალვა ხანგრძლივობის მიხედვით</string>
+  <string name="hide_videos_shorter_than">უფრო მოკლე, ვიდრე %s</string>
+  <string name="hide_videos_longer_than">უფრო გრძელი, ვიდრე %s</string>
+  <string name="hide_videos_by_duration_on">ვიდეოები იმალება ხანგრძლივობის მიხედვით</string>
+  <string name="hide_videos_by_duration_off">ჩანს ნებისმიერი ხანგრძლივობის ვიდეოები</string>
+  <string name="hide_videos_by_duration_desc">პირდაპირი და მოსალოდნელი ვიდეოები, Shorts, მიქსები და ფლეილისტები ყოველთვის ჩანს, ისევე როგორც ვიდეოები ხანგრძლივობის გარეშე.</string>
+  <string name="hide_videos_by_views">ვიდეოების დამალვა ნახვების რაოდენობის მიხედვით</string>
+  <string name="hide_videos_fewer_views">%s ნახვაზე ნაკლები</string>
+  <string name="hide_videos_more_views">%s ნახვაზე მეტი</string>
+  <string name="hide_videos_by_views_on">ვიდეოები იმალება ნახვების რაოდენობის მიხედვით</string>
+  <string name="hide_videos_by_views_off">ჩანს ნახვების ნებისმიერი რაოდენობის ვიდეოები</string>
+  <string name="hide_videos_by_views_desc">ნახვების რაოდენობას კითხულობს მხოლოდ ინგლისურად. პირდაპირი და მოსალოდნელი ვიდეოები, Shorts, მიქსები და ფლეილისტები ყოველთვის ჩანს, ისევე როგორც ვიდეოები ნახვების რაოდენობის გარეშე.</string>
   <string name="hide_shorts_on">Shorts იმალება</string>
   <string name="hide_shorts_off">Shorts ჩანს</string>
   <string name="enable_hide_shorts_options">Shorts-ის დამალვის პარამეტრების ჩართვა</string>
@@ -1314,6 +1326,10 @@
         <item quantity="one">%s საათი</item>
         <item quantity="other">%s საათი</item>
     </plurals>
+  <plurals name="minutes">
+      <item quantity="one">%s წუთი</item>
+      <item quantity="other">%s წუთი</item>
+  </plurals>
   <string name="header_blocked_ai_channels">დაბლოკილი AI არხები</string>
   <string name="blocked_ai_channels_message">არხები, რომელთა ვიდეოებიც AiSList-მა დამალა თქვენი არხებიდან აპის გაშვების შემდეგ, და არა მთელი სია</string>
   <string name="blocked_channel_not_found">YouTube-ზე ვერ მოიძებნა</string>

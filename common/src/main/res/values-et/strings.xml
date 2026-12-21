@@ -602,6 +602,18 @@
   <string name="hide_old_videos_on">Peidetakse videod vanusega %s või rohkem</string>
   <string name="hide_old_videos_off">Näidatakse igas vanuses videoid</string>
   <string name="hide_old_videos_period">Peida videod vanusega %s või rohkem</string>
+  <string name="hide_videos_by_duration">Peida videod pikkuse järgi</string>
+  <string name="hide_videos_shorter_than">Lühemad kui %s</string>
+  <string name="hide_videos_longer_than">Pikemad kui %s</string>
+  <string name="hide_videos_by_duration_on">Videod peidetakse pikkuse järgi</string>
+  <string name="hide_videos_by_duration_off">Näidatakse igas pikkuses videoid</string>
+  <string name="hide_videos_by_duration_desc">Otse- ja tulevased videod, lühivideod, miksid ja esitusloendid on alati nähtaval, samuti videod, millel pole pikkust.</string>
+  <string name="hide_videos_by_views">Peida videod vaatamiste arvu järgi</string>
+  <string name="hide_videos_fewer_views">Alla %s vaatamise</string>
+  <string name="hide_videos_more_views">Üle %s vaatamise</string>
+  <string name="hide_videos_by_views_on">Videod peidetakse vaatamiste arvu järgi</string>
+  <string name="hide_videos_by_views_off">Näidatakse mis tahes vaatamiste arvuga videoid</string>
+  <string name="hide_videos_by_views_desc">Loeb vaatamiste arvu ainult inglise keeles. Otse- ja tulevased videod, lühivideod, miksid ja esitusloendid on alati nähtaval, samuti videod, millel pole vaatamiste arvu.</string>
   <string name="hide_shorts_on">Lühivideod peidetakse</string>
   <string name="hide_shorts_off">Lühivideod kuvatakse</string>
   <string name="enable_hide_shorts_options">Luba lühivideote peitmise valikud</string>
@@ -1307,6 +1319,10 @@
         <item quantity="one">%s tund</item>
         <item quantity="other">%s tundi</item>
     </plurals>
+  <plurals name="minutes">
+      <item quantity="one">%s minut</item>
+      <item quantity="other">%s minutit</item>
+  </plurals>
   <plurals name="seconds">
         <item quantity="one">%s sekund</item>
         <item quantity="other">%s sekundit</item>

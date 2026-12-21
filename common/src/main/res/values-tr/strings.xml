@@ -614,6 +614,18 @@
     <string name="hide_old_videos_on">Yaşı en az %s olan videolar gizleniyor</string>
     <string name="hide_old_videos_off">Her yaştan video gösteriliyor</string>
     <string name="hide_old_videos_period">Yaşı en az %s olan videoları gizle</string>
+    <string name="hide_videos_by_duration">Videoları süreye göre gizle</string>
+    <string name="hide_videos_shorter_than">Şundan kısa: %s</string>
+    <string name="hide_videos_longer_than">Şundan uzun: %s</string>
+    <string name="hide_videos_by_duration_on">Videolar süreye göre gizleniyor</string>
+    <string name="hide_videos_by_duration_off">Her süredeki videolar gösteriliyor</string>
+    <string name="hide_videos_by_duration_desc">Canlı ve yaklaşan videolar, Shorts, karışık listeler ve oynatma listeleri her zaman gösterilir; süresi olmayan videolar da öyle.</string>
+    <string name="hide_videos_by_views">Videoları görüntüleme sayısına göre gizle</string>
+    <string name="hide_videos_fewer_views">%s görüntülemeden az</string>
+    <string name="hide_videos_more_views">%s görüntülemeden fazla</string>
+    <string name="hide_videos_by_views_on">Videolar görüntüleme sayısına göre gizleniyor</string>
+    <string name="hide_videos_by_views_off">Her görüntüleme sayısındaki videolar gösteriliyor</string>
+    <string name="hide_videos_by_views_desc">Görüntüleme sayılarını yalnızca İngilizce okur. Canlı ve yaklaşan videolar, Shorts, karışık listeler ve oynatma listeleri her zaman gösterilir; görüntüleme sayısı olmayan videolar da öyle.</string>
     <string name="hide_shorts_on">Shorts gizleniyor</string>
     <string name="hide_shorts_off">Shorts gösteriliyor</string>
     <string name="enable_hide_shorts_options">Shorts gizleme seçeneklerini etkinleştir</string>
@@ -1306,6 +1318,10 @@
     <plurals name="hours">
         <item quantity="one">%s saat</item>
         <item quantity="other">%s saat</item>
+    </plurals>
+    <plurals name="minutes">
+        <item quantity="one">%s dakika</item>
+        <item quantity="other">%s dakika</item>
     </plurals>
     <plurals name="seconds">
         <item quantity="one">%s saniye</item>

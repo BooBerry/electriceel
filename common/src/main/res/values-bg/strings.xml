@@ -595,6 +595,18 @@
   <string name="hide_old_videos_on">Скриват се видеоклипове на възраст %s или повече</string>
   <string name="hide_old_videos_off">Показват се видеоклипове на всякаква възраст</string>
   <string name="hide_old_videos_period">Скриване на видеоклипове на възраст %s или повече</string>
+  <string name="hide_videos_by_duration">Скриване на видеоклипове по продължителност</string>
+  <string name="hide_videos_shorter_than">По-кратки от %s</string>
+  <string name="hide_videos_longer_than">По-дълги от %s</string>
+  <string name="hide_videos_by_duration_on">Скриват се видеоклипове по продължителност</string>
+  <string name="hide_videos_by_duration_off">Показват се видеоклипове с всякаква продължителност</string>
+  <string name="hide_videos_by_duration_desc">Видеоклиповете на живо и предстоящите, кратките видеа, миксовете и плейлистите винаги се показват, както и видеоклиповете без продължителност.</string>
+  <string name="hide_videos_by_views">Скриване на видеоклипове по брой преглеждания</string>
+  <string name="hide_videos_fewer_views">По-малко от %s преглеждания</string>
+  <string name="hide_videos_more_views">Повече от %s преглеждания</string>
+  <string name="hide_videos_by_views_on">Скриват се видеоклипове по брой преглеждания</string>
+  <string name="hide_videos_by_views_off">Показват се видеоклипове с всякакъв брой преглеждания</string>
+  <string name="hide_videos_by_views_desc">Броят преглеждания се чете само на английски. Видеоклиповете на живо и предстоящите, кратките видеа, миксовете и плейлистите винаги се показват, както и видеоклиповете без брой преглеждания.</string>
   <string name="hide_shorts_on">Кратките видеа се скриват</string>
   <string name="hide_shorts_off">Кратките видеа се показват</string>
   <string name="enable_hide_shorts_options">Включване на опциите за скриване на кратки видеа</string>
@@ -1307,6 +1319,10 @@
         <item quantity="one">%s час</item>
         <item quantity="other">%s часа</item>
     </plurals>
+  <plurals name="minutes">
+      <item quantity="one">%s минута</item>
+      <item quantity="other">%s минути</item>
+  </plurals>
   <plurals name="seconds">
         <item quantity="one">%s секунда</item>
         <item quantity="other">%s секунди</item>

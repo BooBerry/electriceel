@@ -652,6 +652,18 @@
     <string name="hide_old_videos_on">Hiding videos older than %s</string>
     <string name="hide_old_videos_off">Showing videos of any age</string>
     <string name="hide_old_videos_period">Hide videos older than %s</string>
+    <string name="hide_videos_by_duration">Hide videos by duration</string>
+    <string name="hide_videos_shorter_than">Shorter than %s</string>
+    <string name="hide_videos_longer_than">Longer than %s</string>
+    <string name="hide_videos_by_duration_on">Hiding videos by duration</string>
+    <string name="hide_videos_by_duration_off">Showing videos of any duration</string>
+    <string name="hide_videos_by_duration_desc">Live and upcoming videos, Shorts, mixes and playlists are always shown, as are videos without a duration.</string>
+    <string name="hide_videos_by_views">Hide videos by view count</string>
+    <string name="hide_videos_fewer_views">Fewer than %s views</string>
+    <string name="hide_videos_more_views">More than %s views</string>
+    <string name="hide_videos_by_views_on">Hiding videos by view count</string>
+    <string name="hide_videos_by_views_off">Showing videos of any view count</string>
+    <string name="hide_videos_by_views_desc">Reads view counts in English only. Live and upcoming videos, Shorts, mixes and playlists are always shown, as are videos without a view count.</string>
     <string name="hide_shorts_on">Hiding Shorts</string>
     <string name="hide_shorts_off">Showing Shorts</string>
     <string name="enable_hide_shorts_options">Enable hide shorts options</string>
@@ -1361,6 +1373,10 @@
     <plurals name="hours">
         <item quantity="one">%s hour</item>
         <item quantity="other">%s hours</item>
+    </plurals>
+    <plurals name="minutes">
+        <item quantity="one">%s minute</item>
+        <item quantity="other">%s minutes</item>
     </plurals>
     <string name="header_blocked_ai_channels">Blocked AI Channels</string>
     <string name="blocked_ai_channels_message">Channels whose videos AiSList hid from your feeds since the app started, not the whole list</string>

@@ -611,6 +611,18 @@
     <string name="hide_old_videos_on">%s 以上前の動画を非表示中</string>
     <string name="hide_old_videos_off">すべての期間の動画を表示中</string>
     <string name="hide_old_videos_period">%s 以上前の動画を非表示</string>
+    <string name="hide_videos_by_duration">再生時間で動画を非表示</string>
+    <string name="hide_videos_shorter_than">%sより短い</string>
+    <string name="hide_videos_longer_than">%sより長い</string>
+    <string name="hide_videos_by_duration_on">再生時間で動画を非表示中</string>
+    <string name="hide_videos_by_duration_off">すべての長さの動画を表示中</string>
+    <string name="hide_videos_by_duration_desc">ライブ配信中と配信予定の動画、ショート、ミックス、再生リストは常に表示されます。再生時間のない動画も同様です。</string>
+    <string name="hide_videos_by_views">視聴回数で動画を非表示</string>
+    <string name="hide_videos_fewer_views">視聴回数 %s 回未満</string>
+    <string name="hide_videos_more_views">視聴回数 %s 回超</string>
+    <string name="hide_videos_by_views_on">視聴回数で動画を非表示中</string>
+    <string name="hide_videos_by_views_off">すべての視聴回数の動画を表示中</string>
+    <string name="hide_videos_by_views_desc">視聴回数は英語のみ読み取ります。ライブ配信中と配信予定の動画、ショート、ミックス、再生リストは常に表示されます。視聴回数のない動画も同様です。</string>
     <string name="hide_shorts_on">ショートを非表示中</string>
     <string name="hide_shorts_off">ショートを表示中</string>
     <string name="enable_hide_shorts_options">ショートの非表示オプションを有効にする</string>
@@ -1295,6 +1307,9 @@
     </plurals>
     <plurals name="hours">
         <item quantity="other">%s 時間</item>
+    </plurals>
+    <plurals name="minutes">
+        <item quantity="other">%s 分</item>
     </plurals>
     <plurals name="seconds">
         <item quantity="other">%s 秒</item>

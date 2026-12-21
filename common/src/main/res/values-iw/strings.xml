@@ -620,6 +620,18 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="hide_old_videos_on">מוסתרים סרטונים בני %s ומעלה</string>
     <string name="hide_old_videos_off">מוצגים סרטונים בכל גיל</string>
     <string name="hide_old_videos_period">הסתרת סרטונים בני %s ומעלה</string>
+    <string name="hide_videos_by_duration">הסתרת סרטונים לפי משך</string>
+    <string name="hide_videos_shorter_than">קצרים מ-%s</string>
+    <string name="hide_videos_longer_than">ארוכים מ-%s</string>
+    <string name="hide_videos_by_duration_on">מוסתרים סרטונים לפי משך</string>
+    <string name="hide_videos_by_duration_off">מוצגים סרטונים בכל משך</string>
+    <string name="hide_videos_by_duration_desc">סרטונים בשידור חי ושיעלו בקרוב, Shorts, מיקסים ופלייליסטים מוצגים תמיד, וכך גם סרטונים בלי משך.</string>
+    <string name="hide_videos_by_views">הסתרת סרטונים לפי מספר צפיות</string>
+    <string name="hide_videos_fewer_views">פחות מ-%s צפיות</string>
+    <string name="hide_videos_more_views">יותר מ-%s צפיות</string>
+    <string name="hide_videos_by_views_on">מוסתרים סרטונים לפי מספר צפיות</string>
+    <string name="hide_videos_by_views_off">מוצגים סרטונים בכל מספר צפיות</string>
+    <string name="hide_videos_by_views_desc">קורא את מספר הצפיות באנגלית בלבד. סרטונים בשידור חי ושיעלו בקרוב, Shorts, מיקסים ופלייליסטים מוצגים תמיד, וכך גם סרטונים בלי מספר צפיות.</string>
     <string name="hide_shorts_on">ה-Shorts מוסתרים</string>
     <string name="hide_shorts_off">ה-Shorts מוצגים</string>
     <string name="enable_hide_shorts_options">הפעלת אפשרויות הסתרת Shorts</string>
@@ -1321,6 +1333,11 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
         <item quantity="one">שעה אחת</item>
         <item quantity="two">שעתיים</item>
         <item quantity="other">%s שעות</item>
+    </plurals>
+    <plurals name="minutes">
+        <item quantity="one">דקה אחת</item>
+        <item quantity="two">שתי דקות</item>
+        <item quantity="other">%s דקות</item>
     </plurals>
     <plurals name="seconds">
         <item quantity="one">שנייה אחת</item>

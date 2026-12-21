@@ -578,6 +578,18 @@
   <string name="hide_old_videos_on">Skjuler videoer ældre end %s</string>
   <string name="hide_old_videos_off">Viser videoer af alle aldre</string>
   <string name="hide_old_videos_period">Skjul videoer ældre end %s</string>
+  <string name="hide_videos_by_duration">Skjul videoer efter længde</string>
+  <string name="hide_videos_shorter_than">Kortere end %s</string>
+  <string name="hide_videos_longer_than">Længere end %s</string>
+  <string name="hide_videos_by_duration_on">Skjuler videoer efter længde</string>
+  <string name="hide_videos_by_duration_off">Viser videoer af enhver længde</string>
+  <string name="hide_videos_by_duration_desc">Live- og kommende videoer, Shorts, mix og playlister vises altid, ligesom videoer uden længde.</string>
+  <string name="hide_videos_by_views">Skjul videoer efter antal visninger</string>
+  <string name="hide_videos_fewer_views">Færre end %s visninger</string>
+  <string name="hide_videos_more_views">Flere end %s visninger</string>
+  <string name="hide_videos_by_views_on">Skjuler videoer efter antal visninger</string>
+  <string name="hide_videos_by_views_off">Viser videoer med ethvert antal visninger</string>
+  <string name="hide_videos_by_views_desc">Læser kun antal visninger på engelsk. Live- og kommende videoer, Shorts, mix og playlister vises altid, ligesom videoer uden antal visninger.</string>
   <string name="hide_shorts_on">Skjuler Shorts</string>
   <string name="hide_shorts_off">Viser Shorts</string>
   <string name="enable_hide_shorts_options">Aktivér indstillinger for at skjule Shorts</string>
@@ -1307,6 +1319,10 @@
         <item quantity="one">%s time</item>
         <item quantity="other">%s timer</item>
     </plurals>
+  <plurals name="minutes">
+      <item quantity="one">%s minut</item>
+      <item quantity="other">%s minutter</item>
+  </plurals>
   <plurals name="seconds">
         <item quantity="one">%s sekund</item>
         <item quantity="other">%s sekunder</item>

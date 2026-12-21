@@ -586,6 +586,18 @@
   <string name="hide_old_videos_on">Ocultando vídeos de más de %s</string>
   <string name="hide_old_videos_off">Mostrando vídeos de cualquier antigüedad</string>
   <string name="hide_old_videos_period">Ocultar vídeos de más de %s</string>
+  <string name="hide_videos_by_duration">Ocultar vídeos por duración</string>
+  <string name="hide_videos_shorter_than">Más cortos de %s</string>
+  <string name="hide_videos_longer_than">Más largos de %s</string>
+  <string name="hide_videos_by_duration_on">Ocultando vídeos por duración</string>
+  <string name="hide_videos_by_duration_off">Mostrando vídeos de cualquier duración</string>
+  <string name="hide_videos_by_duration_desc">Los vídeos en vivo y próximos, los Shorts, los mixes y las listas de reproducción siempre se muestran, al igual que los vídeos sin duración.</string>
+  <string name="hide_videos_by_views">Ocultar vídeos por número de visualizaciones</string>
+  <string name="hide_videos_fewer_views">Menos de %s visualizaciones</string>
+  <string name="hide_videos_more_views">Más de %s visualizaciones</string>
+  <string name="hide_videos_by_views_on">Ocultando vídeos por número de visualizaciones</string>
+  <string name="hide_videos_by_views_off">Mostrando vídeos con cualquier número de visualizaciones</string>
+  <string name="hide_videos_by_views_desc">Solo lee el número de visualizaciones en inglés. Los vídeos en vivo y próximos, los Shorts, los mixes y las listas de reproducción siempre se muestran, al igual que los vídeos sin número de visualizaciones.</string>
   <string name="hide_shorts_on">Ocultando Shorts</string>
   <string name="hide_shorts_off">Mostrando Shorts</string>
   <string name="enable_hide_shorts_options">Activar opciones para ocultar Shorts</string>
@@ -1377,6 +1389,10 @@
         <item quantity="one">%s hora</item>
         <item quantity="other">%s horas</item>
     </plurals>
+  <plurals name="minutes">
+      <item quantity="one">%s minuto</item>
+      <item quantity="other">%s minutos</item>
+  </plurals>
   <plurals name="seconds">
         <item quantity="one">%s segundo</item>
         <item quantity="other">%s segundos</item>

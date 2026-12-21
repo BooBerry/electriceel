@@ -627,6 +627,18 @@
     <string name="hide_old_videos_on">Схаваны відэа, старэйшыя за %s</string>
     <string name="hide_old_videos_off">Паказаны відэа любога ўзросту</string>
     <string name="hide_old_videos_period">Хаваць відэа, старэйшыя за %s</string>
+    <string name="hide_videos_by_duration">Хаваць відэа паводле працягласці</string>
+    <string name="hide_videos_shorter_than">Карацейшыя, чым %s</string>
+    <string name="hide_videos_longer_than">Даўжэйшыя, чым %s</string>
+    <string name="hide_videos_by_duration_on">Відэа схаваны паводле працягласці</string>
+    <string name="hide_videos_by_duration_off">Паказаны відэа любой працягласці</string>
+    <string name="hide_videos_by_duration_desc">Прамыя трансляцыі і будучыя відэа, Shorts, міксы і плэй-лісты паказваюцца заўсёды, як і відэа без працягласці.</string>
+    <string name="hide_videos_by_views">Хаваць відэа паводле колькасці праглядаў</string>
+    <string name="hide_videos_fewer_views">Менш за %s праглядаў</string>
+    <string name="hide_videos_more_views">Больш за %s праглядаў</string>
+    <string name="hide_videos_by_views_on">Відэа схаваны паводле колькасці праглядаў</string>
+    <string name="hide_videos_by_views_off">Паказаны відэа з любой колькасцю праглядаў</string>
+    <string name="hide_videos_by_views_desc">Колькасць праглядаў чытаецца толькі па-англійску. Прамыя трансляцыі і будучыя відэа, Shorts, міксы і плэй-лісты паказваюцца заўсёды, як і відэа без колькасці праглядаў.</string>
     <string name="hide_shorts_on">Shorts схаваны</string>
     <string name="hide_shorts_off">Shorts паказаны</string>
     <string name="enable_hide_shorts_options">Уключыць параметры хавання Shorts</string>
@@ -1333,6 +1345,12 @@
         <item quantity="few">%s гадзіны</item>
         <item quantity="many">%s гадзін</item>
         <item quantity="other">%s гадзіны</item>
+    </plurals>
+    <plurals name="minutes">
+        <item quantity="one">%s хвіліна</item>
+        <item quantity="few">%s хвіліны</item>
+        <item quantity="many">%s хвілін</item>
+        <item quantity="other">%s хвіліны</item>
     </plurals>
     <string name="header_blocked_ai_channels">Заблакіраваныя ШІ-каналы</string>
     <string name="blocked_ai_channels_message">Каналы, відэа якіх AiSList схаваў з вашых стужак з моманту запуску праграмы, а не ўвесь спіс</string>
