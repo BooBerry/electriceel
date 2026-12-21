@@ -825,6 +825,7 @@
   <string name="msg_tunneling_off">टनल वीडियो प्लेबैक ने वीडियो रोक दिया, इसलिए ऐप के फिर से शुरू होने तक यह बंद है। इसे बंद रखने के लिए, डेवलपर विकल्प में इसे बंद करें।</string>
   <string name="msg_tunneling_suspended">टनल वीडियो प्लेबैक ने वीडियो फिर से रोक दिया, इसलिए अब से यह इस डिवाइस पर बंद है। फिर से आज़माने के लिए, डेवलपर विकल्प में इसे बंद करके चालू करें।</string>
   <string name="tunneled_video_playback_suspended_desc">निलंबित: इसने इस डिवाइस पर वीडियो एक से ज़्यादा बार रोका, इसलिए वीडियो इसके बिना चलते हैं। फिर से आज़माने के लिए इसे बंद करके चालू करें।</string>
+  <string name="setting_needs_other_off">\"%3$s\" अनलॉक करने के लिए %2$s में \"%1$s\" बंद करें</string>
   <string name="master_volume">मुख्य ध्वनि</string>
   <string name="volume_limit">ध्वनि सीमा</string>
   <string name="play_video">प्ले</string>

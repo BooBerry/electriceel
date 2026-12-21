@@ -819,6 +819,7 @@
   <string name="msg_tunneling_off">Tunelowane odtwarzanie wideo zatrzymało film, więc jest wyłączone do ponownego uruchomienia aplikacji. Aby pozostało wyłączone, wyłącz je w Opcjach programistycznych.</string>
   <string name="msg_tunneling_suspended">Tunelowane odtwarzanie wideo znów zatrzymało film, więc od teraz jest wyłączone na tym urządzeniu. Aby spróbować ponownie, wyłącz je i włącz w Opcjach programistycznych.</string>
   <string name="tunneled_video_playback_suspended_desc">Wstrzymane: więcej niż raz zatrzymało film na tym urządzeniu, więc filmy grają bez niego. Wyłącz je i włącz, aby spróbować ponownie.</string>
+  <string name="setting_needs_other_off">Wyłącz \"%1$s\" w %2$s, aby odblokować \"%3$s\"</string>
   <string name="master_volume">Głośność główna</string>
   <string name="volume_limit">Limit głośności</string>
   <string name="player_volume">Głośność</string>

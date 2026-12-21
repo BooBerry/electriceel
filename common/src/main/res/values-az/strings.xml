@@ -827,6 +827,7 @@
     <string name="msg_tunneling_off">Tunellənmiş video oynatma videonu dayandırdı, ona görə də tətbiq yenidən başlayana qədər söndürülüb. Söndürülmüş saxlamaq üçün onu Tərtibatçı seçimlərində söndürün.</string>
     <string name="msg_tunneling_suspended">Tunellənmiş video oynatma videonu yenə dayandırdı, ona görə də bundan sonra bu cihazda söndürülüb. Yenidən sınamaq üçün onu Tərtibatçı seçimlərində söndürüb yandırın.</string>
     <string name="tunneled_video_playback_suspended_desc">Dayandırılıb: bu cihazda videonu bir dəfədən çox dayandırdı, ona görə də videolar onsuz oynayır. Yenidən sınamaq üçün söndürüb yandırın.</string>
+    <string name="setting_needs_other_off">\"%3$s\" seçimini açmaq üçün %2$s bölməsində \"%1$s\" seçimini söndürün</string>
     <string name="master_volume">Əsas səs səviyyəsi</string>
     <string name="volume_limit">Səs limiti</string>
     <string name="player_volume">Səs</string>

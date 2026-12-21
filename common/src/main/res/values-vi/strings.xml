@@ -845,6 +845,7 @@
   <string name="msg_tunneling_off">Phát video theo kiểu đường hầm đã dừng video, nên tính năng này tắt cho đến khi ứng dụng khởi động lại. Để giữ tắt, hãy tắt trong Tùy chọn nhà phát triển.</string>
   <string name="msg_tunneling_suspended">Phát video theo kiểu đường hầm lại dừng video, nên từ giờ tính năng này tắt trên thiết bị này. Để thử lại, hãy tắt rồi bật trong Tùy chọn nhà phát triển.</string>
   <string name="tunneled_video_playback_suspended_desc">Tạm ngưng: tính năng này đã dừng video hơn một lần trên thiết bị này, nên video phát mà không dùng nó. Tắt rồi bật để thử lại.</string>
+  <string name="setting_needs_other_off">Tắt \"%1$s\" trong %2$s để mở khóa \"%3$s\"</string>
   <string name="tunneled_video_playback_desc">LƯU Ý: Tính năng tạm dừng video có thể không hoạt động đúng cách! Kiểu phát video đường hầm sẽ có một số lợi ích như đồng bộ hoá âm thanh/hình ảnh tốt hơn, và phát video mượt mà hơn. Yêu cầu Android 5+</string>
   <string name="subtitle_system">Kiểu hệ thống (Cài đặt Android &gt; Trợ năng)</string>
   <string name="lb_playback_controls_skip_previous">Chuyển sang phần trước/Tua lại về vị trí bắt đầu</string>

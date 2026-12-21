@@ -790,6 +790,7 @@
     <string name="msg_tunneling_off">Vaizdo įrašų atkūrimas tuneliu sustabdė vaizdo įrašą, todėl jis išjungtas, kol programa bus paleista iš naujo. Kad liktų išjungtas, išjunkite jį Kūrėjo parinktyse.</string>
     <string name="msg_tunneling_suspended">Vaizdo įrašų atkūrimas tuneliu vėl sustabdė vaizdo įrašą, todėl nuo šiol jis šiame įrenginyje išjungtas. Kad bandytumėte vėl, išjunkite ir įjunkite jį Kūrėjo parinktyse.</string>
     <string name="tunneled_video_playback_suspended_desc">Sustabdyta: šiame įrenginyje jis sustabdė vaizdo įrašą ne kartą, todėl vaizdo įrašai groja be jo. Išjunkite ir įjunkite, kad bandytumėte vėl.</string>
+    <string name="setting_needs_other_off">Išjunkite \"%1$s\" skiltyje %2$s, kad atrakintumėte \"%3$s\"</string>
     <string name="master_volume">Bendras garsumas</string>
     <string name="volume_limit">Garsumo limitas</string>
     <string name="play_video">Leisti</string>

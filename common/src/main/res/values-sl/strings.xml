@@ -887,6 +887,7 @@
   <string name="msg_tunneling_off">Tunelsko predvajanje videa je ustavilo video, zato je izklopljeno do ponovnega zagona aplikacije. Da ostane izklopljeno, ga izklopite v Možnostih za razvijalce.</string>
   <string name="msg_tunneling_suspended">Tunelsko predvajanje videa je znova ustavilo video, zato je odslej izklopljeno v tej napravi. Za ponovni poskus ga izklopite in vklopite v Možnostih za razvijalce.</string>
   <string name="tunneled_video_playback_suspended_desc">Začasno ustavljeno: v tej napravi je video ustavilo večkrat, zato se videoposnetki predvajajo brez njega. Izklopite in vklopite ga za ponovni poskus.</string>
+  <string name="setting_needs_other_off">Izklopi \"%1$s\" v %2$s, da odkleneš \"%3$s\"</string>
   <string name="master_volume">Glavna glasnost</string>
   <string name="volume_limit">Omejitev glasnosti</string>
   <string name="player_volume">Glasnost</string>

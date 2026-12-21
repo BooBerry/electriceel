@@ -830,6 +830,7 @@
     <string name="msg_tunneling_off">Main balik video terowong menghentikan video, jadi ia dimatikan sehingga apl dimulakan semula. Untuk mengekalkannya mati, matikan dalam Pilihan pembangun.</string>
     <string name="msg_tunneling_suspended">Main balik video terowong menghentikan video sekali lagi, jadi mulai sekarang ia dimatikan pada peranti ini. Untuk mencubanya lagi, matikan dan hidupkan dalam Pilihan pembangun.</string>
     <string name="tunneled_video_playback_suspended_desc">Digantung: ia menghentikan video lebih sekali pada peranti ini, jadi video dimainkan tanpanya. Matikan dan hidupkan untuk mencubanya lagi.</string>
+    <string name="setting_needs_other_off">Matikan \"%1$s\" dalam %2$s untuk membuka kunci \"%3$s\"</string>
     <string name="master_volume">Kelantangan utama</string>
     <string name="volume_limit">Had kelantangan</string>
     <string name="player_volume">Kelantangan</string>

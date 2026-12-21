@@ -807,6 +807,7 @@
   <string name="msg_tunneling_off">隧道模式视频播放导致视频停止，因此在应用重启前已关闭。要保持关闭，请在开发者选项中关闭它。</string>
   <string name="msg_tunneling_suspended">隧道模式视频播放再次导致视频停止，因此从现在起在此设备上关闭。要再试一次，请在开发者选项中关闭后再打开。</string>
   <string name="tunneled_video_playback_suspended_desc">已暂停：它在此设备上多次导致视频停止，因此视频不使用它播放。关闭后再打开即可再试一次。</string>
+  <string name="setting_needs_other_off">在 %2$s 中关闭“%1$s”以解锁“%3$s”</string>
   <string name="master_volume">主音量</string>
   <string name="volume_limit">音量限制</string>
   <string name="player_volume">音量</string>

@@ -834,6 +834,7 @@
     <string name="msg_tunneling_off">Tunelové video prehrávanie zastavilo video, preto je do reštartu aplikácie vypnuté. Ak ho chcete mať vypnuté natrvalo, vypnite ho vo Vývojárskych možnostiach.</string>
     <string name="msg_tunneling_suspended">Tunelové video prehrávanie znova zastavilo video, preto je na tomto zariadení odteraz vypnuté. Ak ho chcete skúsiť znova, vypnite a zapnite ho vo Vývojárskych možnostiach.</string>
     <string name="tunneled_video_playback_suspended_desc">Pozastavené: na tomto zariadení zastavilo video viackrát, preto videá hrajú bez neho. Vypnite a zapnite ho, ak ho chcete skúsiť znova.</string>
+    <string name="setting_needs_other_off">Vypnite \"%1$s\" v %2$s, aby ste odomkli \"%3$s\"</string>
     <string name="master_volume">Hlavná hlasitosť</string>
     <string name="volume_limit">Obmedzenie hlasitosti</string>
     <string name="player_volume">Hlasitosť</string>

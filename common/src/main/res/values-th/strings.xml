@@ -823,6 +823,7 @@
     <string name="msg_tunneling_off">การเล่นวิดีโอแบบ Tunneled หยุดวิดีโอ จึงปิดไว้จนกว่าแอปจะรีสตาร์ต หากต้องการให้ปิดต่อไป ให้ปิดในตัวเลือกนักพัฒนา</string>
     <string name="msg_tunneling_suspended">การเล่นวิดีโอแบบ Tunneled หยุดวิดีโออีกครั้ง จึงปิดไว้ในอุปกรณ์นี้นับจากนี้ หากต้องการลองใหม่ ให้ปิดแล้วเปิดในตัวเลือกนักพัฒนา</string>
     <string name="tunneled_video_playback_suspended_desc">ระงับแล้ว: หยุดวิดีโอในอุปกรณ์นี้มากกว่าหนึ่งครั้ง วิดีโอจึงเล่นโดยไม่ใช้ ปิดแล้วเปิดเพื่อลองใหม่</string>
+    <string name="setting_needs_other_off">ปิด \"%1$s\" ใน %2$s เพื่อปลดล็อก \"%3$s\"</string>
     <string name="master_volume">ระดับเสียงหลัก</string>
     <string name="volume_limit">ขีดจำกัดระดับเสียง</string>
     <string name="player_volume">ระดับเสียง</string>

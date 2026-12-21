@@ -826,6 +826,7 @@
   <string name="msg_tunneling_off">A reprodução de vídeo em túnel parou o vídeo, então ela está desativada até o app reiniciar. Para mantê-la desativada, desative-a em Opções de desenvolvedor.</string>
   <string name="msg_tunneling_suspended">A reprodução de vídeo em túnel parou o vídeo de novo, então ela fica desativada neste dispositivo daqui em diante. Para testá-la de novo, desative e ative em Opções de desenvolvedor.</string>
   <string name="tunneled_video_playback_suspended_desc">Suspensa: ela parou o vídeo mais de uma vez neste dispositivo, então os vídeos tocam sem ela. Desative e ative para testá-la de novo.</string>
+  <string name="setting_needs_other_off">Desative \"%1$s\" em %2$s para liberar \"%3$s\"</string>
   <string name="master_volume">Volume mestre</string>
   <string name="volume_limit">Limite de volume</string>
   <string name="player_volume">Volume do reprodutor (player)</string>

@@ -823,6 +823,7 @@
     <string name="msg_tunneling_off">トンネル再生が動画を停止したため、アプリを再起動するまでオフにしました。オフのままにするには、開発者向けオプションでオフにしてください。</string>
     <string name="msg_tunneling_suspended">トンネル再生が再び動画を停止したため、今後このデバイスではオフにします。もう一度試すには、開発者向けオプションでオフにしてからオンにしてください。</string>
     <string name="tunneled_video_playback_suspended_desc">一時停止中: このデバイスで動画を複数回停止したため、これを使わずに再生しています。もう一度試すにはオフにしてからオンにしてください。</string>
+    <string name="setting_needs_other_off">「%3$s」を有効にするには、%2$s で「%1$s」をオフにしてください</string>
     <string name="master_volume">マスター音量</string>
     <string name="volume_limit">音量の上限</string>
     <string name="player_volume">音量</string>

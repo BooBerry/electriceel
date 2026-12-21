@@ -826,6 +826,7 @@
     <string name="msg_tunneling_off">Die getunnelte Video-Wiedergabe hat das Video angehalten, daher ist sie bis zum Neustart der App aus. Um sie dauerhaft auszuschalten, schalten Sie sie in den Entwickleroptionen aus.</string>
     <string name="msg_tunneling_suspended">Die getunnelte Video-Wiedergabe hat das Video erneut angehalten, daher ist sie auf diesem Gerät ab jetzt aus. Um sie erneut zu testen, schalten Sie sie in den Entwickleroptionen aus und wieder ein.</string>
     <string name="tunneled_video_playback_suspended_desc">Ausgesetzt: Sie hat das Video auf diesem Gerät mehrmals angehalten, daher laufen Videos ohne sie. Aus- und wieder einschalten, um sie erneut zu testen.</string>
+    <string name="setting_needs_other_off">Schalten Sie \"%1$s\" unter %2$s aus, um \"%3$s\" freizuschalten</string>
     <string name="master_volume">Gesamtlautstärke</string>
     <string name="volume_limit">Lautstärkebegrenzung</string>
     <string name="player_volume">Lautstärke</string>

@@ -783,6 +783,7 @@
   <string name="msg_tunneling_off">پخش ویدیو از طریق تونل ویدیو را متوقف کرد، برای همین تا راه‌اندازی دوباره برنامه خاموش است. برای خاموش ماندن، آن را در تنظیمات پیشرفته خاموش کنید.</string>
   <string name="msg_tunneling_suspended">پخش ویدیو از طریق تونل دوباره ویدیو را متوقف کرد، برای همین از این پس روی این دستگاه خاموش است. برای امتحان دوباره، آن را در تنظیمات پیشرفته خاموش و روشن کنید.</string>
   <string name="tunneled_video_playback_suspended_desc">معلق: بیش از یک بار ویدیو را روی این دستگاه متوقف کرد، برای همین ویدیوها بدون آن پخش می‌شوند. برای امتحان دوباره خاموش و روشنش کنید.</string>
+  <string name="setting_needs_other_off">برای باز کردن \"%3$s\"، \"%1$s\" را در %2$s خاموش کنید</string>
   <string name="master_volume">صدا اصلی</string>
   <string name="volume_limit">محدودیت صدا</string>
   <string name="play_video">پخش</string>

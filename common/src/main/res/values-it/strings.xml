@@ -827,6 +827,7 @@
     <string name="msg_tunneling_off">La riproduzione video con tunnel ha fermato il video, quindi è disattivata fino al riavvio dell\'app. Per tenerla disattivata, disattivala nelle Opzioni per sviluppatori.</string>
     <string name="msg_tunneling_suspended">La riproduzione video con tunnel ha di nuovo fermato il video, quindi d\'ora in poi è disattivata su questo dispositivo. Per riprovarla, disattivala e riattivala nelle Opzioni per sviluppatori.</string>
     <string name="tunneled_video_playback_suspended_desc">Sospesa: ha fermato il video più di una volta su questo dispositivo, quindi i video sono riprodotti senza. Disattivala e riattivala per riprovarla.</string>
+    <string name="setting_needs_other_off">Disattiva \"%1$s\" in %2$s per sbloccare \"%3$s\"</string>
     <string name="master_volume">Volume principale</string>
     <string name="volume_limit">Limite volume</string>
     <string name="player_volume">Volume</string>

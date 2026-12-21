@@ -827,6 +827,7 @@
   <string name="msg_tunneling_off">Tunnlad videouppspelning stoppade videon, så den är av tills appen startas om. Stäng av den i Utvecklaralternativ för att hålla den av.</string>
   <string name="msg_tunneling_suspended">Tunnlad videouppspelning stoppade videon igen, så den är av på den här enheten från och med nu. Stäng av och slå på den i Utvecklaralternativ för att prova igen.</string>
   <string name="tunneled_video_playback_suspended_desc">Pausad: den stoppade videon mer än en gång på den här enheten, så videor spelas utan den. Stäng av och slå på den för att prova igen.</string>
+  <string name="setting_needs_other_off">Stäng av \"%1$s\" under %2$s för att låsa upp \"%3$s\"</string>
   <string name="master_volume">Huvudvolym</string>
   <string name="volume_limit">Volymgräns</string>
   <string name="player_volume">Volym</string>

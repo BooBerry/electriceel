@@ -787,6 +787,7 @@
   <string name="msg_tunneling_off">Az alagútban történő videólejátszás leállította a videót, ezért az alkalmazás újraindulásáig ki van kapcsolva. Ha kikapcsolva szeretné tartani, kapcsolja ki a Fejlesztői beállításokban.</string>
   <string name="msg_tunneling_suspended">Az alagútban történő videólejátszás ismét leállította a videót, ezért mostantól ki van kapcsolva ezen az eszközön. Az újrapróbáláshoz kapcsolja ki és be a Fejlesztői beállításokban.</string>
   <string name="tunneled_video_playback_suspended_desc">Felfüggesztve: többször leállította a videót ezen az eszközön, ezért a videók nélküle futnak. Az újrapróbáláshoz kapcsolja ki és be.</string>
+  <string name="setting_needs_other_off">Kapcsolja ki a(z) \"%1$s\" beállítást a(z) %2$s menüben a(z) \"%3$s\" feloldásához</string>
   <string name="master_volume">Fő hangerő</string>
   <string name="volume_limit">Hangerő korlát</string>
   <string name="play_video">Lejátszás</string>
