@@ -215,8 +215,10 @@
   <string name="msg_live_head_switch">Server live stream tidak menjawab: %s. Mencoba klien lain…</string>
   <string name="msg_live_head_wait">Siaran langsung sedang tidak mengirim video. Menunggu…</string>
   <string name="msg_live_no_rewind">Siaran langsung ini tidak bisa diputar mundur</string>
-  <string name="msg_subtitles_original_for_video">Subtitle terjemahan tidak termuat, jadi subtitle asli ditampilkan untuk video ini.</string>
+  <string name="msg_subtitles_original_for_video">Subtitle terjemahan tidak termuat: %s. Subtitle asli ditampilkan untuk video ini.</string>
   <string name="msg_subtitles_off_for_video">Subtitle tidak termuat, jadi dimatikan untuk video ini.</string>
+  <string name="msg_subtitles_off_for_video_reason">Subtitle tidak termuat: %s. Subtitle dimatikan untuk video ini.</string>
+  <string name="msg_subtitle_translations_refused_network">Subtitle terjemahan ditolak di jaringan ini: %s. Subtitle bawaan video ditampilkan sebagai gantinya.</string>
   <string name="msg_client_fallback">%1$s tidak bisa memutar video ini. Memutarnya dengan %2$s</string>
   <string name="msg_potoken_network_failure">Tidak dapat membuat poToken YouTube: %s. Tidak dicoba lagi untuk sementara</string>
   <string name="msg_no_media_retry">Belum ada yang bisa diputar. Mencoba lagi dalam 30 dtk</string>

@@ -47,6 +47,7 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernIcons;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernStyle;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernTheme;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernTiles;
+import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.cardcheck.CardCheckView;
 import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.embedplayer.EmbedPlayerView;
 import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
 
@@ -83,6 +84,7 @@ public class ModernVideoCard extends LinearLayout implements HdrBadges.Listener,
     private View mDurationBox;
     private ImageView mDurationIcon;
     private TextView mDuration;
+    private CardCheckView mCheck;
     private View mResume;
     private View mResumeProgress;
     private final Rect mTitleClip = new Rect();
@@ -168,6 +170,7 @@ public class ModernVideoCard extends LinearLayout implements HdrBadges.Listener,
         mDurationBox = findViewById(R.id.modern_card_duration_box);
         mDurationIcon = findViewById(R.id.modern_card_duration_icon);
         mDuration = findViewById(R.id.modern_card_duration);
+        mCheck = findViewById(R.id.card_check);
         mResume = findViewById(R.id.modern_card_resume);
         mResumeProgress = findViewById(R.id.modern_card_resume_progress);
         mResumeProgress.setBackgroundColor(ModernColorScheme.accent(getContext()));
@@ -280,6 +283,7 @@ public class ModernVideoCard extends LinearLayout implements HdrBadges.Listener,
     public void bind(Video video) {
         stopPreview(true);
         mVideo = video;
+        mCheck.setVideo(video);
         mKind = kindOf(video);
         // As the classic channel cards: the "AI" marker before the name of a listed channel
         mTitle.setText(mKind == KIND_CHANNEL && video.aiMarkList != -1 ? VideoCardPresenter.addMark(getContext(), video.getTitle(),

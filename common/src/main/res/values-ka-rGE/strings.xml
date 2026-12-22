@@ -218,8 +218,10 @@
   <string name="msg_live_head_switch">პირდაპირი ტრანსლაციის სერვერმა არ უპასუხა: %s. ცდილობს სხვა კლიენტს…</string>
   <string name="msg_live_head_wait">პირდაპირი ეთერი ახლა ვიდეოს არ აგზავნის. ლოდინი…</string>
   <string name="msg_live_no_rewind">ამ პირდაპირი ეთერის უკან გადახვევა შეუძლებელია</string>
-  <string name="msg_subtitles_original_for_video">თარგმნილი სუბტიტრები ვერ ჩაიტვირთა, ამიტომ ამ ვიდეოსთვის ორიგინალი ნაჩვენებია.</string>
+  <string name="msg_subtitles_original_for_video">თარგმნილი სუბტიტრები ვერ ჩაიტვირთა: %s. ამ ვიდეოსთვის ორიგინალი ნაჩვენებია.</string>
   <string name="msg_subtitles_off_for_video">სუბტიტრები ვერ ჩაიტვირთა, ამიტომ ამ ვიდეოსთვის გამორთულია.</string>
+  <string name="msg_subtitles_off_for_video_reason">სუბტიტრები ვერ ჩაიტვირთა: %s. ამ ვიდეოსთვის გამორთულია.</string>
+  <string name="msg_subtitle_translations_refused_network">თარგმნილი სუბტიტრები ამ ქსელში უარყოფილია: %s. მათ ნაცვლად ნაჩვენებია ვიდეოს საკუთარი სუბტიტრები.</string>
   <string name="msg_client_fallback">%1$s ვერ უკრავს ამ ვიდეოს. უკრავს %2$s-ით</string>
   <string name="msg_potoken_network_failure">YouTube-ის poToken ვერ შეიქმნა: %s. ცოტა ხანს ხელახლა არ ეცდება</string>
   <string name="msg_no_media_retry">ჯერ დასაკრავი არაფერია. ხელახალი ცდა 30 წმ-ში</string>

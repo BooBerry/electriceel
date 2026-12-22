@@ -218,8 +218,10 @@
     <string name="msg_live_head_switch">Сервер трансляцыі не адказаў: %s. Спрабуем іншы кліент…</string>
     <string name="msg_live_head_wait">Трансляцыя зараз не перадае відэа. Чаканне…</string>
     <string name="msg_live_no_rewind">Гэтую трансляцыю нельга пераматаць назад</string>
-    <string name="msg_subtitles_original_for_video">Перакладзеныя субцітры не загрузіліся, таму для гэтага відэа паказаны арыгінальныя.</string>
+    <string name="msg_subtitles_original_for_video">Перакладзеныя субцітры не загрузіліся: %s. Для гэтага відэа паказаны арыгінальныя.</string>
     <string name="msg_subtitles_off_for_video">Субцітры не загрузіліся, таму для гэтага відэа яны адключаны.</string>
+    <string name="msg_subtitles_off_for_video_reason">Субцітры не загрузіліся: %s. Для гэтага відэа яны адключаны.</string>
+    <string name="msg_subtitle_translations_refused_network">Перакладзеныя субцітры ў гэтай сетцы адхіляюцца: %s. Замест іх паказваюцца ўласныя субцітры відэа.</string>
     <string name="msg_client_fallback">%1$s не можа прайграць гэта відэа. Прайграванне праз %2$s</string>
     <string name="msg_potoken_network_failure">Не ўдаецца стварыць poToken YouTube: %s. Паўторнай спробы пэўны час не будзе</string>
     <string name="msg_no_media_retry">Пакуль няма чаго прайграваць. Паўтор праз 30 с</string>

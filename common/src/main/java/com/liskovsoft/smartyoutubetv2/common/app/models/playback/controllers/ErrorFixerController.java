@@ -6,6 +6,7 @@ import android.annotation.SuppressLint;
 import android.content.Context;
 import android.net.ConnectivityManager;
 import android.net.Network;
+import android.net.Uri;
 import android.text.TextUtils;
 
 import androidx.annotation.Nullable;
@@ -66,6 +67,7 @@ import com.liskovsoft.smartyoutubetv2.common.diagnostics.ProtectionStatuses;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.RendererWaits;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.SilenceDetector;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.StreamRefreshes;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.SubtitleLoads;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.SurfaceChanges;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoBuffer;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoDecoderState;
@@ -211,8 +213,8 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
      */
     private static final long CONNECTION_ERROR_WINDOW_MS = 30_000;
     /**
-     * The video's own subtitles refused with HTTP 429 this many times within SUBTITLE_REFUSALS_MS are the network's (see
-     * isOwnSubtitlesRefusedOften)
+     * The video's own subtitles, or YouTube's translations of subtitles, refused with HTTP 429 this many times within
+     * SUBTITLE_REFUSALS_MS are the network's (see isOwnSubtitlesRefusedOften, isTranslationsRefusedOften)
      */
     private static final int SUBTITLE_REFUSALS = 3;
     private static final long SUBTITLE_REFUSALS_MS = 30 * 60_000;
@@ -564,6 +566,16 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
      * yet
      */
     private long mSubtitlesRefusedToldMs = -1;
+    /**
+     * When YouTube's translations of subtitles were refused with HTTP 429 lately, none loaded since, elapsed realtime, oldest first (see
+     * isTranslationsRefusedOften)
+     */
+    private final ArrayDeque<Long> mTranslationRefusals = new ArrayDeque<>();
+    /**
+     * When the user was told YouTube refuses the network's subtitle translations (see tellTranslationsRefusedToNetwork), elapsed
+     * realtime, -1 for not yet
+     */
+    private long mTranslationsRefusedToldMs = -1;
     /**
      * The video the reloads on a broken connection are counted for (see applyNetworkErrorReload)
      */
@@ -2553,7 +2565,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             // for (MZX5291X #108-#109, 2M97DBJ5 x8: a video chunk that never opened, and the user's subtitles are off since).
             failure.action("disable_subtitles_for_video").action("reload_video");
             disableSubtitlesForVideo();
-            tellSubtitlesOff(getVideo());
+            tellSubtitlesOff(getVideo(), null, false);
             mVideoLoaderController.reloadVideo(failure.getKind());
         } else if (isOfflineVideo() && (LoadHolds.getHeldMs() >= LOAD_HELD_STALL_MS
                 || !mBufferingDetector.isPlayable() && isStartDecoderStuck(failure))) {
@@ -5663,7 +5675,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
                 disableSubtitlesForVideo(); // Response code: 429
                 // Told, not turned off without a word: EQ82C19S's subtitles came back 86 s, 4 min and 13 s after each of three, most likely
                 // the user's CC button, and the 429s with them
-                tellSubtitlesOff(getVideo());
+                tellSubtitlesOff(getVideo(), ErrorMessages.describe(error), false);
             } else if (isGeneralError && getPlayerTweaksData().isHighBitrateFormatsEnabled()) {
                 failure.action("disable_high_bitrate");
                 getPlayerTweaksData().setHighBitrateFormatsEnabled(false); // Response code: 429
@@ -5726,7 +5738,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             restartEngine = false;
             // Why they're off, in place of the error's text (see tellSubtitlesOff)
             showMessage = false;
-            tellSubtitlesOff(getVideo());
+            tellSubtitlesOff(getVideo(), ErrorMessages.describe(error), false);
         } else if (type == PlayerEventListener.ERROR_TYPE_RENDERER && rendererIndex == PlayerEventListener.RENDERER_INDEX_VIDEO
                 && isDecoderUnavailable(error) && getVideo() != null && !Helpers.equals(getVideo().videoId, mDecoderMemoryVideoId)) {
             // No memory for the decoder (CodecException 0xfffffff4), or it failed to start ("start failed"), once a video: the player
@@ -6433,13 +6445,16 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
 
     /**
      * A subtitle load failed with an HTTP 429, 500, 502, 503 or 504 (see ExoPlayerController#onHttpError), recorded after: they're off
-     * for the video now, in the player that plays (see disableSubtitlesForVideo), and the user is told once. ExoPlayer tried the load
-     * again every ~5.4 s while the player was ready (the text renderer is always ready), and the next buffering (a seek, a SponsorBlock
-     * skip, an audio pick) made it fatal: EQ82C19S's timedtext answered 429 219 times in 23 min, 5BNBH1NN's 108 times, with 5 reloads
-     * and starts of 10-34 s. Not again when they're off already (e.g. a load in flight when they were turned off).
+     * for the video now, in the player that plays (see disableSubtitlesForVideo), and the user is told why, once a video and on each of
+     * their own picks refused (see tellSubtitlesOff, tellSubtitlesOriginal). ExoPlayer tried the load again every ~5.4 s while the
+     * player was ready (the text renderer is always ready), and the next buffering (a seek, a SponsorBlock skip, an audio pick) made it
+     * fatal: EQ82C19S's timedtext answered 429 219 times in 23 min, 5BNBH1NN's 108 times, with 5 reloads and starts of 10-34 s. Not
+     * again when they're off already (e.g. a load in flight when they were turned off).
+     *
+     * @param uri the refused request's, null when not known: its server (e.g. www.youtube.com) is told to the user with the answer
      */
     @Override
-    public void onSubtitleLoadError(PlayerFailure failure, int responseCode) {
+    public void onSubtitleLoadError(PlayerFailure failure, int responseCode, @Nullable Uri uri) {
         Video video = getVideo();
 
         if (video == null || !isSubtitlesEnabled()) {
@@ -6450,7 +6465,21 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         boolean isTranslated = subtitles != null && SubtitleTrack.isAuto(subtitles.getLanguage());
         // Whether YouTube's translation was refused, or the captions themselves
         failure.detail("subtitlesTranslated", isTranslated);
+
+        // A translation's refusal after the subtitles shown were put in its place, not of theirs: the player asks for the file again at
+        // once, and both refusals can wait for the main thread. Taken for the original subtitles', the second turned them off for the
+        // video, and the third such told the network's subtitles refused (each translation picked on the emulator, 2026-12-22).
+        if (!isTranslated && SubtitleLoads.isTranslated(uri)) {
+            return;
+        }
+
         FormatItem original = isTranslated && responseCode == 429 ? findOriginalSubtitles() : null;
+        // The user's pick refused, not a reload's restore or the player's retry: told each time (see tellSubtitlesOriginal)
+        boolean isUserPick = PlayerCommands.takeUserSubtitles();
+        // E.g. "HTTP 429 (www.youtube.com)": the user can see it's their network that's refused
+        String reason = RetrofitHelper.withHost("HTTP " + responseCode, uri != null ? uri.getHost() : null);
+        // Counted whatever is shown in their place
+        boolean isTranslationsRefused = isTranslated && responseCode == 429 && isTranslationsRefusedOften();
 
         // Looked for: what was found, or that none was, and how many tracks the video offers. AX2YDTBM #1-#3 were turned off three times,
         // nothing saying whether the video had no captions of its own or the lookup missed them.
@@ -6465,7 +6494,15 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             // asked for auto-translated subtitles, refused with 429 on many videos, and had none on them since 32.80.9.
             failure.action("original_subtitles");
             getPlayer().setFormat(original);
-            tellSubtitlesOriginal(video);
+
+            // The network's translations refused again and again: told once for all its videos (see
+            // tellTranslationsRefusedToNetwork), then the user's picks only, not once a video
+            if (!isTranslationsRefused) {
+                tellSubtitlesOriginal(video, reason, isUserPick);
+            } else if (!tellTranslationsRefusedToNetwork(reason) && isUserPick) {
+                tellSubtitlesOriginal(video, reason, true);
+            }
+
             return;
         }
 
@@ -6473,11 +6510,13 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         disableSubtitlesForVideo();
 
         // The video's own captions refused again and again: the network's, told once for all its videos (see
-        // tellSubtitlesRefusedToNetwork), not once a video
+        // tellSubtitlesRefusedToNetwork), then the user's picks only, not once a video
         if (responseCode == 429 && !isTranslated && isOwnSubtitlesRefusedOften(failure)) {
-            tellSubtitlesRefusedToNetwork(failure);
+            if (!tellSubtitlesRefusedToNetwork(reason) && isUserPick) {
+                tellSubtitlesOff(video, reason, true);
+            }
         } else {
-            tellSubtitlesOff(video);
+            tellSubtitlesOff(video, reason, isUserPick);
         }
     }
 
@@ -6502,19 +6541,63 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
      * The user is told YouTube refuses the network's subtitles for now, with the answer and its host (e.g. "HTTP 429
      * (www.youtube.com)"), once in SUBTITLE_REFUSALS_MS: off for each video they're refused on. AE7JK8ER #6-#14, #17: a signed-out LTE
      * network's own captions refused on five videos in 27 min, the user turning them on again five times on one, a message each video.
+     *
+     * @return it was told now
      */
-    private void tellSubtitlesRefusedToNetwork(PlayerFailure failure) {
+    private boolean tellSubtitlesRefusedToNetwork(String reason) {
         long nowMs = SystemClock.elapsedRealtime();
         Context context = getContext();
 
         if (context == null || isEmbedPlayer() || mSubtitlesRefusedToldMs >= 0 && nowMs - mSubtitlesRefusedToldMs <= SUBTITLE_REFUSALS_MS) {
-            return;
+            return false;
         }
 
         mSubtitlesRefusedToldMs = nowMs;
-        String host = failure.getHttpHost();
-        MessageHelpers.showLongMessage(context, context.getString(R.string.msg_subtitles_refused_network,
-                host != null ? RetrofitHelper.withHost("HTTP 429", host) : "HTTP 429"));
+        MessageHelpers.showLongMessage(context, context.getString(R.string.msg_subtitles_refused_network, reason));
+
+        return true;
+    }
+
+    /**
+     * YouTube's translation of the subtitles was refused with HTTP 429 now, and SUBTITLE_REFUSALS times or more in the last
+     * SUBTITLE_REFUSALS_MS with it, none loaded since the first of them (see SubtitleLoads#getTranslatedLoadedMs): YouTube refuses the
+     * network's translations for now, not the video's. SEQ76YBC: a VPN's translations into German, Russian and Ukrainian refused 14
+     * times on five videos, none loaded since the app started, the videos' own subtitles loaded each time.
+     */
+    private boolean isTranslationsRefusedOften() {
+        long nowMs = SystemClock.elapsedRealtime();
+        long loadedMs = SubtitleLoads.getTranslatedLoadedMs();
+        mTranslationRefusals.addLast(nowMs);
+
+        // Too old, or one loaded after it
+        while (!mTranslationRefusals.isEmpty() && (nowMs - mTranslationRefusals.peekFirst() > SUBTITLE_REFUSALS_MS
+                || mTranslationRefusals.peekFirst() < loadedMs)) {
+            mTranslationRefusals.removeFirst();
+        }
+
+        return mTranslationRefusals.size() >= SUBTITLE_REFUSALS;
+    }
+
+    /**
+     * The user is told YouTube refuses the network's subtitle translations for now, with the answer and its host (e.g. "HTTP 429
+     * (www.youtube.com)"), once in SUBTITLE_REFUSALS_MS: the video's own subtitles are shown in their place (see onSubtitleLoadError).
+     * Before, it was told once a video, as if each video's translations were refused alone (SEQ76YBC).
+     *
+     * @return it was told now
+     */
+    private boolean tellTranslationsRefusedToNetwork(String reason) {
+        long nowMs = SystemClock.elapsedRealtime();
+        Context context = getContext();
+
+        if (context == null || isEmbedPlayer()
+                || mTranslationsRefusedToldMs >= 0 && nowMs - mTranslationsRefusedToldMs <= SUBTITLE_REFUSALS_MS) {
+            return false;
+        }
+
+        mTranslationsRefusedToldMs = nowMs;
+        MessageHelpers.showLongMessage(context, context.getString(R.string.msg_subtitle_translations_refused_network, reason));
+
+        return true;
     }
 
     /**
@@ -6540,29 +6623,41 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
     }
 
     /**
-     * The user is told the subtitles shown are the original ones (see onSubtitleLoadError), once a video
+     * The user is told the subtitles shown are the original ones, and why, e.g. "HTTP 429 (www.youtube.com)" (see onSubtitleLoadError):
+     * once a video, and each time the user's own pick is refused. SEQ76YBC #34-#35: German picked four times in half a minute, each
+     * refused with 429 and the English subtitles shown in its place without a word, the video told already.
+     *
+     * @param isUserPick the subtitles refused were the user's pick just now (see PlayerCommands#takeUserSubtitles)
      */
-    private void tellSubtitlesOriginal(@Nullable Video video) {
-        if (video == null || isEmbedPlayer() || Helpers.equals(video.videoId, mSubtitlesOffToldVideoId)) {
+    private void tellSubtitlesOriginal(@Nullable Video video, String reason, boolean isUserPick) {
+        Context context = getContext();
+
+        if (context == null || video == null || isEmbedPlayer() || !isUserPick && Helpers.equals(video.videoId, mSubtitlesOffToldVideoId)) {
             return;
         }
 
         mSubtitlesOffToldVideoId = video.videoId;
-        MessageHelpers.showLongMessage(getContext(), R.string.msg_subtitles_original_for_video);
+        MessageHelpers.showLongMessage(context, context.getString(R.string.msg_subtitles_original_for_video, reason));
     }
 
     /**
-     * The user is told the subtitles are off for the video (see disableSubtitlesForVideo), once a video: off without a word, they came
-     * back, most likely by the user's CC button, and failed again (EQ82C19S: 86 s, 4 min and 13 s after each of three). Not in a card's
-     * preview.
+     * The user is told the subtitles are off for the video (see disableSubtitlesForVideo), and why when it's known, e.g. "HTTP 429
+     * (www.youtube.com)": once a video, and each time the user's own pick is refused. Off without a word, they came back, most likely by
+     * the user's CC button, and failed again (EQ82C19S: 86 s, 4 min and 13 s after each of three). Not in a card's preview.
+     *
+     * @param reason null when it isn't known (e.g. a stall with a subtitle load in flight)
+     * @param isUserPick the subtitles refused were the user's pick just now (see PlayerCommands#takeUserSubtitles)
      */
-    private void tellSubtitlesOff(@Nullable Video video) {
-        if (video == null || isEmbedPlayer() || Helpers.equals(video.videoId, mSubtitlesOffToldVideoId)) {
+    private void tellSubtitlesOff(@Nullable Video video, @Nullable String reason, boolean isUserPick) {
+        Context context = getContext();
+
+        if (context == null || video == null || isEmbedPlayer() || !isUserPick && Helpers.equals(video.videoId, mSubtitlesOffToldVideoId)) {
             return;
         }
 
         mSubtitlesOffToldVideoId = video.videoId;
-        MessageHelpers.showLongMessage(getContext(), R.string.msg_subtitles_off_for_video);
+        MessageHelpers.showLongMessage(context, reason != null ? context.getString(R.string.msg_subtitles_off_for_video_reason, reason)
+                : context.getString(R.string.msg_subtitles_off_for_video));
     }
 
     private boolean isStreamEnded() {

@@ -218,8 +218,10 @@
     <string name="msg_live_head_switch">ライブ配信のサーバーから応答がありませんでした: %s。別のクライアントを試しています…</string>
     <string name="msg_live_head_wait">ライブ配信は現在映像を送信していません。待機中…</string>
     <string name="msg_live_no_rewind">このライブ配信は巻き戻せません</string>
-    <string name="msg_subtitles_original_for_video">翻訳された字幕を読み込めなかったため、この動画では元の字幕を表示しています。</string>
+    <string name="msg_subtitles_original_for_video">翻訳された字幕を読み込めませんでした: %s。この動画では元の字幕を表示しています。</string>
     <string name="msg_subtitles_off_for_video">字幕を読み込めなかったため、この動画では字幕をオフにしています。</string>
+    <string name="msg_subtitles_off_for_video_reason">字幕を読み込めませんでした: %s。この動画では字幕をオフにしています。</string>
+    <string name="msg_subtitle_translations_refused_network">このネットワークでは翻訳字幕が拒否されています: %s。代わりに動画の元の字幕を表示しています。</string>
     <string name="msg_client_fallback">%1$s ではこの動画を再生できません。%2$s で再生しています</string>
     <string name="msg_potoken_network_failure">YouTube の poToken を作成できません: %s。しばらく再試行しません</string>
     <string name="msg_no_media_retry">まだ再生できるものがありません。30 秒後に再試行します</string>

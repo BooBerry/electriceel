@@ -436,7 +436,8 @@ public class Utils {
         if (player == null) {
             return -1;
         }
-        return (int)(player.getVolume() * 100);
+        // Rounded: 0.53f * 100 is 52.999996, and cut to 52 the volume keys could never pass it.
+        return Math.round(player.getVolume() * 100f);
     }
 
     /**
@@ -492,34 +493,6 @@ public class Utils {
             } else {
                 setVolume(context, player, Math.max(volume - delta, 0), -1);
             }
-        }
-    }
-
-    @SuppressLint("StringFormatMatches")
-    public static void volumeUpPlayer(Context context, PlayerManager player, boolean up) {
-        if (player != null) {
-            int volume = (int) (player.getVolume() * 100);
-            int round = 10 - volume % 10;
-            if (round != 10) {
-                volume += round;
-            }
-            final int delta = 10; // volume step
-
-            int newVolume;
-
-            if (up) {
-                newVolume = Math.min(volume + delta, 300);
-            } else {
-                newVolume = Math.max(volume - delta, 0);
-            }
-
-            player.setVolume(newVolume / 100f);
-
-            PlayerData.instance(context).setPlayerVolume(newVolume / 100f);
-
-            // Check that volume is set.
-            // Because global value may not be supported (see FireTV Stick).
-            MessageHelpers.showMessage(context, context.getString(R.string.volume, (int) (player.getVolume() * 100)));
         }
     }
 

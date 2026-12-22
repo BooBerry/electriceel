@@ -59,6 +59,7 @@ import io.reactivex.Observable;
 import io.reactivex.disposables.Disposable;
 
 import java.lang.ref.WeakReference;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -136,6 +137,15 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
         int ACTION_REMOVE_AUTHOR = 7;
         int ACTION_HIDE = 8; // hidden with Hide (see HiddenVideosData): it goes from where it's shown
         void onItemAction(Video videoItem, int action);
+
+        /**
+         * One or several videos removed from History: each one as removed, unless the screen takes them out at once
+         */
+        default void onRemovedFromHistory(List<Video> videos) {
+            for (Video video : videos) {
+                onItemAction(video, ACTION_REMOVE);
+            }
+        }
     }
 
     public static class MenuAction {
@@ -927,32 +937,36 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
             return;
         }
 
-        RxHelper.disposeActions(mNotInterestedAction);
-
         mDialogPresenter.appendSingleButton(
                 UiOptionItem.from(getContext().getString(R.string.remove_from_history), optionItem -> {
-                    if (mVideo.mediaItem == null || mVideo.mediaItem.getFeedbackToken() == null) {
-                        onRemoveFromHistoryDone();
-                    } else {
-                        mNotInterestedAction = mMediaItemService.markAsNotInterestedObserve(mVideo.mediaItem.getFeedbackToken())
-                                .subscribe(
-                                        var -> {},
-                                        error -> Log.e(TAG, "Remove from history error: %s", error.getMessage()),
-                                        this::onRemoveFromHistoryDone
-                                );
-                    }
+                    // The card goes once it's removed. None on the screen to go: it's told.
+                    HistoryRemover.remove(getContext(), Collections.singletonList(mVideo), mCallback == null ? null : removed -> {
+                        if (!removed.isEmpty()) {
+                            mCallback.onRemovedFromHistory(removed);
+                        }
+                    });
                     mDialogPresenter.closeDialog();
                 }));
+
+        appendRemoveSeveralFromHistoryButton();
     }
 
-    private void onRemoveFromHistoryDone() {
-        if (mCallback != null) {
-            mCallback.onItemAction(mVideo, VideoMenuCallback.ACTION_REMOVE);
-        } else {
-            MessageHelpers.showMessage(getContext(), R.string.removed_from_history);
+    /**
+     * Goes with Remove from history, as one item of the menu (see MainUIData.MENU_ITEM_REMOVE_FROM_HISTORY). In the History section:
+     * the cards are chosen on its grid (see BrowsePresenter.chooseHistoryItems).
+     */
+    private void appendRemoveSeveralFromHistoryButton() {
+        VideoGroup group = mVideo.getGroup(); // read once: a weak reference
+
+        if (!mIsInHistorySection || mVideo.videoId == null || group == null || group.getSize() < 2) {
+            return;
         }
-        VideoStateService stateService = VideoStateService.instance(getContext());
-        stateService.removeByVideoId(mVideo.videoId);
+
+        mDialogPresenter.appendSingleButton(
+                UiOptionItem.from(getContext().getString(R.string.remove_several_from_history), optionItem -> {
+                    mDialogPresenter.closeDialog();
+                    BrowsePresenter.instance(getContext()).chooseHistoryItems(mVideo);
+                }));
     }
 
     /**

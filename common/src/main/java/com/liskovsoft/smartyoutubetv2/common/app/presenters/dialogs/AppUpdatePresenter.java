@@ -624,7 +624,19 @@ public class AppUpdatePresenter extends BasePresenter<Void> implements AppUpdate
     }
 
     void installUpdate() {
-        mUpdateChecker.installUpdate();
+        mUpdateChecker.installUpdate(this::onInstallError);
+    }
+
+    /**
+     * The app's own install of the update failed (see AppUpdateChecker#installUpdate): the system's installer says nothing of it
+     */
+    private void onInstallError(Exception error) {
+        UpdateErrors.record(mAppContext, error, UpdateErrors.TRIGGER_INSTALL, 1, -1);
+
+        Context context = getContext() != null ? getContext() : mAppContext;
+
+        MessageHelpers.showLongMessage(context, String.format("%s: %s", context.getString(R.string.update_error),
+                describeUpdateError(error)));
     }
 
     /**
