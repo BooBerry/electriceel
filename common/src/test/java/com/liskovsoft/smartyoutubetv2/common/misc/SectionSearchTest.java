@@ -137,6 +137,30 @@ public class SectionSearchTest {
     }
 
     /**
+     * Removed from History: the next search of the section, which looks through the pages already read, finds it no more
+     */
+    @Test
+    public void aRemovedVideoIsFoundNoMore() {
+        SectionSearch history = new SectionSearch();
+        history.addPage(page("next", item("v1", "Minecraft survival", "Builder", false), item("v2", "Cooking", "Chef Anna", false),
+                item("v3", "Minecraft cooking", "Chef Anna", false)));
+
+        history.remove("v1");
+        history.remove(null);
+        history.remove("other");
+
+        assertEquals(2, history.size());
+        assertEquals(Collections.singletonList("v3"), find(history, "minecraft"));
+        assertEquals(Arrays.asList("v2", "v3"), find(history, "anna"));
+
+        // The next page is still told apart from the ones before
+        int from = history.size();
+        history.addPage(page(null, item("v4", "Minecraft trees", "Builder", false)));
+
+        assertEquals(Collections.singletonList("v4"), find(history, "minecraft", from));
+    }
+
+    /**
      * No next page to read (e.g. it came back empty), or none at all
      */
     @Test

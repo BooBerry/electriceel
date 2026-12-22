@@ -169,6 +169,15 @@ public abstract class BasePresenter<T> implements Presenter<T> {
         removeItem(Collections.singletonList(item), VideoGroup.ACTION_REMOVE);
     }
 
+    /**
+     * All with one update of the screen: each one applies the filters again to the cards of every screen (see ShownVideoFilter).
+     * A list that can't change: a card without a group gets this one's (see VideoGroup.from), which it's then taken out of while
+     * it's gone through.
+     */
+    protected void removeItems(List<Video> items) {
+        removeItem(Collections.unmodifiableList(items), VideoGroup.ACTION_REMOVE);
+    }
+
     protected void removeItemAuthor(Video item) {
         removeItem(Collections.singletonList(item), VideoGroup.ACTION_REMOVE_AUTHOR);
     }

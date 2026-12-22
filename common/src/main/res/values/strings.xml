@@ -568,6 +568,20 @@
     <string name="content_block_highlight">Interesting point (bookmark)</string>
     <string name="removed_from_history">Video has been removed from history</string>
     <string name="remove_from_history">Remove from history</string>
+    <string name="remove_several_from_history">Remove several from history</string>
+    <string name="remove_several_hint">OK chooses a video. Hold OK to remove the chosen ones. Back cancels.</string>
+    <plurals name="remove_videos_from_history">
+        <item quantity="one">Remove %d video from history</item>
+        <item quantity="other">Remove %d videos from history</item>
+    </plurals>
+    <plurals name="videos_removed_from_history">
+        <item quantity="one">%d video has been removed from history</item>
+        <item quantity="other">%d videos have been removed from history</item>
+    </plurals>
+    <plurals name="videos_not_removed_from_history">
+        <item quantity="one">Can\'t remove %d video from history</item>
+        <item quantity="other">Can\'t remove %d videos from history</item>
+    </plurals>
     <string name="upload_date">Upload date</string>
     <string name="upload_date_any">All time</string>
     <string name="upload_date_today">Today</string>
