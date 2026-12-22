@@ -44,8 +44,8 @@ public final class UpdateErrors {
      */
     public static final String TRIGGER_PERIODIC = "periodic";
     /**
-     * The user's Install update, refused before the installer was asked: no room for its copies of the apk (see InstallSpace). The
-     * user is told.
+     * The user's Install update, refused before the installer was asked: no room for its copies of the apk (see InstallSpace). Or the
+     * app's own install of it failed (see AppUpdateChecker#installUpdate). The user is told.
      */
     public static final String TRIGGER_INSTALL = "install";
     /**
