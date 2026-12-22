@@ -137,6 +137,24 @@ public class ChannelPresenterHiddenRowsTest {
         assertEquals(Collections.singletonList("a2"), mRequests);
     }
 
+    /**
+     * A channel's card alone doesn't show the row (see VideoGroup.showsNoVideo): read on till a video does
+     */
+    @Test
+    public void aCardWithoutAVideoIsntTheEnd() {
+        mPresenter.updateRows(Arrays.asList(page("a2", HIDDEN), page("b2", HIDDEN)));
+        VideoGroup first = mView.mUpdates.get(0);
+
+        answer("a2", channelPage("a3"));
+        assertEquals(1, first.getSize());
+        assertTrue(first.showsNoVideo());
+        answer("a3", page("a4", "Public"));
+        assertFalse(first.showsNoVideo());
+        answer("b2", page("b3", "Public"));
+
+        assertEquals(Arrays.asList("a2", "a3", "b2"), mRequests);
+    }
+
     @Test
     public void theLastPageHiddenEndsTheRow() {
         mPresenter.updateRows(Arrays.asList(page("a2", HIDDEN), page(null, HIDDEN), page("b2", HIDDEN)));
@@ -219,6 +237,17 @@ public class ChannelPresenterHiddenRowsTest {
         Video video = new Video();
         video.videoId = "v" + mIds++;
         video.title = title;
+        return page(nextKey, video);
+    }
+
+    private MediaGroup channelPage(String nextKey) {
+        Video channel = new Video();
+        channel.channelId = "UC" + mIds++;
+        channel.title = "A channel";
+        return page(nextKey, channel);
+    }
+
+    private MediaGroup page(String nextKey, Video video) {
         YouTubeMediaGroup group = new YouTubeMediaGroup(MediaGroup.TYPE_CHANNEL);
         group.setMediaItems(new ArrayList<>(Collections.singletonList(SimpleMediaItem.from(video))));
         group.setNextPageKey(nextKey);

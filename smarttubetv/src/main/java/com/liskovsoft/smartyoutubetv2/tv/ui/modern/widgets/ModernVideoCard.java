@@ -124,6 +124,8 @@ public class ModernVideoCard extends LinearLayout implements HdrBadges.Listener,
     private boolean mMultilineTitle = true;
     private boolean mBadgesShown = true;
     private boolean mHdrBadgeShown;
+    // The "HDR" chip is on the card now
+    private boolean mHasHdrBadge;
     private boolean mTitleAutoScroll;
     private EmbedPlayerView mPreviewPlayer;
     private final Runnable mStartPreview = this::startPreview;
@@ -344,7 +346,9 @@ public class ModernVideoCard extends LinearLayout implements HdrBadges.Listener,
 
         List<String> labels = mBadgesShown ? meta.labels : Collections.<String>emptyList();
 
-        if (mBadgesShown && mHdrBadgeShown && HdrBadges.isHdrShown(getContext(), mVideo.videoId) && !labels.contains(HdrBadges.LABEL)) {
+        mHasHdrBadge = mBadgesShown && mHdrBadgeShown && HdrBadges.isHdrShown(getContext(), mVideo.videoId);
+
+        if (mHasHdrBadge && !labels.contains(HdrBadges.LABEL)) {
             labels = new ArrayList<>(labels);
             labels.add(getResolutionIndex(labels) + 1, HdrBadges.LABEL);
         }
@@ -387,6 +391,11 @@ public class ModernVideoCard extends LinearLayout implements HdrBadges.Listener,
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
         HdrBadges.addListener(this);
+
+        // FIX (fork): told while the card was off the screen, and it's back without a bind (a cached one)
+        if (mHdrBadgeShown && !mHasHdrBadge && mVideo != null && HdrBadges.isHdrShown(getContext(), mVideo.videoId)) {
+            onHdrTold(mVideo.videoId);
+        }
     }
 
     /**

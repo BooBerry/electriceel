@@ -4,6 +4,7 @@ import android.content.Context;
 import android.text.TextUtils;
 
 import androidx.annotation.Nullable;
+import androidx.annotation.VisibleForTesting;
 
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
@@ -24,6 +25,8 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Set;
 
+import io.reactivex.Observable;
+
 /**
  * Removes videos from History: Remove from history (see VideoMenuPresenter) and Remove several from history (see
  * BrowsePresenter.chooseHistoryItems)
@@ -40,28 +43,54 @@ public final class HistoryRemover {
         void onFinish(List<Video> removed);
     }
 
+    interface Service {
+        Observable<List<String>> remove(List<String> tokens);
+    }
+
     private HistoryRemover() {
     }
 
     /**
      * From the account's history first, and the videos watched here with them, once YouTube took them out. The ones it didn't stay, and
-     * the user is told. Asked again for the ones it's removing already, it does nothing.
-     * @param onFinish takes the cards out, on the main thread. Null when there are none: the user is told it's removed.
+     * the user is told. The ones it's removing already are left to the request before.
+     * @param onFinish takes the cards out, on the main thread: none when they're all being removed already. Null when there are no
+     *                 cards: the user is told it's removed.
      */
     public static void remove(Context context, List<Video> videos, @Nullable OnFinish onFinish) {
+        remove(context, videos, onFinish, YouTubeServiceManager.instance().getSignInService().isSigned() ?
+                tokens -> YouTubeServiceManager.instance().getMediaItemService().removeFromHistoryObserve(tokens) : null);
+    }
+
+    /**
+     * @param service asks YouTube to remove the tokens, null when signed out
+     */
+    @VisibleForTesting
+    static void remove(Context context, List<Video> chosen, @Nullable OnFinish onFinish, @Nullable Service service) {
+        // FIX: only the new ones are asked about, and let go of once done: with one new video, the ones on their way were sent again
+        List<Video> videos = new ArrayList<>();
+
+        for (Video video : chosen) {
+            if (sRemoving.add(video)) {
+                videos.add(video);
+            }
+        }
+
+        if (videos.isEmpty()) {
+            if (onFinish != null) {
+                onFinish.onFinish(videos); // e.g. takes the progress bar away
+            }
+            return;
+        }
+
         // Signed out, History is the videos watched here
-        List<String> tokens = YouTubeServiceManager.instance().getSignInService().isSigned() ? getTokens(videos) : Collections.emptyList();
+        List<String> tokens = service != null ? getTokens(videos) : Collections.emptyList();
 
         if (tokens.isEmpty()) {
             finish(context, videos, videos, null, onFinish);
             return;
         }
 
-        if (!sRemoving.addAll(videos)) {
-            return;
-        }
-
-        RxHelper.execute(YouTubeServiceManager.instance().getMediaItemService().removeFromHistoryObserve(tokens),
+        RxHelper.execute(service.remove(tokens),
                 removedTokens -> finish(context, videos, getRemoved(videos, removedTokens), null, onFinish),
                 error -> {
                     Log.e(TAG, "Remove from history error: %s", error.getMessage());

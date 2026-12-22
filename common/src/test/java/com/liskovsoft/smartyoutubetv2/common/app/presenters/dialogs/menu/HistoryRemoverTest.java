@@ -22,6 +22,8 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
+import io.reactivex.subjects.PublishSubject;
+
 import static org.junit.Assert.assertEquals;
 
 /**
@@ -80,6 +82,57 @@ public class HistoryRemoverTest {
         assertEquals(Collections.singletonList("history-a"), HistoryRemover.getTokens(Collections.singletonList(account)));
         // Nothing YouTube has to take out: it's removed here
         assertEquals(Collections.singletonList(localOnly), HistoryRemover.getRemoved(Collections.singletonList(localOnly), Collections.emptyList()));
+    }
+
+    /**
+     * A second selection over the first one, its answer still to come: only the new video is asked about, whichever answers first
+     */
+    @Test
+    public void aVideoOnItsWayIsntAskedAboutAgain() {
+        for (boolean firstAnswersFirst : new boolean[] {true, false}) {
+            Video a = video("a", "token-a");
+            Video b = video("b", "token-b");
+            Video c = video("c", "token-c");
+            List<List<String>> requests = new ArrayList<>();
+            List<PublishSubject<List<String>>> answers = new ArrayList<>();
+            HistoryRemover.Service service = tokens -> {
+                requests.add(tokens);
+                answers.add(PublishSubject.create());
+                return answers.get(answers.size() - 1);
+            };
+            List<List<Video>> first = new ArrayList<>();
+            List<List<Video>> second = new ArrayList<>();
+            List<List<Video>> same = new ArrayList<>();
+
+            HistoryRemover.remove(mContext, Arrays.asList(a, b), first::add, service);
+            HistoryRemover.remove(mContext, Arrays.asList(b, c), second::add, service);
+            HistoryRemover.remove(mContext, Arrays.asList(a, b), same::add, service);
+
+            assertEquals(Arrays.asList(Arrays.asList("token-a", "token-b"), Collections.singletonList("token-c")), requests);
+            // Told, so its progress bar goes
+            assertEquals(Collections.singletonList(Collections.emptyList()), same);
+
+            if (firstAnswersFirst) {
+                answers.get(0).onNext(Collections.singletonList("token-a")); // not b
+                answers.get(1).onNext(Collections.singletonList("token-c"));
+            } else {
+                answers.get(1).onNext(Collections.singletonList("token-c"));
+                // Still the first one's
+                HistoryRemover.remove(mContext, Collections.singletonList(b), null, service);
+                assertEquals(2, requests.size());
+                answers.get(0).onNext(Collections.singletonList("token-a"));
+            }
+
+            assertEquals(Collections.singletonList(Collections.singletonList(a)), first);
+            assertEquals(Collections.singletonList(Collections.singletonList(c)), second);
+
+            // The one YouTube didn't take can be tried again, after an error too
+            HistoryRemover.remove(mContext, Collections.singletonList(b), null, service);
+            answers.get(2).onError(new IllegalStateException("HTTP 500"));
+            HistoryRemover.remove(mContext, Collections.singletonList(b), null, service);
+            assertEquals(4, requests.size());
+            answers.get(3).onNext(Collections.singletonList("token-b"));
+        }
     }
 
     @Test

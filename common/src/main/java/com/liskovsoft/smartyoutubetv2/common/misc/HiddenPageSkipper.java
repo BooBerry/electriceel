@@ -50,6 +50,16 @@ public class HiddenPageSkipper {
         return shouldContinue(group, shownBefore, getShownCount(group), keyBefore, getNextPageKey(group));
     }
 
+    /**
+     * As shouldContinue, of a row that isn't on the screen for having no video (see VideoGroup.showsNoVideo): FIX (fork): a page that
+     * only adds a card without a video (e.g. of a channel) doesn't show it. A row hidden as a whole isn't read on.
+     */
+    public boolean shouldContinueHiddenRow(VideoGroup group, @Nullable String keyBefore) {
+        boolean isDone = group.isHiddenRow() || !group.showsNoVideo();
+
+        return shouldContinue(group, 0, isDone ? 1 : 0, keyBefore, getNextPageKey(group));
+    }
+
     boolean shouldContinue(@Nullable Object group, int shownBefore, int shownAfter, @Nullable String keyBefore, @Nullable String nextKey) {
         if (group == null) {
             return false;

@@ -4,7 +4,10 @@ import static org.junit.Assert.assertEquals;
 
 import android.app.Activity;
 import android.app.Application;
+import android.content.Context;
+import android.hardware.display.DisplayManager;
 import android.view.ContextThemeWrapper;
+import android.view.Display;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
@@ -13,6 +16,7 @@ import android.widget.TextView;
 import androidx.leanback.widget.Presenter;
 
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
+import com.liskovsoft.smartyoutubetv2.common.misc.HdrBadges;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 
@@ -22,10 +26,12 @@ import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
+import org.robolectric.Shadows;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.ConscryptMode;
 import org.robolectric.shadows.ShadowLooper;
 
+import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -111,6 +117,52 @@ public class ModernCardBadgesTest {
         card.setBadgesShown(true);
         card.bind(video(Arrays.asList("New", "4K", "CC"), "World of Drives" + D + "1.2M views"));
         assertEquals(Arrays.asList("New", "4K", "CC"), chips(card));
+    }
+
+    /**
+     * Told while the card was off the screen, as the row's cached cards are: the chip is there once it's back, without a bind
+     */
+    @Test
+    public void toldHdrWhileDetached_theChipOnceBack() throws Exception {
+        MainUIData.instance(RuntimeEnvironment.getApplication()).setCardHdrBadgeEnabled(true);
+        Display display = ((DisplayManager) RuntimeEnvironment.getApplication().getSystemService(Context.DISPLAY_SERVICE))
+                .getDisplay(Display.DEFAULT_DISPLAY);
+        Shadows.shadowOf(display).setDisplayHdrCapabilities(Display.DEFAULT_DISPLAY, 1000f, 500f, 0.05f, Display.HdrCapabilities.HDR_TYPE_HDR10);
+
+        try {
+            Video video = video(Collections.singletonList("4K"), "World of Drives" + D + "1.2M views");
+            ModernVideoCard card = bind(video);
+            mParent.removeAllViews();
+            tellHdr("another");
+            mParent.addView(card);
+            assertEquals(Collections.singletonList("4K"), chips(card));
+
+            mParent.removeAllViews();
+            tellHdr(video.videoId);
+            assertEquals(Collections.singletonList("4K"), chips(card));
+
+            mParent.addView(card);
+            assertEquals(Arrays.asList("4K", "HDR"), chips(card));
+
+            // Used again for another video
+            mParent.removeAllViews();
+            card.bind(video(Collections.singletonList("New"), "Another channel" + D + "5K views"));
+            mParent.addView(card);
+            assertEquals(Collections.singletonList("New"), chips(card));
+        } finally {
+            MainUIData.instance(RuntimeEnvironment.getApplication()).setCardHdrBadgeEnabled(false);
+            hdrBadges("reset").invoke(null);
+        }
+    }
+
+    private static void tellHdr(String videoId) throws Exception {
+        hdrBadges("onTold", Context.class, String.class, boolean.class).invoke(null, null, videoId, true);
+    }
+
+    private static Method hdrBadges(String name, Class<?>... types) throws Exception {
+        Method method = HdrBadges.class.getDeclaredMethod(name, types);
+        method.setAccessible(true);
+        return method;
     }
 
     private void setEnabled(boolean enabled) {

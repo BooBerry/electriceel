@@ -411,7 +411,6 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
 
     private void continueHiddenRow(VideoGroup group) {
         mLoadingHiddenRow = group;
-        int shownBefore = HiddenPageSkipper.getShownCount(group);
         String keyBefore = HiddenPageSkipper.getNextPageKey(group);
 
         mHiddenRowAction = mHiddenResolver.resolve(getContext(), getContentService().continueGroupObserve(group.getMediaGroup()))
@@ -430,7 +429,7 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
                             continueHiddenRows();
                         },
                         () -> {
-                            if (getView() != null && mHiddenPages.shouldContinue(group, shownBefore, keyBefore)) {
+                            if (getView() != null && mHiddenPages.shouldContinueHiddenRow(group, keyBefore)) {
                                 continueHiddenRow(group);
                             } else {
                                 continueHiddenRows();
