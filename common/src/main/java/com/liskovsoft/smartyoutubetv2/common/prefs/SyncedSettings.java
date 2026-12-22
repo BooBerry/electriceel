@@ -249,6 +249,7 @@ public final class SyncedSettings {
         // The corner clocks shown with the controls only (Electric Eel)
         section("Player", PlayerClockData.class.getSimpleName(), true);
         add("player.clocksAutoHide", PlayerClockData.AUTO_HIDE_INDEX, Type.BOOL, "Clock and ending time hidden with the controls");
+        add("player.clockDate", PlayerClockData.DATE_INDEX, Type.BOOL, "Date in the corner");
         // YouTube's most replayed graph over the seek bar (Electric Eel)
         section("Player", MostReplayedData.class.getSimpleName(), true);
         add("player.mostReplayed", MostReplayedData.SHOW_INDEX, Type.BOOL, "Most replayed graph");
@@ -344,6 +345,7 @@ public final class SyncedSettings {
         // Electric Eel's
         section("Interface", MainUIData.CARD_BADGES_DATA, true);
         add("ui.cardBadges", 0, Type.BOOL, "Badges on the cards");
+        add("ui.cardHdrBadge", 1, Type.BOOL, "HDR badge on the cards");
 
         section("SponsorBlock", SponsorBlockData.SPONSOR_BLOCK_DATA, true);
         add("sponsorBlock.enabled", 0, Type.BOOL, "SponsorBlock");
@@ -441,6 +443,8 @@ public final class SyncedSettings {
                 GeneralData.ACTION_NEXT_PREVIOUS, "Next / previous video");
         choices("tweaks.holdStats", PlayerTweaksData.HOLD_STATS_OFF, "Off", PlayerTweaksData.HOLD_STATS_OK, "OK",
                 PlayerTweaksData.HOLD_STATS_PLAY_PAUSE, "Play/pause");
+        choices("tweaks.controlsFocus", PlayerTweaksData.CONTROLS_FOCUS_PLAY_PAUSE, "Play/pause", PlayerTweaksData.CONTROLS_FOCUS_SEEKBAR,
+                "Seekbar", PlayerTweaksData.CONTROLS_FOCUS_LAST, "Last focused button");
         choices("player.okButtonBehavior", PlayerData.OK_ONLY_UI, "Only the controls", PlayerData.OK_UI_AND_PAUSE, "Controls and pause",
                 PlayerData.OK_ONLY_PAUSE, "Only pause", PlayerData.OK_TOGGLE_SPEED, "Speed on / off");
         choices("player.seekPreviewMode", PlayerData.SEEK_PREVIEW_NONE, "Off", PlayerData.SEEK_PREVIEW_SINGLE, "Single frame",

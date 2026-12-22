@@ -18,9 +18,11 @@ import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.TrackSelectorUti
 import java.io.File;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
@@ -80,6 +82,15 @@ public final class HdrBadges {
 
     public interface Listener {
         void onHdrTold(String videoId);
+
+        /**
+         * The ones a run before told, up to MAX_SAVED at once: a listener with one video asks for its own
+         */
+        default void onHdrLoaded(Set<String> videoIds) {
+            for (String videoId : videoIds) {
+                onHdrTold(videoId);
+            }
+        }
     }
 
     private HdrBadges() {
@@ -215,10 +226,10 @@ public final class HdrBadges {
 
             sSaved.putAll(told);
 
-            for (String videoId : loaded) {
-                for (Listener listener : new ArrayList<>(sListeners)) {
-                    listener.onHdrTold(videoId);
-                }
+            Set<String> videoIds = new LinkedHashSet<>(loaded);
+
+            for (Listener listener : new ArrayList<>(sListeners)) {
+                listener.onHdrLoaded(videoIds);
             }
         }
 

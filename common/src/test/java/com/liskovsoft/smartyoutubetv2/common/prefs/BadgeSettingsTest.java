@@ -114,8 +114,9 @@ public class BadgeSettingsTest {
 
     @Test
     public void isSynced_each() {
-        assertSynced(MainUIData.CARD_BADGES_DATA, "ui.cardBadges");
-        assertSynced(PlayerTweaksData.PLAYER_BADGES_DATA, "tweaks.playerBadges");
+        assertSynced(MainUIData.CARD_BADGES_DATA, "ui.cardBadges", 0);
+        assertSynced(MainUIData.CARD_BADGES_DATA, "ui.cardHdrBadge", 1);
+        assertSynced(PlayerTweaksData.PLAYER_BADGES_DATA, "tweaks.playerBadges", 0);
     }
 
     @Test
@@ -178,18 +179,12 @@ public class BadgeSettingsTest {
         assertFalse(option(showRows(), R.string.settings_show_options, R.string.player_badges).isSelected());
     }
 
-    private static void assertSynced(String dataKey, String key) {
-        SyncedSettings.Field field = null;
+    private static void assertSynced(String dataKey, String key, int index) {
+        SyncedSettings.Field field = SyncedSettings.get(key);
 
-        for (SyncedSettings.Field each : SyncedSettings.all()) {
-            if (dataKey.equals(each.dataKey)) {
-                field = each;
-            }
-        }
-
-        assertNotNull(dataKey, field);
-        assertEquals(key, field.key);
-        assertEquals(0, field.index);
+        assertNotNull(key, field);
+        assertEquals(dataKey, field.dataKey);
+        assertEquals(index, field.index);
         assertEquals(SyncedSettings.Type.BOOL, field.type);
         assertTrue(field.isAccount);
     }

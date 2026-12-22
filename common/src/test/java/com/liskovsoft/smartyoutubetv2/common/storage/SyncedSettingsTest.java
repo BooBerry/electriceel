@@ -86,6 +86,7 @@ public class SyncedSettingsTest {
         remote.setConnectedBefore(remote.isConnectedBefore());
         PlayerClockData clocks = PlayerClockData.instance(mContext);
         clocks.setAutoHideEnabled(clocks.isAutoHideEnabled());
+        clocks.setDateEnabled(clocks.isDateEnabled());
         MostReplayedData mostReplayed = MostReplayedData.instance(mContext);
         mostReplayed.setShowEnabled(mostReplayed.isShowEnabled());
         mPrefs.persistPendingData();
@@ -121,6 +122,8 @@ public class SyncedSettingsTest {
         MainUIData.instance(mContext).setPlaylistsSorting(MainUIData.PLAYLISTS_SORTING_LAST_EDITED);
         PlayerClockData clocks = PlayerClockData.instance(mContext);
         clocks.setAutoHideEnabled(true);
+        clocks.setDateEnabled(true);
+        MainUIData.instance(mContext).setCardHdrBadgeEnabled(true);
         // Saved without the main thread running: persistPendingData saves what's waiting
         mPrefs.persistPendingData();
 
@@ -133,8 +136,24 @@ public class SyncedSettingsTest {
         assertEquals(String.valueOf(MainUIData.ADD_TO_PLAYLIST_SORTING_LAST_EDITED), read("ui.addToPlaylistSorting"));
         assertEquals(String.valueOf(MainUIData.PLAYLISTS_SORTING_LAST_EDITED), read("ui.playlistsSorting"));
         assertEquals("true", read("player.clocksAutoHide"));
+        assertEquals("true", read("player.clockDate"));
+        assertEquals("true", read("ui.cardHdrBadge"));
 
         clocks.setAutoHideEnabled(false);
+        clocks.setDateEnabled(false);
+        MainUIData.instance(mContext).setCardHdrBadgeEnabled(false);
+    }
+
+    @Test
+    public void theControlsFocusHasItsChoices() {
+        for (Field field : SyncedSettings.all()) {
+            if (field.key.equals("tweaks.controlsFocus")) {
+                assertEquals(3, field.options.size());
+                return;
+            }
+        }
+
+        throw new AssertionError("Not synced");
     }
 
     @Test

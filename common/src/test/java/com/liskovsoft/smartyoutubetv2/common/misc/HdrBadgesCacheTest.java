@@ -79,6 +79,33 @@ public class HdrBadgesCacheTest {
         assertEquals("hdr1", told.get(0));
     }
 
+    /**
+     * All at once: a card asks for its own video, not told each of the 500
+     */
+    @Test
+    public void aCardIsToldOnce() throws Exception {
+        tell("hdr1", "hdr2", "hdr3");
+        HdrBadges.reset();
+        HdrBadges.sIsHdrDecodable = true;
+        List<java.util.Set<String>> loaded = new ArrayList<>();
+        HdrBadges.addListener(new HdrBadges.Listener() {
+            @Override
+            public void onHdrTold(String videoId) {
+                throw new AssertionError(videoId);
+            }
+
+            @Override
+            public void onHdrLoaded(java.util.Set<String> videoIds) {
+                loaded.add(videoIds);
+            }
+        });
+
+        load();
+
+        assertEquals(1, loaded.size());
+        assertEquals(3, loaded.get(0).size());
+    }
+
     @Test
     public void theLast500() throws Exception {
         String[] videoIds = new String[HdrBadges.MAX_SAVED + 1];

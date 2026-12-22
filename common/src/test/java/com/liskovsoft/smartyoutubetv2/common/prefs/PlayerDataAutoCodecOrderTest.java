@@ -1,0 +1,86 @@
+package com.liskovsoft.smartyoutubetv2.common.prefs;
+
+import com.liskovsoft.sharedutils.helpers.Helpers;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.AutoQuality;
+import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
+
+import org.junit.After;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowLooper;
+
+import static org.junit.Assert.assertEquals;
+
+/**
+ * The Auto preset's codec order: moved out of the player's string, where SmartTube's next setting goes to its index
+ */
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 28)
+public class PlayerDataAutoCodecOrderTest {
+    @After
+    public void tearDown() {
+        getData().setAutoCodecOrder(AutoQuality.ORDER_AV1_VP9_AVC);
+        getData().setAutoMaxSize(AutoQuality.MAX_SIZE_DISPLAY);
+        Utils.sHandler.removeCallbacksAndMessages(null);
+    }
+
+    @Test
+    public void theOldOneIsTakenOver_once() {
+        PlayerData data = getData();
+        // The max size saved alone, as before
+        getPrefs().setProfileData(PlayerData.AUTO_MAX_SIZE_DATA, Helpers.mergeData(3840));
+        setPlayersIndex67(AutoQuality.ORDER_AVC_FIRST);
+
+        data.onProfileChanged();
+        assertEquals(AutoQuality.ORDER_AVC_FIRST, data.getAutoCodecOrder());
+        assertEquals(3840, data.getAutoMaxSize());
+
+        // SmartTube's own value there since
+        setPlayersIndex67(AutoQuality.ORDER_VP9_AV1_AVC);
+        data.onProfileChanged();
+        assertEquals(AutoQuality.ORDER_AVC_FIRST, data.getAutoCodecOrder());
+    }
+
+    @Test
+    public void theDefaultIsKeptToo() {
+        PlayerData data = getData();
+        getPrefs().setProfileData(PlayerData.AUTO_MAX_SIZE_DATA, "");
+        getPrefs().setProfileData(PlayerData.VIDEO_PLAYER_DATA, Helpers.mergeData((Object[]) new String[67]));
+        data.onProfileChanged();
+
+        setPlayersIndex67(AutoQuality.ORDER_AVC_FIRST);
+        data.onProfileChanged();
+
+        assertEquals(AutoQuality.ORDER_AV1_VP9_AVC, data.getAutoCodecOrder());
+    }
+
+    @Test
+    public void notInThePlayersString() {
+        PlayerData data = getData();
+        data.setAutoCodecOrder(AutoQuality.ORDER_VP9_AV1_AVC);
+        data.persistNow();
+        ShadowLooper.shadowMainLooper().idle();
+
+        assertEquals(67, Helpers.splitData(getPrefs().getProfileData(PlayerData.VIDEO_PLAYER_DATA)).length);
+
+        data.onProfileChanged();
+        assertEquals(AutoQuality.ORDER_VP9_AV1_AVC, data.getAutoCodecOrder());
+    }
+
+    private void setPlayersIndex67(int value) {
+        String[] player = new String[68];
+        player[67] = String.valueOf(value);
+        getPrefs().setProfileData(PlayerData.VIDEO_PLAYER_DATA, Helpers.mergeData((Object[]) player));
+    }
+
+    private static AppPrefs getPrefs() {
+        return AppPrefs.instance(RuntimeEnvironment.getApplication());
+    }
+
+    private static PlayerData getData() {
+        return PlayerData.instance(RuntimeEnvironment.getApplication());
+    }
+}

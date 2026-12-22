@@ -53,6 +53,7 @@ import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Tile of a video, a playlist, a channel or a tab of a channel's page.<br/>
@@ -368,6 +369,13 @@ public class ModernVideoCard extends LinearLayout implements HdrBadges.Listener,
             bindBadges();
             applyTextPadding();
             applyTextState(isFocused(), false);
+        }
+    }
+
+    @Override
+    public void onHdrLoaded(Set<String> videoIds) {
+        if (mVideo != null && videoIds.contains(mVideo.videoId)) {
+            onHdrTold(mVideo.videoId);
         }
     }
 

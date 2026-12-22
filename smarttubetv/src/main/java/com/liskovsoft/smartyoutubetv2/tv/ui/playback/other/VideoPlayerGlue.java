@@ -7,6 +7,7 @@ import android.view.KeyEvent;
 import android.view.View;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.VisibleForTesting;
 import androidx.core.content.ContextCompat;
 import androidx.leanback.media.PlaybackGlueHost;
 import androidx.leanback.media.PlaybackTransportControlGlue;
@@ -25,6 +26,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.misc.PlayerKeyTranslator;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerButtons;
+import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerClockData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerUI;
@@ -239,7 +241,7 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
     private boolean isButtonShown(long button) {
         // The clocks only while there's a corner clock to hide
         return (mPlayerTweaksData.isPlayerButtonEnabled(button) || isVideoOffButton(button))
-                && (button != PlayerTweaksData.PLAYER_BUTTON_CLOCKS || hasCornerClocks());
+                && (button != PlayerTweaksData.PLAYER_BUTTON_CLOCKS || hasCornerClocks(getContext()));
     }
 
     /**
@@ -250,9 +252,11 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
         return button == PlayerTweaksData.PLAYER_BUTTON_AUDIO_ONLY && PlayerData.instance(getContext()).isVideoOff();
     }
 
-    private boolean hasCornerClocks() {
-        PlayerData playerData = PlayerData.instance(getContext());
-        return playerData.isGlobalClockEnabled() || playerData.isGlobalEndingTimeEnabled();
+    @VisibleForTesting
+    static boolean hasCornerClocks(Context context) {
+        PlayerData playerData = PlayerData.instance(context);
+        // FIX (fork): the date alone too
+        return playerData.isGlobalClockEnabled() || playerData.isGlobalEndingTimeEnabled() || PlayerClockData.instance(context).isDateEnabled();
     }
 
     @Override

@@ -44,7 +44,8 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
      */
     static final String AFR_KEEP_MODE_DATA = "afr_keep_mode_data";
     /**
-     * The Auto preset's max resolution (see #getAutoMaxSize), its own field as the keep mode's: the box's, as its display, not synced
+     * The Auto preset's max resolution (see #getAutoMaxSize) and codec order (see #getAutoCodecOrder), a field of their own as the keep
+     * mode's: the box's, as its display and its decoders, not synced
      */
     static final String AUTO_MAX_SIZE_DATA = "auto_max_size_data";
     /**
@@ -304,7 +305,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
 
     public void setAutoCodecOrder(int order) {
         mAutoCodecOrder = order;
-        persistState();
+        persistAuto();
     }
 
     /**
@@ -316,7 +317,27 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
 
     public void setAutoMaxSize(int size) {
         mAutoMaxSize = size;
-        mPrefs.setProfileData(AUTO_MAX_SIZE_DATA, Helpers.mergeData(mAutoMaxSize));
+        persistAuto();
+    }
+
+    private void persistAuto() {
+        mPrefs.setProfileData(AUTO_MAX_SIZE_DATA, Helpers.mergeData(mAutoMaxSize, mAutoCodecOrder));
+    }
+
+    /**
+     * FIX (fork): the codec order was the index 67 of VIDEO_PLAYER_DATA, the next one SmartTube adds. Read from there once: its own field
+     * has it from then on, the default too.
+     */
+    private void restoreAuto(String[] split) {
+        String[] auto = Helpers.splitData(mPrefs.getProfileData(AUTO_MAX_SIZE_DATA));
+        mAutoMaxSize = Helpers.parseInt(auto, 0, AutoQuality.MAX_SIZE_DISPLAY);
+        mAutoCodecOrder = Helpers.parseInt(auto, 1, -1);
+
+        if (mAutoCodecOrder == -1) {
+            int order = Helpers.parseInt(split, 67, AutoQuality.ORDER_AV1_VP9_AVC);
+            mAutoCodecOrder = order == AutoQuality.ORDER_VP9_AV1_AVC || order == AutoQuality.ORDER_AVC_FIRST ? order : AutoQuality.ORDER_AV1_VP9_AVC;
+            persistAuto();
+        }
     }
 
     public int getSeekPreviewMode() {
@@ -1345,8 +1366,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         mIsVideoOff = Helpers.parseBoolean(split, 64, isLegacyVideoOff);
         mSeekUiHideTimeoutMs = Helpers.parseInt(split, 65, SEEK_UI_HIDE_SAME_AS_CONTROLS);
         mMinVideoHeight = Helpers.parseInt(split, 66, MIN_VIDEO_HEIGHT_DEFAULT);
-        mAutoCodecOrder = Helpers.parseInt(split, 67, AutoQuality.ORDER_AV1_VP9_AVC);
-        mAutoMaxSize = Helpers.parseInt(Helpers.splitData(mPrefs.getProfileData(AUTO_MAX_SIZE_DATA)), 0, AutoQuality.MAX_SIZE_DISPLAY);
+        restoreAuto(split);
         String[] keepMode = Helpers.splitData(mPrefs.getProfileData(AFR_KEEP_MODE_DATA));
         mIsAfrKeepModeEnabled = Helpers.parseBoolean(keepMode, 0, false);
         mAfrKeepModeMinRate = Helpers.parseInt(keepMode, 1, 0);
@@ -1392,8 +1412,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
                 mIsNumberKeySeekEnabled, mIsSkip24RateEnabled, mAfrPauseMs, mIsLiveChatEnabled, mLastSubtitleFormats, mLastSpeed, mRotationAngle,
                 mZoomPercents, mPlaybackMode, mAudioLanguage, mSubtitleLanguage, mEnabledSubtitlesPerChannel, mIsSubtitlesPerChannelEnabled,
                 mIsSpeedPerChannelEnabled, Helpers.mergeArray(mSpeeds.values().toArray()), mPitch, mIsSkipShortsEnabled, mLastAudioLanguages,
-                mIsVideoFlipEnabled, mIsAudioDelayEnabled, mIsSoundOff, mIsVideoOff, mSeekUiHideTimeoutMs, mMinVideoHeight,
-                mAutoCodecOrder
+                mIsVideoFlipEnabled, mIsAudioDelayEnabled, mIsSoundOff, mIsVideoOff, mSeekUiHideTimeoutMs, mMinVideoHeight
         ));
     }
 
