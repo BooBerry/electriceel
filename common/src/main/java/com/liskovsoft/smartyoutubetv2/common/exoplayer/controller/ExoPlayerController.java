@@ -668,8 +668,9 @@ public class ExoPlayerController implements Player.EventListener {
                 mEventListener.onLiveSegmentsGone(failure);
             } else if (PlayerFailure.TRACK_TEXT.equals(track) && isServerRefusal(responseCode)) {
                 // A fix when it happens, with its actions recorded (see ErrorFixerController#onSubtitleLoadError): ExoPlayer retries the
-                // subtitle every 5.4 s till a seek or a pick makes it fatal (EQ82C19S: 219 requests; 5BNBH1NN: 108, 5 reloads)
-                mEventListener.onSubtitleLoadError(failure, responseCode);
+                // subtitle every 5.4 s till a seek or a pick makes it fatal (EQ82C19S: 219 requests; 5BNBH1NN: 108, 5 reloads). With its
+                // URL: its server's host for the user (the failure keeps only its domain, see PlayerFailure#describeHost).
+                mEventListener.onSubtitleLoadError(failure, responseCode, uri);
             } else if ((responseCode == 401 || responseCode == 403) && !switched
                     && (PlayerFailure.TRACK_AUDIO.equals(track) || PlayerFailure.TRACK_VIDEO.equals(track))) {
                 // Final (see DashDefaultLoadErrorHandlingPolicy): the fix is picked now, its actions recorded, not once the buffer

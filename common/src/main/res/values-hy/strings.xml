@@ -217,8 +217,10 @@
     <string name="msg_live_head_switch">Ուղիղ հեռարձակման սերվերը չպատասխանեց՝ %s։ Փորձվում է մեկ այլ սպասառու…</string>
     <string name="msg_live_head_wait">Ուղիղ եթերը հիմա տեսանյութ չի ուղարկում։ Սպասում…</string>
     <string name="msg_live_no_rewind">Այս ուղիղ եթերը հնարավոր չէ ետ տալ</string>
-    <string name="msg_subtitles_original_for_video">Թարգմանված ենթագրերը չբեռնվեցին, ուստի այս տեսանյութի համար ցուցադրվում են բնօրինակները։</string>
+    <string name="msg_subtitles_original_for_video">Թարգմանված ենթագրերը չբեռնվեցին: %s։ Այս տեսանյութի համար ցուցադրվում են բնօրինակները։</string>
     <string name="msg_subtitles_off_for_video">Ենթագրերը չբեռնվեցին, ուստի այս տեսանյութի համար անջատված են։</string>
+    <string name="msg_subtitles_off_for_video_reason">Ենթագրերը չբեռնվեցին: %s։ Այս տեսանյութի համար անջատված են։</string>
+    <string name="msg_subtitle_translations_refused_network">Թարգմանված ենթագրերը մերժվում են այս ցանցում: %s։ Դրանց փոխարեն ցուցադրվում են տեսանյութի սեփական ենթագրերը։</string>
     <string name="msg_client_fallback">%1$s-ը չի կարող նվագարկել այս տեսանյութը։ Նվագարկվում է %2$s-ով</string>
     <string name="msg_potoken_network_failure">Չհաջողվեց ստեղծել YouTube-ի poToken-ը․ %s։ Որոշ ժամանակ նոր փորձ չի լինի</string>
     <string name="msg_no_media_retry">Դեռ նվագարկելու ոչինչ չկա։ Կրկին փորձ 30 վ անց</string>

@@ -212,8 +212,10 @@
   <string name="msg_live_head_switch">실시간 스트림 서버가 응답하지 않았습니다: %s. 다른 클라이언트를 시도하는 중…</string>
   <string name="msg_live_head_wait">실시간 스트림이 지금 영상을 보내지 않습니다. 기다리는 중…</string>
   <string name="msg_live_no_rewind">이 실시간 스트림은 되감을 수 없습니다</string>
-  <string name="msg_subtitles_original_for_video">번역된 자막을 불러오지 못해 이 동영상에서는 원래 자막을 표시합니다.</string>
+  <string name="msg_subtitles_original_for_video">번역된 자막을 불러오지 못했습니다: %s. 이 동영상에서는 원래 자막을 표시합니다.</string>
   <string name="msg_subtitles_off_for_video">자막을 불러오지 못해 이 동영상에서는 자막이 꺼져 있습니다.</string>
+  <string name="msg_subtitles_off_for_video_reason">자막을 불러오지 못했습니다: %s. 이 동영상에서는 자막이 꺼져 있습니다.</string>
+  <string name="msg_subtitle_translations_refused_network">이 네트워크에서는 번역된 자막이 거부됩니다: %s. 대신 동영상 자체의 자막을 표시합니다.</string>
   <string name="msg_client_fallback">%1$s에서 이 동영상을 재생할 수 없습니다. %2$s(으)로 재생합니다</string>
   <string name="msg_potoken_network_failure">YouTube poToken을 만들 수 없습니다: %s. 한동안 다시 시도하지 않습니다</string>
   <string name="msg_no_media_retry">아직 재생할 항목이 없습니다. 30초 후 다시 시도합니다</string>

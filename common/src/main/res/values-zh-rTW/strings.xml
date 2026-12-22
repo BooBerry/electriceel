@@ -208,8 +208,10 @@
   <string name="msg_live_head_switch">直播伺服器沒有回應：%s。正在嘗試其他用戶端…</string>
   <string name="msg_live_head_wait">直播目前沒有傳送影片。正在等待…</string>
   <string name="msg_live_no_rewind">此直播無法倒轉</string>
-  <string name="msg_subtitles_original_for_video">翻譯字幕無法載入，因此這部影片會顯示原始字幕。</string>
+  <string name="msg_subtitles_original_for_video">翻譯字幕無法載入：%s。這部影片會顯示原始字幕。</string>
   <string name="msg_subtitles_off_for_video">字幕無法載入，因此這部影片的字幕已關閉。</string>
+  <string name="msg_subtitles_off_for_video_reason">字幕無法載入：%s。這部影片的字幕已關閉。</string>
+  <string name="msg_subtitle_translations_refused_network">此網路的翻譯字幕遭拒：%s。改為顯示影片本身的字幕。</string>
   <string name="msg_client_fallback">%1$s 無法播放這部影片。正在以 %2$s 播放</string>
   <string name="msg_potoken_network_failure">無法產生 YouTube 的 poToken：%s。一段時間內不會重試</string>
   <string name="msg_no_media_retry">目前沒有可播放的內容。30 秒後重試</string>
