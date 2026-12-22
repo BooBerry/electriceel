@@ -64,6 +64,14 @@ public class GroupFiller {
     }
 
     /**
+     * The user took cards out of the group (e.g. Remove several from history): what it's short of now is counted anew, not with the
+     * pages it got before
+     */
+    public void restart(VideoGroup group) {
+        mPages.remove(group);
+    }
+
+    /**
      * Emits the groups once the short ones have their next pages, so a row is shown complete rather than with a few cards
      * that get the rest after a pause. The groups are filled in parallel and emitted in their order.<br/>
      * A failed or slow page doesn't hold the groups back: they're shown with the cards they have.

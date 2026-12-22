@@ -214,6 +214,7 @@ public class VideoCardPresenter extends LongClickPresenter {
         ComplexImageCardView cardView = (ComplexImageCardView) viewHolder.view;
         Context context = cardView.getContext();
         mBoundVideos.put(cardView, video);
+        cardView.setCheckVideo(video);
 
         cardView.setTitleText(video.getTitle());
         cardView.setContentText(getContentText(context, video, cardView.isSelected()));
@@ -319,6 +320,7 @@ public class VideoCardPresenter extends LongClickPresenter {
 
         mShownImages.remove(cardView);
         mBoundVideos.remove(cardView);
+        cardView.setCheckVideo(null);
 
         // Remove references to images so that the garbage collector can free up memory.
         cardView.setBadgeImage(null);
