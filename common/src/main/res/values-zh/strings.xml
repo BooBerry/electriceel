@@ -212,8 +212,10 @@
   <string name="msg_live_head_switch">直播服务器没有响应：%s。正在尝试其他客户端…</string>
   <string name="msg_live_head_wait">直播目前没有发送视频。正在等待…</string>
   <string name="msg_live_no_rewind">此直播无法回退</string>
-  <string name="msg_subtitles_original_for_video">翻译字幕未能加载，因此此视频显示原始字幕。</string>
+  <string name="msg_subtitles_original_for_video">翻译字幕未能加载：%s。此视频显示原始字幕。</string>
   <string name="msg_subtitles_off_for_video">字幕未能加载，因此此视频的字幕已关闭。</string>
+  <string name="msg_subtitles_off_for_video_reason">字幕未能加载：%s。此视频的字幕已关闭。</string>
+  <string name="msg_subtitle_translations_refused_network">此网络的翻译字幕被拒绝：%s。改为显示视频自带的字幕。</string>
   <string name="msg_client_fallback">%1$s 无法播放此视频。正在用 %2$s 播放</string>
   <string name="msg_potoken_network_failure">无法生成 YouTube 的 poToken：%s。一段时间内不会重试</string>
   <string name="msg_no_media_retry">暂时没有可播放的内容。30 秒后重试</string>
@@ -1081,6 +1083,8 @@
   <string name="hide_watched_from_subscription_groups">在订阅分组中隐藏已观看的视频</string>
   <string name="hide_opened_videos">隐藏你打开过的视频</string>
   <string name="hide_opened_videos_desc">动态中任何有观看进度的视频，哪怕只有一点。不包括搜索、频道、历史记录、稍后观看、播放列表和我的视频。</string>
+  <string name="hide_watched_from_shorts">隐藏短视频中已观看的视频</string>
+  <string name="hide_watched_from_shorts_desc">在此应用中播放过的任何短视频，哪怕只有一点。YouTube 不会标记在其他地方观看过的短视频。</string>
   <string name="hide_unwanted_content">隐藏内容</string>
   <string name="hide_watched_from_home">隐藏首页中已观看的视频</string>
   <string name="remote_control_dial">在 YouTube 投射列表中显示 (DIAL)</string>

@@ -196,8 +196,10 @@
   <string name="msg_live_head_switch">Máy chủ của buổi phát trực tiếp không phản hồi: %s. Đang thử ứng dụng khách khác…</string>
   <string name="msg_live_head_wait">Buổi phát trực tiếp hiện không gửi video. Đang chờ…</string>
   <string name="msg_live_no_rewind">Không thể tua lại buổi phát trực tiếp này</string>
-  <string name="msg_subtitles_original_for_video">Phụ đề đã dịch không tải được, nên phụ đề gốc được hiển thị cho video này.</string>
+  <string name="msg_subtitles_original_for_video">Phụ đề đã dịch không tải được: %s. Phụ đề gốc được hiển thị cho video này.</string>
   <string name="msg_subtitles_off_for_video">Phụ đề không tải được, nên đã tắt cho video này.</string>
+  <string name="msg_subtitles_off_for_video_reason">Phụ đề không tải được: %s. Đã tắt phụ đề cho video này.</string>
+  <string name="msg_subtitle_translations_refused_network">Phụ đề đã dịch bị từ chối trên mạng này: %s. Phụ đề gốc của video được hiển thị thay thế.</string>
   <string name="msg_client_fallback">%1$s không phát được video này. Đang phát bằng %2$s</string>
   <string name="msg_potoken_network_failure">Không tạo được poToken của YouTube: %s. Sẽ không thử lại trong một lúc</string>
   <string name="msg_no_media_retry">Chưa có gì để phát. Thử lại sau 30 giây</string>
@@ -1080,6 +1082,8 @@
   <string name="hide_watched_from_subscription_groups">Ẩn video đã xem khỏi nhóm kênh đăng ký</string>
   <string name="hide_opened_videos">Ẩn video bạn đã mở</string>
   <string name="hide_opened_videos_desc">Mọi video có tiến trình xem, dù ít đến đâu, trong nguồn cấp. Không áp dụng cho tìm kiếm, kênh, Lịch sử, Xem sau, Danh sách phát hoặc Video của bạn.</string>
+  <string name="hide_watched_from_shorts">Ẩn video đã xem khỏi Shorts</string>
+  <string name="hide_watched_from_shorts_desc">Mọi video Shorts bạn đã phát trong ứng dụng này, dù ít đến đâu. YouTube không đánh dấu các video Shorts đã xem ở nơi khác.</string>
   <string name="hide_unwanted_content">Ẩn nội dung không mong muốn</string>
   <string name="hide_watched_from_home">Ẩn video đã xem khỏi Trang chủ</string>
   <string name="player_loop_shorts">Lặp Shorts</string>

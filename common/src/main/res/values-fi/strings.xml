@@ -196,8 +196,10 @@
   <string name="msg_live_head_switch">Suoran lähetyksen palvelin ei vastannut: %s. Kokeillaan toista asiakasta…</string>
   <string name="msg_live_head_wait">Livelähetys ei lähetä videota juuri nyt. Odotetaan…</string>
   <string name="msg_live_no_rewind">Tätä livelähetystä ei voi kelata taaksepäin</string>
-  <string name="msg_subtitles_original_for_video">Käännetyt tekstitykset eivät latautuneet, joten tälle videolle näytetään alkuperäiset.</string>
+  <string name="msg_subtitles_original_for_video">Käännetyt tekstitykset eivät latautuneet: %s. Tälle videolle näytetään alkuperäiset.</string>
   <string name="msg_subtitles_off_for_video">Tekstitykset eivät latautuneet, joten ne ovat pois päältä tällä videolla.</string>
+  <string name="msg_subtitles_off_for_video_reason">Tekstitykset eivät latautuneet: %s. Ne ovat pois päältä tällä videolla.</string>
+  <string name="msg_subtitle_translations_refused_network">Käännetyt tekstitykset torjutaan tässä verkossa: %s. Niiden sijaan näytetään videon omat tekstitykset.</string>
   <string name="msg_client_fallback">%1$s ei voi toistaa tätä videota. Toistetaan asiakkaalla %2$s</string>
   <string name="msg_potoken_network_failure">YouTuben poTokenia ei voi luoda: %s. Sitä ei yritetä uudelleen hetkeen</string>
   <string name="msg_no_media_retry">Ei vielä mitään toistettavaa. Yritetään uudelleen 30 s kuluttua</string>
@@ -1111,6 +1113,8 @@
   <string name="hide_watched_from_subscription_groups">Piilota katsotut videot tilausryhmistä</string>
   <string name="hide_opened_videos">Piilota avaamasi videot</string>
   <string name="hide_opened_videos_desc">Video, jossa on vähänkin edistymistä, syötteissä. Ei haussa, kanavilla, Historiassa, Katso myöhemmin -listassa, Soittolistoissa eikä Omissa videoissani.</string>
+  <string name="hide_watched_from_shorts">Piilota katsotut videot Short-videoista</string>
+  <string name="hide_watched_from_shorts_desc">Mikä tahansa Short-video, jota olet toistanut tässä sovelluksessa, vähänkin. YouTube ei merkitse muualla katsottuja Short-videoita.</string>
   <string name="player_quick_skip_videos">Ohita tavallisia videoita vasen/oikea-painikkeilla</string>
   <string name="header_sports">Urheilu</string>
   <string name="keep_finished_activities">Säilytä valmiit toiminnot</string>

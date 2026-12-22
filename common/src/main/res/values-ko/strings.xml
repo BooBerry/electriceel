@@ -212,8 +212,10 @@
   <string name="msg_live_head_switch">실시간 스트림 서버가 응답하지 않았습니다: %s. 다른 클라이언트를 시도하는 중…</string>
   <string name="msg_live_head_wait">실시간 스트림이 지금 영상을 보내지 않습니다. 기다리는 중…</string>
   <string name="msg_live_no_rewind">이 실시간 스트림은 되감을 수 없습니다</string>
-  <string name="msg_subtitles_original_for_video">번역된 자막을 불러오지 못해 이 동영상에서는 원래 자막을 표시합니다.</string>
+  <string name="msg_subtitles_original_for_video">번역된 자막을 불러오지 못했습니다: %s. 이 동영상에서는 원래 자막을 표시합니다.</string>
   <string name="msg_subtitles_off_for_video">자막을 불러오지 못해 이 동영상에서는 자막이 꺼져 있습니다.</string>
+  <string name="msg_subtitles_off_for_video_reason">자막을 불러오지 못했습니다: %s. 이 동영상에서는 자막이 꺼져 있습니다.</string>
+  <string name="msg_subtitle_translations_refused_network">이 네트워크에서는 번역된 자막이 거부됩니다: %s. 대신 동영상 자체의 자막을 표시합니다.</string>
   <string name="msg_client_fallback">%1$s에서 이 동영상을 재생할 수 없습니다. %2$s(으)로 재생합니다</string>
   <string name="msg_potoken_network_failure">YouTube poToken을 만들 수 없습니다: %s. 한동안 다시 시도하지 않습니다</string>
   <string name="msg_no_media_retry">아직 재생할 항목이 없습니다. 30초 후 다시 시도합니다</string>
@@ -1085,6 +1087,8 @@
   <string name="hide_watched_from_subscription_groups">구독 그룹에서 시청한 동영상 숨기기</string>
   <string name="hide_opened_videos">연 적이 있는 동영상 숨기기</string>
   <string name="hide_opened_videos_desc">피드에서 조금이라도 시청 진행률이 있는 모든 동영상. 검색, 채널, 시청 기록, 나중에 볼 동영상, 재생목록, 내 동영상은 제외됩니다.</string>
+  <string name="hide_watched_from_shorts">쇼츠에서 시청한 동영상 숨기기</string>
+  <string name="hide_watched_from_shorts_desc">이 앱에서 조금이라도 재생한 모든 쇼츠. YouTube는 다른 곳에서 시청한 쇼츠를 표시하지 않습니다.</string>
   <string name="hide_unwanted_content">원치 않는 콘텐츠 숨기기</string>
   <string name="hide_watched_from_home">홈에서 시청한 동영상 숨기기</string>
   <string name="remote_control_dial">YouTube 전송 목록에 표시 (DIAL)</string>

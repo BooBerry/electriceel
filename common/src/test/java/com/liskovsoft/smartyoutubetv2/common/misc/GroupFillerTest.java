@@ -265,6 +265,28 @@ public class GroupFillerTest {
         assertTrue(mFiller.shouldContinue(sameIdRow, MIN_SIZE));
     }
 
+    /**
+     * The user removes the cards the group got (e.g. Remove several from history): it's short again, whatever it took to fill it before
+     */
+    @Test
+    public void groupTheUserTookCardsOutOfIsFilledAgain() {
+        VideoGroup grid = createRow(2);
+
+        for (int i = 0; i < GroupFiller.MAX_PAGES; i++) {
+            mFiller.shouldContinue(grid, MIN_SIZE);
+        }
+
+        assertFalse(mFiller.shouldContinue(grid, MIN_SIZE));
+
+        mFiller.restart(grid);
+
+        for (int i = 0; i < GroupFiller.MAX_PAGES; i++) {
+            assertTrue(mFiller.shouldContinue(grid, MIN_SIZE));
+        }
+
+        assertFalse(mFiller.shouldContinue(grid, MIN_SIZE));
+    }
+
     @Test
     public void groupWithoutContinuationIsNotContinued() {
         VideoGroup row = VideoGroup.from(Arrays.asList(createVideo("Trailer"), createVideo("Review")));

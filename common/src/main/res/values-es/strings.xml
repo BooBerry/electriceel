@@ -210,8 +210,10 @@
   <string name="msg_live_head_switch">El servidor de la emisión en vivo no respondió: %s. Probando otro cliente…</string>
   <string name="msg_live_head_wait">La emisión en directo no está enviando vídeo ahora mismo. Esperando…</string>
   <string name="msg_live_no_rewind">Esta emisión en directo no se puede rebobinar</string>
-  <string name="msg_subtitles_original_for_video">Los subtítulos traducidos no se cargaron, así que se muestran los originales en este vídeo.</string>
+  <string name="msg_subtitles_original_for_video">Los subtítulos traducidos no se cargaron: %s. Se muestran los originales en este vídeo.</string>
   <string name="msg_subtitles_off_for_video">Los subtítulos no se cargaron, así que están desactivados en este vídeo.</string>
+  <string name="msg_subtitles_off_for_video_reason">Los subtítulos no se cargaron: %s. Están desactivados en este vídeo.</string>
+  <string name="msg_subtitle_translations_refused_network">Los subtítulos traducidos se rechazan en esta red: %s. En su lugar se muestran los subtítulos propios del vídeo.</string>
   <string name="msg_client_fallback">%1$s no puede reproducir este vídeo. Reproduciéndolo con %2$s</string>
   <string name="msg_potoken_network_failure">No se puede crear el poToken de YouTube: %s. No se volverá a intentar durante un rato</string>
   <string name="msg_no_media_retry">Aún no hay nada que reproducir. Se reintentará en 30 s</string>
@@ -1162,6 +1164,8 @@
   <string name="hide_watched_from_subscription_groups">Ocultar vídeos vistos de los grupos de suscripciones</string>
   <string name="hide_opened_videos">Ocultar vídeos que has abierto</string>
   <string name="hide_opened_videos_desc">Cualquier vídeo con progreso, por poco que sea, en los feeds. No en la búsqueda, los canales, Historial, Ver más tarde, Listas de reproducción ni Mis vídeos.</string>
+  <string name="hide_watched_from_shorts">Ocultar vídeos vistos de Shorts</string>
+  <string name="hide_watched_from_shorts_desc">Cualquier Short que hayas reproducido en esta aplicación, por poco que sea. YouTube no marca los Shorts vistos en otros sitios.</string>
   <string name="player_extra_long_speed_list">Lista de velocidad extra larga</string>
   <string name="remember_position_pinned">Recordar la última posición vista en las listas de reproducción fijadas</string>
   <string name="long_press_for_settings">PULSACIÓN LARGA PARA AJUSTES</string>

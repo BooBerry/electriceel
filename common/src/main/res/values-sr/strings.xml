@@ -215,8 +215,10 @@
     <string name="msg_live_head_switch">Сервер преноса уживо није одговорио: %s. Покушава се други клијент…</string>
     <string name="msg_live_head_wait">Пренос уживо тренутно не шаље видео. Чекам…</string>
     <string name="msg_live_no_rewind">Овај пренос уживо не може да се премота уназад</string>
-    <string name="msg_subtitles_original_for_video">Преведени титлови се нису учитали, па се за овај видео приказују оригинални.</string>
+    <string name="msg_subtitles_original_for_video">Преведени титлови се нису учитали: %s. За овај видео се приказују оригинални.</string>
     <string name="msg_subtitles_off_for_video">Титлови се нису учитали, па су за овај видео искључени.</string>
+    <string name="msg_subtitles_off_for_video_reason">Титлови се нису учитали: %s. За овај видео су искључени.</string>
+    <string name="msg_subtitle_translations_refused_network">Преведени титлови се одбијају на овој мрежи: %s. Уместо њих се приказују титлови самог видеа.</string>
     <string name="msg_client_fallback">%1$s не може да пусти овај видео. Пуштам га преко %2$s</string>
     <string name="msg_potoken_network_failure">Не могу да направим YouTube poToken: %s. Неко време се неће поново покушавати</string>
     <string name="msg_no_media_retry">Још нема ничега за пуштање. Нови покушај за 30 с</string>
@@ -1126,6 +1128,8 @@
     <string name="hide_watched_from_subscription_groups">Сакриј одгледане видее из група претплата</string>
     <string name="hide_opened_videos">Сакриј видее које сте отворили</string>
     <string name="hide_opened_videos_desc">Сваки видео са напретком, ма колико малим, у фидовима. Не у претрази, каналима, Историји, Гледај касније, Листама ни Мојим видеима.</string>
+    <string name="hide_watched_from_shorts">Сакриј одгледане видее са Кратких</string>
+    <string name="hide_watched_from_shorts_desc">Сваки кратки видео пуштен у овој апликацији, ма колико кратко. YouTube не означава кратке видее одгледане негде другде.</string>
     <string name="hide_unwanted_content">Сакриј видее</string>
     <string name="hide_watched_from_home">Сакриј одгледане видее са Почетне</string>
     <string name="remote_control_dial">Прикажи на листи за пребацивање на YouTube (DIAL)</string>

@@ -194,8 +194,10 @@
     <string name="msg_live_head_switch">లైవ్ స్ట్రీమ్ సర్వర్ స్పందించలేదు: %s. మరో క్లయింట్‌ను ప్రయత్నిస్తోంది…</string>
     <string name="msg_live_head_wait">లైవ్ స్ట్రీమ్ ఇప్పుడు వీడియో పంపడం లేదు. వేచి ఉంది…</string>
     <string name="msg_live_no_rewind">ఈ లైవ్ స్ట్రీమ్‌ను వెనక్కి తిప్పలేరు</string>
-    <string name="msg_subtitles_original_for_video">అనువదించిన ఉపశీర్షికలు లోడ్ కాలేదు, కాబట్టి ఈ వీడియోకు అసలు ఉపశీర్షికలు చూపబడుతున్నాయి.</string>
+    <string name="msg_subtitles_original_for_video">అనువదించిన ఉపశీర్షికలు లోడ్ కాలేదు: %s. ఈ వీడియోకు అసలు ఉపశీర్షికలు చూపబడుతున్నాయి.</string>
     <string name="msg_subtitles_off_for_video">ఉపశీర్షికలు లోడ్ కాలేదు, కాబట్టి ఈ వీడియోకు అవి ఆఫ్‌లో ఉన్నాయి.</string>
+    <string name="msg_subtitles_off_for_video_reason">ఉపశీర్షికలు లోడ్ కాలేదు: %s. ఈ వీడియోకు అవి ఆఫ్‌లో ఉన్నాయి.</string>
+    <string name="msg_subtitle_translations_refused_network">ఈ నెట్‌వర్క్‌లో అనువదించిన ఉపశీర్షికలు నిరాకరించబడుతున్నాయి: %s. వాటికి బదులుగా వీడియో స్వంత ఉపశీర్షికలు చూపబడుతున్నాయి.</string>
     <string name="msg_client_fallback">%1$s ఈ వీడియోను ప్లే చేయలేదు. %2$s తో ప్లే చేస్తోంది</string>
     <string name="msg_potoken_network_failure">YouTube poToken తయారు చేయలేకపోయింది: %s. కొంతసేపు మళ్లీ ప్రయత్నించదు</string>
     <string name="msg_no_media_retry">ఇంకా ప్లే చేయడానికి ఏమీ లేదు. 30 సెకన్లలో మళ్లీ ప్రయత్నిస్తుంది</string>
@@ -1223,6 +1225,8 @@
     <string name="hide_watched_from_subscription_groups">చందా సమూహాల నుండి చూసిన వీడియోలను దాచండి</string>
     <string name="hide_opened_videos">మీరు తెరిచిన వీడియోలను దాచండి</string>
     <string name="hide_opened_videos_desc">ఫీడ్‌లలో ఎంత కొంచెమైనా పురోగతి ఉన్న ఏ వీడియో అయినా. శోధన, ఛానెల్‌లు, చరిత్ర, తర్వాత చూడండి, ప్లేజాబితాలు లేదా నా వీడియోలలో కాదు.</string>
+    <string name="hide_watched_from_shorts">షార్ట్స్ నుండి చూసిన వీడియోలను దాచండి</string>
+    <string name="hide_watched_from_shorts_desc">ఈ యాప్‌లో ఎంత కొంచెమైనా ప్లే చేసిన ఏ షార్ట్ అయినా. వేరే చోట చూసిన షార్ట్స్‌ను YouTube గుర్తించదు.</string>
     <string name="hide_unwanted_content">కంటెంట్‌ను దాచండి</string>
     <string name="hide_watched_from_home">హోమ్ నుండి చూసిన వీడియోలను దాచండి</string>
     <string name="remote_control_dial">YouTube కాస్ట్ జాబితాలో చూపండి (DIAL)</string>

@@ -218,8 +218,10 @@
   <string name="msg_live_head_switch">Livesändningens server svarade inte: %s. Provar en annan klient…</string>
   <string name="msg_live_head_wait">Livesändningen skickar ingen video just nu. Väntar…</string>
   <string name="msg_live_no_rewind">Den här livesändningen kan inte spolas tillbaka</string>
-  <string name="msg_subtitles_original_for_video">De översatta undertexterna lästes inte in, så originalundertexterna visas för den här videon.</string>
+  <string name="msg_subtitles_original_for_video">De översatta undertexterna lästes inte in: %s. Originalundertexterna visas för den här videon.</string>
   <string name="msg_subtitles_off_for_video">Undertexterna lästes inte in, så de är av för den här videon.</string>
+  <string name="msg_subtitles_off_for_video_reason">Undertexterna lästes inte in: %s. De är av för den här videon.</string>
+  <string name="msg_subtitle_translations_refused_network">Översatta undertexter nekas i det här nätverket: %s. Videons egna undertexter visas i stället.</string>
   <string name="msg_client_fallback">%1$s kan inte spela den här videon. Spelar den med %2$s</string>
   <string name="msg_potoken_network_failure">Kan inte skapa YouTubes poToken: %s. Det provas inte igen på ett tag</string>
   <string name="msg_no_media_retry">Inget att spela upp än. Försöker igen om 30 s</string>
@@ -1155,6 +1157,8 @@
   <string name="hide_watched_from_subscription_groups">Dölj visade videor i prenumerationsgrupper</string>
   <string name="hide_opened_videos">Dölj videor du har öppnat</string>
   <string name="hide_opened_videos_desc">Varje video med förlopp, hur litet det än är, i flödena. Inte i sökningen, kanaler, Historik, Titta senare, Spellistor eller Mina videor.</string>
+  <string name="hide_watched_from_shorts">Dölj sedda videor i Shorts</string>
+  <string name="hide_watched_from_shorts_desc">Varje Short du har spelat upp i den här appen, hur lite som helst. YouTube markerar inte Shorts som setts någon annanstans.</string>
   <string name="hide_unwanted_content">Dölj innehåll</string>
   <string name="hide_watched_from_home">Dölj sedda videor i Hem</string>
   <string name="remote_control_dial">Visa i YouTubes castlista (DIAL)</string>

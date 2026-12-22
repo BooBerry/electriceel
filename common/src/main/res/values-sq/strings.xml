@@ -212,8 +212,10 @@
   <string name="msg_live_head_switch">Serveri i transmetimit të drejtpërdrejtë nuk u përgjigj: %s. Po provohet një klient tjetër…</string>
   <string name="msg_live_head_wait">Transmetimi i drejtpërdrejtë nuk po dërgon video tani. Në pritje…</string>
   <string name="msg_live_no_rewind">Ky transmetim i drejtpërdrejtë nuk mund të kthehet pas</string>
-  <string name="msg_subtitles_original_for_video">Titrat e përkthyera nuk u ngarkuan, prandaj për këtë video shfaqen ato origjinale.</string>
+  <string name="msg_subtitles_original_for_video">Titrat e përkthyera nuk u ngarkuan: %s. Për këtë video shfaqen ato origjinale.</string>
   <string name="msg_subtitles_off_for_video">Titrat nuk u ngarkuan, prandaj për këtë video janë të çaktivizuara.</string>
+  <string name="msg_subtitles_off_for_video_reason">Titrat nuk u ngarkuan: %s. Për këtë video janë të çaktivizuara.</string>
+  <string name="msg_subtitle_translations_refused_network">Titrat e përkthyera refuzohen në këtë rrjet: %s. Në vend të tyre shfaqen titrat e vetë videos.</string>
   <string name="msg_client_fallback">%1$s nuk mund ta luajë këtë video. Po luhet me %2$s</string>
   <string name="msg_potoken_network_failure">poToken-i i YouTube nuk mund të krijohet: %s. Nuk do të provohet përsëri për një kohë</string>
   <string name="msg_no_media_retry">Ende asgjë për të luajtur. Provohet sërish pas 30 s</string>
@@ -1094,6 +1096,8 @@
   <string name="hide_watched_from_subscription_groups">Fshih videot e shikuara nga grupet e abonimeve</string>
   <string name="hide_opened_videos">Fshih videot që ke hapur</string>
   <string name="hide_opened_videos_desc">Çdo video me përparim, sado pak, në rrjedha. Jo te kërkimi, kanalet, Historiku, Shiko më vonë, Listat e luajtjes ose Videot e mia.</string>
+  <string name="hide_watched_from_shorts">Fshih videot e shikuara nga Videot e shkurtra</string>
+  <string name="hide_watched_from_shorts_desc">Çdo video e shkurtër që ke luajtur në këtë aplikacion, sado pak. YouTube nuk shënon videot e shkurtra të shikuara diku tjetër.</string>
   <string name="hide_unwanted_content">Fshih përmbajtjen e padëshiruar</string>
   <string name="hide_watched_from_home">Fshih videot e shikuara nga Kryefaqja</string>
   <string name="remote_control_dial">Shfaq në listën e transmetimit të YouTube (DIAL)</string>

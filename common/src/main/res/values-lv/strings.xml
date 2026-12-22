@@ -217,8 +217,10 @@
     <string name="msg_live_head_switch">Tiešraides serveris neatbildēja: %s. Tiek mēģināts cits klients…</string>
     <string name="msg_live_head_wait">Tiešraide pašlaik nesūta video. Gaida…</string>
     <string name="msg_live_no_rewind">Šo tiešraidi nevar attīt atpakaļ</string>
-    <string name="msg_subtitles_original_for_video">Tulkotie subtitri netika ielādēti, tāpēc šim video tiek rādīti oriģinālie.</string>
+    <string name="msg_subtitles_original_for_video">Tulkotie subtitri netika ielādēti: %s. Šim video tiek rādīti oriģinālie.</string>
     <string name="msg_subtitles_off_for_video">Subtitri netika ielādēti, tāpēc šim video tie ir izslēgti.</string>
+    <string name="msg_subtitles_off_for_video_reason">Subtitri netika ielādēti: %s. Šim video tie ir izslēgti.</string>
+    <string name="msg_subtitle_translations_refused_network">Tulkotie subtitri šajā tīklā tiek noraidīti: %s. To vietā tiek rādīti paša video subtitri.</string>
     <string name="msg_client_fallback">%1$s nevar atskaņot šo video. Atskaņo ar %2$s</string>
     <string name="msg_potoken_network_failure">Nevar izveidot YouTube poToken: %s. Kādu laiku netiks mēģināts vēlreiz</string>
     <string name="msg_no_media_retry">Pagaidām nav ko atskaņot. Atkārtots mēģinājums pēc 30 s</string>
@@ -1228,6 +1230,8 @@
     <string name="hide_watched_from_subscription_groups">Paslēpt skatītos video abonementu grupās</string>
     <string name="hide_opened_videos">Paslēpt atvērtos video</string>
     <string name="hide_opened_videos_desc">Jebkurš video ar progresu, lai cik mazu, plūsmās. Ne meklēšanā, kanālos, sadaļās Vēsture, Skatīties vēlāk, Atskaņošanas saraksti vai Mani video.</string>
+    <string name="hide_watched_from_shorts">Paslēpt skatītos video no Shorts</string>
+    <string name="hide_watched_from_shorts_desc">Jebkurš Shorts video, ko atskaņojāt šajā lietotnē, lai cik maz. YouTube neatzīmē citur skatītos Shorts.</string>
     <string name="hide_unwanted_content">Paslēpt saturu</string>
     <string name="hide_watched_from_home">Paslēpt skatītos video no sākuma</string>
     <string name="remote_control_dial">Rādīt YouTube pārraides sarakstā (DIAL)</string>

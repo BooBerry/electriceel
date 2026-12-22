@@ -42,6 +42,15 @@ public final class PlayerCommands {
      * pending
      */
     private static volatile long sUserSeekMs = -1;
+    /**
+     * A subtitle load refused this soon after the user picked the subtitles is the pick's (see #takeUserSubtitles): YouTube answered
+     * SEQ76YBC's picks with 429 in 0.5-0.6 s
+     */
+    private static final long USER_SUBTITLES_REFUSED_MS = 30_000;
+    /**
+     * When the user last picked subtitles that are on (see #onSubtitles), elapsed realtime; -1 for none pending
+     */
+    private static volatile long sUserSubtitlesMs = -1;
     @Nullable
     private static String sVideoId;
     private static int sLastState = -1;
@@ -151,6 +160,19 @@ public final class PlayerCommands {
      */
     public static void onSubtitles(String source, boolean isOn, long positionMs) {
         add(isOn ? "subtitles" : "subtitles_off", source, null, positionMs);
+        sUserSubtitlesMs = isOn ? SystemClock.elapsedRealtime() : -1;
+    }
+
+    /**
+     * Of a subtitle load refused (see ErrorFixerController#onSubtitleLoadError): whether it was of the user's pick, made within
+     * USER_SUBTITLES_REFUSED_MS before it (see #onSubtitles). Once: the refusals after it are of a reload's restore or the player's
+     * retries, not of a pick.
+     */
+    public static boolean takeUserSubtitles() {
+        long pickMs = sUserSubtitlesMs;
+        sUserSubtitlesMs = -1;
+
+        return pickMs >= 0 && SystemClock.elapsedRealtime() - pickMs <= USER_SUBTITLES_REFUSED_MS;
     }
 
     /**

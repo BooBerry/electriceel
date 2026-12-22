@@ -218,8 +218,10 @@
     <string name="msg_live_head_switch">Canlı yayının sunucusu yanıt vermedi: %s. Başka bir istemci deneniyor…</string>
     <string name="msg_live_head_wait">Canlı yayın şu anda video göndermiyor. Bekleniyor…</string>
     <string name="msg_live_no_rewind">Bu canlı yayın geri sarılamaz</string>
-    <string name="msg_subtitles_original_for_video">Çevrilmiş altyazılar yüklenmedi, bu yüzden bu videoda orijinal altyazılar gösteriliyor.</string>
+    <string name="msg_subtitles_original_for_video">Çevrilmiş altyazılar yüklenmedi: %s. Bu videoda orijinal altyazılar gösteriliyor.</string>
     <string name="msg_subtitles_off_for_video">Altyazılar yüklenmedi, bu yüzden bu videoda kapalı.</string>
+    <string name="msg_subtitles_off_for_video_reason">Altyazılar yüklenmedi: %s. Bu videoda kapalı.</string>
+    <string name="msg_subtitle_translations_refused_network">Çevrilmiş altyazılar bu ağda reddediliyor: %s. Bunların yerine videonun kendi altyazıları gösteriliyor.</string>
     <string name="msg_client_fallback">%1$s bu videoyu oynatamıyor. %2$s ile oynatılıyor</string>
     <string name="msg_potoken_network_failure">YouTube\'un poToken\'ı oluşturulamıyor: %s. Bir süre yeniden denenmeyecek</string>
     <string name="msg_no_media_retry">Henüz oynatılacak bir şey yok. 30 sn sonra yeniden denenecek</string>
@@ -1155,6 +1157,8 @@
     <string name="hide_watched_from_subscription_groups">İzlenen videoları abonelik gruplarından gizle</string>
     <string name="hide_opened_videos">Açtığınız videoları gizle</string>
     <string name="hide_opened_videos_desc">Akışlarda, ne kadar az olursa olsun ilerlemesi olan her video. Aramada, kanallarda, Geçmiş, Daha sonra izle, Oynatma Listeleri veya Videolarım\'da değil.</string>
+    <string name="hide_watched_from_shorts">İzlenen videoları Shorts\'ta gizle</string>
+    <string name="hide_watched_from_shorts_desc">Bu uygulamada oynattığınız her Shorts, ne kadar az olursa olsun. YouTube başka yerde izlenen Shorts\'ları işaretlemez.</string>
     <string name="hide_unwanted_content">İstenmeyen içerik gizleme</string>
     <string name="hide_watched_from_home">İzlenen videoları Ana Sayfa\'da gizle</string>
     <string name="remote_control_dial">YouTube yayın listesinde göster (DIAL)</string>

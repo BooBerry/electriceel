@@ -218,8 +218,10 @@
     <string name="msg_live_head_switch">Сервер трансляции не ответил: %s. Пробуем другой клиент…</string>
     <string name="msg_live_head_wait">Трансляция сейчас не передаёт видео. Ожидание…</string>
     <string name="msg_live_no_rewind">Эту трансляцию нельзя перемотать назад</string>
-    <string name="msg_subtitles_original_for_video">Переведённые субтитры не загрузились, поэтому для этого видео показаны оригинальные.</string>
+    <string name="msg_subtitles_original_for_video">Переведённые субтитры не загрузились: %s. Для этого видео показаны оригинальные.</string>
     <string name="msg_subtitles_off_for_video">Субтитры не загрузились, поэтому для этого видео они выключены.</string>
+    <string name="msg_subtitles_off_for_video_reason">Субтитры не загрузились: %s. Для этого видео они выключены.</string>
+    <string name="msg_subtitle_translations_refused_network">Переведённые субтитры в этой сети отклоняются: %s. Вместо них показываются собственные субтитры видео.</string>
     <string name="msg_client_fallback">%1$s не может воспроизвести это видео. Воспроизведение через %2$s</string>
     <string name="msg_potoken_network_failure">Не удаётся создать poToken YouTube: %s. Повторной попытки какое-то время не будет</string>
     <string name="msg_no_media_retry">Пока нечего воспроизводить. Повтор через 30 с</string>
@@ -1168,6 +1170,8 @@
     <string name="hide_watched_from_subscription_groups">Скрывать просмотренные видео из групп подписок</string>
     <string name="hide_opened_videos">Скрывать открытые вами видео</string>
     <string name="hide_opened_videos_desc">Любое видео с прогрессом просмотра, даже самым малым, в лентах. Не в поиске, каналах, Истории, «Смотреть позже», Плейлистах и Ваших видео.</string>
+    <string name="hide_watched_from_shorts">Скрывать просмотренные видео из Shorts</string>
+    <string name="hide_watched_from_shorts_desc">Любое Shorts-видео, воспроизведённое в этом приложении, хотя бы немного. YouTube не отмечает Shorts, просмотренные в другом месте.</string>
     <string name="hide_unwanted_content">Скрывать содержимое</string>
     <string name="hide_watched_from_home">Скрывать просмотренные видео из Домашнего раздела</string>
     <string name="remote_control_dial">Показывать в списке трансляции YouTube (DIAL)</string>

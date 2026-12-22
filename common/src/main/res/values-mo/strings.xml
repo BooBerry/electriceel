@@ -218,8 +218,10 @@
     <string name="msg_live_head_switch">Serverul transmisiunii în direct nu a răspuns: %s. Se încearcă alt client…</string>
     <string name="msg_live_head_wait">Transmisiunea live nu trimite video acum. Se așteaptă…</string>
     <string name="msg_live_no_rewind">Această transmisiune live nu poate fi derulată înapoi</string>
-    <string name="msg_subtitles_original_for_video">Subtitrările traduse nu s-au încărcat, așa că pentru acest videoclip se afișează cele originale.</string>
+    <string name="msg_subtitles_original_for_video">Subtitrările traduse nu s-au încărcat: %s. Pentru acest videoclip se afișează cele originale.</string>
     <string name="msg_subtitles_off_for_video">Subtitrările nu s-au încărcat, așa că sunt dezactivate pentru acest videoclip.</string>
+    <string name="msg_subtitles_off_for_video_reason">Subtitrările nu s-au încărcat: %s. Sunt dezactivate pentru acest videoclip.</string>
+    <string name="msg_subtitle_translations_refused_network">Subtitrările traduse sunt refuzate în această rețea: %s. În locul lor se afișează subtitrările proprii ale videoclipului.</string>
     <string name="msg_client_fallback">%1$s nu poate reda acest videoclip. Se redă cu %2$s</string>
     <string name="msg_potoken_network_failure">Nu se poate crea poToken-ul YouTube: %s. Nu se mai încearcă o vreme</string>
     <string name="msg_no_media_retry">Încă nimic de redat. Nouă încercare în 30 s</string>
@@ -1168,6 +1170,8 @@
     <string name="hide_watched_from_subscription_groups">Ascunde videoclipurile vizionate din grupurile de abonamente</string>
     <string name="hide_opened_videos">Ascunde videoclipurile pe care le-ați deschis</string>
     <string name="hide_opened_videos_desc">Orice videoclip cu progres, oricât de mic, în fluxuri. Nu în căutare, canale, Istoric, Vizionează mai târziu, Liste de redare sau Videoclipurile mele.</string>
+    <string name="hide_watched_from_shorts">Ascunde videoclipurile vizionate din Shorts</string>
+    <string name="hide_watched_from_shorts_desc">Orice Short redat în această aplicație, oricât de puțin. YouTube nu marchează Shorts vizionate în altă parte.</string>
     <string name="hide_unwanted_content">Ascundeți conținutul nedorit</string>
     <string name="hide_watched_from_home">Ascunde videoclipurile vizionate din Acasă</string>
     <string name="remote_control_dial">Afișează în lista de proiectare YouTube (DIAL)</string>

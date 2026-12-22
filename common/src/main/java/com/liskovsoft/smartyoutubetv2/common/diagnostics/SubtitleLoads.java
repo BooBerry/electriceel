@@ -57,6 +57,14 @@ public final class SubtitleLoads {
     }
 
     /**
+     * When a translation last loaded, elapsed realtime (see #sClock), -1 for none since the app started: refusals before it weren't
+     * the network's for good (see ErrorFixerController#isTranslationsRefusedOften)
+     */
+    public static synchronized long getTranslatedLoadedMs() {
+        return sTranslatedLoadedMs;
+    }
+
+    /**
      * The counts so far, on a subtitle failure: translatedLoaded and translatedRefused, ownLoaded and ownRefused, and how long ago a
      * translation last loaded (translatedLoadedAgoMs, -1 for none since the app started)
      */

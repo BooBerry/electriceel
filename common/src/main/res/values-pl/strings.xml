@@ -212,8 +212,10 @@
   <string name="msg_live_head_switch">Serwer transmisji na żywo nie odpowiedział: %s. Próba z innym klientem…</string>
   <string name="msg_live_head_wait">Transmisja na żywo nie wysyła teraz obrazu. Czekam…</string>
   <string name="msg_live_no_rewind">Tej transmisji na żywo nie można przewinąć do tyłu</string>
-  <string name="msg_subtitles_original_for_video">Przetłumaczone napisy się nie wczytały, więc dla tego filmu pokazane są oryginalne.</string>
+  <string name="msg_subtitles_original_for_video">Przetłumaczone napisy się nie wczytały: %s. Dla tego filmu pokazane są oryginalne.</string>
   <string name="msg_subtitles_off_for_video">Napisy się nie wczytały, więc dla tego filmu są wyłączone.</string>
+  <string name="msg_subtitles_off_for_video_reason">Napisy się nie wczytały: %s. Dla tego filmu są wyłączone.</string>
+  <string name="msg_subtitle_translations_refused_network">Przetłumaczone napisy są odrzucane w tej sieci: %s. Zamiast nich pokazywane są własne napisy filmu.</string>
   <string name="msg_client_fallback">%1$s nie może odtworzyć tego filmu. Odtwarzam przez %2$s</string>
   <string name="msg_potoken_network_failure">Nie można utworzyć poTokena YouTube: %s. Przez jakiś czas nie będzie ponownej próby</string>
   <string name="msg_no_media_retry">Na razie nie ma czego odtworzyć. Ponowna próba za 30 s</string>
@@ -1112,6 +1114,8 @@
   <string name="hide_watched_from_subscription_groups">Ukryj obejrzane filmy w grupach subskrypcji</string>
   <string name="hide_opened_videos">Ukryj otwarte filmy</string>
   <string name="hide_opened_videos_desc">Każdy film z postępem, choćby najmniejszym, w feedach. Nie w wyszukiwaniu, kanałach, Historii, Do obejrzenia, Playlistach ani Moich filmach.</string>
+  <string name="hide_watched_from_shorts">Ukryj obejrzane wideo w sekcji Shorts</string>
+  <string name="hide_watched_from_shorts_desc">Każdy Short odtworzony w tej aplikacji, choćby przez chwilę. YouTube nie oznacza Shorts obejrzanych gdzie indziej.</string>
   <string name="hide_unwanted_content">Ukryj niechciane treści</string>
   <string name="hide_watched_from_home">Ukryj obejrzane wideo w sekcji Główna</string>
   <string name="remote_control_dial">Pokaż na liście przesyłania YouTube (DIAL)</string>

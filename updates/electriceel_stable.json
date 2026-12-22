@@ -1,16 +1,32 @@
 {
   "package": {
     "downloadUrlList_arm64-v8a": [
-      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.97.3/ElectricEel_stable_32.97.3_arm64-v8a.apk",
-      "https://updates.electric-eel.org/releases/download/32.97.3/ElectricEel_stable_32.97.3_arm64-v8a.apk"
+      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.99.1/ElectricEel_stable_32.99.1_arm64-v8a.apk",
+      "https://updates.electric-eel.org/releases/download/32.99.1/ElectricEel_stable_32.99.1_arm64-v8a.apk"
     ],
     "downloadUrlList_armeabi-v7a": [
-      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.97.3/ElectricEel_stable_32.97.3_armeabi-v7a.apk",
-      "https://updates.electric-eel.org/releases/download/32.97.3/ElectricEel_stable_32.97.3_armeabi-v7a.apk"
+      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.99.1/ElectricEel_stable_32.99.1_armeabi-v7a.apk",
+      "https://updates.electric-eel.org/releases/download/32.99.1/ElectricEel_stable_32.99.1_armeabi-v7a.apk"
     ],
     "downloadUrlList": [
-      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.97.3/ElectricEel_stable_32.97.3_armeabi-v7a.apk",
-      "https://updates.electric-eel.org/releases/download/32.97.3/ElectricEel_stable_32.97.3_armeabi-v7a.apk"
+      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.99.1/ElectricEel_stable_32.99.1_armeabi-v7a.apk",
+      "https://updates.electric-eel.org/releases/download/32.99.1/ElectricEel_stable_32.99.1_armeabi-v7a.apk"
+    ]
+  },
+  "32.99.1": {
+    "versionCode": 2489,
+    "changelog": [
+      "Implemented Add Most replayed graph #230",
+      "Implemented Add SponsorBlock hook category and undo #231",
+      "Implemented Add Waiting screen for upcoming streams #232",
+      "Implemented Add 'Hide watched videos from Shorts section' option #234",
+      "Implemented Ambilight and Tunneled settings keep unchecking themselves #236",
+      "Implemented Some Android channel rows have blurry thunbmails #237",
+      "Implemented Make Only Audio in Settings play a true audio-only stream #241",
+      "Fixed MediaSession title is \"OK\" instead of the video title #242",
+      "Added Hide videos by duration and by view count to Hide content",
+      "Replaced the ANDROID_VR_PICO client with ANDROID_XR",
+      "Stopped settings from silently unchecking each other in titles, keys and proxy"
     ]
   },
   "32.97.3": {

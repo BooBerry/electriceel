@@ -218,8 +218,10 @@
     <string name="msg_live_head_switch">Pelayan strim langsung tidak menjawab: %s. Mencuba klien lain…</string>
     <string name="msg_live_head_wait">Strim langsung tidak menghantar video sekarang. Menunggu…</string>
     <string name="msg_live_no_rewind">Strim langsung ini tidak boleh diundur</string>
-    <string name="msg_subtitles_original_for_video">Sari kata terjemahan tidak dimuatkan, jadi sari kata asal ditunjukkan untuk video ini.</string>
+    <string name="msg_subtitles_original_for_video">Sari kata terjemahan tidak dimuatkan: %s. Sari kata asal ditunjukkan untuk video ini.</string>
     <string name="msg_subtitles_off_for_video">Sari kata tidak dimuatkan, jadi ia dimatikan untuk video ini.</string>
+    <string name="msg_subtitles_off_for_video_reason">Sari kata tidak dimuatkan: %s. Ia dimatikan untuk video ini.</string>
+    <string name="msg_subtitle_translations_refused_network">Sari kata terjemahan ditolak pada rangkaian ini: %s. Sari kata video itu sendiri ditunjukkan sebagai gantinya.</string>
     <string name="msg_client_fallback">%1$s tidak dapat memainkan video ini. Memainkannya dengan %2$s</string>
     <string name="msg_potoken_network_failure">Tidak dapat membuat poToken YouTube: %s. Ia tidak dicuba lagi buat seketika</string>
     <string name="msg_no_media_retry">Belum ada apa-apa untuk dimainkan. Mencuba semula dalam 30 s</string>
@@ -1153,6 +1155,8 @@
     <string name="hide_watched_from_subscription_groups">Sembunyikan video yang telah ditonton daripada kumpulan langganan</string>
     <string name="hide_opened_videos">Sembunyikan video yang pernah anda buka</string>
     <string name="hide_opened_videos_desc">Sebarang video yang ada kemajuan, walau sedikit, dalam suapan. Bukan dalam carian, saluran, Sejarah, Tonton kemudian, Senarai main atau Video saya.</string>
+    <string name="hide_watched_from_shorts">Sembunyikan video yang ditonton daripada Shorts</string>
+    <string name="hide_watched_from_shorts_desc">Sebarang Shorts yang anda mainkan dalam apl ini, walau sedikit. YouTube tidak menandakan Shorts yang ditonton di tempat lain.</string>
     <string name="hide_unwanted_content">Sembunyikan kandungan</string>
     <string name="hide_watched_from_home">Sembunyikan video yang ditonton daripada Laman Utama</string>
     <string name="remote_control_dial">Tunjukkan dalam senarai cast YouTube (DIAL)</string>

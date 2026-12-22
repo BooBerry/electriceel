@@ -196,8 +196,10 @@
   <string name="msg_live_head_switch">Сървърът на предаването на живо не отговори: %s. Опитва се друг клиент…</string>
   <string name="msg_live_head_wait">Предаването на живо не изпраща видео в момента. Изчакване…</string>
   <string name="msg_live_no_rewind">Това предаване на живо не може да се превърта назад</string>
-  <string name="msg_subtitles_original_for_video">Преведените субтитри не се заредиха, затова за това видео са показани оригиналните.</string>
+  <string name="msg_subtitles_original_for_video">Преведените субтитри не се заредиха: %s. За това видео са показани оригиналните.</string>
   <string name="msg_subtitles_off_for_video">Субтитрите не се заредиха, затова са изключени за това видео.</string>
+  <string name="msg_subtitles_off_for_video_reason">Субтитрите не се заредиха: %s. Изключени са за това видео.</string>
+  <string name="msg_subtitle_translations_refused_network">Преведените субтитри се отказват в тази мрежа: %s. На тяхно място се показват собствените субтитри на видеото.</string>
   <string name="msg_client_fallback">%1$s не може да възпроизведе това видео. Възпроизвеждане с %2$s</string>
   <string name="msg_potoken_network_failure">Не може да се създаде poToken на YouTube: %s. Няма да се опитва отново известно време</string>
   <string name="msg_no_media_retry">Все още няма какво да се пусне. Нов опит след 30 с</string>
@@ -1155,6 +1157,8 @@
   <string name="hide_watched_from_subscription_groups">Скриване на гледаните видеоклипове от групите абонаменти</string>
   <string name="hide_opened_videos">Скриване на отваряни видеоклипове</string>
   <string name="hide_opened_videos_desc">Всеки видеоклип с напредък, колкото и малък, в емисиите. Не в търсенето, каналите, История, Гледай по-късно, Плейлисти или Моите видеа.</string>
+  <string name="hide_watched_from_shorts">Скриване на гледаните видеа от Кратки видеа</string>
+  <string name="hide_watched_from_shorts_desc">Всяко кратко видео, пуснато в това приложение, колкото и малко. YouTube не отбелязва кратките видеа, гледани другаде.</string>
   <string name="hide_unwanted_content">Скриване на съдържание</string>
   <string name="hide_watched_from_home">Скриване на гледаните видеа от Начало</string>
   <string name="remote_control_dial">Показване в списъка за предаване на YouTube (DIAL)</string>

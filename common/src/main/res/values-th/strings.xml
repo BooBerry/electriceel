@@ -206,8 +206,10 @@
     <string name="msg_live_head_switch">เซิร์ฟเวอร์ของไลฟ์สตรีมไม่ตอบกลับ: %s กำลังลองไคลเอนต์อื่น…</string>
     <string name="msg_live_head_wait">ไลฟ์สตรีมไม่ได้ส่งวิดีโอในขณะนี้ กำลังรอ…</string>
     <string name="msg_live_no_rewind">ไลฟ์สตรีมนี้ย้อนกลับไม่ได้</string>
-    <string name="msg_subtitles_original_for_video">คำบรรยายที่แปลแล้วโหลดไม่ได้ จึงแสดงคำบรรยายต้นฉบับสำหรับวิดีโอนี้</string>
+    <string name="msg_subtitles_original_for_video">คำบรรยายที่แปลแล้วโหลดไม่ได้: %s จึงแสดงคำบรรยายต้นฉบับสำหรับวิดีโอนี้</string>
     <string name="msg_subtitles_off_for_video">คำบรรยายโหลดไม่ได้ จึงปิดไว้สำหรับวิดีโอนี้</string>
+    <string name="msg_subtitles_off_for_video_reason">คำบรรยายโหลดไม่ได้: %s จึงปิดไว้สำหรับวิดีโอนี้</string>
+    <string name="msg_subtitle_translations_refused_network">คำบรรยายที่แปลแล้วถูกปฏิเสธบนเครือข่ายนี้: %s จึงแสดงคำบรรยายของวิดีโอเองแทน</string>
     <string name="msg_client_fallback">%1$s เล่นวิดีโอนี้ไม่ได้ กำลังเล่นด้วย %2$s</string>
     <string name="msg_potoken_network_failure">สร้าง poToken ของ YouTube ไม่ได้: %s จะไม่ลองใหม่สักพัก</string>
     <string name="msg_no_media_retry">ยังไม่มีอะไรให้เล่น จะลองอีกครั้งใน 30 วินาที</string>
@@ -1211,6 +1213,8 @@
     <string name="hide_watched_from_subscription_groups">ซ่อนวิดีโอที่ดูแล้วจากกลุ่มการติดตาม</string>
     <string name="hide_opened_videos">ซ่อนวิดีโอที่คุณเปิดแล้ว</string>
     <string name="hide_opened_videos_desc">วิดีโอใดก็ตามที่มีความคืบหน้า แม้เพียงเล็กน้อย ในฟีด ไม่รวมการค้นหา ช่อง ประวัติการเข้าชม ดูภายหลัง เพลย์ลิสต์ หรือวิดีโอของฉัน</string>
+    <string name="hide_watched_from_shorts">ซ่อนวิดีโอที่ดูแล้วจาก Shorts</string>
+    <string name="hide_watched_from_shorts_desc">Shorts ใดก็ตามที่คุณเล่นในแอปนี้ แม้เพียงเล็กน้อย YouTube ไม่ได้ทำเครื่องหมาย Shorts ที่ดูจากที่อื่น</string>
     <string name="hide_unwanted_content">ซ่อนเนื้อหา</string>
     <string name="hide_watched_from_home">ซ่อนวิดีโอที่ดูแล้วจากหน้าหลัก</string>
     <string name="remote_control_dial">แสดงในรายการแคสต์ของ YouTube (DIAL)</string>

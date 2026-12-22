@@ -218,8 +218,10 @@
   <string name="msg_live_head_switch">პირდაპირი ტრანსლაციის სერვერმა არ უპასუხა: %s. ცდილობს სხვა კლიენტს…</string>
   <string name="msg_live_head_wait">პირდაპირი ეთერი ახლა ვიდეოს არ აგზავნის. ლოდინი…</string>
   <string name="msg_live_no_rewind">ამ პირდაპირი ეთერის უკან გადახვევა შეუძლებელია</string>
-  <string name="msg_subtitles_original_for_video">თარგმნილი სუბტიტრები ვერ ჩაიტვირთა, ამიტომ ამ ვიდეოსთვის ორიგინალი ნაჩვენებია.</string>
+  <string name="msg_subtitles_original_for_video">თარგმნილი სუბტიტრები ვერ ჩაიტვირთა: %s. ამ ვიდეოსთვის ორიგინალი ნაჩვენებია.</string>
   <string name="msg_subtitles_off_for_video">სუბტიტრები ვერ ჩაიტვირთა, ამიტომ ამ ვიდეოსთვის გამორთულია.</string>
+  <string name="msg_subtitles_off_for_video_reason">სუბტიტრები ვერ ჩაიტვირთა: %s. ამ ვიდეოსთვის გამორთულია.</string>
+  <string name="msg_subtitle_translations_refused_network">თარგმნილი სუბტიტრები ამ ქსელში უარყოფილია: %s. მათ ნაცვლად ნაჩვენებია ვიდეოს საკუთარი სუბტიტრები.</string>
   <string name="msg_client_fallback">%1$s ვერ უკრავს ამ ვიდეოს. უკრავს %2$s-ით</string>
   <string name="msg_potoken_network_failure">YouTube-ის poToken ვერ შეიქმნა: %s. ცოტა ხანს ხელახლა არ ეცდება</string>
   <string name="msg_no_media_retry">ჯერ დასაკრავი არაფერია. ხელახალი ცდა 30 წმ-ში</string>
@@ -1154,6 +1156,8 @@
   <string name="hide_watched_from_subscription_groups">ნანახი ვიდეოების დამალვა გამოწერების ჯგუფებიდან</string>
   <string name="hide_opened_videos">თქვენ მიერ გახსნილი ვიდეოების დამალვა</string>
   <string name="hide_opened_videos_desc">ნებისმიერი ვიდეო ყურების პროგრესით, რაც არ უნდა მცირე იყოს, ლენტებში. არა ძიებაში, არხებში, ისტორიაში, მოგვიანებით ნახვაში, ფლეილისტებში ან ჩემს ვიდეოებში.</string>
+  <string name="hide_watched_from_shorts">ნანახი ვიდეოების დამალვა Shorts-იდან</string>
+  <string name="hide_watched_from_shorts_desc">ნებისმიერი Shorts, რომელიც ამ აპში დაუკრავთ, რაც არ უნდა ცოტა. YouTube არ ნიშნავს სხვაგან ნანახ Shorts-ებს.</string>
   <string name="hide_unwanted_content">კონტენტის დამალვა</string>
   <string name="hide_watched_from_home">ნანახი ვიდეოების დამალვა მთავარი გვერდიდან</string>
   <string name="remote_control_dial">ჩვენება YouTube-ის გადაცემის სიაში (DIAL)</string>

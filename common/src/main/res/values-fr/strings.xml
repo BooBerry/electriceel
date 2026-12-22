@@ -210,8 +210,10 @@
   <string name="msg_live_head_switch">Le serveur du direct n\'a pas répondu : %s. Essai d\'un autre client…</string>
   <string name="msg_live_head_wait">Le direct n\'envoie pas de vidéo pour le moment. En attente…</string>
   <string name="msg_live_no_rewind">Ce direct ne peut pas être rembobiné</string>
-  <string name="msg_subtitles_original_for_video">Les sous-titres traduits n\'ont pas été chargés : les sous-titres d\'origine sont affichés pour cette vidéo.</string>
+  <string name="msg_subtitles_original_for_video">Les sous-titres traduits n\'ont pas été chargés : %s. Les sous-titres d\'origine sont affichés pour cette vidéo.</string>
   <string name="msg_subtitles_off_for_video">Les sous-titres n\'ont pas été chargés : ils sont désactivés pour cette vidéo.</string>
+  <string name="msg_subtitles_off_for_video_reason">Les sous-titres n\'ont pas été chargés : %s. Ils sont désactivés pour cette vidéo.</string>
+  <string name="msg_subtitle_translations_refused_network">Les sous-titres traduits sont refusés sur ce réseau : %s. Les sous-titres propres à la vidéo sont affichés à leur place.</string>
   <string name="msg_client_fallback">%1$s ne peut pas lire cette vidéo. Lecture avec %2$s</string>
   <string name="msg_potoken_network_failure">Impossible de créer le poToken de YouTube : %s. Pas de nouvel essai avant un moment</string>
   <string name="msg_no_media_retry">Rien à lire pour l\'instant. Nouvel essai dans 30 s</string>
@@ -1092,6 +1094,8 @@
   <string name="hide_watched_from_subscription_groups">Masquer les vidéos regardées des groupes d\'abonnements</string>
   <string name="hide_opened_videos">Masquer les vidéos que vous avez ouvertes</string>
   <string name="hide_opened_videos_desc">Toute vidéo avec une progression, même minime, dans les flux. Pas dans la recherche, les chaînes, Historique, À regarder plus tard, Playlists ou Mes vidéos.</string>
+  <string name="hide_watched_from_shorts">Masquer les vidéos regardées des Shorts</string>
+  <string name="hide_watched_from_shorts_desc">Tout Short lu dans cette application, même brièvement. YouTube ne marque pas les Shorts regardés ailleurs.</string>
   <string name="remember_position_of_live_videos">Mémoriser la position de la diffusion en direct</string>
   <string name="pin_channel">Ajouter une chaîne à la barre latérale</string>
   <string name="pin_playlist">Ajouter une playlist à la barre latérale</string>

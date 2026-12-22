@@ -86,6 +86,8 @@ public class VideoGroup {
     private Boolean mKind;
     // Left out as a video of a row above (see DuplicateFilter): decided once, when it's added
     private final Set<Video> mDuplicates = Collections.newSetFromMap(new IdentityHashMap<>());
+    // The videos watched here put on top of the account's History (see addLocal)
+    private final Set<Video> mLocalVideos = Collections.newSetFromMap(new IdentityHashMap<>());
     // The videos the service left out of the pages that didn't give them (see MediaGroup.getAllMediaItems)
     private int mServiceHiddenCount;
     // The lookups the filters had when the group was made (see HiddenVideoResolver.getLookups), -1 when unknown
@@ -895,6 +897,21 @@ public class VideoGroup {
     }
 
     /**
+     * A video watched here, on top of the account's History (see BrowsePresenter.appendLocalHistory)
+     */
+    public synchronized void addLocal(Video video) {
+        mLocalVideos.add(video);
+        add(0, video);
+    }
+
+    /**
+     * Watched here, not one of the account's (see addLocal): its media item is the one of where it was played from
+     */
+    public synchronized boolean isLocal(Video video) {
+        return mLocalVideos.contains(video);
+    }
+
+    /**
      * Keep remote completion when an older local playback position exists.
      */
     private static void syncWithApp(Video video) {
@@ -916,7 +933,8 @@ public class VideoGroup {
                 || isHiddenWatchLater(video) || isHiddenShow(video) || isHiddenMembers(video) || isHiddenStreamed(video) || isHiddenTopChannel(video)
                 || isHiddenExploreTopic(video)
                 || hasHiddenKeyword(video) || isWatchedSuggestion(video) || isUnsubscribedChannel(video) || isHiddenChannelGroupChannel(video)
-                || isWatchedInChannelGroup(video) || isWatchedInAppHidden(video) || isHiddenOpened(video) || isOtherKind(video);
+                || isWatchedInChannelGroup(video) || isWatchedInAppHidden(video) || isWatchedShort(video) || isHiddenOpened(video)
+                || isOtherKind(video);
     }
 
     /**
@@ -1288,6 +1306,27 @@ public class VideoGroup {
             return false;
         }
 
+        return hasProgress(video);
+    }
+
+    /**
+     * Has progress on it, however little, in the Shorts section while Hide watched videos from Shorts is on (and the watched quick
+     * toggle isn't off, see MediaServiceData.isContentHidden). Not past 80% as in Home and Subscriptions: YouTube's tiles of shorts
+     * have no progress, and a looped short is saved wherever its loop was when it was left (see VideoStateController.savePosition).
+     */
+    private boolean isWatchedShort(Video video) {
+        if (video.isChapter || video.videoId == null || video.isLive || getType() != MediaGroup.TYPE_SHORTS
+                || !MediaServiceData.instance().isContentHidden(MediaServiceData.CONTENT_WATCHED_SHORTS)) {
+            return false;
+        }
+
+        return hasProgress(video);
+    }
+
+    /**
+     * Progress, however little, as YouTube's card has it or as the app played it (see VideoStateService)
+     */
+    private static boolean hasProgress(Video video) {
         State state = getStateInApp(video);
 
         return video.percentWatched > 0 || (state != null && state.positionMs > 0);

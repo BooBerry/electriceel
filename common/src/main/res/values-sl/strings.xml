@@ -340,8 +340,10 @@
   <string name="msg_live_head_switch">Strežnik prenosa v živo ni odgovoril: %s. Poskušam z drugim odjemalcem…</string>
   <string name="msg_live_head_wait">Prenos v živo trenutno ne pošilja videa. Čakam…</string>
   <string name="msg_live_no_rewind">Tega prenosa v živo ni mogoče previti nazaj</string>
-  <string name="msg_subtitles_original_for_video">Prevedeni podnapisi se niso naložili, zato so za ta videoposnetek prikazani izvirni.</string>
+  <string name="msg_subtitles_original_for_video">Prevedeni podnapisi se niso naložili: %s. Za ta videoposnetek so prikazani izvirni.</string>
   <string name="msg_subtitles_off_for_video">Podnapisi se niso naložili, zato so za ta videoposnetek izklopljeni.</string>
+  <string name="msg_subtitles_off_for_video_reason">Podnapisi se niso naložili: %s. Za ta videoposnetek so izklopljeni.</string>
+  <string name="msg_subtitle_translations_refused_network">Prevedeni podnapisi so v tem omrežju zavrnjeni: %s. Namesto njih so prikazani lastni podnapisi videoposnetka.</string>
   <string name="msg_client_fallback">%1$s ne more predvajati tega videoposnetka. Predvajam z %2$s</string>
   <string name="msg_potoken_network_failure">YouTubovega poTokna ni mogoče ustvariti: %s. Nekaj časa ne bo novega poskusa</string>
   <string name="msg_no_media_retry">Še ni ničesar za predvajanje. Nov poskus čez 30 s</string>
@@ -1238,6 +1240,8 @@
     <string name="hide_watched_from_subscription_groups">Skrij ogledane videoposnetke iz skupin naročnin</string>
     <string name="hide_opened_videos">Skrij videoposnetke, ki si jih odprl</string>
     <string name="hide_opened_videos_desc">Vsak videoposnetek z napredkom, še tako majhnim, v virih. Ne v iskanju, kanalih, Zgodovini, Za poznejši ogled, Seznamih predvajanja ali Mojih videih.</string>
+    <string name="hide_watched_from_shorts">Skrij ogledane videe iz Shorts</string>
+    <string name="hide_watched_from_shorts_desc">Vsak Short, ki ste ga predvajali v tej aplikaciji, še tako malo. YouTube ne označi Shortov, ogledanih drugje.</string>
     <string name="hide_unwanted_content">Skrij vsebino</string>
     <string name="hide_watched_from_home">Skrij ogledane videe z domače strani</string>
     <string name="remote_control_dial">Pokaži na seznamu za predvajanje YouTube (DIAL)</string>

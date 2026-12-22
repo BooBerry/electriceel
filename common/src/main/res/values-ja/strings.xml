@@ -218,8 +218,10 @@
     <string name="msg_live_head_switch">ライブ配信のサーバーから応答がありませんでした: %s。別のクライアントを試しています…</string>
     <string name="msg_live_head_wait">ライブ配信は現在映像を送信していません。待機中…</string>
     <string name="msg_live_no_rewind">このライブ配信は巻き戻せません</string>
-    <string name="msg_subtitles_original_for_video">翻訳された字幕を読み込めなかったため、この動画では元の字幕を表示しています。</string>
+    <string name="msg_subtitles_original_for_video">翻訳された字幕を読み込めませんでした: %s。この動画では元の字幕を表示しています。</string>
     <string name="msg_subtitles_off_for_video">字幕を読み込めなかったため、この動画では字幕をオフにしています。</string>
+    <string name="msg_subtitles_off_for_video_reason">字幕を読み込めませんでした: %s。この動画では字幕をオフにしています。</string>
+    <string name="msg_subtitle_translations_refused_network">このネットワークでは翻訳字幕が拒否されています: %s。代わりに動画の元の字幕を表示しています。</string>
     <string name="msg_client_fallback">%1$s ではこの動画を再生できません。%2$s で再生しています</string>
     <string name="msg_potoken_network_failure">YouTube の poToken を作成できません: %s。しばらく再試行しません</string>
     <string name="msg_no_media_retry">まだ再生できるものがありません。30 秒後に再試行します</string>
@@ -1146,6 +1148,8 @@
     <string name="hide_watched_from_subscription_groups">登録チャンネルグループから視聴済みの動画を非表示</string>
     <string name="hide_opened_videos">開いたことのある動画を非表示</string>
     <string name="hide_opened_videos_desc">フィードで、少しでも視聴の進捗がある動画。検索、チャンネル、履歴、後で見る、再生リスト、作成した動画は対象外です。</string>
+    <string name="hide_watched_from_shorts">ショートから視聴済みの動画を非表示</string>
+    <string name="hide_watched_from_shorts_desc">このアプリで少しでも再生したショート。YouTube は他の場所で視聴したショートを示しません。</string>
     <string name="hide_unwanted_content">非表示にする動画</string>
     <string name="hide_watched_from_home">ホームから視聴済みの動画を非表示</string>
     <string name="remote_control_dial">YouTubeのキャストリストに表示 (DIAL)</string>

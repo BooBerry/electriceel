@@ -197,8 +197,10 @@
   <string name="msg_live_head_switch">Az élő közvetítés szervere nem válaszolt: %s. Másik kliens kipróbálása…</string>
   <string name="msg_live_head_wait">Az élő közvetítés most nem küld videót. Várakozás…</string>
   <string name="msg_live_no_rewind">Ez az élő közvetítés nem tekerhető vissza</string>
-  <string name="msg_subtitles_original_for_video">A lefordított feliratok nem töltődtek be, ezért ennél a videónál az eredetiek láthatók.</string>
+  <string name="msg_subtitles_original_for_video">A lefordított feliratok nem töltődtek be: %s. Ennél a videónál az eredetiek láthatók.</string>
   <string name="msg_subtitles_off_for_video">A feliratok nem töltődtek be, ezért ennél a videónál ki vannak kapcsolva.</string>
+  <string name="msg_subtitles_off_for_video_reason">A feliratok nem töltődtek be: %s. Ennél a videónál ki vannak kapcsolva.</string>
+  <string name="msg_subtitle_translations_refused_network">A lefordított feliratokat elutasítják ezen a hálózaton: %s. Helyettük a videó saját feliratai láthatók.</string>
   <string name="msg_client_fallback">%1$s nem tudja lejátszani ezt a videót. Lejátszás ezzel: %2$s</string>
   <string name="msg_potoken_network_failure">A YouTube poTokenje nem hozható létre: %s. Egy ideig nem próbálkozik újra</string>
   <string name="msg_no_media_retry">Még nincs mit lejátszani. Újrapróbálkozás 30 mp múlva</string>
@@ -1103,6 +1105,8 @@
   <string name="hide_watched_from_subscription_groups">Megtekintett videók elrejtése a feliratkozási csoportokból</string>
   <string name="hide_opened_videos">Megnyitott videók elrejtése</string>
   <string name="hide_opened_videos_desc">Minden videó, amelyben van akár kevés haladás is, a hírfolyamokban. Nem a keresésben, csatornákban, Előzményekben, Megnézendőben, Videólistákban, Saját videókban.</string>
+  <string name="hide_watched_from_shorts">Megnézett videók elrejtése a Rövid klipekből</string>
+  <string name="hide_watched_from_shorts_desc">Minden rövid klip, amelyet ebben az alkalmazásban lejátszott, akár csak kicsit is. A YouTube nem jelöli a máshol megnézett rövid klipeket.</string>
   <string name="header_sports">Sport</string>
   <string name="keep_finished_activities">Befejezett tevékenységek megőrzése</string>
   <string name="disable_channels_service">Csatornák szolgáltatás letiltása</string>

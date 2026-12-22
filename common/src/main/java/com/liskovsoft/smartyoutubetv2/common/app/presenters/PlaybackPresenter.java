@@ -3,6 +3,7 @@ package com.liskovsoft.smartyoutubetv2.common.app.presenters;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Context;
+import android.net.Uri;
 
 import com.liskovsoft.mediaserviceinterfaces.data.EndScreenItem;
 import com.liskovsoft.mediaserviceinterfaces.data.InfoCardItem;
@@ -381,8 +382,8 @@ public class PlaybackPresenter extends BasePresenter<PlaybackView> implements Pl
     }
 
     @Override
-    public void onSubtitleLoadError(PlayerFailure failure, int responseCode) {
-        process(listener -> listener.onSubtitleLoadError(failure, responseCode));
+    public void onSubtitleLoadError(PlayerFailure failure, int responseCode, Uri uri) {
+        process(listener -> listener.onSubtitleLoadError(failure, responseCode, uri));
     }
 
     @Override

@@ -16,6 +16,7 @@ import com.bumptech.glide.Glide;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.tv.R;
+import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.cardcheck.CardCheckView;
 import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.embedplayer.EmbedPlayerView;
 import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
 
@@ -30,6 +31,7 @@ public class ComplexImageView extends RelativeLayout {
     private ProgressBar mProgressBar;
     private TextView mBadgeText;
     private ViewGroup mProgressContainer;
+    private CardCheckView mCheck;
     private int mPreviewWidth;
     private int mPreviewHeight;
     private Runnable mCreateAndStartPlayer;
@@ -59,6 +61,7 @@ public class ComplexImageView extends RelativeLayout {
         mProgressBar = findViewById(R.id.clip_progress);
         mProgressContainer = findViewById(R.id.clip_info);
         mPreviewContainer = findViewById(R.id.preview_container);
+        mCheck = findViewById(R.id.card_check);
     }
 
     /**
@@ -135,6 +138,13 @@ public class ComplexImageView extends RelativeLayout {
         if (video != null) {
             mVideo = new WeakReference<>(video);
         }
+    }
+
+    /**
+     * The one the card shows, null when it's recycled: its check while cards are being chosen (see CardCheckView)
+     */
+    public void setCheckVideo(Video video) {
+        mCheck.setVideo(video);
     }
 
     public void setMute(boolean mute) {
@@ -245,6 +255,14 @@ public class ComplexImageView extends RelativeLayout {
     public void setMainImageDimensions(int width, int height) {
         setPreviewDimensions(width, height);
         setProgressDimensions(width, height);
+        setCheckDimensions(width, height);
+    }
+
+    private void setCheckDimensions(int width, int height) {
+        ViewGroup.LayoutParams lp = mCheck.getLayoutParams();
+        lp.width = width;
+        lp.height = height;
+        mCheck.setLayoutParams(lp);
     }
 
     private void setProgressDimensions(int width, int height) {
