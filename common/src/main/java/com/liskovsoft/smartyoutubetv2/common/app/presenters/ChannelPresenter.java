@@ -2,6 +2,9 @@ package com.liskovsoft.smartyoutubetv2.common.app.presenters;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
+
+import androidx.annotation.VisibleForTesting;
+
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItem;
 import com.liskovsoft.sharedutils.helpers.Helpers;
@@ -55,6 +58,9 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
     private final Deque<VideoGroup> mHiddenRows = new ArrayDeque<>();
     private VideoGroup mLoadingHiddenRow;
     private Disposable mHiddenRowAction;
+    // The row of the sort order picked, and its first page on its way (see sortRow)
+    private VideoGroup mSortedRow;
+    private Disposable mSortAction;
     // Holds a page of them until what hides its videos after a lookup is known (see HiddenVideoResolver). Replaced in tests.
     ChannelUploadsPresenter.HiddenResolver mHiddenResolver = (context, page) -> HiddenVideoResolver.resolveGroup(context, page, null, mLateLookups);
     private int mSortIdx;
@@ -446,7 +452,8 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
     private void stopHiddenRows() {
         mHiddenRows.clear();
         mLoadingHiddenRow = null;
-        RxHelper.disposeActions(mHiddenRowAction);
+        mSortedRow = null;
+        RxHelper.disposeActions(mHiddenRowAction, mSortAction);
     }
 
     private void continueGroup(VideoGroup group) {
@@ -610,20 +617,7 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
                         final int tempIdx = idx;
                         options.add(UiOptionItem.from(group.getTitle(), item -> {
                             //dialogPresenter.closeDialog();
-                            Observable<MediaGroup> continuation = getContentService().continueGroupObserve(group);
-                            Disposable result2 = continuation.subscribe(mediaGroup -> {
-                                if (getView() == null) {
-                                    return;
-                                }
-
-                                VideoGroup replace = VideoGroup.from(mediaGroup);
-                                replace.setId(144);
-                                replace.setPosition(0);
-                                replace.setAction(VideoGroup.ACTION_REPLACE);
-                                getView().update(replace);
-                                //getView().setPosition(1);
-                                mSortIdx = tempIdx;
-                            });
+                            sortRow(group, tempIdx);
                         }, mSortIdx == idx));
                         idx++;
                     }
@@ -632,6 +626,60 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
                 },
                 error -> Log.e(TAG, "onSearchSettingsClicked error: %s", error.getMessage())
         );
+    }
+
+    /**
+     * The videos in the order picked, one of getChannelSortingOptions, as the first row. The last one picked, whichever answers first.
+     */
+    @VisibleForTesting
+    void sortRow(MediaGroup option, int idx) {
+        RxHelper.disposeActions(mSortAction);
+        mSortAction = mHiddenResolver.resolve(getContext(), getContentService().continueGroupObserve(option)).subscribe(
+                mediaGroup -> {
+                    if (getView() == null) {
+                        return;
+                    }
+
+                    VideoGroup replace = VideoGroup.from(mediaGroup);
+                    replace.setId(144);
+                    replace.setPosition(0);
+                    replace.setAction(VideoGroup.ACTION_REPLACE);
+                    getView().update(replace);
+                    //getView().setPosition(1);
+                    mSortIdx = idx;
+                    continueSortedRow(replace);
+                },
+                error -> Log.e(TAG, "sortRow error: %s", error.getMessage())
+        );
+    }
+
+    /**
+     * FIX (fork): a sorted row whose first page is all hidden is read on as the others are (see continueHiddenRows), before them: it's
+     * the one asked for. The one it replaced isn't anymore.
+     */
+    private void continueSortedRow(VideoGroup group) {
+        VideoGroup replaced = mSortedRow;
+        mSortedRow = group;
+        VideoGroup loading = mLoadingHiddenRow;
+        boolean isHidden = isHiddenPage(group);
+        mHiddenRows.remove(replaced);
+
+        if (loading != null && (isHidden || loading == replaced)) {
+            RxHelper.disposeActions(mHiddenRowAction);
+            mLoadingHiddenRow = null;
+
+            if (loading != replaced) {
+                mHiddenRows.addFirst(loading);
+            }
+        }
+
+        if (isHidden) {
+            // Replaced already: its next pages are added to it
+            group.setAction(VideoGroup.ACTION_APPEND);
+            mHiddenRows.addFirst(group);
+        }
+
+        continueHiddenRows();
     }
 
     public boolean onSearchSubmit(String query) {

@@ -204,6 +204,72 @@ public class ChannelPresenterHiddenRowsTest {
     }
 
     /**
+     * A sort order picked whose first page is all hidden: read on before the others, which go on after it
+     */
+    @Test
+    public void aSortedRowIsReadOnFirst() {
+        mPresenter.updateRows(Arrays.asList(page("a2", HIDDEN), page("b2", HIDDEN)));
+        mPresenter.sortRow(page("popular", "Popular"), 1);
+        answer("popular", page("p2", HIDDEN));
+        VideoGroup sorted = mView.mUpdates.get(2);
+
+        assertEquals(Arrays.asList("a2", "popular", "p2"), mRequests);
+        // Not replaced again by its next page
+        assertEquals(VideoGroup.ACTION_APPEND, sorted.getAction());
+        assertFalse(mPages.get("a2").hasObservers());
+        answer("p2", page("p3", "Public"));
+        assertEquals(1, sorted.getSize());
+        assertEquals(Arrays.asList("a2", "popular", "p2", "a2"), mRequests);
+        answer("a2", page("a3", "Public"));
+        assertEquals(Arrays.asList("a2", "popular", "p2", "a2", "b2"), mRequests);
+    }
+
+    /**
+     * Another order picked: the row before isn't read on, and an answer that comes late isn't shown
+     */
+    @Test
+    public void theLastSortOrderPickedIsShown() {
+        mPresenter.updateRows(Collections.singletonList(page("c2", "Public")));
+        mPresenter.sortRow(page("popular", "Popular"), 1);
+        answer("popular", page("p2", HIDDEN));
+        mPresenter.sortRow(page("oldest", "Oldest"), 2);
+        mPresenter.sortRow(page("latest", "Latest"), 0);
+        int updates = mView.mUpdates.size();
+
+        assertFalse(mPages.get("oldest").hasObservers());
+        answer("latest", page("l2", "Public"));
+
+        assertFalse(mPages.get("p2").hasObservers());
+        assertEquals(updates + 1, mView.mUpdates.size());
+        assertEquals(VideoGroup.ACTION_REPLACE, mView.mUpdates.get(updates).getAction());
+        assertEquals(Arrays.asList("popular", "p2", "oldest", "latest"), mRequests);
+    }
+
+    /**
+     * The order not loaded: the row before it goes on
+     */
+    @Test
+    public void aFailedSortOrderChangesNothing() {
+        mPresenter.updateRows(Collections.singletonList(page("a2", HIDDEN)));
+        mPresenter.sortRow(page("popular", "Popular"), 1);
+
+        mPages.get("popular").onError(new IllegalStateException("HTTP 500"));
+
+        assertTrue(mPages.get("a2").hasObservers());
+        assertEquals(1, mView.mUpdates.size());
+    }
+
+    @Test
+    public void aSortOrderEndsWithTheChannel() {
+        mPresenter.updateRows(Collections.singletonList(page("c2", "Public")));
+        mPresenter.sortRow(page("popular", "Popular"), 1);
+
+        mPresenter.clear();
+
+        assertFalse(mPages.get("popular").hasObservers());
+    }
+
+    /**
      * With Hide shorts, a row of them is hidden to its end
      */
     @Test
