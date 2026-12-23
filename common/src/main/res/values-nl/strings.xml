@@ -214,8 +214,10 @@
   <string name="msg_live_head_switch">De server van de livestream antwoordde niet: %s. Een andere client wordt geprobeerd…</string>
   <string name="msg_live_head_wait">De livestream stuurt nu geen video. Wachten…</string>
   <string name="msg_live_no_rewind">Deze livestream kan niet worden teruggespoeld</string>
-  <string name="msg_subtitles_original_for_video">De vertaalde ondertiteling is niet geladen, dus de originele wordt getoond voor deze video.</string>
+  <string name="msg_subtitles_original_for_video">De vertaalde ondertiteling is niet geladen: %s. De originele wordt getoond voor deze video.</string>
   <string name="msg_subtitles_off_for_video">De ondertiteling is niet geladen, dus die staat uit voor deze video.</string>
+  <string name="msg_subtitles_off_for_video_reason">De ondertiteling is niet geladen: %s. Die staat uit voor deze video.</string>
+  <string name="msg_subtitle_translations_refused_network">Vertaalde ondertiteling wordt op dit netwerk geweigerd: %s. In plaats daarvan wordt de eigen ondertiteling van de video getoond.</string>
   <string name="msg_client_fallback">%1$s kan deze video niet afspelen. Afspelen met %2$s</string>
   <string name="msg_potoken_network_failure">Kan de poToken van YouTube niet maken: %s. Er wordt een tijdje niet opnieuw geprobeerd</string>
   <string name="msg_no_media_retry">Nog niets om af te spelen. Opnieuw proberen over 30 s</string>

@@ -222,8 +222,10 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="msg_live_head_switch">השרת של השידור החי לא ענה: %s. מתבצע ניסיון עם לקוח אחר…</string>
     <string name="msg_live_head_wait">השידור החי לא שולח וידאו כרגע. ממתין…</string>
     <string name="msg_live_no_rewind">לא ניתן להריץ אחורה את השידור החי הזה</string>
-    <string name="msg_subtitles_original_for_video">הכתוביות המתורגמות לא נטענו, לכן מוצגות הכתוביות המקוריות בסרטון הזה.</string>
+    <string name="msg_subtitles_original_for_video">הכתוביות המתורגמות לא נטענו: %s. מוצגות הכתוביות המקוריות בסרטון הזה.</string>
     <string name="msg_subtitles_off_for_video">הכתוביות לא נטענו, לכן הן כבויות בסרטון הזה.</string>
+    <string name="msg_subtitles_off_for_video_reason">הכתוביות לא נטענו: %s. הן כבויות בסרטון הזה.</string>
+    <string name="msg_subtitle_translations_refused_network">כתוביות מתורגמות נדחות ברשת הזו: %s. במקומן מוצגות הכתוביות של הסרטון עצמו.</string>
     <string name="msg_client_fallback">%1$s לא יכול להפעיל את הסרטון הזה. מופעל באמצעות %2$s</string>
     <string name="msg_potoken_network_failure">לא ניתן ליצור את ה-poToken של YouTube: %s. לא יהיה ניסיון חוזר לזמן מה</string>
     <string name="msg_no_media_retry">אין עדיין מה להפעיל. ניסיון חוזר בעוד 30 שנ׳</string>

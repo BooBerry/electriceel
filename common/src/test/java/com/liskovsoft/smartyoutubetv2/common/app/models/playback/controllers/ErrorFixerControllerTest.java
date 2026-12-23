@@ -6408,7 +6408,7 @@ public class ErrorFixerControllerTest {
         TestController controller = new TestController(video("34BTqsu1ph8"), null, player);
         PlayerFailure failure = PlayerFailure.create(RuntimeEnvironment.getApplication(), PlayerFailure.KIND_TRACK_LOAD_ERROR);
 
-        controller.onSubtitleLoadError(failure, 429);
+        controller.onSubtitleLoadError(failure, 429, Uri.parse("https://www.youtube.com/api/timedtext?lang=en&tlang=es"));
         failure.record();
 
         JSONObject event = mLog.readAll().get(0);
@@ -6429,14 +6429,15 @@ public class ErrorFixerControllerTest {
         PlayerFailure failure = PlayerFailure.create(RuntimeEnvironment.getApplication(), PlayerFailure.KIND_TRACK_LOAD_ERROR);
 
         try {
-            controller.onSubtitleLoadError(failure, 429);
+            controller.onSubtitleLoadError(failure, 429, Uri.parse("https://www.youtube.com/api/timedtext?lang=en"));
             failure.record();
 
             assertEquals(Collections.singletonList("disable_subtitles_for_video"), getActions(mLog.readAll().get(0)));
             assertEquals(Collections.singletonList(FormatItem.SUBTITLE_NONE), set);
             assertTrue(getPlayerData().isSubtitlesOffFor("eXUgFSMAd5U"));
             assertEquals(1, ShadowToast.shownToastCount());
-            assertEquals(RuntimeEnvironment.getApplication().getString(R.string.msg_subtitles_off_for_video),
+            assertEquals(RuntimeEnvironment.getApplication().getString(R.string.msg_subtitles_off_for_video_reason,
+                    "HTTP 429 (www.youtube.com)"),
                     ShadowToast.getTextOfLatestToast());
         } finally {
             getPlayerData().clearSubtitlesOffFor("eXUgFSMAd5U");
@@ -6453,7 +6454,7 @@ public class ErrorFixerControllerTest {
         try {
             for (int i = 0; i < 2; i++) {
                 PlayerFailure failure = PlayerFailure.create(RuntimeEnvironment.getApplication(), PlayerFailure.KIND_TRACK_LOAD_ERROR);
-                controller.onSubtitleLoadError(failure, 503);
+                controller.onSubtitleLoadError(failure, 503, Uri.parse("https://www.youtube.com/api/timedtext?lang=en"));
                 failure.record();
             }
 
@@ -6477,7 +6478,8 @@ public class ErrorFixerControllerTest {
 
             assertEquals(Arrays.asList("disable_subtitles_for_video", "reload_video"), getActions(mLog.readAll().get(0)));
             assertEquals(1, ShadowToast.shownToastCount());
-            assertEquals(RuntimeEnvironment.getApplication().getString(R.string.msg_subtitles_off_for_video),
+            assertEquals(RuntimeEnvironment.getApplication().getString(R.string.msg_subtitles_off_for_video_reason,
+                    "Response code: 429"),
                     ShadowToast.getTextOfLatestToast());
         } finally {
             getPlayerData().clearSubtitlesOffFor("eXUgFSMAd5U");
@@ -6497,7 +6499,8 @@ public class ErrorFixerControllerTest {
 
             assertEquals(Arrays.asList("disable_subtitles_for_video", "reload_video"), getActions(mLog.readAll().get(0)));
             assertEquals(1, ShadowToast.shownToastCount());
-            assertEquals(RuntimeEnvironment.getApplication().getString(R.string.msg_subtitles_off_for_video),
+            assertEquals(RuntimeEnvironment.getApplication().getString(R.string.msg_subtitles_off_for_video_reason,
+                    "Response code: 429"),
                     ShadowToast.getTextOfLatestToast());
         } finally {
             getPlayerData().clearSubtitlesOffFor("eXUgFSMAd5U");

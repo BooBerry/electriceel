@@ -77,6 +77,54 @@ public class VideoGroupObjectAdapterTest {
     }
 
     /**
+     * Remove several from history (see BasePresenter.removeItems): with one group of them all
+     */
+    @Test
+    public void severalAreRemovedAtOnce() {
+        List<Video> videos = videos("a", "b", "c", "d");
+        VideoGroup group = group(videos);
+        VideoGroupObjectAdapter adapter = new VideoGroupObjectAdapter(group, NO_PRESENTER);
+
+        adapter.remove(VideoGroup.from(Collections.unmodifiableList(Arrays.asList(videos.get(0), videos.get(1), videos.get(3)))));
+
+        assertEquals(Collections.singletonList("c"), ids(adapter));
+        assertEquals(1, group.getSize());
+    }
+
+    /**
+     * Every card removed: the next page, asked for then (see BrowsePresenter.removeHistoryItems), shows in the same grid
+     */
+    @Test
+    public void aGridLeftEmptyShowsItsNextPage() {
+        List<Video> videos = videos("a", "b");
+        VideoGroup group = group(videos);
+        VideoGroupObjectAdapter adapter = new VideoGroupObjectAdapter(group, NO_PRESENTER);
+
+        adapter.remove(VideoGroup.from(Collections.unmodifiableList(new ArrayList<>(videos))));
+
+        assertEquals(Collections.emptyList(), ids(adapter));
+        assertEquals(0, group.getSize());
+
+        nextPage(group, videos, "b", "c", "d");
+        adapter.add(group);
+
+        assertEquals(Arrays.asList("c", "d"), ids(adapter));
+    }
+
+    /**
+     * Their grid was loaded again before YouTube answered, and their group is gone: they get the one they're removed with, which is gone
+     * through as they're taken out of it
+     */
+    @Test
+    public void severalWithoutAGroupAreRemovedAtOnce() {
+        VideoGroupObjectAdapter adapter = new VideoGroupObjectAdapter(group(videos("a", "b", "c")), NO_PRESENTER);
+
+        adapter.remove(VideoGroup.from(Collections.unmodifiableList(videos("a", "b"))));
+
+        assertEquals(Collections.singletonList("c"), ids(adapter));
+    }
+
+    /**
      * A playlist card equals its first video (see Video#equals): the video on the next page isn't the playlist removed
      */
     @Test
