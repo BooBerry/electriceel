@@ -2101,6 +2101,12 @@ final class GridLayoutManager extends RecyclerView.LayoutManager {
 
     @Override
     public void onLayoutCompleted(State state) {
+        // MOD: the view a key waits for may be laid out here, not by the scroll towards it (e.g. a held key is at the end of a row as its
+        // next page comes): it took the focus (see createItem), and nothing else ends that scroll. The view stayed off the screen, and
+        // the key did nothing more.
+        if (mPendingMoveSmoothScroller != null) {
+            mPendingMoveSmoothScroller.consumePendingMovesAfterLayout();
+        }
         if (mLayoutCompleteListener != null) {
             mLayoutCompleteListener.onLayoutCompleted(state);
         }
@@ -2309,8 +2315,10 @@ final class GridLayoutManager extends RecyclerView.LayoutManager {
                     || mFocusPosition < firstVisibleIndex)) {
                 startFromPosition = endPos = mFocusPosition;
             } else {
-                startFromPosition = firstVisibleIndex;
-                endPos = lastVisibleIndex;
+                // MOD: never past the last item: there may be fewer than before (e.g. a filter hid the others as a key scrolls). Of the grids,
+                // the one with several rows doesn't check it: IndexOutOfBoundsException: Invalid item position 17(17). Item count:4
+                startFromPosition = Math.min(firstVisibleIndex, itemCount - 1);
+                endPos = Math.min(lastVisibleIndex, itemCount - 1);
             }
             mGrid.setStart(startFromPosition);
             if (endPos != NO_POSITION) {

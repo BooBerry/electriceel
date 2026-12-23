@@ -1,6 +1,8 @@
 package com.google.android.exoplayer2.source.dash.manifest;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -11,6 +13,7 @@ import com.liskovsoft.mediaserviceinterfaces.data.MediaFormat;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo;
 
 import java.util.Arrays;
+import java.util.List;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -45,6 +48,34 @@ public class DashManifestParser2Test {
     @Test
     public void aLiveStreamIsntGivenItsFormatsLength() {
         assertEquals(C.TIME_UNSET, new DashManifestParser2().parse(formatInfo("0", true, format(1_971_792))).durationMs);
+    }
+
+    /**
+     * tF-P51YXjlU: its 1080p is upscaled by YouTube's servers, its 720p is real
+     */
+    @Test
+    public void anUpscaledFormatIsMarked() {
+        MediaItemFormatInfo formatInfo = formatInfo("60", false, video("248", 1920, 1080, true), video("247", 1280, 720, false));
+        List<Representation> videos = new DashManifestParser2().parse(formatInfo).getPeriod(0).adaptationSets.get(0).representations;
+
+        assertEquals("248", videos.get(0).format.id);
+        assertTrue(videos.get(0).format.isSr);
+        assertEquals("247", videos.get(1).format.id);
+        assertFalse(videos.get(1).format.isSr);
+    }
+
+    private static MediaFormat video(String itag, int width, int height, boolean isSr) {
+        MediaFormat format = mock(MediaFormat.class);
+        when(format.getITag()).thenReturn(itag);
+        when(format.getUrl()).thenReturn("https://rr1---sn-test.googlevideo.com/videoplayback?itag=" + itag);
+        when(format.getMimeType()).thenReturn("video/webm; codecs=\"vp9\"");
+        when(format.getWidth()).thenReturn(width);
+        when(format.getHeight()).thenReturn(height);
+        when(format.isSr()).thenReturn(isSr);
+        when(format.getGlobalSegmentList()).thenReturn(null); // a mock's empty list is an OTF format's
+        when(format.getSegmentUrlList()).thenReturn(null);
+
+        return format;
     }
 
     private static MediaItemFormatInfo formatInfo(String lengthSeconds, boolean isLive, MediaFormat... formats) {

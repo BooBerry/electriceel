@@ -89,6 +89,18 @@ public class VideoFormatStepTest {
     }
 
     /**
+     * At the resolution: a real format before one upscaled by YouTube's servers. The only one there: a step up takes it.
+     */
+    @Test
+    public void realBeforeUpscaled() {
+        FormatItem upscaled1080 = upscaled("248", VP9, 1920, 1080, 30);
+
+        assertSame(mVp9_1080_30, VideoFormatStep.pick(Arrays.asList(upscaled1080, mVp9_1080_30, mVp9_720_30), mVp9_720_30, true));
+        assertSame(mVp9_1080_30, VideoFormatStep.pick(Arrays.asList(mVp9_1080_30, upscaled1080, mVp9_720_30), mVp9_720_30, true));
+        assertSame(upscaled1080, VideoFormatStep.pick(Arrays.asList(upscaled1080, mVp9_720_30), mVp9_720_30, true));
+    }
+
+    /**
      * A Short's 1080x1920 is 1080p: its next is 1440x2560, not a 720p's 1280 long side
      */
     @Test
@@ -125,9 +137,18 @@ public class VideoFormatStepTest {
     }
 
     private static FormatItem video(String id, String codecs, int width, int height, float frameRate) {
+        return video(id, codecs, width, height, frameRate, false);
+    }
+
+    private static FormatItem upscaled(String id, String codecs, int width, int height, float frameRate) {
+        return video(id, codecs, width, height, frameRate, true);
+    }
+
+    private static FormatItem video(String id, String codecs, int width, int height, float frameRate, boolean isSr) {
         MediaTrack track = MediaTrack.forRendererIndex(TrackSelectorManager.RENDERER_INDEX_VIDEO);
         String mimeType = codecs.startsWith("avc") ? MimeTypes.VIDEO_H264 : MimeTypes.VIDEO_VP9;
-        track.format = Format.createVideoSampleFormat(id, mimeType, codecs, 2_000_000, Format.NO_VALUE, width, height, frameRate, null, null);
+        track.format = Format.createVideoSampleFormat(id, mimeType, codecs, 2_000_000, Format.NO_VALUE, width, height, frameRate, null, null,
+                isSr);
 
         return ExoFormatItem.from(track);
     }

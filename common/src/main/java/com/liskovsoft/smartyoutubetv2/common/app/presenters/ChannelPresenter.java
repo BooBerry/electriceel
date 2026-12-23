@@ -27,6 +27,7 @@ import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.misc.SubscriptionsManager;
 import com.liskovsoft.smartyoutubetv2.common.utils.LoadingManager;
 import io.reactivex.Observable;
+import io.reactivex.disposables.CompositeDisposable;
 import io.reactivex.disposables.Disposable;
 
 import java.util.ArrayList;
@@ -43,6 +44,8 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
     private Disposable mScrollAction;
     // Loads a row's next page before it's needed. Apart, so it never holds up the one the user waits for.
     private Disposable mPreloadAction;
+    // What AiSList still looks up for the rows shown (see HiddenVideoResolver.resolveGroups)
+    private final CompositeDisposable mLateLookups = new CompositeDisposable();
     // The pages of a row read on past while each of their videos is hidden
     private final HiddenPageSkipper mHiddenPages = new HiddenPageSkipper();
     private int mSortIdx;
@@ -281,6 +284,8 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
 
     private void disposeActions() {
         RxHelper.disposeActions(mUpdateAction, mScrollAction, mPreloadAction);
+        // The rows go with them
+        mLateLookups.clear();
         getServiceManager().disposeActions();
         mSortIdx = 0;
         mBrowseProcessor.dispose();
@@ -293,7 +298,7 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
 
         getView().showProgressBar(true);
 
-        mUpdateAction = HiddenVideoResolver.resolveGroups(getContext(), group, null)
+        mUpdateAction = HiddenVideoResolver.resolveGroups(getContext(), group, null, mLateLookups)
                 .subscribe(
                         this::updateRows,
                         error -> {
@@ -375,7 +380,8 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
         int shownBefore = HiddenPageSkipper.getShownCount(group);
         String keyBefore = HiddenPageSkipper.getNextPageKey(group);
 
-        Disposable action = HiddenVideoResolver.resolveGroup(getContext(), getContentService().continueGroupObserve(mediaGroup), group.getSection())
+        Disposable action = HiddenVideoResolver.resolveGroup(getContext(), getContentService().continueGroupObserve(mediaGroup), group.getSection(),
+                        mLateLookups)
                 .subscribe(
                         continueMediaGroup -> {
                             VideoGroup newGroup = VideoGroup.from(group, continueMediaGroup);
@@ -434,8 +440,16 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
         }
     }
 
+    /**
+     * What AiSList still looks up for the rows loaded elsewhere (see MediaServiceManager.loadChannelPresenter): it ends with them
+     */
+    public void addLateLookups(Disposable lateLookups) {
+        mLateLookups.add(lateLookups);
+    }
+
     public void clear() {
         mIsSubscribed = null;
+        mLateLookups.clear();
         if (getView() != null) {
             getView().clear();
         }

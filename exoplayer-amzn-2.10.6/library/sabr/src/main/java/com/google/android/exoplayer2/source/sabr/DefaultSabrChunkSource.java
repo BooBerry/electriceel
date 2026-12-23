@@ -663,10 +663,10 @@ public class DefaultSabrChunkSource implements SabrChunkSource {
             playerTrackEmsgHandler.onChunkLoadCompleted(chunk);
         }
         recordSegmentStart(chunk);
-        maybeWaitForLiveSegment(chunk);
         // FIX: the connection broke in the middle of the response, which ended the chunk early (see
         // SabrFragmentedMp4Adapter, SabrMatroskaAdapter). A media network that stalls is left as after a failed load.
         IOException responseError = sabrStream != null ? sabrStream.pollResponseError() : null;
+        maybeWaitForLiveSegment(chunk, responseError);
         if (responseError != null && isEndpointConnectionFailure(chunk, responseError)
                 && manifest.maybeUseNextCdn(chunk.dataSpec.uri.toString())) {
             Log.w(TAG, "Requesting the rest of the segment on an alternate media network");
@@ -1009,8 +1009,10 @@ public class DefaultSabrChunkSource implements SabrChunkSource {
      * or after the server held it a few seconds). Asked again at once, the same: requests in a loop, tens a second (seen 2026-11-15,
      * the audio track's, until the app reloaded the stream). The next one waits the backoff the server asks for (see
      * NextRequestPolicy), else a quarter of a segment.
+     *
+     * @param responseError what ended its response early, null for one that came whole
      */
-    private void maybeWaitForLiveSegment(Chunk chunk) {
+    private void maybeWaitForLiveSegment(Chunk chunk, @Nullable IOException responseError) {
         if (!manifest.isLive() || sabrStream == null || !(chunk instanceof MediaChunk) || liveRequestItag == -1) {
             return;
         }
@@ -1021,6 +1023,13 @@ public class DefaultSabrChunkSource implements SabrChunkSource {
         // After a seek, the stream has none until one comes (see SabrStream#reset)
         if (sabrStream.hasSegmentStartTime(itag) && getLastSequenceNumber(itag) > liveRequestSequenceNumber) {
             return; // a new segment came
+        }
+
+        MediaHeader newestHeader = sabrStream.getNewestLiveHeader(itag);
+        long newestSequenceNumber = newestHeader != null && newestHeader.hasSequenceNumber() ? newestHeader.getSequenceNumber() : -1;
+
+        if (isLiveSegmentCut(responseError, newestSequenceNumber, liveRequestSequenceNumber, sabrStream.getLiveHeadSequenceNumber())) {
+            return;
         }
 
         int backoffMs = sabrStream.getBackoffTimeMs();
@@ -1035,6 +1044,30 @@ public class DefaultSabrChunkSource implements SabrChunkSource {
         if (listener != null) {
             listener.onLiveHeadWait(trackType, waitMs);
         }
+    }
+
+    /**
+     * The segment a live stream's request asked for exists, and its response broke off before it came whole (its connection failed, or
+     * the app ended one that crawled, see the app's CrawlCutDataSource): it's asked for again at once, as a video's is. Taken for the
+     * head's wait, a rewound 4K stream waited 1.25 s for a segment 182 behind the head, and the app, told of a wait there, took the
+     * stream for one that ended and reloaded it at its live end (2026-12-21). A response that came whole with no media isn't cut, however
+     * far behind the head: asked again at once, it loops.
+     *
+     * @param newestSequenceNumber of the format's segment whose header came last, its media maybe not, -1 for none since a seek
+     * @param lastSequenceNumber of the format's segment received last before the request, -1 for none since a seek
+     */
+    /* package */ static boolean isLiveSegmentCut(@Nullable IOException responseError, long newestSequenceNumber, long lastSequenceNumber,
+                                                  long headSequenceNumber) {
+        return responseError != null
+                && (newestSequenceNumber > lastSequenceNumber || isBehindLiveHead(lastSequenceNumber, headSequenceNumber));
+    }
+
+    /**
+     * See LIVE_LINE_SPEED_MIN_SEGMENTS_BEHIND. False when either isn't known.
+     */
+    private static boolean isBehindLiveHead(long lastSequenceNumber, long headSequenceNumber) {
+        return lastSequenceNumber >= 0 && headSequenceNumber >= 0
+                && headSequenceNumber - lastSequenceNumber >= LIVE_LINE_SPEED_MIN_SEGMENTS_BEHIND;
     }
 
     /**
@@ -1235,10 +1268,7 @@ public class DefaultSabrChunkSource implements SabrChunkSource {
             return DataSpec.FLAG_MEDIA_AT_LINE_SPEED | (isSeek ? DataSpec.FLAG_AFTER_SEEK : 0);
         }
 
-        boolean isBehindHead = !isSeek && lastSequenceNumber >= 0 && headSequenceNumber >= 0
-                && headSequenceNumber - lastSequenceNumber >= LIVE_LINE_SPEED_MIN_SEGMENTS_BEHIND;
-
-        return isBehindHead ? DataSpec.FLAG_MEDIA_AT_LINE_SPEED : 0;
+        return !isSeek && isBehindLiveHead(lastSequenceNumber, headSequenceNumber) ? DataSpec.FLAG_MEDIA_AT_LINE_SPEED : 0;
     }
 
     private static boolean isEndpointConnectionFailure(Chunk chunk, Exception error) {

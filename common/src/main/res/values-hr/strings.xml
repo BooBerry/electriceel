@@ -1093,6 +1093,7 @@
     <string name="added_to_home_rows">Dodano na Početnu</string>
     <string name="removed_from_home_rows">Uklonjeno s Početne</string>
     <string name="audio_voice_boost">Pojačanje glasa</string>
+    <string name="video_ai_upscaled">Povećano UI-jem</string>
     <string name="disable_history">Onemogući povijest</string>
     <string name="enable_history">Omogući povijest</string>
     <string name="video_rotate">Zakreni</string>

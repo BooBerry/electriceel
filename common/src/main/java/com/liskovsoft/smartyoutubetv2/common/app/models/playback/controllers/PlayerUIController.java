@@ -727,6 +727,19 @@ public class PlayerUIController extends BasePlayerController {
     @Override
     public void onPlay() {
         updateEndingTimeOnStateChange();
+        loadLargeStoryboard();
+    }
+
+    /**
+     * Not while the video starts: its request would run beside the start's own
+     */
+    private void loadLargeStoryboard() {
+        if (getPlayer() == null || !mIsMetadataLoaded || !getPlayer().isPlaying()
+                || getPlayerData().getSeekPreviewMode() == PlayerData.SEEK_PREVIEW_NONE) {
+            return;
+        }
+
+        getPlayer().loadLargeStoryboard();
     }
 
     @Override
@@ -827,6 +840,7 @@ public class PlayerUIController extends BasePlayerController {
         mIsMetadataLoaded = true;
         if (getPlayerData().getSeekPreviewMode() != PlayerData.SEEK_PREVIEW_NONE) {
             getPlayer().loadStoryboard();
+            loadLargeStoryboard();
         }
         mMetadata = metadata;
         mConfirmedLikeStatus = -1;

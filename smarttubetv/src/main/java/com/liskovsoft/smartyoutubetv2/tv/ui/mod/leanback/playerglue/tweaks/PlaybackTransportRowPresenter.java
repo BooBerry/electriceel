@@ -55,6 +55,7 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks.Contr
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks.ControlBarPresenter.OnControlSelectedListener;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.seekpreview.ThumbsBar;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.widget.OnActionLongClickedListener;
+import com.liskovsoft.smartyoutubetv2.tv.ui.playback.previewtimebar.StoryboardSeekDataProvider;
 
 import java.lang.ref.WeakReference;
 import java.util.Arrays;
@@ -170,6 +171,8 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
         Object mSelectedItem;
         PlaybackControlsRow.PlayPauseAction mPlayPauseAction;
         int mThumbHeroIndex = -1;
+        // MOD: the hero of the previews on the screen, which stay there once the seek ends, -1 for none
+        int mShownThumbHeroIndex = -1;
 
         Client mSeekClient;
         boolean mInSeek;
@@ -399,6 +402,11 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
             }
             // processing new requests with mThumbHeroIndex updated
             mThumbHeroIndex = thumbHeroIndex;
+            mShownThumbHeroIndex = thumbHeroIndex;
+            // MOD: a held key leaves frames behind faster than they load
+            if (mSeekDataProvider instanceof StoryboardSeekDataProvider) {
+                ((StoryboardSeekDataProvider) mSeekDataProvider).setShownFrames(start, end);
+            }
             if (forward) {
                 for (int i = newRequestStart; i <= newRequestEnd; i++) {
                     mSeekDataProvider.getThumbnail(i, mThumbResult);
@@ -423,8 +431,13 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
                 new PlaybackSeekDataProvider.ResultCallback() {
                     @Override
                     public void onThumbnailLoaded(Bitmap bitmap, int index) {
+                        // MOD: one that comes after the seek ended is shown too. Dropped, the frames of an earlier step stayed in the
+                        // carousel, the middle one as well (2 of 12 held keys, 2026-12-22).
+                        if (mShownThumbHeroIndex < 0) {
+                            return;
+                        }
                         int childIndex = mThumbsBar.getChildCount() == 1 ? // single frame carousel check
-                                0 : index - (mThumbHeroIndex - mThumbsBar.getChildCount() / 2);
+                                0 : index - (mShownThumbHeroIndex - mThumbsBar.getChildCount() / 2);
                         if (childIndex < 0 || childIndex >= mThumbsBar.getChildCount()) {
                             return;
                         }
@@ -728,6 +741,7 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
                     mThumbsBarWrapper.setVisibility(View.INVISIBLE);
                     // MOD: fix old preview image on seek start
                     mThumbsBar.clearThumbBitmaps();
+                    mShownThumbHeroIndex = -1;
                     break;
                 case CONTROLS_MODE_COMPACT:
                     mControlsVh.view.setVisibility(View.GONE);

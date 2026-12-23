@@ -17,6 +17,13 @@ public class StoryboardSeekDataProvider extends PlaybackSeekDataProvider {
         mStoryboardManager.init(video, lengthMs);
     }
 
+    /**
+     * Once the video of {@link #init} plays: larger frames in place of the ones it got
+     */
+    public void initLarge() {
+        mStoryboardManager.initLarge();
+    }
+
     @Override
     public long[] getSeekPositions() {
         return mStoryboardManager.getSeekPositions();
@@ -25,6 +32,14 @@ public class StoryboardSeekDataProvider extends PlaybackSeekDataProvider {
     @Override
     public void getThumbnail(int index, ResultCallback callback) {
         mStoryboardManager.getBitmap(index, bitmap -> callback.onThumbnailLoaded(bitmap, index));
+    }
+
+    /**
+     * The frames that are on the screen now (indexes of {@link #getSeekPositions()}), before the new ones are asked for: the ones that
+     * left it aren't loaded anymore
+     */
+    public void setShownFrames(int first, int last) {
+        mStoryboardManager.setShownFrames(first, last);
     }
 
     public static void setSeekProvider(PlaybackTransportControlGlue<?> glue) {

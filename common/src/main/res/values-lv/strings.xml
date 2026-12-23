@@ -1082,6 +1082,7 @@
     <string name="added_to_home_rows">Pievienots sadaļai Sākums</string>
     <string name="removed_from_home_rows">Noņemts no sadaļas Sākums</string>
     <string name="audio_voice_boost">Balss pastiprināšana</string>
+    <string name="video_ai_upscaled">Palielināts ar MI</string>
     <string name="disable_history">Atspējot vēsturi</string>
     <string name="enable_history">Iespējot vēsturi</string>
     <string name="clear_history">Notīrīt vēsturi</string>

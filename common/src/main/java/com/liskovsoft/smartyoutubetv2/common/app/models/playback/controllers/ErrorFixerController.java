@@ -3223,7 +3223,8 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             // It showed a frame, and seeks to its keyframe: some time is left for it (see BufferingDetector#AFTER_FIRST_FRAME_MS)
             mBufferingDetector.onStartSeekAfterFrame();
         }
-        // At another position: a stand there is another one
+        // At another position: a stand there is another one, and the head's waits so far aren't its
+        LiveHeadWaits.onSeek();
         stopBufferingChecks();
         endLiveHeadStand("seek");
         // Needed to detect additional buffering (e.g. hanged clients).
@@ -4590,7 +4591,8 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         }
 
         FormatItem playing = getPlayer().getVideoFormat();
-        List<FormatItem> videoFormats = getPlayer().getVideoFormats();
+        // Not from a real 720p to a 1080p upscaled from it, unless it was lowered from an upscaled one
+        List<FormatItem> videoFormats = withoutUnwantedSr(getPlayer().getVideoFormats(), raiseTo);
 
         if (playing == null || videoFormats == null) {
             return;
@@ -4649,6 +4651,28 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         FormatAttempts.onSelected(FormatAttempts.REASON_RAISED);
         PlayerCommands.onFormat(PlayerCommands.SOURCE_APP, FormatAttempts.REASON_RAISED, up, getPlayer().getPositionMs());
         getPlayer().setFormat(up);
+    }
+
+    /**
+     * The formats without the ones upscaled by YouTube's servers, all of them when the one asked for is upscaled (see
+     * TrackSelectorUtil#isUnwantedSr)
+     */
+    @Nullable
+    private static List<FormatItem> withoutUnwantedSr(@Nullable List<FormatItem> videoFormats, FormatItem asked) {
+        if (videoFormats == null) {
+            return null;
+        }
+
+        Format askedFormat = asked.getTrack() != null ? asked.getTrack().format : null;
+        List<FormatItem> result = new ArrayList<>();
+
+        for (FormatItem format : videoFormats) {
+            if (format.getTrack() == null || !TrackSelectorUtil.isUnwantedSr(askedFormat, format.getTrack().format)) {
+                result.add(format);
+            }
+        }
+
+        return result;
     }
 
     /**

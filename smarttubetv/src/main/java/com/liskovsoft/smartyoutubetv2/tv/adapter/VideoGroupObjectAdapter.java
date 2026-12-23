@@ -20,6 +20,10 @@ import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 public class VideoGroupObjectAdapter extends ObjectAdapter {
+    /**
+     * Of a card whose marks alone changed, or its date (see refilterAll): its text is set again, nothing else of the card
+     */
+    public static final Object PAYLOAD_MARKS = new Object();
     private static final WeakHashSet<VideoGroupObjectAdapter> sAdapterRegistry = new WeakHashSet<>();
 
     static {
@@ -108,6 +112,11 @@ public class VideoGroupObjectAdapter extends ObjectAdapter {
     public void add(VideoGroup group) {
         if (group == null || group.getVideos() == null) {
             return;
+        }
+
+        // Not one shown here: the filters are applied again to it with the others (see refilterAll)
+        if (!mVideoGroups.contains(group)) {
+            group.refilterIfMissed();
         }
 
         if (group.getAction() == VideoGroup.ACTION_PREPEND) {
@@ -324,7 +333,9 @@ public class VideoGroupObjectAdapter extends ObjectAdapter {
     private void applyFilters(Map<VideoGroup, Set<Video>> shown, Map<VideoGroup, Set<Video>> marksChanged) {
         boolean isChanged = false;
 
-        for (int i = mVideoItems.size() - 1; i >= 0; i--) {
+        // From the first on: the grid gives the focus of a card taken out to the one that takes its place, and doesn't count the cards
+        // taken out before it after that (see GridLayoutManager.onItemsRemoved)
+        for (int i = 0; i < mVideoItems.size(); ) {
             Video video = mVideoItems.get(i);
             VideoGroup group = video.getGroup();
             // Only where its group is shown: not a card lent to another list (e.g. the first cards of a short row moved to the row
@@ -335,6 +346,8 @@ public class VideoGroupObjectAdapter extends ObjectAdapter {
                 mVideoItems.remove(i);
                 notifyItemRangeRemoved(i, 1);
                 isChanged = true;
+            } else {
+                i++;
             }
         }
 
@@ -349,7 +362,7 @@ public class VideoGroupObjectAdapter extends ObjectAdapter {
             Set<Video> changed = video.getGroup() != null ? marksChanged.get(video.getGroup()) : null;
 
             if (changed != null && changed.contains(video)) {
-                notifyItemRangeChanged(i, 1);
+                notifyItemRangeChanged(i, 1, PAYLOAD_MARKS);
                 isChanged = true;
             }
         }

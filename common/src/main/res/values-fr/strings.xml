@@ -1017,6 +1017,7 @@
   <string name="sony_frame_drop_fix_desc">Corrige les ralentissements sur les téléviseurs Sony et certains autres appareils. Avertissement : cette option peut entraîner des problèmes de synchronisation audio.</string>
   <string name="audio_language">Langue de la piste audio</string>
     <string name="audio_voice_boost">Amplification de la voix</string>
+    <string name="video_ai_upscaled">Mis à l\'échelle par IA</string>
   <string name="old_home_look">Utiliser l\'ancienne apparence pour la section Accueil</string>
   <string name="hide_shorts_everywhere">Masquer les shorts partout</string>
   <string name="update_found">Mise à jour</string>

@@ -113,6 +113,8 @@ public class ModernVideoCard extends LinearLayout implements ScreensaverManager.
     private EmbedPlayerView mPreviewPlayer;
     private final Runnable mStartPreview = this::startPreview;
     private final Runnable mPrefetch = this::prefetch;
+    @Nullable
+    private Runnable mOnThumbSized;
 
     public ModernVideoCard(Context context) {
         super(context);
@@ -254,19 +256,9 @@ public class ModernVideoCard extends LinearLayout implements ScreensaverManager.
         stopPreview(true);
         mVideo = video;
         mKind = kindOf(video);
-        // As the classic channel cards: the "AI" marker before the name of a listed channel
-        mTitle.setText(mKind == KIND_CHANNEL && video.aiMarkList != -1 ? VideoCardPresenter.addMark(getContext(), video.getTitle(),
-                R.string.aislist_mark, AiSListFilterData.instance(getContext()).getMarkColor(video.aiMarkList), false) : video.getTitle());
-
-        // As the classic cards: the second title shortened for a short, the markers of Hide or mark content before it
-        CardMetadata meta = CardMetadata.parse(VideoCardPresenter.getSecondTitle(video));
-        mMeta = meta;
-        setTextOrHide(mLabel, meta.label);
-        setTextOrHide(mLine2, meta.line2);
-        mLine2Container.setVisibility(meta.label == null && meta.line2 == null ? View.GONE : View.VISIBLE);
+        bindTitle(video);
+        bindSecondTitle(video);
         applyTextPadding();
-        // The first line with the markers
-        applyTextState(isFocused(), true);
 
         // The badges of the classic cards: new content, live, else the duration. No "SHORTS" one: a short is known by its shape
         mDuration.setText(video.isShorts && !video.hasNewContent && !video.isLive ? video.badge
@@ -300,6 +292,46 @@ public class ModernVideoCard extends LinearLayout implements ScreensaverManager.
         invalidateThumbOutline();
         updateResumeProgress();
         invalidate();
+    }
+
+    /**
+     * The markers alone changed, e.g. AiSList's one that comes after the card (see AiSListLookups): the text that has them is set again,
+     * in its place. The title that scrolls and the preview that plays on the focused card go on.
+     */
+    void bindMarks(Video video) {
+        mVideo = video;
+
+        // It has no markers
+        if (mKind == KIND_TAB) {
+            return;
+        }
+
+        if (mKind == KIND_CHANNEL) {
+            bindTitle(video);
+        }
+
+        bindSecondTitle(video);
+    }
+
+    /**
+     * As the classic channel cards: the "AI" marker before the name of a listed channel
+     */
+    private void bindTitle(Video video) {
+        mTitle.setText(mKind == KIND_CHANNEL && video.aiMarkList != -1 ? VideoCardPresenter.addMark(getContext(), video.getTitle(),
+                R.string.aislist_mark, AiSListFilterData.instance(getContext()).getMarkColor(video.aiMarkList), false) : video.getTitle());
+    }
+
+    /**
+     * As the classic cards: the second title shortened for a short, the markers of Hide or mark content before it
+     */
+    private void bindSecondTitle(Video video) {
+        CardMetadata meta = CardMetadata.parse(VideoCardPresenter.getSecondTitle(video));
+        mMeta = meta;
+        setTextOrHide(mLabel, meta.label);
+        setTextOrHide(mLine2, meta.line2);
+        mLine2Container.setVisibility(meta.label == null && meta.line2 == null ? View.GONE : View.VISIBLE);
+        // The line with the markers
+        applyTextState(isFocused(), true);
     }
 
     /**
@@ -345,6 +377,17 @@ public class ModernVideoCard extends LinearLayout implements ScreensaverManager.
         setSize(mLine1, width, -1);
         setSize(mLine2Container, width, -1);
         updateResumeProgress();
+
+        if (mOnThumbSized != null) {
+            mOnThumbSized.run();
+        }
+    }
+
+    /**
+     * Runs each time the host sized the card (see {@link #setThumbSize}), also to the size it had: its image is loaded at that size
+     */
+    void setOnThumbSized(Runnable onThumbSized) {
+        mOnThumbSized = onThumbSized;
     }
 
     private int titleLines() {
@@ -403,6 +446,10 @@ public class ModernVideoCard extends LinearLayout implements ScreensaverManager.
             mTitle.setEllipsize(TextUtils.TruncateAt.END);
             mTitle.setMinHeight(0);
         }
+    }
+
+    int getThumbWidth() {
+        return mThumbFrame.getLayoutParams().width;
     }
 
     public int getThumbHeight() {
@@ -582,7 +629,19 @@ public class ModernVideoCard extends LinearLayout implements ScreensaverManager.
         // Without the box the markers have one shade: set once
         if (mVideo != null && mMeta != null && (box || bound)) {
             CharSequence marks = VideoCardPresenter.getMarks(getContext(), mVideo, lightBox);
-            setTextOrHide(mLine1, withMarks(box ? readable(marks, focused ? mBoxFocusedColor : mBoxColor) : marks, mMeta.line1));
+
+            if (box) {
+                marks = readable(marks, focused ? mBoxFocusedColor : mBoxColor);
+            }
+
+            // Without a first line (e.g. the views of a short alone) they go before the second, not on a line of their own: a marker that
+            // comes after the card moves no line
+            boolean isOnLine2 = mMeta.line1 == null && mMeta.line2 != null;
+            setTextOrHide(mLine1, isOnLine2 ? null : withMarks(marks, mMeta.line1));
+
+            if (isOnLine2) {
+                mLine2.setText(withMarks(marks, mMeta.line2));
+            }
         }
     }
 

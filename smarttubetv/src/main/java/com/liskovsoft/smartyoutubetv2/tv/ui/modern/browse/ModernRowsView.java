@@ -204,6 +204,11 @@ public class ModernRowsView extends FrameLayout implements ModernSection, ShelfL
 
     @Override
     public void onShelfRemoved(int position) {
+        // The focused shelf moves up with the ones after it: none that comes on the screen in its old place is bound as focused
+        if (position < mFocusedShelf) {
+            mFocusedShelf--;
+        }
+
         mAdapter.notifyItemRemoved(position);
     }
 
@@ -215,6 +220,13 @@ public class ModernRowsView extends FrameLayout implements ModernSection, ShelfL
 
     private void setFocusedShelf(int position) {
         if (position == mFocusedShelf) {
+            RecyclerView.ViewHolder holder = mShelvesView.findViewHolderForAdapterPosition(position);
+
+            // Another shelf: the one before it in this place went with its last video (e.g. AiSList found it late, see AiSListLookups)
+            if (holder instanceof ShelfViewHolder && !((ShelfViewHolder) holder).mIsFocused) {
+                applyShelfState(position);
+            }
+
             return;
         }
 

@@ -8,9 +8,10 @@ import java.util.List;
 
 /**
  * The video's format a step up or down by a key (see HQDialogController#stepVideoFormat, #161): the next higher or lower resolution
- * in the codec that plays. Of the formats at that resolution, the one most like the format playing: HDR or not as it is, then the
- * nearest frame rate, then the formats dialog's order (the higher bitrate first, see TrackSelectorManager). The resolution is the
- * quality as YouTube names it (see TrackSelectorUtil#getQualityHeight), so a Short's 1080x1920 is 1080p.
+ * in the codec that plays. Of the formats at that resolution, the one most like the format playing: HDR or not as it is, then a real
+ * one before an upscaled one (see TrackSelectorUtil#isSr), then the nearest frame rate, then the formats dialog's order (the higher
+ * bitrate first, see TrackSelectorManager). The resolution is the quality as YouTube names it (see
+ * TrackSelectorUtil#getQualityHeight), so a Short's 1080x1920 is 1080p.
  */
 public final class VideoFormatStep {
     private VideoFormatStep() {
@@ -71,8 +72,8 @@ public final class VideoFormatStep {
     }
 
     /**
-     * Of two formats at the same resolution, the first is more like the one playing: HDR or not as it is, then the nearer frame
-     * rate. Neither: the list's order, the one before stays.
+     * Of two formats at the same resolution, the first is more like the one playing: HDR or not as it is, then real, not upscaled,
+     * then the nearer frame rate. Neither: the list's order, the one before stays.
      */
     private static boolean isMoreAlike(Format playing, Format format, @Nullable Format best) {
         if (best == null) {
@@ -85,6 +86,12 @@ public final class VideoFormatStep {
 
         if (isFormatHdrAlike != isBestHdrAlike) {
             return isFormatHdrAlike;
+        }
+
+        boolean isUpscaled = TrackSelectorUtil.isSr(format);
+
+        if (isUpscaled != TrackSelectorUtil.isSr(best)) {
+            return !isUpscaled;
         }
 
         return Math.abs(format.frameRate - playing.frameRate) < Math.abs(best.frameRate - playing.frameRate);

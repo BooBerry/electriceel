@@ -1027,6 +1027,7 @@
   <string name="sony_frame_drop_fix_desc">修复索尼电视和一些其他设备上的延迟问题。注意：可能存在音频同步问题。</string>
   <string name="audio_language">音频语言</string>
     <string name="audio_voice_boost">人声增强</string>
+    <string name="video_ai_upscaled">AI 超分</string>
   <string name="old_home_look">旧版首页</string>
   <string name="old_channel_look">旧版频道</string>
   <string name="hide_shorts_everywhere">隐藏所有分区的短视频</string>

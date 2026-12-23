@@ -2,6 +2,8 @@ package com.liskovsoft.smartyoutubetv2.common.misc;
 
 import android.content.Context;
 
+import androidx.annotation.Nullable;
+
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItem;
 import com.liskovsoft.sharedutils.mylogger.Log;
@@ -24,16 +26,20 @@ import java.util.Set;
 import io.reactivex.Completable;
 import io.reactivex.Observable;
 import io.reactivex.android.schedulers.AndroidSchedulers;
+import io.reactivex.disposables.CompositeDisposable;
 import io.reactivex.schedulers.Schedulers;
 
 /**
- * Holds each emission until what hides its videos after a lookup is known: the channel handles of AiSList,
- * the collaborations and Watch later, in the sections they apply to. The groups are then built without those videos (see VideoGroup),
- * so a hidden video never appears first and vanishes after. The categories of Home are held the same way (see VideoCategoryManager).<br/>
+ * Holds each emission until what hides its videos after a lookup is known: the collaborations and Watch later, in the sections they
+ * apply to. The groups are then built without those videos (see VideoGroup), so a video they hide never appears first and vanishes
+ * after. The categories of Home are held the same way (see VideoCategoryManager).<br/>
+ * What AiSList needs is held for too, the channel handles and the videos YouTube labels as made with AI (no card tells it, see
+ * AiLabelManager), but {@value AiSListLookups#MAX_HOLD_MS} ms at most: then the emission comes out with what's known, and the rest is
+ * applied to its cards as it's found (see AiSListLookups). Until then a video AiSList hides may be shown, and goes after.<br/>
  * The dates of shorts are held too (see ShortsDateManager): the card never gets its date after it's shown, and Hide old videos reads it.
  * So are the live streams that ended in History (see StreamedManager): its cards come without the date that tells them.
- * So are the videos YouTube labels as made with AI, where its list applies (see AiLabelManager): no card tells it.
- * So are the channels of the cards that have their name alone, everywhere, while a channel is blocked with its id (see BlockedChannelManager).<br/>
+ * So are the channels of the cards that have their name alone, everywhere, while a channel is blocked with its id (see
+ * BlockedChannelManager): whatever they take, also when AiSList needs the same names, so a blocked channel's video never appears.<br/>
  * So are the cards with a members' video while Member videos hides them, until the account's memberships are read (see MembershipManager).<br/>
  * So are the cards of a section that hides the subscribed channels or the channels of the subscription groups, until the subscriptions
  * are known (see SubscriptionsManager): a card with the name alone is told by them.<br/>
@@ -57,29 +63,59 @@ public class HiddenVideoResolver {
     private static final int LOOKUP_AI_LABELS = 1 << 9;
 
     /**
+     * What AiSList still looks up for an emission that came out goes on till it's known
      * @param section the sidebar section of the groups built from the emission or null (e.g. search, a channel)
      */
     public static Observable<List<MediaGroup>> resolveGroups(Context context, Observable<List<MediaGroup>> groups, BrowseSection section) {
+        return resolveGroups(context, groups, section, null);
+    }
+
+    /**
+     * @param section the sidebar section of the groups built from the emission or null (e.g. search, a channel)
+     * @param lateLookups what AiSList still looks up for the emissions that came out (see AiSListLookups), to be cleared once their cards
+     *                    are gone (e.g. another search): not while they're shown, nothing would look them up again. Null when it isn't.
+     */
+    public static Observable<List<MediaGroup>> resolveGroups(Context context, Observable<List<MediaGroup>> groups, BrowseSection section,
+                                                             @Nullable CompositeDisposable lateLookups) {
         if (groups == null) {
             return null;
         }
 
-        return groups.concatMapEager(mediaGroups -> resolve(context, mediaGroups, section).map(unused -> mediaGroups),
+        return groups.concatMapEager(mediaGroups -> resolve(context, mediaGroups, section, lateLookups).map(unused -> mediaGroups),
                 MAX_RESOLVING_EMISSIONS, 1);
     }
 
     /**
+     * What AiSList still looks up for an emission that came out goes on till it's known
      * @param section the sidebar section of the group built from the emission or null (e.g. search, a channel)
      */
     public static Observable<MediaGroup> resolveGroup(Context context, Observable<MediaGroup> group, BrowseSection section) {
+        return resolveGroup(context, group, section, null);
+    }
+
+    /**
+     * @param section the sidebar section of the group built from the emission or null (e.g. search, a channel)
+     * @param lateLookups as in {@link #resolveGroups(Context, Observable, BrowseSection, CompositeDisposable)}
+     */
+    public static Observable<MediaGroup> resolveGroup(Context context, Observable<MediaGroup> group, BrowseSection section,
+                                                      @Nullable CompositeDisposable lateLookups) {
         if (group == null) {
             return null;
         }
 
-        return group.concatMap(mediaGroup -> resolve(context, Collections.singletonList(mediaGroup), section).map(unused -> mediaGroup));
+        return group.concatMap(mediaGroup -> resolve(context, Collections.singletonList(mediaGroup), section, lateLookups)
+                .map(unused -> mediaGroup));
     }
 
-    private static Observable<Boolean> resolve(Context context, List<MediaGroup> mediaGroups, BrowseSection section) {
+    /**
+     * How many times what AiSList looked up late was applied to the cards shown (see VideoGroup.refilterIfMissed)
+     */
+    public static int getLateApplyCount() {
+        return AiSListLookups.getApplyCount();
+    }
+
+    private static Observable<Boolean> resolve(Context context, List<MediaGroup> mediaGroups, BrowseSection section,
+                                               @Nullable CompositeDisposable lateLookups) {
         // No context before the app is initialized (GlobalPreferences)
         if (context == null || mediaGroups == null) {
             return Observable.just(true);
@@ -89,11 +125,13 @@ public class HiddenVideoResolver {
         CollaborationManager collaborationManager = CollaborationManager.instance(context);
         WatchLaterManager watchLaterManager = WatchLaterManager.instance(context);
         StreamedManager streamedManager = StreamedManager.instance(context);
-        AiLabelManager aiLabelManager = AiLabelManager.instance(context);
         BlockedChannelManager blockedChannelManager = BlockedChannelManager.instance(context);
         // Blocked channels are hidden from every group
         boolean isBlockedChannelLookedUp = blockedChannelManager.isEnabled();
-        Map<String, String> videoIdByKey = new LinkedHashMap<>();
+        // The channel names to look up (see AiSListManager.getLookupKey) -> a video of the channel: the ones the blocked channels need,
+        // and the ones AiSList alone does
+        Map<String, String> blockedNames = new LinkedHashMap<>();
+        Map<String, String> aiSListNames = new LinkedHashMap<>();
         Set<String> authors = new LinkedHashSet<>();
         Set<String> streamedIds = new LinkedHashSet<>();
         Set<String> aiLabelIds = new LinkedHashSet<>();
@@ -142,9 +180,10 @@ public class HiddenVideoResolver {
 
                 if ((isAiSListEnabled && video.channelHandle == null) || isBlockedCandidate) {
                     String key = AiSListManager.getLookupKey(video);
+                    Map<String, String> names = isBlockedCandidate ? blockedNames : aiSListNames;
 
-                    if (key != null && !videoIdByKey.containsKey(key)) {
-                        videoIdByKey.put(key, video.videoId);
+                    if (key != null && !names.containsKey(key)) {
+                        names.put(key, video.videoId);
                     }
                 }
 
@@ -166,31 +205,47 @@ public class HiddenVideoResolver {
 
         Observable<Boolean> shortsDates = ShortsDateManager.instance(context).resolve(mediaGroups);
         Observable<Boolean> streamed = streamedManager.resolve(streamedIds);
-        Observable<Boolean> aiLabels = aiLabelManager.resolve(aiLabelIds);
         MembershipManager membershipManager = MembershipManager.instance(context);
         // Hidden members' videos appear when the account is a member (see MembersData.onMembershipsRead)
         Observable<Boolean> memberships = membershipManager.isNeededFor(mediaGroups) ? membershipManager.resolve() : Observable.just(true);
         Observable<Boolean> subscriptions = isSubscriptionsNeeded(context, section) ?
                 SubscriptionsManager.instance(context).resolve() : Observable.just(true);
 
+        // A name both need is held for
+        aiSListNames.keySet().removeAll(blockedNames.keySet());
+
+        if (!blockedNames.isEmpty() && !aiSListNames.isEmpty()) {
+            // Looked up one after the other, but with the user's Data API key they're asked together
+            Map<String, String> names = new LinkedHashMap<>(blockedNames);
+            names.putAll(aiSListNames);
+            aiSListManager.startBatchLookup(names);
+        }
+
+        Observable<Boolean> blockedHandles = aiSListManager.resolveHandles(blockedNames);
+        AiSListLookups aiSListLookups = new AiSListLookups(context, isAiSListUsed, aiSListNames, aiLabelIds, lateLookups);
+        // Not longer than AiSListLookups.MAX_HOLD_MS. The names the page is held for come first.
+        Observable<Boolean> aiSList = aiSListLookups.hold(blockedHandles);
+
         if (!isAiSListUsed && authors.isEmpty() && !isWatchLaterEnabled && blockedCandidates.isEmpty()) {
-            return Observable.zip(shortsDates, streamed, aiLabels, memberships, subscriptions,
-                    (dates, streams, labels, members, subscribed) -> true);
+            return Observable.zip(shortsDates, streamed, aiSList, memberships, subscriptions,
+                    (dates, streams, ai, members, subscribed) -> true)
+                    .doOnNext(known -> aiSListLookups.onPageOut())
+                    .doOnDispose(aiSListLookups::onLoadDisposed);
         }
 
         return Observable.zip(
-                // Known handles are checked against the lists too, e.g. at the first start
-                isAiSListUsed ? aiSListManager.awaitLists() : Observable.just(true),
+                aiSList,
                 // The cards that might be of a blocked channel are told once the ids of their names are known
-                aiSListManager.resolveHandles(videoIdByKey).concatMap(handles -> blockedChannelManager.resolve(blockedCandidates)),
+                blockedHandles.concatMap(handles -> blockedChannelManager.resolve(blockedCandidates)),
                 collaborationManager.resolve(authors),
                 isWatchLaterEnabled ? watchLaterManager.resolve() : Observable.just(true),
                 shortsDates,
                 streamed,
-                aiLabels,
                 memberships,
                 subscriptions,
-                (lists, handles, collaborations, watchLater, dates, streams, labels, members, subscribed) -> true)
+                (ai, handles, collaborations, watchLater, dates, streams, members, subscribed) -> true)
+                .doOnNext(known -> aiSListLookups.onPageOut())
+                .doOnDispose(aiSListLookups::onLoadDisposed)
                 // Show the videos rather than nothing
                 .onErrorReturn(error -> {
                     Log.e(TAG, "Can't resolve the hidden videos: %s", error.getMessage());
@@ -254,7 +309,8 @@ public class HiddenVideoResolver {
      * Looks up what the filters need for the cards shown of groups already made, as the pages they came in are (see resolve and
      * VideoCategoryManager.resolveGroups): e.g. after a filter that needs a lookup was turned on (see getLookups), or after hidden
      * cards showed again. A hidden card is looked up when it shows. The ones known already aren't asked again.
-     * Completes on the main thread once they're known, also when a lookup fails.
+     * Completes on the main thread once they're known, also when a lookup fails. As for a page, what AiSList still looks up after its
+     * longest wait is applied to the cards as it's found (see AiSListLookups).
      */
     public static Completable resolveShown(Context context, List<VideoGroup> groups) {
         // By the sidebar section of the groups (null: e.g. search, a channel), as they're resolved when they're made

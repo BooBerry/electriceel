@@ -1501,8 +1501,15 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
     @Override
     public void loadStoryboard() {
-        if (mPlayerGlue.getSeekProvider() instanceof StoryboardSeekDataProvider) {
+        if (mPlayerGlue != null && mPlayerGlue.getSeekProvider() instanceof StoryboardSeekDataProvider) {
             ((StoryboardSeekDataProvider) mPlayerGlue.getSeekProvider()).init(getVideo(), mExoPlayerController.getDurationMs());
+        }
+    }
+
+    @Override
+    public void loadLargeStoryboard() {
+        if (mPlayerGlue != null && mPlayerGlue.getSeekProvider() instanceof StoryboardSeekDataProvider) {
+            ((StoryboardSeekDataProvider) mPlayerGlue.getSeekProvider()).initLarge();
         }
     }
 

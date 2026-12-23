@@ -468,6 +468,47 @@ public class PlaysTest {
     }
 
     /**
+     * A refusal showed only as blurrier seek previews. A play has the lookups of its larger ones, also one told before its first frame;
+     * a failure is written when it comes.
+     */
+    @Test
+    public void aPlayHasItsLargePreviewsLookups() throws Exception {
+        Plays.onLargePreviews("other", new JSONObject().put("result", "refused"), true);
+        Plays.onLargePreviews("video", new JSONObject().put("result", "ok"), false);
+        Plays.onStarted("video", START_TS, true);
+        assertTrue("it goes with the play", mPlays.isEmpty());
+
+        Plays.onLargePreviews("video", new JSONObject().put("result", "failed"), true);
+        assertEquals("a failure is written at once", 1, mPlays.size());
+
+        // Another video's isn't the play's
+        Plays.onLargePreviews("other", new JSONObject().put("result", "failed"), true);
+        assertEquals(1, mPlays.size());
+
+        for (int i = 0; i < Plays.MAX_LARGE_PREVIEWS; i++) {
+            Plays.onLargePreviews("video", new JSONObject().put("result", "paused"), false);
+        }
+
+        Plays.onFinish(30_000);
+
+        JSONObject first = mPlays.get(0).getJSONObject("largePreviews");
+        assertEquals(2, first.getInt("count"));
+        assertEquals("ok", first.getJSONArray("lookups").getJSONObject(0).getString("result"));
+        assertEquals("failed", first.getJSONArray("lookups").getJSONObject(1).getString("result"));
+        JSONObject last = mPlays.get(mPlays.size() - 1).getJSONObject("largePreviews");
+        assertEquals(2 + Plays.MAX_LARGE_PREVIEWS, last.getInt("count"));
+        assertEquals(Plays.MAX_LARGE_PREVIEWS, last.getJSONArray("lookups").length());
+    }
+
+    @Test
+    public void aPlayWithNoLargePreviewsLookupHasNone() {
+        Plays.onStarted("video", START_TS, true);
+        Plays.onFinish(30_000);
+
+        assertFalse(mPlays.get(mPlays.size() - 1).has("largePreviews"));
+    }
+
+    /**
      * NBFFQG45: every /next got HTTP 403 after 8-9.7 s, and the report said only "HTTP 403 (www.youtube.com)". A play has its /next
      * requests as they went, the one of its video before its play began too; a continuation's (comments) is the play's; a failure is
      * written when it comes.

@@ -765,6 +765,7 @@
   <string name="old_home_look">Det gamle udseende af Hjem-sektionen</string>
   <string name="audio_language">Lydsprog</string>
     <string name="audio_voice_boost">Stemmeforstærkning</string>
+    <string name="video_ai_upscaled">AI-opskaleret</string>
   <string name="sony_frame_drop_fix_desc">Retter lag på Sony TV og visse andre enheder. Bemærk: Mulige problemer med lydsynkronisering.</string>
   <string name="sony_frame_drop_fix">Rettelse #1 til tab af frames</string>
   <string name="disable_stream_buffer_desc">Rettelse til situationer, hvor streamen er for langt bagud. Bemærk: Streamen kan begynde at lagge.</string>

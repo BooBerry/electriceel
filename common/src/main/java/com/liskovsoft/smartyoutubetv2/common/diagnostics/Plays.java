@@ -187,6 +187,16 @@ public final class Plays {
     @Nullable
     private static Metadata sPendingMetadata;
     /**
+     * The lookups of a video's larger seek previews before its play began: they're asked for once it plays, which may be told before its
+     * first frame (see #onStarted)
+     */
+    @Nullable
+    private static LargePreviewsLog sPendingLargePreviews;
+    /**
+     * The last ones are kept one by one: how many there were is in the count
+     */
+    static final int MAX_LARGE_PREVIEWS = 5;
+    /**
      * Of how many videos at most the /next requests before their play began are kept (see sPendingNext)
      */
     private static final int MAX_PENDING_NEXT_VIDEOS = 3;
@@ -421,6 +431,19 @@ public final class Plays {
     }
 
     /**
+     * The lookups of a video's larger seek previews (see LargePreviews)
+     */
+    private static final class LargePreviewsLog {
+        final String videoId;
+        int count;
+        final ArrayDeque<JSONObject> lookups = new ArrayDeque<>();
+
+        LargePreviewsLog(String videoId) {
+            this.videoId = videoId;
+        }
+    }
+
+    /**
      * The end of the video, or the Next button, waiting for the next video: the metadata that says what it is wasn't loaded
      */
     private static final class NextWait {
@@ -499,6 +522,8 @@ public final class Plays {
         Comments comments;
         @Nullable
         NextLog next;
+        @Nullable
+        LargePreviewsLog largePreviews;
         /**
          * The last one, null for none
          */
@@ -545,7 +570,14 @@ public final class Plays {
             play.metadata = pending;
         }
 
+        LargePreviewsLog pendingPreviews = sPendingLargePreviews;
+
+        if (pendingPreviews != null && pendingPreviews.videoId.equals(videoId)) {
+            play.largePreviews = pendingPreviews;
+        }
+
         play.next = sPendingNext.get(videoId);
+        sPendingLargePreviews = null;
         sPendingMetadata = null;
         sPendingNext.clear();
         sPlay = play;
@@ -645,6 +677,37 @@ public final class Plays {
         log.add(request);
 
         if (play != null && request.isFailure()) {
+            write(play);
+        }
+    }
+
+    /**
+     * The web client was asked for the video's larger seek previews, or wasn't as it refused lately (see LargePreviews). Kept with the
+     * video's play, or for it when it hasn't begun (see #onStarted). A failure is written at once.
+     */
+    static void onLargePreviews(String videoId, JSONObject lookup, boolean isFailure) {
+        Play play = sPlay != null && sPlay.videoId.equals(videoId) ? sPlay : null;
+        LargePreviewsLog log = play != null ? play.largePreviews : sPendingLargePreviews;
+
+        if (log == null || !log.videoId.equals(videoId)) {
+            log = new LargePreviewsLog(videoId);
+        }
+
+        log.count++;
+        log.lookups.addLast(lookup);
+
+        if (log.lookups.size() > MAX_LARGE_PREVIEWS) {
+            log.lookups.removeFirst();
+        }
+
+        if (play == null) {
+            sPendingLargePreviews = log;
+            return;
+        }
+
+        play.largePreviews = log;
+
+        if (isFailure) {
             write(play);
         }
     }
@@ -1111,7 +1174,7 @@ public final class Plays {
      * {"playedMs", "speeds": [{"speed", "playedMs"}], "end", "endPositionMs", "pauseCounts": {source: count}, "pauses": [{"ts",
      * "positionMs", "source", "sender", "resumedAfterMs", "resumedBy"}], "seekCount", "seeks": [{"ts", "positionMs", "source",
      * "caller"}], "remakeCount", "remakes": [{"ts", "why", "goneMs", "positionMs"}], "metadata": {see #toJson(Metadata)}, "comments": {see #toJson(Comments)}, "nextRequests": {see
-     * #toJson(NextLog)}, "nextWait": {"ts", "by", "waitedMs", "outcome", "count"}}: as it is now, its time played up to now
+     * #toJson(NextLog)}, "largePreviews": {"count", "lookups": [see LargePreviews#toJson]}, "nextWait": {"ts", "by", "waitedMs", "outcome", "count"}}: as it is now, its time played up to now
      */
     private static JSONObject toJson(Play play) {
         JSONObject result = new JSONObject();
@@ -1214,6 +1277,13 @@ public final class Plays {
 
             if (play.next != null && play.next.count > 0) {
                 result.put("nextRequests", toJson(play.next));
+            }
+
+            if (play.largePreviews != null) {
+                JSONObject item = new JSONObject();
+                item.put("count", play.largePreviews.count);
+                item.put("lookups", new JSONArray(play.largePreviews.lookups));
+                result.put("largePreviews", item);
             }
 
             if (play.nextWait != null) {
@@ -1336,6 +1406,7 @@ public final class Plays {
         sPendingRemakes.clear();
         sPendingRemakeVideoId = null;
         sPendingMetadata = null;
+        sPendingLargePreviews = null;
         sPendingNext.clear();
         sClock = SystemClock::elapsedRealtime;
         sWallClock = System::currentTimeMillis;

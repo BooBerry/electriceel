@@ -1077,6 +1077,7 @@
     <string name="added_to_home_rows">హోమ్‌కు జోడించబడింది</string>
     <string name="removed_from_home_rows">హోమ్ నుండి తీసివేయబడింది</string>
     <string name="audio_voice_boost">వాయిస్ బూస్ట్</string>
+    <string name="video_ai_upscaled">AI అప్‌స్కేల్</string>
     <string name="disable_history">చరిత్రను నిలిపివేయండి</string>
     <string name="enable_history">చరిత్రను ప్రారంభించండి</string>
     <string name="clear_history">చరిత్రను క్లియర్ చేయండి</string>
