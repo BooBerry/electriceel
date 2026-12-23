@@ -357,6 +357,7 @@
   <string name="msg_player_error">Soittimen virhe %s. Uudelleen käynnistetään toistoa…</string>
   <string name="msg_device_refuses_audio">Laite kieltäytyy toistamasta ääntä. Korjaa tämä käynnistämällä laite uudelleen.</string>
   <string name="msg_attestation_sign_in">YouTube pysäytti tämän videon kaikissa asiakkaissa tarkistaakseen, ettet ole botti. Kirjaudu sisään toistaaksesi sen.</string>
+  <string name="msg_bot_check_vpn">YouTube pysäytti tämän videon kaikissa asiakkaissa tarkistaakseen, ettet ole botti. Kirjaudu sisään tai poista VPN käytöstä toistaaksesi sen.</string>
   <string name="msg_protected_media">Tämä video on DRM-suojattu, eikä sitä voi toistaa tässä sovelluksessa.</string>
   <string name="msg_refused_on_every_client">YouTube hylkäsi tämän videon kaikissa kokeilluissa asiakkaissa: %s. Yritä myöhemmin uudelleen.</string>
   <string name="msg_servers_unreachable">Tämän videon palvelimia ei tavoiteta tästä verkosta juuri nyt. Yritetään uudelleen…</string>

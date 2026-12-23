@@ -673,6 +673,7 @@ public final class VideoStart {
             case VideoStarts.STAGE_VIDEO_NOT_READY:
             case VideoStarts.STAGE_AUDIO_NOT_READY:
             case VideoStarts.STAGE_START_CHECK:
+            case VideoStarts.STAGE_SUBTITLES_LOADING:
             case "lock wait":
                 return Category.WAIT;
             case VideoStarts.STAGE_FORMATS:
@@ -702,6 +703,7 @@ public final class VideoStart {
                 return Category.BUFFER;
             case VideoStarts.STAGE_VIDEO_DECODER:
             case VideoStarts.STAGE_TO_POSITION:
+            case VideoStarts.STAGE_FIRST_OUTPUT:
                 return Category.DECODER;
             case VideoStarts.STAGE_MODE_SWITCH:
             case VideoStarts.STAGE_AFR_PAUSE:

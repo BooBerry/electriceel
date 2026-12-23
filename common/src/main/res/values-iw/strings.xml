@@ -386,6 +386,7 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="msg_player_error">אירעה שגיאת נגן %s. מתבצעת התחלה מחדש של ההפעלה…</string>
     <string name="msg_device_refuses_audio">המכשיר מסרב להשמיע צליל. הפעילו מחדש את המכשיר כדי לתקן זאת.</string>
     <string name="msg_attestation_sign_in">YouTube עצר את הסרטון הזה בכל הלקוחות כדי לוודא שאינכם בוט. היכנסו לחשבון כדי להפעיל אותו.</string>
+    <string name="msg_bot_check_vpn">YouTube עצר את הסרטון הזה בכל הלקוחות כדי לוודא שאינכם בוט. כדי להפעיל אותו, היכנסו לחשבון או כבו את ה-VPN.</string>
     <string name="msg_protected_media">הסרטון הזה מוגן ב-DRM ולא ניתן להפעיל אותו באפליקציה הזו.</string>
     <string name="msg_refused_on_every_client">YouTube דחה את הסרטון הזה בכל הלקוחות שנוסו: %s. נסו שוב מאוחר יותר.</string>
     <string name="msg_servers_unreachable">השרתים של הסרטון הזה לא נגישים מהרשת הזו כרגע. מנסה שוב…</string>

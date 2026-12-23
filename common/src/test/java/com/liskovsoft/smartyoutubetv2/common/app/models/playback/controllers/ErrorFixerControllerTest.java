@@ -4793,7 +4793,7 @@ public class ErrorFixerControllerTest {
     }
 
     private static void clearDropKinds() {
-        RuntimeEnvironment.getApplication().getSharedPreferences("frame_drop_kinds", 0).edit().clear().commit();
+        RuntimeEnvironment.getApplication().getSharedPreferences("frame_drop_counts", 0).edit().clear().commit();
     }
 
     /**
@@ -5831,6 +5831,7 @@ public class ErrorFixerControllerTest {
         controller.onEngineError(PlayerEventListener.ERROR_TYPE_SOURCE, PlayerEventListener.RENDERER_INDEX_UNKNOWN,
                 new HttpDataSourceException("Unable to connect", new UnknownHostException("Unable to resolve host"), dataSpec(),
                         HttpDataSourceException.TYPE_OPEN));
+        controller.mHasNetwork = true;
         controller.onNetworkReturned();
         controller.onNetworkReturned();
 

@@ -362,6 +362,7 @@
   <string name="msg_player_error">प्लेयर त्रुटि %s हुई,पुनः आरम्भ हो रहा है… </string>
   <string name="msg_device_refuses_audio">डिवाइस ध्वनि चलाने से इनकार कर रहा है। इसे ठीक करने के लिए डिवाइस को पुनः आरंभ करें।</string>
   <string name="msg_attestation_sign_in">YouTube ने यह जाँचने के लिए कि आप बॉट नहीं हैं, यह वीडियो हर क्लाइंट पर रोक दिया। इसे चलाने के लिए साइन इन करें।</string>
+  <string name="msg_bot_check_vpn">YouTube ने यह जाँचने के लिए कि आप बॉट नहीं हैं, यह वीडियो हर क्लाइंट पर रोक दिया। इसे चलाने के लिए साइन इन करें या VPN बंद करें।</string>
   <string name="msg_protected_media">यह वीडियो DRM से सुरक्षित है और इस ऐप में नहीं चलाया जा सकता।</string>
   <string name="msg_refused_on_every_client">YouTube ने यह वीडियो आज़माए गए हर क्लाइंट पर अस्वीकार किया: %s. बाद में फिर कोशिश करें।</string>
   <string name="msg_servers_unreachable">इस वीडियो के सर्वर अभी इस नेटवर्क से नहीं मिल रहे। फिर से कोशिश की जा रही है…</string>

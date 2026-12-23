@@ -372,6 +372,7 @@
     <string name="msg_player_error">Greška reproduktora %s. Ponovno pokretanje reprodukcije…</string>
     <string name="msg_device_refuses_audio">Uređaj odbija reproducirati zvuk. Ponovno pokrenite uređaj da biste to popravili.</string>
     <string name="msg_attestation_sign_in">YouTube je zaustavio ovaj videozapis na svim klijentima da provjeri da nisi bot. Prijavi se da ga reproduciraš.</string>
+    <string name="msg_bot_check_vpn">YouTube je zaustavio ovaj videozapis na svim klijentima da provjeri da nisi bot. Da ga reproduciraš, prijavi se ili isključi VPN.</string>
     <string name="msg_protected_media">Ovaj je videozapis zaštićen DRM-om i ne može se reproducirati u ovoj aplikaciji.</string>
     <string name="msg_refused_on_every_client">YouTube je odbio ovaj videozapis na svim isprobanim klijentima: %s. Pokušaj ponovno kasnije.</string>
     <string name="msg_servers_unreachable">Poslužitelji ovog videozapisa trenutno nisu dostupni s ove mreže. Pokušavam ponovno…</string>

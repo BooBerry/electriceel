@@ -323,6 +323,7 @@
   <string name="msg_player_error">Afpillerfejl opstod %s. Genstarter afspilning…</string>
   <string name="msg_device_refuses_audio">Enheden nægter at afspille lyd. Genstart enheden for at løse det.</string>
   <string name="msg_attestation_sign_in">YouTube stoppede denne video på alle klienter for at tjekke, at du ikke er en bot. Log ind for at afspille den.</string>
+  <string name="msg_bot_check_vpn">YouTube stoppede denne video på alle klienter for at tjekke, at du ikke er en bot. Log ind, eller slå VPN fra, for at afspille den.</string>
   <string name="msg_protected_media">Denne video er DRM-beskyttet og kan ikke afspilles i denne app.</string>
   <string name="msg_refused_on_every_client">YouTube afviste denne video på alle de prøvede klienter: %s. Prøv igen senere.</string>
   <string name="msg_servers_unreachable">Denne videos servere kan ikke nås fra dette netværk lige nu. Prøver igen…</string>

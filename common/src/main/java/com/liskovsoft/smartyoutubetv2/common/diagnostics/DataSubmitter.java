@@ -40,6 +40,11 @@ public final class DataSubmitter {
      * The header a submission's window key goes in (see #submit): the server answers a key it has stored with the ID it gave
      */
     static final String IDEMPOTENCY_KEY = "Idempotency-Key";
+    /**
+     * The packages whose data the server is for: this app's flavors, and the modules' own of a test. Someone else's build of this code
+     * under another name sent theirs too (4BKJDFR7: com.youtube.ikromjon, with changes nobody here knows).
+     */
+    private static final String[] OWN_PACKAGES = {"org.cygnusx1.electriceel", "com.liskovsoft."};
 
     /**
      * Refused by the server: why, e.g. "HTTP 413"
@@ -173,9 +178,13 @@ public final class DataSubmitter {
 
     /**
      * When the app starts, with Settings → Debugging → Submit data on startup on (see AutoSubmitWorker). Turned off: nothing's
-     * scheduled anymore.
+     * scheduled anymore. Nor in a build that isn't sent (see OWN_PACKAGES).
      */
     public static void autoSubmit(Context context) {
+        if (!isOwnPackage(context.getPackageName())) {
+            return;
+        }
+
         try {
             AutoSubmitWorker.schedule(context.getApplicationContext());
         } catch (RuntimeException e) {
@@ -218,7 +227,22 @@ public final class DataSubmitter {
         return send(context, unsent);
     }
 
+    @VisibleForTesting
+    static boolean isOwnPackage(@Nullable String packageName) {
+        for (String own : OWN_PACKAGES) {
+            if (packageName != null && packageName.startsWith(own)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     private static String send(Context context, Unsent unsent) throws IOException {
+        if (!isOwnPackage(context.getPackageName())) {
+            throw new IOException("Not sent: " + context.getPackageName() + " isn't one of Electric Eel's own builds");
+        }
+
         DebuggingData debuggingData = DebuggingData.instance(context);
         // The same window sent again gets the ID it was given, its answer lost (see DebuggingData#getSubmissionKey)
         String key = debuggingData.getSubmissionKey(unsent.newestFailureTs + "," + unsent.newestStartTs + "," + unsent.newestDataApiCallTs

@@ -57,7 +57,8 @@ public class AppExitsTest {
         mSavedEngine = PlayerTweaksData.instance(getContext()).getPlayerDataSource();
         // The exits seen are kept between the tests: each sees its own
         mSavedLastExitTs = DebuggingData.instance(getContext()).getLastAppExitTs();
-        DebuggingData.instance(getContext()).setLastAppExitTs(0);
+        // An exit seen before, long ago: with none, the app's data is new, and only the exits of a process that saved its state are its
+        DebuggingData.instance(getContext()).setLastAppExitTs(1);
         AppExits.resetForTesting(getContext());
         PlayerCommands.onNewVideo(null);
         PlayerTweaksData.instance(getContext()).setPlayerDataSource(PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP);

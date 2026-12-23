@@ -365,6 +365,7 @@
   <string name="msg_player_error">خطایی در پخش کننده%s رخ داده است. در حال راه‌اندازی مجدد…</string>
   <string name="msg_device_refuses_audio">دستگاه از پخش صدا خودداری می‌کند. برای رفع آن، دستگاه را مجددا راه‌اندازی کنید.</string>
   <string name="msg_attestation_sign_in">یوتیوب این ویدیو را روی همه کلاینت‌ها متوقف کرد تا بررسی کند که ربات نیستید. برای پخش آن وارد شوید.</string>
+  <string name="msg_bot_check_vpn">یوتیوب این ویدیو را روی همه کلاینت‌ها متوقف کرد تا بررسی کند که ربات نیستید. برای پخش آن وارد شوید یا VPN را خاموش کنید.</string>
   <string name="msg_protected_media">این ویدیو با DRM محافظت شده است و در این برنامه قابل پخش نیست.</string>
   <string name="msg_refused_on_every_client">یوتیوب این ویدیو را روی همه کلاینت‌های امتحان‌شده رد کرد: %s. بعداً دوباره امتحان کنید.</string>
   <string name="msg_servers_unreachable">سرورهای این ویدیو در حال حاضر از این شبکه در دسترس نیستند. تلاش دوباره…</string>

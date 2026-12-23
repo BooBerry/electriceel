@@ -18,6 +18,11 @@ public final class LineCaps {
     private static final String KEY_TIME = "time";
     private static final String KEY_KEEP_MS = "keep_ms";
     private static final String KEY_NETWORK = "network";
+    /**
+     * Of the last lowering, kept after its cap is over (see #getLoweredAgoMs)
+     */
+    private static final String KEY_LOWERED_TIME = "lowered_time";
+    private static final String KEY_LOWERED_NETWORK = "lowered_network";
     @VisibleForTesting
     static Clock sClock = System::currentTimeMillis;
 
@@ -62,7 +67,29 @@ public final class LineCaps {
                 .putLong(KEY_TIME, sClock.now())
                 .putLong(KEY_KEEP_MS, keepMs)
                 .putString(KEY_NETWORK, network)
+                .putLong(KEY_LOWERED_TIME, sClock.now())
+                .putString(KEY_LOWERED_NETWORK, network)
                 .apply();
+    }
+
+    /**
+     * How long ago a format was last lowered for the line's speed on the network given, whether its cap holds still or not: -1 for never,
+     * or not known
+     */
+    public static synchronized long getLoweredAgoMs(@Nullable Context context, @Nullable String network) {
+        if (context == null) {
+            return -1;
+        }
+
+        SharedPreferences prefs = getPrefs(context);
+        long loweredTime = prefs.getLong(KEY_LOWERED_TIME, -1);
+
+        if (loweredTime < 0 || !isSame(network, prefs.getString(KEY_LOWERED_NETWORK, null))) {
+            return -1;
+        }
+
+        // Before it: the clock was set back since
+        return Math.max(-1, sClock.now() - loweredTime);
     }
 
     /**
@@ -89,7 +116,7 @@ public final class LineCaps {
 
     public static synchronized void forget(@Nullable Context context) {
         if (context != null) {
-            getPrefs(context).edit().clear().apply();
+            getPrefs(context).edit().remove(KEY_LIMIT).remove(KEY_TIME).remove(KEY_KEEP_MS).remove(KEY_NETWORK).apply();
         }
     }
 

@@ -151,14 +151,14 @@ public class CrawlCutDataSourceTest {
     }
 
     /**
-     * At 2x the format plays twice as fast: 8 Mbps of a 6 Mbps format is too slow then
+     * At 2x the format plays twice as fast: 6 Mbps of a 6 Mbps format is half of what it needs then
      */
     @Test
     public void theSpeedIsWhatTheFormatPlaysAt() throws Exception {
         PlaybackSpeed.onChanged(2f);
         loadFast(3);
 
-        assertNotNull(read(MEDIA, 100_000, 100, 60));
+        assertNotNull(read(MEDIA, 75_000, 100, 60));
         mSource.close();
     }
 

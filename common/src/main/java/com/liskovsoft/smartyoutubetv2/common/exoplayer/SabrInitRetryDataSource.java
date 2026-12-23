@@ -63,7 +63,12 @@ import java.util.concurrent.TimeUnit;
  * for the track's first media request (see #openSpare).<br/>
  * While the newest try's own connect is late too, another is made beside the ones going, up to MAX_TRIES (see #awaitAnswer): on a line
  * that drops about half the TLS handshakes, a try sent again met a dropped one as often, and waited out the handshake's 4 s limit with
- * the first (07GRPCHC #1: three rounds of two 4 s TLS timeouts, the start reloaded at 10 s; -M8xVAKq_iY 10.2 s; M90SRQ58 #1, #3, #4).
+ * the first (07GRPCHC #1: three rounds of two 4 s TLS timeouts, the start reloaded at 10 s; -M8xVAKq_iY 10.2 s; M90SRQ58 #1, #3, #4).<br/>
+ * A media request in the middle of a video made with little buffered (see DataSpec#FLAG_LOW_BUFFER) is sent again for one reason only: its
+ * own connect is late, and nothing of it was sent yet. 7BXY6FG3 #9: handshakes dropped one after the other with 10 s buffered at 2x, 4 s
+ * each, and the picture stood still for 11.6 s; 3VXG8AVE #2: a start's second audio request, 4.0 + 4.1 s.<br/>
+ * When the first try is the one that answers, or one made on its host, the stream goes back there (see SabrNextHost#returnToHost), unless
+ * the one sent again has its headers already.
  */
 final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver {
     private static final String TAG = SabrInitRetryDataSource.class.getSimpleName();
@@ -87,6 +92,13 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
      */
     @VisibleForTesting
     static final long OTHER_TRACK_WAIT_MS = 1_000;
+    /**
+     * A first try whose headers came is sent again when its body's first bytes haven't come this long after them, or HELD_BODY_TIMES the
+     * time they took themselves (see #getEarlyResend)
+     */
+    @VisibleForTesting
+    static final long HELD_BODY_MS = 500;
+    private static final int HELD_BODY_TIMES = 3;
     /**
      * A request's tries at most, the first one with them (see #awaitAnswer)
      */
@@ -197,8 +209,10 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
     @Override
     public long open(DataSpec dataSpec) throws IOException {
         boolean isInit = isInitRequest(dataSpec);
+        // In the middle of a video: only a connect that's late is a reason to send it again, however long it's waited for
+        boolean isConnectOnly = !isInit && !isAfterSeekRequest(dataSpec);
 
-        if (!(isInit || isAfterSeekRequest(dataSpec))) {
+        if (isConnectOnly && !isLowBufferRequest(dataSpec)) {
             mOpened = mPrimary;
             long sentMs = SystemClock.elapsedRealtime();
 
@@ -223,7 +237,7 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
 
         // Fitted to the path: twice its answers' time when that's longer, or what a first try cut too soon asked for (see
         // AdaptiveReadTimeout#getInitRetryMs)
-        long firstTryMs = AdaptiveReadTimeout.getInitRetryMs(mFirstTryMs);
+        long firstTryMs = isConnectOnly ? Long.MAX_VALUE : AdaptiveReadTimeout.getInitRetryMs(mFirstTryMs);
         // Sent again sooner for a reason of its own (see #getEarlyResend). The other track's answer isn't one on a path whose answers
         // take longer than the shortest wait, whose first tries are waited for longer (the China paths, WE0VWJ64). A connect of its own
         // that's late is, whatever the wait: it isn't a slow answer. AE7JK8ER 3A6OspZ12hA: a wait fitted to 6.5 s turned every early
@@ -248,7 +262,7 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
                     break;
                 }
 
-                early = getEarlyResend(first, isVideo);
+                early = getEarlyResend(first, isVideo, isConnectOnly);
 
                 if (early != null) {
                     break;
@@ -270,7 +284,8 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
 
             if (done.error != null) {
                 // The engine gave up on it before the wait for it ended (e.g. its 4 s against a wait fitted to a slow path)
-                tellNotResent(done.error, first.startMs, "timed out before its wait of " + firstTryMs + " ms");
+                tellNotResent(done.error, first.startMs,
+                        isConnectOnly ? InitResends.REASON_NOT_FIRST : "timed out before its wait of " + firstTryMs + " ms");
                 throw done.error;
             }
 
@@ -285,7 +300,8 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
         String nextUrl = getNextHostUrl(dataSpec);
         DataSpec secondSpec = nextUrl != null ? dataSpec.withUri(Uri.parse(nextUrl)) : dataSpec;
         long waitedMs = early != null ? TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - waitStartNs) : firstTryMs;
-        Log.d(TAG, "%s not answered in %s ms (%s): sent again %s%s", isInit ? "Init request" : "Media request after a seek", waitedMs,
+        Log.d(TAG, "%s not answered in %s ms (%s): sent again %s%s",
+                isInit ? "Init request" : isConnectOnly ? "Media request" : "Media request after a seek", waitedMs,
                 isOpened ? "headers came, no body" : "no headers",
                 nextUrl != null ? "on the next host, " + secondSpec.uri.getHost() : "on another connection",
                 early != null ? ", " + early : "");
@@ -328,13 +344,16 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
             long answeredMs = first.getEndedAfterMs();
             Log.d(TAG, "The first try answered after %s ms, before the one sent again: read, and the next ones are waited for longer",
                     answeredMs);
-            AdaptiveReadTimeout.onInitRetryTooSoon(answeredMs);
+
+            // One sent again for its own late connect, or its held body, says nothing of how long the other requests take
+            if (!isConnectOnly && !isOpened) {
+                AdaptiveReadTimeout.onInitRetryTooSoon(answeredMs);
+            }
+
             resend.onFirstAnswered();
 
             if (nextUrl != null) {
-                // Its host answers, slowly: the move marked its media network failed (see SabrCdnSelector#maybeAdvance), and the next
-                // playbacks of this run don't skip it for half an hour (the stream stays where it moved)
-                GoogleVideoHosts.clearNetworkFailed(dataSpec.uri.toString());
+                returnToFirstHost(dataSpec, second);
             }
 
             mPeeked = first;
@@ -345,7 +364,7 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
 
         // A try made beside them on the first try's host answered (see #awaitAnswer): its host answers, as above
         if (nextUrl != null && answered != second && answered.isAnswered() && isSameHost(answered.dataSpec, dataSpec)) {
-            GoogleVideoHosts.clearNetworkFailed(dataSpec.uri.toString());
+            returnToFirstHost(dataSpec, second);
         }
 
         // Its answer, or its failure, as its source's own open: the next requests go to its source, which no other thread uses any more
@@ -411,6 +430,30 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
         }
     }
 
+    /**
+     * The host the stream was moved off for the request answers: the move marked its media network failed (see
+     * SabrCdnSelector#maybeAdvance), and the next playbacks of this run don't skip it for half an hour. The stream goes back to it too,
+     * where it's connected (see SabrNextHost#returnToHost), unless the next host answers as well: the next requests stay there then.
+     *
+     * @param second the request sent again on the next host
+     */
+    private void returnToFirstHost(DataSpec firstSpec, Attempt second) {
+        String url = firstSpec.uri.toString();
+        GoogleVideoHosts.clearNetworkFailed(url);
+        SabrNextHost nextHost = mNextHost;
+
+        if (nextHost == null || second.isOpened()) {
+            return;
+        }
+
+        try {
+            nextHost.returnToHost(url);
+        } catch (RuntimeException e) {
+            // It stays where it moved, as before
+            Log.e(TAG, "Not back to %s: %s", firstSpec.uri.getHost(), e.getMessage());
+        }
+    }
+
     private static boolean isSameHost(DataSpec spec, DataSpec other) {
         String host = spec.uri.getHost();
 
@@ -426,12 +469,16 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
      *     <li>An init whose other track's init of the same start answered OTHER_TRACK_WAIT_MS before: the path answers, and the server
      *     holds this one. G4G8F6R7 GrPhOEsAHEE: the video's init answered at 1.07 s, the audio's was sent again at 2.5 s and answered
      *     on the next host at 3.37 s; JENX1QHQ 1Tpd-gJv3pk: the video's at 0.47 s, the audio's sent again at 2.5 s, in at 3.11 s.</li>
+     *     <li>Its headers came and its body is held (see HELD_BODY_MS): the first bytes are due with them. On Cronet's HTTP/3, 83 of 547
+     *     init requests got their headers in 10-160 ms and their body 0.8-4 s later (TMGWMHG0: seven starts of 3.0-10.0 s; 4XSMHQTK,
+     *     JHX5G8QQ), on OkHttp's HTTP/1.1 one of 765.</li>
      * </ul>
      *
      * @param isVideo of an init's track, null for a request that isn't an init, or a track not known
+     * @param isConnectOnly the first of them only
      */
     @Nullable
-    private static String getEarlyResend(Attempt first, @Nullable Boolean isVideo) {
+    private static String getEarlyResend(Attempt first, @Nullable Boolean isVideo, boolean isConnectOnly) {
         if (!first.isOpened()) {
             long lateMs = Connections.getLateConnectMs(Loader.getCurrentLoadable(), MIN_LATE_CONNECT_MS);
 
@@ -442,12 +489,26 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
             }
         }
 
+        if (isConnectOnly) {
+            return null;
+        }
+
+        long nowMs = SystemClock.elapsedRealtime();
+
+        if (first.isOpened()) {
+            long openedMs = first.getOpenedMs();
+            long heldMs = nowMs - openedMs;
+
+            if (heldMs >= Math.max(HELD_BODY_MS, HELD_BODY_TIMES * (openedMs - first.startMs))) {
+                return "its body held " + heldMs + " ms after its headers";
+            }
+        }
+
         if (isVideo == null) {
             return null;
         }
 
         long otherMs = VideoStarts.getInitLoadedAtMs(!isVideo);
-        long nowMs = SystemClock.elapsedRealtime();
 
         if (otherMs < 0 || otherMs < first.startMs - SAME_START_MS || nowMs - Math.max(otherMs, first.startMs) < OTHER_TRACK_WAIT_MS) {
             return null;
@@ -652,6 +713,13 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
     }
 
     /**
+     * A video's media request with little buffered: a POST flagged as such (see DefaultSabrChunkSource#getLowBufferFlag)
+     */
+    private static boolean isLowBufferRequest(DataSpec dataSpec) {
+        return dataSpec.isFlagSet(DataSpec.FLAG_LOW_BUFFER) && dataSpec.httpMethod == DataSpec.HTTP_METHOD_POST;
+    }
+
+    /**
      * A source's open on a thread of its own, told as the load's (see Loader#getCurrentLoadable: the connections and openings of a start
      * name their load by it): told to the queue when it ends. Its answer is its first bytes too, read ahead.
      */
@@ -686,6 +754,10 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
         @Nullable
         IOException peekError;
         private volatile boolean mIsOpened;
+        /**
+         * When its headers came (elapsed realtime), told before mIsOpened
+         */
+        private volatile long mOpenedMs;
         /**
          * When it ended (elapsed realtime), told before it's given to the queue
          */
@@ -732,6 +804,7 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
 
             try {
                 length = source.open(dataSpec);
+                mOpenedMs = SystemClock.elapsedRealtime();
                 mIsOpened = true;
 
                 // Answered is its first bytes too: its headers may come at once and its body be held (see the class's)
@@ -778,6 +851,13 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
          */
         boolean isOpened() {
             return mIsOpened;
+        }
+
+        /**
+         * Of one whose headers came (see #isOpened): when
+         */
+        long getOpenedMs() {
+            return mOpenedMs;
         }
 
         /**

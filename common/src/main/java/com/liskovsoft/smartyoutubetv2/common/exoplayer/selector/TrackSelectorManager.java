@@ -59,6 +59,9 @@ public class TrackSelectorManager implements TrackSelectorCallback {
     @Nullable
     private volatile OnNoPlayableVideo mOnNoPlayableVideo;
     private boolean mIsMergedSource;
+    // Set by the main thread, read by the playback one (see #limitToDisplay)
+    @Nullable
+    private volatile DisplayLimit mDisplayLimit;
 
     public TrackSelectorManager(Context context) {
         mContext = context.getApplicationContext();
@@ -372,6 +375,7 @@ public class TrackSelectorManager implements TrackSelectorCallback {
         if (!isInGroups(matchedTrack, groups)) {
             Log.e(TAG, "Can't create selection. The track %s isn't in the groups", matchedTrack);
         } else if (matchedTrack.groupIndex != -1) {
+            matchedTrack = limitToDisplay(matchedTrack, groups);
             Definition definition = new Definition(groups.get(matchedTrack.groupIndex), matchedTrack.trackIndex);
             definitionPair = new Pair<>(definition, matchedTrack);
             setSelection(matchedTrack.rendererIndex, matchedTrack.groupIndex, matchedTrack.trackIndex);
@@ -380,6 +384,29 @@ public class TrackSelectorManager implements TrackSelectorCallback {
         }
 
         return definitionPair;
+    }
+
+    /**
+     * The track at the display's size instead of one of the kind that dropped frames on it (see DisplayLimit), else the track itself
+     */
+    private MediaTrack limitToDisplay(MediaTrack track, TrackGroupArray groups) {
+        DisplayLimit limit = mDisplayLimit;
+        Renderer renderer = mRenderers[track.rendererIndex];
+
+        if (limit == null || track.rendererIndex != RENDERER_INDEX_VIDEO || renderer == null || renderer.mediaTracks == null) {
+            return track;
+        }
+
+        MediaTrack lower = limit.findLower(renderer.mediaTracks, track);
+
+        if (lower == null || lower.groupIndex == -1 || !isInGroups(lower, groups) || hasPlaybackGlitch(lower)) {
+            return track;
+        }
+
+        Log.d(TAG, "limitToDisplay: %s dropped frames on the display before: %s instead", track.format, lower.format);
+        limit.onApplied();
+
+        return lower;
     }
 
     /**
@@ -599,6 +626,15 @@ public class TrackSelectorManager implements TrackSelectorCallback {
         }
 
         return true;
+    }
+
+    /**
+     * Of the next videos' tracks, till another is set: a track selected by #selectTrack (e.g. the user's pick) isn't limited
+     *
+     * @param limit null for none
+     */
+    public void setDisplayLimit(@Nullable DisplayLimit limit) {
+        mDisplayLimit = limit;
     }
 
     public void setMergedSource(boolean mergedSource) {

@@ -378,6 +378,7 @@
   <string name="msg_player_error">Wystąpił błąd odtwarzacza %s. Wznawiam odtwarzanie…</string>
   <string name="msg_device_refuses_audio">Urządzenie odmawia odtwarzania dźwięku. Uruchom ponownie urządzenie, aby to naprawić.</string>
   <string name="msg_attestation_sign_in">YouTube zatrzymał ten film na wszystkich klientach, by sprawdzić, czy nie jesteś botem. Zaloguj się, aby go odtworzyć.</string>
+  <string name="msg_bot_check_vpn">YouTube zatrzymał ten film na wszystkich klientach, by sprawdzić, czy nie jesteś botem. Aby go odtworzyć, zaloguj się lub wyłącz VPN.</string>
   <string name="msg_protected_media">Ten film jest chroniony przez DRM i nie można go odtworzyć w tej aplikacji.</string>
   <string name="msg_refused_on_every_client">YouTube odrzucił ten film na wszystkich wypróbowanych klientach: %s. Spróbuj ponownie później.</string>
   <string name="msg_servers_unreachable">Serwery tego filmu są teraz nieosiągalne z tej sieci. Ponawianie…</string>

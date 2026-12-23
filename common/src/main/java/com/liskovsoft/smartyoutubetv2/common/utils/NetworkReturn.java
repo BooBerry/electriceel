@@ -5,6 +5,7 @@ import android.net.ConnectivityManager;
 import android.net.ConnectivityManager.NetworkCallback;
 import android.net.Network;
 import android.net.NetworkCapabilities;
+import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 
@@ -19,6 +20,9 @@ import java.util.List;
  * e.g. on a TV just woken up, before its Wi-Fi is up: they're loaded again then.<br/>
  * The network of the moment the first listener is added is no return: a load that failed with it waits for the next one, so a
  * load that fails for another reason isn't tried again and again.<br/>
+ * Nor is a network the app is blocked from one (the device in standby, its network kept for others): Android has no active network for
+ * the app then, and reports the default one to a new callback all the same. TMGWMHG0 #1-#46: taken for a return, it ran each 30 s
+ * wait's reload at once, 40-53 times a second, 588,473 failures in 3h41m. It's back once the app isn't blocked any more.<br/>
  * Registered with the system while it has listeners only. Used on the main thread only.
  */
 public final class NetworkReturn {
@@ -29,6 +33,8 @@ public final class NetworkReturn {
     // The default network as last known (null: none), and whether it reaches the internet
     private static Network sNetwork;
     private static boolean sIsValidated;
+    // The app can't use the default network, or Android hasn't told yet whether it can (see Callback#onBlockedStatusChanged)
+    private static boolean sIsBlocked;
 
     public interface Listener {
         void onNetworkReturned();
@@ -75,6 +81,7 @@ public final class NetworkReturn {
             NetworkCapabilities capabilities = network != null ? manager.getNetworkCapabilities(network) : null;
             sNetwork = capabilities != null ? network : null;
             sIsValidated = capabilities != null && capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED);
+            sIsBlocked = false;
             manager.registerDefaultNetworkCallback(callback);
         } catch (RuntimeException e) { // e.g. a SecurityException of a vendor's build: no retries, as before
             e.printStackTrace();
@@ -100,6 +107,7 @@ public final class NetworkReturn {
         sCallback = null;
         sNetwork = null;
         sIsValidated = false;
+        sIsBlocked = false;
     }
 
     private static void onAvailable(Callback callback, Network network) {
@@ -110,7 +118,13 @@ public final class NetworkReturn {
         if (!network.equals(sNetwork)) {
             sNetwork = network;
             sIsValidated = false;
-            notifyListeners();
+            // From Android 10 on, whether the app is blocked from it always follows (see #onBlocked). Before, it has no active network
+            // then, and isn't told when that ends: what waits for it is left to its own timer.
+            sIsBlocked = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q || !hasActiveNetwork();
+
+            if (!sIsBlocked) {
+                notifyListeners();
+            }
         }
     }
 
@@ -122,6 +136,28 @@ public final class NetworkReturn {
         boolean isReturn = !network.equals(sNetwork) || (isValidated && !sIsValidated);
         sNetwork = network;
         sIsValidated = isValidated;
+
+        if (sIsBlocked && Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+            // Not told when the app isn't blocked any more: looked at as the network changes
+            sIsBlocked = !hasActiveNetwork();
+            isReturn = !sIsBlocked;
+        }
+
+        if (isReturn && !sIsBlocked) {
+            notifyListeners();
+        }
+    }
+
+    /**
+     * From Android 10 on: after each new default network, and as the app gets blocked from it or unblocked
+     */
+    private static void onBlocked(Callback callback, Network network, boolean isBlocked) {
+        if (callback != sCallback || !network.equals(sNetwork)) {
+            return;
+        }
+
+        boolean isReturn = sIsBlocked && !isBlocked;
+        sIsBlocked = isBlocked;
 
         if (isReturn) {
             notifyListeners();
@@ -136,6 +172,18 @@ public final class NetworkReturn {
         if (network.equals(sNetwork)) {
             sNetwork = null;
             sIsValidated = false;
+            sIsBlocked = false;
+        }
+    }
+
+    /**
+     * The app has a network it can use: none while it's blocked from the default one
+     */
+    private static boolean hasActiveNetwork() {
+        try {
+            return sManager == null || sManager.getActiveNetwork() != null;
+        } catch (RuntimeException e) { // e.g. a SecurityException of a vendor's build: unknown, as before
+            return true;
         }
     }
 
@@ -162,6 +210,14 @@ public final class NetworkReturn {
         public void onCapabilitiesChanged(@NonNull Network network, @NonNull NetworkCapabilities capabilities) {
             boolean isValidated = capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED);
             sHandler.post(() -> onChanged(this, network, isValidated));
+        }
+
+        /**
+         * Never called before Android 10
+         */
+        @Override
+        public void onBlockedStatusChanged(@NonNull Network network, boolean blocked) {
+            sHandler.post(() -> onBlocked(this, network, blocked));
         }
 
         @Override

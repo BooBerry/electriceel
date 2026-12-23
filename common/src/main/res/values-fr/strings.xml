@@ -372,6 +372,7 @@
   <string name="msg_player_error">Une erreur s\'est produite durant la lecture %s. Redémarrage du lecteur…</string>
   <string name="msg_device_refuses_audio">L\'appareil refuse de lire le son. Redémarrez l\'appareil pour corriger cela.</string>
   <string name="msg_attestation_sign_in">YouTube a arrêté cette vidéo sur tous les clients pour vérifier que vous n\'êtes pas un robot. Connectez-vous pour la lire.</string>
+  <string name="msg_bot_check_vpn">YouTube a arrêté cette vidéo sur tous les clients pour vérifier que vous n\'êtes pas un robot. Pour la lire, connectez-vous ou désactivez le VPN.</string>
   <string name="msg_protected_media">Cette vidéo est protégée par DRM et ne peut pas être lue dans cette application.</string>
   <string name="msg_refused_on_every_client">YouTube a refusé cette vidéo sur tous les clients essayés : %s. Réessayez plus tard.</string>
   <string name="msg_servers_unreachable">Les serveurs de cette vidéo sont injoignables depuis ce réseau pour le moment. Nouvelle tentative…</string>

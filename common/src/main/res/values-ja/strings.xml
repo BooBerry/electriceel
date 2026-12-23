@@ -378,6 +378,7 @@
     <string name="msg_player_error">プレーヤーエラー %s が発生しました。再生を再開します…</string>
     <string name="msg_device_refuses_audio">デバイスが音声の再生を拒否しています。デバイスを再起動すると直ります。</string>
     <string name="msg_attestation_sign_in">YouTube がボットでないことを確認するため、すべてのクライアントでこの動画を停止しました。再生するにはログインしてください。</string>
+    <string name="msg_bot_check_vpn">YouTube がボットでないことを確認するため、すべてのクライアントでこの動画を停止しました。再生するには、ログインするか VPN をオフにしてください。</string>
     <string name="msg_protected_media">この動画は DRM で保護されているため、このアプリでは再生できません。</string>
     <string name="msg_refused_on_every_client">YouTube が試したすべてのクライアントでこの動画を拒否しました: %s。しばらくしてからもう一度お試しください。</string>
     <string name="msg_servers_unreachable">現在このネットワークからこの動画のサーバーに接続できません。再試行しています…</string>

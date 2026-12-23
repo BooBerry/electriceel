@@ -347,13 +347,16 @@ public class MediaServiceManager implements OnAccountChange {
      * Back after a long time (the poToken lives some hours, and is only made again by a fetch; the player's data is refreshed by a
      * fetch too): the next video needn't wait for them. As the browse screen or the player comes back (YBVDMEDF 15:36:02: a video opened
      * after 41 h waited 1.6 s for its TV poToken, made at the click). Not sooner than WARM_UP_AGAIN_MS after the last time: it may fail again, and the
-     * poToken's runs on the main thread mostly.
+     * poToken's runs on the main thread mostly. At once when the last one didn't even try, the app being in the background then: FY4E2RGY
+     * signed in with another app in front, both warm-ups after it made no poToken, and the click 5 min later waited 2.5 s for one.
      */
     public void warmUpPlaybackIfExpired() {
         long nowMs = SystemClock.elapsedRealtime();
         ServiceManager service = YouTubeServiceManager.instance();
 
-        if (!mIsPlaybackWarmedUp && !mIsPlaybackWarmUpStarted || nowMs - mWarmUpTimeMs < WARM_UP_AGAIN_MS
+        boolean isTooSoon = nowMs - mWarmUpTimeMs < WARM_UP_AGAIN_MS && !service.isPoTokenRefusedInBackground();
+
+        if (!mIsPlaybackWarmedUp && !mIsPlaybackWarmUpStarted || isTooSoon
                 || !service.isPoTokenToMake() && !service.isPlayerDataToRefresh()) {
             // No warm-up now: one that expires soon (or BotGuard's cooldown is up) is made again in the background, as after a fetch (see
             // ServiceManager#refreshPoTokenIfDue), not by the next video's fetch. Not with a warm-up, which makes one itself.

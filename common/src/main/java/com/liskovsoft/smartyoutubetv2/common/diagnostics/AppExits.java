@@ -62,6 +62,10 @@ public final class AppExits {
      */
     private static final long CRASH_LOG_SINCE_MARGIN_MS = 1_000;
     /**
+     * Before the exit of a native crash that Android 11+ tells: the crash's dump is written first, and takes seconds on a slow box
+     */
+    private static final long CRASH_LOG_BEFORE_EXIT_MS = 30_000;
+    /**
      * "F/libc    ( 1234): Fatal signal 11 (SIGSEGV)…": the priority, the tag, the writer's pid and the message (logcat -v brief)
      */
     private static final Pattern BRIEF_LINE = Pattern.compile("^([VDIWEFA])/(.+?)\\(\\s*(\\d+)\\): (.*)$");
@@ -156,6 +160,7 @@ public final class AppExits {
     private static void addProcessDetails(PlayerFailure failure, Thread crashed) {
         try {
             BackgroundWork.addDetails(failure);
+            HeapWatch.addDetails(failure);
             JSONObject threads = describeThreads(crashed, Thread.getAllStackTraces());
             failure.detail("threads", threads.opt("threads"));
             failure.detail("threadsIdle", threads.opt("idle"));
@@ -386,7 +391,7 @@ public final class AppExits {
      * fills in minutes (SabrStream's lines: 2 min on shield1), the crash one keeps them. Both are of the app's uid, so the app reads
      * them without a permission (see OwnLog). Empty for none: a kill leaves nothing, or the lines are gone.
      *
-     * @param sinceWallMs when the process's last state was saved: it ended after
+     * @param sinceWallMs when the process's last state was saved, or a while before its exit: it ended after
      */
     private static List<String> readCrashLog(int pid, long sinceWallMs) {
         try {
@@ -466,7 +471,12 @@ public final class AppExits {
         }
 
         long lastSeen = getLastSeenTs(context);
-        long newest = lastSeen;
+        // New app data (a new install, the data cleared or replaced): Android still keeps the exits of the data before it. Only the ones
+        // of a process that saved its state in this data are this app's (see LastState). 7S3DHT55 #1-#17: seven exits of the days
+        // before, written 17 times, as this version's, each time its data began anew.
+        boolean isNewData = lastSeen <= 0;
+        // Kept from the first look on, with an exit or without: the next one is of this data
+        long newest = isNewData ? System.currentTimeMillis() : lastSeen;
         List<ApplicationExitInfo> exits = activityManager.getHistoricalProcessExitReasons(context.getPackageName(), 0, MAX_EXITS);
 
         // Newest first: recorded oldest first
@@ -491,6 +501,13 @@ public final class AppExits {
                 continue;
             }
 
+            // What it was doing (e.g. the remote control's service running, a video playing): Android doesn't say
+            JSONObject lastState = LastState.find(context, exit.getPid(), exit.getTimestamp());
+
+            if (isNewData && lastState == null) {
+                continue;
+            }
+
             PlayerFailure failure = PlayerFailure.create(context, KIND_APP_EXIT)
                     .at(exit.getTimestamp())
                     .withoutState()
@@ -507,12 +524,16 @@ public final class AppExits {
                     .detail("pssMb", exit.getPss() / 1024)
                     .detail("rssMb", exit.getRss() / 1024);
 
-            if (exit.getReason() == ApplicationExitInfo.REASON_ANR) {
-                addTraces(failure, exit);
+            // The record's version is this process's: not the one that exited, when the app was updated since
+            if (isUpdatedSince(context, exit.getTimestamp())) {
+                failure.detail("beforeUpdate", true);
             }
 
-            // What it was doing (e.g. the remote control's service running, a video playing): Android doesn't say
-            JSONObject lastState = LastState.find(context, exit.getPid(), exit.getTimestamp());
+            if (exit.getReason() == ApplicationExitInfo.REASON_ANR) {
+                addTraces(failure, exit);
+            } else if (exit.getReason() == ApplicationExitInfo.REASON_CRASH_NATIVE) {
+                addCrashLog(failure, exit);
+            }
 
             // Taken back while idle, as a cached one is: nobody was using it
             if (isIdleReclaimed(exit, lastState)) {
@@ -528,6 +549,19 @@ public final class AppExits {
 
         if (newest > lastSeen) {
             setLastSeenTs(context, newest);
+        }
+    }
+
+    /**
+     * What crashed in native code: Android tells the signal only (KBRKV6MW #2, a SIGABRT with nothing to say what aborted), and Android 11
+     * keeps no trace of it
+     */
+    @RequiresApi(30)
+    private static void addCrashLog(PlayerFailure failure, ApplicationExitInfo exit) {
+        List<String> crashLog = readCrashLog(exit.getPid(), exit.getTimestamp() - CRASH_LOG_BEFORE_EXIT_MS);
+
+        if (!crashLog.isEmpty()) {
+            failure.detail("crashLog", new JSONArray(crashLog));
         }
     }
 
@@ -654,7 +688,7 @@ public final class AppExits {
     /**
      * The newest exit recorded, kept in its own file and written before recordNew returns. DebuggingData saved it on the main thread:
      * a process whose main thread hung (an ANR) never did, and the next one recorded the same exits again. Its value is the one until
-     * this file has one.
+     * this file has one. 0 for neither: the app's data is new.
      */
     private static long getLastSeenTs(Context context) {
         SharedPreferences prefs = getPrefs(context);

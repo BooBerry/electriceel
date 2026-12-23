@@ -380,6 +380,7 @@
     <string name="msg_player_error">Si è verificato un errore del lettore %s. Riavvio della riproduzione…</string>
     <string name="msg_device_refuses_audio">Il dispositivo si rifiuta di riprodurre l\'audio. Riavvia il dispositivo per risolvere.</string>
     <string name="msg_attestation_sign_in">YouTube ha fermato questo video su tutti i client per verificare che tu non sia un bot. Accedi per riprodurlo.</string>
+    <string name="msg_bot_check_vpn">YouTube ha fermato questo video su tutti i client per verificare che tu non sia un bot. Per riprodurlo, accedi o disattiva la VPN.</string>
     <string name="msg_protected_media">Questo video è protetto da DRM e non può essere riprodotto in questa app.</string>
     <string name="msg_refused_on_every_client">YouTube ha rifiutato questo video su tutti i client provati: %s. Riprova più tardi.</string>
     <string name="msg_servers_unreachable">I server di questo video non sono raggiungibili da questa rete in questo momento. Nuovo tentativo…</string>

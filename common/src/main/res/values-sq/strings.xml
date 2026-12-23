@@ -374,6 +374,7 @@
   <string name="msg_player_error">Ndodhi një gabim i luajtësit %s. Po niset përsëri luajtja…</string>
   <string name="msg_device_refuses_audio">Pajisja refuzon të luajë zë. Rinisni pajisjen për ta rregulluar.</string>
   <string name="msg_attestation_sign_in">YouTube e ndaloi këtë video në të gjithë klientët për të kontrolluar që nuk je robot. Identifikohu për ta luajtur.</string>
+  <string name="msg_bot_check_vpn">YouTube e ndaloi këtë video në të gjithë klientët për të kontrolluar që nuk je robot. Për ta luajtur, identifikohu ose çaktivizo VPN-në.</string>
   <string name="msg_protected_media">Kjo video mbrohet me DRM dhe nuk mund të luhet në këtë aplikacion.</string>
   <string name="msg_refused_on_every_client">YouTube e refuzoi këtë video në të gjithë klientët e provuar: %s. Provo përsëri më vonë.</string>
   <string name="msg_servers_unreachable">Serverët e kësaj videoje nuk arrihen nga ky rrjet tani. Po provohet përsëri…</string>
