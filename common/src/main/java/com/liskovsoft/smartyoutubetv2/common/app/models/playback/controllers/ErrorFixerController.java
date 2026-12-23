@@ -3480,7 +3480,8 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         failure.detail("bufferedMs", bufferedPositionMs >= 0 ? bufferedPositionMs - positionMs : null);
         failure.detail("atStallStart", true);
 
-        if (isLoweredForLineLately() && !isFormatPickedForVideo() && lowerVideoQualityToThroughput()) {
+        // FIX (fork): not under the Auto preset: it starts each video at its best, whatever was lowered before (see AutoQuality)
+        if (!isAutoRequested() && isLoweredForLineLately() && !isFormatPickedForVideo() && lowerVideoQualityToThroughput()) {
             failure.action("lower_quality").action("restart_engine");
             mVideoLoaderController.restartEngine(failure.getKind());
             failure.record();

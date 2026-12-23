@@ -1,5 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers;
 
+import android.content.Context;
 import android.net.Uri;
 import android.os.Looper;
 import android.os.SystemClock;
@@ -35,6 +36,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
 import com.liskovsoft.sharedutils.prefs.GlobalPreferences;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.AudioTracksSinceBoot;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.Connections;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.DeviceCapabilities;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.FormatAttempts;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.LiveHeadWaits;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.LoadHolds;
@@ -51,6 +53,7 @@ import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoDecoderState;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStarts;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.FrameDropCodecs;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.FrameThinning;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.LineCaps;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.SoundCodecs;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.TunnelingFallback;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
@@ -3456,6 +3459,39 @@ public class ErrorFixerControllerTest {
             assertEquals(Collections.singletonList(0), controller.mReloads);
         } finally {
             FormatAttempts.end(RuntimeEnvironment.getApplication());
+        }
+    }
+
+    /**
+     * As above on a line that needed a lowering lately: lowered, but the Auto preset, which starts each video at its best, is reloaded
+     */
+    @Test
+    public void aStallAfterACrawlOnALineLoweredForLatelyIsLoweredButNotUnderAuto() throws Exception {
+        FormatItem saved = getPlayerData().getFormat(FormatItem.TYPE_VIDEO);
+        Context context = RuntimeEnvironment.getApplication();
+
+        try {
+            LineCaps.remember(context, "1280,720,30,vp9", 1, DeviceCapabilities.getNetworkTransport(context));
+
+            for (boolean isAuto : new boolean[] {false, true}) {
+                getPlayerData().setFormat(isAuto ? FormatItem.VIDEO_AUTO_QUALITY : ExoFormatItem.fromVideoSpec("3840,2160,60,vp9", false));
+                getPlayerData().setTempVideoFormat(null);
+                crawlingOnAFastLine(52_220);
+                TestController controller = new TestController(video(isAuto ? "jNQXAC9IVRw" : "0N4ujc0HJus"), BITRATES, BITRATES.get(0));
+                controller.onPlay();
+
+                controller.onBuffering();
+
+                List<JSONObject> events = mLog.readAll();
+                assertEquals(Arrays.asList(isAuto ? "crawl_reload" : "lower_quality", isAuto ? "reload_video" : "restart_engine"),
+                        getActions(events.get(events.size() - 1)));
+                assertEquals(isAuto, getPlayerData().getTempVideoFormat() == null);
+                FormatAttempts.end(context);
+            }
+        } finally {
+            getPlayerData().setFormat(saved);
+            getPlayerData().setTempVideoFormat(null);
+            FormatAttempts.end(context);
         }
     }
 
