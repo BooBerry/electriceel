@@ -1148,6 +1148,12 @@
     <string name="client_order">YouTube clients order</string>
     <string name="client_signed_in">%s (signed in, the best for Premium)</string>
     <string name="player_client">YouTube client</string>
+    <string name="player_stream_type">Stream type</string>
+    <string name="stream_type_sabr" translatable="false">SABR</string>
+    <string name="stream_type_dash" translatable="false">DASH</string>
+    <string name="msg_stream_type_fallback">%1$s can\'t play this video. Playing it over %2$s</string>
+    <string name="prefer_dash_live_streams">Prefer DASH for live streams</string>
+    <string name="prefer_dash_live_streams_desc">Plays live streams over DASH when a YouTube client has it, rather than SABR. Rewinding works on the live streams SABR can\'t rewind. The clients that have DASH fail more often than TV.</string>
     <string name="cronet_desc">Cronet is the Chromium network stack. Cronet can reduce the latency and increase networking performance, which can help with buffering issues.</string>
     <string name="unlock_all_formats">Unlock all video formats</string>
     <string name="unlock_all_formats_desc">On some devices the firmware incorrectly reports some formats as unsupported, even if they are.\n(e.g. 1080p smart TVs tend to report 4k as not supported).</string>

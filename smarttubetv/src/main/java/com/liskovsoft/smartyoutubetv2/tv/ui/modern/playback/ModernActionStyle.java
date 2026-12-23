@@ -61,6 +61,8 @@ public final class ModernActionStyle {
         icon(R.id.action_sound_off, R.drawable.modern_ic_volume_off, R.drawable.modern_ic_volume_off_filled);
         // Audio only (Electric Eel): headphones, filled while the video is off
         icon(R.id.action_audio_only, R.drawable.modern_ic_headphones, R.drawable.modern_ic_headphones_filled);
+        // SABR or DASH (Electric Eel): two arrows, swap. It has no on state.
+        icon(R.id.action_stream_type, R.drawable.modern_ic_stream_type, R.drawable.modern_ic_stream_type);
         // Its own sign, in the HQ one's frame: AFR on, struck out off
         icon(R.id.action_afr, R.drawable.modern_ic_afr_off, R.drawable.modern_ic_afr);
         // SponsorBlock: the shield with a play sign of the classic player, filled when on

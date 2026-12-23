@@ -71,6 +71,12 @@ public class PlayerTweaksData implements ProfileChangeListener {
      * to the live position, as Next (see VideoStateController). Not on by default: a label only, as it was.
      */
     public static final long PLAYER_BUTTON_LIVE = 1L << 35;
+    /**
+     * Picks SABR or DASH for the video playing, the one it plays with checked (see HQDialogController#onStreamTypeClicked,
+     * VideoLoaderController#pickStreamType). Not on by default. Upstream's is 1L << 35,
+     * the live indicator's here.
+     */
+    public static final long PLAYER_BUTTON_STREAM_TYPE = 1L << 36;
     public static final long PLAYER_BUTTON_DEFAULT = PLAYER_BUTTON_SEARCH | PLAYER_BUTTON_PIP | PLAYER_BUTTON_SCREEN_DIMMING | PLAYER_BUTTON_VIDEO_SPEED |
             PLAYER_BUTTON_VIDEO_STATS | PLAYER_BUTTON_OPEN_CHANNEL | PLAYER_BUTTON_SUBTITLES | PLAYER_BUTTON_SUBSCRIBE |
             PLAYER_BUTTON_LIKE | PLAYER_BUTTON_DISLIKE | PLAYER_BUTTON_ADD_TO_PLAYLIST | PLAYER_BUTTON_PLAY_PAUSE |

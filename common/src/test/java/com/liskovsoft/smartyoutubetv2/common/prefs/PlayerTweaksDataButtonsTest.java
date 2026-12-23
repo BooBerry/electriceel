@@ -185,6 +185,43 @@ public class PlayerTweaksDataButtonsTest {
     }
 
     /**
+     * Upstream's new buttons take the next bit, as this fork's do: the stream type's was the live indicator's, one turned on with the other
+     */
+    @Test
+    public void eachButtonHasItsOwnBit() throws Exception {
+        long bits = 0;
+
+        for (java.lang.reflect.Field field : PlayerTweaksData.class.getFields()) {
+            if (!field.getName().startsWith("PLAYER_BUTTON_") || field.getName().equals("PLAYER_BUTTON_DEFAULT")) {
+                continue;
+            }
+
+            long bit = field.getLong(null);
+            assertEquals(field.getName(), 0, bits & bit);
+            bits |= bit;
+        }
+
+        assertEquals(PlayerTweaksData.PLAYER_BUTTON_STREAM_TYPE, bits & PlayerTweaksData.PLAYER_BUTTON_STREAM_TYPE);
+    }
+
+    /**
+     * The stream type button (SABR or DASH, #244) isn't on by default, and is saved in the second field
+     */
+    @Test
+    public void streamTypeButtonOffByDefaultAndSavedInTheSecondField() {
+        assertFalse(getData().isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_STREAM_TYPE));
+
+        getData().setPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_STREAM_TYPE);
+        restart();
+
+        PlayerTweaksData data = getData();
+
+        assertTrue(data.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_STREAM_TYPE));
+        assertEquals(String.valueOf((PlayerTweaksData.PLAYER_BUTTON_STREAM_TYPE | PlayerTweaksData.PLAYER_BUTTON_VIDEO_LINKS) >>> 32),
+                getPrefs().getProfileData(PlayerTweaksData.PLAYER_BUTTONS2_DATA));
+    }
+
+    /**
      * A button of one field turned off keeps the buttons of the other
      */
     @Test

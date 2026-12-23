@@ -722,7 +722,9 @@ public final class StorageSync {
      * cursors to pull from.
      */
     private Map<String, Long> prepare(StorageClient client) throws IOException {
-        // FIX: the files are read as files below (Child mode, the changes made here): the saves still being written land first
+        // The settings saved and still being written (see PendingSave) are read as files below: a wake right after a save (Child mode
+        // turned off) read the old file, saw Child mode on, and slept till the file's own change woke it, or CHECK_PERIOD_MS where none
+        // came (Robolectric's FileObserver tells no MOVED_TO or CLOSE_WRITE)
         SharedPreferencesBase.awaitWrites();
         mTargets = targets();
         settlePending();
@@ -1488,7 +1490,7 @@ public final class StorageSync {
         }
 
         try {
-            // FIX: the files are read as files below, as in prepare: the saves still being written land first
+            // As the loop's (see prepare): the settings still being written are read as files below
             SharedPreferencesBase.awaitWrites();
             mTargets = targets();
             // Before the loop's first round at a start, maybe: a write a kill cut short isn't sent back as a change made here

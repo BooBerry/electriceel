@@ -531,6 +531,9 @@ public final class DiagnosticsReport {
         settings.put("mediaSession", !tweaksData.isPlaybackNotificationsDisabled());
         settings.put("youtubeClientsOrder", new JSONArray(serviceData.getClientOrder()));
         settings.put("currentClient", YouTubeServiceManager.getCurrentClientName());
+        // On, a live stream's formats are asked of the clients for DASH first (see MediaServiceData#isLiveDashPreferred): its start's
+        // client and protocol can't be told from the order otherwise
+        settings.put("liveDashPreferred", serviceData.isLiveDashPreferred());
         // The user's own YouTube Data API key is set (see VideoCategoryManager#isAvailable): whether one is, never the key. The 591
         // submissions analyzed by 2026-12-15 couldn't say how many users had one: its lookups aren't recorded anywhere else
         settings.put("dataApiKey", VideoCategoryManager.isAvailable());

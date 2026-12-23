@@ -10,6 +10,7 @@ import androidx.annotation.VisibleForTesting;
 import com.google.android.exoplayer2.Format;
 import com.google.android.exoplayer2.source.sabr.GoogleVideoHosts;
 import com.google.android.exoplayer2.source.sabr.ValidatedNetwork;
+import com.liskovsoft.mediaserviceinterfaces.ServiceManager;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaFormat;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItem;
@@ -60,6 +61,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
@@ -252,6 +254,16 @@ public class VideoLoaderController extends BasePlayerController {
      */
     private String mPickedClient;
     private String mPickedClientVideoId;
+    /**
+     * The stream type picked in the player for the video in mPickedStreamTypeVideoId, PlayerFailure#PROTOCOL_SABR or
+     * PlayerFailure#PROTOCOL_DASH: its formats are asked for it (see pickStreamType)
+     */
+    private String mPickedStreamType;
+    private String mPickedStreamTypeVideoId;
+    /**
+     * The video played another way than the stream type picked, said once (see showPickedStreamTypeFallback)
+     */
+    private boolean mIsPickedStreamTypeFallbackShown;
     /**
      * The video the client it was moved to before was picked for again (see applyKnownClientPick): once per opening, not on its reloads,
      * where the error fixer may have switched past it
@@ -971,6 +983,7 @@ public class VideoLoaderController extends BasePlayerController {
         }
 
         resetPickedClient(video);
+        resetPickedStreamType(video);
         resetLiveClientSwitch(video);
         applyKnownClientPick(video);
         // Fix no progress on next video (the engine may still buffering a bit)
@@ -1019,6 +1032,7 @@ public class VideoLoaderController extends BasePlayerController {
         }
 
         resetPickedClient(video);
+        resetPickedStreamType(video);
         resetLiveClientSwitch(video);
         applyKnownClientPick(video);
 
@@ -1147,7 +1161,7 @@ public class VideoLoaderController extends BasePlayerController {
         VideoStarts.onSignedIn(getVideo().videoId, formatInfo.isSignedIn());
         // Before the video takes its formats' live state (see Video#sync): whether it was listed live
         VideoStarts.onLiveState(getVideo().videoId, VideoStarts.describeLiveState(formatInfo, getVideo().isLive));
-        VideoStarts.onClientReason(getVideo().videoId, describeClientReason(getVideo().videoId, getClientName(formatInfo)));
+        VideoStarts.onClientReason(getVideo().videoId, describeClientReason(getVideo().videoId, getClientName(formatInfo), formatInfo));
         getVideo().sync(formatInfo);
         HdrBadges.onFormats(getContext(), getVideo().videoId, formatInfo);
         // Started, or not upcoming: no countdown. Still to start: counted down again below, in the same turn (nothing drawn between).
@@ -1228,6 +1242,11 @@ public class VideoLoaderController extends BasePlayerController {
             //} else { // 18+ video or the video is hidden/removed
             //    scheduleNextVideoTimer(5_000);
             //}
+        } else if (isSabrPicked() && acceptAdaptiveFormats(formatInfo) && formatInfo.containsSabrFormats()) {
+            // Its formats have URLs and SABR's besides, which plays it as picked (see pickStreamType)
+            Log.d(TAG, "Loading video in sabr format, picked in the player...");
+            mFormatProtocol = PlayerFailure.PROTOCOL_SABR;
+            player.openSabr(formatInfo);
         } else if (acceptAdaptiveFormats(formatInfo) && formatInfo.containsDashFormats()) {
             Log.d(TAG, "Loading regular video in dash format...");
 
@@ -1240,6 +1259,11 @@ public class VideoLoaderController extends BasePlayerController {
                 mFormatProtocol = PlayerFailure.PROTOCOL_DASH;
                 player.openDash(formatInfo);
             }
+        } else if (isDashPicked() && acceptDashLive(formatInfo)) {
+            // Its formats are SABR's, and the live stream has a DASH manifest besides, which plays it as picked (see pickStreamType)
+            Log.d(TAG, "Loading live video in dash format, picked in the player...");
+            mFormatProtocol = PlayerFailure.PROTOCOL_DASH_LIVE;
+            player.openDashUrl(formatInfo.getDashManifestUrl());
         } else if (acceptAdaptiveFormats(formatInfo) && formatInfo.containsSabrFormats()) {
             Log.d(TAG, "Loading video in sabr format...");
             mFormatProtocol = PlayerFailure.PROTOCOL_SABR;
@@ -1304,6 +1328,7 @@ public class VideoLoaderController extends BasePlayerController {
 
         if (!isRefetched) {
             VideoStarts.onProtocol(mFormatProtocol); // none: the video isn't played
+            showPickedStreamTypeFallback(formatInfo);
         }
 
         scheduleStreamsRefresh();
@@ -1324,7 +1349,7 @@ public class VideoLoaderController extends BasePlayerController {
      * it
      */
     @Nullable
-    private String describeClientReason(@Nullable String videoId, @Nullable String client) {
+    private String describeClientReason(@Nullable String videoId, @Nullable String client, MediaItemFormatInfo formatInfo) {
         List<String> order = MediaServiceData.instance().getClientOrder();
 
         if (videoId == null || client == null || order.isEmpty() || client.equals(order.get(0))) {
@@ -1333,6 +1358,13 @@ public class VideoLoaderController extends BasePlayerController {
 
         if (client.equals(getPickedClient())) {
             return "picked in the player";
+        }
+
+        String pickedStreamType = getPickedStreamType();
+
+        // Its answer has the type: not one the fetch fell back to, nor one the error fixer moved to past the pick (see pickStreamType)
+        if (pickedStreamType != null && hasStreamType(formatInfo, pickedStreamType)) {
+            return describeStreamType(pickedStreamType) + " picked in the player";
         }
 
         if (videoId.equals(mPendingPickVideoId) && client.equals(mPendingPick)) {
@@ -1614,11 +1646,158 @@ public class VideoLoaderController extends BasePlayerController {
             return;
         }
 
+        // Its answer plays, whatever its stream type: the one picked before isn't asked for (see pickStreamType)
+        clearPickedStreamType();
         mPickedClient = client;
         mPickedClientVideoId = video.videoId;
         mIsPickedClientFallbackShown = false;
         YouTubeServiceManager.instance().pickClient(video.videoId, client);
         reloadVideo(0, VideoStart.REASON_PICK_CLIENT);
+    }
+
+    /**
+     * Of the video playing: its formats are fetched again for the stream type, and it plays on from where it is. A client's answer without
+     * formats of that type is passed over for the next client's, and the video plays the other way only when no client has them (see
+     * VideoInfoService#isStreamTypeWanted, showPickedStreamTypeFallback). For this video only: another one plays as the app picks (see
+     * resetPickedStreamType). A client picked for it before is dropped: its answer may not have them.
+     *
+     * @param streamType PlayerFailure#PROTOCOL_SABR or PlayerFailure#PROTOCOL_DASH: another changes nothing
+     */
+    public void pickStreamType(String streamType) {
+        Video video = getVideo();
+        int type = toServiceStreamType(streamType);
+
+        if (getPlayer() == null || video == null || video.videoId == null || type == 0) {
+            return;
+        }
+
+        if (getPickedClient() != null) {
+            mPickedClient = null;
+            mPickedClientVideoId = null;
+            YouTubeServiceManager.instance().clearPickedClient();
+        }
+
+        mPickedStreamType = streamType;
+        mPickedStreamTypeVideoId = video.videoId;
+        mIsPickedStreamTypeFallbackShown = false;
+        YouTubeServiceManager.instance().pickStreamType(video.videoId, type);
+        reloadVideo(0, VideoStart.REASON_PICK_STREAM_TYPE);
+    }
+
+    /**
+     * Picked for the video playing (see pickStreamType): PlayerFailure#PROTOCOL_SABR or PlayerFailure#PROTOCOL_DASH, null for none
+     */
+    @Nullable
+    public String getPickedStreamType() {
+        Video video = getVideo();
+
+        return video != null && Helpers.equals(video.videoId, mPickedStreamTypeVideoId) ? mPickedStreamType : null;
+    }
+
+    /**
+     * The stream type a protocol plays the video with, as the player picks it (see pickStreamType): PlayerFailure#PROTOCOL_SABR, or
+     * PlayerFailure#PROTOCOL_DASH for the formats' DASH, with HLS merged too, and a DASH manifest's. Null for another (e.g. HLS). The one
+     * checked in the player's Stream type (see HQDialogController#onStreamTypeClicked).
+     */
+    @Nullable
+    static String toStreamType(@Nullable String protocol) {
+        if (PlayerFailure.PROTOCOL_SABR.equals(protocol)) {
+            return PlayerFailure.PROTOCOL_SABR;
+        }
+
+        if (protocol != null && (protocol.equals(PlayerFailure.PROTOCOL_DASH) || protocol.startsWith(PlayerFailure.PROTOCOL_DASH + "+")
+                || protocol.equals(PlayerFailure.PROTOCOL_DASH_LIVE))) {
+            return PlayerFailure.PROTOCOL_DASH;
+        }
+
+        return null;
+    }
+
+    /**
+     * As the fetch asks for it (see ServiceManager#pickStreamType), 0 for another
+     */
+    @VisibleForTesting
+    static int toServiceStreamType(@Nullable String streamType) {
+        if (PlayerFailure.PROTOCOL_SABR.equals(streamType)) {
+            return ServiceManager.STREAM_TYPE_SABR;
+        }
+
+        return PlayerFailure.PROTOCOL_DASH.equals(streamType) ? ServiceManager.STREAM_TYPE_DASH : 0;
+    }
+
+    /**
+     * Its name as the user sees it, e.g. SABR, DASH or HLS (see toStreamType)
+     */
+    @VisibleForTesting
+    static String describeStreamType(String protocol) {
+        String streamType = toStreamType(protocol);
+
+        if (streamType != null) {
+            return streamType.toUpperCase(Locale.US);
+        }
+
+        return PlayerFailure.PROTOCOL_URL_LIST.equals(protocol) ? "URL list" : protocol.toUpperCase(Locale.US);
+    }
+
+    private boolean isSabrPicked() {
+        return PlayerFailure.PROTOCOL_SABR.equals(getPickedStreamType());
+    }
+
+    private boolean isDashPicked() {
+        return PlayerFailure.PROTOCOL_DASH.equals(getPickedStreamType());
+    }
+
+    /**
+     * Its answer has formats of the stream type (see pickStreamType), or a live stream's DASH manifest for DASH, played so or not
+     */
+    private static boolean hasStreamType(MediaItemFormatInfo formatInfo, String streamType) {
+        if (PlayerFailure.PROTOCOL_SABR.equals(streamType)) {
+            return formatInfo.containsSabrFormats();
+        }
+
+        return formatInfo.containsDashFormats() || (formatInfo.isLive() && formatInfo.containsDashUrl());
+    }
+
+    /**
+     * The video plays another way than the stream type picked for it, its answer without that type: no client had it, or its client
+     * failed and the error fixer moved past it. Said once, with the way it plays. Not when its answer has it and a setting plays it
+     * otherwise (e.g. HLS forced, see acceptAdaptiveFormats), nor when it isn't played: the player's title says why.
+     */
+    private void showPickedStreamTypeFallback(MediaItemFormatInfo formatInfo) {
+        String picked = getPickedStreamType();
+
+        if (picked == null || mFormatProtocol == null || picked.equals(toStreamType(mFormatProtocol)) || mIsPickedStreamTypeFallbackShown
+                || hasStreamType(formatInfo, picked)) {
+            return;
+        }
+
+        mIsPickedStreamTypeFallbackShown = true;
+        MessageHelpers.showLongMessage(getContext(), getContext().getString(R.string.msg_stream_type_fallback,
+                describeStreamType(picked), describeStreamType(mFormatProtocol)));
+    }
+
+    /**
+     * The video plays as the app picks again (see pickStreamType)
+     */
+    private void clearPickedStreamType() {
+        if (mPickedStreamTypeVideoId == null) {
+            return;
+        }
+
+        mPickedStreamType = null;
+        mPickedStreamTypeVideoId = null;
+        YouTubeServiceManager.instance().clearPickedStreamType();
+    }
+
+    /**
+     * Another video than the one a stream type was picked for: it plays as the app picks
+     */
+    private void resetPickedStreamType(Video video) {
+        if (mPickedStreamTypeVideoId == null || Helpers.equals(video.videoId, mPickedStreamTypeVideoId)) {
+            return;
+        }
+
+        clearPickedStreamType();
     }
 
     /**

@@ -71,7 +71,8 @@ public final class PlayerButtons {
                             PlayerTweaksData.PLAYER_BUTTON_CHAT, PlayerTweaksData.PLAYER_BUTTON_SEARCH, PlayerTweaksData.PLAYER_BUTTON_SHARE,
                             PlayerTweaksData.PLAYER_BUTTON_SEEK_INTERVAL, PlayerTweaksData.PLAYER_BUTTON_VIDEO_ZOOM, PlayerTweaksData.PLAYER_BUTTON_VIDEO_ROTATE,
                             PlayerTweaksData.PLAYER_BUTTON_VIDEO_FLIP, PlayerTweaksData.PLAYER_BUTTON_SOUND_OFF, PlayerTweaksData.PLAYER_BUTTON_AUDIO_ONLY,
-                            PlayerTweaksData.PLAYER_BUTTON_AFR, PlayerTweaksData.PLAYER_BUTTON_CLOCKS),
+                            PlayerTweaksData.PLAYER_BUTTON_AFR, PlayerTweaksData.PLAYER_BUTTON_STREAM_TYPE,
+                            PlayerTweaksData.PLAYER_BUTTON_CLOCKS),
                     new Row(R.string.player_buttons_bottom_row, PlayerTweaksData.PLAYER_BUTTON_HIGH_QUALITY, PlayerTweaksData.PLAYER_BUTTON_OPEN_CHANNEL,
                             PlayerTweaksData.PLAYER_BUTTON_LIKE, PlayerTweaksData.PLAYER_BUTTON_DISLIKE, PlayerTweaksData.PLAYER_BUTTON_SUBTITLES,
                             PlayerTweaksData.PLAYER_BUTTON_ADD_TO_PLAYLIST, PlayerTweaksData.PLAYER_BUTTON_SUBSCRIBE, PlayerTweaksData.PLAYER_BUTTON_VIDEO_INFO,
@@ -89,7 +90,8 @@ public final class PlayerButtons {
                             PlayerTweaksData.PLAYER_BUTTON_PIP, PlayerTweaksData.PLAYER_BUTTON_SCREEN_DIMMING, PlayerTweaksData.PLAYER_BUTTON_SEARCH,
                             PlayerTweaksData.PLAYER_BUTTON_SEEK_INTERVAL, PlayerTweaksData.PLAYER_BUTTON_VIDEO_ZOOM, PlayerTweaksData.PLAYER_BUTTON_VIDEO_ROTATE,
                             PlayerTweaksData.PLAYER_BUTTON_VIDEO_FLIP, PlayerTweaksData.PLAYER_BUTTON_SOUND_OFF, PlayerTweaksData.PLAYER_BUTTON_AUDIO_ONLY,
-                            PlayerTweaksData.PLAYER_BUTTON_AFR, PlayerTweaksData.PLAYER_BUTTON_CLOCKS)))
+                            PlayerTweaksData.PLAYER_BUTTON_AFR, PlayerTweaksData.PLAYER_BUTTON_STREAM_TYPE,
+                            PlayerTweaksData.PLAYER_BUTTON_CLOCKS)))
     );
 
     /**
@@ -101,6 +103,7 @@ public final class PlayerButtons {
         button(PlayerTweaksData.PLAYER_BUTTON_AFR, R.id.action_afr, R.string.auto_frame_rate);
         button(PlayerTweaksData.PLAYER_BUTTON_SOUND_OFF, R.id.action_sound_off, R.string.action_sound_off);
         button(PlayerTweaksData.PLAYER_BUTTON_AUDIO_ONLY, R.id.action_audio_only, R.string.option_background_playback_only_audio);
+        button(PlayerTweaksData.PLAYER_BUTTON_STREAM_TYPE, R.id.action_stream_type, R.string.player_stream_type);
         button(PlayerTweaksData.PLAYER_BUTTON_VIDEO_ROTATE, R.id.action_rotate, R.string.video_rotate);
         button(PlayerTweaksData.PLAYER_BUTTON_VIDEO_FLIP, R.id.action_flip, R.string.video_flip);
         button(PlayerTweaksData.PLAYER_BUTTON_CHAT, R.id.action_chat, R.string.open_chat);

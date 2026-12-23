@@ -116,6 +116,16 @@ public class ModernActionStyleTest {
     }
 
     /**
+     * Stream type (SABR or DASH): on the right, in the end pill, two arrows in either state (it has no on state)
+     */
+    @Test
+    public void streamType_onTheRight() {
+        assertEquals(ModernActionStyle.GROUP_OTHER, ModernActionStyle.groupOf(R.id.action_stream_type, false));
+        assertEquals(R.drawable.modern_ic_stream_type, ModernActionStyle.iconOf(R.id.action_stream_type, false));
+        assertEquals(R.drawable.modern_ic_stream_type, ModernActionStyle.iconOf(R.id.action_stream_type, true));
+    }
+
+    /**
      * The place of an action in the start pill by default: its place in the modern player's left row, the order the settings
      * start from (PlayerButtons, #164)
      */
