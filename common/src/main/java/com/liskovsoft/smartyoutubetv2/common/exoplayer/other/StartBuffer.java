@@ -9,7 +9,8 @@ import com.google.android.exoplayer2.util.Util;
 /**
  * FIX (fork): how much a video buffers before it starts to play (see PlayerTweaksData#getStartBufferMs), for a box whose first seconds
  * load no faster than they play: from the player's own 2.5 s the buffer hovered at 1 s and dropped frames, and a pause to let it fill
- * was the only way out (Homatics Box R 4K Plus). Of a video's start only: a seek's or a stall's buffering is the player's own.
+ * was the only way out (Homatics Box R 4K Plus). Of a video's start, and of a stall that follows none lately (see #shouldResume): any
+ * other buffering is the player's own.
  */
 public final class StartBuffer {
     /**
@@ -23,6 +24,11 @@ public final class StartBuffer {
     @VisibleForTesting
     static final long MAX_WAIT_MS = 9_000;
     /**
+     * A stall this soon after another isn't refilled again: its fixes are the quality's (see BufferingDetector)
+     */
+    @VisibleForTesting
+    static final long STALL_AGAIN_MS = 60_000;
+    /**
      * Of the video opened last, 0 for the player's own: told on the main thread, read on the playback one
      */
     private static volatile long sVideoUs;
@@ -33,6 +39,9 @@ public final class StartBuffer {
     private long mNeededUs;
     private long mPreparedAtMs;
     private volatile boolean mIsStart;
+    private int mStallId = -1;
+    private long mStallAtMs = -1;
+    private boolean mIsRefill;
 
     /**
      * The player is about to open a video
@@ -51,6 +60,8 @@ public final class StartBuffer {
         mNeededUs = Math.min(sVideoUs, sMaxUs);
         mPreparedAtMs = nowMs;
         mIsStart = mNeededUs > 0;
+        mStallAtMs = -1;
+        mIsRefill = false;
     }
 
     /**
@@ -65,10 +76,31 @@ public final class StartBuffer {
      * @param isFull the buffer has all the bytes it may
      */
     boolean shouldStart(boolean canStart, long bufferedUs, float speed, boolean isFull, long nowMs) {
-        if (!canStart || !mIsStart || isFull || nowMs - mPreparedAtMs >= MAX_WAIT_MS) {
+        return canStart && (!mIsStart || isFull || nowMs - mPreparedAtMs >= MAX_WAIT_MS || isFilled(bufferedUs, speed));
+    }
+
+    /**
+     * A stall's buffering: the first one fills as much as a start, not the player's 5 s, which drained again. The next one within
+     * STALL_AGAIN_MS is the player's own, and lowers the quality as it did: a refill counts as its wait.
+     *
+     * @param stallId each stall has its own
+     * @param stallAtMs when it began
+     */
+    boolean shouldResume(boolean canStart, long bufferedUs, float speed, boolean isFull, int stallId, long stallAtMs, long nowMs) {
+        if (mNeededUs <= 0) {
             return canStart;
         }
 
+        if (stallId != mStallId) {
+            mStallId = stallId;
+            mIsRefill = mStallAtMs < 0 || stallAtMs - mStallAtMs >= STALL_AGAIN_MS;
+            mStallAtMs = stallAtMs;
+        }
+
+        return canStart && (!mIsRefill || isFull || nowMs - stallAtMs >= MAX_WAIT_MS || isFilled(bufferedUs, speed));
+    }
+
+    private boolean isFilled(long bufferedUs, float speed) {
         // As the player's own limits: of the time it plays for, but no more media than it loads ahead
         long neededUs = Math.min(Util.getMediaDurationForPlayoutDuration(mNeededUs, speed), sMaxUs);
         StartPlaybackCheck.onLoadControl(bufferedUs, neededUs);

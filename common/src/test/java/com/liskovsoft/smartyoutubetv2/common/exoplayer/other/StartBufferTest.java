@@ -81,11 +81,58 @@ public class StartBufferTest {
         assertFalse(canStart(2_500));
     }
 
+    /**
+     * The first stall fills as much as a start; the next one soon after is the player's own 5 s, its quality lowered as before; one
+     * long after fills again
+     */
     @Test
-    public void aStallIsThePlayersOwn() {
+    public void aStallRefillsUnlessItComesAgain() {
         open(10_000);
+        stall();
+        assertFalse(canResume(5_000));
+        assertTrue(canResume(10_000));
 
-        assertTrue(mControl.shouldStartPlayback(5_000_000, 1f, true));
+        advance(StartBuffer.STALL_AGAIN_MS - 1);
+        stall();
+        assertFalse(canResume(4_900));
+        assertTrue(canResume(5_000));
+
+        advance(StartBuffer.STALL_AGAIN_MS);
+        stall();
+        assertFalse(canResume(5_000));
+    }
+
+    @Test
+    public void aRefillIsntWaitedForLonger() {
+        open(10_000);
+        advance(60_000);
+        stall();
+
+        advance(StartBuffer.MAX_WAIT_MS - 1);
+        assertFalse(canResume(5_000));
+        advance(1);
+        assertTrue(canResume(5_000));
+        assertFalse(canResume(4_900));
+    }
+
+    @Test
+    public void aStallIsThePlayersOwnByDefault() {
+        open(0);
+        stall();
+
+        assertFalse(canResume(4_900));
+        assertTrue(canResume(5_000));
+    }
+
+    @Test
+    public void theNextVideosFirstStallRefills() {
+        open(10_000);
+        stall();
+        assertFalse(canResume(5_000));
+
+        open(10_000);
+        stall();
+        assertFalse(canResume(5_000));
     }
 
     /**
@@ -124,6 +171,15 @@ public class StartBufferTest {
     private void open(int bufferMs) {
         StartBuffer.onVideo(bufferMs);
         mControl.onPrepared();
+    }
+
+    private void stall() {
+        mControl.onPlayerStateChanged(true, Player.STATE_READY);
+        mControl.onPlayerStateChanged(true, Player.STATE_BUFFERING);
+    }
+
+    private boolean canResume(long bufferedMs) {
+        return mControl.shouldStartPlayback(bufferedMs * 1_000, 1f, true);
     }
 
     private boolean canStart(long bufferedMs) {

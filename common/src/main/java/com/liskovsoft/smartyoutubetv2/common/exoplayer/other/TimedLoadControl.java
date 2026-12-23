@@ -45,6 +45,7 @@ final class TimedLoadControl implements LoadControl, Player.EventListener {
      */
     private volatile boolean mIsStarving;
     private volatile int mStarveId;
+    private volatile long mStarveAtMs;
     /**
      * Of the starve whose hold was last let through, on the playback thread: its number, and what was buffered at its first held
      * decision
@@ -73,6 +74,7 @@ final class TimedLoadControl implements LoadControl, Player.EventListener {
         boolean isStarving = playWhenReady && playbackState == Player.STATE_BUFFERING;
 
         if (isStarving && !mIsStarving) {
+            mStarveAtMs = SystemClock.elapsedRealtime();
             mStarveId++; // before the flag: a reader that sees the flag sees this starve's number
         }
 
@@ -181,19 +183,22 @@ final class TimedLoadControl implements LoadControl, Player.EventListener {
 
     /**
      * A live stream's start at its head, or a seek there, buffers a segment more than the player's 2.5 s (see LiveStartBuffer). A
-     * video's is the one chosen (see StartBuffer). Any other start's is the player's own, and so is a rebuffer's.
+     * video's is the one chosen (see StartBuffer). A stall's may be too
+     * (see StartBuffer#shouldResume). Any other's is the player's own.
      */
     @Override
     public boolean shouldStartPlayback(long bufferedDurationUs, float playbackSpeed, boolean rebuffering) {
         boolean canStart = mLoadControl.shouldStartPlayback(bufferedDurationUs, playbackSpeed, rebuffering);
 
+        long nowMs = SystemClock.elapsedRealtime();
+        boolean isFull = mLoadControl.getAllocator().getTotalBytesAllocated() >= mMaxBufferBytes;
+
         if (rebuffering) {
-            return canStart;
+            return mIsStarving ? mStartBuffer.shouldResume(canStart, bufferedDurationUs, playbackSpeed, isFull, mStarveId, mStarveAtMs, nowMs)
+                    : canStart;
         }
 
-        long nowMs = SystemClock.elapsedRealtime();
         canStart = LiveStartBuffer.shouldStart(canStart, Util.getPlayoutDurationForMediaDuration(bufferedDurationUs, playbackSpeed), nowMs);
-        boolean isFull = mLoadControl.getAllocator().getTotalBytesAllocated() >= mMaxBufferBytes;
 
         return mStartBuffer.shouldStart(canStart, bufferedDurationUs, playbackSpeed, isFull, nowMs);
     }
