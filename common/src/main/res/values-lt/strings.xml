@@ -1093,6 +1093,7 @@
     <string name="added_to_home_rows">Pridėta į Pagrindinį</string>
     <string name="removed_from_home_rows">Pašalinta iš Pagrindinio</string>
     <string name="audio_voice_boost">Balso stiprinimas</string>
+    <string name="video_ai_upscaled">Padidinta DI</string>
     <string name="disable_history">Išjungti istoriją</string>
     <string name="enable_history">Įjungti istoriją</string>
     <string name="clear_history">Išvalyti istoriją</string>

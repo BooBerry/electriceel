@@ -1064,6 +1064,7 @@
     <string name="sony_frame_drop_fix_desc">Betulkan kelewatan pada TV Sony dan sesetengah peranti lain. Nota: mungkin terdapat masalah dengan penyegerakan audio.</string>
     <string name="audio_language">Bahasa audio</string>
     <string name="audio_voice_boost">Penguat suara</string>
+    <string name="video_ai_upscaled">Ditingkatkan AI</string>
     <string name="old_home_look">Paparan lama bahagian Laman Utama</string>
     <string name="old_channel_look">Paparan lama halaman Saluran</string>
     <string name="hide_shorts_everywhere">Sembunyikan Shorts di mana-mana</string>

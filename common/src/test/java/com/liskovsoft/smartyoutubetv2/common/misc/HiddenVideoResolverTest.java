@@ -1,6 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.common.misc;
 
 import android.content.Context;
+import android.os.Looper;
 
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItem;
@@ -35,13 +36,20 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.TimeUnit;
+import java.util.function.BooleanSupplier;
 
 import io.reactivex.Observable;
+import io.reactivex.disposables.CompositeDisposable;
+import io.reactivex.disposables.Disposable;
+import io.reactivex.observers.TestObserver;
+import io.reactivex.schedulers.TestScheduler;
 import io.reactivex.subjects.PublishSubject;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import static org.robolectric.Shadows.shadowOf;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 28)
@@ -88,6 +96,11 @@ public class HiddenVideoResolverTest {
     private int mMembershipReads;
     private PublishSubject<Map<String, String>> mPendingSubscriptions; // the next reads end when the test says
     private int mSubscriptionReads;
+    // Times the longest wait of AiSList and the answers that come after it (see AiSListLookups)
+    private final TestScheduler mScheduler = new TestScheduler();
+    private final Map<String, PublishSubject<Map<String, String>>> mPendingHandles = new LinkedHashMap<>(); // end when the test says
+    private final List<VideoGroup> mShownGroups = new ArrayList<>(); // on the screens
+    private int mApplies; // of the filters, to the cards shown
 
     @Before
     public void setUp() {
@@ -113,6 +126,17 @@ public class HiddenVideoResolverTest {
         MembersData.clearForTesting(mContext);
         MembershipManager.instance(mContext).resetForTesting(this::readMemberships, () -> "one@example.com");
         SubscriptionsManager.instance(mContext).resetForTesting(this::readSubscriptions, () -> "one@example.com");
+        AiLabelManager.instance(mContext).resetForTesting(videoIds -> Observable.just(Collections.emptyMap()));
+        AiSListLookups.resetForTesting(mScheduler);
+        ShownVideoFilter.setApplier(kept -> {
+            mApplies++;
+
+            for (VideoGroup group : mShownGroups) {
+                group.refilter(kept);
+            }
+
+            return new ArrayList<>(mShownGroups);
+        });
     }
 
     @After
@@ -120,6 +144,7 @@ public class HiddenVideoResolverTest {
         mCollaborationsData.setMode(CollaborationsData.MODE_SHOW);
         mWatchLaterData.setMode(WatchLaterData.MODE_SHOW);
         disableAiSList();
+        mAiSListData.setMarkMode(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.MARK_MODE_OFF);
         BlockedChannelData.instance(mContext).clear();
         MembersData.clearForTesting(mContext);
         ChannelGroupFilterData channelGroups = ChannelGroupFilterData.instance(mContext);
@@ -129,6 +154,8 @@ public class HiddenVideoResolverTest {
             channelGroups.setSubscribedHidden(area, false);
         }
 
+        ShownVideoFilter.setApplier(null);
+        AiSListLookups.resetForTesting(null);
         Utils.sHandler.removeCallbacksAndMessages(null);
     }
 
@@ -846,6 +873,482 @@ public class HiddenVideoResolverTest {
         assertEquals("human", group.get(0).videoId);
     }
 
+    /**
+     * As a page of search results: it comes out with the last answer, not at the end of the longest wait
+     */
+    @Test
+    public void pageComesOutOnceAllIsKnown() {
+        markInSearch();
+        setPendingHandles("ai", "human");
+        List<MediaGroup> shown = new ArrayList<>();
+
+        resolveSearch(null, createVideo("ai", AI_CHANNEL), createVideo("human", HUMAN_CHANNEL)).subscribe(shown::add);
+
+        mScheduler.advanceTimeBy(2, TimeUnit.SECONDS);
+        answer("ai");
+        assertTrue(shown.isEmpty());
+
+        answer("human");
+        assertEquals(1, shown.size());
+        VideoGroup group = show(shown.get(0));
+        assertEquals(AiSListFilterData.LIST_BLOCKLIST, group.get(0).aiMarkList);
+        assertEquals(-1, group.get(1).aiMarkList);
+
+        // Nothing is left for after the wait
+        mScheduler.advanceTimeBy(1, TimeUnit.MINUTES);
+        assertEquals(1, shown.size());
+        assertEquals(0, mApplies);
+        assertEquals(Arrays.asList("ai", "human"), mHandleLookups);
+    }
+
+    /**
+     * Nothing came: the page is shown without a mark, and its cards get theirs
+     */
+    @Test
+    public void pageWithNothingKnownIsShownAfterTheLongestWait() {
+        markInSearch();
+        setPendingHandles("ai", "human");
+        List<MediaGroup> shown = new ArrayList<>();
+
+        resolveSearch(null, createVideo("ai", AI_CHANNEL), createVideo("human", HUMAN_CHANNEL)).subscribe(shown::add);
+
+        mScheduler.advanceTimeBy(AiSListLookups.MAX_HOLD_MS - 1, TimeUnit.MILLISECONDS);
+        assertTrue(shown.isEmpty());
+
+        mScheduler.advanceTimeBy(1, TimeUnit.MILLISECONDS);
+        assertEquals(1, shown.size());
+        VideoGroup group = show(shown.get(0));
+        assertEquals(2, group.getSize());
+        assertEquals(-1, group.get(0).aiMarkList);
+
+        answer("ai");
+        advanceToApply();
+
+        assertEquals(1, shown.size());
+        assertEquals(2, group.getSize());
+        assertEquals(AiSListFilterData.LIST_BLOCKLIST, group.get(0).aiMarkList);
+        assertEquals(-1, group.get(1).aiMarkList);
+    }
+
+    /**
+     * The end of the wait doesn't drop the names not asked yet (a few are at a time), nor asks the others again
+     */
+    @Test
+    public void namesLeftAreLookedUpAfterThePageIsShown() {
+        markInSearch();
+        setPendingHandles("v1", "v2", "v3", "v4", "v5", "v6", "ai");
+        List<MediaGroup> shown = new ArrayList<>();
+
+        resolveSearch(null, createVideo("v1", "One"), createVideo("v2", "Two"), createVideo("v3", "Three"), createVideo("v4", "Four"),
+                createVideo("v5", "Five"), createVideo("v6", "Six"), createVideo("ai", AI_CHANNEL)).subscribe(shown::add);
+
+        answer("v1");
+        assertEquals(Arrays.asList("v1", "v2", "v3", "v4", "v5"), mHandleLookups);
+
+        advanceToTheEndOfTheWait();
+        VideoGroup group = show(shown.get(0));
+        assertEquals(7, group.getSize());
+        assertEquals(5, mHandleLookups.size());
+
+        answer("v2");
+        answer("v3");
+        assertEquals(Arrays.asList("v1", "v2", "v3", "v4", "v5", "v6", "ai"), mHandleLookups);
+
+        answer("ai");
+        advanceToApply();
+        assertEquals(AiSListFilterData.LIST_BLOCKLIST, group.get(6).aiMarkList);
+    }
+
+    /**
+     * Each time goes over every card of every screen
+     */
+    @Test
+    public void answersAreAppliedTogether() {
+        markInSearch();
+        setPendingHandles("ai", "aicollab", "human");
+        List<MediaGroup> shown = new ArrayList<>();
+
+        resolveSearch(null, createVideo("ai", AI_CHANNEL), createVideo("aicollab", AI_COLLABORATION), createVideo("human", HUMAN_CHANNEL))
+                .subscribe(shown::add);
+        advanceToTheEndOfTheWait();
+        VideoGroup group = show(shown.get(0));
+
+        // On no list: the cards stay as they are
+        answer("human");
+        advanceToApply();
+        assertEquals(0, mApplies);
+
+        answer("ai");
+        answer("aicollab");
+        assertEquals(0, mApplies);
+
+        advanceToApply();
+        assertEquals(1, mApplies);
+        assertEquals(AiSListFilterData.LIST_BLOCKLIST, group.get(0).aiMarkList);
+        assertEquals(AiSListFilterData.LIST_BLOCKLIST, group.get(1).aiMarkList);
+
+        mScheduler.advanceTimeBy(1, TimeUnit.MINUTES);
+        assertEquals(1, mApplies);
+    }
+
+    /**
+     * Where the list hides, its video goes from the page shown, and the others stay
+     */
+    @Test
+    public void listedVideoFoundLateGoes() {
+        mAiSListData.setHideEnabled(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.SECTION_HOME, true);
+        setPendingHandles("ai");
+        BrowseSection home = createSection(MediaGroup.TYPE_HOME);
+        List<MediaGroup> shown = new ArrayList<>();
+
+        HiddenVideoResolver.resolveGroup(mContext, Observable.just(createRow(createVideo("human", HUMAN_CHANNEL), createVideo("ai", AI_CHANNEL),
+                createVideo("human2", HUMAN_CHANNEL))), home).subscribe(shown::add);
+        advanceToTheEndOfTheWait();
+        VideoGroup group = VideoGroup.from(shown.get(0), home);
+        mShownGroups.add(group);
+        assertEquals(3, group.getSize());
+
+        answer("ai");
+        advanceToApply();
+
+        assertEquals(2, group.getSize());
+        assertEquals("human", group.get(0).videoId);
+        assertEquals("human2", group.get(1).videoId);
+        assertTrue(group.hasHiddenVideos());
+        // As one hidden before it was shown
+        assertEquals(1, AiSListManager.instance(mContext).getBlockedChannels().size());
+    }
+
+    @Test
+    public void failedLateLookupLeavesItsVideo() {
+        mAiSListData.setHideEnabled(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.SECTION_SEARCH, true);
+        setPendingHandles("ai", "human");
+        List<MediaGroup> shown = new ArrayList<>();
+
+        resolveSearch(null, createVideo("ai", AI_CHANNEL), createVideo("human", HUMAN_CHANNEL)).subscribe(shown::add);
+        advanceToTheEndOfTheWait();
+        VideoGroup group = show(shown.get(0));
+
+        mPendingHandles.get("ai").onError(new IllegalStateException("No network"));
+        answer("human");
+        advanceToApply();
+
+        assertEquals(2, group.getSize());
+        assertEquals(-1, group.get(0).aiMarkList);
+    }
+
+    /**
+     * Left before it came out: as ever, the names not asked yet aren't
+     */
+    @Test
+    public void pageLeftDuringTheWaitIsNotLookedUpAnyMore() {
+        markInSearch();
+        setPendingHandles("v1", "v2", "v3", "v4", "ai");
+        List<MediaGroup> shown = new ArrayList<>();
+        Disposable search = resolveSearch(new CompositeDisposable(), createVideo("v1", "One"), createVideo("v2", "Two"),
+                createVideo("v3", "Three"), createVideo("v4", "Four"), createVideo("ai", AI_CHANNEL)).subscribe(shown::add);
+
+        mScheduler.advanceTimeBy(2, TimeUnit.SECONDS);
+        search.dispose();
+        answer("v1");
+        mScheduler.advanceTimeBy(1, TimeUnit.MINUTES);
+
+        assertTrue(shown.isEmpty());
+        assertEquals(Arrays.asList("v1", "v2", "v3", "v4"), mHandleLookups);
+        assertEquals(0, mApplies);
+    }
+
+    /**
+     * Another search, or the screen left: the rest of the page shown isn't looked up, and what comes still isn't applied
+     */
+    @Test
+    public void pageGoneAfterItWasShownIsNotLookedUpAnyMore() {
+        markInSearch();
+        setPendingHandles("ai", "v2", "v3", "v4", "human");
+        CompositeDisposable lateLookups = new CompositeDisposable();
+        List<MediaGroup> shown = new ArrayList<>();
+
+        resolveSearch(lateLookups, createVideo("ai", AI_CHANNEL), createVideo("v2", "Two"), createVideo("v3", "Three"),
+                createVideo("v4", "Four"), createVideo("human", HUMAN_CHANNEL)).subscribe(shown::add);
+        advanceToTheEndOfTheWait();
+        VideoGroup group = show(shown.get(0));
+
+        lateLookups.clear();
+        answer("ai");
+        mScheduler.advanceTimeBy(1, TimeUnit.MINUTES);
+
+        assertEquals(Arrays.asList("ai", "v2", "v3", "v4"), mHandleLookups);
+        assertEquals(0, mApplies);
+        assertEquals(-1, group.get(0).aiMarkList);
+
+        // The next search has the queue
+        resolveSearch(lateLookups, createVideo("v2", "Two"), createVideo("ai2", AI_CHANNEL)).subscribe(shown::add);
+        advanceToTheEndOfTheWait();
+        assertEquals(AiSListFilterData.LIST_BLOCKLIST, show(shown.get(1)).get(1).aiMarkList);
+        answer("v2");
+        advanceToApply();
+        assertEquals(1, mApplies);
+    }
+
+    /**
+     * An answer waits to be applied with the others while the page goes
+     */
+    @Test
+    public void answerOfAPageGoneIsNotApplied() {
+        markInSearch();
+        setPendingHandles("ai", "human");
+        CompositeDisposable lateLookups = new CompositeDisposable();
+
+        resolveSearch(lateLookups, createVideo("ai", AI_CHANNEL), createVideo("human", HUMAN_CHANNEL)).subscribe();
+        advanceToTheEndOfTheWait();
+        answer("ai");
+        lateLookups.clear();
+        advanceToApply();
+
+        assertEquals(0, mApplies);
+    }
+
+    /**
+     * The rows of Home come out one after another from one load: the end of the load doesn't end the lookups of the ones shown
+     */
+    @Test
+    public void lookupsLeftGoOnWhenTheLoadEnds() {
+        markInSearch();
+        setPendingHandles("ai");
+        PublishSubject<MediaGroup> load = PublishSubject.create();
+        List<MediaGroup> shown = new ArrayList<>();
+
+        Disposable action = HiddenVideoResolver.resolveGroup(mContext, load, null).subscribe(shown::add);
+        load.onNext(createGroup(MediaGroup.TYPE_SEARCH, null, createVideo("ai", AI_CHANNEL)));
+        advanceToTheEndOfTheWait();
+        VideoGroup group = show(shown.get(0));
+        action.dispose();
+
+        answer("ai");
+        advanceToApply();
+        assertEquals(AiSListFilterData.LIST_BLOCKLIST, group.get(0).aiMarkList);
+    }
+
+    /**
+     * The pages shown are looked up one after another: together they'd crowd the requests of the page still held
+     */
+    @Test
+    public void pagesShownShareTheRequests() {
+        markInSearch();
+        setPendingHandles("v1", "v2", "v3", "v4", "v5", "v6", "v7", "v8", "v9", "v10");
+
+        resolveSearch(null, createVideo("v1", "One"), createVideo("v2", "Two"), createVideo("v3", "Three"), createVideo("v4", "Four"),
+                createVideo("v5", "Five")).subscribe();
+        resolveSearch(null, createVideo("v6", "Six"), createVideo("v7", "Seven"), createVideo("v8", "Eight"), createVideo("v9", "Nine"),
+                createVideo("v10", "Ten")).subscribe();
+        advanceToTheEndOfTheWait();
+        assertEquals(8, mHandleLookups.size());
+
+        // Of the second page: its next name waits for the first page
+        answer("v6");
+        assertEquals(8, mHandleLookups.size());
+
+        answer("v1");
+        assertEquals("v5", mHandleLookups.get(8));
+        answer("v2");
+        answer("v3");
+        answer("v4");
+        assertEquals(9, mHandleLookups.size());
+
+        answer("v5");
+        assertEquals("v10", mHandleLookups.get(9));
+    }
+
+    /**
+     * A blocked channel's video never appears: its page is held for the names of the blocked channels whatever they take
+     */
+    @Test
+    public void namesOfBlockedChannelsHoldThePagePastTheLongestWait() {
+        BlockedChannelData.instance(mContext).addChannel(NEWS_ID, NEWS);
+        mAiSListData.setHideEnabled(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.SECTION_HOME, true);
+        setPendingHandles("renamed", "ai");
+        Video ai = createVideo("ai", AI_CHANNEL);
+        ai.channelId = "UCaislopstudio0000000000"; // its card has the id: AiSList alone needs its name
+        BrowseSection home = createSection(MediaGroup.TYPE_HOME);
+        List<MediaGroup> shown = new ArrayList<>();
+
+        HiddenVideoResolver.resolveGroup(mContext, Observable.just(createRow(createVideo("renamed", "News Daily"), ai,
+                createVideo("human", HUMAN_CHANNEL))), home).subscribe(shown::add);
+
+        advanceToTheEndOfTheWait();
+        mScheduler.advanceTimeBy(1, TimeUnit.MINUTES);
+        assertTrue(shown.isEmpty());
+
+        // Not for AiSList's
+        answer("renamed");
+        assertEquals(1, shown.size());
+        VideoGroup group = VideoGroup.from(shown.get(0), home);
+        mShownGroups.add(group);
+        assertEquals(2, group.getSize());
+        assertEquals("ai", group.get(0).videoId);
+
+        answer("ai");
+        advanceToApply();
+        assertEquals(1, group.getSize());
+        assertEquals("human", group.get(0).videoId);
+    }
+
+    /**
+     * YouTube's labels come all at once
+     */
+    @Test
+    public void labelFoundLateIsApplied() {
+        PublishSubject<Map<String, Boolean>> labels = PublishSubject.create();
+        List<List<String>> asked = new ArrayList<>();
+        AiLabelManager.instance(mContext).resetForTesting(videoIds -> {
+            asked.add(videoIds);
+            return labels;
+        });
+        mAiSListData.setHideEnabled(AiSListFilterData.LIST_YOUTUBE_LABEL, AiSListFilterData.SECTION_SEARCH, true);
+        List<MediaGroup> shown = new ArrayList<>();
+
+        resolveSearch(null, createVideo("labelled", HUMAN_CHANNEL), createVideo("human", HUMAN_CHANNEL)).subscribe(shown::add);
+        advanceToTheEndOfTheWait();
+        VideoGroup group = show(shown.get(0));
+        assertEquals(2, group.getSize());
+
+        labels.onNext(Collections.singletonMap("labelled", true));
+        labels.onComplete();
+        advanceToApply();
+
+        assertEquals(1, group.getSize());
+        assertEquals("human", group.get(0).videoId);
+        // The end of the wait didn't ask them again
+        assertEquals(Collections.singletonList(Arrays.asList("labelled", "human")), asked);
+    }
+
+    /**
+     * The first start: the lists are being downloaded
+     */
+    @Test
+    public void listsDownloadedLateAreApplied() {
+        markInSearch();
+        AiSListManager manager = AiSListManager.instance(mContext);
+        manager.setListsForTesting(Collections.emptySet(), Collections.emptySet());
+        manager.setListsPendingForTesting();
+        List<MediaGroup> shown = new ArrayList<>();
+
+        resolveSearch(null, createVideo("ai", AI_CHANNEL)).subscribe(shown::add);
+        assertTrue(shown.isEmpty());
+        advanceToTheEndOfTheWait();
+        VideoGroup group = show(shown.get(0));
+        assertEquals(-1, group.get(0).aiMarkList);
+
+        manager.setListsForTesting(new HashSet<>(Collections.singletonList(AI_HANDLE.toLowerCase())), Collections.emptySet());
+        advanceToApply();
+        assertEquals(AiSListFilterData.LIST_BLOCKLIST, group.get(0).aiMarkList);
+    }
+
+    /**
+     * A row of Home is made, then held while the rows are filled (see GroupFiller): the last answers may be applied meanwhile
+     */
+    @Test
+    public void groupShownAfterTheAnswersHasThem() {
+        markInSearch();
+        setPendingHandles("ai");
+        List<MediaGroup> shown = new ArrayList<>();
+
+        resolveSearch(null, createVideo("ai", AI_CHANNEL)).subscribe(shown::add);
+        advanceToTheEndOfTheWait();
+        VideoGroup group = VideoGroup.from(shown.get(0));
+        group.refilterIfMissed();
+        assertEquals(-1, group.get(0).aiMarkList);
+
+        answer("ai");
+        advanceToApply();
+        assertEquals(-1, group.get(0).aiMarkList);
+
+        group.refilterIfMissed();
+        assertEquals(AiSListFilterData.LIST_BLOCKLIST, group.get(0).aiMarkList);
+    }
+
+    /**
+     * The cards already shown when the list is turned on: they don't wait longer than a page does, and get all of it too
+     */
+    @Test
+    public void shownCardsAreLookedUpToTheEnd() {
+        VideoGroup group = show(createGroup(MediaGroup.TYPE_SEARCH, null, createVideo("ai", AI_CHANNEL), createVideo("human", HUMAN_CHANNEL)));
+        // The group's cards are looked up by the items they came with
+        assertEquals(2, group.getSize());
+        markInSearch();
+        setPendingHandles("ai", "human");
+
+        TestObserver<Void> lookup = HiddenVideoResolver.resolveShown(mContext, Collections.singletonList(group)).test();
+        await(() -> mHandleLookups.size() == 2);
+        assertFalse(lookup.isTerminated());
+
+        advanceToTheEndOfTheWait();
+        await(lookup::isTerminated);
+        lookup.assertComplete();
+        ShownVideoFilter.apply(mContext);
+        assertEquals(-1, group.get(0).aiMarkList);
+
+        answer("ai");
+        advanceToApply();
+        assertEquals(AiSListFilterData.LIST_BLOCKLIST, group.get(0).aiMarkList);
+    }
+
+    /**
+     * The blocklist marks in search, and hides nowhere
+     */
+    private void markInSearch() {
+        mAiSListData.setHideEnabled(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.SECTION_SEARCH, true);
+        mAiSListData.setMarkMode(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.MARK_MODE_ALL);
+    }
+
+    private Observable<MediaGroup> resolveSearch(CompositeDisposable lateLookups, Video... videos) {
+        return HiddenVideoResolver.resolveGroup(mContext, Observable.just(createGroup(MediaGroup.TYPE_SEARCH, null, videos)), null, lateLookups);
+    }
+
+    private VideoGroup show(MediaGroup page) {
+        VideoGroup group = VideoGroup.from(page);
+        mShownGroups.add(group);
+        return group;
+    }
+
+    /**
+     * The handles of these videos come when the test says
+     */
+    private void setPendingHandles(String... videoIds) {
+        for (String videoId : videoIds) {
+            mPendingHandles.put(videoId, PublishSubject.create());
+        }
+    }
+
+    private void answer(String videoId) {
+        PublishSubject<Map<String, String>> pending = mPendingHandles.get(videoId);
+        Map<String, String> handles = HANDLES.get(videoId);
+        pending.onNext(handles != null ? handles : Collections.singletonMap("@" + videoId, null));
+        pending.onComplete();
+    }
+
+    private void advanceToTheEndOfTheWait() {
+        mScheduler.advanceTimeBy(AiSListLookups.MAX_HOLD_MS, TimeUnit.MILLISECONDS);
+    }
+
+    private void advanceToApply() {
+        mScheduler.advanceTimeBy(AiSListLookups.APPLY_PERIOD_MS, TimeUnit.MILLISECONDS);
+    }
+
+    /**
+     * What runs on another thread, then on the main one
+     */
+    private static void await(BooleanSupplier condition) {
+        long endMs = System.currentTimeMillis() + 10_000;
+
+        while (!condition.getAsBoolean() && System.currentTimeMillis() < endMs) {
+            shadowOf(Looper.getMainLooper()).idle();
+            Thread.yield();
+        }
+
+        assertTrue(condition.getAsBoolean());
+    }
+
     private Observable<List<String>> search(String query) {
         mSearches.add(query);
 
@@ -881,6 +1384,14 @@ public class HiddenVideoResolverTest {
     }
 
     private Observable<Map<String, String>> lookupHandle(String videoId) {
+        // Noted as it's asked: a few names are at a time
+        if (mPendingHandles.containsKey(videoId)) {
+            return Observable.defer(() -> {
+                mHandleLookups.add(videoId);
+                return mPendingHandles.get(videoId);
+            });
+        }
+
         mHandleLookups.add(videoId);
 
         if (mIsNetworkDown || !HANDLES.containsKey(videoId)) {

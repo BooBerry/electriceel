@@ -1079,6 +1079,7 @@
     </string>
     <string name="audio_language">Язык аудио</string>
     <string name="audio_voice_boost">Усиление голоса</string>
+    <string name="video_ai_upscaled">Увеличено ИИ</string>
     <string name="old_home_look">Старый вид Главного раздела</string>
     <string name="old_channel_look">Старый вид страницы Канала</string>
     <string name="hide_shorts_everywhere">Скрывать shorts повсюду</string>

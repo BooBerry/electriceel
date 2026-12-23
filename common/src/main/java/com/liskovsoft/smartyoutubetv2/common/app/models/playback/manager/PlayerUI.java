@@ -54,6 +54,11 @@ public interface PlayerUI {
     void showStartGraph(@Nullable VideoStart start);
     void showSubtitles(boolean show);
     void loadStoryboard();
+    /**
+     * Sharper seek previews in place of loadStoryboard's, once the video plays: they take a request of their own. Once per video,
+     * however often it's called.
+     */
+    void loadLargeStoryboard();
     void setTitle(String title);
     /**
      * Shows the title in place of the video's, kept when the video's details are set again (e.g. its metadata came, see

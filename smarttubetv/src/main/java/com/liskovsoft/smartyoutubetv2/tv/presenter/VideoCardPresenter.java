@@ -52,6 +52,7 @@ import com.liskovsoft.smartyoutubetv2.common.utils.CompactInfo;
 import com.liskovsoft.smartyoutubetv2.common.utils.ImageRefresh;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.tv.R;
+import com.liskovsoft.smartyoutubetv2.tv.adapter.VideoGroupObjectAdapter;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.base.LongClickPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.ui.browse.video.GridFragmentHelper;
 import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.complexcardview.ComplexImageCardView;
@@ -244,6 +245,35 @@ public class VideoCardPresenter extends LongClickPresenter {
         }
 
         loadImage(cardView, video, imageUrl);
+    }
+
+    /**
+     * Its marks alone changed (see VideoGroupObjectAdapter.PAYLOAD_MARKS), e.g. AiSList's one that comes after the card: its second title
+     * is set again, in its place. The title that scrolls and the preview that plays on the focused card go on.
+     */
+    @Override
+    public void onBindViewHolder(Presenter.ViewHolder viewHolder, Object item, List<Object> payloads) {
+        if (!isMarksOnly(payloads)) {
+            super.onBindViewHolder(viewHolder, item, payloads);
+            return;
+        }
+
+        ComplexImageCardView cardView = (ComplexImageCardView) viewHolder.view;
+        cardView.setContentText(getContentText(cardView.getContext(), (Video) item, cardView.isSelected()));
+    }
+
+    /**
+     * Nothing else of the card changed
+     */
+    public static boolean isMarksOnly(List<Object> payloads) {
+        for (Object payload : payloads) {
+            if (payload != VideoGroupObjectAdapter.PAYLOAD_MARKS) {
+                return false;
+            }
+        }
+
+        // None: the whole card
+        return !payloads.isEmpty();
     }
 
     /**

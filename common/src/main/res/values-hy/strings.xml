@@ -1075,6 +1075,7 @@
     <string name="added_to_home_rows">Ավելացվեց Գլխավոր էջին</string>
     <string name="removed_from_home_rows">Հեռացվեց Գլխավոր էջից</string>
     <string name="audio_voice_boost">Ձայնի ուժեղացում</string>
+    <string name="video_ai_upscaled">Մեծացված AI-ով</string>
     <string name="disable_history">Անջատել պատմությունը</string>
     <string name="enable_history">Միացնել պատմությունը</string>
     <string name="clear_history">Մաքրել պատմությունը</string>

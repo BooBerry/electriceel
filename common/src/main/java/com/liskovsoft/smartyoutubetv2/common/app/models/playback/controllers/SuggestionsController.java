@@ -47,6 +47,7 @@ import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
 import io.reactivex.Observable;
+import io.reactivex.disposables.CompositeDisposable;
 import io.reactivex.disposables.Disposable;
 
 import java.io.IOException;
@@ -56,6 +57,9 @@ import java.util.List;
 public class SuggestionsController extends BasePlayerController {
     private static final String TAG = SuggestionsController.class.getSimpleName();
     private final List<Disposable> mActions = new ArrayList<>();
+    // What AiSList still looks up for the suggestions shown (see HiddenVideoResolver.resolveGroups). Not disposed with the actions: the
+    // suggestions of the video before stay till the next ones come. Not of a row's next pages: the row may be another screen's too.
+    private final CompositeDisposable mLateLookups = new CompositeDisposable();
     private MediaItemService mMediaItemService;
     private ContentService mContentService;
     private BrowseProcessorManager mBrowseProcessor;
@@ -185,6 +189,7 @@ public class SuggestionsController extends BasePlayerController {
     @Override
     public void onFinish() {
         disposeActions();
+        mLateLookups.clear();
         disposeShortsActions();
     }
 
@@ -956,6 +961,7 @@ public class SuggestionsController extends BasePlayerController {
         }
 
         getPlayer().clearSuggestions(); // clear previous videos
+        mLateLookups.clear();
 
         appendChaptersIfNeeded(mediaItemMetadata);
 
@@ -982,7 +988,7 @@ public class SuggestionsController extends BasePlayerController {
 
         // Held until the channels AiSList hides are known, so their videos never appear (see HiddenVideoResolver).
         // A new video disposes it with the rest.
-        mActions.add(HiddenVideoResolver.resolveGroups(getContext(), Observable.just(shown), null)
+        mActions.add(HiddenVideoResolver.resolveGroups(getContext(), Observable.just(shown), null, mLateLookups)
                 .subscribe(
                         resolved -> appendSuggestionRows(video, resolved),
                         error -> Log.e(TAG, "appendSuggestions error: %s", error.getMessage())

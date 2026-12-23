@@ -142,6 +142,9 @@ public final class Video {
     public boolean finishOnEnded;
     public boolean incognito;
     public String likeCount;
+    /**
+     * Return YouTube Dislike's alone (see sync(DislikeData)), null when it gave none: YouTube's metadata doesn't tell it
+     */
     public String dislikeCount;
     /**
      * As YouTube words it ("212", "1.1K"), null when it doesn't tell it (see MediaItemMetadata#getCommentCount)
@@ -992,7 +995,6 @@ public final class Video {
         playlistInfo = metadata.getPlaylistInfo();
         isSubscribed = metadata.isSubscribed();
         likeCount = metadata.getLikeCount();
-        dislikeCount = metadata.getDislikeCount();
         commentCount = metadata.getCommentCount();
         subscriberCount = metadata.getSubscriberCount();
         notificationStates = metadata.getNotificationStates();

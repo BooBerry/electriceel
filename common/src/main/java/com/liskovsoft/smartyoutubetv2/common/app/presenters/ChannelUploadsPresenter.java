@@ -37,6 +37,7 @@ import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages;
 
 import io.reactivex.Observable;
 import io.reactivex.android.schedulers.AndroidSchedulers;
+import io.reactivex.disposables.CompositeDisposable;
 import io.reactivex.disposables.Disposable;
 import io.reactivex.schedulers.Schedulers;
 
@@ -55,6 +56,9 @@ public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> i
     private final BrowseProcessorManager mBrowseProcessor;
     private Disposable mUpdateAction;
     private Disposable mScrollAction;
+    // What AiSList still looks up for the videos shown (see HiddenVideoResolver.resolveGroups). Not disposed with the actions: they end
+    // with the videos still shown too (e.g. the next page).
+    private final CompositeDisposable mLateLookups = new CompositeDisposable();
     private Video mChannel;
     private MediaGroup mPendingGroup;
     private VideoGroup mBaseGroup;
@@ -124,6 +128,7 @@ public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> i
     public void onViewDestroyed() {
         super.onViewDestroyed();
         disposeActions();
+        mLateLookups.clear();
         RxHelper.disposeActions(mSearchAction);
     }
 
@@ -134,6 +139,7 @@ public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> i
         // Destroy the cache only (!) when user pressed back (e.g. wants to explicitly kill the activity)
         // Otherwise keep the cache to easily restore in case activity is killed by the system.
         disposeActions();
+        mLateLookups.clear();
         mChannel = null;
         mPendingGroup = null;
         mBaseGroup = null;
@@ -305,7 +311,7 @@ public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> i
         Observable<MediaGroup> continuation;
 
         continuation = HiddenVideoResolver.resolveGroup(getContext(), markShorts(getContentService().continueGroupObserve(mediaGroup)),
-                group.getSection());
+                group.getSection(), mLateLookups);
 
         mScrollAction = continuation
                 .subscribe(
@@ -372,7 +378,7 @@ public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> i
         getView().showProgressBar(true);
 
         // The uploads group has no sidebar section (see update(MediaGroup))
-        mUpdateAction = HiddenVideoResolver.resolveGroup(getContext(), markShorts(group), null)
+        mUpdateAction = HiddenVideoResolver.resolveGroup(getContext(), markShorts(group), null, mLateLookups)
                 .subscribe(
                         this::update,
                         error -> {
@@ -475,8 +481,16 @@ public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> i
         return null;
     }
 
+    /**
+     * What AiSList still looks up for the videos loaded elsewhere (see MediaServiceManager.loadChannelPresenter): it ends with them
+     */
+    public void addLateLookups(Disposable lateLookups) {
+        mLateLookups.add(lateLookups);
+    }
+
     public void clear() {
         disposeActions();
+        mLateLookups.clear();
         if (getView() != null) {
             getView().clear();
         }
@@ -503,6 +517,7 @@ public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> i
             update(mPendingGroup);
         } else if (mChannel != null) {
             getView().clear();
+            mLateLookups.clear();
             update(mChannel);
         }
     }

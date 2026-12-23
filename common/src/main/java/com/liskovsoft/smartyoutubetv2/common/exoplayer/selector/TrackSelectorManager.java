@@ -630,6 +630,7 @@ public class TrackSelectorManager implements TrackSelectorCallback {
             MediaTrack tmpResult = null;
 
             MediaTrack[][] mediaTracks = filterByLanguage(renderer.mediaTracks, originTrack);
+            boolean isRealInBounds = hasRealInBounds(mediaTracks, originTrack);
 
             outerloop:
             for (int groupIndex = 0; groupIndex < mediaTracks.length; groupIndex++) {
@@ -649,10 +650,15 @@ public class TrackSelectorManager implements TrackSelectorCallback {
                     }
 
                     // Fix muted audio on stream with higher bitrate than the target
-                    // Voice boost is opt-in. Fall back to it only when nothing else is playable.
-                    if (tmpResult == null || (TrackSelectorUtil.isUnwantedVb(originTrack.format, tmpResult.format)
-                            && !TrackSelectorUtil.isUnwantedVb(originTrack.format, mediaTrack.format))) {
+                    // Voice boost and upscaled video are opt-in. Fall back to them only when nothing else is playable.
+                    if (tmpResult == null || (TrackSelectorUtil.isUnwantedVariant(originTrack.format, tmpResult.format)
+                            && !TrackSelectorUtil.isUnwantedVariant(originTrack.format, mediaTrack.format))) {
                         tmpResult = mediaTrack;
+                    }
+
+                    // A real 720p before a 1080p upscaled from it, whatever their codecs. All of them upscaled: one of them plays.
+                    if (isRealInBounds && TrackSelectorUtil.isUnwantedSr(originTrack.format, mediaTrack.format)) {
+                        continue;
                     }
 
                     int bounds = originTrack.inBounds(mediaTrack);
@@ -757,6 +763,30 @@ public class TrackSelectorManager implements TrackSelectorCallback {
         // FIX: none the device is known to play: the best of the rest, not none (no video: sound over a black screen). Those are here only
         // with all the formats unlocked (see initMediaTracks): the user's choice, as the presets play them then too.
         return auto != null ? auto : AutoQuality.pick(all, maxSize, isHdrDisplay, codecOrder, hdrCodecOrder);
+    }
+
+    /**
+     * One of the video's formats within the origin's bounds is real, not upscaled by YouTube's servers (see TrackSelectorUtil#isSr)
+     */
+    private boolean hasRealInBounds(MediaTrack[][] mediaTracks, MediaTrack originTrack) {
+        if (!(originTrack instanceof VideoTrack)) {
+            return false;
+        }
+
+        for (MediaTrack[] trackGroup : mediaTracks) {
+            if (trackGroup == null) {
+                continue;
+            }
+
+            for (MediaTrack mediaTrack : trackGroup) {
+                if (mediaTrack != null && !TrackSelectorUtil.isSr(mediaTrack.format) && !hasPlaybackGlitch(mediaTrack)
+                        && originTrack.inBounds(mediaTrack) >= 0) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     private void applyOverride(int rendererIndex) {
@@ -1070,8 +1100,10 @@ public class TrackSelectorManager implements TrackSelectorCallback {
         String hdrTag = TrackSelectorUtil.isHdrFormat(format) ? "hdr" : "";
         // Voice boost is a copy of the original audio. Don't let one replace the other.
         String vbTag = TrackSelectorUtil.isVb(format) ? "vb" : "";
+        // Nor an upscaled video the real one
+        String srTag = TrackSelectorUtil.isSr(format) ? "sr" : "";
 
-        String formatId = format.width + format.height + format.frameRate + format.sampleMimeType + hdrTag + vbTag + format.language;
+        String formatId = format.width + format.height + format.frameRate + format.sampleMimeType + hdrTag + vbTag + srTag + format.language;
 
         Integer bitrate = mBlacklist.get(formatId);
 

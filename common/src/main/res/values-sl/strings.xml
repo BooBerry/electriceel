@@ -1094,6 +1094,7 @@
     <string name="added_to_home_rows">Dodano v Domov</string>
     <string name="removed_from_home_rows">Odstranjeno iz Domov</string>
     <string name="audio_voice_boost">Ojačitev glasu</string>
+    <string name="video_ai_upscaled">Povečano z UI</string>
     <string name="disable_history">Onemogoči zgodovino</string>
     <string name="enable_history">Omogoči zgodovino</string>
     <string name="clear_history">Počisti zgodovino</string>

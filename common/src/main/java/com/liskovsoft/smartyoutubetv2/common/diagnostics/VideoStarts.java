@@ -1026,6 +1026,8 @@ public final class VideoStarts {
         CronetManager.setRequestFinishedListener(Connections::onRequestFinished);
         // Each /next as it went, kept with its play
         NextRequests.init();
+        // The larger seek previews asked for, and why they didn't come
+        LargePreviews.init();
         // Which Rx task held the main thread (see MainThreadHolds)
         MainThreadRxTasks.install();
         // When and how the run's client changed (see VideoLoaderController#describeClientReason)

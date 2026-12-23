@@ -220,6 +220,11 @@ public class EmbedPlayerView extends PlayerView implements PlaybackView {
     }
 
     @Override
+    public void loadLargeStoryboard() {
+
+    }
+
+    @Override
     public void setTitle(String title) {
 
     }

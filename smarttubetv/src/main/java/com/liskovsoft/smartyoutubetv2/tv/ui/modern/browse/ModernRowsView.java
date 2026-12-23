@@ -204,6 +204,11 @@ public class ModernRowsView extends FrameLayout implements ModernSection, ShelfL
 
     @Override
     public void onShelfRemoved(int position) {
+        // The focused shelf moves up with the ones after it: none that comes on the screen in its old place is bound as focused
+        if (position < mFocusedShelf) {
+            mFocusedShelf--;
+        }
+
         mAdapter.notifyItemRemoved(position);
     }
 
@@ -215,6 +220,13 @@ public class ModernRowsView extends FrameLayout implements ModernSection, ShelfL
 
     private void setFocusedShelf(int position) {
         if (position == mFocusedShelf) {
+            RecyclerView.ViewHolder holder = mShelvesView.findViewHolderForAdapterPosition(position);
+
+            // Another shelf: the one before it in this place went with its last video (e.g. AiSList found it late, see AiSListLookups)
+            if (holder instanceof ShelfViewHolder && !((ShelfViewHolder) holder).mIsFocused) {
+                applyShelfState(position);
+            }
+
             return;
         }
 
@@ -232,15 +244,6 @@ public class ModernRowsView extends FrameLayout implements ModernSection, ShelfL
         }
     }
 
-    /**
-     * FIX (fork): the size a card's image is decoded at: a shelf of videos that grows on focus, the grown size, focused or not, so its
-     * images are decoded and cached once (the regular and grown sizes, of the grid scale, round apart: e.g. 720x405 and 720x406).
-     * A Shorts shelf, and one that doesn't grow: the card's.
-     */
-    static int[] getDecodeSize(boolean shorts, boolean enlargeFocusedShelf, int width, int height, int focusedWidth, int focusedHeight) {
-        return !shorts && enlargeFocusedShelf ? new int[] {focusedWidth, focusedHeight} : new int[] {width, height};
-    }
-
     private void applyCardSize(View view, boolean focusedShelf, boolean shorts) {
         focusedShelf = focusedShelf && mEnlargeFocusedShelf;
 
@@ -248,8 +251,7 @@ public class ModernRowsView extends FrameLayout implements ModernSection, ShelfL
             ModernVideoCard card = (ModernVideoCard) view;
             int width = shorts ? mShortsWidth : focusedShelf ? mFocusedWidth : mWidth;
             int thumbHeight = shorts ? mShortsHeight : focusedShelf ? mFocusedThumbHeight : mThumbHeight;
-            int[] decodeSize = getDecodeSize(shorts, mEnlargeFocusedShelf, width, thumbHeight, mFocusedWidth, mFocusedThumbHeight);
-            card.setThumbSize(width, thumbHeight, decodeSize[0], decodeSize[1]);
+            card.setThumbSize(width, thumbHeight);
             ViewGroup.LayoutParams params = card.getLayoutParams();
             if (params != null) {
                 // A tab of a channel's page has its name in the tile

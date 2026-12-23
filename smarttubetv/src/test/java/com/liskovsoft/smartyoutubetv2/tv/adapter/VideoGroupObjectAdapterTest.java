@@ -1,16 +1,31 @@
 package com.liskovsoft.smartyoutubetv2.tv.adapter;
 
+import android.app.Activity;
 import android.app.Application;
+import android.os.Looper;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.FrameLayout;
 
+import androidx.leanback.widget.HorizontalGridView;
+import androidx.leanback.widget.ItemBridgeAdapter;
+import androidx.leanback.widget.ObjectAdapter;
 import androidx.leanback.widget.Presenter;
 import androidx.leanback.widget.PresenterSelector;
 
+import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
+import com.liskovsoft.sharedutils.prefs.GlobalPreferences;
+import com.liskovsoft.smartyoutubetv2.common.app.models.data.BrowseSection;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
+import com.liskovsoft.smartyoutubetv2.common.prefs.BlockedChannelData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.ShowsData;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.ConscryptMode;
 
@@ -18,9 +33,12 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
+import static org.robolectric.Shadows.shadowOf;
 
 /**
  * A grid's next page is added to the group it already shows (see VideoGroup.from(VideoGroup, MediaGroup)): only its new videos are
@@ -178,6 +196,186 @@ public class VideoGroupObjectAdapterTest {
         adapter.add(group);
 
         assertEquals(Arrays.asList("a", "b"), ids(adapter));
+    }
+
+    /**
+     * A video AiSList finds late goes while the user is in the row (see AiSListLookups): the focused card keeps its focus and its place
+     */
+    @Test
+    public void cardHiddenBeforeTheFocusedOneLeavesItInPlace() {
+        VideoGroup group = filteredGroup(videosOf("One", "Blocked", "One", "One", "One", "One", "One", "One", "One", "One", "One", "One"));
+        HorizontalGridView row = createRow(new VideoGroupObjectAdapter(group, new CardPresenter()), 4);
+        View focused = row.getFocusedChild();
+        assertEquals("v4", focused.getTag());
+        int left = focused.getLeft();
+
+        refilterWithBlocked(row);
+
+        assertEquals("v4", row.getFocusedChild().getTag());
+        assertEquals(left, row.getFocusedChild().getLeft());
+        assertEquals(3, row.getSelectedPosition());
+    }
+
+    /**
+     * The card after it has the focus, also when one before it goes too
+     */
+    @Test
+    public void focusOfAHiddenCardGoesToTheNextOne() {
+        VideoGroup group = filteredGroup(videosOf("One", "Blocked", "Blocked", "One", "Blocked", "One", "One", "One", "One", "One", "One", "One"));
+        HorizontalGridView row = createRow(new VideoGroupObjectAdapter(group, new CardPresenter()), 4);
+        assertEquals("v4", row.getFocusedChild().getTag());
+
+        refilterWithBlocked(row);
+
+        assertTrue(row.hasFocus());
+        assertEquals("v5", row.getFocusedChild().getTag());
+        assertEquals(2, row.getSelectedPosition());
+    }
+
+    /**
+     * The last one: the card before it
+     */
+    @Test
+    public void focusOfTheLastCardHiddenGoesToTheOneBefore() {
+        VideoGroup group = filteredGroup(videosOf("One", "One", "One", "Blocked"));
+        HorizontalGridView row = createRow(new VideoGroupObjectAdapter(group, new CardPresenter()), 3);
+        assertEquals("v3", row.getFocusedChild().getTag());
+
+        refilterWithBlocked(row);
+
+        assertTrue(row.hasFocus());
+        assertEquals("v2", row.getFocusedChild().getTag());
+    }
+
+    /**
+     * On the screen, the card at the position focused
+     */
+    private static HorizontalGridView createRow(VideoGroupObjectAdapter adapter, int focused) {
+        Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
+        HorizontalGridView row = new HorizontalGridView(activity);
+        row.setRowHeight(100);
+        row.setAdapter(new ItemBridgeAdapter(adapter));
+        activity.setContentView(row, new FrameLayout.LayoutParams(400, 100));
+        shadowOf(Looper.getMainLooper()).idle();
+        row.setSelectedPosition(focused);
+        row.requestFocus();
+        shadowOf(Looper.getMainLooper()).idle();
+
+        return row;
+    }
+
+    private static void refilterWithBlocked(HorizontalGridView row) {
+        BlockedChannelData blocked = BlockedChannelData.instance(row.getContext());
+        blocked.addChannel(null, "Blocked");
+
+        try {
+            VideoGroupObjectAdapter.refilterAll(null);
+        } finally {
+            blocked.clear();
+        }
+
+        // The animations too
+        shadowOf(Looper.getMainLooper()).idleFor(5, TimeUnit.SECONDS);
+    }
+
+    private static final class CardPresenter extends Presenter {
+        @Override
+        public ViewHolder onCreateViewHolder(ViewGroup parent) {
+            View card = new View(parent.getContext());
+            card.setFocusable(true);
+            card.setFocusableInTouchMode(true);
+            card.setLayoutParams(new ViewGroup.LayoutParams(100, 100));
+            return new ViewHolder(card);
+        }
+
+        @Override
+        public void onBindViewHolder(ViewHolder viewHolder, Object item) {
+            viewHolder.view.setTag(((Video) item).videoId);
+        }
+
+        @Override
+        public void onUnbindViewHolder(ViewHolder viewHolder) {
+            // NOP
+        }
+    }
+
+    /**
+     * "v0", "v1"... of the channels
+     */
+    private static Video[] videosOf(String... authors) {
+        Video[] result = new Video[authors.length];
+
+        for (int i = 0; i < authors.length; i++) {
+            result[i] = video("v" + i, authors[i]);
+        }
+
+        return result;
+    }
+
+    /**
+     * A mark that comes after the card: only the marks are drawn again, not the whole card
+     */
+    @Test
+    public void changedMarksAreToldApart() {
+        Video show = video("b", "One");
+        show.isShow = true;
+        ShowsData shows = ShowsData.instance(RuntimeEnvironment.getApplication());
+        shows.setMode(ShowsData.MODE_SHOW);
+        VideoGroupObjectAdapter adapter = new VideoGroupObjectAdapter(filteredGroup(video("a", "One"), show), NO_PRESENTER);
+        Changes changes = new Changes(adapter);
+
+        shows.setMode(ShowsData.MODE_MARK);
+
+        try {
+            VideoGroupObjectAdapter.refilterAll(null);
+        } finally {
+            shows.setMode(ShowsData.MODE_SHOW);
+        }
+
+        assertTrue(show.isShowMarked);
+        assertEquals(Collections.singletonList("marks 1"), changes.changes);
+    }
+
+    /**
+     * What the adapter tells the grid
+     */
+    private static final class Changes extends ObjectAdapter.DataObserver {
+        final List<String> changes = new ArrayList<>();
+
+        Changes(ObjectAdapter adapter) {
+            adapter.registerObserver(this);
+        }
+
+        @Override
+        public void onChanged() {
+            changes.add("all");
+        }
+
+        @Override
+        public void onItemRangeChanged(int positionStart, int itemCount, Object payload) {
+            changes.add((payload == VideoGroupObjectAdapter.PAYLOAD_MARKS ? "marks " : "changed ") + positionStart);
+        }
+    }
+
+    /**
+     * A group whose videos the filters look at, of the Home section
+     */
+    private static VideoGroup filteredGroup(Video... videos) {
+        GlobalPreferences.instance(RuntimeEnvironment.getApplication());
+        VideoGroup group = VideoGroup.from(new BrowseSection(MediaGroup.TYPE_HOME, "Home", BrowseSection.TYPE_GRID, 0));
+
+        for (Video video : videos) {
+            group.add(video);
+        }
+
+        return group;
+    }
+
+    private static Video video(String id, String author) {
+        Video video = video(id);
+        video.title = "Video " + id;
+        video.author = author;
+        return video;
     }
 
     private static Video video(String id) {

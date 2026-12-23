@@ -1065,6 +1065,7 @@
   <string name="sony_frame_drop_fix_desc">Sony TV-სა და სხვა ზოგიერთ მოწყობილობაზე შეფერხებების გამოსწორება. შენიშვნა: აუდიო სინქრონიზაციასთან დაკავშირებული შესაძლო პრობლემები. </string>
   <string name="audio_language">აუდიოს ენა</string>
   <string name="audio_voice_boost">ხმის გაძლიერება</string>
+  <string name="video_ai_upscaled">AI-ით გადიდებული</string>
   <string name="old_home_look">მთავარი განყოფილების ძველი სახე</string>
   <string name="old_channel_look">არხის გვერდის ძველი სახე</string>
   <string name="hide_shorts_everywhere">shorts-ის ყველგან დამალვა</string>

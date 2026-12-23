@@ -41,6 +41,7 @@ import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
 import io.reactivex.Observable;
 import io.reactivex.Scheduler;
 import io.reactivex.android.schedulers.AndroidSchedulers;
+import io.reactivex.disposables.CompositeDisposable;
 import io.reactivex.disposables.Disposable;
 
 import java.util.List;
@@ -232,8 +233,10 @@ public class MediaServiceManager implements OnAccountChange {
     /**
      * @param isShown the rows are shown (see loadChannelPresenter): the page of a playlist with the Videos/Shorts toggle tells its shorts,
      *                which waits for YouTube's answers (see ContentService.markShortsObserve). Not for a look-up of the playlist's id.
+     * @param lateLookups what AiSList still looks up for the rows (see HiddenVideoResolver.resolveGroups)
      */
-    private void loadChannelRows(Video item, OnMediaGroupList onMediaGroupList, OnError onError, OnComplete onComplete, boolean isShown) {
+    private void loadChannelRows(Video item, OnMediaGroupList onMediaGroupList, OnError onError, OnComplete onComplete, boolean isShown,
+                                 CompositeDisposable lateLookups) {
         if (item == null) {
             return;
         }
@@ -252,7 +255,7 @@ public class MediaServiceManager implements OnAccountChange {
         }
 
         // The rows are built without sidebar section (see ChannelPresenter, ChannelUploadsPresenter)
-        mRowsAction = HiddenVideoResolver.resolveGroups(GlobalPreferences.context(), observable, null)
+        mRowsAction = HiddenVideoResolver.resolveGroups(GlobalPreferences.context(), observable, null, lateLookups)
                 .subscribe(
                         onMediaGroupList::onMediaGroupList,
                         error -> {
@@ -270,12 +273,19 @@ public class MediaServiceManager implements OnAccountChange {
     }
 
     public void loadChannelPlaylist(Video item, OnMediaGroup callback) {
+        CompositeDisposable lateLookups = new CompositeDisposable();
+
         loadChannelRows(
                 item,
-                mediaGroupList -> callback.onMediaGroup(mediaGroupList.get(0)),
+                mediaGroupList -> {
+                    // Its cards aren't shown
+                    lateLookups.dispose();
+                    callback.onMediaGroup(mediaGroupList.get(0));
+                },
                 null,
                 null,
-                false
+                false,
+                lateLookups
         );
     }
 
@@ -710,6 +720,7 @@ public class MediaServiceManager implements OnAccountChange {
         LoadingManager.showLoading(context, true);
 
         AtomicInteger atomicIndex = new AtomicInteger(-1);
+        CompositeDisposable lateLookups = new CompositeDisposable();
 
         MediaServiceManager.instance().loadChannelRows(item, groups -> {
             LoadingManager.showLoading(context, false);
@@ -725,6 +736,7 @@ public class MediaServiceManager implements OnAccountChange {
                 if (atomicIndex.incrementAndGet() == 0) {
                     ChannelUploadsPresenter.instance(context).clear();
                     ChannelUploadsPresenter.instance(context).setChannel(item);
+                    ChannelUploadsPresenter.instance(context).addLateLookups(lateLookups);
                 }
                 // NOTE: Crashes RecycleView IndexOutOfBoundsException when doing add immediately after clear
                 Utils.postDelayed(() -> ChannelUploadsPresenter.instance(context).update(firstGroup), 100);
@@ -732,13 +744,14 @@ public class MediaServiceManager implements OnAccountChange {
                 if (atomicIndex.incrementAndGet() == 0) {
                     ChannelPresenter.instance(context).clear();
                     ChannelPresenter.instance(context).setChannel(item);
+                    ChannelPresenter.instance(context).addLateLookups(lateLookups);
                 }
                 // NOTE: Crashes RecycleView IndexOutOfBoundsException when doing add immediately after clear
                 Utils.postDelayed(() -> ChannelPresenter.instance(context).updateRows(groups), 100);
             } else {
                 MessageHelpers.showMessage(context, "Unknown type of channel");
             }
-        }, error -> LoadingManager.showLoading(context, false), () -> LoadingManager.showLoading(context, false), true);
+        }, error -> LoadingManager.showLoading(context, false), () -> LoadingManager.showLoading(context, false), true, lateLookups);
     }
 
     private void setHistoryBroken(boolean isBroken) {

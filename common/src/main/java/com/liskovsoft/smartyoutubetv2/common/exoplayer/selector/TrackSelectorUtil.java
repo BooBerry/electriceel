@@ -1,9 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.common.exoplayer.selector;
 
 import android.media.MediaCodecInfo.CodecProfileLevel;
-import android.net.Uri;
 import android.text.TextUtils;
-import android.util.Base64;
 import android.util.Pair;
 
 import androidx.annotation.Nullable;
@@ -14,14 +12,11 @@ import com.google.android.exoplayer2.Player;
 import com.google.android.exoplayer2.mediacodec.MediaCodecInfo;
 import com.google.android.exoplayer2.mediacodec.MediaCodecUtil;
 import com.google.android.exoplayer2.mediacodec.MediaCodecUtil.DecoderQueryException;
-import com.google.android.exoplayer2.source.sabr.parser.models.SabrFormatMetadata;
 import com.google.android.exoplayer2.util.MimeTypes;
 import com.liskovsoft.sharedutils.helpers.DeviceHelpers;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.SubtitleTrack;
 
-import java.nio.charset.StandardCharsets;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -49,11 +44,10 @@ public class TrackSelectorUtil {
     private static final HashMap<Integer, Integer> mResolutionMap = new HashMap<>();
     // Unicode chars: https://symbl.cc/en/search/?q=mark
     public static final String HIGH_BITRATE_MARK = "\uD83D\uDC8E"; // diamond
-    /**
-     * FIX (fork): YouTube's AI upscale (see #isSuperResolution)
-     */
-    public static final String SUPER_RESOLUTION_MARK = "AI";
+    private static final String[] PREMIUM_ITAGS = {"356", "712", "721"}; // see isHighBitrateITag
+    private static final String PREMIUM_LABEL = "Premium";
     private static String sVoiceBoostMark = "";
+    private static String sUpscaledMark = "";
 
     // Try to amplify resolution of aspect ratios that differ from 16:9
     static {
@@ -80,7 +74,7 @@ public class TrackSelectorUtil {
         String trackName;
         if (MimeTypes.isVideo(format.sampleMimeType)) {
             trackName = joinWithSeparator(buildResolutionShortString(format), buildFPSString(format), buildBitrateString(format),
-                    extractCodec(format), buildHDRString(format), buildHighBitrateMark(format), buildSuperResolutionMark(format));
+                    extractCodec(format), buildHDRString(format), buildHighBitrateMark(format), buildUpscaledMark(format));
         } else if (MimeTypes.isAudio(format.sampleMimeType)) {
             trackName = joinWithSeparator(buildLanguageString(format), buildAudioPropertyString(format), buildBitrateString(format),
                     extractCodec(format), buildChannels(format), buildDrcMark(format), buildVbMark(format));
@@ -110,8 +104,9 @@ public class TrackSelectorUtil {
     }
 
     /**
-     * FIX (fork): also YouTube's own Premium formats in DASH and SABR (see #isHighBitrateITag), and a SABR one by its quality label
-     * ("1080p Premium"), not only the HLS one merged in ("15")
+     * 1080p Premium. Over DASH and SABR by YouTube's quality label ("1080p Premium", "1080p60 Premium"), the format's label in both
+     * manifest parsers, or by the itag (see #isHighBitrateITag). An HLS variant has neither: its id is its position in the playlist,
+     * "15" for the Premium one.
      */
     public static boolean isHighBitrateFormat(Format format) {
         if (format == null) {
@@ -119,160 +114,14 @@ public class TrackSelectorUtil {
         }
 
         return Helpers.equalsAny(format.id, "15") || isHighBitrateITag(format.id)
-                || (format.label != null && format.label.contains("Premium"));
+                || (format.label != null && format.label.contains(PREMIUM_LABEL));
     }
 
     /**
-     * Premium (enhanced bitrate) itags: 356 VP9, 712 AV1. Copies of them too ("-drc", "-vb", see #getITag).
+     * FIX (fork): YouTube's own Premium formats: 356 (VP9), 721 and 712 (AV1). Copies of them too ("-drc", "-vb", see #getITag).
      */
     public static boolean isHighBitrateITag(@Nullable String id) {
-        return Helpers.equalsAny(getITag(id), "356", "712");
-    }
-
-    /**
-     * FIX (fork): YouTube's AI upscale of a lower resolution, in the formats list
-     */
-    public static String buildSuperResolutionMark(Format format) {
-        return isSuperResolution(format) ? SUPER_RESOLUTION_MARK : "";
-    }
-
-    /**
-     * FIX (fork): YouTube's AI upscale of a lower resolution ("super resolution"): its xtags hold sr=1. Of SABR formats, which carry
-     * their xtags (see SabrFormatMetadata); a DASH one's are left in the MPD builder.
-     */
-    public static boolean isSuperResolution(@Nullable Format format) {
-        if (format == null || format.metadata == null) {
-            return false;
-        }
-
-        for (int i = 0; i < format.metadata.length(); i++) {
-            if (format.metadata.get(i) instanceof SabrFormatMetadata) {
-                return isSuperResolution(((SabrFormatMetadata) format.metadata.get(i)).xTags);
-            }
-        }
-
-        return false;
-    }
-
-    /**
-     * The xtags as the player response has them, base64 of a protobuf of key/value pairs (e.g. "CgcKAnNyEgEx", sr=1), or as a stream
-     * url's xtags parameter has them ("sr=1", url-encoded)
-     */
-    @VisibleForTesting
-    static boolean isSuperResolution(@Nullable String xTags) {
-        if (TextUtils.isEmpty(xTags)) {
-            return false;
-        }
-
-        for (String pair : Uri.decode(xTags).split("[;&:]")) {
-            if ("sr=1".equals(pair.trim())) {
-                return true;
-            }
-        }
-
-        return hasXTag(xTags, Base64.DEFAULT) || hasXTag(xTags, Base64.URL_SAFE);
-    }
-
-    private static boolean hasXTag(String xTags, int base64Flags) {
-        try {
-            return hasXTag(Base64.decode(xTags, base64Flags), "sr", "1");
-        } catch (RuntimeException e) {
-            return false; // not base64 of this alphabet, or not the protobuf
-        }
-    }
-
-    /**
-     * message { repeated Pair pairs = 1; } Pair { string key = 1; string value = 2; }
-     */
-    private static boolean hasXTag(byte[] data, String key, String value) {
-        int[] pos = {0};
-
-        while (pos[0] < data.length) {
-            long tag = readVarint(data, pos);
-
-            if (tag == ((1 << 3) | 2)) {
-                int length = (int) readVarint(data, pos);
-                byte[] pair = Arrays.copyOfRange(data, pos[0], checkedEnd(data, pos[0], length));
-                pos[0] += length;
-
-                String[] keyValue = readPair(pair);
-
-                if (key.equals(keyValue[0]) && value.equals(keyValue[1])) {
-                    return true;
-                }
-            } else {
-                skipField(data, pos, (int) (tag & 7));
-            }
-        }
-
-        return false;
-    }
-
-    private static String[] readPair(byte[] data) {
-        String[] result = new String[2];
-        int[] pos = {0};
-
-        while (pos[0] < data.length) {
-            long tag = readVarint(data, pos);
-            int field = (int) (tag >>> 3);
-
-            if ((tag & 7) == 2 && (field == 1 || field == 2)) {
-                int length = (int) readVarint(data, pos);
-                result[field - 1] = new String(data, pos[0], checkedEnd(data, pos[0], length) - pos[0], StandardCharsets.UTF_8);
-                pos[0] += length;
-            } else {
-                skipField(data, pos, (int) (tag & 7));
-            }
-        }
-
-        return result;
-    }
-
-    private static void skipField(byte[] data, int[] pos, int wireType) {
-        switch (wireType) {
-            case 0:
-                readVarint(data, pos);
-                break;
-            case 1:
-                pos[0] = checkedEnd(data, pos[0], 8);
-                break;
-            case 2:
-                int length = (int) readVarint(data, pos);
-                pos[0] = checkedEnd(data, pos[0], length);
-                break;
-            case 5:
-                pos[0] = checkedEnd(data, pos[0], 4);
-                break;
-            default:
-                throw new IllegalArgumentException("Wire type " + wireType);
-        }
-    }
-
-    private static long readVarint(byte[] data, int[] pos) {
-        long result = 0;
-
-        for (int shift = 0; shift < 64; shift += 7) {
-            if (pos[0] >= data.length) {
-                throw new IllegalArgumentException("Truncated varint");
-            }
-
-            byte b = data[pos[0]++];
-            result |= (long) (b & 0x7F) << shift;
-
-            if ((b & 0x80) == 0) {
-                return result;
-            }
-        }
-
-        throw new IllegalArgumentException("Malformed varint");
-    }
-
-    private static int checkedEnd(byte[] data, int start, int length) {
-        if (length < 0 || start + length > data.length) {
-            throw new IllegalArgumentException("Truncated field");
-        }
-
-        return start + length;
+        return Helpers.equalsAny(getITag(id), PREMIUM_ITAGS);
     }
 
     public static boolean isHlsFormat(Format format) {
@@ -377,7 +226,7 @@ public class TrackSelectorUtil {
         // webm hdr range: 330-337
         // mp4 hdr range: 694-701
 
-        int parsed = Helpers.parseInt(id);
+        int parsed = Helpers.parseInt(getITag(id));
 
         return (parsed >= 330 && parsed <= 337) || (parsed >= 694 && parsed <=701);
     }
@@ -481,8 +330,42 @@ public class TrackSelectorUtil {
     }
 
     /**
-     * Copies of the same itag: original, DRC or voice boost.<br/>
-     * SABR copies share the id. The MPD builder adds "-vb" and "-drc" to it.
+     * As the voice boost mark, a word of the string resources
+     */
+    public static void setUpscaledMark(String mark) {
+        sUpscaledMark = mark != null ? mark : "";
+    }
+
+    public static String buildUpscaledMark(Format format) {
+        return isSr(format) ? sUpscaledMark : "";
+    }
+
+    /**
+     * Upscaled by YouTube's servers from a lower resolution ("super resolution"), e.g. the 1080p of a video uploaded in 720p.<br/>
+     * The parsers set {@link Format#isSr}. A manifest built by the MPD builder marks it with "-sr" in the id.
+     */
+    public static boolean isSr(Format format) {
+        return format != null && (format.isSr || (format.id != null && format.id.endsWith("-sr")));
+    }
+
+    /**
+     * An upscaled video has no more detail than the real format it's made from. It's only wanted when the origin is upscaled too: the
+     * user picked one.
+     */
+    public static boolean isUnwantedSr(Format origin, Format format) {
+        return isSr(format) && !isSr(origin);
+    }
+
+    /**
+     * A copy the origin doesn't ask for: voice boost or upscaled
+     */
+    public static boolean isUnwantedVariant(Format origin, Format format) {
+        return isUnwantedVb(origin, format) || isUnwantedSr(origin, format);
+    }
+
+    /**
+     * Copies of the same itag: original, DRC or voice boost, or a video's real and upscaled ones.<br/>
+     * The parsers' copies share the id. The MPD builder adds "-sr", "-vb" and "-drc" to it.
      */
     public static boolean isSameITag(Format format1, Format format2) {
         if (format1 == null || format2 == null) {
@@ -499,7 +382,9 @@ public class TrackSelectorUtil {
 
         String result = id.endsWith("-drc") ? id.substring(0, id.length() - "-drc".length()) : id;
 
-        return result.endsWith("-vb") ? result.substring(0, result.length() - "-vb".length()) : result;
+        result = result.endsWith("-vb") ? result.substring(0, result.length() - "-vb".length()) : result;
+
+        return result.endsWith("-sr") ? result.substring(0, result.length() - "-sr".length()) : result;
     }
 
     /**

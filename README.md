@@ -25,9 +25,8 @@
 - Modern skin: the stats overlay's player button is "Stats for nerds" with a bug icon (outlined off, filled on), in place of "Developer options" and a bar chart
 - Modern skin: the auto frame rate button shows "AFR" in the frame of the HQ one (was an HD sign), struck out while the AFR is off
 - Try the next decoder when one fails: a video whose decoder can't start plays on the next one, usually the software decoder (Settings > Player > Developer options, off by default)
-- YouTube's AI-upscaled formats are marked "AI" in the video formats list, and Auto takes the real format over an upscaled one of the same resolution (SABR formats)
-- YouTube's own Premium formats (DASH and SABR) get the Premium mark, and the HLS Premium formats aren't merged in when the video already has them
-- Modern skin: card thumbnails are decoded at a few fixed sizes, so a shelf getting larger on focus reuses the cached image instead of storing a second copy
+- Auto takes the real format over YouTube's AI-upscaled one of the same resolution
+- The HLS Premium formats aren't merged in when the video already has YouTube's own (DASH and SABR)
 
 ## Screenshots
 ![The app collage 1](./images/collage14.png)

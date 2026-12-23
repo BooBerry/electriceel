@@ -114,8 +114,6 @@ public class ModernVideoCard extends LinearLayout implements HdrBadges.Listener,
     private final boolean mHybrid = ModernStyle.isHybrid();
     private float mProgress;
     private int mKind = KIND_VIDEO;
-    private int mDecodeWidth;
-    private int mDecodeHeight;
     private int mChannelSize;
     private int mTabWidth;
     private int mTabHeight;
@@ -130,6 +128,8 @@ public class ModernVideoCard extends LinearLayout implements HdrBadges.Listener,
     private EmbedPlayerView mPreviewPlayer;
     private final Runnable mStartPreview = this::startPreview;
     private final Runnable mPrefetch = this::prefetch;
+    @Nullable
+    private Runnable mOnThumbSized;
 
     public ModernVideoCard(Context context) {
         super(context);
@@ -288,17 +288,9 @@ public class ModernVideoCard extends LinearLayout implements HdrBadges.Listener,
         mVideo = video;
         mCheck.setVideo(video);
         mKind = kindOf(video);
-        // As the classic channel cards: the "AI" marker before the name of a listed channel
-        mTitle.setText(mKind == KIND_CHANNEL && video.aiMarkList != -1 ? VideoCardPresenter.addMark(getContext(), video.getTitle(),
-                R.string.aislist_mark, AiSListFilterData.instance(getContext()).getMarkColor(video.aiMarkList), false) : video.getTitle());
-
-        // As the classic cards: the second title shortened for a short, the markers of Hide or mark content before it
-        CardMetadata meta = CardMetadata.parse(VideoCardPresenter.getSecondTitle(video), video.descBadges);
-        mMeta = meta;
-        bindBadges();
+        bindTitle(video);
+        bindSecondTitle(video);
         applyTextPadding();
-        // The first line with the markers
-        applyTextState(isFocused(), true);
 
         // The badges of the classic cards: new content, live, else the duration. No "SHORTS" one: a short is known by its shape
         mDuration.setText(video.isShorts && !video.hasNewContent && !video.isLive ? video.badge
@@ -346,7 +338,7 @@ public class ModernVideoCard extends LinearLayout implements HdrBadges.Listener,
 
         List<String> labels = mBadgesShown ? meta.labels : Collections.<String>emptyList();
 
-        mHasHdrBadge = mBadgesShown && mHdrBadgeShown && HdrBadges.isHdrShown(getContext(), mVideo.videoId);
+        mHasHdrBadge = isHdrBadgeWanted();
 
         if (mHasHdrBadge && !labels.contains(HdrBadges.LABEL)) {
             labels = new ArrayList<>(labels);
@@ -356,6 +348,10 @@ public class ModernVideoCard extends LinearLayout implements HdrBadges.Listener,
         bindLabels(labels);
         setTextOrHide(mLine2, meta.line2);
         mLine2Container.setVisibility(labels.isEmpty() && meta.line2 == null ? View.GONE : View.VISIBLE);
+    }
+
+    private boolean isHdrBadgeWanted() {
+        return mBadgesShown && mHdrBadgeShown && mVideo != null && HdrBadges.isHdrShown(getContext(), mVideo.videoId);
     }
 
     /**
@@ -376,7 +372,7 @@ public class ModernVideoCard extends LinearLayout implements HdrBadges.Listener,
         if (mVideo != null && videoId.equals(mVideo.videoId) && mHdrBadgeShown && mBadgesShown) {
             bindBadges();
             applyTextPadding();
-            applyTextState(isFocused(), false);
+            applyTextState(isFocused(), true); // line 2 is set again: its markers too
         }
     }
 
@@ -393,7 +389,7 @@ public class ModernVideoCard extends LinearLayout implements HdrBadges.Listener,
         HdrBadges.addListener(this);
 
         // FIX (fork): told while the card was off the screen, and it's back without a bind (a cached one)
-        if (mHdrBadgeShown && !mHasHdrBadge && mVideo != null && HdrBadges.isHdrShown(getContext(), mVideo.videoId)) {
+        if (!mHasHdrBadge && isHdrBadgeWanted()) {
             onHdrTold(mVideo.videoId);
         }
     }
@@ -413,6 +409,44 @@ public class ModernVideoCard extends LinearLayout implements HdrBadges.Listener,
         for (int i = 0; i < mLabels.size(); i++) {
             setTextOrHide(mLabels.get(i), i < labels.size() ? labels.get(i) : null);
         }
+    }
+
+    /**
+     * The markers alone changed, e.g. AiSList's one that comes after the card (see AiSListLookups): the text that has them is set again,
+     * in its place. The title that scrolls and the preview that plays on the focused card go on.
+     */
+    void bindMarks(Video video) {
+        mVideo = video;
+
+        // It has no markers
+        if (mKind == KIND_TAB) {
+            return;
+        }
+
+        if (mKind == KIND_CHANNEL) {
+            bindTitle(video);
+        }
+
+        bindSecondTitle(video);
+    }
+
+    /**
+     * As the classic channel cards: the "AI" marker before the name of a listed channel
+     */
+    private void bindTitle(Video video) {
+        mTitle.setText(mKind == KIND_CHANNEL && video.aiMarkList != -1 ? VideoCardPresenter.addMark(getContext(), video.getTitle(),
+                R.string.aislist_mark, AiSListFilterData.instance(getContext()).getMarkColor(video.aiMarkList), false) : video.getTitle());
+    }
+
+    /**
+     * As the classic cards: the second title shortened for a short, the markers of Hide or mark content before it
+     */
+    private void bindSecondTitle(Video video) {
+        CardMetadata meta = CardMetadata.parse(VideoCardPresenter.getSecondTitle(video), video.descBadges);
+        mMeta = meta;
+        bindBadges();
+        // The line with the markers
+        applyTextState(isFocused(), true);
     }
 
     /**
@@ -445,17 +479,6 @@ public class ModernVideoCard extends LinearLayout implements HdrBadges.Listener,
      * Card size depends on the focus state of its shelf. Channels and tabs keep a fixed size.
      */
     public void setThumbSize(int width, int height) {
-        setThumbSize(width, height, width, height);
-    }
-
-    /**
-     * FIX (fork): its image decoded at a size of its own (see #getThumbDecodeSize): a shelf's cards at the enlarged size the focus
-     * gives them, focused or not, so the shelf's images are decoded and cached once
-     */
-    public void setThumbSize(int width, int height, int decodeWidth, int decodeHeight) {
-        mDecodeWidth = decodeWidth;
-        mDecodeHeight = decodeHeight;
-
         if (mKind == KIND_CHANNEL) {
             width = mChannelSize;
             height = mChannelSize;
@@ -469,6 +492,17 @@ public class ModernVideoCard extends LinearLayout implements HdrBadges.Listener,
         setSize(mLine1, width, -1);
         setSize(mLine2Container, width, -1);
         updateResumeProgress();
+
+        if (mOnThumbSized != null) {
+            mOnThumbSized.run();
+        }
+    }
+
+    /**
+     * Runs each time the host sized the card (see {@link #setThumbSize}), also to the size it had: its image is loaded at that size
+     */
+    void setOnThumbSized(Runnable onThumbSized) {
+        mOnThumbSized = onThumbSized;
     }
 
     private int titleLines() {
@@ -529,22 +563,12 @@ public class ModernVideoCard extends LinearLayout implements HdrBadges.Listener,
         }
     }
 
-    public int getThumbHeight() {
-        return mThumbFrame.getLayoutParams().height;
+    int getThumbWidth() {
+        return mThumbFrame.getLayoutParams().width;
     }
 
-    /**
-     * FIX (fork): the size its image is decoded at (see BucketImageViewTarget): the one its host gave for it (see #setThumbSize), but
-     * a channel's and a tab's fixed size. Null when the host gave none: the image view's.
-     */
-    @Nullable
-    public int[] getThumbDecodeSize() {
-        if (mKind == KIND_CHANNEL || mKind == KIND_TAB) {
-            ViewGroup.LayoutParams params = mThumbFrame.getLayoutParams();
-            return params.width > 0 && params.height > 0 ? new int[] {params.width, params.height} : null;
-        }
-
-        return mDecodeWidth > 0 && mDecodeHeight > 0 ? new int[] {mDecodeWidth, mDecodeHeight} : null;
+    public int getThumbHeight() {
+        return mThumbFrame.getLayoutParams().height;
     }
 
     @Override
@@ -723,7 +747,19 @@ public class ModernVideoCard extends LinearLayout implements HdrBadges.Listener,
         // Without the box the markers have one shade: set once
         if (mVideo != null && mMeta != null && (box || bound)) {
             CharSequence marks = VideoCardPresenter.getMarks(getContext(), mVideo, lightBox);
-            setTextOrHide(mLine1, withMarks(box ? readable(marks, focused ? mBoxFocusedColor : mBoxColor) : marks, mMeta.line1));
+
+            if (box) {
+                marks = readable(marks, focused ? mBoxFocusedColor : mBoxColor);
+            }
+
+            // Without a first line (e.g. the views of a short alone) they go before the second, not on a line of their own: a marker that
+            // comes after the card moves no line
+            boolean isOnLine2 = mMeta.line1 == null && mMeta.line2 != null;
+            setTextOrHide(mLine1, isOnLine2 ? null : withMarks(marks, mMeta.line1));
+
+            if (isOnLine2) {
+                mLine2.setText(withMarks(marks, mMeta.line2));
+            }
         }
     }
 

@@ -1066,6 +1066,7 @@
     <string name="sony_frame_drop_fix_desc">Sony TV və bəzi digər cihazlarda gecikmələri aradan qaldırır. Qeyd: audio sinxronizasiyasında mümkün problemlər ola bilər.</string>
     <string name="audio_language">Audio dili</string>
     <string name="audio_voice_boost">Nitq gücləndirmə</string>
+    <string name="video_ai_upscaled">Sİ ilə böyüdülüb</string>
     <string name="old_home_look">Əsas səhifənin köhnə görünüşü</string>
     <string name="old_channel_look">Kanal səhifəsinin köhnə görünüşü</string>
     <string name="hide_shorts_everywhere">Shorts-ları hər yerdə gizlət</string>

@@ -6,7 +6,6 @@ import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
-import android.util.Pair;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -53,9 +52,12 @@ public class ModernCardPresenter extends LongClickPresenter {
     private boolean mTitleAutoScroll;
     private boolean mRoundedCorners;
     private CardHold mHold;
-    // The image a card shows: the url asked for, and the one it came from (the original, when that one failed)
-    private final Map<View, Pair<String, String>> mShownImages = new WeakHashMap<>();
+    // The image of each bound card, but one that failed for good
+    private final Map<View, CardImage> mImages = new WeakHashMap<>();
 
+    /**
+     * For a host that sizes each card it binds (see {@link ModernVideoCard#setThumbSize}): the image is loaded then, not before
+     */
     public ModernCardPresenter() {
         this(0, 0);
     }
@@ -95,6 +97,8 @@ public class ModernCardPresenter extends LongClickPresenter {
                     context.getResources().getDimensionPixelSize(mThumbHeightResId));
         }
 
+        card.setOnThumbSized(() -> onThumbSized(card));
+
         return new ViewHolder(card);
     }
 
@@ -119,14 +123,8 @@ public class ModernCardPresenter extends LongClickPresenter {
                 mHold.drop(card);
             }
 
-            mShownImages.remove(card);
+            mImages.remove(card);
             Glide.with(context.getApplicationContext()).clear(card.getThumbView());
-            return;
-        }
-
-        Activity activity = Utils.findActivity(context);
-
-        if (activity != null && activity.isDestroyed()) {
             return;
         }
 
@@ -134,36 +132,82 @@ public class ModernCardPresenter extends LongClickPresenter {
 
         // Bound again in place (e.g. synced, DeArrow): the image it shows stays, rather than blinking while it's loaded again
         if (isImageShown(card, imageUrl)) {
+            mImages.get(card).video = video;
+        } else {
+            mImages.put(card, new CardImage(video, imageUrl));
+        }
+
+        // Its size is fixed. Else its host sizes it next: a recycled card still has the size of the shelf it comes from.
+        if (mWidthResId != 0) {
+            onThumbSized(card);
+        }
+    }
+
+    /**
+     * As the classic cards (see VideoCardPresenter): its marks alone changed, the rest of the card stays as it is
+     */
+    @Override
+    public void onBindViewHolder(ViewHolder viewHolder, Object item, List<Object> payloads) {
+        if (VideoCardPresenter.isMarksOnly(payloads)) {
+            ((ModernVideoCard) viewHolder.view).bindMarks((Video) item);
+        } else {
+            super.onBindViewHolder(viewHolder, item, payloads);
+        }
+    }
+
+    /**
+     * The card has the size of its shelf or grid: its image is loaded for it. The one it shows is loaded again when it's too small for
+     * the new size (its shelf took the focus) or has another shape, and stays till the new one is in.
+     */
+    private void onThumbSized(ModernVideoCard card) {
+        CardImage image = mImages.get(card);
+
+        // None (e.g. a tab), or it failed
+        if (image == null) {
             return;
         }
 
-        loadImage(card, video, imageUrl, false);
+        if (image.size == null) {
+            loadImage(card, image, false);
+        } else if (image.isShown && !image.size.covers(sizeOf(card))) {
+            loadImage(card, image, true);
+        }
+        // Else it's good, or still loading: checked again when it's in (see ImageListener)
+    }
+
+    private static ThumbSize sizeOf(ModernVideoCard card) {
+        return ThumbSize.of(card.getThumbWidth(), card.getThumbHeight());
     }
 
     /**
      * Its image changed at its url (see ImageRefresh): the new one, in place of the one it shows, which stays till it's in
      */
-    private void refreshImage(ModernVideoCard card, Video video, String imageUrl) {
-        Activity activity = Utils.findActivity(card.getContext());
-
-        // Not a card recycled for another video, nor one of a closed screen
-        if (!isImageShown(card, imageUrl) || (activity != null && activity.isDestroyed())) {
-            return;
+    private void refreshImage(ModernVideoCard card, String imageUrl) {
+        // Not a card recycled for another video
+        if (isImageShown(card, imageUrl)) {
+            loadImage(card, mImages.get(card), true);
         }
-
-        loadImage(card, video, imageUrl, true);
     }
 
     /**
      * @param keepShown the image the card shows stays till the new one is in
      */
-    private void loadImage(ModernVideoCard card, Video video, String imageUrl, boolean keepShown) {
+    private void loadImage(ModernVideoCard card, CardImage image, boolean keepShown) {
         Context context = card.getContext();
+        Activity activity = Utils.findActivity(context);
+
+        // Not one of a closed screen
+        if (activity != null && activity.isDestroyed()) {
+            return;
+        }
+
         // The card clips the thumbnail with its outline (API 21+): no costly bitmap rounding per image
         // Electric Eel's min SDK is 24: the outline is always there
         Transformation<Bitmap> shape = new CenterCrop();
+        // Never the size the view has: it isn't laid out yet
+        ThumbSize size = sizeOf(card);
 
-        mShownImages.remove(card);
+        image.size = size;
 
         // A new or recycled card has no image (see onUnbindViewHolder). One bound again in place has it, so it isn't hidden.
         boolean isHeld = mHold != null && card.getThumbView().getDrawable() == null;
@@ -173,7 +217,7 @@ public class ModernCardPresenter extends LongClickPresenter {
         }
 
         // As the classic cards: each failed url falls back to the next one (a dead one is skipped from then on), the last to none
-        List<String> urls = VideoCardPresenter.getImageUrls().get(imageUrl, video.cardImageUrl, video.videoId);
+        List<String> urls = VideoCardPresenter.getImageUrls().get(image.url, image.video.cardImageUrl, image.video.videoId);
         Drawable shownImage = keepShown && !isHeld ? ViewUtil.copyOfImage(card.getThumbView()) : null;
         // Network loads fade in, memory cache hits show at once. A held card shows complete, with the others (see CardHold): a fade
         // would still be running when they show.
@@ -190,11 +234,12 @@ public class ModernCardPresenter extends LongClickPresenter {
             request = Glide.with(context)
                     .load(url)
                     .placeholder(shownImage)
+                    .override(size.width, size.height)
                     .transform(shape)
                     .transition(transition)
                     .diskCacheStrategy(DiskCacheStrategy.ALL)
                     .signature(ImageRefresh.getSignature(version))
-                    .listener(new ImageListener(card, video, imageUrl, version, isHeld, fallback == null));
+                    .listener(new ImageListener(card, version, fallback == null));
 
             if (card.getKind() == ModernVideoCard.KIND_PLAYLIST) {
                 request = request.addListener(new StackColorListener(card));
@@ -205,58 +250,51 @@ public class ModernCardPresenter extends LongClickPresenter {
             }
         }
 
-        // At the size the host gives the card's image, in a bucket (see BucketImageViewTarget)
-        request.into(new BucketImageViewTarget(card.getThumbView(), card::getThumbDecodeSize));
-    }
-
-    // FIX (fork): the widths thumbnails are decoded at, rounded up to
-    private static final int[] SIZE_BUCKETS = {360, 720, 1080, 1440, 1920, 2560};
-
-    /**
-     * FIX (fork): the size a thumbnail is decoded at, the card's rounded up to a bucket (its shape kept): one cached copy of an image,
-     * whether its card was in the focused shelf (enlarged) or not, not one per card size. Wider than the largest bucket: the view's
-     * own. Null when the view's size isn't known: as measured.
-     */
-    @Nullable
-    static int[] bucketSize(int width, int height) {
-        if (width <= 0 || height <= 0) {
-            return null;
-        }
-
-        for (int bucket : SIZE_BUCKETS) {
-            if (width <= bucket) {
-                return new int[] {bucket, Math.max(1, Math.round(bucket * (float) height / width))};
-            }
-        }
-
-        return new int[] {width, height};
+        request.into(card.getThumbView());
     }
 
     private boolean isImageShown(ModernVideoCard card, String imageUrl) {
-        Pair<String, String> shown = mShownImages.get(card);
+        CardImage image = mImages.get(card);
 
-        return imageUrl != null && shown != null && card.getThumbView().getDrawable() != null &&
-                (imageUrl.equals(shown.first) || imageUrl.equals(shown.second));
+        return imageUrl != null && image != null && image.isShown && card.getThumbView().getDrawable() != null &&
+                (imageUrl.equals(image.url) || imageUrl.equals(image.loadedUrl));
+    }
+
+    /**
+     * The image of a bound card
+     */
+    private static final class CardImage {
+        Video video;
+        // The one asked for
+        final String url;
+        // The one it came from: the original, when the one asked for failed
+        @Nullable
+        String loadedUrl;
+        // It's loaded at, or being loaded at. None: it waits for the size of the card.
+        @Nullable
+        ThumbSize size;
+        // Also while it's loaded again (it stays till the new one is in)
+        boolean isShown;
+
+        CardImage(Video video, String url) {
+            this.video = video;
+            this.url = url;
+        }
     }
 
     /**
      * Notes the image the card shows, and shows the held card when it's in. Only the failure of the last url counts. The image shown
-     * is checked (see ImageRefresh).
+     * is checked (see ImageRefresh).<br/>
+     * By the card, not by the load it's made for: Glide goes on with a load that's the same as the new one, listeners included.
      */
     private final class ImageListener implements RequestListener<Drawable> {
         private final ModernVideoCard mCard;
-        private final Video mVideo;
-        private final String mImageUrl;
         private final long mVersion;
-        private final boolean mIsHeld;
         private final boolean mIsLast;
 
-        ImageListener(ModernVideoCard card, Video video, String imageUrl, long version, boolean isHeld, boolean isLast) {
+        ImageListener(ModernVideoCard card, long version, boolean isLast) {
             mCard = card;
-            mVideo = video;
-            mImageUrl = imageUrl;
             mVersion = version;
-            mIsHeld = isHeld;
             mIsLast = isLast;
         }
 
@@ -266,8 +304,9 @@ public class ModernCardPresenter extends LongClickPresenter {
                 VideoCardPresenter.getImageUrls().setMissing((String) model);
             }
 
-            if (mIsLast && mIsHeld) {
-                mHold.ready(mCard);
+            if (mIsLast) {
+                mImages.remove(mCard);
+                showHeldCard();
             }
 
             return false;
@@ -275,15 +314,28 @@ public class ModernCardPresenter extends LongClickPresenter {
 
         @Override
         public boolean onResourceReady(Drawable resource, Object model, Target<Drawable> target, DataSource dataSource, boolean isFirstResource) {
-            mShownImages.put(mCard, new Pair<>(mImageUrl, model instanceof String ? (String) model : null));
+            CardImage image = mImages.get(mCard);
 
-            if (mIsHeld) {
-                mHold.ready(mCard);
+            if (image != null) {
+                image.isShown = true;
+                image.loadedUrl = model instanceof String ? (String) model : null;
+                ImageRefresh.onShown(mCard.getContext(), model, mVersion, dataSource, () -> refreshImage(mCard, image.url));
+
+                // Sized again while it loaded (e.g. its shelf took the focus). Posted: no load can start in Glide's callback.
+                if (image.size != null && !image.size.covers(sizeOf(mCard))) {
+                    mCard.post(() -> onThumbSized(mCard));
+                }
             }
 
-            ImageRefresh.onShown(mCard.getContext(), model, mVersion, dataSource, () -> refreshImage(mCard, mVideo, mImageUrl));
+            showHeldCard();
 
             return false;
+        }
+
+        private void showHeldCard() {
+            if (mHold != null) {
+                mHold.ready(mCard);
+            }
         }
     }
 
@@ -328,7 +380,7 @@ public class ModernCardPresenter extends LongClickPresenter {
             mHold.drop(card);
         }
 
-        mShownImages.remove(card);
+        mImages.remove(card);
         Glide.with(card.getContext().getApplicationContext()).clear(card.getThumbView());
         card.getThumbView().setImageDrawable(null);
     }
