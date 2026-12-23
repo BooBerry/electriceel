@@ -388,8 +388,8 @@ public class ModernVideoCard extends LinearLayout implements HdrBadges.Listener,
         super.onAttachedToWindow();
         HdrBadges.addListener(this);
 
-        // FIX (fork): told while the card was off the screen, and it's back without a bind (a cached one)
-        if (!mHasHdrBadge && isHdrBadgeWanted()) {
+        // FIX (fork): told while the card was off the screen, or the display changed (HDR to SDR, or back), and it's back without a bind
+        if (mVideo != null && mHasHdrBadge != isHdrBadgeWanted()) {
             onHdrTold(mVideo.videoId);
         }
     }

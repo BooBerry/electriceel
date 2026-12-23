@@ -20,12 +20,16 @@ import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import io.reactivex.Observable;
+import io.reactivex.subjects.AsyncSubject;
 
 /**
  * Removes videos from History: Remove from history (see VideoMenuPresenter) and Remove several from history (see
@@ -35,6 +39,9 @@ public final class HistoryRemover {
     private static final String TAG = HistoryRemover.class.getSimpleName();
     // The ones YouTube is asked about now: a button pressed twice before its menu is gone asks once. By reference, as the cards are.
     private static final Set<Video> sRemoving = Collections.newSetFromMap(new IdentityHashMap<>());
+    // YouTube's answer to come for each token it's asked about: the other card of a video (the account's, or the one watched here) has
+    // the same one, and waits for it
+    private static final Map<String, Observable<Answer>> sAnswers = new HashMap<>();
 
     public interface OnFinish {
         /**
@@ -45,6 +52,23 @@ public final class HistoryRemover {
 
     interface Service {
         Observable<List<String>> remove(List<String> tokens);
+    }
+
+    private static final class Answer {
+        final Set<String> removedTokens = new HashSet<>();
+        @Nullable
+        Throwable error;
+
+        Answer(Collection<String> removedTokens, @Nullable Throwable error) {
+            this.removedTokens.addAll(removedTokens);
+            this.error = error;
+        }
+
+        Answer add(Answer other) {
+            removedTokens.addAll(other.removedTokens);
+            error = error != null ? error : other.error;
+            return this;
+        }
     }
 
     private HistoryRemover() {
@@ -90,12 +114,53 @@ public final class HistoryRemover {
             return;
         }
 
-        RxHelper.execute(service.remove(tokens),
-                removedTokens -> finish(context, videos, getRemoved(videos, removedTokens), null, onFinish),
-                error -> {
-                    Log.e(TAG, "Remove from history error: %s", error.getMessage());
-                    finish(context, videos, getRemoved(videos, Collections.emptyList()), error, onFinish);
-                });
+        // FIX (fork): a token is asked about once: selected with the account's card, the one watched here sent it again
+        List<String> newTokens = new ArrayList<>();
+        Set<Observable<Answer>> answers = new LinkedHashSet<>();
+
+        for (String token : tokens) {
+            Observable<Answer> answer = sAnswers.get(token);
+
+            if (answer != null) {
+                answers.add(answer);
+            } else {
+                newTokens.add(token);
+            }
+        }
+
+        AsyncSubject<Answer> newAnswer = AsyncSubject.create();
+
+        if (!newTokens.isEmpty()) {
+            answers.add(newAnswer);
+
+            for (String token : newTokens) {
+                sAnswers.put(token, newAnswer);
+            }
+        }
+
+        RxHelper.execute(Observable.concat(answers).reduce(new Answer(Collections.emptyList(), null), Answer::add).toObservable(),
+                answer -> finish(context, videos, getRemoved(videos, answer.removedTokens), answer.error, onFinish),
+                error -> Log.e(TAG, "Remove from history error: %s", error.getMessage()));
+
+        if (!newTokens.isEmpty()) {
+            RxHelper.execute(service.remove(newTokens),
+                    removedTokens -> onAnswer(newTokens, newAnswer, new Answer(removedTokens, null)),
+                    error -> {
+                        Log.e(TAG, "Remove from history error: %s", error.getMessage());
+                        onAnswer(newTokens, newAnswer, new Answer(Collections.emptyList(), error));
+                    });
+        }
+    }
+
+    private static void onAnswer(List<String> tokens, AsyncSubject<Answer> subject, Answer answer) {
+        if (subject.hasComplete()) {
+            return;
+        }
+
+        // First: they can be tried again
+        sAnswers.keySet().removeAll(tokens);
+        subject.onNext(answer);
+        subject.onComplete();
     }
 
     private static void finish(Context context, List<Video> videos, List<Video> removed, @Nullable Throwable error, @Nullable OnFinish onFinish) {
@@ -128,7 +193,7 @@ public final class HistoryRemover {
      * What YouTube removes the videos by. A video watched here that the account's history hasn't got has none.
      */
     static List<String> getTokens(List<Video> videos) {
-        List<String> result = new ArrayList<>();
+        Set<String> result = new LinkedHashSet<>(); // two cards of a video have the same one
 
         for (Video video : videos) {
             String token = getToken(video);
@@ -138,7 +203,7 @@ public final class HistoryRemover {
             }
         }
 
-        return result;
+        return new ArrayList<>(result);
     }
 
     /**

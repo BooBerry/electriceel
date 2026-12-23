@@ -135,6 +135,53 @@ public class HistoryRemoverTest {
         }
     }
 
+    /**
+     * The account's card of a video and the one watched here, chosen together or one after the other: YouTube is asked once, and both
+     * go or stay by its answer
+     */
+    @Test
+    public void theTwoCardsOfAVideoAreAskedAboutOnce() {
+        Video account = video("a", "token-a");
+        Video local = video("a", "hide-from-subscriptions-a");
+        Video other = video("b", "token-b");
+        VideoGroup group = VideoGroup.from(new ArrayList<>(Arrays.asList(account, other)));
+        group.addLocal(local);
+        List<List<String>> requests = new ArrayList<>();
+        List<PublishSubject<List<String>>> answers = new ArrayList<>();
+        HistoryRemover.Service service = tokens -> {
+            requests.add(tokens);
+            answers.add(PublishSubject.create());
+            return answers.get(answers.size() - 1);
+        };
+        List<List<Video>> together = new ArrayList<>();
+        List<List<Video>> first = new ArrayList<>();
+        List<List<Video>> second = new ArrayList<>();
+
+        // Together: refused, then tried again
+        HistoryRemover.remove(mContext, Arrays.asList(account, local), together::add, service);
+        assertEquals(Collections.singletonList(Collections.singletonList("token-a")), requests);
+        answers.get(0).onError(new IllegalStateException("HTTP 500"));
+        assertEquals(Collections.singletonList(Collections.emptyList()), together);
+
+        HistoryRemover.remove(mContext, Arrays.asList(account, local), together::add, service);
+        assertEquals(2, requests.size());
+        answers.get(1).onNext(Collections.singletonList("token-a"));
+        assertEquals(Arrays.asList(account, local), together.get(1));
+
+        // One after the other: only the other video is new
+        HistoryRemover.remove(mContext, Collections.singletonList(account), first::add, service);
+        HistoryRemover.remove(mContext, Arrays.asList(local, other), second::add, service);
+        assertEquals(Arrays.asList("token-a", "token-b"), Arrays.asList(requests.get(2).get(0), requests.get(3).get(0)));
+        assertEquals(1, requests.get(3).size());
+
+        answers.get(3).onNext(Collections.singletonList("token-b"));
+        assertEquals("Waits for the answer to come", 0, second.size());
+        answers.get(2).onNext(Collections.singletonList("token-a"));
+        assertEquals(Collections.singletonList(Collections.singletonList(account)), first);
+        assertEquals(Collections.singletonList(Arrays.asList(local, other)), second);
+        assertEquals(4, requests.size());
+    }
+
     @Test
     public void tellsHowManyWereRemovedAndWhyTheOthersWerent() {
         assertEquals("1 video has been removed from history", HistoryRemover.getMessage(mContext, 1, 0, null));
