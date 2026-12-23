@@ -795,12 +795,14 @@ public class PlayerUIController extends BasePlayerController {
      * Not while the video starts: its request would run beside the start's own
      */
     private void loadLargeStoryboard() {
-        if (getPlayer() == null || !mIsMetadataLoaded || !getPlayer().isPlaying()
+        PlaybackView player = getPlayer(); // read once: a weak reference
+
+        if (player == null || !mIsMetadataLoaded || !player.isPlaying()
                 || getPlayerData().getSeekPreviewMode() == PlayerData.SEEK_PREVIEW_NONE) {
             return;
         }
 
-        getPlayer().loadLargeStoryboard();
+        player.loadLargeStoryboard();
     }
 
     @Override
@@ -817,11 +819,13 @@ public class PlayerUIController extends BasePlayerController {
      * Paused or buffering, the ending time moves with the clock, while playing it stands still
      */
     private void updateEndingTimeOnStateChange() {
-        if (getPlayer() == null) {
+        PlaybackView player = getPlayer(); // read once: a weak reference
+
+        if (player == null) {
             return;
         }
 
-        getPlayer().updateEndingTime();
+        player.updateEndingTime();
     }
 
     @Override
@@ -894,26 +898,29 @@ public class PlayerUIController extends BasePlayerController {
 
     @Override
     public void onMetadata(MediaItemMetadata metadata) {
-        if (getPlayer() == null) {
+        // Read once: a weak reference, and the metadata may come after the player's screen is gone
+        PlaybackView player = getPlayer();
+
+        if (player == null) {
             return;
         }
 
         mIsMetadataLoaded = true;
         if (getPlayerData().getSeekPreviewMode() != PlayerData.SEEK_PREVIEW_NONE) {
-            getPlayer().loadStoryboard();
+            player.loadStoryboard();
             loadLargeStoryboard();
         }
         mMetadata = metadata;
         mConfirmedLikeStatus = -1;
         setLikeButtons(metadata.getLikeStatus());
         if (getPlayerTweaksData().isRealChannelIconEnabled()) {
-            getPlayer().setChannelIcons(getChannelIconUrls(metadata));
+            player.setChannelIcons(getChannelIconUrls(metadata));
         }
         setPlaylistAddButtonStateCached();
         setSubtitleButtonState();
-        getPlayer().setButtonState(R.id.action_rotate, getPlayerData().getRotationAngle() == 0 ? PlayerUI.BUTTON_OFF : PlayerUI.BUTTON_ON);
-        getPlayer().setButtonState(R.id.action_subscribe, metadata.isSubscribed() ? PlayerUI.BUTTON_ON : PlayerUI.BUTTON_OFF);
-        getPlayer().setButtonState(R.id.action_afr, getPlayerData().isAfrEnabled() ? PlayerUI.BUTTON_ON : PlayerUI.BUTTON_OFF);
+        player.setButtonState(R.id.action_rotate, getPlayerData().getRotationAngle() == 0 ? PlayerUI.BUTTON_OFF : PlayerUI.BUTTON_ON);
+        player.setButtonState(R.id.action_subscribe, metadata.isSubscribed() ? PlayerUI.BUTTON_ON : PlayerUI.BUTTON_OFF);
+        player.setButtonState(R.id.action_afr, getPlayerData().isAfrEnabled() ? PlayerUI.BUTTON_ON : PlayerUI.BUTTON_OFF);
     }
 
     @Override
@@ -1083,14 +1090,16 @@ public class PlayerUIController extends BasePlayerController {
      * "Please wait while data is loading…" for good.
      */
     public void onMetadataFailed(Video video) {
-        if (getPlayer() == null || video == null || mIsMetadataLoaded || !isPlayerVideo(video.videoId)
+        PlaybackView player = getPlayer(); // read once: a weak reference, see onMetadata
+
+        if (player == null || video == null || mIsMetadataLoaded || !isPlayerVideo(video.videoId)
                 || Helpers.equals(mMetadataFailedVideoId, video.videoId)) {
             return;
         }
 
         mMetadataFailedVideoId = video.videoId;
         setLikeButtons(getKnownLikeStatus(video.videoId));
-        getPlayer().setButtonState(R.id.action_subscribe, isKnownSubscribed(video) ? PlayerUI.BUTTON_ON : PlayerUI.BUTTON_OFF);
+        player.setButtonState(R.id.action_subscribe, isKnownSubscribed(video) ? PlayerUI.BUTTON_ON : PlayerUI.BUTTON_OFF);
     }
 
     /**
@@ -1120,8 +1129,14 @@ public class PlayerUIController extends BasePlayerController {
     }
 
     private void setLikeButtons(int likeStatus) {
-        getPlayer().setButtonState(R.id.action_thumbs_up, likeStatus == MediaItemMetadata.LIKE_STATUS_LIKE ? PlayerUI.BUTTON_ON : PlayerUI.BUTTON_OFF);
-        getPlayer().setButtonState(R.id.action_thumbs_down, likeStatus == MediaItemMetadata.LIKE_STATUS_DISLIKE ? PlayerUI.BUTTON_ON : PlayerUI.BUTTON_OFF);
+        PlaybackView player = getPlayer(); // read once: a weak reference
+
+        if (player == null) {
+            return;
+        }
+
+        player.setButtonState(R.id.action_thumbs_up, likeStatus == MediaItemMetadata.LIKE_STATUS_LIKE ? PlayerUI.BUTTON_ON : PlayerUI.BUTTON_OFF);
+        player.setButtonState(R.id.action_thumbs_down, likeStatus == MediaItemMetadata.LIKE_STATUS_DISLIKE ? PlayerUI.BUTTON_ON : PlayerUI.BUTTON_OFF);
     }
 
     private void onSeekInterval() {
@@ -1668,21 +1683,25 @@ public class PlayerUIController extends BasePlayerController {
      * in the playlist it's played from, in Watch later, or put in one in the app that YouTube doesn't tell about yet
      */
     private void setPlaylistAddButtonState() {
-        if (mPlaylistInfos == null || getPlayer() == null) {
+        PlaybackView player = getPlayer(); // read once: a weak reference
+
+        if (mPlaylistInfos == null || player == null) {
             return;
         }
 
         boolean isSelected = AppDialogUtil.isInAnyPlaylist(getContext(), getVideo(), mPlaylistInfos);
 
-        getPlayer().setButtonState(R.id.action_playlist_add, isSelected ? PlayerUI.BUTTON_ON : PlayerUI.BUTTON_OFF);
+        player.setButtonState(R.id.action_playlist_add, isSelected ? PlayerUI.BUTTON_ON : PlayerUI.BUTTON_OFF);
     }
 
     private void setSubtitleButtonState() {
-        if (getPlayer() == null) {
+        PlaybackView player = getPlayer(); // read once: a weak reference
+
+        if (player == null) {
             return;
         }
 
-        getPlayer().setButtonState(R.id.lb_control_closed_captioning, isSubtitleEnabled() && isSubtitleSelected() ? PlayerUI.BUTTON_ON : PlayerUI.BUTTON_OFF);
+        player.setButtonState(R.id.lb_control_closed_captioning, isSubtitleEnabled() && isSubtitleSelected() ? PlayerUI.BUTTON_ON : PlayerUI.BUTTON_OFF);
     }
 
     private void startTempBackgroundMode(Class<?> clazz) {
@@ -1694,11 +1713,13 @@ public class PlayerUIController extends BasePlayerController {
     }
 
     private boolean isSubtitleSelected() {
-        if (getPlayer() == null) {
+        PlaybackView player = getPlayer(); // read once: a weak reference
+
+        if (player == null) {
             return false;
         }
 
-        List<FormatItem> subtitleFormats = getPlayer().getSubtitleFormats();
+        List<FormatItem> subtitleFormats = player.getSubtitleFormats();
 
         if (subtitleFormats == null) {
             return false;
