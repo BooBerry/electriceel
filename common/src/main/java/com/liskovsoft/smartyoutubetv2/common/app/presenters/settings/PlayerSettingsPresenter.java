@@ -18,6 +18,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.base.BasePresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.service.SidebarService;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.AudioKeepAlive;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.TunnelingFallback;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.AutoQuality;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.TrackSelectorUtil;
 import com.liskovsoft.smartyoutubetv2.common.misc.Skins;
 import com.liskovsoft.smartyoutubetv2.common.misc.VideoCategoryManager;
@@ -210,6 +211,11 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
         OptionCategory maxSize = AppDialogUtil.createAutoMaxSizeCategory(getContext());
         AppDialogUtil.requireAutoPreset(presets, codecOrder, maxSize);
         settingsPresenter.appendCategory(codecOrder);
+        if (AutoQuality.hasHdrCodecChoice(getContext())) {
+            OptionCategory hdrCodecOrder = AppDialogUtil.createAutoHdrCodecOrderCategory(getContext());
+            AppDialogUtil.requireAutoPreset(presets, hdrCodecOrder);
+            settingsPresenter.appendCategory(hdrCodecOrder);
+        }
         settingsPresenter.appendCategory(maxSize);
         appendVideoBufferCategory(settingsPresenter);
         appendLiveBufferCategory(settingsPresenter);

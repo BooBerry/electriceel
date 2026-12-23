@@ -71,10 +71,10 @@ public class SuperResolutionTest {
         MediaTrack real = track(video(1920, 1080, null));
         MediaTrack upscaled = track(video(1920, 1080, SR));
 
-        assertTrue(AutoQuality.compare(real, upscaled, false, AutoQuality.ORDER_AV1_VP9_AVC) > 0);
-        assertTrue(AutoQuality.compare(upscaled, real, false, AutoQuality.ORDER_AV1_VP9_AVC) < 0);
+        assertTrue(AutoQuality.compare(real, upscaled, false, AutoQuality.ORDER_AV1_VP9_AVC, AutoQuality.HDR_ORDER_SAME) > 0);
+        assertTrue(AutoQuality.compare(upscaled, real, false, AutoQuality.ORDER_AV1_VP9_AVC, AutoQuality.HDR_ORDER_SAME) < 0);
         // A larger upscale still wins: only a tie of size is broken
-        assertTrue(AutoQuality.compare(track(video(3840, 2160, SR)), real, false, AutoQuality.ORDER_AV1_VP9_AVC) > 0);
+        assertTrue(AutoQuality.compare(track(video(3840, 2160, SR)), real, false, AutoQuality.ORDER_AV1_VP9_AVC, AutoQuality.HDR_ORDER_SAME) > 0);
     }
 
     private static Format video(int width, int height, String xTags) {

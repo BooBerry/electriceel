@@ -45,6 +45,10 @@
     <string name="video_preset_auto">Auto</string>
     <!-- Of the Auto video preset: the codecs it prefers when the size and frame rate are the same -->
     <string name="auto_codec_order">Auto: codec preference</string>
+    <!-- Of the Auto video preset: the codecs it prefers for HDR videos -->
+    <string name="auto_hdr_codec_order">Auto: codec preference for HDR</string>
+    <!-- Auto: codec preference for HDR, the default: the one of Auto: codec preference -->
+    <string name="auto_hdr_codec_order_same">Same as other videos</string>
     <!-- Of the Auto video preset: the largest resolution it plays, the display's by default -->
     <string name="auto_max_size">Auto: max resolution</string>
     <!-- Auto: max resolution as the display's modes allow -->

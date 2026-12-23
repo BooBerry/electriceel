@@ -54,6 +54,28 @@ public class AutoQualityTest {
         assertSame(VP9_4K60, pick(tracks, -1, false, AutoQuality.ORDER_AV1_VP9_AVC));
     }
 
+    /**
+     * AV1 for all but HDR, in VP9 (e.g. a Homatics Box R 4K Plus): on an SDR display, or in a box that plays no HDR (a Shield, its HDR
+     * formats left out before), the order of the others
+     */
+    @Test
+    public void hdrInACodecOfItsOwn() {
+        MediaTrack av1Hdr = track("701", "av01.0.13M.10.0.110.09.16.09.0", 3840, 2160, 60, 20_000_000);
+        List<MediaTrack> hdr = Arrays.asList(av1Hdr, VP9_4K60_HDR, AV1_4K60, VP9_4K60);
+        List<MediaTrack> sdr = Arrays.asList(AV1_4K60, VP9_4K60);
+        int av1 = AutoQuality.ORDER_AV1_VP9_AVC;
+        int vp9 = AutoQuality.ORDER_VP9_AV1_AVC;
+
+        assertSame(VP9_4K60_HDR, AutoQuality.pick(hdr, -1, true, av1, vp9));
+        assertSame(AV1_4K60, AutoQuality.pick(sdr, -1, true, av1, vp9));
+        assertSame(AV1_4K60, AutoQuality.pick(hdr, -1, false, av1, vp9));
+        assertSame(av1Hdr, AutoQuality.pick(hdr, -1, true, vp9, av1));
+        assertSame(av1Hdr, AutoQuality.pick(hdr, -1, true, av1, AutoQuality.HDR_ORDER_SAME));
+        assertSame(VP9_4K60_HDR, AutoQuality.pick(hdr, -1, true, vp9, AutoQuality.HDR_ORDER_SAME));
+        // No VP9 HDR: HDR still
+        assertSame(av1Hdr, AutoQuality.pick(Arrays.asList(av1Hdr, AV1_4K60, VP9_4K60), -1, true, av1, vp9));
+    }
+
     @Test
     public void theHigherBitrateOfTheSameCodec() {
         MediaTrack lower = track("303", "vp09.00.41.08", 1920, 1080, 60, 3_000_000);
@@ -89,7 +111,7 @@ public class AutoQualityTest {
     }
 
     private static MediaTrack pick(List<MediaTrack> tracks, int maxSize, boolean isHdrDisplay, int order) {
-        return AutoQuality.pick(tracks, maxSize, isHdrDisplay, order);
+        return AutoQuality.pick(tracks, maxSize, isHdrDisplay, order, AutoQuality.HDR_ORDER_SAME);
     }
 
     private static MediaTrack track(String id, String codecs, int width, int height, float fps, int bitrate) {

@@ -1,6 +1,9 @@
 package com.liskovsoft.smartyoutubetv2.common.exoplayer.selector;
 
+import android.content.Context;
+import android.hardware.display.DisplayManager;
 import android.util.Pair;
+import android.view.Display;
 
 import com.google.android.exoplayer2.Format;
 import com.google.android.exoplayer2.source.TrackGroup;
@@ -9,6 +12,7 @@ import com.google.android.exoplayer2.trackselection.DefaultTrackSelector;
 import com.google.android.exoplayer2.trackselection.TrackSelection.Definition;
 import com.google.android.exoplayer2.util.MimeTypes;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.MediaTrack;
+import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 
 import org.junit.Before;
@@ -16,8 +20,10 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
+import org.robolectric.Shadows;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowBuild;
+import org.robolectric.util.ReflectionHelpers;
 
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -168,6 +174,68 @@ public class AutoQualitySelectionTest {
 
         assertNotNull(select(new TrackGroupArray(new TrackGroup(usable))));
         assertEquals(0, told.get());
+    }
+
+    /**
+     * The codec chosen for HDR videos (see PlayerData#getAutoHdrCodecOrder), the others' as before
+     */
+    @Test
+    public void hdrInTheCodecChosenForIt() {
+        PlayerData data = PlayerData.instance(RuntimeEnvironment.getApplication());
+        Format av1Hdr = Format.createVideoSampleFormat("701", MimeTypes.VIDEO_AV1, "av01.0.13M.10.0.110.09.16.09.0", 30_000_000,
+                Format.NO_VALUE, 3840, 2160, 60, null, null);
+        Format vp9Hdr = hdr();
+
+        unlocked(() -> {
+            setHdrDisplay(true);
+            data.setAutoMaxSize(3840); // the test's display is smaller
+
+            try {
+                TrackGroupArray groups = new TrackGroupArray(new TrackGroup(av1Hdr), new TrackGroup(vp9Hdr));
+                assertSame(av1Hdr, select(groups).second.format);
+
+                data.setAutoHdrCodecOrder(AutoQuality.ORDER_VP9_AV1_AVC);
+                mManager.invalidate(); // the next video
+                mManager.selectTrack(FormatItem.VIDEO_AUTO_QUALITY.getTrack());
+                assertSame(vp9Hdr, select(groups).second.format);
+            } finally {
+                data.setAutoHdrCodecOrder(AutoQuality.HDR_ORDER_SAME);
+                data.setAutoMaxSize(AutoQuality.MAX_SIZE_DISPLAY);
+                setHdrDisplay(false);
+            }
+        });
+    }
+
+    /**
+     * Not for a box that plays HDR in one codec or none (e.g. a Shield), nor on an SDR display
+     */
+    @Test
+    public void anHdrCodecToChooseOnlyWithBothOnAnHdrDisplay() {
+        try {
+            assertHdrCodecChoice(true, true, true, true);
+            assertHdrCodecChoice(false, false, true, true);
+            assertHdrCodecChoice(false, true, false, true);
+            assertHdrCodecChoice(false, false, false, true);
+            assertHdrCodecChoice(false, true, true, false);
+        } finally {
+            ReflectionHelpers.setStaticField(TrackSelectorUtil.class, "sIsAV1HdrDecodable", null);
+            ReflectionHelpers.setStaticField(TrackSelectorUtil.class, "sIsVP9HdrDecodable", null);
+            setHdrDisplay(false);
+        }
+    }
+
+    private static void assertHdrCodecChoice(boolean expected, boolean av1, boolean vp9, boolean isHdrDisplay) {
+        ReflectionHelpers.setStaticField(TrackSelectorUtil.class, "sIsAV1HdrDecodable", av1);
+        ReflectionHelpers.setStaticField(TrackSelectorUtil.class, "sIsVP9HdrDecodable", vp9);
+        setHdrDisplay(isHdrDisplay);
+        assertEquals(expected, AutoQuality.hasHdrCodecChoice(RuntimeEnvironment.getApplication()));
+    }
+
+    private static void setHdrDisplay(boolean isHdr) {
+        Display display = ((DisplayManager) RuntimeEnvironment.getApplication().getSystemService(Context.DISPLAY_SERVICE))
+                .getDisplay(Display.DEFAULT_DISPLAY);
+        int[] types = isHdr ? new int[] {Display.HdrCapabilities.HDR_TYPE_HDR10} : new int[0];
+        Shadows.shadowOf(display).setDisplayHdrCapabilities(Display.DEFAULT_DISPLAY, 1000f, 500f, 0.05f, types);
     }
 
     private static void gazelle() {

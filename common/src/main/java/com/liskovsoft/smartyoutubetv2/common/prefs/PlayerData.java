@@ -44,7 +44,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
      */
     static final String AFR_KEEP_MODE_DATA = "afr_keep_mode_data";
     /**
-     * The Auto preset's max resolution (see #getAutoMaxSize) and codec order (see #getAutoCodecOrder), a field of their own as the keep
+     * The Auto preset's max resolution (see #getAutoMaxSize) and codec orders (see #getAutoCodecOrder), a field of their own as the keep
      * mode's: the box's, as its display and its decoders, not synced
      */
     static final String AUTO_MAX_SIZE_DATA = "auto_max_size_data";
@@ -111,6 +111,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
     private int mSeekUiHideTimeoutMs;
     private int mMinVideoHeight;
     private int mAutoCodecOrder;
+    private int mAutoHdrCodecOrder;
     private int mAutoMaxSize;
     private boolean mIsSeekConfirmPauseEnabled;
     private boolean mIsClockEnabled;
@@ -309,6 +310,19 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
     }
 
     /**
+     * As #getAutoCodecOrder, of HDR videos played in HDR: ORDER_AV1_VP9_AVC or ORDER_VP9_AV1_AVC (there's no HDR in AVC),
+     * HDR_ORDER_SAME for the order of the others. E.g. a Homatics Box R 4K Plus plays VP9 HDR well, and struggles with AV1 HDR.
+     */
+    public int getAutoHdrCodecOrder() {
+        return mAutoHdrCodecOrder;
+    }
+
+    public void setAutoHdrCodecOrder(int order) {
+        mAutoHdrCodecOrder = order;
+        persistAuto();
+    }
+
+    /**
      * The largest the Auto preset plays, the longest side: one of AutoQuality's MAX_SIZES, MAX_SIZE_DISPLAY for the display's
      */
     public int getAutoMaxSize() {
@@ -321,7 +335,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
     }
 
     private void persistAuto() {
-        mPrefs.setProfileData(AUTO_MAX_SIZE_DATA, Helpers.mergeData(mAutoMaxSize, mAutoCodecOrder));
+        mPrefs.setProfileData(AUTO_MAX_SIZE_DATA, Helpers.mergeData(mAutoMaxSize, mAutoCodecOrder, mAutoHdrCodecOrder));
     }
 
     /**
@@ -332,6 +346,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         String[] auto = Helpers.splitData(mPrefs.getProfileData(AUTO_MAX_SIZE_DATA));
         mAutoMaxSize = Helpers.parseInt(auto, 0, AutoQuality.MAX_SIZE_DISPLAY);
         mAutoCodecOrder = Helpers.parseInt(auto, 1, -1);
+        mAutoHdrCodecOrder = Helpers.parseInt(auto, 2, AutoQuality.HDR_ORDER_SAME);
 
         if (mAutoCodecOrder == -1) {
             int order = Helpers.parseInt(split, 67, AutoQuality.ORDER_AV1_VP9_AVC);

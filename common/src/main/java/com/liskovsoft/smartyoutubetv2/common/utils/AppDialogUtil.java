@@ -105,6 +105,7 @@ public class AppDialogUtil {
     private static final int MIN_VIDEO_HEIGHT_ID = 154;
     private static final int AUTO_CODEC_ORDER_ID = 155;
     private static final int AUTO_MAX_SIZE_ID = 156;
+    private static final int AUTO_HDR_CODEC_ORDER_ID = 157;
     private static final int SUBTITLE_STYLES_ID = 45;
     private static final int SUBTITLE_SIZE_ID = 46;
     private static final int SUBTITLE_POSITION_ID = 47;
@@ -491,6 +492,26 @@ public class AppDialogUtil {
 
         return OptionCategory.from(AUTO_CODEC_ORDER_ID, OptionCategory.TYPE_RADIO_LIST, context.getString(R.string.auto_codec_order),
                 options);
+    }
+
+    /**
+     * The codec the Auto preset prefers for HDR videos (see PlayerData#getAutoHdrCodecOrder). For a box with a choice only (see
+     * AutoQuality#hasHdrCodecChoice).
+     */
+    public static OptionCategory createAutoHdrCodecOrderCategory(Context context) {
+        PlayerData playerData = PlayerData.instance(context);
+        List<OptionItem> options = new ArrayList<>();
+        int[] orders = {AutoQuality.HDR_ORDER_SAME, AutoQuality.ORDER_AV1_VP9_AVC, AutoQuality.ORDER_VP9_AV1_AVC};
+        String[] titles = {context.getString(R.string.auto_hdr_codec_order_same), "AV1, VP9", "VP9, AV1"};
+
+        for (int i = 0; i < orders.length; i++) {
+            int order = orders[i];
+            options.add(UiOptionItem.from(titles[i], optionItem -> playerData.setAutoHdrCodecOrder(order),
+                    playerData.getAutoHdrCodecOrder() == order));
+        }
+
+        return OptionCategory.from(AUTO_HDR_CODEC_ORDER_ID, OptionCategory.TYPE_RADIO_LIST,
+                context.getString(R.string.auto_hdr_codec_order), options);
     }
 
     /**

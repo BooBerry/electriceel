@@ -24,6 +24,10 @@ public final class AutoQuality {
     public static final int ORDER_VP9_AV1_AVC = 1;
     public static final int ORDER_AVC_FIRST = 2;
     /**
+     * Of HDR formats (see PlayerData#getAutoHdrCodecOrder): as the codec order of the others
+     */
+    public static final int HDR_ORDER_SAME = -1;
+    /**
      * The largest Auto plays, the longest side (see PlayerData#getAutoMaxSize): the display's, else 4K, 1440p or 1080p. Above the
      * display's for a box whose display modes stop below the TV's, the picture downscaled.
      */
@@ -51,12 +55,22 @@ public final class AutoQuality {
     }
 
     /**
+     * The box plays YouTube's HDR in both codecs, on an HDR display: only then has it an HDR codec to choose (not e.g. a Shield, which
+     * plays neither)
+     */
+    public static boolean hasHdrCodecChoice(Context context) {
+        return TrackSelectorUtil.isAV1HdrDecodable() && TrackSelectorUtil.isVP9HdrDecodable() && DeviceCapabilities.isHdrDisplay(context);
+    }
+
+    /**
      * @param maxSize the longest side the display shows, -1 for no limit
+     * @param hdrCodecOrder the codec order of two HDR formats, HDR_ORDER_SAME for codecOrder
      * @return the best of the tracks, the smallest when none fits the display, one of unknown size when none has one (FIX: none left
      * the video renderer without a track: sound over a black screen), null for none
      */
     @Nullable
-    public static MediaTrack pick(@Nullable Iterable<MediaTrack> tracks, int maxSize, boolean isHdrDisplay, int codecOrder) {
+    public static MediaTrack pick(@Nullable Iterable<MediaTrack> tracks, int maxSize, boolean isHdrDisplay, int codecOrder,
+            int hdrCodecOrder) {
         if (tracks == null) {
             return null;
         }
@@ -86,7 +100,7 @@ public final class AutoQuality {
                 continue;
             }
 
-            if (best == null || compare(track, best, isHdrDisplay, codecOrder) > 0) {
+            if (best == null || compare(track, best, isHdrDisplay, codecOrder, hdrCodecOrder) > 0) {
                 best = track;
             }
         }
@@ -97,7 +111,7 @@ public final class AutoQuality {
     /**
      * Above 0 when the first is the better
      */
-    static int compare(MediaTrack a, MediaTrack b, boolean isHdrDisplay, int codecOrder) {
+    static int compare(MediaTrack a, MediaTrack b, boolean isHdrDisplay, int codecOrder, int hdrCodecOrder) {
         int result = Integer.compare(getSize(a.format), getSize(b.format));
 
         if (result != 0) {
@@ -125,7 +139,9 @@ public final class AutoQuality {
             return isHdrA == isHdrDisplay ? 1 : -1;
         }
 
-        result = Integer.compare(getCodecRank(a.format.codecs, codecOrder), getCodecRank(b.format.codecs, codecOrder));
+        // Both HDR or neither here
+        int order = isHdrA && hdrCodecOrder != HDR_ORDER_SAME ? hdrCodecOrder : codecOrder;
+        result = Integer.compare(getCodecRank(a.format.codecs, order), getCodecRank(b.format.codecs, order));
 
         if (result != 0) {
             return result;

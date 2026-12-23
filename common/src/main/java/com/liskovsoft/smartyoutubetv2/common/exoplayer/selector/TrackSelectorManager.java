@@ -751,11 +751,12 @@ public class TrackSelectorManager implements TrackSelectorCallback {
         int maxSize = AutoQuality.getMaxSize(mContext);
         boolean isHdrDisplay = DeviceCapabilities.isHdrDisplay(mContext);
         int codecOrder = PlayerData.instance(mContext).getAutoCodecOrder();
-        MediaTrack auto = AutoQuality.pick(tracks, maxSize, isHdrDisplay, codecOrder);
+        int hdrCodecOrder = PlayerData.instance(mContext).getAutoHdrCodecOrder();
+        MediaTrack auto = AutoQuality.pick(tracks, maxSize, isHdrDisplay, codecOrder, hdrCodecOrder);
 
         // FIX: none the device is known to play: the best of the rest, not none (no video: sound over a black screen). Those are here only
         // with all the formats unlocked (see initMediaTracks): the user's choice, as the presets play them then too.
-        return auto != null ? auto : AutoQuality.pick(all, maxSize, isHdrDisplay, codecOrder);
+        return auto != null ? auto : AutoQuality.pick(all, maxSize, isHdrDisplay, codecOrder, hdrCodecOrder);
     }
 
     private void applyOverride(int rendererIndex) {

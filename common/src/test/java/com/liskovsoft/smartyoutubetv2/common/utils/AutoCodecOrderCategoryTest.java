@@ -32,6 +32,7 @@ public class AutoCodecOrderCategoryTest {
     @After
     public void tearDown() {
         PlayerData.instance(mContext).setAutoCodecOrder(AutoQuality.ORDER_AV1_VP9_AVC);
+        PlayerData.instance(mContext).setAutoHdrCodecOrder(AutoQuality.HDR_ORDER_SAME);
         Utils.sHandler.removeCallbacksAndMessages(null);
     }
 
@@ -83,6 +84,18 @@ public class AutoCodecOrderCategoryTest {
 
         assertEquals(AutoQuality.ORDER_AVC_FIRST, PlayerData.instance(mContext).getAutoCodecOrder());
         assertEquals(Arrays.asList("AVC, VP9"), selected(AppDialogUtil.createAutoCodecOrderCategory(mContext, false)));
+    }
+
+    @Test
+    public void hdr_VP9FirstPicked_theOthersStay() {
+        OptionCategory category = AppDialogUtil.createAutoHdrCodecOrderCategory(mContext);
+        assertEquals(Arrays.asList("Same as other videos", "AV1, VP9", "VP9, AV1"), titles(category));
+        assertEquals(Arrays.asList("Same as other videos"), selected(category));
+
+        category.options.get(2).onSelect(true);
+
+        assertEquals(Arrays.asList("VP9, AV1"), selected(AppDialogUtil.createAutoHdrCodecOrderCategory(mContext)));
+        assertEquals(AutoQuality.ORDER_AV1_VP9_AVC, PlayerData.instance(mContext).getAutoCodecOrder());
     }
 
     private static List<String> titles(OptionCategory category) {

@@ -24,6 +24,7 @@ public class PlayerDataAutoCodecOrderTest {
     public void tearDown() {
         getData().setAutoCodecOrder(AutoQuality.ORDER_AV1_VP9_AVC);
         getData().setAutoMaxSize(AutoQuality.MAX_SIZE_DISPLAY);
+        getData().setAutoHdrCodecOrder(AutoQuality.HDR_ORDER_SAME);
         Utils.sHandler.removeCallbacksAndMessages(null);
     }
 
@@ -68,6 +69,22 @@ public class PlayerDataAutoCodecOrderTest {
 
         data.onProfileChanged();
         assertEquals(AutoQuality.ORDER_VP9_AV1_AVC, data.getAutoCodecOrder());
+    }
+
+    @Test
+    public void theHdrOrderIsItsOwn() {
+        PlayerData data = getData();
+        // Saved before it was there
+        getPrefs().setProfileData(PlayerData.AUTO_MAX_SIZE_DATA, Helpers.mergeData(3840, AutoQuality.ORDER_AV1_VP9_AVC));
+        data.onProfileChanged();
+        assertEquals(AutoQuality.HDR_ORDER_SAME, data.getAutoHdrCodecOrder());
+
+        data.setAutoHdrCodecOrder(AutoQuality.ORDER_VP9_AV1_AVC);
+        data.onProfileChanged();
+
+        assertEquals(AutoQuality.ORDER_VP9_AV1_AVC, data.getAutoHdrCodecOrder());
+        assertEquals(AutoQuality.ORDER_AV1_VP9_AVC, data.getAutoCodecOrder());
+        assertEquals(3840, data.getAutoMaxSize());
     }
 
     private void setPlayersIndex67(int value) {
