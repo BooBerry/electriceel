@@ -1,0 +1,78 @@
+package com.liskovsoft.smartyoutubetv2.common.exoplayer.other;
+
+import androidx.annotation.VisibleForTesting;
+
+import com.google.android.exoplayer2.C;
+import com.google.android.exoplayer2.StartPlaybackCheck;
+import com.google.android.exoplayer2.util.Util;
+
+/**
+ * FIX (fork): how much a video buffers before it starts to play (see PlayerTweaksData#getStartBufferMs), for a box whose first seconds
+ * load no faster than they play: from the player's own 2.5 s the buffer hovered at 1 s and dropped frames, and a pause to let it fill
+ * was the only way out (Homatics Box R 4K Plus). Of a video's start only: a seek's or a stall's buffering is the player's own.
+ */
+public final class StartBuffer {
+    /**
+     * 0 is the player's own (see ExoPlayerInitializer#createLoadControl)
+     */
+    public static final int[] CHOICES_MS = {0, 5_000, 10_000, 15_000, 20_000};
+    /**
+     * Since the video was opened, it's waited for no longer: before the start is checked for a hang (see
+     * BufferingDetector#HUNG_START_MS)
+     */
+    @VisibleForTesting
+    static final long MAX_WAIT_MS = 9_000;
+    /**
+     * Of the video opened last, 0 for the player's own: told on the main thread, read on the playback one
+     */
+    private static volatile long sVideoUs;
+    /**
+     * The most the player loads ahead: no more can be waited for
+     */
+    private static volatile long sMaxUs = Long.MAX_VALUE;
+    private long mNeededUs;
+    private long mPreparedAtMs;
+    private volatile boolean mIsStart;
+
+    /**
+     * The player is about to open a video
+     *
+     * @param bufferMs 0 for the player's own, e.g. a live stream's, which has little to load ahead
+     */
+    public static void onVideo(int bufferMs) {
+        sVideoUs = C.msToUs(bufferMs);
+    }
+
+    static void onLimits(int maxBufferMs) {
+        sMaxUs = C.msToUs(maxBufferMs);
+    }
+
+    void onPrepared(long nowMs) {
+        mNeededUs = Math.min(sVideoUs, sMaxUs);
+        mPreparedAtMs = nowMs;
+        mIsStart = mNeededUs > 0;
+    }
+
+    /**
+     * It was ready to play once: what it buffers from now on is a seek's or a stall's
+     */
+    void onReady() {
+        mIsStart = false;
+    }
+
+    /**
+     * @param canStart the load control's own answer
+     * @param isFull the buffer has all the bytes it may
+     */
+    boolean shouldStart(boolean canStart, long bufferedUs, float speed, boolean isFull, long nowMs) {
+        if (!canStart || !mIsStart || isFull || nowMs - mPreparedAtMs >= MAX_WAIT_MS) {
+            return canStart;
+        }
+
+        // As the player's own limits: of the time it plays for, but no more media than it loads ahead
+        long neededUs = Math.min(Util.getMediaDurationForPlayoutDuration(mNeededUs, speed), sMaxUs);
+        StartPlaybackCheck.onLoadControl(bufferedUs, neededUs);
+
+        return bufferedUs >= neededUs;
+    }
+}

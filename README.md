@@ -11,6 +11,7 @@
 - A message when the quality is lowered for buffering, e.g. "Buffering: lowered to 1440p for this video"
 - The controls bar can show the ending time and the remaining time together, "Ends at 12:15 PM • Remaining: 2:35 • 10:00", a "•" before the total time in the Modern skin (on a live stream, "Behind live: 0:05" instead) (Settings > Player > Time options)
 - The player can show the date ("Sat Dec 12") under the top right corner clock, off by default (Settings > Player > Time options > Top right corner date)
+- Buffer before playback: 5, 10, 15 or 20 seconds loaded before a video starts, for a box whose first seconds load too slowly; it starts after 9 seconds whatever is loaded, and Shorts, live streams and card previews don't wait (Settings > Player > Video, 2.5 seconds by default)
 - Live stream buffer: 60, 30, 15, 10, 5, 2 or 1 seconds behind live, or no buffer (Settings > Player > Video, 5 seconds by default)
 - Live indicator as a button (Setup player buttons, off by default)
 - Shorts start from their beginning like YouTube, with Remember position of Shorts to resume them (Settings > Player > Misc options, off by default)

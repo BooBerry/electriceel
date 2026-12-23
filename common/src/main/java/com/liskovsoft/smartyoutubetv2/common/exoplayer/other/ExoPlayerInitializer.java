@@ -164,6 +164,7 @@ public class ExoPlayerInitializer {
                 .setBufferDurationsMs(minBufferMs, maxBufferMs, bufferForPlaybackMs, bufferForPlaybackAfterRebufferMs);
         // Told with a stall while the loading is held (see LoadHolds#addDetails)
         LoadHolds.onLimits(minBufferMs, maxBufferMs);
+        StartBuffer.onLimits(maxBufferMs);
         // A live stream's start at its head needs a segment more than these (see LiveStartBuffer)
         LiveStartBuffer.onLimits(bufferForPlaybackMs, bufferForPlaybackAfterRebufferMs);
 

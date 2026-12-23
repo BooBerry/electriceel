@@ -158,12 +158,36 @@ public class PlayerTweaksDataLiveBufferTest {
     }
 
     /**
+     * Buffer before playback too (see #getStartBufferMs): the player's own till chosen, saved, the account's
+     */
+    @Test
+    public void theStartBufferIsSaved() throws Exception {
+        assertEquals(0, getData().getStartBufferMs());
+
+        try {
+            getData().setStartBufferMs(15_000);
+            ShadowLooper.shadowMainLooper().idle(); // saved
+            PlayerTweaksData.resetInstanceForTesting();
+
+            assertEquals(15_000, getData().getStartBufferMs());
+        } finally {
+            getData().setStartBufferMs(0);
+            ShadowLooper.shadowMainLooper().idle();
+        }
+
+        java.lang.reflect.Field keys = AppPrefs.class.getDeclaredField("PROFILE_DATA_KEYS");
+        keys.setAccessible(true);
+        assertTrue(Arrays.asList((String[]) keys.get(null)).contains(PlayerTweaksData.START_BUFFER_DATA));
+    }
+
+    /**
      * For this device's network, as the other buffers
      */
     @Test
     public void isntSynced() {
         for (SyncedSettings.Field each : SyncedSettings.all()) {
             assertFalse(PlayerTweaksData.LIVE_BUFFER_DATA.equals(each.dataKey));
+            assertFalse(PlayerTweaksData.START_BUFFER_DATA.equals(each.dataKey));
             assertFalse(PlayerTweaksData.VIDEO_PLAYER_TWEAKS_DATA.equals(each.dataKey) && each.index == DISABLE_BUFFER_INDEX);
         }
     }

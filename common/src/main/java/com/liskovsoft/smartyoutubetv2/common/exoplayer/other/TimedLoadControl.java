@@ -33,6 +33,7 @@ final class TimedLoadControl implements LoadControl, Player.EventListener {
      * A hold isn't let through with this much in the buffer or more: the heap's share (see ExoPlayerInitializer#applyByteLimit)
      */
     private final long mMaxBufferBytes;
+    private final StartBuffer mStartBuffer = new StartBuffer();
     /**
      * Since the player was prepared or stopped: the tracks were selected, so the byte target is the buffer's (see
      * DefaultLoadControl#onTracksSelected)
@@ -76,12 +77,17 @@ final class TimedLoadControl implements LoadControl, Player.EventListener {
         }
 
         mIsStarving = isStarving;
+
+        if (playbackState == Player.STATE_READY) {
+            mStartBuffer.onReady();
+        }
     }
 
     @Override
     public void onPrepared() {
         mIsTracksSelected = false;
         mLoadControl.onPrepared();
+        mStartBuffer.onPrepared(SystemClock.elapsedRealtime());
         LoadHolds.onPrepared();
         TrackEnds.onPrepared();
     }
@@ -174,8 +180,8 @@ final class TimedLoadControl implements LoadControl, Player.EventListener {
     }
 
     /**
-     * A live stream's start at its head, or a seek there, buffers a segment more than the player's 2.5 s (see LiveStartBuffer). Any
-     * other start's is the player's own, and so is a rebuffer's.
+     * A live stream's start at its head, or a seek there, buffers a segment more than the player's 2.5 s (see LiveStartBuffer). A
+     * video's is the one chosen (see StartBuffer). Any other start's is the player's own, and so is a rebuffer's.
      */
     @Override
     public boolean shouldStartPlayback(long bufferedDurationUs, float playbackSpeed, boolean rebuffering) {
@@ -185,7 +191,10 @@ final class TimedLoadControl implements LoadControl, Player.EventListener {
             return canStart;
         }
 
-        return LiveStartBuffer.shouldStart(canStart, Util.getPlayoutDurationForMediaDuration(bufferedDurationUs, playbackSpeed),
-                SystemClock.elapsedRealtime());
+        long nowMs = SystemClock.elapsedRealtime();
+        canStart = LiveStartBuffer.shouldStart(canStart, Util.getPlayoutDurationForMediaDuration(bufferedDurationUs, playbackSpeed), nowMs);
+        boolean isFull = mLoadControl.getAllocator().getTotalBytesAllocated() >= mMaxBufferBytes;
+
+        return mStartBuffer.shouldStart(canStart, bufferedDurationUs, playbackSpeed, isFull, nowMs);
     }
 }

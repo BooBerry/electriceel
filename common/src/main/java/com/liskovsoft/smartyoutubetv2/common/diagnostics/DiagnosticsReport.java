@@ -479,6 +479,7 @@ public final class DiagnosticsReport {
         // MD8RQZM2, sent to the end again and again, were taken for ones placed 15 s behind it. Now one of Live stream buffer's: no buffer.
         video.put("bufferOnStreamsDisabled", tweaksData.getLiveBufferMs() == 0);
         video.put("liveBufferMs", tweaksData.getLiveBufferMs());
+        video.put("startBufferMs", tweaksData.getStartBufferMs());
         video.put("networkErrorFixingDisabled", tweaksData.isNetworkErrorFixingDisabled());
         // The format asked for, as a failure's formats say it (see FormatAttempts#toJson), and whether it's the device's default rather
         // than the user's pick: 1080p on a 720p screen over a slow link (NVHZS7YS) and AV1 on a software decoder (XF9KYTK1) said neither

@@ -76,6 +76,28 @@ public class PlayerSettingsLiveBufferTest {
         assertEquals(Arrays.asList("60 seconds"), selected(liveBuffer()));
     }
 
+    /**
+     * Buffer before playback, under it (see StartBuffer)
+     */
+    @Test
+    public void bufferBeforePlayback() {
+        List<OptionCategory> categories = videoRows();
+        int index = indexOf(categories, str(R.string.start_buffer));
+        assertEquals(str(R.string.live_stream_buffer), categories.get(index - 1).title.toString());
+        assertEquals(Arrays.asList("Default (2.5 seconds)", "5 seconds", "10 seconds", "15 seconds", "20 seconds"),
+                titles(categories.get(index)));
+        assertEquals(Arrays.asList("Default (2.5 seconds)"), selected(categories.get(index)));
+
+        try {
+            categories.get(index).options.get(2).onSelect(true);
+
+            assertEquals(10_000, mData.getStartBufferMs());
+            assertEquals(Arrays.asList("10 seconds"), selected(videoRows().get(index)));
+        } finally {
+            mData.setStartBufferMs(0);
+        }
+    }
+
     @Test
     public void noDisableBufferOnStreams() {
         List<OptionCategory> categories = new ArrayList<>();

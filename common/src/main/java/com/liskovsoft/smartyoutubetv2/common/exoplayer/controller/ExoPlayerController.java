@@ -77,6 +77,7 @@ import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.FrameStepper;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.KeyframeResume;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.RangeMuter;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.SentenceSubtitles;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.StartBuffer;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.TunnelingFallback;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.VolumeBooster;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.ExoFormatItem;
@@ -1491,6 +1492,16 @@ public class ExoPlayerController implements Player.EventListener {
     }
 
     /**
+     * What the video buffers before it plays (see StartBuffer): a card's preview, a Short and a live stream start as soon as they can
+     */
+    @VisibleForTesting
+    int getStartBufferMs() {
+        Video video = getVideo();
+
+        return mIsEmbed || video == null || video.isLive || video.isShorts ? 0 : PlayerTweaksData.instance(mContext).getStartBufferMs();
+    }
+
+    /**
      * Its time, a step of the start's open stage (see VideoStarts#timeOpenValue)
      */
     private static MediaSource buildSource(VideoStarts.Step<MediaSource> build) {
@@ -1539,6 +1550,7 @@ public class ExoPlayerController implements Player.EventListener {
         mSabrManifest = mediaSource instanceof SabrMediaSource ? ((SabrMediaSource) mediaSource).getManifest() : null;
         // The source before's loads go with it
         VideoStarts.onLoadCanceller(VideoStarts.CANCELLED_BY_SOURCE);
+        StartBuffer.onVideo(getStartBufferMs());
         mPlayer.prepare(mediaSource);
         // Where its seeks are from till one is told (see AnalyticsListener#onSeekStarted): one of the source before may not be done
         mSeekFromMs = mPlayer.getCurrentPosition();

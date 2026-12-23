@@ -151,6 +151,10 @@ public class PlayerTweaksData implements ProfileChangeListener {
      */
     static final String LIVE_BUFFER_DATA = "live_buffer_data";
     /**
+     * Buffer before playback (see #getStartBufferMs), Electric Eel's, not synced: for this box's network, as the other buffers
+     */
+    static final String START_BUFFER_DATA = "start_buffer_data";
+    /**
      * The order of the buttons of each player, at its index (see {@link PlayerButtons#PLAYER_CLASSIC}): empty while it was never
      * changed
      */
@@ -188,6 +192,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
     private int mHoldStatsKey;
     private int mControlsFocus;
     private int mLiveBufferMs;
+    private int mStartBufferMs;
     private boolean mIsKeepFinishedActivityEnabled;
     private boolean mIsHlsStreamsForced;
     private boolean mIsDashUrlStreamsForced;
@@ -829,6 +834,18 @@ public class PlayerTweaksData implements ProfileChangeListener {
         persistData();
     }
 
+    /**
+     * How much a video buffers before it starts to play (see StartBuffer), 0 for the player's own
+     */
+    public int getStartBufferMs() {
+        return mStartBufferMs;
+    }
+
+    public void setStartBufferMs(int bufferMs) {
+        mStartBufferMs = bufferMs;
+        persistData();
+    }
+
     public boolean isSectionPlaylistEnabled() {
         return mIsSectionPlaylistEnabled;
     }
@@ -1243,6 +1260,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
         if (mLiveBufferMs == LiveEdge.OLD_DEFAULT_BUFFER_MS && !Helpers.parseBoolean(liveBuffer, 1, false)) {
             mLiveBufferMs = LiveEdge.DEFAULT_BUFFER_MS;
         }
+        mStartBufferMs = Helpers.parseInt(Helpers.splitData(mPrefs.getProfileData(START_BUFFER_DATA)), 0, 0);
         // Follows it there, as #setLiveBufferMs
         mIsBufferOnStreamsDisabled = mLiveBufferMs == 0;
         mPlayerButtons2 = Helpers.parseInt(Helpers.splitData(mPrefs.getProfileData(PLAYER_BUTTONS2_DATA)), 0,
@@ -1288,6 +1306,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
         mPrefs.setProfileData(HOLD_STATS_DATA, Helpers.mergeData(mHoldStatsKey));
         mPrefs.setProfileData(SEEKBAR_FOCUS_DATA, Helpers.mergeData(mControlsFocus == CONTROLS_FOCUS_SEEKBAR, mControlsFocus));
         mPrefs.setProfileData(LIVE_BUFFER_DATA, Helpers.mergeData(mLiveBufferMs, true));
+        mPrefs.setProfileData(START_BUFFER_DATA, Helpers.mergeData(mStartBufferMs));
         mPrefs.setProfileData(PLAYER_BUTTONS_ORDER_DATA, mergePlayerButtonsOrder());
     }
 

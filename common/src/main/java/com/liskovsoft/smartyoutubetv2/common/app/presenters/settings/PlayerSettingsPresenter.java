@@ -18,6 +18,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.base.BasePresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.service.SidebarService;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.AudioKeepAlive;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.TunnelingFallback;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.StartBuffer;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.AutoQuality;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.TrackSelectorUtil;
 import com.liskovsoft.smartyoutubetv2.common.misc.Skins;
@@ -219,6 +220,7 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
         settingsPresenter.appendCategory(maxSize);
         appendVideoBufferCategory(settingsPresenter);
         appendLiveBufferCategory(settingsPresenter);
+        appendStartBufferCategory(settingsPresenter);
         appendMinVideoHeightCategory(settingsPresenter);
         appendVideoZoomCategory(settingsPresenter);
         appendVideoSpeedCategory(settingsPresenter);
@@ -731,6 +733,23 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
         }
 
         settingsPresenter.appendRadioCategory(getContext().getString(R.string.live_stream_buffer), options);
+    }
+
+    /**
+     * How much a video buffers before it plays (see StartBuffer), from the next one opened
+     */
+    private void appendStartBufferCategory(SettingsRows settingsPresenter) {
+        List<OptionItem> options = new ArrayList<>();
+
+        for (int bufferMs : StartBuffer.CHOICES_MS) {
+            int sec = bufferMs / 1_000;
+            options.add(UiOptionItem.from(bufferMs == 0 ? getContext().getString(R.string.start_buffer_default)
+                            : getContext().getResources().getQuantityString(R.plurals.seconds, sec, String.valueOf(sec)),
+                    option -> mPlayerTweaksData.setStartBufferMs(bufferMs),
+                    mPlayerTweaksData.getStartBufferMs() == bufferMs));
+        }
+
+        settingsPresenter.appendRadioCategory(getContext().getString(R.string.start_buffer), options);
     }
 
     private void appendVideoZoomCategory(SettingsRows settingsPresenter) {
