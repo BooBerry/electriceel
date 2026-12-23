@@ -185,6 +185,23 @@ public class PlayerTweaksDataButtonsTest {
     }
 
     /**
+     * The stream type button (SABR or DASH, #244) isn't on by default, and is saved in the second field
+     */
+    @Test
+    public void streamTypeButtonOffByDefaultAndSavedInTheSecondField() {
+        assertFalse(getData().isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_STREAM_TYPE));
+
+        getData().setPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_STREAM_TYPE);
+        restart();
+
+        PlayerTweaksData data = getData();
+
+        assertTrue(data.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_STREAM_TYPE));
+        assertEquals(String.valueOf((PlayerTweaksData.PLAYER_BUTTON_STREAM_TYPE | PlayerTweaksData.PLAYER_BUTTON_VIDEO_LINKS) >>> 32),
+                getPrefs().getProfileData(PlayerTweaksData.PLAYER_BUTTONS2_DATA));
+    }
+
+    /**
      * A button of one field turned off keeps the buttons of the other
      */
     @Test

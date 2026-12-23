@@ -28,6 +28,7 @@ public class HQDialogController extends BasePlayerController {
     private static final int VIDEO_FORMATS_ID = 132;
     private static final int AUDIO_FORMATS_ID = 133;
     private static final int CLIENT_ID = 153;
+    private static final int STREAM_TYPE_ID = 156;
     /**
      * Not offered for a SABR video (see #addClientCategory)
      */
@@ -54,7 +55,51 @@ public class HQDialogController extends BasePlayerController {
     public void onButtonClicked(int buttonId, int buttonState) {
         if (buttonId == R.id.lb_control_high_quality) {
             onHighQualityClicked();
+        } else if (buttonId == R.id.action_stream_type) {
+            onStreamTypeClicked();
         }
+    }
+
+    /**
+     * SABR and DASH, the one the video plays with checked: the app's pick, or the user's (none for another, e.g. HLS). The other one
+     * picked fetches its formats again for it, for this video only (see VideoLoaderController#pickStreamType).
+     */
+    private void onStreamTypeClicked() {
+        if (getPlayer() == null || getVideo() == null || mVideoLoaderController == null) {
+            return;
+        }
+
+        fitVideoIntoDialog();
+
+        String current = VideoLoaderController.toStreamType(mVideoLoaderController.getFormatProtocol());
+        List<OptionItem> options = new ArrayList<>();
+        options.add(UiOptionItem.from(getContext().getString(R.string.stream_type_sabr),
+                option -> pickStreamType(PlayerFailure.PROTOCOL_SABR), PlayerFailure.PROTOCOL_SABR.equals(current)));
+        options.add(UiOptionItem.from(getContext().getString(R.string.stream_type_dash),
+                option -> pickStreamType(PlayerFailure.PROTOCOL_DASH), PlayerFailure.PROTOCOL_DASH.equals(current)));
+
+        String title = getContext().getString(R.string.player_stream_type);
+        mAppDialogPresenter.appendCategory(OptionCategory.from(STREAM_TYPE_ID, OptionCategory.TYPE_RADIO_LIST, title, options));
+        mAppDialogPresenter.showDialog(title);
+    }
+
+    private void pickStreamType(String streamType) {
+        if (mVideoLoaderController == null) {
+            return;
+        }
+
+        String picked = mVideoLoaderController.getPickedStreamType();
+
+        // Playing that way already, as the app picks or as picked. Not the other type picked, which no client had: its fetches would ask
+        // every client for it again.
+        if (streamType.equals(VideoLoaderController.toStreamType(mVideoLoaderController.getFormatProtocol()))
+                && (picked == null || picked.equals(streamType))) {
+            return;
+        }
+
+        // The video reloads: it's seen
+        mAppDialogPresenter.closeDialog();
+        mVideoLoaderController.pickStreamType(streamType);
     }
 
     private void onHighQualityClicked() {

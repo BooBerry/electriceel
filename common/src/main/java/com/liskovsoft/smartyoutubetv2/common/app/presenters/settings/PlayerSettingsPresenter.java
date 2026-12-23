@@ -458,6 +458,12 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
                 },
                 mPlayerTweaksData.isDashUrlStreamsForced()));
 
+        // Off by default: the clients that give DASH (e.g. VISIONOS) fail more often than TV, whose live streams are SABR's
+        options.add(UiOptionItem.from(getContext().getString(R.string.prefer_dash_live_streams),
+                getContext().getString(R.string.prefer_dash_live_streams_desc),
+                option -> mMediaServiceData.setLiveDashPreferred(option.isSelected()),
+                mMediaServiceData.isLiveDashPreferred()));
+
         options.add(UiOptionItem.from(getContext().getString(R.string.fix_empty_subs_and_channels),
                 option -> mMediaServiceData.setLegacyUIEnabled(option.isSelected()),
                 mMediaServiceData.isLegacyUIEnabled()));
@@ -729,6 +735,7 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
                 PlayerTweaksData.PLAYER_BUTTON_AFR,
                 PlayerTweaksData.PLAYER_BUTTON_SOUND_OFF,
                 PlayerTweaksData.PLAYER_BUTTON_AUDIO_ONLY,
+                PlayerTweaksData.PLAYER_BUTTON_STREAM_TYPE,
                 PlayerTweaksData.PLAYER_BUTTON_VIDEO_ROTATE,
                 PlayerTweaksData.PLAYER_BUTTON_VIDEO_FLIP,
                 PlayerTweaksData.PLAYER_BUTTON_CHAT,
