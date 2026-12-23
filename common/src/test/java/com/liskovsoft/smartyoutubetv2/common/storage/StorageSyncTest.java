@@ -4,6 +4,7 @@ import android.content.Context;
 
 import com.liskovsoft.sharedutils.helpers.FileHelpers;
 import com.liskovsoft.sharedutils.prefs.GlobalPreferences;
+import com.liskovsoft.sharedutils.prefs.SharedPreferencesBase;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
@@ -403,6 +404,16 @@ public class StorageSyncTest {
         fail("Timed out waiting for: " + what);
     }
 
+    /**
+     * The settings changed are on the disk: a save writes them on another thread (see PendingSave), and the sync reads the files. Woken
+     * before, it synced the settings of before, and nothing told it of the new ones: the FileObserver doesn't run in the tests (see
+     * StorageSync.pushForTesting).
+     */
+    private static void saveSettings() {
+        ShadowLooper.idleMainLooper();
+        SharedPreferencesBase.awaitWrites();
+    }
+
     private void connect() throws IOException {
         StorageSettings.setEnabled(mContext, true);
         StorageSettings.setServer(mContext, mServer.url());
@@ -417,7 +428,7 @@ public class StorageSyncTest {
         GeneralData general = GeneralData.instance(mContext);
         player.setSubtitleScale(1.25f);
         general.setScreensaverTimeoutMs(60_000);
-        ShadowLooper.idleMainLooper();
+        saveSettings();
         // The group has a subtitle size already, not the screensaver timeout
         mServer.set(SCOPE, "player.subtitleScale", "2");
 
@@ -439,7 +450,7 @@ public class StorageSyncTest {
 
         // Changed here: sent
         general.setScreensaverTimeoutMs(90_000);
-        ShadowLooper.idleMainLooper();
+        saveSettings();
         StorageSync.instance(mContext).wake();
         await("the change sent", () -> "90000".equals(mServer.get(SCOPE, "general.screensaverTimeoutMs")));
         // A change of a synced setting: the newer one wins
@@ -451,18 +462,18 @@ public class StorageSyncTest {
         PlayerData player = PlayerData.instance(mContext);
         GeneralData general = GeneralData.instance(mContext);
         player.setSubtitleScale(1.5f);
-        ShadowLooper.idleMainLooper();
+        saveSettings();
         connect();
         await("the size sent", () -> "1.5".equals(mServer.get(SCOPE, "player.subtitleScale")));
 
         general.setChildModeEnabled(true);
-        ShadowLooper.idleMainLooper();
+        saveSettings();
         StorageSync.instance(mContext).wake();
         sleepPumping(1_500);
 
         // Neither way: the child's size isn't sent, the group's isn't taken
         player.setSubtitleScale(0.5f);
-        ShadowLooper.idleMainLooper();
+        saveSettings();
         mServer.set(SCOPE, "player.subtitleScale", "3");
         StorageSync.instance(mContext).wake();
         sleepPumping(1_500);
@@ -471,7 +482,7 @@ public class StorageSyncTest {
 
         // Child mode off: the account joins again and takes the group's settings
         general.setChildModeEnabled(false);
-        ShadowLooper.idleMainLooper();
+        saveSettings();
         StorageSync.instance(mContext).wake();
         await("the group's size after Child mode", () -> Math.abs(player.getSubtitleScale() - 3.0f) < 0.001);
     }
@@ -480,14 +491,14 @@ public class StorageSyncTest {
     public void aRevokedDeviceKeepsItsSettings() throws IOException {
         PlayerData player = PlayerData.instance(mContext);
         player.setSubtitleScale(1.5f);
-        ShadowLooper.idleMainLooper();
+        saveSettings();
         connect();
         await("the size sent", () -> "1.5".equals(mServer.get(SCOPE, "player.subtitleScale")));
 
         mServer.revoked = true;
         StorageSync.instance(mContext).wake();
-        await("not authorized", () -> !StorageSync.instance(mContext).getConfig().isAuthorized());
-        assertEquals(StorageSync.State.NOT_AUTHORIZED, StorageSync.instance(mContext).getStatus().state);
+        // The status is told after the authorization is forgotten
+        await("not authorized", () -> StorageSync.instance(mContext).getStatus().state == StorageSync.State.NOT_AUTHORIZED);
         assertEquals(1.5f, player.getSubtitleScale(), 0.001f);
         assertFalse(StorageSync.instance(mContext).getConfig().isAuthorized());
     }
@@ -498,7 +509,7 @@ public class StorageSyncTest {
         GeneralData general = GeneralData.instance(mContext);
         player.setSubtitleScale(1.5f);
         general.setScreensaverTimeoutMs(30_000);
-        ShadowLooper.idleMainLooper();
+        saveSettings();
         connect();
         await("sent", () -> "30000".equals(mServer.get(SCOPE, "general.screensaverTimeoutMs")));
         // Restored once the device has pulled past its pushes: its cursor goes back (aServerRestoredBeforeThePullIsJoinedAgain
@@ -521,7 +532,7 @@ public class StorageSyncTest {
         GeneralData general = GeneralData.instance(mContext);
         player.setSubtitleScale(1.5f);
         general.setScreensaverTimeoutMs(30_000);
-        ShadowLooper.idleMainLooper();
+        saveSettings();
         // Restored right after the device's first push: its cursor is still below the backup's revision, so nothing goes back,
         // and the backup's value has a revision the device had from its push. Only that the cursor is below the revisions of its
         // pushes shows the restore.
@@ -538,7 +549,7 @@ public class StorageSyncTest {
         GeneralData general = GeneralData.instance(mContext);
         player.setSubtitleScale(1.5f);
         general.setScreensaverTimeoutMs(30_000);
-        ShadowLooper.idleMainLooper();
+        saveSettings();
         mServer.setDatabaseId("first");
         connect();
         await("sent", () -> "30000".equals(mServer.get(SCOPE, "general.screensaverTimeoutMs")));
@@ -600,7 +611,7 @@ public class StorageSyncTest {
     public void aChangeMadeWhileOffDoesntBeatTheGroup() throws IOException {
         PlayerData player = PlayerData.instance(mContext);
         player.setSubtitleScale(1.5f);
-        ShadowLooper.idleMainLooper();
+        saveSettings();
         connect();
         await("the size sent", () -> "1.5".equals(mServer.get(SCOPE, "player.subtitleScale")));
         long head = mServer.revision();
@@ -609,7 +620,7 @@ public class StorageSyncTest {
         // Off: a change here, then a later one from another device
         StorageSettings.setEnabled(mContext, false);
         player.setSubtitleScale(1.2f);
-        ShadowLooper.idleMainLooper();
+        saveSettings();
         mServer.set(SCOPE, "player.subtitleScale", "2.5");
 
         // On again: it joins as a new account would, so the group's later value stays and is taken here (it used to be overwritten:
@@ -625,7 +636,7 @@ public class StorageSyncTest {
         PlayerData player = PlayerData.instance(mContext);
         GeneralData general = GeneralData.instance(mContext);
         player.setSubtitleScale(1.5f);
-        ShadowLooper.idleMainLooper();
+        saveSettings();
         connect();
         await("the size sent", () -> "1.5".equals(mServer.get(SCOPE, "player.subtitleScale")));
         StorageSync sync = StorageSync.instance(mContext);
@@ -639,7 +650,7 @@ public class StorageSyncTest {
         // it: 2 minutes after six changes)
         for (float scale : new float[] {1.6f, 1.7f, 1.8f, 1.9f, 2.0f, 2.1f}) {
             player.setSubtitleScale(scale);
-            ShadowLooper.idleMainLooper();
+            saveSettings();
             sync.pushForTesting();
             // A change now and then, as a user makes them: the loop's retry is over before the next one
             sleepPumping(300);
@@ -679,7 +690,7 @@ public class StorageSyncTest {
         PlayerData player = PlayerData.instance(mContext);
         GeneralData general = GeneralData.instance(mContext);
         player.setSubtitleScale(1.5f);
-        ShadowLooper.idleMainLooper();
+        saveSettings();
         connect();
         await("the size sent", () -> "1.5".equals(mServer.get(SCOPE, "player.subtitleScale")));
         StorageSync sync = StorageSync.instance(mContext);
@@ -694,7 +705,7 @@ public class StorageSyncTest {
         mServer.down = false;
         mServer.set(SCOPE, "general.screensaverTimeoutMs", "45000");
         player.setSubtitleScale(1.8f);
-        ShadowLooper.idleMainLooper();
+        saveSettings();
         sync.pushForTesting();
         assertEquals("1.8", mServer.get(SCOPE, "player.subtitleScale"));
         await("the other device's change taken", 4_000, () -> general.getScreensaverTimeoutMs() == 45_000);
@@ -709,7 +720,7 @@ public class StorageSyncTest {
     public void aValueWrittenBeforeAKillIsntSentBack() throws Exception {
         PlayerData player = PlayerData.instance(mContext);
         player.setSubtitleScale(1.5f);
-        ShadowLooper.idleMainLooper();
+        saveSettings();
         connect();
         await("the size sent", () -> "1.5".equals(mServer.get(SCOPE, "player.subtitleScale")));
         long head = mServer.revision();
@@ -719,7 +730,7 @@ public class StorageSyncTest {
         mServer.set(SCOPE, "player.subtitleScale", "2");
         long taken = mServer.revision();
         player.setSubtitleScale(2.0f);
-        ShadowLooper.idleMainLooper();
+        saveSettings();
         editState(SCOPE, "player.subtitleScale", key -> key.put("pendingRevision", taken).put("pendingValue", "2").put("pendingExpected", "1.5"));
         // Then a third device
         mServer.set(SCOPE, "player.subtitleScale", "3");
@@ -737,7 +748,7 @@ public class StorageSyncTest {
     public void aValueNotWrittenBeforeAKillIsWrittenAtTheNextStart() throws Exception {
         PlayerData player = PlayerData.instance(mContext);
         player.setSubtitleScale(1.5f);
-        ShadowLooper.idleMainLooper();
+        saveSettings();
         connect();
         await("the size sent", () -> "1.5".equals(mServer.get(SCOPE, "player.subtitleScale")));
         long head = mServer.revision();
@@ -765,7 +776,7 @@ public class StorageSyncTest {
         AppPrefs prefs = AppPrefs.instance(mContext);
         File playerData = prefs.getDataFile(prefs.getAccountDataKey(null, "video_player_data"));
         player.setSubtitleScale(1.5f);
-        ShadowLooper.idleMainLooper();
+        saveSettings();
         connect();
         await("the size sent", () -> "1.5".equals(mServer.get(SCOPE, "player.subtitleScale")));
 

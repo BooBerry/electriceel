@@ -200,13 +200,39 @@ public class PlaybackHealthTest {
         assertEquals(1, mFound.size());
 
         mHealth.onSpeedChanged(2.15f);
-        // Counted from the change: the drops before aren't in its window
+        // Counted from the end of its catch-up: the drops before aren't in its window
         tick(2_000, 4_300, 260, 100);
-        assertEquals(1, mFound.size());
         tick(2_000, 4_300, 300, 125);
         tick(2_000, 4_300, 340, 150);
+        tick(2_000, 4_300, 380, 175);
+        assertEquals(1, mFound.size());
+        tick(2_000, 4_300, 420, 200);
+        tick(2_000, 4_300, 460, 225);
 
         assertEquals(Arrays.asList(PlaybackHealth.KIND_FRAME_DROPS, PlaybackHealth.KIND_FRAME_DROPS), mFound);
+    }
+
+    /**
+     * A Fire TV Stick 4K (AFTKRT), VP9 1080p60 from 1x to 2x: 94 of 300 frames dropped in one sample as the decoder caught up to the new
+     * pace, 0-9 in each after it. Not frames the codec drops at 2x, neither reported nor told as fewer than that.
+     */
+    @Test
+    public void aCatchUpAfterASpeedChangeIsntFrameDrops() {
+        mSample.isVideoRendered = true;
+        tick(2_000, 2_000, 2_190, 112);
+        tick(2_000, 2_000, 2_310, 112);
+        tick(2_000, 2_000, 2_430, 112);
+
+        mHealth.onSpeedChanged(2f);
+        tick(2_000, 4_000, 2_672, 132);
+        tick(2_000, 4_000, 2_878, 226);
+        tick(2_000, 4_000, 3_100, 235);
+        tick(2_000, 4_000, 3_340, 235);
+        tick(2_000, 4_000, 3_570, 240);
+        tick(2_000, 4_000, 3_800, 249);
+
+        assertTrue(mFound.toString(), mFound.isEmpty());
+        assertFalse(mHealth.isDropping(20, 0.05));
     }
 
     /**
@@ -412,6 +438,123 @@ public class PlaybackHealthTest {
         tick(500, 500, 50, 160);
         tick(500, 500, 60, 200);
         assertEquals(2, mFound.size());
+    }
+
+    /**
+     * Fewer of its frames are decoded for the drops (see FrameThinning): counted anew once the decoder caught up, reported again if they
+     * go on
+     */
+    @Test
+    public void dropsAfterFramesAreThinnedAreCountedAnew() {
+        tick(500, 500, 10, 0);
+        tick(500, 500, 20, 40);
+        mHealth.onDropsUnfixed();
+        assertEquals(1, mFound.size());
+
+        mHealth.onFramesThinned(mSample.nowMs);
+        assertFalse(mHealth.isDropsReportedAgain());
+        assertFalse(mHealth.isDropping(1, 0));
+        // Its catch-up, the frames decoded before
+        tick(500, 500, 30, 80);
+        assertEquals(1, mFound.size());
+        assertFalse(mHealth.isDropping(1, 0));
+        // Caught up, then dropping still
+        tick(500, 500, 60, 80);
+        tick(500, 500, 70, 120);
+        assertEquals(Arrays.asList(PlaybackHealth.KIND_FRAME_DROPS, PlaybackHealth.KIND_FRAME_DROPS), mFound);
+    }
+
+    /**
+     * Of the time played, not of a pause in the window
+     */
+    @Test
+    public void theNewPicturesOfTheScreenAreTold() {
+        mSample.newPictures = 1_000;
+        tick(2_000, 4_000, 100, 0);
+        assertEquals(-1, mHealth.getNewPicturesPerSecond(), 0);
+
+        // Under 3 s tells nothing yet
+        showNewPictures(90);
+        assertEquals(-1, mHealth.getNewPicturesPerSecond(), 0);
+        showNewPictures(94);
+        assertEquals(47, mHealth.getNewPicturesPerSecond(), 0.01f);
+
+        // Paused for 3 s
+        mSample.isPlaying = false;
+        tick(3_000, 0, mSample.renderedFrames, mSample.droppedFrames);
+        mSample.isPlaying = true;
+        tick(10, 0, mSample.renderedFrames, mSample.droppedFrames);
+        showNewPictures(92);
+        assertEquals(46, mHealth.getNewPicturesPerSecond(), 0.01f);
+
+        // Not known from now on (e.g. a screen whose rate isn't told)
+        mSample.newPictures = -1;
+        tick(2_000, 4_000, mSample.renderedFrames, mSample.droppedFrames);
+        assertEquals(-1, mHealth.getNewPicturesPerSecond(), 0);
+    }
+
+    /**
+     * A Fire TV Stick 4K held for 0.45 s now and then (by a debugger, as by any hiccup): its screen gets 60 a second but then
+     */
+    @Test
+    public void oneHoldIsntAScreenShortOfNewPictures() {
+        mSample.newPictures = 0;
+        tick(2_000, 4_000, 100, 0);
+        showNewPictures(93);
+        showNewPictures(120);
+        assertEquals(60, mHealth.getNewPicturesPerSecond(), 0.01f);
+
+        // Over two samples
+        showNewPictures(106);
+        showNewPictures(107);
+        assertEquals(53.5f, mHealth.getNewPicturesPerSecond(), 0.01f);
+    }
+
+    /**
+     * Faster than 1x, drops are reported once it's known what the screen shows of them, 3 s, not on the first two samples. At 1x, or with
+     * nothing told of the screen, as before.
+     */
+    @Test
+    public void dropsAtASpeedWaitForWhatTheScreenShows() {
+        mHealth.onSpeedChanged(2f);
+        mSample.isVideoRendered = true;
+        mSample.newPictures = 0;
+        tick(2_000, 4_000, 20, 0);
+        mSample.newPictures += 18;
+        tick(2_000, 4_000, 40, 200);
+        assertTrue(mFound.toString(), mFound.isEmpty());
+
+        mSample.newPictures += 18;
+        tick(2_000, 4_000, 60, 400);
+        assertEquals(Collections.singletonList(PlaybackHealth.KIND_FRAME_DROPS), mFound);
+        assertEquals(9, mHealth.getNewPicturesPerSecond(), 0.01f);
+    }
+
+    /**
+     * 2 s played at 2x with this many
+     */
+    private void showNewPictures(int newPictures) {
+        mSample.newPictures += newPictures;
+        tick(2_000, 4_000, mSample.renderedFrames + newPictures, mSample.droppedFrames);
+    }
+
+    /**
+     * The Sansui's AVC 1080p50 at 1.5x: 81 of 802 frames in 10 s, under what's reported
+     */
+    @Test
+    public void fewerDropsThanReportedAreTold() {
+        tick(500, 500, 35, 0);
+        tick(500, 500, 68, 4);
+        assertFalse(mHealth.isDropping(20, 0.05));
+
+        for (int i = 2; i <= 6; i++) {
+            tick(500, 500, 35 + i * 33, i * 4);
+        }
+
+        assertTrue(mFound.toString(), mFound.isEmpty());
+        assertTrue(mHealth.isDropping(20, 0.05));
+        assertFalse(mHealth.isDropping(20, 0.25));
+        assertFalse(mHealth.isDropping(25, 0.05));
     }
 
     /**

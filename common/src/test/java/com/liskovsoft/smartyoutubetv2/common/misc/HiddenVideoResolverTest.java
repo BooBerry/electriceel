@@ -891,7 +891,8 @@ public class HiddenVideoResolverTest {
     }
 
     private void disableAiSList() {
-        for (int list : new int[] {AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.LIST_WARNLIST}) {
+        // YouTube's AI label too: another test's may be on the disk still, and is read again when the account changes
+        for (int list = 0; list < AiSListFilterData.LIST_COUNT; list++) {
             mAiSListData.setEverythingEnabled(list, false);
 
             for (int section = 0; section < AiSListFilterData.SECTION_COUNT; section++) {
