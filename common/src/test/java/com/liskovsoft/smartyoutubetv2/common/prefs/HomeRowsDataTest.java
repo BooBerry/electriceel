@@ -60,6 +60,65 @@ public class HomeRowsDataTest {
     }
 
     /**
+     * Set up before signing in (None): the first account signed in starts with them, as with None's sidebar (see
+     * AppPrefs.takeNoneHomeRows). One picked from another account starts from YouTube's, and None keeps its own.
+     */
+    @Test
+    public void rowsSetUpBeforeSigningInAreTheNewAccounts() {
+        TestAccounts.clearProfiles(getPrefs());
+        getData().addChannel("UCfirst", "First");
+        List<Row> rows = Arrays.asList(Row.channel("UCfirst", null), Row.youTube());
+
+        getPrefs().onAccountChanged(TestAccounts.FIRST);
+        assertEquals(rows, getData().getRows());
+        getData().setSubscriptionsAdded(true);
+
+        getPrefs().onAccountChanged(TestAccounts.SECOND);
+        assertEquals(Collections.singletonList(Row.youTube()), getData().getRows());
+        getPrefs().setSidebarData("its own");
+
+        getPrefs().onAccountChanged(null);
+        assertEquals(rows, getData().getRows());
+
+        // An account with settings of its own keeps its rows
+        getPrefs().onAccountChanged(TestAccounts.SECOND);
+        assertEquals(Collections.singletonList(Row.youTube()), getData().getRows());
+        getPrefs().onAccountChanged(TestAccounts.FIRST);
+        assertEquals(3, getData().getRows().size());
+    }
+
+    /**
+     * No account was ever picked, and None is: the rows are None's
+     */
+    @Test
+    public void rowsSetUpBeforeNoneIsPickedAreNones() {
+        TestAccounts.clearProfiles(getPrefs());
+        getPrefs().putString("last_profile_name", null); // see AppPrefs
+        HomeRowsData.resetInstanceForTesting();
+        getData().addChannel("UCfirst", "First");
+
+        getPrefs().onAccountChanged(null);
+
+        assertEquals(Arrays.asList(Row.channel("UCfirst", null), Row.youTube()), getData().getRows());
+    }
+
+    /**
+     * Copying another account's settings leaves the Home rows alone (see AppPrefs.copyProfileData)
+     */
+    @Test
+    public void copiedSettingsLeaveTheRowsAlone() {
+        TestAccounts.clearProfiles(getPrefs());
+        getPrefs().onAccountChanged(TestAccounts.FIRST);
+        getData().addChannel("UCfirst", "First");
+        getPrefs().onAccountChanged(TestAccounts.SECOND);
+        getData().addChannel("UCsecond", "Second");
+
+        getPrefs().copyProfileData(TestAccounts.FIRST);
+
+        assertEquals(Arrays.asList(Row.channel("UCsecond", null), Row.youTube()), getData().getRows());
+    }
+
+    /**
      * At the top, after the ones added before, in the order added
      */
     @Test
