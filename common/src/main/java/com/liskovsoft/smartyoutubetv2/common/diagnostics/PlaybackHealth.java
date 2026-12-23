@@ -8,6 +8,7 @@ import com.liskovsoft.sharedutils.helpers.Helpers;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -181,6 +182,13 @@ public final class PlaybackHealth {
      */
     private static final double DROPS_RATIO = 0.25;
     /**
+     * Of the time played: the new pictures the screen gets are told over this at least, by stretches of NEW_PICTURES_STRETCH_MS or more
+     * (see #getNewPicturesPerSecond)
+     */
+    @VisibleForTesting
+    static final long NEW_PICTURES_MS = 3_000;
+    private static final long NEW_PICTURES_STRETCH_MS = 400;
+    /**
      * A sample this late or more: the main thread was held, and the drops of its window may be the device's catch-up after it (see
      * #isDropsAtStillOrLate)
      */
@@ -273,7 +281,8 @@ public final class PlaybackHealth {
      */
     private long mNoSurfaceMs;
     /**
-     * A format was switched in the player: its catch-up starts at the next sample (see #onFormatSwitched)
+     * A format was switched in the player, or its speed changed as it played: the catch-up starts at the next sample (see
+     * #onFormatSwitched, #onSpeedChanged)
      */
     private boolean mIsSwitchCatchUpDue;
     /**
@@ -337,11 +346,18 @@ public final class PlaybackHealth {
      * It buffered while paused since it last played (see #onBufferingInPause)
      */
     private boolean mBufferedInPause;
-    private final ArrayDeque<long[]> mFrames = new ArrayDeque<>(); // {time, rendered, dropped, dropped to a keyframe}
+    /**
+     * {time, rendered, dropped, dropped to a keyframe, new pictures on the screen, played}
+     */
+    private final ArrayDeque<long[]> mFrames = new ArrayDeque<>();
     /**
      * Of the format tried, by the ticks
      */
     private long mPlayedMs;
+    /**
+     * Of the format tried (see #isSpeedChangedInPlay)
+     */
+    private boolean mIsSpeedChangedInPlay;
     private boolean mIsPlaying;
     /**
      * Of the format tried: the sound buffers decoded when it was reported silent, and how long it had played when the sound came
@@ -444,6 +460,12 @@ public final class PlaybackHealth {
          * Times it dropped what it was late for up to a keyframe
          */
         public long droppedToKeyframes = -1;
+        /**
+         * The screen's refreshes that got a new picture so far, and how many it has a second, -1 when unknown (see
+         * DebugInfoMediaCodecVideoRenderer#getNewPictures)
+         */
+        public long newPictures = -1;
+        public float refreshRate = -1;
         /**
          * Samples given to the decoder
          */
@@ -972,7 +994,10 @@ public final class PlaybackHealth {
         // A freeze of the start going on: reported as that when it ends
         boolean isFrozen = mFrozenMs >= START_FROZEN_MS && isFreezeOfStart(mFrozenMs);
 
-        if (!isFrozen && dropped >= DROPS_MIN && dropped >= DROPS_RATIO * (dropped + rendered)) {
+        // Faster than 1x, once it's known what the screen shows of them: the fix goes by it (see FrameThinning)
+        boolean isScreenDue = mSpeed > 1 && sample.newPictures >= 0 && getNewPicturesPerSecond() < 0;
+
+        if (!isFrozen && !isScreenDue && dropped >= DROPS_MIN && dropped >= DROPS_RATIO * (dropped + rendered)) {
             report(result, KIND_FRAME_DROPS);
         }
     }
@@ -1098,8 +1123,9 @@ public final class PlaybackHealth {
         return sample.tickLateMs >= 0 && sample.tickLateMs <= MAX_LATE_TICK_MS && elapsedMs - sample.tickLateMs <= MAX_TICK_GAP_MS;
     }
 
-    private static long[] toFramesRow(Sample sample) {
-        return new long[]{sample.nowMs, sample.renderedFrames, sample.droppedFrames, sample.droppedToKeyframes};
+    private long[] toFramesRow(Sample sample) {
+        return new long[]{sample.nowMs, sample.renderedFrames, sample.droppedFrames, sample.droppedToKeyframes, sample.newPictures,
+                mPlayedMs};
     }
 
     private boolean isFreezeOfStart(long frozenMs) {
@@ -1439,6 +1465,72 @@ public final class PlaybackHealth {
     }
 
     /**
+     * Fewer of the frames are decoded from now on for the drops (see FrameThinning): counted again once the decoder has caught up, and
+     * reported again if they go on
+     */
+    public void onFramesThinned(long nowMs) {
+        mDropsUnfixedRetries = 0;
+        mReported.remove(KIND_FRAME_DROPS);
+        mFrames.clear();
+        startCatchUp(nowMs);
+    }
+
+    /**
+     * The drops' window (see #getDropsWindow) has this many frames dropped or more, and this share of its frames
+     */
+    public boolean isDropping(int minFrames, double minRatio) {
+        long[] first = mFrames.peekFirst();
+        long[] last = mFrames.peekLast();
+
+        if (first == null || last == null) {
+            return false;
+        }
+
+        long dropped = last[2] - first[2];
+        long rendered = last[1] - first[1];
+
+        return dropped >= minFrames && dropped >= minRatio * (dropped + rendered);
+    }
+
+    /**
+     * The new pictures the screen gets a second, as it goes on in the drops' window (see #getDropsWindow), of the time played: what the
+     * user sees of the drops. The middle one of its samples' (the better of two), not their average: held once for 0.45 s, a Fire TV
+     * Stick 4K that shows 60 fell under 50 over 2 s, and went on with 60.
+     *
+     * @return -1 when unknown, or the window is shorter than NEW_PICTURES_MS
+     */
+    public float getNewPicturesPerSecond() {
+        long[] first = mFrames.peekFirst();
+        long[] last = mFrames.peekLast();
+
+        if (first == null || last == null || last[5] - first[5] < NEW_PICTURES_MS) {
+            return -1;
+        }
+
+        List<Float> rates = new ArrayList<>();
+        long[] from = first;
+
+        for (long[] row : mFrames) {
+            if (from[4] < 0 || row[4] < from[4]) {
+                return -1;
+            }
+
+            if (row[5] - from[5] >= NEW_PICTURES_STRETCH_MS) {
+                rates.add((row[4] - from[4]) * 1_000f / (row[5] - from[5]));
+                from = row;
+            }
+        }
+
+        if (rates.size() < 2) {
+            return -1;
+        }
+
+        Collections.sort(rates);
+
+        return rates.get(rates.size() / 2);
+    }
+
+    /**
      * The frame drops are reported again after a report that got no fix (see #onDropsUnfixed): they went on in the same play
      */
     public boolean isDropsReportedAgain() {
@@ -1512,6 +1604,10 @@ public final class PlaybackHealth {
      * The playback's speed changed: its decoder decodes another number of frames a second from now on, and its drops are of another kind
      * (see FrameDropCodecs). They're reported again, counted from here. FBHSKBXY #1: reported at 2.05x, then 26,998 frames dropped over
      * 41 min at 2.15x with no report, and so no fix.
+     * <p>
+     * Changed while it plays, the decoder catches up to the new pace first, as after a seek: a Fire TV Stick 4K (AFTKRT) dropped 40-114
+     * frames in the 2-3 s after each change from 1x to 2x, then 0-4 a second of the 120. Taken for the codec's (94 of 300 in one
+     * sample), VP9 1080p120 was kept as dropping there for 30 days, and the next change to 2x on VP9 left it for another format.
      *
      * @return whether it's another speed than the one told before (e.g. not a change of the pitch alone)
      */
@@ -1525,7 +1621,21 @@ public final class PlaybackHealth {
         // The drops before were at the speed before
         mFrames.clear();
 
+        // From the next sample, as a switched format's (see #onSample). Set as a video starts, there's nothing to catch up on: its drops
+        // are the codec's.
+        mIsSwitchCatchUpDue |= mPlayedMs > 0;
+        // Before the first tick of it too
+        mIsSpeedChangedInPlay |= mIsPlaying || mPlayedMs > 0;
+
         return true;
+    }
+
+    /**
+     * The speed changed since the format tried began to play: its start's frames are of two speeds, with the catch-up after the change
+     * (see #onSpeedChanged) in them. Not told by the time since the change: a pause in the start makes it longer than the start played.
+     */
+    public boolean isSpeedChangedInPlay() {
+        return mIsSpeedChangedInPlay;
     }
 
     private boolean isResuming(long nowMs) {
@@ -1761,6 +1871,7 @@ public final class PlaybackHealth {
         mFrames.clear();
         mCatchUpEndRow = null;
         mPlayedMs = 0;
+        mIsSpeedChangedInPlay = false;
         mSoundBuffersSilent = -1;
         mSoundBackMs = -1;
         mIsSoundBackTaken = false;

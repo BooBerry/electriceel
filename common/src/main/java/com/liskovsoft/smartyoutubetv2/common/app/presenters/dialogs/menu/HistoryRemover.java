@@ -1,0 +1,173 @@
+package com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu;
+
+import android.content.Context;
+import android.text.TextUtils;
+
+import androidx.annotation.Nullable;
+
+import com.liskovsoft.sharedutils.helpers.Helpers;
+import com.liskovsoft.sharedutils.helpers.MessageHelpers;
+import com.liskovsoft.sharedutils.mylogger.Log;
+import com.liskovsoft.sharedutils.rx.RxHelper;
+import com.liskovsoft.smartyoutubetv2.common.R;
+import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
+import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoStateService;
+import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages;
+import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Set;
+
+/**
+ * Removes videos from History: Remove from history (see VideoMenuPresenter) and Remove several from history (see
+ * BrowsePresenter.chooseHistoryItems)
+ */
+public final class HistoryRemover {
+    private static final String TAG = HistoryRemover.class.getSimpleName();
+    // The ones YouTube is asked about now: a button pressed twice before its menu is gone asks once. By reference, as the cards are.
+    private static final Set<Video> sRemoving = Collections.newSetFromMap(new IdentityHashMap<>());
+
+    public interface OnFinish {
+        /**
+         * @param removed the videos removed, none when it failed
+         */
+        void onFinish(List<Video> removed);
+    }
+
+    private HistoryRemover() {
+    }
+
+    /**
+     * From the account's history first, and the videos watched here with them, once YouTube took them out. The ones it didn't stay, and
+     * the user is told. Asked again for the ones it's removing already, it does nothing.
+     * @param onFinish takes the cards out, on the main thread. Null when there are none: the user is told it's removed.
+     */
+    public static void remove(Context context, List<Video> videos, @Nullable OnFinish onFinish) {
+        // Signed out, History is the videos watched here
+        List<String> tokens = YouTubeServiceManager.instance().getSignInService().isSigned() ? getTokens(videos) : Collections.emptyList();
+
+        if (tokens.isEmpty()) {
+            finish(context, videos, videos, null, onFinish);
+            return;
+        }
+
+        if (!sRemoving.addAll(videos)) {
+            return;
+        }
+
+        RxHelper.execute(YouTubeServiceManager.instance().getMediaItemService().removeFromHistoryObserve(tokens),
+                removedTokens -> finish(context, videos, getRemoved(videos, removedTokens), null, onFinish),
+                error -> {
+                    Log.e(TAG, "Remove from history error: %s", error.getMessage());
+                    finish(context, videos, getRemoved(videos, Collections.emptyList()), error, onFinish);
+                });
+    }
+
+    private static void finish(Context context, List<Video> videos, List<Video> removed, @Nullable Throwable error, @Nullable OnFinish onFinish) {
+        for (Video video : videos) {
+            sRemoving.remove(video);
+        }
+
+        VideoStateService stateService = VideoStateService.instance(context);
+
+        for (Video video : removed) {
+            stateService.removeByVideoId(video.videoId);
+        }
+
+        if (onFinish != null) {
+            onFinish.onFinish(removed);
+        }
+
+        int failedCount = videos.size() - removed.size();
+
+        if (failedCount > 0) {
+            MessageHelpers.showLongMessage(context, getMessage(context, removed.size(), failedCount, error));
+        } else if (videos.size() > 1) {
+            MessageHelpers.showMessage(context, getMessage(context, removed.size(), 0, null));
+        } else if (onFinish == null) {
+            MessageHelpers.showMessage(context, R.string.removed_from_history);
+        }
+    }
+
+    /**
+     * What YouTube removes the videos by. A video watched here that the account's history hasn't got has none.
+     */
+    static List<String> getTokens(List<Video> videos) {
+        List<String> result = new ArrayList<>();
+
+        for (Video video : videos) {
+            String token = getToken(video);
+
+            if (token != null) {
+                result.add(token);
+            }
+        }
+
+        return result;
+    }
+
+    /**
+     * @param removedTokens the ones YouTube removed (see MediaItemService.removeFromHistory)
+     * @return the videos that are removed: the ones of the tokens, and the ones YouTube wasn't asked about
+     */
+    static List<Video> getRemoved(List<Video> videos, Collection<String> removedTokens) {
+        Set<String> tokens = new HashSet<>(removedTokens);
+        List<Video> result = new ArrayList<>();
+
+        for (Video video : videos) {
+            String token = getToken(video);
+
+            if (token == null || tokens.contains(token)) {
+                result.add(video);
+            }
+        }
+
+        return result;
+    }
+
+    /**
+     * How many videos were removed, and how many weren't and why, when it's known. A line each, without the one of none.
+     */
+    static String getMessage(Context context, int removedCount, int failedCount, @Nullable Throwable error) {
+        List<String> lines = new ArrayList<>();
+
+        if (removedCount > 0) {
+            lines.add(context.getResources().getQuantityString(R.plurals.videos_removed_from_history, removedCount, removedCount));
+        }
+
+        if (failedCount > 0) {
+            String failed = context.getResources().getQuantityString(R.plurals.videos_not_removed_from_history, failedCount, failedCount);
+            String reason = ErrorMessages.describe(error);
+            lines.add(reason != null ? failed + ": " + reason : failed);
+        }
+
+        return TextUtils.join("\n", lines);
+    }
+
+    /**
+     * Of a video watched here (see VideoGroup.isLocal), the one of the account's card of it, if there's one: its own media item is of
+     * where it was played from, and so is its token (e.g. a card of Subscriptions has the one that hides it from there)
+     */
+    @Nullable
+    private static String getToken(Video video) {
+        VideoGroup group = video.getGroup(); // read once: a weak reference
+
+        if (group == null || !group.isLocal(video)) {
+            return video.mediaItem != null ? video.mediaItem.getFeedbackToken() : null;
+        }
+
+        for (Video item : group.getVideos()) {
+            if (Helpers.equals(item.videoId, video.videoId) && !group.isLocal(item) && item.mediaItem != null) {
+                return item.mediaItem.getFeedbackToken();
+            }
+        }
+
+        return null;
+    }
+}

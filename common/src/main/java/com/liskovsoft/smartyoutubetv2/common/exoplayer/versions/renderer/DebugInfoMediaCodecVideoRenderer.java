@@ -17,10 +17,12 @@ import com.google.android.exoplayer2.mediacodec.MediaCodecInfo;
 import com.google.android.exoplayer2.mediacodec.MediaCodecSelector;
 import com.google.android.exoplayer2.source.SampleStream;
 import com.google.android.exoplayer2.source.chunk.ChunkSampleStream;
+import com.google.android.exoplayer2.util.MimeTypes;
 import com.google.android.exoplayer2.video.MediaCodecVideoRenderer;
 import com.google.android.exoplayer2.video.VideoRendererEventListener;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.TunneledFrames;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.FrameThinning;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.KeyframeResume;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.versions.ExoUtils;
 
@@ -138,6 +140,22 @@ public class DebugInfoMediaCodecVideoRenderer extends MediaCodecVideoRenderer {
      */
     private volatile long mHeldFrameEarlyUs = C.TIME_UNSET;
     private volatile long mHeldFrameAtMs = -1;
+    /**
+     * The frames left out before they're decoded, faster than 1x (see #shouldDropInputBuffer), the target and the speed they were last
+     * picked for, and the format of the samples read. Playback thread.
+     */
+    private final AvcFrameThinner mThinner = new AvcFrameThinner();
+    private int mThinnedTarget;
+    private float mThinnedSpeed;
+    @Nullable
+    private Format mInputFormat;
+    /**
+     * Since the position was set, in the period's time ({@link C#TIME_UNSET} for none): the last frame given to the surface, and the
+     * latest one left out (see #getFrameBeforeLeftOutUs). Set on the playback thread, read by the main one.
+     */
+    private volatile long mLastRenderedUs = C.TIME_UNSET;
+    private volatile long mLastLeftOutUs = C.TIME_UNSET;
+    private final NewPictureCounter mNewPictures = new NewPictureCounter();
 
     // Exo 2.9
     //public DebugInfoMediaCodecVideoRenderer(Context context, MediaCodecSelector mediaCodecSelector, long allowedJoiningTimeMs,
@@ -330,6 +348,84 @@ public class DebugInfoMediaCodecVideoRenderer extends MediaCodecVideoRenderer {
     }
 
     @Override
+    protected void onInputFormatChanged(Format newFormat) throws ExoPlaybackException {
+        super.onInputFormatChanged(newFormat);
+        mInputFormat = newFormat;
+        mThinner.reset();
+    }
+
+    /**
+     * Faster than 1x on a device that dropped frames there, some of an AVC video's aren't decoded (see FrameThinning, AvcFrameThinner).
+     * Only while it plays: paused, a frame step shows each one (see #MSG_FRAME_STEP, #getFrameBeforeLeftOutUs), and a resume decodes to
+     * its position as always (its pace is learnt, see KeyframeResume). Not tunneled: the decoder shows the frames itself, at 1x only (see
+     * ExoPlayerController#applyTunnelingForSpeed).
+     */
+    @Override
+    protected boolean shouldDropInputBuffer(DecoderInputBuffer buffer) {
+        int target = FrameThinning.getTarget();
+        float speed = getRendererOperatingRate();
+        Format format = mInputFormat;
+
+        if (target <= 0 || mIsTunneling || getState() != STATE_STARTED || buffer.isDecodeOnly() || buffer.data == null || format == null
+                || !MimeTypes.VIDEO_H264.equals(format.sampleMimeType) || !FrameThinning.isBeyond(format.frameRate, speed)) {
+            return false;
+        }
+
+        if (target != mThinnedTarget || speed != mThinnedSpeed) {
+            mThinnedTarget = target;
+            mThinnedSpeed = speed;
+            mThinner.resetMeasure();
+        }
+
+        boolean isReference = buffer.isKeyFrame() || !AvcFrameThinner.isNonReference(buffer.data);
+        boolean isDropped = mThinner.shouldDrop(buffer.timeUs, isReference, format.frameRate, speed, target);
+        float keptShare = mThinner.getKeptShare();
+
+        if (keptShare >= 0) {
+            FrameThinning.onDecodedRate(keptShare * format.frameRate * speed);
+        }
+
+        if (isDropped) {
+            mLastLeftOutUs = Math.max(mLastLeftOutUs, buffer.timeUs - mStreamOffsetUs);
+        }
+
+        return isDropped;
+    }
+
+    /**
+     * The frame on screen, in the period's time, when frames after it were left out (see #shouldDropInputBuffer): the decoder holds the
+     * next ones without them, and a frame step would skip them (see FrameStepper). {@link C#TIME_UNSET} for none left out.
+     */
+    public long getFrameBeforeLeftOutUs() {
+        long renderedUs = mLastRenderedUs;
+
+        return renderedUs != C.TIME_UNSET && mLastLeftOutUs > renderedUs ? renderedUs : C.TIME_UNSET;
+    }
+
+    @Override
+    protected void renderOutputBufferV21(MediaCodec codec, int index, long presentationTimeUs, long releaseTimeNs) {
+        super.renderOutputBufferV21(codec, index, presentationTimeUs, releaseTimeNs);
+        mLastRenderedUs = presentationTimeUs;
+        // One that's late is shown now, as one with no time is (see TweaksMediaCodecVideoRenderer)
+        mNewPictures.onFrame(Math.max(releaseTimeNs, System.nanoTime()));
+    }
+
+    /**
+     * @param refreshRate the screen's now, -1 when not known (see #getNewPictures)
+     */
+    public void setRefreshRate(float refreshRate) {
+        mNewPictures.setRefreshRate(refreshRate);
+    }
+
+    /**
+     * The screen's refreshes that got a new picture so far (see NewPictureCounter), -1 when not known: tunneled, the decoder shows the
+     * frames itself
+     */
+    public long getNewPictures() {
+        return mIsTunneling ? -1 : mNewPictures.getCount();
+    }
+
+    @Override
     protected void onQueueInputBuffer(DecoderInputBuffer buffer) {
         super.onQueueInputBuffer(buffer);
 
@@ -418,6 +514,9 @@ public class DebugInfoMediaCodecVideoRenderer extends MediaCodecVideoRenderer {
     protected void onPositionReset(long positionUs, boolean joining) throws ExoPlaybackException {
         super.onPositionReset(positionUs, joining);
         setPendingFrameSteps(0);
+        mThinner.reset();
+        mLastRenderedUs = C.TIME_UNSET;
+        mLastLeftOutUs = C.TIME_UNSET;
         resetSkippedToPosition();
         // The codec was flushed: what it was given is gone
         mLastQueuedUs = C.TIME_UNSET;

@@ -206,8 +206,10 @@
     <string name="msg_live_head_switch">เซิร์ฟเวอร์ของไลฟ์สตรีมไม่ตอบกลับ: %s กำลังลองไคลเอนต์อื่น…</string>
     <string name="msg_live_head_wait">ไลฟ์สตรีมไม่ได้ส่งวิดีโอในขณะนี้ กำลังรอ…</string>
     <string name="msg_live_no_rewind">ไลฟ์สตรีมนี้ย้อนกลับไม่ได้</string>
-    <string name="msg_subtitles_original_for_video">คำบรรยายที่แปลแล้วโหลดไม่ได้ จึงแสดงคำบรรยายต้นฉบับสำหรับวิดีโอนี้</string>
+    <string name="msg_subtitles_original_for_video">คำบรรยายที่แปลแล้วโหลดไม่ได้: %s จึงแสดงคำบรรยายต้นฉบับสำหรับวิดีโอนี้</string>
     <string name="msg_subtitles_off_for_video">คำบรรยายโหลดไม่ได้ จึงปิดไว้สำหรับวิดีโอนี้</string>
+    <string name="msg_subtitles_off_for_video_reason">คำบรรยายโหลดไม่ได้: %s จึงปิดไว้สำหรับวิดีโอนี้</string>
+    <string name="msg_subtitle_translations_refused_network">คำบรรยายที่แปลแล้วถูกปฏิเสธบนเครือข่ายนี้: %s จึงแสดงคำบรรยายของวิดีโอเองแทน</string>
     <string name="msg_client_fallback">%1$s เล่นวิดีโอนี้ไม่ได้ กำลังเล่นด้วย %2$s</string>
     <string name="msg_potoken_network_failure">สร้าง poToken ของ YouTube ไม่ได้: %s จะไม่ลองใหม่สักพัก</string>
     <string name="msg_no_media_retry">ยังไม่มีอะไรให้เล่น จะลองอีกครั้งใน 30 วินาที</string>

@@ -6,6 +6,7 @@ import android.annotation.SuppressLint;
 import android.content.Context;
 import android.net.ConnectivityManager;
 import android.net.Network;
+import android.net.Uri;
 import android.text.TextUtils;
 
 import androidx.annotation.Nullable;
@@ -66,6 +67,7 @@ import com.liskovsoft.smartyoutubetv2.common.diagnostics.ProtectionStatuses;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.RendererWaits;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.SilenceDetector;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.StreamRefreshes;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.SubtitleLoads;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.SurfaceChanges;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoBuffer;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoDecoderState;
@@ -74,6 +76,7 @@ import com.liskovsoft.smartyoutubetv2.common.exoplayer.errors.DecoderErrorFallba
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.errors.SabrDefaultLoadErrorHandlingPolicy;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.DisplaySizeDrops;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.FrameDropCodecs;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.FrameThinning;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.LineCaps;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.SoundCodecs;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.TunnelingFallback;
@@ -210,8 +213,8 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
      */
     private static final long CONNECTION_ERROR_WINDOW_MS = 30_000;
     /**
-     * The video's own subtitles refused with HTTP 429 this many times within SUBTITLE_REFUSALS_MS are the network's (see
-     * isOwnSubtitlesRefusedOften)
+     * The video's own subtitles, or YouTube's translations of subtitles, refused with HTTP 429 this many times within
+     * SUBTITLE_REFUSALS_MS are the network's (see isOwnSubtitlesRefusedOften, isTranslationsRefusedOften)
      */
     private static final int SUBTITLE_REFUSALS = 3;
     private static final long SUBTITLE_REFUSALS_MS = 30 * 60_000;
@@ -561,6 +564,16 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
      * yet
      */
     private long mSubtitlesRefusedToldMs = -1;
+    /**
+     * When YouTube's translations of subtitles were refused with HTTP 429 lately, none loaded since, elapsed realtime, oldest first (see
+     * isTranslationsRefusedOften)
+     */
+    private final ArrayDeque<Long> mTranslationRefusals = new ArrayDeque<>();
+    /**
+     * When the user was told YouTube refuses the network's subtitle translations (see tellTranslationsRefusedToNetwork), elapsed
+     * realtime, -1 for not yet
+     */
+    private long mTranslationsRefusedToldMs = -1;
     /**
      * The video the reloads on a broken connection are counted for (see applyNetworkErrorReload)
      */
@@ -1192,6 +1205,11 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         // What the screen showed as the frames dropped: the main thread's hold tells what it showed then (see MainThreadHolds)
         if (PlaybackHealth.KIND_FRAME_DROPS.equals(kind)) {
             failure.detail("uiShown", describeUi());
+
+            // The frames a second decoded of an AVC video thinned for the speed (see FrameThinning): what dropped them wasn't all of them
+            if (isPlayingThinned()) {
+                failure.detail("thinnedTo", FrameThinning.getTarget());
+            }
         }
 
         // Not over a fix already asked for (e.g. a long stall's reload)
@@ -1243,6 +1261,17 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             return;
         }
 
+        // An AVC video faster than 1x that leaves the screen short of new pictures: fewer of its frames decoded, before anything else
+        // changes (see applyFrameThinning)
+        if (applyFrameThinning(kind, failure)) {
+            return;
+        }
+
+        // Reported again after a report with no fix (see PlaybackHealth#onDropsUnfixed), or dropped still as thinned as it gets: they went
+        // on in the same play
+        boolean isDropsGoingOn = PlaybackHealth.KIND_FRAME_DROPS.equals(kind)
+                && (Boolean.TRUE.equals(failure.getDetail("dropsAgain")) || isPlayingThinned());
+
         // A live stream played well behind its head (its DVR window): its segments are there already, so loads slower than it plays are
         // the connection's, as a video's are. QPQQ7BYA #1: 3.4 h behind, 1.66 Mbps for a 2.9 Mbps stream, 8 stalls in 36 min and no
         // fix. Not at its head: its loads come as fast as the stream is made (61AE6ETQ #1: 367 kbps of a 373 kbps stream). Lowered in
@@ -1285,8 +1314,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         // a live stream's reload starts again from its head. 0HSR38HD #8, #9: VP9 4K60 live at 1.5x, 87% of its frames dropped in 6.6 s
         // and nothing done; GKYQP9J5 #1, #2: the same 4K60 live at 2x, then at the user's 1x, 906 of 993 dropped in 14 s, with 1440p60
         // and 1080p60 offered (a live stream got no fix of its drops past here).
-        if (getPlayer() != null && getVideo() != null && !isOfflineVideo() && PlaybackHealth.KIND_FRAME_DROPS.equals(kind)
-                && !isEmbedPlayer() && Boolean.TRUE.equals(failure.getDetail("dropsAgain"))) {
+        if (getPlayer() != null && getVideo() != null && !isOfflineVideo() && !isEmbedPlayer() && isDropsGoingOn) {
             FormatItem playing = getPlayer().getVideoFormat();
 
             if (allowDropsFixOverPick(failure, playing)) {
@@ -1436,19 +1464,17 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         // Beyond the decoder at a speed that makes the frame rate too many (see #isRateFirst): a lower frame rate first, as the drops'
         // own lowering does (see applyDropsLowering). KPPJA1QV #5: AVC 1080p60 at 1.5x (90 frames a second) went to 720p60, still 90
         // at 1.5x, which dropped 553 frames in 15 min, where 720p30 was offered (and was the user's pick before a reload).
-        if (isBeyondDecoder && isRateFirst(video)) {
+        if (isBeyondDecoder && isRateFirst(video, getSpeed())) {
             List<String> rateKinds = new ArrayList<>();
-            FormatItem keptRate = findKeptRateFormat(video, rateKinds);
+            FormatItem keptRate = findKeptRateFormat(video, getSpeed(), isScreenShort(failure), rateKinds);
 
             if (keptRate != null) {
-                applyLowerFrameRateLimit(keptRate, rateKinds);
-                failure.action("lower_fps:" + Math.round(keptRate.getFrameRate()));
+                applyKeptRateFormat(keptRate, video, failure, rateKinds);
 
                 if (!rateKinds.isEmpty()) {
                     failure.detail("frameDropKinds", TextUtils.join(", ", rateKinds));
                 }
 
-                setLowerFormat(keptRate);
                 return;
             }
         }
@@ -1496,8 +1522,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         // 4K60 dropped 160 more frames in 7.7 s after its first report, and the user left; 0MN3HFCF #1: VP9 1080p50 at 1.5x, the
         // start's own pick for AV1 and AVC dropping at that rate, dropped a quarter of its frames till the user changed it by hand;
         // 28DKREDG #1: 4K60 at 2x, 3067 dropped in 48 s.
-        boolean isDropsAgain = !isCodecDropping && PlaybackHealth.KIND_FRAME_DROPS.equals(kind) && !isBeyondDecoder && !isEmbedPlayer()
-                && Boolean.TRUE.equals(failure.getDetail("dropsAgain"));
+        boolean isDropsAgain = !isCodecDropping && isDropsGoingOn && !isBeyondDecoder && !isEmbedPlayer();
 
         if (!isCodecDropping && !isDropsAgain) {
             return;
@@ -1521,6 +1546,191 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
     }
 
     /**
+     * An AVC video dropped frames faster than 1x, and the screen got fewer new pictures than it would with fewer frames decoded: they are
+     * from now on (see FrameThinning), the first video too, in the player that plays: its size and codec stay, and nothing reloads.
+     * P48M563T: 720p60 at 1.75-2x dropped 8754 frames in 14 min before it went to 720p30. Short again, fewer still, then the fixes of the
+     * format, as for one whose screen gets enough. Not at a frame rate no decoder declares for the size: thinned to 60 a second, it's still
+     * beyond it. Not over a user's minimum or pick: neither is left.
+     * <p>
+     * Another codec's that left the screen short is counted (see FrameThinning#addShort): thinned AVC may play in its place, now (see
+     * #findThinnedOfSize) and from the start of the videos to come (see #applySpeedCodec).
+     *
+     * @return whether fewer are decoded from now on: no other fix is made
+     */
+    private boolean applyFrameThinning(String kind, PlayerFailure failure) {
+        Video video = getVideo();
+        FormatItem playing = getPlayer() != null ? getPlayer().getVideoFormat() : null;
+
+        if (!PlaybackHealth.KIND_FRAME_DROPS.equals(kind) || playing == null || video == null || video.videoId == null || isEmbedPlayer()
+                || VideoDecoderState.isTunneling() || TrackSelectorUtil.isFrameRateBeyondDecoder(getTrackFormat(playing))) {
+            return false;
+        }
+
+        float speed = getSpeed();
+        String codec = getCodecName(playing);
+        int size = Math.min(playing.getWidth(), playing.getHeight());
+        float frameRate = getToldFrameRate(playing);
+
+        if (!TrackSelectorUtil.isAvcCodec(codec)) {
+            if (isScreenShort(failure)) {
+                FrameThinning.addShort(getContext(), video.videoId, codec, size, frameRate, speed);
+            }
+
+            return false;
+        }
+
+        int target = FrameThinning.onDropped(getContext(), video.videoId, codec, size, frameRate, speed,
+                getFloatDetail(failure, "newPicturesPerSecond"), getFloatDetail(failure, "refreshRate"));
+
+        if (target <= 0) {
+            return false;
+        }
+
+        Log.d(TAG, "%s left the screen short at %sx: %s frames a second decoded from now on", playing, speed, target);
+        failure.action("thin_frames:" + target);
+
+        return true;
+    }
+
+    /**
+     * Of frame drops: the screen got fewer new pictures than it would with an AVC video thinned (see FrameThinning#isShort). Not when it
+     * isn't known.
+     */
+    private static boolean isScreenShort(PlayerFailure failure) {
+        return FrameThinning.isShort(getFloatDetail(failure, "newPicturesPerSecond"), getFloatDetail(failure, "refreshRate"));
+    }
+
+    /**
+     * -1 when it has none
+     */
+    private static float getFloatDetail(PlayerFailure failure, String name) {
+        Object value = failure.getDetail(name);
+
+        return value instanceof Number ? ((Number) value).floatValue() : -1;
+    }
+
+    /**
+     * The format playing is AVC with fewer of its frames decoded for the speed (see FrameThinning)
+     */
+    private boolean isPlayingThinned() {
+        return getPlayer() != null && !isEmbedPlayer() && isThinned(getPlayer().getVideoFormat(), getSpeed());
+    }
+
+    private static boolean isThinned(@Nullable FormatItem playing, float speed) {
+        return playing != null && FrameThinning.isThinned(getCodecName(playing), getToldFrameRate(playing), speed);
+    }
+
+    /**
+     * The format's frame rate, -1 when its stream doesn't tell it (e.g. some live ones): FormatItem#getFrameRate takes 30 then, and none
+     * of its frames are left out (see DebugInfoMediaCodecVideoRenderer#shouldDropInputBuffer)
+     */
+    private static float getToldFrameRate(FormatItem format) {
+        Format trackFormat = getTrackFormat(format);
+
+        return trackFormat != null && trackFormat.frameRate > 0 ? format.getFrameRate() : -1;
+    }
+
+    /**
+     * The playback's speed, 1 with no player
+     */
+    private float getSpeed() {
+        return getPlayer() != null ? getPlayer().getSpeed() : 1;
+    }
+
+    /**
+     * In place of the format playing, which drops frames at the speed, this one could play with fewer of its frames decoded (see
+     * FrameThinning): AVC of too high a rate at the speed, another codec's or size's, that its decoder declares. Not a live stream's:
+     * most are made with no frames to leave out.
+     */
+    private boolean canPlayThinned(FormatItem format, FormatItem playing, float speed) {
+        String codec = getCodecName(format);
+        boolean isPlaying = codec != null && codec.equals(getCodecName(playing))
+                && Math.max(format.getWidth(), format.getHeight()) == Math.max(playing.getWidth(), playing.getHeight());
+
+        return !isPlaying && isOfflineVideo() && FrameThinning.canThin(codec, getToldFrameRate(format), speed)
+                && !TrackSelectorUtil.isFrameRateBeyondDecoder(getTrackFormat(format));
+    }
+
+    /**
+     * Of the size and frame rate playing, too many frames a second at the speed, the AVC format: thinned (see FrameThinning) it keeps the
+     * size where every codec of it drops frames. A Sansui's 1080p50 at 1.5x dropped up to 28 % in AV1, 27 % in VP9 and 19 % in AVC
+     * (M9VD87Y0, 0MN3HFCF, 1FYC7KC1), and went from one to the other, then to 720p. Null for none, or one that dropped frames thinned on
+     * the device.
+     *
+     * @param dropKinds the kind that blocked it is added to it (see addFrameDropKind)
+     */
+    @Nullable
+    private FormatItem findThinnedOfSize(@Nullable FormatItem playing, float speed, List<String> dropKinds) {
+        List<FormatItem> videoFormats = getPlayer() != null ? getPlayer().getVideoFormats() : null;
+
+        if (playing == null || videoFormats == null || !isRateBeyondAtSpeed(playing, speed)) {
+            return null;
+        }
+
+        int size = Math.max(playing.getWidth(), playing.getHeight());
+
+        for (FormatItem format : videoFormats) {
+            if (Math.max(format.getWidth(), format.getHeight()) != size || Math.abs(format.getFrameRate() - playing.getFrameRate()) > 1
+                    || !canPlayThinned(format, playing, speed)) {
+                continue;
+            }
+
+            return isDroppingAsKept(format, true, speed, dropKinds) ? null : format;
+        }
+
+        return null;
+    }
+
+    /**
+     * The format dropped frames on the device at the speed, as it would be played: thinned (see FrameThinning), or all of its frames
+     *
+     * @param dropKinds its kind is added to it if so
+     */
+    private boolean isDroppingAsKept(FormatItem format, boolean isThinned, float speed, List<String> dropKinds) {
+        String kind = isThinned ? FrameThinning.thinnedKindOf(getContext(), Math.min(format.getWidth(), format.getHeight()),
+                format.getFrameRate(), speed) : getFrameDropKind(format, getCodecName(format), speed);
+        int dropped = FrameDropCodecs.count(getContext(), kind);
+
+        // Told once: the list has a format of a kind for each of its bitrates
+        if (dropped > 0 && !dropKinds.contains(kind + " dropped " + dropped)) {
+            addFrameDropKind(dropKinds, kind, "dropped " + dropped);
+        }
+
+        return dropped > 0;
+    }
+
+    /**
+     * The format found by #findKeptRateFormat or #findThinnedOfSize plays in the player that plays, for this video only: thinned from its
+     * start when its rate is too many at the speed
+     */
+    private void applyKeptRateFormat(FormatItem format, @Nullable FormatItem playing, PlayerFailure failure, List<String> dropKinds) {
+        float speed = getSpeed();
+
+        if (isRateBeyondAtSpeed(format, speed)) {
+            startThinned(format, speed);
+
+            if (!Helpers.equals(getCodecName(format), getCodecName(playing))) {
+                failure.action("other_codec:" + getCodecName(format));
+            }
+
+            if (playing != null && getQualityHeight(format) < getQualityHeight(playing)) {
+                failure.action("lower_quality");
+            }
+
+            failure.action("thin_frames:" + FrameThinning.getTarget());
+        } else {
+            failure.action("lower_fps:" + Math.round(format.getFrameRate()));
+        }
+
+        applyLowerFrameRateLimit(format, dropKinds);
+        setLowerFormat(format);
+    }
+
+    private void startThinned(FormatItem format, float speed) {
+        FrameThinning.start(getContext(), Math.min(format.getWidth(), format.getHeight()), format.getFrameRate(), speed);
+    }
+
+    /**
      * The codec playing drops frames at its rate on video after video (see onHealthFailure): another codec of the same size, or with every
      * other one of the size dropping at its rate too (or none), the next size down, else the same size at a lower frame rate. For this
      * video only.
@@ -1529,6 +1739,19 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
      */
     private void applyCodecDropsFix(@Nullable FormatItem video, PlayerFailure failure, List<String> dropKinds) {
         float speed = getPlayer() != null ? getPlayer().getSpeed() : 1;
+        FormatItem thinned = isScreenShort(failure) ? findThinnedOfSize(video, speed, dropKinds) : null;
+
+        if (thinned != null) {
+            applyKeptRateFormat(thinned, video, failure, dropKinds);
+            return;
+        }
+
+        // Dropped at 45 frames a second: not another codec at all of them
+        if (isThinned(video, speed)) {
+            applyDropsLowering(video, failure, dropKinds);
+            return;
+        }
+
         FormatItem other = findOtherVideoCodec(video, speed, dropKinds);
         String otherKind = other != null ? getFrameDropKind(other, getCodecName(other), speed) : null;
 
@@ -1557,12 +1780,15 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         // The frame rate at the speed is the decoder's load, at any size: 60 fps at 2x is 120. A format of a rate that keeps under it,
         // the biggest, before any size down at 60 fps. E2S887JN #1-#6: 4K60 at 2x went 4K, 1440p, 1080p, 720p at 60 fps, each dropping
         // 25-45% of its frames, before 720p30, which dropped 10 in 10 s; 0PH4WF62 #4, #6, #8 the same at 720p.
-        FormatItem keptRate = isRateFirst(video) ? findKeptRateFormat(video, dropKinds) : null;
+        // Where the screen is short of new pictures, an AVC one of too high a rate counts as one that keeps under it, thinned (see
+        // FrameThinning): 1080p60 before 720p30.
+        float speed = getSpeed();
+        boolean isShort = isScreenShort(failure);
+        FormatItem keptRate = isRateFirst(video, speed) ? findKeptRateFormat(video, speed, isShort, dropKinds)
+                : isShort ? findThinnedOfSize(video, speed, dropKinds) : null;
 
         if (keptRate != null) {
-            applyLowerFrameRateLimit(keptRate, dropKinds);
-            failure.action("lower_fps:" + Math.round(keptRate.getFrameRate()));
-            setLowerFormat(keptRate);
+            applyKeptRateFormat(keptRate, video, failure, dropKinds);
             return;
         }
 
@@ -1601,7 +1827,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         Video video = getVideo();
         Context context = getContext();
 
-        if (playing == null || video == null || context == null || isEmbedPlayer() || !isRateBeyondAtSpeed(playing)
+        if (playing == null || video == null || context == null || isEmbedPlayer() || !isRateBeyondAtSpeed(playing, getSpeed())
                 || Helpers.equals(video.videoId, mDropsAtMinimumToldVideoId)) {
             return false;
         }
@@ -1676,12 +1902,10 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
      * 720p50 played 15 min twice with 0.2 % dropped, where the rate first gives 720p25. At 2x (120 frames/s) 720p60 dropped 13-40 % too
      * (P48M563T), and VP9 720p30 kept up (QSWZQWT2 #2: 9 dropped in 19 s).
      */
-    private boolean isRateFirst(@Nullable FormatItem video) {
-        if (!isRateBeyondAtSpeed(video)) {
+    private boolean isRateFirst(@Nullable FormatItem video, float speed) {
+        if (!isRateBeyondAtSpeed(video, speed)) {
             return false;
         }
-
-        float speed = getPlayer().getSpeed();
 
         if (video.getFrameRate() * speed > RATE_FIRST_FRAME_RATE) {
             return true;
@@ -1726,9 +1950,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
     /**
      * The format playing is past MAX_KEPT_FRAME_RATE frames a second at the playback's speed (e.g. 60 fps at 1.5x)
      */
-    private boolean isRateBeyondAtSpeed(@Nullable FormatItem video) {
-        float speed = getPlayer() != null ? getPlayer().getSpeed() : 1;
-
+    private static boolean isRateBeyondAtSpeed(@Nullable FormatItem video, float speed) {
         return video != null && speed > 1.01f && video.getFrameRate() > 0 && video.getFrameRate() * speed > MAX_KEPT_FRAME_RATE + 1;
     }
 
@@ -1737,46 +1959,43 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
      * keeps within MAX_KEPT_FRAME_RATE and that hasn't dropped frames on the device at its rate (see FrameDropCodecs): of the codec
      * playing first. Null for none.
      *
+     * @param isShort the one playing leaves the screen short of new pictures (see FrameThinning): an AVC one keeps within it at any rate,
+     *                thinned. Of its size, one that needs no thinning first, its frames are evenly spaced.
      * @param dropKinds the kinds that blocked an option are added to it
      */
     @Nullable
-    private FormatItem findKeptRateFormat(@Nullable FormatItem playing, List<String> dropKinds) {
+    private FormatItem findKeptRateFormat(@Nullable FormatItem playing, float speed, boolean isShort, List<String> dropKinds) {
         List<FormatItem> videoFormats = getPlayer() != null ? getPlayer().getVideoFormats() : null;
 
         if (playing == null || videoFormats == null) {
             return null;
         }
 
-        float speed = getPlayer().getSpeed();
         int size = Math.max(playing.getWidth(), playing.getHeight());
         int minHeight = getMinLoweredHeight(playing);
         String playingCodec = getCodecName(playing);
         FormatItem kept = null;
         int keptSize = -1;
+        boolean isKeptThinned = false;
 
         for (FormatItem format : videoFormats) {
             String codec = getCodecName(format);
             int formatSize = Math.max(format.getWidth(), format.getHeight());
+            boolean isThinned = isRateBeyondAtSpeed(format, speed);
 
             if (codec == null || formatSize <= 0 || formatSize > size || format.getFrameRate() <= 0
-                    || format.getFrameRate() * speed > MAX_KEPT_FRAME_RATE + 1 || getQualityHeight(format) < minHeight) {
+                    || isThinned && !(isShort && canPlayThinned(format, playing, speed)) || getQualityHeight(format) < minHeight
+                    || isDroppingAsKept(format, isThinned, speed, dropKinds)) {
                 continue;
             }
 
-            String kind = getFrameDropKind(format, codec, speed);
-            int dropped = FrameDropCodecs.count(getContext(), kind);
+            boolean isBetterOfSize = isThinned == isKeptThinned ? codec.equals(playingCodec) && !codec.equals(getCodecName(kept))
+                    : isKeptThinned;
 
-            if (dropped > 0) {
-                if (!dropKinds.contains(kind + " dropped " + dropped)) {
-                    addFrameDropKind(dropKinds, kind, "dropped " + dropped);
-                }
-
-                continue;
-            }
-
-            if (formatSize > keptSize || formatSize == keptSize && codec.equals(playingCodec) && !codec.equals(getCodecName(kept))) {
+            if (formatSize > keptSize || formatSize == keptSize && isBetterOfSize) {
                 kept = format;
                 keptSize = formatSize;
+                isKeptThinned = isThinned;
             }
         }
 
@@ -1957,7 +2176,8 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
 
     /**
      * Of a video format with the codec, at the rate it's decoded at: e.g. "av1 1080p75" for 1080p50 at 1.5x (see FrameDropCodecs), null
-     * when its codec or size isn't known
+     * when its codec or size isn't known. An AVC one that left the screen short there is played thinned, another kind (see
+     * FrameThinning#kindOf).
      */
     @Nullable
     private String getFrameDropKind(@Nullable FormatItem format, @Nullable String codec) {
@@ -1969,10 +2189,15 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
      *              #onSpeedChanged)
      */
     @Nullable
-    private static String getFrameDropKind(@Nullable FormatItem format, @Nullable String codec, float speed) {
+    private String getFrameDropKind(@Nullable FormatItem format, @Nullable String codec, float speed) {
         int size = format != null ? Math.min(format.getWidth(), format.getHeight()) : -1;
 
-        return codec != null && size > 0 ? FrameDropCodecs.kindOf(codec, size, format.getFrameRate(), speed) : null;
+        if (codec == null || size <= 0) {
+            return null;
+        }
+
+        return getToldFrameRate(format) > 0 ? FrameThinning.kindOf(getContext(), codec, size, format.getFrameRate(), speed)
+                : FrameDropCodecs.kindOf(codec, size, format.getFrameRate(), speed);
     }
 
     /**
@@ -1985,12 +2210,23 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
     private void applySpeedCodec(float speed) {
         Video video = getVideo();
 
-        if (getPlayer() == null || video == null || video.videoId == null || isEmbedPlayer() || speed <= 1
-                || video.videoId.equals(mSpeedCodecVideoId)) {
+        if (getPlayer() == null || video == null || video.videoId == null || isEmbedPlayer() || speed <= 1) {
             return;
         }
 
         FormatItem playing = getPlayer().getVideoFormat();
+
+        // AVC that left the screen short of new pictures on the device at the rate: fewer frames decoded from its start (see
+        // FrameThinning), the user's pick too, its format stays
+        if (playing != null && !TrackSelectorUtil.isFrameRateBeyondDecoder(getTrackFormat(playing))) {
+            FrameThinning.startIfShort(getContext(), getCodecName(playing), Math.min(playing.getWidth(), playing.getHeight()),
+                    getToldFrameRate(playing), speed);
+        }
+
+        if (video.videoId.equals(mSpeedCodecVideoId)) {
+            return;
+        }
+
         String kind = getFrameDropKind(playing, getCodecName(playing), speed);
 
         // On FRAME_DROP_VIDEOS videos, or on this one before: its own drops at the rate aren't another video's quirk. QERERR7C: a new
@@ -2002,19 +2238,32 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         }
 
         // Too many frames a second at the speed at any size (see #isRateBeyondAtSpeed): the biggest format whose rate keeps up, before
-        // another codec at the same rate
-        FormatItem keptRate = isRateFirst(playing) ? findKeptRateFormat(playing, new ArrayList<>()) : null;
+        // another codec at the same rate. AVC does thinned (see FrameThinning) where this one left the screen short of new pictures, of the
+        // size playing at a rate that isn't too many yet.
+        boolean isShort = FrameThinning.wasShort(getContext(), getCodecName(playing), Math.min(playing.getWidth(), playing.getHeight()),
+                getToldFrameRate(playing), speed);
+        FormatItem keptRate = isRateFirst(playing, speed) ? findKeptRateFormat(playing, speed, isShort, new ArrayList<>())
+                : isShort ? findThinnedOfSize(playing, speed, new ArrayList<>()) : null;
 
         if (keptRate != null && applyLowerFrameRateLimit(keptRate, new ArrayList<>())) {
             mSpeedCodecVideoId = video.videoId;
+
+            if (isRateBeyondAtSpeed(keptRate, speed)) {
+                startThinned(keptRate, speed);
+            }
+
             Log.d(TAG, "%s drops frames at %sx: %s instead", kind, speed, keptRate);
-            FormatAttempts.onSelected(FormatAttempts.REASON_SPEED_QUALITY);
-            PlayerCommands.onFormat(PlayerCommands.SOURCE_APP, FormatAttempts.REASON_SPEED_QUALITY, keptRate, getPlayer().getPositionMs());
+            String reason = getQualityHeight(keptRate) == getQualityHeight(playing)
+                    && Math.abs(keptRate.getFrameRate() - playing.getFrameRate()) <= 1 ? FormatAttempts.REASON_SPEED_CODEC
+                    : FormatAttempts.REASON_SPEED_QUALITY;
+            FormatAttempts.onSelected(reason);
+            PlayerCommands.onFormat(PlayerCommands.SOURCE_APP, reason, keptRate, getPlayer().getPositionMs());
             getPlayer().setFormat(keptRate);
             return;
         }
 
-        FormatItem other = findOtherVideoCodec(playing, speed, null);
+        // Not at all of the frames for one that dropped them thinned
+        FormatItem other = isThinned(playing, speed) ? null : findOtherVideoCodec(playing, speed, null);
 
         // Every other one of the size dropped frames at its rate too, or there's none: the next size down, for this video only. BQJTQQ6T:
         // at 1.6x AV1, AVC and VP9 1080p50 all dropped (VP9 130 of 807 frames in its first 10 s).
@@ -2513,7 +2762,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             // for (MZX5291X #108-#109, 2M97DBJ5 x8: a video chunk that never opened, and the user's subtitles are off since).
             failure.action("disable_subtitles_for_video").action("reload_video");
             disableSubtitlesForVideo();
-            tellSubtitlesOff(getVideo());
+            tellSubtitlesOff(getVideo(), null, false);
             mVideoLoaderController.reloadVideo(failure.getKind());
         } else if (isOfflineVideo() && (LoadHolds.getHeldMs() >= LOAD_HELD_STALL_MS
                 || !mBufferingDetector.isPlayable() && isStartDecoderStuck(failure))) {
@@ -3404,6 +3653,9 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             mVideoFallback = null;
             mAudioFallback = null;
             mSpeedCodecVideoId = null;
+            // At a card's preview too: its video opened in the player isn't another one here, and would go on as the one before it was
+            // thinned
+            FrameThinning.onNewVideo();
             mStuckDecoderVideoId = null;
             mDecoderFlushVideoId = null;
             mDecoderRestartVideoId = null;
@@ -3538,6 +3790,11 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
 
         if (attempt == null || left == null || video == null || video.videoId == null || isEmbedPlayer() || speed <= 1
                 || !FormatAttempts.REASON_USER_SELECTED.equals(attempt.nextReason) || left.getFrameRate() <= 0) {
+            return;
+        }
+
+        // Thinned, its drops were counted as they came, for what was decoded then (see FrameThinning#onDropped)
+        if (isThinned(left, speed)) {
             return;
         }
 
@@ -5599,7 +5856,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
                 disableSubtitlesForVideo(); // Response code: 429
                 // Told, not turned off without a word: EQ82C19S's subtitles came back 86 s, 4 min and 13 s after each of three, most likely
                 // the user's CC button, and the 429s with them
-                tellSubtitlesOff(getVideo());
+                tellSubtitlesOff(getVideo(), ErrorMessages.describe(error), false);
             } else if (isGeneralError && getPlayerTweaksData().isHighBitrateFormatsEnabled()) {
                 failure.action("disable_high_bitrate");
                 getPlayerTweaksData().setHighBitrateFormatsEnabled(false); // Response code: 429
@@ -5662,7 +5919,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             restartEngine = false;
             // Why they're off, in place of the error's text (see tellSubtitlesOff)
             showMessage = false;
-            tellSubtitlesOff(getVideo());
+            tellSubtitlesOff(getVideo(), ErrorMessages.describe(error), false);
         } else if (type == PlayerEventListener.ERROR_TYPE_RENDERER && rendererIndex == PlayerEventListener.RENDERER_INDEX_VIDEO
                 && isDecoderUnavailable(error) && getVideo() != null && !Helpers.equals(getVideo().videoId, mDecoderMemoryVideoId)) {
             // No memory for the decoder (CodecException 0xfffffff4), or it failed to start ("start failed"), once a video: the player
@@ -6369,13 +6626,16 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
 
     /**
      * A subtitle load failed with an HTTP 429, 500, 502, 503 or 504 (see ExoPlayerController#onHttpError), recorded after: they're off
-     * for the video now, in the player that plays (see disableSubtitlesForVideo), and the user is told once. ExoPlayer tried the load
-     * again every ~5.4 s while the player was ready (the text renderer is always ready), and the next buffering (a seek, a SponsorBlock
-     * skip, an audio pick) made it fatal: EQ82C19S's timedtext answered 429 219 times in 23 min, 5BNBH1NN's 108 times, with 5 reloads
-     * and starts of 10-34 s. Not again when they're off already (e.g. a load in flight when they were turned off).
+     * for the video now, in the player that plays (see disableSubtitlesForVideo), and the user is told why, once a video and on each of
+     * their own picks refused (see tellSubtitlesOff, tellSubtitlesOriginal). ExoPlayer tried the load again every ~5.4 s while the
+     * player was ready (the text renderer is always ready), and the next buffering (a seek, a SponsorBlock skip, an audio pick) made it
+     * fatal: EQ82C19S's timedtext answered 429 219 times in 23 min, 5BNBH1NN's 108 times, with 5 reloads and starts of 10-34 s. Not
+     * again when they're off already (e.g. a load in flight when they were turned off).
+     *
+     * @param uri the refused request's, null when not known: its server (e.g. www.youtube.com) is told to the user with the answer
      */
     @Override
-    public void onSubtitleLoadError(PlayerFailure failure, int responseCode) {
+    public void onSubtitleLoadError(PlayerFailure failure, int responseCode, @Nullable Uri uri) {
         Video video = getVideo();
 
         if (video == null || !isSubtitlesEnabled()) {
@@ -6386,7 +6646,21 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         boolean isTranslated = subtitles != null && SubtitleTrack.isAuto(subtitles.getLanguage());
         // Whether YouTube's translation was refused, or the captions themselves
         failure.detail("subtitlesTranslated", isTranslated);
+
+        // A translation's refusal after the subtitles shown were put in its place, not of theirs: the player asks for the file again at
+        // once, and both refusals can wait for the main thread. Taken for the original subtitles', the second turned them off for the
+        // video, and the third such told the network's subtitles refused (each translation picked on the emulator, 2026-12-22).
+        if (!isTranslated && SubtitleLoads.isTranslated(uri)) {
+            return;
+        }
+
         FormatItem original = isTranslated && responseCode == 429 ? findOriginalSubtitles() : null;
+        // The user's pick refused, not a reload's restore or the player's retry: told each time (see tellSubtitlesOriginal)
+        boolean isUserPick = PlayerCommands.takeUserSubtitles();
+        // E.g. "HTTP 429 (www.youtube.com)": the user can see it's their network that's refused
+        String reason = RetrofitHelper.withHost("HTTP " + responseCode, uri != null ? uri.getHost() : null);
+        // Counted whatever is shown in their place
+        boolean isTranslationsRefused = isTranslated && responseCode == 429 && isTranslationsRefusedOften();
 
         // Looked for: what was found, or that none was, and how many tracks the video offers. AX2YDTBM #1-#3 were turned off three times,
         // nothing saying whether the video had no captions of its own or the lookup missed them.
@@ -6401,7 +6675,15 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             // asked for auto-translated subtitles, refused with 429 on many videos, and had none on them since 32.80.9.
             failure.action("original_subtitles");
             getPlayer().setFormat(original);
-            tellSubtitlesOriginal(video);
+
+            // The network's translations refused again and again: told once for all its videos (see
+            // tellTranslationsRefusedToNetwork), then the user's picks only, not once a video
+            if (!isTranslationsRefused) {
+                tellSubtitlesOriginal(video, reason, isUserPick);
+            } else if (!tellTranslationsRefusedToNetwork(reason) && isUserPick) {
+                tellSubtitlesOriginal(video, reason, true);
+            }
+
             return;
         }
 
@@ -6409,11 +6691,13 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         disableSubtitlesForVideo();
 
         // The video's own captions refused again and again: the network's, told once for all its videos (see
-        // tellSubtitlesRefusedToNetwork), not once a video
+        // tellSubtitlesRefusedToNetwork), then the user's picks only, not once a video
         if (responseCode == 429 && !isTranslated && isOwnSubtitlesRefusedOften(failure)) {
-            tellSubtitlesRefusedToNetwork(failure);
+            if (!tellSubtitlesRefusedToNetwork(reason) && isUserPick) {
+                tellSubtitlesOff(video, reason, true);
+            }
         } else {
-            tellSubtitlesOff(video);
+            tellSubtitlesOff(video, reason, isUserPick);
         }
     }
 
@@ -6438,19 +6722,63 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
      * The user is told YouTube refuses the network's subtitles for now, with the answer and its host (e.g. "HTTP 429
      * (www.youtube.com)"), once in SUBTITLE_REFUSALS_MS: off for each video they're refused on. AE7JK8ER #6-#14, #17: a signed-out LTE
      * network's own captions refused on five videos in 27 min, the user turning them on again five times on one, a message each video.
+     *
+     * @return it was told now
      */
-    private void tellSubtitlesRefusedToNetwork(PlayerFailure failure) {
+    private boolean tellSubtitlesRefusedToNetwork(String reason) {
         long nowMs = SystemClock.elapsedRealtime();
         Context context = getContext();
 
         if (context == null || isEmbedPlayer() || mSubtitlesRefusedToldMs >= 0 && nowMs - mSubtitlesRefusedToldMs <= SUBTITLE_REFUSALS_MS) {
-            return;
+            return false;
         }
 
         mSubtitlesRefusedToldMs = nowMs;
-        String host = failure.getHttpHost();
-        MessageHelpers.showLongMessage(context, context.getString(R.string.msg_subtitles_refused_network,
-                host != null ? RetrofitHelper.withHost("HTTP 429", host) : "HTTP 429"));
+        MessageHelpers.showLongMessage(context, context.getString(R.string.msg_subtitles_refused_network, reason));
+
+        return true;
+    }
+
+    /**
+     * YouTube's translation of the subtitles was refused with HTTP 429 now, and SUBTITLE_REFUSALS times or more in the last
+     * SUBTITLE_REFUSALS_MS with it, none loaded since the first of them (see SubtitleLoads#getTranslatedLoadedMs): YouTube refuses the
+     * network's translations for now, not the video's. SEQ76YBC: a VPN's translations into German, Russian and Ukrainian refused 14
+     * times on five videos, none loaded since the app started, the videos' own subtitles loaded each time.
+     */
+    private boolean isTranslationsRefusedOften() {
+        long nowMs = SystemClock.elapsedRealtime();
+        long loadedMs = SubtitleLoads.getTranslatedLoadedMs();
+        mTranslationRefusals.addLast(nowMs);
+
+        // Too old, or one loaded after it
+        while (!mTranslationRefusals.isEmpty() && (nowMs - mTranslationRefusals.peekFirst() > SUBTITLE_REFUSALS_MS
+                || mTranslationRefusals.peekFirst() < loadedMs)) {
+            mTranslationRefusals.removeFirst();
+        }
+
+        return mTranslationRefusals.size() >= SUBTITLE_REFUSALS;
+    }
+
+    /**
+     * The user is told YouTube refuses the network's subtitle translations for now, with the answer and its host (e.g. "HTTP 429
+     * (www.youtube.com)"), once in SUBTITLE_REFUSALS_MS: the video's own subtitles are shown in their place (see onSubtitleLoadError).
+     * Before, it was told once a video, as if each video's translations were refused alone (SEQ76YBC).
+     *
+     * @return it was told now
+     */
+    private boolean tellTranslationsRefusedToNetwork(String reason) {
+        long nowMs = SystemClock.elapsedRealtime();
+        Context context = getContext();
+
+        if (context == null || isEmbedPlayer()
+                || mTranslationsRefusedToldMs >= 0 && nowMs - mTranslationsRefusedToldMs <= SUBTITLE_REFUSALS_MS) {
+            return false;
+        }
+
+        mTranslationsRefusedToldMs = nowMs;
+        MessageHelpers.showLongMessage(context, context.getString(R.string.msg_subtitle_translations_refused_network, reason));
+
+        return true;
     }
 
     /**
@@ -6476,29 +6804,41 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
     }
 
     /**
-     * The user is told the subtitles shown are the original ones (see onSubtitleLoadError), once a video
+     * The user is told the subtitles shown are the original ones, and why, e.g. "HTTP 429 (www.youtube.com)" (see onSubtitleLoadError):
+     * once a video, and each time the user's own pick is refused. SEQ76YBC #34-#35: German picked four times in half a minute, each
+     * refused with 429 and the English subtitles shown in its place without a word, the video told already.
+     *
+     * @param isUserPick the subtitles refused were the user's pick just now (see PlayerCommands#takeUserSubtitles)
      */
-    private void tellSubtitlesOriginal(@Nullable Video video) {
-        if (video == null || isEmbedPlayer() || Helpers.equals(video.videoId, mSubtitlesOffToldVideoId)) {
+    private void tellSubtitlesOriginal(@Nullable Video video, String reason, boolean isUserPick) {
+        Context context = getContext();
+
+        if (context == null || video == null || isEmbedPlayer() || !isUserPick && Helpers.equals(video.videoId, mSubtitlesOffToldVideoId)) {
             return;
         }
 
         mSubtitlesOffToldVideoId = video.videoId;
-        MessageHelpers.showLongMessage(getContext(), R.string.msg_subtitles_original_for_video);
+        MessageHelpers.showLongMessage(context, context.getString(R.string.msg_subtitles_original_for_video, reason));
     }
 
     /**
-     * The user is told the subtitles are off for the video (see disableSubtitlesForVideo), once a video: off without a word, they came
-     * back, most likely by the user's CC button, and failed again (EQ82C19S: 86 s, 4 min and 13 s after each of three). Not in a card's
-     * preview.
+     * The user is told the subtitles are off for the video (see disableSubtitlesForVideo), and why when it's known, e.g. "HTTP 429
+     * (www.youtube.com)": once a video, and each time the user's own pick is refused. Off without a word, they came back, most likely by
+     * the user's CC button, and failed again (EQ82C19S: 86 s, 4 min and 13 s after each of three). Not in a card's preview.
+     *
+     * @param reason null when it isn't known (e.g. a stall with a subtitle load in flight)
+     * @param isUserPick the subtitles refused were the user's pick just now (see PlayerCommands#takeUserSubtitles)
      */
-    private void tellSubtitlesOff(@Nullable Video video) {
-        if (video == null || isEmbedPlayer() || Helpers.equals(video.videoId, mSubtitlesOffToldVideoId)) {
+    private void tellSubtitlesOff(@Nullable Video video, @Nullable String reason, boolean isUserPick) {
+        Context context = getContext();
+
+        if (context == null || video == null || isEmbedPlayer() || !isUserPick && Helpers.equals(video.videoId, mSubtitlesOffToldVideoId)) {
             return;
         }
 
         mSubtitlesOffToldVideoId = video.videoId;
-        MessageHelpers.showLongMessage(getContext(), R.string.msg_subtitles_off_for_video);
+        MessageHelpers.showLongMessage(context, reason != null ? context.getString(R.string.msg_subtitles_off_for_video_reason, reason)
+                : context.getString(R.string.msg_subtitles_off_for_video));
     }
 
     private boolean isStreamEnded() {
@@ -7423,6 +7763,11 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         Format trackFormat = format != null && format.getTrack() != null ? format.getTrack().format : null;
 
         return trackFormat != null ? trackFormat.sampleMimeType : null;
+    }
+
+    @Nullable
+    private static Format getTrackFormat(@Nullable FormatItem format) {
+        return format != null && format.getTrack() != null ? format.getTrack().format : null;
     }
 
     @Nullable

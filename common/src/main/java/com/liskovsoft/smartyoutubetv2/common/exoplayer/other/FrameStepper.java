@@ -42,6 +42,10 @@ public class FrameStepper {
     private long mLastProgressTimeMs;
     private int mFrameStepCount;
     private long mFramePresentationTimeUs = C.TIME_UNSET;
+    /**
+     * The frame on screen the ones after it were last decoded again from (see #decodeLeftOutFrames), in the period's time
+     */
+    private long mDecodedAgainFromUs = C.TIME_UNSET;
 
     public interface Listener {
         /**
@@ -74,6 +78,8 @@ public class FrameStepper {
 
         if (mPlayer.getPlayWhenReady()) {
             mPlayer.setPlayWhenReady(false);
+        } else {
+            decodeLeftOutFrames();
         }
 
         mLastRequest++;
@@ -82,6 +88,34 @@ public class FrameStepper {
 
         mHandler.removeCallbacks(mWaitForStep);
         mHandler.postDelayed(mWaitForStep, WAKE_INTERVAL_MS);
+    }
+
+    /**
+     * Played faster than 1x on a weak device, frames after the one on screen may have been left out before they were decoded (see
+     * FrameThinning): the first steps after the pause skipped one each (66 ms a step of a 30 fps video on the emulator, 4 steps). All of
+     * them are decoded from the keyframe before, inside the buffer (see ExoPlayerInitializer, the back buffer is kept from it): an exact
+     * seek to the frame on screen, before the step. Not when the step itself pauses: which frame is on screen isn't known yet, the next
+     * step does it. Once a pause: a step made before the seek is done finds the frame as it was.
+     */
+    private void decodeLeftOutFrames() {
+        long frameUs = mRenderer.getFrameBeforeLeftOutUs();
+
+        if (frameUs == C.TIME_UNSET || frameUs == mDecodedAgainFromUs) {
+            return;
+        }
+
+        mDecodedAgainFromUs = frameUs;
+        long positionMs = toWindowUs(frameUs) / 1_000;
+
+        // A seek to where the player is does nothing. A ms before is past the frame before still.
+        if (positionMs == mPlayer.getCurrentPosition()) {
+            positionMs = Math.max(0, positionMs - 1);
+        }
+
+        SeekParameters seekParameters = mPlayer.getSeekParameters();
+        mPlayer.setSeekParameters(SeekParameters.EXACT);
+        mPlayer.seekTo(positionMs);
+        mPlayer.setSeekParameters(seekParameters);
     }
 
     /**
@@ -99,6 +133,7 @@ public class FrameStepper {
      */
     public void onPlay() {
         mHandler.removeCallbacks(mWaitForStep);
+        mDecodedAgainFromUs = C.TIME_UNSET;
         collectSteppedFrame();
         // Right away, so the playback thread gets it straight after the play request: until then, the audio plays from the old clock
         sync();
@@ -117,6 +152,7 @@ public class FrameStepper {
      */
     public void reset() {
         mHandler.removeCallbacks(mWaitForStep);
+        mDecodedAgainFromUs = C.TIME_UNSET;
         clearSteppedFrame();
     }
 
@@ -206,15 +242,15 @@ public class FrameStepper {
     }
 
     private long getWindowPositionUs() {
-        if (mFramePresentationTimeUs == C.TIME_UNSET || mPlayer == null) {
-            return C.TIME_UNSET;
-        }
+        return mFramePresentationTimeUs != C.TIME_UNSET && mPlayer != null ? toWindowUs(mFramePresentationTimeUs) : C.TIME_UNSET;
+    }
 
+    private long toWindowUs(long presentationTimeUs) {
         // The renderer works in period time, the player's position is window time
         Timeline timeline = mPlayer.getCurrentTimeline();
         long periodPositionInWindowUs = timeline.isEmpty() ? 0 :
                 timeline.getPeriod(mPlayer.getCurrentPeriodIndex(), mPeriod).getPositionInWindowUs();
 
-        return Math.max(0, mFramePresentationTimeUs + periodPositionInWindowUs);
+        return Math.max(0, presentationTimeUs + periodPositionInWindowUs);
     }
 }

@@ -53,6 +53,22 @@ public final class SectionSearch {
     }
 
     /**
+     * The video was taken out of the section (e.g. Remove from history): it's found no more
+     */
+    public void remove(@Nullable String videoId) {
+        if (videoId == null) {
+            return;
+        }
+
+        for (int i = mVideos.size() - 1; i >= 0; i--) {
+            if (videoId.equals(mVideos.get(i).videoId)) {
+                mVideos.remove(i);
+                mSearchTexts.remove(i);
+            }
+        }
+    }
+
+    /**
      * No more pages can be read (e.g. the next one came back empty)
      */
     public void setComplete() {
