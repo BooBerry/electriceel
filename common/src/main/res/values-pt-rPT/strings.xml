@@ -218,8 +218,10 @@
     <string name="msg_live_head_switch">O servidor da transmissão em direto não respondeu: %s. A tentar outro cliente…</string>
     <string name="msg_live_head_wait">A emissão em direto não está a enviar vídeo neste momento. A aguardar…</string>
     <string name="msg_live_no_rewind">Esta emissão em direto não pode ser recuada</string>
-    <string name="msg_subtitles_original_for_video">As legendas traduzidas não carregaram, por isso são mostradas as originais neste vídeo.</string>
+    <string name="msg_subtitles_original_for_video">As legendas traduzidas não carregaram: %s. São mostradas as originais neste vídeo.</string>
     <string name="msg_subtitles_off_for_video">As legendas não carregaram, por isso estão desligadas neste vídeo.</string>
+    <string name="msg_subtitles_off_for_video_reason">As legendas não carregaram: %s. Estão desligadas neste vídeo.</string>
+    <string name="msg_subtitle_translations_refused_network">As legendas traduzidas são recusadas nesta rede: %s. São mostradas as legendas do próprio vídeo no lugar delas.</string>
     <string name="msg_client_fallback">%1$s não consegue reproduzir este vídeo. A reproduzir com %2$s</string>
     <string name="msg_potoken_network_failure">Não é possível criar o poToken do YouTube: %s. Não será tentado novamente durante algum tempo</string>
     <string name="msg_no_media_retry">Ainda nada para reproduzir. Nova tentativa dentro de 30 s</string>

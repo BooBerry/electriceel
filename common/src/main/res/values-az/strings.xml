@@ -218,8 +218,10 @@
     <string name="msg_live_head_switch">Canlı yayımın serveri cavab vermədi: %s. Başqa müştəri yoxlanılır…</string>
     <string name="msg_live_head_wait">Canlı yayım hazırda video göndərmir. Gözlənilir…</string>
     <string name="msg_live_no_rewind">Bu canlı yayımı geri çəkmək olmur</string>
-    <string name="msg_subtitles_original_for_video">Tərcümə olunmuş subtitrlər yüklənmədi, ona görə də bu video üçün orijinallar göstərilir.</string>
+    <string name="msg_subtitles_original_for_video">Tərcümə olunmuş subtitrlər yüklənmədi: %s. Bu video üçün orijinallar göstərilir.</string>
     <string name="msg_subtitles_off_for_video">Subtitrlər yüklənmədi, ona görə də bu video üçün söndürülüb.</string>
+    <string name="msg_subtitles_off_for_video_reason">Subtitrlər yüklənmədi: %s. Bu video üçün söndürülüb.</string>
+    <string name="msg_subtitle_translations_refused_network">Tərcümə olunmuş subtitrlər bu şəbəkədə rədd edilir: %s. Onların yerinə videonun öz subtitrləri göstərilir.</string>
     <string name="msg_client_fallback">%1$s bu videonu oynada bilmir. %2$s ilə oynadılır</string>
     <string name="msg_potoken_network_failure">YouTube-un poToken-i yaradıla bilmir: %s. Bir müddət yenidən cəhd edilməyəcək</string>
     <string name="msg_no_media_retry">Hələ oynadılacaq heç nə yoxdur. 30 san sonra yenidən cəhd ediləcək</string>

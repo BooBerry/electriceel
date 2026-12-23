@@ -340,8 +340,10 @@
   <string name="msg_live_head_switch">Strežnik prenosa v živo ni odgovoril: %s. Poskušam z drugim odjemalcem…</string>
   <string name="msg_live_head_wait">Prenos v živo trenutno ne pošilja videa. Čakam…</string>
   <string name="msg_live_no_rewind">Tega prenosa v živo ni mogoče previti nazaj</string>
-  <string name="msg_subtitles_original_for_video">Prevedeni podnapisi se niso naložili, zato so za ta videoposnetek prikazani izvirni.</string>
+  <string name="msg_subtitles_original_for_video">Prevedeni podnapisi se niso naložili: %s. Za ta videoposnetek so prikazani izvirni.</string>
   <string name="msg_subtitles_off_for_video">Podnapisi se niso naložili, zato so za ta videoposnetek izklopljeni.</string>
+  <string name="msg_subtitles_off_for_video_reason">Podnapisi se niso naložili: %s. Za ta videoposnetek so izklopljeni.</string>
+  <string name="msg_subtitle_translations_refused_network">Prevedeni podnapisi so v tem omrežju zavrnjeni: %s. Namesto njih so prikazani lastni podnapisi videoposnetka.</string>
   <string name="msg_client_fallback">%1$s ne more predvajati tega videoposnetka. Predvajam z %2$s</string>
   <string name="msg_potoken_network_failure">YouTubovega poTokna ni mogoče ustvariti: %s. Nekaj časa ne bo novega poskusa</string>
   <string name="msg_no_media_retry">Še ni ničesar za predvajanje. Nov poskus čez 30 s</string>

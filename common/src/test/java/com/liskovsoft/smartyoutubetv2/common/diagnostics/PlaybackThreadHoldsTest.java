@@ -49,6 +49,9 @@ public class PlaybackThreadHoldsTest {
         PlaybackThreadHolds.onProbe(98_980, 99_000);
 
         assertEquals(450L, addDetails(10_000).getDetail("playbackThreadHoldMs"));
+        assertEquals(450, PlaybackThreadHolds.getLongestHoldMs(10_000));
+        assertEquals(20, PlaybackThreadHolds.getLongestHoldMs(2_000));
+        assertEquals(900, PlaybackThreadHolds.getLongestHoldMs(13_000));
     }
 
     /**
@@ -61,6 +64,7 @@ public class PlaybackThreadHoldsTest {
         setPostedAt(98_200);
 
         assertEquals(1_800L, addDetails(10_000).getDetail("playbackThreadHoldMs"));
+        assertEquals(1_800, PlaybackThreadHolds.getLongestHoldMs(10_000));
     }
 
     /**
@@ -71,6 +75,7 @@ public class PlaybackThreadHoldsTest {
         PlaybackThreadHolds.onProbe(50_000, 50_100);
 
         assertNull(addDetails(10_000).getDetail("playbackThreadHoldMs"));
+        assertEquals(-1, PlaybackThreadHolds.getLongestHoldMs(10_000));
     }
 
     private static PlayerFailure addDetails(long windowMs) {

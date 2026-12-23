@@ -670,6 +670,11 @@ public abstract class MediaCodecRenderer extends BaseRenderer {
     formatQueue.clear();
   }
 
+  /** MOD: The playback speed, 1 for the normal one (see {@link #setOperatingRate(float)}). */
+  protected final float getRendererOperatingRate() {
+    return rendererOperatingRate;
+  }
+
   @Override
   public final void setOperatingRate(float operatingRate) throws ExoPlaybackException {
     rendererOperatingRate = operatingRate;
@@ -1152,6 +1157,17 @@ public abstract class MediaCodecRenderer extends BaseRenderer {
     return true;
   }
 
+  /**
+   * MOD: whether the sample is left out, not given to the codec (as {@code
+   * shouldDiscardDecoderInputBuffer} of later ExoPlayer versions). Only for one no other sample is
+   * decoded from. False by default. Not asked of an encrypted sample, nor of the first of a format.
+   *
+   * @param buffer The sample, its data from 0 to its position.
+   */
+  protected boolean shouldDropInputBuffer(DecoderInputBuffer buffer) {
+    return false;
+  }
+
   private boolean shouldContinueFeeding(long drainStartTimeMs) {
     return renderTimeLimitMs == C.TIME_UNSET
         || SystemClock.elapsedRealtime() - drainStartTimeMs < renderTimeLimitMs;
@@ -1360,6 +1376,15 @@ public abstract class MediaCodecRenderer extends BaseRenderer {
         return true;
       }
       codecNeedsDiscardToSpsWorkaround = false;
+    }
+    // MOD: see shouldDropInputBuffer. Not one that carries the codec's reconfiguration data.
+    if (!bufferEncrypted
+        && !waitingForFirstSampleInFormat
+        && codecReconfigurationState != RECONFIGURATION_STATE_QUEUE_PENDING
+        && shouldDropInputBuffer(buffer)) {
+      buffer.clear();
+      decoderCounters.skippedInputBufferCount++;
+      return true;
     }
     try {
       long presentationTimeUs = buffer.timeUs;

@@ -205,8 +205,10 @@
   <string name="msg_live_head_switch">سرور پخش زنده پاسخ نداد: %s. در حال امتحان کلاینت دیگر…</string>
   <string name="msg_live_head_wait">پخش زنده در حال حاضر ویدیو نمی‌فرستد. در انتظار…</string>
   <string name="msg_live_no_rewind">این پخش زنده را نمی‌توان به عقب برگرداند</string>
-  <string name="msg_subtitles_original_for_video">زیرنویس‌های ترجمه‌شده بارگیری نشدند، برای همین زیرنویس‌های اصلی برای این ویدیو نشان داده می‌شوند.</string>
+  <string name="msg_subtitles_original_for_video">زیرنویس‌های ترجمه‌شده بارگیری نشدند: %s. زیرنویس‌های اصلی برای این ویدیو نشان داده می‌شوند.</string>
   <string name="msg_subtitles_off_for_video">زیرنویس‌ها بارگیری نشدند، برای همین برای این ویدیو خاموش هستند.</string>
+  <string name="msg_subtitles_off_for_video_reason">زیرنویس‌ها بارگیری نشدند: %s. برای این ویدیو خاموش هستند.</string>
+  <string name="msg_subtitle_translations_refused_network">زیرنویس‌های ترجمه‌شده در این شبکه رد می‌شوند: %s. به‌جای آن‌ها زیرنویس‌های خود ویدیو نشان داده می‌شوند.</string>
   <string name="msg_client_fallback">%1$s نمی‌تواند این ویدیو را پخش کند. پخش با %2$s</string>
   <string name="msg_potoken_network_failure">ساخت poToken یوتیوب ممکن نیست: %s. تا مدتی دوباره تلاش نمی‌شود</string>
   <string name="msg_no_media_retry">هنوز چیزی برای پخش نیست. تلاش دوباره پس از ۳۰ ثانیه</string>

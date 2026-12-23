@@ -197,8 +197,10 @@
   <string name="msg_live_head_switch">Az élő közvetítés szervere nem válaszolt: %s. Másik kliens kipróbálása…</string>
   <string name="msg_live_head_wait">Az élő közvetítés most nem küld videót. Várakozás…</string>
   <string name="msg_live_no_rewind">Ez az élő közvetítés nem tekerhető vissza</string>
-  <string name="msg_subtitles_original_for_video">A lefordított feliratok nem töltődtek be, ezért ennél a videónál az eredetiek láthatók.</string>
+  <string name="msg_subtitles_original_for_video">A lefordított feliratok nem töltődtek be: %s. Ennél a videónál az eredetiek láthatók.</string>
   <string name="msg_subtitles_off_for_video">A feliratok nem töltődtek be, ezért ennél a videónál ki vannak kapcsolva.</string>
+  <string name="msg_subtitles_off_for_video_reason">A feliratok nem töltődtek be: %s. Ennél a videónál ki vannak kapcsolva.</string>
+  <string name="msg_subtitle_translations_refused_network">A lefordított feliratokat elutasítják ezen a hálózaton: %s. Helyettük a videó saját feliratai láthatók.</string>
   <string name="msg_client_fallback">%1$s nem tudja lejátszani ezt a videót. Lejátszás ezzel: %2$s</string>
   <string name="msg_potoken_network_failure">A YouTube poTokenje nem hozható létre: %s. Egy ideig nem próbálkozik újra</string>
   <string name="msg_no_media_retry">Még nincs mit lejátszani. Újrapróbálkozás 30 mp múlva</string>

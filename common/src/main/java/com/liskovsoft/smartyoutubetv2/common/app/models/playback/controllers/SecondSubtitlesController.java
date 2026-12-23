@@ -263,7 +263,7 @@ public class SecondSubtitlesController extends BasePlayerController implements O
         // E.g. English to Slovak (vtt), for the stats overlay (see #getShownSubtitles)
         String description = SubtitleLoads.describeFile(source.url, source.mimeType);
 
-        mLoadAction = RxHelper.fromCallable(() -> load(source, visitorCookie))
+        mLoadAction = RxHelper.fromCallable(() -> load(context, source, visitorCookie))
                 .subscribe(subtitle -> {
                     Log.d(TAG, "%s: %s second subtitle events", videoId, subtitle.getEventTimeCount());
                     mLoaded = subtitle;
@@ -324,17 +324,21 @@ public class SecondSubtitlesController extends BasePlayerController implements O
 
     /**
      * The second subtitles, a translation put in step with the first, or the video's own shifted into step when they're off by one
-     * time (see SubtitleAligner). Ones that can't be, or whose first can't be loaded, as they came.
+     * time (see SubtitleAligner). Ones that can't be, or whose first can't be loaded, as they came. Over the player's network engine
+     * (see SecondSubtitles#load).
+     *
+     * @param context null for OkHttp's
      */
-    private static Subtitle load(Source source, @Nullable String visitorCookie) throws IOException, SubtitleDecoderException {
-        Subtitle second = SecondSubtitles.load(source.url, source.mimeType, visitorCookie);
+    private static Subtitle load(@Nullable Context context, Source source, @Nullable String visitorCookie)
+            throws IOException, SubtitleDecoderException {
+        Subtitle second = SecondSubtitles.load(context, source.url, source.mimeType, visitorCookie);
 
         if (source.firstUrl == null || source.firstMimeType == null) {
             return second;
         }
 
         try {
-            Subtitle first = SecondSubtitles.load(source.firstUrl, source.firstMimeType, visitorCookie);
+            Subtitle first = SecondSubtitles.load(context, source.firstUrl, source.firstMimeType, visitorCookie);
             Subtitle inStep = source.isOwn ? SubtitleAligner.shift(first, second, source.isFirstRolling)
                     : SubtitleAligner.align(first, second, source.isFirstRolling);
 

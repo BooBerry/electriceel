@@ -218,8 +218,10 @@
     <string name="msg_live_head_switch">Der Server des Livestreams hat nicht geantwortet: %s. Ein anderer Client wird versucht…</string>
     <string name="msg_live_head_wait">Der Livestream sendet gerade kein Video. Es wird darauf gewartet…</string>
     <string name="msg_live_no_rewind">Dieser Livestream kann nicht zurückgespult werden</string>
-    <string name="msg_subtitles_original_for_video">Die übersetzten Untertitel wurden nicht geladen, daher werden für dieses Video die Originaluntertitel angezeigt.</string>
+    <string name="msg_subtitles_original_for_video">Die übersetzten Untertitel wurden nicht geladen: %s. Für dieses Video werden die Originaluntertitel angezeigt.</string>
     <string name="msg_subtitles_off_for_video">Die Untertitel wurden nicht geladen, daher sind sie für dieses Video aus.</string>
+    <string name="msg_subtitles_off_for_video_reason">Die Untertitel wurden nicht geladen: %s. Für dieses Video sind sie aus.</string>
+    <string name="msg_subtitle_translations_refused_network">Übersetzte Untertitel werden in diesem Netzwerk abgelehnt: %s. Stattdessen werden die eigenen Untertitel des Videos angezeigt.</string>
     <string name="msg_client_fallback">%1$s kann dieses Video nicht abspielen. Es wird mit %2$s abgespielt</string>
     <string name="msg_potoken_network_failure">Der poToken von YouTube kann nicht erstellt werden: %s. Er wird eine Weile nicht erneut versucht</string>
     <string name="msg_no_media_retry">Noch nichts abzuspielen. Neuer Versuch in 30 s</string>

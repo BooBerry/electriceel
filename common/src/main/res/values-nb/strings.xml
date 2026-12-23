@@ -424,8 +424,10 @@
     <string name="msg_live_head_switch">Direktesendingens server svarte ikke: %s. Prøver en annen klient…</string>
     <string name="msg_live_head_wait">Direktesendingen sender ikke video akkurat nå. Venter…</string>
     <string name="msg_live_no_rewind">Denne direktesendingen kan ikke spoles tilbake</string>
-    <string name="msg_subtitles_original_for_video">De oversatte undertekstene ble ikke lastet inn, så de originale vises for denne videoen.</string>
+    <string name="msg_subtitles_original_for_video">De oversatte undertekstene ble ikke lastet inn: %s. De originale vises for denne videoen.</string>
     <string name="msg_subtitles_off_for_video">Undertekstene ble ikke lastet inn, så de er slått av for denne videoen.</string>
+    <string name="msg_subtitles_off_for_video_reason">Undertekstene ble ikke lastet inn: %s. De er slått av for denne videoen.</string>
+    <string name="msg_subtitle_translations_refused_network">Oversatte undertekster avvises på dette nettverket: %s. Videoens egne undertekster vises i stedet.</string>
     <string name="msg_client_fallback">%1$s kan ikke spille av denne videoen. Spiller den av med %2$s</string>
     <string name="msg_potoken_network_failure">Kan ikke lage YouTubes poToken: %s. Det prøves ikke igjen på en stund</string>
     <string name="msg_no_media_retry">Ingenting å spille av ennå. Prøver igjen om 30 s</string>

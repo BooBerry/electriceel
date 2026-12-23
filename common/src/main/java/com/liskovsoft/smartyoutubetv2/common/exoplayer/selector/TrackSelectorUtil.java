@@ -243,6 +243,13 @@ public class TrackSelectorUtil {
         return CODEC_SHORT_AV1.equals(codecNameShort);
     }
 
+    /**
+     * Of a short codec name (see #codecNameShort): AVC's
+     */
+    public static boolean isAvcCodec(@Nullable String codecNameShort) {
+        return CODEC_PREFIX_AVC.equals(codecNameShort);
+    }
+
     public static String codecNameShort(String codecNameFull) {
         if (codecNameFull == null) {
             return null;

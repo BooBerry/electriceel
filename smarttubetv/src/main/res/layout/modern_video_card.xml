@@ -24,6 +24,13 @@
             android:importantForAccessibility="no"
             android:scaleType="centerCrop" />
 
+        <!-- While cards are being chosen (see CardSelection). Below the badges, and over the preview, which is added right after the
+             thumbnail (see ModernVideoCard.startPreview). -->
+        <com.liskovsoft.smartyoutubetv2.tv.ui.widgets.cardcheck.CardCheckView
+            android:id="@+id/card_check"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
         <!-- A tab of a channel's page (ModernVideoCard.KIND_TAB): its icon at the top and its name at the bottom of the tile, as
              YouTube draws them. In the reading direction, unlike the badges. -->
         <LinearLayout

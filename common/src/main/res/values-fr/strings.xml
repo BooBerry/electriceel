@@ -210,8 +210,10 @@
   <string name="msg_live_head_switch">Le serveur du direct n\'a pas répondu : %s. Essai d\'un autre client…</string>
   <string name="msg_live_head_wait">Le direct n\'envoie pas de vidéo pour le moment. En attente…</string>
   <string name="msg_live_no_rewind">Ce direct ne peut pas être rembobiné</string>
-  <string name="msg_subtitles_original_for_video">Les sous-titres traduits n\'ont pas été chargés : les sous-titres d\'origine sont affichés pour cette vidéo.</string>
+  <string name="msg_subtitles_original_for_video">Les sous-titres traduits n\'ont pas été chargés : %s. Les sous-titres d\'origine sont affichés pour cette vidéo.</string>
   <string name="msg_subtitles_off_for_video">Les sous-titres n\'ont pas été chargés : ils sont désactivés pour cette vidéo.</string>
+  <string name="msg_subtitles_off_for_video_reason">Les sous-titres n\'ont pas été chargés : %s. Ils sont désactivés pour cette vidéo.</string>
+  <string name="msg_subtitle_translations_refused_network">Les sous-titres traduits sont refusés sur ce réseau : %s. Les sous-titres propres à la vidéo sont affichés à leur place.</string>
   <string name="msg_client_fallback">%1$s ne peut pas lire cette vidéo. Lecture avec %2$s</string>
   <string name="msg_potoken_network_failure">Impossible de créer le poToken de YouTube : %s. Pas de nouvel essai avant un moment</string>
   <string name="msg_no_media_retry">Rien à lire pour l\'instant. Nouvel essai dans 30 s</string>

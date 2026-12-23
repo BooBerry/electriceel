@@ -212,8 +212,10 @@
   <string name="msg_live_head_switch">Serwer transmisji na żywo nie odpowiedział: %s. Próba z innym klientem…</string>
   <string name="msg_live_head_wait">Transmisja na żywo nie wysyła teraz obrazu. Czekam…</string>
   <string name="msg_live_no_rewind">Tej transmisji na żywo nie można przewinąć do tyłu</string>
-  <string name="msg_subtitles_original_for_video">Przetłumaczone napisy się nie wczytały, więc dla tego filmu pokazane są oryginalne.</string>
+  <string name="msg_subtitles_original_for_video">Przetłumaczone napisy się nie wczytały: %s. Dla tego filmu pokazane są oryginalne.</string>
   <string name="msg_subtitles_off_for_video">Napisy się nie wczytały, więc dla tego filmu są wyłączone.</string>
+  <string name="msg_subtitles_off_for_video_reason">Napisy się nie wczytały: %s. Dla tego filmu są wyłączone.</string>
+  <string name="msg_subtitle_translations_refused_network">Przetłumaczone napisy są odrzucane w tej sieci: %s. Zamiast nich pokazywane są własne napisy filmu.</string>
   <string name="msg_client_fallback">%1$s nie może odtworzyć tego filmu. Odtwarzam przez %2$s</string>
   <string name="msg_potoken_network_failure">Nie można utworzyć poTokena YouTube: %s. Przez jakiś czas nie będzie ponownej próby</string>
   <string name="msg_no_media_retry">Na razie nie ma czego odtworzyć. Ponowna próba za 30 s</string>

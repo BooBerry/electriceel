@@ -218,8 +218,10 @@
     <string name="msg_live_head_switch">Il server della diretta non ha risposto: %s. Provo un altro client…</string>
     <string name="msg_live_head_wait">La diretta non sta inviando video in questo momento. In attesa…</string>
     <string name="msg_live_no_rewind">Questa diretta non può essere riavvolta</string>
-    <string name="msg_subtitles_original_for_video">I sottotitoli tradotti non sono stati caricati, quindi per questo video sono mostrati quelli originali.</string>
+    <string name="msg_subtitles_original_for_video">I sottotitoli tradotti non sono stati caricati: %s. Per questo video sono mostrati quelli originali.</string>
     <string name="msg_subtitles_off_for_video">I sottotitoli non sono stati caricati, quindi sono disattivati per questo video.</string>
+    <string name="msg_subtitles_off_for_video_reason">I sottotitoli non sono stati caricati: %s. Sono disattivati per questo video.</string>
+    <string name="msg_subtitle_translations_refused_network">I sottotitoli tradotti vengono rifiutati su questa rete: %s. Al loro posto sono mostrati i sottotitoli del video stesso.</string>
     <string name="msg_client_fallback">%1$s non può riprodurre questo video. Riproduzione con %2$s</string>
     <string name="msg_potoken_network_failure">Impossibile creare il poToken di YouTube: %s. Non verrà riprovato per un po\'</string>
     <string name="msg_no_media_retry">Ancora niente da riprodurre. Nuovo tentativo tra 30 s</string>

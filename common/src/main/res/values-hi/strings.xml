@@ -201,8 +201,10 @@
   <string name="msg_live_head_switch">लाइव स्ट्रीम के सर्वर ने जवाब नहीं दिया: %s। दूसरा क्लाइंट आज़माया जा रहा है…</string>
   <string name="msg_live_head_wait">लाइव स्ट्रीम अभी वीडियो नहीं भेज रही। इंतज़ार किया जा रहा है…</string>
   <string name="msg_live_no_rewind">इस लाइव स्ट्रीम को पीछे नहीं किया जा सकता</string>
-  <string name="msg_subtitles_original_for_video">अनुवादित उपशीर्षक लोड नहीं हुए, इसलिए इस वीडियो के लिए मूल उपशीर्षक दिखाए जा रहे हैं।</string>
+  <string name="msg_subtitles_original_for_video">अनुवादित उपशीर्षक लोड नहीं हुए: %s। इस वीडियो के लिए मूल उपशीर्षक दिखाए जा रहे हैं।</string>
   <string name="msg_subtitles_off_for_video">उपशीर्षक लोड नहीं हुए, इसलिए इस वीडियो के लिए वे बंद हैं।</string>
+  <string name="msg_subtitles_off_for_video_reason">उपशीर्षक लोड नहीं हुए: %s। इस वीडियो के लिए वे बंद हैं।</string>
+  <string name="msg_subtitle_translations_refused_network">इस नेटवर्क पर अनुवादित उपशीर्षक अस्वीकार किए जा रहे हैं: %s। उनकी जगह वीडियो के अपने उपशीर्षक दिखाए जा रहे हैं।</string>
   <string name="msg_client_fallback">%1$s यह वीडियो नहीं चला सकता। इसे %2$s से चलाया जा रहा है</string>
   <string name="msg_potoken_network_failure">YouTube का poToken नहीं बन सका: %s. कुछ समय तक फिर कोशिश नहीं की जाएगी</string>
   <string name="msg_no_media_retry">अभी चलाने के लिए कुछ नहीं है। 30 सेकंड में फिर कोशिश होगी</string>

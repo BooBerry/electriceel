@@ -1,5 +1,9 @@
 package com.liskovsoft.smartyoutubetv2.common.app.models.playback.listener;
 
+import android.net.Uri;
+
+import androidx.annotation.Nullable;
+
 import com.google.android.exoplayer2.ExoPlaybackException;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
@@ -68,8 +72,10 @@ public interface PlayerEngineEventListener {
      * recorded after (see ErrorFixerController#onSubtitleLoadError). Nothing by default.
      *
      * @param responseCode the HTTP code
+     * @param uri the refused request's: its server (e.g. www.youtube.com) for the user's message, and whether it was YouTube's
+     *            translation (see SubtitleLoads#isTranslated). Null when not known.
      */
-    default void onSubtitleLoadError(PlayerFailure failure, int responseCode) {
+    default void onSubtitleLoadError(PlayerFailure failure, int responseCode, @Nullable Uri uri) {
         // NOP
     }
     /**

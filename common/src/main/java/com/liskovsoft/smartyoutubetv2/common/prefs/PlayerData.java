@@ -727,12 +727,18 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
     }
 
     public void enableSubtitlesPerChannel(String channelId) {
-        mEnabledSubtitlesPerChannel.add(channelId);
+        // Once: every pick of a language added the channel again, and turning the subtitles off took one of them out. They came back
+        // with the next load.
+        if (!mEnabledSubtitlesPerChannel.contains(channelId)) {
+            mEnabledSubtitlesPerChannel.add(channelId);
+        }
+
         persistState();
     }
 
     public void disableSubtitlesPerChannel(String channelId) {
-        mEnabledSubtitlesPerChannel.remove(channelId);
+        // All: settings saved before have it more than once
+        mEnabledSubtitlesPerChannel.removeAll(Collections.singleton(channelId));
         persistState();
     }
 

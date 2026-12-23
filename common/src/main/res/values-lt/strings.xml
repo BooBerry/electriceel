@@ -206,8 +206,10 @@
     <string name="msg_live_head_switch">Tiesioginės transliacijos serveris neatsakė: %s. Bandomas kitas klientas…</string>
     <string name="msg_live_head_wait">Tiesioginė transliacija dabar nesiunčia vaizdo. Laukiama…</string>
     <string name="msg_live_no_rewind">Šios tiesioginės transliacijos negalima atsukti atgal</string>
-    <string name="msg_subtitles_original_for_video">Išversti subtitrai neįsikėlė, todėl šiam vaizdo įrašui rodomi originalūs.</string>
+    <string name="msg_subtitles_original_for_video">Išversti subtitrai neįsikėlė: %s. Šiam vaizdo įrašui rodomi originalūs.</string>
     <string name="msg_subtitles_off_for_video">Subtitrai neįsikėlė, todėl šiam vaizdo įrašui jie išjungti.</string>
+    <string name="msg_subtitles_off_for_video_reason">Subtitrai neįsikėlė: %s. Šiam vaizdo įrašui jie išjungti.</string>
+    <string name="msg_subtitle_translations_refused_network">Išversti subtitrai šiame tinkle atmetami: %s. Vietoj jų rodomi paties vaizdo įrašo subtitrai.</string>
     <string name="msg_client_fallback">%1$s negali atkurti šio vaizdo įrašo. Atkuriama per %2$s</string>
     <string name="msg_potoken_network_failure">Nepavyksta sukurti „YouTube“ poToken: %s. Kurį laiką nebus bandoma iš naujo</string>
     <string name="msg_no_media_retry">Kol kas nėra ką leisti. Bandoma iš naujo po 30 s</string>

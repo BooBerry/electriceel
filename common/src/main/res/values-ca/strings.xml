@@ -208,8 +208,10 @@
   <string name="msg_live_head_switch">El servidor de l\'emissió en directe no ha respost: %s. S\'està provant un altre client…</string>
   <string name="msg_live_head_wait">L\'emissió en directe no envia vídeo ara mateix. Esperant…</string>
   <string name="msg_live_no_rewind">Aquesta emissió en directe no es pot rebobinar</string>
-  <string name="msg_subtitles_original_for_video">Els subtítols traduïts no s\'han carregat, així que es mostren els originals en aquest vídeo.</string>
+  <string name="msg_subtitles_original_for_video">Els subtítols traduïts no s\'han carregat: %s. Es mostren els originals en aquest vídeo.</string>
   <string name="msg_subtitles_off_for_video">Els subtítols no s\'han carregat, així que estan desactivats en aquest vídeo.</string>
+  <string name="msg_subtitles_off_for_video_reason">Els subtítols no s\'han carregat: %s. Estan desactivats en aquest vídeo.</string>
+  <string name="msg_subtitle_translations_refused_network">Els subtítols traduïts es rebutgen en aquesta xarxa: %s. En lloc seu es mostren els subtítols propis del vídeo.</string>
   <string name="msg_client_fallback">%1$s no pot reproduir aquest vídeo. Es reprodueix amb %2$s</string>
   <string name="msg_potoken_network_failure">No es pot crear el poToken de YouTube: %s. No es tornarà a provar durant una estona</string>
   <string name="msg_no_media_retry">Encara no hi ha res per reproduir. Es tornarà a provar d\'aquí a 30 s</string>

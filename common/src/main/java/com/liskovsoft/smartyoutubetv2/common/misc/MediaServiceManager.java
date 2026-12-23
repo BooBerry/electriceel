@@ -508,6 +508,15 @@ public class MediaServiceManager implements OnAccountChange {
     }
 
     /**
+     * As shouldContinueTheGroup, for a grid the user took cards out of (see GroupFiller.restart)
+     */
+    public boolean shouldRefillGridGroup(Context context, VideoGroup group) {
+        mGroupFiller.restart(group);
+
+        return shouldContinueGridGroup(context, group);
+    }
+
+    /**
      * Emits the rows once the short ones have their next pages, so they are shown complete
      */
     public Observable<List<VideoGroup>> fillRowGroups(Context context, List<VideoGroup> groups, GroupFiller.Continuation continuation) {

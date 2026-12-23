@@ -196,8 +196,10 @@
   <string name="msg_live_head_switch">Otseülekande server ei vastanud: %s. Proovitakse teist klienti…</string>
   <string name="msg_live_head_wait">Otseülekanne ei saada praegu videot. Ootan…</string>
   <string name="msg_live_no_rewind">Seda otseülekannet ei saa tagasi kerida</string>
-  <string name="msg_subtitles_original_for_video">Tõlgitud subtiitrid ei laadinud, seega kuvatakse selle video jaoks originaalsed.</string>
+  <string name="msg_subtitles_original_for_video">Tõlgitud subtiitrid ei laadinud: %s. Selle video jaoks kuvatakse originaalsed.</string>
   <string name="msg_subtitles_off_for_video">Subtiitrid ei laadinud, seega on need selle video jaoks väljas.</string>
+  <string name="msg_subtitles_off_for_video_reason">Subtiitrid ei laadinud: %s. Selle video jaoks on need väljas.</string>
+  <string name="msg_subtitle_translations_refused_network">Tõlgitud subtiitrid lükatakse selles võrgus tagasi: %s. Nende asemel kuvatakse video enda subtiitrid.</string>
   <string name="msg_client_fallback">%1$s ei saa seda videot esitada. Esitatakse kliendiga %2$s</string>
   <string name="msg_potoken_network_failure">YouTube\'i poTokenit ei saa luua: %s. Seda ei proovita mõnda aega uuesti</string>
   <string name="msg_no_media_retry">Veel pole midagi esitada. Uus katse 30 s pärast</string>

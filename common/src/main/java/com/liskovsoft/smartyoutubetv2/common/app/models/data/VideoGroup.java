@@ -86,6 +86,8 @@ public class VideoGroup {
     private Boolean mKind;
     // Left out as a video of a row above (see DuplicateFilter): decided once, when it's added
     private final Set<Video> mDuplicates = Collections.newSetFromMap(new IdentityHashMap<>());
+    // The videos watched here put on top of the account's History (see addLocal)
+    private final Set<Video> mLocalVideos = Collections.newSetFromMap(new IdentityHashMap<>());
     // The videos the service left out of the pages that didn't give them (see MediaGroup.getAllMediaItems)
     private int mServiceHiddenCount;
     // The lookups the filters had when the group was made (see HiddenVideoResolver.getLookups), -1 when unknown
@@ -905,6 +907,21 @@ public class VideoGroup {
         }
 
         mVideos.add(idx, video);
+    }
+
+    /**
+     * A video watched here, on top of the account's History (see BrowsePresenter.appendLocalHistory)
+     */
+    public synchronized void addLocal(Video video) {
+        mLocalVideos.add(video);
+        add(0, video);
+    }
+
+    /**
+     * Watched here, not one of the account's (see addLocal): its media item is the one of where it was played from
+     */
+    public synchronized boolean isLocal(Video video) {
+        return mLocalVideos.contains(video);
     }
 
     /**

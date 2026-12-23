@@ -1,28 +1,42 @@
 package com.liskovsoft.smartyoutubetv2.common.exoplayer.other;
 
+import android.content.Context;
+import android.net.Uri;
+
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.google.android.exoplayer2.C;
 import com.google.android.exoplayer2.Format;
+import com.google.android.exoplayer2.ext.cronet.CronetDataSource;
 import com.google.android.exoplayer2.text.Cue;
 import com.google.android.exoplayer2.text.SimpleSubtitleDecoder;
 import com.google.android.exoplayer2.text.Subtitle;
 import com.google.android.exoplayer2.text.SubtitleDecoder;
 import com.google.android.exoplayer2.text.SubtitleDecoderException;
 import com.google.android.exoplayer2.text.SubtitleDecoderFactory;
+import com.google.android.exoplayer2.upstream.DataSpec;
+import com.google.android.exoplayer2.upstream.HttpDataSource;
 import com.google.android.exoplayer2.util.Util;
 import com.liskovsoft.googlecommon.common.helpers.DefaultHeaders;
 import com.liskovsoft.googlecommon.common.helpers.RetrofitHelper;
+import com.liskovsoft.sharedutils.cronet.CronetManager;
 import com.liskovsoft.sharedutils.okhttp.OkHttpManager;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.SubtitleLoads;
 import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages;
+import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
+import org.chromium.net.CronetEngine;
+
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.concurrent.Executor;
+import java.util.concurrent.Executors;
 
+import okhttp3.HttpUrl;
 import okhttp3.Request;
 import okhttp3.Response;
 import okhttp3.ResponseBody;
@@ -40,14 +54,63 @@ public final class SecondSubtitles {
     }
 
     /**
-     * Loads and decodes a whole subtitle file, on the caller's thread
+     * Loads and decodes a whole subtitle file, on the caller's thread, over the player's network engine (see #getPlayerCronetEngine)
      *
+     * @param context for the player's engine, null for OkHttp's
      * @param mimeType the file's, e.g. text/vtt (see MediaSubtitle#getMimeType)
      * @param visitorCookie the video's (see MediaItemFormatInfo#getVisitorCookie), null for none
      * @throws IOException its request failed, naming the server: "HTTP 429 (www.youtube.com)" is an HttpError
      * @throws SubtitleDecoderException the file isn't one
      */
-    public static Subtitle load(String url, String mimeType, @Nullable String visitorCookie) throws IOException, SubtitleDecoderException {
+    public static Subtitle load(@Nullable Context context, String url, String mimeType, @Nullable String visitorCookie)
+            throws IOException, SubtitleDecoderException {
+        HttpUrl httpUrl = HttpUrl.get(url);
+        CronetEngine cronet = getPlayerCronetEngine(context);
+        Answer answer = cronet != null ? loadOverCronet(cronet, httpUrl, visitorCookie) : loadOverOkHttp(httpUrl, visitorCookie);
+        boolean isTranslated = SubtitleLoads.isTranslated(url);
+
+        if (answer.code < 200 || answer.code >= 300) {
+            // E.g. "HTTP 429 (www.youtube.com)": YouTube's rate limit of translated subtitles
+            SubtitleLoads.onRefused(isTranslated);
+            throw new HttpError(answer.code, httpUrl.host());
+        }
+
+        if (answer.data.length == 0) {
+            throw new IOException(RetrofitHelper.withHost("empty answer", httpUrl.host()));
+        }
+
+        SubtitleLoads.onLoaded(isTranslated);
+
+        return decode(answer.data, mimeType);
+    }
+
+    /**
+     * Cronet's engine when the player's requests go over it (see Utils#getEffectiveNetworkEngine), null when they don't: the second
+     * file is asked for as the player asks for the first. It went over OkHttp whatever the player's engine, so on Cronet it went out
+     * on another connection, TLS and protocol than the player's request, with another user agent (#214, AAEKNQGS: Cronet chosen and
+     * in use, both translations asked for refused with HTTP 429). Never throws: OkHttp's when Cronet can't be had.
+     */
+    @Nullable
+    private static CronetEngine getPlayerCronetEngine(@Nullable Context context) {
+        if (context == null) {
+            return null;
+        }
+
+        try {
+            Context appContext = context.getApplicationContext();
+
+            if (!Utils.NETWORK_ENGINE_CRONET.equals(Utils.getEffectiveNetworkEngine(appContext))) {
+                return null;
+            }
+
+            return CronetManager.getEngine(appContext);
+        } catch (RuntimeException e) {
+            // E.g. the engine couldn't be made: as before
+            return null;
+        }
+    }
+
+    private static Answer loadOverOkHttp(HttpUrl url, @Nullable String visitorCookie) throws IOException {
         Request.Builder builder = new Request.Builder()
                 .url(url)
                 .header("User-Agent", DefaultHeaders.APP_USER_AGENT);
@@ -60,33 +123,74 @@ public final class SecondSubtitles {
 
         Request request = builder.build();
 
-        int code;
-        byte[] data;
-
         try (Response response = OkHttpManager.instance().getClient().newCall(request).execute()) {
             ResponseBody body = response.body();
-            code = response.code();
-            data = body != null ? body.bytes() : new byte[0];
+            return new Answer(response.code(), body != null ? body.bytes() : new byte[0]);
         } catch (IOException e) {
             // With the request's URL: what the user is told names the server, e.g. "timed out (www.youtube.com)"
-            throw ErrorMessages.withRequest(e, request.url());
+            throw ErrorMessages.withRequest(e, url);
+        }
+    }
+
+    /**
+     * As the player's Cronet source asks for its subtitle file (see ExoMediaSourceFactory#buildCronetDataSourceFactory): the video's
+     * cookie, and Cronet's own user agent, which the player's requests on it carry. Within OkHttp's limits: its connect and read for
+     * the answer's headers, which Cronet's connect timeout waits for (see CronetDataSource#open), its read between the body's reads.
+     */
+    private static Answer loadOverCronet(CronetEngine engine, HttpUrl url, @Nullable String visitorCookie) throws IOException {
+        int readTimeoutMs = (int) OkHttpManager.getReadTimeoutMs();
+        CronetDataSource source = new CronetDataSource(engine, CronetCallbacks.EXECUTOR, null,
+                (int) OkHttpManager.getConnectTimeoutMs() + readTimeoutMs, readTimeoutMs, true, null);
+
+        if (visitorCookie != null) {
+            source.setRequestProperty("Cookie", visitorCookie);
         }
 
-        boolean isTranslated = SubtitleLoads.isTranslated(url);
+        try {
+            source.open(new DataSpec(Uri.parse(url.toString())));
+            ByteArrayOutputStream data = new ByteArrayOutputStream();
+            byte[] buffer = new byte[16 * 1024];
+            int read;
 
-        if (code < 200 || code >= 300) {
-            // E.g. "HTTP 429 (www.youtube.com)": YouTube's rate limit of translated subtitles
-            SubtitleLoads.onRefused(isTranslated);
-            throw new HttpError(code, request.url().host());
+            while ((read = source.read(buffer, 0, buffer.length)) != C.RESULT_END_OF_INPUT) {
+                data.write(buffer, 0, read);
+            }
+
+            return new Answer(source.getResponseCode(), data.toByteArray());
+        } catch (HttpDataSource.InvalidResponseCodeException e) {
+            // The server's error answer, e.g. HTTP 429: told as OkHttp's is
+            return new Answer(e.responseCode, new byte[0]);
+        } catch (IOException e) {
+            // With the request's URL, as OkHttp's: Cronet's failure says why, e.g. "timed out (www.youtube.com)"
+            throw ErrorMessages.withRequest(e, url);
+        } finally {
+            source.close();
         }
+    }
 
-        if (data.length == 0) {
-            throw new IOException(RetrofitHelper.withHost("empty answer", request.url().host()));
+    /**
+     * The thread Cronet's callbacks of the second subtitles' requests run on, made at the first
+     */
+    private static final class CronetCallbacks {
+        static final Executor EXECUTOR = Executors.newSingleThreadExecutor(runnable -> {
+            Thread thread = new Thread(runnable, "SecondSubtitles");
+            thread.setDaemon(true);
+            return thread;
+        });
+    }
+
+    /**
+     * A request's answer: its HTTP code, and its body, empty for none
+     */
+    private static final class Answer {
+        final int code;
+        @NonNull
+        final byte[] data;
+
+        Answer(int code, @NonNull byte[] data) {
+            this.code = code;
+            this.data = data;
         }
-
-        SubtitleLoads.onLoaded(isTranslated);
-
-        return decode(data, mimeType);
     }
 
     /**

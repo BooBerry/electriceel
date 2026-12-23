@@ -234,9 +234,11 @@
     <string name="msg_live_head_switch">The live stream\'s server didn\'t answer: %s. Trying another client…</string>
     <string name="msg_live_head_wait">The live stream isn\'t sending video right now. Waiting for it…</string>
     <string name="msg_live_no_rewind">This live stream can\'t be rewound</string>
-    <string name="msg_subtitles_original_for_video">The translated subtitles didn\'t load, so the original ones are shown for this video.</string>
+    <string name="msg_subtitles_original_for_video">The translated subtitles didn\'t load: %s. The original ones are shown for this video.</string>
     <string name="msg_subtitles_off_for_video">The subtitles didn\'t load, so they\'re off for this video.</string>
-    <string name="msg_subtitles_refused_network">YouTube is refusing subtitles to this network for now (%s), so they\'re off on each video they don\'t load for.</string>
+    <string name="msg_subtitles_off_for_video_reason">The subtitles didn\'t load: %s. They\'re off for this video.</string>
+    <string name="msg_subtitles_refused_network">Subtitles are refused on this network for now: %s. They\'re off on each video they don\'t load for.</string>
+    <string name="msg_subtitle_translations_refused_network">Subtitle translations are refused on this network: %s. The video\'s own subtitles are shown in their place.</string>
     <string name="msg_client_fallback">%1$s can\'t play this video. Playing it with %2$s</string>
     <string name="msg_potoken_network_failure">Can\'t make YouTube\'s poToken: %s. It isn\'t tried again for a while</string>
     <string name="msg_no_media_retry">Nothing to play yet. Trying again in 30 s</string>
@@ -568,6 +570,20 @@
     <string name="content_block_highlight">Interesting point (bookmark)</string>
     <string name="removed_from_history">Video has been removed from history</string>
     <string name="remove_from_history">Remove from history</string>
+    <string name="remove_several_from_history">Remove several from history</string>
+    <string name="remove_several_hint">OK chooses a video. Hold OK to remove the chosen ones. Back cancels.</string>
+    <plurals name="remove_videos_from_history">
+        <item quantity="one">Remove %d video from history</item>
+        <item quantity="other">Remove %d videos from history</item>
+    </plurals>
+    <plurals name="videos_removed_from_history">
+        <item quantity="one">%d video has been removed from history</item>
+        <item quantity="other">%d videos have been removed from history</item>
+    </plurals>
+    <plurals name="videos_not_removed_from_history">
+        <item quantity="one">Can\'t remove %d video from history</item>
+        <item quantity="other">Can\'t remove %d videos from history</item>
+    </plurals>
     <string name="upload_date">Upload date</string>
     <string name="upload_date_any">All time</string>
     <string name="upload_date_today">Today</string>
@@ -1098,6 +1114,12 @@
     <string name="client_order">YouTube clients order</string>
     <string name="client_signed_in">%s (signed in, the best for Premium)</string>
     <string name="player_client">YouTube client</string>
+    <string name="player_stream_type">Stream type</string>
+    <string name="stream_type_sabr" translatable="false">SABR</string>
+    <string name="stream_type_dash" translatable="false">DASH</string>
+    <string name="msg_stream_type_fallback">%1$s can\'t play this video. Playing it over %2$s</string>
+    <string name="prefer_dash_live_streams">Prefer DASH for live streams</string>
+    <string name="prefer_dash_live_streams_desc">Plays live streams over DASH when a YouTube client has it, rather than SABR. Rewinding works on the live streams SABR can\'t rewind. The clients that have DASH fail more often than TV.</string>
     <string name="cronet_desc">Cronet is the Chromium network stack. Cronet can reduce the latency and increase networking performance, which can help with buffering issues.</string>
     <string name="unlock_all_formats">Unlock all video formats</string>
     <string name="unlock_all_formats_desc">On some devices the firmware incorrectly reports some formats as unsupported, even if they are.\n(e.g. 1080p smart TVs tend to report 4k as not supported).</string>

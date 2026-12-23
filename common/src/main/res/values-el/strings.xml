@@ -195,8 +195,10 @@
   <string name="msg_live_head_switch">Ο διακομιστής της ζωντανής μετάδοσης δεν απάντησε: %s. Δοκιμή άλλου προγράμματος-πελάτη…</string>
   <string name="msg_live_head_wait">Η ζωντανή μετάδοση δεν στέλνει βίντεο αυτή τη στιγμή. Αναμονή…</string>
   <string name="msg_live_no_rewind">Αυτή η ζωντανή μετάδοση δεν μπορεί να γυρίσει πίσω</string>
-  <string name="msg_subtitles_original_for_video">Οι μεταφρασμένοι υπότιτλοι δεν φορτώθηκαν, οπότε σε αυτό το βίντεο εμφανίζονται οι αρχικοί.</string>
+  <string name="msg_subtitles_original_for_video">Οι μεταφρασμένοι υπότιτλοι δεν φορτώθηκαν: %s. Σε αυτό το βίντεο εμφανίζονται οι αρχικοί.</string>
   <string name="msg_subtitles_off_for_video">Οι υπότιτλοι δεν φορτώθηκαν, οπότε είναι απενεργοποιημένοι σε αυτό το βίντεο.</string>
+  <string name="msg_subtitles_off_for_video_reason">Οι υπότιτλοι δεν φορτώθηκαν: %s. Είναι απενεργοποιημένοι σε αυτό το βίντεο.</string>
+  <string name="msg_subtitle_translations_refused_network">Οι μεταφρασμένοι υπότιτλοι απορρίπτονται σε αυτό το δίκτυο: %s. Στη θέση τους εμφανίζονται οι υπότιτλοι του ίδιου του βίντεο.</string>
   <string name="msg_client_fallback">Το %1$s δεν μπορεί να αναπαράγει αυτό το βίντεο. Αναπαραγωγή με %2$s</string>
   <string name="msg_potoken_network_failure">Δεν είναι δυνατή η δημιουργία του poToken του YouTube: %s. Δεν θα ξαναδοκιμαστεί για λίγο</string>
   <string name="msg_no_media_retry">Τίποτα για αναπαραγωγή ακόμη. Νέα προσπάθεια σε 30 δ</string>

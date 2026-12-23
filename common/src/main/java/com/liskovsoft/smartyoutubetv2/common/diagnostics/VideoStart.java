@@ -60,6 +60,10 @@ public final class VideoStart {
      */
     public static final String REASON_PICK_CLIENT = "pick_client";
     /**
+     * Of a reload: the user picked a stream type for the video, SABR or DASH (see VideoLoaderController#pickStreamType)
+     */
+    public static final String REASON_PICK_STREAM_TYPE = "pick_stream_type";
+    /**
      * Of a reload: the streams expired and were fetched again before it played on
      */
     public static final String REASON_STREAMS_EXPIRED = "streams_expired";

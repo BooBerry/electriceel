@@ -205,8 +205,10 @@
   <string name="msg_live_head_switch">لم يستجب خادم البث المباشر: %s. جارٍ تجربة عميل آخر…</string>
   <string name="msg_live_head_wait">البث المباشر لا يرسل فيديو الآن. جارٍ الانتظار…</string>
   <string name="msg_live_no_rewind">لا يمكن إرجاع هذا البث المباشر للخلف</string>
-  <string name="msg_subtitles_original_for_video">لم يتم تحميل الترجمة المترجمة، لذا تُعرض الترجمة الأصلية لهذا الفيديو.</string>
+  <string name="msg_subtitles_original_for_video">لم يتم تحميل الترجمة المترجمة: %s. تُعرض الترجمة الأصلية لهذا الفيديو.</string>
   <string name="msg_subtitles_off_for_video">لم يتم تحميل الترجمة، لذا هي متوقفة لهذا الفيديو.</string>
+  <string name="msg_subtitles_off_for_video_reason">لم يتم تحميل الترجمة: %s. هي متوقفة لهذا الفيديو.</string>
+  <string name="msg_subtitle_translations_refused_network">الترجمة المترجمة مرفوضة على هذه الشبكة: %s. تُعرض ترجمة الفيديو الأصلية بدلًا منها.</string>
   <string name="msg_client_fallback">لا يستطيع %1$s تشغيل هذا الفيديو. جارٍ التشغيل باستخدام %2$s</string>
   <string name="msg_potoken_network_failure">تعذّر إنشاء poToken الخاص بـ YouTube: %s. لن تتم إعادة المحاولة لبعض الوقت</string>
   <string name="msg_no_media_retry">لا شيء للتشغيل بعد. ستُعاد المحاولة بعد 30 ث</string>

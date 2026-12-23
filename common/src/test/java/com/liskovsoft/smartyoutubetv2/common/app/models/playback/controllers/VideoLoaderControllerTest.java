@@ -4,6 +4,7 @@ import android.os.Looper;
 import android.view.KeyEvent;
 
 import com.google.android.exoplayer2.source.sabr.GoogleVideoHosts;
+import com.liskovsoft.mediaserviceinterfaces.ServiceManager;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.SimpleMediaItem;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
@@ -80,6 +81,7 @@ public class VideoLoaderControllerTest {
         PlayerFailureLog.useForTesting(null);
         PlayerTweaksData.instance(RuntimeEnvironment.getApplication()).setPlayerDataSource(mSavedEngine);
         YouTubeServiceManager.instance().clearPickedClient();
+        YouTubeServiceManager.instance().clearPickedStreamType();
         Utils.sHandler.removeCallbacksAndMessages(null);
     }
 
@@ -315,6 +317,119 @@ public class VideoLoaderControllerTest {
 
         assertEquals(1, ShadowToast.shownToastCount());
         assertEquals("WEB can't play this video. Playing it with WEB_SAFARI", ShadowToast.getTextOfLatestToast());
+    }
+
+    /**
+     * Picked in the player (#244): the video's formats are fetched again for the stream type. Not the other videos'.
+     */
+    @Test
+    public void aStreamTypePickedForTheVideoIsAskedForItOnly() {
+        PlayingController controller = new PlayingController(video("hDr4o_j1k7A"));
+
+        controller.pickStreamType(PlayerFailure.PROTOCOL_DASH);
+
+        assertEquals(1, controller.mReloads);
+        assertEquals(PlayerFailure.PROTOCOL_DASH, controller.getPickedStreamType());
+        assertEquals(ServiceManager.STREAM_TYPE_DASH, VideoInfoService.instance().getPickedStreamType("hDr4o_j1k7A"));
+        assertEquals(0, VideoInfoService.instance().getPickedStreamType("another"));
+    }
+
+    /**
+     * Neither SABR nor DASH (e.g. HLS): nothing is picked, nothing reloads
+     */
+    @Test
+    public void anotherStreamTypeIsntPicked() {
+        PlayingController controller = new PlayingController(video("hDr4o_j1k7A"));
+
+        controller.pickStreamType(PlayerFailure.PROTOCOL_HLS);
+
+        assertEquals(0, controller.mReloads);
+        assertNull(controller.getPickedStreamType());
+        assertEquals(0, VideoInfoService.instance().getPickedStreamType("hDr4o_j1k7A"));
+    }
+
+    /**
+     * Reloaded, it stays. Another video plays as the app picks.
+     */
+    @Test
+    public void anotherVideoDropsThePickedStreamType() throws Exception {
+        PlayingController controller = new PlayingController(video("hDr4o_j1k7A"));
+        controller.pickStreamType(PlayerFailure.PROTOCOL_SABR);
+
+        resetPickedStreamType(controller, video("hDr4o_j1k7A"));
+        assertEquals(ServiceManager.STREAM_TYPE_SABR, VideoInfoService.instance().getPickedStreamType("hDr4o_j1k7A"));
+
+        resetPickedStreamType(controller, video("another"));
+        assertNull(getField(controller, "mPickedStreamTypeVideoId"));
+        assertEquals(0, VideoInfoService.instance().getPickedStreamType("hDr4o_j1k7A"));
+    }
+
+    /**
+     * The last pick goes: a client picked may not have the stream type, and the stream type picked may not be the client's
+     */
+    @Test
+    public void aStreamTypeAndAClientArentPickedTogether() {
+        PlayingController controller = new PlayingController(video("hDr4o_j1k7A"));
+
+        controller.pickClient("WEB");
+        controller.pickStreamType(PlayerFailure.PROTOCOL_DASH);
+
+        assertNull(controller.getPickedClient());
+        assertNull(VideoInfoService.instance().getPickedClient("hDr4o_j1k7A"));
+        assertEquals(PlayerFailure.PROTOCOL_DASH, controller.getPickedStreamType());
+
+        controller.pickClient("WEB");
+
+        assertEquals("WEB", controller.getPickedClient());
+        assertNull(controller.getPickedStreamType());
+        assertEquals(0, VideoInfoService.instance().getPickedStreamType("hDr4o_j1k7A"));
+    }
+
+    /**
+     * Played another way than the stream type picked, its answer without it (no client had it): said once, with the way it plays. Not as
+     * picked.
+     */
+    @Test
+    public void anotherStreamTypeThanThePickedOneIsSaidOnce() throws Exception {
+        PlayingController controller = new PickingController(video("hDr4o_j1k7A"));
+        controller.pickStreamType(PlayerFailure.PROTOCOL_DASH);
+        // SABR's formats only
+        MediaItemFormatInfo sabrOnly = formatInfo(new HashMap<>());
+
+        setField(controller, "mFormatProtocol", PlayerFailure.PROTOCOL_DASH + "+" + PlayerFailure.PROTOCOL_HLS);
+        showPickedStreamTypeFallback(controller, sabrOnly);
+        assertEquals(0, ShadowToast.shownToastCount());
+
+        setField(controller, "mFormatProtocol", PlayerFailure.PROTOCOL_SABR);
+        showPickedStreamTypeFallback(controller, sabrOnly);
+        showPickedStreamTypeFallback(controller, sabrOnly);
+
+        assertEquals(1, ShadowToast.shownToastCount());
+        assertEquals("DASH can't play this video. Playing it over SABR", ShadowToast.getTextOfLatestToast());
+    }
+
+    /**
+     * The stream type of each way the player plays a video: the one checked in the player's Stream type
+     */
+    @Test
+    public void eachProtocolHasItsStreamType() {
+        assertEquals(PlayerFailure.PROTOCOL_SABR, VideoLoaderController.toStreamType(PlayerFailure.PROTOCOL_SABR));
+        assertEquals(PlayerFailure.PROTOCOL_DASH, VideoLoaderController.toStreamType(PlayerFailure.PROTOCOL_DASH));
+        assertEquals(PlayerFailure.PROTOCOL_DASH,
+                VideoLoaderController.toStreamType(PlayerFailure.PROTOCOL_DASH + "+" + PlayerFailure.PROTOCOL_HLS));
+        assertEquals(PlayerFailure.PROTOCOL_DASH, VideoLoaderController.toStreamType(PlayerFailure.PROTOCOL_DASH_LIVE));
+        assertNull(VideoLoaderController.toStreamType(PlayerFailure.PROTOCOL_HLS));
+        assertNull(VideoLoaderController.toStreamType(PlayerFailure.PROTOCOL_URL_LIST));
+        assertNull(VideoLoaderController.toStreamType(null));
+
+        assertEquals("SABR", VideoLoaderController.describeStreamType(PlayerFailure.PROTOCOL_SABR));
+        assertEquals("DASH", VideoLoaderController.describeStreamType(PlayerFailure.PROTOCOL_DASH_LIVE));
+        assertEquals("HLS", VideoLoaderController.describeStreamType(PlayerFailure.PROTOCOL_HLS));
+        assertEquals("URL list", VideoLoaderController.describeStreamType(PlayerFailure.PROTOCOL_URL_LIST));
+
+        assertEquals(ServiceManager.STREAM_TYPE_SABR, VideoLoaderController.toServiceStreamType(PlayerFailure.PROTOCOL_SABR));
+        assertEquals(ServiceManager.STREAM_TYPE_DASH, VideoLoaderController.toServiceStreamType(PlayerFailure.PROTOCOL_DASH));
+        assertEquals(0, VideoLoaderController.toServiceStreamType(PlayerFailure.PROTOCOL_HLS));
     }
 
     /**
@@ -1365,6 +1480,18 @@ public class VideoLoaderControllerTest {
         Method method = VideoLoaderController.class.getDeclaredMethod("resetPickedClient", Video.class);
         method.setAccessible(true);
         method.invoke(controller, video);
+    }
+
+    private static void resetPickedStreamType(VideoLoaderController controller, Video video) throws Exception {
+        Method method = VideoLoaderController.class.getDeclaredMethod("resetPickedStreamType", Video.class);
+        method.setAccessible(true);
+        method.invoke(controller, video);
+    }
+
+    private static void showPickedStreamTypeFallback(VideoLoaderController controller, MediaItemFormatInfo formatInfo) throws Exception {
+        Method method = VideoLoaderController.class.getDeclaredMethod("showPickedStreamTypeFallback", MediaItemFormatInfo.class);
+        method.setAccessible(true);
+        method.invoke(controller, formatInfo);
     }
 
     private static void showPickedClientFallback(VideoLoaderController controller, MediaItemFormatInfo formatInfo) throws Exception {
