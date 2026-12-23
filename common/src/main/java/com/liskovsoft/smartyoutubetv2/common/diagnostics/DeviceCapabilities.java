@@ -653,6 +653,19 @@ public final class DeviceCapabilities {
         }
     }
 
+    /**
+     * Of the screen's mode now, -1 when it can't be told
+     */
+    public static float getRefreshRate(Context context) {
+        try {
+            Display display = getDisplay(context);
+
+            return display != null && display.getRefreshRate() > 0 ? display.getRefreshRate() : -1;
+        } catch (RuntimeException e) {
+            return -1;
+        }
+    }
+
     @Nullable
     private static Display getDisplay(Context context) {
         DisplayManager displayManager = (DisplayManager) context.getSystemService(Context.DISPLAY_SERVICE);

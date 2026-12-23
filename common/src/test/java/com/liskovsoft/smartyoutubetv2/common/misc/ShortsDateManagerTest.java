@@ -326,8 +326,8 @@ public class ShortsDateManagerTest {
         WatchLaterData.instance(mContext).setMode(WatchLaterData.MODE_SHOW);
         AiSListFilterData aiSListData = AiSListFilterData.instance(mContext);
 
-        // FIX: the YouTube label too (#213): left on by another test, its lookup holds the row
-        for (int list : new int[] {AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.LIST_WARNLIST, AiSListFilterData.LIST_YOUTUBE_LABEL}) {
+        // YouTube's AI label too: another test's may be on the disk still, and is read again when the account changes
+        for (int list = 0; list < AiSListFilterData.LIST_COUNT; list++) {
             aiSListData.setEverythingEnabled(list, false);
 
             for (int section = 0; section < AiSListFilterData.SECTION_COUNT; section++) {

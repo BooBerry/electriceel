@@ -158,6 +158,24 @@ public final class PlaybackThreadHolds {
     }
 
     /**
+     * The longest the playback thread was held in the last windowMs (one held still counted), -1 when it wasn't watched
+     */
+    public static synchronized long getLongestHoldMs(long windowMs) {
+        long nowMs = sClock.now();
+        long fromSecond = (nowMs - windowMs) / 1_000;
+        long nowSecond = nowMs / 1_000;
+        long longestMs = sPostedAtMs >= 0 ? nowMs - sPostedAtMs : -1;
+
+        for (int i = 0; i < SECONDS_KEPT; i++) {
+            if (sSeconds[i] >= fromSecond && sSeconds[i] <= nowSecond) {
+                longestMs = Math.max(longestMs, sLongestMs[i]);
+            }
+        }
+
+        return longestMs;
+    }
+
+    /**
      * Of the last windowMs, as a frame drop's details: playbackThreadHoldMs, the longest the playback thread was held (one held still
      * counted), and gc, the collections that ran then, {"count", "timeMs", "blockingCount", "blockingTimeMs"} (null when not known)
      */
