@@ -378,6 +378,7 @@
     <string name="msg_player_error">Ralat pemain berlaku %s. Memulakan semula main balik…</string>
     <string name="msg_device_refuses_audio">Peranti enggan memainkan bunyi. Mulakan semula peranti untuk membetulkannya.</string>
     <string name="msg_attestation_sign_in">YouTube menghentikan video ini pada setiap klien untuk menyemak bahawa anda bukan bot. Log masuk untuk memainkannya.</string>
+    <string name="msg_bot_check_vpn">YouTube menghentikan video ini pada setiap klien untuk menyemak bahawa anda bukan bot. Untuk memainkannya, log masuk atau matikan VPN.</string>
     <string name="msg_protected_media">Video ini dilindungi DRM dan tidak boleh dimainkan dalam apl ini.</string>
     <string name="msg_refused_on_every_client">YouTube menolak video ini pada setiap klien yang dicuba: %s. Cuba lagi kemudian.</string>
     <string name="msg_servers_unreachable">Pelayan video ini tidak dapat dicapai dari rangkaian ini sekarang. Mencuba lagi…</string>

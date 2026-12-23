@@ -414,8 +414,15 @@ public class SabrManifest implements FilterableManifest<SabrManifest> {
      * signed URL. A failure from an earlier in-flight request is also retryable
      * after another track has already advanced the selector.
      */
-    public synchronized boolean maybeUseNextCdn(String failedUrl) {
-        if (!cdnSelector.maybeAdvance(failedUrl)) {
+    public boolean maybeUseNextCdn(String failedUrl) {
+        return maybeUseNextCdn(failedUrl, HostFailure.CONNECTION);
+    }
+
+    /**
+     * @param failure why its host is left: what it may move to depends on it (see SabrCdnSelector#maybeAdvance)
+     */
+    public synchronized boolean maybeUseNextCdn(String failedUrl, HostFailure failure) {
+        if (!cdnSelector.maybeAdvance(failedUrl, failure)) {
             return !cdnSelector.isCandidate(failedUrl) && maybeLeaveRedirectTarget(failedUrl);
         }
 
@@ -426,6 +433,28 @@ public class SabrManifest implements FilterableManifest<SabrManifest> {
         }
 
         return true;
+    }
+
+    /**
+     * The host the streams were moved off (see #maybeUseNextCdn) answered after all: the ones still where they were moved to go back.
+     * One a redirect sent elsewhere since stays there. Before, they all stayed at the next host, and the first media requests waited for
+     * its lookup and its connect with the first host connected and answering: BPD3603V, 1.4-1.6 s of lookup, then a TLS handshake that
+     * never ended (zPNfXds21bc, left after 5.7 s); 21 more starts on 7 devices.
+     */
+    public synchronized void returnToCdn(String answeredUrl) {
+        String movedToHost = GoogleVideoHosts.getHost(cdnSelector.getCurrentUrl());
+
+        if (!cdnSelector.returnTo(answeredUrl)) {
+            return;
+        }
+
+        String url = cdnSelector.getCurrentUrl();
+
+        for (SabrStream sabrStream : sabrStreams.values()) {
+            if (movedToHost != null && movedToHost.equalsIgnoreCase(GoogleVideoHosts.getHost(sabrStream.getUrl()))) {
+                sabrStream.setServerAbrStreamingUrl(url);
+            }
+        }
     }
 
     /**

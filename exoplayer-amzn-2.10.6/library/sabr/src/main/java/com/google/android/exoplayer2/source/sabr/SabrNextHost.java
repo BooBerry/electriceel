@@ -19,6 +19,23 @@ public interface SabrNextHost {
     String moveToNextHost(String unansweredUrl);
 
     /**
+     * As #moveToNextHost, for a host that answered but was slow to connect to: not from the last one back to the first
+     */
+    @Nullable
+    default String leaveSlowHost(String slowUrl) {
+        return moveToNextHost(slowUrl);
+    }
+
+    /**
+     * The request that #moveToNextHost moved the stream for was answered after all, before the one sent again was: the stream goes back
+     * to its host. On the load's thread.
+     *
+     * @param answeredUrl the URL given to #moveToNextHost
+     */
+    default void returnToHost(String answeredUrl) {
+    }
+
+    /**
      * A data source that sends a request with no answer again
      */
     interface Receiver {

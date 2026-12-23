@@ -358,6 +358,7 @@
   <string name="msg_player_error">Lejátszási hiba történt %s. A lejátszás újraindítása..</string>
   <string name="msg_device_refuses_audio">Az eszköz nem hajlandó hangot lejátszani. A javításhoz indítsa újra az eszközt.</string>
   <string name="msg_attestation_sign_in">A YouTube minden kliensen leállította ezt a videót, hogy ellenőrizze, nem robot-e. A lejátszáshoz jelentkezzen be.</string>
+  <string name="msg_bot_check_vpn">A YouTube minden kliensen leállította ezt a videót, hogy ellenőrizze, nem robot-e. A lejátszáshoz jelentkezzen be, vagy kapcsolja ki a VPN-t.</string>
   <string name="msg_protected_media">Ez a videó DRM-védelemmel van ellátva, és ebben az alkalmazásban nem játszható le.</string>
   <string name="msg_refused_on_every_client">A YouTube minden kipróbált kliensen elutasította ezt a videót: %s. Próbálja újra később.</string>
   <string name="msg_servers_unreachable">A videó szerverei most nem érhetők el erről a hálózatról. Újrapróbálás…</string>

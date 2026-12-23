@@ -380,6 +380,7 @@
   <string name="msg_player_error">Ocorreu um erro %s. Reiniciando a reprodução…</string>
   <string name="msg_device_refuses_audio">O dispositivo se recusa a reproduzir som. Reinicie o dispositivo para corrigir.</string>
   <string name="msg_attestation_sign_in">O YouTube parou este vídeo em todos os clientes para verificar que você não é um robô. Entre na conta para reproduzi-lo.</string>
+  <string name="msg_bot_check_vpn">O YouTube parou este vídeo em todos os clientes para verificar que você não é um robô. Para reproduzi-lo, entre na conta ou desative a VPN.</string>
   <string name="msg_protected_media">Este vídeo é protegido por DRM e não pode ser reproduzido neste app.</string>
   <string name="msg_refused_on_every_client">O YouTube recusou este vídeo em todos os clientes testados: %s. Tente de novo mais tarde.</string>
   <string name="msg_servers_unreachable">Os servidores deste vídeo não podem ser acessados desta rede agora. Tentando de novo…</string>

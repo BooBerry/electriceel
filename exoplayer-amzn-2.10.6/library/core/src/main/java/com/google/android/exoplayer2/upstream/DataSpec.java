@@ -51,7 +51,8 @@ public final class DataSpec {
         FLAG_ALLOW_CACHE_FRAGMENTATION,
         FLAG_INITIALIZATION,
         FLAG_AFTER_SEEK,
-        FLAG_MEDIA_AT_LINE_SPEED
+        FLAG_MEDIA_AT_LINE_SPEED,
+        FLAG_LOW_BUFFER
       })
   public @interface Flags {}
   /**
@@ -94,6 +95,11 @@ public final class DataSpec {
    * again (see the app's CrawlCutDataSource).
    */
   public static final int FLAG_MEDIA_AT_LINE_SPEED = 1 << 6; // 64
+  /**
+   * MOD: a video's media request made with little of its track buffered ahead of the position: a connection that hangs now stops the
+   * playback. A source may make another beside one that's late connecting (see the app's SabrInitRetryDataSource).
+   */
+  public static final int FLAG_LOW_BUFFER = 1 << 7; // 128
 
   /**
    * The set of HTTP methods that are supported by ExoPlayer {@link HttpDataSource}s. One of {@link

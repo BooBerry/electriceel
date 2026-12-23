@@ -380,6 +380,7 @@
     <string name="msg_player_error">Oynadıcı xətası baş verdi %s. Oynatma yenidən başladılır…</string>
     <string name="msg_device_refuses_audio">Cihaz səsi oxutmaqdan imtina edir. Düzəltmək üçün cihazı yenidən başladın.</string>
     <string name="msg_attestation_sign_in">YouTube bot olmadığınızı yoxlamaq üçün bu videonu bütün klientlərdə dayandırdı. Oynatmaq üçün daxil olun.</string>
+    <string name="msg_bot_check_vpn">YouTube bot olmadığınızı yoxlamaq üçün bu videonu bütün klientlərdə dayandırdı. Oynatmaq üçün daxil olun və ya VPN-i söndürün.</string>
     <string name="msg_protected_media">Bu video DRM ilə qorunur və bu tətbiqdə oxudula bilməz.</string>
     <string name="msg_refused_on_every_client">YouTube bu videonu sınanan bütün klientlərdə rədd etdi: %s. Sonra yenidən cəhd edin.</string>
     <string name="msg_servers_unreachable">Bu videonun serverlərinə hazırda bu şəbəkədən çatmaq olmur. Yenidən cəhd edilir…</string>

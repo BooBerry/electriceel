@@ -372,6 +372,7 @@
     <string name="msg_player_error">Įvyko grotuvo klaida \„%s\“. Atkūrimas paleidžiamas iš naujo…</string>
     <string name="msg_device_refuses_audio">Įrenginys atsisako leisti garsą. Norėdami tai ištaisyti, paleiskite įrenginį iš naujo.</string>
     <string name="msg_attestation_sign_in">„YouTube“ sustabdė šį vaizdo įrašą visuose klientuose, kad patikrintų, ar nesate robotas. Prisijunkite, kad jį atkurtumėte.</string>
+    <string name="msg_bot_check_vpn">„YouTube“ sustabdė šį vaizdo įrašą visuose klientuose, kad patikrintų, ar nesate robotas. Kad jį atkurtumėte, prisijunkite arba išjunkite VPN.</string>
     <string name="msg_protected_media">Šis vaizdo įrašas apsaugotas DRM ir šioje programėlėje jo atkurti negalima.</string>
     <string name="msg_refused_on_every_client">„YouTube“ atmetė šį vaizdo įrašą visuose išbandytuose klientuose: %s. Bandykite vėliau.</string>
     <string name="msg_servers_unreachable">Šio vaizdo įrašo serveriai dabar nepasiekiami iš šio tinklo. Bandoma iš naujo…</string>

@@ -61,6 +61,17 @@ public class SampleQueue implements TrackOutput {
     void onSampleQueued(long timeUs, @C.BufferFlags int flags, @Nullable Format format);
 
     /**
+     * Before the samples of a video fragment are queued, where its container tells their durations (see {@link
+     * TrackOutput#fragmentFrames}). On the loading thread.
+     *
+     * @param frames How many the fragment has.
+     * @param durationUs How long they last together.
+     * @param format The samples' format, null if not known.
+     */
+    default void onFragmentFrames(int frames, long durationUs, @Nullable Format format) {
+    }
+
+    /**
      * The samples queued, or the latest of them, are gone: the next ones may be of another time (e.g. after a seek), or loaded
      * again.
      */
@@ -635,6 +646,15 @@ public class SampleQueue implements TrackOutput {
     // Not one dropped (e.g. before the keyframe a reset waits for)
     if (listener != null && committed) {
       listener.onSampleQueued(timeUs, flags, metadataQueue.getUpstreamFormat());
+    }
+  }
+
+  @Override
+  public void fragmentFrames(int frames, long durationUs) {
+    SampleListener listener = sampleListener;
+
+    if (listener != null) {
+      listener.onFragmentFrames(frames, durationUs, metadataQueue.getUpstreamFormat());
     }
   }
 

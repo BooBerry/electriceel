@@ -152,6 +152,12 @@ public final class Plays {
     public static final String REMADE_SCREEN_STOPPED = "screen stopped";
     public static final String REMADE_SCREEN_PAUSED = "screen paused";
     public static final String REMADE_ENGINE_RESTART = "engine restart";
+    /**
+     * What turned the video off or on (see #onVideoOff): the player's Audio only button, or the app as it went behind another screen
+     */
+    public static final String VIDEO_OFF_BY_BUTTON = "button";
+    public static final String VIDEO_OFF_BY_BACKGROUND = "background";
+    private static final int MAX_VIDEO_OFFS = 10;
     @VisibleForTesting
     static VideoStarts.Clock sClock = SystemClock::elapsedRealtime;
     @VisibleForTesting
@@ -476,6 +482,23 @@ public final class Plays {
         }
     }
 
+    private static final class VideoOff {
+        /**
+         * Wall clock
+         */
+        final long ts;
+        final boolean isOff;
+        final String by;
+        final long positionMs;
+
+        VideoOff(long ts, boolean isOff, String by, long positionMs) {
+            this.ts = ts;
+            this.isOff = isOff;
+            this.by = by;
+            this.positionMs = positionMs;
+        }
+    }
+
     private static final class Play {
         final String videoId;
         final long startTs;
@@ -503,6 +526,10 @@ public final class Plays {
         final ArrayDeque<Seek> seeks = new ArrayDeque<>();
         int remakeCount;
         final ArrayDeque<Remake> remakes = new ArrayDeque<>();
+        /**
+         * The last ones (see #onVideoOff)
+         */
+        final ArrayDeque<VideoOff> videoOffs = new ArrayDeque<>();
         /**
          * How it ended, or was last seen (see END_BACKGROUND), null while it goes on
          */
@@ -942,6 +969,28 @@ public final class Plays {
     }
 
     /**
+     * The video was turned off (only its sound plays), or on again, kept with the play. 7S3DHT55: 12 of 26 starts had no picture, and that
+     * a play in the background had turned it off, and the user back on each time, was worked out from the AFR's holds.
+     *
+     * @param by VIDEO_OFF_BY_BUTTON or VIDEO_OFF_BY_BACKGROUND
+     */
+    public static void onVideoOff(boolean isOff, String by, long positionMs) {
+        Play play = sPlay;
+
+        if (play == null) {
+            return;
+        }
+
+        play.videoOffs.addLast(new VideoOff(sWallClock.now(), isOff, by, positionMs));
+
+        if (play.videoOffs.size() > MAX_VIDEO_OFFS) {
+            play.videoOffs.removeFirst();
+        }
+
+        write(play);
+    }
+
+    /**
      * The player was made again while the video plays: why it was let go (one of the REMADE_ constants) and how long it was gone, kept
      * with its video's play once it's seen playing again (see #keepPendingRemakes). QNXHB8CA: made again three times in a play, each followed by a seek to where it was, and nothing said why (the TV
      * going off and on, as the dead AudioTrack after it suggested).
@@ -1173,7 +1222,8 @@ public final class Plays {
     /**
      * {"playedMs", "speeds": [{"speed", "playedMs"}], "end", "endPositionMs", "pauseCounts": {source: count}, "pauses": [{"ts",
      * "positionMs", "source", "sender", "resumedAfterMs", "resumedBy"}], "seekCount", "seeks": [{"ts", "positionMs", "source",
-     * "caller"}], "remakeCount", "remakes": [{"ts", "why", "goneMs", "positionMs"}], "metadata": {see #toJson(Metadata)}, "comments": {see #toJson(Comments)}, "nextRequests": {see
+     * "caller"}], "remakeCount", "remakes": [{"ts", "why", "goneMs", "positionMs"}], "videoOff": [{"ts", "off", "by", "positionMs"}],
+     * "metadata": {see #toJson(Metadata)}, "comments": {see #toJson(Comments)}, "nextRequests": {see
      * #toJson(NextLog)}, "largePreviews": {"count", "lookups": [see LargePreviews#toJson]}, "nextWait": {"ts", "by", "waitedMs", "outcome", "count"}}: as it is now, its time played up to now
      */
     private static JSONObject toJson(Play play) {
@@ -1265,6 +1315,21 @@ public final class Plays {
                 }
 
                 result.put("remakes", remakes);
+            }
+
+            if (!play.videoOffs.isEmpty()) {
+                JSONArray videoOffs = new JSONArray();
+
+                for (VideoOff videoOff : play.videoOffs) {
+                    JSONObject item = new JSONObject();
+                    item.put("ts", videoOff.ts);
+                    item.put("off", videoOff.isOff);
+                    item.put("by", videoOff.by);
+                    item.put("positionMs", videoOff.positionMs);
+                    videoOffs.put(item);
+                }
+
+                result.put("videoOff", videoOffs);
             }
 
             if (play.metadata != null && play.metadata.count > 0) {

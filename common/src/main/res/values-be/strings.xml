@@ -384,6 +384,7 @@
     <string name="msg_player_error">Адбылася памылка прайгравальніка %s. Прайграванне перазапускаецца…</string>
     <string name="msg_device_refuses_audio">Прылада адмаўляецца прайграваць гук. Перазагрузіце прыладу, каб гэта выправіць.</string>
     <string name="msg_attestation_sign_in">YouTube спыніў гэта відэа на ўсіх кліентах, каб праверыць, што вы не бот. Увайдзіце ва ўліковы запіс, каб яго прайграць.</string>
+    <string name="msg_bot_check_vpn">YouTube спыніў гэта відэа на ўсіх кліентах, каб праверыць, што вы не бот. Каб яго прайграць, увайдзіце ва ўліковы запіс або выключыце VPN.</string>
     <string name="msg_protected_media">Гэта відэа абаронена DRM і не можа быць прайграна ў гэтай праграме.</string>
     <string name="msg_refused_on_every_client">YouTube адхіліў гэта відэа на ўсіх выпрабаваных кліентах: %s. Паспрабуйце пазней.</string>
     <string name="msg_servers_unreachable">Серверы гэтага відэа зараз недаступныя з гэтай сеткі. Паўторная спроба…</string>

@@ -278,6 +278,15 @@ public final class VideoStarts {
      */
     static final String STAGE_TO_POSITION = "to the position";
     /**
+     * From when the video decoder was there with its first chunk loaded to the first frame it gave, one on the way to the position
+     * included: told when it's FIRST_OUTPUT_MIN_MS or more. A gap no other row covered: 0.5-3.2 s of eleven AV1 starts on Fire TV sticks,
+     * an Amlogic box and an Onn (QWCHB5R3, 9V77788Y, 4XSMHQTK, TMGWMHG0), 5.0 s of BPD3603V's QmFlDaVlP1w, 1.1 s of FY4E2RGY's
+     * D3QHKyYvH_8 after it went back to its keyframe.
+     */
+    static final String STAGE_FIRST_OUTPUT = "first output";
+    @VisibleForTesting
+    static final long FIRST_OUTPUT_MIN_MS = 300;
+    /**
      * What a resume made of the keyframe before its position (see #onKeyframeResume), after the frames on its "to the position" row.
      * Told only to the log, a resume that decoded 72 4K frames in 1084 ms, not gone back to its keyframe, didn't say why (WVE7ZKDD
      * 11-24 22:43:55).
@@ -322,6 +331,12 @@ public final class VideoStarts {
      * row, as RFH1606Q mJMDps9ubhE with 33 s buffered, and nothing said what the check was given.
      */
     static final String STAGE_START_CHECK = "start check";
+    /**
+     * Its first frame up and not playing while a subtitle file loads, from the first look that saw it to the last (see #pollStartCheck):
+     * the player's buffered time is its shortest track's, and the start waits for the subtitles that are on. TMGWMHG0 ZC2y_Ac2Ke0: "no
+     * start: buffered 0.00 s" for 5.8 s with 110 s of video in, most likely for them, and no row said so.
+     */
+    static final String STAGE_SUBTITLES_LOADING = "subtitles loading";
     /**
      * While a start waits after its first frame, the player's check is looked at this often (see #pollStartCheck)
      */
@@ -403,6 +418,15 @@ public final class VideoStarts {
      */
     private static final java.util.Set<String> COMMAND_PASS_THROUGHS = new java.util.HashSet<>(java.util.Arrays.asList(
             "setPlayWhenReady", "setPlay", "setPlayEnabled", "run", "handleMessage", "dispatchMessage"));
+    /**
+     * The player's controls (Leanback's glue), whose methods tell a skip's pause from the user's (see #describeControlsCaller)
+     */
+    private static final String CONTROLS_PACKAGE = "androidx.leanback.media.";
+    /**
+     * As COMMAND_PASS_THROUGHS, of the controls' plays and pauses
+     */
+    private static final java.util.Set<String> CONTROLS_PASS_THROUGHS = new java.util.HashSet<>(java.util.Arrays.asList(
+            "dispatchSetPlayWhenReady", "setPlayWhenReady", "play", "pause", "togglePlayback", "run", "handleMessage", "dispatchMessage"));
     /**
      * The whole of a fetch (see FetchStages#open): its stages are shown, not it
      */
@@ -839,6 +863,11 @@ public final class VideoStarts {
          * never did: the wait for the load control ended there
          */
         long startCheckEndMs = -1;
+        /**
+         * When a subtitle file was first and last seen loading after its first frame (see STAGE_SUBTITLES_LOADING), -1 for never
+         */
+        long subtitlesFirstSeenMs = -1;
+        long subtitlesLastSeenMs = -1;
         /**
          * Of its first frame (see FirstFrame)
          */
@@ -2510,7 +2539,7 @@ public final class VideoStarts {
      */
     @Nullable
     static String describeSeekCaller(StackTraceElement[] stack) {
-        return describeCaller(stack, SEEK_PASS_THROUGHS);
+        return describeCaller(stack, SEEK_PASS_THROUGHS, null);
     }
 
     /**
@@ -2520,18 +2549,33 @@ public final class VideoStarts {
      */
     @Nullable
     public static String describeCommandCaller(StackTraceElement[] stack) {
-        return describeCaller(stack, COMMAND_PASS_THROUGHS);
+        return describeCaller(stack, COMMAND_PASS_THROUGHS, null);
     }
 
+    /**
+     * As #describeCommandCaller, of a play or a pause told through the player's controls (see PlaybackFragment's control dispatcher), the
+     * controls' own code named too: "PlaybackTransportControlGlue.onSeekStarted" is a skip's or a scrub's. 4XSMHQTK: hundreds of pauses
+     * "by app", one at each skip, and none said what they were.
+     */
     @Nullable
-    private static String describeCaller(StackTraceElement[] stack, java.util.Set<String> passThroughs) {
+    public static String describeControlsCaller(StackTraceElement[] stack) {
+        return describeCaller(stack, CONTROLS_PASS_THROUGHS, CONTROLS_PACKAGE);
+    }
+
+    /**
+     * @param otherPackage whose code is named as the app's is, null for none
+     */
+    @Nullable
+    private static String describeCaller(StackTraceElement[] stack, java.util.Set<String> passThroughs, @Nullable String otherPackage) {
         boolean isResume = false;
 
         for (StackTraceElement frame : stack) {
             String className = frame.getClassName();
             String method = frame.getMethodName();
 
-            if (!className.startsWith(APP_PACKAGE) || className.startsWith(VideoStarts.class.getName())) {
+            boolean isOwn = className.startsWith(APP_PACKAGE) || otherPackage != null && className.startsWith(otherPackage);
+
+            if (!isOwn || className.startsWith(VideoStarts.class.getName())) {
                 continue;
             }
 
@@ -2588,6 +2632,11 @@ public final class VideoStarts {
                 addToBuffering(timer, STAGE_TO_POSITION, timer.keyframeResume != null ? frames + ", " + timer.keyframeResume : frames,
                         frame.skipStartMs, timer.firstFrameMs);
             }
+
+            if (frame.video != null) {
+                boolean isOnTheWay = frame.skippedFrames > 0 && frame.skipStartMs >= timer.prepareMs;
+                addFirstOutput(timer, isOnTheWay ? frame.skipStartMs : timer.firstFrameMs);
+            }
         }
 
         maybeFinish(timer, true);
@@ -2596,6 +2645,44 @@ public final class VideoStarts {
         if (sTimer == timer && timer.playingMs < 0) {
             sScheduler.cancel(sPollStartCheck);
             sScheduler.schedule(sPollStartCheck, START_CHECK_POLL_MS);
+        }
+    }
+
+    /**
+     * See STAGE_FIRST_OUTPUT. Not with the first chunk still loading: what the decoder had of it isn't known.
+     *
+     * @param outputMs when the decoder gave its first frame
+     */
+    private static void addFirstOutput(Timer timer, long outputMs) {
+        Group buffering = timer.findOpen(STAGE_BUFFERING);
+
+        if (buffering == null) {
+            return;
+        }
+
+        boolean isDecoderKnown = false;
+        boolean isChunkLoaded = false;
+        long readyMs = -1;
+
+        for (VideoStart.Stage stage : buffering.children) {
+            boolean isDecoder = STAGE_VIDEO_DECODER.equals(stage.name) || STAGE_DECODER_KEPT.equals(stage.name);
+            boolean isChunk = STAGE_FIRST_VIDEO_CHUNK.equals(stage.name);
+
+            if (stage.endMs > outputMs) {
+                continue;
+            }
+
+            isDecoderKnown |= isDecoder;
+            isChunkLoaded |= isChunk;
+
+            // Sent elsewhere (a seek, back to its keyframe): its frames are from there
+            if (isDecoder || isChunk || STAGE_SEEK.equals(stage.name)) {
+                readyMs = Math.max(readyMs, stage.endMs);
+            }
+        }
+
+        if (isDecoderKnown && isChunkLoaded && readyMs >= 0 && outputMs - readyMs >= FIRST_OUTPUT_MIN_MS) {
+            addToBuffering(timer, STAGE_FIRST_OUTPUT, null, readyMs, outputMs);
         }
     }
 
@@ -2618,6 +2705,11 @@ public final class VideoStarts {
         } else if (text != null && text.startsWith("start") && timer.startCheck != null && timer.startCheckEndMs < 0) {
             // It may start now: what it waits on from here isn't the load control (e.g. the AFR pause)
             timer.startCheckEndMs = sClock.now();
+        }
+
+        if (LoadsInFlight.isLoading(Connections.TRACK_SUBTITLE)) {
+            timer.subtitlesLastSeenMs = sClock.now();
+            timer.subtitlesFirstSeenMs = timer.subtitlesFirstSeenMs >= 0 ? timer.subtitlesFirstSeenMs : timer.subtitlesLastSeenMs;
         }
 
         sScheduler.schedule(sPollStartCheck, START_CHECK_POLL_MS);
@@ -3315,6 +3407,11 @@ public final class VideoStarts {
 
             // The renderer that couldn't play from where it was: the player is ready only once both can
             result.addAll(sRendererWaits.take(timer.firstFrameMs, endMs));
+
+            if (timer.subtitlesLastSeenMs > timer.subtitlesFirstSeenMs && timer.subtitlesFirstSeenMs < endMs) {
+                result.add(new VideoStart.Stage(STAGE_SUBTITLES_LOADING, null, 1, timer.subtitlesFirstSeenMs,
+                        Math.min(timer.subtitlesLastSeenMs, endMs)));
+            }
 
             // What the player's check to start said while it waited (see STAGE_START_CHECK): looked at now too, for one not playing yet
             String startCheck = timer.playingMs < 0 ? readStartCheck() : null;

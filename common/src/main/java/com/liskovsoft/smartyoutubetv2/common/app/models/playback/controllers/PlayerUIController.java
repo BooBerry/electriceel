@@ -45,6 +45,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.VideoMe
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.AutoFrameRateSettingsPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlayerCommands;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.Plays;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStart;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStarts;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.StyledCaptions;
@@ -1347,7 +1348,7 @@ public class PlayerUIController extends BasePlayerController {
         } else if (buttonId == R.id.action_sound_off) {
             applySoundOff(buttonState);
         } else if (buttonId == R.id.action_audio_only) {
-            applyAudioOnly(buttonState);
+            applyAudioOnly(buttonState, Plays.VIDEO_OFF_BY_BUTTON);
         } else if (buttonId == R.id.action_clocks) {
             applyClocksAutoHide(buttonState == PlayerUI.BUTTON_OFF);
         } else if (buttonId == R.id.action_afr) {
@@ -1914,11 +1915,15 @@ public class PlayerUIController extends BasePlayerController {
     /**
      * Audio only: the video track off for every video, till it's on again (see PlayerData#setVideoOff). Its formats aren't downloaded
      * while it's off. Turned on again, it's the format picked for this video, or the one of the settings.
+     *
+     * @param by what turned it off or on (see Plays#onVideoOff)
      */
-    private void applyAudioOnly(int buttonState) {
+    private void applyAudioOnly(int buttonState, String by) {
         if (getPlayer() == null) {
             return;
         }
+
+        Plays.onVideoOff(buttonState == PlayerUI.BUTTON_OFF, by, getPlayer().getPositionMs());
 
         if (buttonState == PlayerUI.BUTTON_OFF) {
             getPlayerData().setVideoOff(true);
@@ -1953,7 +1958,7 @@ public class PlayerUIController extends BasePlayerController {
             return;
         }
 
-        applyAudioOnly(PlayerUI.BUTTON_OFF);
+        applyAudioOnly(PlayerUI.BUTTON_OFF, Plays.VIDEO_OFF_BY_BACKGROUND);
     }
 
     /**

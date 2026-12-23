@@ -33,6 +33,7 @@ import com.liskovsoft.smartyoutubetv2.common.diagnostics.AppExits;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.AudioOutputProbe;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.AudioTracksSinceBoot;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.DataApiCallLog;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.HeapWatch;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.HostRecency;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.LastState;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.MediaNetworks;
@@ -117,6 +118,8 @@ public class MainApplication extends MultiDexApplication implements Configuratio
         RxHelper.setupGlobalErrorHandler();
         // A process killed before it showed anything (e.g. started for a job) says so on the next start (see AppExits)
         LastState.onProcessStart(this);
+        // A process left with nothing on screen whose heap fills (see AppExits)
+        HeapWatch.start(this);
         // When the TV or the receiver last came or went, for a refused AudioTrack (see ErrorFixerController)
         AudioOutputProbe.init(this);
         // The players' AudioTracks counted since the device booted, for a refused one (see DeviceCapabilities#buildState)
@@ -145,6 +148,9 @@ public class MainApplication extends MultiDexApplication implements Configuratio
      * Hidden, the UI's images only make the process a bigger target for the low memory killer: it kills one with a foreground service
      * running too (e.g. the remote control's, see AppExits). The images shown stay: Glide keeps the ones in use, and by itself only
      * halves its cache for a hidden UI. The TV poToken's WebView isn't kept past its token (see TvPoTokenProvider#closeMinted).
+     * <p>
+     * In front, on a device short of memory: the images out of use go too, half of them as it runs low (Glide leaves them all then) and
+     * all when it's critical (Glide halves them). KBRKV6MW #2: 434 MB of native memory on a 1.7 GB stick, RUNNING_CRITICAL, then a crash.
      */
     @Override
     public void onTrimMemory(int level) {
@@ -153,8 +159,10 @@ public class MainApplication extends MultiDexApplication implements Configuratio
         // With the whole process's memory: a kill for memory that follows is told with it (see AppExits)
         LastState.onTrimMemory(this, level);
 
-        if (level >= TRIM_MEMORY_UI_HIDDEN) {
+        if (level >= TRIM_MEMORY_RUNNING_CRITICAL) {
             Glide.get(this).clearMemory();
+        } else if (level == TRIM_MEMORY_RUNNING_LOW) {
+            Glide.get(this).trimMemory(TRIM_MEMORY_RUNNING_CRITICAL);
         }
     }
 

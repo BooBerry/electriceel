@@ -179,8 +179,8 @@ public final class Connections {
     /**
      * A connect is late after this while the device's usual one isn't known yet (see #getLateConnectMs): one stuck in its handshake
      * waited the first try's whole 2.5 s before. 07GRPCHC 7h-qPDLZfNk (both inits' TCP connects unanswered 3.8 s) and KPPJA1QV 17:25:31
-     * (both TLS-stuck 4 s), each a process's second start: the usual connect counts only the player's own new connections, and the
-     * first start's were mostly spare ones (see SabrSpareConnection), so fewer than MIN_USUAL_CONNECTS were counted. A VPN's connects
+     * (both TLS-stuck 4 s), each a process's second start: the usual connect counted only the player's own new connections, and the
+     * first start's were mostly spare ones (see #onSpareConnect), so fewer than MIN_USUAL_CONNECTS were counted. A VPN's connects
      * take several hundred ms: a second is late on most.
      */
     @VisibleForTesting
@@ -766,11 +766,7 @@ public final class Connections {
 
         // Before this one is counted: what it's set against
         long usualMs = getUsualConnectMs();
-        sMediaConnects.addLast(connectMs);
-
-        if (sMediaConnects.size() > MAX_USUAL_CONNECTS) {
-            sMediaConnects.removeFirst();
-        }
+        addMediaConnect(connectMs);
 
         if (sFirstMediaConnectMs < 0) {
             sFirstMediaConnectMs = connectMs;
@@ -785,6 +781,25 @@ public final class Connections {
         sToldSlowConnect = sSlowConnect;
 
         return usualMs;
+    }
+
+    /**
+     * A spare connection to a media server connected (see the app's SabrSpareConnection): counted toward the device's usual connect, and
+     * nothing else, as no request of the player's was made on it yet. CW46K6EB g5gUzxgLmQ4, a run's first start: its audio init's lost
+     * handshake was sent again after 1.1 s, the usual one "not known yet", with the spares to the same host connected in 132 and 144 ms.
+     */
+    public static synchronized void onSpareConnect(@Nullable String host, long connectMs) {
+        if (connectMs >= 0 && GoogleVideoHosts.getNetwork(host) != null) {
+            addMediaConnect(connectMs);
+        }
+    }
+
+    private static void addMediaConnect(long connectMs) {
+        sMediaConnects.addLast(connectMs);
+
+        if (sMediaConnects.size() > MAX_USUAL_CONNECTS) {
+            sMediaConnects.removeFirst();
+        }
     }
 
     /**
@@ -1015,7 +1030,7 @@ public final class Connections {
      * didn't make it: e.g. "its connection made in 84 ms, no answer", "its connect 900 ms, under the late 1000 ms (usual not known yet:
      * 3 of 5 connects)", "no new connection of its own (reused, or the engine's own)". 07GRPCHC 7h-qPDLZfNk and KPPJA1QV 17:25:31: both
      * inits' connects were stuck and sent again only at 2.5 s, and the record didn't say why; fewer than MIN_USUAL_CONNECTS had been
-     * counted (spare connections aren't, see SabrSpareConnection). Null for no load known.
+     * counted (spare connections weren't then, see #onSpareConnect). Null for no load known.
      *
      * @param sinceMs when the first try was made, in the clock's time
      */
@@ -1755,8 +1770,7 @@ public final class Connections {
             }
 
             if (cause instanceof ConnectException) {
-                String message = cause.getMessage();
-                return message != null && message.contains("ENETUNREACH") ? "unreachable" : "refused";
+                return ConnectionErrors.describeConnect((ConnectException) cause);
             }
 
             // E.g. "Trust anchor for certification path not found": something else answered for the server

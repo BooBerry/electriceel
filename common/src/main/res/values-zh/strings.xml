@@ -372,6 +372,7 @@
   <string name="msg_player_error">播放器发生错误 %s。正在重新播放……</string>
   <string name="msg_device_refuses_audio">设备拒绝播放声音。重启设备即可修复。</string>
   <string name="msg_attestation_sign_in">YouTube 在所有客户端上停止了此视频，以确认你不是机器人。请登录后播放。</string>
+  <string name="msg_bot_check_vpn">YouTube 在所有客户端上停止了此视频，以确认你不是机器人。请登录或关闭 VPN 后播放。</string>
   <string name="msg_protected_media">此视频受 DRM 保护，无法在此应用中播放。</string>
   <string name="msg_refused_on_every_client">YouTube 在尝试过的所有客户端上拒绝了此视频：%s。请稍后再试。</string>
   <string name="msg_servers_unreachable">目前无法从此网络访问此视频的服务器。正在重试…</string>

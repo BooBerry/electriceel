@@ -22,7 +22,10 @@ import java.util.Map;
  * YouTube tells 59.94 and 60 as 60 alike (29.97 as 30, 23.976 as 24), and a display at the other one repeats or skips a frame every
  * 16.7 s (see AutoFrameRateHelper#getPlayFrameRate).<br/>
  * Timed from a keyframe over frames of one format, in a row: 1 s of them, or 3 s of a WebM's, whose times are of whole ms (59.94 against
- * 60 is 3 ms in 3 s). Known only near a common rate (not e.g. a variable one), and snapped to it. A stream's own, so a player's.
+ * 60 is 3 ms in 3 s). Known only near a common rate (not e.g. a variable one), and snapped to it. A stream's own, so a player's.<br/>
+ * An MP4's is known from the durations its first fragment lists, before a frame of it is loaded (see #onFragmentFrames): its frames'
+ * times are whole ms here too, and 3 s of them is 10 MB of a 2160p60. 86E5ATQ6: nine starts of a 2160p60 waited the AFR's whole 2 s for
+ * the rate and began at 3.3-4.5 s, and eight more waited up to 2 s to find they needed no other mode.
  */
 public final class FrameRateMeter implements SampleQueue.SampleListener {
     /**
@@ -40,6 +43,10 @@ public final class FrameRateMeter implements SampleQueue.SampleListener {
      * seek, or the format loaded again from later on). Frames are 42 ms apart at 24 fps.
      */
     private static final long MAX_GAP_US = 250_000;
+    /**
+     * A fragment of fewer frames says too little: its durations are rounded to its timescale
+     */
+    private static final int MIN_FRAGMENT_FRAMES = 10;
     /**
      * Frames come before ones they're shown before at most (e.g. AVC's B-frames): this many of the latest aren't timed, a frame before
      * them may still come
@@ -152,6 +159,34 @@ public final class FrameRateMeter implements SampleQueue.SampleListener {
         Runnable onMeasured = sOnMeasured;
 
         if (isChanged && onMeasured != null) {
+            Utils.post(onMeasured);
+        }
+    }
+
+    /**
+     * Only for a format whose rate isn't known yet: the frames timed say what a fragment's rounded durations may not
+     */
+    @Override
+    public void onFragmentFrames(int frames, long durationUs, @Nullable Format format) {
+        float rate = frames >= MIN_FRAGMENT_FRAMES && durationUs > 0 ? snap(frames * 1_000_000f / durationUs) : 0;
+
+        if (rate <= 0) {
+            return;
+        }
+
+        synchronized (this) {
+            String key = toKey(format != null ? format.id : null);
+
+            if (mMeasured.containsKey(key)) {
+                return;
+            }
+
+            mMeasured.put(key, new Measured(rate, format != null && format.frameRate > 0 ? format.frameRate : 0));
+        }
+
+        Runnable onMeasured = sOnMeasured;
+
+        if (onMeasured != null) {
             Utils.post(onMeasured);
         }
     }

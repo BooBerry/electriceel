@@ -1,6 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.common.exoplayer;
 
 import android.net.Uri;
+import android.os.SystemClock;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -10,14 +11,19 @@ import com.google.android.exoplayer2.upstream.Loader;
 import com.liskovsoft.googlecommon.common.helpers.ConnectionErrors;
 import com.liskovsoft.googlecommon.common.helpers.RetrofitHelper;
 import com.liskovsoft.sharedutils.okhttp.OkHttpManager;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.Connections;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.InitResends;
 
 import java.io.IOException;
+import java.net.InetSocketAddress;
+import java.net.Proxy;
 
 import okhttp3.Call;
 import okhttp3.Callback;
+import okhttp3.EventListener;
 import okhttp3.HttpUrl;
 import okhttp3.OkHttpClient;
+import okhttp3.Protocol;
 import okhttp3.Request;
 import okhttp3.Response;
 
@@ -30,9 +36,9 @@ import okhttp3.Response;
  * be read out in OkHttp's 100 ms and its connection kept). Made while the init request goes on, it's there when the init chunk ends;
  * one made at the cut would be no sooner than the request's own.<br/>
  * Only for OkHttp (see SabrInitRetryDataSource#wrap): Cronet keeps its own pool, and is warmed up when a video's formats come (see
- * CronetHostWarmUp). With the client's own listeners only: none of the player's (see Connections#LISTENER), so it's no connect of a
- * load's, and the first media request that takes it is told as "reused". Its own row of the start says how it went (see
- * InitResends#onSpareConnection).
+ * CronetHostWarmUp). Without the player's listener (see Connections#LISTENER), so it's no connect of a load's, and the first media
+ * request that takes it is told as "reused". Its own row of the start says how it went (see InitResends#onSpareConnection), and how long
+ * it took to connect counts toward the device's usual connect (see ConnectTimer).
  */
 final class SabrSpareConnection implements SabrInitRetryDataSource.SpareConnection {
     /**
@@ -49,12 +55,37 @@ final class SabrSpareConnection implements SabrInitRetryDataSource.SpareConnecti
         OkHttpClient get();
     }
 
+    /**
+     * How long the connection took to connect, from its first address tried, as the player's own are counted (see
+     * Connections#onSpareConnect). A listener of one call's.
+     */
+    private static final class ConnectTimer extends EventListener {
+        private long mStartMs = -1;
+
+        @Override
+        public synchronized void connectStart(@NonNull Call call, @NonNull InetSocketAddress inetSocketAddress, @NonNull Proxy proxy) {
+            if (mStartMs < 0) {
+                mStartMs = SystemClock.elapsedRealtime();
+            }
+        }
+
+        @Override
+        public synchronized void connectEnd(@NonNull Call call, @NonNull InetSocketAddress inetSocketAddress, @NonNull Proxy proxy,
+                                            @Nullable Protocol protocol) {
+            if (mStartMs >= 0) {
+                Connections.onSpareConnect(call.request().url().host(), SystemClock.elapsedRealtime() - mStartMs);
+                mStartMs = -1;
+            }
+        }
+    }
+
     private final Clients mClients;
 
     SabrSpareConnection() {
         // Connected in the order the player's requests connect in (see ExoMediaSourceFactory#keepAddressOrder): the first media request
         // takes this connection, and with "IPv4 first" it would otherwise go over the IPv6 one OkHttp's fast fallback tried first
-        this(() -> ExoMediaSourceFactory.keepAddressOrder(OkHttpManager.instance().getClient().newBuilder()).build());
+        this(() -> ExoMediaSourceFactory.keepAddressOrder(OkHttpManager.instance().getClient().newBuilder())
+                .eventListenerFactory(call -> new ConnectTimer()).build());
     }
 
     @VisibleForTesting

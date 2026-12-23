@@ -243,6 +243,10 @@ public final class BackgroundWork {
         return new long[]{sAppCreatedMs, componentMs};
     }
 
+    static synchronized boolean isRunning() {
+        return !sRunning.isEmpty();
+    }
+
     /**
      * The process's first component (see #onComponent), e.g. "activity SplashActivity"; null for none yet
      */

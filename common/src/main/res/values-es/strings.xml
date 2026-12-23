@@ -372,6 +372,7 @@
   <string name="msg_player_error">Error del reproductor %s. Reiniciando reproducción…</string>
   <string name="msg_device_refuses_audio">El dispositivo se niega a reproducir sonido. Reinicia el dispositivo para solucionarlo.</string>
   <string name="msg_attestation_sign_in">YouTube detuvo este vídeo en todos los clientes para comprobar que no eres un bot. Inicia sesión para reproducirlo.</string>
+  <string name="msg_bot_check_vpn">YouTube detuvo este vídeo en todos los clientes para comprobar que no eres un bot. Para reproducirlo, inicia sesión o desactiva la VPN.</string>
   <string name="msg_protected_media">Este vídeo está protegido con DRM y no se puede reproducir en esta aplicación.</string>
   <string name="msg_refused_on_every_client">YouTube rechazó este vídeo en todos los clientes probados: %s. Vuelve a intentarlo más tarde.</string>
   <string name="msg_servers_unreachable">Los servidores de este vídeo no son accesibles desde esta red ahora mismo. Volviendo a intentarlo…</string>

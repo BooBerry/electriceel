@@ -384,6 +384,7 @@
     <string name="msg_player_error">В плеере возникла ошибка %s. Перезапускаю воспроизведение…</string>
     <string name="msg_device_refuses_audio">Устройство отказывается воспроизводить звук. Перезагрузите устройство, чтобы это исправить.</string>
     <string name="msg_attestation_sign_in">YouTube остановил это видео на всех клиентах, чтобы проверить, что вы не бот. Войдите в аккаунт, чтобы его воспроизвести.</string>
+    <string name="msg_bot_check_vpn">YouTube остановил это видео на всех клиентах, чтобы проверить, что вы не бот. Чтобы его воспроизвести, войдите в аккаунт или выключите VPN.</string>
     <string name="msg_protected_media">Это видео защищено DRM и не может быть воспроизведено в этом приложении.</string>
     <string name="msg_refused_on_every_client">YouTube отклонил это видео на всех опробованных клиентах: %s. Попробуйте позже.</string>
     <string name="msg_servers_unreachable">Серверы этого видео сейчас недоступны из этой сети. Повторная попытка…</string>

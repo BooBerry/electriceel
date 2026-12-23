@@ -379,6 +379,7 @@
     <string name="msg_player_error">Дошло је до грешке %s. Поново покрећем …</string>
     <string name="msg_device_refuses_audio">Уређај одбија да репродукује звук. Поново покрените уређај да бисте то поправили.</string>
     <string name="msg_attestation_sign_in">YouTube је зауставио овај видео на свим клијентима да провери да нисте бот. Пријавите се да бисте га пустили.</string>
+    <string name="msg_bot_check_vpn">YouTube је зауставио овај видео на свим клијентима да провери да нисте бот. Да бисте га пустили, пријавите се или искључите VPN.</string>
     <string name="msg_protected_media">Овај видео је заштићен DRM-ом и не може да се репродукује у овој апликацији.</string>
     <string name="msg_refused_on_every_client">YouTube је одбио овај видео на свим испробаним клијентима: %s. Покушајте поново касније.</string>
     <string name="msg_servers_unreachable">Сервери овог видеа тренутно нису доступни са ове мреже. Покушавам поново…</string>

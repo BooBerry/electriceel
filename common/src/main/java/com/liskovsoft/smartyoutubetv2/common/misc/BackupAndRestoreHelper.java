@@ -14,9 +14,12 @@ import android.provider.MediaStore;
 import android.provider.OpenableColumns;
 import android.provider.Settings;
 
+import androidx.annotation.Nullable;
+
 import com.liskovsoft.sharedutils.helpers.DateHelper;
 import com.liskovsoft.sharedutils.helpers.FileHelpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
+import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.BackupSettingsPresenter;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager.OnError;
@@ -24,6 +27,7 @@ import com.liskovsoft.smartyoutubetv2.common.misc.MotherActivity.OnResult;
 
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.ArrayList;
@@ -43,7 +47,14 @@ public class BackupAndRestoreHelper implements OnResult {
     private static final Pattern BACKUP_ZIP_PATTERN = Pattern.compile("^([A-Za-z]\\w*(?:\\.[A-Za-z]\\w*)+)_(\\d{8}-\\d{6}|\\d{13})(?: \\(\\d+\\))?\\.zip$");
     // Backup zips of this app id that are kept, so auto backup doesn't fill the storage
     private static final int MAX_BACKUP_ZIPS = 7;
+    // In the media folder: the data unpacked last, what a restore reads
+    private static final String DATA_DIR_NAME = "data";
+    // Next to it, only while a zip is unpacked: the new data, and the old one till the new one is in its place
+    private static final String NEW_DATA_DIR_NAME = "data.new";
+    private static final String OLD_DATA_DIR_NAME = "data.old";
+    private static final Object sUnpackLock = new Object();
     private final Context mContext;
+    private volatile boolean mIsCancelled;
     private Runnable mOnSuccess;
     private Runnable mOnAllFilesAccess;
     private final String[] mPreferredFileManagers = {
@@ -152,7 +163,7 @@ public class BackupAndRestoreHelper implements OnResult {
                 uri = data.getClipData().getItemAt(0).getUri();
             }
 
-            unpackTempZip(uri, () -> mOnSuccess.run(), null);
+            unpackTempZip(uri, () -> mOnSuccess.run(), this::showRestoreError, null);
         } else if (requestCode == REQ_ALL_FILES_ACCESS) {
             // The settings page always returns RESULT_CANCELED. Show what we have either way.
             Runnable onDone = mOnAllFilesAccess;
@@ -217,8 +228,14 @@ public class BackupAndRestoreHelper implements OnResult {
         return VERSION.SDK_INT < 29 || Environment.isExternalStorageLegacy();
     }
 
-    public void handleIncomingZip(Intent intent) {
+    /**
+     * The zip another app sent or opened with this one, unpacked off the main thread, then the restore dialog
+     *
+     * @param onDone on the main thread, once the dialog is asked for or the user is told why not
+     */
+    public void handleIncomingZip(Intent intent, Runnable onDone) {
         if (intent == null) {
+            onDone.run();
             return;
         }
 
@@ -233,51 +250,114 @@ public class BackupAndRestoreHelper implements OnResult {
         unpackTempZip(
                 zipUri,
                 () -> BackupSettingsPresenter.instance(mContext).showLocalRestoreDialogApi30(),
-                error -> MessageHelpers.showLongMessage(mContext, "Failed to restore backup: " + error.getMessage())
+                this::showRestoreError,
+                onDone
         );
     }
 
+    /**
+     * The zip being unpacked isn't wanted any more (the user left): it changes nothing, and its callbacks aren't called
+     */
+    public void cancel() {
+        mIsCancelled = true;
+    }
+
+    private void showRestoreError(Throwable error) {
+        MessageHelpers.showLongMessage(mContext, "Failed to restore backup: " + error.getMessage());
+    }
+
+    /**
+     * Unpacks the zip into /Android/media/&lt;package&gt;/data and deletes it. It takes as long as the zip is big: not on the main thread.
+     * The data there before is replaced only once the zip is unpacked whole: it was deleted first, and a restore cut off (9V77788Y #1, an
+     * ANR the user ended) left neither.
+     *
+     * @throws IllegalStateException when it can't be unpacked: the data there before stays
+     */
     public void unpackTempZip(File tempZip) {
         if (!tempZip.exists()) {
             return;
         }
 
-        // Target folder: /Android/media/<package>/data
-        File mediaDir = FileHelpers.getExternalMediaDirectory(mContext);
-        File dataDir = new File(mediaDir, "data");
+        synchronized (sUnpackLock) {
+            File mediaDir = FileHelpers.getExternalMediaDirectory(mContext);
+            File newDir = new File(mediaDir, NEW_DATA_DIR_NAME);
+            // Left by one that was cut off
+            FileHelpers.delete(newDir);
 
-        // Remove old data
-        if (dataDir.exists()) FileHelpers.delete(dataDir);
+            try {
+                File newDataDir = new File(newDir, DATA_DIR_NAME);
+                // Either a zip with the data folder, or it seems we've packed the contents of the data dir not data itself
+                boolean isUnpacked = ZipHelper2.unzip(tempZip, ZipHelper2.hasRootDir(tempZip, DATA_DIR_NAME) ? newDir : newDataDir);
 
-        if (ZipHelper2.hasRootDir(tempZip, "data")) {
-            // Unpack ZIP with data folder
-            ZipHelper2.unzip(tempZip, mediaDir);
-        } else {
-            // Seems we've packed the contents of the data dir not data itself
-            ZipHelper2.unzip(tempZip, dataDir);
+                if (mIsCancelled) {
+                    return;
+                }
+
+                if (!isUnpacked || !newDataDir.isDirectory()) {
+                    throw new IllegalStateException("Can't unpack the zip");
+                }
+
+                replaceData(mediaDir, newDataDir);
+            } finally {
+                FileHelpers.delete(newDir);
+                // Delete the temporary ZIP
+                tempZip.delete();
+            }
         }
-
-        // Delete the temporary ZIP
-        tempZip.delete();
     }
 
-    private void unpackTempZip(Uri zipUri, Runnable onSuccess, OnError onError) {
+    private static void replaceData(File mediaDir, File newDataDir) {
+        File dataDir = new File(mediaDir, DATA_DIR_NAME);
+        File oldDataDir = new File(mediaDir, OLD_DATA_DIR_NAME);
+        FileHelpers.delete(oldDataDir);
+
+        if (dataDir.exists() && !dataDir.renameTo(oldDataDir)) {
+            FileHelpers.delete(dataDir);
+        }
+
+        if (!newDataDir.renameTo(dataDir)) {
+            oldDataDir.renameTo(dataDir);
+            throw new IllegalStateException("Can't replace " + dataDir);
+        }
+
+        FileHelpers.delete(oldDataDir);
+    }
+
+    /**
+     * Off the main thread: another app may give the zip slowly, from the network even. 9V77788Y #1: copied on the main thread, the app
+     * didn't answer till the user closed it.
+     *
+     * @param onDone on the main thread, after either of the others. Null for none
+     */
+    private void unpackTempZip(Uri zipUri, Runnable onSuccess, OnError onError, @Nullable Runnable onDone) {
         if (zipUri == null) {
             MessageHelpers.showLongMessage(mContext, "No ZIP received");
+
+            if (onDone != null) {
+                onDone.run();
+            }
+
             return;
         }
 
-        // Cannot use async calls because the app usually isn't started yet.
-        try {
+        RxHelper.execute(RxHelper.fromCallableNow(() -> {
             unpackTempZip(zipUri);
-            if (onSuccess != null) {
-                onSuccess.run();
-            }
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            if (onError != null) {
-                onError.onError(ex);
-            }
+            return true;
+        }), unpacked -> onUnpacked(onSuccess, onDone), error -> {
+            error.printStackTrace();
+            onUnpacked(() -> onError.onError(error), onDone);
+        });
+    }
+
+    private void onUnpacked(Runnable callback, @Nullable Runnable onDone) {
+        if (mIsCancelled) {
+            return;
+        }
+
+        callback.run();
+
+        if (onDone != null) {
+            onDone.run();
         }
     }
 
@@ -286,11 +366,25 @@ public class BackupAndRestoreHelper implements OnResult {
             return;
         }
 
-        File mediaDir = FileHelpers.getExternalMediaDirectory(mContext);
+        // Copy ZIP from URI to the temporary file. Not in the media folder: the zips there are taken for ones the user copied (see
+        // BackupAndRestoreManager#getBackupNames).
+        File tempZip = null;
 
-        // Copy ZIP from URI to the temporary file
-        File tempZip = new File(mediaDir, createBackupZipName());
-        copyUriToFile(zipUri, tempZip);
+        try {
+            tempZip = File.createTempFile("restore", ".zip", FileHelpers.getCacheDir(mContext));
+            copyUriToFile(zipUri, tempZip);
+        } catch (IOException | IllegalStateException e) {
+            if (tempZip != null) {
+                tempZip.delete(); // a part of it
+            }
+
+            throw new IllegalStateException(e.getMessage(), e);
+        }
+
+        if (mIsCancelled) {
+            tempZip.delete();
+            return;
+        }
 
         unpackTempZip(tempZip);
     }
@@ -321,19 +415,13 @@ public class BackupAndRestoreHelper implements OnResult {
     }
 
     private void copyUriToFile(Uri uri, File outFile) {
-        try {
-            InputStream in = mContext.getContentResolver().openInputStream(uri);
-            OutputStream out = new FileOutputStream(outFile);
-
+        try (InputStream in = mContext.getContentResolver().openInputStream(uri);
+             OutputStream out = new FileOutputStream(outFile)) {
             byte[] buffer = new byte[8192];
             int len;
-            while ((len = in.read(buffer)) != -1) {
+            while (!mIsCancelled && (len = in.read(buffer)) != -1) {
                 out.write(buffer, 0, len);
             }
-
-            in.close();
-            out.close();
-
         } catch (Exception e) {
             e.printStackTrace();
             throw new IllegalStateException("Failed to copyUriToFile", e);
@@ -395,7 +483,9 @@ public class BackupAndRestoreHelper implements OnResult {
     }
 
     /**
-     * Unpack a zip from Documents/SmartTubeBackup into /Android/media/&lt;package&gt;/data
+     * Unpack a zip from Documents/SmartTubeBackup into /Android/media/&lt;package&gt;/data. Not on the main thread (see #unpackTempZip).
+     *
+     * @return false when it can't be read
      */
     public boolean unpackBackupZip(String zipName) {
         File tempZip = new File(FileHelpers.getExternalMediaDirectory(mContext), zipName);
@@ -419,7 +509,12 @@ public class BackupAndRestoreHelper implements OnResult {
             return false;
         }
 
-        unpackTempZip(tempZip);
+        try {
+            unpackTempZip(tempZip);
+        } catch (IllegalStateException e) {
+            e.printStackTrace();
+            return false;
+        }
 
         return true;
     }

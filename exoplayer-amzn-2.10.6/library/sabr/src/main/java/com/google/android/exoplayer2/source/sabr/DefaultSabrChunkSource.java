@@ -24,6 +24,7 @@ import com.google.android.exoplayer2.source.chunk.MediaChunkIterator;
 import com.google.android.exoplayer2.source.chunk.SingleSampleMediaChunk;
 import com.google.android.exoplayer2.source.sabr.PlayerEmsgHandler.PlayerTrackEmsgHandler;
 import com.google.android.exoplayer2.source.sabr.manifest.AdaptationSet;
+import com.google.android.exoplayer2.source.sabr.manifest.HostFailure;
 import com.google.android.exoplayer2.source.sabr.manifest.RangedUri;
 import com.google.android.exoplayer2.source.sabr.manifest.Representation;
 import com.google.android.exoplayer2.source.sabr.manifest.SabrManifest;
@@ -117,6 +118,12 @@ public class DefaultSabrChunkSource implements SabrChunkSource {
      * The SabrError of a stream's config the server found malformed (see #onChunkLoadError)
      */
     private static final String MALFORMED_CONFIG = "sabr.malformed_config";
+    private static final String NO_AVAILABLE_FORMATS = "sabr.no_available_formats";
+    private static final long LOW_BUFFER_US = 20_000_000;
+    /**
+     * Answers with no media in a row that are asked again from where the track's media ends (see noteAnswerWithoutMedia)
+     */
+    private static final int MAX_EMPTY_ANSWERS = 3;
     private static final long END_OF_STREAM_SEEK_TOLERANCE_US = 500_000L; // 0.5 seconds
     private static final long NEAR_END_TOLERANCE_US = 700_000L; // 0.7 seconds
     /**
@@ -159,6 +166,14 @@ public class DefaultSabrChunkSource implements SabrChunkSource {
     private TrackSelection trackSelection;
     private FormatSelector formatSelector;
     private SabrManifest manifest;
+    /**
+     * How far past the position the track is loaded, as its next chunk is asked for (see #getNextChunk)
+     */
+    private long bufferedAheadUs = C.TIME_UNSET;
+    /**
+     * The media requests answered with no media in a row (see #noteAnswerWithoutMedia)
+     */
+    private int emptyAnswers;
     private int periodIndex;
     private IOException fatalError;
     private boolean missingLastSegment;
@@ -302,7 +317,24 @@ public class DefaultSabrChunkSource implements SabrChunkSource {
 
         // A request of the stream that had no answer is sent again on the stream's next host (see moveToNextHost)
         if (stream != null && dataSource instanceof SabrNextHost.Receiver) {
-            ((SabrNextHost.Receiver) dataSource).setNextHost(this::moveToNextHost);
+            ((SabrNextHost.Receiver) dataSource).setNextHost(new SabrNextHost() {
+                @Nullable
+                @Override
+                public String moveToNextHost(String unansweredUrl) {
+                    return DefaultSabrChunkSource.this.moveToNextHost(unansweredUrl, HostFailure.UNANSWERED);
+                }
+
+                @Nullable
+                @Override
+                public String leaveSlowHost(String slowUrl) {
+                    return DefaultSabrChunkSource.this.moveToNextHost(slowUrl, HostFailure.SLOW);
+                }
+
+                @Override
+                public void returnToHost(String answeredUrl) {
+                    DefaultSabrChunkSource.this.manifest.returnToCdn(answeredUrl);
+                }
+            });
         }
 
         // Requests that crawl on host after host ask for a new session, swapped in while the player plays what it buffered (see
@@ -427,6 +459,7 @@ public class DefaultSabrChunkSource implements SabrChunkSource {
         }
 
         long bufferedDurationUs = loadPositionUs - playbackPositionUs;
+        bufferedAheadUs = bufferedDurationUs;
         long timeToLiveEdgeUs = resolveTimeToLiveEdgeUs(playbackPositionUs);
         long presentationPositionUs =
                 C.msToUs(manifest.availabilityStartTimeMs)
@@ -668,10 +701,46 @@ public class DefaultSabrChunkSource implements SabrChunkSource {
         IOException responseError = sabrStream != null ? sabrStream.pollResponseError() : null;
         maybeWaitForLiveSegment(chunk, responseError);
         if (responseError != null && isEndpointConnectionFailure(chunk, responseError)
-                && manifest.maybeUseNextCdn(chunk.dataSpec.uri.toString())) {
+                && manifest.maybeUseNextCdn(chunk.dataSpec.uri.toString(), getHostFailure(chunk))) {
             Log.w(TAG, "Requesting the rest of the segment on an alternate media network");
         }
+        noteAnswerWithoutMedia(chunk);
         maybeEndTrack(chunk, responseError);
+    }
+
+    /**
+     * FIX: a video's media request answered with no media of its format (e.g. a redirect alone, or none yet). A SABR chunk's times are a
+     * guess made with its request, so the track counted a segment as loaded that never came, and the player asked only for the other
+     * track, behind that guess (see CompositeSequenceableLoader), till it caught up. ZMRGTQ7C #1: the audio's last load was 25 s old and
+     * nothing of it was left, with 9.4 s of video ahead: 7.7 s of silence and a still picture. Loaded up to where its media ends, it's
+     * asked for at once. A few in a row only: a server with nothing to give isn't asked in a loop. Not since a seek, where the media's
+     * times aren't known, nor a live stream's (see maybeWaitForLiveSegment).
+     */
+    private void noteAnswerWithoutMedia(Chunk chunk) {
+        SabrStream sabrStream = this.sabrStream;
+
+        if (sabrStream == null || manifest.isLive() || !(chunk instanceof MediaChunk) || chunk instanceof SingleSampleMediaChunk
+                || chunk.trackFormat.id == null) {
+            return;
+        }
+
+        int iTag;
+
+        try {
+            iTag = Integer.parseInt(chunk.trackFormat.id);
+        } catch (NumberFormatException e) {
+            return;
+        }
+
+        if (sabrStream.getResponseFirstHeader(iTag) != null) {
+            emptyAnswers = 0;
+            return;
+        }
+
+        if (chunk.startTimeUs != C.TIME_UNSET && sabrStream.hasSegmentStartTime(iTag) && ++emptyAnswers <= MAX_EMPTY_ANSWERS) {
+            Log.d(TAG, "An answer with no media: asked again from " + C.usToMs(chunk.startTimeUs) + " ms, track=" + trackType);
+            ((MediaChunk) chunk).setWithoutMedia();
+        }
     }
 
     /**
@@ -905,11 +974,23 @@ public class DefaultSabrChunkSource implements SabrChunkSource {
         // its buffer, then the app reloaded the video with a fresh player response, which played on (XHQ422KW #1, #2: 43.6 s and 39.9 s
         // after the refused chunk). Not another protocol error: a fresh session was refused sabr.no_video_selected at once (C407H0FY
         // #6). One asked for too soon after the last is taken as one that didn't help (see SabrManifest#requestSessionRefresh).
-        if (cause instanceof SabrProtocolError && MALFORMED_CONFIG.equals(((SabrProtocolError) cause).type) && cancelable
-                && sabrStream != null && manifest.requestSessionRefresh(chunkSessionId, null)) {
-            Log.w(TAG, "Malformed config: loading the chunk again with a new SABR session");
-            resetSampleDeduplicator(); // the chunk is discarded with its samples
-            return true;
+        //
+        // Nor one that says it has none of the stream's formats, which its other servers have: 7BXY6FG3 #3, #6, an ISP's cache node a
+        // redirect had sent the stream to; the player played its last 25-38 s with nothing loading, then the reload took 36.6 and 6.3 s.
+        // Its network is avoided, or the new session's first request would be sent back to it (see GoogleVideoHosts#avoidRedirect).
+        if (cause instanceof SabrProtocolError && cancelable && sabrStream != null) {
+            String type = ((SabrProtocolError) cause).type;
+            boolean isWithoutFormats = NO_AVAILABLE_FORMATS.equals(type);
+
+            if (isWithoutFormats) {
+                GoogleVideoHosts.markNetworkAvoided(chunk.dataSpec.uri.toString());
+            }
+
+            if ((isWithoutFormats || MALFORMED_CONFIG.equals(type)) && manifest.requestSessionRefresh(chunkSessionId, null)) {
+                Log.w(TAG, type + ": loading the chunk again with a new SABR session");
+                resetSampleDeduplicator(); // the chunk is discarded with its samples
+                return true;
+            }
         }
 
         if (cause instanceof SabrProtocolError) {
@@ -939,7 +1020,7 @@ public class DefaultSabrChunkSource implements SabrChunkSource {
                 return false;
             }
 
-            if (manifest.maybeUseNextCdn(chunk.dataSpec.uri.toString())) {
+            if (manifest.maybeUseNextCdn(chunk.dataSpec.uri.toString(), getHostFailure(chunk))) {
                 Log.w(TAG, "Retrying SABR request on an alternate media network");
                 resetSampleDeduplicator(); // the chunk is discarded with its samples
                 return true;
@@ -1232,13 +1313,14 @@ public class DefaultSabrChunkSource implements SabrChunkSource {
      * where server 2 answered in 92-137 ms, and AX3FKJJ1 12-06 14:21's second try was held with the first on server 1 for 3.9 s.
      * Offline, the failure says nothing about the host: it's sent again where it was. On the load's thread.
      *
+     * @param failure why the host is left: UNANSWERED, or SLOW for one that answered
      * @return its URL on the host the stream moved to, null for none
      */
     @Nullable
-    private String moveToNextHost(String unansweredUrl) {
+    private String moveToNextHost(String unansweredUrl, HostFailure failure) {
         SabrManifest manifest = this.manifest;
 
-        if (sabrStream == null || !ValidatedNetwork.isAvailable() || !manifest.maybeUseNextCdn(unansweredUrl)) {
+        if (sabrStream == null || !ValidatedNetwork.isAvailable() || !manifest.maybeUseNextCdn(unansweredUrl, failure)) {
             return null;
         }
 
@@ -1269,6 +1351,23 @@ public class DefaultSabrChunkSource implements SabrChunkSource {
         }
 
         return !isSeek && isBehindLiveHead(lastSequenceNumber, headSequenceNumber) ? DataSpec.FLAG_MEDIA_AT_LINE_SPEED : 0;
+    }
+
+    /**
+     * Of a chunk whose load failed (see #isEndpointConnectionFailure)
+     */
+    private static HostFailure getHostFailure(Chunk chunk) {
+        return chunk.bytesLoaded() == 0 ? HostFailure.CONNECTION : HostFailure.SLOW;
+    }
+
+    /**
+     * Of a video's media request made with LOW_BUFFER_US or less of its track ahead (see DataSpec#FLAG_LOW_BUFFER): a dropped TLS
+     * handshake takes 4 s to fail, and three in a row outlast it. Not a live stream's: its buffer is always this small, and its server
+     * may hold a request at its head.
+     */
+    @DataSpec.Flags
+    /* package */ static int getLowBufferFlag(boolean isLive, long bufferedAheadUs) {
+        return !isLive && bufferedAheadUs != C.TIME_UNSET && bufferedAheadUs <= LOW_BUFFER_US ? DataSpec.FLAG_LOW_BUFFER : 0;
     }
 
     private static boolean isEndpointConnectionFailure(Chunk chunk, Exception error) {
@@ -1555,7 +1654,8 @@ public class DefaultSabrChunkSource implements SabrChunkSource {
                 // exists (see maybeWaitForLiveSegment), which isn't a host that doesn't answer. A video's comes as fast as the
                 // connection goes, and one that crawls may be ended where it got to (see the app's CrawlCutDataSource): so does a
                 // live stream's that is behind its head (see getMediaRequestFlags).
-                getMediaRequestFlags(manifest.isLive(), isSeek, liveLastSequenceNumber, sabrStream.getLiveHeadSequenceNumber()),
+                getMediaRequestFlags(manifest.isLive(), isSeek, liveLastSequenceNumber, sabrStream.getLiveHeadSequenceNumber())
+                        | getLowBufferFlag(manifest.isLive(), bufferedAheadUs),
                 sabrHeaders);
         if (manifest.isLive()) {
             liveRequestItag = iTag;
