@@ -7,6 +7,7 @@ import com.liskovsoft.mediaserviceinterfaces.data.MediaItem;
 import com.liskovsoft.sharedutils.prefs.GlobalPreferences;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoStateService;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.VideoMenuPresenter.VideoMenuCallback;
 
 import org.junit.Before;
@@ -21,6 +22,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 import io.reactivex.subjects.PublishSubject;
 
@@ -49,7 +51,7 @@ public class HistoryRemoverTest {
         noItem.mediaItem = null;
 
         assertEquals(Arrays.asList("token-a", "token-d"),
-                HistoryRemover.getTokens(Arrays.asList(video("a", "token-a"), video("b", null), noItem, video("d", "token-d"))));
+                getTokens(Arrays.asList(video("a", "token-a"), video("b", null), noItem, video("d", "token-d"))));
     }
 
     @Test
@@ -59,9 +61,9 @@ public class HistoryRemoverTest {
         Video local = video("c", null);
         List<Video> videos = Arrays.asList(taken, refused, local);
 
-        assertEquals(Arrays.asList(taken, local), HistoryRemover.getRemoved(videos, Collections.singletonList("token-a")));
-        assertEquals(Collections.singletonList(local), HistoryRemover.getRemoved(videos, Collections.emptyList()));
-        assertEquals(videos, HistoryRemover.getRemoved(videos, Arrays.asList("token-b", "token-a")));
+        assertEquals(Arrays.asList(taken, local), getRemoved(videos, Collections.singletonList("token-a")));
+        assertEquals(Collections.singletonList(local), getRemoved(videos, Collections.emptyList()));
+        assertEquals(videos, getRemoved(videos, Arrays.asList("token-b", "token-a")));
     }
 
     /**
@@ -77,11 +79,11 @@ public class HistoryRemoverTest {
         group.addLocal(localOnly);
         group.addLocal(localToo);
 
-        assertEquals(Collections.singletonList("history-a"), HistoryRemover.getTokens(Collections.singletonList(localToo)));
-        assertEquals(Collections.emptyList(), HistoryRemover.getTokens(Collections.singletonList(localOnly)));
-        assertEquals(Collections.singletonList("history-a"), HistoryRemover.getTokens(Collections.singletonList(account)));
+        assertEquals(Collections.singletonList("history-a"), getTokens(Collections.singletonList(localToo)));
+        assertEquals(Collections.emptyList(), getTokens(Collections.singletonList(localOnly)));
+        assertEquals(Collections.singletonList("history-a"), getTokens(Collections.singletonList(account)));
         // Nothing YouTube has to take out: it's removed here
-        assertEquals(Collections.singletonList(localOnly), HistoryRemover.getRemoved(Collections.singletonList(localOnly), Collections.emptyList()));
+        assertEquals(Collections.singletonList(localOnly), getRemoved(Collections.singletonList(localOnly), Collections.emptyList()));
     }
 
     /**
@@ -182,6 +184,41 @@ public class HistoryRemoverTest {
         assertEquals(4, requests.size());
     }
 
+    /**
+     * The cards are in another History by the answer (loaded again, see BrowsePresenter.appendLocalHistory), without the account's card,
+     * or with one of another token: they go or stay by the token YouTube was asked about
+     */
+    @Test
+    public void aCardMovedToAnotherHistoryGoesByTheTokenAskedAbout() {
+        for (boolean isRemoved : new boolean[] {false, true}) {
+            for (String newToken : new String[] {null, "token-new"}) {
+                VideoStateService states = VideoStateService.instance(mContext);
+                states.clear();
+                Video local = video("a", "hide-from-subscriptions-a");
+                states.save(new VideoStateService.State(local, 60_000, 600_000));
+                VideoGroup before = VideoGroup.from(new ArrayList<>(Collections.singletonList(video("a", "token-a"))));
+                before.addLocal(local);
+                PublishSubject<List<String>> answer = PublishSubject.create();
+                List<List<Video>> removed = new ArrayList<>();
+
+                HistoryRemover.remove(mContext, Collections.singletonList(local), removed::add, tokens -> answer);
+                VideoGroup after = VideoGroup.from(new ArrayList<>(
+                        Collections.singletonList(newToken != null ? video("a", newToken) : video("b", "token-b"))));
+                after.addLocal(local);
+
+                if (isRemoved) {
+                    answer.onNext(Collections.singletonList("token-a"));
+                } else {
+                    answer.onError(new IllegalStateException("HTTP 500"));
+                }
+
+                String name = "removed " + isRemoved + ", now " + newToken;
+                assertEquals(name, Collections.singletonList(isRemoved ? Collections.singletonList(local) : Collections.emptyList()), removed);
+                assertEquals(name, isRemoved ? -1 : 60_000, states.getByVideoId("a") != null ? states.getByVideoId("a").positionMs : -1);
+            }
+        }
+    }
+
     @Test
     public void tellsHowManyWereRemovedAndWhyTheOthersWerent() {
         assertEquals("1 video has been removed from history", HistoryRemover.getMessage(mContext, 1, 0, null));
@@ -202,6 +239,23 @@ public class HistoryRemoverTest {
         callback.onRemovedFromHistory(Arrays.asList(video("a", null), video("b", null)));
 
         assertEquals(Arrays.asList("a:" + VideoMenuCallback.ACTION_REMOVE, "b:" + VideoMenuCallback.ACTION_REMOVE), removed);
+    }
+
+    private static List<String> getTokens(List<Video> videos) {
+        Map<Video, String> tokens = HistoryRemover.getTokens(videos);
+        List<String> result = new ArrayList<>();
+
+        for (Video video : videos) {
+            if (tokens.containsKey(video)) {
+                result.add(tokens.get(video));
+            }
+        }
+
+        return result;
+    }
+
+    private static List<Video> getRemoved(List<Video> videos, List<String> removedTokens) {
+        return HistoryRemover.getRemoved(videos, HistoryRemover.getTokens(videos), removedTokens);
     }
 
     /**

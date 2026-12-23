@@ -107,7 +107,9 @@ public final class HistoryRemover {
         }
 
         // Signed out, History is the videos watched here
-        List<String> tokens = service != null ? getTokens(videos) : Collections.emptyList();
+        // FIX (fork): each card's token is read once: a card can be in another group by the answer (History loaded again), and was taken
+        // for one YouTube wasn't asked about, removed here after a failed request, or for one it didn't remove
+        Map<Video, String> tokens = service != null ? getTokens(videos) : Collections.emptyMap();
 
         if (tokens.isEmpty()) {
             finish(context, videos, videos, null, onFinish);
@@ -118,7 +120,14 @@ public final class HistoryRemover {
         List<String> newTokens = new ArrayList<>();
         Set<Observable<Answer>> answers = new LinkedHashSet<>();
 
-        for (String token : tokens) {
+        // Two cards of a video have the same one
+        for (Video video : videos) {
+            String token = tokens.get(video);
+
+            if (token == null || newTokens.contains(token)) {
+                continue;
+            }
+
             Observable<Answer> answer = sAnswers.get(token);
 
             if (answer != null) {
@@ -139,7 +148,7 @@ public final class HistoryRemover {
         }
 
         RxHelper.execute(Observable.concat(answers).reduce(new Answer(Collections.emptyList(), null), Answer::add).toObservable(),
-                answer -> finish(context, videos, getRemoved(videos, answer.removedTokens), answer.error, onFinish),
+                answer -> finish(context, videos, getRemoved(videos, tokens, answer.removedTokens), answer.error, onFinish),
                 error -> Log.e(TAG, "Remove from history error: %s", error.getMessage()));
 
         if (!newTokens.isEmpty()) {
@@ -192,32 +201,32 @@ public final class HistoryRemover {
     /**
      * What YouTube removes the videos by. A video watched here that the account's history hasn't got has none.
      */
-    static List<String> getTokens(List<Video> videos) {
-        Set<String> result = new LinkedHashSet<>(); // two cards of a video have the same one
+    static Map<Video, String> getTokens(List<Video> videos) {
+        Map<Video, String> result = new IdentityHashMap<>(); // by reference, as the cards are
 
         for (Video video : videos) {
             String token = getToken(video);
 
             if (token != null) {
-                result.add(token);
+                result.put(video, token);
             }
         }
 
-        return new ArrayList<>(result);
+        return result;
     }
 
     /**
+     * @param tokens the videos' when YouTube was asked (see getTokens)
      * @param removedTokens the ones YouTube removed (see MediaItemService.removeFromHistory)
      * @return the videos that are removed: the ones of the tokens, and the ones YouTube wasn't asked about
      */
-    static List<Video> getRemoved(List<Video> videos, Collection<String> removedTokens) {
-        Set<String> tokens = new HashSet<>(removedTokens);
+    static List<Video> getRemoved(List<Video> videos, Map<Video, String> tokens, Collection<String> removedTokens) {
         List<Video> result = new ArrayList<>();
 
         for (Video video : videos) {
-            String token = getToken(video);
+            String token = tokens.get(video);
 
-            if (token == null || tokens.contains(token)) {
+            if (token == null || removedTokens.contains(token)) {
                 result.add(video);
             }
         }
