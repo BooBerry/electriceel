@@ -30,7 +30,11 @@ public class VideoStateController extends BasePlayerController {
      */
     public static final long START_POSITION_MS = 100;
     private static final String TAG = VideoStateController.class.getSimpleName();
-    private static final long MUSIC_VIDEO_MAX_DURATION_MS = 6 * 60 * 1000;
+    /**
+     * A video shorter than this is a short one, e.g. a music video: as long as the setting for them says (see
+     * R.string.remember_position_of_short_videos)
+     */
+    private static final long MUSIC_VIDEO_MAX_DURATION_MS = 5 * 60 * 1000;
     private static final long RESTORE_LIVE_BUFFER_MS = 60_000;
     /**
      * Loaded past the position the live one is restored to (see restoreActualLivePosition): the player's buffer after a rebuffer

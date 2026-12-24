@@ -832,7 +832,7 @@
   <string name="master_volume">मुख्य ध्वनि</string>
   <string name="volume_limit">ध्वनि सीमा</string>
   <string name="play_video">प्ले</string>
-  <string name="remember_position_of_short_videos">लघु वीडियो की स्थिति याद रखें (10 मिनट से कम)</string>
+  <string name="remember_position_of_short_videos">लघु वीडियो की स्थिति याद रखें (5 मिनट से कम)</string>
   <string name="player_show_tooltips">बटन टूलटिप्स दिखाएं</string>
   <string name="action_like_unset">लाइक बंद है</string>
   <string name="action_dislike_unset">डिस्लाइक बंद है</string>

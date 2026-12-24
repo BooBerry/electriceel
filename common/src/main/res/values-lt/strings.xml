@@ -797,7 +797,7 @@
     <string name="master_volume">Bendras garsumas</string>
     <string name="volume_limit">Garsumo limitas</string>
     <string name="play_video">Leisti</string>
-    <string name="remember_position_of_short_videos">Atsiminti trumpų (iki 10 min) vaizdo įrašų atkūrimo poziciją</string>
+    <string name="remember_position_of_short_videos">Atsiminti trumpų (iki 5 min) vaizdo įrašų atkūrimo poziciją</string>
     <string name="player_show_tooltips">Rodyti mygtukų antraštes</string>
     <string name="action_like_unset">\„Patinka\“ paspaudimas atšauktas</string>
     <string name="action_dislike_unset">\„Nepatinka\“ paspaudimas atšauktas</string>

@@ -548,6 +548,11 @@ public class ExoPlayerController implements Player.EventListener {
     private boolean mIsEmbed;
 
     /**
+     * The source playing has no video the device decodes, and the listener was told (see PlayerEngineEventListener#onNoPlayableVideo)
+     */
+    private boolean mIsNoPlayableVideoTold;
+
+    /**
      * Of the embed player's controller, right after it's made
      */
     public void setEmbed(boolean isEmbed) {
@@ -1474,6 +1479,7 @@ public class ExoPlayerController implements Player.EventListener {
 
         mTrackSelectorManager.setMergedSource(mediaSource instanceof MergingMediaSource);
         mTrackSelectorManager.invalidate();
+        mIsNoPlayableVideoTold = false;
         mOnSourceChanged = true;
         Video video = getVideo();
         // Each controller's part, of those that take long (see PlaybackPresenter#onSourceChanged)
@@ -2354,6 +2360,12 @@ public class ExoPlayerController implements Player.EventListener {
         }
         
         setQualityInfo(mTrackFormatter.getQualityLabel());
+
+        // Once a source: its tracks change again with a pick (e.g. of the subtitles)
+        if (!mIsNoPlayableVideoTold && mTrackSelectorManager.hasNoPlayableVideo()) {
+            mIsNoPlayableVideoTold = true;
+            mEventListener.onNoPlayableVideo(mTrackSelectorManager.hasLockedVideoFormats());
+        }
 
         // Manage audio focus. E.g. use Spotify when audio is disabled. (NOT NEEDED!!!)
         //MediaTrack audioTrack = mTrackSelectorManager.getAudioTrack();

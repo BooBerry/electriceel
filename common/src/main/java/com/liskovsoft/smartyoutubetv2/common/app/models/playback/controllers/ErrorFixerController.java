@@ -888,6 +888,11 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
     @Nullable
     private String mPickDropVideoId;
     /**
+     * The video none of whose formats the device decodes, asked of another client for that (see onNoPlayableVideo): once a video
+     */
+    @Nullable
+    private String mNoPlayableVideoId;
+    /**
      * The video whose fix was picked when a segment of it was refused, its buffer still playing (see onMediaRefused): of the source
      * opened at mRefusalFixSourceMs, picked at mRefusalFixMs (elapsed realtime). Its engine error only reloads it (see
      * applyPreparedRefusalFix). Null for none.
@@ -2802,6 +2807,63 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
     }
 
     /**
+     * The device decodes none of the video's formats, e.g. VP9 and AV1 alone on a box without their decoders: its sound played over a
+     * black screen, with nothing said, nor recorded (PlaybackHealth checks a video format's picture, and none is selected). The next
+     * client is asked for this video first, once a video: it may have it in AVC, which every device decodes. The formats of that one
+     * not decoded either, or no client to ask: the sound plays on, and the user is told why there's no picture. A card's preview ends.
+     */
+    @Override
+    public void onNoPlayableVideo(boolean isLocked) {
+        if (getVideo() == null || getPlayer() == null) {
+            return;
+        }
+
+        PlayerFailure failure = newFailure(PlaybackHealth.KIND_NO_VIDEO).detail("noPlayableFormat", true);
+
+        try {
+            applyNoPlayableVideoAction(getVideo(), isLocked, failure);
+        } finally {
+            failure.record();
+        }
+    }
+
+    private void applyNoPlayableVideoAction(Video video, boolean isLocked, PlayerFailure failure) {
+        if (isEmbedPlayer()) {
+            failure.action("finish_embed");
+            getPlayer().finish();
+            return;
+        }
+
+        if (mVideoLoaderController.isFixPending()) {
+            failure.action("fix_pending");
+            return;
+        }
+
+        if (!Helpers.equals(video.videoId, mNoPlayableVideoId)) {
+            mNoPlayableVideoId = video.videoId;
+            String picked = mVideoLoaderController.pickNextClientForVideo();
+
+            if (picked != null) {
+                failure.action("client_for_video:" + picked).action("reload_video");
+                mVideoLoaderController.reloadVideo(0, failure.getKind());
+                return;
+            }
+        }
+
+        failure.action("tell_no_picture");
+        // Its sound plays on the client asked for it: that isn't remembered as the one that plays the video (see
+        // VideoLoaderController#confirmClientPick), or it would be asked first for a week, with no picture either
+        mVideoLoaderController.forgetWallClientPick();
+        Context context = getContext();
+
+        if (context != null) {
+            MessageHelpers.showLongMessage(context, isLocked ?
+                    context.getString(R.string.msg_no_playable_video_locked, context.getString(R.string.unlock_all_formats)) :
+                    context.getString(R.string.msg_no_playable_video));
+        }
+    }
+
+    /**
      * The video's fix was picked when a segment of the source playing was refused (see onMediaRefused), and no source opened since
      */
     private boolean isRefusalFixPrepared(@Nullable Video video) {
@@ -3789,6 +3851,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             mDecoderMemoryVideoId = null;
             mDecoderAvcVideoId = null;
             mCrawlReloadVideoId = null;
+            mNoPlayableVideoId = null;
             // After its fallbacks are cleared: the line's cap is the video's starting limit
             applyLineCap(item);
         }

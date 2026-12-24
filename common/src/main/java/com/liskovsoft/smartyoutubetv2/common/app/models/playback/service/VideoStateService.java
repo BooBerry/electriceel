@@ -20,9 +20,7 @@ import java.util.Set;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.TimeoutException;
 import java.util.stream.IntStream;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
@@ -32,8 +30,7 @@ public class VideoStateService implements ProfileChangeListener {
     private static VideoStateService sInstance;
     private static final int LOW_RAM_STATE_MAX_SIZE = 500;
     private static final int HIGH_RAM_STATE_MAX_SIZE = 5_000;
-    // The app finishes a second after persistNow(). A full history took ~250 ms to write on the emulator.
-    private static final long PERSIST_NOW_TIMEOUT_MS = 1_000;
+    private static final long TEST_WRITE_TIMEOUT_MS = 1_000;
     // Don't store state inside Video object.
     // As one video might correspond to multiple Video objects.
     //private final Map<String, State> mStates = Helpers.createLRUMap(MAX_PERSISTENT_STATE_SIZE);
@@ -51,7 +48,6 @@ public class VideoStateService implements ProfileChangeListener {
     // Reading the history waits for a write of it to finish
     private final Object mFileLock = new Object();
     private final Runnable mPersistStateInt = () -> persistStateInt();
-    private final Runnable mPersistNowInt = this::persistNowInt;
     private long mSessionStartTimeMs;
 
     private VideoStateService(Context context) {
@@ -77,7 +73,7 @@ public class VideoStateService implements ProfileChangeListener {
         if (sInstance != null) {
             sInstance.mPrefs.removeListener(sInstance);
             sInstance.mPersistExecutor.shutdown();
-            sInstance.mPersistExecutor.awaitTermination(PERSIST_NOW_TIMEOUT_MS, TimeUnit.MILLISECONDS);
+            sInstance.mPersistExecutor.awaitTermination(TEST_WRITE_TIMEOUT_MS, TimeUnit.MILLISECONDS);
         }
 
         sInstance = null;
@@ -156,12 +152,12 @@ public class VideoStateService implements ProfileChangeListener {
     /**
      * Takes the states as they are now, on the main thread, and writes them off it
      */
-    private Future<?> persistStateInt() {
+    private void persistStateInt() {
         List<State> states = new ArrayList<>(mStates);
         String key = mPrefs.getStateUpdaterKey();
         boolean isHistoryBroken = mIsHistoryBroken;
 
-        return mPersistExecutor.submit(() -> {
+        mPersistExecutor.submit(() -> {
             try {
                 String data = isHistoryBroken ? Helpers.mergeData(getStateData(states), isHistoryBroken)
                         : getStateData(states); // Eliminate additional string creation with the merge
@@ -176,17 +172,21 @@ public class VideoStateService implements ProfileChangeListener {
     }
 
     /**
-     * Writes the states before the app finishes or restarts, and holds the main thread until the write is done
+     * Writes the states before the app finishes. The exit waits for the write, however long it takes (see awaitWrites): a second at
+     * most, it lost where the last video was left on a slow disk.
      */
     public void persistNow() {
-        Utils.removeCallbacks(mPersistStateInt);
-        Utils.post(mPersistNowInt);
+        persistState();
     }
 
-    private void persistNowInt() {
+    /**
+     * Waits for the writes given before (see persistStateInt)
+     */
+    public void awaitWrites() {
         try {
-            persistStateInt().get(PERSIST_NOW_TIMEOUT_MS, TimeUnit.MILLISECONDS);
-        } catch (ExecutionException | TimeoutException e) {
+            // After every write given before: there's one thread
+            mPersistExecutor.submit(() -> {}).get();
+        } catch (ExecutionException e) {
             e.printStackTrace();
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();

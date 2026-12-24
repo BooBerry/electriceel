@@ -227,6 +227,7 @@ public class TrackSelectorManager implements TrackSelectorCallback {
                 }
 
                 if (!PlayerTweaksData.instance(mContext).isAllFormatsUnlocked() && !Utils.isFormatSupported(mediaTrack)) {
+                    renderer.hasLockedFormats = true;
                     // The formats dialog says why its HDR ones are missing (see hasHiddenHdrFormats)
                     renderer.hasHiddenHdr |= Utils.isHdrUndecodable(mediaTrack);
                     continue;
@@ -345,6 +346,48 @@ public class TrackSelectorManager implements TrackSelectorCallback {
         }
 
         return true;
+    }
+
+    /**
+     * The video is wanted, and each of its formats was left out as one the device doesn't decode (see initMediaTracks): the auto track,
+     * the only one left, turns its renderer off, so its sound plays with no picture. Not the video turned off by the user (see
+     * PlayerData#setVideoOff), nor a source with no video.
+     */
+    public boolean hasNoPlayableVideo() {
+        MediaTrack wantedTrack = mSelectedTracks[RENDERER_INDEX_VIDEO];
+
+        if (wantedTrack == null || wantedTrack.format == null) {
+            return false;
+        }
+
+        initRenderer(RENDERER_INDEX_VIDEO);
+
+        // Read once: the playback thread may rebuild it meanwhile (see #setSelection)
+        Renderer renderer = mRenderers[RENDERER_INDEX_VIDEO];
+
+        // The sorted tracks are set last (see initMediaTracks): its others are all there then
+        if (renderer == null || renderer.sortedTracks == null || renderer.mediaTracks.length == 0) {
+            return false;
+        }
+
+        for (MediaTrack[] trackGroup : renderer.mediaTracks) {
+            for (MediaTrack track : trackGroup) {
+                if (track != null) {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * Some of the video's formats left out show with every format unlocked (see PlayerTweaksData#isAllFormatsUnlocked)
+     */
+    public boolean hasLockedVideoFormats() {
+        Renderer renderer = mRenderers[RENDERER_INDEX_VIDEO];
+
+        return renderer != null && renderer.hasLockedFormats;
     }
 
     private Pair<Definition, MediaTrack> createSelection(TrackGroupArray groups, MediaTrack selectedTrack) {
@@ -978,6 +1021,10 @@ public class TrackSelectorManager implements TrackSelectorCallback {
          * Formats in HDR were left out: no hardware decoder plays them in HDR (see Utils#isHdrUndecodable)
          */
         public boolean hasHiddenHdr;
+        /**
+         * Formats were left out that show with every format unlocked (see PlayerTweaksData#isAllFormatsUnlocked)
+         */
+        public boolean hasLockedFormats;
         public TrackGroupArray trackGroups;
         public MediaTrack[][] mediaTracks;
         public SortedSet<MediaTrack> sortedTracks;

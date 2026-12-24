@@ -14,6 +14,7 @@ import com.google.android.exoplayer2.upstream.Loader;
 import com.google.android.exoplayer2.upstream.ParsingLoadable;
 import com.google.android.exoplayer2.upstream.TransferListener;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.AdaptiveReadTimeout;
+import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 
 import org.json.JSONObject;
 import org.junit.After;
@@ -79,6 +80,7 @@ public class ConnectionsTest {
      */
     private static final long WALL_T0 = 1_792_000_000_000L;
     private final AtomicLong mNow = new AtomicLong();
+    private int mSavedEngine;
     @Rule
     public TemporaryFolder mFolder = new TemporaryFolder();
     /**
@@ -90,12 +92,16 @@ public class ConnectionsTest {
     public void setUp() {
         Connections.resetForTesting();
         Connections.sClock = mNow::get;
+        // Cronet can't load under Robolectric
+        mSavedEngine = PlayerTweaksData.instance(RuntimeEnvironment.getApplication()).getPlayerDataSource();
+        PlayerTweaksData.instance(RuntimeEnvironment.getApplication()).setPlayerDataSource(PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP);
     }
 
     @After
     public void tearDown() {
         Connections.resetForTesting();
         Connections.sClock = android.os.SystemClock::elapsedRealtime;
+        PlayerTweaksData.instance(RuntimeEnvironment.getApplication()).setPlayerDataSource(mSavedEngine);
     }
 
     /**
