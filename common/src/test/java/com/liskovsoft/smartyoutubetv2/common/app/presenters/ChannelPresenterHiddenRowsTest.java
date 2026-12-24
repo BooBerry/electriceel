@@ -26,6 +26,7 @@ import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowLooper;
 
+import java.lang.reflect.Field;
 import java.lang.reflect.Proxy;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -399,6 +400,82 @@ public class ChannelPresenterHiddenRowsTest {
     }
 
     /**
+     * A sorted row whose first pages are all hidden while another row's next page is on its way: both get theirs
+     */
+    @Test
+    public void aHiddenSortedRowIsReadOnWhileAnotherLoads() {
+        for (boolean isScroll : new boolean[] {true, false}) {
+            openChannel("UCa");
+            VideoGroup other = mView.mUpdates.get(0);
+            scroll(other, isScroll);
+            mPresenter.sortUploads(page("popular", "Popular"), 1);
+            answer("popular", page("p2", HIDDEN));
+            VideoGroup sorted = mView.mUpdates.get(1);
+            assertTrue(mPages.get("c2").hasObservers());
+            answer("p2", page("p3", HIDDEN));
+
+            // The sorted row is still waited for
+            answer("c2", page("c3", "Public"));
+            assertEquals(2, other.getSize());
+            assertTrue(mView.mIsLoading);
+
+            answer("p3", page("p4", "Public"));
+            assertEquals(1, sorted.getSize());
+            assertFalse(mView.mIsLoading);
+
+            // Another order, or another channel: no more of it
+            mPresenter.sortUploads(page("oldest", "Oldest"), 2);
+            answer("oldest", page("o2", HIDDEN));
+            mPresenter.sortUploads(page("latest", "Latest"), 0);
+            answer("latest", page("l2", HIDDEN));
+            assertFalse(mPages.get("o2").hasObservers());
+            assertTrue(mPages.get("l2").hasObservers());
+            mPresenter.clear();
+            assertFalse(mPages.get("l2").hasObservers());
+            mView.mUpdates.clear();
+        }
+    }
+
+    /**
+     * The presenter outlives the page: the rows shown, with all of their cards, aren't kept by it
+     */
+    @Test
+    public void theRowsArentKeptOnceThePageIsLeft() throws ReflectiveOperationException {
+        for (Runnable leave : new Runnable[] {mPresenter::clear, mPresenter::onFinish, () -> mPresenter.openChannel("UCb")}) {
+            openChannel("UCa");
+            VideoGroup shown = mView.mUpdates.get(mView.mUpdates.size() - 1);
+            VideoGroup found = search("a1");
+            mPresenter.sortUploads(page("popular", "Popular"), 1);
+            answer("popular", page("p2", "Public"));
+            scroll(shown, true);
+            scroll(found, false);
+            assertEquals(4, countRowsKept());
+
+            leave.run();
+            assertEquals(0, countRowsKept());
+
+            // The next channel's show
+            int updates = mView.mUpdates.size();
+            openChannelLater("UCc", false);
+            ShadowLooper.idleMainLooper(100, TimeUnit.MILLISECONDS);
+            assertEquals(updates + 1, mView.mUpdates.size());
+        }
+    }
+
+    private int countRowsKept() throws ReflectiveOperationException {
+        int count = 0;
+
+        for (Field field : ChannelPresenter.class.getDeclaredFields()) {
+            if (field.getType() == VideoGroup.class) {
+                field.setAccessible(true);
+                count += field.get(mPresenter) != null ? 1 : 0;
+            }
+        }
+
+        return count;
+    }
+
+    /**
      * Another channel opened while the rows of the one before wait to be shown (see updateRowsLater): neither they nor its subscription
      * are the new one's
      */
@@ -544,6 +621,7 @@ public class ChannelPresenterHiddenRowsTest {
 
     public static class FakeView extends Activity implements ChannelView {
         private final List<VideoGroup> mUpdates = new ArrayList<>();
+        private boolean mIsLoading;
 
         @Override
         public void update(VideoGroup videoGroup) {
@@ -556,6 +634,7 @@ public class ChannelPresenterHiddenRowsTest {
 
         @Override
         public void showProgressBar(boolean show) {
+            mIsLoading = show;
         }
 
         @Override

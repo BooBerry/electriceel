@@ -62,6 +62,8 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
     private final Deque<VideoGroup> mHiddenRows = new ArrayDeque<>();
     private Disposable mHiddenRowAction;
     private Disposable mSortAction;
+    // Reads the sorted row on while its videos are all hidden. Apart, so another row's page on its way doesn't hold it up.
+    private Disposable mSortedRowAction;
     // The sort menu's orders, and the search inside the channel (see onSearchSubmit)
     private Disposable mSortMenuAction;
     private Disposable mSearchAction;
@@ -310,7 +312,8 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
     }
 
     private void disposeActions() {
-        RxHelper.disposeActions(mUpdateAction, mScrollAction, mPreloadAction, mSortAction, mSortMenuAction, mSearchAction);
+        RxHelper.disposeActions(mUpdateAction, mScrollAction, mPreloadAction, mSortAction, mSortedRowAction, mSortMenuAction,
+                mSearchAction);
         disposeHiddenRows();
         // The rows go with them
         mLateLookups.clear();
@@ -370,6 +373,11 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
     private void forgetWaitingRows() {
         mOpenedCount++;
         mPendingGroups.clear();
+        // Not kept with all of their cards once the page is left
+        mScrollRow = null;
+        mPreloadRow = null;
+        mSortedRow = null;
+        mSearchRow = null;
     }
 
     public void updateRows(List<MediaGroup> mediaGroups) {
@@ -501,11 +509,17 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
 
         if (mScrollRow == row && RxHelper.isAnyActionRunning(mScrollAction)) {
             RxHelper.disposeActions(mScrollAction);
-
             // Its end doesn't hide it now
-            if (getView() != null) {
-                getView().showProgressBar(false);
-            }
+            hideLoading();
+        }
+    }
+
+    /**
+     * Not while another row the user waits for still loads
+     */
+    private void hideLoading() {
+        if (getView() != null && !RxHelper.isAnyActionRunning(mScrollAction, mSortedRowAction)) {
+            getView().showProgressBar(false);
         }
     }
 
@@ -551,8 +565,8 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
                         page -> appendPage(group, page),
                         error -> {
                             Log.e(TAG, "continueGroup error: %s", error.getMessage());
-                            if (showLoading && getView() != null) {
-                                getView().showProgressBar(false);
+                            if (showLoading) {
+                                hideLoading();
                             }
                         },
                         () -> {
@@ -564,8 +578,8 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
                                 return;
                             }
 
-                            if (showLoading && getView() != null) {
-                                getView().showProgressBar(false);
+                            if (showLoading) {
+                                hideLoading();
                             }
                         }
                 );
@@ -614,12 +628,9 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
         disposeHiddenRows();
         // FIX (fork): all that's on its way for this channel: it showed on the next one's page. Not the service manager's (see
         // disposeActions): the next channel's rows are loading there.
-        RxHelper.disposeActions(mUpdateAction, mScrollAction, mPreloadAction, mSortAction, mSortMenuAction, mSearchAction);
+        RxHelper.disposeActions(mUpdateAction, mScrollAction, mPreloadAction, mSortAction, mSortedRowAction, mSortMenuAction,
+                mSearchAction);
         mSortIdx = 0;
-        mScrollRow = null;
-        mPreloadRow = null;
-        mSortedRow = null;
-        mSearchRow = null;
         forgetWaitingRows();
         if (getView() != null) {
             getView().clear();
@@ -720,6 +731,7 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
         }
 
         disposePages(mSortedRow);
+        RxHelper.disposeActions(mSortedRowAction);
         mSortedRow = row;
         row.setId(SORTED_ROW_ID);
         row.setPosition(0);
@@ -729,13 +741,43 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
         row.setAction(VideoGroup.ACTION_APPEND);
         mBrowseProcessor.process(row);
         mSortIdx = orderIdx;
-        getView().showProgressBar(false);
+        hideLoading();
 
         // Each video of its first page hidden: the row isn't shown, and no card of it asks for the next one. The user waits for this one,
         // so it reads on as a row scrolled to its end does.
         if (row.showsNoVideo() && row.getNextPageKey() != null) {
-            continueGroup(row);
+            fillSortedRow(row);
         }
+    }
+
+    /**
+     * FIX (fork): not with continueGroup: it does nothing while another row's next page is on its way, and the sorted row never showed
+     */
+    private void fillSortedRow(VideoGroup row) {
+        if (getView() == null) {
+            return;
+        }
+
+        getView().showProgressBar(true);
+
+        int shownBefore = HiddenPageSkipper.getShownCount(row);
+        String keyBefore = HiddenPageSkipper.getNextPageKey(row);
+
+        mSortedRowAction = continueGroupObserve(row)
+                .subscribe(
+                        page -> appendPage(row, page),
+                        error -> {
+                            Log.e(TAG, "fillSortedRow error: %s", error.getMessage());
+                            hideLoading();
+                        },
+                        () -> {
+                            if (mHiddenPages.shouldContinue(row, shownBefore, keyBefore)) {
+                                fillSortedRow(row);
+                            } else {
+                                hideLoading();
+                            }
+                        }
+                );
     }
 
     /**
