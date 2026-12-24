@@ -22,9 +22,11 @@ import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.sharedutils.prefs.GlobalPreferences;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoStateService;
+import com.liskovsoft.smartyoutubetv2.common.misc.AiLabelManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.AiSListManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.BlockedChannelManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AiSListFilterData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.FilterExclusionData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.BlockedChannelData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.googlecommon.common.helpers.ServiceHelper;
@@ -50,15 +52,20 @@ public final class Video {
     public int id;
     public String title;
     public String deArrowTitle;
+    /**
+     * The title as its channel wrote it, untranslated (see UnlocalizedTitleProcessor). DeArrow's title goes before it.
+     */
+    public String unlocalizedTitle;
     public CharSequence secondTitle;
     private String metadataTitle;
     private CharSequence metadataSecondTitle;
     public String description;
+    public String howThisWasMade; // YouTube's section of the description, e.g. "Made with AI" (see MediaItemMetadata)
     public String category;
     public int itemType = -1;
     public String channelId;
     public String channelHandle;
-    public int aiMarkList = -1; // AiSListFilterData.LIST_* the channel is marked for, or -1
+    public int aiMarkList = -1; // AiSListFilterData.LIST_* the card is marked for (its channel's list, or YouTube's label of the video), or -1
     public boolean isCollaboration; // marked as a collaboration (see CollaborationManager)
     public boolean isInWatchLater; // marked as in Watch later (see WatchLaterManager)
     public boolean isShowMarked; // marked as a show (see ShowsData)
@@ -100,6 +107,11 @@ public final class Video {
      * for any other video (see MediaItem.getMembersLabel)
      */
     public String membersLabel;
+    /**
+     * The tab of a channel's page it opens (e.g. "Videos" at the end of the page), one of MediaItem.CHANNEL_TAB_*
+     * (see MediaItem.getChannelTab)
+     */
+    public int channelTab;
     public boolean isSubscribed;
     public boolean isRemote;
     public int groupPosition = -1; // group position in multi-grid fragments
@@ -111,6 +123,12 @@ public final class Video {
     public long startTimeMs;
     public long pendingPosMs;
     public boolean fromQueue;
+    /**
+     * Added to the playback queue (Add to queue, Play next, the phone's queue, a link's add_to_queue) and not played yet: Close and
+     * Pause after each video go on with it. Not a video played before, which the queue keeps too (e.g. the next one after Previous):
+     * fromQueue only says it's in the queue already.
+     */
+    public boolean isQueued;
     public boolean fromCrashRestorer;
     /**
      * Opened again by a reload (e.g. ErrorFixerController's): it stays where it was, even near its end (see VideoStateController)
@@ -120,6 +138,9 @@ public final class Video {
     public boolean finishOnEnded;
     public boolean incognito;
     public String likeCount;
+    /**
+     * Return YouTube Dislike's alone (see sync(DislikeData)), null when it gave none: YouTube's metadata doesn't tell it
+     */
     public String dislikeCount;
     /**
      * As YouTube words it ("212", "1.1K"), null when it doesn't tell it (see MediaItemMetadata#getCommentCount)
@@ -128,6 +149,10 @@ public final class Video {
     public String subscriberCount;
     public float volume = 1.0f;
     public boolean deArrowProcessed;
+    /**
+     * Its own, not DeArrow's flag: DeArrow goes first and marked every video, so with DeArrow on no title was looked up
+     */
+    public boolean unlocalizedTitleProcessed;
     public boolean isLiveEnd;
     public boolean isShuffled;
     public String searchQuery;
@@ -194,10 +219,13 @@ public final class Video {
         video.reloadPageKey = item.getReloadPageKey();
         video.isLive = item.isLive();
         video.isUpcoming = item.isUpcoming();
-        video.isShorts = item.isShorts();
+        // As everything tells a short (see YouTubeHelper.isShort): its card, the row of shorts it makes and the player's Shorts behaviours.
+        // Not with the legacy UI's guess: the service marks the shorts of its tiles (see BaseMediaGroup), the others are modern tiles.
+        video.isShorts = YouTubeHelper.isShort(item, false);
         video.isMovie = item.isMovie();
         video.isShow = item.isShow();
         video.membersLabel = item.getMembersLabel();
+        video.channelTab = item.getChannelTab();
         video.clickTrackingParams = item.getClickTrackingParams();
         video.durationMs = item.getDurationMs();
         video.searchQuery = item.getSearchQuery();
@@ -243,6 +271,7 @@ public final class Video {
         video.isUpcoming = item.isUpcoming;
         video.isShow = item.isShow;
         video.membersLabel = item.membersLabel;
+        video.channelTab = item.channelTab;
         video.clickTrackingParams = item.clickTrackingParams;
         video.mediaItem = item.mediaItem;
         video.group = item.group;
@@ -406,11 +435,11 @@ public final class Video {
     }
 
     public String getTitle() {
-        return deArrowTitle != null ? deArrowTitle : title;
+        return deArrowTitle != null ? deArrowTitle : unlocalizedTitle != null ? unlocalizedTitle : title;
     }
 
     public String getTitleFull() {
-        return deArrowTitle != null ? deArrowTitle : metadataTitle != null ? metadataTitle : title;
+        return deArrowTitle != null ? deArrowTitle : unlocalizedTitle != null ? unlocalizedTitle : metadataTitle != null ? metadataTitle : title;
     }
 
     public CharSequence getSecondTitle() {
@@ -450,7 +479,8 @@ public final class Video {
     }
 
     public int getPositionInsideGroup() {
-        return getGroup() != null && !getGroup().isEmpty() ? getGroup().getVideos().indexOf(this) : -1;
+        VideoGroup group = getGroup(); // read once: a weak reference, cleared between two reads it threw an NPE
+        return group != null && !group.isEmpty() ? group.getVideos().indexOf(this) : -1;
     }
 
     private String extractAuthor(CharSequence secondTitle) {
@@ -717,7 +747,8 @@ public final class Video {
     }
 
     public String getGroupTitle() {
-        return getGroup() != null ? getGroup().getTitle() : null;
+        VideoGroup group = getGroup(); // read once: a weak reference
+        return group != null ? group.getTitle() : null;
     }
 
     /**
@@ -729,7 +760,8 @@ public final class Video {
     }
 
     public String getNextPageKey() {
-        return getGroup() != null ? getGroup().getNextPageKey() : null;
+        VideoGroup group = getGroup(); // read once: a weak reference
+        return group != null ? group.getNextPageKey() : null;
     }
 
     public String getBackgroundUrl() {
@@ -737,12 +769,14 @@ public final class Video {
     }
 
     public boolean belongsToSameAuthorGroup() {
-        if (getGroup() == null || getGroup().getSize() < 2) {
+        VideoGroup group = getGroup(); // read once: a weak reference
+
+        if (group == null || group.getSize() < 2) {
             return false;
         }
 
-        Video first = getGroup().get(0);
-        Video last = getGroup().get(getGroup().getSize() - 1);
+        Video first = group.get(0);
+        Video last = group.get(group.getSize() - 1);
 
         String author1 = extractAuthor(first.getSecondTitle());
         String author2 = extractAuthor(last.getSecondTitle());
@@ -751,12 +785,14 @@ public final class Video {
     }
 
     public boolean belongsToSamePlaylistGroup() {
-        if (getGroup() == null || getGroup().getSize() < 2) {
+        VideoGroup group = getGroup(); // read once: a weak reference
+
+        if (group == null || group.getSize() < 2) {
             return false;
         }
 
         // Some items may not have a playlistId (e.g. movies)
-        List<Video> filtered = Helpers.filter(getGroup().getVideos(), item -> item.getPlaylistId() != null || item.playlistParams != null, 2);
+        List<Video> filtered = Helpers.filter(group.getVideos(), item -> item.getPlaylistId() != null || item.playlistParams != null, 2);
 
         if (filtered == null || filtered.size() < 2) {
             return false;
@@ -772,11 +808,13 @@ public final class Video {
     }
 
     private boolean checkAllVideosHasPlaylist() {
-        if (getGroup() == null || getGroup().getSize() < 2) {
+        VideoGroup group = getGroup(); // read once: a weak reference
+
+        if (group == null || group.getSize() < 2) {
             return false;
         }
 
-        return playlistId != null && getGroup().get(0).playlistId != null && getGroup().get(1).playlistId != null && getGroup().get(getGroup().getSize() - 1).playlistId != null;
+        return playlistId != null && group.get(0).playlistId != null && group.get(1).playlistId != null && group.get(group.getSize() - 1).playlistId != null;
     }
 
     public boolean belongsToHome() {
@@ -787,7 +825,8 @@ public final class Video {
      * Home and the sections loaded by the same API, which get the Home feedback ("Not interested", "Don't recommend channel")
      */
     public boolean belongsToHomeLikeSection() {
-        return getGroup() != null && isHomeLikeType(getGroup().getType());
+        VideoGroup group = getGroup(); // read once: a weak reference
+        return group != null && isHomeLikeType(group.getType());
     }
 
     /**
@@ -830,6 +869,10 @@ public final class Video {
 
     public boolean belongsToShorts() {
         return belongsToGroup(MediaGroup.TYPE_SHORTS);
+    }
+
+    public boolean belongsToKids() {
+        return belongsToGroup(MediaGroup.TYPE_KIDS_HOME);
     }
 
     public boolean belongsToShortsGroup() {
@@ -889,11 +932,13 @@ public final class Video {
     }
 
     private boolean belongsToGroup(int groupId) {
-        return getGroup() != null && getGroup().getType() == groupId;
+        VideoGroup group = getGroup(); // read once: a weak reference
+        return group != null && group.getType() == groupId;
     }
 
     public boolean belongsToSection() {
-        return getGroup() != null && getGroup().getSection() != null;
+        VideoGroup group = getGroup(); // read once: a weak reference
+        return group != null && group.getSection() != null;
     }
 
     public void sync(Video video) {
@@ -921,6 +966,14 @@ public final class Video {
             metadataTitle = metadata.getTitle();
         }
         metadataSecondTitle = metadata.getSecondTitle();
+        // A video opened by its id alone (e.g. a link, a cast, the launcher's channels) has no card: else it's kept in the history
+        // played here without a title (see VideoStateService). The image comes from the id (see CardImageUrls).
+        if (title == null) {
+            title = metadata.getTitle();
+        }
+        if (secondTitle == null) {
+            secondTitle = metadata.getSecondTitle();
+        }
         // NOTE: Upcoming videos metadata wrongly reported as live (live == true, upcoming == false)
         //isLive = metadata.isLive();
         //isUpcoming = metadata.isUpcoming();
@@ -929,13 +982,13 @@ public final class Video {
         if (metadata.getDescription() != null) {
             description = metadata.getDescription();
         }
+        howThisWasMade = metadata.getHowThisWasMade();
         channelId = metadata.getChannelId();
         nextMediaItem = findNextVideo(metadata);
         shuffleMediaItem = metadata.getShuffleVideo();
         playlistInfo = metadata.getPlaylistInfo();
         isSubscribed = metadata.isSubscribed();
         likeCount = metadata.getLikeCount();
-        dislikeCount = metadata.getDislikeCount();
         commentCount = metadata.getCommentCount();
         subscriberCount = metadata.getSubscriberCount();
         notificationStates = metadata.getNotificationStates();
@@ -986,7 +1039,9 @@ public final class Video {
             return;
         }
 
-        metadataTitle = formatInfo.getPlayabilityReason(); // null if has media formats
+        // The reason is the title only of what won't play: one that plays may still carry a reason, e.g. "OK" (SmartTube #6675)
+        boolean playable = formatInfo.containsMedia() && !formatInfo.isUnplayable();
+        metadataTitle = playable ? null : formatInfo.getPlayabilityReason();
 
         isLive = formatInfo.isLive();
         if (isLive) {
@@ -1038,6 +1093,7 @@ public final class Video {
         video.percentWatched = percentWatched;
         video.cardImageUrl = cardImageUrl;
         video.fromQueue = fromQueue;
+        video.isQueued = isQueued;
         video.bgImageUrl = bgImageUrl;
         video.isLive = isLive;
         video.isUpcoming = isUpcoming;
@@ -1046,11 +1102,32 @@ public final class Video {
         video.shuffleMediaItem = shuffleMediaItem;
         video.durationMs = durationMs;
 
-        if (getGroup() != null) {
-            video.setGroup(getGroup().copy()); // Needed for proper multi row fragments sync (row id == group id)
+        VideoGroup group = getGroup(); // read once: a weak reference
+
+        if (group != null) {
+            video.setGroup(group.copy()); // Needed for proper multi row fragments sync (row id == group id)
         }
 
         return video;
+    }
+
+    /**
+     * The description, then YouTube's "How this was made" of it (e.g. "Made with AI", "Auto-dubbed"), as its own app shows them
+     * @return null or empty without either
+     */
+    public String getFullDescription() {
+        return joinDescription(description, howThisWasMade);
+    }
+
+    /**
+     * @param howThisWasMade YouTube's section of the description (see MediaItemMetadata.getHowThisWasMade) or null
+     */
+    public static String joinDescription(String description, String howThisWasMade) {
+        if (howThisWasMade == null || howThisWasMade.isEmpty()) {
+            return description;
+        }
+
+        return description == null || description.isEmpty() ? howThisWasMade : description + "\n\n" + howThisWasMade;
     }
 
     private MediaItem findNextVideo(MediaItemMetadata metadata) {
@@ -1068,6 +1145,10 @@ public final class Video {
                 List<MediaItem> mediaItems = suggestions.get(1).getMediaItems();
                 BlockedChannelData blockedChannelData = BlockedChannelData.instance(GlobalPreferences.context());
                 AiSListManager aiSListManager = AiSListManager.instance(GlobalPreferences.context());
+                AiLabelManager aiLabelManager = AiLabelManager.instance(GlobalPreferences.context());
+                FilterExclusionData exclusionData = FilterExclusionData.instance(GlobalPreferences.context());
+                boolean isLabelHidden =
+                        aiSListManager.isHiddenList(AiSListFilterData.LIST_YOUTUBE_LABEL, AiSListFilterData.SECTION_SUGGESTIONS);
                 nextVideo = Helpers.findFirst(mediaItems,
                         item -> {
                             // TV cards carry only the channel name: its handle was looked up with the suggestions (see HiddenVideoResolver)
@@ -1078,11 +1159,18 @@ public final class Video {
                                 return false;
                             }
 
+                            Video video = Video.from(item);
+
+                            // One YouTube labels as made with AI, where its list hides it from the suggestions (see VideoGroup)
+                            if (video != null && isLabelHidden && aiLabelManager.isLabelled(video.videoId)
+                                    && !exclusionData.isExcluded(FilterExclusionData.FILTER_AI_LABEL, video.channelId, video.getAuthor())) {
+                                return false;
+                            }
+
                             if (blockedChannelData.isEmpty()) {
                                 return item.getVideoId() != null;
                             }
 
-                            Video video = Video.from(item);
                             return video != null && video.videoId != null
                                     && !BlockedChannelManager.instance(GlobalPreferences.context()).isBlocked(video);
                         });

@@ -1,13 +1,190 @@
 {
   "package": {
     "downloadUrlList_arm64-v8a": [
-      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.80.3/ElectricEel_stable_32.80.3_arm64-v8a.apk"
+      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.99.1/ElectricEel_stable_32.99.1_arm64-v8a.apk",
+      "https://updates.electric-eel.org/releases/download/32.99.1/ElectricEel_stable_32.99.1_arm64-v8a.apk"
     ],
     "downloadUrlList_armeabi-v7a": [
-      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.80.3/ElectricEel_stable_32.80.3_armeabi-v7a.apk"
+      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.99.1/ElectricEel_stable_32.99.1_armeabi-v7a.apk",
+      "https://updates.electric-eel.org/releases/download/32.99.1/ElectricEel_stable_32.99.1_armeabi-v7a.apk"
     ],
     "downloadUrlList": [
-      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.80.3/ElectricEel_stable_32.80.3_armeabi-v7a.apk"
+      "https://github.com/cygnusx-1-org/electriceel/releases/download/32.99.1/ElectricEel_stable_32.99.1_armeabi-v7a.apk",
+      "https://updates.electric-eel.org/releases/download/32.99.1/ElectricEel_stable_32.99.1_armeabi-v7a.apk"
+    ]
+  },
+  "32.99.1": {
+    "versionCode": 2489,
+    "changelog": [
+      "Implemented Add Most replayed graph #230",
+      "Implemented Add SponsorBlock hook category and undo #231",
+      "Implemented Add Waiting screen for upcoming streams #232",
+      "Implemented Add 'Hide watched videos from Shorts section' option #234",
+      "Implemented Ambilight and Tunneled settings keep unchecking themselves #236",
+      "Implemented Some Android channel rows have blurry thunbmails #237",
+      "Implemented Make Only Audio in Settings play a true audio-only stream #241",
+      "Fixed MediaSession title is \"OK\" instead of the video title #242",
+      "Added Hide videos by duration and by view count to Hide content",
+      "Replaced the ANDROID_VR_PICO client with ANDROID_XR",
+      "Stopped settings from silently unchecking each other in titles, keys and proxy"
+    ]
+  },
+  "32.97.3": {
+    "versionCode": 2487,
+    "changelog": [
+      "Implemented make key mapping work for more devices? #161",
+      "Implemented Improve Developer Options overlay #222",
+      "Implemented Enhance the Android VR client #223",
+      "Implemented Add a way to take a screenshot, and publish it #224",
+      "Made the Google Drive sign-in per YouTube account"
+    ]
+  },
+  "32.97.2": {
+    "versionCode": 2487,
+    "changelog": [
+      "Implemented Add the videos/shorts toggle to Channels and Subscriptions #211",
+      "Implemented Check for updates on wake and hourly #212",
+      "Implemeneted Mark or hide videos based on YouTube's own AIness data #213",
+      "Fixed Couldn't get the pairing code #215",
+      "Implemented Full subscription list doesn’t show in recently watched order in the channels section like on Desktop and mobile #216",
+      "Implemented Double press down remote bring up ui #218",
+      "Implemented Improve the application's baseline profile #221"
+    ]
+  },
+  "32.97.1": {
+    "versionCode": 2487,
+    "changelog": [
+      "Updated to 32.97",
+      "Implemented Make cards marquee stoppage during dimming better #203",
+      "Implemented Enable multiple subtitles - original language and translated #204",
+      "Implemented Add \"Original\" to subtitle selection menu #205",
+      "Implemented Add \"Not Interested\" Functionality in Kids Section #206",
+      "Implemented More discreet way to use master password #207",
+      "Implemented Check free storage before installing an update #210"
+    ]
+  },
+  "32.80.9.5": {
+    "versionCode": 2461,
+    "changelog": [
+      "Merged Improve Auto Frame Rate and add seamless (QMS) frame rate support (PR #149)",
+      "Implemented Make Watched videos disappear instantly from the Home rows #193",
+      "Implemented Make everything instant hides #194",
+      "Implemented Add search to Channels and Subscriptions #195",
+      "Implemented Add search for Watch later #196",
+      "Implemented Add search for My videos #197",
+      "Implemented Change History and My videos from rows to a grid with a toggle #198",
+      "Implemented Add multiple connections to downloads that take more than 60s #199",
+      "Implemented Make the changelog per version instead of combined #200",
+      "Implemented High CPU usage and box overheating during playback (player screen keeps redrawing) #201",
+      "Fixed UI changed after login #202"
+    ]
+  },
+  "32.80.9.4": {
+    "versionCode": 2461,
+    "changelog": [
+      "Implemented Make a setting for the minimum allowed resolution for when having bandwidth problems #186",
+      "Implemented Add the ability to search for videos and shorts in history #187",
+      "Implemented Start a different connection in parallel for a stream that is beginning to stall #188"
+    ]
+  },
+  "32.80.9.3": {
+    "versionCode": 2461,
+    "changelog": [
+      "Implemented Jump to current position on live stream #135",
+      "Implemented Add the ability to search for videos and channel names within playlists #156",
+      "Implemented Format release notes better #181",
+      "Implemented Add a Hide Stations feature #182",
+      "Added a Key tester and Show key presses in Settings - System - General - Key mapping",
+      "Added a Merge playlist menu item that adds a device playlist's videos to a YouTube playlist"
+    ]
+  },
+  "32.80.9.2": {
+    "versionCode": 2461,
+    "changelog": [
+      "Implemented Give the Check for updates button a spinning indicator #170",
+      "Fixed Fix \"Release notes\" to work consistently #171",
+      "Implemented Make a Electric Blue Gradient theme the default for the Hybrid and Modern skins #172",
+      "Implemented Make VISIONOS the second client in the list #173",
+      "Implemented No subtitles for some videos with styled captions #174",
+      "Implemented Auto-hide seekbar and preview #177",
+      "Fixed Problem with hidden videos in Channels search #178",
+      "Implemented Make the microphone in the Hybrid and Modern skins throb when it is listening #180",
+      "Added a loading spinner to the Release notes button",
+      "Refused rewinds on DVR-off live streams instead of jumping to the live edge"
+    ]
+  },
+  "32.80.9.1": {
+    "versionCode": 2461,
+    "changelog": [
+      "Dithered modern gradient backgrounds and fixed their banding",
+      "Added hostnames to all networking error messages",
+      "Fixed [Bug] Arabic video titles scroll Left-to-Right (LTR) instead of Right-to-Left (RTL) on the browse screen #158",
+      "Implemented Change order of player buttons on the row #164",
+      "Fixed font colour does not change with the colour scheme in the themes #165",
+      "Fixed Up action glitch while playing in the Player with Hybrid/Modern skins #166",
+      "Implemented Add channel to sidebar from Playlists #167",
+      "Implemented \"Cards options\" and \"Cards style\" in \"User interface - General\" should be singular #168",
+      "Fixed WebVTT: skip exact duplicate cues #169"
+    ]
+  },
+  "32.80.9": {
+    "versionCode": 2461,
+    "changelog": [
+      "Implemented Improve Settings search to better handle multiple words #145",
+      "Fixed Sidebar > Channels can display wrong channel when collabs are present #147",
+      "Fixed Clicking something near the sidebar opens the section instead of clicking the thing on screen #154",
+      "Merged new colour schemes for Electric Eel(PR #143)",
+      "Added a Cloudflare update source and a preferred source choice in Updates",
+      "Added a toast for a poToken that can't connect, e.g. TLS failed ([www.google.com](http://www.google.com))"
+    ]
+  },
+  "32.80.8": {
+    "versionCode": 2461,
+    "changelog": [
+      "Fixed Fix link-start flapping #59",
+      "Implemented Allow Hide and Mark in different sections #85",
+      "Added Hide content > Subscribed channels to hide subscribed channels from Recommended and other sections",
+      "Implemented Playlists section defaults to alphabetical order without option to change it to recently added #121",
+      "Implemented Make \"Hide (local)\" not hide from playlists #126",
+      "Implemented Option to play Short as a normal video #133",
+      "Fixed Loop Shorts doesn't seem to do anything #134",
+      "Implemented (True) audio-only play #136"
+    ]
+  },
+  "32.80.7": {
+    "versionCode": 2461,
+    "changelog": [
+      "Refactored Settings in the Hybrid and Modern skins",
+      "Added a Restore SmartTube backup option",
+      "Implemented Ability to hide the top right corner clocks with the Player display in Settings and the Player #127",
+      "Implemented Switch individual checkboxes to toggles in Settings #128",
+      "Fixed Channel subscribe button doesn't reflect true subscribed state #129",
+      "Implemented Channel page improvements #130",
+      "Fixed Remove from Watch later don't work #131",
+      "Added the Hybrid (Classic player) skin (PR #132)"
+    ]
+  },
+  "32.80.6": {
+    "versionCode": 2461,
+    "changelog": [
+      "Added the Settings search with history, and fixed the mic and search keyboard"
+    ]
+  },
+  "32.80.5": {
+    "versionCode": 2461,
+    "changelog": [
+      "Implemented Create a way to sync settings across devices #65",
+      "Implemented Don't hide watched videos in channels #118",
+      "Implemented Add a hide watched videos quick toggle option #119"
+    ]
+  },
+  "32.80.4": {
+    "versionCode": 2461,
+    "changelog": [
+      "Implemented Add an option to sort \"add video to playlist\" context menu order to last added like on YouTube #90",
+      "Implemented Hide HDR (+hdr) video presets and video formats when using the Nvidia Shield #96",
+      "Implemented Add video comment count #102",
+      "Fixed Card preview option keeps playing when leaving app #113"
     ]
   },
   "32.80.3": {

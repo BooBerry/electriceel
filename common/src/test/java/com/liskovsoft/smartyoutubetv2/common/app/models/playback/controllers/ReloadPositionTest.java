@@ -1,6 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers;
 
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.listener.PlayerEventListener;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoStateService;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoStateService.State;
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
@@ -14,6 +15,7 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 
+import java.io.IOException;
 import java.lang.reflect.Proxy;
 
 import static org.junit.Assert.assertEquals;
@@ -82,6 +84,44 @@ public class ReloadPositionTest {
         assertEquals(0, controller.player.positionMs);
     }
 
+    /**
+     * EMSTDCVP #1: played 3 min, sent back to 0:00 by the user and paused there, and the network reload restored 2:54.4, the place saved
+     * before the seek. Once it played, an error saves where it is, the start too.
+     */
+    @Test
+    public void anErrorAfterItPlayedSavesTheStartTheUserWentBackTo() {
+        Video video = video();
+        TestStateController controller = new TestStateController();
+        controller.open(video);
+        controller.player.hasMedia = true;
+        controller.onPlay();
+        getStateService().save(new State(video, 174_400, DURATION_MS, 1.0f));
+        controller.player.positionMs = 0;
+
+        controller.onEngineError(PlayerEventListener.ERROR_TYPE_SOURCE, PlayerEventListener.RENDERER_INDEX_UNKNOWN,
+                new IOException("Unable to connect"));
+
+        assertEquals(0, getStateService().getByVideoId(VIDEO_ID).positionMs);
+    }
+
+    /**
+     * A start's error before it played keeps the resume point, as before
+     */
+    @Test
+    public void anErrorOfAStartAtZeroKeepsTheResumePoint() {
+        Video video = video();
+        TestStateController controller = new TestStateController();
+        controller.open(video);
+        controller.player.hasMedia = true;
+        getStateService().save(new State(video, 174_400, DURATION_MS, 1.0f));
+        controller.player.positionMs = 0;
+
+        controller.onEngineError(PlayerEventListener.ERROR_TYPE_SOURCE, PlayerEventListener.RENDERER_INDEX_UNKNOWN,
+                new IOException("Unable to connect"));
+
+        assertEquals(174_400, getStateService().getByVideoId(VIDEO_ID).positionMs);
+    }
+
     private static Video video() {
         Video video = new Video();
         video.videoId = VIDEO_ID;
@@ -135,6 +175,10 @@ public class ReloadPositionTest {
      */
     private static class RecordingPlayer {
         private long positionMs;
+        /**
+         * Its stream is loaded (see PlaybackView#containsMedia): a position is saved
+         */
+        private boolean hasMedia;
         private final PlaybackView view = (PlaybackView) Proxy.newProxyInstance(PlaybackView.class.getClassLoader(),
                 new Class<?>[]{PlaybackView.class}, (proxy, method, args) -> {
                     switch (method.getName()) {
@@ -146,6 +190,8 @@ public class ReloadPositionTest {
                             return positionMs;
                         case "getDurationMs":
                             return DURATION_MS;
+                        case "containsMedia":
+                            return hasMedia;
                     }
 
                     Class<?> type = method.getReturnType();

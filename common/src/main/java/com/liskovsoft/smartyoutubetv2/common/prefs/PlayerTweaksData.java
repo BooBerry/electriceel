@@ -10,6 +10,10 @@ import com.liskovsoft.sharedutils.prefs.GlobalPreferences;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs.ProfileChangeListener;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.youtubeapi.service.internal.MediaServiceData;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 public class PlayerTweaksData implements ProfileChangeListener {
@@ -50,6 +54,21 @@ public class PlayerTweaksData implements ProfileChangeListener {
     // NOTE: 1 << 30 marks the old format (see updateDefaultValues). 1 << 3 may still be on in the old values. 1 << 31 is the sign. So
     // the buttons after 1 << 29 are in the second field, from 1L << 32 (see PLAYER_BUTTONS2_DATA).
     public static final long PLAYER_BUTTON_VIDEO_LINKS = 1L << 32;
+    /**
+     * Turns the auto-hide of the top right corner clocks on or off for the video playing (see PlayerUIController). Turned on and
+     * off in Time options too, not on by default. Shown only while one of the corner clocks is.
+     */
+    public static final long PLAYER_BUTTON_CLOCKS = 1L << 33;
+    /**
+     * Turns the video track off and on (see PlayerUIController#applyAudioOnly): its formats aren't downloaded while it's off. Not on by
+     * default, but shown while the video is off (see VideoPlayerGlue#isButtonShown).
+     */
+    public static final long PLAYER_BUTTON_AUDIO_ONLY = 1L << 34;
+    /**
+     * Picks SABR or DASH for the video playing, the one it plays with checked (see HQDialogController#onStreamTypeClicked,
+     * VideoLoaderController#pickStreamType). Not on by default.
+     */
+    public static final long PLAYER_BUTTON_STREAM_TYPE = 1L << 35;
     public static final long PLAYER_BUTTON_DEFAULT = PLAYER_BUTTON_SEARCH | PLAYER_BUTTON_PIP | PLAYER_BUTTON_SCREEN_DIMMING | PLAYER_BUTTON_VIDEO_SPEED |
             PLAYER_BUTTON_VIDEO_STATS | PLAYER_BUTTON_OPEN_CHANNEL | PLAYER_BUTTON_SUBTITLES | PLAYER_BUTTON_SUBSCRIBE |
             PLAYER_BUTTON_LIKE | PLAYER_BUTTON_DISLIKE | PLAYER_BUTTON_ADD_TO_PLAYLIST | PLAYER_BUTTON_PLAY_PAUSE |
@@ -75,6 +94,16 @@ public class PlayerTweaksData implements ProfileChangeListener {
      * before the second field reads that one as an int.
      */
     static final String PLAYER_BUTTONS2_ADDED_DATA = "player_buttons2_added_data";
+    /**
+     * The order of the buttons of each player, at its index (see {@link PlayerButtons#PLAYER_CLASSIC}): empty while it was never
+     * changed
+     */
+    static final String PLAYER_BUTTONS_ORDER_DATA = "player_buttons_order_data";
+    /**
+     * The engine picked before Use Web Proxy switched the player to OkHttp (see #getEngineBeforeProxy). Not in
+     * {@link #VIDEO_PLAYER_TWEAKS_DATA}: SmartTube adds its values at the end of that one.
+     */
+    static final String ENGINE_BEFORE_PROXY_DATA = "engine_before_proxy_data";
     public static final int DNS_TYPE_SYSTEM = GlobalPreferences.DNS_TYPE_SYSTEM;
     public static final int DNS_TYPE_IPV4 = GlobalPreferences.DNS_TYPE_IPV4;
     public static final int DNS_TYPE_GOOGLE = GlobalPreferences.DNS_TYPE_GOOGLE;
@@ -106,6 +135,11 @@ public class PlayerTweaksData implements ProfileChangeListener {
      * The second field of the buttons (see {@link #PLAYER_BUTTONS2_DATA}), shifted down by 32
      */
     private int mPlayerButtons2;
+    /**
+     * The buttons of each player in order, all of them (see {@link PlayerButtons#getButtons}). Empty for a player whose order was
+     * never changed: it has its default one.
+     */
+    private final List<List<Long>> mPlayerButtonsOrder = new ArrayList<>();
     private boolean mIsAltPresetsEnabled;
     private boolean mIsRememberPositionOfShortVideosEnabled;
     private boolean mIsRememberPositionOfLiveVideosEnabled;
@@ -341,6 +375,115 @@ public class PlayerTweaksData implements ProfileChangeListener {
         return (first & 0xFFFFFFFFL) | ((long) second << 32);
     }
 
+    /**
+     * All the buttons of the player in their order, the ones off too. Each row of the player shows its buttons in this order (see
+     * {@link PlayerButtons#getRows}).
+     *
+     * @param player {@link PlayerButtons#PLAYER_CLASSIC} or {@link PlayerButtons#PLAYER_MODERN}
+     */
+    public List<Long> getPlayerButtonsOrder(int player) {
+        List<Long> order = mPlayerButtonsOrder.get(player);
+        return Collections.unmodifiableList(order.isEmpty() ? PlayerButtons.getButtons(player) : order);
+    }
+
+    /**
+     * @param row e.g. {@link PlayerButtons#CLASSIC_TOP_ROW}
+     * @return false while the buttons of the row are in their default order
+     */
+    public boolean isPlayerButtonsRowReordered(int player, int row) {
+        List<Long> rowButtons = PlayerButtons.getRows(player).get(row).buttons;
+        List<Long> ordered = new ArrayList<>();
+
+        for (Long button : getPlayerButtonsOrder(player)) {
+            if (rowButtons.contains(button)) {
+                ordered.add(button);
+            }
+        }
+
+        return !ordered.equals(rowButtons);
+    }
+
+    /**
+     * Buttons of the player in a new order, e.g. the ones on of a row: they take the places they had between them, the others stay
+     * where they are. Left as they are when one isn't a button of the player or one is there twice.
+     */
+    public void setPlayerButtonsOrder(int player, List<Long> buttons) {
+        List<Long> order = getPlayerButtonsOrder(player);
+
+        if (buttons == null || !order.containsAll(buttons) || new HashSet<>(buttons).size() != buttons.size()) {
+            return;
+        }
+
+        List<Long> result = new ArrayList<>(order);
+        int next = 0;
+
+        for (int i = 0; i < result.size(); i++) {
+            if (buttons.contains(result.get(i))) {
+                result.set(i, buttons.get(next++));
+            }
+        }
+
+        // Unchanged: a player never put in order keeps following the default one
+        if (result.equals(order)) {
+            return;
+        }
+
+        mPlayerButtonsOrder.set(player, result);
+        persistData();
+    }
+
+    private void restorePlayerButtonsOrder() {
+        String[] split = Helpers.splitData(mPrefs.getProfileData(PLAYER_BUTTONS_ORDER_DATA));
+
+        mPlayerButtonsOrder.clear();
+
+        for (int player = 0; player < PlayerButtons.PLAYER_COUNT; player++) {
+            mPlayerButtonsOrder.add(withNewButtons(Helpers.parseLongList(split, player), PlayerButtons.getButtons(player)));
+        }
+    }
+
+    /**
+     * The saved order of a player's buttons with the ones that came after it was saved, each after the one it follows by default
+     * (first when it's the first). Empty when there's none saved.
+     */
+    private static List<Long> withNewButtons(List<Long> saved, List<Long> defaultOrder) {
+        List<Long> result = new ArrayList<>();
+
+        for (Long button : saved) {
+            if (defaultOrder.contains(button) && !result.contains(button)) {
+                result.add(button);
+            }
+        }
+
+        if (result.isEmpty()) {
+            return result;
+        }
+
+        for (int i = 0; i < defaultOrder.size(); i++) {
+            Long button = defaultOrder.get(i);
+
+            // The one before it by default is there already: saved, or added just before
+            if (!result.contains(button)) {
+                result.add(i > 0 ? result.indexOf(defaultOrder.get(i - 1)) + 1 : 0, button);
+            }
+        }
+
+        return result;
+    }
+
+    /**
+     * Each player's order, at its index. An empty one is saved as a space (see Helpers.merge), so the next stays at its index.
+     */
+    private String mergePlayerButtonsOrder() {
+        Object[] orders = new Object[PlayerButtons.PLAYER_COUNT];
+
+        for (int player = 0; player < PlayerButtons.PLAYER_COUNT; player++) {
+            orders[player] = Helpers.mergeList(mPlayerButtonsOrder.get(player));
+        }
+
+        return Helpers.mergeData(orders);
+    }
+
     public int getPlayerDataSource() {
         return mPlayerDataSource;
     }
@@ -348,6 +491,21 @@ public class PlayerTweaksData implements ProfileChangeListener {
     public void setPlayerDataSource(int dataSource) {
         mPlayerDataSource = dataSource;
         persistData();
+    }
+
+    /**
+     * The engine picked before Use Web Proxy switched the player to OkHttp, the only one a proxy with a login works over: given back
+     * when it's turned off (see GeneralSettingsPresenter#appendProxyManager). -1 when none is kept, e.g. it was on before this was.
+     */
+    public int getEngineBeforeProxy() {
+        return Helpers.parseInt(mPrefs.getProfileData(ENGINE_BEFORE_PROXY_DATA), -1);
+    }
+
+    /**
+     * @param dataSource -1 for none
+     */
+    public void setEngineBeforeProxy(int dataSource) {
+        mPrefs.setProfileData(ENGINE_BEFORE_PROXY_DATA, dataSource < 0 ? "" : String.valueOf(dataSource));
     }
 
     public boolean isAltPresetsEnabled() {
@@ -636,8 +794,14 @@ public class PlayerTweaksData implements ProfileChangeListener {
         return mIsQuickSkipShortsEnabled;
     }
 
+    /**
+     * On, it turns off the Shorts' up and down: off, it leaves them. The key remapping list unchecks a row as another one is checked
+     * (see GeneralSettingsPresenter#appendKeyRemappingCategory): turned off then, it turned off those too, unseen.
+     */
     public void setQuickSkipShortsEnabled(boolean enable) {
-        resetSkipShortsSettings();
+        if (enable) {
+            resetSkipShortsSettings();
+        }
         mIsQuickSkipShortsEnabled = enable;
         persistData();
     }
@@ -646,8 +810,13 @@ public class PlayerTweaksData implements ProfileChangeListener {
         return mIsQuickSkipShortsAltEnabled;
     }
 
+    /**
+     * As {@link #setQuickSkipShortsEnabled}: on, it turns off the Shorts' left and right
+     */
     public void setQuickSkipShortsAltEnabled(boolean enable) {
-        resetSkipShortsSettings();
+        if (enable) {
+            resetSkipShortsSettings();
+        }
         mIsQuickSkipShortsAltEnabled = enable;
         persistData();
     }
@@ -661,8 +830,13 @@ public class PlayerTweaksData implements ProfileChangeListener {
         return mIsQuickSkipVideosEnabled;
     }
 
+    /**
+     * As {@link #setQuickSkipShortsEnabled}: on, it turns off the videos' up and down
+     */
     public void setQuickSkipVideosEnabled(boolean enable) {
-        resetQuickSkipVideosSettings();
+        if (enable) {
+            resetQuickSkipVideosSettings();
+        }
         mIsQuickSkipVideosEnabled = enable;
         persistData();
     }
@@ -671,9 +845,12 @@ public class PlayerTweaksData implements ProfileChangeListener {
         return mIsQuickSkipVideosAltEnabled;
     }
 
+    /**
+     * As {@link #setQuickSkipShortsEnabled}: on, it turns off the videos' left and right, and the next chapter
+     */
     public void setQuickSkipVideosAltEnabled(boolean enable) {
-        resetQuickSkipVideosSettings();
         if (enable) {
+            resetQuickSkipVideosSettings();
             mIsQuickSkipChaptersEnabled = false; // up skips to the next chapter with it
         }
         mIsQuickSkipVideosAltEnabled = enable;
@@ -688,8 +865,8 @@ public class PlayerTweaksData implements ProfileChangeListener {
     }
 
     /**
-     * Only turning it on turns off the other one: the settings list still shows that one checked, unchecking it (or this one)
-     * doesn't turn off the one turned on instead
+     * Only turning it on turns off the other one: the key remapping list unchecks that one too (see
+     * GeneralSettingsPresenter#appendKeyRemappingCategory)
      */
     public void setQuickSkipChaptersEnabled(boolean enable) {
         if (enable) {
@@ -897,6 +1074,8 @@ public class PlayerTweaksData implements ProfileChangeListener {
 
         mPlayerButtons2 = Helpers.parseInt(Helpers.splitData(mPrefs.getProfileData(PLAYER_BUTTONS2_DATA)), 0,
                 (int) (PLAYER_BUTTON_DEFAULT >>> 32));
+        // Before anything is saved (addNewDefaultButtons): saving saves it too
+        restorePlayerButtonsOrder();
 
         updateDefaultValues();
         addNewDefaultButtons();
@@ -929,6 +1108,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
                 null, mIsQuickSkipChaptersEnabled
                 ));
         mPrefs.setProfileData(PLAYER_BUTTONS2_DATA, Helpers.mergeData(mPlayerButtons2));
+        mPrefs.setProfileData(PLAYER_BUTTONS_ORDER_DATA, mergePlayerButtonsOrder());
     }
 
     private void updateDefaultValues() {
@@ -984,7 +1164,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
 
     @Override
     public void onProfileDataSynced(Set<String> keys) {
-        if (keys.contains(VIDEO_PLAYER_TWEAKS_DATA) || keys.contains(PLAYER_BUTTONS2_DATA)) {
+        if (keys.contains(VIDEO_PLAYER_TWEAKS_DATA) || keys.contains(PLAYER_BUTTONS2_DATA) || keys.contains(PLAYER_BUTTONS_ORDER_DATA)) {
             onProfileChanged();
         }
     }

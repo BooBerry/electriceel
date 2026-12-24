@@ -44,8 +44,10 @@ public class IntentExtractor {
     private static final String RECOMMENDED_URL = "https://www.youtube.com/tv#/zylon-surface?c=default"; // last 'resume' param isn't parsed by intent and should be removed
     private static final String MY_VIDEOS_URL = "https://www.youtube.com/tv#/zylon-surface?c=FEmy_videos"; // last 'resume' param isn't parsed by intent and should be removed
     private static final String PLAYLIST_KEY = "list";
-    private static final String VND_SCHEME = "vnd.youtube"; // vnd.youtube://8kKDjRmHp0g
+    private static final String VND_SCHEME = "vnd.youtube"; // vnd.youtube://8kKDjRmHp0g or vnd.youtube:8kKDjRmHp0g (see extractUri)
     private static final String ACTIVATE_PATH_SEGMENT = "activate";
+    private static final String GOOGLE_ACCOUNTS_HOST = "accounts.google.com";
+    private static final String DEVICE_PATH_SEGMENT = "device"; // https://accounts.google.com/device?user_code=<code>
     private static final Pattern timePattern = Pattern.compile("(\\d+)([A-Za-z]{0,2})");
     private static final Pattern voiceQueryPattern = Pattern.compile(":\\{\"query\":\"([^\"]*)\"");
 
@@ -61,7 +63,12 @@ public class IntentExtractor {
         }
 
         // Don't Uri directly or you might get UnsupportedOperationException on some urls.
-        UrlQueryString parser = UrlQueryStringFactory.parse(uri);
+        UrlQueryString parser = parseQuery(uri);
+
+        if (parser == null) {
+            return null;
+        }
+
         String videoId = parser.get(VIDEO_ID_KEY);
 
         if (videoId == null) {
@@ -72,9 +79,7 @@ public class IntentExtractor {
                 // temp solution: use one video from the list
                 videoId = idList.split(",")[0];
             } else if (VND_SCHEME.equals(uri.getScheme())) {
-                // vnd.youtube://8kKDjRmHp0g has it as the host. vnd.youtube:8kKDjRmHp0g, the form most apps send, has no host: it's all
-                // the part after the scheme, up to a query of its own (which an opaque Uri doesn't parse).
-                videoId = uri.getHost() != null ? uri.getHost() : uri.getSchemeSpecificPart().split("[?&]", 2)[0];
+                videoId = uri.getHost();
             } else {
                 // Suppose that link type is https://youtu.be/lBeMDqcWTG8
                 videoId = uri.getLastPathSegment();
@@ -164,7 +169,11 @@ public class IntentExtractor {
         // https://youtube.com/channel/BLABLA/video
         // Don't Uri directly or you might get UnsupportedOperationException on some urls.
         Uri url = extractUri(intent);
-        UrlQueryString parser = UrlQueryStringFactory.parse(url);
+        UrlQueryString parser = parseQuery(url);
+
+        if (parser == null) {
+            return null;
+        }
 
         // https://youtube.com/channel/UCIy_mMwdwbC6GkRSm6gqo6Q
         String channelId = parser.get(CHANNEL_KEY);
@@ -191,10 +200,31 @@ public class IntentExtractor {
 
             if (Helpers.startsWith(lastPathSegment, "@")) {
                 channelId = lastPathSegment;
+            } else if (!isValid(lastPathSegment) && parser.get(VIDEO_ID_KEY) == null) {
+                // A tab of the channel: https://www.youtube.com/@LofiGirl/live, .../videos, .../streams. Not a video of it
+                // (https://www.youtube.com/@LofiGirl/shorts/<video id>), which the video's processor opens.
+                channelId = findHandleSegment(url);
             }
         }
 
         return channelId;
+    }
+
+    @Nullable
+    private static String findHandleSegment(Uri url) {
+        List<String> segments = url.getPathSegments();
+
+        if (segments == null) {
+            return null;
+        }
+
+        for (String segment : segments) {
+            if (segment != null && segment.length() > 1 && segment.startsWith("@")) {
+                return segment;
+            }
+        }
+
+        return null;
     }
 
     /**
@@ -205,22 +235,45 @@ public class IntentExtractor {
             return null;
         }
 
-        UrlQueryString parser = UrlQueryStringFactory.parse(extractUri(intent));
+        UrlQueryString parser = parseQuery(extractUri(intent));
 
-        return parser.get(PLAYLIST_KEY);
+        return parser != null ? parser.get(PLAYLIST_KEY) : null;
     }
 
     /**
-     * A page to sign in a device with its code: the activation page (https://yt.be/activate, youtube.com/tv/activate), or the app's
-     * own sign-in QR code, https://youtube.com/qr/activate/&lt;code&gt; (see YTSignInPresenter). Not a video: its code, e.g.
-     * NWF-WSH-NVF, is 11 characters, and was played as one (4Z0TV6X2 #1, #2).
+     * FIX: the link's parameters, null when they can't be decoded. Text that is no link is decoded as a query, and a % in it that
+     * isn't an escape (shared text like "100% true") threw IllegalArgumentException (URLDecoder: Illegal hex characters in escape
+     * (%) pattern). Only the search's and the channel's processors stood it (see SplashPresenter): the playlist's one, next,
+     * crashed the app as it started.
+     */
+    @Nullable
+    private static UrlQueryString parseQuery(@Nullable Uri uri) {
+        try {
+            return UrlQueryStringFactory.parse(uri);
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
+    }
+
+    /**
+     * A page to sign in a device with its code: the activation page (https://yt.be/activate, youtube.com/tv/activate), the app's
+     * own sign-in QR code, https://accounts.google.com/device?enable_delegation=1&amp;user_code=&lt;code&gt; (see YTSignInPresenter),
+     * or the one it showed before, https://youtube.com/qr/activate/&lt;code&gt;. Not a video: its code, e.g. NWF-WSH-NVF, is 11
+     * characters, and was played as one (4Z0TV6X2 #1, #2).
      */
     public static boolean isSignInUrl(Intent intent) {
         return !isEmptyIntent(intent) && isSignInUri(extractUri(intent));
     }
 
     private static boolean isSignInUri(@Nullable Uri uri) {
-        return uri != null && uri.getPathSegments() != null && uri.getPathSegments().contains(ACTIVATE_PATH_SEGMENT);
+        if (uri == null) {
+            return false;
+        }
+
+        List<String> segments = uri.getPathSegments();
+
+        return segments != null && (segments.contains(ACTIVATE_PATH_SEGMENT)
+                || (GOOGLE_ACCOUNTS_HOST.equalsIgnoreCase(uri.getHost()) && segments.contains(DEVICE_PATH_SEGMENT)));
     }
 
     private static boolean isValid(String videoId) {
@@ -307,7 +360,12 @@ public class IntentExtractor {
             return -1;
         }
 
-        UrlQueryString parser = UrlQueryStringFactory.parse(extractUri(intent));
+        UrlQueryString parser = parseQuery(extractUri(intent));
+
+        if (parser == null) {
+            return -1;
+        }
+
         String time = parser.get(VIDEO_TIME_KEY);
 
         List<String> matches = Helpers.findAll(time, timePattern);
@@ -353,9 +411,24 @@ public class IntentExtractor {
             return null;
         }
 
-        return intent.getData() != null ? intent.getData() :
+        Uri uri = intent.getData() != null ? intent.getData() :
                 intent.getStringExtra(Intent.EXTRA_TEXT) != null ?
                         Uri.parse(intent.getStringExtra(Intent.EXTRA_TEXT)) : null;
+
+        // vnd.youtube:8kKDjRmHp0g, the form other apps hand YouTube's videos over in (e.g. trailers), has no host. Read as
+        // vnd.youtube://8kKDjRmHp0g, its id is the host and its time (?t=) the query, as with that form.
+        if (uri != null && VND_SCHEME.equals(uri.getScheme()) && uri.isOpaque()) {
+            String link = uri.getEncodedSchemeSpecificPart();
+
+            // Some add the parameters with no ?: vnd.youtube:8kKDjRmHp0g&t=30
+            if (!link.contains("?")) {
+                link = link.replaceFirst("&", "?");
+            }
+
+            uri = Uri.parse(VND_SCHEME + "://" + link);
+        }
+
+        return uri;
     }
 
     private static long parseTimeStr(String time) {

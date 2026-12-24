@@ -575,8 +575,9 @@ public class BrowseSupportFragment extends BaseSupportFragment {
             if (position < 0) {
                 position = 0;
             } else if (position >= adapter.size()) {
-                throw new IllegalArgumentException(
-                        String.format("Invalid position %d requested", position));
+                // MOD: the last row, not a crash. A selection posted (see SetSelectionRunnable) runs after the rows changed: the app
+                // asked for a row that was there, and fewer were left by then (electriceel MZX5291X #65: "Invalid position 3").
+                position = adapter.size() - 1;
             }
             item = adapter.get(position);
         }
@@ -1535,6 +1536,11 @@ public class BrowseSupportFragment extends BaseSupportFragment {
     void setSelection(int position, boolean smooth) {
         if (position == NO_POSITION) {
             return;
+        }
+
+        // MOD: posted, it may run after the rows changed (see createMainFragment): the last row, for the headers and the rows too
+        if (mAdapter != null && mAdapter.size() > 0 && position >= mAdapter.size()) {
+            position = mAdapter.size() - 1;
         }
 
         mSelectedPosition = position;

@@ -7,6 +7,7 @@ import com.liskovsoft.mediaserviceinterfaces.ServiceManager;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.AccountSelectionPresenter;
+import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
 
 import io.reactivex.disposables.Disposable;
@@ -14,7 +15,9 @@ import io.reactivex.disposables.Disposable;
 public class YTSignInPresenter extends SignInPresenter {
     private static final String TAG = YTSignInPresenter.class.getSimpleName();
     public static final String SIGN_IN_URL = "https://yt.be/activate"; // 18+, no search history
-    private static final String QR_SIGN_IN_URL = "https://youtube.com/qr/activate/";
+    // Google's device page with the code filled in. https://youtube.com/qr/activate/<code> ends there too, after four redirects
+    // through youtube.com, and a phone whose DNS blocks youtube.com never got past the first.
+    private static final String QR_SIGN_IN_URL = "https://accounts.google.com/device?enable_delegation=1&user_code=";
     //private static final String SIGN_IN_URL = "https://youtube.com/tv/activate"; // 18+, no search history
     //private static final String SIGN_IN_URL = "https://youtube.com/activate"; // age restricted, supports search history
     @SuppressLint("StaticFieldLeak")
@@ -70,7 +73,7 @@ public class YTSignInPresenter extends SignInPresenter {
                         error -> {
                             Log.e(TAG, "Sign in error: %s", error.getMessage());
                             if (getView() != null) {
-                                getView().showCode(error.getMessage(), "");
+                                getView().showCode(ErrorMessages.describe(error), "");
                             }
                         },
                         () -> {

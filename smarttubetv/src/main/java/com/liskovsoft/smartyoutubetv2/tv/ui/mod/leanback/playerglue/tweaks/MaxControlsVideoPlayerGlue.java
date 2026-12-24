@@ -12,11 +12,14 @@ import androidx.leanback.widget.RowPresenter;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.LiveEdge;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.SeekBarHeatmap;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.SeekBarSegment;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.controller.PlayerView;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.framedrops.PlaybackBaseControlGlue;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.framedrops.PlaybackTransportControlGlue;
+import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks.PlaybackTransportRowPresenter.LiveClickListener;
+import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks.PlaybackTransportRowPresenter.SeekUiListener;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks.PlaybackTransportRowPresenter.TopEdgeFocusListener;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks.PlaybackTransportRowPresenter.ViewHolder;
 
@@ -24,12 +27,16 @@ import java.lang.ref.WeakReference;
 import java.util.List;
 
 public abstract class MaxControlsVideoPlayerGlue<T extends PlayerAdapter>
-        extends PlaybackTransportControlGlue<T> implements TopEdgeFocusListener, PlayerView {
+        extends PlaybackTransportControlGlue<T> implements TopEdgeFocusListener, SeekUiListener, LiveClickListener, PlayerView {
     private static final long PAUSED_LIVE_STATE_UPDATE_MS = 1_000;
     private final Runnable mPausedLiveStateUpdater = this::updatePausedLiveState;
     private String mQualityInfo;
     private Video mVideo;
     private long mFramePositionMs = -1;
+    /**
+     * Kept for the controls row made later (e.g. the player opened again, see onBindRowViewHolder)
+     */
+    private SeekBarHeatmap mHeatmap;
     private WeakReference<PlaybackTransportRowPresenter.ViewHolder> mTransportViewHolder;
     private WeakReference<AbstractDetailsDescriptionPresenter.ViewHolder> mDescriptionViewHolder;
 
@@ -98,10 +105,13 @@ public abstract class MaxControlsVideoPlayerGlue<T extends PlayerAdapter>
                 mTransportViewHolder = new WeakReference<>(viewHolder);
 
                 viewHolder.setTopEdgeFocusListener(MaxControlsVideoPlayerGlue.this);
+                viewHolder.setSeekUiListener(MaxControlsVideoPlayerGlue.this);
+                viewHolder.setLiveClickListener(MaxControlsVideoPlayerGlue.this);
                 viewHolder.setQualityInfo(mQualityInfo);
                 viewHolder.setDateVisibility(isControlsVisible());
                 viewHolder.setPlayerPlaying(isPlaying());
                 viewHolder.setLiveState(getLiveState());
+                viewHolder.setSeekBarHeatmap(mHeatmap);
                 // Don't uncomment
                 // Reset to defaults
                 //viewHolder.setSeekPreviewTitle(null);
@@ -223,6 +233,14 @@ public abstract class MaxControlsVideoPlayerGlue<T extends PlayerAdapter>
         }
     }
 
+    public void setSeekBarHeatmap(SeekBarHeatmap heatmap) {
+        mHeatmap = heatmap;
+
+        if (getTransportViewHolder() != null) {
+            getTransportViewHolder().setSeekBarHeatmap(heatmap);
+        }
+    }
+
     private void updateLiveEndingTime() {
         if (mVideo == null) {
             return;
@@ -305,9 +323,23 @@ public abstract class MaxControlsVideoPlayerGlue<T extends PlayerAdapter>
         return mTransportViewHolder != null ? mTransportViewHolder.get() : null;
     }
 
+    /**
+     * The seek bar and its preview alone: the rest of the controls left while the arrows seek (see ViewHolder#isSeekUiShown)
+     */
+    public boolean isSeekUiShown() {
+        ViewHolder viewHolder = getTransportViewHolder();
+        return viewHolder != null && viewHolder.isSeekUiShown();
+    }
+
     private AbstractDetailsDescriptionPresenter.ViewHolder getDescriptionViewHolder() {
         return mDescriptionViewHolder != null ? mDescriptionViewHolder.get() : null;
     }
 
     public abstract void onTopEdgeFocused();
+
+    @Override
+    public abstract void onSeekUiChanged();
+
+    @Override
+    public abstract void onLiveClicked();
 }

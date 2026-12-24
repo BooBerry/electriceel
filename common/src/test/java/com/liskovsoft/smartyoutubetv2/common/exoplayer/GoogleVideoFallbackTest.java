@@ -49,7 +49,37 @@ public class GoogleVideoFallbackTest {
         assertEquals(GIVEN, requested[1]);
         assertEquals(FALLBACK, requested[2]);
         assertEquals(REDIRECTOR, requested[3]);
-        assertEquals(REDIRECTOR, mFallback.resolve(GIVEN, GET)); // the last resort is kept
+        // N3DNK9GZ #6: the redirector resolved to localhost and was refused 5 times over 46 s. Failing too, it gives the given host back,
+        // its network left or not.
+        assertEquals(GIVEN, mFallback.resolve(GIVEN, GET));
+        assertTrue(GoogleVideoHosts.isNetworkFailed(GIVEN));
+
+        mFallback.onHostFailure(GIVEN, QUICK, GET);
+        mFallback.onHostFailure(GIVEN, QUICK, GET);
+        assertEquals(FALLBACK, mFallback.resolve(GIVEN, GET));
+    }
+
+    /**
+     * C07Y4AGE #4, #6: the request asked for again went to the host the first hung on. It goes one host further on, and its next
+     * requests of the same media stay there; nothing is marked failed for it.
+     */
+    @Test
+    public void aRequestAskedForAgainGoesOneHostFurtherOn() {
+        assertEquals(FALLBACK, mFallback.resolveNext(GIVEN, GET));
+        assertEquals(FALLBACK, mFallback.resolve(GIVEN, GET));
+        assertFalse(GoogleVideoHosts.isNetworkFailed(GIVEN));
+    }
+
+    /**
+     * C07Y4AGE #4: the given network had failed before, the first request went to the fallback host and hung there: the one asked
+     * for again goes to the redirector (a GET), or stays where it is with no host further on (a POST)
+     */
+    @Test
+    public void aRequestAskedForAgainAfterTheFallbackHostGoesToTheRedirector() {
+        GoogleVideoHosts.markNetworkFailed(GIVEN);
+
+        assertEquals(REDIRECTOR, mFallback.resolveNext(GIVEN, GET));
+        assertEquals(FALLBACK, new GoogleVideoFallback().resolveNext(GIVEN, POST));
     }
 
     @Test

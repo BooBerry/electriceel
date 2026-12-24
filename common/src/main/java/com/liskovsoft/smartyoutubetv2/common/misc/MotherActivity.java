@@ -12,9 +12,14 @@ import android.os.Build.VERSION;
 import android.os.Bundle;
 import android.util.DisplayMetrics;
 import android.view.KeyCharacterMap.UnavailableException;
+import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewGroup;
+import android.view.Window;
+import android.widget.FrameLayout;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -27,6 +32,7 @@ import com.liskovsoft.sharedutils.locale.LocaleUpdater;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.AppUpdatePresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.ViewManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs.ProfileChangeListener;
@@ -34,6 +40,8 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
+import com.liskovsoft.smartyoutubetv2.common.screenshots.ScreenshotWindowCallback;
+import com.liskovsoft.smartyoutubetv2.common.screenshots.Screenshots;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.youtubeapi.service.internal.MediaServiceData;
 import com.r0adkll.slidr.Slidr;
@@ -55,9 +63,15 @@ public class MotherActivity extends FragmentActivity {
     private static DisplayMetrics sCachedDisplayMetrics;
     protected static boolean sIsInPipMode;
     private ScreensaverManager mScreensaverManager;
+    // Show key presses (see updateKeyTrace)
+    private View mKeyTraceView;
     // Make static in case Don't keep activities enabled in Developer settings
     // The activities alive, so the one behind the settings panel takes a picked theme at once (see onThemePicked)
     private static final Set<MotherActivity> sInstances = Collections.newSetFromMap(new WeakHashMap<>());
+    // See runWhenScreenBack
+    private static Runnable sWhenScreenBack;
+    // Resumes counted: the order the activities came on top in (see getShownInstances)
+    private static long sResumeCount;
     private static List<OnPermissions> mOnPermissions;
     private static List<OnResult> mOnResults;
     private long mLastKeyDownTime;
@@ -66,13 +80,19 @@ public class MotherActivity extends FragmentActivity {
     private boolean mIsFullscreenModeEnabled;
     private boolean mIsBackPressed;
     private int mColorSchemeId;
+    private String mCustomThemeCode;
     private int mSkinId;
+    private int mLookId;
     private Locale mLocale;
     private final Runnable mRecreateIfThemeOrLocaleChanged = () -> recreateIfThemeOrLocaleChanged(false);
     /**
      * Stopped (hidden) since it was last resumed: false while it was only paused, visible behind the settings panel
      */
     private boolean mWasHidden;
+    /**
+     * When it last came on top (see getShownInstances)
+     */
+    private long mResumeOrder;
     // Posted, so the data classes have restored the new profile's settings before the check.
     // A field, because AppPrefs holds its listeners weakly.
     private final ProfileChangeListener mOnProfileChanged = () -> Utils.post(mRecreateIfThemeOrLocaleChanged);
@@ -102,10 +122,20 @@ public class MotherActivity extends FragmentActivity {
 
         sInstances.add(this);
 
+        // The screenshot keys, on every screen (see ScreenshotChord): before the activity's own dispatch of the keys
+        if (isScreenshotKeysAllowed()) {
+            Window window = getWindow();
+            window.setCallback(new ScreenshotWindowCallback(window, () -> Screenshots.take(this)));
+        }
+
         initDpi();
         mSkinId = Skins.getAppliedSkinId();
+        mLookId = Skins.getAppliedLookId();
         initTheme();
-        mColorSchemeId = MainUIData.instance(this).getColorScheme().id;
+        MainUIData mainUiData = MainUIData.instance(this);
+        mColorSchemeId = mainUiData.getColorScheme().id;
+        mCustomThemeCode = mColorSchemeId == com.liskovsoft.smartyoutubetv2.common.prefs.CustomTheme.CUSTOM_SCHEME_ID
+                ? mainUiData.getCustomTheme().encode() : null;
 
         // Search Fullscreen routine inside onPause() method
         if (!mIsFullscreenModeEnabled) {
@@ -159,11 +189,17 @@ public class MotherActivity extends FragmentActivity {
     @SuppressLint("RestrictedApi")
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
+        // Show key presses: the press, with what the key remapping did with it before (see KeyTrace)
+        KeyTrace.Press press = KeyTrace.begin(event);
+
         if (event == null) { // handled
+            KeyTrace.end(this, press, true);
             return true;
         }
 
         if (event.getAction() == KeyEvent.ACTION_DOWN) {
+            // The user is back: the screen is kept on again as before the sleep timer (see VideoStateController#checkSleepTimer)
+            mScreensaverManager.setSleepAllowed(false);
             boolean isKeepScreenOff = mScreensaverManager.isScreenOff() && Helpers.equalsAny(event.getKeyCode(),
                     new int[]{KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_VOLUME_UP, KeyEvent.KEYCODE_VOLUME_DOWN});
             if (!isKeepScreenOff) {
@@ -171,8 +207,10 @@ public class MotherActivity extends FragmentActivity {
             }
         }
 
+        boolean isTaken;
+
         try {
-            return super.dispatchKeyEvent(event);
+            isTaken = super.dispatchKeyEvent(event);
         } catch (NullPointerException | IllegalArgumentException | IllegalStateException | SecurityException | UnavailableException e) {
             // NullPointerException: 'android.view.Window androidx.core.app.ComponentActivity.getWindow()' on a null object reference
             // IllegalArgumentException: View is not a direct child of HorizontalGridView
@@ -181,8 +219,150 @@ public class MotherActivity extends FragmentActivity {
             // Fatal Exception: java.lang.SecurityException
             // Not allowed to bind to service Intent { act=android.speech.RecognitionService cmp=com.xgimi.duertts/com.baidu.duer.services.tvser
             e.printStackTrace();
-            return false;
+            isTaken = false;
         }
+
+        KeyTrace.end(this, press, isTaken);
+
+        return isTaken;
+    }
+
+    /**
+     * Show key presses (see KeyTrace): the last keys at the top of this screen, nothing when they aren't shown. A panel of
+     * a fixed size over the content: it takes no focus and moves nothing.
+     */
+    void updateKeyTrace() {
+        boolean isShown = KeyTrace.isShown() && isKeyTraceAllowed() && !isInPictureInPictureMode();
+
+        if (!isShown) {
+            if (mKeyTraceView != null) {
+                mKeyTraceView.setVisibility(View.INVISIBLE);
+            }
+            return;
+        }
+
+        ViewGroup content = findViewById(android.R.id.content);
+
+        if (content == null) {
+            return;
+        }
+
+        if (mKeyTraceView == null) {
+            mKeyTraceView = getLayoutInflater().inflate(R.layout.key_trace, content, false);
+        }
+
+        // Added after the content was set, or set again since (setContentView removes the views of the content)
+        if (mKeyTraceView.getParent() != content) {
+            if (mKeyTraceView.getParent() instanceof ViewGroup) {
+                ((ViewGroup) mKeyTraceView.getParent()).removeView(mKeyTraceView);
+            }
+            content.addView(mKeyTraceView);
+        }
+
+        ViewGroup.LayoutParams params = mKeyTraceView.getLayoutParams();
+        int gravity = getKeyTraceGravity();
+
+        if (params instanceof FrameLayout.LayoutParams && ((FrameLayout.LayoutParams) params).gravity != gravity) {
+            ((FrameLayout.LayoutParams) params).gravity = gravity;
+            mKeyTraceView.setLayoutParams(params);
+        }
+
+        // Over a view added since. Only then: it lays out the whole content again, at every repeat of a held key.
+        if (content.getChildAt(content.getChildCount() - 1) != mKeyTraceView) {
+            mKeyTraceView.bringToFront();
+        }
+
+        mKeyTraceView.setVisibility(View.VISIBLE);
+
+        List<String> lines = KeyTrace.getLines(this);
+        int[] lineIds = {R.id.key_trace_line1, R.id.key_trace_line2, R.id.key_trace_line3};
+
+        for (int i = 0; i < lineIds.length; i++) {
+            TextView lineView = mKeyTraceView.findViewById(lineIds[i]);
+            String text = i < lines.size() ? lines.get(i) : i == 0 ? getString(R.string.key_trace_waiting) : null;
+
+            if (lineView != null) {
+                lineView.setText(text);
+                // Each line keeps its place
+                lineView.setVisibility(text != null ? View.VISIBLE : View.INVISIBLE);
+            }
+        }
+    }
+
+    /**
+     * Show key presses on every screen alive, e.g. as it's turned on in a dialog (see KeyTrace#setShown)
+     */
+    static void updateKeyTraces() {
+        for (MotherActivity activity : new ArrayList<>(sInstances)) {
+            if (activity != null && !activity.isFinishing()) {
+                activity.updateKeyTrace();
+            }
+        }
+    }
+
+    /**
+     * Where Show key presses shows on this screen: at the top in the middle, clear of the player's corner clocks
+     */
+    protected int getKeyTraceGravity() {
+        return Gravity.TOP | Gravity.CENTER_HORIZONTAL;
+    }
+
+    /**
+     * A screen that shows the keys itself (e.g. the key tester) leaves out the panel of Show key presses
+     */
+    protected boolean isKeyTraceAllowed() {
+        return true;
+    }
+
+    /**
+     * A screen that takes every key as it comes (e.g. the key tester) leaves out the screenshot keys, Back and Up (see
+     * ScreenshotChord). Read once, as the activity is created.
+     */
+    protected boolean isScreenshotKeysAllowed() {
+        return true;
+    }
+
+    /**
+     * The activities whose windows are shown, from the bottom up: the one on top (e.g. a settings panel, an activity of its own) over
+     * the ones visible behind it, and the player in picture-in-picture over them all (see ScreenCapture)
+     */
+    public static List<MotherActivity> getShownInstances() {
+        List<MotherActivity> result = new ArrayList<>();
+
+        for (MotherActivity activity : new ArrayList<>(sInstances)) {
+            if (activity == null || activity.isFinishing()
+                    || !activity.getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.STARTED)) {
+                continue;
+            }
+
+            View decor = activity.getWindow().getDecorView();
+
+            // Stopped, or not on the display yet
+            if (decor.getVisibility() == View.VISIBLE && decor.isAttachedToWindow()) {
+                result.add(activity);
+            }
+        }
+
+        Collections.sort(result, (a, b) -> {
+            boolean isPipA = a.isInPictureInPictureMode();
+            boolean isPipB = b.isInPictureInPictureMode();
+
+            if (isPipA != isPipB) {
+                return isPipA ? 1 : -1;
+            }
+
+            return Long.compare(a.mResumeOrder, b.mResumeOrder);
+        });
+
+        return result;
+    }
+
+    @Override
+    public void onPictureInPictureModeChanged(boolean isInPictureInPictureMode) {
+        super.onPictureInPictureModeChanged(isInPictureInPictureMode);
+
+        // Not over the video in the little window
+        updateKeyTrace();
     }
 
     @Override
@@ -283,6 +463,7 @@ public class MotherActivity extends FragmentActivity {
     @Override
     protected void onResume() {
         mIsBackPressed = false;
+        mResumeOrder = ++sResumeCount;
         try {
             super.onResume();
         } catch (IllegalArgumentException e) {
@@ -297,10 +478,24 @@ public class MotherActivity extends FragmentActivity {
         // Restore this activity's screensaver policy after returning to the foreground.
         mScreensaverManager.resume();
 
+        // Back on the screen, e.g. the TV woken up: checked for an update when the last check was over an hour ago
+        AppUpdatePresenter.onScreenShown(this);
+
         recreateIfThemeOrLocaleChanged(true);
+
+        // Up to date: not one left, nor one replaced or recreated for a picked skin or theme
+        if (sWhenScreenBack != null && !isFinishing() && !isThemeOrLocaleStale()) {
+            Runnable action = sWhenScreenBack;
+            sWhenScreenBack = null;
+            action.run();
+        }
+
         mWasHidden = false;
         // Switching the account (e.g. the account button on Home) changes the profile without pausing this activity
         AppPrefs.instance(this).addListener(mOnProfileChanged);
+
+        // Turned on or off, or new keys, while another screen was on top
+        updateKeyTrace();
     }
 
     /**
@@ -380,14 +575,19 @@ public class MotherActivity extends FragmentActivity {
      */
     private void showNewThemeBackground() {
         // The new theme on this instance too (it's recreated next), for its window background
+        Drawable oldBackground = getWindow().getDecorView().getBackground();
         initTheme();
 
-        TypedArray window = obtainStyledAttributes(new int[] {android.R.attr.windowBackground});
-        Drawable background = window.getDrawable(0);
-        window.recycle();
+        // The modern screens set the window's background themselves (e.g. the gradient of a gradient color scheme, see
+        // ModernColorScheme.apply): kept. The others: the one of the new theme.
+        if (getWindow().getDecorView().getBackground() == oldBackground) {
+            TypedArray window = obtainStyledAttributes(new int[] {android.R.attr.windowBackground});
+            Drawable background = window.getDrawable(0);
+            window.recycle();
 
-        if (background != null) {
-            getWindow().setBackgroundDrawable(background);
+            if (background != null) {
+                getWindow().setBackgroundDrawable(background);
+            }
         }
 
         View content = findViewById(android.R.id.content);
@@ -407,6 +607,12 @@ public class MotherActivity extends FragmentActivity {
      */
     public static void onThemePicked(Context context) {
         if (!Skins.isPickedSkinInPlace(context)) {
+            // Other screens: the one it was picked on goes, the others are replaced as they come back
+            for (MotherActivity activity : new ArrayList<>(sInstances)) {
+                if (activity.getLifecycle().getCurrentState() == Lifecycle.State.RESUMED && !activity.isFinishing()) {
+                    activity.onOtherScreensSkinPicked();
+                }
+            }
             return;
         }
 
@@ -419,8 +625,34 @@ public class MotherActivity extends FragmentActivity {
                     && activity.isThemeOrLocaleStale()) {
                 Log.d(TAG, "Theme picked. The new background behind the panel for %s", activity.getClass().getSimpleName());
                 activity.showNewThemeBackground();
+            } else if (activity.getLifecycle().getCurrentState() == Lifecycle.State.RESUMED && !activity.isFinishing()
+                    && activity.isThemeOrLocaleStale()) {
+                // The one it was picked on (e.g. a settings page)
+                activity.onThemePickedHere();
             }
         }
+    }
+
+    /**
+     * Override for an activity a skin or a color scheme can be picked on (e.g. a settings page) to take it at once, rather than
+     * when it's closed
+     */
+    protected void onThemePickedHere() {
+    }
+
+    /**
+     * Override for an activity a skin with other screens can be picked on (e.g. Classic, on a settings page that skin doesn't
+     * have) to give way to them at once (see runWhenScreenBack)
+     */
+    protected void onOtherScreensSkinPicked() {
+    }
+
+    /**
+     * Run once a screen comes back, up to date: e.g. the first screen of a picked skin (the panel the skin was picked on, opened
+     * again in it), the screen under a settings page left for another screen (the page opened again over it as that one is left)
+     */
+    public static void runWhenScreenBack(Runnable action) {
+        sWhenScreenBack = action;
     }
 
     /**
@@ -457,8 +689,13 @@ public class MotherActivity extends FragmentActivity {
      * The skin, the color scheme or the language is no longer the one this activity was created with
      */
     private boolean isThemeOrLocaleStale() {
-        boolean isSkinChanged = Skins.getAppliedSkinId() != mSkinId;
-        boolean isColorSchemeChanged = MainUIData.instance(this).getColorScheme().id != mColorSchemeId;
+        // The look, not the skin: skins that look the same (the activities that differ are replaced, see Skins.replace)
+        boolean isSkinChanged = Skins.getAppliedLookId() != mLookId;
+        MainUIData mainUiData = MainUIData.instance(this);
+        int schemeId = mainUiData.getColorScheme().id;
+        boolean isColorSchemeChanged = schemeId != mColorSchemeId
+                || (schemeId == com.liskovsoft.smartyoutubetv2.common.prefs.CustomTheme.CUSTOM_SCHEME_ID
+                && !mainUiData.getCustomTheme().encode().equals(mCustomThemeCode));
         boolean isLocaleChanged = mLocale != null && !mLocale.equals(getLocale(this));
 
         return isSkinChanged || isColorSchemeChanged || isLocaleChanged;
@@ -484,6 +721,8 @@ public class MotherActivity extends FragmentActivity {
 
         // Stop managing the screensaver so a paused activity cannot keep the display awake.
         mScreensaverManager.suspend();
+
+        AppUpdatePresenter.onScreenHidden(this);
 
         // onResume checks the scheme and the locale again
         AppPrefs.instance(this).removeListener(mOnProfileChanged);

@@ -42,18 +42,24 @@ import com.liskovsoft.smartyoutubetv2.common.misc.CollaborationManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.KeywordFilter;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.NotInterestedManager;
+import com.liskovsoft.smartyoutubetv2.common.misc.PlaylistOrderKeeper;
+import com.liskovsoft.smartyoutubetv2.common.misc.PlaylistSearch;
 import com.liskovsoft.smartyoutubetv2.common.misc.StreamReminderService;
+import com.liskovsoft.smartyoutubetv2.common.misc.SubscriptionsManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.WatchLaterManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.BlockedChannelData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.HiddenVideosData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.utils.AppDialogUtil;
+import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages;
+import com.liskovsoft.smartyoutubetv2.common.utils.SimpleEditDialog;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
 import io.reactivex.Observable;
 import io.reactivex.disposables.Disposable;
 
 import java.lang.ref.WeakReference;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -89,6 +95,18 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
     private boolean mIsAddToRecentPlaylistButtonEnabled;
     private boolean mIsReturnToBackgroundVideoEnabled;
     private boolean mIsOpenPlaylistButtonEnabled;
+    private boolean mIsSearchPlaylistButtonEnabled;
+    private boolean mIsSearchHistoryButtonEnabled;
+    private boolean mIsSearchSubscriptionsButtonEnabled;
+    private boolean mIsSearchMyVideosButtonEnabled;
+    // The card is in the History section shown (see showMenu): not one of History's in the player
+    private boolean mIsInHistorySection;
+    // The card is in the Subscriptions section shown: not one of a subscription group, of Notifications or in the player
+    private boolean mIsInSubscriptionsSection;
+    // The card is in the Watch later section shown: not on the playlist screen or in the player
+    private boolean mIsInWatchLaterSection;
+    // The card is in the My videos section shown: not in the player
+    private boolean mIsInMyVideosSection;
     private boolean mIsAddToPlaybackQueueButtonEnabled;
     private boolean mIsPlayNextButtonEnabled;
     private boolean mIsShowPlaybackQueueButtonEnabled;
@@ -98,6 +116,7 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
     private boolean mIsRefreshSectionButtonEnabled;
     private boolean mIsPlayVideoIncognitoButtonEnabled;
     private boolean mIsPlayFromStartButtonEnabled;
+    private boolean mIsPlayAsRegularVideoButtonEnabled;
     private boolean mIsPlaylistOrderButtonEnabled;
     private boolean mIsStreamReminderButtonEnabled;
     private boolean mIsMarkAsWatchedButtonEnabled;
@@ -118,6 +137,15 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
         int ACTION_REMOVE_AUTHOR = 7;
         int ACTION_HIDE = 8; // hidden with Hide (see HiddenVideosData): it goes from where it's shown
         void onItemAction(Video videoItem, int action);
+
+        /**
+         * One or several videos removed from History: each one as removed, unless the screen takes them out at once
+         */
+        default void onRemovedFromHistory(List<Video> videos) {
+            for (Video video : videos) {
+                onItemAction(video, ACTION_REMOVE);
+            }
+        }
     }
 
     public static class MenuAction {
@@ -187,7 +215,11 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
 
         BrowsePresenter presenter = BrowsePresenter.instance(getContext());
         boolean inBrowse = presenter.inForeground();
-        mMenu = getCardMenu(video, inBrowse && presenter.isHistorySection(), inBrowse && presenter.isPlaylistsSection());
+        mIsInHistorySection = inBrowse && presenter.isHistorySection();
+        mIsInSubscriptionsSection = inBrowse && presenter.isSubscriptionsSection();
+        mIsInWatchLaterSection = inBrowse && presenter.isWatchLaterSection();
+        mIsInMyVideosSection = inBrowse && presenter.isMyVideosSection();
+        mMenu = getCardMenu(video, mIsInHistorySection, inBrowse && presenter.isPlaylistsSection());
         updateEnabledMenuItems();
 
         MediaServiceManager.instance().authCheck(this::bootstrapPrepareAndShowDialogSigned, this::prepareAndShowDialogUnsigned);
@@ -281,13 +313,21 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
             return;
         }
 
-        boolean isInWatchLater = WatchLaterManager.instance(getContext()).isInWatchLater(mVideo.videoId);
+        WatchLaterManager manager = WatchLaterManager.instance(getContext());
+        boolean isWatchLaterPlaylist = WatchLaterManager.isWatchLaterPlaylist(mVideo.getGroup(), mVideo);
+        // A card of the playlist itself is in it, unless the list the app keeps says it went (e.g. removed from the player)
+        boolean isInWatchLater = manager.isListKnown() ? manager.isInWatchLater(mVideo.videoId) : isWatchLaterPlaylist;
 
         mDialogPresenter.appendSingleButton(
                 UiOptionItem.from(
                         getContext().getString(isInWatchLater ? R.string.remove_video_to_watch_later : R.string.add_video_to_watch_later),
                         optionItem -> {
-                            MediaServiceManager.instance().addRemoveFromWatchLaterPlaylist(mVideo, !isInWatchLater);
+                            // The card leaves the playlist at once, as with the other playlists (see addRemoveFromPlaylist)
+                            if (isInWatchLater && isWatchLaterPlaylist && mCallback != null) {
+                                mCallback.onItemAction(mVideo, VideoMenuCallback.ACTION_REMOVE_FROM_PLAYLIST);
+                            }
+                            MediaServiceManager.instance().addRemoveFromWatchLaterPlaylist(mVideo, !isInWatchLater,
+                                    error -> MessageHelpers.showLongMessage(getContext(), ErrorMessages.describe(error)));
                             mDialogPresenter.closeDialog();
                         }
                 ));
@@ -306,7 +346,7 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
                             // The card doesn't know whether the video is liked: only its metadata does
                             MessageHelpers.showMessage(getContext(), R.string.wait_data_loading);
                             mServiceManager.loadMetadata(mVideo, this::toggleLike,
-                                    error -> MessageHelpers.showLongMessage(getContext(), error.getMessage()), null);
+                                    error -> MessageHelpers.showLongMessage(getContext(), ErrorMessages.describe(error)), null);
                         }
                 ));
     }
@@ -318,7 +358,7 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
         RxHelper.disposeActions(mLikeAction);
 
         mLikeAction = RxHelper.execute(isLiked ? mMediaItemService.removeLikeObserve(item) : mMediaItemService.setLikeObserve(item),
-                error -> MessageHelpers.showLongMessage(getContext(), error.getMessage()),
+                error -> MessageHelpers.showLongMessage(getContext(), ErrorMessages.describe(error)),
                 () -> MessageHelpers.showMessage(getContext(), isLiked ? R.string.action_like_unset : R.string.action_like));
     }
 
@@ -419,6 +459,95 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
                 UiOptionItem.from(getContext().getString(R.string.open_playlist), optionItem -> ChannelUploadsPresenter.instance(getContext()).openChannel(mVideo)));
     }
 
+    /**
+     * Of a card of a playlist that can be searched (see PlaylistSearch): where Open playlist opens it, and on its own screen. The
+     * search box of the modern skin does the same on that screen; the classic skin has only this.<br/>
+     * A card of the Watch later section searches the section in place (#196), as its search box does (see
+     * BrowsePresenter.searchSection), rather than opening Watch later on the playlist screen.
+     */
+    private void appendSearchPlaylistButton() {
+        if (!mIsSearchPlaylistButtonEnabled || mVideo == null || PlaylistSearch.getSearchablePlaylistId(mVideo) == null) {
+            return;
+        }
+
+        if (mIsInWatchLaterSection && WatchLaterManager.WATCH_LATER_PLAYLIST_ID.equals(PlaylistSearch.getSearchablePlaylistId(mVideo))
+                && BrowsePresenter.instance(getContext()).canSearchSection()) {
+            appendSearchSectionButton(true, R.string.search_in_playlist, R.string.search_box_watch_later);
+            return;
+        }
+
+        if (!(mVideo.isPlaylistAsChannel() && ChannelPresenter.canOpenChannel(mVideo)) && !mVideo.hasPlaylist()) {
+            return;
+        }
+
+        Video video = mVideo;
+        ChannelUploadsPresenter uploads = ChannelUploadsPresenter.instance(getContext());
+        // The query of the results of its playlist shown, to change it. Not by the top view: this menu is on top.
+        String query = PlaylistSearch.getSearchablePlaylistId(video).equals(PlaylistSearch.getSearchablePlaylistId(uploads.getChannel())) ?
+                uploads.getSearchQuery() : null;
+
+        mDialogPresenter.appendSingleButton(
+                UiOptionItem.from(getContext().getString(R.string.search_in_playlist), optionItem -> {
+                    mDialogPresenter.closeDialog();
+                    SimpleEditDialog.showSearch(getContext(), getContext().getString(R.string.search_in_playlist), query, newQuery -> {
+                        uploads.searchPlaylist(video, newQuery);
+                        return true;
+                    });
+                }));
+    }
+
+    /**
+     * Of a card of the History section shown (#187): its videos and shorts whose title or channel has the words (see
+     * BrowsePresenter.searchSection), in place of its cards. The mic and the search box of the modern skins do the same there, the
+     * search button of the classic one too. Named as the search box: Search history (see BrowsePresenter.getSectionSearchName).
+     */
+    private void appendSearchHistoryButton() {
+        appendSearchSectionButton(mIsSearchHistoryButtonEnabled && mIsInHistorySection, R.string.search_box_history);
+    }
+
+    /**
+     * Of a card of the Subscriptions section shown, as Search history is of History's
+     */
+    private void appendSearchSubscriptionsButton() {
+        appendSearchSectionButton(mIsSearchSubscriptionsButtonEnabled && mIsInSubscriptionsSection, R.string.search_box_subscriptions);
+    }
+
+    /**
+     * Of a card of the My videos section shown (#197), as Search history is of History's
+     */
+    private void appendSearchMyVideosButton() {
+        appendSearchSectionButton(mIsSearchMyVideosButtonEnabled && mIsInMyVideosSection, R.string.search_box_my_videos);
+    }
+
+    private void appendSearchSectionButton(boolean isShown, int titleResId) {
+        appendSearchSectionButton(isShown, titleResId, titleResId);
+    }
+
+    /**
+     * @param labelResId the button's text
+     * @param titleResId the keyboard's
+     */
+    private void appendSearchSectionButton(boolean isShown, int labelResId, int titleResId) {
+        BrowsePresenter browse = BrowsePresenter.instance(getContext());
+
+        if (!isShown || !browse.canSearchSection()) {
+            return;
+        }
+
+        // The query of the results shown, to change it
+        String query = browse.getSectionSearchQuery();
+        String title = getContext().getString(titleResId);
+
+        mDialogPresenter.appendSingleButton(
+                UiOptionItem.from(getContext().getString(labelResId), optionItem -> {
+                    mDialogPresenter.closeDialog();
+                    SimpleEditDialog.showSearch(getContext(), title, query, newQuery -> {
+                        browse.searchSection(newQuery);
+                        return true;
+                    });
+                }));
+    }
+
     private void appendOpenChannelUploadsButton() {
         if (!mIsOpenChannelUploadsButtonEnabled || mVideo == null) {
             return;
@@ -439,8 +568,7 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
             return;
         }
 
-        if ((!mVideo.belongsToHomeLikeSection() && !mVideo.belongsToShorts() && !isSubscriptionsFeed)
-                || !mIsNotInterestedButtonEnabled) {
+        if (!hasNotInterested(mVideo, isSubscriptionsFeed) || !mIsNotInterestedButtonEnabled) {
             return;
         }
 
@@ -462,6 +590,19 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
                                 );
                     }
                 }));
+    }
+
+    /**
+     * The cards of Home and the sections loaded like it, of Shorts and of Subscriptions. In Kids, only the videos of Recommended:
+     * YouTube takes them out with the feedback of their Home context menu, which the service gives them, and keeps the videos of the
+     * other sections of Kids (SmartTube #4459).
+     */
+    static boolean hasNotInterested(Video video, boolean isSubscriptionsFeed) {
+        if (video.belongsToKids()) {
+            return video.mediaItem != null && video.mediaItem.getFeedbackEndpoint() != null;
+        }
+
+        return video.belongsToHomeLikeSection() || video.belongsToShorts() || isSubscriptionsFeed;
     }
 
     private void markAsNotInterested(String feedbackToken) {
@@ -742,7 +883,7 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
 
         mDialogPresenter.appendSingleButton(
                 UiOptionItem.from(title, optionItem -> KeywordFilterSettingsPresenter.instance(getContext()).showWords(title, words, () -> {
-                    // Like Block channel: the video goes now, the others with the word on the next load
+                    // Like Block channel: the video goes now, and so do the others with the word, on every screen (see ShownVideoFilter)
                     VideoGroup group = video.getGroup();
 
                     if (callback != null && group != null && group.hasHiddenKeyword(video)) {
@@ -752,8 +893,9 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
     }
 
     /**
-     * The filters of Hide or mark content set to hide that the channel is excluded from: its videos are marked instead.
-     * On any card of the channel: its hidden videos have none (see FilterExclusionSettingsPresenter).
+     * The filters of Hide or mark content set to hide that the channel is excluded from: its videos are marked instead. Also the
+     * duration and views filters of Hide content that are on: its videos are shown. On any card of the channel: its hidden videos
+     * have none (see FilterExclusionSettingsPresenter).
      */
     private void appendExcludeChannelFromHidingButton() {
         if (mVideo == null || mVideo.isChapter || mVideo.isShow || !mIsExcludeChannelFromHidingEnabled) {
@@ -795,37 +937,42 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
             return;
         }
 
-        RxHelper.disposeActions(mNotInterestedAction);
-
         mDialogPresenter.appendSingleButton(
                 UiOptionItem.from(getContext().getString(R.string.remove_from_history), optionItem -> {
-                    if (mVideo.mediaItem == null || mVideo.mediaItem.getFeedbackToken() == null) {
-                        onRemoveFromHistoryDone();
-                    } else {
-                        mNotInterestedAction = mMediaItemService.markAsNotInterestedObserve(mVideo.mediaItem.getFeedbackToken())
-                                .subscribe(
-                                        var -> {},
-                                        error -> Log.e(TAG, "Remove from history error: %s", error.getMessage()),
-                                        this::onRemoveFromHistoryDone
-                                );
-                    }
+                    // The card goes once it's removed. None on the screen to go: it's told.
+                    HistoryRemover.remove(getContext(), Collections.singletonList(mVideo), mCallback == null ? null : removed -> {
+                        if (!removed.isEmpty()) {
+                            mCallback.onRemovedFromHistory(removed);
+                        }
+                    });
                     mDialogPresenter.closeDialog();
                 }));
+
+        appendRemoveSeveralFromHistoryButton();
     }
 
-    private void onRemoveFromHistoryDone() {
-        if (mCallback != null) {
-            mCallback.onItemAction(mVideo, VideoMenuCallback.ACTION_REMOVE);
-        } else {
-            MessageHelpers.showMessage(getContext(), R.string.removed_from_history);
+    /**
+     * Goes with Remove from history, as one item of the menu (see MainUIData.MENU_ITEM_REMOVE_FROM_HISTORY). In the History section:
+     * the cards are chosen on its grid (see BrowsePresenter.chooseHistoryItems).
+     */
+    private void appendRemoveSeveralFromHistoryButton() {
+        VideoGroup group = mVideo.getGroup(); // read once: a weak reference
+
+        if (!mIsInHistorySection || mVideo.videoId == null || group == null || group.getSize() < 2) {
+            return;
         }
-        VideoStateService stateService = VideoStateService.instance(getContext());
-        stateService.removeByVideoId(mVideo.videoId);
+
+        mDialogPresenter.appendSingleButton(
+                UiOptionItem.from(getContext().getString(R.string.remove_several_from_history), optionItem -> {
+                    mDialogPresenter.closeDialog();
+                    BrowsePresenter.instance(getContext()).chooseHistoryItems(mVideo);
+                }));
     }
 
     /**
      * The app's own, kept on the device (see HiddenVideosData): hidden from every section, shown again from the Unhide section.
-     * There it's Unhide, whatever the menu has: that's what the section is for.
+     * There it's Unhide, whatever the menu has: that's what the section is for. Not in a playlist or on a channel page, which keep
+     * it (see VideoGroup.getHiddenVideosSection(Video)).
      */
     private void appendHideButton() {
         VideoGroup group = mVideo != null ? mVideo.getGroup() : null; // read once: a weak reference
@@ -848,7 +995,7 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
             return;
         }
 
-        int sectionId = group.getHiddenVideosSection();
+        int sectionId = group.getHiddenVideosSection(mVideo);
 
         if (!mIsHideButtonEnabled || !HiddenVideosData.isSupportedSection(sectionId)) {
             return;
@@ -927,7 +1074,8 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
                         optionItem -> {
                             MessageHelpers.showMessage(getContext(), R.string.wait_data_loading);
                             mServiceManager.loadMetadata(mVideo, metadata -> {
-                                String description = metadata.getDescription();
+                                // With YouTube's "How this was made" of it, e.g. "Made with AI"
+                                String description = Video.joinDescription(metadata.getDescription(), metadata.getHowThisWasMade());
                                 if (description != null) {
                                     showLongTextDialog(description);
                                 } else {
@@ -1038,6 +1186,36 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
                 ));
     }
 
+    /**
+     * A Short in the player of the other videos, not the one of the Shorts (issue #133). Only on a Short's card: any other is a regular
+     * video already.
+     */
+    private void appendPlayAsRegularVideoButton() {
+        if (!mIsPlayAsRegularVideoButtonEnabled || mVideo == null || mVideo.videoId == null || !mVideo.isShorts) {
+            return;
+        }
+
+        mDialogPresenter.appendSingleButton(
+                UiOptionItem.from(getContext().getString(R.string.play_as_regular_video),
+                        optionItem -> {
+                            PlaybackPresenter.instance(getContext()).openVideo(asRegularVideo(mVideo));
+                            mDialogPresenter.closeDialog();
+                        }
+                ));
+    }
+
+    /**
+     * The Short to play as a regular video: a copy without isShorts, which every Shorts behaviour of the player reads (the Shorts
+     * screen, Loop Shorts, its group's next Short, the halved volume...). Not the card's own: its isShorts is the card's too (its
+     * badge, the row of Shorts it makes, see VideoGroup.isShorts). Without the card's group (see Video.copy), it goes on as any video
+     * opened on its own, with YouTube's next video.
+     */
+    static Video asRegularVideo(Video video) {
+        Video result = video.copy();
+        result.isShorts = false; // copy() leaves it out, said all the same: it's what makes it regular
+        return result;
+    }
+
     private void showLongTextDialog(String description) {
         mDialogPresenter.appendLongTextCategory(mVideo.getTitle(), UiOptionItem.from(description));
         mDialogPresenter.showDialog(mVideo.getTitle());
@@ -1052,7 +1230,9 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
             return;
         }
 
-        mVideo.isSubscribed = mVideo.isSubscribed || mVideo.belongsToSubscriptions() || mVideo.belongsToChannelUploads();
+        // A playlist (e.g. one of the Playlists section) is opened as channel uploads too, and its videos are of any channel. Assumed
+        // subscribed, the item offered Unsubscribe every time it was opened, whatever the last press had done.
+        mVideo.isSubscribed = mVideo.isSubscribed || mVideo.belongsToSubscriptions() || (mVideo.belongsToChannelUploads() && !mVideo.hasPlaylist());
 
         mDialogPresenter.appendSingleButton(
                 UiOptionItem.from(getContext().getString(
@@ -1096,6 +1276,7 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
                         getContext().getString(R.string.add_to_playback_queue),
                         optionItem -> {
                             mVideo.fromQueue = true;
+                            mVideo.isQueued = true;
                             playlist.add(mVideo);
                             if (mCallback != null) {
                                 mCallback.onItemAction(mVideo, VideoMenuCallback.ACTION_ADD_TO_QUEUE);
@@ -1129,6 +1310,7 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
                         getContext().getString(R.string.remove_from_playback_queue),
                         optionItem -> {
                             mVideo.fromQueue = false;
+                            mVideo.isQueued = false;
                             playlist.remove(mVideo);
                             if (mCallback != null) {
                                 mCallback.onItemAction(mVideo, VideoMenuCallback.ACTION_REMOVE_FROM_QUEUE);
@@ -1162,6 +1344,7 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
                         getContext().getString(R.string.play_next),
                         optionItem -> {
                             mVideo.fromQueue = true;
+                            mVideo.isQueued = true;
                             playlist.next(mVideo);
                             if (mCallback != null) {
                                 mCallback.onItemAction(mVideo, VideoMenuCallback.ACTION_PLAY_NEXT);
@@ -1239,8 +1422,11 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
                     mMediaItemService.addToPlaylistObserve(playlistId, mVideo.mediaItem) : mMediaItemService.addToPlaylistObserve(playlistId, mVideo.videoId);
             Video video = mVideo;
             // Handle error: Maximum playlist size exceeded (> 5000 items)
-            RxHelper.execute(editObserve, error -> MessageHelpers.showLongMessage(getContext(), error.getMessage()),
-                    () -> WatchLaterManager.onPlaylistEdited(getContext(), playlistId, video, true));
+            RxHelper.execute(editObserve, error -> MessageHelpers.showLongMessage(getContext(), ErrorMessages.describe(error)),
+                    () -> {
+                        WatchLaterManager.onPlaylistEdited(getContext(), playlistId, video, true);
+                        PlaylistOrderKeeper.onPlaylistEdited(getContext(), playlistId, true);
+                    });
             mDialogPresenter.closeDialog();
             MessageHelpers.showMessage(getContext(),
                     getContext().getString(R.string.added_to, playlistTitle));
@@ -1252,7 +1438,7 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
             Observable<Void> editObserve = mMediaItemService.removeFromPlaylistObserve(playlistId, mVideo.videoId);
             Video video = mVideo;
             RxHelper.execute(editObserve,
-                    error -> MessageHelpers.showLongMessage(getContext(), error.getMessage()),
+                    error -> MessageHelpers.showLongMessage(getContext(), ErrorMessages.describe(error)),
                     () -> WatchLaterManager.onPlaylistEdited(getContext(), playlistId, video, false));
             mDialogPresenter.closeDialog();
             MessageHelpers.showMessage(getContext(),
@@ -1317,6 +1503,7 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
         mSubscribeAction = RxHelper.execute(observable);
 
         video.isSubscribed = !video.isSubscribed;
+        SubscriptionsManager.instance(getContext()).onSubscriptionChanged(video.channelId, video.getAuthor(), video.isSubscribed);
 
         if (!video.isSubscribed && mCallback != null) {
             mCallback.onItemAction(video, VideoMenuCallback.ACTION_UNSUBSCRIBE);
@@ -1334,6 +1521,10 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
         mIsOpenChannelUploadsButtonEnabled = true;
         mIsReturnToBackgroundVideoEnabled = true;
         mIsOpenPlaylistButtonEnabled = mainUIData.isMenuItemEnabled(mMenu, MainUIData.MENU_ITEM_OPEN_PLAYLIST);
+        mIsSearchPlaylistButtonEnabled = mainUIData.isMenuItemEnabled(mMenu, MainUIData.MENU_ITEM_SEARCH_PLAYLIST);
+        mIsSearchHistoryButtonEnabled = mainUIData.isMenuItemEnabled(mMenu, MainUIData.MENU_ITEM_SEARCH_HISTORY);
+        mIsSearchSubscriptionsButtonEnabled = mainUIData.isMenuItemEnabled(mMenu, MainUIData.MENU_ITEM_SEARCH_SUBSCRIPTIONS);
+        mIsSearchMyVideosButtonEnabled = mainUIData.isMenuItemEnabled(mMenu, MainUIData.MENU_ITEM_SEARCH_MY_VIDEOS);
         mIsOpenChannelButtonEnabled = mainUIData.isMenuItemEnabled(mMenu, MainUIData.MENU_ITEM_OPEN_CHANNEL);
         mIsAddToRecentPlaylistButtonEnabled = mainUIData.isMenuItemEnabled(mMenu, MainUIData.MENU_ITEM_RECENT_PLAYLIST);
         mIsAddToPlaybackQueueButtonEnabled = mainUIData.isMenuItemEnabled(mMenu, MainUIData.MENU_ITEM_ADD_TO_QUEUE);
@@ -1357,6 +1548,7 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
         mIsRefreshSectionButtonEnabled = mainUIData.isMenuItemEnabled(mMenu, MainUIData.MENU_ITEM_REFRESH_SECTION);
         mIsPlayVideoIncognitoButtonEnabled = mainUIData.isMenuItemEnabled(mMenu, MainUIData.MENU_ITEM_PLAY_VIDEO_INCOGNITO);
         mIsPlayFromStartButtonEnabled = mainUIData.isMenuItemEnabled(mMenu, MainUIData.MENU_ITEM_PLAY_FROM_START);
+        mIsPlayAsRegularVideoButtonEnabled = mainUIData.isMenuItemEnabled(mMenu, MainUIData.MENU_ITEM_PLAY_AS_REGULAR_VIDEO);
         mIsSubscribeButtonEnabled = mainUIData.isMenuItemEnabled(mMenu, MainUIData.MENU_ITEM_SUBSCRIBE);
         mIsStreamReminderButtonEnabled = mainUIData.isMenuItemEnabled(mMenu, MainUIData.MENU_ITEM_STREAM_REMINDER);
         mIsShowPlaybackQueueButtonEnabled = mainUIData.isMenuItemEnabled(mMenu, MainUIData.MENU_ITEM_SHOW_QUEUE);
@@ -1372,6 +1564,7 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
         mMenuMapping.put(MainUIData.MENU_ITEM_REFRESH_SECTION, new MenuAction(this::appendRefreshSectionButton, false));
         mMenuMapping.put(MainUIData.MENU_ITEM_PLAY_VIDEO_INCOGNITO, new MenuAction(this::appendPlayVideoIncognitoButton, false));
         mMenuMapping.put(MainUIData.MENU_ITEM_PLAY_FROM_START, new MenuAction(this::appendPlayFromStartButton, false));
+        mMenuMapping.put(MainUIData.MENU_ITEM_PLAY_AS_REGULAR_VIDEO, new MenuAction(this::appendPlayAsRegularVideoButton, false));
         mMenuMapping.put(MainUIData.MENU_ITEM_REMOVE_FROM_HISTORY, new MenuAction(this::appendRemoveFromHistoryButton, false));
         mMenuMapping.put(MainUIData.MENU_ITEM_STREAM_REMINDER, new MenuAction(this::appendStreamReminderButton, false));
         mMenuMapping.put(MainUIData.MENU_ITEM_RECENT_PLAYLIST, new MenuAction(this::appendAddToRecentPlaylistButton, false));
@@ -1382,6 +1575,7 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
         mMenuMapping.put(MainUIData.MENU_ITEM_CREATE_LOCAL_PLAYLIST, new MenuAction(this::appendCreateLocalPlaylistButton, true));
         mMenuMapping.put(MainUIData.MENU_ITEM_RENAME_PLAYLIST, new MenuAction(this::appendRenamePlaylistButton, false));
         mMenuMapping.put(MainUIData.MENU_ITEM_COPY_PLAYLIST_TO_YOUTUBE, new MenuAction(this::appendCopyPlaylistToYouTubeButton, true));
+        mMenuMapping.put(MainUIData.MENU_ITEM_MERGE_PLAYLIST, new MenuAction(this::appendMergePlaylistButton, true));
         mMenuMapping.put(MainUIData.MENU_ITEM_ADD_TO_NEW_PLAYLIST, new MenuAction(this::appendAddToNewPlaylistButton, false));
         mMenuMapping.put(MainUIData.MENU_ITEM_NOT_INTERESTED, new MenuAction(this::appendNotInterestedButton, true));
         mMenuMapping.put(MainUIData.MENU_ITEM_NOT_RECOMMEND_CHANNEL, new MenuAction(this::appendNotRecommendChannelButton, true));
@@ -1397,6 +1591,10 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
         mMenuMapping.put(MainUIData.MENU_ITEM_SHOW_QUEUE, new MenuAction(this::appendShowPlaybackQueueButton, false));
         mMenuMapping.put(MainUIData.MENU_ITEM_OPEN_CHANNEL, new MenuAction(this::appendOpenChannelButton, false));
         mMenuMapping.put(MainUIData.MENU_ITEM_OPEN_PLAYLIST, new MenuAction(this::appendOpenPlaylistButton, false));
+        mMenuMapping.put(MainUIData.MENU_ITEM_SEARCH_PLAYLIST, new MenuAction(this::appendSearchPlaylistButton, false));
+        mMenuMapping.put(MainUIData.MENU_ITEM_SEARCH_HISTORY, new MenuAction(this::appendSearchHistoryButton, true));
+        mMenuMapping.put(MainUIData.MENU_ITEM_SEARCH_SUBSCRIPTIONS, new MenuAction(this::appendSearchSubscriptionsButton, true));
+        mMenuMapping.put(MainUIData.MENU_ITEM_SEARCH_MY_VIDEOS, new MenuAction(this::appendSearchMyVideosButton, true));
         mMenuMapping.put(MainUIData.MENU_ITEM_SUBSCRIBE, new MenuAction(this::appendSubscribeButton, false));
         mMenuMapping.put(MainUIData.MENU_ITEM_EXCLUDE_FROM_CONTENT_BLOCK, new MenuAction(this::appendToggleExcludeFromContentBlockButton, false));
         mMenuMapping.put(MainUIData.MENU_ITEM_PIN_TO_SIDEBAR, new MenuAction(this::appendTogglePinVideoToSidebarButton, false));

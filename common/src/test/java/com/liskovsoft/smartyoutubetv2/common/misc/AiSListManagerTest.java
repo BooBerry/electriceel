@@ -22,6 +22,7 @@ import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 
 import io.reactivex.Observable;
+import io.reactivex.observers.TestObserver;
 import io.reactivex.subjects.PublishSubject;
 
 import java.util.ArrayList;
@@ -820,6 +821,118 @@ public class AiSListManagerTest {
 
         assertEquals(Arrays.asList(true, true), resolved);
         assertEquals("@Alpha", manager.getCachedHandle("Alpha", -1));
+    }
+
+    /**
+     * A page shown before all its names are known gets the rest as they come (see AiSListLookups)
+     */
+    @Test
+    public void eachNameIsToldAsItsLookupEnds() {
+        AiSListManager manager = AiSListManager.instance(RuntimeEnvironment.getApplication());
+        Map<String, PublishSubject<Map<String, String>>> pending = new LinkedHashMap<>();
+        manager.setHandleLookupForTesting(videoId -> addPending(pending, videoId));
+        Map<String, String> videoIdByKey = new LinkedHashMap<>();
+        videoIdByKey.put("Alpha", "a");
+        videoIdByKey.put("Beta", "b");
+        videoIdByKey.put("Gamma", "g");
+        TestObserver<String> names = manager.lookUpHandles(videoIdByKey).test();
+
+        pending.get("b").onNext(Collections.singletonMap(AI_HANDLE, null));
+        pending.get("b").onComplete();
+        names.assertValues("Beta");
+        assertTrue(manager.isListed("Beta"));
+
+        // Failed: told too, its channel is on no list
+        pending.get("a").onError(new IllegalStateException("Offline"));
+        names.assertValues("Beta", "Alpha").assertNotTerminated();
+        assertFalse(manager.isListed("Alpha"));
+
+        pending.get("g").onNext(Collections.singletonMap(HUMAN_HANDLE, null));
+        pending.get("g").onComplete();
+        names.assertValues("Beta", "Alpha", "Gamma").assertComplete();
+        assertFalse(manager.isListed("Gamma"));
+
+        // Known now
+        manager.lookUpHandles(videoIdByKey).test().assertNoValues().assertComplete();
+    }
+
+    /**
+     * The wait of a page ends its lookups, then they go on without it: the ones running aren't asked again, the others start
+     */
+    @Test
+    public void lookupsGoOnFromWhereTheyEnded() {
+        AiSListManager manager = AiSListManager.instance(RuntimeEnvironment.getApplication());
+        Map<String, PublishSubject<Map<String, String>>> pending = new LinkedHashMap<>();
+        List<String> lookedUp = new ArrayList<>();
+        manager.setHandleLookupForTesting(videoId -> Observable.defer(() -> {
+            lookedUp.add(videoId);
+            return addPending(pending, videoId);
+        }));
+        Map<String, String> videoIdByKey = new LinkedHashMap<>();
+
+        for (String name : Arrays.asList("a", "b", "c", "d", "e", "f")) {
+            videoIdByKey.put("Channel " + name, name);
+        }
+
+        manager.resolveHandles(videoIdByKey).test().dispose();
+        assertEquals(Arrays.asList("a", "b", "c", "d"), lookedUp);
+
+        // Found while nobody waits for it
+        pending.get("a").onNext(Collections.singletonMap(AI_HANDLE, null));
+        pending.get("a").onComplete();
+        assertEquals(AI_HANDLE, manager.getCachedHandle("Channel a", -1));
+        assertEquals(4, lookedUp.size());
+
+        TestObserver<String> names = manager.lookUpHandles(videoIdByKey).test();
+        assertEquals(Arrays.asList("a", "b", "c", "d", "e"), lookedUp);
+
+        for (String name : Arrays.asList("b", "c", "d", "e", "f")) {
+            pending.get(name).onNext(Collections.singletonMap(HUMAN_HANDLE, null));
+            pending.get(name).onComplete();
+        }
+
+        assertEquals(Arrays.asList("a", "b", "c", "d", "e", "f"), lookedUp);
+        names.assertValues("Channel b", "Channel c", "Channel d", "Channel e", "Channel f").assertComplete();
+    }
+
+    /**
+     * The names the blocked channels need come before AiSList's own (see HiddenVideoResolver): with the key, one request has them all
+     */
+    @Test
+    public void namesLookedUpOneAfterAnotherShareTheirBatch() {
+        MediaServiceData.instance().setDataApiKey("key");
+        AiSListManager manager = AiSListManager.instance(RuntimeEnvironment.getApplication());
+        List<String> lookedUp = new ArrayList<>();
+        manager.setHandleLookupForTesting(videoId -> {
+            lookedUp.add(videoId);
+            return Observable.just(Collections.singletonMap("@" + videoId, null));
+        });
+        List<List<String>> batches = new ArrayList<>();
+        manager.setBatchHandleLookupForTesting(videoIds -> {
+            batches.add(videoIds);
+            Map<String, VideoChannel> found = new LinkedHashMap<>();
+            found.put("a", createChannel("UCalpha", "@Alpha", "Alpha"));
+            found.put("b", createChannel("UCbeta", "@Beta", "Beta"));
+            return Observable.just(found);
+        });
+        Map<String, String> videoIdByKey = new LinkedHashMap<>();
+        videoIdByKey.put("Alpha", "a");
+        videoIdByKey.put("Beta", "b");
+
+        manager.startBatchLookup(videoIdByKey);
+        manager.resolveHandles(Collections.singletonMap("Alpha", "a")).blockingFirst();
+        manager.resolveHandles(Collections.singletonMap("Beta", "b")).blockingFirst();
+
+        assertEquals(Collections.singletonList(Arrays.asList("a", "b")), batches);
+        assertTrue(lookedUp.isEmpty());
+        assertEquals("@Alpha", manager.getCachedHandle("Alpha", -1));
+        assertEquals("@Beta", manager.getCachedHandle("Beta", -1));
+    }
+
+    private static PublishSubject<Map<String, String>> addPending(Map<String, PublishSubject<Map<String, String>>> pending, String videoId) {
+        PublishSubject<Map<String, String>> lookup = PublishSubject.create(); // ends when the test says
+        pending.put(videoId, lookup);
+        return lookup;
     }
 
     private static VideoChannel createChannel(String channelId, String handle, String title) {

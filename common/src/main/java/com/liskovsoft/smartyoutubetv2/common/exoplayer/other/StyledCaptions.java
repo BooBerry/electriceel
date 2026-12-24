@@ -18,6 +18,7 @@ import com.google.android.exoplayer2.text.SubtitleCues;
 import com.google.android.exoplayer2.text.webvtt.WebvttCue;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.regex.Pattern;
 
@@ -129,8 +130,79 @@ public final class StyledCaptions {
     }
 
     /**
+     * Whether the cues placed (see #place) are apart: the one at the top starts at its line, those at the bottom end the subtitle
+     * position setting's fraction of the screen above its bottom (see SubtitleView#setBottomPaddingFraction). Each takes a few lines,
+     * so with their line and that fraction under half the screen together, neither is drawn over the other. A top one placed by
+     * lines below the first isn't told apart.
+     *
+     * @param bottomPosition the subtitle position setting, a fraction of the screen's height
+     */
+    static boolean areApart(@NonNull List<Cue> placed, float bottomPosition) {
+        if (placed.size() < 2) {
+            return true;
+        }
+
+        Cue top = placed.get(0);
+        float topLine = top.lineType == Cue.LINE_TYPE_FRACTION ? top.line : top.line == 0 ? 0 : 0.5f;
+
+        return topLine + bottomPosition < 0.5f;
+    }
+
+    /**
+     * The cues as one, their lines one under the other in their order, where a cue without a place of its own is shown: for cues that
+     * would be drawn over each other there, e.g. all in the middle at the bottom (see SubtitleManager.Lane#align), as
+     * WebvttSubtitle#getCues puts those of a WebVTT file without a place together. A cue without text has nothing to show.
+     */
+    static List<Cue> together(@NonNull List<Cue> cues) {
+        SpannableStringBuilder text = null;
+        Cue first = null;
+
+        for (Cue cue : cues) {
+            if (cue.text == null || cue.text.length() == 0) {
+                continue;
+            }
+
+            if (first == null) {
+                first = cue;
+            } else {
+                text = append(text != null ? text : new SpannableStringBuilder(first.text), cue.text);
+            }
+        }
+
+        if (text != null) {
+            return Collections.singletonList(new Cue(text));
+        }
+
+        return first != null ? Collections.singletonList(first) : Collections.emptyList();
+    }
+
+    /**
+     * The cues placed (see #place) with others under those at the bottom: a second track's (see SecondSubtitles), in the middle at
+     * the bottom. Put together with those at the bottom, not to be drawn over them.
+     */
+    static List<Cue> withUnder(@NonNull List<Cue> placed, @NonNull List<Cue> under) {
+        if (under.isEmpty()) {
+            return placed;
+        }
+
+        List<Cue> result = new ArrayList<>(placed);
+        List<Cue> bottom = new ArrayList<>();
+        int last = result.size() - 1;
+
+        // The one at the top has the line it was placed at
+        if (last >= 0 && result.get(last).line == Cue.DIMEN_UNSET) {
+            bottom.add(result.remove(last));
+        }
+
+        bottom.addAll(under);
+        result.addAll(together(bottom));
+
+        return result;
+    }
+
+    /**
      * The cues as they were shown before they had their styles, when they aren't: a cue with styles keeps its lines now (see
-     * WebvttCueParser), which were joined, and SubtitleManager#forceCenterAlignment takes a line break for one of automatic captions
+     * WebvttCueParser), which were joined, and SubtitleManager.Lane#align takes a line break for one of automatic captions
      */
     static List<Cue> withJoinedLines(@NonNull List<Cue> cues) {
         List<Cue> result = null;

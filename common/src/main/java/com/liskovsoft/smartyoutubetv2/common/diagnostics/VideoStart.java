@@ -2,6 +2,8 @@ package com.liskovsoft.smartyoutubetv2.common.diagnostics;
 
 import androidx.annotation.Nullable;
 
+import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
+
 import com.liskovsoft.smartyoutubetv2.common.BuildConfig;
 
 import org.json.JSONArray;
@@ -58,6 +60,10 @@ public final class VideoStart {
      */
     public static final String REASON_PICK_CLIENT = "pick_client";
     /**
+     * Of a reload: the user picked a stream type for the video, SABR or DASH (see VideoLoaderController#pickStreamType)
+     */
+    public static final String REASON_PICK_STREAM_TYPE = "pick_stream_type";
+    /**
      * Of a reload: the streams expired and were fetched again before it played on
      */
     public static final String REASON_STREAMS_EXPIRED = "streams_expired";
@@ -70,6 +76,11 @@ public final class VideoStart {
      * (e.g. an error ended it)
      */
     public static final String REASON_REPEAT = "repeat";
+    /**
+     * Of a reload: its client's answer had no captions, and another client's had subtitles, which the player opened it with (see
+     * SubtitlesLookupController)
+     */
+    public static final String REASON_SUBTITLES_FOUND = "subtitles_found";
 
     /**
      * It played: a frame was shown and the playback ran
@@ -344,8 +355,8 @@ public final class VideoStart {
     @Nullable
     public final List<WarmUp> warmUps;
     /**
-     * Of a start that never played: where the device was at then (its memory, see DeviceCapabilities#buildStartState). Null for one that
-     * played, or when not known.
+     * Of a start that never played, or played after VideoStarts#STATE_PLAYED_MIN_MS or more: where the device was at then (its memory,
+     * see DeviceCapabilities#buildStartState). Null for one that played sooner, or when not known.
      */
     @Nullable
     public final JSONObject state;
@@ -355,6 +366,12 @@ public final class VideoStart {
      */
     @Nullable
     public final String reason;
+    /**
+     * Of the run's first start (see #isFirstOfRun): how the process before this one ended and what it did then (see
+     * AppExits#describePreviousExit). Null for the other starts, or when not known.
+     */
+    @Nullable
+    public final JSONObject previousExit;
 
     /**
      * One that played
@@ -395,6 +412,14 @@ public final class VideoStart {
                       @Nullable String protocol, @Nullable String engine, boolean isCached, String outcome, long totalMs,
                       List<Stage> stages, long positionMs, @Nullable String video, int videoBitrateKbps, @Nullable List<WarmUp> warmUps,
                       @Nullable JSONObject state, @Nullable String reason) {
+        this(ts, videoId, trigger, isFirstOfRun, sinceProcessStartMs, client, protocol, engine, isCached, outcome, totalMs, stages,
+                positionMs, video, videoBitrateKbps, warmUps, state, reason, null);
+    }
+
+    public VideoStart(long ts, String videoId, String trigger, boolean isFirstOfRun, long sinceProcessStartMs, @Nullable String client,
+                      @Nullable String protocol, @Nullable String engine, boolean isCached, String outcome, long totalMs,
+                      List<Stage> stages, long positionMs, @Nullable String video, int videoBitrateKbps, @Nullable List<WarmUp> warmUps,
+                      @Nullable JSONObject state, @Nullable String reason, @Nullable JSONObject previousExit) {
         this.ts = ts;
         this.videoId = videoId;
         this.trigger = trigger;
@@ -413,6 +438,7 @@ public final class VideoStart {
         this.warmUps = warmUps != null ? Collections.unmodifiableList(new ArrayList<>(warmUps)) : null;
         this.state = state;
         this.reason = reason;
+        this.previousExit = previousExit;
     }
 
     public boolean isPlayed() {
@@ -438,6 +464,10 @@ public final class VideoStart {
 
         if (isFirstOfRun) {
             result.append(", first of run");
+        }
+
+        if (afterUpdate != null) {
+            result.append(", first after ").append(afterUpdate.optString("kind", "update"));
         }
 
         if (isCached) {
@@ -474,6 +504,58 @@ public final class VideoStart {
                 : String.format(Locale.US, "%d:%02d", seconds / 60, seconds % 60);
     }
 
+    /**
+     * Of a start the user opened from a row or a grid: the kind of it, e.g. "home", "search", "subscriptions", "channel", "suggestions"
+     * (see #originOf). Null for another start (autoplay, a link), or when not known. YA5NJ51X: whether its videos came from the
+     * suggestions, which every /next refusal left empty, or from Home couldn't be told.
+     */
+    @Nullable
+    String origin;
+    /**
+     * Of the first start recorded since the app was installed or updated (see AppUpdates#takeFirstStart): {"kind": "install" or
+     * "update", "agoMs": how long before the start}. Null for the other starts. Its code isn't compiled yet then: KWBGDHPX's first
+     * start after an update took 21.5 s, 4.9 s of it parsing a 31 KB answer, and nothing marked it as that one.
+     */
+    @Nullable
+    JSONObject afterUpdate;
+    /**
+     * Its formats were asked with the account: the TV sign-in's, or a VR client's own (see MediaItemFormatInfo#isSignedIn). Null when it
+     * got none.
+     */
+    @Nullable
+    Boolean signedIn;
+
+    /**
+     * The kind of a row or a grid a video is in (see MediaGroup's types, VideoGroup#getType), null for none known
+     */
+    @Nullable
+    public static String originOf(int groupType) {
+        switch (groupType) {
+            case MediaGroup.TYPE_HOME: return "home";
+            case MediaGroup.TYPE_SEARCH: return "search";
+            case MediaGroup.TYPE_RECOMMENDED: return "recommended";
+            case MediaGroup.TYPE_HISTORY: return "history";
+            case MediaGroup.TYPE_SUBSCRIPTIONS: return "subscriptions";
+            case MediaGroup.TYPE_MUSIC: return "music";
+            case MediaGroup.TYPE_NEWS: return "news";
+            case MediaGroup.TYPE_GAMING: return "gaming";
+            case MediaGroup.TYPE_USER_PLAYLISTS: return "playlists";
+            case MediaGroup.TYPE_SUGGESTIONS: return "suggestions";
+            case MediaGroup.TYPE_CHANNEL: return "channel";
+            case MediaGroup.TYPE_CHANNEL_UPLOADS: return "channel_uploads";
+            case MediaGroup.TYPE_KIDS_HOME: return "kids_home";
+            case MediaGroup.TYPE_SHORTS: return "shorts";
+            case MediaGroup.TYPE_NOTIFICATIONS: return "notifications";
+            case MediaGroup.TYPE_SPORTS: return "sports";
+            case MediaGroup.TYPE_MOVIES: return "movies";
+            case MediaGroup.TYPE_LIVE: return "live";
+            case MediaGroup.TYPE_MY_VIDEOS: return "my_videos";
+            case MediaGroup.TYPE_PLAYBACK_QUEUE: return "queue";
+            case MediaGroup.TYPE_WATCH_LATER: return "watch_later";
+            default: return groupType >= 0 ? "other" : null;
+        }
+    }
+
     public JSONObject toJson() {
         JSONObject result = new JSONObject();
 
@@ -482,6 +564,10 @@ public final class VideoStart {
             result.put("time", formatUtc(ts));
             result.put("videoId", videoId);
             result.put("trigger", trigger);
+
+            if (origin != null) {
+                result.put("origin", origin);
+            }
 
             if (reason != null) {
                 result.put("reason", reason);
@@ -498,6 +584,10 @@ public final class VideoStart {
 
             if (protocol != null) {
                 result.put("protocol", protocol);
+            }
+
+            if (signedIn != null) {
+                result.put("signedIn", signedIn);
             }
 
             if (engine != null) {
@@ -546,6 +636,14 @@ public final class VideoStart {
             if (state != null) {
                 result.put("state", state);
             }
+
+            if (previousExit != null) {
+                result.put("previousExit", previousExit);
+            }
+
+            if (afterUpdate != null) {
+                result.put("afterUpdate", afterUpdate);
+            }
         } catch (JSONException e) {
             throw new IllegalStateException(e);
         }
@@ -557,6 +655,7 @@ public final class VideoStart {
         switch (name) {
             case VideoStarts.STAGE_APP_START:
             case VideoStarts.STAGE_PLAYER_SCREEN:
+            case VideoStarts.STAGE_BEFORE_FORMATS:
             case VideoStarts.STAGE_ENGINE_RESTART:
             case VideoStarts.STAGE_TO_PLAYER:
             case VideoStarts.STAGE_OPEN:
@@ -573,6 +672,8 @@ public final class VideoStart {
             case VideoStarts.STAGE_LIVE_HEAD:
             case VideoStarts.STAGE_VIDEO_NOT_READY:
             case VideoStarts.STAGE_AUDIO_NOT_READY:
+            case VideoStarts.STAGE_START_CHECK:
+            case VideoStarts.STAGE_SUBTITLES_LOADING:
             case "lock wait":
                 return Category.WAIT;
             case VideoStarts.STAGE_FORMATS:
@@ -602,14 +703,24 @@ public final class VideoStart {
                 return Category.BUFFER;
             case VideoStarts.STAGE_VIDEO_DECODER:
             case VideoStarts.STAGE_TO_POSITION:
+            case VideoStarts.STAGE_FIRST_OUTPUT:
                 return Category.DECODER;
             case VideoStarts.STAGE_MODE_SWITCH:
+            case VideoStarts.STAGE_AFR_PAUSE:
                 return Category.MODE_SWITCH;
             case VideoStarts.STAGE_FIRST_FRAME:
             case VideoStarts.STAGE_PROTECTION:
             case VideoStarts.STAGE_SEEK:
+            case VideoStarts.STAGE_PAUSE:
+            case VideoStarts.STAGE_PLAY:
+            case VideoStarts.STAGE_LIVE_STATE:
+            case VideoStarts.STAGE_CLIENT_REASON:
+            case VideoStarts.STAGE_POSITION_MOVED:
             case VideoStarts.STAGE_REUSED:
             case VideoStarts.STAGE_RECOVERY:
+            case VideoStarts.STAGE_RESTART_PUT_OFF:
+            case VideoStarts.STAGE_DECODER_KEPT:
+            case VideoStarts.STAGE_TUNNELED_KEYFRAME:
             case "cached":
             case "player stand-in":
                 return Category.MARK;

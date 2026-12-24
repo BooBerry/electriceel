@@ -237,6 +237,30 @@ public class PlaysTest {
     }
 
     /**
+     * QNXHB8CA: the player was made again three times in a play, each followed by a seek to where it was, and nothing said why. A play
+     * keeps why each time and how long it was without one.
+     */
+    @Test
+    public void aPlaySaysWhyItsPlayerWasMadeAgain() throws Exception {
+        Plays.onStarted("zI9VYkPvXQc", START_TS, true);
+        Plays.onPlaying(true, 0);
+        mNow.addAndGet(90_000);
+        Plays.onPlaying(false, 90_000);
+        Plays.onPlayerRemade(Plays.REMADE_SCREEN_STOPPED, 4_200);
+        mNow.addAndGet(1_000);
+        Plays.onPlaying(true, 90_000);
+        Plays.onFinish(100_200);
+
+        JSONObject play = mPlays.get(mPlays.size() - 1);
+        assertEquals(1, play.getInt("remakeCount"));
+        JSONObject remake = play.getJSONArray("remakes").getJSONObject(0);
+        assertEquals(WALL_OFFSET_MS + 140_000, remake.getLong("ts"));
+        assertEquals("screen stopped", remake.getString("why"));
+        assertEquals(4_200, remake.getLong("goneMs"));
+        assertEquals(90_000, remake.getLong("positionMs"));
+    }
+
+    /**
      * XF9KYTK1 0zujjiTyeiA: a resume from 0:07 was left at 0:00.711, and nothing said what had sent it back. A play's seeks are kept with
      * it, the last ones one by one; one without any has none.
      */
@@ -298,6 +322,294 @@ public class PlaysTest {
         assertEquals(Long.valueOf(start.ts), mStarts.get(0));
         assertEquals(12_000, mPlays.get(0).getLong("playedMs"));
         assertEquals(Plays.END_LEFT, mPlays.get(0).getString("end"));
+    }
+
+    /**
+     * YFYMBQ6A (electriceel#157): 10 of 22 videos played to their end never went on to the next one, and nothing recorded why. A play
+     * has its metadata's loads, the one asked as the video loaded (before the play began) too, and a failure is written when it comes.
+     */
+    @Test
+    public void aPlayHasItsMetadatasLoadsTheOneBeforeItsStartToo() throws Exception {
+        Plays.onMetadataAsked("video", Plays.METADATA_START);
+        mNow.addAndGet(300);
+        Plays.onStarted("video", START_TS, true);
+        mNow.addAndGet(1_700);
+        Plays.onMetadataDone("video", Plays.METADATA_FAILED, "HTTP 429");
+
+        assertEquals("a failure is written at once", 1, mPlays.size());
+        JSONObject metadata = mPlays.get(0).getJSONObject("metadata");
+        assertEquals(1, metadata.getInt("loadCount"));
+        JSONObject load = metadata.getJSONArray("loads").getJSONObject(0);
+        assertEquals(WALL_OFFSET_MS + 50_000, load.getLong("ts"));
+        assertEquals(Plays.METADATA_START, load.getString("trigger"));
+        assertEquals(2_000, load.getLong("ms"));
+        assertEquals(Plays.METADATA_FAILED, load.getString("result"));
+        assertEquals("HTTP 429", load.getString("error"));
+
+        // Asked again, still going when the play ends
+        mNow.addAndGet(2_000);
+        Plays.onMetadataAsked("video", Plays.METADATA_RETRY);
+        Plays.onFinish(10_000);
+
+        JSONArray loads = mPlays.get(mPlays.size() - 1).getJSONObject("metadata").getJSONArray("loads");
+        assertEquals(2, loads.length());
+        assertEquals(Plays.METADATA_RETRY, loads.getJSONObject(1).getString("trigger"));
+        assertFalse("going on", loads.getJSONObject(1).has("result"));
+    }
+
+    /**
+     * Another video's loads aren't the play's; another load of the video drops the one going on
+     */
+    @Test
+    public void anotherVideosLoadsArentThePlaysAndANewLoadDropsTheOneGoingOn() throws Exception {
+        Plays.onMetadataAsked("other", Plays.METADATA_START);
+        Plays.onStarted("video", START_TS, true);
+        Plays.onMetadataAsked("video", Plays.METADATA_RETRY);
+        Plays.onMetadataAsked("video", Plays.METADATA_END);
+        mNow.addAndGet(800);
+        Plays.onMetadataDone("video", Plays.METADATA_OK, null);
+        Plays.onMetadataDone("other", Plays.METADATA_FAILED, "can't connect");
+        Plays.onFinish(1_000);
+
+        JSONObject metadata = mPlays.get(mPlays.size() - 1).getJSONObject("metadata");
+        assertEquals(2, metadata.getInt("loadCount"));
+        JSONArray loads = metadata.getJSONArray("loads");
+        assertEquals(Plays.METADATA_CANCELLED, loads.getJSONObject(0).getString("result"));
+        assertEquals(Plays.METADATA_OK, loads.getJSONObject(1).getString("result"));
+        assertEquals(800, loads.getJSONObject(1).getLong("ms"));
+    }
+
+    /**
+     * The end of the video waiting for the next one: written when it begins and when it ends, how long it waited and how it ended; one
+     * still going when another video opened has no outcome
+     */
+    @Test
+    public void theWaitForTheNextVideoIsWrittenWithHowItEnded() throws Exception {
+        Plays.onStarted("video", START_TS, true);
+        mNow.addAndGet(60_000);
+        Plays.onEnded(60_000);
+        Plays.onNextWait(Plays.METADATA_END);
+
+        JSONObject wait = mPlays.get(mPlays.size() - 1).getJSONObject("nextWait");
+        assertEquals(WALL_OFFSET_MS + 110_000, wait.getLong("ts"));
+        assertEquals(Plays.METADATA_END, wait.getString("by"));
+        assertEquals(0, wait.getLong("waitedMs"));
+        assertFalse(wait.has("outcome"));
+
+        mNow.addAndGet(23_000);
+        Plays.onNextWaitEnd(Plays.NEXT_WAIT_GAVE_UP);
+        wait = mPlays.get(mPlays.size() - 1).getJSONObject("nextWait");
+        assertEquals(23_000, wait.getLong("waitedMs"));
+        assertEquals(Plays.NEXT_WAIT_GAVE_UP, wait.getString("outcome"));
+
+        // The Next button waits again; the user opens another video meanwhile
+        mNow.addAndGet(5_000);
+        Plays.onNextWait(Plays.METADATA_NEXT);
+        mNow.addAndGet(9_000);
+        Plays.onNewVideo("another");
+
+        JSONObject last = mPlays.get(mPlays.size() - 1);
+        wait = last.getJSONObject("nextWait");
+        assertEquals(Plays.METADATA_NEXT, wait.getString("by"));
+        assertEquals(9_000, wait.getLong("waitedMs"));
+        assertFalse(wait.has("outcome"));
+        assertEquals(2, wait.getInt("count"));
+        assertEquals(Plays.END_ENDED, last.getString("end"));
+    }
+
+    /**
+     * NBFFQG45: the comments panel said "Oops! Nothing here" over "130 comments" while YouTube's /next refused the app, and nothing of
+     * it was recorded. A play has its comments' loads: what asked for each, how it ended and why; a failure is written when it comes.
+     */
+    @Test
+    public void aPlayHasItsCommentsLoads() throws Exception {
+        Plays.onStarted("video", START_TS, true);
+        Plays.onCommentsAsked("video", Plays.COMMENTS_OPEN);
+        mNow.addAndGet(9_000);
+        Plays.onCommentsDone("video", Plays.COMMENTS_FAILED, -1, null, "HTTP 403 (www.youtube.com)");
+
+        assertEquals("a failure is written at once", 1, mPlays.size());
+        JSONObject comments = mPlays.get(0).getJSONObject("comments");
+        assertEquals(1, comments.getInt("loadCount"));
+        JSONObject load = comments.getJSONArray("loads").getJSONObject(0);
+        assertEquals(WALL_OFFSET_MS + 50_000, load.getLong("ts"));
+        assertEquals(Plays.COMMENTS_OPEN, load.getString("trigger"));
+        assertEquals(9_000, load.getLong("ms"));
+        assertEquals(Plays.COMMENTS_FAILED, load.getString("result"));
+        assertEquals("HTTP 403 (www.youtube.com)", load.getString("error"));
+        assertFalse(load.has("count"));
+
+        // Its next try loads, a page more has none, and the replies asked drop a load going on
+        mNow.addAndGet(2_000);
+        Plays.onCommentsAsked("video", Plays.COMMENTS_RETRY);
+        mNow.addAndGet(700);
+        Plays.onCommentsDone("video", Plays.COMMENTS_OK, 20, null, null);
+        Plays.onCommentsAsked("video", Plays.COMMENTS_MORE);
+        Plays.onCommentsDone("video", Plays.COMMENTS_EMPTY, 0, "no itemSectionContinuation", null);
+        Plays.onCommentsAsked("video", Plays.COMMENTS_MORE);
+        Plays.onCommentsAsked("video", Plays.COMMENTS_REPLIES);
+        // Another video's aren't the play's
+        Plays.onCommentsAsked("other", Plays.COMMENTS_OPEN);
+        Plays.onCommentsDone("other", Plays.COMMENTS_FAILED, -1, null, "refused (www.youtube.com)");
+        Plays.onFinish(30_000);
+
+        comments = mPlays.get(mPlays.size() - 1).getJSONObject("comments");
+        assertEquals(5, comments.getInt("loadCount"));
+        JSONArray loads = comments.getJSONArray("loads");
+        assertEquals(5, loads.length());
+        assertEquals(Plays.COMMENTS_RETRY, loads.getJSONObject(1).getString("trigger"));
+        assertEquals(20, loads.getJSONObject(1).getInt("count"));
+        assertEquals(700, loads.getJSONObject(1).getLong("ms"));
+        assertEquals(Plays.COMMENTS_EMPTY, loads.getJSONObject(2).getString("result"));
+        assertEquals("no itemSectionContinuation", loads.getJSONObject(2).getString("empty"));
+        assertEquals(Plays.COMMENTS_CANCELLED, loads.getJSONObject(3).getString("result"));
+        assertEquals(Plays.COMMENTS_REPLIES, loads.getJSONObject(4).getString("trigger"));
+        assertFalse("going on", loads.getJSONObject(4).has("result"));
+    }
+
+    /**
+     * A refusal showed only as blurrier seek previews. A play has the lookups of its larger ones, also one told before its first frame;
+     * a failure is written when it comes.
+     */
+    @Test
+    public void aPlayHasItsLargePreviewsLookups() throws Exception {
+        Plays.onLargePreviews("other", new JSONObject().put("result", "refused"), true);
+        Plays.onLargePreviews("video", new JSONObject().put("result", "ok"), false);
+        Plays.onStarted("video", START_TS, true);
+        assertTrue("it goes with the play", mPlays.isEmpty());
+
+        Plays.onLargePreviews("video", new JSONObject().put("result", "failed"), true);
+        assertEquals("a failure is written at once", 1, mPlays.size());
+
+        // Another video's isn't the play's
+        Plays.onLargePreviews("other", new JSONObject().put("result", "failed"), true);
+        assertEquals(1, mPlays.size());
+
+        for (int i = 0; i < Plays.MAX_LARGE_PREVIEWS; i++) {
+            Plays.onLargePreviews("video", new JSONObject().put("result", "paused"), false);
+        }
+
+        Plays.onFinish(30_000);
+
+        JSONObject first = mPlays.get(0).getJSONObject("largePreviews");
+        assertEquals(2, first.getInt("count"));
+        assertEquals("ok", first.getJSONArray("lookups").getJSONObject(0).getString("result"));
+        assertEquals("failed", first.getJSONArray("lookups").getJSONObject(1).getString("result"));
+        JSONObject last = mPlays.get(mPlays.size() - 1).getJSONObject("largePreviews");
+        assertEquals(2 + Plays.MAX_LARGE_PREVIEWS, last.getInt("count"));
+        assertEquals(Plays.MAX_LARGE_PREVIEWS, last.getJSONArray("lookups").length());
+    }
+
+    @Test
+    public void aPlayWithNoLargePreviewsLookupHasNone() {
+        Plays.onStarted("video", START_TS, true);
+        Plays.onFinish(30_000);
+
+        assertFalse(mPlays.get(mPlays.size() - 1).has("largePreviews"));
+    }
+
+    /**
+     * NBFFQG45: every /next got HTTP 403 after 8-9.7 s, and the report said only "HTTP 403 (www.youtube.com)". A play has its /next
+     * requests as they went, the one of its video before its play began too; a continuation's (comments) is the play's; a failure is
+     * written when it comes.
+     */
+    @Test
+    public void aPlayHasItsNextRequestsTheOneBeforeItsStartToo() throws Exception {
+        NextRequests.Request metadata = request(1_000, "metadata", "video", NextRequests.RESULT_HTTP_ERROR);
+        metadata.code = 403;
+        metadata.ms = 9_704;
+        metadata.waitMs = 9_600;
+        metadata.unauthorizedMs = 1_100;
+        metadata.tokenMs = 150;
+        metadata.tokenMade = true;
+        metadata.reused = true;
+        metadata.body = "{ \"error\": { \"code\": 403 } }";
+        Plays.onNextRequest(metadata);
+        // Another video's
+        Plays.onNextRequest(request(1_500, "metadata", "other", NextRequests.RESULT_OK));
+        Plays.onStarted("video", START_TS, true);
+
+        assertTrue("written with the play", mPlays.isEmpty());
+        NextRequests.Request comments = request(3_000, "comments", null, NextRequests.RESULT_FAILED);
+        comments.error = "timed out (www.youtube.com)";
+        Plays.onNextRequest(comments);
+
+        assertEquals("a failure is written at once", 1, mPlays.size());
+        JSONObject next = mPlays.get(0).getJSONObject("nextRequests");
+        assertEquals(2, next.getInt("count"));
+        JSONArray requests = next.getJSONArray("requests");
+        JSONObject refused = requests.getJSONObject(0);
+        assertEquals("metadata", refused.getString("purpose"));
+        assertEquals(NextRequests.RESULT_HTTP_ERROR, refused.getString("result"));
+        assertEquals(403, refused.getInt("code"));
+        assertEquals(9_704, refused.getLong("ms"));
+        assertEquals(9_600, refused.getLong("waitMs"));
+        assertEquals(1_100, refused.getLong("unauthorizedMs"));
+        assertEquals(150, refused.getLong("tokenMs"));
+        assertTrue(refused.getBoolean("tokenMade"));
+        assertTrue(refused.getBoolean("reused"));
+        assertEquals("{ \"error\": { \"code\": 403 } }", refused.getString("body"));
+        assertFalse("not known", refused.has("bytes"));
+        assertFalse("the play's video isn't written again", refused.has("videoId"));
+        assertEquals("timed out (www.youtube.com)", requests.getJSONObject(1).getString("error"));
+    }
+
+    /**
+     * Over the most kept, the oldest that didn't fail goes first: a play's failures stay
+     */
+    @Test
+    public void aPlaysFailedNextRequestsAreKeptBeforeTheOthers() throws Exception {
+        Plays.onStarted("video", START_TS, true);
+        Plays.onNextRequest(request(1_000, "metadata", "video", NextRequests.RESULT_HTTP_ERROR));
+
+        for (int i = 0; i < Plays.MAX_NEXT_REQUESTS; i++) {
+            Plays.onNextRequest(request(2_000 + i, "comments", null, NextRequests.RESULT_OK));
+        }
+
+        Plays.onFinish(10_000);
+
+        JSONObject next = mPlays.get(mPlays.size() - 1).getJSONObject("nextRequests");
+        assertEquals(Plays.MAX_NEXT_REQUESTS + 1, next.getInt("count"));
+        JSONArray requests = next.getJSONArray("requests");
+        assertEquals(Plays.MAX_NEXT_REQUESTS, requests.length());
+        assertEquals(NextRequests.RESULT_HTTP_ERROR, requests.getJSONObject(0).getString("result"));
+        assertEquals(WALL_OFFSET_MS + 2_001, requests.getJSONObject(1).getLong("ts"));
+    }
+
+    /**
+     * A body is whole the first time its start comes in the play, its start only after that: YA5NJ51X's play got the same refusal
+     * page up to 5 times, and 100 plays of 20 whole pages would be 6 MB
+     */
+    @Test
+    public void aPlaysBodyIsWholeTheFirstTimeItsStartComes() throws Exception {
+        StringBuilder page = new StringBuilder("We're sorry...");
+
+        while (page.length() < NextRequests.MAX_BODY_CHARS + 100) {
+            page.append(" automated queries");
+        }
+
+        Plays.onStarted("video", START_TS, true);
+
+        // Like a "Sorry" page with its time in it: the same start, not the same end
+        for (int i = 0; i < 2; i++) {
+            NextRequests.Request refused = request(1_000 + i, "metadata", "video", NextRequests.RESULT_HTTP_ERROR);
+            refused.body = page + " Time: " + i;
+            Plays.onNextRequest(refused);
+        }
+
+        NextRequests.Request other = request(2_000, "comments", null, NextRequests.RESULT_HTTP_ERROR);
+        other.body = "{ \"error\": { \"code\": 429 } }";
+        Plays.onNextRequest(other);
+
+        JSONArray requests = mPlays.get(mPlays.size() - 1).getJSONObject("nextRequests").getJSONArray("requests");
+        assertEquals(page + " Time: 0", requests.getJSONObject(0).getString("body"));
+        assertEquals(NextRequests.shortBody(page + " Time: 1"), requests.getJSONObject(1).getString("body"));
+        assertTrue(requests.getJSONObject(1).getString("body").endsWith("…"));
+        assertEquals("{ \"error\": { \"code\": 429 } }", requests.getJSONObject(2).getString("body"));
+    }
+
+    private static NextRequests.Request request(long ts, String purpose, String videoId, String result) {
+        return new NextRequests.Request(WALL_OFFSET_MS + ts, purpose, videoId, result);
     }
 
     private void usePlaysHooks() {

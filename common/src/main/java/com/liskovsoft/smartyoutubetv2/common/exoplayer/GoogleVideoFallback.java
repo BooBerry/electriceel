@@ -11,7 +11,8 @@ import com.google.android.exoplayer2.source.sabr.GoogleVideoHosts;
  * that doesn't answer, so all of them are tried in the loader's attempts before its error reaches the player (see
  * DashDefaultLoadErrorHandlingPolicy: an error is thrown at the 4th failure of a load in a row, the first retry is at once).<br/>
  * A step holds for the track's next requests of the same media. A media network left is skipped for a while by every request
- * (see GoogleVideoHosts#markNetworkFailed), the SABR ones too. Not thread safe: a data source loads on one thread.
+ * (see GoogleVideoHosts#markNetworkFailed), the SABR ones too. The redirector that doesn't answer either goes back to the given host
+ * (see #onHostFailure). Not thread safe: a data source loads on one thread.
  */
 final class GoogleVideoFallback {
     @VisibleForTesting
@@ -30,6 +31,10 @@ final class GoogleVideoFallback {
     private String mMediaUrl;
     private int mStep;
     private int mFailures;
+    /**
+     * Back on the given host after the redirector failed too (see #onHostFailure): it's asked though its network was left
+     */
+    private boolean mIsBackFromRedirector;
 
     /**
      * The URL to ask in place of the given one
@@ -39,10 +44,12 @@ final class GoogleVideoFallback {
             mMediaUrl = url;
             mStep = STEP_GIVEN;
             mFailures = 0;
+            mIsBackFromRedirector = false;
         }
 
         // Another track, or an earlier playback, left its network
-        if (mStep == STEP_GIVEN && GoogleVideoHosts.isNetworkFailed(url) && GoogleVideoHosts.toFallbackUrl(url) != null) {
+        if (mStep == STEP_GIVEN && !mIsBackFromRedirector && GoogleVideoHosts.isNetworkFailed(url)
+                && GoogleVideoHosts.toFallbackUrl(url) != null) {
             mStep = STEP_FALLBACK;
             mFailures = 0;
         }
@@ -54,6 +61,28 @@ final class GoogleVideoFallback {
         }
 
         return result != null ? result : url;
+    }
+
+    /**
+     * As #resolve, one host further on from where this media is: the host a request asked for again goes to while the one asked first
+     * hasn't answered (see HedgedDataSource, GoogleVideoFallbackDataSource#mIsHedge). Held for the track's next requests of the same
+     * media, as a step after a failure is. What #resolve gives when there's no host further on (e.g. a POST on the fallback host).
+     * C07Y4AGE #4, #6: the second request went to the host that hung 12 s, a fresh source resolving to it as the first had, while the
+     * next host answered in 126-284 ms.
+     */
+    String resolveNext(String url, boolean isGet) {
+        String result = resolve(url, isGet);
+        int nextStep = getNextStep(url, mStep, isGet);
+
+        if (nextStep == mStep) {
+            return result;
+        }
+
+        mStep = nextStep;
+        mFailures = 0;
+        mIsBackFromRedirector = false;
+
+        return resolve(url, isGet);
     }
 
     void onSuccess() {
@@ -77,6 +106,17 @@ final class GoogleVideoFallback {
             return null;
         }
 
+        // The last resort failed too: the given host again, not the redirector for the rest of the track. N3DNK9GZ #6: the redirector
+        // resolved to localhost, its requests were refused 5 times over 46 s, and the track ran dry; the reload on the given host played
+        // in 0.64 s.
+        if (mStep == STEP_REDIRECTOR) {
+            mStep = STEP_GIVEN;
+            mFailures = 0;
+            mIsBackFromRedirector = true;
+
+            return resolve(mMediaUrl, isGet);
+        }
+
         int nextStep = getNextStep(mMediaUrl, mStep, isGet);
 
         if (nextStep == mStep) {
@@ -86,6 +126,7 @@ final class GoogleVideoFallback {
         GoogleVideoHosts.markNetworkFailed(requestedUrl);
         mStep = nextStep;
         mFailures = 0;
+        mIsBackFromRedirector = false;
 
         return resolve(mMediaUrl, isGet);
     }

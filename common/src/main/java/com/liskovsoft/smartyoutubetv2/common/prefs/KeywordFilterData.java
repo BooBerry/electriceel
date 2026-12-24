@@ -8,6 +8,7 @@ import com.liskovsoft.smartyoutubetv2.common.misc.KeywordFilter;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs.ProfileChangeListener;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
@@ -54,6 +55,25 @@ public class KeywordFilterData implements ProfileChangeListener {
 
         onChanged();
         return true;
+    }
+
+    /**
+     * Saved once for the whole list. The ones without a word or there already are skipped.
+     */
+    public void addKeywords(Collection<? extends CharSequence> keywords) {
+        boolean isChanged = false;
+
+        for (CharSequence keyword : keywords) {
+            String normalized = KeywordFilter.normalize(keyword);
+
+            if (normalized != null && mKeywords.add(normalized)) {
+                isChanged = true;
+            }
+        }
+
+        if (isChanged) {
+            onChanged();
+        }
     }
 
     public void removeKeyword(CharSequence keyword) {

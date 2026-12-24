@@ -425,6 +425,11 @@ public abstract class MediaCodecRenderer extends BaseRenderer {
   private long lastCodecRecoveryMs = C.TIME_UNSET;
   private long lastBufferInStreamPresentationTimeUs;
   private long largestQueuedPresentationTimeUs;
+  // MOD: the position the renderer was last reset to (a seek's, an enable's), in the renderer's time, C.TIME_UNSET before the first.
+  // With isDecodeOnlyBeforeResetPosition, an output buffer before it is decode-only whatever its timestamp (see
+  // setDecodeOnlyBeforeResetPosition).
+  private long lastResetPositionUs = C.TIME_UNSET;
+  private boolean isDecodeOnlyBeforeResetPosition;
   private boolean inputStreamEnded;
   private boolean outputStreamEnded;
   private boolean waitingForKeys;
@@ -644,13 +649,30 @@ public abstract class MediaCodecRenderer extends BaseRenderer {
     decoderCounters = new DecoderCounters();
   }
 
+  /**
+   * MOD: Output buffers before the position the renderer was last reset to are decode-only too, not only those whose timestamps are
+   * the ones queued as decode-only (as Media3's MediaCodecRenderer does, which compares with the reset position alone). A decoder that
+   * puts out other timestamps than it was given leaves them all played: 98JSRGK2, an Android 16 tablet (c2.android.opus.decoder), played
+   * the sound of every resume from its segment's start (0:40.0 for a resume to 0:43.6), and the first frame waited 2.5-7.0 s for the
+   * clock; no other device did.
+   */
+  protected final void setDecodeOnlyBeforeResetPosition(boolean enabled) {
+    isDecodeOnlyBeforeResetPosition = enabled;
+  }
+
   @Override
   protected void onPositionReset(long positionUs, boolean joining) throws ExoPlaybackException {
     log.i("onPositionReset: "+ positionUs + ", joining: " + joining);
+    lastResetPositionUs = positionUs;
     inputStreamEnded = false;
     outputStreamEnded = false;
     flushOrReinitializeCodec();
     formatQueue.clear();
+  }
+
+  /** MOD: The playback speed, 1 for the normal one (see {@link #setOperatingRate(float)}). */
+  protected final float getRendererOperatingRate() {
+    return rendererOperatingRate;
   }
 
   @Override
@@ -1041,6 +1063,9 @@ public abstract class MediaCodecRenderer extends BaseRenderer {
 
   private void initCodec(MediaCodecInfo codecInfo, MediaCrypto crypto) throws Exception {
     long codecInitializingTimestamp;
+    // MOD: the init split into its calls (see CodecInitTimes)
+    long codecCreatedTimestamp;
+    long codecConfiguredTimestamp;
     long codecInitializedTimestamp;
     MediaCodec codec = null;
     // SmartTube fix: sets the field (a local used to shadow it), so errors and logs name the decoder
@@ -1058,9 +1083,11 @@ public abstract class MediaCodecRenderer extends BaseRenderer {
       TraceUtil.beginSection("createCodec:" + codecName);
       codec = MediaCodec.createByCodecName(codecName);
       TraceUtil.endSection();
+      codecCreatedTimestamp = SystemClock.elapsedRealtime();
       TraceUtil.beginSection("configureCodec");
       configureCodec(codecInfo, codec, inputFormat, crypto, codecOperatingRate);
       TraceUtil.endSection();
+      codecConfiguredTimestamp = SystemClock.elapsedRealtime();
       TraceUtil.beginSection("startCodec");
       codec.start();
       TraceUtil.endSection();
@@ -1109,6 +1136,12 @@ public abstract class MediaCodecRenderer extends BaseRenderer {
     waitingForFirstSyncSample = true;
 
     decoderCounters.decoderInitCount++;
+    // MOD: which of its calls the init waited for (see CodecInitTimes)
+    CodecInitTimes.onInit(
+        getTrackType(),
+        codecCreatedTimestamp - codecInitializingTimestamp,
+        codecConfiguredTimestamp - codecCreatedTimestamp,
+        codecInitializedTimestamp - codecConfiguredTimestamp);
     long elapsed = codecInitializedTimestamp - codecInitializingTimestamp;
     onCodecInitialized(codecName, codecInitializedTimestamp, elapsed);
   }
@@ -1122,6 +1155,17 @@ public abstract class MediaCodecRenderer extends BaseRenderer {
    */
   protected boolean shouldFeedInput(long positionUs) {
     return true;
+  }
+
+  /**
+   * MOD: whether the sample is left out, not given to the codec (as {@code
+   * shouldDiscardDecoderInputBuffer} of later ExoPlayer versions). Only for one no other sample is
+   * decoded from. False by default. Not asked of an encrypted sample, nor of the first of a format.
+   *
+   * @param buffer The sample, its data from 0 to its position.
+   */
+  protected boolean shouldDropInputBuffer(DecoderInputBuffer buffer) {
+    return false;
   }
 
   private boolean shouldContinueFeeding(long drainStartTimeMs) {
@@ -1333,6 +1377,15 @@ public abstract class MediaCodecRenderer extends BaseRenderer {
       }
       codecNeedsDiscardToSpsWorkaround = false;
     }
+    // MOD: see shouldDropInputBuffer. Not one that carries the codec's reconfiguration data.
+    if (!bufferEncrypted
+        && !waitingForFirstSampleInFormat
+        && codecReconfigurationState != RECONFIGURATION_STATE_QUEUE_PENDING
+        && shouldDropInputBuffer(buffer)) {
+      buffer.clear();
+      decoderCounters.skippedInputBufferCount++;
+      return true;
+    }
     try {
       long presentationTimeUs = buffer.timeUs;
       if (buffer.isDecodeOnly()) {
@@ -1434,6 +1487,11 @@ public abstract class MediaCodecRenderer extends BaseRenderer {
     }
 
     if (codec == null) {
+      // MOD: as later ExoPlayer versions do (legacyKeepAvailableCodecInfosWithoutCodec): the codec list
+      // belongs to the old format. maybeInitCodecWithFallback fills it and returns without a codec while
+      // shouldInitCodec is false (no surface), so a list made for a VP9 format played behind the screen
+      // configured the next AVC format on the VP9 decoder.
+      availableCodecInfos = null;
       maybeInitCodec();
       return;
     }
@@ -1727,7 +1785,8 @@ public abstract class MediaCodecRenderer extends BaseRenderer {
         outputBuffer.position(outputBufferInfo.offset);
         outputBuffer.limit(outputBufferInfo.offset + outputBufferInfo.size);
       }
-      isDecodeOnlyOutputBuffer = isDecodeOnlyBuffer(outputBufferInfo.presentationTimeUs);
+      isDecodeOnlyOutputBuffer = isDecodeOnlyBuffer(outputBufferInfo.presentationTimeUs)
+          || isBeforeResetPosition(outputBufferInfo.presentationTimeUs);
       isLastOutputBuffer =
           lastBufferInStreamPresentationTimeUs == outputBufferInfo.presentationTimeUs;
       updateOutputFormatForTime(outputBufferInfo.presentationTimeUs);
@@ -1929,6 +1988,15 @@ public abstract class MediaCodecRenderer extends BaseRenderer {
     setCodecDrmSession(sourceDrmSession);
     codecDrainState = DRAIN_STATE_NONE;
     codecDrainAction = DRAIN_ACTION_NONE;
+  }
+
+  /**
+   * MOD: see setDecodeOnlyBeforeResetPosition
+   */
+  private boolean isBeforeResetPosition(long presentationTimeUs) {
+    return isDecodeOnlyBeforeResetPosition
+        && lastResetPositionUs != C.TIME_UNSET
+        && presentationTimeUs < lastResetPositionUs;
   }
 
   private boolean isDecodeOnlyBuffer(long presentationTimeUs) {

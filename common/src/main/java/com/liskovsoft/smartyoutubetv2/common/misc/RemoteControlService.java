@@ -2,18 +2,22 @@ package com.liskovsoft.smartyoutubetv2.common.misc;
 
 import android.app.Notification;
 import android.app.Service;
+import android.content.Context;
 import android.content.Intent;
 import android.os.IBinder;
 
 import androidx.annotation.Nullable;
 
+import com.liskovsoft.sharedutils.helpers.AppInfoHelpers;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.ViewManager;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.LastState;
+import com.liskovsoft.smartyoutubetv2.common.prefs.RemoteControlData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
+import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
 
 public class RemoteControlService extends Service {
     private static final String TAG = RemoteControlService.class.getSimpleName();
@@ -46,6 +50,7 @@ public class RemoteControlService extends Service {
 
     @Override
     public void onDestroy() {
+        DialServer.startStop(false, null);
         LastState.onServiceStopped(getApplicationContext(), LastState.SERVICE_REMOTE_CONTROL);
         super.onDestroy();
     }
@@ -56,8 +61,25 @@ public class RemoteControlService extends Service {
 
         PlaybackPresenter.instance(getApplicationContext()); // init RemoteControlListener
         StreamReminderService.instance(getApplicationContext()).startStop(); // init reminder service
+        updateDialServer();
 
         return START_STICKY;
+    }
+
+    /**
+     * DIAL makes the device show in the cast list of the YouTube apps on its network: started and stopped with its setting, each time
+     * the service is started (see Utils#updateRemoteControlService)
+     */
+    private void updateDialServer() {
+        Context context = getApplicationContext();
+        RemoteControlData data = RemoteControlData.instance(context);
+
+        DialServer.startStop(data.isDialEnabled(), () -> new DialServer(
+                context,
+                data.getDialUdn(),
+                String.format("%s (%s)", Helpers.getUserDeviceName(context), AppInfoHelpers.getAppLabel(context)),
+                YouTubeServiceManager.instance().getRemoteControlService(),
+                () -> ViewManager.instance(context).moveAppToForeground()));
     }
 
     private Notification createNotification() {

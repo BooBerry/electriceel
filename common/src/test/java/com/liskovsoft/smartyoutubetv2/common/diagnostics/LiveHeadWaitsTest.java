@@ -64,6 +64,36 @@ public class LiveHeadWaitsTest {
         assertTrue(LiveHeadWaits.take(10_000, 15_000).isEmpty());
     }
 
+    @Test
+    public void theWaitsInTheWindowAreCounted() {
+        mNow.set(11_000);
+        LiveHeadWaits.onWait(C.TRACK_TYPE_VIDEO, 1_250);
+        mNow.set(15_000);
+        LiveHeadWaits.onWait(C.TRACK_TYPE_AUDIO, 1_250);
+
+        assertEquals(2, LiveHeadWaits.countWithin(10_000));
+        mNow.set(22_000);
+        assertEquals(1, LiveHeadWaits.countWithin(10_000));
+    }
+
+    /**
+     * Of the position before: a start still has them in its rows
+     */
+    @Test
+    public void aSeekLeavesOutTheWaitsBeforeIt() {
+        mNow.set(11_000);
+        LiveHeadWaits.onWait(C.TRACK_TYPE_VIDEO, 1_250);
+        mNow.set(13_000);
+        LiveHeadWaits.onSeek();
+
+        assertEquals(0, LiveHeadWaits.countWithin(10_000));
+        assertEquals(1, LiveHeadWaits.take(10_500, 14_000).size());
+
+        mNow.set(14_000);
+        LiveHeadWaits.onWait(C.TRACK_TYPE_VIDEO, 1_250);
+        assertEquals(1, LiveHeadWaits.countWithin(10_000));
+    }
+
     /**
      * Past the rows shown, one row from the first to the end of the last, with how many of each track
      */

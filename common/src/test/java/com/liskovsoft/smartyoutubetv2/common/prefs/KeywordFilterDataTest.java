@@ -71,6 +71,31 @@ public class KeywordFilterDataTest {
     }
 
     @Test
+    public void aListOfKeywordsIsAddedAndSaved() {
+        KeywordFilterData data = getData();
+
+        data.addKeyword("asmr");
+        data.addKeywords(Arrays.asList("Prank", "asmr", "!!!", "tier list"));
+        KeywordFilterData.resetInstanceForTesting();
+
+        KeywordFilterData restored = getData();
+
+        assertEquals(Arrays.asList("asmr", "prank", "tier list"), restored.getKeywords());
+        assertTrue(restored.isHidden("Best PRANK ever"));
+        assertTrue(restored.isHidden("My tier list"));
+    }
+
+    @Test
+    public void anEmptyListChangesNothing() {
+        KeywordFilterData data = getData();
+
+        data.addKeywords(Arrays.asList("!!!", ""));
+        data.addKeywords(Collections.<String>emptyList());
+
+        assertTrue(data.isEmpty());
+    }
+
+    @Test
     public void removingTheLastKeywordIsSaved() {
         KeywordFilterData data = getData();
 

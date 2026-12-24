@@ -5,8 +5,10 @@ import android.content.Context;
 import android.util.Pair;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
+import com.liskovsoft.sharedutils.locale.LocaleUtility;
 import com.liskovsoft.sharedutils.prefs.GlobalPreferences;
 import com.liskovsoft.smartyoutubetv2.common.R;
+import com.liskovsoft.smartyoutubetv2.common.app.models.data.SettingsRows;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionCategory;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem;
@@ -15,11 +17,15 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.base.BasePresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.service.SidebarService;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.TunnelingFallback;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.TrackSelectorUtil;
+import com.liskovsoft.smartyoutubetv2.common.misc.Skins;
 import com.liskovsoft.smartyoutubetv2.common.misc.VideoCategoryManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.EndScreenData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.InfoCardData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.MostReplayedData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MusicAutoplayData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerButtons;
+import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerClockData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.SearchData;
@@ -27,6 +33,7 @@ import com.liskovsoft.smartyoutubetv2.common.utils.AppDialogUtil;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.youtubeapi.service.internal.MediaServiceData;
 
+import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -63,21 +70,45 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
      * The Playback mode card of the Player settings, in General (was in the General panel)
      */
     public void showPlaybackMode() {
-        showCategory(R.string.action_repeat_mode, this::appendPlaybackModeCategory);
+        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.action_repeat_mode),
+                this::appendPlaybackModeRows, mOnFinish);
+    }
+
+    /**
+     * The rows of the panel showPlaybackMode shows (see SettingsPanel)
+     */
+    public void appendPlaybackModeRows(SettingsRows rows) {
+        appendPlaybackModeCategory(rows);
     }
 
     /**
      * The Music autoplay card of the Player settings, in General. Plays on from a music video where the playback mode stops.
      */
     public void showMusicAutoplay() {
-        showCategory(R.string.music_autoplay, this::appendMusicAutoplayCategory);
+        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.music_autoplay),
+                this::appendMusicAutoplayRows, mOnFinish);
+    }
+
+    /**
+     * The rows of the panel showMusicAutoplay shows (see SettingsPanel)
+     */
+    public void appendMusicAutoplayRows(SettingsRows rows) {
+        appendMusicAutoplayCategory(rows);
     }
 
     /**
      * The Network engine card of the Player settings, in General (was in the General panel)
      */
     public void showNetworkEngine() {
-        showCategory(R.string.player_network_stack, this::appendNetworkEngineCategory);
+        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.player_network_stack),
+                this::appendNetworkEngineRows, mOnFinish);
+    }
+
+    /**
+     * The rows of the panel showNetworkEngine shows (see SettingsPanel)
+     */
+    public void appendNetworkEngineRows(SettingsRows rows) {
+        appendNetworkEngineCategory(rows);
     }
 
     /**
@@ -85,79 +116,130 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
      * video, until one plays
      */
     public void showClientOrder() {
-        showCategory(R.string.client_order, this::appendClientOrderCategory);
+        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.client_order),
+                this::appendClientOrderRows, mOnFinish);
+    }
+
+    /**
+     * The rows of the panel showClientOrder shows (see SettingsPanel)
+     */
+    public void appendClientOrderRows(SettingsRows rows) {
+        appendClientOrderCategory(rows);
     }
 
     /**
      * The Auto-hide UI card of the Player settings, in General (was in the General panel)
      */
     public void showUIAutoHide() {
-        showCategory(R.string.player_ui_hide_behavior, this::appendUIAutoHideCategory);
+        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.player_ui_hide_behavior),
+                this::appendUIAutoHideRows, mOnFinish);
+    }
+
+    /**
+     * The rows of the panel showUIAutoHide shows (see SettingsPanel)
+     */
+    public void appendUIAutoHideRows(SettingsRows rows) {
+        appendUIAutoHideCategory(rows);
+        appendSeekUIAutoHideCategory(rows);
     }
 
     /**
      * The Pixel ratio card of the Player settings, in General (was in the General panel)
      */
     public void showPixelRatio() {
-        showCategory(R.string.player_pixel_ratio, this::appendPixelRatioCategory);
+        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.player_pixel_ratio),
+                this::appendPixelRatioRows, mOnFinish);
+    }
+
+    /**
+     * The rows of the panel showPixelRatio shows (see SettingsPanel)
+     */
+    public void appendPixelRatioRows(SettingsRows rows) {
+        appendPixelRatioCategory(rows);
+    }
+
+    /**
+     * The Time options card of the Player settings, in General: the time of the controls bar (was in Show options) and the top
+     * right corner clocks (were in the Time options of the User interface)
+     */
+    public void showTime() {
+        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.settings_time_options),
+                this::appendTimeRows, mOnFinish);
+    }
+
+    /**
+     * The rows of the panel showTime shows (see SettingsPanel)
+     */
+    public void appendTimeRows(SettingsRows rows) {
+        appendEndingTimeCategory(rows);
+        appendCornerClocksRows(rows);
     }
 
     /**
      * The Sleep timer card of the Player settings, in General (was in the General panel)
      */
     public void showSleepTimer() {
-        showCategory(R.string.player_sleep_timer, this::appendSleepTimerCategory);
+        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.player_sleep_timer),
+                this::appendSleepTimerRows, mOnFinish);
     }
 
-    private interface CategoryAppender {
-        void append(AppDialogPresenter settingsPresenter);
-    }
-
-    private void showCategory(int titleResId, CategoryAppender appender) {
-        AppDialogPresenter settingsPresenter = AppDialogPresenter.instance(getContext());
-
-        appender.append(settingsPresenter);
-
-        settingsPresenter.showDialog(getContext().getString(titleResId), mOnFinish);
+    /**
+     * The rows of the panel showSleepTimer shows (see SettingsPanel)
+     */
+    public void appendSleepTimerRows(SettingsRows rows) {
+        appendSleepTimerCategory(rows);
     }
 
     /**
      * The Video card of the Player settings (was in General)
      */
     public void showVideo() {
-        AppDialogPresenter settingsPresenter = AppDialogPresenter.instance(getContext());
+        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.settings_video),
+                this::appendVideoRows, mOnFinish);
+    }
 
+    /**
+     * The rows of the panel showVideo shows (see SettingsPanel)
+     */
+    public void appendVideoRows(SettingsRows settingsPresenter) {
         appendVideoPresetsCategory(settingsPresenter);
         appendVideoBufferCategory(settingsPresenter);
+        appendMinVideoHeightCategory(settingsPresenter);
         appendVideoZoomCategory(settingsPresenter);
         appendVideoSpeedCategory(settingsPresenter);
-
-        settingsPresenter.showDialog(getContext().getString(R.string.settings_video), mOnFinish);
     }
 
     /**
      * The Audio card of the Player settings (was in General and its Misc)
      */
     public void showAudio() {
-        AppDialogPresenter settingsPresenter = AppDialogPresenter.instance(getContext());
+        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.settings_audio),
+                this::appendAudioRows, mOnFinish);
+    }
 
+    /**
+     * The rows of the panel showAudio shows (see SettingsPanel)
+     */
+    public void appendAudioRows(SettingsRows settingsPresenter) {
         appendAudioFormatsCategory(settingsPresenter);
         appendAudioLanguageCategory(settingsPresenter);
         appendAudioDelayCategory(settingsPresenter);
         appendMasterVolumeCategory(settingsPresenter);
         appendAudioOptionsCategory(settingsPresenter);
-
-        settingsPresenter.showDialog(getContext().getString(R.string.settings_audio), mOnFinish);
     }
 
     /**
      * The Show options card of the Player settings: what the controls show (was in General and its Misc)
      */
     public void showShows() {
-        AppDialogPresenter settingsPresenter = AppDialogPresenter.instance(getContext());
+        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.settings_show_options),
+                this::appendShowsRows, mOnFinish);
+    }
 
-        appendEndingTimeCategory(settingsPresenter);
-
+    /**
+     * The rows of the panel showShows shows (see SettingsPanel)
+     */
+    public void appendShowsRows(SettingsRows settingsPresenter) {
         List<OptionItem> options = new ArrayList<>();
 
         // No clock and quality info options: the controls show neither (see PlaybackTransportRowPresenter)
@@ -190,17 +272,28 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
                 option -> infoCardData.setShowEnabled(option.isSelected()),
                 infoCardData.isShowEnabled()));
 
-        settingsPresenter.appendCheckedCategory(getContext().getString(R.string.settings_show_options), options);
+        // Taken by the next video
+        MostReplayedData mostReplayedData = MostReplayedData.instance(getContext());
+        options.add(UiOptionItem.from(getContext().getString(R.string.player_most_replayed),
+                getContext().getString(R.string.player_most_replayed_desc),
+                option -> mostReplayedData.setShowEnabled(option.isSelected()),
+                mostReplayedData.isShowEnabled()));
 
-        settingsPresenter.showDialog(getContext().getString(R.string.settings_show_options), mOnFinish);
+        settingsPresenter.appendToggleCategory(getContext().getString(R.string.settings_show_options), options);
     }
 
     /**
      * The Place to the left card of the Player settings, in General: chat and comments on the left (was in Misc)
      */
     public void showPlaces() {
-        AppDialogPresenter settingsPresenter = AppDialogPresenter.instance(getContext());
+        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.settings_places),
+                this::appendPlacesRows, mOnFinish);
+    }
 
+    /**
+     * The rows of the panel showPlaces shows (see SettingsPanel)
+     */
+    public void appendPlacesRows(SettingsRows settingsPresenter) {
         List<OptionItem> options = new ArrayList<>();
 
         options.add(UiOptionItem.from(getContext().getString(R.string.place_chat_left),
@@ -212,14 +305,21 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
                 mPlayerTweaksData.isCommentsPlacedLeft()));
 
         String title = getContext().getString(R.string.settings_places);
-        settingsPresenter.appendCheckedCategory(title, options);
-        settingsPresenter.showDialog(title, mOnFinish);
+        settingsPresenter.appendToggleCategory(title, options);
     }
 
     /**
      * The Disable options card of the Player settings (was in General: Misc and Developer options)
      */
     public void showDisables() {
+        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.settings_disable_options),
+                this::appendDisablesRows, mOnFinish);
+    }
+
+    /**
+     * The rows of the panel showDisables shows (see SettingsPanel)
+     */
+    public void appendDisablesRows(SettingsRows rows) {
         List<OptionItem> options = new ArrayList<>();
 
         options.add(UiOptionItem.from(getContext().getString(R.string.player_disable_suggestions),
@@ -254,13 +354,21 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
                 },
                 !GlobalPreferences.instance(getContext()).isChannelsServiceEnabled()));
 
-        showCheckedList(R.string.settings_disable_options, options);
+        rows.appendToggleCategory(getContext().getString(R.string.settings_disable_options), options);
     }
 
     /**
      * The Unlock options card of the Player settings (was in General: Misc and Developer options)
      */
     public void showUnlocks() {
+        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.settings_unlock_options),
+                this::appendUnlocksRows, mOnFinish);
+    }
+
+    /**
+     * The rows of the panel showUnlocks shows (see SettingsPanel)
+     */
+    public void appendUnlocksRows(SettingsRows rows) {
         List<OptionItem> options = new ArrayList<>();
 
         options.add(UiOptionItem.from(getContext().getString(R.string.unlock_high_bitrate_formats) + " " + TrackSelectorUtil.HIGH_BITRATE_MARK,
@@ -272,13 +380,21 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
                 option -> mPlayerTweaksData.setAllFormatsUnlocked(option.isSelected()),
                 mPlayerTweaksData.isAllFormatsUnlocked()));
 
-        showCheckedList(R.string.settings_unlock_options, options);
+        rows.appendToggleCategory(getContext().getString(R.string.settings_unlock_options), options);
     }
 
     /**
      * The Frame options card of the Player settings (was in General: Misc and Developer options)
      */
     public void showFrameDrops() {
+        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.settings_frame_options),
+                this::appendFrameDropsRows, mOnFinish);
+    }
+
+    /**
+     * The rows of the panel showFrameDrops shows (see SettingsPanel)
+     */
+    public void appendFrameDropsRows(SettingsRows rows) {
         List<OptionItem> options = new ArrayList<>();
 
         options.add(UiOptionItem.from(getContext().getString(R.string.amlogic_fix),
@@ -296,13 +412,21 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
                 option -> mPlayerTweaksData.setAmazonFrameDropFixEnabled(option.isSelected()),
                 mPlayerTweaksData.isAmazonFrameDropFixEnabled()));
 
-        showCheckedList(R.string.settings_frame_options, options);
+        rows.appendToggleCategory(getContext().getString(R.string.settings_frame_options), options);
     }
 
     /**
      * The Fix options card of the Player settings (was in General: Misc and Developer options)
      */
     public void showFixes() {
+        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.settings_fix_options),
+                this::appendFixesRows, mOnFinish);
+    }
+
+    /**
+     * The rows of the panel showFixes shows (see SettingsPanel)
+     */
+    public void appendFixesRows(SettingsRows rows) {
         List<OptionItem> options = new ArrayList<>();
 
         // Oculus Quest fix: back button not closing the activity
@@ -313,16 +437,12 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
                 },
                 mPlayerTweaksData.isOculusQuestFixEnabled()));
 
-        options.add(UiOptionItem.from(getContext().getString(R.string.ambilight_ratio_fix),
+        // Greyed out while Tunneled video playback is on (see lockWhileOtherIsOn)
+        OptionItem ambilightFix = UiOptionItem.from(getContext().getString(R.string.ambilight_ratio_fix),
                 getContext().getString(R.string.ambilight_ratio_fix_desc),
-                option -> {
-                    mPlayerTweaksData.setTextureViewEnabled(option.isSelected());
-                    if (option.isSelected()) {
-                        // Tunneled playback works only with SurfaceView
-                        mPlayerTweaksData.setTunneledPlaybackEnabled(false);
-                    }
-                },
-                mPlayerTweaksData.isTextureViewEnabled()));
+                option -> mPlayerTweaksData.setTextureViewEnabled(option.isSelected()),
+                mPlayerTweaksData.isTextureViewEnabled());
+        options.add(ambilightFix);
 
         options.add(UiOptionItem.from(getContext().getString(R.string.live_stream_fix),
                 getContext().getString(R.string.live_stream_fix_desc),
@@ -338,53 +458,81 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
                 },
                 mPlayerTweaksData.isDashUrlStreamsForced()));
 
+        // Off by default: the clients that give DASH (e.g. VISIONOS) fail more often than TV, whose live streams are SABR's
+        options.add(UiOptionItem.from(getContext().getString(R.string.prefer_dash_live_streams),
+                getContext().getString(R.string.prefer_dash_live_streams_desc),
+                option -> mMediaServiceData.setLiveDashPreferred(option.isSelected()),
+                mMediaServiceData.isLiveDashPreferred()));
+
         options.add(UiOptionItem.from(getContext().getString(R.string.fix_empty_subs_and_channels),
                 option -> mMediaServiceData.setLegacyUIEnabled(option.isSelected()),
                 mMediaServiceData.isLegacyUIEnabled()));
 
-        showCheckedList(R.string.settings_fix_options, options);
+        lockWhileOtherIsOn(ambilightFix, mPlayerTweaksData.isTunneledPlaybackEnabled(), R.string.tunneled_video_playback,
+                R.string.player_tweaks, options);
+
+        rows.appendToggleCategory(getContext().getString(R.string.settings_fix_options), options);
     }
 
     /**
      * The Button options card of the Player settings, in General: the player buttons and what OK does (was in General)
      */
     public void showButtons() {
-        AppDialogPresenter settingsPresenter = AppDialogPresenter.instance(getContext());
+        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.settings_button_options),
+                this::appendButtonsRows, mOnFinish);
+    }
 
+    /**
+     * The rows of the panel showButtons shows (see SettingsPanel)
+     */
+    public void appendButtonsRows(SettingsRows settingsPresenter) {
         appendPlayerButtonsCategory(settingsPresenter);
+        appendPlayerButtonsOrderButton(settingsPresenter);
         appendOKButtonCategory(settingsPresenter);
-
-        settingsPresenter.showDialog(getContext().getString(R.string.settings_button_options), mOnFinish);
     }
 
     /**
      * The Misc options card of the Player settings, in General (was Misc in General)
      */
     public void showMisc() {
-        AppDialogPresenter settingsPresenter = AppDialogPresenter.instance(getContext());
+        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.settings_misc_options),
+                this::appendMiscRows, mOnFinish);
+    }
 
+    /**
+     * The rows of the panel showMisc shows (see SettingsPanel)
+     */
+    public void appendMiscRows(SettingsRows settingsPresenter) {
         appendMiscCategory(settingsPresenter);
-
-        settingsPresenter.showDialog(getContext().getString(R.string.settings_misc_options), mOnFinish);
     }
 
     /**
      * The Developer options card of the Player settings, in General (was Developer options in General)
      */
     public void showDeveloper() {
-        AppDialogPresenter settingsPresenter = AppDialogPresenter.instance(getContext());
+        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.player_tweaks),
+                this::appendDeveloperRows, mOnFinish);
+    }
 
+    /**
+     * The rows of the panel showDeveloper shows (see SettingsPanel)
+     */
+    public void appendDeveloperRows(SettingsRows settingsPresenter) {
         appendDeveloperCategory(settingsPresenter);
-
-        settingsPresenter.showDialog(getContext().getString(R.string.player_tweaks), mOnFinish);
     }
 
     /**
      * The Seek options card of the Player settings (was in General and its Misc)
      */
     public void showSeeks() {
-        AppDialogPresenter settingsPresenter = AppDialogPresenter.instance(getContext());
+        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.settings_seek_options),
+                this::appendSeeksRows, mOnFinish);
+    }
 
+    /**
+     * The rows of the panel showSeeks shows (see SettingsPanel)
+     */
+    public void appendSeeksRows(SettingsRows settingsPresenter) {
         appendSeekTypeCategory(settingsPresenter);
         appendSeekingPreviewCategory(settingsPresenter);
         AppDialogUtil.appendSeekIntervalDialogItems(getContext(), settingsPresenter, mPlayerData, false);
@@ -393,19 +541,9 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
         settingsPresenter.appendSingleSwitch(UiOptionItem.from(getContext().getString(R.string.player_number_key_seek),
                 option -> mPlayerData.setNumberKeySeekEnabled(option.isSelected()),
                 mPlayerData.isNumberKeySeekEnabled()));
-
-        settingsPresenter.showDialog(getContext().getString(R.string.settings_seek_options), mOnFinish);
     }
 
-    private void showCheckedList(int titleResId, List<OptionItem> options) {
-        AppDialogPresenter settingsPresenter = AppDialogPresenter.instance(getContext());
-
-        String title = getContext().getString(titleResId);
-        settingsPresenter.appendCheckedCategory(title, options);
-        settingsPresenter.showDialog(title, mOnFinish);
-    }
-
-    private void appendAudioOptionsCategory(AppDialogPresenter settingsPresenter) {
+    private void appendAudioOptionsCategory(SettingsRows settingsPresenter) {
         List<OptionItem> options = new ArrayList<>();
 
         options.add(UiOptionItem.from(getContext().getString(R.string.player_audio_focus),
@@ -430,10 +568,10 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
                 option -> mPlayerTweaksData.setUnsafeAudioFormatsEnabled(option.isSelected()),
                 mPlayerTweaksData.isUnsafeAudioFormatsEnabled()));
 
-        settingsPresenter.appendCheckedCategory(getContext().getString(R.string.settings_audio), options);
+        settingsPresenter.appendToggleCategory(getContext().getString(R.string.settings_audio), options);
     }
 
-    private void appendOKButtonCategory(AppDialogPresenter settingsPresenter) {
+    private void appendOKButtonCategory(SettingsRows settingsPresenter) {
         List<OptionItem> options = new ArrayList<>();
 
         options.add(UiOptionItem.from(
@@ -460,7 +598,7 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
     }
 
     @SuppressLint("StringFormatMatches")
-    private void appendUIAutoHideCategory(AppDialogPresenter settingsPresenter) {
+    private void appendUIAutoHideCategory(SettingsRows settingsPresenter) {
         List<OptionItem> options = new ArrayList<>();
 
         options.add(UiOptionItem.from(
@@ -479,42 +617,80 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
         settingsPresenter.appendRadioCategory(getContext().getString(R.string.player_ui_hide_behavior), options);
     }
 
-    private void appendVideoBufferCategory(AppDialogPresenter settingsPresenter) {
+    /**
+     * The seek bar and its preview, on the screen alone while the arrows seek (see PlayerUI#isSeekUiShown): a timeout of their
+     * own, in fractions of a second, so they can go sooner than the controls (#177)
+     */
+    private void appendSeekUIAutoHideCategory(SettingsRows settingsPresenter) {
+        List<OptionItem> options = new ArrayList<>();
+        int timeoutMs = mPlayerData.getSeekUiHideTimeoutMs();
+
+        options.add(UiOptionItem.from(
+                getContext().getString(R.string.seek_ui_hide_same_as_controls),
+                option -> mPlayerData.setSeekUiHideTimeoutMs(PlayerData.SEEK_UI_HIDE_SAME_AS_CONTROLS),
+                timeoutMs == PlayerData.SEEK_UI_HIDE_SAME_AS_CONTROLS));
+
+        options.add(UiOptionItem.from(
+                getContext().getString(R.string.option_never),
+                option -> mPlayerData.setSeekUiHideTimeoutMs(PlayerData.AUTO_HIDE_NEVER),
+                timeoutMs == PlayerData.AUTO_HIDE_NEVER));
+
+        // In the app's language: 0.25 or 0,25
+        NumberFormat seconds = NumberFormat.getNumberInstance(LocaleUtility.getCurrentLocale(getContext()));
+        seconds.setMaximumFractionDigits(2);
+
+        int[] timeoutsMs = Helpers.range(PlayerData.SEEK_UI_HIDE_STEP_MS, PlayerData.SEEK_UI_HIDE_MAX_MS, PlayerData.SEEK_UI_HIDE_STEP_MS);
+
+        for (int optionMs : timeoutsMs) {
+            options.add(UiOptionItem.from(
+                    getContext().getString(R.string.ui_hide_timeout_sec, seconds.format(optionMs / 1_000.0)),
+                    option -> mPlayerData.setSeekUiHideTimeoutMs(optionMs),
+                    timeoutMs == optionMs));
+        }
+
+        settingsPresenter.appendRadioCategory(getContext().getString(R.string.player_seek_ui_hide_behavior), options);
+    }
+
+    private void appendVideoBufferCategory(SettingsRows settingsPresenter) {
         OptionCategory category = AppDialogUtil.createVideoBufferCategory(getContext());
         settingsPresenter.appendCategory(category);
     }
 
-    private void appendVideoPresetsCategory(AppDialogPresenter settingsPresenter) {
+    private void appendMinVideoHeightCategory(SettingsRows settingsPresenter) {
+        settingsPresenter.appendCategory(AppDialogUtil.createMinVideoHeightCategory(getContext()));
+    }
+
+    private void appendVideoPresetsCategory(SettingsRows settingsPresenter) {
         OptionCategory category = AppDialogUtil.createVideoPresetsCategory(getContext());
         settingsPresenter.appendCategory(category);
     }
 
-    private void appendVideoZoomCategory(AppDialogPresenter settingsPresenter) {
+    private void appendVideoZoomCategory(SettingsRows settingsPresenter) {
         OptionCategory category = AppDialogUtil.createVideoZoomCategory(getContext());
         settingsPresenter.appendCategory(category);
     }
 
-    private void appendAudioFormatsCategory(AppDialogPresenter settingsPresenter) {
+    private void appendAudioFormatsCategory(SettingsRows settingsPresenter) {
         OptionCategory category = AppDialogUtil.createAudioFormatsCategory(getContext());
         settingsPresenter.appendCategory(category);
     }
 
-    private void appendAudioLanguageCategory(AppDialogPresenter settingsPresenter) {
+    private void appendAudioLanguageCategory(SettingsRows settingsPresenter) {
         OptionCategory category = AppDialogUtil.createAudioLanguageCategory(getContext());
         settingsPresenter.appendCategory(category);
     }
 
-    private void appendAudioDelayCategory(AppDialogPresenter settingsPresenter) {
+    private void appendAudioDelayCategory(SettingsRows settingsPresenter) {
         OptionCategory category = AppDialogUtil.createAudioDelayCategory(getContext());
         settingsPresenter.appendCategory(category);
     }
 
-    private void appendMasterVolumeCategory(AppDialogPresenter settingsPresenter) {
+    private void appendMasterVolumeCategory(SettingsRows settingsPresenter) {
         OptionCategory category = AppDialogUtil.createAudioVolumeCategory(getContext());
         settingsPresenter.appendCategory(category);
     }
 
-    private void appendSeekingPreviewCategory(AppDialogPresenter settingsPresenter) {
+    private void appendSeekingPreviewCategory(SettingsRows settingsPresenter) {
         List<OptionItem> options = new ArrayList<>();
 
         for (int[] pair : new int[][] {
@@ -530,76 +706,128 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
         settingsPresenter.appendRadioCategory(getContext().getString(R.string.player_seek_preview), options);
     }
 
-    private void appendRememberSpeedCategory(AppDialogPresenter settingsPresenter) {
+    private void appendRememberSpeedCategory(SettingsRows settingsPresenter) {
         OptionCategory category = AppDialogUtil.createRememberSpeedCategory(getContext());
 
         settingsPresenter.appendRadioCategory(category.title, category.options);
     }
 
-    private void appendVideoSpeedCategory(AppDialogPresenter settingsPresenter) {
-        settingsPresenter.appendSingleButton(UiOptionItem.from(getContext().getString(R.string.video_speed), optionItem -> {
+    private void appendVideoSpeedCategory(SettingsRows settingsPresenter) {
+        settingsPresenter.appendSingleButton(UiOptionItem.menu(UiOptionItem.from(getContext().getString(R.string.video_speed), optionItem -> {
             AppDialogPresenter settingsPresenter2 = AppDialogPresenter.instance(getContext());
             settingsPresenter2.appendCategory(AppDialogUtil.createSpeedListCategory(getContext(), null));
             settingsPresenter2.appendCategory(AppDialogUtil.createRememberSpeedCategory(getContext()));
             settingsPresenter2.appendCategory(AppDialogUtil.createSpeedMiscCategory(getContext()));
             settingsPresenter2.showDialog(getContext().getString(R.string.video_speed));
-        }));
+        })));
     }
 
-    private void appendScreenOffTimeoutCategory(AppDialogPresenter settingsPresenter) {
+    private void appendScreenOffTimeoutCategory(SettingsRows settingsPresenter) {
         OptionCategory category = AppDialogUtil.createPlayerScreenOffTimeoutCategory(getContext(), null);
 
         settingsPresenter.appendRadioCategory(category.title, category.options);
     }
 
-    private void appendPlayerButtonsCategory(AppDialogPresenter settingsPresenter) {
+    private void appendPlayerButtonsCategory(SettingsRows settingsPresenter) {
         List<OptionItem> options = new ArrayList<>();
 
-        for (long[] pair : new long[][] {
-                {R.string.auto_frame_rate, PlayerTweaksData.PLAYER_BUTTON_AFR},
-                {R.string.action_sound_off, PlayerTweaksData.PLAYER_BUTTON_SOUND_OFF},
-                {R.string.video_rotate, PlayerTweaksData.PLAYER_BUTTON_VIDEO_ROTATE},
-                {R.string.video_flip, PlayerTweaksData.PLAYER_BUTTON_VIDEO_FLIP},
-                {R.string.open_chat, PlayerTweaksData.PLAYER_BUTTON_CHAT},
-                {R.string.content_block_provider, PlayerTweaksData.PLAYER_BUTTON_CONTENT_BLOCK},
-                {R.string.seek_interval, PlayerTweaksData.PLAYER_BUTTON_SEEK_INTERVAL},
-                {R.string.action_next_frame, PlayerTweaksData.PLAYER_BUTTON_NEXT_FRAME},
-                {R.string.share_link, PlayerTweaksData.PLAYER_BUTTON_SHARE},
-                {R.string.action_video_info, PlayerTweaksData.PLAYER_BUTTON_VIDEO_INFO},
-                {R.string.action_timestamps, PlayerTweaksData.PLAYER_BUTTON_TIMESTAMPS},
-                {R.string.action_video_links, PlayerTweaksData.PLAYER_BUTTON_VIDEO_LINKS},
-                {R.string.action_debug_info, PlayerTweaksData.PLAYER_BUTTON_VIDEO_STATS},
-                {R.string.action_playback_queue, PlayerTweaksData.PLAYER_BUTTON_PLAYBACK_QUEUE},
-                {R.string.screen_dimming, PlayerTweaksData.PLAYER_BUTTON_SCREEN_DIMMING},
-                {R.string.action_video_zoom, PlayerTweaksData.PLAYER_BUTTON_VIDEO_ZOOM},
-                {R.string.action_channel, PlayerTweaksData.PLAYER_BUTTON_OPEN_CHANNEL},
-                {R.string.action_search, PlayerTweaksData.PLAYER_BUTTON_SEARCH},
-                {R.string.run_in_background, PlayerTweaksData.PLAYER_BUTTON_PIP},
-                {R.string.action_video_speed, PlayerTweaksData.PLAYER_BUTTON_VIDEO_SPEED},
-                {R.string.action_subtitles, PlayerTweaksData.PLAYER_BUTTON_SUBTITLES},
-                {R.string.action_subscribe, PlayerTweaksData.PLAYER_BUTTON_SUBSCRIBE},
-                {R.string.action_like, PlayerTweaksData.PLAYER_BUTTON_LIKE},
-                {R.string.action_dislike, PlayerTweaksData.PLAYER_BUTTON_DISLIKE},
-                {R.string.action_playlist_add, PlayerTweaksData.PLAYER_BUTTON_ADD_TO_PLAYLIST},
-                {R.string.action_play_pause, PlayerTweaksData.PLAYER_BUTTON_PLAY_PAUSE},
-                {R.string.action_repeat_mode, PlayerTweaksData.PLAYER_BUTTON_REPEAT_MODE},
-                {R.string.action_next, PlayerTweaksData.PLAYER_BUTTON_NEXT},
-                {R.string.action_previous, PlayerTweaksData.PLAYER_BUTTON_PREVIOUS},
-                {R.string.playback_settings, PlayerTweaksData.PLAYER_BUTTON_HIGH_QUALITY}
+        for (long button : new long[] {
+                PlayerTweaksData.PLAYER_BUTTON_AFR,
+                PlayerTweaksData.PLAYER_BUTTON_SOUND_OFF,
+                PlayerTweaksData.PLAYER_BUTTON_AUDIO_ONLY,
+                PlayerTweaksData.PLAYER_BUTTON_STREAM_TYPE,
+                PlayerTweaksData.PLAYER_BUTTON_VIDEO_ROTATE,
+                PlayerTweaksData.PLAYER_BUTTON_VIDEO_FLIP,
+                PlayerTweaksData.PLAYER_BUTTON_CHAT,
+                PlayerTweaksData.PLAYER_BUTTON_CONTENT_BLOCK,
+                PlayerTweaksData.PLAYER_BUTTON_SEEK_INTERVAL,
+                PlayerTweaksData.PLAYER_BUTTON_NEXT_FRAME,
+                PlayerTweaksData.PLAYER_BUTTON_SHARE,
+                PlayerTweaksData.PLAYER_BUTTON_VIDEO_INFO,
+                PlayerTweaksData.PLAYER_BUTTON_TIMESTAMPS,
+                PlayerTweaksData.PLAYER_BUTTON_VIDEO_LINKS,
+                PlayerTweaksData.PLAYER_BUTTON_CLOCKS,
+                PlayerTweaksData.PLAYER_BUTTON_VIDEO_STATS,
+                PlayerTweaksData.PLAYER_BUTTON_PLAYBACK_QUEUE,
+                PlayerTweaksData.PLAYER_BUTTON_SCREEN_DIMMING,
+                PlayerTweaksData.PLAYER_BUTTON_VIDEO_ZOOM,
+                PlayerTweaksData.PLAYER_BUTTON_OPEN_CHANNEL,
+                PlayerTweaksData.PLAYER_BUTTON_SEARCH,
+                PlayerTweaksData.PLAYER_BUTTON_PIP,
+                PlayerTweaksData.PLAYER_BUTTON_VIDEO_SPEED,
+                PlayerTweaksData.PLAYER_BUTTON_SUBTITLES,
+                PlayerTweaksData.PLAYER_BUTTON_SUBSCRIBE,
+                PlayerTweaksData.PLAYER_BUTTON_LIKE,
+                PlayerTweaksData.PLAYER_BUTTON_DISLIKE,
+                PlayerTweaksData.PLAYER_BUTTON_ADD_TO_PLAYLIST,
+                PlayerTweaksData.PLAYER_BUTTON_PLAY_PAUSE,
+                PlayerTweaksData.PLAYER_BUTTON_REPEAT_MODE,
+                PlayerTweaksData.PLAYER_BUTTON_NEXT,
+                PlayerTweaksData.PLAYER_BUTTON_PREVIOUS,
+                PlayerTweaksData.PLAYER_BUTTON_HIGH_QUALITY
         }) {
-            options.add(UiOptionItem.from(getContext().getString((int) pair[0]), optionItem -> {
+            options.add(UiOptionItem.from(getContext().getString(PlayerButtons.getTitle(button)), optionItem -> {
                 if (optionItem.isSelected()) {
-                    mPlayerTweaksData.setPlayerButtonEnabled(pair[1]);
+                    mPlayerTweaksData.setPlayerButtonEnabled(button);
                 } else {
-                    mPlayerTweaksData.setPlayerButtonDisabled(pair[1]);
+                    mPlayerTweaksData.setPlayerButtonDisabled(button);
                 }
-            }, mPlayerTweaksData.isPlayerButtonEnabled(pair[1])));
+            }, mPlayerTweaksData.isPlayerButtonEnabled(button)));
         }
 
-        settingsPresenter.appendCheckedCategory(getContext().getString(R.string.player_buttons), options);
+        settingsPresenter.appendToggleCategory(getContext().getString(R.string.player_buttons), options);
     }
 
-    private void appendSeekTypeCategory(AppDialogPresenter settingsPresenter) {
+    private void appendPlayerButtonsOrderButton(SettingsRows settingsPresenter) {
+        OptionItem order = UiOptionItem.from(getContext().getString(R.string.player_buttons_order), option -> showPlayerButtonsOrder());
+        // Opens a list: its items are found by the settings search (see setPanel)
+        order.setMenu(true);
+        order.setPanel(this::appendPlayerButtonsOrderRows);
+        settingsPresenter.appendSingleButton(order);
+    }
+
+    /**
+     * The buttons that are on put in order with the remote (see OptionCategory.reorderList), a list for each row of the player of
+     * the skin: each player has its own order (see PlayerButtons). Read again each time it's opened.
+     */
+    private void showPlayerButtonsOrder() {
+        AppDialogPresenter dialog = AppDialogPresenter.instance(getContext());
+        appendPlayerButtonsOrderRows(dialog);
+        dialog.showDialog(getContext().getString(R.string.player_buttons_order));
+    }
+
+    private void appendPlayerButtonsOrderRows(SettingsRows dialog) {
+        int player = Skins.getTraits().hasModernPlayer() ? PlayerButtons.PLAYER_MODERN : PlayerButtons.PLAYER_CLASSIC;
+        List<Long> order = mPlayerTweaksData.getPlayerButtonsOrder(player);
+
+        for (PlayerButtons.Row row : PlayerButtons.getRows(player)) {
+            List<OptionItem> options = new ArrayList<>();
+
+            // The ones off keep their places between the others (see PlayerTweaksData.setPlayerButtonsOrder)
+            for (Long button : order) {
+                if (row.buttons.contains(button) && mPlayerTweaksData.isPlayerButtonEnabled(button)) {
+                    options.add(UiOptionItem.from(getContext().getString(PlayerButtons.getTitle(button)), null, false, button));
+                }
+            }
+
+            // None of the row's buttons is on
+            if (options.isEmpty()) {
+                continue;
+            }
+
+            dialog.appendReorderCategory(getContext().getString(row.titleResId), options, items -> {
+                List<Long> buttons = new ArrayList<>();
+
+                for (OptionItem item : items) {
+                    buttons.add((Long) item.getData());
+                }
+
+                mPlayerTweaksData.setPlayerButtonsOrder(player, buttons);
+            });
+        }
+    }
+
+    private void appendSeekTypeCategory(SettingsRows settingsPresenter) {
         List<OptionItem> options = new ArrayList<>();
 
         options.add(UiOptionItem.from(getContext().getString(R.string.player_seek_regular),
@@ -626,7 +854,7 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
         settingsPresenter.appendRadioCategory(getContext().getString(R.string.player_seek_type), options);
     }
 
-    private void appendEndingTimeCategory(AppDialogPresenter settingsPresenter) {
+    private void appendEndingTimeCategory(SettingsRows settingsPresenter) {
         List<OptionItem> options = new ArrayList<>();
 
         options.add(UiOptionItem.from(getContext().getString(R.string.option_disabled),
@@ -653,7 +881,38 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
         settingsPresenter.appendRadioCategory(getContext().getString(R.string.player_show_ending_time), options);
     }
 
-    private void appendPixelRatioCategory(AppDialogPresenter settingsPresenter) {
+    /**
+     * The clock and the ending time in the top right corner of the player (see PlaybackFragment.updateCornerClocks): switches of
+     * the panel itself, beside the time of the controls bar
+     */
+    private void appendCornerClocksRows(SettingsRows settingsPresenter) {
+        PlayerClockData clockData = PlayerClockData.instance(getContext());
+
+        settingsPresenter.appendSingleSwitch(UiOptionItem.from(getContext().getString(R.string.player_corner_clock),
+                option -> mPlayerData.setGlobalClockEnabled(option.isSelected()),
+                mPlayerData.isGlobalClockEnabled()));
+
+        settingsPresenter.appendSingleSwitch(UiOptionItem.from(getContext().getString(R.string.player_corner_ending_time),
+                option -> mPlayerData.setGlobalEndingTimeEnabled(option.isSelected()),
+                mPlayerData.isGlobalEndingTimeEnabled()));
+
+        settingsPresenter.appendSingleSwitch(UiOptionItem.from(getContext().getString(R.string.player_corner_clocks_auto_hide),
+                option -> clockData.setAutoHideEnabled(option.isSelected()),
+                clockData.isAutoHideEnabled()));
+
+        // The button's switch of Button options: auto-hide on or off for the video playing
+        settingsPresenter.appendSingleSwitch(UiOptionItem.from(getContext().getString(R.string.player_corner_clocks_button),
+                option -> {
+                    if (option.isSelected()) {
+                        mPlayerTweaksData.setPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_CLOCKS);
+                    } else {
+                        mPlayerTweaksData.setPlayerButtonDisabled(PlayerTweaksData.PLAYER_BUTTON_CLOCKS);
+                    }
+                },
+                mPlayerTweaksData.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_CLOCKS)));
+    }
+
+    private void appendPixelRatioCategory(SettingsRows settingsPresenter) {
         List<OptionItem> options = new ArrayList<>();
 
         ArrayList<Pair<String, Float>> pairs = new ArrayList<>();
@@ -675,7 +934,7 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
         settingsPresenter.appendRadioCategory(getContext().getString(R.string.player_pixel_ratio), options);
     }
 
-    private void appendPlaybackModeCategory(AppDialogPresenter settingsPresenter) {
+    private void appendPlaybackModeCategory(SettingsRows settingsPresenter) {
         OptionCategory category = AppDialogUtil.createPlaybackModeCategory(getContext());
         settingsPresenter.appendCategory(category);
     }
@@ -683,7 +942,7 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
     /**
      * Only with the user's own Data API key (see VideoCategoryManager), the option keeps its state without one
      */
-    private void appendMusicAutoplayCategory(AppDialogPresenter settingsPresenter) {
+    private void appendMusicAutoplayCategory(SettingsRows settingsPresenter) {
         MusicAutoplayData musicAutoplayData = MusicAutoplayData.instance(getContext());
         List<OptionItem> options = new ArrayList<>();
 
@@ -700,21 +959,22 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
             options.add(note);
         }
 
-        settingsPresenter.appendCheckedCategory(getContext().getString(R.string.music_autoplay), options);
+        settingsPresenter.appendToggleCategory(getContext().getString(R.string.music_autoplay), options);
     }
 
-    private void appendNetworkEngineCategory(AppDialogPresenter settingsPresenter) {
+    private void appendNetworkEngineCategory(SettingsRows settingsPresenter) {
         OptionCategory category = AppDialogUtil.createNetworkEngineCategory(getContext());
         settingsPresenter.appendCategory(category);
     }
 
     /**
-     * The clients put in order with the remote (see OptionCategory.reorderList). Read again each time it's opened.
+     * The clients put in order with the remote (see OptionCategory.reorderList). Read again each time it's opened. The order chosen, the
+     * VR clients where they were put even when they aren't asked for want of their sign-in (see MediaServiceData#getChosenClientOrder).
      */
-    private void appendClientOrderCategory(AppDialogPresenter settingsPresenter) {
+    private void appendClientOrderCategory(SettingsRows settingsPresenter) {
         List<OptionItem> options = new ArrayList<>();
 
-        for (String client : mMediaServiceData.getClientOrder()) {
+        for (String client : mMediaServiceData.getChosenClientOrder()) {
             options.add(UiOptionItem.from(AppDialogUtil.getClientTitle(getContext(), client), null, false, client));
         }
 
@@ -729,7 +989,7 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
         });
     }
 
-    private void appendPlayerExitCategory(AppDialogPresenter settingsPresenter) {
+    private void appendPlayerExitCategory(SettingsRows settingsPresenter) {
         List<OptionItem> options = new ArrayList<>();
 
         for (int[] pair : new int[][] {
@@ -743,12 +1003,12 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
         settingsPresenter.appendRadioCategory(getContext().getString(R.string.player_exit_shortcut), options);
     }
 
-    private void appendSleepTimerCategory(AppDialogPresenter settingsPresenter) {
+    private void appendSleepTimerCategory(SettingsRows settingsPresenter) {
         OptionCategory category = AppDialogUtil.createSleepTimerCategory(getContext());
         settingsPresenter.appendCategory(category);
     }
 
-    private void appendMiscCategory(AppDialogPresenter settingsPresenter) {
+    private void appendMiscCategory(SettingsRows settingsPresenter) {
         List<OptionItem> options = new ArrayList<>();
 
         options.add(UiOptionItem.from(getContext().getString(R.string.suggestions_horizontally_scrolled),
@@ -827,10 +1087,10 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
                 option -> mPlayerTweaksData.setQueueRespectsPlaybackMode(option.isSelected()),
                 mPlayerTweaksData.isQueueRespectsPlaybackMode()));
 
-        settingsPresenter.appendCheckedCategory(getContext().getString(R.string.settings_misc_options), options);
+        settingsPresenter.appendToggleCategory(getContext().getString(R.string.settings_misc_options), options);
     }
 
-    private void appendDeveloperCategory(AppDialogPresenter settingsPresenter) {
+    private void appendDeveloperCategory(SettingsRows settingsPresenter) {
         List<OptionItem> options = new ArrayList<>();
 
         options.add(UiOptionItem.from(getContext().getString(R.string.force_legacy_codecs),
@@ -851,18 +1111,16 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
         // On, but suspended on the device after it froze the picture in two runs (see TunnelingFallback): said, and set again, tried again
         // till it freezes once more (see TunnelingFallback#reset, which keeps when)
         boolean isTunnelingSuspended = mPlayerTweaksData.isTunneledPlaybackEnabled() && TunnelingFallback.isSuspended(getContext());
-        options.add(UiOptionItem.from(getContext().getString(R.string.tunneled_video_playback),
+        // Greyed out while the Ambilight fix is on (see lockWhileOtherIsOn)
+        OptionItem tunneling = UiOptionItem.from(getContext().getString(R.string.tunneled_video_playback),
                 getContext().getString(isTunnelingSuspended ? R.string.tunneled_video_playback_suspended_desc
                         : R.string.tunneled_video_playback_desc),
                 option -> {
                     mPlayerTweaksData.setTunneledPlaybackEnabled(option.isSelected());
                     TunnelingFallback.reset(getContext());
-                    if (option.isSelected()) {
-                        // Tunneled playback works only with SurfaceView
-                        mPlayerTweaksData.setTextureViewEnabled(false);
-                    }
                 },
-                mPlayerTweaksData.isTunneledPlaybackEnabled()));
+                mPlayerTweaksData.isTunneledPlaybackEnabled());
+        options.add(tunneling);
 
         options.add(UiOptionItem.from(getContext().getString(R.string.skip_codec_profile_check),
                 getContext().getString(R.string.skip_codec_profile_check_desc),
@@ -900,6 +1158,22 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
         //        option -> mPlayerTweaksData.enableSetOutputSurfaceWorkaround(option.isSelected()),
         //        mPlayerTweaksData.isSetOutputSurfaceWorkaroundEnabled()));
 
-        settingsPresenter.appendCheckedCategory(getContext().getString(R.string.player_tweaks), options);
+        lockWhileOtherIsOn(tunneling, mPlayerTweaksData.isTextureViewEnabled(), R.string.ambilight_ratio_fix,
+                R.string.settings_fix_options, options);
+
+        settingsPresenter.appendToggleCategory(getContext().getString(R.string.player_tweaks), options);
+    }
+
+    /**
+     * The Ambilight fix (the video in a TextureView) and Tunneled video playback (shown on a SurfaceView only) aren't on together: the
+     * one off is greyed out while the other is on (see AppDialogUtil#lockWhileOtherIsOn), in two panels. Both on, from before, the
+     * video isn't tunneled (see ExoPlayerController#isTunnelingAllowed).
+     *
+     * @param otherTitleId the other's title
+     * @param otherCardId the title of the card of Player > General that has the other (see PlayerGeneralSettingsPresenter)
+     */
+    private void lockWhileOtherIsOn(OptionItem item, boolean isOtherOn, int otherTitleId, int otherCardId, List<OptionItem> options) {
+        AppDialogUtil.lockWhileOtherIsOn(getContext(), item, isOtherOn, getContext().getString(otherTitleId),
+                AppDialogUtil.settingsPath(getContext(), R.string.settings_player, R.string.settings_general, otherCardId), options);
     }
 }

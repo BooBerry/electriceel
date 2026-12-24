@@ -78,6 +78,31 @@ public class KeywordFilterTest {
     }
 
     @Test
+    public void aListIsSplitIntoKeywords() {
+        assertEquals(Arrays.asList("funny cats", "asmr", "tier list"), KeywordFilter.splitKeywords("Funny cats, ASMR; Tier-List!"));
+        assertEquals(Arrays.asList("keyword 1", "keyword xyz 2", "abc 3"),
+                KeywordFilter.splitKeywords("Keyword 1\nKeyword xyz 2\r\nabc 3\n"));
+    }
+
+    @Test
+    public void otherAlphabetsCommasSplitTheList() {
+        assertEquals(Arrays.asList("猫", "犬", "鳥", "魚"), KeywordFilter.splitKeywords("猫，犬、鳥；魚"));
+        assertEquals(Arrays.asList("قطط", "كلاب", "طيور"), KeywordFilter.splitKeywords("قطط، كلاب؛ طيور"));
+    }
+
+    @Test
+    public void aListSkipsEmptyAndRepeatedKeywords() {
+        assertEquals(Arrays.asList("a", "b"), KeywordFilter.splitKeywords(" a,, !!! ,b; A ,\n\n"));
+        assertEquals(Collections.emptyList(), KeywordFilter.splitKeywords(" , ;\n"));
+        assertEquals(Collections.emptyList(), KeywordFilter.splitKeywords(null));
+    }
+
+    @Test
+    public void aKeywordWithoutSeparatorsIsOneKeyword() {
+        assertEquals(Collections.singletonList("tier list"), KeywordFilter.splitKeywords("  Tier-List! "));
+    }
+
+    @Test
     public void titleWordsAreUniqueInTheTitleOrder() {
         assertEquals(Arrays.asList("the", "cat", "and", "dog"), KeywordFilter.getTitleWords("The cat and THE dog"));
     }
@@ -187,6 +212,22 @@ public class KeywordFilterTest {
 
         Video video = createVideo("hidden", "You won't believe this");
         video.deArrowTitle = "Reaction to the new phone";
+
+        VideoGroup home = createGroup(MediaGroup.TYPE_HOME);
+        home.add(video);
+
+        assertEquals(0, home.getSize());
+    }
+
+    /**
+     * The title the card shows with Unlocalized titles on, as its channel wrote it (see UnlocalizedTitleProcessor)
+     */
+    @Test
+    public void unlocalizedTitleIsCheckedToo() {
+        mData.addKeyword("reaction");
+
+        Video video = createVideo("hidden", "Ce téléphone change tout");
+        video.unlocalizedTitle = "Reaction to the new phone";
 
         VideoGroup home = createGroup(MediaGroup.TYPE_HOME);
         home.add(video);

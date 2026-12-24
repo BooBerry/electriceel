@@ -10,7 +10,8 @@ import com.liskovsoft.youtubeapi.service.internal.MediaServiceData;
 import java.util.Set;
 
 /**
- * The content hidden in the sections (Shorts, watched, upcoming, mixes, non-gaming videos of Gaming) and the Shorts quick toggle.<br/>
+ * The content hidden in the sections (Shorts, watched, upcoming, mixes, non-gaming videos of Gaming) and the Shorts and watched
+ * quick toggles.<br/>
  * Hidden streams moved to Streamed or Live (see AppPrefs.migrateHiddenStreams).<br/>
  * The Home categories checked before they could be marked stay here: they're hidden until their filter is set (see CategoryFilterData).<br/>
  * The ones in use stay in MediaServiceData: the shared modules hide the content by them.
@@ -86,8 +87,18 @@ public class HideContentData extends DataChangeBase implements ProfileChangeList
         persistState();
     }
 
+    public void setWatchedQuickToggleEnabled(boolean enable) {
+        MediaServiceData.instance().setWatchedQuickToggleEnabled(enable);
+        persistState();
+    }
+
+    public void setWatchedQuickToggleHiding(boolean hide) {
+        MediaServiceData.instance().setWatchedQuickToggleHiding(hide);
+        persistState();
+    }
+
     /**
-     * The account (or the per account switch) has changed: its hidden content and Shorts quick toggle are the ones in use now
+     * The account (or the per account switch) has changed: its hidden content and quick toggles are the ones in use now
      */
     @Override
     public void onProfileChanged() {
@@ -107,6 +118,8 @@ public class HideContentData extends DataChangeBase implements ProfileChangeList
         int hiddenContent = Helpers.parseInt(split, 0, MediaServiceData.CONTENT_HIDDEN_DEFAULT);
         boolean isShortsQuickToggleEnabled = Helpers.parseBoolean(split, 1, false);
         boolean isShortsQuickToggleHiding = Helpers.parseBoolean(split, 2, false);
+        boolean isWatchedQuickToggleEnabled = Helpers.parseBoolean(split, 3, false);
+        boolean isWatchedQuickToggleHiding = Helpers.parseBoolean(split, 4, false);
         MediaServiceData data = MediaServiceData.instance();
 
         if (data.getHiddenContentInSettings() != hiddenContent) {
@@ -120,6 +133,14 @@ public class HideContentData extends DataChangeBase implements ProfileChangeList
         if (data.isShortsQuickToggleHiding() != isShortsQuickToggleHiding) {
             data.setShortsQuickToggleHiding(isShortsQuickToggleHiding);
         }
+
+        if (data.isWatchedQuickToggleEnabled() != isWatchedQuickToggleEnabled) {
+            data.setWatchedQuickToggleEnabled(isWatchedQuickToggleEnabled);
+        }
+
+        if (data.isWatchedQuickToggleHiding() != isWatchedQuickToggleHiding) {
+            data.setWatchedQuickToggleHiding(isWatchedQuickToggleHiding);
+        }
     }
 
     private void persistState() {
@@ -130,7 +151,8 @@ public class HideContentData extends DataChangeBase implements ProfileChangeList
     private static String getCurrentData() {
         MediaServiceData data = MediaServiceData.instance();
 
-        return Helpers.mergeData(data.getHiddenContentInSettings(), data.isShortsQuickToggleEnabled(), data.isShortsQuickToggleHiding());
+        return Helpers.mergeData(data.getHiddenContentInSettings(), data.isShortsQuickToggleEnabled(), data.isShortsQuickToggleHiding(),
+                data.isWatchedQuickToggleEnabled(), data.isWatchedQuickToggleHiding());
     }
 
     /**

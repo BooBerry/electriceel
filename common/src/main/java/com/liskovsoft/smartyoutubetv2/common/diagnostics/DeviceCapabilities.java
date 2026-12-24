@@ -2,6 +2,7 @@ package com.liskovsoft.smartyoutubetv2.common.diagnostics;
 
 import android.app.ActivityManager;
 import android.content.Context;
+import android.os.Build;
 import android.content.pm.PackageInfo;
 import android.hardware.display.DisplayManager;
 import android.media.AudioAttributes;
@@ -9,13 +10,17 @@ import android.media.AudioDeviceInfo;
 import android.media.AudioManager;
 import android.media.MediaCodecInfo;
 import android.media.MediaCodecInfo.CodecCapabilities;
+import android.media.MediaCodecInfo.CodecProfileLevel;
 import android.media.MediaCodecInfo.VideoCapabilities;
 import android.media.MediaCodecList;
 import android.media.MediaRouter;
 import android.net.ConnectivityManager;
 import android.net.Network;
+import android.net.Uri;
+import android.net.ProxyInfo;
 import android.net.NetworkCapabilities;
 import android.os.Build.VERSION;
+import android.os.Debug;
 import android.os.PowerManager;
 import android.os.Process;
 import android.os.SystemClock;
@@ -79,6 +84,7 @@ public final class DeviceCapabilities {
         put(result, "network", ctx -> {
             JSONObject network = new JSONObject();
             network.put("transport", nullable(getNetworkTransport(ctx)));
+            network.put("proxy", nullable(getSystemProxy(ctx)));
             return network;
         }, context);
         put(result, "webView", ctx -> {
@@ -97,8 +103,8 @@ public final class DeviceCapabilities {
     }
 
     /**
-     * Of a video start that never played (see VideoStart#state): the memory, of the app and the device, and the heat. On the main thread:
-     * nothing slow.
+     * Of a video start that never played, played slowly, or played with a heap that holds a lot (see VideoStart#state): the memory, of
+     * the app and the device, what the heap holds (see HeapContents), and the heat. On the main thread: nothing slow.
      */
     public static JSONObject buildStartState(Context context) {
         JSONObject result = new JSONObject();
@@ -107,6 +113,7 @@ public final class DeviceCapabilities {
             Runtime runtime = Runtime.getRuntime();
             result.put("heapUsedMb", (runtime.totalMemory() - runtime.freeMemory()) / (1024 * 1024));
             result.put("heapMaxMb", runtime.maxMemory() / (1024 * 1024));
+            result.put("heap", HeapContents.build());
 
             ActivityManager activityManager = (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
 
@@ -139,6 +146,8 @@ public final class DeviceCapabilities {
             Runtime runtime = Runtime.getRuntime();
             result.put("heapUsedMb", (runtime.totalMemory() - runtime.freeMemory()) / (1024 * 1024));
             result.put("heapMaxMb", runtime.maxMemory() / (1024 * 1024));
+            // And what of: KZT4NKF7 #44's 374 of 384 MB had nothing buffered, and nothing said what the heap held
+            result.put("heap", HeapContents.build());
 
             ActivityManager activityManager = (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
 
@@ -150,6 +159,13 @@ public final class DeviceCapabilities {
             }
 
             result.put("network", nullable(getNetworkTransport(context)));
+            // A heap near its limit collects again and again, the app's threads waiting on it: SVSS1QSG #1-#2, 250 of 256 MB, the main
+            // thread held 2.1-2.4 s, and nothing told whether it was the collector
+            JSONObject gc = getGcCounts();
+
+            if (gc != null) {
+                result.put("gc", gc);
+            }
 
             Display display = getDisplay(context);
             result.put("displayMode", display != null ? describeMode(display.getMode()) : JSONObject.NULL);
@@ -172,6 +188,10 @@ public final class DeviceCapabilities {
                 result.put("audioOutputs", buildAudioOutputs(audioManager));
                 // E.g. a Bluetooth speaker connected
                 result.put("mediaOutput", nullable(getMediaOutput(audioManager)));
+                // And since when: QNXHB8CA's dead AudioTrack had the built-in speaker as its output, the TV's HDMI gone, and nothing
+                // said how long before
+                long outputChangeMsAgo = AudioOutputProbe.getOutputChangeMsAgo();
+                result.put("outputChangeMsAgo", outputChangeMsAgo >= 0 ? outputChangeMsAgo : JSONObject.NULL);
             }
 
             // A refused AudioTrack: the ones the app holds, or the device's (FARAJV5R, 9M6NBWN7: refused till the device restarted)
@@ -246,6 +266,7 @@ public final class DeviceCapabilities {
                     }
 
                     decoder.put("supports", supports);
+                    decoder.put("profiles", buildProfiles(capabilities));
                 } else if (!isVideo && capabilities.getAudioCapabilities() != null) {
                     decoder.put("maxChannels", capabilities.getAudioCapabilities().getMaxInputChannelCount());
                 }
@@ -255,6 +276,23 @@ public final class DeviceCapabilities {
             }
 
             result.put(decoder);
+        }
+
+        return result;
+    }
+
+    /**
+     * The profiles and levels it lists, as CodecProfileLevel's numbers, e.g. "4/256": VP9 profile 2 at level 5. Whether it plays
+     * YouTube's HDR: VP9 profile 2 and AV1 Main 10 (see TrackSelectorUtil#isVP9HdrDecodable). A Shield's VP9 one lists "1/512"
+     * only, profile 0.
+     */
+    private static JSONArray buildProfiles(CodecCapabilities capabilities) {
+        JSONArray result = new JSONArray();
+
+        if (capabilities.profileLevels != null) {
+            for (CodecProfileLevel profileLevel : capabilities.profileLevels) {
+                result.put(profileLevel.profile + "/" + profileLevel.level);
+            }
         }
 
         return result;
@@ -559,6 +597,61 @@ public final class DeviceCapabilities {
         return mode.getPhysicalWidth() + "x" + mode.getPhysicalHeight() + "@" + String.format(Locale.US, "%.2f", mode.getRefreshRate());
     }
 
+    /**
+     * The display's mode now, e.g. "3840x2160@59.94": null when it can't be told
+     */
+    @Nullable
+    public static String describeCurrentMode(@Nullable Context context) {
+        if (context == null) {
+            return null;
+        }
+
+        try {
+            Display display = getDisplay(context);
+
+            return display != null ? describeMode(display.getMode()) : null;
+        } catch (RuntimeException e) { // a vendor's display service
+            return null;
+        }
+    }
+
+    /**
+     * The longest side of the biggest of the display's modes (see Display#getSupportedModes), e.g. 1280 for a 720p TV: -1 when it can't
+     * be told. A 4K TV in a 1080p mode can switch to 4K (see AutoFrameRateController), so it's the biggest mode, not the one in use.
+     */
+    public static int getLargestModeSize(Context context) {
+        try {
+            Display display = getDisplay(context);
+
+            if (display == null) {
+                return -1;
+            }
+
+            int result = -1;
+
+            for (Display.Mode mode : display.getSupportedModes()) {
+                result = Math.max(result, Math.max(mode.getPhysicalWidth(), mode.getPhysicalHeight()));
+            }
+
+            return result > 0 ? result : -1;
+        } catch (RuntimeException e) { // a vendor's display service
+            return -1;
+        }
+    }
+
+    /**
+     * Of the screen's mode now, -1 when it can't be told
+     */
+    public static float getRefreshRate(Context context) {
+        try {
+            Display display = getDisplay(context);
+
+            return display != null && display.getRefreshRate() > 0 ? display.getRefreshRate() : -1;
+        } catch (RuntimeException e) {
+            return -1;
+        }
+    }
+
     @Nullable
     private static Display getDisplay(Context context) {
         DisplayManager displayManager = (DisplayManager) context.getSystemService(Context.DISPLAY_SERVICE);
@@ -590,7 +683,7 @@ public final class DeviceCapabilities {
      * Ethernet, wifi, cellular or none: the one the app's requests go over
      */
     @Nullable
-    private static String getNetworkTransport(Context context) {
+    public static String getNetworkTransport(Context context) {
         ConnectivityManager connectivityManager = (ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE);
 
         if (connectivityManager == null) {
@@ -609,6 +702,85 @@ public final class DeviceCapabilities {
                 capabilities.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) ? "cellular" : "other";
 
         return capabilities.hasTransport(NetworkCapabilities.TRANSPORT_VPN) ? transport + "+vpn" : transport;
+    }
+
+    /**
+     * ART's garbage collections since the process began: all of them and the ones that blocked the app's threads, each with their time,
+     * and what the app allocated and the collections freed since then (allocatedMb, freedMb): two states of a process tell how fast it
+     * allocates, and whether what it allocates stays. The counts alone said a box collected 105 times in the 5.7 min of a SABR play
+     * (02RM5P3H #1) and 3 times over the 4 min of a DASH one (7GQ6ESED #5-#6), not how much either allocated. Null when not told.
+     */
+    @Nullable
+    private static JSONObject getGcCounts() throws JSONException {
+        JSONObject gc = new JSONObject();
+        putRuntimeStat(gc, "count", "art.gc.gc-count");
+        putRuntimeStat(gc, "timeMs", "art.gc.gc-time");
+        putRuntimeStat(gc, "blockingCount", "art.gc.blocking-gc-count");
+        putRuntimeStat(gc, "blockingTimeMs", "art.gc.blocking-gc-time");
+        putRuntimeStatMb(gc, "allocatedMb", "art.gc.bytes-allocated");
+        putRuntimeStatMb(gc, "freedMb", "art.gc.bytes-freed");
+
+        return gc.length() > 0 ? gc : null;
+    }
+
+    /**
+     * A stat told in bytes, as megabytes
+     */
+    private static void putRuntimeStatMb(JSONObject json, String name, String stat) throws JSONException {
+        JSONObject bytes = new JSONObject();
+        putRuntimeStat(bytes, name, stat);
+
+        if (bytes.has(name)) {
+            json.put(name, bytes.getLong(name) / (1024 * 1024));
+        }
+    }
+
+    private static void putRuntimeStat(JSONObject json, String name, String stat) throws JSONException {
+        String value;
+
+        try {
+            value = Debug.getRuntimeStat(stat);
+        } catch (RuntimeException | LinkageError e) {
+            // A runtime without them (e.g. the tests' JVM)
+            return;
+        }
+
+        if (value == null) {
+            return;
+        }
+
+        try {
+            json.put(name, Long.parseLong(value.trim()));
+        } catch (NumberFormatException e) {
+            // Not told as a number
+        }
+    }
+
+    /**
+     * The system's HTTP proxy for the app's requests: "none", "host" (one set by its address, which isn't told: it may be a home's), or
+     * "pac" (a script picks it). Null when unknown. 5VMCHHND: Cronet's openings said "protocol unknown" and no connection was reused,
+     * which a proxy would explain, and nothing told whether there was one.
+     */
+    @Nullable
+    private static String getSystemProxy(Context context) {
+        ConnectivityManager connectivityManager = (ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE);
+
+        if (connectivityManager == null) {
+            return null;
+        }
+
+        // The global one too (Settings.Global.HTTP_PROXY), which the network's link properties don't have
+        ProxyInfo proxy = connectivityManager.getDefaultProxy();
+
+        if (proxy == null) {
+            return "none";
+        }
+
+        if (proxy.getPacFileUrl() != null && !Uri.EMPTY.equals(proxy.getPacFileUrl())) {
+            return "pac";
+        }
+
+        return proxy.getHost() != null && !proxy.getHost().isEmpty() ? "host" : "none";
     }
 
     /**

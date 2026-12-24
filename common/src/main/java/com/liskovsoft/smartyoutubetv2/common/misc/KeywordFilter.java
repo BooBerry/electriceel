@@ -24,6 +24,9 @@ import java.util.regex.Pattern;
 public class KeywordFilter {
     // Letters and digits, with an apostrophe inside ("don't"). The rest splits the words, e.g. "#shorts" is "shorts".
     private static final Pattern WORD = Pattern.compile("[\\p{L}\\p{M}\\p{N}]+(?:'[\\p{L}\\p{M}\\p{N}]+)*");
+    // Split the keywords of a list: commas (the full-width, ideographic and Arabic ones too), semicolons and lines.
+    // A keyword never has one: it's words only (see normalize).
+    private static final Pattern KEYWORD_SEPARATOR = Pattern.compile("[,;\\r\\n\\uFF0C\\u3001\\uFF1B\\u060C\\u061B]");
     // The letter of the words that start with a digit
     public static final String DIGITS_LETTER = "#";
     /**
@@ -61,6 +64,28 @@ public class KeywordFilter {
         List<String> words = getWords(keyword);
 
         return words.isEmpty() ? null : TextUtils.join(" ", words);
+    }
+
+    /**
+     * @return the keywords of a list, as they're kept (see {@link #normalize}) and once each in the list order:
+     * "Funny cats, ASMR; asmr" is "funny cats" and "asmr". Empty without words.
+     */
+    public static List<String> splitKeywords(CharSequence text) {
+        if (text == null) {
+            return Collections.emptyList();
+        }
+
+        Set<String> keywords = new LinkedHashSet<>();
+
+        for (String part : KEYWORD_SEPARATOR.split(text)) {
+            String keyword = normalize(part);
+
+            if (keyword != null) {
+                keywords.add(keyword);
+            }
+        }
+
+        return new ArrayList<>(keywords);
     }
 
     /**
@@ -141,15 +166,17 @@ public class KeywordFilter {
     }
 
     /**
-     * The feeds and search. The lists the user made (history, playlists, Watch later) and the local ones (e.g. the playback queue) are left alone.
+     * The feeds, the subscription groups with their rows of Home among them, and search. The lists the user made (history,
+     * playlists, Watch later) and the local ones (e.g. the playback queue) are left alone.
      *
-     * @param section the section of the group (see AiSListManager.getSection)
+     * @param section the section of the group (see VideoGroup.getAiSListSection)
      */
     public static boolean isSupportedSection(int section) {
         switch (section) {
             case AiSListFilterData.SECTION_HOME:
             case AiSListFilterData.SECTION_SEARCH:
             case AiSListFilterData.SECTION_SUBSCRIPTIONS:
+            case AiSListFilterData.SECTION_CHANNEL_GROUPS:
             case AiSListFilterData.SECTION_SUGGESTIONS:
             case AiSListFilterData.SECTION_CHANNELS:
             case AiSListManager.SECTION_CHANNEL_PAGE:

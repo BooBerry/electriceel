@@ -194,6 +194,11 @@ public final class Loader implements LoaderErrorThrower {
   private static final ThreadLocal<Loadable> currentLoadable = new ThreadLocal<>();
 
   /**
+   * MOD: the loader's thread of the load each thread makes a request of (see getCurrentLoadThread)
+   */
+  private static final ThreadLocal<Thread> currentLoadThread = new ThreadLocal<>();
+
+  /**
    * MOD: told the thread of a load canceled while it runs (see setCancelListener)
    */
   public interface CancelListener {
@@ -220,6 +225,33 @@ public final class Loader implements LoaderErrorThrower {
   @Nullable
   public static Loadable getCurrentLoadable() {
     return currentLoadable.get();
+  }
+
+  /**
+   * MOD: the loader's thread of the load this thread makes a request of: itself on a loader's thread, the load's on a thread of its own
+   * that makes one for it (see setCurrentLoad), null when it isn't either. A canceled load's request is found by it (see
+   * setCancelListener).
+   */
+  @Nullable
+  public static Thread getCurrentLoadThread() {
+    return currentLoadThread.get();
+  }
+
+  /**
+   * MOD: a request a load makes on a thread of its own (e.g. an open that may be cut short and sent again): that thread is told as the
+   * load's while it makes it (see getCurrentLoadable, getCurrentLoadThread), and cleared with nulls once done, as it may run another's
+   * next.
+   *
+   * @param loadThread the loader's thread of the load (see getCurrentLoadThread on it)
+   */
+  public static void setCurrentLoad(@Nullable Loadable loadable, @Nullable Thread loadThread) {
+    if (loadable != null && loadThread != null) {
+      currentLoadable.set(loadable);
+      currentLoadThread.set(loadThread);
+    } else {
+      currentLoadable.remove();
+      currentLoadThread.remove();
+    }
   }
 
   /**
@@ -434,10 +466,12 @@ public final class Loader implements LoaderErrorThrower {
         if (!canceled) {
           TraceUtil.beginSection("load:" + loadable.getClass().getSimpleName());
           currentLoadable.set(loadable);
+          currentLoadThread.set(Thread.currentThread());
           try {
             loadable.load();
           } finally {
             currentLoadable.remove();
+            currentLoadThread.remove();
             TraceUtil.endSection();
           }
         }

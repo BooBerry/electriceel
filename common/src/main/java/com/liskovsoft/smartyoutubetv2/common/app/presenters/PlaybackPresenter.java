@@ -3,6 +3,7 @@ package com.liskovsoft.smartyoutubetv2.common.app.presenters;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Context;
+import android.net.Uri;
 
 import com.liskovsoft.mediaserviceinterfaces.data.EndScreenItem;
 import com.liskovsoft.mediaserviceinterfaces.data.InfoCardItem;
@@ -14,6 +15,8 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.BasePlayerContr
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.AutoFrameRateController;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.CensoredWordsController;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.EndScreenController;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.SecondSubtitlesController;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.SubtitlesLookupController;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.InfoCardController;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.ChatController;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.CommentsController;
@@ -36,6 +39,7 @@ import com.liskovsoft.smartyoutubetv2.common.diagnostics.Plays;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStart;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStarts;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
+import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils.ChainProcessor;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils.Processor;
@@ -75,6 +79,8 @@ public class PlaybackPresenter extends BasePresenter<PlaybackView> implements Pl
         mEventListeners.add(new SponsorBlockController());
         mEventListeners.add(new CensoredWordsController());
         mEventListeners.add(new EndScreenController());
+        mEventListeners.add(new SubtitlesLookupController());
+        mEventListeners.add(new SecondSubtitlesController());
         mEventListeners.add(new InfoCardController());
         mEventListeners.add(new AutoFrameRateController());
         mEventListeners.add(new HQDialogController());
@@ -140,7 +146,8 @@ public class PlaybackPresenter extends BasePresenter<PlaybackView> implements Pl
         if (video.fromCrashRestorer) {
             VideoStarts.cancel(); // Not the user's
         } else {
-            VideoStarts.start(video.videoId, trigger);
+            // The row or the grid it was opened from, when it was (see VideoStart#origin)
+            VideoStarts.start(video.videoId, trigger, video.getGroup() != null ? VideoStart.originOf(video.getGroup().getType()) : null);
         }
 
         // While its player screen comes up and its formats are fetched, not on the main thread once they're there
@@ -319,6 +326,9 @@ public class PlaybackPresenter extends BasePresenter<PlaybackView> implements Pl
         super.onViewResumed();
 
         process(ViewEventListener::onViewResumed);
+        // Back after a long time, the next video needn't wait for the poToken or the player's data (see
+        // MediaServiceManager#warmUpPlaybackIfExpired), as from the browse screen
+        MediaServiceManager.instance().warmUpPlaybackIfExpired();
     }
 
     // End common events
@@ -364,6 +374,21 @@ public class PlaybackPresenter extends BasePresenter<PlaybackView> implements Pl
     @Override
     public void onLiveSegmentsGone(PlayerFailure failure) {
         process(listener -> listener.onLiveSegmentsGone(failure));
+    }
+
+    @Override
+    public void onSubtitleLoadError(PlayerFailure failure, int responseCode, Uri uri) {
+        process(listener -> listener.onSubtitleLoadError(failure, responseCode, uri));
+    }
+
+    @Override
+    public void onMediaRefused(PlayerFailure failure) {
+        process(listener -> listener.onMediaRefused(failure));
+    }
+
+    @Override
+    public void onNoPlayableVideo(boolean isLocked) {
+        process(listener -> listener.onNoPlayableVideo(isLocked));
     }
 
     @Override
@@ -474,6 +499,11 @@ public class PlaybackPresenter extends BasePresenter<PlaybackView> implements Pl
     }
 
     @Override
+    public void onLiveClicked() {
+        process(PlayerEventListener::onLiveClicked);
+    }
+
+    @Override
     public void onTrackSelected(FormatItem track) {
         process(listener -> listener.onTrackSelected(track));
     }
@@ -481,6 +511,11 @@ public class PlaybackPresenter extends BasePresenter<PlaybackView> implements Pl
     @Override
     public void onControlsShown(boolean shown) {
         process(listener -> listener.onControlsShown(shown));
+    }
+
+    @Override
+    public void onSeekUiChanged() {
+        process(PlayerEventListener::onSeekUiChanged);
     }
 
     @Override

@@ -11,12 +11,16 @@ import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.R;
+import com.liskovsoft.smartyoutubetv2.common.app.models.data.SettingsRows;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.KeyTesterPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.base.BasePresenter;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.BlackBox;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.DataSubmitter;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.JsonHighlighter;
 import com.liskovsoft.smartyoutubetv2.common.prefs.DebuggingData;
+import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages;
 
 import java.text.DateFormat;
 import java.util.Date;
@@ -81,8 +85,27 @@ public class DebuggingSettingsPresenter extends BasePresenter<Void> {
             return;
         }
 
-        String host = Uri.parse(context.getString(R.string.submit_data_url)).getHost();
         AppDialogPresenter settingsPresenter = AppDialogPresenter.instance(context);
+        appendRows(settingsPresenter, failureCount, videoStartCount);
+        settingsPresenter.enableReplace(submittedId != null);
+        settingsPresenter.setId(DEBUGGING_ID);
+        settingsPresenter.showDialog(context.getString(R.string.settings_debugging));
+
+        if (submittedId != null) {
+            showSubmitted(submittedId);
+        }
+    }
+
+    /**
+     * The rows of the panel, without the counts read in the background (see SettingsPanel)
+     */
+    public void appendRows(SettingsRows rows) {
+        appendRows(rows, 0, 0);
+    }
+
+    private void appendRows(SettingsRows settingsPresenter, int failureCount, int videoStartCount) {
+        Context context = getContext();
+        String host = Uri.parse(context.getString(R.string.submit_data_url)).getHost();
 
         // One line for both counts: the summary shows 4 lines at most, and the last submission's is below
         String description = context.getString(R.string.submit_data_desc, host)
@@ -99,14 +122,14 @@ public class DebuggingSettingsPresenter extends BasePresenter<Void> {
                 option -> submit()));
 
         if (lastId != null) {
-            settingsPresenter.appendSingleButton(UiOptionItem.from(context.getString(R.string.submit_data_last_qr),
+            settingsPresenter.appendSingleButton(UiOptionItem.menu(UiOptionItem.from(context.getString(R.string.submit_data_last_qr),
                     context.getString(R.string.submit_data_last_qr_desc, lastId),
-                    option -> showSubmitted(lastId)));
+                    option -> showSubmitted(lastId))));
         }
 
-        settingsPresenter.appendSingleButton(UiOptionItem.from(context.getString(R.string.submit_data_preview),
+        settingsPresenter.appendSingleButton(UiOptionItem.menu(UiOptionItem.from(context.getString(R.string.submit_data_preview),
                 context.getString(R.string.submit_data_preview_desc),
-                option -> preview()));
+                option -> preview())));
 
         settingsPresenter.appendSingleSwitch(UiOptionItem.from(context.getString(R.string.submit_data_include_video_ids),
                 context.getString(R.string.submit_data_include_video_ids_desc),
@@ -118,6 +141,16 @@ public class DebuggingSettingsPresenter extends BasePresenter<Void> {
                 option -> mDebuggingData.setStartGraphShown(option.isSelected()),
                 mDebuggingData.isStartGraphShown()));
 
+        settingsPresenter.appendSingleSwitch(UiOptionItem.from(context.getString(R.string.super_logging),
+                context.getString(R.string.super_logging_desc),
+                option -> {
+                    mDebuggingData.setSuperLoggingEnabled(option.isSelected());
+                    BlackBox.setEnabled(context, option.isSelected());
+                },
+                mDebuggingData.isSuperLoggingEnabled()));
+
+        KeyTesterPresenter.appendRows(context, settingsPresenter);
+
         settingsPresenter.appendSingleSwitch(UiOptionItem.from(context.getString(R.string.submit_data_on_startup),
                 context.getString(R.string.submit_data_on_startup_desc),
                 option -> {
@@ -125,14 +158,6 @@ public class DebuggingSettingsPresenter extends BasePresenter<Void> {
                     DataSubmitter.autoSubmit(context); // scheduled, or cancelled
                 },
                 mDebuggingData.isAutoSubmitEnabled()));
-
-        settingsPresenter.enableReplace(submittedId != null);
-        settingsPresenter.setId(DEBUGGING_ID);
-        settingsPresenter.showDialog(context.getString(R.string.settings_debugging));
-
-        if (submittedId != null) {
-            showSubmitted(submittedId);
-        }
     }
 
     private void submit() {
@@ -158,8 +183,8 @@ public class DebuggingSettingsPresenter extends BasePresenter<Void> {
                     Context current = getContext();
 
                     if (current != null) {
-                        // E.g. a timeout's message is null
-                        String reason = error.getMessage() != null ? error.getMessage() : error.getClass().getSimpleName();
+                        // Why, and the server's host, e.g. "timed out (api.github.com)" (see ErrorMessages#describe)
+                        String reason = ErrorMessages.describe(error);
                         MessageHelpers.showLongMessage(current, current.getString(R.string.submit_data_failed, reason));
                     }
                 },

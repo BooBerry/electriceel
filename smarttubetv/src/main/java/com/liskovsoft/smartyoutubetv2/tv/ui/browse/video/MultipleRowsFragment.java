@@ -21,6 +21,7 @@ import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.interfaces.VideoGroupPresenter;
+import com.liskovsoft.smartyoutubetv2.common.misc.ShownVideoFilter;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.tv.adapter.VideoGroupObjectAdapter;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.CardHold;
@@ -47,6 +48,10 @@ public abstract class MultipleRowsFragment extends RowsSupportFragment implement
     private ArrayObjectAdapter mRowsAdapter;
     private CustomListRowPresenter mRowPresenter;
     private Map<Integer, VideoGroupObjectAdapter> mVideoGroupAdapters;
+    // The row of each adapter of mVideoGroupAdapters, the hidden ones too
+    private final Map<Integer, ListRow> mListRows = new HashMap<>();
+    // The rows that show no video now, to show again when the filters change (see ShownVideoFilter)
+    private HiddenRows<Object> mHiddenRows;
     private final List<VideoGroup> mPendingUpdates = new ArrayList<>();
     private VideoGroupPresenter mMainPresenter;
     private VideoCardPresenter mCardPresenter;
@@ -107,6 +112,30 @@ public abstract class MultipleRowsFragment extends RowsSupportFragment implement
             mRowsAdapter = new ArrayObjectAdapter(presenterSelector);
             setAdapter(mRowsAdapter);
         }
+
+        if (mHiddenRows == null) {
+            mHiddenRows = new HiddenRows<>(new HiddenRows.Rows<Object>() {
+                @Override
+                public int size() {
+                    return mRowsAdapter.size();
+                }
+
+                @Override
+                public Object get(int index) {
+                    return mRowsAdapter.get(index);
+                }
+
+                @Override
+                public void add(int index, Object row) {
+                    mRowsAdapter.add(index, row);
+                }
+
+                @Override
+                public void remove(int index) {
+                    mRowsAdapter.removeItems(index, 1);
+                }
+            });
+        }
     }
 
     private void setupEventListeners() {
@@ -129,6 +158,12 @@ public abstract class MultipleRowsFragment extends RowsSupportFragment implement
             mVideoGroupAdapters.clear();
         }
 
+        mListRows.clear();
+
+        if (mHiddenRows != null) {
+            mHiddenRows.clear();
+        }
+
         // Reset the position (bug appeared after fragment been reused)
         setPosition(mChannelHeaderCallback != null ? 1 : 0);
     }
@@ -139,9 +174,14 @@ public abstract class MultipleRowsFragment extends RowsSupportFragment implement
             mRowsAdapter.remove(row);
             VideoGroupObjectAdapter group = (VideoGroupObjectAdapter) row.getAdapter();
             mVideoGroupAdapters.values().remove(group);
+            mListRows.values().remove(row);
+            mHiddenRows.remove(row);
         }
     }
 
+    /**
+     * For good, a hidden row too
+     */
     private void removeById(int id) {
         if (mRowsAdapter != null) {
             VideoGroupObjectAdapter needed = mVideoGroupAdapters.get(id);
@@ -156,7 +196,46 @@ public abstract class MultipleRowsFragment extends RowsSupportFragment implement
                     }
                 }
             }
+
+            ListRow hiddenRow = mListRows.get(id);
+
+            if (hiddenRow != null && mHiddenRows.isHidden(hiddenRow)) {
+                mVideoGroupAdapters.remove(id);
+            }
         }
+
+        ListRow row = mListRows.remove(id);
+
+        if (row != null && mHiddenRows != null) {
+            mHiddenRows.remove(row);
+        }
+    }
+
+    /**
+     * Hides the row when it shows no video (see VideoGroupObjectAdapter.showsNoVideo), or shows it again in its place
+     */
+    private void updateRowVisibility(ListRow row) {
+        if (row == null || mHiddenRows == null) {
+            return;
+        }
+
+        boolean showsNoVideo = ((VideoGroupObjectAdapter) row.getAdapter()).showsNoVideo();
+
+        if (showsNoVideo && !mHiddenRows.isHidden(row)) {
+            mHiddenRows.hide(row);
+        } else if (!showsNoVideo && mHiddenRows.isHidden(row)) {
+            mHiddenRows.show(row);
+        }
+    }
+
+    private ListRow findRow(VideoGroupObjectAdapter adapter) {
+        for (ListRow row : mListRows.values()) {
+            if (row.getAdapter() == adapter) {
+                return row;
+            }
+        }
+
+        return null;
     }
 
     private int findPositionById(int id) {
@@ -244,21 +323,9 @@ public abstract class MultipleRowsFragment extends RowsSupportFragment implement
                     removeById(group.getId());
                 }
             }
-            // Marked "Not interested" or "Don't recommend channel", or hidden: the other rows might have it too
-            for (Map.Entry<Integer, VideoGroupObjectAdapter> entry : new ArrayList<>(mVideoGroupAdapters.entrySet())) {
-                VideoGroupObjectAdapter rowAdapter = entry.getValue();
-
-                if (rowAdapter.isEmpty()) {
-                    continue;
-                }
-
-                rowAdapter.removeNotInterested();
-
-                // Like a row of hidden videos, which isn't added
-                if (rowAdapter.isEmpty()) {
-                    removeById(entry.getKey());
-                }
-            }
+            // Marked "Not interested" or "Don't recommend channel", hidden, its channel blocked: it goes with the filters, from the
+            // other rows and screens too, and shows again when they change
+            ShownVideoFilter.apply(getContext());
             return;
         } else if (action == VideoGroup.ACTION_SYNC) {
             VideoGroupObjectAdapter adapter = mVideoGroupAdapters.get(group.getId());
@@ -270,7 +337,8 @@ public abstract class MultipleRowsFragment extends RowsSupportFragment implement
             return;
         }
 
-        if (group.isEmpty()) {
+        // A row whose videos are all hidden is kept, to show when the filters change
+        if (group.isEmpty() && !group.hasHiddenCards()) {
             return;
         }
 
@@ -283,19 +351,25 @@ public abstract class MultipleRowsFragment extends RowsSupportFragment implement
             VideoGroupObjectAdapter videoGroupAdapter = new VideoGroupObjectAdapter(group, group.isShorts() ? mShortsPresenter : mCardPresenter);
 
             mVideoGroupAdapters.put(videoGroupId, videoGroupAdapter);
-            // Its last card hidden as in Watch later: no empty row is left, as after a removal. Not another row with its id.
-            videoGroupAdapter.setOnEmptied(() -> {
+
+            ListRow row = new ListRow(rowHeader, videoGroupAdapter);
+            mListRows.put(videoGroupId, row);
+            // Its cards changed with the filters: no row without a video is left, and one that has some again shows. Not another row
+            // with its id.
+            videoGroupAdapter.setOnFiltered(() -> {
                 if (mVideoGroupAdapters != null && mVideoGroupAdapters.get(videoGroupId) == videoGroupAdapter) {
-                    removeById(videoGroupId);
+                    updateRowVisibility(mListRows.get(videoGroupId));
                 }
             });
 
-            ListRow row = new ListRow(rowHeader, videoGroupAdapter);
+            int index = group.getPosition() == -1 || group.getPosition() > mRowsAdapter.size() ? mRowsAdapter.size() : group.getPosition();
 
-            if (group.getPosition() == -1 || group.getPosition() > mRowsAdapter.size()) {
-                mRowsAdapter.add(row);
+            if (group.showsNoVideo()) {
+                // Its videos are all hidden (see BrowsePresenter): kept to show when the filters change
+                mHiddenRows.addHidden(row, index);
             } else {
-                mRowsAdapter.add(group.getPosition(), row);
+                mRowsAdapter.add(index, row);
+                mHiddenRows.onShown(row);
             }
         } else {
             Log.d(TAG, "Continue row %s %s", group.getTitle(), System.currentTimeMillis());
@@ -305,6 +379,9 @@ public abstract class MultipleRowsFragment extends RowsSupportFragment implement
             existingAdapter.add(group); // continue
 
             freeze(false);
+
+            // A hidden row that the page gave videos to show
+            updateRowVisibility(findRow(existingAdapter));
         }
 
         restorePosition();

@@ -7,6 +7,7 @@ import android.util.AttributeSet;
 import androidx.annotation.Nullable;
 
 import com.google.android.exoplayer2.SimpleExoPlayer;
+import com.google.android.exoplayer2.text.Subtitle;
 import com.google.android.exoplayer2.trackselection.AdaptiveTrackSelection;
 import com.google.android.exoplayer2.trackselection.DefaultTrackSelector;
 import com.google.android.exoplayer2.ui.AspectRatioFrameLayout;
@@ -21,6 +22,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.SeekBarSegme
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.base.BasePresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.LastState;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStart;
 import com.liskovsoft.smartyoutubetv2.common.app.views.ViewManager;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.controller.ExoPlayerController;
@@ -219,6 +221,11 @@ public class EmbedPlayerView extends PlayerView implements PlaybackView {
     }
 
     @Override
+    public void loadLargeStoryboard() {
+
+    }
+
+    @Override
     public void setTitle(String title) {
 
     }
@@ -251,6 +258,11 @@ public class EmbedPlayerView extends PlayerView implements PlaybackView {
     @Override
     public void updateEndingTime() {
 
+    }
+
+    @Override
+    public void setCornerClocksAutoHide(boolean autoHide) {
+        // A card's preview: no corner clocks
     }
 
     @Override
@@ -300,6 +312,11 @@ public class EmbedPlayerView extends PlayerView implements PlaybackView {
     @Override
     public boolean isEmbed() {
         return true;
+    }
+
+    @Override
+    public boolean isEmbedMuted() {
+        return mIsMute;
     }
 
     @Override
@@ -363,6 +380,11 @@ public class EmbedPlayerView extends PlayerView implements PlaybackView {
     }
 
     @Override
+    public boolean isRewindRefused(long positionMs) {
+        return mExoPlayerController != null && mExoPlayerController.isRewindRefused(positionMs);
+    }
+
+    @Override
     public long getBufferedPositionMs() {
         return mExoPlayerController.getBufferedPositionMs();
     }
@@ -408,6 +430,12 @@ public class EmbedPlayerView extends PlayerView implements PlaybackView {
     @Override
     public List<FormatItem> getVideoFormats() {
         return mExoPlayerController.getVideoFormats();
+    }
+
+    @Override
+    public boolean hasHiddenHdrFormats() {
+        // Made with the player (see initPlayer)
+        return mExoPlayerController != null && mExoPlayerController.hasHiddenHdrFormats();
     }
 
     @Override
@@ -535,6 +563,13 @@ public class EmbedPlayerView extends PlayerView implements PlaybackView {
     }
 
     @Override
+    public void setSecondSubtitles(@Nullable Subtitle subtitle) {
+        if (mExoPlayerController != null) {
+            mExoPlayerController.setSecondSubtitles(subtitle);
+        }
+    }
+
+    @Override
     public void setZoomPercents(int percents) {
 
     }
@@ -599,9 +634,15 @@ public class EmbedPlayerView extends PlayerView implements PlaybackView {
     }
 
     /**
-     * A preview may play: the fullscreen playback isn't running (a card in the player's suggestions doesn't play)
+     * A preview may play: the fullscreen playback isn't running (a card in the player's suggestions doesn't play), and the device isn't
+     * short of memory. A preview takes a decoder and its buffers: KBRKV6MW #2, a native crash during one on a stick told
+     * RUNNING_CRITICAL two minutes before.
      */
     public static boolean canOpen(Context context) {
+        if (LastState.isMemoryCritical()) {
+            return false;
+        }
+
         PlaybackPresenter presenter = PlaybackPresenter.instance(context);
         PlaybackView view = presenter.getView();
         // Fix Android TV 12 playing on Home (top view check)

@@ -22,6 +22,14 @@ import com.liskovsoft.sharedutils.misc.WeakHashSet;
 import java.lang.ref.WeakReference;
 
 public class ScreensaverManager {
+    /**
+     * A view that pauses its own animation (e.g. a marquee) while the dim covers it: nothing redraws the screen for it then. Told
+     * when the dim shows or goes; one attached while it shows asks {@link ScreensaverManager#isDimmed()}.
+     */
+    public interface DimListener {
+        void onDimChanged(boolean isDimmed);
+    }
+
     private static final String TAG = ScreensaverManager.class.getSimpleName();
     private static final int MODE_SCREENSAVER = 0;
     private static final int MODE_SCREEN_OFF = 1;
@@ -38,6 +46,10 @@ public class ScreensaverManager {
     // Distinct from mIsBlocked: lifecycle suspension stops all screensaver management while
     // the host activity is not in the foreground. Blocked only suppresses user-facing dimming.
     private boolean mIsSuspended;
+    /**
+     * The sleep timer paused the video (see setSleepAllowed): the screen isn't kept on, even with the screensaver disabled
+     */
+    private boolean mIsSleepAllowed;
     private final Runnable mTimeoutHandler = () -> {
         // Playing the video and dialog overlay isn't shown
         if (getViewManager().getTopView() != PlaybackView.class || !getTweaksData().isScreenOffTimeoutEnabled()) {
@@ -177,7 +189,7 @@ public class ScreensaverManager {
     public void resume() {
         mIsSuspended = false;
         enable();
-        if (mIsBlocked) {
+        if (mIsBlocked && !mIsSleepAllowed) {
             disableSystemScreensaver();
         }
     }
@@ -196,7 +208,26 @@ public class ScreensaverManager {
     }
 
     public void setBlocked(boolean blocked) {
+        boolean wasDimmed = isDimmed();
         mIsBlocked = blocked;
+
+        // The dim already shown stays: what it is changes (see isDimmed)
+        if (isDimmed() != wasDimmed) {
+            notifyDimChanged();
+        }
+    }
+
+    /**
+     * The sleep timer paused the video: the screen isn't kept on, so the device reaches its own screensaver and standby. The pause
+     * that comes with it posts an undim (see enable), which would keep the screen on again, for good with the screensaver disabled.
+     * Allowed till the next key press or play.
+     */
+    public void setSleepAllowed(boolean allowed) {
+        mIsSleepAllowed = allowed;
+
+        if (allowed) {
+            enableSystemScreensaver();
+        }
     }
 
     private void enableTimeout() {
@@ -258,7 +289,7 @@ public class ScreensaverManager {
 
         dimContainer.setBackgroundColor(mMode == MODE_SCREENSAVER ? screensaverColor : screenOffColor);
         //dimContainer.setBackgroundResource(mMode == MODE_SCREENSAVER ? screensaverColorResId : screenOffColorResId);
-        dimContainer.setVisibility(show ? View.VISIBLE : View.GONE);
+        setDimVisible(dimContainer, show);
 
         mIsScreenOff = mMode == MODE_SCREEN_OFF && getTweaksData().getScreenOffDimmingPercents() == 100 && show;
 
@@ -276,7 +307,7 @@ public class ScreensaverManager {
             return;
         }
 
-        if (sLockInstance) {
+        if (mIsSleepAllowed || sLockInstance) {
             Helpers.enableScreensaver(activity);
             return;
         }
@@ -303,7 +334,8 @@ public class ScreensaverManager {
         }
 
         PlaybackView playbackView = PlaybackPresenter.instance(activity).getView();
-        return playbackView != null && !playbackView.isEmbed() && playbackView.isPlaying();
+        // Not a card's preview without its sound: the screen dims over it, and it doesn't hold the system's screensaver off
+        return playbackView != null && !playbackView.isEmbedMuted() && playbackView.isPlaying();
     }
 
     private long getPosition() {
@@ -350,10 +382,70 @@ public class ScreensaverManager {
         View dimContainer = mDimContainer.get();
 
         if (dimContainer != null) {
-            dimContainer.setVisibility(View.GONE);
+            setDimVisible(dimContainer, false);
         }
 
         mIsScreenOff = false;
+    }
+
+    /**
+     * The dim shown or gone, and the views that pause under it told (see {@link DimListener}): in the windows of every activity,
+     * not only its own, as the dim of a translucent one (e.g. a dialog) covers the ones under it too
+     */
+    private static void setDimVisible(View dimContainer, boolean show) {
+        int visibility = show ? View.VISIBLE : View.GONE;
+
+        if (dimContainer.getVisibility() == visibility) {
+            return;
+        }
+
+        dimContainer.setVisibility(visibility);
+        notifyDimChanged();
+    }
+
+    private static void notifyDimChanged() {
+        boolean isDimmed = isDimmed();
+
+        // Not sInstances.forEach: inside another one (see notifyRegistry) it would do nothing
+        for (ScreensaverManager manager : sInstances.asList()) {
+            View container = manager.mDimContainer.get();
+
+            if (container != null) {
+                dispatchDimChanged(container.getRootView(), isDimmed);
+            }
+        }
+    }
+
+    private static void dispatchDimChanged(View view, boolean isDimmed) {
+        if (view instanceof DimListener) {
+            ((DimListener) view).onDimChanged(isDimmed);
+        }
+
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+
+            for (int i = 0; i < group.getChildCount(); i++) {
+                dispatchDimChanged(group.getChildAt(i), isDimmed);
+            }
+        }
+    }
+
+    /**
+     * @return the dim of an idle screen (the screensaver's, or the player's screen off) shows: the one of the activity on top, which
+     * covers the windows under a translucent one too. Not one of a suspended activity (e.g. the player's screen off set from a dialog
+     * over it, see doScreenOff), nor the dimming kept on while the app is used (blocked, see PlayerUIController#applyScreenOff and
+     * BasePresenter#enableScreenOffIfNeeded): no key takes those away.
+     */
+    public static boolean isDimmed() {
+        for (ScreensaverManager manager : sInstances.asList()) {
+            View dimContainer = manager.mDimContainer.get();
+
+            if (!manager.mIsBlocked && !manager.mIsSuspended && dimContainer != null && dimContainer.getVisibility() == View.VISIBLE) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private void enableSystemScreensaver() {

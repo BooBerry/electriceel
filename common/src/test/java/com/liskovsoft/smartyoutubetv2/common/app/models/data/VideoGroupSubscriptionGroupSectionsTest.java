@@ -11,6 +11,7 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.AiSListFilterData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.ChannelGroupFilterData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.HomeRowsData.Row;
 import com.liskovsoft.smartyoutubetv2.common.prefs.KeywordFilterData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.OldVideosData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.SectionFilterData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.ShowsData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
@@ -31,7 +32,8 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 /**
- * The sidebar sections of the subscription groups: the marks of Hide or mark content, and their watched videos hidden
+ * The sidebar sections of the subscription groups: the marks of Hide or mark content, and their watched videos hidden. The rows added
+ * to Home go by the sections they come from: the Subscriptions row, the rows of the subscription groups.
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 28)
@@ -58,7 +60,6 @@ public class VideoGroupSubscriptionGroupSectionsTest {
     public void tearDown() {
         // The defaults
         mShowsData.setMode(ShowsData.MODE_SHOW);
-        mShowsData.setSectionEnabled(SectionFilterData.SECTION_CHANNEL_GROUPS, true);
         mChannelGroupData.setWatchedHidden(false);
 
         for (String videoId : mPlayedIds) {
@@ -88,20 +89,100 @@ public class VideoGroupSubscriptionGroupSectionsTest {
     }
 
     /**
-     * The feed of a group has no type: as a row of Home it's Home's, for AiSList and the keywords too
+     * A row added to Home goes by the section it comes from, for AiSList, the keywords and Hide or mark content: the feed of a group
+     * has no type, it's the subscription groups'; the Subscriptions row is Subscriptions'. YouTube's rows are Home's.
      */
     @Test
-    public void groupRowOfHomeIsHomeForAiSList() {
+    public void rowsOfHomeGoByTheirSections() {
         VideoGroup groupRow = createRow(Row.channelGroup("group", "Climbing"), createVideo(-1));
-        VideoGroup subscriptionsRow = VideoGroup.from(new TestMediaGroup(MediaGroup.TYPE_SUBSCRIPTIONS, createVideo(-1)), HOME, 0, null,
-                Row.subscriptions());
+        VideoGroup subscriptionsRow = createSubscriptionsRow(createVideo(-1));
+        VideoGroup youTubeRow = createYouTubeRow(createVideo(-1));
 
-        assertEquals(AiSListFilterData.SECTION_HOME, groupRow.getAiSListSection());
-        assertEquals(MediaGroup.TYPE_HOME, groupRow.getFilterSectionId());
+        assertEquals(AiSListFilterData.SECTION_CHANNEL_GROUPS, groupRow.getAiSListSection());
+        assertEquals(SectionFilterData.SECTION_CHANNEL_GROUPS, groupRow.getFilterSectionId());
         assertEquals(AiSListFilterData.SECTION_SUBSCRIPTIONS, subscriptionsRow.getAiSListSection());
+        assertEquals(MediaGroup.TYPE_SUBSCRIPTIONS, subscriptionsRow.getFilterSectionId());
+        assertEquals(AiSListFilterData.SECTION_HOME, youTubeRow.getAiSListSection());
+        assertEquals(MediaGroup.TYPE_HOME, youTubeRow.getFilterSectionId());
         // Out of Home, a feed without a type is still none of AiSList's
         assertEquals(-1, VideoGroup.getAiSListSection(MediaGroup.TYPE_UNDEFINED, SUBSCRIPTIONS, null));
         assertEquals(-1, VideoGroup.getAiSListSection(MediaGroup.TYPE_UNDEFINED, null, null));
+        assertEquals(MediaGroup.TYPE_SUBSCRIPTIONS, VideoGroup.getFilterSectionId(SUBSCRIPTIONS, AiSListFilterData.SECTION_SUBSCRIPTIONS));
+    }
+
+    /**
+     * Hidden in Subscriptions and marked in the subscription groups, shown in Home: so are the rows of Home of each
+     */
+    @Test
+    public void showIsFilteredInRowsOfHomeAsInTheirSections() {
+        mShowsData.setMode(ShowsData.MODE_SHOW);
+        mShowsData.setMode(MediaGroup.TYPE_SUBSCRIPTIONS, ShowsData.MODE_HIDE);
+        mShowsData.setMode(SectionFilterData.SECTION_CHANNEL_GROUPS, ShowsData.MODE_MARK);
+
+        VideoGroup subscriptionsRow = createSubscriptionsRow(createShow(), createVideo(-1));
+        VideoGroup groupRow = createRow(Row.channelGroup("group", "Climbing"), createShow());
+        VideoGroup youTubeRow = createYouTubeRow(createShow());
+
+        assertEquals(1, subscriptionsRow.getSize());
+        assertFalse(subscriptionsRow.get(0).isShow);
+        assertEquals(1, groupRow.getSize());
+        assertTrue(groupRow.get(0).isShowMarked);
+        assertEquals(1, youTubeRow.getSize());
+        assertFalse(youTubeRow.get(0).isShowMarked);
+    }
+
+    /**
+     * Old videos: the Subscriptions row of Home goes by Subscriptions, the rows of the groups by the groups (one of the sections),
+     * as their sections do
+     */
+    @Test
+    public void oldVideosInRowsOfHomeGoByTheirSections() {
+        OldVideosData oldVideos = OldVideosData.instance(RuntimeEnvironment.getApplication());
+
+        try {
+            oldVideos.setPeriodMonths(12);
+            oldVideos.setEnabled(true);
+            oldVideos.setSectionEnabled(MediaGroup.TYPE_HOME, false);
+            oldVideos.setSectionEnabled(MediaGroup.TYPE_SUBSCRIPTIONS, true);
+            oldVideos.setSectionEnabled(SectionFilterData.SECTION_CHANNEL_GROUPS, false);
+
+            assertEquals(0, createSubscriptionsRow(createOldVideo()).getSize());
+            assertEquals(1, createYouTubeRow(createOldVideo()).getSize());
+            assertEquals(1, createRow(Row.channelGroup("group", "Climbing"), createOldVideo()).getSize());
+            assertEquals(1, createGroupGrid("Climbing", createOldVideo()).getSize());
+
+            oldVideos.setSectionEnabled(SectionFilterData.SECTION_CHANNEL_GROUPS, true);
+
+            assertEquals(0, createRow(Row.channelGroup("group", "Climbing"), createOldVideo()).getSize());
+            assertEquals(0, createGroupGrid("Climbing", createOldVideo()).getSize());
+        } finally {
+            // The defaults
+            oldVideos.setEnabled(false);
+            oldVideos.setSectionEnabled(MediaGroup.TYPE_HOME, true);
+            oldVideos.setSectionEnabled(MediaGroup.TYPE_SUBSCRIPTIONS, true);
+            oldVideos.setSectionEnabled(SectionFilterData.SECTION_CHANNEL_GROUPS, true);
+        }
+    }
+
+    /**
+     * A subscription group is one of the feeds: as its rows of Home, its section has the keywords hidden
+     */
+    @Test
+    public void keywordsAreHiddenFromGroupSections() {
+        KeywordFilterData keywords = KeywordFilterData.instance(RuntimeEnvironment.getApplication());
+        keywords.addKeyword("Rally");
+
+        try {
+            Video rally = createVideo(-1);
+            rally.title = "Rally day";
+
+            VideoGroup group = createGroupGrid("Climbing", rally, createVideo(-1));
+
+            assertEquals(1, group.getSize());
+            assertFalse("Rally day".equals(group.get(0).title));
+        } finally {
+            keywords.removeKeyword("Rally");
+        }
     }
 
     @Test
@@ -131,7 +212,7 @@ public class VideoGroupSubscriptionGroupSectionsTest {
 
         assertTrue(group.get(0).isShowMarked);
 
-        mShowsData.setSectionEnabled(SectionFilterData.SECTION_CHANNEL_GROUPS, false);
+        mShowsData.setMode(SectionFilterData.SECTION_CHANNEL_GROUPS, ShowsData.MODE_SHOW);
 
         VideoGroup unpicked = createGroupGrid("Climbing");
         unpicked.add(createShow());
@@ -240,6 +321,26 @@ public class VideoGroupSubscriptionGroupSectionsTest {
 
     private static VideoGroup createRow(Row addedHomeRow, Video... videos) {
         return VideoGroup.from(new TestMediaGroup(MediaGroup.TYPE_UNDEFINED, videos), HOME, 0, null, addedHomeRow);
+    }
+
+    /**
+     * The Subscriptions row added to Home: the feed of Subscriptions, of its type
+     */
+    private static VideoGroup createSubscriptionsRow(Video... videos) {
+        return VideoGroup.from(new TestMediaGroup(MediaGroup.TYPE_SUBSCRIPTIONS, videos), HOME, 0, null, Row.subscriptions());
+    }
+
+    /**
+     * A row of YouTube's Home
+     */
+    private static VideoGroup createYouTubeRow(Video... videos) {
+        return VideoGroup.from(new TestMediaGroup(MediaGroup.TYPE_HOME, videos), HOME, 0, null, null);
+    }
+
+    private Video createOldVideo() {
+        Video video = createVideo(-1);
+        video.secondTitle = "Some Channel • 1.2M views • 2 years ago";
+        return video;
     }
 
     private void savePlayed(Video video, long positionMs) {

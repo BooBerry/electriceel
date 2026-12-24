@@ -1,0 +1,206 @@
+package com.liskovsoft.smartyoutubetv2.common.exoplayer.other;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+
+import android.app.Activity;
+import android.os.Build.VERSION;
+import android.view.ViewGroup;
+import android.widget.FrameLayout;
+import android.widget.TextView;
+
+import com.google.android.exoplayer2.ExoPlayerFactory;
+import com.google.android.exoplayer2.SimpleExoPlayer;
+import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
+
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.annotation.Config;
+
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+/**
+ * The rows of the stats overlay (#222): each there without a video too, their names and the form of their values
+ */
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 34)
+public class DebugInfoManagerRowsTest {
+    private Activity mActivity;
+    private SimpleExoPlayer mPlayer;
+    private DebugInfoManager mManager;
+    private int mSavedEngine;
+
+    @Before
+    public void setUp() {
+        mActivity = Robolectric.buildActivity(Activity.class).setup().get();
+        // The ExoPlayer row asks for Cronet's engine when it's chosen (see Utils#getEffectiveNetworkEngine): made with another test's
+        // application, it fails Cronet's check that the application stays the same
+        mSavedEngine = PlayerTweaksData.instance(mActivity).getPlayerDataSource();
+        PlayerTweaksData.instance(mActivity).setPlayerDataSource(PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP);
+        mPlayer = ExoPlayerFactory.newSimpleInstance(mActivity);
+        mManager = new DebugInfoManager(new FrameLayout(mActivity), mPlayer, new ExoPlayerInitializer(mActivity));
+    }
+
+    @After
+    public void tearDown() {
+        mPlayer.release();
+        PlayerTweaksData.instance(mActivity).setPlayerDataSource(mSavedEngine);
+    }
+
+    /**
+     * Without formats (e.g. while the next video loads) the video's rows are there, "none": they went, and the rows under them moved up
+     */
+    @Test
+    public void noFormats_theVideoRowsAreThere() throws Exception {
+        update();
+
+        assertEquals("none", valueOf("Video id"));
+        assertEquals("none", valueOf("Video resolution"));
+        assertEquals("none / none", valueOf("Video / Audio codecs"));
+        assertEquals("none / none", valueOf("Video / Audio bitrate"));
+        assertEquals("none", valueOf("Video decoder name"));
+        assertEquals("none / none", valueOf("Audio sample rate / channels"));
+        assertEquals("none", valueOf("Transfer / Space / Range"));
+        assertEquals("none", valueOf("Dropped / Rendered frames"));
+        assertTrue(column("column1").contains("Buffer size (seconds)"));
+        assertTrue(column("column1").contains("Web player (Version / Type)"));
+    }
+
+    /**
+     * Subtitles have a row only while they show: none without a video
+     */
+    @Test
+    public void noSubtitles_noSubtitleRows() throws Exception {
+        update();
+
+        assertFalse(column("column1").contains("Subtitles"));
+        assertFalse(column("column1").contains("Second subtitles"));
+    }
+
+    @Test
+    public void theDeviceRows() throws Exception {
+        update();
+        List<String> names = column("column1");
+
+        int device = names.indexOf("Device name");
+        assertEquals(Arrays.asList("Device name", "Android (Version / SDK)", "Disk cache", "Memory (Use / Max)",
+                "System memory (Free / Total)"), names.subList(device, device + 5));
+        assertEquals(VERSION.RELEASE + " / " + VERSION.SDK_INT, valueOf("Android (Version / SDK)"));
+        assertTrue(valueOf("Disk cache"), valueOf("Disk cache").matches("…|\\d+mb"));
+        assertTrue(valueOf("Memory (Use / Max)"), valueOf("Memory (Use / Max)").matches("\\d+mb / \\d+mb"));
+        assertFalse(names.contains("Android SDK"));
+    }
+
+    /**
+     * The network's kind of address on a row of its own, under the engine: not after the engine's name
+     */
+    @Test
+    public void theNetworkRowIsUnderTheEngine() throws Exception {
+        update();
+        List<String> names = column("column1");
+
+        assertEquals(names.indexOf("ExoPlayer") + 1, names.indexOf("Network"));
+        assertFalse(valueOf("ExoPlayer"), valueOf("ExoPlayer").contains("IPv6"));
+    }
+
+    @Test
+    public void theWebInfoTellsThePoToken() throws Exception {
+        update();
+
+        assertTrue(valueOf("Web info"), valueOf("Web info").matches("client=.+, poToken=(true|false)"));
+    }
+
+    @Test
+    public void theClientsPlaceInTheOrder() {
+        List<String> order = Arrays.asList("TV", "VISIONOS", "TV_SAMSUNG");
+
+        assertEquals("TV (1 / 3)", DebugInfoManager.describeClient("TV", order));
+        assertEquals("TV_SAMSUNG (3 / 3)", DebugInfoManager.describeClient("TV_SAMSUNG", order));
+        // Not in the order: the client alone
+        assertEquals("default", DebugInfoManager.describeClient("default", order));
+        assertEquals("TV", DebugInfoManager.describeClient("TV", null));
+    }
+
+    @Test
+    public void theNetworkType() {
+        assertEquals("IPv4/IPv6", DebugInfoManager.describeNetworkType(true, true));
+        assertEquals("IPv4", DebugInfoManager.describeNetworkType(true, false));
+        assertEquals("IPv6", DebugInfoManager.describeNetworkType(false, true));
+        assertEquals("none", DebugInfoManager.describeNetworkType(false, false));
+    }
+
+    @Test
+    public void theBrandBeforeTheDeviceName() {
+        assertEquals("NVIDIA SHIELD Android TV (darcy)", DebugInfoManager.describeDeviceName("NVIDIA", "SHIELD Android TV",
+                "SHIELD Android TV (darcy)"));
+        // Once when the model starts with it
+        assertEquals("Google TV Streamer (kirkwood)", DebugInfoManager.describeDeviceName("google", "Google TV Streamer",
+                "Google TV Streamer (kirkwood)"));
+        assertEquals("AFTKRT (kara)", DebugInfoManager.describeDeviceName("", "AFTKRT", "AFTKRT (kara)"));
+        assertEquals("AFTKRT (kara)", DebugInfoManager.describeDeviceName(null, "AFTKRT", "AFTKRT (kara)"));
+    }
+
+    /**
+     * Rows that fit keep the size. More rows than fit (e.g. 35 where 32 do): a smaller size at which they all fit.
+     */
+    @Test
+    public void theTextShrinksToFit() {
+        // A row 1.4 times its text's size, in whole pixels, as a font's heights are
+        DebugInfoManager.RowHeight rowHeight = size -> (int) Math.ceil(size * 1.4f);
+        // 32 rows at 24 px: 34 px each
+        int screen = 32 * 34;
+
+        assertEquals(24f, DebugInfoManager.fitTextSize(rowHeight, 24f, 32, screen), 0f);
+
+        float size = DebugInfoManager.fitTextSize(rowHeight, 24f, 35, screen);
+        assertTrue("size " + size, size < 24f);
+        assertTrue("size " + size, 35 * rowHeight.at(size) <= screen);
+        // No smaller than it needs: half a pixel more doesn't fit
+        assertTrue("size " + size, 35 * rowHeight.at(size + 0.5f) > screen);
+    }
+
+    @Test
+    public void theSystemMemoryInGb() {
+        // 1.2 and 3 GiB
+        assertEquals("1.2gb / 3.0gb", DebugInfoManager.describeSystemMemory(1_288_490_189L, 3_221_225_472L));
+        assertEquals("none", DebugInfoManager.describeSystemMemory(0, 0));
+    }
+
+    /**
+     * The whole overlay, as each refresh makes it
+     */
+    private void update() throws Exception {
+        Method update = DebugInfoManager.class.getDeclaredMethod("updateAndPost");
+        update.setAccessible(true);
+        update.invoke(mManager);
+    }
+
+    private String valueOf(String name) throws Exception {
+        int index = column("column1").indexOf(name);
+        assertTrue(name + " isn't a row", index >= 0);
+
+        return column("column2").get(index);
+    }
+
+    private List<String> column(String name) throws Exception {
+        Field field = DebugInfoManager.class.getDeclaredField(name);
+        field.setAccessible(true);
+        ViewGroup column = (ViewGroup) field.get(mManager);
+        List<String> texts = new ArrayList<>();
+
+        for (int i = 0; i < column.getChildCount(); i++) {
+            texts.add(((TextView) column.getChildAt(i)).getText().toString());
+        }
+
+        return texts;
+    }
+}

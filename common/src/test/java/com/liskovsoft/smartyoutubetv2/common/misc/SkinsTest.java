@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.Context;
 
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
+import com.liskovsoft.smartyoutubetv2.common.utils.DialogLook;
 
 import org.junit.After;
 import org.junit.Test;
@@ -13,6 +14,7 @@ import java.util.List;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
@@ -44,6 +46,7 @@ public class SkinsTest {
         assertFalse(classic.showsListValuesAsSummary());
         assertFalse(classic.keepsSectionOnChannelError());
         assertFalse(classic.prefetchesFocusedVideo());
+        assertNull(classic.getDialogLook(null));
     }
 
     @Test
@@ -76,6 +79,11 @@ public class SkinsTest {
         @Override
         public List<Integer> getSkinIds() {
             return Arrays.asList(MainUIData.SKIN_CLASSIC, OTHER_SKIN);
+        }
+
+        @Override
+        public int getAppliedLookId() {
+            return mApplied;
         }
 
         @Override
@@ -115,6 +123,16 @@ public class SkinsTest {
                     @Override
                     public boolean prefetchesFocusedVideo() {
                         return false;
+                    }
+
+                    @Override
+                    public boolean hasModernPlayer() {
+                        return true;
+                    }
+
+                    @Override
+                    public DialogLook getDialogLook(Context context) {
+                        return null;
                     }
                 };
             }

@@ -22,6 +22,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.search.vineyard.Tag;
 import com.liskovsoft.smartyoutubetv2.common.app.views.SearchView;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.SearchData;
+import com.liskovsoft.smartyoutubetv2.common.utils.MicPermission;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.adapter.vineyard.PaginationAdapter;
 import com.liskovsoft.smartyoutubetv2.tv.adapter.vineyard.TagAdapter;
@@ -333,9 +334,18 @@ public abstract class SearchTagsFragmentBase extends SearchSupportFragment
     @SuppressWarnings("deprecation")
     private final SpeechRecognitionCallback mGotevCallback = () -> {
         if (isAdded()) {
+            if (!PermissionHelpers.hasMicPermissions(getContext())) {
+                // Asked each time it's missing ("Ask every time" gives it for one visit), listening once it's given. The bar
+                // stops recognizing as the screen comes back from the prompt (see SearchSupportFragment.onResume).
+                MicPermission.run(getActivity(), () -> {
+                    if (isAdded()) {
+                        startRecognition();
+                    }
+                });
+                return;
+            }
+
             try {
-                // you must have android.permission.RECORD_AUDIO granted at this point
-                PermissionHelpers.verifyMicPermissions(getContext());
                 Speech.getInstance().startListening(new SpeechDelegate() {
                     @Override
                     public void onStartOfSpeech() {

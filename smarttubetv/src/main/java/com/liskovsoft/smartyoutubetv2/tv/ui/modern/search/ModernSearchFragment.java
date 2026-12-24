@@ -1,10 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.modern.search;
 
-import android.app.Activity;
-import android.content.ActivityNotFoundException;
-import android.content.Intent;
 import android.os.Bundle;
-import android.speech.RecognizerIntent;
 import android.text.Editable;
 import android.text.TextUtils;
 import android.text.TextWatcher;
@@ -52,7 +48,6 @@ import java.util.List;
  * Search page: voice button and query field on top (typed with the system keyboard), suggestions, results below.
  */
 public class ModernSearchFragment extends Fragment implements SearchView {
-    private static final int REQUEST_VOICE = 1;
     private SearchPresenter mPresenter;
     private MediaServiceSearchTagProvider mTagsProvider;
     private CrashRestorer mCrashRestorer;
@@ -69,9 +64,14 @@ public class ModernSearchFragment extends Fragment implements SearchView {
     private String mSearchedQuery;
     private ModernVoiceSearch mVoice;
     private View mMic;
+    private ModernVoiceMic mVoiceMic;
     private View mFilters;
     private boolean mFocusResultsPending;
     private boolean mIsFragmentCreated;
+    /**
+     * Voice asked for before the screen is in front (the mic of the top bar, instant voice search): it starts on resume
+     */
+    private boolean mVoicePending;
     private final ViewTreeObserver.OnGlobalFocusChangeListener mFocusListener = (oldFocus, newFocus) -> onFocusMoved(newFocus);
     /**
      * Search setting "Show keyboard automatically": the keyboard is shown once the window has the focus
@@ -116,17 +116,17 @@ public class ModernSearchFragment extends Fragment implements SearchView {
         updateResultsFocusability();
 
         mMic = root.findViewById(R.id.modern_search_mic);
-        mMic.setBackground(ModernColorScheme.micBackground(requireContext()));
+        mVoiceMic = new ModernVoiceMic(root.findViewById(R.id.modern_search_mic));
         mMic.setOnClickListener(v -> startVoiceRecognition());
         // As the classic search bar's settings orb: the filters and the sort order. Same look as the mic, activated (the
         // accent) while any is set.
         mFilters = root.findViewById(R.id.modern_search_filters);
-        mFilters.setBackground(ModernColorScheme.micBackground(requireContext()));
+        mFilters.setBackground(ModernColorScheme.toggleBackground(requireContext()));
         mFilters.setOnClickListener(v -> mPresenter.onSearchSettingsClicked());
         mVoice =new ModernVoiceSearch(requireContext(), new ModernVoiceSearch.Callback() {
             @Override
             public void onListening(boolean listening) {
-                mMic.setActivated(listening);
+                mVoiceMic.setListening(listening);
                 mField.setHint(listening ? R.string.lb_search_bar_hint_speech : R.string.settings_search);
             }
 
@@ -141,11 +141,14 @@ public class ModernSearchFragment extends Fragment implements SearchView {
             }
 
             @Override
-            public void onStartIntent(Intent intent) {
-                try {
-                    startActivityForResult(intent, REQUEST_VOICE);
-                } catch (ActivityNotFoundException e) {
-                    showSystemKeyboard();
+            public void onUnavailable() {
+                // Also when the screen opens for voice: the keyboard waits for the window's focus, dropped before (see focusField)
+                mField.requestFocus();
+
+                if (mField.hasWindowFocus()) {
+                    requestKeyboard();
+                } else {
+                    mShowKeyboardPending = true;
                 }
             }
         });
@@ -162,7 +165,12 @@ public class ModernSearchFragment extends Fragment implements SearchView {
         mPresenter.onViewInitialized();
         mCrashRestorer.restorePlayback();
 
-        focusField();
+        // Voice asked for meanwhile: the mic keeps the focus, the keyboard doesn't open over it (see startVoiceRecognition)
+        if (mVoicePending) {
+            mMic.requestFocus();
+        } else {
+            focusField();
+        }
     }
 
     @Override
@@ -184,6 +192,11 @@ public class ModernSearchFragment extends Fragment implements SearchView {
             mPresenter.onViewResumed();
         }
         mIsFragmentCreated = false;
+
+        if (mVoicePending) {
+            mVoicePending = false;
+            startVoice();
+        }
     }
 
     @Override
@@ -293,19 +306,21 @@ public class ModernSearchFragment extends Fragment implements SearchView {
 
     @Override
     public void startVoiceRecognition() {
-        mVoice.start();
+        // The recognizer and the permission prompt need the screen in front
+        if (isResumed()) {
+            startVoice();
+        } else {
+            mVoicePending = true;
+        }
     }
 
-    @Override
-    public void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
-
-        if (requestCode == REQUEST_VOICE && resultCode == Activity.RESULT_OK && data != null) {
-            List<String> results = data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
-            if (results != null && !results.isEmpty()) {
-                startSearch(results.get(0));
-            }
-        }
+    /**
+     * Listening on the mic: the keyboard of the search setting "Show keyboard automatically" doesn't open over it
+     */
+    private void startVoice() {
+        mShowKeyboardPending = false;
+        mMic.requestFocus();
+        mVoice.start();
     }
 
     @Override

@@ -7,6 +7,8 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.service.SidebarServi
 import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.MostReplayedData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerClockData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.RemoteControlData;
@@ -82,6 +84,10 @@ public class SyncedSettingsTest {
         SidebarService.instance(mContext).persistState();
         RemoteControlData remote = RemoteControlData.instance(mContext);
         remote.setConnectedBefore(remote.isConnectedBefore());
+        PlayerClockData clocks = PlayerClockData.instance(mContext);
+        clocks.setAutoHideEnabled(clocks.isAutoHideEnabled());
+        MostReplayedData mostReplayed = MostReplayedData.instance(mContext);
+        mostReplayed.setShowEnabled(mostReplayed.isShowEnabled());
         mPrefs.persistPendingData();
 
         Set<String> keys = new HashSet<>();
@@ -111,6 +117,10 @@ public class SyncedSettingsTest {
         tweaks.setLoopShortsEnabled(loop);
         SponsorBlockData.instance(mContext).setIgnoredDurationMs(1234);
         SearchData.instance(mContext).setSearchOptions(5);
+        MainUIData.instance(mContext).setAddToPlaylistSorting(MainUIData.ADD_TO_PLAYLIST_SORTING_LAST_EDITED);
+        MainUIData.instance(mContext).setPlaylistsSorting(MainUIData.PLAYLISTS_SORTING_LAST_EDITED);
+        PlayerClockData clocks = PlayerClockData.instance(mContext);
+        clocks.setAutoHideEnabled(true);
         // Saved without the main thread running: persistPendingData saves what's waiting
         mPrefs.persistPendingData();
 
@@ -120,6 +130,11 @@ public class SyncedSettingsTest {
         assertEquals(String.valueOf(loop), read("tweaks.loopShorts"));
         assertEquals("1234", read("sponsorBlock.ignoredDurationMs"));
         assertEquals("5", read("search.options"));
+        assertEquals(String.valueOf(MainUIData.ADD_TO_PLAYLIST_SORTING_LAST_EDITED), read("ui.addToPlaylistSorting"));
+        assertEquals(String.valueOf(MainUIData.PLAYLISTS_SORTING_LAST_EDITED), read("ui.playlistsSorting"));
+        assertEquals("true", read("player.clocksAutoHide"));
+
+        clocks.setAutoHideEnabled(false);
     }
 
     @Test
@@ -140,6 +155,24 @@ public class SyncedSettingsTest {
         }
 
         assertTrue("choices of " + withChoices + " settings", withChoices >= 19);
+    }
+
+    /**
+     * Every color scheme the app offers has its label: a scheme added (e.g. a gradient one) isn't shown by its bare id
+     */
+    @Test
+    public void everyColorSchemeIsAChoice() {
+        Set<Long> choices = new HashSet<>();
+
+        for (SyncedSettings.Option option : SyncedSettings.get("ui.colorScheme").options) {
+            choices.add(option.value);
+        }
+
+        for (MainUIData.ColorScheme scheme : MainUIData.instance(mContext).getColorSchemes()) {
+            assertTrue("No choice for color scheme " + scheme.id, choices.contains((long) scheme.id));
+        }
+
+        assertEquals(MainUIData.instance(mContext).getColorSchemes().size(), choices.size());
     }
 
     @Test

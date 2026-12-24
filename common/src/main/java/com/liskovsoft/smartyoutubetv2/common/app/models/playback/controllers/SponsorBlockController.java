@@ -33,6 +33,18 @@ public class SponsorBlockController extends BasePlayerController {
     private static final String TAG = SponsorBlockController.class.getSimpleName();
     private static final long POLL_INTERVAL_MS = 1_000;
     private static final int CONTENT_BLOCK_ID = 144;
+    /**
+     * A segment that ends this near the video's end runs to it (see #getSkipToEndStartMs)
+     */
+    private static final long SKIP_TO_END_SLACK_MS = 2_000;
+    /**
+     * A skip goes on through the next segment when it begins this soon after the skip's end (see #findMatchedSegments)
+     */
+    private static final long CHAIN_GAP_MS = 3_000;
+    /**
+     * How long the button that undoes a skip shows (see #undoableSkip)
+     */
+    private static final long UNDO_SHOWN_MS = 5_000;
     private MediaItemService mMediaItemService;
     private List<SponsorSegment> mActiveSegments;
     private long mLastSkipPosMs;
@@ -42,6 +54,15 @@ public class SponsorBlockController extends BasePlayerController {
     private Disposable mSegmentsAction;
     private Observable<List<SponsorSegment>> mCachedSegmentsAction;
     private String mVideoId;
+    /**
+     * The segments of the last skip the undo button can take back, and the video they're of (see #undoableSkip). Null for none.
+     */
+    private List<SponsorSegment> mUndoSegments;
+    private String mUndoVideoId;
+    /**
+     * Of the video playing, the segments a skip of was undone: they play, not skipped again, its reloads too (see #undoSkip)
+     */
+    private final List<String> mUndoneSegments = new ArrayList<>();
 
     public static class SegmentAction {
         public String segmentCategory;
@@ -91,6 +112,14 @@ public class SponsorBlockController extends BasePlayerController {
         // The toggle lasts until a different video is played. Reloads of the same video keep it.
         if (item == null || !Helpers.equals(mToggledVideoId, item.videoId)) {
             mToggledVideoId = null;
+        }
+        // An undo is of the video before. The skips undone stay undone for the reloads of the same video.
+        if (mUndoSegments != null) {
+            mUndoSegments = null;
+            closeTransparentDialog();
+        }
+        if (item == null || !Helpers.equals(mVideoId, item.videoId)) {
+            mUndoneSegments.clear();
         }
         if (getPlayer() != null) {
             getPlayer().setSeekBarSegments(null); // reset colors
@@ -211,16 +240,87 @@ public class SponsorBlockController extends BasePlayerController {
         }
 
         mActiveSegments = new ArrayList<>(segments);
+        removeUndoneSegments(mActiveSegments);
 
         if (getSponsorBlockData().isColorMarkersEnabled()) {
             getPlayer().setSeekBarSegments(toSeekBarSegments(segments));
         }
         if (getSponsorBlockData().isActionsEnabled()) {
+            // A skip to the end may end the video sooner: when the next one's formats are fetched (see #getSkipToEndStartMs). Once the
+            // watch below runs.
+            Utils.post(this::onSkipsChanged);
             // Warn. Try to not access player object here.
             // Or you'll get "Player is accessed on the wrong thread" error.
             return RxHelper.interval(POLL_INTERVAL_MS, TimeUnit.MILLISECONDS);
         } else {
             return Observable.empty();
+        }
+    }
+
+    /**
+     * Where a skip the app makes by itself (SKIP_ONLY, SKIP_WITH_TOAST) that runs to the video's end begins: the video ends there for what
+     * plays next (see VideoLoaderController#prefetchNextIfNeeded). -1 for none, and when the segments aren't watched.
+     */
+    public long getSkipToEndStartMs() {
+        List<SponsorSegment> segments = mActiveSegments;
+        Video video = getVideo();
+
+        if (segments == null || getPlayer() == null || video == null || !Helpers.equals(mVideoId, video.videoId)
+                || !RxHelper.isAnyActionRunning(mSegmentsAction)) {
+            return -1;
+        }
+
+        long durationMs = getPlayer().getDurationMs();
+
+        if (durationMs <= 0) {
+            return -1;
+        }
+
+        List<SponsorSegment> all = new ArrayList<>(segments);
+        SponsorSegment first = null;
+
+        for (SponsorSegment segment : all) {
+            if (isAutoSkip(segment) && segment.getEndMs() >= durationMs - SKIP_TO_END_SLACK_MS
+                    && (first == null || segment.getStartMs() < first.getStartMs())) {
+                first = segment;
+            }
+        }
+
+        // The segments a skip goes on from into it, one after another (see #findMatchedSegments): the skip begins at the first of them.
+        // On the emulator, XkELKJA4qpA's self-promo at 14:24.9 went on into its outro at 14:40.9, 2.4 s after it, in one skip to the end.
+        for (boolean isChained = first != null; isChained; ) {
+            isChained = false;
+
+            for (SponsorSegment segment : all) {
+                if (isAutoSkip(segment) && segment.getStartMs() < first.getStartMs()
+                        && isPositionInsideSegment(segment.getEndMs() + CHAIN_GAP_MS, first)) {
+                    first = segment;
+                    isChained = true;
+                    break;
+                }
+            }
+        }
+
+        return first != null ? first.getStartMs() : -1;
+    }
+
+    /**
+     * The app skips the segment by itself (SKIP_ONLY, SKIP_WITH_TOAST, SKIP_WITH_UNDO)
+     */
+    private boolean isAutoSkip(SponsorSegment segment) {
+        return isSkipAction(getSponsorBlockData().getAction(segment.getCategory()));
+    }
+
+    private static boolean isSkipAction(int action) {
+        return action == SponsorBlockData.ACTION_SKIP_ONLY || action == SponsorBlockData.ACTION_SKIP_WITH_TOAST
+                || action == SponsorBlockData.ACTION_SKIP_WITH_UNDO;
+    }
+
+    private void onSkipsChanged() {
+        VideoLoaderController loader = getController(VideoLoaderController.class);
+
+        if (loader != null) {
+            loader.onVideoEndChanged();
         }
     }
 
@@ -319,6 +419,101 @@ public class SponsorBlockController extends BasePlayerController {
         dialogPresenter.showDialog(getContext().getString(R.string.content_block_provider));
     }
 
+    /**
+     * Skips, then a button goes back to where the skip began (the start of its first segment) for a few seconds: the segments play then,
+     * not skipped again. A skip to the end has none: the next video comes (see #getSkipToEndStartMs), it says what was skipped instead.
+     * Not over another dialog or the suggestions, as the confirmation (see #confirmSkip): the skip alone then.
+     */
+    private void undoableSkip(List<SponsorSegment> segments, long skipPosMs, String category) {
+        if (mLastSkipPosMs == skipPosMs) {
+            return;
+        }
+
+        if (skipPosMs >= getPlayer().getDurationMs() - SKIP_TO_END_SLACK_MS) {
+            messageSkip(skipPosMs, category);
+            return;
+        }
+
+        AppDialogPresenter dialogPresenter = AppDialogPresenter.instance(getContext());
+
+        setPositionMs(skipPosMs);
+
+        if ((dialogPresenter.isDialogShown() && dialogPresenter.getId() != CONTENT_BLOCK_ID) || getPlayer().isSuggestionsShown()) {
+            // Another dialog is opened. Don't distract a user.
+            mUndoSegments = null;
+            return;
+        }
+
+        // In place of one still shown (e.g. the undo of a skip just before): shown again, its contents and timeout replaced
+        mUndoSegments = new ArrayList<>(segments);
+        mUndoVideoId = mVideoId;
+
+        getPlayer().showControls(false);
+
+        OptionItem undoOption = UiOptionItem.from(
+                getContext().getString(R.string.undo_segment_skip, category),
+                option -> {
+                    // return to previous dialog or close if no other dialogs in stack
+                    dialogPresenter.goBack();
+                    undoSkip();
+                }
+        );
+
+        dialogPresenter.appendSingleButton(undoOption);
+        dialogPresenter.setCloseTimeoutMs(UNDO_SHOWN_MS);
+
+        dialogPresenter.enableTransparent(true);
+        dialogPresenter.enableOverlay(true);
+        dialogPresenter.enableExpandable(false);
+        dialogPresenter.setId(CONTENT_BLOCK_ID);
+        dialogPresenter.showDialog(getContext().getString(R.string.content_block_provider));
+    }
+
+    /**
+     * Back to where the last skip began: its segments play this time, and in the reloads of the video (see #removeUndoneSegments)
+     */
+    private void undoSkip() {
+        List<SponsorSegment> segments = mUndoSegments;
+        mUndoSegments = null;
+        Video video = getVideo();
+
+        if (segments == null || segments.isEmpty() || getPlayer() == null || video == null || !Helpers.equals(mUndoVideoId, video.videoId)) {
+            return;
+        }
+
+        for (SponsorSegment segment : segments) {
+            mUndoneSegments.add(toUndoneKey(segment));
+        }
+
+        // Before the seek: the watch would skip them again at once
+        if (mActiveSegments != null) {
+            removeUndoneSegments(mActiveSegments);
+        }
+
+        setPositionMs(segments.get(0).getStartMs());
+        // A skip to the end may be gone with them (see #getSkipToEndStartMs)
+        onSkipsChanged();
+    }
+
+    private void removeUndoneSegments(List<SponsorSegment> segments) {
+        if (mUndoneSegments.isEmpty()) {
+            return;
+        }
+
+        for (int i = segments.size() - 1; i >= 0; i--) {
+            if (mUndoneSegments.contains(toUndoneKey(segments.get(i)))) {
+                segments.remove(i);
+            }
+        }
+    }
+
+    /**
+     * The same segment in another answer of SponsorBlock (a reload's)
+     */
+    private static String toUndoneKey(SponsorSegment segment) {
+        return segment.getCategory() + "," + segment.getStartMs() + "," + segment.getEndMs();
+    }
+
     private List<SeekBarSegment> toSeekBarSegments(List<SponsorSegment> segments) {
         if (segments == null) {
             return null;
@@ -364,9 +559,7 @@ public class SponsorBlockController extends BasePlayerController {
         List<SponsorSegment> foundSegment = null;
 
         for (SponsorSegment segment : segments) {
-            int action = getSponsorBlockData().getAction(segment.getCategory());
-            boolean isSkipAction = action == SponsorBlockData.ACTION_SKIP_ONLY ||
-                    action == SponsorBlockData.ACTION_SKIP_WITH_TOAST;
+            boolean isSkipAction = isSkipAction(getSponsorBlockData().getAction(segment.getCategory()));
             if (foundSegment == null) {
                 if (isPositionInsideSegment(positionMs, segment)) {
                     foundSegment = new ArrayList<>();
@@ -379,7 +572,7 @@ public class SponsorBlockController extends BasePlayerController {
                 }
             } else {
                 SponsorSegment lastSegment = foundSegment.get(foundSegment.size() - 1);
-                if (isSkipAction && isPositionInsideSegment(lastSegment.getEndMs() + 3_000, segment)) {
+                if (isSkipAction && isPositionInsideSegment(lastSegment.getEndMs() + CHAIN_GAP_MS, segment)) {
                     foundSegment.add(segment);
                 }
             }
@@ -412,6 +605,8 @@ public class SponsorBlockController extends BasePlayerController {
                 simpleSkip(skipPosMs);
             } else if (type == SponsorBlockData.ACTION_SKIP_WITH_TOAST) {
                 messageSkip(skipPosMs, skipMessage);
+            } else if (type == SponsorBlockData.ACTION_SKIP_WITH_UNDO) {
+                undoableSkip(foundSegments, skipPosMs, skipMessage);
             } else if (type == SponsorBlockData.ACTION_SHOW_DIALOG) {
                 confirmSkip(skipPosMs, skipMessage);
             }

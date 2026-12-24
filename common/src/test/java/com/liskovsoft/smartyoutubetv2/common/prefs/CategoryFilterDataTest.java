@@ -47,7 +47,7 @@ public class CategoryFilterDataTest {
         for (CategoryFilterData data : all()) {
             assertEquals(SectionFilterData.MODE_SHOW, data.getMode());
             assertEquals(AiSListFilterData.MARK_COLOR_OFF, data.getMarkColor());
-            assertTrue(data.isSectionEnabled(MediaGroup.TYPE_HOME));
+            assertEquals(SectionFilterData.MODE_SHOW, data.getMode(MediaGroup.TYPE_HOME));
             assertFalse(data.isEnabled(MediaGroup.TYPE_HOME));
 
             // The categories are looked up in Home alone

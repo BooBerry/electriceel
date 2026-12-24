@@ -472,6 +472,29 @@ public class HomeRowsData implements ProfileChangeListener {
     }
 
     /**
+     * The saved rows for another account to take (see AppPrefs.takeNoneSettings), without the ones of subscription groups: the groups
+     * stay with the account that has them, and a row of one that's gone has no videos
+     *
+     * @return null when that leaves Home as YouTube shows it: nothing to save
+     */
+    @Nullable
+    static String removeChannelGroups(@Nullable String data) {
+        String[] split = Helpers.splitData(data);
+        List<Row> rows = new ArrayList<>();
+
+        for (Row row : Helpers.parseList(split, 0, Row::fromString)) {
+            if (row.type != Row.TYPE_CHANNEL_GROUP) {
+                rows.add(row);
+            }
+        }
+
+        List<String> hiddenKinds = Helpers.parseList(split, 1, value -> value);
+        boolean isDefault = hiddenKinds.isEmpty() && (rows.isEmpty() || rows.size() == 1 && rows.get(0).type == Row.TYPE_YOUTUBE);
+
+        return isDefault ? null : Helpers.mergeData(Helpers.mergeList(rows), Helpers.mergeList(hiddenKinds));
+    }
+
+    /**
      * Right away: Home is loaded again with it
      */
     private void persistState() {

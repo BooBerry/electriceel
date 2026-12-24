@@ -1,10 +1,15 @@
 package com.liskovsoft.smartyoutubetv2.common.diagnostics;
 
+import com.google.android.exoplayer2.C;
+import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
+
+import org.json.JSONObject;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 
 import java.util.List;
@@ -17,15 +22,20 @@ import static org.junit.Assert.assertTrue;
 @Config(sdk = 28)
 public class LoadHoldsTest {
     private final AtomicLong mNow = new AtomicLong(10_000);
+    private int mSavedEngine;
 
     @Before
     public void setUp() {
         LoadHolds.resetForTesting(mNow::get);
+        // Cronet can't load under Robolectric: a failure is made with the engine in use
+        mSavedEngine = PlayerTweaksData.instance(RuntimeEnvironment.getApplication()).getPlayerDataSource();
+        PlayerTweaksData.instance(RuntimeEnvironment.getApplication()).setPlayerDataSource(PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP);
     }
 
     @After
     public void tearDown() {
         LoadHolds.resetForTesting(null);
+        PlayerTweaksData.instance(RuntimeEnvironment.getApplication()).setPlayerDataSource(mSavedEngine);
     }
 
     @Test
@@ -102,6 +112,79 @@ public class LoadHoldsTest {
         LoadHolds.onDecision(true, 0, 0);
 
         assertEquals("buffered to the end, 13 MB", LoadHolds.take(10_000, 12_000).get(0).detail);
+    }
+
+    /**
+     * KWBGDHPX's 47 held stalls: "loading held" with 5.0-9.8 s buffered, and the 5 s limit under it had to be found in the failure's
+     * settings. A stall while it holds says the load control's limits, and how often the hold was let through for a renderer that
+     * starved (see TimedLoadControl#isStarvedLoad).
+     */
+    @Test
+    public void aHeldStallSaysTheLimitsAndTheLoadsLetThrough() {
+        LoadHolds.onLimits(5_000, 10_000);
+        mNow.set(11_000);
+        LoadHolds.onDecision(false, 13_381_000, 6_000_000);
+        mNow.set(19_000);
+        LoadHolds.onDecision(false, 7_692_000, 6_000_000);
+        LoadHolds.onStarvedLoad();
+        LoadHolds.onStarvedLoad();
+        mNow.set(19_713);
+        PlayerFailure failure = PlayerFailure.create(RuntimeEnvironment.getApplication(), PlayerFailure.KIND_STALL);
+
+        LoadHolds.addDetails(failure);
+
+        assertEquals(8_713L, failure.getDetail("loadHeldMs"));
+        assertEquals(13_381L, failure.getDetail("loadHeldBufferedMs"));
+        assertEquals(5_000L, failure.getDetail("loadMinMs"));
+        assertEquals(10_000L, failure.getDetail("loadMaxMs"));
+        assertEquals(2, failure.getDetail("loadStarvedLoads"));
+        // The hold goes on, let through or not: the rules that go by it see it (see ErrorFixerController#checkHeldLoad)
+        assertEquals(8_713, LoadHolds.getHeldMs());
+        assertEquals("buffered 13.4 s, 6 MB, let through 2 times", LoadHolds.take(10_000, 20_000).get(0).detail);
+    }
+
+    /**
+     * While it loads, a stall isn't the load control's: its limits aren't told
+     */
+    @Test
+    public void aStallWhileItLoadsHasNoLimits() {
+        LoadHolds.onLimits(5_000, 10_000);
+        LoadHolds.onDecision(true, 1_000_000, 2_000_000);
+        // Nothing holds: nothing to let through
+        LoadHolds.onStarvedLoad();
+        PlayerFailure failure = PlayerFailure.create(RuntimeEnvironment.getApplication(), PlayerFailure.KIND_STALL);
+
+        LoadHolds.addDetails(failure);
+
+        assertEquals(JSONObject.NULL, failure.getDetail("loadHeldMs"));
+        assertEquals(JSONObject.NULL, failure.getDetail("loadMinMs"));
+        assertEquals(JSONObject.NULL, failure.getDetail("loadMaxMs"));
+        assertEquals(JSONObject.NULL, failure.getDetail("loadStarvedLoads"));
+    }
+
+    /**
+     * With a held stall of a SABR video: whether each track's source told the player its end (see TrackEnds)
+     */
+    @Test
+    public void aHeldStallSaysWhetherEachTrackWasToldItsEnd() {
+        TrackEnds.resetForTesting(mNow::get);
+
+        try {
+            mNow.set(11_000);
+            LoadHolds.onDecision(false, 13_381_000, 6_000_000);
+            TrackEnds.onTrackEnd(C.TRACK_TYPE_AUDIO, "duration", 256_300, 256_300);
+            mNow.set(19_713);
+            PlayerFailure failure = PlayerFailure.create(RuntimeEnvironment.getApplication(), PlayerFailure.KIND_STALL);
+
+            LoadHolds.addDetails(failure);
+
+            assertEquals(false, failure.getDetail("videoEndTold"));
+            assertEquals(true, failure.getDetail("audioEndTold"));
+            assertEquals("duration", failure.getDetail("audioEndReason"));
+            assertEquals(8_713L, failure.getDetail("audioEndToldAgoMs"));
+        } finally {
+            TrackEnds.resetForTesting(null);
+        }
     }
 
     @Test

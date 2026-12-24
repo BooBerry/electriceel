@@ -13,7 +13,10 @@ import com.google.android.exoplayer2.upstream.DataSpec;
 import com.google.android.exoplayer2.upstream.Loader;
 import com.google.android.exoplayer2.upstream.ParsingLoadable;
 import com.google.android.exoplayer2.upstream.TransferListener;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.AdaptiveReadTimeout;
+import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 
+import org.json.JSONObject;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Rule;
@@ -55,6 +58,7 @@ import org.chromium.net.UrlRequest;
 import org.chromium.net.UrlResponseInfo;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
@@ -76,6 +80,7 @@ public class ConnectionsTest {
      */
     private static final long WALL_T0 = 1_792_000_000_000L;
     private final AtomicLong mNow = new AtomicLong();
+    private int mSavedEngine;
     @Rule
     public TemporaryFolder mFolder = new TemporaryFolder();
     /**
@@ -87,12 +92,16 @@ public class ConnectionsTest {
     public void setUp() {
         Connections.resetForTesting();
         Connections.sClock = mNow::get;
+        // Cronet can't load under Robolectric
+        mSavedEngine = PlayerTweaksData.instance(RuntimeEnvironment.getApplication()).getPlayerDataSource();
+        PlayerTweaksData.instance(RuntimeEnvironment.getApplication()).setPlayerDataSource(PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP);
     }
 
     @After
     public void tearDown() {
         Connections.resetForTesting();
         Connections.sClock = android.os.SystemClock::elapsedRealtime;
+        PlayerTweaksData.instance(RuntimeEnvironment.getApplication()).setPlayerDataSource(mSavedEngine);
     }
 
     /**
@@ -261,6 +270,43 @@ public class ConnectionsTest {
         assertNull(stages.get(0).detail);
         assertEquals(1_000, stages.get(0).startMs);
         assertEquals(8_900, stages.get(0).endMs);
+    }
+
+    /**
+     * R705SP2G lqzm0iXmk14: a SABR init's headers came at once, then its 1 KB took 6.8 s, and no row said where its 6.9 s went. Its
+     * row says the body was held.
+     */
+    @Test
+    public void anOpeningAnsweredAtOnceWhoseSmallBodyCameLateSaysSo() throws IOException {
+        DataSource source = Connections.timeOpenings(new FakeBodyDataSource(35, 1_000));
+        mNow.set(1_000);
+        source.open(new DataSpec(Uri.parse("https://example.com/videoplayback")));
+        source.read(new byte[4_096], 0, 4_096);
+        mNow.set(7_835);
+        source.close();
+
+        List<VideoStart.Stage> stages = Connections.take(500, 10_000);
+
+        assertEquals(1, stages.size());
+        assertEquals(VideoStarts.STAGE_OPENING, stages.get(0).name);
+        assertEquals("then 6.8 s for 1 KB", stages.get(0).detail);
+        assertEquals(1_000, stages.get(0).startMs);
+        assertEquals(7_835, stages.get(0).endMs);
+    }
+
+    /**
+     * A big body as slow as its connection isn't held: no row for an opening answered at once
+     */
+    @Test
+    public void anOpeningWithABigBodyHasNoHeldRow() throws IOException {
+        DataSource source = Connections.timeOpenings(new FakeBodyDataSource(35, 2_000_000));
+        mNow.set(1_000);
+        source.open(new DataSpec(Uri.parse("https://example.com/videoplayback")));
+        source.read(new byte[4_096], 0, 4_096);
+        mNow.set(7_835);
+        source.close();
+
+        assertEquals(0, Connections.take(500, 10_000).size());
     }
 
     /**
@@ -470,6 +516,64 @@ public class ConnectionsTest {
     }
 
     /**
+     * 7FK3424J, FE3H8Z7Z: init chunks hung 4 s on a video's first server, and nothing told whether its network had before. A connection
+     * says what its network did before it began; an opening (Cronet's) too.
+     */
+    @Test
+    public void aConnectionSaysWhatItsNetworkDidBefore() throws IOException {
+        MediaNetworks.init(org.robolectric.RuntimeEnvironment.getApplication());
+        long[] wallNow = {1_800_000_000_000L};
+        MediaNetworks.sClock = () -> wallNow[0];
+
+        try {
+            MediaNetworks.onFailed("sn-example");
+            wallNow[0] += 6 * 60_000L;
+            Call call = new OkHttpClient().newCall(new Request.Builder().url(URL).build());
+            EventListener listener = Connections.LISTENER.create(call);
+            mNow.set(1_000);
+            listener.dnsStart(call, HOST);
+            mNow.set(1_002);
+            listener.dnsEnd(call, HOST, Collections.singletonList(IPV4));
+            listener.connectStart(call, new InetSocketAddress(IPV4, 443), Proxy.NO_PROXY);
+            mNow.set(1_070);
+            listener.connectEnd(call, new InetSocketAddress(IPV4, 443), Proxy.NO_PROXY, Protocol.HTTP_1_1);
+            Connections.addOpening(2_000, 3_000, "video init chunk", URL, MediaNetworks.describe(HOST));
+
+            List<VideoStart.Stage> stages = Connections.take(500, 4_000);
+
+            assertEquals("network failed 6 min ago, DNS 2 ms, IPv4 68 ms, http/1.1", stages.get(0).detail);
+            assertEquals("video init chunk, network failed 6 min ago", stages.get(1).detail);
+        } finally {
+            MediaNetworks.resetForTesting();
+            com.google.android.exoplayer2.source.sabr.GoogleVideoHosts.clearFailedNetworks();
+        }
+    }
+
+    /**
+     * 671PQG5E: opens' lookups took 0.7-2.75 s, and nothing told whether the name had been looked up before. A slow lookup says so,
+     * a quick one doesn't.
+     */
+    @Test
+    public void aSlowLookupSaysWhenItsNameWasLookedUpBefore() throws IOException {
+        HostRecency.init(org.robolectric.RuntimeEnvironment.getApplication());
+
+        try {
+            EventListener listener = Connections.LISTENER.create(mCall);
+            mNow.set(1_000);
+            listener.dnsStart(mCall, HOST);
+            mNow.set(2_356);
+            listener.dnsEnd(mCall, HOST, Collections.singletonList(IPV4));
+            listener.connectStart(mCall, new InetSocketAddress(IPV4, 443), Proxy.NO_PROXY);
+            mNow.set(2_400);
+            listener.connectEnd(mCall, new InetSocketAddress(IPV4, 443), Proxy.NO_PROXY, Protocol.HTTP_1_1);
+
+            assertEquals("DNS 1356 ms, host new, IPv4 44 ms, http/1.1", Connections.take(500, 3_000).get(0).detail);
+        } finally {
+            HostRecency.resetForTesting();
+        }
+    }
+
+    /**
      * VP4G86E9: each first segment of a SABR start connected again, 100-350 ms, and nothing said to which server or why. The
      * server's number is the video's (as its attempts' hosts), and the protocol tells HTTP/1.1, which loses a connection whose
      * response was closed before its end, from HTTP/2.
@@ -512,6 +616,155 @@ public class ConnectionsTest {
     }
 
     /**
+     * F5D7BVNY: the servers that crawled took 211-646 ms to connect to, the fast ones 25-130 ms. A new connection to a media server
+     * that takes 3 times the device's usual or more is a slow one: its row says so, and the request made on it takes it, once.
+     */
+    @Test
+    public void aMediaConnectSeveralTimesTheUsualIsSlow() throws IOException {
+        Call call = new OkHttpClient().newCall(new Request.Builder().url("https://" + HOST + "/videoplayback?sabr=1").build());
+
+        for (long connectMs : new long[] {48, 62, 55, 130, 70}) {
+            assertEquals(-1, Connections.onMediaConnect("rr2---sn-other.googlevideo.com", connectMs, mNow.get()));
+        }
+
+        assertEquals(62, Connections.getUsualConnectMs());
+        EventListener listener = Connections.LISTENER.create(call);
+        mNow.set(1_000);
+        listener.connectStart(call, new InetSocketAddress(IPV4, 443), Proxy.NO_PROXY);
+        mNow.set(1_480);
+        listener.connectEnd(call, new InetSocketAddress(IPV4, 443), Proxy.NO_PROXY, Protocol.HTTP_1_1);
+
+        assertEquals("IPv4 480 ms, slow (usual 62 ms), http/1.1", Connections.take(500, 3_000).get(0).detail);
+        assertEquals(-1, Connections.takeSlowConnectMs("rr2---sn-other.googlevideo.com"));
+        assertEquals(480, Connections.takeSlowConnectMs(HOST));
+        assertEquals("taken twice", -1, Connections.takeSlowConnectMs(HOST));
+        // Its network's first: a lost packet's, maybe
+        assertFalse(Connections.isSlowConnectRepeated(HOST));
+
+        // Again within half an hour: slow for now. The usual is of the six before it, the slow one among them.
+        mNow.set(60_000);
+        assertEquals(70, Connections.onMediaConnect(HOST, 300, mNow.get()));
+        assertTrue(Connections.isSlowConnectRepeated(HOST));
+    }
+
+    /**
+     * Too few connects to tell the device's usual one, one under 200 ms, one to another server than a media one, and one taken too
+     * late for the request to be its own: none is a slow one's
+     */
+    @Test
+    public void aConnectIsntSlowWithoutAUsualOneToSetItAgainst() {
+        assertEquals(-1, Connections.onMediaConnect(HOST, 600, mNow.get()));
+        assertEquals(-1, Connections.getUsualConnectMs());
+
+        for (long connectMs : new long[] {20, 25, 30, 22}) {
+            Connections.onMediaConnect(HOST, connectMs, mNow.get());
+        }
+
+        // 7 times the usual 25 ms, and under 200 ms
+        assertEquals(-1, Connections.onMediaConnect(HOST, 180, mNow.get()));
+        // The API's
+        assertEquals(-1, Connections.onMediaConnect("www.youtube.com", 900, mNow.get()));
+        assertEquals(-1, Connections.takeSlowConnectMs(HOST));
+
+        // Of 20, 22, 25, 30, 180 and 600
+        assertEquals(30, Connections.onMediaConnect(HOST, 400, mNow.get()));
+        mNow.addAndGet(Connections.SLOW_CONNECT_TAKEN_MS + 1);
+        assertEquals(-1, Connections.takeSlowConnectMs(HOST));
+    }
+
+    /**
+     * A VPN's connects are all several hundred ms (4PPT8PRE: 165-586 ms): none of them is slow for it
+     */
+    @Test
+    public void aSlowPathsUsualConnectsArentSlow() {
+        for (long connectMs : new long[] {310, 420, 290, 586, 350, 165, 480}) {
+            assertEquals(-1, Connections.onMediaConnect(HOST, connectMs, mNow.get()));
+        }
+    }
+
+    /**
+     * With a stall: how long the player's first new connection to a media server took, against the device's usual, and the slow one
+     * its stream left a host for
+     */
+    @Test
+    public void aStallTellsItsFirstMediaConnectAndASlowOne() throws Exception {
+        PlayerFailureLog log = PlayerFailureLog.useForTesting(mFolder.getRoot());
+        FormatAttempts.resetForTesting();
+        FormatAttempts.onNewVideo(RuntimeEnvironment.getApplication(), "_j-RYVVmVxs");
+        FormatAttempts.onRequest(HOST);
+
+        try {
+            for (long connectMs : new long[] {48, 62, 55, 130, 70}) {
+                Connections.onMediaConnect("rr2---sn-other.googlevideo.com", connectMs, mNow.get());
+            }
+
+            mNow.set(5_000);
+            Connections.onPrepare();
+            mNow.set(5_300);
+            Connections.onMediaConnect(HOST, 283, mNow.get());
+            Connections.onSlowConnectMove(HOST, 283, true);
+            mNow.set(9_300);
+            PlayerFailure failure = PlayerFailure.create(RuntimeEnvironment.getApplication(), PlayerFailure.KIND_STALL);
+            Connections.addMediaConnectDetails(failure);
+            failure.record();
+
+            JSONObject details = log.readAll().get(0).getJSONObject("details");
+            assertEquals(283, details.getLong("firstMediaConnectMs"));
+            // Of the six so far, the slow one among them; the slow one's own is the five's before it
+            assertEquals(70, details.getLong("usualMediaConnectMs"));
+            JSONObject slow = details.getJSONObject("slowConnect");
+            assertEquals(283, slow.getLong("ms"));
+            assertEquals(62, slow.getLong("usualMs"));
+            assertEquals(1, slow.getInt("server"));
+            assertEquals(4_000, slow.getLong("agoMs"));
+            assertFalse(slow.getBoolean("repeated"));
+            assertTrue(slow.getBoolean("moved"));
+
+            // The next source's requests go on connections kept: no first connect, no slow one of its own
+            Connections.onPrepare();
+            PlayerFailure next = PlayerFailure.create(RuntimeEnvironment.getApplication(), PlayerFailure.KIND_STALL);
+            Connections.addMediaConnectDetails(next);
+            next.record();
+            JSONObject nextDetails = log.readAll().get(1).getJSONObject("details");
+            assertFalse(nextDetails.has("firstMediaConnectMs"));
+            assertFalse(nextDetails.has("slowConnect"));
+            assertEquals(70, nextDetails.getLong("usualMediaConnectMs"));
+        } finally {
+            FormatAttempts.resetForTesting();
+            PlayerFailureLog.useForTesting(null);
+        }
+    }
+
+    /**
+     * CVA62TES, Z16EV9TS: Cronet's "chunk, timed out" rows didn't say on which server. An opening says its server's number, as a
+     * connect's row does, and one that failed its host too (C07Y4AGE: 12 s hangs on "server 1", the host not told).
+     */
+    @Test
+    public void anOpeningSaysItsServer() throws IOException {
+        PlayerFailureLog.useForTesting(mFolder.getRoot());
+        FormatAttempts.resetForTesting();
+        FormatAttempts.onNewVideo(RuntimeEnvironment.getApplication(), "fuNriNPLr9o");
+        FormatAttempts.onRequest("rr2---sn-other.googlevideo.com");
+        FormatAttempts.onRequest(HOST);
+
+        try {
+            DataSource source = Connections.timeOpenings(new FakeDataSource(8_000, new SocketTimeoutException("timeout")));
+            mNow.set(1_000);
+
+            try {
+                source.open(new DataSpec(Uri.parse(URL)));
+            } catch (IOException e) {
+                // Timed out
+            }
+
+            assertEquals("server 2 " + HOST + ", timed out", Connections.take(500, 10_000).get(0).detail);
+        } finally {
+            FormatAttempts.resetForTesting();
+            PlayerFailureLog.useForTesting(null);
+        }
+    }
+
+    /**
      * 5070 ms on a Shield: an address that doesn't answer costs the connect timeout, then the next one is tried. Told apart from a
      * slow lookup.
      */
@@ -545,6 +798,7 @@ public class ConnectionsTest {
      */
     @Test
     public void aSequenceOfAddressesSaysWhenEachBeganAndWhereItHung() {
+        AdaptiveReadTimeout.reset();
         EventListener listener = Connections.LISTENER.create(mCall);
         mNow.set(1_000);
         listener.dnsStart(mCall, HOST);
@@ -561,8 +815,35 @@ public class ConnectionsTest {
         mNow.set(6_119);
         listener.connectEnd(mCall, new InetSocketAddress(IPV4, 443), Proxy.NO_PROXY, Protocol.HTTP_1_1);
 
-        assertEquals("DNS 43 ms, IPv6 (at 43 ms) TLS timed out after 4026 ms, IPv4 (at 4069 ms) 1050 ms, http/1.1",
+        assertEquals("DNS 43 ms, IPv6 (at 43 ms) TLS timed out after 4026 ms (short limit), IPv4 (at 4069 ms) 1050 ms, http/1.1",
                 Connections.take(500, 7_000).get(0).detail);
+    }
+
+    /**
+     * XJHG3WD3: handshakes cut at 12 s, the requests' long read limit after a slow path (see AdaptiveReadTimeout): said which
+     */
+    @Test
+    public void aHandshakeThatTimedOutSaysWhichReadLimitItWaited() {
+        AdaptiveReadTimeout.reset();
+        // A slow path's connect: the long limit
+        AdaptiveReadTimeout.onConnected(10_000);
+        EventListener listener = Connections.LISTENER.create(mCall);
+        mNow.set(1_000);
+        listener.dnsStart(mCall, HOST);
+        mNow.set(1_002);
+        listener.dnsEnd(mCall, HOST, Collections.singletonList(IPV4));
+        listener.connectStart(mCall, new InetSocketAddress(IPV4, 443), Proxy.NO_PROXY);
+        mNow.set(1_060);
+        listener.secureConnectStart(mCall);
+        mNow.set(13_060);
+        listener.connectFailed(mCall, new InetSocketAddress(IPV4, 443), Proxy.NO_PROXY, null, new SocketTimeoutException("Read timed out"));
+        listener.callFailed(mCall, new SocketTimeoutException("Read timed out"));
+
+        try {
+            assertEquals("DNS 2 ms, IPv4 TLS timed out after 12058 ms (long limit)", Connections.take(500, 14_000).get(0).detail);
+        } finally {
+            AdaptiveReadTimeout.reset();
+        }
     }
 
     /**
@@ -756,6 +1037,73 @@ public class ConnectionsTest {
         mNow.set(7_000);
 
         assertEquals("connect 6000 ms", Connections.getStuckConnection(5_000));
+    }
+
+    /**
+     * 07GRPCHC 7h-qPDLZfNk, KPPJA1QV 17:25:31: a process's second start, fewer than MIN_USUAL_CONNECTS counted, both inits' connects
+     * stuck and sent again only at 2.5 s. With the usual connect not known, a connect is late after UNKNOWN_USUAL_LATE_MS.
+     */
+    @Test
+    public void aConnectIsLateAfterASecondWhileTheUsualIsntKnown() {
+        TestChunk init = new TestChunk(C.DATA_TYPE_MEDIA_INITIALIZATION, VIDEO, null);
+        mNow.set(1_000);
+        Connections.onPrepare();
+        Loader.setCurrentLoad(init, Thread.currentThread());
+
+        try {
+            EventListener listener = Connections.LISTENER.create(mCall);
+            listener.dnsStart(mCall, HOST);
+            listener.dnsEnd(mCall, HOST, Collections.singletonList(IPV4));
+            listener.connectStart(mCall, new InetSocketAddress(IPV4, 443), Proxy.NO_PROXY);
+            listener.secureConnectStart(mCall);
+
+            mNow.set(1_000 + Connections.UNKNOWN_USUAL_LATE_MS - 1);
+            assertEquals(-1, Connections.getLateConnectMs(init, 300));
+            assertEquals("its connect 999 ms, under the late 1000 ms (usual not known yet: 0 of 5 connects)",
+                    Connections.describeOwnConnect(init, 1_000));
+
+            mNow.set(1_000 + Connections.UNKNOWN_USUAL_LATE_MS);
+            assertEquals(Connections.UNKNOWN_USUAL_LATE_MS, Connections.getLateConnectMs(init, 300));
+            // A try made after it has its own connections: none of them late
+            assertEquals(-1, Connections.getLateConnectMs(init, 300, 1_500));
+        } finally {
+            Loader.setCurrentLoad(null, null);
+        }
+    }
+
+    /**
+     * Known, the usual connect sets the limit as before: three times it, 300 ms at least
+     */
+    @Test
+    public void aConnectIsLateAtThreeTimesTheUsualOnceItsKnown() {
+        for (int i = 0; i < Connections.MIN_USUAL_CONNECTS; i++) {
+            Connections.onMediaConnect(HOST, 150, mNow.get());
+        }
+
+        TestChunk init = new TestChunk(C.DATA_TYPE_MEDIA_INITIALIZATION, VIDEO, null);
+        mNow.set(1_000);
+        Connections.onPrepare();
+        Loader.setCurrentLoad(init, Thread.currentThread());
+
+        try {
+            EventListener listener = Connections.LISTENER.create(mCall);
+            listener.dnsStart(mCall, HOST);
+            listener.dnsEnd(mCall, HOST, Collections.singletonList(IPV4));
+            listener.connectStart(mCall, new InetSocketAddress(IPV4, 443), Proxy.NO_PROXY);
+
+            mNow.set(1_449);
+            assertEquals(-1, Connections.getLateConnectMs(init, 300));
+
+            mNow.set(1_450);
+            assertEquals(450, Connections.getLateConnectMs(init, 300));
+
+            listener.connectEnd(mCall, new InetSocketAddress(IPV4, 443), Proxy.NO_PROXY, Protocol.HTTP_1_1);
+            assertEquals(-1, Connections.getLateConnectMs(init, 300));
+            assertEquals("its connection made in 450 ms, no answer", Connections.describeOwnConnect(init, 1_000));
+            assertEquals("no new connection of its own (reused, or the engine's own)", Connections.describeOwnConnect(init, 2_000));
+        } finally {
+            Loader.setCurrentLoad(null, null);
+        }
     }
 
     /**
@@ -987,6 +1335,21 @@ public class ConnectionsTest {
     }
 
     /**
+     * A side-loaded subtitle file (see SingleSampleMediaSource), whose loadable is ExoPlayer's package-private class: told by its name
+     */
+    @Test
+    public void aSideLoadedSubtitleFileIsNamed() throws Exception {
+        Class<?> type = Class.forName("com.google.android.exoplayer2.source.SingleSampleMediaPeriod$SourceLoadable");
+        java.lang.reflect.Constructor<?> constructor = type.getDeclaredConstructor(DataSpec.class, DataSource.class);
+        constructor.setAccessible(true);
+        Loader.Loadable loadable = (Loader.Loadable) constructor.newInstance(
+                new DataSpec(Uri.parse("https://www.youtube.com/api/timedtext")), new FakeDataSource(0, null));
+
+        assertEquals("subtitle file", Connections.describeLoad(loadable));
+        assertTrue(Connections.describeLoad(loadable).startsWith(Connections.TRACK_SUBTITLE));
+    }
+
+    /**
      * Loaded by a real Loader, as the player's segments are: on the loader's own thread
      */
     private static void load(TestChunk chunk) throws Exception {
@@ -1086,6 +1449,22 @@ public class ConnectionsTest {
         @Override
         public void close() {
         }
+    }
+
+    /**
+     * N3DNK9GZ #6: redirector.googlevideo.com resolved to localhost and was refused 5 times. An address that isn't a public one is told
+     * with its kind; a public one isn't.
+     */
+    @Test
+    public void anAddressThatIsntPublicIsToldWithItsKind() {
+        assertEquals("loopback", Connections.describeAddressKind(address(new byte[] {127, 0, 0, 1})));
+        assertEquals("private", Connections.describeAddressKind(address(new byte[] {10, 0, 0, 7})));
+        assertEquals("private", Connections.describeAddressKind(address(new byte[] {(byte) 192, (byte) 168, 1, 2})));
+        assertEquals("unspecified", Connections.describeAddressKind(address(new byte[] {0, 0, 0, 0})));
+        assertEquals("private", Connections.describeAddressKind(address(new byte[] {(byte) 0xfd, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+                1})));
+        assertEquals(null, Connections.describeAddressKind(IPV4));
+        assertEquals(null, Connections.describeAddressKind(IPV6));
     }
 
     private static InetAddress address(byte[] bytes) {
@@ -1309,6 +1688,51 @@ public class ConnectionsTest {
     /**
      * Its open takes that long on the test's clock, then throws the error if any
      */
+    /**
+     * Opened in the time given, its body of the bytes given told by one read
+     */
+    private final class FakeBodyDataSource implements DataSource {
+        private final long mOpenMs;
+        private long mLeft;
+
+        FakeBodyDataSource(long openMs, long bodyBytes) {
+            mOpenMs = openMs;
+            mLeft = bodyBytes;
+        }
+
+        @Override
+        public void addTransferListener(TransferListener transferListener) {
+        }
+
+        @Override
+        public long open(DataSpec dataSpec) {
+            mNow.addAndGet(mOpenMs);
+            return C.LENGTH_UNSET;
+        }
+
+        @Override
+        public int read(byte[] buffer, int offset, int readLength) {
+            if (mLeft <= 0) {
+                return C.RESULT_END_OF_INPUT;
+            }
+
+            // All of it at once: the test tells the time it took
+            int read = (int) Math.min(mLeft, Integer.MAX_VALUE);
+            mLeft = 0;
+
+            return read;
+        }
+
+        @Override
+        public Uri getUri() {
+            return null;
+        }
+
+        @Override
+        public void close() {
+        }
+    }
+
     private final class FakeDataSource implements DataSource {
         private final long mOpenMs;
         @Nullable

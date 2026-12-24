@@ -19,12 +19,7 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import java.io.BufferedReader;
 import java.io.IOException;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
-import java.util.ArrayDeque;
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -140,6 +135,13 @@ public final class AudioOutputProbe {
             // Diagnostics only: unwatched, the changes are unknown
             android.util.Log.e("AudioOutputProbe", "Can't watch the audio outputs: " + e);
         }
+    }
+
+    /**
+     * How long ago an output last came or went (e.g. the TV's HDMI sink, off and on), -1 for none since they were watched (see #init)
+     */
+    public static synchronized long getOutputChangeMsAgo() {
+        return sChangedMs >= 0 ? SystemClock.elapsedRealtime() - sChangedMs : -1;
     }
 
     private static synchronized void onOutputs(@Nullable AudioDeviceInfo[] devices, boolean isAdded) {
@@ -344,39 +346,8 @@ public final class AudioOutputProbe {
      * since it (Android 7+'s logcat reads seconds since the epoch) and exits once written.
      */
     private static List<String> readOwnLog(long sinceWallMs) throws IOException {
-        String since = String.format(Locale.US, "%d.%03d", sinceWallMs / 1000, sinceWallMs % 1000);
-        java.lang.Process process = new ProcessBuilder("logcat", "-d", "-v", "brief", "-t", since, "*:W")
-                .redirectErrorStream(true)
-                .start();
-        Thread watchdog = new Thread(() -> {
-            try {
-                Thread.sleep(LOG_TIMEOUT_MS);
-                process.destroy();
-            } catch (InterruptedException e) {
-                // Exited in time
-            }
-        }, "AudioOutputProbe-log");
-        watchdog.setDaemon(true);
-        watchdog.start();
-        // The last ones: the player's refusal is at the end (logcat -d writes no more than its buffer holds)
-        ArrayDeque<String> lines = new ArrayDeque<>();
-
-        try (BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream(), StandardCharsets.UTF_8))) {
-            String line;
-
-            while ((line = reader.readLine()) != null) {
-                if (lines.size() == MAX_LOG_READ_LINES) {
-                    lines.removeFirst();
-                }
-
-                lines.addLast(line);
-            }
-        } finally {
-            watchdog.interrupt();
-            process.destroy();
-        }
-
-        return new ArrayList<>(lines);
+        // The last ones: the player's refusal is at the end
+        return OwnLog.read(LOG_TIMEOUT_MS, MAX_LOG_READ_LINES, "-d", "-v", "brief", "-t", OwnLog.formatSince(sinceWallMs), "*:W");
     }
 
     /**

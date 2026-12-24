@@ -6,10 +6,10 @@ import android.content.Context;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.smartyoutubetv2.common.R;
+import com.liskovsoft.smartyoutubetv2.common.app.models.data.SettingsRows;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
-import com.liskovsoft.smartyoutubetv2.common.app.presenters.GoogleSignInPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.base.BasePresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.service.SidebarService;
 import com.liskovsoft.smartyoutubetv2.common.misc.BackupAndRestoreManager;
@@ -66,38 +66,47 @@ public class BackupSettingsPresenter extends BasePresenter<Void> {
     }
 
     private void createAndShowDialog() {
-        AppDialogPresenter settingsPresenter = AppDialogPresenter.instance(getContext());
+        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.app_backup_restore), this::appendRows,
+                BackupSettingsPresenter::unhold);
+    }
 
+    /**
+     * The rows of the panel, from an instance that isn't held: nothing waits on it (e.g. the auto-backups, see SettingsPanel)
+     */
+    public static void appendRows(Context context, SettingsRows rows) {
+        new BackupSettingsPresenter(context).appendRows(rows);
+    }
+
+    private void appendRows(SettingsRows settingsPresenter) {
         appendLocalBackupCategory(settingsPresenter);
         appendGDriveBackupCategory(settingsPresenter);
         appendSubscriptionsBackupButton(settingsPresenter);
         appendPlaylistsBackupButtons(settingsPresenter);
-        settingsPresenter.showDialog(getContext().getString(R.string.app_backup_restore), BackupSettingsPresenter::unhold);
     }
 
-    private void appendGDriveBackupCategory(AppDialogPresenter settingsPresenter) {
-        settingsPresenter.appendSingleButton(UiOptionItem.from("Google Drive", optionItem -> {
+    private void appendGDriveBackupCategory(SettingsRows settingsPresenter) {
+        settingsPresenter.appendSingleButton(UiOptionItem.menu(UiOptionItem.from(getContext().getString(R.string.google_drive_backup_restore), optionItem -> {
             AppDialogPresenter settingsPresenter2 = AppDialogPresenter.instance(getContext());
             appendGDriveBackupSettings(settingsPresenter2);
             appendGDriveRestoreSettings(settingsPresenter2);
             // NOTE: google account doesn't have a name or email
             appendGDriveAutoBackupButton(settingsPresenter2);
             appendGDriveMiscButtons(settingsPresenter2);
-            settingsPresenter2.showDialog("Google Drive");
-        }));
+            settingsPresenter2.showDialog(getContext().getString(R.string.google_drive_backup_restore));
+        })));
     }
 
-    private void appendGDriveRestoreSettings(AppDialogPresenter settingsPresenter) {
+    private void appendGDriveRestoreSettings(SettingsRows settingsPresenter) {
         settingsPresenter.appendSingleButton(UiOptionItem.from(getContext().getString(R.string.app_restore), optionItem -> mGDriveBackupManager.restore()));
     }
 
-    private void appendGDriveBackupSettings(AppDialogPresenter settingsPresenter) {
+    private void appendGDriveBackupSettings(SettingsRows settingsPresenter) {
         settingsPresenter.appendSingleButton(UiOptionItem.from(getContext().getString(R.string.app_backup), optionItem -> mGDriveBackupManager.backup()));
     }
 
     private void appendLocalAutoBackupOption(List<OptionItem> options) {
         options.add(
-                UiOptionItem.from(
+                UiOptionItem.menu(UiOptionItem.from(
                         getContext().getString(R.string.auto_backup_category), option -> {
                             AppDialogPresenter settingsPresenter2 = AppDialogPresenter.instance(getContext());
                             List<OptionItem> options2 = new ArrayList<>();
@@ -123,12 +132,12 @@ public class BackupSettingsPresenter extends BasePresenter<Void> {
 
                             settingsPresenter2.appendRadioCategory(getContext().getString(R.string.auto_backup_category), options2);
                             settingsPresenter2.showDialog();
-                        })
+                        }))
         );
     }
 
-    private void appendGDriveAutoBackupButton(AppDialogPresenter settingsPresenter) {
-        settingsPresenter.appendSingleButton(UiOptionItem.from(
+    private void appendGDriveAutoBackupButton(SettingsRows settingsPresenter) {
+        settingsPresenter.appendSingleButton(UiOptionItem.menu(UiOptionItem.from(
                 getContext().getString(R.string.auto_backup_category), option -> {
                     AppDialogPresenter settingsPresenter2 = AppDialogPresenter.instance(getContext());
                     List<OptionItem> options = new ArrayList<>();
@@ -154,21 +163,21 @@ public class BackupSettingsPresenter extends BasePresenter<Void> {
 
                     settingsPresenter2.appendRadioCategory(getContext().getString(R.string.auto_backup_category), options);
                     settingsPresenter2.showDialog();
-                }));
+                })));
     }
 
-    private void appendGDriveMiscButtons(AppDialogPresenter settingsPresenter) {
+    private void appendGDriveMiscButtons(SettingsRows settingsPresenter) {
         settingsPresenter.appendSingleSwitch(UiOptionItem.from(
                 getContext().getString(R.string.device_specific_backup),
                 option2 -> mGeneralData.setDeviceSpecificBackupEnabled(option2.isSelected()),
                 mGeneralData.isDeviceSpecificBackupEnabled()
         ));
 
-        settingsPresenter.appendSingleButton(UiOptionItem.from(
-                getContext().getString(R.string.dialog_add_account), option2 -> GoogleSignInPresenter.instance(getContext()).start()));
+        // The account in use's own Drive (see AccountSettingsPresenter#appendDriveSignInButton)
+        AccountSettingsPresenter.appendDriveSignInButton(getContext(), settingsPresenter);
     }
 
-    private void appendLocalBackupCategory(AppDialogPresenter settingsPresenter) {
+    private void appendLocalBackupCategory(SettingsRows settingsPresenter) {
         List<OptionItem> options = new ArrayList<>();
 
         appendLocalBackupRestoreOptions(options);
@@ -210,17 +219,24 @@ public class BackupSettingsPresenter extends BasePresenter<Void> {
                         }
                     });
                 }));
+
+        // SmartTube keeps its backups where, and under names, the restore above doesn't look for them
+        options.add(UiOptionItem.from(
+                getContext().getString(R.string.restore_smarttube_backup),
+                getContext().getString(R.string.restore_smarttube_backup_desc),
+                option -> SmartTubeRestorePresenter.instance(getContext()).start()));
     }
 
-    private void appendSubscriptionsBackupButton(AppDialogPresenter settingsPresenter) {
+    private void appendSubscriptionsBackupButton(SettingsRows settingsPresenter) {
         settingsPresenter.appendSingleButton(AppDialogUtil.createSubscriptionsBackupButton(getContext()));
     }
 
-    private void appendPlaylistsBackupButtons(AppDialogPresenter settingsPresenter) {
+    private void appendPlaylistsBackupButtons(SettingsRows settingsPresenter) {
         // Where the files are written to, as for the backup
-        settingsPresenter.appendSingleButton(UiOptionItem.from(String.format("%s:\n%s", getContext().getString(R.string.export_playlists),
-                        PlaylistsBackupPresenter.getBackupDir().getAbsolutePath()),
-                optionItem -> PlaylistsBackupPresenter.instance(getContext()).exportPlaylists()));
+        settingsPresenter.appendSingleButton(UiOptionItem.menu(UiOptionItem.from(String.format("%s:\n%s",
+                        getContext().getString(R.string.export_playlists), PlaylistsBackupPresenter.getBackupDir().getAbsolutePath()),
+                optionItem -> PlaylistsBackupPresenter.instance(getContext()).exportPlaylists())));
+        // The system's file picker first, as Restore SmartTube backup: no menu of the settings
         settingsPresenter.appendSingleButton(UiOptionItem.from(getContext().getString(R.string.import_playlists),
                 optionItem -> PlaylistsBackupPresenter.instance(getContext()).importPlaylists()));
     }

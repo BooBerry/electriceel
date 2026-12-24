@@ -92,6 +92,35 @@ public class HideContentDataTest {
     }
 
     @Test
+    public void eachAccountHasItsOwnWatchedQuickToggle() {
+        AppPrefs prefs = getPrefs();
+        MediaServiceData media = getMediaServiceData();
+
+        prefs.onAccountChanged(TestAccounts.FIRST);
+        getData().setWatchedQuickToggleEnabled(true);
+        getData().setWatchedQuickToggleHiding(true);
+
+        prefs.onAccountChanged(TestAccounts.SECOND);
+
+        assertFalse(media.isWatchedQuickToggleEnabled());
+        assertFalse(media.isWatchedQuickToggleHiding());
+
+        // Its own, apart from the Shorts one
+        getData().setShortsQuickToggleEnabled(true);
+
+        prefs.onAccountChanged(TestAccounts.FIRST);
+
+        assertTrue(media.isWatchedQuickToggleEnabled());
+        assertTrue(media.isWatchedQuickToggleHiding());
+        assertFalse(media.isShortsQuickToggleEnabled());
+
+        prefs.onAccountChanged(TestAccounts.SECOND);
+
+        assertFalse(media.isWatchedQuickToggleEnabled());
+        assertTrue(media.isShortsQuickToggleEnabled());
+    }
+
+    @Test
     public void copiedSettingsAreTheOnesInUse() {
         AppPrefs prefs = getPrefs();
         MediaServiceData media = getMediaServiceData();
@@ -142,6 +171,8 @@ public class HideContentDataTest {
         media.setHiddenContentInSettings(MediaServiceData.CONTENT_HIDDEN_DEFAULT);
         media.setShortsQuickToggleEnabled(false);
         media.setShortsQuickToggleHiding(false);
+        media.setWatchedQuickToggleEnabled(false);
+        media.setWatchedQuickToggleHiding(false);
     }
 
     private static AppPrefs getPrefs() {

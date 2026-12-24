@@ -1,5 +1,9 @@
 package com.liskovsoft.smartyoutubetv2.common.app.models.data;
 
+import android.content.Context;
+
+import androidx.annotation.Nullable;
+
 import com.liskovsoft.mediaserviceinterfaces.data.ChapterItem;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItem;
@@ -8,17 +12,21 @@ import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.sharedutils.prefs.GlobalPreferences;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoStateService;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoStateService.State;
+import com.liskovsoft.smartyoutubetv2.common.misc.AiLabelManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.AiSListManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.BlockedChannelManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.ChannelGroupFilter;
 import com.liskovsoft.smartyoutubetv2.common.misc.ChildModeManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.DuplicateFilter;
+import com.liskovsoft.smartyoutubetv2.common.misc.DurationFilter;
+import com.liskovsoft.smartyoutubetv2.common.misc.HiddenVideoResolver;
 import com.liskovsoft.smartyoutubetv2.common.misc.KeywordFilter;
 import com.liskovsoft.smartyoutubetv2.common.misc.CollaborationManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.NotInterestedManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.OldVideoFilter;
 import com.liskovsoft.smartyoutubetv2.common.misc.ShortsDateManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.VideoCategoryManager;
+import com.liskovsoft.smartyoutubetv2.common.misc.ViewsFilter;
 import com.liskovsoft.smartyoutubetv2.common.misc.MembersVideos;
 import com.liskovsoft.smartyoutubetv2.common.misc.StreamedManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.WatchLaterManager;
@@ -37,12 +45,15 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.ShowsData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.StreamedData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.TopChannelsData;
 import com.liskovsoft.smartyoutubetv2.common.utils.CompactInfo;
+import com.liskovsoft.youtubeapi.service.internal.ContentFilter;
 import com.liskovsoft.youtubeapi.service.internal.MediaServiceData;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.ConcurrentModificationException;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Set;
 
 public class VideoGroup {
     /**
@@ -60,17 +71,37 @@ public class VideoGroup {
      * Add at the begin of the existing group
      */
     public static final int ACTION_PREPEND = 5;
-    /**
-     * What a change of Watch later does to a card already added (see syncWatchLater)
-     */
-    public static final int WATCH_LATER_UNCHANGED = 0;
-    public static final int WATCH_LATER_MARK_CHANGED = 1;
-    public static final int WATCH_LATER_HIDDEN = 2;
     private static final String TAG = VideoGroup.class.getSimpleName();
     private static final float WATCHED_PERCENT = 80; // as Hide watched videos from Subscriptions (see MediaGroupOptions of MediaServiceCore)
     private int mId;
     private String mTitle;
     private List<Video> mVideos;
+    /**
+     * Every video given to the group, in its order, the hidden ones too (see refilter): a change of the filters shows or hides them
+     * without a reload. Null for a group made of a list of cards, which no filter looks at.
+     */
+    private List<Video> mAllVideos;
+    // Only the videos of one kind (see setKind): its shorts (true), its other videos (false), or both (null)
+    @Nullable
+    private Boolean mKind;
+    // Left out as a video of a row above (see DuplicateFilter): decided once, when it's added
+    private final Set<Video> mDuplicates = Collections.newSetFromMap(new IdentityHashMap<>());
+    // The videos watched here put on top of the account's History (see addLocal)
+    private final Set<Video> mLocalVideos = Collections.newSetFromMap(new IdentityHashMap<>());
+    // The videos the service left out of the pages that didn't give them (see MediaGroup.getAllMediaItems)
+    private int mServiceHiddenCount;
+    // The lookups the filters had when the group was made (see HiddenVideoResolver.getLookups), -1 when unknown
+    private int mLookups = -1;
+    // What AiSList looked up late was applied this many times when the group was made or filtered again (see refilterIfMissed)
+    private int mLateApplyCount = HiddenVideoResolver.getLateApplyCount();
+    // The first row of the section's load: VideoCategoryManager keeps its single video (see isCategoryRowHidden)
+    private boolean mIsTopRow;
+    // What the whole row is about (see MediaGroup.getTopic), from its first page
+    private int mTopic = MediaGroup.TOPIC_NONE;
+    // VideoCategoryManager hides the whole row (see hideCategoryRowIfNeeded)
+    private boolean mIsCategoryRowHidden;
+    // The last refilter showed hidden cards again (see isShownAgain)
+    private boolean mIsShownAgain;
     private MediaGroup mMediaGroup;
     private BrowseSection mSection;
     private int mPosition = -1;
@@ -82,6 +113,7 @@ public class VideoGroup {
     private boolean mIsChannelRow; // every item is a channel (see MediaGroup.isChannelRow), kept by the pages added later
     private boolean mIsSearchTopicRow; // every item is a topic that opens a search (see MediaGroup.isSearchTopicRow), kept by the pages added later
     private int mAddedHomeRowType = -1; // a row added to Home (see HomeRowsData.Row.type), kept by the pages added later
+    private int mRowKind = MediaGroup.ROW_KIND_NONE; // which of the rows YouTube shows on every load (see MediaGroup.getRowKind), kept by the pages added later
     public boolean isQueue;
 
     public static VideoGroup from(BrowseSection section) {
@@ -159,6 +191,7 @@ public class VideoGroup {
         videoGroup.mSection = section;
         videoGroup.mPosition = groupPosition;
         videoGroup.mVideos = new ArrayList<>();
+        videoGroup.mAllVideos = new ArrayList<>();
         videoGroup.mMediaGroup = mediaGroup;
         videoGroup.mTitle = mediaGroup != null && mediaGroup.getTitle() != null ?
                 mediaGroup.getTitle() : section != null ? section.getTitle() : null;
@@ -171,23 +204,17 @@ public class VideoGroup {
             return videoGroup;
         }
 
+        // As the pages were looked up before the group is made (see HiddenVideoResolver)
+        videoGroup.initLookups();
+
         // Before the items: they're marked or hidden by it
         videoGroup.mIsChannelRow = mediaGroup.isChannelRow();
         videoGroup.mIsSearchTopicRow = mediaGroup.isSearchTopicRow();
         videoGroup.mAddedHomeRowType = addedHomeRow != null ? addedHomeRow.type : -1;
-        // E.g. the watched videos of Hide watched videos from Home
-        videoGroup.mHiddenVideoCount = mediaGroup.getFilteredVideoCount();
+        videoGroup.mRowKind = mediaGroup.getRowKind();
+        videoGroup.mTopic = mediaGroup.getTopic();
 
-        if (mediaGroup.getMediaItems() == null) {
-            Log.e(TAG, "MediaGroup doesn't contain media items. Title: " + mediaGroup.getTitle());
-            return videoGroup;
-        }
-
-        for (MediaItem item : mediaGroup.getMediaItems()) {
-            Video video = Video.from(item);
-
-            videoGroup.add(video);
-        }
+        videoGroup.addPage(mediaGroup);
 
         return videoGroup;
     }
@@ -199,22 +226,57 @@ public class VideoGroup {
             return baseGroup;
         }
 
-        baseGroup.mHiddenVideoCount += mediaGroup.getFilteredVideoCount();
-
-        if (mediaGroup.getMediaItems() == null) {
-            Log.e(TAG, "MediaGroup doesn't contain media items. Title: " + mediaGroup.getTitle());
-            return baseGroup;
+        // A base group made of a section alone (e.g. of a grid): its first page was looked up as it's added now
+        if (baseGroup.mLookups == -1) {
+            baseGroup.initLookups();
         }
 
-        for (MediaItem item : mediaGroup.getMediaItems()) {
-            Video video = Video.from(item);
+        // A base group made of a section alone (e.g. of a grid) keeps its hidden videos from its first page on
+        if (baseGroup.mAllVideos == null && baseGroup.isEmptyList()) {
+            baseGroup.mAllVideos = new ArrayList<>();
+        }
 
-            baseGroup.add(video);
+        if (!baseGroup.addPage(mediaGroup)) {
+            return baseGroup;
         }
 
         baseGroup.mAction = ACTION_APPEND;
 
         return baseGroup;
+    }
+
+    /**
+     * Adds the videos of a page: all of them when the service gives the ones its filters left out too, so they can show when the
+     * filters change (see MediaGroup.getAllMediaItems). They're counted as hidden as they're added then. Otherwise the ones it shows,
+     * and its count of the others: e.g. the watched videos of Hide watched videos from Home.
+     * @return false when the page has no items
+     */
+    private boolean addPage(MediaGroup mediaGroup) {
+        List<MediaItem> allItems = mAllVideos != null ? mediaGroup.getAllMediaItems() : null;
+        List<MediaItem> items = allItems != null ? allItems : mediaGroup.getMediaItems();
+
+        if (allItems == null) {
+            int filteredCount = mediaGroup.getFilteredVideoCount();
+            mHiddenVideoCount += filteredCount;
+            mServiceHiddenCount += filteredCount;
+        }
+
+        if (items == null) {
+            Log.e(TAG, "MediaGroup doesn't contain media items. Title: " + mediaGroup.getTitle());
+            return false;
+        }
+
+        for (MediaItem item : items) {
+            Video video = Video.from(item);
+
+            add(video);
+        }
+
+        return true;
+    }
+
+    private boolean isEmptyList() {
+        return mVideos == null || mVideos.isEmpty();
     }
 
     public static VideoGroup from(VideoGroup baseGroup, VideoGroup newGroup) {
@@ -289,13 +351,19 @@ public class VideoGroup {
         return mSection;
     }
 
+    /**
+     * By its videos shown, or the hidden ones when it shows none: a row of shorts hidden as it's made (e.g. the shorts of Home with Hide
+     * Shorts) shows as one when the filters change (see refilter)
+     */
     public boolean isShorts() {
-        if (isEmpty()) {
+        List<Video> videos = !isEmpty() ? mVideos : mAllVideos;
+
+        if (videos == null || videos.isEmpty()) {
             return false;
         }
 
-        for (int i = 0; i < Math.min(8, mVideos.size()); i++) {
-             if (!mVideos.get(i).isShorts)
+        for (int i = 0; i < Math.min(8, videos.size()); i++) {
+             if (!videos.get(i).isShorts)
                  return false;
         }
 
@@ -403,7 +471,7 @@ public class VideoGroup {
         removeAllBefore(mVideos.indexOf(video));
     }
 
-    public void removeAllBefore(int index) {
+    public synchronized void removeAllBefore(int index) {
         if (mVideos == null) {
             return;
         }
@@ -412,20 +480,33 @@ public class VideoGroup {
             return;
         }
 
+        // The hidden ones before it too: they don't show again when the filters change (see refilter)
+        if (mAllVideos != null) {
+            int allIndex = indexOfReference(mAllVideos, mVideos.get(index));
+
+            if (allIndex > 0) {
+                mAllVideos = new ArrayList<>(mAllVideos.subList(allIndex, mAllVideos.size()));
+            }
+        }
+
         mVideos = mVideos.subList(index, mVideos.size());
     }
 
     /**
-     * Remove playlist id from all videos
+     * Remove the playlist from all videos, but the phone's (remotePlaylistId, used only while a phone plays them: see
+     * Video#getPlaylistId): autoplay goes on in it, and the phone's queue changes, which name it, still apply (see
+     * RemoteController's TYPE_UPDATE_PLAYLIST)
      */
-    public void stripPlaylistInfo() {
+    public synchronized void stripPlaylistInfo(String remotePlaylistId) {
         if (mVideos == null) {
             return;
         }
 
-        for (Video video : mVideos) {
+        // The hidden ones too: they can show again (see refilter)
+        for (Video video : mAllVideos != null ? mAllVideos : mVideos) {
             video.playlistId = null;
-            video.remotePlaylistId = null;
+            video.remotePlaylistId = remotePlaylistId;
+            video.playlistParams = null;
         }
     }
 
@@ -446,7 +527,12 @@ public class VideoGroup {
         return result;
     }
 
-    public void clear() {
+    public synchronized void clear() {
+        if (mAllVideos != null) {
+            mAllVideos.clear();
+            mDuplicates.clear();
+        }
+
         if (mVideos == null) {
             return;
         }
@@ -486,14 +572,27 @@ public class VideoGroup {
         return mVideos.get(idx);
     }
 
-    public void remove(Video video) {
+    /**
+     * Taken out for good (e.g. removed from a playlist): a change of the filters doesn't show it again (see refilter)
+     */
+    public synchronized void remove(Video video) {
         if (mVideos == null) {
             return;
         }
 
         try {
             // ConcurrentModificationException fix?
-            mVideos.remove(video);
+            int index = mVideos.indexOf(video);
+            Video removed = index != -1 ? mVideos.remove(index) : null;
+
+            if (mAllVideos != null) {
+                // The card itself, not another one of the same video
+                int allIndex = removed != null ? indexOfReference(mAllVideos, removed) : mAllVideos.indexOf(video);
+
+                if (allIndex != -1) {
+                    mAllVideos.remove(allIndex);
+                }
+            }
         } catch (UnsupportedOperationException | ConcurrentModificationException e) { // read only collection
             e.printStackTrace();
         }
@@ -533,6 +632,212 @@ public class VideoGroup {
     }
 
     /**
+     * Applies the filters of now again to every video of the group, the hidden ones too, after a change of the filters or of what they
+     * read (e.g. a video watched, a channel blocked, a setting changed): the cards shown are the ones no filter hides, in their order,
+     * and their marks follow the filters too. A duplicate stays hidden (see isDuplicate).
+     * @param kept a video left as it is (e.g. the one the player still plays, see PlaybackPresenter): it neither shows nor goes
+     * @return the cards shown before and now whose marks changed, or that got their date (see addShortsDate), or null when no filter
+     * looks at the group (made of a list of cards)
+     */
+    public synchronized Set<Video> refilter(@Nullable Video kept) {
+        if (mAllVideos == null || mVideos == null) {
+            return null;
+        }
+
+        mLateApplyCount = HiddenVideoResolver.getLateApplyCount();
+        Set<Video> shown = Collections.newSetFromMap(new IdentityHashMap<>());
+        shown.addAll(mVideos);
+        Set<Video> marksChanged = Collections.newSetFromMap(new IdentityHashMap<>());
+        List<Video> result = new ArrayList<>();
+        int hiddenCount = mServiceHiddenCount;
+
+        for (Video video : mAllVideos) {
+            boolean isShown;
+
+            if (mDuplicates.contains(video)) {
+                isShown = false;
+            } else if (kept != null && kept.equals(video)) {
+                isShown = shown.contains(video);
+            } else {
+                long marks = getMarks(video);
+                boolean isDateAdded = video.isDateAdded;
+                // Looked up since the card was added (e.g. Shorts date turned on, see HiddenVideoResolver.resolveShown)
+                addShortsDate(video);
+                clearMarks(video);
+                isShown = !isFiltered(video);
+
+                if (isShown && shown.contains(video) && (getMarks(video) != marks || video.isDateAdded != isDateAdded)) {
+                    marksChanged.add(video);
+                }
+            }
+
+            if (isShown) {
+                result.add(video);
+            } else if (video.videoId != null) {
+                hiddenCount++;
+            }
+        }
+
+        mVideos = result;
+        mHiddenVideoCount = hiddenCount;
+        hideCategoryRowIfNeeded();
+
+        // After the row: a row the categories hide shows none of them
+        mIsShownAgain = false;
+
+        for (Video video : mVideos) {
+            if (!shown.contains(video)) {
+                mIsShownAgain = true;
+                break;
+            }
+        }
+
+        return marksChanged;
+    }
+
+    /**
+     * Before the group is shown: what AiSList looked up late (see HiddenVideoResolver) was applied to the cards shown after the group was
+     * made (e.g. the rows of Home, held while they're filled, see GroupFiller), so not to its cards. Nothing would look at them again.
+     */
+    public void refilterIfMissed() {
+        if (mAllVideos != null && mLateApplyCount != HiddenVideoResolver.getLateApplyCount()) {
+            refilter(null);
+        }
+    }
+
+    /**
+     * Every mark a filter puts on a card (see isFiltered), to tell when they change
+     */
+    private static long getMarks(Video video) {
+        long flags = (video.isCollaboration ? 1 : 0) | (video.isInWatchLater ? 1 << 1 : 0) | (video.isShowMarked ? 1 << 2 : 0)
+                | (video.isMembersMarked ? 1 << 3 : 0) | (video.isStreamedMarked ? 1 << 4 : 0) | (video.isLiveMarked ? 1 << 5 : 0)
+                | (video.isTopChannelMarked ? 1 << 6 : 0) | (video.isExploreTopicMarked ? 1 << 7 : 0);
+
+        return ((long) video.categoryMarks << 32) | ((long) (video.aiMarkList & 0xFFFFFF) << 8) | flags;
+    }
+
+    /**
+     * Takes off every mark a filter puts on a card: the filters put back the ones of now (see refilter)
+     */
+    private static void clearMarks(Video video) {
+        video.aiMarkList = -1;
+        video.isCollaboration = false;
+        video.isInWatchLater = false;
+        video.isShowMarked = false;
+        video.isMembersMarked = false;
+        video.isStreamedMarked = false;
+        video.isLiveMarked = false;
+        video.isTopChannelMarked = false;
+        video.isExploreTopicMarked = false;
+        video.categoryMarks = 0;
+    }
+
+    /**
+     * The whole row goes when VideoCategoryManager hides it (see isCategoryRowHidden): its cards are hidden ones then.
+     * Applied again with the filters (see refilter).
+     */
+    public synchronized void hideCategoryRowIfNeeded() {
+        mIsCategoryRowHidden = isCategoryRowHidden();
+
+        if (mVideos == null || mVideos.isEmpty() || !mIsCategoryRowHidden) {
+            return;
+        }
+
+        for (Video video : mVideos) {
+            if (video.videoId != null) {
+                mHiddenVideoCount++;
+            }
+        }
+
+        mVideos = new ArrayList<>();
+    }
+
+    /**
+     * The row is about a topic the categories hide, or they left it a single video or none (see VideoCategoryManager.isRowHidden).
+     * Its videos are the ones the service didn't leave out, as when the row is made.
+     */
+    private boolean isCategoryRowHidden() {
+        // No context before the app is initialized (GlobalPreferences)
+        if (mAllVideos == null || GlobalPreferences.context() == null) {
+            return false;
+        }
+
+        VideoCategoryManager manager = VideoCategoryManager.instance(GlobalPreferences.context());
+
+        if (!manager.isGroupEnabled(getType())) {
+            return false;
+        }
+
+        List<String> videoIds = new ArrayList<>();
+
+        for (Video video : mAllVideos) {
+            if (video.videoId != null && !isServiceHidden(video)) {
+                videoIds.add(video.videoId);
+            }
+        }
+
+        return manager.isRowHidden(getType(), mTopic, videoIds, mIsTopRow);
+    }
+
+    /**
+     * A filter of now hides the card (see isFiltered): it goes with the filters, not for good, and shows again when they change
+     * (see refilter). Not when no filter looks at the group (made of a list of cards).
+     */
+    public synchronized boolean isHiddenNow(Video video) {
+        return mAllVideos != null && video != null && !mDuplicates.contains(video) && isFiltered(video);
+    }
+
+    /**
+     * Some of its cards are hidden, of videos or not (e.g. the channels of Top channels you watch hidden with their row): they may
+     * show when the filters change (see refilter)
+     */
+    public synchronized boolean hasHiddenCards() {
+        return mAllVideos != null && mAllVideos.size() > (mVideos != null ? mVideos.size() : 0);
+    }
+
+    /**
+     * The row shows no video: its videos are hidden, by the filters or with the whole row (see isHiddenRow). It's kept, so it shows
+     * again when the filters change (see refilter).
+     */
+    public boolean showsNoVideo() {
+        return isEmpty() || hasOnlyHiddenVideos() || isHiddenRow();
+    }
+
+    /**
+     * The last refilter showed hidden cards again: the ones the service hid weren't looked up when the group was made (see
+     * HiddenVideoResolver.resolveShown)
+     */
+    public boolean isShownAgain() {
+        return mIsShownAgain;
+    }
+
+    private void initLookups() {
+        // No context before the app is initialized (GlobalPreferences)
+        if (GlobalPreferences.context() != null) {
+            mLookups = HiddenVideoResolver.getLookups(GlobalPreferences.context(), this);
+        }
+    }
+
+    /**
+     * The lookups the filters had when the group was made (see HiddenVideoResolver.getLookups), -1 when unknown
+     */
+    public int getLookups() {
+        return mLookups;
+    }
+
+    public void setLookups(int lookups) {
+        mLookups = lookups;
+    }
+
+    /**
+     * The first row of the section's load, which VideoCategoryManager lets keep a single video (see isCategoryRowHidden).
+     * Set before its videos.
+     */
+    public void setTopRow(boolean isTopRow) {
+        mIsTopRow = isTopRow;
+    }
+
+    /**
      * A row with nothing but the continuation button at its end is empty too: it isn't shown (see MultipleRowsFragment#update)
      */
     public boolean isEmpty() {
@@ -545,12 +850,13 @@ public class VideoGroup {
         return true;
     }
 
-    public void add(Video video) {
+    public synchronized void add(Video video) {
         // TODO: remove the hack someday.
         // Dirty hack for avoiding group duplication.
         // Duplicated items suddenly appeared in Home, Subscriptions and History.
         // See: VideoGroupObjectAdapter.mVideoItems
-        if (mVideos != null && mVideos.contains(video)) {
+        // A hidden one too: it's kept (see mAllVideos)
+        if (contains(video) || (mAllVideos != null && mAllVideos.contains(video))) {
             return;
         }
 
@@ -558,41 +864,141 @@ public class VideoGroup {
         add(size != -1 ? size : 0, video);
     }
 
-    public void add(int idx, Video video) {
+    public synchronized void add(int idx, Video video) {
         if (video == null || video.isEmpty()) {
             return;
         }
 
         addShortsDate(video);
 
-        if (isChannelBlocked(video) || isNotInterested(video) || isHiddenWithMenu(video) || isAiListed(video) || isHiddenCategory(video) || isOld(video) || isHiddenCollaboration(video)
-                || isHiddenWatchLater(video) || isHiddenShow(video) || isHiddenMembers(video) || isHiddenStreamed(video) || isHiddenTopChannel(video)
-                || isHiddenExploreTopic(video)
-                || hasHiddenKeyword(video) || isWatchedSuggestion(video) || isUnsubscribedChannel(video) || isHiddenChannelGroupChannel(video)
-                || isWatchedInChannelGroup(video) || isWatchedInAppHidden(video) || isHiddenOpened(video) || isDuplicate(video)) {
-            if (video.videoId != null) {
-                mHiddenVideoCount++;
-            }
+        // Group position in multi-grid fragments
+        video.groupPosition = mPosition;
+        // A hidden one too: it's asked again when the filters change (see refilter)
+        video.setGroup(this);
 
-            return;
-        }
+        // Before the filters, which read it: e.g. a card played to the end in the app that YouTube gives without its progress is a
+        // watched one, the same when the filters are applied again (see isWatchedSuggestion)
+        syncWithApp(video);
 
         if (mVideos == null) {
             mVideos = new ArrayList<>();
         }
 
-        // Group position in multi-grid fragments
-        video.groupPosition = mPosition;
-        video.setGroup(this);
+        if (mAllVideos != null) {
+            // In its place among the hidden ones: before the card it's added before
+            int allIdx = idx < mVideos.size() ? indexOfReference(mAllVideos, mVideos.get(idx)) : -1;
+            mAllVideos.add(allIdx != -1 ? allIdx : mAllVideos.size(), video);
+        }
 
+        boolean isFiltered = isFiltered(video);
+        // Not a hidden one: a row below may show it
+        boolean isDuplicate = !isFiltered && isDuplicate(video);
+
+        if (isFiltered || isDuplicate) {
+            if (video.videoId != null) {
+                mHiddenVideoCount++;
+            }
+
+            if (isDuplicate) {
+                mDuplicates.add(video);
+            }
+
+            return;
+        }
+
+        mVideos.add(idx, video);
+    }
+
+    /**
+     * A video watched here, on top of the account's History (see BrowsePresenter.appendLocalHistory)
+     */
+    public synchronized void addLocal(Video video) {
+        mLocalVideos.add(video);
+        add(0, video);
+    }
+
+    /**
+     * Watched here, not one of the account's (see addLocal): its media item is the one of where it was played from
+     */
+    public synchronized boolean isLocal(Video video) {
+        return mLocalVideos.contains(video);
+    }
+
+    /**
+     * Keep remote completion when an older local playback position exists.
+     */
+    private static void syncWithApp(Video video) {
         VideoStateService stateService = VideoStateService.instance(null);
-        // Keep remote completion when an older local playback position exists.
+
         if (stateService != null && video.percentWatched == -1) {
             State state = stateService.getByVideoId(video.videoId);
             video.sync(state);
         }
+    }
 
-        mVideos.add(idx, video);
+    /**
+     * Hidden by a filter of now. Not a duplicate: that's decided once, when it's added (see isDuplicate).
+     * Also marks the video, by the filters that mark instead of hiding.
+     */
+    private boolean isFiltered(Video video) {
+        return isServiceHidden(video) || isChannelBlocked(video) || isNotInterested(video) || isHiddenWithMenu(video) || isAiListed(video)
+                || isHiddenCategory(video) || isOld(video) || isHiddenDuration(video) || isHiddenViews(video) || isHiddenCollaboration(video)
+                || isHiddenWatchLater(video) || isHiddenShow(video) || isHiddenMembers(video) || isHiddenStreamed(video) || isHiddenTopChannel(video)
+                || isHiddenExploreTopic(video)
+                || hasHiddenKeyword(video) || isWatchedSuggestion(video) || isUnsubscribedChannel(video) || isHiddenChannelGroupChannel(video)
+                || isWatchedInChannelGroup(video) || isWatchedInAppHidden(video) || isWatchedShort(video) || isHiddenOpened(video)
+                || isOtherKind(video);
+    }
+
+    /**
+     * Only its shorts (true), only its other videos (false), or both (null, as at first), e.g. the Videos/Shorts toggle of a playlist
+     * (see ChannelUploadsPresenter.toggleKind). The ones of the other kind are hidden as by a filter, and show again when it changes:
+     * the group is to be filtered again then (see refilter). Told apart as everything tells them (see Video.isShorts,
+     * YouTubeHelper.isShort).
+     * @return it changed
+     */
+    public synchronized boolean setKind(@Nullable Boolean isShorts) {
+        if (Helpers.equals(mKind, isShorts)) {
+            return false;
+        }
+
+        mKind = isShorts;
+
+        return true;
+    }
+
+    /**
+     * Not of the kind the group shows (see setKind). A card without a video is of none: it stays.
+     */
+    private boolean isOtherKind(Video video) {
+        return mKind != null && video.videoId != null && video.isShorts != mKind;
+    }
+
+    /**
+     * Left out by the service's Hide content filters of now (e.g. Hide Shorts from Home), by what its row found it to be when it was
+     * made (see MediaItem.getContentFlags). The service left it out of the row already when it was made with the filter on: it's among
+     * the items kept for a change of the filters then (see MediaGroup.getAllMediaItems).
+     */
+    private boolean isServiceHidden(Video video) {
+        // No context before the app is initialized (GlobalPreferences)
+        if (video.mediaItem == null || video.mediaItem.getContentFlags() == 0 || GlobalPreferences.context() == null) {
+            return false;
+        }
+
+        return ContentFilter.isHidden(video.mediaItem, mMediaGroup != null ? mMediaGroup.getType() : getType());
+    }
+
+    /**
+     * The index of the object in the list, not of one that equals it
+     */
+    private static int indexOfReference(List<Video> videos, Video video) {
+        for (int i = 0; i < videos.size(); i++) {
+            if (videos.get(i) == video) {
+                return i;
+            }
+        }
+
+        return -1;
     }
 
     private boolean isChannelBlocked(Video video) {
@@ -612,11 +1018,13 @@ public class VideoGroup {
     /**
      * Marked "Not interested", or its channel "Don't recommend channel", in the app (see NotInterestedManager).
      * In the sections that offer them and in the player's suggestions, but not in the playlist that plays there.
+     * In all of Kids: YouTube doesn't always take a video out of its Recommended, and keeps it in the other sections.
      */
     public boolean isNotInterested(Video video) {
         int type = getType();
 
-        if (!Video.isHomeLikeType(type) && type != MediaGroup.TYPE_SHORTS && type != MediaGroup.TYPE_SUGGESTIONS) {
+        if (!Video.isHomeLikeType(type) && type != MediaGroup.TYPE_SHORTS && type != MediaGroup.TYPE_SUGGESTIONS
+                && type != MediaGroup.TYPE_KIDS_HOME) {
             return false;
         }
 
@@ -638,15 +1046,7 @@ public class VideoGroup {
 
         HiddenVideosData data = HiddenVideosData.instance(GlobalPreferences.context());
 
-        return !data.isEmpty() && data.isHidden(getHiddenVideosSection(), video.videoId);
-    }
-
-    /**
-     * Gone from the menu after it was added: marked "Not interested" or hidden with Hide. The other rows that have it let it go
-     * too (see VideoGroupObjectAdapter.removeNotInterested).
-     */
-    public boolean isRemovedWithMenu(Video video) {
-        return isNotInterested(video) || isHiddenWithMenu(video);
+        return !data.isEmpty() && data.isHidden(getHiddenVideosSection(video), video.videoId);
     }
 
     /**
@@ -661,8 +1061,9 @@ public class VideoGroup {
     /**
      * The section a video is hidden in with the context menu, its row of the Unhide section (see HiddenVideosData): the sidebar
      * section, all the subscription groups as one (their sections and their rows of Home), Subscriptions for its row of Home too,
-     * then search, the channel pages or the player's suggestions. MediaGroup.TYPE_UNDEFINED elsewhere (e.g. a playlist page), where
-     * nothing is hidden.
+     * then search or the player's suggestions. MediaGroup.TYPE_UNDEFINED elsewhere (e.g. a playlist page, a pinned playlist, a
+     * channel page), where nothing is hidden: the playlists keep the hidden videos, as SmartTube's Hide of Subscriptions left them,
+     * and so does a channel page (#178). A channel pinned to the sidebar and the Channels section are sections: they hide them.
      */
     public int getHiddenVideosSection() {
         if (isChannelGroup()) {
@@ -674,19 +1075,31 @@ public class VideoGroup {
         }
 
         if (getSection() != null) {
-            return getSection().getId();
+            return getSection().isPlaylist() ? MediaGroup.TYPE_UNDEFINED : getSection().getId();
         }
 
-        if (getType() == MediaGroup.TYPE_SUGGESTIONS) {
-            return MediaGroup.TYPE_SUGGESTIONS;
-        }
+        int sectionId = getFilterSectionId();
 
-        // Search, a channel page, otherwise none
-        return getFilterSectionId();
+        // Search or the player's suggestions, otherwise none. A channel page shows all of the channel's videos, as SmartTube's Hide
+        // of Subscriptions left them there.
+        return sectionId == MediaGroup.TYPE_CHANNEL ? MediaGroup.TYPE_UNDEFINED : sectionId;
     }
 
     /**
-     * Also marks the video when the marking is enabled instead of hiding. A channel card is only marked.
+     * The group's (see getHiddenVideosSection()), but none (MediaGroup.TYPE_UNDEFINED) for a video of the playlist playing in the
+     * player's suggestions (e.g. its playlist, its mix): left alone as on a playlist page, as the other filters leave it
+     * (see getFilterSectionId(Video))
+     */
+    public int getHiddenVideosSection(Video video) {
+        int sectionId = getHiddenVideosSection();
+
+        return sectionId == MediaGroup.TYPE_SUGGESTIONS && video != null && video.playlistId != null ? MediaGroup.TYPE_UNDEFINED : sectionId;
+    }
+
+    /**
+     * A video of a channel listed by AiSList, or one YouTube labels as made with AI (see AiLabelManager), in the sections each list
+     * applies to. Hidden when one of its lists hides there. Else it's marked for the surest list that marks: the blocklist, then
+     * YouTube's label, then the warnlist. A channel card is only marked, and only for AiSList: the label is a video's.
      */
     private boolean isAiListed(Video video) {
         boolean isChannel = isChannelCard(video);
@@ -698,32 +1111,53 @@ public class VideoGroup {
 
         int section = getAiSListSection();
         AiSListManager manager = AiSListManager.instance(GlobalPreferences.context());
+        boolean isAiSListEnabled = manager.isSectionEnabled(section);
+        boolean isLabelEnabled = !isChannel && manager.isLabelEnabled(section);
 
-        if (!manager.isSectionEnabled(section)) {
+        if (!isAiSListEnabled && !isLabelEnabled) {
             return false;
         }
 
-        if (video.channelHandle == null) {
-            // Most TV cards have only the channel name, a collaboration the names of its channels. The handles are looked up
-            // by a video before the group is created (see HiddenVideoResolver). A channel card has no video: its name was seen on one.
+        if (isAiSListEnabled && video.channelHandle == null) {
+            // Most TV cards have only the channel name, a collaboration the names of its channels. The handles are looked up by a video
+            // before the group is created (see HiddenVideoResolver), or after when that takes long: the filters are applied again then
+            // (see AiSListLookups). A channel card has no video: its name was seen on one.
             video.channelHandle = manager.getCachedHandle(AiSListManager.getLookupKey(video), section);
         }
 
-        if (video.channelHandle == null) {
-            return false;
-        }
-
         if (isChannel) {
-            video.aiMarkList = manager.getChannelMarkedList(video.channelHandle, section);
+            if (video.channelHandle != null) {
+                video.aiMarkList = manager.getChannelMarkedList(video.channelHandle, section);
+            }
+
             return false;
         }
 
-        if (manager.isHidden(video.channelHandle, section)) {
+        // The list of AiSList the channel is on (-1 without a handle), and YouTube's label of the video itself
+        int channelList = manager.getListedIn(video.channelHandle, section);
+        boolean isLabelled = isLabelEnabled && AiLabelManager.instance(GlobalPreferences.context()).isLabelled(video.videoId);
+
+        if (manager.isHiddenList(channelList, section)) {
             manager.onHidden(video);
             return true;
         }
 
-        video.aiMarkList = manager.getMarkedList(video.channelHandle, section);
+        // The channel is excluded from the hiding of YouTube's label (see FilterExclusionData): the video is marked instead
+        boolean isLabelHidden = isLabelled && manager.isHiddenList(AiSListFilterData.LIST_YOUTUBE_LABEL, section);
+        boolean isLabelExcluded = isLabelHidden && isExcludedChannel(FilterExclusionData.FILTER_AI_LABEL, video);
+
+        if (isLabelHidden && !isLabelExcluded) {
+            return true;
+        }
+
+        boolean isLabelMarked = isLabelExcluded || (isLabelled && manager.isMarkedList(AiSListFilterData.LIST_YOUTUBE_LABEL, section));
+
+        // A list of AiSList that doesn't hide its channel here marks it
+        if (isLabelMarked && channelList != AiSListFilterData.LIST_BLOCKLIST) {
+            video.aiMarkList = AiSListFilterData.LIST_YOUTUBE_LABEL;
+        } else {
+            video.aiMarkList = manager.isMarkedList(channelList, section) ? channelList : -1;
+        }
 
         return false;
     }
@@ -775,17 +1209,41 @@ public class VideoGroup {
     }
 
     /**
-     * A channel in a subscription group, in the areas picked for them (see ChannelGroupFilter). A channel card is left alone.
+     * A channel in a subscription group, in the areas picked for them, or a subscribed channel, in the areas picked for every
+     * subscribed channel (see ChannelGroupFilter). A channel card is left alone.
      */
     private boolean isHiddenChannelGroupChannel(Video video) {
         int area = getChannelGroupFilterArea();
+        int subscribedArea = getSubscribedFilterArea();
+        Context context = GlobalPreferences.context();
 
         // No context before the app is initialized (GlobalPreferences)
-        if (video.isChapter || video.videoId == null || area == -1 || GlobalPreferences.context() == null) {
+        if (video.isChapter || video.videoId == null || (area == -1 && subscribedArea == -1) || context == null) {
             return false;
         }
 
-        return ChannelGroupFilter.isHidden(GlobalPreferences.context(), area, video.channelId, video.getAuthor());
+        return (area != -1 && ChannelGroupFilter.isHidden(context, area, video.channelId, video.getAuthor()))
+                || (subscribedArea != -1 && ChannelGroupFilter.isSubscribedHidden(context, subscribedArea, video.channelId, video.getAuthor()));
+    }
+
+    /**
+     * Where the group is for the subscribed channels of ChannelGroupFilterData: the section, and of Home the rows YouTube recommends alone.
+     * None for Recently uploaded (the subscriptions' videos), Continue watching and Watch later (the user's own), for the rows added to
+     * Home, or out of the sections.
+     */
+    private int getSubscribedFilterArea() {
+        if (mAddedHomeRowType != -1 || getSection() == null) {
+            return -1;
+        }
+
+        int sectionId = getSection().getId();
+
+        if (sectionId == MediaGroup.TYPE_HOME && (mRowKind == MediaGroup.ROW_KIND_RECENTLY_UPLOADED
+                || mRowKind == MediaGroup.ROW_KIND_CONTINUE_WATCHING || mRowKind == MediaGroup.ROW_KIND_WATCH_LATER)) {
+            return -1;
+        }
+
+        return sectionId;
     }
 
     /**
@@ -805,13 +1263,15 @@ public class VideoGroup {
     }
 
     /**
-     * Watched, in the section of a subscription group or its row of Home, while the watched videos are hidden from the groups.
-     * Watched as YouTube's card has it or as the app played it (see VideoStateService). A live stream is left alone.
+     * Watched, in the section of a subscription group or its row of Home, while the watched videos are hidden from the groups
+     * (and the watched quick toggle isn't off). Watched as YouTube's card has it or as the app played it (see VideoStateService).
+     * A live stream is left alone.
      */
     private boolean isWatchedInChannelGroup(Video video) {
         // No context before the app is initialized (GlobalPreferences)
         if (video.isChapter || video.videoId == null || video.isLive || !isChannelGroup() || GlobalPreferences.context() == null
-                || !ChannelGroupFilterData.instance(GlobalPreferences.context()).isWatchedHidden()) {
+                || !ChannelGroupFilterData.instance(GlobalPreferences.context()).isWatchedHidden()
+                || MediaServiceData.instance().isWatchedQuickToggleShowing()) {
             return false;
         }
 
@@ -833,7 +1293,8 @@ public class VideoGroup {
 
     /**
      * Hide watched from Home or Subscriptions is on for the group, as MediaServiceCore applies it (see MediaGroupOptions): by the
-     * group's type, so the Subscriptions row added to Home goes by Subscriptions'
+     * group's type, so the Subscriptions row added to Home goes by Subscriptions'. Not while the watched quick toggle is off
+     * (see MediaServiceData.isContentHidden).
      */
     private boolean isWatchedHidden() {
         switch (getType()) {
@@ -848,35 +1309,60 @@ public class VideoGroup {
 
     /**
      * Has progress on it, however little, as YouTube's card has it or as the app played it (see VideoStateService), while the
-     * opened videos are hidden (see OpenedVideosData). Only in the feeds (see isOpenedVideoSection). A live stream is left alone.
+     * opened videos are hidden (see OpenedVideosData) and the watched quick toggle isn't off. Only in the feeds
+     * (see isOpenedVideoSection). A live stream is left alone.
      */
     private boolean isHiddenOpened(Video video) {
         // No context before the app is initialized (GlobalPreferences)
         if (video.isChapter || video.videoId == null || video.isLive || GlobalPreferences.context() == null
-                || !OpenedVideosData.instance(GlobalPreferences.context()).isHidden() || !isOpenedVideoSection()) {
+                || !OpenedVideosData.instance(GlobalPreferences.context()).isHidden() || !isOpenedVideoSection()
+                || MediaServiceData.instance().isWatchedQuickToggleShowing()) {
             return false;
         }
 
+        return hasProgress(video);
+    }
+
+    /**
+     * Has progress on it, however little, in the Shorts section while Hide watched videos from Shorts is on (and the watched quick
+     * toggle isn't off, see MediaServiceData.isContentHidden). Not past 80% as in Home and Subscriptions: YouTube's tiles of shorts
+     * have no progress, and a looped short is saved wherever its loop was when it was left (see VideoStateController.savePosition).
+     */
+    private boolean isWatchedShort(Video video) {
+        if (video.isChapter || video.videoId == null || video.isLive || getType() != MediaGroup.TYPE_SHORTS
+                || !MediaServiceData.instance().isContentHidden(MediaServiceData.CONTENT_WATCHED_SHORTS)) {
+            return false;
+        }
+
+        return hasProgress(video);
+    }
+
+    /**
+     * Progress, however little, as YouTube's card has it or as the app played it (see VideoStateService)
+     */
+    private static boolean hasProgress(Video video) {
         State state = getStateInApp(video);
 
         return video.percentWatched > 0 || (state != null && state.positionMs > 0);
     }
 
-    /**
-     * The feeds: Home and the sections like it, Subscriptions, Channels, the subscription groups and Notifications, then search
-     * and the channel pages. Not History, Watch later, the playlists, My videos or the player's suggestions.
-     */
     private boolean isOpenedVideoSection() {
-        switch (getAiSListSection()) {
+        return isOpenedVideoSection(getAiSListSection(), getType());
+    }
+
+    /**
+     * The feeds: Home and the sections like it, Subscriptions, the subscription groups and Notifications. Not search, Channels,
+     * the channel pages, History, Watch later, the playlists, My videos or the player's suggestions.
+     * @param aiSListSection the section AiSListManager knows the group by (see getAiSListSection)
+     */
+    public static boolean isOpenedVideoSection(int aiSListSection, int groupType) {
+        switch (aiSListSection) {
             case AiSListFilterData.SECTION_HOME:
-            case AiSListFilterData.SECTION_SEARCH:
             case AiSListFilterData.SECTION_SUBSCRIPTIONS:
-            case AiSListFilterData.SECTION_CHANNELS:
             case AiSListFilterData.SECTION_CHANNEL_GROUPS:
-            case AiSListManager.SECTION_CHANNEL_PAGE:
                 return true;
             default:
-                return getType() == MediaGroup.TYPE_NOTIFICATIONS;
+                return groupType == MediaGroup.TYPE_NOTIFICATIONS;
         }
     }
 
@@ -912,7 +1398,8 @@ public class VideoGroup {
     }
 
     /**
-     * Older than the period of the Hide content setting, only in the sections picked there
+     * Older than the period of the Hide content setting, only in the sections picked there. A row added to Home goes by the section
+     * it comes from, and the subscription groups are one (see getFilterSectionId).
      */
     private boolean isOld(Video video) {
         // No context before the app is initialized (GlobalPreferences)
@@ -920,7 +1407,44 @@ public class VideoGroup {
             return false;
         }
 
-        return OldVideoFilter.isHidden(GlobalPreferences.context(), getSection().getId(), video.getSecondTitle());
+        return OldVideoFilter.isHidden(GlobalPreferences.context(), getFilterSectionId(), video.getSecondTitle());
+    }
+
+    /**
+     * Shorter or longer than the durations of the Hide content setting, only in the sections picked there, as isOld. Only a regular
+     * video (see isRangeFiltered). Shown when its channel is excluded from the hiding: it's not marked, its duration is on the card.
+     */
+    private boolean isHiddenDuration(Video video) {
+        if (!isRangeFiltered(video)) {
+            return false;
+        }
+
+        return DurationFilter.isHidden(GlobalPreferences.context(), getFilterSectionId(), video.getDurationMs())
+                && !isExcludedChannel(FilterExclusionData.FILTER_DURATION, video);
+    }
+
+    /**
+     * Fewer or more views than the counts of the Hide content setting, only in the sections picked there, as isOld. Only a regular
+     * video (see isRangeFiltered). Shown when its channel is excluded from the hiding: it's not marked, its views are on the card.
+     */
+    private boolean isHiddenViews(Video video) {
+        if (!isRangeFiltered(video)) {
+            return false;
+        }
+
+        return ViewsFilter.isHidden(GlobalPreferences.context(), getFilterSectionId(), video.getSecondTitle())
+                && !isExcludedChannel(FilterExclusionData.FILTER_VIEWS, video);
+    }
+
+    /**
+     * A regular video of a browse section, for the duration and views filters. Not one live (its count is of viewers) or to come,
+     * a short (the shelves of shorts have neither), a mix, or a card of something else (see isHideableCard). Search, channel pages
+     * and the player's suggestions aren't filtered, as by isOld.
+     */
+    private boolean isRangeFiltered(Video video) {
+        // No context before the app is initialized (GlobalPreferences)
+        return isHideableCard(video) && !video.isLive && !video.isUpcoming && !video.isShorts && !video.isMix()
+                && getSection() != null && GlobalPreferences.context() != null;
     }
 
     /**
@@ -943,7 +1467,7 @@ public class VideoGroup {
      * Also marks the video when the setting marks instead of hiding, or a channel of it is excluded from the hiding. The names are looked up before the group is created (see HiddenVideoResolver).
      */
     private boolean isHiddenCollaboration(Video video) {
-        int sectionId = getFilterSectionId();
+        int sectionId = getFilterSectionId(video);
 
         // No context before the app is initialized (GlobalPreferences)
         if (video.isChapter || video.videoId == null || sectionId == -1 || GlobalPreferences.context() == null) {
@@ -974,7 +1498,7 @@ public class VideoGroup {
     /**
      * In the account's Watch later, only in the sections picked in the Watch later setting.
      * Also marks the video when the setting marks instead of hiding, or its channel is excluded from the hiding. The list is read before the group is created (see HiddenVideoResolver).
-     * The card follows the changes made after (see syncWatchLater).
+     * The card follows the changes made after (see refilter and WatchLaterManager.OnChanged).
      */
     private boolean isHiddenWatchLater(Video video) {
         if (!isWatchLaterCard(video) || !WatchLaterManager.instance(GlobalPreferences.context()).contains(video.videoId)) {
@@ -991,39 +1515,14 @@ public class VideoGroup {
     }
 
     /**
-     * Watch later changed after the card was added (see WatchLaterManager.OnChanged): the card follows it as a new one would
-     * (see isHiddenWatchLater). One hidden already doesn't come back.
-     *
-     * @param isInWatchLater the video is in Watch later now
-     * @return {@link #WATCH_LATER_HIDDEN} when the card goes, {@link #WATCH_LATER_MARK_CHANGED} when it's marked or its mark is
-     * taken off, otherwise {@link #WATCH_LATER_UNCHANGED}
-     */
-    public int syncWatchLater(Video video, boolean isInWatchLater) {
-        if (!isWatchLaterCard(video)) {
-            return WATCH_LATER_UNCHANGED;
-        }
-
-        if (isInWatchLater && isHiddenInWatchLater(video)) {
-            return WATCH_LATER_HIDDEN;
-        }
-
-        if (video.isInWatchLater == isInWatchLater) {
-            return WATCH_LATER_UNCHANGED;
-        }
-
-        video.isInWatchLater = isInWatchLater;
-
-        return WATCH_LATER_MARK_CHANGED;
-    }
-
-    /**
-     * Watch later marks or hides the card: a video, in a section picked in the Watch later setting, not in the playlist itself
+     * Watch later marks or hides the card: a video, in a section picked in the Watch later setting, not in the playlist itself.
+     * Not a playlist card (e.g. a mix), whose video id is its first video's (see isHideableCard).
      */
     private boolean isWatchLaterCard(Video video) {
-        int sectionId = getFilterSectionId();
+        int sectionId = getFilterSectionId(video);
 
         // No context before the app is initialized (GlobalPreferences)
-        if (video.isChapter || video.videoId == null || sectionId == -1 || GlobalPreferences.context() == null) {
+        if (!isHideableCard(video) || sectionId == -1 || GlobalPreferences.context() == null) {
             return false;
         }
 
@@ -1038,7 +1537,7 @@ public class VideoGroup {
      * Hidden rather than marked, when it's in Watch later
      */
     private boolean isHiddenInWatchLater(Video video) {
-        return WatchLaterManager.instance(GlobalPreferences.context()).isHidden(getFilterSectionId())
+        return WatchLaterManager.instance(GlobalPreferences.context()).isHidden(getFilterSectionId(video))
                 && !isExcludedChannel(FilterExclusionData.FILTER_WATCH_LATER, video);
     }
 
@@ -1046,7 +1545,7 @@ public class VideoGroup {
      * A show (podcast), only in the sections picked in the Shows setting. Also marks the show when the setting marks instead of hiding.
      */
     private boolean isHiddenShow(Video video) {
-        int sectionId = getFilterSectionId();
+        int sectionId = getFilterSectionId(video);
 
         // No context before the app is initialized (GlobalPreferences)
         if (!video.isShow || sectionId == -1 || GlobalPreferences.context() == null) {
@@ -1070,7 +1569,8 @@ public class VideoGroup {
 
     /**
      * A video only the channel's members watch (see Video.membersLabel), hidden by default. Unlike the other filters, also where no
-     * section is (-1, e.g. the player's suggestions): a hidden one is never played next (see MembersData.isHidingEnabledIn).
+     * section is (-1, e.g. a playlist page) and in all of the player's suggestions, whatever the sections picked: a hidden one is never
+     * played next (see MembersData.isHidingEnabledIn).
      * Also marks the video when the setting marks instead of hiding. Each one is remembered, hidden or not, for the next video of
      * autoplay, whose card doesn't say it (see MembersVideos).
      */
@@ -1100,7 +1600,7 @@ public class VideoGroup {
      * is created (see StreamedManager). A stream to come is left alone.
      */
     private boolean isHiddenStreamed(Video video) {
-        int sectionId = getFilterSectionId();
+        int sectionId = getFilterSectionId(video);
 
         // No context before the app is initialized (GlobalPreferences)
         if (video.isChapter || video.videoId == null || video.isUpcoming || sectionId == -1 || GlobalPreferences.context() == null) {
@@ -1161,11 +1661,12 @@ public class VideoGroup {
     }
 
     /**
-     * A row of channels (e.g. Top channels you watch) or of topics (e.g. Explore more topics) that its setting hides.
-     * It isn't shown or continued.
+     * A row of channels (e.g. Top channels you watch) or of topics (e.g. Explore more topics) that its setting hides, or a row the
+     * categories hide (see hideCategoryRowIfNeeded). It isn't shown or continued.
      */
     public boolean isHiddenRow() {
-        return getTopChannelsMode() == SectionFilterData.MODE_HIDE || getExploreTopicsMode() == SectionFilterData.MODE_HIDE;
+        return getTopChannelsMode() == SectionFilterData.MODE_HIDE || getExploreTopicsMode() == SectionFilterData.MODE_HIDE
+                || mIsCategoryRowHidden;
     }
 
     /**
@@ -1182,7 +1683,7 @@ public class VideoGroup {
     }
 
     /**
-     * The mode of the Top channels you watch setting for the row. Shown unless it's a row of channels of a section picked in the setting.
+     * The mode of the Top channels you watch setting for the row: the one picked for its section. Shown unless it's a row of channels.
      */
     private int getTopChannelsMode() {
         // No context before the app is initialized (GlobalPreferences)
@@ -1190,9 +1691,7 @@ public class VideoGroup {
             return SectionFilterData.MODE_SHOW;
         }
 
-        TopChannelsData data = TopChannelsData.instance(GlobalPreferences.context());
-
-        return data.isSectionEnabled(getSection().getId()) ? data.getMode() : SectionFilterData.MODE_SHOW;
+        return TopChannelsData.instance(GlobalPreferences.context()).getMode(getSection().getId());
     }
 
     /**
@@ -1209,7 +1708,7 @@ public class VideoGroup {
     }
 
     /**
-     * The mode of the Explore more topics setting for the row. Shown unless it's a row of topics of a section picked in the setting.
+     * The mode of the Explore more topics setting for the row: the one picked for its section. Shown unless it's a row of topics.
      */
     private int getExploreTopicsMode() {
         // No context before the app is initialized (GlobalPreferences)
@@ -1217,9 +1716,7 @@ public class VideoGroup {
             return SectionFilterData.MODE_SHOW;
         }
 
-        ExploreTopicsData data = ExploreTopicsData.instance(GlobalPreferences.context());
-
-        return data.isSectionEnabled(getSection().getId()) ? data.getMode() : SectionFilterData.MODE_SHOW;
+        return ExploreTopicsData.instance(GlobalPreferences.context()).getMode(getSection().getId());
     }
 
     /**
@@ -1237,8 +1734,8 @@ public class VideoGroup {
             return false;
         }
 
-        // DeArrow might have replaced the title already
-        return data.isHidden(video.title) || data.isHidden(video.deArrowTitle);
+        // DeArrow or Unlocalized titles might have replaced the title already
+        return data.isHidden(video.title) || data.isHidden(video.deArrowTitle) || data.isHidden(video.unlocalizedTitle);
     }
 
     public int getAiSListSection() {
@@ -1246,8 +1743,9 @@ public class VideoGroup {
     }
 
     /**
-     * The section AiSListManager knows a group by. The feed of a subscription group has no type: in its own section it's one of
-     * its own, as a row added to Home (see HomeRowsData) it's Home's.
+     * The section AiSListManager knows a group by. A row added to Home (see HomeRowsData) goes by the section it comes from, as
+     * that section's own feed does: the Subscriptions row by its type, Subscriptions. The feed of a subscription group has no type:
+     * in its own section and as a row of Home, it's the subscription groups'. (A channel's row has the type of its uploads.)
      * @param section the sidebar section of the group or null (e.g. search, a channel)
      */
     public static int getAiSListSection(int groupType, BrowseSection section, String groupChannelId) {
@@ -1256,35 +1754,64 @@ public class VideoGroup {
         }
 
         if (groupType == MediaGroup.TYPE_UNDEFINED && section != null && section.getId() == MediaGroup.TYPE_HOME) {
-            return AiSListFilterData.SECTION_HOME;
+            return AiSListFilterData.SECTION_CHANNEL_GROUPS;
         }
 
         return AiSListManager.getSection(groupType, section != null, groupChannelId);
     }
 
     /**
-     * The section id the Collaborations, Watch later and Shows settings know the group by (see getFilterSectionId(BrowseSection, int))
+     * The section id the Collaborations, Watch later, Shows, Members and Streamed settings know the group by
+     * (see getFilterSectionId(BrowseSection, int))
      */
     public int getFilterSectionId() {
         return getFilterSectionId(getSection(), getAiSListSection());
     }
 
     /**
-     * The section id the Collaborations, Watch later and Shows settings know a group by (see SectionFilterData):
+     * The section id of the card for the Collaborations, Watch later, Shows and Streamed settings: the group's
+     * (see getFilterSectionId()), but none (-1) for a video of the playlist playing in the player's suggestions (e.g. its playlist,
+     * its mix), left alone as on a playlist page and as Not interested leaves it (see isNotInterested)
+     */
+    private int getFilterSectionId(Video video) {
+        int sectionId = getFilterSectionId();
+
+        return sectionId == MediaGroup.TYPE_SUGGESTIONS && video.playlistId != null && isHideableCard(video) ? -1 : sectionId;
+    }
+
+    /**
+     * The section id the Collaborations, Watch later, Shows, Members and Streamed settings know a group by (see SectionFilterData):
      * its sidebar section (SectionFilterData.SECTION_CHANNEL_GROUPS for the one of a subscription group), MediaGroup.TYPE_SEARCH
-     * in search or MediaGroup.TYPE_CHANNEL on a channel page, otherwise -1 (e.g. a playlist page or the player's suggestions)
-     * @param aiSListSection the section AiSListManager finds for the group, only needed without a sidebar section
+     * in search, MediaGroup.TYPE_CHANNEL on a channel page or MediaGroup.TYPE_SUGGESTIONS in the player's suggestions, otherwise -1
+     * (e.g. a playlist page). A row added to Home goes by the section it comes from, as AiSList finds it (see getAiSListSection):
+     * the Subscriptions row by Subscriptions, the row of a subscription group by the subscription groups.
+     * @param aiSListSection the section AiSListManager finds for the group
      */
     public static int getFilterSectionId(BrowseSection section, int aiSListSection) {
+        if (section != null && !section.isChannelGroup() && section.getId() == MediaGroup.TYPE_HOME) {
+            if (aiSListSection == AiSListFilterData.SECTION_SUBSCRIPTIONS) {
+                return MediaGroup.TYPE_SUBSCRIPTIONS;
+            }
+
+            if (aiSListSection == AiSListFilterData.SECTION_CHANNEL_GROUPS) {
+                return SectionFilterData.SECTION_CHANNEL_GROUPS;
+            }
+        }
+
         if (section != null) {
             return section.isChannelGroup() ? SectionFilterData.SECTION_CHANNEL_GROUPS : section.getId();
         }
 
-        if (aiSListSection == AiSListFilterData.SECTION_SEARCH) {
-            return MediaGroup.TYPE_SEARCH;
+        switch (aiSListSection) {
+            case AiSListFilterData.SECTION_SEARCH:
+                return MediaGroup.TYPE_SEARCH;
+            case AiSListManager.SECTION_CHANNEL_PAGE:
+                return MediaGroup.TYPE_CHANNEL;
+            case AiSListFilterData.SECTION_SUGGESTIONS:
+                return MediaGroup.TYPE_SUGGESTIONS;
+            default:
+                return -1;
         }
-
-        return aiSListSection == AiSListManager.SECTION_CHANNEL_PAGE ? MediaGroup.TYPE_CHANNEL : -1;
     }
 
     /**
@@ -1300,6 +1827,10 @@ public class VideoGroup {
         return true;
     }
 
+    /**
+     * Watched past 95% (or at Video.MIN_WATCHED_PERCENT), in the top row of Home or among the player's suggestions, while Hide watched
+     * videos from Home is on. Not while the watched quick toggle is off (see MediaServiceData.isContentHidden).
+     */
     private boolean isWatchedSuggestion(Video video) {
         if (video == null) {
             return false;
@@ -1312,6 +1843,10 @@ public class VideoGroup {
         }
 
         if (type == MediaGroup.TYPE_HOME && getPosition() > 0) {
+            return false;
+        }
+
+        if (!MediaServiceData.instance().isContentHidden(MediaServiceData.CONTENT_WATCHED_HOME)) {
             return false;
         }
 

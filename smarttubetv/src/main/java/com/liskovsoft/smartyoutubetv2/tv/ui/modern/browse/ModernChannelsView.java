@@ -6,11 +6,9 @@ import android.os.Handler;
 import android.os.Looper;
 import android.text.TextUtils;
 import android.view.View;
-import android.widget.TextView;
 
 import androidx.annotation.Nullable;
 import androidx.leanback.widget.BaseGridView;
-import androidx.leanback.widget.ClassPresenterSelector;
 import androidx.leanback.widget.ItemBridgeAdapter;
 import androidx.leanback.widget.OnChildViewHolderSelectedListener;
 import androidx.leanback.widget.PresenterSelector;
@@ -21,14 +19,14 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.interfaces.VideoGroupPresenter;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
-import com.liskovsoft.smartyoutubetv2.common.utils.SimpleEditDialog;
-import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.adapter.HeaderVideoGroupObjectAdapter;
 import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
 
 /**
  * Channels: subscribed channels on the start side, uploads of the selected channel on the end side.<br/>
- * Groups of the first column are the channels, groups of the second one the uploads.
+ * Groups of the first column are the channels, groups of the second one the uploads.<br/>
+ * UI setting: the mic and the search box of the top bar filter the channels by name, like the field of the classic look (see
+ * ModernBrowseFragment.isChannelsSearch).
  */
 @SuppressLint("ViewConstructor") // created from code with its presenter, never inflated from a layout
 public class ModernChannelsView extends ModernSideListView {
@@ -40,8 +38,7 @@ public class ModernChannelsView extends ModernSideListView {
     private static final long SELECT_DELAY_MS = 300;
     private final VideoGroupPresenter mPresenter;
     private final VerticalGridView mList;
-    private final ChannelsAdapter mChannels;
-    private final Object mFilterHeader = new Object();
+    private final HeaderVideoGroupObjectAdapter mChannels;
     private String mFilter;
     private final Handler mHandler = new Handler(Looper.getMainLooper());
     private Video mSelectedChannel;
@@ -54,10 +51,7 @@ public class ModernChannelsView extends ModernSideListView {
         super(context, title, presenter, cardPresenter);
         mPresenter = presenter;
 
-        ClassPresenterSelector presenters = new ClassPresenterSelector();
-        presenters.addClassPresenter(Video.class, new ModernChannelItemPresenter());
-        presenters.addClassPresenter(Object.class, new ModernChannelItemPresenter.IconItemPresenter(R.drawable.modern_ic_search));
-        mChannels = new ChannelsAdapter(presenters);
+        mChannels = new HeaderVideoGroupObjectAdapter(new ModernChannelItemPresenter());
         mList = new VerticalGridView(context);
         mList.setNumColumns(1);
         mList.setVerticalScrollBarEnabled(false);
@@ -68,13 +62,6 @@ public class ModernChannelsView extends ModernSideListView {
         bridge.setAdapterListener(new ItemBridgeAdapter.AdapterListener() {
             @Override
             public void onBind(ItemBridgeAdapter.ViewHolder viewHolder) {
-                if (!(viewHolder.getItem() instanceof Video)) {
-                    viewHolder.itemView.setOnClickListener(v -> showFilterDialog());
-                    ((TextView) viewHolder.itemView.findViewById(R.id.modern_subs_name)).setText(
-                            TextUtils.isEmpty(mFilter) ? getContext().getString(R.string.lb_search_bar_hint) : mFilter);
-                    return;
-                }
-
                 Video channel = (Video) viewHolder.getItem();
                 View view = viewHolder.itemView;
                 view.setActivated(isSame(channel, mShownChannel));
@@ -128,20 +115,12 @@ public class ModernChannelsView extends ModernSideListView {
         boolean first = isEmpty();
         mChannels.add(group);
 
-        if (first && mChannels.getHeader() == null && MainUIData.instance(getContext()).isChannelsFilterEnabled()) {
-            // UI setting: field that filters the channels by name, like the classic look
-            mChannels.showHeader(mFilterHeader);
-        }
-
         restorePosition();
 
         if (first) {
             showColumn();
             // The uploads of the first channel, like the classic look
-            mSelectedChannel = channelAt(Math.max(mList.getSelectedPosition(), firstChannelIndex()));
-            if (mList.getSelectedPosition() < firstChannelIndex()) {
-                mList.setSelectedPosition(firstChannelIndex());
-            }
+            mSelectedChannel = channelAt(Math.max(mList.getSelectedPosition(), 0));
             mHandler.post(mLoadSelected);
         }
     }
@@ -271,17 +250,28 @@ public class ModernChannelsView extends ModernSideListView {
         return item instanceof Video ? (Video) item : null;
     }
 
-    private int firstChannelIndex() {
-        return mChannels.getHeader() != null ? 1 : 0;
+    /**
+     * The text the channels are filtered by, null or empty while they're all shown
+     */
+    @Nullable
+    public String getFilter() {
+        return mFilter;
     }
 
-    private void showFilterDialog() {
-        SimpleEditDialog.showSearch(getContext(), getContext().getString(R.string.lb_search_bar_hint), mFilter, text -> {
-            mFilter = text;
-            mChannels.filter(text);
-            mChannels.refresh(); // the filter row shows the text
-            return true;
-        });
+    /**
+     * Only the channels whose name has the text (empty: all of them). The first of them is selected and its uploads load, as the
+     * first channel's do: the list takes the focus on it.
+     */
+    public void setFilter(@Nullable String text) {
+        mFilter = text;
+        mChannels.filter(text);
+
+        if (mChannels.size() > 0) {
+            mList.setSelectedPosition(0);
+            mSelectedChannel = channelAt(0);
+            mHandler.removeCallbacks(mLoadSelected);
+            mHandler.postDelayed(mLoadSelected, SELECT_DELAY_MS);
+        }
     }
 
     private void setShownChannel(Video channel) {
@@ -298,23 +288,5 @@ public class ModernChannelsView extends ModernSideListView {
 
     private static boolean isSame(Video first, Video second) {
         return first != null && second != null && first.equals(second);
-    }
-
-    /**
-     * The filter row is added (and its text changed) with a notification, unlike the base adapter.
-     */
-    private static final class ChannelsAdapter extends HeaderVideoGroupObjectAdapter {
-        ChannelsAdapter(PresenterSelector presenter) {
-            super(presenter);
-        }
-
-        void showHeader(Object header) {
-            setHeader(header);
-            notifyChanged();
-        }
-
-        void refresh() {
-            notifyChanged();
-        }
     }
 }

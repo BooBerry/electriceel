@@ -69,7 +69,9 @@ public class ModernShortsOverlay extends FrameLayout {
     public ModernShortsOverlay(Context context, @Nullable AttributeSet attrs) {
         super(context, attrs);
         setWillNotDraw(false);
-        mBackgroundPaint.setColor(ModernColorScheme.background(context));
+        mBackgroundPaint.setColor(ModernColorScheme.isLight(context)
+                ? ContextCompat.getColor(context, R.color.modern_bg)
+                : ModernColorScheme.background(context));
         mTrackPaint.setColor(ContextCompat.getColor(context, R.color.modern_white_30));
         mProgressPaint.setColor(ModernColorScheme.accent(context));
     }

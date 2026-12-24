@@ -2,8 +2,12 @@ package com.liskovsoft.smartyoutubetv2.tv.util;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
+import android.graphics.Bitmap;
 import android.graphics.ColorMatrix;
 import android.graphics.ColorMatrixColorFilter;
+import android.graphics.drawable.BitmapDrawable;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.TransitionDrawable;
 import android.os.Build.VERSION;
 import android.text.Layout;
 import android.text.TextUtils.TruncateAt;
@@ -15,6 +19,7 @@ import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.leanback.widget.BaseGridView;
 import androidx.leanback.widget.FocusHighlight;
@@ -202,6 +207,38 @@ public class ViewUtil {
                 gridView.post(() -> gridView.setExtraLayoutSpace(extraSpace));
             }
         });
+    }
+
+    /**
+     * A copy of the image the view shows, or null when it shows none: to show till a new one is in (a load's placeholder). Not the
+     * image itself: its bitmap goes back to Glide's pool when the new load starts.
+     */
+    @Nullable
+    public static Drawable copyOfImage(ImageView view) {
+        Drawable shown = view.getDrawable();
+
+        // A cross-faded one (e.g. a modern card's thumbnail): the image is its top layer. Its own copy would share the bitmap.
+        while (shown instanceof TransitionDrawable && ((TransitionDrawable) shown).getNumberOfLayers() > 0) {
+            TransitionDrawable transition = (TransitionDrawable) shown;
+            shown = transition.getDrawable(transition.getNumberOfLayers() - 1);
+        }
+
+        if (shown instanceof BitmapDrawable) {
+            Bitmap bitmap = ((BitmapDrawable) shown).getBitmap();
+
+            if (bitmap == null || bitmap.isRecycled()) {
+                return null;
+            }
+
+            Bitmap.Config config = bitmap.getConfig() != null ? bitmap.getConfig() : Bitmap.Config.ARGB_8888;
+            Bitmap copy = bitmap.copy(config, false);
+
+            return copy != null ? new BitmapDrawable(view.getResources(), copy) : null;
+        }
+
+        Drawable.ConstantState state = shown != null ? shown.getConstantState() : null;
+
+        return state != null ? state.newDrawable(view.getResources()) : null;
     }
 
     public static RequestOptions glideOptions() {

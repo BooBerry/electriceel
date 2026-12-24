@@ -28,10 +28,12 @@ import androidx.leanback.widget.VerticalGridView;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.VideoLoaderController;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.VideoMenuPresenter;
-import com.liskovsoft.smartyoutubetv2.common.misc.FormatInfoPrefetcher;
 import com.liskovsoft.smartyoutubetv2.common.misc.Skins;
+import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
+import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.CardHold;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.base.LongClickPresenter;
@@ -67,6 +69,16 @@ public class ModernPlaybackFragment extends PlaybackFragment {
      */
     private boolean mFocusPlayOnShow;
     private final Runnable mEndFocusPlayOnShow = () -> mFocusPlayOnShow = false;
+    /**
+     * Play/pause is still to get the focus (see postFocusPlayPause)
+     */
+    private boolean mIsFocusPlayPending;
+    private final Runnable mFocusPlayPending = this::onFocusPlayPending;
+    /**
+     * After the Short's first frame, once its start is likely over: a start going on isn't fetched ahead of (see
+     * VideoLoaderController#prefetchFocused)
+     */
+    private final Runnable mPrefetchNextShort = this::prefetchNextShort;
     private final ViewTreeObserver.OnGlobalFocusChangeListener mFocusChanged = this::onFocusChanged;
 
     @Override
@@ -146,13 +158,13 @@ public class ModernPlaybackFragment extends PlaybackFragment {
         boolean wasVisible = isControlsOverlayVisible();
         super.showControlsOverlay(runAnimation);
 
-        // Like the reference, the controls always appear with the focus on play/pause
-        // (after the key that showed them has been handled)
+        // Like the reference, the controls appear with the focus on play/pause (after the key that showed them has been
+        // handled, see postFocusPlayPause). Up is the exception: it goes to the progress bar (see dispatchNavigationKey)
         if (!wasVisible && !mIsShortsMode && getView() != null) {
             mFocusPlayOnShow = true;
             getView().removeCallbacks(mEndFocusPlayOnShow);
             getView().postDelayed(mEndFocusPlayOnShow, FOCUS_PLAY_ON_SHOW_MS);
-            getView().post(this::focusPlayPause);
+            postFocusPlayPause();
         }
     }
 
@@ -161,16 +173,85 @@ public class ModernPlaybackFragment extends PlaybackFragment {
 
         if (onProgress && mFocusPlayOnShow) {
             mFocusPlayOnShow = false;
-            newFocus.post(this::focusPlayPause);
+            postFocusPlayPause();
             return;
         }
     }
 
+    /**
+     * Play/pause gets the focus a frame later, but never between the press and the release of a key: a press goes to the view
+     * that has the focus, and its release clicks that view only if it still has it. So the move comes before the next press, even
+     * one quicker than the first frame of the controls (else the OK that pauses after the one that showed them went to the
+     * progress bar, and lost its release to the move), and waits for the release of a press it would break (the OK that shows the
+     * controls and pauses: the progress bar pauses on its release). See dispatchNavigationKey and settleFocusPlayPause.
+     */
+    private void postFocusPlayPause() {
+        View root = getView();
+
+        if (root == null) {
+            return;
+        }
+
+        mIsFocusPlayPending = true;
+        root.removeCallbacks(mFocusPlayPending);
+        root.post(mFocusPlayPending);
+    }
+
+    private void onFocusPlayPending() {
+        View focus = getView() != null ? getView().findFocus() : null;
+
+        // A press of OK goes on: its release clicks this view first, then play/pause gets the focus (see settleFocusPlayPause)
+        if (focus != null && focus.isPressed()) {
+            return;
+        }
+
+        settleFocusPlayPause();
+    }
+
+    /**
+     * Play/pause gets the focus it's still to get (see postFocusPlayPause). Also after the release of every key, once the screen
+     * has handled it (see ModernPlaybackActivity#dispatchKeyEvent).
+     */
+    public void settleFocusPlayPause() {
+        if (!mIsFocusPlayPending) {
+            return;
+        }
+
+        mIsFocusPlayPending = false;
+
+        if (getView() != null) {
+            getView().removeCallbacks(mFocusPlayPending);
+        }
+
+        focusPlayPause();
+    }
+
     private void focusPlayPause() {
+        // Hidden meanwhile: the progress bar keeps the focus, as always while they're hidden (see focusProgress)
+        if (!isControlsOverlayVisible() || isSuggestionsShown()) {
+            return;
+        }
+
         View playPause = findPlayPause(getView());
 
         if (playPause != null) {
             playPause.requestFocus();
+        }
+    }
+
+    /**
+     * Right away, before the controls are drawn: while they're hidden the progress bar usually has the focus already (the row
+     * presenter gives it back when they fade out, see PlaybackTransportRowPresenter#onReappear), so nothing moves.
+     */
+    private void focusProgress() {
+        if (isSuggestionsShown()) {
+            return;
+        }
+
+        View progress = getView() != null ? getView().findViewById(R.id.playback_progress) : null;
+
+        if (progress != null && !progress.hasFocus()) {
+            progress.requestFocus();
         }
     }
 
@@ -237,7 +318,7 @@ public class ModernPlaybackFragment extends PlaybackFragment {
         super.onRenderedFirstFrame();
 
         if (mIsShortsMode) {
-            prefetchNextShort();
+            Utils.postDelayed(mPrefetchNextShort, VideoLoaderController.FOCUS_PREFETCH_DWELL_MS);
         }
     }
 
@@ -245,7 +326,7 @@ public class ModernPlaybackFragment extends PlaybackFragment {
      * Shorts are swiped quickly: the next one is loaded while the current one plays.
      */
     private void prefetchNextShort() {
-        if (mVideo == null || mVideo.getGroup() == null || mVideo.getGroup().getVideos() == null
+        if (!mIsShortsMode || mVideo == null || mVideo.getGroup() == null || mVideo.getGroup().getVideos() == null
                 || !Skins.getTraits().prefetchesFocusedVideo()) {
             return;
         }
@@ -254,7 +335,7 @@ public class ModernPlaybackFragment extends PlaybackFragment {
         int index = videos.indexOf(mVideo);
 
         if (index != -1 && index + 1 < videos.size()) {
-            FormatInfoPrefetcher.instance().prefetch(videos.get(index + 1).videoId);
+            VideoLoaderController.prefetchFocused(videos.get(index + 1));
         }
     }
 
@@ -276,12 +357,17 @@ public class ModernPlaybackFragment extends PlaybackFragment {
 
     /**
      * Arrow keys that behave like the reference:<br/>
-     * up shows the controls too (the base one only moves the focus), unless up is set to skip to the previous video;<br/>
+     * up shows the controls too (the base one only moves the focus), unless up is set to skip to the previous video. The
+     * focus lands on the progress bar, the control up leads to, in one press (#166);<br/>
+     * down shows them in one press too, with the focus on play/pause (#218), unless it's set to change the speed or the volume
+     * or to skip to the next video: the key remapping and the player controller have it then, as in the classic player;<br/>
      * down from the progress bar goes back to play/pause (not to the button that happens to be below the knob).<br/>
      * Only the press: the release goes on to the player like any other. Its controller drops a press while the release of
      * the previous one is missing (see VideoPlayerGlue#isSingleKeyDown), and the release of the up that closes the controls
      * through the top edge comes once they're hidden: consumed here, the next OK only showed the controls again instead of
-     * pausing (#78).
+     * pausing (#78).<br/>
+     * Every press, before it's handled: play/pause gets the focus the controls that just appeared are still to give it (see
+     * postFocusPlayPause).
      * @return true if consumed
      */
     public boolean dispatchNavigationKey(KeyEvent event) {
@@ -289,10 +375,33 @@ public class ModernPlaybackFragment extends PlaybackFragment {
             return false;
         }
 
+        // From the next press on the user moves the focus: only the presenter's own move to the progress bar is taken back,
+        // a quick up to the progress bar stays there (#166)
+        mFocusPlayOnShow = false;
+        // The press goes where the focus will be: the OK quicker than the first frame of the controls that pauses after the one
+        // that showed them went to the progress bar, and the move to play/pause took its release. Not the repeats of a held key:
+        // the move waits for its release (see onFocusPlayPending)
+        if (event.getRepeatCount() == 0) {
+            settleFocusPlayPause();
+        }
+
         if (event.getKeyCode() == KeyEvent.KEYCODE_DPAD_UP && !isControlsOverlayVisible()
                 && !PlayerTweaksData.instance(getContext()).isQuickSkipVideosAltEnabled() && !isDpadUpNextChapter()) {
             notifyKey(event);
-            showControlsOverlay(true);
+            // Not this class' showControlsOverlay: it moves the focus to play/pause, a frame later
+            super.showControlsOverlay(true);
+            focusProgress();
+            return true;
+        }
+
+        // While they're hidden the progress bar has the focus (see focusProgress): moving it to play/pause alone left them hidden
+        // until a second press (#218)
+        if (event.getKeyCode() == KeyEvent.KEYCODE_DPAD_DOWN && !isControlsOverlayVisible() && !isDpadDownRemapped()) {
+            notifyKey(event);
+            // Not this class' showControlsOverlay: it moves the focus to play/pause a frame later, this does it before the first
+            // frame of the controls
+            super.showControlsOverlay(true);
+            focusPlayPause();
             return true;
         }
 
@@ -300,13 +409,25 @@ public class ModernPlaybackFragment extends PlaybackFragment {
         View thumbs = getView().findViewById(R.id.thumbs_row_wrapper);
         boolean inSeek = thumbs != null && thumbs.getVisibility() == View.VISIBLE;
 
-        if (event.getKeyCode() == KeyEvent.KEYCODE_DPAD_DOWN && focus != null && focus.getId() == R.id.playback_progress && !inSeek) {
+        if (event.getKeyCode() == KeyEvent.KEYCODE_DPAD_DOWN && isControlsOverlayVisible() && focus != null
+                && focus.getId() == R.id.playback_progress && !inSeek) {
             notifyKey(event);
             focusPlayPause();
             return true;
         }
 
         return false;
+    }
+
+    /**
+     * Down with the controls hidden skips to the next video (see PlayerUIController#handleUpDownSkip), or changes the speed or
+     * the volume: only while a video plays, like the key remapping (see KeyTranslator#checkEvent). Paused, it shows the controls.
+     */
+    private boolean isDpadDownRemapped() {
+        int action = GeneralData.instance(getContext()).getDpadUpDownAction();
+        boolean isSpeedOrVolume = action == GeneralData.ACTION_SPEED_UP_DOWN || action == GeneralData.ACTION_VOLUME_UP_DOWN;
+
+        return PlayerTweaksData.instance(getContext()).isQuickSkipVideosAltEnabled() || (isSpeedOrVolume && isPlaying());
     }
 
     /**
@@ -485,7 +606,10 @@ public class ModernPlaybackFragment extends PlaybackFragment {
             getView().getViewTreeObserver().removeOnGlobalLayoutListener(mStyleProgress);
             getView().getViewTreeObserver().removeOnGlobalFocusChangeListener(mFocusChanged);
             getView().removeCallbacks(mEndFocusPlayOnShow);
+            getView().removeCallbacks(mFocusPlayPending);
         }
+        mIsFocusPlayPending = false;
+        Utils.removeCallbacks(mPrefetchNextShort);
         super.onDestroyView();
     }
 
@@ -615,21 +739,19 @@ public class ModernPlaybackFragment extends PlaybackFragment {
     }
 
     /**
-     * Title line height and margins are recomputed by the description presenter on every bind.
+     * Title and metadata margins are recomputed by the description presenter on every bind.<br/>
+     * Runs after every layout, so it only sets values that stay set. Two of them didn't, and asked for a new layout on every
+     * frame, video playing or not (#201):<br/>
+     * the title, the metadata line and the body share one LayoutParams (see MaxControlsVideoPlayerGlue.fixThumbOverlapping), so
+     * the metadata line's top margin is the title's too: a second one for the title only changed it back and forth;<br/>
+     * the title's line spacing isn't touched: the title is a ResizingTextView, which restores its own spacing on every measure. On
+     * one line the spacing changes nothing anyway (none after the last line).
      */
     private void styleDescription(View root) {
         View title = root.findViewById(R.id.lb_details_description_title);
         View subtitle = root.findViewById(R.id.lb_details_description_subtitle);
 
-        if (title instanceof TextView) {
-            TextView titleView = (TextView) title;
-            float extra = getResources().getDimensionPixelSize(R.dimen.modern_player_title_line_height) - titleView.getPaint().getFontMetricsInt(null);
-            if (titleView.getLineSpacingExtra() != extra) {
-                titleView.setLineSpacing(extra, 1f);
-            }
-            setTopMargin(titleView, 0);
-        }
-
+        // The title's top margin too (see above)
         if (subtitle != null) {
             setTopMargin(subtitle, getResources().getDimensionPixelSize(R.dimen.modern_player_meta_top));
         }
@@ -672,6 +794,7 @@ public class ModernPlaybackFragment extends PlaybackFragment {
         seekBar.setBarHeight(getResources().getDimensionPixelSize(R.dimen.modern_player_bar_height));
         seekBar.setActiveBarHeight(getResources().getDimensionPixelSize(R.dimen.modern_player_bar_active_height));
         seekBar.setActiveRadius(getResources().getDimensionPixelSize(R.dimen.modern_player_knob_radius));
+        seekBar.setHeatmapHeight(getResources().getDimensionPixelSize(R.dimen.modern_player_heatmap_height));
         seekBar.setTrackColor(ContextCompat.getColor(requireContext(), R.color.modern_white_30));
         // The played part in the color of the scheme (as the classic player), focused or not: the focus shows as the taller
         // bar and its knob

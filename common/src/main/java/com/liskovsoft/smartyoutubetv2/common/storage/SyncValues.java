@@ -28,6 +28,17 @@ final class SyncValues {
     }
 
     /**
+     * Whether a value read here (see read) and a JSON value are the same: none and JSON null are both the app's default
+     */
+    static boolean same(@Nullable String current, @Nullable String json) {
+        return current == null ? isUnset(json) : current.equals(json) || isUnset(current) && isUnset(json);
+    }
+
+    private static boolean isUnset(@Nullable String json) {
+        return json == null || "null".equals(json);
+    }
+
+    /**
      * The field's value in the data, as JSON. Null when the data hasn't any: the app's default applies, and nothing is sent.
      */
     @Nullable
@@ -75,7 +86,9 @@ final class SyncValues {
 
     /**
      * The value as the app saves it, or null when the JSON doesn't fit the field (another type, out of range, a delimiter
-     * that would split the data): such a value from the server is ignored
+     * that would split the data): such a value from the server is ignored. JSON null (e.g. set in the web interface) is none
+     * for every type: "null" in the data, as Helpers.mergeData saves a missing value, or no data for a whole field; the app's
+     * default applies.
      */
     @Nullable
     static String decode(Field field, @Nullable String json) {
@@ -89,6 +102,10 @@ final class SyncValues {
             value = new JSONTokener(json).nextValue();
         } catch (JSONException e) {
             return null;
+        }
+
+        if (value == JSONObject.NULL) {
+            return field.isWhole() ? "" : "null";
         }
 
         switch (field.type) {
@@ -112,9 +129,6 @@ final class SyncValues {
                 float f = ((Number) value).floatValue();
                 return Float.isNaN(f) || Float.isInfinite(f) ? null : Float.toString(f);
             default:
-                if (value == JSONObject.NULL && !field.isWhole()) {
-                    return "null";
-                }
                 if (!(value instanceof String)) {
                     return null;
                 }
@@ -132,6 +146,11 @@ final class SyncValues {
 
         if (raw == null) {
             return null;
+        }
+
+        // None (see decode): of every type
+        if (field.isWhole() ? raw.isEmpty() : "null".equals(raw) && field.type != Type.STRING && field.type != Type.RAW) {
+            return "null";
         }
 
         return field.isWhole() ? JSONObject.quote(raw) : encode(field.type, raw);

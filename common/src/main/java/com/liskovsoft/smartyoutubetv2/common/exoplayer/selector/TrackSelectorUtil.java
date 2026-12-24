@@ -1,9 +1,11 @@
 package com.liskovsoft.smartyoutubetv2.common.exoplayer.selector;
 
+import android.media.MediaCodecInfo.CodecProfileLevel;
 import android.text.TextUtils;
 import android.util.Pair;
 
 import androidx.annotation.Nullable;
+import androidx.annotation.VisibleForTesting;
 
 import com.google.android.exoplayer2.Format;
 import com.google.android.exoplayer2.Player;
@@ -11,10 +13,13 @@ import com.google.android.exoplayer2.mediacodec.MediaCodecInfo;
 import com.google.android.exoplayer2.mediacodec.MediaCodecUtil;
 import com.google.android.exoplayer2.mediacodec.MediaCodecUtil.DecoderQueryException;
 import com.google.android.exoplayer2.util.MimeTypes;
+import com.liskovsoft.sharedutils.helpers.DeviceHelpers;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.SubtitleTrack;
 
 import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
 
 public class TrackSelectorUtil {
     private static final String CODEC_PREFIX_AV1 = "av01";
@@ -28,11 +33,21 @@ public class TrackSelectorUtil {
     private static final String CODEC_SUFFIX_AV1_HDR2 = "10.0.110.09.16.09.0";
     private static final String CODEC_SHORT_AV1 = "av1";
     private static final String HDR_PROFILE_ENDING = "hdr";
+    // The profiles YouTube's HDR formats are in (see isHdrFormat), with the HDR flags or without, as CodecProfileLevel has them:
+    // VP9Profile2, VP9Profile2HDR, VP9Profile2HDR10Plus and AV1ProfileMain10, AV1ProfileMain10HDR10, AV1ProfileMain10HDR10Plus
+    // (the numbers: the constants are Android 7's and 10's)
+    private static final int[] VP9_HDR_PROFILES = {0x4, 0x1000, 0x4000};
+    private static final int[] AV1_HDR_PROFILES = {0x2, 0x1000, 0x2000};
+    private static Boolean sIsVP9HdrDecodable;
+    private static Boolean sIsAV1HdrDecodable;
     private static final String SEPARATOR = ", ";
     private static final HashMap<Integer, Integer> mResolutionMap = new HashMap<>();
     // Unicode chars: https://symbl.cc/en/search/?q=mark
     public static final String HIGH_BITRATE_MARK = "\uD83D\uDC8E"; // diamond
+    private static final String[] HIGH_BITRATE_IDS = {"15", "356", "721"}; // see isHighBitrateFormat
+    private static final String PREMIUM_LABEL = "Premium";
     private static String sVoiceBoostMark = "";
+    private static String sUpscaledMark = "";
 
     // Try to amplify resolution of aspect ratios that differ from 16:9
     static {
@@ -59,12 +74,12 @@ public class TrackSelectorUtil {
         String trackName;
         if (MimeTypes.isVideo(format.sampleMimeType)) {
             trackName = joinWithSeparator(buildResolutionShortString(format), buildFPSString(format), buildBitrateString(format),
-                    extractCodec(format), buildHDRString(format), buildHighBitrateMark(format));
+                    extractCodec(format), buildHDRString(format), buildHighBitrateMark(format), buildUpscaledMark(format));
         } else if (MimeTypes.isAudio(format.sampleMimeType)) {
             trackName = joinWithSeparator(buildLanguageString(format), buildAudioPropertyString(format), buildBitrateString(format),
                     extractCodec(format), buildChannels(format), buildDrcMark(format), buildVbMark(format));
         } else if (MimeTypes.isText(format.sampleMimeType)) {
-            trackName = buildLanguageString(format);
+            trackName = buildSubtitleName(format);
         } else {
             trackName = joinWithSeparator(buildLanguageString(format), buildBitrateString(format), extractCodec(format));
         }
@@ -88,8 +103,17 @@ public class TrackSelectorUtil {
         return isHighBitrateFormat(format) ? HIGH_BITRATE_MARK : "";
     }
 
+    /**
+     * 1080p Premium. Over DASH and SABR by YouTube's quality label ("1080p Premium", "1080p60 Premium"), the format's label in both
+     * manifest parsers, or by the itag: 356 (VP9) and 721 (AV1), the two YouTube's own TV and web players have as their high bitrate
+     * formats. An HLS variant has neither: its id is its position in the playlist, "15" for the Premium one.
+     */
     public static boolean isHighBitrateFormat(Format format) {
-        return format != null && Helpers.equalsAny(format.id, "15");
+        if (format == null) {
+            return false;
+        }
+
+        return Helpers.equalsAny(format.id, HIGH_BITRATE_IDS) || (format.label != null && format.label.contains(PREMIUM_LABEL));
     }
 
     public static boolean isHlsFormat(Format format) {
@@ -119,6 +143,17 @@ public class TrackSelectorUtil {
     private static String buildAudioPropertyString(Format format) {
         return format.channelCount == Format.NO_VALUE || format.sampleRate == Format.NO_VALUE ? "" :
                 format.channelCount + "ch, " + format.sampleRate + "Hz";
+    }
+
+    /**
+     * A subtitle track's name as YouTube gives it, e.g. "German (Germany)", "Russian (auto-generated)": its label (see
+     * DashManifestParser2, SabrManifestParser), as its language is kept in lower case (see Util#normalizeLanguageCode). The language
+     * when it has none. Capitalized.
+     */
+    private static String buildSubtitleName(Format format) {
+        String name = !TextUtils.isEmpty(format.label) ? SubtitleTrack.trimIfAuto(format.label) : buildLanguageString(format);
+
+        return name.isEmpty() ? name : name.substring(0, 1).toUpperCase(Locale.getDefault()) + name.substring(1);
     }
 
     private static String buildLanguageString(Format format) {
@@ -183,7 +218,7 @@ public class TrackSelectorUtil {
         // webm hdr range: 330-337
         // mp4 hdr range: 694-701
 
-        int parsed = Helpers.parseInt(id);
+        int parsed = Helpers.parseInt(getITag(id));
 
         return (parsed >= 330 && parsed <= 337) || (parsed >= 694 && parsed <=701);
     }
@@ -199,6 +234,20 @@ public class TrackSelectorUtil {
     public static String extractBitrate(Format format, int places) {
         double bitrateMB = Helpers.round(format.bitrate / 1_000_000f, places);
         return format.bitrate == Format.NO_VALUE || bitrateMB == 0 ? "" : Helpers.formatFloat(bitrateMB);
+    }
+
+    /**
+     * Of a short codec name (see #codecNameShort): AV1's
+     */
+    public static boolean isAv1Codec(@Nullable String codecNameShort) {
+        return CODEC_SHORT_AV1.equals(codecNameShort);
+    }
+
+    /**
+     * Of a short codec name (see #codecNameShort): AVC's
+     */
+    public static boolean isAvcCodec(@Nullable String codecNameShort) {
+        return CODEC_PREFIX_AVC.equals(codecNameShort);
     }
 
     public static String codecNameShort(String codecNameFull) {
@@ -273,8 +322,42 @@ public class TrackSelectorUtil {
     }
 
     /**
-     * Copies of the same itag: original, DRC or voice boost.<br/>
-     * SABR copies share the id. The MPD builder adds "-vb" and "-drc" to it.
+     * As the voice boost mark, a word of the string resources
+     */
+    public static void setUpscaledMark(String mark) {
+        sUpscaledMark = mark != null ? mark : "";
+    }
+
+    public static String buildUpscaledMark(Format format) {
+        return isSr(format) ? sUpscaledMark : "";
+    }
+
+    /**
+     * Upscaled by YouTube's servers from a lower resolution ("super resolution"), e.g. the 1080p of a video uploaded in 720p.<br/>
+     * The parsers set {@link Format#isSr}. A manifest built by the MPD builder marks it with "-sr" in the id.
+     */
+    public static boolean isSr(Format format) {
+        return format != null && (format.isSr || (format.id != null && format.id.endsWith("-sr")));
+    }
+
+    /**
+     * An upscaled video has no more detail than the real format it's made from. It's only wanted when the origin is upscaled too: the
+     * user picked one.
+     */
+    public static boolean isUnwantedSr(Format origin, Format format) {
+        return isSr(format) && !isSr(origin);
+    }
+
+    /**
+     * A copy the origin doesn't ask for: voice boost or upscaled
+     */
+    public static boolean isUnwantedVariant(Format origin, Format format) {
+        return isUnwantedVb(origin, format) || isUnwantedSr(origin, format);
+    }
+
+    /**
+     * Copies of the same itag: original, DRC or voice boost, or a video's real and upscaled ones.<br/>
+     * The parsers' copies share the id. The MPD builder adds "-sr", "-vb" and "-drc" to it.
      */
     public static boolean isSameITag(Format format1, Format format2) {
         if (format1 == null || format2 == null) {
@@ -291,7 +374,9 @@ public class TrackSelectorUtil {
 
         String result = id.endsWith("-drc") ? id.substring(0, id.length() - "-drc".length()) : id;
 
-        return result.endsWith("-vb") ? result.substring(0, result.length() - "-vb".length()) : result;
+        result = result.endsWith("-vb") ? result.substring(0, result.length() - "-vb".length()) : result;
+
+        return result.endsWith("-sr") ? result.substring(0, result.length() - "-sr".length()) : result;
     }
 
     /**
@@ -478,6 +563,120 @@ public class TrackSelectorUtil {
     }
 
     /**
+     * The device has no decoder at all for the video's type, e.g. AV1 on a box that has none: the player fails it at decoder init
+     * ("Decoder init failed: [-49999]", no decoder). HYWXH932 #1-#3 and S8QDF2PJ #1-#3: an AV1 720p30 preset on a Proeletronic box
+     * (Allwinner, no video/av01), chosen over the VP9 and AVC of its size, failed 9 times till the user picked another by hand.
+     * No setting makes it play, so it's left out even with every format unlocked (see PlayerTweaksData#isAllFormatsUnlocked). Not
+     * Dolby Vision's, which plays on HEVC and AVC decoders. A list that can't be read, or lists no AVC decoder either (it says
+     * nothing, e.g. a test's): shown, as before.
+     */
+    public static boolean hasNoDecoder(@Nullable Format format) {
+        if (format == null || !MimeTypes.isVideo(format.sampleMimeType) || MimeTypes.VIDEO_DOLBY_VISION.equals(format.sampleMimeType)) {
+            return false;
+        }
+
+        return hasNoDecoder(getDecoderInfos(format.sampleMimeType), getDecoderInfos(MimeTypes.VIDEO_H264));
+    }
+
+    @VisibleForTesting
+    static boolean hasNoDecoder(@Nullable List<MediaCodecInfo> decoders, @Nullable List<MediaCodecInfo> avcDecoders) {
+        return decoders != null && decoders.isEmpty() && avcDecoders != null && !avcDecoders.isEmpty();
+    }
+
+    /**
+     * What the device decodes can be told: its list has an AVC decoder, as each device does. One that has none, or can't be read, says
+     * nothing (see hasNoDecoder).
+     */
+    public static boolean areDecodersKnown() {
+        List<MediaCodecInfo> avcDecoders = getDecoderInfos(MimeTypes.VIDEO_H264);
+
+        return avcDecoders != null && !avcDecoders.isEmpty();
+    }
+
+    /**
+     * A hardware VP9 decoder takes profile 2, the one of YouTube's HDR in VP9 (itags 330-337, see isHdrFormat). A Shield's take
+     * profile 0 only (shield2, a darcy on Android 11: OMX.Nvidia.vp9.decode and its .secure list 1/512, profile 0 at level 5.1),
+     * and the player gave them the HDR anyway, as ExoPlayer 2.10 can't read a VP9 or AV1 profile (see
+     * MediaCodecUtil#getCodecProfileAndLevel): it failed, "Unexpected playback error null" (yuliskov/SmartTube#5751). The software
+     * decoders don't count, as for the sizes (see DeviceHelpers#isVP9ResolutionSupported): the Shield's lists profile 2, at
+     * 2048x2048 at most, in 8-bit colours.
+     */
+    public static boolean isVP9HdrDecodable() {
+        if (sIsVP9HdrDecodable == null) {
+            sIsVP9HdrDecodable = isVP9HdrDecodable(getDecoderInfos(MimeTypes.VIDEO_VP9));
+        }
+
+        return sIsVP9HdrDecodable;
+    }
+
+    @VisibleForTesting
+    static boolean isVP9HdrDecodable(@Nullable List<MediaCodecInfo> decoders) {
+        return hasHardwareDecoder(decoders, VP9_HDR_PROFILES);
+    }
+
+    /**
+     * A hardware AV1 decoder takes Main 10, the profile of YouTube's HDR in AV1 (itags 694-701), as for VP9 (see
+     * isVP9HdrDecodable)
+     */
+    public static boolean isAV1HdrDecodable() {
+        if (sIsAV1HdrDecodable == null) {
+            sIsAV1HdrDecodable = isAV1HdrDecodable(getDecoderInfos(MimeTypes.VIDEO_AV1));
+        }
+
+        return sIsAV1HdrDecodable;
+    }
+
+    @VisibleForTesting
+    static boolean isAV1HdrDecodable(@Nullable List<MediaCodecInfo> decoders) {
+        return hasHardwareDecoder(decoders, AV1_HDR_PROFILES);
+    }
+
+    /**
+     * ExoPlayer's list, read once (see MediaCodecUtil#getDecoderInfos), null when it can't be read
+     */
+    @Nullable
+    private static List<MediaCodecInfo> getDecoderInfos(String mimeType) {
+        try {
+            return MediaCodecUtil.getDecoderInfos(mimeType, false, false);
+        } catch (DecoderQueryException e) {
+            return null;
+        }
+    }
+
+    /**
+     * A hardware decoder lists one of the profiles, or lists none at all: it says nothing, so it's given the benefit of the doubt,
+     * as ExoPlayer gives it for a codec it can't read (see MediaCodecInfo#isCodecSupported). The decoders that can't be read: the
+     * formats are shown, as before.
+     */
+    private static boolean hasHardwareDecoder(@Nullable List<MediaCodecInfo> decoders, int[] profiles) {
+        if (decoders == null) {
+            return true;
+        }
+
+        for (MediaCodecInfo decoder : decoders) {
+            if (!DeviceHelpers.isHardwareAccelerated(decoder.name)) {
+                continue;
+            }
+
+            CodecProfileLevel[] profileLevels = decoder.getProfileLevels();
+
+            if (profileLevels.length == 0) {
+                return true;
+            }
+
+            for (CodecProfileLevel profileLevel : profileLevels) {
+                for (int profile : profiles) {
+                    if (profileLevel.profile == profile) {
+                        return true;
+                    }
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * Get the height in terms like it's understandable by the codec.
      */
     public static int getRealHeight(Format format) {
@@ -499,6 +698,18 @@ public class TrackSelectorUtil {
         int originHeight = isUltraWide ? getHeightByWidth(width) : getOriginHeight(height);
 
         return originHeight;
+    }
+
+    /**
+     * The size's quality as YouTube names it, whatever its shape: 720 for 1280x720, 720x1280 (a Short), 960x720 (4:3) and 1280x536
+     * (ultrawide). The higher of what its short side and its long side say. -1 when not known.
+     */
+    public static int getQualityHeight(int width, int height) {
+        if (width <= 0 || height <= 0) {
+            return -1;
+        }
+
+        return Math.max(getOriginHeight(Math.min(width, height)), getHeightByWidth(Math.max(width, height)));
     }
 
     private static String getResolutionPrefix(int originHeight) {

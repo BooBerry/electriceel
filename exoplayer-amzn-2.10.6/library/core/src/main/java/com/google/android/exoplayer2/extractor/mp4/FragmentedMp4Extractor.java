@@ -726,6 +726,7 @@ public class FragmentedMp4Extractor implements Extractor {
     }
 
     parseTruns(traf, trackBundle, decodeTime, flags);
+    outputFragmentFrames(trackBundle, decodeTime);
 
     TrackEncryptionBox encryptionBox = trackBundle.track
         .getSampleDescriptionEncryptionBox(fragment.header.sampleDescriptionIndex);
@@ -758,6 +759,18 @@ public class FragmentedMp4Extractor implements Extractor {
       if (atom.type == Atom.TYPE_uuid) {
         parseUuid(atom.data, fragment, extendedTypeScratch);
       }
+    }
+  }
+
+  /** MOD: a video fragment's frames and how long they last, by their durations in its track's own timescale. */
+  private static void outputFragmentFrames(TrackBundle trackBundle, long decodeTime) {
+    Track track = trackBundle.track;
+    TrackFragment fragment = trackBundle.fragment;
+    long duration = fragment.nextFragmentDecodeTime - decodeTime;
+
+    if (track.type == C.TRACK_TYPE_VIDEO && fragment.sampleCount > 0 && duration > 0 && track.timescale > 0) {
+      trackBundle.output.fragmentFrames(fragment.sampleCount,
+          Util.scaleLargeTimestamp(duration, C.MICROS_PER_SECOND, track.timescale));
     }
   }
 

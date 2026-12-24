@@ -1,7 +1,51 @@
 <?xml version="1.0" encoding="utf-8"?>
-<fragment
-    xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/channel_uploads_fragment"
-    android:name="com.liskovsoft.smartyoutubetv2.tv.ui.channeluploads.ChannelUploadsFragment"
+<!-- A channel's uploads or a playlist. Over the grid, a row of the classic title's buttons, on the pixels of the browse title's
+     (Electric Eel, see lb_title_view): the search button, then a playlist's Videos/Shorts toggle right after it, spaced as the browse
+     title's buttons. It goes with the first row of the grid, as the browse title does (see ChannelUploadsFragment). -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="match_parent" />
+    android:layout_height="match_parent"
+    android:clipChildren="false">
+
+    <fragment
+        android:id="@+id/channel_uploads_fragment"
+        android:name="com.liskovsoft.smartyoutubetv2.tv.ui.channeluploads.ChannelUploadsFragment"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <!-- The padding of the browse title (Widget.Leanback.TitleView). Not clipping: a focused button grows past its edges, into the
+         padding, as on the browse title. -->
+    <LinearLayout
+        android:id="@+id/channel_uploads_title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:paddingStart="@dimen/lb_browse_padding_start"
+        android:paddingTop="@dimen/lb_browse_padding_top"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:orientation="horizontal">
+
+        <!-- Inside the playlist shown, else YouTube's, as the browse title's (see ChannelUploadsFragment.onSearchClicked) -->
+        <androidx.leanback.widget.SearchOrbView
+            android:id="@+id/channel_uploads_search_orb"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:transitionGroup="true"
+            android:nextFocusRight="@id/channel_uploads_kind_orb" />
+
+        <!-- A playlist's Videos/Shorts toggle (see ChannelUploadsPresenter.toggleKind). Gone without one. -->
+        <androidx.leanback.widget.SearchOrbView
+            android:id="@+id/channel_uploads_kind_orb"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:transitionGroup="true"
+            android:layout_marginStart="@dimen/search_bar_right_items_margin"
+            android:nextFocusLeft="@id/channel_uploads_search_orb"
+            app:searchOrbIcon="@drawable/modern_ic_smart_display"
+            app:searchOrbColor="@color/orb_color"
+            app:searchOrbBrightColor="@color/orb_bright_color"
+            app:searchOrbIconColor="@color/orb_icon_color"
+            android:visibility="gone" />
+    </LinearLayout>
+</FrameLayout>

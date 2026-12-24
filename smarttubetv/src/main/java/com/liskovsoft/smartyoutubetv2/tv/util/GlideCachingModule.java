@@ -7,9 +7,11 @@ import com.bumptech.glide.Glide;
 import com.bumptech.glide.GlideBuilder;
 import com.bumptech.glide.Registry;
 import com.bumptech.glide.annotation.GlideModule;
+import com.bumptech.glide.load.engine.cache.DiskCache;
 import com.bumptech.glide.load.engine.cache.InternalCacheDiskCacheFactory;
 import com.bumptech.glide.load.model.GlideUrl;
 import com.bumptech.glide.module.AppGlideModule;
+import com.liskovsoft.smartyoutubetv2.common.utils.ImageRefresh;
 import com.liskovsoft.smartyoutubetv2.common.utils.Ipv6AwareUrlLoader;
 
 import java.io.InputStream;
@@ -27,8 +29,14 @@ public class GlideCachingModule extends AppGlideModule {
         //if (MyApplication.from(context).isTest())
         //    return; // NOTE: StatFs will crash on robolectric.
 
-        // Limit cache size
-        builder.setDiskCache(new InternalCacheDiskCacheFactory(context, CACHE_SIZE));
+        // Limit cache size. In its default folder, which the app's exit keeps (see ViewManager#clearCaches)
+        DiskCache.Factory factory = new InternalCacheDiskCacheFactory(context, CACHE_SIZE);
+        // Made by Glide when it's first used. Also the notes of the images' checks (see ImageRefresh).
+        builder.setDiskCache(() -> {
+            DiskCache diskCache = factory.build();
+            ImageRefresh.setDiskCache(diskCache);
+            return diskCache;
+        });
     }
 
     /**

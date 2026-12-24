@@ -9,6 +9,7 @@ import android.text.method.DigitsKeyListener;
 import android.view.KeyEvent;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
 import androidx.annotation.VisibleForTesting;
@@ -16,6 +17,7 @@ import androidx.appcompat.app.AlertDialog;
 import com.liskovsoft.sharedutils.helpers.KeyHelpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.smartyoutubetv2.common.R;
+import com.liskovsoft.smartyoutubetv2.common.misc.Skins;
 
 public class SimpleEditDialog {
     /**
@@ -29,6 +31,16 @@ public class SimpleEditDialog {
     static final String IPV4_CHARACTERS = "0123456789.";
     @VisibleForTesting
     static final int IPV4_INPUT_TYPE = InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL;
+    /**
+     * What the lines of a pasted text are joined with: the fields are single-line
+     */
+    @VisibleForTesting
+    static final String LINE_SEPARATOR = " ";
+    /**
+     * As {@link #LINE_SEPARATOR}, in a list's field: each line stays an item of the list
+     */
+    @VisibleForTesting
+    static final String LIST_LINE_SEPARATOR = ", ";
 
     public interface OnChange {
         boolean onChange(String newValue);
@@ -58,7 +70,23 @@ public class SimpleEditDialog {
      * A search, e.g. inside a channel: the keyboard's corrections as the search setting has them (off by default)
      */
     public static void showSearch(Context context, String dialogTitle, String defaultValue, OnChange onChange) {
-        show(context, dialogTitle, dialogTitle, defaultValue, onChange, null, InputType.TYPE_NULL, null, null, false, true);
+        showSearch(context, dialogTitle, defaultValue, onChange, false);
+    }
+
+    /**
+     * @param isEmptyAllowed an empty field is a value too (e.g. a filter cleared), given to onChange as ""
+     */
+    public static void showSearch(Context context, String dialogTitle, String defaultValue, OnChange onChange, boolean isEmptyAllowed) {
+        show(context, dialogTitle, dialogTitle, defaultValue, onChange, null, InputType.TYPE_NULL, null, null, isEmptyAllowed, true, null,
+                LINE_SEPARATOR);
+    }
+
+    /**
+     * A list, e.g. of keywords, its items split by a comma: a pasted text keeps its lines as items
+     */
+    public static void showList(Context context, String dialogTitle, String dialogHint, String defaultValue, OnChange onChange) {
+        show(context, dialogTitle, dialogHint, defaultValue, onChange, null, InputType.TYPE_NULL, null, null, false, false, null,
+                LIST_LINE_SEPARATOR);
     }
 
     /**
@@ -77,6 +105,17 @@ public class SimpleEditDialog {
     }
 
     /**
+     * As {@link #showUrl(Context, String, String, String, OnChange)}, in the look of the screen it's shown on (e.g. the custom theme
+     * editor's), not the skin's
+     */
+    public static void showUrl(Context context, String dialogTitle, String dialogHint, String defaultValue, OnChange onChange,
+                               DialogLook look) {
+        show(context, dialogTitle, dialogHint, defaultValue, onChange, null,
+                InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS, null, NO_MICROPHONE,
+                false, false, look, LINE_SEPARATOR);
+    }
+
+    /**
      * @param onDismiss once it's closed: by OK, Cancel or Back. Null for nothing.
      * @param isEmptyAllowed an empty field is a value too (e.g. an optional server cleared), given to onChange as ""
      */
@@ -84,7 +123,7 @@ public class SimpleEditDialog {
                                Runnable onDismiss, boolean isEmptyAllowed) {
         show(context, dialogTitle, dialogHint, defaultValue, onChange, onDismiss,
                 InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS, null, NO_MICROPHONE,
-                isEmptyAllowed, false);
+                isEmptyAllowed, false, null, LINE_SEPARATOR);
     }
 
     /**
@@ -98,11 +137,11 @@ public class SimpleEditDialog {
     public static void showIpv4Address(Context context, String dialogTitle, String dialogHint, String defaultValue, OnChange onChange,
                                        Runnable onDismiss, boolean isEmptyAllowed) {
         show(context, dialogTitle, dialogHint, defaultValue, onChange, onDismiss,
-                IPV4_INPUT_TYPE, IPV4_CHARACTERS, NO_MICROPHONE, isEmptyAllowed, false);
+                IPV4_INPUT_TYPE, IPV4_CHARACTERS, NO_MICROPHONE, isEmptyAllowed, false, null, LINE_SEPARATOR);
     }
 
     private static void show(Context context, String dialogTitle, String dialogHint, String defaultValue, OnChange onChange, Runnable onDismiss, int inputType) {
-        show(context, dialogTitle, dialogHint, defaultValue, onChange, onDismiss, inputType, null, null, false, false);
+        show(context, dialogTitle, dialogHint, defaultValue, onChange, onDismiss, inputType, null, null, false, false, null, LINE_SEPARATOR);
     }
 
     /**
@@ -110,10 +149,14 @@ public class SimpleEditDialog {
      * @param characters the only ones the field takes, typed or pasted, null for any. The keyboard is still the inputType's.
      * @param privateImeOptions for the keyboard (see EditorInfo.privateImeOptions), null for none
      * @param isSearch the search setting turns the keyboard's corrections off (see {@link TypingCorrection})
+     * @param look of the screen it's shown on, null for the skin's (see SkinTraits#getDialogLook)
+     * @param pasteLineSeparator what the lines of a pasted text are joined with
      */
     private static void show(Context context, String dialogTitle, String dialogHint, String defaultValue, OnChange onChange, Runnable onDismiss,
-                             int inputType, String characters, String privateImeOptions, boolean isEmptyAllowed, boolean isSearch) {
-        AlertDialog.Builder builder = new AlertDialog.Builder(context, R.style.AppDialog);
+                             int inputType, String characters, String privateImeOptions, boolean isEmptyAllowed, boolean isSearch,
+                             DialogLook look, String pasteLineSeparator) {
+        DialogLook dialogLook = look != null ? look : Skins.getTraits().getDialogLook(context);
+        AlertDialog.Builder builder = new AlertDialog.Builder(context, dialogLook != null ? dialogLook.getTheme() : R.style.AppDialog);
         LayoutInflater inflater = LayoutInflater.from(context);
         View contentView = inflater.inflate(R.layout.simple_edit_dialog, null);
 
@@ -199,7 +242,11 @@ public class SimpleEditDialog {
         configDialog.getButton(AlertDialog.BUTTON_NEGATIVE).setOnClickListener((view) -> configDialog.dismiss());
 
         // Stays open: the pasted text can be checked before OK
-        configDialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener((view) -> paste(context, editField));
+        configDialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener((view) -> paste(context, editField, pasteLineSeparator));
+
+        if (dialogLook != null) {
+            dialogLook.apply(configDialog, (ViewGroup) contentView);
+        }
 
         //editField.setNextFocusDownId(configDialog.getButton(AlertDialog.BUTTON_POSITIVE).getId()); // OK button
     }
@@ -215,13 +262,13 @@ public class SimpleEditDialog {
     }
 
     /**
-     * Puts the clipboard's text in place of the selection, or at the cursor. One line: the fields are single-line.
+     * Puts the clipboard's text in place of the selection, or at the cursor
      */
-    private static void paste(Context context, EditText editField) {
+    private static void paste(Context context, EditText editField, String lineSeparator) {
         ClipboardManager clipboard = (ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE);
         ClipData clip = clipboard != null ? clipboard.getPrimaryClip() : null;
         CharSequence text = clip != null && clip.getItemCount() > 0 ? clip.getItemAt(0).coerceToText(context) : null;
-        String pasted = text != null ? text.toString().replaceAll("\\s*[\\r\\n]+\\s*", " ").trim() : "";
+        String pasted = toOneLine(text, lineSeparator);
 
         if (pasted.isEmpty()) {
             MessageHelpers.showMessage(context, R.string.clipboard_empty);
@@ -236,5 +283,15 @@ public class SimpleEditDialog {
         editable.replace(start, end, pasted);
         editField.setSelection(start + pasted.length());
         editField.requestFocus();
+    }
+
+    /**
+     * One line, as the fields are: the lines are joined with the separator, and the blank ones and the spaces around them left out
+     *
+     * @return empty for null
+     */
+    @VisibleForTesting
+    static String toOneLine(CharSequence text, String lineSeparator) {
+        return text != null ? text.toString().trim().replaceAll("\\s*[\\r\\n]+\\s*", lineSeparator) : "";
     }
 }

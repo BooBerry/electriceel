@@ -295,6 +295,8 @@ public class MediaCodecAudioRenderer extends MediaCodecRenderer implements Media
         playClearSamplesWithoutKeys,
         enableDecoderFallback,
         /* assumedMinimumCodecOperatingRate= */ 44100);
+    // MOD: the sound before a seek's position isn't played, whatever timestamps the decoder puts out (see MediaCodecRenderer)
+    setDecodeOnlyBeforeResetPosition(true);
     this.context = context.getApplicationContext();
     this.audioSink = audioSink;
     lastInputTimeUs = C.TIME_UNSET;

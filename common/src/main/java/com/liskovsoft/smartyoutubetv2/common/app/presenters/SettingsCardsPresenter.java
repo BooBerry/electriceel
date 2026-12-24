@@ -2,7 +2,9 @@ package com.liskovsoft.smartyoutubetv2.common.app.presenters;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
+import android.text.TextUtils;
 
+import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.SettingsItem;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.base.BasePresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.SettingsCardsView;
@@ -66,6 +68,33 @@ public class SettingsCardsPresenter extends BasePresenter<SettingsCardsView> {
         mSelectedCards.clear();
         mSavedCard = -1;
         mStack.add(cards);
+
+        getViewManager().startView(SettingsCardsView.class);
+    }
+
+    /**
+     * Sections opened one in another: the last one is shown, Back goes to the ones before (e.g. System, then General, for a
+     * card the settings search found in General). Instead of the sections shown.
+     *
+     * @param openers of each section but the first, the index of the card that opens it in the cards of the section before
+     * @param focusedCard the index of the card to focus in the cards of the last section, -1 for the first one shown
+     */
+    public void showPath(List<Cards> sections, List<Integer> openers, int focusedCard) {
+        if (sections.isEmpty() || openers.size() != sections.size() - 1) {
+            return;
+        }
+
+        mStack.clear();
+        mStack.addAll(sections);
+        mSelectedCards.clear();
+        mSelectedCards.addAll(openers);
+
+        if (getView() != null) {
+            updateView(focusedCard);
+            return;
+        }
+
+        mSavedCard = focusedCard;
 
         getViewManager().startView(SettingsCardsView.class);
     }
@@ -150,5 +179,42 @@ public class SettingsCardsPresenter extends BasePresenter<SettingsCardsView> {
         String title = mStack.size() > 1 ? String.format("%s - %s", mStack.get(mStack.size() - 2).getTitle(context), cardsTitle) : cardsTitle;
 
         getView().update(title, cardsTitle, items, selectedPosition);
+    }
+
+    /**
+     * The sections shown, under Settings (the sidebar section that opens the first one), e.g. "Settings - Player - General". Null
+     * when none is.
+     */
+    public String getPath() {
+        return mStack.isEmpty() ? null : getPath(getContext(), mStack);
+    }
+
+    /**
+     * The sections shown and a card of the last one, e.g. "Settings - Player - General - Misc options": where the card's panel
+     * is (see AppDialogPresenter.setTitlePath)
+     */
+    public String getPath(CharSequence card) {
+        return getPath(getContext(), mStack, card);
+    }
+
+    /**
+     * @param card a card of the last section, e.g. About on the Settings screen: "Settings - About"
+     */
+    public static String getPath(Context context, List<Cards> sections, CharSequence card) {
+        return card != null ? getPath(context, sections) + " - " + card : getPath(context, sections);
+    }
+
+    /**
+     * @param sections from the top one, e.g. Player then General: "Settings - Player - General". None: "Settings".
+     */
+    public static String getPath(Context context, List<Cards> sections) {
+        List<String> titles = new ArrayList<>();
+        titles.add(context.getString(R.string.header_settings));
+
+        for (Cards cards : sections) {
+            titles.add(cards.getTitle(context));
+        }
+
+        return TextUtils.join(" - ", titles);
     }
 }

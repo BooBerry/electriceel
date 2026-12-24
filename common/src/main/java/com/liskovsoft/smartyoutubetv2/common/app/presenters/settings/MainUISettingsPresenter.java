@@ -2,6 +2,7 @@ package com.liskovsoft.smartyoutubetv2.common.app.presenters.settings;
 
 import android.content.Context;
 import android.os.Build;
+import android.text.TextUtils;
 
 import com.liskovsoft.leanbackassistant.media.ClipService;
 import com.liskovsoft.mediaserviceinterfaces.data.ItemGroup;
@@ -11,6 +12,8 @@ import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.R;
+import com.liskovsoft.smartyoutubetv2.common.app.models.data.SettingsPanel;
+import com.liskovsoft.smartyoutubetv2.common.app.models.data.SettingsRows;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem;
@@ -21,6 +24,8 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.provide
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.providers.ContextMenuProvider;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.providers.channelgroup.ChannelGroupServiceWrapper;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.service.SidebarService;
+import com.liskovsoft.smartyoutubetv2.common.app.views.CustomThemeView;
+import com.liskovsoft.smartyoutubetv2.common.app.views.ViewManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AccountsData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.DeArrowData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
@@ -35,7 +40,7 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData.ColorScheme;
 import com.liskovsoft.smartyoutubetv2.common.misc.MotherActivity;
 import com.liskovsoft.smartyoutubetv2.common.misc.Skins;
-import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
+import com.liskovsoft.smartyoutubetv2.common.utils.AppDialogUtil;
 import com.liskovsoft.smartyoutubetv2.common.utils.ClickbaitRemover;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
@@ -51,9 +56,12 @@ import java.util.Map.Entry;
 import java.util.Set;
 
 public class MainUISettingsPresenter extends BasePresenter<Void> {
+    /**
+     * See takeColorsOpener
+     */
+    private static Runnable sColorsOpener;
     private final MainUIData mMainUIData;
     private final GeneralData mGeneralData;
-    private final PlayerData mPlayerData;
     private final DeArrowData mDeArrowData;
     private final SidebarService mSidebarService;
     private boolean mRestartApp;
@@ -68,7 +76,6 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
         super(context);
         mMainUIData = MainUIData.instance(context);
         mGeneralData = GeneralData.instance(context);
-        mPlayerData = PlayerData.instance(context);
         mDeArrowData = DeArrowData.instance(context);
         mSidebarService = SidebarService.instance(context);
     }
@@ -78,69 +85,165 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
     }
 
     /**
-     * The Buttons options card of the User interface settings, in General: the buttons at the top of the main window (were in General)
+     * The Button options card of the User interface settings, in General: the buttons at the top of the main window (were in General)
      */
     public void showButtons() {
-        showCategory(R.string.settings_buttons_options, this::appendTopButtonsCategory);
+        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.settings_buttons_options),
+                this::appendButtonsRows, mOnFinish);
     }
 
     /**
-     * The Color scheme options card of the User interface settings, in General (was in General)
+     * The rows of the panel showButtons shows (see SettingsPanel)
+     */
+    public void appendButtonsRows(SettingsRows rows) {
+        appendTopButtonsCategory(rows);
+    }
+
+    /**
+     * The Theme card of the User interface settings (was Color scheme options, in General)
      */
     public void showColors() {
-        showCategory(R.string.settings_color_scheme_options, this::appendColorScheme);
+        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.color_scheme),
+                this::appendColorsRows, mOnFinish);
+    }
+
+    /**
+     * The rows of the panel showColors shows (see SettingsPanel)
+     */
+    public void appendColorsRows(SettingsRows rows) {
+        appendColorScheme(rows);
+        appendCustomThemeButton(rows);
+    }
+
+    private void appendCustomThemeButton(SettingsRows rows) {
+        if (mMainUIData.getSkinId() == MainUIData.SKIN_CLASSIC) {
+            return;
+        }
+
+        OptionItem customise = UiOptionItem.from(
+                getContext().getString(R.string.settings_custom_theme),
+                option -> {
+                    sColorsOpener = colorsOpener(option);
+                    ViewManager.instance(getContext()).startView(CustomThemeView.class);
+                });
+        rows.appendSingleButton(customise);
+    }
+
+    /**
+     * Theme as it's shown now (its titles, see SettingsCatalog), the row focused
+     */
+    private Runnable colorsOpener(OptionItem row) {
+        AppDialogPresenter dialog = AppDialogPresenter.instance(getContext());
+        CharSequence prefix = dialog.getTitlePrefix();
+        CharSequence path = dialog.getTitlePath();
+        boolean nestedTitles = dialog.isNestedTitlesEnabled();
+        // As its card opened it: built again unseen when settings change under it (see SettingsItem.setRebuildable)
+        Runnable rebuild = dialog.getRebuild();
+        CharSequence title = row.getTitle();
+
+        return () -> {
+            dialog.setTitlePrefix(prefix);
+            dialog.setTitlePath(path);
+            dialog.enableNestedTitles(nestedTitles);
+            dialog.setRebuild(rebuild);
+            dialog.setFocusedItemMatcher((category, item) -> TextUtils.equals(item.getTitle(), title));
+
+            try {
+                showColors();
+            } finally {
+                // Only the panel opened right away
+                dialog.setTitlePrefix(null);
+                dialog.setTitlePath(null);
+                dialog.enableNestedTitles(false);
+                // Kept by the panel shown (see AppDialogPresenter.showDialog): never another dialog's
+                dialog.setRebuild(null);
+            }
+        };
+    }
+
+    /**
+     * Back from the custom theme editor: Theme, as the editor was opened from it (Customize theme). It closed
+     * as the editor opened: a dialog doesn't stay under another screen (see AppDialogActivity.onUserLeaveHint).
+     *
+     * @return null when the editor wasn't opened from it, or was already left
+     */
+    public static Runnable takeColorsOpener() {
+        Runnable opener = sColorsOpener;
+        sColorsOpener = null;
+        return opener;
     }
 
     /**
      * The Skins card of the User interface settings: the look and navigation of the app (see Skins), and what's of one skin only
      */
     public void showSkins() {
-        AppDialogPresenter settingsPresenter = AppDialogPresenter.instance(getContext());
+        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.settings_skins),
+                this::appendSkinsRows, mOnFinish);
+    }
 
+    /**
+     * The rows of the panel showSkins shows (see SettingsPanel)
+     */
+    public void appendSkinsRows(SettingsRows settingsPresenter) {
         appendSkins(settingsPresenter);
         appendHideNoneAccount(settingsPresenter);
-
-        settingsPresenter.showDialog(getContext().getString(R.string.settings_skins), mOnFinish);
     }
 
     /**
      * The Scale options card of the User interface settings, in General: the UI scale and the video grid scale (were in General)
      */
     public void showScale() {
-        AppDialogPresenter settingsPresenter = AppDialogPresenter.instance(getContext());
+        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.settings_scale_options),
+                this::appendScaleRows, mOnFinish);
+    }
 
+    /**
+     * The rows of the panel showScale shows (see SettingsPanel)
+     */
+    public void appendScaleRows(SettingsRows settingsPresenter) {
         appendScaleUI(settingsPresenter);
         if (Build.VERSION.SDK_INT > 19) {
             appendVideoGridScale(settingsPresenter);
         }
-
-        settingsPresenter.showDialog(getContext().getString(R.string.settings_scale_options), mOnFinish);
     }
 
     /**
-     * The Cards options card of the User interface settings, in General: the cards and where their thumbnails come from (were in General)
+     * The Card options card of the User interface settings, in General: the cards and where their thumbnails come from (were in General)
      */
     public void showCards() {
-        AppDialogPresenter settingsPresenter = AppDialogPresenter.instance(getContext());
+        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.settings_cards_options),
+                this::appendCardsRows, mOnFinish);
+    }
 
+    /**
+     * The rows of the panel showCards shows (see SettingsPanel)
+     */
+    public void appendCardsRows(SettingsRows settingsPresenter) {
         if (Build.VERSION.SDK_INT > 19) {
             appendCardTextScrollSpeed(settingsPresenter);
         }
         appendCardPreviews(settingsPresenter);
         appendCardStyle(settingsPresenter);
         appendThumbSource(settingsPresenter);
-
-        settingsPresenter.showDialog(getContext().getString(R.string.settings_cards_options), mOnFinish);
     }
 
     /**
-     * The Time options card of the User interface settings, in General: the time format and the clocks (were in Misc)
+     * The Time options card of the User interface settings, in General: the time format and the clock of Home (were in Misc). The
+     * clocks of the player are in its own Time options (see PlayerSettingsPresenter.showTime).
      */
     public void showTime() {
-        showCategory(R.string.settings_time_options, this::appendTimeCategory);
+        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.settings_time_options),
+                this::appendTimeRows, mOnFinish);
     }
 
-    private void appendTimeCategory(AppDialogPresenter settingsPresenter) {
+    /**
+     * The rows of the panel showTime shows (see SettingsPanel)
+     */
+    public void appendTimeRows(SettingsRows rows) {
+        appendTimeCategory(rows);
+    }
+
+    private void appendTimeCategory(SettingsRows settingsPresenter) {
         List<OptionItem> options = new ArrayList<>();
 
         options.add(UiOptionItem.from(getContext().getString(R.string.time_format_24) + " " + getContext().getString(R.string.time_format),
@@ -157,33 +260,45 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
                 },
                 mGeneralData.isGlobalClockEnabled()));
 
-        options.add(UiOptionItem.from(getContext().getString(R.string.player_corner_clock),
-                option -> mPlayerData.setGlobalClockEnabled(option.isSelected()),
-                mPlayerData.isGlobalClockEnabled()));
-
-        options.add(UiOptionItem.from(getContext().getString(R.string.player_corner_ending_time),
-                option -> mPlayerData.setGlobalEndingTimeEnabled(option.isSelected()),
-                mPlayerData.isGlobalEndingTimeEnabled()));
-
-        settingsPresenter.appendCheckedCategory(getContext().getString(R.string.settings_time_options), options);
+        settingsPresenter.appendToggleCategory(getContext().getString(R.string.settings_time_options), options);
     }
 
     /**
-     * The Channels options card of the User interface settings, in General: the sorting of the Channels section and its options (were in General and Misc)
+     * The Channel options card of the User interface settings, in General: the options of the Channels section (were in General and
+     * Misc). Its sorting is in Sort options (see showSorting).
      */
     public void showChannels() {
-        showCategory(R.string.settings_channels_options, this::appendChannelOptionsCategory);
+        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.settings_channels_options),
+                this::appendChannelsRows, mOnFinish);
     }
 
     /**
-     * One list: the sorting opens from it, the options are in it
+     * The rows of the panel showChannels shows (see SettingsPanel)
      */
-    private void appendChannelOptionsCategory(AppDialogPresenter settingsPresenter) {
-        List<OptionItem> options = new ArrayList<>();
+    public void appendChannelsRows(SettingsRows rows) {
+        appendChannelOptionsCategory(rows);
+    }
 
-        OptionItem sorting = UiOptionItem.from(getContext().getString(R.string.channels_section_sorting), option -> showChannelSortingMenu());
-        sorting.setMenu(true);
-        options.add(sorting);
+    /**
+     * The Sort options card of the User interface settings, in General: the sorting of the Channels section (was in Channel options),
+     * of the Playlists section and of the playlists of Add/Remove from playlist
+     */
+    public void showSorting() {
+        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.settings_sort_options),
+                this::appendSortingRows, mOnFinish);
+    }
+
+    /**
+     * The rows of the panel showSorting shows (see SettingsPanel)
+     */
+    public void appendSortingRows(SettingsRows rows) {
+        appendChannelSortingCategory(rows);
+        appendPlaylistsSortingCategory(rows);
+        appendAddToPlaylistSortingCategory(rows);
+    }
+
+    private void appendChannelOptionsCategory(SettingsRows settingsPresenter) {
+        List<OptionItem> options = new ArrayList<>();
 
         options.add(UiOptionItem.from(getContext().getString(R.string.channels_old_look),
                 optionItem -> {
@@ -204,14 +319,22 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
                 optionItem -> mMainUIData.setUploadsAutoLoadEnabled(optionItem.isSelected()),
                 mMainUIData.isUploadsAutoLoadEnabled()));
 
-        settingsPresenter.appendCheckedCategory(getContext().getString(R.string.settings_channels_options), options);
+        settingsPresenter.appendToggleCategory(getContext().getString(R.string.settings_channels_options), options);
     }
 
     /**
      * The Misc options card of the User interface settings, in General (was Misc in the General panel)
      */
     public void showMisc() {
-        showCategory(R.string.settings_misc_options, this::appendMiscCategory);
+        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.settings_misc_options),
+                this::appendMiscRows, mOnFinish);
+    }
+
+    /**
+     * The rows of the panel showMisc shows (see SettingsPanel)
+     */
+    public void appendMiscRows(SettingsRows rows) {
+        appendMiscCategory(rows);
     }
 
     /**
@@ -219,13 +342,28 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
      * sections, their order and the one booted to
      */
     public void showSidebar() {
-        AppDialogPresenter dialog = AppDialogPresenter.instance(getContext());
+        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.sidebar),
+                this::appendSidebarRows, null);
+    }
 
-        dialog.appendSingleButton(UiOptionItem.from(getContext().getString(R.string.side_panel_sections), option -> showEnabledSections()));
-        dialog.appendSingleButton(UiOptionItem.from(getContext().getString(R.string.sidebar_order), option -> showSidebarOrder()));
-        dialog.appendSingleButton(UiOptionItem.from(getContext().getString(R.string.boot_to_section), option -> showBootToSection()));
-
-        dialog.showDialog(getContext().getString(R.string.sidebar));
+    /**
+     * The rows of the panel showSidebar shows (see SettingsPanel)
+     */
+    public void appendSidebarRows(SettingsRows dialog) {
+        OptionItem sections = UiOptionItem.from(getContext().getString(R.string.side_panel_sections), option -> showEnabledSections());
+        // Opens a list: its rows are found by the settings search (see setPanel)
+        sections.setMenu(true);
+        sections.setPanel(this::appendEnabledSections);
+        dialog.appendSingleButton(sections);
+        OptionItem sidebarOrder = UiOptionItem.from(getContext().getString(R.string.sidebar_order), option -> showSidebarOrder());
+        // Opens a list: its items are found by the settings search (see setPanel)
+        sidebarOrder.setMenu(true);
+        sidebarOrder.setPanel(this::appendSidebarOrderRows);
+        dialog.appendSingleButton(sidebarOrder);
+        OptionItem bootTo = UiOptionItem.from(getContext().getString(R.string.boot_to_section), option -> showBootToSection());
+        bootTo.setMenu(true);
+        bootTo.setPanel(this::appendBootToSection);
+        dialog.appendSingleButton(bootTo);
     }
 
     private void showBootToSection() {
@@ -241,6 +379,12 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
      * each time it's opened. Not Settings: it's always last (see SidebarService.keepSettingsLast).
      */
     private void showSidebarOrder() {
+        AppDialogPresenter dialog = AppDialogPresenter.instance(getContext());
+        appendSidebarOrderRows(dialog);
+        dialog.showDialog();
+    }
+
+    private void appendSidebarOrderRows(SettingsRows dialog) {
         List<OptionItem> options = new ArrayList<>();
 
         // The ones without a title come after them (see SidebarService.setPinnedItemsOrder)
@@ -252,7 +396,6 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
             }
         }
 
-        AppDialogPresenter dialog = AppDialogPresenter.instance(getContext());
         dialog.appendReorderCategory(getContext().getString(R.string.sidebar_order), options, items -> {
             List<Video> pinnedItems = new ArrayList<>();
 
@@ -262,7 +405,6 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
 
             BrowsePresenter.instance(getContext()).setSectionsOrder(pinnedItems);
         });
-        dialog.showDialog();
     }
 
     /**
@@ -291,10 +433,22 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
      * Home is loaded again once it's closed.
      */
     public void showHome() {
-        HomeRowsData data = HomeRowsData.instance(getContext());
-        AppDialogPresenter settingsPresenter = AppDialogPresenter.instance(getContext());
+        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.header_home),
+                this::appendHomeRows, () -> BrowsePresenter.instance(getContext()).updateHomeRows());
+    }
 
-        settingsPresenter.appendSingleButton(UiOptionItem.from(getContext().getString(R.string.home_rows), option -> showHomeRows()));
+    /**
+     * The rows of the panel showHome shows (see SettingsPanel)
+     */
+    public void appendHomeRows(SettingsRows settingsPresenter) {
+        HomeRowsData data = HomeRowsData.instance(getContext());
+
+        OptionItem homeRows = UiOptionItem.from(getContext().getString(R.string.home_rows), option -> showHomeRows());
+        // Opens a list: its rows are found by the settings search (see setPanel)
+        homeRows.setMenu(true);
+        // Without the subscribed channels: they're loaded as it opens
+        homeRows.setPanel(rows -> appendHomeRowsMenuRows(rows, null));
+        settingsPresenter.appendSingleButton(homeRows);
 
         settingsPresenter.appendSingleSwitch(UiOptionItem.from(getContext().getString(R.string.home_rows_order_youtube),
                 getContext().getString(R.string.home_rows_order_youtube_desc),
@@ -307,9 +461,11 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
                 },
                 data.isYouTubeOrdered()));
 
-        settingsPresenter.appendSingleButton(UiOptionItem.from(getContext().getString(R.string.home_rows_order), option -> showHomeRowsOrder()));
-
-        settingsPresenter.showDialog(getContext().getString(R.string.header_home), () -> BrowsePresenter.instance(getContext()).updateHomeRows());
+        OptionItem homeRowsOrder = UiOptionItem.from(getContext().getString(R.string.home_rows_order), option -> showHomeRowsOrder());
+        // Opens a list: its items are found by the settings search (see setPanel)
+        homeRowsOrder.setMenu(true);
+        homeRowsOrder.setPanel(this::appendHomeRowsOrderRows);
+        settingsPresenter.appendSingleButton(homeRowsOrder);
     }
 
     private void showHomeRows() {
@@ -329,6 +485,14 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
      * Each under its label, set apart by a line. One with nothing in it is left out.
      */
     private void showHomeRows(MediaGroup subscribedChannels) {
+        MessageHelpers.cancelToasts();
+
+        AppDialogPresenter dialog = AppDialogPresenter.instance(getContext());
+        appendHomeRowsMenuRows(dialog, subscribedChannels);
+        dialog.showDialog();
+    }
+
+    private void appendHomeRowsMenuRows(SettingsRows dialog, MediaGroup subscribedChannels) {
         HomeRowsData data = HomeRowsData.instance(getContext());
         List<OptionItem> rowOptions = new ArrayList<>();
         List<OptionItem> groupOptions = new ArrayList<>();
@@ -379,11 +543,8 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
         appendHomeRowsSection(options, R.string.subscription_groups, groupOptions);
         appendHomeRowsSection(options, R.string.header_channels, channelOptions);
 
-        MessageHelpers.cancelToasts();
-
-        AppDialogPresenter dialog = AppDialogPresenter.instance(getContext());
+        // Picked from what can be in Home: checkboxes
         dialog.appendCheckedCategory(getContext().getString(R.string.home_rows), options);
-        dialog.showDialog();
     }
 
     /**
@@ -486,6 +647,12 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
      * The rows put in order with the remote (see OptionCategory.reorderList). Read again each time it's opened.
      */
     private void showHomeRowsOrder() {
+        AppDialogPresenter dialog = AppDialogPresenter.instance(getContext());
+        appendHomeRowsOrderRows(dialog);
+        dialog.showDialog();
+    }
+
+    private void appendHomeRowsOrderRows(SettingsRows dialog) {
         HomeRowsData data = HomeRowsData.instance(getContext());
         List<OptionItem> options = new ArrayList<>();
 
@@ -496,7 +663,6 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
             }
         }
 
-        AppDialogPresenter dialog = AppDialogPresenter.instance(getContext());
         dialog.appendReorderCategory(getContext().getString(R.string.home_rows_order), options, items -> {
             List<Row> rows = new ArrayList<>();
 
@@ -506,7 +672,6 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
 
             data.setRows(rows);
         });
-        dialog.showDialog();
     }
 
     private String getHomeRowTitle(Row row, HomeRowsData data) {
@@ -554,8 +719,14 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
      * items and their order (see MainUIData.MENU_VIDEOS...)
      */
     public void showContextMenuItems() {
-        AppDialogPresenter settingsPresenter = AppDialogPresenter.instance(getContext());
+        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.context_menu),
+                this::appendContextMenuItemsRows, null);
+    }
 
+    /**
+     * The rows of the panel showContextMenuItems shows (see SettingsPanel)
+     */
+    public void appendContextMenuItemsRows(SettingsRows settingsPresenter) {
         for (int[] menu : new int[][] {
                 {MainUIData.MENU_VIDEOS, R.string.context_menu_videos, R.string.context_menu_videos_desc},
                 {MainUIData.MENU_SUBSCRIPTIONS, R.string.header_subscriptions, R.string.context_menu_subscriptions_desc},
@@ -565,19 +736,27 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
         }) {
             String title = getContext().getString(menu[1]);
             String description = menu[2] != 0 ? getContext().getString(menu[2]) : null;
-            settingsPresenter.appendSingleButton(UiOptionItem.from(title, description, option -> showContextMenu(menu[0], title)));
+            OptionItem contextMenu = UiOptionItem.from(title, description, option -> showContextMenu(menu[0], title));
+            // Opens a list: its rows are found by the settings search (see setPanel)
+            contextMenu.setMenu(true);
+            contextMenu.setPanel(rows -> appendContextMenuRows(rows, menu[0]));
+            settingsPresenter.appendSingleButton(contextMenu);
         }
-
-        settingsPresenter.showDialog(getContext().getString(R.string.context_menu));
     }
 
     private void showContextMenu(int menu, String title) {
         AppDialogPresenter dialog = AppDialogPresenter.instance(getContext());
-
-        dialog.appendSingleButton(UiOptionItem.from(getContext().getString(R.string.context_menu_items), option -> showContextMenuItemsList(menu)));
-        dialog.appendSingleButton(UiOptionItem.from(getContext().getString(R.string.context_menu_order), option -> showContextMenuOrder(menu)));
-
+        appendContextMenuRows(dialog, menu);
         dialog.showDialog(title);
+    }
+
+    private void appendContextMenuRows(SettingsRows dialog, int menu) {
+        dialog.appendSingleButton(UiOptionItem.menu(UiOptionItem.from(getContext().getString(R.string.context_menu_items),
+                option -> showContextMenuItemsList(menu))));
+        // In a menu itself: the settings search finds the row, not the items of its list (it looks one level down, see
+        // SettingsCatalog)
+        dialog.appendSingleButton(UiOptionItem.menu(UiOptionItem.from(getContext().getString(R.string.context_menu_order),
+                option -> showContextMenuOrder(menu))));
     }
 
     private void showContextMenuItemsList(int menu) {
@@ -698,7 +877,10 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
 
         AppDialogPresenter dialog = AppDialogPresenter.instance(getContext());
         // Whose channels these are, named as in the launcher: it shows every account's
-        dialog.appendCheckedCategory(accountName != null ? String.format("%s - %s", title, accountName) : title, options);
+        dialog.appendToggleCategory(accountName != null ? String.format("%s - %s", title, accountName) : title, options);
+        // Shown after the playlists came, so the card can't hand its action over as the rebuild (see SettingsItem.setRebuildable):
+        // built again from the same playlists, the checks follow the channels changed by the storage sync
+        dialog.setRebuild(() -> showHomeScreenChannels(myPlaylists));
         dialog.showDialog(title, () -> {
             // Once for all the changes
             if (isChanged[0]) {
@@ -715,22 +897,14 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
         }, data.isChannelEnabled(providerId)));
     }
 
-    private interface CategoryAppender {
-        void append(AppDialogPresenter settingsPresenter);
-    }
-
-    private void showCategory(int titleResId, CategoryAppender appender) {
-        AppDialogPresenter settingsPresenter = AppDialogPresenter.instance(getContext());
-
-        appender.append(settingsPresenter);
-
-        settingsPresenter.showDialog(getContext().getString(titleResId), mOnFinish);
+    private void showCategory(int titleResId, SettingsPanel panel) {
+        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(titleResId), panel, mOnFinish);
     }
 
     /**
      * The sections, then the subscription groups: unchecked, a group is out of the sidebar but kept
      */
-    private void appendEnabledSections(AppDialogPresenter settingsPresenter) {
+    private void appendEnabledSections(SettingsRows settingsPresenter) {
         List<OptionItem> options = new ArrayList<>();
 
         Map<Integer, Integer> sections = mSidebarService.getDefaultSections();
@@ -767,13 +941,13 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
 
         appendHomeRowsSection(options, R.string.subscription_groups, groupOptions);
 
-        settingsPresenter.appendCheckedCategory(getContext().getString(R.string.side_panel_sections), options);
+        settingsPresenter.appendToggleCategory(getContext().getString(R.string.side_panel_sections), options);
     }
 
     /**
      * Only the items the menu can have
      */
-    private void appendContextMenuItemsCategory(AppDialogPresenter settingsPresenter, int menu) {
+    private void appendContextMenuItemsCategory(SettingsRows settingsPresenter, int menu) {
         List<OptionItem> options = new ArrayList<>();
 
         Map<Long, Integer> menuNames = getMenuNames();
@@ -794,14 +968,14 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
             }, mMainUIData.isMenuItemEnabled(menu, menuItem)));
         }
 
-        settingsPresenter.appendCheckedCategory(getContext().getString(R.string.context_menu_items), options);
+        settingsPresenter.appendToggleCategory(getContext().getString(R.string.context_menu_items), options);
     }
 
     /**
      * First section, then the sections and pinned items in the order of the sidebar. First section is checked when the boot
      * section isn't in the sidebar too: it's booted to then (see BrowsePresenter.refreshSections).
      */
-    private void appendBootToSection(AppDialogPresenter settingsPresenter) {
+    private void appendBootToSection(SettingsRows settingsPresenter) {
         List<OptionItem> options = new ArrayList<>();
 
         int bootSectionId = mSidebarService.getBootSectionId();
@@ -846,7 +1020,8 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
         menuNames.put(MainUIData.MENU_ITEM_CREATE_LOCAL_PLAYLIST, R.string.create_local_playlist);
         menuNames.put(MainUIData.MENU_ITEM_RENAME_PLAYLIST, R.string.rename_playlist);
         menuNames.put(MainUIData.MENU_ITEM_COPY_PLAYLIST_TO_YOUTUBE, R.string.copy_playlist_to_youtube);
-        menuNames.put(MainUIData.MENU_ITEM_ADD_TO_WATCH_LATER, R.string.add_video_to_watch_later);
+        menuNames.put(MainUIData.MENU_ITEM_MERGE_PLAYLIST, R.string.merge_playlist);
+        menuNames.put(MainUIData.MENU_ITEM_ADD_TO_WATCH_LATER, R.string.add_remove_from_watch_later);
         menuNames.put(MainUIData.MENU_ITEM_LIKE, R.string.like_remove_like);
         menuNames.put(MainUIData.MENU_ITEM_ADD_TO_NEW_PLAYLIST, R.string.add_video_to_new_playlist);
         menuNames.put(MainUIData.MENU_ITEM_ADD_TO_PLAYLIST, R.string.dialog_add_to_playlist);
@@ -854,6 +1029,7 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
         menuNames.put(MainUIData.MENU_ITEM_PLAY_VIDEO, R.string.play_video);
         menuNames.put(MainUIData.MENU_ITEM_PLAY_VIDEO_INCOGNITO, R.string.play_video_incognito);
         menuNames.put(MainUIData.MENU_ITEM_PLAY_FROM_START, R.string.play_from_start);
+        menuNames.put(MainUIData.MENU_ITEM_PLAY_AS_REGULAR_VIDEO, R.string.play_as_regular_video);
         menuNames.put(MainUIData.MENU_ITEM_NOT_INTERESTED, R.string.not_interested);
         menuNames.put(MainUIData.MENU_ITEM_NOT_RECOMMEND_CHANNEL, R.string.not_recommend_channel);
         menuNames.put(MainUIData.MENU_ITEM_REMOVE_FROM_HISTORY, R.string.remove_from_history);
@@ -871,6 +1047,11 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
         menuNames.put(MainUIData.MENU_ITEM_OPEN_DESCRIPTION, R.string.action_video_info);
         menuNames.put(MainUIData.MENU_ITEM_OPEN_COMMENTS, R.string.open_comments);
         menuNames.put(MainUIData.MENU_ITEM_OPEN_PLAYLIST, R.string.open_playlist);
+        menuNames.put(MainUIData.MENU_ITEM_SEARCH_PLAYLIST, R.string.search_in_playlist);
+        // As the items are named in the menu and the search box (see BrowsePresenter.getSectionSearchName)
+        menuNames.put(MainUIData.MENU_ITEM_SEARCH_HISTORY, R.string.search_box_history);
+        menuNames.put(MainUIData.MENU_ITEM_SEARCH_SUBSCRIPTIONS, R.string.search_box_subscriptions);
+        menuNames.put(MainUIData.MENU_ITEM_SEARCH_MY_VIDEOS, R.string.search_box_my_videos);
         menuNames.put(MainUIData.MENU_ITEM_BLOCK_CHANNEL, R.string.dialog_block_channel);
         menuNames.put(MainUIData.MENU_ITEM_REPORT_AI_CHANNEL, R.string.report_ai_channel);
         menuNames.put(MainUIData.MENU_ITEM_HIDE_KEYWORDS, R.string.keyword_filter_hide_words);
@@ -884,7 +1065,7 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
         return menuNames;
     }
 
-    private void appendTopButtonsCategory(AppDialogPresenter settingsPresenter) {
+    private void appendTopButtonsCategory(SettingsRows settingsPresenter) {
         List<OptionItem> options = new ArrayList<>();
 
         for (int[] pair : new int[][] {
@@ -900,33 +1081,44 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
             }, mMainUIData.isTopButtonEnabled(pair[1])));
         }
 
-        settingsPresenter.appendCheckedCategory(getContext().getString(R.string.settings_buttons_options), options);
+        settingsPresenter.appendToggleCategory(getContext().getString(R.string.settings_buttons_options), options);
     }
 
-    private void appendColorScheme(AppDialogPresenter settingsPresenter) {
+    private void appendColorScheme(SettingsRows settingsPresenter) {
         List<ColorScheme> colorSchemes = mMainUIData.getColorSchemes();
 
-        settingsPresenter.appendRadioCategory(getContext().getString(R.string.settings_color_scheme_options), fromColorSchemes(colorSchemes));
+        settingsPresenter.appendRadioCategory(getContext().getString(R.string.color_scheme), fromColorSchemes(colorSchemes));
     }
 
     private List<OptionItem> fromColorSchemes(List<ColorScheme> colorSchemes) {
         List<OptionItem> styleOptions = new ArrayList<>();
 
+        boolean isClassic = mMainUIData.getSkinId() == MainUIData.SKIN_CLASSIC;
+
         for (ColorScheme colorScheme : colorSchemes) {
-            styleOptions.add(UiOptionItem.from(
+            // The classic skin has no gradients: shows them as Dark Grey, so only the one picked stays in its list
+            if (isClassic && colorScheme.isGradient() && !colorScheme.equals(mMainUIData.getColorScheme())) {
+                continue;
+            }
+
+            OptionItem schemeOption = UiOptionItem.from(
                     getContext().getString(colorScheme.nameResId),
-                    // The screen behind the panel takes the new colors at once, the others as they come back (see MotherActivity)
+                    // The screen behind the panel takes the new colors at once, the others as they come back (see MotherActivity).
+                    // Custom as any other: its theme, the default one until one is made (Customize theme, below the list).
                     option -> {
                         mMainUIData.setColorScheme(colorScheme);
                         MotherActivity.onThemePicked(getContext());
                     },
-                    colorScheme.equals(mMainUIData.getColorScheme())));
+                    colorScheme.equals(mMainUIData.getColorScheme()));
+            // The modern settings page shows the schemes as tiles of their colors (see ModernDialogPageView)
+            schemeOption.setSwatchId(colorScheme.id);
+            styleOptions.add(schemeOption);
         }
 
         return styleOptions;
     }
 
-    private void appendSkins(AppDialogPresenter settingsPresenter) {
+    private void appendSkins(SettingsRows settingsPresenter) {
         List<OptionItem> options = new ArrayList<>();
 
         for (int skinId : Skins.getSkinIds()) {
@@ -946,7 +1138,7 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
     /**
      * The account button of the classic skin (top left) goes from the last account back to the first, never to None
      */
-    private void appendHideNoneAccount(AppDialogPresenter settingsPresenter) {
+    private void appendHideNoneAccount(SettingsRows settingsPresenter) {
         AccountsData accountsData = AccountsData.instance(getContext());
 
         settingsPresenter.appendSingleSwitch(UiOptionItem.from(getContext().getString(R.string.hide_none_account,
@@ -954,7 +1146,7 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
                 option -> accountsData.setNoneAccountHidden(option.isSelected()), accountsData.isNoneAccountHidden()));
     }
 
-    private void appendCardPreviews(AppDialogPresenter settingsPresenter) {
+    private void appendCardPreviews(SettingsRows settingsPresenter) {
         List<OptionItem> options = new ArrayList<>();
 
         for (int[] pair : new int[][] {
@@ -969,7 +1161,7 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
         settingsPresenter.appendRadioCategory(getContext().getString(R.string.card_preview), options);
     }
 
-    private void appendCardStyle(AppDialogPresenter settingsPresenter) {
+    private void appendCardStyle(SettingsRows settingsPresenter) {
         List<OptionItem> options = new ArrayList<>();
 
         OptionItem multilineTitle = UiOptionItem.from(getContext().getString(R.string.card_multiline_title),
@@ -1010,10 +1202,23 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
         options.add(shortsDate);
         options.add(roundedCardCorners);
 
-        settingsPresenter.appendCheckedCategory(getContext().getString(R.string.cards_style), options);
+        lockUnlocalizedTitles(unlocalizedTitle, options);
+
+        settingsPresenter.appendToggleCategory(getContext().getString(R.string.cards_style), options);
     }
 
-    private void appendCardTitleLines(AppDialogPresenter settingsPresenter) {
+    /**
+     * The unlocalized titles and DeArrow's crowdsourced ones aren't on together: off, the item is greyed out while those are on, with a
+     * note that says where they are (see AppDialogUtil#lockWhileOtherIsOn). In this panel and in DeArrow's (see
+     * DeArrowSettingsPresenter#appendSwitches): this one turned DeArrow's off unseen (SmartTube #6693), another turned on both.
+     */
+    private void lockUnlocalizedTitles(OptionItem unlocalizedTitles, List<OptionItem> options) {
+        AppDialogUtil.lockWhileOtherIsOn(getContext(), unlocalizedTitles, mDeArrowData.isReplaceTitlesEnabled(),
+                getContext().getString(R.string.crowdsoursed_titles),
+                AppDialogUtil.settingsPath(getContext(), R.string.settings_main_ui, R.string.dearrow_provider), options);
+    }
+
+    private void appendCardTitleLines(SettingsRows settingsPresenter) {
         List<OptionItem> options = new ArrayList<>();
 
         for (int linesNum : new int[] {1, 2, 3, 4}) {
@@ -1025,7 +1230,7 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
         settingsPresenter.appendRadioCategory(getContext().getString(R.string.card_title_lines_num), options);
     }
 
-    private void appendThumbSource(AppDialogPresenter settingsPresenter) {
+    private void appendThumbSource(SettingsRows settingsPresenter) {
         List<OptionItem> options = new ArrayList<>();
 
         for (int[] pair : new int[][] {
@@ -1042,19 +1247,11 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
         settingsPresenter.appendRadioCategory(getContext().getString(R.string.card_content), options);
     }
 
-    private void showChannelSortingMenu() {
-        AppDialogPresenter settingsPresenter = AppDialogPresenter.instance(getContext());
-
-        appendChannelSortingCategory(settingsPresenter);
-
-        settingsPresenter.showDialog(getContext().getString(R.string.channels_section_sorting));
-    }
-
-    private void appendChannelSortingCategory(AppDialogPresenter settingsPresenter) {
+    private void appendChannelSortingCategory(SettingsRows settingsPresenter) {
         List<OptionItem> options = new ArrayList<>();
 
         for (int[] pair : new int[][] {
-                {R.string.sorting_last_viewed, MainUIData.CHANNEL_SORTING_LAST_VIEWED},
+                {R.string.sorting_most_relevant, MainUIData.CHANNEL_SORTING_MOST_RELEVANT},
                 {R.string.sorting_alphabetically, MainUIData.CHANNEL_SORTING_NAME},
                 {R.string.sorting_by_new_content, MainUIData.CHANNEL_SORTING_NEW_CONTENT}}) {
             options.add(UiOptionItem.from(getContext().getString(pair[0]), optionItem -> {
@@ -1066,7 +1263,41 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
         settingsPresenter.appendRadioCategory(getContext().getString(R.string.channels_section_sorting), options);
     }
 
-    private void appendPlaylistsCategoryStyle(AppDialogPresenter settingsPresenter) {
+    /**
+     * By title, so that they don't move around, or as YouTube gives them, the latest edited first (see BrowsePresenter.updatePlaylistsStyle)
+     */
+    private void appendPlaylistsSortingCategory(SettingsRows settingsPresenter) {
+        List<OptionItem> options = new ArrayList<>();
+
+        for (int[] pair : new int[][] {
+                {R.string.sorting_alphabetically, MainUIData.PLAYLISTS_SORTING_NAME},
+                {R.string.sorting_last_edited, MainUIData.PLAYLISTS_SORTING_LAST_EDITED}}) {
+            options.add(UiOptionItem.from(getContext().getString(pair[0]), optionItem -> {
+                mMainUIData.setPlaylistsSorting(pair[1]);
+                BrowsePresenter.instance(getContext()).updatePlaylistsStyle();
+            }, mMainUIData.getPlaylistsSorting() == pair[1]));
+        }
+
+        settingsPresenter.appendRadioCategory(getContext().getString(R.string.playlists_section_sorting), options);
+    }
+
+    /**
+     * By title, so that they don't move around, or as YouTube gives them, the latest edited first (see AppDialogUtil.createPlaylistOptions)
+     */
+    private void appendAddToPlaylistSortingCategory(SettingsRows settingsPresenter) {
+        List<OptionItem> options = new ArrayList<>();
+
+        for (int[] pair : new int[][] {
+                {R.string.sorting_alphabetically, MainUIData.ADD_TO_PLAYLIST_SORTING_NAME},
+                {R.string.sorting_last_edited, MainUIData.ADD_TO_PLAYLIST_SORTING_LAST_EDITED}}) {
+            options.add(UiOptionItem.from(getContext().getString(pair[0]), optionItem -> mMainUIData.setAddToPlaylistSorting(pair[1]),
+                    mMainUIData.getAddToPlaylistSorting() == pair[1]));
+        }
+
+        settingsPresenter.appendRadioCategory(getContext().getString(R.string.add_to_playlist_sorting), options);
+    }
+
+    private void appendPlaylistsCategoryStyle(SettingsRows settingsPresenter) {
         List<OptionItem> options = new ArrayList<>();
 
         for (int[] pair : new int[][] {
@@ -1081,7 +1312,7 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
         settingsPresenter.appendRadioCategory(getContext().getString(R.string.playlists_style), options);
     }
 
-    private void appendScaleUI(AppDialogPresenter settingsPresenter) {
+    private void appendScaleUI(SettingsRows settingsPresenter) {
         List<OptionItem> options = new ArrayList<>();
 
         for (float scale : new float[] {0.4f, 0.5f, 0.6f, 0.65f, 0.7f, 0.75f, 0.8f, 0.85f, 0.9f, 0.95f, 1.0f, 1.05f, 1.1f, 1.15f, 1.2f, 1.25f, 1.3f, 1.35f, 1.4f}) {
@@ -1096,7 +1327,7 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
         settingsPresenter.appendRadioCategory(getContext().getString(R.string.scale_ui), options);
     }
 
-    private void appendCardTextScrollSpeed(AppDialogPresenter settingsPresenter) {
+    private void appendCardTextScrollSpeed(SettingsRows settingsPresenter) {
         List<OptionItem> options = new ArrayList<>();
 
         for (float factor : new float[] {1, 1.5f, 2, 2.5f, 3, 3.5f, 4, 4.5f, 5, 5.5f, 6, 6.5f, 7, 7.5f, 8}) {
@@ -1108,7 +1339,7 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
         settingsPresenter.appendRadioCategory(getContext().getString(R.string.card_text_scroll_factor), options);
     }
 
-    private void appendVideoGridScale(AppDialogPresenter settingsPresenter) {
+    private void appendVideoGridScale(SettingsRows settingsPresenter) {
         List<OptionItem> options = new ArrayList<>();
 
         for (float scale : new float[] {0.5f, 0.6f, 0.7f, 0.8f, 0.9f, 1.0f, 1.1f, 1.2f, 1.25f, 1.3f, 1.35f, 1.4f, 1.5f}) {
@@ -1123,7 +1354,7 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
         settingsPresenter.appendRadioCategory(getContext().getString(R.string.video_grid_scale), options);
     }
 
-    private void appendTimeFormatCategory(AppDialogPresenter settingsPresenter) {
+    private void appendTimeFormatCategory(SettingsRows settingsPresenter) {
         List<OptionItem> options = new ArrayList<>();
 
         options.add(UiOptionItem.from(
@@ -1145,15 +1376,13 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
         settingsPresenter.appendRadioCategory(getContext().getString(R.string.time_format), options);
     }
 
-    private void appendMiscCategory(AppDialogPresenter settingsPresenter) {
+    private void appendMiscCategory(SettingsRows settingsPresenter) {
         List<OptionItem> options = new ArrayList<>();
-        
-        options.add(UiOptionItem.from(getContext().getString(R.string.card_unlocalized_titles),
-                option -> {
-                    mMainUIData.setUnlocalizedTitlesEnabled(option.isSelected());
-                    mDeArrowData.setReplaceTitlesEnabled(false);
-                },
-                mMainUIData.isUnlocalizedTitlesEnabled()));
+
+        OptionItem unlocalizedTitles = UiOptionItem.from(getContext().getString(R.string.card_unlocalized_titles),
+                option -> mMainUIData.setUnlocalizedTitlesEnabled(option.isSelected()),
+                mMainUIData.isUnlocalizedTitlesEnabled());
+        options.add(unlocalizedTitles);
 
         options.add(UiOptionItem.from(getContext().getString(R.string.fullscreen_mode),
                 option -> {
@@ -1176,6 +1405,8 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
                 },
                 mMainUIData.getPlaylistsStyle() == MainUIData.PLAYLISTS_STYLE_ROWS));
 
-        settingsPresenter.appendCheckedCategory(getContext().getString(R.string.settings_misc_options), options);
+        lockUnlocalizedTitles(unlocalizedTitles, options);
+
+        settingsPresenter.appendToggleCategory(getContext().getString(R.string.settings_misc_options), options);
     }
 }

@@ -17,9 +17,12 @@ public class OldVideosData extends DataSaverBase {
     private static final int ENABLED_INDEX = 0;
     private static final int PERIOD_INDEX = 1;
     private static final int QUICK_TOGGLE_INDEX = 2;
-    private static final int SECTIONS_INDEX = 3; // a bit per section, by the section id (MediaGroup.TYPE_*)
+    // A bit per section, by the section id (MediaGroup.TYPE_*), the subscription groups as one (SectionFilterData.SECTION_CHANNEL_GROUPS)
+    private static final int SECTIONS_INDEX = 3;
     private static final int MAX_SECTION_ID = 30; // the bits of an int. Pinned items use hash ids, they're never filtered.
-    private static final int DEFAULT_SECTIONS = (1 << MediaGroup.TYPE_HOME) | (1 << MediaGroup.TYPE_SUBSCRIPTIONS);
+    // The feeds: Home, Subscriptions and the subscription groups, which are subscriptions too
+    private static final int DEFAULT_SECTIONS = (1 << MediaGroup.TYPE_HOME) | (1 << MediaGroup.TYPE_SUBSCRIPTIONS)
+            | (1 << SectionFilterData.SECTION_CHANNEL_GROUPS);
     private static OldVideosData sInstance;
 
     private OldVideosData(Context context) {
@@ -75,7 +78,7 @@ public class OldVideosData extends DataSaverBase {
     }
 
     /**
-     * The filter applies to the section, whether it's on or not. Home and Subscriptions by default.
+     * The filter applies to the section, whether it's on or not. Home, Subscriptions and the subscription groups by default.
      */
     public boolean isSectionEnabled(int sectionId) {
         return isSection(sectionId) && (getSections() & (1 << sectionId)) != 0;

@@ -18,11 +18,16 @@ import java.util.regex.Pattern;
  */
 public final class Scrubber {
     private static final Pattern URL_QUERY = Pattern.compile("(https?://[^\\s?#]+)[?#][^\\s]*");
-    private static final Pattern IPV4 = Pattern.compile("(?<![\\d.])(?:\\d{1,3}\\.){3}\\d{1,3}(?![\\d.])");
     /**
-     * A run of hex digits and colons: an IPv6 address when it has "::" or 7 colons (not a time like 12:30:45)
+     * Four numbers with dots, not in a word nor a release's path: a version is (0X2AC3EJ #30-#45: an update's URL
+     * "releases/download/32.80.9.1/ElectricEel_stable_32.80.9.1_..." read "releases/download/<ip>/ElectricEel_stable_<ip>_...")
      */
-    private static final Pattern IPV6_CANDIDATE = Pattern.compile("(?<![0-9A-Fa-f:])[0-9A-Fa-f:]{2,39}(?:%\\w+)?(?![0-9A-Fa-f:])");
+    private static final Pattern IPV4 = Pattern.compile("(?<![\\w.])(?<!download/)(?:\\d{1,3}\\.){3}\\d{1,3}(?![\\w.])");
+    /**
+     * A run of hex digits and colons, not in a word: an IPv6 address when it has "::" or 7 colons (not a time like 12:30:45). Not
+     * Cronet's "net::ERR_INTERNET_DISCONNECTED", whose "::E" read "net<ip>RR_INTERNET_DISCONNECTED" (APEQH09X #4, #5, #17).
+     */
+    private static final Pattern IPV6_CANDIDATE = Pattern.compile("(?<![\\w:])[0-9A-Fa-f:]{2,39}(?:%\\w+)?(?![\\w:])");
     private static final Pattern EMAIL = Pattern.compile("[\\w.+-]+@[\\w-]+(?:\\.[\\w-]+)+");
     private static final String IP = "<ip>";
     private static final String PROXY = "<proxy>";

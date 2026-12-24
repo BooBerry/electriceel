@@ -27,12 +27,15 @@ import com.liskovsoft.youtubeapi.formatbuilders.mpdbuilder.MediaFormatComparator
 import com.liskovsoft.youtubeapi.formatbuilders.utils.ITagUtils;
 import com.liskovsoft.youtubeapi.formatbuilders.utils.MediaFormatUtils;
 
+import java.util.AbstractList;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.RandomAccess;
 import java.util.Set;
 import java.util.TreeSet;
 
@@ -170,7 +173,8 @@ public class SabrManifestParser {
                 formatInfo.getVideoId(),
                 createClientInfo(formatInfo),
                 formatInfo.getVisitorCookie(),
-                formatInfo.isLive() ? getLiveSegmentTargetDurationSec(formatInfo) : SabrManifest.NOT_LIVE);
+                formatInfo.isLive() ? getLiveSegmentTargetDurationSec(formatInfo) : SabrManifest.NOT_LIVE,
+                formatInfo.isLiveDvrDisabled());
     }
 
     /**
@@ -322,7 +326,8 @@ public class SabrManifestParser {
             segmentDurationUs = format.getTargetDurationSec() * 1_000_000;
         }
 
-        int lengthSeconds = Integer.parseInt(mFormatInfo.getLengthSeconds());
+        // Not a number (none given): as a live stream's 0, not a NumberFormatException that fails the open
+        int lengthSeconds = Helpers.parseInt(mFormatInfo.getLengthSeconds(), 0);
 
         if (mFormatInfo.isLive() || lengthSeconds <= 0) {
             // For premiere streams (length > 0) or regular streams (length == 0) set window that exceeds normal limits - 48hrs
@@ -422,17 +427,46 @@ public class SabrManifestParser {
         return timeline;
     }
 
+    /**
+     * A live stream's segments of equal duration over its 48 h window, made when asked for: one built per segment was ~86k elements
+     * per format at 2 s segments, built in the open stage on the main thread ("media source" 76-461 ms on live joins against a median
+     * of 13 ms on VOD: 4A6ZHHRE iWrLeJy02tk, X1VT1GQG/MN33MSW2). The same elements, in the same order, as the list it replaces.
+     */
     private List<SegmentTimelineElement> parseSegmentTimeline(long elapsedTime, long duration, int segmentCount) {
-        List<SegmentTimelineElement> timeline = new ArrayList<>();
+        // From writeLiveMediaSegmentList. Of an int segment count of Integer.MAX_VALUE (a zero duration), none, as the loop it replaces
+        // made none.
+        int count = Math.max(0, 1 + segmentCount);
 
-        // From writeLiveMediaSegmentList
-        int count = 1 + segmentCount;
-        for (int i = 0; i < count; i++) {
-            timeline.add(new SegmentTimelineElement(elapsedTime, duration));
-            elapsedTime += duration;
+        return new LiveSegmentTimeline(elapsedTime, duration, count);
+    }
+
+    /**
+     * Element i starts at the first one's start + i × the duration, as the elements added one after another did
+     */
+    private static final class LiveSegmentTimeline extends AbstractList<SegmentTimelineElement> implements RandomAccess {
+        private final long startTime;
+        private final long duration;
+        private final int count;
+
+        LiveSegmentTimeline(long startTime, long duration, int count) {
+            this.startTime = startTime;
+            this.duration = duration;
+            this.count = count;
         }
 
-        return timeline;
+        @Override
+        public SegmentTimelineElement get(int index) {
+            if (index < 0 || index >= count) {
+                throw new IndexOutOfBoundsException("Index: " + index + ", size: " + count);
+            }
+
+            return new SegmentTimelineElement(startTime + index * duration, duration);
+        }
+
+        @Override
+        public int size() {
+            return count;
+        }
     }
 
     private List<RangedUri> parseSegmentUrl(MediaFormat format) {
@@ -487,6 +521,7 @@ public class SabrManifestParser {
         String label = mediaFormat.getQualityLabel();
         boolean isDrc = mediaFormat.isDrc();
         boolean isVb = mediaFormat.isVb();
+        boolean isSr = mediaFormat.isSr();
         long lastModified = Helpers.parseLong(mediaFormat.getLmt());
         String drmSchemeType = null;
         ArrayList<SchemeData> drmSchemeDatas = new ArrayList<>();
@@ -508,6 +543,7 @@ public class SabrManifestParser {
                         codecs,
                         isDrc,
                         isVb,
+                        isSr,
                         lastModified);
 
         if (!TextUtils.isEmpty(mediaFormat.getXtags())
@@ -535,7 +571,11 @@ public class SabrManifestParser {
     }
 
     private RepresentationInfo parseRepresentation(MediaSubtitle sub) {
-        int roleFlags = C.ROLE_FLAG_SUBTITLE;
+        // In the language the video was made in: the main role, the alternate one for the auto-generated subtitles, as
+        // DashManifestParser2's (see MediaSubtitle#isOriginal, MediaSubtitle#isOriginalAuto). Not a default selection: ExoPlayer would
+        // show it by itself when the app selects none. An auto-dub's transcript: the dub role (see MediaSubtitle#isAutoDub).
+        int roleFlags = C.ROLE_FLAG_SUBTITLE | (sub.isOriginal() ? C.ROLE_FLAG_MAIN : 0) | (sub.isOriginalAuto() ? C.ROLE_FLAG_ALTERNATE : 0)
+                | (sub.isAutoDub() ? C.ROLE_FLAG_DUB : 0);
         int selectionFlags = 0;
         //String id = String.valueOf(mId++);
         // keep mId incrementing, but use vssId as id to make it unique and more meaningful
@@ -550,9 +590,11 @@ public class SabrManifestParser {
         int audioSamplingRate = Format.NO_VALUE;
         String language = sub.getName() == null ? sub.getLanguageCode() : sub.getName();
         String baseUrl = sub.getBaseUrl();
-        String label = null;
+        // Its name as YouTube gives it, for the lists: the language is kept in lower case (see Util#normalizeLanguageCode)
+        String label = sub.getName();
         boolean isDrc = false;
         boolean isVb = false;
+        boolean isSr = false;
         long lastModified = Format.NO_VALUE;
         String drmSchemeType = null;
         ArrayList<SchemeData> drmSchemeDatas = new ArrayList<>();
@@ -576,6 +618,7 @@ public class SabrManifestParser {
                         codecs,
                         isDrc,
                         isVb,
+                        isSr,
                         lastModified);
 
         SegmentBase segmentBase = new SingleSegmentBase();
@@ -624,6 +667,7 @@ public class SabrManifestParser {
             String codecs,
             boolean isDrc,
             boolean isVb,
+            boolean isSr,
             long lastModified) {
         String sampleMimeType = getSampleMimeType(containerMimeType, codecs);
         if (sampleMimeType != null) {
@@ -642,6 +686,7 @@ public class SabrManifestParser {
                         /* initializationData= */ null,
                         selectionFlags,
                         roleFlags,
+                        isSr,
                         lastModified);
             } else if (MimeTypes.isAudio(sampleMimeType)) {
                 return Format.createAudioContainerFormat(
@@ -877,12 +922,26 @@ public class SabrManifestParser {
      * Of the SABR requests (see StreamerContext)
      */
     public static ClientInfo createClientInfo(MediaItemFormatInfo.ClientInfo clientInfo) {
-        return ClientInfo.newBuilder()
-                .setClientName(ClientName.valueOf(clientInfo.getClientName().toUpperCase()))
+        ClientInfo.Builder builder = ClientInfo.newBuilder()
+                .setClientName(ClientName.valueOf(clientInfo.getClientName().toUpperCase(Locale.ROOT)))
                 .setClientVersion(clientInfo.getClientVersion())
                 .setOsName(clientInfo.getOsName())
-                .setOsVersion(clientInfo.getOsVersion())
-                .build();
+                .setOsVersion(clientInfo.getOsVersion());
+
+        // The device its player request said it runs on (e.g. ANDROID_XR's Galaxy XR): the stream is asked as the same one
+        if (clientInfo.getDeviceMake() != null) {
+            builder.setDeviceMake(clientInfo.getDeviceMake());
+        }
+
+        if (clientInfo.getDeviceModel() != null) {
+            builder.setDeviceModel(clientInfo.getDeviceModel());
+        }
+
+        if (clientInfo.getAndroidSdkVersion() > 0) {
+            builder.setAndroidSdkVersion(clientInfo.getAndroidSdkVersion());
+        }
+
+        return builder.build();
     }
 
     /** A parsed Representation element. */

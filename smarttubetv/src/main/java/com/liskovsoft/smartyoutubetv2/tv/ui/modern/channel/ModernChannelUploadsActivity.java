@@ -1,6 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.modern.channel;
 
 import android.os.Bundle;
+import android.view.KeyEvent;
 import android.widget.FrameLayout;
 
 import com.liskovsoft.smartyoutubetv2.tv.R;
@@ -27,6 +28,26 @@ public class ModernChannelUploadsActivity extends LeanbackActivity {
                     .replace(R.id.modern_browse_container, mFragment, FRAGMENT_TAG)
                     .commitNow();
         }
+    }
+
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        if (event.getAction() == KeyEvent.ACTION_DOWN && event.getKeyCode() == KeyEvent.KEYCODE_DPAD_UP
+                && mFragment != null && mFragment.onUpKey()) {
+            return true;
+        }
+
+        return super.dispatchKeyEvent(event);
+    }
+
+    @Override
+    public void onBackPressed() {
+        // The results of a search close first (see ChannelUploadsPresenter.onBack)
+        if (mFragment != null && mFragment.onBackPressed()) {
+            return;
+        }
+
+        super.onBackPressed();
     }
 
     @Override

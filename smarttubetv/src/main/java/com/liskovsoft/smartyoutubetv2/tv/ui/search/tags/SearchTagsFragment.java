@@ -6,6 +6,7 @@ import android.text.TextUtils;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.leanback.widget.ArrayObjectAdapter;
 import androidx.leanback.widget.HeaderItem;
 import androidx.leanback.widget.ListRow;
 import androidx.leanback.widget.ObjectAdapter;
@@ -20,11 +21,13 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.search.MediaServiceSearc
 import com.liskovsoft.smartyoutubetv2.common.app.models.search.vineyard.Tag;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.SearchPresenter;
 import com.liskovsoft.smartyoutubetv2.common.misc.CrashRestorer;
+import com.liskovsoft.smartyoutubetv2.common.misc.ShownVideoFilter;
 import com.liskovsoft.smartyoutubetv2.common.prefs.SearchData;
 import com.liskovsoft.smartyoutubetv2.tv.adapter.VideoGroupObjectAdapter;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.ShortsCardPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.VideoCardPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.base.OnItemLongPressedListener;
+import com.liskovsoft.smartyoutubetv2.tv.ui.browse.video.HiddenRows;
 import com.liskovsoft.smartyoutubetv2.tv.ui.common.LeanbackActivity;
 import com.liskovsoft.smartyoutubetv2.tv.ui.search.tags.vineyard.SearchTagsFragmentBase;
 import com.liskovsoft.smartyoutubetv2.tv.util.RowContinuation;
@@ -37,6 +40,30 @@ public class SearchTagsFragment extends SearchTagsFragmentBase {
     private static final String TAG = SearchTagsFragment.class.getSimpleName();
     private SearchPresenter mSearchPresenter;
     private Map<Integer, VideoGroupObjectAdapter> mSearchGroupAdapters;
+    // The row of each adapter of mSearchGroupAdapters, the hidden ones too
+    private final Map<Integer, ListRow> mSearchRows = new HashMap<>();
+    // As the rows of the sections: the ones that show no video now, to show again when the filters change (see ShownVideoFilter)
+    private final HiddenRows<Object> mHiddenRows = new HiddenRows<>(new HiddenRows.Rows<Object>() {
+        @Override
+        public int size() {
+            return getResultsAdapter() != null ? getResultsAdapter().size() : 0;
+        }
+
+        @Override
+        public Object get(int index) {
+            return getResultsAdapter().get(index);
+        }
+
+        @Override
+        public void add(int index, Object row) {
+            ((ArrayObjectAdapter) getResultsAdapter()).add(index, row);
+        }
+
+        @Override
+        public void remove(int index) {
+            detachAdapter(index);
+        }
+    });
     private final RowContinuation mRowContinuation = new RowContinuation();
     private String mSearchQuery;
     private String mNewQuery;
@@ -138,6 +165,8 @@ public class SearchTagsFragment extends SearchTagsFragmentBase {
         }
 
         mSearchGroupAdapters.clear();
+        mSearchRows.clear();
+        mHiddenRows.clear();
 
         ObjectAdapter resultsAdapter = getResultsAdapter();
 
@@ -355,10 +384,14 @@ public class SearchTagsFragment extends SearchTagsFragmentBase {
             if (adapter != null) {
                 adapter.remove(group);
             }
+            // Hidden (e.g. its channel blocked): it goes with the filters, from the other rows and screens too, and shows again
+            // when they change
+            ShownVideoFilter.apply(getContext());
             return;
         }
 
-        if (group.isEmpty()) {
+        // A row whose videos are all hidden is kept, to show when the filters change
+        if (group.isEmpty() && !group.hasHiddenCards()) {
             return;
         }
 
@@ -371,13 +404,57 @@ public class SearchTagsFragment extends SearchTagsFragmentBase {
             VideoGroupObjectAdapter mediaGroupAdapter = new VideoGroupObjectAdapter(group, group.isShorts() ? mShortsPresenter : mCardPresenter);
 
             mSearchGroupAdapters.put(mediaGroupId, mediaGroupAdapter);
-            
-            attachAdapter(getResultsAdapter().size(), rowHeader, mediaGroupAdapter);
+
+            ListRow row = new ListRow(rowHeader, mediaGroupAdapter);
+            mSearchRows.put(mediaGroupId, row);
+            // Its cards changed with the filters: no row without a video is left, and one that has some again shows
+            mediaGroupAdapter.setOnFiltered(() -> {
+                if (mSearchGroupAdapters.get(mediaGroupId) == mediaGroupAdapter) {
+                    updateRowVisibility(mSearchRows.get(mediaGroupId));
+                }
+            });
+
+            if (group.showsNoVideo()) {
+                mHiddenRows.addHidden(row, getResultsAdapter() != null ? getResultsAdapter().size() : 0);
+            } else if (getResultsAdapter() != null) {
+                ((ArrayObjectAdapter) getResultsAdapter()).add(row);
+                mHiddenRows.onShown(row);
+            }
         } else {
             Log.d(TAG, "Continue row %s %s", group.getTitle(), System.currentTimeMillis());
 
             existingAdapter.add(group); // continue row
+
+            // A hidden row that the page gave videos to show
+            updateRowVisibility(findRow(existingAdapter));
         }
+    }
+
+    /**
+     * Hides the row when it shows no video (see VideoGroupObjectAdapter.showsNoVideo), or shows it again in its place
+     */
+    private void updateRowVisibility(ListRow row) {
+        if (row == null || getResultsAdapter() == null) {
+            return;
+        }
+
+        boolean showsNoVideo = ((VideoGroupObjectAdapter) row.getAdapter()).showsNoVideo();
+
+        if (showsNoVideo && !mHiddenRows.isHidden(row)) {
+            mHiddenRows.hide(row);
+        } else if (!showsNoVideo && mHiddenRows.isHidden(row)) {
+            mHiddenRows.show(row);
+        }
+    }
+
+    private ListRow findRow(VideoGroupObjectAdapter adapter) {
+        for (ListRow row : mSearchRows.values()) {
+            if (row.getAdapter() == adapter) {
+                return row;
+            }
+        }
+
+        return null;
     }
 
     private void loadSearchResult(String searchQuery) {

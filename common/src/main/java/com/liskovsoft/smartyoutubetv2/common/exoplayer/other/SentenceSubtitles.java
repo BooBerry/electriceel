@@ -31,7 +31,8 @@ import java.util.List;
  * The sentences are made of a whole subtitle file at once: a video's subtitles come as one, a live stream's in segments, which
  * show as they come.<br/>
  * The setting is switched on the playback thread, between two of the renderer's looks at the subtitle (see
- * TextRenderer#MSG_REFRESH), so its change shows at once.
+ * TextRenderer#MSG_REFRESH), so its change shows at once.<br/>
+ * A second track's file is shown under the first's subtitles the same way, if set (see #setSecond, SecondSubtitles).
  */
 public final class SentenceSubtitles implements SubtitleDecoderFactory, OnDataChange {
     private static final String TAG = SentenceSubtitles.class.getSimpleName();
@@ -44,6 +45,13 @@ public final class SentenceSubtitles implements SubtitleDecoderFactory, OnDataCh
     // The subtitle file decoded last: its sentences are made off the playback thread when the setting is turned on
     @Nullable
     private volatile Switch mLastSwitch;
+    // The second track's file shown under the first's subtitles, null for none (see #setSecond). Written on the playback thread
+    // once there's a player, and read there.
+    @Nullable
+    private volatile Switch mSecond;
+    // What the playback thread was last told, or is about to be (see #setSecond)
+    @Nullable
+    private Switch mSecondSent;
     @Nullable
     private TextRenderer mRenderer;
     @Nullable
@@ -87,10 +95,19 @@ public final class SentenceSubtitles implements SubtitleDecoderFactory, OnDataCh
         }
 
         Switch last = mLastSwitch;
+        Switch second = mSecondSent;
 
-        if (enabled && last != null) {
+        if (enabled && (last != null || second != null)) {
             // Made here first: the playback thread would hold the video up for them (a long video's file has thousands of cues)
-            RxHelper.runAsyncUser(last::prepare, error -> sendEnabled(), this::sendEnabled);
+            RxHelper.runAsyncUser(() -> {
+                if (last != null) {
+                    last.prepare();
+                }
+
+                if (second != null) {
+                    second.prepare();
+                }
+            }, error -> sendEnabled(), this::sendEnabled);
         } else {
             sendEnabled();
         }
@@ -110,6 +127,44 @@ public final class SentenceSubtitles implements SubtitleDecoderFactory, OnDataCh
         mPlayer.createMessage(mRenderer)
                 .setType(TextRenderer.MSG_REFRESH)
                 .setPayload((Runnable) () -> mIsEnabled = enabled)
+                .send();
+    }
+
+    /**
+     * Shows a second track's file under the first's subtitles, at once (see SecondSubtitles): one of the video shown, loaded apart
+     * from the player. Null for none. The first's subtitles off show neither.<br/>
+     * Called on the main thread.
+     */
+    public void setSecond(@Nullable Subtitle second) {
+        // A sentencer of its own: the translations of a file into two languages have the same times (see Sentencer)
+        Switch result = second != null ? new Switch(second, new Sentencer()) : null;
+        mSecondSent = result;
+
+        if (result != null && mIsEnabledSent) {
+            // Made here first, as the first's are (see #onDataChange)
+            RxHelper.runAsyncUser(result::prepare, error -> sendSecond(result), () -> sendSecond(result));
+        } else {
+            sendSecond(result);
+        }
+    }
+
+    /**
+     * Tells the playback thread the second track's file, unless another was set meanwhile
+     */
+    private void sendSecond(@Nullable Switch second) {
+        if (second != mSecondSent) {
+            return;
+        }
+
+        if (mPlayer == null || mRenderer == null) {
+            mSecond = second;
+            return;
+        }
+
+        // A released player drops it
+        mPlayer.createMessage(mRenderer)
+                .setType(TextRenderer.MSG_REFRESH)
+                .setPayload((Runnable) () -> mSecond = second)
                 .send();
     }
 
@@ -140,13 +195,7 @@ public final class SentenceSubtitles implements SubtitleDecoderFactory, OnDataCh
     /**
      * A decoder's. The file is decoded again after each seek: its sentences are kept for that.
      */
-    private final class Transformer implements SubtitleTransformer, Switch.Source {
-        // Of the subtitle the sentences are of
-        @Nullable
-        private long[] mEventTimesUs;
-        @Nullable
-        private Subtitle mSentences;
-
+    private final class Transformer extends Sentencer implements SubtitleTransformer {
         @Override
         public Subtitle transform(Subtitle subtitle) {
             StyledCaptions.onFileDecoded(subtitle);
@@ -159,8 +208,20 @@ public final class SentenceSubtitles implements SubtitleDecoderFactory, OnDataCh
 
             mLastSwitch = result;
 
-            return result;
+            return new Dual(result, () -> mSecond);
         }
+    }
+
+    /**
+     * The sentences of a file, as the setting is. Those made last are kept, for the same file decoded again: told by its times, so
+     * one sentencer is for one track's file.
+     */
+    private class Sentencer implements Switch.Source {
+        // Of the subtitle the sentences are of
+        @Nullable
+        private long[] mEventTimesUs;
+        @Nullable
+        private Subtitle mSentences;
 
         @Override
         public boolean isEnabled() {
@@ -241,6 +302,70 @@ public final class SentenceSubtitles implements SubtitleDecoderFactory, OnDataCh
             Subtitle sentences = mSentences;
 
             return sentences != null ? sentences : mOriginal;
+        }
+
+        @Override
+        public int getNextEventTimeIndex(long timeUs) {
+            return getCurrent().getNextEventTimeIndex(timeUs);
+        }
+
+        @Override
+        public int getEventTimeCount() {
+            return getCurrent().getEventTimeCount();
+        }
+
+        @Override
+        public long getEventTime(int index) {
+            return getCurrent().getEventTime(index);
+        }
+
+        @Override
+        public List<Cue> getCues(long timeUs) {
+            return getCurrent().getCues(timeUs);
+        }
+    }
+
+    /**
+     * The first track's file with the second's under it, if one is set (see #setSecond), each as the setting is (see Switch) when
+     * the player looks at them. Used on the playback thread.
+     */
+    static final class Dual implements Subtitle {
+        interface Source {
+            /**
+             * @return null for none
+             */
+            @Nullable
+            Switch getSecond();
+        }
+
+        private final Switch mFirst;
+        private final Source mSource;
+        // Made again once either changes
+        @Nullable
+        private SecondSubtitles.Merged mMerged;
+
+        Dual(@NonNull Switch first, @NonNull Source source) {
+            mFirst = first;
+            mSource = source;
+        }
+
+        private Subtitle getCurrent() {
+            Subtitle first = mFirst.getCurrent();
+            Switch secondSwitch = mSource.getSecond();
+
+            if (secondSwitch == null) {
+                return first;
+            }
+
+            Subtitle second = secondSwitch.getCurrent();
+            SecondSubtitles.Merged merged = mMerged;
+
+            if (merged == null || merged.getFirst() != first || merged.getSecond() != second) {
+                merged = new SecondSubtitles.Merged(first, second);
+                mMerged = merged;
+            }
+
+            return merged;
         }
 
         @Override

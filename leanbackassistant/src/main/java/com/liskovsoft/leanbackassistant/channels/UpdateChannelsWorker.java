@@ -86,7 +86,8 @@ public class UpdateChannelsWorker extends Worker {
         // Foreground ⇒ possible playback; skip sync to avoid CPU contention during video decode (#6234)
         if (!Helpers.isAppInForeground() || sIsWorkScheduled) {
             sIsWorkScheduled = false;
-            mTask.run();
+            // Stopped (its 10 minutes are over, or it's cancelled), the run ends before its next row (see UpdateRunLimit)
+            mTask.run(this::isStopped);
         }
 
         return Result.success();

@@ -1,5 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui;
 
+import com.liskovsoft.smartyoutubetv2.common.app.models.data.SettingsPanel;
+
 public interface OptionItem {
     int getId();
     CharSequence getTitle();
@@ -13,8 +15,19 @@ public interface OptionItem {
      * Set by the row that shows the item: called with each new description (see setDescription)
      */
     void setOnDescriptionChange(Runnable onChange);
+    /**
+     * A single button's work (e.g. Check for updates): its row shows a spinner at its end while the work runs. The spinner's place
+     * is kept while it doesn't, so nothing in the row moves when it shows. Null: none.
+     */
+    void setBusyState(BusyState state);
+    BusyState getBusyState();
     boolean isSelected();
     void onSelect(boolean isSelected);
+    /**
+     * The state shown, without calling the callback: e.g. the state of a newer build of the same dialog, for a setting changed
+     * elsewhere (see AppDialogPresenter.onSettingsSynced)
+     */
+    void setSelected(boolean isSelected);
     Object getData();
     void setRequired(OptionItem... items);
     OptionItem[] getRequired();
@@ -37,6 +50,12 @@ public interface OptionItem {
     void setNote(boolean isNote);
     boolean isNote();
     /**
+     * A single switch's description in exactly this many lines, cut with "…" past them: its row keeps its height whatever the
+     * text, so the rows below never move when it changes (e.g. a status). 0: as many as the layout takes.
+     */
+    void setSummaryLines(int lines);
+    int getSummaryLines();
+    /**
      * Show this item of a checked list as a line between the items above and below it: no title or checkbox, can't be focused or selected
      */
     void setSeparator(boolean isSeparator);
@@ -52,6 +71,14 @@ public interface OptionItem {
     void setMenu(boolean isMenu);
     boolean isMenu();
     /**
+     * Of a row that opens a menu: the rows of that menu, as it shows them (see SettingsPanel). Found by the settings search.
+     */
+    void setPanel(SettingsPanel panel);
+    /**
+     * @return null when none is set
+     */
+    SettingsPanel getPanel();
+    /**
      * Show this item of a checked list as a switch instead of a checkbox
      */
     void setToggle(boolean isToggle);
@@ -66,6 +93,12 @@ public interface OptionItem {
      */
     void setIconUrl(String iconUrl);
     String getIconUrl();
+    /**
+     * Of a radio list of color schemes: the scheme's id (MainUIData.ColorScheme), its colors shown as a tile on the modern
+     * settings page. -1: none.
+     */
+    void setSwatchId(int swatchId);
+    int getSwatchId();
     ChatReceiver getChatReceiver();
     CommentsReceiver getCommentsReceiver();
 }

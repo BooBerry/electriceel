@@ -9,7 +9,9 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.FormatAttempts;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlayerCommands;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlayerFailure;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.VideoFormatStep;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.MediaTrack;
 import com.liskovsoft.smartyoutubetv2.common.utils.AppDialogUtil;
 import com.liskovsoft.youtubeapi.service.internal.MediaServiceData;
@@ -26,6 +28,11 @@ public class HQDialogController extends BasePlayerController {
     private static final int VIDEO_FORMATS_ID = 132;
     private static final int AUDIO_FORMATS_ID = 133;
     private static final int CLIENT_ID = 153;
+    private static final int STREAM_TYPE_ID = 156;
+    /**
+     * Not offered for a SABR video (see #addClientCategory)
+     */
+    private static final String CLIENT_IOS = "IOS";
     // NOTE: using map, because same item could be changed time to time
     private final Map<Integer, OptionCategory> mCategories = new LinkedHashMap<>();
     private final Map<Integer, OptionCategory> mCategoriesInt = new LinkedHashMap<>();
@@ -48,7 +55,51 @@ public class HQDialogController extends BasePlayerController {
     public void onButtonClicked(int buttonId, int buttonState) {
         if (buttonId == R.id.lb_control_high_quality) {
             onHighQualityClicked();
+        } else if (buttonId == R.id.action_stream_type) {
+            onStreamTypeClicked();
         }
+    }
+
+    /**
+     * SABR and DASH, the one the video plays with checked: the app's pick, or the user's (none for another, e.g. HLS). The other one
+     * picked fetches its formats again for it, for this video only (see VideoLoaderController#pickStreamType).
+     */
+    private void onStreamTypeClicked() {
+        if (getPlayer() == null || getVideo() == null || mVideoLoaderController == null) {
+            return;
+        }
+
+        fitVideoIntoDialog();
+
+        String current = VideoLoaderController.toStreamType(mVideoLoaderController.getFormatProtocol());
+        List<OptionItem> options = new ArrayList<>();
+        options.add(UiOptionItem.from(getContext().getString(R.string.stream_type_sabr),
+                option -> pickStreamType(PlayerFailure.PROTOCOL_SABR), PlayerFailure.PROTOCOL_SABR.equals(current)));
+        options.add(UiOptionItem.from(getContext().getString(R.string.stream_type_dash),
+                option -> pickStreamType(PlayerFailure.PROTOCOL_DASH), PlayerFailure.PROTOCOL_DASH.equals(current)));
+
+        String title = getContext().getString(R.string.player_stream_type);
+        mAppDialogPresenter.appendCategory(OptionCategory.from(STREAM_TYPE_ID, OptionCategory.TYPE_RADIO_LIST, title, options));
+        mAppDialogPresenter.showDialog(title);
+    }
+
+    private void pickStreamType(String streamType) {
+        if (mVideoLoaderController == null) {
+            return;
+        }
+
+        String picked = mVideoLoaderController.getPickedStreamType();
+
+        // Playing that way already, as the app picks or as picked. Not the other type picked, which no client had: its fetches would ask
+        // every client for it again.
+        if (streamType.equals(VideoLoaderController.toStreamType(mVideoLoaderController.getFormatProtocol()))
+                && (picked == null || picked.equals(streamType))) {
+            return;
+        }
+
+        // The video reloads: it's seen
+        mAppDialogPresenter.closeDialog();
+        mVideoLoaderController.pickStreamType(streamType);
     }
 
     private void onHighQualityClicked() {
@@ -83,11 +134,17 @@ public class HQDialogController extends BasePlayerController {
         List<FormatItem> audioFormats = getPlayer().getAudioFormats();
         String audioFormatsTitle = getContext().getString(R.string.title_audio_formats);
 
+        List<OptionItem> videoOptions = UiOptionItem.from(videoFormats, this::selectFormatOption, getContext().getString(R.string.option_disabled));
+
+        if (videoOptions != null && getPlayer().hasHiddenHdrFormats()) {
+            videoOptions.add(0, AppDialogUtil.createHdrNotDecodableNote(getContext()));
+        }
+
         addCategoryInt(OptionCategory.from(
                 VIDEO_FORMATS_ID,
                 OptionCategory.TYPE_RADIO_LIST,
                 videoFormatsTitle,
-                UiOptionItem.from(videoFormats, this::selectFormatOption, getContext().getString(R.string.option_disabled))));
+                videoOptions));
         addCategoryInt(OptionCategory.from(
                 AUDIO_FORMATS_ID,
                 OptionCategory.TYPE_RADIO_LIST,
@@ -100,17 +157,60 @@ public class HQDialogController extends BasePlayerController {
             return;
         }
 
-        FormatItem formatItem = UiOptionItem.toFormat(option);
-        // The user's pick: the formats it changes to aren't a fallback of the app's (see FormatAttempts#REASON_USER_SELECTED)
-        FormatAttempts.onSelected(FormatAttempts.REASON_USER_SELECTED);
-        PlayerCommands.onFormat(PlayerCommands.SOURCE_APP, getPlayer().getPositionMs());
-        getPlayer().setFormat(formatItem);
-        persistFormat(formatItem);
-
-        if (getPlayerData().getFormat(formatItem.getType()).isPreset()) {
+        if (selectFormat(UiOptionItem.toFormat(option))) {
             // Preset currently active. Show warning about format reset.
             MessageHelpers.showMessage(getContext(), R.string.video_preset_enabled);
         }
+    }
+
+    /**
+     * Channel Up/Down as Video format up/down (see PlayerKeyTranslator, #161): the next higher or lower resolution in the codec
+     * that plays (see VideoFormatStep), taken as a pick in the formats dialog is. It tells the format, or that there's none
+     * higher (lower) in the codec. Nothing while no video plays (e.g. audio only), nor for a card's preview (e.g. a dialog over
+     * Browse): it takes no format (see EmbedPlayerView#setFormat), and the pick would be kept for every video.
+     */
+    public void stepVideoFormat(boolean up) {
+        if (getPlayer() == null || isEmbedPlayer()) {
+            return;
+        }
+
+        FormatItem current = getPlayer().getVideoFormat();
+        FormatItem next = VideoFormatStep.pick(getPlayer().getVideoFormats(), current, up);
+
+        if (next == null) {
+            String codec = VideoFormatStep.getCodec(current);
+
+            if (codec != null) {
+                MessageHelpers.showMessage(getContext(), up ? R.string.video_format_none_higher : R.string.video_format_none_lower, codec);
+            }
+
+            return;
+        }
+
+        String title = String.valueOf(next.getTitle());
+
+        // One message: the next would take the place of the first
+        MessageHelpers.showMessage(getContext(),
+                selectFormat(next) ? title + "\n" + getContext().getString(R.string.video_preset_enabled) : title);
+    }
+
+    /**
+     * The user's pick of a format: in the formats dialog, or by a key (see #stepVideoFormat)
+     *
+     * @return a preset is active: the format of the next video is the preset's
+     */
+    private boolean selectFormat(FormatItem formatItem) {
+        // The user's pick: the formats it changes to aren't a fallback of the app's (see FormatAttempts#REASON_USER_SELECTED)
+        FormatAttempts.onSelected(FormatAttempts.REASON_USER_SELECTED);
+        PlayerCommands.onFormat(PlayerCommands.SOURCE_APP, FormatAttempts.REASON_USER_SELECTED, formatItem, getPlayer().getPositionMs());
+        getPlayer().setFormat(formatItem);
+        persistFormat(formatItem);
+
+        if (formatItem.getType() == FormatItem.TYPE_VIDEO) {
+            onVideoFormatPicked();
+        }
+
+        boolean isPreset = getPlayerData().getFormat(formatItem.getType()).isPreset();
 
         if (!getPlayer().containsMedia()) {
             getPlayer().reloadPlayback();
@@ -120,13 +220,33 @@ public class HQDialogController extends BasePlayerController {
         if (formatItem.getType() == FormatItem.TYPE_VIDEO) {
             getPlayer().showOverlay(false);
         }
+
+        return isPreset;
+    }
+
+    /**
+     * The user picked the video's format, or a preset: the error fixer's video fallback for this video goes (see
+     * ErrorFixerController#onVideoFormatPicked), so the video's next reload keeps the pick. EQ82C19S: the user's VP9 720p25 became AVC
+     * 720p50 at the next reload.
+     */
+    private void onVideoFormatPicked() {
+        ErrorFixerController errorFixer = getController(ErrorFixerController.class);
+
+        if (errorFixer != null) {
+            errorFixer.onVideoFormatPicked();
+        }
     }
 
     private void persistFormat(FormatItem formatItem) {
         if (formatItem.getType() == FormatItem.TYPE_VIDEO) {
-            if (!getPlayerData().getFormat(FormatItem.TYPE_VIDEO).isPreset()) {
+            if (formatItem.isDefault()) {
+                // Disabled: audio only for every video, as the audio only button, the preset or the format chosen stays
+                getPlayerData().setVideoOff(true);
+            } else if (!getPlayerData().getSavedVideoFormat().isPreset()) {
+                // The video on again
                 getPlayerData().setFormat(formatItem);
             } else {
+                getPlayerData().setVideoOff(false);
                 getPlayerData().setTempVideoFormat(formatItem);
             }
         } else if (formatItem.getType() == FormatItem.TYPE_AUDIO) {
@@ -147,7 +267,7 @@ public class HQDialogController extends BasePlayerController {
             return;
         }
         addCategoryInt(AppDialogUtil.createVideoBufferCategory(getContext(),
-                () -> getPlayer().restartEngine()));
+                () -> restartEngineFor("video buffer")));
     }
 
     private void addAudioDelayCategory() {
@@ -155,7 +275,7 @@ public class HQDialogController extends BasePlayerController {
             return;
         }
         addCategoryInt(AppDialogUtil.createAudioDelayCategory(getContext(),
-                () -> getPlayer().restartEngine()));
+                () -> restartEngineFor("audio delay")));
     }
 
     private void addPitchEffectCategory() {
@@ -178,9 +298,7 @@ public class HQDialogController extends BasePlayerController {
                         track.isSaved = true;
                     }
 
-                    if (getPlayer() != null) {
-                        getPlayer().restartEngine();
-                    }
+                    restartEngineFor("audio language");
                 }));
     }
 
@@ -189,7 +307,20 @@ public class HQDialogController extends BasePlayerController {
             return;
         }
         addCategoryInt(AppDialogUtil.createNetworkEngineCategory(getContext(),
-                () -> getPlayer().restartEngine()));
+                () -> restartEngineFor("network engine")));
+    }
+
+    /**
+     * The player made again for a setting changed in its menu, timed as a reload with the setting as its reason (see
+     * VideoLoaderController#restartEngine(int, String), VideoStarts#onReload). P15NCQBS: four engine restarts 20 s apart showed only as
+     * "restorePosition, resume" seeks with a metadata load each, nothing saying what made them, and none was timed.
+     */
+    private void restartEngineFor(String setting) {
+        if (mVideoLoaderController != null) {
+            mVideoLoaderController.restartEngine(0, "settings: " + setting);
+        } else if (getPlayer() != null) {
+            getPlayer().restartEngine();
+        }
     }
 
     /**
@@ -204,7 +335,16 @@ public class HQDialogController extends BasePlayerController {
         String current = mVideoLoaderController.getFormatClient();
         List<OptionItem> options = new ArrayList<>();
 
+        // A SABR video's formats: not IOS, whose requests send no poToken, which SABR's server wants. 3YX0TGGG #2: IOS picked on a
+        // SABR video was refused at once (sabr.no_video_selected, protection PENDING_MISSING) and the pick dropped; no IOS session
+        // played in the 69 submissions before it.
+        boolean isSabr = PlayerFailure.PROTOCOL_SABR.equals(mVideoLoaderController.getFormatProtocol());
+
         for (String client : MediaServiceData.instance().getClientOrder()) {
+            if (isSabr && CLIENT_IOS.equals(client) && !client.equals(current)) {
+                continue;
+            }
+
             options.add(UiOptionItem.from(AppDialogUtil.getClientTitle(getContext(), client),
                     option -> pickClient(client), client.equals(current)));
         }
@@ -260,6 +400,7 @@ public class HQDialogController extends BasePlayerController {
 
                     FormatItem format = getPlayerData().getFormat(FormatItem.TYPE_VIDEO);
                     getPlayer().setFormat(format);
+                    onVideoFormatPicked();
 
                     if (!getPlayer().containsMedia()) {
                         getPlayer().reloadPlayback();

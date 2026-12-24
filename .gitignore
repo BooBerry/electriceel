@@ -82,3 +82,4 @@ changelog_override.txt
 .env
 
 .settings
+.claude

@@ -7,6 +7,7 @@ import com.google.android.exoplayer2.upstream.DataSpec;
 import com.google.android.exoplayer2.upstream.HttpDataSource.HttpDataSourceException;
 import com.google.android.exoplayer2.upstream.HttpDataSource.InvalidResponseCodeException;
 import com.google.android.exoplayer2.upstream.Loader.UnexpectedLoaderException;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.CrawlCutException;
 
 import org.junit.After;
 import org.junit.Before;
@@ -123,6 +124,46 @@ public class LoadErrorsTest {
     }
 
     /**
+     * A DASH segment ended for crawling (see CrawlCutDataSource): it answered, slowly. Not the connection failing, so a stall after it
+     * is the slow line's, not an outage's (see ErrorFixerController#isConnectionTooSlow); told by what it crawled at.
+     */
+    @Test
+    public void aCrawlCutIsntTheConnectionFailing() {
+        IOException crawlCut = new HttpDataSourceException(new CrawlCutException("crawled at 240 kbps (rr3---sn-test.googlevideo.com)"),
+                dataSpec(), HttpDataSourceException.TYPE_READ);
+
+        assertFalse(LoadErrors.isConnectionError(crawlCut));
+        assertFalse(LoadErrors.isConnectionError(new UnexpectedLoaderException(new IllegalStateException(crawlCut))));
+        assertEquals("crawled at 240 kbps (rr3---sn-test.googlevideo.com)", LoadErrors.describeError(crawlCut));
+
+        LoadErrors.onLoadError(90_000, 95_000, C.DATA_TYPE_MEDIA, C.TRACK_TYPE_VIDEO, crawlCut);
+        assertFalse(LoadErrors.hasConnectionErrorWithin(10_000));
+    }
+
+    /**
+     * YBVDMEDF #3-#4: the video's host didn't resolve, then the reload's fallback host didn't either: two servers, the network's DNS (see
+     * ErrorFixerController#applyNoAddressWait). Counted over the reload, by host, this recently.
+     */
+    @Test
+    public void theHostsWhoseNamesDidntResolveAreCounted() {
+        LoadErrors.onLoadError(60_000, 60_100, C.DATA_TYPE_MEDIA, C.TRACK_TYPE_VIDEO, noAddress("r2---sn-q4fl6nds.googlevideo.com"));
+        LoadErrors.onLoadError(70_000, 70_100, C.DATA_TYPE_MEDIA, C.TRACK_TYPE_VIDEO, noAddress("r2---sn-q4fl6nds.googlevideo.com"));
+        assertEquals(1, LoadErrors.countHostsFailedWithin("name not resolved", 60_000));
+
+        LoadErrors.onPrepare();
+        LoadErrors.onLoadError(90_000, 90_030, C.DATA_TYPE_MEDIA_INITIALIZATION, C.TRACK_TYPE_VIDEO,
+                noAddress("rr1---sn-bvvbaxivnuxq5uu-q4fl.googlevideo.com"));
+        assertEquals(2, LoadErrors.countHostsFailedWithin("name not resolved", 60_000));
+        assertEquals(1, LoadErrors.countHostsFailedWithin("name not resolved", 20_000));
+        assertEquals(0, LoadErrors.countHostsFailedWithin("refused", 60_000));
+    }
+
+    private static IOException noAddress(String host) {
+        return new HttpDataSourceException(new UnknownHostException("Unable to resolve host \"" + host + "\""),
+                new DataSpec(Uri.parse("https://" + host + "/videoplayback")), HttpDataSourceException.TYPE_OPEN);
+    }
+
+    /**
      * The connection is what fails a hang only when a load failed on it lately
      */
     @Test
@@ -199,6 +240,36 @@ public class LoadErrorsTest {
         assertEquals(4_000, first.getLong("ms"));
         assertEquals(6_000, first.getLong("endAgoMs"));
         assertEquals(4_010, errors.getJSONObject(1).getLong("ms"));
+    }
+
+    /**
+     * Z16EV9TS #2, #3: eight segment openings timed out in TLS at 8.0 s each, and the stalls' records had neither the errors nor their
+     * servers. Each try says the host its request went to, a refusal's too, and never its query.
+     */
+    @Test
+    public void aLoadErrorTellsItsHost() throws Exception {
+        FormatAttempts.resetForTesting();
+        LoadErrors.onPrepare("fuNriNPLr9o");
+        DataSpec request = new DataSpec(Uri.parse("https://rr4---sn-test.googlevideo.com/videoplayback?sig=secret&id=fuNriNPLr9o"));
+        LoadErrors.onLoadError(101_000, 109_009, C.DATA_TYPE_MEDIA, C.TRACK_TYPE_VIDEO,
+                new HttpDataSourceException(new SocketTimeoutException("timeout"), request, HttpDataSourceException.TYPE_OPEN));
+        LoadErrors.onLoadError(110_000, 110_100, C.DATA_TYPE_MEDIA, C.TRACK_TYPE_AUDIO,
+                new InvalidResponseCodeException(403, null, Collections.emptyMap(), request));
+        // No request of its own to tell a host by
+        LoadErrors.onLoadError(111_000, 111_001, C.DATA_TYPE_MEDIA, C.TRACK_TYPE_AUDIO, new IOException("parse"));
+        mNow.set(112_000);
+
+        org.json.JSONArray errors = LoadErrors.describeSincePlay();
+
+        assertEquals(3, errors.length());
+        assertEquals("timed out", errors.getJSONObject(0).getString("error"));
+        assertEquals("rr4---sn-test.googlevideo.com", errors.getJSONObject(0).getString("host"));
+        assertEquals("response code 403", errors.getJSONObject(1).getString("error"));
+        assertEquals("rr4---sn-test.googlevideo.com", errors.getJSONObject(1).getString("host"));
+        assertFalse(errors.getJSONObject(2).has("host"));
+        assertFalse(errors.toString(), errors.toString().contains("secret"));
+        // Not a server the video's segments were told asked of: no number
+        assertFalse(errors.getJSONObject(0).has("server"));
     }
 
     /**

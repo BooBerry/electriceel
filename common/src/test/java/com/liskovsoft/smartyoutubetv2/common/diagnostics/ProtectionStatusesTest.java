@@ -119,6 +119,27 @@ public class ProtectionStatusesTest {
         assertFalse(ProtectionStatuses.isAttestationPending(null, 0));
     }
 
+    /**
+     * A stall has no PoTokenError to say no poToken was sent: the video's last told does, since the source opened
+     */
+    @Test
+    public void theTokenIsMissingWhenTheLastSaysSo() {
+        assertFalse(ProtectionStatuses.isTokenMissing("video", 0));
+
+        tell(1_000, "video", PoTokenStatus.PENDING);
+        assertFalse(ProtectionStatuses.isTokenMissing("video", 0));
+
+        tell(2_000, "video", PoTokenStatus.PENDING_MISSING);
+        assertTrue(ProtectionStatuses.isTokenMissing("video", 0));
+        // Told before the source opened: of a stream before
+        assertFalse(ProtectionStatuses.isTokenMissing("video", 2_001));
+        assertFalse(ProtectionStatuses.isTokenMissing("other", 0));
+        assertFalse(ProtectionStatuses.isTokenMissing(null, 0));
+
+        tell(3_000, "video", PoTokenStatus.OK);
+        assertFalse(ProtectionStatuses.isTokenMissing("video", 0));
+    }
+
     @Test
     public void keepsTheLastOnesOfTheLastVideos() {
         for (int i = 0; i <= ProtectionStatuses.MAX_STATUSES; i++) {

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The spinner at the end of a side panel button's row while its work runs (see ButtonPreference#setBusyState, e.g. Check for
+     updates). In the color of the row's title, dark on the white pill of a focused modern row (modernPrefDuplicateState). Never
+     gone: invisible while the work isn't running, so the title wraps at the same width and nothing moves when it shows. Smaller
+     than the row's texts are tall, so the row is as tall as without it. -->
+<ProgressBar xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/preference_busy"
+    style="?android:attr/progressBarStyleSmall"
+    android:layout_width="@dimen/preference_busy_size"
+    android:layout_height="@dimen/preference_busy_size"
+    android:layout_marginStart="@dimen/preference_busy_margin_start"
+    android:duplicateParentState="?attr/modernPrefDuplicateState"
+    android:importantForAccessibility="no"
+    android:indeterminate="true"
+    android:indeterminateTint="?attr/modernPrefItemTextColor"
+    android:visibility="invisible" />

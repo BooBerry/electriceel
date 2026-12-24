@@ -326,7 +326,8 @@ public class ShortsDateManagerTest {
         WatchLaterData.instance(mContext).setMode(WatchLaterData.MODE_SHOW);
         AiSListFilterData aiSListData = AiSListFilterData.instance(mContext);
 
-        for (int list : new int[] {AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.LIST_WARNLIST}) {
+        // YouTube's AI label too: another test's may be on the disk still, and is read again when the account changes
+        for (int list = 0; list < AiSListFilterData.LIST_COUNT; list++) {
             aiSListData.setEverythingEnabled(list, false);
 
             for (int section = 0; section < AiSListFilterData.SECTION_COUNT; section++) {
@@ -383,6 +384,8 @@ public class ShortsDateManagerTest {
         values.put("getSecondTitle", info);
         values.put("isShorts", isShorts);
         values.put("isDateMissing", isDateMissing);
+        // No Hide content filter looked at it (see MediaItem.getContentFlags): not the -1 of the other numbers
+        values.put("getContentFlags", 0);
 
         return (MediaItem) Proxy.newProxyInstance(MediaItem.class.getClassLoader(), new Class<?>[] {MediaItem.class}, (proxy, method, args) -> {
             switch (method.getName()) {

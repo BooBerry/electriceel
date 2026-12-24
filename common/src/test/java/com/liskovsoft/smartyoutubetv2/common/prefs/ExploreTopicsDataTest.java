@@ -35,13 +35,13 @@ public class ExploreTopicsDataTest {
     }
 
     @Test
-    public void shownByDefaultWithEverySectionPicked() {
+    public void shownByDefaultInEverySection() {
         ExploreTopicsData data = getData();
 
         assertEquals(ExploreTopicsData.MODE_SHOW, data.getMode());
         assertEquals(AiSListFilterData.MARK_COLOR_OFF, data.getMarkColor());
-        assertTrue(data.isSectionEnabled(MediaGroup.TYPE_HOME));
-        assertTrue(data.isSectionEnabled(MediaGroup.TYPE_SUBSCRIPTIONS));
+        assertEquals(ExploreTopicsData.MODE_SHOW, data.getMode(MediaGroup.TYPE_HOME));
+        assertEquals(ExploreTopicsData.MODE_SHOW, data.getMode(MediaGroup.TYPE_SUBSCRIPTIONS));
         assertFalse(data.isEnabled(MediaGroup.TYPE_HOME));
         assertFalse(data.isHidingEnabled(MediaGroup.TYPE_HOME));
     }
@@ -52,12 +52,15 @@ public class ExploreTopicsDataTest {
         TopChannelsData topChannels = TopChannelsData.instance(RuntimeEnvironment.getApplication());
 
         exploreTopics.setMode(ExploreTopicsData.MODE_HIDE);
-        exploreTopics.setSectionEnabled(MediaGroup.TYPE_GAMING, false);
+        exploreTopics.setMode(MediaGroup.TYPE_GAMING, ExploreTopicsData.MODE_SHOW);
+        topChannels.setMode(MediaGroup.TYPE_GAMING, TopChannelsData.MODE_MARK);
         exploreTopics.setMarkColor(AiSListFilterData.MARK_COLOR_RED);
 
         assertEquals(ExploreTopicsData.MODE_HIDE, exploreTopics.getMode());
-        assertEquals(TopChannelsData.MODE_SHOW, topChannels.getMode());
-        assertTrue(topChannels.isSectionEnabled(MediaGroup.TYPE_GAMING));
+        assertEquals(ExploreTopicsData.MODE_SHOW, exploreTopics.getMode(MediaGroup.TYPE_GAMING));
+        assertEquals(TopChannelsData.MODE_MARK, topChannels.getMode());
+        assertEquals(TopChannelsData.MODE_MARK, topChannels.getMode(MediaGroup.TYPE_GAMING));
+        assertEquals(TopChannelsData.MODE_SHOW, topChannels.getMode(MediaGroup.TYPE_HOME));
         assertEquals(AiSListFilterData.MARK_COLOR_OFF, topChannels.getMarkColor());
     }
 

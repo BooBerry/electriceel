@@ -1,6 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.common.prefs;
 
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
+import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
 import org.junit.After;
@@ -42,7 +43,7 @@ public class CollaborationsDataTest {
         for (int sectionId : new int[] {MediaGroup.TYPE_HOME, MediaGroup.TYPE_SUBSCRIPTIONS, MediaGroup.TYPE_GAMING,
                 MediaGroup.TYPE_USER_PLAYLISTS, MediaGroup.TYPE_CHANNEL_UPLOADS, MediaGroup.TYPE_MY_VIDEOS,
                 MediaGroup.TYPE_SEARCH, MediaGroup.TYPE_CHANNEL}) {
-            assertTrue(data.isSectionEnabled(sectionId));
+            assertEquals(CollaborationsData.MODE_MARK, data.getMode(sectionId));
             assertTrue(data.isMarkingEnabled(sectionId));
             assertFalse(data.isHidingEnabled(sectionId));
         }
@@ -59,15 +60,15 @@ public class CollaborationsDataTest {
 
         for (int sectionId : new int[] {MediaGroup.TYPE_SETTINGS, MediaGroup.TYPE_PLAYBACK_QUEUE,
                 MediaGroup.TYPE_BLOCKED_CHANNELS, MediaGroup.TYPE_BLOCKED_AI_CHANNELS}) {
-            data.setSectionEnabled(sectionId, true);
+            data.setMode(sectionId, CollaborationsData.MODE_MARK);
 
-            assertFalse(data.isSectionEnabled(sectionId));
+            assertEquals(CollaborationsData.MODE_SHOW, data.getMode(sectionId));
             assertFalse(data.isEnabled(sectionId));
         }
     }
 
     /**
-     * Nothing is hidden from History: the videos are marked there instead, unless History is unpicked
+     * Nothing is hidden from History: the videos are marked there instead, unless History is set to Show
      */
     @Test
     public void historyIsMarkedNotHidden() {
@@ -80,29 +81,130 @@ public class CollaborationsDataTest {
         assertTrue(data.isMarkingEnabled(MediaGroup.TYPE_HISTORY));
         assertTrue(data.isHidingEnabled(MediaGroup.TYPE_HOME));
 
-        data.setSectionEnabled(MediaGroup.TYPE_HISTORY, false);
+        assertEquals(CollaborationsData.MODE_MARK, data.getMode(MediaGroup.TYPE_HISTORY));
+
+        data.setMode(MediaGroup.TYPE_HISTORY, CollaborationsData.MODE_SHOW);
 
         assertFalse(data.isEnabled(MediaGroup.TYPE_HISTORY));
         assertFalse(data.isMarkingEnabled(MediaGroup.TYPE_HISTORY));
     }
 
     @Test
-    public void modeAppliesOnlyToPickedSections() {
+    public void eachSectionHasItsOwnMode() {
         CollaborationsData data = getData();
 
-        data.setMode(CollaborationsData.MODE_HIDE);
-        data.setSectionEnabled(MediaGroup.TYPE_GAMING, false);
+        data.setMode(MediaGroup.TYPE_HOME, CollaborationsData.MODE_HIDE);
+        data.setMode(MediaGroup.TYPE_GAMING, CollaborationsData.MODE_SHOW);
 
-        assertTrue(data.isEnabled(MediaGroup.TYPE_HOME));
+        assertEquals(CollaborationsData.MODE_HIDE, data.getMode(MediaGroup.TYPE_HOME));
         assertTrue(data.isHidingEnabled(MediaGroup.TYPE_HOME));
         assertFalse(data.isMarkingEnabled(MediaGroup.TYPE_HOME));
+        assertEquals(CollaborationsData.MODE_SHOW, data.getMode(MediaGroup.TYPE_GAMING));
         assertFalse(data.isEnabled(MediaGroup.TYPE_GAMING));
+        // The others keep the default
+        assertEquals(CollaborationsData.MODE_MARK, data.getMode(MediaGroup.TYPE_SUBSCRIPTIONS));
+        assertTrue(data.isMarkingEnabled(MediaGroup.TYPE_SUBSCRIPTIONS));
+        assertFalse(data.isHidingEnabled(MediaGroup.TYPE_SUBSCRIPTIONS));
+        // Hidden in one section is the strongest
+        assertEquals(CollaborationsData.MODE_HIDE, data.getMode());
 
-        data.setMode(CollaborationsData.MODE_MARK);
-        data.setSectionEnabled(MediaGroup.TYPE_GAMING, true);
+        data.setMode(MediaGroup.TYPE_GAMING, CollaborationsData.MODE_MARK);
+        data.setMode(MediaGroup.TYPE_HOME, CollaborationsData.MODE_MARK);
 
         assertTrue(data.isMarkingEnabled(MediaGroup.TYPE_GAMING));
-        assertFalse(data.isHidingEnabled(MediaGroup.TYPE_GAMING));
+        assertFalse(data.isHidingEnabled(MediaGroup.TYPE_HOME));
+        assertEquals(CollaborationsData.MODE_MARK, data.getMode());
+    }
+
+    /**
+     * Every section gets the mode picked for all of them, the ones set apart before too
+     */
+    @Test
+    public void modeOfAllReplacesEachSectionsMode() {
+        CollaborationsData data = getData();
+
+        data.setMode(MediaGroup.TYPE_HOME, CollaborationsData.MODE_SHOW);
+        data.setMode(MediaGroup.TYPE_GAMING, CollaborationsData.MODE_HIDE);
+        data.setMode(CollaborationsData.MODE_MARK);
+
+        assertEquals(CollaborationsData.MODE_MARK, data.getMode(MediaGroup.TYPE_HOME));
+        assertEquals(CollaborationsData.MODE_MARK, data.getMode(MediaGroup.TYPE_GAMING));
+
+        data.setMode(CollaborationsData.MODE_SHOW);
+
+        assertEquals(CollaborationsData.MODE_SHOW, data.getMode());
+        assertEquals(CollaborationsData.MODE_SHOW, data.getMode(MediaGroup.TYPE_SEARCH));
+    }
+
+    /**
+     * Saved before each section had its own mode: the sections picked then have that mode, the others are shown
+     */
+    @Test
+    public void modeOfAllSavedBeforeAppliesToThePickedSections() {
+        saveOld(CollaborationsData.MODE_HIDE, (1 << MediaGroup.TYPE_HOME) | (1 << MediaGroup.TYPE_HISTORY));
+        CollaborationsData data = getData();
+
+        assertEquals(CollaborationsData.MODE_HIDE, data.getMode(MediaGroup.TYPE_HOME));
+        assertEquals(CollaborationsData.MODE_MARK, data.getMode(MediaGroup.TYPE_HISTORY));
+        assertEquals(CollaborationsData.MODE_SHOW, data.getMode(MediaGroup.TYPE_GAMING));
+        assertEquals(CollaborationsData.MODE_HIDE, data.getMode());
+
+        // One section picked now: the others keep the mode they had
+        data.setMode(MediaGroup.TYPE_GAMING, CollaborationsData.MODE_MARK);
+
+        assertEquals(CollaborationsData.MODE_HIDE, data.getMode(MediaGroup.TYPE_HOME));
+        assertEquals(CollaborationsData.MODE_MARK, data.getMode(MediaGroup.TYPE_HISTORY));
+        assertEquals(CollaborationsData.MODE_MARK, data.getMode(MediaGroup.TYPE_GAMING));
+        assertEquals(CollaborationsData.MODE_SHOW, data.getMode(MediaGroup.TYPE_SUBSCRIPTIONS));
+    }
+
+    /**
+     * Show saved for all of them before: every section is shown, until one is picked
+     */
+    @Test
+    public void showSavedBeforeShowsEverySection() {
+        saveOld(CollaborationsData.MODE_SHOW, Integer.MAX_VALUE);
+        CollaborationsData data = getData();
+
+        assertEquals(CollaborationsData.MODE_SHOW, data.getMode());
+        assertEquals(CollaborationsData.MODE_SHOW, data.getMode(MediaGroup.TYPE_HOME));
+
+        data.setMode(MediaGroup.TYPE_HOME, CollaborationsData.MODE_HIDE);
+
+        assertEquals(CollaborationsData.MODE_HIDE, data.getMode(MediaGroup.TYPE_HOME));
+        assertEquals(CollaborationsData.MODE_SHOW, data.getMode(MediaGroup.TYPE_SUBSCRIPTIONS));
+    }
+
+    /**
+     * Mark saved for all of them before, with the sections never set: every section is marked
+     */
+    @Test
+    public void markSavedBeforeWithoutSectionsMarksEverySection() {
+        saveOld(CollaborationsData.MODE_MARK);
+        CollaborationsData data = getData();
+
+        data.setMode(MediaGroup.TYPE_SEARCH, CollaborationsData.MODE_HIDE);
+
+        assertEquals(CollaborationsData.MODE_HIDE, data.getMode(MediaGroup.TYPE_SEARCH));
+        assertEquals(CollaborationsData.MODE_MARK, data.getMode(MediaGroup.TYPE_HOME));
+        assertEquals(CollaborationsData.MODE_MARK, data.getMode(MediaGroup.TYPE_CHANNEL));
+    }
+
+    @Test
+    public void sectionModesSurviveRestart() {
+        CollaborationsData data = getData();
+
+        data.setMode(MediaGroup.TYPE_HOME, CollaborationsData.MODE_HIDE);
+        data.setMode(MediaGroup.TYPE_SUBSCRIPTIONS, CollaborationsData.MODE_SHOW);
+        data.persistNow();
+        ShadowLooper.shadowMainLooper().idle();
+        CollaborationsData.resetInstanceForTesting();
+
+        CollaborationsData restored = getData();
+
+        assertEquals(CollaborationsData.MODE_HIDE, restored.getMode(MediaGroup.TYPE_HOME));
+        assertEquals(CollaborationsData.MODE_SHOW, restored.getMode(MediaGroup.TYPE_SUBSCRIPTIONS));
+        assertEquals(CollaborationsData.MODE_MARK, restored.getMode(MediaGroup.TYPE_GAMING));
     }
 
     @Test
@@ -111,7 +213,7 @@ public class CollaborationsDataTest {
         int pinnedItemId = "Pinned playlist".hashCode();
 
         data.setMode(CollaborationsData.MODE_HIDE);
-        data.setSectionEnabled(pinnedItemId, true);
+        data.setMode(pinnedItemId, CollaborationsData.MODE_HIDE);
 
         assertFalse(data.isEnabled(pinnedItemId));
         assertFalse(data.isEnabled(-1));
@@ -142,19 +244,19 @@ public class CollaborationsDataTest {
 
         assertEquals(CollaborationsData.MODE_MARK, restored.getMode());
         assertEquals(AiSListFilterData.MARK_COLOR_RED, restored.getMarkColor());
-        assertTrue(restored.isSectionEnabled(MediaGroup.TYPE_MUSIC));
-        assertTrue(restored.isSectionEnabled(MediaGroup.TYPE_HOME));
+        assertEquals(CollaborationsData.MODE_MARK, restored.getMode(MediaGroup.TYPE_MUSIC));
+        assertEquals(CollaborationsData.MODE_MARK, restored.getMode(MediaGroup.TYPE_HOME));
     }
 
     /**
-     * Unchecked one by one (e.g. by All), the sections stay off after a restart
+     * Set to Show one by one, the sections stay shown after a restart
      */
     @Test
-    public void uncheckedSectionsSurviveRestart() {
+    public void shownSectionsSurviveRestart() {
         CollaborationsData data = getData();
 
         for (int sectionId = 0; sectionId <= MediaGroup.TYPE_BLOCKED_AI_CHANNELS; sectionId++) {
-            data.setSectionEnabled(sectionId, false);
+            data.setMode(sectionId, CollaborationsData.MODE_SHOW);
         }
 
         data.persistNow();
@@ -163,33 +265,35 @@ public class CollaborationsDataTest {
 
         CollaborationsData restored = getData();
 
-        assertFalse(restored.isSectionEnabled(MediaGroup.TYPE_HOME));
-        assertFalse(restored.isSectionEnabled(MediaGroup.TYPE_SUBSCRIPTIONS));
+        assertEquals(CollaborationsData.MODE_SHOW, restored.getMode(MediaGroup.TYPE_HOME));
+        assertEquals(CollaborationsData.MODE_SHOW, restored.getMode(MediaGroup.TYPE_SUBSCRIPTIONS));
     }
 
     /**
-     * Search and Channel pages came after the sidebar sections: the sections saved before have them checked
+     * Search and Channel pages came after the sidebar sections: the sections saved before have them as the others
      */
     @Test
-    public void searchAndChannelPagesAreCheckedInSectionsSavedBefore() {
+    public void searchAndChannelPagesHaveTheModeInSectionsSavedBefore() {
+        // Home unchecked: the sections added later have the bits that weren't cleared
+        saveOld(CollaborationsData.MODE_HIDE, Integer.MAX_VALUE & ~(1 << MediaGroup.TYPE_HOME));
         CollaborationsData data = getData();
 
-        data.setSectionEnabled(MediaGroup.TYPE_HOME, false);
+        assertEquals(CollaborationsData.MODE_SHOW, data.getMode(MediaGroup.TYPE_HOME));
+        assertEquals(CollaborationsData.MODE_HIDE, data.getMode(MediaGroup.TYPE_SEARCH));
+        assertEquals(CollaborationsData.MODE_HIDE, data.getMode(MediaGroup.TYPE_CHANNEL));
+
+        data.setMode(MediaGroup.TYPE_SEARCH, CollaborationsData.MODE_SHOW);
+        data.setMode(MediaGroup.TYPE_CHANNEL, CollaborationsData.MODE_MARK);
         data.persistNow();
         ShadowLooper.shadowMainLooper().idle();
         CollaborationsData.resetInstanceForTesting();
 
         CollaborationsData restored = getData();
 
-        assertFalse(restored.isSectionEnabled(MediaGroup.TYPE_HOME));
-        assertTrue(restored.isSectionEnabled(MediaGroup.TYPE_SEARCH));
-        assertTrue(restored.isSectionEnabled(MediaGroup.TYPE_CHANNEL));
-
-        restored.setSectionEnabled(MediaGroup.TYPE_SEARCH, false);
-        restored.setSectionEnabled(MediaGroup.TYPE_CHANNEL, false);
-        assertFalse(restored.isSectionEnabled(MediaGroup.TYPE_SEARCH));
-        assertFalse(restored.isSectionEnabled(MediaGroup.TYPE_CHANNEL));
-        assertFalse(restored.isSectionEnabled(MediaGroup.TYPE_HOME));
+        assertEquals(CollaborationsData.MODE_SHOW, restored.getMode(MediaGroup.TYPE_SEARCH));
+        assertEquals(CollaborationsData.MODE_MARK, restored.getMode(MediaGroup.TYPE_CHANNEL));
+        assertEquals(CollaborationsData.MODE_SHOW, restored.getMode(MediaGroup.TYPE_HOME));
+        assertEquals(CollaborationsData.MODE_HIDE, restored.getMode(MediaGroup.TYPE_SUBSCRIPTIONS));
     }
 
     @Test
@@ -197,7 +301,7 @@ public class CollaborationsDataTest {
         CollaborationsData data = getData();
 
         data.setMode(CollaborationsData.MODE_MARK);
-        data.setSectionEnabled(MediaGroup.TYPE_HOME, false);
+        data.setMode(MediaGroup.TYPE_HOME, CollaborationsData.MODE_SHOW);
         data.setMarkColor(AiSListFilterData.MARK_COLOR_BLUE);
         data.persistNow();
         ShadowLooper.shadowMainLooper().idle();
@@ -206,8 +310,8 @@ public class CollaborationsDataTest {
         CollaborationsData restored = getData();
 
         assertEquals(CollaborationsData.MODE_MARK, restored.getMode());
-        assertFalse(restored.isSectionEnabled(MediaGroup.TYPE_HOME));
-        assertTrue(restored.isSectionEnabled(MediaGroup.TYPE_SUBSCRIPTIONS));
+        assertEquals(CollaborationsData.MODE_SHOW, restored.getMode(MediaGroup.TYPE_HOME));
+        assertEquals(CollaborationsData.MODE_MARK, restored.getMode(MediaGroup.TYPE_SUBSCRIPTIONS));
         assertEquals(AiSListFilterData.MARK_COLOR_BLUE, restored.getMarkColor());
     }
 
@@ -300,13 +404,13 @@ public class CollaborationsDataTest {
     }
 
     @Test
-    public void setToHideOnlyInPickedSectionsOtherThanHistory() {
+    public void setToHideOnlyInSectionsSetToHideOtherThanHistory() {
         CollaborationsData data = getData();
 
         assertFalse(data.isSetToHide(MediaGroup.TYPE_HOME)); // marked by default
 
         data.setMode(CollaborationsData.MODE_HIDE);
-        data.setSectionEnabled(MediaGroup.TYPE_GAMING, false);
+        data.setMode(MediaGroup.TYPE_GAMING, CollaborationsData.MODE_MARK);
 
         assertTrue(data.isSetToHide(MediaGroup.TYPE_HOME));
         assertFalse(data.isSetToHide(MediaGroup.TYPE_GAMING));
@@ -352,6 +456,14 @@ public class CollaborationsDataTest {
 
     private static void clearSaved() {
         TestAccounts.clearSaved(getPrefs(), CollaborationsData.class.getSimpleName());
+        CollaborationsData.resetInstanceForTesting();
+    }
+
+    /**
+     * The values as saved before each section had its own mode (the mode of all of them, the sections it applied to)
+     */
+    private static void saveOld(Object... values) {
+        getPrefs().setProfileData(CollaborationsData.class.getSimpleName(), Helpers.mergeData(values));
         CollaborationsData.resetInstanceForTesting();
     }
 

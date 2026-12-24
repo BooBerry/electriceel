@@ -33,9 +33,15 @@ public final class StorageSettings {
     }
 
     public static void setEnabled(Context context, boolean enabled) {
+        boolean wasEnabled = sync(context).getConfig().isEnabled();
         sync(context).getConfig().setEnabled(enabled);
 
         if (enabled) {
+            if (!wasEnabled) {
+                // What was changed here while it was off doesn't win over the group (see StorageSync.onTurnedOn)
+                sync(context).onTurnedOn();
+            }
+
             sync(context).start();
         } else {
             sync(context).stop();

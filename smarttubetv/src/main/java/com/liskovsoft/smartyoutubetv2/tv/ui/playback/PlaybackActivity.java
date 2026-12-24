@@ -12,10 +12,12 @@ import androidx.fragment.app.Fragment;
 
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
+import com.liskovsoft.smartyoutubetv2.common.autoframerate.internal.UhdHelper;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerEngine;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.LastState;
+import com.liskovsoft.smartyoutubetv2.common.misc.KeyTrace;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
@@ -91,6 +93,8 @@ public class PlaybackActivity extends LeanbackActivity {
         if (event.getAction() == KeyEvent.ACTION_DOWN) {
             getScreensaverManager().enable();
         }
+
+        KeyTrace.onTaken(this, event);
 
         return true;
     }
@@ -216,7 +220,7 @@ public class PlaybackActivity extends LeanbackActivity {
                 getViewManager().startParentView(this);
 
                 // Player with TextureView keeps running in background because onStop() fired with huge delay (~5sec).
-                mPlaybackFragment.maybeReleasePlayer();
+                mPlaybackFragment.maybeReleasePlayer(null);
             } else {
                 super.finish();
             }
@@ -279,6 +283,8 @@ public class PlaybackActivity extends LeanbackActivity {
         super.onPictureInPictureModeChanged(isInPictureInPictureMode);
 
         LastState.onPictureInPicture(this, isInPictureInPictureMode);
+        // The refresh rate that stands for the video's mode is for the full screen only (Android 14+)
+        UhdHelper.syncPreferredRefreshRate(getWindow());
         mPlaybackFragment.onPIPChanged(isInPictureInPictureMode);
     }
 

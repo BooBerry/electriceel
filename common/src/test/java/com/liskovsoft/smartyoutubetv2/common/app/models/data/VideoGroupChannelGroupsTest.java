@@ -7,6 +7,7 @@ import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItem;
 import com.liskovsoft.sharedutils.prefs.GlobalPreferences;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.providers.channelgroup.ChannelGroupServiceWrapper;
+import com.liskovsoft.smartyoutubetv2.common.misc.SubscriptionsManagerTesting;
 import com.liskovsoft.smartyoutubetv2.common.prefs.ChannelGroupFilterData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.HomeRowsData.Row;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
@@ -22,7 +23,9 @@ import org.robolectric.annotation.Config;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
@@ -60,7 +63,10 @@ public class VideoGroupChannelGroupsTest {
         // The defaults
         for (int area = 0; area <= ChannelGroupFilterData.AREA_HOME_SUBSCRIPTIONS_ROW; area++) {
             mData.setHidden(area, false);
+            mData.setSubscribedHidden(area, false);
         }
+
+        SubscriptionsManagerTesting.reset(RuntimeEnvironment.getApplication());
 
         Utils.sHandler.removeCallbacksAndMessages(null);
     }
@@ -266,6 +272,94 @@ public class VideoGroupChannelGroupsTest {
         assertEquals(1, search.getSize());
     }
 
+    /**
+     * Forgotten Weapons was added to the group from the card of a collaboration: the group has it under "X and Y".
+     * A card with the name alone is of it by the id of the subscribed channel of the name.
+     */
+    @Test
+    public void channelAddedUnderACollaborationNameIsFoundByItsSubscribedName() {
+        createGroup("Guns", "UCfw", "Forgotten Weapons and Jackson Crawford");
+        mData.setHidden(MediaGroup.TYPE_HOME, true);
+
+        // Not known before the subscriptions are
+        assertEquals(1, createRow(HOME, null, createVideo(null, "Forgotten Weapons")).getSize());
+
+        setSubscriptions("UCfw", "Forgotten Weapons", "UCjc", "Jackson Crawford");
+
+        VideoGroup home = createRow(HOME, null, createVideo(null, "Forgotten Weapons"), createVideo("UCfw", "Forgotten Weapons"),
+                createVideo(null, "Jackson Crawford"), createVideo(null, "Forgotten Weapons and Ian McCollum"));
+
+        assertEquals(Collections.singletonList("Jackson Crawford"), getAuthors(home));
+    }
+
+    /**
+     * The rows YouTube recommends: Recommended and the others, not the user's own
+     */
+    @Test
+    public void subscribedChannelsAreHiddenFromTheRowsYouTubeRecommends() {
+        setSubscriptions("UCfexl", "Fexl", "UCsteve", "Steve Mould");
+        mData.setSubscribedHidden(MediaGroup.TYPE_HOME, true);
+
+        VideoGroup recommended = createRow(HOME, null, MediaGroup.ROW_KIND_RECOMMENDED, createVideo(null, "Fexl"),
+                createVideo("UCsteve", "Steve"), createVideo(null, "Fexl and Fexl Doc"), createVideo("UCcooking", "Cooking"),
+                createVideo(null, "Cooking and Baking"));
+        VideoGroup topic = createRow(HOME, null, MediaGroup.ROW_KIND_NONE, createVideo(null, "Fexl"), createVideo(null, "Cooking"));
+
+        assertEquals(Arrays.asList("Cooking", "Cooking and Baking"), getAuthors(recommended));
+        assertEquals(Collections.singletonList("Cooking"), getAuthors(topic));
+        // Not the channels of the groups: their areas are apart
+        assertEquals(1, createRow(HOME, null, createVideo("UCclimbing", "World Climbing")).getSize());
+    }
+
+    /**
+     * Recently uploaded is the subscriptions' videos, Continue watching and Watch later are the user's own: the pages added later too
+     */
+    @Test
+    public void subscribedChannelsStayInTheUsersOwnRows() {
+        setSubscriptions("UCfexl", "Fexl");
+        mData.setSubscribedHidden(MediaGroup.TYPE_HOME, true);
+
+        for (int kind : new int[] {MediaGroup.ROW_KIND_RECENTLY_UPLOADED, MediaGroup.ROW_KIND_CONTINUE_WATCHING, MediaGroup.ROW_KIND_WATCH_LATER}) {
+            VideoGroup row = createRow(HOME, null, kind, createVideo(null, "Fexl"));
+            VideoGroup.from(row, new TestMediaGroup(createVideo("UCfexl", "Fexl")));
+
+            assertEquals(Arrays.asList("Fexl", "Fexl"), getAuthors(row));
+        }
+
+        VideoGroup recommended = createRow(HOME, null, MediaGroup.ROW_KIND_RECOMMENDED, createVideo(null, "Cooking"));
+        VideoGroup.from(recommended, new TestMediaGroup(createVideo("UCfexl", "Fexl")));
+
+        assertEquals(Collections.singletonList("Cooking"), getAuthors(recommended));
+    }
+
+    /**
+     * Only the sections picked. Never Subscriptions or the rows added to Home: they'd be left with nothing.
+     */
+    @Test
+    public void subscribedChannelsStayOutOfThePickedSections() {
+        setSubscriptions("UCfexl", "Fexl");
+
+        for (int area = 0; area <= ChannelGroupFilterData.AREA_HOME_SUBSCRIPTIONS_ROW; area++) {
+            mData.setSubscribedHidden(area, area != MediaGroup.TYPE_GAMING);
+        }
+
+        assertEquals(1, createRow(GAMING, null, createVideo("UCfexl", "Fexl")).getSize());
+        assertEquals(1, createGrid(SUBSCRIPTIONS, createVideo("UCfexl", "Fexl")).getSize());
+        assertEquals(1, createRow(HOME, Row.subscriptions(), createVideo("UCfexl", "Fexl")).getSize());
+        assertEquals(1, createRow(HOME, Row.channel("UCfexl", "Fexl"), createVideo("UCfexl", "Fexl")).getSize());
+        assertEquals(0, createRow(HOME, null, createVideo("UCfexl", "Fexl")).getSize());
+    }
+
+    private static void setSubscriptions(String... channels) {
+        Map<String, String> namesById = new HashMap<>();
+
+        for (int i = 0; i < channels.length; i += 2) {
+            namesById.put(channels[i], channels[i + 1]);
+        }
+
+        SubscriptionsManagerTesting.setChannels(RuntimeEnvironment.getApplication(), namesById);
+    }
+
     private ItemGroup createGroup(String title, String... channels) {
         List<ItemGroup.Item> items = new ArrayList<>();
 
@@ -282,6 +376,10 @@ public class VideoGroupChannelGroupsTest {
 
     private static VideoGroup createRow(BrowseSection section, Row addedHomeRow, Video... videos) {
         return VideoGroup.from(new TestMediaGroup(videos), section, 0, null, addedHomeRow);
+    }
+
+    private static VideoGroup createRow(BrowseSection section, Row addedHomeRow, int rowKind, Video... videos) {
+        return VideoGroup.from(new TestMediaGroup(rowKind, videos), section, 0, null, addedHomeRow);
     }
 
     private static VideoGroup createGrid(BrowseSection section, Video... videos) {
@@ -323,8 +421,15 @@ public class VideoGroupChannelGroupsTest {
 
     private static final class TestMediaGroup implements MediaGroup {
         private final List<MediaItem> mItems = new ArrayList<>();
+        private final int mRowKind;
 
         TestMediaGroup(Video... videos) {
+            this(ROW_KIND_NONE, videos);
+        }
+
+        TestMediaGroup(int rowKind, Video... videos) {
+            mRowKind = rowKind;
+
             for (Video video : videos) {
                 mItems.add(SimpleMediaItem.from(video));
             }
@@ -392,7 +497,7 @@ public class VideoGroupChannelGroupsTest {
 
         @Override
         public int getRowKind() {
-            return ROW_KIND_NONE;
+            return mRowKind;
         }
 
         @Override

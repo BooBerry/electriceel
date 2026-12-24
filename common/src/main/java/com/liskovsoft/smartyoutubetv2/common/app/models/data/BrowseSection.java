@@ -120,6 +120,14 @@ public class BrowseSection {
     }
 
     /**
+     * The section of a playlist pinned to the sidebar (e.g. Liked videos, one kept on the device): its card has the playlist's id, or
+     * is the playlist opened as a channel "VL" + its id (see Video.findPlaylistId). Its id is a hash, as the other pinned ones.
+     */
+    public boolean isPlaylist() {
+        return mData instanceof Video && ((Video) mData).findPlaylistId() != null;
+    }
+
+    /**
      * Check reserved ids range for default (built-in) sections
      */
     public boolean isDefault() {

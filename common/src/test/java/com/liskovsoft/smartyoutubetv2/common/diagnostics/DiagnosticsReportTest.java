@@ -245,6 +245,11 @@ public class DiagnosticsReportTest {
         assertTrue(settings.getJSONObject("video").has("tunneledPlayback"));
         assertTrue(settings.getJSONObject("audio").has("delayMs"));
         assertTrue(settings.getJSONObject("autoFrameRate").has("enabled"));
+        // What may skip the AFR for a video, or keep the display's mode after it
+        for (String option : Arrays.asList("pauseAuto", "doubleRefreshRate", "skip24", "skipShorts", "skipFrameRates", "skipRefreshRates",
+                "keepMode", "keepModeMinRate")) {
+            assertTrue(option, settings.getJSONObject("autoFrameRate").has(option));
+        }
     }
 
     /**
@@ -370,6 +375,23 @@ public class DiagnosticsReportTest {
         } finally {
             playerData.setFormat(savedVideo);
             playerData.setFormat(savedAudio);
+        }
+    }
+
+    /**
+     * Audio only: the video asked for is off, as the audio with the sound off, not the format kept for when it's on again
+     */
+    @Test
+    public void theVideoAskedForIsOffWithAudioOnly() throws Exception {
+        PlayerData playerData = PlayerData.instance(getContext());
+
+        try {
+            playerData.setVideoOff(true);
+            JSONObject settings = build(null, 0, Collections.emptyList()).getJSONObject("app").getJSONObject("settings");
+
+            assertEquals("off", settings.getJSONObject("video").getString("requestedFormat"));
+        } finally {
+            playerData.setVideoOff(false);
         }
     }
 
@@ -537,6 +559,7 @@ public class DiagnosticsReportTest {
                 case "hasChannel":
                     return true;
                 case "isEmpty":
+                case "isVrSignedIn":
                     return false;
                 case "hashCode":
                     return System.identityHashCode(proxy);

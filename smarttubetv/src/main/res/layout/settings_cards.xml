@@ -49,4 +49,13 @@
         android:textColor="@color/white"
         android:textSize="@dimen/keyword_words_title_text_size" />
 
+    <!-- The search bar of the settings screens (the Settings section, a section on its own screen), under the title, where
+         its text starts: placed there as the title moves (see SettingsSearchBar). The rows leave room for it (see
+         SettingsCardsLayout). -->
+    <include
+        layout="@layout/settings_search_bar"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|start" />
+
 </FrameLayout>

@@ -82,9 +82,7 @@ public final class CategoryFilterData extends SectionFilterData {
      * The picked mode is the one in use from now on: the Hide content option it replaces is unchecked
      */
     @Override
-    public void setMode(int mode) {
-        super.setMode(mode);
-
+    protected void onModePicked() {
         if (MediaServiceData.instance().isContentHiddenInSettings(HIDDEN_CONTENT[mIndex])) {
             HideContentData.instance(mContext).setContentHidden(HIDDEN_CONTENT[mIndex], false);
         }

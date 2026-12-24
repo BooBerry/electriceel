@@ -35,13 +35,13 @@ public class ShowsDataTest {
     }
 
     @Test
-    public void shownByDefaultWithEverySectionPicked() {
+    public void shownByDefaultInEverySection() {
         ShowsData data = getData();
 
         assertEquals(ShowsData.MODE_SHOW, data.getMode());
         assertEquals(AiSListFilterData.MARK_COLOR_OFF, data.getMarkColor());
-        assertTrue(data.isSectionEnabled(MediaGroup.TYPE_HOME));
-        assertTrue(data.isSectionEnabled(MediaGroup.TYPE_SUBSCRIPTIONS));
+        assertEquals(ShowsData.MODE_SHOW, data.getMode(MediaGroup.TYPE_HOME));
+        assertEquals(ShowsData.MODE_SHOW, data.getMode(MediaGroup.TYPE_SUBSCRIPTIONS));
         assertFalse(data.isEnabled(MediaGroup.TYPE_HOME));
         assertFalse(data.isMarkingEnabled(MediaGroup.TYPE_HOME));
         assertFalse(data.isHidingEnabled(MediaGroup.TYPE_HOME));
@@ -63,13 +63,14 @@ public class ShowsDataTest {
         WatchLaterData watchLater = WatchLaterData.instance(RuntimeEnvironment.getApplication());
 
         shows.setMode(ShowsData.MODE_HIDE);
-        shows.setSectionEnabled(MediaGroup.TYPE_GAMING, false);
+        shows.setMode(MediaGroup.TYPE_GAMING, ShowsData.MODE_SHOW);
         shows.setMarkColor(AiSListFilterData.MARK_COLOR_RED);
         watchLater.setMode(WatchLaterData.MODE_MARK);
 
         assertEquals(ShowsData.MODE_HIDE, shows.getMode());
         assertEquals(WatchLaterData.MODE_MARK, watchLater.getMode());
-        assertTrue(watchLater.isSectionEnabled(MediaGroup.TYPE_GAMING));
+        assertEquals(ShowsData.MODE_SHOW, shows.getMode(MediaGroup.TYPE_GAMING));
+        assertEquals(WatchLaterData.MODE_MARK, watchLater.getMode(MediaGroup.TYPE_GAMING));
         assertEquals(AiSListFilterData.MARK_COLOR_BLUE, watchLater.getMarkColor());
     }
 

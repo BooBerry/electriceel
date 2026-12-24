@@ -1,5 +1,9 @@
 package com.liskovsoft.smartyoutubetv2.common.app.models.playback.listener;
 
+import android.net.Uri;
+
+import androidx.annotation.Nullable;
+
 import com.google.android.exoplayer2.ExoPlaybackException;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
@@ -60,6 +64,35 @@ public interface PlayerEngineEventListener {
      * actions to the 404's failure, recorded after (see ErrorFixerController#onLiveSegmentsGone). Nothing by default.
      */
     default void onLiveSegmentsGone(PlayerFailure failure) {
+        // NOP
+    }
+    /**
+     * A subtitle segment's server refused it or failed (HTTP 429, 500, 502, 503 or 504): ExoPlayer retries it every few seconds till a
+     * seek or a pick makes it fatal (EQ82C19S: 219 requests, 5BNBH1NN: 108 and 5 reloads). A fix adds its actions to the failure,
+     * recorded after (see ErrorFixerController#onSubtitleLoadError). Nothing by default.
+     *
+     * @param responseCode the HTTP code
+     * @param uri the refused request's: its server (e.g. www.youtube.com) for the user's message, and whether it was YouTube's
+     *            translation (see SubtitleLoads#isTranslated). Null when not known.
+     */
+    default void onSubtitleLoadError(PlayerFailure failure, int responseCode, @Nullable Uri uri) {
+        // NOP
+    }
+    /**
+     * A media segment's server refused it (HTTP 401 or 403), and it isn't asked again (see DashDefaultLoadErrorHandlingPolicy): the
+     * player plays what it has buffered, then fails with it. A fix picked now adds its actions to the failure, recorded after (see
+     * ErrorFixerController#onMediaRefused). Nothing by default.
+     */
+    default void onMediaRefused(PlayerFailure failure) {
+        // NOP
+    }
+    /**
+     * The device decodes none of the video's formats: its sound plays with no picture (see TrackSelectorManager#hasNoPlayableVideo).
+     * Once a source. Nothing by default.
+     *
+     * @param isLocked some of them would be tried with every format unlocked (see PlayerTweaksData#isAllFormatsUnlocked)
+     */
+    default void onNoPlayableVideo(boolean isLocked) {
         // NOP
     }
     void onTrackChanged(FormatItem track);

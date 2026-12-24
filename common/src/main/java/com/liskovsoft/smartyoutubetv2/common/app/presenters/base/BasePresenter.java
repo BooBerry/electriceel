@@ -30,6 +30,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.views.ViewManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.MotherActivity;
 import com.liskovsoft.smartyoutubetv2.common.misc.ScreensaverManager;
+import com.liskovsoft.smartyoutubetv2.common.misc.ShownVideoFilter;
 import com.liskovsoft.smartyoutubetv2.common.misc.TickleManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
@@ -137,6 +138,12 @@ public abstract class BasePresenter<T> implements Presenter<T> {
             }
         }
 
+        // What the filters hide or mark may have changed while the screen was away (e.g. a video watched, a channel blocked or a word
+        // hidden from a menu, a setting): the cards of every screen follow, before the screen is drawn
+        if (canViewBeSynced() || getView() instanceof PlaybackView) {
+            onFiltersApplied(ShownVideoFilter.apply(getContext()));
+        }
+
         //showBootDialogs();
         enableScreenOffIfNeeded();
     }
@@ -149,8 +156,26 @@ public abstract class BasePresenter<T> implements Presenter<T> {
         }
     }
 
+    /**
+     * The filters were applied again to the cards of every screen (see ShownVideoFilter): e.g. the ones shown again get what the
+     * screen adds to its cards
+     * @param groups the groups of the cards
+     */
+    public void onFiltersApplied(List<VideoGroup> groups) {
+        // NOP
+    }
+
     public void removeItem(Video item) {
         removeItem(Collections.singletonList(item), VideoGroup.ACTION_REMOVE);
+    }
+
+    /**
+     * All with one update of the screen: each one applies the filters again to the cards of every screen (see ShownVideoFilter).
+     * A list that can't change: a card without a group gets this one's (see VideoGroup.from), which it's then taken out of while
+     * it's gone through.
+     */
+    protected void removeItems(List<Video> items) {
+        removeItem(Collections.unmodifiableList(items), VideoGroup.ACTION_REMOVE);
     }
 
     protected void removeItemAuthor(Video item) {

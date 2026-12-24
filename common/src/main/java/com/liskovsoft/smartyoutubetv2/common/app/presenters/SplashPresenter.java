@@ -3,9 +3,14 @@ package com.liskovsoft.smartyoutubetv2.common.app.presenters;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.Intent;
+import android.view.Choreographer;
 
+import androidx.annotation.Nullable;
+
+import com.liskovsoft.googleapi.oauth2.impl.GoogleSignInService;
 import com.liskovsoft.mediaserviceinterfaces.oauth.Account;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
+import com.liskovsoft.sharedutils.helpers.DeviceHelpers;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
@@ -21,12 +26,15 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.BootDialogPr
 import com.liskovsoft.smartyoutubetv2.common.app.views.BrowseView;
 import com.liskovsoft.smartyoutubetv2.common.app.views.SplashView;
 import com.liskovsoft.smartyoutubetv2.common.app.views.ViewManager;
+import com.liskovsoft.smartyoutubetv2.common.autoframerate.AutoFrameRateHelper;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.AppExits;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.DataSubmitter;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStart;
 import com.liskovsoft.smartyoutubetv2.common.misc.AiSListManager;
+import com.liskovsoft.smartyoutubetv2.common.misc.BlockedChannelResolver;
 import com.liskovsoft.smartyoutubetv2.common.misc.GDriveBackupWorker;
 import com.liskovsoft.smartyoutubetv2.common.misc.LocalDriveBackupWorker;
+import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.StreamReminderService;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AccountsData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
@@ -35,7 +43,7 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.LocaleData;
 import com.liskovsoft.smartyoutubetv2.common.proxy.ProxyManager;
 import com.liskovsoft.smartyoutubetv2.common.utils.IntentExtractor;
 import com.liskovsoft.smartyoutubetv2.common.storage.StorageSync;
-import com.liskovsoft.smartyoutubetv2.common.utils.SimpleEditDialog;
+import com.liskovsoft.smartyoutubetv2.common.utils.PasswordDialog;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
 
@@ -45,6 +53,15 @@ import java.util.List;
 public class SplashPresenter extends BasePresenter<SplashView> {
     private static final String TAG = SplashPresenter.class.getSimpleName();
     private static final long APP_INIT_DELAY_MS = 10_000;
+    /**
+     * After the start's background tasks (see APP_INIT_DELAY_MS), not with them: they don't all run at once
+     */
+    private static final long UPDATES_CHECK_DELAY_MS = 20_000;
+    /**
+     * The longest wait for the frame that lays out the player's window (see runPerViewTasksAfterLayout): it took up to 0.4 s on a
+     * Shield and 0.75 s on an onn 4K Pro, while the display switched modes
+     */
+    private static final long LAYOUT_TIMEOUT_MS = 1_500;
     @SuppressLint("StaticFieldLeak")
     private static SplashPresenter sInstance;
     private static boolean sRunOnce;
@@ -61,6 +78,16 @@ public class SplashPresenter extends BasePresenter<SplashView> {
     private String mBridgePackageName;
     private final Runnable mRunBackgroundTasks = this::runBackgroundTasks;
     private final Runnable mCheckForUpdates = this::checkForUpdates;
+    private final Runnable mRunPendingPerViewTasks = this::runPendingPerViewTasks;
+    /**
+     * The intent waits for the player's window to be laid out (see runPerViewTasksAfterLayout)
+     */
+    private boolean mIsPerViewTasksPending;
+    /**
+     * Whether the app's screen was visible as the intent that waits came, null when none waits (see enablePlayerOnlyModeIfNeeded)
+     */
+    @Nullable
+    private Boolean mWasTopViewVisible;
 
     private interface IntentProcessor {
         boolean process(Intent intent);
@@ -82,7 +109,7 @@ public class SplashPresenter extends BasePresenter<SplashView> {
 
     public static void unhold() {
         if (sInstance != null) {
-            Utils.removeCallbacks(sInstance.mRunBackgroundTasks);
+            Utils.removeCallbacks(sInstance.mRunBackgroundTasks, sInstance.mCheckForUpdates, sInstance.mRunPendingPerViewTasks);
         }
         sInstance = null;
     }
@@ -97,12 +124,112 @@ public class SplashPresenter extends BasePresenter<SplashView> {
 
         runOnceTasks();
         runPerInstanceTasks();
-        runPerViewTasks();
+
+        if (mIsPerViewTasksPending) {
+            // An intent waits for the player's window: this one is the view's newest, and is the one opened then
+            return;
+        }
+
+        if (releasePlayerDisplayMode(getView().getNewIntent())) {
+            runPerViewTasksAfterLayout();
+        } else {
+            runPerViewTasks();
+        }
+    }
+
+    /**
+     * FIX: a link (a launcher card, another app, a test intent) that opens a video in a player still holding the display mode of
+     * the video before. The player's window came back with that mode: the display switched to the old video's mode, then to the new
+     * one's (2 mode sets on a Shield after Home, 3 with the player on screen as the link came, the screen blank for each). Released
+     * here, the new video's mode is the only one asked for.
+     *
+     * @return true if the player's window had a mode: the link is to be opened once the window has been laid out without it
+     */
+    private boolean releasePlayerDisplayMode(Intent intent) {
+        if (!isVideoOpenedBy(intent)) {
+            return false;
+        }
+
+        PlaybackPresenter playbackPresenter = PlaybackPresenter.instance(getContext());
+
+        if (!AutoFrameRateHelper.instance(null).releaseMode(ViewManager.getMotherActivity(playbackPresenter.getView()))) {
+            return false;
+        }
+
+        // As the link came: the wait may change it
+        mWasTopViewVisible = getViewManager().isTopViewVisible();
+
+        return true;
+    }
+
+    /**
+     * Whether the intent opens a video in the player: none of the processors before the video's one takes it, and it isn't queued
+     * (see initIntentChain, to keep in step with it)
+     */
+    private boolean isVideoOpenedBy(Intent intent) {
+        // In the processors' order: the one that takes an intent keeps it from the next ones
+        if (IntentExtractor.extractSearchText(intent) != null || IntentExtractor.isStartVoiceCommand(intent)) {
+            return false;
+        }
+
+        try {
+            if (IntentExtractor.extractChannelId(intent) != null) {
+                return false;
+            }
+        } catch (IllegalArgumentException e) {
+            // Its processor tells it, and leaves the intent to the next ones
+        }
+
+        if (IntentExtractor.extractPlaylistId(intent) != null || IntentExtractor.isSignInUrl(intent)) {
+            return false;
+        }
+
+        if (IntentExtractor.extractVideoId(intent) == null) {
+            return false;
+        }
+
+        PlaybackPresenter playbackPresenter = PlaybackPresenter.instance(getContext());
+
+        // Queued: the video playing goes on, in its mode
+        return !(IntentExtractor.isAddToQueueIntent(intent) && playbackPresenter.getView() != null && playbackPresenter.getVideo() != null);
+    }
+
+    /**
+     * FIX: the player's window takes the release of its mode (see releasePlayerDisplayMode) with its next layout. Android 11 showed
+     * the window again with the old mode when the player was brought back before that: a Shield set 4 modes rather than 3 (the
+     * default, the old video's, the default, the new video's). The frame's layout comes after its callbacks, so the link is
+     * opened by a message posted from one: 2 mode sets.
+     */
+    private void runPerViewTasksAfterLayout() {
+        mIsPerViewTasksPending = true;
+
+        Choreographer.getInstance().postFrameCallback(frameTimeNanos -> Utils.post(mRunPendingPerViewTasks));
+        // No frame (e.g. a display that stalls on a mode switch): the link is opened all the same
+        Utils.postDelayed(mRunPendingPerViewTasks, LAYOUT_TIMEOUT_MS);
+    }
+
+    private void runPendingPerViewTasks() {
+        Utils.removeCallbacks(mRunPendingPerViewTasks);
+
+        if (!mIsPerViewTasksPending) {
+            return;
+        }
+
+        mIsPerViewTasksPending = false;
+
+        if (getView() != null) {
+            runPerViewTasks();
+        }
+
+        mWasTopViewVisible = null;
     }
 
     private void runOnceTasks() {
         if (!sRunOnce) {
             sRunOnce = true;
+            // The first video's default formats ask for the codecs' support on the main thread: the device's codec list, slow to build,
+            // is built here in the background instead (a link that opens a video at once may still wait for it, not longer)
+            RxHelper.runAsync(DeviceHelpers::prefetchCodecCapabilities);
             initGlobalPrefs();
             initLocaleData();
             initHideContentData();
@@ -110,6 +237,18 @@ public class SplashPresenter extends BasePresenter<SplashView> {
             initVideoStateService();
             initStreamReminderService();
             initAiSList();
+            startStorageSync();
+        }
+    }
+
+    /**
+     * Settings → System → Storage sync: from the start, so the first screens already have the settings changed on the other
+     * devices meanwhile. In the background: the app never waits for the server. After initGlobalPrefs: the accounts it syncs are
+     * read from there.
+     */
+    private void startStorageSync() {
+        if (getContext() != null) {
+            StorageSync.instance(getContext()).start();
         }
     }
 
@@ -122,7 +261,7 @@ public class SplashPresenter extends BasePresenter<SplashView> {
     }
 
     private void runPerViewTasks() {
-        Utils.postDelayed(mCheckForUpdates, APP_INIT_DELAY_MS);
+        Utils.postDelayed(mCheckForUpdates, UPDATES_CHECK_DELAY_MS);
         Utils.updateRemoteControlService(getContext());
 
         checkMasterPassword(() -> applyNewIntent(getView().getNewIntent()));
@@ -135,17 +274,17 @@ public class SplashPresenter extends BasePresenter<SplashView> {
         YouTubeServiceManager.instance().refreshCacheIfNeeded(); // warm up player engine
         Utils.updateChannels(getContext());
         GDriveBackupWorker.schedule(getContext());
+        // The Drive sign-in of before each account had its own goes to its accounts now, on a thread of its own (see
+        // OAuth2AccountManager#moveSharedSignIns): not once Settings are opened, which would show those accounts not signed in to Drive
+        GoogleSignInService.instance();
         LocalDriveBackupWorker.schedule(getContext());
-        // Settings → System → Storage sync: in the background, the app never waits for the server
-        if (getContext() != null) {
-            StorageSync.instance(getContext()).start();
-        }
-
         if (getContext() != null) {
             Context context = getContext().getApplicationContext();
             // The ANRs and native crashes since the last start, before the data is submitted
             RxHelper.execute(RxHelper.fromRunnable(() -> AppExits.recordNew(context)),
                     () -> DataSubmitter.autoSubmit(context)); // Settings → Debugging → Submit data on startup
+            // The blocked channels without an id (e.g. blocked by a version before the ids) get it, the avatars are found
+            BlockedChannelResolver.instance(context).resolve();
         }
     }
 
@@ -320,6 +459,9 @@ public class SplashPresenter extends BasePresenter<SplashView> {
                     return true;
                 }
 
+                // What the video's fetch waits for (the TV poToken, the player's data) is got ready from now, not once the player
+                // screen is up (see MediaServiceManager#warmUpPlaybackForLink)
+                MediaServiceManager.instance().warmUpPlaybackForLink(videoId);
                 boolean finishOnEnded = IntentExtractor.hasFinishOnEndedFlag(intent);
                 boolean incognito = IntentExtractor.isIncognitoIntent(intent);
                 // The intent the app was started with: the video's start is timed from the start of the process (see VideoStarts)
@@ -406,10 +548,10 @@ public class SplashPresenter extends BasePresenter<SplashView> {
             onSuccess.run();
             getView().finishView(); // critical part, fix black screen on app exit
         } else {
-            SimpleEditDialog.showPassword(
+            PasswordDialog.showCheck(
                     getContext(),
                     getContext().getString(R.string.enter_master_password),
-                    null,
+                    password,
                     newValue -> {
                         if (Utils.passwordMatch(password, newValue)) {
                             onSuccess.run();
@@ -429,6 +571,7 @@ public class SplashPresenter extends BasePresenter<SplashView> {
     private void addToPlaybackQueue(String videoId, long timeMs) {
         Video video = Video.from(videoId);
         video.fromQueue = true;
+        video.isQueued = true;
         video.pendingPosMs = timeMs;
         Playlist.instance().add(video);
 
@@ -450,7 +593,9 @@ public class SplashPresenter extends BasePresenter<SplashView> {
         ViewManager viewManager = getViewManager();
 
         boolean isATVIntent = IntentExtractor.isATVIntent(intent);
-        boolean isExternalIntent = !isATVIntent && !viewManager.isTopViewVisible();
+        // An intent that waited for the player's window: as it came (see releasePlayerDisplayMode)
+        boolean isTopViewVisible = mWasTopViewVisible != null ? mWasTopViewVisible : viewManager.isTopViewVisible();
+        boolean isExternalIntent = !isATVIntent && !isTopViewVisible;
 
         viewManager.enablePlayerOnlyMode((isATVIntent && GeneralData.instance(getContext()).isReturnToLauncherEnabled()) || isExternalIntent);
     }

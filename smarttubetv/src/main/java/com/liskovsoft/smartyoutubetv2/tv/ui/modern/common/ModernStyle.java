@@ -13,6 +13,7 @@ public final class ModernStyle {
     }
 
     public static boolean isHybrid() {
-        return Skins.getAppliedSkinId() == MainUIData.SKIN_HYBRID;
+        int skinId = Skins.getAppliedSkinId();
+        return skinId == MainUIData.SKIN_HYBRID || skinId == MainUIData.SKIN_HYBRID_CLASSIC_PLAYER;
     }
 }

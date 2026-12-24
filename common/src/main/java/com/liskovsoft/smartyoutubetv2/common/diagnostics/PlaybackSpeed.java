@@ -10,7 +10,10 @@ import androidx.annotation.VisibleForTesting;
  * thread.
  */
 public final class PlaybackSpeed {
-    private static float sSpeed = 1f;
+    /**
+     * Read on the loads' threads too (see the app's CrawlCutDataSource)
+     */
+    private static volatile float sSpeed = 1f;
 
     private PlaybackSpeed() {
     }

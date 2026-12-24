@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- No beta channel is published yet: updates/electriceel_beta.json doesn't exist, so every beta start's check got a 404 and
+         recorded an update_error (about 45 submissions on 2026-12-05/06, M6W1A8VB #1 and on). With no URL the check doesn't run
+         (see AppUpdatePresenter#start). Put the URL back, with scripts/update-manifest.py writing the manifest for the beta
+         flavor, once beta releases carry ElectricEel_beta_[version]_[abi].apk:
+         https://raw.githubusercontent.com/cygnusx-1-org/electriceel/master/updates/electriceel_beta.json -->
     <string-array name="update_urls">
-        <item>https://raw.githubusercontent.com/cygnusx-1-org/electriceel/master/updates/electriceel_beta.json</item>
     </string-array>
 </resources>

@@ -25,6 +25,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.interfaces.VideoGrou
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.util.RowContinuation;
 import com.liskovsoft.smartyoutubetv2.tv.adapter.VideoGroupObjectAdapter;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernColorScheme;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernStyle;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernText;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernTiles;
@@ -57,6 +58,8 @@ public class ModernRowsView extends FrameLayout implements ModernSection, ShelfL
     private final int mTileTopMargin;
     private final int mRingRoom;
     private final int mChannelSize;
+    private final int mTabHeight;
+    private final int mTabRingRoom;
     private final int mShortsWidth;
     private final int mShortsHeight;
     private final int mHeaderFocusedColor;
@@ -84,10 +87,13 @@ public class ModernRowsView extends FrameLayout implements ModernSection, ShelfL
         // The hybrid skin: the focus ring goes around the text area at the bottom of a card
         mRingRoom = mHybrid ? (int) Math.ceil(res.getDimension(R.dimen.modern_focus_ring_inset)) : 0;
         mChannelSize = ModernTiles.size(context, R.dimen.modern_channel_tile_size);
+        mTabHeight = ModernTiles.size(context, R.dimen.modern_tab_tile_height);
+        // The tabs of a channel's page have no text below their tiles: room there for the focus ring, in both skins
+        mTabRingRoom = (int) Math.ceil(res.getDimension(R.dimen.modern_focus_ring_inset));
         mShortsWidth = ModernTiles.shortsWidth(context);
         mShortsHeight = ModernTiles.shortsHeight(context);
-        mHeaderFocusedColor = ContextCompat.getColor(context, R.color.modern_text_primary);
-        mHeaderColor = ContextCompat.getColor(context, R.color.modern_text_header_unfocused);
+        mHeaderFocusedColor = ModernColorScheme.textPrimary(context);
+        mHeaderColor = ModernColorScheme.textHeaderUnfocused(context);
 
         mCardPool.setMaxRecycledViews(0, 30);
         mShelvesView = new VerticalGridView(context);
@@ -148,6 +154,20 @@ public class ModernRowsView extends FrameLayout implements ModernSection, ShelfL
         return mModel.isEmpty();
     }
 
+    /**
+     * Runs the action once the shelves are in place: the ones just inserted fade in (see the item animator), at once when none does.
+     * E.g. a page that shows with its shelves complete.
+     */
+    public void runWhenSettled(Runnable action) {
+        RecyclerView.ItemAnimator animator = mShelvesView.getItemAnimator();
+
+        if (animator == null) {
+            action.run();
+        } else {
+            animator.isRunning(action::run);
+        }
+    }
+
     @Override
     public int getPosition() {
         return mShelvesView.getSelectedPosition();
@@ -184,6 +204,11 @@ public class ModernRowsView extends FrameLayout implements ModernSection, ShelfL
 
     @Override
     public void onShelfRemoved(int position) {
+        // The focused shelf moves up with the ones after it: none that comes on the screen in its old place is bound as focused
+        if (position < mFocusedShelf) {
+            mFocusedShelf--;
+        }
+
         mAdapter.notifyItemRemoved(position);
     }
 
@@ -195,6 +220,13 @@ public class ModernRowsView extends FrameLayout implements ModernSection, ShelfL
 
     private void setFocusedShelf(int position) {
         if (position == mFocusedShelf) {
+            RecyclerView.ViewHolder holder = mShelvesView.findViewHolderForAdapterPosition(position);
+
+            // Another shelf: the one before it in this place went with its last video (e.g. AiSList found it late, see AiSListLookups)
+            if (holder instanceof ShelfViewHolder && !((ShelfViewHolder) holder).mIsFocused) {
+                applyShelfState(position);
+            }
+
             return;
         }
 
@@ -222,7 +254,8 @@ public class ModernRowsView extends FrameLayout implements ModernSection, ShelfL
             card.setThumbSize(width, thumbHeight);
             ViewGroup.LayoutParams params = card.getLayoutParams();
             if (params != null) {
-                params.height = card.getThumbHeight() + mTextArea;
+                // A tab of a channel's page has its name in the tile
+                params.height = card.getThumbHeight() + (card.getKind() == ModernVideoCard.KIND_TAB ? 0 : mTextArea);
                 card.setLayoutParams(params);
             }
         }
@@ -323,10 +356,19 @@ public class ModernRowsView extends FrameLayout implements ModernSection, ShelfL
             mTitle.setTextColor(focused ? mHeaderFocusedColor : mHeaderColor);
 
             boolean big = focused && mEnlargeFocusedShelf;
-            int rowHeight = (mIsShorts ? mShortsHeight : isChannelShelf() ? mChannelSize : big ? mFocusedThumbHeight : mThumbHeight) + mTextArea;
+            int kind = shelfKind();
+            // The tabs of a channel's page: their tiles, nothing below
+            int rowHeight = kind == ModernVideoCard.KIND_TAB ? mTabHeight :
+                    (mIsShorts ? mShortsHeight : kind == ModernVideoCard.KIND_CHANNEL ? mChannelSize : big ? mFocusedThumbHeight : mThumbHeight) + mTextArea;
             mItems.setRowHeight(rowHeight);
+            // Below the tiles, room for the focus ring where nothing below them takes it (the row clips what's past its bottom).
+            // Per shelf: a row is bound to shelves of other kinds.
+            int ringRoom = kind == ModernVideoCard.KIND_TAB ? mTabRingRoom : mRingRoom;
+            if (mItems.getPaddingBottom() != ringRoom) {
+                mItems.setPaddingRelative(mItems.getPaddingStart(), mItems.getPaddingTop(), mItems.getPaddingEnd(), ringRoom);
+            }
             ViewGroup.LayoutParams params = mItems.getLayoutParams();
-            params.height = rowHeight + mTileTopMargin + mRingRoom;
+            params.height = rowHeight + mTileTopMargin + ringRoom;
             mItems.setLayoutParams(params);
 
             for (int i = 0; i < mItems.getChildCount(); i++) {
@@ -334,15 +376,18 @@ public class ModernRowsView extends FrameLayout implements ModernSection, ShelfL
             }
         }
 
-        private boolean isChannelShelf() {
+        /**
+         * The kind of the tiles of the shelf, as its first one (e.g. a shelf of channels)
+         */
+        private int shelfKind() {
             int position = getAdapterPosition();
 
             if (position == RecyclerView.NO_POSITION || position >= mModel.size()) {
-                return false;
+                return ModernVideoCard.KIND_VIDEO;
             }
 
             VideoGroupObjectAdapter adapter = mModel.get(position).getAdapter();
-            return adapter.size() > 0 && ModernVideoCard.kindOf((Video) adapter.get(0)) == ModernVideoCard.KIND_CHANNEL;
+            return adapter.size() > 0 ? ModernVideoCard.kindOf((Video) adapter.get(0)) : ModernVideoCard.KIND_VIDEO;
         }
 
         private void onItemSelected(int position) {

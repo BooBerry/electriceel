@@ -157,7 +157,17 @@ public class WatchLaterManager {
      * For the menus: like {@link #contains}, but only while the setting marks or hides them, since the list is kept fresh only then
      */
     public boolean isInWatchLater(String videoId) {
-        return getData().getMode() != WatchLaterData.MODE_SHOW && contains(videoId);
+        return isListKnown() && contains(videoId);
+    }
+
+    /**
+     * For the menus: the signed-in account's list is known and kept fresh (see {@link #isInWatchLater}), so a video it doesn't
+     * have isn't in Watch later
+     */
+    public boolean isListKnown() {
+        Snapshot snapshot = mSnapshot;
+
+        return getData().getMode() != WatchLaterData.MODE_SHOW && snapshot != null && snapshot.account.equals(mAccountSource.getAccount());
     }
 
     /**

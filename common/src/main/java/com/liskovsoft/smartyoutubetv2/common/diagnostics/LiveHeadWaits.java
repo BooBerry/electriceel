@@ -28,6 +28,7 @@ public final class LiveHeadWaits {
      */
     private static final int MAX_KEPT = 500;
     private static final ArrayDeque<long[]> sWaits = new ArrayDeque<>(); // {told, waitMs, trackType}
+    private static long sSeekMs = Long.MIN_VALUE;
     @VisibleForTesting
     static VideoStarts.Clock sClock = SystemClock::elapsedRealtime;
 
@@ -92,15 +93,50 @@ public final class LiveHeadWaits {
     }
 
     /**
+     * The player went to another position: the waits told till now are of the one before (see countWithin)
+     */
+    public static synchronized void onSeek() {
+        sSeekMs = sClock.now();
+    }
+
+    /**
+     * The waits told in the last ms given: a live stall with some is the stream's head standing still, its server answering that
+     * the next segment isn't there yet (see ErrorFixerController#runLongBufferingAction). Not one told before the last seek: a rewind
+     * from the head buffers where the segments exist, and with the head's last wait counted, it was taken for a stream that ended and
+     * reloaded at its live end (xCLTpcx9aO8, 2026-12-21: 3 of 10 rewinds).
+     */
+    public static synchronized int countWithin(long windowMs) {
+        long nowMs = sClock.now();
+        int result = 0;
+
+        for (long[] wait : sWaits) {
+            if (wait[0] >= sSeekMs && nowMs - wait[0] <= windowMs) {
+                result++;
+            }
+        }
+
+        return result;
+    }
+
+    /**
      * When the next request is sent, cut to the time
      */
     private static long getEndMs(long[] wait, long toMs) {
         return Math.min(wait[0] + wait[1], toMs);
     }
 
+    /**
+     * None told, on the device's clock: another package's test's
+     */
+    @VisibleForTesting
+    public static void resetForTesting() {
+        resetForTesting(null);
+    }
+
     @VisibleForTesting
     static synchronized void resetForTesting(VideoStarts.Clock clock) {
         sWaits.clear();
+        sSeekMs = Long.MIN_VALUE;
         sClock = clock != null ? clock : SystemClock::elapsedRealtime;
     }
 }

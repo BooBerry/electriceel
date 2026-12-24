@@ -29,6 +29,7 @@ final class VideoStartFixture {
      * The give-up scheduled (see VideoStarts#sGiveUp), null when cancelled
      */
     Runnable giveUp;
+    Runnable startCheckPoll;
     long giveUpDelayMs = -1;
     /**
      * The start left once its screen has been behind another a while (see VideoStarts#sLeaveBehind), null when cancelled
@@ -47,6 +48,10 @@ final class VideoStartFixture {
      * Where the device is at (see VideoStarts#sState)
      */
     JSONObject state;
+    /**
+     * Whether the heap holds a lot (see VideoStarts#sIsHeapHigh): not the test JVM's own
+     */
+    boolean isHeapHigh;
 
     /**
      * VideoStarts reset to it: its clock, the player's engine, fetch stages, recorder and listener
@@ -79,6 +84,12 @@ final class VideoStartFixture {
                     return;
                 }
 
+                // The poll of the player's check to start after the first frame (see VideoStarts#pollStartCheck): not the give-up
+                if (task == VideoStarts.sPollStartCheck) {
+                    startCheckPoll = task;
+                    return;
+                }
+
                 giveUp = task;
                 giveUpDelayMs = delayMs;
             }
@@ -91,6 +102,10 @@ final class VideoStartFixture {
 
                 if (leaveBehind == task) {
                     leaveBehind = null;
+                }
+
+                if (startCheckPoll == task) {
+                    startCheckPoll = null;
                 }
             }
         };
@@ -111,6 +126,7 @@ final class VideoStartFixture {
         VideoStarts.sRecorder = recorded::add;
         VideoStarts.sWarmUps = () -> new ArrayList<>(warmUps);
         VideoStarts.sState = () -> state;
+        VideoStarts.sIsHeapHigh = () -> isHeapHigh;
         VideoStarts.setListener(new VideoStarts.Listener() {
             @Override
             public void onStart() {
@@ -139,6 +155,15 @@ final class VideoStartFixture {
     void fireLeaveBehind() {
         Runnable task = leaveBehind;
         leaveBehind = null;
+        task.run();
+    }
+
+    /**
+     * The poll of the player's check to start is due (see VideoStarts#pollStartCheck): while the start waits, it's scheduled again
+     */
+    void fireStartCheckPoll() {
+        Runnable task = startCheckPoll;
+        startCheckPoll = null;
         task.run();
     }
 

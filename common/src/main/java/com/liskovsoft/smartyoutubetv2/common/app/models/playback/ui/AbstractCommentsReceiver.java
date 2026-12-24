@@ -21,6 +21,20 @@ public abstract class AbstractCommentsReceiver implements CommentsReceiver {
     }
 
     @Override
+    public void addError(String reason) {
+        if (mCallback == null) {
+            return;
+        }
+
+        if (reason == null) {
+            mCallback.onCommentGroup(null);
+            return;
+        }
+
+        mCallback.onError(mContext.getString(R.string.comments_failed, reason));
+    }
+
+    @Override
     public void loadBackup(Backup backup) {
         if (mCallback != null) {
             mCallback.onBackup(backup);

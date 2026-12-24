@@ -30,7 +30,7 @@ public final class ModernSpinner {
         // Platform drawable, in case the spinner was given another one
         spinner.setIndeterminateDrawable(new ProgressBar(context, null, android.R.attr.progressBarStyleLarge).getIndeterminateDrawable());
 
-        spinner.setIndeterminateTintList(ColorStateList.valueOf(ContextCompat.getColor(context, R.color.modern_text_primary)));
+        spinner.setIndeterminateTintList(ColorStateList.valueOf(ModernColorScheme.textPrimary(context)));
 
         int size = context.getResources().getDimensionPixelSize(R.dimen.modern_spinner_size);
         ViewGroup.LayoutParams params = spinner.getLayoutParams();

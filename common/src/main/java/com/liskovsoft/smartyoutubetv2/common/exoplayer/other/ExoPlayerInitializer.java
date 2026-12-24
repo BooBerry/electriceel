@@ -22,6 +22,8 @@ import com.google.android.exoplayer2.trackselection.DefaultTrackSelector;
 import com.google.android.exoplayer2.upstream.BandwidthMeter;
 import com.google.android.exoplayer2.upstream.TransferListener;
 import com.liskovsoft.sharedutils.helpers.DeviceHelpers;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.HeapContents;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.LoadHolds;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 
@@ -59,8 +61,12 @@ public class ExoPlayerInitializer {
         //trackSelector.setParameters(trackSelector.buildUponParameters().setTunnelingAudioSessionId(C.generateAudioSessionIdV21(context)));
 
         // Old initializer. Its decisions not to load are timed in video starts (see VideoStarts).
-        SimpleExoPlayer player = ExoPlayerFactory.newSimpleInstance(context, renderersFactory, trackSelector,
-                new TimedLoadControl(loadControl));
+        TimedLoadControl timedLoadControl = new TimedLoadControl(loadControl, mMaxBufferBytes);
+        SimpleExoPlayer player = ExoPlayerFactory.newSimpleInstance(context, renderersFactory, trackSelector, timedLoadControl);
+        // Told when the player buffers with play asked: a hold is let through then (see TimedLoadControl#isStarvedLoad)
+        player.addListener(timedLoadControl);
+        // Its buffer is the heap's: counted with what else the heap holds (see HeapContents)
+        HeapContents.onPlayerMade(player, loadControl.getAllocator());
 
         // New initializer
         //SimpleExoPlayer player = ExoPlayerFactory.newSimpleInstance(
@@ -77,6 +83,9 @@ public class ExoPlayerInitializer {
         //player.setPlayWhenReady(true);
 
         applyPlaybackFixes(player);
+
+        // The video's real frame rate, 59.94 or 60, for the AFR (see AutoFrameRateHelper#getPlayFrameRate)
+        FrameRateMeter.install(context);
 
         setupAudioFocus(player);
 
@@ -127,14 +136,12 @@ public class ExoPlayerInitializer {
                 maxBufferMs = 100_000;
                 // Infinite buffer works awfully on live streams. Constant stuttering.
                 //maxBufferMs = 36_000_000; // technical infinity, recommended here a very high number, the max will be based on setTargetBufferBytes() value
-                baseBuilder
-                        .setTargetBufferBytes(mMaxBufferBytes);
-                baseBuilder.setBackBuffer(minBufferMs, true);
+                applyByteLimit(baseBuilder);
                 break;
             case PlayerData.BUFFER_HIGH:
                 minBufferMs = 50_000;
                 maxBufferMs = 50_000;
-                baseBuilder.setBackBuffer(minBufferMs, true);
+                applyByteLimit(baseBuilder);
                 break;
             case PlayerData.BUFFER_MEDIUM:
                 //minBufferMs = 30_000;
@@ -142,7 +149,12 @@ public class ExoPlayerInitializer {
                 break;
             case PlayerData.BUFFER_LOW:
                 minBufferMs = 5_000; // LIVE fix
-                maxBufferMs = 5_000; // LIVE fix
+                // A segment above the minimum (it was 5 s too). A SABR chunk's times are its request's guess, one segment long: with
+                // min = max, an answer with no media read as 5 s buffered, the loading was held on it at once, and nothing asked the
+                // source again till the position ran into it (KWBGDHPX's 47 held stalls, see TimedLoadControl#isStarvedLoad). With a
+                // segment's room the load goes on after such an answer whenever under 5 s of media are ahead, and the same request
+                // is made again while it still plays. The rest are let through when a renderer starves.
+                maxBufferMs = 10_000;
                 //bufferForPlaybackMs = 1_000;
                 //bufferForPlaybackAfterRebufferMs = 1_000;
                 break;
@@ -150,11 +162,28 @@ public class ExoPlayerInitializer {
 
         baseBuilder
                 .setBufferDurationsMs(minBufferMs, maxBufferMs, bufferForPlaybackMs, bufferForPlaybackAfterRebufferMs);
+        // Told with a stall while the loading is held (see LoadHolds#addDetails)
+        LoadHolds.onLimits(minBufferMs, maxBufferMs);
+        // A live stream's start at its head needs a segment more than these (see LiveStartBuffer)
+        LiveStartBuffer.onLimits(bufferForPlaybackMs, bufferForPlaybackAfterRebufferMs);
 
         // Decrease buffer size?
         //baseBuilder.setAllocator(new DefaultAllocator(true, 16 * 1024));
 
         return baseBuilder.createDefaultLoadControl();
+    }
+
+    /**
+     * The high buffers' durations, held to the bytes the heap has room for (see mMaxBufferBytes). The durations alone let a 4K60 video
+     * at 44 Mbps buffer 275 MB ahead, and as much again behind with the 50 s back buffer these kept, on a 384 MB heap: HD8DF2S4 #2 ran
+     * out of memory at 383 MB (on the main thread, its subtitles' menu the victim). The byte target is the limit below the minimum
+     * duration too: ExoPlayer's default puts the time first and loads to the minimum whatever the bytes (the target only applied past
+     * 50 s, as HIGHEST's did). The back buffer is only the keyframe before the position, as the others': the bytes behind count toward
+     * the same target, and 50 s of them at such a bitrate would fill it alone, leaving nothing to load ahead.
+     */
+    private void applyByteLimit(DefaultLoadControl.Builder builder) {
+        builder.setTargetBufferBytes(mMaxBufferBytes);
+        builder.setPrioritizeTimeOverSizeThresholds(false);
     }
 
     private void setupVolumeBoost(SimpleExoPlayer player) {

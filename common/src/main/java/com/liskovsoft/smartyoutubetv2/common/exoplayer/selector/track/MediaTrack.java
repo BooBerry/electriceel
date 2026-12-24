@@ -154,9 +154,14 @@ public abstract class MediaTrack {
     }
 
     /**
-     * Audio variants: original, DRC, voice boost
+     * Audio variants: original, DRC, voice boost. Video variants: real, upscaled.
      */
     public static boolean preferByVariant(MediaTrack origin, MediaTrack prevTrack, MediaTrack nextTrack) {
+        if (origin instanceof VideoTrack) {
+            return preferByFlag(TrackSelectorUtil.isSr(origin.format),
+                    TrackSelectorUtil.isSr(prevTrack.format), TrackSelectorUtil.isSr(nextTrack.format));
+        }
+
         if (!(origin instanceof AudioTrack)) {
             return true;
         }

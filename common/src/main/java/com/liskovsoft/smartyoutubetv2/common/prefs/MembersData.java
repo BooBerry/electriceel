@@ -4,6 +4,7 @@ import android.content.Context;
 
 import androidx.annotation.VisibleForTesting;
 
+import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 
 import java.util.Arrays;
@@ -17,8 +18,8 @@ import java.util.Set;
  * the style of their badge, which isn't translated (see MediaItem.getMembersLabel). Hidden by default: a video the account can't watch
  * shows the reason on a black screen.<br/>
  * Shown once the account is found to be a member of a channel, any channel (see onMembershipsRead).<br/>
- * Unlike the other filters, it also applies where no section is (the player's suggestions, a playlist page): a hidden one is never
- * played, not even next (see isHidingEverywhere).
+ * Unlike the other filters, it also applies where no section is (a playlist page) and in all of the player's suggestions: a hidden
+ * one is never played, not even next (see isHidingEverywhere).
  */
 public class MembersData extends SectionFilterData {
     // The channels the account was found to be a member of, ever (see onMembershipsRead)
@@ -53,36 +54,52 @@ public class MembersData extends SectionFilterData {
     }
 
     /**
-     * Hidden from the group: in a section, as its setting says; where no section is (-1, e.g. the player's suggestions), whenever the
-     * mode is Hide and the quick toggle isn't off
+     * Not the player's suggestions, which go with autoplay rather than with a section picked (see isHidingEnabledIn)
+     */
+    @Override
+    public boolean isFilteredSection(int sectionId) {
+        return sectionId != MediaGroup.TYPE_SUGGESTIONS && super.isFilteredSection(sectionId);
+    }
+
+    /**
+     * Hidden from the group: in a section, as its setting says; where no section is (-1, e.g. a playlist page) and in the player's
+     * suggestions, whenever a section is set to hide them and the quick toggle isn't off
      *
      * @param sectionId the section of the group (see VideoGroup.getFilterSectionId), -1 for none
      */
     public boolean isHidingEnabledIn(int sectionId) {
-        return sectionId == -1 ? isHidingEverywhere() : isHidingEnabled(sectionId);
+        return isEverywhereSection(sectionId) ? isHidingEverywhere() : isHidingEnabled(sectionId);
     }
 
     /**
      * Marked in the group, when it's not hidden (see isHidingEnabledIn)
      */
     public boolean isMarkingEnabledIn(int sectionId) {
-        return sectionId == -1 ? getMode() != MODE_SHOW && !isHidingEverywhere() : isMarkingEnabled(sectionId);
+        return isEverywhereSection(sectionId) ? getMode() != MODE_SHOW && !isHidingEverywhere() : isMarkingEnabled(sectionId);
     }
 
     /**
-     * A hidden one isn't played: next, by autoplay (see SuggestionsController.getNext), or after it's found out to be one (its formats,
-     * its metadata)
+     * Goes by the strongest mode of the sections (see getMode()), as autoplay does (see isHidingEverywhere)
+     */
+    private static boolean isEverywhereSection(int sectionId) {
+        return sectionId == -1 || sectionId == MediaGroup.TYPE_SUGGESTIONS;
+    }
+
+    /**
+     * Hidden in a section: one isn't played next, by autoplay (see SuggestionsController.getNext), or after it's found out to be one
+     * (its formats, its metadata)
      */
     public boolean isHidingEverywhere() {
         return getMode() == MODE_HIDE && !isHidingPaused();
     }
 
     /**
-     * The channels the account is a member of were read (see MembershipManager), while it hides them: any membership shows them all, and
-     * sets the mode to Show. Unless Hide was picked: then only a membership not known before does (e.g. a channel joined since), so
-     * Hide picked again stays. Hide picked before they were ever read stays too: the ones it's a member of then are known from now on.
+     * The channels the account is a member of were read (see MembershipManager), while a section hides them: any membership shows them
+     * all, and sets every section to Show. Unless a mode was picked: then only a membership not known before does (e.g. a channel joined
+     * since), so Hide picked again stays. Hide picked before they were ever read stays too: the ones it's a member of then are known from
+     * now on.
      *
-     * @return the mode is Show now
+     * @return every section is Show now
      */
     public boolean onMembershipsRead(Collection<String> channelIds) {
         Set<String> known = getMemberships();

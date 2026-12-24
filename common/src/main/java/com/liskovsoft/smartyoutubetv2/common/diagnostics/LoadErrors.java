@@ -6,8 +6,13 @@ import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 
 import com.google.android.exoplayer2.C;
+import com.google.android.exoplayer2.source.sabr.parser.exceptions.SabrStreamError;
+import com.google.android.exoplayer2.upstream.DataSpec;
+import com.google.android.exoplayer2.upstream.HttpDataSource.HttpDataSourceException;
 import com.google.android.exoplayer2.upstream.HttpDataSource.InvalidResponseCodeException;
 import com.liskovsoft.googlecommon.common.helpers.ConnectionErrors;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.CrawlCutException;
+import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -16,7 +21,11 @@ import org.json.JSONObject;
 import java.io.IOException;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
 
 /**
  * The player's loads that failed (see AnalyticsListener#onLoadError), whatever its engine. Shown in a start's buffering (see
@@ -29,6 +38,10 @@ public final class LoadErrors {
      * The last ones: a start only needs the ones since it was prepared
      */
     static final int MAX_ERRORS = 8;
+    /**
+     * The longest a refused answer's header value is kept (see #describeRefusal)
+     */
+    private static final int MAX_REFUSAL_VALUE = 60;
     private static final ArrayDeque<LoadError> sErrors = new ArrayDeque<>();
     @VisibleForTesting
     static VideoStarts.Clock sClock = SystemClock::elapsedRealtime;
@@ -54,6 +67,21 @@ public final class LoadErrors {
         final String load;
         final String error;
         final boolean isConnection;
+        /**
+         * What the user is told of it, with its server's host, e.g. "timed out (rr1---sn-a.googlevideo.com)" (see ErrorMessages#describe)
+         */
+        @Nullable
+        String told;
+        /**
+         * Of the server its request went to, whatever it failed on (see #serverOf), null when not known
+         */
+        @Nullable
+        String host;
+        /**
+         * Of a request refused with HTTP 401 or 403: what its answer said beside its code (see #describeRefusal), null for none
+         */
+        @Nullable
+        String refusal;
 
         LoadError(long startMs, long endMs, @Nullable String load, String error, boolean isConnection) {
             this.startMs = startMs;
@@ -74,7 +102,12 @@ public final class LoadErrors {
      * @param trackType of the load, e.g. C#TRACK_TYPE_AUDIO
      */
     public static synchronized void onLoadError(long startMs, long endMs, int dataType, int trackType, IOException error) {
-        sErrors.addLast(new LoadError(startMs, endMs, describeLoad(dataType, trackType), describeError(error), isConnectionError(error)));
+        LoadError loadError = new LoadError(startMs, endMs, describeLoad(dataType, trackType), describeError(error), isConnectionError(error));
+        loadError.told = loadError.isConnection ? ErrorMessages.describe(error) : null;
+        String host = serverOf(error);
+        loadError.host = host != null ? host : hostOf(loadError.told);
+        loadError.refusal = describeRefusal(error);
+        sErrors.addLast(loadError);
 
         if (sErrors.size() > MAX_ERRORS) {
             sErrors.removeFirst();
@@ -112,10 +145,12 @@ public final class LoadErrors {
     }
 
     /**
-     * For a failure of the player's source: each try of a load that failed since the video last played, or since it was prepared when it
-     * hasn't, oldest first, as {load, error, ms (how long the try took), endAgoMs (how long before now it ended)}. ExoPlayer tries a load
-     * again after a while: each try is one. R71TW3F4 #1-#13: a read that timed out every 40 s, 13 times, and nothing told which load
-     * hung nor how its tries went. Null for none.
+     * For a failure of the player's source, and a stall (see FormatAttempts#addStallDetails): each try of a load that failed since the
+     * video last played, or since it was prepared when it hasn't, oldest first, as {load, error, ms (how long the try took), endAgoMs
+     * (how long before now it ended), host (its server's, when known), server (that host's number among the video's, when it has one)}.
+     * ExoPlayer tries a load again after a while: each try is one. R71TW3F4 #1-#13: a read that timed out every 40 s, 13 times, and
+     * nothing told which load hung nor how its tries went. Z16EV9TS #2, #3: eight segment openings timed out in TLS at 8.0 s each, and
+     * the stalls' records had neither the errors nor their servers. Null for none. On the player's thread.
      */
     @Nullable
     public static synchronized JSONArray describeSincePlay() {
@@ -134,6 +169,20 @@ public final class LoadErrors {
                 item.put("error", error.error);
                 item.put("ms", Math.max(0, error.endMs - error.startMs));
                 item.put("endAgoMs", Math.max(0, now - error.endMs));
+
+                if (error.refusal != null) {
+                    item.put("refusal", error.refusal);
+                }
+
+                if (error.host != null) {
+                    int server = FormatAttempts.getHostNumber(error.host);
+                    item.put("host", error.host);
+
+                    if (server > 0) {
+                        item.put("server", server);
+                    }
+                }
+
                 result.put(item);
             }
         } catch (JSONException e) {
@@ -160,6 +209,82 @@ public final class LoadErrors {
     }
 
     /**
+     * The servers whose loads failed for that reason this recently, e.g. ConnectionErrors#NO_ADDRESS: how many, told by host (see
+     * LoadError#told). Over the reloads too, not only the source's last one: a reload's host is the one that failed after the last.
+     *
+     * @param why as ConnectionErrors#describe gives it
+     */
+    public static synchronized int countHostsFailedWithin(String why, long windowMs) {
+        long sinceMs = sClock.now() - windowMs;
+        Set<String> hosts = new HashSet<>();
+
+        for (LoadError error : sErrors) {
+            String host = error.endMs >= sinceMs && why.equals(error.error) ? hostOf(error.told) : null;
+
+            if (host != null) {
+                hosts.add(host);
+            }
+        }
+
+        return hosts.size();
+    }
+
+    /**
+     * Of what the user is told of a load's failure, e.g. "name not resolved (rr1---sn-a.googlevideo.com)": its host, null for none
+     */
+    @Nullable
+    private static String hostOf(@Nullable String told) {
+        int open = told != null && told.endsWith(")") ? told.lastIndexOf('(') : -1;
+
+        return open >= 0 ? told.substring(open + 1, told.length() - 1) : null;
+    }
+
+    /**
+     * Of a load's failure, the host of the server its request went to: the request's own (see HttpDataSourceException#dataSpec), or
+     * the one a SABR server's message was told with (see SabrStreamError#getHost). Null for neither. Never the query: the host alone.
+     */
+    @Nullable
+    private static String serverOf(@Nullable Throwable error) {
+        for (Throwable cause = error; cause != null; cause = cause.getCause()) {
+            if (cause instanceof HttpDataSourceException) {
+                DataSpec dataSpec = ((HttpDataSourceException) cause).dataSpec;
+
+                if (dataSpec != null && dataSpec.uri != null && dataSpec.uri.getHost() != null) {
+                    return dataSpec.uri.getHost();
+                }
+            }
+
+            if (cause instanceof SabrStreamError && ((SabrStreamError) cause).getHost() != null) {
+                return ((SabrStreamError) cause).getHost();
+            }
+
+            if (cause.getCause() == cause) {
+                break;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Of the last load of the video that failed on its connection this recently, what the user is told: why, and its server's host, e.g.
+     * "timed out (rr1---sn-a.googlevideo.com)". Null for none.
+     */
+    @Nullable
+    public static synchronized String describeLastConnectionError(long windowMs) {
+        long sinceMs = Math.max(sClock.now() - windowMs, sPreparedMs);
+        String result = null;
+
+        for (LoadError error : sErrors) {
+            if (error.isConnection && error.endMs >= sinceMs && error.told != null) {
+                result = error.told;
+            }
+        }
+
+        return result;
+    }
+
+    /**
      * The ones that ended between the times, cut to them, as stages of a start's buffering (in the clock's time): e.g. "video chunk,
      * timed out". One that failed at once is a moment.
      */
@@ -181,17 +306,44 @@ public final class LoadErrors {
     /**
      * The connection to the server failed, or the answer on it didn't come: the network's or the server's, not what was asked for. Its
      * causes too: the player wraps it (e.g. in an HttpDataSourceException, SABR's in an IllegalStateException). See ConnectionErrors,
-     * which the client attempts of a fetch are told by too.
+     * which the client attempts of a fetch are told by too. Not a response ended for crawling (see CrawlCutDataSource): it answered,
+     * slowly, and a stall after it is the slow line's, not an outage (see ErrorFixerController#isConnectionTooSlow).
      */
     public static boolean isConnectionError(@Nullable Throwable error) {
-        return ConnectionErrors.isConnectionError(error);
+        return ConnectionErrors.isConnectionError(error) && getCrawlCut(error) == null;
     }
 
     /**
-     * E.g. "timed out", "response code 403", else the name of its last cause, e.g. "SabrReloadPlayerError"
+     * The response ended for crawling among it and its causes (see CrawlCutDataSource), null for none
+     */
+    @Nullable
+    private static CrawlCutException getCrawlCut(@Nullable Throwable error) {
+        for (Throwable cause = error; cause != null; cause = cause.getCause()) {
+            if (cause instanceof CrawlCutException) {
+                return (CrawlCutException) cause;
+            }
+
+            if (cause.getCause() == cause) {
+                break;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * E.g. "timed out", "response code 403", "crawled at 240 kbps (host)" (see CrawlCutDataSource), else the name of its last cause,
+     * e.g. "SabrReloadPlayerError"
      */
     @VisibleForTesting
     static String describeError(Throwable error) {
+        // E.g. "crawled at 240 kbps (rr3---sn-test.googlevideo.com)"
+        CrawlCutException crawlCut = getCrawlCut(error);
+
+        if (crawlCut != null) {
+            return String.valueOf(crawlCut.getMessage());
+        }
+
         Throwable last = error;
 
         for (Throwable cause = error; cause != null; cause = cause.getCause()) {
@@ -209,6 +361,64 @@ public final class LoadErrors {
         String connection = ConnectionErrors.describe(error);
 
         return connection != null ? connection : last.getClass().getSimpleName();
+    }
+
+    /**
+     * Of a request refused with HTTP 401 or 403, what its answer said beside its code: its status text and the headers the server
+     * added (its x- ones), with their values cut at MAX_REFUSAL_VALUE, e.g. "Forbidden; content-type text/plain; x-content-type-options
+     * nosniff". G0FRXNDH #1-#16: TV, VISIONOS and TV_SAMSUNG were refused at once (18-39 ms) for two videos, and nothing kept told why
+     * TV_DOWNGRADED alone played them. Not the body: the engines don't keep it. Null for another error.
+     */
+    @VisibleForTesting
+    @Nullable
+    static String describeRefusal(@Nullable Throwable error) {
+        for (Throwable cause = error; cause != null; cause = cause.getCause()) {
+            if (cause instanceof InvalidResponseCodeException) {
+                InvalidResponseCodeException refused = (InvalidResponseCodeException) cause;
+
+                if (refused.responseCode != 401 && refused.responseCode != 403) {
+                    return null;
+                }
+
+                List<String> parts = new ArrayList<>();
+
+                if (refused.responseMessage != null && !refused.responseMessage.isEmpty()) {
+                    parts.add(refused.responseMessage);
+                }
+
+                if (refused.headerFields != null) {
+                    for (Map.Entry<String, List<String>> header : refused.headerFields.entrySet()) {
+                        String name = header.getKey() != null ? header.getKey().toLowerCase(Locale.ROOT) : null;
+
+                        if (name == null || !(name.startsWith("x-") || name.equals("content-type") || name.equals("content-length"))) {
+                            continue;
+                        }
+
+                        List<String> values = header.getValue();
+                        String value = values != null && !values.isEmpty() ? String.valueOf(values.get(0)) : "";
+                        parts.add(name + " " + (value.length() > MAX_REFUSAL_VALUE ? value.substring(0, MAX_REFUSAL_VALUE) + "…" : value));
+                    }
+                }
+
+                if (parts.isEmpty()) {
+                    return null;
+                }
+
+                StringBuilder result = new StringBuilder();
+
+                for (String part : parts) {
+                    result.append(result.length() > 0 ? "; " : "").append(part);
+                }
+
+                return result.toString();
+            }
+
+            if (cause.getCause() == cause) {
+                break;
+            }
+        }
+
+        return null;
     }
 
     /**

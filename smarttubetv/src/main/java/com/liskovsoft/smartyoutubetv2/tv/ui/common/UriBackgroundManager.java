@@ -18,6 +18,7 @@ import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.tv.R;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernGradientDrawable;
 import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
 
 public class UriBackgroundManager {
@@ -44,12 +45,32 @@ public class UriBackgroundManager {
     }
 
     private void prepareBackgroundManager() {
+        // Read before the background manager takes the window over
+        mDefaultBackground = windowGradient();
         mBackgroundManager = BackgroundManager.getInstance(mActivity);
         mBackgroundManager.attach(mActivity.getWindow());
-        mDefaultBackground = ContextCompat.getDrawable(mActivity, Helpers.getThemeAttr(mActivity, R.attr.shelfBackground));
+
+        if (mDefaultBackground == null) {
+            mDefaultBackground = ContextCompat.getDrawable(mActivity, Helpers.getThemeAttr(mActivity, R.attr.shelfBackground));
+        }
         mBackgroundTask = new UpdateBackgroundTask();
         mMetrics = new DisplayMetrics();
         mActivity.getWindowManager().getDefaultDisplay().getMetrics(mMetrics);
+    }
+
+    /**
+     * A gradient color scheme of the modern and hybrid skins: the gradient the window was given, as it is (see
+     * ModernColorScheme.apply). Not one made again: a screen only the classic look has takes it dark, its text being the
+     * classic one (see ModernColorScheme.applyToClassicScreen). Null for the other schemes and skins.
+     */
+    private Drawable windowGradient() {
+        Drawable window = mActivity.getWindow().getDecorView().getBackground();
+
+        if (!(window instanceof ModernGradientDrawable) || window.getConstantState() == null) {
+            return null;
+        }
+
+        return window.getConstantState().newDrawable();
     }
 
     private void startBackgroundTimer(Uri backgroundURI) {
@@ -132,9 +153,13 @@ public class UriBackgroundManager {
         }
 
         if (uri == null) {
+            // The video plays: its surface shows, still covered till its first frame (see #uncoverSurface)
             removeBackground();
             return;
         }
+
+        // The image shows where the video was: the surface is hidden, its cover goes with it
+        setSurfaceCovered(false, 0);
 
         int width = mMetrics.widthPixels;
         int height = mMetrics.heightPixels;
@@ -173,17 +198,53 @@ public class UriBackgroundManager {
     private void showBackgroundColorInternal(int colorResId) {
         View videoView = mActivity.findViewById(R.id.video_surface);
 
-        if (videoView != null) {
-            videoView.setVisibility(colorResId == -1 ? View.VISIBLE : View.INVISIBLE);
-        }
-
         if (colorResId == -1) {
+            if (videoView != null) {
+                videoView.setVisibility(View.VISIBLE);
+            }
+
+            setSurfaceCovered(false, 0);
             removeBackground();
             return;
         }
 
-        if (mBackgroundManager != null) {
-            mBackgroundManager.setColor(ContextCompat.getColor(mActivity, colorResId));
+        int color = ContextCompat.getColor(mActivity, colorResId);
+
+        // The surface shown (a video's): covered in the color, not hidden. A hidden surface is destroyed, and the player's decoder with
+        // it, which a stop keeps for the next video (see ExoPlayerController#resetPlayerState): every next video made its video decoder
+        // anew. One hidden already (a background image) stays so.
+        if (videoView != null && videoView.getVisibility() == View.VISIBLE && !setSurfaceCovered(true, color)) {
+            videoView.setVisibility(View.INVISIBLE);
         }
+
+        if (mBackgroundManager != null) {
+            mBackgroundManager.setColor(color);
+        }
+    }
+
+    /**
+     * The video's first frame is shown: the last frame of the one before isn't under its cover any more (see #showBackgroundColor)
+     */
+    public void uncoverSurface() {
+        setSurfaceCovered(false, 0);
+    }
+
+    /**
+     * @return whether the player's layout has the cover (see lb_playback_fragment)
+     */
+    private boolean setSurfaceCovered(boolean covered, int color) {
+        View cover = mActivity.findViewById(R.id.video_surface_cover);
+
+        if (cover == null) {
+            return false;
+        }
+
+        if (covered) {
+            cover.setBackgroundColor(color);
+        }
+
+        cover.setVisibility(covered ? View.VISIBLE : View.GONE);
+
+        return true;
     }
 }

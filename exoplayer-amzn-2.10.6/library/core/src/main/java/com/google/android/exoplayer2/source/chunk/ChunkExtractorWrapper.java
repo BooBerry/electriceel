@@ -236,6 +236,11 @@ public final class ChunkExtractorWrapper implements ExtractorOutput {
       trackOutput.sampleMetadata(timeUs, flags, size, offset, cryptoData);
     }
 
+    @Override
+    public void fragmentFrames(int frames, long durationUs) {
+      trackOutput.fragmentFrames(frames, durationUs);
+    }
+
   }
 
 }

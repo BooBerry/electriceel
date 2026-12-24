@@ -16,6 +16,8 @@
 
     <uses-permission android:name="${applicationId}.ACCESS_VIDEO_DATA" />
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- DIAL discovery (SSDP multicast), see DialServer -->
+    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
 
@@ -36,6 +38,10 @@
         android:required="false" />
     <uses-feature
         android:name="android.hardware.touchscreen"
+        android:required="false" />
+    <!-- Not required: CHANGE_WIFI_MULTICAST_STATE (DIAL) would imply it, and a TV with Ethernet only has none -->
+    <uses-feature
+        android:name="android.hardware.wifi"
         android:required="false" />
     <uses-feature
         android:name="android.software.leanback"
@@ -295,6 +301,13 @@
             android:theme="@style/Theme.Modern"/>
 
         <activity
+            android:name="com.liskovsoft.smartyoutubetv2.tv.ui.modern.settings.CustomThemeActivity"
+            android:launchMode="singleInstance"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|layoutDirection"
+            android:screenOrientation="unspecified"
+            android:theme="@style/Theme.Modern"/>
+
+        <activity
             android:name="com.liskovsoft.smartyoutubetv2.tv.ui.keywords.KeywordWordsActivity"
             android:launchMode="singleInstance"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|layoutDirection"
@@ -302,6 +315,12 @@
 
         <activity
             android:name="com.liskovsoft.smartyoutubetv2.tv.ui.releasenotes.ReleaseNotesActivity"
+            android:launchMode="singleInstance"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|layoutDirection"
+            android:screenOrientation="unspecified"/>
+
+        <activity
+            android:name="com.liskovsoft.smartyoutubetv2.tv.ui.keytester.KeyTesterActivity"
             android:launchMode="singleInstance"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|layoutDirection"
             android:screenOrientation="unspecified"/>

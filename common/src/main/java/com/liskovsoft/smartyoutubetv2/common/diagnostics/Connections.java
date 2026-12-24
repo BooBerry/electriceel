@@ -12,12 +12,17 @@ import com.google.android.exoplayer2.C;
 import com.google.android.exoplayer2.Format;
 import com.google.android.exoplayer2.ext.cronet.CronetDataSource;
 import com.google.android.exoplayer2.source.chunk.Chunk;
+import com.google.android.exoplayer2.source.sabr.GoogleVideoHosts;
 import com.google.android.exoplayer2.upstream.DataSource;
 import com.google.android.exoplayer2.upstream.DataSpec;
+import com.google.android.exoplayer2.upstream.DefaultHttpDataSource;
 import com.google.android.exoplayer2.upstream.Loader;
 import com.google.android.exoplayer2.upstream.ParsingLoadable;
 import com.google.android.exoplayer2.upstream.TransferListener;
 import com.google.android.exoplayer2.util.MimeTypes;
+import com.liskovsoft.googlecommon.common.helpers.ConnectionErrors;
+import com.liskovsoft.googlecommon.common.helpers.RetrofitHelper;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.AdaptiveReadTimeout;
 
 import java.io.IOException;
 import java.io.InterruptedIOException;
@@ -28,13 +33,20 @@ import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.NoRouteToHostException;
 import java.net.Proxy;
+import java.net.ProxySelector;
 import java.net.SocketException;
 import java.net.SocketTimeoutException;
+import java.net.URISyntaxException;
+import java.net.URI;
+import java.net.UnknownHostException;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import javax.net.ssl.SSLException;
@@ -43,6 +55,12 @@ import okhttp3.Call;
 import okhttp3.EventListener;
 import okhttp3.Protocol;
 
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import org.chromium.net.CronetException;
+import org.chromium.net.NetworkException;
+import org.chromium.net.QuicException;
 import org.chromium.net.RequestFinishedInfo;
 import org.chromium.net.UrlResponseInfo;
 
@@ -69,6 +87,15 @@ public final class Connections {
      */
     static final long MIN_RESPONSE_MS = 200;
     /**
+     * An opening's body this slow after its headers, and this small, was held back by its server (see describeHeldBody)
+     */
+    static final long HELD_BODY_MS = 1_000;
+    /**
+     * A lookup this slow or slower says when its name was looked up before (see HostRecency): a cached one is quick whatever it was
+     */
+    static final long HOST_RECENCY_DNS_MS = 100;
+    static final long HELD_BODY_MAX_BYTES = 64 * 1024;
+    /**
      * Of an address given up on: another connected first, or the call was cancelled
      */
     static final String FAILURE_CANCELLED = "cancelled";
@@ -89,6 +116,19 @@ public final class Connections {
      * Of a load (see describeLoad): a DASH manifest or an HLS playlist
      */
     static final String LOAD_MANIFEST = "manifest";
+    /**
+     * A subtitle file loaded whole, beside the streams (see SingleSampleMediaSource): until it's loaded, the merged source's buffered
+     * position is its own, nothing (see MergingMediaPeriod), and a start waits for it
+     */
+    static final String LOAD_SUBTITLE = "subtitle file";
+    /**
+     * What a subtitle load's name begins with (see describeLoad): its file, or its track's chunks
+     */
+    public static final String TRACK_SUBTITLE = "subtitle";
+    /**
+     * Package-private in ExoPlayer: told by its name
+     */
+    private static final String SINGLE_SAMPLE_LOADABLE = "com.google.android.exoplayer2.source.SingleSampleMediaPeriod$SourceLoadable";
     /**
      * Of a connection whose call took one from the pool after its lookup, no address tried (see Listener#connectionAcquired)
      */
@@ -118,6 +158,93 @@ public final class Connections {
      * When the player was last prepared with a source, in the clock's time, -1 for not yet (see getLookup)
      */
     private static long sPreparedMs = -1;
+    /**
+     * A new connection to a media server that took this many times the device's usual connect or more, and SLOW_CONNECT_MIN_MS or
+     * more, is a slow one (see #onMediaConnect): its stream goes to its next host (see the app's CrawlCutDataSource#leaveSlowHost).
+     * F5D7BVNY: the servers that crawled in the evenings took 211-646 ms to connect to, the fast ones 25-130 ms the same minute, and
+     * 13 of the 14 starts with such a connect took 2 s or more (median 5.2 s, up to 19.0 s).
+     */
+    @VisibleForTesting
+    static final int SLOW_CONNECT_RATIO = 3;
+    @VisibleForTesting
+    static final long SLOW_CONNECT_MIN_MS = 200;
+    /**
+     * The device's usual connect is the median of its last media connects, this many at most, and none with fewer than
+     * MIN_USUAL_CONNECTS: a VPN's are all several hundred ms (4PPT8PRE: 165-586 ms), and none of them is slow for it
+     */
+    @VisibleForTesting
+    static final int MAX_USUAL_CONNECTS = 16;
+    @VisibleForTesting
+    static final int MIN_USUAL_CONNECTS = 5;
+    /**
+     * A connect is late after this while the device's usual one isn't known yet (see #getLateConnectMs): one stuck in its handshake
+     * waited the first try's whole 2.5 s before. 07GRPCHC 7h-qPDLZfNk (both inits' TCP connects unanswered 3.8 s) and KPPJA1QV 17:25:31
+     * (both TLS-stuck 4 s), each a process's second start: the usual connect counted only the player's own new connections, and the
+     * first start's were mostly spare ones (see #onSpareConnect), so fewer than MIN_USUAL_CONNECTS were counted. A VPN's connects
+     * take several hundred ms: a second is late on most.
+     */
+    @VisibleForTesting
+    static final long UNKNOWN_USUAL_LATE_MS = 1_000;
+    /**
+     * A slow connect is taken by a request made on it this long after it at most (see #takeSlowConnectMs): later, it's of a
+     * connection whose requests are over
+     */
+    @VisibleForTesting
+    static final long SLOW_CONNECT_TAKEN_MS = 10_000;
+    /**
+     * A media network slow to connect to again this long after its last slow connect at most is slow for now, not once (see
+     * #isSlowConnectRepeated): as long as a network left stays skipped (see GoogleVideoHosts)
+     */
+    @VisibleForTesting
+    static final long SLOW_NETWORK_WINDOW_MS = 30 * 60_000;
+    /**
+     * By media network (see GoogleVideoHosts#getNetwork), when a new connection to it was last slow to connect, in the clock's time
+     */
+    private static final Map<String, Long> sSlowNetworks = new HashMap<>();
+    /**
+     * How long the last new connections to media servers took to connect, oldest first (see MAX_USUAL_CONNECTS), in this process
+     */
+    private static final ArrayDeque<Long> sMediaConnects = new ArrayDeque<>();
+    /**
+     * Of the first new connection to a media server since the player was prepared: how long it took to connect, -1 for none yet (the
+     * requests went on connections kept, or none connected)
+     */
+    private static long sFirstMediaConnectMs = -1;
+    /**
+     * The last slow connect, not taken yet (see #takeSlowConnectMs), and the last one since the player was prepared, for a stall's
+     * record (see #addMediaConnectDetails): null for none
+     */
+    @Nullable
+    private static SlowConnect sSlowConnect;
+    @Nullable
+    private static SlowConnect sToldSlowConnect;
+
+    /**
+     * A new connection to a media server that was slow to connect (see SLOW_CONNECT_RATIO)
+     */
+    private static final class SlowConnect {
+        final String host;
+        final long connectMs;
+        final long usualMs;
+        final long atMs;
+        /**
+         * Its network was slow to connect to before, in the last SLOW_NETWORK_WINDOW_MS: slow for now, not once
+         */
+        final boolean isRepeated;
+        /**
+         * Whether its stream went to its next host for it, null till a request on it says (see #onSlowConnectMove)
+         */
+        @Nullable
+        Boolean isMoved;
+
+        SlowConnect(String host, long connectMs, long usualMs, long atMs, boolean isRepeated) {
+            this.host = host;
+            this.connectMs = connectMs;
+            this.usualMs = usualMs;
+            this.atMs = atMs;
+            this.isRepeated = isRepeated;
+        }
+    }
 
     /**
      * What the player's new connections since it was prepared say of their name's lookup (see getLookup)
@@ -173,6 +300,22 @@ public final class Connections {
         @Nullable
         String host;
         /**
+         * Of a slow lookup (see HOST_RECENCY_DNS_MS): when the name was looked up before, e.g. "host seen 2 h ago" (see HostRecency).
+         * Null for a fast one, or when not known.
+         */
+        @Nullable
+        String hostRecency;
+        /**
+         * What its server's media network did before it began, e.g. "network failed 6 min ago" (see MediaNetworks), null for nothing
+         * kept
+         */
+        @Nullable
+        String networkHistory;
+        /**
+         * Of one to a media server that was slow to connect (see #onMediaConnect): the device's usual connect then, -1 for another
+         */
+        long slowUsualMs = -1;
+        /**
          * What it agreed on with the server, once connected: e.g. HTTP/1.1, where a response closed before its end loses the connection
          */
         @Nullable
@@ -212,11 +355,19 @@ public final class Connections {
                 parts.add("server " + hostNumber);
             }
 
+            if (networkHistory != null) {
+                parts.add(networkHistory);
+            }
+
             // Its load and its server say nothing of the connection itself
             int named = parts.size();
 
             if (dnsEndMs >= 0) {
                 parts.add("DNS " + (dnsEndMs - startMs) + " ms");
+
+                if (hostRecency != null) {
+                    parts.add(hostRecency);
+                }
             } else if (isDnsStarted) {
                 // Ended in its lookup: the name didn't resolve (OkHttp tells no end of a lookup that fails)
                 parts.add(isGoing ? "DNS" : "DNS failed after " + (endMs - startMs) + " ms");
@@ -232,6 +383,11 @@ public final class Connections {
 
             if (isPooled) {
                 parts.add(POOLED);
+            }
+
+            // Several times the device's usual connect (see #onMediaConnect): its stream goes to its next host for it
+            if (slowUsualMs >= 0) {
+                parts.add("slow (usual " + slowUsualMs + " ms)");
             }
 
             if (protocol != null) {
@@ -278,6 +434,20 @@ public final class Connections {
          */
         @Nullable
         String timings;
+        /**
+         * Of an opening: what its server's media network did before it was made, e.g. "network redirected 40 s ago" (see
+         * MediaNetworks), null for nothing kept
+         */
+        @Nullable
+        String networkHistory;
+        /**
+         * Of an opening: when its body was done with (the load closed it), -1 till then, and the bytes read of it
+         */
+        long bodyEndMs = -1;
+        /**
+         * Counted on the load's thread alone, for each read: no lock
+         */
+        volatile long bodyBytes;
 
         TimedRequest(long startMs, long endMs, @Nullable String load) {
             this(startMs, endMs, load, null);
@@ -311,6 +481,12 @@ public final class Connections {
          * only then IPv4).
          */
         long tlsStartMs = -1;
+        /**
+         * Its TLS handshake began with the requests' long read limit (see AdaptiveReadTimeout#isStretched): a handshake that times out
+         * waits the read timeout, 4 s (the SABR loads' short one) or 12 s. DMSTNYZ2, XJHG3WD3: handshakes cut at 4 s and at 12 s, and
+         * which limit ended each wasn't told.
+         */
+        boolean isTlsLongLimit;
 
         Attempt(InetSocketAddress address, String family, long startMs) {
             this.address = address;
@@ -319,8 +495,9 @@ public final class Connections {
         }
 
         /**
-         * E.g. "IPv4 70 ms", "IPv6 timed out after 5000 ms", "IPv6 TLS timed out after 4026 ms", just "IPv4" for one going. With when
-         * it began, for one of several: "IPv6 (at 43 ms) TLS timed out after 4026 ms", "IPv4 (at 4069 ms) 1050 ms".
+         * E.g. "IPv4 70 ms", "IPv6 timed out after 5000 ms", "IPv6 TLS timed out after 4026 ms (short limit)", just "IPv4" for one
+         * going. With when it began, for one of several: "IPv6 (at 43 ms) TLS timed out after 4026 ms (short limit)", "IPv4 (at 4069 ms)
+         * 1050 ms".
          *
          * @param connectionStartMs of its connection, -1 to leave when it began out
          */
@@ -338,8 +515,11 @@ public final class Connections {
             }
 
             String failed = tlsStartMs >= 0 && !failure.startsWith("TLS") ? "TLS " + failure : failure;
+            // Which read limit the handshake waited out
+            String limit = tlsStartMs >= 0 && ConnectionErrors.TIMED_OUT.equals(failure)
+                    ? (isTlsLongLimit ? " (long limit)" : " (short limit)") : "";
 
-            return name + " " + failed + " after " + durationMs + " ms";
+            return name + " " + failed + " after " + durationMs + " ms" + limit;
         }
     }
 
@@ -354,6 +534,10 @@ public final class Connections {
         private final String mLoad;
         private volatile Connection mConnection;
         private volatile TimedRequest mResponse;
+        /**
+         * When its first address was tried (elapsed realtime), -1 before: its dead ends count (see AdaptiveReadTimeout#onConnected)
+         */
+        private volatile long mConnectStartMs = -1;
 
         Listener(@Nullable String load) {
             mLoad = load;
@@ -362,7 +546,9 @@ public final class Connections {
         private void onStart(Call call) {
             if (mConnection == null) {
                 mConnection = add(sClock.now(), -1, mLoad);
-                setHost(mConnection, call.request().url().host());
+                String host = call.request().url().host();
+                // Out of the lock: the first one reads the networks kept (see MediaNetworks). As it was before this connection.
+                setHost(mConnection, host, MediaNetworks.describe(host));
             }
         }
 
@@ -391,6 +577,15 @@ public final class Connections {
             }
         }
 
+        /**
+         * On the thread that opens the request (see AdaptiveReadTimeout#onCallConnecting): a timeout from now till its request is sent is
+         * a connection's that wasn't made
+         */
+        @Override
+        public void callStart(@NonNull Call call) {
+            AdaptiveReadTimeout.onCallConnecting();
+        }
+
         @Override
         public void dnsStart(@NonNull Call call, @NonNull String domainName) {
             onStart(call);
@@ -402,7 +597,8 @@ public final class Connections {
             Connection connection = mConnection;
 
             if (connection != null) {
-                endDns(connection);
+                // Out of the lock: the first one reads the names kept (see HostRecency)
+                endDns(connection, HostRecency.onLookup(domainName));
             }
         }
 
@@ -410,6 +606,12 @@ public final class Connections {
         public void connectStart(@NonNull Call call, @NonNull InetSocketAddress inetSocketAddress, @NonNull Proxy proxy) {
             onStart(call);
             startAttempt(mConnection, inetSocketAddress);
+            // A retry of the call on a new connection after a request sent on a pooled one that broke
+            AdaptiveReadTimeout.onCallConnecting();
+
+            if (mConnectStartMs < 0) {
+                mConnectStartMs = SystemClock.elapsedRealtime();
+            }
         }
 
         /**
@@ -430,7 +632,8 @@ public final class Connections {
             Connection connection = mConnection;
 
             if (connection != null) {
-                startTls(connection);
+                // Out of the lock: the read limit's own
+                startTls(connection, AdaptiveReadTimeout.isStretched());
             }
         }
 
@@ -441,6 +644,14 @@ public final class Connections {
             if (connection != null) {
                 setProtocol(connection, protocol);
                 endAttempt(connection, inetSocketAddress, null);
+                // Its dead ends count: from its first address tried to this one connected
+                onMediaConnect(connection, call.request().url().host());
+            }
+
+            // A slow path's: the requests after it wait longer for their answers, and keep their connection (see AdaptiveReadTimeout)
+            if (mConnectStartMs >= 0) {
+                AdaptiveReadTimeout.onConnected(SystemClock.elapsedRealtime() - mConnectStartMs);
+                mConnectStartMs = -1;
             }
 
             onEnd();
@@ -467,6 +678,8 @@ public final class Connections {
          */
         @Override
         public void requestHeadersStart(@NonNull Call call) {
+            // Its connection was made: a timeout from now is its answer's (see AdaptiveReadTimeout#onRequestSent)
+            AdaptiveReadTimeout.onRequestSent();
             onResponseEnd();
             mResponse = addResponse(sClock.now(), -1, mLoad);
         }
@@ -516,6 +729,181 @@ public final class Connections {
      */
     public static synchronized void onPrepare() {
         sPreparedMs = sClock.now();
+        sFirstMediaConnectMs = -1;
+        sToldSlowConnect = null;
+    }
+
+    /**
+     * A new connection of OkHttp's connected: from its first address tried to now
+     */
+    private static synchronized void onMediaConnect(Connection connection, @Nullable String host) {
+        if (connection.attempts.isEmpty()) {
+            return;
+        }
+
+        long nowMs = sClock.now();
+        long usualMs = onMediaConnect(host, nowMs - connection.attempts.get(0).startMs, nowMs);
+
+        if (usualMs >= 0) {
+            connection.slowUsualMs = usualMs;
+        }
+    }
+
+    /**
+     * A new connection to the host connected (its TLS handshake too), whatever the engine: counted toward the device's usual connect
+     * when it's a media server's (a googlevideo one's), the first since the player was prepared kept for a stall's record, and a
+     * slow one kept for the request made on it (see #takeSlowConnectMs).
+     *
+     * @return the device's usual connect when this one is slow against it (see SLOW_CONNECT_RATIO), -1 when it isn't
+     */
+    @VisibleForTesting
+    static synchronized long onMediaConnect(@Nullable String host, long connectMs, long nowMs) {
+        String network = GoogleVideoHosts.getNetwork(host);
+
+        if (host == null || connectMs < 0 || network == null) {
+            return -1;
+        }
+
+        // Before this one is counted: what it's set against
+        long usualMs = getUsualConnectMs();
+        addMediaConnect(connectMs);
+
+        if (sFirstMediaConnectMs < 0) {
+            sFirstMediaConnectMs = connectMs;
+        }
+
+        if (usualMs < 0 || connectMs < SLOW_CONNECT_MIN_MS || connectMs < usualMs * SLOW_CONNECT_RATIO) {
+            return -1;
+        }
+
+        Long lastSlowMs = sSlowNetworks.put(network, nowMs);
+        sSlowConnect = new SlowConnect(host, connectMs, usualMs, nowMs, lastSlowMs != null && nowMs - lastSlowMs <= SLOW_NETWORK_WINDOW_MS);
+        sToldSlowConnect = sSlowConnect;
+
+        return usualMs;
+    }
+
+    /**
+     * A spare connection to a media server connected (see the app's SabrSpareConnection): counted toward the device's usual connect, and
+     * nothing else, as no request of the player's was made on it yet. CW46K6EB g5gUzxgLmQ4, a run's first start: its audio init's lost
+     * handshake was sent again after 1.1 s, the usual one "not known yet", with the spares to the same host connected in 132 and 144 ms.
+     */
+    public static synchronized void onSpareConnect(@Nullable String host, long connectMs) {
+        if (connectMs >= 0 && GoogleVideoHosts.getNetwork(host) != null) {
+            addMediaConnect(connectMs);
+        }
+    }
+
+    private static void addMediaConnect(long connectMs) {
+        sMediaConnects.addLast(connectMs);
+
+        if (sMediaConnects.size() > MAX_USUAL_CONNECTS) {
+            sMediaConnects.removeFirst();
+        }
+    }
+
+    /**
+     * How long a new connection to a media server takes to connect on this device: the median of the last ones (see
+     * MAX_USUAL_CONNECTS), -1 with fewer than MIN_USUAL_CONNECTS
+     */
+    @VisibleForTesting
+    static synchronized long getUsualConnectMs() {
+        if (sMediaConnects.size() < MIN_USUAL_CONNECTS) {
+            return -1;
+        }
+
+        List<Long> sorted = new ArrayList<>(sMediaConnects);
+        Collections.sort(sorted);
+
+        return sorted.get(sorted.size() / 2);
+    }
+
+    /**
+     * A request was made to the host (see the app's CrawlCutDataSource#leaveSlowHost): the new connection to it that was slow to
+     * connect in the last SLOW_CONNECT_TAKEN_MS, how long it took. Once: the next request to the host has none. -1 for none.
+     */
+    public static synchronized long takeSlowConnectMs(@Nullable String host) {
+        SlowConnect slow = sSlowConnect;
+
+        if (slow == null || host == null || !slow.host.equalsIgnoreCase(host)) {
+            return -1;
+        }
+
+        sSlowConnect = null;
+
+        return sClock.now() - slow.atMs <= SLOW_CONNECT_TAKEN_MS ? slow.connectMs : -1;
+    }
+
+    /**
+     * The last slow connect was to the host, and its network had been slow to connect to before, in the SLOW_NETWORK_WINDOW_MS before
+     * it: its server is slow for now, and is left for the next videos too (see the app's CrawlCutDataSource#leaveSlowHost). A first one
+     * may be a lost packet's: only the stream it was of leaves the host.
+     */
+    public static synchronized boolean isSlowConnectRepeated(@Nullable String host) {
+        SlowConnect told = sToldSlowConnect;
+
+        return told != null && host != null && told.host.equalsIgnoreCase(host) && told.isRepeated;
+    }
+
+    /**
+     * A new connection to a media server was slow to connect since the player was prepared (see #onMediaConnect): a load that crawls
+     * then may be the network's (C07Y4AGE: connects of 4-5 s), not its server's
+     */
+    public static synchronized boolean isSlowConnectSincePrepared() {
+        return sToldSlowConnect != null;
+    }
+
+    /**
+     * The stream of a request made on a connection slow to connect went to its next host, or had none to go to (see the app's
+     * CrawlCutDataSource#leaveSlowHost): told with the slow connect in a stall's record
+     */
+    public static synchronized void onSlowConnectMove(@Nullable String host, long connectMs, boolean isMoved) {
+        SlowConnect told = sToldSlowConnect;
+
+        if (told != null && told.host.equalsIgnoreCase(String.valueOf(host)) && told.connectMs == connectMs) {
+            told.isMoved = isMoved;
+        }
+    }
+
+    /**
+     * For a stall (see FormatAttempts#addStallDetails): firstMediaConnectMs, how long the first new connection to a media server took
+     * to connect since the player was prepared; usualMediaConnectMs, the device's usual one (see #getUsualConnectMs); and slowConnect,
+     * the last one since then that took several times the usual, as {ms, usualMs, server (its number among the video's, null when not
+     * known), agoMs, repeated (its network was slow to connect to before, in the last SLOW_NETWORK_WINDOW_MS), moved (whether its
+     * stream went to its next host for it, null when no request said)}. Each only when known: a
+     * player whose requests went on connections kept has no first connect. F5D7BVNY's stalls couldn't be set against its servers'
+     * connects (211-646 ms on the slow ones), which only its starts' rows had. On the player's thread.
+     */
+    public static synchronized void addMediaConnectDetails(PlayerFailure failure) {
+        long usualMs = getUsualConnectMs();
+
+        if (sFirstMediaConnectMs >= 0) {
+            failure.detail("firstMediaConnectMs", sFirstMediaConnectMs);
+        }
+
+        if (usualMs >= 0) {
+            failure.detail("usualMediaConnectMs", usualMs);
+        }
+
+        SlowConnect slow = sToldSlowConnect;
+
+        if (slow == null) {
+            return;
+        }
+
+        try {
+            int server = FormatAttempts.getHostNumber(slow.host);
+            JSONObject item = new JSONObject();
+            item.put("ms", slow.connectMs);
+            item.put("usualMs", slow.usualMs);
+            item.put("server", server > 0 ? server : JSONObject.NULL);
+            item.put("agoMs", Math.max(0, sClock.now() - slow.atMs));
+            item.put("repeated", slow.isRepeated);
+            item.put("moved", slow.isMoved != null ? slow.isMoved : JSONObject.NULL);
+            failure.detail("slowConnect", item);
+        } catch (JSONException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     /**
@@ -540,6 +928,11 @@ public final class Connections {
 
         return isFailing ? Lookup.FAILING : Lookup.UNKNOWN;
     }
+
+    /**
+     * How #getStuckConnection starts for a connection past its lookup, still connecting (its TLS handshake too)
+     */
+    public static final String STUCK_CONNECT = "connect ";
 
     /**
      * Of the player's new connections since it was prepared, the oldest one still in its name's lookup or still connecting after
@@ -568,7 +961,167 @@ public final class Connections {
 
         boolean isInLookup = stuck.isDnsStarted && stuck.dnsEndMs < 0;
 
-        return (isInLookup ? "DNS " : "connect ") + (now - stuck.startMs) + " ms";
+        return (isInLookup ? "DNS " : STUCK_CONNECT) + (now - stuck.startMs) + " ms";
+    }
+
+    /**
+     * Of the player's new connections since it was prepared made for the load (see #describeLoad), how long the oldest one still
+     * connecting past its lookup (its TLS handshake too) has been at it, when that's SLOW_CONNECT_RATIO times the device's usual connect
+     * or more, minMs at least: e.g. a first packet lost, its resend a second away (14KKKM13: 41 of 181 connects took 1.1 s or 3.1 s where
+     * the usual was 60-90 ms). With the usual connect not known yet (see getUsualConnectMs), UNKNOWN_USUAL_LATE_MS. -1 for none.
+     */
+    public static long getLateConnectMs(@Nullable Loader.Loadable loadable, long minMs) {
+        return getLateConnectMs(loadable, minMs, Long.MIN_VALUE);
+    }
+
+    /**
+     * Of the load's connections made at sinceMs or after (in the clock's time, e.g. a try sent again's own, see the app's
+     * SabrInitRetryDataSource), as #getLateConnectMs
+     */
+    public static synchronized long getLateConnectMs(@Nullable Loader.Loadable loadable, long minMs, long sinceMs) {
+        String load = describeLoad(loadable);
+
+        if (load == null) {
+            return -1;
+        }
+
+        long now = sClock.now();
+        long lateMs = getLateLimitMs(minMs);
+        long result = -1;
+
+        for (Connection connection : sConnections) {
+            if (connection.startMs < sPreparedMs || connection.startMs < sinceMs || connection.endMs >= 0 || connection.isCancelled
+                    || isConnected(connection)
+                    || !load.equals(connection.load) || connection.isDnsStarted && connection.dnsEndMs < 0 || connection.attempts.isEmpty()) {
+                continue;
+            }
+
+            // From its first address tried, as the usual connect is counted (see #onMediaConnect): its lookup isn't its connect, and a
+            // slow one made a connect just begun late
+            long connectingMs = now - connection.attempts.get(0).startMs;
+
+            if (connectingMs >= lateMs) {
+                result = Math.max(result, connectingMs);
+            }
+        }
+
+        return result;
+    }
+
+    /**
+     * How long a connect goes on before it's late (see #getLateConnectMs): SLOW_CONNECT_RATIO times the device's usual one, minMs at
+     * least; UNKNOWN_USUAL_LATE_MS, minMs at least, while the usual one isn't known
+     */
+    private static long getLateLimitMs(long minMs) {
+        long usualMs = getUsualConnectMs();
+
+        return Math.max(minMs, usualMs >= 0 ? usualMs * SLOW_CONNECT_RATIO : UNKNOWN_USUAL_LATE_MS);
+    }
+
+    /**
+     * The device's usual connect to a media server (see #getUsualConnectMs), -1 when not known yet
+     */
+    public static synchronized long getUsualMediaConnectMs() {
+        return getUsualConnectMs();
+    }
+
+    /**
+     * Of a request whose first try wasn't sent again before its wait ended (see the app's SabrInitRetryDataSource), why its connection
+     * didn't make it: e.g. "its connection made in 84 ms, no answer", "its connect 900 ms, under the late 1000 ms (usual not known yet:
+     * 3 of 5 connects)", "no new connection of its own (reused, or the engine's own)". 07GRPCHC 7h-qPDLZfNk and KPPJA1QV 17:25:31: both
+     * inits' connects were stuck and sent again only at 2.5 s, and the record didn't say why; fewer than MIN_USUAL_CONNECTS had been
+     * counted (spare connections weren't then, see #onSpareConnect). Null for no load known.
+     *
+     * @param sinceMs when the first try was made, in the clock's time
+     */
+    @Nullable
+    public static synchronized String describeOwnConnect(@Nullable Loader.Loadable loadable, long sinceMs) {
+        String load = describeLoad(loadable);
+
+        if (load == null) {
+            return null;
+        }
+
+        Connection own = null;
+
+        for (Connection connection : sConnections) {
+            if (connection.startMs >= sinceMs && connection.startMs >= sPreparedMs && load.equals(connection.load)
+                    && !connection.attempts.isEmpty() && (own == null || connection.startMs < own.startMs)) {
+                own = connection;
+            }
+        }
+
+        if (own == null) {
+            return "no new connection of its own (reused, or the engine's own)";
+        }
+
+        long connectStartMs = own.attempts.get(0).startMs;
+
+        for (Attempt attempt : own.attempts) {
+            if (attempt.endMs >= 0 && attempt.failure == null) {
+                return "its connection made in " + (attempt.endMs - connectStartMs) + " ms, no answer";
+            }
+        }
+
+        long now = sClock.now();
+        long usualMs = getUsualConnectMs();
+        String limit = "under the late " + getLateLimitMs(0) + " ms" + (usualMs >= 0 ? "" : " (usual not known yet: "
+                + sMediaConnects.size() + " of " + MIN_USUAL_CONNECTS + " connects)");
+
+        return own.endMs >= 0 ? "its connect ended unconnected" : "its connect " + (now - connectStartMs) + " ms, " + limit;
+    }
+
+    /**
+     * Of the player's new connections since it was prepared, the oldest one still connecting (its TLS handshake too, not its lookup) after
+     * minMs, as the user is told of it: e.g. "timed out (rr1---sn-a.googlevideo.com)". Null for none, or its host not known.
+     */
+    @Nullable
+    public static synchronized String describeStuckConnect(long minMs) {
+        long now = sClock.now();
+        Connection stuck = null;
+
+        for (Connection connection : sConnections) {
+            if (connection.startMs < sPreparedMs || connection.endMs >= 0 || connection.isCancelled || isConnected(connection)
+                    || now - connection.startMs < minMs || connection.host == null || connection.isDnsStarted && connection.dnsEndMs < 0) {
+                continue;
+            }
+
+            if (stuck == null || connection.startMs < stuck.startMs) {
+                stuck = connection;
+            }
+        }
+
+        return stuck != null ? RetrofitHelper.withHost(ConnectionErrors.TIMED_OUT, stuck.host) : null;
+    }
+
+    /**
+     * Of the player's new connections since it was prepared, an address that timed out connecting (its TLS handshake too), or a
+     * connection still connecting past its lookup after minMs: a network that lets no connect through to the server (e.g. TLS to the
+     * media servers filtered), which every client streams from. Not a reset nor a refusal: a host's, which another client may not ask
+     * (V6Q9HA5D #3-#5).
+     */
+    public static synchronized boolean hasConnectTimeout(long minMs) {
+        long now = sClock.now();
+
+        for (Connection connection : sConnections) {
+            // One that connected after an address timed out (e.g. IPv6 broken, IPv4 then) got through
+            if (connection.startMs < sPreparedMs || connection.isCancelled || isConnected(connection)) {
+                continue;
+            }
+
+            for (Attempt attempt : connection.attempts) {
+                if (ConnectionErrors.TIMED_OUT.equals(attempt.failure)) {
+                    return true;
+                }
+            }
+
+            if (connection.endMs < 0 && !(connection.isDnsStarted && connection.dnsEndMs < 0)
+                    && !connection.attempts.isEmpty() && now - connection.startMs >= minMs) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static boolean isConnected(Connection connection) {
@@ -646,14 +1199,39 @@ public final class Connections {
      * cancelled ends then. Cronet tells where the time went once the request ended (see onRequestFinished).
      */
     public static DataSource timeOpenings(DataSource dataSource) {
-        return new OpeningTimer(dataSource);
+        return new OpeningTimer(dataSource, false);
+    }
+
+    /**
+     * For the default engine, which tells nothing of where a request's time went (Cronet tells it once the request ended, see
+     * onRequestFinished): its server's name is looked up first, timed, and the rest is its connect and response, e.g. "DNS 412 ms,
+     * connect and response 230 ms". The engine's own lookup then finds it cached. 6Z4EERJW, 4SQY5Z3J, HEA368GM, K7VGXXJ8 and C09YGXD5's
+     * slow openings on the default engine couldn't be put down to the DNS or the server.
+     */
+    public static DataSource timeOpeningsWithLookup(DataSource dataSource) {
+        return new OpeningTimer(dataSource, true);
+    }
+
+    private static synchronized void setOpeningTimings(TimedRequest opening, String timings) {
+        opening.timings = timings;
     }
 
     private static final class OpeningTimer implements DataSource {
         private final DataSource mDataSource;
+        /**
+         * Of the request open, null for none (e.g. not a network one)
+         */
+        @Nullable
+        private TimedRequest mOpening;
 
-        OpeningTimer(DataSource dataSource) {
+        /**
+         * Its server's name is looked up first, timed (see #timeOpeningsWithLookup)
+         */
+        private final boolean mIsLookedUpFirst;
+
+        OpeningTimer(DataSource dataSource, boolean isLookedUpFirst) {
             mDataSource = dataSource;
+            mIsLookedUpFirst = isLookedUpFirst;
         }
 
         @Override
@@ -664,9 +1242,22 @@ public final class Connections {
         @Override
         public long open(DataSpec dataSpec) throws IOException {
             // Made on the thread of the load it's of
+            // Out of the lock: the first one reads the networks kept (see MediaNetworks)
+            String networkHistory = isNetwork(dataSpec) ? MediaNetworks.describe(dataSpec.uri.getHost()) : null;
             TimedRequest opening = isNetwork(dataSpec)
-                    ? addOpening(sClock.now(), -1, describeLoad(Loader.getCurrentLoadable()), dataSpec.uri.toString()) : null;
+                    ? addOpening(sClock.now(), -1, describeLoad(Loader.getCurrentLoadable()), dataSpec.uri.toString(), networkHistory)
+                    : null;
+            mOpening = opening;
             IOException failure = null;
+            // What the name was looked up to, when it isn't a public address (see describeAddressKind)
+            String[] addressKind = new String[1];
+            long lookupMs = opening != null && mIsLookedUpFirst ? lookUp(dataSpec.uri, addressKind) : -1;
+            long openStartMs = sClock.now();
+
+            if (lookupMs >= 0) {
+                // Of a request before on this thread: this one's is its own
+                DefaultHttpDataSource.takeLastConnectMs();
+            }
 
             try {
                 return mDataSource.open(dataSpec);
@@ -676,6 +1267,25 @@ public final class Connections {
                 throw e;
             } finally {
                 if (opening != null) {
+                    if (lookupMs >= 0) {
+                        long openMs = sClock.now() - openStartMs;
+                        // Its connect apart from the server's answer (see DefaultHttpDataSource#takeLastConnectMs), when told: DA5VWJ06,
+                        // J6KE16NP and PEXG2QKG's slow openings couldn't be put down to the connection or the server
+                        long connectMs = DefaultHttpDataSource.takeLastConnectMs();
+                        String dns = addressKind[0] != null ? String.format(Locale.US, "DNS %d ms (%s)", lookupMs, addressKind[0])
+                                : String.format(Locale.US, "DNS %d ms", lookupMs);
+                        setOpeningTimings(opening, (connectMs >= 0 && connectMs <= openMs
+                                ? String.format(Locale.US, "%s, connect %d ms, response %d ms", dns, connectMs, openMs - connectMs)
+                                : String.format(Locale.US, "%s, connect and response %d ms", dns, openMs)) + describeTimeoutPhase(failure));
+
+                        if (connectMs >= 0) {
+                            // A slow path's: the requests after it wait longer for their answers (see AdaptiveReadTimeout)
+                            AdaptiveReadTimeout.onConnected(connectMs);
+                            // Counted against its server when it's several times the device's usual (see #takeSlowConnectMs)
+                            onMediaConnect(dataSpec.uri.getHost(), connectMs, sClock.now());
+                        }
+                    }
+
                     end(opening, failure);
                 }
             }
@@ -683,7 +1293,14 @@ public final class Connections {
 
         @Override
         public int read(byte[] buffer, int offset, int readLength) throws IOException {
-            return mDataSource.read(buffer, offset, readLength);
+            int read = mDataSource.read(buffer, offset, readLength);
+            TimedRequest opening = mOpening;
+
+            if (opening != null && read > 0) {
+                opening.bodyBytes += read;
+            }
+
+            return read;
         }
 
         @Nullable
@@ -699,7 +1316,78 @@ public final class Connections {
 
         @Override
         public void close() throws IOException {
-            mDataSource.close();
+            TimedRequest opening = mOpening;
+            mOpening = null;
+
+            try {
+                mDataSource.close();
+            } finally {
+                if (opening != null) {
+                    endBody(opening);
+                }
+            }
+        }
+
+        /**
+         * How long the name's lookup took, -1 for none made: no host, or a request through a proxy, which looks the name up itself (a
+         * network whose own lookups fail or hang, the proxy's reason, would wait for one before every request). One that fails is the
+         * request's to fail on its own.
+         */
+        private static long lookUp(Uri uri, String[] addressKind) {
+            String host = uri.getHost();
+
+            if (host == null || isProxied(uri)) {
+                return -1;
+            }
+
+            long startMs = sClock.now();
+
+            try {
+                InetAddress[] addresses = InetAddress.getAllByName(host);
+                addressKind[0] = addresses.length > 0 ? describeAddressKind(addresses[0]) : null;
+            } catch (UnknownHostException | SecurityException e) {
+                // The request fails on its own
+            }
+
+            return sClock.now() - startMs;
+        }
+
+        /**
+         * Of the default engine's opening that timed out, where (see AdaptiveReadTimeout#getTimeoutPhase), e.g. ", timed out in its TLS
+         * handshake": its rows said "connect and response 12083 ms" (YBVDMEDF #1-#2, 9SPH83NE), a connect that didn't answer and a
+         * server that held its answer alike. Empty for none.
+         */
+        private static String describeTimeoutPhase(@Nullable IOException failure) {
+            if (failure == null || !"timed out".equals(describeFailure(failure))) {
+                return "";
+            }
+
+            String phase = AdaptiveReadTimeout.getTimeoutPhase(failure);
+
+            return phase != null ? ", timed out in its " + phase : ", timed out waiting for its answer";
+        }
+
+        /**
+         * The request goes through a proxy (e.g. the app's, see ProxyManager, or the system's): true when it can't be told
+         */
+        private static boolean isProxied(Uri uri) {
+            try {
+                ProxySelector selector = ProxySelector.getDefault();
+
+                if (selector == null) {
+                    return false;
+                }
+
+                for (Proxy proxy : selector.select(new URI(uri.toString()))) {
+                    if (proxy.type() != Proxy.Type.DIRECT) {
+                        return true;
+                    }
+                }
+
+                return false;
+            } catch (URISyntaxException | RuntimeException e) {
+                return true;
+            }
         }
 
         /**
@@ -716,8 +1404,18 @@ public final class Connections {
      * @param url what it asks for, null for not known
      */
     @VisibleForTesting
-    static synchronized TimedRequest addOpening(long madeMs, long headersMs, @Nullable String load, @Nullable String url) {
+    static TimedRequest addOpening(long madeMs, long headersMs, @Nullable String load, @Nullable String url) {
+        return addOpening(madeMs, headersMs, load, url, null);
+    }
+
+    /**
+     * @param networkHistory what its server's media network did before, e.g. "network failed 6 min ago" (see MediaNetworks), null for
+     *                       nothing kept
+     */
+    static synchronized TimedRequest addOpening(long madeMs, long headersMs, @Nullable String load, @Nullable String url,
+                                                @Nullable String networkHistory) {
         TimedRequest opening = new TimedRequest(madeMs, headersMs, load, url);
+        opening.networkHistory = networkHistory;
         sOpenings.addLast(opening);
 
         if (sOpenings.size() > MAX_RESPONSES) {
@@ -742,7 +1440,26 @@ public final class Connections {
         }
 
         UrlResponseInfo response = info.getResponseInfo();
-        String timings = describeTimings(metrics, response != null ? response.getNegotiatedProtocol() : null);
+        // A lookup made keeps its name's recency (see HostRecency), told when it was slow
+        long dnsMs = metrics.getSocketReused() ? -1 : between(metrics.getDnsStart(), metrics.getDnsEnd());
+        String recency = dnsMs >= 0 ? HostRecency.onLookup(Uri.parse(url).getHost()) : null;
+        String timings = describeTimings(metrics, response != null ? response.getNegotiatedProtocol() : null,
+                dnsMs >= HOST_RECENCY_DNS_MS ? recency : null);
+        // A failed one: why, and whether it was QUIC's (see describeCronetFailure)
+        String failure = info.getException() != null ? describeCronetFailure(info.getException()) : null;
+
+        if (failure != null) {
+            timings = timings != null ? timings + ", " + failure : failure;
+        }
+
+        // A new connection of its own, connected: counted against its server when it's several times the device's usual (see
+        // #takeSlowConnectMs). Told once the request ended: its stream's next request takes it.
+        long connectMs = metrics.getSocketReused() ? -1 : between(metrics.getConnectStart(), metrics.getConnectEnd());
+
+        if (connectMs >= 0) {
+            onMediaConnect(Uri.parse(url).getHost(), connectMs, sClock.now());
+        }
+
         Date madeAt = metrics.getRequestStart();
 
         if (timings != null) {
@@ -756,11 +1473,21 @@ public final class Connections {
      * didn't connect). Cronet's connect has the TLS handshake in it. The response is from the request being sent to its answer's
      * headers: the server's wait and a round trip. Null for nothing known.
      *
-     * @param protocol the one it agreed on with the server, e.g. h2, h3, http/1.1; null or empty for none
+     * @param protocol the one it agreed on with the server, e.g. h2, h3, http/1.1; "unknown" or empty when Cronet doesn't know it (see
+     *                 UNKNOWN_PROTOCOL), null for none told
      */
     @VisibleForTesting
     @Nullable
     static String describeTimings(RequestFinishedInfo.Metrics metrics, @Nullable String protocol) {
+        return describeTimings(metrics, protocol, null);
+    }
+
+    /**
+     * @param hostRecency of its lookup, e.g. "host seen 2 h ago" (see HostRecency), null for none told
+     */
+    @VisibleForTesting
+    @Nullable
+    static String describeTimings(RequestFinishedInfo.Metrics metrics, @Nullable String protocol, @Nullable String hostRecency) {
         List<String> parts = new ArrayList<>(4);
 
         if (metrics.getSocketReused()) {
@@ -770,19 +1497,24 @@ public final class Connections {
 
             if (dnsMs >= 0) {
                 parts.add("DNS " + dnsMs + " ms");
+
+                if (hostRecency != null) {
+                    parts.add(hostRecency);
+                }
             }
 
             if (metrics.getConnectStart() != null) {
                 long connectMs = between(metrics.getConnectStart(), metrics.getConnectEnd());
                 long tlsMs = between(metrics.getSslStart(), metrics.getSslEnd());
 
-                parts.add(connectMs < 0 ? "connect" : tlsMs >= 0 ? "connect " + connectMs + " ms (TLS " + tlsMs + " ms)"
-                        : "connect " + connectMs + " ms");
+                // One that didn't connect: whether its TLS handshake began (ZCBK8EGT's openings said "timed out" only)
+                parts.add(connectMs < 0 ? (metrics.getSslStart() != null ? "connect, TLS began" : "connect")
+                        : tlsMs >= 0 ? "connect " + connectMs + " ms (TLS " + tlsMs + " ms)" : "connect " + connectMs + " ms");
             }
         }
 
-        if (!TextUtils.isEmpty(protocol) && !"unknown".equals(protocol)) {
-            parts.add(protocol);
+        if (protocol != null) {
+            parts.add(TextUtils.isEmpty(protocol) || "unknown".equals(protocol) ? UNKNOWN_PROTOCOL : protocol);
         }
 
         long responseMs = between(metrics.getSendingStart(), metrics.getResponseStart());
@@ -793,6 +1525,33 @@ public final class Connections {
 
         return parts.isEmpty() ? null : TextUtils.join(", ", parts);
     }
+
+    /**
+     * Of a request of Cronet's that failed, e.g. "failed: refused", "failed: QUIC protocol error": a network that blocks QUIC fails
+     * Cronet's QUIC requests and not the others' TCP ones, and its openings said only "timed out" (ZCBK8EGT, N3DNK9GZ #1-#3). Cronet
+     * doesn't tell the address of a request that failed.
+     */
+    @VisibleForTesting
+    static String describeCronetFailure(CronetException exception) {
+        if (exception instanceof QuicException) {
+            String connection = ConnectionErrors.describe(exception);
+            return "failed: QUIC" + (connection != null ? " " + connection : " protocol error");
+        }
+
+        if (exception instanceof NetworkException) {
+            String connection = ConnectionErrors.describe(exception);
+            return "failed: " + (connection != null ? connection : "error " + ((NetworkException) exception).getErrorCode());
+        }
+
+        return "failed: " + exception.getClass().getSimpleName();
+    }
+
+    /**
+     * Cronet's "unknown" or empty negotiated protocol (e.g. no ALPN, so HTTP/1.1): kept, not dropped. None of N888ND4C's 476 openings
+     * told a protocol, 334 of them on a new connection, so whether HTTP/1.1 lost its connection after each SABR answer couldn't be told.
+     */
+    @VisibleForTesting
+    static final String UNKNOWN_PROTOCOL = "protocol unknown";
 
     /**
      * -1 for one of them not known
@@ -840,6 +1599,12 @@ public final class Connections {
         request.failure = failure != null ? describeFailure(failure) : null;
     }
 
+    private static synchronized void endBody(TimedRequest request) {
+        if (request.bodyEndMs < 0) {
+            request.bodyEndMs = sClock.now();
+        }
+    }
+
     private static synchronized void end(Connection connection) {
         connection.endMs = sClock.now();
     }
@@ -848,8 +1613,9 @@ public final class Connections {
         connection.isCancelled = true;
     }
 
-    private static synchronized void setHost(Connection connection, String host) {
+    private static synchronized void setHost(Connection connection, String host, @Nullable String networkHistory) {
         connection.host = host;
+        connection.networkHistory = networkHistory;
     }
 
     private static synchronized void setProtocol(Connection connection, @Nullable Protocol protocol) {
@@ -860,8 +1626,12 @@ public final class Connections {
         connection.isDnsStarted = true;
     }
 
-    private static synchronized void endDns(Connection connection) {
+    /**
+     * @param recency when its name was looked up before (see HostRecency), told on a slow lookup's row; null for not known
+     */
+    private static synchronized void endDns(Connection connection, @Nullable String recency) {
         connection.dnsEndMs = sClock.now();
+        connection.hostRecency = connection.dnsEndMs - connection.startMs >= HOST_RECENCY_DNS_MS ? recency : null;
     }
 
     private static synchronized void startAttempt(Connection connection, InetSocketAddress address) {
@@ -872,7 +1642,7 @@ public final class Connections {
      * To the address going, when it's the only one: with several, which one's TCP connect won isn't told (OkHttp cancels the others
      * then, and may tell their end after)
      */
-    private static synchronized void startTls(Connection connection) {
+    private static synchronized void startTls(Connection connection, boolean isLongLimit) {
         Attempt going = null;
 
         for (Attempt attempt : connection.attempts) {
@@ -887,6 +1657,7 @@ public final class Connections {
 
         if (going != null) {
             going.tlsStartMs = sClock.now();
+            going.isTlsLongLimit = isLongLimit;
         }
     }
 
@@ -939,12 +1710,43 @@ public final class Connections {
     }
 
     /**
-     * IPv4 or IPv6, "address" for one not resolved (e.g. behind a proxy)
+     * IPv4 or IPv6, "address" for one not resolved (e.g. behind a proxy), with its kind when it isn't a public one (see
+     * describeAddressKind), e.g. "IPv4 loopback"
      */
     private static String familyOf(InetSocketAddress socketAddress) {
         InetAddress address = socketAddress.getAddress();
+        String family = address instanceof Inet6Address ? "IPv6" : address instanceof Inet4Address ? "IPv4" : "address";
+        String kind = address != null ? describeAddressKind(address) : null;
 
-        return address instanceof Inet6Address ? "IPv6" : address instanceof Inet4Address ? "IPv4" : "address";
+        return kind != null ? family + " " + kind : family;
+    }
+
+    /**
+     * Of an address that isn't a public one, what it is, e.g. "loopback": a server's name looked up to it is the network's DNS answering
+     * for the server (a filter's sinkhole), not the server refusing. N3DNK9GZ #6: redirector.googlevideo.com resolved to localhost, and
+     * its requests were refused 5 times over 46 s; #1-#3, Cronet's openings refused in 4-24 ms, couldn't be told apart. Null for a
+     * public one.
+     */
+    @Nullable
+    static String describeAddressKind(InetAddress address) {
+        if (address.isLoopbackAddress()) {
+            return "loopback";
+        }
+
+        if (address.isAnyLocalAddress()) {
+            return "unspecified";
+        }
+
+        if (address.isLinkLocalAddress()) {
+            return "link-local";
+        }
+
+        // fc00::/7, IPv6's private range, isn't site-local to Java
+        if (address.isSiteLocalAddress() || address instanceof Inet6Address && (address.getAddress()[0] & 0xfe) == 0xfc) {
+            return "private";
+        }
+
+        return null;
     }
 
     /**
@@ -968,8 +1770,7 @@ public final class Connections {
             }
 
             if (cause instanceof ConnectException) {
-                String message = cause.getMessage();
-                return message != null && message.contains("ENETUNREACH") ? "unreachable" : "refused";
+                return ConnectionErrors.describeConnect((ConnectException) cause);
             }
 
             // E.g. "Trust anchor for certification path not found": something else answered for the server
@@ -1029,27 +1830,69 @@ public final class Connections {
             boolean isGoing = request.endMs < 0;
             long endMs = isGoing ? toMs : Math.min(request.endMs, toMs);
             boolean isFailed = !isGoing && request.failure != null && !FAILURE_CANCELLED.equals(request.failure);
+            String held = describeHeldBody(request, toMs);
 
-            if (endMs - request.startMs >= MIN_RESPONSE_MS || isFailed && endMs >= request.startMs) {
-                result.add(new VideoStart.Stage(name, describeRequest(request.load, request.timings, isGoing,
-                        isGoing ? null : request.failure), 1, request.startMs, endMs));
+            if (endMs - request.startMs >= MIN_RESPONSE_MS || isFailed && endMs >= request.startMs || held != null) {
+                // Of an opening: its server's number among the video's, as a connection's row has (CVA62TES, Z16EV9TS: Cronet's
+                // "chunk, timed out" rows didn't say on which server). A response's connection has a row of its own. One that failed or
+                // still waits names its server too, as the errors do: C07Y4AGE's starts at 02:14:01 and 06:17:52 hung 12 s on "server 1",
+                // and nothing said which host, nor whether the hedge's went to the same one.
+                String host = request.url != null ? Uri.parse(request.url).getHost() : null;
+                String detail = describeRequest(request.load, FormatAttempts.getHostNumber(host), isFailed || isGoing ? host : null,
+                        request.networkHistory, request.timings, isGoing, isGoing ? null : request.failure);
+                result.add(new VideoStart.Stage(name, held == null ? detail : detail != null ? detail + ", " + held : held, 1,
+                        request.startMs, held != null ? Math.min(request.bodyEndMs, toMs) : endMs));
             }
         }
     }
 
     /**
+     * Of an opening answered at once whose body came slowly and small: the server held its answer back after its headers. E.g. "then
+     * 6.8 s for 1 KB". R705SP2G lqzm0iXmk14: a SABR video init took 6.9 s for 1 KB, twice, and no row said where, its headers being under
+     * MIN_RESPONSE_MS. Null for one that isn't (a media chunk's body is big, and as slow as the connection).
+     */
+    @Nullable
+    private static String describeHeldBody(TimedRequest request, long toMs) {
+        if (request.endMs < 0 || request.bodyEndMs < 0 || request.bodyEndMs > toMs || request.bodyBytes > HELD_BODY_MAX_BYTES) {
+            return null;
+        }
+
+        long bodyMs = request.bodyEndMs - request.endMs;
+
+        if (bodyMs < HELD_BODY_MS) {
+            return null;
+        }
+
+        return String.format(Locale.US, "then %.1f s for %s", bodyMs / 1_000f, VideoStarts.formatBytes(request.bodyBytes));
+    }
+
+    /**
      * E.g. "audio init chunk", "audio init chunk, still going", "video chunk, timed out", "video chunk, cancelled", "still going" (its
-     * load not known), "audio init chunk, DNS 2 ms, connect 70 ms (TLS 45 ms), h2, response 230 ms" (Cronet's). Null for nothing known.
+     * load not known), "audio init chunk, DNS 2 ms, connect 70 ms (TLS 45 ms), h2, response 230 ms" (Cronet's), "video chunk, server 2,
+     * timed out". Null for nothing known.
      *
+     * @param hostNumber of its server among the video's (see FormatAttempts#getHostNumber), -1 for one not known
+     * @param host its server's, after its number, e.g. "server 1 rr2---sn-p5qlsnd6.googlevideo.com"; null to leave it out. Not told
+     *             without a number (not one of the video's servers).
+     * @param networkHistory what its server's media network did before (see MediaNetworks), null for nothing kept
      * @param timings where its time went (see describeTimings), null for not known
      * @param failure why its answer didn't come, e.g. "timed out", null for one that came or waits
      */
     @Nullable
-    private static String describeRequest(@Nullable String load, @Nullable String timings, boolean isGoing, @Nullable String failure) {
-        List<String> parts = new ArrayList<>(3);
+    private static String describeRequest(@Nullable String load, int hostNumber, @Nullable String host, @Nullable String networkHistory,
+                                          @Nullable String timings, boolean isGoing, @Nullable String failure) {
+        List<String> parts = new ArrayList<>(5);
 
         if (load != null) {
             parts.add(load);
+        }
+
+        if (hostNumber > 0) {
+            parts.add("server " + hostNumber + (host != null ? " " + host : ""));
+        }
+
+        if (networkHistory != null) {
+            parts.add(networkHistory);
         }
 
         if (timings != null) {
@@ -1068,11 +1911,16 @@ public final class Connections {
     /**
      * Which of the player's loads a request is of, e.g. "video init chunk", "audio chunk", "subtitle chunk", "manifest": told by its
      * loader's thread, which it's made on (see Loader#getCurrentLoadable). Null for a request made elsewhere (e.g. on a prefetch's
-     * thread) or of another load (e.g. a progressive stream's, whose one request is all of it).
+     * thread) or of another load (e.g. a progressive stream's, whose one request is all of it). Of the requests in flight too (see
+     * LoadsInFlight).
      */
-    @VisibleForTesting
     @Nullable
     static String describeLoad(@Nullable Loader.Loadable loadable) {
+        // A side-loaded file (see SingleSampleMediaSource): the app's are the subtitles'
+        if (loadable != null && SINGLE_SAMPLE_LOADABLE.equals(loadable.getClass().getName())) {
+            return LOAD_SUBTITLE;
+        }
+
         if (loadable instanceof Chunk) {
             Chunk chunk = (Chunk) loadable;
             String kind = chunk.type == C.DATA_TYPE_MEDIA_INITIALIZATION ? LOAD_INIT_CHUNK : LOAD_CHUNK;
@@ -1105,7 +1953,7 @@ public final class Connections {
             case C.TRACK_TYPE_AUDIO:
                 return "audio";
             case C.TRACK_TYPE_TEXT:
-                return "subtitle";
+                return TRACK_SUBTITLE;
             default:
                 return null;
         }
@@ -1117,6 +1965,11 @@ public final class Connections {
     @VisibleForTesting
     public static synchronized void resetForTesting() {
         sPreparedMs = -1;
+        sMediaConnects.clear();
+        sSlowNetworks.clear();
+        sFirstMediaConnectMs = -1;
+        sSlowConnect = null;
+        sToldSlowConnect = null;
         sConnections.clear();
         sResponses.clear();
         sOpenings.clear();

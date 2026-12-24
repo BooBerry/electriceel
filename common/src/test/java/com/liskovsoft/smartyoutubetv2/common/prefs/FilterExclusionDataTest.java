@@ -193,6 +193,28 @@ public class FilterExclusionDataTest {
         return titles;
     }
 
+    /**
+     * YouTube's AI label of AI filtering is a filter of its own (see VideoGroup)
+     */
+    @Test
+    public void aiLabelIsAFilterOfItsOwn() {
+        FilterExclusionData data = getData();
+
+        data.setExcluded(FilterExclusionData.FILTER_AI_LABEL, "UCclimbing", "World Climbing", true);
+
+        assertTrue(data.isExcluded(FilterExclusionData.FILTER_AI_LABEL, "UCclimbing", "World Climbing"));
+        assertFalse(data.isExcluded(STREAMED, "UCclimbing", "World Climbing"));
+        assertFalse(data.isExcluded(WATCH_LATER, "UCclimbing", "World Climbing"));
+        assertFalse(data.isExcluded(COLLABORATIONS, "UCclimbing", "World Climbing"));
+        assertEquals(Collections.singletonList("UCclimbing"), getIds(data.getChannels(FilterExclusionData.FILTER_AI_LABEL)));
+
+        data.setExcluded(STREAMED, "UCclimbing", "World Climbing", true);
+        data.setExcluded(FilterExclusionData.FILTER_AI_LABEL, "UCclimbing", "World Climbing", false);
+
+        assertFalse(data.isExcluded(FilterExclusionData.FILTER_AI_LABEL, "UCclimbing", "World Climbing"));
+        assertTrue(data.isExcluded(STREAMED, "UCclimbing", "World Climbing"));
+    }
+
     private static List<String> getIds(List<Pair<String, String>> channels) {
         List<String> ids = new ArrayList<>();
 

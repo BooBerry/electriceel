@@ -16,6 +16,7 @@ import com.liskovsoft.sharedutils.helpers.PermissionHelpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.R;
+import com.liskovsoft.smartyoutubetv2.common.app.models.data.SettingsRows;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.BrowseSection;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem;
@@ -28,6 +29,7 @@ import com.liskovsoft.smartyoutubetv2.common.misc.MotherActivity;
 import com.liskovsoft.smartyoutubetv2.common.prefs.KeywordFilterData;
 import com.liskovsoft.smartyoutubetv2.common.utils.SimpleEditDialog;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
+import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -75,8 +77,14 @@ public class KeywordFilterSettingsPresenter extends BasePresenter<Void> {
     }
 
     public void show() {
-        AppDialogPresenter presenter = AppDialogPresenter.instance(getContext());
+        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.keyword_filtering),
+                this::appendRows, null);
+    }
 
+    /**
+     * The rows of the panel show shows (see SettingsPanel)
+     */
+    public void appendRows(SettingsRows presenter) {
         List<OptionItem> options = new ArrayList<>();
         options.add(createMenuItem(R.string.keyword_filter_keywords, this::showKeywords));
         options.add(createMenuItem(R.string.keyword_filter_common, this::showCommonKeywords));
@@ -86,7 +94,6 @@ public class KeywordFilterSettingsPresenter extends BasePresenter<Void> {
 
         String title = getContext().getString(R.string.keyword_filtering);
         presenter.appendCheckedCategory(title, options);
-        presenter.showDialog(title);
     }
 
     /**
@@ -153,29 +160,41 @@ public class KeywordFilterSettingsPresenter extends BasePresenter<Void> {
     }
 
     /**
-     * Over the settings, so they stay on the Keyword filtering menu. A keyword can be a few words, e.g. "funny cats".
+     * Over the settings, so they stay on the Keyword filtering menu. A keyword can be a few words, e.g. "funny cats", and a comma
+     * starts another one: "funny cats, asmr" is two (see KeywordFilter.splitKeywords).
      */
     private void showKeywordEditor() {
         // The dialog's own activity: the keyboard dialog opens behind the settings otherwise
         Context context = AppDialogPresenter.instance(getContext()).getContext();
 
-        SimpleEditDialog.show(
+        SimpleEditDialog.showList(
                 context,
                 context.getString(R.string.keyword_filter_type),
                 context.getString(R.string.keyword_filter_type_hint),
                 null,
                 newValue -> {
-                    String keyword = KeywordFilter.normalize(newValue);
+                    List<String> keywords = KeywordFilter.splitKeywords(newValue);
 
-                    if (keyword == null) {
+                    if (keywords.isEmpty()) {
                         MessageHelpers.showMessage(context, R.string.keyword_filter_no_word);
                         return false;
                     }
 
-                    mData.addKeyword(keyword);
-                    MessageHelpers.showMessage(context, context.getString(R.string.keyword_filter_hiding, keyword));
+                    mData.addKeywords(keywords);
+                    MessageHelpers.showMessage(context, getHidingMessage(context, keywords));
                     return true;
                 });
+    }
+
+    /**
+     * One keyword by its words. A list by its count: the ones that were there already hide the videos too.
+     */
+    private static String getHidingMessage(Context context, List<String> keywords) {
+        if (keywords.size() == 1) {
+            return context.getString(R.string.keyword_filter_hiding, keywords.get(0));
+        }
+
+        return context.getResources().getQuantityString(R.plurals.keyword_filter_hiding_count, keywords.size(), keywords.size());
     }
 
     private void showFeeds() {
@@ -224,7 +243,7 @@ public class KeywordFilterSettingsPresenter extends BasePresenter<Void> {
                     Log.e(TAG, "Can't load the feed %s: %s", feed.getTitle(), error.getMessage());
 
                     if (feedTitles.titles.isEmpty()) {
-                        MessageHelpers.showLongMessage(getContext(), error.getMessage());
+                        MessageHelpers.showLongMessage(getContext(), ErrorMessages.describe(error));
                     } else {
                         showFeedWords(feed, feedTitles.titles);
                     }

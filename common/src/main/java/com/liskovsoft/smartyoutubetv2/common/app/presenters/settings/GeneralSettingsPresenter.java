@@ -24,12 +24,14 @@ import com.liskovsoft.sharedutils.okhttp.PreferredDns;
 import com.liskovsoft.sharedutils.okhttp.PublicDnsResolver;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.R;
+import com.liskovsoft.smartyoutubetv2.common.app.models.data.SettingsRows;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerConstants;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionCategory;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.KeyTesterPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.base.BasePresenter;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
@@ -41,6 +43,7 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.SearchData;
 import com.liskovsoft.smartyoutubetv2.common.proxy.ProxyManager;
 import com.liskovsoft.smartyoutubetv2.common.proxy.WebProxyDialog;
 import com.liskovsoft.smartyoutubetv2.common.utils.AppDialogUtil;
+import com.liskovsoft.smartyoutubetv2.common.utils.PasswordDialog;
 import com.liskovsoft.smartyoutubetv2.common.utils.SimpleEditDialog;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.youtubeapi.service.internal.MediaServiceData;
@@ -90,68 +93,94 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
      * The Background playback card of the System settings, in General (was in the General panel)
      */
     public void showBackgroundPlayback() {
-        AppDialogPresenter settingsPresenter = AppDialogPresenter.instance(getContext());
+        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.category_background_playback),
+                this::appendBackgroundPlaybackRows, mOnFinish);
+    }
 
+    /**
+     * The rows of the panel showBackgroundPlayback shows (see SettingsPanel)
+     */
+    public void appendBackgroundPlaybackRows(SettingsRows settingsPresenter) {
         appendBackgroundPlaybackCategory(settingsPresenter);
-
-        settingsPresenter.showDialog(getContext().getString(R.string.category_background_playback), mOnFinish);
     }
 
     /**
      * The Screen dimming card of the System settings, in General (was in the General panel)
      */
     public void showScreenDimming() {
-        AppDialogPresenter settingsPresenter = AppDialogPresenter.instance(getContext());
+        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.screen_dimming),
+                this::appendScreenDimmingRows, mOnFinish);
+    }
 
+    /**
+     * The rows of the panel showScreenDimming shows (see SettingsPanel)
+     */
+    public void appendScreenDimmingRows(SettingsRows settingsPresenter) {
         appendScreenDimmingAmountCategory(settingsPresenter);
         appendScreenDimmingTimeoutCategory(settingsPresenter);
-
-        settingsPresenter.showDialog(getContext().getString(R.string.screen_dimming), mOnFinish);
     }
 
     /**
      * The Key remapping card of the System settings, in General (was in the General panel)
      */
     public void showKeyRemapping() {
-        AppDialogPresenter settingsPresenter = AppDialogPresenter.instance(getContext());
+        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.key_remapping),
+                this::appendKeyRemappingRows, mOnFinish);
+    }
 
+    /**
+     * The rows of the panel showKeyRemapping shows (see SettingsPanel)
+     */
+    public void appendKeyRemappingRows(SettingsRows settingsPresenter) {
+        // What a key is and what the remapping does with it, before the remapping itself
+        KeyTesterPresenter.appendRows(getContext(), settingsPresenter);
         appendKeyRemappingCategory(settingsPresenter);
-
-        settingsPresenter.showDialog(getContext().getString(R.string.key_remapping), mOnFinish);
     }
 
     /**
      * The Network settings card of the System settings, in General (was in the General panel)
      */
     public void showNetwork() {
-        AppDialogPresenter settingsPresenter = AppDialogPresenter.instance(getContext());
+        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.network_settings),
+                this::appendNetworkRows, mOnFinish);
+    }
 
+    /**
+     * The rows of the panel showNetwork shows (see SettingsPanel)
+     */
+    public void appendNetworkRows(SettingsRows settingsPresenter) {
         appendInternetCensorship(settingsPresenter);
-
-        settingsPresenter.showDialog(getContext().getString(R.string.network_settings), mOnFinish);
     }
 
     /**
      * The History card of the System settings, in General (was in the General panel)
      */
     public void showHistory() {
-        AppDialogPresenter settingsPresenter = AppDialogPresenter.instance(getContext());
+        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.header_history),
+                this::appendHistoryRows, mOnFinish);
+    }
 
+    /**
+     * The rows of the panel showHistory shows (see SettingsPanel)
+     */
+    public void appendHistoryRows(SettingsRows settingsPresenter) {
         appendHistoryCategory(settingsPresenter);
-
-        settingsPresenter.showDialog(getContext().getString(R.string.header_history), mOnFinish);
     }
 
     /**
      * The API keys card of the System settings, in General (was in the General panel)
      */
     public void showApiKeys() {
-        AppDialogPresenter settingsPresenter = AppDialogPresenter.instance(getContext());
+        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.api_keys),
+                this::appendApiKeysRows, mOnFinish);
+    }
 
+    /**
+     * The rows of the panel showApiKeys shows (see SettingsPanel)
+     */
+    public void appendApiKeysRows(SettingsRows settingsPresenter) {
         appendDataApiKeySwitch(settingsPresenter);
         appendDataApiKeyButton(settingsPresenter);
-
-        settingsPresenter.showDialog(getContext().getString(R.string.api_keys), mOnFinish);
     }
 
     /**
@@ -168,7 +197,18 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
      * @param focusedResId the title of the row that has the focus when it opens (the one just changed), 0 for the first row
      */
     private void showDns(int focusedResId) {
-        AppDialogPresenter settingsPresenter = AppDialogPresenter.instance(getContext());
+        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.settings_dns),
+                rows -> appendDnsRows(rows, focusedResId), mOnFinish);
+    }
+
+    /**
+     * The rows of the DNS card (see SettingsPanel)
+     */
+    public void appendDnsRows(SettingsRows rows) {
+        appendDnsRows(rows, 0);
+    }
+
+    private void appendDnsRows(SettingsRows settingsPresenter, int focusedResId) {
         int dnsType = mPlayerTweaksData.getPreferredDnsType();
 
         appendDnsServer(settingsPresenter, focusedResId);
@@ -187,8 +227,6 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
 
         appendDnsCheck(settingsPresenter, focusedResId);
         appendDnsFix(settingsPresenter);
-
-        settingsPresenter.showDialog(getContext().getString(R.string.settings_dns), mOnFinish);
     }
 
     /**
@@ -230,7 +268,7 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
      * One DNS: they were checkboxes of one setting, so two could look chosen at once (#93). A choice closes the list: the card is
      * built again with the rows of the server chosen.
      */
-    private void appendDnsServer(AppDialogPresenter settingsPresenter, int focusedResId) {
+    private void appendDnsServer(SettingsRows settingsPresenter, int focusedResId) {
         int[][] servers = {
                 {PlayerTweaksData.DNS_TYPE_SYSTEM, R.string.dns_system},
                 {PlayerTweaksData.DNS_TYPE_IPV4, R.string.dns_system_ipv4_first},
@@ -260,11 +298,18 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
     }
 
     /**
-     * A DNS of the app's own is OkHttp's only: the player is switched to it, and to the faster engine for the system's DNS. The DNS
-     * is read at each lookup (see PreferredDns in SharedModules): only a switch of the engine asks for a restart.
+     * A DNS of the app's own is OkHttp's only: the player is switched to it, and to the faster engine for the system's DNS, but while
+     * Use Web Proxy needs OkHttp (see appendProxyManager). The DNS is read at each lookup (see PreferredDns in SharedModules): only a
+     * switch of the engine asks for a restart.
      */
     private void setDnsType(int dnsType) {
-        int dataSource = dnsType == PlayerTweaksData.DNS_TYPE_SYSTEM ? Utils.getFasterDataSource() : PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP;
+        int dnsDataSource = dnsType == PlayerTweaksData.DNS_TYPE_SYSTEM ? Utils.getFasterDataSource() : PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP;
+        int dataSource = mGeneralData.isProxyEnabled() ? PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP : dnsDataSource;
+
+        // The proxy's on: its engine is given back as it's turned off, the one this DNS gives (as it does without the proxy)
+        if (mGeneralData.isProxyEnabled() && mPlayerTweaksData.getPreferredDnsType() != dnsType) {
+            mPlayerTweaksData.setEngineBeforeProxy(dnsDataSource);
+        }
 
         if (mPlayerTweaksData.getPreferredDnsType() != dnsType && mPlayerTweaksData.getPlayerDataSource() != dataSource) {
             mPlayerTweaksData.setPlayerDataSource(dataSource);
@@ -278,7 +323,7 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
      * Of the public DNS servers (the system's has its own). DNS-over-TLS isn't one: it's Android's Private DNS, for every app. A
      * choice closes the list, as the server's does: the custom server's rows are the protocol's.
      */
-    private void appendDnsProtocol(AppDialogPresenter settingsPresenter, int focusedResId) {
+    private void appendDnsProtocol(SettingsRows settingsPresenter, int focusedResId) {
         int protocol = mPlayerTweaksData.getPreferredDnsProtocol();
         List<OptionItem> options = new ArrayList<>();
 
@@ -305,7 +350,7 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
      * A public DNS over HTTPS: its URL, as a line of text, the server asked (as the check asks it). Its host's addresses aren't the
      * servers: only where the URL's host is.
      */
-    private void appendDohUrl(AppDialogPresenter settingsPresenter, int dnsType) {
+    private void appendDohUrl(SettingsRows settingsPresenter, int dnsType) {
         OptionItem item = UiOptionItem.from(getContext().getString(R.string.dns_doh_url),
                 getValueOrNotSet(PreferredDns.getDohUrl(dnsType)), option -> {});
         item.setNote(true);
@@ -315,7 +360,7 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
     /**
      * The servers asked, as lines of text (see getDnsAddresses): two at least, "Not set" without them, four at most
      */
-    private void appendDnsAddresses(AppDialogPresenter settingsPresenter, int dnsType) {
+    private void appendDnsAddresses(SettingsRows settingsPresenter, int dnsType) {
         List<String> addresses = getDnsAddresses(dnsType);
         int[] titles = {R.string.dns_primary_server, R.string.dns_secondary_server, R.string.dns_third_server, R.string.dns_fourth_server};
         int count = Math.max(2, Math.min(titles.length, addresses.size()));
@@ -422,26 +467,26 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
     /**
      * The custom server's: its addresses for plain DNS (typed on the number pad), its URL for DNS-over-HTTPS
      */
-    private void appendCustomDns(AppDialogPresenter settingsPresenter, int focusedResId) {
+    private void appendCustomDns(SettingsRows settingsPresenter, int focusedResId) {
         if (mPlayerTweaksData.getPreferredDnsProtocol() == PlayerTweaksData.DNS_PROTOCOL_DOH) {
             appendCustomDnsButton(settingsPresenter, R.string.dns_custom_doh_url, mPlayerTweaksData.getCustomDohUrl(), focusedResId,
-                    () -> showCustomDnsDialog(settingsPresenter, R.string.dns_custom_doh_url, R.string.dns_custom_doh_url_hint,
+                    () -> showCustomDnsDialog(AppDialogPresenter.instance(getContext()), R.string.dns_custom_doh_url, R.string.dns_custom_doh_url_hint,
                             mPlayerTweaksData.getCustomDohUrl(), mPlayerTweaksData::setCustomDohUrl, PublicDnsResolver::isDohUrl,
                             R.string.dns_invalid_doh_url, false));
             return;
         }
 
         appendCustomDnsButton(settingsPresenter, R.string.dns_custom_primary, mPlayerTweaksData.getCustomDnsPrimary(), focusedResId,
-                () -> showCustomDnsDialog(settingsPresenter, R.string.dns_custom_primary, R.string.dns_custom_address_hint,
+                () -> showCustomDnsDialog(AppDialogPresenter.instance(getContext()), R.string.dns_custom_primary, R.string.dns_custom_address_hint,
                         mPlayerTweaksData.getCustomDnsPrimary(), mPlayerTweaksData::setCustomDnsPrimary, PublicDnsResolver::isIpv4Address,
                         R.string.dns_invalid_address, true));
         appendCustomDnsButton(settingsPresenter, R.string.dns_custom_secondary, mPlayerTweaksData.getCustomDnsSecondary(), focusedResId,
-                () -> showCustomDnsDialog(settingsPresenter, R.string.dns_custom_secondary, R.string.dns_custom_address_hint,
+                () -> showCustomDnsDialog(AppDialogPresenter.instance(getContext()), R.string.dns_custom_secondary, R.string.dns_custom_address_hint,
                         mPlayerTweaksData.getCustomDnsSecondary(), mPlayerTweaksData::setCustomDnsSecondary, PublicDnsResolver::isIpv4Address,
                         R.string.dns_invalid_address, true));
     }
 
-    private void appendCustomDnsButton(AppDialogPresenter settingsPresenter, int titleResId, String value, int focusedResId,
+    private void appendCustomDnsButton(SettingsRows settingsPresenter, int titleResId, String value, int focusedResId,
                                        Runnable onClick) {
         OptionItem item = UiOptionItem.from(getContext().getString(titleResId), getValueOrNotSet(value), option -> onClick.run());
         settingsPresenter.appendSingleButton(item);
@@ -501,7 +546,7 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
      * SharedModules). Pressed: a line for each server in its place, a green check or a red cross before each as it answers or fails.
      * They stay while the settings are the ones checked (see getDnsCheckKey).
      */
-    private void appendDnsCheck(AppDialogPresenter settingsPresenter, int focusedResId) {
+    private void appendDnsCheck(SettingsRows settingsPresenter, int focusedResId) {
         CharSequence result = getDnsCheckKey().equals(mDnsCheckKey) ? mDnsCheckResult : null;
         OptionItem item = UiOptionItem.from(getContext().getString(R.string.dns_check),
                 result != null ? result : getContext().getString(R.string.dns_check_desc, DnsCheck.HOSTNAME), option -> startDnsCheck());
@@ -661,7 +706,7 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
         return address != null ? address.getHostAddress() : "";
     }
 
-    private void appendDnsFix(AppDialogPresenter settingsPresenter) {
+    private void appendDnsFix(SettingsRows settingsPresenter) {
         settingsPresenter.appendSingleSwitch(UiOptionItem.from(getContext().getString(R.string.dns_fix),
                 getContext().getString(R.string.dns_fix_desc),
                 option -> mPlayerTweaksData.setDnsFixEnabled(option.isSelected()),
@@ -672,28 +717,44 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
      * The Misc options card of the System settings, in General (was Misc in the General panel)
      */
     public void showMisc() {
-        AppDialogPresenter settingsPresenter = AppDialogPresenter.instance(getContext());
+        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.settings_misc_options),
+                this::appendMiscRows, mOnFinish);
+    }
 
+    /**
+     * The rows of the panel showMisc shows (see SettingsPanel)
+     */
+    public void appendMiscRows(SettingsRows settingsPresenter) {
         appendMiscCategory(settingsPresenter);
-
-        settingsPresenter.showDialog(getContext().getString(R.string.settings_misc_options), mOnFinish);
     }
 
     /**
      * The Child mode card of the System settings, in General (was in Misc options)
      */
     public void showChildMode() {
-        AppDialogPresenter settingsPresenter = AppDialogPresenter.instance(getContext());
+        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.child_mode),
+                this::appendChildModeRows, mOnFinish);
+    }
 
+    /**
+     * The rows of the panel showChildMode shows (see SettingsPanel)
+     */
+    public void appendChildModeRows(SettingsRows settingsPresenter) {
         appendChildModeCategory(settingsPresenter);
-
-        settingsPresenter.showDialog(getContext().getString(R.string.child_mode), mOnFinish);
     }
 
     /**
      * The Remember options card of the System settings, in General (was in the General panel)
      */
     public void showRemember() {
+        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.settings_remember_options),
+                this::appendRememberRows, mOnFinish);
+    }
+
+    /**
+     * The rows of the panel showRemember shows (see SettingsPanel)
+     */
+    public void appendRememberRows(SettingsRows rows) {
         List<OptionItem> options = new ArrayList<>();
 
         options.add(UiOptionItem.from(getContext().getString(R.string.remember_position_subscriptions),
@@ -704,13 +765,21 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
                 option -> mGeneralData.setRememberPinnedPositionEnabled(option.isSelected()),
                 mGeneralData.isRememberPinnedPositionEnabled()));
 
-        showOptions(R.string.settings_remember_options, options);
+        rows.appendToggleCategory(getContext().getString(R.string.settings_remember_options), options);
     }
 
     /**
      * The Disable options card of the System settings, in General (was in the General panel)
      */
     public void showDisable() {
+        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.settings_disable_options),
+                this::appendDisableRows, mOnFinish);
+    }
+
+    /**
+     * The rows of the panel showDisable shows (see SettingsPanel)
+     */
+    public void appendDisableRows(SettingsRows rows) {
         List<OptionItem> options = new ArrayList<>();
 
         options.add(UiOptionItem.from(getContext().getString(R.string.disable_screensaver),
@@ -723,29 +792,27 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
                 option -> mGeneralData.setOkButtonLongPressDisabled(option.isSelected()),
                 mGeneralData.isOkButtonLongPressDisabled()));
 
-        showOptions(R.string.settings_disable_options, options);
-    }
-
-    private void showOptions(int titleResId, List<OptionItem> options) {
-        AppDialogPresenter settingsPresenter = AppDialogPresenter.instance(getContext());
-
-        String title = getContext().getString(titleResId);
-        settingsPresenter.appendCheckedCategory(title, options);
-        settingsPresenter.showDialog(title, mOnFinish);
+        rows.appendToggleCategory(getContext().getString(R.string.settings_disable_options), options);
     }
 
     /**
      * The Password options card of the System settings, in General (was in the General panel)
      */
     public void showPasswords() {
-        AppDialogPresenter settingsPresenter = AppDialogPresenter.instance(getContext());
+        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.settings_password_options),
+                this::appendPasswordsRows, mOnFinish);
+    }
 
+    /**
+     * The rows of the panel showPasswords shows (see SettingsPanel)
+     */
+    public void appendPasswordsRows(SettingsRows settingsPresenter) {
         List<OptionItem> options = new ArrayList<>();
 
         options.add(UiOptionItem.from(getContext().getString(R.string.protect_settings_with_password),
                 option -> {
                     if (option.isSelected()) {
-                        showPasswordDialog(settingsPresenter, null);
+                        showPasswordDialog(AppDialogPresenter.instance(getContext()), null);
                     } else {
                         mGeneralData.setSettingsPassword(null);
                     }
@@ -755,7 +822,7 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
         options.add(UiOptionItem.from(getContext().getString(R.string.enable_master_password),
                 option -> {
                     if (option.isSelected()) {
-                        showMasterPasswordDialog(settingsPresenter, null);
+                        showMasterPasswordDialog(AppDialogPresenter.instance(getContext()), null);
                     } else {
                         mGeneralData.setMasterPassword(null);
                     }
@@ -763,20 +830,27 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
                 mGeneralData.getMasterPassword() != null));
 
         String title = getContext().getString(R.string.settings_password_options);
-        settingsPresenter.appendCheckedCategory(title, options);
-        settingsPresenter.showDialog(title, mOnFinish);
+        settingsPresenter.appendToggleCategory(title, options);
     }
 
     /**
      * The Exit from options card of the System settings, in General (was in the General panel): one list, the app exit opens from it
      */
     public void showExit() {
-        AppDialogPresenter settingsPresenter = AppDialogPresenter.instance(getContext());
+        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.settings_exit_options),
+                this::appendExitRows, mOnFinish);
+    }
 
+    /**
+     * The rows of the panel showExit shows (see SettingsPanel)
+     */
+    public void appendExitRows(SettingsRows settingsPresenter) {
         List<OptionItem> options = new ArrayList<>();
 
         OptionItem appExit = UiOptionItem.from(getContext().getString(R.string.app_exit_shortcut), option -> showAppExitMenu());
+        // Opens a list: its rows are found by the settings search (see setPanel)
         appExit.setMenu(true);
+        appExit.setPanel(this::appendAppExitCategory);
         options.add(appExit);
 
         options.add(UiOptionItem.from( getContext().getString(R.string.player_exit_shortcut) + ": " + getContext().getString(R.string.app_double_back_exit),
@@ -788,8 +862,7 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
                 mGeneralData.getSearchExitShortcut() == GeneralData.EXIT_DOUBLE_BACK));
 
         String title = getContext().getString(R.string.settings_exit_options);
-        settingsPresenter.appendCheckedCategory(title, options);
-        settingsPresenter.showDialog(title, mOnFinish);
+        settingsPresenter.appendToggleCategory(title, options);
     }
 
     private void showAppExitMenu() {
@@ -800,7 +873,7 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
         settingsPresenter.showDialog(getContext().getString(R.string.app_exit_shortcut));
     }
 
-    private void appendAppExitCategory(AppDialogPresenter settingsPresenter) {
+    private void appendAppExitCategory(SettingsRows settingsPresenter) {
         List<OptionItem> options = new ArrayList<>();
 
         for (int[] pair : new int[][] {
@@ -815,89 +888,79 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
         settingsPresenter.appendRadioCategory(getContext().getString(R.string.app_exit_shortcut), options);
     }
 
-    private void appendBackgroundPlaybackCategory(AppDialogPresenter settingsPresenter) {
+    private void appendBackgroundPlaybackCategory(SettingsRows settingsPresenter) {
         OptionCategory category = AppDialogUtil.createBackgroundPlaybackCategory(getContext(), mPlayerData, mGeneralData);
         settingsPresenter.appendRadioCategory(category.title, category.options);
     }
 
-    private void appendKeyRemappingCategory(AppDialogPresenter settingsPresenter) {
+    private void appendKeyRemappingCategory(SettingsRows settingsPresenter) {
         List<OptionItem> options = new ArrayList<>();
 
         options.add(UiOptionItem.from("OK -> " + getContext().getString(R.string.player_toggle_speed),
                 option -> mPlayerData.setOKButtonBehavior(option.isSelected() ? PlayerData.OK_TOGGLE_SPEED : PlayerData.OK_ONLY_UI),
                 mPlayerData.getOKButtonBehavior() == PlayerData.OK_TOGGLE_SPEED));
 
-        options.add(UiOptionItem.from(getContext().getString(R.string.player_quick_shorts_skip_alt),
-                option -> {
-                    mPlayerTweaksData.setQuickSkipShortsAltEnabled(option.isSelected());
-                    mGeneralData.setDpadUpDownAction(GeneralData.ACTION_UNDEFINED);
-                },
-                mPlayerTweaksData.isQuickSkipShortsAltEnabled()));
+        OptionItem shortsUpDown = UiOptionItem.from(getContext().getString(R.string.player_quick_shorts_skip_alt),
+                option -> mPlayerTweaksData.setQuickSkipShortsAltEnabled(option.isSelected()),
+                mPlayerTweaksData.isQuickSkipShortsAltEnabled());
+        options.add(shortsUpDown);
 
-        options.add(UiOptionItem.from(getContext().getString(R.string.player_quick_shorts_skip),
-                option -> {
-                    mPlayerTweaksData.setQuickSkipShortsEnabled(option.isSelected());
-                    mGeneralData.resetDpadLeftRightSettings();
-                },
-                mPlayerTweaksData.isQuickSkipShortsEnabled()));
+        OptionItem shortsLeftRight = UiOptionItem.from(getContext().getString(R.string.player_quick_shorts_skip),
+                option -> mPlayerTweaksData.setQuickSkipShortsEnabled(option.isSelected()),
+                mPlayerTweaksData.isQuickSkipShortsEnabled());
+        options.add(shortsLeftRight);
 
-        options.add(UiOptionItem.from(getContext().getString(R.string.player_quick_skip_videos_alt),
-                option -> {
-                    mPlayerTweaksData.setQuickSkipVideosAltEnabled(option.isSelected());
-                    mGeneralData.setDpadUpDownAction(GeneralData.ACTION_UNDEFINED);
-                },
-                mPlayerTweaksData.isQuickSkipVideosAltEnabled()));
+        OptionItem videosUpDown = UiOptionItem.from(getContext().getString(R.string.player_quick_skip_videos_alt),
+                option -> mPlayerTweaksData.setQuickSkipVideosAltEnabled(option.isSelected()),
+                mPlayerTweaksData.isQuickSkipVideosAltEnabled());
+        options.add(videosUpDown);
 
-        options.add(UiOptionItem.from(getContext().getString(R.string.player_quick_skip_chapters),
-                option -> {
-                    mPlayerTweaksData.setQuickSkipChaptersEnabled(option.isSelected());
-                    // Unchecked: up/down may be set to volume or speed since (the list doesn't uncheck this one)
-                    if (option.isSelected()) {
-                        mGeneralData.setDpadUpDownAction(GeneralData.ACTION_UNDEFINED);
-                    }
-                },
-                mPlayerTweaksData.isQuickSkipChaptersEnabled()));
+        OptionItem chaptersUp = UiOptionItem.from(getContext().getString(R.string.player_quick_skip_chapters),
+                option -> mPlayerTweaksData.setQuickSkipChaptersEnabled(option.isSelected()),
+                mPlayerTweaksData.isQuickSkipChaptersEnabled());
+        options.add(chaptersUp);
 
-        options.add(UiOptionItem.from(getContext().getString(R.string.player_quick_skip_videos),
-                option -> {
-                    mPlayerTweaksData.setQuickSkipVideosEnabled(option.isSelected());
-                    mGeneralData.resetDpadLeftRightSettings();
-                },
-                mPlayerTweaksData.isQuickSkipVideosEnabled()));
+        OptionItem videosLeftRight = UiOptionItem.from(getContext().getString(R.string.player_quick_skip_videos),
+                option -> mPlayerTweaksData.setQuickSkipVideosEnabled(option.isSelected()),
+                mPlayerTweaksData.isQuickSkipVideosEnabled());
+        options.add(videosLeftRight);
 
         options.add(UiOptionItem.from("Play/Pause -> OK",
                 option -> mGeneralData.setRemapPlayToOKEnabled(option.isSelected()),
                 mGeneralData.isRemapPlayToOKEnabled()));
 
-        options.add(UiOptionItem.from("DPAD RIGHT/LEFT -> Volume Up/Down",
-                option -> {
-                    mGeneralData.setRemapDpadLeftToVolumeEnabled(option.isSelected());
-                    mPlayerTweaksData.resetDpadLeftRightSettings();
-                },
-                mGeneralData.isRemapDpadLeftToVolumeEnabled()));
+        OptionItem volumeLeftRight = UiOptionItem.from("DPAD RIGHT/LEFT -> Volume Up/Down",
+                option -> mGeneralData.setRemapDpadLeftToVolumeEnabled(option.isSelected()),
+                mGeneralData.isRemapDpadLeftToVolumeEnabled());
+        options.add(volumeLeftRight);
 
-        options.add(UiOptionItem.from("DPAD UP/DOWN -> Volume Up/Down",
-                option -> {
-                    mGeneralData.setDpadUpDownAction(option.isSelected() ? GeneralData.ACTION_VOLUME_UP_DOWN : GeneralData.ACTION_UNDEFINED);
-                    if (option.isSelected()) {
-                        mPlayerTweaksData.resetDpadUpDownSettings();
-                    }
-                },
-                mGeneralData.getDpadUpDownAction() == GeneralData.ACTION_VOLUME_UP_DOWN));
+        OptionItem volumeUpDown = UiOptionItem.from("DPAD UP/DOWN -> Volume Up/Down",
+                option -> mGeneralData.setDpadUpDownAction(option.isSelected() ? GeneralData.ACTION_VOLUME_UP_DOWN : GeneralData.ACTION_UNDEFINED),
+                mGeneralData.getDpadUpDownAction() == GeneralData.ACTION_VOLUME_UP_DOWN);
+        options.add(volumeUpDown);
 
-        options.add(UiOptionItem.from("DPAD UP/DOWN -> Speed Up/Down",
-                option -> {
-                    mGeneralData.setDpadUpDownAction(option.isSelected() ? GeneralData.ACTION_SPEED_UP_DOWN : GeneralData.ACTION_UNDEFINED);
-                    if (option.isSelected()) {
-                        mPlayerTweaksData.resetDpadUpDownSettings();
-                    }
-                },
-                mGeneralData.getDpadUpDownAction() == GeneralData.ACTION_SPEED_UP_DOWN));
+        OptionItem speedUpDown = UiOptionItem.from("DPAD UP/DOWN -> Speed Up/Down",
+                option -> mGeneralData.setDpadUpDownAction(option.isSelected() ? GeneralData.ACTION_SPEED_UP_DOWN : GeneralData.ACTION_UNDEFINED),
+                mGeneralData.getDpadUpDownAction() == GeneralData.ACTION_SPEED_UP_DOWN);
+        options.add(speedUpDown);
+
+        // What the D-pad's up and down do, and its left and right: checked, a row unchecks the ones it can't be on with, on the screen
+        // too (see setRadioGroup). Shorts and videos are skipped with up and down or with left and right, and up skips to the previous
+        // video or to the next chapter (see PlayerTweaksData#setQuickSkipShortsEnabled). Skipping Shorts and videos go together.
+        volumeUpDown.setRadio(speedUpDown, shortsUpDown, videosUpDown, chaptersUp);
+        speedUpDown.setRadio(volumeUpDown, shortsUpDown, videosUpDown, chaptersUp);
+        shortsUpDown.setRadio(volumeUpDown, speedUpDown, shortsLeftRight);
+        videosUpDown.setRadio(volumeUpDown, speedUpDown, videosLeftRight, chaptersUp);
+        chaptersUp.setRadio(volumeUpDown, speedUpDown, videosUpDown);
+        volumeLeftRight.setRadio(shortsLeftRight, videosLeftRight);
+        shortsLeftRight.setRadio(volumeLeftRight, shortsUpDown);
+        videosLeftRight.setRadio(volumeLeftRight, videosUpDown);
 
         options.add(UiOptionItem.from("Numbers 3/1 -> Speed Up/Down",
                 option -> mGeneralData.setRemapNumbersToSpeedEnabled(option.isSelected()),
                 mGeneralData.isRemapNumbersToSpeedEnabled()));
 
+        int nextPrevious = options.size();
         options.add(UiOptionItem.from("Next/Previous -> Fast Forward/Rewind",
                 option -> mGeneralData.setNextPreviousAction(option.isSelected() ? GeneralData.ACTION_FAST_FORWARD_REWIND : GeneralData.ACTION_UNDEFINED),
                 mGeneralData.getNextPreviousAction() == GeneralData.ACTION_FAST_FORWARD_REWIND));
@@ -905,7 +968,9 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
         options.add(UiOptionItem.from("Next/Previous -> Speed Up/Down",
                 option -> mGeneralData.setNextPreviousAction(option.isSelected() ? GeneralData.ACTION_SPEED_UP_DOWN : GeneralData.ACTION_UNDEFINED),
                 mGeneralData.getNextPreviousAction() == GeneralData.ACTION_SPEED_UP_DOWN));
+        setRadioGroup(options.subList(nextPrevious, options.size()));
 
+        int fastForwardRewind = options.size();
         options.add(UiOptionItem.from("Fast Forward/Rewind -> Next/Previous",
                 option -> mGeneralData.setFastForwardRewindAction(option.isSelected() ? GeneralData.ACTION_NEXT_PREVIOUS : GeneralData.ACTION_UNDEFINED),
                 mGeneralData.getFastForwardRewindAction() == GeneralData.ACTION_NEXT_PREVIOUS));
@@ -917,11 +982,13 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
         options.add(UiOptionItem.from("Fast Forward/Rewind -> Speed Toggle",
                 option -> mGeneralData.setFastForwardRewindAction(option.isSelected() ? GeneralData.ACTION_SPEED_TOGGLE : GeneralData.ACTION_UNDEFINED),
                 mGeneralData.getFastForwardRewindAction() == GeneralData.ACTION_SPEED_TOGGLE));
+        setRadioGroup(options.subList(fastForwardRewind, options.size()));
 
         options.add(UiOptionItem.from("S -> Speed Toggle",
                 option -> mGeneralData.setRemapSToSpeedToggleEnabled(option.isSelected()),
                 mGeneralData.isRemapSToSpeedToggleEnabled()));
 
+        int pageUpDown = options.size();
         options.add(UiOptionItem.from("Page Up/Down -> Next/Previous",
                 option -> mGeneralData.setPageUpDownAction(option.isSelected() ? GeneralData.ACTION_NEXT_PREVIOUS : GeneralData.ACTION_UNDEFINED),
                 mGeneralData.getPageUpDownAction() == GeneralData.ACTION_NEXT_PREVIOUS));
@@ -937,7 +1004,9 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
         options.add(UiOptionItem.from("Page Up/Down -> Speed Down/Up",
                 option -> mGeneralData.setPageUpDownAction(option.isSelected() ? GeneralData.ACTION_SPEED_DOWN_UP : GeneralData.ACTION_UNDEFINED),
                 mGeneralData.getPageUpDownAction() == GeneralData.ACTION_SPEED_DOWN_UP));
+        setRadioGroup(options.subList(pageUpDown, options.size()));
 
+        int channelUpDown = options.size();
         options.add(UiOptionItem.from("Channel Up/Down -> Volume Up/Down",
                 option -> mGeneralData.setChannelUpDownAction(option.isSelected() ? GeneralData.ACTION_VOLUME_UP_DOWN : GeneralData.ACTION_UNDEFINED),
                 mGeneralData.getChannelUpDownAction() == GeneralData.ACTION_VOLUME_UP_DOWN));
@@ -962,10 +1031,28 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
                 option -> mGeneralData.setChannelUpDownAction(option.isSelected() ? GeneralData.ACTION_SEARCH : GeneralData.ACTION_UNDEFINED),
                 mGeneralData.getChannelUpDownAction() == GeneralData.ACTION_SEARCH));
 
-        settingsPresenter.appendCheckedCategory(getContext().getString(R.string.key_remapping), options);
+        options.add(UiOptionItem.from("Channel Up/Down -> Video format Up/Down",
+                option -> mGeneralData.setChannelUpDownAction(option.isSelected() ? GeneralData.ACTION_FORMAT_UP_DOWN : GeneralData.ACTION_UNDEFINED),
+                mGeneralData.getChannelUpDownAction() == GeneralData.ACTION_FORMAT_UP_DOWN));
+        setRadioGroup(options.subList(channelUpDown, options.size()));
+
+        settingsPresenter.appendToggleCategory(getContext().getString(R.string.key_remapping), options);
     }
 
-    private void appendScreenDimmingAmountCategory(AppDialogPresenter settingsPresenter) {
+    /**
+     * Rows that are values of one setting (e.g. what Page Up/Down do): checked, one unchecks the others, on the screen too (see
+     * OptionItem#setRadio), and none checked is the setting off. As switches, a row checked set its value over the one still shown
+     * checked, which then, unchecked, cleared it (SmartTube #6693).
+     */
+    private static void setRadioGroup(List<OptionItem> rows) {
+        for (OptionItem row : rows) {
+            List<OptionItem> others = new ArrayList<>(rows);
+            others.remove(row);
+            row.setRadio(others.toArray(new OptionItem[0]));
+        }
+    }
+
+    private void appendScreenDimmingAmountCategory(SettingsRows settingsPresenter) {
         List<OptionItem> options = new ArrayList<>();
 
         int activeMode = mGeneralData.getScreensaverDimmingPercents();
@@ -988,7 +1075,7 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
     }
 
     @SuppressLint("StringFormatMatches")
-    private void appendScreenDimmingTimeoutCategory(AppDialogPresenter settingsPresenter) {
+    private void appendScreenDimmingTimeoutCategory(SettingsRows settingsPresenter) {
         List<OptionItem> options = new ArrayList<>();
 
         int screensaverTimeoutMs = mGeneralData.getScreensaverTimeoutMs();
@@ -1017,7 +1104,7 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
         settingsPresenter.appendRadioCategory(getContext().getString(R.string.screen_dimming_timeout), options);
     }
 
-    //private void appendTimeFormatCategory(AppDialogPresenter settingsPresenter) {
+    //private void appendTimeFormatCategory(SettingsRows settingsPresenter) {
     //    List<OptionItem> options = new ArrayList<>();
     //
     //    options.add(UiOptionItem.from(
@@ -1039,7 +1126,7 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
     //    settingsPresenter.appendRadioCategory(getContext().getString(R.string.time_format), options);
     //}
 
-    private void appendHistoryCategory(AppDialogPresenter settingsPresenter) {
+    private void appendHistoryCategory(SettingsRows settingsPresenter) {
         List<OptionItem> options = new ArrayList<>();
 
         for (int[] pair : new int[][] {
@@ -1055,7 +1142,7 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
         settingsPresenter.appendRadioCategory(getContext().getString(R.string.header_history), options);
     }
 
-    private void appendChildModeCategory(AppDialogPresenter settingsPresenter) {
+    private void appendChildModeCategory(SettingsRows settingsPresenter) {
         List<OptionItem> options = new ArrayList<>();
 
         options.add(UiOptionItem.from(getContext().getString(R.string.child_mode),
@@ -1063,20 +1150,20 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
                 option -> {
                     if (option.isSelected()) {
                         AppDialogUtil.showConfirmationDialog(getContext(), getContext().getString(R.string.lost_setting_warning),
-                                () -> showPasswordDialog(settingsPresenter, () -> enableChildMode(option.isSelected())),
-                                settingsPresenter::closeDialog);
+                                () -> showPasswordDialog(AppDialogPresenter.instance(getContext()), () -> enableChildMode(option.isSelected())),
+                                () -> AppDialogPresenter.instance(getContext()).closeDialog());
                     } else {
                         mGeneralData.setSettingsPassword(null);
                         enableChildMode(option.isSelected());
-                        settingsPresenter.closeDialog();
+                        AppDialogPresenter.instance(getContext()).closeDialog();
                     }
                 },
                 mGeneralData.isChildModeEnabled()));
 
-        settingsPresenter.appendCheckedCategory(getContext().getString(R.string.child_mode), options);
+        settingsPresenter.appendToggleCategory(getContext().getString(R.string.child_mode), options);
     }
 
-    private void appendMiscCategory(AppDialogPresenter settingsPresenter) {
+    private void appendMiscCategory(SettingsRows settingsPresenter) {
         List<OptionItem> options = new ArrayList<>();
 
         options.add(UiOptionItem.from(getContext().getString(R.string.return_to_launcher),
@@ -1087,14 +1174,14 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
                 option -> mGeneralData.setSelectChannelSectionEnabled(option.isSelected()),
                 mGeneralData.isSelectChannelSectionEnabled()));
 
-        settingsPresenter.appendCheckedCategory(getContext().getString(R.string.settings_misc_options), options);
+        settingsPresenter.appendToggleCategory(getContext().getString(R.string.settings_misc_options), options);
     }
 
-    private void appendDataApiKeySwitch(AppDialogPresenter settingsPresenter) {
+    private void appendDataApiKeySwitch(SettingsRows settingsPresenter) {
         settingsPresenter.appendSingleSwitch(UiOptionItem.from(getContext().getString(R.string.data_api_key),
                 option -> {
                     if (option.isSelected()) {
-                        showDataApiKeyDialog(settingsPresenter);
+                        showDataApiKeyDialog(AppDialogPresenter.instance(getContext()));
                     } else {
                         mMediaServiceData.setDataApiKey(null);
                     }
@@ -1105,12 +1192,12 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
     /**
      * Opens the key in the editor: the switch can only enter a new key or remove the current one
      */
-    private void appendDataApiKeyButton(AppDialogPresenter settingsPresenter) {
+    private void appendDataApiKeyButton(SettingsRows settingsPresenter) {
         settingsPresenter.appendSingleButton(UiOptionItem.from(getContext().getString(R.string.data_api_key_change),
-                option -> showDataApiKeyDialog(settingsPresenter)));
+                option -> showDataApiKeyDialog(AppDialogPresenter.instance(getContext()))));
     }
 
-    private void appendInternetCensorship(AppDialogPresenter settingsPresenter) {
+    private void appendInternetCensorship(SettingsRows settingsPresenter) {
         List<OptionItem> options = new ArrayList<>();
 
         appendProxyManager(settingsPresenter, options);
@@ -1119,22 +1206,38 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
 
         appendIpv6Test(options);
 
-        settingsPresenter.appendCheckedCategory(getContext().getString(R.string.network_settings), options);
+        settingsPresenter.appendToggleCategory(getContext().getString(R.string.network_settings), options);
     }
 
-    private void appendProxyManager(AppDialogPresenter settingsPresenter, List<OptionItem> options) {
+    private void appendProxyManager(SettingsRows settingsPresenter, List<OptionItem> options) {
         ProxyManager proxyManager = new ProxyManager(getContext());
 
         if (proxyManager.isProxySupported()) {
             options.add(UiOptionItem.from(getContext().getString(R.string.enable_web_proxy),
                     option -> {
-                        // Proxy with authentication supported only by OkHttp
-                        mPlayerTweaksData.setPlayerDataSource(
-                                option.isSelected() ? PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP : PlayerTweaksData.PLAYER_DATA_SOURCE_CRONET);
+                        // Proxy with authentication supported only by OkHttp: on, the player is switched to it, and the other engines
+                        // are greyed out till it's off (see AppDialogUtil#createNetworkEngineCategory). Off again, the engine picked
+                        // before is given back. It was the device's own engine, unseen (SmartTube #6693): that one still when none is
+                        // kept (Cronet isn't every device's, see Utils#getFasterDataSource), and OkHttp while the app's own DNS needs it
+                        // (see setDnsType).
+                        if (option.isSelected()) {
+                            if (!mGeneralData.isProxyEnabled()) {
+                                mPlayerTweaksData.setEngineBeforeProxy(mPlayerTweaksData.getPlayerDataSource());
+                            }
+
+                            mPlayerTweaksData.setPlayerDataSource(PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP);
+                        } else {
+                            int engineBefore = mPlayerTweaksData.getEngineBeforeProxy();
+                            mPlayerTweaksData.setPlayerDataSource(
+                                    mPlayerTweaksData.getPreferredDnsType() != PlayerTweaksData.DNS_TYPE_SYSTEM ? PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP
+                                    : engineBefore >= 0 ? engineBefore : Utils.getFasterDataSource());
+                            mPlayerTweaksData.setEngineBeforeProxy(-1);
+                        }
+
                         mGeneralData.setProxyEnabled(option.isSelected());
                         new WebProxyDialog(getContext()).enable(option.isSelected());
                         if (option.isSelected()) {
-                            settingsPresenter.closeDialog();
+                            AppDialogPresenter.instance(getContext()).closeDialog();
                         }
 
                         OkHttpManager.unhold();
@@ -1143,7 +1246,7 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
         }
     }
 
-    private void appendConscrypt(AppDialogPresenter settingsPresenter, List<OptionItem> options) {
+    private void appendConscrypt(SettingsRows settingsPresenter, List<OptionItem> options) {
         options.add(UiOptionItem.from(getContext().getString(R.string.enable_conscrypt),
                 getContext().getString(R.string.enable_conscrypt_desc),
                 option -> {
@@ -1214,10 +1317,9 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
         }
 
         settingsPresenter.closeDialog();
-        SimpleEditDialog.showPassword(
+        PasswordDialog.showNew(
                 getContext(),
                 getContext().getString(R.string.protect_settings_with_password),
-                null,
                 newValue -> {
                     mGeneralData.setSettingsPassword(newValue);
                     if (onSuccess != null) {
@@ -1263,10 +1365,9 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
         }
 
         settingsPresenter.closeDialog();
-        SimpleEditDialog.showPassword(
+        PasswordDialog.showNew(
                 getContext(),
                 getContext().getString(R.string.enable_master_password),
-                null,
                 newValue -> {
                     mGeneralData.setMasterPassword(newValue);
                     if (onSuccess != null) {

@@ -4,7 +4,6 @@ import android.app.Activity;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Typeface;
-import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
 import android.os.Build.VERSION;
 import android.text.SpannableString;
@@ -35,6 +34,8 @@ import com.bumptech.glide.request.target.Target;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.VideoLoaderController;
+import com.liskovsoft.smartyoutubetv2.common.misc.Skins;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AiSListFilterData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.CategoryFilterData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.CollaborationsData;
@@ -48,10 +49,14 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.WatchLaterData;
 import com.liskovsoft.smartyoutubetv2.common.utils.CardImageUrls;
 import com.liskovsoft.smartyoutubetv2.common.utils.ClickbaitRemover;
 import com.liskovsoft.smartyoutubetv2.common.utils.CompactInfo;
+import com.liskovsoft.smartyoutubetv2.common.utils.ImageRefresh;
+import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.tv.R;
+import com.liskovsoft.smartyoutubetv2.tv.adapter.VideoGroupObjectAdapter;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.base.LongClickPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.ui.browse.video.GridFragmentHelper;
 import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.complexcardview.ComplexImageCardView;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernColorScheme;
 import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
 
 /*
@@ -73,6 +78,8 @@ public class VideoCardPresenter extends LongClickPresenter {
     private CardHold mHold;
     // The image a card shows: the url asked for, and the one it came from (the original, when that one failed)
     private final Map<View, Pair<String, String>> mShownImages = new WeakHashMap<>();
+    // The video each card shows: the focus resting on a card fetches its formats ahead (see onFocusPrefetch)
+    private final Map<View, Video> mBoundVideos = new WeakHashMap<>();
 
     /**
      * A new card shows when its image is in, together with the others bound with it (see CardHold)
@@ -92,8 +99,7 @@ public class VideoCardPresenter extends LongClickPresenter {
     public ViewHolder onCreateViewHolder(ViewGroup parent) {
         Context context = parent.getContext();
 
-        mDefaultBackgroundColor =
-            ContextCompat.getColor(context, Helpers.getThemeAttr(context, R.attr.cardDefaultBackground));
+        mDefaultBackgroundColor = ModernColorScheme.cardBackground(context, false);
         mDefaultTextColor =
                 ContextCompat.getColor(context, R.color.card_default_text);
         mSelectedBackgroundColor =
@@ -112,11 +118,26 @@ public class VideoCardPresenter extends LongClickPresenter {
         updateDimensions(context);
 
         ComplexImageCardView cardView = new ComplexImageCardView(context) {
+            private final Runnable mPrefetch = () -> prefetchFocused(this);
+
             @Override
             public void setSelected(boolean selected) {
                 updateCardBackgroundColor(this, selected);
                 updateMarkShade(this, selected);
                 super.setSelected(selected);
+                onFocusPrefetch(this, mPrefetch, selected);
+            }
+
+            @Override
+            public boolean performClick() {
+                Utils.removeCallbacks(mPrefetch);
+                return super.performClick();
+            }
+
+            @Override
+            protected void onDetachedFromWindow() {
+                Utils.removeCallbacks(mPrefetch);
+                super.onDetachedFromWindow();
             }
         };
 
@@ -135,6 +156,30 @@ public class VideoCardPresenter extends LongClickPresenter {
         //}
         updateCardBackgroundColor(cardView, false);
         return new ViewHolder(cardView);
+    }
+
+    /**
+     * The focus rests on the card (it's selected) for VideoLoaderController#FOCUS_PREFETCH_DWELL_MS: the formats of its video are fetched
+     * ahead, so it opens without waiting for them, as the modern skin's cards do (see ModernVideoCard). Not with the card previews on: a
+     * preview loads the video itself.
+     */
+    private void onFocusPrefetch(View cardView, Runnable prefetch, boolean selected) {
+        Video video = mBoundVideos.get(cardView);
+
+        if (!selected) {
+            Utils.removeCallbacks(prefetch);
+            VideoLoaderController.onFocusLeft(video);
+        } else if (video != null && video.videoId != null && mCardPreviewType == MainUIData.CARD_PREVIEW_DISABLED) {
+            Utils.postDelayed(prefetch, VideoLoaderController.FOCUS_PREFETCH_DWELL_MS);
+        }
+    }
+
+    private void prefetchFocused(View cardView) {
+        Video video = mBoundVideos.get(cardView);
+
+        if (video != null && cardView.isSelected() && Skins.getTraits().prefetchesFocusedVideo()) {
+            VideoLoaderController.prefetchFocused(video);
+        }
     }
 
     private void updateCardBackgroundColor(ComplexImageCardView view, boolean selected) {
@@ -169,6 +214,8 @@ public class VideoCardPresenter extends LongClickPresenter {
 
         ComplexImageCardView cardView = (ComplexImageCardView) viewHolder.view;
         Context context = cardView.getContext();
+        mBoundVideos.put(cardView, video);
+        cardView.setCheckVideo(video);
 
         cardView.setTitleText(video.getTitle());
         cardView.setContentText(getContentText(context, video, cardView.isSelected()));
@@ -197,6 +244,55 @@ public class VideoCardPresenter extends LongClickPresenter {
             return;
         }
 
+        loadImage(cardView, video, imageUrl);
+    }
+
+    /**
+     * Its marks alone changed (see VideoGroupObjectAdapter.PAYLOAD_MARKS), e.g. AiSList's one that comes after the card: its second title
+     * is set again, in its place. The title that scrolls and the preview that plays on the focused card go on.
+     */
+    @Override
+    public void onBindViewHolder(Presenter.ViewHolder viewHolder, Object item, List<Object> payloads) {
+        if (!isMarksOnly(payloads)) {
+            super.onBindViewHolder(viewHolder, item, payloads);
+            return;
+        }
+
+        ComplexImageCardView cardView = (ComplexImageCardView) viewHolder.view;
+        cardView.setContentText(getContentText(cardView.getContext(), (Video) item, cardView.isSelected()));
+    }
+
+    /**
+     * Nothing else of the card changed
+     */
+    public static boolean isMarksOnly(List<Object> payloads) {
+        for (Object payload : payloads) {
+            if (payload != VideoGroupObjectAdapter.PAYLOAD_MARKS) {
+                return false;
+            }
+        }
+
+        // None: the whole card
+        return !payloads.isEmpty();
+    }
+
+    /**
+     * Its image changed at its url (see ImageRefresh): the new one, in place of the one it shows, which stays till it's in
+     */
+    private void refreshImage(ComplexImageCardView cardView, Video video, String imageUrl) {
+        // Through the wrappers of the context (e.g. a theme's), as Glide finds it
+        Activity activity = Utils.findActivity(cardView.getContext());
+
+        // Not a card recycled for another video, nor one of a closed screen (later than its bind: Glide can't load for it)
+        if (!isImageShown(cardView, imageUrl) || (activity != null && activity.isDestroyed())) {
+            return;
+        }
+
+        loadImage(cardView, video, imageUrl);
+    }
+
+    private void loadImage(ComplexImageCardView cardView, Video video, String imageUrl) {
+        Context context = cardView.getContext();
         mShownImages.remove(cardView);
 
         // A new or recycled card has no image (see onUnbindViewHolder). One bound again in place (e.g. synced) has it, so it isn't hidden.
@@ -207,7 +303,7 @@ public class VideoCardPresenter extends LongClickPresenter {
         }
 
         // A new image of a card bound again in place (e.g. DeArrow's): the one it shows stays till the new one is in
-        Drawable shownImage = isHeld ? null : copyOfShownImage(cardView);
+        Drawable shownImage = isHeld ? null : ViewUtil.copyOfImage(cardView.getMainImageView());
 
         // Each failed url falls back to the next one, the last to the placeholder
         List<String> urls = sImageUrls.get(imageUrl, video.cardImageUrl, video.videoId);
@@ -215,6 +311,8 @@ public class VideoCardPresenter extends LongClickPresenter {
 
         for (int i = urls.size() - 1; i >= 0; i--) {
             String url = urls.get(i);
+            // Its version: one that changed at its url is downloaded again (see ImageRefresh)
+            long version = ImageRefresh.getVersion(context, url);
             RequestBuilder<Drawable> fallback = request;
 
             request = Glide.with(context)
@@ -230,8 +328,9 @@ public class VideoCardPresenter extends LongClickPresenter {
                     // com.liskovsoft.smartyoutubetv2.tv.util.CacheGlideModule
                     // Cache makes app crashing on old android versions
                     .diskCacheStrategy(VERSION.SDK_INT > 21 ? getDiskCacheStrategy(url) : DiskCacheStrategy.NONE)
+                    .signature(ImageRefresh.getSignature(version))
                     .listener(mErrorListener)
-                    .addListener(new ImageListener(cardView, imageUrl, isHeld, fallback == null));
+                    .addListener(new ImageListener(cardView, video, imageUrl, version, isHeld, fallback == null));
 
             request = fallback != null ? request.error(fallback) : request.error(R.drawable.card_placeholder); // R.color.lb_grey
         }
@@ -250,6 +349,8 @@ public class VideoCardPresenter extends LongClickPresenter {
         }
 
         mShownImages.remove(cardView);
+        mBoundVideos.remove(cardView);
+        cardView.setCheckVideo(null);
 
         // Remove references to images so that the garbage collector can free up memory.
         cardView.setBadgeImage(null);
@@ -551,32 +652,6 @@ public class VideoCardPresenter extends LongClickPresenter {
         return false;
     }
 
-    /**
-     * A copy of the image the card shows, or null when it shows none. Not the image itself: its bitmap goes back to Glide's pool
-     * when the new load starts.
-     */
-    @Nullable
-    private static Drawable copyOfShownImage(ComplexImageCardView cardView) {
-        Drawable shown = cardView.getMainImageView().getDrawable();
-
-        if (shown instanceof BitmapDrawable) {
-            Bitmap bitmap = ((BitmapDrawable) shown).getBitmap();
-
-            if (bitmap == null || bitmap.isRecycled()) {
-                return null;
-            }
-
-            Bitmap.Config config = bitmap.getConfig() != null ? bitmap.getConfig() : Bitmap.Config.ARGB_8888;
-            Bitmap copy = bitmap.copy(config, false);
-
-            return copy != null ? new BitmapDrawable(cardView.getResources(), copy) : null;
-        }
-
-        Drawable.ConstantState state = shown != null ? shown.getConstantState() : null;
-
-        return state != null ? state.newDrawable(cardView.getResources()) : null;
-    }
-
     private boolean isImageShown(ComplexImageCardView cardView, String imageUrl) {
         Pair<String, String> shown = mShownImages.get(cardView);
 
@@ -586,17 +661,21 @@ public class VideoCardPresenter extends LongClickPresenter {
 
     /**
      * Notes the image the card shows, and shows the held card when it's in. Each url falls back to the next one
-     * (see onBindViewHolder), so only the failure of the last counts.
+     * (see onBindViewHolder), so only the failure of the last counts. The image shown is checked (see ImageRefresh).
      */
     private final class ImageListener implements RequestListener<Drawable> {
         private final ComplexImageCardView mCard;
+        private final Video mVideo;
         private final String mImageUrl;
+        private final long mVersion;
         private final boolean mIsHeld;
         private final boolean mIsLast;
 
-        ImageListener(ComplexImageCardView card, String imageUrl, boolean isHeld, boolean isLast) {
+        ImageListener(ComplexImageCardView card, Video video, String imageUrl, long version, boolean isHeld, boolean isLast) {
             mCard = card;
+            mVideo = video;
             mImageUrl = imageUrl;
+            mVersion = version;
             mIsHeld = isHeld;
             mIsLast = isLast;
         }
@@ -617,6 +696,8 @@ public class VideoCardPresenter extends LongClickPresenter {
             if (mIsHeld) {
                 mHold.ready(mCard);
             }
+
+            ImageRefresh.onShown(mCard.getContext(), model, mVersion, dataSource, () -> refreshImage(mCard, mVideo, mImageUrl));
 
             return false;
         }

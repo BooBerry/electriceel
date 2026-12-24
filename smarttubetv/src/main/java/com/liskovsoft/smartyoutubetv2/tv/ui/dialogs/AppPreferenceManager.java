@@ -7,6 +7,7 @@ import androidx.preference.ListPreference;
 import androidx.preference.MultiSelectListPreference;
 import androidx.preference.Preference;
 import androidx.preference.SwitchPreference;
+import androidx.preference.TwoStatePreference;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionCategory;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
@@ -17,6 +18,7 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.other.ButtonPreference;
 import com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.other.ChatPreference;
 import com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.other.CommentsPreference;
 import com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.other.DependentListPreference;
+import com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.other.FixedLinesSwitchPreference;
 import com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.other.QrCodePreference;
 import com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.other.RadioListPreference;
 import com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.other.ReorderListPreference;
@@ -26,6 +28,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -37,10 +40,16 @@ public class AppPreferenceManager {
     private final Map<OptionItem, List<Preference>> mDependents = new HashMap<>();
     // A preference -> the items it requires, any one of them enables it
     private final Map<Preference, OptionItem[]> mRequirements = new HashMap<>();
+    // A switch -> its item, greyed out while the one it's disabled by is on, or while it isn't enabled (see bindDisabledSwitch)
+    private final Map<Preference, OptionItem> mDisabledSwitches = new HashMap<>();
     // The current value of a list under its title, in a skin that shows it (see SkinTraits)
     private final boolean mShowValues;
     // The preferences whose summary is their value, not a summary of their own
     private final Set<Preference> mValueSummaries = new HashSet<>();
+    /**
+     * The preference built for each category, to show its items' states again (see refreshStates)
+     */
+    private final Map<OptionCategory, Preference> mBuilt = new LinkedHashMap<>();
 
     public static class ListPreferenceData {
         public final CharSequence[] entries;
@@ -69,7 +78,57 @@ public class AppPreferenceManager {
     public Preference createPreference(OptionCategory category) {
         Preference pref = createPreferenceInt(category);
         bindRequiredSwitch(category, pref);
+        bindDisabledSwitch(category, pref);
+
+        if (pref != null) {
+            mBuilt.put(category, pref);
+        }
+
         return pref;
+    }
+
+    /**
+     * The items' states changed under the preferences built (see AppDialogPresenter.onSettingsSynced): each takes its items'
+     * states again, in place, and so do the ones greyed out by them. A list shown over its preference reads them from it next
+     * (see LeanbackListPreferenceDialogFragment#refreshSelections).
+     */
+    public void refreshStates() {
+        for (Map.Entry<OptionCategory, Preference> entry : mBuilt.entrySet()) {
+            OptionCategory category = entry.getKey();
+            Preference pref = entry.getValue();
+
+            if (category.options == null || category.options.isEmpty()
+                    || pref instanceof StringListPreference || pref instanceof ReorderListPreference) {
+                continue; // no states: texts and orders
+            }
+
+            if (pref instanceof TwoStatePreference) {
+                ((TwoStatePreference) pref).setChecked(category.options.get(0).isSelected());
+            } else if (pref instanceof MultiSelectListPreference) {
+                ((MultiSelectListPreference) pref).setValues(createListPreferenceData(category.options).defaultValues);
+
+                if (category.type == OptionCategory.TYPE_CHECKBOX_LIST && mValueSummaries.contains(pref)) {
+                    pref.setSummary(selectedTitles(category.options));
+                }
+            } else if (pref instanceof ListPreference) {
+                String value = createListPreferenceData(category.options).defaultValue;
+
+                if (value != null) {
+                    ((ListPreference) pref).setValue(value);
+
+                    if (mValueSummaries.contains(pref)) {
+                        pref.setSummary(titleOf(category.options, value));
+                    }
+                }
+            }
+        }
+
+        Set<Preference> greyable = new HashSet<>(mRequirements.keySet());
+        greyable.addAll(mDisabledSwitches.keySet());
+
+        for (Preference pref : greyable) {
+            pref.setEnabled(isEnabled(pref, null, null));
+        }
     }
 
     /**
@@ -103,7 +162,42 @@ public class AppPreferenceManager {
     }
 
     /**
-     * Re-check the preferences that require the changed items
+     * Grey out a switch while the item its item is disabled by is on (see OptionItem.setDisabledBy), or while its item isn't enabled,
+     * as the modern skin does (see ModernDialogPageView#isDisabled) and a list does for its items (see
+     * DependentListPreference#isDisabled). Again when that item changes (see updateDependents), e.g. the other of two switches of a
+     * panel that can't be on together (see DeArrowSettingsPresenter).
+     */
+    private void bindDisabledSwitch(OptionCategory category, Preference pref) {
+        if (!(pref instanceof TwoStatePreference) || category.options == null || category.options.size() != 1) {
+            return;
+        }
+
+        OptionItem item = category.options.get(0);
+        OptionItem master = item.getDisabledBy();
+
+        if (master == null && item.isEnabled()) {
+            return;
+        }
+
+        mDisabledSwitches.put(pref, item);
+        pref.setEnabled(isEnabled(pref, null, null));
+
+        if (master == null) {
+            return;
+        }
+
+        List<Preference> dependents = mDependents.get(master);
+
+        if (dependents == null) {
+            dependents = new ArrayList<>();
+            mDependents.put(master, dependents);
+        }
+
+        dependents.add(pref);
+    }
+
+    /**
+     * Re-check the preferences that require the changed items, or are greyed out by them
      * @param radioOptions the radio list the change came from (its options keep a stale selection) or null
      * @param radioValue the newly selected radio option
      */
@@ -116,9 +210,24 @@ public class AppPreferenceManager {
             }
 
             for (Preference dependent : dependents) {
-                dependent.setEnabled(isAnySelected(mRequirements.get(dependent), radioOptions, radioValue));
+                dependent.setEnabled(isEnabled(dependent, radioOptions, radioValue));
             }
         }
+    }
+
+    /**
+     * Neither greyed out by its switch's item (see bindDisabledSwitch) nor by the items it requires, none of them on (see
+     * bindRequiredSwitch)
+     */
+    private boolean isEnabled(Preference pref, List<OptionItem> radioOptions, Object radioValue) {
+        OptionItem item = mDisabledSwitches.get(pref);
+
+        if (item != null && (!item.isEnabled()
+                || (item.getDisabledBy() != null && isAnySelected(new OptionItem[] {item.getDisabledBy()}, radioOptions, radioValue)))) {
+            return false;
+        }
+
+        return isAnySelected(mRequirements.get(pref), radioOptions, radioValue);
     }
 
     private static boolean isAnySelected(OptionItem[] items, List<OptionItem> radioOptions, Object radioValue) {
@@ -269,6 +378,10 @@ public class AppPreferenceManager {
             }
             // Changed while it's shown, e.g. a check's results as they come: the row's bound again, in place
             item.setOnDescriptionChange(() -> preference.setSummary(item.getDescription()));
+            // Its work running (e.g. Check for updates): a spinner at the end of the row
+            if (item.getBusyState() != null) {
+                preference.setBusyState(item.getBusyState());
+            }
             preference.setEnabled(item.isEnabled());
             // A line of text (e.g. a server's address): in the colours of a row, but it can't be focused or pressed
             preference.setSelectable(!item.isNote());
@@ -288,11 +401,15 @@ public class AppPreferenceManager {
 
         if (category.options.size() == 1) {
             OptionItem item = category.options.get(0);
-            Preference preference = new SwitchPreference(mContext);
+            // A description in a fixed number of lines: the rows below don't move when it changes
+            Preference preference = item.getSummaryLines() > 0 ? new FixedLinesSwitchPreference(mContext, item.getSummaryLines())
+                    : new SwitchPreference(mContext);
             preference.setPersistent(false);
             preference.setTitle(item.getTitle());
             // A second line in a smaller font, as on a button
             preference.setSummary(item.getDescription());
+            // Changed while it's shown (e.g. a status): the row's bound again, in place, as a button's
+            item.setOnDescriptionChange(() -> preference.setSummary(item.getDescription()));
             preference.setDefaultValue(item.isSelected());
             preference.setOnPreferenceChangeListener((pref, newValue) -> {
                 item.onSelect((boolean) newValue);
@@ -316,6 +433,22 @@ public class AppPreferenceManager {
         for (OptionItem item : category.options) {
             if (!item.isEnabled()) {
                 pref.setDisabled(item.toString());
+            }
+
+            if (item.isNote()) {
+                pref.setNote(item.toString());
+            }
+
+            if (item.isLabel()) {
+                pref.setLabel(item.toString());
+            }
+
+            if (item.isSeparator()) {
+                pref.setSeparator(item.toString());
+            }
+
+            if (item.getBusyState() != null) {
+                pref.setBusyState(item.toString(), item.getBusyState());
             }
         }
 

@@ -323,6 +323,14 @@ final class StorageClient {
         return st;
     }
 
+    /**
+     * Takes the authorization request back (its code cancelled here): it leaves the web interface's Devices waiting, and an
+     * approval this device never collected is undone. A 404 when it's gone already, or from a server without this.
+     */
+    void withdrawPairing(String id, String secret) throws IOException {
+        call("DELETE", "/pairings/" + id, "Pairing " + secret, null);
+    }
+
     DeviceResponse putDevice(JSONObject report) throws IOException {
         return deviceResponse(call("PUT", "/device", bearer(), report.toString()));
     }

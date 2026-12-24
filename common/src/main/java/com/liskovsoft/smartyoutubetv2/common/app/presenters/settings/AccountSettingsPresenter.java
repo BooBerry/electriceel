@@ -5,14 +5,18 @@ import android.content.Context;
 import android.graphics.drawable.Drawable;
 import android.text.TextUtils;
 
+import com.liskovsoft.googleapi.oauth2.impl.GoogleSignInService;
 import com.liskovsoft.mediaserviceinterfaces.oauth.Account;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.smartyoutubetv2.common.R;
+import com.liskovsoft.smartyoutubetv2.common.app.models.data.SettingsRows;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.GoogleSignInPresenter;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.VRSignInPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.YTSignInPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.base.BasePresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.AccountSelectionPresenter;
@@ -21,7 +25,7 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.AccountsData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs;
 import com.liskovsoft.smartyoutubetv2.common.utils.AppDialogUtil;
 import com.liskovsoft.smartyoutubetv2.common.utils.GlideIconFetcher;
-import com.liskovsoft.smartyoutubetv2.common.utils.SimpleEditDialog;
+import com.liskovsoft.smartyoutubetv2.common.utils.PasswordDialog;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
 import java.util.ArrayList;
@@ -68,6 +72,8 @@ public class AccountSettingsPresenter extends BasePresenter<Void> {
         appendSelectAccountSection(accounts, icons, settingsPresenter);
         appendSignInButton(settingsPresenter);
         appendSignOutSection(accounts, icons, settingsPresenter);
+        appendVrSignInButton(settingsPresenter);
+        appendDriveSignInButton(getContext(), settingsPresenter);
         appendProtectAccountWithPassword(settingsPresenter);
         appendCopySettingsSection(accounts, icons, settingsPresenter);
         appendSelectAccountOnBoot(settingsPresenter);
@@ -85,12 +91,18 @@ public class AccountSettingsPresenter extends BasePresenter<Void> {
         }
 
         List<OptionItem> optionItems = new ArrayList<>();
+        // None is the choice only without an account selected: its list's value is the account's name otherwise
+        boolean isAccountSelected = false;
+
+        for (Account account : accounts) {
+            isAccountSelected |= account.isSelected();
+        }
 
         optionItems.add(UiOptionItem.from(
                 getContext().getString(R.string.dialog_account_none), optionItem -> {
                     AccountSelectionPresenter.instance(getContext()).selectAccount(null);
                     settingsPresenter.closeDialog();
-                }, true
+                }, !isAccountSelected
         ));
 
         CharSequence accountName = " (" + getContext().getString(R.string.dialog_account_none) + ")";
@@ -140,6 +152,67 @@ public class AccountSettingsPresenter extends BasePresenter<Void> {
         }
 
         settingsPresenter.appendStringsCategory(getContext().getString(R.string.dialog_remove_account), optionItems);
+    }
+
+    /**
+     * The account in use signed in to the YouTube VR app, or not (see SignInService#vrSignInObserve): the ANDROID_VR clients go with its
+     * sign-in, as they refuse the TV one's. Greyed out with no account in use: there's none to sign in.
+     */
+    private void appendVrSignInButton(AppDialogPresenter settingsPresenter) {
+        Account account = getSignInService().getSelectedAccount();
+        String title = getContext().getString(R.string.vr_sign_in);
+
+        OptionItem item = UiOptionItem.from(account != null && account.isVrSignedIn() ? getContext().getString(R.string.vr_signed_in, title)
+                : title, option -> {
+            if (account == null) {
+                return;
+            }
+
+            if (account.isVrSignedIn()) {
+                AppDialogUtil.showConfirmationDialog(getContext(), getContext().getString(R.string.vr_sign_out), () -> {
+                    getSignInService().removeVrSignIn(account);
+                    settingsPresenter.closeDialog();
+                    MessageHelpers.showMessage(getContext(), R.string.msg_done);
+                });
+            } else {
+                settingsPresenter.closeDialog();
+                VRSignInPresenter.instance(getContext()).start(account, () -> MessageHelpers.showMessage(getContext(), R.string.msg_done));
+            }
+        });
+        item.setEnabled(account != null);
+
+        settingsPresenter.appendSingleButton(item);
+    }
+
+    /**
+     * The account in use signed in to Google Drive, or not (see GoogleSignInPresenter): its backups and screenshots go to its own Drive,
+     * not to another member of the household's. Greyed out with no account in use: there's none to sign in. Here, as the VR sign-in, and
+     * with the Google Drive backup.
+     */
+    public static void appendDriveSignInButton(Context context, SettingsRows rows) {
+        Account account = MediaServiceManager.instance().getSelectedAccount();
+        String title = context.getString(R.string.drive_sign_in);
+
+        OptionItem item = UiOptionItem.from(account != null && account.isDriveSignedIn() ? context.getString(R.string.drive_signed_in, title)
+                : title, option -> {
+            if (account == null) {
+                return;
+            }
+
+            if (account.isDriveSignedIn()) {
+                AppDialogUtil.showConfirmationDialog(context, context.getString(R.string.drive_sign_out), () -> {
+                    GoogleSignInService.instance().removeAccount(account);
+                    AppDialogPresenter.instance(context).closeDialog();
+                    MessageHelpers.showMessage(context, R.string.msg_done);
+                });
+            } else {
+                AppDialogPresenter.instance(context).closeDialog();
+                GoogleSignInPresenter.instance(context).start(() -> MessageHelpers.showMessage(context, R.string.msg_done));
+            }
+        });
+        item.setEnabled(account != null);
+
+        rows.appendSingleButton(item);
     }
 
     private void appendSignInButton(AppDialogPresenter settingsPresenter) {
@@ -225,10 +298,9 @@ public class AccountSettingsPresenter extends BasePresenter<Void> {
 
     private void showAddPasswordDialog(AppDialogPresenter settingsPresenter) {
         settingsPresenter.closeDialog();
-        SimpleEditDialog.showPassword(
+        PasswordDialog.showNew(
                 getContext(),
                 getContext().getString(R.string.enter_account_password),
-                null,
                 newValue -> {
                     AccountsData.instance(getContext()).setAccountPassword(newValue);
                     BrowsePresenter.instance(getContext()).updateSections();
@@ -245,10 +317,10 @@ public class AccountSettingsPresenter extends BasePresenter<Void> {
         }
 
         settingsPresenter.closeDialog();
-        SimpleEditDialog.showPassword(
+        PasswordDialog.showCheck(
                 getContext(),
                 getContext().getString(R.string.enter_account_password),
-                null,
+                password,
                 newValue -> {
                     if (Utils.passwordMatch(password, newValue)) {
                         AccountsData.instance(getContext()).setAccountPassword(null);
@@ -267,10 +339,10 @@ public class AccountSettingsPresenter extends BasePresenter<Void> {
             return;
         }
 
-        SimpleEditDialog.showPassword(
+        PasswordDialog.showCheck(
                 getContext(),
                 getContext().getString(R.string.enter_account_password),
-                null,
+                password,
                 newValue -> {
                     if (Utils.passwordMatch(password, newValue)) {
                         AccountsData.instance(getContext()).setPasswordAccepted(true);

@@ -1,7 +1,5 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.search;
 
-import android.Manifest;
-import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
@@ -38,16 +36,14 @@ import androidx.leanback.widget.SpeechRecognitionCallback;
 import androidx.leanback.widget.VerticalGridView;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.KeyHelpers;
-import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.SearchPresenter;
+import com.liskovsoft.smartyoutubetv2.common.utils.MicPermission;
 import com.liskovsoft.smartyoutubetv2.common.utils.TypingCorrection;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.tv.BuildConfig;
 
 import java.util.ArrayList;
 import java.util.List;
-
-import static android.content.pm.PackageManager.PERMISSION_GRANTED;
 
 /**
  * A fragment to handle searches. An application will supply an implementation
@@ -58,8 +54,7 @@ import static android.content.pm.PackageManager.PERMISSION_GRANTED;
  *
  * <p>A SpeechRecognizer object will be created for which your application will need to declare
  * android.permission.RECORD_AUDIO in AndroidManifest file. If app's target version is >= 23 and
- * the device version is >= 23, a permission dialog will show first time using speech recognition.
- * 0 will be used as requestCode in requestPermissions() call.
+ * the device version is >= 23, a permission dialog will show each time speech recognition needs it (see MicPermission).
  * {@link #setSpeechRecognitionCallback(SpeechRecognitionCallback)} is deprecated.
  * </p>
  * <p>
@@ -81,8 +76,6 @@ public class SearchSupportFragment extends Fragment {
 
     static final int RESULTS_CHANGED = 0x1;
     static final int QUERY_COMPLETE = 0x2;
-
-    static final int AUDIO_PERMISSION_REQUEST_CODE = 0;
 
     /**
      * Search API to be provided by the application.
@@ -237,32 +230,20 @@ public class SearchSupportFragment extends Fragment {
     boolean mAutoStartRecognition = false; // MOD: don't start search immediately
     
     private boolean mPendingStartRecognition;
+    // MOD: asked each time it's missing ("Ask every time" gives it for one visit), listening once it's given (see MicPermission)
     private SearchBar.SearchBarPermissionListener mPermissionListener =
             new SearchBar.SearchBarPermissionListener() {
         @Override
         public void requestAudioPermission() {
-            try {
-                requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO},
-                        AUDIO_PERMISSION_REQUEST_CODE);
-            } catch (ActivityNotFoundException e) {
-                e.printStackTrace();
-                MessageHelpers.showMessage(getContext(), e.getMessage());
+            if (getActivity() != null) {
+                MicPermission.run(getActivity(), () -> {
+                    if (isAdded()) {
+                        startRecognition();
+                    }
+                });
             }
         }
     };
-
-    @Override
-    public void onRequestPermissionsResult(int requestCode, String[] permissions,
-                                           int[] grantResults) {
-        if (requestCode == AUDIO_PERMISSION_REQUEST_CODE && permissions.length > 0) {
-            if (permissions[0].equals(Manifest.permission.RECORD_AUDIO)
-                    && grantResults[0] == PERMISSION_GRANTED) {
-                startRecognition();
-            } else {
-                MessageHelpers.showMessage(getContext(), com.liskovsoft.smartyoutubetv2.common.R.string.not_supported_by_device);
-            }
-        }
-    }
 
     /**
      * @param args Bundle to use for the arguments, if null a new Bundle will be created.

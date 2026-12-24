@@ -17,10 +17,13 @@ import com.google.android.exoplayer2.mediacodec.MediaCodecInfo;
 import com.google.android.exoplayer2.mediacodec.MediaCodecSelector;
 import com.google.android.exoplayer2.source.SampleStream;
 import com.google.android.exoplayer2.source.chunk.ChunkSampleStream;
+import com.google.android.exoplayer2.util.MimeTypes;
 import com.google.android.exoplayer2.video.MediaCodecVideoRenderer;
 import com.google.android.exoplayer2.video.VideoRendererEventListener;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.TunneledFrames;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.FrameThinning;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.KeyframeResume;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.versions.ExoUtils;
 
 import java.nio.ByteBuffer;
@@ -36,12 +39,18 @@ public class DebugInfoMediaCodecVideoRenderer extends MediaCodecVideoRenderer {
         /**
          * @param keyframeUs its time, as a seek's (the period's)
          * @param positionUs the position it's decoded to, as a seek's
+         * @param isTunneled told as the keyframe is given to a tunneled decoder, which shows no frame on its way to the position:
+         *                   of every position it's sent to, however near its keyframe is (see #onQueueInputBuffer)
          */
-        void onDecodedFromKeyframe(long keyframeUs, long positionUs);
+        void onDecodedFromKeyframe(long keyframeUs, long positionUs, boolean isTunneled);
     }
 
     @Nullable
     private volatile KeyframeListener mKeyframeListener;
+    /**
+     * The codec goes when the renderer is disabled next (see MSG_RELEASE_CODEC). On the playback thread.
+     */
+    private boolean mIsCodecReleaseAsked;
     private static final String TAG = DebugInfoMediaCodecVideoRenderer.class.getSimpleName();
     /**
      * Shows the next decoded frame while paused. Payload: the request number, see {@link #getLastFrameStepRequest()}.
@@ -51,6 +60,11 @@ public class DebugInfoMediaCodecVideoRenderer extends MediaCodecVideoRenderer {
      * Does nothing, but wakes the paused playback loop, which otherwise renders once a second.
      */
     public static final int MSG_FRAME_STEP_WAKE = C.MSG_CUSTOM_BASE + 2;
+    /**
+     * Releases the codec as the renderer is disabled next (a stop, see ExoPlayerController#releaseVideoDecoderOnReset), or now when it
+     * is already: not kept for the next source, as foreground mode keeps it.
+     */
+    public static final int MSG_RELEASE_CODEC = C.MSG_CUSTOM_BASE + 3;
     /**
      * The tunneled decoders that reported a frame past the first (see {@link #isRenderedCountKnown()})
      */
@@ -90,6 +104,11 @@ public class DebugInfoMediaCodecVideoRenderer extends MediaCodecVideoRenderer {
     // Read by the main thread
     private volatile boolean mIsRenderedCountKnown = true;
     /**
+     * See #setMinInputSize, null for none. Set on the main thread, read on the playback one.
+     */
+    @Nullable
+    private static volatile MinInputSize sMinInputSize;
+    /**
      * In the renderer's time ({@link C#TIME_UNSET} for none): the position it was last rendered at, the last sample given to the decoder
      * since its codec was flushed, and the last frame a tunneled decoder said it showed since the renderer was enabled, with when it
      * said so ({@link SystemClock#elapsedRealtime()}, -1 for none). Set on the playback thread, read by the main one too (see
@@ -115,6 +134,28 @@ public class DebugInfoMediaCodecVideoRenderer extends MediaCodecVideoRenderer {
      * on the playback thread, read by the main one.
      */
     private volatile long mBufferedAheadUs = C.TIME_UNSET;
+    /**
+     * Of the frame decoded and held for its time (see #processOutputBuffer): how far ahead of the position it was, and when that was
+     * ({@link SystemClock#elapsedRealtime()}); {@link C#TIME_UNSET} for none. Set on the playback thread, read by the main one.
+     */
+    private volatile long mHeldFrameEarlyUs = C.TIME_UNSET;
+    private volatile long mHeldFrameAtMs = -1;
+    /**
+     * The frames left out before they're decoded, faster than 1x (see #shouldDropInputBuffer), the target and the speed they were last
+     * picked for, and the format of the samples read. Playback thread.
+     */
+    private final AvcFrameThinner mThinner = new AvcFrameThinner();
+    private int mThinnedTarget;
+    private float mThinnedSpeed;
+    @Nullable
+    private Format mInputFormat;
+    /**
+     * Since the position was set, in the period's time ({@link C#TIME_UNSET} for none): the last frame given to the surface, and the
+     * latest one left out (see #getFrameBeforeLeftOutUs). Set on the playback thread, read by the main one.
+     */
+    private volatile long mLastRenderedUs = C.TIME_UNSET;
+    private volatile long mLastLeftOutUs = C.TIME_UNSET;
+    private final NewPictureCounter mNewPictures = new NewPictureCounter();
 
     // Exo 2.9
     //public DebugInfoMediaCodecVideoRenderer(Context context, MediaCodecSelector mediaCodecSelector, long allowedJoiningTimeMs,
@@ -143,7 +184,44 @@ public class DebugInfoMediaCodecVideoRenderer extends MediaCodecVideoRenderer {
             MediaCodecInfo codecInfo, Format format, Format[] streamFormats) {
         ExoUtils.updateVideoDecoderInfo(codecInfo);
 
-        return super.getCodecMaxValues(codecInfo, format, streamFormats);
+        CodecMaxValues values = super.getCodecMaxValues(codecInfo, format, streamFormats);
+        MinInputSize min = sMinInputSize;
+
+        // A sample of its type and size was bigger than the input buffer before (see #setMinInputSize): room for it
+        if (min == null || min.bytes <= values.inputSize || !min.mimeType.equals(format.sampleMimeType)
+                || (long) values.width * values.height < min.pixels) {
+            return values;
+        }
+
+        return new CodecMaxValues(values.width, values.height, min.bytes);
+    }
+
+    /**
+     * The decoders of the type configured from now on for pictures of the size or bigger take input samples of this size at least (in
+     * bytes; a type null for ExoPlayer's own estimate again). ExoPlayer
+     * sizes a 4K VP9 or HEVC decoder's input at pixels x 3/8, 3.1 MB (see MediaCodecVideoRenderer#getCodecMaxInputSize), and a sample
+     * bigger failed the player, "Buffer too small (3145728 < 3567728)": MZX5291X #67, #126 and E9VB38VG #1 (5.4 MB) were each lowered to
+     * 1440p for one big frame of a 4K the box plays (see ErrorFixerController).
+     */
+    public static void setMinInputSize(@Nullable String mimeType, int width, int height, int bytes) {
+        sMinInputSize = mimeType != null && width > 0 && height > 0 && bytes > 0
+                ? new MinInputSize(mimeType, (long) width * height, bytes) : null;
+    }
+
+    /**
+     * Of the decoders of the type whose pictures are this many pixels or more (as configured, see #getCodecMaxValues): the others keep
+     * ExoPlayer's estimate, a 360p AVC's buffers aren't a 4K VP9's
+     */
+    private static final class MinInputSize {
+        final String mimeType;
+        final long pixels;
+        final int bytes;
+
+        MinInputSize(String mimeType, long pixels, int bytes) {
+            this.mimeType = mimeType;
+            this.pixels = pixels;
+            this.bytes = bytes;
+        }
     }
 
     // Measure real fps.
@@ -188,6 +266,12 @@ public class DebugInfoMediaCodecVideoRenderer extends MediaCodecVideoRenderer {
                 setPendingFrameSteps(mPendingFrameSteps + 1);
             }
             mLastFrameStepRequest = (Integer) message;
+        } else if (messageType == MSG_RELEASE_CODEC) {
+            if (getState() == STATE_DISABLED) {
+                releaseCodec();
+            } else {
+                mIsCodecReleaseAsked = true;
+            }
         } else if (messageType != MSG_FRAME_STEP_WAKE) {
             super.handleMessage(messageType, message);
         }
@@ -204,6 +288,7 @@ public class DebugInfoMediaCodecVideoRenderer extends MediaCodecVideoRenderer {
         resetSkippedToPosition();
         mPositionUs = C.TIME_UNSET;
         mLastQueuedUs = C.TIME_UNSET;
+        mHeldFrameEarlyUs = C.TIME_UNSET;
         mLastShownUs = C.TIME_UNSET;
         mLastShownAtMs = -1;
         mBufferedAheadUs = C.TIME_UNSET;
@@ -263,6 +348,84 @@ public class DebugInfoMediaCodecVideoRenderer extends MediaCodecVideoRenderer {
     }
 
     @Override
+    protected void onInputFormatChanged(Format newFormat) throws ExoPlaybackException {
+        super.onInputFormatChanged(newFormat);
+        mInputFormat = newFormat;
+        mThinner.reset();
+    }
+
+    /**
+     * Faster than 1x on a device that dropped frames there, some of an AVC video's aren't decoded (see FrameThinning, AvcFrameThinner).
+     * Only while it plays: paused, a frame step shows each one (see #MSG_FRAME_STEP, #getFrameBeforeLeftOutUs), and a resume decodes to
+     * its position as always (its pace is learnt, see KeyframeResume). Not tunneled: the decoder shows the frames itself, at 1x only (see
+     * ExoPlayerController#applyTunnelingForSpeed).
+     */
+    @Override
+    protected boolean shouldDropInputBuffer(DecoderInputBuffer buffer) {
+        int target = FrameThinning.getTarget();
+        float speed = getRendererOperatingRate();
+        Format format = mInputFormat;
+
+        if (target <= 0 || mIsTunneling || getState() != STATE_STARTED || buffer.isDecodeOnly() || buffer.data == null || format == null
+                || !MimeTypes.VIDEO_H264.equals(format.sampleMimeType) || !FrameThinning.isBeyond(format.frameRate, speed)) {
+            return false;
+        }
+
+        if (target != mThinnedTarget || speed != mThinnedSpeed) {
+            mThinnedTarget = target;
+            mThinnedSpeed = speed;
+            mThinner.resetMeasure();
+        }
+
+        boolean isReference = buffer.isKeyFrame() || !AvcFrameThinner.isNonReference(buffer.data);
+        boolean isDropped = mThinner.shouldDrop(buffer.timeUs, isReference, format.frameRate, speed, target);
+        float keptShare = mThinner.getKeptShare();
+
+        if (keptShare >= 0) {
+            FrameThinning.onDecodedRate(keptShare * format.frameRate * speed);
+        }
+
+        if (isDropped) {
+            mLastLeftOutUs = Math.max(mLastLeftOutUs, buffer.timeUs - mStreamOffsetUs);
+        }
+
+        return isDropped;
+    }
+
+    /**
+     * The frame on screen, in the period's time, when frames after it were left out (see #shouldDropInputBuffer): the decoder holds the
+     * next ones without them, and a frame step would skip them (see FrameStepper). {@link C#TIME_UNSET} for none left out.
+     */
+    public long getFrameBeforeLeftOutUs() {
+        long renderedUs = mLastRenderedUs;
+
+        return renderedUs != C.TIME_UNSET && mLastLeftOutUs > renderedUs ? renderedUs : C.TIME_UNSET;
+    }
+
+    @Override
+    protected void renderOutputBufferV21(MediaCodec codec, int index, long presentationTimeUs, long releaseTimeNs) {
+        super.renderOutputBufferV21(codec, index, presentationTimeUs, releaseTimeNs);
+        mLastRenderedUs = presentationTimeUs;
+        // One that's late is shown now, as one with no time is (see TweaksMediaCodecVideoRenderer)
+        mNewPictures.onFrame(Math.max(releaseTimeNs, System.nanoTime()));
+    }
+
+    /**
+     * @param refreshRate the screen's now, -1 when not known (see #getNewPictures)
+     */
+    public void setRefreshRate(float refreshRate) {
+        mNewPictures.setRefreshRate(refreshRate);
+    }
+
+    /**
+     * The screen's refreshes that got a new picture so far (see NewPictureCounter), -1 when not known: tunneled, the decoder shows the
+     * frames itself
+     */
+    public long getNewPictures() {
+        return mIsTunneling ? -1 : mNewPictures.getCount();
+    }
+
+    @Override
     protected void onQueueInputBuffer(DecoderInputBuffer buffer) {
         super.onQueueInputBuffer(buffer);
 
@@ -275,6 +438,15 @@ public class DebugInfoMediaCodecVideoRenderer extends MediaCodecVideoRenderer {
             // starts sent to a position froze, and how far each had to decode couldn't be told (H5B64KBE, Y1D66CNW).
             if (mKeyframeBehindUs == C.TIME_UNSET && mResetPositionUs != C.TIME_UNSET) {
                 mKeyframeBehindUs = mResetPositionUs - buffer.timeUs;
+                // Told here, the only place a tunneled decoder's keyframe is known: a resume goes back to it (see
+                // ExoPlayerController#setResumePositionMs). 3ZDV41CQ #1: sent to 0:32 with its keyframe 4.5 s before, the picture
+                // stood still 2.5 s with the sound on, and tunneling was turned off for it. The sample's time is the stream's and
+                // its offset (see BaseRenderer#readSource), the position the renderer's: both less the offset are the period's.
+                KeyframeListener listener = mKeyframeListener;
+
+                if (listener != null) {
+                    listener.onDecodedFromKeyframe(buffer.timeUs - mStreamOffsetUs, mResetPositionUs - mStreamOffsetUs, true);
+                }
             }
         }
     }
@@ -286,6 +458,8 @@ public class DebugInfoMediaCodecVideoRenderer extends MediaCodecVideoRenderer {
         } finally {
             // What it was given went with it
             mLastQueuedUs = C.TIME_UNSET;
+            mHeldFrameEarlyUs = C.TIME_UNSET;
+        mHeldFrameEarlyUs = C.TIME_UNSET;
         }
     }
 
@@ -295,6 +469,8 @@ public class DebugInfoMediaCodecVideoRenderer extends MediaCodecVideoRenderer {
             return super.flushOrReleaseCodec();
         } finally {
             mLastQueuedUs = C.TIME_UNSET;
+            mHeldFrameEarlyUs = C.TIME_UNSET;
+        mHeldFrameEarlyUs = C.TIME_UNSET;
         }
     }
 
@@ -311,6 +487,12 @@ public class DebugInfoMediaCodecVideoRenderer extends MediaCodecVideoRenderer {
         super.onProcessedTunneledBuffer(presentationTimeUs);
         mLastShownUs = presentationTimeUs;
         mLastShownAtMs = SystemClock.elapsedRealtime();
+
+        // A frame at or past the position it was sent to: it got there (see #hasReachedPosition). One before it isn't: the decoder
+        // showed the frames from its keyframe on while the player buffered, then none till it caught up (3ZDV41CQ #1).
+        if (mResetPositionUs != C.TIME_UNSET && presentationTimeUs >= mResetPositionUs) {
+            mHasReachedPosition = true;
+        }
 
         // Counted once the decoder has reported a frame past the first: it reports the frames it shows
         if (!mIsRenderedCountKnown && decoderCounters.renderedOutputBufferCount > 1) {
@@ -332,9 +514,13 @@ public class DebugInfoMediaCodecVideoRenderer extends MediaCodecVideoRenderer {
     protected void onPositionReset(long positionUs, boolean joining) throws ExoPlaybackException {
         super.onPositionReset(positionUs, joining);
         setPendingFrameSteps(0);
+        mThinner.reset();
+        mLastRenderedUs = C.TIME_UNSET;
+        mLastLeftOutUs = C.TIME_UNSET;
         resetSkippedToPosition();
         // The codec was flushed: what it was given is gone
         mLastQueuedUs = C.TIME_UNSET;
+        mHeldFrameEarlyUs = C.TIME_UNSET;
         mResetPositionUs = positionUs;
         mKeyframeBehindUs = C.TIME_UNSET;
     }
@@ -342,9 +528,17 @@ public class DebugInfoMediaCodecVideoRenderer extends MediaCodecVideoRenderer {
     @Override
     protected void onDisabled() {
         super.onDisabled();
+
+        // Asked to go with this stop (see MSG_RELEASE_CODEC): the flush that keeps it is undone
+        if (mIsCodecReleaseAsked) {
+            mIsCodecReleaseAsked = false;
+            releaseCodec();
+        }
+
         setPendingFrameSteps(0);
         mPositionUs = C.TIME_UNSET;
         mLastQueuedUs = C.TIME_UNSET;
+        mHeldFrameEarlyUs = C.TIME_UNSET;
         mResetPositionUs = C.TIME_UNSET;
         mKeyframeBehindUs = C.TIME_UNSET;
         mBufferedAheadUs = C.TIME_UNSET;
@@ -363,18 +557,36 @@ public class DebugInfoMediaCodecVideoRenderer extends MediaCodecVideoRenderer {
 
                 if (listener != null) {
                     long offsetUs = getOutputStreamOffsetUs();
-                    listener.onDecodedFromKeyframe(bufferPresentationTimeUs - offsetUs, positionUs - offsetUs);
+                    // The position it was sent to, as the tunneled path tells it, not the clock's: an audio delay moves the clock (see
+                    // DelayMediaCodecAudioRenderer#getPositionUs), and every resume read as "decoded to another position" and never
+                    // went back to its keyframe. 8HZX9306, H83C8Z9R: with a 148 ms delay, 9 resumes decoded 1.1-4.1 s to the position
+                    // (14.5 s in one hour), where 36 resumes on devices with no delay went back.
+                    long sentToUs = mResetPositionUs != C.TIME_UNSET ? mResetPositionUs : positionUs;
+                    listener.onDecodedFromKeyframe(bufferPresentationTimeUs - offsetUs, sentToUs - offsetUs, false);
                 }
             }
 
             mSkippedToPosition++;
         } else if (!isDecodeOnlyBuffer) {
+            if (!mHasReachedPosition && mSkipStartMs >= 0) {
+                // The decoder's pace to the position, for the next resume's decision
+                KeyframeResume.onReached(format != null ? format.height : Format.NO_VALUE, mSkippedToPosition,
+                        SystemClock.elapsedRealtime() - mSkipStartMs);
+            }
+
             mHasReachedPosition = true;
         }
 
         if (super.processOutputBuffer(positionUs, elapsedRealtimeUs, codec, buffer, bufferIndex, bufferFlags, bufferPresentationTimeUs,
                 isDecodeOnlyBuffer, isLastBuffer, format)) {
+            mHeldFrameEarlyUs = C.TIME_UNSET;
             return true;
+        }
+
+        // Decoded, and held for its time: the picture stays till then (see #getNextFrameDueInMs)
+        if (!isDecodeOnlyBuffer) {
+            mHeldFrameEarlyUs = bufferPresentationTimeUs - positionUs;
+            mHeldFrameAtMs = SystemClock.elapsedRealtime();
         }
 
         if (mPendingFrameSteps == 0 || isDecodeOnlyBuffer || getState() == STATE_STARTED) {
@@ -390,6 +602,24 @@ public class DebugInfoMediaCodecVideoRenderer extends MediaCodecVideoRenderer {
         setPendingFrameSteps(mPendingFrameSteps - 1);
 
         return true;
+    }
+
+    /**
+     * In how long the frame decoded and held for its time is due, in ms: the picture stands still till then, the stream's own frame
+     * spacing, not a freeze. 7ZBXTZ05 #2: a static picture's video, "6 fps" at 21 kbps, put out a frame every 0.2-1 s, and 3 s of one
+     * picture were reported as a start freeze. -1 for none held (e.g. a decoder that gave nothing yet), or one due.
+     */
+    public long getNextFrameDueInMs() {
+        long earlyUs = mHeldFrameEarlyUs;
+        long atMs = mHeldFrameAtMs;
+
+        if (earlyUs == C.TIME_UNSET || atMs < 0) {
+            return -1;
+        }
+
+        long dueInMs = earlyUs / 1_000 - (SystemClock.elapsedRealtime() - atMs);
+
+        return dueInMs > 0 ? dueInMs : -1;
     }
 
     /**
@@ -445,8 +675,8 @@ public class DebugInfoMediaCodecVideoRenderer extends MediaCodecVideoRenderer {
     }
 
     /**
-     * E.g. a resume goes back to the keyframe (see ExoPlayerController#setResumePositionMs). Not told in tunneling, where the decoder
-     * shows the frames itself.
+     * E.g. a resume goes back to the keyframe (see ExoPlayerController#setResumePositionMs). In tunneling, where the decoder shows the
+     * frames itself, it's told as the keyframe is given to the decoder (see #onQueueInputBuffer).
      */
     public void setKeyframeListener(@Nullable KeyframeListener listener) {
         mKeyframeListener = listener;
@@ -469,7 +699,7 @@ public class DebugInfoMediaCodecVideoRenderer extends MediaCodecVideoRenderer {
     /**
      * The decoder got to the position it was sent to (e.g. a resume's): a frame there came out of it, and is shown as the playback
      * reaches it, at once for the first one. Going back to the keyframe before it then (see ExoPlayerController#setResumePositionMs)
-     * saves nothing.
+     * saves nothing. Tunneled, a frame at or past the position was shown (see #onProcessedTunneledBuffer).
      */
     public boolean hasReachedPosition() {
         return mHasReachedPosition;

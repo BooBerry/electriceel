@@ -6,6 +6,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import androidx.annotation.Nullable;
 import androidx.leanback.widget.VerticalGridView;
+import androidx.preference.DialogPreference;
 import androidx.preference.ListPreference;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.recyclerview.widget.RecyclerView.Adapter;
@@ -46,7 +47,10 @@ public class RadioListPreferenceDialogFragment extends LeanbackListPreferenceDia
 
             VerticalGridView verticalGridView = view.findViewById(android.R.id.list);
             if (verticalGridView != null) {
-                verticalGridView.scrollToPosition(findSelectedPosition());
+                // Unless a row is focused (see setFocusedValue)
+                if (verticalGridView.getSelectedPosition() <= 0) {
+                    verticalGridView.scrollToPosition(findSelectedPosition());
+                }
             }
         }
 
@@ -68,6 +72,23 @@ public class RadioListPreferenceDialogFragment extends LeanbackListPreferenceDia
             }
         }
 
+        // None chosen (e.g. a saved HDR preset now hidden): the first entry that takes focus. A note, a label or a separator above
+        // it can't, and the grid gives focus to the one at this position only (see
+        // GridLayoutManager#gridOnRequestFocusInDescendantsAligned).
+        DialogPreference preference = getPreference();
+
+        if (preference instanceof RadioListPreference) {
+            RadioListPreference radioPreference = (RadioListPreference) preference;
+
+            for (int i = 0; i < mEntryValues.length; i++) {
+                String value = mEntryValues[i].toString();
+
+                if (!radioPreference.isNote(value) && !radioPreference.isLabel(value) && !radioPreference.isSeparator(value)) {
+                    return i;
+                }
+            }
+        }
+
         return 0;
     }
 
@@ -82,7 +103,7 @@ public class RadioListPreferenceDialogFragment extends LeanbackListPreferenceDia
         @Override
         public void onItemClick(ViewHolder viewHolder) {
             final int index = viewHolder.getAdapterPosition();
-            if (index == RecyclerView.NO_POSITION || isDisabled(index)) {
+            if (index == RecyclerView.NO_POSITION || isDisabled(index) || isNote(index) || isLabel(index) || isSeparator(index)) {
                 return;
             }
             final CharSequence entry = mEntryValues[index];

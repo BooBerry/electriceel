@@ -24,6 +24,45 @@
             android:importantForAccessibility="no"
             android:scaleType="centerCrop" />
 
+        <!-- While cards are being chosen (see CardSelection). Below the badges, and over the preview, which is added right after the
+             thumbnail (see ModernVideoCard.startPreview). -->
+        <com.liskovsoft.smartyoutubetv2.tv.ui.widgets.cardcheck.CardCheckView
+            android:id="@+id/card_check"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <!-- A tab of a channel's page (ModernVideoCard.KIND_TAB): its icon at the top and its name at the bottom of the tile, as
+             YouTube draws them. In the reading direction, unlike the badges. -->
+        <LinearLayout
+            android:id="@+id/modern_card_tab"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layoutDirection="locale"
+            android:orientation="vertical"
+            android:padding="@dimen/modern_tab_tile_padding"
+            android:visibility="gone">
+
+            <ImageView
+                android:id="@+id/modern_card_tab_icon"
+                android:layout_width="@dimen/modern_tab_tile_icon"
+                android:layout_height="@dimen/modern_tab_tile_icon"
+                android:importantForAccessibility="no" />
+
+            <TextView
+                android:id="@+id/modern_card_tab_title"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:gravity="bottom|start"
+                android:includeFontPadding="false"
+                android:singleLine="true"
+                android:textAlignment="viewStart"
+                android:textColor="@color/modern_text_secondary"
+                android:textSize="@dimen/modern_tile_title_size"
+                android:textStyle="bold" />
+        </LinearLayout>
+
         <LinearLayout
             android:id="@+id/modern_card_duration_box"
             android:layout_width="wrap_content"
@@ -82,7 +121,7 @@
         android:includeFontPadding="false"
         android:maxLines="2"
         android:paddingBottom="@dimen/modern_tile_title_bottom"
-        android:textColor="@color/modern_text_secondary"
+        android:textColor="?attr/modernTextSecondary"
         android:textSize="@dimen/modern_tile_title_size"
         android:textStyle="bold" />
 
@@ -95,7 +134,7 @@
         android:gravity="center_vertical"
         android:includeFontPadding="false"
         android:singleLine="true"
-        android:textColor="@color/modern_text_secondary"
+        android:textColor="?attr/modernTextSecondary"
         android:textSize="@dimen/modern_tile_meta_size" />
 
     <LinearLayout
@@ -117,7 +156,7 @@
             android:includeFontPadding="false"
             android:paddingStart="@dimen/modern_badge_padding_h"
             android:paddingEnd="@dimen/modern_badge_padding_h"
-            android:textColor="@color/modern_text_secondary"
+            android:textColor="?attr/modernTextSecondary"
             android:textSize="@dimen/modern_tile_meta_size" />
 
         <TextView
@@ -127,7 +166,7 @@
             android:ellipsize="end"
             android:includeFontPadding="false"
             android:singleLine="true"
-            android:textColor="@color/modern_text_secondary"
+            android:textColor="?attr/modernTextSecondary"
             android:textSize="@dimen/modern_tile_meta_size" />
     </LinearLayout>
 </com.liskovsoft.smartyoutubetv2.tv.ui.modern.widgets.ModernVideoCard>

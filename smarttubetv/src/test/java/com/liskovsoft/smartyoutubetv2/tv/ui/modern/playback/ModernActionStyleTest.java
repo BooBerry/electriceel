@@ -1,8 +1,11 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.modern.playback;
 
+import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerButtons;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 
 import org.junit.Test;
+
+import java.util.List;
 
 import static org.junit.Assert.assertEquals;
 
@@ -40,9 +43,9 @@ public class ModernActionStyleTest {
 
     @Test
     public void startGroup_avatarDescriptionSubscription() {
-        int avatar = ModernActionStyle.startOrder(R.id.action_channel);
-        int description = ModernActionStyle.startOrder(R.id.action_info);
-        int subscription = ModernActionStyle.startOrder(R.id.action_subscribe);
+        int avatar = startOrder(R.id.action_channel);
+        int description = startOrder(R.id.action_info);
+        int subscription = startOrder(R.id.action_subscribe);
         org.junit.Assert.assertTrue(avatar < description && description < subscription);
     }
 
@@ -54,8 +57,8 @@ public class ModernActionStyleTest {
         assertEquals(ModernActionStyle.GROUP_LEFT, ModernActionStyle.groupOf(R.id.action_timestamps, false));
         assertEquals(R.drawable.modern_ic_timestamps, ModernActionStyle.iconOf(R.id.action_timestamps, false));
         assertEquals(R.drawable.modern_ic_timestamps, ModernActionStyle.iconOf(R.id.action_timestamps, true));
-        assertEquals(ModernActionStyle.startOrder(R.id.action_info) + 1, ModernActionStyle.startOrder(R.id.action_timestamps));
-        assertEquals(ModernActionStyle.startOrder(R.id.action_timestamps) + 1, ModernActionStyle.startOrder(R.id.action_video_links));
+        assertEquals(startOrder(R.id.action_info) + 1, startOrder(R.id.action_timestamps));
+        assertEquals(startOrder(R.id.action_timestamps) + 1, startOrder(R.id.action_video_links));
     }
 
     /**
@@ -66,7 +69,53 @@ public class ModernActionStyleTest {
         assertEquals(ModernActionStyle.GROUP_LEFT, ModernActionStyle.groupOf(R.id.action_video_links, false));
         assertEquals(R.drawable.modern_ic_video_links, ModernActionStyle.iconOf(R.id.action_video_links, false));
         assertEquals(R.drawable.modern_ic_video_links, ModernActionStyle.iconOf(R.id.action_video_links, true));
-        assertEquals(ModernActionStyle.startOrder(R.id.action_timestamps) + 1, ModernActionStyle.startOrder(R.id.action_video_links));
-        assertEquals(ModernActionStyle.startOrder(R.id.action_video_links) + 1, ModernActionStyle.startOrder(R.id.action_subscribe));
+        assertEquals(startOrder(R.id.action_timestamps) + 1, startOrder(R.id.action_video_links));
+        assertEquals(startOrder(R.id.action_video_links) + 1, startOrder(R.id.action_subscribe));
+    }
+
+    /**
+     * The button of the top right corner clocks: on the right, in the end pill, a clock filled while it hides them
+     */
+    @Test
+    public void clocks_onTheRight() {
+        assertEquals(ModernActionStyle.GROUP_OTHER, ModernActionStyle.groupOf(R.id.action_clocks, false));
+        assertEquals(R.drawable.modern_ic_schedule, ModernActionStyle.iconOf(R.id.action_clocks, false));
+        assertEquals(R.drawable.modern_ic_schedule_filled, ModernActionStyle.iconOf(R.id.action_clocks, true));
+    }
+
+    /**
+     * Audio only: on the right, in the end pill, headphones filled while the video is off
+     */
+    @Test
+    public void audioOnly_onTheRight() {
+        assertEquals(ModernActionStyle.GROUP_OTHER, ModernActionStyle.groupOf(R.id.action_audio_only, false));
+        assertEquals(R.drawable.modern_ic_headphones, ModernActionStyle.iconOf(R.id.action_audio_only, false));
+        assertEquals(R.drawable.modern_ic_headphones_filled, ModernActionStyle.iconOf(R.id.action_audio_only, true));
+    }
+
+    /**
+     * Stream type (SABR or DASH): on the right, in the end pill, two arrows in either state (it has no on state)
+     */
+    @Test
+    public void streamType_onTheRight() {
+        assertEquals(ModernActionStyle.GROUP_OTHER, ModernActionStyle.groupOf(R.id.action_stream_type, false));
+        assertEquals(R.drawable.modern_ic_stream_type, ModernActionStyle.iconOf(R.id.action_stream_type, false));
+        assertEquals(R.drawable.modern_ic_stream_type, ModernActionStyle.iconOf(R.id.action_stream_type, true));
+    }
+
+    /**
+     * The place of an action in the start pill by default: its place in the modern player's left row, the order the settings
+     * start from (PlayerButtons, #164)
+     */
+    private static int startOrder(int actionId) {
+        List<Long> buttons = PlayerButtons.getRows(PlayerButtons.PLAYER_MODERN).get(PlayerButtons.MODERN_LEFT).buttons;
+
+        for (int i = 0; i < buttons.size(); i++) {
+            if (PlayerButtons.getActionId(buttons.get(i)) == actionId) {
+                return i;
+            }
+        }
+
+        return buttons.size();
     }
 }

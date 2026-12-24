@@ -21,10 +21,15 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
 
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
+import static com.google.android.exoplayer2.text.webvtt.YouTubeWebvttStylesTest.KARAOKE_BOTTOM;
+import static com.google.android.exoplayer2.text.webvtt.YouTubeWebvttStylesTest.KARAOKE_HEADER;
+import static com.google.android.exoplayer2.text.webvtt.YouTubeWebvttStylesTest.KARAOKE_TOP;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 /**
@@ -138,6 +143,62 @@ public class StyledCaptionsTest {
     }
 
     @Test
+    public void edgeEffectCopies_areDrawnOnce() throws Exception {
+        List<Cue> cues = decode(KARAOKE_HEADER + KARAOKE_TOP + KARAOKE_TOP + KARAOKE_BOTTOM + KARAOKE_BOTTOM).getCues(1_500_000);
+
+        List<Cue> placed = StyledCaptions.place(cues);
+
+        assertEquals(2, placed.size());
+        assertEquals(1, countOf(placed.get(0).text, "Mou suteyou ka"));
+        assertEquals(1, countOf(placed.get(1).text, "Should I throw it away"));
+
+        // Without the styles too
+        List<Cue> plain = StyledCaptions.withJoinedLines(cues);
+        assertEquals(1, countOf(plain.get(1).text, "Should I throw it away"));
+    }
+
+    @Test
+    public void topAndBottom_areApart_untilTheBottomOnesAreRaisedNearTheTopOne() throws Exception {
+        List<Cue> karaoke = StyledCaptions.place(decode(KARAOKE_HEADER + KARAOKE_TOP + KARAOKE_BOTTOM).getCues(1_500_000));
+        // Stonehenge's line at 14%
+        List<Cue> stonehenge = StyledCaptions.place(Arrays.asList(
+                decode(PLAIN).getCues(1_000_000).get(0), decode(TOP + "\n").getCues(6_000_000).get(0)));
+
+        assertEquals(2, karaoke.size());
+        assertTrue(StyledCaptions.areApart(karaoke, 0.1f));
+        assertTrue(StyledCaptions.areApart(karaoke, 0.45f));
+        assertFalse(StyledCaptions.areApart(karaoke, 0.9f));
+        assertEquals(2, stonehenge.size());
+        assertTrue(StyledCaptions.areApart(stonehenge, 0.3f));
+        assertFalse(StyledCaptions.areApart(stonehenge, 0.4f));
+        // Only one
+        assertTrue(StyledCaptions.areApart(karaoke.subList(1, 2), 0.9f));
+    }
+
+    @Test
+    public void cuesInOnePlace_areTogether_oneUnderTheOther() throws Exception {
+        List<Cue> cues = decode(KARAOKE_HEADER + KARAOKE_TOP + KARAOKE_BOTTOM).getCues(1_500_000);
+        // As SubtitleManager#forceCenterAlignment leaves them: all in the middle at the bottom, one without text
+        List<Cue> centered = Arrays.asList(new Cue(cues.get(0).text), new Cue(""), new Cue(cues.get(1).text));
+
+        List<Cue> together = StyledCaptions.together(centered);
+
+        assertEquals(1, together.size());
+        Spanned text = (Spanned) together.get(0).text;
+        String string = text.toString();
+        assertTrue(string.indexOf("Mou suteyou ka") < string.indexOf("Should I throw it away"));
+        assertEquals(1, countOf(string, "\n"));
+        // With their colors
+        int colored = string.indexOf("suteyou ka");
+        ForegroundColorSpan[] colors = text.getSpans(colored, colored + 1, ForegroundColorSpan.class);
+        assertEquals(1, colors.length);
+        assertEquals(0xFF56AAEE, colors[0].getForegroundColor());
+        // One alone is left as it is, and none has nothing to show
+        assertSame(centered.get(0), StyledCaptions.together(centered.subList(0, 2)).get(0));
+        assertTrue(StyledCaptions.together(Collections.singletonList(new Cue(""))).isEmpty());
+    }
+
+    @Test
     public void decodedTrack_isToldAsStyled_untilTheNextTrack() throws Exception {
         StyledCaptions.onTrackChanged();
         assertFalse(StyledCaptions.isTrackStyled());
@@ -150,6 +211,17 @@ public class StyledCaptionsTest {
 
         StyledCaptions.onFileDecoded(decode(PLAIN));
         assertFalse(StyledCaptions.isTrackStyled());
+    }
+
+    private static int countOf(CharSequence text, String part) {
+        String whole = text.toString();
+        int count = 0;
+
+        for (int i = whole.indexOf(part); i >= 0; i = whole.indexOf(part, i + part.length())) {
+            count++;
+        }
+
+        return count;
     }
 
     /**

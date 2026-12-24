@@ -29,13 +29,15 @@ import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
 import java.util.List;
 
 /**
- * A settings section on its own screen: the Settings cards under the section title, in rows like the Settings section
+ * A settings section on its own screen: the Settings cards under the section title, in rows like the Settings section, and the
+ * same search bar (see SettingsSearchBar)
  */
 public class SettingsCardsFragment extends GridFragment implements SettingsCardsView {
     private SettingsCardsPresenter mPresenter;
     private ArrayObjectAdapter mCardsAdapter;
     private String mTitle;
     private SettingsCardsLayout mCardsLayout;
+    private SettingsSearchBar mSearchBar;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -61,7 +63,7 @@ public class SettingsCardsFragment extends GridFragment implements SettingsCards
             @Override
             public void onItemClicked(Presenter.ViewHolder itemViewHolder, Object item, RowPresenter.ViewHolder rowViewHolder, Row row) {
                 if (item instanceof SettingsItem) {
-                    openWithTitles(((SettingsItem) item).onClick);
+                    openWithTitles(((SettingsItem) item).onClick, ((SettingsItem) item).isRebuildable());
                 }
             }
         });
@@ -80,15 +82,26 @@ public class SettingsCardsFragment extends GridFragment implements SettingsCards
      * @return true, for the long press: it was used
      */
     private boolean openWithTitles(Runnable open) {
+        return openWithTitles(open, false);
+    }
+
+    /**
+     * @param isRebuildable the card's action only builds its panel: it's run again, unseen, to show settings changed under it
+     *                      (see SettingsItem.setRebuildable)
+     */
+    private boolean openWithTitles(Runnable open, boolean isRebuildable) {
         AppDialogPresenter dialogPresenter = AppDialogPresenter.instance(getContext());
         dialogPresenter.setTitlePrefix(mTitle);
         dialogPresenter.enableNestedTitles(true);
+        dialogPresenter.setRebuild(isRebuildable ? open : null);
         try {
             open.run();
         } finally {
             // Only the panel opened right away
             dialogPresenter.setTitlePrefix(null);
             dialogPresenter.enableNestedTitles(false);
+            // Kept by the panel shown (see AppDialogPresenter.showDialog): never another dialog's
+            dialogPresenter.setRebuild(null);
         }
 
         return true;
@@ -103,11 +116,17 @@ public class SettingsCardsFragment extends GridFragment implements SettingsCards
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        GridFragmentHelper.enableDownToShorterRow(getBrowseGrid(), getGridPresenter().getNumberOfColumns());
+        int columns = getGridPresenter().getNumberOfColumns();
+        // Up from the first row goes to the search bar, as in the Settings section
+        GridFragmentHelper.enableDownToShorterRow(getBrowseGrid(), columns, event -> mSearchBar != null
+                && mSearchBar.onGridKey(event, getBrowseGrid().getSelectedPosition() < columns));
         // The presenter focuses the card again when the screen is recreated (see SettingsCardsPresenter.onViewSaved). The grid would
         // restore the position it had, where another card can be: the cards are sorted in the language of the app, which can change.
         getBrowseGrid().setSaveEnabled(false);
         mCardsLayout = SettingsCardsLayout.attach(view, getBrowseGrid());
+        // The cards here open without the password (it was asked on the way in), a setting the search finds can be anywhere
+        mSearchBar = SettingsSearchBar.attach(view, view.findViewById(R.id.settings_cards_title),
+                open -> SettingsPassword.run(getContext(), open));
     }
 
     @Override
@@ -115,6 +134,11 @@ public class SettingsCardsFragment extends GridFragment implements SettingsCards
         if (mCardsLayout != null) {
             mCardsLayout.detach();
             mCardsLayout = null;
+        }
+
+        if (mSearchBar != null) {
+            mSearchBar.detach();
+            mSearchBar = null;
         }
 
         super.onDestroyView();

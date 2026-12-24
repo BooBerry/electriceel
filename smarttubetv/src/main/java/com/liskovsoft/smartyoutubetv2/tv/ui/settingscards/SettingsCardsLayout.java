@@ -19,12 +19,17 @@ import com.liskovsoft.smartyoutubetv2.tv.R;
  * The description is always two lines high at the bottom of the screen, and the grid ends above it (see settings_cards).
  * Whatever the number of rows, they stay where the grid scrolls three when the second has focus: the third row ends as far from
  * the description as the title starts from the top, and moving between three rows doesn't scroll them. The title moves up to a
- * row spacing above them. When it reaches the top of the screen, the rows stop under it instead.
+ * row spacing above them. When it reaches the top of the screen, the rows stop under it instead.<br/>
+ * The search bar under the title, when it's shown (see SettingsSearchBar), is part of the title's block: the rows are a row
+ * spacing below the bar.
  */
 public class SettingsCardsLayout {
     private final VerticalGridView mGrid;
     private final TextView mTitleView;
     private final TextView mDescriptionView;
+    private final View mSearchBar;
+    private final View mSearchField;
+    private final int mSearchGap;
     private final int mDefaultRowsTop;
     private final int mDefaultTitleTop;
     private final int[] mGridLocation = new int[2];
@@ -32,12 +37,15 @@ public class SettingsCardsLayout {
     // Before the draw, so the rows and the title are drawn once, where they land
     private final ViewTreeObserver.OnPreDrawListener mOnPreDraw = () -> !update();
 
-    private SettingsCardsLayout(VerticalGridView grid, TextView titleView, TextView descriptionView) {
+    private SettingsCardsLayout(View root, VerticalGridView grid) {
         mGrid = grid;
-        mTitleView = titleView;
-        mDescriptionView = descriptionView;
+        mTitleView = root.findViewById(R.id.settings_cards_title);
+        mDescriptionView = root.findViewById(R.id.settings_cards_description);
+        mSearchBar = root.findViewById(R.id.settings_search);
+        mSearchField = root.findViewById(R.id.settings_search_field);
+        mSearchGap = root.getResources().getDimensionPixelSize(R.dimen.settings_search_title_gap);
         mDefaultRowsTop = grid.getPaddingTop();
-        mDefaultTitleTop = titleView.getPaddingTop();
+        mDefaultTitleTop = mTitleView.getPaddingTop();
     }
 
     /**
@@ -58,8 +66,7 @@ public class SettingsCardsLayout {
      * @param root the view made by {@link #wrap}
      */
     public static SettingsCardsLayout attach(View root, VerticalGridView grid) {
-        SettingsCardsLayout layout = new SettingsCardsLayout(grid, root.findViewById(R.id.settings_cards_title),
-                root.findViewById(R.id.settings_cards_description));
+        SettingsCardsLayout layout = new SettingsCardsLayout(root, grid);
         grid.getViewTreeObserver().addOnPreDrawListener(layout.mOnPreDraw);
 
         return layout;
@@ -92,7 +99,13 @@ public class SettingsCardsLayout {
         int margin = mDefaultTitleTop;
         int spacing = mGrid.getVerticalSpacing();
         int threeRowsHeight = 3 * mGrid.getChildAt(0).getHeight() + 2 * spacing;
+        // The title's text, and the search bar under it when it's shown
         int titleHeight = mTitleView.getHeight() - mTitleView.getPaddingTop() - mTitleView.getPaddingBottom();
+
+        if (mSearchBar != null && mSearchField != null && mSearchBar.getVisibility() == View.VISIBLE) {
+            titleHeight += mSearchGap + mSearchField.getHeight();
+        }
+
         mGrid.getLocationInWindow(mGridLocation);
         mTitleView.getLocationInWindow(mTitleLocation);
         int titleOffset = mTitleLocation[1] - mGridLocation[1];

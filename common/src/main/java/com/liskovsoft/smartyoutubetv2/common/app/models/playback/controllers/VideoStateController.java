@@ -1,5 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers;
 
+import androidx.annotation.VisibleForTesting;
+
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemMetadata;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
@@ -17,6 +19,9 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.utils.AppDialogUtil;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
+import java.util.HashSet;
+import java.util.Set;
+
 import javax.annotation.Nullable;
 
 public class VideoStateController extends BasePlayerController {
@@ -25,7 +30,11 @@ public class VideoStateController extends BasePlayerController {
      */
     public static final long START_POSITION_MS = 100;
     private static final String TAG = VideoStateController.class.getSimpleName();
-    private static final long MUSIC_VIDEO_MAX_DURATION_MS = 6 * 60 * 1000;
+    /**
+     * A video shorter than this is a short one, e.g. a music video: as long as the setting for them says (see
+     * R.string.remember_position_of_short_videos)
+     */
+    private static final long MUSIC_VIDEO_MAX_DURATION_MS = 5 * 60 * 1000;
     private static final long RESTORE_LIVE_BUFFER_MS = 60_000;
     /**
      * Loaded past the position the live one is restored to (see restoreActualLivePosition): the player's buffer after a rebuffer
@@ -41,11 +50,43 @@ public class VideoStateController extends BasePlayerController {
      * Within this of the end of its window, a live stream has caught up with it (see restoreSpeedAndPositionIfNeeded)
      */
     private static final long LIVE_END_MS = 1_000;
+    /**
+     * Within this of the end of its window, a live stream plays no faster than it's made (see restoreSpeedAndPositionIfNeeded): past
+     * LiveEdge's 20 s margin, a start that took more than a few seconds is behind that margin by its first metadata load. Farther behind
+     * (the DVR), the saved speed catches up, and is capped at the next load once it's this near.
+     */
+    private static final long LIVE_NEAR_HEAD_MS = 60_000;
+    /**
+     * A live stream joined at its live position is played from the start of the segment that has it, when that's this far back at most
+     * (see getLiveJoinMs): inside LiveEdge's margin behind its buffer (5 s), with room left for the time the start takes
+     */
+    private static final long LIVE_JOIN_MAX_BACK_MS = 3_000;
+    /**
+     * Farther back than that, it's played from the start of the next segment, this far ahead at most (see getLiveJoinMs): what's left of
+     * a 5 s segment, the longest of a live stream
+     */
+    private static final long LIVE_JOIN_MAX_AHEAD_MS = 2_000;
+    /**
+     * And no nearer to the end of the window than this: two 5 s segments made already. Not with the buffer on streams off, then.
+     */
+    private static final long LIVE_JOIN_MIN_BUFFER_MS = 10_000;
+    /**
+     * Past the start of the segment as the timeline has it: the server's first keyframe of it may come a few frames later, and a
+     * position before that one is in the segment before, decoded whole to get there
+     */
+    private static final long LIVE_JOIN_PAST_SEGMENT_MS = 100;
     private static final long BEGIN_THRESHOLD_MS = 10_000;
     private static final long EMBED_THRESHOLD_MS = 30_000;
     private static final int HISTORY_UPDATE_INTERVAL_MINUTES = 3; // Sync history every x minutes
     private boolean mIsPlayEnabled;
-    private boolean mIsPlayBlocked;
+    /**
+     * What blocks the play state restored at a load (see blockPlay), e.g. the AFR's hold for a mode switch
+     */
+    private final Set<String> mPlayBlocks = new HashSet<>();
+    /**
+     * A load's play state, and the controls with it, wait for the blocks to let go (see restorePlayState)
+     */
+    private boolean mIsPlayStatePending;
     private int mTickleCount;
     private boolean mIncognito;
     private final Runnable mUpdateHistory = this::saveState;
@@ -60,7 +101,27 @@ public class VideoStateController extends BasePlayerController {
      * The start has played (onPlay since onSourceChanged): before, the position is the one restorePosition placed
      */
     private boolean mIsStartPlayed;
+    /**
+     * The speed set now is the app's for this video (a live stream near its head, a music video, the live end), not the user's: it isn't
+     * saved as theirs (see onSpeedChanged)
+     */
+    private boolean mIsSpeedForced;
     private long mSleepTimerStartMs;
+    /**
+     * The sleep timer paused the video since the last key press (see checkSleepTimer)
+     */
+    private boolean mIsSleepTimerFired;
+    /**
+     * A card's preview with its sound keeps the screen on (see showHideScreensaver, releasePreviewScreenHold)
+     */
+    private boolean mIsPreviewHoldingScreen;
+    /**
+     * Of the live stream in mLiveSegmentsVideoId: how long its segments are on its timeline (see setLiveSegmentDurationUs), -1 when not
+     * known
+     */
+    @Nullable
+    private String mLiveSegmentsVideoId;
+    private long mLiveSegmentDurationUs = -1;
 
     @Override
     public void onInit() {
@@ -89,12 +150,15 @@ public class VideoStateController extends BasePlayerController {
             mNewVideoTimeMs = System.currentTimeMillis();
         }
 
+        mIsPlayStatePending = false;
         setPlayEnabled(true); // video just added
 
-        getPlayerData().setTempVideoFormat(null);
-
-        // The audio format picked in the player is for that video only. Kept when it's reloaded.
+        // The formats picked in the player are for that video only. Kept when it's reloaded, the video's as the audio's: a reload dropped
+        // the picked video format, and the reload played what the settings ask for. KPPJA1QV #3: the user's 720p30 at 1.5x became
+        // 1080p60 after a network reload, which dropped 10 % of its frames (#5); 2APHBAMF #3: the user's VP9 became AV1 after a 403's
+        // reload. The fixes' own limits are put back for a reload anyway (see ErrorFixerController#reapplyDecoderErrorFallback).
         if (item == null || getVideo() == null || !Helpers.equals(item.videoId, getVideo().videoId)) {
+            getPlayerData().setTempVideoFormat(null);
             getPlayerData().setTempAudioFormat(null);
         }
 
@@ -109,6 +173,10 @@ public class VideoStateController extends BasePlayerController {
     public boolean onPreviousClicked() {
         // Seek to the start on prev
         if (getPlayer() != null && getPlayer().getPositionMs() > BEGIN_THRESHOLD_MS) {
+            if (refuseRewind(START_POSITION_MS)) {
+                return true; // said: not the previous video instead
+            }
+
             saveState(); // in case the user wants to go to previous video
             getPlayer().setPositionMs(START_POSITION_MS);
             mIsRestoreActualLive = false;
@@ -136,6 +204,11 @@ public class VideoStateController extends BasePlayerController {
     }
 
     @Override
+    public void onLiveClicked() {
+        seekToActualLivePosition();
+    }
+
+    @Override
     public void onSuggestionItemClicked(Video item) {
         setPlayEnabled(true); // autoplay video from suggestions
 
@@ -152,11 +225,14 @@ public class VideoStateController extends BasePlayerController {
         //    getPlayer().showOverlay(true);
         //}
 
-        mSleepTimerStartMs = System.currentTimeMillis();
+        resetSleepTimer();
     }
 
     @Override
     public void onEngineReleased() {
+        mIsPlayStatePending = false;
+        releasePreviewScreenHold();
+
         if (getPlayer() == null) {
             return;
         }
@@ -170,7 +246,7 @@ public class VideoStateController extends BasePlayerController {
 
     @Override
     public boolean onKeyDown(int keyCode) {
-        mSleepTimerStartMs = System.currentTimeMillis();
+        resetSleepTimer();
 
         // Remove error msg if needed
         if (getPlayer() != null && getPlayerData().getSleepTimerHours() > 0) {
@@ -200,11 +276,33 @@ public class VideoStateController extends BasePlayerController {
         }
 
         float sleepHours = getPlayerData().getSleepTimerHours();
-        if (sleepHours > 0 && System.currentTimeMillis() - mSleepTimerStartMs > sleepHours * 60 * 60 * 1_000) {
+        boolean isExpired = sleepHours > 0 && System.currentTimeMillis() - mSleepTimerStartMs > sleepHours * 60 * 60 * 1_000;
+
+        // Once, not every minute after it: again only when the video was played since without a key press (e.g. from the phone)
+        if (isExpired && (!mIsSleepTimerFired || getPlayer().isPlaying())) {
+            mIsSleepTimerFired = true;
             getPlayer().setPlayWhenReady(false);
             getPlayer().setTitle(getContext().getString(R.string.player_sleep_timer)
                     + " (" + getContext().getResources().getQuantityString(R.plurals.hours, (int) sleepHours, Helpers.toString(sleepHours)) + ")");
             getPlayer().showOverlay(true);
+            allowSleep(true);
+        }
+    }
+
+    private void resetSleepTimer() {
+        mSleepTimerStartMs = System.currentTimeMillis();
+        mIsSleepTimerFired = false;
+    }
+
+    /**
+     * The screen isn't kept on while allowed: the device goes to its screensaver and standby (see ScreensaverManager#setSleepAllowed)
+     */
+    private void allowSleep(boolean allow) {
+        ScreensaverManager screensaverManager = getScreensaverManager();
+
+        if (screensaverManager != null) {
+            screensaverManager.setSleepAllowed(allow);
+        } else if (allow) {
             Helpers.enableScreensaver(getActivity());
         }
     }
@@ -236,8 +334,10 @@ public class VideoStateController extends BasePlayerController {
             return;
         }
 
-        // Oops. Error happens while playing (network lost etc).
-        if (getPlayer().getPositionMs() > 1_000) {
+        // Oops. Error happens while playing (network lost etc). At the start, before it played, a position of 0 isn't saved over the
+        // resume point; once it played, where it is now is (the user's seek to 0:00 too). EMSTDCVP #1: played 3 min, sent back to 0:00
+        // by the user and paused there, and the network reload restored 2:54.4, the place saved before the seek.
+        if (getPlayer().getPositionMs() > 1_000 || mIsStartPlayed) {
             saveState();
         }
     }
@@ -261,6 +361,13 @@ public class VideoStateController extends BasePlayerController {
     public void onPlay() {
         mIsStartPlayed = true;
         setPlayEnabled(true);
+
+        // Played again after the sleep timer, e.g. from the phone: the screen is kept on as before. Not by a card's preview without
+        // its sound, which doesn't keep it on (see showHideScreensaver)
+        if (!isEmbedMuted()) {
+            allowSleep(false);
+        }
+
         showHideScreensaver(false);
         // throttle seeking calls
         Utils.removeCallbacks(mUpdateHistory);
@@ -278,7 +385,12 @@ public class VideoStateController extends BasePlayerController {
 
     @Override
     public void onPause() {
-        setPlayEnabled(false);
+        // FIX: not the AFR's own pause, for its hold or pause (see blockPlay): taken as the user's, the play state it restores once let go
+        // paused the video and showed the controls, and the AFR played it on under them
+        if (mPlayBlocks.isEmpty()) {
+            setPlayEnabled(false);
+        }
+
         showHideScreensaver(true);
         // throttle seeking calls
         Utils.postDelayed(mUpdateHistory, 10_000);
@@ -336,7 +448,9 @@ public class VideoStateController extends BasePlayerController {
 
     @Override
     public void onSpeedChanged(float speed) {
-        if (getVideo() == null) {
+        // The app's own for this video (see setForcedSpeed): saved, it was the speed of every video after it. On the emulator
+        // (2026-12-20) a saved 1.75x became 1x after one live stream played at its head, and after one music video.
+        if (getVideo() == null || mIsSpeedForced) {
             return;
         }
 
@@ -401,6 +515,7 @@ public class VideoStateController extends BasePlayerController {
     @Override
     public void onFinish() {
         mIncognito = false;
+        mIsPlayStatePending = false;
     }
 
     private void clearStateOfNextVideo() {
@@ -490,7 +605,8 @@ public class VideoStateController extends BasePlayerController {
             return;
         }
 
-        if (getPlayerData().getTempVideoFormat() != null) {
+        // Audio only (see PlayerData#setVideoOff): over the format picked for this video
+        if (getPlayerData().getTempVideoFormat() != null && !getPlayerData().isVideoOff()) {
             getPlayer().setFormat(getPlayerData().getTempVideoFormat());
         } else {
             getPlayer().setFormat(getPlayerData().getFormat(FormatItem.TYPE_VIDEO));
@@ -522,12 +638,11 @@ public class VideoStateController extends BasePlayerController {
                     ? getPlayerData().getLastSubtitleFormat() : FormatItem.SUBTITLE_NONE;
         }
 
-        // Off for this video by the error fixer (e.g. their server answered 429 too many requests). Another video's: back on for good,
-        // the same video opened again later too.
+        // Off for this video by the error fixer (e.g. their server answered 429 too many requests), for a while (see
+        // PlayerData#setSubtitlesOffFor). Another video's restore, a card's preview among them, no longer turns it back on: it did, and
+        // the video's subtitles failed again when it was opened again (EQ82C19S, 5BNBH1NN).
         if (video != null && getPlayerData().isSubtitlesOffFor(video.videoId)) {
             result = FormatItem.SUBTITLE_NONE;
-        } else if (video != null) {
-            getPlayerData().setSubtitlesOffFor(null);
         }
 
         getPlayer().setFormat(result);
@@ -620,29 +735,94 @@ public class VideoStateController extends BasePlayerController {
 
         // Set actual position for live videos with uncommon length. At 0 its position was reset with its speed kept (see resetPosition):
         // it played from the start of its window.
+        boolean isLiveJoin = false;
+
         if (item.isLive && (state == null || state.positionMs <= 0
                 || state.durationMs - state.positionMs < Math.max(RESTORE_LIVE_BUFFER_MS, getLiveThreshold()))) {
-            // Add buffer. Should I take into account segment offset???
+            // Add buffer. The start of the segment that has it is joined (see getLiveJoinMs).
             state = new State(item, getPlayer().getDurationMs() - getLiveBuffer());
+            isLiveJoin = true;
         }
 
         // Do I need to check that item isn't live? (state != null && !item.isLive)
         if (state != null) {
-            if (item.isLive) {
-                getPlayer().setPositionMs(state.positionMs);
+            if (isLiveJoin) {
+                // The start of a segment: a keyframe
+                getPlayer().setPositionMs(getLiveJoinMs(item, state.positionMs));
             } else {
-                // From the keyframe before it, without decoding every frame to it first
-                getPlayer().setResumePositionMs(getBeforeEndMs(state.positionMs));
+                // From the keyframe before it, without decoding every frame to it first. A live stream's place in its window too:
+                // JKNY4QKW 19:27:52 decoded 132 frames in 3.8 s to a live restore 15.9 s before the end, from a chunk 1.6 s before it.
+                getPlayer().setResumePositionMs(item.isLive ? state.positionMs : getBeforeEndMs(state.positionMs));
             }
         }
 
-        if (!mIsPlayBlocked) {
-            boolean playEnabled = isPlayEnabled();
-            getPlayer().setPlayWhenReady(playEnabled);
-            if (!getPlayer().isOverlayShown()) {
-                getPlayer().showOverlay(!playEnabled);
-            }
+        restorePlayState();
+    }
+
+    /**
+     * The play state of the video loaded, and the controls if it's paused. While blocked (see blockPlay), once the last block lets go.
+     */
+    @VisibleForTesting
+    void restorePlayState() {
+        if (!mPlayBlocks.isEmpty()) {
+            mIsPlayStatePending = true;
+            return;
         }
+
+        if (getPlayer() == null) {
+            return;
+        }
+
+        boolean playEnabled = isPlayEnabled();
+        getPlayer().setPlayWhenReady(playEnabled);
+        if (!getPlayer().isOverlayShown()) {
+            getPlayer().showOverlay(!playEnabled);
+        }
+    }
+
+    /**
+     * How long the segments of the live stream are on its timeline: one begins every segment duration from its start, as the manifest made
+     * of its formats has them (see SabrManifestParser#parseSegmentTemplate, DashManifestParser2#parseSegmentTemplate), anchored at the
+     * server's head (see MediaItemFormatInfo#getStartSegmentTimeUs). Told with its formats (see VideoLoaderController#processFormatInfo).
+     *
+     * @param segmentDurationUs -1 when not known (e.g. a DASH or HLS URL's manifest)
+     */
+    void setLiveSegmentDurationUs(@Nullable String videoId, long segmentDurationUs) {
+        mLiveSegmentsVideoId = videoId;
+        mLiveSegmentDurationUs = segmentDurationUs;
+    }
+
+    /**
+     * Where the live stream is joined at its live position: from the start of the segment that has it, when that's within
+     * LIVE_JOIN_MAX_BACK_MS, rather than mid-segment. There the decoder first decoded every frame from the segment's keyframe to the
+     * position, unseen: 0.3-3.7 s for 37-287 frames (6BX0H5B1's 17 head starts; X1VT1GQG and MN33MSW2, 16 of 20 joins, e.g. a segment
+     * from 15:00.6 joined at 15:01.8, 72 frames in 402 ms). A resume's keyframe go-back can't do it: it goes back from 500 ms saved
+     * (see KeyframeResume), more than most of these. The position as it is when the segments aren't known.
+     * <p>
+     * From the start of the next segment when its own is farther back: JHX5G8QQ w8eTbPpaY6M, joined 4.1 s into its segment, decoded 247
+     * frames in 2.4 s of a 4.3 s start, PYFF31BJ c660thEPeeY 121 in 0.5 s, each 0.9 s before the next one's start.
+     */
+    private long getLiveJoinMs(Video video, long positionMs) {
+        long segmentUs = video.videoId != null && video.videoId.equals(mLiveSegmentsVideoId) ? mLiveSegmentDurationUs : -1;
+
+        if (segmentUs <= 0 || positionMs <= 0) {
+            return positionMs;
+        }
+
+        long segmentStartUs = positionMs * 1_000 / segmentUs * segmentUs;
+        // Rounded up to the ms: rounded down, it's in the segment before
+        long joinMs = (segmentStartUs + 999) / 1_000 + LIVE_JOIN_PAST_SEGMENT_MS;
+        long backMs = positionMs - joinMs;
+
+        if (backMs <= LIVE_JOIN_MAX_BACK_MS) {
+            return backMs > 0 ? joinMs : positionMs;
+        }
+
+        long nextJoinMs = (segmentStartUs + segmentUs + 999) / 1_000 + LIVE_JOIN_PAST_SEGMENT_MS;
+        long aheadMs = nextJoinMs - positionMs;
+
+        return aheadMs > 0 && aheadMs <= LIVE_JOIN_MAX_AHEAD_MS && getLiveBuffer() - aheadMs >= LIVE_JOIN_MIN_BUFFER_MS
+                ? nextJoinMs : positionMs;
     }
 
     /**
@@ -708,19 +888,64 @@ public class VideoStateController extends BasePlayerController {
 
         // Speed
         if (liveEnd || isMusicVideo()) {
-            getPlayer().setSpeed(1.0f);
+            setForcedSpeed(1.0f);
         } else {
             State state = getStateService().getByVideoId(item.videoId);
             float speed = getPlayerData().getSpeed(item.channelId);
-            getPlayer().setSpeed(
-                    state != null && getPlayerData().isSpeedPerVideoEnabled() ? state.speed :
-                            getPlayerData().isAllSpeedEnabled() || item.channelId != null ? speed : 1.0f
-            );
+            float restored = state != null && getPlayerData().isSpeedPerVideoEnabled() ? state.speed :
+                    getPlayerData().isAllSpeedEnabled() || item.channelId != null ? speed : 1.0f;
+
+            // A live stream near its head (see LIVE_NEAR_HEAD_MS) plays no faster than it's made: faster, it reaches its head in seconds
+            // and stalls there, at the bitrate times the speed meanwhile. W19QGGWQ #1: a 4K60 live stream opened 15 s behind its head
+            // played at the saved 1.75x (456 of 540 frames dropped, 31.5 Mbps on a 5-12 Mbps line) and stalled 33 s behind its end; this
+            // restore runs again at each of its minute-by-minute metadata loads. Played farther behind, it keeps its speed. Not saved as
+            // the user's speed (see setForcedSpeed).
+            boolean isNearHead = item.isLive && getPlayer().getDurationMs() - getPlayer().getPositionMs() < LIVE_NEAR_HEAD_MS;
+
+            if (restored > 1.0f && isNearHead) {
+                setForcedSpeed(1.0f);
+            } else {
+                getPlayer().setSpeed(restored);
+            }
         }
     }
 
-    public void blockPlay(boolean block) {
-        mIsPlayBlocked = block;
+    /**
+     * The player's speed for this video, the app's choice and not the user's: the speed they saved stays (see onSpeedChanged)
+     */
+    private void setForcedSpeed(float speed) {
+        mIsSpeedForced = true;
+
+        try {
+            getPlayer().setSpeed(speed);
+        } finally {
+            mIsSpeedForced = false;
+        }
+    }
+
+    /**
+     * Blocks the play state restored at a load (see restorePlayState) for the owner, e.g. the AFR's hold for a mode switch, or lets go.
+     * Each owner's block is its own: one let go doesn't end another's. The play state skipped meanwhile, and the controls with it, are
+     * restored once the last lets go.<br/>
+     * FIX: a reload during the AFR's pause with the video paused came back without the controls: the load skipped them while blocked,
+     * and the AFR restored the play state only
+     */
+    public void blockPlay(String owner, boolean block) {
+        if (block) {
+            mPlayBlocks.add(owner);
+        } else if (mPlayBlocks.remove(owner) && mPlayBlocks.isEmpty() && mIsPlayStatePending) {
+            mIsPlayStatePending = false;
+            restorePlayState();
+        }
+    }
+
+    /**
+     * Drops the owner's block without restoring a pending play state (e.g. when leaving the player or switching videos).
+     */
+    public void dropPlayBlock(String owner) {
+        if (mPlayBlocks.remove(owner) && mPlayBlocks.isEmpty()) {
+            mIsPlayStatePending = false;
+        }
     }
 
     public boolean isPlayEnabled() {
@@ -775,15 +1000,35 @@ public class VideoStateController extends BasePlayerController {
     private void showHideScreensaver(boolean show) {
         ScreensaverManager screensaverManager = getScreensaverManager();
 
-        // Card previews shouldn't keep the screen on
-        if (screensaverManager == null || isEmbedPlayer()) {
+        // Card previews without their sound shouldn't keep the screen on. One with its sound is watched as the player is
+        if (screensaverManager == null || isEmbedMuted()) {
             return;
         }
 
         if (show) {
             screensaverManager.enableChecked();
+            mIsPreviewHoldingScreen = false;
         } else {
             screensaverManager.disableChecked();
+            mIsPreviewHoldingScreen = isEmbedPlayer();
+        }
+    }
+
+    /**
+     * A card's preview with its sound held the screen on while it played (see showHideScreensaver). Stopped before its end with no
+     * key pressed (e.g. its row is loaded again), nothing lets go of it: no pause or end comes, and its card mutes it first (see
+     * ModernVideoCard#stopPreview), so those wouldn't be taken for one that holds it. The screen stayed on till the next key press.
+     */
+    private void releasePreviewScreenHold() {
+        if (!mIsPreviewHoldingScreen) {
+            return;
+        }
+
+        mIsPreviewHoldingScreen = false;
+        ScreensaverManager screensaverManager = getScreensaverManager();
+
+        if (screensaverManager != null) {
+            screensaverManager.enableChecked();
         }
     }
 

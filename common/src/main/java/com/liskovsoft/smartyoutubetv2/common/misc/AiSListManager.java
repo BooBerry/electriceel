@@ -36,11 +36,13 @@ import io.reactivex.subjects.BehaviorSubject;
 
 /**
  * Hides videos from channels listed by AiSList (https://github.com/Override92/AiSList).<br/>
+ * Also says where YouTube's own "made with AI" label hides or marks, as a list set the same way: its videos are found by
+ * AiLabelManager, by the video and not by its channel (see {@link #isLabelEnabled}).<br/>
  * Lists are matched by channel handle. They're downloaded at start even while every filter is off,
  * so the settings show them ready.<br/>
  * Hidden channels are collected for the Blocked AI Channels section (this session only).<br/>
  * Most TV Home cards carry only the channel name. The handle of such a channel is looked up once
- * (one watch-next request for one of its videos), before the card is shown (see HiddenVideoResolver),
+ * (one watch-next request for one of its videos), before the card is shown or, when that takes long, after (see AiSListLookups),
  * and cached on disk by the channel name. A collaboration ("X and Y") gets the handle of each of its channels.
  * With the user's own Data API key, the channels of a row batch are looked up together instead (see {@link #startBatchLookup}).
  * The names are looked up for the blocked channels too, with every list off (see BlockedChannelManager).<br/>
@@ -85,7 +87,7 @@ public class AiSListManager implements OnDataChange {
     private long mLastCheckMs;
     private Disposable mLoadAction;
     // The first download ended, well or not: the lists the cards are checked against are known
-    private final BehaviorSubject<Boolean> mFirstLoadEnded = BehaviorSubject.create();
+    private BehaviorSubject<Boolean> mFirstLoadEnded = BehaviorSubject.create();
     private boolean mIsBlocklistMarked;
     private boolean mIsWarnlistMarked;
     // Access order, so the most recently hidden channel is the last one
@@ -222,7 +224,35 @@ public class AiSListManager implements OnDataChange {
     }
 
     /**
-     * Remember the channel of a hidden video for the Blocked AI Channels section
+     * The list is set to remove its videos from the section, rather than mark them
+     * @param list AiSListFilterData.LIST_* that applies to the video, or -1
+     * @param section one of AiSListFilterData.SECTION_* or -1
+     */
+    public boolean isHiddenList(int list, int section) {
+        return list != -1 && isListEnabled(list, section) && !isMarkOnly(section) && !isNeverHidden(list);
+    }
+
+    /**
+     * The list is set to keep its videos in the section with a label
+     * @param list AiSListFilterData.LIST_* that applies to the video, or -1
+     * @param section one of AiSListFilterData.SECTION_* or -1
+     */
+    public boolean isMarkedList(int list, int section) {
+        return list != -1 && isListEnabled(list, section) && isMarkedIn(list, section);
+    }
+
+    /**
+     * YouTube's "made with AI" label applies to the section: its videos are looked up (see AiLabelManager), and hidden or marked
+     * as the list is set (see {@link #isHiddenList} and {@link #isMarkedList}).
+     * @param section one of AiSListFilterData.SECTION_* or -1
+     */
+    public boolean isLabelEnabled(int section) {
+        return isListEnabled(AiSListFilterData.LIST_YOUTUBE_LABEL, section);
+    }
+
+    /**
+     * Remember the channel of a hidden video for the Blocked AI Channels section.
+     * Not for a video hidden by YouTube's label alone: one labelled video doesn't make its channel an AI channel.
      */
     public void onHidden(Video video) {
         if (video == null || video.channelHandle == null) {
@@ -336,7 +366,8 @@ public class AiSListManager implements OnDataChange {
     }
 
     /**
-     * Any list is enabled for the section
+     * Any list of AiSList is enabled for the section: the channels of its cards are looked up.
+     * YouTube's label has its own (see {@link #isLabelEnabled}).
      */
     public boolean isSectionEnabled(int section) {
         return isListEnabled(AiSListFilterData.LIST_BLOCKLIST, section) || isListEnabled(AiSListFilterData.LIST_WARNLIST, section);
@@ -351,8 +382,13 @@ public class AiSListManager implements OnDataChange {
             return false;
         }
 
-        return (isListEnabled(AiSListFilterData.LIST_BLOCKLIST, section) && !isMarkedEverywhere(AiSListFilterData.LIST_BLOCKLIST))
-                || (isListEnabled(AiSListFilterData.LIST_WARNLIST, section) && !isMarkedEverywhere(AiSListFilterData.LIST_WARNLIST));
+        for (int list = 0; list < AiSListFilterData.LIST_COUNT; list++) {
+            if (isListEnabled(list, section) && !isMarkedEverywhere(list)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -461,11 +497,22 @@ public class AiSListManager implements OnDataChange {
     }
 
     /**
-     * Looks up the handles of the channel names not known yet, a few at a time, before the cards are shown
+     * Looks up the handles of the channel names not known yet, a few at a time, for the cards of a page
      * (see HiddenVideoResolver). Completes once every lookup is done, the failed ones too.
      * @param videoIdByKey the key of the handle cache (see {@link #getLookupKey}) -> a video of the channel
      */
     public Observable<Boolean> resolveHandles(Map<String, String> videoIdByKey) {
+        return lookUpHandles(videoIdByKey)
+                .toList()
+                .map(keys -> true)
+                .toObservable();
+    }
+
+    /**
+     * As {@link #resolveHandles}, telling each key as its lookup ends, the failed ones too. Disposed, the lookups running go on and
+     * the ones not started don't: called again, it goes on with them.
+     */
+    Observable<String> lookUpHandles(Map<String, String> videoIdByKey) {
         Map<String, String> unknown = new LinkedHashMap<>();
 
         for (Map.Entry<String, String> entry : videoIdByKey.entrySet()) {
@@ -475,31 +522,51 @@ public class AiSListManager implements OnDataChange {
         }
 
         if (unknown.isEmpty()) {
-            return Observable.just(true);
+            return Observable.empty();
         }
 
         startBatchLookup(unknown);
 
-        List<Observable<Map<String, String>>> lookups = new ArrayList<>();
+        List<Observable<String>> lookups = new ArrayList<>();
 
         for (Map.Entry<String, String> entry : unknown.entrySet()) {
-            lookups.add(getHandleLookup(entry.getKey(), entry.getValue()));
+            lookups.add(getHandleLookup(entry.getKey(), entry.getValue()).map(handles -> entry.getKey()));
         }
 
         return Observable.fromIterable(lookups)
-                .flatMap(lookup -> lookup, MAX_PARALLEL_LOOKUPS)
-                .toList()
-                .map(handles -> true)
-                .toObservable();
+                .flatMap(lookup -> lookup, MAX_PARALLEL_LOOKUPS);
     }
 
     /**
-     * With the user's own Data API key, the channel names not being looked up already get one lookup together:
+     * A channel found for the key is on a list of AiSList, whatever the sections the list applies to: its cards may be marked or hidden
+     * @param key the key of the handle cache (see {@link #getLookupKey})
+     */
+    boolean isListed(String key) {
+        Map<String, String> handles = mHandlesByAuthor.get(key);
+
+        if (handles == null) {
+            return false;
+        }
+
+        for (String handle : handles.keySet()) {
+            String listKey = handle.toLowerCase(Locale.ROOT);
+
+            if (mBlocklist.contains(listKey) || mWarnlist.contains(listKey)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * With the user's own Data API key, the channel names not known nor being looked up already get one lookup together:
      * two requests for 50 of them, rather than a watch-next request each (about a second on a Shield).
-     * The ones it doesn't tell get their watch-next request after it (see {@link #getBatchHandles}).
+     * The ones it doesn't tell get their watch-next request after it (see {@link #getBatchHandles}).<br/>
+     * It's sent with the first of them that's looked up (see {@link #resolveHandles}).
      * @param videoIdByKey the key of the handle cache -> a video of the channel
      */
-    private void startBatchLookup(Map<String, String> videoIdByKey) {
+    void startBatchLookup(Map<String, String> videoIdByKey) {
         BatchHandleLookup batchLookup = mBatchHandleLookup;
 
         if (batchLookup == null || !VideoCategoryManager.isAvailable()) {
@@ -509,7 +576,7 @@ public class AiSListManager implements OnDataChange {
         Map<String, String> batched = new LinkedHashMap<>();
 
         for (Map.Entry<String, String> entry : videoIdByKey.entrySet()) {
-            if (!mRunningLookups.containsKey(entry.getKey())) {
+            if (!mHandlesByAuthor.containsKey(entry.getKey()) && !mRunningLookups.containsKey(entry.getKey())) {
                 batched.put(entry.getKey(), entry.getValue());
             }
         }
@@ -792,9 +859,11 @@ public class AiSListManager implements OnDataChange {
     }
 
     /**
-     * @return the enabled list that contains the channel (the blocklist first) or -1
+     * @param handle channel handle with the leading "@" or null
+     * @param section one of AiSListFilterData.SECTION_* or -1
+     * @return the enabled list of AiSList that contains the channel (the blocklist first) or -1
      */
-    private int getListedIn(String handle, int section) {
+    public int getListedIn(String handle, int section) {
         if (handle == null || section == -1) {
             return -1;
         }
@@ -898,7 +967,7 @@ public class AiSListManager implements OnDataChange {
     }
 
     /**
-     * Completes once the first download ended (see HiddenVideoResolver), right away after that
+     * Completes once the first download ended (see AiSListLookups), right away after that
      */
     public Observable<Boolean> awaitLists() {
         return mFirstLoadEnded.take(1);
@@ -932,6 +1001,13 @@ public class AiSListManager implements OnDataChange {
         mUpdatedTimeMs = System.currentTimeMillis();
         mLastCheckMs = mUpdatedTimeMs;
         mFirstLoadEnded.onNext(true);
+    }
+
+    /**
+     * As at the first start, until setListsForTesting
+     */
+    void setListsPendingForTesting() {
+        mFirstLoadEnded = BehaviorSubject.create();
     }
 
     private void applyData(AiSListData data) {

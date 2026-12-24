@@ -93,6 +93,9 @@ public class TitleHelper {
         } else {
             TransitionHelper.runTransition(mSceneWithoutTitle, mTitleUpTransition);
         }
+        // MOD: TransitionManager ignores the second scene of a frame, e.g. the title shown and hidden in one layout, of a grid that lost its
+        // items: it stayed over the grid for good, as BrandedSupportFragment took it for hidden. Else the scene has set it already.
+        mTitleView.setVisibility(show ? View.VISIBLE : View.INVISIBLE);
     }
 
     /**

@@ -34,6 +34,7 @@ import androidx.preference.DialogPreference;
 import androidx.preference.ListPreference;
 import androidx.preference.MultiSelectListPreference;
 import androidx.recyclerview.widget.RecyclerView;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.BusyState;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.tv.R;
@@ -71,6 +72,7 @@ public class LeanbackListPreferenceDialogFragment extends LeanbackPreferenceDial
     private static final int VIEW_TYPE_NOTE = 4;
     private static final int VIEW_TYPE_SEPARATOR = 5;
     private static final int VIEW_TYPE_LABEL = 6;
+    private static final int VIEW_TYPE_RADIO_BUSY = 7; // MOD: see RadioListPreference#setBusyState
     private boolean mMulti;
     protected CharSequence[] mEntries;
     protected CharSequence[] mEntryValues;
@@ -83,6 +85,10 @@ public class LeanbackListPreferenceDialogFragment extends LeanbackPreferenceDial
     private int mDialogLayoutRes;
     protected Set<String> mInitialSelections;
     protected String mInitialSelection;
+    /**
+     * MOD: the value of the row focused when the list opens (e.g. a setting the settings search opens), null for the first
+     */
+    private String mFocusedValue;
 
     public static LeanbackListPreferenceDialogFragment newInstanceSingle(String key) {
         final Bundle args = new Bundle(1);
@@ -183,6 +189,13 @@ public class LeanbackListPreferenceDialogFragment extends LeanbackPreferenceDial
         verticalGridView.setAdapter(onCreateAdapter());
         verticalGridView.requestFocus();
 
+        // MOD: a row focused (see setFocusedValue)
+        int focused = findPosition(mFocusedValue);
+
+        if (focused >= 0) {
+            verticalGridView.setSelectedPosition(focused);
+        }
+
         final CharSequence title = mDialogTitle;
         if (!TextUtils.isEmpty(title)) {
             final TextView titleView = (TextView) view.findViewById(androidx.leanback.preference.R.id.decor_title);
@@ -248,12 +261,59 @@ public class LeanbackListPreferenceDialogFragment extends LeanbackPreferenceDial
         }
     }
 
+    /**
+     * MOD: the preference's values changed under the list shown (see AppPreferenceManager#refreshStates): its checks take them,
+     * in place, the focus where it is
+     */
+    public void refreshSelections() {
+        View view = getView();
+        VerticalGridView list = view != null ? (VerticalGridView) view.findViewById(android.R.id.list) : null;
+        RecyclerView.Adapter<?> adapter = list != null ? list.getAdapter() : null;
+        DialogPreference preference = getPreference();
+
+        if (adapter instanceof AdapterMulti && preference instanceof MultiSelectListPreference) {
+            ((AdapterMulti) adapter).setSelections(((MultiSelectListPreference) preference).getValues());
+        } else if (adapter instanceof AdapterSingle && preference instanceof ListPreference) {
+            ((AdapterSingle) adapter).setSelectedValue(((ListPreference) preference).getValue());
+        }
+    }
+
+    /**
+     * MOD: the row of this value has the focus when the list opens
+     */
+    public void setFocusedValue(@Nullable String value) {
+        mFocusedValue = value;
+    }
+
+    /**
+     * MOD: the row whose value it is, -1 when none is
+     */
+    protected int findPosition(@Nullable String value) {
+        if (value == null || mEntryValues == null) {
+            return -1;
+        }
+
+        for (int i = 0; i < mEntryValues.length; i++) {
+            if (value.contentEquals(mEntryValues[i])) {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+
     public class AdapterSingle extends RecyclerView.Adapter<ViewHolder>
             implements ViewHolder.OnItemClickListener {
 
         private final CharSequence[] mEntries;
         private final CharSequence[] mEntryValues;
         protected CharSequence mSelectedValue;
+        /**
+         * MOD: the spinners of the rows with a state (see RadioListPreference#setBusyState) are shown or hidden in place as their
+         * work starts and ends, the rows not bound again (which would fade them out and in). Held here: the states hold it weakly.
+         */
+        private final Runnable mOnBusyChange = this::showBusy;
+        private RecyclerView mRecyclerView;
 
         public AdapterSingle(CharSequence[] entries, CharSequence[] entryValues,
                 CharSequence selectedValue) {
@@ -262,20 +322,133 @@ public class LeanbackListPreferenceDialogFragment extends LeanbackPreferenceDial
             mSelectedValue = selectedValue;
         }
 
+        @Override
+        public void onAttachedToRecyclerView(@NonNull RecyclerView recyclerView) {
+            super.onAttachedToRecyclerView(recyclerView);
+            mRecyclerView = recyclerView;
+        }
+
+        @Override
+        public void onDetachedFromRecyclerView(@NonNull RecyclerView recyclerView) {
+            super.onDetachedFromRecyclerView(recyclerView);
+            mRecyclerView = null;
+        }
+
+        /**
+         * MOD: see refreshSelections
+         */
+        void setSelectedValue(CharSequence value) {
+            mSelectedValue = value;
+            notifyItemRangeChanged(0, getItemCount());
+        }
+
         @NonNull
         @Override
         public ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
             final LayoutInflater inflater = LayoutInflater.from(parent.getContext());
-            final View view = inflater.inflate(androidx.leanback.preference.R.layout.leanback_list_preference_item_single,
-                    parent, false);
+            // MOD: note, label and separator rows (see RadioListPreference). A label and a separator are a checked list's rows: the
+            // same on the screen in either list.
+            final int layoutResId;
+            switch (viewType) {
+                case VIEW_TYPE_NOTE:
+                    layoutResId = R.layout.dialog_list_preference_item_radio_note;
+                    break;
+                case VIEW_TYPE_LABEL:
+                    layoutResId = R.layout.dialog_list_preference_item_label;
+                    break;
+                case VIEW_TYPE_SEPARATOR:
+                    layoutResId = R.layout.dialog_list_preference_item_separator;
+                    break;
+                case VIEW_TYPE_RADIO_BUSY:
+                    layoutResId = R.layout.dialog_list_preference_item_radio_busy;
+                    break;
+                default:
+                    layoutResId = androidx.leanback.preference.R.layout.leanback_list_preference_item_single;
+                    break;
+            }
+            final View view = inflater.inflate(layoutResId, parent, false);
             return new ViewHolder(view, this);
         }
 
         @Override
+        public int getItemViewType(int position) {
+            if (isNote(position)) {
+                return VIEW_TYPE_NOTE;
+            }
+
+            if (isLabel(position)) {
+                return VIEW_TYPE_LABEL;
+            }
+
+            if (isSeparator(position)) {
+                return VIEW_TYPE_SEPARATOR;
+            }
+
+            return getBusyState(position) != null ? VIEW_TYPE_RADIO_BUSY : VIEW_TYPE_RADIO;
+        }
+
+        @Override
         public void onBindViewHolder(ViewHolder holder, int position) {
+            // MOD: a separator is only a line, a label only a title: neither has a radio button
+            if (isSeparator(position)) {
+                return;
+            }
+
+            if (isLabel(position)) {
+                holder.getTitleView().setText(mEntries[position]);
+                return;
+            }
+
             holder.getWidgetView().setChecked(mEntryValues[position].equals(mSelectedValue));
             holder.getTitleView().setText(mEntries[position]);
             holder.itemView.setAlpha(isDisabled(position) ? DISABLED_ALPHA : 1f);
+
+            BusyState busyState = getBusyState(position);
+
+            if (busyState != null) {
+                busyState.addListener(mOnBusyChange);
+                showBusy(holder.itemView, busyState);
+            }
+        }
+
+        /**
+         * MOD: the spinner of the entry, null for none (see RadioListPreference#setBusyState)
+         */
+        @Nullable
+        protected BusyState getBusyState(int position) {
+            final DialogPreference preference = getPreference();
+
+            return preference instanceof RadioListPreference ? ((RadioListPreference) preference).getBusyState(mEntryValues[position].toString())
+                    : null;
+        }
+
+        /**
+         * MOD: the rows shown take the states of their work, in place
+         */
+        private void showBusy() {
+            RecyclerView list = mRecyclerView;
+
+            if (list == null) {
+                return;
+            }
+
+            for (int i = 0; i < list.getChildCount(); i++) {
+                RecyclerView.ViewHolder holder = list.getChildViewHolder(list.getChildAt(i));
+                int position = holder.getAdapterPosition();
+                BusyState busyState = position != RecyclerView.NO_POSITION ? getBusyState(position) : null;
+
+                if (busyState != null) {
+                    showBusy(holder.itemView, busyState);
+                }
+            }
+        }
+
+        private void showBusy(View row, BusyState busyState) {
+            View spinner = row.findViewById(R.id.preference_busy);
+
+            if (spinner != null) {
+                spinner.setVisibility(busyState.isBusy() ? View.VISIBLE : View.INVISIBLE);
+            }
         }
 
         /**
@@ -287,6 +460,35 @@ public class LeanbackListPreferenceDialogFragment extends LeanbackPreferenceDial
             return preference instanceof RadioListPreference && ((RadioListPreference) preference).isDisabled(mEntryValues[position].toString());
         }
 
+        /**
+         * MOD: a line of text, it can't be chosen (see RadioListPreference)
+         */
+        protected boolean isNote(int position) {
+            final DialogPreference preference = getPreference();
+
+            return preference instanceof RadioListPreference && ((RadioListPreference) preference).isNote(mEntryValues[position].toString());
+        }
+
+        /**
+         * MOD: the title of the entries below it, it can't be chosen (see RadioListPreference#setLabel)
+         */
+        protected boolean isLabel(int position) {
+            final DialogPreference preference = getPreference();
+
+            return preference instanceof RadioListPreference
+                    && ((RadioListPreference) preference).isLabel(mEntryValues[position].toString());
+        }
+
+        /**
+         * MOD: a line between entries, it can't be chosen (see RadioListPreference#setSeparator)
+         */
+        protected boolean isSeparator(int position) {
+            final DialogPreference preference = getPreference();
+
+            return preference instanceof RadioListPreference
+                    && ((RadioListPreference) preference).isSeparator(mEntryValues[position].toString());
+        }
+
         @Override
         public int getItemCount() {
             return mEntries.length;
@@ -295,7 +497,7 @@ public class LeanbackListPreferenceDialogFragment extends LeanbackPreferenceDial
         @Override
         public void onItemClick(ViewHolder viewHolder) {
             final int index = viewHolder.getAdapterPosition();
-            if (index == RecyclerView.NO_POSITION || isDisabled(index)) {
+            if (index == RecyclerView.NO_POSITION || isDisabled(index) || isNote(index) || isLabel(index) || isSeparator(index)) {
                 return;
             }
             final CharSequence entry = mEntryValues[index];
@@ -325,6 +527,15 @@ public class LeanbackListPreferenceDialogFragment extends LeanbackPreferenceDial
             mEntries = entries;
             mEntryValues = entryValues;
             mSelections = new HashSet<>(initialSelections);
+        }
+
+        /**
+         * MOD: see refreshSelections
+         */
+        void setSelections(Set<String> selections) {
+            mSelections.clear();
+            mSelections.addAll(selections);
+            notifyItemRangeChanged(0, getItemCount());
         }
 
         @NonNull

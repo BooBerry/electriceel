@@ -37,15 +37,13 @@ public class VideoGroupStreamedTest {
         GlobalPreferences.instance(context);
         mData = StreamedData.instance(context);
         mExclusions = FilterExclusionData.instance(context);
-        mData.setSectionEnabled(MediaGroup.TYPE_HOME, true);
-        mData.setSectionEnabled(MediaGroup.TYPE_GAMING, false);
+        setMode(StreamedData.MODE_MARK);
     }
 
     @After
     public void tearDown() {
         // The defaults
         mData.setMode(StreamedData.MODE_MARK);
-        mData.setSectionEnabled(MediaGroup.TYPE_GAMING, true);
         mExclusions.setExcluded(FilterExclusionData.FILTER_STREAMED, "UCclimbing", "World Climbing", false);
         mExclusions.setExcluded(FilterExclusionData.FILTER_WATCH_LATER, "UCclimbing", "World Climbing", false);
         Utils.sHandler.removeCallbacksAndMessages(null);
@@ -64,7 +62,7 @@ public class VideoGroupStreamedTest {
 
     @Test
     public void streamedIsHiddenOnlyInPickedSections() {
-        mData.setMode(StreamedData.MODE_HIDE);
+        setMode(StreamedData.MODE_HIDE);
 
         VideoGroup home = createGroup(MediaGroup.TYPE_HOME);
         home.add(createStreamed("Channel • 11K views • Streamed live on Oct 6, 2026"));
@@ -84,7 +82,7 @@ public class VideoGroupStreamedTest {
      */
     @Test
     public void streamedIsMarkedInHistoryInHideMode() {
-        mData.setMode(StreamedData.MODE_HIDE);
+        setMode(StreamedData.MODE_HIDE);
 
         VideoGroup history = createGroup(MediaGroup.TYPE_HISTORY);
         history.add(createStreamed("Channel • 11K views • Streamed 7 days ago"));
@@ -94,29 +92,48 @@ public class VideoGroupStreamedTest {
     }
 
     /**
-     * Search and channel pages have no sidebar section: they're picked in the setting as their own sections
+     * Search, channel pages and the player's suggestions have no sidebar section: they're picked in the setting as their own sections
      */
     @Test
-    public void streamedIsMarkedInSearchAndOnChannelPages() {
+    public void streamedIsMarkedInSearchOnChannelPagesAndInSuggestions() {
         VideoGroup search = VideoGroup.from(new ArrayList<>());
         search.setType(MediaGroup.TYPE_SEARCH);
         search.add(createStreamed("Channel • Streamed 2 weeks ago"));
         VideoGroup channel = VideoGroup.from(new ArrayList<>());
         channel.setType(MediaGroup.TYPE_CHANNEL);
         channel.add(createStreamed("Channel • Streamed 2 weeks ago"));
-        // The player's suggestions aren't a section of the setting
-        VideoGroup suggestions = VideoGroup.from(new ArrayList<>());
-        suggestions.setType(MediaGroup.TYPE_SUGGESTIONS);
+        VideoGroup suggestions = createSuggestions();
         suggestions.add(createStreamed("Channel • Streamed 2 weeks ago"));
 
         assertTrue(search.get(0).isStreamedMarked);
         assertTrue(channel.get(0).isStreamedMarked);
+        assertTrue(suggestions.get(0).isStreamedMarked);
+    }
+
+    /**
+     * In the player's suggestions, the videos of the playlist playing (e.g. its playlist, its mix) are left alone, as on a playlist
+     * page: the others are hidden
+     */
+    @Test
+    public void playlistPlayingIsLeftAloneInSuggestions() {
+        setMode(StreamedData.MODE_HIDE);
+
+        Video inPlaylist = createStreamed("Channel • Streamed 2 weeks ago");
+        inPlaylist.playlistId = "PLplaying";
+        VideoGroup suggestions = createSuggestions();
+        suggestions.add(inPlaylist);
+        suggestions.add(createStreamed("Channel • Streamed 3 weeks ago"));
+        suggestions.add(createVideo());
+
+        assertEquals(2, suggestions.getSize());
+        assertEquals(inPlaylist.videoId, suggestions.get(0).videoId);
         assertFalse(suggestions.get(0).isStreamedMarked);
+        assertEquals("video1", suggestions.get(1).videoId);
     }
 
     @Test
     public void showModeLeavesThemAlone() {
-        mData.setMode(StreamedData.MODE_SHOW);
+        setMode(StreamedData.MODE_SHOW);
 
         VideoGroup home = createGroup(MediaGroup.TYPE_HOME);
         home.add(createStreamed("Channel • Streamed 2 weeks ago"));
@@ -146,7 +163,7 @@ public class VideoGroupStreamedTest {
      */
     @Test
     public void liveIsHiddenAndUpcomingIsLeftAlone() {
-        mData.setMode(StreamedData.MODE_HIDE);
+        setMode(StreamedData.MODE_HIDE);
 
         Video upcoming = createStreamed("Channel • Streamed 2 hours ago");
         upcoming.isUpcoming = true;
@@ -166,7 +183,7 @@ public class VideoGroupStreamedTest {
      */
     @Test
     public void liveIsMarkedInHistoryInHideMode() {
-        mData.setMode(StreamedData.MODE_HIDE);
+        setMode(StreamedData.MODE_HIDE);
 
         VideoGroup history = createGroup(MediaGroup.TYPE_HISTORY);
         history.add(createLive("Channel • 1.2K watching"));
@@ -180,8 +197,8 @@ public class VideoGroupStreamedTest {
      */
     @Test
     public void liveSectionIsLeftAlone() {
-        mData.setMode(StreamedData.MODE_HIDE);
-        mData.setSectionEnabled(MediaGroup.TYPE_LIVE, true);
+        setMode(StreamedData.MODE_HIDE);
+        mData.setMode(MediaGroup.TYPE_LIVE, StreamedData.MODE_HIDE);
 
         VideoGroup live = createGroup(MediaGroup.TYPE_LIVE);
         live.add(createLive("Channel • 1.2K watching"));
@@ -198,7 +215,7 @@ public class VideoGroupStreamedTest {
      */
     @Test
     public void streamedOfAnExcludedChannelIsMarkedInHideMode() {
-        mData.setMode(StreamedData.MODE_HIDE);
+        setMode(StreamedData.MODE_HIDE);
         mExclusions.setExcluded(FilterExclusionData.FILTER_STREAMED, "UCclimbing", "World Climbing", true);
 
         Video climbing = createStreamed("World Climbing • 40K views • Streamed 2 days ago");
@@ -215,7 +232,7 @@ public class VideoGroupStreamedTest {
 
     @Test
     public void channelExcludedFromAnotherFilterIsHidden() {
-        mData.setMode(StreamedData.MODE_HIDE);
+        setMode(StreamedData.MODE_HIDE);
         mExclusions.setExcluded(FilterExclusionData.FILTER_WATCH_LATER, "UCclimbing", "World Climbing", true);
 
         Video climbing = createStreamed("World Climbing • 40K views • Streamed 2 days ago");
@@ -239,6 +256,12 @@ public class VideoGroupStreamedTest {
 
     private static VideoGroup createGroup(int type) {
         return VideoGroup.from(new BrowseSection(type, "Section", BrowseSection.TYPE_GRID, 0));
+    }
+
+    private static VideoGroup createSuggestions() {
+        VideoGroup suggestions = VideoGroup.from(new ArrayList<>());
+        suggestions.setType(MediaGroup.TYPE_SUGGESTIONS);
+        return suggestions;
     }
 
     private static int sStreamedCount;
@@ -268,5 +291,13 @@ public class VideoGroupStreamedTest {
         video.author = "Channel";
         video.secondTitle = "Channel • 5K views • 3 weeks ago";
         return video;
+    }
+
+    /**
+     * Every section has the mode, but Gaming: left out of the setting (Show)
+     */
+    private void setMode(int mode) {
+        mData.setMode(mode);
+        mData.setMode(MediaGroup.TYPE_GAMING, StreamedData.MODE_SHOW);
     }
 }

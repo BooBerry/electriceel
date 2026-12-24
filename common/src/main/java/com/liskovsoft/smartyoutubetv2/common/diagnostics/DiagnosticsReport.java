@@ -18,6 +18,7 @@ import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.SubtitleTrack;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.Skins;
+import com.liskovsoft.smartyoutubetv2.common.misc.VideoCategoryManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.DebuggingData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
@@ -27,6 +28,8 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
 import com.liskovsoft.youtubeapi.service.internal.MediaServiceData;
+import com.liskovsoft.youtubeapi.videoinfo.V2.BotChecks;
+import com.liskovsoft.youtubeapi.videoinfo.V2.WarmUps;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -71,14 +74,57 @@ public final class DiagnosticsReport {
     public static JSONObject build(Context context, List<JSONObject> failures, List<JSONObject> videoStarts) {
         MediaServiceManager service = MediaServiceManager.instance();
         List<Account> accounts = service.getAccounts();
+        int vrSignedInAccounts = 0;
 
-        return build(context, service.getSelectedAccount(), accounts != null ? accounts.size() : 0, failures, videoStarts,
-                System.currentTimeMillis());
+        if (accounts != null) {
+            for (Account account : accounts) {
+                vrSignedInAccounts += account.isVrSignedIn() ? 1 : 0;
+            }
+        }
+
+        return build(context, service.getSelectedAccount(), accounts != null ? accounts.size() : 0, vrSignedInAccounts,
+                YouTubeServiceManager.instance().getSignInService().getVrSignInError(), failures, videoStarts, System.currentTimeMillis());
+    }
+
+    /**
+     * With the YouTube Data API requests made with the user's own key, the ones that worked and the ones that didn't. Not on the main
+     * thread.
+     *
+     * @param dataApiCalls as read from their log (see DataApiCallLog#readAll), oldest first
+     */
+    public static JSONObject build(Context context, List<JSONObject> failures, List<JSONObject> videoStarts,
+                                   List<JSONObject> dataApiCalls) {
+        JSONObject result = build(context, failures, videoStarts);
+
+        try {
+            JSONArray callsJson = new JSONArray();
+
+            for (JSONObject call : dataApiCalls) {
+                callsJson.put(call);
+            }
+
+            result.put("dataApiCalls", callsJson);
+        } catch (JSONException | RuntimeException e) {
+            // Sent without them
+        }
+
+        return result;
     }
 
     @VisibleForTesting
     static JSONObject build(Context context, @Nullable Account selectedAccount, int signedInAccounts, List<JSONObject> failures,
                             List<JSONObject> videoStarts, long nowMs) {
+        return build(context, selectedAccount, signedInAccounts, 0, null, failures, videoStarts, nowMs);
+    }
+
+    /**
+     * @param vrSignedInAccounts of the accounts, the ones signed in to the YouTube VR app too (see SignInService#vrSignInObserve)
+     * @param vrSignInError why the VR clients' authorization couldn't be made last, null when it could since (see
+     *                      SignInService#getVrSignInError)
+     */
+    @VisibleForTesting
+    static JSONObject build(Context context, @Nullable Account selectedAccount, int signedInAccounts, int vrSignedInAccounts,
+                            @Nullable String vrSignInError, List<JSONObject> failures, List<JSONObject> videoStarts, long nowMs) {
         Scrubber.update(context);
         DebuggingData debuggingData = DebuggingData.instance(context);
         JSONObject result = new JSONObject();
@@ -114,6 +160,13 @@ public final class DiagnosticsReport {
             JSONObject accountsJson = new JSONObject();
             accountsJson.put("signedIn", signedInAccounts);
             accountsJson.put("active", debuggingData.getAccountNumber(selectedAccount));
+            // The ANDROID_VR clients go with the VR sign-in of the account in use, and aren't asked without it
+            accountsJson.put("vrSignedIn", vrSignedInAccounts);
+            accountsJson.put("activeVrSignedIn", selectedAccount != null && selectedAccount.isVrSignedIn());
+
+            if (vrSignInError != null) {
+                accountsJson.put("vrSignInError", Scrubber.scrub(vrSignInError));
+            }
             app.put("accounts", accountsJson);
             result.put("app", app);
 
@@ -157,7 +210,95 @@ public final class DiagnosticsReport {
             // Sent without them
         }
 
+        try {
+            // This run's warm-ups (see WarmUps), whether a video started or not: how each step ended (the player data ready or not, the
+            // poToken got or none) was told on a start's record only, and a submission sent before any play had nothing of them
+            // (TWPE0NDR, GN82ZFXA, C4PF4VP6)
+            result.put("warmUps", buildWarmUps(android.os.SystemClock.elapsedRealtime()));
+        } catch (JSONException | RuntimeException e) {
+            // Sent without them
+        }
+
+        try {
+            // The bot checks that set clients aside (see BotChecks): a start on another client said only "TV at the bot check 2 s ago"
+            result.put("botChecks", buildBotChecks(android.os.SystemClock.elapsedRealtime(), debuggingData.isVideoIdsIncluded()));
+        } catch (JSONException | RuntimeException e) {
+            // Sent without them
+        }
+
         return result;
+    }
+
+    /**
+     * [{"agoMs", "client", "playedOn", "videoId" (when video ids are included), "status", "reason"}], the oldest first (see
+     * BotChecks#snapshot)
+     *
+     * @param nowMs elapsed realtime, as the checks' times are
+     */
+    @VisibleForTesting
+    static JSONArray buildBotChecks(long nowMs, boolean includeVideoIds) throws JSONException {
+        JSONArray checks = new JSONArray();
+
+        for (BotChecks.Check check : BotChecks.snapshot()) {
+            JSONObject item = new JSONObject();
+            item.put("agoMs", Math.max(0, nowMs - check.atMs));
+            item.put("client", check.client);
+            item.put("playedOn", check.playedOn);
+
+            if (includeVideoIds && check.videoId != null) {
+                item.put("videoId", check.videoId);
+            }
+
+            if (check.status != null) {
+                item.put("status", check.status);
+            }
+
+            if (check.reason != null) {
+                item.put("reason", Scrubber.scrub(check.reason));
+            }
+
+            checks.put(item);
+        }
+
+        return checks;
+    }
+
+    /**
+     * [{"agoMs", "ms" (null while it runs), "steps": [{"name", "ms", "result", "detail"}]}], the oldest first (see WarmUps#snapshot)
+     *
+     * @param nowMs elapsed realtime, as the warm-ups' times are
+     */
+    @VisibleForTesting
+    static JSONArray buildWarmUps(long nowMs) throws JSONException {
+        JSONArray runs = new JSONArray();
+
+        for (WarmUps.Run run : WarmUps.snapshot()) {
+            JSONObject item = new JSONObject();
+            item.put("agoMs", Math.max(0, nowMs - run.startMs));
+            item.put("ms", run.isOpen() ? JSONObject.NULL : run.endMs - run.startMs);
+            JSONArray steps = new JSONArray();
+
+            for (WarmUps.Step step : run.steps) {
+                JSONObject stepJson = new JSONObject();
+                stepJson.put("name", step.name);
+                stepJson.put("ms", step.isOpen() ? JSONObject.NULL : step.endMs - step.startMs);
+
+                if (step.result != null) {
+                    stepJson.put("result", step.result);
+                }
+
+                if (step.detail != null) {
+                    stepJson.put("detail", step.detail);
+                }
+
+                steps.put(stepJson);
+            }
+
+            item.put("steps", steps);
+            runs.put(item);
+        }
+
+        return runs;
     }
 
     /**
@@ -328,7 +469,12 @@ public final class DiagnosticsReport {
         video.put("sonyFrameDropFix", tweaksData.isSonyFrameDropFixEnabled());
         video.put("highBitrateFormats", tweaksData.isHighBitrateFormatsEnabled());
         video.put("altPresets", tweaksData.isAltPresetsEnabled());
+        // On, the formats the device's decoders don't declare are shown and picked too (see Utils#isFormatSupported). HYWXH932's AV1
+        // preset on a box with no AV1 decoder could only be told unlocked from the preset itself.
+        video.put("allFormatsUnlocked", tweaksData.isAllFormatsUnlocked());
         video.put("bufferType", getBufferTypeName(playerData.getVideoBufferType()));
+        // The lowest quality the app's lowerings go to, e.g. 720 (see PlayerData#getMinVideoHeight)
+        video.put("minResolution", playerData.getMinVideoHeight());
         // On, a live stream plays from the end of its window, not 15 s behind it (see LiveEdge): the live starts of 2M1DY5CD and
         // MD8RQZM2, sent to the end again and again, were taken for ones placed 15 s behind it
         video.put("bufferOnStreamsDisabled", tweaksData.isBufferOnStreamsDisabled());
@@ -336,7 +482,8 @@ public final class DiagnosticsReport {
         // The format asked for, as a failure's formats say it (see FormatAttempts#toJson), and whether it's the device's default rather
         // than the user's pick: 1080p on a 720p screen over a slow link (NVHZS7YS) and AV1 on a software decoder (XF9KYTK1) said neither
         FormatItem videoFormat = playerData.getFormat(FormatItem.TYPE_VIDEO);
-        video.put("requestedFormat", describeRequested(PlayerFailure.describeVideo(videoFormat)));
+        // Off with audio only, as the audio's with the sound off
+        video.put("requestedFormat", playerData.isVideoOff() ? "off" : describeRequested(PlayerFailure.describeVideo(videoFormat)));
         video.put("requestedFormatDefault", videoFormat != null && videoFormat.equals(playerData.getDefaultVideoFormat()));
         settings.put("video", video);
 
@@ -361,15 +508,33 @@ public final class DiagnosticsReport {
         autoFrameRate.put("fpsCorrection", playerData.isAfrFpsCorrectionEnabled());
         autoFrameRate.put("resolutionSwitch", playerData.isAfrResSwitchEnabled());
         autoFrameRate.put("pauseMs", playerData.getAfrPauseMs());
+        // What may skip the AFR for a video, or keep the display's mode after it: a report of no switch reads as the AFR on otherwise
+        autoFrameRate.put("pauseAuto", playerData.getAfrPauseMs() == PlayerData.AFR_PAUSE_AUTO);
+        autoFrameRate.put("doubleRefreshRate", playerData.isDoubleRefreshRateEnabled());
+        autoFrameRate.put("skip24", playerData.isSkip24RateEnabled());
+        autoFrameRate.put("skipShorts", playerData.isSkipShortsEnabled());
+        autoFrameRate.put("skipFrameRates", new JSONArray(playerData.getAfrSkipFrameRates()));
+        autoFrameRate.put("skipRefreshRates", new JSONArray(playerData.getAfrSkipRefreshRates()));
+        autoFrameRate.put("keepMode", playerData.isAfrKeepModeEnabled());
+        autoFrameRate.put("keepModeMinRate", playerData.getAfrKeepModeMinRate());
         settings.put("autoFrameRate", autoFrameRate);
 
         settings.put("subtitles", buildSubtitleSettings(playerData));
         settings.put("playbackMode", getPlaybackModeName(playerData.getPlaybackMode()));
+        // What the player does when it goes behind another screen: picture-in-picture's state changes reached a destroyed activity in
+        // Android 14's framework crashes (MZX5291X #94, #128, #143, #145), and the settings didn't say whether it was set
+        settings.put("backgroundMode", getBackgroundModeName(playerData.getBackgroundMode()));
         // The player has an active media session (off with Disable playback notifications): what tells it to pause from outside
         // the app, e.g. HDMI-CEC or a Bluetooth device (QYZPW0FN: six pauses came through it)
         settings.put("mediaSession", !tweaksData.isPlaybackNotificationsDisabled());
         settings.put("youtubeClientsOrder", new JSONArray(serviceData.getClientOrder()));
         settings.put("currentClient", YouTubeServiceManager.getCurrentClientName());
+        // On, a live stream's formats are asked of the clients for DASH first (see MediaServiceData#isLiveDashPreferred): its start's
+        // client and protocol can't be told from the order otherwise
+        settings.put("liveDashPreferred", serviceData.isLiveDashPreferred());
+        // The user's own YouTube Data API key is set (see VideoCategoryManager#isAvailable): whether one is, never the key. The 591
+        // submissions analyzed by 2026-12-15 couldn't say how many users had one: its lookups aren't recorded anywhere else
+        settings.put("dataApiKey", VideoCategoryManager.isAvailable());
 
         // The skin and its card previews: a preview opens the focused card's video, its fetch holds the fetches' lock like a video
         // opened (CGHFJ3BZ: a start waited behind the fetch of a video no start was recorded for)
@@ -452,6 +617,8 @@ public final class DiagnosticsReport {
         result.put("avcOverVp9", tweaksData.isAvcOverVp9Preferred());
         result.put("highBitrateFormats", tweaksData.isHighBitrateFormatsEnabled());
         result.put("bufferType", getBufferTypeName(playerData.getVideoBufferType()));
+        // The lowest quality a lower_quality of the failure could go to (see PlayerData#getMinVideoHeight)
+        result.put("minResolution", playerData.getMinVideoHeight());
         result.put("autoFrameRate", playerData.isAfrEnabled());
         result.put("audioDelayMs", playerData.isAudioDelayEnabled() ? playerData.getAudioDelayMs() : 0);
         result.put("audioTimeStretching", tweaksData.isAudioTimeStretchingEnabled());
@@ -461,6 +628,24 @@ public final class DiagnosticsReport {
         result.put("speed", Double.parseDouble(Float.toString(PlaybackSpeed.get())));
 
         return result;
+    }
+
+    /**
+     * E.g. pip (see PlayerConstants#BACKGROUND_MODE_PIP)
+     */
+    private static String getBackgroundModeName(int mode) {
+        switch (mode) {
+            case PlayerConstants.BACKGROUND_MODE_SOUND:
+                return "sound";
+            case PlayerConstants.BACKGROUND_MODE_PIP:
+                return "pip";
+            case PlayerConstants.BACKGROUND_MODE_PLAY_BEHIND:
+                return "play_behind";
+            case PlayerConstants.BACKGROUND_MODE_DEFAULT:
+                return "off";
+            default:
+                return "mode_" + mode;
+        }
     }
 
     /**
@@ -506,6 +691,8 @@ public final class DiagnosticsReport {
                 return "modern";
             case MainUIData.SKIN_HYBRID:
                 return "hybrid";
+            case MainUIData.SKIN_HYBRID_CLASSIC_PLAYER:
+                return "hybrid-classic-player";
             default:
                 return "classic";
         }

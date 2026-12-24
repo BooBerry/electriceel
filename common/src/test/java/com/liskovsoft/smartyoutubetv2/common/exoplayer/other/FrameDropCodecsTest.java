@@ -75,6 +75,25 @@ public class FrameDropCodecsTest {
         assertTrue(old.getAll().isEmpty());
     }
 
+    /**
+     * What the apps before kept counted the drops of a device that held too: a start's burst at a 0.5-1.1 s main-thread hold put VP9
+     * and AVC 720p60 here (A82ZMX0Z #9-#12, #15). It's cleared once, not read; what's kept since is read in the next run.
+     */
+    @Test
+    public void theKindsKeptWithTheDropsOfADeviceThatHeldAreClearedOnce() {
+        SharedPreferences old = getContext().getSharedPreferences("frame_drop_rates", Context.MODE_PRIVATE);
+        old.edit().putString(AV1_1080P50, "1YKvmLD3QW4:" + mNow[0] + ",g1T4NT2f_dA:" + mNow[0]).commit();
+
+        assertFalse(FrameDropCodecs.hasDropped(getContext(), AV1_1080P50));
+        assertTrue(old.getAll().isEmpty());
+
+        FrameDropCodecs.add(getContext(), AV1_1080P50, "1YKvmLD3QW4");
+        // Another run of the app
+        FrameDropCodecs.resetForTesting();
+
+        assertTrue(FrameDropCodecs.hasDropped(getContext(), AV1_1080P50));
+    }
+
     @Test
     public void eachVideoCountsOnce() {
         assertEquals(1, FrameDropCodecs.add(getContext(), AV1_1080P50, "1YKvmLD3QW4"));
@@ -82,6 +101,42 @@ public class FrameDropCodecsTest {
         assertEquals(2, FrameDropCodecs.add(getContext(), AV1_1080P50, "g1T4NT2f_dA"));
         assertTrue(FrameDropCodecs.hasDropped(getContext(), AV1_1080P50));
         assertFalse(FrameDropCodecs.hasDropped(getContext(), FrameDropCodecs.kindOf("vp9", 1080, 50, 1)));
+    }
+
+    /**
+     * FBHSKBXY #1: VP9 720p dropped at 2.05x, then at 2.15x its kind had no history. A decoder that drops at a rate drops at higher ones,
+     * not at lower ones (27XPFNZC: none at 1x).
+     */
+    @Test
+    public void dropsAtARateCountAtHigherRates() {
+        FrameDropCodecs.add(getContext(), FrameDropCodecs.kindOf("vp9", 720, 30, 2.05f), "NBePim5sHNQ");
+
+        assertEquals(1, FrameDropCodecs.count(getContext(), FrameDropCodecs.kindOf("vp9", 720, 30, 2.15f)));
+        assertEquals(0, FrameDropCodecs.count(getContext(), FrameDropCodecs.kindOf("vp9", 720, 30, 1)));
+        assertEquals(0, FrameDropCodecs.count(getContext(), FrameDropCodecs.kindOf("avc", 720, 30, 2.15f)));
+        // A bigger size of the codec at a rate no lower drops too (see dropsAtARateCountAtBiggerSizesOfTheCodec)
+        assertEquals(1, FrameDropCodecs.count(getContext(), FrameDropCodecs.kindOf("vp9", 1080, 30, 2.15f)));
+        assertEquals(0, FrameDropCodecs.count(getContext(), FrameDropCodecs.kindOf("vp9", 480, 30, 2.15f)));
+        // The same video at both counts once
+        assertEquals(1, FrameDropCodecs.add(getContext(), FrameDropCodecs.kindOf("vp9", 720, 30, 2.15f), "NBePim5sHNQ"));
+        assertEquals(2, FrameDropCodecs.add(getContext(), FrameDropCodecs.kindOf("vp9", 720, 30, 2.15f), "djYK6lMheNs"));
+    }
+
+    /**
+     * QERERR7C: AV1 720p dropped at 2x ("av1 720p120"), and the next run went straight to AV1 1440p at 2x ("av1 1440p120", no history).
+     * A bigger size of the codec doesn't keep up at a rate a smaller one dropped at; a smaller size may, and another codec is its own.
+     */
+    @Test
+    public void dropsAtARateCountAtBiggerSizesOfTheCodec() {
+        FrameDropCodecs.add(getContext(), FrameDropCodecs.kindOf("av1", 720, 60, 2), "A0pu-h9qjDc");
+
+        assertEquals(1, FrameDropCodecs.count(getContext(), FrameDropCodecs.kindOf("av1", 1440, 60, 2)));
+        assertEquals(1, FrameDropCodecs.count(getContext(), FrameDropCodecs.kindOf("av1", 2160, 60, 2.5f)));
+        assertEquals(0, FrameDropCodecs.count(getContext(), FrameDropCodecs.kindOf("av1", 480, 60, 2)));
+        assertEquals(0, FrameDropCodecs.count(getContext(), FrameDropCodecs.kindOf("av1", 1440, 60, 1)));
+        assertEquals(0, FrameDropCodecs.count(getContext(), FrameDropCodecs.kindOf("vp9", 1440, 60, 2)));
+        assertTrue(FrameDropCodecs.hasVideo(getContext(), FrameDropCodecs.kindOf("av1", 1440, 60, 2), "A0pu-h9qjDc"));
+        assertFalse(FrameDropCodecs.hasVideo(getContext(), FrameDropCodecs.kindOf("av1", 1440, 60, 2), "TIJtak4XU94"));
     }
 
     /**

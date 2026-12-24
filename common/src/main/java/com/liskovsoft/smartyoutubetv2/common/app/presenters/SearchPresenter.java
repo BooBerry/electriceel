@@ -25,6 +25,8 @@ import com.liskovsoft.smartyoutubetv2.common.misc.HiddenVideoResolver;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AccountsData;
 import com.liskovsoft.smartyoutubetv2.common.utils.AppDialogUtil;
+import com.liskovsoft.smartyoutubetv2.common.utils.SimpleEditDialog;
+import io.reactivex.disposables.CompositeDisposable;
 import io.reactivex.disposables.Disposable;
 
 import java.util.ArrayList;
@@ -48,10 +50,22 @@ public class SearchPresenter extends BasePresenter<SearchView> implements VideoG
     private int mFeatureOptions;
     private int mSortingOptions;
     private Video mCurrentVideo;
+    // What AiSList still looks up for the results shown (see HiddenVideoResolver.resolveGroups)
+    private final CompositeDisposable mLateLookups = new CompositeDisposable();
 
     private SearchPresenter(Context context) {
         super(context);
         mBrowseProcessor = new BrowseProcessorManager(getContext(), this::syncItem);
+    }
+
+    /**
+     * The cards shown again get their DeArrow and unlocalized titles too: the ones that have them aren't asked again
+     */
+    @Override
+    public void onFiltersApplied(List<VideoGroup> groups) {
+        for (VideoGroup group : groups) {
+            mBrowseProcessor.process(group);
+        }
     }
 
     public static SearchPresenter instance(Context context) {
@@ -84,6 +98,7 @@ public class SearchPresenter extends BasePresenter<SearchView> implements VideoG
     public void onViewDestroyed() {
         super.onViewDestroyed();
         disposeActions();
+        mLateLookups.clear();
     }
 
     @Override
@@ -134,10 +149,28 @@ public class SearchPresenter extends BasePresenter<SearchView> implements VideoG
 
         AppDialogPresenter settingsPresenter = AppDialogPresenter.instance(getContext());
 
+        appendEditSearchTagButton(settingsPresenter, item);
         appendRemoveSearchTagButton(settingsPresenter, item);
         appendClearSearchHistoryButton(settingsPresenter);
 
         settingsPresenter.showDialog(getContext().getString(R.string.settings_search));
+    }
+
+    /**
+     * The entry stays as it is: the edited text is searched as a tap on an entry searches, so it's added to the history as a new
+     * search
+     */
+    private void appendEditSearchTagButton(AppDialogPresenter settingsPresenter, Tag item) {
+        settingsPresenter.appendSingleButton(UiOptionItem.from(getContext().getString(R.string.edit_search), option -> {
+            settingsPresenter.closeDialog();
+            SimpleEditDialog.showSearch(getContext(), getContext().getString(R.string.edit_search), item.tag, searchText -> {
+                if (getView() != null) {
+                    getView().startSearch(searchText);
+                }
+
+                return true;
+            });
+        }));
     }
 
     private void appendRemoveSearchTagButton(AppDialogPresenter settingsPresenter, Tag item) {
@@ -183,6 +216,8 @@ public class SearchPresenter extends BasePresenter<SearchView> implements VideoG
         Log.d(TAG, "Start search for '%s'", searchText);
 
         disposeActions();
+        // Not with the actions: they end with the results still shown too (e.g. the search field focused)
+        mLateLookups.clear();
         getView().showProgressBar(true);
 
         ContentService contentService = getContentService();
@@ -190,7 +225,7 @@ public class SearchPresenter extends BasePresenter<SearchView> implements VideoG
         getView().clearSearch();
 
         mLoadAction = HiddenVideoResolver.resolveGroups(getContext(), contentService.getSearchObserve(searchText,
-                mUploadDateOptions | mDurationOptions | mTypeOptions | mFeatureOptions | mSortingOptions), null)
+                mUploadDateOptions | mDurationOptions | mTypeOptions | mFeatureOptions | mSortingOptions), null, mLateLookups)
                 .subscribe(
                         mediaGroups -> {
                             Log.d(TAG, "Receiving results for '%s'", searchText);
@@ -238,7 +273,8 @@ public class SearchPresenter extends BasePresenter<SearchView> implements VideoG
 
         ContentService contentService = getContentService();
 
-        Disposable action = HiddenVideoResolver.resolveGroup(getContext(), contentService.continueGroupObserve(mediaGroup), group.getSection())
+        Disposable action = HiddenVideoResolver.resolveGroup(getContext(), contentService.continueGroupObserve(mediaGroup), group.getSection(),
+                        mLateLookups)
                 .subscribe(
                         continueMediaGroup -> {
                             VideoGroup newGroup = VideoGroup.from(group, continueMediaGroup);

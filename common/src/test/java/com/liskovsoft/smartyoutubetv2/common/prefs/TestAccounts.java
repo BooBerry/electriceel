@@ -22,6 +22,16 @@ final class TestAccounts {
         prefs.setData(SECOND.getName() + "_" + key, "");
     }
 
+    /**
+     * Every setting of the profiles the tests use, as before their first start: a profile picked is new (see
+     * AppPrefs.isNewProfile), whatever another test saved
+     */
+    static void clearProfiles(AppPrefs prefs) {
+        for (String key : AppPrefs.getProfileKeys()) {
+            clearSaved(prefs, key);
+        }
+    }
+
     static Account named(String name) {
         return withProfile(name, null, name.replace(" ", "_"), null);
     }

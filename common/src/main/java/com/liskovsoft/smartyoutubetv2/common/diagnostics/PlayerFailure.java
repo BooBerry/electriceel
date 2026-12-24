@@ -3,12 +3,14 @@ package com.liskovsoft.smartyoutubetv2.common.diagnostics;
 import android.content.Context;
 
 import androidx.annotation.Nullable;
+import androidx.annotation.VisibleForTesting;
 
 import com.google.android.exoplayer2.Format;
 import com.liskovsoft.smartyoutubetv2.common.BuildConfig;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.listener.PlayerEventListener;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.TrackSelectorUtil;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
@@ -84,6 +86,13 @@ public final class PlayerFailure {
     private JSONObject mPlayability;
     private JSONObject mHttp;
     private Integer mHttpCode;
+    // Of a text track's failure, which subtitle file (see #http): part of its signature
+    @Nullable
+    private String mHttpSubtitles;
+    /**
+     * Its HTTP failure was a text track's (see #http)
+     */
+    private boolean mIsHttpText;
     private String mEngineSelected;
     private String mEngineEffective;
     private String mClient;
@@ -126,10 +135,27 @@ public final class PlayerFailure {
      * With the network engine chosen and the one in use
      */
     public static PlayerFailure create(Context context, String kind) {
-        PlayerFailure failure = new PlayerFailure(context, kind);
-        failure.mSinceProcessStartMs = VideoStarts.getSinceProcessStartMs();
+        PlayerFailure failure = createOfApp(context, kind);
         failure.mEngineSelected = Utils.getNetworkEngineId(PlayerTweaksData.instance(context).getPlayerDataSource());
         failure.mCommands = PlayerCommands.snapshot();
+
+        try {
+            failure.mEngineEffective = Utils.getEffectiveNetworkEngine(context);
+        } catch (RuntimeException e) {
+            // Cronet couldn't be checked: the failure is recorded without it
+        }
+
+        return failure;
+    }
+
+    /**
+     * Of the app, not of the player (e.g. a failed update check, see UpdateErrors): without the player's network engine, chosen and in
+     * use, nor what the player was told. Telling the engine in use can make Cronet's (see Utils#getEffectiveNetworkEngine), loading
+     * its native library on the main thread (see Utils#warmUpNetworkEngine), for a failure its requests weren't made with.
+     */
+    public static PlayerFailure createOfApp(Context context, String kind) {
+        PlayerFailure failure = new PlayerFailure(context, kind);
+        failure.mSinceProcessStartMs = VideoStarts.getSinceProcessStartMs();
         Scrubber.update(context);
 
         try {
@@ -137,12 +163,6 @@ public final class PlayerFailure {
             failure.mSettings = DiagnosticsReport.buildPlaybackSettings(context);
         } catch (JSONException | RuntimeException e) {
             // Recorded without them
-        }
-
-        try {
-            failure.mEngineEffective = Utils.getEffectiveNetworkEngine(context);
-        } catch (RuntimeException e) {
-            // Cronet couldn't be checked: the failure is recorded without it
         }
 
         return failure;
@@ -346,14 +366,26 @@ public final class PlayerFailure {
      * @param host of the server's name, only its domain (see #describeHost): null when not known
      */
     public PlayerFailure http(int code, String track, @Nullable String host, @Nullable Format failed) {
+        return http(code, track, host, failed, null);
+    }
+
+    /**
+     * @param host of the server's name, only its domain (see #describeHost): null when not known
+     * @param subtitles of a text track's failure, the file's languages (see SubtitleLoads#describe), e.g. "en asr to sk": which
+     *                  subtitles failed, and whether they were YouTube's translation. Null for another track or when not known.
+     */
+    public PlayerFailure http(int code, String track, @Nullable String host, @Nullable Format failed, @Nullable String subtitles) {
         mHttp = new JSONObject();
         mHttpCode = code;
+        mHttpSubtitles = TRACK_TEXT.equals(track) ? subtitles : null;
+        mIsHttpText = TRACK_TEXT.equals(track);
 
         try {
             mHttp.put("code", code);
             mHttp.put("track", track);
             putOpt(mHttp, "host", host);
-            putOpt(mHttp, "format", "audio".equals(track) ? describeAudio(failed) : "video".equals(track) ? describeVideo(failed) : null);
+            putOpt(mHttp, "format", TRACK_AUDIO.equals(track) ? describeAudio(failed) : TRACK_VIDEO.equals(track) ? describeVideo(failed) :
+                    TRACK_TEXT.equals(track) ? subtitles : null);
         } catch (JSONException e) {
             throw new IllegalStateException(e);
         }
@@ -393,6 +425,15 @@ public final class PlayerFailure {
     @Nullable
     public Object getDetail(String name) {
         return mDetails != null ? mDetails.opt(name) : null;
+    }
+
+    /**
+     * The HTTP failure as recorded (see #http): code, track, host and format. Null for none.
+     */
+    @VisibleForTesting
+    @Nullable
+    public JSONObject getHttp() {
+        return mHttp;
     }
 
     /**
@@ -481,10 +522,46 @@ public final class PlayerFailure {
     /**
      * The same failure again: its repeats within a minute are counted, not written (see PlayerFailureLog). On another client it's
      * another: the line of the repeats has the last one's client only, and a round of the clients at the attestation wall read as
-     * WEB repeated 8 times, the WEB_SAFARI and MWEB failures between them unseen (EENAQFZF #3).
+     * WEB repeated 8 times, the WEB_SAFARI and MWEB failures between them unseen (EENAQFZF #3). Of subtitles, another file's is another
+     * too: the second subtitles' 429 within a minute of the player's would read as its repeat, which subtitles it was lost.
      */
     String getSignature() {
-        return mKind + "|" + mVideoId + "|" + mClient + "|" + mErrorClass + "|" + mErrorMessage + "|" + mHttpCode;
+        // YouTube's rate limit of the network's subtitles, whatever the video: AE7JK8ER #6-#14, #17 wrote 10 lines of HTTP 429 in 27 min
+        // over five videos, the user turning them on again five times on one. Each subtitles file's kind stays apart, as above.
+        if (isSubtitleRateLimit()) {
+            return mKind + "|subtitles 429|" + mHttpSubtitles;
+        }
+
+        return mKind + "|" + mVideoId + "|" + mClient + "|" + mErrorClass + "|" + toSignatureText(mErrorMessage) + "|" + mHttpCode + "|"
+                + mHttpSubtitles;
+    }
+
+    /**
+     * A subtitle file refused with HTTP 429: its repeats are counted longer, whatever the video (see PlayerFailureLog#getRepeatWindowMs)
+     */
+    boolean isSubtitleRateLimit() {
+        return mIsHttpText && mHttpCode != null && mHttpCode == 429;
+    }
+
+    /**
+     * Of its HTTP failure (see #http), the server's host, null for none or not known
+     */
+    @Nullable
+    public String getHttpHost() {
+        String host = mHttp != null ? mHttp.optString("host", "") : "";
+
+        return host.isEmpty() ? null : host;
+    }
+
+    /**
+     * Its message as the same failure has it again: no URL query, no numbers. Each request's own (a query's signature, a socket's local
+     * port) made every repeat another failure: BWA1P6Z1's outage wrote "Unable to connect to https://r1---…/videoplayback?…" and
+     * "failed to connect to www.youtube.com/<ip> (port 443) from /<ip> (port 42916)" once each, 44 lines in 21 minutes.
+     */
+    @VisibleForTesting
+    @Nullable
+    static String toSignatureText(@Nullable String message) {
+        return message != null ? message.replaceAll("\\?\\S*", "").replaceAll("\\d+", "#") : null;
     }
 
     JSONObject toJson(long ts, String appVersion, int appVersionCode, int account) {
@@ -523,7 +600,11 @@ public final class PlayerFailure {
             putOpt(player, "protocol", mProtocol);
             putOpt(player, "video", mVideoFormat);
             putOpt(player, "audio", mAudioFormat);
-            result.put("player", player);
+
+            // Not of the player (see #createOfApp): none
+            if (player.length() > 0) {
+                result.put("player", player);
+            }
             putOpt(result, "formats", mFormats);
             putOpt(result, "settings", mSettings);
 
@@ -539,6 +620,16 @@ public final class PlayerFailure {
                     putOpt(item, "error", scrub(attempt.error));
                     // It couldn't connect, e.g. "refused": the network's, not the client's
                     putOpt(item, "connectionError", attempt.connectionError);
+                    // Refused for the viewer's age (see ErrorFixerController#getLastingCause, age_gated_*): which client said so. Of
+                    // 21ex9zU6iWg, ten clients said it isn't available in the country and WEB_EMBED that it's age-restricted, and the
+                    // record didn't tell where the age gate came from.
+                    putOpt(item, "ageGated", attempt.ageGated ? true : null);
+                    // Not played in the request's country (see ErrorFixerController#getLastingCause, region_blocked_*, and
+                    // age_gated_region_blocked_* when both): which client's answer said so
+                    putOpt(item, "regionBlocked", attempt.regionBlocked ? true : null);
+                    // Its request went with the account, the TV sign-in's or a VR client's own: a sign-in asked for then isn't a bot
+                    // check of a session without one
+                    putOpt(item, "signedIn", attempt.signedIn ? true : null);
                     attempts.put(item);
                 }
 
@@ -595,7 +686,8 @@ public final class PlayerFailure {
     }
 
     /**
-     * E.g. "1920x1080 vp09 30fps"
+     * E.g. "1920x1080 vp09 30fps", "3840x2160 vp09 hdr 60fps": YouTube's HDR (see TrackSelectorUtil#isHdrFormat), whose codec
+     * reads as the SDR one's (vp09, av01)
      */
     @Nullable
     static String describeVideo(@Nullable FormatItem item) {
@@ -621,8 +713,9 @@ public final class PlayerFailure {
 
         String size = format.width > 0 && format.height > 0 ? format.width + "x" + format.height + " " : "";
         String fps = format.frameRate > 0 ? " " + Math.round(format.frameRate) + "fps" : "";
+        String hdr = TrackSelectorUtil.isHdrFormat(format) ? " hdr" : "";
 
-        return size + getCodec(format) + fps;
+        return size + getCodec(format) + hdr + fps;
     }
 
     /**

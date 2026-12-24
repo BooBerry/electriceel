@@ -2,9 +2,16 @@ package com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs;
 
 import android.content.Context;
 
+import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
+import com.liskovsoft.smartyoutubetv2.common.app.models.data.BrowseSection;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AiSListFilterData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.ChannelGroupFilterData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.CollaborationsData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.HideContentData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.HomeRowsData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.OldVideosData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.OpenedVideosData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.SectionFilterData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.StreamedData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.WatchLaterData;
@@ -82,6 +89,115 @@ public class QuickTogglePresenterTest {
         assertEquals(QuickTogglePresenter.TOGGLE_AI, getPresenter().getSingleToggle());
     }
 
+    /**
+     * The one toggle is for AiSList's lists and YouTube's AI label together: the label alone shows it, where the label hides
+     */
+    @Test
+    public void aiToggleCountsYouTubeLabel() {
+        AiSListFilterData data = AiSListFilterData.instance(getContext());
+        data.setQuickToggleEnabled(true);
+        BrowseSection home = new BrowseSection(MediaGroup.TYPE_HOME, "Home", BrowseSection.TYPE_ROW, 0);
+        BrowseSection history = new BrowseSection(MediaGroup.TYPE_HISTORY, "History", BrowseSection.TYPE_GRID, 0);
+
+        data.setHideEnabled(AiSListFilterData.LIST_YOUTUBE_LABEL, AiSListFilterData.SECTION_HOME, true);
+        data.setHideEnabled(AiSListFilterData.LIST_YOUTUBE_LABEL, AiSListFilterData.SECTION_HISTORY, true);
+
+        assertTrue(getPresenter().isToggleEnabled(QuickTogglePresenter.TOGGLE_AI));
+        assertEquals(QuickTogglePresenter.TOGGLE_AI, getPresenter().getSingleToggle());
+        assertTrue(getPresenter().appliesTo(QuickTogglePresenter.TOGGLE_AI, home));
+        // Only marked there
+        assertFalse(getPresenter().appliesTo(QuickTogglePresenter.TOGGLE_AI, history));
+
+        // Marked everywhere: the toggle would change nothing
+        data.setMarkMode(AiSListFilterData.LIST_YOUTUBE_LABEL, AiSListFilterData.MARK_MODE_ALL);
+
+        assertFalse(getPresenter().isToggleEnabled(QuickTogglePresenter.TOGGLE_AI));
+    }
+
+    /**
+     * Without a watched option on, the toggle would change nothing
+     */
+    @Test
+    public void watchedNeedsAWatchedOption() {
+        MediaServiceData.instance().setWatchedQuickToggleEnabled(true);
+
+        assertFalse(getPresenter().isToggleEnabled(QuickTogglePresenter.TOGGLE_WATCHED));
+        assertFalse(getPresenter().isEnabled());
+
+        MediaServiceData.instance().setContentHidden(MediaServiceData.CONTENT_WATCHED_SUBSCRIPTIONS, true);
+
+        assertTrue(getPresenter().isToggleEnabled(QuickTogglePresenter.TOGGLE_WATCHED));
+        assertEquals(QuickTogglePresenter.TOGGLE_WATCHED, getPresenter().getSingleToggle());
+    }
+
+    /**
+     * Each watched option the toggle turns off and on is enough
+     */
+    @Test
+    public void eachWatchedOptionEnablesTheToggle() {
+        MediaServiceData.instance().setWatchedQuickToggleEnabled(true);
+        Runnable[] options = {
+                () -> MediaServiceData.instance().setContentHidden(MediaServiceData.CONTENT_WATCHED_HOME, true),
+                () -> MediaServiceData.instance().setContentHidden(MediaServiceData.CONTENT_WATCHED_SHORTS, true),
+                () -> MediaServiceData.instance().setContentHidden(MediaServiceData.CONTENT_WATCHED_SUBSCRIPTIONS, true),
+                () -> ChannelGroupFilterData.instance(getContext()).setWatchedHidden(true),
+                () -> OpenedVideosData.instance(getContext()).setHidden(true)
+        };
+
+        for (int i = 0; i < options.length; i++) {
+            disableWatchedOptions();
+            options[i].run();
+
+            assertTrue("option " + i, getPresenter().isToggleEnabled(QuickTogglePresenter.TOGGLE_WATCHED));
+        }
+    }
+
+    /**
+     * Hide watched videos from Shorts filters the Shorts section: the watched toggle is there to show them again
+     */
+    @Test
+    public void watchedToggleAppliesToTheShortsSection() {
+        MediaServiceData.instance().setWatchedQuickToggleEnabled(true);
+        MediaServiceData.instance().setContentHidden(MediaServiceData.CONTENT_WATCHED_SHORTS, true);
+        BrowseSection shorts = new BrowseSection(MediaGroup.TYPE_SHORTS, "Shorts", BrowseSection.TYPE_SHORTS_GRID, 0);
+
+        assertTrue(getPresenter().isToggleEnabled(QuickTogglePresenter.TOGGLE_WATCHED));
+        assertTrue(getPresenter().appliesTo(QuickTogglePresenter.TOGGLE_WATCHED, shorts));
+    }
+
+    /**
+     * Notifications removes the notifications on YouTube: the toggle couldn't bring them back, it's left out
+     */
+    @Test
+    public void notificationsAloneDontEnableTheWatchedToggle() {
+        MediaServiceData.instance().setWatchedQuickToggleEnabled(true);
+        GeneralData.instance(getContext()).setHideWatchedFromNotificationsEnabled(true);
+
+        assertFalse(getPresenter().isToggleEnabled(QuickTogglePresenter.TOGGLE_WATCHED));
+    }
+
+    @Test
+    public void watchedStateFollowsItsQuickToggle() {
+        HideContentData data = HideContentData.instance(getContext());
+        data.setContentHidden(MediaServiceData.CONTENT_WATCHED_HOME, true);
+        data.setWatchedQuickToggleEnabled(true);
+        data.setWatchedQuickToggleHiding(true);
+
+        QuickTogglePresenter presenter = getPresenter();
+
+        assertTrue(presenter.isHiding(QuickTogglePresenter.TOGGLE_WATCHED));
+        assertEquals("Hiding watched videos", presenter.getState(QuickTogglePresenter.TOGGLE_WATCHED));
+
+        data.setWatchedQuickToggleHiding(false);
+
+        assertFalse(presenter.isHiding(QuickTogglePresenter.TOGGLE_WATCHED));
+        assertTrue(MediaServiceData.instance().isWatchedQuickToggleShowing());
+        assertFalse(MediaServiceData.instance().isContentHidden(MediaServiceData.CONTENT_WATCHED_HOME));
+        // The option stays as it's set
+        assertTrue(MediaServiceData.instance().isContentHiddenInSettings(MediaServiceData.CONTENT_WATCHED_HOME));
+        assertEquals("Showing watched videos", presenter.getState(QuickTogglePresenter.TOGGLE_WATCHED));
+    }
+
     @Test
     public void severalQuickTogglesOpenThePanel() {
         enableHiding(StreamedData.instance(getContext()));
@@ -119,6 +235,41 @@ public class QuickTogglePresenterTest {
         assertEquals(QuickTogglePresenter.TOGGLE_COLLABORATIONS, presenter.getSingleToggle());
     }
 
+    /**
+     * Home is reloaded for a filter that changes one of its rows that goes by another section: the Subscriptions row, the rows of
+     * the subscription groups (see VideoGroup.getFilterSectionId)
+     */
+    @Test
+    public void homeFollowsTheSectionsOfItsRows() {
+        CollaborationsData data = CollaborationsData.instance(getContext());
+        HomeRowsData homeRows = HomeRowsData.instance(getContext());
+        BrowseSection home = new BrowseSection(MediaGroup.TYPE_HOME, "Home", BrowseSection.TYPE_ROW, 0);
+        BrowseSection subscriptions = new BrowseSection(MediaGroup.TYPE_SUBSCRIPTIONS, "Subscriptions", BrowseSection.TYPE_GRID, 0);
+        data.setMode(SectionFilterData.MODE_SHOW);
+        data.setMode(MediaGroup.TYPE_SUBSCRIPTIONS, SectionFilterData.MODE_HIDE);
+
+        try {
+            assertTrue(getPresenter().appliesTo(QuickTogglePresenter.TOGGLE_COLLABORATIONS, subscriptions));
+            assertFalse(getPresenter().appliesTo(QuickTogglePresenter.TOGGLE_COLLABORATIONS, home));
+
+            homeRows.setSubscriptionsAdded(true);
+
+            assertTrue(getPresenter().appliesTo(QuickTogglePresenter.TOGGLE_COLLABORATIONS, home));
+
+            homeRows.setSubscriptionsAdded(false);
+            homeRows.addChannelGroup("group", "Climbing");
+
+            assertFalse(getPresenter().appliesTo(QuickTogglePresenter.TOGGLE_COLLABORATIONS, home));
+
+            data.setMode(SectionFilterData.SECTION_CHANNEL_GROUPS, SectionFilterData.MODE_HIDE);
+
+            assertTrue(getPresenter().appliesTo(QuickTogglePresenter.TOGGLE_COLLABORATIONS, home));
+        } finally {
+            homeRows.setSubscriptionsAdded(false);
+            homeRows.removeChannelGroup("group");
+        }
+    }
+
     private static void enableHiding(SectionFilterData data) {
         data.setMode(SectionFilterData.MODE_HIDE);
         data.setQuickToggleEnabled(true);
@@ -137,7 +288,7 @@ public class QuickTogglePresenterTest {
         AiSListFilterData aiData = AiSListFilterData.instance(context);
         aiData.setQuickToggleEnabled(false);
         aiData.setQuickToggleHiding(true);
-        for (int list : new int[] {AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.LIST_WARNLIST}) {
+        for (int list = 0; list < AiSListFilterData.LIST_COUNT; list++) {
             aiData.setMarkMode(list, AiSListFilterData.MARK_MODE_OFF);
             aiData.setEverythingEnabled(list, false);
             for (int section = 0; section < AiSListFilterData.SECTION_COUNT; section++) {
@@ -147,6 +298,20 @@ public class QuickTogglePresenterTest {
 
         OldVideosData.instance(context).setQuickToggleEnabled(false);
         MediaServiceData.instance().setShortsQuickToggleEnabled(false);
+        // The account's copy too (see HideContentData)
+        HideContentData hideContentData = HideContentData.instance(context);
+        hideContentData.setWatchedQuickToggleEnabled(false);
+        hideContentData.setWatchedQuickToggleHiding(false);
+        disableWatchedOptions();
+        GeneralData.instance(context).setHideWatchedFromNotificationsEnabled(false);
+    }
+
+    private static void disableWatchedOptions() {
+        Context context = getContext();
+
+        HideContentData.instance(context).setContentHidden(MediaServiceData.CONTENT_WATCHED_ALL, false);
+        ChannelGroupFilterData.instance(context).setWatchedHidden(false);
+        OpenedVideosData.instance(context).setHidden(false);
     }
 
     private static QuickTogglePresenter getPresenter() {

@@ -2,6 +2,7 @@ package com.liskovsoft.smartyoutubetv2.tv.ui.modern.widgets;
 
 import android.animation.ValueAnimator;
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Outline;
@@ -29,7 +30,9 @@ import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.ColorUtils;
 
-import com.liskovsoft.smartyoutubetv2.common.misc.FormatInfoPrefetcher;
+import com.liskovsoft.mediaserviceinterfaces.data.MediaItem;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.VideoLoaderController;
+import com.liskovsoft.smartyoutubetv2.common.misc.ScreensaverManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.Skins;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AiSListFilterData;
@@ -38,23 +41,26 @@ import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.VideoCardPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernColorScheme;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernIcons;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernStyle;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernTheme;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernTiles;
+import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.cardcheck.CardCheckView;
 import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.embedplayer.EmbedPlayerView;
 import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
 
 /**
- * Tile of a video, a playlist or a channel.<br/>
+ * Tile of a video, a playlist, a channel or a tab of a channel's page.<br/>
  * Rounded thumbnail (circle for channels) with duration badge and resume bar, title and two metadata lines.
+ * A tab is YouTube's tile: its icon and its name in it, nothing below.
  * The focus ring and the playlist stack are drawn outside of the thumbnail bounds.
  */
-public class ModernVideoCard extends LinearLayout {
+public class ModernVideoCard extends LinearLayout implements ScreensaverManager.DimListener {
     public static final int KIND_VIDEO = 0;
     public static final int KIND_PLAYLIST = 1;
     public static final int KIND_CHANNEL = 2;
+    public static final int KIND_TAB = 3;
     private static final long PREVIEW_START_DELAY_MS = 2_000;
-    private static final long PREFETCH_DELAY_MS = 1_000;
     private static final long PREVIEW_STOP_DELAY_MS = 500;
     private static final double MIN_TEXT_CONTRAST = 4.5;
     private final Paint mRingPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -72,6 +78,7 @@ public class ModernVideoCard extends LinearLayout {
     private View mDurationBox;
     private ImageView mDurationIcon;
     private TextView mDuration;
+    private CardCheckView mCheck;
     private View mResume;
     private View mResumeProgress;
     private final Rect mTitleClip = new Rect();
@@ -80,6 +87,9 @@ public class ModernVideoCard extends LinearLayout {
     private LinearLayout mLine2Container;
     private TextView mLabel;
     private TextView mLine2;
+    private View mTab;
+    private ImageView mTabIcon;
+    private TextView mTabTitle;
     private int mPrimaryColor;
     private int mSecondaryColor;
     // The text area of a video or a playlist: the classic info field (its colors in the scheme, its text colors)
@@ -96,6 +106,8 @@ public class ModernVideoCard extends LinearLayout {
     private float mProgress;
     private int mKind = KIND_VIDEO;
     private int mChannelSize;
+    private int mTabWidth;
+    private int mTabHeight;
     private Video mVideo;
     private int mPreviewType = MainUIData.CARD_PREVIEW_DISABLED;
     private boolean mMultilineTitle = true;
@@ -103,6 +115,8 @@ public class ModernVideoCard extends LinearLayout {
     private EmbedPlayerView mPreviewPlayer;
     private final Runnable mStartPreview = this::startPreview;
     private final Runnable mPrefetch = this::prefetch;
+    @Nullable
+    private Runnable mOnThumbSized;
 
     public ModernVideoCard(Context context) {
         super(context);
@@ -117,8 +131,14 @@ public class ModernVideoCard extends LinearLayout {
     }
 
     public static int kindOf(Video video) {
-        // Channels section with the old look: the channels are items of the uploads group
-        if (video.isChannel() || !video.hasVideo() && video.belongsToChannelUploads()) {
+        // A channel too, which opens a tab of its page: no avatar of its own
+        if (video.channelTab != MediaItem.CHANNEL_TAB_NONE) {
+            return KIND_TAB;
+        }
+
+        // Channels section with the old look: the channels are items of the uploads group.
+        // Blocked channels section: also a channel blocked by its name alone, without the id (the same round tile as the others).
+        if (video.isChannel() || !video.hasVideo() && (video.belongsToChannelUploads() || video.belongsToBlockedChannels())) {
             return KIND_CHANNEL;
         }
 
@@ -140,31 +160,42 @@ public class ModernVideoCard extends LinearLayout {
         mDurationBox = findViewById(R.id.modern_card_duration_box);
         mDurationIcon = findViewById(R.id.modern_card_duration_icon);
         mDuration = findViewById(R.id.modern_card_duration);
+        mCheck = findViewById(R.id.card_check);
         mResume = findViewById(R.id.modern_card_resume);
         mResumeProgress = findViewById(R.id.modern_card_resume_progress);
+        mResumeProgress.setBackgroundColor(ModernColorScheme.accent(getContext()));
         mTitle = findViewById(R.id.modern_card_title);
         mLine1 = findViewById(R.id.modern_card_line1);
         mLine2Container = findViewById(R.id.modern_card_line2_container);
         mLabel = findViewById(R.id.modern_card_label);
         mLine2 = findViewById(R.id.modern_card_line2);
+        mTab = findViewById(R.id.modern_card_tab);
+        mTabIcon = findViewById(R.id.modern_card_tab_icon);
+        mTabTitle = findViewById(R.id.modern_card_tab_title);
 
-        mPrimaryColor = ContextCompat.getColor(getContext(), R.color.modern_text_primary);
-        mSecondaryColor = ContextCompat.getColor(getContext(), R.color.modern_text_secondary);
+        mPrimaryColor = ModernColorScheme.textPrimary(getContext());
+        mSecondaryColor = ModernColorScheme.textSecondary(getContext());
         mBoxColor = ModernColorScheme.cardBackground(getContext(), false);
         mBoxFocusedColor = ModernColorScheme.cardBackground(getContext(), true);
-        mBoxTextColor = ContextCompat.getColor(getContext(), R.color.card_default_text);
-        mBoxFocusedTextColor = ContextCompat.getColor(getContext(), R.color.card_selected_text_grey);
+        mBoxTextColor = ColorUtils.calculateLuminance(mBoxColor) < 0.5
+                ? ContextCompat.getColor(getContext(), R.color.card_default_text)
+                : ContextCompat.getColor(getContext(), R.color.modern_on_light);
+        mBoxFocusedTextColor = ColorUtils.calculateLuminance(mBoxFocusedColor) < 0.5
+                ? ContextCompat.getColor(getContext(), R.color.card_default_text)
+                : ContextCompat.getColor(getContext(), R.color.card_selected_text_grey);
         mTextPadding = getResources().getDimensionPixelSize(R.dimen.modern_tile_text_padding_hybrid);
         mTitleBottom = getResources().getDimensionPixelSize(R.dimen.modern_tile_title_bottom);
 
         mRingPaint.setStyle(Paint.Style.STROKE);
         mRingPaint.setStrokeWidth(getResources().getDimension(R.dimen.modern_focus_ring_width));
-        mRingPaint.setColor(ContextCompat.getColor(getContext(), R.color.modern_focus_ring));
+        mRingPaint.setColor(ModernColorScheme.focusRing(getContext()));
         mRingInset = getResources().getDimension(R.dimen.modern_focus_ring_inset);
         mRingRadius = getResources().getDimension(R.dimen.modern_focus_ring_radius);
         mThumbRadius = getResources().getDimension(R.dimen.modern_tile_thumb_radius);
         mChannelSize = ModernTiles.size(getContext(), R.dimen.modern_channel_tile_size);
-        mStackPaint.setColor(ContextCompat.getColor(getContext(), R.color.modern_white_20));
+        mTabWidth = ModernTiles.size(getContext(), R.dimen.modern_tab_tile_width);
+        mTabHeight = ModernTiles.size(getContext(), R.dimen.modern_tab_tile_height);
+        mStackPaint.setColor(ModernColorScheme.surface20(getContext()));
 
         // The marquee view adds its own vertical padding: keep the measured title layout
         mTitle.setPadding(0, 0, 0, mTitleBottom);
@@ -227,20 +258,11 @@ public class ModernVideoCard extends LinearLayout {
     public void bind(Video video) {
         stopPreview(true);
         mVideo = video;
+        mCheck.setVideo(video);
         mKind = kindOf(video);
-        // As the classic channel cards: the "AI" marker before the name of a listed channel
-        mTitle.setText(mKind == KIND_CHANNEL && video.aiMarkList != -1 ? VideoCardPresenter.addMark(getContext(), video.getTitle(),
-                R.string.aislist_mark, AiSListFilterData.instance(getContext()).getMarkColor(video.aiMarkList), false) : video.getTitle());
-
-        // As the classic cards: the second title shortened for a short, the markers of Hide or mark content before it
-        CardMetadata meta = CardMetadata.parse(VideoCardPresenter.getSecondTitle(video));
-        mMeta = meta;
-        setTextOrHide(mLabel, meta.label);
-        setTextOrHide(mLine2, meta.line2);
-        mLine2Container.setVisibility(meta.label == null && meta.line2 == null ? View.GONE : View.VISIBLE);
+        bindTitle(video);
+        bindSecondTitle(video);
         applyTextPadding();
-        // The first line with the markers
-        applyTextState(isFocused(), true);
 
         // The badges of the classic cards: new content, live, else the duration. No "SHORTS" one: a short is known by its shape
         mDuration.setText(video.isShorts && !video.hasNewContent && !video.isLive ? video.badge
@@ -268,11 +290,70 @@ public class ModernVideoCard extends LinearLayout {
         mTitle.setTextAlignment(alignment);
         mLine1.setTextAlignment(alignment);
         setTitleScrolling(false);
+        bindTab(video);
 
-        mStackPaint.setColor(ContextCompat.getColor(getContext(), R.color.modern_white_20));
+        mStackPaint.setColor(ModernColorScheme.surface20(getContext()));
         invalidateThumbOutline();
         updateResumeProgress();
         invalidate();
+    }
+
+    /**
+     * The markers alone changed, e.g. AiSList's one that comes after the card (see AiSListLookups): the text that has them is set again,
+     * in its place. The title that scrolls and the preview that plays on the focused card go on.
+     */
+    void bindMarks(Video video) {
+        mVideo = video;
+
+        // It has no markers
+        if (mKind == KIND_TAB) {
+            return;
+        }
+
+        if (mKind == KIND_CHANNEL) {
+            bindTitle(video);
+        }
+
+        bindSecondTitle(video);
+    }
+
+    /**
+     * As the classic channel cards: the "AI" marker before the name of a listed channel
+     */
+    private void bindTitle(Video video) {
+        mTitle.setText(mKind == KIND_CHANNEL && video.aiMarkList != -1 ? VideoCardPresenter.addMark(getContext(), video.getTitle(),
+                R.string.aislist_mark, AiSListFilterData.instance(getContext()).getMarkColor(video.aiMarkList), false) : video.getTitle());
+    }
+
+    /**
+     * As the classic cards: the second title shortened for a short, the markers of Hide or mark content before it
+     */
+    private void bindSecondTitle(Video video) {
+        CardMetadata meta = CardMetadata.parse(VideoCardPresenter.getSecondTitle(video));
+        mMeta = meta;
+        setTextOrHide(mLabel, meta.label);
+        setTextOrHide(mLine2, meta.line2);
+        mLine2Container.setVisibility(meta.label == null && meta.line2 == null ? View.GONE : View.VISIBLE);
+        // The line with the markers
+        applyTextState(isFocused(), true);
+    }
+
+    /**
+     * A tab of a channel's page: its icon and its name in the tile, no text below (a recycled card of another kind has it again).
+     */
+    private void bindTab(Video video) {
+        boolean isTab = mKind == KIND_TAB;
+        mTab.setVisibility(isTab ? View.VISIBLE : View.GONE);
+        mTitle.setVisibility(isTab ? View.GONE : View.VISIBLE);
+
+        if (!isTab) {
+            return;
+        }
+
+        mLine1.setVisibility(View.GONE);
+        mLine2Container.setVisibility(View.GONE);
+        mTabIcon.setImageResource(ModernIcons.forChannelTab(video.channelTab));
+        mTabTitle.setText(video.getTitle());
     }
 
     /**
@@ -284,12 +365,15 @@ public class ModernVideoCard extends LinearLayout {
     }
 
     /**
-     * Card size depends on the focus state of its shelf. Channels keep a fixed size.
+     * Card size depends on the focus state of its shelf. Channels and tabs keep a fixed size.
      */
     public void setThumbSize(int width, int height) {
         if (mKind == KIND_CHANNEL) {
             width = mChannelSize;
             height = mChannelSize;
+        } else if (mKind == KIND_TAB) {
+            width = mTabWidth;
+            height = mTabHeight;
         }
 
         setSize(mThumbFrame, width, height);
@@ -297,6 +381,17 @@ public class ModernVideoCard extends LinearLayout {
         setSize(mLine1, width, -1);
         setSize(mLine2Container, width, -1);
         updateResumeProgress();
+
+        if (mOnThumbSized != null) {
+            mOnThumbSized.run();
+        }
+    }
+
+    /**
+     * Runs each time the host sized the card (see {@link #setThumbSize}), also to the size it had: its image is loaded at that size
+     */
+    void setOnThumbSized(Runnable onThumbSized) {
+        mOnThumbSized = onThumbSized;
     }
 
     private int titleLines() {
@@ -306,7 +401,8 @@ public class ModernVideoCard extends LinearLayout {
     /**
      * A one line title scrolls while the card has the focus (card text auto scroll setting).<br/>
      * In the hybrid skin, as the classic cards: a title cut at the end of its lines scrolls on one line while the card has the
-     * focus, so it can be read. It keeps the height of its lines: nothing below it moves.
+     * focus, so it can be read. It keeps the height of its lines: nothing below it moves.<br/>
+     * Not under the dim of an idle screen (see onDimChanged).
      */
     private void setTitleScrolling(boolean scroll) {
         if (!mHybrid) {
@@ -330,7 +426,7 @@ public class ModernVideoCard extends LinearLayout {
         if (scroll && mTitleAutoScroll && mTitle.getLayout() == null) {
             // Not measured yet: whether it's cut is known after the layout
             mTitle.post(() -> {
-                if (isFocused() && mTitle.getLayout() != null) {
+                if (isFocused() && !ScreensaverManager.isDimmed() && mTitle.getLayout() != null) {
                     setTitleScrolling(true);
                 }
             });
@@ -356,6 +452,10 @@ public class ModernVideoCard extends LinearLayout {
         }
     }
 
+    int getThumbWidth() {
+        return mThumbFrame.getLayoutParams().width;
+    }
+
     public int getThumbHeight() {
         return mThumbFrame.getLayoutParams().height;
     }
@@ -367,7 +467,8 @@ public class ModernVideoCard extends LinearLayout {
         applyTextState(gainFocus, false);
         invalidate(); // the text area
         animateRing(gainFocus ? 1 : 0);
-        setTitleScrolling(gainFocus);
+        // A tab has its name in the tile, the title below is hidden
+        setTitleScrolling(gainFocus && mKind != KIND_TAB && !ScreensaverManager.isDimmed());
 
         if (gainFocus) {
             if (mKind == KIND_VIDEO && mVideo != null && mVideo.videoId != null) {
@@ -375,12 +476,26 @@ public class ModernVideoCard extends LinearLayout {
                     Utils.postDelayed(mStartPreview, PREVIEW_START_DELAY_MS);
                 } else {
                     // The inline preview loads the video itself
-                    Utils.postDelayed(mPrefetch, PREFETCH_DELAY_MS);
+                    Utils.postDelayed(mPrefetch, VideoLoaderController.FOCUS_PREFETCH_DWELL_MS);
                 }
             }
         } else {
             Utils.removeCallbacks(mPrefetch);
+            VideoLoaderController.onFocusLeft(mVideo);
             stopPreview(false);
+        }
+    }
+
+    /**
+     * Under the dim of an idle screen the title of the focused card is the still one of the other cards (#203): its scrolling
+     * would stop wherever it was, on one line in the hybrid skin. It scrolls again from its first letter once the dim is gone.
+     * Only the title changes: the card keeps its focused look.
+     */
+    @Override
+    public void onDimChanged(boolean isDimmed) {
+        // Only the focused card's title scrolls
+        if (isFocused()) {
+            setTitleScrolling(!isDimmed && mKind != KIND_TAB);
         }
     }
 
@@ -393,6 +508,7 @@ public class ModernVideoCard extends LinearLayout {
 
     @Override
     protected void onDetachedFromWindow() {
+        Utils.removeCallbacks(mPrefetch);
         stopPreview(true);
         super.onDetachedFromWindow();
     }
@@ -411,11 +527,12 @@ public class ModernVideoCard extends LinearLayout {
     }
 
     /**
-     * The focus rests on the video: load its formats so it opens without waiting.
+     * The focus rests on the video: its formats are fetched ahead, so it opens without waiting for them (see
+     * VideoLoaderController#prefetchFocused)
      */
     private void prefetch() {
         if (mVideo != null && (hasFocus() || isFocused()) && Skins.getTraits().prefetchesFocusedVideo()) {
-            FormatInfoPrefetcher.instance().prefetch(mVideo.videoId);
+            VideoLoaderController.prefetchFocused(mVideo);
         }
     }
 
@@ -482,10 +599,10 @@ public class ModernVideoCard extends LinearLayout {
     /**
      * In the hybrid skin the text area of a video or a playlist is the info field of the classic cards: a box below the
      * thumbnail, one card with it (it fills the rounded corners at the bottom of the thumbnail). A channel has its name on the
-     * page, as every tile of the modern skin.
+     * page, as every tile of the modern skin. A tab has its name in the tile.
      */
     private boolean hasTextBox() {
-        return mHybrid && mKind != KIND_CHANNEL;
+        return mHybrid && mKind != KIND_CHANNEL && mKind != KIND_TAB;
     }
 
     private void applyTextPadding() {
@@ -501,17 +618,34 @@ public class ModernVideoCard extends LinearLayout {
      */
     private void applyTextState(boolean focused, boolean bound) {
         boolean box = hasTextBox();
+        boolean lightBox = box && ColorUtils.calculateLuminance(focused ? mBoxFocusedColor : mBoxColor) >= 0.5;
         int textColor = box ? (focused ? mBoxFocusedTextColor : mBoxTextColor) : mSecondaryColor;
         mTitle.setTextColor(box ? textColor : focused ? mPrimaryColor : mSecondaryColor);
         mLine1.setTextColor(textColor);
         mLine2.setTextColor(textColor);
         mLabel.setTextColor(textColor);
-        mLabel.setBackgroundResource(box && focused ? R.drawable.modern_badge_bg_on_light : R.drawable.modern_badge_bg);
+        mLabel.setBackgroundResource(lightBox ? R.drawable.modern_badge_bg_on_light : R.drawable.modern_badge_bg);
+        // A tab: its name and its icon as the title of the other tiles
+        int tabColor = focused ? mPrimaryColor : mSecondaryColor;
+        mTabTitle.setTextColor(tabColor);
+        mTabIcon.setImageTintList(ColorStateList.valueOf(tabColor));
 
         // Without the box the markers have one shade: set once
         if (mVideo != null && mMeta != null && (box || bound)) {
-            CharSequence marks = VideoCardPresenter.getMarks(getContext(), mVideo, box && focused);
-            setTextOrHide(mLine1, withMarks(box ? readable(marks, focused ? mBoxFocusedColor : mBoxColor) : marks, mMeta.line1));
+            CharSequence marks = VideoCardPresenter.getMarks(getContext(), mVideo, lightBox);
+
+            if (box) {
+                marks = readable(marks, focused ? mBoxFocusedColor : mBoxColor);
+            }
+
+            // Without a first line (e.g. the views of a short alone) they go before the second, not on a line of their own: a marker that
+            // comes after the card moves no line
+            boolean isOnLine2 = mMeta.line1 == null && mMeta.line2 != null;
+            setTextOrHide(mLine1, isOnLine2 ? null : withMarks(marks, mMeta.line1));
+
+            if (isOnLine2) {
+                mLine2.setText(withMarks(marks, mMeta.line2));
+            }
         }
     }
 

@@ -6,6 +6,7 @@ import androidx.annotation.Nullable;
 
 import com.google.android.exoplayer2.Player;
 import com.liskovsoft.sharedutils.helpers.Helpers;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -32,6 +33,24 @@ public final class PlayerCommands {
     static final String SOURCE_PLAYER = "player";
     static final int MAX_COMMANDS = 20;
     private static final ArrayDeque<Command> sCommands = new ArrayDeque<>();
+    /**
+     * A seek told by the player's controls ends within this after it (see #takeUserSeek)
+     */
+    private static final long USER_SEEK_END_MS = 3_000;
+    /**
+     * When the last seek of the player's controls or the media session was told (see #onUserSeek), elapsed realtime; -1 for none
+     * pending
+     */
+    private static volatile long sUserSeekMs = -1;
+    /**
+     * A subtitle load refused this soon after the user picked the subtitles is the pick's (see #takeUserSubtitles): YouTube answered
+     * SEQ76YBC's picks with 429 in 0.5-0.6 s
+     */
+    private static final long USER_SUBTITLES_REFUSED_MS = 30_000;
+    /**
+     * When the user last picked subtitles that are on (see #onSubtitles), elapsed realtime; -1 for none pending
+     */
+    private static volatile long sUserSubtitlesMs = -1;
     @Nullable
     private static String sVideoId;
     private static int sLastState = -1;
@@ -46,6 +65,11 @@ public final class PlayerCommands {
         @Nullable
         final String sender;
         final long positionMs;
+        /**
+         * Of a format's: what it changed to, and why, e.g. "lowered 1280x720 avc1 50fps" (see #onFormat). Null for the others.
+         */
+        @Nullable
+        String detail;
 
         Command(String event, String source, @Nullable String sender, long positionMs) {
             this.event = event;
@@ -83,9 +107,9 @@ public final class PlayerCommands {
      * what a video "stopping at random" is.
      *
      * @param sender of the media session's: the package of the app that told it (see MediaSessionCompat#getCurrentControllerInfo),
-     *               e.g. "android" for the system (HDMI-CEC, a media key it dispatched) or "com.android.bluetooth"; null when not
-     *               known, and for the other sources. Six pauses came from the media session about every 64.5 s with nothing to
-     *               say from what (QYZPW0FN).
+     *               e.g. "android" for the system (HDMI-CEC, a media key it dispatched) or "com.android.bluetooth"; of the app's, its
+     *               code that told it (see VideoStarts#describeCommandCaller); null when not known, and for the other sources. Six
+     *               pauses came from the media session about every 64.5 s with nothing to say from what (QYZPW0FN).
      */
     public static void onPlayWhenReady(boolean playWhenReady, String source, @Nullable String sender, long positionMs) {
         add(playWhenReady ? "play" : "pause", source, sender, positionMs);
@@ -98,6 +122,57 @@ public final class PlayerCommands {
     public static void onSeek(String source, long positionMs) {
         add("seek", source, null, positionMs);
         Plays.onSeek(source, positionMs);
+        // What holds the main thread after it (see MainThreadHolds#addDetails)
+        MainThreadHolds.onSeek();
+    }
+
+    /**
+     * The user sought: the player's controls (its seek bar, the skip keys) or the media session (e.g. a remote's), which seek by the
+     * player's dispatcher (see PlaybackFragment), where the app's own seeks don't (see ExoPlayerController#setPositionMs)
+     */
+    public static void onUserSeek() {
+        sUserSeekMs = SystemClock.elapsedRealtime();
+    }
+
+    /**
+     * Of a seek that ended (see ErrorFixerController#onSeekEnd): whether it was the user's (see #onUserSeek). Once.
+     */
+    public static boolean takeUserSeek() {
+        long seekMs = sUserSeekMs;
+        sUserSeekMs = -1;
+
+        return seekMs >= 0 && SystemClock.elapsedRealtime() - seekMs <= USER_SEEK_END_MS;
+    }
+
+    /**
+     * Told to go back to a position on a live stream that can't be rewound, and didn't (see ExoPlayerController#isRewindRefused): not
+     * a seek, the player was told nothing
+     */
+    public static void onSeekRefused(String source, long positionMs) {
+        add("seek_refused", source, null, positionMs);
+    }
+
+    /**
+     * The user picked the subtitles in the player: its CC button or its subtitle menu (see PlayerUIController). Neither was a command,
+     * and a subtitle load error after the user turned them on read as the app's (EQ82C19S).
+     *
+     * @param isOn a track picked, not "off"
+     */
+    public static void onSubtitles(String source, boolean isOn, long positionMs) {
+        add(isOn ? "subtitles" : "subtitles_off", source, null, positionMs);
+        sUserSubtitlesMs = isOn ? SystemClock.elapsedRealtime() : -1;
+    }
+
+    /**
+     * Of a subtitle load refused (see ErrorFixerController#onSubtitleLoadError): whether it was of the user's pick, made within
+     * USER_SUBTITLES_REFUSED_MS before it (see #onSubtitles). Once: the refusals after it are of a reload's restore or the player's
+     * retries, not of a pick.
+     */
+    public static boolean takeUserSubtitles() {
+        long pickMs = sUserSubtitlesMs;
+        sUserSubtitlesMs = -1;
+
+        return pickMs >= 0 && SystemClock.elapsedRealtime() - pickMs <= USER_SUBTITLES_REFUSED_MS;
     }
 
     /**
@@ -105,7 +180,35 @@ public final class PlayerCommands {
      * reason the next attempt has). A change of formats had no command before it, and read as a fallback or a guess (0HCC641V #1, #2).
      */
     public static void onFormat(String source, long positionMs) {
+        onFormat(source, null, null, positionMs);
+    }
+
+    /**
+     * As onFormat, with the format it changed to and why, e.g. "user_selected 1920x1080 avc1 50fps": NNF0PYTN #1, #4 had 7-8 "format app"
+     * commands in 1.3 s that couldn't be told apart, a held key re-applying the menu's pick, or the app's.
+     *
+     * @param reason e.g. FormatAttempts#REASON_USER_SELECTED, REASON_LOWERED
+     */
+    public static void onFormat(String source, @Nullable String reason, @Nullable FormatItem format, long positionMs) {
+        String described = format == null ? null
+                : format.getType() == FormatItem.TYPE_AUDIO ? PlayerFailure.describeAudio(format) : PlayerFailure.describeVideo(format);
+        String detail = reason != null && described != null ? reason + " " + described : reason != null ? reason : described;
         add("format", source, null, positionMs);
+
+        if (detail != null) {
+            setLastDetail(detail);
+        }
+    }
+
+    /**
+     * The user picked the player's network engine (see AppDialogUtil#createNetworkEngineCategory), e.g. "engine:cronet": the engine
+     * restart after it and its failures' engineSelected flipping had nothing saying who did it (J7THN2M9: Cronet, OkHttp, Cronet in
+     * 6 minutes; D4F2MAZ4, N3DNK9GZ)
+     *
+     * @param engine e.g. "okhttp" (see Utils#getNetworkEngineId)
+     */
+    public static void onEngine(String engine, String source, long positionMs) {
+        add("engine:" + engine, source, null, positionMs);
     }
 
     /**
@@ -160,6 +263,10 @@ public final class PlayerCommands {
                     item.put("sender", command.sender);
                 }
 
+                if (command.detail != null) {
+                    item.put("detail", command.detail);
+                }
+
                 item.put("positionMs", command.positionMs);
                 result.put(item);
             }
@@ -174,6 +281,14 @@ public final class PlayerCommands {
         sVideoId = null;
         sCommands.clear();
         sLastState = -1;
+    }
+
+    private static synchronized void setLastDetail(String detail) {
+        Command last = sCommands.peekLast();
+
+        if (last != null) {
+            last.detail = detail;
+        }
     }
 
     private static synchronized void add(String event, String source, @Nullable String sender, long positionMs) {

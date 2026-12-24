@@ -358,6 +358,11 @@ import com.liskovsoft.sharedutils.misc.RoundedBackgroundSpan;
       }
     } else {
       textTop = parentBottom - textHeight - (int) (parentHeight * bottomPaddingFraction);
+      // MOD: all of it on the screen, as one with a line of its own is, when the subtitle position setting raises it higher than
+      // there's room for (e.g. two lines at 90%)
+      if (textTop < parentTop) {
+        textTop = parentTop;
+      }
     }
 
     // Update the derived drawing variables.

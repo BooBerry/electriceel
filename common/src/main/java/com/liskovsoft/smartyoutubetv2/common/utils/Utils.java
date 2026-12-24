@@ -15,6 +15,7 @@ import android.app.Service;
 import android.content.ActivityNotFoundException;
 import android.content.ComponentName;
 import android.content.Context;
+import android.content.ContextWrapper;
 import android.content.Intent;
 import android.content.ServiceConnection;
 import android.content.pm.PackageManager;
@@ -51,6 +52,8 @@ import android.view.WindowManager;
 import android.view.inputmethod.BaseInputConnection;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.annotation.VisibleForTesting;
 import androidx.browser.customtabs.CustomTabsIntent;
 import androidx.core.app.NotificationCompat;
 import androidx.core.content.ContextCompat;
@@ -67,6 +70,7 @@ import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.sharedutils.misc.WeakHashSet;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.sharedutils.okhttp.OkHttpManager;
+import com.liskovsoft.sharedutils.prefs.SharedPreferencesBase;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.BuildConfig;
 import com.liskovsoft.smartyoutubetv2.common.R;
@@ -78,9 +82,11 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.SplashPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.WebBrowserPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
 import com.liskovsoft.smartyoutubetv2.common.app.views.ViewManager;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem.VideoPreset;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.TrackSelectorUtil;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.MediaTrack;
+import com.liskovsoft.smartyoutubetv2.common.misc.AppDataSourceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.MotherActivity;
 import com.liskovsoft.smartyoutubetv2.common.misc.RemoteControlService;
 import com.liskovsoft.smartyoutubetv2.common.misc.RemoteControlWorker;
@@ -145,7 +151,7 @@ public class Utils {
             new float[] {0.25f, 0.5f, 0.75f, 1.0f, 1.25f, 1.5f, 1.75f, 2.0f, 2.25f, 2.5f, 2.75f, 3.0f, 3.25f, 3.5f, 3.75f, 4.0f};
     private static Boolean sGlobalVolumeFixed;
     private static int sCurrentVolume = -1;
-    private static final Runnable sForceFinishTheApp = () -> Runtime.getRuntime().exit(0);
+    private static final Runnable sForceFinishTheApp = Utils::awaitWritesAndExit;
 
     public static void displayShareVideoDialog(Context context, String videoId) {
         displayShareVideoDialog(context, videoId, 0);
@@ -245,12 +251,28 @@ public class Utils {
         return activity != null && !activity.isDestroyed() && !activity.isFinishing();
     }
 
+    /**
+     * The activity of a context, also through its wrappers (e.g. a view's themed one), null if none
+     */
+    @Nullable
+    public static Activity findActivity(@Nullable Context context) {
+        while (context instanceof ContextWrapper) {
+            if (context instanceof Activity) {
+                return (Activity) context;
+            }
+
+            context = ((ContextWrapper) context).getBaseContext();
+        }
+
+        return null;
+    }
+
     public static void updateRemoteControlService(Context context) {
         if (context == null || VERSION.SDK_INT <= 19) { // Eltex NPE fix
             return;
         }
 
-        if (RemoteControlData.instance(context).isDeviceLinkEnabled()) {
+        if (RemoteControlData.instance(context).isRemoteListeningEnabled()) {
             // Service that prevents the app from destroying
             startService(context, RemoteControlService.class);
         } else {
@@ -293,15 +315,29 @@ public class Utils {
      * Volume: 0 - 100
      */
     private static void setGlobalVolume(Context context, int volume) {
+        setGlobalVolume(context, volume, 0);
+    }
+
+    /**
+     * Volume: 0 - 100
+     *
+     * @param direction of a volume key's press: 1 up, -1 down (see #toStreamVolume). 0 for a volume given (e.g. by the phone).
+     */
+    private static void setGlobalVolume(Context context, int volume, int direction) {
         if (context != null) {
             AudioManager audioManager = (AudioManager) context.getSystemService(GLOBAL_VOLUME_SERVICE);
             if (audioManager != null) {
                 int streamMaxVolume = audioManager.getStreamMaxVolume(GLOBAL_VOLUME_TYPE);
-                double newVolume = streamMaxVolume / 100d * volume;
-                if (sCurrentVolume < volume) {
-                    newVolume = Math.ceil(newVolume);
+                double newVolume;
+                if (direction != 0) {
+                    newVolume = toStreamVolume(streamMaxVolume, audioManager.getStreamVolume(GLOBAL_VOLUME_TYPE), direction > 0);
                 } else {
-                    newVolume = Math.floor(newVolume);
+                    newVolume = streamMaxVolume / 100d * volume;
+                    if (sCurrentVolume < volume) {
+                        newVolume = Math.ceil(newVolume);
+                    } else {
+                        newVolume = Math.floor(newVolume);
+                    }
                 }
                 try {
                     audioManager.setStreamVolume(GLOBAL_VOLUME_TYPE, (int) newVolume, 0);
@@ -312,6 +348,21 @@ public class Utils {
                 }
             }
         }
+    }
+
+    /**
+     * The stream's volume after a volume key's press: 1% of its range from the volume it's at, and one of its steps at least, in the
+     * key's direction. The percent one up or down, rounded to the steps by the last volume set, left the first press, and each one
+     * after the direction changed, on the same step. Rounded by the stream's volume, it could go the other way on a stream of 40 to 80
+     * steps: the percent getGlobalVolume starts from may be the last one set.
+     */
+    @VisibleForTesting
+    static int toStreamVolume(int streamMaxVolume, int streamVolume, boolean up) {
+        double onePercent = streamMaxVolume / 100d;
+        int newVolume = up ? Math.max((int) Math.ceil(streamVolume + onePercent), streamVolume + 1)
+                : Math.min((int) Math.floor(streamVolume - onePercent), streamVolume - 1);
+
+        return Math.max(0, Math.min(streamMaxVolume, newVolume));
     }
 
     /**
@@ -384,13 +435,23 @@ public class Utils {
         if (player == null) {
             return -1;
         }
-        return (int)(player.getVolume() * 100);
+        // Rounded: 0.53f * 100 is 52.999996, and cut to 52 the volume keys could never pass it.
+        return Math.round(player.getVolume() * 100f);
     }
 
     /**
      * Volume: 0 - 100
      */
     public static void setVolume(Context context, PlayerManager player, int volume) {
+        setVolume(context, player, volume, 0);
+    }
+
+    /**
+     * Volume: 0 - 100
+     *
+     * @param direction of a volume key's press: 1 up, -1 down. 0 for a volume given (e.g. by the phone).
+     */
+    private static void setVolume(Context context, PlayerManager player, int volume, int direction) {
         Log.d(TAG, "setVolume: %s", volume);
 
         if (volume < 0) {
@@ -402,7 +463,7 @@ public class Utils {
                 setPlayerVolume(context, player, volume);
             } else {
                 try {
-                    setGlobalVolume(context, volume);
+                    setGlobalVolume(context, volume, direction);
                     showSystemVolumeUI(context);
                 } catch (SecurityException e) {
                     // Permission denial: writing to settings requires:android.permission.WRITE_SECURE_SETTINGS
@@ -427,38 +488,10 @@ public class Utils {
             final int delta = 1; // volume step
 
             if (up) {
-                setVolume(context, player, Math.min(volume + delta, 100));
+                setVolume(context, player, Math.min(volume + delta, 100), 1);
             } else {
-                setVolume(context, player, Math.max(volume - delta, 0));
+                setVolume(context, player, Math.max(volume - delta, 0), -1);
             }
-        }
-    }
-
-    @SuppressLint("StringFormatMatches")
-    public static void volumeUpPlayer(Context context, PlayerManager player, boolean up) {
-        if (player != null) {
-            int volume = (int) (player.getVolume() * 100);
-            int round = 10 - volume % 10;
-            if (round != 10) {
-                volume += round;
-            }
-            final int delta = 10; // volume step
-
-            int newVolume;
-
-            if (up) {
-                newVolume = Math.min(volume + delta, 300);
-            } else {
-                newVolume = Math.max(volume - delta, 0);
-            }
-
-            player.setVolume(newVolume / 100f);
-
-            PlayerData.instance(context).setPlayerVolume(newVolume / 100f);
-
-            // Check that volume is set.
-            // Because global value may not be supported (see FireTV Stick).
-            MessageHelpers.showMessage(context, context.getString(R.string.volume, (int) (player.getVolume() * 100)));
         }
     }
 
@@ -839,7 +872,111 @@ public class Utils {
             return false;
         }
 
+        if (isHdrUndecodable(preset)) {
+            return false;
+        }
+
         return true;
+    }
+
+    /**
+     * An HDR preset no hardware decoder of its codec plays in HDR (see TrackSelectorUtil#isVP9HdrDecodable)
+     */
+    public static boolean isHdrUndecodable(VideoPreset preset) {
+        if (!preset.isHdrPreset()) {
+            return false;
+        }
+
+        return preset.isAV1Preset() ? !TrackSelectorUtil.isAV1HdrDecodable() : !TrackSelectorUtil.isVP9HdrDecodable();
+    }
+
+    /**
+     * The preset the player plays for one the device can't play (see isPresetSupported), e.g. (4K) 2160p 60fps vp9 for its vp9+hdr on a
+     * Shield, and for its av01 on a device without an AV1 decoder (a backup of another device). Of the ones it can, at the same frame
+     * rate: the same size or the next one down, then the one closest to it (see isCloserPreset). Null for one it can play, for any other
+     * format, and when the device's decoders can't be read.
+     */
+    @Nullable
+    public static FormatItem getPlayablePreset(@Nullable FormatItem format) {
+        if (format == null || !format.isPreset()) {
+            return null;
+        }
+
+        VideoPreset[] presets = AppDataSourceManager.instance().getVideoPresets();
+        VideoPreset chosen = null;
+
+        for (VideoPreset preset : presets) {
+            if (format.equals(preset.format)) {
+                chosen = preset;
+                break;
+            }
+        }
+
+        // The list of the decoders last: it's read only for a preset the device can't play
+        if (chosen == null || isPresetSupported(chosen) || !TrackSelectorUtil.areDecodersKnown()) {
+            return null;
+        }
+
+        VideoPreset result = null;
+
+        for (VideoPreset preset : presets) {
+            if (preset.format == null || preset.getHeight() > chosen.getHeight()
+                    || preset.format.getFrameRate() != chosen.format.getFrameRate()
+                    || (preset.isHdrPreset() && !chosen.isHdrPreset()) || !isPresetSupported(preset)) {
+                continue;
+            }
+
+            if (result == null || isCloserPreset(preset, result, chosen)) {
+                result = preset;
+            }
+        }
+
+        return result != null ? result.format : null;
+    }
+
+    /**
+     * Closer to the chosen one than the other is: bigger (neither is bigger than the chosen), then of its codec, then in HDR (only for one
+     * in HDR), then of the codec the player prefers
+     */
+    private static boolean isCloserPreset(VideoPreset preset, VideoPreset other, VideoPreset chosen) {
+        if (preset.getHeight() != other.getHeight()) {
+            return preset.getHeight() > other.getHeight();
+        }
+
+        boolean isSameCodec = isSameCodec(preset, chosen);
+
+        if (isSameCodec != isSameCodec(other, chosen)) {
+            return isSameCodec;
+        }
+
+        if (preset.isHdrPreset() != other.isHdrPreset()) {
+            return preset.isHdrPreset();
+        }
+
+        return MediaTrack.preferByCodec(preset.format.getTrack(), other.format.getTrack());
+    }
+
+    private static boolean isSameCodec(VideoPreset preset, VideoPreset other) {
+        return preset.isVP9Preset() == other.isVP9Preset() && preset.isAV1Preset() == other.isAV1Preset();
+    }
+
+    /**
+     * A format in HDR no hardware decoder of its codec plays in HDR (see TrackSelectorUtil#isVP9HdrDecodable)
+     */
+    public static boolean isHdrUndecodable(MediaTrack mediaTrack) {
+        if (!TrackSelectorUtil.isHdrFormat(mediaTrack.format)) {
+            return false;
+        }
+
+        if (mediaTrack.isVP9Codec()) {
+            return !TrackSelectorUtil.isVP9HdrDecodable();
+        }
+
+        if (mediaTrack.isAV1Codec()) {
+            return !TrackSelectorUtil.isAV1HdrDecodable();
+        }
+
+        return false;
     }
 
     public static boolean isFormatSupported(MediaTrack mediaTrack) {
@@ -848,6 +985,11 @@ public class Utils {
         }
 
         if (mediaTrack.isAV1Codec() && !DeviceHelpers.isAV1ResolutionSupported(TrackSelectorUtil.getRealHeight(mediaTrack.format))) {
+            return false;
+        }
+
+        // The video's SDR formats play instead (YouTube has them for every HDR video)
+        if (isHdrUndecodable(mediaTrack)) {
             return false;
         }
 
@@ -964,6 +1106,22 @@ public class Utils {
     public static void forceFinishTheApp(Context context) {
         persistData(context);
         postDelayed(sForceFinishTheApp, 1_000);
+    }
+
+    /**
+     * What's still being written a second after persistData, on a slow disk, is waited for: the exit ends the writes going on, and the
+     * setting changed last, or where the last video was left, was lost. The preferences last: the ones before write to them too.
+     */
+    private static void awaitWritesAndExit() {
+        VideoStateService stateService = VideoStateService.instance(null);
+
+        if (stateService != null) {
+            stateService.awaitWrites();
+        }
+
+        MediaServiceData.instance().awaitWrites();
+        SharedPreferencesBase.awaitWrites();
+        Runtime.getRuntime().exit(0);
     }
 
     public static void cancelFinishTheApp(Context context) {

@@ -49,7 +49,10 @@ public final class DataSpec {
         FLAG_ALLOW_ICY_METADATA,
         FLAG_DONT_CACHE_IF_LENGTH_UNKNOWN,
         FLAG_ALLOW_CACHE_FRAGMENTATION,
-        FLAG_INITIALIZATION
+        FLAG_INITIALIZATION,
+        FLAG_AFTER_SEEK,
+        FLAG_MEDIA_AT_LINE_SPEED,
+        FLAG_LOW_BUFFER
       })
   public @interface Flags {}
   /**
@@ -80,6 +83,23 @@ public final class DataSpec {
    * connection when the first doesn't answer soon (see the app's HedgedDataSource).
    */
   public static final int FLAG_INITIALIZATION = 1 << 4; // 16
+  /**
+   * MOD: a track's first media request after a seek (or at a start), which the playback waits for. A source may ask for it again on
+   * another connection when the first doesn't answer soon (see the app's SabrInitRetryDataSource).
+   */
+  public static final int FLAG_AFTER_SEEK = 1 << 5; // 32
+  /**
+   * MOD: a media request whose answer the server sends as fast as the connection goes: a video's, and a SABR live stream's that is
+   * behind its head (see DefaultSabrChunkSource#getMediaRequestFlags). Not a live stream's at its head, which its server may hold (see
+   * DefaultSabrChunkSource#maybeWaitForLiveSegment). A source may end one that crawls where it got to, for the rest to be asked for
+   * again (see the app's CrawlCutDataSource).
+   */
+  public static final int FLAG_MEDIA_AT_LINE_SPEED = 1 << 6; // 64
+  /**
+   * MOD: a video's media request made with little of its track buffered ahead of the position: a connection that hangs now stops the
+   * playback. A source may make another beside one that's late connecting (see the app's SabrInitRetryDataSource).
+   */
+  public static final int FLAG_LOW_BUFFER = 1 << 7; // 128
 
   /**
    * The set of HTTP methods that are supported by ExoPlayer {@link HttpDataSource}s. One of {@link

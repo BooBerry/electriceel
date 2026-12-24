@@ -1,0 +1,59 @@
+apply from: gradle.ext.sharedModulesConstants
+apply plugin: 'com.android.test'
+apply plugin: 'androidx.baselineprofile'
+
+/**
+ * Generates the app's baseline profile (BaselineProfileGenerator) and measures what it gives (StartupBenchmark, BrowseBenchmark,
+ * PlaybackBenchmark), on one device:
+ *
+ *   ANDROID_SERIAL=emulator-5554 ./gradlew :smarttubetv:generateBaselineProfile
+ *   ANDROID_SERIAL=emulator-5554 ./gradlew :baselineprofile:connectedBenchmarkReleaseAndroidTest
+ *
+ * Generating takes ~20 min (15 rounds of the journeys, ~70 s each); the benchmarks ~20 min on the emulator.
+ * ANDROID_SERIAL keeps Gradle off the other devices attached (Gradle's device tests run on every one). The app under test is a
+ * package of its own (org.cygnusx1.electriceel.stable.baselineprofile, see smarttubetv/build.gradle), installed fresh and
+ * uninstalled after: signed out, the installed app and its accounts untouched. Profiles need Android 13+ (API 33) or root.
+ */
+android {
+    namespace 'org.cygnusx1.electriceel.baselineprofile'
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_24
+        targetCompatibility JavaVersion.VERSION_24
+    }
+
+    compileSdkVersion project.properties.compileSdkVersion
+    buildToolsVersion project.properties.buildToolsVersion
+
+    defaultConfig {
+        minSdkVersion project.properties.minSdkVersion
+        targetSdkVersion project.properties.targetSdkVersion
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        // The emulator is where the profile is made: its timings only compare one compilation mode with another
+        testInstrumentationRunnerArguments['androidx.benchmark.suppressErrors'] = 'EMULATOR'
+        // One profile for both flavors: stable's build makes it (see baselineProfile in smarttubetv/build.gradle)
+        missingDimensionStrategy 'default', 'ststable'
+    }
+
+    targetProjectPath ':smarttubetv'
+    // The tests drive the app from a process of their own (UiAutomator, shell), not from inside it
+    experimentalProperties['android.experimental.self-instrumenting'] = true
+}
+
+baselineProfile {
+    useConnectedDevices = true
+}
+
+// The app's package (with its .baselineprofile suffix) for the tests: InstrumentationRegistry's "targetAppId"
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        def artifactsLoader = variant.artifacts.builtArtifactsLoader
+        variant.instrumentationRunnerArguments.put('targetAppId', variant.testedApks.map { artifactsLoader.load(it)?.applicationId })
+    }
+}
+
+dependencies {
+    // The same version as the baseline profile plugin (root build.gradle)
+    implementation 'androidx.benchmark:benchmark-macro-junit4:1.5.0'
+    implementation 'androidx.test.ext:junit:' + testXExtJunitVersion
+    implementation 'androidx.test.uiautomator:uiautomator:2.4.0'
+}

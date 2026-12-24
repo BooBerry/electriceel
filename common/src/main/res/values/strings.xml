@@ -4,8 +4,6 @@
     <string name="title_search">Search</string>
     <string name="header_subscriptions">Subscriptions</string>
     <string name="header_history">History</string>
-    <string name="history_videos">Videos History</string>
-    <string name="history_shorts">Shorts History</string>
     <string name="header_music">Music</string>
     <string name="header_news">News</string>
     <string name="header_gaming">Gaming</string>
@@ -27,6 +25,8 @@
     <string name="video_max_quality">Auto (max quality)</string>
     <string name="audio_max_quality">Auto (max quality)</string>
     <string name="subtitles_disabled">Subtitles disabled</string>
+    <string name="subtitle_original">Original language · %s</string>
+    <string name="subtitle_auto_dub">%s (auto-dub)</string>
     <string name="auto_frame_rate">Auto Frame Rate</string>
     <string name="frame_rate_correction">Fix fps:\n%s</string>
     <string name="category_background_playback">Background playback</string>
@@ -39,6 +39,8 @@
     <string name="video_speed">Video speed</string>
     <string name="resolution_switch">Switch resolution</string>
     <string name="video_buffer">Video buffer</string>
+    <!-- The lowest quality the app lowers a video to by itself, for a slow connection or frame drops -->
+    <string name="min_video_resolution">Minimum resolution</string>
     <string name="video_buffer_size_none">None</string>
     <string name="video_buffer_size_lowest">Lowest</string>
     <string name="video_buffer_size_low">Low</string>
@@ -52,6 +54,7 @@
     <string name="msg_signed_users_only">Signed users only</string>
     <string name="msg_cant_load_content">Can\'t load content.\n1) Turn on watch history.\n2) Check date and time on the device.\n3) Check network connection.\n4) Check your proxy settings.\n5) Try to sign in to your account.\n6) Maybe there is nothing in here.</string>
     <string name="title_video_presets">Video presets</string>
+    <string name="hdr_not_decodable">No HDR: this device\'s decoder can\'t play YouTube\'s HDR formats</string>
     <string name="settings_accounts">Accounts</string>
     <string name="settings_left_panel">Edit categories</string>
     <string name="settings_themes">Themes</string>
@@ -64,6 +67,13 @@
     <string name="dialog_account_none">None</string>
     <string name="dialog_remove_account">Sign out</string>
     <string name="dialog_add_account">Sign in</string>
+    <string name="vr_sign_in">VR client sign-in</string>
+    <string name="vr_signed_in">%s (signed in)</string>
+    <string name="vr_sign_out">Sign out of the VR client</string>
+    <string name="drive_sign_in">Google Drive sign-in</string>
+    <string name="drive_signed_in">%s (signed in)</string>
+    <string name="drive_sign_out">Sign out of Google Drive</string>
+    <string name="drive_needs_account">Sign in to a YouTube account first: each one has its own Google Drive</string>
     <string name="default_lang">Default</string>
     <string name="original_lang">Original</string>
     <string name="dialog_select_language">Language</string>
@@ -88,8 +98,11 @@
     <string name="player_toggle_speed">Toggle speed on/off</string>
     <string name="check_for_updates">Check for updates</string>
     <string name="update_not_found">You\'re using the latest version</string>
+    <string name="update_no_channel">This build doesn\'t get updates through the app</string>
     <string name="update_in_progress">Wait…</string>
     <string name="player_ui_hide_behavior">Auto-hide UI</string>
+    <string name="player_seek_ui_hide_behavior">Auto-hide the seek bar and preview</string>
+    <string name="seek_ui_hide_same_as_controls">Same as the controls</string>
     <string name="option_never">Never</string>
     <string name="side_panel_sections">Set-up sections</string>
     <string name="boot_to_section">Boot to section</string>
@@ -99,7 +112,7 @@
     <string name="large_ui">Large UI</string>
     <string name="video_grid_scale">Video grid scale</string>
     <string name="scale_ui">UI scale</string>
-    <string name="color_scheme">Color scheme</string>
+    <string name="color_scheme">Theme</string>
     <string name="color_scheme_default">Default</string>
     <string name="color_scheme_red_grey">Red-grey</string>
     <string name="color_scheme_red">Red</string>
@@ -112,6 +125,13 @@
     <string name="player_full_date">Precise date in description</string>
     <string name="open_channel">Open channel</string>
     <string name="open_playlist">Open playlist</string>
+    <string name="search_in_playlist">Search in playlist</string>
+    <string name="search_box_playlists">Search playlist</string>
+    <string name="search_box_history">Search history</string>
+    <string name="search_box_channels">Search channels</string>
+    <string name="search_box_subscriptions">Search subscriptions</string>
+    <string name="search_box_watch_later">Search Watch later</string>
+    <string name="search_box_my_videos">Search My videos</string>
     <string name="not_interested">Not interested</string>
     <string name="not_recommend_channel">Don\'t recommend channel</string>
     <string name="you_wont_see_this_video">Video has been removed from recommended</string>
@@ -122,7 +142,7 @@
     <string name="option_background_playback_behind">Play behind</string>
     <string name="next_video_info_is_not_loaded_yet">Next video info is not loaded yet</string>
     <string name="card_multiline_title">Multiline titles</string>
-    <string name="cards_style">Cards style</string>
+    <string name="cards_style">Card styles</string>
     <string name="repeat_mode_all">Play videos continuously</string>
     <string name="repeat_mode_one">Repeat current video</string>
     <string name="repeat_mode_pause">Pause playback after each video (except queue)</string>
@@ -143,7 +163,10 @@
     <string name="channels_section_sorting">Channels section sorting</string>
     <string name="sorting_by_new_content">New content</string>
     <string name="sorting_alphabetically">Alphabetically</string>
-    <string name="sorting_last_viewed">Last viewed</string>
+    <string name="sorting_most_relevant">Most relevant</string>
+    <string name="add_to_playlist_sorting">Add/Remove from playlist sorting</string>
+    <string name="playlists_section_sorting">Playlists section sorting</string>
+    <string name="sorting_last_edited">Last edited (as on YouTube)</string>
     <string name="player_pause_when_seek">Pause when seeking</string>
     <string name="playlists_style">Playlists section style</string>
     <string name="playlists_style_grid">Grid</string>
@@ -179,7 +202,19 @@
     <string name="share_qr_link">Share link (QR code)</string>
     <string name="subscribe_to_channel">Subscribe to the channel</string>
     <string name="wait_data_loading">Please wait while data is loading…</string>
+    <string name="msg_next_video_retry">Can\'t load the next video: %s. Trying again…</string>
+    <string name="msg_next_video_failed">Can\'t load the next video: %s. Press Next to try again</string>
+    <string name="msg_video_data_failed">Can\'t load the video\'s data: %s</string>
+    <string name="msg_next_video_unknown_error">no answer</string>
     <string name="auto_frame_rate_pause">Auto Frame Rate (pause when switching)</string>
+    <string name="auto_frame_rate_pause_auto">Automatic</string>
+    <string name="auto_frame_rate_keep_mode">Keep the refresh rate after leaving the player</string>
+    <string name="auto_frame_rate_keep_mode_any">Any refresh rate</string>
+    <string name="auto_frame_rate_keep_mode_min">%d Hz and above</string>
+    <string name="auto_frame_rate_skip_frame_rates">Skip for these video frame rates</string>
+    <string name="auto_frame_rate_skip_refresh_rates">Skip these refresh rates</string>
+    <string name="auto_frame_rate_skip_refresh_rates_none">No display modes found</string>
+    <string name="auto_frame_rate_keep_mode_desc">Menus may look choppy at 24 Hz. Coming back from Home switches the display again.</string>
     <string name="auto_frame_rate_applying">Applying auto frame rate %1$sx%2$s\@%3$s</string>
     <string name="audio_shift">Audio delay</string>
     <string name="player_remember_speed">Remember speed</string>
@@ -196,12 +231,22 @@
     <string name="msg_applying">Applying %s…</string>
     <string name="msg_done">Done</string>
     <string name="msg_live_no_media">%s has nothing to play this live stream from. Trying another client…</string>
+    <string name="msg_live_head_switch">The live stream\'s server didn\'t answer: %s. Trying another client…</string>
+    <string name="msg_live_head_wait">The live stream isn\'t sending video right now. Waiting for it…</string>
+    <string name="msg_live_no_rewind">This live stream can\'t be rewound</string>
+    <string name="msg_subtitles_original_for_video">The translated subtitles didn\'t load: %s. The original ones are shown for this video.</string>
+    <string name="msg_subtitles_off_for_video">The subtitles didn\'t load, so they\'re off for this video.</string>
+    <string name="msg_subtitles_off_for_video_reason">The subtitles didn\'t load: %s. They\'re off for this video.</string>
+    <string name="msg_subtitles_refused_network">Subtitles are refused on this network for now: %s. They\'re off on each video they don\'t load for.</string>
+    <string name="msg_subtitle_translations_refused_network">Subtitle translations are refused on this network: %s. The video\'s own subtitles are shown in their place.</string>
     <string name="msg_client_fallback">%1$s can\'t play this video. Playing it with %2$s</string>
+    <string name="msg_potoken_network_failure">Can\'t make YouTube\'s poToken: %s. It isn\'t tried again for a while</string>
     <string name="msg_no_media_retry">Nothing to play yet. Trying again in 30 s</string>
     <string name="settings_general">General</string>
     <string name="settings_content_filtering">Content Filtering</string>
-    <string name="settings_cards_options">Cards options</string>
-    <string name="settings_channels_options">Channels options</string>
+    <string name="settings_cards_options">Card options</string>
+    <string name="settings_channels_options">Channel options</string>
+    <string name="settings_sort_options">Sort options</string>
     <string name="settings_time_options">Time options</string>
     <string name="settings_system">System</string>
     <string name="settings_exit_options">Exit from options</string>
@@ -238,6 +283,8 @@
     <string name="submit_data_on_startup_desc">When the app starts, sends the data in the background if player failures were recorded since the last submission</string>
     <string name="start_graph">Show video starts</string>
     <string name="start_graph_desc">The bug button in the player shows a graph of where the time went while the video started</string>
+    <string name="super_logging">Super logging</string>
+    <string name="super_logging_desc">Records what the app is doing and the memory it uses every 2 seconds, so the data shows the last seconds before the app closes by itself. A little more work for the device</string>
     <string name="start_graph_title">%1$d ms to start · %2$s</string>
     <string name="start_graph_title_waiting">%1$d ms and not playing yet · %2$s</string>
     <string name="start_graph_title_never">Not playing after %1$d ms · %2$s</string>
@@ -266,22 +313,61 @@
     <string name="settings_misc_options">Misc options</string>
     <string name="settings_seek_options">Seek options</string>
     <string name="settings_button_options">Button options</string>
-    <string name="settings_buttons_options">Buttons options</string>
+    <string name="settings_buttons_options">Button options</string>
     <string name="settings_scale_options">Scale options</string>
-    <string name="settings_color_scheme_options">Color scheme options</string>
+    <string name="settings_custom_theme">Customize theme</string>
+    <string name="custom_theme_dark">Dark</string>
+    <string name="custom_theme_light">Light</string>
+    <string name="custom_theme_gradient">Gradient</string>
+    <string name="custom_theme_flat">Flat</string>
+    <string name="custom_theme_colors">Colors</string>
+    <string name="custom_theme_background">Background</string>
+    <string name="custom_theme_side_menu">Side menu</string>
+    <string name="custom_theme_accent">Accent</string>
+    <string name="custom_theme_add_color">Add color</string>
+    <string name="custom_theme_remove_color">Remove color</string>
+    <string name="custom_theme_angle">Gradient angle</string>
+    <string name="custom_theme_intensity">Color intensity</string>
+    <string name="custom_theme_hue">Hue</string>
+    <string name="custom_theme_saturation">Saturation</string>
+    <string name="custom_theme_brightness">Brightness</string>
+    <string name="custom_theme_hex">Hex</string>
+    <string name="custom_theme_enter_code">Enter code</string>
+    <string name="custom_theme_copy_code">Copy code</string>
+    <string name="custom_theme_surprise_me">Surprise me!</string>
+    <string name="custom_theme_reset">Reset</string>
+    <string name="custom_theme_apply">Apply</string>
+    <string name="custom_theme_code_hint">e.g. D:5865F2,EB459E@135%50 or #hex,#hex</string>
+    <string name="custom_theme_code_about">Only the colors are needed: the parts left out are as in this example.</string>
+    <string name="custom_theme_code_mode">D for dark, L for light</string>
+    <string name="custom_theme_code_colors">1 to 5 colors, in hex</string>
+    <string name="custom_theme_code_angle">Gradient angle, in degrees</string>
+    <string name="custom_theme_code_intensity">Intensity, 0 to 100</string>
+    <string name="custom_theme_code_invalid">Invalid theme code</string>
+    <string name="custom_theme_hex_invalid">Not a hex color</string>
+    <string name="custom_theme_code_copied">Copied %s</string>
+    <string name="custom_theme_preview_title">Custom theme preview</string>
+    <string name="custom_theme_preview_subtitle">Live preview updates as you change colors, angle, and intensity</string>
+    <string name="custom_theme_preview_video">Featured video</string>
+    <string name="custom_theme_preview_video_info">Channel • 1.2M views</string>
+    <string name="custom_theme_preview_playlist_info">Playlist • 48 videos</string>
     <string name="settings_skins">Skins</string>
     <string name="skin_classic">Classic</string>
     <string name="skin_modern">Modern</string>
     <string name="skin_hybrid">Hybrid</string>
+    <string name="skin_hybrid_classic_player">Hybrid (Classic player)</string>
     <string name="hide_none_account">Hide \"%1$s\" from the account button (%2$s)</string>
     <string name="git_repository">Git repository</string>
     <string name="hide_content_mixes">Mixes</string>
+    <string name="hide_content_stations">Stations</string>
     <string name="hide_content_watched">Watched videos</string>
     <string name="hide_content_upcoming">Upcoming</string>
     <string name="hide_content_duplicates">Duplicates</string>
     <string name="hide_content_duplicates_desc">Each video is shown once in the checked sections. The first row that has it keeps it, and the rows below and the cards a row loads later leave it out.</string>
     <string name="hide_content_channel_groups_subscriptions_row">Subscriptions row in Home</string>
     <string name="hide_content_channel_groups_desc">The videos of the channels in your subscription groups are left out of the checked sections. Home is YouTube\'s rows: of the rows added to Home, only the Subscriptions row leaves them out.</string>
+    <string name="subscribed_channels">Subscribed channels</string>
+    <string name="hide_content_subscribed_channels_desc">The videos of your subscribed channels are left out of the checked sections. Home is the rows YouTube recommends: not Recently uploaded, Continue watching, Watch later or the rows added to Home.</string>
     <string name="hide_content_categories">Categories</string>
     <string name="hide_content_categories_needs_key">Enter a YouTube Data API key in System &gt; General &gt; API keys to unlock Categories</string>
     <string name="content_filtering_filtering">Hide or mark content</string>
@@ -295,6 +381,8 @@
     <string name="content_block_self_promo">Unpaid/self promotion</string>
     <string name="content_block_music_off_topic">Non-music section of clip</string>
     <string name="confirm_segment_skip">Skip segment \"%s\"\?</string>
+    <!-- The button shown for a few seconds after a SponsorBlock skip (Skip with undo button): back to where the skip began, e.g. "Undo skip \"Sponsor\"" -->
+    <string name="undo_segment_skip">Undo skip \"%s\"</string>
     <string name="cancel_segment_skip">Cancel segment skip</string>
     <string name="msg_skipping_segment">Skipping segment \"%s\"…</string>
     <string name="content_block_notification_type">Notification type</string>
@@ -310,6 +398,22 @@
     <string name="msg_player_error">Player error occurred %s. Restarting playback…</string>
     <string name="msg_device_refuses_audio">The device refuses to play sound. Restart the device to fix it.</string>
     <string name="msg_attestation_sign_in">YouTube stopped this video on every client to check that you\'re not a bot. Sign in to play it.</string>
+    <string name="msg_bot_check_vpn">YouTube stopped this video on every client to check that you\'re not a bot. Sign in, or turn off the VPN, to play it.</string>
+    <string name="msg_protected_media">This video is DRM-protected and can\'t be played in this app.</string>
+    <string name="msg_no_playable_video">This device can\'t decode this video\'s picture, so only its sound plays.</string>
+    <!-- The name of the setting that may show it, "Unlock all video formats". Android cuts a message at two lines, about 75 characters. -->
+    <string name="msg_no_playable_video_locked">This device can\'t decode the picture. Try \"%s\".</string>
+    <string name="msg_refused_on_every_client">YouTube refused this video on every client tried: %s. Try it again later.</string>
+    <string name="msg_servers_unreachable">This video\'s servers can\'t be reached from this network right now. Trying again…</string>
+    <string name="msg_too_slow_for_format">The connection (%s) is too slow for the quality picked. Pick a lower one to play it.</string>
+    <!-- The connection's speed, e.g. "1.2 Mbps", and the minimum resolution set, e.g. "720p" -->
+    <string name="msg_too_slow_for_minimum">The connection (%1$s) is too slow for the minimum resolution (%2$s). Lower it in the player\'s Video settings to play this video.</string>
+    <string name="msg_drops_at_minimum">%1$s at %2$s drops frames on this device. %3$s would play smoothly, but it\'s below the minimum resolution (%4$s): lower it in the player\'s Video settings, or the speed.</string>
+    <!-- The quality playing, e.g. "1080p60", and the playback's speed when faster than 1x, e.g. "1080p60 · 2x" -->
+    <string name="msg_drops_at_pick">The quality picked drops frames on this device (%s): a lower one plays instead. Pick it again to keep it.</string>
+    <!-- Why and the server's host, e.g. "timed out (www.youtube.com)" -->
+    <string name="msg_server_unreachable">The video server can\'t be reached: %s. YouTube itself answers, so your network, a proxy or a VPN may be blocking it. Trying again…</string>
+    <string name="msg_internet_unreachable">Neither the video server nor YouTube can be reached: %s. Your internet connection may be down. Trying again…</string>
     <string name="msg_attestation_wall">YouTube stopped this video on every client to check that you\'re not a bot. Try it again later.</string>
     <string name="video_preset_disabled">Without preset</string>
     <string name="video_preset_enabled">Format of the next video will be set according to preset</string>
@@ -332,8 +436,10 @@
     <string name="player_show_global_clock">Show always-on-screen clock</string>
     <string name="player_show_global_ending_time">Show always-on-screen ending time</string>
     <string name="app_corner_clock">Home: top right corner clock</string>
-    <string name="player_corner_clock">Player: top right corner clock</string>
-    <string name="player_corner_ending_time">Player: top right corner ending time</string>
+    <string name="player_corner_clock">Top right corner clock</string>
+    <string name="player_corner_ending_time">Top right corner ending time</string>
+    <string name="player_corner_clocks_auto_hide">Permanent auto-hide for top right clocks</string>
+    <string name="player_corner_clocks_button">Top right corner clocks button</string>
     <string name="uploads_old_look">Revert old look of Uploads section</string>
     <string name="background_playback_activation">Background playback (activation)</string>
     <string name="channels_old_look">Old look of Channels section</string>
@@ -375,10 +481,60 @@
     <string name="settings_language_country">Language/Country</string>
     <string name="share_embed_link">Share embed link</string>
     <string name="card_text_scroll_factor">Card text scroll speed</string>
-    <string name="preferred_update_source">Select update source</string>
+    <string name="preferred_update_source">Select preferred update source</string>
     <string name="hide_shorts">Hide shorts from Subscriptions</string>
     <string name="hide_shorts_channel">Hide shorts from a channel</string>
     <string name="key_remapping">Key remapping</string>
+    <!-- Key tester (Key remapping, Debugging): each key pressed, where it came from and what the key remapping does with it -->
+    <string name="key_tester">Key tester</string>
+    <string name="key_tester_desc">Shows each key you press, where it came from and what the key remapping does with it</string>
+    <string name="key_tester_hint">Press any key on your remote. Press Back twice to leave.</string>
+    <string name="key_tester_missing">A key that never shows up here is taken by your device before the app gets it. No setting of the app can change that key.</string>
+    <string name="key_tester_empty">No key pressed yet</string>
+    <!-- A key code Android has no name for, e.g. "402 · no Android name" -->
+    <string name="key_tester_no_name">no Android name</string>
+    <string name="key_tester_scan_code">scan code %d</string>
+    <string name="key_tester_no_device">unknown device</string>
+    <string name="key_tester_source_remote">remote or keyboard</string>
+    <string name="key_tester_source_gamepad">gamepad</string>
+    <string name="key_tester_source_hdmi">HDMI-CEC (the TV\'s remote)</string>
+    <string name="key_tester_source_software">sent by software (e.g. adb or a phone app)</string>
+    <plurals name="key_tester_held">
+        <item quantity="one">held · %d repeat</item>
+        <item quantity="other">held · %d repeats</item>
+    </plurals>
+    <string name="key_tester_in_player">In the player: %s</string>
+    <string name="key_tester_elsewhere">Elsewhere: %s</string>
+    <string name="key_tester_remapped">%s (Key remapping)</string>
+    <string name="key_tester_no_remapping">no remapping</string>
+    <!-- E.g. "acts as MEDIA_NEXT" -->
+    <string name="key_tester_acts_as">acts as %s</string>
+    <string name="key_tester_while_playing">%s, while a video plays with the controls hidden</string>
+    <string name="key_tester_unknown">Your device gives this key no name: apps get it as an unknown key</string>
+    <string name="key_tester_unknown_remapping">No key remapping can use it</string>
+    <!-- A key the device gives no Android key code, that the app names from its scan code, e.g. "UNKNOWN · 0 · read as CHANNEL_UP from its scan code" -->
+    <string name="key_tester_read_as">read as %s from its scan code</string>
+    <string name="key_action_volume_up">Volume up</string>
+    <string name="key_action_volume_down">Volume down</string>
+    <string name="key_action_speed_up">Speed up</string>
+    <string name="key_action_speed_down">Speed down</string>
+    <!-- Channel Up/Down as Video format Up/Down (Key remapping): the video's format a resolution up or down, in the codec that plays -->
+    <string name="key_action_format_up">Video format up</string>
+    <string name="key_action_format_down">Video format down</string>
+    <!-- Video format up (down) by a key, at the highest (lowest) resolution of the codec that plays, e.g. "No higher vp9 format" -->
+    <string name="video_format_none_higher">No higher %s format</string>
+    <string name="video_format_none_lower">No lower %s format</string>
+    <!-- Show key presses (Key remapping, Debugging): the last keys, at the top of every screen, until the app restarts -->
+    <string name="key_trace">Show key presses</string>
+    <string name="key_trace_desc">Until the app restarts, the top of every screen shows the last keys you pressed and what the app did with them</string>
+    <string name="key_trace_waiting">Key presses show here</string>
+    <string name="key_trace_taken">taken by the app</string>
+    <string name="key_trace_passed">passed on to the system</string>
+    <string name="key_trace_focus_moved">moved the focus</string>
+    <!-- The key, its device, what the app did, e.g. "CHANNEL_UP · 166 · aml_keypad → Volume up (Key remapping)" -->
+    <string name="key_trace_line">%1$s · %2$s → %3$s</string>
+    <!-- E.g. "acts as MEDIA_NEXT (Key remapping), taken by the app" -->
+    <string name="key_trace_then">%1$s, %2$s</string>
     <string name="screen_dimming">Screen dimming</string>
     <string name="removed_from_playback_queue">Removed from playback queue</string>
     <string name="added_to_playback_queue">Added to playback queue</string>
@@ -418,6 +574,20 @@
     <string name="content_block_highlight">Interesting point (bookmark)</string>
     <string name="removed_from_history">Video has been removed from history</string>
     <string name="remove_from_history">Remove from history</string>
+    <string name="remove_several_from_history">Remove several from history</string>
+    <string name="remove_several_hint">OK chooses a video. Hold OK to remove the chosen ones. Back cancels.</string>
+    <plurals name="remove_videos_from_history">
+        <item quantity="one">Remove %d video from history</item>
+        <item quantity="other">Remove %d videos from history</item>
+    </plurals>
+    <plurals name="videos_removed_from_history">
+        <item quantity="one">%d video has been removed from history</item>
+        <item quantity="other">%d videos have been removed from history</item>
+    </plurals>
+    <plurals name="videos_not_removed_from_history">
+        <item quantity="one">Can\'t remove %d video from history</item>
+        <item quantity="other">Can\'t remove %d videos from history</item>
+    </plurals>
     <string name="upload_date">Upload date</string>
     <string name="upload_date_any">All time</string>
     <string name="upload_date_today">Today</string>
@@ -446,9 +616,16 @@
     <string name="move_section_up">Move section up</string>
     <string name="move_section_down">Move section down</string>
     <string name="player_buttons">Setup player buttons</string>
+    <string name="player_buttons_order">Order of the player buttons</string>
+    <string name="player_buttons_top_row">Top row</string>
+    <string name="player_buttons_bottom_row">Bottom row</string>
+    <string name="player_buttons_left">Left side</string>
+    <string name="player_buttons_social">Social buttons</string>
+    <string name="player_buttons_right">Right side</string>
     <string name="action_playlist_add">Add to playlist</string>
     <string name="action_video_stats">Video stats</string>
     <string name="action_subscribe">Subscribe</string>
+    <string name="action_unsubscribe">Unsubscribe</string>
     <string name="action_channel">Open channel</string>
     <string name="action_pip">PIP</string>
     <string name="action_video_info">Video description</string>
@@ -470,7 +647,11 @@
     <string name="content_block_action_only_skip">Only skip</string>
     <string name="content_block_action_toast">Skip with notification</string>
     <string name="content_block_action_dialog">Show confirmation dialog</string>
+    <!-- A SponsorBlock action: skips, then a button goes back to where the skip began, for a few seconds -->
+    <string name="content_block_action_undo">Skip with undo button</string>
     <string name="content_block_filler">Off-topic (filler)</string>
+    <!-- SponsorBlock's "hook" category: a teaser of what comes later in the video, a greeting or a goodbye -->
+    <string name="content_block_hook">Hook/greetings</string>
     <string name="keyboard_auto_show">Show keyboard automatically</string>
     <string name="cancel_dialog">Cancel</string>
     <string name="msg_player_error_source2">URL isn\'t working or incorrect device time.\nUsually, it\'s a bug in the app.</string>
@@ -493,6 +674,18 @@
     <string name="hide_old_videos_on">Hiding videos older than %s</string>
     <string name="hide_old_videos_off">Showing videos of any age</string>
     <string name="hide_old_videos_period">Hide videos older than %s</string>
+    <string name="hide_videos_by_duration">Hide videos by duration</string>
+    <string name="hide_videos_shorter_than">Shorter than %s</string>
+    <string name="hide_videos_longer_than">Longer than %s</string>
+    <string name="hide_videos_by_duration_on">Hiding videos by duration</string>
+    <string name="hide_videos_by_duration_off">Showing videos of any duration</string>
+    <string name="hide_videos_by_duration_desc">Live and upcoming videos, Shorts, mixes and playlists are always shown, as are videos without a duration.</string>
+    <string name="hide_videos_by_views">Hide videos by view count</string>
+    <string name="hide_videos_fewer_views">Fewer than %s views</string>
+    <string name="hide_videos_more_views">More than %s views</string>
+    <string name="hide_videos_by_views_on">Hiding videos by view count</string>
+    <string name="hide_videos_by_views_off">Showing videos of any view count</string>
+    <string name="hide_videos_by_views_desc">Reads view counts in English only. Live and upcoming videos, Shorts, mixes and playlists are always shown, as are videos without a view count.</string>
     <string name="hide_shorts_on">Hiding Shorts</string>
     <string name="hide_shorts_off">Showing Shorts</string>
     <string name="enable_hide_shorts_options">Enable hide shorts options</string>
@@ -500,7 +693,7 @@
     <string name="quick_toggle_watch_later">Hide Watch later videos</string>
     <string name="quick_toggle_watch_later_on">Hiding Watch later videos</string>
     <string name="quick_toggle_watch_later_off">Marking Watch later videos</string>
-    <string name="quick_toggle_ai">Hide AI videos (AiSList)</string>
+    <string name="quick_toggle_ai">Hide AI videos</string>
     <string name="quick_toggle_ai_on">Hiding AI videos</string>
     <string name="quick_toggle_ai_off">Marking AI videos</string>
     <string name="quick_toggle_streamed">Hide streamed and live videos</string>
@@ -509,6 +702,9 @@
     <string name="quick_toggle_collaborations">Hide collaborations</string>
     <string name="quick_toggle_collaborations_on">Hiding collaborations</string>
     <string name="quick_toggle_collaborations_off">Marking collaborations</string>
+    <string name="quick_toggle_watched">Hide watched videos</string>
+    <string name="quick_toggle_watched_on">Hiding watched videos</string>
+    <string name="quick_toggle_watched_off">Showing watched videos</string>
     <string name="keyword_filtering">Keyword filtering</string>
     <string name="collaborations">Collaborations</string>
     <string name="collaborations_show">Show</string>
@@ -516,7 +712,6 @@
     <string name="collaborations_mark_desc">Collaborations stay in the feeds with a \"Collab\" label</string>
     <string name="collaborations_hide">Hide</string>
     <string name="collaborations_desc">A video whose channel is shown as \"X and Y\", where X and Y are both channel names. Each name is looked up once with a signed-out channel search. English only.</string>
-    <string name="collaborations_sections">Sections</string>
     <string name="collaboration_mark">Collab</string>
     <string name="collaborators">Collaborators</string>
     <string name="watch_later">Watch later</string>
@@ -525,7 +720,6 @@
     <string name="watch_later_mark_desc">Videos in Watch later stay in the feeds with a \"Watch later\" label</string>
     <string name="watch_later_hide">Hide</string>
     <string name="watch_later_desc">A video that is in your Watch later playlist. Needs a signed-in account. The playlist is read when a picked section opens, and again once it is 15 minutes old.</string>
-    <string name="watch_later_sections">Sections</string>
     <string name="watch_later_label">Watch later</string>
     <string name="shows">Shows</string>
     <string name="shows_show">Show</string>
@@ -533,7 +727,6 @@
     <string name="shows_mark_desc">Shows stay in the feeds with a \"Show\" label</string>
     <string name="shows_hide">Hide</string>
     <string name="shows_desc">A show (podcast) such as the ones in Recommended shows, with the number of episodes where a video has its length. Found in every language.</string>
-    <string name="shows_sections">Sections</string>
     <string name="show_label">Show</string>
     <string name="members">Member videos</string>
     <string name="members_show">Show</string>
@@ -541,7 +734,6 @@
     <string name="members_mark_desc">Member videos stay in the feeds with YouTube\'s \"Members only\" or \"Members first\" label</string>
     <string name="members_hide">Hide</string>
     <string name="members_desc">Videos only a channel\'s members can watch, now (Members only) or before everyone else (Members first). Hidden ones are never played, not even next. Found in every language.</string>
-    <string name="members_sections">Sections</string>
     <string name="members_only_label">Members only</string>
     <string name="streamed">Streamed or Live</string>
     <string name="streamed_show">Show</string>
@@ -549,7 +741,6 @@
     <string name="streamed_mark_desc">Streams stay in the feeds with a label: \"Streamed\" in place of the word on the date of one that ended, \"Live\" on one that\'s live now</string>
     <string name="streamed_hide">Hide</string>
     <string name="streamed_desc">A live stream that ended, shown as \"Streamed 5 hours ago\" or \"Streamed live on Oct 6, 2026\" (English only), or one that\'s live now</string>
-    <string name="streamed_sections">Sections</string>
     <string name="streamed_label">Streamed</string>
     <string name="live_label">Live</string>
     <string name="top_channels">Top channels you watch</string>
@@ -558,7 +749,6 @@
     <string name="top_channels_mark_desc">The channels of the row stay with a \"Top channel\" label</string>
     <string name="top_channels_hide">Hide</string>
     <string name="top_channels_desc">A row of channels only, such as Top channels you watch in Home. Hiding it hides the whole row. Found in every language.</string>
-    <string name="top_channels_sections">Sections</string>
     <string name="top_channel_label">Top channel</string>
     <string name="explore_topics">Explore more topics</string>
     <string name="explore_topics_show">Show</string>
@@ -566,7 +756,6 @@
     <string name="explore_topics_mark_desc">The topics of the row stay with a \"Topic\" label</string>
     <string name="explore_topics_hide">Hide</string>
     <string name="explore_topics_desc">A row of topics that each open a search, such as Explore more topics in Home. Hiding it hides the whole row. Found in every language.</string>
-    <string name="explore_topics_sections">Sections</string>
     <string name="explore_topic_label">Topic</string>
     <string name="categories_desc">Videos in Home by the category the uploader picked or a topic YouTube finds in them. Needs your own YouTube Data API key.</string>
     <string name="categories_show">Show</string>
@@ -589,7 +778,6 @@
     <string name="categories_tech_desc">The Science &amp; Technology category, or technology among the topics YouTube finds in the video</string>
     <string name="categories_tech_mark_desc">Science and tech videos stay in Home with a \"Tech\" label</string>
     <string name="tech_label">Tech</string>
-    <string name="sections_all">All</string>
     <string name="channel_pages">Channel pages</string>
     <string name="exclude_channel_from_hiding">Exclude channel from hiding</string>
     <string name="exclude_channel_from_hiding_title">Exclude %s from hiding</string>
@@ -607,10 +795,16 @@
     <string name="keyword_filter_voice_no_match">Didn\'t catch a keyword</string>
     <string name="keyword_filter_voice_unavailable">Voice input isn\'t available on this device</string>
     <string name="keyword_filter_voice_error">Voice input failed (error %d)</string>
+    <string name="mic_permission_needed">Voice input needs the microphone</string>
+    <string name="mic_permission_settings">Voice input needs the microphone: allow it in the app\'s permissions</string>
     <string name="keyword_filter_type">Type a keyword</string>
-    <string name="keyword_filter_type_hint">One or more words, e.g. funny cats</string>
+    <string name="keyword_filter_type_hint">Comma-separated, e.g. funny cats, asmr</string>
     <string name="keyword_filter_no_word">Enter a word</string>
     <string name="keyword_filter_hiding">Hiding videos with \"%s\"</string>
+    <plurals name="keyword_filter_hiding_count">
+        <item quantity="one">Hiding videos with %d keyword</item>
+        <item quantity="other">Hiding videos with %d keywords</item>
+    </plurals>
     <string name="keyword_filter_no_keywords">No keywords yet</string>
     <string name="keyword_filter_hide_words">Hide videos with a title word</string>
     <string name="keyword_filter_words_description">%s. A checked word hides the videos with it in the title.</string>
@@ -623,6 +817,9 @@
     <string name="finish_on_disconnect">Close the app after disconnecting the phone/tablet</string>
     <string name="update_error">Update error</string>
     <string name="update_try_again_later">try again later</string>
+    <!-- A toast: Android 12 and up show it in 2 lines at most, about 105 characters with the sizes on a 1080p TV -->
+    <string name="update_not_enough_space">Not enough storage for the update: %1$s free, about %2$s needed. Free up space and try again.</string>
+    <string name="update_downloading">Downloading the update…</string>
     <string name="hide_shorts_from_search">Hide shorts from the search result</string>
     <string name="hide_shorts_history">Hide Shorts History</string>
     <string name="hide_shorts_from_sports">Hide shorts from Sports</string>
@@ -668,6 +865,8 @@
     <string name="timestamps_not_found">No timestamps in the description</string>
     <string name="action_video_links">Video links</string>
     <string name="video_links_not_found">No video links in the description</string>
+    <string name="action_auto_hide_clocks">Auto-hide the clocks</string>
+    <string name="action_always_show_clocks">Always show the clocks</string>
     <string name="subtitle_system">System style (Android settings &gt; Accessibility)</string>
     <string name="subtitle_scale">Subtitle scale</string>
     <string name="audio_sync_fix_desc">An alternative way to synchronize audio/video. It\'s considered obsolete, but in some cases, may help.</string>
@@ -689,6 +888,8 @@
     <string name="msg_tunneling_off">Tunneled video playback stopped the video, so it\'s off till the app restarts. To keep it off, turn it off in Developer options.</string>
     <string name="msg_tunneling_suspended">Tunneled video playback stopped the video again, so it\'s off on this device from now on. To try it again, turn it off and on in Developer options.</string>
     <string name="tunneled_video_playback_suspended_desc">Suspended: it stopped the video on this device more than once, so videos play without it. Turn it off and on to try it again.</string>
+    <!-- A note at the end of a list, under a setting greyed out while another is on: the other setting, where it is (e.g. "Player > General > Developer options"), the greyed-out setting -->
+    <string name="setting_needs_other_off">Turn off \"%1$s\" in %2$s to unlock \"%3$s\"</string>
     <string name="master_volume">Master volume</string>
     <string name="volume_limit">Volume limit</string>
     <string name="player_volume">Volume</string>
@@ -698,6 +899,8 @@
     <string name="player_show_tooltips">Show button tooltips</string>
     <string name="action_like_unset">Removed like</string>
     <string name="action_dislike_unset">Removed dislike</string>
+    <string name="action_liked">Liked</string>
+    <string name="action_disliked">Disliked</string>
     <string name="like_remove_like">Like/Remove like</string>
     <string name="various_buttons">Buttons at the top of the main window</string>
     <string name="not_compatible_with">Selected option isn\'t compatible with</string>
@@ -722,6 +925,25 @@
     <string name="rename_playlist">Rename playlist</string>
     <string name="copy_playlist_to_youtube">Copy to YouTube</string>
     <string name="copied_to_youtube">Copied to YouTube</string>
+    <string name="merge_playlist">Merge playlist</string>
+    <string name="merge_playlist_into">Merge \"%s\" into</string>
+    <string name="merge_playlist_confirm">Add the videos of \"%1$s\" to \"%2$s\"?</string>
+    <string name="merging_playlist">Adding the videos to \"%s\"…</string>
+    <string name="merge_playlist_empty">\"%s\" has no videos</string>
+    <string name="merge_playlist_all_there">\"%s\" has all the videos already</string>
+    <string name="no_youtube_playlists">No playlists on YouTube to merge into</string>
+    <plurals name="merge_playlist_added">
+        <item quantity="one">Added %1$d video to \"%2$s\"</item>
+        <item quantity="other">Added %1$d videos to \"%2$s\"</item>
+    </plurals>
+    <plurals name="merge_playlist_existing">
+        <item quantity="one">%d was there already</item>
+        <item quantity="other">%d were there already</item>
+    </plurals>
+    <plurals name="merge_playlist_failed">
+        <item quantity="one">%d couldn\'t be added</item>
+        <item quantity="other">%d couldn\'t be added</item>
+    </plurals>
     <string name="export_playlists">Export playlists</string>
     <string name="playlists_on_youtube">Playlists on YouTube</string>
     <string name="playlists_on_this_device">Playlists on this device</string>
@@ -765,6 +987,25 @@
     <string name="set_stream_reminder">Set stream reminder</string>
     <string name="playback_starts_shortly">Playback will start automatically when the stream will be ready</string>
     <string name="starting_stream">Starting the stream…</string>
+    <!-- Before the second line of a premiere or live stream yet to start, in the player. Its last two hours counted down, e.g. "Starts in 1:23:45" -->
+    <string name="upcoming_starts_in_time">Starts in %s</string>
+    <!-- From two hours to two days before the start, e.g. "Starts in 5 hours • today at 9:15 PM" -->
+    <plurals name="upcoming_starts_in_hours">
+        <item quantity="one">Starts in %d hour</item>
+        <item quantity="other">Starts in %d hours</item>
+    </plurals>
+    <!-- Two days or more before the start, e.g. "Starts in 3 days • Tue Dec 22 at 9:15 PM" -->
+    <plurals name="upcoming_starts_in_days">
+        <item quantity="one">Starts in %d day</item>
+        <item quantity="other">Starts in %d days</item>
+    </plurals>
+    <!-- When it starts, after how far off it is, e.g. "today at 9:15 PM" -->
+    <string name="upcoming_today_at">today at %s</string>
+    <string name="upcoming_tomorrow_at">tomorrow at %s</string>
+    <!-- A day and a time, e.g. "Tue Dec 22 at 9:15 PM" -->
+    <string name="upcoming_date_at">%1$s at %2$s</string>
+    <!-- Past the time it was to start, till it does: the player plays it then -->
+    <string name="upcoming_starting_soon">Starting soon</string>
     <string name="action_playlist_remove">Remove from playlist</string>
     <string name="signin_view_title">User Code is loading…</string>
     <string name="signin_view_description">To sign-in enter this code on page %s\nNOTE. Works only with Firefox or Chrome browsers.</string>
@@ -865,6 +1106,7 @@
     <string name="sort_by_rating">Rating</string>
     <string name="clear_search_history">Clear search history</string>
     <string name="remove_from_search_history">Remove from search history</string>
+    <string name="edit_search">Edit search</string>
     <string name="hide_local">Hide (local)</string>
     <string name="unhide">Unhide</string>
     <string name="unhide_channel_pages">Channel pages</string>
@@ -876,6 +1118,12 @@
     <string name="client_order">YouTube clients order</string>
     <string name="client_signed_in">%s (signed in, the best for Premium)</string>
     <string name="player_client">YouTube client</string>
+    <string name="player_stream_type">Stream type</string>
+    <string name="stream_type_sabr" translatable="false">SABR</string>
+    <string name="stream_type_dash" translatable="false">DASH</string>
+    <string name="msg_stream_type_fallback">%1$s can\'t play this video. Playing it over %2$s</string>
+    <string name="prefer_dash_live_streams">Prefer DASH for live streams</string>
+    <string name="prefer_dash_live_streams_desc">Plays live streams over DASH when a YouTube client has it, rather than SABR. Rewinding works on the live streams SABR can\'t rewind. The clients that have DASH fail more often than TV.</string>
     <string name="cronet_desc">Cronet is the Chromium network stack. Cronet can reduce the latency and increase networking performance, which can help with buffering issues.</string>
     <string name="unlock_all_formats">Unlock all video formats</string>
     <string name="unlock_all_formats_desc">On some devices the firmware incorrectly reports some formats as unsupported, even if they are.\n(e.g. 1080p smart TVs tend to report 4k as not supported).</string>
@@ -884,12 +1132,21 @@
     <string name="enable_voice_search_desc">The official app will be replaced with a so-called \"bridge\". A bridge helps to transfer global search requests to our app.</string>
     <string name="enable_master_password">Enable master password</string>
     <string name="enter_master_password">Enter master password</string>
+    <string name="password_style_keyboard">Keyboard</string>
+    <string name="password_style_remote">Arrow keys</string>
+    <string name="password_style_hint">The arrow keys show only a dot per press, so nobody watching the screen can read it. Back takes a press back.</string>
+    <string name="remote_pin_hint">Arrow keys or numbers, then OK</string>
+    <plurals name="remote_pin_too_short">
+        <item quantity="one">Press at least %d key</item>
+        <item quantity="other">Press at least %d keys</item>
+    </plurals>
     <string name="disable_stream_buffer">Disable buffer on streams</string>
     <string name="disable_stream_buffer_desc">Fix for situations when the stream too far behind. Note: the stream may start to lag.</string>
     <string name="sony_frame_drop_fix">Frame drop fix #1</string>
     <string name="sony_frame_drop_fix_desc">Fix lags on Sony TV and some other devices. Note: possible problems with audio synchronization.</string>
     <string name="audio_language">Audio language</string>
     <string name="audio_voice_boost">Voice boost</string>
+    <string name="video_ai_upscaled">AI-upscaled</string>
     <string name="old_home_look">Old look of the Home section</string>
     <string name="old_channel_look">Old look of the Channel page</string>
     <string name="hide_shorts_everywhere">Hide shorts everywhere</string>
@@ -897,6 +1154,7 @@
     <string name="volume_boost_warning">Any settings over the limit can potentially damage speakers</string>
     <string name="play_video_incognito">Play incognito</string>
     <string name="play_from_start">Play from start</string>
+    <string name="play_as_regular_video">Play as regular video</string>
     <string name="header_kids_home">Kids</string>
     <string name="player_section_playlist">Use current section contents as a playlist</string>
     <string name="screensaver">Screensaver</string>
@@ -924,7 +1182,7 @@
     <string name="autogenerated">autogenerated</string>
     <string name="player_auto_volume">Auto volume adjustment</string>
     <string name="header_shorts">Shorts</string>
-    <string name="player_global_focus">Sync focus between player button rows</string>
+    <string name="player_global_focus">Sync focus between player button rows (Classic player only)</string>
     <string name="auto_history">Auto (use account settings)</string>
     <string name="remember_position_subscriptions">Remember last viewed position in Subscriptions</string>
     <string name="remember_position_pinned">Remember last viewed position in the pinned playlists</string>
@@ -939,6 +1197,33 @@
     <string name="color_scheme_dark_blue">Dark Blue</string>
     <string name="color_scheme_dark_blue_oled">Dark Blue (OLED)</string>
     <string name="color_scheme_electric_blue">Electric Blue</string>
+    <string name="color_scheme_sunset">Sunset</string>
+    <string name="color_scheme_chroma_glow">Chroma Glow</string>
+    <string name="color_scheme_forest">Forest</string>
+    <string name="color_scheme_crimson_moon">Crimson Moon</string>
+    <string name="color_scheme_midnight_indigo">Midnight Indigo</string>
+    <string name="color_scheme_mars">Mars</string>
+    <string name="color_scheme_dusk">Dusk</string>
+    <string name="color_scheme_under_the_sea">Under the Sea</string>
+    <string name="color_scheme_retro_storm">Retro Storm</string>
+    <string name="color_scheme_neon_nights">Neon Nights</string>
+    <string name="color_scheme_strawberry_lemonade">Strawberry Lemonade</string>
+    <string name="color_scheme_aurora">Aurora</string>
+    <string name="color_scheme_sepia">Sepia</string>
+    <string name="color_scheme_blue_twilight">Blue Twilight</string>
+    <string name="color_scheme_synthwave">Synthwave</string>
+    <string name="color_scheme_moon">Moon</string>
+    <string name="color_scheme_electric_blue_gradient">Electric Blue Gradient</string>
+    <string name="color_scheme_mint_apple">Mint Apple</string>
+    <string name="color_scheme_citrus_sherbet">Citrus Sherbet</string>
+    <string name="color_scheme_retro_raincloud">Retro Raincloud</string>
+    <string name="color_scheme_hanami">Hanami</string>
+    <string name="color_scheme_sunrise">Sunrise</string>
+    <string name="color_scheme_cotton_candy">Cotton Candy</string>
+    <string name="color_scheme_lofi_vibes">Lofi Vibes</string>
+    <string name="color_scheme_desert_khaki">Desert Khaki</string>
+    <string name="color_scheme_memory_lane">Memory Lane</string>
+    <string name="color_scheme_custom">Custom</string>
     <string name="player_speed_per_channel">Per each channel</string>
     <string name="disable_popular_searches">Disable popular search queries</string>
     <string name="copy_settings_from_account">Copy settings from another account</string>
@@ -952,9 +1237,12 @@
     <string name="hide_watched_from_notifications">Hide watched videos from Notifications</string>
     <string name="hide_watched_from_subscription_groups">Hide watched videos from subscription groups</string>
     <string name="hide_opened_videos">Hide videos you\'ve opened</string>
-    <string name="hide_opened_videos_desc">Any video with progress on it, however little, in the feeds, search and channel pages. Not History, Watch later, Playlists or My videos.</string>
+    <string name="hide_opened_videos_desc">Any video with progress on it, however little, in the feeds. Not search, channels, History, Watch later, Playlists or My videos.</string>
+    <string name="hide_watched_from_shorts">Hide watched videos from Shorts</string>
+    <string name="hide_watched_from_shorts_desc">Any Short you\'ve played in this app, however little. YouTube doesn\'t mark the Shorts watched elsewhere.</string>
     <string name="hide_unwanted_content">Hide content</string>
     <string name="hide_watched_from_home">Hide watched videos from Home</string>
+    <string name="remote_control_dial">Show in YouTube cast list (DIAL)</string>
     <string name="remote_control_permission">Background Remote control requires Overlay permission</string>
     <string name="login_from_browser">Login from browser</string>
     <string name="disable_remote_history">Disable history when using remote control</string>
@@ -1031,7 +1319,8 @@
     <string name="long_press_for_settings">LONG PRESS FOR SETTINGS</string>
     <string name="long_press_for_options">LONG PRESS FOR OPTIONS</string>
     <string name="device_specific_backup">Backup for this device only</string>
-    <string name="local_backup">Local backup</string>
+    <string name="local_backup">Local backup/restore</string>
+    <string name="google_drive_backup_restore">Google Drive backup/restore</string>
     <string name="auto_backup">Auto backup (once a day)</string>
     <string name="repeat_mode_reverse_list">Play the playlist or channel videos in reverse order</string>
     <string name="calm_msg">We are fixing the issue. Check for updates from time to time</string>
@@ -1039,6 +1328,7 @@
     <string name="video_disabled">Video disabled</string>
     <string name="applying_fix">Don\'t close the player. Applying the fix…</string>
     <string name="hide_mixes">Hide Mixes</string>
+    <string name="hide_stations">Hide Stations</string>
     <string name="player_global_focus_desc">This feature affects which player button will receive focus when navigating between player button rows</string>
     <string name="disable_network_error_fixing">Disable automatic network error fixing</string>
     <string name="disable_network_error_fixing_desc">You probably need to enable this option if you\'re using a VPN</string>
@@ -1054,7 +1344,6 @@
     <string name="lb_playback_controls_closed_captioning_disable">Disable Closed Captioning</string>
     <string name="lb_playback_controls_closed_captioning_enable">Enable Closed Captioning</string>
     <string name="my_videos">My videos</string>
-    <string name="my_shorts">My Shorts</string>
     <string name="my_videos_shorts">My videos - Shorts</string>
     <string name="player_audio_focus">Audio focus (pause if other players detected)</string>
     <string name="paid_content_notification">Paid content notification</string>
@@ -1096,12 +1385,23 @@
     <string name="rounded_card_corners">Rounded card corners</string>
     <string name="app_restore_desc">NOTE: The backup zip should be copied to this folder manually or in file manager, use \'Open with\'</string>
     <string name="app_backup_desc">NOTE: The backup will be created in zip format</string>
+    <string name="restore_smarttube_backup">Restore SmartTube backup</string>
+    <string name="restore_smarttube_backup_desc">SmartTube\'s settings and accounts, from its backup zip or folder, or a zip you pick</string>
+    <string name="choose_backup_file">Choose a backup zip</string>
+    <string name="smarttube_backup_access_hint">Without All files access the app can\'t see SmartTube\'s backups. Pick the zip in a file manager, or open it from one with \'Open with\'</string>
+    <string name="no_backup_in_file">No backup in %s</string>
+    <string name="backup_saved_on">Saved %s</string>
+    <string name="restore_backup_of">Restore %1$s, saved %2$s?</string>
+    <string name="msg_restored_start_again">Restored. The app will close: open it again</string>
     <string name="add_video_to_watch_later">Add to Watch later</string>
     <string name="remove_video_to_watch_later">Remove from Watch later</string>
+    <string name="add_remove_from_watch_later">Add/Remove from Watch later</string>
     <string name="enable_conscrypt">Enable Conscrypt</string>
     <string name="enable_conscrypt_desc">Improves HTTPS, TLS, and VPN compatibility on some devices, but may occasionally cause playback issues or slower network performance</string>
     <string name="network_settings">Network settings</string>
     <string name="comments_disabled">Comments are disabled for this video</string>
+    <!-- A load of the comments failed, and why, e.g. "HTTP 403 (www.youtube.com)" -->
+    <string name="comments_failed">Couldn\'t load the comments: %s</string>
     <!-- The number as YouTube words it, e.g. "212 comments", "1.1K comments" -->
     <plurals name="comment_count">
         <item quantity="one">%s comment</item>
@@ -1111,8 +1411,14 @@
         <item quantity="one">%s hour</item>
         <item quantity="other">%s hours</item>
     </plurals>
+    <plurals name="minutes">
+        <item quantity="one">%s minute</item>
+        <item quantity="other">%s minutes</item>
+    </plurals>
     <string name="header_blocked_ai_channels">Blocked AI Channels</string>
     <string name="blocked_ai_channels_message">Channels whose videos AiSList hid from your feeds since the app started, not the whole list</string>
+    <string name="blocked_channel_not_found">Not found on YouTube</string>
+    <string name="blocked_channel_several">More than one found</string>
     <string name="aislist_mark_videos">Mark videos</string>
     <string name="aislist_mark_off">Off</string>
     <string name="aislist_mark_in_mark_only">Mark videos only in mark only sections</string>
@@ -1154,16 +1460,25 @@
     <string name="aislist_report_as_account_name_desc">Each report carries the name of the signed-in account, which AiSList can show on its public leaderboard. Anonymous while signed out.</string>
     <string name="aislist_block_on_report">Block the channel when reporting</string>
     <string name="aislist_block_on_report_desc">Once AiSList takes the report, as Block the channel does</string>
+    <string name="ai_filtering">AI filtering</string>
+    <string name="youtube_ai_label">YouTube\'s AI label</string>
+    <string name="youtube_ai_label_desc">Hides or marks the videos YouTube labels as made with AI. Each video is looked up before it\'s shown.</string>
+    <string name="ai_label_notification">YouTube AI label toast in Player</string>
     <string name="mute_censored_words">Mute censored words</string>
     <string name="mute_censored_words_desc">Mutes the words YouTube\'s automatic captions show as [ __ ], with subtitles on or off. Only on videos with automatic captions.</string>
     <string name="subtitle_sentences">One sentence at a time</string>
     <string name="subtitle_sentences_desc">Shows each sentence whole, from when it starts until the next one does. Automatic captions without punctuation are split at the pauses. Not on live streams.</string>
+    <string name="second_subtitles">Second subtitles</string>
+    <!-- Why and the server's host, e.g. "HTTP 429 (www.youtube.com)" -->
+    <string name="second_subtitles_failed">Can\'t load the second subtitles: %s</string>
     <string name="caption_styles">Caption colors and placement</string>
     <string name="caption_styles_desc">Shows the colors, italics and places captions were given, such as a color per speaker. On by itself for captions that have them.</string>
     <string name="player_end_screen">Show end screen cards</string>
     <string name="player_end_screen_desc">The videos, playlists, channels and links a creator puts over the end of a video. Press up to pick one.</string>
     <string name="player_info_cards">Show mid-video cards</string>
     <string name="player_info_cards_desc">The videos, playlists, channels and links a creator puts partway through a video, shown for a few seconds in the top corner. Press up to pick one.</string>
+    <string name="player_most_replayed">Most replayed graph</string>
+    <string name="player_most_replayed_desc">A graph over the seek bar of the parts of the video people watch again the most, from YouTube. Popular videos have one.</string>
     <plurals name="seconds">
         <item quantity="one">%s second</item>
         <item quantity="other">%s seconds</item>
@@ -1213,6 +1528,39 @@
         <item quantity="one">%s year ago</item>
         <item quantity="other">%s years ago</item>
     </plurals>
+    <!-- Screenshots (Settings → System → Screenshots): Back and Up at once take one, on any screen -->
+    <string name="screenshots">Screenshots</string>
+    <string name="screenshots_desc">Hold Back, then press Up, on any screen</string>
+    <string name="screenshots_save_to">Save screenshots to</string>
+    <string name="screenshots_local">Local</string>
+    <string name="screenshots_remote">Remote</string>
+    <string name="screenshots_pictures">Pictures</string>
+    <string name="screenshots_pictures_desc">%s on this device</string>
+    <string name="screenshots_google_drive">Google Drive</string>
+    <string name="screenshots_google_drive_desc">%s in your Drive. Only you can see them.</string>
+    <string name="screenshots_imgur_desc">A hidden link: anyone who has it can open it</string>
+    <string name="screenshots_upload">Upload a screenshot</string>
+    <string name="screenshots_upload_desc">From %s</string>
+    <string name="screenshots_upload_to">Upload to %s</string>
+    <string name="screenshots_none">No screenshots in %s</string>
+    <string name="screenshots_delete">Delete</string>
+    <string name="screenshots_delete_confirm">Delete %s?</string>
+    <string name="screenshots_delete_from">Delete from %s</string>
+    <string name="screenshots_remove_from_list">Remove from the list</string>
+    <string name="screenshots_uploads">Uploads</string>
+    <string name="screenshots_uploads_desc">Their links as QR codes, to open on a phone</string>
+    <string name="screenshots_link_qr">Scan to open it on a phone</string>
+    <string name="screenshots_copy_link">Copy link</string>
+    <string name="screenshots_link_copied">Copied %s</string>
+    <string name="screenshot_saved">Screenshot saved to %s</string>
+    <string name="screenshot_saved_upload_failed">Saved to %1$s. Couldn\'t upload it to %2$s</string>
+    <string name="screenshot_uploading">Uploading the screenshot to %s…</string>
+    <string name="screenshot_uploaded">Screenshot uploaded to %1$s: %2$s</string>
+    <string name="screenshot_upload_failed">Couldn\'t upload the screenshot to %1$s: %2$s</string>
+    <string name="screenshot_not_signed_in">not signed in</string>
+    <string name="screenshot_failed">Couldn\'t take the screenshot: %s</string>
+    <string name="screenshot_not_saved_permission">Screenshot not saved: the storage permission was refused</string>
+    <string name="screenshot_delete_failed">Couldn\'t delete it: %s</string>
     <!-- Storage sync (Settings → System → Storage sync): the settings shared through an electriceel-storage server -->
     <string name="storage_sync">Storage sync</string>
     <string name="storage_sync_desc">Shares the settings with your other devices through an electriceel-storage server</string>
@@ -1225,6 +1573,7 @@
     <string name="storage_status_connecting">Connecting…</string>
     <string name="storage_status_synced">Synced with %1$s at %2$s</string>
     <string name="storage_status_offline">Server unreachable, the app works as usual (%s)</string>
+    <string name="storage_status_unreachable">Server unreachable, the app works as usual</string>
     <string name="storage_server">Server</string>
     <string name="storage_server_none">Not picked</string>
     <string name="storage_server_searching">Searching for servers…</string>
@@ -1242,7 +1591,8 @@
     <string name="storage_forget">Forget the server</string>
     <string name="storage_forget_desc">This device stops syncing and keeps its settings</string>
     <string name="storage_accounts">Accounts to sync</string>
-    <string name="storage_accounts_none">No account synced yet. A ticked account takes the group\'s settings, then shares its own.</string>
+    <string name="storage_status_no_accounts">No account synced yet</string>
+    <string name="storage_accounts_hint">A ticked account takes the group\'s settings, then shares its own.</string>
     <string name="storage_all_accounts">All accounts</string>
     <string name="storage_signed_out">Signed out</string>
     <string name="storage_sync_global">Sync global settings</string>
@@ -1263,6 +1613,7 @@
     <string name="card_desc_hide_content">Hides Shorts, mixes, and watched, upcoming, duplicate, old or keyword-matched videos</string>
     <string name="card_desc_sponsorblock">Skips sponsors, intros, self-promotion and other parts of videos that the community has marked</string>
     <string name="card_desc_aislist">Hides or marks videos from channels that a community list flags as posting AI-generated content</string>
+    <string name="card_desc_ai_filtering">Hides or marks AI videos: the ones from channels a community list flags, and the ones YouTube labels as made with AI</string>
     <string name="card_desc_auto_frame_rate">Switches the TV\'s refresh rate to match the video, so fast camera moves don\'t judder</string>
     <string name="card_desc_network_engine">Picks the network library that loads videos. Try another if videos buffer or won\'t load.</string>
     <string name="card_desc_client_order">The order the app tries YouTube\'s clients in to get the streams of a video, until one plays</string>
@@ -1274,4 +1625,10 @@
     <string name="card_desc_api_keys">Your own YouTube Data API key, needed for music autoplay and to hide or mark videos by category (music, gaming, news…) on Home</string>
     <string name="card_desc_dns">Changes how the app finds the servers of YouTube. Can help when the app doesn\'t load at all.</string>
     <string name="card_desc_remote_control">Pairs a phone or tablet so its YouTube app can control the playback on this TV</string>
+    <!-- Settings search -->
+    <string name="find_setting">Search settings</string>
+    <string name="find_setting_none">No setting matches \"%s\"</string>
+    <string name="find_setting_gone">This setting isn\'t there anymore. Search again.</string>
+    <string name="settings_search_history">Settings search history</string>
+    <string name="settings_search_history_empty">No settings searched yet</string>
 </resources>

@@ -14,6 +14,8 @@ import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.sharedutils.helpers.PermissionHelpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
+import com.liskovsoft.sharedutils.prefs.SharedPreferencesBase;
+import com.liskovsoft.sharedutils.rx.OnResult;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.prefs.DebuggingData;
@@ -24,6 +26,7 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.concurrent.Callable;
 
 import io.reactivex.disposables.Disposable;
 import com.liskovsoft.smartyoutubetv2.common.storage.StorageSync;
@@ -43,6 +46,8 @@ public class BackupAndRestoreManager implements MotherActivity.OnPermissions {
     private Runnable mPendingDeniedHandler;
     private Disposable mZipAction;
     private Disposable mBackupAction;
+    private Disposable mRestoreAction;
+    private Disposable mUnpackAction;
 
     public interface OnBackupNames {
         void onBackupNames(List<String> backupNames);
@@ -214,7 +219,13 @@ public class BackupAndRestoreManager implements MotherActivity.OnPermissions {
         }
     }
 
+    /**
+     * Copies the data: of this backup, of the one to Google Drive and of its scheduled one (see GDriveBackupManager)
+     */
     public void backupToDir(File target) {
+        // The settings saved and still being written (see PendingSave): in the files copied
+        SharedPreferencesBase.awaitWrites();
+
         if (target.isDirectory()) { // plain sdcard storage
             // remove old backup <app_id>/Backup
             FileHelpers.delete(target);
@@ -234,17 +245,31 @@ public class BackupAndRestoreManager implements MotherActivity.OnPermissions {
         }
     }
 
+    /**
+     * The settings still being written (see PendingSave) are waited for off the main thread first: with a slow disk, the app was
+     * called not responding meanwhile. The wait in restoreFromDir is then for the ones saved since: none, mostly.
+     */
     private void restoreData(String backupName) {
         Log.d(TAG, "App just updated. Restoring data...");
 
-        File currentBackup = getBackupCheck(backupName);
+        RxHelper.disposeActions(mRestoreAction);
+        mRestoreAction = RxHelper.execute(RxHelper.fromRunnable(SharedPreferencesBase::awaitWrites),
+                () -> restoreFromDir(getBackupCheck(backupName)));
+    }
+
+    /**
+     * Restores the backup in the folder (the one that holds shared_prefs and files) and closes the app
+     *
+     * @return false if there's no backup in it (nothing is changed)
+     */
+    public boolean restoreFromDir(@Nullable File currentBackup) {
         File sharedPrefsBackupDir = new File(currentBackup, SHARED_PREFS_SUBDIR);
         File filesBackupDir = new File(currentBackup, FILES_SUBDIR);
 
-        if (FileHelpers.isEmpty(sharedPrefsBackupDir)) {
+        if (currentBackup == null || FileHelpers.isEmpty(sharedPrefsBackupDir)) {
             Log.d(TAG, "Oops. Backup folder is empty.");
             MessageHelpers.showLongMessage(mContext, "Oops. Backup folder is empty.");
-            return;
+            return false;
         }
 
         // The restored settings don't overwrite the other devices of the storage sync's group: the group's are taken instead.
@@ -252,6 +277,10 @@ public class BackupAndRestoreManager implements MotherActivity.OnPermissions {
         StorageSync.onBackupRestored(mContext);
         // Loaded before the copy, if it wasn't yet: its values are this install's, whose history of submissions stays (XF9KYTK1)
         DebuggingData debuggingData = DebuggingData.instance(mContext);
+        // A backup without accounts doesn't sign the user out
+        RestoredAccounts accounts = RestoredAccounts.takeOut(mContext);
+        // The settings saved before, still being written (see PendingSave): landing after the copy, they'd undo it
+        SharedPreferencesBase.awaitWrites();
 
         if (mSharedPrefsDir.isDirectory()) {
             // remove old data
@@ -262,12 +291,16 @@ public class BackupAndRestoreManager implements MotherActivity.OnPermissions {
         FileHelpers.copy(filesBackupDir, mFilesDir);
         debuggingData.onBackupRestored(mContext);
         fixFileNames(mSharedPrefsDir);
+        accounts.putBack();
 
-        MessageHelpers.showMessage(mContext, R.string.msg_done);
+        // The app closes: on a TV it looked like a crash
+        MessageHelpers.showLongMessage(mContext, R.string.msg_restored_start_again);
 
         // NOTE: Don't restart the app, just kill. The reboot will broke the files.
         // To apply settings we need to kill the app
         new Handler(mContext.getMainLooper()).postDelayed(() -> Runtime.getRuntime().exit(0), 1_000);
+
+        return true;
     }
 
     /**
@@ -382,11 +415,15 @@ public class BackupAndRestoreManager implements MotherActivity.OnPermissions {
     public void getBackupNames(OnBackupNames callback) {
         if (FileHelpers.isExternalStorageReadable()) {
             if (hasStoragePermissions(mContext)) {
-                if (hasAccessOnlyToAppFolders()) {
-                    // Try to restore externally copied backup zip (if any)
-                    unpackBackupZip();
+                List<File> zips = hasAccessOnlyToAppFolders() ? findExternalZips() : new ArrayList<>();
+
+                if (zips.isEmpty()) {
+                    callback.onBackupNames(getBackupNames());
+                    return;
                 }
-                callback.onBackupNames(getBackupNames());
+
+                // Try to restore externally copied backup zip (if any), off the main thread (see BackupAndRestoreHelper#unpackTempZip)
+                unpack(() -> unpackZips(zips), isUnpacked -> callback.onBackupNames(getBackupNames()));
             } else {
                 mPendingHandler = () -> callback.onBackupNames(getBackupNames());
                 verifyStoragePermissionsAndReturn();
@@ -422,8 +459,24 @@ public class BackupAndRestoreManager implements MotherActivity.OnPermissions {
         }
     }
 
+    /**
+     * Copied and unpacked off the main thread (see BackupAndRestoreHelper#unpackTempZip), then restored
+     */
     public void restoreZip(String zipName) {
-        if (!mHelper.unpackBackupZip(zipName)) {
+        unpack(() -> mHelper.unpackBackupZip(zipName), isUnpacked -> restoreUnpackedZip(zipName, isUnpacked));
+    }
+
+    private void unpack(Callable<Boolean> task, OnResult<Boolean> onDone) {
+        RxHelper.disposeActions(mUnpackAction);
+        MessageHelpers.showMessage(mContext, R.string.wait_data_loading);
+        mUnpackAction = RxHelper.execute(RxHelper.fromCallableNow(task), onDone, error -> {
+            Log.e(TAG, "Unpack a backup: %s", error.getMessage());
+            onDone.onResult(false);
+        });
+    }
+
+    private void restoreUnpackedZip(String zipName, boolean isUnpacked) {
+        if (!isUnpacked) {
             MessageHelpers.showLongMessage(mContext, "Oops. Can't read the backup: " + zipName);
             return;
         }
@@ -498,16 +551,33 @@ public class BackupAndRestoreManager implements MotherActivity.OnPermissions {
         }
     }
 
-    private void unpackBackupZip() {
+    private List<File> findExternalZips() {
+        List<File> result = new ArrayList<>();
         File[] files = FileHelpers.getExternalMediaDirectory(mContext).listFiles();
+
         if (files != null) {
             for (File file : files) {
                 if (file.getName().endsWith(".zip")) {
-                    mHelper.unpackTempZip(file);
-                    // More than one zip file
-                    //break;
+                    result.add(file);
                 }
             }
         }
+
+        return result;
+    }
+
+    private boolean unpackZips(List<File> zips) {
+        boolean isUnpacked = true;
+
+        for (File zip : zips) {
+            try {
+                mHelper.unpackTempZip(zip);
+            } catch (IllegalStateException e) {
+                Log.e(TAG, "%s", e.getMessage());
+                isUnpacked = false;
+            }
+        }
+
+        return isUnpacked;
     }
 }

@@ -24,6 +24,8 @@ import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.misc.PlayerKeyTranslator;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerButtons;
+import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks.MaxControlsVideoPlayerGlue;
@@ -31,8 +33,10 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks.Playb
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.widget.OnActionLongClickedListener;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions.AFRAction;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions.ActionHelpers;
+import com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions.AudioOnlyAction;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions.ChannelAction;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions.ChatAction;
+import com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions.ClocksAction;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions.ClosedCaptioningAction;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions.ContentBlockAction;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions.FlipAction;
@@ -43,6 +47,7 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions.ScreenDimmingAction
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions.SeekIntervalAction;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions.ShareAction;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions.SoundOffAction;
+import com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions.StreamTypeAction;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions.VideoInfoAction;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions.PipAction;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions.PlaybackQueueAction;
@@ -61,6 +66,7 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions.VideoZoomAction;
 import com.liskovsoft.smartyoutubetv2.tv.util.ChannelAvatars;
 import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -143,13 +149,18 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
         putAction(new RotateAction(context));
         putAction(new FlipAction(context));
         putAction(new SoundOffAction(context));
+        putAction(new AudioOnlyAction(context));
+        putAction(new StreamTypeAction(context));
         putAction(new NextFrameAction(context));
         putAction(new TimestampsAction(context));
         putAction(new VideoLinksAction(context));
+        putAction(new ClocksAction(context));
     }
 
     @Override
     protected void onCreatePrimaryActions(ArrayObjectAdapter adapter) {
+        List<Action> actions = getShownActions(PlayerButtons.PLAYER_CLASSIC, PlayerButtons.CLASSIC_TOP_ROW);
+
         // Order matters, super.onCreatePrimaryActions() will create the play / pause action.
         // Will display as follows:
         // play/pause, previous, rewind, fast forward, next
@@ -158,8 +169,11 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
             super.onCreatePrimaryActions(adapter);
         }
 
-        if (mPlayerTweaksData.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_NEXT_FRAME)) {
-            adapter.add(mActions.get(R.id.action_next_frame));
+        // While the row is in its default order, next frame stays where it always was: between play/pause and previous
+        Action nextFrame = mActions.get(R.id.action_next_frame);
+        if (!mPlayerTweaksData.isPlayerButtonsRowReordered(PlayerButtons.PLAYER_CLASSIC, PlayerButtons.CLASSIC_TOP_ROW)
+                && actions.remove(nextFrame)) {
+            adapter.add(nextFrame);
         }
 
         if (mPlayerTweaksData.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_PREVIOUS)) {
@@ -170,45 +184,9 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
         if (mPlayerTweaksData.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_NEXT)) {
             adapter.add(mSkipNextAction);
         }
-        if (mPlayerTweaksData.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_REPEAT_MODE)) {
-            adapter.add(mActions.get(R.id.action_repeat));
-        }
-        if (mPlayerTweaksData.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_VIDEO_SPEED)) {
-            adapter.add(mActions.get(R.id.action_video_speed));
-        }
-        if (mPlayerTweaksData.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_PIP)) {
-            adapter.add(mActions.get(R.id.action_pip));
-        }
-        if (mPlayerTweaksData.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_SCREEN_DIMMING)) {
-            adapter.add(mActions.get(R.id.action_screen_dimming));
-        }
-        if (mPlayerTweaksData.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_CHAT)) {
-            adapter.add(mActions.get(R.id.action_chat));
-        }
-        if (mPlayerTweaksData.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_SEARCH)) {
-            adapter.add(mActions.get(R.id.action_search));
-        }
-        if (mPlayerTweaksData.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_SHARE)) {
-            adapter.add(mActions.get(R.id.action_share));
-        }
-        if (mPlayerTweaksData.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_SEEK_INTERVAL)) {
-            adapter.add(mActions.get(R.id.action_seek_interval));
-        }
-        if (mPlayerTweaksData.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_VIDEO_ZOOM)) {
-            adapter.add(mActions.get(R.id.action_video_zoom));
-        }
-        if (mPlayerTweaksData.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_VIDEO_ROTATE)) {
-            adapter.add(mActions.get(R.id.action_rotate));
-        }
-        if (mPlayerTweaksData.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_VIDEO_FLIP)) {
-            adapter.add(mActions.get(R.id.action_flip));
-        }
-        if (mPlayerTweaksData.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_SOUND_OFF)) {
-            adapter.add(mActions.get(R.id.action_sound_off));
-        }
-        if (mPlayerTweaksData.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_AFR)) {
-            adapter.add(mActions.get(R.id.action_afr));
-        }
+
+        // The others of the row, in their order
+        adapter.addAll(adapter.size(), actions);
     }
 
     @Override
@@ -220,45 +198,90 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
         // Origin: {@link androidx.leanback.widget.ControlBarPresenter#MAX_CONTROLS}
         // Custom mod: {@link com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.ControlBarPresenter#MAX_CONTROLS}
 
-        if (mPlayerTweaksData.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_HIGH_QUALITY)) {
-            adapter.add(mActions.get(R.id.lb_control_high_quality));
+        adapter.addAll(adapter.size(), getShownActions(PlayerButtons.PLAYER_CLASSIC, PlayerButtons.CLASSIC_BOTTOM_ROW));
+    }
+
+    /**
+     * The buttons of the player that are on, in its order (Player buttons, see PlayerTweaksData#getPlayerButtonsOrder)
+     *
+     * @param player {@link PlayerButtons#PLAYER_CLASSIC} or {@link PlayerButtons#PLAYER_MODERN}
+     */
+    protected List<Action> getShownActions(int player) {
+        return getShownActions(player, PlayerButtons.getButtons(player));
+    }
+
+    /**
+     * The buttons of a row of the player that are on, in its order
+     *
+     * @param row e.g. {@link PlayerButtons#CLASSIC_TOP_ROW}
+     */
+    protected List<Action> getShownActions(int player, int row) {
+        return getShownActions(player, PlayerButtons.getRows(player).get(row).buttons);
+    }
+
+    private List<Action> getShownActions(int player, List<Long> buttons) {
+        List<Action> result = new ArrayList<>();
+
+        for (Long button : mPlayerTweaksData.getPlayerButtonsOrder(player)) {
+            if (!buttons.contains(button) || !isButtonShown(button)) {
+                continue;
+            }
+
+            Action action = mActions.get(PlayerButtons.getActionId(button));
+
+            if (action != null) {
+                result.add(action);
+            }
         }
-        if (mPlayerTweaksData.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_OPEN_CHANNEL)) {
-            adapter.add(mActions.get(R.id.action_channel));
+
+        return result;
+    }
+
+    /**
+     * The adapter of the controls row a button of the player is in (see onCreatePrimaryActions, onCreateSecondaryActions)
+     */
+    @Nullable
+    protected ArrayObjectAdapter getActionsAdapter(long button) {
+        PlaybackControlsRow controlsRow = getControlsRow();
+
+        if (controlsRow == null) {
+            return null;
         }
-        if (mPlayerTweaksData.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_LIKE)) {
-            adapter.add(mActions.get(R.id.action_thumbs_up));
-        }
-        if (mPlayerTweaksData.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_DISLIKE)) {
-            adapter.add(mActions.get(R.id.action_thumbs_down));
-        }
-        if (mPlayerTweaksData.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_SUBTITLES)) {
-            adapter.add(mActions.get(R.id.lb_control_closed_captioning));
-        }
-        if (mPlayerTweaksData.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_ADD_TO_PLAYLIST)) {
-            adapter.add(mActions.get(R.id.action_playlist_add));
-        }
-        if (mPlayerTweaksData.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_SUBSCRIBE)) {
-            adapter.add(mActions.get(R.id.action_subscribe));
-        }
-        if (mPlayerTweaksData.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_VIDEO_INFO)) {
-            adapter.add(mActions.get(R.id.action_info));
-        }
-        if (mPlayerTweaksData.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_TIMESTAMPS)) {
-            adapter.add(mActions.get(R.id.action_timestamps));
-        }
-        if (mPlayerTweaksData.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_VIDEO_LINKS)) {
-            adapter.add(mActions.get(R.id.action_video_links));
-        }
-        if (mPlayerTweaksData.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_PLAYBACK_QUEUE)) {
-            adapter.add(mActions.get(R.id.action_playback_queue));
-        }
-        if (mPlayerTweaksData.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_CONTENT_BLOCK)) {
-            adapter.add(mActions.get(R.id.action_content_block));
-        }
-        if (mPlayerTweaksData.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_VIDEO_STATS)) {
-            adapter.add(mActions.get(R.id.action_video_stats));
-        }
+
+        ObjectAdapter adapter = isClassicTopRow(button) ? controlsRow.getPrimaryActionsAdapter() : controlsRow.getSecondaryActionsAdapter();
+
+        return adapter instanceof ArrayObjectAdapter ? (ArrayObjectAdapter) adapter : null;
+    }
+
+    /**
+     * The buttons that are on in the adapter a button of the player is in, in its order (see getActionsAdapter)
+     */
+    protected List<Action> getShownActionsWith(long button) {
+        return getShownActions(PlayerButtons.PLAYER_CLASSIC,
+                isClassicTopRow(button) ? PlayerButtons.CLASSIC_TOP_ROW : PlayerButtons.CLASSIC_BOTTOM_ROW);
+    }
+
+    private static boolean isClassicTopRow(long button) {
+        return PlayerButtons.getRows(PlayerButtons.PLAYER_CLASSIC).get(PlayerButtons.CLASSIC_TOP_ROW).buttons.contains(button);
+    }
+
+    private boolean isButtonShown(long button) {
+        // The clocks only while there's a corner clock to hide
+        return (mPlayerTweaksData.isPlayerButtonEnabled(button) || isVideoOffButton(button))
+                && (button != PlayerTweaksData.PLAYER_BUTTON_CLOCKS || hasCornerClocks());
+    }
+
+    /**
+     * Audio only while the video is off, set up or not: else nothing in the player said so, a black picture for every video, and the
+     * video came on again only from the video formats of the HQ menu (D0NKKXXQ)
+     */
+    private boolean isVideoOffButton(long button) {
+        return button == PlayerTweaksData.PLAYER_BUTTON_AUDIO_ONLY && PlayerData.instance(getContext()).isVideoOff();
+    }
+
+    private boolean hasCornerClocks() {
+        PlayerData playerData = PlayerData.instance(getContext());
+        return playerData.isGlobalClockEnabled() || playerData.isGlobalEndingTimeEnabled();
     }
 
     @Override
@@ -332,7 +355,42 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
     }
 
     public void setButtonState(int buttonId, int buttonState) {
+        if (buttonId == R.id.action_audio_only) {
+            maybeAddVideoOffButton();
+        }
+
         setActionIndex(mActions.get(buttonId), buttonState);
+    }
+
+    /**
+     * FIX: Audio only turned on after the row was made (e.g. by the background playback Only audio, see
+     * PlayerUIController#onBackgroundPlayback): its button, shown while the video is off whether it's set up or not (see
+     * isVideoOffButton), wasn't in the row, and no button of the player turned the video on again. Put in its place in the row, and kept
+     * there once the video is on again, as in a row made with the video off: the button pressed doesn't go from under the focus.
+     */
+    private void maybeAddVideoOffButton() {
+        long button = PlayerTweaksData.PLAYER_BUTTON_AUDIO_ONLY;
+        Action action = mActions.get(R.id.action_audio_only);
+        ArrayObjectAdapter adapter = getActionsAdapter(button);
+
+        if (action == null || adapter == null || adapter.indexOf(action) != -1 || !isButtonShown(button)) {
+            return;
+        }
+
+        // Before the first button after it in the order that's in the row, else at the end
+        List<Action> shown = getShownActionsWith(button);
+        int position = adapter.size();
+
+        for (int i = shown.indexOf(action) + 1; i < shown.size(); i++) {
+            int index = adapter.indexOf(shown.get(i));
+
+            if (index != -1) {
+                position = index;
+                break;
+            }
+        }
+
+        adapter.add(position, action);
     }
 
     /**
@@ -639,6 +697,16 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
         mActionListener.onTopEdgeFocused();
     }
 
+    @Override
+    public void onSeekUiChanged() {
+        mActionListener.onSeekUiChanged();
+    }
+
+    @Override
+    public void onLiveClicked() {
+        mActionListener.onLive();
+    }
+
     /** Listens for when skip to next and previous actions have been dispatched. */
     public interface OnActionClickedListener {
         /** Skip to the previous item in the queue. */
@@ -646,6 +714,11 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
 
         /** Skip to the next item in the queue. */
         void onNext();
+
+        /**
+         * The live indicator clicked: to the live position of a live stream (#135)
+         */
+        void onLive();
 
         void onPlay();
 
@@ -658,5 +731,11 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
         void onTopEdgeFocused();
 
         boolean onKeyDown(int keyCode);
+
+        /**
+         * The seek bar and its preview alone came or went, or a seek with them ended (see MaxControlsVideoPlayerGlue#isSeekUiShown)
+         */
+        default void onSeekUiChanged() {
+        }
     }
 }

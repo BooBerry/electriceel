@@ -11,11 +11,13 @@
         android:layout_height="match_parent"
         android:clipChildren="false">
 
+        <!-- Not clipping: the mic throbs past its edges while it listens (see ModernVoiceMic) -->
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="@dimen/modern_search_box_height"
             android:layout_marginStart="@dimen/modern_content_left"
             android:layout_marginTop="@dimen/modern_topbar_top"
+            android:clipChildren="false"
             android:orientation="horizontal">
 
             <androidx.appcompat.widget.AppCompatImageView

@@ -12,6 +12,7 @@ import com.liskovsoft.mediaserviceinterfaces.data.MediaFormat;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
+import com.liskovsoft.youtubeapi.videoinfo.V2.ClientAttempts;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -19,13 +20,14 @@ import org.json.JSONObject;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Pattern;
 
 /**
@@ -48,9 +50,20 @@ public final class FormatAttempts {
      */
     public static final String STATUS_UNKNOWN = "unknown";
     /**
+     * Of the counts only (see #countPlayback): audio failed for a silence from its start (see #onAudioSilent), counted apart from a
+     * stream's failure. P9TR7YGS: 1351 of ~2900 plays "audio failed" on a Shield whose recorded failures were silent intros, so the
+     * counts couldn't say whether a format's audio failed there.
+     */
+    static final String STATUS_SILENT = "silent";
+    /**
      * Why an attempt began: the video's first formats
      */
     static final String REASON_FIRST = "first";
+    /**
+     * A card's preview (the embedded player), not the video's player: P48M563T's "640x360 avc1 30fps, first, played 0ms/4s" was a
+     * muted preview, listed as the video's first attempt
+     */
+    static final String REASON_PREVIEW = "preview";
     /**
      * Other formats than the last attempt's (e.g. another quality, or a fallback)
      */
@@ -70,6 +83,25 @@ public final class FormatAttempts {
      */
     public static final String REASON_SPEED_CODEC = "speed_codec";
     /**
+     * A smaller size the app picked for the playback speed: every codec of the size playing had dropped frames at its rate on other
+     * videos (see ErrorFixerController#applySpeedCodec)
+     */
+    public static final String REASON_SPEED_QUALITY = "speed_quality";
+    /**
+     * The display's size the app picked: a bigger one dropped frames (see ErrorFixerController#applyDisplaySizeLowering)
+     */
+    public static final String REASON_DISPLAY_SIZE = "display_size";
+    /**
+     * A lower format the app picked in the player that plays, for stalls or frame drops (see ErrorFixerController#setLowerFormat): not
+     * the user's pick of a moment before, whose reason it read as within SELECTED_REASON_MS (0MN3HFCF #2)
+     */
+    public static final String REASON_LOWERED = "lowered";
+    /**
+     * A higher format the app picked in the player that plays, back toward the one a lowering for the line's speed went down from, the
+     * line keeping up with it again (see ErrorFixerController#checkRaise)
+     */
+    public static final String REASON_RAISED = "raised";
+    /**
      * A reason told before the tracks change (see #onSelected) is theirs this long: a pick of the formats playing changes nothing
      */
     private static final long SELECTED_REASON_MS = 10_000;
@@ -84,12 +116,16 @@ public final class FormatAttempts {
     static final int MAX_ATTEMPTS = 20;
     private static final String AUTO = "auto";
     /**
-     * E.g. 1920x1080 vp09 30fps (see PlayerFailure#describeVideo)
+     * E.g. 1920x1080 vp09 30fps, 3840x2160 vp09 hdr 60fps (see PlayerFailure#describeVideo)
      */
-    private static final Pattern VIDEO = Pattern.compile("^(\\d+)x(\\d+) (\\S+)(?: (\\d+)fps)?$");
+    private static final Pattern VIDEO = Pattern.compile("^(\\d+)x(\\d+) (\\S+)( hdr)?(?: (\\d+)fps)?$");
     private static String sVideoId;
     private static String sClient;
     private static String sProtocol;
+    /**
+     * The formats were asked with the account (see MediaItemFormatInfo#isSignedIn)
+     */
+    private static boolean sIsSignedIn;
     private static long sSessionStart;
     /**
      * The application's (no activity kept), for the counts of how the formats played (see #count)
@@ -123,9 +159,58 @@ public final class FormatAttempts {
      * Buffering this soon after a seek is the seek's, not a stall
      */
     private static final long SEEK_BUFFERING_MS = 2_000;
+    /**
+     * A buffering that begins this soon after a format was picked is the pick's (see #onFormatPicked)
+     */
+    private static final long PICK_BUFFERING_MS = 2_000;
+    /**
+     * Of an attempt's stalls, the last ones kept with when they began (see Attempt#recentStalls)
+     */
+    private static final int MAX_RECENT_STALLS = 32;
     @VisibleForTesting
     static Clock sClock = System::currentTimeMillis;
     private static final long RECENT_LOADS_MS = 30_000;
+    /**
+     * A load in flight counts toward the throughput once it's been going this long (see #getRecentThroughputKbps): before, its wait for
+     * an answer is most of its time
+     */
+    private static final long MIN_IN_FLIGHT_MS = 2_000;
+    /**
+     * Of the video segments loaded in the last RECENT_LOADS_MS, at least this much of the video: fewer say too little of its bitrate
+     * there (see getRecentVideoKbps)
+     */
+    private static final long MIN_RECENT_VIDEO_MS = 4_000;
+    /**
+     * Slower than the format plays by this much or more: far too slow for it (see #isFarTooSlow)
+     */
+    private static final int FAR_TOO_SLOW_RATIO = 4;
+    /**
+     * A format that played this long on loads that came this many times faster than it plays, all in all, isn't on a line too slow
+     * for it (see #isSlowedAfterLongPlay)
+     */
+    private static final long LONG_PLAY_MS = 10 * 60_000;
+    private static final int LONG_PLAY_FAST_RATIO = 3;
+    /**
+     * Of #isFastOverLongPlay: how many times faster than the format's average bitrate its loads came over its long play
+     */
+    private static final float LONG_PLAY_FAST_ENOUGH_RATIO = 1.5f;
+    /**
+     * Of #isFastOverLongPlay: a shorter play, this long or more, on loads this many times faster than the format's average bitrate, its
+     * own or the ones of the responses before a crawl cut (see #onCrawlCut). KQTV8EAX #1-#2: 4K crawled after 90 s and 3.5 min on a line
+     * proven at 36 and 52 Mbps (2 and 1.9 times its bitrate, the attempt's own 1.8 times in #2), lowered for the rest of the video.
+     */
+    private static final long SHORT_PLAY_MS = 60_000;
+    private static final float SHORT_PLAY_FAST_RATIO = 1.75f;
+    /**
+     * Buffering, a load in flight with no byte for this long has stopped (see #isLoadStopped)
+     */
+    @VisibleForTesting
+    static final long STOPPED_LOAD_MS = 2_000;
+    /**
+     * Buffering, no load in flight and none finished for this long: the loads have stopped (see #isLoadStopped)
+     */
+    @VisibleForTesting
+    static final long NO_LOAD_MS = 5_000;
     /**
      * Of an attempt: a server more is a redirect or another reload
      */
@@ -133,9 +218,26 @@ public final class FormatAttempts {
     static final int MAX_HOSTS = 4;
     /**
      * The servers the video's segments were asked of, in the order first asked: a server's number is its place + 1. Of the video, not
-     * of an attempt: the reload's server is told apart from the one before's. Only their numbers are recorded, not their names.
+     * of an attempt: the reload's server is told apart from the one before's. An attempt, a connection or a crawl cut tells a server's
+     * number; a stall tells which host each number is (see #describeServers).
      */
     private static final List<String> sHosts = new ArrayList<>();
+    /**
+     * The server the video's last segment was asked of, null for none yet: where its stream is now (see #getLastHost)
+     */
+    @Nullable
+    private static String sLastHost;
+    /**
+     * The servers of the video left (see #reset), till the next one asks its first: a start that never played is written up once it's
+     * left, after its video ended here, and its connections were told with no server number (FE3H8Z7Z: two starts left after init
+     * chunks timed out 2-3 times, 7FK3424J's live ones), so whether their retries left the first server wasn't known
+     */
+    private static final List<String> sLeftHosts = new ArrayList<>();
+    /**
+     * Of the video's formats (see #onFormatsMade), 0 for not known
+     */
+    private static long sFormatsCreatedMs;
+    private static long sFormatsAskedMs;
     /**
      * The numbers of the servers asked since the player was prepared with its source (see #onPrepare), and that source's: an attempt
      * is made when its tracks are known, after the first requests (see #onTracks)
@@ -145,6 +247,16 @@ public final class FormatAttempts {
     private static final Set<String> sOfferedVideo = new LinkedHashSet<>();
     private static final Set<String> sOfferedAudio = new LinkedHashSet<>();
     private static long sLastSeekMs = -1;
+    /**
+     * It hasn't played since its last seek (see #onSeek, #onPlaying): a buffering told meanwhile is still the seek's (see #onBuffering)
+     */
+    private static boolean sIsSeekUnplayed;
+    /**
+     * When a format was last picked in the player that plays, -1 for never (see #onFormatPicked), and whether it hasn't played since the
+     * buffering of it
+     */
+    private static long sLastPickMs = -1;
+    private static boolean sIsPickBuffering;
     /**
      * Another for each format tried (see #getAttemptId)
      */
@@ -159,15 +271,90 @@ public final class FormatAttempts {
     /**
      * Of the formats the stream played was made of, by their id (the itag): their average bitrate, from their size and length (see
      * #onFormats). The stream's, the Format's, is YouTube's "bitrate", nearer the peak: 104.7 Mbps for a 4K60 format the connection
-     * kept up with at 52.6 Mbps (CX17FXZW #15).
+     * kept up with at 52.6 Mbps (CX17FXZW #15). Read on the loads' threads too (see #getFormatAverageKbps).
      */
-    private static final Map<String, Integer> sAverageKbps = new HashMap<>();
+    private static final Map<String, Integer> sAverageKbps = new ConcurrentHashMap<>();
+    /**
+     * The responses ended for crawling lately, oldest first (see #onCrawlCut): a stall's (see #addStallDetails)
+     */
+    private static final ArrayDeque<CrawlCut> sCrawlCuts = new ArrayDeque<>();
+    /**
+     * How long the line's proven speed is kept (see #getProvenLineKbps): the crawl cuts' own line speed is of the last 10 minutes (see
+     * CrawlCutDataSource#LINE_RECENT_MS), and a start after a pause had none (WJTBS6E6 #2: the last play 3 h before; #4: 17 min)
+     */
+    @VisibleForTesting
+    static final long PROVEN_LINE_MEMORY_MS = 6 * 60 * 60_000;
+    /**
+     * The proven responses kept, the newest (see #onLineResponse)
+     */
+    @VisibleForTesting
+    static final int PROVEN_LINE_RESPONSES = 32;
+    /**
+     * Fewer than this many responses prove nothing of the line (see #getProvenLineKbps)
+     */
+    @VisibleForTesting
+    static final int MIN_PROVEN_LINE_RESPONSES = 3;
+    /**
+     * A load this many times slower than the line has proven, or more, crawls on its server (see #isReadCrawlOnProvenLine)
+     */
+    @VisibleForTesting
+    static final int CRAWL_LINE_RATIO = 4;
+    /**
+     * Of the proven responses (see #onLineResponse): {when it was told, in the clock's time; its kbps}
+     */
+    private static final ArrayDeque<long[]> sProvenResponses = new ArrayDeque<>();
+    /**
+     * A stall tells the crawling responses ended this long before it (see #addStallDetails)
+     */
+    private static final long CRAWL_CUTS_TOLD_MS = 2 * 60_000;
+    private static final int MAX_CRAWL_CUTS_KEPT = 8;
+    /**
+     * A crawl cut's load of the video (see #onCrawlCut): the responses before it tell the line's speed against the video's bitrate
+     */
+    public static final String LOAD_VIDEO_CHUNK = "video chunk";
+    /**
+     * A crawl cut's sessionRenewal when it asked for a new session (see CrawlCutDataSource#SESSION_RENEWAL_ASKED)
+     */
+    private static final String SESSION_RENEWAL_ASKED = "asked";
     /**
      * Why the next other formats are played (see #onSelected), and when it was told: null for none
      */
     @Nullable
     private static String sSelectedReason;
+    /**
+     * The attempt switched from by the last one's tracks (see #onTracks), null for none: what the formats left had done (see #getLeft)
+     */
+    @Nullable
+    private static Attempt sLeftAttempt;
     private static long sSelectedAt;
+    /**
+     * Since when the player buffers to play (see #onBuffering), -1 while it doesn't (playing, paused, stopped): see #isLoadStopped.
+     * Read on the loaders' threads too (see #isBuffering).
+     */
+    private static volatile long sBufferingSince = -1;
+    /**
+     * When a segment last finished loading, with media or not (see #onLoad), and when the source was last prepared: -1 for not since
+     * the video began
+     */
+    private static long sLastLoadEndMs = -1;
+    /**
+     * How many segments of a track brought media, of any video, since the app began (see #getMediaLoads)
+     */
+    private static long sMediaLoads;
+    private static long sPreparedMs = -1;
+    /**
+     * The decoders the player has (see #onDecoder), and the codec family of the formats they were made for (e.g. "avc", "opus"): the
+     * player keeps them from one source to the next (see ExoPlayerController#resetPlayerState), and a kept one decodes the next attempt
+     * of its family without being told again. Null for none.
+     */
+    @Nullable
+    private static String sVideoDecoderInUse;
+    @Nullable
+    private static String sVideoDecoderFamily;
+    @Nullable
+    private static String sAudioDecoderInUse;
+    @Nullable
+    private static String sAudioDecoderFamily;
 
     interface Clock {
         long now();
@@ -193,6 +380,10 @@ public final class FormatAttempts {
         @Nullable
         final String protocol;
         /**
+         * Its formats were asked with the account, when it was tried (see #onSource)
+         */
+        final boolean isSignedIn;
+        /**
          * Of the video format, as the stream gives it: -1 when it doesn't
          */
         int videoBitrateKbps = -1;
@@ -211,18 +402,54 @@ public final class FormatAttempts {
          * wasn't, or whose sound didn't come back
          */
         long soundBackMs = -1;
+        /**
+         * Its audio was marked failed for a silence from its start (see #onAudioSilent): its sound coming back takes the mark back
+         */
+        boolean isAudioFailedSilent;
         int stalls;
         long stallMs;
+        /**
+         * Its last MAX_RECENT_STALLS stalls, oldest first: {how long it had played when the stall began, how long the stall lasted
+         * (once it ended, see #endStall)}. A health check counts the ones of the last minutes played (see #getStallsWithin).
+         */
+        final ArrayDeque<long[]> recentStalls = new ArrayDeque<>();
+        /**
+         * Paused in a stall (see #onPausedInBuffering): played again while it still buffers, the stall goes on, it isn't another
+         */
+        boolean isStallPaused;
         long loadedBytes;
         long loadMs;
         /**
          * Finished in the last RECENT_LOADS_MS, oldest first: {when, bytes, load time}
          */
         final ArrayDeque<long[]> recentLoads = new ArrayDeque<>();
+        /**
+         * The video's segments of them whose place in the video is known: {when, bytes, ms of the video}
+         */
+        final ArrayDeque<long[]> recentVideoLoads = new ArrayDeque<>();
+        /**
+         * The most its recent video segments came at, as the bitrate of the video they held (see #getRecentVideoKbps): -1 till that's
+         * known (see #getShownKbps)
+         */
+        long shownVideoKbps = -1;
+        /**
+         * Its video track's type, when its last video decoder made doesn't take it (see DecoderTypes, #onDecoder): null for one that
+         * does, or not known. MJVAAQGF #2, #4: AVC on OMX.MS.VP9.Decoder.
+         */
+        @Nullable
+        String videoDecoderWrongType;
+        /**
+         * Of each track's last load that brought media (see #onLoad): when it finished and where it ends in the video
+         */
         long videoLoadedAt = -1;
         long audioLoadedAt = -1;
         long videoLoadedToMs = -1;
         long audioLoadedToMs = -1;
+        /**
+         * Of each track, the loads that brought no media since its last one that did: a SABR live stream's head waits (see #onLoad)
+         */
+        int videoHeadWaits;
+        int audioHeadWaits;
         boolean hasPlayed;
         boolean isVideoRendered;
         /**
@@ -244,6 +471,19 @@ public final class FormatAttempts {
         final SpeedTimes speeds = new SpeedTimes();
         long stallSince = -1;
         /**
+         * Of its stalls that ended, the longest (see #endStall)
+         */
+        long longestStallMs;
+        /**
+         * Of its stalls that ended with no stall failure of their own (see #onStallFailure), the longest: a stall's report goes by it
+         * (see PlaybackHealth#LONG_STALL_MS)
+         */
+        long longestUnfailedStallMs;
+        /**
+         * Its stall going on got a failure of its own: the long buffering's (see #onStallFailure)
+         */
+        boolean isStallFailed;
+        /**
          * The numbers of the servers its segments were asked of (see sHosts)
          */
         final List<Integer> hosts = new ArrayList<>();
@@ -255,6 +495,10 @@ public final class FormatAttempts {
          * Why it began (see REASON_FIRST)
          */
         String reason = REASON_FIRST;
+        /**
+         * Its responses ended for crawling (see #onCrawlCut)
+         */
+        int crawlCuts;
 
         Attempt(@Nullable String video, @Nullable String audio) {
             this.trackVideo = video;
@@ -262,10 +506,65 @@ public final class FormatAttempts {
             this.audio = audio;
             client = sClient;
             protocol = sProtocol;
+            isSignedIn = sIsSignedIn;
         }
 
         boolean isSameFormats(Attempt other) {
             return Helpers.equals(trackVideo, other.trackVideo) && Helpers.equals(audio, other.audio);
+        }
+    }
+
+    /**
+     * A response ended for crawling (see #onCrawlCut)
+     */
+    private static final class CrawlCut {
+        final long atMs;
+        @Nullable
+        final String load;
+        final long kbps;
+        final long provenKbps;
+        /**
+         * Of its server, as an attempt's hosts: -1 when not known
+         */
+        final int server;
+        /**
+         * What it did of the stream's session, e.g. "asked" (see CrawlCutDataSource#SESSION_RENEWAL_ASKED), null for nothing
+         */
+        @Nullable
+        final String sessionRenewal;
+        /**
+         * Found over the long window, whatever the gaps between its bytes (see CrawlCutDataSource#isTrickling), not the short one
+         */
+        boolean isTrickle;
+        /**
+         * Its provenKbps is the line's, of the process's last responses whatever their source (see CrawlCutDataSource#getLineKbps),
+         * not of its own source's: e.g. a video's first response
+         */
+        boolean isLineProven;
+        /**
+         * Of a cut past its session's limit (see CrawlCutDataSource#LOW_BUFFER_MS): what the player had left of the video, -1 for
+         * another
+         */
+        long bufferAheadMs = -1;
+        /**
+         * Of one that asked for a new session: how long after the ask the new one was first seen in use (see #onSessionRenewed), -1
+         * for none so far
+         */
+        long sessionCameMs = -1;
+        /**
+         * Of one that asked for a new session: why the one asked for wasn't swapped in (see #onSessionRenewalFailed), null while none
+         * failed
+         */
+        @Nullable
+        String sessionFailure;
+
+        CrawlCut(long atMs, @Nullable String load, long kbps, long provenKbps, int server, @Nullable String sessionRenewal) {
+            this.atMs = atMs;
+            this.load = load;
+            this.kbps = kbps;
+            this.provenKbps = provenKbps;
+            this.server = server;
+            this.sessionRenewal = sessionRenewal;
         }
     }
 
@@ -291,6 +590,13 @@ public final class FormatAttempts {
      * The player selected these for the video
      */
     public static void onTracks(@Nullable FormatItem video, @Nullable FormatItem audio) {
+        onTracks(video, audio, false);
+    }
+
+    /**
+     * @param isPreview of a card's preview, the embedded player (see #REASON_PREVIEW)
+     */
+    public static void onTracks(@Nullable FormatItem video, @Nullable FormatItem audio, boolean isPreview) {
         if (sVideoId == null) {
             return;
         }
@@ -303,14 +609,30 @@ public final class FormatAttempts {
         if (last != null && last.isSameFormats(attempt) && !sIsLastFailed) {
             // Goes on, in this source too (e.g. the engine restarted)
             useSource(last);
+            sLeftAttempt = null;
             return;
         }
 
         useSource(attempt);
+        // Its decoders, when the player kept the ones of its codecs: it isn't told of them again (see #onDecoder)
+        attempt.videoDecoder = getKeptDecoder(true, attempt.video);
+        attempt.audioDecoder = getKeptDecoder(false, attempt.audio);
 
         if (last != null) {
-            attempt.reason = last.isSameFormats(attempt) ? REASON_AFTER_FAILURE : takeSelectedReason(REASON_FORMATS_CHANGED);
+            // The user's pick in the quality menu, the formats that failed too: theirs, a play of its own, not a retry of the app's
+            // (ZZ56RGVF #4, #5: VP9 720p60 picked again after its drops read as after_failure)
+            String selected = takeSelectedReason();
+            attempt.reason = selected != null ? selected : last.isSameFormats(attempt) ? REASON_AFTER_FAILURE : REASON_FORMATS_CHANGED;
+        } else if (REASON_DISPLAY_SIZE.equals(sSelectedReason)) {
+            // The video's first ones, lower than asked for from its start (see ErrorFixerController#noteStartedAtDisplaySize)
+            attempt.reason = takeSelectedReason();
         }
+
+        if (isPreview) {
+            attempt.reason = REASON_PREVIEW;
+        }
+
+        sLeftAttempt = last;
 
         // Switched while playing (e.g. another quality): this one plays from now
         boolean isPlaying = last != null && last.playingSince >= 0;
@@ -342,6 +664,43 @@ public final class FormatAttempts {
     }
 
     /**
+     * The attempt just switched from, as the last tracks told (see #onTracks), and why the one after it began: null when none was left
+     * (the video's first formats, or the same ones going on)
+     */
+    @Nullable
+    public static Left getLeft() {
+        Attempt left = sLeftAttempt;
+        Attempt last = getLast();
+
+        if (left == null || last == null || left == last) {
+            return null;
+        }
+
+        return new Left(left.droppedFrames, left.playedMs, last.reason);
+    }
+
+    /**
+     * Of the attempt just switched from (see #getLeft)
+     */
+    public static final class Left {
+        public final int droppedFrames;
+        /**
+         * In real time, whatever the speed
+         */
+        public final long playedMs;
+        /**
+         * Of the attempt that followed it, e.g. REASON_USER_SELECTED
+         */
+        public final String nextReason;
+
+        Left(int droppedFrames, long playedMs, String nextReason) {
+            this.droppedFrames = droppedFrames;
+            this.playedMs = playedMs;
+            this.nextReason = nextReason;
+        }
+    }
+
+    /**
      * Other formats are asked for, for this reason (see REASON_USER_SELECTED, REASON_SPEED_CODEC): the next attempt's, when its tracks
      * change within SELECTED_REASON_MS
      */
@@ -350,8 +709,12 @@ public final class FormatAttempts {
         sSelectedAt = sClock.now();
     }
 
-    private static String takeSelectedReason(String otherwise) {
-        String reason = sSelectedReason != null && sClock.now() - sSelectedAt <= SELECTED_REASON_MS ? sSelectedReason : otherwise;
+    /**
+     * The reason told for the next other formats (see #onSelected), null when none was within SELECTED_REASON_MS
+     */
+    @Nullable
+    private static String takeSelectedReason() {
+        String reason = sSelectedReason != null && sClock.now() - sSelectedAt <= SELECTED_REASON_MS ? sSelectedReason : null;
         sSelectedReason = null;
 
         return reason;
@@ -384,6 +747,7 @@ public final class FormatAttempts {
     public static void onPrepare() {
         sSource++;
         sSourceHosts = new ArrayList<>();
+        sPreparedMs = sClock.now();
     }
 
     /**
@@ -397,10 +761,13 @@ public final class FormatAttempts {
         int index = sHosts.indexOf(host);
 
         if (index < 0) {
+            // The video asks its own now: the left one's are another video's
+            sLeftHosts.clear();
             sHosts.add(host);
             index = sHosts.size() - 1;
         }
 
+        sLastHost = host;
         addHost(sSourceHosts, index + 1);
         Attempt last = getLast();
 
@@ -410,13 +777,135 @@ public final class FormatAttempts {
     }
 
     /**
+     * A media response of the video crawled, and was ended where it got to for the rest to be asked for again (see the app's
+     * CrawlCutDataSource). On the player's thread.
+     *
+     * @param load e.g. "video chunk"
+     * @param kbps how fast it came over its last seconds
+     * @param provenKbps how fast the responses before it came
+     * @param host its server's
+     * @param sessionRenewal what it did of the SABR stream's session: "asked" (a new one asked for, its next host having crawled too),
+     *                       "moved" (its rest asked with the one swapped in since it was asked), null for nothing
+     */
+    public static void onCrawlCut(@Nullable String load, long kbps, long provenKbps, @Nullable String host,
+                                  @Nullable String sessionRenewal) {
+        onCrawlCut(load, kbps, provenKbps, host, sessionRenewal, false, false, -1);
+    }
+
+    /**
+     * @param sessionRenewal as above, or "not_asked": a new session was to be asked for and wasn't (one asked for lately or under way)
+     * @param isTrickle found over the long window, whatever the gaps between its bytes (see CrawlCutDataSource#isTrickling)
+     * @param isLineProven provenKbps is the line's, of the process's last responses whatever their source, not its own source's
+     * @param bufferAheadMs of a cut past its session's limit: what the player had left of the video, -1 for another
+     */
+    public static void onCrawlCut(@Nullable String load, long kbps, long provenKbps, @Nullable String host,
+                                  @Nullable String sessionRenewal, boolean isTrickle, boolean isLineProven, long bufferAheadMs) {
+        if (sVideoId == null) {
+            return;
+        }
+
+        Attempt last = getLast();
+
+        if (last != null) {
+            last.crawlCuts++;
+        }
+
+        CrawlCut cut = new CrawlCut(sClock.now(), load, kbps, provenKbps, getHostNumber(host), sessionRenewal);
+        cut.isTrickle = isTrickle;
+        cut.isLineProven = isLineProven;
+        cut.bufferAheadMs = bufferAheadMs;
+        sCrawlCuts.addLast(cut);
+
+        while (sCrawlCuts.size() > MAX_CRAWL_CUTS_KEPT) {
+            sCrawlCuts.removeFirst();
+        }
+    }
+
+    /**
+     * The new session a crawl cut asked for (its sessionRenewal is "asked") is in use: told with that cut, the last one that asked and
+     * has none yet. YB67TAES #2: "sessionRenewal: asked" 20.5 s before the stall, and nothing said whether a session ever came. On the
+     * player's thread.
+     *
+     * @param afterMs how long after the ask it was first seen in use (see CrawlCutDataSource#checkRenewal)
+     */
+    public static void onSessionRenewed(long afterMs) {
+        CrawlCut asked = null;
+
+        for (CrawlCut cut : sCrawlCuts) {
+            // Not one whose session failed (see #onSessionRenewalFailed): a session in use after that is another ask's
+            if (SESSION_RENEWAL_ASKED.equals(cut.sessionRenewal) && cut.sessionCameMs < 0 && cut.sessionFailure == null) {
+                asked = cut;
+            }
+        }
+
+        if (asked != null) {
+            asked.sessionCameMs = Math.max(0, afterMs);
+        }
+    }
+
+    /**
+     * The new session a crawl cut asked for (its sessionRenewal is "asked") wasn't swapped in: told with that cut, the last one that
+     * asked and has neither a session nor a failure yet. YB67TAES #2's record said a session was asked for, and nothing said why none
+     * came. On the player's thread.
+     *
+     * @param reason as the stream said it (see SabrManifest.SessionRenewalListener), e.g. "none came", "without the format 248"
+     */
+    public static void onSessionRenewalFailed(@Nullable String reason) {
+        CrawlCut asked = null;
+
+        for (CrawlCut cut : sCrawlCuts) {
+            if (SESSION_RENEWAL_ASKED.equals(cut.sessionRenewal) && cut.sessionCameMs < 0 && cut.sessionFailure == null) {
+                asked = cut;
+            }
+        }
+
+        if (asked != null) {
+            asked.sessionFailure = reason;
+        }
+    }
+
+    /**
+     * Of the format the stream was made from, by its id (the itag): its average bitrate (see #onFormats), -1 when not known. On any thread.
+     */
+    public static int getFormatAverageKbps(@Nullable String id) {
+        Integer averageKbps = id != null ? sAverageKbps.get(id) : null;
+
+        return averageKbps != null ? averageKbps : -1;
+    }
+
+    /**
      * The number of a server among the ones the video's segments were asked of (see sHosts), -1 for another (e.g. not asked yet).
      * On the player's thread, as the requests are.
      */
     public static int getHostNumber(@Nullable String host) {
-        int index = host != null ? sHosts.indexOf(host) : -1;
+        if (host == null) {
+            return -1;
+        }
+
+        int index = sHosts.indexOf(host);
+
+        if (index < 0 && sHosts.isEmpty()) {
+            index = sLeftHosts.indexOf(host);
+        }
 
         return index >= 0 ? index + 1 : -1;
+    }
+
+    /**
+     * The server the video's last segment was asked of, null for none: the one a stall's loads crawl or hang on (see
+     * VideoLoaderController#leaveCrawlingServer). On the player's thread.
+     */
+    @Nullable
+    public static String getLastHost() {
+        return sLastHost;
+    }
+
+    /**
+     * How many servers the video's segments were asked of so far (see sHosts): more than one, its stream moved, or was reloaded onto
+     * another, or sent elsewhere by a redirect
+     */
+    public static int getHostCount() {
+        return sHosts.size();
     }
 
     private static void useSource(Attempt attempt) {
@@ -449,9 +938,34 @@ public final class FormatAttempts {
      * The decoder that took the stream of the one tried last (or failed to)
      */
     public static void onDecoder(boolean isVideo, @Nullable String name) {
+        onDecoder(isVideo, name, null);
+    }
+
+    /**
+     * @param wrongType the track's type, when the decoder doesn't take it (see DecoderTypes): a video attempt says so
+     *                  (videoDecoderWrongType)
+     */
+    public static void onDecoder(boolean isVideo, @Nullable String name, @Nullable String wrongType) {
         Attempt last = getLast();
 
-        if (last == null || name == null) {
+        if (isVideo && last != null && name != null) {
+            last.videoDecoderWrongType = wrongType;
+        }
+
+        if (name == null) {
+            return;
+        }
+
+        // The player's, whatever the attempt: of formats not known (no attempt yet), it's given to none (see #getKeptDecoder)
+        if (isVideo) {
+            sVideoDecoderInUse = name;
+            sVideoDecoderFamily = last != null ? getFamily(true, last.video) : null;
+        } else {
+            sAudioDecoderInUse = name;
+            sAudioDecoderFamily = last != null ? getFamily(false, last.audio) : null;
+        }
+
+        if (last == null) {
             return;
         }
 
@@ -460,6 +974,63 @@ public final class FormatAttempts {
         } else {
             last.audioDecoder = name;
         }
+    }
+
+    /**
+     * The player's decoders were released (see ExoPlayerController#releasePlayer): the next attempt's are made anew, and told
+     */
+    public static void onDecodersReleased() {
+        sVideoDecoderInUse = null;
+        sVideoDecoderFamily = null;
+        sAudioDecoderInUse = null;
+        sAudioDecoderFamily = null;
+    }
+
+    /**
+     * The video decoder alone was released (see ExoPlayerController#releaseVideoDecoderOnReset): the next attempt's is made anew
+     */
+    public static void onVideoDecoderReleased() {
+        sVideoDecoderInUse = null;
+        sVideoDecoderFamily = null;
+    }
+
+    /**
+     * The video decoder the player has for the codec of a source's format (see #getKeptDecoder), null for none: given the format,
+     * it's kept unless another is made for it (see VideoStarts#onVideoFormat). One of another codec is replaced.
+     */
+    @Nullable
+    public static String getKeptVideoDecoder(@Nullable Format format) {
+        return format != null ? getKeptDecoder(true, PlayerFailure.describeVideo(format)) : null;
+    }
+
+    /**
+     * The decoder the player has for the format's codec family (see #onDecoder): a decoder is kept only for a format of its own codec
+     * (see MediaCodecRenderer#canKeepCodec), one that isn't is replaced and told. Null for none.
+     */
+    @Nullable
+    private static String getKeptDecoder(boolean isVideo, @Nullable String format) {
+        String family = getFamily(isVideo, format);
+        String inUse = isVideo ? sVideoDecoderInUse : sAudioDecoderInUse;
+
+        return family != null && family.equals(isVideo ? sVideoDecoderFamily : sAudioDecoderFamily) ? inUse : null;
+    }
+
+    /**
+     * E.g. "avc" of "1920x1080 avc1 30fps", "opus" of "opus 160k": null when unknown
+     */
+    @Nullable
+    private static String getFamily(boolean isVideo, @Nullable String format) {
+        if (format == null) {
+            return null;
+        }
+
+        if (!isVideo) {
+            return getCodecFamily(format.split(" ")[0]);
+        }
+
+        Matcher matcher = VIDEO.matcher(format);
+
+        return matcher.matches() ? getCodecFamily(matcher.group(3)) : null;
     }
 
     /**
@@ -474,6 +1045,13 @@ public final class FormatAttempts {
         }
 
         last.video = PlayerFailure.describeVideo(format);
+
+        if (last.videoDecoder == null) {
+            last.videoDecoder = getKeptDecoder(true, last.video);
+        } else if (last.videoDecoder.equals(sVideoDecoderInUse) && sVideoDecoderFamily == null) {
+            // Made before its format was known (see #onDecoder)
+            sVideoDecoderFamily = getFamily(true, last.video);
+        }
 
         if (last.videoBitrateKbps <= 0 && format.bitrate > 0) {
             last.videoBitrateKbps = format.bitrate / 1_000;
@@ -510,19 +1088,73 @@ public final class FormatAttempts {
      * @param mediaEndMs where the segment ends in the video, negative when unknown
      */
     public static void onLoad(long bytes, long durationMs, boolean isVideo, boolean isAudio, long mediaEndMs) {
+        onLoad(bytes, durationMs, isVideo, isAudio, -1, mediaEndMs);
+    }
+
+    /**
+     * @param mediaStartMs where the segment starts in the video, negative when unknown
+     * @param mediaEndMs where it ends, negative when unknown
+     */
+    public static void onLoad(long bytes, long durationMs, boolean isVideo, boolean isAudio, long mediaStartMs, long mediaEndMs) {
+        onLoad(bytes, durationMs, isVideo, isAudio, mediaStartMs, mediaEndMs, true);
+    }
+
+    /**
+     * @param mediaStartMs where the segment starts in the video, negative when unknown
+     * @param mediaEndMs where it ends, negative when unknown
+     * @param hasMedia it brought media. A SABR answer with none (a live stream's head wait, see
+     * DefaultSabrChunkSource#maybeWaitForLiveSegment) has only the bounds its request guessed: it's counted apart, the track's last load
+     * stays the last one that brought some. 6BX0H5B1 kdzde6WEifE read "loaded 5000 ahead" on both tracks with 0 video input buffers;
+     * T9ZRj_81DDk 5049-5070 ahead, its audio renderer not ready for 2 min.
+     */
+    public static void onLoad(long bytes, long durationMs, boolean isVideo, boolean isAudio, long mediaStartMs, long mediaEndMs,
+                              boolean hasMedia) {
         onLoad(bytes, durationMs);
+
+        // Not a subtitle's: the buffer doesn't wait for them (see #isLoadStopped)
+        if (isVideo || isAudio) {
+            sLastLoadEndMs = sClock.now();
+        }
+
+        if ((isVideo || isAudio) && hasMedia && bytes > 0) {
+            sMediaLoads++;
+        }
+
         Attempt last = getLast();
 
         if (last == null) {
             return;
         }
 
+        if (!hasMedia) {
+            if (isVideo) {
+                last.videoHeadWaits++;
+            } else if (isAudio) {
+                last.audioHeadWaits++;
+            }
+
+            return;
+        }
+
         if (isVideo) {
-            last.videoLoadedAt = sClock.now();
+            long now = sClock.now();
+            last.videoLoadedAt = now;
             last.videoLoadedToMs = mediaEndMs;
+            last.videoHeadWaits = 0;
+
+            if (bytes > 0 && mediaStartMs >= 0 && mediaEndMs > mediaStartMs) {
+                last.recentVideoLoads.addLast(new long[]{now, bytes, mediaEndMs - mediaStartMs});
+
+                while (now - last.recentVideoLoads.peekFirst()[0] > RECENT_LOADS_MS) {
+                    last.recentVideoLoads.removeFirst();
+                }
+
+                last.shownVideoKbps = Math.max(last.shownVideoKbps, getRecentVideoKbps(last, now));
+            }
         } else if (isAudio) {
             last.audioLoadedAt = sClock.now();
             last.audioLoadedToMs = mediaEndMs;
+            last.audioHeadWaits = 0;
         }
     }
 
@@ -532,6 +1164,8 @@ public final class FormatAttempts {
      * ErrorFixerController#onHealthFailure, #addSourceErrorDetails).
      */
     public static void addStallDetails(PlayerFailure failure, long positionMs) {
+        // Of the source, whether its tracks are known or not: a start hung on its first segment has no attempt yet
+        addServerDetails(failure);
         Attempt last = getLast();
 
         if (last == null) {
@@ -550,6 +1184,175 @@ public final class FormatAttempts {
                 .detail("recentThroughputKbps", throughputKbps >= 0 ? throughputKbps : null)
                 .detail("videoBitrateKbps", last.videoBitrateKbps > 0 ? last.videoBitrateKbps : null)
                 .detail("videoAverageBitrateKbps", last.videoAverageKbps > 0 ? last.videoAverageKbps : null);
+        long recentVideoKbps = getRecentVideoKbps(last, now);
+        failure.detail("recentVideoBitrateKbps", recentVideoKbps > 0 ? recentVideoKbps : null);
+        // The loads it waits for: trickling in, or stopped (see LoadsInFlight)
+        failure.detail("loadsInFlight", LoadsInFlight.describe());
+        failure.detail("loadStopped", isLoadStopped());
+
+        // Since each track's last load with media, the answers that brought none: the live head stands, and the "loaded ahead" above is
+        // of the last media, not of a guess (see #onLoad)
+        if (last.videoHeadWaits > 0) {
+            failure.detail("videoHeadWaits", last.videoHeadWaits);
+        }
+
+        if (last.audioHeadWaits > 0) {
+            failure.detail("audioHeadWaits", last.audioHeadWaits);
+        }
+
+        // A crawl ended lately: its rest was asked for again, and the stall came all the same
+        JSONArray crawlCuts = describeCrawlCuts(now);
+
+        if (crawlCuts != null) {
+            failure.detail("crawlCuts", crawlCuts);
+        }
+    }
+
+    /**
+     * Of a stall (see #addStallDetails): servers, loadErrors and the media connects' times (see Connections#addMediaConnectDetails)
+     */
+    private static void addServerDetails(PlayerFailure failure) {
+        // Which servers the numbers are of (an attempt's hosts, a connection's, a load error's, a crawl cut's): F5D7BVNY's 55 stalls
+        // said "server 1" of each video's first, and not whether the ones that crawled were the same from video to video
+        JSONArray servers = describeServers();
+
+        if (servers != null) {
+            failure.detail("servers", servers);
+        }
+
+        // The loads that failed since it last played, each with its server: Z16EV9TS #2, #3 had the unopened loads, and neither their
+        // errors nor their hosts
+        JSONArray loadErrors = LoadErrors.describeSincePlay();
+
+        if (loadErrors != null) {
+            failure.detail("loadErrors", loadErrors);
+        }
+
+        // How long its first new connection to a media server took, against the device's usual
+        Connections.addMediaConnectDetails(failure);
+    }
+
+    /**
+     * The hosts of the servers the video's segments were asked of, in the order first asked: a server's number is its place + 1 (see
+     * #getHostNumber). The video left's while the next one has asked none. Null for none.
+     */
+    @Nullable
+    private static JSONArray describeServers() {
+        List<String> hosts = sHosts.isEmpty() ? sLeftHosts : sHosts;
+
+        if (hosts.isEmpty()) {
+            return null;
+        }
+
+        JSONArray result = new JSONArray();
+
+        for (String host : hosts) {
+            result.put(host);
+        }
+
+        return result;
+    }
+
+    /**
+     * The responses ended for crawling in the last CRAWL_CUTS_TOLD_MS, oldest first, as {load, agoMs, kbps, provenKbps, server}: null for
+     * none. With sessionRenewal for one that asked for a new session, was to and wasn't given one, or was ended for one swapped in
+     * (sessionCameMs: how long after its ask the new one was first seen in use, null for none so far); trickle for one found over the
+     * long window; lineProven when provenKbps is the line's, not its own source's; bufferAheadMs for the one more past its session's
+     * limit, what the player had left of the video (see CrawlCutDataSource).
+     */
+    @Nullable
+    private static JSONArray describeCrawlCuts(long now) {
+        JSONArray result = new JSONArray();
+
+        try {
+            for (CrawlCut cut : sCrawlCuts) {
+                if (now - cut.atMs > CRAWL_CUTS_TOLD_MS) {
+                    continue;
+                }
+
+                JSONObject item = new JSONObject();
+                item.put("load", nullable(cut.load));
+                item.put("agoMs", Math.max(0, now - cut.atMs));
+                item.put("kbps", cut.kbps);
+                item.put("provenKbps", cut.provenKbps);
+                item.put("server", cut.server > 0 ? cut.server : JSONObject.NULL);
+
+                if (cut.sessionRenewal != null) {
+                    item.put("sessionRenewal", cut.sessionRenewal);
+                }
+
+                // Of one that asked for a new session: when it was first seen in use, after the ask. None so far: not come in agoMs.
+                if (SESSION_RENEWAL_ASKED.equals(cut.sessionRenewal)) {
+                    item.put("sessionCameMs", cut.sessionCameMs >= 0 ? cut.sessionCameMs : JSONObject.NULL);
+                }
+
+                // Why the one it asked for wasn't swapped in (see #onSessionRenewalFailed): left out while none failed
+                if (cut.sessionFailure != null) {
+                    item.put("sessionFailure", cut.sessionFailure);
+                }
+
+                if (cut.isTrickle) {
+                    item.put("trickle", true);
+                }
+
+                if (cut.isLineProven) {
+                    item.put("lineProven", true);
+                }
+
+                if (cut.bufferAheadMs >= 0) {
+                    item.put("bufferAheadMs", cut.bufferAheadMs);
+                }
+
+                result.put(item);
+            }
+        } catch (JSONException e) {
+            throw new IllegalStateException(e);
+        }
+
+        return result.length() > 0 ? result : null;
+    }
+
+    /**
+     * Buffering, the loads have stopped: the load in flight has had no byte for STOPPED_LOAD_MS or more (one with none yet, since it was
+     * made), or no load is in flight and none finished for NO_LOAD_MS or more. A connection that stopped answering, not one too slow for
+     * the format: a lower quality stalls the same way, another connection may not (see ErrorFixerController#isConnectionTooSlow).
+     * VDQAHNWA #1 (the audio's last load 43 s old, every opening timed out for the next 50 s), J987Q2G7 #2 and 6BX0H5B1 #7 (neither
+     * track loaded for 18 s) were lowered for a dead link. With a load of each track in flight, either one that stopped is the one the
+     * buffer waits for. The subtitles' aren't waited for.
+     */
+    public static boolean isLoadStopped() {
+        if (sBufferingSince < 0) {
+            return false;
+        }
+
+        JSONArray loads = LoadsInFlight.describe();
+        boolean isInFlight = false;
+
+        if (loads != null) {
+            for (int i = 0; i < loads.length(); i++) {
+                JSONObject load = loads.optJSONObject(i);
+
+                if (load == null || load.optString("load", "").startsWith("subtitle")) {
+                    continue;
+                }
+
+                isInFlight = true;
+                long noByteMs = load.isNull("byteAgoMs") ? load.optLong("ms", 0) : load.optLong("byteAgoMs", 0);
+
+                if (noByteMs >= STOPPED_LOAD_MS) {
+                    return true;
+                }
+            }
+        }
+
+        if (isInFlight) {
+            return false;
+        }
+
+        // While it buffers, of this source: a load finished before either isn't the one waited for
+        long fromMs = Math.max(sLastLoadEndMs, Math.max(sBufferingSince, sPreparedMs));
+
+        return sClock.now() - fromMs >= NO_LOAD_MS;
     }
 
     /**
@@ -572,9 +1375,14 @@ public final class FormatAttempts {
     /**
      * The segments of the format tried came slower than it plays, as far as the last 30 s tell: a lower one may keep up (see
      * ErrorFixerController#onHealthFailure). False when unknown, e.g. no segment came in the last 30 s: a connection that stops
-     * answering isn't one too slow for the format.
+     * answering isn't one too slow for the format. False while the loads have stopped (see #isLoadStopped), for the same reason: what
+     * came before they did doesn't tell.
      */
     public static boolean isTooSlow() {
+        if (isLoadStopped()) {
+            return false;
+        }
+
         Attempt last = getLast();
         int neededKbps = getNeededKbps(last);
 
@@ -588,19 +1396,350 @@ public final class FormatAttempts {
     }
 
     /**
-     * What the throughput is to keep up with to play the attempt's video: its average bitrate, or the stream's when not known. -1 when
-     * neither is.
+     * The segments of the format tried came FAR_TOO_SLOW_RATIO times slower than it plays or more, as far as the last 30 s tell: a request
+     * that seems to hang is more likely one that crawls (see ErrorFixerController#runLongBufferingAction). RK5CCPXB #1: a 4K60 start's
+     * first video chunk was still loading at 15.4 s on 1.1 Mbps of a 26.5 Mbps format, reloaded as a stuck load, which loaded the same
+     * way. False when unknown.
+     */
+    public static boolean isFarTooSlow() {
+        Attempt last = getLast();
+        int neededKbps = getNeededKbps(last);
+
+        if (neededKbps <= 0) {
+            return false;
+        }
+
+        long throughputKbps = getRecentThroughputKbps(last, sClock.now());
+
+        return throughputKbps >= 0 && throughputKbps * FAR_TOO_SLOW_RATIO < neededKbps;
+    }
+
+    /**
+     * The crawl cuts of the last CRAWL_CUTS_TOLD_MS, one or more, were all of responses on a line that had proven at least as fast as
+     * the format tried plays (their provenKbps): a crawl far too slow for it then is its servers' or a moment's, not the line's, and a
+     * lower size waits on the same servers (see ErrorFixerController#runLongBufferingAction: the server is left instead). C07Y4AGE #1:
+     * the video crawled at 380 kbps and the audio at 69 kbps on two servers, both cut on a line proven at 4364 kbps for a 4341 kbps
+     * format; lowered to 720p, every start kept the cap for 41 min. False with no cut.
+     */
+    public static boolean isCrawlBeatenByLine() {
+        int neededKbps = getNeededKbps(getLast());
+
+        if (neededKbps <= 0) {
+            return false;
+        }
+
+        long now = sClock.now();
+        boolean hasCut = false;
+
+        for (CrawlCut cut : sCrawlCuts) {
+            if (now - cut.atMs > CRAWL_CUTS_TOLD_MS) {
+                continue;
+            }
+
+            if (cut.provenKbps < neededKbps) {
+                return false;
+            }
+
+            hasCut = true;
+        }
+
+        return hasCut;
+    }
+
+    /**
+     * A response of the player's that proved the line's speed ended (see CrawlCutDataSource#close): kept PROVEN_LINE_MEMORY_MS
+     *
+     * @param ms from its headers to its last byte
+     */
+    public static void onLineResponse(long bytes, long ms) {
+        if (bytes <= 0 || ms <= 0) {
+            return;
+        }
+
+        synchronized (sProvenResponses) {
+            sProvenResponses.addLast(new long[] {sClock.now(), bytes * 8 / ms});
+
+            while (sProvenResponses.size() > PROVEN_LINE_RESPONSES) {
+                sProvenResponses.removeFirst();
+            }
+        }
+    }
+
+    /**
+     * The line's speed as the player's responses of the last PROVEN_LINE_MEMORY_MS proved it: the median of the ones kept, -1 with
+     * fewer than MIN_PROVEN_LINE_RESPONSES. A median: one burst from a cache, or one crawl, doesn't make it.
+     */
+    public static long getProvenLineKbps() {
+        long now = sClock.now();
+        List<Long> speeds = new ArrayList<>();
+
+        synchronized (sProvenResponses) {
+            while (!sProvenResponses.isEmpty() && now - sProvenResponses.peekFirst()[0] > PROVEN_LINE_MEMORY_MS) {
+                sProvenResponses.removeFirst();
+            }
+
+            for (long[] response : sProvenResponses) {
+                speeds.add(response[1]);
+            }
+        }
+
+        if (speeds.size() < MIN_PROVEN_LINE_RESPONSES) {
+            return -1;
+        }
+
+        Collections.sort(speeds);
+
+        return speeds.get(speeds.size() / 2);
+    }
+
+    /**
+     * A load reading at readKbps reads slower than the format tried plays, and CRAWL_LINE_RATIO times slower than the line has proven
+     * (see #getProvenLineKbps) or more: its server crawls, the line doesn't (see ErrorFixerController#isStuckLoadCrawling). WJTBS6E6 #2:
+     * a 4K30 start's first video chunk read at 5.6 Mbps for 10 s, where the next server then loaded at 35.9 Mbps; #4: 3.75 Mbps, the
+     * next format measured 46 Mbps. Not DC36KVQY #1: 9.2 Mbps against a 6.2 Mbps format keeps up. False when unknown.
+     */
+    public static boolean isReadCrawlOnProvenLine(long readKbps) {
+        int neededKbps = getNeededKbps(getLast());
+        long lineKbps = getProvenLineKbps();
+
+        return readKbps >= 0 && neededKbps > 0 && readKbps < neededKbps && lineKbps > 0 && readKbps * CRAWL_LINE_RATIO <= lineKbps;
+    }
+
+    /**
+     * The format tried's segments came CRAWL_LINE_RATIO times slower than the line has proven or more, as far as the last 30 s tell,
+     * where the line proved at least as fast as the format plays (see #getProvenLineKbps): a crawl far too slow for the format then is
+     * its server's, not the line's, as #isCrawlBeatenByLine tells with crawl cuts. WJTBS6E6 #4: a start's crawl at 3.75 Mbps of a
+     * 26.9 Mbps 4K60 was taken for the line's and lowered to 720p60, which then loaded at 46.4 Mbps; no cut could tell, the line's
+     * recent speed being of the last 10 minutes and the last play 17 min before. False when unknown.
+     */
+    public static boolean isCrawlBeatenByProvenLine() {
+        Attempt last = getLast();
+        int neededKbps = getNeededKbps(last);
+        long lineKbps = getProvenLineKbps();
+
+        if (neededKbps <= 0 || lineKbps < neededKbps) {
+            return false;
+        }
+
+        long throughputKbps = getRecentThroughputKbps(last, sClock.now());
+
+        return throughputKbps >= 0 && throughputKbps * CRAWL_LINE_RATIO <= lineKbps;
+    }
+
+    /**
+     * The player buffers to play now (see #onBuffering): a start, a seek or a stall, with nothing to play till its loads come. A
+     * request that hangs then is waited for by the user (see HedgedDataSource). Read on any thread.
+     */
+    public static boolean isBuffering() {
+        return sBufferingSince >= 0;
+    }
+
+    /**
+     * The format tried stalls now: it had played, and its buffering isn't a seek's (see #onBuffering)
+     */
+    public static boolean isStalling() {
+        Attempt last = getLast();
+
+        return last != null && last.stallSince >= 0;
+    }
+
+    /**
+     * The format tried's segments came slower than it plays lately, as far as the last 30 s tell (a load in flight counts), after a
+     * response of its video crawled and was cut (see CrawlCutDataSource) in the last CRAWL_CUTS_TOLD_MS, the responses before that one
+     * having come LONG_PLAY_FAST_ENOUGH_RATIO times faster than the format plays or more: the line proved fast, and its loads crawl, a
+     * connection's or a session's (see ErrorFixerController#applyStallStartCrawlReload, #isCrawlAfterFastPlay). Unlike
+     * #isFastOverLongPlay, after any time played.
+     * KQTV8EAX #1: 1m30s into a 17.0 Mbps 4K, cuts at 5.3 and 1.9 Mbps after responses at 36.4 Mbps; #2: 3m32s into a 26.4 Mbps 4K60,
+     * cuts at 5.5 and 1.85 Mbps after 49-52 Mbps. False when unknown.
+     */
+    public static boolean isCrawlOnFastLine() {
+        Attempt last = getLast();
+        int neededKbps = getNeededKbps(last);
+
+        if (last == null || neededKbps <= 0) {
+            return false;
+        }
+
+        long now = sClock.now();
+        long throughputKbps = getRecentThroughputKbps(last, now);
+
+        if (throughputKbps < 0 || throughputKbps >= neededKbps) {
+            return false;
+        }
+
+        for (CrawlCut cut : sCrawlCuts) {
+            if (now - cut.atMs <= CRAWL_CUTS_TOLD_MS && LOAD_VIDEO_CHUNK.equals(cut.load)
+                    && cut.provenKbps >= neededKbps * LONG_PLAY_FAST_ENOUGH_RATIO) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * The format tried's video plays on at this speed: a request of it that reads as fast (see LoadsInFlight#getReadKbps) is all it needs
+     */
+    public static boolean isFastEnough(long kbps) {
+        int neededKbps = getNeededKbps(getLast());
+
+        return neededKbps > 0 && kbps >= neededKbps;
+    }
+
+    /**
+     * The format tried has played LONG_PLAY_MS or more, and its segments came LONG_PLAY_FAST_RATIO times faster than it plays or more
+     * over all of that: slower than it plays now (see #isTooSlow), the stream slowed, not the line (see
+     * ErrorFixerController#onHealthFailure). AQ20EQG9 #1, QC3559PG #1-#2: 25.5 and 21 Mbps over 45 min and 2.5 h of a 4.3 Mbps
+     * format, then 1.4 and 3.8 Mbps. False when unknown.
+     */
+    public static boolean isSlowedAfterLongPlay() {
+        Attempt last = getLast();
+        int neededKbps = getNeededKbps(last);
+
+        if (last == null || neededKbps <= 0 || last.loadMs <= 0 || getPlayedMs() < LONG_PLAY_MS) {
+            return false;
+        }
+
+        return last.loadedBytes * 8 / last.loadMs >= (long) neededKbps * LONG_PLAY_FAST_RATIO;
+    }
+
+    /**
+     * The format tried has played LONG_PLAY_MS or more, its segments coming LONG_PLAY_FAST_ENOUGH_RATIO times faster than its average
+     * bitrate or more over all of that, at the playback's speed: a load that crawls now is one connection's, not the line's (see
+     * ErrorFixerController#isCrawlAfterFastPlay). P7RH14PQ #1: 43.6 Mbps over 13m28s of an 18.6 Mbps 4K, then one load at 240 kbps,
+     * lowered to 360p; the user put 4K back and it played at 17 Mbps. 8PPXEJY1 #2: 7.9 Mbps of a 1.8 Mbps 1080p, then one load of
+     * 2.67 MB in 15.5 s, lowered to 360p, which loaded at 14.8 Mbps. Unlike #isSlowedAfterLongPlay, not against the recent segments'
+     * bitrate, which a crawl's few segments make. A shorter play, of SHORT_PLAY_MS or more, on loads SHORT_PLAY_FAST_RATIO times faster,
+     * the attempt's or the ones before a recent crawl cut (KQTV8EAX #1-#2). False when unknown.
+     */
+    public static boolean isFastOverLongPlay() {
+        Attempt last = getLast();
+        long playedMs = getPlayedMs();
+
+        if (last == null || playedMs < SHORT_PLAY_MS) {
+            return false;
+        }
+
+        int averageKbps = last.videoAverageKbps > 0 ? last.videoAverageKbps : last.videoBitrateKbps;
+        float speed = PlaybackSpeed.get();
+        float neededKbps = averageKbps * (speed > 0 ? speed : 1);
+        long attemptKbps = last.loadMs > 0 ? last.loadedBytes * 8 / last.loadMs : -1;
+
+        if (averageKbps <= 0) {
+            return false;
+        }
+
+        if (playedMs >= LONG_PLAY_MS && attemptKbps >= neededKbps * LONG_PLAY_FAST_ENOUGH_RATIO) {
+            return true;
+        }
+
+        return Math.max(attemptKbps, getRecentProvenKbps(sClock.now())) >= neededKbps * SHORT_PLAY_FAST_RATIO;
+    }
+
+    /**
+     * How fast the responses before the crawl cuts of the last CRAWL_CUTS_TOLD_MS came, the most of them: -1 for none
+     */
+    private static long getRecentProvenKbps(long now) {
+        long result = -1;
+
+        for (CrawlCut cut : sCrawlCuts) {
+            if (now - cut.atMs <= CRAWL_CUTS_TOLD_MS && cut.provenKbps > result) {
+                result = cut.provenKbps;
+            }
+        }
+
+        return result;
+    }
+
+    /**
+     * How many segments of a track brought media so far, of any video: one more since a moment means the player loaded media since
+     * (see ErrorFixerController#applySabrProtocolErrorAction)
+     */
+    public static long getMediaLoads() {
+        return sMediaLoads;
+    }
+
+    /**
+     * The bitrate of a video the connection keeps up with, at the playback's speed, as far as the last 30 s of the format tried tell (see
+     * ErrorFixerController#lowerVideoQualityToThroughput): -1 when unknown
+     */
+    public static long getKeptUpKbps() {
+        Attempt last = getLast();
+        long throughputKbps = last != null ? getRecentThroughputKbps(last, sClock.now()) : -1;
+        float speed = PlaybackSpeed.get();
+
+        return throughputKbps > 0 ? Math.round(throughputKbps / (speed > 0 ? speed : 1)) : -1;
+    }
+
+    /**
+     * The most the video segments of the format came at in this video's plays of it, as the bitrate of the video they held (see
+     * #getRecentVideoKbps): what it takes, where its declared bitrate may say much less. PEXQ65WF #12: a live stream's 1080p60 declared
+     * at 2056 kbps ran 11.2 Mbps, and was raised to on a line that kept up with 7.5 Mbps (see ErrorFixerController#checkRaise). -1 when
+     * it wasn't played, or not long enough to tell. On the main thread (the player's loads are counted on it, see #onLoad).
+     */
+    public static int getShownKbps(@Nullable FormatItem format) {
+        String described = PlayerFailure.describeVideo(format);
+
+        if (described == null) {
+            return -1;
+        }
+
+        long result = -1;
+
+        for (Attempt attempt : sAttempts) {
+            if (described.equals(attempt.trackVideo) && attempt.shownVideoKbps > result) {
+                result = attempt.shownVideoKbps;
+            }
+        }
+
+        return (int) result;
+    }
+
+    /**
+     * What the throughput is to keep up with to play the attempt's video: its average bitrate, or the stream's when not known; the
+     * bitrate of its segments loaded lately when that's higher, the part being played needing more than the video does on average.
+     * H6ZWKZTQ #1: a 4K60 format of 45.3 Mbps on average (198.8 Mbps the stream's, a high-bitrate one) stalled 4 times in 2 minutes
+     * at 55.5 Mbps, with no fix: faster than its average, not than what it played then. -1 when none is known.
+     * <p>
+     * Times the playback's speed: the video is played that much faster than its bitrates are of. N52TDY3Z #4: VP9 1080p50 at ~1.6x stalled
+     * on 4.8 Mbps against a 2.8 Mbps average, taken as fast enough, and reloaded twice instead of lowered (2 more stalls of 21.6 s).
      */
     private static int getNeededKbps(@Nullable Attempt attempt) {
         if (attempt == null) {
             return -1;
         }
 
-        return attempt.videoAverageKbps > 0 ? attempt.videoAverageKbps : attempt.videoBitrateKbps;
+        int neededKbps = attempt.videoAverageKbps > 0 ? attempt.videoAverageKbps : attempt.videoBitrateKbps;
+        long recentKbps = getRecentVideoKbps(attempt, sClock.now());
+        long mediaKbps = recentKbps > neededKbps ? recentKbps : neededKbps;
+
+        return mediaKbps > 0 ? Math.round(mediaKbps * PlaybackSpeed.get()) : (int) mediaKbps;
     }
 
     /**
-     * Of the segments that finished loading in the last RECENT_LOADS_MS, while they loaded: -1 for none
+     * Of the video segments that finished loading in the last RECENT_LOADS_MS, their bitrate: their bytes over the length of the video
+     * they hold. -1 for less than MIN_RECENT_VIDEO_MS of it.
+     */
+    private static long getRecentVideoKbps(Attempt attempt, long now) {
+        long bytes = 0;
+        long mediaMs = 0;
+
+        for (long[] load : attempt.recentVideoLoads) {
+            if (now - load[0] <= RECENT_LOADS_MS) {
+                bytes += load[1];
+                mediaMs += load[2];
+            }
+        }
+
+        return mediaMs >= MIN_RECENT_VIDEO_MS ? bytes * 8 / mediaMs : -1;
+    }
+
+    /**
+     * Of the segments that finished loading in the last RECENT_LOADS_MS, while they loaded, and of the loads in flight for
+     * MIN_IN_FLIGHT_MS or more, since they were made (see LoadsInFlight): -1 for none. A load that crawls is the connection's speed
+     * before it ends: Q3NEV0RP #2, a 4K30 at 28 Mbps stalled with a video chunk 41 s in flight at 0.75 Mbps and none finished lately,
+     * so the speed wasn't known, and the reload loaded the same 4K the same way; KWF356ZZ #4-#6, chunks 20 s in at 1.5-2.7 Mbps of a
+     * 17.7 Mbps 4K, were taken for a client that hangs. The subtitles' aren't counted.
      */
     private static long getRecentThroughputKbps(Attempt attempt, long now) {
         long bytes = 0;
@@ -613,6 +1752,25 @@ public final class FormatAttempts {
             }
         }
 
+        JSONArray inFlight = LoadsInFlight.describe();
+
+        if (inFlight != null) {
+            for (int i = 0; i < inFlight.length(); i++) {
+                JSONObject load = inFlight.optJSONObject(i);
+                long ms = load != null ? load.optLong("ms", 0) : 0;
+
+                String name = load != null ? load.optString("load", "") : "";
+
+                // A segment's, not a manifest's nor the subtitles'
+                if (ms < MIN_IN_FLIGHT_MS || !name.endsWith(Connections.LOAD_CHUNK) || name.startsWith(Connections.TRACK_SUBTITLE)) {
+                    continue;
+                }
+
+                bytes += load.optLong("bytes", 0);
+                loadMs += ms;
+            }
+        }
+
         return loadMs > 0 ? bytes * 8 / loadMs : -1;
     }
 
@@ -622,6 +1780,14 @@ public final class FormatAttempts {
     public static void onPlaying(boolean isPlaying) {
         long now = sClock.now();
         onStretch(isPlaying, now);
+        // Not buffering either way (see #onBuffering)
+        sBufferingSince = -1;
+
+        if (isPlaying) {
+            sIsSeekUnplayed = false; // its seek's buffering is over
+            sIsPickBuffering = false;
+        }
+
         Attempt last = getLast();
 
         if (last == null) {
@@ -629,9 +1795,10 @@ public final class FormatAttempts {
         }
 
         if (isPlaying) {
+            last.isStallPaused = false;
+
             if (last.stallSince >= 0) {
-                last.stallMs += now - last.stallSince;
-                last.stallSince = -1;
+                endStall(last, now);
             }
 
             if (last.playingSince < 0) {
@@ -690,30 +1857,201 @@ public final class FormatAttempts {
     }
 
     /**
+     * Paused: a stall going on ends here, the wait after it is the pause's. One paused while it buffered was a stall till it played
+     * again, a long one (see PlaybackHealth#LONG_STALL_MS) that the user made.
+     */
+    public static void onPaused() {
+        onPlaying(false);
+        Attempt last = getLast();
+
+        if (last == null) {
+            return;
+        }
+
+        // Ready: a stall paused in before is over
+        last.isStallPaused = false;
+
+        if (last.stallSince >= 0) {
+            endStall(last, sClock.now());
+        }
+    }
+
+    /**
+     * Paused while it buffered (playWhenReady went false, see ExoPlayerController#onPlayerStateChanged): a stall going on ends here, the
+     * wait after it is the pause's, as one paused when ready (see #onPaused). ExoPlayer tells no pause in its buffering state to the
+     * controllers (see ErrorFixerController#onLongBuffering): RFH1606Q #100's attempt read 3 stalls of 209 s against its failure's
+     * 10.5 s, the third counted on through a pause for about 200 s. Played again while it still buffers, the stall goes on (see
+     * #onBuffering).
+     */
+    public static void onPausedInBuffering() {
+        onPlaying(false);
+        Attempt last = getLast();
+
+        if (last != null && last.stallSince >= 0) {
+            endStall(last, sClock.now());
+            last.isStallPaused = true;
+        }
+    }
+
+    /**
      * Waiting for data: a stall once it has played, unless it's a seek's
      */
     public static void onBuffering() {
-        onPlaying(false);
-        Attempt last = getLast();
         long now = sClock.now();
+        long bufferingSince = sBufferingSince;
+        Attempt playing = getLast();
+        // It played till now: this buffering cut it off. Told when it didn't (paused in a buffering and played again), it goes on.
+        boolean wasPlaying = playing != null && playing.playingSince >= 0;
+        onPlaying(false);
+        // Since it began, if it goes on (e.g. told again)
+        sBufferingSince = bufferingSince >= 0 ? bufferingSince : now;
+        Attempt last = getLast();
 
-        if (last == null || !last.hasPlayed || last.stallSince >= 0 || (sLastSeekMs >= 0 && now - sLastSeekMs < SEEK_BUFFERING_MS)) {
+        if (last == null) {
+            return;
+        }
+
+        // Played again in the stall it was paused in (see #onPausedInBuffering): the same one goes on
+        if (last.isStallPaused && last.stallSince < 0) {
+            last.isStallPaused = false;
+            last.stallSince = now;
+            sIsChangedSinceFailure = true;
+            return;
+        }
+
+        // A seek's buffering goes on till it plays again, however long: paused and played in it, it's told again, and past
+        // SEEK_BUFFERING_MS it was counted as a stall. 2B79Y46J #2: a skip of +90 s, paused and played twice while it buffered, was the
+        // third "stall" of a 16 min play, which was lowered a size for it.
+        boolean isSeekBuffering = sLastSeekMs >= 0 && (now - sLastSeekMs < SEEK_BUFFERING_MS || sIsSeekUnplayed && !wasPlaying);
+
+        // Nor is a format switch's, till it plays again: the track picked has nothing buffered. JHX5G8QQ #3: the user picked the sound's
+        // language four times in 22 s, and four stalls of 0.3-1.9 s were told, with 38 s ahead at 22 Mbps.
+        sIsPickBuffering |= sLastPickMs >= 0 && now - sLastPickMs < PICK_BUFFERING_MS;
+
+        if (!last.hasPlayed || last.stallSince >= 0 || isSeekBuffering || sIsPickBuffering) {
             return;
         }
 
         last.stalls++;
         last.stallSince = now;
+        last.recentStalls.addLast(new long[]{last.playedMs, 0});
+
+        if (last.recentStalls.size() > MAX_RECENT_STALLS) {
+            last.recentStalls.removeFirst();
+        }
+
         sIsChangedSinceFailure = true;
+    }
+
+    /**
+     * Another video or audio format was picked in the player that plays (see ExoPlayerController#selectFormat): its buffering isn't a
+     * stall. One going on goes on: the pick may be its fix. Not the formats picked for a start, which hasn't played: a stall just after it
+     * is one.
+     */
+    public static void onFormatPicked() {
+        Attempt last = getLast();
+
+        // One switched to while it played plays from then, told so or not (see #onTracks)
+        if (last != null && (last.hasPlayed || last.playingSince >= 0)) {
+            sLastPickMs = sClock.now();
+        }
     }
 
     public static void onSeek() {
         sLastSeekMs = sClock.now();
+        sIsSeekUnplayed = true;
         Attempt last = getLast();
 
-        // Its buffering, if any, isn't a stall
+        if (last == null) {
+            return;
+        }
+
+        // Its buffering, if any, isn't a stall, nor the one paused in before it
+        last.isStallPaused = false;
+
+        if (last.stallSince >= 0) {
+            endStall(last, sLastSeekMs);
+        }
+    }
+
+    /**
+     * Its stall ended now (it played, the user seeked, or it was left)
+     */
+    private static void endStall(Attempt attempt, long now) {
+        long stallMs = now - attempt.stallSince;
+        attempt.stallMs += stallMs;
+        attempt.longestStallMs = Math.max(attempt.longestStallMs, stallMs);
+
+        if (!attempt.isStallFailed) {
+            attempt.longestUnfailedStallMs = Math.max(attempt.longestUnfailedStallMs, stallMs);
+        }
+
+        attempt.isStallFailed = false;
+        attempt.stallSince = -1;
+        // Of the stall counted last: one paused in and played again goes on as the same one (see #onBuffering)
+        long[] recent = attempt.recentStalls.peekLast();
+
+        if (recent != null) {
+            recent[1] += stallMs;
+        }
+    }
+
+    /**
+     * Of the format tried, the stalls that began in its last playedWindowMs of playing (see PlaybackHealth#STALLS_WINDOW_MS): the time
+     * it didn't play (paused, stalled) isn't in the window. Of its last MAX_RECENT_STALLS at most.
+     */
+    public static int getStallsWithin(long playedWindowMs) {
+        Attempt last = getLast();
+
+        if (last == null) {
+            return 0;
+        }
+
+        long fromMs = getPlayedMs() - playedWindowMs;
+        int stalls = 0;
+
+        for (long[] recent : last.recentStalls) {
+            if (recent[0] >= fromMs) {
+                stalls++;
+            }
+        }
+
+        return stalls;
+    }
+
+    /**
+     * How long the stalls of getStallsWithin lasted, up to now
+     */
+    public static long getStallMsWithin(long playedWindowMs) {
+        Attempt last = getLast();
+
+        if (last == null) {
+            return 0;
+        }
+
+        long fromMs = getPlayedMs() - playedWindowMs;
+        long stallMs = 0;
+
+        for (long[] recent : last.recentStalls) {
+            if (recent[0] >= fromMs) {
+                stallMs += recent[1];
+            }
+        }
+
+        // The one going on is the last counted: it began with all it has played
+        return stallMs + (last.stallSince >= 0 ? sClock.now() - last.stallSince : 0);
+    }
+
+    /**
+     * The stall going on got a failure of its own (the long buffering's, see ErrorFixerController#onLongBuffering): once it ends, it isn't
+     * reported again as a long one (see #getLongestUnfailedStallMs). 0A4V80D1 #2: a 21.7 s stall, a stall failure at its 20 s, and a
+     * "stalls" one 1.7 s later for the same stall, once it played again.
+     */
+    public static void onStallFailure() {
+        Attempt last = getLast();
+
         if (last != null && last.stallSince >= 0) {
-            last.stallMs += sLastSeekMs - last.stallSince;
-            last.stallSince = -1;
+            last.isStallFailed = true;
         }
     }
 
@@ -750,6 +2088,24 @@ public final class FormatAttempts {
         Attempt last = getLast();
 
         return last != null ? last.stalls : 0;
+    }
+
+    /**
+     * Of the format tried, its longest stall that ended: one that's still going isn't over yet (see BufferingDetector)
+     */
+    public static long getLongestStallMs() {
+        Attempt last = getLast();
+
+        return last != null ? last.longestStallMs : 0;
+    }
+
+    /**
+     * As getLongestStallMs, of the stalls that ended with no failure of their own (see #onStallFailure)
+     */
+    public static long getLongestUnfailedStallMs() {
+        Attempt last = getLast();
+
+        return last != null ? last.longestUnfailedStallMs : 0;
     }
 
     /**
@@ -793,11 +2149,56 @@ public final class FormatAttempts {
     }
 
     /**
+     * When the video's formats were made and when the load asked for them, on the wall clock, 0 for not known: made before they were asked
+     * for, they were cached or prefetched (see #addRefusedPreviewDetails)
+     */
+    public static void onFormatsMade(long createdMs, long askedMs) {
+        sFormatsCreatedMs = createdMs;
+        sFormatsAskedMs = askedMs;
+    }
+
+    /**
+     * A card's preview refused with HTTP 401 or 403: how old its formats were (formatsAgeMs), whether they were made before the load asked
+     * for them (formatsReused: cached or prefetched), and each client's answer of their fetch. 3FE9JHPQ: every preview on TV_SAMSUNG's
+     * DASH was refused, one video's formats then reused by the player were refused too (#8, #9), and nothing told why.
+     */
+    public static void addRefusedPreviewDetails(PlayerFailure failure, @Nullable String videoId) {
+        addFormatsAge(failure);
+
+        if (videoId != null) {
+            failure.clientAttempts(ClientAttempts.get(videoId));
+        }
+    }
+
+    /**
+     * How old the video's formats were (formatsAgeMs), and whether they were made before the load asked for them (formatsReused: cached
+     * or prefetched). Nothing when not known. A subtitle file's URL comes with them: yt-dlp found YouTube refused its translations
+     * asked for soon after the formats came and served them about a minute later (yt-dlp#13831).
+     */
+    public static void addFormatsAge(PlayerFailure failure) {
+        if (sFormatsCreatedMs > 0) {
+            failure.detail("formatsAgeMs", Math.max(0, System.currentTimeMillis() - sFormatsCreatedMs));
+
+            if (sFormatsAskedMs > 0) {
+                failure.detail("formatsReused", sFormatsCreatedMs < sFormatsAskedMs);
+            }
+        }
+    }
+
+    /**
      * Where the formats of the video are from, and how they're played (see PlayerFailure#source)
      */
     public static void onSource(@Nullable String client, @Nullable String protocol) {
+        onSource(client, protocol, false);
+    }
+
+    /**
+     * @param isSignedIn the formats were asked with the account: the TV sign-in's, or a VR client's own (see MediaItemFormatInfo#isSignedIn)
+     */
+    public static void onSource(@Nullable String client, @Nullable String protocol, boolean isSignedIn) {
         sClient = client;
         sProtocol = protocol;
+        sIsSignedIn = isSignedIn;
     }
 
     @Nullable
@@ -812,7 +2213,9 @@ public final class FormatAttempts {
 
     /**
      * The sound of the one tried last came back after it was reported silent (see PlaybackHealth#takeSoundBackMs): a silent intro
-     * comes back in seconds, a silence that lasts till another format is tried doesn't
+     * comes back in seconds, a silence that lasts till another format is tried doesn't. The silence was the video's: an audio marked
+     * failed for it worked (MKEAJE1M #1: a card's preview silent for 16.7 s, its sound back at 24 s, read "opus 116k [failed]" and
+     * counted an audio failure).
      *
      * @param playedMs how long it had played then
      */
@@ -825,6 +2228,11 @@ public final class FormatAttempts {
 
         last.soundBackMs = playedMs;
         sIsChangedSinceFailure = true;
+
+        if (last.isAudioFailedSilent) {
+            last.isAudioFailedSilent = false;
+            setStatus(false, STATUS_WORKED);
+        }
     }
 
     /**
@@ -840,6 +2248,28 @@ public final class FormatAttempts {
     public static void onStreamFailed(boolean isVideo) {
         setStatus(isVideo, STATUS_FAILED);
         sIsLastFailed = true;
+
+        // Failed for another reason, its sound coming back doesn't take this back
+        Attempt last = getLast();
+
+        if (!isVideo && last != null) {
+            last.isAudioFailedSilent = false;
+        }
+    }
+
+    /**
+     * The audio of the one tried last was silent for all it played (see PlaybackHealth#isSilentFromStart): failed as the stream's, unless
+     * its sound comes back (see #onSoundBack), the video's silence then
+     */
+    public static void onAudioSilent() {
+        Attempt last = getLast();
+        // Failed before for another reason (e.g. its segments): that stands, whatever its sound does
+        boolean wasFailed = last != null && STATUS_FAILED.equals(last.audioStatus);
+        onStreamFailed(false);
+
+        if (last != null && last.audio != null && !wasFailed) {
+            last.isAudioFailedSilent = true;
+        }
     }
 
     /**
@@ -905,6 +2335,14 @@ public final class FormatAttempts {
     static void resetForTesting() {
         sContext = null; // nothing counted
         reset();
+
+        synchronized (sProvenResponses) {
+            sProvenResponses.clear();
+        }
+
+        sLeftHosts.clear();
+        onDecodersReleased();
+        sPreparedMs = -1;
     }
 
     private static void reset() {
@@ -913,20 +2351,37 @@ public final class FormatAttempts {
         sOfferedVideo.clear();
         sOfferedAudio.clear();
         sLastSeekMs = -1;
+        sIsSeekUnplayed = false;
+        sLastPickMs = -1;
+        sIsPickBuffering = false;
         sAttemptId++;
         sVideoId = null;
         sStretchStart = -1;
         sStretchEnd = -1;
         sStoppedBeforeMs = -1;
         sClient = null;
+        sFormatsCreatedMs = 0;
+        sFormatsAskedMs = 0;
         sProtocol = null;
+        sIsSignedIn = false;
         sAttempts.clear();
+        sLeftAttempt = null;
+
+        if (!sHosts.isEmpty()) {
+            sLeftHosts.clear();
+            sLeftHosts.addAll(sHosts);
+        }
+
         sHosts.clear();
+        sLastHost = null;
         sSourceHosts = new ArrayList<>();
+        sCrawlCuts.clear();
         sHasFailed = false;
         sIsChangedSinceFailure = false;
         sIsLastFailed = false;
         sSelectedReason = null;
+        sBufferingSince = -1;
+        sLastLoadEndMs = -1;
     }
 
     private static void setStatus(boolean isVideo, String status) {
@@ -994,6 +2449,12 @@ public final class FormatAttempts {
     private static boolean countPlayed(Attempt attempt, long playedMs) {
         String videoStatus = attempt.video != null ? known(attempt.videoStatus, attempt.countedVideoStatus) : null;
         String audioStatus = attempt.audio != null ? known(attempt.audioStatus, attempt.countedAudioStatus) : null;
+
+        // A silence from its start: counted as such, not as the stream's failure (see #STATUS_SILENT)
+        if (STATUS_FAILED.equals(audioStatus) && attempt.isAudioFailedSilent) {
+            audioStatus = STATUS_SILENT;
+        }
+
         boolean isFirst = attempt.countedMs < 0;
         boolean hasFailed = STATUS_FAILED.equals(attempt.videoStatus) || STATUS_FAILED.equals(attempt.audioStatus);
 
@@ -1006,17 +2467,20 @@ public final class FormatAttempts {
         int videoFailed = PlayerFailureLog.is(videoStatus, STATUS_FAILED) - PlayerFailureLog.is(attempt.countedVideoStatus, STATUS_FAILED);
         int audioWorked = PlayerFailureLog.is(audioStatus, STATUS_WORKED) - PlayerFailureLog.is(attempt.countedAudioStatus, STATUS_WORKED);
         int audioFailed = PlayerFailureLog.is(audioStatus, STATUS_FAILED) - PlayerFailureLog.is(attempt.countedAudioStatus, STATUS_FAILED);
+        int audioSilent = PlayerFailureLog.is(audioStatus, STATUS_SILENT) - PlayerFailureLog.is(attempt.countedAudioStatus, STATUS_SILENT);
         attempt.countedMs = playedMs;
         attempt.countedVideoStatus = videoStatus;
         attempt.countedAudioStatus = audioStatus;
 
-        if (!isFirst && addedMs == 0 && videoWorked == 0 && videoFailed == 0 && audioWorked == 0 && audioFailed == 0) {
+        if (!isFirst && addedMs == 0 && videoWorked == 0 && videoFailed == 0 && audioWorked == 0 && audioFailed == 0 && audioSilent == 0) {
             return true; // nothing new
         }
 
         try {
             PlayerFailureLog.instance(sContext).countPlayback(getStatsVideo(attempt.video), getStatsAudio(attempt.audio),
-                    isFirst ? 1 : 0, addedMs, videoWorked, videoFailed, audioWorked, audioFailed);
+                    isFirst ? 1 : 0, addedMs, videoWorked, videoFailed, audioWorked, audioFailed, audioSilent);
+            PlayerFailureLog.instance(sContext).countClientPlayback(attempt.client, attempt.protocol, attempt.isSignedIn,
+                    isFirst ? 1 : 0, addedMs);
         } catch (RuntimeException e) {
             // Not counted
         }
@@ -1025,7 +2489,8 @@ public final class FormatAttempts {
     }
 
     /**
-     * E.g. "vp9 1080p30" of "1920x1080 vp09 30fps": the codec, the shorter side and the frame rate
+     * E.g. "vp9 1080p30" of "1920x1080 vp09 30fps": the codec, the shorter side and the frame rate. "vp9 hdr 2160p60" of
+     * "3840x2160 vp09 hdr 60fps".
      */
     @Nullable
     @VisibleForTesting
@@ -1041,9 +2506,10 @@ public final class FormatAttempts {
         }
 
         int side = Math.min(Integer.parseInt(matcher.group(1)), Integer.parseInt(matcher.group(2)));
-        String fps = matcher.group(4) != null ? matcher.group(4) : "";
+        String hdr = matcher.group(4) != null ? " hdr" : "";
+        String fps = matcher.group(5) != null ? matcher.group(5) : "";
 
-        return getCodecFamily(matcher.group(3)) + " " + side + "p" + fps;
+        return getCodecFamily(matcher.group(3)) + hdr + " " + side + "p" + fps;
     }
 
     /**
@@ -1068,8 +2534,7 @@ public final class FormatAttempts {
         }
 
         if (attempt.stallSince >= 0) {
-            attempt.stallMs += now - attempt.stallSince;
-            attempt.stallSince = -1;
+            endStall(attempt, now);
         }
     }
 
@@ -1143,9 +2608,8 @@ public final class FormatAttempts {
      */
     private static int getAverageKbps(@Nullable FormatItem item) {
         String id = item != null && item.getTrack() != null && item.getTrack().format != null ? item.getTrack().format.id : null;
-        Integer averageKbps = id != null ? sAverageKbps.get(id) : null;
 
-        return averageKbps != null ? averageKbps : -1;
+        return getFormatAverageKbps(id);
     }
 
     private static JSONObject toJson(Attempt attempt) throws JSONException {
@@ -1158,6 +2622,10 @@ public final class FormatAttempts {
         result.put("video", nullable(attempt.video));
         result.put("videoStatus", attempt.video != null ? attempt.videoStatus : JSONObject.NULL);
         result.put("videoDecoder", nullable(attempt.videoDecoder));
+
+        if (attempt.videoDecoderWrongType != null) {
+            result.put("videoDecoderWrongType", attempt.videoDecoderWrongType);
+        }
         result.put("audio", nullable(attempt.audio));
         result.put("audioStatus", attempt.audio != null ? attempt.audioStatus : JSONObject.NULL);
         result.put("audioDecoder", nullable(attempt.audioDecoder));
@@ -1175,6 +2643,11 @@ public final class FormatAttempts {
         result.put("throughputKbps", attempt.loadMs > 0 ? attempt.loadedBytes * 8 / attempt.loadMs : JSONObject.NULL);
         result.put("videoBitrateKbps", attempt.videoBitrateKbps > 0 ? attempt.videoBitrateKbps : JSONObject.NULL);
         result.put("hosts", new JSONArray(attempt.hosts));
+
+        if (attempt.crawlCuts > 0) {
+            result.put("crawlCuts", attempt.crawlCuts);
+        }
+
         result.put("client", nullable(attempt.client));
         result.put("protocol", nullable(attempt.protocol));
         result.put("reason", attempt.reason);
@@ -1198,7 +2671,7 @@ public final class FormatAttempts {
     }
 
     /**
-     * The longer side (1920 of 1920x800 or 1080x1920 is 1080p), the codec and the frame rate (when both have one)
+     * The longer side (1920 of 1920x800 or 1080x1920 is 1080p), the codec, HDR or not, and the frame rate (when both have one)
      */
     @VisibleForTesting
     static boolean isSameVideo(String requested, String tried) {
@@ -1211,9 +2684,10 @@ public final class FormatAttempts {
 
         int sideA = Math.max(Integer.parseInt(a.group(1)), Integer.parseInt(a.group(2)));
         int sideB = Math.max(Integer.parseInt(b.group(1)), Integer.parseInt(b.group(2)));
-        boolean isSameFps = a.group(4) == null || b.group(4) == null || Math.abs(Integer.parseInt(a.group(4)) - Integer.parseInt(b.group(4))) <= 1;
+        boolean isSameHdr = (a.group(4) != null) == (b.group(4) != null);
+        boolean isSameFps = a.group(5) == null || b.group(5) == null || Math.abs(Integer.parseInt(a.group(5)) - Integer.parseInt(b.group(5))) <= 1;
 
-        return sideA == sideB && getCodecFamily(a.group(3)).equals(getCodecFamily(b.group(3))) && isSameFps;
+        return sideA == sideB && getCodecFamily(a.group(3)).equals(getCodecFamily(b.group(3))) && isSameHdr && isSameFps;
     }
 
     /**

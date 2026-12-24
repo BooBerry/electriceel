@@ -6,10 +6,14 @@ import android.content.SharedPreferences;
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * The kinds of video (a codec at a size and the frame rate it's decoded at, e.g. "av1 1080p75") that dropped frames on the device with a
@@ -21,14 +25,31 @@ import java.util.Map;
  * a second (6-14 % of AV1's first 10 s), and none at 1x (27XPFNZC: 0 and 1 of 523 and 532; AV1 1080p60 0 and 1), while VP9 1080p50 kept
  * up at 1.5x (9 of 808, 0HCC641V). Kept by the video's own rate, 1.5x drops took AV1 and AVC 1080p50 off at 1x too (0HCC641V,
  * 27XPFNZC, Y36K953Z: the speed was found only from the position against the time).
+ * <p>
+ * A codec and size that dropped at one rate drops at every higher one: the videos of a kind are counted with those of the same codec and
+ * size at lower rates. FBHSKBXY #1: VP9 720p dropped at 2.05x ("vp9 720p62"), then at 2.15x ("vp9 720p65") the kind had no history.
+ * Nor does a bigger size keep up at a rate a smaller one dropped at: they're counted with those of the same codec at smaller sizes too.
+ * QERERR7C: AV1 720p dropped at 2x ("av1 720p120"), and the next run went straight to AV1 1440p at 2x ("av1 1440p120", no history),
+ * 45,214 frames dropped.
+ * <p>
+ * An AVC video thinned for the speed is a codec of its own for each number of frames decoded, at the rate all of them would be, e.g.
+ * "avc/60 1080p120", and one that left the screen short of new pictures is another too, "vp9/short 1080p120" (see FrameThinning).
+ * <p>
+ * Not the drops of a device that held (its main thread, a late sample, a still picture, see ErrorFixerController#onHealthFailure): a
+ * start's burst at a 0.5-1.1 s hold put VP9 and AVC 720p60 here on the Proeletronic box and the HKC (A82ZMX0Z #9-#12, #15), AVC 1080p25
+ * and 720p30 on the Skyworth (MGVXCBXR #2, #3), and, most likely from such a burst, a VP9 720p kind of 30 fps or less sent the
+ * Proeletronic's 720p60 to AVC 720p30 over VP9 720p30 (H39TZ5YD #1, EQ82C19S #2, #3).
  */
 public final class FrameDropCodecs {
-    private static final String PREFS = "frame_drop_rates";
+    private static final String PREFS = "frame_drop_counts";
     /**
-     * Of the apps that kept the kinds by the video's own frame rate, whatever the speed (see above): what they kept isn't known to be of
-     * 1x, it's cleared once (see #getPrefs)
+     * Cleared once (see #getPrefs). Of the apps that kept the kinds by the video's own frame rate, whatever the speed (see above): what
+     * they kept isn't known to be of 1x. Of the apps that counted the drops of a device that held (see above): what they kept is mostly
+     * those, kept 30 days, and a codec a start's burst put here would have been left on its next drops. Of the apps that counted the drops
+     * of a playback-thread hold and of a surface that was lost or came back: JHX5G8QQ #2's put AVC 720p30 here, which plays there with no
+     * trouble, and #5's 1080p60 went to 720p30, not 720p60, for one such count.
      */
-    private static final String OLD_PREFS = "frame_drop_codecs";
+    private static final String[] OLD_PREFS = {"frame_drop_codecs", "frame_drop_rates", "frame_drop_kinds"};
     private static boolean sIsOldCleared;
     @VisibleForTesting
     static final long KEEP_MS = 30L * 24 * 60 * 60 * 1_000;
@@ -38,12 +59,16 @@ public final class FrameDropCodecs {
     @VisibleForTesting
     static final int MAX_VIDEOS = 4;
     /**
-     * The kinds kept, the one that dropped frames longest ago going first
+     * The kinds kept, the one that dropped frames longest ago going first. An AVC one may have four at a speed (see FrameThinning).
      */
     @VisibleForTesting
-    static final int MAX_KINDS = 16;
+    static final int MAX_KINDS = 32;
     @VisibleForTesting
     static Clock sClock = System::currentTimeMillis;
+    /**
+     * Of kindOf: the codec ("vp9"), the size (720), then the rate
+     */
+    private static final Pattern CODEC_SIZE_RATE = Pattern.compile("^(.+) (\\d{1,4})p(\\d{1,4})$");
 
     @VisibleForTesting
     interface Clock {
@@ -67,7 +92,8 @@ public final class FrameDropCodecs {
     /**
      * The video dropped frames on the kind
      *
-     * @return how many videos have, this one included. 0 with no context (e.g. the player's controllers torn down).
+     * @return how many videos have, this one included, at its rate or a lower one (see #count). 0 with no context (e.g. the player's
+     * controllers torn down).
      */
     public static synchronized int add(@Nullable Context context, String kind, String videoId) {
         if (context == null) {
@@ -101,21 +127,65 @@ public final class FrameDropCodecs {
 
         editor.apply();
 
-        return videos.size();
+        Set<String> all = collect(prefs, kind, now);
+        all.addAll(videos.keySet());
+
+        return all.size();
     }
 
     /**
      * Some video dropped frames on the kind, within KEEP_MS
      */
-    public static synchronized boolean hasDropped(@Nullable Context context, String kind) {
+    public static synchronized boolean hasDropped(@Nullable Context context, @Nullable String kind) {
         return count(context, kind) > 0;
     }
 
     /**
-     * How many videos dropped frames on the kind, within KEEP_MS (up to MAX_VIDEOS)
+     * How many videos dropped frames on the kind, within KEEP_MS (up to MAX_VIDEOS of each kind): at its rate, or a lower one of the same
+     * codec and size (a decoder that drops at 62 frames a second drops at 65), or at a rate no higher at a smaller size of the codec
      */
-    public static synchronized int count(@Nullable Context context, String kind) {
-        return context != null ? read(getPrefs(context).getString(kind, null), sClock.now()).size() : 0;
+    public static synchronized int count(@Nullable Context context, @Nullable String kind) {
+        return context != null && kind != null ? collect(getPrefs(context), kind, sClock.now()).size() : 0;
+    }
+
+    /**
+     * The video itself dropped frames on the kind, within KEEP_MS, as #count counts it: what it dropped at is no one video's quirk for it
+     */
+    public static synchronized boolean hasVideo(@Nullable Context context, @Nullable String kind, @Nullable String videoId) {
+        return context != null && kind != null && videoId != null && collect(getPrefs(context), kind, sClock.now()).contains(videoId);
+    }
+
+    /**
+     * The videos of the kind, of the kinds of its codec and size at a lower rate, and of its codec at a smaller size and a rate no higher
+     */
+    private static Set<String> collect(SharedPreferences prefs, String kind, long now) {
+        Set<String> videos = new HashSet<>(read(prefs.getString(kind, null), now).keySet());
+        Matcher matcher = CODEC_SIZE_RATE.matcher(kind);
+
+        if (!matcher.matches()) {
+            return videos;
+        }
+
+        String codec = matcher.group(1);
+        int size = Integer.parseInt(matcher.group(2));
+        int rate = Integer.parseInt(matcher.group(3));
+
+        for (Map.Entry<String, ?> entry : prefs.getAll().entrySet()) {
+            Matcher other = CODEC_SIZE_RATE.matcher(entry.getKey());
+
+            if (!other.matches() || !codec.equals(other.group(1)) || !(entry.getValue() instanceof String)) {
+                continue;
+            }
+
+            int otherSize = Integer.parseInt(other.group(2));
+            int otherRate = Integer.parseInt(other.group(3));
+
+            if (otherSize == size && otherRate < rate || otherSize < size && otherRate <= rate) {
+                videos.addAll(read((String) entry.getValue(), now).keySet());
+            }
+        }
+
+        return videos;
     }
 
     /**
@@ -197,10 +267,13 @@ public final class FrameDropCodecs {
 
         if (!sIsOldCleared) {
             sIsOldCleared = true;
-            SharedPreferences old = app.getSharedPreferences(OLD_PREFS, Context.MODE_PRIVATE);
 
-            if (!old.getAll().isEmpty()) {
-                old.edit().clear().apply();
+            for (String name : OLD_PREFS) {
+                SharedPreferences old = app.getSharedPreferences(name, Context.MODE_PRIVATE);
+
+                if (!old.getAll().isEmpty()) {
+                    old.edit().clear().apply();
+                }
             }
         }
 

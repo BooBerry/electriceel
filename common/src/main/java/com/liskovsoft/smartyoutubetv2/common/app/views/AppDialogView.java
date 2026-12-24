@@ -14,5 +14,21 @@ public interface AppDialogView {
     boolean isTransparent();
     boolean isOverlay();
     boolean isPaused();
+    /**
+     * A page of the modern skins (see ModernDialogPageView), not a side panel
+     */
+    boolean isPage();
     int getViewId();
+    /**
+     * The shown items' states changed (see OptionItem.setSelected): the rows shown take them, in place, the focus where it is
+     */
+    void refreshStates();
+
+    /**
+     * The list of the category is the one shown, on top (e.g. the subtitles of the video, see PlayerUIController#onSubtitlesFound):
+     * not when another list was opened over it, or Back left it
+     */
+    default boolean isListShown(OptionCategory category) {
+        return false;
+    }
 }

@@ -36,21 +36,19 @@ public class VideoGroupTopChannelsTest {
         Context context = RuntimeEnvironment.getApplication();
         GlobalPreferences.instance(context);
         mData = TopChannelsData.instance(context);
-        mData.setSectionEnabled(MediaGroup.TYPE_HOME, true);
-        mData.setSectionEnabled(MediaGroup.TYPE_GAMING, false);
+        setMode(TopChannelsData.MODE_SHOW);
     }
 
     @After
     public void tearDown() {
         // The defaults
         mData.setMode(TopChannelsData.MODE_SHOW);
-        mData.setSectionEnabled(MediaGroup.TYPE_GAMING, true);
         Utils.sHandler.removeCallbacksAndMessages(null);
     }
 
     @Test
     public void rowIsHiddenOnlyInPickedSections() {
-        mData.setMode(TopChannelsData.MODE_HIDE);
+        setMode(TopChannelsData.MODE_HIDE);
 
         VideoGroup home = createGroup(MediaGroup.TYPE_HOME, createChannelRow());
         VideoGroup gaming = createGroup(MediaGroup.TYPE_GAMING, createChannelRow());
@@ -67,7 +65,7 @@ public class VideoGroupTopChannelsTest {
      */
     @Test
     public void hiddenRowHasNoHiddenVideos() {
-        mData.setMode(TopChannelsData.MODE_HIDE);
+        setMode(TopChannelsData.MODE_HIDE);
 
         VideoGroup home = createGroup(MediaGroup.TYPE_HOME, createChannelRow());
 
@@ -77,7 +75,7 @@ public class VideoGroupTopChannelsTest {
 
     @Test
     public void channelsAreMarkedInMarkMode() {
-        mData.setMode(TopChannelsData.MODE_MARK);
+        setMode(TopChannelsData.MODE_MARK);
 
         VideoGroup home = createGroup(MediaGroup.TYPE_HOME, createChannelRow());
 
@@ -91,7 +89,7 @@ public class VideoGroupTopChannelsTest {
 
     @Test
     public void showModeLeavesThemAlone() {
-        mData.setMode(TopChannelsData.MODE_SHOW);
+        setMode(TopChannelsData.MODE_SHOW);
 
         VideoGroup home = createGroup(MediaGroup.TYPE_HOME, createChannelRow());
 
@@ -105,7 +103,7 @@ public class VideoGroupTopChannelsTest {
      */
     @Test
     public void channelOfAnotherRowIsLeftAlone() {
-        mData.setMode(TopChannelsData.MODE_HIDE);
+        setMode(TopChannelsData.MODE_HIDE);
 
         VideoGroup home = createGroup(MediaGroup.TYPE_HOME, new TestMediaGroup(false, createChannel(), createVideo()));
 
@@ -119,7 +117,7 @@ public class VideoGroupTopChannelsTest {
      */
     @Test
     public void nextPageOfTheRowIsMarked() {
-        mData.setMode(TopChannelsData.MODE_MARK);
+        setMode(TopChannelsData.MODE_MARK);
 
         VideoGroup home = createGroup(MediaGroup.TYPE_HOME, createChannelRow());
         VideoGroup.from(home, new TestMediaGroup(false, createChannel()));
@@ -130,7 +128,7 @@ public class VideoGroupTopChannelsTest {
 
     @Test
     public void markIsKeptByTheCopy() {
-        mData.setMode(TopChannelsData.MODE_MARK);
+        setMode(TopChannelsData.MODE_MARK);
 
         VideoGroup home = createGroup(MediaGroup.TYPE_HOME, createChannelRow());
 
@@ -251,5 +249,13 @@ public class VideoGroupTopChannelsTest {
         public int getFilteredVideoCount() {
             return 0;
         }
+    }
+
+    /**
+     * Every section has the mode, but Gaming: left out of the setting (Show)
+     */
+    private void setMode(int mode) {
+        mData.setMode(mode);
+        mData.setMode(MediaGroup.TYPE_GAMING, TopChannelsData.MODE_SHOW);
     }
 }

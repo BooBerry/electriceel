@@ -30,10 +30,32 @@ public class DashDefaultLoadErrorHandlingPolicy extends DefaultLoadErrorHandling
      */
     @Override
     public long getRetryDelayMsFor(int dataType, long loadDurationMs, IOException exception, int errorCount) {
+        // The media server refused the request (HTTP 401 or 403): sent again, it's refused again, as SABR's is (see
+        // SabrDefaultLoadErrorHandlingPolicy). The retries at 0, 1 and 2 s only held the start: a refusing DASH client cost 3.4-5 s
+        // before the next one played (RFH1606Q #47, #89-#91; N888ND4C #9-#15). The host fallback doesn't take an HTTP error either
+        // (see GoogleVideoFallbackDataSource#isHostFailure): ErrorFixerController picks the fix.
+        if (isRefusedResponse(exception)) {
+            return C.TIME_UNSET; // fatal, no retry
+        }
+
         return exception instanceof ParserException
                 || exception instanceof FileNotFoundException
                 || exception instanceof UnexpectedLoaderException
                 ? C.TIME_UNSET
                 : Math.min((errorCount - 1) * 1000, 5000);
+    }
+
+    /**
+     * HTTP 401 or 403 (see SabrDefaultLoadErrorHandlingPolicy#isRefused, the same)
+     */
+    private static boolean isRefusedResponse(IOException exception) {
+        for (Throwable cause = exception; cause != null; cause = cause.getCause()) {
+            if (cause instanceof InvalidResponseCodeException) {
+                int responseCode = ((InvalidResponseCodeException) cause).responseCode;
+                return responseCode == 401 || responseCode == 403;
+            }
+        }
+
+        return false;
     }
 }

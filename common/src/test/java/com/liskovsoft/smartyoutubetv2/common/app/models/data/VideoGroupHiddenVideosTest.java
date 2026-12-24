@@ -26,7 +26,8 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 /**
- * The videos hidden with the Hide (local) of the context menu: from every section, whichever it was hidden in (see HiddenVideosData)
+ * The videos hidden with the Hide (local) of the context menu: from every section, whichever it was hidden in, but not from the
+ * playlists (see HiddenVideosData)
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 28)
@@ -66,8 +67,7 @@ public class VideoGroupHiddenVideosTest {
     @Test
     public void hiddenFromAnySectionIsLeftOutOfTheOthers() {
         int[] sections = {MediaGroup.TYPE_HOME, MediaGroup.TYPE_SHORTS, MediaGroup.TYPE_GAMING, MediaGroup.TYPE_SUBSCRIPTIONS,
-                MediaGroup.TYPE_HISTORY, MediaGroup.TYPE_WATCH_LATER, MediaGroup.TYPE_NOTIFICATIONS, MediaGroup.TYPE_USER_PLAYLISTS,
-                MediaGroup.TYPE_CHANNEL_UPLOADS, "Pinned channel".hashCode()};
+                MediaGroup.TYPE_HISTORY, MediaGroup.TYPE_NOTIFICATIONS, MediaGroup.TYPE_CHANNEL_UPLOADS, "Pinned channel".hashCode()};
 
         for (int sectionId : sections) {
             Video video = createVideo();
@@ -80,11 +80,11 @@ public class VideoGroupHiddenVideosTest {
     }
 
     /**
-     * Search, a channel page, the player's suggestions: hidden there, it's left out of the sections too
+     * Search, the player's suggestions: hidden there, it's left out of the sections too
      */
     @Test
     public void pagesHideFromEverySection() {
-        int[] types = {MediaGroup.TYPE_SEARCH, MediaGroup.TYPE_CHANNEL, MediaGroup.TYPE_SUGGESTIONS};
+        int[] types = {MediaGroup.TYPE_SEARCH, MediaGroup.TYPE_SUGGESTIONS};
 
         for (int type : types) {
             VideoGroup page = createPage(type);
@@ -101,6 +101,52 @@ public class VideoGroupHiddenVideosTest {
     }
 
     /**
+     * A channel page shows all of the channel's videos, as SmartTube's Hide of Subscriptions left them (#178): its rows and its
+     * uploads. Nothing can be hidden from it either.
+     */
+    @Test
+    public void channelPageKeepsHiddenVideos() {
+        int[] types = {MediaGroup.TYPE_CHANNEL, MediaGroup.TYPE_CHANNEL_UPLOADS};
+
+        for (int type : types) {
+            assertEquals("type " + type, MediaGroup.TYPE_UNDEFINED, createPage(type).getHiddenVideosSection());
+            assertFalse("type " + type, HiddenVideosData.isSupportedSection(createPage(type).getHiddenVideosSection()));
+
+            Video video = createVideo();
+            hide(MediaGroup.TYPE_SUBSCRIPTIONS, video);
+
+            assertEquals("type " + type, 1, createPage(type, copy(video)).getSize());
+            assertEquals("type " + type, 0, createSection(MediaGroup.TYPE_SUBSCRIPTIONS, copy(video)).getSize());
+        }
+    }
+
+    /**
+     * Hidden from a channel page before it kept them (#178): still left out of the sections, but not of the channel pages
+     */
+    @Test
+    public void hiddenFromChannelPageBeforeIsLeftOutOfTheSections() {
+        Video video = createVideo();
+        hide(MediaGroup.TYPE_CHANNEL, video);
+
+        assertEquals(1, createPage(MediaGroup.TYPE_CHANNEL, copy(video)).getSize());
+        assertEquals(0, createSection(MediaGroup.TYPE_HOME, copy(video)).getSize());
+        assertEquals(0, createPage(MediaGroup.TYPE_SEARCH, copy(video)).getSize());
+    }
+
+    /**
+     * Unlike a channel page, a channel pinned to the sidebar and the Channels section are sections: they leave a hidden video out
+     */
+    @Test
+    public void pinnedChannelAndChannelsSectionHide() {
+        Video video = createVideo();
+        hide(MediaGroup.TYPE_SUBSCRIPTIONS, video);
+
+        assertEquals(0, createSection(MediaGroup.TYPE_CHANNEL_UPLOADS, copy(video)).getSize());
+        assertEquals(0, createPinnedChannel("UCclimbing", MediaGroup.TYPE_CHANNEL, copy(video)).getSize());
+        assertEquals(0, createPinnedChannel("UCcooking", MediaGroup.TYPE_CHANNEL_UPLOADS, copy(video)).getSize());
+    }
+
+    /**
      * E.g. a playlist page: no section to hide a video from, and the hidden ones are kept
      */
     @Test
@@ -112,6 +158,70 @@ public class VideoGroupHiddenVideosTest {
         hide(MediaGroup.TYPE_HOME, video);
 
         assertEquals(1, createPage(MediaGroup.TYPE_USER_PLAYLISTS, copy(video)).getSize());
+    }
+
+    /**
+     * The user's own lists keep a video hidden elsewhere, as SmartTube's Hide of Subscriptions left them (#126): Playlists, Watch
+     * later and a pinned playlist, by its id or opened as a channel. Nothing can be hidden from them either.
+     */
+    @Test
+    public void playlistsKeepHiddenVideos() {
+        Video video = createVideo();
+        hide(MediaGroup.TYPE_SUBSCRIPTIONS, video);
+
+        List<VideoGroup> playlists = new ArrayList<>();
+        playlists.add(createSection(MediaGroup.TYPE_USER_PLAYLISTS, copy(video)));
+        playlists.add(createSection(MediaGroup.TYPE_WATCH_LATER, copy(video)));
+        playlists.add(createPinnedPlaylist("PLclimbing", null, copy(video)));
+        playlists.add(createPinnedPlaylist(null, "VLPLcooking", copy(video)));
+
+        for (VideoGroup playlist : playlists) {
+            assertEquals(1, playlist.getSize());
+            assertFalse(playlist.isHiddenNow(playlist.get(0)));
+            assertFalse(HiddenVideosData.isSupportedSection(playlist.getHiddenVideosSection(playlist.get(0))));
+        }
+
+        assertEquals(0, createSection(MediaGroup.TYPE_SUBSCRIPTIONS, copy(video)).getSize());
+        assertEquals(0, createSection(MediaGroup.TYPE_HOME, copy(video)).getSize());
+    }
+
+    /**
+     * A pinned channel isn't a playlist: hidden there, as from the other sections
+     */
+    @Test
+    public void pinnedChannelIsNoPlaylist() {
+        Video channel = new Video();
+        channel.channelId = "UCclimbing";
+        VideoGroup pinned = VideoGroup.from(new BrowseSection("Climbing".hashCode(), "Climbing", BrowseSection.TYPE_GRID, 0, false, channel));
+
+        assertEquals("Climbing".hashCode(), pinned.getHiddenVideosSection());
+
+        Video video = createVideo();
+        hide(MediaGroup.TYPE_HOME, video);
+        pinned.add(copy(video));
+
+        assertEquals(0, pinned.getSize());
+    }
+
+    /**
+     * The player's suggestions: the playlist playing there (its videos have its id) keeps a hidden video, as on its page, and Hide
+     * isn't offered for it. The other suggestions leave it out.
+     */
+    @Test
+    public void playlistPlayingInTheSuggestionsKeepsHiddenVideos() {
+        Video video = createVideo();
+        hide(MediaGroup.TYPE_HOME, video);
+
+        Video inPlaylist = copy(video);
+        inPlaylist.playlistId = "PLclimbing";
+        VideoGroup playlistRow = createPage(MediaGroup.TYPE_SUGGESTIONS, inPlaylist);
+
+        assertEquals(1, playlistRow.getSize());
+        assertFalse(playlistRow.isHiddenNow(playlistRow.get(0)));
+        assertEquals(MediaGroup.TYPE_UNDEFINED, playlistRow.getHiddenVideosSection(playlistRow.get(0)));
+        assertEquals(MediaGroup.TYPE_SUGGESTIONS, playlistRow.getHiddenVideosSection(createVideo()));
+
+        assertEquals(0, createPage(MediaGroup.TYPE_SUGGESTIONS, copy(video)).getSize());
     }
 
     /**
@@ -166,7 +276,8 @@ public class VideoGroupHiddenVideosTest {
     }
 
     /**
-     * The rows already shown let it go (see VideoGroupObjectAdapter.removeNotInterested), whichever section they're of
+     * The rows already shown let it go when the filters are applied again (see VideoGroupObjectAdapter.refilterAll), whichever section
+     * they're of
      */
     @Test
     public void shownVideoIsRemovedOnceHidden() {
@@ -174,13 +285,13 @@ public class VideoGroupHiddenVideosTest {
         VideoGroup home = createSection(MediaGroup.TYPE_HOME, video);
         VideoGroup subscriptions = createSection(MediaGroup.TYPE_SUBSCRIPTIONS, copy(video));
 
-        assertFalse(home.isRemovedWithMenu(home.get(0)));
-        assertFalse(subscriptions.isRemovedWithMenu(subscriptions.get(0)));
+        assertFalse(home.isHiddenNow(home.get(0)));
+        assertFalse(subscriptions.isHiddenNow(subscriptions.get(0)));
 
         hide(MediaGroup.TYPE_HOME, video);
 
-        assertTrue(home.isRemovedWithMenu(home.get(0)));
-        assertTrue(subscriptions.isRemovedWithMenu(subscriptions.get(0)));
+        assertTrue(home.isHiddenNow(home.get(0)));
+        assertTrue(subscriptions.isHiddenNow(subscriptions.get(0)));
     }
 
     /**
@@ -212,7 +323,7 @@ public class VideoGroupHiddenVideosTest {
 
         assertEquals(1, row.getSize());
         assertTrue(row.get(0).belongsToHiddenVideos());
-        assertFalse(row.isRemovedWithMenu(row.get(0)));
+        assertFalse(row.isHiddenNow(row.get(0)));
     }
 
     private void hide(int sectionId, Video video) {
@@ -222,6 +333,23 @@ public class VideoGroupHiddenVideosTest {
 
     private static VideoGroup createSection(int sectionId, Video... videos) {
         VideoGroup group = VideoGroup.from(new BrowseSection(sectionId, "Section", BrowseSection.TYPE_GRID, 0));
+
+        for (Video video : videos) {
+            group.add(video);
+        }
+
+        return group;
+    }
+
+    /**
+     * A channel pinned to the sidebar, its rows or its uploads
+     */
+    private static VideoGroup createPinnedChannel(String channelId, int type, Video... videos) {
+        Video pinned = new Video();
+        pinned.channelId = channelId;
+        pinned.itemType = MediaItem.TYPE_CHANNEL;
+        VideoGroup group = VideoGroup.from(new BrowseSection(channelId.hashCode(), channelId, BrowseSection.TYPE_GRID, 0, false, pinned));
+        group.setType(type);
 
         for (Video video : videos) {
             group.add(video);
@@ -241,6 +369,24 @@ public class VideoGroupHiddenVideosTest {
 
     private static VideoGroup createPage(int type, Video... videos) {
         VideoGroup group = createPage(type);
+
+        for (Video video : videos) {
+            group.add(video);
+        }
+
+        return group;
+    }
+
+    /**
+     * A playlist pinned to the sidebar: by its id, or opened as a channel "VL" + its id
+     */
+    private static VideoGroup createPinnedPlaylist(String playlistId, String channelId, Video... videos) {
+        Video pinned = new Video();
+        pinned.playlistId = playlistId;
+        pinned.channelId = channelId;
+        pinned.itemType = MediaItem.TYPE_PLAYLIST;
+        String title = playlistId != null ? playlistId : channelId;
+        VideoGroup group = VideoGroup.from(new BrowseSection(title.hashCode(), title, BrowseSection.TYPE_GRID, 0, false, pinned));
 
         for (Video video : videos) {
             group.add(video);

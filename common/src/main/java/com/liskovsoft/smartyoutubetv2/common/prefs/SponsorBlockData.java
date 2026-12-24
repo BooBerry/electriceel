@@ -27,6 +27,10 @@ public class SponsorBlockData implements ProfileChangeListener {
     public static final int ACTION_SKIP_WITH_TOAST = 1;
     public static final int ACTION_SHOW_DIALOG = 2;
     public static final int ACTION_DO_NOTHING = 3;
+    /**
+     * Skips, then a button goes back to where the skip began, for a few seconds (see SponsorBlockController#undoableSkip)
+     */
+    public static final int ACTION_SKIP_WITH_UNDO = 4;
     static final String SPONSOR_BLOCK_DATA = "content_block_data";
     @SuppressLint("StaticFieldLeak")
     private static SponsorBlockData sInstance;
@@ -70,6 +74,7 @@ public class SponsorBlockData implements ProfileChangeListener {
         mSegmentLocalizedMapping.put(SponsorSegment.CATEGORY_PREVIEW_RECAP, R.string.content_block_preview_recap);
         mSegmentLocalizedMapping.put(SponsorSegment.CATEGORY_POI_HIGHLIGHT, R.string.content_block_highlight);
         mSegmentLocalizedMapping.put(SponsorSegment.CATEGORY_FILLER, R.string.content_block_filler);
+        mSegmentLocalizedMapping.put(SponsorSegment.CATEGORY_HOOK, R.string.content_block_hook);
     }
 
     private void initColorMapping() {
@@ -83,6 +88,7 @@ public class SponsorBlockData implements ProfileChangeListener {
         mSegmentColorMapping.put(SponsorSegment.CATEGORY_PREVIEW_RECAP, R.color.light_blue);
         mSegmentColorMapping.put(SponsorSegment.CATEGORY_POI_HIGHLIGHT, R.color.light_pink);
         mSegmentColorMapping.put(SponsorSegment.CATEGORY_FILLER, R.color.electric_violet);
+        mSegmentColorMapping.put(SponsorSegment.CATEGORY_HOOK, R.color.sponsor_hook);
     }
 
     private void initAllCategories() {
@@ -94,6 +100,7 @@ public class SponsorBlockData implements ProfileChangeListener {
         mAllCategories.add(SponsorSegment.CATEGORY_SELF_PROMO);
         mAllCategories.add(SponsorSegment.CATEGORY_MUSIC_OFF_TOPIC);
         mAllCategories.add(SponsorSegment.CATEGORY_PREVIEW_RECAP);
+        mAllCategories.add(SponsorSegment.CATEGORY_HOOK);
         mAllCategories.add(SponsorSegment.CATEGORY_POI_HIGHLIGHT);
         mAllCategories.add(SponsorSegment.CATEGORY_FILLER);
     }
@@ -110,6 +117,10 @@ public class SponsorBlockData implements ProfileChangeListener {
         return Collections.unmodifiableSet(mAllCategories);
     }
 
+    /**
+     * Of the categories this version knows only (see #getActions): a segment of another has no color here, and its seek bar markers
+     * threw (SponsorBlockController#toSeekBarSegments), which left the video's segments unskipped
+     */
     public Set<String> getEnabledCategories() {
         Set<String> enabledCategories = new HashSet<>();
 
@@ -120,6 +131,7 @@ public class SponsorBlockData implements ProfileChangeListener {
         }
 
         enabledCategories.addAll(mColorCategories);
+        enabledCategories.retainAll(mAllCategories);
 
         return Collections.unmodifiableSet(enabledCategories);
     }
@@ -168,8 +180,20 @@ public class SponsorBlockData implements ProfileChangeListener {
         }
     }
 
+    /**
+     * Of the categories this version knows: the storage sync may bring another's from a newer version, which has no name or color
+     * here, and the settings crashed showing it. Its action is kept, saved and synced back as it came.
+     */
     public Set<SegmentAction> getActions() {
-        return Collections.unmodifiableSet(mActions);
+        Set<SegmentAction> result = new LinkedHashSet<>();
+
+        for (SegmentAction action : mActions) {
+            if (mAllCategories.contains(action.segmentCategory)) {
+                result.add(action);
+            }
+        }
+
+        return Collections.unmodifiableSet(result);
     }
 
     public int getAction(String segmentCategory) {
@@ -292,7 +316,13 @@ public class SponsorBlockData implements ProfileChangeListener {
             String[] actionsArr = Helpers.splitArray(actions);
 
             for (String action : actionsArr) {
-                mActions.add(SegmentAction.from(action));
+                SegmentAction segmentAction = SegmentAction.from(action);
+
+                // Not "category,action" (e.g. a synced value edited by hand): the loop below threw on it, at the start of the app or as
+                // the sync brought it
+                if (segmentAction != null) {
+                    mActions.add(segmentAction);
+                }
             }
         }
 
@@ -301,7 +331,8 @@ public class SponsorBlockData implements ProfileChangeListener {
             if (getAction(segmentCategory) == ACTION_UNDEFINED) {
                 // Disable filler category by default
                 // This category is very extreme and is recommended to be disabled by default because of that.
-                if (SponsorSegment.CATEGORY_FILLER.equals(segmentCategory)) {
+                // Hooks and greetings too: nothing was skipped as one before, and Bolli leaves them off by default as well.
+                if (SponsorSegment.CATEGORY_FILLER.equals(segmentCategory) || SponsorSegment.CATEGORY_HOOK.equals(segmentCategory)) {
                     mActions.add(SegmentAction.from(segmentCategory, ACTION_DO_NOTHING));
                 } else {
                     mActions.add(SegmentAction.from(segmentCategory, ACTION_SKIP_WITH_TOAST));

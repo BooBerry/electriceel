@@ -5,6 +5,7 @@ import android.content.Context;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.prefs.DebuggingData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
+import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages;
 
 import org.json.JSONObject;
 import org.junit.After;
@@ -17,6 +18,11 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 
+import java.io.IOException;
+import java.net.InetAddress;
+import java.net.ServerSocket;
+import java.net.Socket;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -174,5 +180,51 @@ public class DataSubmitterTest {
 
     private static Context getContext() {
         return RuntimeEnvironment.getApplication();
+    }
+
+    /**
+     * A failed submission says why and the data server's host (see ErrorMessages#describe): "Couldn't submit the data: HTTP 503" and
+     * "SocketTimeoutException" named no server. Against a local socket, never the real server.
+     */
+    @Test
+    public void aFailedSubmissionNamesTheServer() throws Exception {
+        try (ServerSocket server = new ServerSocket(0, 1, InetAddress.getLoopbackAddress())) {
+            Thread answer = new Thread(() -> {
+                try (Socket socket = server.accept()) {
+                    // The request is read before the answer, or the client sees its connection reset
+                    socket.getInputStream().read(new byte[64 * 1024]);
+                    String body = "{\"error\":\"down for maintenance\"}";
+                    socket.getOutputStream().write(("HTTP/1.1 503 Service Unavailable\r\nContent-Type: application/json\r\nContent-Length: "
+                            + body.length() + "\r\nConnection: close\r\n\r\n" + body).getBytes(StandardCharsets.UTF_8));
+                } catch (IOException e) {
+                    // The test fails on the answer
+                }
+            });
+            answer.start();
+
+            try {
+                DataSubmitter.submit("http://127.0.0.1:" + server.getLocalPort() + "/v1/submissions", new JSONObject());
+                throw new AssertionError("a refused submission is thrown");
+            } catch (DataSubmitter.SubmitException e) {
+                assertEquals(503, e.code);
+                assertEquals("HTTP 503: down for maintenance (127.0.0.1)", ErrorMessages.describe(e));
+            }
+
+            answer.join(5_000);
+        }
+
+        int closedPort;
+
+        try (ServerSocket closed = new ServerSocket(0, 1, InetAddress.getLoopbackAddress())) {
+            closedPort = closed.getLocalPort();
+        }
+
+        try {
+            DataSubmitter.submit("http://127.0.0.1:" + closedPort + "/v1/submissions?key=secret", new JSONObject());
+            throw new AssertionError("a submission that can't connect is thrown");
+        } catch (IOException e) {
+            assertEquals("refused (127.0.0.1)", ErrorMessages.describe(e));
+            assertTrue(e.getMessage(), !e.getMessage().contains("secret"));
+        }
     }
 }

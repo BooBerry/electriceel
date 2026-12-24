@@ -132,6 +132,13 @@ public class ComplexImageCardView extends ImageCardView {
         mComplexImageView.setPreview(video);
     }
 
+    /**
+     * See ComplexImageView.setCheckVideo
+     */
+    public void setCheckVideo(Video video) {
+        mComplexImageView.setCheckVideo(video);
+    }
+
     public void setMute(boolean muted) {
         mComplexImageView.setMute(muted);
     }

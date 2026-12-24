@@ -48,6 +48,8 @@ public class SignInPresenter extends BasePresenter<SignInView> {
             mPresenter = YTSignInPresenter.instance(getContext());
         } else if (GoogleSignInPresenter.instance(getContext()).isWaiting()) {
             mPresenter = GoogleSignInPresenter.instance(getContext());
+        } else if (VRSignInPresenter.instance(getContext()).isWaiting()) {
+            mPresenter = VRSignInPresenter.instance(getContext());
         }
 
         if (mPresenter == null) {
@@ -64,7 +66,8 @@ public class SignInPresenter extends BasePresenter<SignInView> {
      * @return true when a sign-in waits and asks for a new code; false keeps the code shown (e.g. the app brought back from the launcher)
      */
     public boolean onViewRestarted() {
-        if (!YTSignInPresenter.instance(getContext()).isWaiting() && !GoogleSignInPresenter.instance(getContext()).isWaiting()) {
+        if (!YTSignInPresenter.instance(getContext()).isWaiting() && !GoogleSignInPresenter.instance(getContext()).isWaiting()
+                && !VRSignInPresenter.instance(getContext()).isWaiting()) {
             return false;
         }
 

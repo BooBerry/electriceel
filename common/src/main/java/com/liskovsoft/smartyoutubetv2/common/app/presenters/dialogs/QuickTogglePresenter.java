@@ -2,6 +2,8 @@ package com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs;
 
 import android.content.Context;
 
+import androidx.annotation.VisibleForTesting;
+
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.smartyoutubetv2.common.R;
@@ -13,12 +15,20 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.base.BasePresenter;
 import com.liskovsoft.smartyoutubetv2.common.misc.AiSListManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.OldVideoFilter;
+import com.liskovsoft.smartyoutubetv2.common.misc.ShownVideoFilter;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AiSListFilterData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.ChannelGroupFilterData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.CollaborationsData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.DurationData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.HideContentData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.HomeRowsData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.HomeRowsData.Row;
 import com.liskovsoft.smartyoutubetv2.common.prefs.OldVideosData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.OpenedVideosData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.RangeFilterData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.SectionFilterData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.StreamedData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.ViewsData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.WatchLaterData;
 import com.liskovsoft.youtubeapi.service.internal.MediaServiceData;
 
@@ -27,8 +37,9 @@ import java.util.List;
 
 /**
  * The quick toggle button on the main screen, next to the account button. It toggles the filters that have their quick toggle enabled:
- * Hide videos older than (Content Filtering | Hide content), the Shorts options (Content Filtering | Hide content | Shorts),
- * and the hiding of Watch later, AiSList, Streamed or Live and Collaborations (Content Filtering | Hide or mark content, AiSList).
+ * Hide videos older than, by duration and by view count (Content Filtering | Hide content), the Shorts and the watched options
+ * (Content Filtering | Hide content | Shorts, Watched), and the hiding of Watch later, AI videos, Streamed or Live and Collaborations
+ * (Content Filtering | Hide or mark content, AI filtering). The AI one is for AiSList's lists and YouTube's AI label together.
  * With one enabled, the button toggles it. With more, it opens a panel with a switch for each.
  */
 public class QuickTogglePresenter extends BasePresenter<Void> {
@@ -38,8 +49,12 @@ public class QuickTogglePresenter extends BasePresenter<Void> {
     public static final int TOGGLE_AI = 3;
     public static final int TOGGLE_STREAMED = 4;
     public static final int TOGGLE_COLLABORATIONS = 5;
+    public static final int TOGGLE_WATCHED = 6;
+    public static final int TOGGLE_DURATION = 7;
+    public static final int TOGGLE_VIEWS = 8;
     // In the order of the panel
-    private static final int[] TOGGLES = {TOGGLE_OLD_VIDEOS, TOGGLE_SHORTS, TOGGLE_WATCH_LATER, TOGGLE_AI, TOGGLE_STREAMED, TOGGLE_COLLABORATIONS};
+    private static final int[] TOGGLES = {TOGGLE_OLD_VIDEOS, TOGGLE_DURATION, TOGGLE_VIEWS, TOGGLE_SHORTS, TOGGLE_WATCHED, TOGGLE_WATCH_LATER,
+            TOGGLE_AI, TOGGLE_STREAMED, TOGGLE_COLLABORATIONS};
 
     private QuickTogglePresenter(Context context) {
         super(context);
@@ -50,15 +65,21 @@ public class QuickTogglePresenter extends BasePresenter<Void> {
     }
 
     /**
-     * The quick toggle of the filter is enabled. The hiding of Hide or mark content and AiSList also has to be set to hide:
-     * the toggle would change nothing otherwise.
+     * The quick toggle of the filter is enabled. The hiding of Hide or mark content and AI filtering also has to be set to hide, and
+     * a watched option, a duration or a view count has to be on: the toggle would change nothing otherwise.
      */
     public boolean isToggleEnabled(int toggle) {
         switch (toggle) {
             case TOGGLE_OLD_VIDEOS:
                 return OldVideosData.instance(getContext()).isQuickToggleEnabled();
+            case TOGGLE_DURATION:
+            case TOGGLE_VIEWS:
+                RangeFilterData rangeData = getRangeData(toggle);
+                return rangeData.isQuickToggleEnabled() && rangeData.isSet();
             case TOGGLE_SHORTS:
                 return MediaServiceData.instance().isShortsQuickToggleEnabled();
+            case TOGGLE_WATCHED:
+                return MediaServiceData.instance().isWatchedQuickToggleEnabled() && isWatchedHidden();
             case TOGGLE_AI:
                 AiSListFilterData aiData = AiSListFilterData.instance(getContext());
                 return aiData.isQuickToggleEnabled() && aiData.isSetToHide();
@@ -91,8 +112,13 @@ public class QuickTogglePresenter extends BasePresenter<Void> {
         switch (toggle) {
             case TOGGLE_OLD_VIDEOS:
                 return OldVideosData.instance(getContext()).isEnabled();
+            case TOGGLE_DURATION:
+            case TOGGLE_VIEWS:
+                return getRangeData(toggle).isQuickToggleHiding();
             case TOGGLE_SHORTS:
                 return MediaServiceData.instance().isShortsQuickToggleHiding();
+            case TOGGLE_WATCHED:
+                return MediaServiceData.instance().isWatchedQuickToggleHiding();
             case TOGGLE_AI:
                 return AiSListFilterData.instance(getContext()).isQuickToggleHiding();
             default:
@@ -105,8 +131,15 @@ public class QuickTogglePresenter extends BasePresenter<Void> {
             case TOGGLE_OLD_VIDEOS:
                 OldVideosData.instance(getContext()).setEnabled(hide);
                 break;
+            case TOGGLE_DURATION:
+            case TOGGLE_VIEWS:
+                getRangeData(toggle).setQuickToggleHiding(hide);
+                break;
             case TOGGLE_SHORTS:
                 HideContentData.instance(getContext()).setShortsQuickToggleHiding(hide);
+                break;
+            case TOGGLE_WATCHED:
+                HideContentData.instance(getContext()).setWatchedQuickToggleHiding(hide);
                 break;
             case TOGGLE_AI:
                 AiSListFilterData.instance(getContext()).setQuickToggleHiding(hide);
@@ -129,7 +162,7 @@ public class QuickTogglePresenter extends BasePresenter<Void> {
             int toggle = toggles.get(0);
             setHiding(toggle, !isHiding(toggle));
             MessageHelpers.showMessage(getContext(), getState(toggle));
-            refreshSection(toggles);
+            applyToSection(toggles);
         }
     }
 
@@ -146,8 +179,14 @@ public class QuickTogglePresenter extends BasePresenter<Void> {
                 return isHiding ?
                         getContext().getString(R.string.hide_old_videos_on, OldVideoFilter.getPeriodTitle(getContext(), data.getPeriodMonths())) :
                         getContext().getString(R.string.hide_old_videos_off);
+            case TOGGLE_DURATION:
+                return getContext().getString(isHiding ? R.string.hide_videos_by_duration_on : R.string.hide_videos_by_duration_off);
+            case TOGGLE_VIEWS:
+                return getContext().getString(isHiding ? R.string.hide_videos_by_views_on : R.string.hide_videos_by_views_off);
             case TOGGLE_SHORTS:
                 return getContext().getString(isHiding ? R.string.hide_shorts_on : R.string.hide_shorts_off);
+            case TOGGLE_WATCHED:
+                return getContext().getString(isHiding ? R.string.quick_toggle_watched_on : R.string.quick_toggle_watched_off);
             case TOGGLE_WATCH_LATER:
                 return getContext().getString(isHiding ? R.string.quick_toggle_watch_later_on : R.string.quick_toggle_watch_later_off);
             case TOGGLE_AI:
@@ -164,8 +203,14 @@ public class QuickTogglePresenter extends BasePresenter<Void> {
             case TOGGLE_OLD_VIDEOS:
                 return getContext().getString(R.string.hide_old_videos_period,
                         OldVideoFilter.getPeriodTitle(getContext(), OldVideosData.instance(getContext()).getPeriodMonths()));
+            case TOGGLE_DURATION:
+                return getContext().getString(R.string.hide_videos_by_duration);
+            case TOGGLE_VIEWS:
+                return getContext().getString(R.string.hide_videos_by_views);
             case TOGGLE_SHORTS:
                 return getContext().getString(R.string.enable_hide_shorts_options);
+            case TOGGLE_WATCHED:
+                return getContext().getString(R.string.quick_toggle_watched);
             case TOGGLE_WATCH_LATER:
                 return getContext().getString(R.string.quick_toggle_watch_later);
             case TOGGLE_AI:
@@ -190,7 +235,7 @@ public class QuickTogglePresenter extends BasePresenter<Void> {
     }
 
     /**
-     * A switch per filter. The section is reloaded when the panel closes, if a switch of it has changed.
+     * A switch per filter. The cards follow when the panel closes, if a switch of the section has changed (see applyToSection).
      */
     private void showToggles(List<Integer> toggles) {
         AppDialogPresenter presenter = AppDialogPresenter.instance(getContext());
@@ -214,14 +259,15 @@ public class QuickTogglePresenter extends BasePresenter<Void> {
                 }
             }
 
-            refreshSection(changed);
+            applyToSection(changed);
         });
     }
 
     /**
-     * Reloads the section if a filter that has changed applies to it. Keeps the focus on the button, so it can be pressed again.
+     * Applies the filters again to the cards shown, without a reload, if a filter that has changed applies to the section
+     * (see ShownVideoFilter). The other screens follow when they're back. Keeps the focus on the button, so it can be pressed again.
      */
-    private void refreshSection(List<Integer> changed) {
+    private void applyToSection(List<Integer> changed) {
         BrowsePresenter presenter = BrowsePresenter.instance(getContext());
         BrowseSection section = presenter.getCurrentSection();
 
@@ -231,29 +277,86 @@ public class QuickTogglePresenter extends BasePresenter<Void> {
 
         for (int toggle : changed) {
             if (appliesTo(toggle, section)) {
-                presenter.refresh(false);
+                presenter.onFiltersApplied(ShownVideoFilter.apply(getContext()));
                 return;
             }
         }
     }
 
     /**
-     * The filter of the toggle changes what the section shows
+     * The filter of the toggle changes what the section shows. In Home, also by a row added to it that goes by the section it comes
+     * from (see VideoGroup.getFilterSectionId): the Subscriptions row, the rows of the subscription groups.
      */
-    private boolean appliesTo(int toggle, BrowseSection section) {
+    @VisibleForTesting
+    boolean appliesTo(int toggle, BrowseSection section) {
         int sectionId = section.getId();
+        int aiSListSection = VideoGroup.getAiSListSection(sectionId, section, null);
 
+        if (appliesTo(toggle, sectionId, VideoGroup.getFilterSectionId(section, aiSListSection), aiSListSection)) {
+            return true;
+        }
+
+        if (sectionId != MediaGroup.TYPE_HOME) {
+            return false;
+        }
+
+        for (Row row : HomeRowsData.instance(getContext()).getRows()) {
+            if (row.type == Row.TYPE_SUBSCRIPTIONS && appliesTo(toggle, MediaGroup.TYPE_SUBSCRIPTIONS, MediaGroup.TYPE_SUBSCRIPTIONS,
+                    AiSListFilterData.SECTION_SUBSCRIPTIONS)) {
+                return true;
+            }
+
+            if (row.type == Row.TYPE_CHANNEL_GROUP && appliesTo(toggle, MediaGroup.TYPE_UNDEFINED, SectionFilterData.SECTION_CHANNEL_GROUPS,
+                    AiSListFilterData.SECTION_CHANNEL_GROUPS)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * @param groupType the type of the feed (MediaGroup.TYPE_*)
+     * @param filterSectionId the section the filters know the feed by (see VideoGroup.getFilterSectionId), the subscription groups as one
+     * @param aiSListSection the section AiSList knows the feed by (see VideoGroup.getAiSListSection)
+     */
+    private boolean appliesTo(int toggle, int groupType, int filterSectionId, int aiSListSection) {
         switch (toggle) {
             case TOGGLE_OLD_VIDEOS:
-                return OldVideosData.instance(getContext()).isSectionEnabled(sectionId);
+                return OldVideosData.instance(getContext()).isSectionEnabled(filterSectionId);
+            case TOGGLE_DURATION:
+            case TOGGLE_VIEWS:
+                return getRangeData(toggle).isSectionEnabled(filterSectionId);
             case TOGGLE_SHORTS:
-                return isShortsSection(sectionId);
+                return isShortsSection(groupType);
+            case TOGGLE_WATCHED:
+                return VideoGroup.isOpenedVideoSection(aiSListSection, groupType);
             case TOGGLE_AI:
-                return AiSListManager.instance(getContext()).isSetToHide(AiSListManager.getSection(sectionId, true));
+                return AiSListManager.instance(getContext()).isSetToHide(aiSListSection);
             default:
-                // The sections of the subscription groups are one (see SectionFilterData.SECTION_CHANNEL_GROUPS)
-                return getFilterData(toggle).isSetToHide(VideoGroup.getFilterSectionId(section, -1));
+                return getFilterData(toggle).isSetToHide(filterSectionId);
         }
+    }
+
+    /**
+     * A watched option the quick toggle turns off and on is on: Home, Shorts, Subscriptions, the subscription groups or the opened
+     * videos. Not Notifications: the notifications it removes on YouTube can't be brought back.
+     */
+    private boolean isWatchedHidden() {
+        MediaServiceData data = MediaServiceData.instance();
+
+        return data.isContentHiddenInSettings(MediaServiceData.CONTENT_WATCHED_HOME)
+                || data.isContentHiddenInSettings(MediaServiceData.CONTENT_WATCHED_SHORTS)
+                || data.isContentHiddenInSettings(MediaServiceData.CONTENT_WATCHED_SUBSCRIPTIONS)
+                || ChannelGroupFilterData.instance(getContext()).isWatchedHidden()
+                || OpenedVideosData.instance(getContext()).isHidden();
+    }
+
+    /**
+     * The filter of the duration or the views toggle (TOGGLE_DURATION, TOGGLE_VIEWS)
+     */
+    private RangeFilterData getRangeData(int toggle) {
+        return toggle == TOGGLE_DURATION ? DurationData.instance(getContext()) : ViewsData.instance(getContext());
     }
 
     /**

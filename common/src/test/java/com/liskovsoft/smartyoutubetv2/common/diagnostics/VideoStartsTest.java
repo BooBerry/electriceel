@@ -1,5 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.common.diagnostics;
 
+import com.google.android.exoplayer2.C;
 import com.liskovsoft.youtubeapi.videoinfo.V2.WarmUps;
 
 import org.json.JSONObject;
@@ -34,11 +35,16 @@ public class VideoStartsTest {
     @Before
     public void setUp() {
         mFixture = new VideoStartFixture();
+        // Of a test before: its renderers' readiness (see RendererWaits#describeReadyOrder) and its process's start (see
+        // VideoStarts#addAppStartParts) aren't this one's
+        RendererWaits.onPrepare();
+        BackgroundWork.resetForTesting();
     }
 
     @After
     public void tearDown() {
         VideoStarts.resetForTesting();
+        BackgroundWork.resetForTesting();
     }
 
     /**
@@ -106,6 +112,60 @@ public class VideoStartsTest {
         assertEquals(VideoStart.Category.BUFFER, find(start, VideoStarts.STAGE_MORE_AUDIO_CHUNKS).getCategory());
         // The first of each is its own row, as before
         assertStage(find(start, VideoStarts.STAGE_FIRST_AUDIO_CHUNK), VideoStarts.STAGE_FIRST_AUDIO_CHUNK, "160 KB", 1, 400, 560);
+    }
+
+    /**
+     * 1K88X8R9 #1: a live seek's audio began 4.9 s past its target and the picture stood 4.6 s. Each track's first segment says where in
+     * the media it begins, the one still loading too; not known, nothing is said. Not SABR's: its times are guesses when asked for.
+     */
+    @Test
+    public void eachFirstSegmentSaysWhereInTheMediaItBegins() {
+        mFixture.at(0);
+        VideoStarts.start(VIDEO_ID, VideoStart.TRIGGER_OPEN);
+        VideoStarts.onFetch(VIDEO_ID);
+        mFixture.at(250);
+        VideoStarts.onFormats(VIDEO_ID, "TV");
+        VideoStarts.onProtocol(PlayerFailure.PROTOCOL_DASH);
+        VideoStarts.onPrepare();
+        VideoStarts.onLoadStarted(false, false, true, T0 + 400, 32_825_000);
+        VideoStarts.onLoad(false, false, true, T0 + 400, T0 + 560, 82_000, 32_825_000);
+        VideoStarts.onLoadStarted(false, true, false, T0 + 590, 32_820_000);
+        mFixture.at(2_500);
+        VideoStarts.abandon(VideoStart.OUTCOME_LEFT);
+
+        VideoStart start = last();
+
+        assertStage(find(start, VideoStarts.STAGE_FIRST_AUDIO_CHUNK), VideoStarts.STAGE_FIRST_AUDIO_CHUNK, "82 KB, from 9:07:05.0", 1, 400,
+                560);
+        assertStage(find(start, VideoStarts.STAGE_FIRST_VIDEO_CHUNK), VideoStarts.STAGE_FIRST_VIDEO_CHUNK,
+                "still loading, from 9:07:00.0", 1, 590, 2_500);
+    }
+
+    /**
+     * A SABR start: its chunks' times are guesses (a video's first is 0:00 whatever the position), left out; the segment's start its media
+     * header said is told
+     */
+    @Test
+    public void aSabrFirstSegmentSaysWhereItsMediaHeaderSaidItBegins() {
+        mFixture.at(0);
+        VideoStarts.start(VIDEO_ID, VideoStart.TRIGGER_OPEN);
+        VideoStarts.onFetch(VIDEO_ID);
+        mFixture.at(250);
+        VideoStarts.onFormats(VIDEO_ID, "TV");
+        VideoStarts.onProtocol(PlayerFailure.PROTOCOL_SABR);
+        VideoStarts.onPrepare();
+        VideoStarts.onLoadStarted(false, false, true, T0 + 400, 0);
+        VideoStarts.onLoad(false, false, true, T0 + 400, T0 + 560, 160_000, 0, false);
+        VideoStarts.onLoadStarted(false, true, false, T0 + 590, 0);
+        VideoStarts.onLoad(false, true, false, T0 + 590, T0 + 900, 2_900_000, 650_000, true);
+        mFixture.at(2_500);
+        VideoStarts.abandon(VideoStart.OUTCOME_LEFT);
+
+        VideoStart start = last();
+
+        assertStage(find(start, VideoStarts.STAGE_FIRST_AUDIO_CHUNK), VideoStarts.STAGE_FIRST_AUDIO_CHUNK, "160 KB", 1, 400, 560);
+        assertStage(find(start, VideoStarts.STAGE_FIRST_VIDEO_CHUNK), VideoStarts.STAGE_FIRST_VIDEO_CHUNK, "2.9 MB, from 10:50.0", 1, 590,
+                900);
     }
 
     /**
@@ -271,6 +331,51 @@ public class VideoStartsTest {
     }
 
     /**
+     * KR3PR5X5 #1: sent to 22:18, it played from 22:10.4, its audio from before the position. Its start says so.
+     */
+    @Test
+    public void aStartThatPlaysFromElsewhereThanItsSeekSaysSo() {
+        mFixture.at(0);
+        VideoStarts.start(VIDEO_ID, VideoStart.TRIGGER_OPEN);
+        VideoStarts.onFetch(VIDEO_ID);
+        mFixture.at(280);
+        VideoStarts.onFormats(VIDEO_ID, "TV");
+        VideoStarts.onPrepare();
+        mFixture.at(296);
+        VideoStarts.onSeek(1_338_000);
+        mFixture.at(825);
+        VideoStarts.onFirstFrame(new VideoStarts.FirstFrame(1_337_500, null, -1, 0, -1));
+        mFixture.at(2_323);
+        VideoStarts.onPlaying(true, 1_330_400);
+
+        VideoStart.Stage moved = last().stages.stream()
+                .filter(stage -> VideoStarts.STAGE_POSITION_MOVED.equals(stage.name)).findFirst().orElse(null);
+
+        assertStage(moved, VideoStarts.STAGE_POSITION_MOVED, "played from 22:10.4, 7.6 s before the seek's 22:18.0", 1, 2_323, 2_323);
+        assertEquals(VideoStart.Category.MARK, moved.getCategory());
+    }
+
+    /**
+     * Played where its seek sent it, or near: no row
+     */
+    @Test
+    public void aStartThatPlaysWhereItsSeekSentItHasNoMovedRow() {
+        mFixture.at(0);
+        VideoStarts.start(VIDEO_ID, VideoStart.TRIGGER_OPEN);
+        VideoStarts.onFetch(VIDEO_ID);
+        mFixture.at(280);
+        VideoStarts.onFormats(VIDEO_ID, "TV");
+        VideoStarts.onPrepare();
+        mFixture.at(296);
+        VideoStarts.onSeek(1_338_000);
+        mFixture.at(825);
+        VideoStarts.onFirstFrame(new VideoStarts.FirstFrame(1_337_500, null, -1, 0, -1));
+        VideoStarts.onPlaying(true, 1_337_600);
+
+        assertEquals(0, last().stages.stream().filter(stage -> VideoStarts.STAGE_POSITION_MOVED.equals(stage.name)).count());
+    }
+
+    /**
      * A user scrubbing while it starts: the first seeks only
      */
     @Test
@@ -379,10 +484,12 @@ public class VideoStartsTest {
 
         VideoStarts.onLoadStarted(false, false, true, T0 + 300);
         VideoStarts.onLoad(false, false, true, T0 + 300, T0 + 500, 145_000);
+        // The video's init asked MIN_STUCK_LOAD_MS ago: it hangs, not just asked
+        mFixture.at(VideoStarts.MIN_STUCK_LOAD_MS);
         assertTrue(VideoStarts.isOneTrackStuck());
 
         // Prepared again (e.g. reloaded): nothing loading
-        mFixture.at(1_000);
+        mFixture.at(VideoStarts.MIN_STUCK_LOAD_MS + 1_000);
         VideoStarts.onPrepare();
         assertFalse(VideoStarts.isOneTrackStuck());
     }
@@ -398,6 +505,27 @@ public class VideoStartsTest {
         VideoStarts.onLoadStarted(false, true, false, T0 + 300);
         VideoStarts.onLoad(false, true, false, T0 + 300, T0 + 500, 900_000);
         VideoStarts.onLoadStarted(true, false, true, T0);
+        mFixture.at(VideoStarts.MIN_STUCK_LOAD_MS);
+
+        assertTrue(VideoStarts.isOneTrackStuck());
+    }
+
+    /**
+     * V6Q9HA5D #3: the video's first chunk came, the audio's init ended in 37 ms with no init segment in it (under 500 bytes of the
+     * answer's other parts: the server asked it to wait): asked again, it hasn't loaded
+     */
+    @Test
+    public void anInitThatLoadedNothingIsntLoaded() {
+        VideoStarts.onPrepare();
+        VideoStarts.onLoadStarted(true, true, false, T0);
+        VideoStarts.onLoad(true, true, false, T0, T0 + 100, 2_000);
+        VideoStarts.onLoadStarted(false, true, false, T0 + 100);
+        VideoStarts.onLoad(false, true, false, T0 + 100, T0 + 400, 2_200_000);
+        VideoStarts.onLoadStarted(true, false, true, T0);
+        VideoStarts.onLoad(true, false, true, T0, T0 + 37, 185);
+        VideoStarts.onLoadStarted(true, false, true, T0 + 37);
+        // Of its first ask (T0): asked again, it keeps that time
+        mFixture.at(VideoStarts.MIN_STUCK_LOAD_MS);
 
         assertTrue(VideoStarts.isOneTrackStuck());
     }
@@ -482,7 +610,7 @@ public class VideoStartsTest {
         mFixture.slowStart();
 
         VideoStarts.onFrames(new PlaybackHealth.StartFrames(VIDEO_ID, 10_000, 250, 9, 0, 0,
-                new PlaybackHealth.StartAudioClock(2, 0, 1, 1, 480)));
+                new PlaybackHealth.StartAudioClock(2, 0, 1, 1, 480, 0)));
 
         JSONObject result = frames.get(0);
         assertEquals(2, result.optInt("audioTimestampState"));
@@ -924,6 +1052,35 @@ public class VideoStartsTest {
     }
 
     /**
+     * CQ4YADYT #1: an engine restart took 5.2 s, and nothing told what took it. Its release and the next player's build are told apart.
+     */
+    @Test
+    public void anEngineRestartTellsItsReleaseAndBuildApart() {
+        VideoStarts.start(VIDEO_ID, VideoStart.TRIGGER_OPEN);
+        mFixture.at(100);
+        VideoStarts.onEngineReleased();
+        mFixture.at(3_900);
+        VideoStarts.onEngineReleaseEnded();
+        mFixture.at(5_300);
+        VideoStarts.onEngineInitialized();
+        mFixture.at(5_400);
+        VideoStarts.abandon(VideoStart.OUTCOME_LEFT);
+
+        VideoStart start = last();
+        int restart = -1;
+
+        for (int i = 0; i < start.stages.size(); i++) {
+            if ("engine restart".equals(start.stages.get(i).name)) {
+                restart = i;
+            }
+        }
+
+        assertStage(start.stages.get(restart), "engine restart", null, 0, 100, 5_300);
+        assertStage(start.stages.get(restart + 1), "release", null, 1, 100, 3_900);
+        assertStage(start.stages.get(restart + 2), "build", null, 1, 3_900, 5_300);
+    }
+
+    /**
      * Not playing in time, even when nothing happens any more (a request hangs): late at 15 s, given up and recorded a minute in
      */
     @Test
@@ -1277,6 +1434,31 @@ public class VideoStartsTest {
         assertStage(start.stages.get(0), "app start", null, 0, 0, 6000);
     }
 
+    /**
+     * PEXQ65WF 12-18T20:10:06: 14.2 s of "app start" before the video was asked for, and nothing said where. Its parts: before the
+     * Application's onCreate, to the process's first component (which), and from it to the video's start.
+     */
+    @Test
+    public void aColdStartsAppStartSaysWhereItWent() {
+        // The process started at 4000: 6 s before
+        BackgroundWork.sProcessStart = () -> 4_000;
+        BackgroundWork.sClock = () -> 5_200;
+        BackgroundWork.onApplicationCreated();
+        BackgroundWork.sClock = () -> 8_500;
+        BackgroundWork.onComponent("activity SplashActivity");
+        VideoStarts.start(VIDEO_ID, VideoStart.TRIGGER_COLD_INTENT);
+        VideoStarts.onEngineWait(VIDEO_ID);
+        VideoStarts.onFetch(VIDEO_ID);
+        playOn(1000);
+
+        VideoStart start = last();
+        assertStage(start.stages.get(0), "app start", "started by activity SplashActivity", 0, 0, 6000);
+        assertStage(find(start, VideoStarts.STAGE_BEFORE_APPLICATION), VideoStarts.STAGE_BEFORE_APPLICATION, null, 1, 0, 1200);
+        assertStage(find(start, VideoStarts.STAGE_FIRST_COMPONENT), VideoStarts.STAGE_FIRST_COMPONENT, "activity SplashActivity", 1, 1200,
+                4500);
+        assertStage(find(start, VideoStarts.STAGE_TO_VIDEO), VideoStarts.STAGE_TO_VIDEO, null, 1, 4500, 6000);
+    }
+
     @Test
     public void aLinkProcessedLongAfterTheProcessStartedIsTimedFromItself() {
         mFixture.at(VideoStarts.MAX_COLD_START_MS);
@@ -1287,6 +1469,78 @@ public class VideoStartsTest {
         assertEquals(VideoStart.TRIGGER_INTENT, last().trigger);
         assertEquals(2000, last().totalMs);
         assertEquals("formats", last().stages.get(0).name);
+    }
+
+    /**
+     * N888ND4C: a reload sat 21.9 s in the queue with "pool 1 of 1 busy, 0 queued, 0 now, still going", nothing told for what. The fetch
+     * runs on a thread of its own: a long queue says when it began there, and of one still going, where that thread waits.
+     */
+    @Test
+    public void aLongQueueStillGoingSaysWhereTheFetchsThreadWaits() throws Exception {
+        VideoStarts.start(VIDEO_ID, VideoStart.TRIGGER_OPEN);
+        mFixture.at(4);
+        VideoStarts.onFetch(VIDEO_ID);
+        mFixture.at(25);
+        Object lock = new Object();
+        Thread fetch;
+
+        synchronized (lock) {
+            fetch = new Thread(() -> {
+                VideoStarts.onFetchRunning(VIDEO_ID);
+                waitFor(lock);
+            });
+            fetch.start();
+
+            for (int i = 0; i < 500 && fetch.getState() != Thread.State.BLOCKED; i++) {
+                Thread.sleep(10);
+            }
+
+            mFixture.at(5000);
+            VideoStarts.abandon(VideoStart.OUTCOME_LEFT);
+        }
+
+        fetch.join(5_000);
+        VideoStart.Stage queue = find(last(), "queue");
+        assertTrue(queue.detail, queue.detail.contains("on its thread at 21 ms, BLOCKED in VideoStartsTest.waitFor < VideoStartsTest."));
+        assertTrue(queue.detail, queue.detail.endsWith(", " + VideoStarts.DETAIL_GOING));
+    }
+
+    /**
+     * Waits for its thread: says so. Ended: when its thread began.
+     */
+    @Test
+    public void aLongQueueSaysWhetherTheFetchWaitedForItsThread() {
+        VideoStarts.start(VIDEO_ID, VideoStart.TRIGGER_OPEN);
+        mFixture.at(4);
+        VideoStarts.onFetch(VIDEO_ID);
+        mFixture.at(5000);
+        VideoStarts.abandon(VideoStart.OUTCOME_LEFT);
+
+        String going = find(last(), "queue").detail;
+        assertTrue(going, going.endsWith("no thread yet, " + VideoStarts.DETAIL_GOING));
+
+        mFixture.at(6000);
+        VideoStarts.start(VIDEO_ID, VideoStart.TRIGGER_OPEN);
+        mFixture.at(6004);
+        VideoStarts.onFetch(VIDEO_ID);
+        mFixture.at(6030);
+        VideoStarts.onFetchRunning(VIDEO_ID);
+        mFixture.fetchStages = stages(stage("fetch", null, 0, 6900, 7000), stage("TV attempt", "ok", 1, 6900, 7000));
+        mFixture.at(7000);
+        VideoStarts.onFormats(VIDEO_ID, "TV");
+        VideoStarts.onPrepare();
+        mFixture.at(7500);
+        VideoStarts.onFirstFrame();
+        VideoStarts.onPlaying(true);
+
+        String ended = find(last(), "queue").detail;
+        assertTrue(ended, ended.endsWith("on its thread at 26 ms"));
+    }
+
+    private static void waitFor(Object lock) {
+        synchronized (lock) {
+            lock.notifyAll();
+        }
     }
 
     /**
@@ -1501,6 +1755,148 @@ public class VideoStartsTest {
     }
 
     /**
+     * FBBFGHVH: three "to 3840x2160@59.94" switches of 1.65-1.81 s, from what not said. It names the mode it left.
+     */
+    @Test
+    public void aModeSwitchNamesTheModeItLeft() {
+        start(VIDEO_ID);
+        mFixture.at(200);
+        VideoStarts.onModeSwitchStart();
+        VideoStarts.onModeSwitchRequested("3840x2160@59.94", "3840x2160@60.00");
+        mFixture.at(1_900);
+        VideoStarts.onModeSwitchEnd(VideoStarts.MODE_SWITCH_TIMED_OUT);
+        playOn(2_000);
+
+        assertEquals("from 3840x2160@60.00, to 3840x2160@59.94, timed out", find(last(), VideoStarts.STAGE_MODE_SWITCH).detail);
+    }
+
+    /**
+     * 6Z4EERJW: ~27 s not ready after a scrub, no stall, and nothing said whether it was paused. The user's pause and play are moments.
+     */
+    @Test
+    public void aPauseAndAPlayWhileItStartsAreRows() {
+        start(VIDEO_ID);
+        VideoStarts.onPlayerState(false, true);
+        mFixture.at(1_000);
+        VideoStarts.onPlayerState(false, false);
+        mFixture.at(4_000);
+        VideoStarts.onPlayerState(false, true);
+        playOn(5_000);
+
+        VideoStart.Stage pause = find(last(), VideoStarts.STAGE_PAUSE);
+        VideoStart.Stage play = find(last(), VideoStarts.STAGE_PLAY);
+        assertEquals("not ready", pause.detail);
+        assertEquals(VideoStart.Category.MARK, pause.getCategory());
+        assertEquals("not ready", play.detail);
+    }
+
+    /**
+     * RSYE1W4J 11:52: a premiere opened an hour before it began read "ended". One whose start time is after now is yet to start.
+     */
+    @Test
+    public void aStreamWhoseStartIsAheadIsUpcoming() {
+        // 2026-12-21T07:00:00Z
+        long startMs = 1_797_836_400_000L;
+
+        assertTrue(VideoStarts.isUpcoming("2026-12-21T07:00:00+00:00", startMs - 60_000));
+        assertTrue(VideoStarts.isUpcoming("2026-12-21T08:00:00+01:00", startMs - 60_000));
+        assertTrue(VideoStarts.isUpcoming("2026-12-21T07:00:00Z", startMs - 60_000));
+        assertFalse(VideoStarts.isUpcoming("2026-12-21T07:00:00+00:00", startMs + 60_000));
+        assertFalse(VideoStarts.isUpcoming(null, startMs));
+        assertFalse(VideoStarts.isUpcoming("yesterday", startMs));
+    }
+
+    /**
+     * KZQW70NM: nothing said whether a DVR start's formats were still a live stream's. Of a stream that was live, its formats say.
+     */
+    @Test
+    public void theFormatsOfALiveStreamSayWhetherItsLive() {
+        assertEquals("live", VideoStarts.describeLiveState(true, true, true));
+        assertEquals("ended", VideoStarts.describeLiveState(false, true, false));
+        assertEquals("ended", VideoStarts.describeLiveState(false, false, true));
+        assertNull(VideoStarts.describeLiveState(false, false, false));
+
+        mFixture.at(0);
+        VideoStarts.start(VIDEO_ID, VideoStart.TRIGGER_OPEN);
+        VideoStarts.onFetch(VIDEO_ID);
+        VideoStarts.onFormats(VIDEO_ID, "TV_SAMSUNG");
+        VideoStarts.onLiveState(VIDEO_ID, "ended");
+        VideoStarts.onClientReason(VIDEO_ID, "after TV http_403");
+        finish();
+
+        assertEquals("ended", find(last(), VideoStarts.STAGE_LIVE_STATE).detail);
+        assertEquals("after TV http_403", find(last(), VideoStarts.STAGE_CLIENT_REASON).detail);
+    }
+
+    /**
+     * PTVE2AZS: four starts of one live stream played from 11.9 s past the position asked, 4.0 s before its end, and nothing said
+     * whether its DVR was off or what latency it's made for. A live stream's formats say both.
+     */
+    @Test
+    public void theFormatsOfALiveStreamSayItsDvrAndItsLatencyClass() {
+        assertEquals("live, latency normal",
+                VideoStarts.describeLiveState(liveFormats(true, false, "MDE_STREAM_OPTIMIZATIONS_RENDERER_LATENCY_NORMAL"), true));
+        assertEquals("live, DVR off, latency ultra low",
+                VideoStarts.describeLiveState(liveFormats(true, true, "MDE_STREAM_OPTIMIZATIONS_RENDERER_LATENCY_ULTRA_LOW"), true));
+        assertEquals("live, DVR off", VideoStarts.describeLiveState(liveFormats(true, true, null), false));
+        // The answer says neither: as before
+        assertEquals("live", VideoStarts.describeLiveState(liveFormats(true, false, null), true));
+        // Not live: nothing of a live stream's to say
+        assertEquals("ended", VideoStarts.describeLiveState(liveFormats(false, true, "MDE_STREAM_OPTIMIZATIONS_RENDERER_LATENCY_LOW"), true));
+        assertNull(VideoStarts.describeLiveState(liveFormats(false, false, null), false));
+
+        assertEquals("low", VideoStarts.describeLatencyClass("MDE_STREAM_OPTIMIZATIONS_RENDERER_LATENCY_LOW"));
+        assertEquals("some other class", VideoStarts.describeLatencyClass("SOME_OTHER_CLASS"));
+        assertNull(VideoStarts.describeLatencyClass(null));
+        assertNull(VideoStarts.describeLatencyClass(""));
+    }
+
+    /**
+     * Formats that answer only what a live state is told from
+     *
+     * @param isLive they're a live stream's; not live, they're of a stream that was when its DVR is said off
+     */
+    private static com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo liveFormats(boolean isLive, boolean isDvrOff,
+                                                                                               String latencyClass) {
+        Class<?> type = com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo.class;
+
+        return (com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo) java.lang.reflect.Proxy.newProxyInstance(
+                type.getClassLoader(), new Class<?>[]{type}, (proxy, method, args) -> {
+                    switch (method.getName()) {
+                        case "isLive":
+                            return isLive;
+                        case "isLiveContent":
+                            return isLive || isDvrOff;
+                        case "isLiveDvrDisabled":
+                            return isLive && isDvrOff;
+                        case "getLiveLatencyClass":
+                            return latencyClass;
+                        // Not known: an ended stream isn't taken for one yet to start (see VideoStarts#isUpcoming)
+                        case "getStartTimestamp":
+                            return null;
+                        default:
+                            throw new UnsupportedOperationException(method.getName());
+                    }
+                });
+    }
+
+    /**
+     * 0X2AC3EJ: a start capped by a lowering for the line's speed read as a lower format with no reason. It says so.
+     */
+    @Test
+    public void aStartCappedForTheLineSaysSo() {
+        mFixture.at(0);
+        VideoStarts.start(VIDEO_ID, VideoStart.TRIGGER_OPEN);
+        VideoStarts.onLineCap(VIDEO_ID, "720p30 vp9, lowered 3 min ago");
+        VideoStarts.onLineCap("anotherOne1", "1080p30 vp9, lowered 1 min ago");
+        VideoStarts.onFetch(VIDEO_ID);
+        VideoStarts.onFormats(VIDEO_ID, "TV");
+        finish();
+
+        assertEquals("720p30 vp9, lowered 3 min ago", find(last(), VideoStarts.STAGE_LINE_CAP).detail);
+    }
+
+    /**
      * A start's seek names the app's code that made it, past the methods that pass it on (0J159Z0Z: the freezes were the resumes with
      * one seek, what made the second one in the others wasn't known)
      */
@@ -1606,6 +2002,9 @@ public class VideoStartsTest {
     public void aLoadCancelledWhileItStartsIsARow() {
         start(VIDEO_ID);
         VideoStarts.onLoadStarted(false, true, false, T0 + 960);
+        // What cancelled it, when it came just before (PHWFHRH5: 2.5 MB lost, nothing told why)
+        mFixture.at(1_750);
+        VideoStarts.onLoadCanceller(VideoStarts.CANCELLED_BY_SEEK);
         mFixture.at(1_763);
         VideoStarts.onLoadCanceled(false, true, false, T0 + 960, T0 + 1_763, 36_000);
         VideoStarts.onLoadStarted(false, true, false, T0 + 1_790);
@@ -1615,8 +2014,10 @@ public class VideoStartsTest {
 
         VideoStart start = last();
 
-        assertStage(find(start, VideoStarts.STAGE_LOAD_CANCELLED), VideoStarts.STAGE_LOAD_CANCELLED, "video chunk, 36 KB", 1, 960,
-                1_763);
+        assertStage(find(start, VideoStarts.STAGE_LOAD_CANCELLED), VideoStarts.STAGE_LOAD_CANCELLED,
+                "video chunk, 36 KB, after a seek 13 ms before", 1, 960, 1_763);
+        // None within CANCELLER_MS: not known
+        assertEquals("cause not known", VideoStarts.describeCanceller(T0 + 1_750 + VideoStarts.CANCELLER_MS + 1));
         assertStage(find(start, VideoStarts.STAGE_FIRST_VIDEO_CHUNK), VideoStarts.STAGE_FIRST_VIDEO_CHUNK, "still loading", 1, 1_790,
                 4_300);
     }
@@ -1639,6 +2040,17 @@ public class VideoStartsTest {
         assertEquals("to 0:30", VideoStarts.describeSeek(30_000, -1, -1));
         assertEquals("to 9:11, live end 9:12", VideoStarts.describeSeek(551_000, -1, 552_000));
         assertEquals("to 9:11, from 9:12, 300 ms past the live end", VideoStarts.describeSeek(551_000, 552_300, 552_000));
+        // NBFFQG45 KpUfCFic_XY: a start's restore, the player at 0:00 of a day-long window. The from's distance was the window's length.
+        assertEquals("to 23:59:45, 15054 ms before the live end, from 0:00", VideoStarts.describeSeek(86_385_000, 0, 86_400_054));
+        // A resume's re-check says the decision before it
+        assertEquals("not worth going back, 408 ms to go; re-checked: gone back to the keyframe",
+                VideoStarts.describeKeyframeRecheck(VideoStarts.describeKeyframeNotWorthIt(408, false), VideoStarts.KEYFRAME_GONE_BACK));
+        assertEquals("re-checked: decoder there already", VideoStarts.describeKeyframeRecheck(null, VideoStarts.KEYFRAME_DECODER_THERE));
+        // DPR56WAW #2: a window made of formats fetched 19m48s before
+        assertEquals("to 26:25, live end 4:00:00, window end 19m48s ago", VideoStarts.describeSeek(1_585_000, -1, 14_400_000,
+                (19 * 60 + 48) * 1_000));
+        assertEquals("to 26:25, live end 4:00:00, window end in 2s", VideoStarts.describeSeek(1_585_000, -1, 14_400_000, -2_000));
+        assertEquals("to 0:30", VideoStarts.describeSeek(30_000, -1, -1, com.google.android.exoplayer2.C.TIME_UNSET));
     }
 
     /**
@@ -1675,6 +2087,109 @@ public class VideoStartsTest {
         VideoStarts.onPlaying(true);
 
         assertStage(find(last(), VideoStarts.STAGE_TO_POSITION), VideoStarts.STAGE_TO_POSITION, "12 frames", 1, 500, 900);
+    }
+
+    /**
+     * PQY6RA3A JjqlD2ilHPY 11:21:11: a resume decoded toward its position for 816 ms, then its re-check went back to the keyframe.
+     * Its start had the seek's row alone: the first frame's row has the frames since the position was last set, none after going back.
+     * The frames decoded before it went back have their row, till then, with the decision before the re-check's (the frames and times
+     * here are examples).
+     */
+    @Test
+    public void aResumeThatWentBackOnItsReCheckKeepsItsFirstDecision() {
+        start(VIDEO_ID);
+        mFixture.at(1_210);
+        String first = VideoStarts.describeKeyframeProgress(VideoStarts.describeKeyframeNotWorthIt(328, false), 31, 91);
+        VideoStarts.onKeyframeResume(first);
+        mFixture.at(2_026);
+        // Its seek back, which ends the decision before, then what it was
+        VideoStarts.onSeek(2_354_900);
+        String back = VideoStarts.describeKeyframeRecheck(first,
+                VideoStarts.describeKeyframeProgress(VideoStarts.KEYFRAME_GONE_BACK, 109, 816));
+        VideoStarts.onKeyframeGoneBack(back, 109, T0 + 1_210);
+        mFixture.at(2_167);
+        VideoStarts.onFirstFrame(new VideoStarts.FirstFrame(2_354_900, "1920x1080 avc1 30fps", 4_323, 0, -1));
+        VideoStarts.onPlaying(true);
+
+        assertEquals("not worth going back, 328 ms to go, at 31 frames in 91 ms", first);
+        assertStage(find(last(), VideoStarts.STAGE_TO_POSITION), VideoStarts.STAGE_TO_POSITION,
+                "109 frames, not worth going back, 328 ms to go, at 31 frames in 91 ms; re-checked: gone back to the keyframe, at 109"
+                        + " frames in 816 ms", 1, 1_210, 2_026);
+        assertEquals(1, last().stages.stream().filter(stage -> VideoStarts.STAGE_TO_POSITION.equals(stage.name)).count());
+    }
+
+    /**
+     * Gone back with no frame decoded on the way (none of this source's): its seek's row says it, as before
+     */
+    @Test
+    public void aResumeGoneBackWithNoFrameDecodedHasNoRowOfThem() {
+        start(VIDEO_ID);
+        mFixture.at(500);
+        VideoStarts.onSeek(57_900);
+        VideoStarts.onKeyframeGoneBack(VideoStarts.KEYFRAME_GONE_BACK, 0, -1);
+        mFixture.at(650);
+        VideoStarts.onFirstFrame(new VideoStarts.FirstFrame(57_900, "1920x1080 vp09 30fps", 4_000, 0, -1));
+        VideoStarts.onPlaying(true);
+
+        assertTrue(last().stages.stream().noneMatch(stage -> VideoStarts.STAGE_TO_POSITION.equals(stage.name)));
+    }
+
+    /**
+     * 3ZDV41CQ #1: a tunneled resume at 0:32, its keyframe 4474 ms before, froze 2.5 s, and only the freeze told the distance. A
+     * tunneled decoder shows no frame on its way, so the start has no "to the position" row: how far before the position its keyframe
+     * is, and what the resume made of it, are moments of the start.
+     */
+    @Test
+    public void aTunneledStartSentToAPositionTellsHowFarItsKeyframeIs() {
+        start(VIDEO_ID);
+        mFixture.at(950);
+        VideoStarts.onTunneledKeyframe(4_474, VideoStarts.KEYFRAME_AUDIO_LOADING);
+        mFixture.at(1_400);
+        VideoStarts.onSeek(27_526);
+        VideoStarts.onTunneledKeyframe(4_474, VideoStarts.describeKeyframeDecision(VideoStarts.KEYFRAME_GONE_BACK, true));
+        mFixture.at(1_420);
+        // The keyframe it went back to: not a resume's anymore
+        VideoStarts.onTunneledKeyframe(0, null);
+        mFixture.at(1_500);
+        VideoStarts.onFirstFrame(new VideoStarts.FirstFrame(27_526, "1920x1080 avc1 30fps", 4_000, 0, -1));
+        VideoStarts.onPlaying(true);
+
+        List<VideoStart.Stage> rows = new ArrayList<>();
+
+        for (VideoStart.Stage stage : last().stages) {
+            if (VideoStarts.STAGE_TUNNELED_KEYFRAME.equals(stage.name)) {
+                rows.add(stage);
+            }
+        }
+
+        assertEquals(3, rows.size());
+        assertStage(rows.get(0), VideoStarts.STAGE_TUNNELED_KEYFRAME, "4474 ms behind, audio still loading", 1, 950, 950);
+        assertStage(rows.get(1), VideoStarts.STAGE_TUNNELED_KEYFRAME, "4474 ms behind, after the audio, gone back to the keyframe", 1,
+                1_400, 1_400);
+        assertStage(rows.get(2), VideoStarts.STAGE_TUNNELED_KEYFRAME, "0 ms behind", 1, 1_420, 1_420);
+        assertEquals(VideoStart.Category.MARK, rows.get(0).getCategory());
+        assertEquals("320 ms behind, not worth going back",
+                VideoStarts.describeTunneledKeyframe(320, VideoStarts.KEYFRAME_NOT_WORTH_IT));
+    }
+
+    /**
+     * No more of them than a resume tells
+     */
+    @Test
+    public void aStartsTunneledKeyframeRowsAreCapped() {
+        start(VIDEO_ID);
+
+        for (int i = 0; i < VideoStarts.MAX_TUNNELED_KEYFRAMES + 3; i++) {
+            mFixture.at(500 + i);
+            VideoStarts.onTunneledKeyframe(1_000 + i, null);
+        }
+
+        mFixture.at(900);
+        VideoStarts.onFirstFrame();
+        VideoStarts.onPlaying(true);
+
+        assertEquals(VideoStarts.MAX_TUNNELED_KEYFRAMES,
+                last().stages.stream().filter(stage -> VideoStarts.STAGE_TUNNELED_KEYFRAME.equals(stage.name)).count());
     }
 
     /**
@@ -1994,6 +2509,417 @@ public class VideoStartsTest {
 
         assertTrue(mFixture.recorded.isEmpty());
         assertTrue(VideoStarts.snapshot() != null);
+    }
+
+    /**
+     * 6PYNS53T, 1P5GQ87Z, G58H8T4Y: starts with their first frame up and a full buffer played seconds later, held by auto frame rate's
+     * pause setting, and no row said why. The pause is a row of its own, from when it held the playback (asked again, not from then)
+     * till it let it go, with how.
+     */
+    @Test
+    public void aStartHeldByTheAfrPauseHasARowOfItsOwn() {
+        start(VIDEO_ID);
+        mFixture.at(300);
+        VideoStarts.onAfrPauseStart(1_500);
+        mFixture.at(600);
+        VideoStarts.onAfrPauseStart(1_500);
+        mFixture.at(900);
+        VideoStarts.onFirstFrame();
+        mFixture.at(1_800);
+        VideoStarts.onAfrPauseEnd("pause over");
+        VideoStarts.onPlaying(true);
+
+        VideoStart start = last();
+        VideoStart.Stage pause = find(start, VideoStarts.STAGE_AFR_PAUSE);
+
+        assertEquals(1_800, start.totalMs);
+        assertStage(pause, VideoStarts.STAGE_AFR_PAUSE, "setting 1.50 s, pause over", 1, 300, 1_800);
+        assertEquals(VideoStart.Category.MODE_SWITCH, pause.getCategory());
+    }
+
+    /**
+     * Left while the pause still held it: the row goes on to the end, still going
+     */
+    @Test
+    public void anAfrPauseHoldingTheStartWhenItsLeftIsStillGoing() {
+        start(VIDEO_ID);
+        mFixture.at(300);
+        VideoStarts.onAfrPauseStart(5_000);
+        mFixture.at(4_000);
+        VideoStarts.abandon(VideoStart.OUTCOME_LEFT);
+
+        assertStage(find(last(), VideoStarts.STAGE_AFR_PAUSE), VideoStarts.STAGE_AFR_PAUSE, "setting 5.00 s, " + VideoStarts.DETAIL_GOING, 1,
+                300, 4_000);
+    }
+
+    /**
+     * AX3FKJJ1 12-06 07:27 and 08:12: the first frame up, 2.7-2.8 s more before it played, and no row said why. What the player's check
+     * to start said while it waited is a row from the first frame, without how long ago it was, till the check said start: what held it
+     * from there (e.g. the AFR pause) wasn't the load control.
+     */
+    @Test
+    public void aStartWaitingAfterItsFirstFrameSaysWhatThePlayersCheckSaid() {
+        String[] check = {null};
+        VideoStarts.sStartCheck = () -> check[0];
+        start(VIDEO_ID);
+        mFixture.at(1_000);
+        VideoStarts.onFirstFrame();
+        check[0] = "no start: buffered 1.20 s of 2.50 s needed, loading, not ready: video, 0.30 s ago";
+        mFixture.at(1_250);
+        mFixture.fireStartCheckPoll();
+        check[0] = "start: buffered 2.60 s of 2.50 s needed, loading, 0.10 s ago";
+        mFixture.at(2_750);
+        mFixture.fireStartCheckPoll();
+        mFixture.at(3_400);
+        VideoStarts.onPlaying(true);
+
+        VideoStart.Stage stage = find(last(), VideoStarts.STAGE_START_CHECK);
+
+        assertStage(stage, VideoStarts.STAGE_START_CHECK, "no start: buffered 1.20 s of 2.50 s needed, loading, not ready: video", 1,
+                1_000, 2_750);
+        assertEquals(VideoStart.Category.WAIT, stage.getCategory());
+        // Played: not polled anymore
+        assertNull(mFixture.startCheckPoll);
+    }
+
+    /**
+     * The check said start, then no again (e.g. a renderer not ready after all): the row goes on to the play, with what it said last
+     */
+    @Test
+    public void aStartCheckThatSaysNoAgainGoesOnTillThePlay() {
+        String[] check = {null};
+        VideoStarts.sStartCheck = () -> check[0];
+        start(VIDEO_ID);
+        mFixture.at(1_000);
+        VideoStarts.onFirstFrame();
+        check[0] = "no start: buffered 1.20 s of 2.50 s needed, loading, 0.05 s ago";
+        mFixture.at(1_250);
+        mFixture.fireStartCheckPoll();
+        check[0] = "start: buffered 2.60 s of 2.50 s needed, loading, 0.05 s ago";
+        mFixture.at(1_500);
+        mFixture.fireStartCheckPoll();
+        check[0] = "no start: buffered 2.60 s of 2.50 s needed, not loading, not ready: audio, 0.05 s ago";
+        mFixture.at(1_750);
+        mFixture.fireStartCheckPoll();
+        mFixture.at(2_600);
+        VideoStarts.onPlaying(true);
+
+        assertStage(find(last(), VideoStarts.STAGE_START_CHECK), VideoStarts.STAGE_START_CHECK,
+                "no start: buffered 2.60 s of 2.50 s needed, not loading, not ready: audio", 1, 1_000, 2_600);
+    }
+
+    /**
+     * RFH1606Q mJMDps9ubhE: 33 s buffered and its first frame up, it didn't play. Left before a poll looked, what the check says then is
+     * the row's, till the end.
+     */
+    @Test
+    public void aStartLeftWaitingAfterItsFirstFrameSaysWhatTheCheckSaysThen() {
+        VideoStarts.sStartCheck = () -> "no start: buffered 33.00 s of 2.50 s needed, not loading, not ready: video, 1.10 s ago";
+        start(VIDEO_ID);
+        mFixture.at(1_000);
+        VideoStarts.onFirstFrame();
+        mFixture.at(4_000);
+        VideoStarts.abandon(VideoStart.OUTCOME_LEFT);
+
+        assertStage(find(last(), VideoStarts.STAGE_START_CHECK), VideoStarts.STAGE_START_CHECK,
+                "no start: buffered 33.00 s of 2.50 s needed, not loading, not ready: video", 1, 1_000, 4_000);
+        assertNull(mFixture.startCheckPoll);
+    }
+
+    /**
+     * 4S30S8TQ: a heap of 229-246 MB where the same box had 16-50 MB before, its starts slow, and the ones that played said nothing of
+     * it. One that played STATE_PLAYED_MIN_MS or more after the user's action says where the device was at, as one that never played
+     * does; a quicker one doesn't.
+     */
+    @Test
+    public void aSlowStartThatPlayedHasTheDevicesState() throws Exception {
+        mFixture.state = new JSONObject().put("availMemMb", 238);
+
+        play(VIDEO_ID, VideoStarts.STATE_PLAYED_MIN_MS);
+
+        assertEquals(VideoStart.OUTCOME_PLAYED, last().outcome);
+        assertEquals(238, last().toJson().getJSONObject("state").getInt("availMemMb"));
+
+        play("quick", VideoStarts.STATE_PLAYED_MIN_MS - 1);
+
+        assertEquals(VideoStart.OUTCOME_PLAYED, last().outcome);
+        assertNull(last().state);
+    }
+
+    /**
+     * KZT4NKF7: a heap at 277 then 374 of 384 MB, told only by the stalls before and after a video that played. While the heap holds
+     * a lot, a start that played at once says where the device was at too, so the starts of a process date its heap; a look at one
+     * while it goes on doesn't ask.
+     */
+    @Test
+    public void aStartWithAHighHeapHasTheDevicesState() throws Exception {
+        mFixture.state = new JSONObject().put("heapUsedMb", 277).put("heap", new JSONObject().put("bufferMb", 12));
+        mFixture.isHeapHigh = true;
+        start(VIDEO_ID);
+
+        assertNull(VideoStarts.snapshot().state);
+
+        mFixture.at(1_000);
+        VideoStarts.onFirstFrame();
+        VideoStarts.onPlaying(true);
+
+        assertEquals(VideoStart.OUTCOME_PLAYED, last().outcome);
+        assertEquals(12, last().toJson().getJSONObject("state").getJSONObject("heap").getInt("bufferMb"));
+
+        mFixture.isHeapHigh = false;
+        play("quick", 1_000);
+
+        assertNull(last().state);
+    }
+
+    /**
+     * A82ZMX0Z: the process restarted three times, 13-34 s after the user left a video, and nothing said why. The run's first start
+     * says how the process before ended; a look at it while it goes on doesn't ask, nor do the next starts.
+     */
+    @Test
+    public void theRunsFirstStartSaysHowTheProcessBeforeEnded() throws Exception {
+        int[] reads = {0};
+        JSONObject exit = new JSONObject().put("reason", "user_requested").put("agoMs", 34_000);
+        VideoStarts.sPreviousExit = () -> {
+            reads[0]++;
+            return exit;
+        };
+        start(VIDEO_ID);
+
+        assertNull(VideoStarts.snapshot().previousExit);
+        assertEquals(0, reads[0]);
+
+        mFixture.at(1_000);
+        VideoStarts.onFirstFrame();
+        VideoStarts.onPlaying(true);
+
+        VideoStart first = last();
+
+        assertTrue(first.isFirstOfRun);
+        assertEquals("user_requested", first.toJson().getJSONObject("previousExit").getString("reason"));
+        assertEquals(34_000, first.previousExit.getLong("agoMs"));
+
+        play("next", 1_000);
+
+        VideoStart next = last();
+
+        assertFalse(next.isFirstOfRun);
+        assertNull(next.previousExit);
+        assertFalse(next.toJson().has("previousExit"));
+        assertEquals(1, reads[0]);
+    }
+
+    /**
+     * Reading it failed: the start is recorded without it
+     */
+    @Test
+    public void aPreviousExitThatCantBeReadIsLeftOut() {
+        VideoStarts.sPreviousExit = () -> {
+            throw new IllegalStateException("binder");
+        };
+
+        play(VIDEO_ID, 1_000);
+
+        assertEquals(1, mFixture.recorded.size());
+        assertTrue(last().isFirstOfRun);
+        assertNull(last().previousExit);
+    }
+
+    /**
+     * Q9Z128AF, MGVXCBXR: the video decoder's init took 0.56-1.9 s on 40 of 77 starts, and its one figure didn't say which call waited.
+     * Its row says the create, configure and start times of the video's last init. Times that don't add up to this init's are another
+     * init's (one made since): the name alone.
+     */
+    @Test
+    public void theVideoDecoderSaysWhichOfItsCallsTookTheTime() {
+        int[] trackTypes = {-1};
+        VideoStarts.sCodecInit = trackType -> {
+            trackTypes[0] = trackType;
+            return new long[]{36, 512, 12};
+        };
+        start(VIDEO_ID);
+        mFixture.at(1_560);
+        VideoStarts.onDecoder(true, "OMX.amlogic.vp9.decoder.awesome2", 560);
+        mFixture.at(1_600);
+        VideoStarts.onFirstFrame();
+        VideoStarts.onPlaying(true);
+
+        assertStage(find(last(), VideoStarts.STAGE_VIDEO_DECODER), VideoStarts.STAGE_VIDEO_DECODER,
+                "OMX.amlogic.vp9.decoder.awesome2, create 36 ms, configure 512 ms, start 12 ms", 1, 1_000, 1_560);
+        assertEquals(C.TRACK_TYPE_VIDEO, trackTypes[0]);
+
+        start("next");
+        mFixture.at(1_040);
+        VideoStarts.onDecoder(true, "OMX.Nvidia.vp9.decode", 40);
+        mFixture.at(1_100);
+        VideoStarts.onFirstFrame();
+        VideoStarts.onPlaying(true);
+
+        assertStage(find(last(), VideoStarts.STAGE_VIDEO_DECODER), VideoStarts.STAGE_VIDEO_DECODER, "OMX.Nvidia.vp9.decode", 1, 1_000,
+                1_040);
+    }
+
+    /**
+     * YB67TAES #3: a reload's kept AV1 decoder took 16 buffers and showed nothing for 10 s. "video decoder kept" was told with the
+     * first frame, so that start had no row for it. Told from when the decoder the player had was given the source's format.
+     */
+    @Test
+    public void aKeptDecoderThatShowsNothingIsTold() {
+        start(VIDEO_ID);
+        mFixture.at(1_700);
+        VideoStarts.onVideoFormat("OMX.MS.AV1.Decoder");
+        mFixture.at(10_200);
+        VideoStarts.abandon(VideoStart.OUTCOME_LEFT);
+
+        VideoStart.Stage kept = find(last(), VideoStarts.STAGE_DECODER_KEPT);
+        assertStage(kept, VideoStarts.STAGE_DECODER_KEPT, "OMX.MS.AV1.Decoder, no frame yet", 1, 1_700, 1_700);
+        assertEquals(VideoStart.Category.MARK, kept.getCategory());
+    }
+
+    /**
+     * One that shows its frame says when it was given the format, and which decoder it is
+     */
+    @Test
+    public void aKeptDecodersFirstFrameSaysWhenItWasKept() {
+        start(VIDEO_ID);
+        mFixture.at(300);
+        VideoStarts.onVideoFormat("OMX.Nvidia.h264.decode");
+        // Told again (e.g. the format again): the first time stands
+        mFixture.at(500);
+        VideoStarts.onVideoFormat("OMX.Nvidia.h264.decode");
+        mFixture.at(900);
+        VideoStarts.onFirstFrame(new VideoStarts.FirstFrame(0, "1920x1080 avc1 30fps", 4_000, 0, -1));
+        VideoStarts.onPlaying(true);
+
+        assertStage(find(last(), VideoStarts.STAGE_DECODER_KEPT), VideoStarts.STAGE_DECODER_KEPT, "OMX.Nvidia.h264.decode", 1, 300, 300);
+        assertNull(find(last(), VideoStarts.STAGE_VIDEO_DECODER));
+    }
+
+    /**
+     * Nothing told of the format (or the player had no decoder then): at its first frame, as before
+     */
+    @Test
+    public void aDecoderKeptWithNothingToldIsToldAtItsFirstFrame() {
+        start(VIDEO_ID);
+        mFixture.at(300);
+        VideoStarts.onVideoFormat(null);
+        mFixture.at(900);
+        VideoStarts.onFirstFrame(new VideoStarts.FirstFrame(0, "1920x1080 avc1 30fps", 4_000, 0, -1));
+        VideoStarts.onPlaying(true);
+
+        assertStage(find(last(), VideoStarts.STAGE_DECODER_KEPT), VideoStarts.STAGE_DECODER_KEPT, null, 1, 900, 900);
+    }
+
+    /**
+     * The decoder it had couldn't take the format, and another was made: not kept
+     */
+    @Test
+    public void aDecoderMadeAfterTheFormatIsNotKept() {
+        VideoStarts.sCodecInit = trackType -> null;
+        start(VIDEO_ID);
+        mFixture.at(300);
+        VideoStarts.onVideoFormat("OMX.Nvidia.h264.decode");
+        mFixture.at(700);
+        VideoStarts.onDecoder(true, "OMX.Nvidia.vp9.decode", 380);
+        mFixture.at(900);
+        VideoStarts.onFirstFrame(new VideoStarts.FirstFrame(0, "1920x1080 vp09 30fps", 4_000, 0, -1));
+        VideoStarts.onPlaying(true);
+
+        assertNull(find(last(), VideoStarts.STAGE_DECODER_KEPT));
+        assertNotNull(find(last(), VideoStarts.STAGE_VIDEO_DECODER));
+    }
+
+    /**
+     * YB67TAES 03:46:19: a suggestion's 2963 ms start had 1178 ms before its formats were asked for, with no row
+     */
+    @Test
+    public void aStartWithThePlayerUpSaysHowLongBeforeItsFormatsWereAskedFor() {
+        mFixture.at(0);
+        VideoStarts.start(VIDEO_ID, VideoStart.TRIGGER_SUGGESTION);
+        mFixture.at(1_178);
+        VideoStarts.onFetch(VIDEO_ID);
+        mFixture.at(2_400);
+        VideoStarts.onFormats(VIDEO_ID, "TV");
+        VideoStarts.onPrepare();
+        mFixture.at(2_963);
+        VideoStarts.onFirstFrame();
+        VideoStarts.onPlaying(true);
+
+        VideoStart.Stage before = find(last(), VideoStarts.STAGE_BEFORE_FORMATS);
+        assertStage(before, VideoStarts.STAGE_BEFORE_FORMATS, null, 0, 0, 1_178);
+        assertEquals(VideoStart.Category.APP, before.getCategory());
+    }
+
+    /**
+     * Asked for while the player screen opens, the time is that stage's; asked for again (another client), it's the first that counts;
+     * and under BEFORE_FORMATS_MIN_MS it isn't told
+     */
+    @Test
+    public void formatsAskedForInAStageOrAtOnceHaveNoRowBefore() {
+        mFixture.at(0);
+        VideoStarts.start(VIDEO_ID, VideoStart.TRIGGER_OPEN);
+        VideoStarts.onEngineWait(VIDEO_ID);
+        mFixture.at(400);
+        VideoStarts.onFetch(VIDEO_ID);
+        mFixture.at(900);
+        VideoStarts.onEngineInitialized();
+        mFixture.at(1_400);
+        VideoStarts.onFetch(VIDEO_ID);
+        mFixture.at(1_800);
+        VideoStarts.onFormats(VIDEO_ID, "TV");
+        VideoStarts.onPrepare();
+        mFixture.at(2_300);
+        VideoStarts.onFirstFrame();
+        VideoStarts.onPlaying(true);
+
+        assertNull(find(last(), VideoStarts.STAGE_BEFORE_FORMATS));
+
+        mFixture.at(20_000);
+        VideoStarts.start("next", VideoStart.TRIGGER_NEXT);
+        mFixture.at(20_000 + VideoStarts.BEFORE_FORMATS_MIN_MS - 1);
+        VideoStarts.onFetch("next");
+        VideoStarts.onFormats("next", "TV");
+        VideoStarts.onPrepare();
+        mFixture.at(20_700);
+        VideoStarts.onFirstFrame();
+        VideoStarts.onPlaying(true);
+
+        assertEquals("next", last().videoId);
+        assertNull(find(last(), VideoStarts.STAGE_BEFORE_FORMATS));
+    }
+
+    /**
+     * KWBGDHPX 12-15 09:29:14: the first start after an update took 21.5 s (4.9 s parsing a 31 KB answer, its code not compiled yet),
+     * and nothing marked it as that one. The first start recorded since an install or an update says so; one looked at while it goes
+     * on doesn't take the mark, and the next ones have none.
+     */
+    @Test
+    public void theFirstStartRecordedAfterAnUpdateSaysSo() throws Exception {
+        JSONObject[] update = {new JSONObject().put("kind", "update").put("agoMs", 41_000)};
+        VideoStarts.sAfterUpdate = () -> {
+            JSONObject result = update[0];
+            update[0] = null;
+            return result;
+        };
+        start(VIDEO_ID);
+        mFixture.at(4_000);
+
+        assertNull(VideoStarts.snapshot().afterUpdate);
+
+        mFixture.at(9_000);
+        VideoStarts.onFirstFrame();
+        VideoStarts.onPlaying(true);
+        VideoStart first = last();
+
+        assertEquals("update", first.afterUpdate.getString("kind"));
+        assertEquals(41_000, first.toJson().getJSONObject("afterUpdate").getLong("agoMs"));
+        assertTrue(first.describe(), first.describe().contains(", first after update"));
+
+        play("next", 900);
+
+        assertNull(last().afterUpdate);
+        assertFalse(last().toJson().has("afterUpdate"));
+        assertFalse(last().describe(), last().describe().contains("first after"));
     }
 
     private VideoStart last() {

@@ -1,14 +1,15 @@
 package com.liskovsoft.smartyoutubetv2.common.prefs;
 
+import android.app.Activity;
 import android.content.Context;
-import android.content.pm.PackageInfo;
-import android.content.pm.PackageManager;
 
 import com.liskovsoft.mediaserviceinterfaces.oauth.Account;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.providers.ContextMenuManager;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.providers.ContextMenuProvider;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.providers.channelgroup.ChannelGroupMenuProvider;
+import com.liskovsoft.smartyoutubetv2.common.misc.SkinTraits;
+import com.liskovsoft.smartyoutubetv2.common.misc.Skins;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData.ColorScheme;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
@@ -18,7 +19,6 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
-import org.robolectric.Shadows;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowLooper;
 
@@ -40,18 +40,10 @@ public class MainUIDataTest {
             MainUIData.MENU_PLAYLISTS};
 
     /**
-     * The app updated since its install (the test package is a first install by default)
+     * The profile was used before (e.g. by a version before this one): it isn't new (each test starts with a new one)
      */
-    private static void setUpdated() {
-        Context context = RuntimeEnvironment.getApplication();
-        try {
-            PackageInfo info = context.getPackageManager().getPackageInfo(context.getPackageName(), 0);
-            info.firstInstallTime = 1_000;
-            info.lastUpdateTime = 2_000;
-            Shadows.shadowOf(context.getPackageManager()).installPackage(info);
-        } catch (PackageManager.NameNotFoundException e) {
-            throw new AssertionError(e);
-        }
+    private static void setUsed() {
+        getPrefs().setNewProfileForTesting(false);
     }
 
     @Before
@@ -63,6 +55,7 @@ public class MainUIDataTest {
 
     @After
     public void tearDown() {
+        Skins.setProvider(null);
         Utils.sHandler.removeCallbacksAndMessages(null);
         getPrefs().onAccountChanged(null);
         getPrefs().resetSharedSettingsProfileForTesting();
@@ -89,6 +82,7 @@ public class MainUIDataTest {
      */
     @Test
     public void accountTheSharedSettingsWereMadeWithKeepsThem() {
+        setUsed(); // None too, by a version before this one: it has no settings of this version to give the account
         AppPrefs prefs = getPrefs();
         MainUIData data = getData();
         int defaultId = data.getColorScheme().id;
@@ -160,25 +154,127 @@ public class MainUIDataTest {
     }
 
     /**
-     * New users (a first install, no settings saved) get the hybrid skin, saved at once: an update keeps it
+     * New users (a new profile, no settings saved) get the hybrid skin, saved at once: it stays once the profile is used
      */
     @Test
     public void newUsersGetTheHybridSkin() {
         assertEquals(MainUIData.SKIN_HYBRID, getData().getSkinId());
 
         ShadowLooper.shadowMainLooper().idle();
-        setUpdated();
+        setUsed();
         MainUIData.resetInstanceForTesting();
 
         assertEquals(MainUIData.SKIN_HYBRID, getData().getSkinId());
     }
 
     /**
-     * An updated install whose account never saved settings (all defaults) keeps the classic look
+     * New users (hybrid skin) get Electric Blue Gradient, saved at once: it stays once the profile is used
      */
     @Test
-    public void updatedInstallWithoutSettingsIsClassic() {
-        setUpdated();
+    public void newUsersGetElectricBlueGradient() {
+        setAppliedSkin(MainUIData.SKIN_HYBRID);
+        assertEquals(MainUIData.COLOR_SCHEME_ELECTRIC_BLUE_GRADIENT, getData().getColorScheme().id);
+
+        ShadowLooper.shadowMainLooper().idle();
+        setUsed();
+        MainUIData.resetInstanceForTesting();
+
+        assertEquals(MainUIData.COLOR_SCHEME_ELECTRIC_BLUE_GRADIENT, getData().getColorScheme().id);
+    }
+
+    /**
+     * A used profile that never saved these settings keeps the classic look, in Electric Blue
+     */
+    @Test
+    public void usedProfileWithoutSettingsIsElectricBlue() {
+        setUsed();
+        MainUIData.resetInstanceForTesting();
+
+        assertEquals(MainUIData.COLOR_SCHEME_ELECTRIC_BLUE, getData().getColorScheme().id);
+    }
+
+    /**
+     * Without a color scheme saved, the default is the skin's: Electric Blue Gradient in the modern skin
+     */
+    @Test
+    public void modernSkinWithoutAColorSchemeIsElectricBlueGradient() {
+        setAppliedSkin(MainUIData.SKIN_MODERN);
+        Object[] data = new Object[33];
+        data[32] = MainUIData.SKIN_MODERN;
+        getPrefs().setProfileData(DATA_KEY, Helpers.mergeData(data));
+        MainUIData.resetInstanceForTesting();
+
+        assertEquals(MainUIData.SKIN_MODERN, getData().getSkinId());
+        assertEquals(MainUIData.COLOR_SCHEME_ELECTRIC_BLUE_GRADIENT, getData().getColorScheme().id);
+    }
+
+    /**
+     * A color scheme saved stays in every skin: Electric Blue saved in the hybrid skin isn't turned into its gradient
+     */
+    @Test
+    public void colorSchemeSavedStaysInEverySkin() {
+        setAppliedSkin(MainUIData.SKIN_HYBRID);
+        Object[] data = new Object[33];
+        data[3] = MainUIData.COLOR_SCHEME_ELECTRIC_BLUE;
+        data[32] = MainUIData.SKIN_HYBRID;
+        getPrefs().setProfileData(DATA_KEY, Helpers.mergeData(data));
+        MainUIData.resetInstanceForTesting();
+
+        assertEquals(MainUIData.SKIN_HYBRID, getData().getSkinId());
+        assertEquals(MainUIData.COLOR_SCHEME_ELECTRIC_BLUE, getData().getColorScheme().id);
+    }
+
+    /**
+     * Electric Blue Gradient is Electric Blue in the classic skin (it has no gradients), from the moment the skin is applied (a
+     * skin picked while a video is open waits for the player to close). It stays picked: back in the hybrid skin, it's the
+     * gradient again.
+     */
+    @Test
+    public void classicSkinShowsElectricBlueGradientAsElectricBlue() {
+        setAppliedSkin(MainUIData.SKIN_HYBRID);
+        MainUIData data = getData();
+        assertEquals(MainUIData.COLOR_SCHEME_ELECTRIC_BLUE_GRADIENT, data.getColorScheme().id);
+
+        data.setSkinId(MainUIData.SKIN_CLASSIC);
+        assertEquals(MainUIData.COLOR_SCHEME_ELECTRIC_BLUE_GRADIENT, data.getColorScheme().id);
+
+        setAppliedSkin(MainUIData.SKIN_CLASSIC);
+        assertEquals(MainUIData.COLOR_SCHEME_ELECTRIC_BLUE, data.getColorScheme().id);
+
+        ShadowLooper.shadowMainLooper().idle();
+        MainUIData.resetInstanceForTesting();
+        assertEquals(MainUIData.COLOR_SCHEME_ELECTRIC_BLUE, getData().getColorScheme().id);
+
+        getData().setSkinId(MainUIData.SKIN_HYBRID);
+        setAppliedSkin(MainUIData.SKIN_HYBRID);
+        assertEquals(MainUIData.COLOR_SCHEME_ELECTRIC_BLUE_GRADIENT, getData().getColorScheme().id);
+    }
+
+    /**
+     * Another gradient picked in the classic skin stays itself (Dark Grey there, by its themes)
+     */
+    @Test
+    public void classicSkinKeepsOtherGradients() {
+        setAppliedSkin(MainUIData.SKIN_CLASSIC);
+        ColorScheme sunset = null;
+
+        for (ColorScheme scheme : getData().getColorSchemes()) {
+            if (scheme.id == 20) {
+                sunset = scheme;
+            }
+        }
+
+        getData().setColorScheme(sunset);
+
+        assertEquals(20, getData().getColorScheme().id);
+    }
+
+    /**
+     * A used profile that never saved these settings (all defaults) keeps the classic look
+     */
+    @Test
+    public void usedProfileWithoutSettingsIsClassic() {
+        setUsed();
         MainUIData.resetInstanceForTesting();
 
         assertEquals(MainUIData.SKIN_CLASSIC, getData().getSkinId());
@@ -216,6 +312,56 @@ public class MainUIDataTest {
 
         assertEquals(MainUIData.SKIN_MODERN, getData().getSkinId());
         assertFalse(getData().isMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_MARK_AS_WATCHED));
+    }
+
+    /**
+     * Settings saved before there was a choice keep the playlists of Add/Remove from playlist by title, as they were
+     */
+    @Test
+    public void addToPlaylistSortingIsByTitleInSettingsSavedBefore() {
+        getPrefs().setProfileData(DATA_KEY, sharedSettings(getData().getColorSchemes().get(0)));
+        MainUIData.resetInstanceForTesting();
+
+        assertEquals(MainUIData.ADD_TO_PLAYLIST_SORTING_NAME, getData().getAddToPlaylistSorting());
+    }
+
+    /**
+     * Saved after the skin (slot 32) and the menu marker (33): they're kept along with it
+     */
+    @Test
+    public void addToPlaylistSortingPickedIsKept() {
+        getData().setSkinId(MainUIData.SKIN_MODERN);
+        getData().setAddToPlaylistSorting(MainUIData.ADD_TO_PLAYLIST_SORTING_LAST_EDITED);
+        ShadowLooper.shadowMainLooper().idle();
+        MainUIData.resetInstanceForTesting();
+
+        assertEquals(MainUIData.ADD_TO_PLAYLIST_SORTING_LAST_EDITED, getData().getAddToPlaylistSorting());
+        assertEquals(MainUIData.SKIN_MODERN, getData().getSkinId());
+    }
+
+    /**
+     * Settings saved before there was a choice keep the Playlists section by title, as it was
+     */
+    @Test
+    public void playlistsSortingIsByTitleInSettingsSavedBefore() {
+        getPrefs().setProfileData(DATA_KEY, sharedSettings(getData().getColorSchemes().get(0)));
+        MainUIData.resetInstanceForTesting();
+
+        assertEquals(MainUIData.PLAYLISTS_SORTING_NAME, getData().getPlaylistsSorting());
+    }
+
+    /**
+     * Saved after Add/Remove from playlist sorting (slot 34): it's kept along with it
+     */
+    @Test
+    public void playlistsSortingPickedIsKept() {
+        getData().setAddToPlaylistSorting(MainUIData.ADD_TO_PLAYLIST_SORTING_LAST_EDITED);
+        getData().setPlaylistsSorting(MainUIData.PLAYLISTS_SORTING_LAST_EDITED);
+        ShadowLooper.shadowMainLooper().idle();
+        MainUIData.resetInstanceForTesting();
+
+        assertEquals(MainUIData.PLAYLISTS_SORTING_LAST_EDITED, getData().getPlaylistsSorting());
+        assertEquals(MainUIData.ADD_TO_PLAYLIST_SORTING_LAST_EDITED, getData().getAddToPlaylistSorting());
     }
 
     @Test
@@ -282,6 +428,7 @@ public class MainUIDataTest {
 
     @Test
     public void copiedFromTheAccountTheSharedSettingsWereMadeWith() {
+        setUsed(); // None too, by a version before this one: it has no settings of this version to give the account
         AppPrefs prefs = getPrefs();
         MainUIData data = getData();
         ColorScheme picked = getOtherScheme(data, data.getColorScheme().id);
@@ -302,6 +449,7 @@ public class MainUIDataTest {
      */
     @Test
     public void copiedIntoTheAccountTheSharedSettingsWereMadeWith() {
+        setUsed(); // None too, by a version before this one: it has no settings of this version to give the account
         AppPrefs prefs = getPrefs();
         MainUIData data = getData();
         int defaultId = data.getColorScheme().id;
@@ -373,6 +521,63 @@ public class MainUIDataTest {
         MainUIData.resetInstanceForTesting();
 
         assertTrue(getData().isMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_LIKE));
+    }
+
+    /**
+     * In the menu of every card, off: it's turned on in the settings
+     */
+    @Test
+    public void playAsRegularVideoIsInEveryCardMenuOffByDefault() {
+        MainUIData data = getData();
+
+        for (int menu : CARD_MENUS) {
+            assertFalse("menu " + menu, data.isMenuItemEnabled(menu, MainUIData.MENU_ITEM_PLAY_AS_REGULAR_VIDEO));
+        }
+
+        assertMenus(MainUIData.MENU_ITEM_PLAY_AS_REGULAR_VIDEO, CARD_MENUS);
+    }
+
+    @Test
+    public void playAsRegularVideoComesAfterPlayFromStart() {
+        MainUIData data = getData();
+
+        for (int menu : CARD_MENUS) {
+            assertEquals("menu " + menu, data.getMenuItemIndex(menu, MainUIData.MENU_ITEM_PLAY_FROM_START) + 1,
+                    data.getMenuItemIndex(menu, MainUIData.MENU_ITEM_PLAY_AS_REGULAR_VIDEO));
+        }
+    }
+
+    /**
+     * Saved before there was one: it's new to the card menus, off, after Play from start
+     */
+    @Test
+    public void playAsRegularVideoIsAddedToTheSavedCardMenusOff() {
+        SavedMenus saved = SavedMenus.oldDefaults();
+
+        for (int menu : CARD_MENUS) {
+            saved.orders.get(menu).remove((Long) MainUIData.MENU_ITEM_PLAY_AS_REGULAR_VIDEO);
+            saved.items[menu] &= ~MainUIData.MENU_ITEM_PLAY_AS_REGULAR_VIDEO;
+        }
+
+        saved.save();
+
+        MainUIData data = getData();
+
+        for (int menu : CARD_MENUS) {
+            assertFalse("menu " + menu, data.isMenuItemEnabled(menu, MainUIData.MENU_ITEM_PLAY_AS_REGULAR_VIDEO));
+            assertEquals("menu " + menu, data.getMenuItemIndex(menu, MainUIData.MENU_ITEM_PLAY_FROM_START) + 1,
+                    data.getMenuItemIndex(menu, MainUIData.MENU_ITEM_PLAY_AS_REGULAR_VIDEO));
+        }
+    }
+
+    @Test
+    public void playAsRegularVideoTurnedOnStaysOn() {
+        getData().setMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_PLAY_AS_REGULAR_VIDEO);
+        ShadowLooper.shadowMainLooper().idle();
+        MainUIData.resetInstanceForTesting();
+
+        assertTrue(getData().isMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_PLAY_AS_REGULAR_VIDEO));
+        assertFalse(getData().isMenuItemEnabled(MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_ITEM_PLAY_AS_REGULAR_VIDEO));
     }
 
     /**
@@ -467,6 +672,231 @@ public class MainUIDataTest {
 
         assertFalse(getData().isMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_REFRESH_SECTION));
         assertTrue(getData().isMenuItemEnabled(MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_ITEM_REFRESH_SECTION));
+    }
+
+    /**
+     * Of a playlist kept on this device, in the Playlists section only, like Copy to YouTube
+     */
+    @Test
+    public void mergePlaylistIsInThePlaylistsMenuByDefault() {
+        assertTrue(getData().isMenuItemEnabled(MainUIData.MENU_PLAYLISTS, MainUIData.MENU_ITEM_MERGE_PLAYLIST));
+        assertMenus(MainUIData.MENU_ITEM_MERGE_PLAYLIST, MainUIData.MENU_PLAYLISTS);
+    }
+
+    @Test
+    public void mergePlaylistComesAfterCopyToYouTube() {
+        MainUIData data = getData();
+
+        assertEquals(data.getMenuItemIndex(MainUIData.MENU_PLAYLISTS, MainUIData.MENU_ITEM_COPY_PLAYLIST_TO_YOUTUBE) + 1,
+                data.getMenuItemIndex(MainUIData.MENU_PLAYLISTS, MainUIData.MENU_ITEM_MERGE_PLAYLIST));
+    }
+
+    /**
+     * Saved before there was one: it's new to the Playlists menu, on there and right after Copy to YouTube
+     */
+    @Test
+    public void mergePlaylistIsAddedToTheSavedPlaylistsMenuOn() {
+        SavedMenus saved = SavedMenus.oldDefaults();
+        saved.orders.get(MainUIData.MENU_PLAYLISTS).remove((Long) MainUIData.MENU_ITEM_MERGE_PLAYLIST);
+        saved.items[MainUIData.MENU_PLAYLISTS] &= ~MainUIData.MENU_ITEM_MERGE_PLAYLIST;
+        saved.save();
+
+        MainUIData data = getData();
+
+        assertTrue(data.isMenuItemEnabled(MainUIData.MENU_PLAYLISTS, MainUIData.MENU_ITEM_MERGE_PLAYLIST));
+        assertEquals(data.getMenuItemIndex(MainUIData.MENU_PLAYLISTS, MainUIData.MENU_ITEM_COPY_PLAYLIST_TO_YOUTUBE) + 1,
+                data.getMenuItemIndex(MainUIData.MENU_PLAYLISTS, MainUIData.MENU_ITEM_MERGE_PLAYLIST));
+    }
+
+    @Test
+    public void mergePlaylistTurnedOffStaysOff() {
+        getData().setMenuItemDisabled(MainUIData.MENU_PLAYLISTS, MainUIData.MENU_ITEM_MERGE_PLAYLIST);
+        ShadowLooper.shadowMainLooper().idle();
+        MainUIData.resetInstanceForTesting();
+
+        assertFalse(getData().isMenuItemEnabled(MainUIData.MENU_PLAYLISTS, MainUIData.MENU_ITEM_MERGE_PLAYLIST));
+    }
+
+    /**
+     * Of a card of a playlist, in each card menu (#156), right after Open playlist, which opens the same playlist. Not of a sidebar
+     * section.
+     */
+    @Test
+    public void searchPlaylistIsInEveryCardMenuAfterOpenPlaylist() {
+        MainUIData data = getData();
+
+        assertMenus(MainUIData.MENU_ITEM_SEARCH_PLAYLIST, MainUIData.MENU_VIDEOS, MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_HISTORY,
+                MainUIData.MENU_PLAYLISTS);
+
+        for (int menu : new int[] {MainUIData.MENU_VIDEOS, MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_HISTORY, MainUIData.MENU_PLAYLISTS}) {
+            assertTrue("menu " + menu, data.isMenuItemEnabled(menu, MainUIData.MENU_ITEM_SEARCH_PLAYLIST));
+            assertEquals("menu " + menu, data.getMenuItemIndex(menu, MainUIData.MENU_ITEM_OPEN_PLAYLIST) + 1,
+                    data.getMenuItemIndex(menu, MainUIData.MENU_ITEM_SEARCH_PLAYLIST));
+        }
+    }
+
+    /**
+     * Saved before there was one: it's new to each card menu, on there and right after Open playlist
+     */
+    @Test
+    public void searchPlaylistIsAddedToTheSavedMenusOn() {
+        SavedMenus saved = SavedMenus.oldDefaults();
+
+        for (int menu = 0; menu < MainUIData.MENU_COUNT; menu++) {
+            saved.orders.get(menu).remove((Long) MainUIData.MENU_ITEM_SEARCH_PLAYLIST);
+            saved.items[menu] &= ~MainUIData.MENU_ITEM_SEARCH_PLAYLIST;
+        }
+
+        saved.save();
+
+        MainUIData data = getData();
+
+        for (int menu : new int[] {MainUIData.MENU_VIDEOS, MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_HISTORY, MainUIData.MENU_PLAYLISTS}) {
+            assertTrue("menu " + menu, data.isMenuItemEnabled(menu, MainUIData.MENU_ITEM_SEARCH_PLAYLIST));
+            assertEquals("menu " + menu, data.getMenuItemIndex(menu, MainUIData.MENU_ITEM_OPEN_PLAYLIST) + 1,
+                    data.getMenuItemIndex(menu, MainUIData.MENU_ITEM_SEARCH_PLAYLIST));
+        }
+    }
+
+    @Test
+    public void searchPlaylistTurnedOffStaysOff() {
+        getData().setMenuItemDisabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SEARCH_PLAYLIST);
+        ShadowLooper.shadowMainLooper().idle();
+        MainUIData.resetInstanceForTesting();
+
+        assertFalse(getData().isMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SEARCH_PLAYLIST));
+        assertTrue(getData().isMenuItemEnabled(MainUIData.MENU_PLAYLISTS, MainUIData.MENU_ITEM_SEARCH_PLAYLIST));
+    }
+
+    /**
+     * Of a card of the History section (#187): in History's card menu only, on, right after Search in playlist
+     */
+    @Test
+    public void searchHistoryIsInTheHistoryMenuAfterSearchPlaylist() {
+        MainUIData data = getData();
+
+        assertMenus(MainUIData.MENU_ITEM_SEARCH_HISTORY, MainUIData.MENU_HISTORY);
+        assertTrue(data.isMenuItemEnabled(MainUIData.MENU_HISTORY, MainUIData.MENU_ITEM_SEARCH_HISTORY));
+        assertEquals(data.getMenuItemIndex(MainUIData.MENU_HISTORY, MainUIData.MENU_ITEM_SEARCH_PLAYLIST) + 1,
+                data.getMenuItemIndex(MainUIData.MENU_HISTORY, MainUIData.MENU_ITEM_SEARCH_HISTORY));
+    }
+
+    /**
+     * Saved before there was one: it's new to History's card menu, on there and right after Search in playlist
+     */
+    @Test
+    public void searchHistoryIsAddedToTheSavedHistoryMenuOn() {
+        SavedMenus saved = SavedMenus.oldDefaults();
+
+        for (int menu = 0; menu < MainUIData.MENU_COUNT; menu++) {
+            saved.orders.get(menu).remove((Long) MainUIData.MENU_ITEM_SEARCH_HISTORY);
+            saved.items[menu] &= ~MainUIData.MENU_ITEM_SEARCH_HISTORY;
+        }
+
+        saved.save();
+
+        MainUIData data = getData();
+
+        assertTrue(data.isMenuItemEnabled(MainUIData.MENU_HISTORY, MainUIData.MENU_ITEM_SEARCH_HISTORY));
+        assertEquals(data.getMenuItemIndex(MainUIData.MENU_HISTORY, MainUIData.MENU_ITEM_SEARCH_PLAYLIST) + 1,
+                data.getMenuItemIndex(MainUIData.MENU_HISTORY, MainUIData.MENU_ITEM_SEARCH_HISTORY));
+    }
+
+    @Test
+    public void searchHistoryTurnedOffStaysOff() {
+        getData().setMenuItemDisabled(MainUIData.MENU_HISTORY, MainUIData.MENU_ITEM_SEARCH_HISTORY);
+        ShadowLooper.shadowMainLooper().idle();
+        MainUIData.resetInstanceForTesting();
+
+        assertFalse(getData().isMenuItemEnabled(MainUIData.MENU_HISTORY, MainUIData.MENU_ITEM_SEARCH_HISTORY));
+    }
+
+    /**
+     * Of a card of the Subscriptions section: in the Subscriptions card menu only, on, right after Search in playlist (Search history
+     * is between them in the default order, not in that menu)
+     */
+    @Test
+    public void searchSubscriptionsIsInTheSubscriptionsMenuAfterSearchPlaylist() {
+        MainUIData data = getData();
+
+        assertMenus(MainUIData.MENU_ITEM_SEARCH_SUBSCRIPTIONS, MainUIData.MENU_SUBSCRIPTIONS);
+        assertTrue(data.isMenuItemEnabled(MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_ITEM_SEARCH_SUBSCRIPTIONS));
+        assertEquals(data.getMenuItemIndex(MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_ITEM_SEARCH_PLAYLIST) + 1,
+                data.getMenuItemIndex(MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_ITEM_SEARCH_SUBSCRIPTIONS));
+    }
+
+    /**
+     * Saved before there was one: it's new to the Subscriptions card menu, on there and right after Search in playlist
+     */
+    @Test
+    public void searchSubscriptionsIsAddedToTheSavedSubscriptionsMenuOn() {
+        SavedMenus saved = SavedMenus.oldDefaults();
+
+        for (int menu = 0; menu < MainUIData.MENU_COUNT; menu++) {
+            saved.orders.get(menu).remove((Long) MainUIData.MENU_ITEM_SEARCH_SUBSCRIPTIONS);
+            saved.items[menu] &= ~MainUIData.MENU_ITEM_SEARCH_SUBSCRIPTIONS;
+        }
+
+        saved.save();
+
+        MainUIData data = getData();
+
+        assertTrue(data.isMenuItemEnabled(MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_ITEM_SEARCH_SUBSCRIPTIONS));
+        assertEquals(data.getMenuItemIndex(MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_ITEM_SEARCH_PLAYLIST) + 1,
+                data.getMenuItemIndex(MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_ITEM_SEARCH_SUBSCRIPTIONS));
+    }
+
+    @Test
+    public void searchSubscriptionsTurnedOffStaysOff() {
+        getData().setMenuItemDisabled(MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_ITEM_SEARCH_SUBSCRIPTIONS);
+        ShadowLooper.shadowMainLooper().idle();
+        MainUIData.resetInstanceForTesting();
+
+        assertFalse(getData().isMenuItemEnabled(MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_ITEM_SEARCH_SUBSCRIPTIONS));
+    }
+
+    /**
+     * Of a card of the My videos section (#197), whose cards have the Videos menu: in that menu only, on, right after Search in playlist
+     * (Search history and Search subscriptions are between them in the default order, not in that menu)
+     */
+    @Test
+    public void searchMyVideosIsInTheVideosMenuAfterSearchPlaylist() {
+        MainUIData data = getData();
+
+        assertMenus(MainUIData.MENU_ITEM_SEARCH_MY_VIDEOS, MainUIData.MENU_VIDEOS);
+        assertTrue(data.isMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SEARCH_MY_VIDEOS));
+        assertEquals(data.getMenuItemIndex(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SEARCH_PLAYLIST) + 1,
+                data.getMenuItemIndex(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SEARCH_MY_VIDEOS));
+    }
+
+    /**
+     * Saved before there was one: it's new to the Videos card menu, on there and right after Search in playlist
+     */
+    @Test
+    public void searchMyVideosIsAddedToTheSavedVideosMenuOn() {
+        SavedMenus saved = SavedMenus.oldDefaults();
+
+        for (int menu = 0; menu < MainUIData.MENU_COUNT; menu++) {
+            saved.orders.get(menu).remove((Long) MainUIData.MENU_ITEM_SEARCH_MY_VIDEOS);
+            saved.items[menu] &= ~MainUIData.MENU_ITEM_SEARCH_MY_VIDEOS;
+        }
+
+        saved.save();
+
+        MainUIData data = getData();
+
+        assertTrue(data.isMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SEARCH_MY_VIDEOS));
+        assertEquals(data.getMenuItemIndex(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SEARCH_PLAYLIST) + 1,
+                data.getMenuItemIndex(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SEARCH_MY_VIDEOS));
+    }
+
+    @Test
+    public void searchMyVideosTurnedOffStaysOff() {
+        getData().setMenuItemDisabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SEARCH_MY_VIDEOS);
+        ShadowLooper.shadowMainLooper().idle();
+        MainUIData.resetInstanceForTesting();
+
+        assertFalse(getData().isMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SEARCH_MY_VIDEOS));
     }
 
     @Test
@@ -760,8 +1190,7 @@ public class MainUIDataTest {
     public void menusHaveOnlyTheirItems() {
         assertMenus(MainUIData.MENU_ITEM_NOT_INTERESTED, MainUIData.MENU_VIDEOS, MainUIData.MENU_SUBSCRIPTIONS);
         assertMenus(MainUIData.MENU_ITEM_NOT_RECOMMEND_CHANNEL, MainUIData.MENU_VIDEOS);
-        assertMenus(MainUIData.MENU_ITEM_HIDE, MainUIData.MENU_VIDEOS, MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_HISTORY,
-                MainUIData.MENU_PLAYLISTS);
+        assertMenus(MainUIData.MENU_ITEM_HIDE, MainUIData.MENU_VIDEOS, MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_HISTORY);
         assertMenus(MainUIData.MENU_ITEM_REMOVE_FROM_HISTORY, MainUIData.MENU_HISTORY);
         assertMenus(MainUIData.MENU_ITEM_CLEAR_HISTORY, MainUIData.MENU_HISTORY, MainUIData.MENU_SIDEBAR);
         assertMenus(MainUIData.MENU_ITEM_RENAME_PLAYLIST, MainUIData.MENU_PLAYLISTS);
@@ -793,7 +1222,7 @@ public class MainUIDataTest {
 
         MainUIData data = getData();
 
-        for (int menu : new int[] {MainUIData.MENU_VIDEOS, MainUIData.MENU_HISTORY, MainUIData.MENU_PLAYLISTS}) {
+        for (int menu : new int[] {MainUIData.MENU_VIDEOS, MainUIData.MENU_HISTORY}) {
             assertTrue("menu " + menu, data.isMenuItemEnabled(menu, MainUIData.MENU_ITEM_HIDE));
             // Where it is by default: right above Mark as watched
             assertEquals("menu " + menu, data.getMenuItemIndex(menu, MainUIData.MENU_ITEM_MARK_AS_WATCHED) - 1,
@@ -801,6 +1230,26 @@ public class MainUIDataTest {
         }
 
         assertFalse(data.isMenuItemEnabled(MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_ITEM_HIDE));
+        // The playlists keep the hidden videos: not an item of their menu
+        assertFalse(data.isMenuItemEnabled(MainUIData.MENU_PLAYLISTS, MainUIData.MENU_ITEM_HIDE));
+    }
+
+    /**
+     * Saved while the playlists had Hide: it's gone from their menu, the other menus keep it as it was
+     */
+    @Test
+    public void hideIsDroppedFromThePlaylistsMenu() {
+        SavedMenus saved = SavedMenus.oldDefaults();
+        saved.orders.get(MainUIData.MENU_PLAYLISTS).add(MainUIData.MENU_ITEM_HIDE);
+        saved.items[MainUIData.MENU_PLAYLISTS] |= MainUIData.MENU_ITEM_HIDE;
+        saved.save();
+
+        MainUIData data = getData();
+
+        assertFalse(data.getMenuItemsOrdered(MainUIData.MENU_PLAYLISTS).contains(MainUIData.MENU_ITEM_HIDE));
+        assertFalse(data.isMenuItemEnabled(MainUIData.MENU_PLAYLISTS, MainUIData.MENU_ITEM_HIDE));
+        assertTrue(data.isMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_HIDE));
+        assertTrue(data.isMenuItemEnabled(MainUIData.MENU_HISTORY, MainUIData.MENU_ITEM_HIDE));
     }
 
     @Test
@@ -1009,6 +1458,53 @@ public class MainUIDataTest {
         return Helpers.mergeData(null, 1.0f, 1.0f, scheme.id);
     }
 
+    /**
+     * The skin the app shows (Skins). Without one set, as in the other tests, it's the classic one.
+     */
+    private static void setAppliedSkin(int skinId) {
+        Skins.setProvider(new Skins.Provider() {
+            @Override
+            public List<Integer> getSkinIds() {
+                return Arrays.asList(MainUIData.SKIN_CLASSIC, MainUIData.SKIN_HYBRID, MainUIData.SKIN_HYBRID_CLASSIC_PLAYER,
+                        MainUIData.SKIN_MODERN);
+            }
+
+            @Override
+            public int getSkinNameResId(int id) {
+                return 0;
+            }
+
+            @Override
+            public int getAppliedSkinId() {
+                return skinId;
+            }
+
+            @Override
+            public int getAppliedLookId() {
+                return skinId;
+            }
+
+            @Override
+            public SkinTraits getTraits(int id) {
+                return SkinTraits.CLASSIC;
+            }
+
+            @Override
+            public void applyPickedSkin(Context context) {
+            }
+
+            @Override
+            public boolean isPickedSkinInPlace(Context context) {
+                return true;
+            }
+
+            @Override
+            public boolean replace(Activity activity) {
+                return false;
+            }
+        });
+    }
+
     private static ColorScheme getOtherScheme(MainUIData data, int... ids) {
         for (ColorScheme scheme : data.getColorSchemes()) {
             if (!contains(ids, scheme.id)) {
@@ -1030,7 +1526,9 @@ public class MainUIDataTest {
     }
 
     private static void clearSaved() {
-        TestAccounts.clearSaved(getPrefs(), DATA_KEY);
+        TestAccounts.clearProfiles(getPrefs());
+        // As at the first start
+        getPrefs().setNewProfileForTesting(true);
         MainUIData.resetInstanceForTesting();
     }
 

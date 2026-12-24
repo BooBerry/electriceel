@@ -2,6 +2,7 @@ package com.liskovsoft.smartyoutubetv2.common.misc;
 
 import android.content.Context;
 import android.view.KeyEvent;
+import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.SearchPresenter;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
@@ -55,9 +56,9 @@ public class GlobalKeyTranslator extends KeyTranslator {
     }
 
     private void addSearchAction() {
-        Runnable searchAction = () -> getSearchPresenter().startSearch(null);
+        KeyAction searchAction = new KeyAction(R.string.action_search, () -> getSearchPresenter().startSearch(null));
 
-        Map<Integer, Runnable> actionMapping = getActionMapping();
+        Map<Integer, KeyAction> actionMapping = getActionMapping();
 
         actionMapping.put(KeyEvent.KEYCODE_AT, searchAction);
 

@@ -81,24 +81,57 @@ public class HedgedDataSourceTest {
     }
 
     /**
-     * The first, still opening, closes itself when it ends; the next request goes to another source than it
+     * The first, still opening, closes itself when it ends; the next request goes to the source that answered, which holds the host it
+     * went to (see HedgedDataSource#adoptAsPrimary), not to the first nor to a fresh one
      */
     @Test
-    public void theFirstStillOpeningIsClosedWhenItEndsAndNotUsedAgain() throws Exception {
+    public void theFirstStillOpeningIsClosedWhenItEndsAndTheNextRequestGoesToTheOneThatAnswered() throws Exception {
         CountDownLatch release = new CountDownLatch(1);
         FakeSource hung = willAnswerOn(release, 3_000);
-        willAnswerAfter(0, 3_000);
-        FakeSource next = willAnswerAfter(0, 500_000);
+        FakeSource again = willAnswerAfter(0, 3_000);
         DataSource source = HedgedDataSource.create(this::next, HEDGE_MS);
 
         source.open(INIT);
         source.close();
         source.open(MEDIA);
 
-        assertEquals(1, next.opens);
+        assertEquals(1, hung.opens);
+        assertEquals(2, again.opens);
+        assertEquals(2, mMade.size());
 
         release.countDown();
         assertTrue(hung.closed.await(2, TimeUnit.SECONDS));
+    }
+
+    /**
+     * C07Y4AGE #4, #6: the second request went to the host the first hung on, a fresh source resolving to it again. A factory that
+     * knows another host gives the second request's source (see HedgedDataSource.HedgeFactory).
+     */
+    @Test
+    public void theRequestAskedForAgainOpensOnTheFactorysHedgeSource() throws Exception {
+        FakeSource hung = willAnswerAfter(5_000, 3_000);
+        FakeSource hedge = new FakeSource(0, 3_000, null, null);
+        HedgedDataSource.HedgeFactory factory = new HedgedDataSource.HedgeFactory() {
+            @Override
+            public DataSource createDataSource() {
+                return next();
+            }
+
+            @Override
+            public DataSource createHedgeDataSource() {
+                mMade.add(hedge);
+                return hedge;
+            }
+        };
+        DataSource source = HedgedDataSource.create(factory, HEDGE_MS);
+
+        source.open(INIT);
+        byte[] buffer = new byte[16];
+        source.read(buffer, 0, buffer.length);
+
+        assertEquals(1, hung.opens);
+        assertEquals(1, hedge.opens);
+        assertEquals(1, hedge.reads);
     }
 
     /**
@@ -163,6 +196,112 @@ public class HedgedDataSourceTest {
 
         assertEquals(1, hung.listeners);
         assertEquals(0, again.listeners);
+
+        // Closed, it's the next requests' source (see HedgedDataSource#adoptAsPrimary): counted from its next request
+        source.close();
+        assertEquals(1, again.listeners);
+    }
+
+    /**
+     * Z16EV9TS #2, #3, CVA62TES #4: a segment's opening hung 8 s in its handshake while others to the same server took 0.1 s, the
+     * player with nothing to play. Asked for again on another connection, the first answer read.
+     */
+    @Test
+    public void aMediaChunkThatHangsWithNothingToPlayIsAskedForAgainAndTheFirstAnswerIsRead() throws Exception {
+        FakeSource hung = willAnswerAfter(5_000, 500_000);
+        FakeSource again = willAnswerAfter(0, 500_000);
+        DataSource source = HedgedDataSource.create(this::next, HEDGE_MS, () -> true, false);
+
+        long startMs = System.currentTimeMillis();
+        assertEquals(500_000, source.open(MEDIA));
+        assertTrue(System.currentTimeMillis() - startMs < 2_000);
+
+        byte[] buffer = new byte[16];
+        source.read(buffer, 0, buffer.length);
+        assertEquals(1, again.reads);
+        assertEquals(0, hung.reads);
+    }
+
+    /**
+     * With nothing to play, one that answers soon is asked for once
+     */
+    @Test
+    public void aMediaChunkAnsweredSoonWithNothingToPlayIsAskedForOnce() throws Exception {
+        willAnswerAfter(0, 500_000);
+        DataSource source = HedgedDataSource.create(this::next, HEDGE_MS, () -> true, false);
+
+        assertEquals(500_000, source.open(MEDIA));
+
+        assertEquals(1, mMade.size());
+    }
+
+    /**
+     * Playing from its buffer, a live segment's opening may be its server's hold till the segment exists: waited for, not asked again
+     */
+    @Test
+    public void aWatchedMediaChunkSlowToOpenWhileThePlayerPlaysIsAskedForOnce() throws Exception {
+        willAnswerAfter(400, 500_000);
+        DataSource source = HedgedDataSource.create(this::next, HEDGE_MS, () -> false, true);
+
+        assertEquals(500_000, source.open(MEDIA));
+
+        assertEquals(1, mMade.size());
+    }
+
+    /**
+     * Asked for while the player played, still opening when it runs out: asked for again then
+     */
+    @Test
+    public void aWatchedMediaChunkStillOpeningIsAskedForAgainOnceThePlayerRunsOut() throws Exception {
+        FakeSource hung = willAnswerAfter(5_000, 500_000);
+        FakeSource again = willAnswerAfter(0, 500_000);
+        long ranOutAtMs = System.currentTimeMillis() + 150;
+        DataSource source = HedgedDataSource.create(this::next, HEDGE_MS, () -> System.currentTimeMillis() >= ranOutAtMs, true);
+
+        long startMs = System.currentTimeMillis();
+        assertEquals(500_000, source.open(MEDIA));
+        long tookMs = System.currentTimeMillis() - startMs;
+
+        // Not at the hedge's time, the player still playing; once it ran out
+        assertTrue(tookMs >= 150);
+        assertTrue(tookMs < 2_000);
+        // Asked for twice, and no third source made: the next requests go to the one that answered once it's closed (see
+        // HedgedDataSource#adoptAsPrimary), the first still opening on its own thread
+        assertEquals(1, hung.opens);
+        assertEquals(1, again.opens);
+        assertEquals(2, mMade.size());
+        byte[] buffer = new byte[16];
+        source.read(buffer, 0, buffer.length);
+        assertEquals(1, again.reads);
+        assertEquals(0, hung.reads);
+    }
+
+    /**
+     * A video's segment asked for while the player played isn't watched: opened as before, once, whatever comes after
+     */
+    @Test
+    public void anUnwatchedMediaChunkAskedForWhileThePlayerPlayedIsAskedForOnce() throws Exception {
+        willAnswerAfter(400, 500_000);
+        long ranOutAtMs = System.currentTimeMillis() + 100;
+        DataSource source = HedgedDataSource.create(this::next, HEDGE_MS, () -> System.currentTimeMillis() >= ranOutAtMs, false);
+
+        assertEquals(500_000, source.open(MEDIA));
+
+        assertEquals(1, mMade.size());
+    }
+
+    /**
+     * A request with a body carries its stream's state (SABR's): never sent twice
+     */
+    @Test
+    public void aPostIsAskedForOnceWithNothingToPlay() throws Exception {
+        willAnswerAfter(400, 500_000);
+        DataSource source = HedgedDataSource.create(this::next, HEDGE_MS, () -> true, true);
+        DataSpec post = new DataSpec(MEDIA.uri, DataSpec.HTTP_METHOD_POST, new byte[]{1}, 0, 0, 500_000, null, 0);
+
+        assertEquals(500_000, source.open(post));
+
+        assertEquals(1, mMade.size());
     }
 
     private final List<FakeSource> mPlanned = new ArrayList<>();

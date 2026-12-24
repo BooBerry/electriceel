@@ -17,8 +17,10 @@ import com.liskovsoft.smartyoutubetv2.common.app.views.AppDialogView;
 import com.liskovsoft.smartyoutubetv2.common.app.views.BrowseView;
 import com.liskovsoft.smartyoutubetv2.common.app.views.ChannelUploadsView;
 import com.liskovsoft.smartyoutubetv2.common.app.views.ChannelView;
+import com.liskovsoft.smartyoutubetv2.common.app.views.CustomThemeView;
 import com.liskovsoft.smartyoutubetv2.common.app.views.KeywordWordsView;
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
+import com.liskovsoft.smartyoutubetv2.common.app.views.KeyTesterView;
 import com.liskovsoft.smartyoutubetv2.common.app.views.QrCodeView;
 import com.liskovsoft.smartyoutubetv2.common.app.views.ReleaseNotesView;
 import com.liskovsoft.smartyoutubetv2.common.app.views.SearchView;
@@ -30,13 +32,19 @@ import com.liskovsoft.smartyoutubetv2.common.app.views.WebBrowserView;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.AppExits;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.AudioOutputProbe;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.AudioTracksSinceBoot;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.DataApiCallLog;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.HeapWatch;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.HostRecency;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.LastState;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.MediaNetworks;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.ExoMediaSourceFactory;
+import com.liskovsoft.smartyoutubetv2.common.misc.ShownVideoFilter;
 import com.liskovsoft.smartyoutubetv2.common.misc.WatchLaterManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.HomeScreenPlaylistsData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.NetworkData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
+import com.liskovsoft.smartyoutubetv2.common.utils.ImageRefresh;
 import com.liskovsoft.smartyoutubetv2.tv.adapter.VideoGroupObjectAdapter;
 import com.liskovsoft.smartyoutubetv2.tv.ui.adddevice.AddDeviceActivity;
 import com.liskovsoft.smartyoutubetv2.tv.ui.browse.BrowseActivity;
@@ -45,7 +53,9 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.channeluploads.ChannelUploadsActivit
 import com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.AppDialogActivity;
 import com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.AppDialogActivityOpaque;
 import com.liskovsoft.smartyoutubetv2.tv.ui.keywords.KeywordWordsActivity;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.settings.CustomThemeActivity;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.PlaybackActivity;
+import com.liskovsoft.smartyoutubetv2.tv.ui.keytester.KeyTesterActivity;
 import com.liskovsoft.smartyoutubetv2.tv.ui.qrcode.QrCodeActivity;
 import com.liskovsoft.smartyoutubetv2.tv.ui.releasenotes.ReleaseNotesActivity;
 import com.liskovsoft.smartyoutubetv2.tv.ui.search.tags.SearchTagsActivity;
@@ -108,16 +118,28 @@ public class MainApplication extends MultiDexApplication implements Configuratio
         RxHelper.setupGlobalErrorHandler();
         // A process killed before it showed anything (e.g. started for a job) says so on the next start (see AppExits)
         LastState.onProcessStart(this);
+        // A process left with nothing on screen whose heap fills (see AppExits)
+        HeapWatch.start(this);
         // When the TV or the receiver last came or went, for a refused AudioTrack (see ErrorFixerController)
         AudioOutputProbe.init(this);
         // The players' AudioTracks counted since the device booted, for a refused one (see DeviceCapabilities#buildState)
         AudioTracksSinceBoot.init(this);
+        // When each server's name was looked up before, told on a slow lookup (see Connections)
+        HostRecency.init(this);
+        // When each media network last failed or redirected, told on a start's rows; its failures skipped by a new process too
+        MediaNetworks.init(this);
+        // Each YouTube Data API request made with the user's own key, kept for Submit data: Home's lookups come before any video
+        DataApiCallLog.init(this);
+        // The versions of the images that changed, read off the main thread before a card needs them (see ImageRefresh)
+        ImageRefresh.init(this);
         setupViewManager();
 
         // The channels can be updated with nothing else of the app running
         HomeScreenPlaylistsData.registerChannelsSource(this);
-        // A change of Watch later shows at once on the cards of every screen
-        WatchLaterManager.setOnChanged(VideoGroupObjectAdapter::syncWatchLater);
+        // A change of what the filters hide or mark shows at once on the cards of every screen (see ShownVideoFilter)
+        ShownVideoFilter.setApplier(VideoGroupObjectAdapter::refilterAll);
+        // A change of Watch later too
+        WatchLaterManager.setOnChanged(changes -> ShownVideoFilter.apply(this));
         // A live stream with only a SABR URL is asked its head over it, before the player exists (e.g. a prefetch)
         ExoMediaSourceFactory.installSabrLiveHead();
     }
@@ -126,13 +148,21 @@ public class MainApplication extends MultiDexApplication implements Configuratio
      * Hidden, the UI's images only make the process a bigger target for the low memory killer: it kills one with a foreground service
      * running too (e.g. the remote control's, see AppExits). The images shown stay: Glide keeps the ones in use, and by itself only
      * halves its cache for a hidden UI. The TV poToken's WebView isn't kept past its token (see TvPoTokenProvider#closeMinted).
+     * <p>
+     * In front, on a device short of memory: the images out of use go too, half of them as it runs low (Glide leaves them all then) and
+     * all when it's critical (Glide halves them). KBRKV6MW #2: 434 MB of native memory on a 1.7 GB stick, RUNNING_CRITICAL, then a crash.
      */
     @Override
     public void onTrimMemory(int level) {
         super.onTrimMemory(level);
 
-        if (level >= TRIM_MEMORY_UI_HIDDEN) {
+        // With the whole process's memory: a kill for memory that follows is told with it (see AppExits)
+        LastState.onTrimMemory(this, level);
+
+        if (level >= TRIM_MEMORY_RUNNING_CRITICAL) {
             Glide.get(this).clearMemory();
+        } else if (level == TRIM_MEMORY_RUNNING_LOW) {
+            Glide.get(this).trimMemory(TRIM_MEMORY_RUNNING_CRITICAL);
         }
     }
 
@@ -169,7 +199,9 @@ public class MainApplication extends MultiDexApplication implements Configuratio
         registry.addView(QrCodeView.class, QrCodeActivity.class, false);
         registry.addView(KeywordWordsView.class, KeywordWordsActivity.class, false);
         registry.addView(ReleaseNotesView.class, ReleaseNotesActivity.class, false);
+        registry.addView(KeyTesterView.class, KeyTesterActivity.class, false);
         registry.addView(SettingsCardsView.class, SettingsCardsActivity.class, false);
+        registry.addView(CustomThemeView.class, CustomThemeActivity.class, false);
         registry.init(this);
     }
 

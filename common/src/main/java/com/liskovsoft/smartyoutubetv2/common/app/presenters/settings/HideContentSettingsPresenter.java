@@ -4,6 +4,8 @@ import android.content.Context;
 
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.smartyoutubetv2.common.R;
+import com.liskovsoft.smartyoutubetv2.common.app.models.data.SettingsPanel;
+import com.liskovsoft.smartyoutubetv2.common.app.models.data.SettingsRows;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
@@ -44,31 +46,52 @@ public class HideContentSettingsPresenter extends BasePresenter<Void> {
      * A submenu per kind of content
      */
     public void show() {
-        AppDialogPresenter presenter = AppDialogPresenter.instance(getContext());
+        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.hide_unwanted_content),
+                this::appendRows, null);
+    }
 
+    /**
+     * The rows of the panel show shows (see SettingsPanel)
+     */
+    public void appendRows(SettingsRows presenter) {
         List<OptionItem> options = new ArrayList<>();
-        options.add(createMenuItem(R.string.header_shorts, this::showShortsMenu));
-        options.add(createMenuItem(R.string.hide_content_mixes, this::showMixesMenu));
-        options.add(createMenuItem(R.string.hide_content_watched, this::showWatchedMenu));
-        options.add(createMenuItem(R.string.hide_content_upcoming, this::showUpcomingMenu));
-        options.add(createMenuItem(R.string.hide_content_duplicates, this::showDuplicatesMenu));
-        options.add(createMenuItem(R.string.subscription_groups, this::showChannelGroupsMenu));
-        options.add(createMenuItem(R.string.hide_old_videos, () -> OldVideosSettingsPresenter.instance(getContext()).show()));
-        options.add(createMenuItem(R.string.keyword_filtering, () -> KeywordFilterSettingsPresenter.instance(getContext()).show()));
+        options.add(createMenuItem(R.string.header_shorts, this::showShortsMenu, this::appendShortsMenuRows));
+        options.add(createMenuItem(R.string.hide_content_mixes, this::showMixesMenu, this::appendMixesMenuRows));
+        options.add(createMenuItem(R.string.hide_content_stations, this::showStationsMenu, this::appendStationsMenuRows));
+        options.add(createMenuItem(R.string.hide_content_watched, this::showWatchedMenu, this::appendWatchedMenuRows));
+        options.add(createMenuItem(R.string.hide_content_upcoming, this::showUpcomingMenu, this::appendUpcomingMenuRows));
+        options.add(createMenuItem(R.string.hide_content_duplicates, this::showDuplicatesMenu, this::appendDuplicatesMenuRows));
+        options.add(createMenuItem(R.string.subscribed_channels, this::showSubscribedChannelsMenu, this::appendSubscribedChannelsMenuRows));
+        options.add(createMenuItem(R.string.subscription_groups, this::showChannelGroupsMenu, this::appendChannelGroupsMenuRows));
+        options.add(createMenuItem(R.string.hide_old_videos, () -> OldVideosSettingsPresenter.instance(getContext()).show(),
+                rows -> OldVideosSettingsPresenter.instance(getContext()).appendRows(rows)));
+        options.add(createMenuItem(R.string.hide_videos_by_duration, () -> RangeFilterSettingsPresenter.duration(getContext()).show(),
+                rows -> RangeFilterSettingsPresenter.duration(getContext()).appendRows(rows)));
+        options.add(createMenuItem(R.string.hide_videos_by_views, () -> RangeFilterSettingsPresenter.views(getContext()).show(),
+                rows -> RangeFilterSettingsPresenter.views(getContext()).appendRows(rows)));
+        options.add(createMenuItem(R.string.keyword_filtering, () -> KeywordFilterSettingsPresenter.instance(getContext()).show(),
+                rows -> KeywordFilterSettingsPresenter.instance(getContext()).appendRows(rows)));
 
-        OptionItem categories = createMenuItem(R.string.hide_content_categories, this::showCategoriesMenu);
+        OptionItem categories = createMenuItem(R.string.hide_content_categories, this::showCategoriesMenu, this::appendCategoriesMenuRows);
         options.add(categories);
         FilteringSettingsPresenter.appendCategoriesKeyNote(getContext(), categories, options);
 
         String title = getContext().getString(R.string.hide_unwanted_content);
         presenter.appendCheckedCategory(title, options);
-        presenter.showDialog(title);
     }
 
     /**
      * With the quick toggle enabled, its button on the main screen turns the other options off and on, as they're set
      */
     private void showShortsMenu() {
+        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.header_shorts),
+                this::appendShortsMenuRows, null);
+    }
+
+    /**
+     * The rows of the menu showShortsMenu shows (see SettingsPanel)
+     */
+    private void appendShortsMenuRows(SettingsRows rows) {
         List<OptionItem> options = new ArrayList<>();
 
         OptionItem quickToggle = UiOptionItem.from(getContext().getString(R.string.quick_toggle),
@@ -98,31 +121,94 @@ public class HideContentSettingsPresenter extends BasePresenter<Void> {
         options.add(UiOptionItem.from(getContext().getString(R.string.hide_shorts_history),
                 option -> {
                     mHideContentData.setContentHidden(MediaServiceData.CONTENT_SHORTS_HISTORY_ROW, option.isSelected());
-                    BrowsePresenter.instance(getContext()).updateHistoryStyle();
+                    // History without its Videos/Shorts toggle, or with it again
+                    BrowsePresenter.instance(getContext()).updateKindSections();
                 },
                 mMediaServiceData.isContentHiddenInSettings(MediaServiceData.CONTENT_SHORTS_HISTORY_ROW)));
         options.add(createContentItem(R.string.hide_shorts_from_sports, MediaServiceData.CONTENT_SHORTS_SPORTS));
         options.add(createContentItem(R.string.hide_shorts_from_live, MediaServiceData.CONTENT_SHORTS_LIVE));
-        options.add(createContentItem(R.string.hide_shorts_from_my_videos, MediaServiceData.CONTENT_SHORTS_MY_VIDEOS));
+        options.add(UiOptionItem.from(getContext().getString(R.string.hide_shorts_from_my_videos),
+                option -> {
+                    mHideContentData.setContentHidden(MediaServiceData.CONTENT_SHORTS_MY_VIDEOS, option.isSelected());
+                    // My videos without its Videos/Shorts toggle, or with it again
+                    BrowsePresenter.instance(getContext()).updateKindSections();
+                },
+                mMediaServiceData.isContentHiddenInSettings(MediaServiceData.CONTENT_SHORTS_MY_VIDEOS)));
         options.add(createContentItem(R.string.hide_shorts_from_gaming, MediaServiceData.CONTENT_SHORTS_GAMING));
         options.add(createContentItem(R.string.hide_shorts_from_news, MediaServiceData.CONTENT_SHORTS_NEWS));
         options.add(createContentItem(R.string.hide_shorts_from_music, MediaServiceData.CONTENT_SHORTS_MUSIC));
 
-        showSubmenu(R.string.header_shorts, options);
+        rows.appendCheckedCategory(getContext().getString(R.string.header_shorts), options);
     }
 
     private void showMixesMenu() {
+        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.hide_content_mixes),
+                this::appendMixesMenuRows, null);
+    }
+
+    /**
+     * The rows of the menu showMixesMenu shows (see SettingsPanel)
+     */
+    private void appendMixesMenuRows(SettingsRows rows) {
         List<OptionItem> options = new ArrayList<>();
 
         options.add(createContentItem(R.string.hide_mixes, MediaServiceData.CONTENT_MIXES));
 
-        showSubmenu(R.string.hide_content_mixes, options);
+        rows.appendCheckedCategory(getContext().getString(R.string.hide_content_mixes), options);
     }
 
-    private void showWatchedMenu() {
+    /**
+     * The live streams YouTube marks "STATION" (e.g. an artist's station, a "24/7" radio), in every section as the mixes
+     */
+    private void showStationsMenu() {
+        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.hide_content_stations),
+                this::appendStationsMenuRows, null);
+    }
+
+    /**
+     * The rows of the menu showStationsMenu shows (see SettingsPanel)
+     */
+    private void appendStationsMenuRows(SettingsRows rows) {
         List<OptionItem> options = new ArrayList<>();
 
+        options.add(createContentItem(R.string.hide_stations, MediaServiceData.CONTENT_STATIONS));
+
+        rows.appendCheckedCategory(getContext().getString(R.string.hide_content_stations), options);
+    }
+
+    /**
+     * With the quick toggle enabled, its button on the main screen turns the other options off and on, as they're set. But for
+     * Notifications: it removes the notification on YouTube once the video is played, which the toggle couldn't bring back.
+     */
+    private void showWatchedMenu() {
+        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.hide_content_watched),
+                this::appendWatchedMenuRows, null);
+    }
+
+    /**
+     * The rows of the menu showWatchedMenu shows (see SettingsPanel)
+     */
+    private void appendWatchedMenuRows(SettingsRows rows) {
+        List<OptionItem> options = new ArrayList<>();
+
+        OptionItem quickToggle = UiOptionItem.from(getContext().getString(R.string.quick_toggle),
+                option -> {
+                    if (option.isSelected()) {
+                        // Starts on: the options apply as before
+                        mHideContentData.setWatchedQuickToggleHiding(true);
+                    }
+
+                    mHideContentData.setWatchedQuickToggleEnabled(option.isSelected());
+                },
+                mMediaServiceData.isWatchedQuickToggleEnabled());
+        quickToggle.setToggle(true);
+        options.add(quickToggle);
+
         options.add(createContentItem(R.string.hide_watched_from_home, MediaServiceData.CONTENT_WATCHED_HOME));
+        options.add(UiOptionItem.from(getContext().getString(R.string.hide_watched_from_shorts),
+                getContext().getString(R.string.hide_watched_from_shorts_desc),
+                option -> mHideContentData.setContentHidden(MediaServiceData.CONTENT_WATCHED_SHORTS, option.isSelected()),
+                mMediaServiceData.isContentHiddenInSettings(MediaServiceData.CONTENT_WATCHED_SHORTS)));
         options.add(createContentItem(R.string.hide_watched_from_subscriptions, MediaServiceData.CONTENT_WATCHED_SUBSCRIPTIONS));
         options.add(UiOptionItem.from(getContext().getString(R.string.hide_watched_from_notifications),
                 option -> mGeneralData.setHideWatchedFromNotificationsEnabled(option.isSelected()),
@@ -137,23 +223,39 @@ public class HideContentSettingsPresenter extends BasePresenter<Void> {
                 option -> openedVideos.setHidden(option.isSelected()),
                 openedVideos.isHidden()));
 
-        showSubmenu(R.string.hide_content_watched, options);
+        rows.appendCheckedCategory(getContext().getString(R.string.hide_content_watched), options);
     }
 
     private void showUpcomingMenu() {
+        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.hide_content_upcoming),
+                this::appendUpcomingMenuRows, null);
+    }
+
+    /**
+     * The rows of the menu showUpcomingMenu shows (see SettingsPanel)
+     */
+    private void appendUpcomingMenuRows(SettingsRows rows) {
         List<OptionItem> options = new ArrayList<>();
 
         options.add(createContentItem(R.string.hide_upcoming, MediaServiceData.CONTENT_UPCOMING_SUBSCRIPTIONS));
         options.add(createContentItem(R.string.hide_upcoming_home, MediaServiceData.CONTENT_UPCOMING_HOME));
         options.add(createContentItem(R.string.hide_upcoming_channel, MediaServiceData.CONTENT_UPCOMING_CHANNEL));
 
-        showSubmenu(R.string.hide_content_upcoming, options);
+        rows.appendCheckedCategory(getContext().getString(R.string.hide_content_upcoming), options);
     }
 
     /**
      * The sections of rows from the feeds (see DuplicatesData), in the sidebar's order
      */
     private void showDuplicatesMenu() {
+        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.hide_content_duplicates),
+                this::appendDuplicatesMenuRows, null);
+    }
+
+    /**
+     * The rows of the menu showDuplicatesMenu shows (see SettingsPanel)
+     */
+    private void appendDuplicatesMenuRows(SettingsRows rows) {
         DuplicatesData data = DuplicatesData.instance(getContext());
         List<OptionItem> options = new ArrayList<>();
 
@@ -173,7 +275,39 @@ public class HideContentSettingsPresenter extends BasePresenter<Void> {
         note.setNote(true);
         options.add(note);
 
-        showSubmenu(R.string.hide_content_duplicates, options);
+        rows.appendCheckedCategory(getContext().getString(R.string.hide_content_duplicates), options);
+    }
+
+    /**
+     * The areas every subscribed channel is hidden from (see ChannelGroupFilterData.isSupportedSubscribedArea), in the sidebar's order
+     */
+    private void showSubscribedChannelsMenu() {
+        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.subscribed_channels),
+                this::appendSubscribedChannelsMenuRows, null);
+    }
+
+    /**
+     * The rows of the menu showSubscribedChannelsMenu shows (see SettingsPanel)
+     */
+    private void appendSubscribedChannelsMenuRows(SettingsRows rows) {
+        ChannelGroupFilterData data = ChannelGroupFilterData.instance(getContext());
+        List<OptionItem> options = new ArrayList<>();
+
+        for (Entry<Integer, Integer> section : SidebarService.instance(getContext()).getDefaultSections().entrySet()) {
+            int sectionId = section.getValue();
+
+            if (ChannelGroupFilterData.isSupportedSubscribedArea(sectionId)) {
+                options.add(UiOptionItem.from(getContext().getString(section.getKey()),
+                        option -> data.setSubscribedHidden(sectionId, option.isSelected()),
+                        data.isSubscribedHidden(sectionId)));
+            }
+        }
+
+        OptionItem note = UiOptionItem.from(getContext().getString(R.string.hide_content_subscribed_channels_desc));
+        note.setNote(true);
+        options.add(note);
+
+        rows.appendCheckedCategory(getContext().getString(R.string.subscribed_channels), options);
     }
 
     /**
@@ -181,6 +315,14 @@ public class HideContentSettingsPresenter extends BasePresenter<Void> {
      * the Subscriptions row of Home after Home
      */
     private void showChannelGroupsMenu() {
+        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.subscription_groups),
+                this::appendChannelGroupsMenuRows, null);
+    }
+
+    /**
+     * The rows of the menu showChannelGroupsMenu shows (see SettingsPanel)
+     */
+    private void appendChannelGroupsMenuRows(SettingsRows rows) {
         ChannelGroupFilterData data = ChannelGroupFilterData.instance(getContext());
         List<OptionItem> options = new ArrayList<>();
 
@@ -203,7 +345,7 @@ public class HideContentSettingsPresenter extends BasePresenter<Void> {
         note.setNote(true);
         options.add(note);
 
-        showSubmenu(R.string.subscription_groups, options);
+        rows.appendCheckedCategory(getContext().getString(R.string.subscription_groups), options);
     }
 
     private OptionItem createChannelGroupAreaItem(ChannelGroupFilterData data, int titleResId, int area) {
@@ -217,19 +359,19 @@ public class HideContentSettingsPresenter extends BasePresenter<Void> {
      * Only with the user's own Data API key (see VideoCategoryManager).
      */
     private void showCategoriesMenu() {
+        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.hide_content_categories),
+                this::appendCategoriesMenuRows, null);
+    }
+
+    /**
+     * The rows of the menu showCategoriesMenu shows (see SettingsPanel)
+     */
+    private void appendCategoriesMenuRows(SettingsRows rows) {
         List<OptionItem> options = new ArrayList<>();
 
         options.add(createContentItem(R.string.hide_non_gaming_from_gaming, MediaServiceData.CONTENT_NON_GAMING_GAMING));
 
-        showSubmenu(R.string.hide_content_categories, options);
-    }
-
-    private void showSubmenu(int titleResId, List<OptionItem> options) {
-        AppDialogPresenter presenter = AppDialogPresenter.instance(getContext());
-
-        String title = getContext().getString(titleResId);
-        presenter.appendCheckedCategory(title, options);
-        presenter.showDialog(title);
+        rows.appendCheckedCategory(getContext().getString(R.string.hide_content_categories), options);
     }
 
     /**
@@ -241,9 +383,13 @@ public class HideContentSettingsPresenter extends BasePresenter<Void> {
                 mMediaServiceData.isContentHiddenInSettings(content));
     }
 
-    private OptionItem createMenuItem(int titleResId, Runnable onSelect) {
+    /**
+     * @param panel the rows of the menu, for the settings search
+     */
+    private OptionItem createMenuItem(int titleResId, Runnable onSelect, SettingsPanel panel) {
         OptionItem item = UiOptionItem.from(getContext().getString(titleResId), option -> onSelect.run());
         item.setMenu(true);
+        item.setPanel(panel);
         return item;
     }
 }

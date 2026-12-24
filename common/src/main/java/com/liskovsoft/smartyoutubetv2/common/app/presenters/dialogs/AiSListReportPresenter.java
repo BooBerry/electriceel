@@ -22,6 +22,7 @@ import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AiSListFilterData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.BlockedChannelData;
 import com.liskovsoft.smartyoutubetv2.common.utils.AppDialogUtil;
+import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
 
 import java.util.ArrayList;
@@ -153,14 +154,27 @@ public class AiSListReportPresenter extends BasePresenter<Void> {
                         report -> onReport(handle, blockedChannel, report, onBlocked),
                         error -> {
                             Log.e(TAG, "Can't report %s: %s", handle, error.getMessage());
-                            MessageHelpers.showMessage(getContext(), R.string.aislist_report_offline);
+                            Context context = getContext();
+
+                            // With why, and the server's host (see ErrorMessages#describe)
+                            if (context != null) {
+                                MessageHelpers.showMessage(context,
+                                        context.getString(R.string.aislist_report_offline) + "\n" + ErrorMessages.describe(error));
+                            }
                         }
                 );
     }
 
     private void onReport(String handle, Video blockedChannel, AiSListReport report, Runnable onBlocked) {
         if (!report.isAccepted()) {
-            MessageHelpers.showMessage(getContext(), getErrorMessage(report));
+            // The answer came after the screen was gone (see getErrorMessage)
+            if (getContext() == null) {
+                return;
+            }
+
+            // With why, and the server's host, e.g. "HTTP 503 (api.aisloplist.com)": a proxy's refusal read as AiSList's
+            String failure = report.getFailure();
+            MessageHelpers.showMessage(getContext(), failure != null ? getErrorMessage(report) + "\n" + failure : getErrorMessage(report));
             return;
         }
 

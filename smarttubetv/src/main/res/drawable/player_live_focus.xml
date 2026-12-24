@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The live indicator focused (#135): a pill around it, drawn past the label so the label stays put (see LiveFocusDrawable) -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/player_live_focus" />
+            <corners android:radius="100dp" />
+        </shape>
+    </item>
+</selector>

@@ -35,21 +35,19 @@ public class VideoGroupShowsTest {
         Context context = RuntimeEnvironment.getApplication();
         GlobalPreferences.instance(context);
         mData = ShowsData.instance(context);
-        mData.setSectionEnabled(MediaGroup.TYPE_HOME, true);
-        mData.setSectionEnabled(MediaGroup.TYPE_GAMING, false);
+        setMode(ShowsData.MODE_SHOW);
     }
 
     @After
     public void tearDown() {
         // The defaults
         mData.setMode(ShowsData.MODE_SHOW);
-        mData.setSectionEnabled(MediaGroup.TYPE_GAMING, true);
         Utils.sHandler.removeCallbacksAndMessages(null);
     }
 
     @Test
     public void showIsHiddenOnlyInPickedSections() {
-        mData.setMode(ShowsData.MODE_HIDE);
+        setMode(ShowsData.MODE_HIDE);
 
         VideoGroup home = createGroup(MediaGroup.TYPE_HOME);
         home.add(createShow());
@@ -66,7 +64,7 @@ public class VideoGroupShowsTest {
 
     @Test
     public void showIsMarkedInMarkMode() {
-        mData.setMode(ShowsData.MODE_MARK);
+        setMode(ShowsData.MODE_MARK);
 
         VideoGroup home = createGroup(MediaGroup.TYPE_HOME);
         home.add(createShow());
@@ -78,11 +76,11 @@ public class VideoGroupShowsTest {
     }
 
     /**
-     * Search and channel pages have no sidebar section: they're picked in the setting as their own sections
+     * Search, channel pages and the player's suggestions have no sidebar section: they're picked in the setting as their own sections
      */
     @Test
-    public void showIsMarkedInSearchAndOnChannelPages() {
-        mData.setMode(ShowsData.MODE_MARK);
+    public void showIsMarkedInSearchOnChannelPagesAndInSuggestions() {
+        setMode(ShowsData.MODE_MARK);
 
         VideoGroup search = VideoGroup.from(new ArrayList<>());
         search.setType(MediaGroup.TYPE_SEARCH);
@@ -90,30 +88,51 @@ public class VideoGroupShowsTest {
         VideoGroup channel = VideoGroup.from(new ArrayList<>());
         channel.setType(MediaGroup.TYPE_CHANNEL);
         channel.add(createShow());
-        // The player's suggestions aren't a section of the setting
-        VideoGroup suggestions = VideoGroup.from(new ArrayList<>());
-        suggestions.setType(MediaGroup.TYPE_SUGGESTIONS);
+        VideoGroup suggestions = createSuggestions();
         suggestions.add(createShow());
 
         assertTrue(search.get(0).isShowMarked);
         assertTrue(channel.get(0).isShowMarked);
-        assertFalse(suggestions.get(0).isShowMarked);
+        assertTrue(suggestions.get(0).isShowMarked);
 
-        mData.setSectionEnabled(MediaGroup.TYPE_SEARCH, false);
+        mData.setMode(MediaGroup.TYPE_SEARCH, ShowsData.MODE_SHOW);
+        mData.setMode(MediaGroup.TYPE_SUGGESTIONS, ShowsData.MODE_SHOW);
 
         try {
             VideoGroup search2 = VideoGroup.from(new ArrayList<>());
             search2.setType(MediaGroup.TYPE_SEARCH);
             search2.add(createShow());
             assertFalse(search2.get(0).isShowMarked);
+            VideoGroup suggestions2 = createSuggestions();
+            suggestions2.add(createShow());
+            assertFalse(suggestions2.get(0).isShowMarked);
         } finally {
-            mData.setSectionEnabled(MediaGroup.TYPE_SEARCH, true);
+            mData.setMode(MediaGroup.TYPE_SEARCH, ShowsData.MODE_MARK);
+            mData.setMode(MediaGroup.TYPE_SUGGESTIONS, ShowsData.MODE_MARK);
         }
+    }
+
+    /**
+     * A show card says nothing of the playlist playing, unlike a video of it (see VideoGroup.getFilterSectionId(Video)):
+     * it's hidden from the player's suggestions as elsewhere
+     */
+    @Test
+    public void showIsHiddenFromSuggestions() {
+        setMode(ShowsData.MODE_HIDE);
+
+        Video show = createShow();
+        show.playlistId = "PLshow";
+        VideoGroup suggestions = createSuggestions();
+        suggestions.add(show);
+        suggestions.add(createVideo());
+
+        assertEquals(1, suggestions.getSize());
+        assertEquals("video1", suggestions.get(0).videoId);
     }
 
     @Test
     public void showModeLeavesThemAlone() {
-        mData.setMode(ShowsData.MODE_SHOW);
+        setMode(ShowsData.MODE_SHOW);
 
         VideoGroup home = createGroup(MediaGroup.TYPE_HOME);
         home.add(createShow());
@@ -127,7 +146,7 @@ public class VideoGroupShowsTest {
      */
     @Test
     public void rowOfHiddenShowsIsEmpty() {
-        mData.setMode(ShowsData.MODE_HIDE);
+        setMode(ShowsData.MODE_HIDE);
 
         VideoGroup home = createGroup(MediaGroup.TYPE_HOME);
         home.add(createShow());
@@ -139,7 +158,7 @@ public class VideoGroupShowsTest {
 
     @Test
     public void markIsKeptByTheCopy() {
-        mData.setMode(ShowsData.MODE_MARK);
+        setMode(ShowsData.MODE_MARK);
 
         VideoGroup home = createGroup(MediaGroup.TYPE_HOME);
         home.add(createShow());
@@ -152,6 +171,12 @@ public class VideoGroupShowsTest {
 
     private static VideoGroup createGroup(int type) {
         return VideoGroup.from(new BrowseSection(type, "Section", BrowseSection.TYPE_GRID, 0));
+    }
+
+    private static VideoGroup createSuggestions() {
+        VideoGroup suggestions = VideoGroup.from(new ArrayList<>());
+        suggestions.setType(MediaGroup.TYPE_SUGGESTIONS);
+        return suggestions;
     }
 
     private static int sShowCount;
@@ -178,5 +203,13 @@ public class VideoGroupShowsTest {
         video.author = "Channel";
         video.secondTitle = "Channel • 5K views • 3 weeks ago";
         return video;
+    }
+
+    /**
+     * Every section has the mode, but Gaming: left out of the setting (Show)
+     */
+    private void setMode(int mode) {
+        mData.setMode(mode);
+        mData.setMode(MediaGroup.TYPE_GAMING, ShowsData.MODE_SHOW);
     }
 }

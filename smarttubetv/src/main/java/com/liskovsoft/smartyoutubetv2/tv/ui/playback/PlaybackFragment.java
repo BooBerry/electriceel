@@ -42,10 +42,12 @@ import com.github.vkay94.dtpv.youtube.YouTubeOverlay.PerformListener;
 import com.google.android.exoplayer2.ControlDispatcher;
 import com.google.android.exoplayer2.DefaultControlDispatcher;
 import com.google.android.exoplayer2.C;
+import com.google.android.exoplayer2.video.VideoFrameRateHint;
 import com.google.android.exoplayer2.Player;
 import com.google.android.exoplayer2.SimpleExoPlayer;
 import com.google.android.exoplayer2.ext.leanback.LeanbackPlayerAdapter;
 import com.google.android.exoplayer2.ext.mediasession.MediaSessionConnector;
+import com.google.android.exoplayer2.text.Subtitle;
 import com.google.android.exoplayer2.trackselection.AdaptiveTrackSelection;
 import com.google.android.exoplayer2.trackselection.DefaultTrackSelector;
 import com.google.android.exoplayer2.util.Util;
@@ -54,15 +56,21 @@ import com.liskovsoft.mediaserviceinterfaces.data.EndScreenItem;
 import com.liskovsoft.mediaserviceinterfaces.data.InfoCardItem;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo;
 import com.liskovsoft.sharedutils.helpers.Helpers;
+import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerUI;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.ChatReceiver;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.SeekBarHeatmap;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.SeekBarSegment;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.AutoFrameRateController;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.PlayerUIController;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlayerCommands;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.Plays;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStart;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStarts;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.controller.ExoPlayerController;
@@ -70,11 +78,13 @@ import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.CensoredWords.Range
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.DebugInfoManager;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.ExoPlayerInitializer;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.SubtitleManager;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.DisplayLimit;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.versions.renderer.CustomOverridesRenderersFactory;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.versions.selector.RestoreTrackSelector;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerClockData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.smartyoutubetv2.common.utils.CompactInfo;
@@ -109,6 +119,7 @@ import com.liskovsoft.smartyoutubetv2.tv.util.RowContinuation;
 import com.liskovsoft.googlecommon.common.helpers.YouTubeHelper;
 
 import java.io.InputStream;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -120,6 +131,18 @@ import java.util.Set;
  * {@link VideoPlayerGlue}.
  */
 public class PlaybackFragment extends SeekModePlaybackFragment implements PlaybackView {
+    /**
+     * Shown in place of the video's title (see #holdTitle), null for none
+     */
+    @Nullable
+    private String mHeldTitle;
+    /**
+     * Before the video's second line while it's yet to start (see #setWaitingText), null for none. Of that video only.
+     */
+    @Nullable
+    private CharSequence mWaitingText;
+    @Nullable
+    private String mWaitingVideoId;
     private static final String TAG = PlaybackFragment.class.getSimpleName();
     private static final String SELECTED_VIDEO_ID = "SelectedVideoId";
     private static final int UPDATE_DELAY_MS = 100;
@@ -128,6 +151,13 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     private static final String SPEECH_BALLOON = "\uD83D\uDCAC";
     private VideoPlayerGlue mPlayerGlue;
     private SimpleExoPlayer mPlayer;
+    /**
+     * Why the player was last let go, while its video plays on (see Plays#onPlayerRemade), and when (elapsed realtime): null when it
+     * was closed, or made again since
+     */
+    @Nullable
+    private String mReleasedWhy;
+    private long mReleasedAtMs;
     private PlaybackPresenter mPlaybackPresenter;
     private ArrayObjectAdapter mRowsAdapter;
     private CustomListRowPresenter mRowPresenter;
@@ -139,13 +169,30 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     private ExoPlayerController mExoPlayerController;
     private ExoPlayerInitializer mPlayerInitializer;
     private SubtitleManager mSubtitleManager;
+    /**
+     * The player let go had shown subtitles (see showSubtitles): the one made after it shows them at once (see createPlayerObjects)
+     */
+    private boolean mHadSubtitleManager;
     private DebugInfoManager mDebugInfoManager;
     private UriBackgroundManager mBackgroundManager;
     private RowsSupportFragment mRowsSupportFragment;
     private boolean mIsUIAnimationsEnabled = false;
+    /**
+     * Whether the top right corner clocks of the video playing show and hide with the controls, by the clocks button (see
+     * PlayerUIController). Null: as the setting (see PlayerClockData).
+     */
+    private Boolean mIsCornerClocksAutoHide;
+    /**
+     * The alpha the corner clocks were last set to (see updateCornerClocks), -1 for none yet: set at once, not faded
+     */
+    private float mCornerClocksAlpha = -1;
     private boolean mIsEngineBlocked;
     private MediaSessionCompat mMediaSession;
     private MediaSessionConnector mMediaSessionConnector;
+    /**
+     * What the media session was last given of its video (see #getSessionText), null for none
+     */
+    private String[] mSessionText;
     /**
      * A command of the media session this soon after a media key it was given came from that key (see #getMediaSessionSender)
      */
@@ -207,6 +254,8 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         View root = super.onCreateView(inflater, container, savedInstanceState);
+        // A new corner, at full alpha
+        mCornerClocksAlpha = -1;
 
         // We should use internal progress manager because it's used in many places like Exo engine etc.
         // ProgressBar.setRootView already called at this moment.
@@ -275,7 +324,19 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         super.onStop();
 
         if (Util.SDK_INT > 23) {
-            maybeReleasePlayer();
+            maybeReleasePlayer(Plays.REMADE_SCREEN_STOPPED);
+        }
+
+        // Kept, it plays on out of sight (e.g. background playback, see PlaybackActivity#onUserLeaveHint): with Only audio, audio only
+        // (see PlayerUIController#onBackgroundPlayback). Not in PIP: its video is seen. Not when kept for a dialog over the player (see
+        // PlaybackActivity#onPause): the player comes back with the dialog closed.
+        if (isEngineBlocked() && isEngineInitialized() && !isInPIPMode() && mPlaybackPresenter.getPlayer() == this
+                && !AppDialogPresenter.instance(getContext()).isDialogShown()) {
+            PlayerUIController uiController = mPlaybackPresenter.getController(PlayerUIController.class);
+
+            if (uiController != null) {
+                uiController.onBackgroundPlayback();
+            }
         }
     }
 
@@ -303,7 +364,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         mPlaybackPresenter.onViewPaused();
 
         if (Util.SDK_INT <= 23) {
-            maybeReleasePlayer();
+            maybeReleasePlayer(Plays.REMADE_SCREEN_PAUSED);
         }
 
         showHideWidgets(false); // PIP mode fix
@@ -343,7 +404,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
     public void onFinish() {
         if (Util.SDK_INT > 23) {
-            maybeReleasePlayer();
+            maybeReleasePlayer(null);
         }
 
         mPlaybackPresenter.onFinish();
@@ -353,6 +414,21 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         if (!isInPIP) {
             // Fix partially disappeared buttons after exit from PIP???
             notifyPlaybackRowChanged();
+
+            // Full screen again: the display may switch to the video's mode (see AutoFrameRateController#onPlayerShown). FIX: not for
+            // a PIP window closed (it's out of PIP too, not resumed): the playback was held for a window going away.
+            AutoFrameRateController afrController = mPlaybackPresenter.getController(AutoFrameRateController.class);
+
+            if (afrController != null && isResumed()) {
+                afrController.onPlayerShown();
+            }
+        } else {
+            // FIX: into PIP: Android doesn't switch the display for it (see AutoFrameRateController#onPlayerHidden)
+            AutoFrameRateController afrController = mPlaybackPresenter.getController(AutoFrameRateController.class);
+
+            if (afrController != null) {
+                afrController.onPlayerHidden();
+            }
         }
 
         updateCards(isControlsOverlayVisible());
@@ -506,7 +582,9 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
             return;
         }
 
-        releasePlayer();
+        releasePlayer(Plays.REMADE_ENGINE_RESTART);
+        // A start's restart tells its release apart from the player built after it
+        VideoStarts.onEngineReleaseEnded();
         // Improve memory usage??? Player may hangs on a second after close
         //Runtime.getRuntime().gc();
         initializePlayer();
@@ -523,18 +601,26 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     /**
      * Internal method. Intended for enclosed Activity.
      */
-    public void maybeReleasePlayer() {
+    /**
+     * @param why let go (see Plays#onPlayerRemade), null when the player is closed
+     */
+    public void maybeReleasePlayer(@Nullable String why) {
         if (isEngineBlocked()) {
             Log.d(TAG, "releasePlayer: Playback activity is blocked. Exiting...");
             return;
         }
 
-        releasePlayer();
+        releasePlayer(why);
     }
 
-    private void releasePlayer() {
+    /**
+     * @param why let go (see Plays#onPlayerRemade), null when the player is closed
+     */
+    private void releasePlayer(@Nullable String why) {
         if (mPlayer != null) {
             Log.d(TAG, "releasePlayer: Start releasing player engine...");
+            mReleasedWhy = why;
+            mReleasedAtMs = SystemClock.elapsedRealtime();
             mPlaybackPresenter.onEngineReleased();
             destroyPlayerObjects();
         }
@@ -544,6 +630,12 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         if (mPlayer != null) {
             Log.d(TAG, "Skip player initialization.");
             return;
+        }
+
+        // Made again while its video plays: why it was let go, kept with the play (QNXHB8CA: three in a play, none told why)
+        if (mReleasedWhy != null) {
+            Plays.onPlayerRemade(mReleasedWhy, SystemClock.elapsedRealtime() - mReleasedAtMs);
+            mReleasedWhy = null;
         }
 
         createPlayerObjects();
@@ -598,6 +690,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         // Fix access calls when player isn't initialized
         mExoPlayerController.release();
         mPlayer = null;
+        mHadSubtitleManager = mSubtitleManager != null;
         mSubtitleManager = null;
         if (mYouTubeOverlay != null) {
             mYouTubeOverlay
@@ -615,7 +708,11 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
         createPlayerGlue();
 
-        //createSubtitleManager();
+        // Made when subtitles are first shown (see showSubtitles), which a restart of the engine doesn't do: onViewResumed doesn't
+        // come, and the subtitles stayed gone until a dialog closed
+        if (mHadSubtitleManager) {
+            createSubtitleManager();
+        }
 
         //createDebugManager();
 
@@ -627,6 +724,8 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
         initializeGlobalEndingTime();
 
+        initializeCornerClocks();
+
         initializePixelRatio();
 
         initializeDoubleTapHandler();
@@ -635,6 +734,8 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     private void createPlayer() {
         // Use default or pass your bandwidthMeter here: bandwidthMeter = new DefaultBandwidthMeter.Builder(getContext()).build()
         DefaultTrackSelector trackSelector = new RestoreTrackSelector(new AdaptiveTrackSelection.Factory());
+        // The surface this player is made for (made again when the mirror or a rotation swaps it): no tunneling in a TextureView
+        mExoPlayerController.setTextureView(isTextureView());
         mExoPlayerController.setTrackSelector(trackSelector);
 
         CustomOverridesRenderersFactory renderersFactory = new CustomOverridesRenderersFactory(getContext());
@@ -650,12 +751,37 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         mExoPlayerController.setVideoRenderer(renderersFactory.getVideoRenderer());
         mExoPlayerController.setAudioClockInfo(renderersFactory.getAudioClockInfo());
         renderersFactory.getSentenceSubtitles().setPlayer(mPlayer);
+        mExoPlayerController.setSentenceSubtitles(renderersFactory.getSentenceSubtitles());
     }
 
     /**
-     * The video surface shows the first frame of the current source.
+     * The video surface shows the first frame of the current source: the last frame of the video before is no longer under the cover
+     * (see #resetPlayerState)
      */
     protected void onRenderedFirstFrame() {
+        // Not with Audio only turned on meanwhile (a frame on its way as the video went off): it stays covered (see
+        // SurfacePlaybackFragment#setSurfaceVisible)
+        if (mBackgroundManager != null && !getPlayerData().isVideoOff()) {
+            mBackgroundManager.uncoverSurface();
+        }
+    }
+
+    /**
+     * The user's seek, by the player's controls, a key of the remote or the media session: back on a live stream that can't be
+     * rewound (see ExoPlayerController#isRewindRefused) it isn't made, and the user is told why nothing moved. A rewind of a "Station"
+     * held its picture for 3.8 s and played on from the live edge, with nothing said (upstream SmartTube #6597).
+     *
+     * @return whether it was refused
+     */
+    private boolean refuseRewind(String source, long positionMs) {
+        if (mExoPlayerController == null || !mExoPlayerController.isRewindRefused(positionMs)) {
+            return false;
+        }
+
+        PlayerCommands.onSeekRefused(source, positionMs);
+        MessageHelpers.showMessage(getContext(), R.string.msg_live_no_rewind);
+
+        return true;
     }
 
     private void createPlayerGlue() {
@@ -665,7 +791,8 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
             @Override
             public boolean dispatchSetPlayWhenReady(Player player, boolean playWhenReady) {
                 if (player.getPlayWhenReady() != playWhenReady) {
-                    PlayerCommands.onPlayWhenReady(playWhenReady, PlayerCommands.SOURCE_APP, player.getCurrentPosition());
+                    PlayerCommands.onPlayWhenReady(playWhenReady, PlayerCommands.SOURCE_APP,
+                            VideoStarts.describeControlsCaller(Thread.currentThread().getStackTrace()), player.getCurrentPosition());
                 }
 
                 return super.dispatchSetPlayWhenReady(player, playWhenReady);
@@ -673,8 +800,14 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
             @Override
             public boolean dispatchSeekTo(Player player, int windowIndex, long positionMs) {
+                if (refuseRewind(PlayerCommands.SOURCE_APP, positionMs)) {
+                    return false;
+                }
+
                 // E.g. a play of an ended video goes to its start (C.TIME_UNSET: the default position)
                 PlayerCommands.onSeek(PlayerCommands.SOURCE_APP, positionMs != C.TIME_UNSET ? positionMs : 0);
+                // The controls' seek is the user's: a start's wait begins again from it (see ErrorFixerController#onSeekEnd)
+                PlayerCommands.onUserSeek();
                 // And for a start: the user's skips while it loads (e.g. 4 of 10 s to 0:40) told nothing, its only seek row said 0:00
                 // (0HCC641V qydG9Ntm-zM, kaPymkALErM)
                 VideoStarts.onSeek(positionMs != C.TIME_UNSET ? positionMs : 0);
@@ -722,6 +855,8 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
         if (mDebugInfoManager == null) {
             mDebugInfoManager = new DebugInfoManager(getView().findViewById(R.id.debug_view_group), mPlayer, mPlayerInitializer);
+            mDebugInfoManager.setVideoRenderer(mExoPlayerController.getVideoRenderer());
+            mDebugInfoManager.setPlayerController(mExoPlayerController);
         }
     }
 
@@ -742,6 +877,63 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
         EndingTimeView endingTime = getView().findViewById(R.id.global_ending_time);
         endingTime.setVisibility(getPlayerData().isGlobalEndingTimeEnabled() ? View.VISIBLE : View.GONE);
+    }
+
+    private void initializeCornerClocks() {
+        mCornerClocksAlpha = -1;
+        updateCornerClocks();
+        // A new glue (e.g. an engine restart) starts with its button off: the video's state goes on
+        setButtonState(R.id.action_clocks, isCornerClocksAutoHide() ? PlayerUI.BUTTON_ON : PlayerUI.BUTTON_OFF);
+    }
+
+    private boolean isCornerClocksAutoHide() {
+        if (mIsCornerClocksAutoHide != null) {
+            return mIsCornerClocksAutoHide;
+        }
+
+        return getContext() != null && PlayerClockData.instance(getContext()).isAutoHideEnabled();
+    }
+
+    /**
+     * The top right corner clocks (see initializeGlobalClock) show and hide with the controls when they auto-hide (see
+     * PlayerClockData, and the clocks button for the video playing). By the alpha of the corner, not its visibility: what goes
+     * below them, the quality info of the modern controls (see ModernPlaybackFragment.placeAdditionalInfo) and the info card (see
+     * InfoCardView), stays where it is.
+     */
+    private void updateCornerClocks() {
+        View root = getView();
+        View corner = root != null ? root.findViewById(R.id.player_overlay_wrapper) : null;
+
+        if (corner == null || getContext() == null) {
+            return;
+        }
+
+        boolean shown = isControlsOverlayVisible() || !isCornerClocksAutoHide();
+        float alpha = shown ? 1 : 0;
+
+        // Called many times with the controls (see showControlsOverlay)
+        if (alpha == mCornerClocksAlpha) {
+            return;
+        }
+
+        // As the controls: no fade when the fragment isn't resumed (see PlaybackSupportFragment.showControlsOverlay)
+        boolean fade = mCornerClocksAlpha != -1 && mIsUIAnimationsEnabled && isResumed();
+        mCornerClocksAlpha = alpha;
+        corner.animate().cancel();
+
+        if (fade) {
+            int durationMs = getResources().getInteger(shown
+                    ? R.integer.lb_playback_controls_fade_in_ms : R.integer.lb_playback_controls_fade_out_ms);
+            corner.animate().alpha(alpha).setDuration(durationMs).start();
+        } else {
+            corner.setAlpha(alpha);
+        }
+    }
+
+    @Override
+    public void setCornerClocksAutoHide(boolean autoHide) {
+        mIsCornerClocksAutoHide = autoHide;
+        updateCornerClocks();
     }
 
     private void initializePixelRatio() {
@@ -825,9 +1017,11 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         // NOTE: Don't set to null. This won't disable a notifications but makes them empty.
         mMediaSessionConnector.setMediaMetadataProvider(player -> {
             if (getVideo() == null) {
+                mSessionText = null;
                 return null;
             }
 
+            mSessionText = getSessionText(getVideo());
             MediaMetadataCompat.Builder metadataBuilder = new MediaMetadataCompat.Builder();
 
             metadataBuilder.putString(MediaMetadataCompat.METADATA_KEY_MEDIA_ID, getVideo().videoId);
@@ -836,6 +1030,8 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
             metadataBuilder.putString(MediaMetadataCompat.METADATA_KEY_ARTIST, getVideo().getAuthor());
             metadataBuilder.putString(MediaMetadataCompat.METADATA_KEY_DISPLAY_SUBTITLE, Helpers.toString(getVideo().getSecondTitleFull()));
             metadataBuilder.putString(MediaMetadataCompat.METADATA_KEY_ALBUM_ART_URI, getVideo().getCardImageUrl());
+            // The same picture, for what reads the session's icon by this key and not the album art's
+            metadataBuilder.putString(MediaMetadataCompat.METADATA_KEY_DISPLAY_ICON_URI, getVideo().getCardImageUrl());
             metadataBuilder.putLong(MediaMetadataCompat.METADATA_KEY_DURATION, getDurationMs());
 
             return metadataBuilder.build();
@@ -881,8 +1077,13 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
             @Override
             public boolean dispatchSeekTo(Player player, int windowIndex, long positionMs) {
+                if (refuseRewind(PlayerCommands.SOURCE_MEDIA_SESSION, positionMs)) {
+                    return false;
+                }
+
                 // E.g. a play of an ended video goes to its start (C.TIME_UNSET: the default position)
                 PlayerCommands.onSeek(PlayerCommands.SOURCE_MEDIA_SESSION, positionMs != C.TIME_UNSET ? positionMs : 0);
+                PlayerCommands.onUserSeek();
                 VideoStarts.onSeek(positionMs != C.TIME_UNSET ? positionMs : 0);
 
                 return super.dispatchSeekTo(player, windowIndex, positionMs);
@@ -890,7 +1091,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         });
 
         // A media key given to the session: the command it makes of it comes right after (see getMediaSessionSender). Handled as
-        // before.
+        // before, but Play/Pause in a dialog (see togglePlayInDialog).
         mMediaSessionConnector.setMediaButtonEventHandler((player, controlDispatcher, mediaButtonEvent) -> {
             KeyEvent event = null;
 
@@ -904,8 +1105,35 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
                 mMediaKeyTimeMs = SystemClock.elapsedRealtime();
             }
 
-            return false;
+            return event != null && togglePlayInDialog(player, controlDispatcher, event);
         });
+    }
+
+    /**
+     * The Play/Pause key while a dialog is in front of the player (comments, the quality settings, add to playlist…): it reaches the
+     * media session, which takes two quick presses as "next" (the framework does from Android 8.1, MediaSessionCompat before), so the
+     * video was skipped. There each press plays or pauses. Elsewhere (in the background, picture-in-picture, a headset) two presses
+     * still skip, and an ended video is left to the session's play, which starts it again from its start.
+     *
+     * @return the key is taken
+     */
+    private boolean togglePlayInDialog(Player player, ControlDispatcher controlDispatcher, KeyEvent event) {
+        if (event.getKeyCode() != KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE && event.getKeyCode() != KeyEvent.KEYCODE_HEADSETHOOK) {
+            return false;
+        }
+
+        Context context = getContext();
+
+        if (context == null || player.getPlaybackState() == Player.STATE_ENDED || !AppDialogPresenter.instance(context).isDialogShown()) {
+            return false;
+        }
+
+        // Its release is taken too, as the press was
+        if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) {
+            controlDispatcher.dispatchSetPlayWhenReady(player, !player.getPlayWhenReady());
+        }
+
+        return true;
     }
 
     /**
@@ -1124,6 +1352,11 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         }
 
         @Override
+        public void onLive() {
+            mPlaybackPresenter.onLiveClicked();
+        }
+
+        @Override
         public void onPlay() {
             mPlaybackPresenter.onPlayClicked();
         }
@@ -1152,6 +1385,11 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         public boolean onKeyDown(int keyCode) {
             return mPlaybackPresenter.onKeyDown(keyCode);
         }
+
+        @Override
+        public void onSeekUiChanged() {
+            mPlaybackPresenter.onSeekUiChanged();
+        }
     }
 
     // Begin Ui events
@@ -1161,10 +1399,48 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         mExoPlayerController.setVideo(video);
 
         if (mPlayerGlue != null && video != null) {
-            // Preserve player formatting
-            mPlayerGlue.setTitle(video.getTitleFull() != null ? video.getTitleFull() : "...");
-            mPlayerGlue.setSubtitle(video.getSecondTitleFull() != null ? createSubtitle(video) : "...");
+            // Preserve player formatting. A title held (see #holdTitle) stays.
+            mPlayerGlue.setTitle(mHeldTitle != null ? mHeldTitle : getVideoTitle(video));
+            mPlayerGlue.setSubtitle(createFullSubtitle(video));
             mPlayerGlue.setVideo(video);
+        }
+
+        // The session takes its title only when the media's timeline changes: else it keeps the one from before the video's
+        // metadata came (SmartTube #6675). Only when it changed: this comes on each key press too (see VideoStateController#onKeyDown).
+        if (mMediaSessionConnector != null && video != null && !Arrays.equals(getSessionText(video), mSessionText)) {
+            mMediaSessionConnector.invalidateMediaSessionMetadata();
+        }
+    }
+
+    /**
+     * Of the media session's metadata (see #createMediaSession), the video's text and picture
+     */
+    private static String[] getSessionText(Video video) {
+        return new String[] {video.videoId, video.getTitleFull(), video.getAuthor(), Helpers.toString(video.getSecondTitleFull()),
+                video.getCardImageUrl()};
+    }
+
+    /**
+     * The second line, after the waiting text of a video yet to start (see #setWaitingText)
+     */
+    private CharSequence createFullSubtitle(Video video) {
+        CharSequence subtitle = video.getSecondTitleFull() != null ? createSubtitle(video) : null;
+
+        if (mWaitingText == null || !Helpers.equals(mWaitingVideoId, video.videoId)) {
+            return subtitle != null ? subtitle : "...";
+        }
+
+        return subtitle != null ? TextUtils.concat(mWaitingText, " ", Video.TERTIARY_TEXT_DELIM, " ", subtitle) : mWaitingText;
+    }
+
+    @Override
+    public void setWaitingText(@Nullable CharSequence text) {
+        Video video = getVideo();
+        mWaitingText = text;
+        mWaitingVideoId = video != null ? video.videoId : null;
+
+        if (mPlayerGlue != null && video != null) {
+            mPlayerGlue.setSubtitle(createFullSubtitle(video));
         }
     }
 
@@ -1227,14 +1503,41 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
     @Override
     public void loadStoryboard() {
-        if (mPlayerGlue.getSeekProvider() instanceof StoryboardSeekDataProvider) {
+        if (mPlayerGlue != null && mPlayerGlue.getSeekProvider() instanceof StoryboardSeekDataProvider) {
             ((StoryboardSeekDataProvider) mPlayerGlue.getSeekProvider()).init(getVideo(), mExoPlayerController.getDurationMs());
+        }
+    }
+
+    @Override
+    public void loadLargeStoryboard() {
+        if (mPlayerGlue != null && mPlayerGlue.getSeekProvider() instanceof StoryboardSeekDataProvider) {
+            ((StoryboardSeekDataProvider) mPlayerGlue.getSeekProvider()).initLarge();
         }
     }
 
     @Override
     public void setTitle(String title) {
         mPlayerGlue.setTitle(title);
+    }
+
+    @Override
+    public void holdTitle(@Nullable String title) {
+        mHeldTitle = title;
+        Video video = getVideo();
+
+        if (mPlayerGlue == null) {
+            return;
+        }
+
+        if (title != null) {
+            mPlayerGlue.setTitle(title);
+        } else if (video != null) {
+            mPlayerGlue.setTitle(getVideoTitle(video));
+        }
+    }
+
+    private static String getVideoTitle(Video video) {
+        return video.getTitleFull() != null ? video.getTitleFull() : "...";
     }
 
     @Override
@@ -1259,6 +1562,13 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     public void setSeekBarSegments(List<SeekBarSegment> segments) {
         if (mPlayerGlue != null) {
             mPlayerGlue.setSeekBarSegments(segments);
+        }
+    }
+
+    @Override
+    public void setSeekBarHeatmap(@Nullable SeekBarHeatmap heatmap) {
+        if (mPlayerGlue != null) {
+            mPlayerGlue.setSeekBarHeatmap(heatmap);
         }
     }
 
@@ -1324,6 +1634,13 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     }
 
     @Override
+    public void setVideoFrameRateHint(@Nullable VideoFrameRateHint hint) {
+        if (mExoPlayerController != null) {
+            mExoPlayerController.setVideoFrameRateHint(hint);
+        }
+    }
+
+    @Override
     public void openDash(InputStream dashManifest) {
         mExoPlayerController.openDash(dashManifest);
     }
@@ -1366,6 +1683,11 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     @Override
     public void setResumePositionMs(long positionMs) {
         mExoPlayerController.setResumePositionMs(positionMs);
+    }
+
+    @Override
+    public boolean isRewindRefused(long positionMs) {
+        return mExoPlayerController != null && mExoPlayerController.isRewindRefused(positionMs);
     }
 
     @Override
@@ -1417,6 +1739,16 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     }
 
     @Override
+    public boolean hasHiddenHdrFormats() {
+        return mExoPlayerController.hasHiddenHdrFormats();
+    }
+
+    @Override
+    public void setDisplayLimit(DisplayLimit limit) {
+        mExoPlayerController.setDisplayLimit(limit);
+    }
+
+    @Override
     public List<FormatItem> getAudioFormats() {
         return mExoPlayerController.getAudioFormats();
     }
@@ -1428,6 +1760,11 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
     @Override
     public void setFormat(FormatItem formatItem) {
+        // No video track (audio only): its last frame doesn't stay on the screen
+        if (formatItem != null && formatItem.getType() == FormatItem.TYPE_VIDEO) {
+            setSurfaceVisible(!formatItem.isDefault());
+        }
+
         // Android 4.4 fix for format selection dialog (player destroyed when dialog is focused)
         mExoPlayerController.selectFormat(formatItem);
     }
@@ -1517,6 +1854,11 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     }
 
     @Override
+    public void setSecondSubtitles(@Nullable Subtitle subtitle) {
+        mExoPlayerController.setSecondSubtitles(subtitle);
+    }
+
+    @Override
     public int getResizeMode() {
         return getResize();
     }
@@ -1561,7 +1903,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
         // Fix situations when engine didn't properly destroyed.
         // E.g. after closing dialogs.
-        releasePlayer();
+        releasePlayer(null);
 
         if (mPlaybackPresenter.getView() == this) {
             mPlaybackPresenter.onViewDestroyed();
@@ -1614,9 +1956,15 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     }
 
     @Override
+    public boolean isSeekUiShown() {
+        return isControlsShown() && mPlayerGlue != null && mPlayerGlue.isSeekUiShown();
+    }
+
+    @Override
     public void showControlsOverlay(boolean runAnimation) {
         super.showControlsOverlay(mIsUIAnimationsEnabled);
         updateCards(true);
+        updateCornerClocks();
 
         // Do throttle. Called so many times. Rely on boxing because initial state is unknown.
         if (mIsControlsShownPreviously != null && mIsControlsShownPreviously) {
@@ -1640,6 +1988,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     public void hideControlsOverlay(boolean runAnimation) {
         super.hideControlsOverlay(mIsUIAnimationsEnabled);
         updateCards(false);
+        updateCornerClocks();
 
         // Do throttle. Called so many times. Rely on boxing because initial state is unknown.
         if (mIsControlsShownPreviously != null && !mIsControlsShownPreviously) {
@@ -1806,6 +2155,20 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
             VideoGroupObjectAdapter videoGroupAdapter = new VideoGroupObjectAdapter(group, presenter);
 
             mVideoGroupAdapters.put(videoGroupId, videoGroupAdapter);
+            // Its last card hidden by the filters (e.g. a channel blocked): no empty row is left, as after a removal (see
+            // removeSuggestions). The suggestions of the next video come with their rows. Not another row with its id.
+            videoGroupAdapter.setOnFiltered(() -> {
+                if (mRowsAdapter == null || mVideoGroupAdapters.get(videoGroupId) != videoGroupAdapter || !videoGroupAdapter.isEmpty()) {
+                    return;
+                }
+
+                int index = getRowAdapterIndex(videoGroupAdapter);
+
+                if (index != -1) {
+                    mVideoGroupAdapters.remove(videoGroupId);
+                    mRowsAdapter.removeItems(index, 1);
+                }
+            });
 
             ListRow row = new ListRow(rowHeader, videoGroupAdapter);
 
@@ -1992,6 +2355,11 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         return (LeanbackActivity) getActivity();
     }
 
+    @Override
+    public void releaseVideoDecoderOnReset() {
+        mExoPlayerController.releaseVideoDecoderOnReset();
+    }
+
     /**
      * Simply recreates exoplayer objects (silently) if prev track (current from this perspective) isn't empty<br/>
      * Fixes video artifacts when switching to the next video.<br/>
@@ -2015,6 +2383,11 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
     @Override
     public boolean isEmbed() {
+        return false;
+    }
+
+    @Override
+    public boolean isEmbedMuted() {
         return false;
     }
 

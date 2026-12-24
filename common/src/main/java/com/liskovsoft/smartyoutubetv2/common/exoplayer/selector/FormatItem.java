@@ -1,9 +1,13 @@
 package com.liskovsoft.smartyoutubetv2.common.exoplayer.selector;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.MediaTrack;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.SubtitleTrack;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.VideoTrack;
+
+import java.util.List;
 
 public interface FormatItem {
     FormatItem NO_VIDEO = ExoFormatItem.from(MediaTrack.forRendererIndex(TrackSelectorManager.RENDERER_INDEX_VIDEO));
@@ -17,6 +21,16 @@ public interface FormatItem {
     FormatItem VIDEO_FHD_VP9_60 = ExoFormatItem.fromVideoSpec("1920,1080,60,vp9", false);
     FormatItem VIDEO_4K_VP9_60 = ExoFormatItem.fromVideoSpec("3840,2160,60,vp9", false);
     FormatItem SUBTITLE_NONE = ExoFormatItem.fromSubtitleParams(null);
+    /**
+     * "Original language" of the uploaded subtitles: of every video, its subtitles in the language it was made in (see
+     * SubtitleTrack#ORIGINAL)
+     */
+    FormatItem SUBTITLE_ORIGINAL = ExoFormatItem.originalSubtitles(SubtitleTrack.ORIGINAL);
+    /**
+     * "Original language" of the auto-generated subtitles: of every video, its auto-generated subtitles in the language it was made in
+     * (see SubtitleTrack#ORIGINAL_AUTO)
+     */
+    FormatItem SUBTITLE_ORIGINAL_AUTO = ExoFormatItem.originalSubtitles(SubtitleTrack.ORIGINAL_AUTO);
     FormatItem AUDIO_HQ_MP4A = ExoFormatItem.fromAudioSpecs(String.format("%s,null", "mp4a")); // Note, 5.1 mp4a doesn't work in 5.1 mode
     FormatItem AUDIO_51_EC3 = ExoFormatItem.fromAudioSpecs(String.format("%s,null", "ec-3")); // Note, 5.1 mp4a doesn't work in 5.1 mode
     FormatItem AUDIO_51_AC3 = ExoFormatItem.fromAudioSpecs(String.format("%s,null", "ac-3")); // Note, 5.1 mp4a doesn't work in 5.1 mode
@@ -30,6 +44,13 @@ public interface FormatItem {
     boolean isSelected();
     boolean isPreset();
     float getFrameRate();
+    /**
+     * Timed from the video's frames (see FrameRateMeter): e.g. 59.94 for one told as 60. 0 while not known, -1 if not timed (e.g. the
+     * AFR off as the video loaded).
+     */
+    default float getMeasuredFrameRate() {
+        return -1;
+    }
     String getLanguage();
     int getWidth();
     int getHeight();
@@ -48,6 +69,29 @@ public interface FormatItem {
         return item != null ? item.getTrack() : null;
     }
 
+    /**
+     * Of a video's subtitles, the ones an "Original language" pick shows (see #SUBTITLE_ORIGINAL, #SUBTITLE_ORIGINAL_AUTO): in the
+     * language it was made in (see SubtitleTrack#isOriginal, SubtitleTrack#isOriginalAuto). Null for none.
+     */
+    @Nullable
+    static FormatItem findOriginalSubtitles(@Nullable List<FormatItem> formats, @Nullable FormatItem choice) {
+        if (formats == null || choice == null || !SubtitleTrack.isOriginalChoice(choice.getLanguage())) {
+            return null;
+        }
+
+        boolean isAuto = SubtitleTrack.ORIGINAL_AUTO.equals(choice.getLanguage());
+
+        for (FormatItem format : formats) {
+            MediaTrack track = toMediaTrack(format);
+
+            if (track != null && (isAuto ? SubtitleTrack.isOriginalAuto(track.format) : SubtitleTrack.isOriginal(track.format))) {
+                return format;
+            }
+        }
+
+        return null;
+    }
+
     class VideoPreset {
         public final String name;
         public final FormatItem format;
@@ -64,6 +108,13 @@ public interface FormatItem {
 
         public boolean isAV1Preset() {
             return name != null && name.contains("av01");
+        }
+
+        /**
+         * E.g. "vp9+hdr", "av01+hdr"
+         */
+        public boolean isHdrPreset() {
+            return name != null && name.contains("+hdr");
         }
 
         public int getWidth() {

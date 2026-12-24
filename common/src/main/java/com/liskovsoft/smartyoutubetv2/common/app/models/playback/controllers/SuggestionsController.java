@@ -1,9 +1,11 @@
 package com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers;
 
+import android.content.Context;
 import android.text.TextUtils;
 import android.util.Pair;
 
 import androidx.annotation.Nullable;
+import androidx.annotation.VisibleForTesting;
 import androidx.core.content.ContextCompat;
 
 import com.liskovsoft.mediaserviceinterfaces.ContentService;
@@ -12,6 +14,9 @@ import com.liskovsoft.mediaserviceinterfaces.data.ChapterItem;
 import com.liskovsoft.mediaserviceinterfaces.data.DislikeData;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemMetadata;
+import com.liskovsoft.googlecommon.common.helpers.ConnectionErrors;
+import com.liskovsoft.googlecommon.common.helpers.NextExchanges;
+import com.liskovsoft.googlecommon.common.helpers.NoAnswerException;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
@@ -23,26 +28,38 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.BasePlayerController;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerConstants;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.SeekBarHeatmap;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.SeekBarSegment;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.NextRequests;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.Plays;
+import com.liskovsoft.smartyoutubetv2.common.misc.AiLabelManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.BrowseProcessorManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.HiddenVideoResolver;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.MembersVideos;
+import com.liskovsoft.smartyoutubetv2.common.prefs.AiSListFilterData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.MostReplayedData;
+import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
 import io.reactivex.Observable;
+import io.reactivex.disposables.CompositeDisposable;
 import io.reactivex.disposables.Disposable;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
 public class SuggestionsController extends BasePlayerController {
     private static final String TAG = SuggestionsController.class.getSimpleName();
     private final List<Disposable> mActions = new ArrayList<>();
+    // What AiSList still looks up for the suggestions shown (see HiddenVideoResolver.resolveGroups). Not disposed with the actions: the
+    // suggestions of the video before stay till the next ones come. Not of a row's next pages: the row may be another screen's too.
+    private final CompositeDisposable mLateLookups = new CompositeDisposable();
     private MediaItemService mMediaItemService;
     private ContentService mContentService;
     private BrowseProcessorManager mBrowseProcessor;
@@ -73,6 +90,47 @@ public class SuggestionsController extends BasePlayerController {
      * continueShortsGroupIfNeeded)
      */
     private static final int SHORTS_CONTINUE_AHEAD = 5;
+    /**
+     * A failed load of the video's metadata (YouTube's /next, which says what plays next) is asked again after these, one after
+     * another: its one load failing on a proxy left the end of the video waiting for it for good, the last frame up and Next doing
+     * nothing (YFYMBQ6A, electriceel#157). The next video waited for asks a round of its own (see requestMetadata).
+     */
+    @VisibleForTesting
+    static final long[] METADATA_RETRY_MS = {2_000, 5_000, 15_000};
+    /**
+     * In place of METADATA_RETRY_MS after a load refused as automated queries (Google's "Sorry" page, see
+     * NextExchanges#REFUSED_AS_AUTOMATED). ECARW981 2026-12-19 (a VPN): 114 of 117 /next refused in 70 min, each held 5-10 s, and a
+     * round of METADATA_RETRY_MS kept the end of each video waiting 84 s for an answer that never came. One is kept: PEXG2QKG had a
+     * plain retry 11 s after a refusal pass.
+     */
+    @VisibleForTesting
+    static final long[] METADATA_RETRY_REFUSED_MS = {15_000};
+    /**
+     * Of the last load of the metadata (see loadSuggestions): going on, failed or asked again soon
+     */
+    @Nullable
+    private String mMetadataVideoId;
+    private String mAiLabelNoticeVideoId; // the video the AI label was said of (see showAiLabelNotice)
+    private String mHeatmapVideoId; // the video the most replayed graph on the seek bar is of (see applyHeatmap)
+    private boolean mIsMetadataLoading;
+    private boolean mIsMetadataRetryDue;
+    /**
+     * Of mMetadataVideoId, since its last load that answered, or the last round asked (see requestMetadata)
+     */
+    private int mMetadataFailures;
+    /**
+     * Why the last load of mMetadataVideoId failed, null when it answered
+     */
+    @Nullable
+    private String mMetadataError;
+    private final Runnable mRetryMetadata = () -> {
+        mIsMetadataRetryDue = false;
+        Video video = getVideo();
+
+        if (video != null && Helpers.equals(video.videoId, mMetadataVideoId) && !video.isSynced) {
+            loadSuggestions(video, Plays.METADATA_RETRY);
+        }
+    };
 
     private interface OnVideoGroup {
         void onVideoGroup(VideoGroup group);
@@ -94,6 +152,15 @@ public class SuggestionsController extends BasePlayerController {
         // Remote control fix. Slow network fix. Suggestions may still be loading.
         // This could lead to changing current video info (title, id etc) to wrong one.
         disposeActions();
+
+        // Another video's graph. A reload of the same video keeps it till its metadata comes again (see applyHeatmap).
+        if (video == null || !Helpers.equals(video.videoId, mHeatmapVideoId)) {
+            mHeatmapVideoId = null;
+
+            if (getPlayer() != null) {
+                getPlayer().setSeekBarHeatmap(null);
+            }
+        }
         //mCurrentGroup = video.getGroup(); // disable garbage collected
         //appendNextSectionVideoIfNeeded(video); // ConcurrentModificationException error
     }
@@ -103,7 +170,7 @@ public class SuggestionsController extends BasePlayerController {
      */
     @Override
     public void onVideoLoaded(Video item) {
-        loadSuggestions(item);
+        loadSuggestions(item, Plays.METADATA_START);
         continueShortsGroupIfNeeded(item);
     }
 
@@ -122,6 +189,7 @@ public class SuggestionsController extends BasePlayerController {
     @Override
     public void onFinish() {
         disposeActions();
+        mLateLookups.clear();
         disposeShortsActions();
     }
 
@@ -212,7 +280,7 @@ public class SuggestionsController extends BasePlayerController {
             return;
         }
 
-        loadMetadata(video, metadata -> syncCurrentVideo(metadata, video));
+        loadMetadata(video, null, metadata -> syncCurrentVideo(metadata, video));
     }
 
     private void continueGroup(VideoGroup group) {
@@ -302,15 +370,91 @@ public class SuggestionsController extends BasePlayerController {
     }
 
     public void loadSuggestions(Video video) {
+        loadSuggestions(video, Plays.METADATA_OTHER);
+    }
+
+    /**
+     * @param trigger what asked for it, one of the Plays.METADATA_ triggers
+     */
+    private void loadSuggestions(Video video, String trigger) {
         if (isEmbedPlayer()) {
             return;
         }
 
         clearSuggestionsIfNeeded(video);
-        loadMetadata(video, metadata -> updateSuggestions(metadata, video));
+        loadMetadata(video, trigger, metadata -> updateSuggestions(metadata, video));
     }
 
-    private void loadMetadata(Video video, OnMetadata callback) {
+    /**
+     * The video playing waits for what plays next (its end, the Next button, see VideoLoaderController#waitMetadataSync): its
+     * metadata, which says it, is asked now, unless a load of it goes on. A round of loads of its own: asked again after a failure
+     * (see METADATA_RETRY_MS) till none is due (see isMetadataPending).
+     *
+     * @param trigger Plays.METADATA_END or Plays.METADATA_NEXT
+     */
+    public void requestMetadata(Video video, String trigger) {
+        if (video == null || isMetadataLoading(video)) {
+            return;
+        }
+
+        if (Helpers.equals(video.videoId, mMetadataVideoId)) {
+            mMetadataFailures = 0;
+        }
+
+        loadSuggestions(video, trigger);
+    }
+
+    /**
+     * A load of the metadata of the video playing goes on, or one is due after a failure (see METADATA_RETRY_MS)
+     */
+    public boolean isMetadataPending() {
+        Video video = getVideo();
+
+        return video != null && Helpers.equals(video.videoId, mMetadataVideoId) && (mIsMetadataLoading || mIsMetadataRetryDue);
+    }
+
+    /**
+     * Why the last load of the metadata of the video playing failed, and the host of the server it failed with (see
+     * describeMetadataError), e.g. "HTTP 429 (www.youtube.com)" or "timed out (www.youtube.com)". Null when it answered, or none was
+     * made.
+     */
+    @Nullable
+    public String getMetadataError() {
+        Video video = getVideo();
+
+        return video != null && Helpers.equals(video.videoId, mMetadataVideoId) ? mMetadataError : null;
+    }
+
+    /**
+     * Tells why an action that needs the metadata of the video playing (its comments, its description, ...) can't be done yet: why its
+     * load failed, with the host of the server it failed with (see getMetadataError), else that it's loading. "Please wait while data is
+     * loading…" alone was said for good while every load of it was refused (ECARW981, electriceel#228).
+     *
+     * @param controller the player's, null when there's none: it's loading
+     */
+    public static void showNoMetadataMessage(@Nullable Context context, @Nullable SuggestionsController controller) {
+        if (context == null) {
+            return;
+        }
+
+        String error = controller != null ? controller.getMetadataError() : null;
+
+        if (error != null) {
+            MessageHelpers.showLongMessage(context, context.getString(R.string.msg_video_data_failed, error));
+        } else {
+            MessageHelpers.showMessage(context, R.string.wait_data_loading);
+        }
+    }
+
+    private boolean isMetadataLoading(Video video) {
+        return mIsMetadataLoading && Helpers.equals(video.videoId, mMetadataVideoId);
+    }
+
+    /**
+     * @param trigger what asked for it (one of the Plays.METADATA_ triggers): its load is tracked, asked again after a failure. Null
+     *                for one that isn't (a live video's description, refreshed).
+     */
+    private void loadMetadata(Video video, @Nullable String trigger, OnMetadata callback) {
         disposeActions();
 
         if (video == null) {
@@ -324,21 +468,107 @@ public class SuggestionsController extends BasePlayerController {
         // Video might be loaded from Channels section (has playlistParams)
         observable = mMediaItemService.getMetadataObserve(video.videoId, video.getPlaylistId(), video.playlistIndex, video.playlistParams);
 
+        if (trigger != null) {
+            onMetadataAsked(video, trigger);
+        }
+
         Disposable metadataAction = observable
                 .subscribe(
-                        callback::onMetadata,
-                        error -> {
-                            // Usual errors here is something with title parsing
-                            String message = error.getMessage();
-                            Log.e(TAG, "loadSuggestions error: %s", message);
-                            if (!Helpers.containsAny(message, "fromNullable result is null")) {
-                                MessageHelpers.showLongMessage(getContext(), "loadSuggestions error: %s", message);
+                        metadata -> {
+                            if (trigger != null) {
+                                onMetadataLoaded(video);
                             }
+
+                            // The video's own data says whether YouTube labels it as made with AI
+                            AiLabelManager.instance(getContext()).onMetadata(metadata);
+                            callback.onMetadata(metadata);
+                        },
+                        error -> {
+                            String reason = describeMetadataError(error);
+                            Log.e(TAG, "loadSuggestions error: %s", reason);
+
+                            // Usual errors here is something with title parsing. One of the network's or the server's is said when the
+                            // next video waits for it (see VideoLoaderController#waitMetadataSync), after it's asked again.
+                            if (!isNoAnswer(error) && (trigger == null || mMetadataFailures == 0)) {
+                                MessageHelpers.showLongMessage(getContext(), "loadSuggestions error: %s", reason);
+                            }
+
+                            if (trigger != null) {
+                                onMetadataFailed(video, reason);
+                            }
+
                             error.printStackTrace();
                         }
                 );
 
         mActions.add(metadataAction);
+    }
+
+    private void onMetadataAsked(Video video, String trigger) {
+        if (!Helpers.equals(video.videoId, mMetadataVideoId)) {
+            mMetadataVideoId = video.videoId;
+            mMetadataFailures = 0;
+            mMetadataError = null;
+        }
+
+        mIsMetadataLoading = true;
+        Plays.onMetadataAsked(video.videoId, trigger);
+    }
+
+    private void onMetadataLoaded(Video video) {
+        mIsMetadataLoading = false;
+        mMetadataFailures = 0;
+        mMetadataError = null;
+        Plays.onMetadataDone(video.videoId, Plays.METADATA_OK, null);
+    }
+
+    private void onMetadataFailed(Video video, String reason) {
+        mIsMetadataLoading = false;
+        mMetadataError = reason;
+        Plays.onMetadataDone(video.videoId, Plays.METADATA_FAILED, reason);
+
+        long[] retryMs = isRefusedAsAutomated(reason) ? METADATA_RETRY_REFUSED_MS : METADATA_RETRY_MS;
+
+        if (mMetadataFailures < retryMs.length) {
+            mIsMetadataRetryDue = true;
+            Utils.postDelayed(mRetryMetadata, retryMs[mMetadataFailures]);
+        }
+
+        mMetadataFailures++;
+
+        // The buttons that work without it (the rating, Subscribe) are let work, and show what the app knows
+        PlayerUIController uiController = getController(PlayerUIController.class);
+
+        if (uiController != null) {
+            uiController.onMetadataFailed(video);
+        }
+    }
+
+    /**
+     * Google's "Sorry... automated queries" page (see NextExchanges#REFUSED_AS_AUTOMATED), as describeMetadataError says it: e.g.
+     * "HTTP 403 automated queries (www.youtube.com)"
+     */
+    private static boolean isRefusedAsAutomated(@Nullable String reason) {
+        return reason != null && reason.contains(NextExchanges.REFUSED_AS_AUTOMATED);
+    }
+
+    /**
+     * What the user is told, and the diagnostics have: why, and the host of the server it failed with (see ErrorMessages#describe),
+     * e.g. "HTTP 429 (www.youtube.com)" or "timed out (www.youtube.com)", not the IllegalStateException that carries it
+     */
+    @VisibleForTesting
+    static String describeMetadataError(Throwable error) {
+        String description = ErrorMessages.describe(error);
+
+        return description != null ? description : error.getClass().getSimpleName();
+    }
+
+    /**
+     * Got no answer to read: the network failed, the server answered with an error or nothing (see RetrofitHelper#takeNoAnswerReason)
+     */
+    private static boolean isNoAnswer(Throwable error) {
+        return error instanceof NoAnswerException || ConnectionErrors.isConnectionError(error) || error.getCause() instanceof IOException
+                || ErrorMessages.isNullResult(error);
     }
 
     /**
@@ -428,26 +658,37 @@ public class SuggestionsController extends BasePlayerController {
     }
 
     private Video getNextInt() {
+        Video current = getVideo();
         Video result = null;
         Video next = Playlist.instance().getNext();
-        VideoGroup shortsGroup = getShortsGroup(getVideo());
+        VideoGroup shortsGroup = getShortsGroup(current);
+        // YouTube's next video, but the one playing (see isSameVideo)
+        boolean hasNextItem = current.nextMediaItem != null && !isSameVideo(current.nextMediaItem.getVideoId(), current);
 
-        if (next != null) {
+        if (next != null && !isSameVideo(next.videoId, current)) {
             next.fromQueue = true;
             result = next;
         } else if (shortsGroup != null) {
-            result = getNextFromGroup(getVideo(), shortsGroup);
-        } else if (!getVideo().isShuffled &&
-                Helpers.startsWith(getVideo().getPlaylistId(), "RD") &&
-                getVideo().hasNextPlaylist()) {
-            result = Video.from(getVideo().nextMediaItem);
-        } else if (mNextSectionVideo != null && !getVideo().isShuffled) {
+            result = getNextFromGroup(current, shortsGroup);
+        } else if (!current.isShuffled &&
+                Helpers.startsWith(current.getPlaylistId(), "RD") &&
+                current.hasNextPlaylist() && hasNextItem) {
+            result = Video.from(current.nextMediaItem);
+        } else if (mNextSectionVideo != null && !current.isShuffled) {
             result = mNextSectionVideo;
-        } else if (getVideo().nextMediaItem != null) {
-            result = Video.from(getVideo().nextMediaItem);
+        } else if (hasNextItem) {
+            result = Video.from(current.nextMediaItem);
         }
 
         return result;
+    }
+
+    /**
+     * The video playing again: the next video is never it, which played it again with Repeat off. YouTube's next one is it when a
+     * playlist has it twice in a row; the cards of a row and the queue are told apart by the video (see Video#equals), checked anyway.
+     */
+    private static boolean isSameVideo(@Nullable String videoId, @Nullable Video current) {
+        return videoId != null && current != null && videoId.equals(current.videoId);
     }
 
     /**
@@ -474,15 +715,16 @@ public class SuggestionsController extends BasePlayerController {
     }
 
     /**
-     * In its group, the first video after it that plays: not one the Members setting hides (see MembersVideos). Null when the cards of
-     * the group have none (yet).
+     * In its group, the first video after it that plays: not one the Members setting hides (see MembersVideos), nor it again (see
+     * isSameVideo). Null when the cards of the group have none (yet).
      */
     @Nullable
     private Video getNextFromGroup(Video current, VideoGroup group) {
         boolean found = false;
 
         for (Video item : group.getVideos()) {
-            if (found && item.hasVideo() && !item.isUpcoming && !MembersVideos.isHidden(getContext(), item)) {
+            if (found && item.hasVideo() && !item.isUpcoming && !isSameVideo(item.videoId, current)
+                    && !MembersVideos.isHidden(getContext(), item)) {
                 return item;
             }
 
@@ -665,10 +907,47 @@ public class SuggestionsController extends BasePlayerController {
             return;
         }
 
+        showAiLabelNotice(mediaItemMetadata, video);
+        applyHeatmap(mediaItemMetadata, video);
         appendSuggestions(video, mediaItemMetadata);
 
         // After video suggestions
         callListener(mediaItemMetadata);
+    }
+
+    /**
+     * Says that YouTube labels the video as made with AI, in YouTube's own words (e.g. "Made with AI"), as its TV app does when the
+     * video starts. Once per video, while YouTube's AI label is on somewhere (AI filtering) and its toast is turned on (off by default).
+     * The paid promotion of a video is said the same way (see VideoLoaderController).
+     */
+    private void showAiLabelNotice(MediaItemMetadata metadata, Video video) {
+        // The suggestions of one video are loaded more than once, e.g. as a playlist goes on
+        boolean isSameVideo = Helpers.equals(video.videoId, mAiLabelNoticeVideoId);
+        mAiLabelNoticeVideoId = video.videoId;
+        String notice = metadata.getAiLabelNotice();
+        AiSListFilterData filterData = AiSListFilterData.instance(getContext());
+
+        // Not over a card's preview
+        if (isSameVideo || notice == null || isEmbedPlayer()
+                || !filterData.isUsed(AiSListFilterData.LIST_YOUTUBE_LABEL) || !filterData.isLabelNoticeEnabled()) {
+            return;
+        }
+
+        MessageHelpers.showMessage(getContext(), notice);
+    }
+
+    /**
+     * YouTube's "Most replayed" graph over the seek bar, while it's turned on (Show, Player settings). Before the suggestions: set even
+     * while they're open (see appendSuggestions). Taken away for a video without one.
+     */
+    private void applyHeatmap(MediaItemMetadata metadata, Video video) {
+        if (getPlayer() == null) {
+            return;
+        }
+
+        boolean isShown = MostReplayedData.instance(getContext()).isShowEnabled() && !isEmbedPlayer();
+        mHeatmapVideoId = video.videoId;
+        getPlayer().setSeekBarHeatmap(isShown ? SeekBarHeatmap.from(metadata.getHeatmap()) : null);
     }
 
     private void appendSuggestions(Video video, MediaItemMetadata mediaItemMetadata) {
@@ -682,6 +961,7 @@ public class SuggestionsController extends BasePlayerController {
         }
 
         getPlayer().clearSuggestions(); // clear previous videos
+        mLateLookups.clear();
 
         appendChaptersIfNeeded(mediaItemMetadata);
 
@@ -708,7 +988,7 @@ public class SuggestionsController extends BasePlayerController {
 
         // Held until the channels AiSList hides are known, so their videos never appear (see HiddenVideoResolver).
         // A new video disposes it with the rest.
-        mActions.add(HiddenVideoResolver.resolveGroups(getContext(), Observable.just(shown), null)
+        mActions.add(HiddenVideoResolver.resolveGroups(getContext(), Observable.just(shown), null, mLateLookups)
                 .subscribe(
                         resolved -> appendSuggestionRows(video, resolved),
                         error -> Log.e(TAG, "appendSuggestions error: %s", error.getMessage())
@@ -782,8 +1062,22 @@ public class SuggestionsController extends BasePlayerController {
 
         Video video = getVideo();
         if (videoGroup.isQueue) {
+            videoGroup.stripPlaylistInfo(video.remotePlaylistId);
+            markAsQueued(videoGroup.getVideos(), video);
             Playlist.instance().addAll(videoGroup.getVideos());
             Playlist.instance().setCurrent(video);
+        }
+    }
+
+    /**
+     * The phone's queue, but the video playing: Close and Pause after each video go on with it, as with one added to the queue here
+     * (see Video#isQueued)
+     */
+    private static void markAsQueued(List<Video> videos, Video current) {
+        for (Video item : videos) {
+            if (!item.equals(current)) {
+                item.isQueued = true;
+            }
         }
     }
 
@@ -810,13 +1104,16 @@ public class SuggestionsController extends BasePlayerController {
             return;
 
         remoteGroup.removeAllBefore(video);
-        remoteGroup.stripPlaylistInfo(); // prefer user queue even when a phone disconnected
+        remoteGroup.stripPlaylistInfo(video.remotePlaylistId);
 
         if (remoteGroup.contains(video)) {
             Playlist playlist = Playlist.instance();
             playlist.removeAllAfterCurrent();
+            markAsQueued(remoteGroup.getVideos(), video);
             playlist.addAll(remoteGroup.getVideos());
             playlist.setCurrent(video);
+            getPlayer().setNextTitle(getNext());
+            Log.d(TAG, "Cast queue refreshed, items including current: %s", remoteGroup.getSize());
         }
 
         remoteGroup.setTitle(getContext().getString(R.string.action_playback_queue));
@@ -1023,7 +1320,8 @@ public class SuggestionsController extends BasePlayerController {
             mFocusCount = 0;
             onDone.run();
         } else {
-            // load more and repeat
+            // load more and repeat. Each page is a /next: the report tells how long before each /next the last walk was.
+            NextRequests.onPlaylistWalkPage(mFocusCount == 0);
             continueGroup(group, newGroup -> focusAndContinueIfNeeded(newGroup, onDone), getPlayer().isSuggestionsShown());
             mFocusCount++;
         }
@@ -1077,7 +1375,7 @@ public class SuggestionsController extends BasePlayerController {
         boolean found = false;
 
         for (Video current : videos) {
-            if (found && current.hasVideo() && !current.isUpcoming) {
+            if (found && current.hasVideo() && !current.isUpcoming && !isSameVideo(current.videoId, video)) {
                 mNextRetryCount = 0;
                 mNextSectionVideo = current;
                 getPlayer().setNextTitle(mNextSectionVideo);
@@ -1184,6 +1482,15 @@ public class SuggestionsController extends BasePlayerController {
 
     private void disposeActions() {
         RxHelper.disposeActions(mActions);
+        Utils.removeCallbacks(mRetryMetadata);
+        mIsMetadataRetryDue = false;
+
+        // Dropped: asked again when the next video waits for it (see requestMetadata)
+        if (mIsMetadataLoading) {
+            mIsMetadataLoading = false;
+            Plays.onMetadataDone(mMetadataVideoId, Plays.METADATA_CANCELLED, null);
+        }
+
         mChapters = null;
         mNextSectionVideo = null;
         mSuggestions = null;

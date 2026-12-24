@@ -1,6 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.common.prefs;
 
 import com.liskovsoft.mediaserviceinterfaces.data.SponsorSegment;
+import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
 import org.junit.After;
@@ -67,6 +68,28 @@ public class SponsorBlockDataTest {
         SponsorBlockData.resetInstanceForTesting();
 
         assertEquals(SponsorBlockData.ACTION_DO_NOTHING, getData().getAction(SponsorSegment.CATEGORY_INTRO));
+    }
+
+    /**
+     * Hooks and greetings are listed, named and colored, and not skipped till chosen: nothing was skipped as one before
+     */
+    @Test
+    public void hookIsListedAndOffByDefault() {
+        SponsorBlockData data = getData();
+
+        assertTrue(data.getAllCategories().contains(SponsorSegment.CATEGORY_HOOK));
+        assertEquals(Integer.valueOf(R.string.content_block_hook), data.getLocalizedRes(SponsorSegment.CATEGORY_HOOK));
+        assertEquals(Integer.valueOf(R.color.sponsor_hook), data.getColorRes(SponsorSegment.CATEGORY_HOOK));
+        assertEquals(SponsorBlockData.ACTION_DO_NOTHING, data.getAction(SponsorSegment.CATEGORY_HOOK));
+    }
+
+    @Test
+    public void undoActionSurvivesRestart() {
+        getData().setAction(SponsorSegment.CATEGORY_HOOK, SponsorBlockData.ACTION_SKIP_WITH_UNDO);
+        SponsorBlockData.resetInstanceForTesting();
+
+        assertEquals(SponsorBlockData.ACTION_SKIP_WITH_UNDO, getData().getAction(SponsorSegment.CATEGORY_HOOK));
+        assertTrue(getData().getEnabledCategories().contains(SponsorSegment.CATEGORY_HOOK));
     }
 
     private static void clearSaved() {

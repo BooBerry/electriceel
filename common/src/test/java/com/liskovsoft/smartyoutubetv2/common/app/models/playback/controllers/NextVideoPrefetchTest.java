@@ -36,6 +36,7 @@ import io.reactivex.Observable;
 import io.reactivex.subjects.PublishSubject;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
@@ -73,13 +74,15 @@ public class NextVideoPrefetchTest {
     }
 
     @After
-    public void tearDown() {
+    public void tearDown() throws Exception {
         Context context = getContext();
         PlayerData.instance(context).setPlaybackMode(mPlaybackMode);
         MusicAutoplayData.instance(context).setEnabled(mIsMusicAutoplay);
         MusicAutoplayData.instance(context).setMusicPlaybackMode(mMusicPlaybackMode);
         MediaServiceData.instance().setDataApiKey(null);
         Utils.sHandler.removeCallbacksAndMessages(null);
+        // Static: held for the cards' fetches ahead past the test otherwise
+        getHeldNextVideoIdField().set(null, null);
     }
 
     /**
@@ -160,6 +163,54 @@ public class NextVideoPrefetchTest {
                 PlayerConstants.PLAYBACK_MODE_CLOSE, PlayerConstants.PLAYBACK_MODE_LIST}) {
             PlayerData.instance(getContext()).setPlaybackMode(mode);
             PrefetchController controller = new PrefetchController(video("current"), video("next"), 590_000, 1.0f);
+
+            controller.onPlay();
+
+            assertTrue("mode " + mode, controller.mFetched.isEmpty());
+        }
+    }
+
+    /**
+     * Close and Pause after each video go on with a video added to the queue
+     */
+    @Test
+    public void closeAndPauseGoOnWithAQueuedVideo() {
+        Video current = video("current");
+        Video queued = video("queued");
+        // Add to queue
+        queued.isQueued = true;
+        Playlist playlist = Playlist.instance();
+        playlist.add(current);
+        playlist.add(queued);
+        playlist.setCurrent(current);
+
+        for (int mode : new int[] {PlayerConstants.PLAYBACK_MODE_PAUSE, PlayerConstants.PLAYBACK_MODE_CLOSE}) {
+            PlayerData.instance(getContext()).setPlaybackMode(mode);
+            PrefetchController controller = new PrefetchController(current, queued, 590_000, 1.0f);
+
+            controller.onPlay();
+
+            assertEquals("mode " + mode, Collections.singletonList("queued"), controller.mFetched);
+        }
+    }
+
+    /**
+     * The queue keeps the videos played too: after Previous, its next one is the video played after it, which Close and Pause after
+     * each video played on as if it was queued
+     */
+    @Test
+    public void closeAndPauseStopBeforeAVideoPlayedBefore() {
+        Video current = video("current");
+        Video played = video("played");
+        Playlist playlist = Playlist.instance();
+        playlist.add(current);
+        playlist.add(played);
+        // Back to it with Previous
+        playlist.setCurrent(current);
+
+        for (int mode : new int[] {PlayerConstants.PLAYBACK_MODE_PAUSE, PlayerConstants.PLAYBACK_MODE_CLOSE}) {
+            PlayerData.instance(getContext()).setPlaybackMode(mode);
+            PrefetchController controller = new PrefetchController(current, played, 590_000, 1.0f);
 
             controller.onPlay();
 
@@ -275,6 +326,30 @@ public class NextVideoPrefetchTest {
         controller.onPlay();
 
         assertEquals(Collections.singletonList("next"), controller.mFetched);
+    }
+
+    /**
+     * The next video's, fetched ahead, are held for its autoplay: a focused card's fetch ahead doesn't replace them, the cache keeps one
+     * video's (see VideoLoaderController#prefetchFocused). Once the player is released, the cards' fetches go on.
+     */
+    @Test
+    public void theNextVideosFetchedAheadAreHeldTillThePlayerIsReleased() throws Exception {
+        PrefetchController controller = new PrefetchController(video("current"), video("next"), 590_000, 1.0f);
+
+        controller.onPlay();
+        assertEquals("next", getHeldNextVideoIdField().get(null));
+
+        controller.onEngineReleased();
+        assertNull(getHeldNextVideoIdField().get(null));
+    }
+
+    /**
+     * The video whose formats the cards' fetches ahead leave alone (see VideoLoaderController#startFocusPrefetch)
+     */
+    private static Field getHeldNextVideoIdField() throws NoSuchFieldException {
+        Field field = VideoLoaderController.class.getDeclaredField("sNextPrefetchVideoId");
+        field.setAccessible(true);
+        return field;
     }
 
     private void enableMusicAutoplay(int otherMode, int musicMode) {

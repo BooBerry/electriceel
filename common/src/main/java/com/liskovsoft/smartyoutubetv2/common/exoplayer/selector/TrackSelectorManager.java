@@ -5,6 +5,7 @@ import android.os.Build;
 import android.text.TextUtils;
 import android.util.Pair;
 
+import androidx.annotation.Nullable;
 import com.google.android.exoplayer2.Format;
 import com.google.android.exoplayer2.source.TrackGroup;
 import com.google.android.exoplayer2.source.TrackGroupArray;
@@ -53,6 +54,9 @@ public class TrackSelectorManager implements TrackSelectorCallback {
     private final Renderer[] mRenderers = new Renderer[3];
     private final MediaTrack[] mSelectedTracks = new MediaTrack[3];
     private boolean mIsMergedSource;
+    // Set by the main thread, read by the playback one (see #limitToDisplay)
+    @Nullable
+    private volatile DisplayLimit mDisplayLimit;
 
     public TrackSelectorManager(Context context) {
         mContext = context.getApplicationContext();
@@ -217,7 +221,15 @@ public class TrackSelectorManager implements TrackSelectorCallback {
                     continue;
                 }
 
+                // Not even unlocked: nothing decodes it
+                if (TrackSelectorUtil.hasNoDecoder(format)) {
+                    continue;
+                }
+
                 if (!PlayerTweaksData.instance(mContext).isAllFormatsUnlocked() && !Utils.isFormatSupported(mediaTrack)) {
+                    renderer.hasLockedFormats = true;
+                    // The formats dialog says why its HDR ones are missing (see hasHiddenHdrFormats)
+                    renderer.hasHiddenHdr |= Utils.isHdrUndecodable(mediaTrack);
                     continue;
                 }
 
@@ -238,7 +250,11 @@ public class TrackSelectorManager implements TrackSelectorCallback {
      * We need to circle through the tracks to remove previously selected marks
      */
     private void setSelection(int rendererIndex, int trackGroupIndex, int... trackIndexes) {
-        if (mRenderers[rendererIndex] == null) {
+        // Read once: the main thread may rebuild the renderer meanwhile (see #initRenderer), its tracks set one at a time, the sorted ones
+        // last. The playback thread's selection (see #createRendererSelection) would read them null.
+        Renderer renderer = mRenderers[rendererIndex];
+
+        if (renderer == null || renderer.mediaTracks == null || renderer.sortedTracks == null) {
             return;
         }
 
@@ -246,7 +262,6 @@ public class TrackSelectorManager implements TrackSelectorCallback {
 
         // We need to circle through the tracks to remove previously selected marks.
 
-        Renderer renderer = mRenderers[rendererIndex];
         renderer.selectedTrack = null;
         for (int groupIndex = 0; groupIndex < renderer.mediaTracks.length; groupIndex++) {
             MediaTrack[] trackGroup = renderer.mediaTracks[groupIndex];
@@ -311,6 +326,70 @@ public class TrackSelectorManager implements TrackSelectorCallback {
         return getAvailableTracks(RENDERER_INDEX_SUBTITLE);
     }
 
+    /**
+     * The video has formats in HDR that aren't in getVideoTracks, as no hardware decoder plays them in HDR (see
+     * Utils#isHdrUndecodable), and none in HDR that is: e.g. not VP9's shown and AV1's hidden on a device without an AV1 decoder
+     */
+    public boolean hasHiddenHdrFormats() {
+        initRenderer(RENDERER_INDEX_VIDEO);
+
+        Renderer renderer = mRenderers[RENDERER_INDEX_VIDEO];
+
+        if (renderer == null || !renderer.hasHiddenHdr || renderer.sortedTracks == null) {
+            return false;
+        }
+
+        for (MediaTrack track : renderer.sortedTracks) {
+            if (TrackSelectorUtil.isHdrFormat(track.format)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * The video is wanted, and each of its formats was left out as one the device doesn't decode (see initMediaTracks): the auto track,
+     * the only one left, turns its renderer off, so its sound plays with no picture. Not the video turned off by the user (see
+     * PlayerData#setVideoOff), nor a source with no video.
+     */
+    public boolean hasNoPlayableVideo() {
+        MediaTrack wantedTrack = mSelectedTracks[RENDERER_INDEX_VIDEO];
+
+        if (wantedTrack == null || wantedTrack.format == null) {
+            return false;
+        }
+
+        initRenderer(RENDERER_INDEX_VIDEO);
+
+        // Read once: the playback thread may rebuild it meanwhile (see #setSelection)
+        Renderer renderer = mRenderers[RENDERER_INDEX_VIDEO];
+
+        // The sorted tracks are set last (see initMediaTracks): its others are all there then
+        if (renderer == null || renderer.sortedTracks == null || renderer.mediaTracks.length == 0) {
+            return false;
+        }
+
+        for (MediaTrack[] trackGroup : renderer.mediaTracks) {
+            for (MediaTrack track : trackGroup) {
+                if (track != null) {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * Some of the video's formats left out show with every format unlocked (see PlayerTweaksData#isAllFormatsUnlocked)
+     */
+    public boolean hasLockedVideoFormats() {
+        Renderer renderer = mRenderers[RENDERER_INDEX_VIDEO];
+
+        return renderer != null && renderer.hasLockedFormats;
+    }
+
     private Pair<Definition, MediaTrack> createSelection(TrackGroupArray groups, MediaTrack selectedTrack) {
         if (selectedTrack == null) {
             Log.e(TAG, "Can't create selection. Selected track is null.");
@@ -326,9 +405,15 @@ public class TrackSelectorManager implements TrackSelectorCallback {
 
         MediaTrack matchedTrack = findBestMatch(selectedTrack);
 
+        if (matchedTrack == null) {
+            Log.e(TAG, "Can't create selection. Renderer is being rebuilt.");
+            return null;
+        }
+
         if (!isInGroups(matchedTrack, groups)) {
             Log.e(TAG, "Can't create selection. The track %s isn't in the groups", matchedTrack);
         } else if (matchedTrack.groupIndex != -1) {
+            matchedTrack = limitToDisplay(matchedTrack, groups);
             Definition definition = new Definition(groups.get(matchedTrack.groupIndex), matchedTrack.trackIndex);
             definitionPair = new Pair<>(definition, matchedTrack);
             setSelection(matchedTrack.rendererIndex, matchedTrack.groupIndex, matchedTrack.trackIndex);
@@ -337,6 +422,29 @@ public class TrackSelectorManager implements TrackSelectorCallback {
         }
 
         return definitionPair;
+    }
+
+    /**
+     * The track at the display's size instead of one of the kind that dropped frames on it (see DisplayLimit), else the track itself
+     */
+    private MediaTrack limitToDisplay(MediaTrack track, TrackGroupArray groups) {
+        DisplayLimit limit = mDisplayLimit;
+        Renderer renderer = mRenderers[track.rendererIndex];
+
+        if (limit == null || track.rendererIndex != RENDERER_INDEX_VIDEO || renderer == null || renderer.mediaTracks == null) {
+            return track;
+        }
+
+        MediaTrack lower = limit.findLower(renderer.mediaTracks, track);
+
+        if (lower == null || lower.groupIndex == -1 || !isInGroups(lower, groups) || hasPlaybackGlitch(lower)) {
+            return track;
+        }
+
+        Log.d(TAG, "limitToDisplay: %s dropped frames on the display before: %s instead", track.format, lower.format);
+        limit.onApplied();
+
+        return lower;
     }
 
     /**
@@ -352,12 +460,35 @@ public class TrackSelectorManager implements TrackSelectorCallback {
     }
 
     private Pair<Definition, MediaTrack> createRendererSelection(int rendererIndex, TrackGroupArray groups, Parameters params) {
-        if (mSelectedTracks[rendererIndex] == null || params.hasSelectionOverride(rendererIndex, groups)) {
+        if (params.hasSelectionOverride(rendererIndex, groups)) {
+            // The selector applies its override (e.g. the user's pick of the open before, for the same groups): the track it selects is
+            // the renderer's selected one too. Not set, an attempt read its audio as null for 1h58m of opus (W6QH9SXZ #2).
+            initRenderer(rendererIndex, groups, params);
+            SelectionOverride override = params.getSelectionOverride(rendererIndex, groups);
+
+            if (mRenderers[rendererIndex] != null && mRenderers[rendererIndex].mediaTracks != null) {
+                setSelection(rendererIndex, override != null ? override.groupIndex : -1, override != null ? override.tracks : new int[0]);
+            }
+
+            return null;
+        }
+
+        if (mSelectedTracks[rendererIndex] == null) {
             return null;
         }
 
         initRenderer(rendererIndex, groups, params);
-        return createSelection(groups, mSelectedTracks[rendererIndex]);
+        Renderer renderer = mRenderers[rendererIndex];
+        Pair<Definition, MediaTrack> selection = createSelection(groups, mSelectedTracks[rendererIndex]);
+
+        // The main thread dropped or rebuilt the renderer meanwhile (see #findBestMatch): made again for these groups and matched once
+        // more. No selection disables the renderer (see RestoreTrackSelector#selectVideoTrack), and nothing may select again after.
+        if (selection == null && (renderer == null || renderer.mediaTracks == null || mRenderers[rendererIndex] != renderer)) {
+            initRenderer(rendererIndex, groups, params);
+            selection = createSelection(groups, mSelectedTracks[rendererIndex]);
+        }
+
+        return selection;
     }
 
     private void updateRendererSelection(int rendererIndex, TrackGroupArray groups, Parameters params, Definition definition) {
@@ -436,7 +567,12 @@ public class TrackSelectorManager implements TrackSelectorCallback {
         mRenderers[rendererIndex].isDisabled = false;
 
         MediaTrack matchedTrack = findBestMatch(track);
-        
+
+        if (matchedTrack == null) {
+            Log.e(TAG, "Renderer is being rebuilt. Waiting for later selection...");
+            return;
+        }
+
         setSelection(matchedTrack.rendererIndex, matchedTrack.groupIndex, matchedTrack.trackIndex);
 
         // save immediately
@@ -481,6 +617,15 @@ public class TrackSelectorManager implements TrackSelectorCallback {
         invalidate();
     }
 
+    /**
+     * Of the next videos' tracks, till another is set: a track selected by #selectTrack (e.g. the user's pick) isn't limited
+     *
+     * @param limit null for none
+     */
+    public void setDisplayLimit(@Nullable DisplayLimit limit) {
+        mDisplayLimit = limit;
+    }
+
     public void setMergedSource(boolean mergedSource) {
         mIsMergedSource = mergedSource;
     }
@@ -492,11 +637,19 @@ public class TrackSelectorManager implements TrackSelectorCallback {
 
         MediaTrack result = createAutoSelection(originTrack.rendererIndex);
 
+        // Checked by the caller, then dropped or rebuilt by the other thread (see #setSelection): no match, the selection is made later
+        // (see #createRendererSelection). Not the auto track: selected, it would disable the renderer.
+        if (renderer == null || renderer.mediaTracks == null) {
+            Log.e(TAG, "findBestMatch: the renderer was released or is being rebuilt");
+            return null;
+        }
+
         if (originTrack.format != null) { // not auto selection
             MediaTrack prevResult;
             MediaTrack tmpResult = null;
 
             MediaTrack[][] mediaTracks = filterByLanguage(renderer.mediaTracks, originTrack);
+            boolean isRealInBounds = hasRealInBounds(mediaTracks, originTrack);
 
             outerloop:
             for (int groupIndex = 0; groupIndex < mediaTracks.length; groupIndex++) {
@@ -516,10 +669,15 @@ public class TrackSelectorManager implements TrackSelectorCallback {
                     }
 
                     // Fix muted audio on stream with higher bitrate than the target
-                    // Voice boost is opt-in. Fall back to it only when nothing else is playable.
-                    if (tmpResult == null || (TrackSelectorUtil.isUnwantedVb(originTrack.format, tmpResult.format)
-                            && !TrackSelectorUtil.isUnwantedVb(originTrack.format, mediaTrack.format))) {
+                    // Voice boost and upscaled video are opt-in. Fall back to them only when nothing else is playable.
+                    if (tmpResult == null || (TrackSelectorUtil.isUnwantedVariant(originTrack.format, tmpResult.format)
+                            && !TrackSelectorUtil.isUnwantedVariant(originTrack.format, mediaTrack.format))) {
                         tmpResult = mediaTrack;
+                    }
+
+                    // A real 720p before a 1080p upscaled from it, whatever their codecs. All of them upscaled: one of them plays.
+                    if (isRealInBounds && TrackSelectorUtil.isUnwantedSr(originTrack.format, mediaTrack.format)) {
+                        continue;
                     }
 
                     int bounds = originTrack.inBounds(mediaTrack);
@@ -582,6 +740,30 @@ public class TrackSelectorManager implements TrackSelectorCallback {
         Log.d(TAG, "findBestMatch: Found: " + result.format);
 
         return result;
+    }
+
+    /**
+     * One of the video's formats within the origin's bounds is real, not upscaled by YouTube's servers (see TrackSelectorUtil#isSr)
+     */
+    private boolean hasRealInBounds(MediaTrack[][] mediaTracks, MediaTrack originTrack) {
+        if (!(originTrack instanceof VideoTrack)) {
+            return false;
+        }
+
+        for (MediaTrack[] trackGroup : mediaTracks) {
+            if (trackGroup == null) {
+                continue;
+            }
+
+            for (MediaTrack mediaTrack : trackGroup) {
+                if (mediaTrack != null && !TrackSelectorUtil.isSr(mediaTrack.format) && !hasPlaybackGlitch(mediaTrack)
+                        && originTrack.inBounds(mediaTrack) >= 0) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     private void applyOverride(int rendererIndex) {
@@ -835,6 +1017,14 @@ public class TrackSelectorManager implements TrackSelectorCallback {
 
     private static class Renderer {
         public boolean isDisabled;
+        /**
+         * Formats in HDR were left out: no hardware decoder plays them in HDR (see Utils#isHdrUndecodable)
+         */
+        public boolean hasHiddenHdr;
+        /**
+         * Formats were left out that show with every format unlocked (see PlayerTweaksData#isAllFormatsUnlocked)
+         */
+        public boolean hasLockedFormats;
         public TrackGroupArray trackGroups;
         public MediaTrack[][] mediaTracks;
         public SortedSet<MediaTrack> sortedTracks;
@@ -891,8 +1081,10 @@ public class TrackSelectorManager implements TrackSelectorCallback {
         String hdrTag = TrackSelectorUtil.isHdrFormat(format) ? "hdr" : "";
         // Voice boost is a copy of the original audio. Don't let one replace the other.
         String vbTag = TrackSelectorUtil.isVb(format) ? "vb" : "";
+        // Nor an upscaled video the real one
+        String srTag = TrackSelectorUtil.isSr(format) ? "sr" : "";
 
-        String formatId = format.width + format.height + format.frameRate + format.sampleMimeType + hdrTag + vbTag + format.language;
+        String formatId = format.width + format.height + format.frameRate + format.sampleMimeType + hdrTag + vbTag + srTag + format.language;
 
         Integer bitrate = mBlacklist.get(formatId);
 

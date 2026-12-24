@@ -39,6 +39,7 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.other.StringListPreferenceDi
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.preference.LeanbackListPreferenceDialogFragment;
 import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
 
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -47,6 +48,10 @@ public class AppDialogFragment extends LeanbackSettingsFragment implements AppDi
     private static final String TAG = AppDialogFragment.class.getSimpleName();
     private AppDialogPresenter mPresenter;
     private AppPreferenceManager mManager;
+    /**
+     * The lists built (the one shown and the ones Back goes to): their states follow a settings change (see refreshStates)
+     */
+    private final List<WeakReference<AppPreferenceFragment>> mBuiltLists = new ArrayList<>();
     private boolean mIsTransparent;
     private boolean mIsOverlay;
     private boolean mIsPaused;
@@ -132,8 +137,14 @@ public class AppDialogFragment extends LeanbackSettingsFragment implements AppDi
         fragment.setTitle(title);
         fragment.enableTransparent(mIsTransparent);
         fragment.setFocusedItem(mPresenter.getFocusedItem());
+        mBuiltLists.add(new WeakReference<>(fragment));
         return fragment;
     }
+
+    /**
+     * Of the list opened right away, while it's made: the value of the row focused
+     */
+    private String mFocusedValue;
 
     @Override
     public void show(List<OptionCategory> categories, CharSequence title, boolean isExpandable, boolean isTransparent, boolean isOverlay, int id) {
@@ -158,7 +169,11 @@ public class AppDialogFragment extends LeanbackSettingsFragment implements AppDi
         if (isSingleCategory) {
             OptionCategory category = categories.get(0);
             if (category.options != null) {
+                // The row focused, of the list opened right away (e.g. a setting the settings search opens)
+                OptionItem focused = mPresenter.getFocusedItem();
+                mFocusedValue = focused != null && category.options.contains(focused) ? focused.toString() : null;
                 onPreferenceDisplayDialog(null, mManager.createPreference(category));
+                mFocusedValue = null;
             }
         } else {
             AppPreferenceFragment fragment = buildPreferenceFragment(categories, createTitle(title));
@@ -241,6 +256,7 @@ public class AppDialogFragment extends LeanbackSettingsFragment implements AppDi
         } else if (pref instanceof ListPreference) {
             ListPreference listPreference = (ListPreference) pref;
             RadioListPreferenceDialogFragment f = RadioListPreferenceDialogFragment.newInstanceSingle(listPreference.getKey());
+            f.setFocusedValue(mFocusedValue);
             f.enableTransparent(mIsTransparent);
             f.setTargetFragment(caller, 0);
             f.setPreference(pref);
@@ -272,6 +288,7 @@ public class AppDialogFragment extends LeanbackSettingsFragment implements AppDi
         } else if (pref instanceof MultiSelectListPreference) {
             MultiSelectListPreference listPreference = (MultiSelectListPreference) pref;
             LeanbackListPreferenceDialogFragment f = LeanbackListPreferenceDialogFragment.newInstanceMulti(listPreference.getKey());
+            f.setFocusedValue(mFocusedValue);
             f.setTargetFragment(caller, 0);
             f.setPreference(pref);
             startPreferenceFragment(f);
@@ -386,8 +403,54 @@ public class AppDialogFragment extends LeanbackSettingsFragment implements AppDi
     }
 
     @Override
+    public boolean isPage() {
+        return false;
+    }
+
+    @Override
     public int getViewId() {
         return mId;
+    }
+
+    /**
+     * The items' states changed (see AppDialogPresenter.onSettingsSynced): the preferences of the lists built take them, then a
+     * list shown over its preference (a checked or radio list) reads them from it. In place, the focus where it is.
+     */
+    @Override
+    public void refreshStates() {
+        mManager.refreshStates();
+
+        for (int i = mBuiltLists.size() - 1; i >= 0; i--) {
+            AppPreferenceFragment list = mBuiltLists.get(i).get();
+
+            if (list == null) {
+                mBuiltLists.remove(i);
+            } else {
+                list.refreshStates();
+            }
+        }
+
+        Fragment shown = getChildFragmentManager() != null ? getChildFragmentManager().findFragmentByTag(PREFERENCE_FRAGMENT_TAG) : null;
+
+        if (shown instanceof LeanbackListPreferenceDialogFragment) {
+            ((LeanbackListPreferenceDialogFragment) shown).refreshSelections();
+        }
+    }
+
+    /**
+     * The list shown over the preference made of the category (its key, see AppPreferenceManager#initDialogPreference)
+     */
+    @Override
+    public boolean isListShown(OptionCategory category) {
+        Fragment shown = getChildFragmentManager() != null ? getChildFragmentManager().findFragmentByTag(PREFERENCE_FRAGMENT_TAG) : null;
+
+        if (!(shown instanceof LeanbackListPreferenceDialogFragment)) {
+            return false;
+        }
+
+        DialogPreference preference = ((LeanbackListPreferenceDialogFragment) shown).getPreference();
+
+        return preference != null && Helpers.equals(category.toString(), preference.getKey());
     }
 
     public void onFinish() {
@@ -457,6 +520,15 @@ public class AppDialogFragment extends LeanbackSettingsFragment implements AppDi
             // Selected once the list is there (see AppDialogPresenter#setFocusedItem)
             if (focused != null) {
                 scrollToPreference(focused);
+            }
+        }
+
+        /**
+         * See AppDialogFragment#refreshStates
+         */
+        void refreshStates() {
+            if (mManager != null) {
+                mManager.refreshStates();
             }
         }
 

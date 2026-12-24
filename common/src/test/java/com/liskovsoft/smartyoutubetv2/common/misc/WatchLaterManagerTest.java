@@ -9,6 +9,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
 import com.liskovsoft.smartyoutubetv2.common.prefs.FilterExclusionData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.WatchLaterData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.SectionFilterData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
 import org.junit.After;
@@ -53,10 +54,7 @@ public class WatchLaterManagerTest {
         Context context = RuntimeEnvironment.getApplication();
         GlobalPreferences.instance(context);
         mData = WatchLaterData.instance(context);
-        mData.setMode(WatchLaterData.MODE_SHOW);
-        mData.setSectionEnabled(MediaGroup.TYPE_HOME, true);
-        mData.setSectionEnabled(MediaGroup.TYPE_SUBSCRIPTIONS, true);
-        mData.setSectionEnabled(MediaGroup.TYPE_GAMING, false);
+        setMode(mData, WatchLaterData.MODE_SHOW);
         mWatchLater.put(ACCOUNT, Arrays.asList("later1", "later2"));
         mWatchLater.put(OTHER_ACCOUNT, Collections.singletonList("other1"));
         mManager = WatchLaterManager.instance(context);
@@ -238,7 +236,7 @@ public class WatchLaterManagerTest {
      */
     @Test
     public void reloadReadsTheListAgain() {
-        mData.setMode(WatchLaterData.MODE_MARK);
+        setMode(mData, WatchLaterData.MODE_MARK);
         assertTrue(resolve());
         mWatchLater.put(ACCOUNT, Collections.singletonList("later2"));
 
@@ -254,7 +252,7 @@ public class WatchLaterManagerTest {
      */
     @Test
     public void reloadDuringALoadReadsItAgainAfter() {
-        mData.setMode(WatchLaterData.MODE_MARK);
+        setMode(mData, WatchLaterData.MODE_MARK);
         PublishSubject<List<String>> load = PublishSubject.create();
         mPendingLoad = load;
         mManager.resolve().subscribe();
@@ -295,7 +293,7 @@ public class WatchLaterManagerTest {
 
     @Test
     public void signedOutReloadReadsNothing() {
-        mData.setMode(WatchLaterData.MODE_MARK);
+        setMode(mData, WatchLaterData.MODE_MARK);
         mAccount = null;
 
         mManager.reload();
@@ -310,7 +308,7 @@ public class WatchLaterManagerTest {
         // The list isn't kept fresh while the setting is off
         assertFalse(mManager.isInWatchLater("later1"));
 
-        mData.setMode(WatchLaterData.MODE_MARK);
+        setMode(mData, WatchLaterData.MODE_MARK);
 
         assertTrue(mManager.isInWatchLater("later1"));
         assertFalse(mManager.isInWatchLater("other1"));
@@ -319,7 +317,7 @@ public class WatchLaterManagerTest {
     @Test
     public void videoIsHiddenOnlyInPickedSections() {
         assertTrue(resolve());
-        mData.setMode(WatchLaterData.MODE_HIDE);
+        setMode(mData, WatchLaterData.MODE_HIDE);
 
         VideoGroup home = createGroup(MediaGroup.TYPE_HOME);
         home.add(createVideo("later1"));
@@ -340,7 +338,7 @@ public class WatchLaterManagerTest {
     @Test
     public void videoOfAnExcludedChannelIsMarkedInHideMode() {
         assertTrue(resolve());
-        mData.setMode(WatchLaterData.MODE_HIDE);
+        setMode(mData, WatchLaterData.MODE_HIDE);
         getExclusions().setExcluded(FilterExclusionData.FILTER_WATCH_LATER, null, "Climbing", true);
 
         VideoGroup home = createGroup(MediaGroup.TYPE_HOME);
@@ -355,7 +353,7 @@ public class WatchLaterManagerTest {
     @Test
     public void videoIsMarkedInMarkMode() {
         assertTrue(resolve());
-        mData.setMode(WatchLaterData.MODE_MARK);
+        setMode(mData, WatchLaterData.MODE_MARK);
 
         VideoGroup home = createGroup(MediaGroup.TYPE_HOME);
         home.add(createVideo("later1"));
@@ -380,7 +378,7 @@ public class WatchLaterManagerTest {
     @Test
     public void watchLaterPlaylistItselfIsLeftAlone() {
         assertTrue(resolve());
-        mData.setMode(WatchLaterData.MODE_HIDE);
+        setMode(mData, WatchLaterData.MODE_HIDE);
 
         // e.g. the Watch later row of Home: its cards play in the playlist
         VideoGroup home = createGroup(MediaGroup.TYPE_HOME);
@@ -401,8 +399,8 @@ public class WatchLaterManagerTest {
     @Test
     public void watchLaterSectionIsLeftAlone() {
         assertTrue(resolve());
-        mData.setMode(WatchLaterData.MODE_HIDE);
-        mData.setSectionEnabled(MediaGroup.TYPE_WATCH_LATER, true);
+        setMode(mData, WatchLaterData.MODE_HIDE);
+        mData.setMode(MediaGroup.TYPE_WATCH_LATER, WatchLaterData.MODE_HIDE);
 
         VideoGroup watchLater = createGroup(MediaGroup.TYPE_WATCH_LATER);
         watchLater.add(createVideo("later1"));
@@ -418,7 +416,7 @@ public class WatchLaterManagerTest {
      */
     @Test
     public void groupOnlyReadsTheList() {
-        mData.setMode(WatchLaterData.MODE_HIDE);
+        setMode(mData, WatchLaterData.MODE_HIDE);
 
         VideoGroup home = createGroup(MediaGroup.TYPE_HOME);
         home.add(createVideo("later1"));
@@ -473,5 +471,13 @@ public class WatchLaterManagerTest {
 
     private static FilterExclusionData getExclusions() {
         return FilterExclusionData.instance(RuntimeEnvironment.getApplication());
+    }
+
+    /**
+     * Every section has the mode, but Gaming: left out of the setting (Show)
+     */
+    private static void setMode(SectionFilterData data, int mode) {
+        data.setMode(mode);
+        data.setMode(MediaGroup.TYPE_GAMING, SectionFilterData.MODE_SHOW);
     }
 }

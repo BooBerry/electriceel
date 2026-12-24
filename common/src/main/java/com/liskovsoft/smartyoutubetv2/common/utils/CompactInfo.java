@@ -5,6 +5,7 @@ import android.text.TextUtils;
 
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 
+import java.math.BigDecimal;
 import java.text.ParsePosition;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -74,6 +75,59 @@ public class CompactInfo {
         }
 
         return false;
+    }
+
+    /**
+     * The views of a part of the line, as YouTube shows them: "1.2M views" is 1,200,000 (YouTube cuts the count), "No views" is 0.
+     * Not the viewers of a live stream ("7.2K watching").
+     * @return the count or -1 when no part is the views (e.g. another app language) or it can't be read
+     */
+    public static long getViewCount(CharSequence info) {
+        if (TextUtils.isEmpty(info)) {
+            return -1;
+        }
+
+        String text = info.toString();
+
+        for (int[] part : getParts(text)) {
+            Matcher views = VIEWS.matcher(getValue(text, part));
+
+            if (views.matches()) {
+                return toViewCount(views.group(1), views.group(2));
+            }
+        }
+
+        return -1;
+    }
+
+    /**
+     * @param count the number, maybe with commas or a fraction (e.g. "231,491", "1.2"), or "no"
+     * @param suffix k, m or b, or null
+     * @return -1 for a fraction without a suffix or a count too long
+     */
+    private static long toViewCount(String count, String suffix) {
+        if ("no".equalsIgnoreCase(count)) {
+            return 0;
+        }
+
+        int zeros = suffix == null ? 0 : getSuffixZeros(suffix);
+
+        try {
+            return new BigDecimal(count.replace(",", "")).movePointRight(zeros).longValueExact();
+        } catch (NumberFormatException | ArithmeticException e) {
+            return -1;
+        }
+    }
+
+    private static int getSuffixZeros(String suffix) {
+        switch (suffix.toLowerCase(Locale.US)) {
+            case "k":
+                return 3;
+            case "m":
+                return 6;
+            default:
+                return 9;
+        }
     }
 
     /**

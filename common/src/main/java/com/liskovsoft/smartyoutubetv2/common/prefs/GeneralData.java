@@ -51,6 +51,11 @@ public class GeneralData implements ProfileChangeListener {
     public static final int ACTION_SPEED_TOGGLE = 5;
     public static final int ACTION_FAST_FORWARD_REWIND = 6;
     public static final int ACTION_SEARCH = 7;
+    /**
+     * The video's format a resolution up or down (see HQDialogController#stepVideoFormat). Apart from upstream's numbers: a SmartTube
+     * backup keeps its values as they are (see SmartTubeBackupImporter), and its next action would be 8.
+     */
+    public static final int ACTION_FORMAT_UP_DOWN = 100;
     private static GeneralData sInstance;
     private final AppPrefs mPrefs;
     private String mBackupZipName;
@@ -94,6 +99,10 @@ public class GeneralData implements ProfileChangeListener {
     private boolean mIsRemapDpadLeftToVolumeEnabled;
     private boolean mIsHideWatchedFromNotificationsEnabled;
     private List<String> mChangelog;
+    /**
+     * The version the changelog is of (see #setChangelog), null for one saved before it was kept
+     */
+    private String mChangelogVersion;
     private Map<String, Integer> mPlaylistOrder;
     private List<Video> mPendingStreams;
     private boolean mIsFullscreenModeEnabled;
@@ -555,12 +564,20 @@ public class GeneralData implements ProfileChangeListener {
         }
     }
 
-    public List<String> getChangelog() {
-        return mChangelog;
+    /**
+     * The changelog of the version, null when the one saved is another's: it's saved by the in-app updater only, so after an update
+     * installed another way (e.g. a store app, adb) it's an older version's, and it was shown under the current one's name
+     */
+    public List<String> getChangelog(String versionName) {
+        return mChangelogVersion != null && mChangelogVersion.equals(versionName) ? mChangelog : null;
     }
 
-    public void setChangelog(List<String> changelog) {
+    /**
+     * @param versionName the version the changelog is of, the one being installed
+     */
+    public void setChangelog(List<String> changelog, String versionName) {
         mChangelog = changelog;
+        mChangelogVersion = versionName;
         persistState();
     }
 
@@ -739,6 +756,7 @@ public class GeneralData implements ProfileChangeListener {
         mLocalDriveBackupFreqDays = Helpers.parseInt(split, 70, 1);
         //mIsRemapFastForwardToSpeedToggleEnabled = Helpers.parseBoolean(split, 71, false);
         mIsRemapSToSpeedToggleEnabled = Helpers.parseBoolean(split, 72, true);
+        mChangelogVersion = Helpers.parseStr(split, 73);
     }
 
     public void persistNow() {
@@ -764,7 +782,7 @@ public class GeneralData implements ProfileChangeListener {
                 mIsHideWatchedFromNotificationsEnabled, mChangelog, mPlayerExitShortcut, null, mIsFullscreenModeEnabled, null,
                 mIsRememberPinnedPositionEnabled, mSelectedItems, mIsFirstUseTooltipEnabled, mIsDeviceSpecificBackupEnabled, null,
                 null, mSearchExitShortcut, mGDriveBackupFreqDays, mLocalDriveBackupFreqDays, null,
-                mIsRemapSToSpeedToggleEnabled));
+                mIsRemapSToSpeedToggleEnabled, mChangelogVersion));
     }
 
     @Override

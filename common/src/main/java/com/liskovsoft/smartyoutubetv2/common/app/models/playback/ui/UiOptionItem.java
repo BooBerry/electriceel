@@ -1,5 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui;
 
+import com.liskovsoft.smartyoutubetv2.common.app.models.data.SettingsPanel;
+
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
 
 import java.util.ArrayList;
@@ -18,15 +20,19 @@ public class UiOptionItem implements OptionItem {
     private OptionItem mDisabledBy;
     private boolean mIsEnabled = true;
     private boolean mIsNote;
+    private int mSummaryLines;
     private boolean mIsSeparator;
     private boolean mIsLabel;
     private boolean mIsMenu;
+    private SettingsPanel mPanel;
     private boolean mIsToggle;
     private OptionItem[] mSelectAllItems;
     private ChatReceiver mChatReceiver;
     private CommentsReceiver mCommentsReceiver;
     private Runnable mOnDescriptionChange;
+    private BusyState mBusyState;
     private String mIconUrl;
+    private int mSwatchId = -1;
 
     public static List<OptionItem> from(List<FormatItem> formats, OptionCallback callback) {
         return from(formats, callback, null);
@@ -63,6 +69,30 @@ public class UiOptionItem implements OptionItem {
         uiOptionItem.mCallback = callback;
 
         return uiOptionItem;
+    }
+
+    /**
+     * A row of a format that isn't one of the player's tracks, titled and checked as given: e.g. "Original language" (see
+     * PlayerUIController#addOriginalOption). Its format is read back as a track's row's is (see #toFormat).
+     */
+    public static OptionItem from(FormatItem format, CharSequence title, boolean isChecked, OptionCallback callback) {
+        UiOptionItem uiOptionItem = new UiOptionItem();
+
+        uiOptionItem.mTitle = title;
+        uiOptionItem.mIsSelected = isChecked;
+        uiOptionItem.mFormat = format;
+        uiOptionItem.mCallback = callback;
+
+        return uiOptionItem;
+    }
+
+    /**
+     * A row that opens a menu of its own (a list, a QR code, a text): shown with a chevron on the pages, as the rows of the lists
+     * are (see OptionItem#setMenu)
+     */
+    public static OptionItem menu(OptionItem item) {
+        item.setMenu(true);
+        return item;
     }
 
     public static OptionItem from(CharSequence title) {
@@ -155,6 +185,16 @@ public class UiOptionItem implements OptionItem {
     }
 
     @Override
+    public void setBusyState(BusyState state) {
+        mBusyState = state;
+    }
+
+    @Override
+    public BusyState getBusyState() {
+        return mBusyState;
+    }
+
+    @Override
     public boolean isSelected() {
         return mIsSelected;
     }
@@ -166,6 +206,11 @@ public class UiOptionItem implements OptionItem {
         if (mCallback != null) {
             mCallback.onSelect(this);
         }
+    }
+
+    @Override
+    public void setSelected(boolean isSelected) {
+        mIsSelected = isSelected;
     }
 
     @Override
@@ -232,6 +277,16 @@ public class UiOptionItem implements OptionItem {
     }
 
     @Override
+    public void setSummaryLines(int lines) {
+        mSummaryLines = lines;
+    }
+
+    @Override
+    public int getSummaryLines() {
+        return mSummaryLines;
+    }
+
+    @Override
     public void setSeparator(boolean isSeparator) {
         mIsSeparator = isSeparator;
     }
@@ -262,6 +317,16 @@ public class UiOptionItem implements OptionItem {
     }
 
     @Override
+    public void setPanel(SettingsPanel panel) {
+        mPanel = panel;
+    }
+
+    @Override
+    public SettingsPanel getPanel() {
+        return mPanel;
+    }
+
+    @Override
     public void setToggle(boolean isToggle) {
         mIsToggle = isToggle;
     }
@@ -289,6 +354,16 @@ public class UiOptionItem implements OptionItem {
     @Override
     public String getIconUrl() {
         return mIconUrl;
+    }
+
+    @Override
+    public void setSwatchId(int swatchId) {
+        mSwatchId = swatchId;
+    }
+
+    @Override
+    public int getSwatchId() {
+        return mSwatchId;
     }
 
     @Override

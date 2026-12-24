@@ -36,14 +36,14 @@ public class StreamedDataTest {
     }
 
     @Test
-    public void markedInPurpleByDefaultWithEverySectionPicked() {
+    public void markedInPurpleByDefaultInEverySection() {
         StreamedData data = getData();
 
         assertEquals(StreamedData.MODE_MARK, data.getMode());
         assertEquals(AiSListFilterData.MARK_COLOR_PURPLE, data.getMarkColor());
-        assertTrue(data.isSectionEnabled(MediaGroup.TYPE_HOME));
-        assertTrue(data.isSectionEnabled(MediaGroup.TYPE_SUBSCRIPTIONS));
-        assertTrue(data.isSectionEnabled(MediaGroup.TYPE_SEARCH));
+        assertEquals(StreamedData.MODE_MARK, data.getMode(MediaGroup.TYPE_HOME));
+        assertEquals(StreamedData.MODE_MARK, data.getMode(MediaGroup.TYPE_SUBSCRIPTIONS));
+        assertEquals(StreamedData.MODE_MARK, data.getMode(MediaGroup.TYPE_SEARCH));
         assertTrue(data.isMarkingEnabled(MediaGroup.TYPE_HOME));
         assertFalse(data.isHidingEnabled(MediaGroup.TYPE_HOME));
     }
@@ -56,10 +56,10 @@ public class StreamedDataTest {
         StreamedData data = getData();
 
         data.setMode(StreamedData.MODE_HIDE);
-        data.setSectionEnabled(MediaGroup.TYPE_LIVE, true);
+        data.setMode(MediaGroup.TYPE_LIVE, StreamedData.MODE_HIDE);
 
         assertFalse(data.isFilteredSection(MediaGroup.TYPE_LIVE));
-        assertFalse(data.isSectionEnabled(MediaGroup.TYPE_LIVE));
+        assertEquals(StreamedData.MODE_SHOW, data.getMode(MediaGroup.TYPE_LIVE));
         assertFalse(data.isEnabled(MediaGroup.TYPE_LIVE));
         assertTrue(data.isFilteredSection(MediaGroup.TYPE_SUBSCRIPTIONS));
     }
@@ -70,12 +70,13 @@ public class StreamedDataTest {
         ShowsData shows = ShowsData.instance(RuntimeEnvironment.getApplication());
 
         streamed.setMode(StreamedData.MODE_HIDE);
-        streamed.setSectionEnabled(MediaGroup.TYPE_GAMING, false);
+        streamed.setMode(MediaGroup.TYPE_GAMING, StreamedData.MODE_SHOW);
         streamed.setMarkColor(AiSListFilterData.MARK_COLOR_RED);
 
         assertEquals(StreamedData.MODE_HIDE, streamed.getMode());
+        assertEquals(StreamedData.MODE_SHOW, streamed.getMode(MediaGroup.TYPE_GAMING));
         assertEquals(ShowsData.MODE_SHOW, shows.getMode());
-        assertTrue(shows.isSectionEnabled(MediaGroup.TYPE_GAMING));
+        assertEquals(ShowsData.MODE_SHOW, shows.getMode(MediaGroup.TYPE_HOME));
         assertEquals(AiSListFilterData.MARK_COLOR_OFF, shows.getMarkColor());
     }
 

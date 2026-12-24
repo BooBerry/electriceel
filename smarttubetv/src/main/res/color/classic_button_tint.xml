@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A classic skin button's fill (backgroundTint): the color of a focused card when focused (cardSelectedBackground: white, light grey
+     in the Dark Grey and Dark Blue OLED schemes), the theme's button grey otherwise. The ripple's own focus highlight is a faint
+     lighter grey, hard to see on the dark page. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="?attr/cardSelectedBackground" android:state_focused="true" />
+    <item android:color="?android:attr/colorButtonNormal" />
+</selector>

@@ -13,6 +13,7 @@ import com.bumptech.glide.load.model.ModelLoaderFactory;
 import com.bumptech.glide.load.model.MultiModelLoaderFactory;
 import com.bumptech.glide.load.model.stream.HttpGlideUrlLoader;
 import com.bumptech.glide.util.ContentLengthInputStream;
+import com.liskovsoft.googlecommon.common.helpers.YouTubeHelper;
 import com.liskovsoft.sharedutils.okhttp.OkHttpManager;
 import okhttp3.Call;
 import okhttp3.OkHttpClient;
@@ -27,7 +28,8 @@ import java.util.concurrent.TimeUnit;
 
 /**
  * Glide's images go through the app's OkHttp client while IPv6 doesn't connect (see OkHttpManager.isIpv6Disabled):
- * only its lookups leave IPv6 out. Glide's own fetcher otherwise.
+ * only its lookups leave IPv6 out. Glide's own fetcher otherwise.<br/>
+ * Either way an image of a host that some regions block comes from the one that isn't (see {@link #toUnblockedHost}).
  */
 public final class Ipv6AwareUrlLoader implements ModelLoader<GlideUrl, InputStream> {
     private static volatile OkHttpClient sClient;
@@ -35,10 +37,23 @@ public final class Ipv6AwareUrlLoader implements ModelLoader<GlideUrl, InputStre
     @Override
     public LoadData<InputStream> buildLoadData(@NonNull GlideUrl model, int width, int height, @NonNull Options options) {
         int timeoutMs = options.get(HttpGlideUrlLoader.TIMEOUT);
-        DataFetcher<InputStream> fetcher = OkHttpManager.isIpv6Disabled() ? new OkHttpFetcher(getClient(timeoutMs), model) : new HttpUrlFetcher(model, timeoutMs);
+        GlideUrl source = toUnblockedHost(model);
+        DataFetcher<InputStream> fetcher = OkHttpManager.isIpv6Disabled() ? new OkHttpFetcher(getClient(timeoutMs), source) : new HttpUrlFetcher(source, timeoutMs);
 
-        // The url is the key, as with Glide's loader: the images cached already stay
+        // The url is the key, as with Glide's loader: the images cached already stay, also those now downloaded from another host
         return new LoadData<>(model, fetcher);
+    }
+
+    /**
+     * The image of a host that some regions block, from the host that isn't: the same image (see YouTubeHelper.avatarBlockFix). For a
+     * url kept from before the parsed ones had it (e.g. a pinned channel's, a channel group's), or of a source without it (e.g. the
+     * Data API's channel icons, an imported group's).
+     */
+    private static GlideUrl toUnblockedHost(GlideUrl model) {
+        String url = model.toStringUrl();
+        String unblocked = YouTubeHelper.avatarBlockFix(url);
+
+        return unblocked.equals(url) ? model : new GlideUrl(unblocked, model::getHeaders);
     }
 
     @Override
@@ -47,23 +62,31 @@ public final class Ipv6AwareUrlLoader implements ModelLoader<GlideUrl, InputStre
     }
 
     /**
-     * The app's client with Glide's timeouts. Not its interceptors (e.g. the profiler of the debug builds would hold every image).
+     * The app's client with Glide's timeouts
      */
     private static OkHttpClient getClient(int timeoutMs) {
         if (sClient == null) {
             synchronized (Ipv6AwareUrlLoader.class) {
                 if (sClient == null) {
-                    OkHttpClient.Builder builder = OkHttpManager.instance().getClient().newBuilder()
-                            .connectTimeout(timeoutMs, TimeUnit.MILLISECONDS)
-                            .readTimeout(timeoutMs, TimeUnit.MILLISECONDS);
-                    builder.interceptors().clear();
-                    builder.networkInterceptors().clear();
-                    sClient = builder.build();
+                    sClient = newClient(timeoutMs);
                 }
             }
         }
 
         return sClient;
+    }
+
+    /**
+     * The app's client for the images (also their checks, see ImageRefresh). Not its interceptors (e.g. the profiler of the debug
+     * builds would hold every image).
+     */
+    static OkHttpClient newClient(int timeoutMs) {
+        OkHttpClient.Builder builder = OkHttpManager.instance().getClient().newBuilder()
+                .connectTimeout(timeoutMs, TimeUnit.MILLISECONDS)
+                .readTimeout(timeoutMs, TimeUnit.MILLISECONDS);
+        builder.interceptors().clear();
+        builder.networkInterceptors().clear();
+        return builder.build();
     }
 
     public static final class Factory implements ModelLoaderFactory<GlideUrl, InputStream> {

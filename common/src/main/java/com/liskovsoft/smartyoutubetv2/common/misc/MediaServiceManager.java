@@ -2,6 +2,8 @@ package com.liskovsoft.smartyoutubetv2.common.misc;
 
 import android.content.Context;
 
+import androidx.annotation.Nullable;
+
 import com.liskovsoft.mediaserviceinterfaces.ContentService;
 import com.liskovsoft.mediaserviceinterfaces.MediaItemService;
 import com.liskovsoft.mediaserviceinterfaces.ServiceManager;
@@ -27,6 +29,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoStateService;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.ChannelPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.ChannelUploadsPresenter;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStarts;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AccountsData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
@@ -36,6 +39,9 @@ import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
 
 import io.reactivex.Observable;
+import io.reactivex.Scheduler;
+import io.reactivex.android.schedulers.AndroidSchedulers;
+import io.reactivex.disposables.CompositeDisposable;
 import io.reactivex.disposables.Disposable;
 
 import java.util.List;
@@ -161,7 +167,16 @@ public class MediaServiceManager implements OnAccountChange {
 
         mMetadataAction = observable
                 .subscribe(
-                        onMetadata::onMetadata,
+                        metadata -> {
+                            Context context = GlobalPreferences.context();
+
+                            // The video's own data says whether YouTube labels it as made with AI
+                            if (context != null) {
+                                AiLabelManager.instance(context).onMetadata(metadata);
+                            }
+
+                            onMetadata.onMetadata(metadata);
+                        },
                         error -> {
                             Log.e(TAG, "loadMetadata error: %s", error.getMessage());
                             if (onError != null) {
@@ -215,22 +230,32 @@ public class MediaServiceManager implements OnAccountChange {
                 );
     }
 
-    private void loadChannelRows(Video item, OnMediaGroupList onMediaGroupList) {
-        loadChannelRows(item, onMediaGroupList, null, null);
-    }
-
-    private void loadChannelRows(Video item, OnMediaGroupList onMediaGroupList, OnError onError, OnComplete onComplete) {
+    /**
+     * @param isShown the rows are shown (see loadChannelPresenter): the page of a playlist with the Videos/Shorts toggle tells its shorts,
+     *                which waits for YouTube's answers (see ContentService.markShortsObserve). Not for a look-up of the playlist's id.
+     * @param lateLookups what AiSList still looks up for the rows (see HiddenVideoResolver.resolveGroups)
+     */
+    private void loadChannelRows(Video item, OnMediaGroupList onMediaGroupList, OnError onError, OnComplete onComplete, boolean isShown,
+                                 CompositeDisposable lateLookups) {
         if (item == null) {
             return;
         }
 
         RxHelper.disposeActions(mRowsAction);
 
-        Observable<List<MediaGroup>> observable = item.mediaItem != null ?
+        Observable<List<MediaGroup>> channel = item.mediaItem != null ?
                 mContentService.getChannelObserve(item.mediaItem) : mContentService.getChannelObserve(item.channelId);
+        // A playlist opened as a channel, e.g. a card of the Playlists section
+        Observable<List<MediaGroup>> observable = PlaylistOrderKeeper.beforeLoad(GlobalPreferences.context(), item.findPlaylistId(), channel);
+
+        // A playlist with the Videos/Shorts toggle: its page tells its shorts as its next pages do (see ChannelUploadsPresenter.markShorts)
+        if (isShown && PlaylistSearch.getSearchablePlaylistId(item) != null) {
+            observable = observable.concatMap(groups -> groups.isEmpty() || groups.get(0) == null ? Observable.just(groups) :
+                    mContentService.markShortsObserve(groups.get(0)).map(marked -> groups));
+        }
 
         // The rows are built without sidebar section (see ChannelPresenter, ChannelUploadsPresenter)
-        mRowsAction = HiddenVideoResolver.resolveGroups(GlobalPreferences.context(), observable, null)
+        mRowsAction = HiddenVideoResolver.resolveGroups(GlobalPreferences.context(), observable, null, lateLookups)
                 .subscribe(
                         onMediaGroupList::onMediaGroupList,
                         error -> {
@@ -248,9 +273,19 @@ public class MediaServiceManager implements OnAccountChange {
     }
 
     public void loadChannelPlaylist(Video item, OnMediaGroup callback) {
+        CompositeDisposable lateLookups = new CompositeDisposable();
+
         loadChannelRows(
                 item,
-                mediaGroupList -> callback.onMediaGroup(mediaGroupList.get(0))
+                mediaGroupList -> {
+                    // Its cards aren't shown
+                    lateLookups.dispose();
+                    callback.onMediaGroup(mediaGroupList.get(0));
+                },
+                null,
+                null,
+                false,
+                lateLookups
         );
     }
 
@@ -268,6 +303,22 @@ public class MediaServiceManager implements OnAccountChange {
         mIsPlaybackWarmUpStarted = true;
         mWarmUpTimeMs = SystemClock.elapsedRealtime();
         YouTubeServiceManager.instance().warmUpPlayback(null);
+    }
+
+    /**
+     * Once per run and account, as a link opens a video (see SplashPresenter): the warm-up starts as the link comes, not once the player
+     * screen's fetch waits for it. A link that opens the app cold has no section load before it to start one (see warmUpPlaybackOnLoad).
+     * 27P3799C: five cold links of 11-35 s on a 1.4 GB TV, "Warm-up: none ran before it", each start waiting 4.0-9.0 s for the TV poToken
+     * made at the click, behind a player screen that took up to 5 s to come.
+     */
+    public void warmUpPlaybackForLink(String videoId) {
+        if (mIsPlaybackWarmUpStarted || mIsPlaybackWarmedUp) {
+            return;
+        }
+
+        mIsPlaybackWarmUpStarted = true;
+        mWarmUpTimeMs = SystemClock.elapsedRealtime();
+        YouTubeServiceManager.instance().warmUpPlayback(videoId);
     }
 
     /**
@@ -294,15 +345,22 @@ public class MediaServiceManager implements OnAccountChange {
 
     /**
      * Back after a long time (the poToken lives some hours, and is only made again by a fetch; the player's data is refreshed by a
-     * fetch too): the next video needn't wait for them. Not sooner than WARM_UP_AGAIN_MS after the last time: it may fail again, and the
-     * poToken's runs on the main thread mostly.
+     * fetch too): the next video needn't wait for them. As the browse screen or the player comes back (YBVDMEDF 15:36:02: a video opened
+     * after 41 h waited 1.6 s for its TV poToken, made at the click). Not sooner than WARM_UP_AGAIN_MS after the last time: it may fail again, and the
+     * poToken's runs on the main thread mostly. At once when the last one didn't even try, the app being in the background then: FY4E2RGY
+     * signed in with another app in front, both warm-ups after it made no poToken, and the click 5 min later waited 2.5 s for one.
      */
     public void warmUpPlaybackIfExpired() {
         long nowMs = SystemClock.elapsedRealtime();
         ServiceManager service = YouTubeServiceManager.instance();
 
-        if (!mIsPlaybackWarmedUp && !mIsPlaybackWarmUpStarted || nowMs - mWarmUpTimeMs < WARM_UP_AGAIN_MS
+        boolean isTooSoon = nowMs - mWarmUpTimeMs < WARM_UP_AGAIN_MS && !service.isPoTokenRefusedInBackground();
+
+        if (!mIsPlaybackWarmedUp && !mIsPlaybackWarmUpStarted || isTooSoon
                 || !service.isPoTokenToMake() && !service.isPlayerDataToRefresh()) {
+            // No warm-up now: one that expires soon (or BotGuard's cooldown is up) is made again in the background, as after a fetch (see
+            // ServiceManager#refreshPoTokenIfDue), not by the next video's fetch. Not with a warm-up, which makes one itself.
+            service.refreshPoTokenIfDue();
             return;
         }
 
@@ -328,13 +386,42 @@ public class MediaServiceManager implements OnAccountChange {
      * the pool (see RxHelper#fromCallableNow). Disposed, the fetch gives up once it gets the lock, not fetching (see FormatInfoWrapper).
      */
     public static Observable<MediaItemFormatInfo> getFormatInfoObserveNow(String videoId) {
+        return getFormatInfoObserveNow(videoId, AndroidSchedulers.mainThread());
+    }
+
+    /**
+     * @param deliverOn where they're given, null: on the fetch's thread (see RxHelper#fromCallableNow(Callable, Scheduler))
+     */
+    public static Observable<MediaItemFormatInfo> getFormatInfoObserveNow(String videoId, @Nullable Scheduler deliverOn) {
+        return getFormatInfoObserveNow(videoId, deliverOn, null);
+    }
+
+    /**
+     * @param trigger why it's fetched, e.g. "load", "streams refresh": told by the fetch to another that waits for its lock (see
+     *                YouTubeServiceManager#setFormatFetchTrigger). Null for none told.
+     */
+    public static Observable<MediaItemFormatInfo> getFormatInfoObserveNow(String videoId, @Nullable Scheduler deliverOn,
+                                                                          @Nullable String trigger) {
         ServiceManager service = YouTubeServiceManager.instance();
         Context context = GlobalPreferences.context();
 
         service.allowRestrictedVideos(context == null || !GeneralData.instance(context).isChildModeEnabled());
         MediaItemService itemService = service.getMediaItemService();
 
-        return RxHelper.fromCallableNow(() -> itemService.getFormatInfo(videoId));
+        return RxHelper.fromCallableNow(() -> {
+            // A long queue says whether it waited for its thread or on it (see VideoStarts#getQueueDetail)
+            VideoStarts.onFetchRunning(videoId);
+            YouTubeServiceManager.instance().setFormatFetchTrigger(videoId, trigger);
+            return itemService.getFormatInfo(videoId);
+        }, deliverOn);
+    }
+
+    /**
+     * Why the next fetch of the video's formats is made, when it's fetched by another way than #getFormatInfoObserveNow (see
+     * YouTubeServiceManager#setFormatFetchTrigger)
+     */
+    public static void setFormatFetchTrigger(String videoId, String trigger) {
+        YouTubeServiceManager.instance().setFormatFetchTrigger(videoId, trigger);
     }
 
     public void loadFormatInfo(Video item, OnFormatInfo onFormatInfo) {
@@ -424,6 +511,15 @@ public class MediaServiceManager implements OnAccountChange {
     }
 
     /**
+     * As shouldContinueTheGroup, for a grid the user took cards out of (see GroupFiller.restart)
+     */
+    public boolean shouldRefillGridGroup(Context context, VideoGroup group) {
+        mGroupFiller.restart(group);
+
+        return shouldContinueGridGroup(context, group);
+    }
+
+    /**
      * Emits the rows once the short ones have their next pages, so they are shown complete
      */
     public Observable<List<VideoGroup>> fillRowGroups(Context context, List<VideoGroup> groups, GroupFiller.Continuation continuation) {
@@ -495,7 +591,7 @@ public class MediaServiceManager implements OnAccountChange {
     }
 
     public void addToWatchLaterPlaylist(Video video) {
-        addRemoveFromWatchLaterPlaylist(video, true);
+        addRemoveFromWatchLaterPlaylist(video, true, error -> {});
     }
 
     /**
@@ -512,7 +608,10 @@ public class MediaServiceManager implements OnAccountChange {
         });
     }
 
-    public void addRemoveFromWatchLaterPlaylist(Video video, boolean isAdd) {
+    /**
+     * @param onError the playlists or the edit failed (also logged)
+     */
+    public void addRemoveFromWatchLaterPlaylist(Video video, boolean isAdd, OnError onError) {
         if (video == null || !mSignInService.isSigned()) {
             return;
         }
@@ -538,12 +637,18 @@ public class MediaServiceManager implements OnAccountChange {
                                    : mItemService.removeFromPlaylistObserve(watchLater.getPlaylistId(), video.videoId);
 
                             RxHelper.execute(editObserve,
-                                    error -> Log.e(TAG, "Edit Watch later error: %s", error.getMessage()),
-                                    () -> WatchLaterManager.onPlaylistEdited(GlobalPreferences.context(), watchLater.getPlaylistId(), video, isAdd));
+                                    error -> {
+                                        Log.e(TAG, "Edit Watch later error: %s", error.getMessage());
+                                        onError.onError(error);
+                                    },
+                                    () -> {
+                                        WatchLaterManager.onPlaylistEdited(GlobalPreferences.context(), watchLater.getPlaylistId(), video, isAdd);
+                                        PlaylistOrderKeeper.onPlaylistEdited(GlobalPreferences.context(), watchLater.getPlaylistId(), isAdd);
+                                    });
                         },
                         error -> {
-                            // Fallback to something on error
                             Log.e(TAG, "Get playlists error: %s", error.getMessage());
+                            onError.onError(error);
                         }
                 );
     }
@@ -618,6 +723,7 @@ public class MediaServiceManager implements OnAccountChange {
         LoadingManager.showLoading(context, true);
 
         AtomicInteger atomicIndex = new AtomicInteger(-1);
+        CompositeDisposable lateLookups = new CompositeDisposable();
 
         MediaServiceManager.instance().loadChannelRows(item, groups -> {
             LoadingManager.showLoading(context, false);
@@ -633,6 +739,7 @@ public class MediaServiceManager implements OnAccountChange {
                 if (atomicIndex.incrementAndGet() == 0) {
                     ChannelUploadsPresenter.instance(context).clear();
                     ChannelUploadsPresenter.instance(context).setChannel(item);
+                    ChannelUploadsPresenter.instance(context).addLateLookups(lateLookups);
                 }
                 // NOTE: Crashes RecycleView IndexOutOfBoundsException when doing add immediately after clear
                 Utils.postDelayed(() -> ChannelUploadsPresenter.instance(context).update(firstGroup), 100);
@@ -640,13 +747,14 @@ public class MediaServiceManager implements OnAccountChange {
                 if (atomicIndex.incrementAndGet() == 0) {
                     ChannelPresenter.instance(context).clear();
                     ChannelPresenter.instance(context).setChannel(item);
+                    ChannelPresenter.instance(context).addLateLookups(lateLookups);
                 }
                 // NOTE: Crashes RecycleView IndexOutOfBoundsException when doing add immediately after clear
                 Utils.postDelayed(() -> ChannelPresenter.instance(context).updateRows(groups), 100);
             } else {
                 MessageHelpers.showMessage(context, "Unknown type of channel");
             }
-        }, error -> LoadingManager.showLoading(context, false), () -> LoadingManager.showLoading(context, false));
+        }, error -> LoadingManager.showLoading(context, false), () -> LoadingManager.showLoading(context, false), true, lateLookups);
     }
 
     private void setHistoryBroken(boolean isBroken) {
